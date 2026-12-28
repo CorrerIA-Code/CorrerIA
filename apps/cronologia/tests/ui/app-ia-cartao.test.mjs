@@ -65,7 +65,7 @@ describe("the card IA", () => {
     await app._saveAppPrefs({ ai_entity: null, ai_photos: null });
     app._ai = { ready: false, reason: "Nenhuma tarefa de IA." };
     r = t(app._renderAiPanel());
-    assert.match(r, /Não configurada Nenhuma tarefa de IA\./);
+    assert.match(r, /A IA não está pronta Nenhuma tarefa de IA\./);
     assert.doesNotMatch(r, /Para conversar/);
     // Sem IA nenhuma, os passos estão embaixo; com o Claude ou o Gemini do CorrerIA, a lista
     app._ai = { ready: false, sem_ia: true, reason: "Sem IA configurada.", entities: [] };

@@ -110,7 +110,8 @@ test("1.146.0: o X da janela, a alça de arrastar e a lixeira de uma linha ficam
     for (const g of s.matchAll(TAG('<button class="(?:icon-btn )?grip"'))) assert.match(g[0], /tabindex="-1"/, `${f}: ${g[0]}`);
   }
   assert.ok(x >= 4, `os X das janelas (${x})`);
-  assert.match(app, /_sheetHead\(title, back, ic = ""\) \{[\s\S]{0,400}<button class="icon-btn" tabindex="-1" @click=\$\{\(\) => this\._fechar\(\)\} aria-label="Fechar">/);
+  assert.match(app, /_sheetHead\(title, back, ic = ""\) \{[\s\S]{0,600}<button class="icon-btn" tabindex="-1" @click=\$\{\(\) => this\._sheetBack\(\)\} aria-label="Fechar">/);
+  assert.match(app, /_sheetBack\(\) \{\s*this\._fechar\(\);/, "com mudança, a pergunta");
   // A janela da Ordem dos cartões (a da Agora e a dos Gráficos) foi para o ordem-cartoes.js
   assert.match(ler("frontend/src/components/ordem-cartoes.js"), /<button class="icon-btn grip" tabindex="-1"/, "a Ordem dos cartões");
   assert.match(ler("frontend/src/shared/memoria-ia.js"), /<button class="mem-del" tabindex="-1" aria-label="Apagar"/);

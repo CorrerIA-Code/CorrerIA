@@ -12,7 +12,7 @@ export const NavigationBase = (Base) =>
     }
 
     /**
-     * The owner: "na primeira vez que eu clico em voltar até funciona, na segunda ele sai". What opens over a window (the
+     * What opens over a window (the
      * microphone, the menu of the clip, the ready questions of the Conversa) takes an entry of the history when it opens, in
      * the tap: an entry put after a Back (with no tap) is skipped by Chrome, and the next Back would leave the app.
      */
@@ -150,11 +150,6 @@ export const NavigationBase = (Base) =>
       const tabs = this._configTabs();
       const want = this._view().tab;
       return tabs.some((t) => t[0] === want) ? want : tabs[0][0];
-    }
-
-    /** The person of the house using this screen ("": a login that is not a person, like a shared tablet: sees all). */
-    _me() {
-      return (this._user && this._user.person) || "";
     }
 
     _userName() {

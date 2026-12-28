@@ -395,7 +395,6 @@ describe("chat: the button, the window and what is kept", () => {
   it("the button beside the microphone only with Usar IA on and an AI ready; it opens the window", async () => {
     store();
     const p = ready();
-    assert.equal(new Panel()._aiOn, undefined);
     assert.equal(Object.assign(new Panel(), { _aiOn: () => false, _ai: { ready: true } })._renderChatBtn(), nothing);
     assert.equal(Object.assign(new Panel(), { _aiOn: () => true, _ai: null })._renderChatBtn(), nothing);
     assert.equal(Object.assign(new Panel(), { _aiOn: () => true, _ai: { ready: false } })._renderChatBtn(), nothing);

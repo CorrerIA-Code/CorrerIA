@@ -12,7 +12,6 @@ import { CarroMixin } from "../../frontend/src/screens/family/carro-ui.js";
 import { ComoMixin } from "../../frontend/src/screens/routines/como-ui.js";
 import { TempoMixin } from "../../frontend/src/screens/calendar/tempo-ui.js";
 import { PainelMixin } from "../../frontend/src/screens/now/painel.js";
-import { appStyles } from "../../frontend/src/styles/index.js";
 import {
   painelPlan, periodsAhead, whatAt, buscaTarefas, quandoBusca, buscaPainel, quandoPainel, BUSCA_MAX, BUSCA_GRUPOS, BUSCA_POR_GRUPO,
   BUSCA_DIAS,
@@ -27,6 +26,7 @@ import { ModelsMixin } from "../../frontend/src/screens/routines/models.js";
 import { TasksMixin } from "../../frontend/src/screens/routines/tasks.js";
 import { RewardsMixin } from "../../frontend/src/screens/score/rewards.js";
 import { BuscaMixin } from "../../frontend/src/shared/busca.js";
+import { readFileSync } from "../_source.mjs";
 
 const NOW = at(2026, 11, 17, 17, 20);
 const ev = (summary, h, m, h2, m2, over = {}) => ({ summary, cal: over.cal || "calendar.davi", uid: `u-${summary}`, start: at(2026, 11, over.day || 17, h, m), end: at(2026, 11, over.day || 17, h2, m2), allDay: false, kind: null, todo: null, ...over });
@@ -716,7 +716,7 @@ describe("the panel on the screen", () => {
     // um só: a lista com um, que o CSS põe na largura toda; o resumo sozinho que não é alerta, em verde
     h = desenha({ titulo: "Campainha", estilo: "proprio", vis: "estado", linhas: [{ nome: "Campainha", valor: "tocou há 5 min" }] });
     assert.equal((h.match(/<li /g) || []).length, 1);
-    const css = appStyles.map((x) => x.cssText).join("\n");
+    const css = ["styles", "cal-styles", "charts", "panel", "panel-cards", "panel-lines", "panel-wide"].map((f) => readFileSync(new URL(`../../frontend/src/styles/${f}.js`, import.meta.url), "utf8")).join("\n");
     assert.match(css, /\.pn-vest li:only-child \{\s*grid-column: 1 \/ -1;/);
     assert.match(css, /\.pn-vh\.so:not\(\.alerta\) \{\s*background: color-mix\(in srgb, var\(--rv-ok, #1f9d63\) 14%, transparent\);/);
     assert.match(css, /\.pn-vh\.so:not\(\.alerta\) b,\s*\.pn-vh\.so:not\(\.alerta\) \.i \{\s*color: var\(--rv-ok-ink\);/);

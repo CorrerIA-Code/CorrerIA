@@ -5,6 +5,8 @@ export const APP = {
   letra: "MM",
   prefixo: "mm", // o começo do id de cada campo escondido
   janelaIa: "new", // a janela em que a IA lê uma mensagem ou uma foto
+  naoTranscreveu: "Não consegui transcrever.", // o Falar que falhou sem dizer por quê
+  falhou: "Falhou", // o servidor recusou sem dizer por quê
   lema: "Cadernos de anotação que abrem na hora certa.",
   icAviso: ["rotate-ccw", "chevron-right"],
 };

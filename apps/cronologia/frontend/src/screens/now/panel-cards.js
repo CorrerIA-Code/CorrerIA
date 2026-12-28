@@ -78,7 +78,7 @@ export function cleanQuadro(q) {
       // Até 80 (a promoção do CorrerIA 1.135.0, «R$ 15,99 · Mercado Exemplo · era R$ 19,90 (−20%)», passa de 40)
       valor: txt(l.valor, 80),
       destaque: l.destaque === true,
-      // 1.142.0 (the owner: "colocar ícones ali na temperatura e ícones na umidade"): the parts of the line (the Clima da casa
+      // The parts of the line (the Clima da casa
       // of the CorrerIA 1.71.0), each with its icon (PARTE_IC); none, or none known, the valor as text
       ...((ps) => (ps.length ? { partes: ps } : {}))(
         (Array.isArray(l.partes) ? l.partes : [])
@@ -143,7 +143,7 @@ function cleanVoo(v, txt) {
 }
 
 /**
- * 1.127.0 (the owner, on the CorrerIA: "deixa com cara de previsão do tempo mesmo"): the weather of the CorrerIA 1.53.0
+ * The weather of the CorrerIA 1.53.0
  * ({un, agora: {cond, texto, temp?}, dias: [{curto, cond, texto, max?, min?, chuva?}]}), only text and whole numbers;
  * cond is the condition of the Home Assistant (sunny, rainy…), the icon here. null when it is not that.
  */
@@ -174,9 +174,7 @@ export function cleanBlocos(b) {
 }
 
 /**
- * 1.145.0 (the owner, in the CorrerIA: "quero que tudo da parte de tela cheia vire blocos, até os que estão fixos hoje vão virar
- * blocos (tarefas, etc..)"; "já deixa os blocos padrões igual hoje"; "e também vamos ter bloco do meio esquerdo… e bloco do meio
- * da direita"): three columns, each with the block on top, the middle one and the one at the bottom. What was fixed here (A
+ * Three columns, each with the block on top, the middle one and the one at the bottom. What was fixed here (A
  * seguir, Depois, Tarefas do dia, the sheet of the MemorIA and the Placar) is a list the CorrerIA puts in any of them.
  */
 export const BLOCOS9 = ["esq_cima", "esq_meio", "esq_baixo", "meio_cima", "meio_meio", "meio_baixo", "dir_cima", "dir_meio", "dir_baixo"];

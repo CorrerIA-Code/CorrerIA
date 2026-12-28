@@ -51,8 +51,7 @@ export function achadosEsquerda(campo, lista, tela, margem = 16) {
 }
 
 /**
- * 1.127.0 (the owner: "no modo Full screen na parte de tarefas uma opção para pesquisa rápida de alguma tarefa, pois pode
- * ser que ela esteja para período futuro"): the search of Tarefas do dia, over what the screen already has: the models
+ * The search of Tarefas do dia, over what the screen already has: the models
  * (rotinas, manutenções, remédios and contas, with the next date of each; a medicine once, at its first time) and the
  * tasks of the ResolvIA (not done). By the name, without accents. {lista: [{kind, ref, when, time, late}], total} or null
  * (less than 2 letters).
@@ -97,7 +96,7 @@ export function quandoBusca(x, now) {
 /**
  * The search of the top of the panel, over everything the panel shows and what is to come: the appointments (A seguir, Depois and the next days, the
  * next one of each: a weekly one once), and what buscaTarefas finds (rotinas, remédios, manutenções, contas, the tasks of the ResolvIA), plus the
- * bills of the GerencIA not paid and (the owner: "pode considerar do memoria") the sheets of the MemorIA this app already has (their title, block
+ * bills of the GerencIA not paid and the sheets of the MemorIA this app already has (their title, block
  * and text). And the deméritos of Pontos e deméritos (ix.demeritos: [{id, title, points}], only with the scoreboard on and out of the vacation, as
  * their card), by the name. ix: {catalog, todos, events, gerencia, memo: the trechos, demeritos}. Grouped by kind, in BUSCA_GRUPOS order, the
  * nearest first, up to porGrupo in each: {grupos: [{kind, nome, lista, total}], total}, or null (less than 2 letters).

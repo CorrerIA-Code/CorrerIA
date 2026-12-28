@@ -5,6 +5,7 @@
   python3 tools/coverage.py <app> --part 2/5         só uma parte dos testes, para rodar várias ao mesmo tempo
   python3 tools/coverage.py inventario --suite 1     só uma das pastas de teste (0: tests/unit; 1: tests/integration)
   python3 tools/coverage.py <app> --min 95           falha se a cobertura ficar abaixo
+  python3 tools/coverage.py <app> --join pasta --min 95    soma o que as partes mediram (os .xml da pasta) e cobra o mínimo
   python3 tools/coverage.py <app> --xml saida.xml    grava no formato Cobertura, o que o GitHub lê
   python3 tools/coverage.py <app> --lcov cov.info --xml saida.xml    só converte a medida do Node
 
@@ -127,6 +128,21 @@ def from_lcov(path, base):
     return files
 
 
+def from_xml(folder):
+    """A soma das partes: uma linha está coberta quando qualquer uma delas passou por ela."""
+    files = {}
+    paths = glob.glob(os.path.join(folder, "**", "*.xml"), recursive=True)
+    if not paths:
+        raise SystemExit(f"Nenhuma medida em {folder}.")
+    for path in paths:
+        with open(path, encoding="utf-8") as f:
+            for name, body in re.findall(r'<class name="[^"]*" filename="([^"]+)"[^>]*>(.*?)</class>', f.read(), re.S):
+                got = files.setdefault(name, {})
+                for line, hits in re.findall(r'<line number="(\d+)" hits="(\d+)"/>', body):
+                    got[int(line)] = max(got.get(int(line), 0), int(hits))
+    return files
+
+
 def write_xml(path, files):
     total, hit = sum(map(len, files.values())), sum(bool(h) for f in files.values() for h in f.values())
     rate = f"{hit / max(1, total):.4f}"
@@ -177,8 +193,13 @@ def main():
     ap.add_argument("--min", type=float, default=0)
     ap.add_argument("--xml", default="")
     ap.add_argument("--lcov", default="")
+    ap.add_argument("--join", default="")
     a = ap.parse_args()
     xml, base = a.xml and os.path.abspath(a.xml), os.path.join(ROOT, "apps", a.app)
+    if a.join:
+        got = report(from_xml(a.join))
+        print(f"o mínimo é {a.min}%")
+        return 0 if got >= a.min else 1
     if a.lcov:
         write_xml(xml, from_lcov(a.lcov, base))
         return 0

@@ -12,6 +12,8 @@ import json
 import os
 import shutil
 import sqlite3
+import threading
+import urllib.request
 from datetime import datetime
 
 PASTA = "mudanca"
@@ -78,7 +80,10 @@ def _cabe(pasta, tamanho):
 
 def preparar(dados, share, app, versao):
     """No app antigo: guarda a cópia completa na pasta share. Devolve {arquivos, tamanho}. ErroMudanca: a frase para a tela."""
-    os.makedirs(share, exist_ok=True)
+    try:
+        os.makedirs(share, exist_ok=True)
+    except OSError as e:
+        raise ErroMudanca(f"Não consegui abrir a pasta share do Home Assistant ({e}).") from e
     nomes = list(_arquivos(dados))
     if not nomes:
         raise ErroMudanca("Este app ainda não tem dados para levar.")
@@ -108,8 +113,9 @@ def preparar(dados, share, app, versao):
 
 
 def desistir(share):
-    """Apaga a cópia guardada na pasta share (ela tem as chaves da casa)."""
-    shutil.rmtree(os.path.join(share, PASTA), ignore_errors=True)
+    """Apaga a cópia guardada na pasta share, também a que ficou pela metade: ela tem as chaves e as senhas."""
+    for n in (PASTA, PASTA + ".parte"):
+        shutil.rmtree(os.path.join(share, n), ignore_errors=True)
 
 
 def guardada(share):
@@ -125,6 +131,21 @@ def guardada(share):
 def _nome_certo(n):
     partes = n.split("/")
     return bool(n) and "\\" not in n and "\0" not in n and ":" not in n and not any(p in ("", ".", "..") for p in partes)
+
+
+def _no_sino(app, servico, texto=""):
+    """O aviso no sino do Home Assistant: quem reinstalou não olha o Registro. Sem o Home Assistant, nada."""
+    chave = os.environ.get("SUPERVISOR_TOKEN")
+    if not chave:
+        return
+
+    def mandar():
+        corpo = {"notification_id": f"mudanca-{app}", **({"title": "Os dados do app antigo não chegaram", "message": texto} if texto else {})}
+        pedido = urllib.request.Request(f"http://supervisor/core/api/services/persistent_notification/{servico}", json.dumps(corpo).encode(),
+                                        {"Authorization": f"Bearer {chave}", "Content-Type": "application/json"})
+        with contextlib.suppress(OSError, ValueError):
+            urllib.request.urlopen(pedido, timeout=15).close()
+    threading.Thread(target=mandar, daemon=True).start()
 
 
 def receber(dados, share, app, log=print):
@@ -169,9 +190,12 @@ def receber(dados, share, app, log=print):
         with open(os.path.join(dados, "mudanca-recebida.json"), encoding="utf-8") as f:
             recebida = json.load(f)
         shutil.rmtree(origem, ignore_errors=True)
+        _no_sino(app, "dismiss")
         log(f"Mudança: {recebida['arquivos']} arquivos do app antigo ({recebida['versao']}) recebidos e conferidos. A cópia da pasta share foi apagada.")
         return recebida
     except (OSError, ValueError, KeyError, TypeError, AttributeError, ErroMudanca) as e:
         shutil.rmtree(chegando, ignore_errors=True)
         log(f"Mudança: não recebi os dados do app antigo ({e}). A cópia continua em {origem}.")
+        _no_sino(app, "create", f"Não recebi os dados do app antigo ({app}): {e}. **Nada se perdeu**: a cópia continua guardada. Resolva isso e reinicie o app, que ele tenta de novo. "
+                                "Até lá, não desinstale o app antigo.")
         return None

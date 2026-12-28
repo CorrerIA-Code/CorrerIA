@@ -1296,8 +1296,7 @@ function fazerBackup(store, a, now, people, ctx) {
 }
 
 /**
- * 1.54.0 (the owner, on the CorrerIA: "colocar algumas coisas do tipo agora com os dados da tela cheia, para que o correria
- * vire uma centralzinha de infos"): what is open now and what opens next, in short lines for the Agora of the CorrerIA:
+ * What is open now and what opens next, in short lines for the Agora of the CorrerIA:
  * {linhas: [{texto, detalhe?, tom?: hoje}], total}. The blocks of the house (no person: as the Tela cheia of the CronologIA).
  */
 function agora(store, a, now, pessoa, ctx = {}) {
@@ -1325,7 +1324,7 @@ function indicadores(store, a, now, pessoa, ctx = {}) {
 }
 
 /**
- * 1.71.0 (the owner, to the new quadros of the CorrerIA: "Todos"): what opens by itself today in the whole house (the
+ * What opens by itself today in the whole house (the
  * buildSchedule of the Agora with no person: the times of the blocks, the times of the sheets and the periods; archived
  * blocks out), in the order of the day: {hoje: [{bloco, hora, titulo?, passou}]}. titulo only when the time is a sheet's
  * (its title); passou: the time already went today. At a minute when a sheet of the block has its time, the sheet is what

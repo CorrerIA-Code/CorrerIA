@@ -91,8 +91,7 @@ export const ExternalMixin = (Base) =>
     }
 
     /**
-     * Item sheet: Quem faz (the house, or a Serviço externo, with who when said). 2.84.0 (the owner: "deve
-     * aparecer sempre"): on every list, also a plain one without dates and notes (the Alexa one); only not
+     * Item sheet: Quem faz (the house, or a Serviço externo, with who when said). On every list, also a plain one without dates and notes (the Alexa one); only not
      * with Serviços externos off.
      */
     _renderExternalField(f, features = F.DUE_DATE | F.DESCRIPTION) {

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "./_source.mjs";
 
 const app = readFileSync(new URL("../frontend/src/core/cronologia-app.js", import.meta.url), "utf8");
-const css = readFileSync(new URL("../frontend/src/styles/cal-styles.js", import.meta.url), "utf8");
+const css = ["styles", "cal-styles"].map((f) => readFileSync(new URL(`../frontend/src/styles/${f}.js`, import.meta.url), "utf8")).join("\n");
 const regra = (sel) => {
   const i = css.indexOf(sel + " {");
   assert.ok(i >= 0, sel);

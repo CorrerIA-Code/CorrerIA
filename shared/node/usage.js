@@ -84,7 +84,7 @@ export class AiUsage {
       const add = { chamadas: 1, tokens, imagens: images, segundos: Math.round(seconds * 10) / 10, erros: result === "ok" || result === "cota" ? 0 : 1, cota: result === "cota" ? 1 : 0 };
       for (const [k, v] of Object.entries(add)) d[k] = Math.round(((d[k] || 0) + v) * 10) / 10;
       if (custo) d.custo_usd = usd((Number(d.custo_usd) || 0) + custo);
-      // the month of the CorrerIA's price table, for the note under the cost (the owner: «Pode colocar o mês»)
+      // the month of the CorrerIA's price table, for the note under the cost
       if (uso && typeof uso.precos_de === "string" && /^20\d\d-(0[1-9]|1[0-2])$/.test(uso.precos_de)) d.precos_de = uso.precos_de;
       const ia = entity || "padrão do Home Assistant";
       d.tipos = d.tipos || {};

@@ -130,7 +130,7 @@ export const ConversationBase = (Base) =>
           this._setChat({ busy: false });
           if (r && r.text) this._chatSend(r.text);
         } catch (err) {
-          this._setChat({ busy: false, error: this._diz(err, "Não consegui transcrever. Tente de novo.") });
+          this._setChat({ busy: false, error: this._diz(err, APP.naoTranscreveu) });
         }
         return;
       }

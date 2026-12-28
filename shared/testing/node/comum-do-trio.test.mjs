@@ -89,6 +89,7 @@ describe("a entrada da tela", () => {
   it("carrega o componente do app: sem ele, a página abre vazia", () => {
     const [entrada, tela] = { resolvia: ["app-main", "resolvia-panel"], cronologia: ["main", "cronologia-app"], memoria: ["main", "memoria-app"] }[APP];
     assert.match(ler(`frontend/src/${entrada}.js`), new RegExp(`^import "\\./core/${tela}\\.js";`, "m"));
+    assert.match(ler("frontend/preview/preview.js"), new RegExp(`^import "\\.\\./src/core/${tela}\\.js";`, "m"), "e a prévia também");
     assert.match(ler(`frontend/src/core/${tela}.js`), new RegExp(`customElements\\.define\\("${tela}"`));
   });
 });

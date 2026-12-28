@@ -69,7 +69,7 @@ describe("offFold: the section of the off ones", () => {
 
 describe("no box, time or date of the phone in the screens", () => {
   const dir = new URL("../frontend/src/", import.meta.url);
-  const files = readdirSync(dir).filter((f) => f.endsWith(".js") && !/styles\.js$/.test(f) && f !== "whenpick.js" && f !== "selectsheet.js");
+  const files = readdirSync(dir).filter((f) => f.endsWith(".js") && !/(styles\/.*|whenpick|selectsheet)\.js$/.test(f));
   const src = files.map((f) => [f, readFileSync(new URL(f, dir), "utf8")]);
   it("no <datalist>, <input type=time|date|datetime-local|month|week> nor showPicker", () => {
     for (const [f, s] of src) {

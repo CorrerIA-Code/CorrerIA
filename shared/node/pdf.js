@@ -118,8 +118,7 @@ const lit = (buf) => {
   return `${s})`;
 };
 
-// The screen's icons in the PDF (the owner: "nos relatórios pdf não tem os icones, igual da tela mesmo, pq? isso vale para
-// todos os apps"): a 24 x 24 stroke icon (the same as the app's) as PDF curves. Handles path (with arcs), circle, ellipse,
+// The screen's icons in the PDF: a 24 x 24 stroke icon (the same as the app's) as PDF curves. Handles path (with arcs), circle, ellipse,
 // rect (with corners), line, polyline and polygon; a shape with fill is filled, stroke="none" has no stroke.
 const SVG_NUM = /[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g;
 const SVG_CMD = /([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)/g;

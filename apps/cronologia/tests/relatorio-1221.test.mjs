@@ -13,7 +13,7 @@ import { occurrenceKey } from "../rootfs/app/services/kinds.js";
 import { Store, KEEP_CHECKS_DAYS } from "../rootfs/app/data/store.js";
 import { renderCronologiaGraficos } from "../frontend/src/screens/reports/charts.js";
 import { renderCronologiaRelatorio } from "../frontend/src/screens/reports/graficos-relatorio.js";
-import { appStyles } from "../frontend/src/styles/index.js";
+import { readFileSync } from "./_source.mjs";
 
 const CASA = "calendar.casa";
 const REM = "calendar.remedios";
@@ -532,7 +532,7 @@ describe("o calendário das doses diz que dia é cada quadrado (CR-T20)", () => 
 describe("muitas colunas e números grandes", () => {
   const c = casa();
   const rep = cronologiaReportData({ ...c, ...MES, historico: historicoDe(c).ler(), pessoas: PESSOAS });
-  const css = appStyles.map((x) => x.cssText).join("\n");
+  const css = ["styles", "cal-styles", "charts", "panel", "panel-cards", "panel-lines", "panel-wide"].map((f) => readFileSync(new URL(`../frontend/src/styles/${f}.js`, import.meta.url), "utf8")).join("\n");
   it("num cartão estreito, o nome de uma coluna sim, uma não: antes, um encostava no outro", () => {
     const tempo = (rotulos) => {
       const r = { ...rep, quemFaz: { ...rep.quemFaz, serie: rotulos.map((rotulo) => ({ rotulo, valores: { Ana: 1 } })) } };

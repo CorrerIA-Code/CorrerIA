@@ -346,8 +346,7 @@ export class AI extends AiBase {
 
   /**
    * `tipo`: one item of that kind ({item}) instead of the events ({events}). `kind`: what it is in Uso da IA when it is not the Colar mensagem nor
-   * the photos of the screen: "anexo" (Ler com a IA of an attachment) or "arquivo" (the cronologia_ler_arquivo of the CorrerIA); the owner: "tudo
-   * que chama a IA precisa ter um nome claro do que é".
+   * the photos of the screen: "anexo" (Ler com a IA of an attachment) or "arquivo" (the cronologia_ler_arquivo of the CorrerIA).
    */
   async extract({ text, images, tipo, kind }) {
     images = Array.isArray(images) ? images.slice(0, 6) : [];

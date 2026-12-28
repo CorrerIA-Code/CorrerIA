@@ -6,7 +6,6 @@ import { render, fire, text, click } from "./_lit.mjs";
 import { CARTOES_GRAFICOS, ordemGraficos, moverGrafico, renderGraficosOrdem } from "../frontend/src/screens/reports/card-order.js";
 import { renderCronologiaGraficos } from "../frontend/src/screens/reports/charts.js";
 import { renderCronologiaRelatorio } from "../frontend/src/screens/reports/graficos-relatorio.js";
-import { appStyles } from "../frontend/src/styles/index.js";
 import { readFileSync } from "./_source.mjs";
 
 const TODOS = CARTOES_GRAFICOS.map((c) => c.id);
@@ -138,10 +137,10 @@ describe("1.199.2 Gráficos › Ordem dos cartões (o botão no fim da aba, a ja
     assert.deepEqual(h.saved.at(-1), { charts_order: null });
   });
   it("saiu de Configurações › Opções; a Agora e os Gráficos usam a mesma janela", () => {
-    assert.doesNotMatch(appStyles.map((x) => x.cssText).join("\n"), /g-ordem/);
+    assert.doesNotMatch(["styles", "cal-styles", "charts", "panel", "panel-cards", "panel-lines", "panel-wide"].map((f) => readFileSync(new URL(`../frontend/src/styles/${f}.js`, import.meta.url), "utf8")).join("\n"), /g-ordem/);
     const app = readFileSync(new URL("../frontend/src/core/cronologia-app.js", import.meta.url), "utf8");
-    assert.match(app, /_cardDragStart\(ev, soltar = \(id, to\) => this\._dropNowCard\(id, to\)\) \{/);
-    assert.match(app, /if \(st\.target !== index\) soltar\(row\.dataset\.card, rows\[st\.target\]\.dataset\.card\);/);
+    assert.match(app, /_cardDragStart\(ev, drop = \(id, to\) => this\._dropNowCard\(id, to\)\) \{/);
+    assert.match(app, /if \(st\.target !== index\) drop\(row\.dataset\.card, rows\[st\.target\]\.dataset\.card\);/);
     assert.doesNotMatch(app, /\$\{renderGraficosOrdem\(this, icon\)\}/);
     assert.match(app, /this\._sheet === "graficos"\) body = renderGraficosOrdem\(this, icon\)/);
     assert.match(app, /return ordemJanela\(this, icon, \{\r?\n\s+note: "A ordem do Agora e quais cartões aparecem, só para você\."/);

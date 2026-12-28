@@ -685,7 +685,7 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
     pdf.rect(x, top, w, hh, { stroke: C.line, r: 8 });
     const ix = x + 12;
     const iw = w - 24;
-    // the owner: "nos relatórios pdf não tem os icones, igual da tela mesmo": the icon of the chart, as on the screen
+    // the icon of the chart, as on the screen
     pdf.iconBox(ix, top + 7, 17, IC[c.ic], { color: A, fill: mixWhite(A, 0.16) });
     pdf.text(ix + 24, top + 20, c.titulo, { size: 12.5, bold: true, color: C.fg });
     let cy = top + 30;

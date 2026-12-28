@@ -100,7 +100,7 @@ describe("1.153.0: the grids of choices stretch to the edge", () => {
       const css = ler(f);
       assert.doesNotMatch(css, /\.chip-row[^{]*\{[^}]*repeat\(auto-fill/, `${f}: the choices`);
     }
-    assert.match(ler("frontend/src/styles/cal-styles.js"), /\.chip-row\.grid \{\s+display: grid;\s+grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 9\.5em\), 1fr\)\);/);
+    assert.match(ler("frontend/src/styles/styles.js"), /\.chip-row\.grid \{\s+display: grid;\s+grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 9\.5em\), 1fr\)\);/);
   });
 });
 

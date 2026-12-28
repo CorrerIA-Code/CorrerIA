@@ -109,7 +109,7 @@ describe("usage panel", () => {
     assert.match(note(["ai_task.minha", ""], {}, { "ai_task.minha": "Claude Leitura" }), /Claude Console/);
     assert.equal((render(panel(["ai_task.claude", "ai_task.claude_2"])).html.match(/class="uso-note"/g) || []).length, 1, "the same provider once");
     // the AIs in use all by the central of the CorrerIA (DIRETO): only its line, even with calls of before with the key of
-    // the app (the owner: "quando coloquei as opções DIRETO na ia ele deixou somente aquele aviso lá embaixo, que é o certo")
+    // the app
     const direto = panel(["correria.claude", "correria.gemini"], { "ai_task.google_generative_ai": 3, "ai_task.claude": 2 });
     assert.equal((render(direto).html.match(/class="uso-note"/g) || []).length, 1, "only the CorrerIA line");
     assert.match(note(["correria.claude", "correria.gemini"], { "ai_task.google_generative_ai": 3 }), /Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada app, em Chaves para os apps\./);
@@ -159,7 +159,7 @@ describe("usage panel", () => {
 
   it("Últimos pedidos: the last thing in the card, after the notes; the arrow then the clock, like the CorrerIA", () => {
     const h = render(usagePanel({ u: U(), head: "", using: "ai_task.claude" })).html;
-    const det = h.search(/<details class="uso-ult"[\s>]/); // the owner: "separando histórico e consultas em 2 colunas": in the .uso-cons
+    const det = h.search(/<details class="uso-ult"[\s>]/); // in the .uso-cons
     assert.ok(det > h.lastIndexOf('class="uso-note"') && h.lastIndexOf('class="uso-note"') > 0, "after the last note");
     assert.match(h.slice(det), /^<details class="uso-ult"[^>]*>\s*<summary><svg class="ic-s"[^>]*><path d="m9 18 6-6-6-6" \/><\/svg><svg class="ic-s"[^>]*><circle cx="12" cy="12" r="9" \/><path d="M12 7v5l3 2" \/><\/svg>Últimos pedidos \(3\)<\/summary>/);
     assert.match(h.slice(det), /<\/details>\s*<\/div><\/div>\s*<\/div>\s*$/, "nothing after it in the card");
@@ -169,7 +169,7 @@ describe("usage panel", () => {
   });
   it("the styles are plain CSS", () => {
     assert.match(usageStyles, /\.uso-tiles \{/);
-    // the owner: «o inventaria está certo»: the tiles with a border, the bars in gray and the chosen day in the app color
+    // the tiles with a border, the bars in gray and the chosen day in the app color
     assert.match(usageStyles, /\.uso-tile \{ background: var\(--rv-surface\); border: 1px solid var\(--rv-line\);/, "the tiles with a border");
     assert.match(usageStyles, /\.uso-bar i \{[^}]*background: color-mix\(in srgb, var\(--rv-muted\) 50%, transparent\)/, "the bars in gray");
     assert.match(usageStyles, /\.uso-bar\[aria-pressed="true"\] i \{ background: var\(--rv-accent\); \}/, "the chosen day in the app color");

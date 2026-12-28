@@ -672,7 +672,7 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
 
   // the counts
   const drawResumo = () => {
-    // the owner: "nos relatórios pdf não tem os icones, igual da tela mesmo": each count with the icon in a square (the late
+    // each count with the icon in a square (the late
     // one in red) and the name above, as on the screen
     const tiles = [["Pendentes", rep.total, C.fg, "list-todo"], ...(rep.dueOn ? [["Atrasados", rep.late, rep.late ? C.late : C.fg, "triangle-alert"], ["Para hoje", rep.today, C.fg, "calendar-clock"]] : []), ["Sem prazo", rep.undated, C.fg, "calendar-off"]];
     const gap = 10;

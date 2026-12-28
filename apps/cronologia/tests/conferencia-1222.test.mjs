@@ -20,7 +20,7 @@ describe("1.222.0: a conferência", () => {
   });
   it("a resposta que é código fica vazia (e a IA diz que não respondeu); o PDF tem o nome nas outras páginas", () => {
     const fonte = fs.readFileSync(new URL("../rootfs/app/ai/ai.js", import.meta.url), "utf8");
-    const re = /const reply = replyOf\(out\)\.replace\((\/.*\/), ""\);/.exec(fonte);
+    const re = /replyOf\(out\)\.replace\((\/.*\/), ""\);/.exec(fonte);
     const corta = new RegExp(re[1].slice(1, -1));
     for (const t of ['{"a":1', "[1, 2]", "```json\n{}\n```"]) assert.equal(t.replace(corta, ""), "");
     assert.equal("Feito, marquei.".replace(corta, ""), "Feito, marquei.");

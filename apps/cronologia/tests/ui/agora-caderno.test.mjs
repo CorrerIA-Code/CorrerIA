@@ -237,7 +237,7 @@ describe("1.182.0: o caderno e o Resumo do Agora", () => {
     assert.match(css, /\.now-grade > \.folhinha > \.fl-folha \{\s+flex: 1 0 auto;/);
     assert.match(css, /\.now-grade > \.panel\.home-resumo \{\s+grid-column: 2;[\s\S]*?\.now-grade > \.home-resumo \+ \* \{\s+grid-column: 1;/);
     assert.match(ler("frontend/src/styles/styles.js"), /\.now-page > \.now-busca \{\s+margin-bottom: 18px;/);
-    assert.match(css, /\.fact-row \{\s+display: grid;\s+grid-template-columns: 150px minmax\(0, 1fr\) auto;/);
+    assert.match(ler("frontend/src/styles/styles.js"), /\.fact-row \{\s+display: grid;\s+grid-template-columns: 150px minmax\(0, 1fr\) auto;/);
     assert.match(css, /\.fact-row:last-child \{\s+border-bottom: 0;/);
     assert.doesNotMatch(css, /:hover/, "passing the mouse paints nothing");
     // The tear-off calendar, its own drawing (the band in the color of the app, the day in it, the perforation); the notebook of the ResolvIA is
@@ -246,6 +246,6 @@ describe("1.182.0: o caderno e o Resumo do Agora", () => {
     assert.match(css, /\.fl-num \{[\s\S]*?color: var\(--rv-accent-ink\);/);
     assert.match(css, /\.fl-folha \{[\s\S]*?background-image: radial-gradient\(/);
     assert.doesNotMatch(ler("frontend/src/styles/styles.js"), /\.hero-card|\.rings \{/);
-    assert.match(ler("frontend/src/core/cronologia-app.js"), /agoraResumoStyles, anexosStyles, unsafeCSS\(medInfoStyles\)\];/); // 1.193.0 + 1.204.0
+    assert.match(ler("frontend/src/styles/index.js"), /agoraResumoStyles,\s+anexosStyles,\s+unsafeCSS\(medInfoStyles\),\s+\];/);
   });
 });

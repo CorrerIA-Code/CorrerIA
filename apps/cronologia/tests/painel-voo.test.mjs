@@ -20,7 +20,7 @@ describe("Tela cheia: quadro Próximo voo (vis: voo)", () => {
       linhas: [
         {
           nome: "LA3021 · Ida",
-          valor: "Em 3h 20min · JOI → GRU",
+          valor: "Em 3h 20min · CWB → GRU",
           tom: "hoje",
           voo: {
             codigo: "LA3021",
@@ -56,7 +56,7 @@ describe("Tela cheia: quadro Próximo voo (vis: voo)", () => {
     const t = text(p._pnProprio(q));
     assert.match(t, /LA3021/);
     assert.match(t, /Em 3h 20min/);
-    assert.match(t, /JOI/);
+    assert.match(t, /CWB/);
     assert.match(t, /GRU/);
     assert.match(t, /São Paulo/);
     assert.match(t, /Portão A4/);

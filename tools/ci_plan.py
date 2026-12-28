@@ -29,6 +29,7 @@ UNIT = {
     "odisseia": {"run": PYTHON.format("odisseia"), "parts": 2, "browser": True, "pip": "pyyaml", "screen": True},
     "correria": {"run": PYTHON.format("correria"), "parts": 5, "browser": True, "screen": True},
 }
+MINIMUM = {"economia": 97}  # os outros, 95: a cobertura do servidor, somando as partes
 VISUAL = {"resolvia": 4, "cronologia": 4, "memoria": 3, "gerencia": 3, "inventario": 3, "economia": 3}  # quantas máquinas
 NAMES = {"resolvia": "ResolvIA", "cronologia": "CronologIA", "memoria": "MemorIA", "gerencia": "GerencIA", "inventario": "InventarIA",
          "economia": "EconomIA", "odisseia": "OdisseIA", "correria": "CorrerIA"}
@@ -61,7 +62,7 @@ def tests(apps):
              **{"browser": False, "apt": "", "pip": "", "screen": False, "language": "Python", **{k: v for k, v in UNIT[a].items() if k != "parts"}}}
             for a in apps for p in range(1, UNIT[a].get("parts", 1) + 1)]
     visual = [{"app": a, "name": f"{NAMES[a]}, parte {p}", "part": p, "parts": VISUAL[a]} for a in apps for p in range(1, VISUAL.get(a, 0) + 1)]
-    return {"unit": unit, "visual": visual, "coverage": [{"app": a, "name": NAMES[a]} for a in apps if UNIT[a].get("screen") or a in ("inventario", "economia")]}
+    return {"unit": unit, "visual": visual, "coverage": [{"app": a, "name": NAMES[a], "min": MINIMUM.get(a, 95)} for a in apps if UNIT[a].get("screen") or a in ("inventario", "economia")]}
 
 
 def version(app):

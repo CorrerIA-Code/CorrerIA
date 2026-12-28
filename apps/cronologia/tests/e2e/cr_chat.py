@@ -111,7 +111,7 @@ async def main():
         await chat.locator(".chat-cancel").click(); await pg.wait_for_timeout(1200)
         check(await chat.locator(".chat-msg").count() == n0, "cancelled: nothing sent")
         check(await chat.locator(".chat-cancel").count() == 0 and await chat.locator(".chat-clip").count() == 1 and await chat.locator(".chat-mic.on").count() == 0, "and the box is back, with the clip and the microphone")
-        # 1.130.1 (the owner: "se eu clico em voltar enquanto está gravando não deve sair do app, só deve parar de gravar")
+        # Voltar enquanto grava só para de gravar; a Conversa fica
         await chat.locator(".chat-mic").click(); await pg.wait_for_timeout(1200)
         await pg.go_back(); await pg.wait_for_timeout(600)
         check(await chat.locator(".chat-mic.on").count() == 0 and await chat.locator(".chat-clip").count() == 1 and await chat.locator(".chat-msg").count() == n0,
@@ -160,7 +160,7 @@ async def main():
         ops = [t.strip() for t in await chat.locator(".chat-menu .chat-op").all_inner_texts()]
         check(ops == ["Tirar foto", "Escolher fotos", "Escolher arquivo"], f"the clip: Tirar foto, Escolher fotos, Escolher arquivo ({ops})")
         await pg.screenshot(path=f"{SP}/shots/crh-clip.png")
-        # 1.130.1 (the owner: "se cliquei no botão anexos e clico em voltar, ele deve fechar a parte de anexos e não sair da tela")
+        # Voltar com o menu dos anexos aberto só fecha o menu
         await pg.go_back(); await pg.wait_for_timeout(500)
         check(await chat.locator(".chat-menu").count() == 0 and await chat.locator(".chat-clip").count() == 1, "Back closes the menu of the clip; the Conversa stays open")
         await chat.locator(".chat-clip").click(); await pg.wait_for_timeout(200)

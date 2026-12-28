@@ -1613,11 +1613,9 @@ export class Ferramentas {
   }
 
   /**
-   * 1.126.0 (the owner, on the CorrerIA: "colocar algumas coisas do tipo agora com os dados da tela cheia, para que o correria
-   * vire uma centralzinha de infos"): what needs attention now, in short lines for the Agora of the CorrerIA:
+   * What needs attention now, in short lines for the Agora of the CorrerIA:
    * {linhas: [{texto, detalhe?, tom?: atrasado|hoje, tipo}], total, placar?}. The late first, then what is due now, then the
-   * rest of today in time order. The bills of the GerencIA stay out (the GerencIA tells its own). 1.127.0 (the owner: "faltou
-   * ícones… o ícone da lista de compras, ícone do remédio"): tipo is what the line is (remedio, rotina, conta, manutencao,
+   * rest of today in time order. The bills of the GerencIA stay out (the GerencIA tells its own). tipo is what the line is (remedio, rotina, conta, manutencao,
    * evento), for the icon there.
    */
   async _agora(a, ctx, now) {

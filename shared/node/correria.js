@@ -418,7 +418,7 @@ export function anexosCentral(arquivos) {
 }
 
 /** {entrada, saida, custo_usd} of the answer, as numbers (0 when missing), and precos_de (the month of the CorrerIA's
- *  price table, "2026-11"; the owner: «Pode colocar o mês»), only when it came right. */
+ *  price table, "2026-11"), only when it came right. */
 const usoDe = (u) => {
   const n = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0);
   const out = { entrada: Math.round(n(u && u.entrada)), saida: Math.round(n(u && u.saida)), custo_usd: n(u && u.custo_usd) };

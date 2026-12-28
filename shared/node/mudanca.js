@@ -100,7 +100,11 @@ const soma = (fichas) => Object.values(fichas).reduce((t, x) => t + x.tamanho, 0
 
 /** No app antigo: guarda a cópia completa na pasta share. Devolve {arquivos, tamanho}. ErroMudanca: a frase para a tela. */
 export function preparar(dados, share, app, versao) {
-  fs.mkdirSync(share, { recursive: true });
+  try {
+    fs.mkdirSync(share, { recursive: true });
+  } catch (e) {
+    throw new ErroMudanca(`Não consegui abrir a pasta share do Home Assistant (${e.message}).`);
+  }
   const nomes = [...arquivos(dados)];
   if (!nomes.length) throw new ErroMudanca("Este app ainda não tem dados para levar.");
   cabe(share, nomes.reduce((t, n) => t + fs.statSync(juntar(dados, n)).size, 0));
@@ -129,8 +133,11 @@ export function preparar(dados, share, app, versao) {
   return { arquivos: Object.keys(fichas).length, tamanho: soma(fichas) };
 }
 
-/** Apaga a cópia guardada na pasta share (ela tem as chaves da casa). */
-export const desistir = (share) => tirar(path.join(share, PASTA));
+/** Apaga a cópia guardada na pasta share, também a que ficou pela metade: ela tem as chaves e as senhas. */
+export function desistir(share) {
+  tirar(path.join(share, PASTA));
+  tirar(path.join(share, `${PASTA}.parte`));
+}
 
 /** A cópia que espera o app novo: {versao, em, arquivos, tamanho}, ou null. */
 export function guardada(share) {
@@ -140,6 +147,18 @@ export function guardada(share) {
   } catch {
     return null;
   }
+}
+
+/** O aviso no sino do Home Assistant: quem reinstalou não olha o Registro. Sem o Home Assistant, nada. */
+function noSino(app, servico, message) {
+  const chave = process.env.SUPERVISOR_TOKEN;
+  if (!chave) return;
+  fetch(`http://supervisor/core/api/services/persistent_notification/${servico}`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${chave}`, "content-type": "application/json" },
+    body: JSON.stringify({ notification_id: `mudanca-${app}`, ...(message ? { title: "Os dados do app antigo não chegaram", message } : {}) }),
+    signal: AbortSignal.timeout(15000),
+  }).then((r) => r.body?.cancel(), () => {});
 }
 
 const nomeCerto = (n) => !!n && !/[\\:\0]/.test(n) && !n.split("/").some((p) => p === "" || p === "." || p === "..");
@@ -184,11 +203,13 @@ export function receber(dados, share, app, log = console.log) {
     tirar(conferida);
     const recebida = JSON.parse(fs.readFileSync(path.join(dados, "mudanca-recebida.json"), "utf8"));
     tirar(origem);
+    noSino(app, "dismiss");
     log(`Mudança: ${recebida.arquivos} arquivos do app antigo (${recebida.versao}) recebidos e conferidos. A cópia da pasta share foi apagada.`);
     return recebida;
   } catch (e) {
     tirar(chegando);
     log(`Mudança: não recebi os dados do app antigo (${e.message}). A cópia continua em ${origem}.`);
+    noSino(app, "create", `Não recebi os dados do app antigo (${app}): ${e.message}. **Nada se perdeu**: a cópia continua guardada. Resolva isso e reinicie o app, que ele tenta de novo. Até lá, não desinstale o app antigo.`);
     return null;
   }
 }

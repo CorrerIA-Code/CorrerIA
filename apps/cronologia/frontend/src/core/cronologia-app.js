@@ -143,7 +143,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     if (open) {
       this._path = open;
       history.replaceState({ ...(history.state || {}), rvDepth: 0, rvPath: open }, "");
-      // 1.109.1 (the owner: "não abre filtrando na aba de rotinas somente daquele cômodo"): the room of the link in the search
+      // The room of the link in the search
       const r = openRoom();
       if (r) this._catQ = r;
     }

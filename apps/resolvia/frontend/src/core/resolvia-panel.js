@@ -396,7 +396,7 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
     // ?aba=buscar&comodo=Cozinha (a round of the CorrerIA): the Buscar by room, with only that room open
     this._openRoom = openRoom();
     if (this._openRoom) this._searchGroup = "comodo";
-    // 2.86.1 (the owner: "não trouxe filtrado"): the same by the rest of the address (/app/<slug>/buscar/comodo/<name>), which
+    // The same by the rest of the address (/app/<slug>/buscar/comodo/<name>), which
     // the panel of the Home Assistant passes by message, also to a screen that was already open
     if (!this._inHA()) {
       this._stopHaPath = watchHaPath((p) => {

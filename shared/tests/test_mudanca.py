@@ -1,4 +1,5 @@
 """A mudança completa: o app antigo guarda tudo na pasta share, o novo recebe, confere e apaga a cópia. A casa é inventada."""
+import io
 import json
 import os
 import shutil
@@ -6,6 +7,7 @@ import sqlite3
 import stat
 import subprocess
 import tempfile
+import threading
 import unittest
 from contextlib import closing, suppress
 import unittest.mock as mock
@@ -96,6 +98,22 @@ class TestMudanca(unittest.TestCase):
         self.assertEqual(self.no_novo(), self.esperado)
         lado = [n for n in os.listdir(self.novo) if n.startswith(M.GUARDA)]
         self.assertEqual([tudo(os.path.join(self.novo, n)) for n in lado], [{"casa.json": b"aberto antes da hora"}])
+
+    def test_o_sino_avisa_quando_os_dados_nao_chegam(self):
+        pedidos, foi = [], threading.Event()
+
+        def abrir(pedido, timeout):
+            pedidos.append((pedido.full_url.rsplit("/", 1)[1], json.loads(pedido.data)))
+            foi.set()
+            return io.BytesIO()
+        with mock.patch.dict(os.environ, {"SUPERVISOR_TOKEN": "x"}), mock.patch.object(M.urllib.request, "urlopen", abrir):
+            os.makedirs(os.path.join(self.share, "mudanca"))
+            with open(os.path.join(self.share, "mudanca", "mudanca.json"), "w", encoding="utf-8") as f:
+                f.write("{}")
+            self.assertIsNone(M.receber(self.novo, self.share, "teste", lambda *a: None))
+            self.assertTrue(foi.wait(5))
+        self.assertEqual((pedidos[0][0], pedidos[0][1]["notification_id"]), ("create", "mudanca-teste"))
+        self.assertIn("Nada se perdeu", pedidos[0][1]["message"])
 
     def test_uma_copia_estragada_nao_entra_e_nao_some(self):
         M.preparar(self.antigo, self.share, "casa", "1")
@@ -190,6 +208,15 @@ class TestNode(TestMudanca):
         for t in r["diz"]:
             log(t)
         return r["r"]
+
+    def test_o_sino_avisa_quando_os_dados_nao_chegam(self):
+        os.makedirs(os.path.join(self.share, "mudanca"))
+        with open(os.path.join(self.share, "mudanca", "mudanca.json"), "w", encoding="utf-8") as f:
+            f.write("{}")
+        r = node("process.env.SUPERVISOR_TOKEN = 'x'; const foi = []; globalThis.fetch = (u, o) => { foi.push([u.split('/').pop(), JSON.parse(o.body)]); return Promise.resolve({}); };"
+                 "M.receber(...process.argv.slice(2), () => {}); console.log(JSON.stringify(foi))", self.novo, self.share, "teste")
+        self.assertEqual((r[0][0], r[0][1]["notification_id"]), ("create", "mudanca-teste"))
+        self.assertIn("Nada se perdeu", r[0][1]["message"])
 
     def test_a_luz_que_cai_no_meio_da_troca(self):
         """A troca que o Python começou, o Node termina (o formato do meio do caminho é o mesmo)."""

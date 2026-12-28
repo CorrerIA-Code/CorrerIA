@@ -61,7 +61,7 @@ export const SpeakBase = (Base) =>
         this._ouviu(r.text);
       } catch (err) {
         if (this._importToken !== token || !this._falando()) return;
-        this._setForm({ step: "voice", rec: "off", error: this._diz(err, "Não consegui transcrever. Tente de novo.") });
+        this._setForm({ step: "voice", rec: "off", error: this._diz(err, APP.naoTranscreveu) });
       }
     }
 

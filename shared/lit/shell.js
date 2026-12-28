@@ -176,6 +176,11 @@ export const ShellBase = (Base) =>
       return this._app("accent_daily", true) !== false;
     }
 
+    /** The person of the house using this screen ("": a login that is not a person, like a shared tablet: sees all). */
+    _me() {
+      return (this._user && this._user.person) || "";
+    }
+
     /** Mais › Configurações › Integrações › Usar IA: off hides everything that reads messages and photos with AI. */
     _aiOn() {
       return !this._app("ai_off", false);

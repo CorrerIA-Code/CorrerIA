@@ -524,7 +524,7 @@ describe("api: a tela e o servidor falam dos mesmos pedidos (1.254.0)", () => {
       feitos.add(tipo);
       return {};
     };
-    const nomes = Object.getOwnPropertyNames(Api.prototype).filter((n) => !["constructor", "memoriaNow"].includes(n) && /\bthis\.call\("/.test(String(Api.prototype[n])));
+    const nomes = Object.getOwnPropertyNames(Api.prototype).filter((n) => !["constructor", "memoriaNow"].includes(n) && /\bthis\.(?:call|meu)\("/.test(String(Api.prototype[n])));
     for (const n of nomes) await api[n]("calendar.a", "x", {}, {}, {});
     assert.ok(nomes.length > 80 && feitos.size > 80, `${nomes.length} funções, ${feitos.size} pedidos`);
     assert.deepEqual([...feitos].filter((t) => !servidor.includes(`case "${t}"`) && !servidor.includes(`"${t}"`)), []);

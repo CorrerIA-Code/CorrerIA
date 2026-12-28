@@ -169,6 +169,10 @@ export class Host extends ShellBase(class {}) {
     this._sheet = null;
     this._app_ = {};
   }
+  /** Os botões de ler com a IA, no alto de uma janela nova: são da tela inteira (screens/calendar/import.js). */
+  _renderImportTiles() {
+    return nothing;
+  }
   requestUpdate() {
     this.updates++;
   }

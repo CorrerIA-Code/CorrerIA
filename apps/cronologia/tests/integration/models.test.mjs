@@ -252,7 +252,7 @@ describe("maintenance", () => {
     assert.equal(ix.maint.find((y) => y.uid === m.uid).state, "ok");
     assert.equal(points(ix, "Davi"), before + 30);
     await c.call("cronologia/maint/undo", { entity_id: CASA, uid: m.uid });
-    await h.wait((x) => x.maint.find((y) => y.uid === m.uid).due === day(5), "back to its date");
+    ix = await h.wait((x) => x.maint.find((y) => y.uid === m.uid).due === day(5), "back to its date");
     assert.equal(points(ix, "Davi"), before);
     await assert.rejects(c.call("cronologia/maint/undo", { entity_id: CASA, uid: m.uid }), { code: "not_found" });
   });

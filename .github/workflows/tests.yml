@@ -99,6 +99,13 @@ jobs:
           language: ${{ matrix.language }}
           label: ${{ matrix.app }}-${{ matrix.part }}
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && matrix.language == 'Python' }}
+        with:
+          name: lines-${{ matrix.app }}-${{ matrix.part }}
+          path: apps/${{ matrix.app }}/coverage.xml
+          retention-days: 3
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
         if: matrix.screen
         with:
           name: measures-${{ matrix.app }}-unit-${{ matrix.part }}
@@ -140,7 +147,7 @@ jobs:
           retention-days: 7
 
   coverage:
-    name: Cobertura da tela do ${{ matrix.name }}
+    name: Cobertura do ${{ matrix.name }}
     needs: [plan, unit, visual]
     if: ${{ !cancelled() && needs.unit.result == 'success' && needs.visual.result != 'failure' && needs.plan.outputs.coverage != '[]' }}
     runs-on: ubuntu-latest
@@ -159,3 +166,9 @@ jobs:
           pattern: measures-${{ matrix.app }}-*
           path: parts
       - run: bash .github/scripts/join-coverage.sh "${{ matrix.app }}"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lines-${{ matrix.app }}-*
+          path: lines
+      - name: O mínimo do servidor
+        run: python tools/coverage.py ${{ matrix.app }} --join lines --min ${{ matrix.min }} | tee -a "$GITHUB_STEP_SUMMARY"; exit "${PIPESTATUS[0]}"

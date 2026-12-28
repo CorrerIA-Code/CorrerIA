@@ -86,7 +86,7 @@ export class AppConnection {
         clearTimeout(p.t);
         if (msg.success) return p.resolve(msg.result);
         const { message, code, page } = msg.error || {};
-        p.reject(Object.assign(falha(message || NAO_DEU, code), page ? { page } : {}));
+        p.reject(Object.assign(falha(message || APP.falhou || NAO_DEU, code), page ? { page } : {}));
       } else if (msg.type === "event") {
         const sub = this.byId.get(msg.id);
         if (sub) sub.cb(msg.event);

@@ -97,8 +97,7 @@ export const FullScreen = (Base) => class extends Base {
   }
 
   /**
-   * 1.125.0 (the owner: "no modo Full screen, algum lugar para eu falar com o chat, tipo uma linha no topo, para que ações
-   * rápidas possam ser feitas sem ter que abrir o chat, exemplo: ligar as luzes da sala"): a line at the top of the panel;
+   * A line at the top of the panel;
    * what is written goes to the Conversa of the CorrerIA without opening it, and the answer shows under the line, with Sim
    * and Não when the AI waits for the yes, Abrir na Conversa and the X.
    */

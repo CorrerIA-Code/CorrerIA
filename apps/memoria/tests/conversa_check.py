@@ -179,8 +179,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(900)
         check(sheet.locator(".chat-msg").count() == n0 and a.evaluate("(el) => [el._chatState().rec, el._chatState().busy, el._chatRec]") == [None, False, None], f"{tag}: cancelled: nothing sent, the microphone off")
         check(sheet.locator(".chat-cancel").count() == 0 and sheet.locator(".chat-clip").count() == 1 and sheet.locator(".chat-mic.on").count() == 0, f"{tag}: and the box is back, with the clip and the microphone")
-        # 1.57.1 (the owner: "se cliquei no botão anexos e clico em voltar, ele deve fechar a parte de anexos e não sair da tela";
-        # "se eu clico em voltar enquanto está gravando não deve sair do app, só deve parar de gravar")
+        # Voltar enquanto grava só para de gravar, e com o menu dos anexos aberto só fecha o menu
         sheet.locator(".chat-mic").click()
         pg.wait_for_timeout(1200)
         pg.go_back()
@@ -248,7 +247,7 @@ with sync_playwright() as p:
         check(a.evaluate("(el) => [el._sheet, el._form.step, el._form.rec]") == ["new", "voice", "on"], f"{tag}: Falar opens listening")
         check("Ouvindo" in sheet.locator(".voice-state").inner_text(), f"{tag}: Ouvindo…")
         bw = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.sheet .sheet-actions .btn')].map((x) => Math.round(x.getBoundingClientRect().width))")
-        # 1.57.1 (the owner: "tirar o botão cancelar dessa parte em todos os apps"): only Pronto; the X and Back close
+        # Only Pronto; the X and Back close
         check(len(bw) == 1, f"{tag}: Falar: only Pronto, without Cancelar ({bw})")
         pg.screenshot(path=str(SHOTS / f"falar-{scheme}-{w}.png"))
         sheet.locator(".btn.primary", has_text="Pronto").click()

@@ -7,7 +7,7 @@ const css = readFileSync(new URL("../frontend/src/styles/styles.js", import.meta
 
 describe("1.159.0: a tela na largura toda no computador", () => {
   it("sem a largura máxima de antes", () => {
-    assert.match(css, /@media \(min-width: 1000px\) \{ \/\* 1\.159\.0[^*]*\*\/ \.page \{ max-width: none; padding: 28px 40px 72px; \}/);
+    assert.match(css, /@media \(min-width: 1000px\) \{ (?:\/\*[^*]*\*\/ )?\.page \{ max-width: none; padding: 28px 40px 72px; \}/);
     assert.doesNotMatch(css, /\.page \{ max-width: 1040px/);
   });
 });

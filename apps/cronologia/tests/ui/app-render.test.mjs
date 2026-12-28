@@ -37,7 +37,7 @@ export function classes(arquivos) {
       if (!c) return;
       const fim = new RegExp(`^${c[1]}\\}`);
       const met = new RegExp(`^${c[1]}  (?:static\\s+|async\\s+|get\\s+|set\\s+|\\*\\s*)*([A-Za-z_$][\\w$]*)\\s*\\(.*\\)\\s*\\{`);
-      const cls = { arquivo, linha: i + 1, mixin: /class extends Base\b/.test(cab), app: /extends \w+Mixin\(/.test(cab), metodos: new Set(), atribui: [] };
+      const cls = { arquivo, linha: i + 1, mixin: /class extends Base\b/.test(cab), app: /extends \w+\(\w+/.test(cab), metodos: new Set(), atribui: [] };
       for (let j = i + 1; j < linhas.length && !fim.test(linhas[j]); j++) {
         const m = met.exec(linhas[j]);
         if (m && !NAO_METODO.has(m[1])) cls.metodos.add(m[1]);
@@ -55,11 +55,13 @@ export function sobrescritos(arquivos) {
   const cs = classes(arquivos);
   const metodos = {};
   for (const c of cs) for (const m of c.metodos) (metodos[grupo(c)] ||= new Set()).add(m);
+  // a name with a set is a property: writing over it is what it is for
+  const comSet = new Set(Object.values(arquivos).flatMap((s) => [...s.matchAll(/^\s*set ([\w$]+)\(/gm)].map((m) => m[1])));
   const achados = [];
   for (const c of cs)
     for (const a of c.atribui)
       // this._x = this._x.bind(this): the method itself, bound once
-      if (metodos[grupo(c)].has(a.nome) && !a.resto.startsWith(`this.${a.nome}.bind(this)`)) achados.push(`${c.arquivo}:${a.linha} this.${a.nome} =`);
+      if (metodos[grupo(c)].has(a.nome) && !comSet.has(a.nome) && !a.resto.startsWith(`this.${a.nome}.bind(this)`)) achados.push(`${c.arquivo}:${a.linha} this.${a.nome} =`);
   return achados;
 }
 
@@ -78,7 +80,7 @@ describe("1.146.1: no this.<name> = … writes over a method", () => {
   it("frontend/src: none (the app and its mixins, and each other class by itself)", () => {
     const todas = classes(fontes());
     assert.ok(todas.some((c) => c.app) && todas.filter((c) => c.mixin).length >= 10, "the app and its mixins were found");
-    assert.ok(todas.find((c) => c.arquivo === "memoria-card.js" && c.mixin).metodos.has("_memoTem"));
+    assert.ok(todas.find((c) => c.arquivo.endsWith("/memoria-card.js") && c.mixin).metodos.has("_memoTem"));
     assert.deepEqual(sobrescritos(fontes()), []);
   });
 });

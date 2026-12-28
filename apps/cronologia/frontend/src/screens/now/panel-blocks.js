@@ -174,8 +174,7 @@ export const PanelBlocks = (Base) =>
     }
 
     /**
-     * 1.124.0 (the owner: "os dois blocos serão totalmente configuráveis, vou poder jogar o energia agora para rolar junto
-     * com o placar"): the block at the bottom of the left column and the one of the middle (where the Placar was), each
+     * The block at the bottom of the left column and the one of the middle (where the Placar was), each
      * with what the CorrerIA sends now. Outside the CorrerIA, or a CorrerIA of before (no blocos), or the Quadro off there:
      * the panel of always (only the Placar, in the middle).
      */

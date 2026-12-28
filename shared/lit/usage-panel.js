@@ -2,14 +2,12 @@
 // and, folded at the end of the card, where to see the use of each provider and the last calls, like the CorrerIA (the arrow that turns and the icon
 // before the name). Shared by the CronologIA, the ResolvIA and the MemorIA (same file in the 3; tools/iguais.py). Organized like the CorrerIA: the
 // tiles, the bars and the day; the cost, when there is one; the notes, folded; the Últimos pedidos at the end. Each part has its own small title and
-// its own gap. With the Agrupar por of the CorrerIA, the «Em 7 dias» with the kinds left (the owner: "agora que tem o agrupar que mostra token e
-// número de pedidos, isso aqui me pareceu desnecessário, não acha? tirar fora esse em 7 dias de todos os apps").
+// its own gap. With the Agrupar por of the CorrerIA, the «Em 7 dias» with the kinds left.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
 
 const WD = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
-// the generic names; each app gives its own (kinds), that say what each one is and where it comes from (the owner: "tudo que
-// chama a IA precisa ter um nome claro do que é"; "sugestões do que? é as sugestões do Agora, do comece por aqui?")
+// the generic names; each app gives its own (kinds), that say what each one is and where it comes from
 const KIND = { mensagem: "Mensagens", fotos: "Fotos", sugestao: "Sugestões", conversa: "Conversa por chat", anexo: "Anexos", arquivo: "Arquivos pelo CorrerIA" };
 // (só o texto; os nomes no código ficam)
 const RESULT = { erro: "erro", cota: "recusado pelo limite", formato: "resposta fora do formato" };
@@ -77,7 +75,7 @@ function provider(ids, names = {}) {
   // the key is the CorrerIA's: the use and the limit of each app are there
   if (ids.some((id) => CENTRAL[id])) found.push(html`<p class="uso-note">Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada app, em Chaves para os apps.</p>`);
   if (!found.length) return nothing; // T5 da revisão dos textos: sem a nota que não diz onde
-  // the owner: "coloca isso dentro de uma sessão de informação retrátil para não aparecer sempre sem necessidade": in a
+  // in a
   // fold, closed at first, with the same look as the Últimos pedidos (the CorrerIA 1.152.0)
   return html`<details class="uso-ult uso-onde" ?open=${whereOpen} @toggle=${(e) => (whereOpen = e.target.open)}>
     <summary>${chevron}${iconS("info")}Onde ver o consumo e o saldo</summary>
@@ -124,7 +122,7 @@ export function usagePanel({ u, day, onDay, head, app, using = "", names = {}, k
     ${/* only for another day: today's numbers are already in its tile (as in the CorrerIA) */ sel.dia === today ? nothing : html`<p class="uso-cap" aria-live="polite">${WD[dayOf(sel.dia).getDay()]}, ${pad(dayOf(sel.dia).getDate())}/${pad(dayOf(sel.dia).getMonth() + 1)}: <b>${calls(sel.chamadas)}</b>${sel.erros ? `, ${sel.erros} com erro` : ""}${sel.cota ? `, ${sel.cota} ${sel.cota > 1 ? "recusados" : "recusado"} pelo limite` : ""}.</p>`}
     ${u.mes && u.mes.custo_usd > 0
       ? // the cost comes only from the CorrerIA (its estimate, by call): the 3 tiles like the ones at the top, with no note under
-        // them (the owner: «A lista é deste mês. Estimado com os preços de novembro de 2026. pode tirar fora esse comentário»)
+        // them
         html`${subTitle("wallet", "Custo pelo CorrerIA")}
           <div class="uso-tiles">${costTile("Hoje", u.hoje.custo_usd)}${costTile("7 dias", u.semana && u.semana.custo_usd)}${costTile("Este mês", u.mes.custo_usd)}</div>`
       : nothing}
@@ -149,7 +147,7 @@ export const usageStyles = `
   .uso-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 4px 0 12px; }
   .uso-sub + .uso-tiles { padding: 0; }
   .uso-tile.din .v { font-size: 20px; white-space: nowrap; }
-  /* the owner, with the prints of the CronologIA and the ResolvIA: «o inventaria está certo»: the tiles with a border on the
+  /* the tiles with a border on the
      card, the bars in gray and the chosen day in the color of the app, like the InventarIA and the GerencIA */
   .uso-tile { background: var(--rv-surface); border: 1px solid var(--rv-line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .uso-tile .k { font-size: 13px; color: var(--rv-muted); }
@@ -189,7 +187,7 @@ export const usageStyles = `
   .uso-onde { padding-bottom: 4px; } /* o toque de 40 px de cada linha, sem uma entrar na outra */
   .uso-onde[open] { padding-bottom: 6px; }
   .uso-hist:has(> .uso-onde) + .uso-cons > .uso-ult { margin-top: 0; }
-  /* the owner: "Uso da IA … em uma linha só ela inteira separando histórico e consultas em 2 colunas": on the computer, the card
+  /* on the computer, the card
      takes the whole width of the Configurações (.cfg-pares) and, inside, the history on the left and the Últimos pedidos on
      the right, 18 px apart */
   @media (min-width: 1000px) {

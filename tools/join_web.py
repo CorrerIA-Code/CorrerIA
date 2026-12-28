@@ -26,7 +26,7 @@ def order(app):
     try:
         with open(os.path.join(ROOT, "apps", app, "web", "order.json"), encoding="utf-8") as f:
             return json.load(f)
-    except FileNotFoundError:
+    except (FileNotFoundError, NotADirectoryError):
         return {}
 
 def outputs():

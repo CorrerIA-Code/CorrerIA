@@ -594,7 +594,7 @@ test("1.180.0: ao filtrar, os Gráficos e o Relatório de antes ficam até os no
 });
 
 test("1.180.0: o .lendo só apaga depois de 150 ms, também sem animação", async () => {
-  const { readFileSync } = await import("node:fs");
+  const { readFileSync } = await import("./_source.mjs");
   const css = readFileSync(new URL("../frontend/src/styles/styles.js", import.meta.url), "utf8");
   assert.match(css, /\.lendo \{ opacity: 0\.55; transition: opacity 0\.2s ease 0\.15s; \}/);
   assert.match(css, /prefers-reduced-motion: reduce\)[^@]*\.lendo \{ transition: opacity 0s linear 0\.15s; \}/);
