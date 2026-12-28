@@ -1,5 +1,5 @@
 # Os aplicativos do Android (a pasta android), o do celular e o do relógio: os testes, os APKs prontos para instalar e a prova de cada um no emulador, contra o
-# site de verdade (a pasta site) com uma casa inventada. Os APKs ficam na execução, em Artifacts, assinados com a chave do projeto (os segredos APK_CHAVE, APK_SENHA e APK_APELIDO; android/README.md).
+# site de verdade (a pasta site) com uma casa inventada. Os APKs ficam na execução, em Artifacts, assinados com a chave do projeto (os segredos ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD e ANDROID_KEY_ALIAS; android/README.md).
 # Sem o gatilho pull_request, de propósito: um pedido de fora não chega perto da chave.
 name: CorrerIA-Android
 
@@ -32,10 +32,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          pasta=android/phone/src/main/assets/demonstracao
+          folder=android/phone/src/main/assets/demonstracao
           if gh release download demo -p demo.tar.gz -D "$RUNNER_TEMP"; then
-            rm -rf "$pasta" && mkdir -p "$pasta" && tar -xzf "$RUNNER_TEMP/demo.tar.gz" -C "$pasta" --no-same-owner
-            test -f "$pasta/index.html"
+            rm -rf "$folder" && mkdir -p "$folder" && tar -xzf "$RUNNER_TEMP/demo.tar.gz" -C "$folder" --no-same-owner
+            test -f "$folder/index.html"
           else
             echo "::warning::a release demo não existe: o botão Ver a demonstração abre só um recado"
           fi
@@ -45,39 +45,39 @@ jobs:
       # a chave só existe neste passo: o Gradle e os pacotes que ele baixa não a veem
       - name: Sign with the project key
         env:
-          APK_CHAVE: ${{ secrets.APK_CHAVE }}
-          APK_SENHA: ${{ secrets.APK_SENHA }}
-          APK_APELIDO: ${{ secrets.APK_APELIDO }}
-          IMPRESSAO: 91b64c7291a7f7c97983d686ce664250918b872d442870e89c17de3ca0480c7a
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          FINGERPRINT: 91b64c7291a7f7c97983d686ce664250918b872d442870e89c17de3ca0480c7a
         run: |
-          mkdir pronto
-          assinador="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner"
-          if [ -z "$APK_CHAVE" ]; then
-            cp android/phone/build/outputs/apk/release/phone-release.apk pronto/CorrerIA.apk
-            cp android/watch/build/outputs/apk/release/watch-release.apk pronto/CorrerIA-watch.apk
+          mkdir signed
+          signer="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner"
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            cp android/phone/build/outputs/apk/release/phone-release.apk signed/CorrerIA.apk
+            cp android/watch/build/outputs/apk/release/watch-release.apk signed/CorrerIA-watch.apk
             echo "::warning::sem a chave do projeto, os APKs saíram com a chave de teste do Android: não entram por cima dos que já estão instalados"
             exit 0
           fi
-          chave="$RUNNER_TEMP/chave.p12"
-          trap 'rm -f "$chave"' EXIT
-          (umask 077 && printf %s "$APK_CHAVE" | base64 -d > "$chave")
-          assinar() {
-            "$assinador" sign --ks "$chave" --ks-type PKCS12 --ks-key-alias "$APK_APELIDO" --ks-pass env:APK_SENHA --key-pass env:APK_SENHA --out "pronto/$2" "$1"
-            veio="$("$assinador" verify --print-certs "pronto/$2" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1)"
-            echo "$2, a impressão do certificado: $veio"
-            [ "$veio" = "$IMPRESSAO" ] || { echo "::error::a chave não é a de sempre: o $2 não entraria por cima do que já está instalado"; exit 1; }
+          keystore="$RUNNER_TEMP/keystore.p12"
+          trap 'rm -f "$keystore"' EXIT
+          (umask 077 && printf %s "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$keystore")
+          sign() {
+            "$signer" sign --ks "$keystore" --ks-type PKCS12 --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEYSTORE_PASSWORD --out "signed/$2" "$1"
+            got="$("$signer" verify --print-certs "signed/$2" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1)"
+            echo "$2, a impressão do certificado: $got"
+            [ "$got" = "$FINGERPRINT" ] || { echo "::error::a chave não é a de sempre: o $2 não entraria por cima do que já está instalado"; exit 1; }
           }
-          assinar android/phone/build/outputs/apk/release/phone-release.apk CorrerIA.apk
-          assinar android/watch/build/outputs/apk/release/watch-release.apk CorrerIA-watch.apk # a mesma chave: o celular só fala com o relógio assinado igual
+          sign android/phone/build/outputs/apk/release/phone-release.apk CorrerIA.apk
+          sign android/watch/build/outputs/apk/release/watch-release.apk CorrerIA-watch.apk # a mesma chave: o celular só fala com o relógio assinado igual
       - uses: actions/upload-artifact@v7
         with:
           name: CorrerIA-apk
-          path: pronto/CorrerIA.apk
+          path: signed/CorrerIA.apk
           retention-days: 90
       - uses: actions/upload-artifact@v7
         with:
           name: CorrerIA-watch-apk
-          path: pronto/CorrerIA-watch.apk
+          path: signed/CorrerIA-watch.apk
           retention-days: 90
       - uses: actions/upload-artifact@v7
         with:
@@ -123,7 +123,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: CorrerIA-apk
-          path: pronto
+          path: signed
       - name: Turn on hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -143,7 +143,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: shots-android-${{ matrix.android }}
-          path: android/fotos
+          path: android/shots
           retention-days: 7
           if-no-files-found: ignore
 
@@ -170,7 +170,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: CorrerIA-watch-apk
-          path: pronto
+          path: signed
       - name: Turn on hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -188,6 +188,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: shots-watch-${{ matrix.shape }}
-          path: android/fotos
+          path: android/shots
           retention-days: 7
           if-no-files-found: ignore

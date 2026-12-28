@@ -56,7 +56,7 @@ Em `watch/src/main/java/br/com/correria/relogio/`:
 ## A chave que assina
 
 O Android só atualiza um aplicativo por outro assinado com a mesma chave. A do CorrerIA fica só nos segredos do repositório (**Settings › Secrets and
-variables › Actions**): `APK_CHAVE` (o arquivo PKCS12 em base64), `APK_SENHA` e `APK_APELIDO`. Se ela for apagada ou trocada, a próxima versão pede para
+variables › Actions**): `ANDROID_KEYSTORE_BASE64` (o arquivo PKCS12 em base64), `ANDROID_KEYSTORE_PASSWORD` e `ANDROID_KEY_ALIAS`. Se ela for apagada ou trocada, a próxima versão pede para
 desinstalar o aplicativo e instalar de novo. A ação confere a impressão do certificado antes de guardar o APK.
 
 Sem os segredos (num fork, por exemplo), o APK sai com a chave de teste do Android, que muda a cada execução. Nunca ponha uma chave no repositório: ele é

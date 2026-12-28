@@ -4,4 +4,4 @@ build/
 local.properties
 *.jks
 *.keystore
-fotos/
+shots/
