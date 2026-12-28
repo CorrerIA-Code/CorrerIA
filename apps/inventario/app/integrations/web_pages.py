@@ -1,5 +1,6 @@
 """Abrir uma página da internet e achar as fotos dela."""
 from shared import central_ia
+import contextlib
 import html
 import http.client
 import ipaddress
@@ -257,7 +258,7 @@ def image_kind(b: bytes) -> str | None:
 
 def image_size(b: bytes, kind: str):
     """Largura e altura lendo só o cabeçalho (JPEG, PNG, WebP e AVIF); None se não der."""
-    try:
+    with contextlib.suppress(struct.error):
         if kind == "png":
             return struct.unpack(">II", b[16:24])
         if kind == "webp":
@@ -289,8 +290,6 @@ def image_size(b: bytes, kind: str):
                     h, w = struct.unpack(">HH", b[i + 5:i + 9])
                     return w, h
                 i += 2 + seg
-    except struct.error:
-        pass
     return None
 
 
@@ -328,11 +327,9 @@ def web_jobs_cleanup(max_age=WEB_JOB_TTL):
         names = []
     for n in names:
         p = os.path.join(settings.TMP_DIR, n)
-        try:
+        with contextlib.suppress(OSError):
             if now - os.path.getmtime(p) > max_age:
                 os.unlink(p)
-        except OSError:
-            pass
 
 
 def img_key(url: str) -> str:

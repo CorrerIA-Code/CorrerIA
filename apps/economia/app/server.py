@@ -573,10 +573,8 @@ class Painel(Pedido):
                     seg["google"] = {"key": chave}
                 elif not novo:
                     seg.pop("google", None)
-                try:
+                with contextlib.suppress(OSError):
                     os.remove(map_mod.LOJAS_MAPA)  # a próxima busca já usa (ou deixa de usar) o Google
-                except OSError:
-                    pass
             if "brave" in dado:
                 novo = dado.get("brave")
                 chave = re.sub(r"\s", "", str((novo or {}).get("key") or ""))[:120]

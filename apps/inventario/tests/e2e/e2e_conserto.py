@@ -7,10 +7,9 @@ import json
 import os
 from datetime import date, timedelta
 
-import e2e_lib
-from e2e_lib import CONTRASTE, OVERFLOW, TMP, FakeHA, main
+from e2e_lib import CONTRASTE, OVERFLOW, SIZES, TMP, FakeHA, main
 
-e2e_lib.SIZES.setdefault("cel390", (390, 844, True))
+SIZES.setdefault("cel390", (390, 844, True))
 HOJE = date.today()
 br = lambda d: d.strftime("%d/%m/%Y")  # noqa: E731
 dias = lambda n: HOJE + timedelta(days=n)  # noqa: E731

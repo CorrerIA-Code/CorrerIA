@@ -1,5 +1,6 @@
 # ResolvIA 2.21.0: a swipe to the side changes the tab (Sugestões, Buscar, Listas, Mais since 2.50.0, the order of the bar); in a list, to the right
 # goes back (on a screen of Mais, back to the menu); the app icon by the name.
+import contextlib
 import os as _os
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
@@ -38,9 +39,8 @@ def extract():
         return e.code, json.loads(e.read() or b"{}").get("code")
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

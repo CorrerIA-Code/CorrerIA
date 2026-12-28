@@ -1,10 +1,9 @@
 """A pergunta «Salvar as mudanças?» quando a pessoa sai de uma janela com algo mudado. Salvar grava e fecha (no Editar item, pelo Esc; no Pôr à
 venda, pelo X); o Voltar de novo, com a pergunta aberta, fecha a janela sem salvar; sem mudança, fecha direto. E o Enter no Valor da venda grava,
 como o botão. A casa de teste, 390 px."""
-import e2e_lib
-from e2e_lib import main
+from e2e_lib import SIZES, main
 
-e2e_lib.SIZES.setdefault("cel390", (390, 844, True))
+SIZES.setdefault("cel390", (390, 844, True))
 
 
 async def pergunta(pg):

@@ -329,11 +329,9 @@ def foto_inventario(iid):
 
 def _apaga_foto_rep(arq, idade=0):
     """Apaga a foto guardada (com idade, só se for mais velha que isso, em segundos)."""
-    try:
+    with contextlib.suppress(OSError):
         if time.time() - os.path.getmtime(arq) >= idade:
             os.remove(arq)
-    except OSError:
-        pass
 
 
 def reposicao_fontes(cfg=None):

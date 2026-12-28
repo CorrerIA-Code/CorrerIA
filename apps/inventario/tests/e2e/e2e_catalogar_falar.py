@@ -3,8 +3,7 @@
 com a IA desligada, o Falar some."""
 import os
 
-import e2e_lib
-from e2e_lib import OVERFLOW, helpers, main
+from e2e_lib import OVERFLOW, adicionar, helpers, main
 
 SPEECH = "Sofá cinza de três lugares, uns dois mil reais. Televisão preta de 55 polegadas, três mil. E duas luminárias de chão."
 
@@ -19,7 +18,7 @@ async def body(r, p):
     await r.open(pg, "#/c/escritorio", ".rhead")
     room_photos = len(next(x for x in r.data()["rooms"] if x["id"] == "escritorio")["photos"])
     n_items = len(r.data()["items"])
-    await e2e_lib.adicionar(pg, "catalog")
+    await adicionar(pg, "catalog")
     await pg.wait_for_selector('[data-ct="upload"]')
     r.check(await pg.is_disabled('[data-ct="read"]'), "Catalogar desligado até escolher a foto")
     r.eq(await pg.input_value("#c-room"), "escritorio", "o cômodo de onde abriu já vem escolhido")
@@ -72,7 +71,7 @@ async def body(r, p):
     r.check("#/c/escritorio" in pg.url, "Ver leva ao cômodo")
 
     # foto do cômodo: não guarda de novo
-    await e2e_lib.adicionar(pg, "catalog")
+    await adicionar(pg, "catalog")
     await pg.wait_for_selector('[data-ct="roomphoto"]')
     await pg.click('[data-ct="roomphoto"]')
     await pg.wait_for_selector(".pick label")
@@ -100,7 +99,7 @@ async def body(r, p):
     # -- Catalogar, celular estreito: o aviso de pouca certeza quebra dentro da borda
     ctx, pg = await r.page(b, "estreito", "dark", accent="coral")
     await r.open(pg, "#/c/quarto", ".rhead")
-    await e2e_lib.adicionar(pg, "catalog")
+    await adicionar(pg, "catalog")
     await pg.wait_for_selector('[data-ct="upload"]')
     async with pg.expect_file_chooser() as fc:
         await pg.click('[data-ct="upload"]')
@@ -229,7 +228,7 @@ async def body(r, p):
     for abre in ("mais", "alto"):
         antes = {i["id"] for i in r.data()["items"]}
         await r.open(pg, "#/c/cozinha?zona=Geladeira", ".rhead h1:has-text('Geladeira')")
-        await (e2e_lib.adicionar(pg, "voice") if abre == "mais" else pg.click(".mic-top"))
+        await (adicionar(pg, "voice") if abre == "mais" else pg.click(".mic-top"))
         await pg.wait_for_selector(".voice.on", timeout=8000)
         await pg.wait_for_timeout(700)
         await pg.click('[data-ct="done"]')

@@ -1,5 +1,6 @@
 # «Quanto tempo você tem?» e «Ainda vale?», com o navegador, no celular (390 e 320 px) e no computador: as duas chaves, o palpite da IA de mentira, o
 # campo na tarefa e a revisão das paradas, uma por uma. Tarefas inventadas.
+import contextlib
 import json, os, shutil, subprocess, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -34,9 +35,8 @@ def check(c, label):
 guardado = lambda: do_banco(DATA)
 def espera(fn, label, vezes=60):
     for _ in range(vezes):
-        try:
+        with contextlib.suppress(Exception):
             if fn(): return check(True, label)
-        except Exception: pass
         time.sleep(0.25)
     check(False, label)
     return None

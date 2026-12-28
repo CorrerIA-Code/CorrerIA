@@ -1,4 +1,5 @@
 # CronologIA 1.13.0: Mais › Integrações › Trazer uma lista para o CronologIA.
+import contextlib
 import os as _os
 from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
@@ -47,9 +48,8 @@ def events(name, cal="calendar.casa"):
     return [e for e in out if e.get("summary") == name]
 async def wait_for(fn, label, tries=48):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

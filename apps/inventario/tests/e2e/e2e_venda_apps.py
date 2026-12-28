@@ -7,10 +7,9 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import e2e_lib
-from e2e_lib import CONTRASTE, OVERFLOW, TMP, FakeHA, main
+from e2e_lib import CONTRASTE, OVERFLOW, SIZES, TMP, FakeHA, main
 
-e2e_lib.SIZES.setdefault("cel390", (390, 844, True))
+SIZES.setdefault("cel390", (390, 844, True))
 CORTES = "es => es.filter(e => e.offsetWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim())"
 ITENS = [
     {"id": "cronologia|evento|a", "app": "CronologIA", "tipo": "evento", "nome": "Trocar o óleo e o filtro do carro", "diz": "Manutenção · a cada 6 meses · próxima em 10/01/2027"},

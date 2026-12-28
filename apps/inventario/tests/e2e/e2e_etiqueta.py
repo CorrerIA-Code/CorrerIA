@@ -3,11 +3,10 @@ vai no QR Code; o PDF baixado; sem o endereço, o que fazer; e o que o QR Code a
 import json
 import re
 
-import e2e_lib
-from e2e_lib import OVERFLOW, main
+from e2e_lib import OVERFLOW, SIZES, main
 from fake_ha import FakeHA
 
-e2e_lib.SIZES.setdefault("c390", (390, 844, True))
+SIZES.setdefault("c390", (390, 844, True))
 J = "dialog.modal"
 OPS = "[...document.querySelectorAll('[data-etq-z]')].map((x) => [x.textContent.trim(), x.getAttribute('aria-pressed') === 'true'])"
 CHIPS = """(nome) => [...document.querySelectorAll(`[name="${nome}"]`)].map((x) => [x.closest('.chip').innerText.replace(/\\s+/g, ' ').trim(), x.checked])"""

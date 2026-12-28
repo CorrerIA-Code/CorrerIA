@@ -18,6 +18,14 @@ const ymd = (ms) => {
 
 export const ChatMixin = (Base) =>
   class extends ConversationBase(Base) {
+    _openChat() {
+      this._haptic("light");
+      super._openChat();
+    }
+    _cursorNaConversa(caixa) {
+      this._cursorNo(caixa);
+    }
+
     _temConversa() {
       return !!(this.api && this.api.chat);
     }

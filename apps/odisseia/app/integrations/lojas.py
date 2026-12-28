@@ -5,6 +5,7 @@ quando a loja sabe)}.
 A senha nunca fica: onde dá, a pessoa entra na página da própria loja e cola de volta o código ou o endereço final; daqui só sai a sessão
 (a chave de renovar), guardada em /data (600). O acesso que não é oficial pode quebrar: a loja que muda responde «mudou», e o resto
 continua. Todo pedido passa por PEDIR (os testes trocam por uma loja de mentira)."""
+import contextlib
 import base64
 import hashlib
 import http.client
@@ -930,12 +931,10 @@ def psn_conectar(campos):
             raise ErroLoja("Esse texto da PlayStation não vale mais. Entre na sua conta de novo e copie o texto novo.", "dados") from None
         raise
     s = {"renovar": renovar, "fim": fim(renovar), "conta": "PlayStation"}
-    try:  # o nome da conta, só para a tela
+    with contextlib.suppress(ErroLoja):  # o nome da conta, só para a tela
         eu = dic(_psn_pedir(acesso, f"{PSN_API}/trophy/v1/users/me/trophySummary"), "psn")
         p = dic(_psn_pedir(acesso, f"{PSN_API}/userProfile/v1/internal/users/{_int(eu.get('accountId')) or 'me'}/profiles"), "psn")
         s["conta"] = str(p.get("onlineId") or "")[:60] or s["conta"]
-    except ErroLoja:
-        pass
     return s
 
 

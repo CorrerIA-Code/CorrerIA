@@ -256,7 +256,7 @@ describe("1.151.0: ?novo=<tipo>&janela=1, only the window of the type, inside th
     assert.equal(app._sheet, null);
     assert.equal(cr.novos().length, 1);
 
-    ({ app, cr } = await montar({ tipo: "" }, { esperar: false }));
+    ({ cr } = await montar({ tipo: "" }, { esperar: false }));
     assert.deepEqual(cr.novos(), [{ novo: "fechou", tipo: "", erro: "tipo" }]);
 
     // the ResolvIA off: no list of tasks

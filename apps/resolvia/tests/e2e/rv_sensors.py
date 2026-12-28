@@ -33,9 +33,8 @@ with open(f"{SP}/rvs_app.log", "w") as saida:
 time.sleep(1.2)
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
-            if fn(): return check(True, label)
-        except Exception: pass
+        with contextlib.suppress(Exception):
+            if fn(): check(True, label); return
         await asyncio.sleep(0.25)
     check(False, label)
     return None

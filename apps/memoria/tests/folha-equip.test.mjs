@@ -54,7 +54,7 @@ describe("1.98.0: a Nova folha de um equipamento", () => {
     assert.equal(t._janelaEst.depois, "folha");
   });
   it("o modo janela usa ele só com o equipamento; o Novo bloco segue para a folha e o fechou espera a troca", () => {
-    assert.match(app, /case "folha":\s*\/\/ 1\.98\.0[^\n]*\n\s*if \(this\.janela && this\.janela\.equipamento\) return \(\) => this\._folhaDoEquip\(this\.janela\.equipamento, this\.janela\.nome\);\s*return \(\) => this\._openNew\(\);/);
+    assert.match(app, /case "folha":\s*(?:\/\/[^\n]*\n\s*)?if \(this\.janela && this\.janela\.equipamento\) return \(\) => this\._folhaDoEquip\(this\.janela\.equipamento, this\.janela\.nome\);\s*return \(\) => this\._openNew\(\);/);
     assert.match(app, /seguir = !f\.id && !!this\.janela && !!j && j\.depois === "folha";\s*if \(seguir\) j\.trocando = true;\s*else this\._janelaSalvou\(saved\.name\);/);
     assert.match(app, /if \(seguir\) \{\s*j\.depois = null;\s*await this\._openNew\("pick", saved\.id\);\s*j\.trocando = false;/);
     assert.match(app, /!j\.fim && !j\.trocando && !this\._sheet/);

@@ -199,7 +199,7 @@ test("editar_folha: the whole text, a piece (a whole line goes with its break), 
   bad(s, "editar_folha", { folha: "pg000000001", texto: "a", trocar: "b" }, /não os dois/);
   bad(s, "editar_folha", { folha: "pg000000001", texto: "  " }, /memoria_apagar_folha/);
   bad(s, "editar_folha", { folha: "pg000000001" }, /Diga o que muda/);
-  out = run(s, "editar_folha", { folha: "pg000000003", texto: "Orçamentos\nMarceneiro: fechado.", horarios: ["08:00"] });
+  run(s, "editar_folha", { folha: "pg000000003", texto: "Orçamentos\nMarceneiro: fechado.", horarios: ["08:00"] });
   assert.equal(s.page("pg000000003").text, "Orçamentos\nMarceneiro: fechado.");
   assert.deepEqual(s.page("pg000000003").times, ["08:00"]);
   out = run(s, "editar_folha", { folha: "pg000000005", mover_para: "Reforma da cozinha", horarios: [] });

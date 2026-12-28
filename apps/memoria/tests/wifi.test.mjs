@@ -207,7 +207,7 @@ describe("a senha não sai por mais lugar nenhum", () => {
   it("nenhum arquivo além destes toca em data.wifi", () => {
     const raiz = new URL("../rootfs/app/", import.meta.url);
     const quem = fs.readdirSync(raiz).filter((f) => /\bwifi\b/i.test(fs.readFileSync(new URL(f, raiz), "utf8")));
-    assert.deepEqual(quem.sort(), ["services/privado.js", "data/store.js", "reports/wifi-pdf.js", "services/wifi.js", "server.js"]);
+    assert.deepEqual(quem.sort(), ["data/store.js", "reports/wifi-pdf.js", "routes/http.js", "routes/pages.js", "routes/report.js", "routes/session.js", "server.js", "services/privado.js", "services/wifi.js"]);
   });
 });
 

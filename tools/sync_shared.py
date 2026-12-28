@@ -10,6 +10,7 @@ O que os apps têm em comum mora uma vez só em shared/. Antes dos testes e de m
   python3 tools/sync_shared.py --force         troca também uma cópia que alguém editou
 
 O shared/manifest.json diz quem usa cada arquivo. Só a biblioteca padrão do Python."""
+import contextlib
 import hashlib
 import json
 import os
@@ -47,12 +48,10 @@ def digest(path):
 
 def write_ignore(ts):
     text = "# Feito por tools/sync_shared.py: as cópias de shared/. Não edite.\n" + "".join(sorted(f"/{d[5:]}\n" for _, d, _ in ts))
-    try:
+    with contextlib.suppress(FileNotFoundError):
         with open(IGNORE, encoding="utf-8") as f:
             if f.read() == text:
                 return False
-    except FileNotFoundError:
-        pass
     with open(IGNORE, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     return True

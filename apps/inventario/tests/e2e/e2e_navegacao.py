@@ -1,6 +1,5 @@
 """Navegação: abas, arrastar para o lado (celular), Voltar, endereços que não existem e a atualização quando outro aparelho muda o inventário."""
-import e2e_lib
-from e2e_lib import main
+from e2e_lib import adicionar, main
 
 SWIPE = """([x0, x1, y]) => {
   const el = document.elementFromPoint(x0, y) || document.body;
@@ -109,7 +108,7 @@ async def body(r, p):
     await pg.wait_for_function(f"() => document.querySelectorAll('#view .irow').length === {before + 1}", timeout=5000)
     r.check(True, "voltar para o app traz o que outro aparelho cadastrou")
     # com o editor aberto, não atrapalha: atualiza depois de fechar
-    await e2e_lib.adicionar(pg)
+    await adicionar(pg)
     await pg.wait_for_selector("#f-name")
     await pg.fill("#f-name", "Digitando")
     r.api("POST", "api/items", {"name": "Vaso grande", "room": "varanda", "value": 90})

@@ -1,8 +1,7 @@
 """Itens: ficha, cadastro com foto (só com o Salvar item, 1.129.0), editar, mover, duplicar, excluir e desfazer, conflito, rascunho e atalhos."""
 import os
 
-import e2e_lib
-from e2e_lib import OVERFLOW, helpers, main
+from e2e_lib import OVERFLOW, adicionar, helpers, main
 
 
 async def body(r, p):
@@ -30,7 +29,7 @@ async def body(r, p):
     ctx, pg = await r.page(b, "cel", "dark")
     # cadastro com foto, valor e quantidade
     await r.open(pg, "#/c/escritorio", ".rhead")
-    await e2e_lib.adicionar(pg)
+    await adicionar(pg)
     await pg.wait_for_selector("#f-name")
     r.eq(await pg.input_value("#f-room"), "escritorio", "dentro do cômodo, o item novo vai para ele")
     # Cada título de campo com o ícone; Fotos fecha pelo título e abre de novo
@@ -90,7 +89,7 @@ async def body(r, p):
     r.check("Item adicionado" in toast, f"aviso com Ver ({toast.strip()})")
 
     # O item novo com ele (o que ele faz, o e2e_cob_editor confere)
-    await e2e_lib.adicionar(pg)
+    await adicionar(pg)
     await pg.wait_for_selector("#f-name")
     r.eq(await pg.locator('[data-ed="again"]').count(), 1, "1.177.0: com o Adicionar e abrir outro")
     await pg.fill("#f-name", "rascunho")

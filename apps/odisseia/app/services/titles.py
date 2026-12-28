@@ -1,4 +1,5 @@
 """Os títulos: adicionar, mudar, atualizar, apagar e desfazer."""
+import contextlib
 import base64
 import json
 import os
@@ -131,11 +132,9 @@ def capas_para_o_lixo(saem, d):
     os.makedirs(_lixo(), exist_ok=True)
     for t in saem:
         if t.get("capa") and t["capa"] not in vivos and re.match(r"^t[0-9a-f]{8}\.(jpg|png)$", t["capa"]):
-            try:
+            with contextlib.suppress(OSError):
                 os.replace(covers.caminho_capa(t["capa"]), os.path.join(_lixo(), t["capa"]))
                 os.utime(os.path.join(_lixo(), t["capa"]))
-            except OSError:
-                pass
 
 
 def capa_do_lixo(nome):
@@ -196,11 +195,9 @@ def apagar_varios(corpo):
     limite = time.time() - LIXO_DIAS * 86400
     for n in os.listdir(_lixo()):
         p = os.path.join(_lixo(), n)
-        try:
+        with contextlib.suppress(OSError):
             if os.path.getmtime(p) < limite:
                 os.remove(p)
-        except OSError:
-            pass
     with settings.TRAVA:
         d = store.ler()
         quais = set(map(str, ids))

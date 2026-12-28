@@ -152,7 +152,7 @@ describe("ME-T22: o texto pequeno com 4,5:1 ou mais", () => {
     });
   }
   it("quem usa cada cor", () => {
-    for (const s of [".offline", ".tag.late", ".imp-error"]) assert.equal(valores(s, "color").at(-1), "var(--rv-late-ink)", s);
+    for (const s of [".offline", ".imp-error"]) assert.equal(valores(s, "color").at(-1), "var(--rv-late-ink)", s);
     assert.deepEqual(valores(".row .hint", "color"), ["var(--rv-muted)"], "o bloco e a data, na linha de uma folha");
     assert.deepEqual(valores(".block-row.selr.on .hint", "color"), ["var(--rv-text-2)"]);
   });

@@ -225,13 +225,11 @@ class Chrome:
     def senha(self, nome):
         """A senha do neko (admin ou usuario): criada uma vez, aleatória, só em /data (600). Nunca vai para a tela nem para o log."""
         arq = os.path.join(self.data, f"neko-{nome}")
-        try:
+        with contextlib.suppress(OSError):
             with open(arq, encoding="utf-8") as f:
                 s = f.read().strip()
             if len(s) >= 24:
                 return s
-        except OSError:
-            pass
         s = secrets.token_urlsafe(24)
         fd = os.open(arq, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         with os.fdopen(fd, "w", encoding="utf-8") as f:
@@ -557,11 +555,9 @@ class Chrome:
                     aid = str(a.get("id") or "")
                     if not aid:
                         continue
-                    try:
+                    with contextlib.suppress(urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
                         self._cdp_http("GET", "/json/close/" + urllib.parse.quote(aid, safe=""))
                         fechadas += 1
-                    except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
-                        pass
                 with contextlib.suppress(OSError, ValueError):
                     _cdp_comando(outras[0]["webSocketDebuggerUrl"], "Page.bringToFront")
         return {"ok": True, "fechadas": fechadas}
@@ -583,7 +579,7 @@ class Chrome:
                     self.definir_tela_cheia(True, target_id=aid)
                 return {"ok": True, "url": u, "aba": aid}
         # cria nova aba via PUT /json/new?<url> (Chrome 111+); fallback via Page.navigate na primeira aba
-        try:
+        with contextlib.suppress(urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
             nova = self._cdp_http("PUT", "/json/new?" + urllib.parse.quote(u, safe=""))
             if isinstance(nova, dict) and nova.get("webSocketDebuggerUrl"):
                 with contextlib.suppress(OSError):
@@ -592,8 +588,6 @@ class Chrome:
                 if tela_cheia:
                     self.definir_tela_cheia(True, target_id=aid)
                 return {"ok": True, "url": u, "aba": aid}
-        except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
-            pass
         if not abas:
             raise ValueError("Nenhuma aba aberta no Chrome virtual.")
         _cdp_comando(abas[0]["webSocketDebuggerUrl"], "Page.navigate", {"url": u})
@@ -724,26 +718,22 @@ def _canos(h, neko):
     """Os dois sentidos. O neko fechou (a resposta acabou, ou o WebSocket): fecha o cliente também; o cliente fechou: avisa
     o neko. Do cliente, lê pelo rfile (o que já veio junto com o pedido está guardado nele)."""
     def do_neko():
-        try:
+        with contextlib.suppress(OSError):
             while True:
                 d = neko.recv(65536)
                 if not d:
                     break
                 h.connection.sendall(d)
-        except OSError:
-            pass
         with contextlib.suppress(OSError):
             h.connection.shutdown(socket.SHUT_RDWR)
     t = threading.Thread(target=do_neko, daemon=True)
     t.start()
-    try:
+    with contextlib.suppress(OSError, ValueError):
         while True:
             d = h.rfile.read1(65536)
             if not d:
                 break
             neko.sendall(d)
-    except (OSError, ValueError):
-        pass
     with contextlib.suppress(OSError):
         neko.shutdown(socket.SHUT_WR)
     t.join(10)

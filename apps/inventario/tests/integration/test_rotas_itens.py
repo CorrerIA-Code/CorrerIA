@@ -1,6 +1,7 @@
 """Rotas dos itens pelo HTTP, com o servidor de verdade: POST, PUT e DELETE /api/items e o lote /api/items/batch
 (Catalogar foto e Falar). Sucesso, cada erro de validação com o status e a mensagem, item inexistente, conflito entre
 aparelhos, corpo que não é JSON, corpo grande demais e campos a mais ignorados."""
+import contextlib
 import os
 import socket
 import unittest
@@ -19,14 +20,12 @@ def troca(app, pedido: bytes, timeout=10) -> tuple[int, bytes]:
     buf = b""
     with socket.create_connection(("127.0.0.1", app.port), timeout=timeout) as s:
         s.sendall(pedido)
-        try:
+        with contextlib.suppress(ConnectionResetError, socket.timeout):
             while True:
                 d = s.recv(65536)
                 if not d:
                     break
                 buf += d
-        except (ConnectionResetError, socket.timeout):
-            pass
     head, _, body = buf.partition(b"\r\n\r\n")
     return int(head.split(b" ", 2)[1]), body
 

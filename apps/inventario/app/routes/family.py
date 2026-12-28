@@ -1,4 +1,5 @@
 """Rotas: o que os outros apps da casa pedem ao InventarIA."""
+import contextlib
 import os
 import re
 
@@ -29,11 +30,9 @@ def r_ferramentas_usar(h, query):
     nome = str(corpo.get("nome") or "")
     cliente = " ".join(str(corpo.get("cliente") or "").split())[:40] or "CorrerIA"
     pessoa = corpo.get("pessoa") if isinstance(corpo.get("pessoa"), dict) else {}
-    try:
+    with contextlib.suppress(OSError):
         if nome != "agora":  # O Agora do CorrerIA pede a cada minuto: não conta como uso
             files.write_json_atomic(os.path.join(settings.DATA_DIR, "correria_uso.json"), {"app": cliente, "em": dates.now_iso(), "nome": nome[:40]})
-    except OSError:
-        pass
     try:
         texto = ferramentas.chamar(nome, corpo.get("argumentos"), pessoa, cliente, anexo=corpo.get("anexo"),
                                    anexos=corpo.get("anexos") if isinstance(corpo.get("anexos"), list) else None)

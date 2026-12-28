@@ -1,6 +1,7 @@
 # CronologIA 1.33.0/1.34.0: the rooms and equipment of the ResolvIA (Cômodos do InventarIA) in Novo › Tarefa and on the tasks.
 # CronologIA 1.44.0: a maintenance with several equipments (their rooms, locked), like the ResolvIA.
 # CronologIA 1.52.0: Todos marks every room of the house (one tag, "Todos os cômodos"); again, none.
+import contextlib
 import os as _os
 from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
@@ -35,9 +36,8 @@ time.sleep(1.3)
 def fake_log(): return Path(f"{data}/fake.log").read_text()
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
-            if fn(): return check(True, label)
-        except Exception: pass
+        with contextlib.suppress(Exception):
+            if fn(): check(True, label); return
         await asyncio.sleep(0.25)
     check(False, label)
     return None

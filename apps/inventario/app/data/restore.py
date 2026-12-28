@@ -179,13 +179,11 @@ def upload_meta(uid: str):
 
 
 def cleanup_uploads(max_age=24 * 3600):
-    try:
+    with contextlib.suppress(OSError):
         for n in os.listdir(settings.TMP_DIR):
             p = os.path.join(settings.TMP_DIR, n)
             if n.startswith("upload-") and time.time() - os.path.getmtime(p) > max_age:
                 os.unlink(p)
-    except OSError:
-        pass
 
 
 def drop_upload(uid: str):

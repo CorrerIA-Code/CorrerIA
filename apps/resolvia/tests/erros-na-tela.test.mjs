@@ -8,7 +8,7 @@ import { novaPagina, textoDe, botoesDe } from "./_pagina.mjs";
 novaPagina(); // o lit procura o navegador quando carrega
 const { porque, comPorque, naoDeu, semFrase, naoSalvou, SEM_CONEXAO, NAO_DEU } = await import("../frontend/src/helpers/util.js");
 const { AiPanels } = await import("../frontend/src/shared/ai-panels.js");
-const USO = await import("../frontend/src/shared/usage-panel.js");
+await import("../frontend/src/shared/usage-panel.js");
 const { html, nothing } = await import("../frontend/vendor/lit-all.min.js");
 
 const src = readFileSync(new URL("../frontend/src/core/resolvia-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");

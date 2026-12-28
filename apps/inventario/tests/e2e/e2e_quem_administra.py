@@ -6,11 +6,10 @@ import json
 import os
 import shutil
 
-import e2e_lib
 import support as helpers
-from e2e_lib import FakeHA, main
+from e2e_lib import SIZES, FakeHA, main
 
-e2e_lib.SIZES.update(c390=(390, 844, True), t1000=(1000, 800, False))
+SIZES.update(c390=(390, 844, True), t1000=(1000, 800, False))
 ANA, BETO = {"id": "u-ana", "is_admin": True}, {"id": "u-beto", "is_admin": False}
 TODOS = ["p-export", "p-backup", "p-apagados", "p-import", "p-history", "p-where", "p-zero"]
 SO = "Só quem administra "

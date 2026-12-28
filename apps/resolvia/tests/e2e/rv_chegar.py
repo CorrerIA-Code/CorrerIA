@@ -50,7 +50,6 @@ def tela(b, w, h, tema):
     itens = lambda lista=CASA: (ws({"type": "todo/item/list", "entity_id": lista}).get("result") or {}).get("items", [])
     acha = lambda nome, lista=CASA: next((i for i in itens(lista) if i["summary"] == nome and i["status"] == "needs_action"), None)
     abre = lambda: (a.evaluate("(el) => el._openAdd('todo.casa')"), pg.wait_for_timeout(450))
-    lambda: (a.evaluate("(el) => el._closeSheet()"), pg.wait_for_timeout(350))
     sheet = a.locator(".sheet")
     pg.goto(URL)
     a.locator(".page-title").first.wait_for()

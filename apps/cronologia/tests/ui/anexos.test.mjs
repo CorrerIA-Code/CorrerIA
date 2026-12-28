@@ -149,7 +149,7 @@ describe("os Anexos na janela do item", () => {
     const ler = acha(folha(app, FILTRO), /^Ler com a IA$/);
     assert.ok(ler);
     await ler.on.click();
-    let v = folha(app, FILTRO);
+    let v;
     assert.match(text(v), /A IA sugere \(marque o que usar\): Nome Trocar o filtro de água A cada 6 meses Próxima vez .* Garantia até .* criar um lembrete no dia Agora não Usar a marcada/);
     assert.doesNotMatch(text(v), /Refil/, "sem as observações");
     const usar = () => controls(folha(app, FILTRO)).find((c) => /^Usar/.test(c.text || ""));
@@ -354,7 +354,7 @@ describe("os Anexos quando algo falha, e os cantos", () => {
     await app._anxLer(app._anxSt.lista[0], filtro);
     const sug = app._anxSt.sug;
     const i = sug.itens.findIndex((x) => x.lembrete);
-    let v = folha(app, FILTRO);
+    let v;
     const caixa = () => controls(folha(app, FILTRO)).filter((c) => c.tag === "input" && /checkbox/.test(c.attrs))[i];
     caixa().on.change({ target: { checked: true } });
     caixa().on.change({ target: { checked: false } });

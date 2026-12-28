@@ -3,10 +3,9 @@ import json
 import os
 import zipfile
 
-import e2e_lib
-from e2e_lib import OVERFLOW, TMP, helpers, main
+from e2e_lib import OVERFLOW, SIZES, TMP, helpers, main
 
-e2e_lib.SIZES.update(c390=(390, 844, True))
+SIZES.update(c390=(390, 844, True))
 # os botões de um vazio: [o texto, a largura, a altura, a linha]
 BOTOES = "(raiz) => [...document.querySelectorAll(raiz + ' :is(.acts, .comeco-acts) > .btn')].map((b) => { const q = b.getBoundingClientRect(); return [b.textContent.trim(), Math.round(q.width), Math.round(q.height), Math.round(q.top)]; })"
 

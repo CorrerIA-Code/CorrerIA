@@ -10,7 +10,7 @@ import { handleFotoNova, handleFoto, handleEmojis } from "./photos.js";
 import { handleReport, handleWifiPdf } from "./report.js";
 
 const WWW = fileURLToPath(new URL("../www", import.meta.url));
-const telaEstatica = arquivosDaTela(WWW, ["memoria"]);
+const telaEstatica = arquivosDaTela(WWW, ["memoria", "selectsheet", "hatema"]);
 
 /** um erro numa rota vira 500, sem derrubar o app */
 export function erroInterno(res, err) {

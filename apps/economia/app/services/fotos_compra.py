@@ -1,6 +1,7 @@
 """As regras. Qual consumível do InventarIA é o item da lista (o
 que foi comprado por último) e a foto que a própria pessoa pôs num item novo. Quem pede, guarda e mostra é o server.py. Só biblioteca
 padrão."""
+import contextlib
 import base64
 import binascii
 import os
@@ -67,13 +68,11 @@ def limpa(pasta, ficam, agora=None):
     n, agora = 0, time.time() if agora is None else agora
     for nome in os.listdir(pasta) if os.path.isdir(pasta) else []:
         arq = os.path.join(pasta, nome)
-        try:
+        with contextlib.suppress(OSError):
             if nome.removesuffix(".jpg") not in ficam and agora - os.path.getmtime(arq) > SOBRA:
                 os.remove(arq)
             else:
                 n += 1
-        except OSError:
-            pass
     return n
 
 

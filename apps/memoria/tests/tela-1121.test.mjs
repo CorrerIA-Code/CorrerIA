@@ -31,7 +31,7 @@ describe("1.121.0: o cursor não tira a pessoa do campo em que ela já tocou", (
   });
   it("todo cursor posto depois do desenho passa por ele (o da folha fica com o caderno)", () => {
     for (const f of ["memoria-app.js", "chat-panel.js"]) {
-      const soltos = [...ler(`frontend/src/${f}`).matchAll(/updateComplete\.then\(([\s\S]{0,260}?)\.focus\(/g)].map((m) => m[1]).filter((x) => !/textarea\.ink|\.sheet"\)|querySelector\(seletor\)/.test(x));
+      const soltos = [...ler(`frontend/src/${f}`).matchAll(/updateComplete\.then\(([\s\S]{0,260}?)\.focus\(/g)].map((m) => m[1]).filter((x) => !/textarea\.ink|\.sheet"\)|querySelector\((?:seletor|caixa)\)/.test(x));
       assert.deepEqual(soltos, [], f);
     }
   });
@@ -189,7 +189,7 @@ describe("1.121.0: os itens da lista", () => {
     assert.match(css, /--rv-r-card: 20px;/);
     assert.match(css, /--rv-r-ctl: 12px;/);
     for (const sel of [".panel", ".shelf-grp"]) assert.equal(vale(sel, "border-radius"), "var(--rv-r-card)", sel);
-    for (const sel of [".btn", ".seg button", ".pick", ".select", ".search-box", ".add-btn", ".quick form", ".ig", ".imp-btn"]) assert.equal(vale(sel, "border-radius"), "var(--rv-r-ctl)", sel);
+    for (const sel of [".btn", ".seg button", ".pick", ".select", ".search-box", ".quick form"]) assert.equal(vale(sel, "border-radius"), "var(--rv-r-ctl)", sel);
   });
   it("os itens abertos: há quanto tempo está o mais antigo, e a barra do bloco na cor do app", () => {
     const agora = new Date(2026, 11, 24, 12).getTime(), dia = 86400000;

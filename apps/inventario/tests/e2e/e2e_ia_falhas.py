@@ -4,8 +4,7 @@ a IA desligada no meio da busca; o Home Assistant fora do ar."""
 import json
 import time
 
-import e2e_lib
-from e2e_lib import OVERFLOW, FakeHA, helpers, main
+from e2e_lib import OVERFLOW, FakeHA, adicionar, helpers, main
 
 QUOTA = "429 RESOURCE_EXHAUSTED: You exceeded your current quota"
 AI_CALLS = "/core/api/services/ai_task/generate_data"
@@ -45,7 +44,7 @@ async def body(r, p):
     # -- Catalogar: cada falha mostra o motivo, e Tentar de novo lê de novo
     ctx, pg = await r.page(b, "cel", "dark", accent="coral")
     await r.open(pg, "#/c/sala", ".rhead")
-    await e2e_lib.adicionar(pg, "catalog")
+    await adicionar(pg, "catalog")
     await pg.wait_for_selector('[data-ct="roomphoto"]')
     await pick_room_photo(pg)
     n_items = len(r.data()["items"])
@@ -109,7 +108,7 @@ async def body(r, p):
     # -- Preencher com IA, no cadastro
     ctx, pg = await r.page(b, "cel", "light", accent="verde")
     await r.open(pg, "#/c/escritorio", ".rhead")
-    await e2e_lib.adicionar(pg)
+    await adicionar(pg)
     await pg.wait_for_selector("#f-name")
     await pg.click('[data-ed="roomphotos"]')
     picker = pg.locator("dialog", has=pg.locator(".pick"))
@@ -200,7 +199,7 @@ async def body(r, p):
     ha.stop()
     ctx, pg = await r.page(b, "cel", "light")
     await r.open(pg, "#/c/quarto", ".rhead")
-    await e2e_lib.adicionar(pg, "catalog")
+    await adicionar(pg, "catalog")
     t = pg.locator(".toast.err", has_text="O Home Assistant não respondeu")
     await t.wait_for(timeout=10000)
     r.check(True, "Home Assistant fora do ar: Catalogar diz em português que não teve resposta")

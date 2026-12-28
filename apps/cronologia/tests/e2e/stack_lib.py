@@ -1,6 +1,7 @@
 # Shared by the newer visual tests: starts the Home Assistant simulado (dev/fake-ha.mjs) and the
 # app on the ports of E2E_HA_PORT / E2E_APP_PORT (8123 / 8099 by default, so two runs can live
 # side by side), reads the fake's calendars and phone notifications, and the PASS/FAIL checks.
+import contextlib
 import asyncio, json, os, shutil, subprocess, time, urllib.request
 from pathlib import Path
 from banco_lib import guardado
@@ -23,10 +24,9 @@ def check(c, label):
 
 async def wait_for(fn, label, tries=48):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             r = fn()  # Um lambda com o .count devolve algo a esperar, que sem o await valia sempre como sim
             if (await r) if asyncio.iscoroutine(r) else r: return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     return check(False, label)
 

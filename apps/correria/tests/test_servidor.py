@@ -2218,7 +2218,7 @@ class TestWebhook(Base):
         self.assertEqual(pedir(self.url + "/webhook", "PUT", b"{}")[0], 404)
         self.configurar(pessoas=False, app=False)
         self.assertEqual(pedir(self.url + "/webhook", "POST", b"")[0], 400)
-        _corpo, _cab = self.assinado("nada")
+        self.assinado("nada")
         self.assertEqual(pedir(self.url + "/webhook", "POST", b"{x", {"X-Hub-Signature-256": "sha256=" + hmac.new(SEGREDO.encode(), b"{x", hashlib.sha256).hexdigest()})[0], 400)
 
     def test_corpo_grande_demais(self):

@@ -1,4 +1,5 @@
 # ResolvIA 2.22.0: lists with more pending first; Buscar only in the lists that are on.
+import contextlib
 import os as _os
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
@@ -34,9 +35,8 @@ def extract():
         return e.code, json.loads(e.read() or b"{}").get("code")
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

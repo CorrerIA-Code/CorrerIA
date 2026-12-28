@@ -305,7 +305,7 @@ class Config(Rotas):
             self.S.BUSCA["rodando"] = False
 
     def test_ligar_sensores_publica_no_ha(self):
-        _st, _d = self.pede("PUT", "/api/config", {"rev": 99, "cep": CEP, "sensores": True})
+        self.pede("PUT", "/api/config", {"rev": 99, "cep": CEP, "sensores": True})
         self.espera(lambda: "sensor.economia_ia_hoje" in self.ha.estados, msg="o sensor não apareceu")
         # Com o Usar IA desligado, o sensor da IA sai e os da lista ficam
         self.pede("PUT", "/api/config", {"rev": 99, "cep": CEP, "sensores": True, "usar_ia": False})

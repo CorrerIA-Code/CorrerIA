@@ -1,4 +1,5 @@
 # CronologIA 1.18.1: Recompensas › Pontos desta semana: × on every entry takes a wrong score off (Desfazer brings it back).
+import contextlib
 import os as _os
 from pathlib import Path
 from banco_lib import guardado
@@ -32,9 +33,8 @@ def bed(): return [e for e in entries() if e.get("title") == "Arrumar a cama"]
 def checked(): return any(c.get("by") == "Aurora" for c in stored().get("checks", {}).values())
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

@@ -1,6 +1,7 @@
 """O câmbio do Banco Central: a PTAX de venda do dólar, do euro e da libra, pelos dados abertos (Olinda, sem chave). Quem guarda a cotação
 do dia e decide quando buscar é o quotes.py. A PTAX é a taxa de referência: a compra no cartão ou na conta global sai um pouco diferente
 (a cotação do banco, o spread e o IOF), então a conversão daqui é uma estimativa, e o texto diz isso."""
+import contextlib
 import http.client
 import json
 import os
@@ -65,11 +66,9 @@ def todas(hoje=None, base=None):
     """{USD: {valor, data},...} das que responderam (pode vir vazio)."""
     out = {}
     for cod in MOEDAS:
-        try:
+        with contextlib.suppress(Erro):
             v, dt = ptax(cod, hoje, base=base)
             out[cod] = {"valor": v, "data": dt}
-        except Erro:
-            pass
     return out
 
 

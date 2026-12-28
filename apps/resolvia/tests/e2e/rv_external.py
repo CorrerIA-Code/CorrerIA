@@ -1,5 +1,6 @@
 # ResolvIA 2.34.0: Serviço externo. In the item (Quem faz): Nós mesmos or Serviço externo, with who
 # when said; the tag on the task, found by Buscar (Incluir › Serviços externos, on by default); back to Nós mesmos takes it out.
+import contextlib
 import os as _os
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
@@ -28,11 +29,10 @@ time.sleep(1.2)
 def stored(): return guardado(DATA)
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             got = fn()
             if asyncio.iscoroutine(got): got = await got
             if got: return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

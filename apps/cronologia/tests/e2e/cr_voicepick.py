@@ -1,4 +1,5 @@
 # CronologIA 1.30.0: Falar › choose the speech-to-text in Mais › Integrações, without touching the voice assistant of Home Assistant.
+import contextlib
 import os as _os
 from pathlib import Path
 from banco_lib import guardado
@@ -30,9 +31,8 @@ def fake_log(): return Path(f"{data}/fake.log").read_text()
 procs = start()
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

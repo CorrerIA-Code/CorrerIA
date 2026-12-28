@@ -2,10 +2,9 @@
 Consumíveis, nas Vendas, nos Gostos, nos Cômodos, nas Categorias, nas Configurações, nas Pesquisas da IA e na janela Pôr à venda; sem nada com o
 nome, uma frase só e o Limpar embaixo; o X e o Limpar trazem a lista de volta; nos Itens, o Limpar filtros não traz bens nem consumíveis; com dois
 filtros, nada passa da largura do celular. Tudo com dados inventados."""
-import e2e_lib
-from e2e_lib import OVERFLOW, main
+from e2e_lib import OVERFLOW, SIZES, main
 
-e2e_lib.SIZES.update(c390=(390, 844, True), t1000=(1000, 800, False))
+SIZES.update(c390=(390, 844, True), t1000=(1000, 800, False))
 FRASE = "Nada com esse nome. Tente outra palavra."
 # cada busca: o nome, a tela e o campo; as linhas da lista que ela filtra
 TELAS = [
@@ -105,7 +104,7 @@ async def body(r, p):
     r.eq([" ".join((await pg.text_content(".ssum-n")).replace("\xa0", " ").split()).split(" ·")[0], await pg.evaluate("location.hash.split('?')[0]")], [f"{casa} itens", "#/itens"],
          "nos Itens, o Limpar filtros continua só com os itens da casa")
     for tam in ("estreito", "c390"):
-        await pg.set_viewport_size({"width": e2e_lib.SIZES[tam][0], "height": 800})
+        await pg.set_viewport_size({"width": SIZES[tam][0], "height": 800})
         await r.open(pg, "#/buscar?room=sala&cat=eletronicos", ".sbar")
         m = await pg.evaluate("[document.documentElement.scrollWidth - document.documentElement.clientWidth, document.querySelector('.sbar').getBoundingClientRect().right, innerWidth]")
         r.check(m[0] <= 0 and m[1] <= m[2], f"[{tam}] com o cômodo e a categoria escolhidos, nada passa da largura ({m})")

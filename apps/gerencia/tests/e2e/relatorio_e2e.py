@@ -176,7 +176,7 @@ with sync_playwright() as p:
         fr.locator('.barra a.pri').click()
     topo = ha.evaluate('window.__top')
     sim(topo and topo[0].endswith('/relatorio.pdf') and topo[1] == f'patrimonio-{date.today().isoformat()}.pdf' and topo[2] == '_blank', 'num quadro: o link vai para a página de cima', topo)
-    sim(open(dl2.value.path(), 'rb').read(5) == b'%PDF-', 'num quadro: o PDF baixa', dl2.value.suggested_filename)
+    sim(Path(dl2.value.path()).read_bytes()[:5] == b'%PDF-', 'num quadro: o PDF baixa', dl2.value.suggested_filename)
     igual(fr.locator('.barra a.pri').inner_text().strip(), 'Baixando…', 'num quadro: diz que está baixando')
     # Bens no InventarIA desligado: os itens de lá saem do relatório (os cadastrados aqui ficam)
     d = st(); d['ajustes']['bens'] = False

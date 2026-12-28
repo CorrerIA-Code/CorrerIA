@@ -2,6 +2,7 @@
 # (pelo botão ou segurando um item); Alterar N itens muda de uma vez o prazo, o cômodo, o equipamento, quem faz e a lista.
 # Cada campo começa em Manter; só aparece com a opção dele ligada (Controlar prazos, Usar cômodos, Usar equipamentos,
 # Serviços externos); o que uma lista não aceita fica como estava (prazo numa lista sem datas) e o aviso diz.
+import contextlib
 import os as _os
 from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
@@ -46,9 +47,8 @@ OVER = """(el) => { const W = innerWidth, bad = [];
   return bad.slice(0, 4); }"""
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
-            if fn(): return check(True, label)
-        except Exception: pass
+        with contextlib.suppress(Exception):
+            if fn(): check(True, label); return
         await asyncio.sleep(0.25)
     check(False, label)
     return None

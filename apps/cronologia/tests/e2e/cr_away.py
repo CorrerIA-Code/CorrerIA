@@ -1,5 +1,6 @@
 # CronologIA 1.41.0: Modo férias. In Mais › Opções; Agora says it and hides the routines and the
 # maintenance (the medicines stay); the Calendário marks the days away without their routines; Encerrar.
+import contextlib
 import os as _os
 from banco_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
@@ -40,11 +41,10 @@ def mk_event(summary, day, description):
     assert out.get("success"), out
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             got = fn()
             if asyncio.iscoroutine(got): got = await got
             if got: return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

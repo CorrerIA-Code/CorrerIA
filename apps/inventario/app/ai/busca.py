@@ -7,6 +7,7 @@ IMEI ou o telefone (pergunta recebe só os três; limpo tira o que parece um del
 /data/busca.json, junto das conferências de recall (recall_novo)."""
 from __future__ import annotations
 
+import contextlib
 import http.client
 import json
 import re
@@ -85,12 +86,10 @@ def ler_json(texto) -> dict | None:
     t = str(texto or "")
     i = t.find("{")
     while i >= 0:
-        try:
+        with contextlib.suppress(ValueError):
             v, _ = json.JSONDecoder(strict=False).raw_decode(t[i:])
             if isinstance(v, dict):
                 return v
-        except ValueError:
-            pass
         i = t.find("{", i + 1)
     return None
 

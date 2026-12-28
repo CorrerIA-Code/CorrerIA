@@ -5,10 +5,9 @@ da tela. E o NCM com os pontos no Nunca controlar das Configurações. Loja e pr
 import os
 import tempfile
 
-import e2e_lib
-from e2e_lib import main
+from e2e_lib import SIZES, main
 
-e2e_lib.SIZES.update(c390=(390, 844, True))
+SIZES.update(c390=(390, 844, True))
 NCM, PONTOS, EAN = "07051900", "0705.19.00", "7891000200308"
 CHAVE = "43261112345678000195550010000123451123456787"
 SABAO, CAFE, OLEO, VELA, ALFACE, ARROZ, FEIJAO, RUCULA, SACOLA, PAPEL = range(10)

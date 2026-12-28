@@ -4,6 +4,7 @@ junto para a IA ver: um pôster, a capa de um jogo, uma lista escrita.
 
 O pedido vai em texto, e ela devolve JSON: {"chamar": [{"ferramenta", "argumentos", "resumo"}], "resposta": ""}, em até RODADAS idas e
 voltas por mensagem."""
+import contextlib
 import json
 import re
 from datetime import datetime
@@ -86,19 +87,15 @@ def extrair_json(t):
     if isinstance(t, dict):
         return t
     s = re.sub(r"^```(?:json)?\s*|\s*```$", "", str(t or "").strip())
-    try:
+    with contextlib.suppress(ValueError):
         v = json.loads(s, strict=False)
         return v if isinstance(v, dict) else {"resposta": s}
-    except ValueError:
-        pass
     i, j = s.find("{"), s.rfind("}")
     if 0 <= i < j:
-        try:
+        with contextlib.suppress(ValueError):
             v = json.loads(s[i:j + 1], strict=False)
             if isinstance(v, dict):
                 return v
-        except ValueError:
-            pass
     m = re.search(r'"resposta"\s*:\s*"(.*)', s, re.S) if s.startswith("{") else None
     if m:
         r = re.sub(r'"?\s*,?\s*("chamar"\s*:\s*\[.*?\]\s*)?\}?\s*$', "", m.group(1), flags=re.S)

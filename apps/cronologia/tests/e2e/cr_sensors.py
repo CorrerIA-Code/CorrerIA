@@ -1,4 +1,5 @@
 # CronologIA 1.25.0: Sensores no Home Assistant only when turned on (off by default); off removes them.
+import contextlib
 import os as _os
 from banco_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
@@ -37,9 +38,8 @@ SENS = ["sensor.cronologia_remedios_hoje", "binary_sensor.cronologia_remedio_atr
         "sensor.cronologia_proximo_remedio", "sensor.cronologia_rotinas_atrasadas", "sensor.cronologia_proxima_manutencao"]
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
-            if fn(): return check(True, label)
-        except Exception: pass
+        with contextlib.suppress(Exception):
+            if fn(): check(True, label); return
         await asyncio.sleep(0.25)
     check(False, label)
     return None

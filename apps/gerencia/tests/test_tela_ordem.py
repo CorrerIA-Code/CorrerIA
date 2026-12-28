@@ -2,7 +2,9 @@
 o Voltar à ordem de sempre e a ordem guardada nos ajustes. Dados inventados (Ana, Beto, Banco Azul)."""
 import unittest
 
-from tests import base as _base  # noqa: F401 (põe a pasta do app no caminho, para o calc)
+import tests.base  # põe a pasta do app no caminho, para o calc
+
+assert tests.base
 from tests.tela_base import Tela, base, BANCOS
 from tests.test_tela_graficos import IDS, LANCS
 from tests.test_tela_invest import INVS

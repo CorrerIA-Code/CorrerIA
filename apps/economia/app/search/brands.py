@@ -42,7 +42,7 @@ def _lista_pronta_marcas():
     dessas linhas que nenhuma linha sem marca usa ("omo", "piracanjuba"); `comuns`, as palavras das linhas sem marca."""
     if _prontas["arq"] != suggestions.ITENS_ARQ:
         granel, padaria, comuns, de_marca, sec = set(), set(), set(), [], ""
-        try:
+        with contextlib.suppress(OSError):
             with open(suggestions.ITENS_ARQ, encoding="utf-8") as f:
                 for ln in f:
                     ln = ln.strip()
@@ -60,8 +60,6 @@ def _lista_pronta_marcas():
                         granel.add(n)
                     elif sec.startswith("padaria"):
                         padaria.add(n)
-        except OSError:
-            pass
         palavras = {w for n in de_marca for w in n.split() if w not in comuns and len(w) >= 3}
         _prontas.update(arq=suggestions.ITENS_ARQ, granel=granel, padaria=padaria, de_marca=de_marca, palavras=palavras, comuns=comuns)
     return _prontas

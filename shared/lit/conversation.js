@@ -21,6 +21,14 @@ export const ConversationBase = (Base) =>
       return messages;
     }
 
+    /** O cursor na caixa, quando ela aparecer. */
+    _cursorNaConversa(caixa) {
+      this.updateComplete.then(() => {
+        const ta = this.renderRoot.querySelector(caixa);
+        if (ta) ta.focus();
+      });
+    }
+
     _openChat() {
       chatFresh();
       // o Ctrl+V com uma foto ou um PDF na área de transferência anexa como o clipe (o chatColados, do chat.js)
@@ -46,10 +54,7 @@ export const ConversationBase = (Base) =>
       }
       this._openSheet("chat", {});
       this._chatScroll = true;
-      this.updateComplete.then(() => {
-        const ta = this.renderRoot.querySelector(".chat-input textarea");
-        if (ta && window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) ta.focus();
-      });
+      if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) this._cursorNaConversa(".chat-input textarea");
     }
 
     _renderChatSheet() {

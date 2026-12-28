@@ -130,10 +130,8 @@ def frase_aviso(b):
 def taxas(ajustes):
     t = dict(TAXAS_PADRAO)
     for k, v in ((ajustes or {}).get("bens_taxas") or {}).items():
-        try:
+        with contextlib.suppress(TypeError, ValueError):
             t[k] = max(-50.0, min(100.0, float(v)))  # negativa: valoriza (um imóvel, por exemplo)
-        except (TypeError, ValueError):
-            pass
     return t
 
 

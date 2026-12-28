@@ -1,4 +1,5 @@
 # ResolvIA 2.24.0: Falar › choose the speech-to-text in Mais › Integrações, without touching the voice assistant of Home Assistant.
+import contextlib
 import os as _os
 from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
@@ -31,9 +32,8 @@ def check(c, label):
     else: failed.append(label)
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

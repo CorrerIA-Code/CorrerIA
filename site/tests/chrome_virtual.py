@@ -1,5 +1,6 @@
 """O Chrome virtual do CorrerIA dentro do contêiner, com os limites do compose.yml: liga, abre uma aba e desliga sem deixar nada rodando.
 Só no amd64. Quem roda é o test_instalado.py: docker compose exec -T correria-correria python3 - < tests/chrome_virtual.py"""
+import contextlib
 import json
 import os
 import sys
@@ -14,12 +15,10 @@ def rodando():
     """Os programas do Chrome virtual de pé, pelo nome."""
     nomes = []
     for p in os.listdir("/proc"):
-        try:
+        with contextlib.suppress(OSError, IndexError):
             with open(f"/proc/{p}/comm", encoding="utf-8") as f, open(f"/proc/{p}/stat", encoding="utf-8") as g:
                 if g.read().rsplit(")", 1)[1].split()[0] != "Z":
                     nomes.append(f.read().strip())
-        except (OSError, IndexError):
-            pass
     return sorted({n for n in nomes if n in ("chrome", "neko", "Xorg", "X", "pulseaudio", "openbox", "supervisord")})
 
 

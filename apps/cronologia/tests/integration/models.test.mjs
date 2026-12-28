@@ -252,7 +252,7 @@ describe("maintenance", () => {
     assert.equal(ix.maint.find((y) => y.uid === m.uid).state, "ok");
     assert.equal(points(ix, "Davi"), before + 30);
     await c.call("cronologia/maint/undo", { entity_id: CASA, uid: m.uid });
-    ix = await h.wait((x) => x.maint.find((y) => y.uid === m.uid).due === day(5), "back to its date");
+    await h.wait((x) => x.maint.find((y) => y.uid === m.uid).due === day(5), "back to its date");
     assert.equal(points(ix, "Davi"), before);
     await assert.rejects(c.call("cronologia/maint/undo", { entity_id: CASA, uid: m.uid }), { code: "not_found" });
   });
@@ -271,7 +271,7 @@ describe("maintenance", () => {
     let ix = await h.wait((x) => x.maint.find((y) => y.uid === m.uid).due === out.next, "the next due date");
     assert.equal(points(ix, "Davi"), before, "no points");
     await c.call("cronologia/maint/undo", { entity_id: CASA, uid: m.uid });
-    ix = await h.wait((x) => x.maint.find((y) => y.uid === m.uid).due === day(5), "back to its date");
+    await h.wait((x) => x.maint.find((y) => y.uid === m.uid).due === day(5), "back to its date");
     await assert.rejects(c.call("cronologia/maint/skip", { entity_id: "x", uid: "y" }), { code: "invalid_format" });
   });
   it("errors: a bad id, a missing event, not a maintenance", async () => {
@@ -338,7 +338,7 @@ describe("the placar", () => {
     const extra = ix.score.entries.find((e) => e.title === "Lavou o carro");
     assert.equal(extra.points, 12);
     await c.call("cronologia/score/remove", { key: extra.key });
-    ix = await h.wait((x) => !x.score.entries.some((e) => e.key === extra.key), "removed");
+    await h.wait((x) => !x.score.entries.some((e) => e.key === extra.key), "removed");
     await c.call("cronologia/score/restore", { key: extra.key });
     ix = await h.wait((x) => x.score.entries.some((e) => e.key === extra.key), "restored");
     assert.equal(ix.score.entries.find((e) => e.key === extra.key).at, extra.at, "with its date");

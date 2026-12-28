@@ -1,4 +1,5 @@
 # ResolvIA 2.9.1: share/resolvia/integracao.json tells how often each task comes back (repete).
+import contextlib
 import os as _os
 from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
@@ -34,9 +35,8 @@ ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.type === 'result') {
 def presence(): return json.loads(Path(f"{SHARE}/resolvia/integracao.json").read_text())
 def wait(fn, label, tries=40):
     for _ in range(tries):
-        try:
-            if fn(): return check(True, label)
-        except Exception: pass
+        with contextlib.suppress(Exception):
+            if fn(): check(True, label); return
         time.sleep(0.25)
     check(False, label)
     return None

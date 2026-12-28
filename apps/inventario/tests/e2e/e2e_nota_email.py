@@ -10,10 +10,9 @@ import time
 from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import e2e_lib
-from e2e_lib import CONTRASTE, OVERFLOW, TMP, FakeHA, main
+from e2e_lib import CONTRASTE, OVERFLOW, SIZES, TMP, FakeHA, main
 
-e2e_lib.SIZES.setdefault("cel390", (390, 844, True))
+SIZES.setdefault("cel390", (390, 844, True))
 CORTES = "es => es.filter(e => e.offsetWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim())"
 PDF = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF"
 XML = """<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe"><NFe><infNFe Id="NFe42261212345678000190550020000123451000123456"><ide><nNF>12345</nNF>

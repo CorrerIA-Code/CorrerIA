@@ -495,11 +495,9 @@ class Corrida(threading.Thread):
 
         def dizer(o):
             with manda:
-                try:
+                with contextlib.suppress(OSError, ValueError):
                     self.proc.stdin.write((json.dumps(o) + "\n").encode())
                     self.proc.stdin.flush()
-                except (OSError, ValueError):
-                    pass
         linhas = self.abrir(cmd, ambiente())
         primeira = {"type": "user", "message": {"role": "user", "content": ENVIE if self.p.get("enviar") else self.p["texto"]}}
 
@@ -779,14 +777,12 @@ def anotar(t):
         print(linha, flush=True)
     except (OSError, ValueError, AttributeError):  # o pythonw não tem onde escrever
         pass
-    try:
+    with contextlib.suppress(OSError):
         arq = os.path.join(CASA, "registro.txt")
         if os.path.exists(arq) and os.path.getsize(arq) > 500_000:
             os.replace(arq, arq + ".antes")
         with open(arq, "a", encoding="utf-8") as f:
             f.write(linha + "\n")
-    except OSError:
-        pass
 
 
 # ---------- a primeira vez, com a pessoa no computador

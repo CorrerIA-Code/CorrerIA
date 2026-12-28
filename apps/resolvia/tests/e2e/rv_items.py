@@ -80,9 +80,8 @@ async def main():
             return next((i for i in await items(eid) if i["summary"] == summary), None)
         async def wait_until(fn, secs=6):
             for _ in range(int(secs * 5)):
-                try:
+                with contextlib.suppress(Exception):
                     if await fn(): return True
-                except Exception: pass
                 await asyncio.sleep(0.2)
             return False
         async def last3():

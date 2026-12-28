@@ -6,10 +6,9 @@ import json
 import os
 from datetime import date
 
-import e2e_lib
-from e2e_lib import OVERFLOW, TMP, main
+from e2e_lib import OVERFLOW, SIZES, TMP, main
 
-e2e_lib.SIZES.setdefault("cel390", (390, 844, True))
+SIZES.setdefault("cel390", (390, 844, True))
 TAXAS = {"eletronicos": 20, "moveis": 10, "imoveis": -3, "outros": 10}
 
 

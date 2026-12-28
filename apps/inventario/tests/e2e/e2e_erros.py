@@ -6,8 +6,7 @@ import os
 import socket
 import urllib.parse
 
-import e2e_lib
-from e2e_lib import AppServer, OVERFLOW, helpers, main
+from e2e_lib import OVERFLOW, AppServer, adicionar, helpers, main
 
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png"}
@@ -106,7 +105,7 @@ async def body(r, p):
     # -- gravação que falha: o que foi digitado fica
     ctx, pg = await r.page(b, "pc", "light", accent="verde")
     await r.open(pg, "#/c/lavanderia", ".rhead")
-    await e2e_lib.adicionar(pg)
+    await adicionar(pg)
     await pg.wait_for_function("() => document.activeElement && document.activeElement.id === 'f-name'", timeout=3000)  # o cursor vai sozinho para o nome
     await pg.fill("#f-name", "Varal de chão")
     await pg.fill("#f-details", "Dobrável, de alumínio")
@@ -207,7 +206,7 @@ async def body(r, p):
     await pg.unroute("**/api/cats", h)
     await pg.click("dialog [data-x] >> nth=0")
     await r.open(pg, "#/c/garagem", ".rhead")
-    await e2e_lib.adicionar(pg)
+    await adicionar(pg)
     await pg.wait_for_selector("#f-name")
     h = fail_with(500)
     await pg.route("**/api/photos", h)
@@ -231,7 +230,7 @@ async def body(r, p):
     await pg.unroute("**/api/data")
     await r.open(pg, "#/c/sala", ".rhead")
     await pg.route("**/api/items", fail_with(delay=1.5, method="POST"))
-    await e2e_lib.adicionar(pg)
+    await adicionar(pg)
     await pg.wait_for_selector("#f-name")
     await pg.fill("#f-name", "Abajur de leitura")
     await pg.click('[data-ed="save"]')

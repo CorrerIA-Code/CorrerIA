@@ -1,4 +1,5 @@
 """As sugestões ao digitar um item."""
+import contextlib
 import os
 import re
 
@@ -71,7 +72,7 @@ def itens_comuns():
     """[(nome sem acento, nome como aparece, é de marca)] da lista pronta, na ordem do arquivo (do mais comum ao menos)."""
     if _itens["arq"] != ITENS_ARQ:
         lista, marca = [], False
-        try:
+        with contextlib.suppress(OSError):
             with open(ITENS_ARQ, encoding="utf-8") as f:
                 for ln in f:
                     ln = ln.strip()
@@ -79,8 +80,6 @@ def itens_comuns():
                         marca = ln.startswith("# Marcas")
                     elif ln and text.norm(ln):
                         lista.append((text.norm(ln), ln, marca))
-        except OSError:
-            pass
         _itens.update(arq=ITENS_ARQ, lista=lista)
     return _itens["lista"]
 

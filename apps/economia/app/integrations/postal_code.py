@@ -1,4 +1,5 @@
 """O endereço de um CEP."""
+import contextlib
 import json
 import os
 import re
@@ -95,12 +96,10 @@ def cep_endereco(cep, rede=True):
         g.update(rua=text.texto(j.get("street"), 120) or "", bairro=text.texto(j.get("neighborhood"), 80) or "", cidade=text.texto(j.get("city"), 80),
                  uf=text.texto(j.get("state"), 2) or "")
         co = (j.get("location") or {}).get("coordinates") if isinstance(j.get("location"), dict) else None
-        try:
+        with contextlib.suppress(TypeError, KeyError, ValueError):
             la, lo = float(co["latitude"]), float(co["longitude"])
             if -35 <= la <= 6 and -75 <= lo <= -28:
                 g.update(lat=round(la, 6), lon=round(lo, 6))
-        except (TypeError, KeyError, ValueError):
-            pass
     else:
         g["nada"] = True
     _guarda_cep(d, g)

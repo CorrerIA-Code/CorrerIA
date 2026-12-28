@@ -3,6 +3,7 @@ Uso: python3 tools/cobertura.py [--faltando arquivo.py | --faltando app.js]
 Conta também o server.py que os testes HTTP sobem em outro processo (tests/base.py: Servidor), pela variável
 GERENCIA_COBERTURA: cada processo grava as linhas que percorreu numa pasta, e a conta junta tudo.
 A tela (app/www/app.js) é medida nos testes da tela pelo Profiler do Chromium (tests/tela_base.py)."""
+import io
 import atexit
 import json
 import os
@@ -71,7 +72,7 @@ os.environ["GERENCIA_COBERTURA"] = pasta
 threading.settrace(rastro)
 sys.settrace(rastro)
 suite = unittest.defaultTestLoader.discover(os.path.join(RAIZ, "tests"), top_level_dir=RAIZ)
-r = unittest.TextTestRunner(verbosity=0, stream=open(os.devnull, "w")).run(suite)
+r = unittest.TextTestRunner(verbosity=0, stream=io.StringIO()).run(suite)
 sys.settrace(None)
 threading.settrace(None)
 for nome in os.listdir(pasta):
