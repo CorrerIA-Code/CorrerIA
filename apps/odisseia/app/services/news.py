@@ -231,7 +231,7 @@ def nov_avisar(achados, para=None, teste=False):
         settings.log("Avisos: sem as pessoas do Home Assistant:", e)
         return 0
     alvos = list(dict.fromkeys(c for pid in para for c in (ps.get(pid) or {}).get("celulares", [])))
-    return AVISOS.enviar(alvos, texto, "odisseia-novidades", "/pesquisas") if alvos else 0
+    return AVISOS.enviar(alvos, texto, "odisseia-novidades", caminho="/pesquisas") if alvos else 0
 
 
 def nov_pessoas(usuario):

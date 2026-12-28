@@ -138,7 +138,7 @@ class Compras(Cenario):
         r = self.S.compras_fazer({"nome": "Creme de Mãos", "acao": "lista"})
         self.assertIn("já está na lista", r["texto"])
         self.assertEqual(len(self.S.ler_config()["lista"]), 1, "não entra outro com o nome do InventarIA")
-        r = self.S.compras_fazer({"nome": "Creme de Mãos", "acao": "repor", "dias": 180})
+        self.S.compras_fazer({"nome": "Creme de Mãos", "acao": "repor", "dias": 180})
         reps = self.S.ler_config()["reposicao"]
         self.assertEqual([(x["nome"], x["cada"]) for x in reps], [("Creme de mãos Lume 50 g", 6)], "muda a Reposição do item parecido")
         self.assertEqual(self.S.compras_de("Pasta de polir")["item"], "")
@@ -294,7 +294,7 @@ class ComprouAvisaOInventario(Cenario):
         self.S.aplicar_diario(velho, dict(mud, rev=9))
         self.assertEqual(velho["reposicao"][0]["nome"], "Creme de mãos")
         n = len(self.inv.pedidos)
-        texto, mud = self.S._ferr_comprei({"produto": "Sabão líquido 3 L"}, cfg, {})
+        self.S._ferr_comprei({"produto": "Sabão líquido 3 L"}, cfg, {})
         sab = next(x for x in cfg["reposicao"] if x["nome"] == "Sabão líquido 3 L")
         self.assertEqual((sab["desde"], sab["cada"]), (HOJE, 1), "sem a duração: a mesma, contando da compra")
         self.assertEqual(len(self.inv.pedidos), n, "não é um consumível: o InventarIA não é chamado")

@@ -8,6 +8,7 @@ import unittest.mock as mock
 
 from tests import apoio
 from tests.apoio import S
+from shared import aviso_celular  # noqa: E402
 
 NV, IA = S.NV, S.IA
 HOJE = datetime(2026, 11, 24, 10, 0)
@@ -456,7 +457,7 @@ class TestAvisos(unittest.TestCase):
             if caminho.endswith("quebrado"):
                 raise OSError("fora do ar")
             return None
-        av = S.avisos.Avisos(rest, lambda *a: None)
+        av = S.avisos.Avisos(rest, None, lambda *a: None)
         ps = av.pessoas()
         self.assertEqual([(p["id"], p["nome"], p["celulares"]) for p in ps], [("person.ana", "Ana", ["mobile_app_celular_da_ana"]), ("person.beto", "beto", [])])
         n = len(pedidos)
@@ -481,24 +482,24 @@ class TestCelularPeloAparelho(unittest.TestCase):
 
     def test_slug_e_aparelhos(self):
         A = S.avisos
-        self.assertEqual(A.slug("Relógio da Ana"), "relogio_da_ana")
-        self.assertEqual(A.slug(None), "")
-        ap = A.aparelhos(self.ENTIDADES, self.APARELHOS)
+        self.assertEqual(aviso_celular.slug("Relógio da Ana"), "relogio_da_ana")
+        self.assertEqual(aviso_celular.slug(None), "")
+        ap = aviso_celular.aparelhos(self.ENTIDADES, self.APARELHOS)
         self.assertEqual(ap["device_tracker.meu_celular"], {"nome": "Celular da Ana", "app": True})
         self.assertEqual(ap["device_tracker.roteador_beto"], {"nome": "Roteador", "app": False})
         self.assertNotIn("light.sala", ap)
-        self.assertIsNone(A.aparelhos(None, self.APARELHOS), "sem os registros")
-        self.assertEqual(A.aparelhos({"entities": [{"ei": "device_tracker.x"}]}, []), {"device_tracker.x": None})
+        self.assertIsNone(aviso_celular.aparelhos(None, self.APARELHOS), "sem os registros")
+        self.assertEqual(aviso_celular.aparelhos({"entities": [{"ei": "device_tracker.x"}]}, []), {"device_tracker.x": None})
 
     def test_o_celular_pelo_aparelho_nao_pelo_rastreador(self):
         A = S.avisos
         servicos = {"mobile_app_celular_da_ana", "mobile_app_relogio_da_ana", "mobile_app_meu_celular"}
-        ap = A.aparelhos(self.ENTIDADES, self.APARELHOS)
-        self.assertEqual(A.celulares(["device_tracker.meu_celular", "device_tracker.relogio"], servicos, ap),
+        ap = aviso_celular.aparelhos(self.ENTIDADES, self.APARELHOS)
+        self.assertEqual(aviso_celular.celulares(["device_tracker.meu_celular", "device_tracker.relogio"], servicos, ap),
                          ["mobile_app_celular_da_ana", "mobile_app_relogio_da_ana"], "o do aparelho, não o mobile_app_meu_celular antigo")
-        self.assertEqual(A.celulares(["device_tracker.roteador_beto"], servicos | {"mobile_app_roteador_beto"}, ap), [],
+        self.assertEqual(aviso_celular.celulares(["device_tracker.roteador_beto"], servicos | {"mobile_app_roteador_beto"}, ap), [],
                          "o rastreador do roteador não é celular")
-        self.assertEqual(A.celulares(["device_tracker.celular_do_davi", "device_tracker.celular_do_davi"], {"mobile_app_celular_do_davi"}), ["mobile_app_celular_do_davi"],
+        self.assertEqual(aviso_celular.celulares(["device_tracker.celular_da_ana", "device_tracker.celular_da_ana"], {"mobile_app_celular_da_ana"}), ["mobile_app_celular_da_ana"],
                          "sem os registros, pelo id do rastreador")
 
     def test_pessoas_com_os_registros_e_sem_eles(self):
@@ -511,12 +512,12 @@ class TestCelularPeloAparelho(unittest.TestCase):
         def ws(cmd):
             pedidos.append(cmd["type"])
             return self.ENTIDADES if cmd["type"] == "config/entity_registry/list_for_display" else self.APARELHOS
-        self.assertEqual(S.avisos.Avisos(rest, lambda *a: None, ws=ws).pessoas()[0]["celulares"], ["mobile_app_celular_do_davi"])
+        self.assertEqual(S.avisos.Avisos(rest, ws, lambda *a: None).pessoas()[0]["celulares"], ["mobile_app_celular_da_ana"])
         self.assertEqual(pedidos, ["config/entity_registry/list_for_display", "config/device_registry/list"])
 
         def ws_fora(cmd):
             raise OSError("fora do ar")
-        av = S.avisos.Avisos(rest, lambda *a: logs.append(" ".join(map(str, a))), ws=ws_fora)
+        av = S.avisos.Avisos(rest, ws_fora, lambda *a: logs.append(" ".join(map(str, a))))
         self.assertEqual(av.pessoas()[0]["celulares"], ["mobile_app_meu_celular"], "sem os registros, pelo id do rastreador")
         self.assertIn("sem os registros", logs[0])
 

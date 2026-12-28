@@ -43,7 +43,7 @@ def sai_volta(agora=None):
         meus = [(t["nome"], t["tipo"], sensors.ep_de(t, hoje)) for t in itens if not a["quem"] or not t["quem"] or pid in t["quem"]]
         cels = (ps.get(pid) or {}).get("celulares") or []
         if meus and cels:
-            n += news.AVISOS.enviar(cels, sai_texto(meus), "odisseia-sai", "/", "O que sai hoje")
+            n += news.AVISOS.enviar(cels, sai_texto(meus), "odisseia-sai", caminho="/", canal="O que sai hoje")
     if n:
         stores._gravar_json(SAI_ARQ, {"dia": hoje})
     return n
@@ -68,7 +68,7 @@ def eu_com_celular(usuario):
 
 
 def sai_testar(usuario):
-    n = news.AVISOS.enviar(eu_com_celular(usuario)["celulares"], sai_texto([("Série de exemplo", "serie", "T1 E2"), ("Filme de exemplo", "filme", "")]), "odisseia-teste", "/", "O que sai hoje")
+    n = news.AVISOS.enviar(eu_com_celular(usuario)["celulares"], sai_texto([("Série de exemplo", "serie", "T1 E2"), ("Filme de exemplo", "filme", "")]), "odisseia-teste", caminho="/", canal="O que sai hoje")
     if not n:
         raise ValueError("O Home Assistant não aceitou o aviso.")
     return {"celulares": n}

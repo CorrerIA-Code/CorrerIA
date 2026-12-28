@@ -15,6 +15,7 @@ from tests.base import importar_servidor, AppFalso, apagar_pasta, estragar, remo
 from tests.test_servidor import pedir_url
 S = importar_servidor()
 from integrations import apps  # noqa: E402
+from shared import aviso_celular  # noqa: E402
 from services import rondas  # noqa: E402
 
 OBJ = {"type": "object", "properties": {}}
@@ -673,7 +674,7 @@ class TestArquivoNaRonda(Base):
         g.feitos.clear()
         self.j("/api/conversa/nova", {})
         with mock.patch.object(S, "responder_ia") as ia:
-            st, r = self.j("/api/conversa", {"texto": "olha a fatura do cartão", "anexo": self.FOTO})
+            self.j("/api/conversa", {"texto": "olha a fatura do cartão", "anexo": self.FOTO})
         ia.assert_not_called()
         self.assertEqual(len(g.feitos), 1, "uma fatura continua indo para quem lê faturas")
         self.assertTrue(inv)

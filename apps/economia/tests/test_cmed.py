@@ -8,7 +8,6 @@ import unittest
 import zipfile
 import unittest.mock as mock
 
-import cmed_falsa
 from apoio import APP
 from cmed_falsa import CABECALHO, COM30, LINHAS, SEM, Anvisa, cod, linha, planilha
 from test_api_rotas import Rotas
@@ -416,7 +415,7 @@ class NaLista(Rotas):
 
 class APlanilhaDeMentira(unittest.TestCase):
     def test_o_cabecalho_da_de_verdade(self):
-        self.assertEqual((len(CABECALHO), CABECALHO[41], CABECALHO[42], CABECALHO[-3], cmed_falsa.LINHAS[9][-2]), (74, "PMC 12 %", "PMC 12 %  ALC", "COMERCIALIZAÇÃO 2025", VERM := "Tarja Vermelha"))
+        self.assertEqual((len(CABECALHO), CABECALHO[41], CABECALHO[42], CABECALHO[-3], LINHAS[9][-2]), (74, "PMC 12 %", "PMC 12 %  ALC", "COMERCIALIZAÇÃO 2025", VERM := "Tarja Vermelha"))
         self.assertNotEqual(VERM, SEM)
 
 

@@ -184,7 +184,7 @@ class Conferir(Base):
         server.news_clear(so="apps")
         self.assertEqual(server.news_read()["apps"], {}, "o Limpar só apps limpa os do computador")
         self.assertIsNone(server.news_overview()["pc"]["lista"][0]["res"])
-        job = self.espera(server.news_batch_start()["id"])
+        self.espera(server.news_batch_start()["id"])
         self.assertIn("pc.editor_facil", server.news_read()["apps"], "o Todas de uma vez também")
 
     def test_limpar_cancela_a_conferencia_dos_do_computador(self):

@@ -33,7 +33,7 @@ class Itens(Base):
         novos = self.store.data["items"][antes:]
         self.assertEqual([(n["name"], n["room"], n.get("zone"), n["cat"], n["value"], n["photos"]) for n in novos], [(it["name"], it["room"], it.get("zone"), it["cat"], it["value"], it["photos"])] * 2)
         self.assertEqual(novos[0]["createdBy"], "Ana")
-        t = self.chamar("duplicar_item", {"id": "sal-001", "nome": "Abajur da Ana", "comodo": "Quarto"})
+        self.chamar("duplicar_item", {"id": "sal-001", "nome": "Abajur da Ana", "comodo": "Quarto"})
         n = self.store.data["items"][-1]
         self.assertEqual((n["name"], n["room"], n.get("zone", "")), ("Abajur da Ana", "quarto", ""), "noutro cômodo, sem a zona de lá")
         self.erro("duplicar_item", {"id": "sal-001", "vezes": 11}, "de 1 a 10")

@@ -66,7 +66,7 @@ export function pintaAvaliacao(){
 }
 export function notaBR(n){ return String(Math.round(n * 10) / 10).replace('.', ','); }
 export function qtdBR(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
-function siteAv(u){ var m = /^https?:\/\/(?:www\.)?([^\/:?#]+)/i.exec(u || ''); return m ? m[1] : 'fonte'; }
+function siteAv(u){ var m = /^https?:\/\/(?:www\.)?([^/:?#]+)/i.exec(u || ''); return m ? m[1] : 'fonte'; }
 function linkAv(x){ return ' <a class="av-fonte" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(siteAv(x.link)) + '</a>'; }
 function blocoAv(cls, tit, xs){
   return arr(xs).length ? '<div class="av-bloco ' + cls + '"><b>' + tit + '</b><ul>' + xs.map(function(x){ return '<li>' + esc(x.texto) + linkAv(x) + '</li>'; }).join('') + '</ul></div>' : '';

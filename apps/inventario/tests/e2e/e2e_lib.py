@@ -15,7 +15,9 @@ TESTS = os.path.dirname(HERE)
 if TESTS not in sys.path:
     sys.path.insert(0, TESTS)
 import support as helpers  # noqa: E402
-from support import AppServer, FakeHA, FakeSite  # noqa: E402,F401
+from support import AppServer, FakeHA, FakeSite  # noqa: E402
+
+_ = AppServer, FakeHA, FakeSite  # os testes pegam daqui
 
 # sem o run.sh, as capturas ficam na pasta temporária de fora (a dos testes sai no fim: helpers.RAIZ_TEMP)
 TMP = os.environ.get("E2E_TMP") or os.path.join(helpers.TEMP_DE_FORA, "inventaria-e2e")

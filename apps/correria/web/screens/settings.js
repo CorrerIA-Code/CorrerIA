@@ -46,19 +46,19 @@ export function avisoDados(e) {
       : `<div class="dados-acoes${dono ? ' dois' : ''}"><button class="btn out" data-a="dados-entendi">${ic('check', 'ic-s')}Entendi</button>${dono ? ver('versoes', 'archive-restore', 'Ver versões') : ''}</div>`}</section>`;
 }
 export function opcoes(e) {
-  const aba = abasDe(e).some(([k]) => k === S.aba) ? S.aba : 'apps';
+  const aba = abasDe().some(([k]) => k === S.aba) ? S.aba : 'apps';
   const corpoDe = aba => aba === 'whatsapp' ? cardWhatsApp(e) + (e.config.whatsapp ? cardWebhook(e) + cardPessoas(e) + cardMensagens(e) : '') : aba === 'mcp' ? cardMcp(e) + cardMcps(e)
-    : aba === 'dados' ? cardDados(e) : aba === 'aparencia' ? cardTema() + cardCor(e) : aba === 'opcoes' ? cardQuadro(e) + cardProcurar(e) + (e.ia_on !== false ? cardResumo(e) + cardRondas(e) + cardConversas(e) : '') + cardAvisos(e) + cardTelaCheia(e) + cardAcesso() + cardAtalho(e) + cardAprovar(e)
+    : aba === 'dados' ? cardDados(e) : aba === 'aparencia' ? cardTema() + cardCor(e) : aba === 'opcoes' ? cardQuadro(e) + cardProcurar(e) + (e.ia_on !== false ? cardResumo(e) + cardRondas(e) + cardConversas() : '') + cardAvisos(e) + cardTelaCheia(e) + cardAcesso() + cardAtalho(e) + cardAprovar(e)
       : cardApps(e) + cardIA(e) + (e.ia_on !== false ? cardMemoria() + cardFalar(e) + cardUso(e) : '') + cardChave(e, 'gemini') + cardChave(e, 'claude') + cardChave(e, 'chatgpt') + cardCentral(e) + cardCasa(e) + cardCaixas(e) + cardVoz(e) + cardAlexa(e) + cardProgramar(e) + cardCelular(e) + (e.cheia && e.youtube && e.youtube.ligado ? cardYouTube(e) : '') + cardNotebook(e) + cardGoogle(e) + cardOutlook(e) + cardSensores(e);  // Sem a IA, some o que é dela; O YouTube
   // Com algo escrito na busca, os cartões de todas as abas, um embaixo do outro, e o filtro pelo texto de cada um
   const busca = !!semAcento(buscaTxt('config'));
   // Por um instante (S.cfgTodas), os cartões de todas as abas, e o Abrir tudo e o Fechar tudo tocam em todos
-  const corpo = busca || S.cfgTodas ? abasDe(e).map(([k]) => corpoDe(k)).join('') : corpoDe(aba);
+  const corpo = busca || S.cfgTodas ? abasDe().map(([k]) => corpoDe(k)).join('') : corpoDe(aba);
   // O estado do WhatsApp só na aba dele (o MCP funciona sem o WhatsApp)
   return `${topoTela('Configurações', 'Mais')}
       ${pendentes(e)}
       ${campoBusca('config', 'Procurar', dobrarTudoB('.card > .rot').replace('<button ', '<button data-todas '))}
-      ${busca ? '' : `<div class="abas-wrap"><nav class="abas" role="tablist" aria-label="Configurações">${abasDe(e).map(([k, n, i]) => `<button role="tab" aria-selected="${k === aba}" class="${k === aba ? 'on' : ''}" data-a="aba" data-v="${k}">${ic(i, 'ic-s')}<span>${n}</span></button>`).join('')}</nav>
+      ${busca ? '' : `<div class="abas-wrap"><nav class="abas" role="tablist" aria-label="Configurações">${abasDe().map(([k, n, i]) => `<button role="tab" aria-selected="${k === aba}" class="${k === aba ? 'on' : ''}" data-a="aba" data-v="${k}">${ic(i, 'ic-s')}<span>${n}</span></button>`).join('')}</nav>
         <span class="abas-fim esq" aria-hidden="true">${ic('back', 'ic-s')}</span><span class="abas-fim dir" aria-hidden="true">${ic('chev', 'ic-s')}</span></div>`}
       <div class="cfg-grade">${corpo}</div>`;
 }

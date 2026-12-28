@@ -7,7 +7,9 @@ import os
 import unittest
 
 from tests import test_tela as T
-from tests.apoio import S  # noqa: F401  põe o app no caminho
+import tests.apoio  # põe o app no caminho
+
+assert tests.apoio
 
 from services import assistidos as A
 

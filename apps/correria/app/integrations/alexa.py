@@ -384,7 +384,7 @@ class Alexa:
             try:
                 os.remove(self.arquivo)
             except FileNotFoundError:
-                pass
+                pass  # já não havia nada guardado
             except OSError:
                 self._mudar({}, preciso=True)
             self.log("Alexa: saiu da conta da Amazon.")

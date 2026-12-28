@@ -117,10 +117,6 @@ export function pintaLista(){
           + '<button type="button" class="ghost big ic-btn i-marca" data-buscaitem="' + x.i + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Buscar item</button>') + '</li>';
     }
     var best = p[0], conta = {}, mt = melhorTamanho(x.it, x.r, p), dc = mt && mt.principal ? mt.dica : null;
-    // economia: o que se deixa de pagar em relação à segunda opção mais barata; com o tamanho que compensa, por quilo ou litro em relação ao avulso
-    // mais barato (antes era pelo tamanho de sempre, 400 g ou 30 ml)
-    var ecoUn = dc ? Math.round(((dc.prox ? dc.prox.porUn : dc.comum || best.v / dc.q0) - dc.porUn) * 100) / 100 : 0;  // Contra o próximo mais barato
-    var eco = dc ? ecoUn : (p.length > 1 && !p[1].parecido ? p[1].v - best.v : 0) * N;  // Nunca contra um parecido
     var es = escolhaDe(x.it, p);
     p.forEach(function(y){ conta[G[y.id].cat] = (conta[G[y.id].cat] || 0) + 1; });
     var onde = D.categorias.filter(function(c){ return conta[c.id]; }).map(function(c){ return plural(conta[c.id], c.id); }).join(' e ');

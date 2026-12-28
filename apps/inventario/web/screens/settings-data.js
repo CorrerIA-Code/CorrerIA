@@ -28,7 +28,7 @@ export function viewData() {
     <div class="tabs-wrap"><div class="more-tabs" role="tablist" aria-label="Seções de Configurações">
       ${moreTabs().map(([k, l, i]) => `<button type="button" role="tab" id="mt-${k}" aria-controls="mp" aria-selected="${k === tab}" tabindex="${k === tab ? 0 : -1}" data-act="more-tab" data-tab="${k}">${ic(i, "sm")}<span>${l}</span></button>`).join("")}
     </div><span class="tabs-fim esq" aria-hidden="true">${ic("back", "sm")}</span><span class="tabs-fim dir" aria-hidden="true">${ic("chev", "sm")}</span></div>
-    <div class="more-panel cfg-pares" id="mp" role="tabpanel" aria-labelledby="mt-${tab}" aria-label="${label}">${bodies[tab]()}</div>`;
+    <div class="more-panel cfg-pares" id="mp" role="tabpanel" aria-labelledby="mt-${tab}" aria-label="${label}">${Object.hasOwn(bodies, tab) ? bodies[tab]() : ''}</div>`;
 }
 // Com os dados sem abrir, o Exportar e o Criar backup guardariam uma casa vazia: desligados, com o porquê em cima
 const moreNaoAbriu = () => (S.naoAbriu ? `<section class="panel" id="p-nao-abriu">

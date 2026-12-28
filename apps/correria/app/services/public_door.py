@@ -508,7 +508,7 @@ def conferir_endereco(host):
         if e.errno in (socket.EAI_NONAME, getattr(socket, "EAI_NODATA", socket.EAI_NONAME)):
             v["existe"] = False
     except OSError:
-        pass
+        pass  # sem resposta: fica sem dizer se o endereço existe
     v4 = [x for x in ips if chrome.ip_valido(x)]
     if v4 and not any(any(ipaddress.ip_address(x) in r for r in REDES_DE_CASA) for x in v4):
         try:

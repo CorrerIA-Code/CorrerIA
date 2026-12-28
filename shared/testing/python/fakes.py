@@ -111,7 +111,7 @@ class WSFalso:
                     s.sendall(x[1])
             self._ler_quadro(s, buf)  # o fechamento do app
         except (ConnectionError, OSError, ValueError):
-            pass
+            pass  # o app já tinha fechado a ligação
         finally:
             s.close()
 

@@ -23,7 +23,7 @@ export function paraConversa() {
   S.tela = '';
 }
 export function telaEscolhaRonda() {
-  return `${topoTela('Roteiros', S.rondaDoLado && lateral() ? '' : 'Conversa')}${S.ch.rondas ? blocoRondas(true) : ''}`;
+  return `${topoTela('Roteiros', S.rondaDoLado && lateral() ? '' : 'Conversa')}${S.ch.rondas ? blocoRondas() : ''}`;
 }
 export async function abrirRondas(de) {
   const c = S.ch;
@@ -80,7 +80,7 @@ export function guardarRondas(r) {
 export const rondasOn = e => !!(e && e.rondas && e.rondas.ligado);
 export const iaOn = e => !!e && e.ia_on !== false;  // Sem a IA, some a Conversa (o app abre no Agora)
 const haDias = d => d == null ? 'nunca' : d === 0 ? 'hoje' : d === 1 ? 'ontem' : `há ${d} dias`;
-function blocoRondas(tela) {
+function blocoRondas() {
   const R = S.ch.rondas, E = (S.e && S.e.rondas) || {};
   if (!R.lista) return `<section class="card"><p class="vazio">Carregando…</p></section>`;
   if (FALTOU.escolha) return cardDeNovo('escolha', 'Não consegui abrir as rondas. ');
@@ -114,8 +114,8 @@ function blocoRondas(tela) {
   // Ao lado da busca; sem ela, no fim de uma linha
   const dobrar = dobrarTudoB('.ch-ronda-op > .rot', '.ch-ronda-esc.tela');
   // Na tela, o aviso e a busca ficam antes da lista (a seta para baixo vai da busca aos roteiros)
-  const alto = `${aviso}${tela && nOps > 3 ? campoBusca('escolha', 'Procurar ronda ou cômodo', dobrar) : tela ? `<div class="dobrar-linha">${dobrar}</div>` : ''}`;
-  return `${tela ? alto : ''}<div class="ch-ronda-esc${tela ? ' tela" data-resultados' : '"'}>${tela ? '' : alto}${R.lista.map(r => `<section class="card ch-ronda-op${r.sem_onde || r.livre ? '' : ' com-onde'}" id="esc-${esc(r.id)}" data-bq-grupo="escolha">
+  const alto = `${aviso}${nOps > 3 ? campoBusca('escolha', 'Procurar ronda ou cômodo', dobrar) : `<div class="dobrar-linha">${dobrar}</div>`}`;
+  return `${alto}<div class="ch-ronda-esc tela" data-resultados>${R.lista.map(r => `<section class="card ch-ronda-op${r.sem_onde || r.livre ? '' : ' com-onde'}" id="esc-${esc(r.id)}" data-bq-grupo="escolha">
         ${(n => cab('ronda', esc(r.nome), n ? `<span class="n-atras" role="img" aria-label="${r.sem_onde ? 'Atrasada' : `${n} ${n === 1 ? 'cômodo atrasado' : 'cômodos atrasados'}`}" title="${r.sem_onde ? 'Atrasada' : `${n} ${n === 1 ? 'cômodo atrasado' : 'cômodos atrasados'}`}">${n}</span>` : '', esc(r.nome)))((E.atrasados_de || []).filter(a => a.ronda === r.id).length)}${r.resumo ? `<p class="lead ch-ronda-obj">${esc(r.resumo)}</p>` : ''}<p class="ch-ronda-res">${esc([...new Set(r.etapas.map(x => x.grupo))].join(' › '))} · ${r.etapas.length} ${r.etapas.length === 1 ? 'pergunta' : 'perguntas'}</p>
         ${r.sem_onde ? (L => `<div class="ch-ronda-onde um"><button class="btn out${L.cls}" data-resultado data-a="ronda-ir" data-v="${esc(r.id)}" data-sem="1"${bqAttr('escolha', r.nome, r.resumo || '')}>${L.icone || ic('chev', 'ic-s')}<span>${L.hoje ? 'Fazer de novo' : 'Começar'}${L.quando}</span></button></div>`)(lado(r, ''))
         : r.livre ? `<div class="ch-ed-nova"${bqAttr('escolha', r.nome)}><input id="ch-ronda-onde" class="inp" maxlength="60" placeholder="Qual cômodo?" aria-label="Cômodo" enterkeyhint="done" value="${esc(R.livre || '')}">

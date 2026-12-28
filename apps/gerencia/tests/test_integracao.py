@@ -5,7 +5,9 @@ import unittest
 from calendar import monthrange
 from datetime import date
 
-from tests.base import pasta_temp
+import tests.base  # põe a pasta do app no caminho
+
+assert tests.base
 from services import calc
 from integrations import integracao as I
 

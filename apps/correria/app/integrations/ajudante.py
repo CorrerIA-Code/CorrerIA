@@ -331,7 +331,7 @@ def _codex_limites(exe):
             if _json(linha.decode("utf-8", "replace")).get("id") == 2:
                 return limites_do_codex(linha.decode("utf-8", "replace"))
     except OSError:
-        pass
+        pass  # o programa não está instalado aqui
     finally:
         fim.cancel()
         matar(p)
@@ -467,7 +467,7 @@ class Corrida(threading.Thread):
             p.wait(30)
             t.join(5)
         except (OSError, subprocess.SubprocessError):
-            pass
+            pass  # o programa já tinha saído
         finally:
             fim.cancel()
 

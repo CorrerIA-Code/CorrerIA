@@ -1,5 +1,4 @@
 import contextlib
-import pathlib
 from pathlib import Path
 from banco_lib import guardado
 # CronologIA 1.19.0: Recompensas › Extrato: every change to the points, with who did it.
@@ -174,7 +173,7 @@ finally:
     for pr in procs: pr.kill()
 # the period close goes to the Extrato too
 out = subprocess.run(["node", "--input-type=module", "-e", f"""
-import {{ Store }} from '{pathlib.Path(REPO, 'rootfs/app/data/store.js').as_uri()}';
+import {{ Store }} from '{Path(REPO, 'rootfs/app/data/store.js').as_uri()}';
 import fs from 'node:fs';
 const dir = '{SP}/crx-store'; fs.rmSync(dir, {{ recursive: true, force: true }});
 const s = new Store(dir, {{ info() {{}}, warn() {{}} }});

@@ -204,7 +204,7 @@ class AppServer:
                 if err.code == 403:
                     return
             except OSError:
-                pass
+                pass  # a porta ainda não abriu: tenta de novo
             time.sleep(0.1)
         raise RuntimeError("o servidor não respondeu")
 

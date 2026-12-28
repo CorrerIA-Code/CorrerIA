@@ -377,7 +377,7 @@ class MapaEFontes(Servidor):
         self.assertEqual((st, d), (400, {"ok": False, "msg": "Loja inválida."}))
         st, d = self.pede("POST", "/api/lojas-mapa/testar-loja", {"categoria": "mercados", "rede": "merc-mercado-solaris"})
         self.assertEqual((st, d), (200, {"ok": True}))
-        t = self.espera("/api/lojas-mapa/teste", lambda t: not t["rodando"] and (t["resumo"] or "").startswith("Mercado Solaris"))
+        self.espera("/api/lojas-mapa/teste", lambda t: not t["rodando"] and (t["resumo"] or "").startswith("Mercado Solaris"))
         st, e = self.pede("GET", "/api/estado")
         solaris = next(l for c in e["ofertas"]["categorias"] for l in c["lojas"] if l["rede"] == "merc-mercado-solaris")
         self.assertEqual(solaris["preco_fonte"]["como"], "nenhum")

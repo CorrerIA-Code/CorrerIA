@@ -97,7 +97,7 @@ export function exemploLeitura(txt){
    nome, onde a busca a lê */
 function qtdLida(t){
   t = String(t == null ? '' : t).trim();
-  var m = t.match(/^(\d+)(?![\d.,\/])\s*(.*)$/);
+  var m = t.match(/^(\d+)(?![\d.,/])\s*(.*)$/);
   if (m && !/^(kg|quilo|kilo|g|gr|grama|mg|ml|l|lt|litro|cm|m|metro)s?\b/i.test(m[2])) return {n:Math.max(1, Math.min(99, Number(m[1]))), medida:''};
   return {n:1, medida:/\d|^mei[oa]\b/i.test(t) ? t : ''};
 }

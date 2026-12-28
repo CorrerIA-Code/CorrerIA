@@ -169,7 +169,7 @@ class Agente:
 
     def __init__(self, ferramentas, usar, chamar_ia, pesquisar=None, lembrancas=None, simulada=False, instrucoes=None, ligado=None):
         self.ferr, self.usar_f, self.chamar_ia, self.pesquisar = ferramentas, usar, chamar_ia, pesquisar
-        self.lembrancas, self.simulada = lembrancas, simulada
+        self.lembrancas, self.simulada = lembrancas, simulada if callable(simulada) else lambda foto: simulada
         self.ligado = ligado or (lambda: "")  # O que está ligado no app, para o «Como faço para…?»
         self.instr = instrucoes or (lambda: F.INSTRUCOES)  # As do app agora (o Guardar o que foi concluído)
 
@@ -237,7 +237,7 @@ class Agente:
         resultados = []
         for rodada in range(RODADAS):
             ultima = rodada == RODADAS - 1
-            if self.simulada(bool(foto)) if callable(self.simulada) else self.simulada:  # A simulada é só a do Home Assistant
+            if self.simulada(bool(foto)):  # A simulada é só a do Home Assistant
                 bruto = simulado(pedido, lista, resultados, bool(foto))
             else:
                 bruto = self.chamar_ia(self.instrucoes(lista, historico, pessoa, resultados, agora, ultima,

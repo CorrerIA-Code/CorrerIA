@@ -38,8 +38,7 @@
   function escura(cor) {
     var c = document.createElement("canvas").getContext("2d");
     if (!c) return false;
-    c.fillStyle = "#000";
-    c.fillStyle = cor;
+    c.fillStyle = cor;  // o que não é uma cor deixa o preto do começo
     var m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(c.fillStyle);
     var r = m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : (c.fillStyle.match(/\d+(\.\d+)?/g) || [0, 0, 0]).map(Number);
     return (0.2126 * r[0] + 0.7152 * r[1] + 0.0722 * r[2]) / 255 < 0.5;

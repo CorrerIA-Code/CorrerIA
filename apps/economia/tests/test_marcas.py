@@ -328,7 +328,7 @@ class Gostos(Base):
                          ("amei", [], ["Leite Integral Vaca Feliz 1L"]))
         st, r = S.marcar_gosto({"nome": "Leite Integral Vaca Feliz 1L", "tipo": "produto", "gosto": ""})
         self.assertEqual((st, r["gostos"]), (200, {"amados": [], "odiados": []}))
-        st, r = S.marcar_gosto({"nome": "Leite Integral Vaca Feliz 1L", "tipo": "produto", "gosto": "odiei", "porque": "Azedou", "at": "2026-01-02", "by": "Ana"})
+        S.marcar_gosto({"nome": "Leite Integral Vaca Feliz 1L", "tipo": "produto", "gosto": "odiei", "porque": "Azedou", "at": "2026-01-02", "by": "Ana"})
         self.assertEqual(self.inv.pedidos[-1]["corpo"]["porque"], "Azedou")
         self.assertEqual(S.ler_json(S.CONFIG)["lista"], [{"produto": "Leite"}], "nada gravado no EconomIA")
 

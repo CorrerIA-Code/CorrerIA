@@ -8,7 +8,9 @@ TESTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if TESTS not in sys.path:
     sys.path.insert(0, TESTS)
 import support as helpers  # noqa: E402
-from support import AppServer, FakeHA, FakeSite  # noqa: E402,F401
+from support import AppServer, FakeHA, FakeSite  # noqa: E402
+
+_ = AppServer, FakeHA, FakeSite  # os testes pegam daqui
 
 
 def b64(b: bytes) -> str:

@@ -119,13 +119,13 @@ def entrou_avisar(d, fila):
         meus = [(t["nome"], fila[t["id"]]) for t in d["titulos"] if t["id"] in fila and (not a["quem"] or not t["quem"] or pid in t["quem"])]
         cels = (ps.get(pid) or {}).get("celulares") or []
         if meus and cels:
-            n += news.AVISOS.enviar(cels, entrou_texto(meus), "odisseia-entrou", "/", "Streamings da casa")
+            n += news.AVISOS.enviar(cels, entrou_texto(meus), "odisseia-entrou", caminho="/", canal="Streamings da casa")
     return n
 
 
 def entrou_testar(usuario):
     casa = ST.da_casa(store.ler()["ajustes"]) or list(ST.CONHECIDOS[:1])
-    if not news.AVISOS.enviar(releases.eu_com_celular(usuario)["celulares"], entrou_texto([("Filme de exemplo", casa[:1])]), "odisseia-teste", "/", "Streamings da casa"):
+    if not news.AVISOS.enviar(releases.eu_com_celular(usuario)["celulares"], entrou_texto([("Filme de exemplo", casa[:1])]), "odisseia-teste", caminho="/", canal="Streamings da casa"):
         raise ValueError("O Home Assistant não aceitou o aviso.")
     return {"celulares": 1}
 
@@ -232,7 +232,7 @@ def saidas_avisar(d, agora):
         meus = [(t["nome"], s) for t, s in sai if not a["quem"] or not t["quem"] or pid in t["quem"]]
         cels = (ps.get(pid) or {}).get("celulares") or []
         if meus and cels:
-            n += news.AVISOS.enviar(cels, SD.texto(meus), "odisseia-saidas", "/", "Streamings da casa")
+            n += news.AVISOS.enviar(cels, SD.texto(meus), "odisseia-saidas", caminho="/", canal="Streamings da casa")
     if n:
         stores._gravar_json(SAIDAS_ARQ, dict(m, avisado=hoje))
     return n
@@ -316,7 +316,7 @@ def sagas_avisar(d, m, agora):
         meus = [x for x in xs if not a["quem"] or not x["viu"] or pid in x["viu"]]
         cels = (ps.get(pid) or {}).get("celulares") or []
         if meus and cels:
-            n += news.AVISOS.enviar(cels, SG.texto(meus, hoje), "odisseia-sagas", "/", "O que sai hoje")
+            n += news.AVISOS.enviar(cels, SG.texto(meus, hoje), "odisseia-sagas", caminho="/", canal="O que sai hoje")
     if n:
         m["avisados"].update({SG.chave(x["tipo"], x["id"]): x["data"] for x in xs})
     return n

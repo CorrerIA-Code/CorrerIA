@@ -407,7 +407,7 @@ def rotina_oport():
             benefits.ben_auto_vez(d)  # O Procurar sozinho dos benefícios
             work_hours.horas_aviso_vez(d)  # O aviso para lançar as horas do dia
         except store.ErroDados:
-            pass
+            pass  # os dados não abriram: a próxima volta tenta de novo
         except Exception as e:  # noqa: BLE001
             settings.log("Oportunidades:", e)
         time.sleep(60)

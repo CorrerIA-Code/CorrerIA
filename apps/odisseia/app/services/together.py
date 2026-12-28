@@ -34,7 +34,7 @@ def juntos_chamar(de, quem):
     nome = next((p["nome"] for p in home_assistant.pessoas() if p["id"] == de), "").split(" ")[0]
     alvos = list(dict.fromkeys(c for pid in quem for c in (ps.get(pid) or {}).get("celulares", [])))
     texto = {"title": "Escolher juntos", "message": f"{nome} chamou você para escolher o que ver."}
-    return news.AVISOS.enviar(alvos, texto, "odisseia-juntos", "/juntos", "Escolher juntos") if alvos else 0
+    return news.AVISOS.enviar(alvos, texto, "odisseia-juntos", caminho="/juntos", canal="Escolher juntos") if alvos else 0
 
 
 def juntos_agir(corpo, usuario):

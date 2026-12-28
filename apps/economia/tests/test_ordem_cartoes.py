@@ -153,7 +153,7 @@ class Rota(Cenario):
         # Voltar à ordem de sempre: só a ordem (o escondido continua escondido)
         st, j = self.pede("POST", "/api/graficos/ordem", {"graficos_ordem": []})
         self.assertEqual((st, S.ler_config()["graficos_ordem"], S.ler_config()["graficos_ocultos"]), (200, [], ["combustivel"]))
-        st, j = self.pede("POST", "/api/graficos/ordem", {"graficos_ordem": SEMPRE})
+        self.pede("POST", "/api/graficos/ordem", {"graficos_ordem": SEMPRE})
         self.assertEqual(S.ler_config()["graficos_ordem"], [], "a ordem de sempre fica vazia")
 
     def test_a_do_relatorio_pela_mesma_rota(self):
@@ -196,7 +196,7 @@ class Rota(Cenario):
         novo = S.ler_config()
         self.assertEqual((novo["graficos_ordem"], novo["graficos_ocultos"], len(novo["lista"])), (["reposicao"], ["gasto"], 2))
         # a mesma página que gravou a ordem não dá conflito no Salvar seguinte
-        _st, j = self.pede("POST", "/api/graficos/ordem", {"graficos_ordem": ["economia"]}, cab={"X-Pagina": "pc-ana"})
+        self.pede("POST", "/api/graficos/ordem", {"graficos_ordem": ["economia"]}, cab={"X-Pagina": "pc-ana"})
         req = urllib.request.Request(f"http://127.0.0.1:{self.porta}/api/config", data=json.dumps(dict(novo, graficos_ordem=["economia"])).encode(), method="PUT",
                                      headers={"Content-Type": "application/json", "X-Pagina": "pc-ana"})
         with urllib.request.urlopen(req, timeout=20) as r:

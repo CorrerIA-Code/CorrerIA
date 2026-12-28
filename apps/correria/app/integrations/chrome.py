@@ -698,7 +698,7 @@ class Chrome:
             destino.settimeout(None)
             _canos(h, destino)
         except OSError:
-            pass
+            pass  # a pessoa fechou a tela no meio
         finally:
             if vendo:
                 with self.trava:

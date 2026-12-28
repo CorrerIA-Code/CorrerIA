@@ -124,7 +124,7 @@ class Avisos:
         self.cache = (time.time(), dos_estados(estados, servicos, ap))
         return self.cache[1]
 
-    def enviar(self, alvos, texto, tag, grupo="", canal="", caminho=""):
+    def enviar(self, alvos, texto, tag, *, grupo="", canal="", caminho=""):
         """Manda o aviso ({title, message}) para estes celulares; devolve quantos o Home Assistant aceitou. caminho: a tela que o toque
         abre (/mais/lojas), que a tela recebe do Home Assistant."""
         url, canal = endereco_app(self.SLUG, self.VARIAVEL), canal or self.CANAL

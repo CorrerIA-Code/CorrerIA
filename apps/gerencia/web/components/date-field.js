@@ -37,7 +37,7 @@ function dataCurta(s, h = hoje()) {
 const mesDe = s => (/^\d{4}-\d{2}/.test(s || '') ? s.slice(0, 7) : iso(hoje()).slice(0, 7));
 function mudaMes(ym, n) { const [y, m] = ym.split('-').map(Number), d = new Date(y, m - 1 + n, 1); return iso(d).slice(0, 7); }
 export function campoData(id, rotulo, valor, liga, op = {}) {
-  const o = DC[id] = Object.assign(DC[id] && DC[id].liga === liga ? { mes: DC[id].mes, meses: DC[id].meses } : {}, { rotulo, liga, tipo: op.tipo || 'futuro', min: op.min || '', max: op.max || '', opcional: !!op.opcional, ajuda: op.ajuda || '' });
+  DC[id] = Object.assign(DC[id] && DC[id].liga === liga ? { mes: DC[id].mes, meses: DC[id].meses } : {}, { rotulo, liga, tipo: op.tipo || 'futuro', min: op.min || '', max: op.max || '', opcional: !!op.opcional, ajuda: op.ajuda || '' });
   // op.dobra: fecha pelo título, como os outros campos; fechado, a data (ou Sem data) ao lado
   const dobra = op.dobra ? ` dobra-c" data-dobra="${op.dobra}` : '', val = op.dobra ? `<span class="fl-val">· ${/^\d{4}-\d{2}-\d{2}$/.test(valor || '') ? dataCurta(valor) : 'Sem data'}</span>` : '';
   return `<div class="campo dc${dobra}" data-dc="${id}"><div class="lbl" id="${id}-l">${rotulo}${val}</div>${dcCorpo(id, valor)}</div>`;

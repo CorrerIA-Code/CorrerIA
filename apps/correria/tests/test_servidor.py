@@ -1237,7 +1237,7 @@ class TestComFerramentas(Base):
         self.assertIn("2 fotos (foto JPG)", self.falsa.pedidos[0])
         self.assertIn("recebe as fotos que a pessoa mandou, se houver", self.falsa.pedidos[0])
         if r["mensagens"][-1].get("confirmar"):
-            r = S.conversar({"texto": "sim"}, pessoa, chave)
+            S.conversar({"texto": "sim"}, pessoa, chave)
         c = next(x for x in rv.feitos if x["nome"] == "criar_tarefa")
         self.assertEqual(([a["nome"] for a in c["anexos"]], c["anexo"]["nome"]), (["f1.jpg", "f2.jpg"], "f2.jpg"))
         self.assertTrue(all("mini" not in a for a in c["anexos"]), "a miniatura não vai para o app")

@@ -629,7 +629,7 @@ class TestNoServidor(Base):
         st, r = self.post("/api/config", {"quadro": dict(q, listas=[{"nome": "Vazia", "sensores": []}])})
         self.assertEqual(st, 400)
         self.assertIn("pelo menos um sensor", r["erro"])
-        st, e = self.post("/api/config", {"quadro": dict(q, ligado=False)})
+        self.post("/api/config", {"quadro": dict(q, ligado=False)})
         self.assertEqual(self.get("/api/quadro")[1], {"ligado": False, "trocas": dict({b: 60 for b in Q.BLOCOS}, esq_baixo=15), "visita": False, "paginas": []})
 
     def test_so_o_que_mudou(self):

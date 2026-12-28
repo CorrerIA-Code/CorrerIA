@@ -64,7 +64,7 @@ def juntar(chamadas):
         except covers.ERROS as e:
             erro = erro or e
             falhas.append(f"{e} Faltam {o_que}.")
-    if not partes:
+    if erro and not partes:
         raise erro
     cols = [[r for r in p[0] if r["tipo"].startswith("colecao")] for p in partes]
     outros = [[r for r in p[0] if not r["tipo"].startswith("colecao")] for p in partes]

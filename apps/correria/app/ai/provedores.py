@@ -596,7 +596,7 @@ def claude_pedir(chave, metodo, caminho, corpo=None, beta=None, timeout=120, ten
             try:
                 bruto = e.read()
             except (http.client.HTTPException, OSError):
-                pass
+                pass  # o erro veio sem corpo: vale só o número dele
             finally:
                 e.close()
             err = _ler_erro(bruto)
@@ -862,7 +862,7 @@ def openai_pedir(chave, metodo, caminho, corpo=None, timeout=120, tentativas=3, 
             try:
                 bruto = e.read()
             except (http.client.HTTPException, OSError):
-                pass
+                pass  # o erro veio sem corpo: vale só o número dele
             finally:
                 e.close()
             try:

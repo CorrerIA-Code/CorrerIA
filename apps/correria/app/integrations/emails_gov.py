@@ -498,7 +498,7 @@ class Emails:
                 chegou = self._um(i, rem, st["desde"])
                 n, seguidos = n + chegou, 0 if chegou else seguidos
             except Depois:
-                pass
+                pass  # o Google pediu para esperar: a próxima volta continua
             except SemIa:  # os outros não esperam por ele; com dois seguidos, é ela que está fora do ar
                 faltou, seguidos = faltou + 1, seguidos + 1
                 if seguidos == 2:

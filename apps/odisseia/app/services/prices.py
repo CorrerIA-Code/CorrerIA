@@ -179,7 +179,7 @@ def avisar_para(chave_para, chave_aviso, texto, tag, caminho, canal, para=None, 
         settings.log("Avisos: sem as pessoas do Home Assistant:", e)
         return 0
     alvos = list(dict.fromkeys(c for pid in para for c in (ps.get(pid) or {}).get("celulares", [])))
-    return news.AVISOS.enviar(alvos, texto, tag, caminho, canal) if alvos else 0
+    return news.AVISOS.enviar(alvos, texto, tag, caminho=caminho, canal=canal) if alvos else 0
 
 
 def avisos_precisa(d):

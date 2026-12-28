@@ -402,7 +402,7 @@ class TestBordas(unittest.TestCase):
         S.guardar_chave(apoio.CHAVE)
         r = S.usar_ferramenta({"nome": "adicionar", "argumentos": {"nome": "Farol"}, "pessoa": {"nome": "ana"}})
         self.assertIn("· Ana", r["texto"])
-        r = S.usar_ferramenta({"nome": "marcar", "argumentos": {"titulo": "farol", "notas": "Vimos no feriado."}})
+        S.usar_ferramenta({"nome": "marcar", "argumentos": {"titulo": "farol", "notas": "Vimos no feriado."}})
         self.assertIn("Notas da casa: Vimos no feriado.", S.usar_ferramenta({"nome": "ver", "argumentos": {"titulo": "farol"}})["texto"])
         self.assertIn("1 títulos", S.usar_ferramenta({"nome": "buscar", "argumentos": {"situacao": "quero"}})["texto"])
         with mock.patch.object(S, "TMDB_API", "http://127.0.0.1:9/3"), self.assertRaisesRegex(S.ferramentas.ErroFerramenta, "internet"):

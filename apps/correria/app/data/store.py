@@ -254,7 +254,7 @@ def _refazer_banco(erro):
             try:
                 bons[n] = BANCO.ler(n)
             except FileNotFoundError:
-                pass
+                pass  # este nunca foi gravado
             except OSError as e:  # o cartão não leu desta vez
                 settings.log(f"Dados: não consegui ler o banco ({e}).")
                 return
@@ -306,7 +306,7 @@ def _banco_inteiro():
             try:
                 bons[n] = BANCO.ler(n)
             except FileNotFoundError:
-                pass
+                pass  # este nunca foi gravado
             except ValueError as e:
                 ruim = ruim or str(e) or "não abre"
         if ruim and _guardar_ruim(BANCO.arquivo, ruim):

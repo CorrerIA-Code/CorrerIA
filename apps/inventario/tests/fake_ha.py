@@ -347,7 +347,7 @@ class FakeHA:
             else:
                 send({"id": cmd.get("id"), "type": "result", "success": False, "error": {"code": "unknown_command", "message": "Unknown command."}})
         except (OSError, ValueError, struct.error):
-            pass
+            pass  # o app fechou a ligação
         finally:
             h.close_connection = True
 

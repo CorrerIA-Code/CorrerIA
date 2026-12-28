@@ -9,7 +9,9 @@ import unittest
 import zipfile
 import unittest.mock as mock
 
-from tests.base import remover
+import tests.base  # põe a pasta do app no caminho
+
+assert tests.base
 from tests.test_rondas import Base, S
 
 CONFIG = os.path.join(os.path.dirname(__file__), "..", "config.yaml")

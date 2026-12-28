@@ -12,7 +12,9 @@ APP = os.path.join(RAIZ, "app")
 if APP not in sys.path:
     sys.path.insert(0, APP)
 
-from tests.fakes import ServidorFalso, ler_pdf, porta_fechada  # noqa: E402,F401
+from tests.fakes import ServidorFalso, ler_pdf, porta_fechada  # noqa: E402
+
+_ = ServidorFalso, ler_pdf, porta_fechada  # os testes pegam daqui
 
 INDICES = {"cdi": 13.65, "selic": 13.75, "ipca": 4.5, "tr": 0.1}
 
