@@ -29,7 +29,7 @@ export function viewMenu() {
   ].filter(Boolean);
   return `<nav aria-label="Mais"><ul class="menu-list">${rows.map(([h, i, t, d]) => `<li${NA_LATERAL.includes(h) ? ' class="na-lateral"' : ""}><a class="menu-row" href="${h}">${secIc(i)}
         <span class="mb"><b>${t}</b><span>${d}</span></span>${ic("chev", "sm")}</a></li>`).join("")}</ul></nav>
-    <p class="foot"><b>Inventar<span class="ia">IA</span></b><br>${PREVIEW ? "Prévia" : `v${esc(S.version)}`} · Inventário da casa: cômodos, itens e valores.</p>`;
+    <p class="foot"><b>Inventar<span class="ia">IA</span></b><br>${PREVIEW ? "Prévia" : `v${esc(S.version)}`} · Inventário: cômodos, itens e valores.</p>`;
 }
 export const SOBRE = { este: "inventario", versao: () => S.version, icones: { "calendar-days": "calendar", "list-checks": "checks", "book-open": "book" }, ic: (k) => secIc(k), fora: ic("external", "sm"),
   cl: { marca: "ab-wm", lista: "about-apps", app: "ab-row", este: "here", aqui: "ab-here" } };

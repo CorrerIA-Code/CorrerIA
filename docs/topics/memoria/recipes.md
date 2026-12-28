@@ -2,7 +2,7 @@
 
 ### Receita da internet
 
-Cole o link de uma receita, e a folha sai pronta. Ligue antes a chave **Mais › Configurações › Opções › Nova folha › Receita da internet**.
+Cole o link de uma receita, e a folha sai pronta. Ligue antes a chave **Receita da internet**, em **Mais › Configurações › Opções › Nova folha**.
 
 1. Em **Adicionar › Receita da internet**, cole o link e toque em **Buscar**.
 2. Confira o texto em **Revisar folha** e escolha o bloco.

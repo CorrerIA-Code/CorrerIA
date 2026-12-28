@@ -44,7 +44,7 @@ async def run(app):
     aenv = dict(os.environ, TZ="America/Sao_Paulo", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN=token, DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share", PORT="8099")
     aenv["CRONOLOGIA_DEV" if app == "cronologia" else "RESOLVIA_DEV"] = "1"
     with open(f"{data}/app.log", "w") as saida:
-        srv = subprocess.Popen(["node", f"{repo}/{app}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
+        srv = subprocess.Popen(["node", f"{repo}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
     time.sleep(1.2)
     name = "CronologIA" if app == "cronologia" else "ResolvIA"
     try:

@@ -57,8 +57,11 @@ async def main():
                     if r and nomes[-1] != "Atalho no celular" and not (r == "sem tela" and nomes[2:3] and nomes[2] in HA_TELAS): ruins.append(f"{' › '.join(nomes[1:])}: {r}")
                 check(not ruins, f"os caminhos do manual existem na tela ({ruins})")
                 # o CorrerIA manda abrir pelo endereço /ir/…
-                await pg.evaluate("() => window.dispatchEvent(new MessageEvent('message', { data: { type: 'home-assistant/properties', route: { path: '/ir/Mais/' + encodeURIComponent('Família') } }, source: window.parent }))"); await pg.wait_for_timeout(600)
-                check(await a.evaluate("(e) => e._path") == "/mais/avisos", "o endereço /ir/Mais/Família abre a Família")
+                # numa página dentro do Home Assistant: a de volta é outra janela, e só ela manda o endereço
+                ha = await ctx.new_page(); await ha.add_init_script("window.parent = new MessageChannel().port1")
+                await ha.goto(pg.url); await ha.wait_for_timeout(1800)
+                await ha.evaluate("() => window.dispatchEvent(new MessageEvent('message', { data: { type: 'home-assistant/properties', route: { path: '/ir/Mais/' + encodeURIComponent('Família') } }, source: window.parent }))"); await ha.wait_for_timeout(1200)
+                check(await ha.locator("cronologia-app").evaluate("(e) => e._path") == "/mais/avisos", "o endereço /ir/Mais/Família abre a Família"); await ha.close()
             check(not errs, f"{nome}: sem erro na página {errs[:2]}")
             await ctx.close()
         await b.close()

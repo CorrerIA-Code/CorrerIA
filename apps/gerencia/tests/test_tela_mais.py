@@ -2535,14 +2535,14 @@ class TestMaisSobre(TelaMais):
     cada um com a sua linha e o link para o GitHub (este marcado com a versão), e Meu GitHub. A mesma página do CronologIA."""
 
     GH = "https://github.com/CorrerIA-Code"
-    APPS = [("CronologIA", "cronologia", "Agenda da família, remédios, rotinas e recompensas."),
+    APPS = [("CronologIA", "cronologia", "Agenda, remédios, rotinas e recompensas."),
             ("ResolvIA", "resolvia", "Listas de tarefas com prazos, pontos e repetição."),
-            ("GerencIA", "gerencia", "Finanças da casa: caixa, cartões e investimentos."),
-            ("InventarIA", "inventario", "Inventário da casa: cômodos, itens e valores."),
-            ("EconomIA", "economia", "Lista de compras com o melhor preço perto de casa."),
+            ("GerencIA", "gerencia", "Finanças: caixa, cartões e investimentos."),
+            ("InventarIA", "inventario", "Inventário: cômodos, itens e valores."),
+            ("EconomIA", "economia", "Lista de compras com o melhor preço perto de você."),
             ("MemorIA", "memoria", "Cadernos de anotação que abrem na hora certa."),
-            ("OdisseIA", "odisseia", "Filmes, séries, jogos e livros da casa."),
-            ("CorrerIA", "correria", "Pergunte e peça a qualquer app, na Conversa ou no WhatsApp.")]
+            ("OdisseIA", "odisseia", "Filmes, séries, jogos e livros, e onde assistir."),
+            ("CorrerIA", "correria", "Pergunte e peça a qualquer módulo, aqui ou no WhatsApp.")]
 
     def versao(self):
         """A versão do config.yaml (a mesma do app.js e do server.py)."""

@@ -27,7 +27,7 @@ def check(c, label):
 
 
 REDE, SENHA = "Casa Aurora Visitas", "cafe-quente"
-QR = (REPO / "rootfs" / "app" / "lib" / "qr.js").as_uri()
+QR = (REPO / "rootfs" / "app" / "reports" / "qr.js").as_uri()
 CERTO = json.loads(subprocess.run(["node", "--input-type=module", "-e", f"import {{ matriz }} from '{QR}'; console.log(JSON.stringify(matriz('WIFI:T:WPA;S:{REDE};P:{SENHA};;').map((l) => [...l].map(Boolean))))"],
                                   capture_output=True, text=True, check=True).stdout)
 FOLHA = "Para a visita\n☐ Toalha no armário\nPediatra: (51) 99999-1234\n**Portaria** 51 3333-1234, dia todo\nFarmácia 0800 333 1234"

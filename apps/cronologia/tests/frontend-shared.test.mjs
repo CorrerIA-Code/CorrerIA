@@ -684,7 +684,7 @@ describe("data panel: Mais › Dados", () => {
 // ------------------------------------------------------------------ about.js (Mais › Sobre)
 
 describe("about: Mais › Sobre", async () => {
-  const { aboutPage, aboutStyles, PRODUCTS, GITHUB } = await import("../frontend/src/shared/about.js");
+  const { aboutPage, aboutStyles, PRODUCTS, GITHUB, pageOf } = await import("../frontend/src/shared/about.js");
   const page = () => render(aboutPage({ app: "CronologIA", version: "1.51.0" })).html;
 
   it("the eight apps of the family (CorrerIA since 1.60.1), each with its repository, an icon and one short line", () => {
@@ -705,7 +705,7 @@ describe("about: Mais › Sobre", async () => {
     assert.match(t, /Correr IA Code/);
     assert.match(t, /desenvolvimento de softwares/);
     assert.match(t, /programador sem tempo: vivo na correria\. Então eu uso a IA para rodar tudo isso aqui\./);
-    for (const [, repo] of PRODUCTS) assert.ok(h.includes(`href="${GITHUB}/${repo}" target="_blank" rel="noopener"`), repo);
+    for (const [, repo] of PRODUCTS) assert.ok(h.includes(`href="${pageOf(repo)}" target="_blank" rel="noopener"`), repo);
     assert.equal((h.match(/Este app · v1\.51\.0/g) || []).length, 1);
     assert.match(h, /class="ab-row here"[^>]*>[\s\S]*?<span class="ab-wm">Cronolog<span>IA<\/span><\/span>/);
     assert.match(h, new RegExp(`href="${GITHUB}" target="_blank" rel="noopener"[^>]*>[\\s\\S]*Meu GitHub`));

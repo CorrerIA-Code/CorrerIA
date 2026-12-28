@@ -8,5 +8,5 @@ export const APP = {
   naoTranscreveu: "Não consegui transcrever.", // o Falar que falhou sem dizer por quê
   falhou: "Falhou", // o servidor recusou sem dizer por quê
   semIcone: true,
-  lema: "Agenda da família, remédios, rotinas e recompensas.",
+  lema: "Agenda, remédios, rotinas e recompensas.",
 };

@@ -234,8 +234,8 @@ class TestModelos(unittest.TestCase):
 
 class Servidor(ComOpenAI, Base):
     def post(self, rota, corpo):
-        from tests.test_servidor import pedir
-        st, r = pedir(self.url + "/api/" + rota, "POST", corpo)
+        from tests.test_servidor import pedir_url
+        st, r = pedir_url(self.url + "/api/" + rota, "POST", corpo)
         return st, json.loads(r or b"{}")
 
 

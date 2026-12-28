@@ -4,17 +4,19 @@ import { html, css, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
 
 export const GITHUB = "https://github.com/CorrerIA-Code";
+/** The page of each app, in the repository that has them all. */
+export const pageOf = (app) => `${GITHUB}/CorrerIA${app === "correria" ? "" : `/tree/main/apps/${app}`}`;
 
 /** The apps of the family, in order: [name, repository, icon, the line about it]. */
 export const PRODUCTS = [
-  ["CronologIA", "cronologia", "calendar-days", "Agenda da família, remédios, rotinas e recompensas."],
+  ["CronologIA", "cronologia", "calendar-days", "Agenda, remédios, rotinas e recompensas."],
   ["ResolvIA", "resolvia", "list-checks", "Listas de tarefas com prazos, pontos e repetição."],
-  ["GerencIA", "gerencia", "wallet", "Finanças da casa: caixa, cartões e investimentos."],
-  ["InventarIA", "inventario", "package", "Inventário da casa: cômodos, itens e valores."],
-  ["EconomIA", "economia", "receipt", "Lista de compras com o melhor preço perto de casa."],
+  ["GerencIA", "gerencia", "wallet", "Finanças: caixa, cartões e investimentos."],
+  ["InventarIA", "inventario", "package", "Inventário: cômodos, itens e valores."],
+  ["EconomIA", "economia", "receipt", "Lista de compras com o melhor preço perto de você."],
   ["MemorIA", "memoria", "book-open", "Cadernos de anotação que abrem na hora certa."],
-  ["OdisseIA", "odisseia", "clapperboard", "Filmes, séries, jogos e livros da casa."],
-  ["CorrerIA", "correria", "message-circle", "Pergunte e peça a qualquer app, na Conversa ou no WhatsApp."],
+  ["OdisseIA", "odisseia", "clapperboard", "Filmes, séries, jogos e livros, e onde assistir."],
+  ["CorrerIA", "correria", "message-circle", "Pergunte e peça a qualquer módulo, aqui ou no WhatsApp."],
 ];
 
 const icon = (name) =>
@@ -79,7 +81,7 @@ export function aboutPage({ app, version, novidades }) {
         ${PRODUCTS.map(
           ([name, repo, ic, line]) => html`<li>
             ${link(
-              `${GITHUB}/${repo}`,
+              pageOf(repo),
               html`<span class="mais-ic" aria-hidden="true">${icon(ic)}</span>
                 <span class="mb"><b class="ab-app">${wordmark(name)}${name === app ? html`<em class="ab-here">Este app · v${version}</em>` : ""}</b><span>${line}</span></span>
                 ${icon("external-link")}`,

@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from playwright.async_api import async_playwright
 from historico_lib import semear
-SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA; INV = INVENTARIA + "/inventario"
+SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA; INV = INVENTARIA
 TZ = "America/Sao_Paulo"
 T = tempfile.mkdtemp(prefix="rvg-", dir=SP)
 DATA, SHARE, INVDATA = f"{T}/data", f"{T}/share", f"{T}/invdata"

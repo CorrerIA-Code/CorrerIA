@@ -16,14 +16,14 @@ sys.path.insert(0, APP)
 from shared import novidades  # noqa: E402
 
 GH = "https://github.com/CorrerIA-Code"
-APPS = [("CronologIA", "cronologia", "Agenda da família, remédios, rotinas e recompensas."),
+APPS = [("CronologIA", "cronologia", "Agenda, remédios, rotinas e recompensas."),
         ("ResolvIA", "resolvia", "Listas de tarefas com prazos, pontos e repetição."),
-        ("GerencIA", "gerencia", "Finanças da casa: caixa, cartões e investimentos."),
-        ("InventarIA", "inventario", "Inventário da casa: cômodos, itens e valores."),
-        ("EconomIA", "economia", "Lista de compras com o melhor preço perto de casa."),
+        ("GerencIA", "gerencia", "Finanças: caixa, cartões e investimentos."),
+        ("InventarIA", "inventario", "Inventário: cômodos, itens e valores."),
+        ("EconomIA", "economia", "Lista de compras com o melhor preço perto de você."),
         ("MemorIA", "memoria", "Cadernos de anotação que abrem na hora certa."),
-        ("OdisseIA", "odisseia", "Filmes, séries, jogos e livros da casa."),
-        ("CorrerIA", "correria", "Pergunte e peça a qualquer app, na Conversa ou no WhatsApp.")]
+        ("OdisseIA", "odisseia", "Filmes, séries, jogos e livros, e onde assistir."),
+        ("CorrerIA", "correria", "Pergunte e peça a qualquer módulo, aqui ou no WhatsApp.")]
 POR_QUE = ("Porque eu sou um programador sem tempo: vivo na correria. Então eu uso a IA para rodar tudo isso aqui. "
            "Ela escreve, testa e publica; eu dou as ideias e reclamo dos botões tortos.")
 INFO = '<circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path>'  # o ícone de informação (Lucide)

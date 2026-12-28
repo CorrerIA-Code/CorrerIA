@@ -68,7 +68,7 @@ export function telaConfig() {
   }
   return topo('Configurações', 'Mais') + campoBusca('config', 'Procurar nas configurações', DOBRAR_TUDO) + abas + `<div class="cfg-grade">${corpo}</div>`;
 }
-const O_QUE_E = 'Filmes, séries, jogos e livros da casa.';  // A mesma linha no Mais e no Sobre
+const O_QUE_E = 'Filmes, séries, jogos e livros, e onde assistir.';  // A mesma linha no Mais e no Sobre
 export const SOBRE = { este: 'odisseia', versao: () => S.e.versao, icones: { clapperboard: 'play' }, ic: k => `<span class="rot-ic" aria-hidden="true">${ic(k)}</span>`, fora: ic('external-link', 'sb-ext') };
 /* O Novidades da versão, logo abaixo do cartão da CorrerIA Code: o que o CHANGELOG.md diz da que está rodando (o novidades.py) e, numa linha que
    dobra, das de antes */

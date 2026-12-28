@@ -106,7 +106,7 @@ async def main():
                 check(not any(x["cortado"] for x in linhas), f"{tag}: nenhum texto cortado")
                 cores = await pg.evaluate("[getComputedStyle(document.querySelector('#maisMenu .h-ic')).color, getComputedStyle(document.querySelector('#hello .brand > span')).color]")
                 check(cores[0] == cores[1], f"{tag}: o ícone na cor do app ({cores})")
-                check(" ".join((await pg.locator("#maisPe").inner_text()).split()) == f"EconomIA v{VERSAO} · Lista de compras com o melhor preço perto de casa.", f"{tag}: o rodapé com a versão e o que o app é")
+                check(" ".join((await pg.locator("#maisPe").inner_text()).split()) == f"EconomIA v{VERSAO} · Lista de compras com o melhor preço perto de você.", f"{tag}: o rodapé com a versão e o que o app é")
                 # O «IA» do rodapé na cor do «IA» da marca; o «Econom», na cor do texto
                 pe = await pg.evaluate("""() => { const b = document.querySelector('#maisPe b'), ia = b.querySelector('.ia');
                   return [ia && ia.textContent, ia && getComputedStyle(ia).color, getComputedStyle(document.querySelector('#hello .brand > span')).color, getComputedStyle(b).color]; }""")

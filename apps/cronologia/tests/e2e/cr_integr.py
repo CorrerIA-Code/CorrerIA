@@ -32,7 +32,7 @@ genv = dict(os.environ, TZ="America/Sao_Paulo", GERENCIA_DEV="1", GERENCIA_PORTA
 # fuso da máquina
 if os.name == "nt": genv.pop("TZ", None)
 with open(f"{data}/g.log", "w") as saida:
-    procs.append(subprocess.Popen(["python3", f"{GREPO}/gerencia/app/server.py"], env=genv, stdout=saida, stderr=subprocess.STDOUT))
+    procs.append(subprocess.Popen(["python3", f"{GREPO}/app/server.py"], env=genv, stdout=saida, stderr=subprocess.STDOUT))
 with open(f"{data}/fake.log", "w") as saida:
     procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT))
 time.sleep(0.8)

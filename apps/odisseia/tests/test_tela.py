@@ -919,7 +919,7 @@ class TestTela(unittest.TestCase):
             pg.wait_for_function(TITULO, arg=titulo)
             self.assertEqual(pg.evaluate(TOPO), esperado, f"{titulo}: o botão do alto diz Adicionar")
         # 0.60.0 (o CorrerIA 1.138.1): no Sobre, o CorrerIA «na Conversa»
-        self.assertIn("Pergunte e peça a qualquer app, na Conversa ou no WhatsApp.", pg.inner_text("#app"))
+        self.assertIn("Pergunte e peça a qualquer módulo, aqui ou no WhatsApp.", pg.inner_text("#app"))
         # a ação continua a de cada tela: em Categorias, a Nova categoria; no Sobre, o Adicionar dos títulos
         pg.click(".mh-row .add-top")
         pg.wait_for_selector(".folha .listas-prontas")

@@ -10,7 +10,7 @@ FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, json, os, subprocess, time, tempfile, urllib.request
 from playwright.async_api import async_playwright
 from banco_lib import guardado
-SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA; INV = INVENTARIA + "/inventario"
+SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA; INV = INVENTARIA
 T = tempfile.mkdtemp(prefix="rvr-", dir=SP)
 DATA, SHARE, INVDATA = f"{T}/data", f"{T}/share", f"{T}/invdata"
 for d in (DATA, SHARE, INVDATA): os.makedirs(d)

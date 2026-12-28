@@ -95,7 +95,7 @@ def cases(suite):
 
 
 def load(app, suite, part, parts):
-    """Os testes do app. Em partes, cada classe vai inteira para uma delas (o preparo é da classe)."""
+    """Os testes do app. Em partes, cada arquivo vai inteiro para uma delas: as classes dele dividem o servidor e o que ele guarda."""
     os.chdir(os.path.join(ROOT, "apps", app))
     folder, top = SUITES[app][suite]
     sys.path.insert(0, os.path.abspath(top))
@@ -104,7 +104,7 @@ def load(app, suite, part, parts):
         return out
     groups = {}
     for t in cases(out):
-        groups.setdefault((type(t).__module__, type(t).__qualname__), []).append(t)
+        groups.setdefault(type(t).__module__ if type(t).__name__ != "_FailedTest" else t.id(), []).append(t)
     load_, mine = [0] * parts, []
     for key in sorted(groups, key=lambda k: (-len(groups[k]), k)):  # as maiores primeiro, sempre na parte mais vazia
         i = load_.index(min(load_))

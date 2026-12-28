@@ -45,7 +45,7 @@ def start():
     subprocess.run(["python3", f"{FIX}/gerencia_dados.py", f"{data}/gdata/gerencia.json"], check=True)
     genv = dict(os.environ, TZ="America/Sao_Paulo", GERENCIA_DEV="1", GERENCIA_PORTA="8191", GERENCIA_DATA=f"{data}/gdata", GERENCIA_SHARE=f"{data}/share/gerencia", GERENCIA_URL_INTERNA="http://127.0.0.1:8191", GERENCIA_HA_API="http://127.0.0.1:1/api")
     with open(f"{data}/g.log", "w") as saida:
-        procs.append(subprocess.Popen(["python3", f"{GREPO}/gerencia/app/server.py"], env=genv, stdout=saida, stderr=subprocess.STDOUT))
+        procs.append(subprocess.Popen(["python3", f"{GREPO}/app/server.py"], env=genv, stdout=saida, stderr=subprocess.STDOUT))
     # o GerencIA demora mais para abrir do que o CronologIA numa máquina lenta: sem ele, as contas não chegam a tempo
     for _ in range(120):
         try:

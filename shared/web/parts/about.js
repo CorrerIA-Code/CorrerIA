@@ -4,15 +4,17 @@
    GitHub; só muda qual é «Este app». O SOBRE de cada app: { este (o repositório), versao(), ic(chave) → o ícone na moldura, fora
    (o ícone do link), icones (os nomes de ícone que mudam aqui), cl (as classes) } */
 export const GITHUB = 'https://github.com/CorrerIA-Code';
+// a página de cada um, no repositório que tem todos
+const enderecoDoApp = app => `${GITHUB}/CorrerIA${app === 'correria' ? '' : `/tree/main/apps/${app}`}`;
 export const PRODUTOS = [ // [nome, repositório, ícone, a linha sobre ele], nesta ordem
-  ['CronologIA', 'cronologia', 'calendar-days', 'Agenda da família, remédios, rotinas e recompensas.'],
+  ['CronologIA', 'cronologia', 'calendar-days', 'Agenda, remédios, rotinas e recompensas.'],
   ['ResolvIA', 'resolvia', 'list-checks', 'Listas de tarefas com prazos, pontos e repetição.'],
-  ['GerencIA', 'gerencia', 'wallet', 'Finanças da casa: caixa, cartões e investimentos.'],
-  ['InventarIA', 'inventario', 'package', 'Inventário da casa: cômodos, itens e valores.'],
-  ['EconomIA', 'economia', 'receipt', 'Lista de compras com o melhor preço perto de casa.'],
+  ['GerencIA', 'gerencia', 'wallet', 'Finanças: caixa, cartões e investimentos.'],
+  ['InventarIA', 'inventario', 'package', 'Inventário: cômodos, itens e valores.'],
+  ['EconomIA', 'economia', 'receipt', 'Lista de compras com o melhor preço perto de você.'],
   ['MemorIA', 'memoria', 'book-open', 'Cadernos de anotação que abrem na hora certa.'],
-  ['OdisseIA', 'odisseia', 'clapperboard', 'Filmes, séries, jogos e livros da casa.'],
-  ['CorrerIA', 'correria', 'chat', 'Pergunte e peça a qualquer app, na Conversa ou no WhatsApp.'],
+  ['OdisseIA', 'odisseia', 'clapperboard', 'Filmes, séries, jogos e livros, e onde assistir.'],
+  ['CorrerIA', 'correria', 'chat', 'Pergunte e peça a qualquer módulo, aqui ou no WhatsApp.'],
 ];
 export const SOBRE_PORQUE = 'Porque eu sou um programador sem tempo: vivo na correria. Então eu uso a IA para rodar tudo isso aqui. Ela escreve, testa e publica; eu dou as ideias e reclamo dos botões tortos.';
 export const SOBRE_CL = { marca: 'sb-wm', lista: 'sb-apps', app: 'sb-app', este: 'aqui', aqui: 'sb-aqui' };
@@ -22,7 +24,7 @@ export function sobreApps() {
   const cl = SOBRE.cl || SOBRE_CL, icones = SOBRE.icones || {};
   return `<ul class="${cl.lista}" aria-label="Os apps">${PRODUTOS.map(([nome, repo, icone, linha]) => {
     const este = repo === SOBRE.este;
-    return `<li><a class="${cl.app}${este ? ` ${cl.este}` : ''}" href="${GITHUB}/${repo}" target="_blank" rel="noopener">${SOBRE.ic(icones[icone] || icone)}
+    return `<li><a class="${cl.app}${este ? ` ${cl.este}` : ''}" href="${enderecoDoApp(repo)}" target="_blank" rel="noopener">${SOBRE.ic(icones[icone] || icone)}
       <span class="mb"><b>${marcaNome(nome)}${este ? `<em class="${cl.aqui}">Este app · v${esc(SOBRE.versao())}</em>` : ''}</b><span>${linha}</span></span>${SOBRE.fora}</a></li>`;
   }).join('')}</ul>`;
 }

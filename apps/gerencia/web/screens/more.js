@@ -18,7 +18,7 @@ import { maisDados } from "./settings-data.js";
 import { maisAparencia, maisIntegracoes, maisOpcoes } from "./settings.js";
 
 // O nome, a versão e o que o app é (a linha do Sobre), só embaixo do menu Mais
-const maisPe = () => `<p class="foot"><b>Gerenc<span class="ia">IA</span></b><br>${DEMO ? 'Prévia' : `v${VERSAO}`} · Finanças da casa: caixa, cartões e investimentos.</p>`;
+const maisPe = () => `<p class="foot"><b>Gerenc<span class="ia">IA</span></b><br>${DEMO ? 'Prévia' : `v${VERSAO}`} · Finanças: caixa, cartões e investimentos.</p>`;
 export function telaMais() {
   const tela = maisTela();
   if (!tela) return menuMais();
