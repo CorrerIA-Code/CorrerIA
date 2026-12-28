@@ -853,7 +853,7 @@ Quando sai uma versão nova, o Home Assistant mostra **Atualizar** na página do
 
 ## No site próprio
 
-A CorrerIA também abre num site próprio, hospedado por você, com o Home Assistant ou sem ele. O InventarIA fica em `/correria/inventario`.
+O CorrerIA também abre num site próprio, hospedado por você, com o Home Assistant ou sem ele. O InventarIA fica em `/correria/inventario`.
 
 - No computador, a lista de apps fica no pé da barra lateral.
 - No celular, toque no nome do app, no alto da tela.

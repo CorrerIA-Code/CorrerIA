@@ -213,7 +213,7 @@ class AIa(EBase):
         self.troca("TOKEN", "x")
         self.troca("ias_ha", lambda: ["ai_task.exemplo"])
         self.troca("nome_da_ia", lambda c: "IA de exemplo")
-        ia = S.__dict__["ia_do_compromisso"]
+        ia = S.ia_do_compromisso
         original = self.original_ia_dos_emails
         self.troca("ia_dos_emails", original)
         self.troca("ha_post", lambda rota, corpo, timeout=20: pedidos.append(corpo) or {"service_response": {"data": DIZ}})

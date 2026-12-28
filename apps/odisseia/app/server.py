@@ -68,7 +68,11 @@ ACESSO = acesso.Acesso(settings.DATA_DIR, os.path.dirname(settings.SHARE_DIR), o
 
 
 class Handler(Pedido):
-    APP, DEV, MAX_CORPO, ACESSO = "OdisseIA", settings.DEV, settings.MAX_CORPO, ACESSO
+    APP, DEV, MAX_CORPO = "OdisseIA", settings.DEV, settings.MAX_CORPO
+
+    @property
+    def ACESSO(self):  # quem abre este app
+        return ACESSO
     server_version = "OdisseIA/" + settings.VERSAO
 
     def csp(self, corpo):

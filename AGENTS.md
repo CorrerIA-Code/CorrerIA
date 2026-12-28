@@ -1,6 +1,6 @@
 # CorrerIA: para quem mexe no código
 
-A CorrerIA é feita de módulos, em português, que funcionam **com e sem o Home Assistant**, cada um sozinho ou ligados uns nos outros. No código e
+O CorrerIA é feito de módulos, em português, que funcionam **com e sem o Home Assistant**, cada um sozinho ou ligados uns nos outros. No código e
 no Home Assistant, cada módulo é um app. Este arquivo diz o que vale para tudo e onde ler o resto. Leia só o que a tarefa pede.
 
 ## Os módulos

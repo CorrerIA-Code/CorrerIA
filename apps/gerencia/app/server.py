@@ -84,7 +84,11 @@ ACESSO = acesso.Acesso(settings.DATA_DIR, os.path.dirname(settings.SHARE_DIR), o
 
 
 class Handler(Pedido):
-    APP, DEV, MAX_CORPO, ACESSO = "GerencIA", settings.DEV, settings.MAX_CORPO, ACESSO
+    APP, DEV, MAX_CORPO = "GerencIA", settings.DEV, settings.MAX_CORPO
+
+    @property
+    def ACESSO(self):  # quem abre este app
+        return ACESSO
     server_version = "GerencIA/" + settings.VERSAO
     perguntar_ha = staticmethod(lambda comando: ws_ha.perguntar(settings.HA_WS, settings.TOKEN, comando))
 

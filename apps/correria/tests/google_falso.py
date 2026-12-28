@@ -502,10 +502,11 @@ class MicrosoftFalsa(ServidorFalso):
         self.n, self.so_pessoal, self.aceitou, self.recusa, self.recusa_codigo = 0, False, False, None, None
         self.refresh, self.acesso, self.escopo, self.email, self.sub = "refresh-ms-0", "", "openid email https://graph.microsoft.com/Calendars.ReadWrite", "ana.inventada@exemplo.com", "ana"
         self.agendas, self.por_pagina, self.erros, self.pagina = AGENDAS_OUTLOOK, 2, [], "https://microsoft.com/devicelogin"
+        dono = self
 
         class Rotas(dict):
             def get(self, caminho, padrao=None):
-                return self.responder
+                return dono.responder
         self.rotas = Rotas()
 
     def responder(self, h, corpo):

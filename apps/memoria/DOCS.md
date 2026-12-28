@@ -672,7 +672,7 @@ Fora do Home Assistant, o cartão não aparece. No site próprio, use o aplicati
 
 ## No site próprio
 
-A CorrerIA também abre num site próprio, hospedado por você, com o Home Assistant ou sem ele. O MemorIA fica em `/correria/memoria`.
+O CorrerIA também abre num site próprio, hospedado por você, com o Home Assistant ou sem ele. O MemorIA fica em `/correria/memoria`.
 
 - No computador, a lista de apps fica no pé da barra lateral.
 - No celular, toque no nome do app, no alto da tela.

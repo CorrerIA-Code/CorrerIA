@@ -43,7 +43,7 @@ Peça «faz uma análise da casa», «como estamos?» ou «o que piorou?». A IA
 
 ### É golpe?
 
-Cole a mensagem ou o print e pergunte «é golpe?». No WhatsApp, encaminhe ao contato da CorrerIA: com um sinal de golpe, a resposta vem sem você perguntar. O print leva a pergunta na legenda, ou vai logo depois, por até 10 minutos. A resposta mostra o que foi conferido:
+Cole a mensagem ou o print e pergunte «é golpe?». No WhatsApp, encaminhe ao contato do CorrerIA: com um sinal de golpe, a resposta vem sem você perguntar. O print leva a pergunta na legenda, ou vai logo depois, por até 10 minutos. A resposta mostra o que foi conferido:
 
 - **O site**: desde quando existe (nos endereços **.br**, **.com** e **.net**), se imita uma marca, se é um link encurtado ou uma página que qualquer um cria.
 - **O Pix**: o tipo da chave e o valor do copia e cola. O nome escrito no código não prova nada: o verdadeiro aparece no banco, antes de pagar.

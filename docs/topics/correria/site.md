@@ -1,6 +1,6 @@
 ## No site próprio
 
-A CorrerIA também abre num site próprio, hospedado por você, num computador seu ou num servidor alugado. No primeiro acesso, escolha onde ficam as pessoas, as listas e as agendas:
+O CorrerIA também abre num site próprio, hospedado por você, num computador seu ou num servidor alugado. No primeiro acesso, escolha onde ficam as pessoas, as listas e as agendas:
 
 - **Neste site**: tudo é cadastrado aqui, e não precisa ter o Home Assistant. Se tiver, as luzes, as portas, os sensores e o medidor de luz dele podem ser ligados à parte.
 - **Home Assistant**: as pessoas, as agendas, as listas, a localização e os avisos no celular seguem lá.

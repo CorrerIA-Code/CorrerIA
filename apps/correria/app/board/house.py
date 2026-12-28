@@ -343,7 +343,7 @@ def _seguranca(estados, mapa):
 
 
 # os domínios que não contam como um aparelho sem resposta (o que não é aparelho, ou some e volta sozinho)
-SEM_RESPOSTA_FORA = (*catalog.FORA, "button", "event", "image", "camera", "select", "number", "text", "input_button", "sun", "weather", "calendar", "todo", "stt", "wake_word")
+SEM_RESPOSTA_FORA = (*catalog.FORA_DO_QUADRO, "button", "event", "image", "camera", "select", "number", "text", "input_button", "sun", "weather", "calendar", "todo", "stt", "wake_word")
 
 
 def _sem_resposta(estados, mapa):

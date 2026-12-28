@@ -36,7 +36,7 @@ class TestQuadros172(unittest.TestCase):
     def test_os_novos_no_catalogo(self):
         novos = ("tocando", "ar", "seguranca", "sem_resposta", "casa_em_dia", "remedios", "atrasadas", "episodios", "combustivel", "saldo")
         self.assertTrue(all(t in Q.MODELO for t in novos))
-        self.assertGreaterEqual(Q.MAX_LISTAS, len(Q.MODELOS) + len(Q.PRONTAS), "cabem todos os prontos")
+        self.assertGreaterEqual(Q.MAX_LISTAS, len(Q.MODELOS_DO_QUADRO) + len(Q.PRONTAS), "cabem todos os prontos")
         self.assertTrue(all(Q.sem_sensores(t) for t in novos))
 
     def test_tocando(self):
@@ -1445,9 +1445,9 @@ class TestQuadros181(unittest.TestCase):
 
     def test_no_catalogo_com_icone_e_leitura(self):
         novos = ["rondas", "gas_hoje", "solar", "beneficios", "fora_padrao", "cupons", "comece", "semana", "quero_jogar", "quero_ler"]
-        i = [m[0] for m in Q.MODELOS].index("rondas")
-        self.assertEqual([m[0] for m in Q.MODELOS][i:i + 10], novos)
-        self.assertLessEqual(len(Q.MODELOS), Q.MAX_LISTAS)
+        i = [m[0] for m in Q.MODELOS_DO_QUADRO].index("rondas")
+        self.assertEqual([m[0] for m in Q.MODELOS_DO_QUADRO][i:i + 10], novos)
+        self.assertLessEqual(len(Q.MODELOS_DO_QUADRO), Q.MAX_LISTAS)
         for t in novos:
             self.assertIn(t, Q.IC_PAGINA, t)
         self.assertEqual(Q.EXTRAS["semana"][0][3], "cronologia:agenda_semana")
@@ -1648,7 +1648,7 @@ class TestPrevia183(Base):
         import unittest.mock as mock
         antes = json.dumps(S.ler_config(), sort_keys=True)
         with mock.patch.object(S, "_quadro_de", return_value=[]):  # a casa sem nada para nenhum quadro
-            for t in [None] + [m[0] for m in Q.MODELOS] + [p[0] for p in Q.PRONTAS]:
+            for t in [None] + [m[0] for m in Q.MODELOS_DO_QUADRO] + [p[0] for p in Q.PRONTAS]:
                 st, r = self.previa({"nome": "X", **({"pronta": t} if t else {}), "sensores": []})
                 self.assertEqual((st, r.get("exemplo")), (200, True), t)
                 self.assertTrue(r["pagina"]["exemplo"], t)
@@ -1664,13 +1664,13 @@ class TestPrevia183(Base):
         """O quadro que só diz que não há nada (Nenhuma promoção agora) mostra o exemplo."""
         import unittest.mock as mock
         nada = lambda t: [{"id": t, "titulo": "X", "bloco": 1, "linhas": [Q._nada("Nenhuma promoção agora")]}]  # noqa: E731
-        for t in [m[0] for m in Q.MODELOS] + [p[0] for p in Q.PRONTAS]:
+        for t in [m[0] for m in Q.MODELOS_DO_QUADRO] + [p[0] for p in Q.PRONTAS]:
             with mock.patch.object(S, "_quadro_de", return_value=nada(t)):
                 st, r = self.previa({"nome": "X", "pronta": t})
             self.assertEqual((st, r.get("exemplo")), (200, True), t)
             self.assertFalse(Q.so_nada(r["pagina"]), f"{t}: o exemplo tem o que mostrar")
         self.assertEqual(Q._promocoes(json.dumps({"itens": []})), [{"nome": "Nenhuma promoção agora", "valor": "", "nada": True}])
-        meio = [{"id": "saude", "titulo": "X", "bloco": 1, "linhas": Q._saude({"nota": 90, "linhas": []})}]
+        meio = [{"id": "saude", "titulo": "X", "bloco": 1, "linhas": Q._saude_da_casa({"nota": 90, "linhas": []})}]
         with mock.patch.object(S, "_quadro_de", return_value=meio):
             st, r = self.previa({"nome": "X", "pronta": "saude"})
         self.assertNotIn("exemplo", r, "com a nota de verdade e o nada: a casa de verdade")
@@ -1686,10 +1686,10 @@ class TestQuadros1117(unittest.TestCase):
              "Lançadas:\n- seg 01/12: 8 h · id: h1")
 
     def test_no_catalogo(self):
-        i = [m[0] for m in Q.MODELOS].index("horas")  # A Saúde da casa veio depois
-        self.assertEqual([m[0] for m in Q.MODELOS][i:i + 2], ["horas", "contas_hoje"])
-        self.assertEqual([m[3] for m in Q.MODELOS][i:i + 2], ["gerencia", "gerencia"])
-        self.assertLessEqual(len(Q.MODELOS) + len(Q.PRONTAS), Q.MAX_LISTAS)
+        i = [m[0] for m in Q.MODELOS_DO_QUADRO].index("horas")  # A Saúde da casa veio depois
+        self.assertEqual([m[0] for m in Q.MODELOS_DO_QUADRO][i:i + 2], ["horas", "contas_hoje"])
+        self.assertEqual([m[3] for m in Q.MODELOS_DO_QUADRO][i:i + 2], ["gerencia", "gerencia"])
+        self.assertLessEqual(len(Q.MODELOS_DO_QUADRO) + len(Q.PRONTAS), Q.MAX_LISTAS)
         self.assertEqual((Q.IC_PAGINA["horas"], Q.IC_PAGINA["contas_hoje"]), ("horas", "conta"))
         self.assertEqual((Q.VIS["horas"], Q.VIS["contas_hoje"]), ("numeros", "lista"))
         self.assertEqual(Q.EXTRAS["horas"], (("gerencia", "horas", {}),))
@@ -1889,7 +1889,7 @@ class TestQuadros1128(unittest.TestCase):
         self.assertEqual(Q.EXTRAS["compras_semana"], (("economia", "reposicao", {}), ("economia", "roteiro", {})))
         self.assertEqual(Q.EXTRAS["feriados"], (("cronologia", "feriados", {"quantos": 6}),))
         self.assertEqual({Q.VIS[t] for t in ("precos", "feriados")}, {"estado"}, "o verde e o vermelho do desenho estado")
-        self.assertLessEqual(len(Q.MODELOS) + len(Q.PRONTAS), Q.MAX_LISTAS)
+        self.assertLessEqual(len(Q.MODELOS_DO_QUADRO) + len(Q.PRONTAS), Q.MAX_LISTAS)
 
     def test_gastos_que_subiram(self):
         ls = Q.linhas_modelo("subiram", [], {}, S.QUADRO_EXTRAS_EXEMPLO)

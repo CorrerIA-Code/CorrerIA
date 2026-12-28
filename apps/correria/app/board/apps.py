@@ -369,7 +369,7 @@ def _rondas(d):
             for x in its])
 
 
-def _saude(d):
+def _saude_da_casa(d):
     """Saúde da casa: a nota (0 a 100) em destaque e os números ruins de agora (o indicadores.saude do CorrerIA)."""
     if not isinstance(d, dict):
         return []

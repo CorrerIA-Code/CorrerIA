@@ -31,9 +31,9 @@ def linhas(**k):
 
 class TestPorFazer(unittest.TestCase):
     def test_no_catalogo_no_fim_e_com_o_icone(self):
-        self.assertEqual(Q.MODELOS[-2], ("por_fazer", "InventarIA: por fazer", "As notas por lançar e as novidades para ler.", "inventario"))
+        self.assertEqual(Q.MODELOS_DO_QUADRO[-2], ("por_fazer", "InventarIA: por fazer", "As notas por lançar e as novidades para ler.", "inventario"))
         self.assertEqual((Q.VIS["por_fazer"], Q.IC_PAGINA["por_fazer"]), ("numeros", "tarefa"))
-        self.assertLessEqual(len(Q.MODELOS) + len(Q.PRONTAS), Q.MAX_LISTAS)
+        self.assertLessEqual(len(Q.MODELOS_DO_QUADRO) + len(Q.PRONTAS), Q.MAX_LISTAS)
         with open(os.path.join(os.path.dirname(S.__file__), "www", "app.js"), encoding="utf-8") as f:
             self.assertIn("por_fazer: 'list-checks'", f.read())
 

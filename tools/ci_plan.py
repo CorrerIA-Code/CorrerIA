@@ -16,23 +16,24 @@ import urllib.request
 import sync_shared
 
 ROOT = sync_shared.ROOT
-PY_COVERAGE = 'TZ=America/Sao_Paulo python tools/cobertura.py {} --linhas --resumo "$GITHUB_STEP_SUMMARY"'
+PYTHON = "python ../../tools/coverage.py {} --part $PART/$PARTS --xml coverage.xml"
+NODE = "npm run test:coverage && python ../../tools/coverage.py {} --lcov coverage.info --xml coverage.xml"
 # parts: em quantas máquinas; run: o comando, na pasta do app; screen: mede a tela enquanto a desenha
 UNIT = {
-    "resolvia": {"run": "npm run test:coverage"},
-    "cronologia": {"run": "npm run test:coverage"},
-    "memoria": {"run": "npm run test:coverage"},
-    "gerencia": {"run": "python -m unittest discover -s tests -t . -v", "browser": True, "apt": "qpdf poppler-utils", "screen": True},
-    "inventario": {"run": 'python tools/cobertura.py --sem-visuais --minimo 95 --resumo "$GITHUB_STEP_SUMMARY"'},
-    "economia": {"run": PY_COVERAGE.format("--minimo 97")},
-    "odisseia": {"run": PY_COVERAGE.format("--minimo 95"), "browser": True, "pip": "pyyaml", "screen": True},
-    "correria": {"run": "python tools/cobertura.py --parte $PART --partes $PARTS --guardar measures", "parts": 5, "browser": True, "screen": True},
+    "resolvia": {"run": NODE.format("resolvia"), "language": "JavaScript"},
+    "cronologia": {"run": NODE.format("cronologia"), "language": "JavaScript"},
+    "memoria": {"run": NODE.format("memoria"), "language": "JavaScript"},
+    "gerencia": {"run": PYTHON.format("gerencia"), "parts": 3, "browser": True, "apt": "qpdf poppler-utils", "screen": True},
+    "inventario": {"run": "python ../../tools/coverage.py inventario --suite $((PART - 1)) --xml coverage.xml", "parts": 2},  # tests/unit e tests/integration
+    "economia": {"run": PYTHON.format("economia")},
+    "odisseia": {"run": PYTHON.format("odisseia"), "parts": 2, "browser": True, "pip": "pyyaml", "screen": True},
+    "correria": {"run": PYTHON.format("correria"), "parts": 5, "browser": True, "screen": True},
 }
 VISUAL = {"resolvia": 4, "cronologia": 4, "memoria": 3, "gerencia": 3, "inventario": 3, "economia": 3}  # quantas máquinas
 NAMES = {"resolvia": "ResolvIA", "cronologia": "CronologIA", "memoria": "MemorIA", "gerencia": "GerencIA", "inventario": "InventarIA",
          "economia": "EconomIA", "odisseia": "OdisseIA", "correria": "CorrerIA"}
 # mudou um destes, mudou o jeito de testar: todos os apps
-EVERYONE = ("tools/sync_shared.py", "tools/build.py", "tools/join_web.py", "tools/ci_plan.py", "package.json", "package-lock.json", ".github/actions/", ".github/workflows/tests.yml")
+EVERYONE = ("tools/sync_shared.py", "tools/coverage.py", "tools/build.py", "tools/join_web.py", "tools/ci_plan.py", "package.json", "package-lock.json", ".github/actions/", ".github/workflows/tests.yml")
 SILENT = re.compile(r"^apps/([^/]+/(AGENTS|CLAUDE)\.md|\.gitignore)$|^apps/[^/]+/\.claude/")  # não muda o app nem os testes
 
 
@@ -57,7 +58,7 @@ def changed_apps(files):
 
 def tests(apps):
     unit = [{"app": a, "name": NAMES[a] + (f", parte {p}" if UNIT[a].get("parts", 1) > 1 else ""), "part": p, "parts": UNIT[a].get("parts", 1),
-             **{"browser": False, "apt": "", "pip": "", "screen": False, **{k: v for k, v in UNIT[a].items() if k != "parts"}}}
+             **{"browser": False, "apt": "", "pip": "", "screen": False, "language": "Python", **{k: v for k, v in UNIT[a].items() if k != "parts"}}}
             for a in apps for p in range(1, UNIT[a].get("parts", 1) + 1)]
     visual = [{"app": a, "name": f"{NAMES[a]}, parte {p}", "part": p, "parts": VISUAL[a]} for a in apps for p in range(1, VISUAL.get(a, 0) + 1)]
     return {"unit": unit, "visual": visual, "coverage": [{"app": a, "name": NAMES[a]} for a in apps if UNIT[a].get("screen") or a in ("inventario", "economia")]}

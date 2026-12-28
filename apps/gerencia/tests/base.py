@@ -171,10 +171,10 @@ class Servidor:
         e.update(env or {})
         self.log = open(os.path.join(self.raiz, "server.log"), "w")
         cmd = [sys.executable, "-u", os.path.join(APP, "server.py")]
-        if os.environ.get("GERENCIA_COBERTURA"):  # tools/cobertura.py: conta as linhas deste processo também
-            cmd[2:2] = [os.path.join(RAIZ, "tools", "cobertura.py"), "--filho", os.environ["GERENCIA_COBERTURA"]]
+        if os.environ.get("COVERAGE_CHILD"):  # tools/coverage.py: conta as linhas deste processo também
+            cmd[2:2] = [os.path.join(RAIZ, "..", "..", "tools", "coverage.py"), "--child"]
         # no Windows, o terminate não dá ao filho a chance de gravar: com a medida, ele ganha um grupo e o Ctrl+Break (SIGBREAK)
-        grupo = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) if os.environ.get("GERENCIA_COBERTURA") else 0
+        grupo = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) if os.environ.get("COVERAGE_CHILD") else 0
         self.proc = subprocess.Popen(cmd, env=e, stdout=self.log, stderr=subprocess.STDOUT, cwd=APP, creationflags=grupo)
         _SERVIDORES.append(self)
         self.url = f"http://127.0.0.1:{self.porta}"
@@ -209,8 +209,8 @@ class Servidor:
         return self.pedir("PUT", caminho, corpo, **kw)
 
     def parar(self):
-        if os.environ.get("GERENCIA_COBERTURA") and hasattr(signal, "CTRL_BREAK_EVENT"):
-            os.kill(self.proc.pid, signal.CTRL_BREAK_EVENT)  # o tools/cobertura.py grava as linhas no SIGBREAK
+        if os.environ.get("COVERAGE_CHILD") and hasattr(signal, "CTRL_BREAK_EVENT"):
+            os.kill(self.proc.pid, signal.CTRL_BREAK_EVENT)  # o tools/coverage.py grava as linhas no SIGBREAK
         else:
             self.proc.terminate()
         try:

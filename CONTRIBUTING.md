@@ -1,6 +1,6 @@
 # Como contribuir
 
-Obrigado pelo interesse na CorrerIA. O jeito mais útil de ajudar é contar o que não funcionou ou o que faz falta.
+Obrigado pelo interesse no CorrerIA. O jeito mais útil de ajudar é contar o que não funcionou ou o que faz falta.
 
 ## Achou um problema?
 

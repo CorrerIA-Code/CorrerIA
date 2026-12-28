@@ -54,7 +54,11 @@ from board import screen
 
 
 class Tela(Pedido):
-    APP, ACESSO = "CorrerIA", access.ACESSO
+    APP = "CorrerIA"
+
+    @property
+    def ACESSO(self):  # quem abre este app
+        return access.ACESSO
     server_version = "CorrerIA/" + settings.VERSAO
 
     def log_message(self, fmt, *args):

@@ -1,4 +1,4 @@
-# O site próprio da CorrerIA
+# O site próprio do CorrerIA
 
 Os 8 apps num endereço só (`/correria`, `/correria/economia`…), fora do Home Assistant, ligados a ele ou sozinhos. Para instalar, siga
 **No site próprio** no [manual do CorrerIA](../apps/correria/DOCS.md#no-site-próprio). Aqui, o que serve para mexer no código.

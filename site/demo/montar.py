@@ -95,7 +95,7 @@ def em_volta(saida):
              "pessoa": {"id": "u-ana", "nome": "Ana", "admin": True}, "ha": "", "base": "ha", "aparelhos": True, "site": ".", "demo": True, "solta": True}
     alto = f"""<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">{META}<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light dark">
-<title>%s</title><meta name="description" content="A CorrerIA numa demonstração, com pessoas e dados inventados."><link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone-180.png">
+<title>%s</title><meta name="description" content="O CorrerIA numa demonstração, com pessoas e dados inventados."><link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone-180.png">
 <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)"><link rel="stylesheet" href="site.css?v={versao}">"""
     gravar_txt(os.path.join(saida, "index.html"), alto % "Demonstração do CorrerIA" + f"""
 <script type="application/json" id="dados">{json.dumps(dados, ensure_ascii=False).replace("<", chr(92) + "u003c")}</script></head>

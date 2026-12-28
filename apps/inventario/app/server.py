@@ -30,7 +30,11 @@ import contextlib
 
 
 class Handler(Pedido):
-    APP, DEV, ERRO, ACESSO = "InventarIA", settings.DEV, "error", access.ACESSO
+    APP, DEV, ERRO = "InventarIA", settings.DEV, "error"
+
+    @property
+    def ACESSO(self):  # quem abre este app
+        return access.ACESSO
     server_version = f"InventarIA/{settings.VERSION}"
     protocol_version = "HTTP/1.1"
 

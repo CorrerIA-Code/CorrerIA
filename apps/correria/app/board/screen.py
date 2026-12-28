@@ -24,7 +24,7 @@ from board import preview
 
 def _leituras_do_quadro(usa):
     """O que as listas prontas leem dos apps: {chave: o que veio}, ou None. usa(*prontas): alguma lista é de uma delas."""
-    dos_apps = usa("atencao", *[m[0] for m in catalog.MODELOS if m[3] and m[0] not in catalog.EXTRAS and m[0] not in board_apps.CASA_Q])
+    dos_apps = usa("atencao", *[m[0] for m in catalog.MODELOS_DO_QUADRO if m[3] and m[0] not in catalog.EXTRAS and m[0] not in board_apps.CASA_Q])
     apps_ = feeds.quadro_apps() if dos_apps else None
     extras = [t for t in catalog.EXTRAS if usa(t)]  # O Combustível e o Saldo e mês leem outra ferramenta do app
     if extras:
@@ -122,7 +122,7 @@ def quadro_modelos():
     Novo quadro quando não está disponível."""
     lista = context.APPS.lista()
     ligados, nomes, out = {a["app"] for a in lista}, {k: n for k, n, _ in apps.FAMILIA}, []
-    for t, n, sub, app in catalog.MODELOS:
+    for t, n, sub, app in catalog.MODELOS_DO_QUADRO:
         if app in apps.fora():  # Nem aparece no Novo quadro; na lista que já existe, o porquê
             out.append({"tipo": t, "nome": n, "sub": sub, "app": app, "disponivel": False, "porque": f"O {nomes[app]} não está liberado para você.", "fora": True})
             continue

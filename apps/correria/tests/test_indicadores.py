@@ -554,7 +554,7 @@ class TestNoServidor(RBase):
         self.ligar("inventario", "InventarIA", [ferr("resumo")], {"resumo": "3 itens."})
         t = S.quadro_casa(esperar=True)
         self.assertEqual([f["app"] for f in t["faltam"]], ["inventario"], "este só precisa de atualização")
-        ver = lambda t: {"saude": Q._saude(S.quadro_saude())[1:], "piorou": Q._piorou(t), "acaba": Q._acaba(t), "orcamento": Q._orcamento(t)}  # noqa: E731
+        ver = lambda t: {"saude": Q._saude_da_casa(S.quadro_saude())[1:], "piorou": Q._piorou(t), "acaba": Q._acaba(t), "orcamento": Q._orcamento(t)}  # noqa: E731
         self.assertEqual(ver(t), {"saude": [nada("Nada pede atenção agora")], "piorou": [nada("Nada piorou no último mês")],
                                   "acaba": [nada("Nada acaba nos próximos 14 dias")], "orcamento": [nada("Sem os gastos dos meses no GerencIA")]})
         self.assertIn("Nada pede atenção agora.", [g.get("frase") for g in I.tela(t)])
@@ -574,7 +574,7 @@ class TestNoServidor(RBase):
         self.assertEqual(ver(t), {"saude": [todos], "piorou": [nada("GerencIA e OdisseIA não responderam agora")],
                                   "acaba": [nada("GerencIA e MemorIA não responderam agora")], "orcamento": [nada("O GerencIA não respondeu agora")]},
                          "cada quadro diz só os que contam nele")
-        self.assertEqual(Q._saude({"mudos": ["GerencIA"]}), [nada("O GerencIA não respondeu agora")], "nenhum respondeu: sem nota")
+        self.assertEqual(Q._saude_da_casa({"mudos": ["GerencIA"]}), [nada("O GerencIA não respondeu agora")], "nenhum respondeu: sem nota")
         saude = next(g for g in I.tela(t) if g["id"] == "saude_da_casa")
         self.assertNotIn("frase", saude)
         self.assertIn("GerencIA, MemorIA e OdisseIA não responderam agora.", saude["faltam"])
@@ -590,14 +590,14 @@ class TestNoServidor(RBase):
                 self.assertEqual(todos.call_count, int(pergunta))
 
     def test_o_quadro_saude_da_casa(self):
-        self.assertIn(("saude", "Saúde da casa"), [(m[0], m[1]) for m in Q.MODELOS])
+        self.assertIn(("saude", "Saúde da casa"), [(m[0], m[1]) for m in Q.MODELOS_DO_QUADRO])
         self.assertEqual((Q.VIS["saude"], Q.IC_PAGINA["saude"]), ("lista", "aviso"))
-        linhas = Q._saude(I.saude([I.limpar(gerencia(), {"app": "gerencia", "nome": "GerencIA"})]))
+        linhas = Q._saude_da_casa(I.saude([I.limpar(gerencia(), {"app": "gerencia", "nome": "GerencIA"})]))
         self.assertEqual(linhas[0], {"nome": "Nota da casa", "valor": "33 de 100", "destaque": True})
         self.assertEqual(linhas[1], {"nome": "Renda comprometida · GerencIA", "valor": "74%", "tom": "atrasado", "cartao": {"ic": "aviso"}})
-        self.assertEqual(Q._saude({"nota": 100, "linhas": []}), [{"nome": "Nota da casa", "valor": "100 de 100", "destaque": True},
+        self.assertEqual(Q._saude_da_casa({"nota": 100, "linhas": []}), [{"nome": "Nota da casa", "valor": "100 de 100", "destaque": True},
                                                                  {"nome": "Nada pede atenção agora", "valor": "", "nada": True}])
-        self.assertEqual(Q._saude(None), [])
+        self.assertEqual(Q._saude_da_casa(None), [])
         self.casa_com_numeros()
         self.assertIsNone(S.quadro_saude(esperar=False), "a primeira vez busca num fio; o quadro não espera os apps")
         v = S.quadro_saude(esperar=True)

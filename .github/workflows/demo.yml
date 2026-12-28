@@ -71,7 +71,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           gh release view demonstracao >/dev/null 2>&1 || gh release create demonstracao --title "Demonstração" --latest=false \
-            --notes "A CorrerIA em páginas prontas, com pessoas e dados inventados. Feita pela ação Demonstração."
+            --notes "O CorrerIA em páginas prontas, com pessoas e dados inventados. Feita pela ação Demonstração."
           gh release upload demonstracao demonstracao.tar.gz --clobber
 
   pagina:

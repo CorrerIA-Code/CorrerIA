@@ -138,17 +138,17 @@
   const depois = (j) => { if (!vivo || !j || typeof j !== 'object') return; espera.push(j); if (!lendo) { lendo = true; setTimeout(anda, 30); } };
   function anda() {
     const j = espera.shift();
-    try { olha(j); } catch (e) { /* uma resposta esquisita não para a página */ }
+    try { olha(j); } catch { /* uma resposta esquisita não para a página */ }
     if (espera.length) setTimeout(anda, 0); else lendo = false;
   }
   JSON.parse = function parse(...a) { const v = nativo.parse.apply(this, a); depois(v); return v; };
   Response.prototype.json = function json(...a) { const p = nativo.json.apply(this, a); p.then(depois, () => {}); return p; };
   XMLHttpRequest.prototype.open = function open(...a) {
-    this.addEventListener('load', () => { try { if (this.responseType === 'json') depois(this.response); } catch (e) { /* a página desistiu do pedido */ } });
+    this.addEventListener('load', () => { try { if (this.responseType === 'json') depois(this.response); } catch { /* a página desistiu do pedido */ } });
     return nativo.open.apply(this, a);
   };
   function solta() { vivo = false; JSON.parse = nativo.parse; Response.prototype.json = nativo.json; XMLHttpRequest.prototype.open = nativo.open; }
-  function salva() { try { sessionStorage.setItem(GUARDA, JSON.stringify([...itens])); } catch (e) { /* cheio ou proibido: fica só na memória */ } }
+  function salva() { try { sessionStorage.setItem(GUARDA, JSON.stringify([...itens])); } catch { /* cheio ou proibido: fica só na memória */ } }
 
   // ------------------------------------------------------------ escolher uma fileira na página
   const limpo = (s) => frase(s).replace(/\s*[.,·|-]?\s*(?:selecion[ea]|clique|toque|pressione|select|click|press)\b.*$/i, '').replace(/^(?:assistir|continuar assistindo|continue watching|watch|play|imagem de|poster de|capa de)[:\s]+/i, '').trim();
@@ -243,15 +243,15 @@
   function fecha() {
     solta();
     TOQUES.forEach((t) => window.removeEventListener(t, tocou, true));
-    try { sessionStorage.removeItem(GUARDA); } catch (e) { /* nada guardado */ }
+    try { sessionStorage.removeItem(GUARDA); } catch { /* nada guardado */ }
     clearTimeout(tempo);
     casa.remove();
     delete window[EU];
   }
   window[EU] = { mostra: () => { if (!casa.isConnected) document.documentElement.append(casa); pinta(); } };
 
-  try { for (const [k, x] of nativo.parse(sessionStorage.getItem(GUARDA) || '[]')) itens.set(k, x); } catch (e) { /* começa vazia */ }
+  try { for (const [k, x] of nativo.parse(sessionStorage.getItem(GUARDA) || '[]')) itens.set(k, x); } catch { /* começa vazia */ }
   // o que a página trouxe pronto, antes de colar isto
-  for (const s of document.querySelectorAll('script[type="application/json"]')) { try { depois(nativo.parse(s.textContent)); } catch (e) { /* não é JSON */ } }
+  for (const s of document.querySelectorAll('script[type="application/json"]')) { try { depois(nativo.parse(s.textContent)); } catch { /* não é JSON */ } }
   window[EU].mostra();
 })();

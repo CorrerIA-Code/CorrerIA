@@ -1,6 +1,6 @@
 # Código de conduta
 
-Este espaço é de quem usa e de quem ajuda a CorrerIA. Vale nas issues, nos pull requests e em qualquer conversa do projeto.
+Este espaço é de quem usa e de quem ajuda o CorrerIA. Vale nas issues, nos pull requests e em qualquer conversa do projeto.
 
 ## O que se espera
 

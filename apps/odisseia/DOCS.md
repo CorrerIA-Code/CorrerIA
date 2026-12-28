@@ -623,7 +623,7 @@ Em **Mais › Configurações › Aparência**:
 
 ## No site próprio
 
-A CorrerIA também abre num site próprio, hospedado por você, com o Home Assistant ou sem ele. O OdisseIA fica em `/correria/odisseia`.
+O CorrerIA também abre num site próprio, hospedado por você, com o Home Assistant ou sem ele. O OdisseIA fica em `/correria/odisseia`.
 
 - No computador, a lista de apps fica no pé da barra lateral.
 - No celular, toque no nome do app, no alto da tela.

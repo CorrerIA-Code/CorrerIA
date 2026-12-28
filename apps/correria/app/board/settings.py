@@ -178,7 +178,7 @@ def mudar(q, args, estados):
             feito.append(f"lista «{atual['nome']}» apagada")
         else:
             # Um quadro pronto (MODELOS) se adiciona pelo nome dele, sem sensores
-            m = None if atual else next((m for m in catalog.MODELOS if dobrar(m[1]) == dobrar(nome) or m[0] == dobrar(nome)), None)
+            m = None if atual else next((m for m in catalog.MODELOS_DO_QUADRO if dobrar(m[1]) == dobrar(nome) or m[0] == dobrar(nome)), None)
             if m:
                 if len(q["listas"]) >= catalog.MAX_LISTAS:
                     raise ValueError(f"Já há {catalog.MAX_LISTAS} listas.")

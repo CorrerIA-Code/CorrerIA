@@ -47,7 +47,7 @@ def linhas_modelo(tipo, estados, mapa=None, apps=None):
     if tipo == "rondas":
         return board_apps._rondas((apps or {}).get("correria:rondas"))
     if tipo == "saude":
-        return board_apps._saude((apps or {}).get("correria:saude"))
+        return board_apps._saude_da_casa((apps or {}).get("correria:saude"))
     if tipo == "encomendas":
         return (apps or {}).get("correria:encomendas") or [lines._nada("Nenhuma encomenda a caminho")]
     if tipo == "cotas":
@@ -196,7 +196,7 @@ def sensores(estados, busca="", mapa=None, limite=40, potencia=False):
     out = []
     for s in estados:
         eid = str(s.get("entity_id") or "") if isinstance(s, dict) else ""
-        if not catalog.ID_RE.match(eid) or eid.split(".")[0] in catalog.FORA or (potencia and not house._de_potencia(s)):
+        if not catalog.ID_RE.match(eid) or eid.split(".")[0] in catalog.FORA_DO_QUADRO or (potencia and not house._de_potencia(s)):
             continue
         nome, area = settings._nome_de(s), mapa.get(eid) or ""
         onde = dobrar(f"{nome} {eid.replace('_', ' ').replace('.', ' ')} {area}")
@@ -210,7 +210,7 @@ def modelos_texto(q, apps_ligados=None, desligados=()):
     """Os quadros prontos que ainda dá para adicionar (para a IA): o nome e o que mostra; os dos apps, só com o app ligado.
     Desligados, os tipos cujo recurso está desligado no app (SO_COM), também ficam de fora."""
     tem = {l.get("pronta") for l in settings.limpar(q)["listas"]}
-    livres = [m for m in catalog.MODELOS if m[0] not in tem and m[0] not in desligados and (not m[3] or apps_ligados is None or m[3] in apps_ligados)]
+    livres = [m for m in catalog.MODELOS_DO_QUADRO if m[0] not in tem and m[0] not in desligados and (not m[3] or apps_ligados is None or m[3] in apps_ligados)]
     return "Quadros prontos para adicionar (correria_mudar_quadro com lista = o nome): " +"; ".join(f"{m[1]} ({m[2]})" for m in livres) if livres else ""
 
 

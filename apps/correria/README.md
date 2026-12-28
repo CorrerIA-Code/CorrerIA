@@ -2,7 +2,7 @@
 
 <h1 align="center">CorrerIA</h1>
 
-<p align="center">A central da CorrerIA: todos os módulos na mesma conversa, na tela, no WhatsApp e na sua IA preferida.</p>
+<p align="center">A central do CorrerIA: todos os módulos na mesma conversa, na tela, no WhatsApp e na sua IA preferida.</p>
 
 <p align="center"><a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/correria/DOCS.md"><b>Manual</b></a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA#instalar">Instalar</a> &nbsp;·&nbsp; <a href="https://correria-code.github.io/CorrerIA/">Demonstração</a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/correria/CHANGELOG.md">Novidades</a></p>
 

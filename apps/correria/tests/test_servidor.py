@@ -2349,7 +2349,7 @@ class TestTela(Base):
         self.assertEqual(e["registro"], [])
         self.assertEqual([r["texto"] for r in S.ler_conversas()["registro"]], ["Não deu"], "o da conversa da tela fica só no arquivo")
         self.assertEqual(self.json("/api/nada", {})[0], 404)
-        self.assertEqual(self.json("/api/config", [1])[0], 200, "um corpo que não é objeto vale como vazio")
+        self.assertEqual(self.json("/api/config", [1])[0], 400, "o corpo tem de ser um objeto")
 
     def test_1_127_o_pdf_do_relatorio_com_os_graficos_da_casa(self):
         """O PDF do Relatório leva os gráficos da casa da mesma leitura dos Gráficos (o casa_graficos, guardado 10 minutos); sem nenhum app ligado,

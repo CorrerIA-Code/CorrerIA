@@ -22,6 +22,7 @@ jobs:
     if: github.ref_name == 'release'
     permissions:
       contents: read
+      code-quality: write
     uses: ./.github/workflows/tests.yml
 
   plan:

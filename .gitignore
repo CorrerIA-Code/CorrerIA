@@ -43,3 +43,5 @@ output.txt
 /apps/economia/app/www/index.html
 CLAUDE.local.md
 .claude/settings.local.json
+coverage.xml
+coverage.info

@@ -25,7 +25,7 @@ parent.postMessage({painel: 'pronto', blocos: 9, placar: false, tem: {}}, locati
 class Regras(unittest.TestCase):
     def test_o_que_some_em_cada_quadro(self):
         self.assertLessEqual(Q.SOME_VISITA, set(Q.MODELO), "todos existem")
-        dinheiro = {m[0] for m in Q.MODELOS if m[3] == "gerencia"} - {"cambio"}
+        dinheiro = {m[0] for m in Q.MODELOS_DO_QUADRO if m[3] == "gerencia"} - {"cambio"}
         self.assertLessEqual(dinheiro, Q.SOME_VISITA, "um quadro novo do GerencIA entra na lista (menos o Câmbio)")
         self.assertEqual([Q.some_visita(x) for x in ({"pronta": "saldo"}, {"pronta": "luzes"}, {"nome": "Rede"}, {"pronta": "saldo", "some_visita": False}, {"some_visita": True})],
                          [True, False, False, False, True])

@@ -104,7 +104,11 @@ ACESSO = acesso.Acesso(settings.DATA, settings.SHARE_CASA, os.path.basename(sett
 
 # ---------- HTTP ----------
 class Painel(Pedido):
-    APP, DEV, ACESSO = "EconomIA", settings.ALLOW_ALL, ACESSO
+    APP, DEV = "EconomIA", settings.ALLOW_ALL
+
+    @property
+    def ACESSO(self):  # quem abre este app
+        return ACESSO
     server_version = "EconomIA/" + settings.VERSAO
     perguntar_ha = staticmethod(lambda comando: ws_ha.perguntar(settings.HA_WS, home_assistant.token_ha(), comando))
 

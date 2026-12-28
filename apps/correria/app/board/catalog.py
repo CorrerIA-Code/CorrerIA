@@ -21,7 +21,7 @@ MAX_SENSORES = 8
 MAX_PRONTA = 40  # Os sensores escolhidos para uma lista pronta (a casa toda pode ter muitas tomadas)
 MAX_NOME = 40
 ID_RE = re.compile(r"^[a-z_]+\.[a-z0-9_]+$")
-FORA = ("person", "device_tracker", "zone", "update", "automation", "script", "scene", "tts", "stt", "conversation", "ai_task", "notify", "persistent_notification")
+FORA_DO_QUADRO = ("person", "device_tracker", "zone", "update", "automation", "script", "scene", "tts", "stt", "conversation", "ai_task", "notify", "persistent_notification")
 # O que era fixo no painel da CronologIA também é uma lista pronta (FIXOS: ela desenha; aqui só se escolhe o bloco), e cada um começa onde estava
 PRONTAS = (("tempo", "Tempo"), ("energia", "Energia agora"), ("comodos", "Energia por cômodo"), ("placar", "Placar"),
            ("aseguir", "A seguir"), ("depois", "Depois"), ("tarefasdia", "Tarefas do dia"), ("folha", "Folha do MemorIA"),
@@ -48,7 +48,7 @@ DIAS_CURTOS = ("Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom")
 CHOVE = ("rainy", "pouring", "lightning-rainy", "snowy-rainy")
 # Os quadros prontos que se adicionam (no Novo quadro, uma vez cada) e se apagam como os da pessoa. Os da casa vêm do Home Assistant (os estados e as
 # áreas); os dos apps, da ferramenta agora de cada um (a mesma do Hoje nos apps dos Gráficos). (tipo, nome, o que mostra, app)
-MODELOS = (
+MODELOS_DO_QUADRO = (
     ("clima", "Clima da casa", "A temperatura e a umidade de cada cômodo.", ""),
     ("luzes", "Luzes acesas", "As luzes acesas agora e onde estão.", ""),
     ("aberturas", "Portas e janelas", "O que está aberto ou destrancado agora.", ""),
@@ -147,7 +147,7 @@ MODELOS = (
     # Dos e-mails das lojas
     ("encomendas", "Encomendas", "O que chega hoje e o que está a caminho.", ""),
 )
-MODELO = {m[0]: m for m in MODELOS}
+MODELO = {m[0]: m for m in MODELOS_DO_QUADRO}
 # O recurso do app de que cada quadro pronto depende (o recursos do correria.json): desligado no app, o quadro fica indisponível no Novo quadro, sai
 # dos Gráficos e da Tela cheia e não pergunta nada ao app; sem dizer, vale
 SO_COM = {"combustivel": "economia.postos",
@@ -223,7 +223,7 @@ NAO_E_CLIMA = re.compile(r"cpu|processador|processor|chip|soc\b|bateria|battery|
 
 
 def sem_sensores(p):
-    """Uma lista pronta sem sensores para escolher: o Tempo, o Placar e os quadros prontos (MODELOS)."""
+    """Uma lista pronta sem sensores para escolher: o Tempo, o Placar e os quadros prontos (MODELOS_DO_QUADRO)."""
     return p in SEM_SENSORES or p in MODELO
 
 

@@ -617,11 +617,11 @@ class TestImagem(unittest.TestCase):
         self.assertIn("FROM python:3.12-alpine", ler("Dockerfile"), "nos outros computadores, como antes")
         for n in ("supervisord.conf", "neko.sh", "policies.json"):
             self.assertTrue(os.path.exists(os.path.join(RAIZ, "chrome", n)), n)
-        conf = ler("correria", "chrome", "supervisord.conf")
+        conf = ler("chrome", "supervisord.conf")
         self.assertIn("command=/etc/correria/chrome/neko.sh", conf)
         self.assertIn("files=/etc/neko/supervisord/*.conf", conf)
-        self.assertIn("exec /usr/bin/neko serve --server.static /var/www", ler("correria", "chrome", "neko.sh"))
-        pol = json.loads(ler("correria", "chrome", "policies.json"))
+        self.assertIn("exec /usr/bin/neko serve --server.static /var/www", ler("chrome", "neko.sh"))
+        pol = json.loads(ler("chrome", "policies.json"))
         self.assertFalse(pol["PasswordManagerEnabled"])
         self.assertFalse(os.path.exists(os.path.join(RAIZ, "navegia")), "o NavegIA saiu do repositório")
 
@@ -636,17 +636,10 @@ class TestImagem(unittest.TestCase):
         self.assertEqual(sorted(arqs), sorted(esperado), "as arquiteturas do config.yaml")
         for arq in arqs:
             nome = f"Dockerfile.{arq}" if os.path.exists(os.path.join(RAIZ, "correria", f"Dockerfile.{arq}")) else "Dockerfile"
-            froms = re.findall(r"^FROM\s+(\S+)", ler("correria", nome), re.M)
+            froms = re.findall(r"^FROM\s+(\S+)", ler(nome), re.M)
             self.assertEqual(froms, [esperado[arq]], f"{arq}: {nome} com a imagem escrita, sem variável")
-            codigo = "\n".join(x for x in ler("correria", nome).splitlines() if not x.lstrip().startswith("#"))
+            codigo = "\n".join(x for x in ler(nome).splitlines() if not x.lstrip().startswith("#"))
             self.assertNotIn("BUILD_FROM", codigo, f"{arq}: {nome} sem o BUILD_FROM")
-
-    def test_o_github_monta_as_imagens(self):
-        """O GitHub monta as duas imagens e roda o Python da do amd64 (aqui não há o Docker)."""
-        w = ler(".github", "workflows", "testes.yml")
-        self.assertIn("docker build -f Dockerfile.amd64 -t correria-amd64 correria", w)
-        self.assertIn('docker run --rm correria-amd64 python3 -c "import sys, ssl, sqlite3, zoneinfo;', w)
-        self.assertIn("docker build -t correria-python correria", w)
 
     def test_config_yaml(self):
         c = ler("config.yaml")

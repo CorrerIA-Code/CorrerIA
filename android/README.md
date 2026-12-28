@@ -4,7 +4,7 @@ O do celular (`phone`) e o do relógio (`watch`); o que os dois usam está em `s
 
 ## O do celular
 
-O site próprio da CorrerIA (a pasta `site`) em tela cheia no celular, com os avisos, o Compartilhar e o que os apps usam do celular. Android 12 ou
+O site próprio do CorrerIA (a pasta `site`) em tela cheia no celular, com os avisos, o Compartilhar e o que os apps usam do celular. Android 12 ou
 mais novo; as medidas de saúde, do Android 14 em diante. O endereço do site é escrito na primeira tela: ele não está em lugar nenhum daqui.
 
 ### Instalar
