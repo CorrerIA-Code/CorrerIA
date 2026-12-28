@@ -4,7 +4,7 @@ import "./shared/hatema.js"; // the background and the cards of the Home Assista
 import { tecladoCalmo } from "./shared/teclado.js"; // the keyboard of the phone does not leave the pages around the app scrolled
 import "./shared/textareas.js"; // the text fields keep the size the person gave them (the same file in every app)
 import "./components/whenpick.js"; // the time and date windows: their Back too
-
+import "./core/cronologia-app.js";
 import { Api, appEnv } from "./api/api.js";
 
 tecladoCalmo();
