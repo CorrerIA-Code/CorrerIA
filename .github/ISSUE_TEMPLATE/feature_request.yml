@@ -6,6 +6,7 @@ body:
     id: module
     attributes:
       label: 📦 Módulo
+      description: Onde a ideia entraria
       options:
         - "⚡ CorrerIA"
         - "📅 CronologIA"

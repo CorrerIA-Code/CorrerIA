@@ -10,6 +10,7 @@ body:
     id: module
     attributes:
       label: 📦 Módulo
+      description: Onde o problema apareceu
       options:
         - "⚡ CorrerIA"
         - "📅 CronologIA"
@@ -28,6 +29,7 @@ body:
     id: environment
     attributes:
       label: 📍 Onde roda
+      description: Como o CorrerIA está instalado aí
       options:
         - "🏠 No Home Assistant"
         - "🐳 No Docker, sem o Home Assistant"
@@ -64,6 +66,7 @@ body:
     id: expected
     attributes:
       label: 🎯 O que você esperava
+      description: Como deveria ter ficado
       placeholder: O item na lista
     validations:
       required: true
