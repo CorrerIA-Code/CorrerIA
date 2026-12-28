@@ -1,0 +1,79 @@
+# EconomIA
+
+Compara a lista de compras da casa nas farmácias, mercados e pet shops perto do CEP e no online.
+
+> Os caminhos são a partir de `apps/economia/`; `shared/`, `site/`, `android/`, `tools/build.py`, `tools/test.py` e
+> `tools/check.py` ficam na raiz. O que vale para os 8 apps (publicar, testar, a tela, os textos, os segredos) está no `AGENTS.md` da raiz e nas
+> skills: aqui, só o que é deste. O que há em cada arquivo: `python3 tools/code_map.py economia`, na raiz.
+
+## Como é feito
+
+- **O servidor** é Python, só com a biblioteca padrão: `app/server.py` faz as buscas e guarda tudo em `/data`.
+- **A tela** (HTML, CSS e JavaScript ES5, sem framework) fica em partes por assunto na `web/` (`core`, `api`, `helpers`, `components`, `screens`, `markup`, `styles`), que o
+  `tools/build.py` junta no `page/painel.html`, na ordem do `web/order.json`. O `app/www/index.html` é **gerado** dele pelo
+  `tools/montar_pagina.py` (o `tools/build.py economia` roda ele), com os componentes de `page/` embutidos: nunca edite os dois gerados. A página roda sozinha com os
+  dados de exemplo, sem erros no console.
+- **Os dados** ficam no banco `/data/economia.db`; as chaves, em `/data/segredos.json` (600).
+- **Quem abre**: nasce só para quem administra; é conferido a cada pedido (`acesso.py`; `_liberado()` no Painel).
+- **Como cada parte funciona por dentro** está no `docs/tecnico.md`: leia a seção do que for mexer (`grep -n "^## "`) e atualize na mesma versão.
+- O `slug` é `ofertas_do_bairro` (o nome de antes): não muda, senão a casa perde os dados.
+
+## Regras que não mudam
+
+- **Dados pessoais só dentro do Home Assistant** (`/data`). O GitHub tem só o código. Nunca mandar o e-mail do dono
+  (ou de ninguém) para serviço externo, cabeçalho ou URL.
+- **Chaves e senhas** (Shopee, AliExpress, SerpApi, Google, Brave, Instagram, Mercado Livre) ficam só em `/data/segredos.json` (modo 600) e
+  **nunca voltam para a página** (a API devolve só "tem chave"). Ninguém pede chave pelo chat: o usuário cola no app.
+  Gravar, trocar, conectar e apagar é só de quem administra: um serviço novo entra no `COM_CHAVE` do server.py e no `pintaQuemMexe` da página.
+- **Toda resposta da rede é lida pelo `_le(r, limite)`**, nunca com o `r.read` direto: a que chega cortada no meio conta como a
+  conexão que caiu. Uma API que para no meio passa pelo `_api_parou`, para os preços de antes dos outros itens ficarem.
+- **Não contornar bloqueios**: nada de burlar verificação de robô (captcha, Cloudflare, "playwright-bot-bypass"),
+  nada de fingir ser o usuário, nada de usar login ou chave que a loja não abriu para nós. Respeitar o `robots.txt`
+  (`robots_permite`) e o `Content-Signal: ai-input=no`. Site bloqueado fica de fora e o app diz por quê.
+  Já decidido assim: Catálogos Ofertas (verificação de robô), Raia (403), Tiendeo (sem downloads), VipCommerce (busca só
+  com chave da plataforma), SiteMercado (token de sessão), Instabuy (bloqueia o IP por horas). A consulta da NFC-e da SEF/SC (`sat.sef.sc.gov.br`, a página do QR code da nota; conferido em 28/11/2026): o `robots.txt` do site não deixa robôs entrarem, então a nota é lida pela foto (`ler_arquivo` com `nota`). O plano grátis do Brave
+  não serve para guardar preços.
+- **Primeiro o que não gasta IA** (busca direta VTEX, busca do site, páginas de produto, catálogos, Shopee, AliExpress, folhetos);
+  a IA do Home Assistant (`ai_task.generate_data`) entra por último, só para o que faltou, e pode ser desligada.
+- **A Conversa (`POST /api/chat`, `conversar` no servidor) só usa tarefa de IA** (`ia_da_conversa`: `ai_task.*`, ou o
+  Claude, o Gemini e o ChatGPT do CorrerIA desde a 1.119.0), nunca um assistente `conversation.*`, que pode mexer na casa. A IA só **sugere** ações (`acoes_validas` confere
+  cada uma com a lista); quem faz é a página, quando a pessoa toca no botão.
+- O casamento item × produto é **aprendido** (vocabulário das lojas, seção da loja, código de barras, previsor do
+  Mercado Livre), não uma lista fixa de palavras. Veja "Casamento do item com o produto" em `docs/tecnico.md`.
+
+## Rodar no computador
+
+```
+OFERTAS_DATA=/tmp/economia OFERTAS_PORT=8099 OFERTAS_ALLOW_ALL=1 python3 app/server.py
+python3 tools/montar_pagina.py --conferir     # a página do add-on está em dia com a fonte?
+python3 tools/prints_readme.py                # refaz as imagens do README, com o exemplo embutido
+```
+
+Só para testes: `OFERTAS_VTEX_TESTE` (lojas VTEX falsas), `OFERTAS_ML_API`/`OFERTAS_ML_AUTH` (Mercado Livre), `OFERTAS_OFF` (Open Food Facts),
+`OFERTAS_SHOPEE_API`, `OFERTAS_ALIEXPRESS_API`, `OFERTAS_OVERPASS`, `OFERTAS_GOOGLE_PLACES`, `OFERTAS_BRAVE`, `OFERTAS_GRAPH`,
+`OFERTAS_RDAP_BR`/`OFERTAS_RDAP_COM` (desde quando existe um site), `OFERTAS_CMED` (a página da Anvisa), `OFERTAS_HA_API`/`OFERTAS_HA_WS`, `OFERTAS_CASA`,
+`OFERTAS_VOZ_SIMULADA`. As lojas falsas (`LojasFalsas`) e o servidor numa pasta passageira (`servidor()`) estão no `tests/apoio.py`; o Home Assistant falso, no
+`tests/ha_falso.py`.
+
+## O que mais escapa aqui
+
+- **O CEP e o endereço da casa nunca saem** por uma ferramenta, pela pergunta à internet, pelo registro nem por um teste. Exemplos: cidade
+  «Exemplópolis», CEPs 01001-000 e 01000-000.
+- **Lojas, páginas e APIs só abrem pelo `_abridor_internet`.**
+- **Comprar um item é sempre o `compraHoje(its, lista)`** da página, venha de onde vier.
+- **O preço guardado só sai quando a loja dele respondeu**: loja fora do ar não apaga preço.
+- **Os odiados do InventarIA somem de tudo**; só o Escolher a marca os mostra, no fim, em cinza.
+- **Listas geradas não se editam à mão**: `app/itens_comuns.txt` (`tools/itens_comuns.py`) e `app/farmacia_popular.json`
+  (`tools/farmacia_popular.py`).
+- Uma ideia para propor? Veja antes as que o dono já recusou: `docs/rules/ideas.md`.
+
+## Vai mexer em quê → leia isto
+
+| Em | Leia |
+|---|---|
+| Uma tela, uma janela, os Gráficos, o Relatório, a cor | `docs/rules/ui.md` |
+| A lista, a Reposição, o casamento dos produtos, o Roteiro, combustíveis, remédios, fontes de preço | `docs/rules/shopping.md` e a seção do `docs/tecnico.md` |
+| InventarIA, CronologIA, GerencIA, MemorIA, CorrerIA, a Central | `docs/rules/integrations.md` |
+| O banco, o que se grava, a revisão da página, o que abre na internet | `docs/rules/data.md` |
+| Onde fica cada coisa | `docs/rules/structure.md` |
+| Os testes | `tests/README.md` e a skill `testing` |

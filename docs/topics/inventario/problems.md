@@ -1,0 +1,10 @@
+## Problemas comuns
+
+- **«A sessão do Home Assistant expirou»**: recarregue a página do Home Assistant.
+- **A IA aparece como não configurada**: confira se a integração de IA tem uma tarefa de IA criada e se o modelo lê imagens. Depois, toque em **Verificar de novo**.
+- **A IA demora**: modelos locais podem levar mais de um minuto por foto. Os da nuvem costumam responder em 5 a 20 segundos.
+- **Ver o que está acontecendo**: a aba **Registro** do app, no Home Assistant.
+
+### Atualizar o app
+
+Quando sai uma versão nova, o Home Assistant mostra **Atualizar** na página do app e em **Configurações > Atualizações**. Para procurar na hora, abra **Configurações > Aplicativos > Loja de aplicativos**, toque no menu **⋮** e escolha **Verificar atualizações**. Os dados não são apagados.

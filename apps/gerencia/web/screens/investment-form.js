@@ -1,0 +1,365 @@
+/* As janelas de um investimento: cadastrar, aplicar mais, transferir e os índices. */
+/* --------- investimento */
+let F = null;
+function novoForm(base) {
+  const t = tipoDe(base?.tipo || 'cdb');
+  return Object.assign({
+    id: null, nome: '', banco: S.d.bancos[0]?.id || '', tipo: t.id, valor: 0, data_valor: iso(hoje()),
+    indexador: t.p.indexador, taxa: t.p.taxa, liquidez: t.p.liquidez, vencimento: '', titular: 'meu', terceiro: '', obs: '',
+    obsAberta: false, idxEditado: false, dataEditada: false, bancosNovos: [], novoBanco: null, erros: {}, original: null, fotos: [], categoria_bem: 'outros',
+  }, base || {});
+}
+
+function abrirInvestimento(id, preset) {
+  const inv = id && S.d.investimentos.find(i => i.id === id);
+  if (inv) {
+    F = novoForm(Object.assign(clone(inv), { original: inv, obsAberta: !!inv.obs, idxEditado: true, dataEditada: true, bancosNovos: [], erros: {}, vencimento: inv.vencimento || '' }));
+    if (inv.partes && inv.partes.length) Object.assign(F, { dividir: true, partes: Object.fromEntries(inv.partes.map(p => [p.categoria, +p.valor || 0])) });
+  } else {
+    F = novoForm(preset);
+  }
+  abrirFolha(montarFormInv);
+}
+
+// Aplicar num investimento já cadastrado: soma ao valor de hoje e, se quiser, lança no caixa como aporte
+// (dando baixa no aporte do mês, quando houver um a aplicar, ou como um aporte à parte).
+let AP = null;
+function aportesPendentes() {
+  const h = iso(hoje());
+  // o aporte deste mês (ou o do mês passado, se ficou para trás) ainda a aplicar; o do mês que vem não
+  return lancamentosEntre(addYm(ymHoje(), -1), ymHoje()).filter(l => ehAporte(l) && !l.pago && (l.competencia || ymDe(l.data)) <= ymHoje())
+    .sort((a, b) => Math.abs(diasEntre(pData(a.data), pData(h))) - Math.abs(diasEntre(pData(b.data), pData(h))));
+}
+function abrirAplicar(invId) {
+  const inv = S.d.investimentos.find(i => i.id === invId);
+  if (!inv) return;
+  const pend = inv.titular === 'terceiros' ? [] : aportesPendentes();
+  const conta = (contas().find(c => c.id === ultimaConta('despesa').conta && !c.cartao) || contas().find(c => !c.cartao) || contas()[0])?.id || '';
+  AP = { inv: invId, modo: 'aplicou', valor: 0, total: 0, data: iso(hoje()), destino: pend[0] ? pend[0].id : inv.titular === 'terceiros' ? 'nenhum' : 'novo', conta, erro: '' };
+  abrirFolha(montarAplicar, null, !!FOLHA); // aberto do investimento: Cancelar, X e Voltar voltam para ele
+  requestAnimationFrame(() => { const v = $('#ap-v'); if (v) v.focus(); });
+}
+function montarAplicar() {
+  const a = AP, inv = S.d.investimentos.find(i => i.id === a.inv);
+  if (!inv) return { titulo: 'Aplicar', corpo: '' };
+  const pend = inv.titular === 'terceiros' ? [] : aportesPendentes();
+  const atual = valorHoje(inv);
+  const chip = (v, txt) => `<button class="chip${a.destino === v ? ' on' : ''}" data-a="ap-destino" data-v="${esc(v)}">${ic(v === 'novo' ? 'plus' : 'wallet', 'ic-s')}${txt}</button>`;
+  const pl = pend.find(l => l.id === a.destino);
+  return {
+    titulo: `Aplicar em ${esc(inv.nome)}`,
+    // às vezes só se sabe o total novo (o app do banco mostra o saldo): o aporte é a diferença para o valor de hoje
+    corpo: `<div class="campo"><div class="lbl">Valor</div><div class="seg ap-modo" style="margin:0"><button class="${a.modo !== 'total' ? 'on' : ''}" data-a="ap-modo" data-v="aplicou">${ic('wallet')}Quanto apliquei</button>
+        <button class="${a.modo === 'total' ? 'on' : ''}" data-a="ap-modo" data-v="total">${ic('chart')}Quanto tem agora</button></div></div>
+      <div class="campo"><label for="ap-v">${a.modo === 'total' ? 'Quanto tem agora, no total' : 'Quanto você aplicou'}</label><div class="pref grande${a.erro ? ' erro' : ''}"><span>R$</span><input id="ap-v" data-ap="${a.modo === 'total' ? 'total' : 'valor'}" aria-required="true" inputmode="numeric" value="${a.modo === 'total' ? (a.total ? NF2.format(a.total) : '') : (a.valor ? NF2.format(a.valor) : '')}" placeholder="0,00"></div>
+        ${a.erro ? `<div class="msg-erro">${esc(a.erro)}</div>` : ''}
+        <div class="ajuda" id="ap-ajuda">${aplicarAjuda(atual)}</div></div>
+      ${campoData('ap-data', 'Data', a.data, 'data-ap="data"', { tipo: 'passado', max: iso(hoje()) })}
+      <div class="campo"><div class="lbl">No caixa</div><div class="chips" style="margin:0">
+        ${pend.map(l => chip(l.id, `Baixa no ${esc(l.descricao.toLowerCase().startsWith('aporte') ? 'aporte' : l.descricao)} de ${MESES_LONGOS[+String(l.competencia || l.data).slice(5, 7) - 1]} (${brl(+l.valor || 0, 0)})`)).join('')}
+        ${chip('novo', pend.length ? 'Lançar à parte' : 'Lançar como aporte')}${chip('nenhum', 'Não lançar')}</div>
+        ${pl ? `<div class="ajuda">Sai de ${esc(nomeConta(contaDe(pl.conta)) || 'sem conta')}.</div>` : inv.titular === 'terceiros' && a.destino === 'nenhum' ? '<div class="ajuda">Dinheiro de terceiros não mexe no caixa.</div>' : ''}
+        </div>${a.destino === 'novo' ? `<div class="campo ap-conta-campo"><div class="lbl">De qual conta</div><div class="chips" style="margin:0">${contas().map(k => `<button class="chip${a.conta === k.id ? ' on' : ''}" data-a="ap-conta" data-v="${k.id}" style="--c:${corOk(k.cor) || '#B5B9C2'}"><span class="bol"></span>${esc(nomeConta(k))}</button>`).join('')}</div></div>` : ''}`,
+    pe: `<button class="btn pri" data-a="ap-ok">${ic('check')}Aplicar${a.valor ? ' ' + brl(a.valor, 0) : ''}</button>`,
+  };
+}
+function aplicarAjuda(atual) {
+  if (AP.modo === 'total') {
+    if (!(AP.total > 0)) return `Hoje: ${brl(atual)}. O aporte é a diferença.`;
+    return AP.total > atual + 0.005 ? `Aporte de <b>${brl(AP.total - atual)}</b>: de ${brl(atual)} para ${brl(AP.total)}.`
+      : `É menos que os ${brl(atual)} de hoje. Para corrigir o valor, edite o investimento.`;
+  }
+  return AP.valor > 0 ? `${brl(atual)} → <b>${brl(atual + AP.valor)}</b>.` : `Hoje: ${brl(atual)}.`;
+}
+function confirmarAplicar() {
+  const a = AP, inv0 = S.d.investimentos.find(i => i.id === a.inv);
+  if (!inv0) { AP = null; fecharFolha(); toast(INV_SUMIU); return; }
+  if (a.modo === 'total' && a.total > 0 && !(a.valor > 0)) { a.erro = `O total precisa ser maior que os ${brl(valorHoje(inv0))} de hoje.`; pintarFolha(); return; }
+  if (!(a.valor > 0)) { a.erro = a.modo === 'total' ? 'Coloque o total.' : 'Coloque o valor.'; pintarFolha(); return; }
+  const pl = aportesPendentes().find(l => l.id === a.destino);
+  const hj = iso(hoje());
+  let posto = a.valor;
+  persistir(d => {
+    const inv = d.investimentos.find(i => i.id === a.inv);
+    if (!inv) recusar(INV_SUMIU, true);
+    if (pl) conferirAporte(d, pl);
+    const antes = valorHoje(inv, hoje(), d);
+    posto = round2(a.modo === 'total' ? a.total - antes : a.valor);  // o total de agora: o aporte é a diferença para o que o outro deixou
+    if (!(posto > 0.005)) recusar();
+    definirValor(inv, a.modo === 'total' ? round2(a.total) : round2(antes + a.valor), hj);
+    if (pl) {
+      const feito = { valor: posto, pago: true, investimento: inv.id, aplicado: posto };  // O aplicado, para o Desfazer saber quanto tirar
+      if (pl.virtual) d.lancamentos.push(materializar(pl, feito));
+      else { const x = d.lancamentos.find(y => y.id === pl.id); if (x) Object.assign(x, feito); }
+      const r = pl.recorrencia && d.recorrencias.find(x => x.id === pl.recorrencia);
+      if (r && !r.investimento) r.investimento = inv.id;
+    } else if (a.destino === 'novo') {
+      if (!d.categorias.some(c => c.id === 'c-investimentos')) d.categorias.push(clone(CATEGORIAS_PADRAO.find(c => c.id === 'c-investimentos')));
+      d.lancamentos.push({ id: uid(), tipo: 'despesa', aporte: true, descricao: `Aporte: ${inv.nome}`, valor: posto, categoria: 'c-investimentos',
+        conta: a.conta || '', cartao: false, data: a.data || hj, pago: (a.data || hj) <= hj, obs: '', investimento: inv.id, aplicado: posto });
+    }
+  }, () => `Aplicado ${brl(posto, 0)} em ${inv0.nome}`).then(ok => { if (ok) { AP = null; fecharFolha(); } });
+}
+
+// O novo valor de hoje de um investimento. Num bem separado por categoria, o valor de hoje é a soma das partes: elas
+// mudam na mesma proporção (senão Aplicar e Transferir não mudariam nada nele, ou o dinheiro sumiria).
+function definirValor(inv, novo, data) {
+  novo = round2(novo);
+  const ps = inv.tipo === 'bens' && Array.isArray(inv.partes) && inv.partes.length ? partesHoje(inv) : null;
+  if (ps) {
+    const tot = ps.reduce((a, p) => a + p.v, 0);
+    let resto = novo;
+    inv.partes = inv.partes.map((p, k) => {
+      const v = k === ps.length - 1 ? resto : tot > 0 ? round2(ps[k].v * novo / tot) : 0;
+      resto = round2(resto - v);
+      return Object.assign({}, p, { valor: v });
+    });
+  }
+  Object.assign(inv, { valor: novo, data_valor: data || iso(hoje()), atualizado_em: new Date().toISOString() });
+}
+// Transferir de um investimento para outro: sai do valor de hoje de um e soma no do outro. O caixa não muda.
+let TR = null;
+function abrirTransferir(invId) {
+  const inv = S.d.investimentos.find(i => i.id === invId);
+  if (!inv) return;
+  TR = { de: invId, para: '', valor: 0, apagar: false, erro: '' };
+  abrirFolha(montarTransferir, () => { TR = null; }, !!FOLHA);
+  requestAnimationFrame(() => { const v = $('#tr-v'); if (v) v.focus(); });
+}
+function transferirAjuda() {
+  const de = S.d.investimentos.find(i => i.id === TR.de), para = S.d.investimentos.find(i => i.id === TR.para);
+  if (!de) return '';
+  const a = valorHoje(de);
+  if (!(TR.valor > 0)) return `Hoje: ${brl(a)}.`;
+  return `${esc(de.nome)} fica com <b>${brl(Math.max(0, a - TR.valor))}</b>${para ? ` e ${esc(para.nome)} passa de ${brl(valorHoje(para))} para <b>${brl(valorHoje(para) + TR.valor)}</b>` : ''}.`;
+}
+function montarTransferir() {
+  const t = TR, de = S.d.investimentos.find(i => i.id === t.de);
+  if (!de) return { titulo: 'Transferir', corpo: '' };
+  const atual = round2(valorHoje(de)), tudo = t.valor > 0 && Math.abs(t.valor - atual) < 0.005;
+  // os do mesmo dono primeiro
+  const outros = S.d.investimentos.filter(i => i.id !== de.id)
+    .sort((a, b) => ((a.titular === 'terceiros') !== (de.titular === 'terceiros')) - ((b.titular === 'terceiros') !== (de.titular === 'terceiros')) || a.nome.localeCompare(b.nome, 'pt-BR'));
+  const para = outros.find(i => i.id === t.para);
+  const dono = i => i.titular === 'terceiros' ? (i.terceiro || 'terceiros') : '';
+  return {
+    titulo: `Transferir de ${esc(de.nome)}`,
+    corpo: `<div class="campo"><label for="tr-v">Quanto</label><div class="pref grande${t.erro === 'valor' ? ' erro' : ''}"><span>R$</span><input id="tr-v" data-tr="valor" aria-required="true" inputmode="numeric" value="${t.valor ? NF2.format(t.valor) : ''}" placeholder="0,00"></div>
+        ${t.erro === 'valor' ? `<div class="msg-erro">${t.valor > atual ? `Passa do valor de hoje (${brl(atual)}).` : 'Coloque o valor.'}</div>` : ''}
+        <div class="chips sob"><button class="chip${tudo ? ' on' : ''}" data-a="tr-tudo">${ic('layers', 'ic-s')}Tudo (${brl(atual, 0)})</button></div>
+        <div class="ajuda" id="tr-ajuda">${transferirAjuda()}</div></div>
+      <div class="campo"><div class="lbl">Para qual investimento</div>
+        <div class="chips tr-para${t.erro === 'para' ? ' erro' : ''}" style="margin:0">${outros.map(i => { const b = bancoDe(i.banco);
+          return `<button class="chip${t.para === i.id ? ' on' : ''}" data-a="tr-para" data-v="${esc(i.id)}" style="--c:${corOk(b?.cor) || '#B5B9C2'}"><span class="bol"></span><span>${esc(i.nome)}${dono(i) ? ` <small>· ${esc(dono(i))}</small>` : ''}</span></button>`; }).join('')}</div>
+        ${t.erro === 'para' ? '<div class="msg-erro">Escolha para onde vai o dinheiro.</div>' : ''}
+        ${para && (para.titular === 'terceiros') !== (de.titular === 'terceiros') ? `<div class="ajuda">${de.titular === 'terceiros' ? 'Sai de um dinheiro de terceiros e entra num seu.' : 'Sai de um dinheiro seu e entra num de terceiros.'} </div>` : ''}</div>
+      ${tudo ? `<div class="campo"><div class="lbl">${esc(de.nome)} fica zerado</div><div class="chips c2" style="margin:0">
+        <button class="chip${!t.apagar ? ' on' : ''}" data-a="tr-apagar" data-v="">${ic('wallet', 'ic-s')}Manter na carteira</button>
+        <button class="chip${t.apagar ? ' on' : ''}" data-a="tr-apagar" data-v="1">${ic('archive', 'ic-s')}Tirar da carteira</button></div>
+        ${t.apagar ? '<div class="ajuda">Uma cópia fica em Mais › Configurações › Dados › Versões anteriores.</div>' : ''}</div>` : ''}
+      <p class="nota cola">Não mexe no caixa.</p>`,
+    pe: `<button class="btn pri" data-a="tr-ok">${ic('swap')}Transferir${t.valor ? ' ' + brl(t.valor, 0) : ''}</button>`,
+  };
+}
+function confirmarTransferir() {
+  const t = TR, de0 = S.d.investimentos.find(i => i.id === t.de), para0 = S.d.investimentos.find(i => i.id === t.para);
+  if (!de0) { fecharFolha(); toast(INV_SUMIU); return; }
+  const atual = round2(valorHoje(de0));
+  if (!(t.valor > 0) || t.valor > atual + 0.005) { t.erro = 'valor'; pintarFolha(); return; }
+  if (!para0) { t.erro = 'para'; pintarFolha(); return; }
+  const tudo = Math.abs(t.valor - atual) < 0.005, apagar = tudo && t.apagar;
+  const hj = iso(hoje());
+  persistir(d => {
+    const de = d.investimentos.find(i => i.id === t.de), para = d.investimentos.find(i => i.id === t.para);
+    if (!de) recusar(INV_SUMIU, true);
+    const tem = round2(valorHoje(de, hoje(), d));
+    if (!para || t.valor > tem + 0.005) recusar();  // o outro já passou o dinheiro, ou apagou o destino
+    const resta = Math.max(0, round2(tem - t.valor));
+    definirValor(para, round2(valorHoje(para, hoje(), d) + t.valor), hj);
+    if (apagar && resta < 0.005) d.investimentos = d.investimentos.filter(i => i.id !== de.id);
+    else definirValor(de, resta, hj);
+  }, `Transferido ${brl(t.valor, 0)} de ${de0.nome} para ${para0.nome}`).then(ok => { if (ok) { TR = null; F = null; fecharFolha(); } });
+}
+
+// Bens: uma categoria para o total, ou (se quiser) o valor separado pelas categorias do InventarIA, cada uma com a sua perda por ano
+const varAno = v => v > 0.5 ? `perdem ≈ ${brl(v, 0)}/ano` : v < -0.5 ? `valorizam ≈ ${brl(-v, 0)}/ano` : 'mantêm o valor';
+const rotPerda = t => t > 0 ? `Perde ${pct(t)}% por ano` : t < 0 ? `Valoriza ${pct(-t)}% por ano` : 'Mantém o valor';
+function camposBens(f) {
+  if (f.dividir) {
+    const soma = Object.values(f.partes || {}).reduce((a, v) => a + (+v || 0), 0);
+    return `<div class="campo"><div class="lbl">Valor por categoria</div><div class="bens-partes">${catsBens().map(([k, n]) =>
+      `<label class="bens-tx"><span>${esc(n)}<small>${rotPerda(taxaBem(k))}</small></span><span class="pref mini larga"><span>R$</span><input data-fparte="${k}" inputmode="numeric" value="${f.partes && f.partes[k] ? NF2.format(f.partes[k]) : ''}" placeholder="0,00" aria-label="Valor em ${esc(n)}"></span></label>`).join('')}</div>
+      <div class="ajuda" id="partes-soma">Total: <b>${brl(soma)}</b>. As taxas ficam em Configurações › Opções.</div>
+      <button type="button" class="link" data-a="f-dividir" data-v="">${ic('tag', 'ic-s')}Usar uma categoria só</button></div>`;
+  }
+  const cs = catsBens(), extra = f.categoria_bem && !cs.some(c => c[0] === f.categoria_bem) ? [[f.categoria_bem, nomeCatBem(f.categoria_bem)]] : [];
+  return `<div class="campo"><div class="lbl">Categoria</div><div class="chips" style="margin:0">${[...cs, ...extra].map(([k, n]) =>
+      `<button class="chip${(f.categoria_bem || 'outros') === k ? ' on' : ''}" data-a="f-set" data-k="categoria_bem" data-v="${k}">${ic('sofa', 'ic-s')}${n}</button>`).join('')}</div>
+      <div class="ajuda">${rotPerda(taxaBem(f.categoria_bem || 'outros'))}. As taxas ficam em Configurações › Opções.</div>
+      <button type="button" class="link" data-a="f-dividir" data-v="1">${ic('tag', 'ic-s')}Separar o valor por categoria</button></div>`;
+}
+
+// Um papel da bolsa (ação, fundo imobiliário, ETF, BDR): com o código e a quantidade, o valor é a quantidade vezes a cotação do dia, que o servidor
+// busca na brapi (a chave fica em Configurações › Integrações › Cotações da B3)
+const limparTicker = v => { let t = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (/^[A-Z]{4}[0-9]{1,2}F$/.test(t)) t = t.slice(0, -1); return /^(?=.*[A-Z])[A-Z0-9]{4,8}$/.test(t) ? t : ''; };
+const qtdPapel = v => { const n = typeof v === 'string' ? parseNum(v) : +v; return n > 0 && n < 1e9 ? Math.round(n * 1e6) / 1e6 : 0; };
+function camposPapel(f, erro) {
+  const c = f.original && f.original.cotacao, t = limparTicker(f.ticker);
+  const dica = t && qtdPapel(f.qtd) ? (c && c.preco && limparTicker(f.original.ticker) === t
+    ? `${esc(t)} a ${brl(c.preco)}: o valor acompanha a cotação.` : 'O valor acompanha a cotação, com a chave posta em Configurações › Integrações › Cotações da B3.')
+    : 'Com o código e a quantidade, o valor se atualiza sozinho pela cotação.';
+  return `<div class="campo papel" id="f-papel"><div class="papel-2">
+      <div>${rotuloCampo('trend', 'Código na bolsa', 'f-ticker')}<input id="f-ticker" class="inp" data-f="ticker" value="${esc(f.ticker || '')}" placeholder="Ex.: PETR4" autocomplete="off" autocapitalize="characters" maxlength="8"></div>
+      <div>${rotuloCampo('layers', 'Quantidade', 'f-qtd')}<input id="f-qtd" class="inp" data-f="qtd" inputmode="decimal" value="${f.qtd ? String(f.qtd).replace('.', ',') : ''}" placeholder="0" autocomplete="off"></div></div>
+    ${erro || ''}<div class="ajuda" id="aj-papel">${dica}</div></div>`;
+}
+function montarFormInv() {
+  const f = F;
+  const ix = idxDe(f.indexador);
+  const bancos = [...S.d.bancos, ...f.bancosNovos];
+  const ps = pessoas();
+  const err = k => f.erros[k] ? ' erro' : '';
+  const msg = k => f.erros[k] ? `<div class="msg-erro">${f.erros[k]}</div>` : '';
+  const titulo = f.id ? 'Editar investimento' : f.duplicando ? 'Duplicar investimento' : 'Novo investimento';
+  const aplicar = f.id ? `<div class="inv-aplicar"><div class="inv-acoes"><button class="btn out" data-a="inv-aplicar" data-v="${esc(f.id)}">${ic('plus', 'ic-s')}Aplicar mais</button>
+    ${S.d.investimentos.length > 1 ? `<button class="btn out" data-a="inv-transferir" data-v="${esc(f.id)}">${ic('swap', 'ic-s')}Transferir</button>` : ''}</div>
+</div>` : '';
+  // dinheiro em espécie e bens: sem banco, sem rendimento, sem vencimento (bens perdem a taxa da categoria)
+  const especie = f.tipo === 'dinheiro' || f.tipo === 'bens', oculto = especie ? ' hidden' : '';
+  // O nome primeiro, como nas outras janelas (também antes do Trazer, do Aplicar mais e do Transferir)
+  let c = `<div class="campo"><label for="f-nome">Nome</label><textarea id="f-nome" rows="1" class="inp grow" data-f="nome" placeholder="${f.tipo === 'bens' ? 'Ex.: Carro da Carla' : especie ? 'Ex.: Dinheiro em casa' : 'Ex.: CDB 2028'}" autocomplete="off">${esc(f.nome)}</textarea></div>
+    ${aplicar}${!f.id && !f.duplicando && !f.daIA ? tilesIA('invest') : ''}
+    <div class="campo"><div class="lbl">De quem</div>
+    <div class="seg dono-seg">
+      <button class="${f.titular !== 'terceiros' ? 'on' : ''}" data-a="f-set" data-k="titular" data-v="meu">${ic('user', 'ic-s')}Meu</button>
+      <button class="${f.titular === 'terceiros' ? 'on terc' : ''}" data-a="f-set" data-k="titular" data-v="terceiros">${ic('users', 'ic-s')}De terceiros</button></div>`;
+  if (f.titular === 'terceiros') {
+    c += `<input class="inp${err('terceiro')}" data-f="terceiro" aria-required="true" value="${esc(f.terceiro)}" placeholder="De quem? Ex.: Carla, Pedro, condomínio" autocomplete="off">${msg('terceiro')}`;
+    if (ps.length) c += `<div class="chips sob">${ps.map(p => `<button class="chip${f.terceiro === p ? ' on' : ''}" data-a="f-set" data-k="terceiro" data-v="${esc(p)}">${ic('user', 'ic-s')}${esc(p)}</button>`).join('')}</div>`;
+  }
+  c += `</div>
+    <div class="campo dobra-c" data-dobra="inv-banco"${oculto}><div class="lbl">Banco${(() => { const atual = f.banco ? contaDoInvest(f, bancos) : null, o = opcoesBanco(bancos).find(o => f.banco === o.banco && (!o.conta || o.conta === atual)); return o ? `<span class="fl-val">· ${esc(o.nome)}</span>` : ''; })()}</div><div class="chips" style="margin:0">
+      ${(() => { const atual = f.banco ? contaDoInvest(f, bancos) : null; return opcoesBanco(bancos).map(o => `<button class="chip${f.banco === o.banco && (!o.conta || o.conta === atual) ? ' on' : ''}" data-a="f-banco" data-v="${o.banco}" data-conta="${o.conta}" style="--c:${corOk(o.cor) || '#B5B9C2'}"><span class="bol"></span>${esc(o.nome)}</button>`).join(''); })()}
+      <button class="chip add" data-a="f-nb">${ic('plus', 'ic-s')}Banco</button></div>`;
+  if (f.novoBanco) {
+    c += `<div class="novo-banco">
+      <input class="inp${err('nb')}" data-f="nb-nome" aria-required="true" value="${esc(f.novoBanco.nome)}" placeholder="Nome do banco ou corretora" data-sug="dl-bancos" autocomplete="off">${msg('nb')}
+      <datalist id="dl-bancos">${BANCOS_COMUNS.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+      ${etiquetasCor(corNaPaleta(f.novoBanco.cor), 'f-nbcor', 'Cor do banco')}
+      <button class="btn out" data-a="f-nbok">${ic('check')}Usar este banco</button></div>`;
+  }
+  c += `</div>
+    <div class="campo dobra-c" data-dobra="inv-tipo"><div class="lbl">Tipo${(TIPOS.find(t => t.id === f.tipo) || {}).nome ? `<span class="fl-val">· ${esc(TIPOS.find(t => t.id === f.tipo).nome)}</span>` : ''}</div><div class="chips" style="margin:0">${TIPOS.map(t =>
+      `<button class="chip${f.tipo === t.id ? ' on' : ''}" data-a="f-tipo" data-v="${t.id}">${ic(TIPO_IC[t.id] || 'wallet', 'ic-s')}${t.nome}</button>`).join('')}</div></div>
+    <div class="campo"><label for="f-valor">Valor atual</label>
+        <div class="pref${err('valor')}"><span>R$</span><input id="f-valor" data-f="valor" aria-required="true" inputmode="numeric" value="${f.valor ? NF2.format(f.valor) : ''}" placeholder="0,00"${f.tipo === 'bens' && f.dividir ? ' readonly aria-readonly="true" title="A soma das categorias"' : ''}></div>
+        ${msg('valor')}<div class="ajuda" id="aj-valor"></div></div>
+    ${campoData('f-data', 'Valor em', f.data_valor, 'data-f="data_valor"', { tipo: 'passado', max: iso(hoje()) })}
+    ${f.tipo === 'acoes' ? camposPapel(f, msg('ticker')) : ''}
+    ${f.tipo === 'bens' ? camposBens(f) : ''}
+    <div class="campo dobra-c" data-dobra="inv-rend"${oculto}><div class="lbl">Rendimento${ix.nome ? `<span class="fl-val">· ${esc(rendTexto(ix, f.taxa))}</span>` : ''}</div><div class="chips">${IDX.filter(x => !x.oculto || x.id === f.indexador).map(x =>
+      `<button class="chip${f.indexador === x.id ? ' on' : ''}" data-a="f-idx" data-v="${x.id}">${ic('percent', 'ic-s')}${x.nome}</button>`).join('')}</div>
+      ${ix.taxa ? `<div class="pref${err('taxa')}">${ix.pre ? `<span>${ix.pre}</span>` : ''}<input data-f="taxa" aria-required="true" inputmode="decimal" value="${f.taxa === '' || f.taxa == null ? '' : String(f.taxa).replace('.', ',')}" placeholder="${ix.ph}"><span>${ix.suf}</span></div>` : ''}
+      ${msg('taxa')}<div class="ajuda" id="aj-taxa"></div></div>
+    <div class="campo"${oculto}><div class="lbl">Liquidez</div><div class="seg" style="margin:0">
+      <button class="${f.liquidez === 'diaria' ? 'on' : ''}" data-a="f-set" data-k="liquidez" data-v="diaria">${ic('calendar-days')}Diária</button>
+      <button class="${f.liquidez !== 'diaria' ? 'on' : ''}" data-a="f-set" data-k="liquidez" data-v="vencimento">${ic('calendar')}No vencimento</button></div></div>
+    ${oculto ? '' : campoData('f-venc', 'Vencimento', f.vencimento || '', 'data-f="vencimento"', { tipo: 'longe', opcional: true, dobra: 'inv-venc' })}
+    ${fotosFormHTML()}
+    <div class="campo">${botaoObs(f, 'f-obs')}
+      ${f.obsAberta ? `<textarea class="inp obs-txt" data-f="obs" rows="3" placeholder="Algo para lembrar sobre este investimento">${esc(f.obs)}</textarea>` : ''}</div>`;
+  const pe = f.id
+    ? `${lixeiraPe('f-excluir')}<button class="btn" data-a="f-duplicar">${ic('copy', 'ic-s')}Duplicar</button><button class="btn pri" data-a="f-salvar">${ic('check')}Salvar</button>`
+    : `${f.duplicando ? '' : botaoOutro('f-salvar')}<button class="btn pri" data-a="f-salvar">${ic('plus')}Adicionar</button>`;
+  return { titulo, corpo: c, pe, depois: ajudasForm };
+}
+
+function ajudasForm() {
+  if (!F) return;
+  const I = S.d.indices;
+  const inv = { indexador: F.indexador, taxa: F.taxa };
+  const r = taxaAnual(inv);
+  const ix = idxDe(F.indexador);
+  const aj = $('#aj-taxa');
+  if (aj) {
+    let t = '';
+    const ok = !ix.taxa || (F.taxa !== '' && !isNaN(F.taxa));
+    if (F.indexador === 'parado') t = 'O valor fica parado, sem render.';
+    else if (F.indexador === 'estimado') t = ok ? `Estimativa sua, ≈ <b>${pct(r * 100)}% a.a.</b> Entra na projeção, mas o valor de hoje não é corrigido sozinho.` : 'Quanto você espera que renda por ano.';
+    else if (ok) {
+      const base = { cdi_pct: `CDI de ${pct(I.cdi)}%`, cdi_mais: `CDI de ${pct(I.cdi)}%`, ipca_mais: `IPCA de ${pct(I.ipca)}%`, selic_mais: `Selic de ${pct(I.selic)}%`, poupanca: `Selic de ${pct(I.selic)}% e TR de ${pct(I.tr)}% a.m.`, pre: 'taxa fixa' }[F.indexador];
+      t = `≈ <b>${pct(r * 100)}% ao ano</b> hoje, com ${base}`;
+    }
+    if (ok && r > 0 && F.valor > 0) t += ` · rende ≈ <b>${brl(rendeMes(F.valor, r))}</b> por mês`;
+    aj.innerHTML = t;
+  }
+  const av = $('#aj-valor');
+  if (av) {
+    let t = '';
+    const o = F.original;
+    if (o && corrige(F) && S.d.ajustes.corrigir !== false && F.data_valor && F.data_valor < iso(hoje())) {
+      const est = valorHoje({ valor: F.valor, data_valor: F.data_valor, indexador: F.indexador, taxa: F.taxa });
+      if (est - F.valor >= 0.01) t = `Hoje: ≈ <b>${brl(est)}</b>, corrigido desde ${fData(pData(F.data_valor))}. <button class="link" data-a="f-usar-est">${ic('check', 'ic-s')}Usar este valor</button>`;
+    } else if (F.tipo === 'bens' && F.dividir) t = 'A soma das categorias abaixo.';
+    // com Corrigir valores pelo rendimento desligado, o valor de hoje não muda sozinho
+    else if (!o && F.tipo === 'bens') t = S.d.ajustes.corrigir !== false ? 'O valor de hoje; a taxa da categoria conta daqui para a frente.' : 'O valor de hoje.';
+    else if (!o && corrige(F)) t = S.d.ajustes.corrigir !== false ? 'O saldo de hoje; o rendimento conta daqui para a frente.' : 'O saldo de hoje.';
+    av.innerHTML = t;
+  }
+}
+
+function salvarInvestimento(eOutro) {
+  const f = F;
+  f.erros = {};
+  if (f.tipo === 'bens' && f.dividir) f.valor = round2(Object.values(f.partes || {}).reduce((a, v) => a + (+v || 0), 0));
+  const ix = idxDe(f.indexador);
+  const ticker = f.tipo === 'acoes' ? limparTicker(f.ticker) : '', qtd = ticker ? qtdPapel(f.qtd) : 0;
+  if (f.tipo === 'acoes' && String(f.ticker || '').trim() && !ticker) f.erros.ticker = 'O código é como PETR4 ou MXRF11.';
+  else if (ticker && !qtd) f.erros.ticker = 'Coloque a quantidade.';
+  if (!(f.valor > 0) && !(ticker && qtd)) f.erros.valor = 'Coloque o valor.';
+  if (ix.taxa && (f.taxa === '' || f.taxa == null || isNaN(f.taxa))) f.erros.taxa = 'Coloque a taxa.';
+  if (f.titular === 'terceiros' && !String(f.terceiro || '').trim()) f.erros.terceiro = 'Diga de quem é.';
+  if (Object.keys(f.erros).length) { pintarFolha(); toast('Falta preencher ' + Object.keys(f.erros).length + (Object.keys(f.erros).length === 1 ? ' campo' : ' campos')); return; }
+  const bancos = [...S.d.bancos, ...f.bancosNovos];
+  const nomeBanco = bancos.find(b => b.id === f.banco)?.nome || '';
+  const inv = {
+    id: f.id || uid(),
+    nome: (f.nome || '').trim() || `${tipoDe(f.tipo).nome}${nomeBanco && f.tipo !== 'dinheiro' && f.tipo !== 'bens' ? ' ' + nomeBanco : ''}`,
+    banco: f.tipo === 'dinheiro' || f.tipo === 'bens' ? '' : f.banco || '', conta: f.tipo === 'dinheiro' || f.tipo === 'bens' || !f.banco ? '' : contaDoInvest(f, bancos), tipo: f.tipo, valor: Math.round(f.valor * 100) / 100, data_valor: f.data_valor || iso(hoje()),
+    indexador: f.indexador, taxa: ix.taxa ? +f.taxa : 0, liquidez: f.liquidez, vencimento: f.vencimento || null,
+    // bens: a taxa vem da tabela de perda por categoria (Configurações › Opções)
+    ...(f.tipo === 'bens' ? { indexador: 'deprecia', taxa: taxaBem(f.categoria_bem || 'outros'), categoria_bem: f.categoria_bem || 'outros', liquidez: 'diaria', vencimento: null } : {}),
+    ...(f.tipo === 'bens' && f.dividir ? (() => {
+      const partes = Object.keys(f.partes || {}).filter(k => +f.partes[k] > 0).map(k => ({ categoria: k, valor: round2(+f.partes[k]), taxa: taxaBem(k) }));
+      return partes.length ? { partes, valor: round2(partes.reduce((a, p) => a + p.valor, 0)), taxa: taxaPartes(partes), categoria_bem: partes.length === 1 ? partes[0].categoria : 'varias' } : {};
+    })() : { partes: undefined }),
+    titular: f.titular === 'terceiros' ? 'terceiros' : 'meu', terceiro: f.titular === 'terceiros' ? String(f.terceiro).trim() : '',
+    ...(ticker && qtd ? { ticker, qtd, ...(f.original?.cotacao && limparTicker(f.original.ticker) === ticker ? { cotacao: f.original.cotacao } : {}) } : {}),
+    obs: (f.obs || '').trim(), fotos: (f.fotos || []).slice(), criado_em: f.original?.criado_em || new Date().toISOString(), atualizado_em: new Date().toISOString(),
+  };
+  const novosBancos = f.bancosNovos.filter(b => b.id === inv.banco || S.d.investimentos.some(i => i.banco === b.id));
+  const editando = !!f.id;
+  persistir(d => {
+    d.bancos.push(...novosBancos.map(({ id, nome, cor }) => ({ id, nome, cor, obs: '' })));
+    const k = d.investimentos.findIndex(i => i.id === inv.id);
+    if (k >= 0) d.investimentos[k] = inv; else d.investimentos.push(inv);
+  }, editando ? 'Investimento salvo' : (eOutro ? ADICIONADO : 'Investimento cadastrado')).then(ok => {
+    if (!ok) return;
+    if (eOutro) {
+      F = novoForm({ banco: inv.banco, tipo: inv.tipo, titular: inv.titular, terceiro: inv.terceiro, indexador: inv.indexador, taxa: inv.taxa, liquidez: inv.liquidez });
+      depoisDoOutro('#f-nome');
+    } else fecharFolha();
+  });
+}
+
+/* --------- índice */
+function abrirIndice(k) {
+  const nomes = { cdi: ['CDI', '% a.a.'], selic: ['Selic', '% a.a.'], ipca: ['IPCA em 12 meses', '%'], tr: ['TR', '% a.m.'] };
+  const [n, suf] = nomes[k];
+  abrirFolha(() => ({
+    titulo: n,
+    corpo: `<div class="campo"><label for="i-v">Valor</label><div class="pref"><input id="i-v" inputmode="decimal" value="${String(S.d.indices[k]).replace('.', ',')}"><span>${suf}</span></div>
+      <div class="ajuda">Mudar à mão desliga a atualização pelo Banco Central.</div></div>`,
+    pe: `<button class="btn pri" data-a="i-salvar" data-v="${k}">${ic('check')}Salvar</button>`,
+  }));
+}

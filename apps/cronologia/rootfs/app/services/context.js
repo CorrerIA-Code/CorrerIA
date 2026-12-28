@@ -1,0 +1,111 @@
+// As peças do servidor, uma vez só: onde ele roda, os dados, o Home Assistant, a IA, os outros apps e quem acompanha o quê.
+import { recusa } from "../shared/administra.js";
+import { falhaDoPrograma } from "../shared/falha.js";
+import { default as path } from "node:path";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { HAClient, HA_FORA, pedidoDaTela } from "../shared/ha.js";
+import { Store } from "../data/store.js";
+import { AI } from "../ai/ai.js";
+import { AiUsage } from "../shared/usage.js";
+import { Historico } from "../data/historico.js";
+import { FeriadosApi } from "../shared/feriados-api.js";
+import { Memoria } from "../integrations/memoria.js";
+import { Folhas } from "../shared/folhas.js";
+import { Backups } from "../data/data.js";
+import { Arquivos } from "../data/arquivos.js";
+import { Voice } from "../shared/voice.js";
+import { Acesso } from "../shared/acesso.js";
+import { naoAbre, paraQuem } from "./por-pessoa.js";
+import { log } from "../shared/http.js";
+
+export const DEV = process.env.CRONOLOGIA_DEV === "1";
+export const PORT = Number(process.env.PORT || 8099);
+const HA_URL = process.env.HA_WS_URL || "ws://supervisor/core/websocket";
+export const HA_REST = process.env.HA_REST_URL || "http://supervisor/core/api";
+export const TOKEN = process.env.SUPERVISOR_TOKEN || process.env.HA_TOKEN || "";
+export const DATA_DIR = process.env.DATA_DIR || "/data";
+const MEDIA_DIR = process.env.MEDIA_DIR || "/media";
+export const SHARE_DIR = process.env.SHARE_DIR || "/share";
+export const MAX_UPLOAD = 30 * 1024 * 1024;
+
+export const store = new Store(DATA_DIR, log);
+// Mais › Configurações › Integrações: the ResolvIA and the GerencIA are off until turned on there
+export const resolviaOn = () => store.data.app.resolvia_on === true;
+export const gerenciaOn = () => store.data.app.gerencia_on === true;
+// Mais › Configurações › Integrações › CorrerIA: the WhatsApp, the Claude and the Gemini read and change the agenda (off by default)
+export const correriaOn = () => store.data.app.correria_on === true;
+// as lembranças da casa (do CorrerIA) vão para a IA daqui, só com a opção CorrerIA ligada
+// 1 memória só, da casa, de todos os apps da família: na pasta share do Home Assistant, fora da pasta de cada app
+export const MEMORIA_ARQ = process.env.MEMORIA_IA_ARQ || path.join(SHARE_DIR, "familia", "memoria_ia.json");
+// Mais › Configurações › Integrações › MemorIA: the trechos of now in Agora (off by default)
+export const memoriaOn = () => store.data.app.memoria_on === true;
+// Mais › Configurações › Integrações › OdisseIA: the episodes, the films and the games coming out, in the agenda (off by default)
+export const odisseiaOn = () => store.data.app.odisseia_on === true;
+export const ha = new HAClient(HA_URL, TOKEN, log);
+// Quem abre o CronologIA, conferido em cada pedido da tela e na ligação /ws. Nasce para a casa toda
+export const acesso = new Acesso({ nome: "CronologIA", dados: DATA_DIR, share: SHARE_DIR, app: "cronologia", dev: DEV, ws: (msg) => ha.sendNow(msg, 8000), maquina: process.env.CRONOLOGIA_HOST || undefined });
+export const usuarioDe = (headers) => headers["x-remote-user-id"] || (DEV && process.env.CRONOLOGIA_DEV_USER_ID) || "";
+/**
+ * O pedido que chega com o Home Assistant fora não grava quando ele volta: falha na hora. Antes esperava: a pessoa lia «Salvando…», fechava a
+ * janela, tentava de novo, e ele voltava e criava os dois. A leitura espera um pouco (pedidoDaTela), e o que o app faz sozinho espera o quanto for
+ * preciso.
+ */
+export const semHA = new AsyncLocalStorage();
+export const pedido = (fn) => {
+  const p = { aberto: !ha.ready };
+  return semHA.run(p, () => pedidoDaTela(fn)).finally(() => (p.aberto = false));
+};
+export const SEM_CONEXAO = "Sem conexão com o Home Assistant. Tente de novo.";
+/** O que a pessoa lê do que falhou: sem a conexão, a frase da família (a demora tem a dela: HA_FORA). */
+/** O que o Home Assistant diz em inglês; o que não está aqui vai para o Registro, com uma frase geral. */
+const DO_HA = [
+  [/quota|429|resource[_ ]?exhausted|rate.?limit|too many requests/i, "A IA chegou ao limite de uso por agora. Tente de novo mais tarde."],
+  [/event not found|no existing (event|item)|event.*does not exist/i, "Esse evento já não está no calendário. Feche e tente de novo."],
+  [/(calendar|entity).*not found/i, "O calendário não foi encontrado no Home Assistant. Recarregue e tente de novo."],
+  [/minimum event duration|end.*(before|after).*start|must be after/i, "O fim precisa ser depois do começo. Acerte e tente de novo."],
+];
+export function dizer(err) {
+  if (["ha_fora", "disconnected"].includes(err.code) || (err.message === HA_FORA && !ha.ready)) return SEM_CONEXAO;
+  const texto = err.message || String(err);
+  if (!err.doHA) {
+    const frase = falhaDoPrograma(err); // A mensagem do programa, em inglês, fica no registro
+    if (frase) log.warn(`Falhou: ${err.stack || texto}`);
+    return frase || texto;
+  }
+  log.warn(`Home Assistant: ${texto}`);
+  return (DO_HA.find(([re]) => re.test(texto)) || [0, "O Home Assistant recusou. Veja o motivo no Registro do app e tente de novo."])[1];
+}
+// Falar: the speech-to-text of Home Assistant (Assist)
+export const voice = new Voice({ ha, rest: HA_REST, token: TOKEN, log, pick: () => store.data.app.voice_engine || "" });
+export const usage = new AiUsage({ dir: DATA_DIR, sensor: "sensor.cronologia_ia_hoje", label: "CronologIA", rest: HA_REST, token: TOKEN, log, enabled: () => store.data.app.sensors_on === true && !store.data.app.ai_off, banco: store.banco });
+export const ai = new AI({ ha, log, mediaDir: MEDIA_DIR, selected: () => store.data.app.ai_entity || "", selectedPhotos: () => store.data.app.ai_photos || "", selectedSearch: () => store.data.app.ai_search || "", usage });
+export const calStates = new Map();
+export const calWatchers = new Set(); // {session, id}
+export const prefWatchers = new Set();
+export const homeWatchers = new Set();
+
+/** O índice para a tela de uma pessoa, sem o que é de um app que ela não abre (services/por-pessoa.js). */
+export const mandaHome = (w, index) => {
+  w.nao = naoAbre(SHARE_DIR, w.session.user.id);
+  w.session.event(w.id, paraQuem(index, w.nao));
+};
+export const memoria = new Memoria({ shareDir: SHARE_DIR, log, enabled: memoriaOn });
+export const folhas = new Folhas({ shareRoot: SHARE_DIR, app: "CronologIA", log }); // Como se faz
+export const backups = new Backups({ dir: path.join(SHARE_DIR, "cronologia"), ...(DEV && process.env.CRONOLOGIA_LIVRE ? { livre: () => Number(process.env.CRONOLOGIA_LIVRE) } : {}) });
+// Os Anexos das contas, das manutenções e dos remédios
+export const arquivos = new Arquivos({ dir: path.join(DATA_DIR, "anexos"), log });
+// O histórico dos gráficos que importam
+export const historico = new Historico({ banco: store.banco, log });
+// Os feriados nacionais da BrasilAPI (/data/feriados.json, um pedido por ano); sem ela, a conta do shared/feriados.js
+export const feriadosApi = new FeriadosApi({ dir: DATA_DIR, log });
+// Opções › Feriados (ligado de início); desligado, nenhum pedido à BrasilAPI, nem feriado na tela, na ferramenta ou no Pular feriados das rotinas
+export const feriadosOn = () => store.data.app.feriados !== false;
+export const coded = (code, message) => Object.assign(new Error(message), { code });
+const SO_AS_CHAVES = "Só quem administra muda as chaves e as contas da casa."; // a mesma frase do administra.py: dos três em Node, só este guarda uma chave
+/** null quando a pessoa pode; senão, o que responder: {code, status, message}. */
+// sem o Home Assistant não há como conferir (e a pergunta ficaria esperando a conexão): o aviso de sem conexão
+export const soQuemAdministra = async (userId, acao) => {
+  if (!ha.ready) return { code: "ha_fora", status: 400, message: SEM_CONEXAO };
+  const nao = await recusa(ha, userId, acao, DEV);
+  return nao && nao.status === 403 && acao === "chaves" ? { ...nao, message: SO_AS_CHAVES } : nao;
+};

@@ -1,0 +1,15 @@
+# Só as conferências do Python (tools/check.py). Os apps rodam com a biblioteca padrão: não há pacotes para instalar.
+[tool.ruff]
+target-version = "py312"
+line-length = 200
+extend-exclude = ["node_modules", "apps/*/app/shared"]
+
+[tool.ruff.lint]
+# F: nomes que não existem, imports e variáveis sem uso · E9: não compila · B: armadilhas · PLE: erros certos
+select = ["F", "E9", "PLE", "B006", "B015", "B018", "B025", "B904", "RET503"]
+
+[tool.ruff.lint.per-file-ignores]
+# os testes põem o app no caminho antes de importar, e um deles pega do outro o que já está montado
+"**/tests/**" = ["F401", "F811", "F841", "B015", "B018", "B904", "RET503"]
+"apps/*/tools/**" = ["F841", "RET503"]
+"shared/test*/**" = ["F401", "RET503"]

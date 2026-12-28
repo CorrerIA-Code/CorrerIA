@@ -1,0 +1,91 @@
+## Ofertas
+
+A aba **Ofertas** traz as promoções e os cupons das lojas que você acompanha. O **Resumo** tem o Melhor cupom agora e o Destaque para você. **Filtros** escolhe a loja e tem o **Só o que está na lista**. **Ordenar por**: **Para você**, **Maior desconto** ou **Menor preço**. Em cada oferta, **Abrir na loja** e as **Ações**:
+
+- **Comparar preço**: o mesmo produto nas outras lojas, primeiro sem IA. Outro tamanho conta pelo preço por quilo, litro ou unidade.
+- **Vale a pena?**: a IA avalia o produto, na Conversa.
+- **Esse preço está bom?** (com **Usar IA**): **Bom**, **Normal** ou **Caro**, com o porquê e as fontes. A referência é a mediana do que o app já viu, com o preço em 3 dias ou mais nos últimos 6 meses. Depois, vale a faixa de preço no Brasil, que a IA procura e guarda por 7 dias. Até 92% da referência é bom; de 108% para cima, caro. Vão só o nome do produto e o tamanho.
+- **Não mostrar**: **Só esta oferta**, **Nunca “palavra”** ou **Nada de** uma categoria. As palavras ficam em **Mais › Configurações › Casa › Nunca mostrar**. As escondidas ficam em **Escondidas (N)**, com o **Mostrar de novo**.
+
+Os vencidos ficam em **Vencidos (N)**. Num marketplace, quando o preço veio da IA, o **Abrir na loja** procura o produto na busca de lá, porque o link que a IA dá muitas vezes não existe.
+
+### Escolher a marca
+
+Para o item sem marca, como «Leite», o **Buscar item** abre a janela **Escolher a marca**: cada produto das lojas com busca no site, com a foto, o preço e o preço por litro ou quilo, do mais em conta para o mais caro. Toque num: ele entra no lugar do item, com **Desfazer**. A busca leva cerca de 1 minuto e fica guardada por algumas horas.
+
+- Ela precisa da **Busca direta nas lojas**, em Mais › Configurações › Opções.
+- O item é sem marca quando tem de 1 a 3 palavras, nenhuma é uma marca conhecida, não veio do código de barras e não se compra a granel, como as frutas e o açougue.
+- Com o InventarIA, os amados ficam no alto e os odiados, no fim. O coração e o polegar marcam o produto lá.
+
+### Avaliar
+
+Com a IA ligada, a estrela no cartão do item, nos **Similares** e no **Comparar tamanhos** procura as avaliações de quem comprou aquele produto: a nota em cada lugar e a média, até 3 prós e 3 contras, os problemas que se repetem e o veredito. Cada afirmação vem com o link. Fica guardada por 30 dias; **Avaliar de novo** procura outra vez. **Amar** e **Odiar** marcam no InventarIA.
+
+### Melhor tamanho
+
+Pode escrever só o produto. O app compara as embalagens pelo **preço por litro, quilo ou unidade**:
+
+- **Compensa o maior**, **Compensa o menor** ou **Tamanho de sempre**, com onde comprar e quanto tempo dura no seu ritmo.
+- **Compensa, mas dura muito**: duraria mais do que você guarda. Ajuste em **Mais › Configurações › Casa › Rotina de compras › Espaço para estoque** (de **1 mês** a **1 ano** ou **Outro**).
+
+Quanto dura vem do seu ritmo ou, antes disso, de quem mora na casa. O que passa do estoque fica em **Desconsiderados (n)**: dá para escolher mesmo assim. Quando as lojas só têm embalagens pequenas, a busca procura também a de 5 L ou 5 kg.
+
+### Similares
+
+Marque **Similares** num item: o app procura parecidos da mesma seção da loja, do mais barato para o mais caro, pelo quilo ou litro. O ✓ faz dele a sua escolha. **Pôr na lista** cria um item novo; **Trocar por este** troca o item. Precisa da **Busca direta nas lojas**. O que a busca acha vale por 7 dias.
+
+### Comparar com IA
+
+**Comparar**, na linha da contagem, deixa marcar de 2 a 6 opções. A IA diz qual levar, se cada marca é boa, quanto custa o que se aproveita de verdade (o osso do frango, a água do congelado) e se o mais barato compensa.
+
+### Onde comprar (setor)
+
+Nada se compara entre setores: o álcool de 30 ml da farmácia e o galão de 5 L do atacado são compras diferentes. **Automático** usa o setor em que o item mais aparece; **Mercado**, **Farmácia** e **Pet shop** fixam. As lojas online valem com qualquer setor.
+
+### Histórico de preços
+
+A cada busca, o app guarda o menor preço de cada item, um por dia. No Agora, o item com dois dias ou mais mostra o gráfico, o menor, o maior e a média. Com menos de uma semana, ainda é cedo para dizer se é promoção de verdade. Ele entra no Backup; no Exportar, não.
+
+O que você pagou entra pelo **Quanto pagou?** ou pelo CorrerIA. A foto da nota, mandada na conversa dele, é lida pela IA, sem o CPF e o nome, e nada é anotado antes do seu Sim.
+
+**Costuma baixar**: quando o preço cai e volta de tempos em tempos, o item diz «Costuma baixar a cada 6 semanas. A última foi há 5.» Uma baixa é um preço pelo menos 8% abaixo do normal, que depois volta. Aparece com três ou mais. A próxima pode não vir.
+
+- **Dá para esperar**: o que há em casa dura até a próxima baixa.
+- **Está na baixa**: o preço de hoje já caiu.
+
+### Item da lista baixou de preço
+
+Em **Configurações › Opções › Lojas** (desligado de início): depois de cada busca, uma mensagem no celular de **Quem recebe**, com até 3 itens. Entra o que está 5% ou mais abaixo da média, com pelo menos 3 dias de preços. O mesmo preço não avisa de novo.
+
+### De graça na Farmácia Popular
+
+A Farmácia Popular é o programa do Ministério da Saúde que dá remédios de graça em farmácias credenciadas. O remédio que está na lista ganha a etiqueta **De graça**. Não precisa ligar nada.
+
+- **O que levar** mostra para que o remédio serve, o mês da lista e o que apresentar: documento com foto, CPF e a receita na validade, do SUS ou particular. **Ver farmácias do programa** abre a busca do Ministério.
+- Pelo código de barras, vale o código. Sem ele, o nome precisa ter o remédio e a dose, como «Losartana 50 mg»: há doses fora do programa.
+- A lista vem dentro do app. O programa também tem fraldas geriátricas e absorventes, que o app não confere. Nada da sua lista sai da casa.
+
+### O mesmo remédio, mais barato
+
+Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O remédio da lista ganha:
+
+- **Os genéricos**: quantos têm a mesma substância, dose, forma e quantidade, e o mais barato que o app já viu nas suas farmácias. **Procurar genéricos** mostra só os iguais; tocar num troca o item, com **Desfazer**.
+- **Preço máximo por lei**: o maior que a farmácia pode cobrar no seu estado. Acima dele, fica em vermelho. O frete não entra nessa conta. O remédio de preço livre não tem.
+
+Trocar é sempre escolha sua. **Remédio com receita só se troca com o farmacêutico ou o médico.** O app acha o remédio pelo código de barras ou pelo nome com a dose e a quantidade; na dúvida, não diz nada.
+
+Os dados vêm da tabela da Anvisa (a [CMED](https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos)), conferida uma vez por semana (uns 13 MB). O pedido não leva nada da sua lista. O preço usa o ICMS de cada estado em dezembro de 2026.
+
+### Como o app reconhece o produto
+
+Escreva como na embalagem: tipo, marca e tamanho. O tipo e a marca precisam estar no nome do produto. «Coxinha da asa ou asinha» busca os dois.
+
+- O nome dentro de outro produto não é o item: «Leite» não é leite condensado nem de coco; «Pão» não é pão de queijo; «Cafeteira» não é café. O corte e a embalagem ainda são: «Peito de frango», «Lata de atum».
+- «Zero açúcar» não casa com «Açúcar». «Leite sem lactose» casa com «Zero Lactose».
+- Produto para bicho só vale para o item de pet shop, e cosmético, para o de higiene. Produto em outra medida, como quilo num item de litro, fica de fora.
+- **Parecido** pode trocar a marca e o tamanho, nunca o tipo do produto, e nunca é o **Mais barato**.
+- O tamanho vem do nome: «1 kg Leve 3 Pague 2» são 3 kg.
+- A economia compara só o mesmo tamanho. Ficam à parte o preço **sem tamanho**, o **fora do comum** (mais de 3 vezes o dos outros) e o **baixo demais** (menos de um terço).
+- **Procurado em**, embaixo do item, diz onde o app procurou e quem não respondeu.
+
+**Para reconhecer o mesmo produto nas lojas e ofertas**, em **Mais › Configurações › Integrações › IA**, com o **Gemini pelo CorrerIA**, compara também pelo sentido do nome: «Leite integral 1 L» acha o «Leite UHT Integral 1 litro». Vem escolhido sozinho quando o CorrerIA divide a chave do Gemini. O Claude e o ChatGPT não fazem isso. Vão só nomes de produtos, uma vez cada. Desligado, a comparação é só pelas letras.

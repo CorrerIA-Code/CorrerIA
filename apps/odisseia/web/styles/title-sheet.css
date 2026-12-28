@@ -1,0 +1,167 @@
+/* A ficha de um título. */
+/* ---------- Buscar */
+/* A busca do Buscar e a do Adicionar com o visual do Procurar das Configurações (o .busca-rapida, que é um .inp): o fundo, a borda e os cantos dos
+   campos e a lupa dentro, à esquerda */
+.busca { display: flex; align-items: center; gap: 10px; box-sizing: border-box; background: var(--bg); border: 1.5px solid var(--line-2); border-radius: var(--r-ctl); padding: 0 6px 0 14px; margin-bottom: 14px; min-height: var(--altura); }
+.busca input { flex: 1; min-width: 0; height: calc(var(--altura) - 3px); border: 0; background: none; padding: 0; outline: none; font-size: 16px; color: var(--text); }
+.busca:focus-within { border-color: var(--accent); }
+.busca .ic { width: 18px; height: 18px; color: var(--muted); }
+.busca .limpar { flex: none; width: 44px; height: 44px; margin-right: -6px; display: grid; place-items: center; color: var(--muted); border-radius: 50%; }
+.filtros .campo { margin-bottom: 14px; }
+
+/* ---------- a janela (folha de baixo) */
+.veu { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 40; overflow: hidden; overscroll-behavior: contain; }
+.folha { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-height: 94vh; max-height: 94dvh; display: flex; flex-direction: column; background: var(--card); border-radius: 24px 24px 0 0; box-shadow: var(--shadow); max-width: 640px; margin: 0 auto; animation: sobe .24s cubic-bezier(.2,.8,.2,1); }
+@keyframes sobe { from { transform: translateY(100%); } }
+.folha.alta { height: 88vh; height: 88dvh; }
+.folha-cab { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding: 14px max(10px, env(safe-area-inset-right, 0px)) 12px max(20px, env(safe-area-inset-left, 0px)); }
+.folha-cab h2 { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; margin: 0; font: 600 22px/1.15 var(--font-d); }
+.folha-ic { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-text); }
+.folha-ic .ic { width: 18px; height: 18px; }
+.fechar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); flex: none; }
+.fechar:active { background: var(--card-2); }
+.folha.fixa { animation: none; }
+/* O pé fica dentro do que rola, preso no fim da janela, com o fundo dela; o que rola passa por trás. O .folha-meio estica: com pouca coisa na
+   janela, o pé continua no fim */
+.folha-corpo { flex: 1 1 auto; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit; }
+.folha-corpo:has(> .folha-pe) { scroll-padding-bottom: 96px; }
+.folha-meio { flex: 1 0 auto; padding: 18px max(20px, env(safe-area-inset-right, 0px)) 22px max(20px, env(safe-area-inset-left, 0px)); }
+.folha-meio:has(+ .folha-pe) { padding-bottom: 0; }
+.folha-meio > :last-child { margin-bottom: 0; }
+.folha-pe { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* 18 px do último campo aos botões, 12 deles numa sombra que anda com o pé e cobre o que passa por trás */
+.folha-corpo > .folha-pe { position: sticky; bottom: 0; z-index: 3; flex: none; margin-top: 18px; padding: 0 max(20px, env(safe-area-inset-right, 0px)) calc(22px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); background: var(--card);
+  --pe-alto: -12px; box-shadow: 0 var(--pe-alto) 0 var(--card), 0 calc(var(--pe-alto) - 1px) 0 transparent; }
+/* a linha em cima do pé só enquanto há mais coisa para baixo (onde o navegador sabe contar a rolagem) */
+@supports (animation-timeline: scroll()) {
+  .folha-corpo > .folha-pe { animation: pe-linha linear both; animation-timeline: scroll(nearest block); }
+  @keyframes pe-linha {
+    0%, 97% { box-shadow: 0 var(--pe-alto) 0 var(--card), 0 calc(var(--pe-alto) - 1px) 0 var(--line); }
+    100% { box-shadow: 0 var(--pe-alto) 0 var(--card), 0 calc(var(--pe-alto) - 1px) 0 transparent; }
+  }
+}
+/* com o teclado aberto numa tela baixa, o pé rola com o resto e deixa o lugar para o que se escreve */
+@media (max-height: 420px) { .folha-corpo > .folha-pe { position: static; } }
+.folha-pe .btn { min-width: 0; padding: 6px 10px; }
+.folha-pe .conf { grid-column: 1 / -1; margin: 0 0 2px; color: var(--text-2); }
+/* O Apagar do pé é só a lixeira, pequeno; o outro botão fica com o resto */
+.folha-pe:has(> .btn.so-ic) { grid-template-columns: 58px 1fr; }
+.folha-pe .btn.so-ic { padding: 0; }
+.folha-pe > .btn:only-child { grid-column: 1 / -1; } /* O Salvar sozinho na largura da janela (sem o Cancelar) */
+@media (min-width: 1000px) { .folha { top: 50%; bottom: auto; left: calc(50% + var(--side-w) / 2); right: auto; width: 600px; transform: translate(-50%, -50%); border-radius: 24px; max-height: 88vh; animation: none; } }
+/* No computador, a janela de adicionar ou de editar (o .larga do pintarJanela) até 1280 px, sem passar da tela ao lado da barra lateral */
+@media (min-width: 1000px) { .folha.larga { width: min(1280px, calc(100vw - var(--side-w) - 48px)); max-width: none; } }
+/* A janela do Falar até 440 px, no meio (o .falar do pintarJanela); no celular, como antes. O microfone, os textos e o Pronto cabem; o texto quebra */
+.folha.falar { max-width: 440px; }
+
+/* o título aberto */
+.topo-tit { display: flex; gap: 16px; margin-bottom: 18px; }
+.topo-tit .info { flex: 1; min-width: 0; display: grid; align-content: start; gap: 6px; }
+.topo-tit .orig { color: var(--muted); font-size: 14px; font-style: italic; }
+.topo-tit .meta { color: var(--text-2); font-size: 15px; }
+.topo-tit .sorte-nome { font: 600 20px/1.2 var(--font-d); overflow-wrap: anywhere; }  /* O que ver hoje */
+.topo-tit .sorte-onde { display: flex; gap: 8px; }
+.sorte-onde > .ic-s { flex: none; height: 1lh; color: var(--accent-text); }  /* No meio da primeira linha */
+.sorte-onde > span { min-width: 0; overflow-wrap: anywhere; }
+.topo-tit + .sinopse { margin: 0 0 18px; }  /* O Escolher juntos no celular */
+.juntos-diz { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font: 600 16px/1.4 var(--font); }
+.juntos-diz > .ic-s { flex: none; color: var(--accent-text); }
+.juntos-diz > small { margin-left: auto; font: 400 14px/1.4 var(--font); color: var(--muted); text-align: right; }
+.juntos-outros { margin: 0 0 18px; color: var(--text-2); font-size: 15px; }
+.juntos-dica { margin: 0 0 10px; }
+.topo-tit .gens { display: flex; flex-wrap: wrap; gap: 6px; }
+.estrelas { display: flex; gap: 4px; }
+.estrelas button { width: 44px; height: 44px; display: grid; place-items: center; color: var(--line-2); border-radius: 10px; }
+.estrelas button.on { color: var(--terc); }
+.estrelas button .ic { width: 28px; height: 28px; }
+.estrelas button.on svg { fill: currentColor; }
+.ep-box { display: grid; gap: 10px; }
+.ep-sel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 359px) { .ep-sel { grid-template-columns: 1fr; } }  /* Lado a lado, o número da temporada sumia */
+.ep-info { color: var(--text-2); font-size: 15px; margin: 0; }
+/* A página do livro em Lendo, com o anel do «quantos de quantos» */
+.pag-box { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.pag-txt { display: grid; gap: 2px; min-width: 0; }
+.pag-txt b { font-size: 16px; font-weight: 600; }
+.pag-txt small { color: var(--text-2); font-size: 14px; }
+/* A página e o total, lado a lado; o Marcar a página ao lado só quando cabe */
+.pag-sel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pag-sel > .inp { flex: 1 1 84px; width: 84px; }
+.pag-sel > span { color: var(--text-2); }
+.pag-sel > .btn { flex: 1 0 auto; }
+/* O Terminar até, o trailer e o Qual streaming vale este mês */
+.escolhas + .ep-info, .cal + .ep-info { margin-top: 10px; }
+.topo-tit + .trailer { margin-bottom: 18px; }
+.topo-tit .info > .trailer { margin-top: 6px; }
+.streams-l { display: grid; margin-bottom: -10px; }
+.streams div.linha { cursor: default; }
+@media (min-width: 1000px) { .streams-l { grid-template-columns: 1fr 1fr; column-gap: 24px; } .streams-l > .linha:nth-child(2) { border-top: 0; } }
+.onde { display: grid; gap: 8px; margin: 0; }
+.onde div { display: grid; grid-template-columns: 96px 1fr; gap: 10px; font-size: 15px; }
+.onde dt { color: var(--muted); }
+.onde dd { margin: 0; overflow-wrap: anywhere; }
+.credito { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
+.credito + .status, .credito + .campo, .credito + .lead, .passos-box + .campo, .nota + .campo { margin-top: 18px; }  /* Nada encostado */
+.sinopse { margin: 0; color: var(--text-2); font-size: 15px; line-height: 1.55; }
+/* No computador, a sinopse ao lado da capa e os campos da ficha em pares, lado a lado */
+.topo-tit .sinopse { max-width: 90ch; margin-top: 6px; }
+.campos-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; margin-bottom: 18px; }
+.campos-par > .campo { margin-bottom: 0; }
+/* a nota que não foi salva: o porquê e o Tentar de novo */
+.nota-falta { display: grid; gap: 8px; margin-top: 8px; }
+.nota-falta p { margin: 0; color: var(--danger); font-size: 14px; line-height: 1.4; }
+
+/* o Adicionar: as listas prontas em pílulas que rolam para o lado e as capas em grade, com Quero ver e Já vi */
+.cartazes { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
+@media (min-width: 560px) { .cartazes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .cartazes { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } }  /* Capas do tamanho de uma capa */
+.cz { min-width: 0; display: grid; gap: 3px; align-content: start; }
+.cz:nth-child(n + 13) { content-visibility: auto; contain-intrinsic-size: auto none auto 220px; }
+.cz-quadro { position: relative; }
+.cz-capa { position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; background: var(--card-2); }
+.cz-capa img { width: 100%; height: 100%; object-fit: cover; transition: opacity .15s; }
+.cz-sem { display: grid; place-items: center; width: 100%; height: 100%; color: var(--muted); }
+.cz.feito .cz-capa img { opacity: .5; }
+.cz-sit { position: absolute; left: 6px; top: 6px; max-width: calc(100% - 12px); display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; background: rgba(10, 12, 16, .72); color: #fff; font: 600 12px/1.3 var(--font); white-space: nowrap; overflow: hidden; }
+.cz-sit .ic-s { width: 13px; height: 13px; }
+.cz-acoes { position: absolute; right: 6px; bottom: 6px; display: flex; gap: 6px; }
+.cz-bt { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(10, 12, 16, .72); color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+/* O Já vi com o fundo escuro do outro: a cor do app é só a do marcador ligado */
+/* O marcador do Quero ver, marcado (o toque tira da lista) */
+.cz-bt[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.cz-bt:active { transform: scale(.92); }
+.cz-nome { font: 600 16px/1.15 var(--font-d); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.cz small { color: var(--muted); font-size: 13px; line-height: 1.3; }
+/* No computador, o Ver como › Capas é uma parede destas, dentro do cartão do grupo */
+.gcard > .cartazes { margin: 0; }
+.cz-ep { width: auto; padding: 0 12px; display: flex; align-items: center; gap: 4px; border-radius: 999px; font: 600 14px/1 var(--font); }
+.cz-capa > .marca { position: absolute; left: 8px; top: 8px; background: rgba(10, 12, 16, .55); border-color: #fff; color: #fff; }
+.cz-capa > .marca.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.cz.fora { opacity: .38; }
+.cz > .pessoas-mini { justify-self: start; }
+.mao-capa { margin-bottom: 12px; }
+@media (max-width: 340px) { .cartazes { gap: 14px 8px; } .cz-bt { width: 36px; height: 36px; } }
+@media (max-width: 380px) { .cz-sit { left: 4px; top: 4px; max-width: calc(100% - 8px); padding: 3px 6px; border-radius: 11px; line-height: 1.15; white-space: normal; } }  /* «Quero jogar» inteiro, em duas linhas, com o ícone */
+.cz-col { justify-self: start; display: inline-flex; align-items: center; gap: 5px; min-height: 32px; margin-top: 2px; padding: 0 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font: 600 13px/1 var(--font); }
+.cz-col .ic-s { width: 14px; height: 14px; }
+
+/* Buscar: a busca, o Filtros que fecha e abre e as caixas lado a lado, como nos outros apps */
+/* 0.12.0 (PADROES.md, "O alto das listas"): o Filtros e o Agrupar por, uma linha cada, iguais nos apps: 40 px, o ícone de 18 px
+   na cor do app, o nome em 15 px, peso 500, na cor do texto; fechado, o escolhido em cinza; um embaixo do outro, sem vão */
+/* Os dois, e o que eles mostram abertos, num cartão só embaixo da busca, sem vão entre eles; do cartão até o da lista, o vão de entre os cartões; o
+   último de dentro sem a margem de baixo (o respiro do cartão basta) */
+.sbar { margin-bottom: 18px; }
+.sbar .busca { margin-bottom: 8px; }
+.sbar > .busca-linha { margin: 0 0 8px; }
+.busca-linha > .busca { flex: 1; min-width: 0; margin: 0; }
+.sbar > .alto-card { margin-bottom: 0; }
+.filtros-h { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 2px; color: var(--text); font: 500 15px/1.2 var(--font); text-align: left; -webkit-tap-highlight-color: transparent; }
+.filtros-h > span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.filtros-h > svg:first-child, .agrupar-l > svg:first-child { width: 18px; height: 18px; color: var(--accent-text); }
+.filtros-val { color: var(--muted); }
+.sbar .alto-card > :last-child { margin-bottom: 0; }
+.filtros-h .seta { color: var(--muted); transform: rotate(90deg); transition: transform .2s; }
+.filtros-h[aria-expanded="false"] .seta { transform: none; }
+.sfiltros-chips[hidden] { display: none; }
+.sfiltros-chips { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 8px; }
+.fg { display: flex; flex-direction: column; gap: 8px; container-type: inline-size; }

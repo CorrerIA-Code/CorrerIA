@@ -1,0 +1,79 @@
+---
+name: testing
+description: Use para criar, mudar ou consertar um teste de um app CorrerIA, quando um teste falha (no GitHub ou só no Windows), para saber quais testes rodar depois de uma mudança, para medir a cobertura, a régua das telas ou o pé das janelas, e para testar os 8 apps ligados uns nos outros. Diz onde mora cada tipo de teste, o comando de cada app e o que nunca fazer.
+---
+
+# Testar
+
+## O comando
+
+Da raiz do repositório:
+
+```
+python3 tools/test.py <app>                      # os do servidor e da tela (o mesmo que unit)
+python3 tools/test.py <app> unit [filtro …]      # só estes
+python3 tools/test.py <app> visual [nome …]      # os visuais, no Chromium (Playwright)
+python3 tools/test.py --changed                  # os apps que mudaram desde o main
+python3 tools/check.py                           # as conferências: tela, tamanho, cópias, instruções da IA
+```
+
+O `tools/test.py` põe em dia as cópias de `shared/` e as telas geradas e chama o `apps/<app>/tests/run.sh` ou o `apps/<app>/tests/e2e/run.sh`
+(sozinhos, rode antes o `python3 tools/build.py <app>`). Mostre só o fim da saída (`… 2>&1 | tail -n 60`). Falhou? Guarde a saída e procure as falhas, sem ler tudo:
+`… > /tmp/t.log 2>&1; grep -n -B2 -A12 "✖\|FAIL\|Error" /tmp/t.log | head -80`.
+
+## Quando rodar
+
+1. **Rode só o que a mudança toca**: os unitários do app e os visuais da tela mudada. O GitHub roda o resto.
+2. **Num trabalho grande, de vários passos, os testes rodam uma vez, no fim**, não a cada passo. No meio, basta o programa abrir sem erro.
+3. **Nunca duas baterias ao mesmo tempo**, nem de dois apps, nem de duas pessoas ou IAs: os visuais usam as mesmas portas e o
+   `run.sh` fecha os servidores que sobraram.
+4. Mudou um arquivo de `shared/`: rode os testes de todos os apps que o usam (o `shared/manifest.json` diz quais).
+5. Mudou o que um app grava ou lê de outro: rode também os 8 juntos (`tests/integration/`).
+
+## Regras
+
+1. **Toda mudança e todo erro corrigido vêm com o teste.** O do erro falha antes do conserto e passa depois.
+2. **A cobertura mínima é 95% em tudo**: linhas, caminhos e funções, no servidor e na
+   tela, em cada app. Onde a ferramenta só mede as linhas (os apps em Python), as linhas. O comando de cada um está em
+   `reference/apps.md`.
+3. **Nunca o relógio de verdade** num unitário: passe a data ou use o relógio de mentira. Nos visuais, calcule o esperado a partir da
+   hora. A versão esperada vem do `config.yaml`, nunca escrita no teste.
+4. **Só a casa inventada**: Ana, Beto, valores e lojas inventados. Nunca um dado da casa de verdade nem o que veio num print.
+5. **Nunca mude o teste só para ele passar.** Se o esperado mudou, o texto do commit diz por quê.
+6. Um teste não depende da internet: há um Home Assistant, lojas, Google e IAs de mentira (`reference/apps.md`).
+7. Tela ou janela nova entra na lista da régua e na do pé (abaixo).
+
+## Onde mora cada tipo
+
+| Tipo | Onde |
+|---|---|
+| Uma função, sem servidor nem tela | `apps/<app>/tests/` (`test_*.py` ou `*.test.mjs`; no InventarIA, `tests/unit/`) |
+| O servidor de verdade com um Home Assistant de mentira | nos apps em Node e no InventarIA, `tests/integration/` do app; nos outros, `tests/test_*.py` |
+| A tela montada sem navegador | CronologIA, `tests/ui/` |
+| A tela no Chromium | `tests/e2e/` do app; CorrerIA, OdisseIA e GerencIA, também os `tests/test_tela*.py`; MemorIA, os `tests/*_check.py` |
+| O que é de `shared/` | `shared/testing/python` e `shared/testing/node`: cada app roda a sua cópia |
+| Os 8 apps juntos | `tests/integration/`, na raiz |
+| O site e os aplicativos | `site/tests/` e `android/tests/` |
+
+## A régua das telas e o pé das janelas
+
+- **A régua das telas** (`shared/testing/python/regua.py`): abre cada tela com nomes de 60 letras, em 320, 390 e 1280 px, nos dois
+  temas, e reprova texto cortado, letra com menos de 4,5 de contraste, botão coberto ou com menos de 40 px para o dedo, número
+  fora da barra, «R$» longe do número e erro sem botão. O teste de cada app diz as `TELAS`: a tela nova entra ali. O que não dá
+  para consertar entra em `aceitos`, com o motivo.
+- **O pé** (`shared/testing/python/pe.py`): abre cada janela em 390, 320 e 1280 px e confere se o Salvar e a lixeira estão à vista,
+  presos no fim. Janela nova entra na lista do teste do app.
+- `REGUA_FOTOS=<pasta>` e `PE_FOTOS=<pasta>` guardam a foto de cada uma.
+- Um elemento novo contra a referência do mesmo papel: a régua em JavaScript do `measures.md`, na skill `ui-standards`.
+
+## Os 8 apps ligados uns nos outros
+
+`tests/integration/` abre os 8 servidores de verdade, cada um com o seu Home Assistant de mentira. Use quando mudar o
+`integracao.json`, o `recados.json`, uma ferramenta do CorrerIA, os pontos ou a rotina levada para a lista. **Repita com o outro app
+fechado, abrindo depois**: foi onde estavam 24 falhas que os testes de cada app sozinho não viam. Como abrir, as provas prontas e os
+cenários que já falharam: `reference/integration.md`.
+
+## Falhou só no Windows
+
+Antes de achar que a mudança quebrou um teste, compare com um worktree do HEAD. A lista do que só falha aqui e o que instalar numa
+máquina nova: `reference/windows.md`.

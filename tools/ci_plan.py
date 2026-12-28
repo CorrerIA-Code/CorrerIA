@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""O que o GitHub testa e publica: só os apps que mudaram.
+
+  python3 tools/ci_plan.py                    os apps que mudaram desde o main
+  python3 tools/ci_plan.py --tests [app …]    as máquinas dos testes, em JSON, para as ações (GITHUB_OUTPUT)
+  python3 tools/ci_plan.py --images           os apps com uma versão que o registro ainda não tem
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+
+import sync_shared
+
+ROOT = sync_shared.ROOT
+PY_COVERAGE = 'TZ=America/Sao_Paulo python tools/cobertura.py {} --linhas --resumo "$GITHUB_STEP_SUMMARY"'
+# parts: em quantas máquinas; run: o comando, na pasta do app; screen: mede a tela enquanto a desenha
+UNIT = {
+    "resolvia": {"run": "npm run test:coverage"},
+    "cronologia": {"run": "npm run test:coverage"},
+    "memoria": {"run": "npm run test:coverage"},
+    "gerencia": {"run": "python -m unittest discover -s tests -t . -v", "browser": True, "apt": "qpdf poppler-utils", "screen": True},
+    "inventario": {"run": 'python tools/cobertura.py --sem-visuais --minimo 95 --resumo "$GITHUB_STEP_SUMMARY"'},
+    "economia": {"run": PY_COVERAGE.format("--minimo 97")},
+    "odisseia": {"run": PY_COVERAGE.format("--minimo 95"), "browser": True, "pip": "pyyaml", "screen": True},
+    "correria": {"run": "python tools/cobertura.py --parte $PART --partes $PARTS --guardar measures", "parts": 5, "browser": True, "screen": True},
+}
+VISUAL = {"resolvia": 4, "cronologia": 4, "memoria": 3, "gerencia": 3, "inventario": 3, "economia": 3}  # quantas máquinas
+NAMES = {"resolvia": "ResolvIA", "cronologia": "CronologIA", "memoria": "MemorIA", "gerencia": "GerencIA", "inventario": "InventarIA",
+         "economia": "EconomIA", "odisseia": "OdisseIA", "correria": "CorrerIA"}
+# mudou um destes, mudou o jeito de testar: todos os apps
+EVERYONE = ("tools/sync_shared.py", "tools/build.py", "tools/join_web.py", "tools/ci_plan.py", "package.json", "package-lock.json", ".github/actions/", ".github/workflows/tests.yml")
+SILENT = re.compile(r"^apps/([^/]+/(AGENTS|CLAUDE)\.md|\.gitignore)$|^apps/[^/]+/\.claude/")  # não muda o app nem os testes
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", ROOT, *args], capture_output=True, text=True, encoding="utf-8", check=True).stdout
+
+
+def changed_files(base="origin/main"):
+    since = git("merge-base", base, "HEAD").strip()
+    return sorted({f for f in (git("diff", "--name-only", since) + git("ls-files", "--others", "--exclude-standard")).splitlines() if f})
+
+
+def changed_apps(files):
+    if any(f.startswith(EVERYONE) for f in files):
+        return list(NAMES)
+    apps = {f.split("/")[1] for f in files if f.startswith("apps/") and not SILENT.match(f)}
+    shared = {f for f in files if f.startswith("shared/")}
+    if shared:
+        apps |= {a for src, _, a in sync_shared.targets(sync_shared.load()) if src in shared or "shared/manifest.json" in shared}
+    return [a for a in NAMES if a in apps]
+
+
+def tests(apps):
+    unit = [{"app": a, "name": NAMES[a] + (f", parte {p}" if UNIT[a].get("parts", 1) > 1 else ""), "part": p, "parts": UNIT[a].get("parts", 1),
+             **{"browser": False, "apt": "", "pip": "", "screen": False, **{k: v for k, v in UNIT[a].items() if k != "parts"}}}
+            for a in apps for p in range(1, UNIT[a].get("parts", 1) + 1)]
+    visual = [{"app": a, "name": f"{NAMES[a]}, parte {p}", "part": p, "parts": VISUAL[a]} for a in apps for p in range(1, VISUAL.get(a, 0) + 1)]
+    return {"unit": unit, "visual": visual, "coverage": [{"app": a, "name": NAMES[a]} for a in apps if UNIT[a].get("screen") or a in ("inventario", "economia")]}
+
+
+def version(app):
+    with open(os.path.join(ROOT, "apps", app, "config.yaml"), encoding="utf-8") as f:
+        text = f.read()
+    return re.search(r'^version:\s*"?([\d.]+)', text, re.M).group(1), re.search(r"^image:\s*(\S+)", text, re.M).group(1)
+
+
+def in_registry(image, tag):
+    """A mesma pergunta que o Home Assistant faz, sem senha."""
+    name = image.removeprefix("ghcr.io/")
+    try:
+        with urllib.request.urlopen(f"https://ghcr.io/token?scope=repository:{name}:pull", timeout=20) as r:
+            token = json.load(r)["token"]
+        urllib.request.urlopen(urllib.request.Request(f"https://ghcr.io/v2/{name}/manifests/{tag}", headers={
+            "Authorization": "Bearer " + token, "Accept": "application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json"}), timeout=20).close()
+        return True
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403, 404):
+            return False
+        raise
+
+
+def images():
+    out = []
+    for app in NAMES:
+        v, image = version(app)
+        if not in_registry(image, v):
+            out.append({"app": app, "name": NAMES[app], "version": v, "image": image})
+    return out
+
+
+def emit(values):
+    lines = [f"{k}={json.dumps(v, ensure_ascii=False)}" for k, v in values.items()]
+    print("\n".join(lines))
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+
+
+def main(args):
+    if args[:1] == ["--images"]:
+        apps = images()
+        emit({"apps": apps, "builds": [{**a, "arch": arch, "machine": m} for a in apps for arch, m in (("amd64", "ubuntu-latest"), ("aarch64", "ubuntu-24.04-arm"))]})
+    elif args[:1] == ["--tests"]:
+        wanted = [a for a in args[1:] if a]
+        emit(tests(list(NAMES) if wanted == ["all"] else wanted or changed_apps(changed_files())))
+    else:
+        print("\n".join(changed_apps(changed_files())))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

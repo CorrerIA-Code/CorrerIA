@@ -1,0 +1,148 @@
+/* O Relatório. */
+// o relatório (uma página do servidor) abre no mesmo tema que o app está usando agora
+/* Mais › Relatório de patrimônio é uma tela do app (S.ui.maisTela 'relatorio'), com a barra lateral e o ‹ Mais: em cima, o Detalhar e o Baixar PDF
+   (o PDF continua o do servidor); embaixo, a parte que o servidor faz (relatorio?parte=1) num Shadow DOM só dela (#rel-corpo): o visual do relatório
+   não mexe no do app. REL: a escolha, a parte que chegou e as escolhas dela (data-escolhas). */
+const REL = { detalhar: false, chave: null, html: '', escolhas: null };
+const relQuery = (parte) => {
+  const q = new URLSearchParams();
+  if (REL.detalhar) q.set('detalhar', '1');
+  if (parte) { q.set('parte', '1'); q.set('tema', document.documentElement.dataset.theme === 'light' ? 'claro' : 'escuro'); }
+  return q.toString();
+};
+const REL_AVISO = t => `<p class="rel-aviso">${t}</p>`;
+function dadosDaParte(t) {
+  const m = /<main\b[^>]*\sdata-escolhas="([^"]*)"/.exec(String(t || ''));
+  if (!m) return null;
+  try { return JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')); } catch { return null; }
+}
+// O Relatório é da casa toda, na tela e no PDF; o De quem fica nos Gráficos e nas listas. Sem nenhum bem, não sobra o que escolher: só o Baixar PDF
+// 1.192.0: com os dados que não abriram, o PDF sairia da casa vazia: desligado, com o porquê no lugar do relatório 1.201.0: e com todos os cartões
+// da aba escondidos (R: a escolha e a parte da aba), como no ResolvIA
+const relTudoEscondido = R => cartoesRel(R).length > 0 && cartoesRel(R).every(id => cartoesGraf(S.d.ajustes.relatorio_ocultos, REL_IDS).includes(id));
+const botaoPdf = (href, nome, R) => S.d.dados.nao_abriu || relTudoEscondido(R) ? `<button class="btn pri" disabled>${ic('download', 'ic-s')}Baixar PDF</button>`
+  : `<a class="btn pri" data-a="rel-pdf" href="${href}" download="${esc(nome)}">${ic('download', 'ic-s')}Baixar PDF</a>`;
+const temBensRel = () => bensOn() || S.d.investimentos.some(i => i.tipo === 'bens' && i.titular !== 'terceiros');
+/* Embaixo de cada aba do Relatório, o botão Ordem dos cartões (o dos Gráficos), quando há cartões (escolhas.cartoes: os que têm o que mostrar) */
+const corpoRel = R => '<div id="rel-corpo" class="rel-corpo"></div>' + (cartoesRel(R).length ? botaoOrdem('rel-ordem') : '');
+const cartoesRel = R => (R.escolhas && R.escolhas.cartoes) || [];
+function telaRelatorio() {
+  const e = REL.escolhas || { tem_bens: temBensRel(), rotulo_det: 'Detalhar bens', pdf: 'patrimonio.pdf' }, q = relQuery(false);
+  const pdf = botaoPdf(`relatorio.pdf${q ? `?${esc(q)}` : ''}`, e.pdf, REL);
+  if (!e.tem_bens) return `<div class="rel-tools rel-so-pdf">${pdf}</div>${corpoRel(REL)}`;
+  // O Detalhar no Filtros, num cartão (o alto das listas), e o Baixar PDF ao lado, com 280 px no computador
+  const corpo = `<div class="linha-sw rel-det"><div>${tituloLinha('sofa', esc(e.rotulo_det))}<span>Um bem por linha, no relatório e no PDF.</span></div><button class="sw${REL.detalhar ? ' on' : ''}" data-a="rel-det" role="switch" aria-checked="${REL.detalhar}" aria-label="${esc(e.rotulo_det)}"></button></div>`;
+  return `<div class="rel-tools">
+    <div class="card alto-lista">${filtrosHtml('relatorio', REL.detalhar ? 'Bens detalhados' : 'Bens resumidos', corpo)}</div>
+    ${pdf}
+  </div>${corpoRel(REL)}`;
+}
+/* Mais › Relatório de oportunidades e benefícios, a mesma tela (S.ui.maisTela 'relob'): em cima, o Mostrar (Tudo, Benefícios, Oportunidades) no
+   Filtros e o Baixar PDF; embaixo, a parte do servidor (relatorio-oportunidades?parte=1). */
+const REL_OB = { mostrar: 'tudo', chave: null, html: '', escolhas: null };
+const MOSTRAR_OB = [['tudo', 'Tudo', 'layers'], ['beneficios', 'Benefícios', 'gift'], ['oportunidades', 'Oportunidades', 'target']];
+const relObQuery = (parte) => {
+  const q = new URLSearchParams({ mostrar: REL_OB.mostrar });
+  if (parte) q.set('tema', document.documentElement.dataset.theme === 'light' ? 'claro' : 'escuro'), q.set('parte', '1');
+  return q.toString();
+};
+function telaRelatorioOB() {
+  const e = REL_OB.escolhas || { mostrar: REL_OB.mostrar, pdf: 'oportunidades.pdf' };
+  const corpo = grupoFil('eye', 'Mostrar', segQuem(REL_OB.mostrar, 'relob-mostrar', null, MOSTRAR_OB));
+  const val = (MOSTRAR_OB.find(([k]) => k === REL_OB.mostrar) || MOSTRAR_OB[0])[1];
+  return `<div class="rel-tools">
+    <div class="card alto-lista">${filtrosHtml('relob', val, corpo)}</div>
+    ${botaoPdf(`relatorio-oportunidades.pdf?${esc(relObQuery(false))}`, e.pdf, REL_OB)}
+  </div>${corpoRel(REL_OB)}`;
+}
+// Mais › Relatório › Gráficos, os mesmos dos Gráficos (o servidor desenha pelo graficos.py): o Baixar PDF e a parte
+const REL_GR = { chave: null, html: '', escolhas: null, horas: false, larg: 0, ano: null };
+// O servidor desenha na largura do cartão do gráfico (sem o respiro; em duas colunas a partir de 900 px, o @container do CSS_RELATORIO), para a
+// letra sair com 12 px; a barra de rolagem que aparece não pede tudo de novo
+function largGrafRel() {
+  const w = ($('#rel-corpo') || {}).clientWidth, l = w ? Math.round((w >= 900 ? (w - 18) / 2 : w) - 34) : 0;
+  if (l && Math.abs(l - REL_GR.larg) > 9) REL_GR.larg = l;
+  return REL_GR.larg;
+}
+const relGrQuery = parte => {
+  const q = new URLSearchParams();
+  if (REL_GR.horas && horasCfg().ligado) q.set('horas', '1');
+  if (REL_GR.ano) q.set('ano', REL_GR.ano);  // O do Imposto de renda
+  if (parte) q.set('tema', document.documentElement.dataset.theme === 'light' ? 'claro' : 'escuro'), q.set('parte', '1'), q.set('larg', largGrafRel());
+  return q.toString();
+};
+/* Com o Salário por hora ligado, o Filtros com a chave Apontamento de horas (desligada de início): as horas do mês passado e do mês de hoje, dia a
+   dia, no fim da parte e do PDF */
+function telaRelatorioGraf() {
+  const e = REL_GR.escolhas || { pdf: 'graficos.pdf' }, h = horasCfg().ligado, q = relGrQuery(false);
+  const pdf = botaoPdf(`relatorio-graficos.pdf${q ? `?${esc(q)}` : ''}`, e.pdf, REL_GR);
+  // O Imposto de renda com gastos de mais de um ano: qual deles aparece
+  const anos = (e.anos_ir || []).length > 1 ? grupoFil('receipt', 'Ano do Imposto de renda', segQuem(String(e.ano_ir), 'relgr-ano', null, e.anos_ir.map(a => [String(a), `Gastos de ${a}`, 'calendar']))) : '';
+  if (!h && !anos) return `<div class="rel-tools rel-so-pdf">${pdf}</div>${corpoRel(REL_GR)}`;
+  const corpo = anos + (h ? `<div class="linha-sw rel-det rel-horas"><div>${tituloLinha('clock', 'Apontamento de horas')}<span>As horas lançadas, dia a dia, no relatório e no PDF.</span></div><button class="sw${REL_GR.horas ? ' on' : ''}" data-a="relgr-horas" role="switch" aria-checked="${REL_GR.horas}" aria-label="Apontamento de horas"></button></div>` : '');
+  return `<div class="rel-tools">
+    <div class="card alto-lista">${filtrosHtml('relgr', [anos && `Gastos de ${e.ano_ir}`, h && (REL_GR.horas ? 'Com as horas' : 'Sem as horas')].filter(Boolean).join(' · '), corpo)}</div>
+    ${pdf}
+  </div>${corpoRel(REL_GR)}`;
+}
+// depois de cada render: o #rel-corpo é novo, então a parte vai de novo para ele; pede ao servidor quando a escolha muda
+function pintarRelatorio() {
+  // a tela de novo quando muda o que ela mostra (o Detalhar, o nome do PDF que o Baixar PDF dá, a Ordem dos cartões)
+  const mudou = (a, b) => !a || a.pdf !== b.pdf || !!a.tem_bens !== !!b.tem_bens || (a.cartoes || []).join() !== (b.cartoes || []).join()
+    || a.ano_ir !== b.ano_ir || (a.anos_ir || []).join() !== (b.anos_ir || []).join();
+  pintarParteRel(REL, 'patrimonio', 'relatorio', relQuery, mudou);
+  pintarParteRel(REL_OB, 'ob', 'relatorio-oportunidades', relObQuery, mudou);
+  pintarParteRel(REL_GR, 'graficos', 'relatorio-graficos', relGrQuery, mudou);
+}
+// As abas do Relatório (o padrão das abas da família, as mesmas das Configurações): a aba dos gráficos se chama Financeiro (o id continua graficos)
+const REL_ABAS = [['patrimonio', 'Patrimônio', 'wallet'], ['graficos', 'Financeiro', 'chart-column'], ['ob', 'Benefícios e oportunidades', 'target']];
+const relAba = () => ['ob', 'graficos'].includes(S.ui.relAba) ? S.ui.relAba : 'patrimonio';
+// As abas da família num lugar só (as Configurações, o Relatório e o Caixa)
+const abasHtml = (itens, atual, acao, rotulo, cls = '') => `<div class="abas-wrap${cls ? ' ' + cls : ''}"><div class="mais-abas" role="tablist" aria-label="${esc(rotulo)}">${itens.map(([k, n, i]) =>
+  `<button role="tab" class="${atual === k ? 'on' : ''}" aria-selected="${atual === k}" data-a="${acao}" data-v="${k}">${ic(i, 'ic-s')}<span>${n}</span></button>`).join('')}</div>
+  <span class="abas-fim esq" aria-hidden="true">${ic('back', 'ic-s')}</span><span class="abas-fim dir" aria-hidden="true">${ic('chev', 'ic-s')}</span></div>`;
+const abasRelatorio = () => abasHtml(REL_ABAS, relAba(), 'rel-aba', 'Relatórios', 'rel-abas');
+// R: a escolha e a parte de um relatório; aba: a do Relatório; url: a página do servidor; mudou: as escolhas novas pedem a tela de novo
+function pintarParteRel(R, aba, url, query, mudou) {
+  const el = document.getElementById('rel-corpo'), aqui = maisTela() === 'relatorio' && relAba() === aba;
+  if (!aqui || !el) { if (!aqui) { R.chave = null; R.falhou = ''; } return; }
+  const raiz = el.shadowRoot || el.attachShadow({ mode: 'open' });
+  if (DEMO) { raiz.innerHTML = REL_AVISO('Na prévia, o relatório não abre.'); return; }
+  const q = query(true), aj = S.d.ajustes, chave = [q, aj.relatorio_ordem, aj.relatorio_ocultos].join('|');  // E a ordem da casa
+  if (R.chave !== chave) {
+    R.chave = chave; R.falhou = '';
+    if (!R.html) R.html = REL_AVISO('Abrindo o relatório…');
+    pedir(url + '?' + q).then(r => (r.ok ? r.text() : jsonOk(r))).then(t => {
+      if (R.chave !== chave) return;
+      const antes = R.escolhas, escolhas = dadosDaParte(t);
+      if (!escolhas) throw foraDoAr('app');  // Outra página no lugar dele (a de entrar, a de um endereço que mudou)
+      R.html = t;
+      R.escolhas = escolhas;
+      if (mudou(antes, escolhas)) render(); else pintarParteRel(R, aba, url, query, mudou);
+    }).catch(e => {
+      if (R.chave !== chave) return;
+      R.html = ''; R.falhou = e.semRede ? e.curto : e.codigo === 'nao_abriu' ? naoAbriu() : 'Não consegui abrir o relatório.';
+      if (e.semRede) quandoVoltar('relatorio', relDeNovo);
+      pintarParteRel(R, aba, url, query, mudou);
+    });
+  }
+  // O que não abriu tem onde tocar; fora do shadow, na página, para o botão ser o de sempre
+  if (R.falhou) { raiz.innerHTML = '<slot></slot>'; el.innerHTML = falhaHtml(R.falhou, 'data-a="rel-de-novo"'); return; }
+  if (el.firstChild) el.innerHTML = '';
+  if (el.parte !== R.html) { el.parte = R.html; raiz.innerHTML = R.html; }
+}
+function relDeNovo() {
+  for (const R of [REL, REL_OB, REL_GR]) if (R.falhou) { R.chave = null; R.falhou = ''; }
+  pintarRelatorio();
+}
+// o Baixar PDF pela página do Home Assistant (o app do Android só baixa o que ela pede); na prévia, o aviso
+function baixarPdfRelatorio(ev, a) {
+  if (DEMO) { ev.preventDefault(); toast('Na prévia o PDF não é baixado.'); return; }
+  try {
+    const d = window.top.document, l = d.createElement('a');
+    l.href = a.href; l.download = a.getAttribute('download') || ''; l.target = '_blank'; l.style.display = 'none';
+    d.body.appendChild(l); l.dispatchEvent(new MouseEvent('click')); d.body.removeChild(l);
+    ev.preventDefault();
+    toast('Baixando o PDF…');
+  } catch { /* outra origem: o link baixa como sempre */ }
+}

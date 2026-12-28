@@ -1,0 +1,175 @@
+/* As cores, as letras, o alto das telas e o que vale para tudo. */
+/* Layout: app de quatro telas (Minha lista, Roteiro, Ofertas, Mais) com abas sublinhadas no topo.
+   Ofertas: seletor de categoria, resumo e duas colunas (ofertas | cupons). Uma coluna abaixo de 900px.
+   Preços em tipo condensado de etiqueta de gôndola, no padrão "De / Por". */
+:root{
+  --r-card:20px;--r-ctl:12px;  /* os cantos dos 8 apps: o cartão; o botão, a escolha e o campo */
+  /* o fundo e os cartões são os do tema do Home Assistant (hatema.js, igual em todos os apps); a linha sai deles e do
+     texto, para todos os apps da família terem o mesmo fundo */
+  --bg:var(--ha-bg-light,#fafafa);
+  --surface:var(--ha-card-light,#ffffff);
+  --ink:#15201B;
+  --muted:#56645D;
+  --line:color-mix(in srgb,var(--surface) 84%,var(--ink));
+  --accent:#8BD45F;  /* a cor do app: a cheia, nos fundos (o --on-accent por cima) */
+  --on-accent:#16220F;
+  --accent-ink:#3F7A17;
+  --accent-text:var(--accent-ink);  /* e a da letra, nos textos, nos ícones e nos contornos */
+  --suave-claro:#ECF8E5;
+  --suave-escuro:#2D3D24;
+  --accent-soft:var(--suave-claro);
+  --deal:#B3301F;
+  --deal-soft:#F8E2DD;
+  --warn:#7E5300;
+  --warn-soft:#FAEDCC;
+  --ok:#0A6A48;  /* O que está bem (o limite de uma integração), a do GerencIA: se lê também em cima da faixa da própria cor */
+  --ticket:#FFF6D6;
+  --ticket-line:#CDB062;
+  --tag-bg:var(--accent);
+  --tag-ink:var(--on-accent);
+  --tag-line:rgba(0,0,0,.35);
+  --tag-ring:#BFE7A7;
+  --font-display:"Archivo","Arial Narrow","Roboto Condensed",system-ui,sans-serif;
+  --font-body:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"Atkinson Hyperlegible Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:var(--ha-bg-dark,#111111); --surface:var(--ha-card-dark,#1c1c1c); --ink:#E4ECE8; --muted:#98A8A0; --line:color-mix(in srgb,var(--surface) 91%,var(--ink));
+    --accent-text:var(--accent); --accent-soft:var(--suave-escuro);
+    --deal:#FF8673; --deal-soft:#3C1F1A; --warn:#EFC063; --warn-soft:#342912; --ok:#4CD3A5;
+    --ticket:#25220F; --ticket-line:#6E612F; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:var(--ha-bg-dark,#111111); --surface:var(--ha-card-dark,#1c1c1c); --ink:#E4ECE8; --muted:#98A8A0; --line:color-mix(in srgb,var(--surface) 91%,var(--ink));
+  --accent-text:var(--accent); --accent-soft:var(--suave-escuro);
+  --deal:#FF8673; --deal-soft:#3C1F1A; --warn:#EFC063; --warn-soft:#342912; --ok:#4CD3A5;
+  --ticket:#25220F; --ticket-line:#6E612F; color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+/* cor do app: troca o destaque e a etiqueta; fora do verde, o fundo fica neutro */
+:root[data-cor]{--ink:#17191B;--muted:#5A6066}
+@media (prefers-color-scheme: dark){:root[data-cor]:not([data-theme="light"]){--ink:#E8EAEC;--muted:#A0A5AA}}
+:root[data-theme="dark"][data-cor]{--ink:#E8EAEC;--muted:#A0A5AA}
+/* a paleta da família: as 12 cores, nesta ordem, com os mesmos nomes em todos os apps (a do CronologIA). Cada cor tem a cheia (--accent, os fundos,
+   com o --on-accent em cima) e a da letra (--accent-ink); o --accent-text, dos textos, dos ícones e dos contornos, é a da letra no claro e a cheia
+   no escuro */
+:root[data-cor="vermelho"]{--accent:#FF5A4F;--on-accent:#290E0D;--accent-ink:#C42A1F;--suave-claro:#FFE5E3;--suave-escuro:#462321;--tag-ring:#FFA49E}
+/* 1.149.0 (a cor do dia no teste das janelas): a letra do vermelho no escuro, mais clara, se lê também sobre o fundo das etiquetas (4,9:1; era 4,3:1) */
+@media (prefers-color-scheme: dark){:root[data-cor="vermelho"]:not([data-theme="light"]){--accent-text:#FF7268}}
+:root[data-theme="dark"][data-cor="vermelho"]{--accent-text:#FF7268}
+:root[data-cor="coral"]{--accent:#FF8A65;--on-accent:#291610;--accent-ink:#B23909;--suave-claro:#FFECE6;--suave-escuro:#462D26;--tag-ring:#FFBFAA}
+:root[data-cor="laranja"]{--accent:#FFA23E;--on-accent:#291A0A;--accent-ink:#A34A07;--suave-claro:#FFF0E0;--suave-escuro:#46321D;--tag-ring:#FFCC95}
+:root[data-cor="ouro"]{--accent:#F2C14E;--on-accent:#271F0C;--accent-ink:#8A6100;--suave-claro:#FDF5E3;--suave-escuro:#433921;--tag-ring:#F8DD9E}
+:root[data-cor="verde"]{--accent:#8BD45F;--on-accent:#16220F;--accent-ink:#3F7A17;--suave-claro:#ECF8E5;--suave-escuro:#2D3D24;--tag-ring:#BFE7A7}
+:root[data-cor="menta"]{--accent:#4ED3A6;--on-accent:#0C221B;--accent-ink:#0E7A57;--suave-claro:#E3F8F1;--suave-escuro:#1F3D34;--tag-ring:#9EE7CE}
+:root[data-cor="turquesa"]{--accent:#3CCBDA;--on-accent:#0A2023;--accent-ink:#0B7285;--suave-claro:#E0F7F9;--suave-escuro:#1B3B40;--tag-ring:#94E2EB}
+:root[data-cor="azul"]{--accent:#62B5FF;--on-accent:#101D29;--accent-ink:#0B67A8;--suave-claro:#E6F3FF;--suave-escuro:#243748;--tag-ring:#A9D6FF}
+:root[data-cor="indigo"]{--accent:#8F9BFF;--on-accent:#171929;--accent-ink:#3D4BC2;--suave-claro:#EDEFFF;--suave-escuro:#2E3148;--tag-ring:#C1C8FF}
+:root[data-cor="lilas"]{--accent:#B99BFF;--on-accent:#1E1929;--accent-ink:#6D3FD6;--suave-claro:#F4EFFF;--suave-escuro:#373148;--tag-ring:#D8C8FF}
+:root[data-cor="rosa"]{--accent:#FF77A9;--on-accent:#29131B;--accent-ink:#BE185D;--suave-claro:#FFE9F1;--suave-escuro:#462935;--tag-ring:#FFB4D0}
+:root[data-cor="grafite"]{--accent:#B5B9C2;--on-accent:#1D1E1F;--accent-ink:#4E5560;--suave-claro:#F3F4F5;--suave-escuro:#36383A;--tag-ring:#D6D8DD}
+a.site{font-weight:600;overflow-wrap:anywhere} /* O site citado abre num toque */
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px calc(104px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:18px}
+
+/* topo */
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.brand{font-family:var(--font-display);font-stretch:80%;font-weight:800;font-size:16px;letter-spacing:.01em;text-transform:none;color:var(--ink)}
+.brand span{color:var(--accent-text)}
+/* O ícone e o nome do app, no alto e na barra lateral, são o botão que leva ao Agora. Só na marca (.brand e .side-brand), para não tirar a borda do
+   .loja-btn.marca (Entrega aqui) */
+button.brand.marca,button.side-brand.marca{background:none;border:0;margin:0;line-height:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.brand.marca{padding:0}
+button.side-brand.marca{display:block;width:100%}
+.app-ic{display:inline-block;width:1.15em;height:1.15em;margin-right:.28em;vertical-align:-.2em;overflow:visible;color:var(--ink)}
+h1{font-family:var(--font-display);font-stretch:72%;font-weight:800;font-size:34px;line-height:1;letter-spacing:.005em;margin-top:4px;text-wrap:balance}
+
+/* menu fixo embaixo, com a busca no centro */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--surface);border-top:1px solid var(--line);padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+.tabbar-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end}
+.tab{position:relative;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:13px;font-weight:600;min-width:0;white-space:nowrap}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-current="page"]{color:var(--ink)}
+.tab[aria-current="page"] svg{stroke:var(--accent-text)}
+/* a ação do meio só com o ícone (em todos os apps da família): o botão já se destaca; o nome fica para o leitor de tela */
+.tab-main{color:var(--ink);align-self:stretch;justify-content:center}
+.tab-main .pill{display:grid;place-items:center;width:62px;height:44px;border-radius:14px;background:var(--accent)}
+.so-leitor{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.tab-main .pill svg{stroke:var(--on-accent)}
+.tab-main:disabled{cursor:progress}
+.tab-main:disabled .pill{opacity:.8}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:no-preference){.tab-main.girando .ic-gira,.busca-top.girando .ic-gira,#buscar.girando .ic-gira{animation:gira 1s linear infinite}}
+/* O Buscar ofertas do Agora, na largura do cartão; no computador, o do alto */
+.agora-buscar{display:flex;margin:0}
+.agora-buscar > #buscar{flex:1;justify-content:center;min-height:var(--altura)}
+#buscar:disabled{cursor:progress;opacity:.8}
+@media (min-width:1000px){.row-form.agora-buscar{display:none}}  /* O .row-form vem depois e mostrava os dois */
+.top-acts .busca-top:disabled{cursor:progress;opacity:.8}
+.busca-msg{margin:0}
+.busca-msg[hidden]{display:none}
+/* O que ainda não foi salvo fica à vista também com a lista rolada */
+#porSalvar{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:14}
+#porSalvar > .rot-aviso{background:color-mix(in srgb,var(--deal) 10%,var(--surface))}
+/* Enquanto os dados não chegam, só o «Carregando…» (depois de meio segundo, para não piscar); sem conexão, nada que grave */
+html.sem-dados .view:not(#v-carga){display:none}
+html.caiu .tabbar,html.caiu .top-acts,html.caiu .cab-topo .mic-top{display:none!important}
+#v-carga{animation:carga 0s .5s both}
+html.caiu #v-carga{animation:none}
+@keyframes carga{from{visibility:hidden}to{visibility:visible}}
+
+/* Mais: dados e ajustes */
+h2.big{font-family:var(--font-display);font-stretch:75%;font-weight:800;line-height:1.05;letter-spacing:.005em}
+.settings{gap:0;padding-block:4px}
+.set-head{display:flex;flex-direction:column;gap:4px;padding:12px 0}
+.set-head h2{font-family:var(--font-display);font-stretch:80%;font-weight:750}
+.set-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:14px 0;border-top:1px solid var(--line)}
+.set-row > div:first-child{flex:1 1 240px;min-width:0}
+/* A chave fica no fim da linha também no cartão estreito; ela caía para baixo do texto */
+.set-row:has(> .switch) > div:first-child{flex:1 1 calc(100% - 70px)}  /* 70: a chave (50), o vão (16) e a folga; o que vem depois da chave (as Lojas da Busca direta) segue na linha de baixo */
+.set-row > select.field{flex:1 1 280px;width:100%;max-width:420px;text-overflow:ellipsis}
+.set-t{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}
+/* A barra de escolhas é feita de botões com a borda, do mesmo tamanho, lado a lado; a marcada cheia na cor do app */
+.seg{display:inline-flex;gap:8px;max-width:100%}
+.seg button{background:var(--surface);border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));border-radius:var(--r-ctl);padding:8px 16px;font-weight:500;color:var(--muted)}
+.switch{appearance:none;-webkit-appearance:none;width:50px;height:30px;margin:0;border-radius:999px;background:var(--line);position:relative;cursor:pointer;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.switch:checked{background:var(--accent)}
+.switch:checked::after{transform:translateX(20px)}
+.switch:disabled{opacity:.45;cursor:default}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.seg button > .pick-ic{color:var(--accent-text)}
+.seg button[aria-pressed="true"] > .pick-ic{color:inherit}
+.banner{background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 32%,transparent);border-radius:12px;padding:11px 13px;font-size:14px}
+.banner strong{color:var(--warn)}
+.banner > .row-form{margin-top:12px}
+@media (min-width:1000px){.banner:has(> .row-form:not([hidden])){display:flex;align-items:center;gap:18px}.banner > p{flex:1;min-width:0}.banner > .row-form{margin:0;flex:none}} /* O Salvar o CEP ao lado da frase */
+.view{display:flex;flex-direction:column;gap:18px}
+
+/* categorias */
+.catbar{display:flex;flex-wrap:wrap;align-items:center;gap:18px 16px}  /* A faixa Sem preços a 18 px das abas e do Resumo (eram 10 e 36) */
+.enc:not(:has(> #encBox:not([hidden]))){display:none}  /* vazia, ela contava mais um vão */
+/* A barra de abas da família, como a das Lojas */
+.catbar > .abas-wrap{flex:1 1 100%;min-width:0}
+.cat-note{background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 32%,transparent);border-radius:12px;padding:11px 13px;font-size:14px;font-weight:600;color:var(--warn)}
+/* Vazia, a linha do aviso não ocupa a linha da grade (eram 10 px a mais entre as abas e o Procurar) */
+.cat-note:empty{display:none}
+
+/* resumo */
+.summary{display:flex;flex-wrap:wrap;gap:12px}
+.summary > .fact{flex:1 1 10.5em}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:4px 10px;min-width:0}
+/* O ícone e o nome em cima, o número embaixo */
+.fact-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--accent-soft);color:var(--accent-text)}
+.fact-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fact .v,.fact .s{grid-column:1/-1}

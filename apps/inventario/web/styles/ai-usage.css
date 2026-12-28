@@ -1,0 +1,127 @@
+/* O Uso da IA. */
+.api-acoes > .btn.danger { border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+@media (min-width: 1000px) {
+  .api-acoes { display: flex; justify-content: flex-end; gap: 10px; }
+  .api-acoes > .btn { width: auto; min-width: 138px; padding: 0 18px; }
+}
+.vis-bar { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 12px; }
+.vis-bar li { display: grid; gap: 4px; min-width: 0; }
+.vis-b-l { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }
+.vis-b-l > span { overflow-wrap: anywhere; font-weight: 500; }
+.vis-b-l b { flex: none; font: 700 18px/1.1 var(--font-c); font-variant-numeric: tabular-nums; }
+.vis-bar small { color: var(--muted); font-size: 13.5px; }
+.vis-b-t { position: relative; display: block; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 8%, transparent); overflow: hidden; }
+.vis-b-t i { display: block; height: 100%; border-radius: 5px; background: var(--tag); min-width: 2px; }
+.vis-bar li.atrasado .vis-b-l b { color: var(--danger); }
+.vis-bar li.atrasado .vis-b-t i { background: var(--danger); }
+.vp-merc-bts { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+.vp-merc-bts > .btn { width: 100%; height: 48px; justify-content: center; font-size: 15px; }
+.uso-bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; padding: 0 4px; border: 0; border-radius: 4px; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.uso-bar i { display: block; width: 100%; max-width: 24px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--bar-muted); transition: background 0.15s; }
+.uso-bar[aria-pressed="true"] i { background: var(--tag-text); }
+.uso-bar:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.uso-cap { margin: 0; padding: 8px 0 10px; min-height: 1.5em; font-size: 14px; color: var(--muted); }
+.uso-cap b { color: var(--ink); font-weight: 600; }
+/* O Uso da IA como o do CorrerIA: cada parte com o título dela (Em 7 dias, Custo pelo CorrerIA) e o seu vão, o custo em quadros como os de cima e a
+   lista do mês em linhas, as notas iguais e os Últimos pedidos por último. Nenhuma lista de etiquetas encosta num parágrafo: o vão fica com o que
+   vem depois (o título, a nota, os Últimos pedidos) */
+.uso-sec { display: flex; align-items: center; gap: 8px; margin: 16px 0 8px; font-weight: 600; color: var(--ink); }
+.uso-sec .ic { flex: none; color: var(--tag-text); }
+/* O Agrupar por do custo (Uso da IA), num cartão como o alto das listas */
+.uso-agrupar { margin: 12px 0 4px; }
+/* O Outro das Parcelas (Nota fiscal › Lançar no GerencIA). O campo dos outros, na casa da grade ao lado do Outro, da altura dos botões, e o «18x de
+   R$ …» embaixo dele (numa casa estreita, em duas linhas) */
+.nfce-parc-n { display: grid; align-content: start; gap: 4px; min-width: 0; }
+/* o campo e o Outro com a altura dos botões, no alto da linha (o «18x de R$ …» embaixo não estica o Outro) */
+.pick-grid > .nfce-parc-n, .pick-grid:has(> .nfce-parc-n) > .pk[data-v="outro"] { align-self: start; }
+.nfce-parc-n .input { font-variant-numeric: tabular-nums; }
+.nfce-parc-n small { font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
+.uso-tile.din .v { font-size: 20px; line-height: 1.2; white-space: nowrap; }
+/* Num celular estreito (até 380 px), os três quadros um embaixo do outro: lado a lado, o «US$ 0,76» não cabia */
+@media (max-width: 380px) { .uso-tiles { grid-template-columns: minmax(0, 1fr); } }
+.uso-custo { list-style: none; margin: 0; padding: 0; }
+.uso-custo li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.uso-custo li .v { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.uso-custo li .t { grid-column: 1 / -1; font-size: 13px; }
+/* O cartão Uso da IA dos Gráficos, o do CorrerIA 1.152.2: os três quadros do Uso da IA (o nome e o número nunca cortados), os dois blocos meio a
+   meio (numa tela estreita, um embaixo do outro) e o Tokens por tipo sozinho embaixo, na largura do cartão; os nomes quebram em duas linhas, nunca
+   «…». Só na cor do tema: as barras e o Claude na cor do app, o Gemini mais claro e a IA não anotada na cor das linhas */
+.uso-ia-g .iag-ts { margin: 2px 0 16px; }
+.iag-graf > .iag-b { flex: 1 1 260px; min-width: 0; }
+.iag-graf > .iag-larga { flex-basis: 100%; }
+/* as linhas de uma lista nas mesmas colunas (subgrid): o nome com o que precisa (numa tela estreita, em duas linhas), as
+   barras do mesmo tamanho e o valor no fim; «NFC-e/NF-e» não quebra no hífen */
+ul.iag-barras { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(8em, max-content) minmax(40px, 1fr) auto; gap: 8px 10px; }
+.iag-bar { display: block; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 8%, transparent); overflow: hidden; }
+.iag-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--tag); }
+.iag-div > i, ul.iag-leg i { background: var(--tag); }
+.iag-div > i.iag-gem, ul.iag-leg i.iag-gem { background: color-mix(in srgb, var(--tag) 40%, var(--surface)); }
+.iag-div > i.iag-gpt, ul.iag-leg i.iag-gpt { background: color-mix(in srgb, var(--tag) 45%, var(--ink)); }
+.iag-div > i.iag-o, ul.iag-leg i.iag-o { background: var(--line-2); }
+ul.iag-leg { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+.uso-nota { margin: 10px 0 0; max-width: 64ch; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.uso-nota + .uso-nota { margin-top: 4px; }
+.uso-nota a { color: var(--ink-2); }
+/* Os Últimos pedidos no fim do cartão, iguais aos do CorrerIA (o .uso-ult de lá): a seta (gira ao abrir) e o relógio na cor do app */
+.uso-ult { margin: 10px 0 0; }
+:is(.uso-ult, .uso-onde) summary { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; color: var(--tag-text); font-weight: 600; cursor: pointer; list-style: none; }
+:is(.uso-ult, .uso-onde) summary .ic { transition: transform 0.15s; }
+:is(.uso-ult, .uso-onde)[open] summary > .ic:first-child { transform: rotate(90deg); }
+.uso-ult ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.uso-ult li { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.uso-ult li .r-erro { color: var(--danger); font-weight: 600; }
+.uso-ult li .t { flex-basis: 100%; font-size: 13px; }
+/* O que a IA ou o Home Assistant disse quando falhou (o texto técnico, que não vai para as janelas) */
+.uso-ult li .uso-motivo { flex-basis: 100%; font-size: 13px; line-height: 1.35; color: var(--danger); overflow-wrap: anywhere; }
+#p-correria .help { margin: 10px 0 0; max-width: 64ch; font-size: 14px; line-height: 1.5; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .uso-bar i, :is(.uso-ult, .uso-onde) summary .ic { transition: none; } }
+
+/* ---------- etiquetas (o motivo do app) */
+.mt {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px 0 6px; flex: none;
+  border: 1.5px solid var(--ink-2); border-radius: 4px; color: var(--ink);
+  font: 600 14px/1 var(--font-c); letter-spacing: 0.03em; white-space: nowrap; background: var(--surface);
+}
+.mt::before { content: ""; width: 5px; height: 5px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0.55; }
+.mt.lg { height: 34px; padding: 0 12px 0 9px; font-size: 19px; gap: 8px; border-width: 2px; }
+.mt.lg::before { width: 7px; height: 7px; border-width: 2px; }
+.mt.soft { border-color: var(--line-2); color: var(--ink-2); font-size: 13px; height: 22px; }
+.mt.y { background: var(--tag); border-color: var(--tag-edge); color: var(--tag-ink); }
+
+/* etiqueta grande da página inicial */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 18px 0 0; } /* a auditoria UX de 9/12: 18 px até o cartão seguinte (eram 26) */
+/* No computador, o Procurar e o Fechar tudo numa linha inteira em cima; embaixo, a etiqueta e o Resumo lado a lado, com a mesma altura (com menos de
+   1180 px, um embaixo do outro) */
+@media (min-width: 860px) {
+  .hero > .home-busca { order: -1; grid-column: 1 / -1; }
+  .hero:has(> .home-busca) { padding-top: 14px; }
+}
+@media (min-width: 1180px) {
+  .hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: 40px; }
+  .hero > .fechada { align-self: start; }
+  .hero > .welcome-text { align-self: center; }
+}
+.tagwrap { position: relative; display: grid; padding: 34px 0 6px 6px; }
+.tag {
+  position: relative; display: grid; grid-template-columns: 58px 1fr; min-height: 196px; width: 100%;
+  background: var(--tag); color: var(--tag-ink);
+  clip-path: polygon(30px 0, 100% 0, 100% 100%, 30px 100%, 0 calc(100% - 30px), 0 30px);
+  -webkit-mask: radial-gradient(circle at 30px 50%, transparent 10.5px, #000 11px);
+  mask: radial-gradient(circle at 30px 50%, transparent 10.5px, #000 11px);
+  transform-origin: 30px 50%;
+  transform: rotate(-1.6deg);
+}
+.tag::before { /* ilhós */
+  content: ""; position: absolute; left: 30px; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+  border-radius: 50%; border: 6px solid var(--tag-ring); box-shadow: inset 0 0 0 1px var(--tag-edge), 0 0 0 1px var(--tag-edge);
+}
+.tag::after { /* picote */
+  content: ""; position: absolute; left: 58px; top: 14px; bottom: 14px; border-left: 2px dashed rgba(29, 33, 37, 0.28);
+}
+.tag-body { grid-column: 2; padding: 22px 26px 22px 22px; display: flex; flex-direction: column; justify-content: center; min-width: 0; container-type: inline-size; }
+.tag-label, .tag-value, .tag-sub { color: var(--tag-ink); }
+.tag-label { margin: 0; font: 600 16px/1.2 var(--font); }
+/* O valor inteiro em qualquer largura (o --n: quantos caracteres ele tem; em 320 px, o de um milhão passava da etiqueta) */
+.tag-value { --alto: 76px; --cabe: calc(100cqi / (var(--n, 5) * 0.37 + 0.52)); margin: 2px 0 0; font: 700 min(clamp(48px, 13vw, var(--alto)), var(--cabe))/0.95 var(--font-c); letter-spacing: -0.01em; white-space: nowrap; }
+@media (min-width: 1180px) { .hero .tag-value { --alto: 112px; } }
+.tag-value .cur { font-size: 0.42em; font-weight: 600; margin-right: 0.18em; vertical-align: 0.82em; letter-spacing: 0; }

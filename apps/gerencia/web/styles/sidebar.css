@@ -1,0 +1,223 @@
+/* A barra lateral e o computador. */
+/* ---------- computador (1000 px ou mais), como no ResolvIA, no CronologIA e no InventarIA:
+   barra lateral no lugar das abas de baixo, ações no alto à direita, seções na página (sem cartões)
+   com título grande e ícone, os números ao lado do placar, dois grupos lado a lado e as janelas no meio.
+   No celular e no tablet nada muda: os invólucros abaixo somem (display: contents). */
+#lado, .top-acts { display: none; }
+.ini-g, .ini-lado, .ini-cards, .ini-c, .cx-duas, .cx-lado, .cx-lista, .inv-lista, .inv-grupos, .cx-itens, .cx-it { display: contents; }
+.comps { margin-top: 8px; }
+
+.side-brand { font: 700 25px/1 var(--font-d); padding: 4px 10px 18px; color: var(--text); }
+.side-brand span { color: var(--accent-text); }
+/* O ícone e o nome são o botão que leva ao Agora */
+button.marca { text-align: left; -webkit-tap-highlight-color: transparent; }
+button.side-brand.marca { display: block; width: 100%; }
+.side-nav, .side-lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; } /* Um nome comprido não empurra os valores de todos */
+.side-link, .side-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 8px 10px;
+  border-radius: 10px; text-align: left; color: var(--text); font-weight: 500;
+}
+.side-link .ic { width: 20px; height: 20px; color: var(--muted); }
+.side-link:hover, .side-item:hover { background: var(--card-2); }
+.side-link[aria-current="page"], .side-item[aria-current="page"] { background: var(--card); box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
+.side-link[aria-current="page"] .ic { color: var(--accent-text); }
+.side-link kbd { margin-left: auto; font: 500 12px/1 var(--font); color: var(--muted); border: 1px solid var(--line-2); border-radius: 5px; padding: 3px 6px; }
+.side-h { display: flex; align-items: baseline; justify-content: space-between; padding: 22px 10px 8px; }
+.side-h span { font: 600 17px/1.2 var(--font-d); color: var(--text); }
+.side-h small { font-size: 13px; color: var(--muted); }
+.side-item { min-height: 38px; padding: 5px 10px; font-weight: 400; }
+.side-tile {
+  width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex: none;
+  background: color-mix(in srgb, var(--c) 22%, transparent); color: var(--c); font: 700 14px/1 var(--font-d);
+}
+.side-tile.terc { --c: var(--terc); }
+.sl-nome { flex: 1; min-width: 0; line-height: 1.25; overflow-wrap: break-word; }  /* O nome inteiro; o comprido passa para a linha de baixo */
+.sl-num { flex: none; font: 500 15px/1 var(--font-d); color: var(--muted); font-variant-numeric: tabular-nums; }
+.side-foot { margin: auto 0 0; padding: 18px 10px 0; font-size: 13px; color: var(--muted); }
+/* O nome do app e o botão que recolhe a barra do lado. Recolhida (.lado-curto, só no computador), ficam os ícones, com o nome da tela na dica, e o
+   número no canto do ícone; as listas, o Procurar e a versão voltam com a barra aberta */
+.side-alto { display: flex; align-items: center; gap: 4px; padding-bottom: 8px; }
+.side-alto > .side-brand { flex: 1; min-width: 0; padding: 4px 10px; }
+.side-dobra { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; color: var(--muted); }
+.side-dobra .ic { width: 20px; height: 20px; }
+@media (min-width: 1000px) {
+  .lado-curto #lado { padding-left: 14px; padding-right: 13px; }
+  .lado-curto .side-alto { flex-direction: column; }
+  .lado-curto .side-link { position: relative; justify-content: center; padding: 8px 0; }
+  .lado-curto .side-link > span:not(.side-badge) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+@media (min-width: 1000px) {
+  #lado {
+    display: flex; flex-direction: column; gap: 2px; position: fixed; inset: 0 auto 0 0; z-index: 30; width: var(--side-w);
+    padding: 22px 14px 18px; overflow-y: auto; border-right: 1px solid var(--line); background: var(--bg);
+  }
+  /* A tela na largura toda, como a Conversa do CorrerIA */
+  #app { max-width: none; padding: 28px 40px 72px; }
+
+  /* cabeçalho: o nome do app fica na barra lateral ("Olá, Davi" continua); as ações no alto à direita */
+  .eyebrow .brand, .eyebrow .eb-sep { display: none; }
+  /* O Olá e o título numa coluna, do tamanho deles; os botões no resto, à direita. Sem lugar para os nomes (a tela estreita, o zoom), os botões
+     ficam só com o ícone; sem lugar nem assim, vão para a linha de baixo. Nunca por cima do título. */
+  /* os botões ficam com o lugar deles só com o ícone (280 px): um título comprido quebra a linha */
+  .cab { display: grid; grid-template-columns: minmax(0, max-content) minmax(280px, 1fr); column-gap: 20px; align-items: start; }
+  .cab-topo { grid-column: 1; grid-row: 1; min-height: 18px; }
+  .cab-linha { grid-column: 1; grid-row: 2; }
+  .cab > .uplink { grid-column: 1; grid-row: 2; justify-self: start; }
+  .cab > .uplink + .cab-linha { grid-row: 3; }
+  .cab:has(> .uplink) > .top-acts { grid-row: 1 / span 3; }
+  .cab-topo > .mic-top, .cab-linha > .icbtn { display: none; }
+  .cab h1 { margin-top: 8px; }
+  .top-acts { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; min-width: 0; container-type: inline-size; }
+  .top-acts .btn { min-height: 40px; padding: 0 16px; border-radius: 10px; }
+  .top-acts .btn:not(.pri):not(.nova) { background: transparent; }
+  .top-acts .mic-top { margin: 0; width: 40px; height: 40px; }
+  /* O Conversar e o Falar com o nome */
+  .top-acts .mic-top { display: inline-flex; align-items: center; gap: 8px; width: auto; height: 44px; padding: 0 16px 0 12px; border-radius: 10px; font-size: 14px; font-weight: 600; }
+  .top-acts .mic-top .top-lbl, .top-acts .btn .top-lbl { display: inline; }
+  @container (max-width: 560px) {
+    .top-acts .mic-top .top-lbl, .top-acts .btn[data-a="ia"] .top-lbl { display: none; }
+    .top-acts .mic-top { width: 44px; padding: 0; justify-content: center; border-radius: 50%; }
+    .top-acts .btn[data-a="ia"] { width: 44px; min-height: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 50%; }
+  }
+  /* a Conversa na lateral direita, da altura da tela */
+  .folha.folha-chat { left: auto; right: 0; top: 0; bottom: 0; width: 440px; max-width: 440px; height: auto !important; max-height: none; margin: 0; border-radius: 0; border-left: 1px solid var(--line); transform: translateX(32px); }
+  .folha.folha-chat.on { transform: none; }
+  .veu.chat-veu { background: rgba(0, 0, 0, .12); backdrop-filter: none; }
+  .top-acts .icbtn { width: 40px; height: 40px; }
+  .sync { margin: 12px 0 28px; }
+
+  /* No computador também, cada seção é um cartão (antes, as seções ficavam soltas na página) */
+  .stat-duo { margin: 0 0 16px; }
+
+  /* Início: o placar com os números ao lado e, abaixo, dois grupos lado a lado */
+  /* O placar e os destaques; embaixo, os cartões em linhas de dois, os dois de uma linha com a altura do maior (um fechado fica só com o título); os
+     Avisos na largura toda, em duas colunas, com a linha fina em pé entre elas. Ao lado do placar, o Procurar e o Resumo embaixo dele (o .ini-lado,
+     como o hero-side do InventarIA); os cartões de baixo na Ordem dos cartões, na .ini-cards: o gradeAgora põe a .ini-larga no que fica sozinho numa
+     linha e nos Avisos. As colunas de baixo têm o mesmo vão das de cima. 1.192.0 (PADROES.md, «Tela grande»: os dois de uma linha com a altura do
+     maior; 18 px entre os cartões): o Procurar numa linha inteira, ainda acima do Resumo; embaixo dele, o placar com a altura do Resumo, o número no
+     meio e as plaquinhas maiores (antes, solto no meio de um vazio); sem o Resumo ao lado (só o caixa, ou com algo escrito no Procurar), o placar na
+     largura toda, com os três valores ao lado do número */
+  .ini-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; margin-bottom: 18px; }
+  .ini-lado { display: contents; }
+  .ini-lado > .busca-linha { grid-column: 1 / -1; grid-row: 1; margin: 0; }
+  .ini-lado > .card { min-width: 0; margin: 0; }
+  .ini-lado > .card.fechada { align-self: start; }
+  .ini-g > .placar { display: flex; flex-direction: column; margin: 0; }
+  .ini-g > .placar > .placar-num { margin: auto 0; }
+  .ini-g:has(> .ini-lado > .card:not(.fechada)) .flap:not(.ponto) { height: min(190px, calc(100cqw / var(--n) * 2)); font-size: min(140px, calc(100cqw / var(--n) * 1.5)); font-variant-numeric: tabular-nums; }
+  .ini-g:not(:has(> .ini-lado > .card)) > .placar { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: center; }
+  .ini-g:not(:has(> .ini-lado > .card)) > .placar > .placar-cab { grid-column: 1 / -1; }
+  .ini-g:not(:has(> .ini-lado > .card)) > .placar > .placar-cols { margin: 0; border-top: 0; }
+  .ini-g:not(:has(> .ini-lado > .card)) > .placar > .placar-num { max-width: 560px; }
+  .ini-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; align-items: stretch; }
+  .ini-c { display: flex; flex-direction: column; min-width: 0; }
+  .ini-c > .card { flex: 1 1 auto; }
+  .ini-c.ini-larga { grid-column: 1 / -1; }
+  .ini-c:has(> .card.fechada) { align-self: start; }
+  .ini-c > .card.avisos:not(.fechada):has(> .op ~ .op) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+  .ini-c > .card.avisos > .rot { grid-column: 1 / -1; }
+  .ini-c > .card.avisos:has(> .op ~ .op) > .op:nth-child(even):not(:last-child) { border-right: 1px solid var(--line); }
+  .hl-row { padding: 10px 6px; }
+  .hl-card .hl-row { padding: 10px 18px; }
+  .hl-n { font-size: 21px; }
+
+  /* O mês, o Entrou/Saiu/Sobrou e o saldo ficam logo abaixo do Filtros e Agrupar por (acima da lista), na largura toda e em uma linha só quando há
+     espaço */
+  .cx-duas { display: block; }
+  .cx-lista { display: block; min-width: 0; }
+  .cx-lista > .chips:first-child { margin-bottom: 4px; }
+  .lanc { background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; margin: 0; padding: 11px 8px; }
+  .lanc.fatura, .lanc.fatura.aberta { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; margin: 0; }
+  .fatura-itens { border: 0; border-left: 3px solid var(--line-2); border-radius: 0; margin: 0 0 0 26px; padding: 0 0 0 10px; }
+  .comps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+  .comps > .comp:nth-last-child(2):nth-child(odd) { border-bottom: 0; }  /* Nenhuma linha embaixo da última de cada coluna */
+
+  /* Investimentos: em duas colunas */
+  .inv-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .inv-lista .inv { margin: 0; }
+  .inv-lista .inv-c { margin: 0; display: flex; flex-direction: column; }
+  .inv-lista .inv-c > .inv { flex: 1; }
+  /* Os grupos da Carteira lado a lado (o aberto, com os investimentos numa coluna); um grupo só, na largura toda. E
+     as linhas de cada grupo do Caixa em duas colunas, com a linha fina em pé entre elas */
+  .inv-grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; align-items: start; }
+  .inv-grupos.um { display: block; }
+  .inv-grupos:not(.um) .inv-lista { grid-template-columns: minmax(0, 1fr); }
+  .inv-grupos > .cx-grupo:nth-child(2) > .cx-grupo-h { margin-top: 0; }
+  @media (min-width: 1200px) {  /* Abaixo disso, uma coluna só (em duas, sobravam 96 px para o nome) */
+    .cx-itens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+    .cx-it { display: block; min-width: 0; border-bottom: 1px solid var(--line); }
+    .cx-it:nth-child(odd) { padding-right: 16px; box-shadow: inset -1px 0 var(--line); }
+    .cx-it:nth-child(even) { padding-left: 16px; }
+    .cx-it:nth-child(odd):last-child { box-shadow: none; }
+    .cx-it > .lanc, .cx-it > .lanc.fatura { border-bottom: 0; }
+  }
+
+  /* as janelas viram uma janela no meio da tela */
+  .folha {
+    left: var(--side-w); right: 0; top: 0; bottom: 0; height: fit-content; max-height: 86vh; margin: auto; width: calc(100% - var(--side-w) - 64px);
+    border-radius: 24px; opacity: 0; transform: translateY(14px) scale(.98); transition: opacity .18s, transform .22s cubic-bezier(.2, .8, .2, 1);
+  }
+  .folha.on { opacity: 1; transform: none; }
+  /* A janela de adicionar e de editar com o dobro da largura (até 1280 px) */
+  .folha.larga { max-width: 1280px; }
+  .folha-pe { padding-bottom: 14px; }
+  #toast { left: calc(50% + var(--side-w) / 2); bottom: 24px; }
+  html:not([data-janela]) #folhas:has(> .folha.on) ~ #toast { top: auto; bottom: 12px; }
+  html:not([data-janela]) #folhas:has(> .folha.on) ~ #toast.com-acao { padding-block: 5px; }
+}
+/* no tema claro, a letra do banco na barra lateral fica mais escura para ler bem */
+:root[data-theme="light"] .side-tile { color: color-mix(in srgb, var(--c) 55%, #000); background: color-mix(in srgb, var(--c) 26%, transparent); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .side-tile { color: color-mix(in srgb, var(--c) 55%, #000); background: color-mix(in srgb, var(--c) 26%, transparent); }
+}
+
+/* ---------- telas grandes (monitor Full HD, 2K, 4K): mais largo e tudo maior, para aproveitar a tela.
+   O zoom no html aumenta letras, plaquinhas e gráficos na mesma proporção; o --z corrige o que usa altura da tela. */
+:root { --z: 1; }
+@media (min-width: 1000px) {
+  /* no computador as plaquinhas podem crescer até ocupar o placar */
+  .flap { max-width: 116px; height: min(150px, calc(100cqw / var(--n) * 1.5)); font-size: min(116px, calc(100cqw / var(--n) * 1.18)); }
+}
+@media (min-width: 1500px) {
+  .inv-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .inv-grupos:not(.um) .inv-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }  
+}
+@media (min-width: 1900px) { :root { --z: 1.15; } }
+@media (min-width: 2300px) { :root { --z: 1.35; } }
+@media (min-width: 2800px) { :root { --z: 1.6; } }
+@media (min-width: 3300px) { :root { --z: 1.85; } }
+@media (min-width: 1900px) {
+  html { zoom: var(--z); }
+  .folha { max-height: calc(86vh / var(--z)); }
+  .mais-painel.abas { min-height: 0; }
+}
+
+/* Bens no InventarIA: a perda por ano de cada categoria, e as linhas da janela Bens da casa */
+.bens-taxas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24em), 1fr)); gap: 18px 24px; margin: 8px 0 0; }  /* 18 px entre as opções, sem a linha */
+.bens-tx { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.bens-partes > .bens-tx { padding: 6px 0; border-bottom: 1px solid var(--line); }
+/* Perde ou Valoriza, e a % por ano: os dois botões do mesmo tamanho, à direita */
+.bens-ctl { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.seg.tx-dir { margin: 0; gap: 6px; }
+.seg.tx-dir button { flex: 1 1 0; width: 84px; padding: 9px 6px; font-size: 14px; }
+.bens-tx > span:first-child { min-width: 0; }
+.bens-tx small { display: block; color: var(--muted); font-size: 13px; }
+.pref.mini { width: 88px; flex: none; padding: 0 10px; min-height: 42px; }
+.pref.mini input { width: 100%; text-align: right; padding: 8px 4px; font-size: 16px; }
+.bens-l { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.bens-l span { min-width: 0; }
+.bens-l small { display: block; color: var(--muted); font-size: 13px; }
+.bens-l > b { font: 600 17px var(--font-d); white-space: nowrap; }
+
+.bens-partes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17em), 1fr)); gap: 0 16px; margin: 4px 0 10px; }
+.pref.mini.larga { width: 132px; }
+.pref.mini.larga > span { font-size: 13px; }
+input[readonly] { opacity: .8; }
+
+/* os bens do InventarIA na Carteira: só leitura, com a borda tracejada */
+.inv.inv-ro { border-style: dashed; background: color-mix(in srgb, var(--c4) 5%, var(--card)); }
+.bens-evo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; }
+.bens-evo div { background: var(--card-2); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.bens-evo span { display: block; color: var(--muted); font-size: 13px; }
+.bens-evo b { display: block; font: 600 17px/1.2 var(--font-d); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

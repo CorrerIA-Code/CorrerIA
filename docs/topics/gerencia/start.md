@@ -1,0 +1,25 @@
+# GerencIA
+
+Seu dinheiro num lugar só: o caixa do dia a dia (o que entra, o que sai, fixos, parcelas e faturas de cartão) e os investimentos (quanto você tem, onde está, de quem é e quanto vai ter daqui a alguns anos).
+
+## Instalar
+
+O GerencIA funciona no Home Assistant ou sem ele, no site da casa (veja **No site próprio**). No Home Assistant:
+
+1. Abra **Configurações > Aplicativos > Loja de aplicativos**, toque no menu **⋮ > Repositórios** e cole `https://github.com/CorrerIA-Code/CorrerIA`.
+2. Abra **GerencIA**, toque em **Instalar**, depois em **Iniciar**, e ligue **Mostrar na barra lateral**.
+
+Quem já entrou no Home Assistant, ou no site, usa direto, sem outra senha.
+
+Na primeira vez, o Agora mostra **Vamos começar**: cadastrar o salário e os gastos fixos, um investimento, ler uma fatura ou um print com IA, importar um backup ou **ver com dados de exemplo** (depois, **Apagar exemplo** tira tudo). O que vai além do básico começa desligado e se liga em **Mais › Configurações**.
+
+### As telas
+
+A barra de baixo tem **Agora**, **Caixa**, **Adicionar**, **Invest** e **Mais**. No celular, arrastar para o lado troca de aba. O **Mais** tem os **Bancos**, os **Fixos**, as **Categorias**, os **Índices e oportunidades**, os **Benefícios**, os **Gráficos**, o **Relatório** e as **Configurações**, com as abas **Integrações**, **Dados**, **Aparência** e **Opções**.
+
+- O **olho** no alto esconde os valores; cada aparelho lembra.
+- O que está encerrado, vencido ou ignorado fica numa seção fechada no fim da lista, com quantos são: **Nunca considerar**, **Ignorados**, **Pagamentos desconsiderados**, **Encerrados**.
+
+### No computador
+
+Com a tela larga (1000 pixels ou mais), as abas de baixo viram uma **barra lateral**, com as telas, os **bancos** e as **pessoas** com dinheiro aqui; cada um abre a Carteira já filtrada. No alto, à direita, ficam a **Conversa**, o **Falar**, o olho e o **Adicionar**. Os cartões e as listas ficam em duas colunas; num monitor grande, a Carteira fica em três.

@@ -1,0 +1,137 @@
+# Mudanças
+
+## 1.246.0
+
+- **Chaves e contas da casa**: só quem administra troca, conecta ou apaga. As outras pessoas continuam vendo o que está ligado e usando.
+- **Segurança**: os programas que vêm junto do app foram atualizados, com as correções mais novas.
+
+## 1.245.5
+
+- **O manual e a página do InventarIA no GitHub** agora dizem como usar com o Home Assistant e sem ele, no site da casa.
+- **Conversa**: a IA não diz mais que o app fica dentro do Home Assistant, porque ele também funciona sem.
+
+## 1.245.4
+
+- **A atualização pelo Home Assistant** volta a funcionar. O endereço dos apps na internet mudou, e a versão nova já baixa do endereço certo.
+
+## 1.245.3
+
+- **Preço com ponto e sem vírgula**: «1.234» vale mil duzentos e trinta e quatro no preço de mercado e no gasto que vai ao GerencIA. Virava R$ 1,23.
+- **Nota fiscal**: a chave de uma nota não passa mais para a seguinte. Fechar a janela enquanto o Chrome virtual abria também não deixa mais a nota aberta nele.
+- **Link de um aviso, de uma etiqueta ou da Conversa**: com o app demorando a abrir, o link espera e abre o lugar certo.
+- **Nova tarefa e compromisso**: quando o ResolvIA ou o CronologIA não responde, a janela daqui abre e fica aberta.
+- **Pôr à venda**: se a busca do preço de mercado cai, o **Buscar preço de mercado** volta para você tentar de novo.
+- **Editar cômodo**: apagar uma foto não troca mais a foto da capa.
+- **Selecionar um texto numa janela** e soltar o dedo ou o mouse fora dela não fecha mais a janela, nos navegadores mais antigos.
+
+## 1.245.2
+
+- **Apps do celular no site próprio, sem o Home Assistant**: quem conta os apps usados é o aplicativo CorrerIA do Android. A tela diz como ligar.
+- **Segurança**: um pedido montado para enganar o app não passa mais no nome de outra pessoa.
+- **No site próprio**, os avisos de falta de conexão, de microfone bloqueado e de disco cheio, e a aba Dados, falam do site e do computador dele.
+
+## 1.245.1
+
+- **No site próprio, quem não recebe os avisos** lê como ligar: em **A sua conta**, no próprio aparelho.
+- **Sem permissão para a câmera**, o site diz para liberar no navegador.
+
+## 1.245.0
+
+- **Os dados agora ficam num banco de dados** (SQLite). Na primeira vez que o app abre, ele passa tudo sozinho, confere e guarda os arquivos de antes. Se algo não bater, ele continua com os arquivos de antes e avisa na aba **Dados**.
+- **Baixar banco**, em **Configurações › Dados › Exportar**: uma cópia para consultar num programa de banco de dados, com os itens, os bens, os consumíveis, os vendidos e os cômodos. As fotos e as chaves não vão junto. Só para quem administra.
+- **Para voltar a uma versão anterior do app**: antes, toque em **Baixar ZIP**. Depois, na versão antiga, use o **Importar** com esse arquivo.
+
+## 1.244.0
+
+- **ChatGPT pelo CorrerIA**: escolha o ChatGPT em **Configurações › Integrações** para conversar, ler fotos e PDFs, pesquisar na internet, achar o manual e o recall e passar a fala para texto. A chave da OpenAI fica só no CorrerIA, com **Dividir com os outros apps** ligada lá.
+- **Custo por IA** nos Gráficos: a parte de cada uma no custo do mês, agora com o ChatGPT.
+
+## 1.243.0
+
+- **O site sem o Home Assistant**: as Configurações mostram só o que funciona nele, com os passos para ligar a IA e a fala.
+- **Quem acabou de ser cadastrado** abre o app na hora.
+
+## 1.242.0
+
+- **Lista de apps no site próprio**: quem abre a casa pelo site do CorrerIA troca de app no pé da barra lateral ou, no celular, tocando no nome do app no alto da
+  tela. Dentro do Home Assistant, nada muda.
+- Na **Conversa**, em telas bem estreitas, o título aparece inteiro ao lado do Nova conversa.
+- **Listas muito compridas**: a tela só confere os botões que estão perto do que você vê, e uma lista com milhares de linhas não trava mais.
+
+## 1.241.0
+
+- **«Como faço para…?»**: na **Conversa**, pergunte do seu jeito, como «como faço para dividir um cômodo em zonas?». A resposta vem curta, tirada do manual do InventarIA, com o botão **Abrir**, que leva à tela certa e mostra o lugar.
+- Se a função está desligada, a resposta diz onde se liga. Se o manual não fala disso, ela diz que não achou.
+- Precisa do **Usar IA** ligado. Vale também na Conversa do CorrerIA 1.190.0.
+
+## 1.240.0
+
+- **Separar por categoria**: ao lançar o gasto de uma nota fiscal no GerencIA, os produtos vêm juntos por categoria, com o total de cada uma:
+  Mercado, Pets, Casa. Cada categoria vira um lançamento, todos da mesma compra.
+- Toque numa categoria para ver os produtos. Dá para trocar um produto ou todos de uma vez. Na próxima nota, o app lembra o que você escolheu.
+- O desconto e os centavos ficam na maior: a soma é sempre o que você pagou.
+- **Desfazer o gasto**, no fim, tira do GerencIA todas as partes.
+- Se o GerencIA não responder, lance de novo: o gasto não entra repetido.
+- Começa desligado: ligue em **Mais › Configurações › Integrações › GerencIA › Separar por categoria**. Precisa do GerencIA 1.223.0.
+- Em **O que ele usa**, o Apagar da janela **Editar peça** ficou vermelho e pequeno, à esquerda do Salvar, como nas outras janelas.
+
+## 1.239.0
+
+- **O que ele usa**: na ficha de um item da casa, guarde o filtro, o refil ou o saco que ele troca, com o código e de quanto em quanto tempo.
+- **Procurar** acha as peças pela marca e pelo modelo, com a página de onde cada uma saiu. Compare o código com o da peça velha e guarde só a certa.
+- O carrinho de cada peça põe na lista de compras do EconomIA, com o código no nome. O mesmo botão tira.
+- Também dá para escrever à mão, em **Nova peça**, sem IA. A busca do app acha o item pelo código da peça.
+- Pelo CorrerIA, peça «qual é o filtro da geladeira?» ou «põe o saco do aspirador na lista».
+- Começa desligado: ligue em **Mais › Configurações › Opções › O que ele usa**. Para procurar na internet, precisa do **Manual e recall** ligado.
+
+## 1.238.0
+
+- **Quem abre este app**: em **Mais › Configurações › Opções**, quem administra o Home Assistant escolhe quem da casa abre o InventarIA:
+  **Todos da casa** ou **Só alguns**.
+- Quem não pode abrir vê só um aviso, sem nenhum dado. Quem administra sempre abre.
+- Nada muda até você escolher: o InventarIA continua só para quem administra.
+- Quando você libera alguém, o nome InventarIA aparece no menu do Home Assistant da casa toda.
+- Um botão que leva ao MemorIA, ao CronologIA ou ao ResolvIA só aparece para quem abre esse app.
+
+## 1.237.0
+
+- **A nota no e-mail**: num item sem nota, o botão **Procurar no e-mail**, nos **Anexos** da ficha, acha a nota no seu Gmail. Toque no e-mail da
+  compra: o PDF vai para os Anexos, e você confere o valor, a data e a loja antes de gravar.
+- Achou pouco? Troque o que procurar, pela loja ou pela marca. Sem a nota em arquivo, ficam o valor, a data e a loja que o e-mail diz.
+- Pelo CorrerIA, peça «ache a nota da geladeira no meu e-mail».
+- Começa desligado: ligue em **Mais › Configurações › Integrações › CorrerIA**. Precisa dos Anexos ligados e do Gmail ligado no CorrerIA 1.186.0.
+
+## 1.236.0
+
+- **Vendeu? O resto vai junto**: ao marcar um item como **Vendido**, a janela mostra o que era dele nos outros apps: a manutenção e o carro
+  do CronologIA, o seguro e os outros fixos do GerencIA, as tarefas do ResolvIA. Escolha o que parar; nada vem marcado.
+- O **Desfazer** da venda traz tudo de volta nos outros apps também.
+- A janela lembra o que fazer antes de entregar: comunicar a venda do carro no Detran, sair das contas do aparelho.
+- Em **Vendas › Vendidos**, **Parar o resto** faz o mesmo depois, até 30 dias da venda.
+- Começa desligado: ligue em **Mais › Configurações › Integrações › CorrerIA**. Precisa do CorrerIA 1.185.0.
+
+## 1.235.0
+
+- **Garantia do cartão**: alguns cartões de crédito aumentam a garantia do que você compra neles. A ficha mostra, por exemplo, «Garantia até 10/03/2028, com a do cartão».
+- Essa garantia só vale com o **bilhete** emitido antes do defeito. O **Agora** lembra dos que faltam; depois de emitir, toque em **Já emiti o bilhete**.
+- Os botões **Bilhete**, **Nota** e **Fatura** guardam os três arquivos juntos, nos **Anexos** do item.
+- Para usar: no GerencIA 1.218.0, cadastre o benefício **Garantia estendida** do cartão. Aqui, ligue a **Garantia do cartão** em Mais › Configurações › Integrações › GerencIA e escolha o cartão no **Editar** do item. A nota fiscal paga nesse cartão já preenche.
+- A regra muda com o banco e o tipo de cartão: quem confirma é o banco.
+
+## 1.234.0
+
+- **Consertar ou trocar?** na ficha do item: digite o preço do conserto e veja, lado a lado, quanto o item vale usado, quanto custa um novo, a idade, a garantia e o que já foi gasto em consertos. O app dá um palpite, com o motivo.
+- O preço de um novo vem da pesquisa do **Preço de mercado**, só quando você toca em **Pesquisar o preço de um novo**.
+- **O carro na ficha**: com o CronologIA 1.251.0, a ficha do carro mostra os quilômetros e as próximas manutenções. O nome do carro tem de ser o mesmo nos dois apps.
+
+## 1.233.0
+
+- **Consertos** na ficha do item: quem consertou, quando, quanto cobrou e até quando vai a garantia do serviço, com um botão para chamar no WhatsApp.
+- Vem do ResolvIA 2.192.0: ligue **Quem consertou** lá, em Mais › Configurações › Opções › Quem faz.
+
+## 1.232.0
+
+- **Gasto de luz**: a ficha mostra quanto o item gasta por mês, como «R$ 61 por mês · 57 kWh». Serve para o que tem um medidor no Home Assistant, como uma tomada que mede o consumo.
+- O gráfico **Gasto de luz**, em Mais › Gráficos, põe os itens em ordem, do que mais gasta para o que menos.
+- Se o medidor é de outro aparelho, escolha em **Medidor de luz**, no Editar do item.
+- Para ligar: Mais › Configurações › Integrações › Aparelhos do Home Assistant › **Gasto de luz**. O preço do kWh vem do GerencIA; sem ele, aparecem só os kWh.

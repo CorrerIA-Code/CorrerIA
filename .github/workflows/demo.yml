@@ -1,0 +1,90 @@
+# A demonstração: os 8 apps em páginas prontas, com uma casa inventada (site/demo). Monta, confere num Chromium e publica na página do GitHub e
+# na release «demonstracao», de onde a imagem do site (o demo e 1234) e o aplicativo do Android pegam a mesma pasta.
+name: Demonstração
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/demo/**", "site/app/www/**", ".github/workflows/demo.yml"]
+  schedule:
+    - cron: "20 7 * * 1" # toda segunda, com as versões novas dos apps
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo
+  cancel-in-progress: true
+
+jobs:
+  montar:
+    name: Montar e conferir
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          browser: true
+      - name: Montar
+        run: python site/demo/montar.py pagina
+      - name: Conferir
+        run: |
+          mkdir -p fotos
+          for a in correria cronologia resolvia memoria gerencia inventario economia odisseia; do
+            python site/demo/conferir.py pagina --app "$a" --fotos fotos & P="$P $!"
+          done
+          for p in $P; do wait "$p"; done
+      - run: tar -czf demonstracao.tar.gz -C pagina .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demonstracao
+          path: demonstracao.tar.gz
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fotos-da-demonstracao
+          path: fotos
+          retention-days: 7
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: pagina
+
+  guardar:
+    name: Guardar para o site e o aplicativo
+    needs: montar
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: demonstracao
+      - name: A release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view demonstracao >/dev/null 2>&1 || gh release create demonstracao --title "Demonstração" --latest=false \
+            --notes "Os 8 apps em páginas prontas, com uma casa inventada. Feita pela ação Demonstração."
+          gh release upload demonstracao demonstracao.tar.gz --clobber
+
+  pagina:
+    name: Pôr no ar
+    needs: montar
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.no-ar.outputs.page_url }}
+    steps:
+      - id: no-ar
+        uses: actions/deploy-pages@v4

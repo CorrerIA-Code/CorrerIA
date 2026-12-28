@@ -1,0 +1,125 @@
+/* Os Gráficos. */
+/* ---------- gráficos */
+.graf-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 18px 14px 14px; margin-bottom: 16px; }
+.stat-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto; gap: 0 10px; margin: 0 0 14px; }
+/* rótulo, valor e nota em linhas comuns às duas colunas: um rótulo que quebra em duas linhas não desce o valor do lado.
+   As colunas não crescem com o número: um valor comprido diminui a letra (ajustarTextos) em vez de invadir o vizinho */
+.stat-duo > div { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-row: span 3; grid-template-rows: subgrid; align-content: start; }
+.stat-duo div b { min-width: 0; overflow: hidden; }
+.stat-duo div span { display: block; color: var(--muted); font-size: 14px; }
+.stat-duo div b { display: block; font: 700 40px/1.05 var(--font-d); white-space: nowrap; }
+.stat-duo div small { color: var(--good); font-weight: 600; font-size: 13px; }
+.chart { position: relative; touch-action: pan-y; user-select: none; }
+.chart svg text { font: 500 12px var(--font); fill: var(--muted); }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .hoje { stroke: var(--line-2); stroke-width: 1; }
+.chart .cross { stroke: var(--text-2); stroke-width: 1; }
+.chart .l-hist { stroke: var(--accent); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.chart .l-proj { stroke: var(--accent); stroke-width: 2; fill: none; stroke-dasharray: 6 5; stroke-linecap: round; }
+.chart .a-proj { fill: var(--accent); opacity: .1; }
+.chart .l-apl { stroke: var(--c0); stroke-width: 2; fill: none; }
+.chart .l-real { stroke: var(--c2); stroke-width: 2; fill: none; }
+.chart .l-bens { stroke: var(--c4); stroke-width: 2; fill: none; stroke-dasharray: 2 4; stroke-linecap: round; }
+.chart .l-bens.so { stroke-dasharray: none; stroke-width: 2.5; }
+.stat-duo div small.neutro, .stat-duo div small span { color: var(--muted); font-weight: 500; font-size: 13px; }
+.chart .pt { stroke: var(--card); stroke-width: 2; }
+.tip {
+  position: absolute; top: 0; pointer-events: none; background: var(--card-2); border: 1px solid var(--line-2);
+  border-radius: 12px; padding: 8px 10px; font-size: 13px; box-shadow: var(--shadow); min-width: 150px; z-index: 3;
+}
+.tip .t-d { color: var(--muted); margin-bottom: 4px; }
+.tip .t-r { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.tip .t-r b { font: 600 15px var(--font-d); color: var(--text); }
+.tip .t-r span { color: var(--muted); }
+.k { width: 14px; height: 0; border-top: 2px solid var(--kc); flex: none; }
+.k.tr { border-top-style: dashed; }
+.leg { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 2px; font-size: 13px; color: var(--text-2); }
+.leg span { display: inline-flex; align-items: center; gap: 7px; }
+.ctrl { margin: 0 0 4px; }
+.ctrl .lbl { color: var(--text-2); font: 500 14px var(--font); margin: 16px 0 8px; }
+.nota { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+.tabela { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+.tabela th { text-align: left; color: var(--muted); font-weight: 600; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.tabela td { padding: 9px 4px; border-bottom: 1px solid var(--line); }
+.tabela .n { text-align: right; white-space: nowrap; }
+/* o cabeçalho quebra em duas linhas e os números ficam do mesmo tamanho: a tabela cabe no celular (e, se não couber, rola para o lado) */
+.tabela th { vertical-align: bottom; }
+.tabela th.n { white-space: normal; }
+.tabela td.n { font-variant-numeric: tabular-nums; }
+.tabela td:first-child { white-space: nowrap; }
+.tabela-rola { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 480px) { .tabela { font-size: 13px; } .tabela th, .tabela td { padding-left: 3px; padding-right: 3px; } }
+details summary { cursor: pointer; font-weight: 600; }
+
+.pilha { display: flex; gap: 2px; height: 16px; margin: 6px 0 4px; }
+.pilha i { display: block; height: 100%; background: var(--c); min-width: 3px; }
+.pilha i:first-child { border-radius: 4px 0 0 4px; }
+.pilha i:last-child { border-radius: 0 4px 4px 0; }
+.pilha i:only-child { border-radius: 4px; }
+.pilha-cap { min-height: 22px; color: var(--text-2); font-size: 14px; }
+.comp { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--line); }
+.comp:last-child { border-bottom: 0; }
+.comp .sq { width: 12px; height: 12px; border-radius: 3px; background: var(--c); flex: none; }
+.comp .nm { flex: 1; min-width: 0; }
+.comp .nm b { display: block; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.comp .nm .sub { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; margin-top: 2px; overflow-wrap: anywhere; }
+.comp .barra { grid-column: 2 / -1; height: 6px; border-radius: 3px; background: var(--card-2); margin-top: 6px; overflow: hidden; }
+.comp .barra i { display: block; height: 100%; background: var(--c); border-radius: 3px; }
+.comp .vl { text-align: right; font: 600 19px/1 var(--font-d); white-space: nowrap; }
+.comp .vl small { display: block; font: 400 13px var(--font); color: var(--muted); margin-top: 3px; }
+.comp.on { background: var(--card-2); border-radius: 10px; }
+.comp.passou .barra i { background: var(--danger); }  /* Passou do Limite por mês */
+.comp.passou .vl small b { color: var(--danger); font-weight: 600; }
+/* Divisão › Liquidez: Vencimentos (colunas por ano ou pelos meses de um ano, e os investimentos em ordem de data) */
+.venc-nav { margin: 0 -6px 4px; }
+.venc-nav .icbtn:disabled { opacity: .3; cursor: default; }
+.venc-cap { min-height: 22px; margin: 0 2px 6px; color: var(--text-2); font-size: 14px; }
+.venc-chart { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; align-items: end; height: 150px; border-bottom: 1px solid var(--line); }
+.venc-bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; height: 100%; min-width: 0; -webkit-tap-highlight-color: transparent; }
+.venc-bar i { display: block; width: 100%; max-width: 44px; border-radius: 5px 5px 0 0; background: var(--accent); transition: background .15s; }
+.venc-bar small { font: 600 12px/1 var(--font); color: var(--text-2); white-space: nowrap; }
+.venc-chart.sel .venc-bar[aria-pressed="false"] i { background: color-mix(in srgb, var(--muted) 45%, transparent); }
+.venc-bar:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 4px; }
+.venc-eixo { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding-top: 6px; font-size: 12px; color: var(--muted); text-align: center; white-space: nowrap; }
+.venc-eixo .hoje { color: var(--text); font-weight: 700; }
+/* muitas colunas: mais juntas. Os nomes do eixo que não cabem ficam um sim, um não, no meio da coluna, e os valores em cima das colunas saem (o
+   ajustarTextos); antes, a letra descia até 9 px */
+.venc-chart.denso, .venc-eixo.denso { gap: 2px; }
+.venc-card.um-sim .venc-eixo span { justify-self: center; }
+.venc-eixo span.pula { visibility: hidden; }
+.venc-card.sem-valor .venc-bar small { display: none; }
+.venc-lista { margin-top: 10px; }
+.venc-it { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; width: 100%; padding: 11px 2px; border-bottom: 1px solid var(--line); text-align: left; }
+.venc-it:last-child { border-bottom: 0; }
+.venc-it .sq { width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
+.venc-it .nm { min-width: 0; }
+.venc-it .nm b { display: block; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.venc-it .sub { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; margin-top: 2px; overflow-wrap: anywhere; }
+.venc-it .vl { text-align: right; font: 600 19px/1 var(--font-d); white-space: nowrap; }
+.venc-it .vl small { display: block; font: 400 13px var(--font); color: var(--muted); margin-top: 3px; }
+.venc-it .vl small.alerta { color: var(--danger); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .venc-bar i { transition: none; } }
+
+/* ---------- Mais */
+.banco-row { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.banco-row:last-of-type { border-bottom: 0; }
+.ini { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: var(--c); color: #0b0f14; font: 700 21px var(--font-d); flex: none; }
+.idx-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.idx-row > div { flex: 1; min-width: 0; }
+.idx-row b { display: block; font-size: 16px; font-weight: 600; }
+.idx-row span { color: var(--muted); font-size: 14px; }
+.idx-row .vl { font: 600 19px var(--font-d); color: var(--text); }
+.status { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0; font-size: 15px; }
+.status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--good); margin-top: 7px; flex: none; }
+.status.erro { color: var(--danger); }
+.dado { padding: 2px 0 18px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+.dado:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.dado h4 { margin: 0 0 3px; font-size: 16px; font-weight: 600; }
+.dado p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+code { background: var(--card-2); padding: 2px 6px; border-radius: 6px; font-size: .9em; }
+.sobre { color: var(--muted); font-size: 14px; margin: 0; }
+.sobre b { color: var(--text); font-weight: 600; }
+.versao-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.versao-row > div { flex: 1; min-width: 0; }
+.versao-row b { display: block; font-weight: 600; }
+.versao-row span { color: var(--muted); font-size: 14px; }

@@ -1,0 +1,34 @@
+## Dicas de economia
+
+O app acha as assinaturas nos seus fixos e nas faturas e confere se o plano anual sai mais barato. Hoje ele reconhece Home Assistant Cloud, Claude, Spotify, Microsoft 365 e Deezer. Também avisa quando uma categoria fica bem acima da média dos 3 meses anteriores.
+
+- O preço vem da página oficial, lida pela IA, e só vale se estiver escrito lá e bater com o que você paga. Em dólar, há uma folga para o IOF e o câmbio.
+- A dica mostra a **economia real** por ano: o desconto menos o que o dinheiro renderia investido. Se empatar, ela não aparece.
+- **Mudar para anual**, depois de trocar no site do serviço, troca o fixo. **Agora não** esconde; **Mostrar dispensadas**, em Mais › Índices e oportunidades, traz de volta.
+- **Conferir sozinho**, em **Mais › Configurações › Opções › Dicas de economia** (ligado de início): toda semana, a cada 15 dias, todo mês (de início) ou **Outro**, de 1 a 365 dias, sempre a partir das 8h. Uma assinatura nova é conferida logo. **Conferir agora**, em **Mais › Índices e oportunidades › Dicas de economia**, diz também por que uma assinatura não virou dica.
+- **Avisar no celular** (desligado de início): só as dicas de R$ 10 por ano ou mais, uma vez cada.
+
+## Oportunidades de investimento
+
+Em **Mais › Índices e oportunidades › Oportunidades**, as taxas de hoje do **Tesouro Direto** e dos seus bancos, em três famílias: **Pós-fixado**, **Prefixado** e **IPCA+**. **Buscar as oportunidades**, em **Mais › Configurações › Opções › Oportunidades**, liga tudo (numa instalação nova, desligado).
+
+- Em cada família aparecem as 3 melhores; **Ver mais** mostra todas.
+- **Alvo**: a taxa que você quer, como 120% do CDI, 15% ao ano ou IPCA + 7,5%. O que chega fica verde, com **No alvo**. Sem alvo, vale o que rende mais que o melhor dos seus na família.
+- **Como um CDB**: LCI e LCA não pagam IR, então aparecem como o CDB que renderia o mesmo. Uma LCA de 94% do CDI, a pouco mais de um ano, vale um CDB de 113,9%. O alvo compara com esse valor.
+- **Quanto rende**: o valor de **Simular com** (R$ 10 mil de início) em 1 ano, já sem o IR, e a diferença para o seu melhor.
+- **Ofertas dos seus bancos** (com a IA): o app lê a página de ofertas de cada um. **Mercado Pago**, **Nubank**, **PagBank** e **Inter** já têm; para outro, ponha a **Página de ofertas** no banco. Entram CDB, RDB, LC, LCI, LCA e as caixinhas, com a condição de cada taxa. Fundos, debêntures, CRI e CRA, não.
+- **Busca na internet** (com a IA): para os bancos sem página, as ofertas publicadas nos últimos 15 dias, uma vez por dia.
+- **Conferir agora** busca tudo de novo. As taxas do Tesouro valem uma hora. Renda+ e Educa+ ficam de fora.
+- **Avisar no celular** (vem desligado): no **Horário** (10:00 de início), todo dia ou **a cada** até 30 dias. Cada oportunidade avisa uma vez; de novo, só se a taxa subir (0,10 no prefixado e no IPCA+, 1 ponto no % do CDI) ou se ela sair e voltar ao alvo.
+
+### Assinaturas em promoção
+
+Com a IA ligada, as Oportunidades começam pelas assinaturas com preço promocional: Netflix, Prime Video, Disney+, HBO Max, Globoplay, Paramount+, Apple TV, YouTube Premium, Crunchyroll, Rakuten Viki, MUBI, Spotify, Deezer, Apple Music, Amazon Music, Xbox Game Pass, PlayStation Plus, Nintendo Switch Online, GeForce NOW, Boosteroid, Blacknut, EA Play, Ubisoft+, Apple Arcade e Google Play Pass.
+
+O app confere no **Horário** e **a cada** quantos dias você escolher em **Mais › Configurações › Opções › Oportunidades**, ou no **Conferir agora**.
+
+- **Nos seus aparelhos**: com o InventarIA, ficam só as que funcionam na TV, no videogame ou no celular da casa.
+- Vale o preço em reais por tempo limitado e mais barato que o de sempre, escrito na página. O app abre a página oficial; quando ela não mostra o preço, a IA **Para pesquisar na internet** procura, de 3 em 3 dias, e a linha diz **pela busca da IA** e onde foi visto.
+- **Promoções de parceiros**: as mesmas regras, em lojas, bancos e operadoras. O plano anual só entra com o desconto escrito na página.
+- Cada promoção diz por quantos meses, para quem vale e até quando, e quanto você paga hoje. **Sem como conferir** mostra as que não deram, com o motivo.
+- A nova aparece nos **Avisos** por 7 dias. As promoções costumam valer para quem assina pela primeira vez ou volta: confira antes.

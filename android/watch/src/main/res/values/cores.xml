@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- As cores do site no escuro (site/app/www/site.css), com o fundo preto do relógio -->
+<resources>
+    <color name="marca">#FFB547</color>
+    <color name="acao">#1A7F37</color>
+    <color name="cartao">#1F242C</color>
+    <color name="texto">#FFFFFF</color>
+    <color name="texto2">#C3CAD4</color>
+    <color name="perigo">#FF9A8C</color>
+</resources>

@@ -1,0 +1,8 @@
+{
+  "name": "memoria-app",
+  "version": "1.0.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "main": "server.js"
+}

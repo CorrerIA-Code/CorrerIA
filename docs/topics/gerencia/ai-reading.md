@@ -1,0 +1,96 @@
+## Ler com IA
+
+A IA lê a fatura do cartão em PDF, uma nota, um recibo, um extrato, uma mensagem ou o print do banco e da corretora. Em **Adicionar › Ler com IA**, ou nos quadrinhos **Colar mensagem**, **Escolher fotos ou PDF**, **Digitalizar com IA** e **Falar** da Nova despesa e do Novo investimento. No computador, dá também para colar ou arrastar o arquivo. O **Digitalizar com IA** fotografa até 4 páginas.
+
+A IA separa sozinha os **gastos**, os **recebimentos**, as **contas a pagar e a receber** e os **investimentos**. Você confere:
+
+- Desmarque o que não quiser. **Marcar todos** deixa de fora o que parece já lançado e os pagamentos da fatura.
+- Em cada linha, troque a categoria e a conta. **Lançar todos em** muda todas. Se o banco não está cadastrado, o **+** com o nome dele cadastra ali mesmo.
+- **Fixo**: liga a linha a uma despesa fixa que já existe ou cria um **Novo fixo**. **Não é fixo** desfaz.
+- **Situação** começa em **Automática**: o que é conta a pagar ou a receber fica pendente; o resto segue a data. Dá para trocar para **Tudo pago** ou **Tudo pendente**.
+- Numa fatura com parcelas, o app lança também as próximas. Para lançar só a deste mês, desligue em **Opções**.
+- Os investimentos que já existem têm o valor atualizado. Do **Novo investimento**, a IA só procura investimentos: «1.500 banco lua» é o saldo dele.
+
+Uma fatura muito grande pode passar do limite da resposta da IA. O app tenta uma resposta curta; se ainda passar, aumente o máximo de tokens na tarefa de IA do Home Assistant, na engrenagem, com as configurações recomendadas desligadas.
+
+### Trazer o extrato
+
+Quase todo banco deixa baixar o extrato e a fatura num arquivo **OFX** ou **CSV**. O GerencIA lê esse arquivo sem IA e não guarda.
+
+1. Toque em **Adicionar › Trazer o extrato** e escolha o arquivo, de até 3 MB e 1.000 lançamentos.
+2. Confira a conta, a categoria e o que fica marcado.
+3. Toque em **Adicionar**. Para o arquivo de outro banco, use **Adicionar e abrir outro**.
+
+- O que já está no app vem desmarcado, como **já lançado**: dá para trazer o mesmo período de novo.
+- Uma conta pendente aqui aparece com **Estava a pagar** (ou **Estava a receber**): ao adicionar, ela fica paga no dia e no valor do banco. Se forem duas coisas diferentes, escolha **Lançar separado**.
+- O pagamento da fatura vem desmarcado, em **Pagamentos desconsiderados**.
+
+### Faturas com senha
+
+Em **Mais › Configurações › Integrações › Senhas dos PDFs**, cadastre as senhas de sempre, até 20, com um nome para lembrar. Cada fatura tenta todas sozinha, e a IA recebe o arquivo já aberto.
+
+- Se nenhuma servir, a janela pede a **Senha do PDF**. **Guardar para as próximas faturas** vem ligado.
+- Depois de cadastrada, a senha não aparece mais, só o fim. Elas entram no backup do Home Assistant, mas não nas exportações nem na pasta share.
+- O app abre as proteções comuns de PDF (RC4 e AES de 128 e 256 bits). Se mesmo com a senha certa ele não abrir, mande um print da fatura.
+
+### Faturas por e-mail
+
+O app lê sozinho as faturas que chegam no seu e-mail. Nada é lançado sem você conferir.
+
+**Pelo Home Assistant**:
+
+1. Adicione lá a integração **IMAP** com o seu e-mail. No Gmail, ligue a verificação em duas etapas, crie uma **senha de app** na Conta Google e use o servidor `imap.gmail.com`, porta `993`, o seu e-mail e a senha de app (16 letras, sem espaços). A busca padrão, os não lidos, serve.
+2. Em **Mais › Configurações › Integrações › Faturas por e-mail**, ligue **Ler as faturas do e-mail**.
+3. Em **De quem**, ponha os remetentes: o endereço (`fatura@bancoazul.com.br`) ou só o fim dele. Sem nenhum, valem os e-mails com PDF e uma palavra como fatura, boleto, recibo, cobrança, nota fiscal, assinatura ou mensalidade.
+
+**No site próprio, sem o Home Assistant**, o app abre a caixa de entrada sozinho:
+
+1. Crie uma senha de app na sua conta de e-mail. No Gmail, em [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
+2. No mesmo cartão, escreva o e-mail e a senha de app e toque em **Salvar e testar**. Se o app não conhece o seu provedor, ele pede o servidor IMAP.
+
+- Ele confere a cada 5 minutos, em até 5 contas, e só lê: nada é apagado, movido ou marcado como lido. A senha fica só no app e não vai no Exportar nem nos backups.
+- O Outlook e o Hotmail não aceitam senha de app: encaminhe as faturas para outro e-mail.
+
+A fatura lida aparece nos **Avisos** do Agora. **Adicionar** grava o que está marcado, e o que ficou desmarcado continua em **Para conferir**. **Ignorar** encerra. Se o PDF tem senha, toque e digite: ela abre também as outras que esperavam. Se a leitura deu erro, tocar lê de novo.
+
+- **Procurar faturas agora** abre os 30 e-mails mais novos de cada conta. O mesmo e-mail não entra duas vezes.
+- **Recebidos** mostra os últimos 5 com PDF. No **⋯** de cada um, **Abrir o PDF** e **E-mails deste remetente**: **Normal**, **É um fixo** (lido sempre, e a despesa vai para o fixo do mês) ou **Nunca**. Vale para o endereço ou para **Todo o** domínio. As regras ficam em **Remetentes**.
+- **Avisar no celular**, em **Mais › Configurações › Opções › Faturas por e-mail** (vem desligado): quando uma fatura fica pronta para conferir.
+- O Home Assistant avisa um e-mail por vez. Se chegarem dois juntos, o mais antigo pode não aparecer: leia pelo **Ler com IA**.
+- Ficam os últimos 30 e-mails, fora do ZIP do Exportar. Lançada ou ignorada, a cópia do PDF é apagada.
+
+### Compras do cartão pelo aviso do banco
+
+O banco avisou no celular, e a compra aparece no **Agora** para conferir. Não usa IA. Vem desligado.
+
+1. Em **Mais › Configurações › Integrações › Compras do cartão**, ligue **Trazer as compras do aviso do banco**.
+2. No app do Home Assistant do Android, em **Configurações > Aplicativo complementar > Gerenciar sensores**, ligue **Última notificação** e deixe o app ler os avisos.
+3. Na lista de permissão desse sensor, marque só os aplicativos dos bancos (e o de mensagens, se o seu avisa por SMS). Sem a lista, o celular contaria os avisos de todos.
+4. O celular aparece no cartão depois do próximo aviso. Cada um tem uma chave.
+
+**No site próprio, sem o Home Assistant**, use o aplicativo CorrerIA do Android: em **A sua conta › Este celular › Escolher o que os apps usam**, ligue **Compras do cartão** e, em **Escolher os bancos**, marque só os dos bancos.
+
+- As compras se juntam num aviso só, cada uma com a loja, o valor, o dia, a categoria de costume e a conta. **Adicionar** lança as marcadas; **Ignorar** tira todas.
+- Entram as compras aprovadas no crédito e no débito. Ficam de fora a negada, o estorno, a fatura, o Pix, a propaganda e a compra em outra moeda.
+- Quando o extrato ou a fatura chega depois, a compra não entra duas vezes. O mesmo cartão em dois celulares conta uma vez, quando o aviso traz o final do cartão.
+- O GerencIA não guarda o texto do aviso. O Home Assistant guarda no histórico do sensor por 10 dias.
+- Se um aviso não virar compra, mande um print dele, sem o número do cartão. No iPhone, não funciona.
+
+### Bancos pelo Open Finance
+
+O extrato das contas e as compras dos cartões chegam sozinhos ao **Agora**, para conferir. Não usa IA. Vem desligado. Quem lê os bancos é a [Pluggy](https://meu.pluggy.ai), uma empresa de fora, com a sua autorização: **o extrato passa por ela**. O Meu Pluggy, para uso pessoal, hoje é de graça.
+
+1. Abra o [Meu Pluggy](https://meu.pluggy.ai), crie a sua conta e ligue os seus bancos.
+2. Lá, em **Acesso à API**, crie o acesso e guarde o **Client ID** e o **Client Secret** (ele só aparece uma vez).
+3. Copie também o **itemId** de um banco.
+4. Em **Mais › Configurações › Integrações › Bancos pelo Open Finance**, ligue **Trazer o extrato sozinho**, cole os três e toque em **Salvar e testar**.
+5. Desligue as contas que não devem vir. Para outro banco, cole o itemId em **Outro banco**.
+
+- Vem do começo do mês em diante, de 6 em 6 horas ou no **Atualizar agora**. Cada banco manda no ritmo dele. A conferência é a de **Trazer o extrato**.
+- O que já está pago com o mesmo nome e valor não aparece. A compra que espera em **Compras do cartão** só vem pelo extrato se você a ignorar lá. **Ignorar** tira de vez.
+- O **Client Secret vale 180 dias**, e a autorização, um ano. O Agora avisa quando vencem. Crie outra chave lá e cole aqui.
+- As chaves ficam só aqui, fora da exportação. O CPF ou CNPJ de quem pagou ou recebeu não fica guardado. Só quem administra mexe nas chaves e nas contas da casa.
+
+### Atualizar saldos
+
+Para uma lista com o valor de agora de cada investimento, como a que um terceiro manda no WhatsApp. Em **Adicionar › Atualizar saldos**, no **Novo investimento** ou na Carteira, diga de quem são e cole a lista ou mande o print. A conferência mostra o **aporte** (ou o resgate) de cada um. Dá para trocar o investimento da linha; o que não tiver correspondente vira um novo. **Atualizar** grava tudo de uma vez.

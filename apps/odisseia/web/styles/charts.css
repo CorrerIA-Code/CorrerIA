@@ -1,0 +1,153 @@
+/* Os Gráficos. */
+/* A posição, a bolinha na cor da pessoa com a inicial, o nome (o da frente com o «Na frente» e o anel), a barra e quantos; uma pessoa só, a bolinha,
+   o nome e quantos */
+.ranking { display: grid; gap: 12px; margin-top: 4px; }
+.rank-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rank-n { flex: none; width: 18px; text-align: center; font: 700 15px/1 var(--font-d); color: var(--muted); }
+.pav { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #141a22; font: 700 15px/1 var(--font-d); }
+.rank-row.frente .pav { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--c); }
+.rank-main { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.rank-main > b { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 15px; font-weight: 600; }
+.rank-nome { min-width: 0; line-height: 1.25; overflow-wrap: anywhere; }
+.rank-lead { flex: none; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--c) 24%, transparent); color: var(--text); font: 600 12px/1.4 var(--font); }
+.rank-bar { height: 8px; border-radius: 999px; background: var(--card-2); overflow: hidden; }
+.rank-bar i { display: block; height: 100%; border-radius: 999px; background: var(--c); }
+.rank-pts { flex: none; min-width: 44px; text-align: right; font: 700 22px/1 var(--font-d); font-variant-numeric: tabular-nums; }
+.rank-pts small { display: block; margin-top: 3px; font: 500 12px/1.2 var(--font); color: var(--muted); }
+.rank-um { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.rank-um > b { flex: 1; min-width: 0; line-height: 1.25; overflow-wrap: break-word; font-size: 16px; }
+.g-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; align-items: end; margin-top: 4px; }
+.g-col { display: grid; justify-items: center; gap: 4px; min-width: 0; }
+.g-col-n { min-height: 16px; font: 700 13px/1.2 var(--font-d); font-variant-numeric: tabular-nums; }
+.g-col-t { position: relative; width: min(100%, 26px); height: 110px; border-radius: 6px; background: var(--card-2); overflow: hidden; }
+.g-col-t i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 6px; background: var(--accent); }
+.g-col-m { font-size: 12px; color: var(--muted); }
+/* Em 320 px, doze meses não cabem lado a lado: um sim, um não, e o último sempre */
+@media (max-width: 359px) { .g-cols:has(> :nth-child(9)) > :nth-last-child(even) > .g-col-m { visibility: hidden; } }
+/* O cartão do Filtros e, embaixo, o Baixar PDF: a largura toda no celular, 280 px à direita no computador */
+.rep-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin: 0 0 18px; }
+.rep-tools > .sbar { margin: 0; }
+.rep-tools > .btn { min-width: 0; width: 100%; }
+.rep-tools a.btn { text-decoration: none; }
+.sfiltros-chips > .rel-sw { width: 100%; }
+@media (min-width: 1000px) { .rep-tools > .btn { justify-self: end; width: 280px; } .sfiltros-chips > .rel-sw { flex: 0 0 280px; width: auto; } }
+.rep-tools .btn.rel-sw { justify-content: space-between; gap: 10px; padding: 0 12px 0 14px; text-align: left; }
+.rel-cab { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: var(--r-card); background: var(--card-2); padding: 16px 18px; }
+.rel-app { margin: 0; font: 600 13.5px/1.2 var(--font); color: var(--text-2); }
+.rel-app .sb-wm { font: 700 19px/1 var(--font-d); color: var(--text); letter-spacing: .01em; }
+.rel-tit { margin: 4px 0; font: 700 30px/1.05 var(--font-d); }
+.rel-meta { margin: 0; color: var(--text-2); font-size: 13.5px; }
+.rel-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; }
+.rel-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 2px; border-top: 1px solid var(--line); font-size: 15px; }
+.rel-list li:first-child { border-top: 0; }
+.rel-list li:last-child { padding-bottom: 0; }  /* O fim do cartão com a folga do começo (antes, somava com a da linha) */
+.rel-m { display: grid; gap: 2px; min-width: 0; }
+.rel-m b { font-weight: 600; }
+.rel-m .ano { color: var(--muted); font-weight: 500; font-size: 13px; }
+.rel-m small { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
+.cat-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+.rel-r { display: grid; justify-items: end; gap: 2px; flex: none; font-size: 13.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rel-r.visto { color: var(--accent-text); }
+.rel-r small { font-weight: 500; font-size: 13px; color: var(--muted); }
+.rel-marca { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
+.rel-raio .ic { width: 19px; height: 19px; fill: currentColor; stroke-width: 1.4; }
+.rel-marca .sb-wm { display: block; font: 700 20px/1 var(--font-d); color: var(--text); }
+.rel-marca small { display: block; margin-top: 4px; color: var(--muted); font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+#app > .lendo { opacity: .55; transition: opacity .2s ease .15s; }
+@media (prefers-reduced-motion: reduce) { #app > .lendo { transition: opacity 0s linear .15s; } }
+@media (min-width: 1000px) {
+  .g-nums { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .g-mosaico { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; align-items: start; --mos-vao: 18px; }
+  .g-mosaico > .card { margin-top: 0; }
+  .g-mosaico.mos-on { grid-auto-rows: 2px; row-gap: 0; align-items: stretch; margin-bottom: calc(18px - var(--mos-vao, 0px)); }
+  .g-mosaico.mos-on > * { margin-top: 0; margin-bottom: var(--mos-vao, 0px); grid-row-end: span var(--mos, 1); }
+  .g-mosaico.mos-on.medindo > * { align-self: start; }
+  .g-mosaico.mos-um > *, .g-mosaico > :is(.mos-so, .largo, .ingresso.inteiro) { grid-column: 1 / -1; }  /* O .largo é o Quero ver, o Quero jogar e o Quero ler */
+}
+/* O ingresso de cinema que abre o Agora, na cor do app. As mordidas dos lados, os dois entalhes e a linha de furos (o picote) onde o canhoto se
+   solta; o número com a letra do caderno do ResolvIA e da etiqueta do InventarIA. Estreito, o canhoto encolhe e cada conta fica numa linha; largo
+   (sozinho na largura toda), as contas vão para o lado */
+.ingresso { display: flex; margin: 0 0 18px; color: var(--on-accent); container-type: inline-size; }
+.ing-corpo, .ing-canhoto { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 196px; background: var(--accent); -webkit-mask: var(--picote); mask: var(--picote); }
+.ing-corpo { flex: 1; min-width: 0; padding: 20px 16px 20px 28px;
+  --picote: radial-gradient(circle at 0 50%, #0000 4.5px, #000 5px) 0 0 / 12px 16px no-repeat round,
+    linear-gradient(#000 0 0) 11px 0 / calc(100% - 21px) 100% no-repeat,
+    radial-gradient(circle at 100% 0, #0000 9px, #000 9.5px) 100% 0 / 11px 51% no-repeat,
+    radial-gradient(circle at 100% 100%, #0000 9px, #000 9.5px) 100% 100% / 11px 51% no-repeat; }
+.ing-canhoto { flex: none; width: 82px; align-items: center; padding-right: 6px;
+  --picote: radial-gradient(circle at 100% 50%, #0000 4.5px, #000 5px) 100% 0 / 12px 16px no-repeat round,
+    linear-gradient(#000 0 0) 10px 0 / calc(100% - 21px) 100% no-repeat,
+    radial-gradient(circle at 0 0, #0000 9px, #000 9.5px) 0 0 / 11px 51% no-repeat,
+    radial-gradient(circle at 0 100%, #0000 9px, #000 9.5px) 0 100% / 11px 51% no-repeat; }
+.ing-corpo::after, .ing-canhoto::before { content: ""; position: absolute; top: 14px; bottom: 14px; width: 6px; background: radial-gradient(circle, var(--bg) 2.4px, transparent 2.9px) 0 0 / 6px 12px no-repeat round; }
+.ing-corpo::after { right: -3px; }
+.ing-canhoto::before { left: -3px; }
+.ingresso p { margin: 0; }
+.ing-rot { font: 600 16px/1.3 var(--font); }
+.ingresso .ing-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 6px 0 10px; font: 700 min(var(--ing-n, clamp(48px, 14vw, 76px)), 20cqi)/.95 var(--font-d); font-variant-numeric: tabular-nums; }
+.ing-n small { font: 600 20px/1.15 var(--font-d); }
+.ingresso .ing-nome { margin-bottom: 4px; font: 600 16px/1.3 var(--font); overflow-wrap: anywhere; }
+.ing-l { display: flex; flex-wrap: wrap; overflow: hidden; font: 500 14px/1.35 var(--font); }
+.ing-l span { position: relative; padding-right: 13px; }
+.ing-l span + span::before { content: "·"; position: absolute; left: -9px; }
+.ing-l b { font-weight: 600; }
+/* No mosaico do computador, a altura de dois cartões fechados e o vão deles (80 + 18 + 80), para os cartões das duas colunas ficarem na mesma linha */
+@media (min-width: 1000px) {
+  .g-mosaico > .ingresso:not(.inteiro) :is(.ing-corpo, .ing-canhoto) { min-height: 178px; }
+  .g-mosaico > .ingresso:not(.inteiro) .ing-corpo { padding-top: 12px; padding-bottom: 12px; }
+  .g-mosaico > .ingresso:not(.inteiro) .ing-n { --ing-n: 64px; margin: 4px 0 8px; }
+}
+.ing-play { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid currentColor; border-radius: 50%; }
+.ing-play .ic { width: 20px; height: 20px; margin-left: 2px; fill: currentColor; }
+@container (max-width: 339px) {
+  .ing-corpo { padding-left: 24px; padding-right: 12px; }
+  .ing-canhoto { width: 64px; }
+  .ing-play { width: 36px; height: 36px; }
+  .ing-play .ic { width: 16px; height: 16px; }
+}
+@container (min-width: 620px) {
+  .ing-corpo { flex-direction: row; align-items: center; justify-content: space-between; gap: 32px; padding: 20px 36px; }
+  .ing-t { min-width: 0; }
+  .ing-l { flex: none; flex-wrap: nowrap; gap: 32px; }
+  .ing-l span { display: grid; gap: 2px; padding: 0; }
+  .ing-l span + span::before { content: none; }
+  .ing-l b { font: 700 34px/1.1 var(--font-d); }
+}
+#nav .add { color: var(--text); align-self: stretch; justify-content: center; }
+#nav .add span.pill svg { width: 24px; height: 24px; color: var(--on-accent); }
+#toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + 20px + env(safe-area-inset-bottom, 0px)); z-index: 60; transform: translate(-50%, 20px); opacity: 0; transition: .2s; pointer-events: none; background: var(--text); color: var(--bg); padding: 11px 16px; border-radius: 12px; font-size: 15px; font-weight: 500; width: max-content; max-width: min(560px, calc(100vw - 32px)); text-align: center; }  /* A largura do texto (sem o max-content, metade da tela) */
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+/* o Desfazer no aviso, como no GerencIA (no escuro o aviso é claro: a cor mais escura) */
+#toast .toast-a { display: inline-flex; align-items: center; gap: 6px; flex: none; background: none; border: 0; color: color-mix(in srgb, var(--accent) 58%, #000); font: inherit; font-weight: 700; padding: 6px 2px; min-height: 36px; }
+
+.side-brand { font: 700 25px/1 var(--font-d); padding: 4px 10px 18px; color: var(--text); }
+.side-brand span { color: var(--accent-text); }
+.side-nav, .side-lists, .side-grupo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.side-link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 8px 10px; border-radius: 10px; text-align: left; color: var(--text); font-weight: 500; }
+.side-link .ic { width: 20px; height: 20px; color: var(--muted); }
+.side-link:hover, .side-list:hover { background: var(--card-2); }
+.side-link[aria-current="page"], .side-list[aria-current="page"] { background: var(--card); box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
+.side-link[aria-current="page"] .ic { color: var(--accent-text); }
+.side-link.add .ic { color: var(--accent-text); }
+.side-h { display: flex; align-items: baseline; justify-content: space-between; padding: 22px 10px 8px; font: 600 17px/1.2 var(--font-d); }
+.side-h small { font: 400 13px/1.2 var(--font); color: var(--muted); }
+.side-num { flex: none; margin-left: auto; font: 500 15px/1 var(--font-d); color: var(--muted); }
+/* As Categorias na barra do lado, com as medidas das Listas do ResolvIA. A letra dos nomes é a que o letraLado mediu (data-letra); o .comprido é o
+   nome que não cabe numa linha nem com a menor */
+.side-busca { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px; padding: 0 10px; min-height: 40px; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card-2); }
+.side-busca:focus-within { border-color: var(--accent); }
+.side-busca .ic { width: 18px; height: 18px; color: var(--muted); }
+.side-busca input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; outline: none; font-size: 14px; color: var(--text); }
+.side-grupo + .side-grupo { margin-top: 8px; }
+.side-sub { margin: 0; padding: 4px 10px; font: 500 13px/1.2 var(--font); color: var(--muted); }
+.side-list { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 5px 10px; border-radius: 10px; text-align: left; color: var(--text); }
+.sl-name { flex: 1; min-width: 0; line-height: 1.25; white-space: nowrap; }
+.sl-name.comprido { white-space: normal; overflow-wrap: anywhere; }
+.side-lists[data-letra="15"] .sl-name { font-size: 15px; }
+.side-lists[data-letra="14"] .sl-name { font-size: 14px; }
+.side-lists[data-letra="13"] .sl-name { font-size: 13px; }
+.side-vazio { margin: 0; padding: 6px 10px; font-size: 14px; color: var(--muted); }
+.side-grupo[hidden], .side-list[hidden], .side-vazio[hidden] { display: none; }
+.side-lists.medindo .side-grupo { display: grid; }
+.side-lists.medindo .side-list { display: flex; font-weight: 600; }
+.side-lists.medindo .sl-name { white-space: nowrap; }

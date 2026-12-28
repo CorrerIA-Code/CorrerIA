@@ -1,0 +1,75 @@
+# CorrerIA: a estrutura
+
+O que há em cada arquivo. O mapa com as funções de cada um é o `python3 tools/code_map.py correria`, na raiz (`python3 tools/code_map.py`). Os caminhos são a partir de `apps/correria/`. Entre parênteses, a versão em que a regra nasceu.
+
+- `config.yaml`: versão e opções do app (porta pública 8443, /ssl só para leitura; /share para gravar a Memória da IA, share/familia/memoria_ia.json, e os backups em share/correria/backups)
+- `CHANGELOG.md`: o que mudou em cada versão (o HA mostra ao atualizar)
+- `DOCS.md`: manual do usuário (aba Documentação no HA): a Meta, o Duck DNS, o roteador, o Claude e o Gemini
+- `app/server.py`: os dois servidores (só biblioteca padrão): a tela (8099, pelo painel) e a porta pública (8443, https: o webhook e, com o Claude e o Gemini ligados, o MCP e o login); o "sim" das mudanças
+- `app/ferramentas.py`: as ferramentas de todos os apps juntas (<app>_<nome>); app só com rota vira <app>_perguntar
+- `app/ia.py`: a IA do WhatsApp e da tela: ai_task do Home Assistant com as ferramentas (lê, propõe as mudanças)
+- `app/mcp.py`: o protocolo MCP (JSON-RPC 2.0 pelo POST /mcp, Streamable HTTP só com JSON, sem sessão)
+- `app/mcp_fora.py`: os MCPs de outros serviços na Conversa (o cliente, o cadastro e as ferramentas)
+- `app/programar.py`: os pedidos de programação (a fila, o andamento, o Sim); ajudante.py roda no computador da pessoa
+- `app/oauth.py`: o login do Claude e do Gemini: OAuth 2.1 com PKCE, registro dinâmico ou o client_id que é um endereço (CIMD, 1.11.0: buscar_cimd só da internet, até 5 KB, sem redirecionar), aprovação no painel
+- `app/whatsapp.py`: a Cloud API: assinatura do webhook, mensagens, mandar, lida/digitando, conferir; números do Brasil
+- `app/casa.py`: 1.5.0: a casa do Home Assistant como mais um app ("casa"): casa_comando manda o pedido ao Assist (na hora, menos o que o `casa.precisa_sim` manda esperar: destrancar, desarmar, abrir, portão…; a leitura só vê o que está exposto ao Assist) (POST /api/conversation/process, agent_id conversation.home_assistant, pt-BR) e casa_estado lê /api/states (sem person nem device_tracker); ligada de início (config casa), só com o token do Supervisor
+- `app/apps.py`: os apps da família: acha share/*/correria.json, escolhe o app da pergunta (e do tipo do anexo) e pergunta
+- `app/fala.py`: áudio para texto pela fala para texto do Home Assistant (POST /api/stt/<motor>): o do WhatsApp (OGG/Opus) e o do microfone da Conversa (PCM de 16 kHz, como o Assist; POST /api/fala da tela)
+- `web/`: a tela (JavaScript puro e CSS), em partes por assunto: `core` (estado, desenhar, cliques), `api`, `helpers`, `components`, `screens` (uma tela por arquivo) e `styles`; o `web/order.json` diz a ordem, e o que é igual em mais de um app vem de `shared/web/parts` (a cópia em `web/shared` não se edita)
+- `app/www/`: a tela: index.html, app.js e styles.css (montados com as partes; abre na conversa com a IA (com a IA desligada, `ia_on`, abre nos Gráficos, sem Conversa); os três pontos levam ao Mais (Rondas, Quadros, Relatório, Configurações, Sobre…); Configurações em abas Integrações, WhatsApp, MCP, Dados, Aparência e Opções, guardada em localStorage; Mais, Configurações e Sobre ocupam uma entrada no histórico cada, para o Voltar do celular), fontes, icon.svg
+- `app/rondas.py`: 1.18.0: as Rondas (um roteiro fixo pelos apps: a escolha numa tela própria, `ronda-escolha`, e a ronda na Conversa da tela ou pelo WhatsApp): RONDAS (a Ronda da casa e as etapas), disponiveis (só as etapas cuja ferramenta existe no catálogo), pedido (o que vai para a IA) e contexto
+- `app/avisos.py`: 1.21.0: os celulares de cada pessoa (notify.mobile_app_*) e o corpo do aviso, para o aviso das Rondas
+- `app/aprovar.py`: 1.168.0: o Aprovar no celular: o pedido de uma IA conectada que espera o Sim, com Sim e Não no aviso
+- `app/dados.py`: 1.29.0: o .zip dos Dados (exportar, backup na pasta share, importar, versões anteriores, começar do zero)
+- `app/banco.py`: 1.200.0: o banco SQLite (/data/correria.db): os documentos, as tabelas e as visões, a primeira abertura (os arquivos de antes), a cópia do dia; igual nos apps em Python. O que mora nele: `DOCS`, no server.py; `ler_json` e `gravar_arquivo` continuam recebendo o nome do arquivo de antes
+- `app/uso.py`: Uso da IA: as chamadas da IA do WhatsApp e da tela, por dia e tipo (no banco)
+- `app/quadro.py`: 1.47.0: o Quadro da Tela cheia: listas de sensores do Home Assistant que se alternam (Energia agora, Por cômodo e as que a pessoa cria); só lê; a escolha no config.json (`quadro`)
+- `app/haws.py`: 1.50.0: uma pergunta à API WebSocket do Home Assistant (a Energia: energy/get_prefs), feita à mão
+- `app/relatorio.py`: 1.107.0: o Relatório das rondas (os dados da tela e o PDF A4, no padrão da família)
+- `app/pdf.py`: o PDF feito à mão do Baixar PDF; o mesmo do GerencIA e do InventarIA (em `shared/python`)
+- `app/memoria_ia.py`: a Memória da IA da casa (share/familia/memoria_ia.json), igual em todos os apps
+- `app/youtube.py`: 1.120.0: o YouTube da Tela cheia: o link, a busca (YouTube Data API v3, a chave em youtube_chave), o título pelo oEmbed, os Recentes (/data/youtube.json) e o pedido do youtube_tocar
+- `app/chrome.py`: 1.122.0: o Chrome virtual (o neko): liga o supervisord do neko só com a opção chrome_on e quando a Tela cheia pede (api/chrome/ligar); desliga depois de 20 min sem ninguém; o encaminhar do /chrome/ (também o WebSocket) para o neko em 127.0.0.1:48080; as senhas do neko em /data (600)
+- `chrome/`: o supervisord do neko (não roda sozinho), o neko.sh e as políticas do Chrome (policies.json)
+- `Dockerfile.amd64`: a imagem no amd64: a do neko (Intel + Chrome; Debian 13, o python3 3.13 dele), escrita no FROM; nos outros computadores, o Dockerfile (python:3.12-alpine, sem o Chrome virtual)
+- `app/notebook.py`: 1.123.0: o Gemini Notebook (só mandar): o login OAuth do cliente do dono, os notebooks, as fontes (texto e upload), o sha256, os 20 por minuto, a pasta de entrada dos apps, o estado.json e a descoberta
+- `app/google_conta.py`: 1.169.0: a Conta do Google: o login OAuth (drive.file, openid e email; PKCE), com o ID e a chave do Gemini Notebook quando ele já tem, em /data/google.json (600, fora do backup), e os pedidos com os erros em frases
+- `app/microsoft_conta.py`: 1.201.0: a Conta do Outlook: o login pelo código (device code), só com o ID do aplicativo que o dono registrou, em /data/microsoft.json (600, fora do backup); os erros são os do google_conta.py
+- `app/agendas.py`: 1.201.0: que agendas (Google e Outlook) e que listas (Google Tasks) aparecem no site próprio (/data/agendas.json), e a ida delas à ponte de minuto em minuto; quem lê e grava é o site/app/lib/fora.js
+- `app/planilhas.py`: 1.169.0: as listas em planilhas e os documentos: as escolhas (/data/planilhas.json), a fila, a hora marcada, o achar ou criar o arquivo no Drive e o batchUpdate; o id e a última vez, no planilhas_estado.json
+- `app/planilhas_ler.py`: 1.169.0: as linhas e as colunas de cada lista, lidas inteiras das ferramentas dos apps (`LISTAS`)
+- `app/documentos.py`: 1.169.0: o HTML do Resumo do mês e dos blocos do MemorIA, que o Drive transforma em documento
+- `app/emails_gov.py`: 1.170.0: os e-mails do governo: a procura no Gmail (gmail.readonly), o que chegou (30 dias, no emails_gov_estado.json, fora do backup), as escolhas (/data/emails_gov.json) e o pôr e o tirar
+- `app/gov.py`: 1.170.0: quem mandou de verdade (DMARC e DKIM), o texto sem os links, o pedido à IA e a conferência da resposta
+- `app/provedores.py`: 1.131.0: o Gemini, o Claude e o ChatGPT direto (urllib): os vetores, a busca com fonte, o gerar com a estrutura do ai_task em JSON Schema e os anexos, os erros, os preços (PRECOS_DE) e o limpar (IMEI, série e telefone viram […])
+- `app/direto.py`: 1.132.0: o Claude direto na Conversa (o motor do ia.Agente): as ferramentas dos apps no tool use (nomes app__nome, a busca de ferramentas, defer_loading, o cache), a busca na web só na tela, o pause_turn, a recusa, as fontes e o pedido do sim pelo resumo_da_mudanca; 1.133.0: o Gemini direto (functionDeclarations) e o Sentido (as ferramentas pelos vetores do Gemini, guardados em /data/vetores_ferramentas.json); 1.195.0: o ChatGPT direto (Responses API, a busca de ferramentas dele)
+- `app/central.py`: 1.131.0: a central dos apps (/api/central/embeddings, buscar e gerar): a chave de cada app, os limites, o share/correria/central.json (sem segredo) e o custo das chamadas diretas (Custos)
+- `app/modelos.py`: 1.159.0: os modelos que o Google, a Anthropic e a OpenAI servem (/data/modelos.json, fora do backup): as opções do campo Modelo, o que saiu do ar e quem entra no lugar; 1.167.0: o que é novo e O mais novo
+- `app/backup_ha.py`: 1.172.0: onde está o último backup do Home Assistant (o WebSocket backup/info), para o Casa em dia e o casa_manutencao; a data vem do sensor, como antes
+- `app/alertas_ha.py`: 1.173.0: a correção urgente do Home Assistant: as duas listas oficiais, uma vez por dia, contra a versão da casa (/data/alertas_ha.json, fora do backup), para o Casa em dia e o aviso de quem administra
+- `app/saiu.py`: 1.174.0: Saiu e esqueceu ligado: quando a casa ficou vazia, o que ficou ligado ou aberto em palavras, a chuva e o botão Apagar luzes (/data/saiu.json, fora do backup: o aviso aberto e os segredos dele)
+- `app/despertador.py`: 1.184.0: o Despertador de amanhã: o alarme e a bateria de cada celular, o primeiro compromisso da manhã e a frase do aviso (/data/despertador.json, fora do backup: o dia do último aviso e quem já recebeu)
+- `app/chegada.py`: 1.189.0: Chegou em casa: o que se guarda, onde a pessoa está, as frases e a volta de cada minuto (/data/chegada.json, fora do backup: o que já se viu e disse hoje de cada chegada)
+- `app/vendido.py`: 1.185.0: o item vendido no InventarIA: o que era dele nos outros apps, parar o escolhido e voltar
+- `app/acesso.py`: 1.187.0: quem abre este app (igual nos cinco em Python) e o `acesso.abre`, que lê a escolha dos outros
+- `app/celular.py`: 1.188.0: o Mandar do celular: ler o evento mobile_app.share, o nome do que chegou, a folha e o que espera (/data/do_celular.json, fora do backup)
+- `app/internet.py`: 1.188.0: abrir uma página que veio de fora sem deixar o pedido entrar na rede da casa (o do GerencIA)
+- `app/procurar.py`: 1.187.0: o Procurar na casa toda: a resposta de cada app em linhas iguais, com o caminho para abrir
+- `app/encomendas.py`: 1.186.0: as encomendas a caminho: o pedido à IA, a conferência, os vários e-mails de uma compra numa só e as frases (quem procura e guarda é o emails_gov.py)
+- `app/nota.py`: 1.186.0: a nota de um item do InventarIA no Gmail: as palavras, as procuras, os arquivos e a ordem dos achados
+- `app/caixas.py`: 1.175.0: Falar nas caixas da casa: quais são as caixas, a voz, as frases e o que já foi falado (/data/caixas.json, fora do backup: o dia da ronda atrasada)
+- `app/agenda_email.py`: 1.176.0: Compromissos por e-mail: o pedido à IA, a conferência do dia, da hora e do local, e as frases (quem procura e guarda é o emails_gov.py)
+- `app/ano.py`: 1.179.0: O ano da casa: o ano de cada app (a ferramenta indicadores com o `ano`), as rondas daqui e o PDF
+- `app/golpe.py`: 1.178.0: o É golpe?: os endereços, a idade do site (RDAP), as marcas (MARCAS), o Pix, os sinais do texto e a resposta
+- `app/acessos.py`: 1.177.0: o que cada IA conectada leu em 7 dias e de onde o Claude entrou, com as faixas de endereços dele (/data/acessos.json, fora do backup)
+- `app/botoes.py`: 1.176.0: os botões dos avisos no celular que valem por dias (/data/botoes.json, fora do backup: os segredos)
+- `app/vigia.py`: 1.167.0: o app que parou de responder: o aviso no sino (/data/apps_parados.json, fora do backup)
+- `app/escopo.py`: 1.126.0: as ferramentas que vão para a IA em cada pergunta: os apps da pergunta (apps.Apps.pontos), os da resposta anterior (o `usou` dela), o foco da tela (a etapa da ronda) e o núcleo; o resto pela correria_mais_ferramentas (ia.py) ou pelo nome; o catálogo de até CABE_TUDO letras vai inteiro
+- `app/indicadores.py`: 1.124.0: os números de todos os apps (a ferramenta indicadores de cada um, guardados 10 min), os cinco gráficos da casa (os Gráficos e o quadro Saúde da casa) e o JSON da Conversa (até 20 KB)
+- `app/www/*.js`: os componentes da família (abanova, dobrartudo, hatema, semcorte, teclas, textareas), iguais em todos os apps (em `shared/web`)
+- `site/`: 1.191.0: o site próprio (Node, sem pacote; nada disto entra no app do Home Assistant). app/servidor.js liga o portão (lib/portao.js: a entrada, /correria/<app>, a tela de cada app em /api/hassio_ingress/<token>/) e a ponte (lib/ponte.js: responde pelo nome supervisor, com o token do Home Assistant que só ela tem); www/casca.js é a página em volta do app; trazer.js lê o backup do Home Assistant; compose.yml liga tudo. Ver site/README.md
+- `tests/`: testes (ver tests/README.md); tests/ai/: as 25 perguntas de teste da IA (perguntas.json), a família de mentira (familia.py) e o rodar.py (a IA de verdade, à mão, com CORRERIA_TESTE_HA e CORRERIA_TESTE_TOKEN); o central_real.py
+- `tools/prints_readme.py`: refaz as capturas do README (docs/*.png) com uma casa inventada
+- `tools/cobertura.py`: a cobertura de linhas dos testes (tests/run.sh --cobertura), só biblioteca padrão; no GitHub, os testes em cinco partes ao mesmo tempo (--parte, --partes, --guardar), somadas no fim (--juntar)
+- `tools/cobertura_tela.py`: a cobertura da tela (www/app.js): linhas, caminhos e funções nos tests/test_tela*.py (a medida é a do tests/cobertura_tela.py, o V8 pelo CDP, igual nos apps em Python da família)

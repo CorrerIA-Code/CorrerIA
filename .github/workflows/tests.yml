@@ -1,0 +1,151 @@
+# Os testes, só dos apps que mudaram (tools/ci_plan.py). Roda num pedido de mudança, num ramo test-*, à mão, e dentro da ação Publicar.
+name: Testes
+
+on:
+  pull_request:
+  push:
+    branches: ["test-*"]
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: "Os apps, separados por espaço, ou all (vazio: os que mudaram)"
+        default: ""
+  workflow_call:
+    inputs:
+      apps:
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: O que mudou
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      unit: ${{ steps.plan.outputs.unit }}
+      visual: ${{ steps.plan.outputs.visual }}
+      coverage: ${{ steps.plan.outputs.coverage }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: plan
+        env:
+          APPS: ${{ inputs.apps }}
+        run: python3 tools/ci_plan.py --tests $APPS
+
+  check:
+    name: Padrões e cópias
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          pip: ruff==0.17.8
+      - run: python tools/check.py
+      - name: O que é comum aos apps em Python
+        run: python shared/tests/run.py
+
+  unit:
+    name: ${{ matrix.name }}
+    needs: plan
+    if: needs.plan.outputs.unit != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.unit) }}
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          app: ${{ matrix.app }}
+          browser: ${{ matrix.browser }}
+          pip: ${{ matrix.pip }}
+          apt: ${{ matrix.apt }}
+      - name: Testes e cobertura
+        env:
+          TZ: America/Sao_Paulo
+          PART: ${{ matrix.part }}
+          PARTS: ${{ matrix.parts }}
+          COBERTURA_TELA: ${{ matrix.screen && format('{0}/apps/{1}/measures/tela', github.workspace, matrix.app) || '' }}
+        run: |
+          set -o pipefail
+          ( ${{ matrix.run }} ) 2>&1 | tee output.txt
+          # um teste pulado é um teste que não rodou
+          ! tail -n 3 output.txt | grep -q "skipped"
+      - name: Cobertura no resumo
+        if: always()
+        run: |
+          if grep -q "start of coverage report" output.txt; then
+            { echo '```'; sed -n '/start of coverage report/,/end of coverage report/p' output.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: matrix.screen
+        with:
+          name: measures-${{ matrix.app }}-unit-${{ matrix.part }}
+          path: apps/${{ matrix.app }}/measures
+          retention-days: 3
+
+  visual:
+    name: Visuais do ${{ matrix.name }}
+    needs: plan
+    if: needs.plan.outputs.visual != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.visual) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup # os 8 montados: os visuais abrem um app dentro do outro
+        with:
+          browser: true
+      - run: apps/${{ matrix.app }}/tests/e2e/run.sh
+        env:
+          E2E_TMP: ${{ runner.temp }}/e2e
+          E2E_PARTE: ${{ matrix.part }}
+          E2E_PARTES: ${{ matrix.parts }}
+          COBERTURA_TELA: ${{ github.workspace }}/measures/tela
+      - uses: actions/upload-artifact@v4
+        with:
+          name: measures-${{ matrix.app }}-visual-${{ matrix.part }}
+          path: measures
+          retention-days: 3
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens-${{ matrix.app }}-${{ matrix.part }}
+          path: ${{ runner.temp }}/e2e
+          retention-days: 7
+
+  coverage:
+    name: Cobertura da tela do ${{ matrix.name }}
+    needs: [plan, unit, visual]
+    if: ${{ !cancelled() && needs.unit.result == 'success' && needs.visual.result != 'failure' && needs.plan.outputs.coverage != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.coverage) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          app: ${{ matrix.app }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: measures-${{ matrix.app }}-*
+          path: parts
+      - run: bash .github/scripts/join-coverage.sh "${{ matrix.app }}"

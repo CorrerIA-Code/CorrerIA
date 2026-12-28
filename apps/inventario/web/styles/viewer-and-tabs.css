@@ -1,0 +1,200 @@
+/* A foto em tela cheia e as abas. */
+/* O que não estava na conferência anterior, na cor do app */
+.news .pill.nova, .nrow .pill.nova { background: var(--tag-soft); border-color: var(--a); color: var(--ink); }
+@media (max-width: 560px) {
+  .found .frow { grid-template-columns: 1fr 1fr; }
+  .found .frow .fname { grid-column: span 2; }
+  .found .frow2 { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }
+}
+
+/* visualizador de fotos. As cores do tema (hatema.js), como no resto do app: o fundo da página atrás da foto, o painel como um cartão com a linha de
+   sempre, os botões, a lista e o texto apagado de sempre; as setas com o fundo do cartão por cima da foto */
+dialog.viewer { width: 100vw; height: 100vh; height: 100dvh; background: var(--paper); color: var(--ink); margin: 0; }
+/* coluna com largura fixa na tela: texto comprido ou foto grande não alargam a janela */
+.viewer .vwrap { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+@media (min-width: 900px) { .viewer .vwrap { grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto minmax(0, 1fr); } .viewer .vside { grid-row: 1 / span 2; grid-column: 2; } }
+.viewer .vtop { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+.viewer .vtop .cap { flex: 1; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viewer .vtop .pos { color: var(--muted); font-size: 14px; }
+/* a foto ocupa a área dela e se ajusta dentro (contain): nunca passa por cima do painel de baixo */
+.viewer .vimg { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; min-width: 0; padding: 0 8px 8px; touch-action: pan-y pinch-zoom; }
+.viewer .vimg img { width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.viewer .vnav { position: absolute; top: 50%; transform: translateY(-50%); background: color-mix(in srgb, var(--surface) 90%, transparent); border-color: var(--line-2); box-shadow: 0 2px 10px var(--scrim); }
+.viewer .vnav.prev { left: 12px; }
+.viewer .vnav.next { right: 12px; }
+.viewer .vside { background: var(--surface); border-left: 1px solid var(--line); padding: 16px; overflow-y: auto; display: grid; align-content: start; gap: 16px; }
+@media (max-width: 899px) { .viewer .vside { border-left: 0; border-top: 1px solid var(--line); max-height: 42vh; } }
+.viewer .vside h3 { margin: 0; font: 600 18px/1.2 var(--font-c); }
+.viewer .vlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.viewer .vlist a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 8px 6px; border-radius: 6px; text-decoration: none; color: var(--ink); }
+.viewer .vlist .v { font: 600 16px/1.2 var(--font-c); color: var(--ink); }
+.viewer .vacts { display: grid; gap: 8px; }
+.viewer .vacts .btn { justify-content: flex-start; }
+.viewer .muted { color: var(--muted); }
+
+/* seletor de fotos do cômodo */
+/* Poucas fotos crescem até a borda (uma só, até 300 px de altura) */
+.pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.pick label { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; max-height: 300px; border-radius: var(--r-foto); overflow: hidden; cursor: pointer; background: var(--line); }
+.pick img { width: 100%; height: 100%; object-fit: cover; }
+.pick .nfce-ck { position: absolute; top: 8px; left: 8px; z-index: 1; } /* O círculo do Selecionar no lugar da caixinha */
+.pick label:has(input:checked) { outline: 3px solid var(--tag); outline-offset: -3px; }
+.pick label > span:not(.nfce-ck) { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 6px; font-size: 12px; color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, 0.7)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Mais: abas no alto, como no CronologIA e no ResolvIA */
+.tabs-wrap { position: sticky; top: 0; z-index: 15; margin: 20px 0 4px; --aba-fundo: color-mix(in srgb, var(--surface) 95%, var(--ink)); }
+.tabs-fim { position: absolute; top: 1px; bottom: 1px; z-index: 1; width: 52px; display: none; align-items: center; pointer-events: none; color: var(--ink-2); }
+.tabs-fim.dir { right: 1px; justify-content: flex-end; padding-right: 8px; border-radius: 0 13px 13px 0; background: linear-gradient(to right, transparent, var(--aba-fundo) 62%); }
+.tabs-fim.esq { left: 1px; justify-content: flex-start; padding-left: 8px; border-radius: 13px 0 0 13px; background: linear-gradient(to left, transparent, var(--aba-fundo) 62%); }
+.tabs-fim .ic { width: 18px; height: 18px; }
+.tabs-wrap.tem-dir > .tabs-fim.dir, .tabs-wrap.tem-esq > .tabs-fim.esq { display: flex; }
+.more-tabs {
+  position: relative; display: flex; gap: 2px; padding: 4px; margin: 0; min-height: 50px; align-items: center;
+  border-radius: 14px; background: var(--aba-fundo, color-mix(in srgb, var(--surface) 95%, var(--ink)));
+  border: 1px solid color-mix(in srgb, var(--surface) 91%, var(--ink)); box-shadow: 0 0 0 8px var(--paper);
+}
+/* cinco abas: cada uma com o nome inteiro; em celular estreito a barra rola para o lado (como no ResolvIA) */
+.more-tabs { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.more-tabs::-webkit-scrollbar { display: none; }
+.more-tabs button {
+  flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 10px;
+  border: 0; border-radius: 10px; background: none; color: var(--muted); font: 500 15px/1 var(--font); white-space: nowrap;
+}
+.more-tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+:root[data-theme="dark"] .more-tabs button[aria-selected="true"] { background: color-mix(in srgb, var(--surface) 84%, var(--ink)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .more-tabs button[aria-selected="true"] { background: color-mix(in srgb, var(--surface) 84%, var(--ink)); } }
+.more-tabs .ic { width: 17px; height: 17px; }
+/* O ícone fica também no celular; as abas rolam de lado */
+/* Os mesmos espaços e letras do CorrerIA; o que não cabe rola, com a ponta que some e a seta */
+@media (max-width: 400px) { .more-tabs button { padding: 0 6px; font-size: 14px; } }
+@media (max-width: 360px) { .more-tabs { gap: 0; padding: 3px; } .more-tabs button { padding: 0 4px; font-size: 13.5px; } }
+/* As quatro das Configurações cabem inteiras em 390 px: até 600 px de largura, só com o texto, em 13 px. É a única fileira que perde o ícone pelo
+   CSS: as das Pesquisas da IA e a dos Gostos ficam com ele */
+@media (max-width: 600px) {
+  .more-tabs:has(> #mt-dados) { gap: 1px; }
+  .more-tabs:has(> #mt-dados) button { padding: 0 4px; font-size: 13px; }
+  .more-tabs:has(> #mt-dados) .ic { display: none; }
+}
+/* o conteúdo da aba ocupa ao menos a tela: trocar de aba com a página rolada mantém as abas no alto, sem pular */
+.more-panel { min-height: calc(100vh - 120px); min-height: calc(100dvh - 120px); }
+.more-panel > .panel:first-child, .mscreen > .panel:first-child { margin-top: 22px; }
+/* 1.60.0 (padrão da família, o do GerencIA): cada seção principal num cartão (fundo, borda e cantos arredondados);
+   entre as opções de uma seção, nenhuma linha */
+.more-panel > .panel, .mscreen > .panel, .mscreen .chart-pair > .panel { margin-top: 18px; padding: 20px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+.more-panel > .panel:first-child, .mscreen > .panel:first-child { margin-top: 22px; }
+@media (max-width: 380px) { .more-panel > .panel, .mscreen > .panel, .mscreen .chart-pair > .panel { padding: 18px 14px; } }
+/* Cada seção contrai e expande num toque no cabeçalho (a seta no canto) */
+.panel.dobra > h2 { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+.panel.dobra > h2 .fold-ic { margin-left: auto; display: grid; place-items: center; width: 32px; height: 32px; flex: none; color: var(--muted); transition: transform 0.15s; transform: rotate(90deg); }
+.panel.dobra.fechada > h2 .fold-ic { transform: none; }
+.panel.dobra.fechada > :not(h2) { display: none !important; }
+.panel.dobra.fechada > h2 { margin-bottom: 0; }
+.panel.dobra > h2:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 10px; }
+.foot { margin: 44px 0 0; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.foot b { font: 600 19px/1.3 var(--font-c); letter-spacing: 0.01em; }
+/* O «IA» do nome no rodapé do Mais na cor do «IA» da marca no alto */
+.foot b .ia { color: var(--tag-text); }
+
+/* ---------- dados e ajustes */
+.panel { margin-top: 36px; }
+/* Gráficos: números no alto; barras de uma cor (a do app), da maior para a menor; colunas por faixa; a área mês a mês */
+/* Cada número do resumo é um cartão, como o .g-kpi dos outros apps, com o ícone da cor do app num quadrado ao lado do nome; o número embaixo, na
+   largura do cartão */
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 22px 0 0; }
+@media (min-width: 700px) { .kpis { grid-template-columns: repeat(var(--k, 4), minmax(0, 1fr)); } }
+@media (max-width: 699px) { .kpis > .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; } } /* O que sobra na última linha, na largura toda */
+.kpi { min-width: 0; display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; column-gap: 10px; row-gap: 6px;
+  align-content: start; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
+.kpi-ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--tag-soft); color: var(--tag-text); }
+.kpi-ic .ic { width: 18px; height: 18px; }
+/* O número nunca é cortado: a letra é a que cabe no cartão (--n: as letras do mais comprido do quadro, e todos ficam do mesmo tamanho); o nome
+   quebra em duas linhas */
+.kpi { container-type: inline-size; }
+.kpi .kpi-t { min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--ink); overflow-wrap: break-word; }
+.kpi b { grid-column: 1 / -1; font: 700 clamp(15px, calc(100cqi / (var(--n, 7) * 0.42)), 28px)/1.05 var(--font-c); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+@media (max-width: 360px) { /* o ícone pequeno, sem o quadrado: sobra lugar para o nome */
+  .kpi { grid-template-columns: 18px minmax(0, 1fr); column-gap: 6px; padding: 12px 10px; }
+  .kpi-ic { width: 18px; background: none; }
+  .kpi .kpi-t { font-size: 13px; }
+}
+.kpi small { grid-column: 1 / -1; margin-top: -4px; color: var(--muted); font-size: 13px; }
+/* O anel dos Remédios de hoje (o do CronologIA) num cartão que conta X de Y: à direita do número */
+.anel { position: relative; width: 44px; height: 44px; flex: none; display: inline-grid; place-items: center; }
+.anel svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.anel .a-fg { stroke: var(--tag); stroke-linecap: round; }
+.anel.ok .a-fg { stroke: var(--ok); }
+.anel.bad .a-fg { stroke: var(--danger); }
+.anel b { font: 700 13px/1 var(--font-c); color: var(--ink); font-variant-numeric: tabular-nums; }
+.anel.longo b { font-size: 10px; }
+.kpi.com-anel { grid-template-columns: 30px minmax(0, 1fr) auto; }
+@media (max-width: 360px) { .kpi.com-anel { grid-template-columns: 18px minmax(0, 1fr) auto; } }
+.kpi.com-anel b:not(.anel b) { grid-column: 1 / 3; }
+.kpi.com-anel .kpi-t { grid-column: 2 / -1; }
+/* na linha do número, à direita: o nome fica com a linha de cima inteira (no celular, duas colunas estreitas) */
+.kpi.com-anel > .anel { grid-column: 3; grid-row: 2; align-self: center; }
+.charts .panel > .lead { margin-bottom: 10px; }
+/* Os dois gráficos de uma linha com a altura do maior; um fechado fica só com o título */
+@media (min-width: 1000px) { .chart-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; align-items: stretch; } .chart-pair > section.panel.fechada { align-self: start; } }
+/* Nos Gráficos, os cartões num mosaico só (o mosaico do app.js): cada um na coluna mais curta, com 18 px entre eles */
+@media screen and (min-width: 1000px) {
+  .chart-pair.mosaico { --mos-vao: 18px; }
+  .chart-pair.mosaico.mos-on { margin-top: 18px; }
+  .mscreen .chart-pair.mosaico.mos-on > .panel { margin-top: 0; margin-bottom: var(--mos-vao); }
+}
+/* A Outra da Duração estimada: o número e a unidade, num quadro logo abaixo dos atalhos */
+.dur-outra { margin-top: 10px; }
+.dur-outra .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dur-outra .field { margin: 0; }
+/* Os Aparelhos do Home Assistant: o círculo e o nome (sem foto), com a marca e o modelo embaixo, também no celular; uma linha por aparelho, com o
+   Associar ao lado; o cômodo, embaixo, com o respiro do cartão */
+.ilist.ap-l > li.ia-li { border-inline: 0; padding-right: 0; }
+.ilist.ap-l > li.ia-li[hidden] { display: none; }
+.ilist.ap-l > li.ia-li:last-child { border-bottom: 0; }
+.ilist.ap-l > li > .irow { grid-template-columns: minmax(0, 1fr); }
+.ilist.ap-l > li > .irow.selr { grid-template-columns: 26px minmax(0, 1fr); }
+.ilist.ap-l > li > .irow.selr > .pk { grid-row: auto; }
+.ilist.ap-l > li > .irow .meta .z { display: block; white-space: normal; }
+.field.ap-comodo { margin: 12px 0 15px; }
+@media (max-width: 360px) { .ap-l .ia-b { width: 40px; padding: 0; } .ap-l .ia-t { display: none; } }
+.dur-outra .row2:has(> [hidden]) { grid-template-columns: 1fr; } /* A Pilha de um tipo dos botões: só o Quantas */
+.hbars { container: barras / inline-size; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.hbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 7px; padding: 12px 4px 13px; border-bottom: 1px solid var(--line); }
+/* Ele só aparece quando cabe inteiro ao lado do nome; sem lugar, desce para a segunda linha, que fica fora da vista */
+.hb-t { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-start; gap: 24px 8px; height: 24px; line-height: 24px; overflow: hidden; }
+.hb-n { display: flex; align-items: baseline; gap: 8px; min-width: 0; max-width: 100%; }
+.hb-n .mt { align-self: center; flex: none; }
+.hb-n b { flex: 0 1 auto; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.hb-s { flex: none; max-width: 100%; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.hb-v { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.hb-v b { font: 600 17px/1 var(--font-c); }
+.hb-v span { color: var(--muted); font-size: 13px; min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.hb-v span:empty { display: none; } /* Sem a parte do total (os Valiosos sem foto), o valor vai até a borda */
+.hb-bar { grid-column: 1 / -1; height: 8px; }
+.hb-bar i { display: block; height: 100%; min-width: 3px; background: var(--tag); border-radius: 0 4px 4px 0; }
+.hbar[data-accent] .hb-bar i { background: var(--a); }
+.hb-n > .cat-dot { align-self: center; }
+.bands-cap { margin: 10px 0 0; font-size: 13px; }
+/* «Onde está o valor» (os cômodos, as categorias, os mais valiosos e os bens), no fim dos Gráficos (fechado de início) e do Relatório: uma parte
+   embaixo da outra; no computador, em duas colunas, no mosaico (o mosaico do app.js) */
+.valor-partes { display: grid; gap: 22px; }
+.valor-parte { min-width: 0; }
+.valor-parte > h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font: 600 19px/1.2 var(--font-c); }
+.valor-parte > h3 > .sec-ic { width: 32px; height: 32px; border-radius: 9px; }
+.valor-parte > h3 > .sec-ic .ic { width: 18px; height: 18px; }
+.valor-parte > p.lead { margin: 0 0 10px; color: var(--muted); max-width: 64ch; }
+.panel.valor > h2 { margin-bottom: 16px; }
+@media (min-width: 1000px) { .panel .valor-partes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; --mos-vao: 22px; } }
+.rep-valor { margin-top: 10px; }
+@media (min-width: 900px) { .rep-valor .valor-partes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; --mos-vao: 22px; } }
+.area { position: relative; margin-top: 4px; touch-action: pan-y; }
+.area svg { display: block; overflow: visible; }
+.area .g, .area .base { stroke: var(--line); stroke-width: 1; }
+.area .gt, .area .xt { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.area .fill { fill: var(--tag); opacity: 0.14; }
+.area .ln { fill: none; stroke: var(--tag-text); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.area .end, .area .dot { fill: var(--tag-text); stroke: var(--surface); stroke-width: 2; }
+.area .cross { stroke: var(--muted); stroke-width: 1; }
+.ctip { position: absolute; top: -6px; transform: translateY(-100%); display: grid; gap: 1px; padding: 6px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); font-size: 13px; white-space: nowrap; pointer-events: none; z-index: 2; }
+.ctip[hidden] { display: none; }
+.ctip b { font: 600 16px/1.1 var(--font-c); }
+.ctip span { color: var(--muted); }

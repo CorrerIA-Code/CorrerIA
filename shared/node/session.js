@@ -1,0 +1,95 @@
+// Uma tela aberta (o WebSocket dela): os pedidos que chegam, a resposta de cada um e o que ela acompanha. O que cada pedido faz
+// está nas rotas do app (routes/), pelo nome: {"resolvia/novidades"(id, tipo, msg) {…}}, com a sessão no this.
+import { parseUrl } from "./http.js";
+import { acceptUpgrade } from "./ws.js";
+
+export class SessionBase {
+  /** user: quem abriu; aoConectar: quem avisa a tela que acabou de abrir (o Home Assistant fora, os dados que não abriram). */
+  constructor(ws, user, aoConectar = []) {
+    this.ws = ws;
+    this.user = user;
+    this.subs = new Map(); // client subscription id -> {unsubscribe}
+    this.vigias = []; // os conjuntos de quem acompanha uma coisa ({session, id}): a tela que fecha sai deles
+    ws.on("message", (text) => this.onMessage(text));
+    ws.on("close", () => this.dispose());
+    for (const quem of aoConectar) quem.avisar(ws);
+  }
+
+  send(obj) {
+    // (a screen that closed while the AI was thinking: the socket ignores it)
+    this.ws.send(JSON.stringify(obj));
+  }
+  result(id, result = null) {
+    this.send({ id, type: "result", success: true, result });
+  }
+  error(id, code, message, extra) {
+    this.send({ id, type: "result", success: false, error: { code, message, ...(extra || {}) } });
+  }
+  event(id, event) {
+    this.send({ id, type: "event", event });
+  }
+
+  async onMessage(text) {
+    let msg;
+    try {
+      msg = JSON.parse(text);
+    } catch {
+      return;
+    }
+    const { id, type } = msg || {};
+    if (!Number.isInteger(id)) return;
+    try {
+      await this.pedido(() => this.handle(id, type, msg));
+    } catch (err) {
+      this.falhou(id, type, err);
+    }
+  }
+  /** Como o app faz um pedido da tela (o tempo do Home Assistant conta por ele). */
+  pedido(fn) {
+    return fn();
+  }
+
+  /** A rota de um pedido; o que não existe: desconhecido(id, tipo). */
+  async handle(id, type, msg) {
+    const nao = await this.recusa(type, msg);
+    if (nao) return this.error(id, nao.code, nao.message);
+    const rota = typeof type === "string" && Object.hasOwn(this.rotas, type) ? this.rotas[type] : null;
+    return rota ? rota.call(this, id, type, msg) : this.desconhecido(id, type);
+  }
+  /** Before anything else, also before the copy that restoring and erasing keep: who may not ask for it. */
+  async recusa() {
+    return null;
+  }
+  desconhecido(id, type) {
+    this.error(id, "unknown_command", `Comando desconhecido: ${type}`);
+  }
+
+  watch(set, id) {
+    const w = { session: this, id };
+    set.add(w);
+    this.subs.set(id, { unsubscribe: () => set.delete(w) });
+    return w;
+  }
+
+  dispose() {
+    for (const [, sub] of this.subs) sub.unsubscribe();
+    this.subs.clear();
+    for (const set of this.vigias) for (const w of set) if (w.session === this) set.delete(w);
+  }
+}
+
+/** As telas que chegam no /ws: só as do ingress (permitido(req)) e de quem pode abrir o app (acesso.js). nova(ws, req): a sessão. */
+export function ouveTelas(server, { permitido, acesso, usuarioDe, log, nova }) {
+  server.on("upgrade", (req, socket, head) => {
+    const url = parseUrl(req.url);
+    if (!url || !permitido(req) || url.pathname !== "/ws") {
+      socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
+      return;
+    }
+    acesso.ligar(socket, usuarioDe(req.headers), () => {
+      const ws = acceptUpgrade(req, socket, head);
+      if (ws) nova(ws, req);
+      return ws;
+    }).catch((err) => (socket.destroy(), log.warn(`Tela: ${err.message}`)));
+  });
+}

@@ -1,0 +1,267 @@
+/* A Conversa e o Falar. */
+/* ---------- Conversar com a IA */
+body[data-tela="conversa"] #app { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+.ch-lista > .aviso-topo { margin: 0; }
+.ch-msg { display: flex; flex-direction: column; gap: 4px; max-width: 88%; }
+.ch-msg.ia { align-self: flex-start; }
+.ch-msg.eu .ch-bolha p { white-space: pre-wrap; }
+.ch-msg.ia .ch-bolha { background: var(--card-2); border-bottom-left-radius: 6px; }
+.ch-anexo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; }
+.ch-anexo + p { margin-top: 6px; }
+/* O editor das rondas */
+ul.rd-etapas { list-style: none; margin: 0 0 14px; padding: 0; }
+ul.rd-etapas > li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+ul.rd-etapas > li:first-child { padding-top: 0; }
+ul.rd-etapas > li:last-child { border-bottom: 0; }
+.rd-etapa.off { opacity: .6; }
+.rd-cab { display: flex; align-items: center; gap: 8px; }  /* A etapa é uma linha que abre (a do Editar perguntas, .ch-ed-dobra) */
+.rd-cab > .ch-ed-dobra { flex: 1; min-width: 0; width: auto; }
+.rd-cab b { display: block; line-height: 1.25; overflow-wrap: anywhere; }
+.rd-cab + .campo { margin-top: 10px; }
+.rd-cab .bt-icone { flex: none; width: 40px; height: 40px; }
+.rd-cab .bt-icone:disabled { opacity: .35; }
+.rd-etapa .campo:last-child { margin-bottom: 0; }
+.rd-app { margin-bottom: 18px; }
+.rd-app:last-child { margin-bottom: 0; }
+#rd-catalogo .btn.rd-pronta { justify-content: flex-start; text-align: left; }  /* Todas começam na mesma linha da esquerda (uma regra dos botões do cartão centralizava) */
+.btn.rd-pronta { width: 100%; justify-content: flex-start; text-align: left; height: auto; min-height: 50px; padding: 8px 14px; margin-top: 8px; }
+.btn.rd-pronta span { min-width: 0; overflow-wrap: anywhere; }
+.btn.rd-pronta small, .ch-ed-dobra small { display: block; color: var(--muted); font-weight: 400; font-size: 13px; }
+.btn.rd-pronta:disabled { opacity: .5; }
+.jn-pe > .rd-erro { margin-top: 0; }
+.rd-av { margin: 16px 0 0; }
+/* Configurações › Dados: os botões na largura do cartão (dois lado a lado dividem a linha; no computador, 280 px), a lista dos backups e das versões
+   e a confirmação no lugar do botão */
+.dados-acoes { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.dados-acoes.dois { grid-template-columns: 1fr 1fr; }
+.dados-acoes .btn { width: 100%; min-width: 0; text-decoration: none; }
+/* Até 359 px, um botão por linha («Salvar e testar» encostava na borda); o Criar backup e o Ver backups cabem lado a lado */
+@media (max-width: 359px) { .dados-acoes.dois { grid-template-columns: 1fr; } #backup .dados-acoes.dois { grid-template-columns: 1fr 1fr; } }
+/* No quadro da Conta do Google e no do Gemini Notebook, um por linha no celular («Entrar com o Google» ficava sem o ícone) */
+@media (max-width: 480px) { #google .dados-acoes.dois, #outlook .dados-acoes.dois, #notebook .dados-acoes.dois { grid-template-columns: 1fr; } }
+/* Criar backup e Ver backups numa linha também em 320 px (o texto não quebra: o ícone sai antes) */
+.dados-acoes.dois .btn { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
+/* O Criar backup e o Ver backups ficam com o ícone; o semcorte.js quebra o nome antes */
+@media (min-width: 1000px) { .dados-acoes { grid-template-columns: 280px; justify-content: end; } .dados-acoes.dois { grid-template-columns: 280px 280px; } }
+/* «Os dados não abriram» na coluna da Conversa ao lado da Tela cheia: os dois botões dividem a linha dela */
+body.cheia #dados-aviso .dados-acoes.dois { grid-template-columns: 1fr 1fr; justify-content: stretch; }
+.dados-acoes + .linha-sw { margin-top: 18px; }
+.dados-acoes + .dados-acoes { margin-top: 10px; }
+#backup .status { margin: 18px 0; }  /* O backup sozinho parado, sem espaço */
+/* O Adicionar e abrir outro e o Adicionar, do mesmo tamanho, na largura da janela; o nome longo quebra a linha */
+.dados-acoes.outro-pe, .janela .dados-acoes.outro-pe { grid-template-columns: 1fr 1fr; }
+/* O nome em duas linhas justas, nos 50 px dos outros botões (eram 62), como no ResolvIA */
+.dados-acoes.outro-pe .btn { white-space: normal; padding-top: 3px; padding-bottom: 3px; line-height: 1.12; text-wrap: balance; }
+/* Numa janela, os botões na largura dela, também no computador (os 280 px à direita são dos cartões da tela) */
+@media (min-width: 1000px) { .janela .dados-acoes { grid-template-columns: 1fr; justify-content: stretch; } .janela .dados-acoes.dois { grid-template-columns: 1fr 1fr; } }
+/* O Apagar só com a lixeira, à esquerda, e o Salvar no resto da largura (fora da janela, no computador, os 280 px dele à direita) */
+.dados-acoes.pe-apagar { grid-template-columns: 58px 1fr; }
+.dados-acoes .btn.so-ic { padding: 0; justify-content: center; }
+@media (min-width: 1000px) { .dados-acoes.pe-apagar { grid-template-columns: 58px 280px; } .janela .dados-acoes.pe-apagar { grid-template-columns: 58px 1fr; } }
+.dados-conf p { margin: 0 0 10px; overflow-wrap: anywhere; }
+ul.zips li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+ul.zips li:last-child { border-bottom: 0; padding-bottom: 0; }
+ul.zips .dados-conf { flex-basis: 100%; }
+/* As planilhas do Google: o erro de cada uma, o Abrir (um link) sem o sublinhado e a lista a 10 px do título dela */
+ul.zips small.erro { color: var(--danger); overflow-wrap: anywhere; }
+ul.zips a.btn { text-decoration: none; }
+/* A janela «Onde guardar?», com os lugares em botões do mesmo tamanho */
+.cel-onde { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cel-onde .btn { width: 100%; min-width: 0; padding-left: 10px; padding-right: 10px; }
+.cel-texto { overflow-wrap: anywhere; margin-top: 8px; }
+.cel-texto svg { display: inline-block; vertical-align: -3px; }
+.cel-onde .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }  /* sem um buraco no fim */
+#cel-lista .zips { margin: -10px 0 0; }  /* o respiro da primeira linha já é o do cartão */
+#cel-lista .zips + .dica { margin-top: 12px; }
+@media (min-width: 1000px) { .cel-onde { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; } .cel-onde .btn:last-child:nth-child(odd) { grid-column: auto; } }
+@media (max-width: 480px) { #cel-lista li > span { flex-basis: 100%; } #cel-lista li > .btn { flex: 1; } }  /* o nome na largura toda, os botões embaixo */
+@media (max-width: 359px) { .cel-onde { grid-template-columns: 1fr; } }
+#chegada-aviso .zips { margin: 0 0 14px; }  /* Chegou em casa */
+#chegada-aviso .zips li:first-child { padding-top: 0; }
+#chegada-aviso .dica { margin: 0 0 14px; }
+@media (max-width: 999px) { #chegada-aviso .dados-acoes.dois { grid-template-columns: minmax(0, 1fr); } }
+.campo > ul.zips { margin-top: 0; }
+/* O passo de agora ao lado dos pontos, o Desfazer embaixo do Feito e a lista das Lembranças */
+.ch-pensando { align-items: center; }
+.ch-pensando em { font-style: normal; color: var(--muted); font-size: 14px; margin-left: 4px; }
+.ch-pensando em:empty { display: none; }
+:is(.ch-desfazer, .ch-ouvir) { margin: 8px 0 2px; max-width: 420px; }
+:is(.ch-desfazer, .ch-ouvir) .btn { width: 100%; }
+@media (min-width: 1000px) { :is(.ch-desfazer, .ch-ouvir) .btn { width: 250px; } }
+#lembrar-texto, textarea.inp.umalinha { min-height: 50px; height: auto; max-height: 40vh; field-sizing: content; }  /* uma linha, da altura da família; cresce com o texto (sem rolagem dentro do campo) e aumenta puxando o canto */
+#lembrar-texto::placeholder, textarea.inp.umalinha::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }  /* o exemplo numa linha só: o campo vazio fica com 50 px */
+.rd-app > b { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }  /* o ícone e o nome do app lado a lado */
+.rd-app > b svg { flex: none; }
+.lembrancas { list-style: none; margin: 12px 0 0; padding: 0; }
+.lembrancas li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--linha, color-mix(in srgb, currentColor 14%, transparent)); }
+.lembrancas li:last-child { border-bottom: 0; }
+.lembrancas li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lembrancas small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+/* A miniatura da foto, na mensagem de quem mandou e embaixo da resposta que veio da leitura dela */
+.ch-mini { width: 40px; height: 40px; object-fit: cover; border-radius: 8px; flex: none; }
+.ch-leu { display: flex; align-items: center; gap: 6px; margin: 6px 0 0 4px; color: var(--muted); font-size: 13px; }
+.ch-leu .ch-mini { width: 28px; height: 28px; border-radius: 6px; }
+.ch-app { color: var(--muted); font-size: 12px; padding: 0 6px; }
+/* A tela que a resposta diz, com o Abrir */
+body.lado .ch-msg.ia:has(.ch-tela) { max-width: min(78%, 900px); }
+.ch-tela { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; padding: 8px 8px 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); }
+.ch-tela .rot-ic { flex: none; }
+.ch-tela-t { flex: 1; min-width: 96px; display: grid; gap: 2px; font-size: 15px; line-height: 1.35; overflow-wrap: break-word; }
+.ch-tela-t small { color: var(--muted); font-size: 13px; }
+.ch-tela .btn { flex: none; width: auto; margin: 0 0 0 auto; min-height: 44px; padding: 8px 12px; text-decoration: none; }
+.ch-fontes { display: grid; gap: 4px; margin: 6px 0 0 4px; color: var(--muted); font-size: 13px; min-width: 0; }
+.ch-fontes span { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
+.ch-fontes a { min-width: 0; overflow-wrap: anywhere; }
+.ch-pensando span { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: ch-ponto 1.2s infinite ease-in-out; }
+@keyframes ch-ponto { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
+.ch-vazio p { margin: 0 0 14px; }
+.ch-vazio .btn { margin-top: 2px; }
+/* O Sim e o Não de uma mudança, embaixo da mensagem, do mesmo tamanho, lado a lado */
+.ch-sim { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 2px; max-width: 420px; width: 100%; }
+.ch-sim .btn { width: 100%; }
+/* «Era para outro app?» embaixo da resposta de quem leu o arquivo: um botão por app, dois por linha */
+.ch-outros { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 2px; max-width: 420px; }
+.ch-outros > span { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; }
+.ch-outros .btn { width: 100%; min-width: 0; }
+/* Um e-mail do governo na Conversa: os botões lado a lado, na largura da lista (num celular, «Pôr no calendário» quebrava); e o que não passou na
+   conferência do Gmail, com o sinal do lado */
+#app .ch-msg[data-gov] { width: 100%; max-width: 100%; }
+.ch-msg[data-gov] > .ch-bolha { align-self: flex-start; max-width: 88%; }
+body.lado .ch-msg[data-gov] > .ch-bolha { max-width: min(78%, 900px); }
+[data-gov] > .ch-outros .btn, [data-gov] > .dados-conf .btn { padding-left: 10px; padding-right: 10px; }
+[data-gov] .btn[aria-pressed="true"] { background: var(--accent); border-color: transparent; color: var(--on-accent); }  /* já está lá: o mesmo toque tira */
+.ch-bolha.falso { display: flex; gap: 8px; }
+.ch-bolha.falso > .ic-s { margin-top: 3px; color: var(--danger); }
+.ch-abrir { margin: 8px 0 2px; width: 100%; max-width: 280px; text-decoration: none; }
+.ch-sug { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.chip { padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card); color: var(--text); font-size: 15px; }
+.chip:active { background: var(--card-2); }
+.ch-pe { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--bg); border-top: 1px solid var(--line);
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.ch-pe > * { max-width: 608px; margin-inline: auto; }
+.ch-barra { display: flex; align-items: flex-end; gap: 8px; }
+.ch-barra .inp { flex: 1; min-height: 46px; max-height: 140px; field-sizing: content; resize: none; padding: 11px 14px; border-radius: 23px; }
+/* Vazia, a caixa não rola (o texto de exemplo quebrava em duas linhas e criava uma barra de rolagem) */
+.ch-barra .inp:placeholder-shown { overflow: hidden; }
+.ch-barra .inp::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-bt { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: var(--text-2); background: var(--card-2); }
+.ch-bt.pri { background: var(--accent); color: var(--on-accent); }
+/* ouvindo: o botão fica vermelho e a borda cresce com a voz */
+.ch-bt.pri.gravando { background: var(--danger); color: #fff; box-shadow: 0 0 0 calc(var(--nivel, 0) * 9px) color-mix(in srgb, var(--danger) 30%, transparent); transition: box-shadow .12s; }
+.ch-barra.ouvindo .inp::placeholder { color: var(--danger); }
+/* O menu do anexo e as perguntas prontas, acima da caixa */
+.ch-bt.on { background: color-mix(in srgb, var(--accent) 18%, var(--card-2)); color: var(--accent-text); }
+/* Com a barra larga (600 px ou mais, a mesma conta nos 8 apps), cada botão com o nome ao lado do ícone; estreita (o celular, a coluna da Tela
+   cheia), só o ícone */
+.ch-barra { container-type: inline-size; }
+.ch-bt-n { display: none; }
+@container (min-width: 600px) {
+  .ch-bt:has(> .ch-bt-n) { width: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 18px 0 14px;
+    border-radius: 23px; font: 600 14px/1 var(--font); white-space: nowrap; }
+  .ch-bt-n { display: inline; }
+}
+.ch-menu { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; padding: 6px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+.ch-op { display: flex; align-items: center; gap: 12px; min-height: var(--altura, 50px); padding: 0 12px; border-radius: 12px; font: 500 16px/1.2 var(--font); color: var(--text); text-align: left; }
+.ch-op .ic-s { color: var(--accent-text); width: 20px; height: 20px; }
+.ch-rapidas { max-height: 42vh; overflow-y: auto; margin-bottom: 8px; padding: 10px 6px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); text-align: center; }
+/* 40 px para o dedo no Editar perguntas e no Abrir dos Gráficos, com o texto no lugar de antes (as margens descontam) */
+.ch-ed-abrir { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; margin: 6px 0 -5px; padding: 6px 10px; color: var(--accent-text); font: 600 14px/1.2 var(--font); }
+.ch-ed { text-align: left; display: flex; flex-direction: column; gap: 8px; }
+.ch-ed-h { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 700; color: var(--text); }
+.ch-ed-h .ic-s, .ch-ed-abrir .ic-s { color: var(--accent-text); }
+.ch-ed-lin { display: flex; align-items: center; gap: 8px; padding: 4px 0 4px 12px; border-radius: 12px; background: var(--card-2); color: var(--text); }
+.ch-ed-lin span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+/* Um toque na pergunta muda o texto dela */
+.ch-ed-txt { flex: 1; min-width: 0; min-height: 24px; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; line-height: 1.35; resize: none; field-sizing: content; overflow-wrap: anywhere; }
+.ch-ed-txt:focus { outline: none; }
+/* Os modelos de Editar perguntas: um toque põe na lista */
+.ch-ed-mais { margin-top: 6px; }
+/* Perguntas prontas e Mais perguntas fecham pelo título, com a seta no canto (como os cartões) */
+.ch-ed-dobra { width: 100%; min-height: 40px; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--text); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ch-ed-dobra > span:not(.dobra-ic) { flex: 1; min-width: 0; }
+.ch-ed-dobra .dobra-ic { flex: none; width: 20px; height: 20px; display: grid; place-items: center; color: var(--muted); transform: rotate(90deg); transition: transform .15s; }
+.ch-ed-dobra .dobra-ic .ic-s { color: var(--muted); }
+.ch-ed-dobra[aria-expanded="false"] .dobra-ic { transform: none; }
+.ch-ed-dobra:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; border-radius: 12px; }
+.ch-ed-modelo { width: 100%; border: 1.5px dashed color-mix(in srgb, var(--card) 80%, var(--text)); background: none; font: inherit; text-align: left; cursor: pointer; }
+.ch-ed-mais-ic { width: 40px; height: 40px; flex: none !important; display: grid; place-items: center; color: var(--accent-text, var(--accent)); }
+.ch-ed-x { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+.ch-ed-nova { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.ch-prev { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 6px 6px 6px 12px; border-radius: 12px; background: var(--card-2); font-size: 14px; }
+/* Até 6 fotos na mesma mensagem: duas por linha no celular */
+.ch-prevs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 6px; margin-bottom: 8px; }
+.ch-prevs .ch-prev { margin-bottom: 0; min-width: 0; }
+.ch-prev span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-prev button { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+
+#toast {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0;
+  background: var(--text); color: var(--bg); padding: 11px 18px; border-radius: 12px; font-size: 15px; width: max-content; max-width: calc(100vw - 32px);
+  pointer-events: none; transition: opacity .2s, transform .2s; z-index: 90; text-align: center;  /* Acima da janela (z-index 70): o erro do Salvar da ronda ficava escondido */
+}
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+/* Com o Desfazer (o do OdisseIA e do GerencIA) */
+#toast .toast-a { display: inline-flex; align-items: center; gap: 6px; flex: none; color: color-mix(in srgb, var(--accent) 58%, #000); font: inherit; font-weight: 700; padding: 6px 2px; min-height: 40px; }
+body[data-tela="conversa"] #toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+/* Com uma janela aberta, embaixo ficam os botões dela: o aviso vai para o alto. No computador, com altura para isso, fica embaixo da janela (que vai
+   até 86% da tela), sem encostar nos botões */
+body.com-janela #toast { top: calc(16px + env(safe-area-inset-top, 0px)); bottom: auto; }
+@media (min-width: 1000px) and (min-height: 620px) {
+  body.com-janela #toast { top: auto; bottom: 12px; }
+  body.com-janela #toast.com-acao { padding-block: 5px; }
+}
+.boot { color: var(--muted); padding: 40px 0; text-align: center; }
+.boot .dados-acoes { justify-content: center; }  /* O Tentar de novo da abertura, no meio */
+
+/* Conversas: a lista das conversas com a IA (a aberta marcada) */
+.conv-lista { list-style: none; margin: 0; padding: 0; }
+.conv { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
+.conv-abrir { flex: 1; min-width: 0; text-align: left; padding: 13px 4px; }
+.conv-abrir b { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; }
+.conv-abrir b i { min-width: 0; font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv-abrir span { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.conv.aberta .conv-abrir b { color: var(--accent-text); }
+.bt-icone.peq { width: 38px; height: 38px; flex: none; }
+.bt-icone.perigo { background: transparent; border: 1.5px solid color-mix(in srgb, var(--danger) 55%, transparent); color: var(--danger); }
+.conv-todas { margin-top: 16px; }
+.conv-pag .dados-conf { margin-top: 16px; }
+.ch-prev img { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; flex: none; }
+
+/* Tirar foto: a câmera em tela cheia, como nos outros apps */
+.cam { position: fixed; inset: 0; z-index: 70; background: #000; color: #fff; display: flex; flex-direction: column; }
+.cam-ui { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.cam-btn { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.35); color: #fff; }
+.cam-btn.vazio { background: none; }
+.cam-meio { flex: 1; }
+.cam-dica { text-align: center; margin: 6px 24px 10px; font-size: 15px; font-weight: 500; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+.cam-msg > .ic { width: 44px; height: 44px; opacity: .8; }
+.cam-msg p { margin: 0; }
+/* Várias fotos: a última com quantas, à esquerda; o Pronto, à direita */
+.cam-lado { display: flex; align-items: center; min-width: 0; }
+.cam-lado:last-child { justify-content: flex-end; }
+.cam-ult { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; border: 2px solid #fff; }
+.cam-n { margin-left: -14px; margin-top: -40px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; display: grid; place-items: center; background: var(--acao, #1a7f37); color: #fff; font-size: 13px; }
+.cam-pronto { display: inline-flex; align-items: center; gap: 6px; height: 50px; padding: 0 18px; border-radius: 25px; background: var(--acao, #1a7f37); color: #fff; font-weight: 600; font-size: 15px; }
+.ch-mais { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1.5px dashed var(--line-2); background: transparent; color: var(--accent-text); font-size: 14px; font-weight: 600; cursor: pointer; }
+.cam-disparo span { width: 60px; height: 60px; border-radius: 50%; background: var(--accent); transition: transform .1s; }
+
+/* ---------- Mais (o menu) */
+.mais-menu .linha + .linha { border-top: 1px solid var(--line); }
+/* Embaixo do cartão, o nome do app e a versão */
+.mais-ver { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 22px 0 0; color: var(--muted); }
+.mais-ver b { font-family: var(--font-d); font-size: 19px; color: var(--text); }
+.mais-ver b .ia { color: var(--accent-text); }
+.mais-ver small { font-size: 13px; text-align: center; }
+
+/* ---------- Configurações › Aparência (como nos outros apps): o tema em três botões e a cor em etiquetas */
+.temas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.temas button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 66px; border: 1px solid var(--line-2); border-radius: 12px; color: var(--text-2); font: 500 15px/1.1 var(--font); }
+.temas button .ic { width: 22px; height: 22px; }
+.temas button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.temas button.on .ic { color: inherit; }
+.cores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0 -6px; }
+.tsw { --sw-bg: var(--card); position: relative; display: grid; justify-items: center; gap: 4px; padding: 8px 2px 7px; border-radius: 10px; background: var(--sw-bg); min-width: 0; }
+.tsw svg { width: 48px; height: 36px; overflow: visible; }
+.tsw .sw-gap { stroke: var(--sw-bg); stroke-width: 3.6; }
+.tsw span { font-size: 13px; line-height: 1.2; color: var(--muted); white-space: nowrap; }
+.tsw.on span { color: var(--text); font-weight: 600; }

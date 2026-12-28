@@ -1,0 +1,16 @@
+# EconomIA: para quem mexe no código
+
+Comece pelo [AGENTS.md](../AGENTS.md) e pelas [regras de cada assunto](rules/). O mapa dos arquivos: `python3 tools/code_map.py economia`, na raiz. O que o app faz, para quem usa, está no [manual](../DOCS.md), montado a partir de [docs/topics](../../../docs/README.md). As imagens desta pasta são as do [README](../README.md).
+
+## Desenvolvimento
+
+```bash
+OFERTAS_ALLOW_ALL=1 OFERTAS_DATA=/tmp/economia OFERTAS_PORT=8099 \
+  python3 app/server.py                       # abre em http://127.0.0.1:8099
+python3 tools/montar_pagina.py                         # depois de mexer em page/painel.html
+tests/run.sh                                           # testes unitários e de integração (--cobertura: a cobertura)
+tests/e2e/run.sh                                       # testes visuais (Playwright)
+python3 tools/prints_readme.py                         # refaz as imagens do README
+```
+
+Sem `ofertas.json`, a página mostra um exemplo embutido. `OFERTAS_HA_API` aponta para uma API do Home Assistant de teste e `SUPERVISOR_TOKEN` define a chave. Rotas e formato dos arquivos em [docs/tecnico.md](tecnico.md). O `AGENTS.md` explica a estrutura, como testar e como lançar uma versão (vale para qualquer pessoa ou assistente de IA). Os testes rodam no GitHub a cada push.

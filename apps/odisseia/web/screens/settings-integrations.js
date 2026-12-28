@@ -1,0 +1,108 @@
+/* Configurações › Integrações. */
+function cardTMDB() {
+  const t = S.e.tmdb, mostrar = !t.chave || S.trocarChave;
+  return card('tmdb', 'film', 'Filmes e séries (TMDB)', `<p class="lead">Com a chave grátis do ${site('https://www.themoviedb.org/signup', 'TMDB')}, o app acha os filmes e as séries, as capas e onde assistir. Peça a chave de uso pessoal em ${site('https://www.themoviedb.org/settings/api', 'Configurações › API')}, no site do TMDB.</p>
+      <p class="credito">Este app usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Onde assistir: dados da ${site('https://www.justwatch.com/br', 'JustWatch')}.</p>
+      ${t.chave ? `<p class="status${t.erro ? ' erro' : ''}">${t.erro ? esc(t.erro) : `Chave ${esc(t.fim)} · funcionando`}</p>` : ''}
+      ${soDono(mostrar ? `<div class="campo">${lbl('key', 'Chave da API ou token de leitura', 'f-chave')}<input class="inp" id="f-chave" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui"></div>
+        <div class="acoes${t.chave ? ' dois' : ''}">${t.chave ? `<button class="btn out" data-a="chave-cancelar">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="chave-salvar">${ic('check', 'ic-s')}Salvar e testar</button></div>`
+      : `<div class="acoes dois"><button class="btn perigo" data-a="chave-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="chave-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
+}
+// Os jogos vêm do IGDB (da Twitch), com o Client ID e o Client Secret de um app grátis no Twitch Developers
+function cardIGDB() {
+  const t = S.e.igdb, mostrar = !t.chave || S.trocarIGDB;
+  return card('igdb', 'gamepad', 'Jogos (IGDB)', `<p class="lead">Com um app grátis da Twitch, o OdisseIA acha os jogos e as capas.</p>
+      ${t.chave ? `<p class="status${t.erro ? ' erro' : ''}">${t.erro ? esc(t.erro) : `Client ID ${esc(t.fim)} · funcionando`}</p>` : ''}
+      ${soDono(mostrar ? `<div class="passos-box"><b>Como configurar</b><ol class="passos">
+          <li>Ligue a verificação em duas etapas na conta da Twitch.</li>
+          <li>No ${site('https://dev.twitch.tv/console/apps/create', 'Twitch Developers')}, crie um app com o endereço <code>http://localhost</code> e a categoria Application Integration.</li>
+          <li>Cole aqui o Client ID e um Client Secret novo.</li></ol></div>
+        <div class="campo">${lbl('key', 'Client ID', 'f-igdb-id')}<input class="inp" id="f-igdb-id" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Cole aqui"></div>
+        <div class="campo">${lbl('key', 'Client Secret', 'f-igdb-segredo')}<input class="inp" id="f-igdb-segredo" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui"></div>
+        <div class="acoes${t.chave ? ' dois' : ''}">${t.chave ? `<button class="btn out" data-a="igdb-cancelar">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="igdb-salvar">${ic('check', 'ic-s')}Salvar e testar</button></div>`
+      : `<div class="acoes dois"><button class="btn perigo" data-a="igdb-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="igdb-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
+}
+// A chave grátis do Movie of the Night, que diz o dia em que cada título sai do streaming
+function cardSaidas() {
+  const t = S.e.saidas, mostrar = !t.chave || S.trocarSaidas, n = S.e.titulos.filter(vaiSair).length;
+  return card('saidas', 'hourglass', 'O que vai sair do streaming', `<p class="lead">O que a casa quer ver ganha um aviso, como «Netflix: sai em 5 dias». A chave do ${site('https://developers.movieofthenight.com', 'Movie of the Night')} é grátis.</p>
+      ${t.chave ? `<p class="status${t.erro ? ' erro' : ''}">${t.erro ? esc(t.erro) : `Chave ${esc(t.fim)} · ${!temStream() ? 'funcionando' : !t.lida ? 'vendo o que sai…' : n ? plural(n, 'título da lista vai sair', 'títulos da lista vão sair') : 'nada da lista vai sair neste mês'}`}</p>${temStream() ? '' : '<p class="nota">Marque os streamings da casa em Opções.</p>'}` : ''}
+      ${soDono(mostrar ? `<div class="campo">${lbl('key', 'Chave de API', 'f-saidas')}<input class="inp" id="f-saidas" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui"></div>
+        <div class="acoes${t.chave ? ' dois' : ''}">${t.chave ? `<button class="btn out" data-a="saidas-cancelar">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="saidas-salvar">${ic('check', 'ic-s')}Salvar e testar</button></div>`
+      : `<div class="acoes dois"><button class="btn perigo" data-a="saidas-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="saidas-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
+}
+// Os livros vêm do Google Books (a chave é opcional: sem ela, a cota grátis dividida com todo mundo) e da BrasilAPI
+function cardGB() {
+  const t = S.e.gb, mostrar = !t.chave || S.trocarGB;
+  let cotaHtml = '';
+  if (t.chave && t.cota && t.cota.limite) {
+    const u = Math.max(0, Number(t.cota.usadas) || 0);
+    const lim = Math.max(1, Number(t.cota.limite) || 1000);
+    const rest = Math.max(0, Number(t.cota.restam != null ? t.cota.restam : lim - u) || 0);
+    const pct = Math.min(100, Math.round((u * 100) / lim));
+    const tom = pct >= 90 || rest === 0 ? ' erro' : pct >= 70 ? ' aviso' : '';
+    cotaHtml = `<div class="api-cota${tom}"><div class="api-cota-top"><span class="api-cota-k">Usado hoje</span><b class="api-cota-v">${u.toLocaleString('pt-BR')} de ${lim.toLocaleString('pt-BR')} buscas</b><span class="api-cota-r">restam ${rest.toLocaleString('pt-BR')}</span></div><div class="api-cota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>`;
+  }
+  return card('gb', 'book-open', 'Livros (Google Books)', `<p class="lead">O app acha os livros pelo nome e pelo código de barras. A chave do ${site('https://console.cloud.google.com/apis/library/books.googleapis.com', 'Google Cloud')} é grátis e opcional. Sem a chave, o limite grátis é dividido com todo mundo e acaba cedo.</p>
+      ${t.chave || t.erro ? `<p class="status${t.erro ? ' erro' : ''}">${t.erro ? esc(t.erro) : `Chave ${esc(t.fim)} · funcionando`}</p>` : ''}
+      ${cotaHtml}
+      ${soDono(mostrar ? `<div class="campo">${lbl('key', 'Chave de API', 'f-gb')}<input class="inp" id="f-gb" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui"></div>
+        <div class="acoes${t.chave ? ' dois' : ''}">${t.chave ? `<button class="btn out" data-a="gb-cancelar">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="gb-salvar">${ic('check', 'ic-s')}Salvar e testar</button></div>`
+      : `<div class="acoes dois"><button class="btn perigo" data-a="gb-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="gb-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
+}
+// Cada pessoa entra com a conta dela, e vê só a dela
+function carregarKindle(forcar) {
+  if (S.kiPedindo || ((S.kindle || FALTA.has('kindle')) && !forcar)) return;
+  S.kiPedindo = true;
+  FALTA.delete('kindle');
+  api.get('kindle').then(r => { S.kindle = r; }).catch(err => faltou('kindle', err, () => carregarKindle(true))).finally(() => { S.kiPedindo = false; render(); vigiarKindle(); });
+}
+function vigiarKindle() {  // lendo: a tela pergunta de 2 em 2 s
+  if (S.kiTimer || !(S.kindle && S.kindle.lendo)) return;
+  S.kiTimer = setTimeout(() => { S.kiTimer = 0; carregarKindle(true); }, 2000);
+}
+function kindleTxt(k) {
+  if (k.lendo) return 'Lendo o Kindle…';
+  if (k.erro) return k.erro;
+  const l = k.livro, pct = l && `${String(l.pct).replace('.', ',')}%`;
+  if (!l) return 'Nenhum livro recente do Kindle está em Quero ler ou em Lendo.';
+  return l.pagina ? `${l.nome}: página ${l.pagina} de ${l.paginas} (${pct}).` : `${l.nome}: ${pct}. Para marcar a página, ponha o total de páginas na ficha do livro.`;
+}
+function cardKindle() {
+  carregarKindle();
+  const k = S.kindle, pais = S.kiPais || (k && k.pais) || 'br';
+  const bt = (v, nome) => `<button class="escolha${pais === v ? ' on' : ''}" data-a="ki-pais" data-v="${v}" aria-pressed="${pais === v}">${ic(pais === v ? 'check' : 'globe', 'ic-s')}${nome}</button>`;
+  const corpo = !k ? (FALTA.has('kindle') ? faltaHtml('kindle') : '')
+    : !k.pessoa ? '<p class="status">O app não sabe quem é você. Abra pelo seu usuário.</p>'
+      : k.conectada ? `<p class="lead">Conectado como <b>${esc(k.conta)}</b></p><p class="status${k.lendo ? ' manual' : k.erro ? ' erro' : ''}" role="status">${esc(kindleTxt(k))}</p>
+          <div class="acoes dois"><button class="btn perigo" data-a="ki-sair">${ic('trash', 'ic-s')}Desconectar</button><button class="btn out" data-a="ki-ler"${k.lendo ? ' disabled' : ''}>${ic('refresh', 'ic-s')}Ler de novo</button></div>`
+        : `${k.erro ? `<p class="status erro" role="status">${esc(k.erro)}</p>` : ''}<div class="campo">${lbl('globe', 'País da conta da Amazon')}<div class="escolhas" role="group" aria-label="País da conta da Amazon">${bt('br', 'Brasil')}${bt('us', 'Estados Unidos')}</div></div>
+          <p class="lead">Toque em <b>Entrar na Amazon</b> e entre com a sua conta, no site da Amazon. No fim, copie o endereço da página, que tem <code>openid.oa2.authorization_code</code>, e cole aqui. O endereço vale poucos minutos.</p>
+          <div class="acoes"><button class="btn out" data-a="ki-entrar">${ic('external-link', 'ic-s')}Entrar na Amazon</button></div>
+          <div class="campo">${lbl('globe', 'Endereço copiado', 'f-kindle')}<input class="inp" id="f-kindle" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="https://www.amazon.com/ap/maplanding…"></div>
+          <div class="acoes"><button class="btn pri" data-a="ki-conectar">${ic('check', 'ic-s')}Conectar</button></div>`;
+  return card('kindle', 'book-open', 'Kindle', `<p class="lead">A página dos seus livros em Lendo acompanha o seu Kindle. Cada pessoa entra com a conta dela.</p>${corpo}`);
+}
+function cardCorrerIA() {
+  const c = S.e.correria, u = c.ultimo;
+  return card('correria', 'chat', 'CorrerIA', `<div class="linha-sw"><div><b>${ic('zap', 'ic-s')}Usar com o CorrerIA</b><span>Veja e mude a lista da casa pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.</span></div>
+      <button class="sw${c.ligado ? ' on' : ''}" data-a="aj" data-k="correria" role="switch" aria-checked="${c.ligado}" aria-label="Usar com o CorrerIA"></button></div>
+      ${/* 0.60.0 (os textos da família, «sim, pode seguir»): ligado e sem uso, o que fazer, como nos outros apps */ ''}${c.ligado ? `<p class="lead correria-uso">${u ? `Último uso: ${esc(u.app)}, ${esc(dia(u.em.slice(0, 10)))} às ${esc(u.em.slice(11, 16))}.` : 'Nenhum pedido. Faça um pedido na Conversa do CorrerIA.'}</p>` : ''}`);
+}
+// O cartão dos outros apps
+function cardSensores() {
+  const on = !!S.e.ajustes.sensores, l = ligados();
+  const lista = [
+    ['sensor.odisseia_quero_ver', 'quantos em Quero ver, por tipo'],
+    l.includes('serie') && ['sensor.odisseia_em_andamento', 'as séries em andamento e onde cada uma parou'],
+    l.includes('serie') && ['sensor.odisseia_proximo_episodio', 'a data do próximo episódio, com a série'],
+    l.includes('jogo') && ['sensor.odisseia_proximo_jogo', 'a data do próximo jogo que vai sair'],
+    guarda() && ['sensor.odisseia_concluidos_no_mes', 'quantos foram vistos ou jogados neste mês'],
+    ['serie', 'filme', 'jogo'].some(k => l.includes(k)) && ['sensor.odisseia_sai_hoje', `${juntos([['serie', 'os episódios'], ['filme', 'os filmes'], ['jogo', 'os jogos']].filter(([k]) => l.includes(k)).map(x => x[1]))} que saem hoje`],
+    preOn() && ['binary_sensor.odisseia_promocao', 'ligado com um jogo da lista em promoção'],
+  ].filter(Boolean);
+  if (!daCasa().ha) return '';
+  return card('sensores', 'activity', 'Sensores no Home Assistant', `<div class="linha-sw"><div><b>${ic('activity', 'ic-s')}Criar sensores</b><span>O que a casa quer ver e já viu aparece no Home Assistant, para usar em painéis e automações.</span></div>
+        <button class="sw${on ? ' on' : ''}" data-a="aj" data-k="sensores" role="switch" aria-checked="${on}" aria-label="Criar sensores"></button></div>
+      ${on ? `<div class="sub-box sensor-list">${lista.map(([id, o]) => `<div class="sensor-row"><code>${id}</code><span>${o}</span></div>`).join('')}</div>` : ''}`);
+}

@@ -1,0 +1,17 @@
+# O endereço seguro num servidor alugado: o Caddy faz e renova o certificado sozinho.
+{$SITE_ENDERECO} {
+	encode zstd gzip {
+		match {
+			header Content-Type application/javascript*
+			header Content-Type application/json*
+			header Content-Type image/svg+xml*
+			header Content-Type text/css*
+			header Content-Type text/html*
+			header Content-Type text/javascript*
+		}
+	}
+	reverse_proxy site:8080 {
+		header_up X-Real-IP {remote_host}
+		flush_interval -1
+	}
+}

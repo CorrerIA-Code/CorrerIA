@@ -1,0 +1,148 @@
+/* As Configurações: as abas e os cartões. */
+function moreLook() {
+  const theme = LS.get("theme", "auto");
+  const accent = accentOf();
+  return `
+    <section class="panel" id="p-look">
+      <h2>${secIc("contrast")}Tema</h2>
+      <p class="lead">Cada aparelho guarda a sua escolha.</p>
+      <div class="seg themes" role="group" aria-label="Tema">
+        ${[["auto", "Sistema", "phone"], ["light", "Claro", "sun"], ["dark", "Escuro", "moon"]].map(([k, v, i]) => `<button type="button" data-act="theme" data-theme="${k}" aria-pressed="${theme === k}">${ic(i)}<span>${v}</span></button>`).join("")}
+      </div>
+    </section>
+    <section class="panel" id="p-accent">
+      <h2 id="accent-h">${secIc("palette")}Cor do app</h2>
+      <p class="lead">Vale para todos os aparelhos.</p>
+      <ul class="opts"><li><div class="ot"><b id="daily-h">${oti("calendar")}Cor do dia</b><span>Muda a cor do app todo dia.</span></div>
+        <div class="oa">${switchHtml("accent-daily", accentDaily(), "daily-h")}</div></li></ul>
+      <div class="swatches" role="radiogroup" aria-labelledby="accent-h">${PALETA.map(({ id: k, nome: v }) => `<label class="sw" data-accent="${k}"><input type="radio" name="accent" value="${k}" data-input="accent"${k === accent ? " checked" : ""}>${SWATCH}<span>${v}</span></label>`).join("")}</div>
+    </section>`;
+}
+// Trocar de aba substitui o endereço (não enche o histórico: Voltar sai de Mais) e mantém as abas no alto.
+function setMoreTab(k) {
+  k = moreTab(k);
+  if (base.name !== "data" || moreTab(base.tab) === k) return;
+  const y = window.scrollY;
+  const anchor = $("#view .more-anchor"), tabs = $("#view .more-tabs");
+  const natural = anchor && tabs ? anchor.getBoundingClientRect().top + window.scrollY + (parseFloat(getComputedStyle(tabs).marginTop) || 0) : 0;
+  base = { ...base, tab: k };
+  try { history.replaceState(history.state, "", hashOf(base)); } catch { /* ok */ }
+  renderView(false);
+  window.scrollTo(0, Math.min(y, natural));
+  $(`#mt-${k}`)?.focus({ preventScroll: true });
+  showMoreTab();
+}
+// a barra de abas rola para o lado no celular estreito: a aba escolhida fica à vista
+function showMoreTab() {
+  const bar = $("#view .more-tabs"), on = bar && $('[aria-selected="true"]', bar);
+  if (!on) return;
+  const l = on.offsetLeft, r = l + on.offsetWidth;
+  if (l < bar.scrollLeft) bar.scrollLeft = l - 8;
+  else if (r > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = r - bar.clientWidth + 8;
+}
+
+// A Memória da IA (Integrações, depois do IA): uma lista só, de todos os apps da casa, na pasta share
+function renderMemoria(slot, r) {
+  const lista = (r && r.lista) || [];
+  slot.innerHTML = `<label class="field mem-campo"><span class="lbl">${oti("edit")}O que lembrar</span>
+        <textarea class="input" id="mem-texto" rows="1" maxlength="240" placeholder="Creme é sempre da categoria Higiene"></textarea></label>
+      <div class="sec-acao"><button class="btn nova" data-act="mem-add">${ic("plus")}Adicionar na memória</button></div>
+      ${lista.length > 1 ? campoBusca("mem", "Procurar na memória") : ""}
+      ${lista.length ? `<ul class="opts mem-lista">${lista.map((x) => `<li><div class="ot"><b>${esc(x.texto)}</b><span>${esc([shortDateTime(x.em), x.app, x.quem].filter(Boolean).join(" · "))}</span></div>
+        <div class="oa"><button class="btn icon" data-act="mem-del" data-mid="${esc(x.id)}" tabindex="-1" aria-label="Apagar">${ic("trash")}</button></div></li>`).join("")}</ul>` : ""}`;
+  aplicarBuscas();
+}
+async function memoriaAcao(corpo, ok) {
+  const slot = $('#view [data-slot="memoria-ia"]');
+  try {
+    const r = await API.post("api/memoria-ia", corpo);
+    if (slot && document.contains(slot)) renderMemoria(slot, r);
+    toast(ok);
+  } catch (err) { toast(err.message || "Não consegui salvar."); }
+}
+
+async function loadDataPanels() {
+  // Procurando, todas as abas estão na tela (e os cartões que se carregam depois também)
+  const tab = temBusca("config") ? "tudo" : moreTab(base.tab), em = (t) => tab === t || tab === "tudo";
+  const mslot = em("integracoes") ? $('#view [data-slot="memoria-ia"]') : null;
+  if (mslot) API.get("api/memoria-ia").then((r) => { if (document.contains(mslot)) renderMemoria(mslot, r); })
+    .catch((e) => { if (document.contains(mslot)) mslot.innerHTML = naoVeio(e); });
+  if (em("opcoes")) { loadNewsTargets(); loadAppsDet(); loadAcesso(); }
+  if (em("integracoes") && S.busca && S.busca.recall_aviso) loadPeople(); // O Quem recebe da conferência de recall
+  const bslot = em("dados") ? $('#view [data-slot="backups"]') : null;
+  const aslot = em("integracoes") ? $('#view [data-slot="ai-panel"]') : null;
+  if (bslot) try {
+    const b = await API.get("api/backups");
+    if (document.contains(bslot)) {
+      // 1.217.0: o Ver backups é de quem administra; sozinho, o Criar backup fica como os outros botões da aba
+      const dono = administra();
+      bslot.innerHTML = `<div class="sec-acao${dono ? " dois" : ""}"><button class="btn primary" data-act="backup-create"${b.available === false || S.naoAbriu ? " disabled" : ""}>${ic("archive")}Criar backup</button>${dono ? `
+          <button class="btn" data-act="backups">${ic("archive-restore")}Ver backups</button>` : ""}</div>
+          ${b.available === false ? `<p class="help">${esc(SEM_SHARE())}</p>` : b.sem_espaco && S.settings.backup_auto !== false ? `<p class="help">${esc(SEM_ESPACO())}</p>` : ""}`;
+    }
+  } catch (e) { bslot.innerHTML = naoVeio(e); }
+  if (aslot) { const st = await aiStatus(true); if (document.contains(aslot)) { renderAiPanel(aslot, st); paintVoiceLead(); } }
+  showMoreTab();
+  const vslot = em("integracoes") ? $('#view [data-slot="voice-panel"]') : null;
+  if (vslot) { renderVoicePanel(vslot); }
+  const uslot = em("integracoes") ? $('#view [data-slot="usage"]') : null;
+  if (uslot) {
+    try { usageData = PREVIEW ? usageExample() : await API.get("api/ai/usage"); if (document.contains(uslot)) renderUsage(uslot); }
+    catch (e) { if (document.contains(uslot)) uslot.innerHTML = naoVeio(e); }
+  }
+  if (em("integracoes")) loadExtApis();
+  aplicarBuscas(); // Os cartões que chegaram depois também passam pela busca
+}
+const OCULTO_CHAVE = "••••••••••••••••";
+let extInteg = null;
+async function loadExtApis() {
+  if (PREVIEW) { renderExtApis({ vision: { tem_chave: false }, serpapi: { tem_chave: false, fotos: true, mercado: true }, si5: { tem_chave: false } }); return; }
+  try { renderExtApis(await API.get("api/integracoes")); }
+  catch (e) { naoCarregou(e, "vision-panel", "serpapi-panel", "si5-panel"); } // Antes, «Carregando…» para sempre
+}
+// o começo do id e do data-api-act de cada chave: [o nome no servidor, com quem testa, de quem é]
+const API_CHAVES = { vis: ["vision", "o Google Cloud Vision", "do Google Cloud Vision"], serp: ["serpapi", "o SerpApi", "do SerpApi"], si5: ["si5", "a SI5 Global", "da SI5 Global"] };
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest && e.target.closest("[data-api-act]");
+  if (!btn) return;
+  if (PREVIEW) { toast("Só no Home Assistant."); return; }
+  const [ini, faz] = btn.dataset.apiAct.split("-"), [servico, quem, de] = API_CHAVES[ini] || [];
+  if (!servico) return;
+  const st = (msg, ok) => { const el = $(`#${ini}-st`); if (!el) return; el.className = "api-st" + (ok === true ? " ok" : ok === false ? " bad" : ""); el.textContent = msg; };
+  if (faz === "del") {
+    try { renderExtApis(await API.put("api/integracoes", { [servico]: null })); toast(`Chave ${de} apagada.`); }
+    catch (err) { toast(err.message); }
+    return;
+  }
+  const k = ($(`#${ini}-key`)?.value || "").trim();
+  if (faz === "save" && !k) { st(`Cole a chave ${de}.`, false); return; }
+  try {
+    if (faz === "save" && k !== OCULTO_CHAVE) renderExtApis(await API.put("api/integracoes", { [servico]: { key: k.replace(/\s/g, "") } }));
+    st(`Testando com ${quem}…`);
+    const r = await API.post("api/integracoes/testar", { servico });
+    if (r.cota && extInteg) { extInteg[servico] = { ...extInteg[servico], cota: r.cota }; renderExtApis(extInteg); }
+    st(r.msg || "Sem resposta.", !!r.ok);
+  } catch (err) { st(err.message, false); }
+});
+document.addEventListener("change", async (e) => {
+  const t = e.target;
+  if (!t || !t.dataset || (t.dataset.input !== "serp-fotos" && t.dataset.input !== "serp-mercado")) return;
+  if (PREVIEW) return;
+  const patch = t.dataset.input === "serp-fotos" ? { fotos: !!t.checked } : { mercado: !!t.checked };
+  try { renderExtApis(await API.put("api/integracoes", { serpapi: patch })); } catch (err) { toast(err.message); }
+});
+const fmtSize = (n) => (n > 1048576 ? `${(n / 1048576).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+
+// ------------------------------------------------------------------ IA
+let aiCache = { at: 0, data: null };
+// Quem respondeu a busca com fonte (o Manual e a conferência de recall)
+const BUSCA_POR = { "correria.claude": "Pelo Claude com a busca na web", "correria.chatgpt": "Pelo ChatGPT com a busca na web" };
+async function aiStatus(force = false) {
+  if (!force && aiCache.data && Date.now() - aiCache.at < 60000) return aiCache.data;
+  try { aiCache = { at: Date.now(), data: await API.get("api/ai/status") }; } catch (e) { aiCache = { at: Date.now(), data: { ready: false, reason: "error", message: e.message, entities: [] } }; }
+  return aiCache.data;
+}
+// Falar: quem separa os itens é a IA, se houver uma pronta (como no openCatalog); sem ela, o app, pelas vírgulas
+const voiceSplit = (st) => (st && !st.ready ? "o app separa pelas vírgulas" : "a IA separa os itens");
+// O cartão Falar tem o texto dos outros apps; quem separa os itens aparece na linha de quem transcreve
+function paintVoiceLead() { const slot = $('#view [data-slot="voice-panel"]'); if (slot && S.voice) renderVoicePanel(slot); }

@@ -1,0 +1,94 @@
+# Os aplicativos do Android
+
+O do celular (`phone`) e o do relógio (`watch`); o que os dois usam está em `shared`.
+
+## O do celular
+
+O site próprio da CorrerIA (a pasta `site`) em tela cheia no celular, com os avisos, o Compartilhar e o que os apps usam do celular. Android 12 ou
+mais novo; as medidas de saúde, do Android 14 em diante. O endereço do site é escrito na primeira tela: ele não está em lugar nenhum daqui.
+
+### Instalar
+
+1. No GitHub, abra **Actions › Aplicativo do Android**, a execução mais nova, e baixe o **CorrerIA-apk** em **Artifacts** (precisa estar com a sua conta).
+2. Descompacte e abra o `CorrerIA.apk` no celular. O Android pede para permitir a instalação por aquele aplicativo (o navegador ou o de arquivos).
+3. Abra o CorrerIA, escreva o endereço do site e entre com o seu nome e a sua senha.
+4. Em **A sua conta**, ligue **Receber avisos** e toque em **Escolher o que os apps usam**.
+
+Se o Android não deixar ligar o aviso do banco ou o último aplicativo usado («configuração restrita»), abra **Informações do app**, toque nos três
+pontos e em **Permitir configurações restritas**. Isso só acontece com um aplicativo instalado fora da loja.
+
+Para trocar o endereço: segure o ícone do CorrerIA e toque em **Trocar o endereço**, ou use o botão em **A sua conta**.
+
+Antes de escrever o endereço, **Ver a demonstração** abre uma casa inventada, que vai dentro do aplicativo e funciona sem internet. A página
+vem da release `demonstracao` (a ação **Demonstração** a refaz); sem ela, o APK sai com um recado no lugar.
+
+## O do relógio
+
+O dia da pessoa com o Feito, a lista de compras e a pergunta falada, num relógio com o Wear OS (Android 11 ou mais novo: Galaxy Watch4 em diante, Pixel
+Watch e os parecidos). Ele fala direto com o site, com uma chave só dele.
+
+### Instalar
+
+1. Baixe o **CorrerIA-relogio** em **Artifacts**, na mesma execução do **CorrerIA-apk**, e descompacte. Os dois precisam vir assinados com a mesma chave.
+2. No relógio, em **Configurações › Sobre o relógio › Informações do software**, toque sete vezes na versão. Em **Opções do desenvolvedor**, ligue
+   **Depuração ADB** e **Depuração sem fio**. O relógio e o celular (ou o computador) ficam no mesmo Wi-Fi.
+3. No celular, um instalador de aplicativos de relógio (o Wear Installer 2 ou o GeminiMan WearOS Manager, da Play Store) manda o APK. No computador, com o
+   endereço, a porta e o código de **Depuração sem fio › Parear novo dispositivo**: `adb pair <endereço>:<porta>`; depois, com a porta da tela anterior,
+   `adb connect <endereço>:<porta>` e `adb install CorrerIA-relogio.apk`.
+4. Abra o CorrerIA no relógio. No aplicativo do celular, em **A sua conta › Relógio**, toque em **Ligar o relógio**.
+5. Desligue a depuração.
+
+Antes de ligar, **Ver a demonstração** abre uma casa inventada, sem rede. O relógio aparece em **Aparelhos conectados** e sai de lá com um toque; sai
+também quando a senha muda e quando a pessoa é tirada do site.
+
+### Como funciona
+
+Em `relogio/src/main/java/br/com/correria/relogio/`:
+
+- `DoCelular.kt`: o `Relogio.kt` do celular manda o endereço do site e um código (5 minutos, uma vez) pela ligação que o Android já tem entre os dois
+  aparelhos; só chega o que vem do mesmo aplicativo com a mesma assinatura. O relógio troca o código por uma chave (`site/app/lib/relogio.js`), que só abre as
+  rotas dele. A senha e a sessão da pessoa não vão para o relógio.
+- `Casa.kt`: os pedidos ao site e a fila dos toques sem rede. O toque diz como o item fica e de que dia é, então mandar duas vezes dá no mesmo, e o de ontem
+  não vale hoje. `Depois.kt` manda a fila quando a rede volta. `Guarda.kt`: o que fica no relógio (fora do backup); some quando a chave deixa de valer.
+- `Principal.kt`, `Lista.kt` e `Perguntar.kt`: as telas. `Tela.kt`: o que o CorrerIA mandou (`apps/correria/app/relogio.py`). `Demonstracao.kt`: a casa inventada.
+  `Visual.kt`: as medidas: letra de 14 para cima, toque de 52, as margens da tela redonda e a coroa.
+
+## A chave que assina
+
+O Android só atualiza um aplicativo por outro assinado com a mesma chave. A do CorrerIA fica só nos segredos do repositório (**Settings › Secrets and
+variables › Actions**): `APK_CHAVE` (o arquivo PKCS12 em base64), `APK_SENHA` e `APK_APELIDO`. Se ela for apagada ou trocada, a próxima versão pede para
+desinstalar o aplicativo e instalar de novo. A ação confere a impressão do certificado antes de guardar o APK.
+
+Sem os segredos (num fork, por exemplo), o APK sai com a chave de teste do Android, que muda a cada execução. Nunca ponha uma chave no repositório: ele é
+público.
+
+## Como funciona o do celular
+
+Em `app/src/main/java/br/com/correria/app/`:
+
+- `Principal.kt`: o site no WebView, a tela do endereço e a de sem ligação. A página fala com o aplicativo por um canal (`correriaCanal`) que só existe no
+  endereço do site; `site/app/www/aplicativo.js` e `assets/pagina.js` são o outro lado.
+- `Relogio.kt`: acha o relógio que tem o aplicativo e manda o código.
+- `Endereco.kt` (em `comum`): o que a pessoa escreve vira a origem do site, e o que é ou não dele. `Site.kt`: os pedidos ao site com a sessão da pessoa. `Guarda.kt`: o que
+  fica no celular (fora do backup do Android).
+- `Avisos.kt` e `Cifra.kt`: o Web Push do site (RFC 8291). Quem entrega é o serviço do Google do celular, pelo distribuidor do UnifiedPush que vai dentro do
+  aplicativo: sem conta, sem projeto e sem chave do Firebase. O Google leva o aviso cifrado e não o lê.
+- `Contar.kt`: a tela **O que os apps usam**; tudo nasce desligado. `Celular.kt`, `Saude.kt` e `Bancos.kt`: de onde vem cada coisa. `Envio.kt`: manda ao site
+  quando muda e de 15 em 15 minutos. No site, é o `site/app/lib/aparelho.js`.
+- `Demonstracao.kt`: a casa inventada, em `assets/demonstracao`: começa em `correria/`, e o endereço de uma tela sem arquivo abre o `index.html` mais perto. Ela
+  é outro site para o navegador, com os dados apagados ao entrar e ao sair, e o que não está na pasta não existe: nenhum pedido sai do celular.
+- `Compartilhar.kt`: o Compartilhar do Android. `Baixar.kt`: os arquivos vão para Downloads. `Voz.kt` (em `comum`): a voz da Conversa (`window.CorreriaApp`: `falar`, `calar` e
+  `falando`), porque o WebView não tem a dele. O compartilhar, a tela acesa e o imprimir, que faltam no WebView, também são do `assets/pagina.js`. `Visual.kt`: os botões, os cartões e os campos das telas daqui, com as medidas da família.
+
+O registro do Android nunca diz o endereço, a sessão, a posição, uma medida nem o texto de um aviso: o teste do emulador confere.
+
+## Testes
+
+A ação **Aplicativo do Android** (`.github/workflows/android.yml`) monta os dois APKs, roda os testes e prova o aplicativo num Android 12 e num Android 15, contra o site
+de verdade com uma casa inventada (`testes/casa.mjs`), nos três jeitos dele: sem o Home Assistant, com a base nele e com ele só para os aparelhos. As fotos da tela ficam na execução. Um push num ramo `teste-apk…` ou `teste-relogio…` roda tudo sem publicar nada.
+
+O do relógio passa por um relógio redondo (Android 14) e um quadrado (Android 11), com o site e o CorrerIA de verdade (`testes/correria.py`) e os apps de
+mentira. O que o emulador não tem: o celular ao lado (o teste entrega o recado no lugar dele), a voz do Google (o teste responde por ela) e o som.
+
+Com o Android SDK na máquina, de dentro desta pasta: `gradle testDebugUnitTest lintDebug assembleRelease assembleDebug assembleDebugAndroidTest`, e
+`bash testes/emulador.sh` (celular) ou `bash testes/relogio.sh` (relógio) com um emulador ligado.

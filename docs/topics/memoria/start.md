@@ -1,0 +1,21 @@
+# MemorIA
+
+Blocos de anotações que funcionam como um caderno de verdade: folhas com espiral, letra de mão e página que vira com um toque. Cada bloco pode **abrir sozinho** num período do dia ou num horário exato.
+
+## Primeiros passos
+
+No Home Assistant (sem ele, veja **No site próprio**):
+
+1. Depois de instalar, toque em **Iniciar**.
+2. Ative **Mostrar na barra lateral** (e, se quiser, **Watchdog**).
+3. Abra o **MemorIA** pela barra lateral.
+
+Na primeira vez já existem dois blocos de exemplo, **Diário** (abre à noite) e **Rascunhos** (manhã e tarde). Dá para renomear, mudar ou apagar. Sem nenhum bloco, o **Agora** mostra **Vamos começar**: criar um bloco ou importar um backup, em **Mais › Configurações › Dados › Importar**.
+
+### As telas
+
+A barra de baixo tem **Agora**, **Folhas**, **Adicionar**, **Blocos** e **Mais**. Arrastar o dedo para os lados, fora da folha, troca de aba. O **Mais** tem **Categorias**, **Gráficos**, **Relatório**, **Configurações** (com as abas **Integrações**, **Dados**, **Aparência** e **Opções**) e **Sobre**. O Voltar do celular, o **‹ Mais** no alto e arrastar para a direita voltam ao menu.
+
+### No computador
+
+A partir de 1000 pixels de largura, a barra de baixo vira a barra lateral, com as telas e os seus blocos. O **Procurar** acima deles acha um bloco pelo nome ou pelo que está escrito nas folhas. As janelas abrem no meio da tela.

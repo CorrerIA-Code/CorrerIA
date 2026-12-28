@@ -1,0 +1,61 @@
+/* O Mais, o Sobre e as Novidades da versão. */
+// -- Mais: um menu com o que não cabe na barra (Novidades, Relatório), Configurações e, por último, Sobre: as linhas que a barra lateral do
+// computador já tem (os tipos e o Relatório) levam o `.na-lateral`, que o CSS esconde a partir de 1000 px; no celular, o Mais tem tudo: os Gráficos
+// também na barra, logo acima do Relatório, e fora do Mais no computador
+const NA_LATERAL = ["#/itens", "#/bens", "#/consumiveis", "#/graficos", "#/relatorio"]; // Os Cômodos ficam no Mais
+function viewMenu() {
+  const rows = [
+    itensOn() && mainTab() !== "itens" && ["#/itens", "package", "Itens", "Os itens da casa, com a busca e os filtros."],
+    itensOn() && ["#/comodos", "rooms", "Cômodos", "Os cômodos e o que há em cada um."], // 1.155.0: sempre no Mais
+    bensOn() && mainTab() !== "bens" && ["#/bens", "home", "Bens", "Casa, terreno, carro: o que fica fora de casa."],
+    consOn() && mainTab() !== "cons" && ["#/consumiveis", "drop", "Consumíveis", "Sabão, café, pilhas: o que se gasta."],
+    consOn() && ["#/amados", "heart", "Gostos", "O que vocês amam e o que odeiam: consumíveis, marcas e produtos."],
+    ["#/vendas", "tag", "Vendas", "O que está à venda e o que já foi vendido."], // A linha diz o que é a tela, não quantos
+    ["#/graficos", "bars", "Gráficos", "O que pede atenção e onde está o valor."],
+    pesqOn() && (aiOn() ? ["#/pesquisas", "spark", pesqNome(), pesqDesc()] : ["#/pesquisas", "wallet", pesqNome(), "De itens usados, pelos anúncios da internet."]),
+    ["#/categorias", "grid", "Categorias", "Para agrupar os itens, cada uma com a sua cor."],
+    ["#/relatorio", "relatorio", "Relatório", repSeguro() ? `Para o seguro, com as fotos${anxOn() ? " e as notas" : ""}. Baixa em PDF.` : repItens() ? `Por cômodo, com ${LS.get("reportPhotos", true) ? "fotos e " : ""}gráficos. Baixa em PDF.` : "Os números e os gráficos. Baixa em PDF."], // sem Mostrar fotos, não promete fotos; sem Mostrar itens, nem os cômodos
+    ["#/config", "gear", "Configurações", "Integrações, dados e backup, aparência e opções."],
+    ["#/sobre", "info", "Sobre", "CorrerIA Code, os apps e o GitHub."],
+  ].filter(Boolean);
+  return `<nav aria-label="Mais"><ul class="menu-list">${rows.map(([h, i, t, d]) => `<li${NA_LATERAL.includes(h) ? ' class="na-lateral"' : ""}><a class="menu-row" href="${h}">${secIc(i)}
+        <span class="mb"><b>${t}</b><span>${d}</span></span>${ic("chev", "sm")}</a></li>`).join("")}</ul></nav>
+    <p class="foot"><b>Inventar<span class="ia">IA</span></b><br>${PREVIEW ? "Prévia" : `v${esc(S.version)}`} · Inventário da casa: cômodos, itens e valores.</p>`;
+}
+const SOBRE = { este: "inventario", versao: () => S.version, icones: { "calendar-days": "calendar", "list-checks": "checks", "book-open": "book" }, ic: (k) => secIc(k), fora: ic("external", "sm"),
+  cl: { marca: "ab-wm", lista: "about-apps", app: "ab-row", este: "here", aqui: "ab-here" } };
+const outLink = (href, body, cls) => `<a class="${cls}" href="${href}" target="_blank" rel="noopener">${body}</a>`;
+/* Novidades da versão (o novidadesCard do CronologIA): o que o CHANGELOG.md diz da versão que está rodando e, numa linha que dobra, das de antes. O
+   servidor manda uma vez, ao abrir o Sobre; sem versões, sem cartão. */
+let novVersoes = null, novPedido = false, novAntes = false;
+const novidadesCard = (V) => (!V || !V.length ? "" : `<section class="panel about-nov">
+      <h2>${secIc("megaphone")}Novidades da versão</h2>
+      ${versoesHtml(V, { aberta: novAntes, todas: true, botao: 'data-act="nov-antes"', icone: ic("archive-restore", "sm"), seta: ic("chev", "sm seta") })}
+    </section>`);
+function loadNovidadesVersao() {
+  if (novVersoes || novPedido) return;
+  novPedido = true;
+  API.get("api/novidades").then((r) => { novVersoes = r.versoes || []; if (base.name === "about") renderView(false); })
+    .catch(() => { /* fora do ar: sem o cartão, e pede de novo ao abrir */ }).finally(() => { novPedido = false; });
+}
+function viewAbout() {
+  return `<div class="mscreen about">
+    <div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas="section.panel > h2" data-escopo=".mscreen.about" data-min="1" hidden></button></div>
+    <div class="about-hero">
+      <span class="ab-mark" aria-hidden="true">${ic("flash")}</span>
+      <h2 class="ab-name">Correr<span>IA</span> Code</h2>
+      <p class="ab-what">desenvolvimento de softwares</p>
+      <p class="ab-tag">Feito na correria, rodado pela IA.</p>
+    </div>
+    ${novidadesCard(novVersoes)}
+    <section class="panel about-why">
+      <h2>${secIc("hourglass")}Por que CorrerIA?</h2>
+      <p>${SOBRE_PORQUE}</p>
+    </section>
+    <section class="panel">
+      <h2>${secIc("layers")}Os apps</h2>
+      ${sobreApps()}
+    </section>
+    ${outLink(GITHUB, `${ic("external")}Meu GitHub`, "btn primary ab-github")}
+    </div>`;
+}

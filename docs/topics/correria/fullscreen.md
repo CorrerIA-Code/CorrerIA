@@ -1,0 +1,62 @@
+## Tela cheia
+
+Para a TV ou o tablet na parede: o painel do CronologIA à esquerda e a Conversa à direita. Ligue em **Configurações › Opções › Tela cheia**. O botão aparece no alto da Conversa, numa tela de 1100 pixels ou mais. Se não aparecer, abra o CronologIA uma vez.
+
+- A Conversa abre pelo botão ou com **Ctrl+Espaço** e recolhe sozinha depois de 3 minutos sem uso (1, 3, 5, 10 ou **Outro**, até 120). O **Fixar** deixa aberta.
+- **Anotações** abre a folha do MemorIA no mesmo lugar. **Pedir algo…** (com a IA ligada) manda um pedido curto sem abrir a Conversa. A resposta aparece ali, com o **Sim** e o **Não** quando é uma mudança, e some sozinha em 40 segundos.
+- **Sair da tela cheia** ou o **Esc** saem. Com o CronologIA parado, a tela avisa e volta sozinha.
+
+**Visita em casa**: ligue em **Mais › Configurações › Opções › Tela cheia**. O botão **Visita** tira os quadros de dinheiro, saúde e contas, os remédios e as contas da agenda, e recolhe a Conversa, em todas as telas da casa, até a meia-noite ou outro toque. «Chegou visita» e «a visita foi embora» fazem o mesmo. A agenda, as rotinas, as tarefas e o relógio ficam. Para mudar o que sai, use **Esconder com visita**, em cada quadro. A Visita só esconde: quem abrir a Conversa ou outro app vê tudo.
+
+### Quadros
+
+Em **Mais › Quadros**, com **Usar os Quadros** ligado em **Configurações › Opções** (numa instalação nova, desligado): as listas que aparecem nos Gráficos e na Tela cheia. Cada uma tem a chave que mostra ou esconde.
+
+O **Novo quadro** começa pelo **O que mostrar**: **Meus sensores** (até 8 sensores do Home Assistant) ou um quadro pronto. O olho mostra a **Prévia**. Os prontos ficam em grupos:
+
+- **Da casa**, pelo Home Assistant: Clima da casa, Luzes acesas, Portas e janelas, Baterias fracas (20% ou menos), Tocando agora, Ar-condicionado, Fechaduras e alarme, Sem resposta, Casa em dia, Quem está em casa, Movimento agora, Ligados agora, Energia agora, Energia por cômodo, Energia de hoje, Energia do mês, Energia solar, Água de hoje, Gás de hoje, Aspirador, Despertadores, Alertas da casa, Ar da casa, Internet, Celulares da casa, Plantas (abaixo de 25% pedem água), Campainha, Sol de hoje e o Tempo.
+- **Dos apps**, com cada um ligado: Tarefas, Tarefas atrasadas, Pendências atrasadas, Por onde começar e Quem faz o quê (ResolvIA); Agenda de hoje, Compromissos de amanhã, Próximos 7 dias, Remédios de hoje, Manutenções, Aniversários, Feriados e pontes, Mais puladas e esquecidas e o Placar (CronologIA); Anotações, Lembretes de hoje e Diário e blocos parados (MemorIA); Contas, Saldo e mês, Gastos do mês, Gastos que subiram, Gastos fora do padrão, Orçamento × realizado, Faturas do cartão, Investimentos, Assinaturas, Câmbio, Milhas, Metas e Benefícios (GerencIA); Consumíveis e garantias, Garantias, À venda e InventarIA: por fazer (InventarIA); Compras, Compras da semana, Lista de compras, Promoções, Preço subiu ou caiu, Cupons e Combustível (EconomIA); Filmes, séries e jogos, Continuar assistindo, Episódios, Quero ver, Quero jogar, Quero ler e Novidades dos jogos (OdisseIA).
+- **Do CorrerIA**: Saúde da casa, O que piorou no mês, O que acaba em 14 dias, Rondas para fazer, Encomendas e Fotos.
+
+**Como mostrar**: **Próprio** (o desenho feito para ele), **Linhas** (em 1, 2 ou 3 colunas) ou **Cartões**. O Placar é **Confortável** ou **Compacto**. Um quadro sem nada para mostrar não aparece.
+
+**Na Tela cheia**, o painel tem nove blocos, três em cada coluna. Um toque no quadro escolhe o **Bloco**; o **Mapa da Tela cheia**, no alto, mostra o que está em cada um. Com mais de uma lista no bloco, ele troca de 5 segundos a 60 minutos. O **A seguir**, o **Depois**, as **Tarefas do dia**, o **Acontecendo agora** e a **Folha do MemorIA** também são listas. Pela Conversa: «põe a energia agora no bloco do meio».
+
+**Energia**: o **Automático** usa os aparelhos da Energia do Home Assistant, sem somar o medidor da casa. Em **Escolher**, até 40 sensores de potência.
+
+### Casa em dia
+
+- **Último backup**: há quantos dias foi o automático do Home Assistant e onde está. **Só em casa** fica em vermelho. Se a cópia não chegou a um lugar, a linha diz o motivo: pede para entrar de novo, não respondeu, está sem espaço ou desconectado. Quem administra vê os passos: adicionar o lugar, ligar em **Configurações > Sistema > Backups** e guardar o kit de emergência, que tem a chave da cópia. O CorrerIA não guarda essa chave.
+- **Atualize hoje**: uma vez por dia, o CorrerIA lê as listas oficiais de alertas e de falhas do Home Assistant. Se a sua versão tem uma falha grave já corrigida, a linha fica em vermelho. Nada da casa sai no pedido. Uma falha pode levar semanas para entrar nas listas: continue atualizando.
+
+### Fotos na Tela cheia
+
+O quadro **Fotos** passa as fotos de um álbum do Google Fotos.
+
+1. No Google Fotos, abra o álbum, toque em **Compartilhar** e em **Criar link**.
+2. No Novo quadro, escolha **Fotos**, cole o link e escolha o lugar. **Trocar a cada** diz de quanto em quanto tempo.
+
+- As fotos são copiadas para o servidor uma vez por dia, até 1.000; num álbum maior, as 300 mais recentes e um sorteio. Os vídeos ficam de fora. Apagar o quadro apaga as cópias. Elas não vão no backup.
+- **Quem tem o link do álbum vê as fotos dele.** Para cortar, desligue o link no próprio álbum.
+- Não é um caminho oficial do Google e pode parar. O jeito de ler veio do projeto [Album Slideshow](https://github.com/eyalgal/album_slideshow), licença MIT.
+
+### YouTube na Tela cheia
+
+Ligue em **Configurações › Opções › Tela cheia › YouTube**. O botão abre o YouTube no lugar da Conversa. Cole o link de um vídeo, um Shorts ou uma playlist, ou escolha um dos **Recentes**. **Próxima** passa para o seguinte, **Ampliar** põe na tela toda, e **Fixar** deixa aberto. Pela IA: «põe receita de pão no YouTube».
+
+Para procurar pelo nome, precisa de uma chave grátis, que vale até 100 buscas por dia:
+
+1. No [Google Cloud](https://console.cloud.google.com/projectcreate), crie um projeto (pode ser o da Conta do Google).
+2. Ative a [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) nele.
+3. Em [Credenciais](https://console.cloud.google.com/apis/credentials), toque em **Criar credenciais > Chave de API** e, nas **Restrições de API**, escolha só a **YouTube Data API v3**.
+4. Em **Configurações › Integrações › YouTube**, cole e toque em **Salvar e testar**.
+
+### Chrome virtual
+
+Um Chrome inteiro dentro do CorrerIA, mostrado no lugar do YouTube, com o login que fica. Só nos computadores Intel/AMD. Ligue em **Configurações › Opções › Tela cheia › Chrome virtual** (desligado de início).
+
+- Ele fecha sozinho depois de 20 minutos sem uso. A senha do Google você digita no próprio Chrome: o CorrerIA não vê. O login dele vai no backup do Home Assistant.
+- O vídeo vem pela porta **52000** (UDP ou TCP), só na rede de casa. Não encaminhe essa porta no roteador nem mude o número dela.
+- Nos computadores Intel/AMD, o app baixa perto de **1 GB** e ocupa uns **3 GB**, mesmo com a opção desligada. Cada atualização traz o Chrome mais novo, uns **220 MB** a mais.
+- Netflix, Prime Video e Disney+ não tocam nele. Com a placa da Intel, o **Log** diz **codificação: Intel**.
+- Ele usa o [neko](https://github.com/m1k1o/neko) (Apache-2.0).

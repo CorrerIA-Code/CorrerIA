@@ -1,0 +1,117 @@
+/* O YouTube e o cupom fiscal. */
+/* Os botões do erro na largura de um botão de ação, um embaixo do outro */
+.yt-erro-acoes { display: grid; gap: 8px; width: min(280px, 100%); }
+.yt-escolha { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 16px 18px; }
+.yt-escolha[hidden] { display: none; }
+.yt-busca { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+.yt-busca .busca-rapida { margin: 0; }
+.yt-busca .btn { min-height: var(--altura, 50px); }
+.yt-link { border: 0; background: none; padding: 0; color: var(--accent-text); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.yt-saiba { margin: 10px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--card) 70%, var(--bg)); font-size: 14.5px; color: var(--text-2); }
+.yt-saiba p { margin: 0 0 8px; }
+.yt-saiba ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.yt-saiba ol + p { margin-top: 10px; }  /* A frase depois dos passos não encosta neles */
+.yt-saiba > p:last-child { margin-bottom: 0; }
+#google-blocos .chips-tempo + .lead { margin-top: 10px; }  /* O erro no lugar da dica, com o vão dela */
+.yt-saiba + .campo, .yt-saiba + .dados-acoes { margin-top: 18px; }  /* O campo depois dos passos, e os botões de baixo, não encostam no de cima */
+/* O Como criar outra chave (a dobra das Últimas chamadas, com os passos dentro) */
+.yt-como { margin-top: 6px; }
+/* Cota diária do YouTube com cor por faixa (verde / aviso / vermelho), igual às cotas dos apps */
+.yt-cota { --c: var(--good); display: grid; gap: 8px; margin: 0 0 14px; padding: 11px 13px; border-radius: 12px;
+  background: color-mix(in srgb, var(--c) 12%, var(--card-2)); border: 1px solid color-mix(in srgb, var(--c) 32%, var(--line)); }
+.yt-cota.aviso { --c: var(--terc); }
+.yt-cota.erro { --c: var(--danger); }
+.yt-cota-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font-size: 14px; }
+.yt-cota-k, .yt-cota-r { font-size: 13px; font-weight: 600; color: color-mix(in srgb, var(--c) 75%, var(--text)); }
+.yt-cota-v { font: 700 17px/1.15 var(--font-d); color: var(--text); font-variant-numeric: tabular-nums; }
+.yt-cota-r { margin-left: auto; font-variant-numeric: tabular-nums; }
+.yt-cota-bar { height: 7px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--c) 18%, transparent); }
+.yt-cota-bar i { display: block; height: 100%; border-radius: 999px; background: var(--c); min-width: 0; transition: width .2s; }
+.uso-ult.yt-como li { display: list-item; padding: 0; border-top: 0; font-size: inherit; color: inherit; }
+.yt-msg { margin-top: 12px; }
+.yt-sub { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; font: 600 15px/1.3 var(--font); color: var(--text-2); }
+.yt-lista { display: grid; gap: 8px; }
+
+.yt-item { display: flex; align-items: center; gap: 8px; }
+.yt-ir { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); text-align: left; cursor: pointer; }
+.yt-ir:active { background: var(--card-2); }
+.yt-ir img, .yt-sem { flex: none; width: 112px; height: 63px; border-radius: 9px; object-fit: cover; background: var(--card-2); display: grid; place-items: center; color: var(--muted); }
+.yt-txt { min-width: 0; display: grid; gap: 2px; }
+.yt-txt b { font-weight: 600; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.yt-txt small { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yt-nv-dica { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.yt-carrega { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 220px; text-align: center; color: var(--text-2); }
+.yt-carrega p { margin: 0; font-size: 16px; }
+.yt-carrega small { color: var(--muted); }
+.yt-carrega .ch-pensando { background: none; padding: 0; }
+.yt-voltar { display: none; }
+body.cheia.cab-painel.yt-on.yt-amplo #yt, body.cheia.cab-painel.yt-on.yt-junto.yt-amplo:not(.recolhida) #yt { left: 0; top: 0; width: 100%; height: 100%; border: 0; border-radius: 0; z-index: 30; background: #000; box-shadow: none; }
+body.yt-amplo .yt-cab { display: none; }
+body.yt-amplo .yt-voltar {
+  display: inline-flex; align-items: center; gap: 8px; position: absolute; top: 16px; left: 16px; z-index: 2; padding: 10px 16px 10px 12px;
+  border: 0; border-radius: 999px; background: rgba(0, 0, 0, .55); color: #fff; font: 600 15px/1 var(--font); opacity: .3; transition: opacity .25s; cursor: pointer;
+}
+/* o mouse em cima do vídeo não chega aqui (o quadro do YouTube fica com ele): o Voltar fica apagadinho, e acende ao entrar no Ampliar e com o mouse em cima */
+body.yt-amplo .yt-voltar.mostra, body.yt-amplo .yt-voltar:hover, body.yt-amplo .yt-voltar:focus-visible { opacity: 1; }
+
+/* Os gráficos da casa (no fim dos Gráficos): a frase com a bolinha na cor do sinal, a nota da Saúde da casa, as barras de cada app e de cada pessoa,
+   as linhas do que pede atenção, o Orçamento × realizado (a barra do gasto e o traço da média) e o porquê de um gráfico sem números */
+.cg-frase { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 12px; font-size: 14px; line-height: 1.4; color: var(--text-2); }
+.cg-frase i { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--muted); }
+.cg-frase.s-ruim i { background: var(--danger); }
+.cg-frase.s-bom i { background: var(--good); }
+.cg-nota { display: flex; align-items: baseline; gap: 6px; margin: 0 0 12px; }
+.cg-nota b { font: 600 40px/1 var(--font-d); }
+.cg-nota span { color: var(--muted); font-size: 14px; }
+.cg-nota.s-ruim b { color: var(--danger); }
+.cg-nota.s-bom b { color: var(--good); }
+ul.cg-apps, ul.cg-pessoas, ul.cg-lin, ul.cg-orc { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+ul.cg-apps > li, ul.cg-pessoas > li, ul.cg-orc > li { display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr); align-items: center; column-gap: 12px; row-gap: 3px; }
+ul.cg-apps small, ul.cg-pessoas small, ul.cg-orc small { grid-column: 2; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.cg-an, .cg-pn, .cg-on { min-width: 0; overflow-wrap: break-word; font-weight: 600; }
+.cg-bar { display: block; height: 8px; border-radius: 999px; background: var(--card-2); overflow: hidden; }
+.cg-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.cg-bar.ok > i { background: var(--good); }
+/* O cartão Uso da IA nos Gráficos: os três quadros, e quatro gráficos em duas colunas quando cabem; nas cores do app */
+@media (min-width: 1000px) { .ag-grade > .ag-ia { grid-column: 1 / -1; } }
+.ia-ts { margin-top: 2px; }
+.ia-graf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px 28px; }  /* Os três lado a lado no computador (sem o Custo por dia) */
+/* O Tokens por tipo embaixo, na largura do cartão, com o nome inteiro (numa tela estreita, em duas linhas) */
+.ia-graf { display: flex; flex-wrap: wrap; }  /* os dois de cima meio a meio (numa tela estreita, um embaixo do outro) */
+.ia-graf > .ia-b { flex: 1 1 260px; min-width: 0; }
+.ia-graf > .ia-larga { flex-basis: 100%; }
+.ia-larga ul.ia-barras > li { grid-template-columns: minmax(0, min(24em, 45%)) minmax(0, 1fr) auto; }
+.ia-larga .ia-n { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+.ia-st { font-weight: 600; font-size: 15px; margin-bottom: 8px; }
+ul.ia-barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+ul.ia-barras > li { display: grid; grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr) auto; align-items: center; column-gap: 10px; font-size: 14px; }
+.ia-n { min-width: 0; overflow-wrap: break-word; }
+.ia-v { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.ia-div { display: flex; gap: 2px; height: 14px; border-radius: 4px; overflow: hidden; }
+.ia-div > i, .ia-leg i { background: var(--accent); }
+.ia-div > i.ia-gem, .ia-leg i.ia-gem { background: color-mix(in srgb, var(--accent) 40%, var(--card-2)); }
+.ia-div > i.ia-gpt, .ia-leg i.ia-gpt { background: color-mix(in srgb, var(--accent) 45%, var(--text)); }
+.ia-div > i.ia-o, .ia-leg i.ia-o { background: var(--line-2); }
+ul.ia-leg { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+ul.ia-leg > li { display: flex; align-items: center; gap: 6px; }
+ul.ia-leg i { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+ul.cg-lin { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+ul.cg-pessoas > li.ruim small { color: var(--danger); }  /* Quem tem tarefas atrasadas */
+ul.cg-apps + ul.cg-lin { margin-top: 14px; }
+.cg-frase + ul.cg-lin, .cg-frase + ul.cg-pessoas, .cg-frase + ul.cg-orc { margin-top: 0; padding-top: 0; border-top: 0; }
+ul.cg-lin > li { display: flex; align-items: center; gap: 12px; }
+.cg-t { flex: 1; min-width: 0; display: grid; }
+.cg-t small { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.cg-v { flex: none; font: 600 17px/1.2 var(--font-d); }
+ul.cg-lin > li.ruim .cg-v { color: var(--danger); }
+.cg-ob { position: relative; display: block; height: 10px; border-radius: 999px; background: var(--card-2); }
+.cg-ob > i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.cg-ob > u { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text-2); }
+ul.cg-orc > li.ruim .cg-ob > i { background: var(--danger); }
+ul.cg-orc > li.ruim small { color: var(--danger); }
+.cg-leg { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.cg-leg i { flex: none; width: 2px; height: 14px; background: var(--text-2); }
+.cg-vazio, .cg-falta { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.cg-vazio + .cg-vazio { margin-top: 6px; }
+.cg-falta { margin-top: 12px; font-size: 13px; }
+.cg-vazio .ic-s, .cg-falta .ic-s { flex: none; margin-top: 2px; }

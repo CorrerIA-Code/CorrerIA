@@ -1,0 +1,198 @@
+<!-- O Mais: o menu, a casa, a reposição, os combustíveis e as lojas. -->
+  <section class="view" id="v-mais" aria-label="Mais" hidden>
+    <nav id="maisMenu" aria-label="Mais"><ul class="menu-list">
+      <li><button type="button" class="menu-row" id="menu-lojas" data-mais="lojas"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 11v9h14v-9"/><path d="M10 20v-5h4v5"/></svg></span><span class="mb"><b>Lojas</b><span>Perto de casa, clubes e cupons do app.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></li>
+      <li><button type="button" class="menu-row" id="menu-reposicao" data-mais="reposicao"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span><span class="mb"><b>Reposição</b><span>O que comprar de novo de tempos em tempos.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></li>
+      <li><button type="button" class="menu-row" id="menu-combustivel" data-mais="combustivel"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6 8h6"/><path d="M14 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg></span><span class="mb"><b>Combustíveis</b><span>O preço dos postos perto de casa.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></li>
+      <li><button type="button" class="menu-row" id="menu-graficos" data-mais="graficos"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span><span class="mb"><b>Gráficos</b><span>O que vai bem e o que precisa de atenção nas compras.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></li>
+      <li><button type="button" class="menu-row" id="menu-relatorio" data-mais="relatorio"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span><span class="mb"><b>Relatório</b><span>Os números e os gráficos, para baixar em PDF.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></li>
+      <li><button type="button" class="menu-row" id="menu-config" data-mais="config"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span><span class="mb"><b>Configurações</b><span>Integrações, casa, dados, aparência e opções.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></li>
+      <li><button type="button" class="menu-row" id="sobreBtn" data-mais="sobre"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span><span class="mb"><b>Sobre</b><span>CorrerIA Code, os apps e o GitHub.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></li>
+    </ul></nav>
+    <div class="busca-linha" id="cfgLinha" hidden>
+      <div class="busca-rapida" id="cfgBusca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="cfgBuscaIn" class="field" placeholder="Procurar" aria-label="Procurar nas configurações" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd><button type="button" class="busca-x" id="cfgBuscaX" aria-label="Limpar a busca" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><button type="button" class="dobrar-tudo" id="cfgDobrar" data-cabecas=".mais-painel:not([hidden]) .panel > .set-head h2, .mais-painel:not([hidden]) .panel > .sec-head" data-escopo="#v-mais" data-todas hidden></button></div>
+    <div class="busca-nada" id="cfgBuscaNada" role="status" hidden></div>
+    <div class="mais-abas" id="maisAbas" role="tablist" aria-label="Seções de Configurações">
+      <button type="button" role="tab" id="aba-integracoes" data-aba="integracoes" aria-controls="mp-integracoes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/></svg><span>Integrações</span></button>
+      <button type="button" role="tab" id="aba-casa" data-aba="casa" aria-controls="mp-casa" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Casa</span></button>
+      <button type="button" role="tab" id="aba-dados" data-aba="dados" aria-controls="mp-dados" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><span>Dados</span></button>
+      <button type="button" role="tab" id="aba-aparencia" data-aba="aparencia" aria-controls="mp-aparencia" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/></svg><span>Aparência</span></button>
+      <button type="button" role="tab" id="aba-opcoes" data-aba="opcoes" aria-controls="mp-opcoes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="6"/><circle cx="16" cy="12" r="3"/></svg><span>Opções</span></button>
+    </div>
+    <div class="mais-painel" id="mp-casa" role="tabpanel" aria-labelledby="aba-casa" hidden><!-- A Casa é uma aba das Configurações -->
+      <div class="cols even"><div class="col">
+        <section class="panel" aria-labelledby="h-onde">
+          <div class="sec-head"><h2 id="h-onde"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>Onde</h2></div>
+          <!-- Cada campo com o título e o ícone, a 18 px do outro; o CEP na letra dos campos; a chave no fim da linha -->
+          <form class="group" id="ondeForm" novalidate>
+            <div class="group"><h3>CEP</h3>
+              <div class="row-form">
+                <input class="field" type="text" id="cep" name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" aria-label="CEP de casa">
+              </div>
+              <p class="hint cep-end" id="cepEnd" aria-live="polite" hidden></p><!-- A rua, o bairro e a cidade do CEP (a BrasilAPI) -->
+            </div>
+            <!-- A distância em botões, com o Outro (a ligaPrazo) -->
+            <div class="group"><h3 id="lbl-raio">Distância das lojas</h3><div class="prazo"><div class="picks" id="raio" role="group" aria-labelledby="lbl-raio"></div><div class="prazo-outro" id="raioOutro" hidden></div></div></div>
+            <div class="group"><h3>O que acompanhar</h3><div class="picks" id="catsCfg" role="group" aria-label="O que acompanhar"></div></div>
+            <!-- Os mercados que entregam e a distância deles em Configurações › Casa › Onde -->
+            <div class="so-ia online-opcoes" id="onlineOpcoes" hidden>
+              <div class="set-row"><div><h3 class="set-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><label for="onEntrega">Mercados da região que entregam no seu CEP</label></h3></div>
+                <input type="checkbox" class="switch" role="switch" id="onEntrega"></div>
+              <div class="sub-op" id="entregaKmG" hidden><div class="sub-box"><div class="group"><h3 id="lbl-entregaKm">Distância dos mercados que entregam</h3>
+                <div class="prazo"><div class="picks" id="entregaKm" role="group" aria-labelledby="lbl-entregaKm"></div><div class="prazo-outro" id="entregaKmOutro" hidden></div></div><p class="hint" id="entregaMsg" aria-live="polite"></p></div></div></div>
+            </div>
+            <div class="row-form"><button type="button" class="ghost big" id="acharLojas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Encontrar lojas</button></div>
+            <p class="hint" id="ondeMsg" aria-live="polite"></p>
+          </form>
+        </section>
+        <section class="panel" aria-labelledby="h-casa">
+          <div class="sec-head"><h2 id="h-casa"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg></span>Quem mora</h2></div>
+          <div class="people">
+            <label for="pAdultos"><span class="lbl-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Adultos</span><input class="field num" type="text" id="pAdultos" maxlength="2" inputmode="numeric" autocomplete="off"></label>
+            <label for="pCriancas"><span class="lbl-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8c0 4-3.5 8-6 8s-6-4-6-8a6 6 0 0 1 12 0z"/><path d="M12 6a2 2 0 0 1 2 2M12 16v1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v1"/></svg>Crianças</span><input class="field num" type="text" id="pCriancas" maxlength="2" inputmode="numeric" autocomplete="off"></label>
+            <label for="pBebes"><span class="lbl-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5M15 12h.01M9 12h.01"/><path d="M19.38 6.8A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5S14.6 8 13.5 8c-.8 0-1.5-.4-1.5-1"/></svg>Bebês</span><input class="field num" type="text" id="pBebes" maxlength="2" inputmode="numeric" autocomplete="off"></label>
+          </div>
+          <div class="group"><h3>Pets</h3>
+            <div class="people">
+              <label for="pCaes"><span class="lbl-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5.2C10 3.8 8.2 2.7 6.5 3 3.7 3.5 2.4 9 2.5 10c.1.7 1.7 1.7 3.7 1 1.2-.5 1.9-1.4 2.3-2.5"/><path d="M14.3 5.2c0-1.4 1.8-2.5 3.5-2.2 2.8.5 4.1 6 4 7-.1.7-1.7 1.7-3.7 1-1.2-.5-1.7-1.4-2.1-2.5"/><path d="M8 14v.5M16 14v.5M11.2 16.2h1.6L12 17z"/><path d="M4.4 11.2A13 13 0 0 0 4 14.5C4 18.7 7.6 21 12 21s8-2.3 8-6.5a11.7 11.7 0 0 0-.5-3.3A7.5 7.5 0 0 0 14 5.3a8.3 8.3 0 0 0-4-.1"/></svg>Cachorros</span><input class="field num" type="text" id="pCaes" maxlength="2" inputmode="numeric" autocomplete="off"></label>
+              <label for="pGatos"><span class="lbl-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c.7 0 1.4.1 2 .3 1.8-2 5-2.9 6.4-2.3 1.4.6-.4 7-.4 7 .6 1.1 1 2.2 1 3.4C21 17.9 17 21 12 21s-9-3.1-9-7.6c0-1.2.5-2.4 1-3.4 0 0-1.9-6.4-.5-7 1.4-.6 4.7.2 6.5 2.2A9 9 0 0 1 12 5z"/><path d="M8 14v.5M16 14v.5M11.2 16.2h1.6L12 17z"/></svg>Gatos</span><input class="field num" type="text" id="pGatos" maxlength="2" inputmode="numeric" autocomplete="off"></label>
+              <label for="pOutros"><span class="lbl-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12c1-3.5 5-6 8.5-6s6 2.5 7 6c-1 3.5-3.5 6-7 6s-7.5-2.5-8.5-6z"/><path d="M17.5 11v.01M6.5 12 2.5 7.5v9z"/></svg>Outros</span><input class="field num" type="text" id="pOutros" maxlength="2" inputmode="numeric" autocomplete="off"></label>
+            </div>
+          </div>
+          <p class="hint" id="casaHint"></p>
+        </section>
+        <section class="panel" aria-labelledby="h-rotina">
+          <div class="sec-head"><h2 id="h-rotina"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span>Rotina de compras</h2></div>
+          <div class="group"><h3>Dias de mercado</h3><div class="picks dias" id="dMercado"></div></div>
+          <div class="group"><h3>Dias de farmácia</h3><div class="picks dias" id="dFarmacia"></div></div>
+          <div class="group">
+            <h3 id="lbl-estoque">Espaço para estoque</h3>
+            <p class="sec-meta">Embalagem maior só é sugerida se acabar dentro desse prazo.</p>
+            <div class="prazo"><div class="picks" id="estoque" role="group" aria-labelledby="lbl-estoque"></div><div class="prazo-outro" id="estoqueOutro" hidden></div></div>
+          </div>
+        </section>
+      </div><div class="col">
+        <section class="panel" aria-labelledby="h-restr">
+          <div class="sec-head"><h2 id="h-restr"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span>Restrições</h2></div>
+          <div class="picks" id="pRestr"></div>
+        </section>
+        <section class="panel" aria-labelledby="h-int">
+          <div class="sec-head"><h2 id="h-int"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z"/></svg></span>Interesses</h2></div>
+          <p class="sec-meta">Ofertas desses tipos aparecem primeiro.</p>
+          <div class="picks" id="pInt"></div>
+        </section>
+        <section class="panel" aria-labelledby="h-nunca">
+          <div class="sec-head"><h2 id="h-nunca"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c5 0 9 4.5 10 7a13 13 0 0 1-2.7 3.9M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7a9.6 9.6 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span>Nunca mostrar</h2></div>
+          <p class="sec-meta">O "Não mostrar" das ofertas também adiciona aqui.</p>
+          <div class="picks" id="pNunca"></div>
+          <p class="sec-meta nunca-prod-t">Produtos, em qualquer loja e em qualquer tamanho:</p>
+          <div class="nunca-prod" id="pNuncaProd"></div>
+          <form class="row-form campo-e-botao" id="fNuncaProd"><input class="field" id="nuncaProdIn" placeholder="Ex.: energético" maxlength="40" autocomplete="off" aria-label="Produto para nunca mostrar" enterkeyhint="done"><button type="submit" class="btn">Adicionar</button></form>
+        </section>
+      </div></div>
+    </div>
+    <div class="mais-painel" id="mp-reposicao" aria-label="Reposição" hidden>
+      
+      <div class="busca-linha" id="repLinha"><div class="busca-lupa"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="field" type="search" id="repBusca" placeholder="Procurar" aria-label="Procurar na reposição" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></div><button type="button" class="dobrar-tudo" id="repDobrar" data-cabecas="#repLista .panel > .sec-head" data-escopo="#mp-reposicao" data-min="1" hidden></button></div>
+      <div class="alto-lista" id="repAlto"><div class="agrupar" id="repAgrupar"></div></div>
+      <!-- A linha da contagem com o Selecionar -->
+      <div class="lista-barra" id="repBarra" hidden><span class="lista-n num" id="repN"></span><button type="button" class="ghost big sel-btn" id="repSel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h8M13 12h8M13 19h8"/><path d="m3 17 2 2 4-4M3 7l2 2 4-4"/></svg>Selecionar</button></div>
+      <div class="busca-nada" id="repNada" role="status" hidden></div>
+      <div id="repLista" class="rep-grupos" data-resultados></div>
+      <!-- O formulário abre na janela da família (Nova reposição e o toque num item); fica guardado aqui fechado -->
+      <div id="repFormCasa" hidden><form class="rep-form" id="repForm" novalidate>
+        <div class="jn-campo"><label class="jn-tit" for="repNome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg>Item</label>
+          <div class="rep-varios" id="repVarios" hidden></div>
+          <input class="field" id="repNome" data-sug="repor" aria-required="true" autocomplete="off" maxlength="120" placeholder="Ex.: Filtro de água, Ração 15 kg" enterkeyhint="done">
+          <select class="field" id="repFonte" aria-label="Escolher de outro app" hidden></select></div>
+        <div class="prazo jn-campo dobravel" data-campo="cada"><div class="jn-tit" id="repCadaTit" role="button" tabindex="-1" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>A cada<span class="fl-val" id="repCadaVal"></span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+          <div class="rep-cada"><input class="field num" id="repCada" type="text" inputmode="numeric" maxlength="3" value="30" aria-required="true" autocomplete="off" aria-label="A cada quanto"><div class="seg escolhas" id="repUnEsc" role="group" aria-label="Dias, semanas ou meses"></div><input type="hidden" id="repUn" value="dia"></div></div>
+        <div class="marca-corpo" id="repGratis" hidden></div>
+        <div class="row-form jn-acoes"><button type="button" class="ghost big perigo so-ic" id="repApagar" aria-label="Apagar" title="Apagar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg></button><button type="button" class="ghost big outro" id="repOutro" hidden>Adicionar e abrir outro</button><button class="btn" type="submit" id="repSalvar">Adicionar</button></div>
+      </form></div>
+    </div>
+    <div class="mais-painel" id="mp-combustivel" aria-label="Combustíveis" hidden><!-- Era um cartão de Mais › Casa -->
+      <div class="busca-linha" id="combLinha" hidden>
+        <div class="busca-lupa"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="field" type="search" id="combBusca" placeholder="Procurar" aria-label="Procurar posto ou bairro" autocomplete="off" enterkeyhint="search"></div><button type="button" class="dobrar-tudo" id="combDobrar" data-cabecas="#mp-combustivel .panel > .sec-head" data-escopo="#mp-combustivel" hidden></button>
+      </div>
+      <div class="busca-nada" id="combNada" role="status" hidden></div>
+      <div id="combCorpo" data-resultados></div>
+    </div>
+    <div class="mais-painel" id="mp-lojas" aria-label="Lojas" hidden>
+      
+      <div class="busca-linha" id="lojasLinha">
+        <div class="busca-lupa" id="lojaBuscaCx"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="field" type="search" id="lojaBusca" placeholder="Procurar" aria-label="Procurar loja na lista" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></div><button type="button" class="dobrar-tudo" id="lojasDobrar" data-cabecas="#mp-lojas .panel > .sec-head" data-escopo="#mp-lojas" hidden></button>
+      </div>
+      <!-- O Filtros, num cartão, embaixo do Procurar; fecha pelo título (o aparelho lembra) -->
+      <div class="alto-lista" id="lojasAlto"><div class="agrupar" id="lojasFiltros"><button type="button" class="agrupar-l" id="lojasFiltrosL" tabindex="-1" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg><span>Filtros</span><span class="agrupar-val" id="lojasFiltrosVal" hidden></span></button>
+        <div class="lojas-filtro" id="lojasFiltrosCorpo"><label for="soSemFonte">Só sem fonte de preço <span class="n" id="nSemFonte"></span></label><input type="checkbox" class="switch" role="switch" id="soSemFonte"></div></div></div>
+      <section class="panel" id="lojasSec" aria-labelledby="h-lojas">
+        <div class="sec-head"><h2 id="h-lojas"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 11v9h14v-9"/><path d="M10 20v-5h4v5"/></svg></span>Lojas perto de casa</h2></div>
+        <p class="sec-meta">Desmarque as lojas que não quer ver.</p>
+        <p class="hint" id="clubeSemIA" hidden>Ligue a IA para ver o preço de clube.</p>
+        <div class="mais-abas lojas-abas" id="lojasAbas" role="tablist" aria-label="Tipo de loja"></div>
+        <div id="lojasCats" class="group" data-resultados></div>
+        <!-- Os dois botões no fim do cartão, depois da lista -->
+        <div class="row-form"><button type="button" class="ghost big" id="acharLojas2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Encontrar lojas</button><button type="button" class="ghost big so-ia" id="benTodas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/></svg><span>Benefícios de todas</span></button></div>
+        <p class="hint" id="lojasAcharMsg" aria-live="polite" hidden></p>
+        <p class="hint so-ia" id="benTodasMsg" aria-live="polite" hidden></p>
+      </section>
+      <!-- A janela Nova loja, como a Nova reposição -->
+      <div id="lojaFormCasa" hidden><form class="jn-form" id="addLoja" novalidate>
+        <div class="jn-campo"><label class="jn-tit" for="novaLoja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 11v9h14v-9"/><path d="M10 20v-5h4v5"/></svg>Loja</label>
+          <input class="field" id="novaLoja" name="novaLoja" aria-required="true" placeholder="Loja que não apareceu, ex.: Mercado da esquina" aria-label="Nome da loja"></div>
+        <div class="jn-campo"><span class="jn-tit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg>Tipo de loja</span>
+          <div class="seg escolhas" id="novaLojaCatEsc" role="group" aria-label="Tipo de loja"></div><input type="hidden" id="novaLojaCat" name="novaLojaCat" value=""></div>
+        <div class="jn-campo"><span class="jn-tit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>CEP e endereço</span>
+          <div class="loja-end"><!-- O CEP preenche o endereço (a BrasilAPI); a pessoa completa o número -->
+            <input class="field" id="novaLojaCep" name="novaLojaCep" type="text" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="CEP" aria-label="CEP da loja">
+            <input class="field" id="novaLojaEnd" name="novaLojaEnd" type="text" maxlength="160" autocomplete="off" placeholder="Endereço" aria-label="Endereço da loja">
+          </div></div>
+        <div class="jn-campo"><label class="jn-tit" for="novaLojaSite"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Site de ofertas</label>
+          <input class="field" id="novaLojaSite" name="novaLojaSite" type="url" inputmode="url" placeholder="Site de ofertas, ex.: www.loja.com.br/ofertas" aria-label="Site de ofertas da loja"></div>
+        <p class="hint" id="lojaMsg" aria-live="polite"></p>
+        <div class="row-form jn-acoes"><button type="button" class="ghost big outro" id="lojaOutro">Adicionar e abrir outro</button><button class="btn" type="submit" id="lojaSalvar">Adicionar</button></div>
+      </form></div>
+        <section class="panel" id="cupSec" aria-labelledby="h-contas">
+        <div class="sec-head"><h2 id="h-contas"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 7v2M14 11v2M14 15v2"/></svg></span>Cupons do app</h2></div>
+        <div class="group" id="cupMeus">
+          <p class="sec-meta so-ia">O print da carteira de cupons do app da loja.</p>
+          <!-- A câmera do app, como na Conversa -->
+          <div class="row-form cup-fontes so-ia"><button type="button" class="ghost big" id="cupFoto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Tirar foto</button><label class="ghost big" for="cupArq"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>Escolher prints</label></div>
+          <input type="file" id="cupArq" class="arq" accept="image/*" multiple>
+          <div class="foto-box" id="cupBox" hidden>
+            <div class="fotos" id="cupPrev"></div>
+            <div class="row-form"><button type="button" class="btn" id="cupLer">Digitalizar com IA</button><button type="button" class="ghost big" id="cupFechar">Fechar</button></div>
+            <p class="hint" id="cupMsg" aria-live="polite"></p>
+            <ul class="foto-itens" id="cupItens"></ul>
+            <div class="row-form" id="cupAddRow" hidden><button type="button" class="btn" id="cupAdd">Guardar cupons</button></div>
+          </div>
+          <ul class="rows" id="cupLista"></ul>
+          <div id="cupVenc"></div>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="h-como">
+        <div class="sec-head"><h2 id="h-como"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5v2M3.5 11h1.2L3.5 13h1.5M3.5 17h1.5v2H3.5"/></svg></span>Como o EconomIA busca os preços</h2></div>
+        <p class="sec-meta">Primeiro o que não gasta IA. A IA entra por último, só para o que faltar.</p>
+        <ol class="passos">
+          <li><b>Lojas perto de casa.</b> Pelo mapa (<a class="site" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> e Google Maps). Sem IA.</li>
+          <li><b>Site das lojas sem site.</b> Pela busca do Brave, com a chave em Mais fontes de preço, e, com a IA ligada, pela IA. Uma vez por mês.</li>
+          <li class="so-diretas"><b>Site da loja.</b> Preço direto, quando o site permite (Giassi, Angeloni…). Sem IA.</li>
+          <li class="so-diretas"><b>Busca do site.</b> A página de resultados da busca da loja, como a da Cobasi. Sem IA.</li>
+          <li class="so-diretas"><b>Páginas de produto.</b> Sites que só liberam a página do produto, como o do Bistek. Sem IA.</li>
+          <li class="so-diretas"><b>Página de ofertas do site.</b> Lojas que mostram os preços na própria página. Sem IA.</li>
+          <li><b>Amazon, Google Shopping e Mercado Livre.</b> Pelo SerpApi, com a chave em Mais fontes de preço. Sem IA.</li>
+          <li><b>Shopee e AliExpress.</b> Pela API de afiliados de cada um, com a chave em Mais fontes de preço. Sem IA.</li>
+          <li class="so-ia so-folhetos"><b>Folheto da semana.</b> Kimbino, Portafolhetos, Seus Folhetos e Catálogos Ofertas. A IA lê cada folheto uma vez.</li>
+          <li class="so-ia so-folhetos"><b>Instagram das lojas.</b> Posts de oferta, lidos uma vez pela IA.</li>
+          <li class="so-semia so-folhetos"><b>Folhetos já lidos.</b> Até vencerem.</li>
+          <li class="so-ia"><b>Busca na web com IA.</b> O que faltou: outras lojas, marketplaces e cupons.</li>
+          <li class="so-ia"><b>Encarte do site.</b> Sites de ofertas que você cadastrou.</li>
+          <li class="so-ia so-itens"><b>Itens sem preço.</b> Uma última pergunta só sobre eles.</li>
+          <li><b>Site novo.</b> Desde quando existe o site de cada loja da internet, pelo registro público do endereço (<a class="site" href="https://registro.br/" target="_blank" rel="noopener noreferrer">Registro.br</a> e Verisign). Sem IA.</li>
+        </ol>
+        <p class="hint">Cada produto achado é conferido antes de valer: pela seção onde a loja o cadastrou. Hambúrguer não entra como carne moída.</p>
+        <p class="hint so-ia">Preço do site e do folheto vale mais que o da busca na web.</p>
+        <p class="hint so-semia">Com a IA desligada, só as etapas acima.</p>
+      </section>
+    </div>

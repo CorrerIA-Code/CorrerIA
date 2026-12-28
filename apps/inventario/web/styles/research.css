@@ -1,0 +1,322 @@
+/* As Pesquisas. */
+/* novidades do produto */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--line-2); border-radius: 12px; background: var(--surface); color: var(--ink-2); font: 500 14px/1.2 var(--font); cursor: pointer; }
+.chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.chip:has(input:checked) { background: var(--tag); border-color: var(--tag-edge); color: var(--tag-ink); font-weight: 600; }
+.chip:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* escolhas lado a lado, do mesmo tamanho (como no ResolvIA): as listas e o prazo do Nova tarefa */
+.chips.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr)); }
+.chips.grid .chip { justify-content: center; text-align: center; min-width: 0; padding: 6px 10px; line-height: 1.2; }
+.chips.grid > .muted { margin: 0; }
+/* Nas grades de duas colunas, a última escolha, sozinha na linha, vai até a borda */
+@media (max-width: 999px) { .pick-grid:not(.sf-pick, .nfce-dest-seg, :has(> :not(.pk), > [hidden])) > .pk:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (max-width: 480px) { :is(.sf-pick, .chips.grid:not(.durs, .dur-saltos)):not(:has(> [hidden])) > :is(.pk, .chip):last-child:nth-child(odd) { grid-column: 1 / -1; } }
+/* a lista do ResolvIA: a bolinha na cor de lá; escolhida, o fundo na cor dela */
+.lchip { gap: 8px; }
+.chip > .ic.sm, .pick-grid .pk > .ic.sm, .quem-p > .ic.sm { width: 17px; height: 17px; } /* A medida do botão de escolha dos 8 apps */
+.chip[data-outra], .chip:has(> .ic) { gap: 6px; } /* O ícone de toda escolha com o vão do Outra data (o Hoje, o Lançar, a Garantia) */
+/* Outra data: o mês, no visual do app */
+.tcal { margin-top: 10px; padding: 8px 8px 10px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--surface); }
+.tcal-h { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+.tcal-h b, .tcal-t { flex: 1; text-align: center; font-size: 16px; font-weight: 600; }
+/* O nome do mês é um botão (mostra os meses do ano); os meses em quatro colunas */
+.tcal-t { min-height: 40px; border: 0; border-radius: 12px; background: none; font-family: inherit; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tcal-mes { min-height: 44px; border: 0; border-radius: 12px; background: none; font: inherit; font-size: 15px; color: var(--ink); cursor: pointer; }
+.tcal-mes.hoje { box-shadow: inset 0 0 0 1.5px var(--tag-edge); font-weight: 600; }
+.tcal-mes.on { background: var(--tag); color: var(--tag-ink); font-weight: 700; box-shadow: none; }
+.tcal-mes[disabled] { color: var(--muted); opacity: .45; cursor: default; }
+.tcal-h .btn.icon { min-height: 40px; width: 40px; flex: none; }
+.tcal-w { text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); padding: 4px 0; }
+.tcal-d { min-height: 40px; border-radius: 12px; font: inherit; font-size: 15px; color: var(--ink); background: none; border: 0; cursor: pointer; }
+.tcal-d.hoje { box-shadow: inset 0 0 0 1.5px var(--tag-edge); font-weight: 600; }
+.tcal-d.on { background: var(--tag); color: var(--tag-ink); font-weight: 700; box-shadow: none; }
+.tcal-d[disabled] { color: var(--muted); opacity: .45; cursor: default; } /* O dia que não dá para escolher (o Vendido: depois de amanhã) */
+.lchip .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--c, var(--tag-text)); }
+.chip.lchip:has(input:checked) { background: color-mix(in srgb, var(--c, var(--tag-text)) 18%, var(--surface)); border-color: var(--c, var(--tag-edge)); color: var(--ink); }
+.njob { display: grid; gap: 10px; margin: 14px 0 0; }
+.njob p { display: flex; align-items: center; gap: 10px; margin: 0; }
+.njob .btn { justify-self: start; }
+.nlist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.nrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 64px; padding: 10px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.nrow .nb { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.nrow b { font-weight: 500; line-height: 1.3; overflow-wrap: break-word; }
+.nrow .nm { color: var(--muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nrow .ic { color: var(--muted); flex: none; }
+.nrow .nfce-ck .ic { color: inherit; } /* O visto do círculo marcado, na cor de cima da cor do app */
+/* As Novidades para ler do Agora: a novidade embaixo do cômodo, em até duas linhas; a de recall em vermelho */
+.nrow .nm.nt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; color: var(--ink-2); }
+.nrow .nm.ruim { color: var(--danger); font-weight: 600; }
+.sec-h + .nlist { border-top: 0; }
+.sec-h + .nlist .nrow { padding-left: 0; padding-right: 8px; }
+@media (min-width: 700px) { /* com largura, o cômodo e a novidade na mesma linha */
+  .nrow .nb:has(> .nt) { grid-template-columns: auto minmax(0, 1fr); }
+  .nrow .nb:has(> .nt) > b { grid-column: 1 / -1; }
+  .nrow .nt::before { content: "·"; margin: 0 6px 0 4px; color: var(--muted); font-weight: 400; }
+}
+/* As notas por lançar no Agora: a linha com o total e o X ao lado; até 360 px, o total embaixo do nome */
+.nlist > li:has(> .nfce-pend-x) { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.nlist > li:has(> .nfce-pend-x):last-child { border-bottom: 0; }
+.nlist > li > .nrow:has(+ .nfce-pend-x) { flex: 1; min-width: 0; border-bottom: 0; }
+.nrow:has(+ .nfce-pend-x) b, .nrow .nb:has(> .nt) > b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; line-height: 1.3; }
+.nrow > .val { flex: none; font: 600 19px/1 var(--font-c); white-space: nowrap; }
+.nlist .nfce-pend-x { margin-right: -3px; } /* na coluna da seta do cartão */
+@media (pointer: coarse) { .nlist .nfce-pend-x { margin-right: -5px; } }
+@media (max-width: 360px) { .nrow:has(> .val) { flex-wrap: wrap; row-gap: 6px; } .nrow:has(> .val) > .nb { flex-basis: 100%; } }
+.news-out { margin-top: 18px; }
+/* As listas dentro de um cartão (Arquivados, Vendidos, Apps detectados, Seus apps…) com o resumo dos Últimos pedidos, na cor do app */
+.news-out summary { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; color: var(--tag-text); font-weight: 600; cursor: pointer; list-style: none; }
+.news-out summary::-webkit-details-marker { display: none; }
+.news-out summary > .ic { transition: transform 0.15s; }
+.news-out[open] > summary > .ic { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .news-out summary > .ic { transition: none; } }
+.news-out .nlist { margin-top: 8px; }
+.nlist > li:last-child > .nrow { border-bottom: 0; } /* sem a linha do fim: a próxima seção já começa com o cabeçalho */
+.nrow.static { cursor: default; }
+.nrow.static .switch { flex: none; }
+/* Apps detectados: uma sub-opção de Apps do celular, num quadro recuado logo abaixo dela; cada app com o nome, de quem é, o Ver novidades (um botão
+   como os outros, do tamanho do texto) e a chave; os desligados no fim, em Inativos (n) */
+/* As sub-opções (o que só vale com a chave de cima ligada: Apps detectados, o Horário e o A cada do Conferir sozinho, o Quem recebe e o Testar do
+   Avisar no celular) num quadro recuado, logo abaixo da chave */
+.opts > li.tem-sub { padding-bottom: 6px; }
+.opts > li.apps-det-li, .opts > li.sub { display: block; padding: 0 4px 14px 22px; }
+.apps-det { margin-top: 0; padding: 4px 14px 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
+.sub-box { padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
+.sub-box.acesso-quem { margin-top: 14px; } /* Quem abre este app, embaixo dos dois botões */
+.acesso-quem > .field { margin: 0; }
+.sub-op { padding: 0 4px 14px 22px; } /* o quadro fora de uma lista (o da IA, embaixo de Usar IA) */
+/* No celular estreito (320 px), menos recuo, para a caixa da IA (Padrão do Home Assistant) caber inteira */
+@media (max-width: 360px) { .sub-op { padding: 0 0 14px 10px; } .sub-box { padding-left: 10px; padding-right: 10px; } .sub-box > .opts > li { padding-left: 0; padding-right: 0; } }
+.sub-box > .opts > li:first-child { padding-top: 0; }
+.sub-box > .opts > li:last-child { padding-bottom: 0; }
+.sub-box > p.muted { margin: 0; }
+.sub-box .opts .ot { min-width: 0; flex-basis: 100%; }
+.sub-box .opts .oa { flex: 1 1 100%; min-width: 0; }
+/* uma chave no quadro recuado fica à direita do nome, como fora dele */
+.sub-box .opts > li:has(> .oa > .switch) { flex-wrap: nowrap; }
+.sub-box .opts > li:has(> .oa > .switch) .ot { flex: 1 1 auto; }
+.sub-box .opts > li:has(> .oa > .switch) .oa { flex: none; }
+/* o Verificar de novo no fim do cartão (IA e Falar), como nos outros apps; no computador, à direita */
+.opts > li.oa-fim { justify-content: flex-end; }
+.opts > li.oa-fim .oa { flex: 1 1 100%; }
+.opts > li.oa-fim .oa > .btn { width: 100%; justify-content: center; }
+@media (min-width: 1000px) { .opts > li.oa-fim .oa { flex: none; } .opts > li.oa-fim .oa > .btn { width: 280px; } }
+.more-panel .sub-box .opts .oa > .select, .more-panel .sub-box .opts .oa > .btn:not(.icon) { flex: 1 1 100%; width: 100%; min-width: 0; max-width: 100%; }
+@media (min-width: 1000px) { .more-panel .sub-box .opts .oa > .select, .more-panel .sub-box .opts .oa > .btn:not(.icon) { flex: none; width: 280px; } .sub-box .opts .ot { flex-basis: auto; flex: 1; } .sub-box .opts .oa { flex: none; } }
+/* As IAs de cada uso e a Fala para texto como no GerencIA e no OdisseIA, o nome em cima e a caixa embaixo, na largura do quadro (o .field); o
+   Verificar de novo fica como estava */
+.ia-campos { display: grid; gap: 12px; margin-top: 12px; }
+.ia-campos + .opts { margin-top: 14px; }
+.opts > li.campo-li > .field { flex: 1 1 100%; }
+.apps-det > summary { width: 100%; }
+/* O texto, o Encontrar apps com IA, o Procurar e a lista com o mesmo vão, 12 px; o botão é um bloco (em linha, a linha do texto somava uns px
+   embaixo dele) e as margens se juntam numa só */
+.apps-det .help { margin: 4px 0 12px; }
+.apps-det > .app-det-ia { display: flex; margin: 12px 0; }
+.apps-det > .busca-rapida { margin: 12px 0; }
+.app-det-l { list-style: none; margin: 0; padding: 0; }
+.app-det { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.app-det-t { display: grid; gap: 2px; min-width: 0; justify-items: start; }
+.app-det-t b { font-weight: 500; overflow-wrap: anywhere; } /* nada cortado: o nome e o porquê quebram a linha */
+.app-det-t .nm { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+/* Ver novidades na largura que sobra, Renomear e Apagar só com o ícone ao lado (no computador, 280 px à direita) */
+/* O Ver novidades na mesma largura do Novo app de baixo; o Renomear e o Apagar dividem a outra metade. Quatro colunas com o vão do .sec-acao.dois
+   (10 px): duas delas somam a metade exata */
+.app-det > .app-det-b { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.app-det > .app-det-b > .btn:first-child { grid-column: span 2; }
+.app-det > .app-det-b > .btn { min-width: 0; justify-content: center; white-space: normal; line-height: 1.15; text-align: center; }
+.app-det > .app-det-b > .btn:first-child { padding-left: 10px; padding-right: 10px; gap: 6px; }
+.app-det > .app-det-b > .btn.icon { width: auto; height: var(--altura); padding: 0; }
+.app-det > .app-det-b > .btn[data-act="app-del"] { color: var(--danger); }
+@media (min-width: 1000px) { .app-det > .app-det-b { width: min(100%, 570px); justify-self: end; } } /* = 280 + 10 + 280, como o Novo app e o Encontrar com IA */
+.apps-inativos { margin-top: 4px; border-top: 1px solid var(--line); }
+.apps-inativos .app-det-l { margin-top: 2px; }
+/* o Limpar das Novidades: Um botão por linha, na largura do cartão (no computador, 280 px à direita) */
+#p-news-clear .opts .oa.news-tres { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; flex: 1 1 100%; }
+#p-news-clear .opts .oa.news-tres > .btn { width: auto; max-width: none; min-width: 0; justify-content: center; }
+/* O Todos e o Os que faltam de toda aba das Pesquisas da IA, lado a lado e do mesmo tamanho: na largura do cartão no celular e, no computador, os
+   dois de 180 px à direita */
+.opts .oa.lote-dois { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex: 1 1 100%; }
+.opts .oa.lote-dois > .btn { width: auto; max-width: none; min-width: 0; justify-content: center; }
+/* O par e o Limpar com a mesma largura. Também no computador, na largura toda do cartão (os 280 px à direita saíram) */
+.opts .oa.limpar-um { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1 1 100%; }
+.mscreen .opts .oa:is(.lote-dois, .news-tres, .limpar-um) > .btn:not(.icon), .more-panel .opts .oa:is(.lote-dois, .news-tres, .limpar-um) > .btn:not(.icon) { width: auto; max-width: none; min-width: 0; justify-content: center; }
+@media (min-width: 1000px) { .more-panel .sub-box .opts .oa:is(.lote-dois, .news-tres, .limpar-um) > .btn:not(.icon) { width: auto; } .opts .oa.limpar-um { flex: 1 1 100%; } }
+/* Pesquisas da IA › Pareceres: a nota na lista e a janela Escolher consumíveis */
+.pill.par-pill { display: inline-flex; align-items: center; gap: 3px; }
+.pill.par-pill .ic { width: 14px; height: 14px; color: var(--tag-text); }
+.inews { margin-top: 18px; }
+/* Separa cada seção da ficha */
+.inews + .inews:not(:empty) { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.inews + .inews:not(:empty) > .inews-h { margin-top: 0; }
+.inews-h { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 17px; font-weight: 700; }
+.inews-h .ic { color: var(--tag-text); }
+.inews > .btn { margin-top: 14px; width: 100%; } /* Novidades, Buscar de novo e Nova tarefa: do mesmo tamanho */
+/* Buscar de novo e Apagar lado a lado, do mesmo tamanho */
+.inews-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.inews-acts > .btn:only-child { grid-column: 1 / -1; }
+.btn.fipe-usar { display: flex; width: 100%; margin-top: 8px; justify-content: center; }
+.inews-acts > .btn { width: 100%; min-width: 0; justify-content: center; }
+.inews > .formerr { margin: 10px 0 0; }
+.inews .wbusy { padding: 8px 4px; }
+/* tarefas no ResolvIA, na ficha do item */
+.itasks > .btn { margin-top: 12px; }
+/* O que ele usa: o título dobra o campo; cada peça com o código, a troca, a página e os botões na ponta */
+.usa-h { margin: 0; }
+.usa-h > button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 50px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.usa-h small { margin-left: auto; font-size: 14px; font-weight: 500; color: var(--muted); }
+.usa-h .seta { flex: none; color: var(--muted); transition: transform .2s; }
+.usa-h > [aria-expanded="true"] .seta { transform: rotate(90deg); }
+.usa-l { margin-top: 0; }
+.usa-l li { padding: 10px 0; }
+.usa-l .ttx > span { overflow-wrap: anywhere; }
+.usa-l .iacts { margin: 0; }
+.usa-l li > .btn, .usa-l li > .pill { flex: none; }
+.usa-ach { margin-top: 18px; }
+.usa-ach > .help { margin: 0 0 8px; }
+/* Recursos: o que o equipamento tem, um por linha, com o para que serve embaixo */
+.rec-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 0; }
+.rec-list li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); }
+.rec-list li:first-child { border-top: 0; }
+.rec-list b { font-weight: 600; }
+.rec-list span { color: var(--muted); font-size: 15px; line-height: 1.4; }
+/* O Manual e recall na ficha e a chave do Gemini nas Integrações (Busca com fonte) */
+.man-resumo { margin: 10px 0 0; line-height: 1.45; }
+.man-rec { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; font-size: 15px; line-height: 1.4; }
+.man-rec > .ic { flex: none; margin-top: 2px; color: var(--ok); }
+.man-rec.ruim { color: var(--danger); }
+.man-rec.ruim > .ic { color: var(--danger); }
+.man-link { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 12px 0 0; }
+.man-link a, .man-fontes a, dd[data-slot="manual"] a { overflow-wrap: anywhere; }
+.man-link a > .ic, dd[data-slot="manual"] a > .ic { margin-right: 6px; vertical-align: -2px; }
+.man-fontes-h { margin: 14px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.man-fontes { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.merc-cond { display: block; font-size: 13px; color: var(--muted); } /* Usado · R$ 250,00 · Mercado Livre */
+.merc-cond b { font-weight: 600; color: var(--ink-2); }
+/* O Parecer da IA de um consumível */
+.par { display: grid; gap: 10px; margin: 10px 0 12px; }
+.par-nota { display: inline-flex; align-items: center; gap: 2px; color: color-mix(in srgb, var(--muted) 55%, transparent); }
+.par-nota > span { display: inline-grid; }
+.par-nota .ic { width: 20px; height: 20px; }
+.par-nota .on, .par-nota .meia { color: #f5a524; }
+.par-nota .on .ic { fill: currentColor; }
+.par-nota .meia .ic { fill: color-mix(in srgb, currentColor 45%, transparent); }
+.par-nota b { margin-left: 8px; font: 700 18px/1 var(--font-c, inherit); color: var(--ink); }
+.par-resumo { margin: 0; font-size: 16px; line-height: 1.5; }
+.par-preco { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: 15px; }
+.par-preco b { color: var(--ink); }
+.par-bloco { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
+.par-bloco > b { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; }
+.par-bloco ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--ink-2, var(--ink)); font-size: 15px; line-height: 1.45; }
+.par-alt { font-weight: 600; }
+.par-em { margin: 0; font-size: 13px; color: var(--muted); }
+.merc-val { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.merc-val b { font: 700 24px/1.1 var(--font-c, inherit); font-variant-numeric: tabular-nums; color: var(--ink); }
+.merc-val span { font-size: 13.5px; color: var(--muted); }
+/* Campo de valor manual ao lado de Usar este valor (altura padrão de 50 px) */
+.merc-usar-row { display: grid; grid-template-columns: minmax(126px, 170px) minmax(0, 1fr); gap: 8px; margin-top: 8px; align-items: stretch; }
+.merc-inp-wrap { position: relative; display: flex; align-items: center; min-width: 0; }
+.merc-rs { position: absolute; left: 12px; font-size: 14px; font-weight: 600; color: var(--muted); pointer-events: none; }
+.input.merc-inp { width: 100%; height: 50px; padding-left: 38px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.btn.merc-usar-btn { width: 100%; min-width: 0; justify-content: center; height: 50px; }
+@media (max-width: 359px) { .merc-usar-row { grid-template-columns: 1fr; } }
+/* O título de um grupo dentro do cartão, com o ícone, sem as maiúsculas espaçadas */
+.sub-tit { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font: 500 14px/1.3 var(--font); color: var(--ink-2); }
+.btn.f-man-btn { margin-top: 8px; width: 100%; justify-content: center; }
+.itasks > [data-slot] > .muted { margin: 8px 0 0; }
+.inews > .muted { margin: 8px 0 0; } /* Recursos e Novidades ainda não procurados: o que vem ali */
+.tlist { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.tlist li { display: flex; align-items: center; gap: 10px; padding: 6px 2px; border-bottom: 1px solid var(--line); min-width: 0; }
+/* Os rótulos com o valor (Lista de compras, Última compra, Reposição) sem a linha entre eles; a linha fica entre as seções da ficha (.inews +
+   .inews) e entre as tarefas (uma lista de dados) */
+.tlist.clist { border-top: 0; margin-top: 8px; }
+.tlist.clist li { border-bottom: 0; padding: 4px 2px; }
+.tlist b { font-weight: 600; overflow-wrap: anywhere; }
+.tlist .ttx { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.tlist .ttx > span { color: var(--muted); font-size: 14px; }
+/* Os consertos do item (do ResolvIA): a garantia e o WhatsApp de quem consertou */
+.tlist .ttx > .con-gar { display: flex; align-items: center; gap: 6px; }
+.con-gar .ic { flex: none; }
+.tlist .ttx > .con-gar.vale { color: var(--ink); }
+.con-gar.vale .ic { color: var(--tag-text); }
+.consertos li { padding: 10px 2px; }
+.consertos li:last-child { border-bottom: 0; padding-bottom: 0; }
+.consertos .con-zap { flex: none; text-decoration: none; }
+@media (max-width: 599px) { .consertos li { flex-wrap: wrap; } .consertos .ttx, .consertos .con-zap { flex: 1 0 100%; } }
+.tlist .ttx > .fim { color: var(--danger); font-weight: 600; }
+.icarro > .merc-val { margin-top: 12px; }
+/* Consertar ou trocar?: o palpite, com o motivo, e os números que o app sabe, dois por linha */
+.cst-palp { display: grid; gap: 6px; padding: 14px; border-radius: 14px; background: var(--tag-soft); }
+.cst-palp[hidden] { display: none; }
+.cst-palp > * { margin: 0; }
+.cst-palp > .cst-t { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--tag-text); }
+.cst-palp > b { font: 700 22px/1.2 var(--font-c, inherit); color: var(--ink); }
+.cst-palp > .help { color: var(--ink-2); }
+[data-cst] .kpis { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-cst] .kpis > .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
+[data-cst] [data-slot="cst-novo"] > .btn { width: 100%; justify-content: center; }
+[data-cst] [data-slot="cst-novo"] > p { margin: 0 0 10px; }
+/* O ✓ que conclui (o círculo, como o do ResolvIA) e o nome que abre a janela da tarefa no ResolvIA */
+.tlist .tchk { flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 2px solid var(--line-2); background: none; color: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tlist .tchk .ic { width: 18px; height: 18px; stroke-width: 2.6; }
+.tlist .tchk:active { background: var(--tag); border-color: var(--tag); color: var(--tag-ink); }
+.tlist .tabre { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 4px 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; }
+.tlist button.tabre { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tlist .tabre > .ic { flex: none; color: var(--muted); }
+.news-of { margin: 0 0 4px; font-weight: 600; }
+.news { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.news li { display: grid; gap: 4px; padding: 14px 2px; border-bottom: 1px solid var(--line); min-width: 0; }
+.news-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.news-date { color: var(--muted); font-size: 13px; }
+.news b { font-weight: 600; line-height: 1.35; }
+.news p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.45; }
+.news a { justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); font-size: 14px; }
+.news-foot { margin: 14px 0 0; font-size: 13px; }
+.wq + div > .formerr { margin-top: 16px; }
+.phs .add {
+  aspect-ratio: 1; border-radius: var(--r); border: 1.5px dashed var(--line-2); background: transparent; color: var(--ink-2);
+  display: grid; place-items: center; align-content: center; gap: 6px; font-size: 13px; font-weight: 500; padding: 6px; text-align: center;
+}
+.drop { border-radius: var(--r-lg); transition: outline-color 0.15s; outline: 2px dashed transparent; outline-offset: 6px; }
+.drop.over { outline-color: var(--ink-2); }
+.aibox { display: grid; gap: 10px; padding: 14px; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--line); }
+/* Da grade das fotos para o quadro da IA, o mesmo vão de entre as fotos (10 px; era 6) */
+.field > .phs + .aibox { margin-top: 4px; }
+.aibox .aih { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.aibox .aih p { margin: 0; flex: 1; min-width: 180px; font-size: 14px; color: var(--muted); }
+.aibox .aih p b { color: var(--ink); font-weight: 600; }
+.formerr { padding: 11px 13px; border-radius: 12px; background: var(--danger-soft); border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent); color: var(--danger); font-size: 14px; font-weight: 600; }
+.unit-hint { font-size: 13px; color: var(--muted); margin: 0; }
+/* Vazio, o «por unidade» não guarda a linha embaixo dos Valores */
+.unit-hint:empty { display: none; }
+
+/* catalogar com IA */
+.cat-photo { position: relative; border-radius: var(--r-foto); overflow: hidden; background: var(--surface-2); }
+.cat-photo img { width: 100%; max-height: 360px; object-fit: contain; }
+.scan { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.scan::before {
+  content: ""; position: absolute; left: 0; right: 0; height: 34%; top: -34%;
+  background: linear-gradient(180deg, transparent, rgba(245, 196, 0, 0.18) 70%, rgba(245, 196, 0, 0.9) 99%, transparent);
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--tag) 18%, transparent) 70%, color-mix(in srgb, var(--tag) 90%, transparent) 99%, transparent);
+  animation: scan 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes scan { to { top: 100%; } }
+.ai-wait { display: grid; gap: 4px; text-align: center; padding: 18px 0 4px; }
+.ai-wait b { font: 600 20px/1.2 var(--font-c); }
+.ai-wait span { color: var(--muted); font-size: 14px; }
+.found { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.found li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.found li.off { background: var(--surface-2); }
+.found li.off .fbody { opacity: 0.62; }
+.found .nfce-ck { margin-top: 8px; } /* O círculo do Selecionar no lugar da caixinha do navegador */
+.found .fbody { display: grid; gap: 8px; min-width: 0; }
+.found .frow { display: grid; grid-template-columns: minmax(0, 1fr) 76px 120px; gap: 8px; }
+.found .frow2 { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.select.need { border-color: var(--warn-edge); background-color: var(--warn-soft); }
+.found .input, .found .select { height: 38px; font-size: 15px; }
+.found .money .input { font-size: 16px; padding-left: 34px; }
+.found .money::before { left: 10px; font-size: 14px; }
+.found .fdet { font-size: 14px; color: var(--muted); margin: 0; }
+.found .fflag { font-size: 13px; color: var(--ink-2); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.found .pill, .news .pill, .nrow .pill, .usa-l .pill { display: inline-block; max-width: 100%; min-height: 22px; padding: 3px 9px; border-radius: 11px; font-size: 12px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); }
+.found .pill.warn, .news .pill.warn, .nrow .pill.warn { background: var(--warn-soft); border-color: var(--warn-edge); color: var(--ink); }

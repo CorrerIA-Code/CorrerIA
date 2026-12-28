@@ -1,0 +1,82 @@
+// Os pontos das tarefas, que vão para a pontuação do CronologIA.
+import { ChavesDadas } from "../integrations/placar.js";
+import { abre } from "../shared/acesso.js";
+import { log } from "../shared/http.js";
+import { SHARE_DIR, store, ha, historico, placar } from "./context.js";
+import { recados } from "./alerts.js";
+
+const pad2 = (n) => String(n).padStart(2, "0");
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+};
+
+// the keys the completions gave, for an hour: undoing after midnight takes back the points of yesterday's key
+const chavesDadas = new ChavesDadas();
+
+/** Points to the CronologIA scoreboard (it listens to this event; Closed, it takes them when it opens: shared/recados.js). */
+export async function sendPoints(data) {
+  await ha.send({ type: "fire_event", event_type: "cronologia_pontos", event_data: recados.guardar("cronologia_pontos", { ...data, origem: "ResolvIA" }) });
+}
+
+/**
+ * What completing (done) or reopening a task means for the scoreboard, without doing it: {points: 0[, reason]} (nothing
+ * to give), {ask: true, points, participantes} (who did it?), {key, who, points, participantes, mirrored?} (to give) or
+ * {undo: key}. msg: {entity_id, uid, summary, done, quem?, userId?} (quem: a name of the scoreboard; userId: the user of
+ * Home Assistant, as in its usuarios). A wrong quem throws invalid_format.
+ */
+export function pointsPlan(msg) {
+  const uid = String(msg.uid).slice(0, 300).replace(/\|/g, "");
+  const wrong = () => Object.assign(new Error("Essa pessoa não está no placar."), { code: "invalid_format" });
+  // a maintenance or routine of the CronologIA: it marks it done itself; we only say who (or undo)
+  const esp = placar.doCronologia(msg.entity_id, msg.uid);
+  if (esp) {
+    const key = `espelho|${msg.entity_id}|${uid}`;
+    if (!msg.done) return { undo: key };
+    const pe = placar.read();
+    // Recompensas off here: the CronologIA still marks it done, with no one's points
+    if (!store.prefs.app.points_on || !esp.pontos || !pe || !pe.ativo) return { points: 0 };
+    const who = msg.quem ? placar.participant(String(msg.quem)) : pe.usuarios[msg.userId] || null;
+    if (msg.quem && !who) throw wrong();
+    if (!who) return { ask: true, points: esp.pontos, participantes: pe.participantes };
+    return { key, who, points: esp.pontos, participantes: pe.participantes, mirrored: true };
+  }
+  const n = store.prefs.app.points_on ? store.pointsFor(msg.entity_id, String(msg.summary || "")) : 0;
+  if (!n) return { points: 0 };
+  const key = `resolvia|${msg.entity_id}|${uid}|${today()}`;
+  if (!msg.done) return { undo: key };
+  const p = placar.read();
+  if (!p || !p.ativo) return { points: 0, reason: "placar" };
+  const who = msg.quem ? placar.participant(String(msg.quem)) : p.usuarios[msg.userId] || null;
+  if (msg.quem && !who) throw wrong();
+  if (!who) return { ask: true, points: n, participantes: p.participantes };
+  return { key, who, points: n, participantes: p.participantes };
+}
+
+/** Completing or reopening a task, for the scoreboard of the CronologIA (the screen and the CorrerIA): see pointsPlan. */
+export async function pointsDone(msg) {
+  const plan = pointsPlan(msg);
+  const tarefa = `${msg.entity_id}|${msg.uid}`;
+  if (plan.undo) {
+    // a chave que a conclusão deu (concluída às 23h50, desfeita às 00h10: a de hoje é outra)
+    const chave = chavesDadas.desfazer(tarefa, plan.undo);
+    await sendPoints({ acao: "desfazer", chave });
+    historico.desfez(msg.entity_id, String(msg.uid));
+    return { points: 0, key: chave };
+  }
+  if (!plan.who) return plan;
+  const { mirrored, ...out } = plan;
+  await sendPoints({ acao: "somar", chave: plan.key, quem: plan.who, pontos: plan.points, titulo: String(msg.summary || "Tarefa").slice(0, 120) });
+  chavesDadas.dar(tarefa, plan.key);
+  historico.quem(msg.entity_id, String(msg.uid), plan.who); // O mesmo quem do Extrato, no Concluídas por pessoa
+  log.info(`+${plan.points} para ${plan.who}: ${msg.summary}${mirrored ? " (CronologIA)" : ""}`);
+  return out;
+}
+
+/** Mais > Configurações > Integrações > Recompensas, and the points of each task. */
+export function pointsState(userId) {
+  const p = placar.read();
+  const view = placar.view(userId);
+  if (view && view.tela && !abre(SHARE_DIR, "cronologia", userId)) view.tela = ""; // O caminho, só para quem abre o CronologIA
+  return { on: !!store.prefs.app.points_on, points: store.points, placar: view, espelho: (p && p.espelho) || {} };
+}

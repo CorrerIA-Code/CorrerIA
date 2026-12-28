@@ -1,0 +1,35 @@
+# CorrerIA
+
+Os apps da casa num lugar só, para perguntar e pedir:
+
+- na **Conversa** da tela do CorrerIA;
+- no **WhatsApp**, num contato da casa: «quanto gastei com mercado este mês?», «lança 45 de mercado», «marca a tarefa do lixo como feita»;
+- em outras IAs, como um **conector MCP**.
+
+Cada app, com a opção **CorrerIA** ligada nele, diz o que dá para ler e mudar. A IA usa o que precisa. Funciona no Home Assistant ou sem ele, num site da casa com os 8 apps (veja **No site próprio**).
+
+## Primeiros passos
+
+Sem nenhuma IA ou sem nenhum app ligado, a **Conversa** mostra **Vamos começar**, com o passo que falta:
+
+1. **Uma IA**: uma do Home Assistant (Anthropic, Google Gemini, OpenAI, Ollama) ou a chave do Claude, do Gemini ou do ChatGPT, em **Configurações › Integrações**.
+2. **Os apps**: em cada um, nas Configurações, na aba Integrações, ligue **Usar com o CorrerIA**. Aqui, a aba **Integrações** mostra os ligados e os **Desligados**.
+3. **O WhatsApp e o conector MCP**, se quiser: precisam do CorrerIA na internet, com https.
+
+O que você desliga num app some do CorrerIA também: a IA não usa, a ronda pula a etapa, e o quadro dele fica apagado.
+
+**Vendeu um item?** Marque como vendido no InventarIA. O CorrerIA mostra lá o que era dele nos outros apps, para você escolher o que parar.
+
+### As telas
+
+O CorrerIA abre na **Conversa**. O **Mais** tem os **Gráficos**, as **Rondas**, os **Quadros**, o **Relatório**, o **O ano da casa**, as **Encomendas**, a **Alexa**, o **Programar**, o **Do celular**, as **Configurações** e o **Sobre**, conforme o que está ligado. As Configurações têm as abas **Integrações**, **WhatsApp**, **MCP**, **Dados**, **Aparência** e **Opções**.
+
+De início, a **Tela cheia**, o **YouTube** dela e as **Rondas** vêm desligados: cada um liga em **Configurações › Opções**. A chave **Usar IA**, em **Configurações › Integrações › IA**, vem ligada. Desligada, a Conversa mostra só o que já houve, o WhatsApp responde que a IA está desligada, o Resumo e as Rondas param, e somem a Memória da IA, o Falar e o Uso da IA. O conector MCP e a Tela cheia continuam.
+
+### Adicionar
+
+O **Adicionar**, no alto, abre a lista dos apps da casa. Passe o mouse num deles, ou toque nele no celular, e aparece o que dá para criar: um item, um compromisso, uma despesa, uma tarefa… O do próprio CorrerIA cria um **Quadro** ou uma **Ronda**. A janela que abre é a do app. Salvou, ela fecha e aparece «Salvo no InventarIA»; no **Adicionar e abrir outro**, fica aberta para o próximo.
+
+- O X, o **Voltar**, o **Esc** e o toque fora fecham; se você escreveu algo, o app pergunta antes. Fechada sem salvar, a janela volta para a lista.
+- Um app apagado diz o porquê: **Integração desligada**, **Atualize o app** ou **Abra pelo Home Assistant**.
+- Se o app não responder, a janela fecha e diz qual foi. No computador, as setas andam pela lista.

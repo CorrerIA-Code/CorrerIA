@@ -1,0 +1,174 @@
+/* Os quadros do Agora: a agenda, as capas e os voos. */
+
+/* O contorno só com o teclado (o data-foco="teclado" que o teclas.js põe no <html>), na cor do app, 2 px, com os cantos do próprio elemento; nas
+   linhas de lista, por dentro. Com o mouse e o dedo, e no foco que o app põe de volta depois de desenhar a tela (o voltarFoco), nada: o campo de
+   texto fica só com a borda dele. */
+.linha:focus-visible, .conv:focus-visible, .conv-abrir:focus-visible, .side-link:focus-visible, .side-item:focus-visible,
+.side-conv:focus-visible, .side-nova:focus-visible, .side-todas:focus-visible { outline-offset: -2px; }
+html:not([data-foco="teclado"]) :focus-visible,
+html:not([data-foco="teclado"]) :has(> input:focus-visible) { outline: none !important; }
+
+/* Entre dois blocos de uma tela, 18 px; a linha sem cartão (a do Abrir tudo sozinha) com 8 px em cima e embaixo. */
+.busca-linha, .busca-rapida { margin-bottom: 18px; }
+.busca-linha > .busca-rapida { margin-bottom: 0; }
+.abas-wrap { margin: 0 0 18px; }
+#app > .dobrar-linha, .ch-ronda-esc.tela > .dobrar-linha { margin: -10px 0 8px; }
+.ag-grade { margin-top: 0; }
+
+/* Embaixo do título, a linha de 6 px, com os cantos redondos, no cinza dos campos, na largura toda. Na Tela cheia, não. */
+body:not(.cheia) .cab { flex-wrap: wrap; }
+body:not(.cheia) .cab::after {
+  content: "";
+  flex: 0 0 100%;
+  height: 6px;
+  margin-top: 4px;
+  border-radius: 3px;
+  background: var(--line);
+}
+body:not(.cheia) .cab-sub .cab-tela { margin-bottom: 0; }
+body:not(.cheia) .cab-sub { margin-bottom: 18px; }
+/* No Sobre, o Meu GitHub a 18 px do último cartão (o botão é inline-flex, as margens somavam 32) */
+#app > .card + .sb-github { margin-top: 0; }
+
+/* O desenho próprio de cada quadro pronto (estilo proprio). O mesmo na Tela cheia (o painel da CronologIA). */
+.vis-hero { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 12px 14px;
+  border-radius: 14px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--text); font-weight: 600; }
+.vis-hero > span { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.vis-hero b { font: 700 24px/1.1 var(--font-d); color: var(--accent-text); text-align: right; font-variant-numeric: tabular-nums; }
+.vis-hero.so { margin: 0; }
+.vis-hero.so .ic-s { color: var(--accent-text); }
+/* O resumo sozinho que diz que está tudo bem (Tudo certo, todas acima de 20%), em verde */
+.vis-hero.so:not(.alerta) { background: color-mix(in srgb, var(--good) 14%, transparent); }
+.vis-hero.so:not(.alerta) b, .vis-hero.so:not(.alerta) .ic-s { color: var(--good); }
+.vis-hero.alerta { background: color-mix(in srgb, var(--danger) 14%, transparent); }
+.vis-hero.alerta b, .vis-hero.alerta .ic-s { color: var(--danger); }
+/* numeros: cada valor grande num quadrinho; o resumo na largura toda */
+.vis-num { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.vis-n { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 12px 14px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); }
+.vis-n.hero { grid-column: 1 / -1; background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: transparent; }
+.vis-n-t { display: flex; align-items: center; align-self: start; gap: 6px; min-width: 0; color: var(--text-2); font-size: 14px; }
+.vis-n-t .ic-s { flex: none; color: var(--accent-text); }
+.vis-n-t > span { overflow-wrap: anywhere; }
+/* o número cabe no quadrinho: a letra acompanha a largura dele (cqi) e, se ainda faltar lugar, desce no espaço */
+.vis-n-c { display: grid; align-content: start; gap: 4px; min-width: 0; container-type: inline-size; }
+/* Os quadrinhos da mesma linha dividem a linha do nome e a do número: um nome de duas linhas não desce só o número dele */
+@supports (grid-template-rows: subgrid) { .vis-n { grid-row: span 2; grid-template-rows: subgrid; } }
+.vis-n-g { font: 700 clamp(19px, calc(var(--k, 17) * 1cqi), 30px)/1.08 var(--font-d); font-variant-numeric: tabular-nums; overflow-wrap: break-word; text-wrap: balance; }
+.vis-n.hero .vis-n-g { font-size: clamp(24px, calc(var(--k, 11) * 1cqi), 40px); color: var(--accent-text); }
+.vis-n small { color: var(--text-2); font-size: 13.5px; overflow-wrap: anywhere; }
+.vis-n.atrasado .vis-n-g { color: var(--danger); }
+/* barras: o nome e o valor numa linha, a barra embaixo */
+.vis-bar { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.vis-bar li { display: grid; gap: 4px; min-width: 0; }
+.vis-b-l { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }
+.vis-b-l > span { overflow-wrap: anywhere; }
+.vis-b-l b { flex: none; font: 700 18px/1.1 var(--font-d); font-variant-numeric: tabular-nums; }
+.vis-bar small { color: var(--text-2); font-size: 13.5px; }
+.vis-b-t { position: relative; display: block; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--text) 8%, transparent); overflow: hidden; }
+.vis-b-t i { display: block; height: 100%; border-radius: 5px; background: var(--c, var(--accent)); }
+/* A marca de ontem (ref) */
+.vis-b-t u { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--text); opacity: .55; }
+.vis-bar li.atrasado .vis-b-l b { color: var(--danger); }
+/* estado: um ponto por aparelho, aceso na cor do app; em vermelho o que pede atenção */
+.vis-est { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.vis-est li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); }
+.vis-est li > span { display: grid; min-width: 0; }
+.vis-est li:only-child { grid-column: 1 / -1; }  /* Um só (a Campainha, o Aspirador) na largura toda */
+.vis-est b { font-weight: 600; overflow-wrap: anywhere; }
+.vis-est small { color: var(--text-2); font-size: 13px; overflow-wrap: anywhere; }
+.vis-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+.vis-est li.ok .vis-dot { background: #1f9d63; box-shadow: 0 0 0 4px color-mix(in srgb, #1f9d63 22%, transparent); }
+.vis-est li.alerta .vis-dot { background: var(--danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 22%, transparent); }
+.vis-est li.alerta small { color: var(--danger); }
+/* agenda: a hora à esquerda, a linha do dia com um ponto por compromisso */
+.vis-ag { list-style: none; margin: 0; padding: 0; }
+.vis-ag li { position: relative; display: grid; grid-template-columns: 76px 14px minmax(0, 1fr); column-gap: 10px; align-items: start; padding: 6px 0; }
+.vis-ag li::before { content: ""; position: absolute; left: 92px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+.vis-ag li:first-child::before { top: 14px; }
+.vis-ag li:last-child::before { bottom: calc(100% - 14px); }
+.vis-ag li:only-child::before { display: none; }
+.vis-ag-h { font: 700 16px/1.3 var(--font-d); color: var(--accent-text); text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.vis-ag-p { position: relative; z-index: 1; width: 12px; height: 12px; margin: 4px 1px 0; border-radius: 50%; background: var(--card); border: 3px solid var(--accent); }
+.vis-ag-t { display: grid; min-width: 0; }
+.vis-ag-t b { font-weight: 600; overflow-wrap: anywhere; }
+.vis-ag-t small { color: var(--text-2); font-size: 13.5px; }
+.vis-ag li.atrasado .vis-ag-p { border-color: var(--danger); background: var(--danger); }
+.vis-ag li.atrasado .vis-ag-h { color: var(--danger); }
+.vis-ag li.hoje .vis-ag-p { background: var(--accent); }
+/* lista: o ícone, o que fazer e, à direita, o valor; a faixa na cor do prazo */
+.vis-lst { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.vis-lst li { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 12px; border-radius: 12px; background: var(--card-2);
+  border: 1px solid var(--line); border-left: 4px solid var(--line-2); }
+.vis-lst li.atrasado { border-left-color: var(--danger); }
+.vis-lst li.hoje { border-left-color: var(--accent); }
+.vis-l-ic { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--accent) 17%, transparent); color: var(--accent-text); }
+.vis-lst li.atrasado .vis-l-ic { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
+.vis-l-t { flex: 1; display: grid; min-width: 0; }
+.vis-l-t b { font-weight: 600; overflow-wrap: anywhere; }
+.vis-l-t small { color: var(--text-2); font-size: 13.5px; overflow-wrap: anywhere; }
+.vis-lst li.atrasado .vis-l-t small { color: var(--danger); }
+.vis-l-v { flex: none; font: 700 17px/1.1 var(--font-d); font-variant-numeric: tabular-nums; }
+/* capas: a arte na cor do nome, com o ícone e as iniciais */
+.vis-capas { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
+.vis-capa { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.vis-capa-arte { position: relative; display: grid; place-items: center; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; color: #fff;
+  background: linear-gradient(150deg, var(--c), color-mix(in srgb, var(--c) 45%, #000)); }
+.vis-capa-arte .ic { position: absolute; top: 8px; left: 8px; width: 18px; height: 18px; opacity: .85; }
+.vis-capa-arte b { font: 700 34px/1 var(--font-d); letter-spacing: .02em; text-shadow: 0 1px 3px rgb(0 0 0 / .35); }
+.vis-capa-n { font-weight: 600; font-size: 14.5px; line-height: 1.25; overflow-wrap: anywhere; }
+.vis-capa small { color: var(--text-2); font-size: 13px; overflow-wrap: anywhere; }
+.vis-capa.hoje .vis-capa-arte { box-shadow: 0 0 0 3px var(--accent); }
+/* Próximo voo (cartão de embarque, AirLabs) */
+.vis-voo { display: grid; gap: 10px; }
+.vis-voo-pass { position: relative; display: grid; gap: 14px; padding: 16px; border-radius: 16px; overflow: hidden;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 12%, var(--card-2)), var(--card-2) 60%);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line)); }
+.vis-voo.alerta .vis-voo-pass { background: linear-gradient(155deg, color-mix(in srgb, var(--danger) 14%, var(--card-2)), var(--card-2) 62%);
+  border-color: color-mix(in srgb, var(--danger) 36%, var(--line)); }
+.vis-voo-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.vis-voo-cod { display: inline-flex; align-items: center; gap: 7px; font: 700 15px/1 var(--font-d); letter-spacing: .04em; color: var(--text); }
+.vis-voo-cod .ic-s { color: var(--accent-ink); }
+.vis-voo.alerta .vis-voo-cod .ic-s { color: var(--danger); }
+.vis-voo-nota { font: 600 12px/1 var(--font); font-style: normal; padding: 3px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text-2); }
+.vis-voo-st { font: 600 12px/1 var(--font); padding: 4px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-ink); }
+.vis-voo.hoje .vis-voo-st { background: color-mix(in srgb, #1f9d63 16%, transparent); color: #1a8a56; }
+.vis-voo.alerta .vis-voo-st { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
+.vis-voo-tempo { display: grid; gap: 2px; text-align: center; padding: 6px 0 2px; }
+.vis-voo-tempo small { font-size: 13px; font-weight: 600; color: var(--text-2); }
+.vis-voo-tempo b { font: 700 clamp(24px, 5vw, 34px)/1.08 var(--font-d); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.vis-voo.alerta .vis-voo-tempo b { color: var(--danger); }
+.vis-voo-rota { display: grid; grid-template-columns: minmax(0, 1fr) minmax(56px, 1.1fr) minmax(0, 1fr); align-items: center; gap: 10px; }
+.vis-voo-pt { display: grid; gap: 2px; min-width: 0; }
+.vis-voo-pt.dir { text-align: right; }
+.vis-voo-pt b { font: 700 26px/1 var(--font-d); letter-spacing: .04em; color: var(--text); }
+.vis-voo-pt span { font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+.vis-voo-pt small { font: 600 13px/1.2 var(--font-d); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.vis-voo-trilha { display: flex; align-items: center; gap: 6px; color: var(--accent-ink); }
+.vis-voo.alerta .vis-voo-trilha { color: var(--danger); }
+.vis-voo-trilha i { flex: 1; height: 0; border-top: 2px dashed color-mix(in srgb, currentColor 45%, transparent); }
+.vis-voo-av { width: 20px; height: 20px; flex: none; transform: rotate(45deg); }
+.vis-voo-aguarda { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 10px; border-radius: 10px;
+  background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text-2); font-size: 13px; text-align: center; }
+.vis-voo-perf { position: relative; margin: 2px -16px; border-top: 1.5px dashed color-mix(in srgb, var(--text) 16%, transparent); }
+.vis-voo-perf::before, .vis-voo-perf::after { content: ""; position: absolute; top: -8px; width: 15px; height: 15px; border-radius: 50%;
+  background: var(--card); border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line)); }
+.vis-voo-perf::before { left: -8px; }
+.vis-voo-perf::after { right: -8px; }
+.vis-voo-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; }
+.vis-voo-meta > div { display: grid; gap: 2px; min-width: 0; }
+.vis-voo-meta span { font-size: 13px; font-weight: 600; color: var(--text-2); }
+.vis-voo-meta b { font: 700 16px/1.15 var(--font-d); color: var(--text); font-variant-numeric: tabular-nums; }
+.vis-voo-meta > div.dest b { color: var(--accent-ink); }
+.vis-voo.alerta .vis-voo-meta > div.dest b { color: var(--danger); }
+.vis-voo-prox { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.vis-voo-prox li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); min-width: 0; }
+.vis-voo-prox .ic-s { color: var(--accent-ink); flex: none; }
+.vis-voo-prox li.atrasado .ic-s, .vis-voo-prox li.atrasado .vis-vp-f { color: var(--danger); }
+.vis-vp-t { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.vis-vp-t b { font-size: 14px; font-weight: 600; color: var(--text); }
+.vis-vp-t small { font-size: 12.5px; color: var(--text-2); overflow-wrap: anywhere; }
+.vis-vp-f { flex: none; font: 700 13.5px/1 var(--font-d); color: var(--accent-ink); font-variant-numeric: tabular-nums; }

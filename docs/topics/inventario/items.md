@@ -1,0 +1,67 @@
+## Itens e cômodos
+
+### Adicionar item
+
+O **Nome** vem primeiro. Os outros campos fecham num toque no título e mostram ao lado o que está escrito. O valor é o que você quiser registrar, somando todas as unidades.
+
+- **Fotos**: **Tirar foto**, **Escolher fotos**, uma das **Fotos do cômodo**, arrastar ou colar com Ctrl+V. A primeira é a capa.
+- **Digitalizar com IA** (num item novo, com uma foto): lê a primeira e preenche o nome, os detalhes, a categoria e o valor, com **Desfazer**. O que você já escreveu nos detalhes, na quantidade e no valor fica. Dá para dar uma dica à IA («é uma cafeteira Oster»).
+- **Garantia até** e **Comprei pela internet** (com **Controlar garantia** ligado): veja **Garantia**.
+- **Emprestado para** e **O que ele usa**: ao editar um item que já existe.
+- **Adicionar e abrir outro** deixa a janela aberta, limpa, no mesmo cômodo, zona e categoria. Vale também no Novo cômodo, na Nova categoria, no Catalogar e na janela que o CorrerIA abre.
+
+### Catalogar itens com IA
+
+Tire uma foto de uma prateleira ou de um canto da casa e toque em **Catalogar**: a IA lista os objetos com nome, categoria, quantidade e uma sugestão de valor. Você confere, ajusta e escolhe o que entra. O que parece já cadastrado e o que a IA não tem certeza vêm marcados.
+
+Dentro de um cômodo, os itens vão para ele. Fora, a IA reconhece o cômodo da foto; se não souber, você escolhe. **Guardar esta foto**, em **Opções**, põe a foto nas do cômodo.
+
+### Ficha do item
+
+Tocar num item mostra as fotos, o valor (e o de cada unidade), os detalhes, a origem, quem cadastrou e quando. Embaixo ficam **Editar**, **Duplicar**, **Mover** e **Apagar**. Em outro cômodo, o item ganha um código novo. Mover e Apagar têm **Desfazer**; o apagado também fica 30 dias nos **Apagados**.
+
+### Cômodos
+
+Em **Mais › Cômodos**, todos com foto, número de itens e valor. Segure a alça e arraste para mudar a ordem, que vale para o app todo. O lápis edita o nome, o código, a **Cor** e as fotos. A cor aparece ao lado do nome do cômodo, também nos outros apps. Se o cômodo mudou em outro aparelho, o app avisa ao salvar: **Carregar a versão atual** ou **Salvar a minha mesmo assim**.
+
+Dentro de um cômodo:
+
+- **Agrupar por**: **Zona**, **Categoria** ou **Nenhum**, cada grupo com o subtotal. O aparelho lembra.
+- **Selecionar**: marque vários e toque em **Alterar** (o cômodo, a categoria, a zona ou o **À venda**) ou em **Pôr à venda**.
+- Toque numa foto do cômodo para ver os itens dela, mudar a legenda, usar como capa, adicionar um item com ela, catalogar ou tirar.
+
+### Conferir um cômodo
+
+**Conferir**, no alto do cômodo, serve para ver se cada item continua no lugar. Em cada linha, toque em **Está aqui** ou em **Não achei**. As marcas ficam guardadas: dá para parar no celular e continuar no computador, e duas pessoas podem conferir ao mesmo tempo. Sem conexão, elas esperam no aparelho. Os emprestados ficam fora da conta.
+
+Se sobrar item sem marca, o **Terminar** pergunta o que vale para eles. No fim, o cômodo mostra **Conferido em** e a data, e cada item não achado tem **Achei**, **Mudar de lugar**, **Vendido** e **Apagar**.
+
+### Imprimir etiqueta
+
+Embaixo do nome do cômodo: um PDF com etiquetas para a porta, a estante ou a caixa do depósito, com o nome, o código e um QR Code. A câmera do celular abre o InventarIA com a lista do que há ali.
+
+- Com as zonas ligadas, escolha **O cômodo todo**, uma zona ou várias. O **Tamanho** é **Pequena** (6 × 4 cm, 21 por folha), **Média** (10 × 7 cm, 8 por folha) ou **Grande** (20 × 14 cm, 2 por folha). **Quantas** vai até 200 por vez. Ao imprimir, escolha o tamanho real (100%).
+- **O endereço no QR Code** é o do Home Assistant (**Configurações > Sistema > Rede**) ou o de por onde você abriu o app. A janela diz se ele abre em casa e fora ou só no Wi-Fi de casa. O QR Code não abre nada para quem é de fora: a pessoa precisa entrar no seu Home Assistant.
+- Mudou o nome da zona, imprima de novo: a etiqueta antiga passa a abrir o cômodo todo.
+
+### Buscar
+
+Por nome, marca, detalhe, código ou por quem está com o item, sem se preocupar com acentos. O aparelho lembra as escolhas.
+
+- **Filtros**: o **Tipo**, o cômodo e a categoria. Na tela **Itens**, o **Falta** acha os **Sem foto**, **Sem valor** e **Sem nota**. O Sem nota mostra os que não vieram de uma nota lida pelo app nem têm a nota nos anexos.
+- **Agrupar por**: **Cômodo**, **Categoria**, **Tipo** ou **Nenhum**. **Ordenar por**: **Mais relevantes**, **Maior valor**, **Menor valor**, **Nome, de A a Z**, **Mais recentes** ou **Código**.
+- Com um cômodo ou uma categoria escolhidos, o **+** já abre o item novo com eles.
+- **Selecionar › Alterar** muda o **Cômodo**, a **Categoria** e a **Zona** de vários de uma vez, cada um começando em **Manter**. Em outro cômodo, cada item ganha um código novo. Os bens ficam de fora.
+
+### Juntar
+
+Com 2 a 6 itens do mesmo tipo marcados no **Selecionar**, para o que foi cadastrado duas vezes e para unidades iguais. Em **Qual fica?**, o que tem mais informação já vem marcado. Ele recebe as fotos (até 12), os anexos (até 6) e o que tinha vazio. Em **Quantidade**:
+
+- **Somar**: a quantidade e o valor somam (duas cadeiras iguais).
+- **É o mesmo item**: ficam a quantidade e o valor do que fica.
+
+O que fica passa a responder pelos nomes dos outros: na busca, na **Nota fiscal**, nas compras do EconomIA, nas tarefas do ResolvIA e nas anotações do MemorIA. O **Desfazer** devolve tudo. Depois, os outros ficam 30 dias nos **Apagados**; trazer um de volta não tira do que ficou o que ele já recebeu.
+
+### Categorias
+
+Em **Mais › Categorias**: toque numa para mudar o **Nome** e a **Cor** ou apagar. Os itens de uma categoria apagada vão para Outros, que não pode ser apagada. **Eletrônicos**, **Utilidades** e **Veículos** são fixas, porque as pesquisas da IA usam: só a cor muda. Os consumíveis têm as categorias deles.

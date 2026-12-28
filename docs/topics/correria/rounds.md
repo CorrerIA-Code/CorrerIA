@@ -1,0 +1,65 @@
+## Rondas
+
+Uma ronda é um roteiro pronto que passa pelos apps, **uma pergunta de cada vez**, na Conversa e no **WhatsApp**. Ligue em **Configurações › Opções**. Comece por **Roteiros**, no alto da Conversa. **Mais › Rondas** tem todas, para editar.
+
+- Em cada assunto, o CorrerIA mostra o que já há no app e pergunta. Responda escrevendo ou falando; cada mudança espera o **Sim**. **Próxima** segue, **Voltar** repete a anterior, e o **X** sai. **Abrir no …** leva ao app, já no lugar.
+- Uma foto ou um PDF no meio é da etapa: na dos itens, o InventarIA cadastra.
+- Se o app reiniciar, a ronda continua de onde parou. A parada por mais de 12 horas sai sozinha.
+- Cada ronda só mostra as etapas dos apps ligados. Os cômodos vêm do InventarIA; sem ele, você escreve o nome. Se ele não responder na hora, valem os da última vez.
+- A etapa dos consumíveis pede o **Usar consumíveis** ligado no InventarIA. Sem o **Usar cômodos** no ResolvIA, a etapa das tarefas procura o cômodo no nome delas.
+
+**Pelo WhatsApp**: mande **ronda** e responda com o número ou o nome, ou mande direto **ronda da casa cozinha**. Cada etapa chega com os botões **Próxima** e **Sair da ronda**; **voltar** volta uma. Parada por duas horas, ela acaba. As feitas, aqui e lá, ficam em **Últimas rondas**, em **Mais › Configurações › Opções › Rondas**.
+
+### As rondas prontas
+
+Cada uma lê o que há nos apps e só pergunta o que dá para fazer: com nada para fazer, a pergunta não aparece.
+
+**Por cômodo**
+
+- **Ronda da casa**: as tarefas feitas e o que há de novo para arrumar (ResolvIA); a rotina que falta, muda ou sai e a manutenção (CronologIA); os itens novos, descartados, transferidos e sem foto e os consumíveis (InventarIA); o que falta do mercado, da farmácia e do pet shop (EconomIA); o que está ligado ou aberto. No fim, escolha o próximo cômodo: os em dia ficam verdes, com os dias desde a última ronda.
+
+**Do dia e da semana**
+
+- **Ronda do dia**, de manhã: o tempo, a temperatura dos cômodos, a agenda e os remédios de hoje, as tarefas, por onde começar, o que não vai acontecer hoje, o que sai no OdisseIA e o que não responde na casa.
+- **Ronda da noite**, antes de dormir: o que ficou ligado ou aberto, as luzes, as portas e as fechaduras, os remédios que faltam, as horas trabalhadas (com o Salário por hora do GerencIA), o que ficou sem marcar e os compromissos de amanhã.
+- **Ronda da semana**: as tarefas de hoje, dos próximos 7 dias e paradas, quem faz o quê, os serviços externos, a agenda, os aniversários, as manutenções, os remédios, o placar e o prêmio, os consumíveis que acabam na semana e as contas atrasadas.
+
+**Do mês**
+
+- **Ronda do mês**: os gastos, as contas, os recebimentos, os fixos, o saldo, as faturas do e-mail, os compromissos, as rotinas, as tarefas atrasadas e as paradas há mais de três meses, para apagar de uma vez, os itens que saíram, a reposição, os blocos parados e a Memória da IA.
+- **Revisão do mês**, para o começo do mês: a saúde da casa, o que piorou, o caixa dos próximos 14 dias, a renda comprometida, o cartão, o que mais subiu, as tarefas e as rotinas esquecidas, os remédios com atraso, o diário parado e o que acaba em 14 dias. Para o lembrete, ponha 30 dias.
+- **Ronda das finanças**: as faturas do e-mail para conferir, as contas atrasadas, os lançamentos e os recebimentos, as horas que faltam lançar, o saldo, a projeção, os benefícios, as milhas, as dicas de economia e as **assinaturas em uso**: cada uma com quantos títulos a casa quer ver nela no OdisseIA.
+- **Ronda do patrimônio**: os investimentos e os que vencem, as oportunidades, as milhas, os bens, os itens mais valiosos, sem valor e sem foto, as garantias vencendo, as novidades e os recursos dos equipamentos.
+
+**Das compras**
+
+- **Ronda de compras**, antes de sair: a lista, o que está na hora de repor, os consumíveis acabando, os amados, as ofertas, os cupons e a loja em que a lista sai mais em conta, com o carrinho simulado no site dela. Os odiados nunca entram.
+- **Ronda da chegada das compras**: o que foi comprado e quanto vai durar, o que veio fora da lista, os consumíveis e os itens para cadastrar e o gasto para lançar no GerencIA.
+
+**Outras**
+
+- **Ronda do lazer** (OdisseIA): os episódios vistos, o que vai sair, o que a casa quer ver e jogar, o que está em alta e as assinaturas em uso.
+- **Ronda das anotações** (MemorIA): os blocos, as últimas folhas, os horários, os lembretes de hoje e os blocos sem horário, sem categoria, parados há mais de 60 dias e arquivados.
+- **Ronda dos aparelhos**: o que ficou ligado ou aberto, o que gasta energia agora e gastou ontem, as luzes, a temperatura e a umidade, as portas e as fechaduras, as baterias com 20% ou menos, o que o Home Assistant não alcança, o aspirador, as atualizações pendentes e o último backup.
+- **Ronda da viagem**: o modo férias, as contas do período, os remédios para levar, as compras e a casa.
+
+### Criar e mudar rondas
+
+Em **Mais › Rondas**, cada uma tem o **Editar**, e o **Adicionar** cria a **Nova ronda**:
+
+- **Nome** e **Objetivo**: para que serve, numa frase.
+- **Etapas**: arraste para mudar a ordem; a lixeira tira. A **Pergunta** você pode reescrever, terminando com «?»; `{onde}` vira o cômodo.
+- **Quando perguntar** (numa ronda por cômodo): «Não perguntar no Quarto» ou «Só no Banheiro e na Cozinha». Embaixo aparece o que o app entendeu.
+- **Adicionar etapa**: as etapas prontas de cada app e da casa, por tema. A de um app desligado fica inativa, e some a do recurso desligado no app, como os remédios ou a garantia.
+- **Por cômodo**, em **Opções**.
+
+**Voltar ao original** desfaz as mudanças numa ronda do app. A que você criou tem a lixeira, **Apagar ronda**. Pela conversa também dá: «cria uma ronda da manhã com as tarefas de hoje», «tira a etapa da farmácia da ronda da casa». A IA mostra o que vai mudar e espera o **Sim**.
+
+O **Modo avançado**, em **Mais › Configurações › Opções › Rondas** (desligado de início), deixa escrever **O que a IA lê** e criar **etapas livres**, com qualquer leitura dos apps ligados. É onde a IA mais pode errar: uma instrução mal escrita faz ela ler a coisa errada ou inventar. Desligar não apaga o que foi escrito. Ele só existe aqui na tela.
+
+### Lembrar da ronda
+
+Cada ronda tem o **Lembrar desta ronda** (na da casa, **Lembrar de cada cômodo**), com o prazo: 15, 30 ou 45 dias, ou **Outro**, de 1 a 365. A da casa começa com 30 dias; as outras, sem. Os atrasados aparecem nos **Roteiros** e no sino do Home Assistant. Um cômodo que nunca teve ronda só conta depois da primeira.
+
+- **Pular esta vez**, no dia em que vence, recomeça o prazo sem a ronda ser feita. Numa ronda por cômodo, o botão pula só o cômodo. O histórico e o relatório não mudam.
+- **Avisar no celular**, em **Mais › Configurações › Opções › Rondas** (desligado de início): um aviso por dia, no **Horário**, para **Quem recebe**, só quando há algo atrasado. **Testar no meu celular** manda um exemplo.

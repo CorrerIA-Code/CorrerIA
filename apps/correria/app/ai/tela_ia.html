@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>CorrerIA</title>
+<style>
+  :root { color-scheme: light dark;
+    --texto: var(--color-text-primary, light-dark(#141413, #faf9f5)); --cinza: var(--color-text-secondary, light-dark(#3d3d3a, #c2c0b6));
+    --linha: var(--color-border-tertiary, light-dark(rgba(31,30,29,.15), rgba(222,220,209,.15)));
+    --borda: var(--color-border-primary, light-dark(rgba(31,30,29,.4), rgba(222,220,209,.4)));
+    --mal: var(--color-text-danger, light-dark(#7f2c28, #ee8884)); --foco: var(--color-ring-primary, light-dark(rgba(20,20,19,.7), rgba(250,249,245,.7))); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; color: var(--texto); font: 400 16px/1.4 var(--font-sans, system-ui, sans-serif); -webkit-text-size-adjust: 100%; }
+  #tela { padding: 12px 14px; }
+  header { display: flex; align-items: center; gap: 8px; }
+  header > div { flex: 1; min-width: 0; }
+  h1 { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 600; overflow-wrap: anywhere; }
+  #falta { color: var(--cinza); font-size: 15px; font-variant-numeric: tabular-nums; }
+  h2 { margin: 18px 0 2px; font-size: 14px; line-height: 1.3; font-weight: 500; color: var(--cinza); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li + li { border-top: 1px solid var(--linha); }
+  button { font: inherit; color: inherit; background: none; border: 0; margin: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: 8px; }
+  .item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 8px 0; text-align: left; }
+  .bola { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--borda); border-radius: 50%; }
+  .bola.sem { visibility: hidden; }
+  .bola svg { display: none; }
+  .feito .bola { background: #1a7f37; border-color: #1a7f37; color: #fff; }
+  .feito .bola svg { display: block; }
+  .diz { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .diz span, .diz small { display: block; }
+  .diz small { font-size: 14px; color: var(--cinza); }
+  .valor { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .feito .diz span, .feito .valor { text-decoration: line-through; color: var(--cinza); }
+  .atrasado:not(.feito) small, .erro { color: var(--mal); }
+  .erro { margin: 0 0 8px 38px; font-size: 14px; }
+  .mais { display: block; width: 100%; min-height: 50px; margin-top: 8px; border: 1.5px solid var(--borda); border-radius: 12px; font-size: 15px; font-weight: 500; }
+  #de-novo { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--cinza); }
+  .indo svg { animation: gira 1s linear infinite; }
+  .aviso { margin: 12px 0 0; font-size: 14px; color: var(--cinza); }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .indo svg { animation: none; } }
+</style>
+</head>
+<body>
+<main id="tela"><p class="aviso" role="status">Abrindo…</p></main>
+<script>
+(() => {
+  'use strict';
+  // o desenho dos ícones: Lucide (licença ISC)
+  const IC = { check: 'M20 6 9 17l-5-5', gira: 'M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5' };
+  const VELHO = 5 * 60 * 1000;  // uma conversa reaberta depois disso pede os dados de novo
+  const casa = document.getElementById('tela'), espera = new Map(), marcados = new Map(), abertos = new Set();
+  let prox = 1, d = null, pode = {}, indo = false, recado = '';
+
+  // ---- a conversa com o Claude: JSON-RPC pelo postMessage (ui/initialize, tools/call…)
+  const manda = m => parent.postMessage({ jsonrpc: '2.0', ...m }, '*');
+  const pede = (method, params) => new Promise((ok, nao) => { const id = prox++; espera.set(id, { ok, nao }); manda({ id, method, params }); });
+  const chama = async p => {
+    const r = await pede('tools/call', { name: p.nome, arguments: p.args });
+    if (r && r.isError) throw new Error(((r.content || []).find(c => c.type === 'text') || {}).text || 'Não deu certo. Tente de novo.');
+    return r;
+  };
+  addEventListener('message', ev => {
+    const m = ev.data;
+    if (ev.source !== parent || !m || m.jsonrpc !== '2.0') return;
+    if (!m.method) {
+      const e = espera.get(m.id);
+      espera.delete(m.id);
+      if (e) m.error ? e.nao(new Error(m.error.message || 'Não deu certo. Tente de novo.')) : e.ok(m.result);
+    } else if (m.method === 'ui/notifications/tool-result') chegou(m.params);
+    else if (m.method === 'ui/notifications/tool-cancelled') { if (!d) { recado = 'O pedido foi cancelado.'; pinta(); } }
+    else if (m.method === 'ui/notifications/host-context-changed') veste(m.params);
+    else if (m.id != null) manda(['ping', 'ui/resource-teardown'].includes(m.method) ? { id: m.id, result: {} } : { id: m.id, error: { code: -32601, message: 'Método desconhecido.' } });
+  });
+
+  function veste(c) {
+    if (!c) return;
+    const raiz = document.documentElement;
+    if (c.theme) raiz.style.colorScheme = c.theme;
+    for (const [k, v] of Object.entries((c.styles || {}).variables || {})) if (k.startsWith('--') && v) raiz.style.setProperty(k, v);
+    const s = c.safeAreaInsets;
+    if (s) casa.style.padding = `${12 + (s.top || 0)}px ${14 + (s.right || 0)}px ${12 + (s.bottom || 0)}px ${14 + (s.left || 0)}px`;
+  }
+
+  function chegou(r) {
+    const novo = r && r.structuredContent;
+    if (!novo || !Array.isArray(novo.grupos)) { recado = ((r && r.content || []).find(c => c.type === 'text') || {}).text || 'Não deu certo. Tente de novo.'; pinta(); return; }
+    d = novo;
+    recado = '';
+    pinta();
+    if (Date.now() - d.em > VELHO) deNovo();
+  }
+
+  async function deNovo() {
+    if (indo || !d) return;
+    indo = true;
+    pinta();
+    try { const r = await chama(d.refaz); indo = false; if (r.structuredContent) { r.structuredContent.em = Date.now(); chegou(r); return; } }
+    catch (e) { recado = e.message; }
+    indo = false;
+    pinta();
+  }
+
+  // ---- marcar e desmarcar: a tela muda na hora e volta se o app recusar
+  async function toca(i) {
+    const p = i.feito ? i.desliga : i.liga;
+    if (!p || i.indo) return;
+    i.indo = true; i.erro = ''; i.feito = !i.feito;
+    pinta();
+    try { await chama(p); conta(i); } catch (e) { i.feito = !i.feito; i.erro = e.message; }
+    i.indo = false;
+    pinta();
+  }
+
+  // a IA fica sabendo do que mudou aqui; cada recado troca o de antes, então vão todos
+  function conta(i) {
+    marcados.delete(i.nome);
+    marcados.set(i.nome, i.feito);
+    if (canal) canal.postMessage({ tela: d.refaz.nome, nome: i.nome, liga: JSON.stringify(i.liga), feito: i.feito });
+    if (!pode.updateModelContext) return;
+    const diz = q => [...marcados].filter(([, f]) => f === q).map(([n]) => n).join('; ');
+    const text = [`Na tela ${d.titulo}, a pessoa mudou.`, diz(true) && `Marcou: ${diz(true)}.`, diz(false) && `Desmarcou: ${diz(false)}.`].filter(Boolean).join(' ');
+    pede('ui/update-model-context', { content: [{ type: 'text', text }] }).catch(() => {});
+  }
+  // a mesma tela mais acima na conversa também muda
+  let canal = null;
+  try {
+    canal = new BroadcastChannel('correria-telas');
+    canal.onmessage = ({ data: m }) => {
+      if (!d || !m || m.tela !== d.refaz.nome) return;
+      for (const i of d.grupos.flatMap(g => g.itens)) if (JSON.stringify(i.liga) === m.liga && i.nome === m.nome) i.feito = m.feito;
+      pinta();
+    };
+  } catch (_) { canal = null; }
+
+  // ---- o desenho: tudo por textContent, porque os nomes vêm dos apps
+  const el = (tag, cls, ...filhos) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...filhos.filter(f => f != null && f !== '')); return e; };
+  function ic(qual) {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor', 'stroke-width': qual === 'check' ? 3 : 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, v);
+    p.setAttribute('d', IC[qual]);
+    s.append(p);
+    return s;
+  }
+  const reais = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+  function linha(i, bola) {
+    const marca = i.feito ? i.desliga : i.liga;
+    const e = el(marca || i.indo ? 'button' : 'div', `item${i.feito ? ' feito' : ''}${i.tom ? ' ' + i.tom : ''}`, bola ? el('span', i.info ? 'bola sem' : 'bola', ic('check')) : null,
+      el('span', 'diz', el('span', '', i.nome), i.detalhe ? el('small', '', i.detalhe) : null), i.valor_txt ? el('span', 'valor', i.valor_txt) : null);
+    if (marca || i.indo) {
+      Object.assign(e, { type: 'button', onclick: () => toca(i) });
+      e.setAttribute('role', 'checkbox');
+      e.setAttribute('aria-checked', String(!!i.feito));
+      e.dataset.k = JSON.stringify(i.liga || i.desliga);
+    }
+    return el('li', '', e, i.erro ? Object.assign(el('p', 'erro', i.erro), { role: 'alert' }) : null);
+  }
+
+  function resumo() {
+    const todos = d.grupos.flatMap(g => g.itens).filter(i => !i.info), falta = todos.filter(i => !i.feito);
+    if (!todos.length) return '';
+    return !falta.length ? d.conta.tudo : `${d.conta.falta} ${d.conta.valor ? reais(falta.reduce((s, i) => s + (i.valor || 0), 0)) : falta.length}`;
+  }
+
+  function pinta() {
+    const foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
+    if (!d) { casa.replaceChildren(Object.assign(el('p', 'aviso', recado || 'Abrindo…'), { role: 'status' })); return; }
+    const falta = el('div', '', resumo());
+    falta.id = 'falta';
+    const novo = Object.assign(el('button', indo ? 'indo' : '', ic('gira')), { type: 'button', id: 'de-novo', title: 'Atualizar', onclick: deNovo });
+    novo.setAttribute('aria-label', 'Atualizar');
+    novo.dataset.k = 'de-novo';
+    const corpo = d.grupos.flatMap(g => {
+      const todos = abertos.has(g.titulo) || g.itens.length <= g.mostra + 1, lista = todos ? g.itens : g.itens.slice(0, g.mostra), resto = g.itens.length - lista.length;
+      const bola = g.itens.some(i => i.liga || i.desliga);  // em Só ver ninguém tem o círculo, e os nomes ficam alinhados
+      return [el('h2', '', g.titulo), el('ul', '', ...lista.map(i => linha(i, bola))),
+        resto ? Object.assign(el('button', 'mais', `Mostrar os outros ${resto}`), { type: 'button', onclick: () => { abertos.add(g.titulo); pinta(); } }) : null];
+    });
+    const avisos = [...(d.avisos || []), recado].filter(Boolean).map(t => Object.assign(el('p', 'aviso', t), { role: 'status' }));
+    casa.replaceChildren(el('header', '', el('div', '', el('h1', '', d.titulo), falta), novo), ...corpo.filter(Boolean),
+      ...(d.grupos.length || !d.vazio ? [] : [el('p', 'aviso', d.vazio)]), ...avisos);
+    if (foco) { const f = [...casa.querySelectorAll('[data-k]')].find(x => x.dataset.k === foco); if (f) f.focus({ preventScroll: true }); }
+  }
+
+  // ---- a altura acompanha o que está na tela
+  let ultima = 0;
+  new ResizeObserver(() => {
+    const height = Math.ceil(casa.getBoundingClientRect().height);
+    if (height && height !== ultima) { ultima = height; manda({ method: 'ui/notifications/size-changed', params: { width: Math.ceil(document.documentElement.clientWidth), height } }); }
+  }).observe(casa);
+
+  pede('ui/initialize', { appInfo: { name: 'correria', version: '1' }, appCapabilities: { availableDisplayModes: ['inline'] }, protocolVersion: '2026-01-26' })
+    .then(r => { pode = (r && r.hostCapabilities) || {}; veste(r && r.hostContext); manda({ method: 'ui/notifications/initialized' }); })
+    .catch(e => { recado = e.message; pinta(); });
+})();
+</script>
+</body>
+</html>

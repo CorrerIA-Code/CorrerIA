@@ -1,0 +1,179 @@
+/* O estado da tela e o que se guarda no aparelho. */
+function fonteLink(u){ return /^https?:\/\//.test(u || '') ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">fonte</a>' : ''; }
+
+// ---------- vocabulário do perfil ----------
+var ROTULO_TAG = {bebe:'bebê e infantil', pet:'pet', alcool:'bebidas alcoólicas', geriatrico:'fraldas geriátricas', maquiagem:'maquiagem', medicamento:'medicamentos',
+  skincare:'cuidados com a pele', suplementos:'suplementos', cafe:'café', bucal:'higiene bucal', limpeza:'limpeza da casa', carnes:'carnes', alimentos:'alimentos', higiene:'higiene'};
+var INTERESSES = ['skincare', 'cafe', 'bucal', 'suplementos', 'limpeza', 'carnes'];
+var NUNCA = ['bebe', 'pet', 'alcool', 'medicamento', 'maquiagem', 'geriatrico'];
+var RESTR = [{id:'lactose', nome:'Sem lactose', tag:'lactose'}, {id:'gluten', nome:'Sem glúten', tag:'gluten'}, {id:'vegetariano', nome:'Vegetariano', tag:'carnes'}, {id:'acucar', nome:'Sem açúcar', tag:'acucar'}];
+var PETS = [{id:'cachorro', campo:'pCaes', um:'cachorro', varios:'cachorros'}, {id:'gato', campo:'pGatos', um:'gato', varios:'gatos'}, {id:'outros', campo:'pOutros', um:'outro pet', varios:'outros pets'}];
+function petsDe(v){
+  var o = {cachorro:0, gato:0, outros:0};
+  if (Array.isArray(v)) v.forEach(function(k){ if (k in o) o[k] = 1; });
+  else if (v && typeof v === 'object') Object.keys(o).forEach(function(k){ o[k] = n0(v[k], 0); });
+  return o;
+}
+function petsTotal(){ var p = estado.perfil.pets; return p.cachorro + p.gato + p.outros; }
+function descrevePets(p){
+  return PETS.filter(function(x){ return p[x.id] > 0; }).map(function(x){ return p[x.id] + ' ' + (p[x.id] > 1 ? x.varios : x.um); }).join(' e ');
+}
+var MKT = [{id:'ifood', nome:'iFood'}, {id:'rappi', nome:'Rappi'}, {id:'mercadolivre', nome:'Mercado Livre'}, {id:'amazon', nome:'Amazon'}, {id:'shopee', nome:'Shopee'}, {id:'magalu', nome:'Magalu'}, {id:'americanas', nome:'Americanas'}, {id:'casasbahia', nome:'Casas Bahia'}, {id:'aliexpress', nome:'AliExpress'},
+  {id:'carrefour', nome:'Carrefour'}, {id:'samsclub', nome:'Sam\'s Club'}];  // Desligados de início
+var ASS = [{id:'prime', nome:'Amazon Prime'}, {id:'melimais', nome:'Meli+'}, {id:'clubeifood', nome:'Clube iFood'}];
+var DIAS = [{id:'dom', n:'Dom'}, {id:'seg', n:'Seg'}, {id:'ter', n:'Ter'}, {id:'qua', n:'Qua'}, {id:'qui', n:'Qui'}, {id:'sex', n:'Sex'}, {id:'sab', n:'Sáb'}];
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+
+// ---------- estado ----------
+var D, estado, G = {}, LOJA = {}, GEMEA = {}, MODO = 'exemplo', exemplo = true, usuario = null;
+// a revisão completa: o id desta página aberta, no Salvar e na cor (X-Pagina); o servidor sabe que a revisão de antes foi
+// dela e só recusa (409) o Salvar com a revisão velha quando outro aparelho gravou no meio
+var PAGINA = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+var CAT, filtro = 'todas', menuAberto = null, termoAberto = null;
+var KEY = 'ofertas-bairro:v3', KEY_UI = 'ofertas-bairro:ui';
+var NENHUMA = '_nenhuma';  // no roteiro, os itens que não estão em lista pronta nenhuma (Listas prontas)
+var ICONES_LISTA = ['🛒', '🥦', '🥩', '🍞', '🥤', '☕', '🧴', '🧹', '💊', '🐾', '👶', '🎉'];  // O ícone de cada lista
+function lerLocal(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
+function gravarLocal(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+var ui = lerLocal(KEY_UI) || {};
+var VIEWS = ['lista', 'roteiro', 'ofertas', 'mais'];
+// A tela da lista e do que vale agora
+var TITULOS = {lista:'Agora', roteiro:'Roteiro', ofertas:'Ofertas', mais:'Mais'};
+// Mais é um menu: as telas (ui.maisTela; '' é o menu) e as abas de Configurações (ui.maisAba): a Casa é uma aba das Configurações, depois de
+// Integrações (como o WhatsApp e o MCP do CorrerIA); o Combustível virou a tela Combustíveis 1.122.0 e 1.151.0: os cartões dos Gráficos e do
+// Relatório, na ordem de sempre (o CARTOES do graficos.py; veja o abreOrdem)
+var CARTOES = {graficos:['pago_acima', 'economia', 'gasto', 'inflacao', 'reposicao', 'combustivel'], relatorio:['numeros', 'pago_acima', 'economia', 'gasto', 'inflacao', 'reposicao', 'combustivel', 'itens']};
+var MAIS_IDS = ['lojas', 'reposicao', 'combustivel', 'graficos', 'relatorio', 'config', 'sobre'];
+var MAIS_TELAS = {lojas:'Lojas', reposicao:'Reposição', combustivel:'Combustíveis', graficos:'Gráficos', relatorio:'Relatório', config:'Configurações', sobre:'Sobre'};
+var CONFIG_ABAS = ['integracoes', 'casa', 'dados', 'aparencia', 'opcoes'];
+// Até a 1.2, Mais era em abas (maisAba): Casa e Lojas viraram telas e o resto foi para Configurações. Quem abre o app
+// atualizado em Mais volta no mesmo lugar, já no caminho novo.
+if (!ui.menuMais){
+  var abaVelha = ui.maisAba;
+  if (ui.view === 'mais' && !ui.maisTela && abaVelha) ui.maisTela = abaVelha === 'lojas' ? abaVelha : 'config';
+  if (CONFIG_ABAS.indexOf(abaVelha) < 0) ui.maisAba = 'integracoes';
+  ui.menuMais = 1;
+}
+if (ui.maisTela === 'casa'){ ui.maisTela = 'config'; ui.maisAba = 'casa'; }  // Quem estava em Mais › Casa fica na aba Casa
+var hash = (location.hash || '').slice(1);
+if (hash === 'lojas' || ui.view === 'lojas'){ hash = ''; ui.view = 'mais'; ui.maisTela = 'lojas'; }  // Lojas fica em Mais › Lojas
+if (/^\/?(graficos|relatorio)$/.test(hash)){ ui.view = 'mais'; ui.maisTela = hash.replace('/', ''); hash = ''; }  // #/relatorio abre o Relatório
+if (VIEWS.indexOf(hash) >= 0) ui.view = hash;
+if (VIEWS.indexOf(ui.view) < 0) ui.view = 'lista';
+
+function indexa(){
+  G = {}; LOJA = {}; GEMEA = {};
+  D.categorias.forEach(function(c){
+    arr(c.redes).forEach(function(r){ G[r.id] = {nome:r.nome, curto:r.curto || r.nome, nota:r.nota, cat:c.id, singular:c.singular || c.nome}; });
+    arr(c.lojas).forEach(function(l){ LOJA[l.rede] = l; });
+  });
+  D.categorias.forEach(function(c){
+    arr(c.lojas).forEach(function(l){ if (G[l.rede]) GEMEA[c.id + '|' + chaveLoja(G[l.rede].nome)] = l.rede; });
+  });
+}
+function n0(v, d){ v = Number(v); return isFinite(v) && v >= 0 ? Math.min(Math.round(v), 20) : d; }
+// Os setores de cada item (Minha lista: onde comprar)
+var SETORES = {mercados:'Mercado', farmacias:'Farmácia', petshops:'Pet shop'};
+var COMB_TIPOS = [['gasolina', 'Gasolina'], ['gasolina aditivada', 'Gasolina aditivada'], ['etanol', 'Etanol'], ['diesel', 'Diesel'], ['diesel s10', 'Diesel S10'], ['gnv', 'GNV']];
+function normaliza(c){
+  c = c && typeof c === 'object' ? structuredClone(c) : {};
+  var p = c.perfil || {}, r = c.cotidiano || {}, l = c.lojas || {}, sy = c.sync || {}, on = c.online || null, ro = c.roteiro || {};
+  // as listas prontas (Compra semanal, Compra mensal…): {id, nome, padrao?}; sempre há uma lista padrão
+  var listas = arr(c.listas).filter(function(x){ return x && /^[a-z0-9-]{1,40}$/.test(String(x.id || '')) && String(x.nome || '').trim(); })
+    .map(function(x){
+      var l = {id:String(x.id), nome:corta(String(x.nome).trim(), 30), comprados:arr(x.comprados).filter(function(k){ return typeof k === 'string' && k; }).slice(0, 300)};
+      if (ICONES_LISTA.indexOf(x.icone) >= 0) l.icone = x.icone;  // O ícone da lista, um dos de ICONES_LISTA
+      if (x.padrao === true) l.padrao = true;
+      return l;
+    }).slice(0, 20), idsListas = {};
+  if (listas.length){
+    var padL = listas.filter(function(x){ return x.padrao === true; })[0] || listas[0];
+    listas.forEach(function(x){ if (x === padL) x.padrao = true; else delete x.padrao; });
+  }
+  listas.forEach(function(x){ idsListas[x.id] = true; });
+  var cats = arr(c.categorias).slice();
+  if (!on && cats.length && cats.indexOf('online') < 0) cats.push('online');  // quem já usava ganha a aba Online
+  on = on || {};
+  return {
+    rev: Number(c.rev) || 0,
+    sync: {ativo: !!sy.ativo && !!sy.entidade, entidade: String(sy.entidade || ''), enviar_novos: sy.enviar_novos !== false, enviar_acabando: sy.enviar_acabando !== false},
+    cep: c.cep || null,
+    raio_km: Number(c.raio_km) || 2,
+    categorias: cats.length ? cats : D.categorias.map(function(x){ return x.id; }),
+    // Com todas desmarcadas (a lista vazia), nenhuma; o Mercado Livre e a Amazon são só de quem não escolheu
+    online: {marketplaces: Array.isArray(on.marketplaces) ? on.marketplaces : ['mercadolivre', 'amazon'], assinaturas: arr(on.assinaturas), mercados_entrega: on.mercados_entrega !== false,
+      entrega_km: Number(on.entrega_km) || null, entrega_sim: arr(on.entrega_sim).filter(function(x){ return typeof x === 'string' && x; })},
+    lojas: {ignorar: arr(l.ignorar), manter: arr(l.manter), adicionar: arr(l.adicionar), folhetos: arr(l.folhetos).filter(function(f){ return f && f.nome; }).map(function(f){ return {nome:String(f.nome), categoria:f.categoria || 'mercados'}; })},
+    lista: arr(c.lista).map(function(i){ return typeof i === 'string' ? {produto:i, compras:[]} : {produto:String(i.produto || ''), compras:arr(i.compras), origem:i.origem === 'ha' ? 'ha' : undefined,
+      similares:i.similares ? true : undefined, ean:/^\d{8,14}$/.test(String(i.ean || '')) ? String(i.ean) : undefined, foto:/^[0-9a-f]{16}$/.test(String(i.foto || '')) ? String(i.foto) : undefined, qtd:qtdDe(i) > 1 ? qtdDe(i) : undefined, setor:SETORES[i.setor] ? i.setor : undefined,
+      desde:/^\d{4}-\d{2}-\d{2}T/.test(String(i.desde || '')) ? String(i.desde) : undefined,
+      listas:arr(i.listas).filter(function(id){ return idsListas[id]; }).length ? arr(i.listas).filter(function(id, k, a){ return idsListas[id] && a.indexOf(id) === k; }) : undefined,
+      escolha:i.escolha && i.escolha.rede ? {rede:String(i.escolha.rede), q:Number(i.escolha.q) || null, obs:corta(i.escolha.obs || '', 120), sim:i.escolha.sim ? true : undefined} : undefined}; }).filter(function(i){ return i.produto; }),
+    // itens que saíram da lista, com as compras, para voltar com um toque
+    historico: arr(c.historico).filter(function(i){ return i && i.produto; }).map(function(i){ return {produto:corta(i.produto, 120), compras:arr(i.compras).filter(function(d){ return /^\d{4}-\d{2}-\d{2}$/.test(d); }), saiu:String(i.saiu || ''), ean:/^\d{8,14}$/.test(String(i.ean || '')) ? String(i.ean) : undefined, foto:/^[0-9a-f]{16}$/.test(String(i.foto || '')) ? String(i.foto) : undefined, similares:i.similares === true ? true : undefined, setor:SETORES[i.setor] ? i.setor : undefined}; }).slice(-300),
+    perfil: {adultos:n0(p.adultos, 1), criancas:n0(p.criancas, 0), bebes:n0(p.bebes, 0), pets:petsDe(p.pets), restricoes:arr(p.restricoes), interesses:arr(p.interesses), nunca:arr(p.nunca),
+      nunca_produtos:arr(p.nunca_produtos).map(function(t){ return corta(String(t).trim(), 40); }).filter(function(t){ return norm(t); }).slice(0, 100)},
+    cotidiano: {mercado:arr(r.mercado), farmacia:arr(r.farmacia), avisar:r.avisar || 'vespera', estoque:ESTOQUE_ID.some(function(p){ return p.id === r.estoque; }) || outroEstoque(r.estoque) ? r.estoque : 'normal'},
+    ia: {conversa:String((c.ia || {}).conversa || ''), busca:String((c.ia || {}).busca || ''), fotos:String((c.ia || {}).fotos || ''), voz:String((c.ia || {}).voz || '')},
+    clubes: arr(c.clubes),
+    // Os combustíveis que aparecem (vazio: todos), as chaves do anp.PRODUTOS
+    combustiveis: arr(c.combustiveis).filter(function(k, i, a){ return COMB_TIPOS.some(function(t){ return t[0] === k; }) && a.indexOf(k) === i; }),
+    // Os Postos de combustível ligam no Onde (de início, ligados), com a distância dele; o preço buscado sozinho a cada comb_cada dias
+    postos: c.postos !== false,
+    comb_cada: diasCada(c.comb_cada),
+    // O Encontrar lojas a cada e o Procurar os benefícios a cada (dias; 0: Nunca), com o Avisar no celular e o Quem recebe
+    lojas_cada: diasCada(c.lojas_cada), lojas_aviso: c.lojas_aviso === true, lojas_para: pessoasDe(c.lojas_para),
+    ben_cada: diasCada(c.ben_cada), ben_aviso: c.ben_aviso === true, ben_para: pessoasDe(c.ben_para),
+    baixou_aviso: c.baixou_aviso === true, baixou_para: pessoasDe(c.baixou_para),  // O Item da lista baixou de preço
+    // 1.70.0 (a ideia combinada: os descontos fixos por loja): {rede: {pct de 0,5 a 50, como?}}, o cartão da loja ou o cashback
+    descontos: (function(d){ var o = {}; Object.keys(d && typeof d === 'object' ? d : {}).forEach(function(id){ var x = d[id] || {}, n = Math.round(Number(x.pct) * 10) / 10; if (n >= 0.5 && n <= 50) o[id] = {pct:n, como:corta(String(x.como || '').trim(), 40)}; }); return o; })(c.descontos),
+    cupons_meus: arr(c.cupons_meus).filter(function(k){ return k && k.beneficio && k.rede; }),
+    roteiro: {paradas:Math.min(4, Math.max(1, Math.round(Number(ro.paradas)) || 2)), escopo:ro.escopo === 'acabando' ? 'acabando' : 'tudo',
+      // O Pedir online e o Incluir o que acabou no InventarIA saíram da Preparação; o online entra sempre que o Online está no Onde, e o que acabou
+      // no InventarIA vai pelo Agora 1.70.0 (a ideia combinada: o custo do deslocamento): o carro, desligado de início; o litro vazio usa a média da
+      // ANP 1.109.0: o carro saiu do Roteiro; o guardado fica
+      carro:(function(k){ k = k && typeof k === 'object' ? k : {}; var km = Number(k.km_l), li = Number(k.litro); return {ligado:k.ligado === true, km_l:km >= 3 && km <= 40 ? km : 10, combustivel:['gasolina', 'etanol', 'diesel'].indexOf(k.combustivel) >= 0 ? k.combustivel : 'gasolina', litro:li >= 1 && li <= 20 ? li : null}; })(ro.carro),
+      listas:arr(ro.listas).filter(function(id, k, a){ return (idsListas[id] || id === NENHUMA) && a.indexOf(id) === k; }).filter(function(_, k, a){ return a.length === 1; })},  // uma lista; vazio: a da Minha lista, ou a primeira
+    listas: listas,
+    ocultas: arr(c.ocultas),
+    // a cor do app, da casa toda: null até a casa ter uma (a primeira vez adota a do aparelho)
+    cor: typeof c.cor === 'string' ? c.cor : null,
+    cor_dia: typeof c.cor_dia === 'boolean' ? c.cor_dia : null,
+    usar_ia: c.usar_ia !== false,
+    sensores: c.sensores === true,
+    correria: c.correria === true,
+    opcoes: {itens_sem_preco:(c.opcoes || {}).itens_sem_preco !== false, encartes_auto:(c.opcoes || {}).encartes_auto !== false, lojas_diretas:(c.opcoes || {}).lojas_diretas !== false, folhetos:(c.opcoes || {}).folhetos !== false,
+      listas:(c.opcoes || {}).listas === true, backup_auto:(c.opcoes || {}).backup_auto === false ? false : undefined},  // O Criar backup sozinho: só o desligado fica guardado
+    // Reposição: o que comprar de novo de tempos em tempos ({id, nome, cada, unidade: dia|semana|mes, desde: o dia em que o tempo começou a contar,
+    // origem?: cronologia|inventario}) e as chaves de Opções (repor), desligadas de início
+    reposicao: arr(c.reposicao).filter(function(x){ return x && String(x.nome || '').trim(); }).map(function(x, i){
+      var n = Math.round(Number(x.cada));
+      var r = {id:/^[a-z0-9]{4,20}$/.test(String(x.id || '')) ? String(x.id) : 'r' + i + Date.now().toString(36), nome:corta(String(x.nome).trim(), 120),
+        cada:n >= 1 && n <= 365 ? n : 30, unidade:x.unidade === 'semana' || x.unidade === 'mes' ? x.unidade : 'dia',
+        desde:/^\d{4}-\d{2}-\d{2}$/.test(String(x.desde || '')) ? String(x.desde) : hojeSP()};
+      if (x.origem === 'cronologia' || x.origem === 'inventario') r.origem = x.origem;
+      if (x.origem === 'inventario' && /^[A-Za-z0-9_-]{1,64}$/.test(String(x.foto || ''))) r.foto = String(x.foto);  // O id do consumível
+      return r;
+    }).slice(0, 200),
+    repor: {cronologia:(c.repor || {}).cronologia === true, inventario:(c.repor || {}).inventario === true, memoria:(c.repor || {}).memoria === true, sair:(c.repor || {}).sair === true,
+      limite:(c.repor || {}).limite === true, limite_cat:String((c.repor || {}).limite_cat || '').slice(0, 60),
+      casa:(c.repor || {}).casa === true, alergia:(c.repor || {}).alergia === true, generico:(c.repor || {}).generico === true, fotos:(c.repor || {}).fotos === true},
+    // A escolha do Comparar pelo sentido (gravada pelo servidor, em Integrações) vai junto no Salvar (só Pelo CorrerIA ou desligado; a chave própria
+    // saiu)
+    sentido: ['correria', 'desligado'].indexOf(c.sentido) >= 0 ? c.sentido : undefined,
+    preco_bom: ['correria', 'desligado'].indexOf(c.preco_bom) >= 0 ? c.preco_bom : undefined,
+    // Mais › Gráficos › Ordem dos cartões (só os cartões que existem; a ordem vazia é a de sempre); A do Relatório
+    graficos_ordem: soCartoes('graficos', c.graficos_ordem), graficos_ocultos: soCartoes('graficos', c.graficos_ocultos),
+    relatorio_ordem: soCartoes('relatorio', c.relatorio_ordem), relatorio_ocultos: soCartoes('relatorio', c.relatorio_ocultos)
+  };
+}
+
+// ---------- salvar ----------
+var toastT;
+// Opções › Atalho no celular: só dentro do Home Assistant (o servidor diz o caminho do painel); em http não há área de
+// transferência, então o Copiar deixa o texto selecionado para tocar e segurar
+function pintaAtalho(c){
+  var sec = document.getElementById('opAtalho'), inp = document.getElementById('opAtalhoC');
+  if (!sec || !inp) return;
+  sec.hidden = !c; inp.value = c || '';
+}

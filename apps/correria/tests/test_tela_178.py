@@ -1,0 +1,78 @@
+"""CorrerIA na tela: o «É golpe?» na Conversa, com a mensagem colada e com o print. O servidor é o de verdade; a leitura do print, a IA e o registro
+dos sites são falsos. Marcas, sites e pessoas inventados; CORRERIA_PRINTS=<pasta> guarda as fotos."""
+import unittest
+from datetime import date
+from unittest import mock
+
+from tests.test_golpe import CPF, G, HOJE, MARCAS, TAXADA, criado, pix
+from tests.test_tela_166 import Tela166
+from tests.test_tela_172 import TELAS, CasaEmDia
+from tests.test_tela_estados import S
+
+COLAR = """async () => { const c = document.createElement('canvas'); c.width = 60; c.height = 90; const x = c.getContext('2d'); x.fillStyle = '#ddd'; x.fillRect(0, 0, 60, 90);
+    const png = await new Promise(r => c.toBlob(r, 'image/png')), dt = new DataTransfer(); dt.items.add(new File([png], 'print.png', { type: 'image/png' }));
+    document.querySelector('#ch-txt').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }"""
+
+
+class EGolpe(Tela166):
+    foto, cabe = CasaEmDia.foto, CasaEmDia.cabe
+
+    def setUp(self):
+        super().setUp()
+        for d in (S.GOLPE_PEDE, S.GOLPE_FOTO):
+            d.clear()
+        self.lido = f"{TAXADA}\nOu pague com o Pix {CPF}"
+        conferir = G.conferir
+        for alvo, nome, valor in ((G, "MARCAS", MARCAS), (S, "ia_dos_emails", lambda *a: {"segredo": "", "pressa": "será devolvida em 24 horas"}), (S, "ler_arquivo_ia", lambda fotos, pergunta: self.lido),
+                                  (G, "conferir", lambda t, **k: conferir(t, criado, HOJE, **k)), (G, "date", mock.Mock(today=lambda: HOJE, fromisoformat=date.fromisoformat))):
+            p = mock.patch.object(alvo, nome, valor)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def nova(self, larg, alt, tema):
+        self.abrir(largura=larg, altura=alt, antes=lambda pg: self.trocar(
+            "**/api/estado", lambda e: e.update(apps=[{"app": "gerencia", "nome": "GerencIA", "assunto": "finanças", "ferramentas": True, "anexos": ["image/jpeg", "application/pdf"]}]), pg))
+        self.pg.emulate_media(color_scheme=tema)
+
+    def respondeu(self, n):
+        self.pg.wait_for_function("n => document.querySelectorAll('.ch-msg.ia .ch-bolha:not(.ch-pensando)').length === n && !document.querySelector('.ch-pensando')", arg=n)
+        return self.pg.locator(".ch-msg.ia .ch-bolha").last.inner_text()
+
+    def test_a_mensagem_e_o_print(self):
+        for larg, alt, tema in TELAS:
+            with self.subTest(largura=larg):
+                self.nova(larg, alt, tema)
+                self.pg.evaluate("() => fetch('api/conversa/nova', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })")
+                self.pg.reload()
+                self.pg.wait_for_selector(".ch-sug .chip")
+                chip = self.pg.locator('.ch-sug .chip[data-v="É golpe?"]')
+                self.assertEqual(chip.count(), 1, "a pergunta pronta")
+                chip.click()
+                self.assertIn(G.PEDE, self.respondeu(1))
+                self.pg.fill("#ch-txt", f"{TAXADA}\n{pix()}")
+                self.pg.click("#ch-pri")
+                r = self.respondeu(2)
+                self.assertIn("5 sinais de golpe", r)
+                self.assertIn("tem 9 dias: foi criado em 17/12/2026", r)
+                self.assertIn("não prova nada", r)
+                self.assertEqual(self.pg.locator(".ch-msg.ia .ch-bolha a").count(), 0, "nenhum link para tocar na resposta")
+                self.assertGreaterEqual(self.pg.locator(".ch-msg.ia .ch-bolha").last.locator("li").count(), 7, "um sinal por linha")
+                self.cabe()
+                self.foto(f"178-mensagem-{larg}")
+                self.pg.evaluate(COLAR)
+                self.pg.wait_for_selector(".ch-prev")
+                self.pg.fill("#ch-txt", "é golpe?")
+                self.pg.click("#ch-pri")
+                r = self.respondeu(3)
+                self.assertIn("Li o endereço no print", r)
+                self.assertIn("A chave do Pix é um CPF", r)
+                self.cabe()
+                self.foto(f"178-print-{larg}")
+
+
+for _n in [n for n in dir(Tela166) if n.startswith("test_")]:  # só o preparo dela; os testes rodam lá
+    setattr(EGolpe, _n, None)
+del Tela166
+
+if __name__ == "__main__":
+    unittest.main()

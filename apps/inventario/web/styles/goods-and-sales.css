@@ -1,0 +1,268 @@
+/* Os bens, as vendas e os odiados. */
+/* pela largura do Resumo (no computador ele divide a linha com a etiqueta): estreito, o nome um pouco menor e com menos margem, em
+   duas linhas se precisar, em vez de cortar («Itens da casa» cortava no GitHub, com a fonte de lá) */
+@container resumo (max-width: 400px) { a.tipo { padding-inline: 10px; } a.tipo b { font-size: 13px; white-space: normal; overflow-wrap: anywhere; } }
+@container resumo (max-width: 330px) { .tipos { column-gap: 6px; } a.tipo { padding: 12px 8px; } a.tipo .ts { font-size: 12px; } a.tipo .tv { font-size: 13px; } }
+@container resumo (max-width: 280px) { a.tipo { padding-inline: 5px; } a.tipo b { font-size: 12px; } } /* «Consumíveis» sem partir no meio */
+/* Compras no EconomIA, na ficha do consumível: as linhas como as tarefas e os botões lado a lado, do mesmo tamanho */
+.cbtns { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.cbtns:empty { display: none; }
+.cbtns .btn { width: 100%; white-space: normal; }
+/* A caixa Em qual lista? a 12 px dos botões, o mesmo vão da lista para os botões; dentro, um campo (o título a 7 px das escolhas) com as listas em
+   botões do padrão, duas por linha, na largura toda */
+.clistas { margin-top: 12px; }
+.clistas > .field { gap: 7px; }
+.clistas-b { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.clistas-b > .btn { width: 100%; min-width: 0; white-space: normal; }
+.clistas-b:not(.sc-linha) > .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* O consumível que já passou do Dura até */
+.irow .iv .ate.fim, .props dd.fim { color: var(--danger, #e5484d); font-weight: 600; }
+
+/* Mais › Categorias como no OdisseIA (e nos outros apps): uma linha por categoria, com o ícone na cor dela */
+.catlist { display: grid; margin: 4px -4px 0; }
+.catrow { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 4px; border: 0; border-bottom: 1px solid var(--line);
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.catrow:last-child { border-bottom: 0; }
+.catrow .mb { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.catrow b { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.catrow .mb span { color: var(--muted); font-size: 14px; }
+.catrow > .ic { color: var(--muted); flex: none; }
+.catrow.nova b { color: var(--a-text); }
+.cat-tile { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px;
+  background: color-mix(in srgb, var(--a) 20%, transparent); color: var(--a-text); }
+.cat-tile .ic { width: 21px; height: 21px; }
+.catrow.nova .cat-tile { background: none; border: 1.5px dashed var(--line-2, var(--line)); color: var(--a-text); }
+.cat-dot { flex: none; display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--a); box-shadow: inset 0 0 0 1px var(--a-edge); }
+.chip > .cat-dot, .pick-grid .pk > .cat-dot, .quem-p > .cat-dot { width: 10px; height: 10px; }
+/* O pontinho na cor do cômodo, antes do nome, na barra lateral, no Agora, em Cômodos e no alto do cômodo */
+.chip > .cat-dot, .side-room .rn > .cat-dot, .rrow .rn > .cat-dot { margin-right: 6px; vertical-align: -1px; }
+.rhead-name > .cat-dot { margin-left: 8px; vertical-align: middle; }
+.irow .z > .cat-dot { width: 9px; height: 9px; margin-right: 5px; vertical-align: 0; }
+h2 > .cnt, .sec-h h2 .cnt { margin-left: 6px; color: var(--muted); font-weight: 500; font-size: .8em; }
+.cn-cores { margin: 2px -4px 0; }
+:root[data-theme="dark"] .cat-tile, :root[data-theme="dark"] .catrow.nova b { color: var(--a); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cat-tile, :root:not([data-theme="light"]) .catrow.nova b { color: var(--a); } }
+/* Consumíveis › Agrupar por Vencimento: o que já acabou, em vermelho */
+.zone.acabou .zone-ic { background: var(--danger-soft); color: var(--danger); }
+:root[data-theme="dark"] .zone.acabou .zone-ic { background: color-mix(in srgb, var(--danger) 18%, transparent); }
+
+/* Vendas. Na ficha, o bloco Venda (os botões lado a lado, do mesmo tamanho); na linha, a etiqueta À venda; em Mais › Vendas, os Vendidos recolhidos
+   no fim */
+:is(.ivenda, .iarq, .iemp, .icar) .venda-l { margin: 8px 0 0; color: var(--muted); }
+:is(.ivenda, .iarq, .iemp, .icar) .venda-l b { color: var(--ink); overflow-wrap: anywhere; }
+:is(.ivenda, .iarq, .iemp, .icar) .venda-b { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+:is(.ivenda, .iarq, .iemp, .icar) .venda-b .btn { min-width: 0; padding-inline: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 420px) { .ivenda .venda-b:has(> :nth-child(3)) { grid-template-columns: 1fr 1fr; } .ivenda .venda-b:has(> :nth-child(3)) > :first-child { grid-column: 1 / -1; } }
+/* O Amei e o Odiei. Na ficha (Vocês gostaram?), como a Venda; os dois botões, o marcado na cor dele; na linha, o coração cheio quando amado e a
+   etiqueta (a do Odiei sempre; a do Amei onde a linha não tem o coração) */
+.igosto .venda-l { margin: 10px 0 0; color: var(--muted); }
+.igosto .venda-l b { color: var(--ink); }
+.igosto .venda-b { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.igosto .venda-b .btn { min-width: 0; padding-inline: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.igosto .inews-h .ic, .gosto-b.amei .ic { color: var(--amei); }
+.gosto-b.amei[aria-pressed="true"] { background: var(--amei-soft); border-color: var(--amei); color: var(--ink); }
+.gosto-b.amei[aria-pressed="true"] .ic, .ia-b.ia-amei.on .ic, .gosto-tag.amei .ic { fill: currentColor; color: var(--amei); }
+.gosto-b.odiei[aria-pressed="true"] { background: var(--danger-soft); border-color: var(--danger); color: var(--ink); }
+.gosto-b.odiei[aria-pressed="true"] .ic { color: var(--danger); }
+.ia-b.ia-amei.on { background: var(--amei-soft); border-color: var(--amei); }
+.irow .gosto-tag { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.irow .gosto-tag .ic { width: 13px; height: 13px; }
+.irow .gosto-tag.amei { color: var(--ink); background: var(--amei-soft); }
+.irow .gosto-tag.odiei { color: var(--danger); background: var(--danger-soft); }
+.irow .gosto-por-l { font-size: 14px; line-height: 1.3; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.irow .arq-tag { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); }
+.gosto-nome { margin: 0; font-weight: 600; color: var(--ink); }
+.sb-gosto { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: var(--r); background: var(--amei-soft); color: var(--ink); font-size: 15px; line-height: 1.35; }
+.sb-gosto .ic { margin-top: 2px; color: var(--amei); fill: currentColor; }
+.sb-gosto.odiei { background: var(--danger-soft); }
+.sb-gosto.odiei .ic { color: var(--danger); fill: none; }
+/* As marcas e os produtos odiados (Mais › Amados e odiados › Odiados): o ícone no quadrado em vermelho claro, o nome e, embaixo, o porquê; a lixeira
+   em vermelho. Os amados com o ícone na cor do Amei; o cartão vazio só com a frase, com o respiro do cartão fechado até a borda de baixo; a linha de
+   um consumível com a mesma lixeira no fim */
+.ilist > li.od-li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 10px 6px 10px 0; border-bottom: 1px solid var(--line); }
+.od-li .od-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--danger-soft); color: var(--danger); }
+.od-li .od-b { min-width: 0; }
+.od-li .od-n { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.od-li .od-m { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.btn.icon.od-tirar { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+.od-li:has([data-lista="amados"]) .od-ic { background: var(--amei-soft); color: var(--amei); }
+.ilist > li.gosto-li > .iacts { margin-left: 4px; }
+.od-li > .iacts { margin: 0; }
+@media (max-width: 360px) { /* no celular estreito, o lápis e a lixeira embaixo: ao lado, cortavam o nome */
+  .ilist > li.od-li { grid-template-columns: auto minmax(0, 1fr); row-gap: 8px; }
+  .od-li > .iacts { grid-column: 1 / -1; }
+  .ilist > li.ia-li.gosto-li { flex-wrap: wrap; padding-right: 2px; }
+  .ilist > li.ia-li.gosto-li > .irow { flex: 1 0 100%; padding-bottom: 0; }
+  .ilist > li.ia-li.gosto-li > .iacts { margin: 0 0 10px auto; }
+}
+.chip .amei-ic { color: var(--amei); fill: currentColor; margin-right: 2px; }
+.irow .venda-tag { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--tag-text); background: var(--tag-soft); }
+/* IN-R04: Emprestado: a etiqueta «com Beto» na linha (um nome comprido termina em «…»; o cômodo ou o detalhe que não cabe ao lado dela desce) e, no
+   Editar, o Desde 18 px embaixo do nome */
+.irow .meta:has(> .emp-tag) { flex-wrap: wrap; row-gap: 4px; }
+.irow .emp-tag ~ .z { flex: 1 1 80px; }
+.irow .emp-tag { flex: 0 1 auto; min-width: 0; max-width: 100%; display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--ink-2); background: var(--surface-2); }
+.irow .emp-tag .ic { flex: none; width: 13px; height: 13px; }
+.irow .emp-tag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emp-dia { margin-top: 10px; }
+/* IN-P01: a Garantia do cartão, na ficha: o bilhete e os três arquivos lado a lado */
+.icar > .help { margin: 4px 0 0; }
+.car-bil { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--danger-soft); color: var(--danger); }
+.car-bil > .ic { flex: none; margin-top: 4px; }
+.car-bil.ok { background: var(--tag-soft); color: var(--tag-text); }
+.car-docs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.car-docs > .btn { min-width: 0; padding-inline: 6px; justify-content: center; }
+.vendas .vendas-nada { margin: 12px 2px; }
+.vendas .vendidos { margin-top: 18px; }
+/* O que era do item nos outros apps, na janela Vendido e no Parar o resto: o círculo, o nome inteiro e o que é */
+.ficou-l .irow.selr, .nota-l .irow { grid-template-columns: 26px minmax(0, 1fr); min-height: 56px; }
+.ilist:is(.ficou-l, .nota-l) > li > .irow .meta .z { display: block; white-space: normal; }
+.nota-l .irow > .ic { color: var(--tag-text); }
+.nota-l .meta { flex-direction: column; align-items: flex-start; gap: 2px; }
+.nota-l .z { overflow-wrap: anywhere; }
+[data-slot="nota"] > .help:first-child { margin-top: 0; }
+.ficou-l + .nao-veio { margin-top: 12px; }
+.vendas .vend-soma { margin: 8px 2px 0; color: var(--muted); font-size: 14px; }
+.vendas .vend-l { list-style: none; margin: 8px 0 0; padding: 0; }
+.vendas .vend { padding: 12px 2px; border-top: 1px solid var(--line); }
+.vendas .vend:first-child { border-top: 0; }
+.vendas .vend-t { display: grid; gap: 2px; min-width: 0; }
+.vendas .vend-t b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vendas .vend-t span { color: var(--muted); font-size: 14px; }
+.vendas .vend-b { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.vendas .vend-b .btn { min-width: 0; padding-inline: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* PADROES.md, «Apagar sempre em vermelho»: o Apagar de uma frase da Memória da IA */
+.btn.icon[data-act="mem-del"] { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+
+/* A Nova categoria e o Novo cômodo são o botão com contorno no fim da lista, como a Nova lista do ResolvIA */
+.nova-fim { display: flex; margin-top: 12px; }
+.nova-fim .btn { flex: 1; }
+/* O campo no alto da lista, com a lupa dentro e o X que limpa */
+.busca-rapida { position: relative; display: flex; align-items: center; margin: 0 0 14px; }
+.busca-rapida > .ic { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.busca-rapida .input { flex: 1; min-width: 0; padding-left: 42px; padding-right: 46px; }
+.busca-rapida .input::-webkit-search-cancel-button { display: none; }
+/* A dica da tecla «/» no Procurar: só no computador, com o campo vazio e sem o cursor nele */
+.busca-rapida kbd { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); border-radius: 5px; pointer-events: none; }
+.busca-rapida input:focus ~ kbd, .busca-rapida input:not(:placeholder-shown) ~ kbd { display: none; }
+.busca-rapida .busca-x { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border: 0; border-radius: 50%; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.busca-rapida .busca-x[hidden], .busca-nada[hidden], #mp section.panel[hidden], .mem-lista > li[hidden] { display: none !important; }
+/* Nada com o que a pessoa procurou, ou o que não carregou: a frase e, embaixo, o botão de contorno, na largura toda (no computador, 280 px) */
+.busca-nada, .nao-veio { display: grid; gap: 8px; margin: 0 0 18px; }
+.busca-nada { color: var(--muted); }
+.busca-nada > p, .nao-veio > p { grid-column: 1 / -1; margin: 0 0 4px; }
+@media (min-width: 700px) { .busca-nada, .nao-veio { grid-template-columns: repeat(auto-fill, minmax(0, 280px)); } }
+:is(.panel, .dlg-b, .sub-box, li) .nao-veio { margin-bottom: 0; }
+.busca-nada:not([hidden]) + ul { display: none; }
+#results > .busca-nada { margin-top: 14px; }
+#zones > .busca-nada { margin-top: 8px; }
+.mem-campo + .sec-acao + .busca-rapida { margin-top: 14px; }
+.more-anchor + .busca-rapida, .more-anchor + .busca-linha { margin-top: 14px; }
+/* A busca que abre a tela, o mesmo vão */
+.mscreen > .busca-rapida:first-child, .mscreen > .busca-linha:first-child { margin-top: 14px; }
+/* E a linha do Abrir tudo das Pesquisas da IA, acima das abas, com o vão da busca de uma tela */
+.mscreen.pesq > .dobrar-linha:first-child { margin: 14px 0 4px; } /* O mesmo vão do campo do Buscar */
+
+/* No computador, o foco do teclado aparece nas escolhas e nos botões das janelas */
+dialog button:focus-visible, dialog [role="radio"]:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
+/* A Conversa na lateral direita, da altura da tela */
+@media (min-width: 1000px) {
+  dialog.modal.chat { width: 440px !important; max-width: 440px !important; height: 100dvh !important; max-height: 100dvh !important; margin: 0 0 0 auto !important; inset: 0 0 0 auto; border-radius: 0 !important; border: 0; border-left: 1px solid var(--line); }
+  dialog.modal.chat::backdrop { background: rgba(0, 0, 0, .12); backdrop-filter: none; }
+}
+
+/* PADROES.md: o Abrir tudo e o Fechar tudo (o dobrartudo.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
+/* PADROES.md: sem a busca ao lado, o Abrir tudo e o Fechar tudo no fim de uma linha fina; escondido o botão, a linha some junto */
+.dobrar-linha { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+.dobrar-linha::before { content: ""; flex: 1; height: 1px; background: var(--line); }
+.dobrar-linha:has(> .dobrar-tudo[hidden]) { display: none; }
+/* Nas janelas, no alto (o dobrartudo.js põe), mantendo a linha fina à esquerda do botão */
+.dlg-b > .dobrar-linha.dt-janela { margin: -6px 0 10px; }
+/* O Abrir tudo e o Fechar tudo no cabeçalho, antes do X, sem a linha fina; numa tela estreita, só o ícone */
+.dlg-h > .dobrar-tudo.dt-cab { flex: none; margin-left: auto; }
+@media (max-width: 420px) { .dlg-h > .dobrar-tudo.dt-cab .dt-l { display: none; } }
+@media (max-width: 340px) { .dlg-h h2 { font-size: 20px; } } /* «Alterar 2 consumíveis» inteiro em 320 px */
+.dobrar-tudo { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 2px; border: 0; background: none; color: var(--tag-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dobrar-tudo[hidden] { display: none; }
+/* PADROES.md: o Abrir tudo e o Fechar tudo na linha da busca, à direita */
+.busca-linha { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+.busca-linha > .busca-rapida, .busca-linha > form { flex: 1; min-width: 0; }
+.busca-linha > .dobrar-tudo { flex: none; }
+
+/* O contorno só com o teclado (o data-foco="teclado" que o teclas.js põe no <html>), na cor do app, 2 px, com os cantos do próprio elemento; nas
+   linhas de uma lista, por dentro. Com o mouse e o dedo, e no foco que o app põe de volta depois de desenhar a tela (o restoreFocus), nada: o campo
+   de texto fica só com a borda dele. */
+.irow:focus-visible, .rrow:focus-visible, .menu-row:focus-visible, .catrow:focus-visible, .ab-row:focus-visible, .zone-h:focus-visible,
+.nav a:focus-visible, .side-room:focus-visible, .viewer .vlist a:focus-visible { outline-offset: -2px; }
+html:not([data-foco="teclado"]) :focus-visible,
+html:not([data-foco="teclado"]) .switch input:focus-visible + .track,
+html:not([data-foco="teclado"]) .chip:has(input:focus-visible),
+html:not([data-foco="teclado"]) .sw:has(input:focus-visible),
+html:not([data-foco="teclado"]) .chat-ed-row:has(.chat-ed-txt:focus-visible) { outline: none !important; }
+/* Os botões da linha ficam fora do link (o toque no nome abre a ficha), à direita; a linha fina passa para o <li> */
+.ilist > li.ia-li { display: flex; align-items: center; column-gap: 8px; border-bottom: 1px solid var(--line); padding-right: 6px; }
+.ilist > li.ia-li > .irow { flex: 1 1 150px; min-width: 0; border-bottom: 0; }
+.sec > .ilist > li.ia-li:last-child { border-bottom: 0; }
+.iacts { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: none; margin: 6px 0 6px auto; }
+.ia-b { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; min-width: 40px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+  white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.ia-b .ic { width: 18px; height: 18px; flex: none; }
+.ia-b.so-ic { width: 40px; padding: 0; }
+.ia-b.so-ic .ia-t { display: none; }
+/* o Dura até e, à direita dele, o − e o + lado a lado (o texto encostado no −, à direita, e a mesma largura em todas as linhas: os botões ficam
+   alinhados) */
+.iacts.durs { gap: 4px; }
+.iacts.durs:not(.grande) .iv { justify-items: end; text-align: right; }
+.iacts.durs .ia-b, .ia-b.ia-compra { color: var(--tag-text); border-color: color-mix(in srgb, var(--tag) 45%, var(--line-2)); }
+.iacts.durs .iv-btn, .dur-li > .iv-btn { display: inline-flex; align-items: center; justify-content: center; padding: 4px 6px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.iacts.durs .iv-btn:active, .dur-li > .iv-btn:active { background: var(--tag-soft); }
+.iacts .iv, .dur-li > .iv-btn > .iv { display: grid; gap: 4px; justify-items: center; text-align: center; min-width: 96px; }
+.iacts .iv .val, .dur-li > .iv-btn .val { font: 600 18px/1.05 var(--font-c); white-space: nowrap; }
+.iacts .iv .qty, .dur-li > .iv-btn .qty { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.iacts .iv .ate.fim, .dur-li > .iv-btn .ate.fim { color: var(--danger, #e5484d); font-weight: 600; }
+/* A data da linha (o .iv-btn, que abre a Duração) sublinhada, na cor dela; o quanto dura, embaixo, não */
+.dur-li > .iv-btn .val { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+/* A data do consumível no amarelo (escuro no tema claro, para ler) até o domingo e no azul até o fim do mês */
+.iv .ate.semana, .props dd.semana { color: var(--acaba-semana); font-weight: 600; }
+.iv .ate.mes, .props dd.mes { color: var(--acaba-mes); font-weight: 600; }
+.ia-b.ia-dmenu { display: none; }
+/* A linha do consumível com duração é uma grade, e o link (a foto, o nome e o código) e a data (o .iv-btn) dividem as linhas dela (subgrid): a data
+   na linha do nome e o quanto dura na linha do código. As linhas 1 e 4 sobram em volta (o texto no meio da foto); os botões à direita ou, estreita,
+   na linha 5 */
+.ilist > li.ia-li.dur-li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: 1fr auto auto 1fr auto; column-gap: 0; row-gap: 0; align-items: center; }
+.ilist > li.ia-li.dur-li > .irow { grid-column: 1; grid-row: 1 / 5; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: subgrid; row-gap: 0; align-self: stretch; }
+.ilist > li.ia-li.dur-li > .irow > .thumb { grid-row: 1 / 5; align-self: center; }
+.ilist > li.ia-li.dur-li > .irow > .ib { grid-row: 2 / 4; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; row-gap: 0; align-self: stretch; }
+.ilist > li.ia-li.dur-li > .irow .nm, .ilist > li.ia-li.dur-li > .iv-btn .val { align-self: baseline; margin-bottom: 4px; }
+.ilist > li.ia-li.dur-li > .irow .meta, .ilist > li.ia-li.dur-li > .iv-btn .qty { align-self: baseline; }
+.ilist > li.ia-li.dur-li > .iv-btn { grid-column: 2; grid-row: 1 / 5; display: grid; grid-template-rows: subgrid; row-gap: 0; align-self: stretch; padding: 0 6px; border-radius: 10px; }
+.ilist > li.ia-li.dur-li > .iv-btn > .iv { grid-row: 2 / 4; grid-template-rows: subgrid; row-gap: 0; justify-items: end; text-align: right; min-width: 0; }
+/* Em toda largura, a data sozinha à direita na linha do nome, o quanto dura na do código e os botões embaixo, na linha 5 da grade, à direita */
+.ilist > li.ia-li.dur-li > .iacts { grid-column: 1 / -1; grid-row: 5; margin: 0; padding: 0 2px 10px; justify-content: flex-end; flex-wrap: wrap; gap: 2px 6px; }
+.iacts.durs > .ia-comprei { margin-left: 8px; } /* O − e o + à parte, e o Comprei hoje começa os outros */
+.ia-b.ia-compra.na-lista { background: var(--tag-soft); border-color: var(--tag); }
+/* Em tela pequena, a linha do consumível quebra em 2: em cima a foto, o nome inteiro e a etiqueta; embaixo a data, o −, o +, o substituir e o
+   carrinho */
+@media (max-width: 680px) {
+  .ilist > li.ia-li:has(.iacts.durs) { flex-wrap: wrap; padding-right: 0; }
+  .ilist > li.ia-li:has(.iacts.durs) .irow { flex: 1 0 100%; min-height: 0; padding-bottom: 6px; }
+  .ilist > li.ia-li:has(.iacts.durs) .iacts.durs {
+    flex: 1 0 100%; margin: 0; padding: 0 2px 10px; justify-content: flex-end; flex-wrap: wrap; gap: 2px 6px;
+  }
+  .ilist > li.ia-li:has(.iacts.durs) .iacts.durs .ia-b { width: 38px; min-width: 38px; height: 38px; }
+  /* O −, o + e os outros botões à direita; A data e o quanto dura na linha do nome e na do código (o .dur-li), os botões embaixo, na linha 5 da
+     grade */
+  .ilist > li.ia-li.dur-li > .iacts { grid-column: 1 / -1; grid-row: 5; margin: 0; }
+  .ilist > li.ia-li:has(.iacts.durs) .iacts.durs.sem-dur { justify-content: flex-end; }
+}
+@media (min-width: 381px) and (max-width: 400px) { /* Com o carrinho são sete botões, numa linha só */
+  .ilist > li.ia-li:has(.iacts.durs > .ia-comprei ~ .ia-compra) .iacts.durs { gap: 2px 5px; }
+}
+@media (max-width: 380px) {
+  .ilist > li.ia-li:has(.iacts.durs) .iacts.durs { gap: 4px; }
+  .ilist > li.ia-li:has(.iacts.durs) .iacts.durs .ia-b { width: 34px; min-width: 34px; height: 34px; }
+  /* Com o carrinho do EconomIA, os botões não cabem todos numa linha em 320 px: o lápis sai (a ficha, no toque na linha, tem o Editar) */
+  .ilist > li.ia-li > .iacts.durs:has(> .ia-compra) > .ia-edit { display: none; }
+}

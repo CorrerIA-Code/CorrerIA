@@ -1,0 +1,58 @@
+{
+ "resolvia-panel.js": [
+  "frontend/src/core/resolvia-panel.js",
+  "frontend/src/components/folds.js",
+  "frontend/src/core/lists.js",
+  "frontend/src/core/navigation.js",
+  "frontend/src/screens/report.js",
+  "frontend/src/screens/add.js",
+  "frontend/src/components/camera.js",
+  "frontend/src/screens/edit-item.js",
+  "frontend/src/screens/edit-list.js",
+  "frontend/src/components/shell.js",
+  "frontend/src/screens/lists.js",
+  "frontend/src/screens/list.js",
+  "frontend/src/screens/selection.js",
+  "frontend/src/screens/search.js",
+  "frontend/src/screens/settings.js",
+  "frontend/src/screens/settings-ai.js",
+  "frontend/src/core/keys.js"
+ ],
+ "styles.js": [
+  "frontend/src/styles/theme.js",
+  "frontend/src/styles/lists.js",
+  "frontend/src/styles/list-detail.js",
+  "frontend/src/styles/items.js",
+  "frontend/src/styles/edit-item.js",
+  "frontend/src/styles/import.js",
+  "frontend/src/styles/settings.js",
+  "frontend/src/styles/wide-screens.js",
+  "frontend/src/styles/details.js"
+ ],
+ "server.js": [
+  "rootfs/app/server.js",
+  "rootfs/app/services/lists.js",
+  "rootfs/app/services/suggest-run.js",
+  "rootfs/app/services/points.js",
+  "rootfs/app/services/house.js",
+  "rootfs/app/services/snapshots.js",
+  "rootfs/app/services/copies.js",
+  "rootfs/app/services/alerts.js",
+  "rootfs/app/integrations/presence.js",
+  "rootfs/app/routes/ai.js",
+  "rootfs/app/routes/settings.js",
+  "rootfs/app/routes/data.js",
+  "rootfs/app/routes/photos.js",
+  "rootfs/app/routes/items.js",
+  "rootfs/app/routes/tasks.js",
+  "rootfs/app/routes/session.js",
+  "rootfs/app/routes/report.js",
+  "rootfs/app/routes/tools.js",
+  "rootfs/app/routes/http.js",
+  "rootfs/app/services/context.js"
+ ],
+ "context.js": [
+  "rootfs/app/services/context.js",
+  "rootfs/app/services/wiring.js"
+ ]
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- As cores do site (site/app/www/site.css) -->
+<resources>
+    <color name="marca">#FFB547</color>
+    <color name="acao">#1A7F37</color>
+    <color name="fundo">#111111</color>
+    <color name="cartao">#1C1C1C</color>
+    <color name="linha">#2F2F30</color>
+    <color name="borda">#48494B</color>
+    <color name="texto">#EEF2F6</color>
+    <color name="texto2">#B6BFCB</color>
+    <color name="fraco">#8A94A2</color>
+    <color name="marca_texto">#FFB547</color>
+    <color name="perigo">#FF7A6B</color>
+</resources>

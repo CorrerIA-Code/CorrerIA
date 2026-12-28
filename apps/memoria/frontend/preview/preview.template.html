@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>MemorIA · prévia</title>
+    <style>
+      html,
+      body,
+      #app {
+        margin: 0;
+        height: 100%;
+      }
+      body {
+        background: var(--ha-bg-dark, #111111);
+        overflow: hidden;
+      }
+      @media (prefers-color-scheme: light) {
+        :root:not([data-theme="dark"]) body {
+          background: var(--ha-bg-light, #fafafa);
+        }
+      }
+      :root[data-theme="light"] body {
+        background: var(--ha-bg-light, #fafafa);
+      }
+      /* 1.70.2 (o PADROES.md, «Rolagem fina»): no computador, a rolagem fina também no documento (as caixas de
+         seleção abrem aqui, fora do app); no celular, a do aparelho */
+      @media (hover: hover) and (pointer: fine) {
+        *::-webkit-scrollbar { width: 10px; height: 10px; }
+        *::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; }
+        *::-webkit-scrollbar-thumb { background: color-mix(in srgb, currentColor 22%, transparent); border: 3px solid transparent; border-radius: 99px; background-clip: padding-box; }
+        *::-webkit-scrollbar-button { display: none; }
+        @supports not selector(::-webkit-scrollbar) {
+          * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 25%, transparent) transparent; }
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>/*BUNDLE*/</script>
+  </body>
+</html>

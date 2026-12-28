@@ -1,0 +1,132 @@
+"""As Configurações em cada estado que o servidor pode mandar: as contas com erro, os limites, as lojas, o Uso da IA, O que sai e Quem
+abre este app. Cada caso muda o que o /api/estado (ou a rota do cartão) disse e confere o que se lê. Uma casa inventada."""
+import unittest
+
+from tests import test_tela as T
+from tests.apoio import S
+from tests.tela_cob import Telas
+
+
+def loja(j, nome, **campos):
+    j["ajustes"]["loja_" + nome] = True
+    next(x for x in j["lojas"]["lojas"] if x["id"] == nome).update(dict({"ligada": True, "conectada": True, "conta": "ana_joga", "em": "2026-11-20T10:00", "jogos": 12}, **campos))
+
+
+@unittest.skipIf(T.sync_playwright is None, "sem o playwright")
+class Integracoes(Telas):
+    def casa(self):
+        self.filme, = self.por(("filme", 101, "quero"),)
+
+    def test_as_contas(self):
+        """O TMDB, o Movie of the Night e o Google Books: com erro, funcionando, e o que cada um tem a dizer."""
+        saidas = {"chave": True, "fim": "••••zzzz", "erro": "", "lida": True}
+        gb = {"chave": True, "fim": "••••gggg", "erro": ""}
+
+        def livros(cota):
+            def f(j):
+                j["ajustes"]["tipos"]["livro"] = True
+                j["gb"] = dict(gb, cota=cota)
+            return f
+        casos = [
+            (lambda j: j["tmdb"].update(erro="O TMDB não aceitou a chave."), "#tmdb .status.erro", "O TMDB não aceitou a chave."),
+            (lambda j: j["igdb"].update(erro="A Twitch não aceitou a conta."), "#igdb .status.erro", "A Twitch não aceitou a conta."),
+            (lambda j: j.update(saidas=dict(saidas, erro="A chave venceu.")), "#saidas .status.erro", "A chave venceu."),
+            (lambda j: j.update(saidas=saidas), "#saidas", "Chave ••••zzzz · funcionando Marque os streamings da casa em Opções."),
+            (lambda j: (j.update(saidas=dict(saidas, lida=False)), j["ajustes"]["servicos"].update(Netflix=True)), "#saidas", "vendo o que sai…"),
+            (lambda j: (j.update(saidas=saidas), j["ajustes"]["servicos"].update(Netflix=True)), "#saidas", "nada da lista vai sair neste mês"),
+            (livros({"usadas": 120, "limite": 1000}), "#gb .api-cota:not(.aviso):not(.erro)", "120 de 1.000 buscas restam 880"),
+            (livros({"usadas": 750, "limite": 1000, "restam": 250}), "#gb .api-cota.aviso", "750 de 1.000 buscas restam 250"),
+            (livros({"usadas": 1000, "limite": 1000}), "#gb .api-cota.erro", "1.000 de 1.000 buscas restam 0"),
+        ]
+        for i, (muda, sel, texto) in enumerate(casos):
+            with self.subTest(texto):
+                self.config("integracoes", muda)
+                self.ve(sel, texto)
+
+    def test_as_lojas_e_os_precos(self):
+        def precos(j):
+            loja(j, "steam", fim="", desejos=0)
+            loja(j, "epic", erro="A Epic pediu para entrar de novo.")
+            loja(j, "gog", atualizando=True)
+            j["ajustes"]["precos"] = True
+        self.troca["precos"] = {"precos": True, "jogos": {}, "alvos": [], "ultima": {"at": "2026-11-23T10:00", "jogos": 3, "promo": 0}, "erro": "", "ativo": False, "fonte": "itad", "gratis": {"itens": []}}
+        self.config("integracoes", precos)
+        self.ve("#loja-steam", "Conectada como ana_joga 12 jogos, lidos ")
+        self.ve("#loja-epic .status.erro", "A Epic pediu para entrar de novo.")
+        self.ve("#loja-gog .status.manual", "Lendo a biblioteca da GOG…")
+        self.assertTrue(self.pg.is_disabled("#loja-gog [data-a=loja-atualizar]"))
+        self.ve("#precos", "3 jogos, nenhum em promoção.")
+
+    def test_a_ia_e_o_uso(self):
+        """O Uso da IA com o que falhou e o que o limite recusou, um dia de antes e o custo de um uso que esta tela não conhece."""
+        dias = [{"dia": f"2026-11-{d}", "chamadas": 0, "erros": 0, "cota": 0} for d in range(18, 25)]
+        dias[3].update(chamadas=6, erros=1, cota=3)
+        dias[4].update(chamadas=1, erros=0, cota=1)
+        tudo = {"chamadas": 7, "erros": 1, "cota": 4, "tokens": 12000, "segundos": 9, "tipos": {}, "custo_usd": 0.5}
+        self.troca["uso"] = {"hoje": dict(tudo, chamadas=0, erros=0, cota=0, tokens=0, custo_usd=0.002), "semana": tudo, "mes": dict(tudo, cota=1, custo_tipos={"receita": {"usd": 0.4, "tokens": 900}, "conversa": {"usd": 0.1, "tokens": 2100}}), "dias": dias,
+                             "ultimas": [{"tipo": "conversa", "ia": "correria.claude", "resultado": "ok", "segundos": 2.5, "tokens": 900, "custo_usd": 0.25, "quando": "2026-11-21T09:30:00"},
+                                         {"tipo": "receita", "ia": "ai_task.sumiu", "resultado": "cota", "segundos": 1, "tokens": 0, "custo_usd": 0.001, "quando": "2026-11-21T09:00:00"}]}
+        pg = self.config()
+        self.ve("#uso-ia .uso-tiles", "4 recusados pelo limite", "1 recusado pelo limite", "menos de 1 centavo", "US$ 0,50")
+        self.ve("#uso-ia .uso-custo", "OdisseIA: receita US$ 0,40 900 tokens", "OdisseIA: Conversa por chat US$ 0,10 2,1 mil tokens")
+        pg.click("#uso-ia .uso-cons summary")
+        self.ve("#uso-ia .uso-cons", "Claude pelo CorrerIA", "US$ 0,25", "ai_task.sumiu Recusado pelo limite", "US$ 0,0010")
+        pg.click("#uso-ia [data-a=uso-dia][data-v='2026-11-21']")
+        self.ve("#uso-ia .uso-cap", "Sáb, 21/11: 6 pedidos, 1 com erro, 3 recusados pelo limite.")
+        pg.click("#uso-ia [data-a=uso-dia][data-v='2026-11-22']")
+        self.ve("#uso-ia .uso-cap", "Dom, 22/11: 1 pedido, 1 recusado pelo limite.")
+
+    def test_o_que_a_ia_responde(self):
+        """O cartão da IA e o do Falar, com e sem a IA pronta."""
+        ia = {"ligada": True, "pronta": True, "motivo": "", "entidades": [], "conversa": "", "saiu": "", "fotos": "", "pesquisa": "",
+              "fala": {"pronta": True, "nome": "", "automatico": "", "opcoes": [], "escolha_sumiu": True}, "fala_escolha": ""}
+        casos = [(dict(ia), {"#ia": "Pronta. Usando a padrão do Home Assistant.", "#falar": "Transcreve com a fala para texto do Home Assistant. O escolhido não foi encontrado: usando o automático."}),
+                 (dict(ia, pronta=False), {"#ia": "A IA não está pronta.", "#falar": "Só com a IA pronta."}),
+                 (dict(ia, fala={"pronta": False, "motivo": "O Whisper não respondeu.", "opcoes": []}), {"#falar": "Sem fala para texto · O Whisper não respondeu."}),
+                 (dict(ia, fala={"pronta": False, "sem_motor": True, "opcoes": []}), {"#falar": "Sem fala para texto · Veja abaixo como ligar."})]
+        for resposta, diz in casos:
+            with self.subTest(diz):
+                self.troca["ia"] = resposta
+                self.config()
+                for sel, texto in diz.items():
+                    self.ve(sel, texto)
+
+
+@unittest.skipIf(T.sync_playwright is None, "sem o playwright")
+class Opcoes(Telas):
+    def test_o_que_sai(self):
+        fora = [{"tipo": "jogo", "id": 501, "nome": "Saga da Torre"}]
+
+        def liga(filme=True, serie=True, jogo=True, **aj):
+            def f(j):
+                j["ajustes"].update(aj, sagas_fora=fora)
+                j["ajustes"]["tipos"].update(filme=filme, serie=serie, jogo=jogo, livro=True)
+            return f
+        self.config("opcoes", liga(sagas=True, sai_aviso=True))
+        self.ve("#sai", "dos filmes e jogos que a casa já viu. O celular avisa quando ela ganha data.", "Sem acompanhar", "Saga da Torre")
+        self.config("opcoes", liga(filme=False, serie=False, sagas=True))
+        self.ve("#sai", "Um aviso no dia em que sai um jogo da lista.", "a parte nova dos jogos que a casa já jogou.")
+        self.nao_ve("#sai", "O celular avisa")
+        self.config("opcoes", liga(filme=False, serie=False, jogo=False))
+        self.ve("#app", "Livros")
+        self.assertEqual(self.pg.locator("#sai, #streamings").count(), 0, "só com os livros, nada disto")
+
+    def test_quem_abre_e_quem_recebe(self):
+        """O que não chegou diz por quê, no lugar, com o Tentar de novo."""
+        S.mudar_ajustes({"sai_aviso": True})
+        self.troca.update({"acesso": "Não consegui ler os logins.", "novidades/pessoas": "Não consegui ler as pessoas."})
+        pg = self.config("opcoes")
+        self.ve("#quem-abre", "Não consegui ler os logins.")
+        self.ve("#sai", "Não consegui ler as pessoas.")
+        self.assertTrue(pg.is_disabled("#sai [data-a=nov-testar]"))
+        self.troca["acesso"] = {"administra": True, "todos": False, "logins": [{"id": "a1", "nome": "Ana", "admin": True, "pode": True}, {"id": "b2", "nome": "Beto", "admin": False, "pode": False}]}
+        pg.click("#quem-abre [data-a=falta-de-novo]")
+        self.ve("#quem-abre", "Quem pode abrir")
+        self.assertTrue(pg.is_disabled("#quem-abre [data-v=a1]"), "quem administra sempre abre")
+        self.troca["novidades/pessoas"] = {"pessoas": []}
+        pg.click("#sai [data-a=falta-de-novo]")
+        self.ve("#sai", "Nenhuma pessoa da casa no Home Assistant.")
+
+
+if __name__ == "__main__":
+    unittest.main()

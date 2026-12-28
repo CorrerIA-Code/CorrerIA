@@ -1,0 +1,34 @@
+## Nota fiscal
+
+Em **Adicionar**, a **Nota fiscal** lê a nota da compra pelo QR Code ou pelo XML, e os itens entram no inventário. Cada item mostra **Consumível** e **Item** lado a lado; **Todos consumíveis** e **Todos itens** trocam todos. Tocar no círculo desmarca.
+
+- **Você já tem: renovar**: o consumível que a casa já tem não entra repetido. O **Adicionar** faz nele o mesmo que o **Comprei hoje**. Desligue para criar outro.
+- **Quando repor**, em cada consumível: vira a **Duração estimada**, de 1 dia a 10 anos.
+- **Já entrou**: a nota repetida avisa o dia em que entrou, e os itens vêm desmarcados.
+- A foto do produto vem do código de barras, quando ele está nas bases abertas (Open Food Facts e as irmãs) ou na SI5 Global.
+- Se a câmera ler o código de barras de um produto, em vez do QR Code da nota, o app abre o consumível dele.
+
+### Nunca controlar
+
+Em **Mais › Configurações › Opções › Nota fiscal**: o que você nunca vai controlar, como alface ou pão. Escreva um pedaço do nome, o código de barras inteiro (de 12 a 14 números) ou o NCM, de 2 a 8 números. O NCM é o código do tipo de produto, igual em todas as marcas. O que casar vem desmarcado no grupo **Ignorados**, no fim da nota.
+
+Na nota, o **Ignorar** ao lado do item faz o mesmo: **Só este produto** ou **Todo o NCM**. Marcar um ignorado como Consumível ou Item tira da lista o que o pegou; se foi o NCM, voltam todos dele. No XML, o NCM vem em todos os itens; pelo QR Code, ele vem da SI5 Global. Sem ele, valem o nome e o código de barras.
+
+### Lançar gasto no GerencIA
+
+Com o GerencIA ligado, a janela pede a forma de pagamento: **À vista / PIX / Débito**, com as contas que aceitam débito, ou **Cartão de crédito**, com as **Parcelas** (até 120).
+
+**Separar por categoria** (em **Mais › Configurações › Integrações › GerencIA**, vem desligada) troca a Categoria pelas **Categorias** da nota, com o total de cada uma:
+
+- A sugestão vem do que você escolheu antes para o produto ou do código fiscal da nota. Não usa IA.
+- **Trocar todos** muda a categoria inteira; tocar num produto muda só ele. O app guarda para a próxima nota.
+- Contam todos os produtos, também os desmarcados e os do Nunca controlar: eles foram pagos. O desconto, o acréscimo e os centavos ficam na maior categoria.
+- No GerencIA, cada categoria vira um lançamento da mesma compra. **Desfazer o gasto** tira todos. O GerencIA recebe só os totais; os nomes dos produtos ficam aqui.
+
+A nota que você leu e ainda não lançou fica em **Pendentes de lançamento**. Se os itens entraram e o gasto não, ela diz **Falta o gasto no GerencIA**, e o toque lança só o gasto. Se diz **Confira o gasto no GerencIA**, ou se ele demorou a responder, veja lá se o gasto entrou antes de lançar outra vez.
+
+### A lista de compras do EconomIA
+
+Depois do **Adicionar**, a janela mostra os itens da lista que estão na nota, todos marcados. Quando o nome abreviado deixa dúvida, ela pergunta **Qual item da lista é este?**. **Marcar como comprados** tira os itens da lista, guarda lá o que a casa pagou, com a loja e o dia, e recomeça a Reposição. O **Desfazer** volta tudo.
+
+O EconomIA recebe o nome, a quantidade e o valor de cada item, a loja, o dia e o total; nem o CPF nem a chave da nota vão. Precisa dos **Consumíveis do InventarIA** ligados lá e do **Usar consumíveis** aqui.

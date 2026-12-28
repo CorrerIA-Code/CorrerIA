@@ -1,0 +1,72 @@
+## Investimentos
+
+A aba **Invest** tem o **Procurar**, o **Filtros** (**De quem**: Todos, Meus ou De terceiros; **Banco**; **Ocultar bens e imóveis**; **Descontar IR**) e as seções:
+
+- **Carteira**: a lista. **Agrupar por**: **Banco**, **De quem**, **Vencimento** ou **Nenhum**.
+- **Evolução**: quanto o patrimônio subiu ou caiu em 12 meses e a projeção, no **Horizonte** de 1, 2, 5, 10 anos ou **Outro**, até 50.
+- **Divisão**: por banco, de quem, tipo ou liquidez. Na liquidez, os **Vencimentos** mostram quando o dinheiro libera, **Por ano** ou **Por mês**. **Imediato** é o que tem liquidez diária, não tem vencimento ou já venceu. Tocar numa coluna mostra os investimentos dela.
+
+Num investimento aberto:
+
+- **Aplicar mais**: diga quanto e a data ou, em **Quanto tem agora**, o total que o banco mostra. No caixa, dá para dar baixa no aporte do mês, lançar à parte ou não lançar.
+- **Transferir**: quanto (ou **Tudo**) e para qual. O caixa não muda. Se passar tudo, dá para manter o investimento zerado ou tirá-lo.
+- **Imagens guardadas**: um comprovante ou um print, sem IA. Entram no backup.
+
+### Rendimento no padrão de mercado
+
+| Escolha | Exemplo | Como calcula |
+|---|---|---|
+| % do CDI | 110% do CDI | CDI × 110% |
+| CDI + | CDI + 1,5% a.a. | (1 + CDI) × (1 + 1,5%) − 1 |
+| Prefixado | 13,5% a.a. | taxa fixa |
+| IPCA + | IPCA + 7% a.a. | (1 + IPCA) × (1 + 7%) − 1 |
+| Selic + | Selic + 0,05% a.a. | (1 + Selic) × (1 + 0,05%) − 1 |
+| Poupança | — | 0,5% ao mês + TR (com Selic acima de 8,5%) |
+| Estimado | 10% a.a. | sua estimativa (ações, FIIs, ouro); não corrige o valor sozinho |
+| Sem rendimento | — | o valor fica parado |
+
+- O valor de hoje parte do último que você informou, em dias úteis (base 252). Atualize com o saldo do banco de vez em quando: o app avisa quando passa de 2 meses.
+- **Dinheiro em espécie** só pede nome e valor. O **Ouro** vem com 10% ao ano, para você trocar; com Descontar IR, 15% sobre o ganho.
+- Os índices vêm do Banco Central a cada 12 horas e ficam em **Mais › Índices e oportunidades › Índices de mercado**, onde também dá para digitar.
+- As projeções usam os índices de hoje, e a previsão do caixa, os fixos, as parcelas e as médias. São estimativas, não promessas.
+
+### Aporte
+
+Um aporte é uma conta a pagar: o compromisso de aplicar. Em **Adicionar › Aporte**, diga o valor, o dia, de onde sai e se é **Todo mês**.
+
+- No **Apliquei**, diga **em qual investimento** foi: o valor soma nele, e o app lembra. Passou do dia sem aplicar, ele aparece como atrasado. Voltar para **A aplicar** tira o que somou.
+- O **aporte por mês** da projeção é a soma dos fixos (os de todo ano contam divididos por 12). O gráfico mostra o de cada mês. Um aporte de uma vez só não entra. Para mudar, **Mudar o aporte** ou **Outro aporte**, em **Invest › Aporte por mês**.
+- Vale só para o seu dinheiro: com o filtro De terceiros, não entra na projeção.
+- Pago no CronologIA ou pelo CorrerIA, também soma no investimento.
+
+### Reserva
+
+Em **Invest › Reserva**, quantos meses a casa vive com o que dá para sacar na hora, se a renda parar. Aparece quando há um investimento seu e os gastos de um mês inteiro.
+
+- **O que conta**: os seus investimentos com liquidez diária. Ações, ouro, bens e o que é de outra pessoa ficam de fora.
+- **Gasto por mês**: o do meio dos últimos 6 meses fechados, com o que vence de vez em quando dividido pelos meses. Os aportes não contam.
+- **Mudar a meta**: 3, 6 ou 12 meses, ou outro número, até 60.
+
+### Financiamentos
+
+Ligue em **Mais › Configurações › Opções › Investimentos › Financiamentos**. A tela **Mais › Financiamentos** mostra quanto falta para quitar a casa, o carro ou o empréstimo, e o **Patrimônio** desconta esse valor.
+
+- **Novo financiamento**: o valor, os juros (a taxa efetiva do contrato), as parcelas, a data da primeira e se elas são **Todas iguais** (Price) ou **Vão diminuindo** (SAC). A parcela com vencimento antes de hoje conta como paga.
+- **Antecipar quanto?**: R$ 1.000, R$ 5.000, R$ 10.000, **Quitar** ou **Outro**, para **Cortar parcelas** ou **Baixar a parcela**. A resposta traz os juros que você deixa de pagar e quanto o mesmo dinheiro renderia investido, no seu investimento de liquidez diária que mais rende; sem nenhum, a 100% do CDI.
+- **Já antecipei** anota um valor que você já pagou ao banco. **Acertar pelo banco** ajusta quanto falta e quantas parcelas. Nada é pago nem lançado no Caixa por aqui.
+- O número oficial é o do banco: seguros, taxas e correção ficam fora desta conta.
+
+### Cotações da B3
+
+Para ações, fundos imobiliários, ETFs e BDRs. No investimento do tipo **Ações/FII**, preencha o **Código na bolsa** (como PETR4) e a **Quantidade**: o valor passa a ser a quantidade vezes a cotação. Cada papel é um investimento.
+
+Crie uma conta grátis na [brapi](https://brapi.dev), copie a chave e cole em **Mais › Configurações › Integrações › Cotações da B3 › Salvar e testar**. O app busca de 6 em 6 horas nos dias de semana, até 40 códigos; o plano grátis dá 15 mil consultas por mês. **Atualizar agora** busca na hora. A chave fica só no seu Home Assistant. As cotações têm atraso: servem para acompanhar, não para negociar.
+
+### Bens no InventarIA
+
+Os itens e os bens do InventarIA entram no patrimônio. **Somar os bens** se desliga em **Mais › Configurações › Integrações › Bens no InventarIA**. O valor muda só lá.
+
+- Cada categoria **perde** ou **valoriza** uma % por ano, desde a data em que o valor mudou: veículos 15%, eletrônicos 20%, móveis 10%, cozinha 10%, decoração 5%, roupas 25%. Imóveis mantêm. Mude em **Mais › Configurações › Opções › Valor dos bens por ano**. Uma categoria nova começa em 10%. As mesmas taxas vão para o **Valor de hoje** do InventarIA.
+- **Bens da casa**, no Resumo, abre os valores por categoria e por cômodo e quanto valem em 1, 5 e 10 anos.
+- **Bens de terceiros, ou seus sem o InventarIA**: em **Adicionar › Investimento**, tipo **Bens**, com nome, valor e categoria. Os de terceiros não entram no seu patrimônio. **Separar o valor por categoria** divide o total.
+- **Com o InventarIA fechado**, valem os da última leitura, e a tela diz de que dia são. Eles são lidos a cada 10 minutos ou no **Atualizar do InventarIA**.

@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- Só no APK do teste: a câmera, as fotos, o microfone e o baixar dentro da demonstração (FotosTest.kt). -->
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demonstração</title>
+<style>
+:root { color-scheme: light dark; }
+body { margin: 0 auto; max-width: 640px; padding: 22px 16px; font: 16px/1.5 system-ui; background: light-dark(#f4f5f7, #121317); color: light-dark(#1a1d23, #e8eaee); }
+label, a, button { display: block; box-sizing: border-box; width: 100%; min-height: 50px; margin: 12px 0; padding: 12px 16px; border: 1.5px solid light-dark(#c9ced6, #444a55); border-radius: 12px; font: 500 15px/1.6 system-ui; text-align: center; background: none; color: inherit; text-decoration: none; }
+input { display: block; width: 100%; margin-top: 8px; }
+video { width: 100%; border-radius: 12px; }
+</style>
+<h1>Casa da Ana e do Beto</h1>
+<p>Tudo aqui é inventado.</p>
+<label>Tirar ou escolher fotos<input type="file" id="fotos" accept="image/*" multiple></label>
+<button id="camera">Abrir a câmera</button>
+<button id="microfone">Usar o microfone</button>
+<a id="baixar" href="lista.txt" download="lista-da-ana.txt">Baixar a lista</a>
+<p id="veio" role="status"></p>
+<script>
+const $ = (s) => document.querySelector(s), diz = (t) => ($("#veio").textContent = t);
+$("#fotos").onchange = (e) => diz([...e.target.files].map((f) => `${f.name} (${f.size})`).join(", "));
+const ouvir = async (o, certo) => {
+  try {
+    const s = await navigator.mediaDevices.getUserMedia(o);
+    certo(s);
+    setTimeout(() => s.getTracks().forEach((t) => t.stop()), 4000);
+  } catch (e) { diz(`${e.name}`); }
+};
+$("#camera").onclick = () => ouvir({ video: true }, (s) => { const v = document.createElement("video"); Object.assign(v, { srcObject: s, muted: true, playsInline: true, autoplay: true }); document.body.append(v); v.onplaying = () => { diz(`Câmera aberta: ${v.videoWidth}`); setTimeout(() => v.remove(), 4000); }; });
+$("#microfone").onclick = () => ouvir({ audio: true }, () => diz("Microfone aberto"));
+</script>
+</html>

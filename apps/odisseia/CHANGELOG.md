@@ -1,0 +1,100 @@
+# Mudanças
+
+## 0.107.0
+
+- **Kindle**: a página do livro em **Lendo** acompanha o seu Kindle. Cada pessoa entra com a conta da Amazon dela, em **Configurações › Integrações › Kindle**. A ficha do livro precisa ter o total de páginas. A Amazon não tem um caminho oficial para isso: se ela mudar o site, a leitura pode parar.
+
+## 0.106.0
+
+- **Chaves e contas da casa**: só quem administra troca, conecta ou apaga. As outras pessoas continuam vendo o que está ligado e usando.
+- **Segurança**: os programas que vêm junto do app foram atualizados, com as correções mais novas.
+
+## 0.105.6
+
+- **O manual e a página do OdisseIA no GitHub** agora dizem como usar com o Home Assistant e sem ele, no site da casa.
+
+## 0.105.5
+
+- **A atualização pelo Home Assistant** volta a funcionar. O endereço dos apps na internet mudou, e a versão nova já baixa do endereço certo.
+
+## 0.105.4
+
+- **Selecionar um texto numa janela** e soltar o dedo ou o mouse fora dela não fecha mais a janela, nos navegadores mais antigos.
+
+## 0.105.3
+
+- **Abrir um título ou uma categoria por um link**, como no Procurar do CorrerIA ou numa aba nova: abre o lugar certo mesmo quando a lista demora a carregar. Antes, às vezes ficava no Agora.
+
+## 0.105.2
+
+- **No site próprio**, os avisos de falta de conexão, de microfone bloqueado e de disco cheio, e a aba Dados, falam do site e do computador dele.
+- **Depois de usar uma versão antiga do app**, uma casa vazia não toma mais o lugar da sua, mesmo que ela tenha poucos itens.
+
+## 0.105.1
+
+- **No site próprio, quem não recebe os avisos** lê como ligar: em **A sua conta**, no próprio aparelho.
+
+## 0.105.0
+
+- **Os dados agora ficam num banco de dados** (SQLite). Na primeira vez que o app abre, ele passa tudo sozinho, confere e guarda os arquivos de antes. Se algo não bater, ele continua com os arquivos de antes e avisa na aba **Dados**.
+- **Baixar banco**, em **Configurações › Dados › Exportar**: uma cópia para consultar num programa de banco de dados. As chaves e as contas das lojas não vão junto. Só para quem administra.
+- **Para voltar a uma versão anterior do app**: antes, toque em **Baixar ZIP**. Depois, na versão antiga, use o **Importar** com esse arquivo.
+- **Conectar uma loja de novo enquanto ela atualiza**: vale o que você acabou de colar. Antes, a leitura que já estava andando podia passar por cima.
+
+## 0.104.0
+
+- **ChatGPT pelo CorrerIA**: escolha o ChatGPT em **Configurações › Integrações** para conversar, ler fotos, pesquisar na internet e passar a fala para texto. A chave da OpenAI fica só no CorrerIA, com **Dividir com os outros apps** ligada lá.
+
+## 0.103.0
+
+- **PlayStation na Biblioteca de jogos**: em **Configurações › Integrações › Lojas de jogos**, ligue a PlayStation e siga os passos do cartão. Entram os jogos de PS4 e PS5 comprados e jogados, com as horas, quando você jogou e os troféus. Os de PS3 e PS Vita entram quando têm troféu.
+
+## 0.102.0
+
+- **Battle.net na Biblioteca de jogos**: em **Configurações › Integrações › Lojas de jogos**, ligue a Battle.net, abra a lista da sua conta, copie e cole. Os jogos entram junto dos das outras lojas.
+
+## 0.101.0
+
+- **O site sem o Home Assistant**: as Configurações mostram só o que funciona nele, com os passos para ligar a IA e a fala.
+- **Quem acabou de ser cadastrado** abre o app na hora.
+
+## 0.100.1
+
+- **Listas muito compridas**: a tela só confere os botões que estão perto do que você vê, e uma lista com milhares de linhas não trava mais.
+
+## 0.100.0
+
+- **Lista de apps no site próprio**: quem abre a casa pelo site do CorrerIA troca de app no pé da barra lateral ou, no celular, tocando no nome do app no alto da
+  tela. Dentro do Home Assistant, nada muda.
+
+## 0.99.0
+
+- **«Como faço para…?»**: na **Conversa**, pergunte do seu jeito, como «como faço para importar o que já vi na Netflix?». A resposta vem curta, tirada do manual do OdisseIA, com o botão **Abrir**, que leva à tela certa e mostra o lugar.
+- Se a função está desligada, a resposta diz onde se liga. Se o manual não fala disso, ela diz que não achou.
+- Precisa do **Usar IA** ligado. Vale também na Conversa do CorrerIA 1.190.0.
+
+## 0.98.0
+
+- **Quem abre este app**: em **Mais › Configurações › Opções**, quem administra o Home Assistant escolhe quem da casa abre o OdisseIA: **Todos da casa** ou **Só alguns**.
+- Quem não pode abrir vê só um aviso, sem nenhum dado. Quem administra sempre abre.
+- Nada muda até você escolher: a casa toda continua abrindo.
+- O Procurar do CorrerIA 1.187.0 abre um título direto na ficha dele.
+
+## 0.97.0
+
+- **Continuações** (desligado de início), em **Mais › Configurações › Opções › O que sai**: o Agora mostra a parte nova dos filmes e jogos que a casa já viu, com a data. O botão **Quero** põe na lista.
+- Com o **Avisar no celular** ligado, quem já viu recebe um aviso quando a parte nova ganha data.
+- Para não acompanhar mais uma saga, toque nela no Agora e desligue **Continuações**.
+
+## 0.96.0
+
+- **O que vai sair do streaming**: o que a casa quer ver ganha um aviso, como «Netflix: sai em 5 dias». Aparece na capa, na lista e na ficha. Cole a chave grátis do Movie of the Night em **Mais › Configurações › Integrações**.
+- **O que ver hoje** começa pelo que sai nos próximos 7 dias.
+- **Avisar antes de sair** (desligado de início), em **Opções › Streamings da casa**: uma vez por semana, o celular recebe o que vai sair.
+
+## 0.95.0
+
+- **Trailer**: na ficha do filme, da série e do jogo, um botão abre o trailer no YouTube, em português quando existe. Os títulos que já estão na lista ganham o botão sozinhos, até o dia seguinte.
+- **Qual streaming vale este mês**: em **Mídias**, um cartão mostra quantos dos títulos por ver estão em cada streaming, os que a casa assina e os que não. Um toque mostra quais são. Aparece com algum streaming marcado em Configurações › Opções.
+- **No seu ritmo, acaba em 9 dias**: a ficha do livro em Lendo e a da série em andamento dizem quando terminam. Aparece depois de alguns dias de leitura ou de episódios marcados.
+- **Terminar até**: escolha um dia, e a ficha diz quantas páginas ou quantos episódios por dia.

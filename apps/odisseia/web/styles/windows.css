@@ -1,0 +1,141 @@
+/* As janelas. */
+/* a Nova categoria no fim da lista (o modelo é a Nova lista do ResolvIA): um botão com contorno, na largura do cartão */
+.nova-fim { margin-top: 12px; }
+.nova-fim .btn { width: 100%; }
+/* «Salvar as mudanças?», por cima da janela */
+.sair-fundo { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(0, 0, 0, .45); }
+.sair-caixa { width: 100%; max-width: 420px; box-sizing: border-box; background: var(--card); color: var(--text); border-radius: 22px; padding: 20px 18px 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); }
+.sair-caixa h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; font-size: 20px; }
+.sair-caixa .acoes.dois { grid-template-columns: 1fr 1fr !important; }
+/* o Conversar e o Falar do alto com o nome no computador; a Conversa na lateral direita */
+.mh-row .top-acts > .add-top { display: none; }
+@media (min-width: 1000px) {
+  /* O alto é uma grade: à esquerda o olá, o ‹ e o título; à direita os botões, que quebram a linha e, sem espaço (a janela estreita, o zoom), ficam
+     só com o ícone. A coluna deles tem o mínimo dos botões só com o ícone, e o título longo quebra em vez de ficar embaixo deles. */
+  .cab-tela { display: grid; grid-template-columns: minmax(0, max-content) minmax(240px, 1fr); column-gap: 20px; row-gap: 4px; align-items: start; }
+  .cab-tela > .mh-row { display: contents; }
+  .cab-tela .eyebrow, .cab-tela > .voltar, .cab-tela > h1 { grid-column: 1; justify-self: start; }
+  .cab-tela .eyebrow { align-self: center; }
+  .cab-tela .mh-row > .top-acts {
+    grid-column: 2; grid-row: 1 / span 3; display: flex; flex-wrap: wrap; justify-content: flex-end; align-content: flex-start;
+    align-items: center; gap: 8px; min-width: 0; container-type: inline-size;
+  }
+  .mh-row .top-acts > .add-top { display: inline-flex; flex: none; width: auto; height: 44px; min-height: 44px; padding: 0 18px 0 14px; border-radius: 10px; font-size: 14px; }
+  .mh-row .top-acts > .chat-top, .mh-row .top-acts > .mic-top { display: inline-flex; align-items: center; gap: 8px; width: auto; height: 44px; margin: 0; padding: 0 16px 0 12px; border-radius: 10px; font-size: 14px; font-weight: 600; }
+  .mh-row .top-acts > .chat-top .top-lbl, .mh-row .top-acts > .mic-top .top-lbl { display: inline; }
+  .folha.conversa { top: 0 !important; bottom: 0 !important; left: auto !important; right: 0 !important; width: 440px !important; max-width: 440px; height: auto !important; max-height: none !important; transform: none !important; margin: 0; border-radius: 0 !important; border-left: 1px solid var(--line); }
+  #janela:has(.folha.conversa) .veu { background: rgba(0, 0, 0, .12); }
+}
+/* Sem espaço na coluna dos botões do alto, o Conversar e o Falar ficam só com o ícone; o Adicionar fica com o nome */
+@container (max-width: 340px) {
+  .mh-row .top-acts > .chat-top, .mh-row .top-acts > .mic-top { width: 44px; padding: 0; border-radius: 50%; justify-content: center; }
+  .mh-row .top-acts > .chat-top .top-lbl, .mh-row .top-acts > .mic-top .top-lbl { display: none; }
+}
+/* No computador, o Conversar, o Falar e o Adicionar com 50 px; sem o nome, o círculo também com 50 */
+@media (min-width: 1000px) {
+  .mh-row .top-acts > .add-top, .mh-row .top-acts > .chat-top, .mh-row .top-acts > .mic-top { height: 50px; min-height: 50px; min-width: 50px; }
+}
+/* o foco do teclado nas janelas */
+.folha:focus { outline: none; }
+
+/* PADROES.md: o Abrir tudo e o Fechar tudo (o dobrartudo.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
+/* PADROES.md: sem a busca ao lado, o Abrir tudo e o Fechar tudo no fim de uma linha fina; escondido o botão, a linha some junto */
+.dobrar-linha { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+.dobrar-linha::before { content: ""; flex: 1; height: 1px; background: var(--line); }
+.dobrar-linha:has(> .dobrar-tudo[hidden]) { display: none; }
+/* Nas janelas, no alto (o dobrartudo.js põe) */
+.folha-corpo > .dobrar-linha.dt-janela { margin: 0 0 8px; }
+/* o Abrir tudo e o Fechar tudo no cabeçalho da janela, antes do X, sem a linha fina; no celular, só o ícone */
+.folha-cab > .dobrar-tudo.dt-cab { flex: none; margin-left: auto; }
+@media (max-width: 420px) { .folha-cab > .dobrar-tudo.dt-cab .dt-l { display: none; } }
+.dobrar-tudo { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 2px; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dobrar-tudo[hidden] { display: none; }
+/* PADROES.md: o Abrir tudo e o Fechar tudo na linha da busca, à direita */
+.busca-linha { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+.busca-linha > .busca-rapida { flex: 1; min-width: 0; margin: 0; }
+.busca-linha > .dobrar-tudo { flex: none; }
+
+/* o Verificar de novo fora do quadro recuado */
+.sub-box + .acoes { margin-top: 12px; }
+
+.busca input::-webkit-search-cancel-button, .busca-rapida input::-webkit-search-cancel-button { display: none; }
+/* No computador (o mouse), toda rolagem fina, sem as setas, a barra na cor do texto bem clara e o fundo transparente; no celular, a do aparelho.
+   Nada de scrollbar-width fora do @supports: no Chrome, ele passa por cima destas e as setas voltam. O que rola sem barra de propósito continua sem
+   ela. */
+@media (hover: hover) and (pointer: fine) {
+  @supports not selector(::-webkit-scrollbar) {
+  }
+}
+
+/* O contorno só com o teclado (o data-foco="teclado" que o teclas.js põe no <html>), na cor do app, 2 px, com os cantos do próprio elemento; nas
+   linhas de lista, por dentro. Com o mouse e o dedo, e no foco que o app põe de volta depois de desenhar a tela, nada: o campo de texto fica só com
+   a borda dele. */
+.linha:focus-visible, .side-link:focus-visible, .menu-row:focus-visible, .linha-tit > .tit:focus-visible { outline-offset: -2px; }
+.side-list:focus-visible { outline-offset: -2px; }
+html:not([data-foco="teclado"]) :focus-visible,
+html:not([data-foco="teclado"]) :has(> input:focus-visible) { outline: none !important; }
+
+/* 0.31.0 (o contrato «Adicionar pelo CorrerIA»): com ?novo=<tipo>&janela=1, a página é a janela do + (o CorrerIA põe a
+   moldura): sem a barra lateral, a tela de trás, a barra de baixo e o véu; o fundo é o do cartão, e a janela ocupa tudo */
+html.janela, html.janela body { background: var(--card); }
+html.janela #lado, html.janela #app, html.janela #nav, html.janela #janela .veu { display: none; }
+html.janela #janela .folha { inset: 0; width: auto; height: auto; max-width: none; max-height: none; margin: 0; transform: none; border-radius: 0; box-shadow: none; animation: none; }
+html.janela #toast { top: calc(16px + env(safe-area-inset-top, 0px)); bottom: auto; }
+
+/* Entre dois blocos de uma tela, 18 px; a linha sem cartão (a do Abrir tudo sozinha, a da contagem com o Selecionar) com 8 px em cima e embaixo. */
+.busca-linha, .busca-rapida, .sbar > .busca-linha { margin-bottom: 18px; }
+.busca-linha > .busca-rapida { margin-bottom: 0; }
+#app > .dobrar-linha { margin: -10px 0 8px; }
+.ssum { min-height: 40px; margin: -6px 0 8px; }
+
+/* Embaixo do título, a linha de 6 px, com os cantos redondos, no cinza dos campos, na largura toda. */
+.cab-tela::after {
+  content: "";
+  display: block;
+  align-self: stretch;
+  grid-column: 1 / -1;
+  height: 6px;
+  margin-top: 10px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+/* Padrões web modernos: a cor dos controles, os títulos sem quebra torta, o aviso que entra suave, os esqueletos e o alto contraste */
+html { accent-color: var(--accent, #B99BFF); }
+p, .lead { text-wrap: pretty; }
+@supports (container-type: scroll-state) {
+  .tabs-wrap { container-type: scroll-state; container-name: sticky-bar; }
+  @container sticky-bar scroll-state(stuck: top) {
+    .more-tabs, .tabs { box-shadow: 0 6px 18px color-mix(in srgb, #000 22%, transparent); }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .toast, #toast { transition: opacity 0.16s ease-out, translate 0.16s ease-out; }
+  @starting-style { .toast, #toast { opacity: 0; translate: 0 8px; } }
+}
+.sr-only { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important; }
+.skeleton[aria-busy="true"] .skel-bar { height: 14px; margin: 10px 0; }
+@keyframes skel-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (forced-colors: active) {
+  .btn, .card, dialog { border: 1px solid ButtonBorder; }
+  .tab.on, .btn.pri { border: 2px solid Highlight; }
+  .skeleton[aria-busy="true"] { --skeleton-tone: GrayText; --skeleton-highlight: GrayText; }
+}
+[data-offscreen="true"], [data-offscreen="true"] * { animation-play-state: paused !important; }
+/* No computador, os cartões de cada aba das Configurações em duas colunas; um só usa a largura toda (o .mos-um do app.js). Em linhas de dois, como
+   as Rondas do CorrerIA: os dois de uma linha com a altura do maior; um fechado fica só com o título */
+@media (min-width: 1000px) {
+  .cfg-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+  .cfg-grade > .card { margin: 0; }
+  .cfg-grade > .card.fechada { align-self: start; }
+  .cfg-grade.mos-um > *, .cfg-grade > .card.cfg-so { grid-column: 1 / -1; }  /* Também o que sobra sozinho na última linha */
+  /* O Uso da IA na largura toda; dentro, o histórico à esquerda e os Últimos pedidos à direita, com o vão de 18 px das colunas */
+  .cfg-grade > #uso-ia { grid-column: 1 / -1; }
+  .uso-hist, .uso-cons { min-width: 0; }
+  .uso-cons > .uso-ult, .uso-hist:has(> .uso-onde) + .uso-cons > .uso-ult { margin-top: 0; }
+  .uso-cons > .uso-ult > summary { padding-top: 0; }
+  /* no cartão de meia largura, os botões de ação até 280 px cada, sem sair dele, e o Baixar à direita da linha */
+  .cfg-grade .card .acoes { grid-template-columns: minmax(0, 280px); }
+  .cfg-grade .card .acoes.dois { grid-template-columns: repeat(2, minmax(0, 280px)); }
+  .cfg-grade .exp-linha .btn { margin-left: auto; max-width: 100%; }
+}

@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# O aplicativo no emulador já ligado, contra o site de verdade com a casa inventada (casa.mjs). Usado pela ação do GitHub (.github/workflows/android.yml).
+# As fotos da tela e os registros ficam em android/fotos.
+set -uo pipefail
+cd "$(dirname "$0")/../.."
+APP=br.com.correria.app
+SAIDA=android/phone/build/outputs/apk
+mkdir -p android/fotos
+node android/tests/casa.mjs "$(mktemp -d)" > android/fotos/casa.log 2>&1 &
+CASA=$!
+for _ in $(seq 100); do grep -q PRONTO android/fotos/casa.log && break; sleep 0.2; done
+adb reverse tcp:8123 tcp:8123 && adb reverse tcp:8124 tcp:8124
+adb shell cmd location set-location-enabled true
+adb shell settings put global hide_error_dialogs 1 # a tela inicial do emulador trava às vezes, e o recado dela cobre o aplicativo
+adb shell cmd uimode night yes; adb shell cmd uimode night no # o Android só lê a chave de cima quando algo muda na tela
+adb shell settings put secure immersive_mode_confirmations confirmed # sem isto, a explicação da tela cheia fica por cima
+trap 'kill $CASA 2>/dev/null' EXIT
+
+testar() {
+  adb logcat -c
+  adb shell am instrument -w -r -e class "$APP.$1" "$APP.test/androidx.test.runner.AndroidJUnitRunner" > "android/fotos/$1.log" 2>&1
+  grep -vE '^INSTRUMENTATION_STATUS(_CODE)?: (numtests|current|id|class|[-0-9])' "android/fotos/$1.log" | grep -vE '^\s+at (org\.junit|androidx\.test|java\.lang|android\.)' | head -n 150
+  adb logcat -d -v time '*:W' > "android/fotos/$1.logcat.txt"
+  grep -q '^OK (' "android/fotos/$1.log"
+}
+
+FALHOU=0
+adb install -r -t $SAIDA/debug/phone-debug.apk && adb install -r -t $SAIDA/androidTest/debug/phone-debug-androidTest.apk || exit 1
+for t in AplicativoTest FotosTest TresModosTest; do testar $t || FALHOU=1; done
+# o registro do Android não pode dizer nada da pessoa: o endereço, a sessão, a posição, as medidas nem o texto de um aviso
+if grep -hE "CorrerIA *\(" android/fotos/*.logcat.txt | grep -E "localhost|correria=|20\.[0-9]{3}|70\.?5|Padaria|Vitamina|Regar|receita"; then echo "::error::o registro do Android diz o que não pode"; FALHOU=1; fi
+# pelo serviço do Google de verdade: depende dele e da internet, então só avisa
+if [ "${COM_GOOGLE:-}" = 1 ]; then testar AvisoDeVerdadeTest && echo "::notice::o aviso chegou pelo serviço do Google" || echo "::warning::o aviso pelo serviço do Google não chegou no emulador"; fi
+
+# o APK que a pessoa instala abre na tela do endereço
+adb uninstall $APP.test > /dev/null; adb uninstall $APP > /dev/null
+adb install pronto/CorrerIA.apk && adb shell am start -W -n $APP/.Principal | tail -n 3
+sleep 3
+adb shell uiautomator dump /sdcard/tela.xml > /dev/null && adb shell cat /sdcard/tela.xml | grep -q "Endereço do site" || { echo "::error::o APK de instalar não abriu"; FALHOU=1; }
+adb shell screencap -p /sdcard/Pictures/correria-15-instalado.png
+adb pull /sdcard/Pictures android/fotos/ > /dev/null
+exit $FALHOU

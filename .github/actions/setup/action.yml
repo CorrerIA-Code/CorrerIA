@@ -1,0 +1,41 @@
+# O que todo teste precisa: as linguagens, o navegador e o app montado (as cópias de shared/ e as telas geradas).
+name: Preparar um app
+description: Python, Node, Chromium e o app montado
+inputs:
+  app:
+    description: o app (vazio, os 8)
+    default: ""
+  browser:
+    description: "true: instala o Chromium do Playwright"
+    default: "false"
+  pip:
+    description: pacotes do Python, separados por espaço
+    default: ""
+  apt:
+    description: pacotes do Ubuntu, separados por espaço
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+        cache: npm
+    - name: O Chromium e os pacotes
+      shell: bash
+      env:
+        BROWSER: ${{ inputs.browser }}
+        PIP: ${{ inputs.pip }}
+        APT: ${{ inputs.apt }}
+      run: |
+        if [ -n "$APT" ]; then sudo apt-get install -y -qq $APT; fi
+        if [ -n "$PIP" ]; then pip install -q $PIP; fi
+        if [ "$BROWSER" = true ]; then pip install -q playwright && python -m playwright install --with-deps chromium; fi
+    - name: Montar o app
+      shell: bash
+      env:
+        APP: ${{ inputs.app }}
+      run: python tools/build.py $APP

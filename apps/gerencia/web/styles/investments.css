@@ -1,0 +1,171 @@
+/* Os Investimentos e as janelas. */
+/* ---------- investimentos */
+.resumo-lista { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 2px 2px 12px; color: var(--muted); font-size: 14px; }
+.resumo-lista span { flex: 1; min-width: 0; }
+.resumo-lista b { font: 600 19px/1 var(--font-d); color: var(--text); white-space: nowrap; }
+.inv {
+  position: relative; display: block; width: 100%; text-align: left; overflow: hidden;
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+  padding: 15px 16px 13px 20px; margin-bottom: 12px;
+}
+.inv::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c, var(--line-2)); }
+.inv:active { background: var(--card-2); }
+.inv-top { display: flex; gap: 12px; align-items: baseline; }
+.inv-nome { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.inv-valor { font: 600 19px/1 var(--font-d); white-space: nowrap; }
+.inv-meta { color: var(--muted); font-size: 14px; margin: 3px 0 10px; display: flex; align-items: center; gap: 7px; }
+.inv-meta i { width: 9px; height: 9px; border-radius: 50%; background: var(--c, var(--muted)); flex: none; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 5px; font: 600 12px/1.2 var(--font);
+  padding: 5px 9px; border-radius: 999px; background: var(--card-2); color: var(--text-2);
+}
+.tag svg { width: 13px; height: 13px; }
+.tag.taxa { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-text); }  /* 14% (com 16%, o Laranja no claro e o Vermelho no escuro ficavam abaixo de 4,5) */
+.tag.meu { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
+.tag.terc { background: color-mix(in srgb, var(--terc) 18%, transparent); color: var(--terc); }
+.tag.alerta { background: color-mix(in srgb, var(--danger) 15%, transparent); color: var(--danger); }
+.inv-pe { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 13px; margin-top: 10px; }
+/* O cartão com o Aplicar mais e o Transferir embaixo (o .inv-c é o cartão; o .inv, a parte que abre o Editar) */
+.inv-c { position: relative; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: 18px; margin-bottom: 12px; }
+.inv-c::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c, var(--line-2)); z-index: 1; }
+.inv-c > .inv { border: 0; border-radius: 0; margin: 0; background: none; }
+.inv-c > .inv::before { display: none; }
+.inv-c > .inv:active { background: var(--card-2); }
+.inv-acoes-c { padding: 0 16px 14px 20px; }
+.vazio { text-align: center; color: var(--muted); padding: 36px 12px; }
+.busca { display: flex; align-items: center; gap: 10px; min-height: 50px; background: var(--card-2); border: 1.5px solid var(--line-2); border-radius: var(--r-ctl); padding: 0 14px; margin-bottom: 14px; }
+.busca > .ic-s { color: var(--muted); }
+.busca input { flex: 1; min-width: 0; border: 0; background: none; padding: 11px 0; outline: none; font-size: 16px; color: var(--text); }
+.busca:focus-within { border-color: var(--accent); }
+.busca .icbtn.mini { width: 34px; height: 34px; margin-right: -8px; }
+
+/* ---------- janelas (folha de baixo) */
+.veu { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 40; opacity: 0; overflow: hidden; overscroll-behavior: contain; transition: opacity .2s; }
+.veu.on { opacity: 1; }
+.folha {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-height: 94vh; max-height: 94dvh; display: flex; flex-direction: column;
+  background: var(--card); border-radius: 24px 24px 0 0; box-shadow: var(--shadow);
+  transform: translateY(100%); transition: transform .24s cubic-bezier(.2,.8,.2,1);
+  max-width: 640px; margin: 0 auto;
+}
+.folha.on { transform: none; }
+/* O Falar, passo da janela Ler com IA (o .falar do pintarFolha), até 440 px, no meio; no celular, como antes. O microfone, os textos, o erro e o
+   Pronto cabem; o texto quebra */
+.folha.falar { max-width: 440px; }
+.folha-cab {
+  display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line);
+  padding: 14px max(10px, env(safe-area-inset-right, 0px)) 12px max(20px, env(safe-area-inset-left, 0px));
+}
+.folha-cab h2 { flex: 1; margin: 0; font: 600 22px/1.15 var(--font-d); }
+/* O ‹ Voltar da janela do CorrerIA, antes do título, encostado na borda como o X do outro lado */
+.folha-cab > .folha-volta { flex: none; margin-left: -12px; }
+.folha-cab h2 { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.folha-ic { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px; background: color-mix(in srgb, var(--accent) 17%, transparent); color: var(--accent-text); }
+.folha-ic .ic { width: 18px; height: 18px; }
+.folha-corpo {
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding-block: 18px 22px;
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+/* O pé da janela fica preso no fim dela, fora do que rola, com o fundo da janela; do último campo aos botões, 18 px (os 6 de baixo do que rola, a
+   linha e os 11 do pé); a linha em cima dele só enquanto há mais para baixo (onde o navegador sabe contar a rolagem) */
+.folha-corpo:has(+ .folha-pe) { padding-bottom: 6px; }
+.folha-corpo:has(+ .folha-pe) > :nth-last-child(1 of :not([hidden])), .folha-corpo:has(+ .folha-pe) > :last-child > .campo:last-child { margin-bottom: 0; }
+.folha-corpo:has(+ .folha-pe) > .voz:last-child { padding-bottom: 0; }
+.folha-pe {
+  display: flex; flex: none; gap: 10px; border-top: 1px solid transparent; background: var(--card); border-radius: inherit; border-top-left-radius: 0; border-top-right-radius: 0;
+  padding-block: 11px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+@supports (animation-timeline: scroll()) and (timeline-scope: --folha) {
+  .folha { timeline-scope: --folha; }
+  .folha-corpo { scroll-timeline: --folha block; }
+  .folha-pe { animation: pe-linha linear both; animation-timeline: --folha; }
+  @keyframes pe-linha { 0%, 97% { border-top-color: var(--line); } 100% { border-top-color: transparent; } }
+}
+/* a Conversa: o campo de escrever é o pé dela, com a linha sempre */
+.folha:has(.ch-pe) > .folha-pe { animation: none; border-top-color: var(--line); }
+/* com a tela baixa (o teclado aberto, o celular deitado), a janela rola inteira, com os botões no fim e o título no alto */
+@media (max-height: 420px) {
+  .folha:not(:has(.ch-pe)) { overflow-y: auto; overscroll-behavior: contain; }
+  .folha:not(:has(.ch-pe)) > :is(.folha-cab, .folha-corpo) { flex: none; }
+  .folha:not(:has(.ch-pe)) > .folha-corpo { overflow: visible; }
+  .folha:not(:has(.ch-pe)) > .folha-cab { position: sticky; top: 0; z-index: 2; background: var(--card); }
+}
+.folha-pe .btn { flex: 1; padding: 13px 10px; }
+.folha-pe .btn.pri { flex: 1.2; }
+
+.campo { margin-bottom: 18px; }
+/* o título de um campo, um só em toda tela: 14 px, peso 500, na cor secundária, a 8 px do campo. Também os de dentro de uma dupla (o Saldo e o
+   Nível, o Pede e o Você tem). E os de dois campos lado a lado (o Horário e o A cada, o Código na bolsa e a Quantidade) */
+.campo > label, .campo > .lbl, .campo .duo > div > label, .campo .duo > div > .lbl, .op-hora-l > div > label, .papel-2 > div > label {
+  display: block; color: var(--text-2); font: 500 14px/1.3 var(--font); margin-bottom: 8px;
+}
+.ajuda { color: var(--muted); font-size: 13px; margin-top: 7px; }
+.ajuda:empty { margin-top: 0; }  /* Sem nada para dizer, não ocupa lugar (somava 7 px no fim da janela) */
+.ajuda.msg-ia { color: var(--danger); margin: 8px 0 0; }
+/* Atalho no celular: os passos e o caminho com o Copiar ao lado */
+.passos { margin: 0 0 14px; padding-left: 20px; color: var(--text-2); font-size: 14px; line-height: 1.5; }
+.passos li + li { margin-top: 4px; }
+/* Falar › Como configurar (sem fala para texto) e, no Uso da IA, onde ver o consumo de cada IA em uso */
+.passos-box { margin-top: 14px; }
+.passos-box > b { display: block; margin-bottom: 6px; }
+.passos-box .passos { margin-bottom: 0; }
+.uso-nota + .uso-nota { margin-top: 4px; }
+/* o caminho na largura toda (inteiro também em 320 px), o Copiar embaixo */
+.copiar { display: grid; gap: 8px; }
+.copiar .inp { min-width: 0; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+.ajuda b { color: var(--text); font-weight: 600; }
+.inp {
+  width: 100%; min-width: 0; border: 1.5px solid var(--line-2); background: var(--bg); border-radius: var(--r-ctl);
+  padding: 12px 14px; font: 400 16px/1.4 var(--font); outline: none; min-height: 50px;
+}
+.inp:focus { border-color: var(--accent); }
+/* um texto de uma linha que pode ser longo (descrição, nome, observação) mostra tudo: cresce com o texto e aumenta
+   puxando o canto (textareas.js), como nos outros apps da família */
+textarea.inp.grow { field-sizing: content; max-height: 40vh; display: block; }
+.inp.erro { border-color: var(--danger); }
+input[type="date"].inp { padding-right: 10px; }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.duo > * { min-width: 0; }
+.duo:has(> div > :is(label, .lbl)), .en-2, .hr-2 { align-items: end; }
+.duo + .duo { margin-top: 14px; }
+.duo > div > .seg { margin: 0; }
+@media (max-width: 600px) { .duo:has(> div > .seg) { grid-template-columns: minmax(0, 1fr); } }  /* Milhas ou Trechos, com a letra e o ícone de sempre */
+.pref { display: flex; align-items: center; border: 1.5px solid var(--line-2); background: var(--bg); border-radius: var(--r-ctl); padding: 0 12px; min-height: 50px; }
+.pref:focus-within { border-color: var(--accent); }
+.pref.erro { border-color: var(--danger); }
+/* O valor da conta de luz deste mês, que o consumo atualiza sozinho */
+.pref.travado, .pref.travado:focus-within { background: var(--card-2); border-color: var(--line-2); }
+.pref.travado input { cursor: default; color: var(--text); }
+.pref.travado > .ic-s { color: var(--muted); flex: none; }
+.lf-luz .ajuda { display: flex; gap: 6px; align-items: flex-start; }
+.lf-luz .ajuda > .ic-s { flex: none; color: var(--accent-text); margin-top: 1px; }
+/* A dica com o ícone tem o texto ao lado dele, num <span>, como a da Conta de luz */
+.ajuda.com-ic { display: flex; gap: 6px; align-items: flex-start; }
+.ajuda.com-ic > .ic-s { flex: none; margin-top: 1px; }
+/* O campo que o Salvar recusa vazio tem a borda na cor do app, misturada com a de sempre, com a mesma espessura; recusado (.erro, aria-invalid), a
+   borda vermelha, a do Apagar, até a pessoa escrever */
+.inp[aria-required="true"], .pref:has(> input[aria-required="true"]) { border-color: color-mix(in srgb, var(--accent) 55%, var(--line-2)); }
+.inp[aria-required="true"]:focus, .pref:has(> input[aria-required="true"]):focus-within { border-color: var(--accent); }
+.inp.erro, .inp.erro:focus, .inp[aria-invalid="true"], .inp[aria-invalid="true"]:focus,
+.pref.erro:has(> input), .pref.erro:has(> input):focus-within,
+.pref:has(> input[aria-invalid="true"]), .pref:has(> input[aria-invalid="true"]):focus-within { border-color: var(--danger); }
+.pref span { color: var(--muted); font: 500 16px/1 var(--font-d); white-space: nowrap; }
+.pref input { flex: 1; min-width: 0; border: 0; background: none; outline: none; padding: 12px 8px; font: 600 19px/1.2 var(--font-d); }
+.dono-seg button.on.terc { background: var(--terc); border-color: var(--terc); color: var(--bg); }
+.abre { display: flex; align-items: center; gap: 8px; color: var(--text-2); font: 500 14px var(--font); padding: 4px 0; }
+.abre svg { transition: transform .15s; }
+.abre.on svg { transform: rotate(90deg); }
+/* A Observação com o ícone dela e a seta no fim (como os campos que fecham pelo título) */
+.abre.ttl { width: 100%; gap: 0; text-align: left; }
+.abre.ttl > .fl-val { margin-left: 6px; }
+.abre.ttl.on svg { transform: none; }
+.abre.ttl > .fl-val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 400; }
+.abre.ttl::after {
+  content: ""; flex: none; width: 20px; height: 20px; margin-left: auto; background: var(--muted); transform: rotate(-90deg); transition: transform .2s;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 20px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 20px no-repeat;
+}
+.abre.ttl.on::after { transform: none; }
+.msg-erro { color: var(--danger); font-size: 13px; margin-top: 6px; }

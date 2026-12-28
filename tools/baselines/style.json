@@ -1,0 +1,276 @@
+{
+ "sobre": "Os casos fora do padrão de antes da conferência (tools/style.py). Só desce: corrigiu, rode python3 tools/style.py --base. Subir só com aprovação (--aceitar).",
+ "arquivos": {
+  "apps/correria/web/styles/ai-usage.css": {
+   "letra|12.5px": 2
+  },
+  "apps/correria/web/styles/base.css": {
+   "letra|14.5px": 1,
+   "maiúsculas|uppercase": 1
+  },
+  "apps/correria/web/styles/cards.css": {
+   "letra|11px": 1,
+   "letra|12.5px": 1,
+   "letra|15.5px": 1,
+   "letra|18px": 1,
+   "letra|38px": 1,
+   "maiúsculas|uppercase": 2
+  },
+  "apps/correria/web/styles/full-screen.css": {
+   "letra|28px": 1
+  },
+  "apps/correria/web/styles/home.css": {
+   "letra|12.5px": 1,
+   "letra|14.5px": 2,
+   "letra|24px": 2
+  },
+  "apps/correria/web/styles/report.css": {
+   "letra|10.5px": 1,
+   "letra|14.5px": 2,
+   "letra|30px": 1,
+   "maiúsculas|uppercase": 1
+  },
+  "apps/correria/web/styles/rounds.css": {
+   "letra|10px": 1
+  },
+  "apps/correria/web/styles/sidebar.css": {
+   "letra|12.5px": 1,
+   "letra|14.5px": 1,
+   "letra|25px": 1
+  },
+  "apps/correria/web/styles/visuals.css": {
+   "letra|12.5px": 1,
+   "letra|14.5px": 1,
+   "letra|26px": 1,
+   "letra|clamp(24px,": 1
+  },
+  "apps/correria/web/styles/windows.css": {
+   "letra|12.5px": 1,
+   "letra|18px": 1
+  },
+  "apps/correria/web/styles/youtube.css": {
+   "letra|14.5px": 1,
+   "letra|40px": 1
+  },
+  "apps/cronologia/frontend/src/agora-resumo.js": {
+   "letra|18px": 1,
+   "maiúsculas|uppercase": 1
+  },
+  "apps/cronologia/frontend/src/anexos-ui.js": {
+   "caixinha|type=\"checkbox\"": 1
+  },
+  "apps/cronologia/frontend/src/cal-styles.js": {
+   "letra|10px": 1,
+   "letra|18px": 3,
+   "letra|24px": 3,
+   "letra|25px": 1,
+   "maiúsculas|uppercase": 1
+  },
+  "apps/cronologia/frontend/src/cronologia-app.js": {
+   "espaço|style=…px": 1
+  },
+  "apps/cronologia/frontend/src/graficos-relatorio.js": {
+   "letra|30px": 1,
+   "maiúsculas|uppercase": 2
+  },
+  "apps/cronologia/frontend/src/memoria-card.js": {
+   "letra|1.35em": 1
+  },
+  "apps/cronologia/frontend/src/painel.js": {
+   "letra|12.5px": 2,
+   "letra|18px": 1,
+   "letra|1em": 1,
+   "letra|24px": 1,
+   "letra|26px": 1,
+   "letra|27px": 1,
+   "letra|30px": 3,
+   "letra|36px": 2,
+   "letra|44px": 1,
+   "letra|clamp(24px,": 1,
+   "maiúsculas|uppercase": 3
+  },
+  "apps/cronologia/frontend/src/styles.js": {
+   "letra|24px": 1,
+   "letra|25px": 4,
+   "letra|28px": 2,
+   "maiúsculas|uppercase": 1
+  },
+  "apps/economia/web/components/nav.js": {
+   "letra|10.5px": 1
+  },
+  "apps/economia/web/markup/top-and-offers.html": {
+   "letra|10.5px": 1
+  },
+  "apps/economia/web/screens/coupons.js": {
+   "caixinha|type=\"checkbox\"": 1
+  },
+  "apps/economia/web/screens/list-photo.js": {
+   "caixinha|type=\"checkbox\"": 1
+  },
+  "apps/economia/web/screens/lists.js": {
+   "caixinha|type=\"checkbox\"": 1
+  },
+  "apps/economia/web/screens/stores.js": {
+   "caixinha|type=\"checkbox\"": 2
+  },
+  "apps/economia/web/styles/base.css": {
+   "maiúsculas|uppercase": 1
+  },
+  "apps/economia/web/styles/folds-and-charts.css": {
+   "maiúsculas|uppercase": 1
+  },
+  "apps/economia/web/styles/more.css": {
+   "maiúsculas|uppercase": 1
+  },
+  "apps/economia/web/styles/offers.css": {
+   "maiúsculas|uppercase": 2
+  },
+  "apps/gerencia/web/components/header.js": {
+   "letra|18.5px": 2
+  },
+  "apps/gerencia/web/screens/income-deductions.js": {
+   "caixinha|type=\"checkbox\"": 1
+  },
+  "apps/gerencia/web/styles/ai-and-forms.css": {
+   "letra|18px": 1,
+   "letra|26px": 1,
+   "letra|28px": 1
+  },
+  "apps/gerencia/web/styles/base.css": {
+   "letra|18px": 1,
+   "letra|25px": 1,
+   "letra|66px": 1,
+   "maiúsculas|uppercase": 3
+  },
+  "apps/gerencia/web/styles/cash-lists.css": {
+   "maiúsculas|uppercase": 1
+  },
+  "apps/gerencia/web/styles/charts.css": {
+   "letra|0.9em": 1,
+   "letra|40px": 1
+  },
+  "apps/gerencia/web/styles/home-and-cash.css": {
+   "letra|18px": 3,
+   "letra|30px": 1
+  },
+  "apps/gerencia/web/styles/more.css": {
+   "letra|11px": 1,
+   "letra|38px": 1,
+   "maiúsculas|uppercase": 1
+  },
+  "apps/gerencia/web/styles/salary-and-refunds.css": {
+   "letra|24px": 1
+  },
+  "apps/gerencia/web/styles/sidebar.css": {
+   "letra|25px": 1,
+   "letra|min(116px,": 1
+  },
+  "apps/inventario/web/components/fields.js": {
+   "caixinha|type=\"checkbox\"": 1
+  },
+  "apps/inventario/web/components/photos.js": {
+   "caixinha|type=\"checkbox\"": 1
+  },
+  "apps/inventario/web/helpers/format.js": {
+   "letra|10.5px": 1
+  },
+  "apps/inventario/web/screens/catalog.js": {
+   "caixinha|type=\"checkbox\"": 1
+  },
+  "apps/inventario/web/screens/fiscal-receipt.js": {
+   "caixinha|type=\"checkbox\"": 1
+  },
+  "apps/inventario/web/screens/phone-apps.js": {
+   "caixinha|type=\"checkbox\"": 1
+  },
+  "apps/inventario/web/screens/room-forms.js": {
+   "maiúsculas|uppercase": 2
+  },
+  "apps/inventario/web/styles/ai-usage.css": {
+   "letra|48px": 1
+  },
+  "apps/inventario/web/styles/base.css": {
+   "maiúsculas|uppercase": 1
+  },
+  "apps/inventario/web/styles/chat.css": {
+   "letra|30px": 1
+  },
+  "apps/inventario/web/styles/durations.css": {
+   "letra|26px": 1
+  },
+  "apps/inventario/web/styles/goods-and-sales.css": {
+   "letra|0.8em": 1,
+   "letra|18px": 1
+  },
+  "apps/inventario/web/styles/home.css": {
+   "letra|18px": 1
+  },
+  "apps/inventario/web/styles/item-sheet.css": {
+   "letra|24px": 1
+  },
+  "apps/inventario/web/styles/more.css": {
+   "letra|40px": 1,
+   "maiúsculas|uppercase": 1
+  },
+  "apps/inventario/web/styles/report.css": {
+   "letra|10.5px": 1,
+   "letra|11pt": 1,
+   "letra|24px": 1,
+   "letra|30px": 1,
+   "letra|clamp(44px,": 1,
+   "maiúsculas|uppercase": 1
+  },
+  "apps/inventario/web/styles/research.css": {
+   "letra|18px": 1
+  },
+  "apps/inventario/web/styles/rooms.css": {
+   "letra|24px": 1,
+   "letra|30px": 1
+  },
+  "apps/inventario/web/styles/settings.css": {
+   "letra|30px": 1
+  },
+  "apps/inventario/web/styles/viewer-and-tabs.css": {
+   "letra|10px": 1,
+   "letra|18px": 1
+  },
+  "apps/inventario/web/styles/windows.css": {
+   "letra|26px": 1,
+   "letra|40px": 1
+  },
+  "apps/memoria/frontend/src/styles.js": {
+   "letra|1.35em": 1,
+   "letra|18px": 1,
+   "letra|24px": 1,
+   "letra|25px": 7,
+   "letra|28px": 1,
+   "letra|clamp(28px,": 1,
+   "maiúsculas|uppercase": 1
+  },
+  "apps/odisseia/web/styles/base.css": {
+   "maiúsculas|uppercase": 1
+  },
+  "apps/odisseia/web/styles/charts.css": {
+   "letra|10.5px": 1,
+   "letra|25px": 1,
+   "letra|30px": 1,
+   "maiúsculas|uppercase": 1
+  },
+  "apps/odisseia/web/styles/chat.css": {
+   "letra|26px": 1
+  },
+  "apps/odisseia/web/styles/lists.css": {
+   "letra|38px": 1,
+   "maiúsculas|uppercase": 1
+  },
+  "apps/resolvia/frontend/src/styles.js": {
+   "letra|25px": 2,
+   "maiúsculas|uppercase": 1
+  },
+  "shared/lit/about.js": {
+   "letra|11px": 1,
+   "letra|18px": 1,
+   "maiúsculas|uppercase": 1
+  }
+ }
+}

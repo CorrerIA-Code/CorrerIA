@@ -1,0 +1,202 @@
+{
+  "versao": 2,
+  "gerado_em": "2026-10-18T15:51:00-03:00",
+  "proxima_atualizacao": "2026-10-19T07:52:00-03:00",
+  "lista": [
+    {"produto": "Café torrado e moído · 500 g", "precos": {"sol": 19.90, "serra": {"preco": 18.49, "clube": 16.99}, "lua": {"preco": 22.98, "clube": 17.98}, "rio": 19.49, "estrela": 18.90, "amazon": {"preco": 18.99, "frete": 0, "prazo_dias": 2}, "mercadolivre": {"preco": 17.49, "frete": 9.90, "prazo_dias": 3}}},
+    {"produto": "Leite UHT integral · 1 L", "precos": {"sol": 5.49, "serra": {"preco": 5.19, "clube": 4.69}, "lua": 5.69, "rio": 5.39, "estrela": 4.79}},
+    {"produto": "Papel higiênico folha dupla · 12 rolos", "base": {"quantidade": 12, "unidade": "un", "rotulo": "rolo"}, "precos": {"flor": 23.90, "verde": 22.49, "sol": 17.90, "serra": 18.49, "rio": {"preco": 19.90, "clube": 15.99}, "estrela": 16.99}, "tamanhos": [{"rede": "sol", "embalagem": "Pacote 24 rolos", "quantidade": 24, "preco": 35.90}, {"rede": "amazon", "embalagem": "Kit 24 rolos", "quantidade": 24, "preco": 36.90, "frete": 0, "prazo_dias": 2}]},
+    {"produto": "Desinfetante lavanda", "base": {"quantidade": 1, "unidade": "L"}, "precos": {"flor": 22.90, "verde": 23.49, "sol": 21.90, "serra": 19.98, "lua": 20.49, "estrela": 17.49, "amazon": {"preco": 19.90, "frete": 0, "prazo_dias": 2}}, "tamanhos": [{"rede": "estrela", "embalagem": "Galão 5 L", "quantidade": 5, "preco": 79.90}, {"rede": "lua", "embalagem": "Galão 5 L", "quantidade": 5, "preco": 89.90}, {"rede": "amazon", "embalagem": "Galão 5 L", "quantidade": 5, "preco": 84.90, "frete": 0, "prazo_dias": 2}, {"rede": "mercadolivre", "embalagem": "Kit 3 × 1 L", "quantidade": 3, "preco": 54.90, "frete": 0, "prazo_dias": 3}]},
+    {"produto": "Creme dental menta · 90 g", "base": {"quantidade": 0.09, "unidade": "kg"}, "precos": {"flor": 14.99, "verde": 15.49, "azul": 15.90, "drogalua": 16.99, "sol": 9.98, "serra": 10.49, "lua": 11.49, "estrela": 8.99}, "tamanhos": [{"rede": "mercadolivre", "embalagem": "Kit 6 × 90 g", "quantidade": 0.54, "preco": 44.90, "frete": 0, "prazo_dias": 2}]},
+    {"produto": "Vitamina C 1 g · 60 comprimidos", "precos": {"flor": 69.90, "verde": 66.90, "azul": 59.90, "drogalua": 64.90, "praca": 68.90, "lua": 62.90, "shopee": {"preco": 52.90, "frete": 12.90, "prazo_dias": 6}}},
+    {"produto": "Dipirona 500 mg · 30 comp. (genérico)", "precos": {"flor": 9.90, "verde": 10.49, "azul": 12.90, "drogalua": 14.29, "praca": 11.50}},
+    {"produto": "Café em cápsulas · 100 un.", "precos": {"serra": {"preco": 189.90, "clube": 159.90}, "sol": 172.90, "estrela": 179.90, "lua": 184.90, "rio": 189.90, "amazon": {"preco": 164.90, "frete": 0, "prazo_dias": 2}}},
+    {"produto": "Sabão em pó · 4 kg", "base": {"quantidade": 4, "unidade": "kg"}, "precos": {"sol": 27.90, "estrela": 25.49, "rio": 24.90, "lua": 26.90, "serra": 29.90}, "tamanhos": [{"rede": "mercadolivre", "embalagem": "Kit 3 × 4 kg", "quantidade": 12, "preco": 64.90, "frete": 0, "prazo_dias": 3}, {"rede": "lua", "embalagem": "Pacote 12 kg", "quantidade": 12, "preco": 71.90}]}
+  ],
+  "categorias": [
+    {
+      "id": "farmacias",
+      "nome": "Farmácias",
+      "singular": "Farmácia",
+      "aviso": "Os preços desta aba são ilustrativos, só para mostrar como fica.",
+      "redes": [
+        {"id": "flor", "nome": "Drogaria Flor", "curto": "Drog. Flor"},
+        {"id": "verde", "nome": "Farmácia Verde", "curto": "Farm. Verde"},
+        {"id": "azul", "nome": "Farmácia Azul", "curto": "Farm. Azul", "nota": "A Farmácia Azul mostra preço por CEP. As ofertas aparecem depois da primeira busca no seu CEP."},
+        {"id": "drogalua", "nome": "Drogaria Lua", "curto": "Drog. Lua", "nota": "A Drogaria Lua mostra preço por CEP e cupons só com login. Aparecem depois da primeira busca e do login."},
+        {"id": "praca", "nome": "Farmácia da Praça", "curto": "Da Praça", "nota": "Loja encontrada perto de você. As ofertas aparecem na próxima atualização."},
+        {"id": "indep", "nome": "Drogaria independente", "curto": "Independente", "nota": "Não tem loja online. As ofertas vêm do encarte que ela publica no Instagram."}
+      ],
+      "lojas": [
+        {"rede": "indep", "distancia_km": 0.4, "horario": "Aberta até 20h", "fontes": ["Instagram"]},
+        {"rede": "azul", "distancia_km": 0.6, "horario": "Aberta 24 horas", "fontes": ["Site", "App", "Clube"]},
+        {"rede": "flor", "distancia_km": 0.9, "horario": "Aberta até 22h", "fontes": ["Site", "Encarte", "Clube"]},
+        {"rede": "praca", "distancia_km": 1.1, "horario": "Aberta até 22h", "fontes": ["Site", "Encarte"]},
+        {"rede": "drogalua", "distancia_km": 1.4, "horario": "Aberta até 23h", "fontes": ["Site", "App", "Clube"]},
+        {"rede": "verde", "distancia_km": 1.8, "horario": "Aberta até 21h", "fontes": ["Site", "Encarte", "Clube"]}
+      ],
+      "cupons": [
+        {"rede": "flor", "codigo": "FLOR40", "valor": 40, "beneficio": "R$ 40 de desconto", "condicao": "Pedidos acima de R$ 439,90", "valido_ate": "2026-10-26", "status": "confirmado"},
+        {"rede": "flor", "codigo": "FLOR20", "valor": 20, "beneficio": "R$ 20 de desconto", "condicao": "Pedidos acima de R$ 239,90", "valido_ate": "2026-10-26", "status": "confirmado"},
+        {"rede": "flor", "codigo": "APP10", "valor": 10, "beneficio": "R$ 10 de desconto", "condicao": "Primeira compra pelo app, acima de R$ 99,90", "valido_ate": "2027-01-01", "status": "confirmado"},
+        {"rede": "azul", "codigo": "PRIMEIRACOMPRA", "valor": 5, "beneficio": "R$ 5 de desconto", "condicao": "No site e no app", "valido_ate": null, "status": "confirmado"},
+        {"rede": "verde", "codigo": null, "beneficio": "Testar FLOR20 e FLOR40", "condicao": "Mesma empresa da Drogaria Flor. Os cupons da Farmácia Verde não apareceram no site.", "valido_ate": null, "status": "testar"},
+        {"rede": "azul", "codigo": null, "beneficio": "Cupons da sua carteira", "valido_ate": null, "status": "login"},
+        {"rede": "drogalua", "codigo": null, "beneficio": "Cupons da sua conta Drogaria Lua", "valido_ate": null, "status": "login"}
+      ],
+      "ofertas": [
+        {"id": "flor-omeprazol-20", "rede": "flor", "produto": "Omeprazol 20 mg · 28 cápsulas", "preco_normal": 23.82, "preco_oferta": 5.66, "tipo": "promo", "receita": "tarja", "tags": ["medicamento"]},
+        {"id": "flor-nimesulida-100", "rede": "flor", "produto": "Nimesulida 100 mg · 12 comprimidos", "preco_normal": 26.42, "preco_oferta": 7.25, "tipo": "promo", "receita": "tarja", "tags": ["medicamento"]},
+        {"id": "flor-dipirona-1g", "rede": "flor", "produto": "Dipirona 1 g · 10 comprimidos", "preco_normal": 26.64, "preco_oferta": 9.20, "tipo": "promo", "receita": "mip", "tags": ["medicamento"]},
+        {"id": "flor-antigripal-20", "rede": "flor", "produto": "Antigripal · 20 cápsulas", "preco_normal": 30.20, "preco_oferta": 12.90, "tipo": "promo", "receita": "mip", "tags": ["medicamento"]},
+        {"id": "flor-escova-eletrica", "rede": "flor", "produto": "Escova dental elétrica", "preco_normal": 67.99, "preco_oferta": 34.90, "tipo": "promo", "tags": ["bucal"]},
+        {"id": "flor-assadura-40", "rede": "flor", "produto": "Creme para assadura · 40 g", "preco_normal": 31.50, "preco_oferta": 20.99, "tipo": "promo", "tags": ["bebe"]},
+        {"id": "flor-fralda-g-92", "rede": "flor", "produto": "Fralda tamanho G · 92 un.", "preco_normal": 139.90, "preco_oferta": 105.90, "tipo": "promo", "tags": ["bebe"]},
+        {"id": "verde-hidratante-750", "rede": "verde", "produto": "Hidratante corporal · 750 ml", "preco_normal": 100.90, "preco_oferta": 69.90, "tipo": "promo", "tags": ["skincare"]},
+        {"id": "verde-sabonete-1l", "rede": "verde", "produto": "Sabonete líquido · 1 L", "preco_normal": 68.90, "preco_oferta": 47.90, "tipo": "promo", "tags": ["skincare", "higiene"]},
+        {"id": "verde-infantil-400", "rede": "verde", "produto": "Sabonete infantil · 400 ml", "preco_normal": 37.99, "preco_oferta": 26.48, "tipo": "promo", "tags": ["bebe"]},
+        {"id": "verde-branqueador-90", "rede": "verde", "produto": "Creme dental branqueador · 90 g", "preco_normal": 40.50, "preco_oferta": 29.90, "tipo": "promo", "condicao": "Leve 3, pague 2", "tags": ["bucal"]},
+        {"id": "verde-antisseptico-1l", "rede": "verde", "produto": "Antisséptico bucal sem álcool · 1 L", "preco_normal": 37.90, "preco_oferta": 28.43, "tipo": "promo", "tags": ["bucal"]},
+        {"id": "verde-protetor-200", "rede": "verde", "produto": "Protetor solar corporal · 200 ml", "preco_normal": 105.90, "preco_oferta": 79.90, "tipo": "promo", "tags": ["skincare"]},
+        {"id": "verde-fralda-xxg-56", "rede": "verde", "produto": "Fralda tamanho XXG · 56 un.", "preco_normal": 104.90, "preco_oferta": 84.90, "tipo": "promo", "tags": ["bebe"]}
+      ],
+      "contas": [
+        {"rede": "azul", "libera": "Carteira de cupons e preços do Clube Azul", "status": "pendente"},
+        {"rede": "drogalua", "libera": "Cupons da conta e pontos", "status": "pendente"},
+        {"rede": "flor", "libera": "Preços do Clube Flor", "status": "pendente"},
+        {"rede": "verde", "libera": "Preços do Clube Verde", "status": "pendente"}
+      ]
+    },
+    {
+      "id": "mercados",
+      "nome": "Mercados",
+      "singular": "Mercado",
+      "aviso": "Os preços desta aba são ilustrativos, só para mostrar como fica.",
+      "redes": [
+        {"id": "sol", "nome": "Mercado Sol", "curto": "Mercado Sol"},
+        {"id": "serra", "nome": "Mercado Serra", "curto": "Mercado Serra"},
+        {"id": "lua", "nome": "Mercado Lua", "curto": "Mercado Lua"},
+        {"id": "rio", "nome": "Mercado Rio", "curto": "Mercado Rio"},
+        {"id": "estrela", "nome": "Atacado Estrela", "curto": "Estrela"},
+        {"id": "vale", "nome": "Mercado Vale", "curto": "Mercado Vale"},
+        {"id": "mercadinho", "nome": "Mercadinho do bairro", "curto": "Mercadinho"}
+      ],
+      "lojas": [
+        {"rede": "sol", "distancia_km": 0.8, "horario": "Aberto até 22h", "fontes": ["Site", "Encarte", "App"]},
+        {"rede": "serra", "distancia_km": 1.2, "horario": "Aberto até 22h", "fontes": ["Encarte", "Clube"]},
+        {"rede": "lua", "distancia_km": 1.5, "horario": "Aberto até 22h", "fontes": ["Site", "Encarte"]},
+        {"rede": "rio", "distancia_km": 1.7, "horario": "Aberto até 21h", "fontes": ["Encarte", "Clube"]},
+        {"rede": "estrela", "distancia_km": 1.9, "horario": "Aberto até 22h", "fontes": ["Tiendeo", "App"]},
+        {"rede": "vale", "distancia_km": 3.6, "horario": "Aberto até 22h", "fontes": ["Encarte", "Clube"]},
+        {"rede": "mercadinho", "distancia_km": 0.3, "horario": "Aberto até 20h", "fontes": ["Instagram"]}
+      ],
+      "cupons": [
+        {"rede": "serra", "codigo": null, "beneficio": "Ofertas do Clube Serra", "valido_ate": null, "status": "login"},
+        {"rede": "estrela", "codigo": null, "beneficio": "Cupons do Clube Estrela", "valido_ate": null, "status": "login"},
+        {"rede": "vale", "codigo": null, "beneficio": "Clube Vale", "valido_ate": null, "status": "login"}
+      ],
+      "ofertas": [
+        {"id": "sol-arroz-5kg", "rede": "sol", "produto": "Arroz branco tipo 1 · 5 kg", "preco_normal": 27.90, "preco_oferta": 21.90, "tipo": "promo", "tags": ["alimentos"]},
+        {"id": "lua-cafe-500", "rede": "lua", "produto": "Café torrado e moído · 500 g", "preco_normal": 22.98, "preco_oferta": 17.98, "tipo": "clube", "tamanho": {"quantidade": 0.5, "unidade": "kg"}, "tags": ["alimentos", "cafe"]},
+        {"id": "estrela-leite-1l", "rede": "estrela", "produto": "Leite UHT integral · 1 L", "preco_normal": 5.29, "preco_oferta": 4.79, "tipo": "atacado", "condicao": "A partir de 12 unidades", "tags": ["alimentos", "lactose"]},
+        {"id": "serra-patinho-kg", "rede": "serra", "produto": "Patinho moído", "preco_normal": 46.90, "preco_oferta": 39.90, "tipo": "clube", "unidade": "kg", "tags": ["alimentos", "carnes"]},
+        {"id": "vale-azeite-500", "rede": "vale", "produto": "Azeite extra virgem · 500 ml", "preco_normal": 36.90, "preco_oferta": 29.90, "tipo": "clube", "tags": ["alimentos"]},
+        {"id": "rio-papel-12", "rede": "rio", "produto": "Papel higiênico folha dupla · 12 rolos", "preco_normal": 24.90, "preco_oferta": 19.90, "tipo": "promo", "tags": ["limpeza"]},
+        {"id": "rio-encarte-sabao", "rede": "rio", "produto": "Sabão em pó · 1,6 kg", "preco_normal": null, "preco_oferta": 26.90, "tipo": "encarte", "encarte": true, "valido_ate": "2026-10-21", "tags": ["limpeza"]},
+        {"id": "estrela-desinfetante-5l", "rede": "estrela", "produto": "Desinfetante lavanda · galão 5 L", "preco_normal": 94.90, "preco_oferta": 79.90, "tipo": "promo", "tamanho": {"quantidade": 5, "unidade": "L"}, "tags": ["limpeza"]},
+        {"id": "serra-cafe-capsulas", "rede": "serra", "produto": "Café em cápsulas · 100 un.", "preco_normal": 189.90, "preco_oferta": 159.90, "tipo": "clube", "tags": ["alimentos", "cafe"]},
+        {"id": "sol-cerveja-12", "rede": "sol", "produto": "Cerveja pilsen lata 350 ml · 12 un.", "preco_normal": 47.88, "preco_oferta": 39.90, "tipo": "promo", "tags": ["alimentos", "alcool"]}
+      ],
+      "contas": [
+        {"rede": "serra", "libera": "Ofertas ativadas no Clube Serra", "status": "pendente"},
+        {"rede": "rio", "libera": "Preço de clube do Clube Rio", "status": "pendente"},
+        {"rede": "estrela", "libera": "Cupons do app Clube Estrela", "status": "pendente"},
+        {"rede": "vale", "libera": "Ofertas do Clube Vale", "status": "pendente"}
+      ]
+    },
+    {
+      "id": "petshops",
+      "nome": "Pet shops",
+      "singular": "Pet shop",
+      "aviso": "Os preços desta aba são ilustrativos, só para mostrar como fica.",
+      "redes": [
+        {"id": "petbairro", "nome": "Pet shop do bairro", "curto": "Pet do bairro", "nota": "Não tem loja online. As ofertas vêm do que ele publica no Instagram e no WhatsApp."},
+        {"id": "petsol", "nome": "Pet Sol", "curto": "Pet Sol"},
+        {"id": "petlua", "nome": "Pet Lua", "curto": "Pet Lua"}
+      ],
+      "lojas": [
+        {"rede": "petbairro", "distancia_km": 0.5, "horario": "Aberto até 19h", "fontes": ["Instagram", "WhatsApp"]},
+        {"rede": "petsol", "distancia_km": 1.6, "horario": "Aberto até 22h", "fontes": ["Site", "App", "Clube"]},
+        {"rede": "petlua", "distancia_km": 3.1, "horario": "Aberto até 22h", "fontes": ["Site", "App", "Clube"]}
+      ],
+      "cupons": [
+        {"rede": "petsol", "codigo": null, "beneficio": "Cupons da sua conta Pet Sol", "condicao": "Os cupons de cliente cadastrado entram aqui pelo print do app, em Mais › Lojas › Cupons do app.", "valido_ate": null, "status": "login"},
+        {"rede": "petlua", "codigo": null, "beneficio": "Cupons da sua conta Pet Lua", "condicao": "Os cupons de cliente cadastrado entram aqui pelo print do app, em Mais › Lojas › Cupons do app.", "valido_ate": null, "status": "login"}
+      ],
+      "ofertas": [
+        {"id": "petsol-racao-10", "rede": "petsol", "produto": "Ração para cães filhotes · 10,1 kg", "preco_normal": 219.90, "preco_oferta": 179.90, "tipo": "promo", "tags": ["pet", "cachorro"]},
+        {"id": "petsol-tapete-30", "rede": "petsol", "produto": "Tapete higiênico para cães · 30 un.", "preco_normal": 32.90, "preco_oferta": 24.90, "tipo": "promo", "tags": ["pet", "cachorro"]},
+        {"id": "petsol-caminha", "rede": "petsol", "produto": "Caminha para cães · tamanho M", "preco_normal": 89.90, "preco_oferta": 59.90, "tipo": "promo", "tags": ["pet", "cachorro"]},
+        {"id": "petbairro-sache-12", "rede": "petbairro", "produto": "Sachê para cães · caixa com 12", "preco_normal": 26.90, "preco_oferta": 19.90, "tipo": "promo", "tags": ["pet", "cachorro"]},
+        {"id": "petlua-racao-cao-15", "rede": "petlua", "produto": "Ração para cães adultos porte médio · 15 kg", "preco_normal": 239.90, "preco_oferta": 199.90, "tipo": "clube", "tags": ["pet", "cachorro"]},
+        {"id": "petlua-antipulgas-cao", "rede": "petlua", "produto": "Antipulgas para cães de 10 a 25 kg · 3 comprimidos", "preco_normal": 249.90, "preco_oferta": 199.90, "tipo": "promo", "tags": ["pet", "cachorro"]}
+      ],
+      "contas": [
+        {"rede": "petsol", "libera": "Preços e cupons de cliente cadastrado", "status": "pendente"},
+        {"rede": "petlua", "libera": "Preços e cupons de cliente cadastrado", "status": "pendente"}
+      ]
+    },
+    {
+      "id": "online",
+      "nome": "Online",
+      "singular": "Online",
+      "aviso": "Os preços desta aba são ilustrativos, só para mostrar como fica.",
+      "redes": [
+        {"id": "mercadolivre", "nome": "Mercado Livre", "curto": "Mercado Livre"},
+        {"id": "amazon", "nome": "Amazon", "curto": "Amazon"},
+        {"id": "shopee", "nome": "Shopee", "curto": "Shopee"}
+      ],
+      "lojas": [
+        {"rede": "mercadolivre", "distancia_km": null, "horario": "Entrega no seu CEP", "fontes": ["Site", "App"]},
+        {"rede": "amazon", "distancia_km": null, "horario": "Entrega no seu CEP", "fontes": ["Site", "App"]},
+        {"rede": "shopee", "distancia_km": null, "horario": "Entrega no seu CEP", "fontes": ["Site", "App"]}
+      ],
+      "cupons": [],
+      "ofertas": [
+        {"id": "amazon-papel-24", "rede": "amazon", "produto": "Papel higiênico folha dupla · 24 rolos", "preco_normal": 46.90, "preco_oferta": 36.90, "tipo": "promo", "frete": 0, "prazo_dias": 2, "vendedor": "Amazon", "oficial": true, "unidades": 24, "tags": ["limpeza"]},
+        {"id": "ml-sabao-kit3", "rede": "mercadolivre", "produto": "Sabão em pó · kit com 3 de 4 kg", "preco_normal": 89.70, "preco_oferta": 64.90, "tipo": "promo", "frete": 0, "prazo_dias": 3, "vendedor": "Loja oficial da marca", "oficial": true, "unidades": 3, "tags": ["limpeza"]},
+        {"id": "amazon-cafe-capsulas", "rede": "amazon", "produto": "Café em cápsulas · 100 un.", "preco_normal": 219.90, "preco_oferta": 164.90, "tipo": "promo", "frete": 0, "prazo_dias": 2, "vendedor": "Amazon", "oficial": true, "unidades": 1, "tags": ["alimentos", "cafe"]},
+        {"id": "ml-creme-dental-kit6", "rede": "mercadolivre", "produto": "Creme dental menta · kit com 6 de 90 g", "preco_normal": 59.94, "preco_oferta": 44.90, "tipo": "promo", "frete": 0, "prazo_dias": 2, "vendedor": "Loja oficial da marca", "oficial": true, "unidades": 6, "tags": ["bucal"]},
+        {"id": "shopee-vitamina-60", "rede": "shopee", "produto": "Vitamina C 1 g · 60 comprimidos", "preco_normal": 69.90, "preco_oferta": 52.90, "tipo": "promo", "frete": 12.90, "prazo_dias": 6, "vendedor": "Loja Exemplo", "oficial": false, "unidades": 1, "tags": ["medicamento"]},
+        {"id": "shopee-organizador-6", "rede": "shopee", "produto": "Organizador de gaveta · 6 un.", "preco_normal": 89.90, "preco_oferta": 39.90, "tipo": "promo", "frete": 0, "prazo_dias": 18, "vendedor": "Loja internacional", "oficial": false, "importado": true, "unidades": 1, "tags": ["limpeza"]},
+        {"id": "ml-fralda-2x56", "rede": "mercadolivre", "produto": "Fralda tamanho XXG · 2 pacotes de 56", "preco_normal": 209.80, "preco_oferta": 159.90, "tipo": "promo", "frete": 0, "prazo_dias": 2, "vendedor": "Loja oficial da marca", "oficial": true, "unidades": 2, "tags": ["bebe"]}
+      ],
+      "contas": []
+    }
+  ],
+  "config_exemplo": {
+    "cep": null,
+    "raio_km": 2,
+    "categorias": ["farmacias", "mercados", "petshops", "online"],
+    "online": {"marketplaces": ["mercadolivre", "amazon", "shopee"], "assinaturas": ["prime", "melimais"]},
+    "lojas": {"ignorar": [], "manter": [], "adicionar": []},
+    "lista": [
+      {"produto": "Café torrado e moído · 500 g", "compras": ["2026-09-20", "2026-09-30", "2026-10-10"]},
+      {"produto": "Leite UHT integral · 1 L", "compras": ["2026-09-29", "2026-10-06", "2026-10-13"], "origem": "ha"},
+      {"produto": "Papel higiênico folha dupla · 12 rolos", "compras": ["2026-08-30", "2026-09-24"]},
+      {"produto": "Desinfetante lavanda", "compras": ["2026-08-25", "2026-09-24"]},
+      {"produto": "Creme dental menta · 90 g", "compras": ["2026-09-05"]},
+      {"produto": "Vitamina C 1 g · 60 comprimidos", "compras": []},
+      {"produto": "Dipirona 500 mg · 30 comp. (genérico)", "compras": ["2026-09-21"]},
+      {"produto": "Café em cápsulas · 100 un.", "compras": ["2026-08-25", "2026-09-24"]},
+      {"produto": "Sabão em pó · 4 kg", "compras": ["2026-09-28", "2026-10-08"]}
+    ],
+    "perfil": {"adultos": 2, "criancas": 0, "bebes": 0, "pets": {"cachorro": 1, "gato": 0, "outros": 0}, "restricoes": [], "interesses": ["cafe"], "nunca": []},
+    "cotidiano": {"mercado": ["sab"], "farmacia": ["qua"], "avisar": "vespera", "estoque": "normal"},
+    "roteiro": {"paradas": 2, "escopo": "tudo"},
+    "clubes": ["serra"],
+    "cupons_meus": [{"id": "meu-exemplo", "rede": "azul", "beneficio": "20% em vitamina C", "condicao": "Ativado no app Clube Azul", "valido_ate": "2026-10-24", "produto": "Vitamina C"}],
+    "sync": {"ativo": true, "entidade": "todo.shopping_list", "enviar_novos": true, "enviar_acabando": true},
+    "ocultas": []
+  }
+}

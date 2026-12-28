@@ -1,0 +1,138 @@
+// As peças do servidor, uma vez só: onde ele roda, os dados, o Home Assistant, as opções que os assuntos perguntam e quem
+// acompanha o quê.
+import { default as path } from "node:path";
+import { HomeAssistant } from "../integrations/frase.js";
+import { Store } from "../data/store.js";
+import { FeriadosApi } from "../shared/feriados-api.js";
+import { AI } from "../ai/ai.js";
+import { AiUsage } from "../shared/usage.js";
+import { Ages } from "../data/ages.js";
+import { Historico } from "../data/historico.js";
+import { Guardados } from "../data/guardados.js";
+import { Folhas } from "../shared/folhas.js";
+import { UmaVez } from "./uma-vez.js";
+import { Placar } from "../integrations/placar.js";
+import { Gerencia } from "../integrations/gerencia.js";
+import { Voice } from "../shared/voice.js";
+import { Backups } from "../data/data.js";
+import { recusa } from "../shared/administra.js";
+import { Acesso } from "../shared/acesso.js";
+import { Notebook } from "../integrations/notebook.js";
+import { Correria, telaGuardada } from "../shared/correria.js";
+import { VERSION } from "../helpers/version.js";
+import { log } from "../shared/http.js";
+
+export const DEV = process.env.RESOLVIA_DEV === "1";
+export const PORT = Number(process.env.PORT || 8099);
+const HA_URL = process.env.HA_WS_URL || "ws://supervisor/core/websocket";
+export const TOKEN = process.env.SUPERVISOR_TOKEN || process.env.HA_TOKEN || "";
+export const DATA_DIR = process.env.DATA_DIR || "/data";
+const MEDIA_DIR = process.env.MEDIA_DIR || "/media";
+export const SHARE_DIR = process.env.SHARE_DIR || "/share";
+
+export const store = new Store(DATA_DIR, log);
+// The photos of the tasks (taken or chosen in the item sheet), one JPEG each: also a PNG or a PDF, up to 15 MB each, in the same folder and on the
+// same map (data.photos); the name the file had and when it came, in data.anexos
+export const PHOTO_DIR = path.join(DATA_DIR, "fotos");
+export const ANEXO_TIPO = { jpg: "image/jpeg", png: "image/png", pdf: "application/pdf" };
+// Mandar ao Gemini Notebook (integrations/notebook.js): a cópia do anexo na pasta de entrada do share, para o CorrerIA
+export const notebook = new Notebook({ shareRoot: SHARE_DIR, appDir: path.join(SHARE_DIR, "resolvia"), dataDir: DATA_DIR, log });
+export const guardados = new Guardados(store.banco, log); // Dados › Apagados
+export const pedidos = new UmaVez(); // Um item mandado de novo pela fila de quem estava sem conexão
+export const ha = new HomeAssistant(HA_URL, TOKEN, log);
+export const todoStates = new Map();
+export const appDueIds = new Set();
+export const appDescIds = new Set();
+export const apagadas = new Map(); // entity_id -> Map(uid -> task key): the tasks the app deleted, until limparApagadas sees them gone
+export const rawStates = new Map(); // entity_id -> the state of Home Assistant
+export const rawItems = new Map(); // entity_id -> the items of Home Assistant (without the deadlines of the app)
+export const itemWatchers = new Set(); // {session, id, entity}: the screens following the items of a list
+/** The open screens read again what the app keeps (the settings, points, rooms, who does it, photos). */
+export function avisarDados(ev) {
+  for (const w of dataWatchers) w.session.event(w.id, ev);
+}
+/** Mais > Configurações > Opções > Repetição: the automatic repetition is on (unset: on when there are rules, so nothing stops after an update). */
+export const repeatOn = () => {
+  const v = store.prefs.app.repeat_on;
+  return v === undefined ? Object.keys(store.rules || {}).length > 0 : v === true;
+};
+// Os feriados nacionais da BrasilAPI, um pedido por ano, em /data/feriados.json; sem ela, a conta do shared/feriados.js
+export const feriadosApi = new FeriadosApi({ dir: DATA_DIR, log, app: "ResolvIA" });
+// A BrasilAPI só com o Controlar prazos, a repetição ligada e alguma repetição em Somente dias úteis; sem isso, nenhum pedido (a tela e o prazo usam
+// a conta do shared/feriados.js)
+const precisaFeriados = () => store.prefs.app.due_off !== true && repeatOn() && Object.values(store.rules || {}).some((r) => r && r.uteis === true);
+export const buscarFeriados = () => (precisaFeriados() ? feriadosApi.atualizar().catch((err) => log.warn(`Feriados: ${err.message}`)) : Promise.resolve());
+// O retrato de cada dia e cada conclusão (quando, quem, no prazo), no banco (data/historico.js), para os gráficos de tendência
+export const historico = new Historico({ banco: store.banco, log });
+const LIVRE = DEV && process.env.RESOLVIA_LIVRE; // nos testes: os bytes livres na pasta share
+export const backups = new Backups({ dir: path.join(SHARE_DIR, "resolvia"), ...(LIVRE ? { livre: () => Number(LIVRE) } : {}) });
+export const placar = new Placar({ shareDir: SHARE_DIR });
+// Cômodos do InventarIA (Mais › Configurações › Integrações; off by default): a room for each task
+export const roomsOn = () => store.prefs.app.rooms_on === true;
+// … and the equipment (Mais › Configurações › Integrações › InventarIA › Usar equipamentos; off by default): an item for each task
+export const equipsOn = () => store.prefs.app.equips_on === true;
+// InventarIA › Usar bens (on unless turned off): the area Bens of the InventarIA, when it has one 2.80.0: desligado de início; quem liga é a chave
+// Usar bens
+export const bensOn = () => store.prefs.app.bens_on === true;
+// O Usar bens vale sozinho, sem o Usar equipamentos: um bem é um item da área Bens, ligado à tarefa como um equipamento (itemsOn: os itens de uma
+// tarefa valem; só com o Usar bens, os itens são só os bens)
+export const itemsOn = () => equipsOn() || bensOn();
+// Opções › Exibição › De quem é (off unless turned on): off, every list is everyone's (what was chosen is kept)
+export const ownersOn = () => store.prefs.app.owners_on === true;
+export const ownerOf = (prefs) => (ownersOn() && prefs && prefs.owner) || "";
+// Quem consertou. O gasto vai para o GerencIA só quando a pessoa pede na janela
+export const gerencia = new Gerencia({ shareDir: SHARE_DIR, log });
+export const tempoOn = () => store.prefs.app.tempo_on === true;
+export const dividirOn = () => store.prefs.app.dividir_on === true;
+export const folhasOn = () => store.prefs.app.folhas_on === true; // Integrações › MemorIA › Como se faz
+export const folhas = new Folhas({ shareRoot: SHARE_DIR, app: "ResolvIA", log });
+// Quem abre o ResolvIA, conferido em cada pedido da tela e na ligação /ws. Nasce para a casa toda
+export const acesso = new Acesso({ nome: "ResolvIA", dados: DATA_DIR, share: SHARE_DIR, app: "resolvia", dev: DEV, ws: (msg) => ha.sendNow(msg, 8000), maquina: process.env.RESOLVIA_HOST || undefined });
+export const consertosOn = () => store.prefs.app.consertos_on === true && store.prefs.app.ext_off !== true;
+export const consertosTela = () => ({ consertos: store.consertos, gerencia: !!gerencia.info() });
+export const HA_REST = process.env.HA_REST_URL || "http://supervisor/core/api";
+// Falar: the speech-to-text of Home Assistant (Assist)
+export const voice = new Voice({ ha, rest: HA_REST, token: TOKEN, log, pick: () => store.prefs.app.voice_engine || "" });
+export const usage = new AiUsage({ dir: DATA_DIR, sensor: "sensor.resolvia_ia_hoje", label: "ResolvIA", rest: HA_REST, token: TOKEN, log, enabled: () => store.prefs.app.sensors_on === true && !store.prefs.app.ai_off, banco: store.banco });
+export const ai = new AI({ ha, log, mediaDir: MEDIA_DIR, selected: () => store.prefs.app.ai_entity || "", selectedPhotos: () => store.prefs.app.ai_photos || "", usage, external: () => store.prefs.app.ext_off !== true });
+
+// Mais › Configurações › Integrações › CorrerIA (off by default; it does not need Usar IA): the WhatsApp, the Claude and
+// the Gemini read and change the lists through the tools (ai/ferramentas.js), with the key of share/resolvia/correria.json
+export const correriaOn = () => store.prefs.app.correria_on === true;
+/** O recursos do correria.json: cada recurso do app e se está ligado. */
+// Anexos (sem opção para desligar: sempre)
+const recursosLigados = () => ({ prazos: store.prefs.app.due_off !== true, pontos: store.prefs.app.points_on === true, responsaveis: store.prefs.app.owners_on === true, ia: store.prefs.app.ai_off !== true, anexos: true });
+// as lembranças da casa (do CorrerIA) vão para a IA daqui, só com a opção CorrerIA ligada
+// 1 memória só, da casa, de todos os apps da família: na pasta share do Home Assistant, fora da pasta de cada app
+export const MEMORIA_ARQ = process.env.MEMORIA_IA_ARQ || path.join(SHARE_DIR, "familia", "memoria_ia.json");
+// O Adicionar do CorrerIA: o correria.json diz a tela do app no navegador (tela: o X-Ingress-Path, guardado em /data/tela.txt; sem ela ainda, o app
+// nunca foi aberto, fica de fora) e o que o + daqui cria pela janela de cadastro (novos, na ordem do +): o Item, que não depende de opção nenhuma. O
+// CorrerIA abre <tela>/?novo=item&janela=1 (janela.js).
+export const TELA_ARQ = path.join(DATA_DIR, "tela.txt");
+// A Lista (a janela Nova lista), só com o acesso ao Home Assistant que a cria.
+const NOVOS = [{ tipo: "item", nome: "Item", ic: "list-checks" }, ...(TOKEN ? [{ tipo: "lista", nome: "Lista", ic: "list-plus" }] : [])];
+export const correria = new Correria({
+  about: { app: "resolvia", nome: "ResolvIA", assunto: "listas de tarefas da casa: o que fazer, prazos, compras, repetição e pontos" },
+  dir: path.join(SHARE_DIR, "resolvia"), dataDir: DATA_DIR, port: PORT, version: VERSION, log, enabled: correriaOn,
+  url: process.env.RESOLVIA_URL_INTERNA || "",
+  // O que está ligado (config/recursos.md, o contrato da família): prazos = Controlar prazos, pontos = Usar recompensas, responsaveis = De quem é,
+  // ia = Usar IA
+  extra: () => ({ tela: telaGuardada(TELA_ARQ) || undefined, novos: NOVOS, recursos: recursosLigados() }),
+});
+/** The user of Home Assistant of a request: the header the ingress puts (RESOLVIA_DEV_USER_ID: test hook, dev mode only). */
+export const usuarioDe = (headers) => headers["x-remote-user-id"] || (DEV && process.env.RESOLVIA_DEV_USER_ID) || null;
+/** null when they may; else what to answer: {code, status, message}. */
+export const soQuemAdministra = (userId, acao) => recusa(ha, userId, acao, DEV);
+/** The user of Home Assistant of a person ({id: "person.ana"}), for who is who in the scoreboard. */
+export async function userOf(pessoa) {
+  const id = String((pessoa && pessoa.id) || "");
+  if (!/^person\.[a-z0-9_]+$/.test(id)) return null;
+  const st = (await ha.send({ type: "get_states" })).find((s) => s.entity_id === id);
+  return (st && st.attributes.user_id) || null;
+}
+// Sugestões: since when each pending item is on its list, and the last suggestion of the AI
+export const ages = new Ages({ banco: store.banco, log });
+export const listWatchers = new Set(); // {session, id}
+export const ruleWatchers = new Set(); // {session, id}
+// The screens told when a tool of the CorrerIA writes (prefs, points, rooms, photos)
+export const dataWatchers = new Set(); // {session, id}

@@ -1,0 +1,179 @@
+/* As Ofertas. */
+/* O nome na largura toda, o preço e o desconto na linha de baixo e, à vista, só o Abrir na loja e as Ações, que abrem embaixo. Com mais largura, o
+   preço e o desconto vão para a direita do nome; na tela grande, os botões também */
+.deals{display:flex;flex-direction:column;container-type:inline-size}
+li.deal{display:grid;grid-template-columns:minmax(0,auto) minmax(min-content,1fr);gap:8px 12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+li.deal:first-child{border-top:0;padding-top:0}
+li.deal > *{grid-column:1 / -1;min-width:0}
+li.deal > .price{grid-column:1;flex-flow:row wrap;align-items:baseline;gap:2px 8px}
+li.deal > .price.so-preco{grid-column:1 / -1}
+li.deal > .price > .por{order:-1}
+li.deal > .price > .por + .de{width:0;min-width:100%;margin-right:-8px}  /* o preço por kg na linha de baixo, sem afastar o desconto do preço */
+li.deal > .off{grid-column:2;justify-self:start}
+.d-prod{font-weight:600;line-height:1.3}
+.why{font-size:13px;font-weight:600;color:var(--accent-text);margin-top:2px}
+.why.off-why{color:var(--warn)}
+.d-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;color:var(--muted);margin-top:3px}
+.tarja{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink)}
+.tarja::before{content:"";width:14px;height:5px;border-radius:2px;background:var(--deal)}
+.tarja.mip::before{background:var(--line)}
+.hide-btn{background:none;border:0;padding:0;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:2px}
+.hide-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:10px;font-size:13px}
+.hide-menu > span,.hide-menu > label,.hide-menu > input{grid-column:1 / -1}
+.hide-menu > span,.hide-menu > label{font-weight:600;color:var(--muted)}
+.hide-menu > button{min-width:0}
+.hide-menu > button:last-child:nth-child(even){grid-column:1 / -1}
+.hide-menu.termo-form > button:last-child{grid-column:auto}
+.hide-btn:disabled{text-decoration:none;opacity:.7}
+/* A Loja das Ofertas no Filtros, que fecha pelo título: um botão por loja, com os mercados da região no grupo deles (era uma caixa) */
+.of-alto{display:grid;grid-template-columns:minmax(0,1fr);margin:0 0 10px}
+.of-alto[hidden]{display:none}
+.of-alto > .agrupar:not(.fechado):not(:last-child){margin-bottom:8px}  /* Como no .alto-lista */
+#filters{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+#filters[hidden]{display:none}
+/* O Resumo é um cartão; os números dele num quadro recuado, um tom acima do cartão */
+.of-grade{display:flex;flex-direction:column;gap:18px}
+.of-resumo .fact{background:color-mix(in srgb,var(--surface) 55%,var(--bg))}
+/* No computador, uma coluna só; a de 280 px ficava vazia */
+.d-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.d-acts > .d-btn{width:100%;min-width:0;padding:0 8px}
+.d-acts > :last-child:nth-child(odd){grid-column:1/-1}
+.abre-acoes::after{margin-left:0!important}
+/* no celular de 320 px: as Ações do tamanho delas (o Abrir na loja cabe numa linha) e, abertas, uma por linha */
+@container (max-width:279px){.d-acts{grid-template-columns:minmax(0,1fr) auto}.d-acts.d-resto{grid-template-columns:minmax(0,1fr)}}
+@container (min-width:560px){
+  li.deal{grid-template-columns:minmax(0,1fr) auto auto;gap:8px 14px}
+  li.deal > .d-txt{grid-column:1}
+  li.deal > .price{grid-column:2;flex-flow:column;align-items:flex-end;gap:0}
+  /* Sem desconto, o preço fica na direita (antes, um espaço vazio no lugar do desconto o deixava no meio) */
+  li.deal > .price.so-preco{grid-column:2 / 4}
+  li.deal > .price > .por{order:0}
+  li.deal > .price > .por + .de{width:auto;min-width:0;margin-right:0}
+  li.deal > .off{grid-column:3}
+  .d-acts{grid-template-columns:repeat(auto-fill,250px)}
+  .d-acts > :last-child:nth-child(odd){grid-column:auto}
+}
+@container (min-width:800px){
+  li.deal{grid-template-columns:minmax(0,1fr) auto auto auto}
+  li.deal > .d-acts:not(.d-resto){grid-column:4;display:flex}
+  li.deal > .d-acts:not(.d-resto) > .d-btn{width:auto;padding:0 14px}
+}
+.pb .chip{margin-right:4px}
+.pb-t{font-size:13px;line-height:1.45;color:var(--ink)}  /* a cor só no veredito */
+.pb .hint{margin-top:4px}
+.cmp > ul{margin-top:8px}
+.cmp.caro > .cmp-t{color:var(--deal)}
+.cmp.ok > .cmp-t{color:var(--accent-text)}
+.cmp .i-chip{display:flex;align-items:baseline;justify-content:center;gap:5px;width:100%;padding:6px 9px;color:inherit;text-decoration:none;min-width:0}
+/* A loja da internet é um botão, com o escudo: o toque mostra a nota do Reclame Aqui */
+.cmp button.i-chip{width:100%;border:0;background:none;font:inherit}
+.cmp button.i-chip svg{width:14px;height:14px;flex:none;align-self:center;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+li.deal > .cmp{width:0;min-width:100%}  /* O nome comprido de uma loja não alarga a oferta (o desconto ia para cima do preço) */
+.cmp .i-others li{background:var(--surface)}
+.cmp .i-others li.barato{border-color:var(--accent-text)}
+.cmp .i-others li.barato b{color:var(--accent-text)}
+.price{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
+.de{font-size:12px;color:var(--muted);white-space:nowrap}
+.de s{text-decoration-thickness:1px}
+.por{display:inline-flex;align-items:baseline;gap:4px;font-family:var(--font-display);font-stretch:70%;font-weight:800;letter-spacing:.005em;white-space:nowrap}
+.chip.selo{background:var(--accent-soft);color:var(--accent-text)}
+.clube-ben ul{display:flex;flex-direction:column;gap:4px}
+.clube-ben b{color:var(--ink);font-weight:600}
+.sem-precos{margin:0;flex:1 1 100%;min-width:0}  /* Numa linha sua, na largura toda */
+.sem-precos[hidden]{display:none}
+.site-form{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
+.site-form .field{flex:1 1 200px}
+.foto-itens select.field{flex:1 1 140px}
+#cupItens li{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.ia-st{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--muted)}
+.ia-st::before{content:"";flex:none;width:9px;height:9px;margin-top:5px;border-radius:50%;background:var(--line)}
+.ia-st.ok{color:var(--ink)}
+.ia-st.ok::before{background:var(--accent)}
+.ia-st.erro::before{background:var(--deal)}
+.uso-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:4px 0 12px}
+/* 1.125.0 (o Uso da IA no visual do InventarIA): os quadros com a borda, as barras cinza e o dia escolhido na cor do app */
+.uso-tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.uso-tile .k{font-size:13px;color:var(--muted)}
+.uso-tile .v{font-family:var(--font-display);font-weight:700;font-size:23px;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums}
+.uso-tile .s{font-size:13px;color:var(--muted);line-height:1.3}
+.uso-tile .s.alerta{color:var(--deal);font-weight:600}
+.uso-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;align-items:end;height:118px;padding-top:6px;border-bottom:1px solid var(--line)}
+.uso-bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;background:none;border:0;padding:0 4px;cursor:pointer;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.uso-bar i{display:block;width:100%;max-width:26px;min-height:2px;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--surface) 62%,var(--ink));transition:background .15s}
+.uso-bar[aria-pressed="true"] i{background:var(--accent)}
+.uso-bar:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px;border-radius:4px}
+.uso-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;font-size:13px;color:var(--muted);text-align:center;padding-top:5px}
+.uso-cap{margin:0;font-size:14px;color:var(--muted);padding:8px 0 10px;min-height:1.5em}
+.uso-cap b{color:var(--ink);font-weight:600}
+/* O Uso da IA como o do CorrerIA. O .uso é um bloco (o vão de cada parte é o dela, não o do cartão): o título de cada parte (Custo pelo CorrerIA)
+   com 16 px em cima e 8 embaixo; o custo em quadros como os de cima e a lista do mês em linhas; as notas a 10 px (4 entre duas); os Últimos pedidos
+   no fim. Sem o Em 7 dias e as etiquetas */
+.uso{display:block;min-width:0}
+.uso-sec{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-weight:600}
+.uso-sec .t-ic{width:16px;height:16px;margin:0;vertical-align:0}
+.uso-sec + .uso-tiles{padding-top:0}
+.uso-tile.din .v{font-size:20px;white-space:nowrap}
+.uso-custo{list-style:none;margin:0;padding:0}
+.uso-custo li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.uso-custo li .v{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.uso-custo li .t{grid-column:1 / -1;font-size:13px}
+.uso-nota{margin:10px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}
+.uso-nota + .uso-nota{margin-top:4px}
+.uso-hist > .uso-ult, .uso-cons > .uso-ult{margin-top:10px}
+/* As notas numa dobra como a dos Últimos pedidos, logo em cima dela, uma embaixo da outra */
+.uso-hist:has(> .uso-onde:not([hidden])) + .uso-cons > .uso-ult{margin-top:0}
+.uso-hist > .uso-onde:last-child{margin-bottom:0}
+.uso-onde .uso-nota:first-child{margin-top:4px}
+.uso-onde[open]{padding-bottom:6px}
+/* Os Últimos pedidos e os «Como…» das chaves como o .uso-ult do CorrerIA: a seta (gira ao abrir) e o ícone na cor do app, o título em 600; o texto
+   do resumo a um vão só (o do cartão, 14 px) do que vem em cima (os 6 px do resumo saem da margem) e, por último no cartão, no respiro do cartão */
+:is(.uso-ult,.ml-como){margin:-6px 0 0}
+:is(.uso-ult,.ml-como):last-child{margin-bottom:-6px}
+:is(.uso-ult,.ml-como) > summary{display:inline-flex;align-items:center;gap:6px;padding:6px 0;font-size:14px;font-weight:600;line-height:1.3;color:var(--accent-text);cursor:pointer;list-style:none}
+:is(.uso-ult,.ml-como) > summary::-webkit-details-marker{display:none}
+:is(.uso-ult,.ml-como) > summary .ult-ic{margin:0;width:16px;height:16px;vertical-align:0;transition:transform .15s}
+:is(.uso-ult,.ml-como)[open] > summary > .ult-ic:first-child{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){:is(.uso-ult,.ml-como) > summary .ult-ic{transition:none}}
+.uso-ult > ul{margin:4px 0 0}
+.uso-ult li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;font-size:14px;padding:8px 0;border-top:1px solid var(--line);color:var(--muted)}
+.uso-ult li .r-erro{color:var(--deal);font-weight:600}
+.uso-ult li .t{flex-basis:100%;font-size:13px}
+.ia-st.erro{color:var(--deal)}
+.ia-motivo{margin:0 0 12px}
+.cup-row .r-name{display:flex;flex-direction:column;gap:2px}
+.cup-row .r-name small{font-weight:500;font-size:13px;color:var(--muted)}
+.por .un{font-family:var(--font-body);font-size:12px;font-weight:600;color:var(--muted)}
+.off{font-family:var(--font-display);font-stretch:75%;font-weight:780;background:var(--deal-soft);color:var(--deal);border-radius:7px;padding:4px 0;width:4.4em;box-sizing:border-box;text-align:center}
+.deal.muted .d-prod,.deal.muted .por{color:var(--muted)}
+.deal.muted .off{background:var(--bg);color:var(--muted)}
+
+/* abertura: etiqueta de preço com a economia possível */
+.hero{display:flex;flex-direction:column;gap:18px;padding-top:8px}
+/* abertura: cupom fiscal saindo da impressora, na cor do app */
+.recibo-wrap{position:relative;width:100%;padding:7px 8px 0}
+.recibo-wrap::before{content:"";position:absolute;z-index:2;left:0;right:0;top:0;height:14px;border-radius:999px;background:var(--line);box-shadow:inset 0 -4px 0 rgba(0,0,0,.28)}
+.recibo{position:relative;background:var(--tag-bg);color:var(--tag-ink);padding:24px 20px 36px;--zz:14px;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/var(--zz) 100%;
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/var(--zz) 100%}
+.rc-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-family:var(--font-display);font-weight:600;font-size:15px;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+.rc-itens{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:2px dashed var(--tag-line);display:flex;flex-direction:column;gap:6px;font-size:15px}
+.rc-itens li{display:flex;align-items:baseline;gap:8px;min-width:0}
+.rc-itens .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.rc-itens .pt{flex:1 1 12px;min-width:12px;border-bottom:2px dotted var(--tag-line);transform:translateY(-4px)}
+.rc-itens .v{font-family:var(--font-display);font-weight:600;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rc-itens .mais{font-size:14px;opacity:.75}
+.rc-total{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:14px;padding-top:12px;border-top:2px dashed var(--tag-line);container-type:inline-size}
+.rc-k{font-family:var(--font-display);font-weight:600;font-size:16px;line-height:1.1;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+/* A letra cabe na largura do cupom, pelo número de letras (--letras): a 1000 px, o «EconomIA» e o valor de mil reais se partiam no meio */
+.rc-v{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-weight:700;font-size:min(clamp(48px,16vw,76px),calc(220cqi / var(--letras,8)));line-height:.95;max-width:100%;overflow-wrap:anywhere}
+.rc-sub{font-size:14px;opacity:.85;margin-top:8px}
+.rc-barras{height:28px;max-width:260px;margin-top:14px;opacity:.75;background:repeating-linear-gradient(90deg,var(--tag-ink) 0 2px,transparent 2px 5px,var(--tag-ink) 5px 6px,transparent 6px 8px,var(--tag-ink) 8px 11px,transparent 11px 13px,var(--tag-ink) 13px 14px,transparent 14px 17px)}
+@media (prefers-reduced-motion:no-preference){.recibo{animation:imprime 1.3s cubic-bezier(.25,.8,.3,1) .1s both}}
+@keyframes imprime{from{transform:translateY(-100%);clip-path:inset(100% 0 0 0)}to{transform:none;clip-path:inset(0)}}
+.tag-wrap{position:relative;max-width:640px;transform:rotate(-1.4deg);transform-origin:45px -34px}
+.tag-wrap::before{content:"";position:absolute;z-index:2;left:44px;top:-36px;bottom:50%;width:2px;border-radius:2px;background:var(--muted);transform:rotate(-3deg);transform-origin:top}
+@media (prefers-reduced-motion:no-preference){.tag-wrap{animation:balanca 1.8s cubic-bezier(.2,.7,.3,1) both}}
+@keyframes balanca{0%{transform:rotate(-8deg)}40%{transform:rotate(1.6deg)}70%{transform:rotate(-2.6deg)}100%{transform:rotate(-1.4deg)}}
+.tag{position:relative;z-index:1;background:var(--tag-bg);color:var(--tag-ink);clip-path:polygon(30px 0,100% 0,100% 100%,30px 100%,0 calc(100% - 30px),0 30px);padding:22px 24px 22px 92px;min-height:156px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.tag::before{content:"";position:absolute;left:76px;top:16px;bottom:16px;border-left:2px dashed var(--tag-line)}
+.tag-hole{position:absolute;left:31px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 5px var(--tag-ring)}

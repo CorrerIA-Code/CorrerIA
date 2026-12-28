@@ -1,0 +1,137 @@
+# Mudanças
+
+## 1.208.0
+
+- **Chaves e contas da casa**: só quem administra troca, conecta ou apaga. As outras pessoas continuam vendo o que está ligado e usando.
+- **Outlook**: o código de entrada só aparece para quem administra.
+- **Segurança**: os programas que vêm junto do app foram atualizados, com as correções mais novas.
+- **Site próprio**: cada parte do site tem agora um limite de memória e de permissões.
+
+## 1.207.3
+
+- **O manual e a página do CorrerIA no GitHub** agora dizem como usar com o Home Assistant e sem ele, no site da casa.
+- **No site próprio**, os programas rodam com menos permissões no computador, e os de fora ficam presos numa versão testada.
+
+## 1.207.2
+
+- **A atualização pelo Home Assistant** volta a funcionar. O endereço dos apps na internet mudou, e a versão nova já baixa do endereço certo.
+
+## 1.207.1
+
+- **Selecionar um texto numa janela** e soltar o dedo ou o mouse fora dela não fecha mais a janela, nos navegadores mais antigos.
+
+## 1.207.0
+
+- **Aplicativo para o relógio** (Wear OS): os compromissos, as tarefas e os remédios de hoje, com o **Feito** num toque, a lista de compras e a pergunta falada. Sem rede, o relógio mostra a última lista, e o que você marcou vai depois. Para instalar, veja **O aplicativo do relógio** na Documentação.
+- **Ver a demonstração** também abre no relógio, sem ligar nada.
+
+## 1.206.0
+
+- **Aplicativo para o Android**: o site próprio em tela cheia no celular, com a câmera, os arquivos, a voz e o **Compartilhar** do Android. Os avisos chegam com o aplicativo fechado, com os botões. Para instalar, veja **O aplicativo do Android** na Documentação.
+- Em **A sua conta › Este celular**, você escolhe o que os apps usam do celular: localização, bateria, despertador, peso, pressão e febre, compras do cartão e aplicativos usados. Tudo começa desligado.
+- Com ele, **Saiu e esqueceu ligado**, **Chegou em casa**, **Despertador de amanhã** e **Mandar do celular** funcionam no site sem o Home Assistant.
+- **Ver a demonstração**, na primeira tela do aplicativo, abre uma casa inventada, sem internet e sem site.
+- **Programar**, aberto pelo **Mais**, não fica mais parado em «Abrindo…».
+- **YouTube da Tela cheia**: quando a IA abre outro vídeo, o título do anterior não fica mais na tela.
+
+## 1.205.0
+
+- **Demonstração**: os 8 apps numa página aberta, com uma família inventada, para conhecer ou mostrar a alguém: https://correria-code.github.io/CorrerIA/
+- No site próprio, a mesma casa inventada abre com o nome **demo** e a senha **1234**, separada da sua. Ela começa desligada: ligue com `COMPOSE_PROFILES=casa,demo` no arquivo `.env`.
+- **Segurança do site**: uma pessoa que entra no site não consegue mais fazer um pedido no nome de outra, e quem erra a sua senha de longe não deixa você para fora. As senhas ficam guardadas com uma proteção mais forte. Quem abre ligações demais de uma vez não para mais o CorrerIA.
+- **Programar**: ler um arquivo de chaves (como o `.env`) por um comando e falar com um endereço da internet agora esperam o seu Sim. Baixe o ajudante de novo no computador: o cartão avisa.
+- No site, os avisos de falta de conexão, de microfone bloqueado e de disco cheio, e a aba Dados, falam do site e do computador dele.
+- **No site sem o Home Assistant**, o que só existe com ele não aparece mais: os quadros de energia, luzes e outros aparelhos, a **Ronda dos aparelhos**, a **Correção urgente** e o **Saiu e esqueceu ligado**.
+
+## 1.204.0
+
+- **Resposta em voz alta na Conversa**: quem pergunta falando ouve a resposta, no celular e no computador. Embaixo da última resposta, o **Ouvir** lê de novo e o **Parar** para na hora.
+- Para desligar neste aparelho: **Mais › Configurações › Integrações › Falar › Responder em voz alta**.
+- **Trazer do Home Assistant**, no site próprio: copia para o site as listas e as agendas que estão lá. Fica em **Administrar o site › Listas e agendas**. No Home Assistant, nada muda.
+- **Caixas de som** funcionam também no site próprio com o Home Assistant ligado só para os aparelhos.
+- **Etiqueta de encostar** do CronologIA também funciona assim.
+- No site próprio, quando falta a permissão da câmera, a tela diz onde liberar.
+
+## 1.203.0
+
+- **Previsão do tempo no site próprio**, sem o Home Assistant: aparece no Agora e nos compromissos do CronologIA, na Conversa, nos quadros e nos resumos do CorrerIA.
+- Para ligar: em **Administrar o site › Lugares e tempo**, diga onde fica a casa. Serve a cidade, os números do mapa ou o botão **Onde estou**.
+- A previsão vem do Open-Meteo, grátis e sem chave. Em **Mudar**, você troca pelo OpenWeather ou pelo WeatherAPI.com, grátis com uma chave.
+- O EconomIA usa o lugar da casa para procurar perto de você.
+
+## 1.202.0
+
+- **Avisos no Windows e no Android pelo site próprio**, sem o Home Assistant: os lembretes e os avisos dos 8 apps aparecem no aparelho, com os botões (como **Tomei** e **Adiar**).
+- Para ligar: na lista de apps, toque em **A sua conta** e ligue **Receber avisos**, uma vez em cada aparelho. O **Testar** manda um aviso na hora.
+- No celular Android, o aviso chega com o site fechado. No computador, o Chrome ou o Edge precisa estar aberto.
+- O aviso de app parado, que ia para o sino do Home Assistant, chega a quem administra o site.
+
+## 1.201.0
+
+- **Google Agenda e Outlook no site próprio**, sem o Home Assistant: as suas agendas aparecem no CronologIA ao lado das do site. O que você cria, muda ou apaga num lado aparece no outro.
+- **Google Tasks**: as suas listas aparecem no ResolvIA do mesmo jeito. O Google guarda só o dia do prazo, sem a hora.
+- Para ligar: em **Configurações › Integrações › Conta do Google** e em **Conta do Outlook**, ligue, entre na conta e toque nas agendas e nas listas que quer ver. O passo a passo está no manual, em **No site próprio**.
+- As agendas de feriados e as que são só para ver aparecem com um olho.
+- Tirar uma agenda ou sair da conta tira só do site: no Google e no Outlook, nada é apagado. Quando um deles não responde, você vê o que já tinha chegado.
+- Com as agendas no Home Assistant, nada muda: elas já chegam por lá.
+
+## 1.200.0
+
+- **As conversas, as rondas e o Uso da IA agora ficam num banco de dados** (SQLite). Na primeira vez que o app abre, ele passa tudo sozinho, confere e guarda os arquivos de antes. Se algo não bater, ele continua com os arquivos de antes e avisa na aba **Dados**.
+- **Baixar banco**, em **Configurações › Dados › Exportar**: uma cópia para consultar num programa de banco de dados. As configurações e as chaves não vão junto. Só para quem administra.
+- **Para voltar a uma versão anterior do app**: antes, toque em **Baixar ZIP**. Depois, na versão antiga, use o **Importar** com esse arquivo.
+
+## 1.199.0
+
+- **Programar**: mande pedidos ao **Claude Code**, ao **Antigravity** e ao **Codex** do seu computador, pela **Conversa** ou em **Mais › Programar**. Eles usam a conta e o plano que você já tem. Funciona com o Home Assistant e sem ele.
+- A tela mostra quanto resta do limite de cada um, das 5 horas e da semana, e quando ele volta.
+- O pedido aparece na Conversa com cada passo, o que mudou nos arquivos e o **Parar**. **Continuar** manda mais um pedido na mesma conversa do programa.
+- Enviar ao GitHub espera o seu **Sim**. No Claude Code, apagar e publicar também; o Antigravity e o Codex não perguntam no meio do pedido. O aviso chega também no celular de quem pediu.
+- Para ligar: em **Configurações › Integrações › Programar**, no computador dos projetos, toque em **Baixar o ajudante**. Você escolhe as pastas ali, e só elas ficam liberadas. O computador precisa estar ligado.
+
+## 1.198.0
+
+- **Alexa**, em **Configurações › Integrações**: entre na sua conta da Amazon e use as Alexas da casa. Funciona com o Home Assistant e sem ele.
+- **Mais › Alexa** manda um recado escrito ou a sua voz gravada para as Alexas que você escolher, e cria e apaga alarmes. Na **Conversa** também dá: "avisa na sala que o jantar está pronto".
+- **Listas iguais dos dois lados**: a lista de compras da Alexa anda com a do EconomIA, e a de tarefas, com uma lista do ResolvIA. O que você pede para a Alexa aparece no app em até 5 minutos.
+- A sua senha da Amazon não passa pelo CorrerIA. Este não é um caminho oficial da Amazon: ela pode mudar, e aí a ligação para.
+
+## 1.197.0
+
+- **Outros MCPs**, em **Configurações › MCP**: a **Conversa** e o WhatsApp usam as ferramentas de outros serviços que tenham um MCP, como o do Home Assistant. Toque em **Novo MCP** e escreva o nome, o endereço e o token.
+- De início, só quem administra usa. **Liberar para a casa toda** abre para os outros.
+- Ler é na hora. O que muda alguma coisa espera o seu **Sim**. Ao editar o MCP, você escolhe as ferramentas que a IA usa e as que fazem sem pedir o Sim. Abrir, destrancar, apagar e o alarme sempre esperam.
+- O token fica guardado no servidor. A tela mostra só o fim dele, e a IA não o recebe.
+
+## 1.196.0
+
+- **Fotos na Tela cheia**: o quadro novo **Fotos**, em **Mais › Quadros › Novo quadro**, passa as fotos de um álbum do Google Fotos. Cole o link do álbum e escolha o lugar.
+- As fotos passam em ordem aleatória, e nenhuma volta antes de todas passarem. Elas ficam guardadas no servidor: a tela não espera o Google, e as fotos continuam mesmo se ele não responder. As fotos novas do álbum entram sozinhas, uma vez por dia.
+- Precisa do CronologIA 1.261.0.
+
+## 1.195.0
+
+- **ChatGPT**, ao lado do Claude e do Gemini, em **Configurações › Integrações**: cole a chave da OpenAI e escolha o modelo. Ele responde na Conversa e no WhatsApp, faz o Resumo, lê fotos e PDFs, pesquisa na internet e passa a fala para texto. Cada tarefa usa a IA que você escolher para ela.
+- Os outros apps também usam o ChatGPT daqui, com **Dividir com os outros apps** ligada, assim que forem atualizados.
+- O **Uso da IA** e os **Gráficos** mostram o custo das três.
+- Os passos para criar a chave não encostam mais no botão **Salvar e testar**.
+
+## 1.194.0
+
+- **O site sem o Home Assistant**: as Configurações mostram só o que funciona nele, com os passos para ligar a IA e a fala.
+- **Quem acabou de ser cadastrado** abre o app na hora.
+- **Aviso das rondas**: quando o Home Assistant acabou de ligar e não achou os celulares, o app tenta de novo a cada 10 minutos.
+
+## 1.193.0
+
+- **O site próprio sem o Home Assistant**: no primeiro acesso, escolha onde ficam as pessoas, as listas e as agendas. Em **Neste site**, tudo é cadastrado aqui, e os 8 apps funcionam numa casa que não tem o Home Assistant.
+- **Listas e agendas** em **Administrar o site**: crie, mude o nome e apague. As listas aparecem no ResolvIA e as agendas, no CronologIA, com a repetição e a mudança de um dia só. Quem usa o Home Assistant também pode ter listas e agendas no site, junto com as de lá.
+- **Aparelhos da casa**: com tudo no site, o Home Assistant pode ser ligado só para as luzes, as portas, os sensores e o medidor de luz. Se ele parar, os apps continuam.
+- Quem já usa o site com o Home Assistant não precisa mudar nada.
+- Sem o Home Assistant, não há avisos no celular, previsão do tempo nem localização das pessoas.
+
+## 1.192.0
+
+- **Administrar o site** (`/correria/admin`), no site próprio: quem entra e a ligação com o Home Assistant, no mesmo lugar. Fica também na lista de apps, para quem administra.
+- Quem não está no Home Assistant pode ser cadastrado só no site, com um convite. Os 8 apps reconhecem essa pessoa.
+- O primeiro acesso pede o endereço e o token do Home Assistant na própria tela, com o passo a passo, e testa na hora. Não precisa mais escrever os dois no arquivo `.env`. Quem já escreveu não precisa mudar nada.

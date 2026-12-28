@@ -1,0 +1,126 @@
+# Mudanças
+
+## 1.174.0
+
+- **Chaves e contas da casa**: só quem administra troca, conecta ou apaga. As outras pessoas continuam vendo o que está ligado e usando.
+- **Segurança**: os programas que vêm junto do app foram atualizados, com as correções mais novas.
+
+## 1.173.6
+
+- **O manual e a página do EconomIA no GitHub** agora dizem como usar com o Home Assistant e sem ele, no site da casa.
+- **Conversa**: a IA não diz mais que o app fica dentro do Home Assistant, porque ele também funciona sem.
+
+## 1.173.5
+
+- **A atualização pelo Home Assistant** volta a funcionar. O endereço dos apps na internet mudou, e a versão nova já baixa do endereço certo.
+- **Versões anteriores**: limpar a lista várias vezes não tira mais as cópias de antes de importar, de restaurar e de começar do zero.
+- **Produtos das lojas**: um arquivo de loja que abre grande demais fica de fora, sem pesar no app.
+
+## 1.173.4
+
+- **Selecionar um texto numa janela** e soltar o dedo ou o mouse fora dela não fecha mais a janela, nos navegadores mais antigos.
+
+## 1.173.3
+
+- **Apagar uma chave das Integrações, mudar a cor e escolher a IA que reconhece o mesmo produto**: o app só diz que fez depois de fazer. Antes, ele confirmava mesmo quando não tinha conseguido.
+- **Roteiro**: quando uma loja não tem lugar no mapa, a ordem volta a ser a do app, com todas as lojas. Antes, a tela dizia «Ordem pelo Google» sem essa loja.
+- **Reposição**: a foto de um consumível do InventarIA não some mais ao salvar.
+- **Limpar preços**: se o app não conseguir limpar, a sua escolha continua lá.
+- **Escolher a marca**: dá para escrever no Procurar enquanto a busca ainda roda, com as palavras em qualquer ordem.
+- **SerpApi**: o limite do mês aparece certo também quando o SerpApi não conta quantas buscas restam.
+- **Contagens de um só**: «1 item saiu», «dura um dia», «resta 1 busca».
+
+## 1.173.2
+
+- **No site próprio**, os avisos de falta de conexão, de microfone bloqueado e de disco cheio, e a aba Dados, falam do site e do computador dele.
+- **Limpar a lista** sempre guarda a cópia de antes com todos os itens. Com o app ocupado, ela podia ficar vazia.
+
+## 1.173.1
+
+- **No site próprio, quem não recebe os avisos** lê como ligar: em **A sua conta**, no próprio aparelho.
+- **Sem permissão para a câmera**, o site diz para liberar no navegador.
+
+## 1.173.0
+
+- **Os dados agora ficam num banco de dados** (SQLite). Na primeira vez que o app abre, ele passa tudo sozinho, confere e guarda os arquivos de antes. Se algo não bater, ele continua com os arquivos de antes e avisa na aba **Dados**.
+- **Baixar banco**, em **Configurações › Dados › Exportar**: uma cópia para consultar num programa de banco de dados. As chaves das Integrações não vão junto. Só para quem administra.
+- **Para voltar a uma versão anterior do app**: antes, toque em **Criar backup**. Depois, na versão antiga, restaure esse backup em **Ver backups**.
+
+## 1.172.0
+
+- **ChatGPT pelo CorrerIA**: escolha o ChatGPT em **Configurações › Integrações** para conversar, ler fotos e PDFs, pesquisar na internet e passar a fala para texto. A chave da OpenAI fica só no CorrerIA, com **Dividir com os outros apps** ligada lá.
+
+## 1.171.0
+
+- **O site sem o Home Assistant**: as Configurações mostram só o que funciona nele, com os passos para ligar a IA e a fala.
+- **Quem acabou de ser cadastrado** abre o app na hora.
+
+## 1.170.1
+
+- **Com milhares de ofertas, o app abre sem travar**: as **Ofertas** paravam a tela por mais de um minuto. Agora abrem na hora, e os **Gráficos** e o **Relatório** também ficaram mais rápidos.
+
+## 1.170.0
+
+- **Lista de apps no site próprio**: quem abre a casa pelo site do CorrerIA troca de app no pé da barra lateral ou, no celular, tocando no nome do app no alto da
+  tela. Dentro do Home Assistant, nada muda.
+
+## 1.169.0
+
+- **«Como faço para…?»**: na **Conversa**, pergunte do seu jeito, como «como faço para guardar um cupom?». A resposta vem curta, tirada do manual do EconomIA, com o botão **Abrir**, que leva à tela certa e mostra o lugar.
+- Se a função está desligada, a resposta diz onde se liga. Se o manual não fala disso, ela diz que não achou.
+- Precisa do **Usar IA** ligado. Vale também na Conversa do CorrerIA 1.190.0.
+
+## 1.168.0
+
+- **Foto do que vocês compram**: no **Comprar agora** e na lista, cada item mostra uma foto pequena do que foi comprado da última vez. Assim, quem vai ao mercado pega o produto certo.
+- Um toque na foto abre grande, com o nome, o preço da última compra, a loja e o dia.
+- A foto vem dos consumíveis do InventarIA. Num item sem foto, ponha a sua: na janela **Novo item** ou em **Pôr foto**, nas Ações. O mesmo botão tira, com **Desfazer**.
+- Ligue em **Mais › Configurações › Opções › Lista de compras**.
+- Consertado: ao pôr um item que alguém da casa não pode comer, o aviso da alergia às vezes sumia embaixo do «Adicionado à lista».
+
+## 1.167.0
+
+- **Quem abre este app**: em **Mais › Configurações › Opções**, quem administra o Home Assistant escolhe quem da casa abre o EconomIA: **Todos da casa** ou **Só alguns**.
+- Quem não pode abrir vê só um aviso, sem nenhum dado. Quem administra sempre abre.
+- Nada muda até você escolher: o EconomIA continua só para quem administra.
+- Quando você libera alguém, o nome EconomIA aparece no menu do Home Assistant da casa toda.
+- O Procurar do CorrerIA 1.187.0 abre um item da lista direto aqui.
+
+## 1.166.0
+
+- No CorrerIA, dá para desfazer a compra de hoje marcada por engano: o item volta a faltar, e a Reposição e o InventarIA voltam a contar de antes.
+- A lista que o CorrerIA lê diz o que já foi comprado.
+
+## 1.165.0
+
+- **O mesmo remédio, mais barato**: embaixo do remédio da lista, quantos genéricos há com a mesma substância e dose e o mais barato que as farmácias mostraram. **Procurar genéricos** abre as opções, e tocar numa troca o item.
+- **Preço máximo por lei**, no seu estado: o preço que passa dele fica em vermelho, com o nome da farmácia.
+- Ligue em **Mais › Configurações › Opções › Lista de compras**. O app baixa a tabela de preços da Anvisa e confere uma vez por semana se saiu outra. Nada da sua lista vai junto.
+- O nome do remédio precisa ter a dose, como «Losartana 50 mg 30 comprimidos». O código de barras também serve. Na dúvida, o app não diz nada.
+- Remédio com receita só se troca com o farmacêutico ou o médico: a linha lembra.
+- No CorrerIA, a lista e o preço de um item também dizem.
+- Consertado: o item do setor pet shop aparecia como **De graça** na Farmácia Popular.
+
+## 1.164.0
+
+- **Espere: costuma baixar**: o item cujo preço cai de tempos em tempos ganha uma linha, como «Costuma baixar a cada 6 semanas. A última foi há 5.».
+- Quando o que há em casa dura até a próxima baixa, a linha diz também **Dá para esperar**. O app usa a sua última compra e a **Reposição** do item, ou o **Dura até** do InventarIA.
+- Quando o preço já caiu, a linha é «Está na baixa.». Na lista **Resumida**, um selo: **Na baixa** ou **Dá para esperar**.
+- A linha aparece com três baixas ou mais no histórico de preços. O passado não garante a próxima.
+- **A inflação da sua casa**, em **Gráficos** e no **Relatório**: quanto a lista de sempre subiu ou baixou, mês a mês, e o que mais puxou. O que você compra mais pesa mais.
+- No CorrerIA, a lista, o preço de um item e os indicadores também dizem.
+
+## 1.163.0
+
+- **Alergias da família**: o item da lista que alguém da casa não pode comer ganha um aviso, como «Tem leite: Davi não pode». Na lista **Resumida**, ele vira um selo.
+- O app olha o nome do item. Com o código de barras, olha também o que o produto tem e os traços, no Open Food Facts. Sem essa informação, o aviso é «Leia o rótulo».
+- O aviso aparece também ao pôr um item, na lista lida de uma foto ou de uma mensagem, nos ingredientes de uma receita do MemorIA e no CorrerIA.
+- Um item sem aviso não está liberado: leia o rótulo.
+- Ligue em **Mais › Configurações › Opções › Lista de compras › Alergias da família**. Marque o que cada pessoa não pode no CronologIA 1.247.0, em **Mais › Família**.
+
+## 1.162.0
+
+- **Já tem em casa**: o item da lista que já existe no InventarIA diz quantos há e em que cômodo, como «Tem 2, no Escritório». O **Tirar da lista** fica ao lado, com **Desfazer**.
+- Ao pôr um item que a casa já tem, um aviso aparece na hora. No CorrerIA, a lista e o pôr na lista também dizem.
+- **A lista da escola**: mande a foto ou cole a mensagem em Adicionar. O que já existe em casa vem desmarcado, e o que a escola não pode pedir, como papel higiênico e álcool, vem com um aviso.
+- Ligue em **Mais › Configurações › Opções › Lista de compras › Já tem em casa**. Precisa do InventarIA; a quantidade aparece com o 1.231.0 ou mais novo.

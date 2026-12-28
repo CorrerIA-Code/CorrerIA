@@ -1,0 +1,300 @@
+"""A lista das ferramentas que o CorrerIA vê."""
+
+from helpers import money
+from stores import region
+from assistant import schema
+
+FERRAMENTAS_CORRERIA = [
+    {"nome": "lista", "titulo": "Lista de compras", "grava": False, "apaga": False,
+     "descricao": "Os itens da lista de compras com o preço mais barato de cada um (a loja e as outras, o tamanho de sempre e o "
+                  "preço por quilo, litro ou unidade), quantas vezes foi comprado, de quanto em quanto tempo e se deve estar "
+                  "acabando. Comece por aqui.",
+     "entrada": schema._obj({})},
+    {"nome": "indicadores", "titulo": "Indicadores e gráficos", "grava": False, "apaga": False,
+     "descricao": "A fonte para «análise», «como estamos», «o que piorou» e «estou gastando mais?» nas compras: os números do EconomIA "
+                  "com o sinal (bom, ruim ou neutro) e a frase de cada um (gasto no mês, pago acima do menor preço, economia de verdade, a inflação da casa, "
+                  "itens que acabam antes do previsto na Reposição, hora de repor e, com os Postos ligados, a gasolina), e os 12 meses. "
+                  "Com graficos: true, também os números de cada gráfico da tela, para analisar.",
+     "entrada": schema._obj({"graficos": {"type": "boolean", "description": "true para receber também os números de cada gráfico (para uma análise)."},
+                      "ano": {"type": "integer", "description": "Só o resumo daquele ano, como 2026."},
+                      "dinheiro": {"type": "boolean", "description": "Com o ano: true traz também os valores em reais."}})},
+    {"nome": "cotas", "titulo": "Cotas das integrações", "grava": False, "apaga": False,
+     "descricao": "Quanto da cota gratuita das APIs configuradas no EconomIA já foi usado (SerpApi, Brave Search e Google).",
+     "entrada": schema._obj({})},
+    {"nome": "agora", "titulo": "O que vale agora", "grava": False, "apaga": False,
+     "descricao": "Em poucas linhas, o que precisa de atenção agora: o que a Reposição tem para repor (vencido ou que vence em até "
+                  "7 dias) e os consumíveis do InventarIA que acabaram ou acabam em até 7 dias (os que não estão na lista), e os itens da lista de compras, com o mais barato "
+                  "de cada um. precisam_de_atencao é o número vermelho do Agora: quantos deles faltam pôr na lista. Para pôr de uma vez o que está acabando, use economia_por_acabando; para os detalhes, economia_lista e "
+                  "economia_reposicao.",
+     "entrada": schema._obj({})},
+    {"nome": "preco", "titulo": "Onde está mais barato", "grava": False, "apaga": False,
+     "descricao": "O preço de um produto em cada loja (da lista, pela última busca: o dia, o tamanho e o preço por quilo, litro ou "
+                  "unidade) e as ofertas que são esse produto; as de outro tamanho vêm à parte, para comparar pelo preço por medida. "
+                  "Com mais de um item parecido na lista (dois leites), traz cada um: diga os dois ou pergunte qual. Com três baixas de preço "
+                  "ou mais no histórico, diz de quanto em quanto tempo o item costuma baixar e se dá para esperar; o passado não garante.",
+     "entrada": schema._obj({"produto": schema._PRODUTO}, ["produto"])},
+    # O Escolher a marca
+    {"nome": "escolher_marca", "titulo": "Escolher a marca", "grava": False, "apaga": False,
+     "descricao": "As marcas de um produto sem marca (\"leite\", \"sabão em pó\") nas lojas com busca no site, como o Escolher a marca "
+                  "da tela: cada produto com o menor preço, a loja e o preço por litro, quilo ou unidade; primeiro o que a casa ama "
+                  "(InventarIA), por último o que ela odeia. Para \"qual leite eu compro?\". Sem uma busca das últimas horas, "
+                  "começa a busca e diz para perguntar de novo em 1 minuto. Para pôr o escolhido na lista, economia_mudar_item "
+                  "(o nome) ou economia_por_na_lista; o preço vem na próxima busca.",
+     "entrada": schema._obj({"produto": {"type": "string", "description": "O produto sem marca, como \"leite\" ou \"sabão em pó\"."}}, ["produto"])},
+    # O Avaliar da tela
+    {"nome": "avaliar_produto", "titulo": "Avaliar um produto", "grava": False, "apaga": False,
+     "descricao": "As avaliações de verdade de um produto (o nome com a marca e o tamanho), pela IA do EconomIA com a busca na web, "
+                  "como o Avaliar da tela: a nota e quantas avaliações em cada fonte (lojas, Mercado Livre, Amazon, Reclame Aqui da "
+                  "marca), a média, 3 prós, 3 contras, os problemas que se repetem e o veredito; cada afirmação com o link. Com "
+                  "comparar_com (o item de agora da lista), diz se o produto é melhor, igual ou pior. Guardada 30 dias; de_novo "
+                  "pergunta outra vez. Pode levar até 1 minuto. Para \"esse é bom?\", \"vale a pena trocar?\".",
+     "entrada": schema._obj({"produto": {"type": "string", "description": "O produto com a marca e o tamanho, como \"Leite Vaca Feliz 1 L\"."},
+                      "comparar_com": {"type": "string", "description": "O item de agora da lista, para comparar."},
+                      "de_novo": {"type": "boolean"}}, ["produto"])},
+    {"nome": "historico_precos", "titulo": "Histórico de preços", "grava": False, "apaga": False,
+     "descricao": "O preço de um item da lista ao longo dos dias (o menor de cada dia, guardado a cada busca): o de agora contra a "
+                  "média, o menor e o maior, para saber se a promoção é de verdade, e de quanto em quanto tempo ele costuma baixar. Sem produto, os itens da lista com o preço de "
+                  "hoje contra a média deles, o que mais caiu primeiro.",
+     "entrada": schema._obj({"produto": {"type": "string", "description": "O item da lista (o nome ou parte dele). Vazio: todos os da lista."}})},
+    # 1.113.0 (privacidade): o endereço da casa nunca sai por uma ferramenta; sem cep, a ferramenta pede o CEP
+    {"nome": "preco_bom", "titulo": "Esse preço está bom?", "grava": False, "apaga": False,
+     "descricao": "Se um preço está bom, normal ou caro: primeiro pelo que o EconomIA já viu desse produto (a mediana dos últimos "
+                  "6 meses), depois pela faixa de preço no Brasil, pela busca do Google (guardada 7 dias). Responde o veredito, uma "
+                  "linha com o porquê, de quanto em quanto tempo o item da lista costuma baixar e os links das fontes. Vão só o produto, o "
+                  "tamanho e o preço. Para \"esse preço está bom?\", "
+                  "\"tá caro?\".",
+     "entrada": schema._obj({"produto": {"type": "string", "description": "O produto com a marca e o tamanho, como \"Café Vale 500 g\"."},
+                      "preco": {"type": "number", "description": "O preço em reais."},
+                      "tamanho": {"type": "string", "description": "O tamanho, se não estiver no nome, como \"500 g\"."}}, ["produto", "preco"])},
+    {"nome": "cep", "titulo": "Endereço pelo CEP", "grava": False, "apaga": False,
+     "descricao": "A rua, o bairro, a cidade e o estado de um CEP mandado, pela BrasilAPI. Serve para conferir um CEP ou o endereço "
+                  "de uma loja. O CEP e o endereço da casa não saem do app: sem cep, pergunte qual é.",
+     "entrada": schema._obj({"cep": {"type": "string", "description": "Os 8 números, como 01000-000."}}, ["cep"])},
+    {"nome": "combustivel", "titulo": "Preço dos combustíveis", "grava": False, "apaga": False,
+     "descricao": "O preço da gasolina, do etanol, do diesel e do GNV nos postos da cidade da casa, pela pesquisa semanal da ANP: "
+                  "a média e os postos mais baratos. Com produto, só ele (com mais postos).",
+     "entrada": schema._obj({"produto": {"type": "string", "description": "gasolina, gasolina aditivada, etanol, diesel, diesel s10 ou gnv. Vazio: todos."}})},
+    {"nome": "carrinho", "titulo": "Simular o carrinho no site", "grava": False, "apaga": False,
+     "descricao": "Põe itens da lista no carrinho do site de uma loja (Giassi, Angeloni e outras com o mesmo site), pelo CEP da casa, "
+                  "sem comprar: o preço de agora, o que está fora do estoque, o frete de entregar e de retirar, o frete grátis e as "
+                  "promoções do carrinho. Usa o produto que a última busca achou; sem produtos, a lista toda.",
+     "entrada": schema._obj({"loja": {"type": "string", "description": "A loja, como \"Giassi\" ou \"Angeloni\"."},
+                      "produtos": {"type": "array", "items": {"type": "string"}, "description": "Os itens, com os nomes da lista. Vazio: a lista toda."}}, ("loja",))},
+    {"nome": "ofertas", "titulo": "Ofertas", "grava": False, "apaga": False,
+     "descricao": "As ofertas válidas hoje das lojas acompanhadas, as de maior desconto primeiro (ou na ordem pedida), cada uma com o "
+                  "tamanho e o preço por quilo, litro ou unidade. Dá para filtrar pelo tipo de loja, pela loja, pelo que está na lista "
+                  "de compras e pelo produto (busca: o produto mesmo, "
+                  "não outro com a palavra no nome; com o tamanho, como \"arroz 5 kg\", as de outro tamanho vêm à parte).",
+     "entrada": schema._obj({"categoria": {"type": "string", "enum": list(schema.CATS_CORRERIA), "description": "O tipo de loja."},
+                      "loja": {"type": "string", "description": "Parte do nome da loja, como \"Giassi\"."},
+                      "busca": {"type": "string", "description": "Palavras do produto, como \"café\"."},
+                      "ordem": {"type": "string", "enum": list(schema.ORDEM_OFERTAS),
+                                "description": "desconto: o maior primeiro (padrão); preco: o menor primeiro; para_voce: as da lista e as do gosto da casa primeiro."},
+                      "so_da_lista": {"type": "boolean", "description": "true: só as que são um item da lista de compras."},
+                      "limite": {"type": "integer", "minimum": 1, "maximum": schema.MAX_OFERTAS_CORRERIA, "description": "Quantas (até 50; padrão 15)."}})},
+    # Os itens da lista em oferta, em JSON, para o quadro Promoções
+    {"nome": "promocoes", "titulo": "Itens da lista em oferta", "grava": False, "apaga": False,
+     "descricao": "Os itens da lista de compras que estão em oferta agora numa loja acompanhada (as mesmas do aviso de oferta da "
+                  "lista: todas as palavras do item no nome da oferta, sem as escondidas), com a loja, o preço, o de antes e até "
+                  "quando, quando a loja diz; o maior desconto primeiro, até 12. Serve para \"tem oferta de algo da lista?\".",
+     "entrada": schema._obj({})},
+    {"nome": "roteiro", "titulo": "Roteiro de compras", "grava": False, "apaga": False,
+     "descricao": "As lojas acompanhadas (com a distância) e o total do que falta comprar da lista em cada loja física (o que já foi "
+                  "comprado hoje não conta): quantos itens têm preço nela e quanto dá, da que tem mais itens e o menor total. Com a chave do Google Places e a Routes API, também os km "
+                  "e o tempo de carro até cada loja e a melhor ordem para passar nas de menor total (ida e volta). Serve para "
+                  "\"onde compro tudo de uma vez?\" e \"em que ordem eu passo?\".",
+     "entrada": schema._obj({})},
+    {"nome": "cupons", "titulo": "Cupons", "grava": False, "apaga": False,
+     "descricao": "Os cupons válidos das lojas acompanhadas e os guardados pela pessoa, com o código e a validade.",
+     "entrada": schema._obj({})},
+    {"nome": "por_na_lista", "titulo": "Pôr na lista", "grava": True, "apaga": False,
+     "descricao": "Põe um produto na lista de compras (se já saiu antes, volta com as compras de antes). O preço vem na "
+                  "próxima busca do app. Com as listas prontas ligadas, se não disser qual lista, entra na lista padrão: não pergunte qual.",
+     "entrada": schema._obj({"produto": schema._PRODUTO,
+                      "lista": {"type": "string", "description": "O nome da lista pronta, como \"Compra semanal\" (opcional: sem dizer, vai para a lista padrão)."}},
+                     ["produto"])},
+    # O Pôr todos na lista dos cartões Para repor (até a 1.133.0, Hora de repor) e Acabando no InventarIA do Agora
+    {"nome": "por_acabando", "titulo": "Pôr na lista o que está acabando", "grava": True, "apaga": False,
+     "descricao": "Põe na lista de compras, de uma vez, o que a Reposição tem para repor, vencido ou que vence em até 7 dias (a "
+                  "contagem da Reposição recomeça de hoje), e os consumíveis do InventarIA que acabaram ou acabam em até 7 dias. O que já está na lista fica como está. Com as listas "
+                  "prontas ligadas, se não disser qual lista, entra na lista padrão: não pergunte qual.",
+     "entrada": schema._obj({"de": {"type": "string", "enum": ["tudo", "reposicao", "inventario"],
+                             "description": "tudo (sem dizer), só a Reposição (reposicao) ou só os consumíveis do InventarIA (inventario)."},
+                      "lista": {"type": "string", "description": "O nome da lista pronta (opcional: sem dizer, vai para a lista padrão)."}})},
+    {"nome": "tirar_da_lista", "titulo": "Tirar da lista", "grava": True, "apaga": False,
+     "descricao": "Tira um item da lista. Ele fica no histórico, com as compras, e volta com economia_por_na_lista.",
+     "entrada": schema._obj({"produto": schema._DO_ITEM}, ["produto"])},
+    {"nome": "comprei", "titulo": "Anotar compra", "grava": True, "apaga": False,
+     "descricao": "Anota que um item da lista foi comprado (hoje, ou na data dada). As compras dizem de quanto em quanto "
+                  "tempo o item acaba, e a de hoje marca o item como comprado nas listas prontas dele. O preço, o que a pessoa disse: "
+                  "preco_pago é o total do item, e preco_cada, o de uma unidade. O histórico de preços guarda o de uma, e o gasto, o "
+                  "total. Vários itens da mesma compra: o primeiro em produto e os outros em outros, com a loja e o total_pago.",
+     "entrada": schema._obj({"produto": schema._DO_ITEM, "data": {"type": "string", "description": "AAAA-MM-DD; sem data, hoje."},
+                      "dura_dias": {"type": "integer", "description": "Por quantos dias a pessoa vai ter o item antes de repor (1 a 3650), se ela disse: "
+                                                                      "vira o A cada da Reposição e a duração do consumível no InventarIA."},
+                      "preco_pago": {"type": "number", "exclusiveMinimum": 0,
+                                     "description": "Quanto o item custou no total, com todas as unidades: o valor da linha da nota "
+                                                    "(3 leites a R$ 5,00: 15). Se a pessoa disse o preço de um só, use preco_cada."},
+                      "preco_cada": {"type": "number", "exclusiveMinimum": 0,
+                                     "description": "O preço de uma unidade, quando foi esse que a pessoa disse (3 leites a R$ 5,00: 5); "
+                                                    "no que é vendido por peso, o do quilo."},
+                      "quantidade": {"type": "number", "exclusiveMinimum": 0, "maximum": 999,
+                                     "description": "Para a conta do preço: quantas unidades vieram ou, no que é vendido por peso, quantos "
+                                                    "quilos (0.532), se a pessoa disse ou está na nota. Sem ela, vale a quantidade do item na lista."},
+                      "loja": {"type": "string", "description": "Onde foi comprado, se a pessoa disse ou está na nota."},
+                      "outros": {"type": "array", "items": {"type": "string"}, "description": "Os outros itens da mesma compra, como estão na lista."},
+                      "desfazer": {"type": "boolean", "description": "true tira a compra de hoje de um item marcado por engano: ele volta a faltar, e a "
+                                                                     "Reposição e o InventarIA voltam a contar de antes. O gasto anotado fica."},
+                      "total_pago": {"type": "number", "exclusiveMinimum": 0, "description": "Quanto custou a compra toda, com outros."}}, ["produto"])},
+    # A Reposição (Mais › Reposição)
+    {"nome": "reposicao", "titulo": "Reposição", "grava": False, "apaga": False,
+     "descricao": "O que a casa compra de tempos em tempos: cada item com o seu intervalo (a cada N dias, semanas ou meses) e "
+                  "quando volta; primeiro os que estão na hora de repor. No fim, o que está acabando no InventarIA.",
+     "entrada": schema._obj({})},
+    {"nome": "repor", "titulo": "Pôr na reposição", "grava": True, "apaga": False,
+     "descricao": "Põe um item na Reposição com o intervalo dado, ou muda o intervalo de um que já está lá (o tempo dele "
+                  "continua contando de onde estava). Na hora, o item aparece no app para comprar.",
+     "entrada": schema._obj({"item": schema._PRODUTO,
+                      "a_cada": {"type": "integer", "minimum": 1, "maximum": 365, "description": "De quanto em quanto tempo."},
+                      "unidade": {"type": "string", "enum": ["dias", "semanas", "meses"], "description": "A unidade do intervalo (padrão: dias)."}},
+                     ["item", "a_cada"])},
+    # O − e o + da linha da Reposição
+    {"nome": "repor_dias", "titulo": "Mais ou menos dias na reposição", "grava": True, "apaga": False,
+     "descricao": "Aumenta ou diminui em dias o intervalo de um item da Reposição, como o − e o + da linha no app. O intervalo passa "
+                  "a contar em dias (um de 1 mês vira os dias até a próxima vez, com os dados a mais ou a menos), nunca abaixo de 1 dia "
+                  "nem acima de 365; o tempo continua contando de onde estava.",
+     "entrada": schema._obj({"item": {"type": "string", "description": "O item, com o nome como está na Reposição (de economia_reposicao)."},
+                      "dias": {"type": "integer", "minimum": -365, "maximum": 365, "description": "Quantos dias a mais (positivo) ou a menos (negativo)."}},
+                     ["item", "dias"])},
+    {"nome": "reposto", "titulo": "Reposto", "grava": True, "apaga": False,
+     "descricao": "Recomeça de hoje a contagem de um item da Reposição (foi comprado, ou não acabou). Para pôr o item na "
+                  "lista de compras, use economia_por_na_lista.",
+     "entrada": schema._obj({"item": {"type": "string", "description": "O item, com o nome como está na Reposição (de economia_reposicao)."}}, ["item"])},
+    # O Ler com IA da lista (foto de uma lista escrita, de um bilhete, de um print), pelo CorrerIA. `anexo` diz ao CorrerIA que esta ferramenta
+    # recebe o arquivo (ele manda em `anexo`, fora dos argumentos). Nada entra na lista: a IA de lá propõe.
+    {"nome": "ler_arquivo", "titulo": "Ler foto da lista", "grava": False, "apaga": False, "anexo": ["image/jpeg", "image/png", "image/webp"],
+     "descricao": "Lê com a IA do EconomIA as fotos ou as imagens que a pessoa acabou de mandar na conversa, todas juntas (uma lista de compras "
+                  "escrita à mão, um bilhete, um print de mensagem, a prateleira ou a despensa) e devolve os itens de compra que há nela, "
+                  "dizendo os que já estão na lista. Não põe nada na lista: depois, use economia_por_na_lista com os que a pessoa "
+                  "quiser. Com nota true, lê uma nota ou cupom de compra (a loja, o dia, o total e o preço de cada item). Só serve logo "
+                  "depois de a pessoa mandar a foto.",
+     "entrada": schema._obj({"dica": {"type": "string", "description": "O que a pessoa disse sobre a foto, se disse (ajuda a IA a ler)."},
+                      "nota": {"type": "boolean", "description": "true quando a foto é uma nota ou cupom de compra: devolve a loja, o dia, o total "
+                                                                 "e o preço de cada item, dizendo os que estão na lista."}})},
+    {"nome": "mudar_item", "titulo": "Mudar item da lista", "grava": True, "apaga": False,
+     "descricao": "Muda a quantidade de um item da lista (1 a 99), onde comprar (o setor: mercado, farmácia ou pet shop; "
+                  "automatico volta ao que o app escolhe) e, com as listas prontas, passa o item para outra lista (sai das outras), "
+                  "como na lista da tela (o Selecionar muda vários: chame uma vez para cada item).",
+     "entrada": schema._obj({"produto": schema._DO_ITEM, "quantidade": {"type": "integer", "minimum": 1, "maximum": 99},
+                      "setor": {"type": "string", "enum": ["mercado", "farmacia", "petshop", "automatico"]},
+                      "lista": {"type": "string", "description": "O nome da lista pronta para onde o item vai (só com as listas ligadas)."}}, ["produto"])},
+    {"nome": "nova_lista", "titulo": "Nova lista pronta", "grava": True, "apaga": False,
+     "descricao": "Cria uma lista pronta (como Compra semanal ou Churrasco), com as listas prontas ligadas. Para pôr um item nela, "
+                  "use economia_por_na_lista com lista.",
+     "entrada": schema._obj({"nome": {"type": "string"},
+                      "padrao": {"type": "boolean", "description": "true para definir esta nova lista como a lista padrão."}}, ["nome"])},
+    {"nome": "guardar_cupom", "titulo": "Guardar cupom", "grava": True, "apaga": False,
+     "descricao": "Guarda um cupom ou um desconto que a pessoa recebeu (de uma das lojas acompanhadas), com o código e a validade, como o + Cupom da tela.",
+     "entrada": schema._obj({"loja": {"type": "string", "description": "O nome da loja (uma das acompanhadas)."},
+                      "beneficio": {"type": "string", "description": "O desconto, como 20% em protetor solar."},
+                      "codigo": {"type": "string"}, "condicao": {"type": "string"},
+                      "valido_ate": {"type": "string", "description": "AAAA-MM-DD."}, "produto": {"type": "string"}}, ["loja", "beneficio"])},
+    # As lojas de Mais › Lojas e o Buscar da tela
+    {"nome": "lojas", "titulo": "Lojas", "grava": False, "apaga": False,
+     "descricao": "As lojas da última busca, por tipo: as que a casa acompanha (com a distância e desde quando não respondem, se for o "
+                  "caso: os preços delas são os de antes) e as inativas.",
+     "entrada": schema._obj({"categoria": {"type": "string", "enum": list(schema.CATS_CORRERIA), "description": "O tipo de loja."}})},
+    {"nome": "mudar_loja", "titulo": "Acompanhar ou deixar uma loja", "grava": True, "apaga": False,
+     "descricao": "Deixa de acompanhar uma loja (as ofertas e os preços dela saem) ou volta a acompanhar uma inativa, como em "
+                  "Mais › Lojas. O nome é o de economia_lojas.",
+     "entrada": schema._obj({"loja": {"type": "string", "description": "O nome da loja ou parte dele."}, "acompanhar": {"type": "boolean"}}, ["loja", "acompanhar"])},
+    {"nome": "buscar_agora", "titulo": "Buscar preços agora", "grava": True, "apaga": False,
+     "descricao": "Começa a busca de ofertas e de preços da lista, como o Buscar da tela; leva alguns minutos e roda sozinha. Com "
+                  "itens (até 8, da lista), busca só esses. O resultado vem depois em economia_lista e economia_preco.",
+     "entrada": schema._obj({"itens": {"type": "array", "items": {"type": "string"}, "maxItems": 8, "description": "Só estes itens da lista (opcional)."}})},
+    # O que o manual (o DOCS.md) diz, sem IA
+    {"nome": "como_usar", "titulo": "Como usar o app", "grava": False, "apaga": False, "descricao": schema.MANUAL.descricao(),
+     "entrada": schema._obj({"pergunta": {"type": "string", "description": "O que a pessoa quer fazer, nas palavras dela."}}, ["pergunta"])},
+    # O que só a tela fazia
+    {"nome": "opcoes", "titulo": "Opções do app", "grava": False, "apaga": False,
+     "descricao": "As opções de agora do EconomIA: se a casa tem CEP (o número não sai do app), o raio, os tipos de loja (mercados, farmácias, pet shops, online), a casa "
+                  "(adultos, crianças, bebês, pets), as palavras que nunca aparecem, os clubes, as listas prontas, a Reposição pelos "
+                  "outros apps, o backup sozinho e os sensores. Mude com economia_mudar_opcoes.",
+     "entrada": schema._obj({})},
+    {"nome": "mudar_opcoes", "titulo": "Mudar opções", "grava": True, "apaga": False,
+     "descricao": "Muda opções (só o que for mandado): cep, raio_km (1 a 30), tipos (as categorias de loja), a casa (adultos, criancas, "
+                  "bebes, cachorros, gatos), listas_prontas, itens_sem_preco, encartes, lojas_diretas, folhetos (os encartes postados no "
+                  "Instagram das lojas), remedios_do_cronologia e "
+                  "consumiveis_do_inventario (a Reposição, e as compras que esses apps pedem), hora_de_sair_do_cronologia (o trânsito do Google até os compromissos, com a chave do Google Places), receitas_do_memoria (os ingredientes de uma folha "
+                  "do MemorIA vão para a lista), limite_do_mercado (o Roteiro diz se a compra cabe no Limite por mês do GerencIA), ja_tem_em_casa (a lista diz o que a casa já tem, pelo InventarIA), alergias_da_familia (a lista avisa o que alguém não pode comer, pelo CronologIA), remedio_mais_barato (a lista diz os genéricos do remédio e o preço máximo por lei, pela tabela da Anvisa), foto_do_que_compram (a lista e o Comprar agora mostram a foto e o preço da última compra), backup_sozinho (um backup por semana na pasta "
+                  "share) e sensores; combustiveis: os que aparecem na tela "
+                  "Combustíveis e no economia_combustivel; postos: liga ou desliga os Postos de combustível (os postos ficam a até raio_km de casa); "
+                  "buscar_preco_a_cada_dias (o preço dos postos), encontrar_lojas_a_cada_dias e beneficios_a_cada_dias: de quantos em quantos "
+                  "dias o app faz sozinho, de 1 a 365, ou 0 (nunca); avisar_lojas_novas e avisar_beneficios_novos, o aviso no celular de "
+                  "quem foi escolhido na tela; mercados_que_entregam: liga ou desliga os mercados da região que entregam no CEP, e "
+                  "distancia_entrega_km, até onde procurar por eles (mais que raio_km, até 50); avisar_item_que_baixou, o aviso no celular "
+                  "(para quem foi escolhido na tela), depois da busca, dos itens da lista abaixo da média de preço. Mudar o CEP ou os "
+                  "tipos pede uma busca nova (economia_buscar_agora).",
+     "entrada": schema._obj({"cep": {"type": "string"}, "raio_km": {"type": "number", "minimum": 1, "maximum": 30},
+                      "tipos": {"type": "array", "items": {"type": "string", "enum": ["mercados", "farmacias", "petshops", "online"]}},
+                      **{k: {"type": "integer", "minimum": 0, "maximum": 20} for k in ("adultos", "criancas", "bebes", "cachorros", "gatos")},
+                      **{k: {"type": "boolean"} for k in ("listas_prontas", "itens_sem_preco", "encartes", "lojas_diretas", "folhetos", "remedios_do_cronologia",
+                                                          "consumiveis_do_inventario", "receitas_do_memoria", "limite_do_mercado", "ja_tem_em_casa", "alergias_da_familia", "remedio_mais_barato", "foto_do_que_compram", "hora_de_sair_do_cronologia", "backup_sozinho", "sensores")},
+                      "combustiveis": {"type": "array", "items": {"type": "string"}},
+                      "postos": {"type": "boolean"}, "buscar_preco_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.CADA_MAX},
+                      "encontrar_lojas_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.CADA_MAX},
+                      "beneficios_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.CADA_MAX},
+                      "avisar_lojas_novas": {"type": "boolean"}, "avisar_beneficios_novos": {"type": "boolean"},
+                      "mercados_que_entregam": {"type": "boolean"}, "distancia_entrega_km": {"type": "number", "minimum": 1, "maximum": region.ENTREGA_KM[-1]},
+                      "avisar_item_que_baixou": {"type": "boolean"}})},
+    {"nome": "esconder_oferta", "titulo": "Esconder uma oferta", "grava": True, "apaga": False,
+     "descricao": "Esconde uma oferta (o Esconder da tela: vai para Escondidas) pelo produto e, se houver mais de uma, a loja; com "
+                  "mostrar true, ela volta.",
+     "entrada": schema._obj({"produto": {"type": "string"}, "loja": {"type": "string"}, "mostrar": {"type": "boolean"}}, ["produto"])},
+    {"nome": "nunca_mostrar", "titulo": "Nunca mostrar uma palavra", "grava": True, "apaga": False,
+     "descricao": "Nenhuma oferta com esta palavra aparece mais (o Nunca mostrar da tela, como «cerveja» ou «ração de gato»); com "
+                  "tirar true, volta a aparecer. Sem palavra, lista as de agora.",
+     "entrada": schema._obj({"palavra": {"type": "string"}, "tirar": {"type": "boolean"}})},
+    {"nome": "clube", "titulo": "Preço de clube", "grava": True, "apaga": False,
+     "descricao": "Diz se a casa é do clube de uma loja (o preço de clube conta no mais barato): ligado true ou false.",
+     "entrada": schema._obj({"loja": {"type": "string"}, "ligado": {"type": "boolean"}}, ["loja", "ligado"])},
+    {"nome": "desconto_loja", "titulo": "Desconto fixo de uma loja", "grava": True, "apaga": False,
+     "descricao": "O desconto fixo de uma loja (Mais › Lojas › Desconto): o cartão da loja ou um cashback que vale sempre, em % "
+                  "(de 0,5 a 50), e como se ganha (como). O preço com o desconto conta no mais barato e no roteiro. tirar true tira.",
+     "entrada": schema._obj({"loja": {"type": "string"}, "pct": {"type": "number", "minimum": 0.5, "maximum": 50},
+                      "como": {"type": "string", "description": "Como se ganha: «Cartão da loja», «Cashback do app»."},
+                      "tirar": {"type": "boolean"}}, ["loja"])},
+    {"nome": "escolher_loja", "titulo": "Escolher a loja de um item", "grava": True, "apaga": False,
+     "descricao": "Fixa a loja onde comprar um item da lista (o Escolher da tela: vale essa loja, e não o mais barato); com "
+                  "automatico true, volta ao mais barato.",
+     "entrada": schema._obj({"produto": schema._PRODUTO, "loja": {"type": "string"}, "automatico": {"type": "boolean"}}, ["produto"])},
+    {"nome": "apagar_cupom", "titulo": "Apagar um cupom guardado", "grava": True, "apaga": True,
+     "descricao": "Apaga um cupom que a casa guardou (pelo benefício ou pelo código e, se houver mais de um, a loja).",
+     "entrada": schema._obj({"cupom": {"type": "string", "description": "O benefício ou o código."}, "loja": {"type": "string"}}, ["cupom"])},
+    {"nome": "tirar_da_reposicao", "titulo": "Tirar da Reposição", "grava": True, "apaga": True,
+     "descricao": "Tira um item da Reposição (Mais › Reposição): não volta mais para a lista sozinho.",
+     "entrada": schema._obj({"item": {"type": "string"}}, ["item"])},
+    {"nome": "editar_lista", "titulo": "Mudar ou apagar uma lista pronta", "grava": True, "apaga": True,
+     "descricao": "Numa lista pronta: muda o nome (novo_nome), recomeça (recomecar true: tudo desmarcado para a próxima compra) ou "
+                  "apaga (apagar true: os itens ficam, só saem dela).",
+     "entrada": schema._obj({"lista": {"type": "string"}, "novo_nome": {"type": "string"}, "recomecar": {"type": "boolean"}, "apagar": {"type": "boolean"}}, ["lista"])},
+    {"nome": "fazer_backup", "titulo": "Fazer backup", "grava": True, "apaga": False,
+     "descricao": "Salva um backup do EconomIA (a configuração e o resultado da busca) na pasta share do Home Assistant (o Backup de "
+                  "Mais › Configurações › Dados). Restaurar, importar e começar do zero, só pela tela.",
+     "entrada": schema._obj({})},
+    # A nota da loja da internet, como o toque na loja no Comparar preço
+    {"nome": "reclame_aqui", "titulo": "Nota da loja no Reclame Aqui", "grava": False, "apaga": False,
+     "descricao": "A nota de uma loja da internet no Reclame Aqui: a reputação (RA1000, Ótima, Boa, Regular, Ruim, Não recomendada), a nota "
+                  "de 0 a 10, quanto a loja resolve, quantas reclamações tem e o link da página. Mande o nome da loja como o "
+                  "economia_preco ou o economia_ofertas mostra; o site ajuda a não confundir com outra de nome parecido. Guardada 30 "
+                  "dias. Para \"essa loja é confiável?\", \"dá para comprar lá?\".",
+     "entrada": schema._obj({"loja": {"type": "string", "description": "O nome da loja, como \"Magalu\"."},
+                      "site": {"type": "string", "description": "O endereço do site da loja, quando a pessoa diz."}}, ["loja"])},
+    # Desde quando o site existe, como na janela da loja
+    {"nome": "site_da_loja", "titulo": "Desde quando o site da loja existe", "grava": False, "apaga": False,
+     "descricao": "O dia em que o site de uma loja da internet foi criado e se ele é novo (menos de 6 meses pede cuidado: loja falsa costuma "
+                  "ter site novo). Mande o nome da loja como o economia_preco ou o economia_ofertas mostra, ou o site. Só para sites .br, "
+                  ".com e .net. Para \"essa loja é confiável?\", \"esse site é golpe?\".",
+     "entrada": schema._obj({"loja": {"type": "string", "description": "O nome da loja, como \"Magalu\"."},
+                      "site": {"type": "string", "description": "O endereço do site, quando a pessoa diz."}})},
+]

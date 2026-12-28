@@ -1,0 +1,14 @@
+## Serviço externo
+
+**Quem faz** diz se a tarefa é com vocês (**Nós mesmos**) ou com um **Serviço externo**: um eletricista, a assistência técnica, a diarista. Dá para escrever quem, ou deixar em branco. A tarefa ganha uma etiqueta com o capacete e o nome, e a busca de **Tarefas** acha por quem faz. O **Sugerir com IA** e a **Conversa** sabem que o que vocês fazem é chamar, marcar ou cobrar.
+
+Para não usar, desligue **Mais › Configurações › Opções › Quem faz › Serviços externos**: somem o campo, as etiquetas, o filtro e o gráfico **Quem faz**, e a IA não fica sabendo quem faz. O que já estava marcado fica guardado e volta ao religar.
+
+### Quem consertou
+
+Ligue em **Mais › Configurações › Opções › Quem faz**. Ao concluir uma tarefa de **Serviço externo**, o app pergunta quem fez, o telefone, o valor, o dia e a garantia do serviço. Ela começa nos 90 dias que a lei dá para reclamar; quem prometeu mais, escolha **6 meses**, **1 ano** ou **Outra data**. **Agora não** fecha sem guardar. Uma tarefa que volta toda semana, como a diarista, não pergunta.
+
+- Com o GerencIA, **Lançar no GerencIA** põe o valor lá como despesa paga, no dia do conserto, na categoria de manutenção se a casa tem uma. Vai uma vez só: mudou o valor depois, mude lá também.
+- Na próxima tarefa do mesmo equipamento, ou com o mesmo nome em **Quem faz**, aparece quem consertou da outra vez, quanto cobrou, a garantia e o botão **WhatsApp**.
+- Tudo fica em **Mais › Consertos**, para corrigir, apagar ou pôr um conserto antigo (**Novo conserto**). Com o InventarIA, os consertos aparecem também na ficha do item.
+- O telefone fica só na casa: a IA e o CorrerIA sabem quem consertou, o valor e a garantia, mas não o telefone.
