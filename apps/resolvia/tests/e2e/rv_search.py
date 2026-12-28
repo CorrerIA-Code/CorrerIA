@@ -78,7 +78,7 @@ async def main():
         marks = await pg.locator(".page mark").all_inner_texts()
         check(await hits() == ["Pagar conta de luz"] and marks == ["conta", "luz"], f"the words in any order, each one marked ({await hits()}, {marks})")
         # a link inside an item is searched by its text
-        await search("exemplo.com.br")
+        await search("horta-em-vasos")
         check(len(await hits()) == 1 and "Ver sobre" in (await hits())[0], "the text of a link is searched too")
         # done items only when asked
         await search("arroz")

@@ -16,7 +16,7 @@ for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
 os.makedirs(SHARE); os.makedirs(DATA); os.makedirs(f"{SP}/shots", exist_ok=True)
 DAY = 86400000
 now = int(time.time() * 1000)
-# the app noted these items days ago (the fake HA's uids: u1 Café, u4 Configurar modo…, u8 Passar pano)
+# the app noted these items days ago (the fake HA's uids: u1 Café, u4 Pesquisar um curso…, u8 Passar pano)
 Path(f"{DATA}/idades.json").write_text(json.dumps({"versao": 1, "itens": {
     "todo.casa": {"u8": now - 20 * DAY},
     "todo.notas_da_assistente_to_do_list": {"u4": now - 10 * DAY},
@@ -107,7 +107,7 @@ async def main():
         check("Agora" in page and await pg.locator(".now-hero .hero-big").count() == 1 and "pendentes" in page, "Agora with the count on the notebook page (2.97.0)")
         check(n == 5, f"Comece por aqui: 5 ({n})")
         check(texts and "Sensor da Porta" in texts[0] and "Assim há 2 meses" in texts[0], "first: the device problem of 2 months")
-        cfg = [t for t in texts if "Pesquisar um curso" in t]
+        cfg = [t for t in texts if "Pesquisar um curso de fotografia" in t]
         check(cfg and "Na lista há 10 dias" in cfg[0], "an item 10 days on the list")
         check(["Faltam 2 para zerar a lista" in t for t in texts] == [True] + [False] * 4, "2.176.0 (RE-T35): «Faltam 2 para zerar a lista» only on the first that says it")
         pano = [t for t in texts if "Passar pano" in t]
