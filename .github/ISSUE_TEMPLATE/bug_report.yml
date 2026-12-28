@@ -5,47 +5,57 @@ body:
   - type: markdown
     attributes:
       value: |
-        As issues são públicas. Apague nomes, valores, endereços e chaves antes de enviar.
+        **As issues são públicas.** Apague nomes, valores, endereços e chaves antes de enviar.
   - type: dropdown
-    id: modulo
+    id: module
     attributes:
       label: Módulo
       options: [CorrerIA, CronologIA, ResolvIA, GerencIA, InventarIA, EconomIA, MemorIA, OdisseIA, Site próprio, Aplicativo do celular, Aplicativo do relógio, Não sei]
     validations:
       required: true
   - type: input
-    id: versao
+    id: version
     attributes:
       label: Versão
-      description: Em Mais › Sobre
-      placeholder: "1.208.0"
+      description: Fica em **Mais › Sobre**
+      placeholder: "1.209.0"
     validations:
       required: true
   - type: dropdown
-    id: onde
+    id: environment
     attributes:
       label: Onde roda
       options: ["No Home Assistant", "No site próprio, sem o Home Assistant", "No site próprio, com o Home Assistant"]
     validations:
       required: true
   - type: textarea
-    id: passos
+    id: steps
     attributes:
       label: O que você fez
+      description: Um passo por linha, a partir da tela em que começou
       placeholder: |
-        1. Abri …
-        2. Toquei em …
+        1. Abri o Agora
+        2. Toquei em Adicionar
     validations:
       required: true
   - type: textarea
-    id: resultado
+    id: actual
     attributes:
-      label: O que apareceu e o que você esperava
+      label: O que apareceu
+      description: Se der, cole a captura da tela aqui
+      placeholder: A janela fechou e o item não entrou na lista
     validations:
       required: true
   - type: textarea
-    id: registro
+    id: expected
+    attributes:
+      label: O que você esperava
+      placeholder: O item na lista
+    validations:
+      required: true
+  - type: textarea
+    id: logs
     attributes:
       label: Registro
-      description: Se houver, as linhas do registro do módulo (no Home Assistant, a aba Registro)
-      render: text
+      description: Só se houver. No Home Assistant, fica na aba **Registro** do módulo
+      placeholder: Cole aqui as linhas com o erro

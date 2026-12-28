@@ -39,5 +39,5 @@ Não há uma certificação de acessibilidade.
 
 ## Achou uma barreira?
 
-Abra um [problema](https://github.com/CorrerIA-Code/CorrerIA/issues/new?template=problema.yml) e conte a tela, o que você tentou fazer e o que usa: o
+Abra um [problema](https://github.com/CorrerIA-Code/CorrerIA/issues/new?template=bug_report.yml) e conte a tela, o que você tentou fazer e o que usa: o
 aparelho, o navegador, o leitor de tela ou outro recurso. Não ponha nome, valor nem endereço: a página é pública.
