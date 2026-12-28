@@ -1,5 +1,6 @@
 # ResolvIA 2.20.1: the choices of the item forms (Prazo, Repete, Lista) are buttons of the same width, like the EconomIA. The same width in each
 # line, and every line ends at the edge: the ones left over in the last line share it (it ended with a gap).
+import contextlib
 import os as _os
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
@@ -35,9 +36,8 @@ def extract():
         return e.code, json.loads(e.read() or b"{}").get("code")
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

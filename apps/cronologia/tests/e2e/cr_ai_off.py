@@ -1,4 +1,5 @@
 # CronologIA 1.12.0: Mais headings like the InventarIA, and Mais › Integrações › Usar IA.
+import contextlib
 import os as _os
 from pathlib import Path
 from banco_lib import guardado
@@ -36,9 +37,8 @@ def extract():
         return e.code, json.loads(e.read() or b"{}").get("code")
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

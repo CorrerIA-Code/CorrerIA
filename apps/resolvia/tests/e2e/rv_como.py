@@ -1,5 +1,6 @@
 # «Como se faz», com o navegador, no celular (390 e 320 px) e no computador: a chave em Integrações, a folha escolhida na tarefa, o botão na linha e
 # na janela Passos, e o caminho que abre o MemorIA. O MemorIA é de mentira; folhas e tarefas inventadas.
+import contextlib
 import http.server, json, os, shutil, subprocess, threading, time
 from playwright.sync_api import sync_playwright
 from banco_lib import guardado as do_banco
@@ -47,9 +48,8 @@ def guardado():
     return do_banco(DATA)
 def espera(fn, label, vezes=60):
     for _ in range(vezes):
-        try:
+        with contextlib.suppress(Exception):
             if fn(): return check(True, label)
-        except Exception: pass
         time.sleep(0.25)
     check(False, label)
     return None

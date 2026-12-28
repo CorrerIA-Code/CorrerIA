@@ -1,9 +1,8 @@
 """Mais › Configurações › Opções > Atalho no celular: o caminho do app no Home Assistant (/app/<slug>, pelo nome do contêiner), os passos e o Copiar;
 fora do Home Assistant, o cartão não aparece. Igual em todos os apps da família."""
-import e2e_lib
-from e2e_lib import OVERFLOW, main
+from e2e_lib import OVERFLOW, SIZES, main
 
-e2e_lib.SIZES.setdefault("cel390", (390, 844, True))
+SIZES.setdefault("cel390", (390, 844, True))
 
 
 async def body(r, p):

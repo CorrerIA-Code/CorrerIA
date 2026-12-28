@@ -99,7 +99,7 @@ async def main():
                 await a.locator(".rep-tools a.btn").click()
             d = await dl.value
             path = await d.path()
-            head = open(path, "rb").read(8)
+            head = Path(path).read_bytes()[:8]
             check(d.suggested_filename.startswith("pendencias-") and d.suggested_filename.endswith(".pdf") and head.startswith(b"%PDF-"), f"{scheme}: the PDF downloads ({d.suggested_filename}, {head})")
             # The charts of Mais › Gráficos and, at the end, the mark of CorrerIA Code (as in Mais › Sobre)
             titles = [t.strip() for t in await pg.locator("rel-corpo .graficos .g h3").all_inner_texts()]
@@ -286,7 +286,7 @@ async def main():
         d = await dl.value
         top = await pg.evaluate("window.__top")
         check(top and "/relatorio.pdf?" in top[0] and top[1].startswith("pendencias-") and top[2] == "_blank", f"in a frame: the link goes to the top page ({top})")
-        check(d.suggested_filename.startswith("pendencias-") and open(await d.path(), "rb").read(5) == b"%PDF-", f"in a frame: the PDF downloads ({d.suggested_filename})")
+        check(d.suggested_filename.startswith("pendencias-") and Path(await d.path()).read_bytes()[:5] == b"%PDF-", f"in a frame: the PDF downloads ({d.suggested_filename})")
         check((await fr.locator(".barra a.pdf").inner_text()).strip() == "Baixando…", "it says it is downloading")
         check(await pg.locator("a[download]").count() == 0, "the link of the top page goes away")
         check(not errs, f"in a frame: no page errors {errs}")

@@ -2,34 +2,24 @@
 // nenhuma; e os cartões do Sobre dobram.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "./_source.mjs";
 import { text, noSite } from "./_lit.mjs";
 
-const { html, nothing } = await import("../frontend/vendor/lit-all.min.js");
-const { FALA_CENTRAL } = await import("../frontend/src/shared/voice.js");
-const src = readFileSync(new URL("../frontend/src/core/memoria-app.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-const usa = { html, nothing, FALA_CENTRAL, icon: () => nothing, aiLabel: (id) => id, foldKeyOf: (card) => card.nome, temHA: () => window.appsDoSite.casa().ha };
-
-/** Métodos da classe do app, num objeto, para rodar com um `this` de mentira. */
-const doApp = (...nomes) =>
-  Object.assign(
-    {},
-    ...nomes.map((nome) => {
-      const i = src.search(new RegExp(`\\n  (async )?${nome}\\(`));
-      assert.ok(i > 0, nome);
-      return new Function(...Object.keys(usa), `return ({${src.slice(i + 1, src.indexOf("\n  }\n", i) + 4)}});`)(...Object.values(usa));
-    }),
-  );
+const { nothing } = await import("../frontend/vendor/lit-all.min.js");
+const { SettingsAi } = await import("../frontend/src/screens/settings-ai.js");
+const { CameraMixin } = await import("../frontend/src/components/camera.js");
+const { FoldsMixin } = await import("../frontend/src/components/folds.js");
+/** O que a tela põe em volta dos cartões, com o que falta no Node. */
+const Tela = FoldsMixin(CameraMixin(SettingsAi(class {})));
 const FORA = "O Home Assistant não respondeu. Espere um pouco e tente de novo.";
 const PASSOS = /Como configurar/;
-const tela = (o = {}) => ({
-  ...doApp("_renderVoicePanel", "_renderAiPanel", "_loadVoice", "_refreshAi", "_applyFolds"),
+const tela = (o = {}) => Object.assign(new Tela(), {
   _app: () => "",
   _aiOn: () => true,
   _secHead: (ic, nome) => nome,
   _switch: () => nothing,
   _renderChaveGravar: () => nothing, // 1.136.0 (gravar.test.mjs)
   requestUpdate() {},
+  api: { aiStatus: async () => ({}), voiceStatus: async () => ({}) },
   ...o,
 });
 
@@ -48,9 +38,9 @@ describe("Integrações: sem resposta do Home Assistant, os cartões dizem isso,
     c._voice = { ready: true, name: "Whisper", missing: true, options: lista.slice(0, 1), auto: { name: "Whisper" } };
     assert.match(text(c._renderVoicePanel()), /ChatGPT \(pelo CorrerIA\) \(não encontrado\)/);
   });
-  it("o Falar: sem a resposta, o porquê e o Verificar de novo; sem nenhum motor, os passos", async () => {
+  it("o Falar: sem a resposta, o porquê e o Tentar de novo; sem nenhum motor, os passos", async () => {
     const t = tela({ _voice: { ready: false, fora: true, reason: FORA, options: [] } });
-    assert.match(text(t._renderVoicePanel()), /Sem fala para texto O Home Assistant não respondeu\. Espere um pouco e tente de novo\. Verificar de novo$/);
+    assert.match(text(t._renderVoicePanel()), /^Falar O Home Assistant não respondeu Espere um pouco e tente de novo\. Tentar de novo$/);
     t._voice = { ready: false, reason: "Crie um assistente de voz.", options: [] };
     assert.match(text(t._renderVoicePanel()), PASSOS);
     const caiu = "Sem conexão com o Home Assistant. Tente de novo.";
@@ -78,7 +68,7 @@ describe("Integrações: sem resposta do Home Assistant, os cartões dizem isso,
     Object.defineProperty(navigator, "mediaDevices", { value: { getUserMedia: nega }, configurable: true });
     t.after(() => delete navigator.mediaDevices);
     const abre = async () => {
-      const c = doApp("_openCamera");
+      const c = new Tela();
       await c._openCamera();
       return c._cam.error;
     };
@@ -112,7 +102,7 @@ describe("Integrações: sem resposta do Home Assistant, os cartões dizem isso,
 describe("os cartões do Sobre", () => {
   it("dobram como os outros, e o fechado guardado vale", () => {
     const cartao = (nome, sobre) => {
-      const c = { nome, classes: new Set(), hasAttribute: () => false, closest: (s) => (s === ".about" && sobre ? {} : null) };
+      const c = { id: nome, classes: new Set(), querySelector: () => null, hasAttribute: () => false, closest: (s) => (s === ".about" && sobre ? {} : null) };
       c.classList = { add: (x) => c.classes.add(x), contains: (x) => c.classes.has(x), toggle: (x, on) => (on ? c.classes.add(x) : c.classes.delete(x)) };
       return { attrs: {}, parentElement: c, setAttribute(k, v) { this.attrs[k] = v; } };
     };

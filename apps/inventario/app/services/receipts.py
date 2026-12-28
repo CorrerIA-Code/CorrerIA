@@ -1,4 +1,5 @@
 """A nota fiscal lida: guardar, juntar, dispensar e lançar o gasto."""
+import contextlib
 import json
 import os
 import re
@@ -86,14 +87,12 @@ def _nfce_cache_gravar(nota) -> dict:
             if len(dados) > 100:
                 ord_k = sorted(dados.items(), key=lambda kv: int((kv[1] or {}).get("em") or 0), reverse=True)
                 dados = dict(ord_k[:100])
-            try:
+            with contextlib.suppress(OSError):
                 os.makedirs(os.path.dirname(settings.NFCE_CACHE_FILE), exist_ok=True)
                 tmp = f"{settings.NFCE_CACHE_FILE}.{os.getpid()}.tmp"
                 with open(tmp, "w", encoding="utf-8") as f:
                     json.dump(dados, f, ensure_ascii=False)
                 os.replace(tmp, settings.NFCE_CACHE_FILE)
-            except OSError:
-                pass
         return _nfce_marcas(reg_ant)
 
 
@@ -112,14 +111,12 @@ def _nfce_cache_atualizar(chave, campos):
         reg = dados.get(ch) if isinstance(dados.get(ch), dict) else {"em": int(time.time()), "nota": {}}
         reg.update(campos)
         dados[ch] = reg
-        try:
+        with contextlib.suppress(OSError):
             os.makedirs(os.path.dirname(settings.NFCE_CACHE_FILE), exist_ok=True)
             tmp = f"{settings.NFCE_CACHE_FILE}.{os.getpid()}.tmp"
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(dados, f, ensure_ascii=False)
             os.replace(tmp, settings.NFCE_CACHE_FILE)
-        except OSError:
-            pass
 
 
 def _nfce_cache_mesclar_itens(chave, indices, itens_novos):
@@ -153,14 +150,12 @@ def _nfce_cache_mesclar_itens(chave, indices, itens_novos):
                     mudou = True
         if not mudou:
             return
-        try:
+        with contextlib.suppress(OSError):
             os.makedirs(os.path.dirname(settings.NFCE_CACHE_FILE), exist_ok=True)
             tmp = f"{settings.NFCE_CACHE_FILE}.{os.getpid()}.tmp"
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(dados, f, ensure_ascii=False)
             os.replace(tmp, settings.NFCE_CACHE_FILE)
-        except OSError:
-            pass
 
 
 def _nfce_cache_marcar_gerencia(chave, resumo, compra=""):

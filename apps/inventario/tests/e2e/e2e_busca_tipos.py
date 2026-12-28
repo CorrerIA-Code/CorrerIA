@@ -2,10 +2,9 @@
 endereço) escolhe o tipo dela: uma da casa, Itens da casa; uma dos consumíveis, Consumíveis; Veículos (que só um bem usa), os bens. O Filtros
 fechado diz o tipo e a categoria escolhidos. Uma ordem que o app não conhece no endereço fica a do maior valor. A casa de teste com um bem e um
 consumível inventados, 390 px."""
-import e2e_lib
-from e2e_lib import main
+from e2e_lib import SIZES, main
 
-e2e_lib.SIZES.setdefault("cel390", (390, 844, True))
+SIZES.setdefault("cel390", (390, 844, True))
 NOMES = "[...document.querySelectorAll('#results .irow')].map((a) => (a.querySelector('b, .nm, .iname') || a).textContent.trim())"
 
 

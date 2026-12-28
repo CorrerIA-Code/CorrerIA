@@ -21,11 +21,11 @@ const conversa = async (falas, resposta, mais = {}) => {
 };
 
 test("a pergunta de como usar leva o manual e o que está ligado; a resposta volta com as telas", async () => {
-  const { out, pedido } = await conversa(["Como faço para guardar uma receita da internet?"], "Ligue em Mais › Configurações › Opções › Nova folha.");
+  const { out, pedido } = await conversa(["Como faço para guardar uma receita da internet?"], "Ligue em Mais › Configurações › Opções › Nova folha › Receita da internet.");
   assert.match(pedido, /Manual do MemorIA:\n[\s\S]*Receita da internet/);
   assert.match(pedido, /O que está ligado agora: \{"pontos":false\}/);
   assert.ok(pedido.indexOf("Manual do MemorIA") < pedido.indexOf("Conversa até agora"), "a conversa vem por último");
-  assert.deepEqual(out.caminhos, [["Mais", "Configurações", "Opções", "Nova folha"]]);
+  assert.deepEqual(out.caminhos, [["Mais", "Configurações", "Opções", "Nova folha", "Receita da internet"]]);
   // sem as opções, o manual vai do mesmo jeito
   const sem = await conversa(["Onde ligo os pontos?"], "Não sei.", { ligado: async () => { throw new Error("fora"); } });
   assert.match(sem.pedido, /Manual do MemorIA/);

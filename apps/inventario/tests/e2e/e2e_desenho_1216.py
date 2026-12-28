@@ -1,10 +1,9 @@
 """O desenho: nenhum texto com menos de 12 px; o patrimônio inteiro na etiqueta, também com mais de um milhão em 320 px; o Agora em uma coluna até
 1180 px; as barras dos cômodos começando no mesmo ponto; o IA do nome na cor do app; no Relatório largo, as colunas de todas as tabelas no mesmo
 ponto; a soma das Vendas inteira; a Conversa com o nome, o campo e os ícones de todos os apps. Tudo com dados inventados."""
-import e2e_lib
-from e2e_lib import OVERFLOW, main
+from e2e_lib import OVERFLOW, SIZES, main
 
-e2e_lib.SIZES.update(c390=(390, 844, True), t1000=(1000, 800, False))
+SIZES.update(c390=(390, 844, True), t1000=(1000, 800, False))
 # as letras com menos de 12 px (fora o desenho da marca do app e a marca do rodapé do Relatório)
 MIUDAS = """() => { const r = new Set(), w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) { const t = n.textContent.trim(), e = n.parentElement;

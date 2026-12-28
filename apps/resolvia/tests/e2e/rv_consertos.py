@@ -1,5 +1,6 @@
 # Quem consertou, com o navegador, no celular (390 e 320 px) e no computador: a chave, a janela ao concluir um serviço externo, o gasto num GerencIA
 # de mentira, quem chamar de novo e Mais › Consertos. Gente e valores inventados.
+import contextlib
 import json, os, shutil, subprocess, threading, time
 from pathlib import Path
 from datetime import datetime, timedelta
@@ -50,9 +51,8 @@ def check(c, label):
 guardado = lambda: do_banco(DATA)
 def espera(fn, label, vezes=60):
     for _ in range(vezes):
-        try:
+        with contextlib.suppress(Exception):
             if fn(): return check(True, label)
-        except Exception: pass
         time.sleep(0.25)
     check(False, label)
     return None

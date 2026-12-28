@@ -1,5 +1,6 @@
 # CronologIA: Editar on a calendar that can't change events (Google): the new one created, then the old one deleted; a repeating one restarts on the
 # day edited; Apagar still asks which ones.
+import contextlib
 import os, sys, asyncio, datetime, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
@@ -57,8 +58,7 @@ async def main():
         after = evs("Corrida no parque")
         check([e["start"] for e in after] == [T(5, 7), T(12, 7), T(19, 7), T(26, 7)], f"weekly from the day edited, nothing before it ({[e['start'][:10] for e in after]})")
         check(after[0].get("rrule", "").startswith("FREQ=WEEKLY"), f"still repeating ({after[0].get('rrule')})")
-        try: await a.locator(".toast", has_text="a série recomeça neste dia").wait_for(timeout=5000)  # the calendar has it before the app says so
-        except Exception: pass
+        with contextlib.suppress(Exception): await a.locator(".toast", has_text="a série recomeça neste dia").wait_for(timeout=5000)  # the calendar has it before the app says so
         check("a série recomeça neste dia" in await toast(), f"toast says the series restarts ({await toast()!r})")
         check(re.search(r"event deleted calendar\.pessoal \S+  $", st.fake_log(), re.M) is not None, "the old series deleted whole (no recurrence id)")
         await A.screenshot(path=f"{SP}/shots/crge-lista.png")

@@ -258,7 +258,7 @@ def _data(v, utc=False):
     if isinstance(v, bool) or v is None:
         return None
     s = str(int(v)) if isinstance(v, float) and not math.isnan(v) and abs(v) < 1e15 else str(v).strip()
-    try:
+    with contextlib.suppress(ValueError, OverflowError, OSError):
         if re.match(r"^\d{10}$|^\d{12,13}$", s):  # os segundos ou os milissegundos desde 1970
             return datetime.fromtimestamp(int(s) / (1000 if len(s) > 10 else 1)).date()
         m = re.match(r"^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T ](\d{1,2}):(\d{2})(?::\d{2}(?:[.,]\d+)?)?\s*(Z|UTC|\+00:?00)?)?(?=\D|$)", s)
@@ -279,8 +279,6 @@ def _data(v, utc=False):
             dia, mes, ano = (m[2], m[1], m[3]) if m else (None,) * 3
         if m and mes[:3] in MESES:
             return date(int(ano) + (2000 if len(ano) == 2 else 0), MESES[mes[:3]], int(dia))
-    except (ValueError, OverflowError, OSError):
-        pass
     return None
 
 

@@ -1,7 +1,6 @@
 """Zonas do começo ao fim: ligar em Opções, itens separados por zona com subtotal, o campo Zona com sugestões do cômodo,
 a última zona lembrada, a ficha, Mover com zona, o relatório com a coluna Zona e desligar sem apagar nada."""
-import e2e_lib
-from e2e_lib import OVERFLOW, main
+from e2e_lib import OVERFLOW, adicionar, main
 
 ZONES = """[...document.querySelectorAll('#view .zone')].map(s => [s.querySelector('.zone-h h3').textContent,
   s.querySelector('.zs').firstChild.textContent, s.querySelector('.zs b').textContent.replace(/\\s/g, ' '), s.querySelectorAll('.irow').length])"""
@@ -20,7 +19,7 @@ async def switch(pg, on):
 
 async def new_in(r, pg, room):
     await r.open(pg, f"#/c/{room}", ".rhead")
-    await e2e_lib.adicionar(pg)
+    await adicionar(pg)
     await pg.wait_for_selector("#f-name")
 
 
@@ -151,7 +150,7 @@ async def body(r, p):
     await pg.locator(".toast", has_text="Movido para Varanda").wait_for(timeout=4000)
     r.eq(next(i for i in r.data()["items"] if i["id"] == "sal-001")["zone"], "", "desligadas: mudar de cômodo deixa a zona antiga para trás")
     await r.open(pg, "#/c/sala", ".rhead")
-    await e2e_lib.adicionar(pg)
+    await adicionar(pg)
     await pg.wait_for_selector("#f-name")
     await pg.fill("#f-name", "Porta-retrato")
     await pg.click('[data-ed="save"]')

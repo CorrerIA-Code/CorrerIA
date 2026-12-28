@@ -10,6 +10,7 @@ O servidor que o test_api.py sobe em outro processo não entra na conta (ele é 
     python3 tools/cobertura.py --minimo 85     falha (código 1) se a cobertura total ficar abaixo de 85%
     python3 tools/cobertura.py --resumo ARQ    também escreve a tabela em Markdown no ARQ (no GitHub: $GITHUB_STEP_SUMMARY)
 """
+import io
 import argparse
 import os
 import sys
@@ -78,7 +79,7 @@ def main():
     sys.settrace(global_)
     try:
         suite = unittest.defaultTestLoader.discover(os.path.join(RAIZ, "tests"), pattern=a.padrao, top_level_dir=os.path.join(RAIZ, "tests"))
-        r = unittest.TextTestRunner(stream=open(os.devnull, "w"), verbosity=0).run(suite)
+        r = unittest.TextTestRunner(stream=io.StringIO(), verbosity=0).run(suite)
     finally:
         sys.settrace(None)
         threading.settrace(None)

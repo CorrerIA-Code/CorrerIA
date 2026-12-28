@@ -1,6 +1,7 @@
 """O que é o produto, pelo código de barras: SI5 Global e as bases abertas (Open Food, Beauty, Products e Pet Food Facts), com o que já
 foi achado guardado por 150 dias."""
 from concurrent.futures import ThreadPoolExecutor
+import contextlib
 import http.client
 import json
 import os
@@ -206,7 +207,7 @@ def _ler_cache(arq):
 def _gravar_cache(arq, d):
     if not arq:
         return
-    try:
+    with contextlib.suppress(OSError):
         os.makedirs(os.path.dirname(arq), exist_ok=True)
         # limita cache a 2000 EANs mais recentes
         if len(d) > 2000:
@@ -216,8 +217,6 @@ def _gravar_cache(arq, d):
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(d, f, ensure_ascii=False)
         os.replace(tmp, arq)
-    except OSError:
-        pass
 
 
 def _renovar(cache_arq, cods, agora):

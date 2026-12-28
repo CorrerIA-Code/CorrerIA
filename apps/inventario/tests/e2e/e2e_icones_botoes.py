@@ -7,10 +7,9 @@ cabia)."""
 import os
 import tempfile
 
-import e2e_lib
-from e2e_lib import INV_FAKE, OVERFLOW, main
+from e2e_lib import INV_FAKE, OVERFLOW, SIZES, main
 
-e2e_lib.SIZES.update(c360=(360, 780, True), c390=(390, 844, True), t1000=(1000, 800, False))
+SIZES.update(c360=(360, 780, True), c390=(390, 844, True), t1000=(1000, 800, False))
 NOTA = {"emitente": "Mercado Exemplo", "data": "21/12/2026", "cnpj": "", "total": 30, "itens": [
     {"nome": n, "qtd": 1, "un": "UN", "preco_total": 10, "destino": d} for n, d in (("Sabão Exemplo", "consumivel"), ("Panela Exemplo", "item"), ("Vela Exemplo", "consumivel"))]}
 # de cada botão com texto da raiz: [o nome, o ícone à vista, foi o semcorte.js que tirou, cortado (também o que encosta na

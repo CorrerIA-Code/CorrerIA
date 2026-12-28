@@ -322,7 +322,7 @@ test("1.108.2: a opção Gemini Notebook (o nb do bloco), desligada de início; 
 
 test("1.108.2: a tela: a chave Gemini Notebook ligada com o nb ou, nos de antes, com o nb_auto", async () => {
   const src = fs.readFileSync(new URL("../frontend/src/core/memoria-app.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-  const linha = src.match(/ nb: (!!b && \(b\.nb === true \|\| b\.nb_auto === true\)), \/\/ 1\.108\.2/)[1];
+  const linha = src.match(/ nb: (!!b && \(b\.nb === true \|\| b\.nb_auto === true\)),/)[1];
   const nbLigado = new Function("b", `return ${linha}`);
   assert.deepEqual([nbLigado(null), nbLigado({}), nbLigado({ nb: true }), nbLigado({ nb_auto: true }), nbLigado({ nb: "sim" })], [false, false, true, true, false]);
   // Contra o bloco como estava quando a janela abriu

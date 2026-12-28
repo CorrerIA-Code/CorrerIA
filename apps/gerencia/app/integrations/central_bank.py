@@ -34,9 +34,6 @@ def bcb_ultimo(serie):
 
 
 def atualizar_indices():
-    with store.TRAVA:
-        d = store.ler()
-    ind = d["indices"]
     novos, datas, falhas = {}, {}, []
     for chave, serie in SERIES.items():
         try:

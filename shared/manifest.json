@@ -778,7 +778,8 @@
    ],
    "correria-extra.test.mjs": [
     "resolvia",
-    "cronologia"
+    "cronologia",
+    "memoria"
    ],
    "dados-aviso.test.mjs": [
     "resolvia",

@@ -219,7 +219,7 @@ test("1.109.0: check: o sensor.memoria_agora sumido (o Home Assistant reiniciou)
   pedidos = fetchDeMentira([200]);
   assert.equal(await s.check(), false);
   assert.deepEqual([pedidos.length, pedidos[0].url, pedidos[0].op.method], [1, "http://ha/states/sensor.memoria_agora", undefined]);
-  pedidos = fetchDeMentira([new Error("ECONNREFUSED")]);
+  fetchDeMentira([new Error("ECONNREFUSED")]);
   assert.equal(await s.check(), false, "fora do ar: a volta seguinte vê");
   pedidos = fetchDeMentira([404]);
   assert.equal(await s.check(), true);

@@ -1,4 +1,5 @@
 """As senhas dos PDFs dos bancos, e abrir um PDF com elas."""
+import contextlib
 import json
 import os
 import secrets
@@ -77,11 +78,9 @@ def abrir_pdf(bruto, digitada="", guardar=False, nome_arquivo=""):
         settings.log("PDF com senha: não consegui abrir ·", pdfsenha.protecao(bruto), "·", e)
         raise ValueError("Não consegui abrir este PDF com senha. Tente um print da fatura.") from None
     if digitada and guardar and digitada not in cadastradas:
-        try:  # só guarda se foi ela que abriu (as cadastradas sozinhas podiam abrir)
+        with contextlib.suppress(pdfsenha.SenhaErrada, pdfsenha.PdfInvalido, ValueError):  # só guarda se foi ela que abriu (as cadastradas sozinhas podiam abrir)
             pdfsenha.abrir(bruto, [digitada])
             senha_nova(f"Da fatura {os.path.splitext(str(nome_arquivo))[0]}"[:40] if nome_arquivo else "", digitada)
             # as outras faturas do e-mail que esperavam a senha (a do mês passado, a do outro cartão) tentam de novo
             threading.Thread(target=bill_emails.reler_emails_com_senha, daemon=True).start()
-        except (pdfsenha.SenhaErrada, pdfsenha.PdfInvalido, ValueError):
-            pass
     return aberto

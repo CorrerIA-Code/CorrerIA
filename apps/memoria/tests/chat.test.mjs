@@ -132,7 +132,7 @@ test("1.105.0: cleanChat com as categorias desligadas: a IA não vê a categoria
   assert.doesNotMatch(chatInstructions(c, new Date(2026, 10, 8, 9, 0)), /categoria/);
   assert.match(chatInstructions(cleanChat(raw), new Date(2026, 10, 8, 9, 0)), /\(categoria Casa\)/);
   // a tela também não manda (frontend/src/screens/chat-panel.js) e o servidor passa a chave (server.js)
-  const fs = await import("node:fs");
+  const fs = await import("./_source.mjs");
   assert.match(fs.readFileSync(new URL("../frontend/src/screens/chat-panel.js", import.meta.url), "utf8"), /const cat = this\._catsOn\(\) \? this\._cat\(b\.category\) : null;/);
   const srv = fs.readFileSync(new URL("../rootfs/app/server.js", import.meta.url), "utf8");
   assert.equal(srv.match(/\{ categorias: !catsOff\(\) \}\)/g).length, 2, "as duas rotas da Conversa");

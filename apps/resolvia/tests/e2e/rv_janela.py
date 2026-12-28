@@ -4,6 +4,7 @@
 # a caixa do Outro horário); um tipo que o app não tem; e o /novo/item pelo painel do Home Assistant (o app normal, com a janela aberta e a entrada
 # de sempre). A Lista, ?novo=lista&janela=1 (a janela Nova lista), salvando de verdade; o nome repetido; quem não administra o Home Assistant (a
 # página em volta com o hass do Beto).
+import contextlib
 import os as _os
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
@@ -68,9 +69,8 @@ async def moldura(route):
 
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if await fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

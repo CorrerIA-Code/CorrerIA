@@ -2,10 +2,9 @@
 os apps); aberto de novo, o campo volta como ficou. A caixa da conversa (que cresce sozinha) fica de fora. No celular, os botões das telas de Mais
 na largura do cartão (Nova categoria, Conferir novidades), o Limpar novidades no fim da tela, o Digitalizar com IA na largura toda e, sem foto,
 Adicionar foto e Buscar na internet do mesmo tamanho. O Adicionar da barra de baixo só com o + (o nome no aria-label), no meio da barra."""
-import e2e_lib
-from e2e_lib import OVERFLOW, main
+from e2e_lib import OVERFLOW, SIZES, main
 
-e2e_lib.SIZES.setdefault("cel390", (390, 844, True))
+SIZES.setdefault("cel390", (390, 844, True))
 LARG = "(s) => [...document.querySelectorAll(s)].map(e => Math.round(e.getBoundingClientRect().width))"
 
 

@@ -88,8 +88,8 @@ describe("1.191.0: Mais puladas e Esquecidas, no fim de Mais › Rotinas", () =>
 
   it("no computador, cada uma na largura toda e as rotinas em duas colunas, com a linha em pé; a linha e os botões do mesmo tamanho", () => {
     const c = ler("cal-styles.js");
-    const media = c.slice(c.indexOf("1.191.1 (o dono, com o print do computador"));
-    assert.match(media, /^1\.191\.1[^*]*\*\/ \.panel\.cat-sec\.esq-card > \.esq-linha \{ grid-column: auto; min-width: 0; \} \.panel\.cat-sec\.esq-card > \.esq-linha:nth-child\(odd of \.esq-linha\) \{ padding-right: 12px; box-shadow: inset -1px 0 0 var\(--rv-line\); \} \.panel\.cat-sec\.esq-card > \.esq-linha:nth-child\(even of \.esq-linha\) \{ padding-left: 12px; \} \.panel\.cat-sec\.esq-card > \.esq-linha:nth-child\(2 of \.esq-linha\) \{ border-top: 0; \}/);
+    const media = c.slice(c.indexOf(".panel.cat-sec.esq-card > .esq-linha {"));
+    assert.match(media, /^\.panel\.cat-sec\.esq-card > \.esq-linha \{ grid-column: auto; min-width: 0; \} \.panel\.cat-sec\.esq-card > \.esq-linha:nth-child\(odd of \.esq-linha\) \{ padding-right: 12px; box-shadow: inset -1px 0 0 var\(--rv-line\); \} \.panel\.cat-sec\.esq-card > \.esq-linha:nth-child\(even of \.esq-linha\) \{ padding-left: 12px; \} \.panel\.cat-sec\.esq-card > \.esq-linha:nth-child\(2 of \.esq-linha\) \{ border-top: 0; \}/);
     assert.match(c, /@media \(min-width: 1000px\) \{/, "só no computador");
     assert.doesNotMatch(c, /\.esq-grade \{|\.esq-grade\.solo/, "sem os dois lado a lado");
     assert.match(c, /\.esq-acoes\.two \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);

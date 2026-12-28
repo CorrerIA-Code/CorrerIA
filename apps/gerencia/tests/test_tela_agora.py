@@ -8,7 +8,9 @@
 Dados inventados (Ana, Beto, Banco Azul, Banco Verde)."""
 import unittest
 
-from tests import base as _base  # noqa: F401 (põe a pasta do app no caminho, para o calc)
+import tests.base  # põe a pasta do app no caminho, para o calc
+
+assert tests.base
 from tests.tela_base import base, BANCOS
 from tests.test_tela_mais import TelaMais, LANC, INVS
 from tests.test_tela_ordem import _Ordem

@@ -373,13 +373,11 @@ class Alexa:
         with self._trava:
             na_amazon = False
             if self._d.get("refresh") and not self._d.get("negada"):
-                try:
+                with contextlib.suppress(ErroAlexa):
                     self._pronta("alarme")
                     st, _, _ = self._mandar("POST", f"{CONTA}/auth/deregister", {"requested_deregister_type": "deregister_device"},
                                             {"User-Agent": UA_APP, "Authorization": f"Bearer {self._d['acesso']}"})
                     na_amazon = st == 200
-                except ErroAlexa:
-                    pass
             self._d, self._erro = {}, ""
             self._vez += 1
             self._esquecer_vistas()
@@ -788,15 +786,13 @@ class Alexa:
     def _aviso(n, agora):
         tipo, dias, quando, hora = AVISOS[n["type"]], _dias(n), None, None
         marca = n.get("triggerTime") if tipo == "timer" else n.get("alarmTime") if tipo == "lembrete" else None
-        try:
+        with contextlib.suppress(TypeError, ValueError, OverflowError, OSError):
             if tipo != "timer" and n.get("originalTime"):
                 hora = datetime.time.fromisoformat(n["originalTime"][:8])
                 de = datetime.date.fromisoformat(n["originalDate"][:10]) if n.get("originalDate") else agora.date()
                 quando = _proxima(dias, hora, de, agora) if dias else datetime.datetime.combine(de, hora) if dias == [] else None
             if marca:
                 quando = datetime.datetime.fromtimestamp(marca / 1000)
-        except (TypeError, ValueError, OverflowError, OSError):
-            pass
         quando = quando.replace(microsecond=0) if quando and quando > agora else None
         hora = hora or (quando.time() if quando else None)
         resta = n.get("remainingTime")

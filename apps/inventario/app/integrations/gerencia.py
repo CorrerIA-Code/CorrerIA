@@ -1,4 +1,5 @@
 """O GerencIA: a depreciação, os cartões, o recebimento de um vendido."""
+import contextlib
 import http.client
 import json
 import os
@@ -142,7 +143,7 @@ def _gerencia_opcoes() -> dict:
     """Consulta contas, cartões e categorias de despesa do GerencIA via ponte do CorrerIA."""
     if not correria_browser.correria_chrome_info():
         return {"ligado": False, "contas": [], "categorias": []}
-    try:
+    with contextlib.suppress(settings.ApiError):
         r = correria_browser.correria_chrome_chamar("GET", "/api/central/gerencia/opcoes", timeout=6)
         if isinstance(r, dict) and r.get("ligado"):
             return {
@@ -150,6 +151,4 @@ def _gerencia_opcoes() -> dict:
                 "contas": r.get("contas") if isinstance(r.get("contas"), list) else [],
                 "categorias": r.get("categorias") if isinstance(r.get("categorias"), list) else [],
             }
-    except settings.ApiError:
-        pass
     return {"ligado": False, "contas": [], "categorias": []}

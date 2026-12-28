@@ -11,11 +11,10 @@ from http.server import ThreadingHTTPServer
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "integration"))
 from test_economia import CHAVE, EconomiaFalso  # noqa: E402  o mesmo EconomIA de mentira dos testes do servidor
 
-import e2e_lib  # noqa: E402
-from e2e_lib import main  # noqa: E402
+from e2e_lib import SIZES, main  # noqa: E402
 from e2e_nfce_1216 import ler, xml  # noqa: E402
 
-e2e_lib.SIZES.update(c320=(320, 700, True), c390=(390, 844, True), t1280=(1280, 900, False))
+SIZES.update(c320=(320, 700, True), c390=(390, 844, True), t1280=(1280, 900, False))
 PRODUTOS = [("LEITE INTEGRAL AURORA 1L", "", 2, 4.99), ("LEITE INTEGRAL LUME 1L", "", 1, 5.29), ("CAFE LUME 500G", "", 1, 18.9), ("SAB PO LUME 800G", "", 1, 12.5),
             ("LTE DESN AURORA 1L", "", 1, 5.1), ("SACOLA PLASTICA", "", 1, 0.2)]
 VER = {"certos": [{"produto": "Leite integral", "linhas": [0, 1]}, {"produto": "Café", "linhas": [2, 99, "x"]}, {"produto": "", "linhas": [1]}, "x"],

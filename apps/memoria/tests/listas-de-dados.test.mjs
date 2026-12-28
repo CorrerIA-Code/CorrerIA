@@ -2,24 +2,11 @@
 // resposta, o Ver backups dizia que a pasta não deixa gravar, e as outras três mostravam a mensagem crua, sem saída.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "./_source.mjs";
 import { click, text } from "./_lit.mjs";
 
-const { deNovo, naoVeio } = await import("../frontend/src/shared/busca.js");
-const { html, nothing } = await import("../frontend/vendor/lit-all.min.js");
-const icon = () => nothing;
-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const { html } = await import("../frontend/vendor/lit-all.min.js");
+const { DataScreen } = await import("../frontend/src/screens/data.js");
 
-const src = readFileSync(new URL("../frontend/src/core/memoria-app.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-/** Um método da classe do app, para rodar com um this de mentira. */
-const metodo = (nome) => {
-  const m = new RegExp(`\\n  (async )?${nome}\\(`).exec(src);
-  assert.ok(m, nome);
-  const corpo = src.slice(m.index + 3, src.indexOf("\n  }\n", m.index) + 4).replace(/^async /, "");
-  return new Function("html", "nothing", "icon", "plural", "deNovo", "naoVeio", "linksToText", `return ${m[1] || ""}function ${corpo}`)(html, nothing, icon, plural, deNovo, naoVeio, (t) => t);
-};
-const NOMES = ["_porqueNaoVeio", "_loadBackups", "_backupsDeNovo", "_openBackups", "_renderBackups", "_openVersions", "_lerVersoes", "_renderVersions", "_openApagados",
-  "_lerApagados", "_renderApagados", "_openVersoesDaFolha", "_lerVersoesDaFolha", "_renderVersoesDaFolha"];
 const erro = (texto, code) => Object.assign(new Error(texto), { code });
 
 /** A tela, com o que o servidor responde a cada pedido: um erro ou a lista. */
@@ -29,7 +16,7 @@ function tela(respostas) {
     if (r instanceof Error) throw r;
     return r;
   };
-  const t = {
+  const t = Object.assign(new (DataScreen(class {}))(), {
     _backups: null,
     _openSheet: (nome, form) => ((t._sheet = nome), (t._form = form)),
     _openSubSheet: (nome, form) => t._openSheet(nome, form),
@@ -39,8 +26,7 @@ function tela(respostas) {
     _sheetHead: (titulo) => html`<h3>${titulo}</h3>`,
     requestUpdate() {},
     api: { backups: responde, versions: responde, apagados: responde, versoesDaFolha: responde },
-  };
-  for (const n of NOMES) t[n] = metodo(n);
+  });
   return t;
 }
 const vez = () => new Promise((r) => setImmediate(r));

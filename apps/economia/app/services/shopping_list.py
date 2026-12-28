@@ -1,4 +1,5 @@
 """Os itens da Minha lista: achar, renomear, comprar e voltar."""
+import contextlib
 import re
 from datetime import datetime, timedelta
 
@@ -17,12 +18,10 @@ from assistant import schema
 
 def casar_item(it, nomes):
     """Qual item da lista é este: pelo número, pelo nome exato ou por nome parecido."""
-    try:
+    with contextlib.suppress(TypeError, ValueError):
         k = int(it.get("item"))
         if 1 <= k <= len(nomes):
             return nomes[k - 1]
-    except (TypeError, ValueError):
-        pass
     alvo = text.norm(re.sub(r"\s*\(base:[^)]*\)\s*$", "", str(it.get("produto") or "")))
     exatos = {text.norm(n): n for n in nomes}
     if alvo in exatos:

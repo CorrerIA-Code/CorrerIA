@@ -26,7 +26,6 @@ async def main():
         await A.goto(URL); await A.wait_for_timeout(1500)
         a = A.locator("cronologia-app"); sheet = a.locator(".sheet"); titulo = sheet.locator(".ev-title-input")
         opts = sheet.locator(".imp-opt")
-        async def toast(): return (await a.locator(".toast").inner_text()) if await a.locator(".toast").count() else ""
         async def cab(): return " ".join((await sheet.locator(".sheet-head h3").inner_text()).split()) if await sheet.count() else ""
         async def fechou(): return await sheet.count() == 0
         async def pergunta(): return "mudou" in await cab() or "saiu do" in await cab()

@@ -1,4 +1,5 @@
 # ResolvIA without connection: the app restarts (the screen says it is reconnecting, keeps what was done meanwhile and comes back live); Home Assistant restarts (the lists stay, then follow Home Assistant again); opening while Home Assistant is down.
+import contextlib
 import os as _os
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
@@ -51,9 +52,8 @@ async def main():
             return next((i for i in (await ws({"type": "todo/item/list", "entity_id": CASA}))["items"] if i["summary"] == summary), None)
         async def wait_until(fn, secs=20):
             for _ in range(int(secs * 4)):
-                try:
+                with contextlib.suppress(Exception):
                     if await fn(): return True
-                except Exception: pass
                 await asyncio.sleep(0.25)
             return False
         offline = pg.locator(".offline")

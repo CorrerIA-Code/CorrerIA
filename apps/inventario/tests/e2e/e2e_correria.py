@@ -6,10 +6,9 @@ import json
 import os
 import re
 
-import e2e_lib
-from e2e_lib import OVERFLOW, main
+from e2e_lib import OVERFLOW, SIZES, main
 
-e2e_lib.SIZES.setdefault("cel390", (390, 844, True))
+SIZES.setdefault("cel390", (390, 844, True))
 ANA = {"id": "person.ana", "nome": "Ana"}
 
 

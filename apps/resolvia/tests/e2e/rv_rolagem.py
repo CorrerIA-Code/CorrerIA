@@ -2,6 +2,7 @@
 # começo» (PADROES.md) was never made. Now the teclas.js follows the <main> of now: after scrolling, in the Configurações and in the Relatório, the
 # round button (44 px, «Ir para o começo») shows at the bottom right; the tap goes back to the top. The F1 puts the focus on the Procurar of the
 # screen (the Configurações have one).
+import contextlib
 import os as _os
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 import asyncio, os, subprocess, time, shutil
@@ -62,10 +63,8 @@ async def main():
                 check(e and abs(e["fundo"] - quer) <= 1, f"{w} › {tela}: right above the bottom bar ({e and e['fundo']} px from the end, the bar {e and e['barra']} px)")
                 await pg.screenshot(path=f"{SP}/shots/rv_rolagem_{w}_{'cfg' if tela.startswith('C') else 'rel'}.png")
                 await a.locator("main > .mwg-topo").click()
-                try:  # a volta é suave (smooth): no GitHub, mais lenta que 900 ms
+                with contextlib.suppress(Exception):  # a volta é suave (smooth): no GitHub, mais lenta que 900 ms
                     await pg.wait_for_function("() => document.querySelector('resolvia-panel').renderRoot.querySelector('main').scrollTop < 2", timeout=5000)
-                except Exception:
-                    pass
                 e = await pg.evaluate(ESTADO)
                 check(e and e["topo"] < 2, f"{w} › {tela}: the tap goes back to the top ({e and e['topo']})")
             # F1: the Procurar of the Configurações

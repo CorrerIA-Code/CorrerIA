@@ -11,6 +11,7 @@
 - O Home Assistant de mentira (API REST, IA, listas, fala para texto e WebSocket) fica em ha_falso.py.
 
 Só biblioteca padrão do Python, como o próprio app."""
+import contextlib
 import atexit
 import importlib
 import json
@@ -287,13 +288,11 @@ class LojasFalsas:
 def _enderecos_locais():
     """Localhost e o endereço desta máquina na rede (o teste de acesso de fora do Home Assistant usa)."""
     out = ["127.0.0.1", "localhost"]
-    try:
+    with contextlib.suppress(OSError):
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         s.connect(("10.255.255.255", 1))
         out.append(s.getsockname()[0])
         s.close()
-    except OSError:
-        pass
     return ",".join(dict.fromkeys(out))
 
 

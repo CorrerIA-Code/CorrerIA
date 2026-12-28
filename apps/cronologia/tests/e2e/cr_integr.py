@@ -1,4 +1,5 @@
 # CronologIA 1.16.0: Mais › Integrações › Usar a integração (ResolvIA and GerencIA), off by default.
+import contextlib
 import os as _os
 from pathlib import Path
 from banco_lib import guardado
@@ -50,9 +51,8 @@ today = datetime.date.today().isoformat()
 CALL = """async ([type, payload]) => { try { await document.querySelector('cronologia-app').api.call(type, payload); return 'ok'; } catch (e) { return (e && (e.code || e.message)) || String(e); } }"""
 async def wait_for(fn, label, tries=48):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

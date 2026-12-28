@@ -1,4 +1,5 @@
 # ResolvIA 2.28.0/2.29.0: Cômodos e equipamentos do InventarIA (a real InventarIA 1.14.0+ runs beside): a room per task, suggested by the AI.
+import contextlib
 import os as _os
 from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
@@ -42,9 +43,8 @@ def fire(event_type, data):
     urllib.request.urlopen(r).read()
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
-            if fn(): return check(True, label)
-        except Exception: pass
+        with contextlib.suppress(Exception):
+            if fn(): check(True, label); return
         await asyncio.sleep(0.25)
     check(False, label)
     return None

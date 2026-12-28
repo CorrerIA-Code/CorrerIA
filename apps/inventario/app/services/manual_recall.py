@@ -1,5 +1,6 @@
 """O manual e o recall de um item, e o que ele usa."""
 from shared import central_ia
+import contextlib
 import http.client
 import json
 import os
@@ -80,11 +81,9 @@ def busca_migrar():
                 store.STORE.save_settings()
             except settings.ApiError:  # o disco cheio não impede o app de abrir: fica para a próxima vez
                 pass
-    try:
+    with contextlib.suppress(OSError):
         os.unlink(GEMINI_KEY_VELHA)
         settings.log.info("busca com fonte: a chave própria do Gemini foi apagada (1.186.0)")
-    except OSError:
-        pass
 
 
 # A IA que busca com fonte: a de pesquisar na internet, pelo CorrerIA; o pedido leva o "ia" só com a escolha. A escolhida que sai da lista

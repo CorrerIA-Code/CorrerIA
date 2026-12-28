@@ -1,4 +1,5 @@
 """O botão Encontrar lojas."""
+import contextlib
 import os
 import threading
 from datetime import datetime, timedelta, timezone
@@ -86,11 +87,9 @@ def aplica_mapa(categorias, mapa, cfg, marcar_novas=False):
 def atualizar_lojas_mapa(dado):
     """O botão Encontrar lojas: lê o mapa agora e registra as lojas do raio, sem buscar preços."""
     cfg = config.ler_config()
-    try:
+    with contextlib.suppress(TypeError, ValueError):
         if dado.get("raio_km"):
             cfg = dict(cfg, raio_km=float(dado["raio_km"]))
-    except (TypeError, ValueError):
-        pass
     cats = [c for c in (dado.get("categorias") or cfg.get("categorias") or list(settings.CATEGORIAS)) if c in names.OSM_TIPOS]
     if not cats:
         return {"ok": False, "msg": "Marque farmácias, mercados ou pet shops."}

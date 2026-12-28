@@ -5,10 +5,9 @@ import json
 import os
 import tempfile
 
-import e2e_lib
-from e2e_lib import OVERFLOW, main
+from e2e_lib import OVERFLOW, SIZES, main
 
-e2e_lib.SIZES.update(c390=(390, 844, True))
+SIZES.update(c390=(390, 844, True))
 SEM, SEM_APP = "Sem conexão com o Home Assistant.", "O InventarIA não respondeu."
 # os avisos à vista: a frase, o botão (o nome, a altura, a largura dele e a do lugar) e o cartão
 AVISOS = """() => [...document.querySelectorAll('#view .nao-veio, #view .empty[data-volta], dialog[open] .nao-veio')].filter((e) => e.getClientRects().length).map((e) => { const b = e.querySelector('.btn'), q = b.getBoundingClientRect(), c = e.closest('section.panel, .inews, dialog');

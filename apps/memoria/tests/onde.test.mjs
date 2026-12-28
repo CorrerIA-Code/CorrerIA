@@ -75,7 +75,7 @@ describe("onde: ondeVai", () => {
 describe("onde: o Ajustes do bloco", () => {
   const src = fs.readFileSync(new URL("../frontend/src/core/memoria-app.js", import.meta.url), "utf8");
   it("o campo Onde, com Nenhum, Casa e Bens, só com a área Bens", () => {
-    assert.match(src, /import \{ ondeDe, ondeVai \} from "\.\/onde\.js"/);
+    assert.match(src, /import \{ ondeDe, ondeVai \} from "\.\.\/core\/onde\.js"/);
     assert.match(src, /const whereField = o\.bensId/);
     assert.match(src, /data-chave="Onde"/);
     assert.ok(src.includes('opt("nenhum", "x", "Nenhum")}${opt("casa", "house", "Casa")}${opt("bens", "car", "Bens")}'));
@@ -87,12 +87,12 @@ describe("onde: o Ajustes do bloco", () => {
   });
   it("o fieldKeyOf lê o data-chave e o _applyFieldFolds dobra o equipamento e o Onde", () => {
     assert.match(src, /field\.dataset && field\.dataset\.chave\) return field\.dataset\.chave/);
-    assert.match(src, /:scope > \.eq-pick, :scope > \.eq-sel, :scope > \.seg\.where"\)\) continue;/);
+    assert.match(src, /_camposQueFecham\(\) \{[\s\S]{0,200}:scope > \.eq-sel, :scope > \.seg\.where/);
   });
   it("os ícones map-pin e car", () => {
     const ic = fs.readFileSync(new URL("../frontend/src/helpers/icons.js", import.meta.url), "utf8");
     assert.match(ic, /"map-pin":/);
-    assert.match(ic, /"car":/);
+    assert.match(ic, /["\s]car"?:/);
   });
 });
 

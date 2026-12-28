@@ -146,7 +146,7 @@ describe("points of the ResolvIA tasks", () => {
     const line = ix.score.log.find((l) => l.key === key);
     assert.equal(line.via, "ResolvIA");
     await stack.fire("cronologia_pontos", { acao: "trocar", chave: key, quem: "Davi" });
-    ix = await h.wait((x) => entry(x, key) && entry(x, key).who === "Davi", "trocar");
+    await h.wait((x) => entry(x, key) && entry(x, key).who === "Davi", "trocar");
     await stack.fire("cronologia_pontos", { acao: "desfazer", chave: key });
     await h.wait((x) => !entry(x, key), "desfazer");
   });

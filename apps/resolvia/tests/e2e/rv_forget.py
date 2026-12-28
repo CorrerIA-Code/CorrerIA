@@ -1,4 +1,5 @@
 # ResolvIA 2.11.0: resolvia_esquecer (the CronologIA brought the tasks over) forgets repetition and points.
+import contextlib
 import os as _os
 from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
@@ -34,9 +35,8 @@ def stored(): return guardado(DATA)
 def presence(): return json.loads(Path(f"{SHARE}/resolvia/integracao.json").read_text())
 def wait(fn, label, tries=40):
     for _ in range(tries):
-        try:
-            if fn(): return check(True, label)
-        except Exception: pass
+        with contextlib.suppress(Exception):
+            if fn(): check(True, label); return
         time.sleep(0.25)
     check(False, label)
     return None

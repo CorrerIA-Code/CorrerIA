@@ -27,7 +27,7 @@ def r_nfce_estado(h, query):
             "tela": str(info.get("tela") or ""),
         }
         if chrome_st["disponivel"] and chrome_st["ligado"]:
-            try:
+            with contextlib.suppress(settings.ApiError):
                 vivo = correria_browser.correria_chrome_chamar("GET", "/api/central/chrome/estado", timeout=5)
                 chrome_st.update({
                     "disponivel": bool(vivo.get("disponivel", chrome_st["disponivel"])),
@@ -35,8 +35,6 @@ def r_nfce_estado(h, query):
                     "pronto": bool(vivo.get("pronto")),
                     "tela": str(vivo.get("tela") or chrome_st["tela"]),
                 })
-            except settings.ApiError:
-                pass
     with store.STORE.lock:
         comodos = [{"id": r["id"], "name": r["name"]} for r in store.STORE.data["rooms"] if not r.get("kind")]
     h.send_json({

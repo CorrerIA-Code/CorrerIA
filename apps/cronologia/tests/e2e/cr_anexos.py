@@ -1,6 +1,7 @@
 # CronologIA: na janela da conta, guardar um PDF, Ler com a IA (as sugestões, sem o número de série nem o IMEI), Mandar ao Gemini Notebook só com o
 # estado.json do CorrerIA conectado (o arquivo na pasta de entrada), Apagar com a confirmação; o comprovante do Paguei; a manutenção no computador.
 # Em 390 e em 1280 px, nada passa da largura. Arquivos inventados, feitos aqui.
+import contextlib
 import os as _os
 from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
@@ -32,11 +33,10 @@ def indice():
 async def wait_for(fn, label, tries=40):
     # fn pode devolver o valor ou a corrotina (o count do Playwright): espera a corrotina antes de olhar
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             r = fn()
             if asyncio.iscoroutine(r): r = await r
             if r: return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

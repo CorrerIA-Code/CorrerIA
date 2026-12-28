@@ -29,7 +29,7 @@ test("cada pedido da tela pela conexão tem quem responda no servidor", async (t
     bootstrap: [], novidades: [], subscribe: [() => {}], savePage: [{ id: "p1" }], checkLine: ["p1", 2, "Leite", true, "x"], gravarComecar: ["b1"], gravarEscrever: ["g1"], gravarApagar: ["g1"],
     deletePage: ["p1"], saveBlock: [{ id: "b1" }], markLine: ["p1", "2026-12-27T08:00", "Leite", true], saveWifi: ["p1", null], descreveFoto: ["p1", "ab12cd3h", "Portão"], deleteBlock: ["b1"], restoreBlock: ["b1"], apagados: [],
     voltaApagado: ["a1"], versoesDaFolha: ["p1"], voltarFolha: ["p1", "2026-12-27T08:00"], people: [], saveCategory: [{ id: "c1" }], deleteCategory: ["c1"], aiStatus: [], historico: [],
-    notebook: [], notebookMandar: ["b1"], cardapioDia: ["b1", 1, null], cardapioVencendo: [], comprasSaber: [["leite"]], comprasPor: [["leite"]], comprasTirar: [["leite"]], usage: [],
+    notebook: [], notebookMandar: ["b1"], cardapioDia: ["b1", 1, null], cardapioVencendo: [], comprasSaber: [["leite"]], comprasPor: [["leite"]], comprasTirar: [["leite"]], aiUsage: [],
     chat: [[], {}], saveSettings: [{ app: {} }], versions: [], restoreVersion: ["v1"], backups: [], createBackup: [], restoreBackup: ["b.zip"], eraseAll: [],
   };
   for (const [nome, args] of Object.entries(chamadas)) await api[nome](...args);

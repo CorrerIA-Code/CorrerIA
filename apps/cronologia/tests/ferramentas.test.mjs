@@ -697,7 +697,7 @@ describe("criar_compromisso", () => {
     let r = await call("criar_compromisso", { titulo: "Inglês", data: "2026-11-03", inicio: "19:00", fim: "20:30", repete: "semanal", repete_ate: "2026-12-15" });
     assert.equal(calls[0][2].rrule, "FREQ=WEEKLY;UNTIL=20261216T025959Z");
     assert.match(r.texto, /toda semana até 15\/12\/2026/);
-    r = await call("criar_compromisso", { titulo: "Aniversário do Beto", data: "2027-03-10", repete: "anual", repete_ate: "2030-03-10" });
+    await call("criar_compromisso", { titulo: "Aniversário do Beto", data: "2027-03-10", repete: "anual", repete_ate: "2030-03-10" });
     assert.equal(calls[1][2].rrule, "FREQ=YEARLY;UNTIL=20300310");
   });
   it("a medicine: needs the time; daily by default; a time already gone today starts tomorrow (no late dose); the calendar named like it", async () => {
@@ -876,7 +876,7 @@ describe("criar_compromisso", () => {
     const k = parseKind(calls[0][2].description);
     assert.deepEqual([k.every, k.history, k.points, k.who, k.warn], [{ n: 3, unit: "meses" }, ["2026-10-01"], 20, "Beto", 7]);
     assert.match(r.texto, /manutenção \(Beto, a cada 3 meses, 20 pontos\)/);
-    r = await call("criar_compromisso", { titulo: "Dedetizar", tipo: "manutencao" });
+    await call("criar_compromisso", { titulo: "Dedetizar", tipo: "manutencao" });
     assert.equal(calls[1][2].start, "2027-05-02");
     // Com data, a próxima vez é nela
     await call("criar_compromisso", { titulo: "Revisar o gás", tipo: "manutencao", data: "2026-12-20", a_cada: "1 ano" });
@@ -971,7 +971,7 @@ describe("editar_compromisso", () => {
     assert.equal(calls[0][3].rrule, "FREQ=DAILY");
     assert.deepEqual(calls[0][4], { recurrence_id: "20261102T180000", recurrence_range: "THISANDFUTURE" });
     assert.match(r.texto, /\(este e os próximos\)/);
-    r = await call("editar_compromisso", { id: "calendar.pessoal|pil|20261102T180000", repete: "nao" });
+    await call("editar_compromisso", { id: "calendar.pessoal|pil|20261102T180000", repete: "nao" });
     assert.match(calls[1][3].rrule, /^FREQ=DAILY;UNTIL=20261103T0[25]5959Z$/, "the series ends today (23:59 here)");
     await call("editar_compromisso", { id: "calendar.pessoal|dent|2026-11-03T15:00:00-03:00", repete: "mensal", repete_ate: "2027-03-31" });
     assert.match(calls[2][3].rrule, /^FREQ=MONTHLY;UNTIL=20270401T0[25]5959Z$/);

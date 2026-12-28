@@ -1,6 +1,7 @@
 """A lista oficial dentro do app, a conferência pelo código de barras e pelo nome com a dose, o que a página, a Conversa e o CorrerIA recebem, e o
 programa que monta a lista do PDF. A casa e as lojas são inventadas; os códigos são os da lista oficial."""
 import contextlib
+from pathlib import Path
 import importlib.util
 import io
 import json
@@ -158,7 +159,7 @@ class DoPdf(unittest.TestCase):
             r, t = self.roda(TEXTO, arq)
             self.assertEqual((r, "Lista de 2026-11: 3 remédios, 3 códigos (3 novos, 0 saíram)." in t, "5000456095373" in t), (0, True, True))
             with open(arq, encoding="utf-8") as f:
-                self.assertEqual((json.load(f)["mes"], sum(1 for _ in open(arq, encoding="utf-8"))), ("2026-11", 5))
+                self.assertEqual((json.load(f)["mes"], len(Path(arq).read_text(encoding="utf-8").splitlines())), ("2026-11", 5))
             menos = TEXTO.replace("INSULINA HUMANA 100UI/ML DIABETES 7896382700583\n", "").replace("LOSARTANA POTÁSSICA 50MG HIPERTENSÃO 5000456095373\n", "")
             r, t = self.roda(menos, arq)
             self.assertEqual((r, "(0 novos, 1 saíram)" in t, "Fora" in t), (0, True, False))

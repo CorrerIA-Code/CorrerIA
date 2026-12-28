@@ -34,11 +34,9 @@ SITE = os.path.join(HERE, "fixtures", "site")
 def apagar_pasta(pasta: str) -> None:
     """Apaga a pasta e tudo o que há nela; no Windows, um arquivo só de leitura ou ainda preso por um instante não impede."""
     def liberar(func, caminho, _erro):
-        try:
+        with contextlib.suppress(OSError):
             os.chmod(caminho, 0o700)
             func(caminho)
-        except OSError:
-            pass
     for _ in range(5):
         if sys.version_info >= (3, 12):
             shutil.rmtree(pasta, onexc=liberar)
@@ -265,11 +263,9 @@ class AppServer:
 
     def stop(self, clean=True):
         if self.proc.poll() is None and os.name == "nt":
-            try:
+            with contextlib.suppress(OSError, subprocess.TimeoutExpired):
                 os.kill(self.proc.pid, signal.CTRL_BREAK_EVENT)
                 self.proc.wait(5)
-            except (OSError, subprocess.TimeoutExpired):
-                pass
         if self.proc.poll() is None:
             self.proc.terminate()
             try:

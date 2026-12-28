@@ -4,6 +4,7 @@ Os títulos, os nomes e as capas são inventados: nada aqui é da casa do dono.
 
 Os testes não deixam lixo na pasta temporária: tudo o que o tempfile cria (a pasta do app, as dos testes, os perfis do Chromium do Playwright e o que
 os processos filhos criam) fica numa pasta só deste processo (RAIZ_TEMP), que sai no fim, também quando um teste falha."""
+import contextlib
 import atexit
 import base64
 import json
@@ -371,11 +372,9 @@ def apagar_pasta(pasta, prazo=5.0):
     """Apaga a pasta e tudo o que há nela. No Windows, um arquivo que o servidor do teste acabou de fechar fica ocupado um
     instante (WinError 32) e um só de leitura não sai: tenta de novo até ela sumir, no máximo `prazo` segundos."""
     def liberar(func, caminho, _erro):
-        try:
+        with contextlib.suppress(OSError):
             os.chmod(caminho, 0o700)
             func(caminho)
-        except OSError:
-            pass
     fim = time.monotonic() + prazo
     while True:
         if sys.version_info >= (3, 12):

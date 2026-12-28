@@ -1,4 +1,5 @@
 # ResolvIA Mais › Listas and ⋯ of a list: name, color and icon (Personalizar, Padrão), hide and show, Nova lista and the links to Home Assistant, a list created or removed in Home Assistant, Opções › Exibição.
+import contextlib
 import os as _os
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
@@ -45,9 +46,8 @@ async def main():
         pg.on("pageerror", lambda e: errs.append(str(e)))
         async def wait_until(fn, secs=5):
             for _ in range(int(secs * 5)):
-                try:
+                with contextlib.suppress(Exception):
                     if fn(): return True
-                except Exception: pass
                 await asyncio.sleep(0.2)
             return False
         cards = lambda: pg.locator(".list-card .lc-title").all_inner_texts()

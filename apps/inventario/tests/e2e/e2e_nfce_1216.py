@@ -9,10 +9,9 @@ import tempfile
 from pathlib import Path
 from datetime import date
 
-import e2e_lib
-from e2e_lib import INV_FAKE, main
+from e2e_lib import INV_FAKE, SIZES, main
 
-e2e_lib.SIZES.update(c360=(360, 780, True), c390=(390, 844, True), t1000=(1000, 800, False))
+SIZES.update(c360=(360, 780, True), c390=(390, 844, True), t1000=(1000, 800, False))
 IMEI = "352099001761481"  # inventado, com o último dígito certo
 EAN = "7891000200308"
 CHAVE = "43261112345678000195550010000123451123456787"

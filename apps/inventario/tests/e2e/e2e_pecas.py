@@ -13,10 +13,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "integration"))
 from test_economia import CHAVE, EconomiaFalso  # noqa: E402  o mesmo EconomIA de mentira dos testes do servidor
 
-import e2e_lib  # noqa: E402
-from e2e_lib import CONTRASTE, OVERFLOW, FakeHA, main  # noqa: E402
+from e2e_lib import CONTRASTE, OVERFLOW, SIZES, FakeHA, main  # noqa: E402
 
-e2e_lib.SIZES.setdefault("cel390", (390, 844, True))
+SIZES.setdefault("cel390", (390, 844, True))
 CORTES = "es => es.filter(e => e.offsetWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim())"
 SITE = "https://www.marcax.example/pecas/f123"
 PECAS = [{"nome": "Filtro de água", "codigo": "F123", "dias": 182, "url": SITE}, {"nome": "Lâmpada interna", "codigo": "LMP-0456-BR", "dias": 0, "url": "https://loja.example/p/lampada"},

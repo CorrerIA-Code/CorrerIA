@@ -1,4 +1,5 @@
 # CronologIA 1.6.0: points from the ResolvIA tasks.
+import contextlib
 import os as _os
 from pathlib import Path
 from banco_lib import guardado
@@ -37,9 +38,8 @@ today = datetime.date.today().isoformat()
 KEY = f"resolvia|todo.casa|r-1|{today}"
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

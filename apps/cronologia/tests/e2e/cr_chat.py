@@ -1,5 +1,6 @@
 # CronologIA 1.40.0: Conversa, the chat with the AI beside the microphone: the screen, today's routines and
 # doses, actions after a tap (an event, a routine done, a dose taken), the microphone, Usar IA off.
+import contextlib
 import os as _os
 from pathlib import Path
 from banco_lib import guardado
@@ -33,11 +34,10 @@ D = lambda n: (datetime.date.today() + datetime.timedelta(days=n)).isoformat()
 WS = """(msgs) => new Promise((res) => { const ws = new WebSocket(location.origin.replace('http','ws') + '/ws'); let n = 0; ws.onopen = () => msgs.forEach((m, k) => ws.send(JSON.stringify({id: k + 1, ...m}))); ws.onmessage = (e) => { if (JSON.parse(e.data).type === 'result' && ++n === msgs.length) { ws.close(); res(); } }; })"""
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             got = fn()
             if asyncio.iscoroutine(got): got = await got
             if got: return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

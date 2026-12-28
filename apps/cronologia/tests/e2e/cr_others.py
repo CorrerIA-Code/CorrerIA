@@ -1,4 +1,5 @@
 # CronologIA 1.16.1: Tarefas do ResolvIA › Criar tarefas nas listas dos outros (off by default).
+import contextlib
 import os as _os
 from pathlib import Path
 from banco_lib import guardado
@@ -33,9 +34,8 @@ def stored(): return guardado(data)
 def items(eid): return json.loads(urllib.request.urlopen(f"http://127.0.0.1:8123/dev/todo?entity_id={eid}").read())
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

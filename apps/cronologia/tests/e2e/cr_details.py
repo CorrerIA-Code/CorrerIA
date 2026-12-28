@@ -1,4 +1,5 @@
 # CronologIA 1.16.0: Mais › Opções › Adicionar › Local e observações (off by default), Repete in one line.
+import contextlib
 import os as _os
 from pathlib import Path
 from banco_lib import guardado
@@ -31,9 +32,8 @@ def fake_log(): return Path(f"{data}/fake.log").read_text()
 def stored(): return guardado(data)
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

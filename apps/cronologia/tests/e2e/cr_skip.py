@@ -1,4 +1,5 @@
 # CronologIA 1.36.0: Pular a routine: not done this time, no points; one that comes back N days after done goes to its next date.
+import contextlib
 import os as _os
 from pathlib import Path
 from banco_lib import guardado
@@ -43,9 +44,8 @@ def entries(): return stored()["score"]["entries"]
 def post(path, body): urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:8123{path}", data=json.dumps(body).encode(), method="POST")).read()
 async def wait_for(fn, label, tries=48):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

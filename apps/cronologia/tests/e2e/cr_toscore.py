@@ -1,5 +1,6 @@
 # CronologIA 1.20.1: Para pontuar hoje like the start screen: the initials to mark for someone,
 # and on a done one, who got the points (initial in their color).
+import contextlib
 import os as _os
 from pathlib import Path
 from banco_lib import guardado
@@ -28,9 +29,8 @@ def stored(): return guardado(data)
 def bed(): return [e for e in (stored().get("score") or {}).get("entries", []) if e["title"] == "Arrumar a cama"]
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

@@ -65,7 +65,7 @@ test("1.73.0: o relatório é uma tela do app (o /relatorio, a barra lateral, o 
   assert.ok(p.includes('${item("relatorio", "/relatorio", "Relatório", "clipboard-list")}'));
   assert.ok(p.includes('<rel-corpo class="rep-corpo" .html=${this._repHtml || ""}></rel-corpo>'));
   assert.ok(!p.includes("location.href = this.api.reportUrl"), "sem sair do app");
-  const tela = p.slice(p.indexOf("  _renderReport() {"), p.indexOf("  /** A screen of Mais opened from its menu"));
+  const tela = p.slice(p.indexOf("  _renderReport() {"), p.indexOf("\n  }\n", p.indexOf("  _renderReport() {")));
   // O alto de toda tela, com o título; o ‹ Mais só sem a barra lateral
   assert.ok(tela.includes('const cabeca = this._renderHead("Relatório", null, !this._sideOn());'));
   assert.equal(tela.split("${cabeca}").length, 3, "o mesmo alto com e sem folhas (1.119.0)");

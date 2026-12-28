@@ -11,11 +11,10 @@ sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "
 from casa_do_gasto import Casa, liga  # noqa: E402  o mesmo GerencIA de mentira dos testes do servidor
 from services.separada import somar  # noqa: E402
 
-import e2e_lib  # noqa: E402
-from e2e_lib import main  # noqa: E402
+from e2e_lib import SIZES, main  # noqa: E402
 from e2e_nfce_1216 import ler  # noqa: E402
 
-e2e_lib.SIZES.update(c320=(320, 700, True), c390=(390, 844, True), t1280=(1280, 900, False))
+SIZES.update(c320=(320, 700, True), c390=(390, 844, True), t1280=(1280, 900, False))
 PRODUTOS = [("ARROZ LUME 5KG", "10063021", 1, 29.9), ("CAFE LUME 500G", "09012100", 2, 18.9), ("RACAO PARA CAES ADULTOS LUME SABOR CARNE COM VEGETAIS 10KG", "23091000", 1, 64.0),
             ("PANELA LUME 20CM", "73239300", 1, 30.0), ("PANO DE PRATO LUME", "63029100", 2, 5.1), ("SACOLA PLASTICA", "39232190", 1, 0.1)]
 LER = """() => { const d = document.querySelector('dialog[open]'), t = (e) => (e ? e.innerText.replace(/\\s+/g, ' ').trim() : null);

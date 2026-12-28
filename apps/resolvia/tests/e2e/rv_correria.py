@@ -1,5 +1,6 @@
 # ResolvIA 2.49.0: Mais › Configurações › Integrações › CorrerIA (off by default, without needing Usar IA): on writes
 # share/resolvia/correria.json and the tools answer with its key; the card says who used it last; off removes it.
+import contextlib
 import os as _os
 from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
@@ -36,9 +37,8 @@ with open(f"{SP}/rvcr_app.log", "w") as saida:
 time.sleep(1.2)
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
-            if fn(): return check(True, label)
-        except Exception: pass
+        with contextlib.suppress(Exception):
+            if fn(): check(True, label); return
         await asyncio.sleep(0.25)
     check(False, label)
     return None

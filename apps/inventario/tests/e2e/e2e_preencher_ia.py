@@ -5,8 +5,7 @@ import json
 import os
 import time
 
-import e2e_lib
-from e2e_lib import OVERFLOW, FakeHA, helpers, main
+from e2e_lib import OVERFLOW, FakeHA, adicionar, helpers, main
 
 AI_ITEM = {"name": "Cafeteira Oster Primalatte", "details": "Cafeteira espresso inox com vaporizador de leite.", "cat": "cozinha",
            "qty": "1", "value": 520, "zone": "Bancada", "existing": "", "confidence": "alta"}
@@ -31,7 +30,7 @@ async def body(r, p):
 
     async def new_item(room="cozinha"):
         await r.open(pg, f"#/c/{room}", ".rhead")
-        await e2e_lib.adicionar(pg)
+        await adicionar(pg)
         await pg.wait_for_selector("#f-name")
 
     async def upload(path):

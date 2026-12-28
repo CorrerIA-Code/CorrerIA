@@ -1,5 +1,6 @@
 # «Dividir as tarefas», com o navegador, no celular (390 e 320 px) e no computador: a chave em Opções, o Selecionar › Dividir, a parte de cada
 # pessoa, quem não faz, o aviso no celular de mentira, a etiqueta, os Filtros, o Editar item e o Desfazer. Pessoas e tarefas inventadas.
+import contextlib
 import json, os, shutil, subprocess, time, urllib.request
 from playwright.sync_api import sync_playwright
 from banco_lib import guardado as do_banco
@@ -28,9 +29,8 @@ def check(c, label):
 guardado = lambda: do_banco(DATA)
 def espera(fn, label, vezes=60):
     for _ in range(vezes):
-        try:
+        with contextlib.suppress(Exception):
             if fn(): return check(True, label)
-        except Exception: pass
         time.sleep(0.25)
     check(False, label)
     return None

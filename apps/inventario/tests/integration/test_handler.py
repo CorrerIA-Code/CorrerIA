@@ -2,6 +2,7 @@
 fontes e ícones) com o tipo e o cache certos, HEAD, método que não existe, rota desconhecida, caminhos estranhos, o usuário
 do Home Assistant (X-Remote-User-Display-Name) nos itens, o acesso de fora do Ingress, a chave dos outros apps, erros
 sempre em JSON e conexões cortadas ou lentas que não derrubam o servidor."""
+import contextlib
 import http.client
 import json
 import os
@@ -21,14 +22,12 @@ def troca(app, pedido: bytes, timeout=10) -> tuple[int | None, dict, bytes]:
     buf = b""
     with socket.create_connection(("127.0.0.1", app.port), timeout=timeout) as s:
         s.sendall(pedido)
-        try:
+        with contextlib.suppress(ConnectionResetError, socket.timeout):
             while True:
                 d = s.recv(65536)
                 if not d:
                     break
                 buf += d
-        except (ConnectionResetError, socket.timeout):
-            pass
     if not buf:
         return None, {}, b""
     head, _, body = buf.partition(b"\r\n\r\n")

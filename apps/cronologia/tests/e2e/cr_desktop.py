@@ -1,4 +1,5 @@
 # CronologIA 1.20.0: on the computer (1000 px or more), the sidebar takes the place of the bottom tabs.
+import contextlib
 import os as _os
 from pathlib import Path
 from banco_lib import guardado
@@ -27,9 +28,8 @@ with open(f"{data}/app.log", "w") as saida:
 def stored(): return guardado(data)
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

@@ -227,12 +227,10 @@ def trocar_tudo(novos, capas, motivo):
             if t.get("capa"):
                 usados.add(t["capa"])
         titles.capas_para_o_lixo([t for t in atual["titulos"] if t.get("capa") not in usados], {"titulos": []})
-        try:
+        with contextlib.suppress(OSError):
             for n in os.listdir(settings.CAPAS):
                 if n not in usados:
                     covers.apagar_capa(n)
-        except OSError:
-            pass
         store.salvar(novos, por_cima=isinstance(atual, store._NaoAbriu))
         watched.esquecer_importacao()
         tools.APAGADOS.update(em=0.0, titulos=[])  # os apagados pela conversa eram dos dados de antes

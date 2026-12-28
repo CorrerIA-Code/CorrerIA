@@ -1,4 +1,5 @@
 # ResolvIA core flow: a repeat rule, complete, it comes back by itself, cleared completed are created again, + with repeat, only to-do commands, Mais › Repetições, inside an iframe.
+import contextlib
 import os as _os
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
@@ -53,9 +54,8 @@ async def main():
             return {i["summary"]: i for i in (await ws({"type": "todo/item/list", "entity_id": "todo.casa"}))["items"]}
         async def wait_until(fn, secs=10):
             for _ in range(int(secs * 4)):
-                try:
+                with contextlib.suppress(Exception):
                     if await fn(): return True
-                except Exception: pass
                 await asyncio.sleep(0.25)
             return False
         texts = lambda sel: pg.locator(sel).all_inner_texts()

@@ -2,10 +2,9 @@
 categoria do Identificar em botões; o Tirar do cômodo em vermelho e o Capa igual aos outros botões de escolha; as quatro abas das Configurações
 inteiras no celular, só com o texto; a aba aberta das Pesquisas da IA à vista; o mesmo respiro em cima e embaixo de cada cartão; a palavra
 procurada com a cor de ler. Tudo com dados inventados."""
-import e2e_lib
-from e2e_lib import OVERFLOW, adicionar, main
+from e2e_lib import OVERFLOW, SIZES, adicionar, main
 
-e2e_lib.SIZES.update(c390=(390, 844, True), c600=(600, 900, True), t1000=(1000, 800, False))
+SIZES.update(c390=(390, 844, True), c600=(600, 900, True), t1000=(1000, 800, False))
 CELS = ("estreito", "c390")
 # o pé da janela de cima: os botões à vista, o tamanho de cada um e o que sobra dos lados
 PE = """() => { const d = [...document.querySelectorAll('dialog[open]')].at(-1), f = d.querySelector('.dlg-f'), s = getComputedStyle(f), q = f.getBoundingClientRect(), r = (b) => b.getBoundingClientRect();

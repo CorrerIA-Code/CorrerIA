@@ -1,4 +1,5 @@
 """Criar backup, na mão ou sozinho, e o Começar do zero dos arquivos à parte."""
+import contextlib
 import os
 import threading
 import time
@@ -28,10 +29,8 @@ def _gravar_backup(d):
         os.replace(final + ".tmp", final)
     except OSError as e:  # A pasta share cheia ou fora
         settings.log("Backup: não gravou na pasta share", e)
-        try:
+        with contextlib.suppress(OSError):
             os.remove(final + ".tmp")  # com a pasta cheia, o que ficou pela metade só ocupa lugar
-        except OSError:
-            pass
         raise ValueError(settings.SEM_SHARE) from e
     try:
         exports.podar_backups()

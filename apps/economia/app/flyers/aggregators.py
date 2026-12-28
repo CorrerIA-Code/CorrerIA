@@ -1,4 +1,5 @@
 """Os sites que juntam os folhetos das lojas."""
+import contextlib
 import html as html_mod
 import os
 import re
@@ -55,7 +56,7 @@ def periodo_mes(t):
 
 def tamanho_imagem(d):
     """(largura, altura) pelo cabeçalho de um WebP, JPEG ou PNG."""
-    try:
+    with contextlib.suppress(IndexError, ValueError):
         if d[:4] == b"RIFF" and d[8:12] == b"WEBP":
             c = d[12:16]
             if c == b"VP8X":
@@ -77,8 +78,6 @@ def tamanho_imagem(d):
                 if 0xC0 <= mk <= 0xCF and mk not in (0xC4, 0xC8, 0xCC):
                     return int.from_bytes(d[i + 7:i + 9], "big"), int.from_bytes(d[i + 5:i + 7], "big")
                 i += 2 + int.from_bytes(d[i + 2:i + 4], "big")
-    except (IndexError, ValueError):
-        pass
     return None
 
 

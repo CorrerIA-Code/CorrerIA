@@ -1,5 +1,6 @@
 # CronologIA 1.21.0: Falar (the microphone at the top right: Home Assistant transcribes, the AI finds the events)
 # and Buscar on Agora (the box opens the search of Calendário › Lista; "/" too).
+import contextlib
 import os as _os
 from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
@@ -30,9 +31,8 @@ def fake_log(): return Path(f"{data}/fake.log").read_text()
 procs = start()
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

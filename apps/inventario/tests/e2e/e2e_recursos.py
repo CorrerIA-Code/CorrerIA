@@ -6,10 +6,9 @@ busca os que faltam. A aba Recursos das Pesquisas da IA (Buscar recursos) e o Ap
 eletrônicos e busca de novo) e o Os que faltam, do mesmo tamanho, lado a lado e inativos enquanto a busca anda; o Escolher quais saiu."""
 import json
 
-import e2e_lib
-from e2e_lib import OVERFLOW, main
+from e2e_lib import OVERFLOW, SIZES, main
 
-e2e_lib.SIZES.setdefault("cel390", (390, 844, True))
+SIZES.setdefault("cel390", (390, 844, True))
 
 
 async def body(r, p):

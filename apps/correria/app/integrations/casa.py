@@ -1,6 +1,7 @@
 """A casa do Home Assistant como mais um app da CorrerIA ("casa"). Para mudar algo, o pedido vai, do jeito que a pessoa falou, para o Assist
 (conversation.home_assistant), que só mexe no que está exposto a ele. Para saber como algo está, os estados vêm de /api/states, sem mexer
 em nada. Liga e desliga em Configurações › Integrações › Casa (ligada de início)."""
+import math
 import re
 import unicodedata
 import urllib.parse
@@ -627,7 +628,7 @@ def _num(v):
         n = float(v)
     except (TypeError, ValueError):
         return None
-    return n if n == n and abs(n) != float("inf") else None
+    return n if math.isfinite(n) else None
 
 
 def _br(n, casas=1):

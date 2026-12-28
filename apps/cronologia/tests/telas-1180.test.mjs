@@ -14,7 +14,7 @@ describe("1.180.0: a tela", () => {
   });
   it("Pontuação no computador: as linhas em duas colunas, com a linha fina em pé no meio", () => {
     const c = ler("cal-styles.js");
-    const bloco = c.slice(c.indexOf("1.180.0 (o dono: \"em telas grandes a aba de pontos"));
+    const bloco = c.slice(c.indexOf("@media (min-width: 1000px) { .panel.demerits-set, .panel.valem-pontos {"));
     assert.match(bloco, /@media \(min-width: 1000px\) \{ \.panel\.demerits-set, \.panel\.valem-pontos \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); align-content: start; \}/);
     assert.match(bloco, /\.panel\.demerits-set > :not\(\.dm-edit\), \.panel\.valem-pontos > :not\(\.vp-row\) \{ grid-column: 1 \/ -1; \}/, "o título na largura toda");
     assert.match(bloco, /\.dm-edit:nth-child\(odd of \.dm-edit\), \.panel\.valem-pontos > \.vp-row:nth-child\(odd of \.vp-row\) \{ box-shadow: inset -1px 0 0 var\(--rv-line\); \}/, "a linha no da esquerda");
@@ -22,11 +22,11 @@ describe("1.180.0: a tela", () => {
   });
   it("Pessoas e pets no computador: as pessoas em duas colunas, o aviso e o botão na largura toda", () => {
     const c = ler("cal-styles.js");
-    const bloco = c.slice(c.indexOf("1.180.0 (o dono, com o print das Pessoas e pets"));
+    const bloco = c.slice(c.indexOf("#pessoas > .people-field {"));
     assert.match(bloco, /#pessoas > \.people-field \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); column-gap: 0;/);
     assert.match(bloco, /#pessoas > \.people-field > :not\(\.person-row\) \{ grid-column: 1 \/ -1; \}/);
     assert.match(bloco, /\.person-row:nth-child\(odd of \.person-row\) \{ padding-right: 14px; box-shadow: inset -1px 0 0 var\(--rv-line\); \}/);
-    assert.ok(c.lastIndexOf("@media (min-width: 1000px)", c.indexOf("#pessoas > .people-field {")) > c.lastIndexOf("}", c.indexOf("@media (min-width: 1000px)", c.indexOf("1.180.0 (o dono: \"em telas grandes a aba de pontos")) - 1), "dentro do computador");
+    assert.ok(c.lastIndexOf("@media (min-width: 1000px)", c.indexOf("#pessoas > .people-field {")) > c.lastIndexOf("}", c.indexOf("@media (min-width: 1000px)", c.indexOf("@media (min-width: 1000px) { .panel.demerits-set, .panel.valem-pontos {")) - 1), "dentro do computador");
   });
   it("Mais › Rotinas: o lápis ao lado da linha, a linha fina na .cat-linha", () => {
     const c = ler("cal-styles.js");

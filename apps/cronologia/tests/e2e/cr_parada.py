@@ -1,6 +1,7 @@
 # CronologIA 1.86.0: uma rotina que volta N dias depois de feita, feita hoje num calendário que não muda eventos (Google),
 # e uma cópia dela que o calendário deixou hoje (com hoje no Feito em): no Calendário ela aparece feita (sem os botões de
 # quem fez e sem outra linha igual), a janela diz Feito, e o app tira a cópia do calendário.
+import contextlib
 import os as _os
 from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
@@ -42,9 +43,8 @@ MK = """const [cal, day, nx, desc] = process.argv.slice(1); const ws = new WebSo
 def create(day, nx, desc): subprocess.check_output(["node", "-e", MK, "calendar.casa", day, nx, desc], timeout=20)
 async def wait_for(fn, label, tries=48):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

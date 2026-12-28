@@ -6,10 +6,9 @@ botões da venda com o ícone ao lado do nome; o R$ preso ao número. Tudo com d
 import json
 import os
 
-import e2e_lib
-from e2e_lib import CONTRASTE, OVERFLOW, TMP, FakeHA, main
+from e2e_lib import CONTRASTE, OVERFLOW, SIZES, TMP, FakeHA, main
 
-e2e_lib.SIZES.update(c360=(360, 780, True), c390=(390, 844, True), c460=(460, 900, True), t1000=(1000, 800, False))
+SIZES.update(c360=(360, 780, True), c390=(390, 844, True), c460=(460, 900, True), t1000=(1000, 800, False))
 LONGO = "Quarto de hóspedes, escritório da Ana e depósito das caixas"
 CELS = ("estreito", "c360", "c390")
 # as linhas de item à vista: o nome, a largura dele, a da linha e a do lugar que a lista dá (o cartão, sem o espaço de dentro)

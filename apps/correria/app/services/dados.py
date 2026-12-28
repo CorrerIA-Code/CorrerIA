@@ -47,11 +47,9 @@ def montar_zip(data_dir, versao, agora_iso, fora=(), ler=_abrir_arquivo):
     dentro = []
     with zipfile.ZipFile(saida, "w", zipfile.ZIP_DEFLATED) as z:
         for nome in (n for n in ARQUIVOS if n not in fora):
-            try:
+            with contextlib.suppress(OSError):
                 z.writestr(nome, ler(os.path.join(data_dir, nome)))
                 dentro.append(nome)
-            except OSError:
-                pass
         z.writestr(MANIFESTO, json.dumps({"app": "correria", "nome": "CorrerIA", "versao": versao, "gravado_em": agora_iso, "arquivos": dentro},
                                          ensure_ascii=False))
     return saida.getvalue()

@@ -1,4 +1,5 @@
 # CronologIA 1.16.1: Mais › Placar › Marcar por outras pessoas (Feito asks who did it).
+import contextlib
 import os as _os
 from pathlib import Path
 from banco_lib import guardado
@@ -33,9 +34,8 @@ def entries(): return (stored().get("score") or {}).get("entries") or []
 def mine(who): return [e for e in entries() if e.get("title") == "Arrumar a cama" and e.get("who") == who]
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

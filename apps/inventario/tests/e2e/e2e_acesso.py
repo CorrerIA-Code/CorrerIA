@@ -1,9 +1,8 @@
 """Mais › Configurações › Opções › Quem abre este app: todos ou só alguns, quem administra sempre, cada toque com o Desfazer, e a página de quem não
 pode abrir. Dados inventados."""
-import e2e_lib
-from e2e_lib import CONTRASTE, OVERFLOW, FakeHA, main
+from e2e_lib import CONTRASTE, OVERFLOW, SIZES, FakeHA, main
 
-e2e_lib.SIZES.setdefault("cel390", (390, 844, True))
+SIZES.setdefault("cel390", (390, 844, True))
 NOMES = "[...document.querySelectorAll('#p-acesso .quem-p')].map(b => [b.innerText.trim(), b.getAttribute('aria-pressed'), b.disabled])"
 LADO = """(() => { const g = document.querySelector('#p-acesso .quem').getBoundingClientRect(), m = {};
   document.querySelectorAll('#p-acesso .quem-p').forEach(b => { const r = b.getBoundingClientRect(); m[Math.round(r.top)] = Math.max(m[Math.round(r.top)] || 0, r.right); });

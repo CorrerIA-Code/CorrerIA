@@ -1,4 +1,5 @@
 # ResolvIA 2.8.0: tasks worth points in the CronologIA scoreboard.
+import contextlib
 import os as _os
 from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
@@ -45,9 +46,8 @@ def presence(): return json.loads(Path(f"{SHARE}/resolvia/integracao.json").read
 today = datetime.date.today().isoformat()
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

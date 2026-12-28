@@ -1,3 +1,4 @@
+import contextlib
 import pathlib
 from pathlib import Path
 from banco_lib import guardado
@@ -48,9 +49,8 @@ def log(): return (stored().get("score") or {}).get("log") or []
 def has(**kw): return any(all(l.get(k) == v for k, v in kw.items()) for l in log())
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if (await fn()) if asyncio.iscoroutinefunction(fn) else fn(): return check(True, label)
-        except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
     return None

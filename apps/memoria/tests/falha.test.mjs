@@ -15,7 +15,7 @@ const erroDe = (fn) => {
 
 describe("a falha do programa", () => {
   it("o erro do programa e o do sistema viram a frase do app", () => {
-    for (const fn of [() => null.nome, () => JSON.parse("{"), () => new Array(-1), () => fs.readFileSync("nao/existe/aqui.json")]) {
+    for (const fn of [() => JSON.parse("null").nome, () => JSON.parse("{"), () => new Array(-1), () => fs.readFileSync("nao/existe/aqui.json")]) {
       const e = erroDe(fn);
       assert.ok(e, "falhou mesmo");
       assert.equal(falhaDoPrograma(e), NAO_DEU, e.message);

@@ -54,12 +54,10 @@ def anexos_varrer(agora=None) -> int:
     n = 0
     for f in nomes:
         p = os.path.join(settings.ANEXOS_DIR, f)
-        try:
+        with contextlib.suppress(OSError):
             if (settings.ANEXO_FILE.fullmatch(f) and f not in uso or f.endswith(".tmp")) and os.path.getmtime(p) < limite:
                 os.unlink(p)
                 n += 1
-        except OSError:
-            pass
     notas_menores_varrer()
     return n
 
@@ -76,14 +74,12 @@ def nota_menor(file: str) -> str:
 
 def notas_menores_varrer() -> None:
     """As cópias das notas cujo anexo já saiu."""
-    try:
+    with contextlib.suppress(OSError):
         vivos = {f.split(".")[0] for f in os.listdir(settings.ANEXOS_DIR)}
         for n in os.listdir(settings.TMP_DIR):
             m = NOTA_MENOR.fullmatch(n)
             if m and m[1] not in vivos:
                 files_mod.apagar_arquivo(os.path.join(settings.TMP_DIR, n))
-    except OSError:
-        pass
 
 
 FOTOS_SOLTAS = os.path.join(settings.DATA_DIR, "fotos-soltas.json")

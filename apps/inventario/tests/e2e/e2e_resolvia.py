@@ -7,8 +7,7 @@ import json
 import os
 from datetime import date, timedelta
 
-import e2e_lib
-from e2e_lib import OVERFLOW, TMP, FakeHA, main
+from e2e_lib import OVERFLOW, SIZES, TMP, FakeHA, main
 
 # O botão de adicionar de uma seção: a cor (e a de um .btn de prova no mesmo lugar), a largura, a da seção e a altura
 BOTAO_SECAO = """(sel) => { const b = document.querySelector(sel), box = b.parentElement, t = document.createElement('button'); t.className = 'btn'; t.textContent = 'x';
@@ -21,7 +20,7 @@ CONTRASTE = """(s) => { const cor = (v) => { const c = document.createElement('c
   const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
   const e = getComputedStyle(document.querySelector(s)), [a, b] = [lum(cor(e.color)), lum(cor(e.backgroundColor))].sort((x, y) => y - x); return Math.round((a + 0.05) / (b + 0.05) * 10) / 10; }"""
 
-e2e_lib.SIZES.setdefault("cel390", (390, 844, True))
+SIZES.setdefault("cel390", (390, 844, True))
 LISTAS = [{"entity_id": "todo.casa", "state": "0", "attributes": {"friendly_name": "Casa", "supported_features": 1 | 16}},
           {"entity_id": "todo.mercado", "state": "0", "attributes": {"friendly_name": "Mercado", "supported_features": 1}},
           {"entity_id": "todo.guardada", "state": "0", "attributes": {"friendly_name": "Guardada", "supported_features": 1 | 16}}]

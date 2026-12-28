@@ -8,8 +8,7 @@ import sys
 import threading
 from datetime import date, timedelta
 
-import e2e_lib
-from e2e_lib import OVERFLOW, TMP, helpers, main
+from e2e_lib import OVERFLOW, TMP, adicionar, helpers, main
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -67,7 +66,7 @@ async def body(r, p):
     await pg.click('[data-r="1"]')
     await pg.goto(r.base + "#/c/quarto")
     await pg.wait_for_selector(".rhead")
-    await e2e_lib.adicionar(pg, "catalog")
+    await adicionar(pg, "catalog")
     await pg.wait_for_selector('[data-ct="roomphoto"]')
     await pg.click('[data-ct="roomphoto"]')
     picker = pg.locator("dialog", has=pg.locator(".pick"))
@@ -218,7 +217,7 @@ async def body(r, p):
     await pg.click('label.switch:has([data-input="cons-on"])')
     await pg.locator(".toast", has_text="Consumíveis ligados").wait_for()
     await pg.goto(r.base + "#/consumiveis")
-    await e2e_lib.adicionar(pg, "consumivel")
+    await adicionar(pg, "consumivel")
     await pg.click('dialog.modal [data-ed="codigo"]')
     await pg.fill("#cod-txt", "https://id.gs1.org/01/07890000000024/10/L77?17=" + (date.today() + timedelta(days=5)).strftime("%y%m%d"))
     await pg.click("dialog[open] [data-ok]")

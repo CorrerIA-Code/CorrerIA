@@ -9,6 +9,7 @@ conversa.
 
 Nenhum texto sai sem o limpar: o IMEI, o número de série e o telefone viram «[…]» (o áudio da fala vai como veio). Quem escolhe o que
 aparece no campo Modelo é o modelos.py."""
+import contextlib
 import base64
 import binascii
 import http.client
@@ -389,11 +390,9 @@ def _candidato(r):
 def json_do_texto(texto):
     """O primeiro objeto JSON do texto (com ou sem a cerca de código em volta); None se não há."""
     t = re.sub(r"^```(?:json)?\s*|\s*```$", "", str(texto or "").strip())
-    try:
+    with contextlib.suppress(ValueError):
         v = json.loads(t)
         return v if isinstance(v, (dict, list)) else None
-    except ValueError:
-        pass
     m = re.search(r"\{.*\}", t, re.S)
     try:
         return json.loads(m.group(0)) if m else None

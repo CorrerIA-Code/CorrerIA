@@ -4,6 +4,7 @@
 # coluna. E: nas Mais puladas, só a pulada em 80% ou mais das vezes, com a taxa na linha. E: com a Conversa aberta e fixada (?painel=1&conversa=1), a
 # ficha de uma rotina abre no lugar livre à esquerda da Conversa, sem encostar nela, com o Quem fez de 50 px (o Todos também), o Pular e o Amanhã
 # iguais, o Duplicar e o Editar iguais e a lixeira à esquerda. As rotinas são as da casa do HA simulado (inventadas); as pessoas, Ana e Beto.
+import contextlib
 import os, sys, asyncio, datetime
 from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -181,9 +182,8 @@ async def wait_for(fn, alvo, tries=24):
 
 async def wait_for_text(loc, t, tries=32):
     for _ in range(tries):
-        try:
+        with contextlib.suppress(Exception):
             if t in await loc.inner_text(): return
-        except Exception: pass
         await asyncio.sleep(0.25)
 
 asyncio.run(main())

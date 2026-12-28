@@ -3,6 +3,7 @@
 Vir pelo Home Assistant não basta: cada pedido da tela traz quem é a pessoa (X-Remote-User-Id), e o app confere se ela pode. Quem administra entra
 sempre. O que foi escolhido fica em /data/acesso.json, fora do backup: os logins são desta casa. Os outros apps leem em share/<app>/acesso.json quem
 pode (só o começo do sha256 de cada login), para não mostrar um caminho que a pessoa não abre."""
+import contextlib
 import hashlib
 import html
 import json
@@ -173,19 +174,15 @@ class Acesso:
         """share/<app>/acesso.json, para os outros apps. Sem a pasta share, nada."""
         novo = {"versao": 1, "todos": self.todos, "quem": [] if self.todos else sorted({marca(x) for x in self.quem + self.admins})}
         arq = os.path.join(self.pasta, "acesso.json")
-        try:
-            try:
+        with contextlib.suppress(OSError):
+            with contextlib.suppress(OSError, ValueError):
                 with open(arq, encoding="utf-8") as f:
                     if json.load(f) == novo:
                         return
-            except (OSError, ValueError):
-                pass
             os.makedirs(self.pasta, exist_ok=True)
             with open(arq + ".novo", "w", encoding="utf-8") as f:
                 json.dump(novo, f)
             os.replace(arq + ".novo", arq)
-        except OSError:
-            pass
 
     def painel(self):
         """O nome do app no menu do Home Assistant: só para quem administra quando ninguém mais abre. Se ninguém mexeu num app de todos,
