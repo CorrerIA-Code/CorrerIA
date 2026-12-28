@@ -1,0 +1,73 @@
+# O site próprio (a pasta site): os testes da entrada, a tela num Chromium e a instalação inteira (o compose.yml com as imagens publicadas dos
+# 8 apps e um Home Assistant de mentira).
+name: CorrerIA - Site
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/site.yml"]
+  pull_request:
+    paths: ["site/**", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    name: Sign-in, screens and install
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Test the sign-in
+        run: >
+          node --test --test-timeout=60000 --experimental-test-coverage --test-coverage-include='app/**' --test-coverage-exclude='app/www/**'
+          --test-coverage-lines=95 --test-coverage-branches=94 --test-coverage-functions=94 tests/*.test.mjs
+      - name: Test the screens
+        run: mkdir -p fotos && SITE_FOTOS="$PWD/fotos" python -m unittest discover -s tests -p "test_tela.py"
+      - name: Start the 8 modules for real
+        env:
+          DONO: ${{ github.repository_owner }}
+        run: |
+          python tests/backup_de_mentira.py backup/casa.tar
+          cat > .env <<FIM
+          SITE_ENDERECO=http://127.0.0.1:8080
+          SITE_SEM_HTTPS=1
+          SITE_CHAVE=chave-de-teste-com-mais-de-24
+          COMPOSE_PROFILES=
+          FIM
+          echo "COMPOSE_FILE=compose.yml:tests/compose.teste.yml" >> "$GITHUB_ENV"
+          export COMPOSE_FILE=compose.yml:tests/compose.teste.yml
+          docker compose build site
+          docker compose run --rm trazer
+          docker compose up -d --quiet-pull --wait --wait-timeout 300 site
+          docker compose up -d --quiet-pull
+          sleep 25
+      - name: Open each one
+        run: SITE_INSTALADO=http://127.0.0.1:8080 SITE_FOTOS="$PWD/fotos" python -m unittest discover -s tests -p "test_instalado.py"
+      - name: Caddy and the tunnel, with the compose.yml limits
+        run: |
+          SITE_ENDERECO=https://localhost docker compose --profile servidor run -d --no-deps --quiet-pull -p 8443:443 caddy  # a 443 da máquina do GitHub tem dono
+          for _ in $(seq 30); do codigo=$(curl -sk -o /dev/null -w '%{http_code}' https://localhost:8443/correria/-/vivo || true); if [ "$codigo" = 200 ]; then break; fi; sleep 1; done
+          echo "pelo Caddy: $codigo"; test "$codigo" = 200
+          docker compose --profile casa run --rm --no-deps tunel version
+      - name: Module logs
+        if: failure()
+        run: docker compose ps -a; docker compose logs --tail 60
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: site-shots
+          path: site/fotos
+          retention-days: 7

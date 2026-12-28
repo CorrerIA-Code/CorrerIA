@@ -1,0 +1,139 @@
+# Publicar: um push no ramo release testa o que mudou, monta a imagem dos apps com versão nova, confere que cada uma liga e só então leva o main
+# até o commit. O Home Assistant lê o main: uma versão nunca aparece antes de dar para instalar. No fim, o ramo release sai.
+# Um push direto no main só monta as imagens que faltam. A versão de cada app está no config.yaml dele.
+name: CorrerIA - Release
+
+on:
+  push:
+    branches: [release, main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    name: Tests
+    if: github.ref_name == 'release'
+    permissions:
+      contents: read
+      code-quality: write
+    uses: ./.github/workflows/tests.yml
+
+  plan:
+    name: Find new versions
+    needs: tests
+    if: ${{ !cancelled() && (needs.tests.result == 'success' || needs.tests.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      apps: ${{ steps.plan.outputs.apps }}
+      builds: ${{ steps.plan.outputs.builds }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: plan
+        run: python3 tools/ci_plan.py --images
+
+  image:
+    name: ${{ matrix.name }} ${{ matrix.version }} (${{ matrix.arch }})
+    needs: plan
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.builds != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.builds) }}
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 30
+    env:
+      APP: ${{ matrix.app }}
+      VERSION: ${{ matrix.version }}
+      IMAGE: ${{ matrix.image }}
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          app: ${{ matrix.app }}
+      - name: Build
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          # o Dockerfile do processador, quando o app tem um só para ele (o CorrerIA, com o Chrome virtual)
+          file="apps/$APP/Dockerfile"; if [ -f "$file.$ARCH" ]; then file="$file.$ARCH"; fi
+          # o que não mudou desde a última imagem (:ultima-…) sai dela: a casa baixa só o pedaço novo
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build --pull --provenance=false --cache-from "$IMAGE:ultima-$ARCH" --cache-to type=inline \
+            -f "$file" -t "$IMAGE:$VERSION-$ARCH" -t "$IMAGE:ultima-$ARCH" \
+            --label io.hass.version="$VERSION" --label io.hass.type=app --label io.hass.arch="$ARCH" \
+            --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" "apps/$APP"
+          docker image ls "$IMAGE"
+      - name: Start it and check that it answers
+        run: sudo bash .github/scripts/start-image.sh "apps/$APP" "$IMAGE:$VERSION-$ARCH"
+      - name: Checks only this module has
+        run: if [ -f "apps/$APP/tests/image.sh" ]; then bash "apps/$APP/tests/image.sh" "$IMAGE:$VERSION-$ARCH" "$ARCH"; fi
+      - name: Push to the registry
+        run: |
+          for tag in "$VERSION" ultima; do
+            # o registro às vezes perde um pedaço no caminho («unknown blob»): o que já foi não vai de novo
+            for try in 1 2 3 4; do
+              if docker push "$IMAGE:$tag-$ARCH"; then break; fi
+              if [ "$try" = 4 ]; then exit 1; fi
+              sleep $((try * 10))
+            done
+          done
+
+  publish:
+    name: One image per module, then main
+    needs: [plan, image]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.image.result == 'success' || needs.image.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Join both processors and check the public download
+        env:
+          TOKEN: ${{ github.token }}
+          APPS: ${{ needs.plan.outputs.apps }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          echo "$APPS" | jq -r '.[] | "\(.image) \(.version)"' | while read -r image version; do
+            docker buildx imagetools create -t "$image:$version" "$image:$version-amd64" "$image:$version-aarch64"
+          done
+          python3 tools/ci_plan.py --images | tee missing.txt
+          if ! grep -q '^apps=\[\]$' missing.txt; then
+            echo "::error title=A versão não saiu::Uma imagem não baixa sem senha. O pacote é público? (a página dele no GitHub: Package settings, Change visibility)"; exit 1
+          fi
+      - name: Move main forward
+        if: github.ref_name == 'release'
+        run: |
+          git push origin "HEAD:refs/heads/main" || {
+            echo "::error title=O main não andou::Alguém publicou antes, ou o commit muda uma ação (.github/workflows): git pull --rebase e push de novo, ou git push origin HEAD:main."; exit 1; }
+      - name: Tag as latest # o site próprio baixa os apps por :latest; o Home Assistant, pela versão
+        env:
+          TOKEN: ${{ github.token }}
+          APPS: ${{ needs.plan.outputs.apps }}
+        run: |
+          echo "$APPS" | jq -r '.[] | "\(.image) \(.version)"' | while read -r image version; do
+            docker buildx imagetools create -t "$image:latest" "$image:$version"
+          done
+
+  close:
+    name: Close the release branch
+    needs: [tests, plan, image, publish]
+    if: ${{ always() && github.ref_name == 'release' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # só se ninguém pôs outro commit nele enquanto esta ação rodava
+          now=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/release" --jq .object.sha || true)
+          if [ "$now" = "$GITHUB_SHA" ]; then gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/release"; else echo "o release já anda com ${now:-nada}"; fi
