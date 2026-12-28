@@ -55,7 +55,7 @@ function cliqueVersoes(e){
   var v = arr(VERSOES)[+b.dataset.verSim]; if (!v) return;
   b.disabled = true;
   restaura('api/versoes/restaurar', v)
-    .then(function(j){ restaurou(j.config); fechaJanela(); tudo(); toast('Versão restaurada'); recarrega(true); })  // a revisão completa: as ofertas e o histórico de preços voltam junto
+    .then(function(j){ restaurou(j.config); fechaJanela(); tudo(); toast('Versão restaurada'); recarrega(true); })  // as ofertas e o histórico de preços voltam junto
     .catch(function(err){ verConf = null; corpoJanela(htmlVersoes({t:erroMsg(err), err:true})); });
 }
 export function carregaVersoes(){

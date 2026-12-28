@@ -343,7 +343,7 @@ def juntar_item(dest, ent):
             dest["tamanhos"] += ent["tamanhos"]
         return
     if nb["unidade"] != b["unidade"]:
-        if "un" not in (nb["unidade"], b["unidade"]):  # 1.110.2 (a simulação: o leite em pó no item de litro): é outro produto
+        if "un" not in (nb["unidade"], b["unidade"]):  # é outro produto
             return
         dest["precos"].update(ent["precos"])  # em unidades: o título não disse o tamanho, não dá para comparar
         dlinks.update(links)

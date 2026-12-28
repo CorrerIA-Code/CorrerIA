@@ -2,7 +2,7 @@
 
 O teste é um gasto fixo que ainda não cobrou nada: a primeira vez dele é o dia em que o teste acaba. O fixo guarda o `gratis`: {"link": a página para
 cancelar, ou ""}. O Cancelei apaga o fixo; o Vou ficar só tira o `gratis`. De 3 dias antes até uma semana depois, o Agora (e o celular, com o aviso
-das contas ligado) pergunta o que fazer; passada a semana, é um fixo como os outros. As contas do acabaGratis e do gratisAbertos do app.js. Só
+das contas ligado) pergunta o que fazer; passada a semana, é um fixo como os outros. As contas do acabaGratis e do gratisAbertos do home.js. Só
 biblioteca padrão do Python."""
 from datetime import date
 

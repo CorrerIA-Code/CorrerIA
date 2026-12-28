@@ -40,9 +40,8 @@ function abreRepJn(){
 }
 var NOVO_ABRE = {item:abreItemJn, reposicao:abreRepJn};
 function avisaNovo(o){ if (window.parent !== window) window.parent.postMessage(o, location.origin); }
-/* 1.153.9 (achado com os apps ligados entre si: sem conexão, o item se perdia calado, e o Adicionar e abrir outro deixava a janela em
-   branco, presa sobre o CorrerIA): nessa janela, o que limpa ou fecha espera gravar (aoGravar). Sem gravar, ela fica com o que a
-   pessoa escreveu e com o aviso, como nos outros apps; fechada no meio, vai o erro 'salvar', e o CorrerIA avisa */
+/* nessa janela, o que limpa ou fecha espera gravar (aoGravar). Sem gravar, ela fica com o que a pessoa escreveu e com o aviso, como nos
+   outros apps; fechada no meio, vai o erro 'salvar', e o CorrerIA avisa */
 export function aoGravar(fn){ if (NOVO) NOVO.aoGravar = fn; else fn(); }
 if (NOVO) ['click', 'submit'].forEach(function(ev){  // gravando, o segundo toque não vale; o X, sim
   $('jnCorpo').addEventListener(ev, function(e){ if (GRAVANDO){ e.stopPropagation(); e.preventDefault(); } }, true);
@@ -69,8 +68,8 @@ export function abreNovo(){
   };
   avisaNovo({novo:'pronto', tipo:NOVO.tipo});
 }
-// depois de cada gravação (o salvar): o que entrou desde que a janela abriu foi salvo; sem gravar, nada entrou
-// 1.105.0: o que entrou e ainda não foi avisado (o Adicionar e abrir outro avisa o adicionado e deixa a janela aberta)
+// depois de cada gravação (o salvar): o que entrou desde que a janela abriu foi salvo; sem gravar, nada entrou. O que entrou e ainda não
+// foi avisado (o Adicionar e abrir outro avisa o adicionado e deixa a janela aberta)
 function novosNaoVistos(){
   var v = NOVO.vistos || (NOVO.vistos = {});
   return NOVO.novos().filter(function(x){ return !v[x]; });

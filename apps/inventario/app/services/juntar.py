@@ -16,10 +16,10 @@ from integrations import aparelhos
 from services import pecas
 
 MIN, MAX = 2, 6
-FOTOS, ANEXOS = 12, 6  # o que cabe num item (o clean_photos e o ANEXOS_MAX do server.py)
+FOTOS, ANEXOS = 12, 6  # o que cabe num item (o clean_photos e o ANEXOS_MAX do settings.py)
 LEMBRA = 30  # quantos o joined guarda
 QTD_MAX = 30  # o texto da quantidade
-MAIS_ANTIGO = date(2000, 1, 1)  # a data de um valor vai até aqui (o anexo_dia do server.py)
+MAIS_ANTIGO = date(2000, 1, 1)  # a data de um valor vai até aqui (o anexo_dia do clean.py)
 SEM_CAT = ("", "outros", "c-outros")
 EAN = re.compile(r"\bEAN (\d{8,14})\b")  # como a Nota fiscal deixa nos detalhes
 SAFE_ID = re.compile(r"[A-Za-z0-9._-]{1,80}")

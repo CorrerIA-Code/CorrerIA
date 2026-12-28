@@ -1,5 +1,7 @@
 ## Agora
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/agora.png" width="260" alt="O Agora"></p>
+
 A tela de hoje: os próximos dias ficam no **Calendário**. De cima para baixo:
 
 - **Remédios de hoje** e **Contas a pagar**, quando há.
@@ -13,4 +15,4 @@ O número vermelho ao lado de **Agora** conta o que precisa de atenção: reméd
 
 ### Lembrar alguém
 
-Na ficha de uma **rotina** ou **manutenção** que falta, o botão abre as pessoas da casa que têm o celular ligado no Home Assistant. A escolhida recebe «Ana lembrou», com o nome da rotina e os botões **Concluir** e **Mais tarde (1 h)**. É um lembrete por rotina a cada hora. O aviso sai do celular quando ela é feita em qualquer lugar.
+Na ficha de uma **rotina** ou **manutenção** que falta, o botão abre as pessoas que têm o celular ligado no Home Assistant. A escolhida recebe «Ana lembrou», com o nome da rotina e os botões **Concluir** e **Mais tarde (1 h)**. É um lembrete por rotina a cada hora. O aviso sai do celular quando ela é feita em qualquer lugar.

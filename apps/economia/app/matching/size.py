@@ -8,7 +8,7 @@ from stores import direct as stores_direct
 PACOTE_NOME = re.compile(r"(?:\bc/\s*|\bcom\s+|\bcx\.?\s*(?:com\s*)?|\bpack\s*|\bx\s*)(\d{1,2})(?![\d,.])(?!\s*(?:%|por\s*cento|(?:ml|l|lt|g|gr|kg|m|un|und|unid|unidades?|reais|off|de\s+desc\w*)\b))", re.I)
 
 
-# 1.110.2 (a simulação): "1kg Leve 3 Pague 2" são 3 kg; "Pague 5 Unidades" não é o tamanho; "Leve 770g Pague 620g": vêm 770 g
+# "1kg Leve 3 Pague 2" são 3 kg; "Pague 5 Unidades" não é o tamanho; "Leve 770g Pague 620g": vêm 770 g
 LEVE_PAGUE = re.compile(r"\bleve\s*(\d{1,2})\s*pague\s*(\d{1,2})(?![\d,.])(\s*(?:un|und|unid|unidades?)\b)?", re.I)
 PAGUE_TAM = re.compile(r"\bpague\s*\d+(?:[.,]\d+)?\s*(?:ml|l|lt|litros?|kg|g|gr)\b", re.I)
 # "Fardo 27 Unidades 200ml", "Pack 6 Unidades 1,5L", "Caixa com 12 unidades de 1L": quantos vêm, antes do tamanho de cada um

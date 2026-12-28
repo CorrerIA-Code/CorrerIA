@@ -98,7 +98,7 @@ export function pintarJanela(e) {
   const foco = focoDe(el);  // Desenhada de novo, a janela devolve o foco do teclado para o mesmo lugar
   // As de editar (a ronda, o quadro) vão até 1280 px no computador
   el.innerHTML = `<div class="janela${j.larga ? ' larga' : ''}" role="dialog" aria-modal="true" tabindex="-1" aria-label="${esc(j.titulo)}">${j.html}</div>`;
-  // Os cartões da janela também fecham pelo cabeçalho (antes, só os da tela: o toque gravava e nada mudava)
+  // Os cartões da janela também fecham pelo cabeçalho
   fecharCartoes(el);
   dobrarCampos(el);
   // A linha do Fechar tudo (a do app e a que o dobrartudo.js põe nas outras janelas) antes de voltar a rolagem

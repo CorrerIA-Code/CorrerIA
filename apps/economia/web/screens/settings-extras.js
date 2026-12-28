@@ -22,9 +22,9 @@ $('opReceitas').addEventListener('change', function(){
   estado.repor.memoria = this.checked;
   salvar('Receitas do MemorIA' + (this.checked ? ': ligado' : ': desligado'));
 });
-/* =====: o Limite por mês da categoria do mercado, que o GerencIA 1.216.0 diz por /api/limite. A chave e a categoria ficam em Opções › Lista de
-   compras; no Roteiro, embaixo do total, quanto sobra e se a compra cabe. Não cabe: o que dá para deixar para depois, a começar pelo que ainda dura
-   mais. ===== */
+/* =====: o Limite por mês da categoria do mercado, que o GerencIA diz por /api/limite. A chave e a categoria ficam em Opções › Lista de
+   compras; no Roteiro, embaixo do total, quanto sobra e se a compra cabe. Não cabe: o que dá para deixar para depois, a começar pelo que
+   ainda dura mais. ===== */
 var LIM = null, LIM_T = 0, LIM_PEDINDO = false;
 export function limiteDe(){
   if (MODO === 'addon') return LIM;

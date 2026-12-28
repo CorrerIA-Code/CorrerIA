@@ -59,14 +59,14 @@ _COMPRADO = {"type": "string", "description": "Com o cartão: o dia da compra, A
 _PILHA = {"type": "string", "description": "A pilha ou a bateria que o item usa e quantas, como «CR2032», «2 AA» ou «Recarregável» (vazio tira). Não vale num consumível."}
 _USADO = {"type": "string", "description": "Só num consumível, com Consumíveis por cômodo ligado (opcoes.consumiveis_por_comodo no resumo): "
                                            "o id ou o nome do cômodo onde é usado; mais de um, separados por ponto e vírgula (Cozinha; Lavanderia). Vazio tira."}
-# IN-R46: a validade e o lote da embalagem
+# a validade e o lote da embalagem
 _VALIDADE = {"type": "string", "description": "Só num consumível: a validade escrita na embalagem, AAAA-MM-DD (vazio tira)."}
 _LOTE = {"type": "string", "description": "Só num consumível: o lote escrito na embalagem (vazio tira)."}
-# O Vencimento por semana: os grupos do Vencimento da tela (o VENCE e o venceGrupo do app.js), pelo Dura até ou pela validade, o que vem antes (o
-# fim_de do server.py); a semana vai de segunda a domingo
+# O Vencimento por semana: os grupos do Vencimento da tela (o VENCE e o venceGrupo do constants.js), pelo Dura até ou pela validade, o que vem antes (o
+# fim_de do dates.py); a semana vai de segunda a domingo
 VENCE = (("acabou", "Já acabou"), ("esta_semana", "Esta semana"), ("semana_que_vem", "Semana que vem"), ("este_mes", "Este mês"),
          ("mes_que_vem", "Mês que vem"), ("depois", "Depois"), ("sem_duracao", "Sem duração"))
-# IN-R03, o que falta preencher: o Falta dos Filtros da tela Itens (o FALTA e o temNota do app.js, com a mesma conta). O app não guarda o que é cada
+# IN-R03, o que falta preencher: o Falta dos Filtros da tela Itens (o FALTA e o temNota do search.js, com a mesma conta). O app não guarda o que é cada
 # anexo: a nota se conhece pelo nome do arquivo, e um nome que não diz nada vale como nota
 FALTA = ("foto", "valor", "nota")
 D_NOTA = r"\b(?:nota fiscal|cupom fiscal|nfc?-?e)\b"  # nos detalhes: o que a leitura de uma nota escreve (e o que escrevia antes)
@@ -75,7 +75,7 @@ E_OUTRO = re.compile(r"\b(garantia|manual|manuais|certificado|seguro|apolice|eti
 
 
 def notas_de(it) -> list:
-    """Os anexos do item que são nota (os que entram no Relatório para o seguro; o notasDe do app.js)."""
+    """Os anexos do item que são nota (os que entram no Relatório para o seguro; o notasDe do search.js)."""
     anexos = [(x, re.sub(r"[^a-z0-9]+", " ", text.fold(x.get("nome") or ""))) for x in it.get("anexos") or [] if isinstance(x, dict)]
     return [x for x, n in anexos if E_NOTA.search(n) or not E_OUTRO.search(n)]
 
@@ -227,7 +227,7 @@ FERRAMENTAS = [
     {"nome": "agora", "titulo": "O que vale agora", "grava": False,
      "descricao": _d_agora(TODOS),
      "entrada": _obj({})},
-    # 1.181.0 (o estudo dos gráficos dos apps: o CorrerIA monta os gráficos da casa e analisa a pedido)
+    # o estudo dos gráficos dos apps: o CorrerIA monta os gráficos da casa e analisa a pedido
     {"nome": "indicadores", "titulo": "Indicadores e gráficos", "grava": False,
      "descricao": _d_indicadores(TODOS),
      "entrada": _obj({"graficos": {"type": "boolean", "description": "true: junta os números de cada gráfico (para uma análise)."},
@@ -275,7 +275,7 @@ FERRAMENTAS = [
     {"nome": "ver_item", "titulo": "Ver item", "grava": False,
      "descricao": _d_ver(TODOS),
      "entrada": _obj({"id": _ID}, ["id"])},
-    # O Digitalizar com IA de várias coisas numa foto, pelo CorrerIA (leitura: fica com as outras leituras) 1.180.0: os anexos de um item (só os
+    # O Digitalizar com IA de várias coisas numa foto, pelo CorrerIA (leitura: fica com as outras leituras). Os anexos de um item (só os
     # nomes); o conteúdo nunca sai por aqui
     {"nome": "anexos", "titulo": "Ver os anexos", "grava": False,
      "descricao": "Os anexos de um item da casa, de um bem ou de um vendido (a nota fiscal, a garantia, o manual, a escritura, o IPVA, "
@@ -350,7 +350,7 @@ FERRAMENTAS = [
                   "com a categoria e o porquê, e as marcas e os produtos amados e odiados (fora do inventário). Nunca sugira nem "
                   "recomende um odiado. Para comparar com os preços da lista de compras, o EconomIA recebe isso sozinho.",
      "entrada": _obj({}, [])},
-    # IN-N02: também o quadro Baterias fracas do CorrerIA lê daqui o tipo da pilha, pelo sensor
+    # também o quadro Baterias fracas do CorrerIA lê daqui o tipo da pilha, pelo sensor
     {"nome": "pilhas", "titulo": "Pilhas dos aparelhos", "grava": False,
      "descricao": "A pilha de cada aparelho do Home Assistant (o tipo e quantas), quanto a bateria tem e se está fraca. Vem do campo Pilha "
                   "do item associado ao aparelho ou, sem ele, do complemento Battery Notes. Use para dizer qual pilha comprar.",

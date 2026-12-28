@@ -14,6 +14,7 @@ import shutil
 import socket
 import ssl
 import threading
+from pathlib import Path
 from datetime import datetime, timedelta
 import time
 import unittest
@@ -2844,7 +2845,7 @@ class TestTunel(unittest.TestCase):
         S._TUNEL_DISCO.update(lido=False, gravado=0.0)
         S.anotar_fora("8.8.8.8", True, via="tunel")
         em = S.TUNEL["em"]
-        self.assertEqual(json.load(open(arq, encoding="utf-8")), {"em": em})
+        self.assertEqual(json.loads(Path(arq).read_text(encoding="utf-8")), {"em": em})
         S.anotar_fora("8.8.4.4", True, via="tunel")  # de novo no mesmo minuto: não grava outra vez
         self.assertEqual(S._TUNEL_DISCO["gravado"] > 0, True)
         # o app reabre: a memória vazia, a hora vem do disco

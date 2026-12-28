@@ -24,8 +24,8 @@ function notaBackup() {
   return t && `<p class="nota bk-nota">${t}</p>`;
 }
 export function maisDados() {
-  // Exportar como no InventarIA, no ResolvIA e no CronologIA: uma linha por arquivo, o que ele tem e o botão
-  // 1.192.0: com os dados que não abriram, o Exportar e o Criar backup guardariam a casa vazia: desligados, com o porquê em cima
+  // Exportar como no InventarIA, no ResolvIA e no CronologIA: uma linha por arquivo, o que ele tem e o botão. Com os dados que não abriram,
+  // o Exportar e o Criar backup guardariam a casa vazia: desligados, com o porquê em cima
   const ruim = S.d.dados.nao_abriu, dono = administra(), naoFaz = ruim || semShare();
   const criar = `<button class="btn pri" data-a="backup"${naoFaz ? ' disabled' : ''}>${ic('archive')}Criar backup</button>`;
   const exp = (fmt, icone, titulo, texto, rotulo) => `<li><div class="ot">${tituloLinha(icone, titulo)}<span>${texto}</span></div>${DEMO || ruim
@@ -86,7 +86,7 @@ export function abrirBackups() {
 }
 
 /* --------- versões */
-// O Começar do zero conta tudo o que sai (antes, só os investimentos e os bancos: quem usa só o Caixa lia «0 e 0»)
+// O Começar do zero conta tudo o que sai
 export const lancsContados = d => d.lancamentos.filter(l => !l.pulado).length;
 export function oQueSai(d) {
   const l = [[lancsContados(d), 'lançamento', 'lançamentos'], [d.recorrencias.length, 'fixo', 'fixos'], [d.investimentos.length, 'investimento', 'investimentos'],

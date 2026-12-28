@@ -3,6 +3,7 @@ nome para a linha de baixo, diminui a letra e só então perde o ícone: nenhum 
 sempre. E a janela sem a linha dobrada no alto. O servidor e o TMDB de mentira do tests/test_tela.py."""
 import os
 import unittest
+from pathlib import Path
 
 from tests import apoio, test_tela as T
 from tests import test_tela_mais as M
@@ -107,7 +108,7 @@ class SemCorte(unittest.TestCase):
         self.assertEqual(pg.evaluate("() => document.querySelectorAll('#sc-teste .sc-sem-ic').length"), 0, "com lugar, o ícone volta")
         pg.evaluate("() => document.getElementById('sc-teste').remove()")
         # a janela: a linha do Abrir tudo logo embaixo do título fica sem o traço
-        css = open(os.path.join(apoio.RAIZ, "app/www/styles.css"), encoding="utf-8").read()
+        css = Path(os.path.join(apoio.RAIZ, "app/www/styles.css")).read_text(encoding="utf-8")
         self.assertIn(".folha-corpo > .dobrar-linha.dt-janela:first-child::before { background: transparent; }", css)
 
     def test_0_77_1_a_ultima_escolha_sozinha_e_a_letra_de_12(self):

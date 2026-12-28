@@ -57,8 +57,8 @@ def _lugares(comodos):
 
 
 def acha(pedido, itens, consumiveis=(), daqui=""):
-    """itens: [{nome, onde, q?}] (q: quantos, desde o InventarIA 1.231.0); consumiveis: os da Reposição, com o dura_ate; daqui: o dia
-    (AAAA-MM-DD) até onde o consumível tem de durar para contar. {"txt": «Tem 2, no Escritório», "quais": os nomes, se dizem mais}."""
+    """itens: [{nome, onde, q?}] (q: quantos, desde o InventarIA); consumiveis: os da Reposição, com o dura_ate; daqui: o dia
+     (AAAA-MM-DD) até onde o consumível tem de durar para contar. {"txt": «Tem 2, no Escritório», "quais": os nomes, se dizem mais}."""
     cs = [c for c in consumiveis if str(c.get("dura_ate") or "") >= (daqui or "9") and bate(pedido, c.get("nome"))]
     if cs:
         c = max(cs, key=lambda x: x["dura_ate"])

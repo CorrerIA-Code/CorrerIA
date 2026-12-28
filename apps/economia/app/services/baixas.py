@@ -8,7 +8,7 @@ Uma baixa é o preço cair até BAIXO vezes o normal dele e depois voltar. O nor
 from bisect import bisect_left, bisect_right, insort
 from datetime import date, timedelta
 
-BAIXO = 0.92     # o «Bom» do Esse preço está bom? (PRECO_BOM_BARATO, no server.py): as duas contas nunca se desmentem
+BAIXO = 0.92     # o «Bom» do Esse preço está bom? (PRECO_BOM_BARATO, no fair_price.py): as duas contas nunca se desmentem
 JANELA = 90      # os dias de cada lado que dizem o normal
 JUNTA = 7        # preço baixo de novo em até 7 dias: a mesma baixa (a loja que falhou num dia, a promoção da semana)
 MINIMO = 3       # as baixas que já voltaram: com menos, nada

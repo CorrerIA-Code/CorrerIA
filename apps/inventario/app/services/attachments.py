@@ -66,7 +66,7 @@ def anexos_varrer(agora=None) -> int:
     return n
 
 
-# IN-R43: a cópia menor de uma nota anexada em imagem, a que entra no Relatório para o seguro (seguro.py). Quem faz é a tela (o segMenor do app.js),
+# a cópia menor de uma nota anexada em imagem, a que entra no Relatório para o seguro (seguro.py). Quem faz é a tela (o segMenor do report.js),
 # antes de baixar o PDF: o servidor não mexe em imagem. Fica no tmp, fora do backup, porque dá para refazer
 NOTA_MENOR = re.compile(r"nota-([a-f0-9]{24})\.jpg")
 NOTA_MENOR_MAX, NOTA_MENOR_LADO = 1536 * 1024, 4000
@@ -146,7 +146,7 @@ def faxina(agora=None) -> None:
 
 
 def faxina_loop():
-    """Uma vez por dia (antes, só ao abrir o app, e um que ficava meses aberto guardava tudo). E a cópia do dia do banco."""
+    """Uma vez por dia. E a cópia do dia do banco."""
     dia = date.today()
     while True:
         try:

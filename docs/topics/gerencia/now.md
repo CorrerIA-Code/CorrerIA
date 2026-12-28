@@ -1,5 +1,7 @@
 ## Agora
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/inicio.png" width="260" alt="O Agora"></p>
+
 - **O placar**: o seu patrimônio (os investimentos e os bens) ou, sem investimentos, o saldo em caixa. O dinheiro de terceiros fica de fora.
 - **Procurar**: os lançamentos de todos os meses (pela descrição, categoria, conta, valor ou observação, até 30) e os investimentos.
 - **Resumo**: os destaques dos investimentos.

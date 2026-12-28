@@ -1,5 +1,7 @@
 ## Escrever e virar a página
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/trecho.png" width="260" alt="Uma folha"></p>
+
 - Toque na folha e escreva. Tudo é salvo sozinho. Um texto maior que uma folha (50 mil letras) segue em folhas novas.
 - **Borda direita** da folha: vira para a próxima; na última, para uma folha nova. **Borda esquerda**: volta. Arrastar o dedo na folha também vira.
 - Folhas deixadas em branco somem sozinhas.
@@ -38,7 +40,7 @@ Com a chave ligada, **Folhas** acha também pelo que há nas fotos: quem procura
 - **Ler as fotos de antes** faz o mesmo com as que já estavam nas folhas.
 - Tocando na foto, a descrição aparece embaixo dela. Em **Corrigir**, mude o texto ou deixe vazio. A foto que a IA não conseguiu descrever mostra **O que há na foto**, para você escrever.
 - Na busca, a folha achada pela foto mostra «Na foto: …».
-- As fotos dos blocos **Só eu vejo** não vão para a IA. O app pede à IA para não copiar senha nem número de documento, mas não ponha uma foto dessas num bloco da casa.
+- As fotos dos blocos **Só eu vejo** não vão para a IA. O app pede à IA para não copiar senha nem número de documento, mas não ponha uma foto dessas num bloco de todos.
 - A foto levada para outra folha aproveita a descrição. Desligando a chave, as descrições já escritas continuam valendo na busca.
 
 ### Links
@@ -74,7 +76,7 @@ Numa tela larga (a partir de 1200 pixels ao lado da barra lateral, ou de 1100 na
 
 ### Modo de ver: Caderno ou Rolar
 
-Em **Mais › Configurações › Opções › Modo de ver**, para a casa toda:
+Em **Mais › Configurações › Opções › Modo de ver**, para todos:
 
 - **Caderno** (de início): uma folha de cada vez, com as argolas e a página que vira.
 - **Rolar**: as folhas do bloco uma embaixo da outra, inteiras. Toque numa folha para marcar as caixas, abrir os links ou escrever. O botão **Nova folha** fica no fim. No Agora, a folha de agora aparece inteira.
@@ -86,5 +88,5 @@ A Tela cheia continua um caderno.
 Numa tela larga, o botão **Tela cheia**, no Agora, deixa só o caderno, na largura toda. Um bloco aberto também fica na tela cheia, e o navegador ocupa o monitor todo, quando deixa.
 
 - Ela é para ler: um clique no texto não começa a escrever, e a folha fica sem o **⋯**. As caixas de marcar e os links funcionam. As setas da folha, e **←** e **→** no teclado, passam as folhas em roda.
-- O Agora é o da casa, como numa TV: valem os blocos de todos, não só os de quem está usando.
+- O Agora é o de todos, como numa TV: valem os blocos de todos, não só os de quem está usando.
 - **Para sair**: o **Sair da tela cheia**, no alto à direita e na barra de baixo (passe o mouse na faixa fina), ou o **Esc**.

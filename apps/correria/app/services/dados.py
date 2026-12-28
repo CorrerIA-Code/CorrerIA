@@ -1,9 +1,7 @@
-"""Os Dados do CorrerIA (Configurações › Dados): exportar, o backup na pasta share, importar, as versões anteriores e o Começar do zero. Um arquivo
-.zip com os arquivos de /data e um `correria.json` dizendo de que app e de que versão é.
+"""Os Dados do CorrerIA (Configurações › Dados): exportar, o backup na pasta share, importar, as versões anteriores e o Começar do zero.
 
-
-o arquivo leva TUDO, o token da Meta, a chave secreta e as conversas inclusive. Por isso fica com a permissão só do dono
-e a tela avisa para guardar como uma senha. Só biblioteca padrão."""
+É um .zip com os arquivos de /data e um `correria.json` dizendo de que app e de que versão é. Leva TUDO, também o token da Meta, a chave
+secreta e as conversas: por isso fica com a permissão só do dono do arquivo, e a tela avisa para guardar como uma senha."""
 import io
 import json
 import os
@@ -13,14 +11,12 @@ import time
 import zipfile
 import zlib
 
-# o que entra, nesta ordem; o que não existe ainda fica de fora
-# (o lembrancas.json é de um backup de antes da 1.31.0: ao voltar, o servidor leva as frases para a memória de todos os apps)
+# O que entra, nesta ordem; o que não existe fica de fora. O lembrancas.json só vem de um backup antigo: ao voltar, o servidor leva as
+# frases para a memória de todos os apps
 ARQUIVOS = ("config.json", "conversas.json", "mcp.json", "rondas.json", "rondas_minhas.json", "ronda_pulos.json", "lembrancas.json", "uso_ia.json", "youtube.json", "custo_ia.json", "planilhas.json", "emails_gov.json", "agendas.json")
-# o que o Começar do zero apaga: as conversas, as rondas (o histórico, as criadas ou mudadas e, 1.167.0, as puladas), o Uso da IA e, 1.169.0, as
-# escolhas das planilhas do Google (o login sai junto, pelo servidor; ele nunca entra no arquivo) e, 1.170.0, as dos e-mails do governo (o que chegou
-# também sai junto, e também nunca entra no arquivo) e, 1.201.0, as das agendas do Google e do Outlook. Ficam as configurações (o WhatsApp, o
-# endereço, os números, a aparência) e as IAs conectadas. A Memória da IA não é daqui (é de todos os apps, na pasta share): não entra no arquivo nem
-# é apagada.
+# O que o Começar do zero apaga: as conversas, as rondas, o Uso da IA e as escolhas das planilhas, dos e-mails do governo e das agendas (o
+# login do Google e o que chegou por e-mail saem junto, pelo servidor, e nunca entram no arquivo). Ficam as configurações e as IAs
+# conectadas. A Memória da IA não é daqui (é de todos os apps, na pasta share): não entra no arquivo nem é apagada.
 DO_ZERO = ("conversas.json", "rondas.json", "rondas_minhas.json", "ronda_pulos.json", "uso_ia.json", "planilhas.json", "emails_gov.json", "agendas.json")
 MANIFESTO = "correria.json"
 MAX_ZIP = 30 * 1024 * 1024       # o arquivo que chega
@@ -142,7 +138,7 @@ def guardar(pasta, dados, maximo, agora=None, motivo=""):
     os.makedirs(pasta, exist_ok=True)
     nome = nome_do_arquivo(agora, motivo)
     caminho = os.path.join(pasta, nome)
-    tmp = f"{caminho}.{os.getpid()}.{secrets.token_hex(4)}.tmp"  # a revisão: dois ao mesmo tempo não gravam no mesmo .tmp
+    tmp = f"{caminho}.{os.getpid()}.{secrets.token_hex(4)}.tmp"  # dois ao mesmo tempo não gravam no mesmo .tmp
     with open(tmp, "wb") as f:
         f.write(dados)
         f.flush()

@@ -22,9 +22,9 @@ import { guardaFechar } from "./navigation.js";
 import { render } from "./render.js";
 import { S, api, lerJSON } from "./state.js";
 
-// Os Últimos pedidos abertos continuam abertos quando a tela se desenha de novo (como o S.usoAberto do CorrerIA): os Deixados de fora, uma lista
-// dentro do cartão, também: a seta, o ícone, o número, e aberto continua aberto 0.74.0: no toque, e não no toggle: a lista que já nasce aberta no
-// computador também dispara o toggle, e ficava aberta no celular sem ninguém ter tocado nela
+// Os Últimos pedidos abertos continuam abertos quando a tela se desenha de novo (como o S.usoAberto do CorrerIA): os Deixados de fora, uma
+// lista dentro do cartão, também: a seta, o ícone, o número, e aberto continua aberto. No toque, e não no toggle: a lista que já nasce
+// aberta no computador também dispara o toggle, e ficava aberta no celular sem ninguém ter tocado nela
 function lembrarLista(d) {
   const tem = c => d.classList.contains(c), aberta = !d.open;
   if (tem('uso-onde')) S.usoOndeAberto = aberta;  // A dobra das notas

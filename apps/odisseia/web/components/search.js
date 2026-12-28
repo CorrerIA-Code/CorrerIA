@@ -8,7 +8,7 @@ import { mosaico } from "./mosaic.js";
 /* O campo no alto, sempre à vista; filtra enquanto se escreve, sem acento nem maiúscula. Nas Configurações, com algo escrito, os cartões de todas as
    abas, sem as abas */
 export const bq = k => (S.bq && S.bq[k]) || '';
-// Lado, o que vai na mesma linha, à direita do campo 0.74.0: sem achar nada, a mesma frase em toda busca, com o Limpar ao lado
+// Lado, o que vai na mesma linha, à direita do campo. Sem achar nada, a mesma frase em toda busca, com o Limpar ao lado
 export const campoBusca = (k, ph, lado = '') => {
   const campo = `<div class="busca-rapida"><span class="br-ic" aria-hidden="true">${ic('search', 'ic-s')}</span>
       <input id="bq-${k}" class="inp" type="search" autocomplete="off" enterkeyhint="search" data-bq-campo="${k}" placeholder="Procurar" aria-label="${ph}" value="${esc(bq(k))}">${k === 'mem' ? '' : '<kbd aria-hidden="true">/</kbd>'}

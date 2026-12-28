@@ -7,4 +7,4 @@ No fim {{telas_ordem}}, **Ordem dos cartões** abre a lista dos cartões daquela
 <!-- only: resolvia, cronologia -->
 - No **Agora**, cada pessoa tem a sua ordem e os seus escondidos, pelo login do Home Assistant.
 <!-- end -->
-- Nos **Gráficos** e no **Relatório**, vale para a casa toda, no celular e no computador. O **Resumo** e o PDF seguem a tela.
+- Nos **Gráficos** e no **Relatório**, vale para todos, no celular e no computador. O **Resumo** e o PDF seguem a tela.

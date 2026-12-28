@@ -1,5 +1,5 @@
 /* O custo da IA e a área do toque. */
-/* 1.152.0 (CorrerIA), 1.184.0 (GerencIA), 1.206.0 (InventarIA): a dobra Onde ver o consumo e o saldo, com o título como o dos Últimos pedidos */
+/* a dobra Onde ver o consumo e o saldo, com o título como o dos Últimos pedidos */
 .uso-onde { margin: 10px 0 0; }
 .uso-onde .uso-nota:first-of-type { margin-top: 4px; }
 
@@ -46,7 +46,7 @@ body p.muted.env-dica { margin: 6px 0 0; font-size: 14px; }
   .mh-row > .eyebrow { padding-block: 9px; margin-block: -9px; } /* a linha do nome do app esconde o que passa dela: o respiro deixa a área do toque inteira */
 }
 
-/* IN-R05: a janela Imprimir etiqueta: a medida embaixo do nome do tamanho, as quatro quantidades numa linha e o endereço que o QR Code abre */
+/* a janela Imprimir etiqueta: a medida embaixo do nome do tamanho, as quatro quantidades numa linha e o endereço que o QR Code abre */
 .chip.etq-tam > span { display: grid; gap: 2px; }
 .chip.etq-tam small { font-size: 13px; font-weight: 400; color: var(--muted); }
 .chip.etq-tam:has(input:checked) small { color: inherit; }

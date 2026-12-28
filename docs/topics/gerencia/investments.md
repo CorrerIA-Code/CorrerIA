@@ -1,5 +1,7 @@
 ## Investimentos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/invest.png" width="260" alt="Os investimentos"></p>
+
 A aba **Invest** tem o **Procurar**, o **Filtros** (**De quem**: Todos, Meus ou De terceiros; **Banco**; **Ocultar bens e imóveis**; **Descontar IR**) e as seções:
 
 - **Carteira**: a lista. **Agrupar por**: **Banco**, **De quem**, **Vencimento** ou **Nenhum**.
@@ -41,7 +43,7 @@ Um aporte é uma conta a pagar: o compromisso de aplicar. Em **Adicionar › Apo
 
 ### Reserva
 
-Em **Invest › Reserva**, quantos meses a casa vive com o que dá para sacar na hora, se a renda parar. Aparece quando há um investimento seu e os gastos de um mês inteiro.
+Em **Invest › Reserva**, quantos meses você vive com o que dá para sacar na hora, se a renda parar. Aparece quando há um investimento seu e os gastos de um mês inteiro.
 
 - **O que conta**: os seus investimentos com liquidez diária. Ações, ouro, bens e o que é de outra pessoa ficam de fora.
 - **Gasto por mês**: o do meio dos últimos 6 meses fechados, com o que vence de vez em quando dividido pelos meses. Os aportes não contam.

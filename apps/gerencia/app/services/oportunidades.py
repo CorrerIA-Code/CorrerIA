@@ -417,8 +417,8 @@ def paginas_dos_bancos(d):
 
 
 def migrar_paginas(d, antigas):
-    """As páginas que a pessoa tinha posto à mão (antes da 1.46.0) vão para o banco do mesmo endereço, se ele não tiver
-    uma página e a pronta não for a mesma: bancocoral.com.br vai para o Banco Coral."""
+    """As páginas que a pessoa tinha posto à mão (antes) vão para o banco do mesmo endereço, se ele não tiver
+     uma página e a pronta não for a mesma: bancocoral.com.br vai para o Banco Coral."""
     for url in (antigas if isinstance(antigas, list) else []):
         url = limpar_url(url)
         if not url:

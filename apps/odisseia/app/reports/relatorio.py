@@ -28,7 +28,7 @@ QUEM_UM = {"serie": "Quem vê as séries", "filme": "Quem vê os filmes", "jogo"
 COR_PESSOA = ["azul", "rosa", "verde", "laranja", "lilas", "turquesa", "ouro", "coral", "menta", "indigo", "vermelho"]  # pela ordem da casa
 UNIDADE = {"serie": ["série", "séries"], "filme": ["filme", "filmes"], "jogo": ["jogo", "jogos"], "livro": ["livro", "livros"]}
 ORDEM = list(R.TIPOS)  # a ordem dos tipos da tela (filmes, séries, jogos e livros, a mesma em todas)
-# a cor de cada categoria no PDF: a da paleta da família que se lê no branco (o ink do PALETA do app.js)
+# a cor de cada categoria no PDF: a da paleta da família que se lê no branco (o ink do PALETA do palette.js)
 CORES = {"vermelho": "#C42A1F", "coral": "#B23909", "laranja": "#A34A07", "ouro": "#8A6100", "verde": "#3F7A17", "menta": "#0E7A57",
          "turquesa": "#0B7285", "azul": "#0B67A8", "indigo": "#3D4BC2", "lilas": "#6D3FD6", "rosa": "#BE185D", "grafite": "#4E5560"}
 
@@ -68,7 +68,7 @@ def limites(periodo, hoje, de="", ate=""):
 
 
 def datas_texto(de, ate, hoje):
-    """O Outro pelo nome das datas, como na tela (o datasTexto do app.js): «1 a 15 de dez», «23 dez a 5 jan»; um dia só,
+    """O Outro pelo nome das datas, como na tela (o datasTexto do charts.js): «1 a 15 de dez», «23 dez a 5 jan»; um dia só,
     «15 de dez»; com o ano quando não é o de agora."""
     a, b = date.fromisoformat(de), date.fromisoformat(ate)
     ano = lambda x, antes: "" if x.year == hoje.year else f"{antes}{x.year}"  # noqa: E731
@@ -213,7 +213,7 @@ def mes_a_mes(k, icone, titulo, por_mes, meses, unidade, ainda_txt, abertos):
 
 def cores_pessoas(pessoas):
     """{id: a cor}: a da pessoa na CronologIA (a mesma da bolinha dela na lista) ou, sem ela, a da ordem da casa entre
-    as que ninguém de lá tem (a conta do corPessoa do app.js)."""
+    as que ninguém de lá tem (a conta do corPessoa do format.js)."""
     usadas = {p["cor"] for p in pessoas if p.get("cor") in CORES}
     livres = [c for c in COR_PESSOA if c not in usadas] or COR_PESSOA
     sem = [p["id"] for p in pessoas if p.get("cor") not in CORES]
@@ -235,7 +235,7 @@ def fila(base, meses, corta=None, vazio=AINDA_FILA):
         if v[:7] in sai and _cabe(v, corta):
             sai[v[:7]] += 1
     e, s = sum(ent.values()), sum(sai.values())
-    if not e and not s:  # Sem nada no período, a frase de quando aparece (antes, o gráfico sumia)
+    if not e and not s:  # Sem nada no período, a frase de quando aparece
         return ainda("fila", "calendar-days", FILA, vazio)
     dif = e - s
     frase = f"{plural(e, 'entrou', 'entraram')} e {plural(s, 'foi concluído', 'foram concluídos')}: " + (
@@ -603,7 +603,7 @@ def altura(g, iw=203.5):
 
 
 def ordenar_cartoes(ids, salvo):
-    """Os cartões na ordem guardada, como o ordenarCartoes do app.js: um que ela não tem entra no lugar de sempre."""
+    """Os cartões na ordem guardada, como o ordenarCartoes do charts.js: um que ela não tem entra no lugar de sempre."""
     pos = {k: i for i, k in enumerate(salvo)}
     out = sorted((k for k in ids if k in pos), key=pos.get)
     for i, k in enumerate(ids):

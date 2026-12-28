@@ -38,8 +38,8 @@
 /* o foco do teclado nas janelas */
 .folha:focus { outline: none; }
 
-/* PADROES.md: o Abrir tudo e o Fechar tudo (o dobrartudo.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
-/* PADROES.md: sem a busca ao lado, o Abrir tudo e o Fechar tudo no fim de uma linha fina; escondido o botão, a linha some junto */
+/* o Abrir tudo e o Fechar tudo (o dobrartudo.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
+/* sem a busca ao lado, o Abrir tudo e o Fechar tudo no fim de uma linha fina; escondido o botão, a linha some junto */
 .dobrar-linha { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
 .dobrar-linha::before { content: ""; flex: 1; height: 1px; background: var(--line); }
 .dobrar-linha:has(> .dobrar-tudo[hidden]) { display: none; }
@@ -50,7 +50,7 @@
 @media (max-width: 420px) { .folha-cab > .dobrar-tudo.dt-cab .dt-l { display: none; } }
 .dobrar-tudo { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 2px; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .dobrar-tudo[hidden] { display: none; }
-/* PADROES.md: o Abrir tudo e o Fechar tudo na linha da busca, à direita */
+/* o Abrir tudo e o Fechar tudo na linha da busca, à direita */
 .busca-linha { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
 .busca-linha > .busca-rapida { flex: 1; min-width: 0; margin: 0; }
 .busca-linha > .dobrar-tudo { flex: none; }
@@ -75,8 +75,8 @@
 html:not([data-foco="teclado"]) :focus-visible,
 html:not([data-foco="teclado"]) :has(> input:focus-visible) { outline: none !important; }
 
-/* 0.31.0 (o contrato «Adicionar pelo CorrerIA»): com ?novo=<tipo>&janela=1, a página é a janela do + (o CorrerIA põe a
-   moldura): sem a barra lateral, a tela de trás, a barra de baixo e o véu; o fundo é o do cartão, e a janela ocupa tudo */
+/* com ?novo=<tipo>&janela=1, a página é a janela do + (o CorrerIA põe a moldura): sem a barra lateral, a tela de trás, a barra de baixo
+   e o véu; o fundo é o do cartão, e a janela ocupa tudo */
 html.janela, html.janela body { background: var(--card); }
 html.janela #lado, html.janela #app, html.janela #nav, html.janela #janela .veu { display: none; }
 html.janela #janela .folha { inset: 0; width: auto; height: auto; max-width: none; max-height: none; margin: 0; transform: none; border-radius: 0; box-shadow: none; animation: none; }

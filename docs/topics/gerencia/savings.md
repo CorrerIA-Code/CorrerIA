@@ -27,7 +27,7 @@ Com a IA ligada, as Oportunidades começam pelas assinaturas com preço promocio
 
 O app confere no **Horário** e **a cada** quantos dias você escolher em **Mais › Configurações › Opções › Oportunidades**, ou no **Conferir agora**.
 
-- **Nos seus aparelhos**: com o InventarIA, ficam só as que funcionam na TV, no videogame ou no celular da casa.
+- **Nos seus aparelhos**: com o InventarIA, ficam só as que funcionam na TV, no videogame ou no celular.
 - Vale o preço em reais por tempo limitado e mais barato que o de sempre, escrito na página. O app abre a página oficial; quando ela não mostra o preço, a IA **Para pesquisar na internet** procura, de 3 em 3 dias, e a linha diz **pela busca da IA** e onde foi visto.
 - **Promoções de parceiros**: as mesmas regras, em lojas, bancos e operadoras. O plano anual só entra com o desconto escrito na página.
 - Cada promoção diz por quantos meses, para quem vale e até quando, e quanto você paga hoje. **Sem como conferir** mostra as que não deram, com o motivo.

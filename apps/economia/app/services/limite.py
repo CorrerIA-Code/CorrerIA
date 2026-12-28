@@ -1,7 +1,7 @@
-"""O Limite por mês da categoria do mercado, que o GerencIA 1.216.0 responde.
+"""O Limite por mês da categoria do mercado, que o GerencIA responde.
 
-limpa(resposta): as categorias com limite, só o nome, o gasto do mês e o limite; escolhe(limites, nome): a que a pessoa escolheu nas Opções ou, sem
-escolha, a que tem nome de mercado; texto(lim, ate): a frase do Roteiro pelo CorrerIA."""
+limpa(resposta): as categorias com limite, só o nome, o gasto do mês e o limite; escolhe(limites, nome): a que a pessoa escolheu nas
+Opções ou, sem escolha, a que tem nome de mercado; texto(lim, ate): a frase do Roteiro pelo CorrerIA."""
 import re
 import unicodedata
 

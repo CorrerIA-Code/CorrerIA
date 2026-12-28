@@ -19,12 +19,12 @@ import state
 from assistant import schema
 from shared import ligacao
 
-# ---------- Compras no EconomIA: o InventarIA mostra, na ficha de um consumível, as compras dele daqui ----------
-# Só com Mais › Configurações › Opções › Reposição ligada para quem pede: o arquivo share/economia/integracao.json leva o
-# endereço e uma chave própria (nenhum dado da casa), e a rota /api/integracao/compras responde pelo nome do consumível: se
-# está na lista, as datas de compra e a Reposição dele. 1.151.0: também o CronologIA, para o remédio que está acabando ir para a
-# lista. Quem pede vem no X-App, e cada um só vale com a chave dele ligada; o `compras_de` do arquivo diz quem pode.
-# 1.154.0: e o MemorIA, para os ingredientes de uma folha irem para a lista. Cada um: a chave do `repor` e onde ela fica nas Opções.
+# ---------- Compras no EconomIA: o InventarIA mostra, na ficha de um consumível, as compras dele daqui ---------- Só com Mais ›
+# Configurações › Opções › Reposição ligada para quem pede: o arquivo share/economia/integracao.json leva o endereço e uma chave própria
+# (nenhum dado da casa), e a rota /api/integracao/compras responde pelo nome do consumível: se está na lista, as datas de compra e a
+# Reposição dele. Também o CronologIA, para o remédio que está acabando ir para a lista. Quem pede vem no X-App, e cada um só vale com a
+# chave dele ligada; o `compras_de` do arquivo diz quem pode. E o MemorIA, para os ingredientes de uma folha irem para a lista. Cada um: a
+# chave do `repor` e onde ela fica nas Opções.
 COMPRAS_APPS = {"InventarIA": ("inventario", "Reposição › Consumíveis do InventarIA"), "CronologIA": ("cronologia", "Reposição › Remédios do CronologIA"),
                 "MemorIA": ("memoria", "Lista de compras › Receitas do MemorIA")}
 INTEGRACAO_VISTO = {"de": None, "sair": False}  # quem o último integracao.json gravado deixa pedir
@@ -36,7 +36,7 @@ def compras_ligadas(cfg):
 
 
 def compras_quem(headers):
-    """Quem pede, pelo X-App; sem ele, o InventarIA (como antes da 1.151.0). None: um app que não pede compras."""
+    """Quem pede, pelo X-App; sem ele, o InventarIA (como antes). None: um app que não pede compras."""
     quem = text.norm(headers.get("X-App") or "InventarIA").replace(" ", "")
     return next((app for app, (chave, _) in COMPRAS_APPS.items() if quem in (text.norm(app), chave)), None)
 
@@ -199,11 +199,11 @@ def _compras_achar(nome, cfg, app=""):
 
 
 def compras_de(nome, cfg=None, app="InventarIA"):
-    """O que o EconomIA sabe de um consumível do InventarIA ou de um remédio do CronologIA, pelo nome (o igual ou, 1.48.0, o
-    parecido; `item` diz qual achou): se está na lista, as datas de compra (da lista ou do histórico; as 5 últimas, a mais nova
-    primeiro) e a Reposição dele. Com as listas prontas ligadas e mais de uma, `listas` leva os nomes, para o Pôr na lista perguntar.
-    O que já foi comprado nesta rodada das listas dele não está mais na lista: antes, o InventarIA dizia «na lista» e tirava
-    o consumível acabado do número do Agora."""
+    """O que o EconomIA sabe de um consumível do InventarIA ou de um remédio do CronologIA, pelo nome (o igual ou o
+     parecido; `item` diz qual achou): se está na lista, as datas de compra (da lista ou do histórico; as 5 últimas, a mais nova
+     primeiro) e a Reposição dele. Com as listas prontas ligadas e mais de uma, `listas` leva os nomes, para o Pôr na lista perguntar.
+     O que já foi comprado nesta rodada das listas dele não está mais na lista: antes, o InventarIA dizia «na lista» e tirava
+     o consumível acabado do número do Agora."""
     cfg = config.ler_config() if cfg is None else cfg
     na, h, r = _compras_achar(nome, cfg, app)
     de = na if isinstance(na, dict) else (h if na is None else None)

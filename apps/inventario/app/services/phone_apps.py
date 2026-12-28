@@ -268,7 +268,7 @@ def celular_nome(s: dict) -> str:
 
 
 def app_name(pkg: str, apps: dict | None = None, tri: dict | None = None, nomes: dict | None = None) -> str:
-    """O nome do app: o que a pessoa deu (Renomear, 1.66.0), o que a IA deu, o que o sensor mandou ou o fim do pacote."""
+    """O nome do app: o que a pessoa deu (Renomear), o que a IA deu, o que o sensor mandou ou o fim do pacote."""
     t = (tri or {}).get(pkg) or {}
     a = (apps or {}).get(pkg) or {}
     return str((nomes or {}).get(pkg) or "") or t.get("nome") or a.get("nome") or pkg.rsplit(".", 1)[-1]

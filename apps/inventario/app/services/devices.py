@@ -17,9 +17,9 @@ from services import enabled
 import settings
 from shared import sem_ids
 
-# ---- IN-N01 e IN-N02: os aparelhos do Home Assistant (aparelhos.py), só com a chave Usar aparelhos do Home Assistant. A
-# janela das Configurações lê de novo; o Agora e a ferramenta pilhas, o que foi lido há menos de APARELHOS_VALE segundos. Cada
-# comando do WebSocket é uma conexão: os três registros, juntos, em linhas separadas
+# ---- os aparelhos do Home Assistant (aparelhos.py), só com a chave Usar aparelhos do Home Assistant. A janela das Configurações lê de
+# novo; o Agora e a ferramenta pilhas, o que foi lido há menos de APARELHOS_VALE segundos. Cada comando do WebSocket é uma conexão: os três
+# registros, juntos, em linhas separadas
 APARELHOS_VALE = 120
 _aparelhos = {"em": None, "v": [], "luz": []}
 _APARELHOS_LOCK = threading.Lock()
@@ -70,7 +70,7 @@ def pilhas_de_comprar() -> list:
     return list({c["id"]: c for c in com if c}.values())
 
 
-# ---- IN-V02: O que ele usa (pecas.py): as peças de um item da casa, com o código e de quanto em quanto tempo se troca
+# ---- O que ele usa (pecas.py): as peças de um item da casa, com o código e de quanto em quanto tempo se troca
 def pecas_on() -> bool:
     return store.STORE.settings.get("pecas") is True and enabled.itens_enabled()
 
@@ -102,8 +102,8 @@ def pilhas_fracas() -> list:
             for n, _nome, iid, p in sorted(com, key=lambda x: (x[0], text.fold(x[1]))) if aparelhos.compra_de(p)]
 
 
-# ---- IN-S02: quanto cada item gasta de luz (luz.py), só com a chave Gasto de luz. As estatísticas dos últimos 30 dias
-# inteiros mudam uma vez por dia: valem LUZ_VALE segundos, ou até um item ganhar ou perder um medidor
+# ---- quanto cada item gasta de luz (luz.py), só com a chave Gasto de luz. As estatísticas dos últimos 30 dias inteiros mudam uma vez por
+# dia: valem LUZ_VALE segundos, ou até um item ganhar ou perder um medidor
 LUZ_VALE = 3600
 _luz = {"em": None, "de": None, "r": {}}
 _LUZ_LOCK = threading.Lock()

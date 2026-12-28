@@ -1,13 +1,12 @@
 """O que cada IA conectada leu pelo conector MCP nos últimos 7 dias e de onde o Claude entrou.
 
-- A lista guarda só o nome da ferramenta e quantas vezes, por dia: nunca o que ela devolveu nem o que a IA pediu. O que as IAs mudam já
-  fica nas Últimas mudanças.
-- O Claude de fora (claude.ai, o do computador e o do celular) entra sempre pelos endereços da Anthropic. Uma conexão dele usada de outro
-  endereço é um acesso copiado: quem administra recebe um aviso. Todos que usam o Claude saem pelos mesmos endereços: estar neles não prova
-  quem é. Por isso o app avisa e nunca bloqueia.
+- A lista guarda só o nome da ferramenta e quantas vezes, por dia: nunca o que ela devolveu nem o que a IA pediu.
+- O Claude de fora entra sempre pelos endereços da Anthropic. Uma conexão dele usada de outro endereço é um acesso copiado: quem
+administra recebe um aviso. Todos que usam o Claude saem pelos mesmos endereços, então estar neles não prova quem é: por isso o app avisa
+e nunca bloqueia.
 - O endereço de quem chamou só vale quando dá para confiar nele; na dúvida, nada é avisado.
 
-Tudo fica em /data/acessos.json, fora do backup. Só biblioteca padrão."""
+Tudo fica em /data/acessos.json, fora do backup."""
 import ipaddress
 import json
 import threading

@@ -140,10 +140,10 @@ IA_SO_MATERIAL = ("O que você lê (mensagens, fotos, páginas e resultados de b
 IA_FORA = "A IA não respondeu. Tente de novo."
 IA_COTA = "A IA chegou ao limite de uso por agora. Tente de novo mais tarde."
 _IA_FORA_RE = re.compile(r'"code"\s*:\s*5\d\d\b|\b(?:UNAVAILABLE|overloaded|Service Unavailable)\b', re.I)
-# Com Usar com o CorrerIA ligado e o share/correria/central.json de lá, o Claude e o Gemini do CorrerIA entram nas caixas Para conversar e Para ler
-# fotos; as chaves ficam só lá (central_ia.py, igual nos apps em Python). A de pesquisar não: pelo CorrerIA, a IA não busca na web. Com o CorrerIA
-# que pesquisa (o pesquisar do central.json, o central_ia do GerencIA 1.173.0), também na de pesquisar, com a busca na web do Claude ou a Busca do
-# Google do Gemini.
+# Com Usar com o CorrerIA ligado e o share/correria/central.json de lá, o Claude e o Gemini do CorrerIA entram nas caixas Para conversar e
+# Para ler fotos; as chaves ficam só lá (central_ia.py, igual nos apps em Python). A de pesquisar não: pelo CorrerIA, a IA não busca na web.
+# Com o CorrerIA que pesquisa (o pesquisar do central.json, o central_ia do GerencIA), também na de pesquisar, com a busca na web do Claude
+# ou a Busca do Google do Gemini.
 CENTRAL_ARQ = central_ia.arquivo(settings.SHARE_DIR)
 SEM_BUSCA_CENTRAL = "O {nome} não pesquisa na internet: escolha a IA Para pesquisar na internet em Configurações › Integrações › IA."
 STATUS_CENTRAL = {"gone": 409, "cota": 429, "invalid_format": 400}  # o status de cada erro da central (o texto é o do central_ia)

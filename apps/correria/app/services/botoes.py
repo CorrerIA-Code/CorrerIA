@@ -1,11 +1,12 @@
-"""Os botões dos avisos no celular que esperam a resposta por horas ou dias (o «Pôr na agenda?» dos e-mails). Segue as travas
-do aprovar.py, que só guarda na memória o que vale por 5 minutos; aqui o botão continua valendo depois de o app reiniciar:
+"""Os botões dos avisos no celular que esperam a resposta por horas ou dias (o «Pôr na agenda?» dos e-mails). São as travas do aprovar.py,
+mas o botão continua valendo depois de o app reiniciar:
+
 - cada botão tem um segredo (128 bits), diferente em cada celular, que só existe no aviso e em /data/botoes.json (fora do backup);
 - só vale o toque do login da pessoa daquele celular (o context.user_id, que o Home Assistant põe);
 - uma resposta por aviso: o primeiro toque que vale desliga os outros botões dele, em todos os celulares; o vencido não faz nada.
 
-Quem usa registra em fazer[assunto] a função(dado, qual botão, a pessoa) e pede os botões com novos. A escuta do Home Assistant só fica aberta
-enquanto há um botão que vale. Só biblioteca padrão."""
+Quem usa registra em fazer[assunto] a função(dado, qual botão, a pessoa) e pede os botões com novos. A escuta do Home Assistant só fica
+aberta enquanto há um botão que vale."""
 import json
 import re
 import secrets

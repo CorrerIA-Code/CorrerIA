@@ -2,11 +2,15 @@
 
 # EconomIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/icon.png" width="96" alt=""></p>
+
 A sua lista de compras com o melhor preço nas farmácias, mercados e pet shops perto de casa e na internet, com cupons, ofertas e um roteiro de onde comprar. Funciona com o Home Assistant ou sem ele.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/inicio.png" width="260" alt="O Agora"></p>
 
 ## Primeiros passos
 
-1. Abra o **EconomIA**. Na casa nova, o **Agora** mostra **Vamos começar**, com o primeiro passo em destaque.
+1. Abra o **EconomIA**. No começo, o **Agora** mostra **Vamos começar**, com o primeiro passo em destaque.
 2. Em **Mais › Configurações › Casa**, preencha o CEP e a distância (1, 2, 5 km ou **Outro**, até 30) e toque em **Encontrar lojas**. O app acha as lojas perto de casa pelo mapa e testa de onde sai o preço de cada uma. Preencha também quem mora na casa, quantos pets, as restrições, os interesses e os dias em que você compra.
 3. No **Agora**, toque no **+** e adicione o que você compra sempre.
 4. Toque em **Buscar ofertas**. A busca leva alguns minutos, e você pode continuar usando o app.
@@ -24,6 +28,8 @@ O **número vermelho** do Agora conta o que está no **Para repor** e no **Acaba
 Com a tela de 1000 pixels ou mais, as abas viram uma **barra lateral**, com a Reposição, os Gráficos e o Relatório. No alto ficam **Falar**, **Buscar ofertas** e **Adicionar**. No celular e no tablet nada muda.
 
 ## A lista de compras
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/lista.png" width="260" alt="A lista"></p>
 
 O **+** abre a janela **Novo item**. Escreva o **Item** e toque em **Adicionar**, ou em **Adicionar e abrir outro**. Embaixo ficam os outros jeitos: **Escolher fotos**, **Colar mensagem**, **Falar**, **Histórico** e **Código de barras**.
 
@@ -50,7 +56,7 @@ O aparelho lembra:
 
 No **+**, em **Escolher fotos**, até 8: um print de conversa, uma lista à mão ou a embalagem que acabou. Toque em **Digitalizar com IA**, confira e adicione. Se a lista veio em texto, use **Colar mensagem**. A IA precisa aceitar imagens. A foto é apagada depois da leitura.
 
-**A lista da escola**: o que a casa já tem vem desmarcado (com o **Já tem em casa** ligado). O material de uso coletivo vem com «A escola não pode pedir», como papel higiênico, álcool, material de limpeza, copos descartáveis, cartucho e toner (Lei 12.886/2013; os exemplos são os do Procon).
+**A lista da escola**: o que você já tem vem desmarcado (com o **Já tem em casa** ligado). O material de uso coletivo vem com «A escola não pode pedir», como papel higiênico, álcool, material de limpeza, copos descartáveis, cartucho e toner (Lei 12.886/2013; os exemplos são os do Procon).
 
 ### Código de barras
 
@@ -91,7 +97,7 @@ Ligue em **Mais › Configurações › Opções › Lista de compras** (desliga
 
 ### Alergias da família
 
-Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O item que alguém da casa não pode comer ganha um aviso. O que cada pessoa não pode comer fica no CronologIA, na janela dela, em Família.
+Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O item que alguém não pode comer ganha um aviso. O que cada pessoa não pode comer fica no CronologIA, na janela dela, em Família.
 
 - Em vermelho, «Tem leite: Davi não pode»: o nome já diz, ou o produto do código de barras tem o alimento no [Open Food Facts](https://world.openfoodfacts.org).
 - «Pode ter traços de amendoim»: é o que a embalagem declara.
@@ -234,6 +240,8 @@ Escreva como na embalagem: tipo, marca e tamanho. O tipo e a marca precisam esta
 
 ## Roteiro de compras
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/roteiro.png" width="260" alt="O roteiro"></p>
+
 Na aba **Roteiro**, em **Preparação**, diga em até quantas lojas você topa parar (1 a 4) e se é a lista toda ou só o que está acabando. O app testa as combinações e mostra:
 
 - o total e a economia sobre o preço médio, sem o que já foi comprado hoje;
@@ -260,6 +268,8 @@ Ligue **Limite do mercado** em **Mais › Configurações › Opções › Lista
 Contam os itens das paradas em mercado e os do online que não são de farmácia nem de pet shop. Se passa do limite, **Deixar para depois** mostra primeiro o que dura mais: marque e toque em **Tirar da lista**. A compra entra na conta quando o gasto for lançado no GerencIA.
 
 ## Lojas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas.png" width="260" alt="As ofertas"></p>
 
 Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **Online**. Cada loja mostra o horário, o endereço, os links, de onde vem o preço (**Como foi testado**) e as **Ações**. **Só sem fonte de preço**, no Filtros, mostra as que faltam.
 
@@ -381,7 +391,7 @@ Em **Mais › Gráficos**. Cada um responde uma pergunta, com uma frase em verde
 - **Pago acima do menor preço**: as compras dos últimos 12 meses que saíram no menor preço do dia (até 2% acima) e as outras, quanto você pagou a mais e em quais itens.
 - **Economia de verdade**: o que você pagou contra a média das lojas no mesmo dia, na mesma unidade.
 - **Gasto por mês e por loja**: as 3 lojas onde você mais gasta e as **Outras**, contra a média dos 3 meses antes.
-- **A inflação da sua casa**: o preço dos mesmos itens no último ano e o que mais puxou. O que a casa compra mais pesa mais. Aparece com 3 itens com preço em 2 meses.
+- **A inflação da sua casa**: o preço dos mesmos itens no último ano e o que mais puxou. O que você compra mais pesa mais. Aparece com 3 itens com preço em 2 meses.
 - **Reposição: real × planejada**: os itens com 2 compras ou mais. O que acaba antes fica em vermelho: diminua o intervalo.
 - **Combustível** (com os **Postos**): a gasolina e o etanol na sua cidade. O etanol compensa até 70% da gasolina.
 
@@ -397,7 +407,7 @@ No fim dos Gráficos e do Relatório, **Ordem dos cartões** abre a lista dos ca
 
 - Um cartão sem nada para mostrar, ou de uma opção desligada, não aparece e guarda o lugar.
 - Cada tela tem a sua ordem: mudar uma não muda a outra.
-- Nos **Gráficos** e no **Relatório**, vale para a casa toda, no celular e no computador. O **Resumo** e o PDF seguem a tela.
+- Nos **Gráficos** e no **Relatório**, vale para todos, no celular e no computador. O **Resumo** e o PDF seguem a tela.
 
 ## Falar
 
@@ -460,7 +470,7 @@ As que você muda valem para todas as telas.
 
 ### «Como faço para…?»
 
-Na Conversa, pergunte como se faz ou onde fica uma coisa do EconomIA, do seu jeito: «como faço para guardar um cupom?», «onde ligo as listas prontas?», «dá para falar em vez de escrever?». A resposta vem curta, tirada deste manual e do que está ligado na sua casa.
+Na Conversa, pergunte como se faz ou onde fica uma coisa do EconomIA, do seu jeito: «como faço para guardar um cupom?», «onde ligo as listas prontas?», «dá para falar em vez de escrever?». A resposta vem curta, tirada deste manual e do que está ligado.
 Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um contorno; nada é ligado sozinho.
 Se o manual não fala do assunto, a resposta diz que não achou.
 
@@ -516,7 +526,7 @@ Para a **busca na web** da IA de pesquisar:
 
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
-- É **uma memória só, da casa, para todos os apps**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
+- É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
 - São até 60 frases de 240 letras. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
 - Ela funciona com um app só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
@@ -541,7 +551,7 @@ Para gastar menos do limite, desligue em **Mais › Configurações › Opções
 
 ## CorrerIA
 
-O **CorrerIA** junta os apps da casa na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o EconomIA sem abrir o EconomIA: «onde o café está mais barato?», «põe leite na lista», «comprei o arroz, deu 30 reais».
+O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o EconomIA sem abrir o EconomIA: «onde o café está mais barato?», «põe leite na lista», «comprei o arroz, deu 30 reais».
 
 1. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**. Começa desligado e não depende do **Usar IA**: quem pensa é a IA do CorrerIA ou a IA conectada a ele.
 2. No app CorrerIA, conecte o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o EconomIA sozinho.
@@ -568,7 +578,7 @@ Os preços são os da última busca. O preço de um site com menos de 6 meses ve
 
 ### Adicionar pelo CorrerIA
 
-No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os apps da casa. No EconomIA, ele cria um **item** da lista de compras ou uma **reposição**. A janela que abre é a do próprio EconomIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
+No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os outros módulos. No EconomIA, ele cria um **item** da lista de compras ou uma **reposição**. A janela que abre é a do próprio EconomIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
 
 O CorrerIA aprende o endereço dessa janela quando você abre o EconomIA uma vez. Antes disso, ele leva você ao EconomIA, já com a janela aberta.
 
@@ -653,11 +663,11 @@ As chaves das Integrações não vão junto.
 
 O backup leva a lista, o perfil, os ajustes e a última busca. As chaves das integrações ficam de fora.
 
-Uma casa sem nada preenchido não ganha backup sozinho.
+Quem não preencheu nada não ganha backup sozinho.
 
 ### Importar
 
-Escolha o `.json` ou a planilha (Excel) do Exportar. O `.json` traz tudo de volta: itens repetidos não duplicam, as datas de compra novas entram, e o perfil só entra numa casa que ainda não tem um. Para levar também os ajustes e os preços, use o **Backup**.
+Escolha o `.json` ou a planilha (Excel) do Exportar. O `.json` traz tudo de volta: itens repetidos não duplicam, as datas de compra novas entram, e o perfil só entra para quem ainda não tem um. Para levar também os ajustes e os preços, use o **Backup**.
 
 ### Versões anteriores
 
@@ -668,7 +678,7 @@ Antes de limpar a lista, o app também guarda uma cópia.
 
 Se faltar luz no meio de uma gravação ou o cartão de memória der defeito, o arquivo dos dados pode estragar. O app guarda uma cópia dele ao lado, que nunca apaga, e volta sozinho ao que há de mais novo que abre: uma versão anterior ou a cópia do dia.
 
-Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para a casa toda. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
+Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para todos. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
 
 ### O banco de dados
 
@@ -677,7 +687,7 @@ Tudo fica num banco SQLite, o `/data/economia.db`, que entra no backup do Home A
 - **A cópia do dia**: uma vez por dia, o app guarda uma cópia do banco ao lado (`/data/economia-copia.db`). Se o banco estragar, o que não abrir volta dela.
 - **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no app.
   - As visões: `v_lista`, `v_compras`, `v_historico`, `v_reposicao`, `v_cupons`, `v_precos_das_lojas`, `v_ofertas`, `v_precos_por_dia`, `v_pagos`, `v_gastos` e `v_uso_ia`.
-- **Os arquivos de antes do banco**: numa casa que já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
+- **Os arquivos de antes do banco**: em quem já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
 - **Voltar a uma versão do app sem o banco**: antes, toque em **Criar backup**. Na versão antiga, abra **Ver backups** e toque em **Restaurar**. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.
 
 ### Começar do zero
@@ -690,13 +700,13 @@ Tudo fica num banco SQLite, o `/data/economia.db`, que entra no backup do Home A
 
 ## Quem abre este app
 
-Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem da casa abre o EconomIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
+Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem abre o EconomIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
 
 - Quem administra sempre abre.
 - Quem não pode abrir vê só um aviso, sem nenhum dado. O app confere isso em cada pedido, e uma tela que estava aberta fecha na hora.
-- Sem ninguém liberado, o nome EconomIA fica no menu só para quem administra. Quando você libera alguém, ele aparece no menu da casa toda, e quem não pode vê o aviso ao tocar.
+- Sem ninguém liberado, o nome EconomIA fica no menu só para quem administra. Quando você libera alguém, ele aparece no menu de todos, e quem não pode vê o aviso ao tocar.
 - Os outros apps deixam de mostrar um caminho para o EconomIA a quem não pode abrir.
-- A escolha fica fora do backup, porque os logins são desta casa.
+- A escolha fica fora do backup, porque os logins são só daqui.
 
 ## Teclas, toques e janelas
 
@@ -751,7 +761,7 @@ Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos
 Em **Mais › Configurações › Aparência**:
 
 - **Tema**: vale só para o aparelho. **Sistema**, o de início, segue o claro ou escuro do Home Assistant (fora dele, o do aparelho) e troca na hora. **Claro** e **Escuro** ficam fixos. O fundo e os cartões são os do tema do Home Assistant, os mesmos em todos os apps.
-- **Cor do app**: vale para a casa toda, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
+- **Cor do app**: vale para todos, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
 - **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o app aberto, e é a mesma em todos os apps (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
 
 ## Atalho no celular

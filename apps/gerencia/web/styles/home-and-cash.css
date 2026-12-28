@@ -1,7 +1,7 @@
 /* O Início e o Caixa. */
 /* ---------- boas-vindas */
-/* 1.195.0 (o começo igual nos 8 apps): num cartão; os botões, um por linha no celular e dois no computador, e o primeiro sozinho na linha quando
-   sobra um. Os de uma tela vazia, numa linha, 280 px cada */
+/* num cartão; os botões, um por linha no celular e dois no computador, e o primeiro sozinho na linha quando sobra um. Os de uma tela
+   vazia, numa linha, 280 px cada */
 .comeco-acts > .btn { width: 100%; min-width: 0; margin: 0; }
 .comeco .rot h2 { margin: 0; font: inherit; }
 .comeco .link { margin-top: 10px; }

@@ -114,8 +114,8 @@ html[data-janela] dialog::backdrop { background: transparent; }
 .report { margin-top: 18px; }
 .report .rtotal { margin: 18px 0 0; }
 .rep-room { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
-/* IN-R43: o Relatório para o seguro. Um item embaixo do outro, com a foto, o valor e o que se sabe da compra; no fim, o total e as notas em imagem
-   (impressas, uma por página) */
+/* o Relatório para o seguro. Um item embaixo do outro, com a foto, o valor e o que se sabe da compra; no fim, o total e as notas em
+   imagem (impressas, uma por página) */
 .rep-esc { gap: 18px; margin: 4px 0 11px; }
 .rep-esc > .field { margin: 0; }
 .rep-esc > .rep-fil { padding: 0; }

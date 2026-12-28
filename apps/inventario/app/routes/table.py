@@ -186,7 +186,7 @@ ROUTES = [(m, re.compile(p), fn) for m, p, fn in [
     ("POST", r"/api/apagados/volta", data.r_apagados_volta),
     ("POST", r"/api/history/restore", data.r_history_restore),
     ("POST", r"/api/erase", data.r_erase),
-    ("GET", r"/api/ean/([0-9]{8,14})", family.r_ean),  # IN-R46: o produto de um código de barras lido na tela
+    ("GET", r"/api/ean/([0-9]{8,14})", family.r_ean),  # o produto de um código de barras lido na tela
     ("GET", r"/api/etiqueta", reports.r_etiqueta),  # IN-R05
     ("GET", r"/api/etiqueta\.pdf", reports.r_etiqueta_pdf),
 ]]

@@ -3,8 +3,8 @@ import { render } from "../core/render.js";
 import { S } from "../core/state.js";
 import { esc, guardada, guardar, ic } from "./icons.js";
 
-/* Na janela, cada campo fecha pelo título, como nos outros apps; fechado, o escolhido ao lado do título (sem nada, «Nenhum»). O nome do que se cria
-   não fecha, nem os campos de cada etapa de uma ronda (a etapa inteira é que fecha, 1.158.0). O aparelho lembra (pelo título). */
+/* Na janela, cada campo fecha pelo título, como nos outros apps; fechado, o escolhido ao lado do título (sem nada, «Nenhum»). O nome do
+   que se cria não fecha, nem os campos de cada etapa de uma ronda (a etapa inteira é que fecha). O aparelho lembra (pelo título). */
 export const rdAppsFechados = () => { try { return new Set(JSON.parse(guardada('correria-rd-apps') || '[]')); } catch { return new Set(); } };
 const camposFechados = () => { try { return new Set(JSON.parse(guardada('correria-campos') || '[]')); } catch { return new Set(); } };
 function valorCampo(c) {

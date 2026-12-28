@@ -203,7 +203,7 @@ def emails_estado(forcar=False):
 
 
 def emails_pendentes(d):
-    """Os e-mails e as fotos pelo WhatsApp que o Início mostra nos Avisos (emailsPendentes no app.js), para o CronologIA."""
+    """Os e-mails e as fotos pelo WhatsApp que o Início mostra nos Avisos (emailsPendentes no bill-emails.js), para o CronologIA."""
     aj, ia = d["ajustes"], usage.ia_ligada(d)
     vale = {"celular": aj.get("compras") is True, "banco": aj.get("openfinance") is True, "email": ia and aj.get("email") is True,
             "whatsapp": ia and (aj.get("email") is True or aj.get("correria") is True)}

@@ -5,7 +5,7 @@ Em **Mais › Gráficos**. Cada um responde uma pergunta, com uma frase em verde
 - **Pago acima do menor preço**: as compras dos últimos 12 meses que saíram no menor preço do dia (até 2% acima) e as outras, quanto você pagou a mais e em quais itens.
 - **Economia de verdade**: o que você pagou contra a média das lojas no mesmo dia, na mesma unidade.
 - **Gasto por mês e por loja**: as 3 lojas onde você mais gasta e as **Outras**, contra a média dos 3 meses antes.
-- **A inflação da sua casa**: o preço dos mesmos itens no último ano e o que mais puxou. O que a casa compra mais pesa mais. Aparece com 3 itens com preço em 2 meses.
+- **A inflação da sua casa**: o preço dos mesmos itens no último ano e o que mais puxou. O que você compra mais pesa mais. Aparece com 3 itens com preço em 2 meses.
 - **Reposição: real × planejada**: os itens com 2 compras ou mais. O que acaba antes fica em vermelho: diminua o intervalo.
 - **Combustível** (com os **Postos**): a gasolina e o etanol na sua cidade. O etanol compensa até 70% da gasolina.
 

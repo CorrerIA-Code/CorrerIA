@@ -37,9 +37,8 @@ function reportPdfHref(withPhotos, withItems = true, withCons = false) {
   return `api/relatorio.pdf?${repCores(q)}`;
 }
 
-/* IN-R43 (num roubo ou incêndio, a seguradora pede a lista com a foto, o valor e a nota): nos Filtros, o Tipo: o Completo, de sempre, e o Para o
-   seguro: só os itens da casa a partir de um valor, do mais caro para o mais barato, o total e, no fim, as notas anexadas em imagem (as que são PDF,
-   só o nome). O PDF é do seguro.py, com estas mesmas contas. */
+/* nos Filtros, o Tipo: o Completo, de sempre, e o Para o seguro: só os itens da casa a partir de um valor, do mais caro para o mais
+   barato, o total e, no fim, as notas anexadas em imagem (as que são PDF, só o nome). O PDF é do seguro.py, com estas mesmas contas. */
 export const SEG_MAX = 1e7;
 export const repSeguro = () => D.houseCount > 0 && LS.get("reportTipo", "") === "seguro";
 export const segMin = () => { const n = Math.round(+LS.get("reportMin", 500)); return n >= 1 && n <= SEG_MAX ? n : 500; };
@@ -129,7 +128,7 @@ export async function segBaixar(nome) {
   if (!baixarNoTopo(href, nome)) baixarAqui(document, href, nome);
   toast(falhas ? `Baixando o PDF… ${plural(falhas, "nota não abriu e vai só com o nome", "notas não abriram e vão só com o nome")}.` : "Baixando o PDF…");
 }
-// 1.139.0 / 1.165.0: Mostrar itens, Mostrar consumíveis e Mostrar fotos no padrão .switch (como Configurações)
+// Mostrar itens, Mostrar consumíveis e Mostrar fotos no padrão .switch (como Configurações)
 export const repItens = () => LS.get("reportItems", true);
 const repCons = () => LS.get("reportCons", false);
 export function viewReport() {

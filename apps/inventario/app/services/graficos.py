@@ -1,28 +1,25 @@
-"""(; «Gostei de todas as sugestões, faça
-todas»): as contas dos gráficos que levam a uma ação. As mesmas da tela Gráficos (o app.js espelha, conferido no
-e2e_graficos_acao), do relatório em PDF e da ferramenta indicadores do CorrerIA. Cada gráfico traz a frase que diz se a notícia é
-boa ou ruim (sinal: bom, ruim ou neutro).
+"""as contas dos gráficos que levam a uma ação. As mesmas da tela Gráficos (o app.js espelha, conferido no e2e_graficos_acao), do relatório
+em PDF e da ferramenta indicadores do CorrerIA. Cada gráfico traz a frase que diz se a notícia é boa ou ruim (sinal: bom, ruim ou
+neutro).
 
 - O que acaba e quando: os consumíveis pelo Dura até (os grupos do Vencimento).
 - Garantias vencendo: as que acabam nos próximos 90 dias, com o anexo do item, quando há.
 - Amados e odiados: os consumíveis marcados (também os arquivados e os marcados pelo EconomIA) e as marcas e os produtos; desde a
-  Só nos números do indicadores (o gráfico saiu da tela, do Relatório e do PDF).
+ Só nos números do indicadores (o gráfico saiu da tela, do Relatório e do PDF).
 - Valor dos bens daqui a um ano: o valor dos bens de 11 meses atrás a daqui a 12 meses, com o Valor de hoje (a taxa do GerencIA).
 
-Também o registro do log dos indicadores (/data/indicadores.json, gravado pelo server.py): um por mês, 36 meses, para o mensal do indicadores.
+Também o registro do log dos indicadores (/data/indicadores.json, gravado pelo server.py): um por mês, 36 meses, para o mensal do
+indicadores.
 
-No indicadores, as garantias que acabam
-em 30 dias (garantias_30_dias) e os consumíveis comprados este mês (consumo_mes, contra a média dos 3 meses de antes; o
-InventarIA não guarda o preço de um consumível desde a 1.82.0, então a conta é de quantos); o mensal dos 12 meses tira das
-datas dos itens o que tem data (DATADOS: a garantia de cada um e o dia do valor dos bens), e o log fica para o resto.
+No indicadores, as garantias que acabam em 30 dias (garantias_30_dias) e os consumíveis comprados este mês (consumo_mes, contra a média
+dos 3 meses de antes; o InventarIA não guarda o preço de um consumível desde a 1.82.0, então a conta é de quantos); o mensal dos 12 meses
+tira das datas dos itens o que tem data (DATADOS: a garantia de cada um e o dia do valor dos bens), e o log fica para o resto.
 
-Os itens da casa de R$ 1 mil ou mais (VALIOSO, pelo valor de hoje,
-como nos outros gráficos) sem foto ou, com os Anexos, sem nenhum anexo (a nota fiscal); no indicadores,
-valiosos_sem_foto_ou_nota.
+Os itens da casa de R$ 1 mil ou mais (VALIOSO, pelo valor de hoje, como nos outros gráficos) sem foto ou, com os Anexos, sem nenhum anexo
+(a nota fiscal); no indicadores, valiosos_sem_foto_ou_nota.
 
-(; do Amados × odiados: «popde tirar fora esse nos
-gráfricos e relatório»): os valiosos só pela foto (o id do indicadores passa a valiosos_sem_foto), e o Amados × odiados sai
-dos gráficos (GRAF_CARTOES), do PDF e do graficos: true."""
+(; do Amados × odiados: «popde tirar fora esse nos gráfricos e relatório»): os valiosos só pela foto (o id do indicadores passa a
+valiosos_sem_foto), e o Amados × odiados sai dos gráficos (GRAF_CARTOES), do PDF e do graficos: true."""
 from __future__ import annotations
 from shared import pdf_partes
 
@@ -57,7 +54,7 @@ def dm(d) -> str:
 
 
 def mes_mais(hoje, k) -> date:
-    """O mesmo dia, k meses depois (antes, com k negativo); o dia 31 num mês de 30 vira o 30."""
+    """O mesmo dia, k meses depois; o dia 31 num mês de 30 vira o 30."""
     y, m = divmod(hoje.month - 1 + k, 12)
     ano, mes = hoje.year + y, m + 1
     return date(ano, mes, min(hoje.day, calendar.monthrange(ano, mes)[1]))
@@ -74,7 +71,7 @@ def meses_antes(hoje, n=MENSAL - 1) -> list:
 
 
 def vence_grupo(fim, hoje) -> str:
-    from ai import ferramentas  # o grupo do Vencimento é o do buscar_itens (vence_grupo), o mesmo do venceGrupo do app.js
+    from ai import ferramentas  # o grupo do Vencimento é o do buscar_itens (vence_grupo), o mesmo do venceGrupo do constants.js
     return ferramentas.vence_grupo(fim, hoje)
 
 
@@ -416,25 +413,26 @@ def registrar(log, ctx, hoje) -> bool:
 
 # ---------------------------------------------------------------- a Ordem dos cartões da tela Gráficos
 
-# Os cartões da tela Gráficos, na ordem de sempre (o GRAF_CARTOES do app.js; o id é o do cartão, sem o g-). A Ordem dos cartões guarda nos ajustes do
+# Os cartões da tela Gráficos, na ordem de sempre (o GRAF_CARTOES do charts.js; o id é o do cartão, sem o g-). A Ordem dos cartões guarda nos ajustes do
 # servidor a ordem (graficos_ordem; vazia, a de sempre) e os escondidos (graficos_ocultos), os mesmos no celular e no computador. Um cartão novo
 # entra aqui e no app.js.
 GRAF_CARTOES = ("kpis", "acaba", "garantias", "valiosos", "luz", "deprec", "time", "valor", "cotas", "uso_ia")  # O Gasto de luz; O gostos saiu; Cotas das integrações nos Gráficos; O Uso da IA
-# Os cartões do Agora que mudam de ordem (o AGORA_CARTOES do app.js), guardados em agora_ordem e agora_ocultos, com as mesmas funções. Primeiro os
-# três que pedem ação, os Consumíveis acabando, as notas Pendentes de lançamento e as Novidades para ler 1.224.0, IN-R01: as Garantias vencendo (as
-# que acabam em até GAR_LOGO dias) logo depois deles: só informam 1.235.0, IN-P01: os Bilhetes para emitir (a garantia do cartão) no fim dos que
-# pedem ação
+# Os cartões do Agora que mudam de ordem (o AGORA_CARTOES do charts.js), guardados em agora_ordem e agora_ocultos, com as mesmas funções.
+# Primeiro os três que pedem ação, os Consumíveis acabando, as notas Pendentes de lançamento e as Novidades para ler. As Garantias vencendo
+# (as que acabam em até GAR_LOGO dias) logo depois deles: só informam. Os Bilhetes para emitir (a garantia do cartão) no fim dos que pedem
+# ação
 AGORA_CARTOES = ("cons", "pilhas", "notas", "novas", "bilhetes", "devolver", "garantias", "comodos", "bens", "recentes")
-# Os do Relatório (o REL_CARTOES do app.js e do relatorio.py), em relatorio_ordem e relatorio_ocultos: a tela e o PDF. ORDENS: cada tela com a Ordem
+# Os do Relatório (o REL_CARTOES do charts.js e do relatorio.py), em relatorio_ordem e relatorio_ocultos: a tela e o PDF. ORDENS: cada tela com a Ordem
 # dos cartões
 ORDENS = {"graficos": GRAF_CARTOES, "agora": AGORA_CARTOES, "relatorio": REL_CARTOES}
 
 
 def ordem_agora(salva) -> list:
-    """A ordem do Agora guardada. Uma de antes da 1.215.0 não tem o novas (a janela manda sempre a ordem inteira): nela os
-    Consumíveis passam para antes dos Cômodos, se estavam depois, e as notas Pendentes de lançamento, as Novidades para ler e
-    as que só informam (o Dá para devolver e as Garantias vencendo) entram logo depois deles. Com o novas, vale a ordem que a pessoa arrastou. Vazia (a de sempre),
-    continua vazia."""
+    """A ordem do Agora guardada. Uma de antes não tem o novas (a janela manda sempre a ordem inteira): nela os
+     Consumíveis passam para antes dos Cômodos, se estavam depois, e as notas Pendentes de lançamento, as Novidades para ler e
+     as que só informam (o Dá para devolver e as Garantias vencendo) entram logo depois deles. Com o novas, vale a ordem que a pessoa
+     arrastou. Vazia (a de sempre),
+     continua vazia."""
     velha = cartoes_graficos(salva, AGORA_CARTOES)
     if "novas" in velha and "pilhas" not in velha:  # As Pilhas fracas entram logo depois dos Consumíveis acabando
         velha.insert(velha.index("cons") + 1 if "cons" in velha else 0, "pilhas")
@@ -459,14 +457,14 @@ def cartoes_graficos(lista, todos=GRAF_CARTOES) -> list:
 
 
 def ordem_graficos(salva, todos=GRAF_CARTOES) -> list:
-    """A ordem guardada primeiro; um cartão que ela não tem (um novo) vai para o fim (o ordemGraficos do app.js)."""
+    """A ordem guardada primeiro; um cartão que ela não tem (um novo) vai para o fim (o ordemGraficos do card-order.js)."""
     fica = cartoes_graficos(salva, todos)
     return fica + [x for x in todos if x not in fica]
 
 
 def graficos_a_mostrar(ajustes, todos=GRAF_CARTOES, tela="graficos") -> list:
     """Os cartões da tela (Gráficos ou Relatório) na ordem da casa, sem os escondidos (um novo entra ligado; o graficosAMostrar
-    do app.js)."""
+    do charts.js)."""
     aj = ajustes if isinstance(ajustes, dict) else {}
     ocultos = set(cartoes_graficos(aj.get(f"{tela}_ocultos"), todos))
     return [x for x in ordem_graficos(aj.get(f"{tela}_ordem"), todos) if x not in ocultos]

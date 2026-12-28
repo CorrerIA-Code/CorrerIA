@@ -30,9 +30,8 @@ def _dos_dados(caminho):
     return os.path.basename(caminho) in copias.ARQUIVOS and os.path.dirname(os.path.abspath(caminho)) == os.path.abspath(settings.DATA_DIR)
 
 
-# As conversas, as rondas e o Uso da IA no banco SQLite (banco.py, igual nos apps em Python). O resto do código continua pedindo pelo nome do arquivo
-# de antes: o ler_json e o gravar_arquivo mandam para o banco os que estão aqui. As configurações e as IAs conectadas, com as chaves, ficam em
-# arquivos
+# As conversas, as rondas e o Uso da IA moram no banco SQLite (banco.py). O resto do código continua pedindo pelo nome do arquivo: o
+# ler_json e o gravar_arquivo mandam para o banco os que estão aqui. As configurações e as IAs conectadas, com as chaves, ficam em arquivos
 DOCS = {
     "conversas": {"arquivo": "conversas.json", "mapas": {"tela": "conversas_da_tela", "conversas": "conversas_do_whatsapp"}, "listas": {"registro": "registro"}, "principal": True},
     "rondas": {"arquivo": "rondas.json", "listas": {"historico": "rondas_feitas"}},
@@ -169,10 +168,10 @@ def ler_json(caminho):
     return v
 
 
-# Um arquivo dos dados que existe e não abre (a luz que caiu no meio, o cartão com defeito) era lido como vazio, e a gravação seguinte punha o vazio
-# por cima: sumiam o WhatsApp, as chaves e as conversas. Agora a cópia dele fica ao lado (<arquivo>.ruim-AAAAMMDD-HHMMSS, que nada apaga), o da
-# versão anterior mais nova que abre vira o de agora e a tela conta (voltou.json, até alguém tocar em Entendi). Sem nenhuma versão boa, o nome dele
-# fica em NAO_ABRIU: nada é gravado por cima até importar, restaurar ou começar do zero.
+# Um arquivo que existe e não abre (a luz que caiu no meio, o cartão com defeito) não pode ser lido como vazio: a gravação seguinte apagaria
+# o WhatsApp, as chaves e as conversas. A cópia dele fica ao lado (<arquivo>.ruim-AAAAMMDD-HHMMSS, que nada apaga), o da versão anterior
+# mais nova que abre vira o de agora, e a tela conta (voltou.json, até alguém tocar em Entendi). Sem nenhuma versão boa, o nome dele fica em
+# NAO_ABRIU: nada é gravado por cima até importar, restaurar ou começar do zero.
 VOLTOU_ARQ = os.path.join(settings.DATA_DIR, "voltou.json")
 NAO_ABRIU = set()
 NAO_ABRIU_TXT = "Não consegui abrir os dados guardados, e nada foi gravado. Restaure um backup em Mais › Configurações › Dados."

@@ -140,7 +140,7 @@ function campoLista(k, ic, tit, val, corpo){
 function pintaJanelaLista(ed){
   var tit, corpo;
   if (ed.novo || ed.renomear){
-    // O nome e o ícone (opcional: tocar de novo tira); a nova com o Adicionar e o Adicionar e abrir outro 1.132.0: lista padrão (sempre há uma; a
+    // O nome e o ícone (opcional: tocar de novo tira); a nova com o Adicionar e o Adicionar e abrir outro. Lista padrão (sempre há uma; a
     // atual padrão não desmarca, troca-se marcando outra)
     if (ed.icone === undefined) ed.icone = ed.renomear ? (listaObj(ed.renomear) || {}).icone || '' : '';
     if (ed.padrao === undefined) ed.padrao = ed.renomear ? !!(listaObj(ed.renomear) || {}).padrao : !estado.listas.length;

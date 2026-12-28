@@ -89,7 +89,7 @@ export function telaInvest() {
   html += `<div class="busca-linha inv-busca-linha"><div class="busca inv-busca">${ic('search', 'ic-s')}<input id="q" type="search" data-ui="busca" value="${esc(u.busca)}" placeholder="Procurar" autocomplete="off" enterkeyhint="search" aria-label="Procurar por nome, banco ou pessoa"><kbd aria-hidden="true">/</kbd>
     ${u.busca ? `<button class="icbtn mini" data-a="busca-limpar" aria-label="Limpar busca">${ic('x', 'ic-s')}</button>` : ''}</div>
     <button type="button" class="dobrar-tudo" data-cabecas=".card.inv-sec > .rot" data-escopo="#app" data-min="1" hidden></button></div>`;
-  // Cada grupo com o nome dele, como nos Gráficos (antes, as pessoas e os bancos em filas soltas)
+  // Cada grupo com o nome dele, como nos Gráficos
   let quem = segQuem(u.filtro, 'filtro', { todos: d.investimentos.length, meus: nMeu, terc: nTerc });
   const ps = pessoas();
   if (u.filtro === 'terc' && ps.length > 1) {

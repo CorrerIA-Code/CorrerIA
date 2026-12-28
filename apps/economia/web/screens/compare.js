@@ -39,8 +39,8 @@ export function blocoSimilares(x, p){
   var un = ss[0].unidade === 'L' ? 'litro' : ss[0].unidade === 'kg' ? 'quilo' : ss[0].unidade === 'm' ? 'metro' : 'unidade';
   var lis = ss.map(function(s){
     var q = Number(s.quantidade), pr = Number(s.preco), bu = {unidade:s.unidade}, cls = [ehSim(x.it, s) ? 'escolhida' : '', conta(s) ? 'conta' : ''].join(' ').trim();
-    // Embaixo de cada um, pôr na lista como item novo ou trocar o item por ele 1.95.0: o similar que já entrou na lista (como outro item, não este)
-    // diz Tirar da lista
+    // Embaixo de cada um, pôr na lista como item novo ou trocar o item por ele. O similar que já entrou na lista (como outro item, não
+    // este) diz Tirar da lista
     var npS = SIM_NOME[norm(s.nome)], iS = npS ? itemDaLista(npS) : -1, naL = iS >= 0 && iS !== x.i;
     return '<li' + (cls ? ' class="' + cls + '"' : '') + cmpAttr(x.it.produto, s.nome, G[s.rede].nome, pr, q, bu) + '>' + abreLink(linkCompra(s.rede, s.nome, s.fonte), 'tam-a', '<b>' + esc(s.nome) + '</b><span>' + esc(G[s.rede].curto) + ' · ' + esc(medidaTxt(q, bu)) + '</span><span>' + brl.format(pr) + '</span><span class="pu">' + esc(porUn(pr, q, bu)) + '</span>' + (s.site_novo ? chipNovo(s.site_novo) : '')) + botaoSim(x.it, s)
       // O Pôr na lista, o Trocar por este e o Avaliar viram botões com ícone, lado a lado e do mesmo tamanho (o Escolher fica ao lado do nome, para

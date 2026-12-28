@@ -46,12 +46,11 @@
   padding: 12px 18px; border-radius: var(--r-ctl); font: 500 15px/1.2 var(--font);
   border: 1.5px solid var(--line-2); background: transparent; color: var(--text); text-decoration: none;
 }
-/* PADROES.md: a ação principal em verde, as escolhas na cor do app */
+/* a ação principal em verde, as escolhas na cor do app */
 .btn.pri { background: var(--acao, #1a7f37); border-color: transparent; color: #fff; font-weight: 600; }
-/* PADROES.md: o Nova <coisa> e o Adicionar <coisa> das telas em laranja, #c83c0a, fora da paleta */
+/* o Nova <coisa> e o Adicionar <coisa> das telas em laranja, #c83c0a, fora da paleta */
 button.btn.nova { background: var(--nova, #c83c0a); border-color: transparent; color: #fff; font-weight: 600; }
-/* 1.109.2 (PADROES.md, «A cor só no que importa»): um botão cheio na cor do app por cartão; os outros com o contorno na cor
-   das linhas e o texto na cor do texto */
+/* um botão cheio na cor do app por cartão; os outros com o contorno na cor das linhas e o texto na cor do texto */
 .btn.out { background: transparent; border: 1.5px solid var(--line-2); color: var(--text); }
 .btn.perigo { background: transparent; border-color: color-mix(in srgb, var(--danger) 55%, transparent); color: var(--danger); }
 .btn.peq { padding: 8px 13px; font-size: 14px; }

@@ -1,13 +1,14 @@
-"""A voz do Home Assistant (a caixa de voz, ou o
-Assist no celular) pergunta aos apps da família. O Home Assistant tem um cliente MCP (a integração mcp) e, desde a 2026.12,
-aceita que um app instalado se apresente a ele: o POST /discovery do Supervisor leva o endereço de dentro da casa e uma
-chave. Assim não precisa de endereço na internet nem de login: a pessoa só confirma no Home Assistant.
+"""A voz do Home Assistant (a caixa de voz, ou o Assist no celular) pergunta aos apps da família.
 
-A conversa por voz manda à IA todas as ferramentas em toda pergunta. Os 8 apps têm mais de 200: aqui vão as poucas do dia a dia (LE e MUDA), com a
-descrição curta, e duas que alcançam o resto (procurar_ferramenta e usar_ferramenta).
+O Home Assistant tem um cliente MCP e aceita que um app instalado se apresente a ele (a partir do 2026.12): o POST /discovery do
+Supervisor leva o endereço de dentro da casa e uma chave. Não precisa de endereço na internet nem de login: a pessoa só confirma no Home
+Assistant.
 
-A caixa de voz não sabe quem falou. Por isso: começa em Só ver; o que apaga, as opções e a saúde (NUNCA) não vão nem em Ver e mudar; e o GerencIA
-começa de fora. Pelo celular, o Home Assistant diz quem é (USUARIO, no _meta). Só biblioteca padrão."""
+A conversa por voz manda à IA todas as ferramentas em toda pergunta, e os 8 apps têm mais de 200: aqui vão as poucas do dia a dia (LE e
+MUDA) e duas que alcançam o resto (procurar_ferramenta e usar_ferramenta).
+
+A caixa de voz não sabe quem falou. Por isso: começa em Só ver; o que apaga, as opções e a saúde (NUNCA) não vão nem em Ver e mudar; e o
+GerencIA começa de fora. Pelo celular, o Home Assistant diz quem é (USUARIO, no _meta)."""
 import hmac
 import json
 import re

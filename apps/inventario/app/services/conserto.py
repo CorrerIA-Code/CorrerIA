@@ -57,7 +57,7 @@ def _passa(a, b) -> str:
 
 
 def palpite(preco, d) -> dict | None:
-    """{acao: garantia | servico | trocar | consertar, titulo, motivo}; sem nada com que comparar, None. d: o conserto_de do server.py.
+    """{acao: garantia | servico | trocar | consertar, titulo, motivo}; sem nada com que comparar, None. d: o conserto_de do market_price.py.
 
     A garantia vem antes de qualquer conta. Depois, o preço de um novo: acima da metade dele, só um item que não passou da metade do
     que costuma durar ainda vale o conserto. Sem o preço de um novo (e num veículo, que ninguém troca por um zero por causa de um

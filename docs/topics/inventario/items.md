@@ -1,5 +1,7 @@
 ## Itens e cômodos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/comodo.png" width="260" alt="Um cômodo"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/ia.png" width="260" alt="Itens de uma foto"></p>
+
 ### Adicionar item
 
 O **Nome** vem primeiro. Os outros campos fecham num toque no título e mostram ao lado o que está escrito. O valor é o que você quiser registrar, somando todas as unidades.
@@ -12,7 +14,7 @@ O **Nome** vem primeiro. Os outros campos fecham num toque no título e mostram 
 
 ### Catalogar itens com IA
 
-Tire uma foto de uma prateleira ou de um canto da casa e toque em **Catalogar**: a IA lista os objetos com nome, categoria, quantidade e uma sugestão de valor. Você confere, ajusta e escolhe o que entra. O que parece já cadastrado e o que a IA não tem certeza vêm marcados.
+Tire uma foto de uma prateleira ou de um canto e toque em **Catalogar**: a IA lista os objetos com nome, categoria, quantidade e uma sugestão de valor. Você confere, ajusta e escolhe o que entra. O que parece já cadastrado e o que a IA não tem certeza vêm marcados.
 
 Dentro de um cômodo, os itens vão para ele. Fora, a IA reconhece o cômodo da foto; se não souber, você escolhe. **Guardar esta foto**, em **Opções**, põe a foto nas do cômodo.
 

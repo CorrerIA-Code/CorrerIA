@@ -1,5 +1,7 @@
 ## A lista de compras
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/lista.png" width="260" alt="A lista"></p>
+
 O **+** abre a janela **Novo item**. Escreva o **Item** e toque em **Adicionar**, ou em **Adicionar e abrir outro**. Embaixo ficam os outros jeitos: **Escolher fotos**, **Colar mensagem**, **Falar**, **Histórico** e **Código de barras**.
 
 Em cada item da lista:
@@ -25,7 +27,7 @@ O aparelho lembra:
 
 No **+**, em **Escolher fotos**, até 8: um print de conversa, uma lista à mão ou a embalagem que acabou. Toque em **Digitalizar com IA**, confira e adicione. Se a lista veio em texto, use **Colar mensagem**. A IA precisa aceitar imagens. A foto é apagada depois da leitura.
 
-**A lista da escola**: o que a casa já tem vem desmarcado (com o **Já tem em casa** ligado). O material de uso coletivo vem com «A escola não pode pedir», como papel higiênico, álcool, material de limpeza, copos descartáveis, cartucho e toner (Lei 12.886/2013; os exemplos são os do Procon).
+**A lista da escola**: o que você já tem vem desmarcado (com o **Já tem em casa** ligado). O material de uso coletivo vem com «A escola não pode pedir», como papel higiênico, álcool, material de limpeza, copos descartáveis, cartucho e toner (Lei 12.886/2013; os exemplos são os do Procon).
 
 ### Código de barras
 
@@ -66,7 +68,7 @@ Ligue em **Mais › Configurações › Opções › Lista de compras** (desliga
 
 ### Alergias da família
 
-Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O item que alguém da casa não pode comer ganha um aviso. O que cada pessoa não pode comer fica no CronologIA, na janela dela, em Família.
+Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O item que alguém não pode comer ganha um aviso. O que cada pessoa não pode comer fica no CronologIA, na janela dela, em Família.
 
 - Em vermelho, «Tem leite: Davi não pode»: o nome já diz, ou o produto do código de barras tem o alimento no [Open Food Facts](https://world.openfoodfacts.org).
 - «Pode ter traços de amendoim»: é o que a embalagem declara.

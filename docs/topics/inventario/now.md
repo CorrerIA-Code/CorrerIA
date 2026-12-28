@@ -1,10 +1,12 @@
 ## Agora
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/inicio.png" width="260" alt="O Agora"></p>
+
 A etiqueta do patrimônio, o **Procurar** e o **Resumo**: o mais valioso, o maior cômodo, o último cadastro, as fotos e um quadro para cada tipo em uso. Depois, o que pede uma ação sua. O **número vermelho** ao lado do nome Agora soma os três primeiros:
 
 - **Consumíveis acabando**: os que já acabaram ou venceram e os que acabam nos próximos 5 dias. Cada linha tem os botões da tela Consumíveis. O que já está na lista do EconomIA não aparece.
 - **Pendentes de lançamento**: as notas fiscais lidas e ainda não lançadas. Um toque abre; o **X** dispensa, com **Desfazer**.
-- **Novidades para ler**: o que a IA achou e ninguém abriu, com os recalls em cima. Conta como lida para a casa toda.
+- **Novidades para ler**: o que a IA achou e ninguém abriu, com os recalls em cima. Conta como lida para todos.
 
 Estes só informam ou lembram:
 

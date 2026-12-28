@@ -26,9 +26,8 @@ export function cardProcurar(e) {
         <button class="sw${P.on ? ' on' : ''}" data-a="procurar-ligar" role="switch" aria-checked="${!!P.on}" aria-label="Procurar na casa toda"></button></div></section>`;
 }
 export function telaQuadros(e) {
-  // Só os blocos, no título do cartão: o Procurar no alto, como nas Rondas; filtra pelo nome e pelo que o quadro mostra, e um bloco fechado com o
-  // que casa abre enquanto se procura: um cartão por bloco, em duas colunas no computador, como as Rondas; o Abrir tudo e o Fechar tudo dos cartões
-  // ao lado do Procurar ou, sem ele, na linha fina do alto
+  // Um cartão por bloco, em duas colunas no computador. O Procurar filtra pelo nome e pelo que o quadro mostra, e um bloco fechado com o
+  // que casa abre enquanto se procura; o Abrir tudo e o Fechar tudo ficam ao lado dele ou, sem ele, na linha fina do alto
   const nQd = (e.quadro && e.quadro.disponivel && e.quadro.listas.length) || 0;
   return `${topoTela('Quadros', 'Mais')}
       ${nQd > 1 ? campoBusca('quadros', 'Procurar quadro', dobrarTudoB('.card > .rot', '#quadro-listas')) : dobrarTudoBt('.card > .rot', '#quadro-listas')}
@@ -39,9 +38,9 @@ export function telaQuadros(e) {
 export const tempoTxt = s => (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`);
 /* O bloco da esquerda e o do meio (onde fica o Placar da CronologIA), cada um com o seu tempo e as suas listas; o Placar é uma lista pronta; a
    Energia agora e a Energia por cômodo usam os aparelhos da Energia do Home Assistant (Automático) ou os sensores escolhidos. */
-// O da direita, embaixo da folha do MemorIA (a CronologIA 1.145.0 desenha): três colunas, cada uma com o bloco de cima, o do meio e o de baixo
-// (quadro.BLOCOS); cada um com o seu tempo (Q.tempos) 1.158.0: os da coluna do meio com nomes mais claros (eram «Superior do meio», «Meio do meio» e
-// «Inferior do meio»)
+// O da direita, embaixo da folha do MemorIA (a CronologIA desenha): três colunas, cada uma com o bloco de cima, o do meio e o de baixo
+// (quadro.BLOCOS); cada um com o seu tempo (Q.tempos). Os da coluna do meio com nomes mais claros (eram «Superior do meio», «Meio do meio»
+// e «Inferior do meio»)
 export const BLOCOS_Q = [['esq_cima', 'Superior esquerdo'], ['esq_meio', 'Meio esquerdo'], ['esq_baixo', 'Inferior esquerdo'],
   ['meio_cima', 'No alto, no meio'], ['meio_meio', 'Centro'], ['meio_baixo', 'Embaixo, no meio'],
   ['dir_cima', 'Superior direito'], ['dir_meio', 'Meio direito'], ['dir_baixo', 'Inferior direito']];
@@ -91,7 +90,7 @@ const comPlacar = e => e.apps.some(a => a.app === 'cronologia') || comBlocos(e);
 // Os fixos da CronologIA (A seguir, Depois, Tarefas do dia, a folha) só valem nos blocos da Tela cheia
 const listasQuadro = (e, ls) => ls.filter(l => (l.pronta !== 'placar' || comPlacar(e)) && (!FIXOS_CR.includes(l.pronta) || comBlocos(e)) && !(e.quadro.escondidos || []).includes(l.pronta));
 const nSens = k => `${k} ${k === 1 ? 'sensor' : 'sensores'}`;
-// o que a lista mostra (a linha de baixo do nome nos Quadros; E na Prévia, quando agora não há nada) 1.196.0: o quadro Fotos diz quantas cópias há
+// o que a lista mostra (a linha de baixo do nome nos Quadros; E na Prévia, quando agora não há nada). O quadro Fotos diz quantas cópias há
 // (ou o que falta), e não o que ele é
 function subFotos() {
   const F = (S.e.quadro || {}).fotos || {}, uma = F.n === 1;
@@ -118,9 +117,9 @@ function linhaQuadro(l, n, ordem, blocos) {
         <span class="abre-sep${abre ? '' : ' oculto'}" aria-hidden="true"></span>
         <button class="sw${l.ligada ? ' on' : ''}" data-a="qd-lista" data-v="${esc(l.id)}" role="switch" aria-checked="${!!l.ligada}" aria-label="Mostrar ${esc(l.nome)}"></button></div>`;
 }
-/* O mapa da Tela cheia, no alto da tela Quadros: as três colunas com o nome dos quadros à vista de cada lugar. A Tela cheia não desenha um lugar
-   vazio: quem fica com o espaço é o vizinho da coluna (a folha do MemorIA primeiro, que enche o que sobra; senão o de cima, ou o de baixo quando não
-   há nenhum em cima); numa coluna sem nenhum quadro, os três lugares vazios. O toque leva ao cartão do lugar. */
+/* O mapa da Tela cheia, no alto da tela Quadros: as três colunas com os quadros à vista de cada lugar; o toque leva ao cartão do lugar.
+   A Tela cheia não desenha um lugar vazio: quem fica com o espaço é o vizinho da coluna (a folha do MemorIA primeiro; senão o de cima,
+   ou o de baixo quando não há nenhum em cima); numa coluna sem nenhum quadro, os três lugares vazios. */
 export const juntarE = xs => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}` : xs[0] || '');
 function lugaresQuadro(e) {
   const ls = listasQuadro(e, e.quadro.listas).filter(l => l.ligada && !porqueLista(l));
@@ -148,8 +147,8 @@ function mapaQuadros(e) {
   return `<section class="card" id="qd-mapa" data-bq-grupo="quadros">${cab('maximize', 'Mapa da Tela cheia', '', 'qd-mapa')}
         <div class="qd-mapa" role="group" aria-label="Mapa da Tela cheia">${lugaresQuadro(e).sort((x, y) => x.de - y.de || x.col - y.col).map(lugar).join('')}</div></section>`;
 }
-// as setas no mapa vão ao vizinho na direção delas: os lugares têm alturas diferentes, e a conta do teclas.js, pelo meio de
-// cada botão, pulava de coluna. Sem vizinho ali, a página rola como sempre. (Antes do tecladoComputador, no mesmo window.)
+// As setas no mapa vão ao vizinho na direção delas: os lugares têm alturas diferentes, e a conta do teclas.js, pelo meio de cada botão,
+// pularia de coluna. Precisa vir antes do tecladoComputador, no mesmo window. Sem vizinho ali, a página rola.
 window.addEventListener('keydown', ev => {
   const a = ev.target, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];
   if (!d || !a.matches || !a.matches('.qd-lugar')) return;
@@ -175,8 +174,8 @@ function blocoQuadro(e) {
   const n = nSens;
   const bloco = ([b, nome]) => {
     const ls = listasQuadro(e, Q.listas).filter(l => blocoDe(l.bloco) === b), seg = (Q.trocas || {})[b] || 60;
-    // Cada bloco como os grupos da família, o ícone num quadrado, o nome, quantos aparecem e de quanto em quanto troca; fecha pelo título, e o
-    // aparelho lembra 1.113.0: o bloco é um cartão (o cab, a chave de sempre no aparelho), com quantos aparecem e o tempo embaixo do título
+    // Cada bloco como os grupos da família, o ícone num quadrado, o nome, quantos aparecem e de quanto em quanto troca; fecha pelo título,
+    // e o aparelho lembra. O bloco é um cartão (o cab, a chave de sempre no aparelho), com quantos aparecem e o tempo embaixo do título
     const k = 'qd-bloco-' + b, vis = ls.filter(l => l.ligada && !porqueLista(l)).length;
     // O Outro, aberto quando o tempo não é um dos botões
     const outro = !!(S.qdOutro || {})[b] || !Q.tempos.includes(seg);

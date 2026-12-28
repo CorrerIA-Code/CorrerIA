@@ -111,8 +111,8 @@ p, .lead, .help { text-wrap: pretty; }
 }
 [data-offscreen="true"], [data-offscreen="true"] * { animation-play-state: paused !important; }
 
-/* ---------- 1.120.0: o YouTube da Tela cheia, no lugar da Conversa (o que o painel diz: --lx, --ly, --lw, --lh), por cima
-   do painel; com a Conversa aberta também, ele fica em cima (--yh) e ela embaixo. Ampliar: a tela toda, com o Voltar discreto */
+/* ---------- o YouTube da Tela cheia, no lugar da Conversa (o que o painel diz: --lx, --ly, --lw, --lh), por cima do painel; com a
+   Conversa aberta também, ele fica em cima (--yh) e ela embaixo. Ampliar: a tela toda, com o Voltar discreto */
 #yt { display: none; }
 body.cheia.cab-painel.yt-on #yt {
   display: flex; flex-direction: column; position: fixed; z-index: 3; margin: 0; overflow: hidden;

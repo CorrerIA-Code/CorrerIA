@@ -145,8 +145,7 @@ export function abrirChat() {
   abrirFolha(montarChat, () => { pararDitado(); CH = null; FALTA.delete('chat'); SEM_REDE.fazer.delete('chat'); });
   carregarChat();
 }
-// As mensagens de antes que não vieram: a frase na janela, com o Tentar de novo, e sozinha na volta da conexão (antes, a Conversa parecia nova, e a
-// frase ficava ali depois que a conexão voltava)
+// As mensagens de antes que não vieram: a frase na janela, com o Tentar de novo, e sozinha na volta da conexão
 function carregarChat() {
   const s = CH;
   api.chat().then(r => { if (CH !== s || s.msgs) return; s.msgs = r.mensagens || []; pintarFolha(1e9); focarChat(); })

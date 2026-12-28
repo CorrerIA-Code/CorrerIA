@@ -32,8 +32,8 @@ def cronologia_info() -> dict | None:
 
 
 def cronologia_tela() -> str | None:
-    """O endereço da tela do CronologIA no navegador (a tela do integracao.json de lá, 1.95.0), para a ficha abrir
-    o Editar de lá (<tela>/?editar=<cal>|<ev>&janela=1). Sem ela, None."""
+    """O endereço da tela do CronologIA no navegador (a tela do integracao.json de lá), para a ficha abrir
+     o Editar de lá (<tela>/?editar=<cal>|<ev>&janela=1). Sem ela, None."""
     t = (cronologia_info() or {}).get("tela")
     return t if isinstance(t, str) and re.fullmatch(r"/api/hassio_ingress/[A-Za-z0-9_-]{8,128}", t) else None
 
@@ -70,8 +70,8 @@ def _carro(c) -> dict | None:
 
 
 def cronologia_carros() -> dict:
-    """1.234.0 (com o CronologIA 1.251.0): {id do item: o carro}, dos carros de lá (Mais › Carros) com o mesmo nome aqui. O nome de agora
-    vale mais que um de antes, e um veículo, mais que outro item de mesmo nome."""
+    """{id do item: o carro}, dos carros de lá (Mais › Carros) com o mesmo nome aqui. O nome de agora
+     vale mais que um de antes, e um veículo, mais que outro item de mesmo nome."""
     dela = (cronologia_info() or {}).get("carros")
     carros = [x for x in map(_carro, dela) if x] if isinstance(dela, list) else []
     if not carros:
@@ -100,7 +100,7 @@ def carro_de(iid: str) -> dict | None:
 
 def cronologia_espelho() -> dict:
     """As tarefas que o CronologIA leva às listas do ResolvIA e o evento de cada uma lá:
-    {todo.x: {uid: {cal, ev}}} (o espelho, CronologIA 1.183.0). Com as Tarefas do ResolvIA desligadas lá, ou sem a tela, nada."""
+     {todo.x: {uid: {cal, ev}}} (o espelho, CronologIA). Com as Tarefas do ResolvIA desligadas lá, ou sem a tela, nada."""
     info = cronologia_info() or {}
     esp = info.get("espelho")
     if info.get("resolvia") is False or not isinstance(esp, dict) or not cronologia_tela():

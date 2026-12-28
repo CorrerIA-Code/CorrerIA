@@ -9,7 +9,7 @@ import { armarRecolher, ytPedido } from "../screens/full-screen.js";
 import { toast } from "../shared/toast.js";
 import { api, pedir } from "./server.js";
 
-// No app do Home Assistant no Android, o Escolher fotos é de uma em uma (escolhendo várias, ele não entrega nenhuma) 1.100.0: o Escolher arquivo
+// No app do Home Assistant no Android, o Escolher fotos é de uma em uma (escolhendo várias, ele não entrega nenhuma). O Escolher arquivo
 // também escolhe vários; no app do Android, os dois de um em um, com o Adicionar mais embaixo
 if (/Home Assistant\//.test(navigator.userAgent) && /Android/.test(navigator.userAgent)) ['ch-galeria', 'ch-arquivo'].forEach(id => { const g = document.getElementById(id); if (g) g.multiple = false; });
 // Até 6 fotos (ou arquivos) por mensagem
@@ -71,8 +71,8 @@ function seguirPasso(liga) {
   }, 900);
 }
 
-// A revisão: a conversa da tela mudou (Nova conversa, abrir, apagar) com uma resposta a caminho: o servidor grava a resposta na
-// conversa em que a pergunta foi feita, e a tela não a desenha por cima da que está aberta agora
+// a conversa da tela mudou (Nova conversa, abrir, apagar) com uma resposta a caminho: o servidor grava a resposta na conversa em que a
+// pergunta foi feita, e a tela não a desenha por cima da que está aberta agora
 export function trocou() { S.ch.troca = (S.ch.troca || 0) + 1; }
 
 /* A resposta que se perde no caminho (o celular bloqueou com a IA pensando, a rede trocou, o túnel cortou a espera): o servidor já fez o que foi
@@ -116,7 +116,7 @@ export async function enviarConversa(texto, para, desfazer, falada) {
   c.msgs = (c.msgs || []).concat([{ papel: 'eu', texto, anexo: nome, mini: anexos.length ? anexos[0].mini : '', ...(anexos.length > 1 ? { minis: anexos.map(a => a.mini).filter(Boolean) } : {}) }]);
   c.texto = ''; c.anexos = []; c.enviando = true;
   VOZ.calar();
-  const troca = c.troca;  // a revisão: trocou de conversa no meio, a resposta fica na de antes (o servidor) e não vem para esta
+  const troca = c.troca;  // trocou de conversa no meio, a resposta fica na de antes (o servidor) e não vem para esta
   render();
   try {
     seguirPasso(true);

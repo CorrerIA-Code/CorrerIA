@@ -72,7 +72,7 @@ def aprende_nomes(nomes, marcas=()):
             for x in v["nomes"][:corte]:
                 v["set"].discard(x)
             v["nomes"] = v["nomes"][corte:]
-        if novos:  # 1.110.2 (a simulação): as contas e as associações de antes não têm os nomes novos (o KeyError do associadas)
+        if novos:  # as contas e as associações de antes não têm os nomes novos (o KeyError do associadas)
             v.update(stats=None, assoc={})
 
 

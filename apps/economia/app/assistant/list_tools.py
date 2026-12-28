@@ -38,8 +38,7 @@ def _ferr_lista(a, cfg, of):
             em = [prontas[x] for x in (cru.get("listas") or []) if x in prontas] if isinstance(cru, dict) else []
             partes.append("em " + " e ".join(em) if em else "sem lista")
         if i["mais_barato"]:
-            # Os outros sem o mais barato e sem os à parte (antes, o à parte mais barato aparecia como outro), e o tamanho de sempre com o preço por
-            # quilo, litro ou unidade
+            # Os outros sem o mais barato e sem os à parte, e o tamanho de sempre com o preço por quilo, litro ou unidade
             mb, tam = i["mais_barato"], bases.get(text.norm(i["produto"]))
             outros = ", ".join(f'{p["loja"]} {money.br_preco(p["preco"])}{dates.visto_txt(p, " ")}' for p in [p for p in i["precos"] if p is not mb and not p.get("a_parte")][:2])
             partes.append(f'mais barato no {mb["loja"]}, {money.br_preco(mb["preco"])}{dates.visto_txt(mb)}' + (f" ({outros})" if outros else "")
@@ -168,7 +167,7 @@ def _ferr_desfaz_compra(a, cfg, cons, avisar):
 
 
 def _inv_soube(rs):
-    """O fim da frase da compra: o InventarIA já sabe ou, 1.153.6, a compra vai depois."""
+    """O fim da frase da compra: o InventarIA já sabe ou a compra vai depois."""
     return next((f" {r['aviso']}" for r in rs if r.get("aviso")), " O InventarIA já sabe." if any(r.get("ok") for r in rs) else "")
 
 

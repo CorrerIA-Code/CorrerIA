@@ -1,5 +1,7 @@
 ## Caixa
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/caixa.png" width="260" alt="O caixa"></p>
+
 O seu próprio dinheiro, mês a mês, em três abas:
 
 - **Lançamentos**: o mês escolhido, dia a dia, com os filtros Tudo, Entradas, Saídas e A pagar e receber. O pago fica verde. O que falta tem um círculo: toque nele para dar baixa (Paguei, Recebi, Apliquei). As compras no cartão aparecem juntas na fatura, no dia em que ela vence. **Agrupar por**: **Data**, **Categoria** (as compras do cartão saem da fatura), **Conta**, **Situação** ou **Nenhum**. No mês de hoje, o que ficou sem pagar nos dois meses anteriores aparece primeiro no filtro A pagar e receber.

@@ -1,5 +1,7 @@
 ## Lojas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas.png" width="260" alt="As ofertas"></p>
+
 Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **Online**. Cada loja mostra o horário, o endereço, os links, de onde vem o preço (**Como foi testado**) e as **Ações**. **Só sem fonte de preço**, no Filtros, mostra as que faltam.
 
 - **Testar agora** testa de novo só aquela loja. Quando o site barra programas, o app não força a entrada: o preço vem da busca da IA.

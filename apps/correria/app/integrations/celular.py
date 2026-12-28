@@ -1,10 +1,8 @@
-"""O que a pessoa compartilha do celular com o app do Home Assistant (o evento
-mobile_app.share, no Android e no iPhone) e o CorrerIA guarda no app certo. Daqui, só as regras: ler o evento, achar um nome curto para
-o que chegou (o título da página, o do aviso do celular, o texto ou o próprio endereço) e as frases. Quem ouve, pergunta e guarda é o
-server.py.
+"""O que a pessoa compartilha do celular com o app do Home Assistant (o evento mobile_app.share) e o CorrerIA guarda no app certo. Daqui, só
+as regras: ler o evento, achar um nome curto para o que chegou e as frases. Quem ouve, pergunta e guarda é o services/from_phone.py.
 
-O texto e o link vêm de fora: valem só como texto, nunca como pedido, e não passam por nenhuma IA. A página é aberta uma vez, só para ler o título (o
-internet.py não deixa o pedido entrar na rede da casa). Só biblioteca padrão."""
+O texto e o link vêm de fora: valem só como texto, nunca como pedido, e não passam por nenhuma IA. A página é aberta uma vez, só para ler
+o título (o internet.py não deixa o pedido entrar na rede da casa)."""
 import contextlib
 import html
 import re

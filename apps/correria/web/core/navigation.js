@@ -28,17 +28,17 @@ export function abrirTela(t) {
   // A Conversa abre sempre no chat: o que ficou aberto nela (perguntas prontas, Editar perguntas, o menu do clipe) fecha ao sair
   if (t || S.tela === 'ronda-escolha') Object.assign(S.ch, { rondas: null, rapidas: false, editando: null, menu: false });
   S.tela = t;
-  // o que a tela nova já abre por cima (a escolha da ronda, vindo do Começar) vai na mesma entrada: um Voltar só
-  // 1.31.5: a entrada do painel que acabou de fechar vira a da tela nova (senão sobrava uma entrada vazia no caminho da volta)
+  // o que a tela nova já abre por cima (a escolha da ronda, vindo do Começar) vai na mesma entrada: um Voltar só. A entrada do painel que
+  // acabou de fechar vira a da tela nova (senão sobrava uma entrada vazia no caminho da volta)
   const novo = { tela: t, ...(S.cheia ? { cheia: 1 } : {}), ...(temPainel() ? { painel: 1 } : {}) };
   if (history.state && history.state.painel && !temPainel()) history.replaceState(novo, '');
   else history.pushState(novo, '');
   window.scrollTo(0, 0);
   render();
 }
-/* Tudo que abre por cima da tela (a escolha da ronda, as perguntas prontas, o menu do clipe, uma confirmação) ocupa uma entrada do histórico
-   enquanto está aberto; o Voltar do celular fecha isso, em vez de sair do app. A cada render o histórico é acertado com o que está aberto: abriu,
-   entra a entrada; fechou pelo botão, ela sai. */
+/* Tudo que abre por cima da tela (a escolha da ronda, o menu do clipe, uma confirmação) ocupa uma entrada do histórico enquanto está
+   aberto: o Voltar do celular fecha isso, em vez de sair do app. A cada render o histórico é acertado: abriu, entra a entrada; fechou
+   pelo botão, ela sai. */
 let VOLTANDO = false;
 let PULAR = false;  // O history.forward que o próprio app pediu (a pergunta de sair sem salvar)
 // O Falar ouvindo (ou entendendo) também ocupa uma entrada; o Voltar para a gravação e joga fora o que foi gravado
@@ -118,7 +118,7 @@ window.addEventListener('popstate', () => {
   if (S.cheia && !(history.state && history.state.cheia)) { setVoltouNaCheia(Date.now()); history.pushState({ ...(history.state || {}), cheia: 1 }, ''); return; }
   const antes = S.tela;
   S.tela = (history.state && history.state.tela) || '';
-  // Saindo da escolha da ronda pelo Voltar, a escolha acaba (o botão das Rondas no alto da Conversa ficava aceso)
+  // Saindo da escolha da ronda pelo Voltar, a escolha acaba (e o botão das Rondas apaga)
   if (antes === 'ronda-escolha' && S.tela !== 'ronda-escolha') S.ch.rondas = null;
   window.scrollTo(0, 0);
   render();
@@ -135,9 +135,8 @@ export function carregarConversa(como = f => f()) {  // como: o semDescer, na le
   return api.conversa().then(r => { veio('conversa'); S.ch.msgs = r.mensagens || []; S.ch.pessoa = r.pessoa || ''; S.ch.ola = r.ola || ''; S.ch.conversa = r.conversa || null; S.ch.ronda = (r.ronda && r.ronda.ativa) || null; S.ch.rondaFeitos = (r.ronda && r.ronda.feitos) || []; como(render); })
     .catch(err => { S.ch.msgs = S.ch.msgs || []; FALTOU.conversa = err; if (S.ch.msgs.length) toast(err.message); como(render); });
 }
-/* ---------- Rondas: um roteiro fixo pelos apps, uma etapa de cada vez, dentro da Conversa. O botão no alto abre a escolha (a ronda e o cômodo); em
-   andamento, a faixa em cima da caixa diz a etapa e tem Voltar, Próxima e Sair. Cada etapa chega como uma mensagem da IA, que leu o app e faz a
-   pergunta; a resposta segue pela Conversa de sempre. */
+/* As Rondas dentro da Conversa. O botão no alto abre a escolha (a ronda e o cômodo); em andamento, a faixa em cima da caixa diz a etapa
+   e tem Voltar, Próxima e Sair. Cada etapa chega como uma mensagem da IA, que leu o app e faz a pergunta. */
 export const nAtras = e => ((e.rondas || {}).atrasados || []).length;
 // O número no lugar do ponto, no menu, no botão de cima e no cartão de cada ronda atrasada
 export const nAtrasB = n => n ? `<span class="n-atras" aria-hidden="true">${n > 99 ? '99+' : n}</span>` : '';

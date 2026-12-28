@@ -1,19 +1,16 @@
 """As listas da casa em planilhas do Google e os textos em documentos, com a conta do Google da casa (google_conta.py).
 
-Cada lista escolhida é uma planilha, sempre a mesma: ela é atualizada, o link não muda, e dá para compartilhar uma sem mostrar as outras. As linhas
-vêm inteiras das ferramentas dos apps (planilhas_ler.py); sem alguma linha, nada é gravado. A gravação é um spreadsheets.batchUpdate só, que o Google
-faz inteiro ou não faz: a primeira linha com os títulos, em negrito e presa, as datas como data, o dinheiro como número em R$, os textos como texto
-(um nome que começa com = nunca vira fórmula), e as linhas que sobraram da vez anterior saem. Só mexe nas abas dele, achadas pelo número de cada uma
-(o sheetId): a pessoa pode mudar o nome, a largura e a ordem, e as abas dela ficam. O Resumo do mês (um documento por mês) e os blocos do MemorIA (um
-por bloco) viram documentos do Google.
+Cada lista é uma planilha, sempre a mesma: o link não muda, e dá para compartilhar uma sem mostrar as outras. As linhas vêm inteiras das
+ferramentas dos apps (planilhas_ler.py); se faltar alguma, nada é gravado. A gravação é um spreadsheets.batchUpdate só, que o Google faz
+inteiro ou não faz; um nome que começa com = nunca vira fórmula. Só mexe nas abas dele, achadas pelo sheetId: a pessoa pode mudar o nome,
+a largura e a ordem, e as abas dela ficam. O Resumo do mês (um por mês) e os blocos do MemorIA (um por bloco) viram documentos.
 
-As escolhas (as listas, os documentos, de quanto em quanto tempo) ficam em /data/planilhas.json, que entra no backup. O id de cada arquivo, a última
-vez e o erro ficam em /data/planilhas_estado.json, fora dele. Cada arquivo leva no Drive uma marca que só o CorrerIA vê (appProperties: o código
-desta casa e a lista): antes de criar, ele procura a marca, e uma criação que caiu no meio, ou um backup trazido para outro computador, segue na
-mesma planilha.
+As escolhas ficam em /data/planilhas.json, que entra no backup; o id de cada arquivo, a última vez e o erro, em
+/data/planilhas_estado.json, fora dele. Cada arquivo leva no Drive uma marca que só o CorrerIA vê (appProperties: o código desta casa e a
+lista), procurada antes de criar: uma criação que caiu no meio, ou um backup trazido para outro computador, segue na mesma planilha.
 
-Na hora marcada, o laço do servidor põe todas na fila; a rede, o 429 e o Google fora do ar tentam de novo sozinhos, cada vez mais espaçados; o resto
-espera a próxima volta ou o Atualizar agora. Um login que venceu para tudo até a pessoa entrar de novo. Só biblioteca padrão."""
+A rede, o 429 e o Google fora do ar tentam de novo sozinhos, cada vez mais espaçados; o resto espera a próxima volta ou o Atualizar
+agora. Um login vencido para tudo até a pessoa entrar de novo."""
 import hashlib
 import json
 import os

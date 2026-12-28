@@ -42,9 +42,8 @@ def _maiores(chave, nome, reg, cand):
 EMBALAGEM = re.compile(r"\b(?:\d+\s*em\s*\d+|potes?|refil|pacotes?|caixas?|embalage(?:m|ns)|sach[eê]s?|frascos?|latas?|garrafas?|pack|econ[oô]mica|unidades?|unid|und)\b", re.I)
 
 
-# 1.110.0 (o «Lava-louças em pó» que virou um limpador cremoso numa farmácia): a busca solta pode tirar a marca, as
-# variantes ("3 em 1", "com secante") e o tamanho, nunca o tipo do produto: o nome até a forma ("Lava-louças em pó",
-# "Sabão líquido", "Detergente em gel") ou, sem forma, a primeira palavra inteira ("Amaciante", "Lava-louças")
+# a busca solta pode tirar a marca, as variantes ("3 em 1", "com secante") e o tamanho, nunca o tipo do produto: o nome até a forma
+# ("Lava-louças em pó", "Sabão líquido", "Detergente em gel") ou, sem forma, a primeira palavra inteira ("Amaciante", "Lava-louças")
 FORMA_TIPO = re.compile(r"\b(?:em\s+p[oó]|em\s+gel|em\s+c[aá]psulas?|em\s+barras?|em\s+tabletes?|em\s+pastilhas?|em\s+creme|em\s+spray|"
                         r"l[ií]quid[oa]s?|cremos[oa]s?)\b", re.I)
 
@@ -56,7 +55,7 @@ def tipo_nucleo(item):
     if m and 1 <= len(vocabulary.palavras_busca(base[:m.start()])) <= 3:
         return base[:m.end()].strip()
     ws = base.split()
-    # 1.110.2 (a simulação: o «Extrato de tomate» virava "Extrato" e achava o «Extrato de Própolis»): "<tipo> de <x>" fica inteiro
+    # "<tipo> de <x>" fica inteiro
     if len(ws) >= 3 and text.norm(ws[1]) in match.DE_LIGA and vocabulary.palavras_busca(ws[2]) and text.norm(ws[2]) not in vocabulary.vocab()["marcas"]:
         return " ".join(ws[:3])
     return ws[0] if ws else ""
@@ -123,11 +122,11 @@ def _outro_de(pp, ql):
 
 
 def _outro_especifico(it_ws, pp):
-    """1.112.2 (a simulação: «Escova dental» no «Escova de cabelo», «Fralda de pano» na «Fralda descartável»): na busca solta,
-    o item diz qual é e o produto, sem nenhuma dessas palavras, diz outra logo depois do tipo: depois de "de" ("Fralda de
-    pano"), ou outra palavra ("Escova dental", "Água mineral"). É outro produto, nem parecido. Só quando os nomes vistos conhecem
-    as duas formas (3 vezes ou mais): a do item e a do produto; a loja que escreve o item de outro jeito («Tábua de corte» na
-    «Tábua de carne», «Esponja dupla face» na «Esponja de louça») ainda acha."""
+    """na busca solta,
+     o item diz qual é e o produto, sem nenhuma dessas palavras, diz outra logo depois do tipo: depois de "de" ("Fralda de
+     pano"), ou outra palavra ("Escova dental", "Água mineral"). É outro produto, nem parecido. Só quando os nomes vistos conhecem
+     as duas formas (3 vezes ou mais): a do item e a do produto; a loja que escreve o item de outro jeito («Tábua de corte» na
+     «Tábua de carne», «Esponja dupla face» na «Esponja de louça») ainda acha."""
     esp = [w for w in it_ws[1:] if w not in stores_direct.VAZIAS_BUSCA and not any(ch.isdigit() for ch in w)]
     if not it_ws or not esp or any(_bate_perto(w, pp) for w in esp):
         return False
@@ -161,9 +160,9 @@ def _visto(frase):
 
 
 def _outro_subtipo(it_ws, pp):
-    """1.110.2 (a simulação): na busca solta do item "<tipo> <variedade>" ("Macarrão espaguete"), o produto "<tipo> <outra
-    variedade>" que os nomes vistos conhecem bem ("Macarrão instantâneo", 5 vezes ou mais) é outro produto. Só quando a variedade
-    do item também é conhecida assim (não "Leite LV" nem "Queijo mussarela", escritos de outro jeito)."""
+    """na busca solta do item "<tipo> <variedade>" ("Macarrão espaguete"), o produto "<tipo> <outra
+     variedade>" que os nomes vistos conhecem bem ("Macarrão instantâneo", 5 vezes ou mais) é outro produto. Só quando a variedade
+     do item também é conhecida assim (não "Leite LV" nem "Queijo mussarela", escritos de outro jeito)."""
     marcas = vocabulary.vocab()["marcas"]
     for i, w in enumerate(pp[:-1]):
         if item_name.palavra_bate(it_ws[0], [w]):

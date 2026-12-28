@@ -133,8 +133,8 @@ def _ferr_preco(a, cfg, of):
             linhas.append(price_history._baixa_txt(cfg, item))
         if remedios.get(config.nome_item(item)):
             linhas.append(f"{config.nome_item(item)}: {cmed.frase(remedios[config.nome_item(item)], money.br_preco)}.")
-    # As ofertas pela regra do Buscar item (antes, as letras dentro do nome: «ovo» no «Ovomaltine»); sem tamanho na pergunta, o do item da lista
-    # («arroz» com o «Arroz 5 kg» na lista: as de 1 kg vão para o outro tamanho)
+    # As ofertas pela regra do Buscar item; sem tamanho na pergunta, o do item da lista («arroz» com o «Arroz 5 kg» na lista: as de 1 kg vão
+    # para o outro tamanho)
     alvo, t_item = prod, size.tamanho_nome(config.nome_item(itens[0])) if len(itens) == 1 else None
     if t_item and not size.tamanho_nome(prod):
         alvo = f"{prod} {offers.tam_txt(t_item)}"

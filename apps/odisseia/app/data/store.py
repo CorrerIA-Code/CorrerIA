@@ -58,9 +58,9 @@ class ErroDados(ValueError):
 
 
 class _NaoAbriu(dict):
-    """A revisão: o que o ler devolve quando o banco existe e não abre (um erro do cartão, o arquivo cortado): a casa vazia, que o salvar não grava
-    por cima dele. Antes, a gravação seguinte punha a lista vazia no lugar de tudo. Os dados que vêm de outro lugar (o Importar, o Restaurar) e o
-    Começar do zero gravam: a cópia do ruim ficou ao lado."""
+    """o que o ler devolve quando o banco existe e não abre (um erro do cartão, o arquivo cortado): a casa vazia, que o salvar não grava
+     por cima dele. Os dados que vêm de outro lugar (o Importar, o Restaurar) e o
+     Começar do zero gravam: a cópia do ruim ficou ao lado."""
 
 
 NAO_ABRIU = "Não consegui abrir os dados guardados, e nada foi gravado. Restaure um backup em Mais › Configurações › Dados."
@@ -173,7 +173,7 @@ def ler():
         return _voltar(e)
 
 
-# Antes, uma por dia e as 5 últimas. As 3 automáticas e, à parte, as 3 de antes de uma mudança (uma automática nunca tira a de antes)
+# As 3 automáticas e, à parte, as 3 de antes de uma mudança (uma automática nunca tira a de antes)
 VERSAO_A_CADA = 600
 MAX_VERSOES = 3
 _versao_auto = {"em": 0.0}

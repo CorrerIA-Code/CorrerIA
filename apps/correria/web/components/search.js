@@ -11,8 +11,8 @@ import { mosaicoDepois } from "./mosaic.js";
    está escrito em cada busca. O que se filtra tem data-bq (a chave) e data-bt (o texto); um grupo, data-bq-grupo; o «Nada encontrado»,
    data-bq-vazio. O filtro é feito na página, sem desenhar de novo (o teclado não fecha). */
 export const buscaTxt = k => (S.busca && S.busca[k]) || '';
-// Lado, o que vai na mesma linha, à direita do campo: dentro do campo, só «Procurar»; o ph é o nome para o leitor de tela («Procurar etapa») 1.158.0
-// (igual nos 8 apps): sem nada com o que se procura, a mesma frase em toda tela e o Limpar embaixo
+// Lado, o que vai na mesma linha, à direita do campo: dentro do campo, só «Procurar»; o ph é o nome para o leitor de tela («Procurar
+// etapa»). Sem nada com o que se procura, a mesma frase em toda tela e o Limpar embaixo
 export const NADA_ACHADO = 'Nada com esse nome. Tente outra palavra.';
 export const limparBusca = k => `<button type="button" class="btn out" data-a="busca-limpar" data-v="${k}">${ic('x', 'ic-s')}Limpar</button>`;
 export const nadaAchado = k => `<p class="lead">${NADA_ACHADO}</p>${limparBusca(k)}`;

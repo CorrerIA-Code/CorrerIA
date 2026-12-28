@@ -43,9 +43,9 @@
 .uso-custo li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
 .uso-custo li .v { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
 .uso-custo li .t { grid-column: 1 / -1; font-size: 13px; }
-/* O cartão Uso da IA dos Gráficos, o do CorrerIA 1.152.2: os três quadros do Uso da IA (o nome e o número nunca cortados), os dois blocos meio a
-   meio (numa tela estreita, um embaixo do outro) e o Tokens por tipo sozinho embaixo, na largura do cartão; os nomes quebram em duas linhas, nunca
-   «…». Só na cor do tema: as barras e o Claude na cor do app, o Gemini mais claro e a IA não anotada na cor das linhas */
+/* O cartão Uso da IA dos Gráficos, o do CorrerIA: os três quadros do Uso da IA (o nome e o número nunca cortados), os dois blocos meio a
+   meio (numa tela estreita, um embaixo do outro) e o Tokens por tipo sozinho embaixo, na largura do cartão; os nomes quebram em duas
+   linhas, nunca «…». Só na cor do tema: as barras e o Claude na cor do app, o Gemini mais claro e a IA não anotada na cor das linhas */
 .uso-ia-g .iag-ts { margin: 2px 0 16px; }
 .iag-graf > .iag-b { flex: 1 1 260px; min-width: 0; }
 .iag-graf > .iag-larga { flex-basis: 100%; }

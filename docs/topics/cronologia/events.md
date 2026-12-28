@@ -1,5 +1,7 @@
 ## Criar, editar e apagar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/importar.png" width="260" alt="Eventos de uma mensagem"></p>
+
 O **Adicionar** cria um evento, uma **tarefa do ResolvIA** ou um **modelo** (remédio, conta, rotina, manutenção), ou traz eventos de uma mensagem, de uma foto ou de um arquivo .ics. Num evento, **De quem** escolhe a pessoa, e ele vai para o calendário dela, ou um calendário que não é de ninguém, como Casa.
 
 O que dá para fazer depende do calendário, e o CronologIA só mostra os botões que cada um permite:
@@ -41,7 +43,7 @@ No evento, na tarefa e na conta, «Dentista sexta às 15h» já marca o dia e a 
 
 Ligue em **Mais › Configurações › Opções › Adicionar**. No **Horário** do evento aparece o botão **Achar um horário livre**. Escolha **Quem vai**, a **Duração**, a semana e a parte do dia: a janela mostra três horários em que ninguém tem nada, um por dia, e **Mostrar outros** traz os seguintes. Toque num deles, e o evento volta com o dia e a hora preenchidos.
 
-- Contam os eventos do calendário de cada pessoa (**Mais › Família**) e os dos calendários da casa, sem dono. Um calendário só de leitura, como o dos feriados, não conta. Os remédios, as rotinas, as contas e as tarefas também não.
+- Contam os eventos do calendário de cada pessoa (**Mais › Família**) e os dos calendários sem dono. Um calendário só de leitura, como o dos feriados, não conta. Os remédios, as rotinas, as contas e as tarefas também não.
 - Uma viagem de dois dias ou mais ocupa os dias dela, e nos dias de **Ninguém em casa** não aparece horário. Um evento de dia todo de um dia só, como um aniversário, não ocupa: aparece escrito ao lado do horário.
 - Os horários vão das 8h às 22h. Quem não anota os compromissos parece sempre livre.
 
@@ -57,7 +59,7 @@ As observações só vão com **Com as observações** marcado. Se o evento muda
 
 Ligue em **Mais › Configurações › Opções › Adicionar**. Num evento de hoje em diante, **Contar os dias** mostra 12 figuras, com a do nome do evento já escolhida. Daí em diante, o cartão **Contando os dias** aparece no Agora, e uma faixa, no alto da **Tela cheia**.
 
-- São até três contagens ao mesmo tempo, para a casa toda. Quem esconde um calendário não vê as dele.
+- São até três contagens ao mesmo tempo para todos. Quem esconde um calendário não vê as dele.
 - O evento mudou de dia ou de nome? A contagem muda junto. Num evento que se repete, conta só aquela vez.
 - No dia, o cartão diz **É hoje!**. No dia seguinte, a contagem sai sozinha.
 - **Mudar a contagem**, no mesmo evento, troca a figura; a lixeira para de contar, com **Desfazer**.

@@ -18,7 +18,7 @@ import { noCel } from "./settings-apps.js";
 import { paraQuem } from "./settings-mcp.js";
 import { saiuOpcoes } from "./settings.js";
 
-/* ---------- 1.5.0: Configurações › Opções › Tela cheia: em quanto tempo sem uso a Conversa recolhe sozinha */
+/* ---------- Configurações › Opções › Tela cheia: em quanto tempo sem uso a Conversa recolhe sozinha */
 /* ---------- Configurações › Opções › Conversas: as conversas paradas há mais de tantos dias saem sozinhas (as da tela e as mensagens do WhatsApp),
    para não ficarem guardadas para sempre */
 /* As prontas e, no fim, o Outro (o lápis), que abre o número embaixo, como no prazo das rondas. Nada muda até o Salvar do lado dele (menos dias
@@ -100,9 +100,9 @@ export function cardMemoria() {
         ${L && L.length ? `<ul class="lembrancas">${L.map(x => `<li${bqAttr('mem', x.texto, x.app || '', x.quem || '')}><span>${esc(x.texto)}<small>${esc([dataCurta(x.em), x.app, x.quem].filter(Boolean).join(' · '))}</small></span>
           <button class="bt-icone" data-a="lembrar-apagar" data-v="${esc(x.id)}" tabindex="-1" aria-label="Apagar">${ic('trash', 'ic-s')}</button></li>`).join('')}</ul>` : ''}</section>`;
 }
-/* ---------- 1.30.0: criar e mudar rondas (Mais › Rondas › Editar ou Nova ronda). No modo simples: o nome, se é por cômodo,
-   quais etapas prontas entram, a ordem e a pergunta de cada uma. O modo avançado (uma chave na tela Rondas) deixa escrever o
-   que a IA lê em cada etapa e criar etapas livres, com qualquer leitura dos apps ligados. */
+/* ---------- criar e mudar rondas (Mais › Rondas › Editar ou Nova ronda). No modo simples: o nome, se é por cômodo, quais etapas prontas
+   entram, a ordem e a pergunta de cada uma. O modo avançado (uma chave na tela Rondas) deixa escrever o que a IA lê em cada etapa e
+   criar etapas livres, com qualquer leitura dos apps ligados. */
 export function carregarEditor() {
   return pedir('rondas/editor').then(r => { S.editor = r; render(); }).catch(err => { toast(err.message); render(); });
 }

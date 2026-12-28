@@ -10,8 +10,8 @@ import settings
 from shared import arquivos
 
 # ---------- histórico de preços ----------. A cada busca gravada, o menor preço de cada item da lista fica guardado, um por dia
-# (/data/precos_dia.json: {produto sem acento: {nome, dias: {AAAA-MM-DD: [preço, loja]}}}), para saber se o preço de hoje é bom de verdade. Começa a
-# contar da 1.58.0: antes não havia preço guardado.
+# (/data/precos_dia.json: {produto sem acento: {nome, dias: {AAAA-MM-DD: [preço, loja]}}}), para saber se o preço de hoje é bom de verdade.
+# Começa a contar da. Antes não havia preço guardado.
 PRECOS_DIA = os.path.join(settings.DATA, "precos_dia.json")
 PRECOS_DIAS_MAX = 400
 PRECOS_ITENS_MAX = 600
@@ -23,7 +23,7 @@ def anotar_precos(cfg=None, of=None, hoje=None):
     quando, hoje = (f"{hoje}T12:00:00-03:00", hoje) if hoje else (dates.agora(), dates.hoje_br())
     of = dict((data_files.ler_json(settings.OFERTAS, {}) or {}) if of is None else of, gerado_em=quando)
     itens = [dict(i, mais_barato=price_drop._mais_barato_de_agora(i), precos=[p for p in i["precos"] if not p.get("visto")]) for i in export.dados_lista(cfg, of)[0]]
-    with arquivos.trava(PRECOS_DIA):  # a revisão completa: ler, mudar e gravar de uma vez só
+    with arquivos.trava(PRECOS_DIA):  # ler, mudar e gravar de uma vez só
         return _anotar_precos(itens, hoje)
 
 

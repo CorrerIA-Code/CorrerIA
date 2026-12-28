@@ -54,10 +54,11 @@ function meta(t, semTipo) {
 // Quando a casa viu, jogou ou leu, nos Concluídos
 export const dataBR = iso => new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('pt-BR');
 export const vistoEm = t => t.visto_em ? `${sitN(t.tipo, 'visto').toLowerCase()} em ${dataBR(t.visto_em)}` : '';
-// O nome e quem na linha de cima; embaixo, o tipo, a duração, o ano e a categoria na cor dela. sel: o Selecionar (um toque marca); lado: o tipo do
-// que já foi marcado (os outros ficam de fora) 0.74.0: as bolinhas de quem seguem no fim da linha do nome; onde a coluna é estreita (o celular com o
-// botão do episódio, a coluna do computador), descem para o fim da linha de baixo, e o nome fica com a linha inteira (o .t-g do styles.css). Na
-// Lista, a categoria é o pontinho da cor (nenhum no agrupado por categoria). comSit: o que já foi visto diz isso (o Buscar)
+// O nome e quem na linha de cima; embaixo, o tipo, a duração, o ano e a categoria na cor dela. sel: o Selecionar (um toque marca); lado: o
+// tipo do que já foi marcado (os outros ficam de fora). As bolinhas de quem seguem no fim da linha do nome; onde a coluna é estreita (o
+// celular com o botão do episódio, a coluna do computador), descem para o fim da linha de baixo, e o nome fica com a linha inteira (o .t-g
+// do styles.css). Na Lista, a categoria é o pontinho da cor (nenhum no agrupado por categoria). comSit: o que já foi visto diz isso (o
+// Buscar)
 /* O que está em Quero e já saiu começa num toque: Jogando, Lendo ou, num filme, Visto (sem guardar o que foi concluído, não). A série já tem o do
    próximo episódio */
 function atalhoSit(t) {

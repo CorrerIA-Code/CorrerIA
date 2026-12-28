@@ -65,7 +65,7 @@ MAX_ORIGENS = 40
 
 def origens(d, hoje=None):
     """As origens possíveis de um benefício: [(código, nome)]: cada conta de banco ("Banco · Pessoa") e cada fixo de
-    gasto que vale este mês ou depois (sem os recebimentos e os aportes, como o fixosBen do app.js). No máximo MAX_ORIGENS."""
+    gasto que vale este mês ou depois (sem os recebimentos e os aportes, como o fixosBen do benefit-form.js). No máximo MAX_ORIGENS."""
     ym = (hoje or date.today()).isoformat()[:7]
     out = []
     for bc in d.get("bancos") or []:

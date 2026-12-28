@@ -6,8 +6,8 @@ import urllib.request
 from data import store
 import settings
 
-# -- Anotações no MemorIA: com Usar equipamentos ligado lá (MemorIA 1.86.0), o share/memoria/integracao.json leva a rota das anotações; aqui, com
-# Integrações › MemorIA › Anotações na ficha ligado, a ficha de um item da casa mostra os blocos do MemorIA ligados a ele. Daqui só vai o id do item;
+# -- Anotações no MemorIA: com Usar equipamentos ligado lá, o share/memoria/integracao.json leva a rota das anotações; aqui, com Integrações
+# › MemorIA › Anotações na ficha ligado, a ficha de um item da casa mostra os blocos do MemorIA ligados a ele. Daqui só vai o id do item;
 # nada fica guardado aqui.
 
 MEMORIA_CORES = ("vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite")
@@ -36,8 +36,8 @@ def memoria_painel() -> str | None:
 
 def memoria_tela() -> str | None:
     """O endereço da tela do MemorIA no
-    navegador (a tela do integracao.json de lá, MemorIA 1.98.0), para a ficha abrir a janela Nova folha de lá
-    (<tela>/?novo=folha&janela=1&equipamento=<id>&nome=<nome>). Sem ela (um MemorIA de antes, ou que nunca foi aberto), None."""
+     navegador (a tela do integracao.json de lá, MemorIA), para a ficha abrir a janela Nova folha de lá
+     (<tela>/?novo=folha&janela=1&equipamento=<id>&nome=<nome>). Sem ela (um MemorIA de antes, ou que nunca foi aberto), None."""
     if not memoria_on():
         return None
     t = (memoria_info() or {}).get("tela")
@@ -82,10 +82,10 @@ def memoria_anotacoes(out: dict) -> list:
                       "cor": a.get("cor") if a.get("cor") in MEMORIA_CORES else "",
                       "folhas": n if isinstance(n, int) and not isinstance(n, bool) and n >= 0 else 0,
                       "titulo": txt(a.get("titulo"), 120), "trecho": txt(a.get("trecho"), 160),
-                      # 1.156.0 (o MemorIA 1.88.0): o texto da folha, com as linhas, para ler aqui como num caderno
+                      # o texto da folha, com as linhas, para ler aqui como num caderno
                       "texto": "\n".join(" ".join(l.split()) for l in str(a.get("texto") or "").replace("\r", "").split("\n"))[:4000].strip(),
                       "atualizada": a.get("atualizada")[:10] if isinstance(a.get("atualizada"), str) and re.match(r"\d{4}-\d{2}-\d{2}", a.get("atualizada")) else "",
-                      # 1.157.0 (o MemorIA 1.89.0): a folha com o papel e a letra do bloco
+                      # a folha com o papel e a letra do bloco
                       "papel": a.get("papel") if a.get("papel") in MEMORIA_PAPEIS else "pautado",
                       "letra": "normal" if a.get("letra") == "normal" else "mao",
                       "arquivado": a.get("arquivado") is True})

@@ -90,7 +90,7 @@ export const IMERC = pesqFicha({ ato: "item-merc", rota: "api/mercado", titulo: 
   guardado: (r) => r && r.preco_medio, achou: (st) => st.mercado, corpo: (m, it) => mercBody(m, it) });
 // pelo parseMoney: «1.234» sem a vírgula é mil duzentos e trinta e quatro (virava R$ 1,23)
 export const parseMercValor = (raw) => { const v = parseMoney(raw); return v > 0 ? v : NaN; };
-// EC-R45: os anúncios do preço, cada um com a condição (Usado ou Novo), o valor e a loja; a fonte da IA, só o nome
+// os anúncios do preço, cada um com a condição (Usado ou Novo), o valor e a loja; a fonte da IA, só o nome
 const mercFontes = (fs) => ((fs || []).some((f) => f.cond) ? `<p class="man-fontes-h">Anúncios</p><ul class="man-fontes">${fs.map((f) => `<li>${linkFora(f.url, f.titulo || f.site)}
       <span class="merc-cond"><b>${f.cond === "usado" ? "Usado" : "Novo"}</b>${esc([f.preco ? money(f.preco) : "", f.loja].filter(Boolean).map((x) => ` · ${x}`).join(""))}</span></li>`).join("")}</ul>` : fontesHtml(fs));
 export const mercDe = () => (serpMercOn() ? "Preço médio de um usado no Brasil, pelos anúncios do Mercado Livre e do Google Shopping." : "Preço médio de um usado no Brasil, pesquisado pela IA na internet.");
@@ -126,8 +126,7 @@ export async function dismissNews(it) {
     return r;
   } catch (e) { fail(e); return null; }
 }
-// Na ficha, a novidade conta como lida quando a lista aparece na tela. Antes, abrir a ficha já contava, também com ela lá embaixo, e a linha saía do
-// Agora sem ninguém ver
+// Na ficha, a novidade conta como lida quando a lista aparece na tela.
 let inewsOlho = null;
 function paintItemNews() {
   if (inewsOlho) inewsOlho.disconnect();

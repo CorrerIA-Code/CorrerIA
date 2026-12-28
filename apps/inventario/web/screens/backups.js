@@ -32,7 +32,7 @@ export async function createBackup(btn) {
 // Importar ou restaurar liga a opção do que veio e estava desligado aqui (os consumíveis, a garantia…), e o aviso diz
 const toastLigou = (msg, ligou) => toast(ligou ? `${msg}. ${ligou}` : msg, ligou ? { ms: 9000 } : {});
 async function restoreBackup(name) {
-  // PADROES.md: na confirmação, só o Apagar é vermelho
+  // na confirmação, só o Apagar é vermelho
   const ok = await confirmBox({ title: "Restaurar este backup?", body: `O inventário atual vira o de <b>${esc(name)}</b>. Antes, o app guarda uma cópia do atual.`, ok: "Restaurar" });
   if (!ok) return false;
   try { const res = await API.post("api/backups/restore", { name }); await loadData(); refreshAll(); toastLigou("Backup restaurado", res.ligou); return true; }

@@ -1,25 +1,45 @@
-# CronologIA
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/icon.png" width="112" alt=""></p>
 
-A agenda, com os calendários do Home Assistant, do Google e do Outlook, os remédios, as rotinas e as recompensas. Funciona com o Home Assistant ou sem ele, sozinho ou ligado aos outros módulos da CorrerIA.
+<h1 align="center">CronologIA</h1>
 
-- O dia de hoje: os remédios de cada pessoa e pet, as contas, os compromissos, a rotina e a manutenção
-- Calendário por mês, semana, 3 dias, dia ou lista
-- Aviso de remédio no celular, quanto resta e o que levar na viagem
-- Recompensas para quem faz, com pontos, prêmios e deméritos
-- Vacinas, documentos que vencem, o carro pelos quilômetros
-- Eventos de mensagens, fotos, fala e arquivos .ics
+<p align="center">A agenda, os remédios, as rotinas e as recompensas num lugar só, com os calendários do Home Assistant, do Google e do Outlook.</p>
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/agora.png" width="24%" alt="Hoje: os remédios de cada pessoa e do pet, com uma dose atrasada">
-  <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/recompensas.png" width="24%" alt="Recompensas: quem venceu a semana passada, o placar e o prêmio">
-  <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/remedio.png" width="24%" alt="Adicionar › Remédio: dose, quem toma e horários">
-  <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/contas.png" width="24%" alt="Contas a pagar do GerencIA com o Paguei">
-  <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/casa.png" width="24%" alt="Rotinas com pontos e a manutenção que está vencendo">
-  <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/mes.png" width="24%" alt="Mês com os pontinhos de cada calendário">
-  <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/3dias.png" width="24%" alt="3 dias com as horas, os remédios e as rotinas">
-  <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/importar.png" width="24%" alt="Eventos lidos de uma mensagem do WhatsApp pela IA">
-</p>
+<p align="center"><a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/cronologia/DOCS.md"><b>Manual</b></a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA#instalar">Instalar</a> &nbsp;·&nbsp; <a href="https://correria-code.github.io/CorrerIA/">Demonstração</a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/cronologia/CHANGELOG.md">Novidades</a></p>
 
-- **Como usar**: o [manual do CronologIA](https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/cronologia/DOCS.md), que é também a aba **Documentação** do módulo. Na **Conversa**, pergunte «como faço para…?».
-- **Como instalar**, os outros módulos e a licença: a [página da CorrerIA](https://github.com/CorrerIA-Code/CorrerIA). Precisa do Home Assistant 2025.8 ou mais novo. Sem ele, use o site próprio.
-- **O que mudou**: o [CHANGELOG](https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/cronologia/CHANGELOG.md).
+<table>
+<tr>
+<td width="25%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/agora.png" alt="Agora"><br><sub>Agora</sub></td>
+<td width="25%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/recompensas.png" alt="Recompensas"><br><sub>Recompensas</sub></td>
+<td width="25%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/remedio.png" alt="Novo remédio"><br><sub>Novo remédio</sub></td>
+<td width="25%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/contas.png" alt="Contas a pagar"><br><sub>Contas a pagar</sub></td>
+</tr>
+<tr>
+<td width="25%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/casa.png" alt="Rotinas"><br><sub>Rotinas</sub></td>
+<td width="25%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/mes.png" alt="Mês"><br><sub>Mês</sub></td>
+<td width="25%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/3dias.png" alt="3 dias"><br><sub>3 dias</sub></td>
+<td width="25%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/importar.png" alt="Eventos por mensagem"><br><sub>Eventos por mensagem</sub></td>
+</tr>
+</table>
+
+## O que ele faz
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/calendar-days.svg" width="22" align="left" alt=""> <b>Agenda</b><br>Por mês, semana, 3 dias, dia ou lista.</td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/pill.svg" width="22" align="left" alt=""> <b>Remédios</b><br>Aviso no celular, quanto resta e o que levar na viagem.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/repeat.svg" width="22" align="left" alt=""> <b>Rotinas e manutenção</b><br>O que se repete, com a vez de cada pessoa e o prazo.</td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/star.svg" width="22" align="left" alt=""> <b>Recompensas</b><br>Pontos para quem faz, com prêmios e deméritos.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/scan-text.svg" width="22" align="left" alt=""> <b>Eventos sem digitar</b><br>De mensagens, fotos, fala e arquivos .ics.</td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/receipt.svg" width="22" align="left" alt=""> <b>Contas a pagar</b><br>As do GerencIA, com o <b>Paguei</b> na agenda.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/shield.svg" width="22" align="left" alt=""> <b>Vacinas e documentos</b><br>Avisa antes de vencer.</td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/car.svg" width="22" align="left" alt=""> <b>Carro</b><br>A revisão pelos quilômetros.</td>
+</tr>
+</table>
+
+Precisa do Home Assistant 2025.8 ou mais novo. Sem ele, funciona no site próprio, sozinho ou ligado aos outros módulos da [CorrerIA](https://github.com/CorrerIA-Code/CorrerIA). As imagens são da demonstração, com pessoas e dados inventados.

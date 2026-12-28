@@ -74,7 +74,7 @@ function seguinte(t, p) {
   return d ? [d.n, 1] : null;
 }
 const ateEp = (s, e) => s[0] < e.temp || (s[0] === e.temp && s[1] <= e.ep);
-// a revisão: o próximo com a data de hoje (ou de antes) também já saiu (o laço lê o TMDB de novo em até 20 horas)
+// o próximo com a data de hoje (ou de antes) também já saiu (o laço lê o TMDB de novo em até 20 horas)
 const jaSaiu = (t, s) => (!!t.proximo && (t.proximo.data || '9') <= hojeISO() && ateEp(s, t.proximo)) || !t.ultimo || ateEp(s, t.ultimo);
 // os tipos que a casa controla (Opções › O que controlar)
 export const ligados = () => Object.keys(NOMES).filter(k => S.e.ajustes.tipos[k]);

@@ -15,11 +15,11 @@ from services import investment_offers, savings_tips
 import settings
 from shared import arquivos
 
-# ---------------------------------------------------------------- assinaturas em promoção (Mais › Benefícios › Oportunidades)
-# As assinaturas do catálogo (promocoes.py) que funcionam nos aparelhos do InventarIA, conferidas como as oportunidades
-# de investimento (1.64.2): com o Avisar no celular delas, no Horário, todo dia ou A cada tantos dias; sem o aviso,
-# quando alguém olha e a última leitura passou desse tanto de dias. A IA só lê a página que mudou. Uma promoção nova vai
-# para os celulares de Quem recebe das oportunidades e entra nos Avisos da Agora e no CronologIA por 7 dias.
+# ---------------------------------------------------------------- assinaturas em promoção (Mais › Benefícios › Oportunidades) As
+# assinaturas do catálogo (promocoes.py) que funcionam nos aparelhos do InventarIA, conferidas como as oportunidades de investimento: com o
+# Avisar no celular delas, no Horário, todo dia ou A cada tantos dias; sem o aviso, quando alguém olha e a última leitura passou desse tanto
+# de dias. A IA só lê a página que mudou. Uma promoção nova vai para os celulares de Quem recebe das oportunidades e entra nos Avisos da
+# Agora e no CronologIA por 7 dias.
 
 PROMOS_ARQ = os.path.join(settings.DATA_DIR, "promocoes.json")
 PROMOS_BASE = os.environ.get("GERENCIA_PROMOS_BASE", "")  # só para testes: as páginas viram <base><id>

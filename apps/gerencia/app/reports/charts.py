@@ -249,8 +249,7 @@ def gerar_relatorio_graficos_pdf(d, uso=None, com_horas=False, ano_ir=None):
         return 36 + (12 * len(txt) + 2 if txt else 0) + corpo + 10 * len(nota) + 24
 
     def em_partes(b):
-        """Os Cartões que não cabem numa folha, em partes que cabem (antes, o terceiro cartão saía
-        para fora do papel). A nota vai com a última."""
+        """Os Cartões que não cabem numa folha, em partes que cabem. A nota vai com a última."""
         if not b.get("aneis") or alto(b) <= ALTO:
             return [b]
         out, resto = [], list(b["aneis"])

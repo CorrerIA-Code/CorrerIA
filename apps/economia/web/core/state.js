@@ -40,8 +40,8 @@ export function setMODO(v) { return (MODO = v); }
 export function setExemplo(v) { return (exemplo = v); }
 export function setD(v) { return (D = v); }
 export function setEstado(v) { return (estado = v); }
-// a revisão completa: o id desta página aberta, no Salvar e na cor (X-Pagina); o servidor sabe que a revisão de antes foi
-// dela e só recusa (409) o Salvar com a revisão velha quando outro aparelho gravou no meio
+// o id desta página aberta, no Salvar e na cor (X-Pagina); o servidor sabe que a revisão de antes foi dela e só recusa (409) o Salvar com a
+// revisão velha quando outro aparelho gravou no meio
 export var PAGINA = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 export var CAT, filtro = 'todas', menuAberto = null, termoAberto = null;
 export function setTermoAberto(v) { return (termoAberto = v); }
@@ -57,9 +57,9 @@ export var ui = lerLocal(KEY_UI) || {};
 export var VIEWS = ['lista', 'roteiro', 'ofertas', 'mais'];
 // A tela da lista e do que vale agora
 export var TITULOS = {lista:'Agora', roteiro:'Roteiro', ofertas:'Ofertas', mais:'Mais'};
-// Mais é um menu: as telas (ui.maisTela; '' é o menu) e as abas de Configurações (ui.maisAba): a Casa é uma aba das Configurações, depois de
-// Integrações (como o WhatsApp e o MCP do CorrerIA); o Combustível virou a tela Combustíveis 1.122.0 e 1.151.0: os cartões dos Gráficos e do
-// Relatório, na ordem de sempre (o CARTOES do graficos.py; veja o abreOrdem)
+// Mais é um menu: as telas (ui.maisTela; '' é o menu) e as abas de Configurações (ui.maisAba): a Casa é uma aba das Configurações, depois
+// de Integrações (como o WhatsApp e o MCP do CorrerIA); o Combustível virou a tela Combustíveis. Os cartões dos Gráficos e do Relatório, na
+// ordem de sempre (o CARTOES do graficos.py; veja o abreOrdem)
 export var CARTOES = {graficos:['pago_acima', 'economia', 'gasto', 'inflacao', 'reposicao', 'combustivel'], relatorio:['numeros', 'pago_acima', 'economia', 'gasto', 'inflacao', 'reposicao', 'combustivel', 'itens']};
 export var MAIS_IDS = ['lojas', 'reposicao', 'combustivel', 'graficos', 'relatorio', 'config', 'sobre'];
 export var MAIS_TELAS = {lojas:'Lojas', reposicao:'Reposição', combustivel:'Combustíveis', graficos:'Gráficos', relatorio:'Relatório', config:'Configurações', sobre:'Sobre'};
@@ -143,13 +143,13 @@ export function normaliza(c){
     lojas_cada: diasCada(c.lojas_cada), lojas_aviso: c.lojas_aviso === true, lojas_para: pessoasDe(c.lojas_para),
     ben_cada: diasCada(c.ben_cada), ben_aviso: c.ben_aviso === true, ben_para: pessoasDe(c.ben_para),
     baixou_aviso: c.baixou_aviso === true, baixou_para: pessoasDe(c.baixou_para),  // O Item da lista baixou de preço
-    // 1.70.0 (a ideia combinada: os descontos fixos por loja): {rede: {pct de 0,5 a 50, como?}}, o cartão da loja ou o cashback
+    // {rede: {pct de 0,5 a 50, como?}}, o cartão da loja ou o cashback
     descontos: (function(d){ var o = {}; Object.keys(d && typeof d === 'object' ? d : {}).forEach(function(id){ var x = d[id] || {}, n = Math.round(Number(x.pct) * 10) / 10; if (n >= 0.5 && n <= 50) o[id] = {pct:n, como:corta(String(x.como || '').trim(), 40)}; }); return o; })(c.descontos),
     cupons_meus: arr(c.cupons_meus).filter(function(k){ return k && k.beneficio && k.rede; }),
     roteiro: {paradas:Math.min(4, Math.max(1, Math.round(Number(ro.paradas)) || 2)), escopo:ro.escopo === 'acabando' ? 'acabando' : 'tudo',
-      // O Pedir online e o Incluir o que acabou no InventarIA saíram da Preparação; o online entra sempre que o Online está no Onde, e o que acabou
-      // no InventarIA vai pelo Agora 1.70.0 (a ideia combinada: o custo do deslocamento): o carro, desligado de início; o litro vazio usa a média da
-      // ANP 1.109.0: o carro saiu do Roteiro; o guardado fica
+      // O Pedir online e o Incluir o que acabou no InventarIA saíram da Preparação; o online entra sempre que o Online está no Onde, e o
+      // que acabou no InventarIA vai pelo Agora. O carro, desligado de início; o litro vazio usa a média da ANP. O carro saiu do Roteiro; o
+      // guardado fica
       carro:(function(k){ k = k && typeof k === 'object' ? k : {}; var km = Number(k.km_l), li = Number(k.litro); return {ligado:k.ligado === true, km_l:km >= 3 && km <= 40 ? km : 10, combustivel:['gasolina', 'etanol', 'diesel'].indexOf(k.combustivel) >= 0 ? k.combustivel : 'gasolina', litro:li >= 1 && li <= 20 ? li : null}; })(ro.carro),
       listas:arr(ro.listas).filter(function(id, k, a){ return (idsListas[id] || id === NENHUMA) && a.indexOf(id) === k; }).filter(function(_, k, a){ return a.length === 1; })},  // uma lista; vazio: a da Minha lista, ou a primeira
     listas: listas,

@@ -35,7 +35,7 @@
 .lsum.sel .sel-n { flex: 1; min-width: 0; color: var(--text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lsum.sel b { color: var(--text); font: 600 17px/1 var(--font-d); white-space: nowrap; }
 .lsum .btn { flex: none; }
-/* 1.93.0 (PADROES.md): a contagem à esquerda, em 15 px, cinza; o Selecionar à direita, na cor do app, sem caixa */
+/* a contagem à esquerda, em 15 px, cinza; o Selecionar à direita, na cor do app, sem caixa */
 .lsum:not(.sel) { min-height: 40px; }
 .lsum > span:first-child { flex: 1; min-width: 0; }
 .lsum > .dobrar-tudo { flex: none; }
@@ -44,7 +44,7 @@
 .lmarca-vaga { flex: none; width: 26px; }  /* A linha que não se marca (o aporte, a fatura): as iniciais seguem na mesma coluna */
 .lanc.marcado, .lanc.marcado:active { background: color-mix(in srgb, var(--accent) 16%, var(--card)); --muted: var(--text-2); }  /* No fundo na cor do app, a letra cinza ficava fraca */
 .lanc.fora { opacity: .45; cursor: default; }
-/* A barra do Selecionar, a do InventarIA: com o fundo da tela e a linha em cima, encostada na barra de baixo (antes, solta por cima da lista) */
+/* A barra do Selecionar, a do InventarIA: com o fundo da tela e a linha em cima, encostada na barra de baixo */
 .selbar { position: sticky; bottom: calc(67px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
   margin: 12px -6px 0; padding: 10px 6px; background: var(--bg); border-top: 1px solid var(--line); }
 .selbar .btn { justify-content: center; min-width: 0; }
@@ -52,11 +52,11 @@
 
 /* Agrupar por, no padrão da família (o dos Consumíveis do InventarIA): o título pequeno que fecha o bloco (fechado, o escolhido ao lado), as
    escolhas numa barra só, do mesmo tamanho; os grupos com o ícone, o nome, quantos e a soma */
-/* 1.93.0 (PADROES.md, "O alto das listas"): a linha igual nos apps: 40 px, o ícone de 18 px na cor do app, o nome em 15 px,
-   peso 500, na cor do texto; fechado, o escolhido em cinza; a seta no fim */
+/* a linha igual nos apps: 40 px, o ícone de 18 px na cor do app, o nome em 15 px, peso 500, na cor do texto; fechado, o escolhido em
+   cinza; a seta no fim */
 /* (a coluna pode encolher: a 320 px, o escolhido comprido empurrava a seta e saía do cartão, em vez de acabar em «…») */
 .agrupar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 0 0 8px; }
-/* 1.115.0 (PADROES.md, «O alto das listas»): o Filtros (e o Agrupar por) num cartão, com o que abre dentro dele */
+/* o Filtros (e o Agrupar por) num cartão, com o que abre dentro dele */
 .card.alto-lista { padding: 4px 16px; margin-bottom: 14px; }
 .card.alto-lista > .agrupar:last-child { margin-bottom: 4px; }
 .agrupar.fechado { gap: 0; }
@@ -163,10 +163,10 @@
 .papel-2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; align-items: end; }
 #f-ticker { text-transform: uppercase; }
 
-/* PADROES.md, «Apagar sempre em vermelho»: o Apagar de uma frase da Memória da IA */
+/* o Apagar de uma frase da Memória da IA */
 .icbtn[data-a="mem-del"] { color: var(--danger); border: 1.5px solid color-mix(in srgb, var(--danger) 55%, transparent); }
 
-/* 1.109.2 (PADROES.md, «O alto das listas»): o Filtros, uma linha que fecha, como o Agrupar por, e logo acima dele */
+/* o Filtros, uma linha que fecha, como o Agrupar por, e logo acima dele */
 .agrupar.filtros { margin-bottom: 0; }
 .agrupar.filtros:not(.fechado) { margin-bottom: 8px; }
 .filtros-corpo { display: grid; gap: 8px; min-width: 0; }
@@ -189,8 +189,8 @@
 /* No computador, o foco do teclado aparece nas escolhas e nos botões das janelas; a janela com o foco, sem contorno */
 .folha:focus { outline: none; }
 
-/* PADROES.md: o Abrir tudo e o Fechar tudo (o dobrartudo.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
-/* PADROES.md: sem a busca ao lado, o Abrir tudo e o Fechar tudo no fim de uma linha fina; escondido o botão, a linha some junto */
+/* o Abrir tudo e o Fechar tudo (o dobrartudo.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
+/* sem a busca ao lado, o Abrir tudo e o Fechar tudo no fim de uma linha fina; escondido o botão, a linha some junto */
 .dobrar-linha { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
 .dobrar-linha::before { content: ""; flex: 1; height: 1px; background: var(--line); }
 .dobrar-linha:has(> .dobrar-tudo[hidden]) { display: none; }
@@ -205,7 +205,7 @@
 @media (max-width: 420px) { .folha-cab > .dobrar-tudo.dt-cab .dt-l { display: none; } }
 .dobrar-tudo { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 2px; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .dobrar-tudo[hidden] { display: none; }
-/* PADROES.md: o Abrir tudo e o Fechar tudo na linha da busca, à direita */
+/* o Abrir tudo e o Fechar tudo na linha da busca, à direita */
 .busca-linha { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
 .busca-linha > .busca-rapida { flex: 1; min-width: 0; margin: 0; }
 .busca-linha > .dobrar-tudo { flex: none; }
@@ -238,9 +238,8 @@ html:not([data-foco="teclado"]) :has(> input:focus-visible) { outline: none !imp
 /* No computador, embaixo do cartão, à direita, com 280 px */
 @media (min-width: 1000px) { .rel-tools > .btn { justify-self: end; width: 280px; } }
 .rel-corpo { display: block; margin-top: 14px; }
-/* 1.121.0 («Adicionar pelo CorrerIA»: ?novo=<tipo>&janela=1, o html[data-janela] do app.js): só a janela de cadastro, na
-   página toda (a página é a janela; o CorrerIA põe a moldura): sem a barra de baixo, a barra lateral e o app atrás, sem a
-   sombra escura, com o fundo do cartão */
+/* só a janela de cadastro, na página toda (a página é a janela; o CorrerIA põe a moldura): sem a barra de baixo, a barra lateral e o app
+   atrás, sem a sombra escura, com o fundo do cartão */
 html[data-janela], html[data-janela] body { background: var(--card); }
 html[data-janela] body { padding: 0; }
 html[data-janela] #app:not(.falhou), html[data-janela] #nav, html[data-janela] #lado, html[data-janela] .veu { display: none; }

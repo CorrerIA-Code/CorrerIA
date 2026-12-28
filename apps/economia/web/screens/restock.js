@@ -47,8 +47,8 @@ export function consDe(nome){
   if (!c && (n = repParecido(nome, cs.map(function(c){ return c.nome; })))) c = cs.filter(function(c){ return c.nome === n; })[0];
   return CONS_DE.m[k] = c || null;
 }
-// De onde o item conta: o desde dele ou, no que veio do InventarIA, a compra anotada lá depois (o Dura até menos a duração), como o repor_desde do
-// servidor. Antes, o que a casa já tinha comprado por lá seguia como Hora de repor
+// De onde o item conta: o desde dele ou, no que veio do InventarIA, a compra anotada lá depois (o Dura até menos a duração), como o
+// repor_desde do servidor.
 function repDesde(r){
   var c = r.origem === 'inventario' ? consDe(r.nome) : null;
   if (!c || !(c.dias > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(String(c.dura_ate || ''))) return r.desde;
@@ -100,7 +100,7 @@ export function carregaRepFontes(){
     .catch(function(){ REP_F_PEDINDO = false; REP_F = REP_F || {}; pintaReposicao(); pintaRepOpcoes(); })
     .then(mandaInv);  // O que esperava a conexão, só depois desta leitura: a resposta dela, de antes da compra, ficava por cima
 }
-// ao voltar para o app e a cada 10 minutos: o dia de hoje e, 1.153.6, o que mudou nos outros apps. O consumível comprado no InventarIA ficava no
+// ao voltar para o app e a cada 10 minutos: o dia de hoje e o que mudou nos outros apps. O consumível comprado no InventarIA ficava no
 // Acabando até a página abrir de novo
 export function repVoltou(){
   if (document.hidden) return;
@@ -277,8 +277,8 @@ function pintaInvAgora(vez){
   var cs = invAcabando(vez);
   $('invAgora').hidden = !cs.length;
   $('invAgoraN').textContent = cs.length + (cs.length > 1 ? ' itens' : ' item');
-  // A foto do consumível, como na Reposição, e o toque na linha (fora do botão) abre a ficha dele no InventarIA, pelo painel do Home Assistant
-  // (<painel>/i/<id>, o InventarIA 1.186.0); fora do Home Assistant (no exemplo), sem o toque
+  // A foto do consumível, como na Reposição, e o toque na linha (fora do botão) abre a ficha dele no InventarIA, pelo painel do Home
+  // Assistant (<painel>/i/<id>, o InventarIA); fora do Home Assistant (no exemplo), sem o toque
   var painel = MODO === 'addon' && REP_F && REP_F.inventario && /^\/app\/[a-z0-9_]{3,80}$/.test(String(REP_F.inventario.painel || '')) ? REP_F.inventario.painel : '';
   $('invAgoraLista').innerHTML = cs.map(function(c){
     var ab = painel && c.id ? painel + '/i/' + encodeURIComponent(c.id) : '';
@@ -458,8 +458,7 @@ export function repDeDias(d){
   var u = d !== 365 && [[30, 'mes'], [7, 'semana'], [1, 'dia']].filter(function(x){ return d % x[0] === 0 && d / x[0] <= 365; })[0];
   return u ? [d / u[0], u[1]] : [Math.round(d / 30), 'mes'];
 }
-/* 1.153.9 (achado com os apps ligados entre si: o Comprei hoje e o Desfazer tocados sem conexão nunca chegavam ao InventarIA): o
-   aviso fica numa fila deste aparelho até o EconomIA responder, e vai na ordem, com o dia da compra (em). O k é o nome dele: o que
+/* o aviso fica numa fila deste aparelho até o EconomIA responder, e vai na ordem, com o dia da compra (em). O k é o nome dele: o que
    chegou e ficou sem resposta vai de novo, e o servidor não o atende duas vezes */
 var KEY_INV = 'ofertas-bairro:inventario-por-avisar', INV_MEM = null, INV_VAI = false, invT = null;
 function invNaFila(){ return INV_MEM || arr(lerLocal(KEY_INV)); }

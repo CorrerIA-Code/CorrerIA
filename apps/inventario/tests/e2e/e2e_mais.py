@@ -6,6 +6,7 @@ import json
 import os
 import re
 import zipfile
+from pathlib import Path
 
 from e2e_lib import OVERFLOW, TMP, main
 
@@ -133,9 +134,9 @@ async def body(r, p):
         path = os.path.join(TMP, f"export.{kind}")
         await d.save_as(path)
         got[kind] = (d.suggested_filename, path)
-    rows = list(csv.reader(io.StringIO(open(got["csv"][1], encoding="utf-8-sig").read()), delimiter=";"))
+    rows = list(csv.reader(io.StringIO(Path(got["csv"][1]).read_text(encoding="utf-8-sig")), delimiter=";"))
     r.check(got["csv"][0].endswith(".csv") and len(rows) == 39 and rows[0][:6] == ["Código", "Cômodo", "Zona", "Item", "Marca", "Modelo"] and rows[1][9] == "1800,00", f"CSV: cabeçalho e 38 itens ({got['csv'][0]}, {len(rows)} linhas)")
-    js = json.load(open(got["json"][1], encoding="utf-8"))
+    js = json.loads(Path(got["json"][1]).read_text(encoding="utf-8"))
     r.check(len(js["items"]) == 38 and len(js["rooms"]) == 6, "JSON: todos os itens e cômodos")
     with zipfile.ZipFile(got["zip"][1]) as z:
         names = z.namelist()

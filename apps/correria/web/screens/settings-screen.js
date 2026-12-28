@@ -22,7 +22,7 @@ export function cardTelaCheia(e) {
         ${escolhaTempo('recolher')}</div>
         ${quadrosOn(e) ? `<div class="linha-sw" id="quadro-cheia"><div>${tituloLinha('gauge', 'Quadro no painel')}<span>Os seus quadros aparecem nos blocos do painel e se revezam sozinhos, para ver tudo de longe.</span></div>
           <button class="sw${e.quadro.ligado ? ' on' : ''}" data-a="qd-ligar" role="switch" aria-checked="${!!e.quadro.ligado}" aria-label="Quadro no painel"></button></div>` : ''}
-        ${/* O botão é da CronologIA 1.252.0; o que some a mais, na janela de cada quadro */ ''}
+        ${/* O botão é da CronologIA; o que some a mais, na janela de cada quadro */ ''}
         ${vis.pode ? `<div class="linha-sw" id="visita-op"><div>${tituloLinha('eye-off', 'Visita em casa')}<span>Um botão tira do painel o dinheiro, os remédios e as contas até a meia-noite.</span></div>
           <button class="sw${vis.ligada ? ' on' : ''}" data-a="visita-ligar" role="switch" aria-checked="${!!vis.ligada}" aria-label="Visita em casa"></button></div>` : ''}
         ${e.painel_cabecalho ? `<div class="linha-sw" id="yt-op"><div>${tituloLinha('youtube', 'YouTube')}<span>Um botão abre o YouTube no lugar da Conversa, para assistir sem sair da Tela cheia.</span></div>

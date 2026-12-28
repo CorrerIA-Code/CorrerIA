@@ -16,7 +16,7 @@
 .gr-nome small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
 .gr-linha.off .gr-nome b { color: var(--muted); }
 .gr-voltar { width: 100%; justify-content: center; }
-/* 1.152.0 (CorrerIA), 1.184.0 (GerencIA), 1.206.0 (InventarIA): a dobra Onde ver o consumo e o saldo, com o título como o dos Últimos pedidos */
+/* a dobra Onde ver o consumo e o saldo, com o título como o dos Últimos pedidos */
 .uso-onde { margin: 10px 0 0; }
 .uso-onde .uso-nota:first-of-type { margin-top: 4px; }
 
@@ -25,8 +25,8 @@
 .busca-rapida kbd { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); padding: 3px 6px; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; background: var(--card); color: var(--muted); font-size: 12px; font-weight: 500; line-height: 1; pointer-events: none; }
 .busca-rapida input:focus ~ kbd, .busca-rapida input:not(:placeholder-shown) ~ kbd { display: none; }
 
-/* 1.162.0 (o começo igual nos 8 apps): o cartão «Vamos começar» da casa nova. No celular, um botão por linha, na largura toda;
-   no computador, dois por linha, e o primeiro (o passo certo) sozinho na linha quando sobra um */
+/* o cartão «Vamos começar» da casa nova. No celular, um botão por linha, na largura toda; no computador, dois por linha, e o primeiro (o
+   passo certo) sozinho na linha quando sobra um */
 .comeco-acts > .btn { width: 100%; min-width: 0; margin: 0; }
 @media (min-width: 1000px) {
   .comeco-acts:not(.sc-linha) > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }

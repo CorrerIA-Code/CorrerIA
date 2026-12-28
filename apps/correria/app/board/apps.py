@@ -13,10 +13,9 @@ from board import lines
 
 
 def _do_app(app, apps, filtro=None, vazio="Tudo em dia", pelo_total=False):
-    """O quadro pronto de um app: as linhas da ferramenta agora dele ({linhas: [{texto, detalhe?, tom?}], total});
-    nada para agora, «Tudo em dia»; o app fora (não ligado no CorrerIA ou sem resposta), nenhuma linha. Filtro, só
-    as linhas de um tipo (FILTRO), e vazio, o que diz sem nenhuma. Pelo_total, o «E mais» conta pelo total do app,
-    menos os outros (o que ele diz que não é deste quadro)."""
+    """O quadro pronto de um app: as linhas da ferramenta agora dele ({linhas: [{texto, detalhe?, tom?}], total}); nada para agora, «Tudo em
+    dia»; o app fora, nenhuma linha. filtro: só as linhas de um tipo (FILTRO), e vazio, o que diz sem nenhuma. pelo_total: o «E mais»
+    conta pelo total do app, menos o que ele diz que não é deste quadro."""
     v = (apps or {}).get(app)
     if not isinstance(v, dict):
         return []
@@ -122,8 +121,8 @@ PREVISAO_RE = re.compile(r"^Previsão do mês: ([\d.,]+) h \([^)]*\), (R\$ [\d.,
 
 
 def _horas(texto):
-    """Horas do mês: o Salário por hora do GerencIA 1.150.0 (o gerencia_horas, em texto): as horas lançadas no mês, os
-    dias úteis, a média por dia útil, a previsão do mês e o que vai no salário. Com o Salário por hora desligado lá, sem página."""
+    """Horas do mês: o Salário por hora do GerencIA (o gerencia_horas, em texto): as horas lançadas no mês, os
+     dias úteis, a média por dia útil, a previsão do mês e o que vai no salário. Com o Salário por hora desligado lá, sem página."""
     if not isinstance(texto, str) or "está desligado" in texto:
         return []
     out = []
@@ -154,8 +153,8 @@ def _investimentos(texto):
     return lines._com_mais(linhas) or [lines._nada("Nenhum investimento")]
 
 
-# O nome vai até os dois-pontos de antes da lista ou do preço («Pilhas AA: em cartela: sem preço na última busca» era cortado em «Pilhas AA»); o
-# preço, até os centavos (com «, visto em 21/12» depois, saía «R$ 4,89,»)
+# O nome vai até os dois-pontos de antes da lista ou do preço (pode ter outros no meio: «Pilhas AA: em cartela: sem preço na última busca»);
+# o preço, até os centavos (pode vir «, visto em 21/12» depois)
 LISTA_RE = re.compile(r"^- (?:(\d+) × )?(?:(.+): (?=em |sem lista\b|mais barato no |sem preço)|([^:]+):)(.*)$")
 BARATO_RE = re.compile(r"mais barato no (.+?), (R\$ \d[\d.]*(?:,\d\d)?)")
 
@@ -199,9 +198,9 @@ def _continuar(texto):
 
 
 def _metas(texto):
-    """Metas: as oportunidades dos benefícios do GerencIA 1.117.0 (o gerencia_metas, em JSON), da mais perto de dar
-    para a mais longe: o que ganha e quanto falta (as que já dão, em verde), com a barra do quanto já tem. As sem como saber
-    (a conta saiu, sem faturas) ficam de fora."""
+    """Metas: as oportunidades dos benefícios do GerencIA (o gerencia_metas, em JSON), da mais perto de dar
+     para a mais longe: o que ganha e quanto falta (as que já dão, em verde), com a barra do quanto já tem. As sem como saber
+     (a conta saiu, sem faturas) ficam de fora."""
     d = house._json_de(texto)
     if d is None or not isinstance(d.get("metas"), list):
         return []
@@ -288,7 +287,7 @@ def _amanha(texto, hoje=None):
 
 
 def _gastos_mes(texto):
-    """Gastos do mês: as categorias do gerencia_gastos_mes (GerencIA 1.118.0, em JSON), do maior, com a barra."""
+    """Gastos do mês: as categorias do gerencia_gastos_mes (GerencIA, em JSON), do maior, com a barra."""
     d = house._json_de(texto)
     if d is None or not isinstance(d.get("categorias"), list):
         return []
@@ -300,7 +299,7 @@ def _gastos_mes(texto):
 
 
 def _assinaturas(texto):
-    """Assinaturas: o gerencia_assinaturas (GerencIA 1.118.0, em JSON): o total por mês e cada serviço, da mais cara."""
+    """Assinaturas: o gerencia_assinaturas (GerencIA, em JSON): o total por mês e cada serviço, da mais cara."""
     d = house._json_de(texto)
     if d is None or not isinstance(d.get("assinaturas"), list):
         return []
@@ -313,7 +312,7 @@ def _assinaturas(texto):
 
 
 def _promocoes(texto):
-    """Promoções: o economia_promocoes (EconomIA 1.76.0, em JSON): os itens da lista em oferta agora, o preço e a loja."""
+    """Promoções: o economia_promocoes (EconomIA, em JSON): os itens da lista em oferta agora, o preço e a loja."""
     d = house._json_de(texto)
     if d is None or not isinstance(d.get("itens"), list):
         return []
@@ -328,7 +327,7 @@ def _promocoes(texto):
 
 
 def _por_pessoa(texto):
-    """Quem faz o quê: o resolvia_por_pessoa (ResolvIA 2.122.0, em JSON): as tarefas abertas de cada pessoa e as da casa."""
+    """Quem faz o quê: o resolvia_por_pessoa (ResolvIA, em JSON): as tarefas abertas de cada pessoa e as da casa."""
     d = house._json_de(texto)
     if d is None or not isinstance(d.get("pessoas"), list):
         return []
@@ -344,7 +343,7 @@ def _por_pessoa(texto):
 
 
 def _lembretes(texto):
-    """Lembretes de hoje: o memoria_lembretes_hoje (MemorIA 1.71.0, em JSON): o que abre hoje, pela hora; o que já passou, por último."""
+    """Lembretes de hoje: o memoria_lembretes_hoje (MemorIA, em JSON): o que abre hoje, pela hora; o que já passou, por último."""
     d = house._json_de(texto)
     if d is None or not isinstance(d.get("hoje"), list):
         return []
@@ -476,8 +475,8 @@ SUBIU_RE = re.compile(rf"^- (.+?): ({lines._BRL}) \(antes ({lines._BRL}); \+({li
 
 
 def _subiram(texto):
-    """Gastos que subiram: o gerencia_comparar_meses (GerencIA 1.96.0, em texto; sem argumentos, este mês contra o anterior,
-    os dois até o dia de hoje): o total do mês e as categorias que mais subiram, em vermelho, com quanto a mais."""
+    """Gastos que subiram: o gerencia_comparar_meses (GerencIA, em texto; sem argumentos, este mês contra o anterior,
+     os dois até o dia de hoje): o total do mês e as categorias que mais subiram, em vermelho, com quanto a mais."""
     if not isinstance(texto, str) or not texto.strip():
         return []
     ls = texto.splitlines()
@@ -500,8 +499,8 @@ PRECO_RE = re.compile(rf"^- (.+?): ({lines._BRL})(?: \((.+?)\))?, (?:na média|(
 
 
 def _precos(texto):
-    """Preço subiu ou caiu: o economia_historico_precos sem produto (EconomIA 1.58.0, em texto): os itens da lista com o preço
-    de hoje contra a média dos dias guardados. Os que mais caíram (verde) e os que mais subiram (vermelho), depois os na média."""
+    """Preço subiu ou caiu: o economia_historico_precos sem produto (EconomIA, em texto): os itens da lista com o preço
+     de hoje contra a média dos dias guardados. Os que mais caíram (verde) e os que mais subiram (vermelho), depois os na média."""
     if not isinstance(texto, str) or not texto.strip():
         return []
     if texto.startswith("Ainda não há"):
@@ -568,9 +567,9 @@ FOLGA = {0: "fim de semana de 3 dias", 4: "fim de semana de 3 dias", 1: "ponte n
 
 
 def _feriados(texto, hoje=None):
-    """Feriados e pontes: o cronologia_feriados (CronologIA 1.190.0, em texto: «AAAA-MM-DD (dia): nome»): os próximos e o que
-    dão de folga. Na segunda ou na sexta, o fim de semana de 3 dias, e na terça ou na quinta, a ponte, em verde; no meio da
-    semana e no fim de semana, sem cor."""
+    """Feriados e pontes: o cronologia_feriados (CronologIA, em texto: «AAAA-MM-DD (dia): nome»): os próximos e o que
+     dão de folga. Na segunda ou na sexta, o fim de semana de 3 dias, e na terça ou na quinta, a ponte, em verde; no meio da
+     semana e no fim de semana, sem cor."""
     if not isinstance(texto, str) or not texto.strip():
         return []
     hoje = hoje or datetime.date.today()
@@ -778,9 +777,9 @@ def _amados(texto):
 
 
 def _por_fazer(v):
-    """InventarIA: por fazer: quantas notas faltam lançar e quantas novidades ninguém leu (o por_fazer que o
-    limpar_agora do server.py tira do agora do InventarIA), cada número com os dois primeiros nomes. Um recall no meio das
-    novidades deixa o número em vermelho. Os dois em zero, uma linha só; o app fora, nenhuma."""
+    """InventarIA: por fazer: quantas notas faltam lançar e quantas novidades ninguém leu (o por_fazer do limpar_agora, no now.py), cada
+    número com os dois primeiros nomes. Um recall no meio das novidades deixa o número em vermelho. Os dois em zero, uma linha só; o app
+    fora, nenhuma."""
     if not isinstance(v, dict):
         return []
     out = []

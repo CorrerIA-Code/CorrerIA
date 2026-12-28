@@ -22,6 +22,6 @@ Nas listas que não aceitam data (as da Alexa, a Shopping list), o prazo fica gu
 Em **Mais › Configurações › Opções › Prazos**, desligado de início. Uma vez por dia, no horário escolhido (08:00 de início, de meia em meia hora), cada pessoa recebe no celular o que vence hoje nas listas dela e nas de todos: um por linha, com o horário quando tem, e quantos estão atrasados. Tocar no aviso abre o **Agora**.
 
 - **Quando avisar**: **Na véspera**, **3 dias antes** ou **Outro** (até 30 dias) põem no mesmo aviso o que vence naquele dia, também quando nada vence hoje.
-- **Quem recebe**: um botão para cada pessoa da casa; toque para tirar ou pôr. De início, todos recebem. O aviso vai para os celulares ligados à pessoa no Home Assistant, em **Configurações > Pessoas**. Quem não tem aparece como «sem celular».
+- **Quem recebe**: um botão para cada pessoa; toque para tirar ou pôr. De início, todos recebem. O aviso vai para os celulares ligados à pessoa no Home Assistant, em **Configurações > Pessoas**. Quem não tem aparece como «sem celular».
 - **Testar no meu celular** manda o aviso de hoje para você, mesmo fora dos escolhidos.
 - Se nada vence para alguém, essa pessoa não recebe. Valem as listas que aparecem e que têm prazo.

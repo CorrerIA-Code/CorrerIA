@@ -5,11 +5,10 @@ import os
 from integrations import casa
 import settings
 
-# As lembranças da casa (Mais › Lembranças): frases que valem em toda conversa da IA; /data/lembrancas.json: a memória não é mais do CorrerIA. É uma
-# só, da casa, na pasta share (share/familia/memoria_ia.json, memoria_ia.py, igual nos apps em Python): todo app tem o cartão Memória da IA, lê e
-# escreve ali e a põe nas instruções da IA dele. O CorrerIA é mais um.
-LEMBRANCAS_ARQ = os.path.join(settings.DATA_DIR, "lembrancas.json")                 # a de antes (1.27.0 a 1.30.0): vai para a de todos e sai
-LEMBRANCAS_SHARE = os.path.join(settings.SHARE_DIR, "correria", "lembrancas.json")  # o que a 1.28.0 publicava para os outros apps: sai
+# As lembranças da casa são frases que valem em toda conversa da IA. A memória é uma só, de todos os apps, na pasta share
+# (share/familia/memoria_ia.json, pelo memoria_ia.py); as deste arquivo antigo vão para lá, e ele sai
+LEMBRANCAS_ARQ = os.path.join(settings.DATA_DIR, "lembrancas.json")
+LEMBRANCAS_SHARE = os.path.join(settings.SHARE_DIR, "correria", "lembrancas.json")  # o que o CorrerIA publicava para os outros apps: sai
 MEMORIA_ARQ = os.environ.get("MEMORIA_IA_ARQ") or os.path.join(settings.SHARE_DIR, "familia", "memoria_ia.json")
 MAX_LEMBRANCAS = memoria_ia.MAX_FRASES
 

@@ -57,8 +57,8 @@ export function linkOferta(o){
   var u = /^https?:\/\//.test(o.fonte || '') ? o.fonte : '';
   if (u && !linkDoMkt(o.rede, u)) u = '';  // O link da IA para um marketplace: a busca dele
   if (u && paginaGeral(u)){
-    // A página onde a oferta foi vista (o início, o encarte), não a do produto: procura o produto no site da loja 1.36.3: na busca do próprio site,
-    // quando ela funcionou no teste da loja; só sem ela, no Google
+    // A página onde a oferta foi vista (o início, o encarte), não a do produto: procura o produto no site da loja. Na busca do próprio
+    // site, quando ela funcionou no teste da loja; só sem ela, no Google
     var q = String(o.produto || '').split(' · ')[0].trim(), tpl = BUSCAS_SITE[chaveLoja((G[o.rede] || {}).nome || '')];
     if (tpl) return {url:tpl.split('{}').join(encodeURIComponent(q)), achado:false};
     var l = linkCompra(o.rede, o.produto, '');

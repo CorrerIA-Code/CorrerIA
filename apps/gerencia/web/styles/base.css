@@ -97,7 +97,7 @@ body {
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 
-/* A primeira coisa na tela, enquanto os dados não chegam (antes, em branco) */
+/* A primeira coisa na tela, enquanto os dados não chegam */
 .boot { margin: 30vh 0 0; color: var(--muted); text-align: center; }
 
 /* ---------- cabeçalho (padrão EconomIA) */
@@ -106,7 +106,7 @@ body {
 .brand { font: 600 21px/1 var(--font-d); letter-spacing: 0; text-transform: none; color: var(--text); }
 .brand span { color: var(--accent-text); }
 /* o ícone do app antes do nome */
-.cab h1 { margin: 6px 0 0; font: 700 34px/1.02 var(--font-d); text-wrap: balance; } /* o PADROES.md: o título da tela com 34 px */
+.cab h1 { margin: 6px 0 0; font: 700 34px/1.02 var(--font-d); text-wrap: balance; } /* o título da tela, igual nos 8 apps */
 .sync { display: flex; align-items: center; gap: 10px; margin: 12px 0 20px; color: var(--muted); font-size: 14px; }
 .sync .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); flex: none; }
 .sync.manual .dot { background: var(--terc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--terc) 25%, transparent); }
@@ -206,13 +206,13 @@ body {
 .card.flush > .rot { padding: 0 18px; }
 .rot {
   display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
-  font: 700 23px/1.1 var(--font-d); color: var(--text); margin: 0 0 14px; text-wrap: balance; /* o PADROES.md: 23 px, peso 700 */
+  font: 700 23px/1.1 var(--font-d); color: var(--text); margin: 0 0 14px; text-wrap: balance; /* igual nos 8 apps */
 }
 .rot b { font: 600 19px/1 var(--font-d); white-space: nowrap; }
 /* the header of a card: an icon tile, the title, a number on the right (like the CronologIA and the ResolvIA) */
 .rot:has(.rot-ic) { justify-content: flex-start; align-items: center; gap: 12px; }
 .rot .rot-t { flex: 1; min-width: 0; }
-/* O quadrado do PADROES.md e dos outros apps, 38 px, cantos 11, ícone 20 px (antes, 44, 14 e 22) */
+/* O quadrado do ícone, igual nos 8 apps */
 .rot-ic {
   width: 38px; height: 38px; border-radius: 11px; flex: none; display: grid; place-items: center;
   background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-text);

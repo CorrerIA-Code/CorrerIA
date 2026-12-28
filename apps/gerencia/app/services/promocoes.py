@@ -493,8 +493,8 @@ def _data_escrita(d, perto):
 
 
 _RS_VALOR = re.compile(r"R\$\s?(\d[\d.,]*\d|\d)")
-# O preço de vários meses (R$ 200,00 / ano, R$ 90,00 por 3 meses) e o desconto que a página escreve junto (economize 44%, -44%, 44% off) 1.164.1:
-# também em inglês (R$18.50/month, per year), como na página da HBO Max para quem já entrou
+# O preço de vários meses (R$ 200,00 / ano, R$ 90,00 por 3 meses) e o desconto que a página escreve junto (economize 44%, -44%, 44% off).
+# Também em inglês (R$18.50/month, per year), como na página da HBO Max para quem já entrou
 _PERIODO = re.compile(r"^\s*(?:/|por|a cada|no|ao|cada|per|every|a)?\s*(?:(\d{1,2})\s*(?:mes(?:es)?|months?)\b|(ano|anual|year\b|yr\b|yearly|annually)|"
                       r"(semestre|semestral)|(trimestre|trimestral)|(mes|mensal|month|monthly|mo)\b)")
 _PCT = re.compile(r"(?:econom\w*|desconto|poupe|salve|save|ganhe)\D{0,25}?(\d{1,2}) ?%|(?:^|[\s(])-\s?(\d{1,2}) ?%|(\d{1,2}) ?% ?(?:off|de desconto|a menos|mais barato)")

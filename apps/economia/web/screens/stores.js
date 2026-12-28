@@ -278,7 +278,7 @@ function botoesLoja(c, l, cid, mi){
   if (resto.length) bs.push(botaoAcoes('loja-btn', l.rede, aberta));
   return (bs.length ? '<span class="loja-botoes" data-sc-grade>' + bs.join('') + '</span>' : '') + (aberta && resto.length ? '<span class="loja-botoes" data-sc-grade>' + resto.join('') + '</span>' : '');
 }
-// 1.70.0 (a ideia combinada: os descontos fixos por loja): o Desconto da linha da loja; com um, «Desconto 5%»
+// o Desconto da linha da loja; com um, «Desconto 5%»
 var SVG_PCT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>';
 var SVG_CARTAO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>';
 var DESC_PCTS = [2, 3, 5, 10];

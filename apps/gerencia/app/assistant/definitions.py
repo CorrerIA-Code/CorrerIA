@@ -12,7 +12,7 @@ from services import vencimentos
 
 MAX_PERIODO = 400   # dias de uma busca de lançamentos
 MAX_LISTA = 1000
-TIPOS_INV = {  # tipo: (nome, indexador, taxa, liquidez) — os padrões do app (TIPOS no app.js), menos os bens
+TIPOS_INV = {  # tipo: (nome, indexador, taxa, liquidez) — os padrões do app (TIPOS no constants.js), menos os bens
     "cdb": ("CDB", "cdi_pct", 100, "vencimento"), "lci": ("LCI/LCA", "cdi_pct", 90, "vencimento"),
     "tesouro": ("Tesouro", "selic_mais", 0, "diaria"), "poupanca": ("Poupança", "poupanca", 0, "diaria"),
     "caixinha": ("Caixinha", "cdi_pct", 100, "diaria"), "fundo": ("Fundo", "cdi_pct", 100, "diaria"),
@@ -39,7 +39,7 @@ def _obj(props, obrig=()):
 
 
 _DATA = {"type": "string", "description": "AAAA-MM-DD"}
-# O O que é e o Site do formulário, também pela IA 1.139.0: de qual cartão da conta o benefício vem (a sala VIP do crédito), como o Quais cartões da
+# O O que é e o Site do formulário, também pela IA. De qual cartão da conta o benefício vem (a sala VIP do crédito), como o Quais cartões da
 # tela
 _CARTOES_BEN = {"type": "array", "items": {"type": "string", "enum": ["debito", "credito"]},
                 "description": "Só com a origem num banco: de quais cartões da conta vem (debito, credito); vazio, nenhum."}
@@ -106,7 +106,7 @@ FERRAMENTAS = [
                   "dia a dia que ainda deve vir), e quanto a casa deve gastar: o que já saiu, o que já está marcado até o fim do mês "
                   "(fixos, parcelas e contas lançadas) e o dia a dia, pela média dos últimos meses; com a média deles para comparar.",
      "entrada": _obj({})},
-    # 1.166.0 (o estudo dos gráficos dos apps: o CorrerIA monta os gráficos da casa e analisa a pedido)
+    # o estudo dos gráficos dos apps: o CorrerIA monta os gráficos da casa e analisa a pedido
     {"nome": "indicadores", "titulo": "Indicadores e gráficos", "grava": False,
      "descricao": "A fonte para os pedidos de análise, «como estamos», «o que piorou» e «o que melhorou» nas finanças, sem IA, em "
                   "JSON: os números que importam agora, cada um com o sinal (ruim, bom ou neutro): a renda comprometida com fixos, "

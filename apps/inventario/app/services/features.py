@@ -144,9 +144,8 @@ def rec_job_start(body: dict) -> dict:
     return jobs.comecar("recursos", "Procurando os recursos…", fazer, "Não consegui ver os recursos agora. Tente de novo em instantes.")
 
 
-# ---------- Novidades › Eletrônicos: os recursos de todos os eletrônicos. Conferir novidades › Só eletrônicos
-# (1.68.0, na conferência das novidades) busca os que ainda não têm (ou que mudaram depois); o mesmo equipamento em
-# vários cômodos é uma busca só, guardada em todos.
+# ---------- Novidades › Eletrônicos: os recursos de todos os eletrônicos. Conferir novidades › Só eletrônicos (na conferência das
+# novidades) busca os que ainda não têm (ou que mudaram depois); o mesmo equipamento em vários cômodos é uma busca só, guardada em todos.
 REC_LOTE_CAT = "eletronicos"
 
 

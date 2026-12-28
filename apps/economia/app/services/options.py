@@ -40,9 +40,10 @@ def gravar_cor(cor, cor_dia):
 
 
 def gravar_ordem_cartoes(dado):
-    """Mais › Gráficos › Ordem dos cartões e, 1.151.0, a do Relatório. Só o graficos_ordem, o graficos_ocultos, o relatorio_ordem e o
-    relatorio_ocultos no config.json (listas de até 50; senão, ValueError), limpos pelo graficos.py: só os cartões que existem, e a ordem de
-    sempre fica vazia. Vão também para o diário, para a página que gravar com a revisão de antes não perder. Devolve."""
+    """Mais › Gráficos › Ordem dos cartões e a do Relatório. Só o graficos_ordem, o graficos_ocultos, o relatorio_ordem e o
+     relatorio_ocultos no config.json (listas de até 50; senão, ValueError), limpos pelo graficos.py: só os cartões que existem, e a
+     ordem de
+     sempre fica vazia. Vão também para o diário, para a página que gravar com a revisão de antes não perder. Devolve."""
     novo = {}
     for tela, todos in graficos.CARTOES.items():
         for k, limpa in ((f"{tela}_ordem", graficos.ordem_para_guardar), (f"{tela}_ocultos", graficos.cartoes_graficos)):

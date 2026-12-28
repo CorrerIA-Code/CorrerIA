@@ -66,8 +66,7 @@ def renomear_item(cfg, de, para):
 
 
 def do_historico(cfg, item):
-    """O item da lista leva as compras que o histórico tem com o nome dele, e sai de lá (na página: doHistorico). Antes, no
-    Desfazer do Tirar da lista de outro app e no nome trocado, elas se perdiam."""
+    """O item da lista leva as compras que o histórico tem com o nome dele, e sai de lá (na página: doHistorico)."""
     k, hist = text.norm(config.nome_item(item)), cfg.get("historico") or []
     dele = [h for h in hist if isinstance(h, dict) and text.norm(h.get("produto")) == k]
     if dele:

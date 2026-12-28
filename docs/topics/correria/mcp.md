@@ -1,5 +1,7 @@
 ## Conector MCP
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/claude-gemini.png" width="260" alt="O pedido de uma IA"></p>
+
 A aba **MCP**, em Configurações, liga os apps em outras IAs que aceitam um conector remoto, como o Claude, o ChatGPT e o Gemini. A IA lê os dados e, se você deixar, muda. O que ela lê vai para a empresa dela, como qualquer conversa.
 
 As IAs só conectam na porta **443**, a do https, sem porta no fim do endereço. Há dois jeitos:
@@ -22,7 +24,7 @@ As IAs só conectam na porta **443**, a do https, sem porta no fim do endereço.
 
 **Aprovar no celular** (vem desligado), em **Mais › Configurações › Opções › IAs conectadas**: abrir uma porta ou mexer no alarme só sai por uma IA conectada com isso ligado. O pedido vira um aviso no celular, com **Sim** e **Não**. Sem resposta em 5 minutos, nada acontece.
 
-- **Quem aprova**: as pessoas da casa ou **Quem conectou a IA**. Vale a primeira resposta. O celular precisa do login da própria pessoa.
+- **Quem aprova**: todas as pessoas ou **Quem conectou a IA**. Vale a primeira resposta. O celular precisa do login da própria pessoa.
 - Cada IA tem um pedido por vez e até 6 avisos por hora. Depois de um Não, fica 5 minutos sem mandar outro.
 - No iPhone, segure o aviso para ver os botões. Depois de ligar, comece uma conversa nova na IA.
 

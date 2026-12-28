@@ -146,7 +146,7 @@ export async function cliqueTelas(a, el, ev) {
       const r = a === 'ch-nova' ? await api.post('conversa/nova', {}) : await api.post('conversa/abrir', { id: el.dataset.v }); S.ch.ronda = null; S.ch.rondas = null;
       Object.assign(S.ch, { msgs: r.mensagens || [], conversa: r.conversa || null, lista: r.conversas, texto: a === 'ch-nova' ? '' : S.ch.texto, anexos: [], rapidas: false, menu: false });
       trocou();
-      // Pela barra lateral, de outra tela, abre a Conversa 1.170.0: e pelo aviso de um e-mail, no celular, de qualquer tela
+      // Pela barra lateral, de outra tela, abre a Conversa. E pelo aviso de um e-mail, no celular, de qualquer tela
       if (S.tela === 'conversas') voltar(); else if (S.tela) abrirTela(''); else render();
       // Só com teclado de verdade
       if (a === 'ch-nova' && !noCelular()) setTimeout(() => { const t = $('#ch-txt'); if (t) t.focus(); }, 60);

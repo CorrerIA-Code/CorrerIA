@@ -101,7 +101,7 @@ export function cardCorrerIA() {
   const c = S.e.correria, u = c.ultimo;
   return card('correria', 'chat', 'CorrerIA', `<div class="linha-sw"><div><b>${ic('zap', 'ic-s')}Usar com o CorrerIA</b><span>Veja e mude a lista da casa pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.</span></div>
       <button class="sw${c.ligado ? ' on' : ''}" data-a="aj" data-k="correria" role="switch" aria-checked="${c.ligado}" aria-label="Usar com o CorrerIA"></button></div>
-      ${/* 0.60.0 (os textos da família, «sim, pode seguir»): ligado e sem uso, o que fazer, como nos outros apps */ ''}${c.ligado ? `<p class="lead correria-uso">${u ? `Último uso: ${esc(u.app)}, ${esc(dia(u.em.slice(0, 10)))} às ${esc(u.em.slice(11, 16))}.` : 'Nenhum pedido. Faça um pedido na Conversa do CorrerIA.'}</p>` : ''}`);
+      ${/* ligado e sem uso, o que fazer, como nos outros apps */ ''}${c.ligado ? `<p class="lead correria-uso">${u ? `Último uso: ${esc(u.app)}, ${esc(dia(u.em.slice(0, 10)))} às ${esc(u.em.slice(11, 16))}.` : 'Nenhum pedido. Faça um pedido na Conversa do CorrerIA.'}</p>` : ''}`);
 }
 // O cartão dos outros apps
 export function cardSensores() {

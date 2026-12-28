@@ -35,8 +35,7 @@ export async function novVisto(id) {
   if ((j && daqui === n) || await carregarNov(true)) await api.post('novidades', { acao: 'visto', id }).then(() => { S.novSujo = true; }).catch(() => {});
   S.novLidas.delete(id);
 }
-/* A novidade conta como lida quando aparece na tela. Antes, abrir a ficha já contava, também com a seção Novidades fechada ou lá embaixo, e ela saía
-   do Agora sem ninguém ver. Pelo Agora e pelas Pesquisas da IA, a ficha abre direto na seção */
+/* A novidade conta como lida quando aparece na tela. Pelo Agora e pelas Pesquisas da IA, a ficha abre direto na seção */
 let NOV_OLHO = null;
 export function olharNov(f, corpo) {
   if (NOV_OLHO) NOV_OLHO.disconnect();

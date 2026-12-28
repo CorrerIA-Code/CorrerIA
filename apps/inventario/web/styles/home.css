@@ -54,7 +54,7 @@
 .sec-h h2 { flex: 1 1 auto; }
 @media (max-width: 380px) { .sec { padding: 18px 14px 4px; } }
 .sec-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
-.sec-h h2 { display: flex; align-items: center; gap: 12px; min-width: 0; margin: 0; font: 700 23px/1.1 var(--font-c); letter-spacing: 0.005em; } /* o PADROES.md: 23 px, condensado, peso 700 */
+.sec-h h2 { display: flex; align-items: center; gap: 12px; min-width: 0; margin: 0; font: 700 23px/1.1 var(--font-c); letter-spacing: 0.005em; } /* igual nos 8 apps */
 /* ícone dos títulos de seção: quadradinho no tom suave da cor do app */
 /* Os cartões do Agora fecham pelo título, com a seta no canto */
 .sec.dobra > .sec-h { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }

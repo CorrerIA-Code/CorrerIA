@@ -9,9 +9,8 @@ from integrations import notify
 from services import enabled, manual_recall, news_settings
 import settings
 
-# -- 1.186.0: o aviso de um recall novo, no celular de quem recebe (o componente da família, como o das Novidades). O
-# mesmo item nunca recebe dois: nem o mesmo recall duas vezes (busca.recall_novo), nem este e o de um recall das
-# Novidades (avisos_itens no busca.json, RECALL_AVISO_DIAS)
+# -- o aviso de um recall novo, no celular de quem recebe (o componente da família, como o das Novidades). O mesmo item nunca recebe dois:
+# nem o mesmo recall duas vezes (busca.recall_novo), nem este e o de um recall das Novidades (avisos_itens no busca.json, RECALL_AVISO_DIAS)
 def recall_avisados(de: str, agora: datetime | None = None) -> set[str]:
     """Os itens que receberam o aviso de um recall por `de` (recall ou novidades) nos últimos RECALL_AVISO_DIAS."""
     agora = agora or datetime.now()

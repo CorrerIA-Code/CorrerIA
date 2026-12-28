@@ -2,8 +2,9 @@
 integração), pela conta das cores do styles.css. A régua mede as telas; aqui, também os estados que ela não abre (o limite quase no fim, o limite
 estourado)."""
 import os, re, unittest
+from pathlib import Path
 
-CSS = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app", "www", "styles.css"), encoding="utf-8").read()
+CSS = Path(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app", "www", "styles.css")).read_text(encoding="utf-8")
 
 
 def rgb(c):

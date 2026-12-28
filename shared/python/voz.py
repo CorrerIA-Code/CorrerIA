@@ -1,11 +1,12 @@
-"""Falar: o que você diz vai para a fala para texto do Home Assistant e volta como texto, que a IA lê como uma mensagem colada. O mesmo arquivo no
-GerencIA e no EconomIA (tools/iguais.py: ao mudar, copie para o outro); no CronologIA, no ResolvIA e no MemorIA, o lib/voice.js faz o mesmo em
-Node.
+"""Falar: o que você diz vai para a fala para texto do Home Assistant e volta como texto, que a IA lê como uma mensagem colada. O mesmo
+arquivo no GerencIA e no EconomIA (tools/iguais.py: ao mudar, copie para o outro); no CronologIA, no ResolvIA e no MemorIA, o
+lib/voice.js faz o mesmo em Node.
 
-O motor é o escolhido no app (uma lista, como a da IA: uma linha por motor de fala para texto) ou, sem escolha, o do assistente de voz preferido
-(Configurações › Assistentes de voz; com o Home Assistant Cloud, stt.home_assistant_cloud), com o idioma dele; sem assistente, a primeira entidade
-stt.*. Uma escolha de antes, de um assistente ("pipeline:<id>"), vale como o motor dele. O Gemini do CorrerIA (GerencIA 1.197.0) e o ChatGPT são mais
-dois motores da lista, só para quem os escolhe. O áudio chega do app como PCM cru, 16 kHz, 16 bits, mono (o mesmo que o Assist manda)."""
+O motor é o escolhido no app (uma lista, como a da IA: uma linha por motor de fala para texto) ou, sem escolha, o do assistente de voz
+preferido (Configurações › Assistentes de voz; com o Home Assistant Cloud, stt.home_assistant_cloud), com o idioma dele; sem assistente,
+a primeira entidade stt.*. Uma escolha de antes, de um assistente ("pipeline:<id>"), vale como o motor dele. O Gemini do CorrerIA e o
+ChatGPT são mais dois motores da lista, só para quem os escolhe. O áudio chega do app como PCM cru, 16 kHz, 16 bits, mono (o mesmo que o
+Assist manda)."""
 import http.client
 import json
 import time

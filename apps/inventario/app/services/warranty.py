@@ -33,7 +33,7 @@ def warranty_days(it, hoje=None):
 
 
 def cartao_on() -> bool:
-    """IN-P01: a Garantia do cartão (Integrações › GerencIA), que precisa do Controlar garantia."""
+    """a Garantia do cartão (Integrações › GerencIA), que precisa do Controlar garantia."""
     return garantia_enabled() and store.STORE.settings.get("garantia_cartao") is True
 
 
@@ -56,16 +56,16 @@ def bilhete_falta(it, hoje=None) -> bool:
 
 
 def prazo_devolver(it, hoje=None):
-    """IN-S01: (tipo, até, dias) do prazo que vale agora num item comprado pela internet (devolucao.prazo); None sem ele ou
-    com Controlar garantia desligado."""
+    """(tipo, até, dias) do prazo que vale agora num item comprado pela internet (devolucao.prazo); None sem ele ou
+     com Controlar garantia desligado."""
     return devolucao.prazo((it or {}).get("arrived"), it.get("warranty"), hoje or news.news_today()) if it and garantia_enabled() else None
 
 
-# ---- IN-R01: Avisar a garantia que vence (Opções › Garantia), no componente dos outros avisos (a chave, desligada de
-# início, o horário e quem recebe) e sem a IA. Uma conferência por dia, a partir do horário, e uma mensagem só com todas as que
-# entraram nos últimos GAR_LOGO dias. /data/garantias.json guarda o dia da última conferência e a data de cada garantia já
-# avisada: a mesma não avisa duas vezes, nem depois de reiniciar (com outra data na ficha, avisa de novo). O Começar do zero
-# não mexe nele: na volta da versão de antes, os mesmos itens não avisam outra vez.
+# ---- Avisar a garantia que vence (Opções › Garantia), no componente dos outros avisos (a chave, desligada de início, o horário e quem
+# recebe) e sem a IA. Uma conferência por dia, a partir do horário, e uma mensagem só com todas as que entraram nos últimos GAR_LOGO dias.
+# /data/garantias.json guarda o dia da última conferência e a data de cada garantia já avisada: a mesma não avisa duas vezes, nem depois de
+# reiniciar (com outra data na ficha, avisa de novo). O Começar do zero não mexe nele: na volta da versão de antes, os mesmos itens não
+# avisam outra vez.
 GARANTIAS_ARQ = os.path.join(settings.DATA_DIR, "garantias.json")
 DEVOLVER_ARQ = os.path.join(settings.DATA_DIR, "devolver.json")  # O mesmo, do Avisar o prazo de devolver (a data é o último dia)
 GARANTIAS_NOMES = 6  # os nomes que cabem na mensagem; o resto vira «mais N»
@@ -108,8 +108,8 @@ def garantia_notice(itens, hoje, test: bool = False) -> dict:
 
 
 def devolver_logo(hoje, ate_dias: int = devolucao.AVISA) -> list[tuple[int, dict]]:
-    """IN-S01: [(quantos dias faltam, o item, com o até no devolver)] do que ainda dá para devolver nos próximos dias, o que
-    acaba primeiro antes: o aviso no celular (o Agora da tela mostra os 7 dias)."""
+    """[(quantos dias faltam, o item, com o até no devolver)] do que ainda dá para devolver nos próximos dias, o que
+     acaba primeiro antes: o aviso no celular (o Agora da tela mostra os 7 dias)."""
     with store.STORE.lock:
         com = [(p[2], {**it, "devolver": p[1]}) for it in enabled.visible_data(consumiveis=False)[1] for p in [prazo_devolver(it, hoje)]
                if p and p[0] == "devolver" and p[2] <= ate_dias]

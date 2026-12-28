@@ -3,6 +3,7 @@ respiro só no fim, o fundo nos dois temas, o aviso que nunca cobre os botões, 
 inventados."""
 import re
 import unittest
+from pathlib import Path
 
 from tests import apoio
 from tests import test_tela as T
@@ -211,7 +212,7 @@ class OPeDaqui(unittest.TestCase):
 
     def test_o_mesmo_nome_em_todo_pe(self):
         """O texto do código: nenhum botão de fechar a janela no meio dela (o pe do folhaX) nem outro pé escrito à mão."""
-        app = open(apoio.os.path.join(apoio.RAIZ, "app/www/app.js"), encoding="utf-8").read()
+        app = Path(apoio.os.path.join(apoio.RAIZ, "app/www/app.js")).read_text(encoding="utf-8")
         self.assertEqual(len(re.findall(r'class="folha-pe"', app)), 1)
 
 

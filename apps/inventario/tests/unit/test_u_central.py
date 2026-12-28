@@ -9,6 +9,7 @@ import json
 import os
 import threading
 import unittest
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
 
@@ -366,7 +367,7 @@ class PeloCorreria(ComCorreria):
     def test_o_nome_de_cada_uso_e_o_da_tela(self):
         """O pedido ao CorrerIA vai com o nome do Uso da IA daqui, e os dois nomes são os mesmos do USAGE_KIND da tela."""
         import re
-        js = open(os.path.join(os.path.dirname(S.__file__), "web", "app.js"), encoding="utf-8").read()
+        js = Path(os.path.join(os.path.dirname(S.__file__), "web", "app.js")).read_text(encoding="utf-8")
         bloco = re.search(r"const USAGE_KIND = \{(.*?)\};", js, re.S).group(1)
         tela = dict(re.findall(r'(\w+): "([^"]+)"', bloco))
         self.assertEqual(S.NOME_DO_USO, tela)

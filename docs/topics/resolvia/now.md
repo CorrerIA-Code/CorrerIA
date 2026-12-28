@@ -1,5 +1,7 @@
 ## Agora
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/agora.png" width="260" alt="O Agora"></p>
+
 A tela onde o app abre. No alto, o caderno diz quantos itens estão pendentes, em quantas listas, quantos são para hoje e quantos estão atrasados. Sem nada pendente, **Tudo resolvido**. Depois vêm **Atrasados** e **Hoje**, o **Comece por aqui**, **Amanhã**, **Próximos 7 dias**, **Mais adiante** e **Voltam sozinhas**.
 
 O número em vermelho ao lado do **Agora** é o que está atrasado ou vence hoje. Sem nada disso, é quantos itens esperam no **Comece por aqui**. Um cartão escondido na **Ordem dos cartões** não conta.

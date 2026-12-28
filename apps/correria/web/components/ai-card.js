@@ -20,7 +20,7 @@ export function cardIA(e) {
       : !L.length ? '<div class="status manual"><span><b>Nenhuma IA</b> · Cole a chave do Claude, do Gemini ou do ChatGPT mais abaixo, ou adicione uma IA no Home Assistant.</span></div>'
         : saiu ? '<div class="status manual"><span><b>A IA escolhida não está mais no Home Assistant</b> · Usando a padrão. Escolha outra abaixo.</span></div>'
           : `<div class="status"><span><b>Pronta para conversar</b> · ${nome ? `Usando ${esc(nome)}` : 'Usando a IA padrão do Home Assistant'}${i.simulada ? ' (simulada, fora do Home Assistant)' : i.ok ? `, que respondeu ${quando(i.em)}` : ''}.</span></div>`;
-  /* Quem responde na Conversa (aqui e no WhatsApp): a IA do Home Assistant ou uma das que têm a chave aqui (o Claude, o Gemini e, 1.195.0, o
+  /* Quem responde na Conversa (aqui e no WhatsApp): a IA do Home Assistant ou uma das que têm a chave aqui (o Claude, o Gemini e o
      ChatGPT) */
   const Q = e.conversa_ia || {}, QO = Q.opcoes || [], quem = QO.find(o => o.id === Q.escolhida && o.id !== 'ha');
   // Na IA do Home Assistant, com a chave do Gemini: escolher as ferramentas pelo sentido (a pergunta vai ao Google)
@@ -61,9 +61,9 @@ export function nomeIA(v) {
   return x ? x.nome : '';
 }
 
-/* Configurações › Integrações › Gemini, Claude e ChatGPT, depois do Uso da IA: a chave de cada um (só o fim volta), o Salvar e testar, os passos com
-   os links (abertos sem a chave, recolhidos com ela), o modelo numa caixa de seleção e a nota do provedor. E Chaves para os apps: a chave «Os apps
-   podem usar estas chaves», os limites de cada app e quem usou. */
+/* Configurações › Integrações › Gemini, Claude e ChatGPT: a chave de cada um (só o fim volta), o Salvar e testar, os passos com os
+   links, o modelo e a nota do provedor. E Chaves para os apps: a chave «Os apps podem usar estas chaves», os limites de cada app e quem
+   usou. */
 export const CH = {
   gemini: { nome: 'Gemini', ic: 'sparkles', lead: 'Com a chave, o Gemini pode responder na Conversa.',
     passos: () => `<div class="yt-saiba"><ol>
@@ -86,9 +86,9 @@ export const CH = {
 };
 export function cardChave(e, prov) {
   const C = (e.central || {})[prov] || {}, X = CH[prov], M = C.modelos || [];
-  // As opções são as que o Google, a Anthropic e a OpenAI servem hoje. O escolhido só fica depois de responder a um teste (o campo espera), e o app
-  // diz quando o de antes saiu do ar e qual entrou no lugar: no alto, O mais novo: o app troca sozinho para o do mesmo tipo do escolhido, depois do
-  // mesmo teste. O campo fechado diz qual é (Opus 5.6 · o mais novo); a frase e a etiqueta da lista entram ao abrir (arrumarLista)
+  // As opções são as que o provedor serve hoje. O escolhido só fica depois de responder a um teste (o campo espera), e o app diz quando o
+  // de antes saiu do ar e qual entrou no lugar. O mais novo: o app troca sozinho para o do mesmo tipo do escolhido, depois do mesmo teste.
+  // O campo fechado diz qual é (Opus 5.6 · o mais novo); a frase e a etiqueta entram ao abrir (arrumarLista)
   const testa = S.chTesta[prov], vale = testa || (C.novo ? NOVO : C.modelo), nomeDe = id => (M.find(m => m.id === id) || { nome: id }).nome;
   const ops = `<option value="${NOVO}"${vale === NOVO ? ' selected' : ''}>${vale === NOVO ? `${esc(soNome(nomeDe(testa ? C.mais_novo : C.modelo)))} · o mais novo` : 'O mais novo'}</option>`
     + M.map(m => `<option value="${esc(m.id)}"${m.id === vale ? ' selected' : ''}>${esc(soModelo(m))}</option>`).join('');
@@ -102,8 +102,8 @@ export function cardChave(e, prov) {
       <div class="dados-acoes${C.chave ? ' dois' : ''}">${C.chave ? `<button class="btn perigo" data-a="ch-apagar" data-v="${prov}">${ic('trash', 'ic-s')}Apagar</button>` : ''}<button class="btn pri" data-a="ch-salvar" data-v="${prov}">${ic('check', 'ic-s')}Salvar e testar</button></div>`}</section>`;
 }
 export const CH_SERV = { gerar: 'perguntas à IA', buscar: 'pesquisa na internet', embeddings: 'reconhecer o mesmo produto', transcrever: 'passar a fala para texto' };
-// No Modelo, uma palavra que compara («o mais capaz», «o mais barato») no lugar do preço por milhão de tokens; Ela vem do servidor. Sem o nome da IA
-// (o do cartão): inteiro, a caixa do celular cortava a comparação
+// No Modelo, a palavra que compara («o mais capaz», «o mais barato»), que vem do servidor. Sem o nome da IA, que é o do cartão: inteiro, a
+// caixa do celular cortaria a comparação
 const soNome = nome => nome.replace(/^(Claude|Gemini) /, '');
 const soModelo = m => [soNome(m.nome), m.compara].filter(Boolean).join(' · ');
 /* A lista de modelos é a folha de opções da família (o selectsheet.js, igual nos 8 apps, que só conhece o nome de cada opção). Assim que ela abre,
@@ -119,8 +119,8 @@ function arrumarLista(folha) {
   });
   if (C.linhas) api.post('central/vistos', { provedor: prov }).then(e => { mudou(e); render(); }).catch(() => { /* fica para a próxima vez */ });
 }
-/* Com uma caixa de escolha aberta, a tela só é refeita depois de ela fechar: refeita por baixo, a escolha ia para o campo que já tinha saído da
-   página e se perdia */
+/* Com uma caixa de escolha aberta, a tela só é refeita depois de ela fechar: refeita por baixo, a escolha iria para um campo que já saiu
+   da página */
 export let refazer = false;
 export function setRefazer(v) { return (refazer = v); }
 export const folhaAberta = () => !!(window.__selectSheet && window.__selectSheet.isOpen());
@@ -132,9 +132,9 @@ new MutationObserver(ms => ms.forEach(m => {
 // O que saiu, no alto dos Gráficos e da Conversa, até alguém abrir a lista. Só conta uma novidade: não entra no número
 export const linhasModelos = e => Object.keys(CH).flatMap(p => (((e.central || {})[p] || {}).linhas || []).map(t => `<button class="aviso-topo novo" data-a="ir-modelos" data-v="${p}">${ic('sparkles', 'ic-s')}<span>${esc(t)}</span>${ic('chev', 'ic-s')}</button>`)).join('');
 
-/* 1.38.0 (o padrão da família): o Falar, com os textos dos outros apps: Pronto para ouvir · Transcreve com…, a Fala para
-   texto (Automático: nome, ou um motor do Home Assistant), Verificar de novo e, sem fala para texto, Como configurar. A
-   escolhida vale para o microfone da Conversa e para os áudios do WhatsApp. */
+/* o Falar, com os textos dos outros apps: Pronto para ouvir · Transcreve com…, a Fala para texto (Automático: nome, ou um motor do Home
+   Assistant), Verificar de novo e, sem fala para texto, Como configurar. A escolhida vale para o microfone da Conversa e para os áudios
+   do WhatsApp. */
 // O Gemini, com a chave daqui, como mais um motor da lista; a frase aparece com ele escolhido, igual nos 8 apps. E o ChatGPT
 const FALA_FORA = { 'correria.gemini': 'O áudio vai para o Google. No nível grátis, o Google usa o áudio para melhorar os produtos dele.', 'correria.chatgpt': 'O áudio vai para a OpenAI.' };
 export function cardFalar(e) {

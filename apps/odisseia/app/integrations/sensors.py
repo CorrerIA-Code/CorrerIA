@@ -21,7 +21,7 @@ from shared import arquivos
 SENSORES = ("sensor.odisseia_quero_ver", "sensor.odisseia_em_andamento", "sensor.odisseia_proximo_episodio",
             "sensor.odisseia_proximo_jogo", "sensor.odisseia_concluidos_no_mes", "sensor.odisseia_sai_hoje",
             "binary_sensor.odisseia_promocao")
-# Pub, os que foram ao Home Assistant na última vez; visto, quando o laço conferiu se ainda estão lá (SE-VA2)
+# Pub, os que foram ao Home Assistant na última vez; visto, quando o laço conferiu se ainda estão lá
 _sensores = {"sig": None, "em": 0.0, "tirados": set(), "pub": set(), "visto": 0.0}
 SENSOR_SAI_HOJE = "sensor.odisseia_sai_hoje"
 SENSOR_PROMOCAO = "binary_sensor.odisseia_promocao"
@@ -78,7 +78,7 @@ def estados_sensores(d, hoje=None):
     sens[SENSOR_SAI_HOJE] = {"state": len(sai), "attributes": {
         "friendly_name": "OdisseIA: sai hoje", "icon": "mdi:calendar-star" if sai else "mdi:calendar-blank", "unit_of_measurement": "itens",
         "state_class": "measurement", "itens": sai[:SENSOR_ITENS]}}
-    if R.precos_ligados(d):  # SE-OD2: os jogos em promoção, com o Menor preço ligado
+    if R.precos_ligados(d):  # os jogos em promoção, com o Menor preço ligado
         promo = promocoes(d)
         sens[SENSOR_PROMOCAO] = {"state": "on" if promo else "off", "attributes": {
             "friendly_name": "OdisseIA: jogo em promoção", "icon": "mdi:sale" if promo else "mdi:tag-outline",
@@ -89,8 +89,8 @@ def estados_sensores(d, hoje=None):
 
 
 def promocoes(d):
-    """0.63.0 (SE-OD2): os jogos que a casa quer em promoção, os mesmos do aviso (Quero jogar e a lista de desejos da Steam;
-    precos_estado), o maior desconto primeiro: [{nome, loja, preco, moeda, desconto}]."""
+    """os jogos que a casa quer em promoção, os mesmos do aviso (Quero jogar e a lista de desejos da Steam;
+     precos_estado), o maior desconto primeiro: [{nome, loja, preco, moeda, desconto}]."""
     est = prices.precos_estado(d)
     lista = [{"nome": v["nome"], "loja": a.get("loja") or "", "preco": a["valor"], "moeda": a.get("moeda") or "BRL", "desconto": a.get("corte") or 0}
              for v in est["jogos"].values() if v["promo"] for a in [v["atual"]]]
@@ -135,9 +135,9 @@ def publicar_sensores(forcar=False):
 
 
 def rodada_sensores(agora=None):
-    """Uma volta do laço (a cada minuto). 0.63.0 (sensores.md, SE-VA2, como o rodada_sensores do CorrerIA 1.138.0): o Home
-    Assistant que reinicia esquece os sensores mandados pela API; a cada 5 minutos, o primeiro dos mandados (em ordem
-    alfabética) sumido (404) manda todos de novo na hora, sem esperar os 15 minutos."""
+    """Uma volta do laço (a cada minuto). O Home
+     Assistant que reinicia esquece os sensores mandados pela API; a cada 5 minutos, o primeiro dos mandados (em ordem
+     alfabética) sumido (404) manda todos de novo na hora, sem esperar os 15 minutos."""
     agora = agora or time.time()
     forcar = False
     if settings.TOKEN and agora - _sensores["visto"] >= CONFERIR_SENSORES:

@@ -30,9 +30,9 @@ export const iconeApp = () => `<svg class="app-ic" viewBox="0 0 32 32" aria-hidd
   <path d="M2 16h2.4M12.8 16h2.4M16.8 16h2.4M27.6 16h2.4" stroke="var(--bg)" stroke-width="1.6"/>
   <text x="8.6" y="23.2" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="18.5" fill="var(--on-accent)">R</text>
   <text x="23.4" y="23.2" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="18.5" fill="var(--on-accent)">$</text></svg>`;
-// A linha embaixo do título só aparece sem conexão com o Banco Central status: [classe, texto] da linha embaixo do título (sem ele, a dos índices;
-// false, sem a linha); volta: numa tela de Mais, o caminho de volta para o menu no alto ("‹ Mais"), como no InventarIA 1.71.0 (padrão da família): o
-// título de cada tela com o ícone (o da aba de baixo ou o da linha do Mais), como as seções
+// A linha embaixo do título só aparece sem conexão com o Banco Central status: [classe, texto] da linha embaixo do título (sem ele, a dos
+// índices; false, sem a linha); volta: numa tela de Mais, o caminho de volta para o menu no alto ("‹ Mais"), como no InventarIA (padrão da
+// família): o título de cada tela com o ícone (o da aba de baixo ou o da linha do Mais), como as seções
 const ICONE_TELA = { Agora: 'clock', Caixa: 'fluxo', Investimentos: 'trend', Mais: 'dots', Bancos: 'bank', Fixos: 'repeat', Categorias: 'tag', 'Índices e oportunidades': 'trend', 'Benefícios': 'gift', 'Configurações': 'sliders', Sobre: 'info', 'Relatório': 'clipboard-list', 'Gráficos': 'chart-column' };
 export function cabecalho(titulo, acoes = '', status = null, volta = false) {
   const [cls, txt] = status || syncInfo();

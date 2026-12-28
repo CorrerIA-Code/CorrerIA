@@ -78,9 +78,8 @@ def busca_direta(cfg, itens=None, cats=("mercados",), relaxar=False):
         if erros >= silent_stores.DESISTE or not respondeu:
             silent_stores._emudeceu(loja["nome"])
         lojas.setdefault(cat_id, []).append({"rede": loja["nome"], "endereco": unidade or None, "distancia_km": None, "site": loja["site"], "fontes": ["Site"]})
-    # 1.110.2 (a simulação: a ração no «Arroz integral», o sabonete «Coco» da farmácia no «Coco ralado», a «Manteiga Ghee» da
-    # seção de saúde na «Manteiga»): com a categoria do item (a escolhida ou a das lojas que mais o acharam pelo nome), sai o
-    # achado numa seção de bicho ou de saúde que não é dele, e a busca solta fica só nas lojas da categoria do item
+    # com a categoria do item (a escolhida ou a das lojas que mais o acharam pelo nome), sai o achado numa seção de bicho ou de saúde que
+    # não é dele, e a busca solta fica só nas lojas da categoria do item
     eans_de = {nome: set((barcodes.casados().get(text.norm(nome)) or {}).get("eans") or []) for nome in nomes}
 
     def poda(filtro, soltar):
@@ -103,8 +102,7 @@ def busca_direta(cfg, itens=None, cats=("mercados",), relaxar=False):
     frente = {nome for por_item in achados.values() for nome, por_loja in por_item.items()
               if any(match.tipo_na_frente(nome, c) for cs in por_loja.values() for c in cs)}
     poda(lambda nome, cat_id, cs: [c for c in cs if nome not in frente or c.get("ean") in eans_de[nome] or match.tipo_na_frente(nome, c)], False)
-    # 1.112.2 (a simulação: o «Abacaxi em calda» sozinho numa loja): o tipo com um "de|em <x>" ou um uso que os nomes vistos não
-    # decidem sai quando outra loja tem o tipo sem isso (o «Abacaxi Pérola»)
+    # o tipo com um "de|em <x>" ou um uso que os nomes vistos não decidem sai quando outra loja tem o tipo sem isso (o «Abacaxi Pérola»)
     simples = {nome for por_item in achados.values() for nome, por_loja in por_item.items()
                if any(not match.qualificado_demais(nome, c) for cs in por_loja.values() for c in cs)}
     match.SIMPLES_ACHADOS.update({text.norm(nome): nome in simples for nome in nomes})  # a Shopee, logo depois, faz o mesmo

@@ -166,9 +166,10 @@ function grEsperando() {
 }
 const grVazio = () => resumoG(S.e.titulos.length ? '<p class="vazio">Nenhum título nesse período.</p>' : `<p class="lead">Os números aparecem com o primeiro título na lista.</p>
       <div class="acoes"><button class="btn nova" data-a="adicionar">${ic('plus', 'ic-s')}Adicionar</button></div>`);
-/* A Ordem dos cartões do ResolvIA 2.165.3 no fim da aba. Os cartões (o Resumo, os alertas e os gráficos da aba) vêm na ordem guardada
-   (graficos_ordem, a mesma para a casa toda; vazia, a de sempre; um cartão novo entra no lugar de sempre) e sem os escondidos (graficos_ocultos). O
-   Relatório tem a dele, com os gráficos que só ele mostra e a lista de cada tipo; o PDF sai igual (o ordenar_cartoes do relatorio.py). */
+/* A Ordem dos cartões do ResolvIA no fim da aba. Os cartões (o Resumo, os alertas e os gráficos da aba) vêm na ordem guardada
+   (graficos_ordem, a mesma para a casa toda; vazia, a de sempre; um cartão novo entra no lugar de sempre) e sem os escondidos
+   (graficos_ocultos). O Relatório tem a dele, com os gráficos que só ele mostra e a lista de cada tipo; o PDF sai igual (o
+   ordenar_cartoes do relatorio.py). */
 function ordenarCartoes(ids, salvo) {
   const pos = new Map(salvo.map((id, i) => [id, i]));
   const out = ids.filter(id => pos.has(id)).sort((a, b) => pos.get(a) - pos.get(b));

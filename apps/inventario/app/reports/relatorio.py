@@ -19,7 +19,7 @@ TOP = 10  # os mais valiosos, como na tela Gráficos
 # o raio da CorrerIA Code (o zap do Lucide, numa caixa de 24), o mesmo do Mais > Sobre
 
 
-# Os cartões do Relatório, na ordem de sempre (o REL_CARTOES do app.js): os números, os gráficos, onde está o valor, os itens por cômodo, os bens e
+# Os cartões do Relatório, na ordem de sempre (o REL_CARTOES do charts.js): os números, os gráficos, onde está o valor, os itens por cômodo, os bens e
 # os consumíveis
 CARTOES = ("kpis", "acaba", "garantias", "valiosos", "deprec", "valor", "comodos", "bens", "cons")
 
@@ -192,7 +192,7 @@ ICONES = {
     "grid": '<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>',
     "gem": '<path d="M6.8 4.5h10.4l3.3 4.8L12 19.8 3.5 9.3z"/><path d="M3.5 9.3h17M9.6 4.5 8.4 9.3 12 19.8l3.6-10.5-1.2-4.8"/>',
 }
-# o ícone de cada número e de cada gráfico, como no viewReport do app.js (o kpiCard e o graf)
+# o ícone de cada número e de cada gráfico, como no viewReport do report.js (o kpiCard e o graf)
 IC_NUMERO = {"Na casa": "wallet", "Patrimônio": "wallet", "Total": "wallet", "Itens": "package", "Cômodos": "rooms", "Bens": "home", "Consumíveis": "drop"}
 IC_GRAFICO = {"Cômodos": "rooms", "Categorias": "grid", "Itens mais valiosos": "gem", "Bens": "home", "Consumíveis": "drop", "Onde está o valor": "wallet",
               "O que acaba e quando": "hourglass", "Garantias vencendo": "receipt",

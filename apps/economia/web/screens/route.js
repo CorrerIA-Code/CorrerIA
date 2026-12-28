@@ -48,9 +48,9 @@ function ordemGoogle(ids){
   }
   return r && r !== 'pede' ? r : null;
 }
-// principal: os da lista aberta (o cupom do Início); senão, os das listas escolhidas no Roteiro (nenhuma: todos)
-// 1.25.0: sem uma escolha sua, o tamanho que compensa mais (a Melhor compra da Minha lista, numa loja física) vale como
-// escolhido no roteiro: o preço do pacote e a loja dele; a escolha com o ✓ continua mandando
+// principal: os da lista aberta (o cupom do Início); senão, os das listas escolhidas no Roteiro (nenhuma: todos). Sem uma escolha sua, o
+// tamanho que compensa mais (a Melhor compra da Minha lista, numa loja física) vale como escolhido no roteiro: o preço do pacote e a loja
+// dele; a escolha com o ✓ continua mandando
 function compensaDe(it, p, r){
   if (it.escolha) return null;
   var mt = melhorTamanho(it, r, p), dc = mt && mt.principal ? mt.dica : null;

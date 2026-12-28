@@ -13,6 +13,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
+from pathlib import Path
 
 from apoio import LojasFalsas, existe, limpa, servidor, tira
 
@@ -220,7 +221,7 @@ class Dados19(Base):
         S = self.S
         S.gravar_config({"cep": "1", "lista": [{"produto": "Café"}], "usar_ia": False})
         S.gravar_json(S.OFERTAS, {"gerado_em": "x", "categorias": []})
-        open(os.path.join(S.DATA, "segredos.json"), "w").write('{"google": {"key": "segredo"}}')
+        Path(os.path.join(S.DATA, "segredos.json")).write_text('{"google": {"key": "segredo"}}')
         self.assertTrue(S.share_ok())
         nome = S.criar_backup()
         b = S.listar_backups()
@@ -241,7 +242,7 @@ class Dados19(Base):
         self.assertEqual(len(S.listar_backups()), S.MAX_BACKUPS)
         with self.assertRaisesRegex(S.ErroBusca, "Backup não encontrado."):
             S.restaurar_backup("../config.json")
-        open(os.path.join(S.SHARE, "economia-20200101-000000.zip"), "w").write("não é zip")
+        Path(os.path.join(S.SHARE, "economia-20200101-000000.zip")).write_text("não é zip")
         with self.assertRaisesRegex(S.ErroBusca, "^Este arquivo não é um backup do EconomIA. Escolha outro backup.$"):
             S.restaurar_backup("economia-20200101-000000.zip")
 

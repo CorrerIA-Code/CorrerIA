@@ -91,7 +91,7 @@ def fazer_backup():
         nome = nome_zip()
         try:
             arquivos.gravar(os.path.join(settings.BACKUPS, nome), dado, 0o600)
-        except OSError as e:  # A pasta share cheia ou fora (antes, o «falhou ao fazer isso» de todo erro)
+        except OSError as e:  # A pasta share cheia ou fora
             settings.log("Backup: não gravou na pasta share", e)
             raise ValueError(settings.SEM_SHARE) from e
         for b in backups()[10:]:
@@ -182,9 +182,9 @@ def ler_pacote(dado):
                 nomes = set(z.namelist())
                 if "odisseia.json" not in nomes:
                     raise ValueError(settings.NAO_E_BACKUP)
-                # a revisão: um .zip pequeno que abre em gigas enchia a memória. Aberto, o odisseia.json e as capas somadas
-                # ficam cada um no tamanho de um arquivo que dá para importar (a capa que passa fica de fora: o laço baixa
-                # de novo); o zipfile nunca lê além do tamanho dito, e o que diz menos falha no CRC
+                # um .zip pequeno que abre em gigas enchia a memória. Aberto, o odisseia.json e as capas somadas ficam cada um no tamanho de
+                # um arquivo que dá para importar (a capa que passa fica de fora: o laço baixa de novo); o zipfile nunca lê além do tamanho
+                # dito, e o que diz menos falha no CRC
                 if z.getinfo("odisseia.json").file_size > settings.MAX_IMPORTAR:
                     raise ValueError(f"Um arquivo do backup passa de {settings.MAX_IMPORTAR // 1048576} MB, o máximo para importar.")
                 bruto = json.loads(z.read("odisseia.json").decode("utf-8"))
@@ -236,7 +236,7 @@ def trocar_tudo(novos, capas, motivo):
             pass
         store.salvar(novos, por_cima=isinstance(atual, store._NaoAbriu))
         watched.esquecer_importacao()
-        tools.APAGADOS.update(em=0.0, titulos=[])  # a revisão: os apagados pela conversa eram dos dados de antes
+        tools.APAGADOS.update(em=0.0, titulos=[])  # os apagados pela conversa eram dos dados de antes
     if any(map(titles.sem_capa_no_disco, novos["titulos"])):
         titles.buscar_capas_ja()
     correria.publicar_correria()
@@ -260,8 +260,7 @@ def restaurar(origem, nome):
 
 
 def zerar():
-    """Começar do zero: saem os títulos, as capas e a Conversa; ficam as categorias, as chaves e os ajustes. Antes, uma versão com tudo (restaurar
-    põe os títulos de volta, e o laço baixa as capas de novo)."""
+    """Começar do zero: saem os títulos, as capas e a Conversa; ficam as categorias, as chaves e os ajustes."""
     with settings.TRAVA:
         d = store.ler()
         if not isinstance(d, store._NaoAbriu):

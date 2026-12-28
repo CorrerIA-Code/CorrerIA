@@ -1,9 +1,10 @@
-"""O aplicativo do relógio (a pasta apk/relogio): o dia da pessoa, a lista de compras e a pergunta falada, no tamanho de um relógio. Os dados e o
-Feito são os das ferramentas dos apps, como nas telas do Claude (telas_ia.py); a pergunta é a Conversa de sempre, com o Sim da mudança que está em
-cima dele. O relógio pede pelo site (site/app/lib/relogio.js), que diz quem é a pessoa: aqui vale o que ela abre, como em qualquer tela.
+"""O aplicativo do relógio (android/watch): o dia da pessoa, a lista de compras e a pergunta falada, no tamanho de um relógio.
 
-O toque diz como o item fica (feito ou não), nunca «troque»: o mesmo pedido duas vezes dá no mesmo. E só vale para o que está no dia ou na lista
-daquela pessoa agora: um id de conta, de outra pessoa ou de ontem não passa. Dinheiro não aparece no pulso."""
+Os dados e o Feito são os das ferramentas dos apps, como nas telas do Claude (telas_ia.py); a pergunta é a Conversa, com o Sim da mudança
+que está em cima dele. O relógio pede pelo site (site/app/lib/relogio.js), que diz quem é a pessoa: aqui vale o que ela abre.
+
+O toque diz como o item fica (feito ou não), nunca «troque»: o mesmo pedido duas vezes dá no mesmo. E só vale para o que está no dia ou
+na lista daquela pessoa agora: um id de outra pessoa ou de ontem não passa. Dinheiro não aparece no pulso."""
 import datetime
 import re
 import threading
@@ -64,8 +65,8 @@ def curta(texto, inteira=False):
 
 
 class Relogio:
-    """ferr e apps: os do CorrerIA (só o que a pessoa abre: quem limpa é o pedido da tela). gente: as pessoas da casa. conversar(corpo, pessoa,
-    login): a Conversa. ia: Usar IA está ligado. sim(texto): a frase é um Sim. erro(texto): o erro de um app em palavras de gente."""
+    """ferr e apps: só o que a pessoa abre (quem limpa é o pedido da tela). gente: as pessoas da casa. conversar(corpo, pessoa, login): a
+    Conversa. ia: Usar IA está ligado. sim(texto): a frase é um Sim. erro(texto): o erro de um app em palavras de gente."""
 
     def __init__(self, ferr, apps, gente, conversar, ia, sim, erro=str, hoje=datetime.date.today, agora=time.time):
         self.ferr, self.apps, self.gente, self.conversar, self.ia, self.sim, self.erro, self.data, self.agora = ferr, apps, gente, conversar, ia, sim, erro, hoje, agora

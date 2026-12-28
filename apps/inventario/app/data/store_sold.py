@@ -71,8 +71,8 @@ class Vendidos:
             return vend
 
     def reserve_receive(self, iid: str) -> dict:
-        """A revisão: confere e marca, na trava, que o recebimento vai para o GerencIA: dois toques (ou a tela e o CorrerIA
-        juntos) não lançam a mesma venda duas vezes. Devolve uma cópia do vendido; o release_receive tira a marca."""
+        """confere e marca, na trava, que o recebimento vai para o GerencIA: dois toques (ou a tela e o CorrerIA
+         juntos) não lançam a mesma venda duas vezes. Devolve uma cópia do vendido; o release_receive tira a marca."""
         with self.lock:
             vend = self.sold_item(iid)
             if not vend:

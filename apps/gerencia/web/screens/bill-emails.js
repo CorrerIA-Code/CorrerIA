@@ -25,9 +25,8 @@ import { fixosAtivos } from "./cash-categories.js";
    novo; o servidor pega o PDF da fatura, abre com as Senhas dos PDFs e lê com a IA. A fatura lida espera a conferência
    (um aviso no Início); nada é lançado sozinho. */
 export const emailOn = () => S.d.ajustes.email === true && iaOn();
-// a lista vale também para o que chega pelo WhatsApp (o CorrerIA): uma foto ou PDF lido fica para conferir no Início
-// 1.205.0: e para as compras do cartão pelo aviso do banco, que não passam pela IA
-// 1.211.0: e para o extrato dos bancos pelo Open Finance, também sem a IA
+// a lista vale também para o que chega pelo WhatsApp (o CorrerIA): uma foto ou PDF lido fica para conferir no Início. E para as compras do
+// cartão pelo aviso do banco, que não passam pela IA. E para o extrato dos bancos pelo Open Finance, também sem a IA
 export const comprasOn = () => S.d.ajustes.compras === true;
 export const openFinanceOn = () => S.d.ajustes.openfinance === true;
 export const pendentesOn = () => comprasOn() || openFinanceOn() || (iaOn() && (S.d.ajustes.email === true || S.d.ajustes.correria === true));

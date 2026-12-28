@@ -41,7 +41,7 @@ export function listaSel(ts, opts = {}) {
       .replace('<span class="rot-ic">', g.c ? `<span class="rot-ic cor" style="${estiloCor(g.c.cor)}">` : '<span class="rot-ic">');
     return `<section class="card gcard${F.has(k) ? ' fechada' : ''}" id="grupo-${i}">${rot}${ul(g.ts)}</section>`;
   }).join('')
-    // 0.10.0 (o padrão da família): o Apagar ao lado do Alterar, com o Desfazer
+    // o Apagar ao lado do Alterar, com o Desfazer
     + (sel ? `<div class="selbar dois"><button class="btn perigo" data-a="sel-apagar"${n ? '' : ' disabled'}>${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="sel-alterar"${n ? '' : ' disabled'}>${ic('nota', 'ic-s')}${n ? 'Alterar ' + plural(n, 'título', 'títulos') : 'Alterar'}</button></div>` : '') + '</div>';
 }
 // O Capas e o Lista numa linha do cartão do alto, embaixo do Agrupar por e como ele (fecha e abre; fechado, o escolhido ao lado, em cinza)
@@ -52,9 +52,9 @@ function verComoBloco() {
   return `<div class="agrupar vercomo${vf ? ' fechado' : ''}"><button class="agrupar-l" id="vercomo-l" tabindex="-1" data-a="vercomo-dobra" aria-expanded="${!vf}">${ic('image', 'ic-s')}<span>Ver como</span>${vf ? `<span class="agrupar-val">· ${VER.find(([k]) => k === modo)[1]}</span>` : ''}${ic('chev', 'ic-s seta')}</button>
       <div class="modo agrupar-seg n2" role="group" aria-labelledby="vercomo-l"${vf ? ' hidden' : ''}>${VER.map(([k, nome, i]) => `<button class="${modo === k ? 'on' : ''}" data-a="modo" data-v="${k}" aria-pressed="${modo === k}">${ic(i, 'ic-s')}<span>${nome}</span></button>`).join('')}</div></div>`;
 }
-// O título fecha o bloco (fechado, o escolhido ao lado), as escolhas numa barra só, do mesmo tamanho, e cada grupo com o ícone, o nome, quantos e a
-// seta. 0.12.0 (PADROES.md, "O alto das listas"): fora do cartão da lista, logo embaixo do Filtros; o Nenhum por último: o Filtros e o Agrupar por,
-// com o que eles mostram abertos, num cartão só (`.alto-card`), embaixo da busca
+// O título fecha o bloco (fechado, o escolhido ao lado), as escolhas numa barra só, do mesmo tamanho, e cada grupo com o ícone, o nome,
+// quantos e a seta. Fora do cartão da lista, logo embaixo do Filtros; o Nenhum por último: o Filtros e o Agrupar por, com o que eles
+// mostram abertos, num cartão só (`.alto-card`), embaixo da busca
 const AG = [['categoria', 'Categoria', 'tag'], ['genero', 'Gênero', 'texto'], ['', 'Nenhum', 'list']];
 function agruparBloco() {
   if (S.sel) return '';

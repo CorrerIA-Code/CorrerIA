@@ -220,7 +220,7 @@ function opcoesEmail() {
     ${linhaChave('email_aviso', aviso, 'Avisar no celular', 'Avisa quando uma fatura do e-mail fica pronta para conferir.')}
     ${aviso ? subOpcoes(quemRecebe('email_para', true, 'email')) : ''}</section>`;
 }
-// 1.71.0 (padrão da família): o que só vale com a chave de cima ligada fica num quadro recuado, logo abaixo dela
+// o que só vale com a chave de cima ligada fica num quadro recuado, logo abaixo dela
 export const subOpcoes = corpo => `<div class="sub-op"><div class="sub-box">${corpo}</div></div>`;
 // Numa janela, a chave que não é de um campo fica no campo Opções, o último antes do pé, no quadro recuado; fechado, ele diz as que estão ligadas
 export const campoOpcoes = linhas => `<div class="campo" data-opcoes><div class="lbl">Opções</div>${subOpcoes(linhas)}</div>`;

@@ -191,7 +191,7 @@ document.addEventListener("keydown", (e) => {
   if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
   if (e.key === "/") {
     e.preventDefault();
-    // 1.219.0 (a tecla / nos 8 apps): o Procurar da tela em que a pessoa está; sem ele (e no Agora, que leva até lá), o Buscar
+    // o Procurar da tela em que a pessoa está; sem ele (e no Agora, que leva até lá), o Buscar
     const campo = base.name === "home" ? null : [...$$('#view input[type="search"]')].find((i) => i.offsetWidth);
     if (campo) campo.focus();
     else { setFocusSearch(true); nav("#/buscar"); }

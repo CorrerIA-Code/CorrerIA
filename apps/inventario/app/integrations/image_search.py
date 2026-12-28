@@ -16,7 +16,7 @@ from integrations import codigo_barras
 
 
 def segredos_ler() -> dict:
-    d = files.read_json_ok(settings.SEGREDOS_FILE, {})  # Estragado, vale vazio (antes, o app inteiro não abria)
+    d = files.read_json_ok(settings.SEGREDOS_FILE, {})  # Estragado, vale vazio
     return d if isinstance(d, dict) else {}
 
 
@@ -383,7 +383,7 @@ def _serp_tokens(s: str) -> list[str]:
     return [t for t in _serp_norm(s).split() if len(t) >= 2 and t not in _SERP_STOP]
 
 
-# EC-R45: o Mercado Livre, pelo SerpApi. O anúncio não diz se é usado: cada condição é uma busca, e a etiqueta é a dela
+# o Mercado Livre, pelo SerpApi. O anúncio não diz se é usado: cada condição é uma busca, e a etiqueta é a dela
 ML_USADO, ML_NOVO = "ITEM_CONDITION:2230581", "ITEM_CONDITION:2230284"
 
 
@@ -449,7 +449,7 @@ def _serp_anuncios(lista, termo: str, onde: str, usado=None, nome: str = "") -> 
 
 
 def _serp_meio(base: list[dict]) -> float:
-    """A mediana de uma lista em ordem de preço: com um número par, a média dos dois do meio (antes, o mais caro deles)."""
+    """A mediana de uma lista em ordem de preço: com um número par, a média dos dois do meio."""
     return (base[(len(base) - 1) // 2]["preco"] + base[len(base) // 2]["preco"]) / 2
 
 

@@ -44,8 +44,8 @@ def _aplica_gosto(nome, tipo, gosto):
 
 
 def marcar_gosto(body, cfg=None):
-    """O Amar e o Odiar do Escolher a marca: manda ao InventarIA (POST /api/integracao/gostos, 1.179.3) só o nome, o tipo e a
-    marcação (o Desfazer manda de volta o porquê, o quando e o quem de antes). Devolve (status, {ok, antes, gostos} ou {erro})."""
+    """O Amar e o Odiar do Escolher a marca: manda ao InventarIA (POST /api/integracao/gostos) só o nome, o tipo e a
+     marcação (o Desfazer manda de volta o porquê, o quando e o quem de antes). Devolve (status, {ok, antes, gostos} ou {erro})."""
     cfg = config.ler_config() if cfg is None else cfg
     if not gostos_ligados(cfg):
         return 409, {"erro": "Ligue os Consumíveis do InventarIA em Mais › Configurações › Opções › Reposição."}
@@ -94,8 +94,8 @@ _GOSTOS_TRAVA = threading.Lock()
 
 def _gostos_limpos(d):
     """{amados: [{nome, porque?, categoria?, tipo?}], odiados: [{tipo: marca | produto, nome, porque?}]} do que o InventarIA
-    mandou: os consumíveis com o Amei e o Odiei (os arquivados juntos: continuam amados ou odiados) e as marcas e os produtos
-    (os amados, com o tipo, desde o InventarIA 1.179.3)."""
+     mandou: os consumíveis com o Amei e o Odiei (os arquivados juntos: continuam amados ou odiados) e as marcas e os produtos
+     (os amados, com o tipo, desde o InventarIA)."""
     curto = lambda v, n: " ".join(str(v or "").split())[:n]
     amados, odiados, vistos = [], [], set()
     for g in (d.get("gostos") if isinstance(d.get("gostos"), list) else [])[:500]:
@@ -108,7 +108,7 @@ def _gostos_limpos(d):
             amados.append({**x, **({"categoria": curto(g.get("categoria"), 60)} if curto(g.get("categoria"), 60) else {})})
         else:
             odiados.append({"tipo": "produto", **x})
-    # As marcas e os produtos amados fora do inventário (do Escolher a marca; InventarIA 1.179.3), como os odiados
+    # As marcas e os produtos amados fora do inventário (do Escolher a marca; InventarIA), como os odiados
     for gosto, lista, fonte in (("odiei", odiados, "odiados"), ("amei", amados, "amados")):
         for o in (d.get(fonte) if isinstance(d.get(fonte), list) else [])[:200]:
             nome = curto(o.get("nome"), 80) if isinstance(o, dict) else ""

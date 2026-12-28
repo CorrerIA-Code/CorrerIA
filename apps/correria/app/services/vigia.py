@@ -1,10 +1,9 @@
-"""Meia hora seguida sem
-resposta de um app que respondia → um aviso no sino do Home Assistant, que sai sozinho quando o app volta.
+"""Meia hora seguida sem resposta de um app que respondia → um aviso no sino do Home Assistant, que sai sozinho quando o app volta. O
+servidor pergunta a cada 5 minutos e entrega aqui quem respondeu.
 
-O server.py pergunta a cada 5 minutos e entrega aqui quem respondeu. Um app reiniciar, atualizar ou parar para o backup leva menos que isso, e abrir
-o CorrerIA recomeça a conta: nada disso avisa. O tempo é contado pelo relógio que só anda para a frente (o do Raspberry pula quando acerta a hora). O
-arquivo, fora do backup, guarda quem já respondeu e quem já foi avisado: um app que não voltou depois de o aparelho reiniciar também avisa, e a mesma
-parada não avisa duas vezes."""
+Reiniciar, atualizar ou parar para o backup leva menos que isso, e abrir o CorrerIA recomeça a conta: nada disso avisa. O tempo é o do
+relógio que só anda para a frente (o do Raspberry pula quando acerta a hora). O arquivo, fora do backup, guarda quem já respondeu e quem
+já foi avisado: um app que não voltou depois de o aparelho reiniciar também avisa, e a mesma parada não avisa duas vezes."""
 import threading
 import time
 from datetime import datetime

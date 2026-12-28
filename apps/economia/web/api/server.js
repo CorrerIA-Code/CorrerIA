@@ -4,7 +4,7 @@ import { juntaChaves, juntaLista } from "../core/save.js";
 import { setToastT, toastT } from "../core/state.js";
 import { daCasa } from "../shared/house.js";
 
-// O fetch que cai (sem conexão) dá um TypeError em inglês («Failed to fetch»): a pessoa vê o aviso de sempre 1.144.0: e a página que o Home
+// O fetch que cai (sem conexão) dá um TypeError em inglês («Failed to fetch»): a pessoa vê o aviso de sempre. E a página que o Home
 // Assistant devolve enquanto o app reinicia, que não é um JSON («Unexpected token»)
 export function erroMsg(e){ return !e || e instanceof TypeError || e instanceof SyntaxError || !e.message ? semHA() : e.message; }
 // Por que o pedido não voltou. Com o app parado ou reiniciando, o Home Assistant responde uma página (502) no lugar dos dados; com a sessão dele

@@ -55,10 +55,10 @@ const newsPill = (r) => {
 };
 // a ordem: recall, com novidades novas, com novidades (já vistas), ainda não conferido, nada novo
 const newsRank = (r) => (newsRecall(r) ? 0 : newsNew(r) ? 1 : newsCount(r) ? 2 : !r ? 3 : 4);
-// uma linha por equipamento: o mesmo em vários cômodos (ou no plural) fica junto, com o nome mais curto 1.73.0: Buscar também em Equipamentos e
-// Eletrônicos (com mais de 6), como nos Apps do celular: pelo nome, pelo código ou pelo cômodo, sem acento; um deixado de fora que bate abre a lista
-// dele: a busca de cada lista (com mais de 6) saiu; o campoBusca("pesq") do alto filtra as listas de todas as abas, pelo data-busca de cada linha (o
-// aplicarBuscas)
+// uma linha por equipamento: o mesmo em vários cômodos (ou no plural) fica junto, com o nome mais curto. Buscar também em Equipamentos e
+// Eletrônicos (com mais de 6), como nos Apps do celular: pelo nome, pelo código ou pelo cômodo, sem acento; um deixado de fora que bate
+// abre a lista dele: a busca de cada lista (com mais de 6) saiu; o campoBusca("pesq") do alto filtra as listas de todas as abas, pelo
+// data-busca de cada linha (o aplicarBuscas)
 export const buscaDe = (items) => esc(items.map((x) => `${x.name} ${tagOf(x)} ${D.roomById.get(x.room)?.name || ""}`).join(" "));
 const newsRow = (g) => linhaItem("news-open", g, newsSt(g.r), newsPill(g.r), newsNew(g.r));
 export function renderNews() {

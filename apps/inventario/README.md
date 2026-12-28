@@ -1,21 +1,35 @@
-# InventarIA
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/icon.png" width="112" alt=""></p>
 
-O inventário: ambientes, itens, bens e consumíveis, com fotos e valores. Funciona com o Home Assistant ou sem ele, sozinho ou ligado aos outros módulos da CorrerIA.
+<h1 align="center">InventarIA</h1>
 
-- Cadastre por foto, por fala ou pela nota fiscal
-- O que acaba e quando, com a validade e o código de barras
-- Garantias, prazo de devolver e a conta de consertar ou trocar
-- Recalls, novidades, manuais e preço de mercado, com a IA
-- Etiquetas com QR Code e a conferência de cada ambiente
-- Relatório em PDF para o seguro
+<p align="center">O inventário: ambientes, itens, bens e consumíveis, com fotos e valores.</p>
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/inicio.png" width="24%" alt="Agora com a etiqueta do patrimônio e os destaques">
-  <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/graficos.png" width="24%" alt="Gráficos com o patrimônio e o valor de cada cômodo">
-  <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/comodo.png" width="24%" alt="Sala de estar com fotos e itens por zona">
-  <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/ia.png" width="24%" alt="Itens que a IA encontrou na foto de uma estante">
-</p>
+<p align="center"><a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/inventario/DOCS.md"><b>Manual</b></a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA#instalar">Instalar</a> &nbsp;·&nbsp; <a href="https://correria-code.github.io/CorrerIA/">Demonstração</a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/inventario/CHANGELOG.md">Novidades</a></p>
 
-- **Como usar**: o [manual do InventarIA](https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/inventario/DOCS.md), que é também a aba **Documentação** do módulo. Na **Conversa**, pergunte «como faço para…?».
-- **Como instalar**, os outros módulos e a licença: a [página da CorrerIA](https://github.com/CorrerIA-Code/CorrerIA). Precisa do Home Assistant 2025.8 ou mais novo. Sem ele, use o site próprio.
-- **O que mudou**: o [CHANGELOG](https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/inventario/CHANGELOG.md).
+<table>
+<tr>
+<td width="25%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/inicio.png" alt="Agora"><br><sub>Agora</sub></td>
+<td width="25%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/graficos.png" alt="Gráficos"><br><sub>Gráficos</sub></td>
+<td width="25%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/comodo.png" alt="Um ambiente"><br><sub>Um ambiente</sub></td>
+<td width="25%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/ia.png" alt="Itens por foto"><br><sub>Itens por foto</sub></td>
+</tr>
+</table>
+
+## O que ele faz
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/camera.svg" width="22" align="left" alt=""> <b>Cadastro rápido</b><br>Por foto, por fala ou pela nota fiscal.</td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/package.svg" width="22" align="left" alt=""> <b>Consumíveis</b><br>O que acaba e quando, com a validade e o código de barras.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/shield.svg" width="22" align="left" alt=""> <b>Garantias</b><br>O prazo de devolver e a conta de consertar ou trocar.</td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/search.svg" width="22" align="left" alt=""> <b>Pesquisa com a IA</b><br>Recalls, novidades, manuais e o preço de mercado.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/clipboard-list.svg" width="22" align="left" alt=""> <b>Etiquetas e conferência</b><br>QR Code nos itens e a conferência de cada ambiente.</td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/download.svg" width="22" align="left" alt=""> <b>Relatório em PDF</b><br>Pronto para o seguro.</td>
+</tr>
+</table>
+
+Precisa do Home Assistant 2025.8 ou mais novo. Sem ele, funciona no site próprio, sozinho ou ligado aos outros módulos da [CorrerIA](https://github.com/CorrerIA-Code/CorrerIA). As imagens são da demonstração, com pessoas e dados inventados.

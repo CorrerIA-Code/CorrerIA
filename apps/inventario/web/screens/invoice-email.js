@@ -42,7 +42,7 @@ export async function sugUsar(entry, okB, id, it0, sug) {
     } });
   } catch (er) { okB.disabled = false; fail(er); }
 }
-// IN-Q02: a nota que falta, procurada no Gmail de quem está na tela (o CorrerIA procura). A pessoa toca no e-mail da compra: o PDF vai para os
+// a nota que falta, procurada no Gmail de quem está na tela (o CorrerIA procura). A pessoa toca no e-mail da compra: o PDF vai para os
 // Anexos, e o valor, a data e a loja ela confere na mesma janela
 export function openNotaEmail(id) {
   const it0 = D.itemById.get(id);

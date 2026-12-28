@@ -24,7 +24,7 @@ export var NOVO = (function(){
   return p.get('janela') === '1' && p.has('novo') ? {tipo:p.get('novo').slice(0, 20), novos:null, fim:false} : null;
 })();
 if (NOVO) history.pushState = history.replaceState = function(){};
-// um texto de uma linha numa caixa que mostra tudo (textarea.grow, 1.20.0): o Enter não quebra a linha
+// um texto de uma linha numa caixa que mostra tudo (textarea.grow): o Enter não quebra a linha
 document.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.matches && e.target.matches('textarea.grow')) e.preventDefault(); });
 export function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 export function arr(v){ return Array.isArray(v) ? v : []; }

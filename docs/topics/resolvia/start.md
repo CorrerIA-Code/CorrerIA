@@ -1,6 +1,8 @@
 # ResolvIA
 
-Um painel para as **listas de tarefas** da casa.
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/icon.png" width="96" alt=""></p>
+
+Um painel para as **listas de tarefas**.
 
 - **No Home Assistant**, são as listas de lá (`todo.*`): Lista de tarefas local, Shopping list, Alexa, Google Tasks, CalDAV… Nada é copiado: o ResolvIA mostra e edita as mesmas listas.
 - **Sem o Home Assistant**, as listas ficam no próprio site, e as do Google Tasks podem aparecer ao lado. Veja **No site próprio**.
@@ -13,7 +15,7 @@ No Home Assistant:
 2. Ative **Mostrar na barra lateral** (e, se quiser, **Watchdog**).
 3. Abra o **ResolvIA** pela barra lateral.
 
-Na casa nova, o **Agora** mostra **Vamos começar**: a primeira lista e, com ela, a primeira tarefa.
+No começo, o **Agora** mostra **Vamos começar**: a primeira lista e, com ela, a primeira tarefa.
 
 A barra de baixo tem **Agora**, onde o app abre, **Tarefas**, **Adicionar**, **Catálogo** e **Mais**. No celular, arrastar para o lado troca de aba.
 

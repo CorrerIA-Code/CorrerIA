@@ -274,7 +274,7 @@ EMAIL_FERRAMENTAS = ("faturas_do_email", "lancar_fatura_do_email", "ignorar_fatu
 
 
 def _fixo_do_email(it, d):
-    """O fixo do remetente (Sempre é um fixo), se ele ainda acontece (o fixoDoEmail do app.js), ou ""."""
+    """O fixo do remetente (Sempre é um fixo), se ele ainda acontece (o fixoDoEmail do bill-emails.js), ou ""."""
     rg = emails.regra(it.get("endereco"), d["ajustes"].get("email_remetentes")) if it.get("endereco") else None
     if not rg or rg.get("acao") != "fixo":
         return ""

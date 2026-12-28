@@ -5,6 +5,7 @@ import json
 import os
 import unittest
 import urllib.error
+from pathlib import Path
 from datetime import date, datetime
 from unittest import mock
 
@@ -198,7 +199,7 @@ class TestLivrosBR(unittest.TestCase):
         self.assertEqual(self.busca("lua")[1][0]["gb"], "gbRioLua01", "com a chave, a cota sem chave não importa")
         st, r = pedir(self.base, "POST", "/api/googlebooks", {"chave": ""})
         self.assertEqual((st, r["gb"]["chave"]), (200, False))
-        self.assertNotIn("google_books", json.load(open(S.SEGREDOS_ARQ, encoding="utf-8")))
+        self.assertNotIn("google_books", json.loads(Path(S.SEGREDOS_ARQ).read_text(encoding="utf-8")))
 
     def test_lendo_e_as_paginas_lidas(self):
         t = self.add(gb="gbRioLua01")[1]["titulo"]

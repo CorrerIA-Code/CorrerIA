@@ -1,15 +1,14 @@
-"""Os MCPs de fora.
-O CorrerIA como cliente do Model Context Protocol (Streamable HTTP: um POST com JSON-RPC 2.0, a resposta em JSON ou em SSE). Cada MCP
-cadastrado vira mais um app da Conversa: as ferramentas dele entram na lista do ferramentas.py com o id «<mcp>_<ferramenta>».
+"""Os MCPs de fora: o CorrerIA como cliente do Model Context Protocol (Streamable HTTP). Cada MCP cadastrado vira mais um app da Conversa:
+as ferramentas dele entram na lista do ferramentas.py com o id «<mcp>_<ferramenta>». O que protege a casa:
 
-O que protege a casa:
 - o que muda espera o Sim da pessoa. Lê sem o Sim só a que o MCP diz que é de leitura (readOnlyHint) ou, quando ele não diz nada, a que
-  tem nome de leitura (get_, list_…). Quem administra pode dispensar o Sim de uma; apagar, abrir, destrancar e o alarme nunca dispensam;
+tem nome de leitura (get_, list_…). Quem administra pode dispensar o Sim de uma; apagar, abrir, destrancar e o alarme nunca dispensam;
 - o que volta é material de fora (de_fora): depois dele, nada é feito na hora na mesma conversa;
 - de início, só quem administra usa (todos: a casa toda);
-- o endereço e o token não vão para a tela, para o registro nem para a IA (há MCP com a senha dentro do endereço). O token só vai para
-  o endereço com que foi salvo: sem seguir desvio, e fora da rede de casa só por https.
-As listas são lidas num fio (`laco`): a tela e a Conversa usam a última que deu certo. Só biblioteca padrão."""
+- o endereço e o token não vão para a tela, para o registro nem para a IA (há MCP com a senha dentro do endereço). O token só vai para o
+endereço com que foi salvo: sem seguir desvio, e fora da rede de casa só por https.
+
+As listas são lidas num fio (`laco`): a tela e a Conversa usam a última que deu certo."""
 import ipaddress
 import json
 import re

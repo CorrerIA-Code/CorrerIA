@@ -42,8 +42,8 @@ export const appsOn = () => newsOn() && S.settings.news_apps === true; // Apps d
 // Os apps do computador nas Novidades (a lista que a pessoa escreve ou que a IA lê dos prints): desligado de início
 export const pcOn = () => newsOn() && S.settings.news_pc === true;
 export const algumApp = () => appsOn() || pcOn();
-// Mais › Pesquisas da IA, em abas: Novidades (com as Novidades ligadas), Recursos (os eletrônicos) e Pareceres (com os consumíveis) 1.226.0, EC-R45:
-// com a IA desligada, o Preço de mercado do SerpApi segue valendo: a tela fica só com ele, e com o nome dele
+// Mais › Pesquisas da IA, em abas: Novidades (com as Novidades ligadas), Recursos (os eletrônicos) e Pareceres (com os consumíveis). Com a
+// IA desligada, o Preço de mercado do SerpApi segue valendo: a tela fica só com ele, e com o nome dele
 export const pesqOn = () => aiOn() || (serpMercOn() && (itensOn() || bensOn()));
 export const pesqNome = () => (aiOn() ? "Pesquisas da IA" : "Preços de mercado");
 // Recalls e Manuais, com a busca com fonte ligada (o Manual e recall das Integrações)
@@ -95,13 +95,13 @@ export const serpFotosOn = () => !!(S.apis && S.apis.serpapi_fotos);
 export const serpMercOn = () => !!(S.apis && S.apis.serpapi_mercado);
 // Valor de hoje (Mais > Configurações > Integrações > GerencIA, desligado de início): com a depreciação que o GerencIA
 // publica (a perda por ano, em %, de cada categoria; negativa: valoriza), o valor perde a taxa por ano, composta, desde
-// a data do valor (valueAt). A mesma conta do bens.valor_hoje do GerencIA e do valor_hoje do server.py. Só na tela: o
+// a data do valor (valueAt). A mesma conta do bens.valor_hoje do GerencIA e do valor_hoje do enabled.py. Só na tela: o
 // valor gravado (e o da ficha, ao editar) não muda.
 export const deprecOn = () => S.settings.deprec === true && !!(S.gerencia && S.gerencia.taxas);
-// Anotações no MemorIA (Integrações › MemorIA, desligado de início; o cartão só com o MemorIA oferecendo) 1.227.0, IN-N01 e IN-N02: os aparelhos do
-// Home Assistant e a pilha de cada item (Integrações; vem desligada)
+// Anotações no MemorIA (Integrações › MemorIA, desligado de início; o cartão só com o MemorIA oferecendo). Os aparelhos do Home Assistant e
+// a pilha de cada item (Integrações; vem desligada)
 export const apOn = () => S.settings.aparelhos === true && itensOn();
-// IN-V02: O que ele usa (Mais › Configurações › Opções; vem desligada): as peças que um item da casa troca de tempos em tempos
+// O que ele usa (Mais › Configurações › Opções; vem desligada): as peças que um item da casa troca de tempos em tempos
 export const pecasOn = () => S.settings.pecas === true && itensOn();
 export const pecasDe = (it) => (pecasOn() && it && !isBens(it.room) && !isCons(it.room) ? it.pecas || [] : []);
 // o nome que vai para a lista de compras, com o código (o nome_de do pecas.py)
@@ -109,7 +109,7 @@ const pecaNome = (p) => (!p.codigo || p.nome.toLowerCase().includes(p.codigo.toL
 export const compraPeca = (it, p) => ({ id: `peca:${it.id}:${p.id}`, name: pecaNome(p) });
 export const comprasPeca = () => (pecasOn() ? D.pat.flatMap((it) => pecasDe(it).map((p) => compraPeca(it, p))) : []);
 export const PILHAS = ["AA", "AAA", "CR2032", "CR2450", "9V", "Recarregável"]; // os botões da Pilha no Editar; o Outro escreve
-// IN-S02: quanto cada item com medidor gasta de luz por mês (dentro dos aparelhos do Home Assistant; vem desligado)
+// quanto cada item com medidor gasta de luz por mês (dentro dos aparelhos do Home Assistant; vem desligado)
 export const luzOn = () => S.settings.luz === true && apOn();
 export const luzDe = (it) => (luzOn() && S.luz ? S.luz.gastos.find((g) => g.id === it.id) : null);
 // o reais, o kwh_txt e o txt do luz.py: sem os centavos a partir de R$ 10

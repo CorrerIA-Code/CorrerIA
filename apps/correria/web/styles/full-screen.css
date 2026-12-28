@@ -32,8 +32,8 @@ body.cheia.recolhida #app { padding: 0; }
 .tr-esp { flex: 1; }
 body.cheia.recolhida #toast { left: calc((100% - var(--cw)) / 2); right: auto; transform: translate(-50%, 20px); }
 body.cheia.recolhida #toast.on { transform: translate(-50%, 0); }
-/* Com a CronologIA 1.97.0 ou mais nova, os botões ficam no alto do painel (sem a faixa): o painel com a tela toda, e a Conversa aberta no lugar da
-   folha (o painel diz onde: --lx, --ly, --lw, --lh; sem isso, à direita) */
+/* Com a CronologIA, os botões ficam no alto do painel (sem a faixa): o painel com a tela toda, e a Conversa aberta no lugar da folha (o
+   painel diz onde: --lx, --ly, --lw, --lh; sem isso, à direita) */
 body.cheia.cab-painel { --cw: 0px; }
 body.cheia.cab-painel #painel { width: 100%; border-right: 0; }
 /* O painel que não abriu (o CronologIA fechado): a frase e o Sair no meio, ao lado da Conversa ou do YouTube abertos */

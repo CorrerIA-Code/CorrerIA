@@ -103,7 +103,7 @@ def r_item_create(h, query):
     body = h.read_body()
     restore = bool(body.pop("_restore", False))
     tirei = "" if restore else text.tirar_ids([body])
-    with store.STORE.lock:  # a revisão: o rev desta mudança, não o de outra que entrou no meio
+    with store.STORE.lock:  # o rev desta mudança, não o de outra que entrou no meio
         out = {"item": store.STORE.create_items([body], h.user(), restore=restore)[0], "rev": store.STORE.data["rev"]}
     h.send_json(com_tirei(out, tirei), 201)
 
@@ -166,7 +166,7 @@ def r_room_delete(h, rid, query):
 
 
 def r_room_conferir(h, rid, query):
-    """IN-R44: Conferir um cômodo: {de_novo, marcas, terminar, resto} (o conferir_room)."""
+    """Conferir um cômodo: {de_novo, marcas, terminar, resto} (o conferir_room)."""
     body = h.read_body()
     with store.STORE.lock:
         out = {"room": store.STORE.conferir_room(rid, body), "rev": store.STORE.data["rev"]}

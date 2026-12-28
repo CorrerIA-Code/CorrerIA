@@ -99,7 +99,7 @@ def separar(texto):
         if linha.lstrip().startswith("```"):
             codigo = not codigo
             continue
-        if codigo:
+        if codigo or linha.startswith("<p "):  # as capturas são para quem lê na tela
             continue
         h = re.match(r"(#{1,4})\s+(.*)", linha)
         if h:

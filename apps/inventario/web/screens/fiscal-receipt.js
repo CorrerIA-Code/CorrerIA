@@ -60,8 +60,8 @@ export function openCupomFiscal(opts = {}) {
     voltarInicio();
   };
   const entry = openDialog({
-    // A janela larga das de adicionar (PADROES.md, «Janelas largas»: até 1280 px no computador), já ao abrir: o corpo daqui é desenhado depois, sem
-    // os campos que o openDialog conta, e a janela fica com a mesma largura em todos os passos
+    // A janela larga das de adicionar, já ao abrir: o corpo daqui é desenhado depois, sem os campos que o openDialog conta, e a janela fica
+    // com a mesma largura em todos os passos
     cls: "modal nfce-modal larga", label: "Nota fiscal",
     html: `<div class="dlg"><div class="dlg-h"><button type="button" class="btn ghost icon nfce-voltar-h" data-nfce="voltar-passo" aria-label="Voltar" title="Voltar" hidden>${ic("back")}</button><h2>${dlgT("receipt", "Nota fiscal")}</h2><button type="button" class="btn ghost icon" data-nfce="fechar" tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <div class="dlg-b nfce-corpo"></div><div class="dlg-f nfce-pe"></div></div>`,
@@ -131,7 +131,7 @@ export function openCupomFiscal(opts = {}) {
     pintar();
   };
 
-  // IN-R46: o código lido é o de um produto, e não o da nota: o consumível dele, com a validade e o lote
+  // o código lido é o de um produto, e não o da nota: o consumível dele, com a validade e o lote
   const doProduto = (c) => {
     pararQr();
     if (consOn()) { finalizeTroca(entry, () => abrirPeloCodigo(c)); return; }

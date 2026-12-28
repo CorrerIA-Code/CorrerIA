@@ -1,11 +1,11 @@
 """O Relatório para o seguro (no Relatório, Filtros › Tipo › Para o seguro): num roubo ou incêndio, a seguradora pede a lista com a foto, o valor e a
 nota. Só os itens da casa a partir de um valor, do mais caro para o mais barato, cada um com a foto, a marca, o modelo, a data da compra, a loja e
-o valor; depois o total e, no fim, as notas anexadas em imagem, uma por página (as que são PDF, só o nome). O viewSeguro do app.js mostra o mesmo
+o valor; depois o total e, no fim, as notas anexadas em imagem, uma por página (as que são PDF, só o nome). O viewSeguro do report.js mostra o mesmo
 na tela, com as mesmas contas.
 
 Num Home Assistant pequeno, com muitas fotos: o arquivo é gravado aos poucos, com uma imagem de cada vez na memória, e a foto do item é a miniatura.
 Uma nota anexada tem até 15 MB, e o servidor não mexe em imagem (só a biblioteca padrão): ela entra numa cópia menor, que a tela faz antes de baixar
-e fica no tmp (o nota_menor do server.py). Sem a cópia, só o nome."""
+e fica no tmp (o nota_menor do attachments.py). Sem a cópia, só o nome."""
 from shared import pdf_partes
 import os
 import re

@@ -15,9 +15,9 @@ MOTIVOS_VERSAO = {"auto": "automática", "importar": "antes de importar", "resta
                   "zerar": "antes de começar do zero", "antiga": "de quando o app estava numa versão antiga"}
 
 
-# a revisão completa: os arquivos que o Começar do zero e o restaurar apagam ou trocam vão junto na versão feita antes deles, em "_dados"
+# os arquivos que o Começar do zero e o restaurar apagam ou trocam vão junto na versão feita antes deles, em "_dados"
 DADOS_COPIA = ("ofertas.json", "comparacoes.json", "precos_dia.json", "pagos.json", "gastos.json", "combustivel_mes.json", "baixou.json")
-# A nota das lojas e as que não respondem saem junto, sem ir na cópia: o app volta a saber sozinho 1.153.6: e o que o InventarIA disse por último,
+# A nota das lojas e as que não respondem saem junto, sem ir na cópia: o app volta a saber sozinho. E o que o InventarIA disse por último,
 # com o que espera por ele; E desde quando existe o site de cada loja
 SAI_NO_ZERO = ("reclame_aqui.json", "sites_desde.json", "mudas.json", "inventario-lido.json", "inventario-fila.json", "inventario-feitos.json", "alergenos.json", "cmed.db", "cmed.json")
 
@@ -38,10 +38,9 @@ def guardar_versao(motivo="auto", forcar=False):
         cfg["_dados"] = {arq: data_files.ler_json(os.path.join(settings.DATA, arq)) for arq in DADOS_COPIA}
     data_files.gravar_json(os.path.join(settings.VERSOES, nome), cfg)
     _versao["ultima"] = time.time()
-    # a revisão completa de 9/12 (PADROES.md, Versões anteriores): as automáticas e as de antes de uma mudança contam à
-    # parte, MAX_VERSOES de cada; uma automática nunca tira a de antes de importar, restaurar ou começar do zero
-    # 1.173.5: e as de antes de limpar a lista também à parte. Limpar a lista não pede quem administra, e três seguidas tiravam as
-    # de antes de importar, restaurar ou começar do zero
+    # as automáticas e as de antes de uma mudança contam à parte, MAX_VERSOES de cada; uma automática nunca tira a de antes de importar,
+    # restaurar ou começar do zero. E as de antes de limpar a lista também à parte. Limpar a lista não pede quem administra, e três seguidas
+    # tiravam as de antes de importar, restaurar ou começar do zero
     grupo = next((g for g in ("-auto.json", "-limpar.json") if nome.endswith(g)), "")
     for velho in sorted(f for f in os.listdir(settings.VERSOES) if f.endswith(".json")
                         and (f.endswith(grupo) if grupo else not f.endswith(("-auto.json", "-limpar.json"))))[:-settings.MAX_VERSOES]:

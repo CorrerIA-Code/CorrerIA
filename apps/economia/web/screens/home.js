@@ -82,8 +82,7 @@ export function pintaHero(){
   // O Vamos começar é só para quem começa: lista vazia e nada no Histórico (limpar a lista leva tudo para lá). Só na instalação nova de verdade (o
   // novoDeVerdade)
   $('comecar').hidden = !!DADOS.nao_abriu || !novoDeVerdade();
-  // 1.147.0 (o começo igual nos 8 apps): o passo certo primeiro. Com o CEP salvo, é o primeiro item, e o do CEP vira o resto do
-  // perfil (as pessoas e os pets)
+  // o passo certo primeiro. Com o CEP salvo, é o primeiro item, e o do CEP vira o resto do perfil (as pessoas e os pets)
   var temCep = !!estado.cep, cepB = $('comecarCep'), itemB = $('comecarItem');
   $('comecarTxt').textContent = temCep ? 'Adicione o que vocês compram sempre, como café ou sabão.' : 'Salve o CEP: é com ele que o app acha as lojas perto de casa.';
   $('comecarCepTxt').textContent = temCep ? 'Preencher o perfil' : 'Salvar o CEP';

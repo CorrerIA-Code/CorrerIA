@@ -45,9 +45,8 @@ const CASA_CORPO = {
   },
   acaba_14_dias: g => (g.linhas.length ? `<ul class="cg-lin">${g.linhas.map(x => cgLinha(x, x.valor, x.sinal === 'ruim' ? 'ruim' : '')).join('')}</ul>` : ''),
 };
-/* O cartão Uso da IA nos Gráficos. Em cima, o custo do mês (com a previsão até o fim do mês), os tokens e os pedidos, e o de hoje; embaixo, o custo
-   por app (quem gasta), os tokens por tipo (o que gasta), o custo por IA e o custo por dia (hoje na cor do app). Tudo nas cores do app; os nomes são
-   os do Agrupar por do Uso da IA (grupoUso). */
+/* O cartão Uso da IA nos Gráficos: em cima, o custo do mês (com a previsão até o fim), os tokens, os pedidos e o de hoje; embaixo, o
+   custo por app, os tokens por tipo, o custo por IA e o custo por dia. Os nomes são os do Agrupar por do Uso da IA (grupoUso). */
 function cardUsoIAG(c) {
   const milT = n => n >= 1e6 ? `${String(Math.round(n / 1e5) / 10).replace('.', ',')} mi` : n >= 1000 ? `${String(Math.round(n / 100) / 10).replace('.', ',')} mil` : String(Math.round(n || 0));
   const tok = t => (t.entrada || 0) + (t.cache_lida || 0) + (t.cache_gravada || 0) + (t.saida || 0);
@@ -73,24 +72,24 @@ function cardUsoIAG(c) {
         bloco('Tokens por tipo', barras('Tokens por tipo', soma('tipo', tok), milT), ' ia-larga')}
       </div></section>`;
 }
-export function cardCasaG(g) {  // 1.124.0 (o cardCasa é o da Casa nas Configurações)
+export function cardCasaG(g) {  // o cardCasa é o da Casa nas Configurações
   const corpo = g.vazio ? g.vazio.map(v => `<p class="cg-vazio">${ic('info', 'ic-s')}${esc(v)}</p>`).join('') : `${cgFrase(g)}${(CASA_CORPO[g.id] || (() => ''))(g)}`;
   return `<section class="card ag-casa" id="cg-${esc(g.id)}">${cab(CASA_IC[g.id] || 'chart', esc(g.titulo))}${corpo}
       ${(g.faltam || []).map(v => `<p class="cg-falta">${ic('info', 'ic-s')}${esc(v)}</p>`).join('')}</section>`;
 }
 // O gráfico da casa que também é um quadro ligado (Saúde, O que piorou, O que acaba, Orçamento) aparece uma vez só
 const CASA_QUADRO = { saude_da_casa: 'saude', o_que_piorou: 'piorou', acaba_14_dias: 'acaba', orcamento_realizado: 'orcamento' };
-/* A Ordem dos cartões no fim dos Gráficos, como a do ResolvIA. Os cartões (Hoje nos apps, os quadros e os gráficos da casa) vêm na ordem guardada
-   (graficos.ordem, a mesma para a casa toda; vazia, a de sempre; um cartão novo entra no lugar de sempre). A chave Mostrar de um quadro é a dele nos
-   Quadros (ligada); a de Hoje nos apps e a de um gráfico da casa, graficos.ocultos. */
+/* A Ordem dos cartões no fim dos Gráficos, como a do ResolvIA: os cartões vêm na ordem guardada (graficos.ordem, a mesma para a casa
+   toda; vazia, a de sempre), e um novo entra no lugar de sempre. A chave Mostrar de um quadro é a dele nos Quadros (ligada); a de Hoje
+   nos apps e a de um gráfico da casa, graficos.ocultos. */
 export function ordenarCartoes(rows, salvo) {
   const pos = new Map(salvo.map((id, i) => [id, i]));
   const out = rows.filter(r => pos.has(r.id)).sort((a, b) => pos.get(a.id) - pos.get(b.id));
   rows.forEach((r, i) => { if (!pos.has(r.id)) out.splice(Math.min(i, out.length), 0, r); });
   return out;
 }
-/* A ordem que se grava leva também o cartão que não está na janela agora (sem dado, os Quadros desligados): ele continua depois do mesmo vizinho.
-   Antes, arrastar outro tirava esse da ordem. O quadro apagado sai. */
+/* A ordem que se grava leva também o cartão que não está na janela agora (sem dado, os Quadros desligados), depois do mesmo vizinho:
+   senão, arrastar outro o tiraria da ordem. O quadro apagado sai. */
 export function ordemInteira(ids, salvo) {
   const tudo = [...ids], ha = id => !id.startsWith('q:') || S.e.quadro.listas.some(l => 'q:' + l.id === id);
   salvo.forEach((id, i) => {

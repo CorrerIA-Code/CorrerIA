@@ -163,7 +163,7 @@ def _do_backup(arq, bruto):
 
 
 def restaurar_backup(nome):
-    """Volta a configuração e o resultado da busca de um backup da pasta share (antes, uma versão do que existe hoje)."""
+    """Volta a configuração e o resultado da busca de um backup da pasta share."""
     if not BACKUP_RE.match(str(nome or "")) or not os.path.exists(os.path.join(settings.SHARE, nome)):
         raise settings.ErroBusca("Backup não encontrado.")
     try:
@@ -180,7 +180,7 @@ def restaurar_backup(nome):
     with state._cfg_trava:
         versions.guardar_versao("restaurar", forcar=True)
         cfg["rev"] = config._rev_atual()
-        # a revisão completa: cada um inteiro, tudo ou nada, e o que o backup não tem sai (a versão de antes guarda tudo)
+        # cada um inteiro, tudo ou nada, e o que o backup não tem sai (a versão de antes guarda tudo)
         novo = versions._restaurar(cfg, {arq: _do_backup(arq, dados.get(arq)) for arq in versions.DADOS_COPIA})
     try:
         os.makedirs(FOTOS_ITEM, exist_ok=True)

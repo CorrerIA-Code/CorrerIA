@@ -92,7 +92,7 @@ function achadosHtml(grupo) {
     return `<div class="ben-row achado-row"><button class="ben-t" data-a="achado-ver" data-v="${esc(o)}"><b>${esc(nomeOrigem(o) || r.nome || 'Sem nome')}</b><span>${esc('Achou ' + (sub || 'nada'))}</span></button>
       ${botaoRedondo('achado-tirar', 'x', 'Descartar', `data-v="${esc(o)}"`)}</div>`;
   }).join('');
-  // A faixa de alerta retrátil (PADROES.md), aberta de início (o que a IA achou fica à vista), com a contagem na pílula; o aparelho lembra
+  // A faixa de alerta retrátil, aberta de início (o que a IA achou fica à vista), com a contagem na pílula; o aparelho lembra
   return `<details class="aviso-det ben-achados"${store.get('achados-aberto', true) ? ' open' : ''}><summary>${ic('alert', 'ic-s')}<span class="av-t">Para conferir</span><span class="av-n">${ks.length}</span><svg class="av-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="av-corpo">${caixaBen(linhas)}</div></details>`;
 }

@@ -30,8 +30,7 @@
 .dlg-b > .opts.bk-lista, .dlg-b > .opts.versions { border-top: 0; }
 .dlg-b > .opts.bk-lista > li:first-child, .dlg-b > .opts.versions > li:first-child { padding-top: 0; }
 #p-backup .bk-lista .oa > .btn { width: auto; padding: 0 16px; }
-/* 1.224.0 (Ver apagados, como no ResolvIA e no MemorIA): o nome inteiro, ao lado do ícone; no celular, o botão embaixo, na
-   largura toda */
+/* o nome inteiro, ao lado do ícone; no celular, o botão embaixo, na largura toda */
 .dlg .bk-lista.apagados .ot > b { display: flex; align-items: flex-start; white-space: normal; }
 .dlg .bk-lista.apagados .ot-ic { height: 24px; } /* no meio da primeira linha do nome */
 .dlg .bk-lista.apagados .ot > b > span:last-child { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
@@ -174,7 +173,7 @@ textarea.input.grow { height: auto; min-height: var(--altura); max-height: 40vh;
 /* Fechado, o escolhido ou o escrito ao lado do título, numa linha (o data-val do título) */
 .field.dobravel.shut > .lbl[data-val]::before { content: "· " attr(data-val); order: 1; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 500; }
 .field.dobravel.shut > :not(.lbl) { display: none !important; }
-/* 1.165.0 (padrão do GerencIA): linha fina separando campos fixos (como Nome) dos campos dobráveis */
+/* linha fina separando campos fixos (como Nome) dos campos dobráveis */
 .dlg-b .form > .fixo-ini { border-top: 1px solid var(--line); padding-top: 14px; }
 .dlg-b .form > .fixo-fim { border-bottom: 1px solid var(--line); padding-bottom: 14px; }
 .field > label:has(> .ot-ic), .field > .lbl:has(> .ot-ic) { display: flex; align-items: center; gap: 8px; }

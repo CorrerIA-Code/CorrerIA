@@ -273,7 +273,7 @@ export function grafComposicao(lista) {
   const total = gs.reduce((s, g) => s + g.v, 0) || 1;
   const sel = gs.find(g => g.k === u.gSel);
   const opts = [['banco', 'Banco'], ['dono', 'De quem'], ['tipo', 'Tipo'], ['liq', 'Liquidez']];
-  // O Agrupar por da família (antes, botões soltos) 1.148.0: o Agrupar por no cartão do alto das listas, como o Horizonte da Evolução
+  // O Agrupar por da família. O Agrupar por no cartão do alto das listas, como o Horizonte da Evolução
   const agr = agruparHtml('divisao', opts.map(([k, n]) => [k, n, { banco: 'bank', dono: 'user', tipo: 'layers', liq: 'clock' }[k]]), u.gAgrup, k => `data-a="g" data-k="gAgrup" data-v="${k}"`);
   let html = agr ? `<div class="card alto-lista">${agr}</div>` : '';
   html += `<div class="graf-card inv-graf">

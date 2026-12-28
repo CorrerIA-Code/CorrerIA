@@ -22,7 +22,7 @@ const DEFAULT_CCATS = [
 export let CCATS = DEFAULT_CCATS, CCAT = Object.fromEntries(CCATS);
 export const DURS = [[7, "1 semana"], [15, "15 dias"], [30, "1 mês"], [90, "3 meses"], [180, "6 meses"], [365, "1 ano"]];
 export const durNum = (d) => { const n = Math.trunc(+d); return n > 0 && n <= 3650 ? n : 0; };
-// A duração escolhida à mão, numa conta redonda, diz a unidade ("2 anos", "4 meses", "3 semanas"); a regra do dur_text do server.py
+// A duração escolhida à mão, numa conta redonda, diz a unidade ("2 anos", "4 meses", "3 semanas"); a regra do dur_text do dates.py
 const DUR_UN = [[365, "ano", "anos"], [30, "mês", "meses"], [7, "semana", "semanas"], [1, "dia", "dias"]];
 export const durText = (d) => {
   const n = durNum(d);
@@ -42,8 +42,8 @@ export const durData = (it) => {
   const n = durNum(it && it.dur), m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String((it && (it.durAt || it.createdAt)) || ""));
   return n && m ? new Date(+m[1], +m[2] - 1, +m[3] + n) : null;
 };
-// IN-R46: a validade (a data da embalagem). O dia em que um consumível pede outro é o Dura até ou a validade, o que vem antes (o fim_de do
-// server.py): a data da linha, do Agora, do Vencimento e do gráfico O que acaba e quando
+// a validade (a data da embalagem). O dia em que um consumível pede outro é o Dura até ou a validade, o que vem antes (o fim_de do
+// dates.py): a data da linha, do Agora, do Vencimento e do gráfico O que acaba e quando
 export const valData = (it) => diaLocal((it && it.validade) || "");
 export const fimData = (it) => { const d = durData(it), v = valData(it); return v && (!d || v < d) ? v : d; };
 export const pelaValidade = (it) => { const d = durData(it), v = valData(it); return !!v && (!d || v < d); };
@@ -69,8 +69,8 @@ export function grupoDaData(d, hoje) {
   if (d.getFullYear() === prox.getFullYear() && d.getMonth() === prox.getMonth()) return "proximo";
   return "depois";
 }
-// De hoje até o domingo, de hoje até o fim do mês (com esta semana) e o mês que vem inteiro; o que já acabou fica fora dos três 1.178.0: e os Amados
-// e os Odiados (o coração da linha e o Vocês gostaram? da ficha)
+// De hoje até o domingo, de hoje até o fim do mês (com esta semana) e o mês que vem inteiro; o que já acabou fica fora dos três. E os
+// Amados e os Odiados (o coração da linha e o Vocês gostaram? da ficha)
 const VENCE_FILTRO = [["", "Todos", "drop"], ["semana", "Vence esta semana", "clock"], ["mes", "Vence este mês", "calendar"], ["proximo", "Vence mês que vem", "calendar"],
   ["amei", "Amados", "heart"], ["odiei", "Odiados", "thumbs-down"], ["periodo", "Outro período", "edit"]];
 // O Outro período, com o De e o Até (o aparelho lembra); de início, de hoje a 30 dias
@@ -132,5 +132,5 @@ export function applyCats(list, clist) {
   }
 }
 // Cada categoria tem uma cor da paleta (a de Outros, Grafite). A que veio sem (a lista padrão) ganha a primeira que nenhuma outra usa, na ordem: a
-// mesma conta do com_cores do server.py
+// mesma conta do com_cores do clean.py
 export const CORES_CAT = { casa: {}, cons: {} };

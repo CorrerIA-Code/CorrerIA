@@ -163,8 +163,8 @@ def _ferr_guardar_cupom(a, cfg, of):
 
 
 def _ferr_cep(a, cfg, of):
-    """O endereço de um CEP (a BrasilAPI). 1.113.0 (privacidade): só o CEP mandado; sem cep, pede o CEP (antes
-    devolvia o endereço da casa), e o da casa não vem marcado como tal."""
+    """O endereço de um CEP (a BrasilAPI). Só o CEP mandado; sem cep, pede o CEP (antes
+     devolvia o endereço da casa), e o da casa não vem marcado como tal."""
     cep = common._texto_arg(a, "cep", False, 20)
     if not cep:
         raise schema.ErroFerramenta("Qual CEP? Mande cep com os 8 números, como 01000-000. O CEP e o endereço da casa não saem do app.")

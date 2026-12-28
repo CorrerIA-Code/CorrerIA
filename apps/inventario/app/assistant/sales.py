@@ -15,7 +15,7 @@ from assistant import overview
 from assistant import items as assistant_items
 
 
-# -- 1.115.0: Vendas (o que a tela Mais › Vendas faz)
+# -- Vendas (o que a tela Mais › Vendas faz)
 def _vendas() -> str:
     _, items = enabled.visible_data(consumiveis=False)
     taxas = overview._taxas()
@@ -113,7 +113,7 @@ def _receber_venda(a) -> str:
         raise values.ErroFerramenta(f"O recebimento de {vend.get('name')} já foi lançado no GerencIA.")
     if not gerencia.gerencia_recebe():
         raise values.ErroFerramenta(settings.GERENCIA_NAO_COMPARTILHA)
-    gerencia.receber_vendido(vend["id"])  # a revisão: a mesma reserva da tela, uma vez só
+    gerencia.receber_vendido(vend["id"])  # a mesma reserva da tela, uma vez só
     return f"Recebimento lançado no GerencIA: {vend.get('name')} ({conversation._money(vend.get('soldValue') or 0)})."
 
 

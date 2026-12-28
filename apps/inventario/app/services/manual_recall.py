@@ -21,7 +21,7 @@ from services import jobs
 # ---- a busca com fonte (busca.py). A chave vem do CorrerIA (a central dele, share/correria/central.json, com o Usar com o CorrerIA ligado aqui).
 # Saiu a chave própria (/data/gemini.key); quem a usava passa ao CorrerIA (com a central) ou fica desligado (busca_migrar). Daqui só saem a marca, o
 # modelo e a categoria. A resposta fica 30 dias por marca e modelo em /data/busca.json, com as conferências de recall.
-GEMINI_KEY_VELHA = os.path.join(settings.DATA_DIR, "gemini.key")  # só para apagar a de antes da 1.186.0
+GEMINI_KEY_VELHA = os.path.join(settings.DATA_DIR, "gemini.key")  # só para apagar a de antes
 BUSCA_ARQ = os.path.join(settings.DATA_DIR, "busca.json")
 BUSCA_MODOS = ("correria", "desligado")
 RECALL_MAX = 100  # itens por mês, no máximo (a tela mostra 5, 10, 20 e 50 e o Outro)
@@ -87,10 +87,10 @@ def busca_migrar():
         pass
 
 
-# Com o buscar.ia do central.json (CorrerIA 1.138.0), a IA da busca é escolhida no cartão (busca_ia nos ajustes: o Claude ou o Gemini pelo CorrerIA;
-# vazia, o padrão da central, o busca.ia_padrao) e o pedido leva o "ia" só com a escolha. A escolhida que sai da lista segue a regra das caixas da
-# IA: fica escolhida, o cartão diz por quê e a busca responde 409, nunca com outra no lugar. Com o CorrerIA antigo (sem a lista), como antes: só o
-# Gemini, sem o "ia" e sem a escolha (a guardada fica para quando o CorrerIA voltar a ter a lista).
+# Com o buscar.ia do central.json, a IA da busca é escolhida no cartão (busca_ia nos ajustes: o Claude ou o Gemini pelo CorrerIA; vazia, o
+# padrão da central, o busca.ia_padrao) e o pedido leva o "ia" só com a escolha. A escolhida que sai da lista segue a regra das caixas da
+# IA: fica escolhida, o cartão diz por quê e a busca responde 409, nunca com outra no lugar. Com o CorrerIA antigo (sem a lista), como
+# antes: só o Gemini, sem o "ia" e sem a escolha (a guardada fica para quando o CorrerIA voltar a ter a lista).
 def busca_ia() -> str:
     """A IA da busca com fonte (correria.claude ou correria.gemini); vazia, o padrão da central. A IA Para pesquisar na internet (vazia, a de
     conversar), como pede o PADROES.md (a IA de cada uso); a caixa do cartão saiu. Uma do Home Assistant não busca pelo CorrerIA: aí vale o padrão
@@ -195,8 +195,8 @@ def buscar_manual(it: dict, de_novo: bool = False, agora: datetime | None = None
     return {**e, "cache": False}
 
 
-# ---- IN-V02: O que ele usa: a mesma busca com fonte acha as peças pela marca e pelo modelo. Nada fica no item sem o toque da
-# pessoa em cada uma; a resposta vale 30 dias por marca e modelo, no pecas do /data/busca.json
+# ---- O que ele usa: a mesma busca com fonte acha as peças pela marca e pelo modelo. Nada fica no item sem o toque da pessoa em cada uma; a
+# resposta vale 30 dias por marca e modelo, no pecas do /data/busca.json
 PECAS_SEM_MODELO = "Escreva a marca e o modelo do item (no Editar) para procurar o que ele usa."
 
 

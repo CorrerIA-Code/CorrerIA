@@ -19,10 +19,9 @@ from services import config, home_alerts, incoming, notices
 import settings
 from shared import arquivos
 
-# ---------- Rondas: um roteiro fixo pelos apps, uma etapa de cada vez, dentro da Conversa da tela ----------
-# A ronda em andamento de cada login fica na memória e, no fim de cada passo, no arquivo (1.166.0). Cada etapa entra na conversa
-# como uma mensagem da pessoa (só o rótulo: "Ronda da casa · Sala · Tarefas (1 de 4)") e a resposta da IA, que leu o app da
-# etapa e faz a pergunta; o que a pessoa responder segue pela Conversa de sempre, com o sim antes de qualquer mudança.
+# A ronda em andamento de cada login fica na memória e, no fim de cada passo, no arquivo. Cada etapa entra na conversa como uma mensagem da
+# pessoa (só o rótulo: "Ronda da casa · Sala · Tarefas (1 de 4)") e a resposta da IA, que leu o app e faz a pergunta; o que a pessoa
+# responder segue pela Conversa de sempre, com o «sim» antes de qualquer mudança.
 RONDAS_ATIVAS = {}
 # O app reinicia no meio de uma ronda (uma atualização, a luz que caiu) e ela continua de onde parou, na tela e no WhatsApp. O arquivo é só do
 # momento: fora do Exportar e do backup (copias.ARQUIVOS; no do Home Assistant, o backup_exclude)
@@ -85,8 +84,8 @@ def voltar_rondas(agora=None):
         settings.log(f"Rondas: {len(fica)} em andamento {'continua' if len(fica) == 1 else 'continuam'} de onde {'parou' if len(fica) == 1 else 'pararam'}.")
 
 
-# As rondas que a pessoa criou ou mudou (Mais › Rondas › Editar), em /data/rondas_minhas.json; o rondas.montar põe por cima das daqui. avancado: o
-# modo avançado (escrever o que a IA lê e criar etapas livres), desligado de início.
+# As rondas que a pessoa criou ou mudou, em /data/rondas_minhas.json; o rondas.montar põe por cima das daqui. avancado: o modo avançado
+# (escrever o que a IA lê e criar etapas livres), desligado de início.
 MINHAS_ARQ = os.path.join(settings.DATA_DIR, "rondas_minhas.json")
 TRAVA_MINHAS = threading.Lock()
 
@@ -147,7 +146,7 @@ def editar_rondas(c):
                 rid = rondas.nova_id(set(rondas.RONDAS) | set(m["rondas"]))
             m["rondas"][rid] = nova
             if rid in rondas.PADRAO and m["rondas"][rid].get("resumo") == rondas.PADRAO[rid]["resumo"]:
-                m["rondas"][rid].pop("resumo")  # O objetivo de antes, igual ao que veio, segue o que vier numa versão nova
+                m["rondas"][rid].pop("resumo")  # o objetivo igual ao de fábrica não fica guardado: segue o do app
         elif acao in ("apagar", "restaurar"):
             rid = str(c.get("id") or "")
             if rid not in m["rondas"] or (acao == "apagar") != (rid not in rondas.PADRAO):
@@ -157,7 +156,7 @@ def editar_rondas(c):
             raise ValueError("Pedido inválido.")
         store.gravar_arquivo(MINHAS_ARQ, m)
         montar_rondas()
-    if acao != "avancado":  # uma ronda em andamento era a de antes: acaba
+    if acao != "avancado":  # a ronda em andamento era a que acabou de mudar: acaba
         acabar_rondas()
     return editor_rondas()
 HORA_RE = re.compile(r"^([01]\d|2[0-3]):(00|30)$")
@@ -258,10 +257,9 @@ def pular_ronda(corpo, agora=None):
 
 
 def rondas_com_prazo(disps, agora=None):
-    """Cada ronda tem o seu prazo. [{ronda, nome, onde, dias, prazo, atrasada}]: numa ronda por cômodo, cada cômodo
-    (atrasado, sem ronda há mais do que o prazo dela; um que nunca teve só conta depois da primeira vez dessa ronda); numa sem
-    cômodo, a própria ronda (onde ""), também quando nunca foi feita: o aviso dela só existe porque a pessoa ligou. A
-    pulada conta do pulo. Com as em dia, para o «3 de 6» do Relatório; só as atrasadas, o atrasadas_todas."""
+    """Cada ronda no seu prazo: [{ronda, nome, onde, dias, prazo, atrasada}], também as em dia (o «3 de 6» do Relatório). Numa ronda por
+    cômodo, cada cômodo; um que nunca teve só conta depois da primeira vez dessa ronda. Numa sem cômodo, a própria ronda (onde ""),
+    também quando nunca foi feita: o aviso só existe porque a pessoa ligou. A pulada conta do pulo."""
     prazos, out, pulos = config.ler_config()["ronda_prazos"], [], pulos_rondas(agora)
     for x in disps or []:
         limite = prazos.get(x["id"], 0)
@@ -375,8 +373,8 @@ def ronda_passo(corpo, pessoa, chave):
         r["i"] = max(0, r["i"] - 1)
     else:
         raise ValueError("acao vale iniciar, proxima, voltar ou sair.")
-    answer.guardar_pendente("tela:" + chave, None)  # mudou de etapa: o que esperava o sim da anterior não vale mais
-    cid = screen_chat.conversa_aberta(chave)  # a revisão: a etapa vai para esta conversa, mesmo que a pessoa abra outra no meio
+    answer.guardar_pendente("tela:" + chave, None)  # mudou de etapa: o que esperava o «sim» da anterior não vale mais
+    cid = screen_chat.conversa_aberta(chave)  # a etapa vai para esta conversa, mesmo que a pessoa abra outra no meio
     lista = screen_chat.conversa_tela(chave)
     hist = [{"papel": m.get("papel"), "texto": screen_chat._texto_para_ia(m)} for m in lista][-settings.MAX_HISTORICO:]  # O texto de um e-mail não vai
     rot, texto, nomes, confirmar, link = _ronda_etapa(r, "tela:" + chave, hist, pessoa, "correria", "CorrerIA")

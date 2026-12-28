@@ -405,12 +405,11 @@ def texto_combustivel(c):
     return t
 
 
-# ---------------------------------------------------------------- o desenho (o modelo do GerencIA)
-# Cada gráfico vira uma lista de formas; a página as escreve em SVG (com as cores do tema) e o PDF, com o pdf.py. As cores pelo
-# nome: a (a do app, nas barras), traco (a da letra, nas linhas finas), ruim, bom, mut, linha, txt e as fixas das lojas.
-# 1.144.0 (a revisão final: numa caixa fixa de 360, a letra saía com 9 e 10 px no celular e 17 no computador): na página, o
-# desenho tem a largura do cartão (o larg do pedido) e a letra é sempre de 12 px (a LETRA); no PDF, a largura da folha e as
-# medidas do papel (letra=0). A margem é a do número mais largo da escala, e o mês e o número que não cabem são pulados.
+# ---------------------------------------------------------------- o desenho (o modelo do GerencIA) Cada gráfico vira uma lista de formas; a
+# página as escreve em SVG (com as cores do tema) e o PDF, com o pdf.py. As cores pelo nome: a (a do app, nas barras), traco (a da letra,
+# nas linhas finas), ruim, bom, mut, linha, txt e as fixas das lojas. Na página, o desenho tem a largura do cartão (o larg do pedido) e a
+# letra é sempre de 12 px (a LETRA); no PDF, a largura da folha e as medidas do papel (letra=0). A margem é a do número mais largo da
+# escala, e o mês e o número que não cabem são pulados.
 W, LETRA = 360, 12
 CORES_FIXAS = {"l0": "#3B8FD9", "l1": "#E8892B", "l2": "#8E6FD8", "outras": "#9AA5B1", "etanol": "#E8892B"}
 
@@ -734,8 +733,9 @@ def dados(pagos, precos_dia, gastos, rep_itens, compras, hoje, comb=None, lista=
 
 
 def resumo(d):
-    """Os números do alto: [(nome, valor, sinal, ícone, a linha pequena)]. Cada um com o ícone do assunto (o do gráfico dele), na tela e no PDF, e o
-    Para repor com o nome e a conta do Agora (antes, «Hora de repor», com outra conta no mesmo dia)."""
+    """Os números do alto: [(nome, valor, sinal, ícone, a linha pequena)]. Cada um com o ícone do assunto (o do gráfico dele), na tela e no
+    PDF, e o
+     Para repor com o nome e a conta do Agora."""
     g, p, e = d["gasto"], d["pago"], d["economia"]
     out = [("Gasto no mês", brl(g["atual"], 0), "neutro", "seta", ""),
            ("Pago a mais", brl(p["acima"]) if p["n"] else "—", p["sinal"], "cesta", "em 3 meses"),

@@ -1,6 +1,6 @@
 ### Adicionar pelo CorrerIA
 
-No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os apps da casa. No {{nome}}, ele cria {{cria}}. A janela que abre é a do próprio {{nome}}, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
+No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os outros módulos. No {{nome}}, ele cria {{cria}}. A janela que abre é a do próprio {{nome}}, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
 
 O CorrerIA aprende o endereço dessa janela quando você abre o {{nome}} uma vez. Antes disso, ele leva você ao {{nome}}, já com a janela aberta.
 

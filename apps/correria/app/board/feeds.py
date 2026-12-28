@@ -28,7 +28,7 @@ QUADRO_APPS_EXEMPLO = {
 
 
 def _guardar_apps(lista, mudos):
-    # Também o outros (sem ele, o «E mais» do Consumíveis e garantias contava as notas e as novidades) e o por_fazer 1.170.1: o nome, e os que não
+    # Também o outros (sem ele, o «E mais» do Consumíveis e garantias contava as notas e as novidades) e o por_fazer. O nome, e os que não
     # responderam (correria:mudos), para o Atenção agora não dizer que está tudo em dia sem eles
     _apps_cache.update(t=time.time(), v={**{a["app"]: {k: a[k] for k in ("nome", "linhas", "total", "outros", "por_fazer") if k in a} for a in lista},
                                          **({"correria:mudos": mudos} if mudos else {})})
@@ -84,7 +84,7 @@ QUADRO_EXTRAS_EXEMPLO = {
                                                                                        "puladas": 18, "vezes": 20, "taxa": "90%"}],
                                                  "esquecidas": [{"nome": "Limpar o filtro do ar", "frequencia": "a cada 30 dias", "atraso": "4 vezes sem fazer"}]},
                                                 ensure_ascii=False),
-    # 1.128.0 (os quatro novos; as datas a partir de hoje)
+    # os quatro novos; as datas a partir de hoje
     "gerencia:comparar_meses": ("Gastos de dezembro de 2026 (até o dia 14): R$ 1.450,00; de novembro de 2026 (até o dia 14): R$ 1.200,00, +21%.\n"
                                 "Subiram (2):\n- Mercado: R$ 900,00 (antes R$ 700,00; +R$ 200,00, +29%)\n"
                                 "- Farmácia: R$ 150,00 (antes R$ 90,00; +R$ 60,00, +67%)\nCaíram (1):\n- Lazer: R$ 100,00 (antes R$ 200,00; −R$ 100,00)"),

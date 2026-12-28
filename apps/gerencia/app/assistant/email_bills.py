@@ -52,7 +52,7 @@ def _regra_remetente(d, a, hoje):
 
 
 # ---------------------------------------------------------------- as faturas do e-mail
-# As linhas como o Conferir lançamentos da tela as mostra (prepararRevisaoCaixa, iaPago e aplicarIACaixa no app.js): a conta
+# As linhas como o Conferir lançamentos da tela as mostra (prepararRevisaoCaixa, iaPago e aplicarIACaixa no ai-review.js): a conta
 # pelo banco que a IA viu, o cartão, a categoria, o que parece já lançado, o pagamento da própria fatura e o fixo do remetente.
 EMAIL_ESTADO = {"conferir": "para conferir", "lendo": "a IA ainda está lendo",
                 "senha": "o PDF tem senha (cadastre em Mais › Configurações › Integrações › Senhas dos PDFs)", "erro": "não consegui ler"}
@@ -68,7 +68,7 @@ def _banco_por_nome(d, nome):
 
 
 def _conta_do_banco(contas, b, cartao, pessoa=""):
-    """pessoa: de quem é o celular do aviso; a conta dela primeiro. O contaDoBanco do app.js."""
+    """pessoa: de quem é o celular do aviso; a conta dela primeiro. O contaDoBanco do ai-reader.js."""
     cs = [k for k, c in contas.items() if c.get("banco") == b.get("id")]
     if pessoa:
         cs.sort(key=lambda k: values._norm(contas[k].get("pessoa")).split(" ")[0] != values._norm(pessoa).split(" ")[0])
@@ -77,7 +77,7 @@ def _conta_do_banco(contas, b, cartao, pessoa=""):
 
 def datas_das_parcelas(its):
     """Na fatura, a parcela 3/10 vem com o dia da compra, dois meses antes: a data dela é a da vez. O fim é a compra mais nova
-    das outras linhas. O datasDasParcelas do app.js."""
+    das outras linhas. O datasDasParcelas do ai-reader.js."""
     fim = max((i["data"] for i in its if i["parcela_atual"] <= 1), default="")
     if not fim:
         return
@@ -92,7 +92,7 @@ def datas_das_parcelas(its):
 
 def parece_lancado(ls, it, hoje):
     """A linha lida é igual a um destes lançamentos: o valor, o começo do nome e até 2 dias de diferença; na mesma parcela da mesma
-    compra, até 20 dias e uns centavos (a primeira vem com os que sobram). O pareceLancado do app.js."""
+    compra, até 20 dias e uns centavos (a primeira vem com os que sobram). O pareceLancado do ai-reader.js."""
     parcela = f"{it['parcela_atual']}/{it['parcelas_total']}" if it.get("parcelas_total") else ""
     di = date.fromisoformat(it["data"])
     for l in ls:
@@ -100,7 +100,7 @@ def parece_lancado(ls, it, hoje):
         falta, meu, dele = abs(calc.num(l.get("valor")) - it["valor"]), it.get("id_banco") or "", str(l.get("id_banco") or "")
         if l.get("tipo") != it["tipo"]:
             continue
-        if meu and meu == dele:  # o número do banco (igual ao mesmoLancamento do app.js)
+        if meu and meu == dele:  # o número do banco (igual ao mesmoLancamento do ai-reader.js)
             if falta < 0.01 or longe <= 5:
                 return True
         elif (falta < (0.105 if vez else 0.01) and longe <= (20 if vez else 2) and values._norm(l.get("descricao"))[:4] == values._norm(it["descricao"])[:4]
@@ -110,7 +110,7 @@ def parece_lancado(ls, it, hoje):
 
 
 def _desenho(numero):
-    """O jeito do número que o banco dá: dois com o mesmo jeito e diferentes são dois lançamentos (o desenhoId do app.js)."""
+    """O jeito do número que o banco dá: dois com o mesmo jeito e diferentes são dois lançamentos (o desenhoId do ai-reader.js)."""
     return re.sub(r"[0-9a-f]", "0", numero, flags=re.I)
 
 
@@ -206,7 +206,7 @@ def _pago_email(d, it, data, hoje, contas, pago=None):
 
 
 def texto_faturas_email(d, itens, regras_fixo, hoje=None):
-    """A lista das faturas do e-mail que esperam a conferência. itens: as do email_publico do server.py; regras_fixo: o
+    """A lista das faturas do e-mail que esperam a conferência. itens: as do email_publico do bill_emails.py; regras_fixo: o
     fixo de cada uma (id do e-mail -> id do fixo, ou "")."""
     hoje = hoje or date.today()
     if not itens:

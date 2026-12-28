@@ -42,9 +42,9 @@ var CAM = null;  // {stream, timer, ocupado}
 export function camPode(){ return !!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
 // o app do Home Assistant no Android: perde as fotos escolhidas com multiple e ignora o capture
 export function haAndroid(){ return /Home Assistant\//.test(navigator.userAgent) && /Android/.test(navigator.userAgent); }
-/* 1.153.0 (o gs1.js, igual no InventarIA): o leitor do navegador, também com o código novo das embalagens, o QR Code e o
-   quadradinho (DataMatrix) da GS1, que levam o número do produto. Um navegador que recusa algum formato fica só com os de barras.
-   Dos códigos na mesma imagem vale o de produto: o QR Code de propaganda ao lado não conta. */
+/* o leitor do navegador, também com o código novo das embalagens, o QR Code e o quadradinho (DataMatrix) da GS1, que levam o número do
+   produto. Um navegador que recusa algum formato fica só com os de barras. Dos códigos na mesma imagem vale o de produto: o QR Code de
+   propaganda ao lado não conta. */
 function leitorDeCodigos(){
   if (!('BarcodeDetector' in window)) return null;
   return [window.gs1.FORMATOS, ['ean_13', 'ean_8', 'upc_a']].reduce(function(d, f){ try { return d || new window.BarcodeDetector({formats:f}); } catch { return null; } }, null);

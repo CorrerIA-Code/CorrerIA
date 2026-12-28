@@ -62,8 +62,8 @@ function linhaMesmoDia(ym) {
 
 function caixaLista() {
   const u = S.ui, ym = mesCaixa(), atual = ym === compHoje(), hj = iso(hoje());
-  // 1.147.0 / 1.153.0: o Procurar e o cartão do Filtros e Agrupar por no alto, na largura toda; logo abaixo, o mês, o
-  // Entrou/Saiu/Sobrou e o saldo (no computador, em uma linha só quando há espaço) e embaixo a lista na largura toda
+  // o Procurar e o cartão do Filtros e Agrupar por no alto, na largura toda; logo abaixo, o mês, o Entrou/Saiu/Sobrou e o saldo (no
+  // computador, em uma linha só quando há espaço) e embaixo a lista na largura toda
   let lado = '<div class="cx-duas"><div class="cx-lado">' + navMes(ym) + resumoCaixaHTML(ym);
   const saldoTxt = atual ? 'Saldo em caixa hoje' : ym < compHoje() ? 'Saldo no fim do mês' : 'Saldo previsto no fim do mês';
   const saldoV = atual ? saldoCaixa() : ym < compHoje() ? saldoCaixa(fimComp(ym)) : saldoPrevisto(ym);
@@ -127,24 +127,23 @@ function caixaLista() {
 // Abrir tudo ao lado do Procurar)
 const CX_AGRUPAR = [['data', 'Data', 'calendar'], ['categoria', 'Categoria', 'tag'], ['conta', 'Conta', 'bank'], ['situacao', 'Situação', 'clock'], ['nenhum', 'Nenhum', 'x']];
 const cxAgrupar = () => { const v = store.get('agrupar', {}).caixa; return CX_AGRUPAR.some(o => o[0] === v) ? v : 'data'; };
-// 1.192.0 (quem abre a tela quer ver a lista: no celular, a primeira tela inteira era só dos filtros): na primeira vez, sem a
-// barra lateral, o Filtros e o Agrupar por do alto de uma lista começam fechados, com o escolhido ao lado do nome; no
-// computador, abertos. Depois do primeiro toque, vale o que o aparelho guardou. O Horizonte, o Agrupar por da Divisão e o do
-// Uso da IA ficam dentro do cartão deles, sem lista atrás: abertos
+// na primeira vez, sem a barra lateral, o Filtros e o Agrupar por do alto de uma lista começam fechados, com o escolhido ao lado do nome;
+// no computador, abertos. Depois do primeiro toque, vale o que o aparelho guardou. O Horizonte, o Agrupar por da Divisão e o do Uso da IA
+// ficam dentro do cartão deles, sem lista atrás: abertos
 const comLado = () => matchMedia('(min-width: 1000px)').matches;
 const NO_CARTAO = ['horizonte', 'divisao', 'uso'];
 const altoFechado = (onde, chave) => { const v = store.get(onde, {})[chave]; return v == null ? !comLado() && !NO_CARTAO.includes(chave) : v === true; };
 export const alternarAlto = (onde, chave) => { const f = store.get(onde, {}); f[chave] = !altoFechado(onde, chave); store.set(onde, f); };
 export function agruparHtml(chave, opcoes, atual, attrs) {
-  if (opcoes.length < 2) return '';  // o PADROES.md: só com duas escolhas ou mais (com uma só, os grupos dela ficam)
+  if (opcoes.length < 2) return '';  // só com duas escolhas ou mais (com uma só, os grupos dela ficam)
   const shut = altoFechado('agrupar-fechado', chave);
   const nome = (opcoes.find(o => o[0] === atual) || opcoes[0])[1];
   return `<div class="agrupar${shut ? ' fechado' : ''}"><button class="agrupar-l" id="agrupar-${chave}" tabindex="-1" data-a="agrupar-dobra" data-v="${chave}" aria-expanded="${!shut}">${ic('layers', 'ic-s')}<span>Agrupar por</span>${shut ? `<span class="agrupar-val">· ${esc(nome)}</span>` : ''}</button>
     ${shut ? '' : `<div class="seg agrupar-seg" role="radiogroup" aria-labelledby="agrupar-${chave}" style="--n:${opcoes.length}">${opcoes.map(([k, n, i]) =>
       `<button class="${k === atual ? 'on' : ''}" role="radio" aria-checked="${k === atual}" ${attrs(k)}>${ic(i, 'ic-s')}<span>${n}</span></button>`).join('')}</div>`}</div>`;
 }
-// 1.109.2 (PADROES.md, «O alto das listas»: embaixo da busca, o Filtros e o Agrupar por, cada um uma linha que fecha): o bloco dos filtros, com o
-// escolhido ao lado do nome quando fechado (o aparelho lembra) (o mesmo bloco, com outro nome e ícone, para o Horizonte da Evolução)
+// o bloco dos filtros, com o escolhido ao lado do nome quando fechado (o aparelho lembra) (o mesmo bloco, com outro nome e ícone, para o
+// Horizonte da Evolução)
 export function filtrosHtml(chave, val, corpo, titulo = 'Filtros', icone = 'sliders-horizontal') {
   const shut = altoFechado('filtros-fechado', chave);
   return `<div class="agrupar filtros${shut ? ' fechado' : ''}"><button class="agrupar-l" id="filtros-${chave}" tabindex="-1" data-a="filtros-dobra" data-v="${chave}" aria-expanded="${!shut}">${ic(icone, 'ic-s')}<span>${titulo}</span>${shut ? `<span class="agrupar-val">· ${esc(val)}</span>` : ''}</button>

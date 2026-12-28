@@ -4,7 +4,7 @@ investimentos nem no patrimônio.
 
 `cofrinhos` nos dados: [{"id", "nome", "quer": {"nome", "valor"}, "mov": [{"id", "data", "nome", "valor", "ref"?}]}]. O valor de um movimento é
 positivo no que entra e negativo no que sai. O `ref` é o do CronologIA (o período e a pessoa): a mesma mesada mandada de novo não soma duas vezes. As
-mesmas contas do saldoCofre e do faltaCofre do app.js."""
+mesmas contas do saldoCofre e do faltaCofre do cash-flow.js."""
 import re
 
 from services import calc

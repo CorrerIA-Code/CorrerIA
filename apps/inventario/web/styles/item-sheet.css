@@ -213,8 +213,8 @@ dialog:modal { overscroll-behavior: contain; }
 .anx-sug-t > small { color: var(--muted); font-size: 13px; }
 .anx-lendo { display: flex; align-items: center; gap: 10px; }
 
-/* Os gráficos que levam a uma ação. A frase de cima na cor do sinal (ruim em vermelho, bom em verde; o neutro fica como o lead de sempre), como os
-   do GerencIA 1.166.0 */
+/* Os gráficos que levam a uma ação. A frase de cima na cor do sinal (ruim em vermelho, bom em verde; o neutro fica como o lead de
+   sempre), como os do GerencIA */
 .panel > p.lead.ruim, .rep-g > p.lead.ruim { color: var(--danger); font-weight: 600; }
 .panel > p.lead.bom, .rep-g > p.lead.bom { color: var(--ok); font-weight: 600; }
 .rep-g > p.lead { margin: 0 0 10px; color: var(--muted); }

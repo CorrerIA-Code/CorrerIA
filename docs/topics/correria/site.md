@@ -1,8 +1,8 @@
 ## No site próprio
 
-A CorrerIA também abre num site próprio, hospedado por você, num computador de casa ou num servidor alugado. No primeiro acesso, escolha onde ficam as pessoas, as listas e as agendas:
+A CorrerIA também abre num site próprio, hospedado por você, num computador seu ou num servidor alugado. No primeiro acesso, escolha onde ficam as pessoas, as listas e as agendas:
 
-- **Neste site**: tudo é cadastrado aqui, e a casa não precisa ter o Home Assistant. Se tiver, as luzes, as portas, os sensores e o medidor de luz dele podem ser ligados à parte.
+- **Neste site**: tudo é cadastrado aqui, e não precisa ter o Home Assistant. Se tiver, as luzes, as portas, os sensores e o medidor de luz dele podem ser ligados à parte.
 - **Home Assistant**: as pessoas, as agendas, as listas, a localização e os avisos no celular seguem lá.
 
 Nos dois:
@@ -118,7 +118,7 @@ Mais sobre ele:
 - **Com o Home Assistant na base do site**, a localização continua a vir do aplicativo dele. Com os dois no mesmo celular, deixe os avisos ligados em um só.
 - **«Configuração restrita»**: abra **Informações do app**, toque nos três pontos e em **Permitir configurações restritas**.
 - **O celular não deixa instalar**: o Play Protect e o Bloqueador automático da Samsung barram o que vem de fora da loja. Libere só para esta instalação.
-- **Trocar o endereço do site** fica no mesmo cartão. **Ver a demonstração**, na primeira tela, abre uma casa inventada, sem internet.
+- **Trocar o endereço do site** fica no mesmo cartão. **Ver a demonstração**, na primeira tela, abre uma cópia com dados inventados, sem internet.
 - **Quem sai do site** no celular deixa de contar: a posição e as medidas daquele aparelho somem.
 
 ### O aplicativo do relógio
@@ -170,7 +170,7 @@ Se a página do passo 2 pedir um diretório, crie antes a [conta gratuita do Azu
 
 ### A casa demo
 
-Para mostrar os apps a uma visita sem mostrar os seus dados: com o nome **demo** e a senha **1234**, ela entra numa casa inventada. Nada do que ela muda fica guardado.
+Para mostrar os apps a uma visita sem mostrar os seus dados: com o nome **demo** e a senha **1234**, ela entra na demonstração. Nada do que ela muda fica guardado.
 
 1. No arquivo `.env`, escreva `COMPOSE_PROFILES=casa,demo` (ou `servidor,demo`).
 2. Rode `docker compose up -d --build`.
@@ -199,4 +199,4 @@ docker compose up -d --build
 - Sem o Home Assistant, a localização das pessoas vem do aplicativo do Android, e não há a IA nem a voz dele.
 - O backup do Home Assistant não guarda mais os apps. Guarde uma cópia da pasta `site/dados`, com o site parado (`docker compose stop`).
 - A IA do Home Assistant recebe as fotos e os áudios, mas não os PDFs. Para os PDFs, use o Claude, o Gemini ou o ChatGPT com a chave colada no CorrerIA.
-- O Chrome virtual só funciona num computador de casa. No `.env`, ponha `CHROME_PORTA=52000` e, em `SITE_IP`, o número do computador na rede.
+- O Chrome virtual só funciona num computador seu. No `.env`, ponha `CHROME_PORTA=52000` e, em `SITE_IP`, o número do computador na rede.

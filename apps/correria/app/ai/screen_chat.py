@@ -20,9 +20,7 @@ from integrations import home_assistant
 from services import config, messages, round_steps, scam_check
 import settings
 
-# ---------------------------------------------------------------- a conversa na tela (Conversar com a IA)
-# A mesma ponte do WhatsApp, pela tela do CorrerIA: a pergunta (ou a foto, o PDF) vai para o app do assunto, com a
-# conversa de quem está usando a tela (o login do Home Assistant). Fica guardada (as últimas 40 mensagens).
+# A Conversa da tela: a mesma ponte do WhatsApp, com a conversa de quem está logado. Ficam guardadas as últimas 40 mensagens.
 MAX_TELA = 40
 MAX_ANEXO = 15 * 1024 * 1024
 
@@ -100,8 +98,8 @@ def limpar_conversas_velhas():
 
 
 def _tela_de(c, chave):
-    """As conversas da tela de um login: {"atual": id ou None, "lista": [{id, titulo, criada, atualizada, mensagens}]}.
-    Até a 0.5.0 era uma conversa só (uma lista de mensagens): vira a primeira da lista."""
+    """As conversas da tela de um login: {"atual": id ou None, "lista": [{id, titulo, criada, atualizada, mensagens}]}. O formato antigo
+    (uma lista de mensagens, uma conversa só) vira a primeira da lista."""
     v = (c.get("tela") or {}).get(chave)
     if isinstance(v, list):
         msgs = [m for m in v if isinstance(m, dict)]
@@ -173,9 +171,9 @@ def conversa_lida(chave, cid, quais):
 
 
 def _trecho(texto, q, antes=40, depois=80):
-    """O pedaço do texto em volta do que foi procurado (q já sem acento nem maiúscula), com «…» onde corta; "" sem ele. Cada letra é dobrada sozinha,
-    para o lugar achado valer no texto de verdade (com os acentos). As palavras em qualquer ordem («chave casa» acha «a chave da casa»): sem o
-    texto inteiro, com todas elas, vale em volta da primeira."""
+    """O pedaço do texto em volta do que foi procurado (q já sem acento nem maiúscula), com «…» onde corta; "" sem ele. Cada letra é dobrada
+    sozinha, para o lugar achado valer no texto com acentos. Sem o texto inteiro, vale em volta da primeira palavra, se todas estão lá
+    («chave casa» acha «a chave da casa»)."""
     t = " ".join(re.sub(r"[*_`]", "", str(texto or "")).split())
     dobradas = [casa.dobrar(ch) for ch in t]
     junto, onde = "", []
@@ -240,10 +238,9 @@ _ABERTA = object()  # _acrescentar_tela: a conversa aberta na hora de gravar
 
 
 def _acrescentar_tela(chave, cid, novas):
-    """A revisão: as mensagens novas vão para o fim da conversa `cid` (a que estava aberta quando a pessoa mandou; `_ABERTA`, a aberta agora), lida
-    de novo sob a TRAVA. Antes, a conversa lida no começo ia inteira para a aberta no fim: trocar de conversa, ou a Nova conversa, enquanto a IA
-    pensava (até 150 s) punha a conversa A, com a resposta, por cima da B. Sem `cid` (era uma conversa nova), cria uma, que vira a aberta só se a
-    pessoa não abriu outra; a conversa apagada no meio fica apagada. Devolve (o id, as mensagens); (None, novas) quando ela foi apagada. A da IA
+    """As mensagens novas vão para o fim da conversa `cid` (a que estava aberta quando a pessoa mandou; `_ABERTA`: a aberta agora), lida de
+    novo sob a TRAVA: a pessoa pode trocar de conversa enquanto a IA pensa, por até 150 s. Sem `cid`, cria uma, que vira a aberta só se a
+    pessoa não abriu outra; a apagada no meio fica apagada. Devolve (o id, as mensagens), ou (None, novas) se ela foi apagada. A da IA
     entra como não lida."""
     novas = [{**m, "nova": secrets.token_hex(4)} if m.get("papel") == "ia" else m for m in novas]
 
@@ -385,7 +382,7 @@ def _conversar(corpo, pessoa, chave):
     anexo = brutos[0] if brutos else None
     if not texto and not anexo:
         raise ValueError("Escreva uma mensagem.")
-    cid = conversa_aberta(chave)  # a revisão: a resposta vai para esta conversa, mesmo que a pessoa abra outra no meio
+    cid = conversa_aberta(chave)  # a resposta vai para esta conversa, mesmo que a pessoa abra outra no meio
     lista = conversa_tela(chave)
     if store.nao_abriu(settings.CONVERSAS_ARQ):  # Sem onde guardar a resposta, nem pergunta à IA
         raise copias.ErroDados(store.NAO_ABRIU_TXT)
@@ -505,7 +502,7 @@ def _conversar(corpo, pessoa, chave):
             try:
                 resposta = context.APPS.perguntar(app, texto, hist, pessoa, timeout=300 if anexo else 150, anexo=anexo, canal="correria", anexos=anexos)
                 leu = anexo
-                cabe = app.get("anexos_max") or 1  # O app que lê vários de uma vez (o GerencIA 1.133.0) recebe todos
+                cabe = app.get("anexos_max") or 1  # O app que lê vários de uma vez recebe todos
                 if len(anexos) > cabe:  # Quem lê pela rota recebe um arquivo só
                     resposta += (f"\n\n(O {app['nome']} leu só o primeiro arquivo. Mande os outros um de cada vez.)" if cabe == 1 else
                                  f"\n\n(O {app['nome']} leu os {cabe} primeiros arquivos. Mande os outros depois.)")

@@ -304,9 +304,9 @@ $('chatMenu').addEventListener('click', function(e){
   var b = e.target.closest('[data-chat-op]'); if (!b) return;
   var op = b.dataset.chatOp;
   CHAT.menu = false; CHAT.fonte = op; pintaArqs();
-  // Tirar foto é a câmera do app (o app do Home Assistant no Android ignora o capture e abria a galeria) 1.78.2: a câmera abre depois que a entrada
-  // do menu do clipe saiu do histórico; antes, a entrada da câmera (cam) entrava antes desse Voltar terminar, ele caía na de antes e o popstate
-  // fechava a câmera na hora
+  // Tirar foto é a câmera do app (o app do Home Assistant no Android ignora o capture e abria a galeria). A câmera abre depois que a
+  // entrada do menu do clipe saiu do histórico; antes, a entrada da câmera (cam) entrava antes desse Voltar terminar, ele caía na de antes
+  // e o popstate fechava a câmera na hora
   if (op === 'camera' && camPode()){ if (OV_VOLTA) OV_DEPOIS = function(){ abreCam('chat'); }; else abreCam('chat'); return; }
   escolheArqChat(op);
 });

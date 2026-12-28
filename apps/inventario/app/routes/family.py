@@ -155,8 +155,8 @@ def r_integracao_consumivel_foto(h, iid, query):
 
 
 def r_ean(h, cod, query):
-    """IN-R46: o produto de um código de barras lido no Novo consumível: {ean, nome, categoria, foto}, vazios sem ele. A
-    mesma procura do r_integracao_ean; a foto, pelo /api/nfce/foto."""
+    """o produto de um código de barras lido no Novo consumível: {ean, nome, categoria, foto}, vazios sem ele. A
+     mesma procura do r_integracao_ean; a foto, pelo /api/nfce/foto."""
     ean = nfce.ean_valido(cod)
     if not ean:
         raise settings.ApiError(400, "Este número não é um código de barras. Confira os dígitos.")

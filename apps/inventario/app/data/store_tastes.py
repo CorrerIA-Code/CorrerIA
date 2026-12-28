@@ -63,7 +63,7 @@ class Gostos:
             self.save()
             return it
 
-    # -- 1.178.0: as marcas e os produtos odiados (Mais › Amados e odiados › Odiados); E os amados de fora do inventário
+    # -- as marcas e os produtos odiados (Mais › Amados e odiados › Odiados); E os amados de fora do inventário
     def odiados(self) -> list:
         return clean.clean_odiados(self.data.get("odiados"))
 

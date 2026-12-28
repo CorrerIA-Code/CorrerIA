@@ -1,10 +1,14 @@
 # OdisseIA
 
-Os filmes, as séries, os jogos e os livros da casa: o que cada pessoa quer ver, jogar ou ler, o que já terminou, onde parou, o que vai sair, onde assistir no Brasil e em que plataformas jogar.
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/icon.png" width="96" alt=""></p>
+
+Os filmes, as séries, os jogos e os livros: o que cada pessoa quer ver, jogar ou ler, o que já terminou, onde parou, o que vai sair, onde assistir no Brasil e em que plataformas jogar.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/concluidos.png" width="260" alt="Os Concluídos"></p>
 
 ## Primeiro passo: a chave do TMDB
 
-Na casa nova, o **Agora** mostra **Vamos começar**: conectar as contas, adicionar o primeiro título, ligar os livros ou importar um backup. O cartão some com o primeiro título.
+No começo, o **Agora** mostra **Vamos começar**: conectar as contas, adicionar o primeiro título, ligar os livros ou importar um backup. O cartão some com o primeiro título.
 
 Os filmes, as séries, as capas e onde assistir vêm do [TMDB](https://www.themoviedb.org/), de graça, para uso pessoal:
 
@@ -12,7 +16,7 @@ Os filmes, as séries, as capas e onde assistir vêm do [TMDB](https://www.themo
 2. Em [Configurações > API](https://www.themoviedb.org/settings/api), peça uma chave de **uso pessoal** (Developer).
 3. No OdisseIA, em **Mais › Configurações › Integrações › Filmes e séries (TMDB)**, cole a **Chave da API** ou o **Token de leitura da API** e toque em **Salvar e testar**.
 
-As chaves ficam só no app, e a tela mostra só o fim delas. Elas não vão no Exportar nem no backup. Só quem administra põe, troca e apaga as chaves da casa (TMDB, IGDB, Google Books, Movie of the Night e IsThereAnyDeal); as outras pessoas veem o que está ligado e usam.
+As chaves ficam só no app, e a tela mostra só o fim delas. Elas não vão no Exportar nem no backup. Só quem administra põe, troca e apaga as chaves (TMDB, IGDB, Google Books, Movie of the Night e IsThereAnyDeal); as outras pessoas veem o que está ligado e usam.
 
 ### Os jogos: a conta do IGDB
 
@@ -31,6 +35,6 @@ Em **Configurações › Opções › O que controlar**, ligue as séries, os fi
 
 ### Guardar o que foi concluído
 
-Em **Configurações › Opções › Concluídos** (ligado de início), o que a casa viu, jogou ou leu fica nos **Concluídos**, nos gráficos e no relatório.
+Em **Configurações › Opções › Concluídos** (ligado de início), o que você já viu, jogou ou leu fica nos **Concluídos**, nos gráficos e no relatório.
 
 Desligado, o OdisseIA serve só para o que está acontecendo agora, sem **Visto**, **Jogado** ou **Lido**. Terminou, a lixeira tira da lista; o último episódio de uma série que acabou também tira, com **Desfazer**. O **Concluídos** sai da barra, e os **Gráficos** ficam no lugar dele. O **Já vi** sai do **+**. O que já estava concluído fica guardado e volta ao ligar de novo.

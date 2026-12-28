@@ -9,9 +9,8 @@ import { CASA_IC, SEM_CARTOES, botaoOrdem, cardCasaG, carregarCasa, casaErro, or
 import { ICONE_APP, REL_PERIODOS, diaBR, isoDia, topoTela } from "./more.js";
 import { anel } from "./rounds-ask.js";
 
-/* O mês no desenho da família (o do InventarIA e o do GerencIA), nunca a janela de data do navegador: as setas trocam o
-   mês, e o nome dele mostra os meses do ano, para uma data longe. c: o S.rel.cal; valor: o dia escolhido; ate: o último
-   dia que dá para escolher */
+/* O mês no desenho da família, nunca a janela de data do navegador: as setas trocam o mês, e o nome dele mostra os meses do ano, para
+   uma data longe. c: o S.rel.cal; valor: o dia escolhido; ate: o último dia que dá para escolher */
 function calendario(c, valor, ate) {
   const [y, m] = c.mes.split('-').map(Number), hoje = isoDia(new Date()), dois = n => String(n).padStart(2, '0');
   const seta = (n, nome, pode) => `<button type="button" class="bt-icone peq" data-a="cal-mes" data-v="${n}" aria-label="${nome}"${pode ? '' : ' disabled'}>${ic(n < 0 ? 'back' : 'chev', 'ic-s')}</button>`;
@@ -71,9 +70,9 @@ export function carregarRelatorio(forcar) {
 /* Os gráficos da casa também no Relatório (e no PDF), os mesmos dos Gráficos (a mesma leitura, api/casa/graficos, guardada 10 minutos), os cinco,
    depois do Por pessoa; são os números de agora, e o período e a ronda não mudam eles */
 // Sem a nota «Gráficos da casa» em cima
-/* Os cartões do Relatório, na ordem da Ordem dos cartões dele (relatorio.ordem e relatorio.ocultos, para a casa toda); o PDF segue a mesma (o
-   em_ordem do relatorio.py). O que não tem nada neste período fica na janela, para dar para pôr no lugar. A chave do Histórico é a do Mostrar
-   histórico do Filtros, a mesma deste aparelho: uma chave só para a mesma coisa. */
+/* Os cartões do Relatório, na ordem guardada (relatorio.ordem e relatorio.ocultos, para a casa toda); o PDF segue a mesma (o em_ordem do
+   relatorio.py). O que não tem nada neste período fica na janela, para dar para pôr no lugar. A chave do Histórico é a do Mostrar
+   histórico do Filtros, a mesma deste aparelho. */
 export function cartoesRelatorio(e, d) {
   const G = e.relatorio || { ordem: [], ocultos: [] }, oc = new Set(G.ocultos), r = d.resumo;
   const cartao = (id, icone, nome, tem, html, mais) => ({ id, ic: icone, nome, off: oc.has(id), sub: tem ? '' : 'Sem nada neste período', html: tem ? html : null, ...mais });

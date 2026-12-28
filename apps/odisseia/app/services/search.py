@@ -101,7 +101,7 @@ def buscar_tela(q, tipo):
 
 def detalhes_da_fonte(tipo, n):
     det = catalogs.detalhes_livro(n) if tipo == "livro" else catalogs.igdb_fez(catalogs.cliente_igdb().detalhes, n) if tipo == "jogo" else catalogs.tmdb_fez(catalogs.cliente().detalhes, tipo, n)
-    # 0.50.0 (nada em inglês na tela): os gêneros e as plataformas em português, um nome só para cada, já ao ver da fonte
+    # os gêneros e as plataformas em português, um nome só para cada, já ao ver da fonte
     det["generos"] = R.generos_pt(det.get("generos"))
     if "plataformas" in det:
         det["plataformas"] = R.plataformas_pt(det["plataformas"])

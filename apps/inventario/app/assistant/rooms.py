@@ -27,7 +27,7 @@ def _novo_comodo(a, quem) -> str:
         codigo = values._texto(codigo, 4, "código")
         if not text.room_code(codigo):
             raise values.ErroFerramenta("O código precisa ter de 1 a 4 letras ou números.")
-    else:  # como a tela sugere (suggestCode no app.js): as 3 primeiras letras do nome
+    else:  # como a tela sugere (suggestCode no room-forms.js): as 3 primeiras letras do nome
         codigo = re.sub(r"[^a-z0-9]", "", text.fold(nome))[:3].upper()
     r = store.STORE.create_room({"name": nome, "code": codigo})
     pedido = text.room_code(codigo)
@@ -81,8 +81,8 @@ def _ordenar_comodos(a, quem) -> str:
 
 
 def _conferido(room) -> dict:
-    """IN-R44: como está a conferência de um cômodo, para o resumo e o conferir_comodo: quando foi a última, quantos já
-    têm marca na que está andando e os que não achou."""
+    """como está a conferência de um cômodo, para o resumo e o conferir_comodo: quando foi a última, quantos já
+     têm marca na que está andando e os que não achou."""
     e = conferencia_m.estado(room.get("conf"), conferencia_m.do_comodo(store.STORE.data["items"], room["id"]))
     out = {"conferido_em": e["conferido_em"][:10]} if e["conferido_em"] else {}
     if e["andando"]:

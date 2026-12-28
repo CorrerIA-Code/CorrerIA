@@ -83,7 +83,7 @@ def _anexos_media(arquivos, tmps):
             with open(tmps[-1], "wb") as f:
                 f.write(b)
             saida.append({"media_content_id": f"media-source://media_source/local/{settings.IA_TMP_REL}/{nome_tmp}", "media_content_type": m})
-    except OSError as e:  # A pasta cheia ou sem permissão (antes, o erro do sistema na tela)
+    except OSError as e:  # A pasta cheia ou sem permissão
         settings.log("IA: não gravou na pasta media", e)
         raise ValueError(settings.SEM_MIDIA) from e
     return saida
@@ -175,11 +175,10 @@ def ia_ent(d, uso="conversa"):
 
 
 def ia_pesquisar(d, payload):
-    """(; «Sim,
-    Claude ou Gemini»): põe no pedido a IA Para pesquisar na internet e diz se ele vai com o pesquisar do CorrerIA (a busca
-    na web do Claude, a Busca do Google do Gemini). A escolhida pelo CorrerIA sempre vai (sem o pesquisar no central.json,
-    é a escolhida que saiu: o Erro gone do central_ia); a vazia é a de conversar, que pelo CorrerIA pesquisa só quando o
-    CorrerIA pesquisa (o antigo: como antes, sem a busca na web)."""
+    """põe no pedido a IA Para pesquisar na internet e diz se ele vai com o pesquisar do CorrerIA (a busca
+     na web do Claude, a Busca do Google do Gemini). A escolhida pelo CorrerIA sempre vai (sem o pesquisar no central.json,
+     é a escolhida que saiu: o Erro gone do central_ia); a vazia é a de conversar, que pelo CorrerIA pesquisa só quando o
+     CorrerIA pesquisa (o antigo: como antes, sem a busca na web)."""
     ent = ia_ent(d, "pesquisa")
     if ent:
         payload["entity_id"] = ent

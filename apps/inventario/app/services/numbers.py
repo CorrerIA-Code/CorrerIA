@@ -14,10 +14,8 @@ from integrations import gerencia
 from services import attachments as services_attachments, enabled, manual_recall, news, warranty
 import settings
 
-# ---- (; «Gostei de todas as sugestões, faça
-# todas»): as contas dos gráficos que levam a uma ação (graficos.py), do que está ligado aqui: o PDF do relatório, a
-# ferramenta indicadores do CorrerIA e o log de cada mês (/data/indicadores.json, 36 meses; gravado no máximo uma vez por
-# hora, numa thread: nunca segura um pedido).
+# ----: as contas dos gráficos que levam a uma ação (graficos.py), do que está ligado aqui: o PDF do relatório, a ferramenta indicadores do
+# CorrerIA e o log de cada mês (/data/indicadores.json, 36 meses; gravado no máximo uma vez por hora, numa thread: nunca segura um pedido).
 INDICADORES_ARQ = os.path.join(settings.DATA_DIR, "indicadores.json")
 _indicadores_em = [0.0]
 

@@ -40,7 +40,7 @@ export async function openAddMenu() {
   if (base.name === "rooms" && itensOn()) { openRoomNew(); return; }
   if (base.name === "cats") { openCatName(null, itensOn() || bensOn() ? "" : "consumiveis"); return; }
   if (base.name === "vendas") { openVendaEscolher(); return; } // Em Vendas, pôr um item à venda
-  if (base.name === "amados") { openOdiar(amadosVer() === "odiei" ? "odiados" : "amados"); return; } // 1.186.0: nos Amados, o Amar
+  if (base.name === "amados") { openOdiar(amadosVer() === "odiei" ? "odiados" : "amados"); return; } // nos Amados, o Amar
   if (addMenuOpening) return;
   // com o Falar, a linha diz quem separa os itens: a IA, se houver uma pronta, ou o app (o mesmo teste do openCatalog)
   let st = null;

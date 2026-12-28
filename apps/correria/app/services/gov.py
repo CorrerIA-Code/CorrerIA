@@ -1,10 +1,8 @@
-"""Os e-mails do governo: as contas puras, sem rede nem arquivo. Quem mandou de verdade, o texto do e-mail sem os links, o pedido à IA (que lê sem
-ferramenta nenhuma) e a conferência do que ela devolveu.
+"""Os e-mails do governo: as contas puras, sem rede nem arquivo.
 
-O golpe da multa falsa é comum: um e-mail que se diz do governo, com um link para pagar. Por isso o remetente só vale com o domínio certo E a
-conferência do Gmail (o Authentication-Results que o Gmail escreve no alto do e-mail), e nenhum link sai daqui.
-
-msg é a mensagem do Gmail (users.messages.get): {id, payload: {headers: [{name, value}], mimeType, body, parts}}."""
+O golpe da multa falsa é comum: um e-mail que se diz do governo, com um link para pagar. Por isso o remetente só vale com o domínio certo
+E a conferência do Gmail (o Authentication-Results que ele escreve no alto do e-mail), nenhum link sai daqui, e a IA lê o texto sem
+ferramenta nenhuma. msg é a mensagem do Gmail (users.messages.get): {id, payload: {headers: [{name, value}], mimeType, body, parts}}."""
 import base64
 import re
 from collections import Counter
@@ -68,8 +66,9 @@ def _decodifica(v):
 
 
 def _partes(v):
-    """O Authentication-Results em pedaços, separados pelos; de fora dos comentários e das aspas, sem os comentários e com ? no lugar das aspas. O
-    endereço de quem manda entra no meio dele: um «x; dmarc=pass» ali não pode virar um resultado. O que não fecha não vale nada."""
+    """O Authentication-Results em pedaços, separados pelo «;» de fora dos comentários e das aspas, sem os comentários e com ? no lugar das
+    aspas. O endereço de quem manda entra no meio dele: um «x; dmarc=pass» ali não pode virar um resultado. O que não fecha não vale
+    nada."""
     out, atual, fundo, aspas, i = [], "", 0, False, 0
     while i < len(v):
         c = v[i]
@@ -111,7 +110,7 @@ def _conferido(cab, dominio):
     partes = _partes(next((v for n, v in cab if n == "authentication-results"), ""))
     if not partes or partes[0][0].lower() != "mx.google.com":
         return False
-    # o endereço do envelope, que quem manda escolhe, vai no comentário do SPF: um «)» nele fecha o comentário, e o resto vira resultado.
+    # O endereço do envelope, que quem manda escolhe, vai no comentário do SPF: um «)» nele fecha o comentário, e o resto viraria resultado.
     # Depois do comentário vem sempre um smtp. (só um): fora do pedaço do SPF, que também é um só, alguém mexeu
     qual = lambda p: p[0].lower().partition("=")[0]  # noqa: E731
     if sum(qual(p) == "spf" for p in partes) > 1 or [qual(p) for p in partes for x in p if x.lower().startswith("smtp.")] not in ([], ["spf"]):
@@ -174,9 +173,9 @@ def assunto(msg):
 
 
 class _Html(HTMLParser):
-    """O texto de um e-mail em HTML, só o que aparece: sem estilo, script nem o trecho escondido (o lugar de costume das ordens para a
-    IA). O href dos links não entra. A letra 0 das molduras (o MJML, as colunas lado a lado) vale até o elemento de dentro que diz o
-    tamanho dele; o mso-hide, que só esconde no Outlook, não conta."""
+    """O texto de um e-mail em HTML, só o que aparece: sem estilo, script, o href dos links nem o trecho escondido (o lugar de costume das
+    ordens para a IA). A letra 0 das molduras vale até o elemento de dentro que diz o tamanho dele; o mso-hide, que só esconde no
+    Outlook, não conta."""
     FORA = {"style", "script", "head", "title", "template", "noscript", "svg"}
     LINHA = {"br", "p", "div", "tr", "li", "table", "h1", "h2", "h3", "h4", "h5", "h6"}
     SEM_FIM = {"br", "img", "hr", "input", "meta", "link", "col", "wbr", "area", "base", "source"}

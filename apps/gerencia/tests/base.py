@@ -5,6 +5,7 @@ import shutil
 import signal
 import sys
 import tempfile
+from pathlib import Path
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(RAIZ, "app")
@@ -178,7 +179,7 @@ class Servidor:
                 return
             except (urllib.error.URLError, ConnectionError, OSError):
                 _time.sleep(0.05)
-        raise RuntimeError("o servidor não subiu: " + open(self.log.name).read())
+        raise RuntimeError("o servidor não subiu: " + Path(self.log.name).read_text())
 
     def pedir(self, metodo, caminho, corpo=None, cabecalhos=None, cru=False):
         """(status, cabeçalhos, corpo): corpo em JSON quando a resposta é JSON, senão bytes."""

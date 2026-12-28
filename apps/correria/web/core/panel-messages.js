@@ -21,12 +21,10 @@ export const visitaDoPainel = () => S.e && S.e.visita && S.e.visita.ligada ? !!S
 export function contarAoPainel() {
   const q = $('#painel');
   if (!cabPainel() || !q || !q.contentWindow) return;
-  // Pedir, a linha de pedido rápido no alto do painel (só com a IA ligada); Recolher_ms, o Recolher daqui, que as Anotações do painel usam (a
-  // CronologIA 1.150.0) 1.87.0: adicionar, o Adicionar no alto do painel (algum app da família ligado aqui; a CronologIA 1.152.0 desenha) 1.114.0:
-  // fixa, a Conversa fixada (o alfinete): as Anotações do painel abrem embaixo dela, sem fechá-la (a CronologIA 1.184.0) 1.120.0: youtube (o YouTube
-  // ligado aqui) e youtube_aberto. A CronologIA que desenha o botão do YouTube diz no pronto (youtube: true) e abre o lugar com qualquer um dos
-  // dois; para a de antes, o YouTube aberto conta como a Conversa aberta e fixada (o lugar abre e as Anotações abrem embaixo dele, sem mandar
-  // fechar)
+  // O que vai para o painel da CronologIA. pedir: a linha de pedido rápido no alto (só com a IA ligada); recolher_ms: o Recolher daqui, que
+  // as Anotações usam; adicionar: algum app da família ligado aqui; fixa: a Conversa fixada, e as Anotações abrem embaixo dela, sem
+  // fechá-la; youtube e youtube_aberto. A CronologIA que desenha o botão do YouTube diz no pronto (youtube: true); para a outra, o YouTube
+  // aberto conta como a Conversa aberta e fixada
   const ytA = !!(S.cheia && YT.aberto), comoConversa = ytA && !YT.botaoPainel, visita = visitaDoPainel();
   visitaDita = visita;
   try { q.contentWindow.postMessage({ conversa: { aberta: !!S.aberta || comoConversa, novidade: quantasNovas() > 0, novas: quantasNovas(), pedir: !!(S.e && S.e.ia_on !== false && S.e.apps.length), recolher_ms: recolheNoPainel(), adicionar: temAdicionar(S.e), fixa: fixa() || comoConversa, youtube: ytPode(S.e), youtube_aberto: ytA, ...(visita === undefined ? {} : { visita }) } }, location.origin); } catch { /* fechou */ }
@@ -151,8 +149,9 @@ export function alternarConversa() {
   if (S.aberta && S.tela) { abrirTela(''); armarRecolher(); return; }  // Aberta noutra tela, o Conversar mostra o chat
   if (S.aberta) recolher(); else abrirConversa();
 }
-/* O botão Visita do alto do painel (a CronologIA 1.252.0 desenha e tira os remédios e as contas dela). Os quadros de dinheiro, saúde e contas saem
-   (o servidor já manda sem eles) e a Conversa recolhe. Vale para todas as telas da casa até a meia-noite ou outro toque. Esconde, não tranca. */
+/* O botão Visita do alto do painel (a CronologIA desenha e tira os remédios e as contas dela). Os quadros de dinheiro, saúde e contas
+   saem (o servidor já manda sem eles) e a Conversa recolhe. Vale para todas as telas da casa até a meia-noite ou outro toque. Esconde,
+   não tranca. */
 async function alternarVisita() {
   const v = S.e && S.e.visita;
   if (!v || !v.ligada) return;
@@ -173,12 +172,12 @@ window.addEventListener('message', ev => {
   else if (d.painel === 'pronto') {
     q.dataset.pronto = '1'; semPainel(false);
     if (d.blocos >= 2) { QD.blocos2 = true; QD.blocos9 = d.blocos >= 9; QD.placar = d.placar !== false; QD.tem = d.tem && typeof d.tem === 'object' ? d.tem : {}; }
-    if (d.fotos === true && !QD.fotos) { QD.fotos = true; pedirQuadro(); }  // A CronologIA 1.261.0 desenha uma foto
+    if (d.fotos === true && !QD.fotos) { QD.fotos = true; pedirQuadro(); }  // A CronologIA desenha uma foto
     contarAoPainel(); mandarQuadro();
     if (YT.botaoPainel !== (d.youtube === true)) { YT.botaoPainel = d.youtube === true; render(); }  // A CronologIA desenha o botão do YouTube
   } else if (d.painel === 'placar') { QD.placar = !!d.tem; mandarQuadro(); }
   else if (d.painel === 'fixos') { QD.tem = d.tem && typeof d.tem === 'object' ? d.tem : {}; mandarQuadro(); }
-  // As setas ‹ › de um bloco do painel (na 1.76.0 esta linha tinha ido parar dentro do comentário de cima)
+  // As setas ‹ › de um bloco do painel
   else if (d.painel === 'quadro') passarQuadro(d.bloco, d.passo);
   else if (d.painel === 'lugar') aplicarLugar(d);
   else if (d.painel === 'pedir') pedirDoPainel(d.texto);
@@ -230,8 +229,8 @@ window.addEventListener('message', ev => {
 })();
 /* Na Tela cheia, a Conversa começa recolhida (uma faixa fina à direita, com o botão de abrir) e o painel fica com quase a tela toda; aberta, recolhe
    sozinha depois de 5 minutos sem uso, ou no Recolher. Fixada (o alfinete, guardado no aparelho), fica aberta e nunca recolhe. */
-// 3 minutos de início; Configurações › Opções › Tela cheia muda (1, 3, 5, 10 ou, 1.159.0, o Outro: até 120)
+// 3 minutos de início; Configurações › Opções › Tela cheia muda (1, 3, 5, 10 ou o Outro: até 120)
 export const recolheMs = () => tempoDe('recolher') * 60 * 1000;
-// o mesmo tempo vale para as Anotações da CronologIA, que aceita até uma hora (com mais, voltava aos 3 minutos dela)
+// O mesmo tempo vale para as Anotações da CronologIA, que aceita até uma hora: com mais, ela volta aos 3 minutos dela
 const recolheNoPainel = () => Math.min(recolheMs(), 60 * 60 * 1000);
 export const fixa = () => guardada('correria-conversa-fixa') === '1';

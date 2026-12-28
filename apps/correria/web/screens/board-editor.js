@@ -15,18 +15,17 @@ import { comBlocos } from "./find-things.js";
 import { cardPagina, cardPlacarAgora, urlFoto } from "./home.js";
 import { apagarPe, confirma } from "./settings-data.js";
 
-/* A Prévia da janela do quadro. A lista como a janela está agora (listaDoEditor, a mesma que o Salvar grava) vai para o POST /api/quadro/previa, que
-   devolve a página sem gravar; o cartão é o dos Gráficos (o cardPagina, o cartoesQd, o cardPlacarAgora, o cardTempo, o cardEnergia). Cada mudança
-   pede de novo, PREVIA_MS depois (não a cada letra do nome); a resposta de um pedido que já mudou fica de fora. O que só a Tela cheia da CronologIA
-   desenha (A seguir, Depois, Tarefas do dia, a folha do MemorIA) mostra só a frase do que é (SUB_FIXO), sem pedir. No computador, a Prévia é a
-   coluna da direita, parada enquanto a janela rola; no celular, o primeiro campo da janela, que fecha pelo título. */
+/* A Prévia da janela do quadro. A lista como a janela está agora (listaDoEditor, a mesma que o Salvar grava) vai para o POST
+   /api/quadro/previa, que devolve a página sem gravar; o cartão é o dos Gráficos. Cada mudança pede de novo, PREVIA_MS depois; a
+   resposta de um pedido que já mudou fica de fora. O que só a Tela cheia da CronologIA desenha mostra a frase do que é (SUB_FIXO), sem
+   pedir. */
 const PREVIA_MS = 300;
 // Com a janela aberta e sem mudança, a Prévia pede de novo de tempos em tempos (os sensores e os apps mudam com o tempo)
 const PREVIA_VIVA_MS = window.CORRERIA_PREVIA_VIVA || 30000;
 let previaViva = 0;
 export const listaDoEditor = qd => ({ nome: String(qd.nome || '').trim(), ...(qd.pronta ? { pronta: qd.pronta } : {}),
   sensores: qd.pronta && qd.modo !== 'escolher' ? [] : qd.sensores.map(s => ({ id: s.id, ...(s.nome ? { nome: s.nome } : {}) })),
-  ...(SEM_ESTILO.includes(qd.pronta) ? {} : { estilo: qd.estilo, colunas: qd.colunas }),  // 1.73.0 (o servidor guarda só o que não é o de início)
+  ...(SEM_ESTILO.includes(qd.pronta) ? {} : { estilo: qd.estilo, colunas: qd.colunas }),  // o servidor guarda só o que não é o de início
   ...(qd.pronta === 'placar' && qd.tamanho === 'compacto' ? { tamanho: 'compacto' } : {}),
   ...(qd.pronta === 'fotos' ? { album: String(qd.album || '').trim() } : {}),
   ...(!!qd.visita === someVisita({ pronta: qd.pronta }) ? {} : { some_visita: !!qd.visita }) });  // Só o que não é o de início
@@ -118,11 +117,10 @@ function escolhaQuadro(qd, livres) {
 // O editor de uma lista do Quadro, na janela
 export function editorQuadro(e) {
   const Q = e.quadro, qd = S.qd, blocos = comBlocos(e);
-  if (S.qdVer) agendarPrevia();  // 1.137.1: só com a janelinha da Prévia aberta
+  if (S.qdVer) agendarPrevia();  // só com a janelinha da Prévia aberta
     const modelo = modeloDe(qd.pronta);
     const pronta = qd.pronta || '', auto = pronta && pronta !== 'placar' && !modelo && qd.modo !== 'escolher', teto = pronta ? Q.max_pronta : Q.max_sensores;
-    // No Novo quadro, primeiro o que mostrar: um quadro pronto (os que ainda não estão no quadro; o de um app só com ele ligado aqui) ou Meus
-    // sensores (a lista da pessoa, como sempre)
+    // No Novo quadro, primeiro o que mostrar: um quadro pronto (os que ainda não estão no quadro) ou Meus sensores
     const livres = (Q.modelos || []).filter(m => !m.fora && !(Q.escondidos || []).includes(m.tipo) && !Q.listas.some(l => l.pronta === m.tipo));  // Fora, o InventarIA: por fazer sem os números
     const escolha = !qd.id && livres.length ? escolhaQuadro(qd, livres) : '';
     const achados = (S.qdAchados || []).filter(s => !qd.sensores.some(x => x.id === s.id));
@@ -171,16 +169,15 @@ export function buscarSensores(q) {
     } catch (err) { toast(err.message); }
   }, 250);
 }
-/* Na Tela cheia: as páginas vêm do servidor a cada 20 s e a de agora vai para o painel da CronologIA ({quadro: {titulo, linhas, n, de}}; null tira o
-   cartão), trocando no tempo escolhido. Com a CronologIA 1.124.0 ou mais nova (ela diz {painel: "pronto", blocos: 2}), os dois blocos de uma vez
-   ({blocos: {esquerda, meio}}; o Placar vai como {placar: true}; {blocos: null}, o quadro desligado: o painel de sempre), cada um no seu tempo; as
-   setas do painel passam de lista ({painel: "quadro", bloco, passo}) e o Placar só entra quando a CronologIA tem um para mostrar ({painel: "placar",
-   tem}). */
+/* As páginas vêm do servidor a cada 20 s, e a de agora vai para o painel da CronologIA, trocando no tempo escolhido: {quadro: {titulo,
+   linhas, n, de}} (null tira o cartão) ou, quando ela diz {painel: "pronto", blocos: 2}, os dois blocos de uma vez ({blocos: {esquerda,
+   meio}}; null: o quadro desligado). As setas do painel passam de lista ({painel: "quadro", bloco, passo}), e o Placar ({placar: true})
+   só entra quando ela tem um para mostrar ({painel: "placar", tem}). */
 // Os nove blocos só com a CronologIA que diz {blocos: 9} (blocos9; os fixos dela, A seguir, Depois, Tarefas do dia e a folha, entram só quando ela
 // diz que têm o que mostrar, tem); com uma de antes ({blocos: 2}), o de baixo da esquerda e o do meio
 const zeros = v => Object.fromEntries(BLOCOS_IDS.map(b => [b, v]));
 export const QD = { paginas: [], ligado: false, i: zeros(0), seg: zeros(60), pede: null, troca: {}, blocos2: false, blocos9: false, placar: true, fotos: false, tem: {} };
-// O Acontecendo agora só com a CronologIA 1.148.0 dizendo que há algo (tem.agora; uma de antes não diz, e o bloco ficaria vazio)
+// O Acontecendo agora só com a CronologIA dizendo que há algo (tem.agora; uma de antes não diz, e o bloco ficaria vazio)
 const doBloco = b => QD.paginas.filter(p => blocoDe(p.bloco) === b && (!p.placar || (QD.blocos2 && QD.placar)) && (!p.fotos || (QD.blocos9 && QD.fotos && FT.agora))
   && (!p.fixo || (QD.blocos9 && (p.fixo === 'agora' ? QD.tem.agora === true : QD.tem[p.fixo] !== false))));
 /* O quadro Fotos. O servidor diz os códigos das cópias (GET /api/fotos) quando elas mudam (o v da página); aqui elas são embaralhadas como um
@@ -233,7 +230,7 @@ function paginaDe(b) {
   const k = ((QD.i[b] % ps.length) + ps.length) % ps.length, p = ps[k];
   if (p.fotos) return { titulo: p.titulo, foto: urlFoto(FT.agora), n: k + 1, de: ps.length };
   return { titulo: p.titulo, ...(p.fixo ? { fixo: p.fixo } : p.placar ? { placar: true, ...(p.tamanho === 'compacto' ? { tamanho: 'compacto' } : {}) } : { linhas: p.linhas }), ...(p.tempo ? { tempo: p.tempo } : {}), n: k + 1, de: ps.length,
-    ...(p.estilo ? { estilo: p.estilo, ic: p.ic, ...(p.vis ? { vis: p.vis } : {}) } : {}), ...(p.colunas ? { colunas: p.colunas } : {}) };  // O desenho próprio (vis) // 1.73.0: o modo e as colunas, para a CronologIA
+    ...(p.estilo ? { estilo: p.estilo, ic: p.ic, ...(p.vis ? { vis: p.vis } : {}) } : {}), ...(p.colunas ? { colunas: p.colunas } : {}) };  // O desenho próprio (vis). O modo e as colunas, para a CronologIA
 }
 export function mandarQuadro() {
   const q = $('#painel');
@@ -241,7 +238,7 @@ export function mandarQuadro() {
   let msg;
   if (QD.blocos9) msg = { blocos: QD.ligado ? Object.fromEntries(BLOCOS_IDS.map(b => [b, paginaDe(b)])) : null };
   else if (QD.blocos2) msg = { blocos: QD.ligado ? { esquerda: paginaDe('esq_baixo'), meio: paginaDe('meio_baixo') } : null };
-  else {  // uma CronologIA de antes: só o bloco da esquerda, sem o Placar
+  else {  // sem os blocos do painel: só o da esquerda, sem o Placar
     const p = QD.ligado ? paginaDe('esq_baixo') : null;
     msg = { quadro: p && !p.placar ? p : null };
   }

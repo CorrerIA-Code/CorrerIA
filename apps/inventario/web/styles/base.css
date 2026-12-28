@@ -212,7 +212,7 @@ button { cursor: pointer; }
   display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 8px 10px; border-radius: var(--r);
   text-decoration: none; color: var(--ink-2); font-weight: 500;
 }
-.nav a:hover, .side-room:hover { background: var(--surface-2); } /* o PADROES.md: na barra lateral, só o fundo claro */
+.nav a:hover, .side-room:hover { background: var(--surface-2); } /* na barra lateral, só o fundo claro */
 .nav a[aria-current="page"], .side-room[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: inset 3px 0 0 var(--tag); }
 .nav kbd { margin-left: auto; }
 /* O nome do app e o botão que recolhe a barra do lado. Recolhida (.lado-curto, só no computador), ficam os ícones, com o nome da tela na dica, e o

@@ -31,9 +31,9 @@ function dadosDaParte(t) {
   if (!m) return null;
   try { return JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')); } catch { return null; }
 }
-// O Relatório é da casa toda, na tela e no PDF; o De quem fica nos Gráficos e nas listas. Sem nenhum bem, não sobra o que escolher: só o Baixar PDF
-// 1.192.0: com os dados que não abriram, o PDF sairia da casa vazia: desligado, com o porquê no lugar do relatório 1.201.0: e com todos os cartões
-// da aba escondidos (R: a escolha e a parte da aba), como no ResolvIA
+// O Relatório é da casa toda, na tela e no PDF; o De quem fica nos Gráficos e nas listas. Sem nenhum bem, não sobra o que escolher: só o
+// Baixar PDF. Com os dados que não abriram, o PDF sairia da casa vazia: desligado, com o porquê no lugar do relatório. E com todos os
+// cartões da aba escondidos (R: a escolha e a parte da aba), como no ResolvIA
 const relTudoEscondido = R => cartoesRel(R).length > 0 && cartoesRel(R).every(id => cartoesGraf(S.d.ajustes.relatorio_ocultos, REL_IDS).includes(id));
 const botaoPdf = (href, nome, R) => S.d.dados.nao_abriu || relTudoEscondido(R) ? `<button class="btn pri" disabled>${ic('download', 'ic-s')}Baixar PDF</button>`
   : `<a class="btn pri" data-a="rel-pdf" href="${href}" download="${esc(nome)}">${ic('download', 'ic-s')}Baixar PDF</a>`;

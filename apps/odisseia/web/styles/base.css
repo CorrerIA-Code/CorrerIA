@@ -51,7 +51,7 @@ img { display: block; }
 }
 
 /* ---------- cabeçalho das telas */
-.cab-tela h1 { display: flex; align-items: center; gap: 12px; margin: 0; font: 700 34px/1.02 var(--font-d); text-wrap: balance; } /* o PADROES.md: 34 px */
+.cab-tela h1 { display: flex; align-items: center; gap: 12px; margin: 0; font: 700 34px/1.02 var(--font-d); text-wrap: balance; } /* igual nos 8 apps */
 .eyebrow { margin: 0; font: 600 12px/1.3 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .brand { font: 600 21px/1 var(--font-d); letter-spacing: 0; text-transform: none; color: var(--text); }
 .brand span, .wm span { color: var(--accent-text); }
@@ -89,7 +89,7 @@ button.side-brand.ir-inicio { display: block; width: 100%; }
 .alto-card { padding: 4px 14px; }
 .alto-card > :last-child:not(.fechado):not(.filtros-h) { margin-bottom: 11px; }
 .rot { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
-.rot h2 { flex: 1; min-width: 0; margin: 0; font: 700 23px/1.1 var(--font-d); } /* o PADROES.md: 23 px, peso 700, o ícone num quadrado de 38 px */
+.rot h2 { flex: 1; min-width: 0; margin: 0; font: 700 23px/1.1 var(--font-d); } /* igual nos 8 apps */
 .rot .cont { color: var(--muted); font: 500 16px/1 var(--font-d); }
 /* O cartão de cada grupo do Agrupar por: o quadrado de 36 px, o nome em 20 px e quantos à direita, antes da seta, em 14 px */
 .gcard > .rot .rot-ic { width: 36px; height: 36px; }

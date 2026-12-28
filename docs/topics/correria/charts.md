@@ -1,6 +1,6 @@
 ## Gráficos
 
-Em **Mais › Gráficos**, o que vale agora na casa. Sem a IA, é onde o app abre. Tudo se atualiza a cada 30 segundos; os gráficos da casa, a cada 5 minutos. Os Gráficos só mostram: para lançar, use o **Adicionar**.
+Em **Mais › Gráficos**, o que vale agora. Sem a IA, é onde o app abre. Tudo se atualiza a cada 30 segundos; os gráficos gerais, a cada 5 minutos. Os Gráficos só mostram: para lançar, use o **Adicionar**.
 
 - **Hoje nos apps**: o que cada app diz que vale hoje, até 8 linhas de cada, com o atrasado em vermelho.
 - Os **Quadros** ligados. A chave de um quadro é a mesma dos dois lugares.
@@ -15,8 +15,8 @@ O app que não respondeu, ou que ainda não manda os números, aparece pelo nome
 
 ### O ano da casa
 
-Em **Mais › O ano da casa**, um cartão por app com o que a casa fez no ano: o número, os 12 meses, quem fez mais e o destaque. Nos **Filtros**, escolha o **Ano** e ligue **Mostrar valores em dinheiro** (desligado de início). **Baixar PDF** leva a mesma página. Cada app conta com o histórico que tem: «Contado desde 10/03/2026.»
+Em **Mais › O ano da casa**, um cartão por app com o que foi feito no ano: o número, os 12 meses, quem fez mais e o destaque. Nos **Filtros**, escolha o **Ano** e ligue **Mostrar valores em dinheiro** (desligado de início). **Baixar PDF** leva a mesma página. Cada app conta com o histórico que tem: «Contado desde 10/03/2026.»
 
 ## Relatório
 
-Em **Mais › Relatório**: as rondas feitas, por ronda, cômodo e pessoa, as atrasadas e os gráficos da casa. O **Filtros** tem o **Período**, a **Ronda** e o **Mostrar histórico** (desligado de início). O **Baixar PDF** sai igual à tela. O **Em dia** conta só o que tem prazo.
+Em **Mais › Relatório**: as rondas feitas, por ronda, cômodo e pessoa, as atrasadas e os gráficos gerais. O **Filtros** tem o **Período**, a **Ronda** e o **Mostrar histórico** (desligado de início). O **Baixar PDF** sai igual à tela. O **Em dia** conta só o que tem prazo.

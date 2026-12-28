@@ -114,10 +114,10 @@ def conferir(q):
 
 
 def aplicar(q, m):
-    """1.158.0 (duas telas nos Quadros): só o que mudou na tela, aplicado na lista de agora. Antes a tela mandava a lista
-    inteira que tinha guardado, e o quadro que a outra acabou de criar sumia. m: ligado; trocas {bloco: segundos}; ligada
-    {código: à vista?}; lista (a que se salvou: no lugar da de mesmo código ou no fim); apagar (o código); mover (o código)
-    para (o código de quem estava ali), depois dele ou antes. ValueError diz o que não vale."""
+    """só o que mudou na tela, aplicado na lista de agora. Antes a tela mandava a lista
+     inteira que tinha guardado, e o quadro que a outra acabou de criar sumia. m: ligado; trocas {bloco: segundos}; ligada
+     {código: à vista?}; lista (a que se salvou: no lugar da de mesmo código ou no fim); apagar (o código); mover (o código)
+     para (o código de quem estava ali), depois dele ou antes. ValueError diz o que não vale."""
     q = limpar(q)
     if not isinstance(m, dict) or not isinstance(m.get("lista", {}), dict):
         raise ValueError("O quadro veio num formato que não vale.")

@@ -115,7 +115,7 @@ export function openConserto(it) {
   carregar();
   cursorNo(form.preco);
 }
-// -- O carro (com o CronologIA 1.251.0): na ficha do item com o nome de um carro de lá, os quilômetros da última leitura e o que vence primeiro. Só
+// -- O carro (com o CronologIA): na ficha do item com o nome de um carro de lá, os quilômetros da última leitura e o que vence primeiro. Só
 // mostra; mudar é no CronologIA.
 export const CARRO = { id: null, st: null }; // st: {carro, painel} | {erro} | null (carregando)
 export const ehCarro = (it) => !!S.carros && S.carros.has(it.id);

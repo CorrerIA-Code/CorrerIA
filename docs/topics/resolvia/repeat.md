@@ -28,4 +28,4 @@ Exemplo: «Passar pano» com **3 dias**. Você conclui no domingo, e ele volta c
 - Desligar a chave apaga todas as repetições, depois de avisar quantas são. Os itens continuam nas listas.
 - Repetições pausadas que sobraram de antes aparecem no mesmo lugar, com o botão **Apagar**.
 
-Para uma rotina com horário na agenda da casa, use a **Rotina da casa** do CronologIA.
+Para uma rotina com horário na agenda, use a **Rotina da casa** do CronologIA.

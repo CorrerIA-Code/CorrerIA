@@ -77,7 +77,7 @@ def _app_do_quadro(tipo):
 
 
 # ---------------------------------------------------------------- O quadro Fotos (fotos.py)
-PAINEL_FOTOS = (1, 261, 0)  # a versão em que o painel da CronologIA passou a desenhar uma foto
+PAINEL_FOTOS = (1, 261, 0)  # a versão a partir da qual o painel da CronologIA desenha uma foto
 
 
 def album_do_quadro():
@@ -117,10 +117,9 @@ def quadro_desligado(tipo, lista=None):
 
 
 def quadro_modelos():
-    """O catálogo dos quadros prontos para a tela: [{tipo, nome, sub, app, disponivel}] (o do app, com ele ligado aqui).
-    Porque, quando não está disponível: «App desligado» (o app sem o CorrerIA ligado) ou «Desligado no <app>» (o
-    recurso do quadro desligado lá); a lista que já estava no quadro fica, com o porquê no lugar da linha de baixo.
-    Fora, o que nem aparece no Novo quadro quando não está disponível (o InventarIA: por fazer sem os dois números)."""
+    """O catálogo dos quadros prontos: [{tipo, nome, sub, app, disponivel}]. porque: «App desligado» (o app sem o CorrerIA ligado) ou
+    «Desligado no <app>» (o recurso dele desligado lá); a lista que já estava no quadro fica, com o porquê. fora: o que nem aparece no
+    Novo quadro quando não está disponível."""
     lista = context.APPS.lista()
     ligados, nomes, out = {a["app"] for a in lista}, {k: n for k, n, _ in apps.FAMILIA}, []
     for t, n, sub, app in catalog.MODELOS:
@@ -188,7 +187,7 @@ def quadro_mudar(args):
     if isinstance(args, dict) and args.get("album"):
         conferir_album({"pronta": "fotos", "album": args["album"]})
     est = states.quadro_estados()[0]
-    with settings.TRAVA:  # a revisão: na vez, como o salvar_config (antes, a tela e a IA mudando juntas perdiam uma das mudanças)
+    with settings.TRAVA:  # na vez, como o salvar_config: a tela e a IA podem mudar juntas
         c = config.ler_config()
         c["quadro"], txt = board_settings.mudar(c["quadro"], args if isinstance(args, dict) else {}, est)
         config.gravar_config(c)

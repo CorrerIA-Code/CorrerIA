@@ -94,7 +94,7 @@ export async function loadDataPanels() {
   if (bslot) try {
     const b = await API.get("api/backups");
     if (document.contains(bslot)) {
-      // 1.217.0: o Ver backups é de quem administra; sozinho, o Criar backup fica como os outros botões da aba
+      // o Ver backups é de quem administra; sozinho, o Criar backup fica como os outros botões da aba
       const dono = administra();
       bslot.innerHTML = `<div class="sec-acao${dono ? " dois" : ""}"><button class="btn primary" data-act="backup-create"${b.available === false || S.naoAbriu ? " disabled" : ""}>${ic("archive")}Criar backup</button>${dono ? `
           <button class="btn" data-act="backups">${ic("archive-restore")}Ver backups</button>` : ""}</div>
@@ -119,7 +119,7 @@ export function setExtInteg(v) { return (extInteg = v); }
 export async function loadExtApis() {
   if (PREVIEW) { renderExtApis({ vision: { tem_chave: false }, serpapi: { tem_chave: false, fotos: true, mercado: true }, si5: { tem_chave: false } }); return; }
   try { renderExtApis(await API.get("api/integracoes")); }
-  catch (e) { naoCarregou(e, "vision-panel", "serpapi-panel", "si5-panel"); } // Antes, «Carregando…» para sempre
+  catch (e) { naoCarregou(e, "vision-panel", "serpapi-panel", "si5-panel"); }
 }
 // o começo do id e do data-api-act de cada chave: [o nome no servidor, com quem testa, de quem é]
 const API_CHAVES = { vis: ["vision", "o Google Cloud Vision", "do Google Cloud Vision"], serp: ["serpapi", "o SerpApi", "do SerpApi"], si5: ["si5", "a SI5 Global", "da SI5 Global"] };

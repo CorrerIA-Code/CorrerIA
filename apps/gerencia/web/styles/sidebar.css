@@ -87,17 +87,16 @@ button.side-brand.marca { display: block; width: 100%; }
   .top-acts .icbtn { width: 40px; height: 40px; }
   .sync { margin: 12px 0 28px; }
 
-  /* No computador também, cada seção é um cartão (antes, as seções ficavam soltas na página) */
+  /* No computador também, cada seção é um cartão */
   .stat-duo { margin: 0 0 16px; }
 
   /* Início: o placar com os números ao lado e, abaixo, dois grupos lado a lado */
-  /* O placar e os destaques; embaixo, os cartões em linhas de dois, os dois de uma linha com a altura do maior (um fechado fica só com o título); os
-     Avisos na largura toda, em duas colunas, com a linha fina em pé entre elas. Ao lado do placar, o Procurar e o Resumo embaixo dele (o .ini-lado,
-     como o hero-side do InventarIA); os cartões de baixo na Ordem dos cartões, na .ini-cards: o gradeAgora põe a .ini-larga no que fica sozinho numa
-     linha e nos Avisos. As colunas de baixo têm o mesmo vão das de cima. 1.192.0 (PADROES.md, «Tela grande»: os dois de uma linha com a altura do
-     maior; 18 px entre os cartões): o Procurar numa linha inteira, ainda acima do Resumo; embaixo dele, o placar com a altura do Resumo, o número no
-     meio e as plaquinhas maiores (antes, solto no meio de um vazio); sem o Resumo ao lado (só o caixa, ou com algo escrito no Procurar), o placar na
-     largura toda, com os três valores ao lado do número */
+  /* O placar e os destaques; embaixo, os cartões em linhas de dois, os dois de uma linha com a altura do maior (um fechado fica só com o
+     título); os Avisos na largura toda, em duas colunas, com a linha fina em pé entre elas. Ao lado do placar, o Procurar e o Resumo
+     embaixo dele (o .ini-lado, como o hero-side do InventarIA); os cartões de baixo na Ordem dos cartões, na .ini-cards: o gradeAgora
+     põe a .ini-larga no que fica sozinho numa linha e nos Avisos. As colunas de baixo têm o mesmo vão das de cima. O Procurar numa linha
+     inteira, ainda acima do Resumo; embaixo dele, o placar com a altura do Resumo, o número no meio e as plaquinhas maiores; sem o
+     Resumo ao lado (só o caixa, ou com algo escrito no Procurar), o placar na largura toda, com os três valores ao lado do número */
   .ini-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; margin-bottom: 18px; }
   .ini-lado { display: contents; }
   .ini-lado > .busca-linha { grid-column: 1 / -1; grid-row: 1; margin: 0; }

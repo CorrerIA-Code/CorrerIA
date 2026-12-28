@@ -161,7 +161,7 @@ def chat_context(screen: dict) -> str:
             words = [text.fold(w) for w in q.split()]
             hits = [i for i in items if all(w in text.fold(f"{i.get('name')} {i.get('details')} {i.get('zone')}") for w in words)][:40]
             lines += ["- " + _item_line(i, cats, val) for i in hits] or ["(nenhum item encontrado)"]
-    elif view == "news" or (view == "data" and screen.get("tab") == "novidades"):  # a tela Novidades (antes, uma aba de Mais)
+    elif view == "news" or (view == "data" and screen.get("tab") == "novidades"):  # a tela Novidades
         d = news.news_read()
         com, seen = [], set()
         for k, v in d["itens"].items():
@@ -180,8 +180,7 @@ def chat_context(screen: dict) -> str:
             for i, p in sorted(com_p, key=lambda x: -(x[1].get("nota") or 0))[:20]:
                 nota = f"{p['nota']:g}".replace(".", ",") if isinstance(p.get("nota"), (int, float)) else "?"
                 lines.append(f"- {i['name']}: nota {nota}; {' '.join(str(p.get('resumo') or '').split())[:160]}")
-    # Todos os itens (antes, fora de um cômodo ou da busca, a IA só via os totais e os 10 mais valiosos), na ordem da tela: os cômodos e, por último,
-    # os Bens
+    # Todos os itens, na ordem da tela: os cômodos e, por último, os Bens
     ordem = {r["id"]: (1 if r.get("kind") == "bens" else 0, r.get("order", 0)) for r in rooms}
     todos = sorted(items, key=lambda i: (ordem.get(i.get("room"), (2, 0)), i.get("seq") or 0))
     if todos:

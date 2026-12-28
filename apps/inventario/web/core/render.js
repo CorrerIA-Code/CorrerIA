@@ -85,8 +85,8 @@ export function renderView(navigated) {
 let navCount = 0;
 const focusFree = () => { const a = document.activeElement; return !a || a === document.body || !!a.closest("#side, #tabbar"); };
 export function refreshAll() { if (S.loaded) renderView(false); if (sheet) { const it = D.itemById.get(parseHash().id); if (it) showItemSheet(it); } }
-// o foco do teclado, que a tela redesenhada perderia: o campo (com o cursor) e, 1.223.0, o botão de uma linha (o − e o + de um
-// consumível redesenham a cada toque). Num cartão do Agora, a linha que saiu passa o foco à seguinte
+// o foco do teclado, que a tela redesenhada perderia: o campo (com o cursor) e o botão de uma linha (o − e o + de um consumível redesenham
+// a cada toque). Num cartão do Agora, a linha que saiu passa o foco à seguinte
 export function captureFocus() {
   const a = document.activeElement;
   if (!a || !a.dataset || !$("#view").contains(a)) return null;

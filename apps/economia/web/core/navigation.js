@@ -111,7 +111,7 @@ export function irPara(v, tela){
   if (t === 'combustivel' && typeof carregaComb === 'function') carregaComb(false);
   if (t === 'sobre') carregaNovidades();
   if ((t === 'graficos' || t === 'relatorio') && typeof carregaGraficos === 'function') carregaGraficos();
-  $('cfgLinha').hidden = t !== 'config';  // 1.72.1: a busca e, ao lado, o Abrir tudo e o Fechar tudo
+  $('cfgLinha').hidden = t !== 'config';  // a busca e, ao lado, o Abrir tudo e o Fechar tudo
   if (t !== 'config' && CFG_Q){ setCFG_Q(''); $('cfgBuscaIn').value = ''; aplicaBuscaCfg(); }
   if (t === 'config') abaConfig(ui.maisAba); else CONFIG_ABAS.forEach(function(x){ $('mp-' + x).hidden = true; });
   if (t === 'config' && CFG_Q) aplicaBuscaCfg();

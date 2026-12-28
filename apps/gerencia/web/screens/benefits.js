@@ -109,7 +109,7 @@ function gastoNaConta(contaId, cartoes, h = hoje(), meses = 3) {
   }
   return por.size ? r2([...por.values()].reduce((a, b) => a + b, 0) / por.size) : null;
 }
-// os cartões de uma oportunidade, só os que a conta tem; uma de gasto de antes da 1.135.0 (sem a lista), o crédito; a lista vazia é o Nenhum: no
+// os cartões de uma oportunidade, só os que a conta tem; uma de gasto de antes (sem a lista), o crédito; a lista vazia é o Nenhum: no
 // gasto, todo gasto da conta
 export const CARTOES_META = ['debito', 'credito'];
 export const cartoesDaConta = c => CARTOES_META.filter(x => x === 'credito' ? !!(c && c.cartao) : !!c && c.debito !== false);
@@ -201,7 +201,7 @@ export function maisBeneficios() {
   const M = S.d.beneficios.filter(ehMilhas), L = S.d.beneficios.filter(b => !ehMilhas(b) && !encerrado(b) && geral(b)), fora = S.d.beneficios.filter(b => encerrado(b) && geral(b));
   let h = `<section class="card" id="beneficios">${maisCab('gift', 'Benefícios Gerais', '', L.length || M.length ? dobrarRot('#beneficios > .ben-grupo > .ben-grupo-cab', '#beneficios') : '')}${maisLead('O que você ganha por pagar um plano ou ter uma conta: créditos, vantagens e milhas. Toque no ✓ para descontar.')}`;
   if (!L.length && !M.length) h += semBeneficio(fora);
-  // Os grupos de dentro do cartão, com o Abrir tudo no título 1.74.3: cada grupo (as milhas, cada conta ou fixo) fecha num toque no cabeçalho;
+  // Os grupos de dentro do cartão, com o Abrir tudo no título. Cada grupo (as milhas, cada conta ou fixo) fecha num toque no cabeçalho;
   // fechado, quantos ao lado
   if (M.length) h += `<div class="ben-grupo dobra-c" data-dobra="ben-g:milhas"><div class="ben-grupo-cab">${ic('plane', 'ic-s')}<b>Milhas</b><span class="fl-val">${M.length}</span></div>${caixaBen(M.map(linhaMilhas).join(''))}</div>`;
   h += porOrigemBen(L);

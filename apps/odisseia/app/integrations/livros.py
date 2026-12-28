@@ -155,7 +155,7 @@ class Livros:
         return r
 
     def imagem(self, capa, tamanho="ol_M"):
-        """Os bytes da capa (JPEG), ou None. A capa é o número da Open Library ou, 0.50.0, isbn-<ISBN-13> (a do ISBN)."""
+        """Os bytes da capa (JPEG), ou None. A capa é o número da Open Library ou isbn-<ISBN-13> (a do ISBN)."""
         capa = str(capa or "")
         if tamanho not in TAMANHOS or not re.match(r"^(?:\d{1,12}|isbn-\d{13})$", capa):
             return None

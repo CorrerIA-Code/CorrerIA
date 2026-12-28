@@ -1,22 +1,18 @@
-"""(; «não tem como ser
-dinamico? pq tipo em cada troca de agente vamos ter que codar aqui?»): as opções do campo Modelo vêm do Google, da Anthropic e
-Da OpenAI.
+"""As opções do campo Modelo vêm do Google, da Anthropic e da OpenAI, não de uma lista fixa.
 
-O que cada um serve fica em /data/modelos.json, fora do backup (a casa lê de novo): {provedor: {em, lista: [{id, nome, linha?, criado?}], servidos:
-[ids], tipos: {tipo: número}, saiu?: {de, para, em}, novos?: [{id, avisado}], troca?: {de, para, em, visto?}, tentou?: {id, em}}}. O server.py lê a
-lista no Salvar e testar, ao ligar o app, quando a guardada tem mais de 12 horas e quando um pedido responde que o modelo não existe. Sem internet,
-com a resposta vazia ou com o arquivo estragado, vale a última que veio ou a do provedores.py (a ordem, os nomes e o padrão também são os de lá).
+O que cada um serve fica em /data/modelos.json, fora do backup (a casa lê de novo): {provedor: {em, lista: [{id, nome, linha?, criado?}],
+servidos: [ids], tipos: {tipo: número}, saiu?: {de, para, em}, novos?: [{id, avisado}], troca?: {de, para, em, visto?}, tentou?: {id,
+em}}}. A lista é lida no Salvar e testar, ao ligar o app, a cada 12 horas e quando um pedido responde que o modelo não existe. Sem
+internet ou com a resposta vazia, vale a última que veio ou a do provedores.py.
 
-- Do Claude: o mais novo de cada linha (Fable, Opus, Sonnet, Haiku) que faz o que os apps pedem: o esforço, a resposta no
-  formato, a foto e o PDF.
-- Do Gemini: os que conversam e pensam, um por família (o de número maior), sem os de uso especial (a foto, a voz, o Omni), as
-  prévias e os 2.x.
-- Do ChatGPT: o de número maior de cada linha (Astra, Sol, Terra, Luna), da geração de agora ou de uma linha que o app conhece.
-  A lista da OpenAI só traz o id: o que é de uso especial (a foto, a voz, o cyber…) sai pelo nome.
+- Do Claude: o mais novo de cada linha (Fable, Opus, Sonnet, Haiku) que faz o que os apps pedem: o esforço, a resposta no formato, a foto
+e o PDF.
+- Do Gemini: os que conversam e pensam, um por família (o de número maior), sem os de uso especial, as prévias e os 2.x.
+- Do ChatGPT: o de número maior de cada linha (Astra, Sol, Terra, Luna). A lista da OpenAI só traz o id: o que é de uso especial (a foto,
+a voz, o cyber…) sai pelo nome.
 
-O tipo de um modelo é a linha (Claude e ChatGPT) ou a família (Gemini), e o número diz qual é mais novo (versao). Um nome que a
-lista passou a mostrar conta uma vez só, até alguém abrir a lista, e O mais novo troca sozinho para o do mesmo
-tipo, com o preço de antes e o de depois quando muda."""
+Um modelo novo é avisado uma vez só, até alguém abrir a lista; O mais novo troca sozinho para o do mesmo tipo (a linha ou a família), com
+o preço de antes e o de depois quando muda."""
 import re
 import threading
 import time

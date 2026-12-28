@@ -14,7 +14,7 @@
 /* os campos de uma janela (o padrão da família): o título com 14 px, peso 500, na cor secundária e o ícone de 18 px na cor do
    app; o campo que fecha mostra o escolhido ao lado do título */
 .jn-campo{display:flex;flex-direction:column;gap:7px;min-width:0}
-/* 1.94.0 (padrão do GerencIA): a linha fina separando o campo que nunca retrai (como o Item) dos campos dobráveis */
+/* a linha fina separando o campo que nunca retrai (como o Item) dos campos dobráveis */
 /* A linha entre o campo que não fecha e o que fecha, no meio dos 18 px (o campo escondido não conta) */
 .jn-campo:not(.dobravel):has(+ .jn-campo.dobravel:not([hidden])){border-bottom:1px solid var(--line);padding-bottom:18px}
 .jn-campo.dobravel:not([hidden]) + .jn-campo:not(.dobravel){border-top:1px solid var(--line);padding-top:18px}
@@ -28,7 +28,7 @@
 .jn-tit > .fl-val{display:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-weight:400}
 .jn-campo.fechado > .jn-tit > .fl-val{display:block}
 .jn-campo.fechado > :not(.jn-tit){display:none}
-/* 1.152.0 (o Quanto pagou?): o campo de dinheiro, com o R$ junto do número (o .money do InventarIA) */
+/* o campo de dinheiro, com o R$ junto do número (o .money do InventarIA) */
 .reais{position:relative}
 .reais::before{content:"R$";position:absolute;left:15px;top:0;bottom:0;display:flex;align-items:center;font-size:16px;font-weight:500;color:var(--muted);pointer-events:none}
 .reais > .field{width:100%;padding-left:42px;font-size:19px;font-weight:600;line-height:1.2}
@@ -218,7 +218,7 @@ h1{font-family:var(--font-display);font-weight:700;font-size:34px;line-height:1.
 #screenTitle{display:flex;align-items:center;gap:12px}
 .tela-ic{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent-text)}
 .tela-ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-h2.big,.sec-head h2,.set-head h2{font-family:var(--font-display);font-weight:700;font-size:23px;line-height:1.1} /* o PADROES.md: 23 px, peso 700 */
+h2.big,.sec-head h2,.set-head h2{font-family:var(--font-display);font-weight:700;font-size:23px;line-height:1.1} /* igual nos 8 apps */
 h3{font-size:14px;font-weight:500}
 .set-t{font-size:15px;font-weight:600} /* O nome em 600 15px */
 .i-prod,.d-prod,.opp-txt b{font-size:16px;font-weight:600}
@@ -262,8 +262,8 @@ h3{font-size:14px;font-weight:500}
 html:not(.sem-ia) .so-semia{display:none!important}
 /* etapa da busca desligada em Mais › Configurações › Opções: some da ordem da busca */
 .sem-diretas .so-diretas,.sem-folhetos .so-folhetos,.sem-itens .so-itens{display:none!important}
-/* O Escolher fotos, o Colar mensagem, o Falar, o Histórico e o Código de barras são botões de ação como os outros, dois por linha (antes, quadros
-   altos com o ícone em cima); o que está aberto fica marcado, e um sozinho no fim ocupa a linha (o arrumaTiles) */
+/* O Escolher fotos, o Colar mensagem, o Falar, o Histórico e o Código de barras são botões de ação como os outros, dois por linha; o que
+   está aberto fica marcado, e um sozinho no fim ocupa a linha (o arrumaTiles) */
 .ler-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ler-tiles > .ler-tile{min-width:0;padding:6px 8px}
 .ler-tile[aria-expanded="true"]{border-color:var(--accent-text);background:var(--accent-soft)}

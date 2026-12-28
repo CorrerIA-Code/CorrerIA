@@ -50,7 +50,7 @@ def registrar(tipo, quem, texto, app="", canal="whatsapp"):
 
 
 def canal_de(r):
-    """O canal de uma linha do registro; as de antes da 0.15.0 não têm: pelo tipo."""
+    """O canal de uma linha do registro; as de antes não têm: pelo tipo."""
     return r.get("canal") or ("mcp" if r.get("tipo") == "mcp" else "whatsapp")
 
 

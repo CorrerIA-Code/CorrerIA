@@ -162,8 +162,8 @@ def _config_de(c):
            "ia_on": c.get("ia_on") is not False,
            # As conversas paradas há mais de tantos dias saem sozinhas (0: nunca; 30 de início)
            "apagar_dias": c.get("apagar_dias") if inteiro(c.get("apagar_dias"), 0, settings.APAGAR_MAX) else 30,
-           # Avisar quando um cômodo fica sem ronda há mais de tantos dias (0: nunca; 30 de início; até 365) 1.21.0: o aviso no celular: a que horas
-           # (de meia em meia hora; 09:00 de início) e quem recebe (person.*)
+           # Avisar quando um cômodo fica sem ronda há mais de tantos dias (0: nunca; 30 de início; até 365). O aviso no celular: a que
+           # horas (de meia em meia hora; 09:00 de início) e quem recebe (person.*)
            "ronda_hora": c["ronda_hora"] if round_steps.HORA_RE.match(str(c.get("ronda_hora") or "")) else "09:00",
            "ronda_para": _quem_recebe(c.get("ronda_para")),
            # O aviso no celular tem a chave dele, desligada de início; uma casa que já tinha quem recebe fica com ele ligado
@@ -197,7 +197,7 @@ def _config_de(c):
 def ler_config():
     out = _config_de(store.ler_json(settings.CONFIG_ARQ))
     if len(out["verificacao"]) < 16:  # o token de verificação que a Meta manda de volta ao cadastrar o webhook
-        with _VERIF_TRAVA:  # a revisão: dois pedidos na primeira vez não gravam dois tokens (um deles não valeria)
+        with _VERIF_TRAVA:  # dois pedidos na primeira vez não gravam dois tokens (um deles não valeria)
             v = str(store.ler_json(settings.CONFIG_ARQ).get("verificacao") or "")
             if len(v) < 16 and store.nao_abriu(settings.CONFIG_ARQ):
                 v = _VERIF_PROVISORIO  # Nada por cima do que não abriu
@@ -398,7 +398,7 @@ def salvar_config(corpo):
                 if not isinstance(para, list) or not all(isinstance(p, str) and settings.PESSOA_RE.match(p) for p in para) or len(para) > 30:
                     raise ValueError("Quem recebe: as pessoas da casa (person.*).")
                 c[k] = list(dict.fromkeys(para))
-        if "ronda_dias" in corpo:  # 1.19.0 (o prazo da Ronda da casa; O de cada ronda vem em ronda_prazo)
+        if "ronda_dias" in corpo:  # o prazo da Ronda da casa; O de cada ronda vem em ronda_prazo
             n = corpo.get("ronda_dias")
             if not isinstance(n, int) or isinstance(n, bool) or not 0 <= n <= 365:
                 raise ValueError("Escolha de 1 a 365 dias, ou nunca.")

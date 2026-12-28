@@ -54,7 +54,7 @@ def parse_data(s):
 
 
 def dias_uteis(d0, d1):
-    """Dias úteis depois de d0 até d1, inclusive: de segunda a sexta, sem os feriados nacionais (os mesmos do feriado; o diasUteis do app.js faz a
+    """Dias úteis depois de d0 até d1, inclusive: de segunda a sexta, sem os feriados nacionais (os mesmos do feriado; o diasUteis do format.js faz a
     mesma conta)."""
     if d0 is None or d1 is None or d1 <= d0:
         return 0
@@ -162,7 +162,7 @@ def valor_hoje(inv, ind, corrigir=True, hoje=None):
 
 
 def partes_hoje(inv, ind, corrigir=True, hoje=None):
-    """As partes de um bem, com o valor de hoje de cada uma: [{"categoria", "valor", "taxa"}] (partesHoje no app.js).
+    """As partes de um bem, com o valor de hoje de cada uma: [{"categoria", "valor", "taxa"}] (partesHoje no investments-math.js).
     Um bem sem partes é uma só: a categoria dele (ou "outros"), com o valor de hoje."""
     hoje = hoje or date.today()
     partes = inv.get("partes") if inv.get("indexador") == "deprecia" and isinstance(inv.get("partes"), list) else None
@@ -175,7 +175,7 @@ def partes_hoje(inv, ind, corrigir=True, hoje=None):
 
 def definir_valor(inv, novo, data, ind, corrigir=True, hoje=None):
     """O novo valor de hoje de um investimento; um bem separado por categoria divide o valor novo na proporção de hoje. O
-    definirValor do app.js."""
+    definirValor do investment-form.js."""
     novo = round(novo, 2)
     partes = inv.get("partes") if inv.get("tipo") == "bens" and isinstance(inv.get("partes"), list) else None
     ps = partes_hoje(inv, ind, corrigir, hoje) if partes else []
@@ -208,7 +208,7 @@ def aliquota(ir, dias):
 
 
 def renda_reserva(data, hoje=None):
-    """Onde o dinheiro de um plano anual renderia (rendaReserva no app.js): o seu investimento de liquidez diária que
+    """Onde o dinheiro de um plano anual renderia (rendaReserva no purchase-simulator.js): o seu investimento de liquidez diária que
     mais rende depois do IR; sem ele, a média dos seus investimentos; sem nada, 100% do CDI. {"r", "ir"}."""
     ind = data.get("indices") or {}
     corrigir = (data.get("ajustes") or {}).get("corrigir", True) is not False
@@ -230,7 +230,7 @@ def renda_reserva(data, hoje=None):
 
 
 def economia_real(mensal, anual, reserva):
-    """Quanto o plano anual economiza de verdade (economiaReal no app.js): o que precisaria estar investido hoje para
+    """Quanto o plano anual economiza de verdade (economiaReal no purchase-simulator.js): o que precisaria estar investido hoje para
     pagar as 12 mensalidades (rendendo na reserva, com o IR) menos o preço do anual."""
     rm = (1 + reserva["r"]) ** (1 / 12) - 1
     pv = sum(mensal / (1 + ((1 + rm) ** k - 1) * (1 - aliquota(reserva["ir"], k * 30.44))) for k in range(12))
@@ -281,7 +281,7 @@ def alvo_de(grupo, ajustes):
 
 
 def passa_alvo(x, ajustes, ind, hoje=None, investimentos=None):
-    """A oportunidade vale o aviso (passaAlvo no app.js)? "alvo": chega ao alvo da família; sem alvo, "meus": rende mais
+    """A oportunidade vale o aviso (passaAlvo no opportunities.js)? "alvo": chega ao alvo da família; sem alvo, "meus": rende mais
     que o melhor dos seus investimentos da mesma família; "": não. Um alvo escolhido vale sobre os seus investimentos."""
     eq = equivalente(x, ind, hoje)
     if not eq:
@@ -301,13 +301,13 @@ def anual_do_grupo(grupo, v, ind):
 
 def rende_um_ano(grupo, v, valor, ind):
     """Quanto valor rende em 1 ano, já sem o IR (o de um CDB de 1 ano, 17,5%), a v na unidade da família
-    (rendeUmAno no app.js). Com o equivalente em CDB, vale também para LCI e LCA (que não pagam IR)."""
+    (rendeUmAno no opportunities.js). Com o equivalente em CDB, vale também para LCI e LCA (que não pagam IR)."""
     return round(num(valor) * anual_do_grupo(grupo, v, ind) * (1 - aliquota("reg", 365)), 2)
 
 
 def comparar_meus(x, investimentos, ind, hoje=None):
     """A oportunidade perto dos seus investimentos da mesma família (os seus, não os de terceiros; compararMeus no
-    app.js): {"n": quantos da família, "abaixo": quantos rendem menos que ela, "melhor": {"nome", "valor"}} ou None."""
+    opportunities.js): {"n": quantos da família, "abaixo": quantos rendem menos que ela, "melhor": {"nome", "valor"}} ou None."""
     eq = equivalente(x, ind, hoje)
     if not eq:
         return None
@@ -397,7 +397,7 @@ def fmt_pct(x):
 
 
 def fmt_brl(x, casas=2):
-    """«R$ 1.234,50». O negativo com o sinal na frente, «−R$ 5,00», e o que arredonda para zero sem ele, como o brl da tela (antes, «R$ -5,00»)."""
+    """«R$ 1.234,50». O negativo com o sinal na frente, «−R$ 5,00», e o que arredonda para zero sem ele, como o brl da tela."""
     t = fmt_num(x, casas)
     return ("−" if t.startswith("-") and t.strip("-0,.") else "") + "R$ " + t.lstrip("-")
 
@@ -536,7 +536,7 @@ def _data_mes(a, m, dia):
 
 # Os feriados nacionais. A lista vem da BrasilAPI (o brasilapi.py guarda por ano em /data e põe em FERIADOS); o ano que não veio é calculado aqui: as
 # datas fixas e, pela Páscoa, o Carnaval, a Sexta-feira Santa e o Corpus Christi. O app nunca depende da internet para isso. A mesma conta do
-# feriadosCalculados do app.js.
+# feriadosCalculados do cash-math.js.
 FERIADOS_FIXOS = (("01-01", "Confraternização mundial"), ("04-21", "Tiradentes"), ("05-01", "Dia do trabalho"),
                   ("09-07", "Independência do Brasil"), ("10-12", "Nossa Senhora Aparecida"), ("11-02", "Finados"),
                   ("11-15", "Proclamação da República"), ("11-20", "Dia da consciência negra"), ("12-25", "Natal"))
@@ -582,7 +582,7 @@ def dia_util(d):
 
 
 # O fixo guarda o fds, «seg» ou «sex»; sem ele, o dia fica onde cai. O feriado também: «seg» é o dia útil seguinte e «sex», o dia útil anterior. A
-# mesma conta do dataFixo do app.js.
+# mesma conta do dataFixo do cash-math.js.
 FDS = ("seg", "sex")
 FDS_TXT = {"seg": "no fim de semana ou feriado, no dia útil seguinte", "sex": "no fim de semana ou feriado, no dia útil anterior"}
 
@@ -598,7 +598,7 @@ def ajusta_fds(d, fds):
 
 
 def _so_fds(d, fds):
-    """A regra de antes da 1.165.0 (só o sábado e o domingo), para achar os meses lançados por ela."""
+    """A regra de antes (só o sábado e o domingo), para achar os meses lançados por ela."""
     wd = d.weekday()
     if wd < 5 or fds not in FDS:
         return d
@@ -637,7 +637,7 @@ def fds_de(r):
 def realinhar(data, antes, r, desde):
     """Depois de mudar o dia ou o fim de semana de um fixo: os meses dele já lançados, a partir de `desde` (AAAA-MM), ainda
     não pagos nem pulados e no dia que a regra de antes dava, passam para o dia da regra nova (o salário do mês seguinte
-    que as horas lançam, a conta de luz). Quantos mudaram. O realinharFixo do app.js."""
+    que as horas lançam, a conta de luz). Quantos mudaram. O realinharFixo do cash-math.js."""
     n = 0
     for l in data.get("lancamentos", []):
         ym = str(l.get("competencia") or "")
@@ -653,7 +653,7 @@ def realinhar(data, antes, r, desde):
 
 class Contas(dict):
     """O mapa_contas, com a primeira parcela de cada compra parcelada no cartão ({grupo: (a data, o número, o dia da compra)}),
-    para o data_caixa. O primeirasParcelas do app.js."""
+    para o data_caixa. O primeirasParcelas do cash-math.js."""
     parcelas = {}
 
 
@@ -688,7 +688,7 @@ def mapa_contas(data):
 
 def conta_do_invest(inv, bancos, usuario=""):
     """A conta de um investimento: a escolhida; nos de antes, num banco com várias pessoas, a do terceiro dono dele, senão
-    a de quem usa o app (ou a primeira). Igual ao contaDoInvest do app.js."""
+    a de quem usa o app (ou a primeira). Igual ao contaDoInvest do bank-form.js."""
     b = next((x for x in bancos or [] if isinstance(x, dict) and x.get("id") == inv.get("banco")), None)
     cs = [c for c in (b or {}).get("contas") or [] if isinstance(c, dict) and c.get("id")]
     if inv.get("conta") and any(c["id"] == inv["conta"] for c in cs):
@@ -711,7 +711,7 @@ def banco_e_pessoa(inv, bancos, usuario=""):
 
 def banco_do_invest(inv, bancos, usuario=""):
     """O banco de um investimento no card: com a pessoa da conta quando o banco tem mais de uma (Banco Azul · Ana).
-    Igual ao bancoDoInvest do app.js."""
+    Igual ao bancoDoInvest do bank-form.js."""
     b, p = banco_e_pessoa(inv, bancos, usuario)
     return b + (f" · {p}" if p else "")
 
@@ -724,7 +724,7 @@ def nome_conta(c):
 
 def data_vinculo(l, data):
     """Despesa ligada a um recebimento fixo (plano de saúde descontado do salário): o dia em que o recebimento
-    daquele mês entra (o lançado, se já foi lançado; senão o dia do fixo). Igual ao dataVinculo do app.js."""
+    daquele mês entra (o lançado, se já foi lançado; senão o dia do fixo). Igual ao dataVinculo do cash-math.js."""
     r = next((x for x in data.get("recorrencias", []) if x.get("id") == l.get("vinculo")), None)
     ym = str(l.get("competencia") or l.get("data") or "")[:7]
     if not r or not re.fullmatch(r"\d{4}-\d{2}", ym):
@@ -754,7 +754,7 @@ def fatura_de(c, d, l=None, primeira=None):
     """O vencimento da fatura que pega a compra do dia `d` no cartão da conta `c`: do dia do fechamento em diante, a seguinte.
     As parcelas de uma compra caem uma em cada fatura, e quem diz se é a do mês ou a seguinte é a primeira (o
     Contas.parcelas): o dia 30 vira 28 em fevereiro, e o fechamento do dia 31 vira 30 em novembro. A parcela que mudou de dia
-    à mão segue a data dela. O faturaDe do app.js."""
+    à mão segue a data dela. O faturaDe do cash-math.js."""
     k = _num_parcela(l) if primeira else None
     if k:
         d0, k0, dia = primeira
@@ -764,7 +764,7 @@ def fatura_de(c, d, l=None, primeira=None):
 
 
 def dia_na_fatura(c, dc, hoje):
-    """O último dia, até hoje, que cai na fatura do cartão `c` que vence em `dc` (o diaNaFatura do app.js)."""
+    """O último dia, até hoje, que cai na fatura do cartão `c` que vence em `dc` (o diaNaFatura do pay.js)."""
     for de in (min(dc, hoje), dc):
         for n in range(75):
             if fatura_de(c, de - timedelta(days=n)) == dc:
@@ -793,14 +793,14 @@ def data_caixa(l, contas, data=None):
 
 def dia_pago(l, dc):
     """O dia em que um lançamento pago mexeu no saldo: o do caixa (`dc`) ou, pago antes do vencimento, o em que foi
-    pago (pago_em). O mês, as categorias e a fatura seguem a data do caixa. O diaPago do app.js."""
+    pago (pago_em). O mês, as categorias e a fatura seguem a data do caixa. O diaPago do cash-math.js."""
     p = parse_data(l.get("pago_em"))
     return min(dc, p) if dc and p else dc
 
 
 def estorno(l):
     """Um recebimento no cartão: a compra devolvida, que desconta da fatura e não entra na conta. No que entrou e saiu do mês, é uma saída a menos. O
-    ehEstorno do app.js."""
+    ehEstorno do cash-math.js."""
     return l.get("tipo") == "receita" and bool(l.get("cartao"))
 
 
@@ -824,8 +824,8 @@ def pagos_de(data):
 
 
 def faturas_antigas(data):
-    """As compras pagas antes da 1.192.0 não diziam a fatura: ganham a da conta de então (sem olhar o fim do mês nem as
-    parcelas), e nenhuma muda de mês."""
+    """As compras pagas antes não diziam a fatura: ganham a da conta de então (sem olhar o fim do mês nem as
+     parcelas), e nenhuma muda de mês."""
     contas = mapa_contas(data)
     for l in data.get("lancamentos", []):
         if l.get("pago") and l.get("cartao") and not l.get("fatura") and not l.get("pulado"):
@@ -835,7 +835,7 @@ def faturas_antigas(data):
 
 
 def carimbar_pagos(data, antes, hoje=None):
-    """Ao gravar: a fatura e o pago_em do que mudou desde `antes` (o pagos_de do que estava gravado). O carimbarPagos do app.js."""
+    """Ao gravar: a fatura e o pago_em do que mudou desde `antes` (o pagos_de do que estava gravado). O carimbarPagos do cash-math.js."""
     hoje, contas = hoje or date.today(), mapa_contas(data)
     for l in data.get("lancamentos", []):
         if not l.get("pago") or l.get("pulado"):
@@ -898,19 +898,19 @@ def numero_outro(un, n):
 
 
 def cada_meses(n):
-    """todo mês, todo ano, a cada 3 meses, a cada 2 anos. O cadaTxt do app.js."""
+    """todo mês, todo ano, a cada 3 meses, a cada 2 anos. O cadaTxt do cash-math.js."""
     if n in (1, 12):
         return "todo ano" if n == 12 else "todo mês"
     return f"a cada {n // 12} anos" if n % 12 == 0 else f"a cada {n} meses"
 
 
 def por_tempo(t):
-    """Depois de um valor, «por mês» no lugar de «todo mês»: 6 usos por ano, 6 usos a cada 6 meses. O porTempo do app.js."""
+    """Depois de um valor, «por mês» no lugar de «todo mês»: 6 usos por ano, 6 usos a cada 6 meses. O porTempo do cash-math.js."""
     return re.sub("^todo ", "por ", t)
 
 
 def meses_fixo(r):
-    """De quantos em quantos meses o fixo acontece: 1 (todo mês), 12 (todo ano) ou o cada do Outro. O mesesFixo do app.js."""
+    """De quantos em quantos meses o fixo acontece: 1 (todo mês), 12 (todo ano) ou o cada do Outro. O mesesFixo do cash-math.js."""
     if r.get("freq") == "anual":
         return 12
     try:
@@ -950,7 +950,7 @@ def ativa_em(r, ym):
 
 
 def ainda_vale(r, ym):
-    """O fixo ainda acontece depois do mês `ym`? Olha 12 meses à frente, ou uma volta inteira do de 2 anos. O aindaVale do app.js."""
+    """O fixo ainda acontece depois do mês `ym`? Olha 12 meses à frente, ou uma volta inteira do de 2 anos. O aindaVale do cash-math.js."""
     return any(ativa_em(r, _ym_mais(ym, k)) for k in range(1, max(12, meses_fixo(r)) + 1))
 
 
@@ -972,7 +972,7 @@ def ocorrencias_mes(data, ym):
 
 # O mês do caixa pode fechar num dia fixo ou no dia em que o salário entra. Com o dia 10, «novembro» vai de 11/11 a 10/12: a fatura de 3/12 e o
 # salário de 10/12 entram nele. O mês tem o nome de onde fica a maior parte dele: fechando até o dia 15, o mês em que começa; depois, o em que
-# termina. Sem escolha, o mês fecha no último dia, como sempre. As mesmas contas do fimComp e do compYm do app.js.
+# termina. Sem escolha, o mês fecha no último dia, como sempre. As mesmas contas do fimComp e do compYm do cash-math.js.
 FECHA_MODOS = ("ultimo", "dia", "salario")
 FECHA_DIA_PADRAO = 10
 
@@ -1046,7 +1046,7 @@ def ocorrencias_periodo(data, ini, fim):
 
 def ocorrencias_da_data(data, ym):
     """As ocorrências com a data dentro do mês `ym` (AAAA-MM), também o fixo que o dia útil trouxe do mês vizinho. O ocorrencias_mes
-    vai pela competência. O ocorrenciasDaData do app.js."""
+    vai pela competência. O ocorrenciasDaData do charts.js."""
     a, m = _ym_de(ym)
     return ocorrencias_periodo(data, date(a, m, 1), _data_mes(a, m, 31))
 
@@ -1058,7 +1058,7 @@ APRENDE_ULTIMOS, APRENDE_MIN, APRENDE_PARTE = 12, 3, 0.8
 
 def chave_descricao(texto):
     """A descrição sem o que muda de um mês para outro: os acentos, o mês, os números (a parcela 3/10, o ano) e a pontuação.
-    A mesma conta do chaveDescricao do app.js."""
+    A mesma conta do chaveDescricao do cash-math.js."""
     t = "".join(c for c in unicodedata.normalize("NFD", str(texto or "")) if unicodedata.category(c) != "Mn").lower().strip()
     return " ".join(re.sub(r"[^a-z ]+", " ", _MES_DESC_RE.sub(" ", t)).split())
 
@@ -1078,7 +1078,7 @@ _PAGAMENTO = ("data", "conta", "cartao", "pago", "pago_em")
 
 
 def partes_da_compra(data, l):
-    """Os lançamentos do mesmo pagamento: as partes da compra (na mesma parcela), com este. O partesDaCompra do app.js."""
+    """Os lançamentos do mesmo pagamento: as partes da compra (na mesma parcela), com este. O partesDaCompra do cash-math.js."""
     if not l.get("compra"):
         return [l]
     return [x for x in data.get("lancamentos", []) if x.get("compra") == l["compra"] and (x.get("parcela") or "") == (l.get("parcela") or "")]
@@ -1086,7 +1086,7 @@ def partes_da_compra(data, l):
 
 def juntar_compra(ls):
     """Os lançamentos como o banco os vê: as partes de uma compra viram um só, com a soma, o nome e a categoria da maior, pago só com
-    todas pagas e elas em `_partes`. O resto fica como está. O juntarCompra do app.js."""
+    todas pagas e elas em `_partes`. O resto fica como está. O juntarCompra do cash-math.js."""
     grupos, out = {}, []
     for l in ls:
         k = l.get("compra") and (l["compra"], l.get("parcela") or "")
@@ -1102,7 +1102,7 @@ def juntar_compra(ls):
 
 
 def igualar_compra(data, l):
-    """A compra é um pagamento só: o dia, a conta, o cartão e o pago de uma parte valem para as outras. O igualarCompra do app.js."""
+    """A compra é um pagamento só: o dia, a conta, o cartão e o pago de uma parte valem para as outras. O igualarCompra do cash-math.js."""
     for x in partes_da_compra(data, l):
         if x is l:
             continue
@@ -1118,7 +1118,7 @@ def igualar_compra(data, l):
 def categoria_aprendida(data, tipo, descricao):
     """A categoria que a casa costuma dar a um lançamento com esta descrição ("" sem costume): a mais usada nos 12 últimos
     com a mesma chave; sem nenhum, a dos que começam pela mesma palavra (4 letras ou mais), se pelo menos 3 e 80% deles
-    concordam. Os Outros (o padrão de quem não escolheu) e os ajustes não ensinam nada. Igual ao categoriaAprendida do app.js."""
+    concordam. Os Outros (o padrão de quem não escolheu) e os ajustes não ensinam nada. Igual ao categoriaAprendida do cash-math.js."""
     k = chave_descricao(descricao)
     if not k:
         return ""
@@ -1154,7 +1154,7 @@ def _gasto(l):
 
 def conta_no_mes(l, ym, ate_dia=31):
     """O gasto entra no mês contra mês (comparar_meses, O que mais subiu): uma despesa com a data da compra no mês ym, até o
-    dia ate_dia, sem os ajustes de saldo, os aportes, o que sai com um recebimento (vinculo) e os pulados. O contaNoMes do app.js."""
+    dia ate_dia, sem os ajustes de saldo, os aportes, o que sai com um recebimento (vinculo) e os pulados. O contaNoMes do charts.js."""
     dt = str(l.get("data") or "")[:10]
     if dt[:7] != ym or not dt[8:10].isdigit() or int(dt[8:10]) > ate_dia:
         return False
@@ -1162,7 +1162,7 @@ def conta_no_mes(l, ym, ate_dia=31):
 
 
 def gastos_categorias(data, ym, ate_dia=31):
-    """{id da categoria ("" sem): total} dos gastos do mês até um dia (o conta_no_mes). O gastosCategorias do app.js."""
+    """{id da categoria ("" sem): total} dos gastos do mês até um dia (o conta_no_mes). O gastosCategorias do charts.js."""
     out = {}
     for l in ocorrencias_da_data(data, ym):
         if conta_no_mes(l, ym, ate_dia):
@@ -1175,7 +1175,7 @@ LIMITE_PERTO = 0.9  # A partir de 90% do Limite por mês, o Agora avisa
 
 
 def limite_cat(c):
-    """O Limite por mês de uma categoria de gasto, em reais (0: sem). O limiteCat do app.js."""
+    """O Limite por mês de uma categoria de gasto, em reais (0: sem). O limiteCat do cash-categories.js."""
     v = c.get("limite")
     ok = c.get("tipo", "despesa") != "receita" and isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < v <= 1e10
     return _r2(v) if ok else 0
@@ -1183,7 +1183,7 @@ def limite_cat(c):
 
 def gastos_comp(data, ym):
     """{id da categoria ("" sem): total} dos gastos do mês do caixa `ym`, pela data da compra: o Gastos por categoria do Caixa ›
-    Categorias (o lancamentosCompetencia e o porCategoria do app.js), com os fixos que faltam lançar e sem os ajustes de saldo."""
+    Categorias (o lancamentosCompetencia e o porCategoria do cash-categories.js), com os fixos que faltam lançar e sem os ajustes de saldo."""
     cfg, out = fecha_cfg(data), {}
     for l in ocorrencias_periodo(data, ini_comp(data, ym, cfg), fim_comp(data, ym, cfg)):
         if l.get("tipo") == "despesa" and not l.get("ajuste"):
@@ -1194,7 +1194,7 @@ def gastos_comp(data, ym):
 
 def limites_do_mes(data, hoje=None):
     """As categorias com limite, da que está mais perto dele (ou mais acima) para a mais longe: [{"id", "nome",
-    "gasto", "limite", "perto"}], com o gasto do mês do caixa de hoje; perto: chegou a 90%. O limitesDoMes do app.js."""
+    "gasto", "limite", "perto"}], com o gasto do mês do caixa de hoje; perto: chegou a 90%. O limitesDoMes do cash-categories.js."""
     cats = [c for c in data.get("categorias") or [] if isinstance(c, dict) and limite_cat(c)]
     if not cats:
         return []
@@ -1206,14 +1206,14 @@ def limites_do_mes(data, hoje=None):
 
 
 def limite_como(x):
-    """«passou do limite», «chegou ao limite» ou «perto do limite», de um item do limites_do_mes. O avisosLimite do app.js."""
+    """«passou do limite», «chegou ao limite» ou «perto do limite», de um item do limites_do_mes. O avisosLimite do home.js."""
     return ("passou do" if x["gasto"] > x["limite"] else "chegou ao" if x["gasto"] == x["limite"] else "perto do") + " limite"
 
 
 def ate_mesmo_dia(data, hoje=None):
     """O total dos gastos do mês até hoje contra o do mês passado até o mesmo dia, pela conta do O que mais subiu (o
     gastos_categorias): {"dia", "mes", "antes", "atual", "anterior", "dif"}; dif em reais inteiros, como a frase mostra (menos que
-    um real é o mesmo). None sem gasto no mês passado até esse dia. O ateMesmoDia do app.js."""
+    um real é o mesmo). None sem gasto no mês passado até esse dia. O ateMesmoDia do charts.js."""
     hoje = hoje or date.today()
     mes, antes = hoje.isoformat()[:7], _data_mes(hoje.year, hoje.month - 1, 1).isoformat()[:7]
     anterior = _r2(sum(gastos_categorias(data, antes, hoje.day).values()))
@@ -1265,7 +1265,7 @@ def fim_do_mes(data, hoje=None):
     """
     o que entra no mês (o que já entrou e o que falta receber) menos o que sai (o que já saiu, o que falta pagar e os
     descontos na fonte), pela data do caixa, e menos o dia a dia que ainda deve vir (o do previsao_mes). Positivo, sobra;
-    negativo, falta. A mesma conta do fimDoMes do app.js (o cartão do Agora). O mês do caixa (fecha_cfg)."""
+    negativo, falta. A mesma conta do fimDoMes do home.js (o cartão do Agora). O mês do caixa (fecha_cfg)."""
     hoje = hoje or date.today()
     cfg = fecha_cfg(data)
     ym = comp_ym(data, hoje, cfg)
@@ -1380,13 +1380,13 @@ def passo_beneficio(b):
 
 
 def renova_txt(b):
-    """todo mês, todo ano, a cada 6 meses, a cada 15 dias; vazio no que não renova. O renovaTxt do app.js."""
+    """todo mês, todo ano, a cada 6 meses, a cada 15 dias; vazio no que não renova. O renovaTxt do benefits.js."""
     un, n = passo_beneficio(b) or ("", 0)
     return cada_meses(n) if un == "meses" else "todo dia" if n == 1 else f"a cada {n} dias" if n else ""
 
 
 def ciclo_beneficio(b, hoje=None):
-    """O período de agora de um benefício (cicloBeneficio no app.js): começa em "desde" e renova todo mês, todo ano, de
+    """O período de agora de um benefício (cicloBeneficio no benefits.js): começa em "desde" e renova todo mês, todo ano, de
     tantos em tantos dias ou meses, ou nunca. {"inicio", "fim" (a próxima renovação, ou None), "usado" (os usos do período), "restante" (contagem e
     saldo; vantagem: None), "ate" (o último dia para usar o que sobrou: antes de renovar ou da validade), "vencido"}."""
     hoje = hoje or date.today()
@@ -1417,7 +1417,7 @@ def ciclo_beneficio(b, hoje=None):
 
 
 def milhas_de(b, hoje=None):
-    """Milhas (milhasDe no app.js): o saldo de hoje (o do print ou digitado em "saldo_em", menos os resgates depois dele), o próximo lote que vence,
+    """Milhas (milhasDe no benefits.js): o saldo de hoje (o do print ou digitado em "saldo_em", menos os resgates depois dele), o próximo lote que vence,
     o próximo nível ({nivel, pede, tem, falta, pct, ja, unidade}) e as trocas da tabela que já dão (da) e a primeira que ainda não dá (falta)."""
     hoje = hoje or date.today()
     desde = parse_data(b.get("saldo_em"))
@@ -1449,7 +1449,7 @@ def milhas_de(b, hoje=None):
 
 
 def metas_milhas(data, hoje=None):
-    """O próximo nível de cada programa de milhas (metasMilhas no app.js) vira uma oportunidade nos Benefícios."""
+    """O próximo nível de cada programa de milhas (metasMilhas no benefits.js) vira uma oportunidade nos Benefícios."""
     out = []
     for b in data.get("beneficios") or []:
         if isinstance(b, dict) and b.get("tipo") == "milhas" and b.get("id"):
@@ -1467,7 +1467,7 @@ GARANTIA_MESES = 12  # o comum dos cartões: dobra a do fabricante, até 1 ano
 
 
 def garantia_meses(b):
-    """Até quantos meses o benefício soma à garantia do fabricante (garantiaMeses no app.js); 0 quando ele não é de garantia."""
+    """Até quantos meses o benefício soma à garantia do fabricante (garantiaMeses no benefit-form.js); 0 quando ele não é de garantia."""
     if not isinstance(b, dict) or b.get("tipo") == "milhas" or not GARANTIA_RE.search(_sem_acento(b.get("nome"))):
         return 0
     n = b.get("garantia_meses")
@@ -1494,7 +1494,7 @@ def _ym_mais(ym, n):
 
 
 def investido_na_conta(c, banco_id, data, hoje=None):
-    """Quanto a pessoa da conta tem investido no banco (investidoNaConta no app.js): os investimentos ligados à conta;
+    """Quanto a pessoa da conta tem investido no banco (investidoNaConta no bank-form.js): os investimentos ligados à conta;
     os de antes, sem a conta, pelos de um terceiro com o nome dela, senão os seus."""
     invs = data.get("investimentos") or []
     terc = {_sem_acento(i.get("terceiro")) for i in invs if i.get("titular") == "terceiros"}
@@ -1537,21 +1537,21 @@ def cartoes_da_conta(c):
 
 
 def lista_cartoes(m):
-    """A lista dos cartões de uma oportunidade (listaCartoes no app.js): a de gasto de antes da 1.135.0, sem a lista, o crédito; a lista vazia é o
-    Nenhum."""
+    """A lista dos cartões de uma oportunidade (listaCartoes no benefits.js): a de gasto de antes, sem a lista, o crédito; a lista vazia é o
+     Nenhum."""
     q = m.get("cartoes")
     return q if isinstance(q, list) else ["credito"] if m.get("tipo") == "gasto" else []
 
 
 def cartoes_meta(m, c):
-    """Os cartões de uma oportunidade, só os que a conta tem (cartoesMeta no app.js)."""
+    """Os cartões de uma oportunidade, só os que a conta tem (cartoesMeta no benefits.js)."""
     q = lista_cartoes(m)
     tem = cartoes_da_conta(c)
     return [x for x in CARTOES_META if x in q and x in tem]
 
 
 def no_cartoes(q):
-    """«no débito», «no crédito», «no débito e no crédito» ou, sem cartão, «na conta» (noCartoes no app.js)."""
+    """«no débito», «no crédito», «no débito e no crédito» ou, sem cartão, «na conta» (noCartoes no benefits.js)."""
     q = ["credito"] if q is None else q
     if not q:
         return "na conta"
@@ -1559,7 +1559,7 @@ def no_cartoes(q):
 
 
 def nome_cartoes(q):
-    """Os cartões de uma oportunidade de investido (nomeCartoes no app.js)."""
+    """Os cartões de uma oportunidade de investido (nomeCartoes no benefits.js)."""
     q = q or []
     return "" if not q else "cartões de débito e crédito" if len(q) > 1 else "cartão de débito" if q[0] == "debito" else "cartão de crédito"
 
@@ -1570,7 +1570,7 @@ def _fora_do_debito(l):
 
 
 def gasto_conta(data, conta_id, cartoes, hoje=None, meses=3):
-    """O gasto médio por mês nos cartões escolhidos da conta (gastoNaConta no app.js), nos `meses` meses antes deste pela data do caixa. Crédito: as
+    """O gasto médio por mês nos cartões escolhidos da conta (gastoNaConta no benefits.js), nos `meses` meses antes deste pela data do caixa. Crédito: as
     compras no cartão (pelo vencimento da fatura), sem o pagamento da própria fatura; um estorno desconta. Débito: as despesas da conta fora do
     cartão, sem os fixos, os aportes, os ajustes, os descontos e o pagamento da fatura. Só os meses com algum gasto entram na média; sem nenhum,
     None. Os meses são os do caixa (com O mês fecha no dia 10, «outubro» vai de 11/10 a 10/11), como na tela."""
@@ -1627,7 +1627,7 @@ def meses_meta(m):
 
 
 def progresso_meta(m, data, hoje=None):
-    """Quanto falta para uma oportunidade (progressoMeta no app.js). investido: o que a conta tem no banco; gasto: o gasto
+    """Quanto falta para uma oportunidade (progressoMeta no benefits.js). investido: o que a conta tem no banco; gasto: o gasto
     médio por mês no cartão (o valor por ano, ou a cada 3 meses, vira por mês); plano: quanto o plano custa a mais por mês que o fixo de
     agora. {"tem", "pede", "falta", "pct", "ja" (já dá), "sem" (sem como saber: "origem", "cartao", "faturas")}."""
     tipo, o = m.get("tipo"), str(m.get("origem") or "")
@@ -1674,7 +1674,7 @@ def progresso_meta(m, data, hoje=None):
 
 
 def origem_beneficio(b, data, hoje=None):
-    """De onde vem o benefício (origemBeneficio no app.js): {"tipo": "fixo" | "conta" | "", "nome", "ativa"}. Um fixo
+    """De onde vem o benefício (origemBeneficio no benefits.js): {"tipo": "fixo" | "conta" | "", "nome", "ativa"}. Um fixo
     que não acontece mais (ainda_vale), ou uma conta que saiu de Bancos, não está mais ativa."""
     hoje = hoje or date.today()
     o = str(b.get("origem") or "")
@@ -1724,14 +1724,14 @@ def sem_pagamentos_fatura(lanc):
     return [x for x in lanc if not e_pagamento_fatura(x, m)]
 
 
-# Os cartões dos Gráficos, na ordem de sempre (o GRAF_CARTOES do app.js). A Ordem dos cartões guarda nos ajustes a ordem (graficos_ordem; vazia, a de
-# sempre) e os escondidos (graficos_ocultos), os mesmos em todo aparelho. O subiu3, o O que mais subiu contra a média de 3 meses, no seu cartão
-# 1.185.0: o uso_ia, o Uso da IA (o custo do mês pelo CorrerIA), no fim
+# Os cartões dos Gráficos, na ordem de sempre (o GRAF_CARTOES do charts.js). A Ordem dos cartões guarda nos ajustes a ordem (graficos_ordem;
+# vazia, a de sempre) e os escondidos (graficos_ocultos), os mesmos em todo aparelho. O subiu3, o O que mais subiu contra a média de 3
+# meses, no seu cartão. O uso_ia, o Uso da IA (o custo do mês pelo CorrerIA), no fim
 GRAF_CARTOES = ("resumo", "renda", "subiu", "subiu3", "sobra", "horas", "cartoes", "fluxo", "saldo", "evolucao", "cotas", "uso_ia")
-# Os cartões do Agora que mudam de ordem (o AGORA_CARTOES do app.js; o placar, o Procurar e o Resumo ficam fixos no alto), guardados em agora_ordem e
+# Os cartões do Agora que mudam de ordem (o AGORA_CARTOES do charts.js; o placar, o Procurar e o Resumo ficam fixos no alto), guardados em agora_ordem e
 # agora_ocultos, com as mesmas funções
 AGORA_CARTOES = ("horas", "fim", "caixa", "dicas", "avisos")
-# Os cartões de cada aba do Relatório (o REL_CARTOES do app.js), na ordem de sempre: os números (o resumo de cada aba), cada gráfico e cada lista. As
+# Os cartões de cada aba do Relatório (o REL_CARTOES do charts.js), na ordem de sempre: os números (o resumo de cada aba), cada gráfico e cada lista. As
 # três abas numa lista só, em relatorio_ordem e relatorio_ocultos, com as mesmas funções; o PDF sai igual à tela
 REL_CARTOES = {"patrimonio": ("p_resumo", "dinheiro", "bens", "terceiros", "bancos"),
                "graficos": ("g_resumo", "renda", "subiu", "subiu3", "sobra", "horas", "cartoes", "fluxo", "saldo", "evolucao", "imposto", "apontamento"),
@@ -1745,7 +1745,7 @@ def cartoes_graficos(lista, todos=GRAF_CARTOES):
 
 
 def ordem_graficos(salva, todos=GRAF_CARTOES):
-    """A ordem guardada primeiro; um cartão que ela não tem (um novo) vai para o fim (o ordemGraficos do app.js)."""
+    """A ordem guardada primeiro; um cartão que ela não tem (um novo) vai para o fim (o ordemGraficos do card-order.js)."""
     fica = cartoes_graficos(salva, todos)
     return fica + [x for x in todos if x not in fica]
 

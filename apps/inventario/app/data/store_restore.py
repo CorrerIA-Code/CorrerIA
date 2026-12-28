@@ -11,7 +11,7 @@ class Conferencia:
     @staticmethod
     def check_inventory(data):
         if not isinstance(data, dict) or not isinstance(data.get("rooms"), list) or not isinstance(data.get("items"), list):
-            raise settings.ApiError(400, restore.NAO_E_BACKUP)  # Os textos da família (antes, «Arquivo inválido: …»)
+            raise settings.ApiError(400, restore.NAO_E_BACKUP)  # Os textos da família
 
         def danificado(motivo):  # o detalhe vai para o registro; a tela diz o que fazer
             settings.log.warning("Importar: o inventário do arquivo tem %s", motivo)
@@ -27,14 +27,14 @@ class Conferencia:
                 raise danificado("dois cômodos com o mesmo id")
             if not r.get("code"):
                 r["code"] = files.free_code(str(r["id"])[:3], {x.get("code") for x in data["rooms"] if isinstance(x, dict) and x.get("code")})
-            if not isinstance(r.get("photos"), list):  # a revisão: photos null num cômodo dava erro 500
+            if not isinstance(r.get("photos"), list):  # photos null num cômodo dava erro 500
                 r["photos"] = []
             r.setdefault("cover", 0)
             r["photos"] = [p if isinstance(p, dict) else {"file": p, "label": ""} for p in r["photos"]]
             conf = conferencia.limpa(r.pop("conf", None))  # IN-R44
             if conf:
                 r["conf"] = conf
-            try:  # a revisão: um "2" num cômodo e um 3 no outro não se comparam na hora de ordenar
+            try:  # um "2" num cômodo e um 3 no outro não se comparam na hora de ordenar
                 r["order"] = int(r.get("order", n))
             except (TypeError, ValueError):
                 r["order"] = n
@@ -103,7 +103,7 @@ class Conferencia:
         data = self.check_inventory(data)
         with self.lock:
             self.snapshot_if_due(force=True, reason=reason)
-            # a revisão: tudo é conferido e arrumado no arquivo novo antes de ele entrar no lugar; com um erro, fica o de antes
+            # tudo é conferido e arrumado no arquivo novo antes de ele entrar no lugar; com um erro, fica o de antes
             self._marca_tudo()  # os números de agora não voltam, nem depois de restaurar uma versão mais antiga
             for k, n in clean.limpa_marcas(self.data.get("lastSeqs")).items():
                 data.setdefault("lastSeqs", {})[k] = max(data.get("lastSeqs", {}).get(k, 0), n)

@@ -26,16 +26,15 @@ import { cardMcp, cardMensagens } from "./settings-mcp.js";
 import { cardAprovar, cardAvisos, cardConversas, cardMemoria, cardRondas, dataCurta, quemRecebe } from "./settings-messages.js";
 import { cardNotebook, cardTelaCheia, cardYouTube } from "./settings-screen.js";
 
-// um pedido de uma IA para conectar esperando: aparece no alto da conversa e das Opções (quem abriu o app só para aprovar). Numa conversa com
-// mensagens, embaixo da última, onde a tela abre (no alto, ficava fora da vista)
+// O pedido de uma IA para conectar, no alto das Opções e da Conversa; numa conversa com mensagens, embaixo da última, onde a tela abre
 export function pendentes(e) {
   const n = ((e.mcp || {}).pedidos || []).length;
   if (!n || (S.tela === 'opcoes' && S.aba === 'mcp')) return '';
   return `<button class="aviso-topo" data-a="ir-mcp">${ic('plug', 'ic-s')}<span>${n === 1 ? esc(e.mcp.pedidos[0].nome) + ' quer se conectar' : n + ' pedidos para conectar'}</span>${ic('chev', 'ic-s')}</button>`;
 }
-/* O arquivo dos dados estragou. O app voltou sozinho à última versão boa (o aviso fica até alguém da casa tocar em Entendi) ou, sem nenhuma, não
-   grava nada por cima até restaurar, importar ou começar do zero. O cartão fica no alto de onde o app começa (a Conversa ou, sem a IA, os Gráficos);
-   numa conversa com mensagens, embaixo da última, que é onde a tela abre. */
+/* O arquivo dos dados estragou. O app voltou sozinho à última versão boa (o aviso fica até alguém tocar em Entendi) ou, sem nenhuma, não
+   grava nada por cima até restaurar, importar ou começar do zero. O cartão fica no alto de onde o app começa; numa conversa com
+   mensagens, embaixo da última, que é onde a tela abre. */
 export const naoAbriu = () => `Não consegui abrir os dados guardados. Nada foi apagado. ${administra() ? 'Restaure um backup ou importe um arquivo.' : 'Quem administra pode restaurar uma versão.'}`;
 export function avisoDados(e) {
   const d = e.dados || {};

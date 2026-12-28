@@ -1,15 +1,15 @@
-"""A conta da Microsoft da casa, para a agenda do Outlook no site próprio (agendas.py). Só biblioteca padrão.
+"""A conta da Microsoft da casa, para a agenda do Outlook no site próprio (agendas.py).
 
-O login é o do código: o CorrerIA pede um código à Microsoft, a pessoa o cola na página dela, escolhe a conta e aceita, e daqui se pergunta de tempos
-em tempos se já entrou. https://learn.microsoft.com/entra/identity-platform/v2-oauth2-device-code O aplicativo é um registro do próprio dono no
-Microsoft Entra, sem chave secreta (cliente público): só o ID dele fica aqui. Quem o registrou só para contas pessoais precisa do endereço
-/consumers; os outros usam o /common.
+O login é o do código: a pessoa cola o código na página da Microsoft e aceita, e daqui se pergunta de tempos em tempos se já entrou
+(https://learn.microsoft.com/entra/identity-platform/v2-oauth2-device-code). O aplicativo é um registro da própria pessoa no Microsoft
+Entra, sem chave secreta: só o ID dele fica aqui. O registrado só para contas pessoais precisa do endereço /consumers; os outros usam o
+/common.
 
-A permissão é uma só, a de ler e mudar os compromissos (Calendars.ReadWrite), com a de renovar o acesso (offline_access) e as que dizem quem entrou
-(openid e email; na tela, só o começo). O acesso duradouro vale 90 dias sem uso, e cada renovação traz outro no lugar.
+A permissão é uma só, a de ler e mudar os compromissos (Calendars.ReadWrite), com a de renovar o acesso e as que dizem quem entrou. O
+acesso duradouro vale 90 dias sem uso, e cada renovação traz outro no lugar. Tudo fica em /data/microsoft.json (600), fora do Exportar e
+do backup; o código do login, só na memória. Um login vencido não tenta mais nada até a pessoa entrar de novo.
 
-Tudo fica em /data/microsoft.json (600), fora do Exportar e do backup do app. O código do login só fica na memória. Um login que venceu (vencido) não
-tenta mais nada até a pessoa entrar de novo. Os erros saem como ErroGoogle, com a frase para a pessoa: os mesmos campos."""
+Os erros saem como ErroGoogle, com os mesmos campos e a frase para a pessoa."""
 import hashlib
 import json
 import os

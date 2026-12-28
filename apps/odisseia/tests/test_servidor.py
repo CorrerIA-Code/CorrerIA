@@ -9,6 +9,7 @@ import threading
 import time
 import unittest
 import zipfile
+from pathlib import Path
 from datetime import date
 from unittest import mock
 
@@ -282,7 +283,7 @@ class TestCorrerIA(unittest.TestCase):
         self.assertEqual(self.ferr("GET")[0], 401, "desligado")
         pedir(self.base, "POST", "/api/ajustes", {"correria": True})
         arq = os.path.join(S.SHARE_DIR, "correria.json")
-        c = json.load(open(arq, encoding="utf-8"))
+        c = json.loads(Path(arq).read_text(encoding="utf-8"))
         self.assertEqual((c["app"], c["nome"], c["url"], c["ferramentas"], c["chave"]), ("odisseia", "OdisseIA", "http://odisseia-teste:8099", "/api/integracao/ferramentas", S.CORRERIA.chave()))
         if os.name != "nt":  # o Windows não guarda o 600
             self.assertEqual(oct(os.stat(arq).st_mode & 0o777), "0o600")

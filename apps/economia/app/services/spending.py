@@ -18,7 +18,7 @@ PAGOS = os.path.join(settings.DATA, "pagos.json")
 
 
 def anotar_pago(produto, data, preco, loja=""):
-    with arquivos.trava(PAGOS):  # a revisão completa: ler, mudar e gravar de uma vez só
+    with arquivos.trava(PAGOS):  # ler, mudar e gravar de uma vez só
         return _anotar_pago(produto, data, preco, loja)
 
 
@@ -189,15 +189,15 @@ def _qtd_txt(n):
 
 def _preco_do_comprei(a, item):
     """(o total do item, o preço de uma unidade, quantas), do que o comprei recebeu; sem preço, os dois None. O
-    preco_pago é o total (o valor da linha da nota), e o preco_cada, o de uma: com um só dos dois, o outro sai da quantidade
-    (a dita ou a do item na lista). Antes, o total de 3 leites entrava no histórico como o preço de um."""
+     preco_pago é o total (o valor da linha da nota), e o preco_cada, o de uma: com um só dos dois, o outro sai da quantidade
+     (a dita ou a do item na lista)."""
     n = None
     if a.get("quantidade") is not None:
         n = _quantidade_paga(a["quantidade"])
         if not n:
             raise schema.ErroFerramenta("quantidade: quantas unidades vieram, um número maior que zero, até 999.")
     total, cada = a.get("preco_pago"), a.get("preco_cada")
-    if total is not None:  # a revisão completa: "12,50" (como se escreve) quebrava no 0 < "12,50"
+    if total is not None:  # "12,50" (como se escreve) quebrava no 0 < "12,50"
         total = _valor_pago(total)
         if not total:
             raise schema.ErroFerramenta("preco_pago: quanto custou, um número maior que zero.")

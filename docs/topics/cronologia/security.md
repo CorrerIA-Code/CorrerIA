@@ -5,4 +5,4 @@ O CronologIA só faz isto no Home Assistant:
 - Manda os avisos no celular e escuta os botões deles, os eventos `cronologia_feito` e `cronologia_demerito` e os pontos do ResolvIA.
 - Cria os sensores, com **Criar sensores** ligado. Com o **Tempo** ligado, lê a previsão e a lista pública do INMET. Com a **Hora de sair**, manda ao EconomIA o **Local** dos compromissos em que você escolheu o aviso.
 
-Ele não controla nenhuma outra entidade da casa. Só lê outra quando você liga a função que precisa dela: o **Aparelho** de uma rotina, os quilômetros do carro, a noite do Google Health e as medidas do celular. O CorrerIA entra só pela chave da ligação e faz só o que a tela faz.
+Ele não controla nenhuma outra entidade. Só lê outra quando você liga a função que precisa dela: o **Aparelho** de uma rotina, os quilômetros do carro, a noite do Google Health e as medidas do celular. O CorrerIA entra só pela chave da ligação e faz só o que a tela faz.

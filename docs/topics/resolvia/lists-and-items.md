@@ -1,5 +1,7 @@
 ## Listas e itens
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/inicio.png" width="260" alt="As listas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/lista.png" width="260" alt="Uma lista"></p>
+
 Na aba **Catálogo**, as listas com mais itens pendentes vêm primeiro. O **Procurar nas listas** filtra pelo nome. O **Agrupar por** junta as listas, e o aparelho lembra:
 
 - **De quem é** (com a opção ligada): cada pessoa e, depois, **De todos**.
@@ -40,7 +42,7 @@ No Novo item, «ligar para o dentista sexta às 10h» já vem com o prazo. O tre
 
 ### Lembrar alguém
 
-Em **Editar item**, o botão abre as pessoas da casa que têm o celular ligado no Home Assistant. A escolhida recebe «Ana lembrou», com o nome da tarefa e os botões **Concluir** e **Mais tarde (1 h)**. É um lembrete por tarefa a cada hora. O aviso sai do celular quando a tarefa é feita em qualquer lugar.
+Em **Editar item**, o botão abre as pessoas que têm o celular ligado no Home Assistant. A escolhida recebe «Ana lembrou», com o nome da tarefa e os botões **Concluir** e **Mais tarde (1 h)**. É um lembrete por tarefa a cada hora. O aviso sai do celular quando a tarefa é feita em qualquer lugar.
 
 ### Passos
 
@@ -62,7 +64,7 @@ No **Novo item** (em **Mais detalhes**) e no **Editar item**, escolha um ou mais
 Em **Mais › Listas**, toque na lista. A janela **Personalizar** tem o nome, a **Cor**, o **Ícone**, o **De quem é** e, em **Opções**, o **Mostrar a lista** e os **Prazos**.
 
 - **Sem cor** deixa a lista nas cores do tema, e **Sem ícone**, sem o quadrinho. **Padrão** volta à cor e ao ícone automáticos.
-- **De quem é** aparece com **Mais › Configurações › Opções › Exibição › De quem é** ligado: **Todos** (o de início) ou uma pessoa da casa. O aviso de prazos de uma lista com dono vai só para essa pessoa, e no CronologIA a lista só aparece para ela. Desligado, todas as listas valem para todos, e o que estava escolhido fica guardado. Se o CronologIA já tinha o dono de alguma lista, ele vem sozinho, uma vez.
+- **De quem é** aparece com **Mais › Configurações › Opções › Exibição › De quem é** ligado: **Todos** (o de início) ou uma pessoa. O aviso de prazos de uma lista com dono vai só para essa pessoa, e no CronologIA a lista só aparece para ela. Desligado, todas as listas valem para todos, e o que estava escolhido fica guardado. Se o CronologIA já tinha o dono de alguma lista, ele vem sozinho, uma vez.
 - Com o CronologIA, cada pessoa aparece na cor escolhida lá, em **Mais › Família**: nos botões, nos Filtros, no **Quem recebe**, no **Quem fez?** e no **Agrupar por**.
 
 ### O que dá para fazer em cada lista

@@ -22,8 +22,8 @@ export function trocar(t) {
   const i = S.e.titulos.findIndex(x => x.id === t.id);
   if (i >= 0) S.e.titulos[i] = t; else S.e.titulos.unshift(t);
 }
-// a revisão: depois de gravar daqui, a revisão nova só vale se é a seguinte à que a tela tinha; senão, outro aparelho (ou o
-// CorrerIA) gravou no meio, e a revisão nova já conta a dele: a próxima conferida traz a lista de novo
+// depois de gravar daqui, a revisão nova só vale se é a seguinte à que a tela tinha; senão, outro aparelho (ou o CorrerIA) gravou no meio,
+// e a revisão nova já conta a dele: a próxima conferida traz a lista de novo
 export const novaRev = rev => { if (rev === S.e.rev + 1) S.e.rev = rev; };
 // a lista mudou no servidor ou o dia virou (o hoje do servidor): a tela lê de novo
 export async function conferirRev() {

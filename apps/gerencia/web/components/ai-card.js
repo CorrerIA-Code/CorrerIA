@@ -28,16 +28,16 @@ export function cardIA() {
   else if (s.pronta) st = ['', `Pronta. Usando ${s.selecionada ? esc((s.entidades.find(e => e.id === s.selecionada) || {}).nome || s.selecionada) : 'a IA padrão do Home Assistant'}.`];
   else st = ['erro', !daCasa().ha && s.sem_ia ? `Nenhuma IA escolhida. ${(s.entidades || []).length ? 'Escolha uma na lista abaixo.' : 'Siga os passos abaixo.'}` : esc(s.motivo || 'A IA não está pronta.')];
   const ents = (s && s.entidades) || [];
-  // A IA de cada uso, como nos outros apps (a de fotos e a de pesquisar vazias são a de conversar) 1.169.0: com o CorrerIA ligado, o Claude e o
-  // Gemini de lá também; a escolhida que saiu fica na caixa e a IA fica sem uso até escolher outra 1.170.1: na caixa, só o nome da que saiu (o «(não
-  // encontrada)» cortava o nome a 390 px); o porquê fica no alto do cartão: na de pesquisar, o Claude e o Gemini de lá só com o CorrerIA que
-  // pesquisa (o pesquisar das entidades, do central.json); com o CorrerIA antigo, que não busca na web, ficam fora dela
+  // A IA de cada uso, como nos outros apps (a de fotos e a de pesquisar vazias são a de conversar). Com o CorrerIA ligado, o Claude e o
+  // Gemini de lá também; a escolhida que saiu fica na caixa e a IA fica sem uso até escolher outra. Na caixa, só o nome da que saiu (o
+  // «(não encontrada)» cortava o nome a 390 px); o porquê fica no alto do cartão: na de pesquisar, o Claude e o Gemini de lá só com o
+  // CorrerIA que pesquisa (o pesquisar das entidades, do central.json); com o CorrerIA antigo, que não busca na web, ficam fora dela
   const aj = S.d.ajustes, opIA = (k, primeira, soImagem, pesquisa) => {
     const lista = pesquisa ? ents.filter(e => !e.central || e.pesquisar) : ents, sel = aj[k] || '';
     return `<option value="">${primeira}</option>${lista.map(e => `<option value="${esc(e.id)}"${e.id === sel ? ' selected' : ''}${soImagem && !e.imagens ? ' disabled' : ''}>${esc(e.nome)}${soImagem && !e.imagens ? ' (só texto)' : ''}</option>`).join('')}`
       + (sel && !lista.some(e => e.id === sel) ? `<option value="${esc(sel)}" selected>${esc(nomeIA(sel))}</option>` : '');
   };
-  // 1.171.0 (os textos da família, «sim, pode seguir»): sem nenhuma IA no Home Assistant, o Como configurar dos outros apps
+  // sem nenhuma IA no Home Assistant, o Como configurar dos outros apps
   const como = !DEMO && s && s.sem_ia ? `<div class="passos-box"><b>Como configurar</b><ol class="passos">${!daCasa().ha ? passosDe(daCasa().passosIa) : `
       <li>No Home Assistant, abra Configurações › Dispositivos e serviços › Adicionar integração.</li>
       <li>Escolha a IA: Anthropic para o Claude, OpenAI, Google Gemini ou Ollama, que roda em casa e é de graça. Cole a chave quando o Home Assistant pedir.</li>
@@ -53,8 +53,8 @@ export function cardIA() {
     + `<button class="btn out pe" data-a="ia-verificar">${ic('refresh')}Verificar de novo</button></section>`;
 }
 
-/* --------- Falar: um cartão só dele, depois do IA, com os mesmos textos dos outros apps da família (antes, duas linhas dentro do IA): quem
-   transcreve, a Fala para texto para escolher e o Verificar de novo */
+/* --------- Falar: um cartão só dele, depois do IA, com os mesmos textos dos outros apps da família: quem transcreve, a Fala para texto
+   para escolher e o Verificar de novo */
 // A Memória da IA (Integrações, depois do IA): uma lista só, da casa, compartilhada por todos os apps (fica na pasta share); escrever uma frase, ver
 // a lista, apagar
 function carregarMemoria() {

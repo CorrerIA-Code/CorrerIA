@@ -17,8 +17,8 @@ import { sugestoesBanco } from "./more-sections.js";
 import { URL_OFERTAS, carregarOport, dominioUrl, paginaPronta } from "./opportunities.js";
 import { subOpcoes } from "./settings.js";
 
-// sem o cartão de crédito: Débito ou Pix; numa conta sem cartão de débito (Mais › Bancos), só Pix
-// 1.62.0: os cartões globais de cada conta (débito e crédito, cada um na sua moeda; o de crédito com ou sem adicional)
+// sem o cartão de crédito: Débito ou Pix; numa conta sem cartão de débito (Mais › Bancos), só Pix. Os cartões globais de cada conta (débito
+// e crédito, cada um na sua moeda; o de crédito com ou sem adicional)
 const MOEDAS_GLOBAL = [['USD', 'Dólar'], ['EUR', 'Euro'], ['GBP', 'Libra']];
 // Editar banco: o que cada pessoa tem no banco, em abas: Conta (o nível, o próximo nível e os benefícios), Cartões (débito, crédito e adicionais) e
 // Global (débito e crédito global); a aba fica até fechar a janela. Um ponto na aba diz que tem algo ligado lá (o crédito ou um global), para não
@@ -280,7 +280,7 @@ export function salvarBanco(eOutro) {
   const b = { id: FB.id || 'b-' + uid(), nome, cor: FB.cor, obs: (FB.obs || '').trim(),
     contas: FB.contas.map(c => {
       const k = { id: c.id, pessoa: (c.pessoa || '').trim(), cartao: !!c.cartao, fechamento: dia(c.fechamento, 1), vencimento: dia(c.vencimento, 10) };
-      if (c.debito === false) k.debito = false; // sem cartão de débito (de começo, tem: como antes da 1.57.0)
+      if (c.debito === false) k.debito = false; // sem cartão de débito (de começo, tem: como antes)
       for (const g of ['debito_global', 'credito_global']) if (MOEDAS_GLOBAL.some(([v]) => v === c[g])) k[g] = c[g];
       // O adicional do crédito global e para quem é; O do débito global também
       for (const g of ['debito_global', 'credito_global']) {

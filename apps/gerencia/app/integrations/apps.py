@@ -58,10 +58,9 @@ def depreciacao(d):
     return None if d.get("ajustes", {}).get("bens") is False else bens.taxas(d.get("ajustes"))
 
 
-# 1.169.0 (o GitHub: «correria.json não existe» logo depois de ligar o CorrerIA): a rotina lia o estado, demorava (as cotações,
-# os feriados) e gravava o arquivo com o estado de antes por cima do que o Salvar tinha acabado de gravar (desligado: apagava).
-# Agora quem publica lê o que está gravado na hora, com a trava dos dados (a mesma do salvar, na mesma ordem: sem travar um
-# ao outro): o último a gravar o arquivo sempre tem o estado de agora.
+# a rotina lia o estado, demorava (as cotações, os feriados) e gravava o arquivo com o estado de antes por cima do que o Salvar tinha
+# acabado de gravar (desligado: apagava). Agora quem publica lê o que está gravado na hora, com a trava dos dados (a mesma do salvar, na
+# mesma ordem: sem travar um ao outro): o último a gravar o arquivo sempre tem o estado de agora.
 def publicar_integracao(_d=None):
     """O integracao.json com o que está gravado agora (_d, de quem chama, não vale: pode ser de antes)."""
     with store.TRAVA:
@@ -142,7 +141,7 @@ def publicado_antes(d):
 
 def publicar_se_mudou(antes, d):
     """Depois de gravar (o Salvar da tela, o Importar, o Restaurar): o integracao.json e o correria.json de novo, se o que
-    vai neles mudou (antes, o Importar e o Restaurar esperavam a rotina, até 15 minutos)."""
+     vai neles mudou."""
     agora = publicado(d)
     antes = antes or (None, None, None)
     if agora[:2] != antes[:2]:
@@ -151,15 +150,15 @@ def publicar_se_mudou(antes, d):
         publicar_correria(d)
 
 
-# O Adicionar do CorrerIA abre a janela de cadastro daqui num quadro, em <tela>/?novo=<tipo>&janela=1 (o app.js, NOVOS). tela: o endereço da tela no
-# navegador, dentro do Home Assistant (/api/hassio_ingress/<token>), do cabeçalho X-Ingress-Path que o ingress manda a cada pedido da tela (como a
-# CronologIA 1.95.0); guardado em /data/tela.txt (600) para depois de reiniciar, e o correria.json é gravado de novo quando muda. Sem saber ainda (o
-# app não foi aberto desde que instalou), o correria.json vai sem a chave.
+# O Adicionar do CorrerIA abre a janela de cadastro daqui num quadro, em <tela>/?novo=<tipo>&janela=1 (o app.js, NOVOS). tela: o endereço da
+# tela no navegador, dentro do Home Assistant (/api/hassio_ingress/<token>), do cabeçalho X-Ingress-Path que o ingress manda a cada pedido
+# da tela (como a CronologIA); guardado em /data/tela.txt (600) para depois de reiniciar, e o correria.json é gravado de novo quando muda.
+# Sem saber ainda (o app não foi aberto desde que instalou), o correria.json vai sem a chave.
 TELA_ARQ = os.path.join(settings.DATA_DIR, "tela.txt")
 RE_INGRESS = re.compile(r"/api/hassio_ingress/[A-Za-z0-9_-]{8,128}")
 # novos: o que dá para criar aqui pela janela de cadastro ({tipo, nome, ic}), na ordem do + (Despesa, Recebimento, Aporte,
 # Investimento) e depois o que o + cria nas telas de Mais (Fixo, Banco, Benefício) e a Nova oportunidade. Nenhum depende
-# de uma opção. Os tipos são os do NOVOS do app.js (o tests/test_novo_correria.py confere).
+# de uma opção. Os tipos são os do NOVOS do start.js (o tests/test_novo_correria.py confere).
 NOVOS = [{"tipo": "despesa", "nome": "Despesa", "ic": "receipt"}, {"tipo": "receita", "nome": "Recebimento", "ic": "banknote"},
          {"tipo": "aporte", "nome": "Aporte", "ic": "piggy-bank"}, {"tipo": "investimento", "nome": "Investimento", "ic": "trending-up"},
          {"tipo": "fixo", "nome": "Fixo", "ic": "repeat"}, {"tipo": "banco", "nome": "Banco", "ic": "landmark"},

@@ -1,10 +1,10 @@
 /* Os cartões em duas colunas, em mosaico. */
 import { $$ } from "../helpers/format.js";
 
-/* Os cartões em duas colunas (os gráficos do relatório e os da tela Gráficos, o .mosaico) são um mosaico, como o mosaico dos Gráficos do CorrerIA
-   1.79.0. As linhas da grade têm 2 px e cada cartão ocupa as linhas da altura dele (com o vão, --mos-vao, na margem de baixo), então o seguinte
-   entra na coluna mais curta, logo embaixo do que acabou, na ordem de leitura. No fim, o último de cada coluna estica até o fim do mais comprido (as
-   bordas de baixo alinhadas); o fechado não estica. Só com as duas colunas: no celular, uma, como sempre. */
+/* Os cartões em duas colunas (os gráficos do relatório e os da tela Gráficos, o .mosaico) são um mosaico, como o mosaico dos Gráficos do
+   CorrerIA. As linhas da grade têm 2 px e cada cartão ocupa as linhas da altura dele (com o vão, --mos-vao, na margem de baixo), então o
+   seguinte entra na coluna mais curta, logo embaixo do que acabou, na ordem de leitura. No fim, o último de cada coluna estica até o fim
+   do mais comprido (as bordas de baixo alinhadas); o fechado não estica. Só com as duas colunas: no celular, uma, como sempre. */
 const MOSAICO_LINHA = 2;
 export function mosaico() {
   for (const g of $$("#view .mosaico")) {

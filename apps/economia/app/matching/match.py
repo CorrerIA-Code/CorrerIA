@@ -33,8 +33,8 @@ def casa_lista(item, textos, traduzir=True, nomes=None, segunda=False):
            and item_name.antes_de(it_ws[1]).get(it_ws[0], 0) >= 5)
     out = []
     for c, pp in zip(cab, toks):
-        # 1.112.2 (ao vivo: o «Macarrão Instantâneo Espaguete» no «Macarrão espaguete»): a outra variedade logo depois do tipo,
-        # que quase nunca vem com a do item (_variedade_outra), é outro produto mesmo com a palavra do item depois
+        # a outra variedade logo depois do tipo, que quase nunca vem com a do item (_variedade_outra), é outro produto mesmo com a palavra
+        # do item depois
         if not c or _so_negada(pi, pp, it_neg) or (sub and len(it_ws[1]) >= 4 and loose._outro_subtipo(it_ws, pp) and loose._variedade_outra(it_ws, pp)):
             out.append(False)
             continue
@@ -73,8 +73,8 @@ def _negadas(pp):
 
 
 def _so_negada(pi, pp, it_neg):
-    """1.110.2 (a simulação: «… Sem Açúcar» no item «Açúcar»): uma palavra do item que o produto só tem depois de "sem" ou
-    "zero" diz que ele não tem isso; vale se o item também a nega ("Leite sem lactose" e "Leite Zero Lactose")."""
+    """uma palavra do item que o produto só tem depois de "sem" ou
+     "zero" diz que ele não tem isso; vale se o item também a nega ("Leite sem lactose" e "Leite Zero Lactose")."""
     neg = _negadas(pp)
     if not neg:
         return False
@@ -138,9 +138,9 @@ def _composto(itn, cab, pp):
         if " " + f + " " in perto and " " + f + " " not in itn:
             return f, ""
     nada = lambda w: w in stores_direct.VAZIAS_BUSCA or any(ch.isdigit() for ch in w)  # noqa: E731
-    # 1.110.2 (a simulação: «Macarrão de Sêmola», «Vinagre de Álcool»): "<item> de <x>" ainda é o item; só "<x> de <item>" ("doce de leite",
-    # "sabonete de arroz") é outro tipo de produto. E "<x> para|com|sem|sabor|em <item>" («Forma para bolo», «Leite com chocolate», «Cerveja sem
-    # álcool», «Álcool em gel»); o corte e a embalagem («Peito de frango», «Lata de atum») ainda são o item
+    # "<item> de <x>" ainda é o item; só "<x> de <item>" ("doce de leite", "sabonete de arroz") é outro tipo de produto. E "<x>
+    # para|com|sem|sabor|em <item>" («Forma para bolo», «Leite com chocolate», «Cerveja sem álcool», «Álcool em gel»); o corte e a embalagem
+    # («Peito de frango», «Lata de atum») ainda são o item
     if (i >= 2 and pp[i - 1] in LIGA_ANTES and not nada(pp[i - 2]) and pp[i - 2] not in PORCAO and pp[i - 2] not in FORMA_PALAVRAS
             and pp[i - 2] not in vocabulary.vocab()["marcas"]):
         f = pp[i - 2] + " de " + pp[i]
@@ -156,10 +156,10 @@ def _composto(itn, cab, pp):
 
 
 def _outra_coisa(itn, pi, pp, bruto=""):
-    """1.112.2 (a simulação: as armadilhas que sobraram): o produto leva a palavra do item, mas é outra coisa: a palavra
-    derivada («Cafeteira» no «Café», «Pimenta» no «Pimentão»), o composto com hífen que o item não cita («Alho-poró» no
-    «Alho»), "<tipo> para <uso>" («Shampoo para cães») e, no item de uma palavra, "<tipo> de|em <x>" («Abacaxi em calda», «Sal
-    de banho»), quando os nomes vistos mostram que esse é o jeito menos comum de vender o tipo (_formas_do_tipo)."""
+    """o produto leva a palavra do item, mas é outra coisa: a palavra
+     derivada («Cafeteira» no «Café», «Pimenta» no «Pimentão»), o composto com hífen que o item não cita («Alho-poró» no
+     «Alho»), "<tipo> para <uso>" («Shampoo para cães») e, no item de uma palavra, "<tipo> de|em <x>" («Abacaxi em calda», «Sal
+     de banho»), quando os nomes vistos mostram que esse é o jeito menos comum de vender o tipo (_formas_do_tipo)."""
     its, cab = itn.split(), pi[0]
     i = next((k for k, w in enumerate(pp) if item_name.palavra_bate(cab, [w])), None)
     if i is None:
@@ -256,8 +256,8 @@ def _sem_outros(item, pi, toks, out, nomes=None):
     que não é de higiene nem beleza. nomes: só os nomes dos produtos (os textos podem trazer a marca e a seção da loja)."""
     itn = " " + " ".join(text.norm(item).split()) + " "
     pessoal = bool(PESSOAL & set(itn.split()))
-    # 1.110.2 (a simulação): o cosmético pelo nome do produto, não pela seção: a seção «Higiene e Beleza» tem "beleza" e tirava
-    # o enxaguante, o batom e as hastes do item deles
+    # o cosmético pelo nome do produto, não pela seção: a seção «Higiene e Beleza» tem "beleza" e tirava o enxaguante, o batom e as hastes
+    # do item deles
     ntoks = [text.norm(vocabulary.DOSE.sub(r"\1\2", str(n))).split() for n in nomes] if nomes is not None and len(nomes) == len(toks) else toks
     brutos = list(nomes) if nomes is not None and len(nomes) == len(toks) else [""] * len(toks)
     for j, (o, pp) in enumerate(zip(out, toks)):
@@ -267,8 +267,7 @@ def _sem_outros(item, pi, toks, out, nomes=None):
             out[j] = False
             continue
         da_lista, geral = _composto(itn, pi[0], pp)
-        # 1.112.2 (a simulação: «Bolo de cenoura» sozinho numa loja ficava no «Cenoura»): o "<x> de <item>" sai sempre, não
-        # só quando a maioria dos achados é o item sozinho
+        # o "<x> de <item>" sai sempre, não só quando a maioria dos achados é o item sozinho
         if da_lista or geral or _outra_coisa(itn, pi, ntoks[j], brutos[j]):
             out[j] = False
     return out

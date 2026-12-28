@@ -3,6 +3,7 @@ sem internet, o campo fica à mão; a rota /api/cep, a ferramenta economia_cep d
 IA. E o Roteiro sem o combustível, com o guardado intacto."""
 import json
 import os
+from pathlib import Path
 
 from apoio import CEP
 from test_api_rotas import Rotas
@@ -23,7 +24,7 @@ class Cep(Rotas):
         self.assertEqual(S.cep_endereco("01001000"), g)
         self.assertEqual(S.cep_endereco("01002-000", rede=False), None)
         self.assertEqual(len(self.pedidos_cep()), 1)
-        guardado = json.load(open(os.path.join(self.pasta, "cep.json"), encoding="utf-8"))
+        guardado = json.loads(Path(os.path.join(self.pasta, "cep.json")).read_text(encoding="utf-8"))
         self.assertEqual(list(guardado), ["01001000"])
         # sem as coordenadas (vêm vazias): só o endereço
         self.assertEqual(S.cep_endereco("01002000"), {"cep": "01002-000", "rua": "Avenida dos Ipês", "bairro": "Vila Nova", "cidade": "Exemplópolis", "uf": "SP"})
@@ -34,7 +35,7 @@ class Cep(Rotas):
         self.assertEqual(S.cep_endereco("123"), None)
         self.assertEqual(len(self.pedidos_cep()), n)
         # velho: pergunta de novo
-        guardado = json.load(open(os.path.join(self.pasta, "cep.json"), encoding="utf-8"))
+        guardado = json.loads(Path(os.path.join(self.pasta, "cep.json")).read_text(encoding="utf-8"))
         guardado["09999000"]["em"] = "2020-01-01T00:00:00+00:00"
         S.gravar_json(S.CEPS, guardado)
         S.cep_endereco("09999000")
@@ -44,7 +45,7 @@ class Cep(Rotas):
         self.assertTrue(any("a BrasilAPI respondeu 500" in m for m in self.log))
         S.BRASILAPI = "http://127.0.0.1:9"
         self.assertIsNone(S.cep_endereco("01003000"))
-        self.assertNotIn("05999999", json.load(open(os.path.join(self.pasta, "cep.json"), encoding="utf-8")))
+        self.assertNotIn("05999999", json.loads(Path(os.path.join(self.pasta, "cep.json")).read_text(encoding="utf-8")))
         self.assertEqual(S.endereco_txt({"cidade": "Exemplópolis"}), "Exemplópolis")
 
     def test_a_rota(self):

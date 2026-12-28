@@ -6,8 +6,9 @@ import { decodificaEAN, eanValido } from "../shared/ean-reader.js";
 import { toast } from "../shared/toast.js";
 import { ic } from "./icons.js";
 
-/* ---------- 0.16.0: o código de barras de um livro (o ISBN), pela câmera do app: o número vai para a busca. Sem o leitor do navegador (o iPhone, o
-   Firefox, o computador), o leitor de EAN do EconomIA lê os quadros do vídeo; e a foto do código, que abre a câmera do celular também sem https */
+/* ---------- o código de barras de um livro (o ISBN), pela câmera do app: o número vai para a busca. Sem o leitor do navegador (o
+   iPhone, o Firefox, o computador), o leitor de EAN do EconomIA lê os quadros do vídeo; e a foto do código, que abre a câmera do celular
+   também sem https */
 export const COD = { aberto: false, fluxo: null, el: null, t: 0 };
 export const camPode = () => !!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 const ehISBN = c => /^97[89]\d{10}$/.test(c || '');

@@ -2,7 +2,9 @@
 
 # CronologIA
 
-A agenda da casa: compromissos, rotinas, remédios, contas e recompensas.
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/icon.png" width="96" alt=""></p>
+
+A agenda: compromissos, rotinas, remédios, contas e recompensas.
 
 - **No Home Assistant**, são os calendários de lá (`calendar.*`): calendário local, Google Agenda, Outlook, CalDAV, calendários remotos (.ics), feriados… Nada é copiado: o CronologIA mostra e edita os mesmos calendários. Se um evento muda no Google ou no Outlook, ele muda aqui assim que o Home Assistant fica sabendo.
 - **Sem o Home Assistant**, os calendários ficam no próprio site, e os do Google e do Outlook podem aparecer ao lado. Veja **No site próprio**.
@@ -15,10 +17,10 @@ No Home Assistant:
 2. Ative **Mostrar na barra lateral** (e, se quiser, **Watchdog**).
 3. Abra o **CronologIA** pela barra lateral.
 
-Na casa nova, o **Agora** mostra **Vamos começar**: a primeira rotina, o primeiro evento ou um backup. Sem nenhum calendário no Home Assistant, a tela mostra como adicionar um. O mais simples é o **Calendário local**, que aceita tudo.
+No começo, o **Agora** mostra **Vamos começar**: a primeira rotina, o primeiro evento ou um backup. Sem nenhum calendário no Home Assistant, a tela mostra como adicionar um. O mais simples é o **Calendário local**, que aceita tudo.
 
 - Com **Mais › Rotinas** vazia, três exemplos abrem o **Adicionar** já preenchido, para você conferir e salvar: **Tirar o lixo**, **Trocar o filtro** e **Vitamina D**.
-- Numa instalação nova em que os calendários já têm rotinas do app, o **Agora** oferece **Restaurar um backup**, que traz de volta as marcações, os pontos e os ajustes. **Agora não** tira o cartão para a casa toda.
+- Numa instalação nova em que os calendários já têm rotinas do app, o **Agora** oferece **Restaurar um backup**, que traz de volta as marcações, os pontos e os ajustes. **Agora não** tira o cartão para todos.
 
 ### As telas
 
@@ -40,6 +42,8 @@ O **Agora** fica em duas colunas, com o **Procurar** no alto e o botão **Tela c
 
 ## Agora
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/agora.png" width="260" alt="O Agora"></p>
+
 A tela de hoje: os próximos dias ficam no **Calendário**. De cima para baixo:
 
 - **Remédios de hoje** e **Contas a pagar**, quando há.
@@ -53,7 +57,7 @@ O número vermelho ao lado de **Agora** conta o que precisa de atenção: reméd
 
 ### Lembrar alguém
 
-Na ficha de uma **rotina** ou **manutenção** que falta, o botão abre as pessoas da casa que têm o celular ligado no Home Assistant. A escolhida recebe «Ana lembrou», com o nome da rotina e os botões **Concluir** e **Mais tarde (1 h)**. É um lembrete por rotina a cada hora. O aviso sai do celular quando ela é feita em qualquer lugar.
+Na ficha de uma **rotina** ou **manutenção** que falta, o botão abre as pessoas que têm o celular ligado no Home Assistant. A escolhida recebe «Ana lembrou», com o nome da rotina e os botões **Concluir** e **Mais tarde (1 h)**. É um lembrete por rotina a cada hora. O aviso sai do celular quando ela é feita em qualquer lugar.
 
 ### Ordem dos cartões
 
@@ -62,15 +66,15 @@ No fim do Agora, dos Gráficos e do Relatório, **Ordem dos cartões** abre a li
 - Um cartão sem nada para mostrar, ou de uma opção desligada, não aparece e guarda o lugar.
 - Cada tela tem a sua ordem: mudar uma não muda a outra.
 - No **Agora**, cada pessoa tem a sua ordem e os seus escondidos, pelo login do Home Assistant.
-- Nos **Gráficos** e no **Relatório**, vale para a casa toda, no celular e no computador. O **Resumo** e o PDF seguem a tela.
+- Nos **Gráficos** e no **Relatório**, vale para todos, no celular e no computador. O **Resumo** e o PDF seguem a tela.
 
 ### Tela cheia
 
-O painel da casa, para um tablet na parede ou a TV. O botão fica à direita do **Hoje** e só aparece numa tela grande (1100 pixels ou mais). Somem a barra do app, a busca, as tarefas sem prazo e os **Avisos do GerencIA**; quando o navegador deixa, some também a barra do Home Assistant.
+O painel para um tablet na parede ou a TV. O botão fica à direita do **Hoje** e só aparece numa tela grande (1100 pixels ou mais). Somem a barra do app, a busca, as tarefas sem prazo e os **Avisos do GerencIA**; quando o navegador deixa, some também a barra do Home Assistant.
 
 - **Primeira coluna**: **Acontecendo agora**, em destaque; o **A seguir**, a próxima coisa com horário de qualquer pessoa; e **Depois**, o resto do dia, o **Amanhã cedo** e os compromissos do dia todo. Com o placar ligado, ele fica embaixo (desliga em **Configurações › Opções › Placar › Na tela cheia do Agora**).
 - **Segunda coluna**: as **Tarefas do dia**, pelo prazo. As **Atrasadas**, a parte do dia de agora, as próximas, **Qualquer hora** e as **Contas a pagar** (as atrasadas e as dos próximos 3 dias). Cada linha tem o seu botão: **Tomei**, **Paguei**, **Feito** ou as iniciais de quem fez.
-- **Terceira coluna**: a folha do MemorIA que vale agora para a casa toda. As setas **‹** e **›** (ou **←** e **→** no teclado) passam para as folhas dos próximos horários, até 8 adiante. Depois de 3 minutos sem mexer, ou o tempo de **Integrações › MemorIA › Voltar para a folha de agora**, ela volta sozinha.
+- **Terceira coluna**: a folha do MemorIA que vale agora para todos. As setas **‹** e **›** (ou **←** e **→** no teclado) passam para as folhas dos próximos horários, até 8 adiante. Depois de 3 minutos sem mexer, ou o tempo de **Integrações › MemorIA › Voltar para a folha de agora**, ela volta sozinha.
 
 O **Procurar**, no alto, acha pelo nome o que a tela mostra e o que vem pela frente: os compromissos dos próximos 90 dias, os remédios, as rotinas, as manutenções, as contas (também as do GerencIA), as tarefas do ResolvIA, as folhas do MemorIA e, com o placar ligado e fora das férias, os deméritos. São até 5 de cada tipo. Um toque abre a ficha; num demérito, o **Quem foi?**, que desconta os pontos.
 
@@ -87,6 +91,8 @@ O **Procurar**, no alto, acha pelo nome o que a tela mostra e o que vem pela fre
 
 ## Calendário
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/mes.png" width="260" alt="O mês"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/3dias.png" width="260" alt="Os 3 dias"></p>
+
 - **Mês**: pontinhos na cor de cada calendário. Arraste para os lados para trocar. A lista do dia escolhido tem o **Procurar** em cima, pelo título, o local, quem faz e a lista do ResolvIA.
 - **Semana**, **3 dias** e **Dia**: com as horas do dia. No Dia, toque num horário vazio para criar um evento ali.
 - **Lista**: os próximos 30 dias, com busca dos últimos 14 dias aos próximos 90.
@@ -102,6 +108,8 @@ O número de um dia que já passou fica **verde** quando tudo o que havia nele f
 **Mais › Calendários** traz os calendários por integração. Em cada um: o nome, a cor, **De quem** e mostrar ou esconder. Com uma pessoa em De quem, o app mostra o nome dela no lugar do calendário. Ali ficam também o calendário padrão para eventos novos e os atalhos para adicionar calendários.
 
 ## Criar, editar e apagar
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/importar.png" width="260" alt="Eventos de uma mensagem"></p>
 
 O **Adicionar** cria um evento, uma **tarefa do ResolvIA** ou um **modelo** (remédio, conta, rotina, manutenção), ou traz eventos de uma mensagem, de uma foto ou de um arquivo .ics. Num evento, **De quem** escolhe a pessoa, e ele vai para o calendário dela, ou um calendário que não é de ninguém, como Casa.
 
@@ -144,7 +152,7 @@ No evento, na tarefa e na conta, «Dentista sexta às 15h» já marca o dia e a 
 
 Ligue em **Mais › Configurações › Opções › Adicionar**. No **Horário** do evento aparece o botão **Achar um horário livre**. Escolha **Quem vai**, a **Duração**, a semana e a parte do dia: a janela mostra três horários em que ninguém tem nada, um por dia, e **Mostrar outros** traz os seguintes. Toque num deles, e o evento volta com o dia e a hora preenchidos.
 
-- Contam os eventos do calendário de cada pessoa (**Mais › Família**) e os dos calendários da casa, sem dono. Um calendário só de leitura, como o dos feriados, não conta. Os remédios, as rotinas, as contas e as tarefas também não.
+- Contam os eventos do calendário de cada pessoa (**Mais › Família**) e os dos calendários sem dono. Um calendário só de leitura, como o dos feriados, não conta. Os remédios, as rotinas, as contas e as tarefas também não.
 - Uma viagem de dois dias ou mais ocupa os dias dela, e nos dias de **Ninguém em casa** não aparece horário. Um evento de dia todo de um dia só, como um aniversário, não ocupa: aparece escrito ao lado do horário.
 - Os horários vão das 8h às 22h. Quem não anota os compromissos parece sempre livre.
 
@@ -160,7 +168,7 @@ As observações só vão com **Com as observações** marcado. Se o evento muda
 
 Ligue em **Mais › Configurações › Opções › Adicionar**. Num evento de hoje em diante, **Contar os dias** mostra 12 figuras, com a do nome do evento já escolhida. Daí em diante, o cartão **Contando os dias** aparece no Agora, e uma faixa, no alto da **Tela cheia**.
 
-- São até três contagens ao mesmo tempo, para a casa toda. Quem esconde um calendário não vê as dele.
+- São até três contagens ao mesmo tempo para todos. Quem esconde um calendário não vê as dele.
 - O evento mudou de dia ou de nome? A contagem muda junto. Num evento que se repete, conta só aquela vez.
 - No dia, o cartão diz **É hoje!**. No dia seguinte, a contagem sai sozinha.
 - **Mudar a contagem**, no mesmo evento, troca a figura; a lixeira para de contar, com **Desfazer**.
@@ -180,6 +188,8 @@ Você revisa o título, a data e o horário de cada evento e escolhe o calendár
 No Novo de uma **Tarefa**, um **Remédio**, uma **Conta**, uma **Rotina** ou uma **Manutenção**, o **Trazer de mensagem ou foto** lê um item daquele tipo e preenche a janela: o prazo da tarefa; a dose, os horários e por quantos dias do remédio; o valor, o vencimento e a repetição da conta; o horário e os dias da rotina; o intervalo e a última vez da manutenção. O que a mensagem não diz fica como estava. Sem nada daquele tipo, o aviso diz, e o texto fica para você mudar.
 
 ## Modelos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/casa.png" width="260" alt="As rotinas"></p>
 
 Em **Adicionar**, escolha o modelo no alto, e o formulário muda:
 
@@ -238,7 +248,7 @@ Para a rotina que é cada vez de uma pessoa, como lavar a louça: em **Quem faz*
 - A vez passa quando a rotina fica **feita**, faça quem fizer. Os pontos são de quem fez.
 - O **Pular**, o **Amanhã**, o **Feito em parte** e o dia em que ninguém fez não passam a vez. O **Desfazer** devolve.
 - O Agora, a Tela cheia, a ficha, **Mais › Rotinas** e o Relatório dizem de quem é: «vez de Beto». No Calendário, os dias que vêm já dizem de quem vai ser cada um.
-- Quem sai da casa sai da ordem, e a vez vai para quem vinha depois.
+- Quem é removido sai da ordem, e a vez vai para quem vinha depois.
 
 ### Pular uma rotina
 
@@ -313,11 +323,13 @@ O item aparece no Agora alguns dias antes de vencer (você escolhe quantos) e fi
 
 Com os cômodos e os equipamentos do InventarIA ligados no ResolvIA, a rotina, a manutenção e a tarefa podem dizer onde é.
 
-- Dá para marcar vários cômodos; **Todos** marca a casa inteira. A etiqueta fica na cor do cômodo; com mais de um, **Vários cômodos** ou **Todos os cômodos**. Abra o item para ver quais são.
+- Dá para marcar vários cômodos; **Todos** marca tudo. A etiqueta fica na cor do cômodo; com mais de um, **Vários cômodos** ou **Todos os cômodos**. Abra o item para ver quais são.
 - A manutenção e a tarefa podem ter um ou vários equipamentos (**Outro equipamento**). Aí o cômodo é o deles. A lista mostra os 10 primeiros, e o **Ver mais** traz o resto.
 - Com a área **Bens** do InventarIA (casa, terreno, carro), a janela pergunta primeiro: **Nenhum**, o de início; **Casa**, com os cômodos e os equipamentos; ou **Bens**, com os bens, sem cômodo. O Bens não aparece como um cômodo nem no **Todos**.
 
 ## Remédios de hoje
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/remedio.png" width="260" alt="Um remédio novo"></p>
 
 Fica no topo do Agora, por pessoa: o horário, o remédio, a dose e o botão **Tomei** (para outra pessoa ou um pet, **Tomado**). A dose da hora fica destacada, e a que passou do tempo, vermelha.
 
@@ -341,7 +353,7 @@ No remédio, em **Opções**, escreva em **Tenho em casa** quantos comprimidos, 
 
 Ligue em **Mais › Configurações › Opções › Família**. Num compromisso de dois dias ou mais, ou nos **Dias fora** de **Mais › Família**, **Remédios da viagem** mostra o que levar:
 
-- **Quem vai**: as pessoas e os pets que tomam remédio. Começa com a pessoa do calendário; se ela não toma nada, ou o calendário é da casa, com todos.
+- **Quem vai**: as pessoas e os pets que tomam remédio. Começa com a pessoa do calendário; se ela não toma nada, ou o calendário não tem dono, com todos.
 - **Reserva**: os dias a mais, se a volta atrasar. Começa em 2 dias; **Outro** vai até 30.
 - A conta é a das doses da agenda, uma por uma, da saída até a volta. Se a dose não diz a quantidade («50 mg»), aparecem só as doses; com 2 ou mais em **Sai a cada dose**, também as unidades.
 - **Em casa na saída** é o que há no **Tenho em casa**, menos o que se toma até lá. Em vermelho, quantos faltam até a volta, com a reserva. **Pôr na lista** vale aqui também.
@@ -349,7 +361,7 @@ Ligue em **Mais › Configurações › Opções › Família**. Num compromisso
 - Toque no remédio que já foi para a mala. Se depois a viagem ou a reserva aumentar, ele volta a aparecer sem a marca.
 - **Copiar a lista** copia o texto, para mandar a alguém.
 
-Tudo fica guardado com a viagem, para a casa toda, até uma semana depois da volta. Com **Visita** na Tela cheia, o botão some. Leve também a receita de cada remédio: a [Anvisa](https://www.gov.br/anvisa/pt-br/assuntos/paf/cruzeiros/dicas-de-saude) recomenda viajar com ela.
+Tudo fica guardado com a viagem para todos, até uma semana depois da volta. Com **Visita** na Tela cheia, o botão some. Leve também a receita de cada remédio: a [Anvisa](https://www.gov.br/anvisa/pt-br/assuntos/paf/cruzeiros/dicas-de-saude) recomenda viajar com ela.
 
 ### Levar para o médico
 
@@ -361,7 +373,7 @@ Em **Rotinas › Remédios**, no fim da lista, **Levar para o médico** monta um
 - **Período**: 30 dias, 2, 3 ou 4 meses, ou **Outro**, até 4 meses.
 - **Receitas**: as dos **Anexos** dos remédios, cada uma no seu arquivo.
 
-A folha só sai quando alguém da casa baixa: ela não vai para a IA nem para o CorrerIA. Se um calendário não responder, a janela e a folha dizem qual faltou.
+A folha só sai quando alguém baixa: ela não vai para a IA nem para o CorrerIA. Se um calendário não responder, a janela e a folha dizem qual faltou.
 
 ### Avisos de remédio no celular
 
@@ -398,7 +410,7 @@ Escolha o que é, depois **Escolher arquivo** ou **Tirar foto**. Vale PDF, JPG, 
 
 - **Tipo** e **Perfil**: mulher, homem, criança, cachorro, gato ou outro pet.
 - **Calendário**: um compromisso dela vai para ele, no **De quem** do Adicionar e pelo CorrerIA («jantar às 21h10 para a Ana»). Sem escolha, vale o calendário com o nome da pessoa, como «Pessoal (Ana)».
-- **Avisos no celular**: quem não tem celular avisa **Quem cuida** ou uma pessoa da casa.
+- **Avisos no celular**: quem não tem celular avisa **Quem cuida** ou uma pessoa.
 - **Cor**: aparece no avatar, nos botões de pessoa e no placar. Sem escolha, vale a cor do calendário da pessoa ou a próxima cor livre. O ResolvIA e o MemorIA usam as mesmas cores.
 - **Alergias**: o que a pessoa não pode comer: leite, lactose, glúten, ovo, amendoim, castanhas, soja, peixe, frutos do mar, gergelim ou o que você escrever em **Outra**, separado por vírgula. O EconomIA avisa na lista de compras. Um pet não tem esse campo. As alergias não vão para a internet; a IA da Conversa só as vê quando você pergunta das pessoas.
 
@@ -529,7 +541,7 @@ O cartão diz por onde começar (até 6 cômodos com rotina atrasada ou manuten�
 ## Avisos da agenda no celular
 
 - **Avisar antes**: na janela de um compromisso, escolha **10 minutos**, **1 hora**, **1 dia** ou, em **Outro**, até 600 minutos, 72 horas ou 30 dias. O aviso traz o nome, a hora e o local. O compromisso de dia todo avisa às 9h: **No dia**, **1 dia** antes ou os dias que você escrever em **Outro**.
-- **Quem recebe**: a pessoa do calendário (em **Mais › Família**). Num calendário sem pessoa, todos da casa que têm celular ligado no Home Assistant. Quem não tem celular avisa no de quem cuida.
+- **Quem recebe**: a pessoa do calendário (em **Mais › Família**). Num calendário sem pessoa, todos que têm celular ligado no Home Assistant. Quem não tem celular avisa no de quem cuida.
 - Num compromisso que se repete, o aviso vale para todos os dias. Ao editar **Só este**, muda só o daquele dia. Mover ou trocar de calendário leva o aviso junto. Nada é escrito no compromisso.
 - Um aviso escolhido depois da hora dele não toca ao salvar.
 - **Avisar quando outra pessoa mudar**: em **Configurações › Opções › Avisos da agenda no celular**, começa desligado. Quando alguém adiciona, muda ou apaga pelo app, ou pelo CorrerIA, um compromisso no calendário de outra pessoa, ela recebe «Ana mudou Dentista», com o horário de antes e o novo. Várias mudanças seguidas chegam num aviso só.
@@ -547,7 +559,7 @@ O celular avisa a hora de sair de casa para um compromisso com **Local**, com o 
 - Embaixo da escolha aparece o lugar que o Google achou. Se for outro, escreva no **Local** a rua, o número e a cidade.
 - Meia hora antes de sair, a contagem aparece na tela bloqueada, no iPhone com iOS 17.2 e no Android 16 ou mais novos. Nos outros, chega um aviso comum. Se o trânsito muda, ela muda calada; se piora 5 minutos ou mais, toca de novo.
 - Na hora de sair, o aviso toca, com o botão **Abrir o mapa**. Com um voo acompanhado no mesmo dia, que sai até 8 horas depois do começo do compromisso, traz o horário, o terminal e o portão.
-- Recebe a pessoa do calendário; no calendário da casa, todos. Vale também nos calendários do Google e do Outlook.
+- Recebe a pessoa do calendário; num calendário sem dono, todos. Vale também nos calendários do Google e do Outlook.
 - A conta sai de casa, de carro: nos dias marcados em **Dias fora**, não avisa. O compromisso de dia todo e a reunião pela internet também não têm o aviso.
 - Se o trânsito não vier até uma hora antes de chegar, o celular avisa que não conseguiu.
 
@@ -560,11 +572,13 @@ Em **Mais › Configurações › Integrações › Tempo**. Tudo começa deslig
 - **Mostrar o tempo nos compromissos**: a linha mostra a hora em que a chuva começa e a temperatura, como **Chuva às 16h · 27°**. Usa a previsão do tempo do Home Assistant, lida a cada 30 minutos. Sem a previsão da hora, vale a do dia: **Chuva no dia · 18° a 27°**. A ficha mostra também a chance de chuva. O compromisso de dia todo só tem o tempo na ficha.
 - Ficam sem o tempo as reuniões pela internet (um link no **Local**), os remédios, as rotinas, as contas e os **Dias fora**.
 - **Avisar na véspera se vai chover**: às 18h, cada pessoa recebe no celular os compromissos de amanhã com chuva, num aviso só. No calendário da casa, todos recebem. Conta como chuva a chance de 50% ou mais.
-- **Avisos de tempestade**: escolha o estado e a região. O app lê os avisos do INMET a cada 30 minutos e manda **Perigo** e **Grande Perigo** para o celular de todos da casa, uma vez cada um. O que começa em mais de 3 horas espera das 7h às 22h para tocar. No alto do **Agora**, o aviso fica até acabar, com o texto e o link do INMET. O **Perigo Potencial** não aparece.
+- **Avisos de tempestade**: escolha o estado e a região. O app lê os avisos do INMET a cada 30 minutos e manda **Perigo** e **Grande Perigo** para o celular de todos, uma vez cada um. O que começa em mais de 3 horas espera das 7h às 22h para tocar. No alto do **Agora**, o aviso fica até acabar, com o texto e o link do INMET. O **Perigo Potencial** não aparece.
 
 A região é a do IBGE (mesorregião). O app só baixa a lista pública de avisos: a sua região não sai da casa. Fonte: [INMET](https://avisos.inmet.gov.br).
 
 ## Recompensas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/recompensas.png" width="260" alt="As recompensas"></p>
 
 Um placar para quem faz mais em casa, na aba **Recompensas**. Ligue **Configurações › Opções › Placar › Usar recompensas** e escolha quem participa. Desligado, somem o placar e os deméritos; ligado de novo, volta com as mesmas pessoas.
 
@@ -609,7 +623,7 @@ No mesmo cartão **Placar**:
 Em **Mais › Gráficos**. O **Filtros** tem o **Período** e o **De quem é**. A frase em cima de cada gráfico tem o ícone verde na notícia boa e vermelho na ruim.
 
 - **Resumo**: os números do período. Vazio, diz «Nada registrado nesse período».
-- **Quem faz o quê**: as rotinas e manutenções feitas, por pessoa e ao longo do período. Quando uma pessoa faz 70% ou mais, a frase avisa que a casa está pesando para ela.
+- **Quem faz o quê**: as rotinas e manutenções feitas, por pessoa e ao longo do período. Quando uma pessoa faz 70% ou mais, a frase avisa que o trabalho está pesando para ela.
 - **Doses de remédio**: um quadrado por dia. Verde com todas no horário, laranja com alguma mais de 30 minutos atrasada, vermelho com alguma esquecida. A dose pulada não conta.
 - **Feito × esperado por mês**: os 12 últimos meses, com quanto das rotinas e manutenções foi feito e quanto dos remédios foi tomado.
 - **Pontos por pessoa** (com o placar ligado).
@@ -620,7 +634,7 @@ Os três primeiros vêm de um histórico que o app guarda: cada dia fechado, por
 
 ## Relatório
 
-Em **Mais › Relatório**, a casa toda no período: o **Resumo**, os mesmos gráficos e um cartão para cada parte.
+Em **Mais › Relatório**, tudo no período: o **Resumo**, os mesmos gráficos e um cartão para cada parte.
 
 - **Período**, no **Filtros**: de **Esta semana** a **Último ano**, ou **Outro**, com o **De** e o **Até**, até 1 ano por vez.
 - **Baixar PDF**, embaixo dos Filtros: sai igual à tela.
@@ -641,7 +655,7 @@ Com **Mais › Configurações › Integrações › Tarefas do ResolvIA › Tar
 
 - **Concluir** aqui marca a tarefa no ResolvIA na hora, e a repetição de lá continua valendo. Nas que valem pontos, um toque na inicial de uma pessoa conclui e dá os pontos para ela.
 - **Adicionar › Tarefa** cria na lista: o nome, a lista, o prazo, as observações e, com o InventarIA ligado no ResolvIA, o cômodo e o equipamento. O app lembra a última lista usada. Na lista que não aceita data, o prazo fica guardado no ResolvIA.
-- **De quem é cada lista** se escolhe no ResolvIA, no **Personalizar** da lista. A lista de uma pessoa só aparece para ela. Num aparelho cujo login não é de uma pessoa da casa, como o tablet da cozinha, aparecem todas. **Criar tarefas nas listas dos outros** (desligado de início) deixa o **Adicionar › Tarefa** usar também as listas das outras pessoas.
+- **De quem é cada lista** se escolhe no ResolvIA, no **Personalizar** da lista. A lista de uma pessoa só aparece para ela. Num aparelho cujo login não é de uma pessoa cadastrada, como o tablet da cozinha, aparecem todas. **Criar tarefas nas listas dos outros** (desligado de início) deixa o **Adicionar › Tarefa** usar também as listas das outras pessoas.
 - A data que a própria integração da lista preenche, como a da Problem List, não conta como prazo. Com os prazos desligados no ResolvIA, aqui também não há prazo, e a opção do cartão vira **Tarefas na Agora**.
 - Com a integração desligada, nenhuma tarefa aparece aqui, o **Levar para o ResolvIA** tira as que tinha posto na lista, e os pontos de lá não contam.
 
@@ -682,6 +696,8 @@ As tarefas de uma festa ou de uma viagem, com o prazo contado para trás a parti
 - Ao apagar o compromisso, **Apagar também as tarefas dos preparativos** já vem ligado. O **Desfazer** traz tudo de volta. Se o compromisso sair por outro caminho, o **Agora** pergunta.
 
 ## Contas do GerencIA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/contas.png" width="260" alt="As contas do GerencIA"></p>
 
 As **contas a pagar, os fixos e as faturas do cartão** do GerencIA aparecem no cartão **Contas a pagar** e no calendário, no dia do vencimento. Vem desligado: ligue em **Mais › Configurações › Integrações › Contas do GerencIA › Usar a integração**. Não há mais nada a configurar. No mesmo cartão, dá para tirar as contas do calendário. Para cortar pelo outro lado, desligue o **CronologIA** nas Integrações do GerencIA.
 
@@ -754,7 +770,7 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 
 O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em que está ou sobre qualquer outro assunto, escrevendo ou falando. Com **Usar IA** desligado, o balão some. Cada mensagem conta no **Uso da IA**.
 
-**O que ela vê**: quem está usando o app e de quem é cada compromisso (a pessoa do calendário, em **Mais › Família › Pessoas e pets**; sem pessoa, é da casa). O próximo mês da agenda, com o local e as observações. As rotinas e os remédios de hoje, tudo o que está cadastrado, as contas, a manutenção, o placar (com o prêmio, o extrato e os deméritos) e as tarefas do ResolvIA. Pergunte «o que tenho hoje?», «estou livre amanhã à tarde?» ou «quem está ganhando?».
+**O que ela vê**: quem está usando o app e de quem é cada compromisso (a pessoa do calendário, em **Mais › Família › Pessoas e pets**; sem pessoa, é de todos). O próximo mês da agenda, com o local e as observações. As rotinas e os remédios de hoje, tudo o que está cadastrado, as contas, a manutenção, o placar (com o prêmio, o extrato e os deméritos) e as tarefas do ResolvIA. Pergunte «o que tenho hoje?», «estou livre amanhã à tarde?» ou «quem está ganhando?».
 
 **O que ela faz**: peça «marca dentista sexta às 15h», «fiz arrumar a cama» ou «tomei a cálcio». Ela mostra cada ação num cartão e só faz quando você toca em **Fazer** (ou **Fazer todas**). O evento vai para o calendário do **Adicionar**.
 
@@ -782,7 +798,7 @@ Em **Editar perguntas**, toque numa para mudar o texto; o ✕ tira, e **Adiciona
 
 ### «Como faço para…?»
 
-Na Conversa, pergunte como se faz ou onde fica uma coisa do CronologIA, do seu jeito: «como faço para avisar o remédio no celular?», «onde ligo os feriados?», «dá para contar os dias para a viagem?». A resposta vem curta, tirada deste manual e do que está ligado na sua casa.
+Na Conversa, pergunte como se faz ou onde fica uma coisa do CronologIA, do seu jeito: «como faço para avisar o remédio no celular?», «onde ligo os feriados?», «dá para contar os dias para a viagem?». A resposta vem curta, tirada deste manual e do que está ligado.
 Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um contorno; nada é ligado sozinho.
 Se o manual não fala do assunto, a resposta diz que não achou.
 
@@ -833,7 +849,7 @@ Sem IA configurada, todo o resto funciona, inclusive importar arquivos .ics.
 
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
-- É **uma memória só, da casa, para todos os apps**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
+- É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
 - São até 60 frases de 240 letras. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
 - Ela funciona com um app só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
@@ -857,7 +873,7 @@ Os tipos: Ler mensagem colada, Ler fotos e PDF, Ler anexo de conta, remédio ou 
 
 ## CorrerIA
 
-O **CorrerIA** junta os apps da casa na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o CronologIA sem abrir o CronologIA: «o que tem hoje?», «marca dentista sexta às 15h», «tomei o remédio da manhã».
+O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o CronologIA sem abrir o CronologIA: «o que tem hoje?», «marca dentista sexta às 15h», «tomei o remédio da manhã».
 
 1. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**. Começa desligado e não depende do **Usar IA**: quem pensa é a IA do CorrerIA ou a IA conectada a ele.
 2. No app CorrerIA, conecte o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o CronologIA sozinho.
@@ -886,7 +902,7 @@ Quem ganha os pontos é quem fez, ou a pessoa que conectou. No **Extrato**, o qu
 
 ### Adicionar pelo CorrerIA
 
-No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os apps da casa. No CronologIA, ele cria um **Compromisso**, uma **Tarefa**, um **Remédio**, uma **Conta**, uma **Rotina**, uma **Manutenção**, os **Dias fora**, uma pessoa ou pet da **Família** ou um **Demérito**. A janela que abre é a do próprio CronologIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
+No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os outros módulos. No CronologIA, ele cria um **Compromisso**, uma **Tarefa**, um **Remédio**, uma **Conta**, uma **Rotina**, uma **Manutenção**, os **Dias fora**, uma pessoa ou pet da **Família** ou um **Demérito**. A janela que abre é a do próprio CronologIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
 
 O CorrerIA aprende o endereço dessa janela quando você abre o CronologIA uma vez. Antes disso, ele leva você ao CronologIA, já com a janela aberta.
 
@@ -1040,7 +1056,7 @@ A cópia de antes guarda também os anexos. Sem espaço no disco para ela, o app
 
 Se faltar luz no meio de uma gravação ou o cartão de memória der defeito, o arquivo dos dados pode estragar. O app guarda uma cópia dele ao lado, que nunca apaga, e volta sozinho ao que há de mais novo que abre: uma versão anterior ou a cópia do dia.
 
-Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para a casa toda. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
+Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para todos. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
 
 **Com o disco cheio**, uma faixa no alto de toda tela avisa que o que você mudar não fica guardado. O app tenta guardar de novo sozinho, a cada 30 segundos.
 
@@ -1061,7 +1077,7 @@ O histórico das manutenções fica no próprio evento. O modo do calendário (m
   - A família e a saúde: `v_pessoas`, `v_vacinas`, `v_documentos`, `v_medidas`, `v_remedios_em_casa`, `v_sobre_os_remedios` e `v_malas`.
   - O resto: `v_carros`, `v_carros_km`, `v_contagens`, `v_preparativos`, `v_voos`, `v_uso_ia` e `v_uso_ia_pedidos`.
   - Os eventos ficam nos calendários: para uma planilha deles, use **Eventos (CSV)**. Na `v_marcacoes`, o nome aparece quando o app o guarda junto (o que valeu pontos, o que mudou de dia e o remédio com a conta de quantos restam).
-- **Os arquivos de antes do banco**: numa casa que já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
+- **Os arquivos de antes do banco**: em quem já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
 - **Voltar a uma versão do app sem o banco**: antes, toque em **Criar backup**. Na versão antiga, abra **Ver backups** e toque em **Restaurar**. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.
   O **Baixar ZIP** com o **Importar** também serve.
 
@@ -1076,13 +1092,13 @@ O histórico das manutenções fica no próprio evento. O modo do calendário (m
 
 ## Quem abre este app
 
-Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem da casa abre o CronologIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
+Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem abre o CronologIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
 
 - Quem administra sempre abre.
 - Quem não pode abrir vê só um aviso, sem nenhum dado. O app confere isso em cada pedido, e uma tela que estava aberta fecha na hora.
-- Sem ninguém liberado, o nome CronologIA fica no menu só para quem administra. Quando você libera alguém, ele aparece no menu da casa toda, e quem não pode vê o aviso ao tocar.
+- Sem ninguém liberado, o nome CronologIA fica no menu só para quem administra. Quando você libera alguém, ele aparece no menu de todos, e quem não pode vê o aviso ao tocar.
 - Os outros apps deixam de mostrar um caminho para o CronologIA a quem não pode abrir.
-- A escolha fica fora do backup, porque os logins são desta casa.
+- A escolha fica fora do backup, porque os logins são só daqui.
 
 O que vem de outro app segue a escolha de lá. Quem não abre o GerencIA não vê aqui as contas, os avisos e os cofrinhos dele. Quem não abre o MemorIA não vê a folha do Agora e o **Como se faz**. Quem não abre o OdisseIA não vê o que sai nos próximos dias. A conta que você pôs num calendário, as rotinas e as tarefas das listas continuam para todos.
 
@@ -1141,7 +1157,7 @@ Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos
 Em **Mais › Configurações › Aparência**:
 
 - **Tema**: vale só para o aparelho. **Sistema**, o de início, segue o claro ou escuro do Home Assistant (fora dele, o do aparelho) e troca na hora. **Claro** e **Escuro** ficam fixos. O fundo e os cartões são os do tema do Home Assistant, os mesmos em todos os apps.
-- **Cor do app**: vale para a casa toda, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
+- **Cor do app**: vale para todos, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
 - **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o app aberto, e é a mesma em todos os apps (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
 
 ## Atalho no celular
@@ -1185,4 +1201,4 @@ O CronologIA só faz isto no Home Assistant:
 - Manda os avisos no celular e escuta os botões deles, os eventos `cronologia_feito` e `cronologia_demerito` e os pontos do ResolvIA.
 - Cria os sensores, com **Criar sensores** ligado. Com o **Tempo** ligado, lê a previsão e a lista pública do INMET. Com a **Hora de sair**, manda ao EconomIA o **Local** dos compromissos em que você escolheu o aviso.
 
-Ele não controla nenhuma outra entidade da casa. Só lê outra quando você liga a função que precisa dela: o **Aparelho** de uma rotina, os quilômetros do carro, a noite do Google Health e as medidas do celular. O CorrerIA entra só pela chave da ligação e faz só o que a tela faz.
+Ele não controla nenhuma outra entidade. Só lê outra quando você liga a função que precisa dela: o **Aparelho** de uma rotina, os quilômetros do carro, a noite do Google Health e as medidas do celular. O CorrerIA entra só pela chave da ligação e faz só o que a tela faz.

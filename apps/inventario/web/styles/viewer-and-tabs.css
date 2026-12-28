@@ -78,8 +78,7 @@ dialog.viewer { width: 100vw; height: 100vh; height: 100dvh; background: var(--p
 /* o conteúdo da aba ocupa ao menos a tela: trocar de aba com a página rolada mantém as abas no alto, sem pular */
 .more-panel { min-height: calc(100vh - 120px); min-height: calc(100dvh - 120px); }
 .more-panel > .panel:first-child, .mscreen > .panel:first-child { margin-top: 22px; }
-/* 1.60.0 (padrão da família, o do GerencIA): cada seção principal num cartão (fundo, borda e cantos arredondados);
-   entre as opções de uma seção, nenhuma linha */
+/* cada seção principal num cartão (fundo, borda e cantos arredondados); entre as opções de uma seção, nenhuma linha */
 .more-panel > .panel, .mscreen > .panel, .mscreen .chart-pair > .panel { margin-top: 18px; padding: 20px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
 .more-panel > .panel:first-child, .mscreen > .panel:first-child { margin-top: 22px; }
 @media (max-width: 380px) { .more-panel > .panel, .mscreen > .panel, .mscreen .chart-pair > .panel { padding: 18px 14px; } }

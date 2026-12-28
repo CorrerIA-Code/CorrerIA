@@ -28,7 +28,7 @@ export function telaMais() {
       <p class="mais-ver"><b>Correr<span class="ia">IA</span></b><small>v${esc((S.e && S.e.versao) || '')} · Pergunte e peça a qualquer app, na Conversa ou no WhatsApp.</small></p>`;  // O nome, a versão e o que o app é
 }
 
-/* ---------- 1.107.0: Relatório das rondas (tela + Baixar PDF) */
+/* ---------- Relatório das rondas (tela + Baixar PDF) */
 /* Os nomes da família, na ordem dela, em botões, e no fim o Outro, com o De e o Até (S.rel.de e S.rel.ate, AAAA-MM-DD; o S.rel.cal é o mês aberto de
    um dos dois: {lado, mes, meses}) */
 export const REL_PERIODOS = [['7d', 'Últimos 7 dias'], ['mes', 'Este mês'], ['mes-passado', 'Mês passado'], ['30d', 'Últimos 30 dias'], ['90d', 'Últimos 3 meses'], ['tudo', 'Tudo']];

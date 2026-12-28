@@ -5,7 +5,7 @@ import { S, dataCurta } from "../core/state.js";
 import { $, esc, ic, int } from "../helpers/format.js";
 import { irNoHA } from "../shared/go-to-panel.js";
 
-// -- Anotações no MemorIA: os blocos do MemorIA ligados ao item (MemorIA 1.86.0, Usar equipamentos), com a última folha de cada um; o toque abre o
+// -- Anotações no MemorIA: os blocos do MemorIA ligados ao item (MemorIA, Usar equipamentos), com a última folha de cada um; o toque abre o
 // bloco no MemorIA (o painel dele, pelo Home Assistant em volta).
 const ANOTA = { id: null, st: null }; // st: {lista} | {erro} | null (carregando)
 const PAPEIS = ["pautado", "quadriculado", "pontilhado", "liso"];

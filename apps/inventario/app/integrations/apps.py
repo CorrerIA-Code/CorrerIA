@@ -50,7 +50,7 @@ NOVOS = (("item", "Item", "package", lambda: enabled.itens_enabled()),
          # O Amar e o Odiar marca ou produto, com a condição da tela Amados e odiados (os consumíveis ligados); Item amado e Item odiado: um só, a
          # janela escolhe Amei ou Odiei
          ("gosto", "Gostos", "heart", lambda: enabled.consumiveis_enabled()),
-         # 1.196.0 / 1.197.0: Nota / Cupom fiscal (NF-e / NFC-e) movido do CorrerIA para o InventarIA
+         # Nota / Cupom fiscal (NF-e / NFC-e) movido do CorrerIA para o InventarIA
          ("cupom", "Nota fiscal", "receipt", lambda: enabled.itens_enabled() or enabled.consumiveis_enabled()))
 # O Novo app dos apps do computador saiu do menu (era da 1.176.0); pelo chat, a ferramenta continua
 

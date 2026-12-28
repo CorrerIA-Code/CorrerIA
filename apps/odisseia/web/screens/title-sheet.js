@@ -129,10 +129,10 @@ export function folhaTitulo(t) {
   const h = `<div class="topo-tit">${capa(t, true)}<div class="info">${t.original && t.original !== t.nome ? `<span class="orig">${esc(t.original)}</span>` : ''}<span class="meta">${selo(t)}${esc(info)}</span>${t.idade === '' ? '<span class="meta">Sem idade indicada no Brasil</span>' : ''}${saiTxt(t, true)}
       ${t.generos.length ? `<span class="gens">${t.generos.map(g => `<span class="tag">${esc(g)}</span>`).join('')}</span>` : ''}${lado && t.sinopse ? `<p class="sinopse">${esc(t.sinopse)}</p>` : ''}${lado ? botaoTrailer(t) : ''}</div></div>${lado ? '' : botaoTrailer(t)}`;
   const C = {};  // os campos, pelo nome
-  // Num livro, Quero ler, Lendo e Lido. Sem guardar o que foi concluído, nada de Visto, Jogado ou Lido; o título só está na lista. O que anda
-  // continua: a série pelo Parou em; o livro pelo Andamento (Quero ler ou Lendo, que põe a página e leva ao Lendo do Agora). No filme e no jogo só
-  // sobraria o Quero: a seção sai. Terminou: a lixeira tira da lista 0.54.0: num jogo, Quero jogar, Jogando e Jogado (sem guardar o que foi
-  // concluído, o Andamento: Quero jogar e Jogando)
+  // Num livro, Quero ler, Lendo e Lido. Sem guardar o que foi concluído, nada de Visto, Jogado ou Lido; o título só está na lista. O que
+  // anda continua: a série pelo Parou em; o livro pelo Andamento (Quero ler ou Lendo, que põe a página e leva ao Lendo do Agora). No filme
+  // e no jogo só sobraria o Quero: a seção sai. Terminou: a lixeira tira da lista. Num jogo, Quero jogar, Jogando e Jogado (sem guardar o
+  // que foi concluído, o Andamento: Quero jogar e Jogando)
   C.sit = campoSituacao(t);
   if (t.situacao === 'visto') C.visto = campoVisto(t.tipo, t.visto_em);
   if (lv && t.situacao === 'quero') C.anda = campoPagina(t);

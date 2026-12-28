@@ -227,7 +227,7 @@ export function viewCharts() {
     ${cartoesGraficos(C, nomes)}
     </div>`;
 }
-// IN-S02: os itens com medidor, do que mais gasta de luz para o que menos (um medidor novo, sem o mês, espera)
+// os itens com medidor, do que mais gasta de luz para o que menos (um medidor novo, sem o mês, espera)
 function cardLuz() {
   const gs = luzOn() && S.luz ? S.luz.gastos.filter((g) => g.kwh != null && D.itemById.has(g.id)) : [];
   if (!gs.length) return "";
@@ -264,8 +264,8 @@ const GRAF_CARTOES = [["kpis", "gauge", "Resumo"], ["acaba", "hourglass", "O que
   ["time", "history", "Patrimônio mês a mês"], ["valor", "wallet", "Onde está o valor"],
   ["cotas", "gauge", "Cotas das integrações"], ["uso_ia", "spark", "Uso da IA"]];
 export const GRAF_IDS = GRAF_CARTOES.map((x) => x[0]);
-// Os cartões do Agora que mudam de ordem (o alto, com o Procurar e o Resumo, fica em cima); AGORA_VISTOS: os que a tela tem agora, escondidos também
-// (as linhas da janela) 1.215.0: primeiro os três que pedem ação (AGORA_ACAO); IN-R01: depois deles, as Garantias vencendo (só informam)
+// Os cartões do Agora que mudam de ordem (o alto, com o Procurar e o Resumo, fica em cima); AGORA_VISTOS: os que a tela tem agora,
+// escondidos também (as linhas da janela). Primeiro os três que pedem ação (AGORA_ACAO); Depois deles, as Garantias vencendo (só informam)
 export const AGORA_CARTOES = [["cons", "drop", "Consumíveis acabando"], ["pilhas", "battery", "Pilhas fracas"], ["notas", "receipt", "Pendentes de lançamento"], ["novas", "spark", "Novidades para ler"], ["bilhetes", "seguro", "Bilhetes para emitir"],
   ["devolver", "package", "Dá para devolver"], ["garantias", "calendar", "Garantias vencendo"], ["comodos", "rooms", "Cômodos"], ["bens", "home", "Bens"], ["recentes", "clock", "Últimos cadastros"]];
 export const AGORA_IDS = AGORA_CARTOES.map((x) => x[0]);

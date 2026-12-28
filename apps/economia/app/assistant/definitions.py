@@ -56,7 +56,7 @@ FERRAMENTAS_CORRERIA = [
                   "média, o menor e o maior, para saber se a promoção é de verdade, e de quanto em quanto tempo ele costuma baixar. Sem produto, os itens da lista com o preço de "
                   "hoje contra a média deles, o que mais caiu primeiro.",
      "entrada": schema._obj({"produto": {"type": "string", "description": "O item da lista (o nome ou parte dele). Vazio: todos os da lista."}})},
-    # 1.113.0 (privacidade): o endereço da casa nunca sai por uma ferramenta; sem cep, a ferramenta pede o CEP
+    # o endereço da casa nunca sai por uma ferramenta; sem cep, a ferramenta pede o CEP
     {"nome": "preco_bom", "titulo": "Esse preço está bom?", "grava": False, "apaga": False,
      "descricao": "Se um preço está bom, normal ou caro: primeiro pelo que o EconomIA já viu desse produto (a mediana dos últimos "
                   "6 meses), depois pela faixa de preço no Brasil, pela busca do Google (guardada 7 dias). Responde o veredito, uma "

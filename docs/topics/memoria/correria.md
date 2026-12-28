@@ -1,6 +1,6 @@
 **O que dá para pedir**:
 
-- O resumo: os blocos, de quem é cada um, as últimas folhas e o bloco do momento de quem pergunta. E **o que abre sozinho hoje** na casa toda.
+- O resumo: os blocos, de quem é cada um, as últimas folhas e o bloco do momento de quem pergunta. E **o que abre sozinho hoje** para todos.
 - Buscar nas folhas, com uma ou mais palavras, também num bloco, numa categoria ou num período, e ler um bloco ou uma folha.
 - Criar uma folha, acrescentar no fim, editar (o texto inteiro, um trecho, os horários ou mover para outro bloco), adicionar um link e apagar.
 - Criar, ajustar e apagar blocos e categorias, e mudar de uma vez a categoria e de quem é de vários blocos.

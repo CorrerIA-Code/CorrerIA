@@ -10,6 +10,6 @@
 - **Por tipo**, **Episódios por mês** e **Páginas lidas por mês**, com o último mês fechado contra o de antes.
 - Os **Gêneros** de cada tipo e **quem vê** mais, joga mais e lê mais.
 
-**Mais › Relatório** traz os mesmos gráficos e, só nele, onde a casa assiste ou joga e as **Categorias**. O **Mostrar itens**, no Filtros, lista os títulos de cada tipo. O **Baixar PDF** sai igual à tela.
+**Mais › Relatório** traz os mesmos gráficos e, só nele, onde se assiste ou joga e as **Categorias**. O **Mostrar itens**, no Filtros, lista os títulos de cada tipo. O **Baixar PDF** sai igual à tela.
 
 O app guarda por 400 dias os episódios marcados e as páginas lidas de cada dia. Voltar um episódio, o **Já vi** de uma série pela metade e o **Lido** não contam.

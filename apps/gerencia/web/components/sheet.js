@@ -70,8 +70,8 @@ export function abrirFolha(montar, aoFechar, sobre) {
   requestAnimationFrame(() => { $('.veu', root).classList.add('on'); $('.folha', root).classList.add('on'); });
   marcarHist(FOLHA.h);
 }
-// 1.71.0 (padrão da família): o título de toda janela com o ícone, como as seções. A janela pode dizer o seu (icone);
-// senão, vem das palavras do título (a primeira regra que bate)
+// o título de toda janela com o ícone, como as seções. A janela pode dizer o seu (icone); senão, vem das palavras do título (a primeira
+// regra que bate)
 const ICONE_FOLHA = [[/^Apagar/, 'trash'], [/^Restaurar|^Versões/, 'archive-restore'], [/^Importar/, 'upload'], [/Falar/, 'mic'],
   [/^Conversa$/, 'chat'], [/^Colar/, 'clipboard-paste'], [/^Escolher fotos|^Imagem/, 'image'], [/IA|^Lendo/, 'ia'],
   [/^Confirmar/, 'check'], [/fatura|^Pagar/, 'card'], [/saldo/i, 'wallet'], [/categoria/, 'tag'], [/banco/i, 'bank'],

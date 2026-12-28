@@ -88,7 +88,7 @@ def conversar(corpo, usuario):
     with requests.CONVERSA_TRAVA:
         historico = ler_conversa()["mensagens"] + [eu_msg]
         vez = requests.CONVERSA_VEZ["n"]
-    # a revisão: a IA responde fora da trava (leva minutos); antes, a Nova conversa, o Sim e o Não e o Apagar tudo esperavam
+    # a IA responde fora da trava (leva minutos); antes, a Nova conversa, o Sim e o Não e o Apagar tudo esperavam
     try:
         r = requests.agente(pid).responder(historico[-20:], {"id": pid, "nome": nome}, datetime.now(), fotos or None)
         ia_msg, pend = {"papel": "ia", "texto": r["resposta"], "em": settings.agora_iso(), **({"sim": True} if r["pendente"] else {}),

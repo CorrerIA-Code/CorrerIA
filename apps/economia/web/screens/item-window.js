@@ -13,12 +13,11 @@ import { setADD_OUTRO } from "./restock-form.js";
 import { dicaGosto, lerGostosPg } from "./review.js";
 import { NOVA_FOTO, pintaNovaFoto, setNOVA_FOTO } from "./settings-extras.js";
 
-/* ----- 1.79.0: o Adicionar do CorrerIA (?novo=<tipo>&janela=1). A janela de cadastro sozinha (a página é a janela) e os
-   avisos à página em volta, só para o window.parent e com a origem desta: {novo: 'pronto', tipo} quando a janela está
-   desenhada, {novo: 'salvo', tipo, nome} depois de gravar e {novo: 'fechou', tipo} quando fecha sem salvar (um tipo que
-   o app não tem: {novo: 'fechou', tipo, erro: 'tipo'}). A ordem {novo: 'fechar'} da página em volta é o X (com a pergunta
-   já aberta, fecha sem salvar, como o Voltar). Cada tipo abre a janela e devolve a função que diz o que entrou desde
-   então (os nomes). ----- */
+/* ----- o Adicionar do CorrerIA (?novo=<tipo>&janela=1). A janela de cadastro sozinha (a página é a janela) e os avisos à página em
+   volta, só para o window.parent e com a origem desta: {novo: 'pronto', tipo} quando a janela está desenhada, {novo: 'salvo', tipo,
+   nome} depois de gravar e {novo: 'fechou', tipo} quando fecha sem salvar (um tipo que o app não tem: {novo: 'fechou', tipo, erro:
+   'tipo'}). A ordem {novo: 'fechar'} da página em volta é o X (com a pergunta já aberta, fecha sem salvar, como o Voltar). Cada tipo
+   abre a janela e devolve a função que diz o que entrou desde então (os nomes). ----- */
 export var ADD_LISTA = null, ADD_FALA = false;
 export function setADD_LISTA(v) { return (ADD_LISTA = v); }
 export function setADD_FALA(v) { return (ADD_FALA = v); }

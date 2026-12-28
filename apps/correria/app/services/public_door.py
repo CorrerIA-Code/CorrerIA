@@ -101,9 +101,9 @@ def certificado_confere(endereco, nome):
 
 
 class ComTeto(ThreadingHTTPServer):
-    """1.205.0 (a análise de segurança): a porta que a internet alcança atende até TETO ligações ao mesmo tempo, e DO_LUGAR de um
-    mesmo endereço de fora. A que passa disso fecha na hora: antes, quem abrisse milhares de ligações devagar parava o app inteiro,
-    também a tela. Um endereço da rede de casa (o túnel, o roteador que não diz quem chamou) só conta no total."""
+    """A porta que a internet alcança atende até TETO ligações ao mesmo tempo, e DO_LUGAR de um mesmo endereço de fora; a que passa disso
+    fecha na hora. Sem isso, quem abrisse milhares de ligações devagar pararia o app inteiro. Um endereço da rede de casa (o túnel, o
+    roteador que não diz quem chamou) só conta no total."""
     daemon_threads = True
     request_queue_size = 128
     TETO, DO_LUGAR = 200, 40

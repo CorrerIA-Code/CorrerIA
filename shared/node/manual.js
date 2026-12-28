@@ -86,7 +86,7 @@ export function separar(texto) {
       codigo = !codigo;
       continue;
     }
-    if (codigo) continue;
+    if (codigo || linha.startsWith("<p ")) continue; // as capturas são para quem lê na tela
     const h = /^(#{1,4})\s+(.*)/.exec(linha);
     if (h) {
       fecha();

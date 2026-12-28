@@ -75,9 +75,9 @@ def ai_entities():
             sorted(agents, key=lambda e: e["name"].lower()))
 
 
-# Com a opção CorrerIA ligada e o share/correria/central.json de lá, o Claude e o Gemini do CorrerIA entram nas caixas Para conversar e Para ler
-# fotos e PDFs; as chaves ficam só lá (central_ia.py, igual nos apps em Python). Na de pesquisar também, quando o CorrerIA pesquisa (o
-# gerar.pesquisar do central.json, CorrerIA 1.138.0: o pedido vai com o pesquisar); com o CorrerIA antigo, a de pesquisar não (o SEM_BUSCA_CENTRAL).
+# Com a opção CorrerIA ligada e o share/correria/central.json de lá, o Claude e o Gemini do CorrerIA entram nas caixas Para conversar e Para
+# ler fotos e PDFs; as chaves ficam só lá (central_ia.py, igual nos apps em Python). Na de pesquisar também, quando o CorrerIA pesquisa (o
+# gerar.pesquisar do central.json, CorrerIA: o pedido vai com o pesquisar); com o CorrerIA antigo, a de pesquisar não (o SEM_BUSCA_CENTRAL).
 SEM_BUSCA_CENTRAL = ("Para o {nome} pesquisar na internet, atualize o CorrerIA. Ou escolha a IA Para pesquisar na internet em "
                      "Mais › Configurações › Integrações.")
 # o status de cada erro da central (o texto é o do central_ia, o mesmo dos apps em Node)

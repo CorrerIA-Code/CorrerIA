@@ -13,8 +13,8 @@ from board import house
 from board import energy
 
 
-# -- 1.47.0: o Quadro da Tela cheia. Os estados do Home Assistant ficam guardados 10 s e as áreas, 5 minutos (o painel pede a cada
-# 20 s). No computador, sem o Home Assistant, sensores de exemplo (inventados).
+# -- o Quadro da Tela cheia. Os estados do Home Assistant ficam guardados 10 s e as áreas, 5 minutos (o painel pede a cada 20 s). No
+# computador, sem o Home Assistant, sensores de exemplo (inventados).
 QUADRO_EXEMPLO = [
     {"entity_id": "sensor.geladeira_potencia", "state": "92", "attributes": {"friendly_name": "Geladeira", "device_class": "power", "unit_of_measurement": "W"}},
     {"entity_id": "sensor.chuveiro_potencia", "state": "1.2", "attributes": {"friendly_name": "Chuveiro", "device_class": "power", "unit_of_measurement": "kW"}},

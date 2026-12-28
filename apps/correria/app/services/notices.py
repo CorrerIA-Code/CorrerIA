@@ -88,8 +88,8 @@ def pessoas_com_celular(forcar=False):
 
 
 def mandar_aviso(alvos, titulo, mensagem, tag, grupo="correria-rondas", canal="Rondas", abrir="", tela=""):
-    """Manda para estes celulares; devolve quantos o Home Assistant aceitou. O toque abre o app (/app/<slug>) ou, com abrir, uma tela dele (o caminho
-    que o app.js lê, como o /rondas). tela: uma tela do Home Assistant."""
+    """Manda para estes celulares; devolve quantos o Home Assistant aceitou. O toque abre o app (/app/<slug>) ou, com abrir, uma tela dele
+    (como /rondas); tela: uma tela do Home Assistant."""
     n, url = 0, state.atalho()
     for alvo in alvos:
         try:
@@ -101,9 +101,9 @@ def mandar_aviso(alvos, titulo, mensagem, tag, grupo="correria-rondas", canal="R
     return n
 
 
-# O Resumo do dia e o da semana. No horário escolhido, a IA lê os apps pelas ferramentas (só as de leitura contam: uma mudança proposta joga o resumo
-# fora) e o texto vai para os celulares de quem recebe (o aviso do app Home Assistant; pelo WhatsApp não, pela regra das 24 horas da Meta) e para a
-# Conversa da tela de cada um, inteiro. Um resumo para a casa: uma chamada à IA por dia (e mais uma aos domingos).
+# O Resumo do dia e o da semana. No horário escolhido, a IA lê os apps só com as ferramentas de leitura (uma mudança proposta joga o resumo
+# fora), e o texto vai para os celulares de quem recebe e, inteiro, para a Conversa de cada um. Pelo WhatsApp não vai: a regra das 24 horas
+# da Meta. É um resumo para a casa toda: uma chamada à IA por dia, e mais uma aos domingos.
 RESUMOS_ARQ = os.path.join(settings.DATA_DIR, "resumos.json")
 _SO_LER = ("Só leia: não proponha mudança nenhuma e não faça pergunta. Pule o assunto sem nada e o app que não respondeu, sem dizer que pulou. "
            "Sem saudação. Uma linha curta por assunto, começando pelo que pede uma ação.")
@@ -130,8 +130,7 @@ def _meu_celular(usuario):
 
 
 TITULOS_RESUMO = {"dia": "☀️ Resumo do dia", "semana": "🗓️ Resumo da semana"}
-# O aviso do dia que falhou na hora (a IA ou o Home Assistant fora do ar) vai de novo a cada 10 minutos, por até 2 horas; antes, uma falha no minuto
-# do aviso deixava o dia sem ele
+# O aviso do dia que falhou na hora (a IA ou o Home Assistant fora do ar) vai de novo a cada 10 minutos, por até 2 horas
 DE_NOVO_CADA, DE_NOVO_ATE = 600, 7200
 
 
@@ -167,8 +166,8 @@ def gerar_resumo(tipo):
 
 
 def entregar_resumo(tipo, texto, gente, foram=None):
-    """O resumo na Conversa da tela de cada pessoa (a que está aberta) e nos celulares dela; quantos avisos saíram. foram: quem já recebeu numa
-    tentativa de antes (a pessoa, na Conversa, e cada celular); quem recebe agora entra nela."""
+    """O resumo na Conversa de cada pessoa e nos celulares dela; quantos avisos saíram. foram: quem já recebeu numa tentativa anterior (a
+    pessoa, na Conversa, e cada celular); quem recebe agora entra nela."""
     foram, n = [] if foram is None else foram, 0
     for p in gente:
         if p.get("usuario") and f"{tipo} {p['id']}" not in foram:
@@ -186,9 +185,9 @@ def entregar_resumo(tipo, texto, gente, foram=None):
 
 
 def avisar_resumo(agora=None):
-    """Uma vez por dia, a partir do horário escolhido: o Resumo do dia (ligado) e, aos domingos, o da semana (ligado), para quem recebe. Devolve
-    quantos avisos saíram (None: desligado, não era a hora ou já foi hoje). O dia só fica feito depois de mandar; na falha, tenta de novo
-    (DE_NOVO_CADA), com o texto que a IA já escreveu e só para quem não recebeu."""
+    """Uma vez por dia, a partir do horário escolhido: o Resumo do dia e, aos domingos, o da semana. Devolve quantos avisos saíram (None:
+    desligado, não era a hora ou já foi hoje). O dia só fica feito depois de mandar; na falha, tenta de novo com o texto que a IA já
+    escreveu e só para quem não recebeu."""
     c = config.ler_config()
     agora = agora or datetime.now()
     hoje = agora.strftime("%Y-%m-%d")
@@ -249,8 +248,8 @@ TODOS_RE = re.compile(r"^(todos|todas|todo mundo|a casa toda|a casa|geral)$")
 
 
 def mandar_recado(para, mensagem, pessoa=None):
-    """Casa_avisar: um recado para os celulares de uma pessoa da casa (ou de todos, menos de quem manda), pelo aviso do
-    app Home Assistant. casa.ErroCasa diz o que vale (a pessoa que não existe, sem celular)."""
+    """A casa_avisar: um recado para os celulares de uma pessoa da casa (ou de todos, menos de quem manda). casa.ErroCasa diz o que não vale
+    (a pessoa que não existe, sem celular)."""
     try:
         gente = pessoas_com_celular()
     except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:

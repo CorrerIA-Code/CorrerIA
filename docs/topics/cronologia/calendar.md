@@ -1,5 +1,7 @@
 ## Calendário
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/mes.png" width="260" alt="O mês"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/3dias.png" width="260" alt="Os 3 dias"></p>
+
 - **Mês**: pontinhos na cor de cada calendário. Arraste para os lados para trocar. A lista do dia escolhido tem o **Procurar** em cima, pelo título, o local, quem faz e a lista do ResolvIA.
 - **Semana**, **3 dias** e **Dia**: com as horas do dia. No Dia, toque num horário vazio para criar um evento ali.
 - **Lista**: os próximos 30 dias, com busca dos últimos 14 dias aos próximos 90.

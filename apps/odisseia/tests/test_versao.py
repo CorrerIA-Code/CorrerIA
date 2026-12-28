@@ -2,6 +2,7 @@
 import os
 import re
 import unittest
+from pathlib import Path
 
 try:
     import yaml  # o GitHub instala; no computador, sem ele, fica só a conferência de cada linha
@@ -13,10 +14,10 @@ from tests.apoio import RAIZ, S
 
 class TestVersao(unittest.TestCase):
     def test_versao_num_lugar_so(self):
-        cfg = open(os.path.join(RAIZ, "config.yaml"), encoding="utf-8").read()
+        cfg = Path(os.path.join(RAIZ, "config.yaml")).read_text(encoding="utf-8")
         v = re.search(r'^version: "([\d.]+)"$', cfg, re.M).group(1)
         self.assertEqual(S.VERSAO, v)
-        log = open(os.path.join(RAIZ, "CHANGELOG.md"), encoding="utf-8").read()
+        log = Path(os.path.join(RAIZ, "CHANGELOG.md")).read_text(encoding="utf-8")
         self.assertTrue(log.startswith(f"# Mudanças\n\n## {v}\n"), "o CHANGELOG começa pela versão do config.yaml")
 
     def test_o_link_abre_a_pasta_do_app(self):
@@ -33,7 +34,7 @@ class TestVersao(unittest.TestCase):
         """Um «: » solto na descrição quebrava o YAML e o Home Assistant pulava o app. Cada valor sem aspas não pode ter «: » nem « #»; com o PyYAML,
         o arquivo todo."""
         for arq in (os.path.join(RAIZ, "config.yaml"), os.path.join(RAIZ, "repository.yaml")):
-            texto = open(arq, encoding="utf-8").read()
+            texto = Path(arq).read_text(encoding="utf-8")
             for n, linha in enumerate(texto.splitlines(), 1):
                 m = re.match(r"^\s*[A-Za-z_]+:\s+(.+)$", linha)
                 if m and not m.group(1).startswith(('"', "'")):

@@ -135,8 +135,7 @@ def _sincronizar_lista():
                     avisar += [estado["de_la"][k]["con"]] if estado["de_la"][k].get("con") else []
                 estado["comprado"][k] = hoje
             if situacao == "needs_action" and antes == "completed" and k in idx:
-                # Reaberto lá (um toque errado, ou é para comprar outra vez): volta a faltar aqui. Antes, no mesmo dia, o app concluía o item de novo
-                # lá no minuto seguinte
+                # Reaberto lá (um toque errado, ou é para comprar outra vez): volta a faltar aqui.
                 de_la, rep, con = _reabriu_la(cfg, estado, k, hoje)
                 dia = hoje if de_la else None
                 if dia:

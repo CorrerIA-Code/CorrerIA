@@ -117,7 +117,7 @@ document.addEventListener('click', async ev => {
       if (S.qd.modo === 'escolher' && !S.qd.sensores.length) S.qd.sensores = (S.qdAuto || []).map(s => ({ id: s.id, rotulo: s.nome, valor: s.valor, area: s.area }));
       render();
     }
-  } else if (a === 'gr-ordem-abrir' || a === 'rel-ordem-abrir') {  // 1.166.0: a do Relatório
+  } else if (a === 'gr-ordem-abrir' || a === 'rel-ordem-abrir') {  // a do Relatório
     S.janela = a.replace('-abrir', ''); S.confirma = '';
     render();
   } else if (a === 'gr-mostrar' || a === 'rel-mostrar') {

@@ -1,6 +1,6 @@
 ### Importar o que já vi
 
-Em **Configurações › Dados**: o que a casa viu nos streamings, com o dia. Precisa da chave do TMDB e do **Guardar o que foi concluído** ligado.
+Em **Configurações › Dados**: o que você já viu nos streamings, com o dia. Precisa da chave do TMDB e do **Guardar o que foi concluído** ligado.
 
 - **Netflix**: em [netflix.com/settings/viewed](https://www.netflix.com/settings/viewed), no perfil certo, toque em **Baixar tudo**. É um arquivo por perfil.
 - **Prime Video**: na hora, com o [exportador da comunidade](https://github.com/caret-collective/watch-history-exporter-for-amazon-prime-video) (CSV ou JSON), que não é da Amazon. Ou pedindo à Amazon, em **Conta > Dados e privacidade > Solicitar meus dados**: o .zip chega em 1 a 3 dias. Dá também para copiar a página do [Histórico de exibição](https://www.primevideo.com/settings/watch-history) e colar na janela.

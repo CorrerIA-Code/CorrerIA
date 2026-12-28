@@ -26,7 +26,7 @@ body.com-janela { overflow: hidden; }
    Abrir tudo subiam com o conteúdo) */
 .jn-cab { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 10px; margin: 0 -16px 16px; padding: 14px 12px 12px 16px;
   background: var(--bg); border-bottom: 1px solid var(--line); }
-.jn-cab h2 { flex: 1; min-width: 0; margin: 0; font: 600 22px/1.15 var(--font-d); overflow-wrap: anywhere; }  /* O nome longo de um quadro ou de uma ronda quebra a linha (saía com «…») */
+.jn-cab h2 { flex: 1; min-width: 0; margin: 0; font: 600 22px/1.15 var(--font-d); overflow-wrap: anywhere; }  /* O nome longo de um quadro ou de uma ronda quebra a linha */
 .jn-cab .rot-ic { width: 32px; height: 32px; border-radius: 9px; }
 .jn-cab .rot-ic .ic { width: 18px; height: 18px; }
 /* o Abrir tudo e o Fechar tudo no cabeçalho da janela, antes do X, sem a linha fina; no celular, só o ícone */
@@ -41,9 +41,8 @@ body.com-janela { overflow: hidden; }
      ficam com os 640 */
   .janela.larga { max-width: min(1280px, calc(100vw - var(--side-w, 0px) - 48px)); }
 }
-/* O Adicionar pelo CorrerIA (no computador, o + e o nome; no celular e na coluna da Tela cheia, só o +); o menu (#nv-menu) com os apps, e ao lado de
-   cada um (no celular, embaixo) o que dá para criar nele; a janela do app (#nv-janela) é um quadro grande no meio (no celular, a tela toda) com a
-   página do próprio app, que é a janela. O botão é como os outros do alto, na cor do app, sem o laranja */
+/* O Adicionar: o botão (no celular e na coluna da Tela cheia, só o +), o menu (#nv-menu) com os apps e, ao lado (no celular, embaixo), o
+   que dá para criar em cada um; e a janela do app (#nv-janela), um quadro com a página do próprio app */
 /* No computador (fora da Tela cheia), os botões do alto com 50 px, a altura dos botões da família; sem o nome, o círculo também com 50 */
 @media (min-width: 1000px) { body:not(.cheia) .cab-bts .bt-icone { height: 50px; min-width: 50px; } }
 .nv-fundo { position: fixed; inset: 0; z-index: 60; }
@@ -174,7 +173,7 @@ ul.en-leg li.outros .en-n { color: var(--text-2); }
 }
 .qd-outro { margin-top: 8px; }
 
-/* PADROES.md, «Apagar sempre em vermelho»: o Apagar de uma frase da Memória da IA */
+/* o Apagar de uma frase da Memória da IA */
 .bt-icone[data-a="lembrar-apagar"] { background: transparent; border: 1.5px solid color-mix(in srgb, var(--danger) 55%, transparent); color: var(--danger); }
 
 /* O campo sempre no alto da lista, com a lupa dentro e o X que limpa; o que não casa some */
@@ -187,7 +186,7 @@ ul.en-leg li.outros .en-n { color: var(--text-2); }
 .conv-pag .busca-rapida { margin: 0 0 4px; }
 .conv-abrir .conv-trecho { display: block; font-style: normal; color: var(--text-2); font-size: 14px; margin-top: 3px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 [data-bq][hidden], [data-bq-grupo][hidden], [data-bq-vazio][hidden], .rd-app[hidden], section.card[hidden] { display: none !important; }
-/* 1.158.0 (igual nos 8 apps): a busca que não acha nada: a frase e, embaixo, o Limpar */
+/* a busca que não acha nada: a frase e, embaixo, o Limpar */
 .bq-vazio { margin: 0 0 18px; }
 #conv-corpo .bq-vazio { margin-top: 18px; }
 .bq-vazio .lead { margin: 0 0 12px; }
@@ -207,10 +206,9 @@ ul.en-leg li.outros .en-n { color: var(--text-2); }
 .sub-box.rd-lista .btn.rd-pronta:not([hidden]) ~ .btn.rd-pronta:not([hidden]) { border-top: 1px solid var(--line); }  /* a linha entre as que aparecem */
 .sub-box.rd-lista .btn.rd-pronta .ic-s { color: var(--accent-text); }
 .sub-box.rd-lista .btn.rd-pronta.na-ronda .ic-s { color: #2e9e5b; }  /* A que já está na ronda, com o ✓ */
-/* Na janela larga, as etapas prontas de cada app em duas colunas, da esquerda para a direita; a linha fina em pé no meio, de cima até o fim (o fundo
-   do quadro), e a deitada entre uma linha e outra (a de cima de cada etapa; a da primeira linha fica fora do quadro, pelo -1px, e o quadro a corta).
-   Sem o vão entre as colunas; o respiro do meio vai para dentro de cada etapa (a da esquerda à direita, a da direita à esquerda, contando só as que
-   aparecem na busca), e a deitada chega até a em pé */
+/* Na janela larga, as etapas prontas de cada app em duas colunas, com a linha fina em pé no meio (o fundo do quadro) e a deitada entre
+   uma linha e outra (a de cima de cada etapa; a da primeira fica fora do quadro, pelo -1px). Sem vão entre as colunas: o respiro do meio
+   vai para dentro de cada etapa, contando só as que aparecem na busca, e a deitada chega até a em pé */
 @media (min-width: 1000px) {
   #janela .janela.larga .sub-box.rd-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0; padding: 0 14px; overflow: hidden;
     background-image: linear-gradient(var(--line), var(--line)); background-size: 1px 100%; background-position: center; background-repeat: no-repeat; }
@@ -248,8 +246,7 @@ ul.en-leg li.outros .en-n { color: var(--text-2); }
   body.lado .ch-ronda-esc.tela > .ch-ronda-op.com-onde { grid-column: 1 / -1; }
   body.lado .ronda-cols .dados-acoes.dois { grid-template-columns: 1fr 1fr; justify-content: stretch; }
   body.lado .ronda-cols .ronda-card .acoes .btn { width: 100%; }
-  /* O cartão mais baixo da linha só estica a borda; o Editar, o Começar e o aviso (e, na escolha, o Começar ou os cômodos) ficam logo depois do
-     texto. Saíram as âncoras da 1.64.0 e da 1.69.2. */
+  /* O cartão mais baixo da linha só estica a borda; o Editar, o Começar e o aviso ficam logo depois do texto */
   /* o Verificar de novo e o Conferir com a Meta (o padrão do Adicionar na memória): numa linha embaixo, à direita, 280 px */
   #ia .btn.larga, #falar .btn.larga, #whatsapp .btn.larga { display: flex; width: 280px; margin-left: auto; }
 }
@@ -258,8 +255,8 @@ ul.en-leg li.outros .en-n { color: var(--text-2); }
 .janela:focus { outline: none; }
 .janela button:focus-visible, .janela [role="radio"]:focus-visible, #app button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
-/* PADROES.md: o Abrir tudo e o Fechar tudo (o dobrartudo.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
-/* PADROES.md: sem a busca ao lado, o Abrir tudo e o Fechar tudo no fim de uma linha fina; escondido o botão, a linha some junto */
+/* o Abrir tudo e o Fechar tudo (o dobrartudo.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
+/* sem a busca ao lado, o Abrir tudo e o Fechar tudo no fim de uma linha fina; escondido o botão, a linha some junto */
 .dobrar-linha { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
 .dobrar-linha::before { content: ""; flex: 1; height: 1px; background: var(--line); }
 .dobrar-linha:has(> .dobrar-tudo[hidden]) { display: none; }
@@ -269,7 +266,7 @@ ul.en-leg li.outros .en-n { color: var(--text-2); }
 .busca-linha { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
 .busca-linha > .busca-rapida { flex: 1; min-width: 0; margin: 0; }
 .busca-linha > .dobrar-tudo { flex: none; }
-@media (max-width: 359px) { .busca-linha > .dobrar-tudo { min-width: 24px; justify-content: center; } .busca-linha > .dobrar-tudo .dt-l { display: none; } }  /* O nome não cabia ao lado do «Procurar»; O lugar do ícone já guardado antes de ele chegar (a tela passava 2 px) */
+@media (max-width: 359px) { .busca-linha > .dobrar-tudo { min-width: 24px; justify-content: center; } .busca-linha > .dobrar-tudo .dt-l { display: none; } }  /* O nome não cabe ao lado do «Procurar». O lugar do ícone fica guardado antes de ele chegar */
 .busca-linha .inp { text-overflow: ellipsis; }
 .rot > .dobrar-tudo { flex: none; margin-left: 4px; }
 

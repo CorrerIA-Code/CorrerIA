@@ -29,7 +29,7 @@
 .tam-list b{color:var(--ink);font-weight:600}
 .tam-list .pu{margin-left:auto;color:var(--ink);font-weight:600;white-space:nowrap}
 .confirma{display:flex;flex-direction:column;gap:10px;background:var(--deal-soft);border-radius:10px;padding:12px;font-size:13.5px}
-/* PADROES.md: todo botão que apaga é vermelho, com o contorno e o texto (também na confirmação, onde é o único vermelho) */
+/* todo botão que apaga é vermelho, com o contorno e o texto (também na confirmação, onde é o único vermelho) */
 .btn.perigo,.ghost.big.perigo{background:var(--surface);border-color:color-mix(in srgb,var(--deal) 55%,transparent);color:var(--deal);font-weight:500}
 .link.perigo{color:var(--deal)}
 .link{background:none;border:0;padding:0;color:var(--accent-text);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}

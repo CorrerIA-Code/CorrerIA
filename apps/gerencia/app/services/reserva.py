@@ -2,7 +2,7 @@
 
 O que conta: os seus investimentos com liquidez diária, sem ações, ouro e bens, que podem valer menos no dia de vender. O gasto de um mês é o do meio
 dos últimos 6 meses fechados (um mês com uma compra grande não puxa a conta), sem os aportes, mais a parte por mês do que vence de vez em quando (o
-IPVA, o seguro). A meta, em meses, fica em ajustes.reserva_meta. As mesmas contas do reservaDaCasa do app.js. Só biblioteca padrão do Python."""
+IPVA, o seguro). A meta, em meses, fica em ajustes.reserva_meta. As mesmas contas do reservaDaCasa do investments.js. Só biblioteca padrão do Python."""
 import math
 from datetime import date
 

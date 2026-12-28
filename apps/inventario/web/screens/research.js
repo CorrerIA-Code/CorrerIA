@@ -17,8 +17,8 @@ import { loadRecAll } from "./research-recalls.js";
 import { LPAR } from "./research-reviews.js";
 import { showMoreTab } from "./settings.js";
 
-// -- Pesquisas da IA (antes, Novidades): uma aba para cada coisa que a IA busca na internet, cada uma com o que foi achado e o botão de buscar
-// todos. Com uma aba só, sem a barra.
+// -- Pesquisas da IA: uma aba para cada coisa que a IA busca na internet, cada uma com o que foi achado e o botão de buscar todos. Com uma
+// aba só, sem a barra.
 export let PESQ_TODAS = false;
 export function setPESQ_TODAS(v) { return (PESQ_TODAS = v); }
 export function viewPesq() {
@@ -80,8 +80,8 @@ function pesqNovListas() {
       <div data-slot="news-pc"><p class="sr-only">Carregando…</p><div class="skeleton" aria-busy="true" aria-hidden="true"><div class="skel-bar" style="width:46%"></div><div class="skel-bar" style="width:82%"></div></div></div>
     </section>` : ""}`;
 }
-// Em toda aba das Pesquisas da IA, o mesmo par, do mesmo tamanho: Todos (pesquisa de novo todos) e Os que faltam. Os dois de contorno, na cor normal
-// 1.216.0: antes de começar, o que os dois fazem; o que o Parar guarda só aparece com o lote andando
+// Em toda aba das Pesquisas da IA, o mesmo par, do mesmo tamanho: Todos (pesquisa de novo todos) e Os que faltam. Os dois de contorno, na
+// cor normal. Antes de começar, o que os dois fazem; o que o Parar guarda só aparece com o lote andando
 const loteHtml = (todos, faltam, verbo, ia = true) => `<ul class="opts"><li><div class="ot"><b>${oti("checks")}Vários de uma vez</b><span>${ia ? `A IA ${verbo}` : "Busca"} todos de uma vez, ou só os que faltam.</span></div>
         <div class="oa lote-dois"><button type="button" class="btn" ${todos}>${ic("checks")}Todos</button><button type="button" class="btn" ${faltam}>${ic(ia ? "spark" : "search")}Os que faltam</button></div></li></ul>`;
 // o lote andando, igual nas abas: em que ponto está, a barra, o que o Parar guarda e o Parar
@@ -109,7 +109,7 @@ function pesqNovidades() {
         : `<div class="oa limpar-um"><button type="button" class="btn danger" data-act="news-clear" data-so="">${ic("trash")}Apagar novidades</button></div>`}</li></ul>
     </section>`;
 }
-// Recursos: os eletrônicos (Novidades › Eletrônicos até a 1.106) e Buscar recursos (antes, Conferir novidades › Só eletrônicos)
+// Recursos: os eletrônicos (Novidades › Eletrônicos até a 1.106) e Buscar recursos
 const pesqRecLista = () => `
     <section class="panel" id="p-news-rec">
       <h2>${secIc("sliders")}Eletrônicos</h2>

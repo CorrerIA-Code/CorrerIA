@@ -1,11 +1,11 @@
-"""A busca com fonte, pelo Gemini com a busca do Google, para as respostas de hoje virem com as fontes. A chave do Gemini fica no CorrerIA (a
-central: share/correria/central.json, sem segredo; o pedido vai a ele com a chave do correria.json daqui). Saiu a chave própria (o
-/data/gemini.key e o pedido direto ao Google). com o CorrerIA 1.138.0, o central.json lista em buscar.ia as IAs que buscam (o Claude com a busca
+"""A busca com fonte, pelo Gemini com a busca do Google, para as respostas de hoje virem com as fontes. A chave do Gemini fica no CorrerIA
+(a central: share/correria/central.json, sem segredo; o pedido vai a ele com a chave do correria.json daqui). Saiu a chave própria (o
+/data/gemini.key e o pedido direto ao Google). com o CorrerIA, o central.json lista em buscar.ia as IAs que buscam (o Claude com a busca
 na web, o Gemini com a Busca do Google) e o pedido pode levar "ia"; sem a lista (o CorrerIA antigo), só o Gemini, sem o "ia".
 
-Daqui só saem a marca, o modelo e a categoria do item: nunca o nome, os detalhes, o cômodo, o valor, quem cadastrou, o número de série, o IMEI ou o
-telefone (pergunta recebe só os três; limpo tira o que parece um deles). A resposta fica guardada por marca e modelo 30 dias (o cache em
-/data/busca.json, junto das conferências de recall: as de cada mês e os recalls já vistos, recall_novo)."""
+Daqui só saem a marca, o modelo e a categoria do item: nunca o nome, os detalhes, o cômodo, o valor, quem cadastrou, o número de série, o
+IMEI ou o telefone (pergunta recebe só os três; limpo tira o que parece um deles). A resposta fica guardada por marca e modelo 30 dias (o
+cache em /data/busca.json, junto das conferências de recall: as de cada mês e os recalls já vistos, recall_novo)."""
 from __future__ import annotations
 
 import http.client

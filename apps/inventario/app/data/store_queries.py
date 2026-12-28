@@ -30,8 +30,8 @@ class Consultas:
     def next_seq(self, rid):
         """O próximo número do cômodo. Um número que já foi usado não volta (o ResolvIA liga tarefas pelo id do item)."""
         room = self.room(rid) or {}
-        # a revisão: o maior número de cada código fica também fora do cômodo (lastSeqs), porque o Começar do zero e o
-        # Apagar cômodo levam o cômodo junto; sem isso, a Sala nova recomeçava no sal-001 e herdava as tarefas do de antes
+        # o maior número de cada código fica também fora do cômodo (lastSeqs), porque o Começar do zero e o Apagar cômodo levam o cômodo
+        # junto; sem isso, a Sala nova recomeçava no sal-001 e herdava as tarefas do de antes
         marca = clean.limpa_marcas(self.data.get("lastSeqs")).get(str(room.get("code") or "").upper(), 0)
         return max([i.get("seq") or 0 for i in self.data["items"] if i["room"] == rid] + [text.num_pos(room.get("lastSeq")), marca]) + 1
 

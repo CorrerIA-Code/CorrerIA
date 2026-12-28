@@ -2,11 +2,15 @@
 
 # OdisseIA
 
-Os filmes, as séries, os jogos e os livros da casa: o que cada pessoa quer ver, jogar ou ler, o que já terminou, onde parou, o que vai sair, onde assistir no Brasil e em que plataformas jogar.
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/icon.png" width="96" alt=""></p>
+
+Os filmes, as séries, os jogos e os livros: o que cada pessoa quer ver, jogar ou ler, o que já terminou, onde parou, o que vai sair, onde assistir no Brasil e em que plataformas jogar.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/concluidos.png" width="260" alt="Os Concluídos"></p>
 
 ## Primeiro passo: a chave do TMDB
 
-Na casa nova, o **Agora** mostra **Vamos começar**: conectar as contas, adicionar o primeiro título, ligar os livros ou importar um backup. O cartão some com o primeiro título.
+No começo, o **Agora** mostra **Vamos começar**: conectar as contas, adicionar o primeiro título, ligar os livros ou importar um backup. O cartão some com o primeiro título.
 
 Os filmes, as séries, as capas e onde assistir vêm do [TMDB](https://www.themoviedb.org/), de graça, para uso pessoal:
 
@@ -14,7 +18,7 @@ Os filmes, as séries, as capas e onde assistir vêm do [TMDB](https://www.themo
 2. Em [Configurações > API](https://www.themoviedb.org/settings/api), peça uma chave de **uso pessoal** (Developer).
 3. No OdisseIA, em **Mais › Configurações › Integrações › Filmes e séries (TMDB)**, cole a **Chave da API** ou o **Token de leitura da API** e toque em **Salvar e testar**.
 
-As chaves ficam só no app, e a tela mostra só o fim delas. Elas não vão no Exportar nem no backup. Só quem administra põe, troca e apaga as chaves da casa (TMDB, IGDB, Google Books, Movie of the Night e IsThereAnyDeal); as outras pessoas veem o que está ligado e usam.
+As chaves ficam só no app, e a tela mostra só o fim delas. Elas não vão no Exportar nem no backup. Só quem administra põe, troca e apaga as chaves (TMDB, IGDB, Google Books, Movie of the Night e IsThereAnyDeal); as outras pessoas veem o que está ligado e usam.
 
 ### Os jogos: a conta do IGDB
 
@@ -33,19 +37,21 @@ Em **Configurações › Opções › O que controlar**, ligue as séries, os fi
 
 ### Guardar o que foi concluído
 
-Em **Configurações › Opções › Concluídos** (ligado de início), o que a casa viu, jogou ou leu fica nos **Concluídos**, nos gráficos e no relatório.
+Em **Configurações › Opções › Concluídos** (ligado de início), o que você já viu, jogou ou leu fica nos **Concluídos**, nos gráficos e no relatório.
 
 Desligado, o OdisseIA serve só para o que está acontecendo agora, sem **Visto**, **Jogado** ou **Lido**. Terminou, a lixeira tira da lista; o último episódio de uma série que acabou também tira, com **Desfazer**. O **Concluídos** sai da barra, e os **Gráficos** ficam no lugar dele. O **Já vi** sai do **+**. O que já estava concluído fica guardado e volta ao ligar de novo.
 
 ## Agora
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/agora.png" width="260" alt="O Agora"></p>
 
 O **ingresso** do alto mostra quantos episódios, filmes e jogos saem hoje. Sem nada hoje, mostra o próximo, com o dia; sem nada com data, quantos títulos há na lista. O número em vermelho ao lado do **Agora** é quantos jogos há em **Novidades para ler**.
 
 - **Continuar vendo**: as séries com algum episódio visto, onde parou e quantos já saíram e faltam. O botão com o episódio (**✓ T2 E6**) marca o seguinte como visto, com **Desfazer**.
 - **Continuar lendo**: os livros em **Lendo**, com a página.
 - **Continuar jogando**: os jogos em **Jogando**.
-- **Acompanhando**: os jogos já terminados que a casa segue de olho nas atualizações e nas expansões.
-- **Novidades para ler** (com as Novidades dos jogos ligadas): os jogos com novidade que ninguém da casa leu. A novidade conta como lida quando aparece na tela, em todos os aparelhos.
+- **Acompanhando**: os jogos já terminados que você segue de olho nas atualizações e nas expansões.
+- **Novidades para ler** (com as Novidades dos jogos ligadas): os jogos com novidade que ninguém leu. A novidade conta como lida quando aparece na tela, em todos os aparelhos.
 - **Novos episódios**: as séries com episódio saindo nos próximos 30 dias.
 - **Vão sair**: os filmes em Quero ver e os jogos em Quero jogar que ainda não saíram. A data do filme é a da estreia no Brasil, nos cinemas ou no streaming; sem ela, a principal do TMDB.
 - **Grátis na Epic** e **Em promoção**, com cada um ligado.
@@ -63,12 +69,12 @@ No fim do cartão **Quero ver**, sorteia um filme ou uma série que ninguém com
 
 **Escolher juntos**: cada um diz **Não** ou **Quero ver** no seu celular, e o primeiro título que todos querem aparece em todas as telas.
 
-1. Em **O que ver hoje**, acerte o tempo e a idade e toque em **Escolher juntos**. O botão aparece quando pelo menos duas pessoas da casa têm o seu próprio login no Home Assistant.
+1. Em **O que ver hoje**, acerte o tempo e a idade e toque em **Escolher juntos**. O botão aparece quando pelo menos duas pessoas têm o seu próprio login no Home Assistant.
 2. Em **Com quem**, marque quem vai escolher com você e toque em **Começar**. Quem foi chamado recebe um aviso no celular, e o convite fica no **Agora**.
 3. Passam até 30 títulos do Quero ver, na mesma ordem para todos. **Mudar a última resposta** corrige um toque errado.
 4. O primeiro que todos querem encerra a escolha. **Continuar** tira esse título e segue com os outros.
 
-Se ninguém concordar em nenhum, aparece o mais votado; **Ver o mais votado** mostra antes de todos terminarem. **Sair**, no cartão do Agora, tira só você. A casa faz uma escolha por vez, e ela acaba sozinha depois de 3 horas sem resposta. As respostas não ficam guardadas.
+Se ninguém concordar em nenhum, aparece o mais votado; **Ver o mais votado** mostra antes de todos terminarem. **Sair**, no cartão do Agora, tira só você. Vale uma escolha por vez, e ela acaba sozinha depois de 3 horas sem resposta. As respostas não ficam guardadas.
 
 ### Ordem dos cartões
 
@@ -76,9 +82,11 @@ No fim do Agora, dos Gráficos e do Relatório, **Ordem dos cartões** abre a li
 
 - Um cartão sem nada para mostrar, ou de uma opção desligada, não aparece e guarda o lugar.
 - Cada tela tem a sua ordem: mudar uma não muda a outra.
-- Nos **Gráficos** e no **Relatório**, vale para a casa toda, no celular e no computador. O **Resumo** e o PDF seguem a tela.
+- Nos **Gráficos** e no **Relatório**, vale para todos, no celular e no computador. O **Resumo** e o PDF seguem a tela.
 
 ## Adicionar
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/adicionar.png" width="260" alt="O Adicionar"></p>
 
 No celular, é o **+** no meio da barra; no computador, o botão no alto. Em **Mais › Categorias**, ele cria uma categoria; nas outras telas, abre o Adicionar dos títulos.
 
@@ -105,23 +113,25 @@ As sagas de filmes e as séries de jogos aparecem na busca com a etiqueta **Cole
 
 ## O título
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/titulo.png" width="260" alt="Um título"></p>
+
 Cada campo da ficha fecha pelo título e mostra ao lado o escolhido (**Situação · Quero ver**). O aparelho lembra.
 
 - **Situação**: Quero ver ou Visto. Num jogo, Quero jogar, **Jogando**, **Acompanhando** ou Jogado; num livro, Quero ler, **Lendo** ou Lido. Visto numa série marca até o último episódio que saiu. O aviso tem o **Desfazer**.
 - **Visto em** (**Jogado em**, **Lido em**): o dia. Toque na data para mudar, até hoje. Os Gráficos, o Relatório, o sensor do mês e a ordem dos Concluídos usam esse dia.
 - **Parou em** (séries): a temporada e o último episódio visto. **Vi o T2 E6** marca o seguinte. No último episódio de uma série que acabou, ela vira **Visto** sozinha.
-- **Cada um no seu** (séries, com o **Marcar quem vê** ligado e duas pessoas ou mais em **Quem**; desligado de início): cada pessoa marca onde parou. No começo, todos ficam onde a casa parou. O **Continuar vendo** é o de quem está na tela. Quem não está em **Quem** vê o episódio de quem está mais à frente. A série vira **Visto** quando todos chegam ao fim. Pela Conversa e pelo CorrerIA, diga de quem é: «o Beto viu o próximo de Mar Alto».
-- **Categoria**: uma das categorias da casa, na cor dela. **Nova** cria uma ali mesmo.
-- **Quem**: quem da casa quer ver ou viu; **Todos** marca a casa toda. Liga em **Configurações › Opções › Quem vê** (numa instalação nova, começa desligado). Com o CronologIA, cada pessoa aparece na cor que tem lá.
+- **Cada um no seu** (séries, com o **Marcar quem vê** ligado e duas pessoas ou mais em **Quem**; desligado de início): cada pessoa marca onde parou. No começo, todos ficam onde vocês pararam. O **Continuar vendo** é o de quem está na tela. Quem não está em **Quem** vê o episódio de quem está mais à frente. A série vira **Visto** quando todos chegam ao fim. Pela Conversa e pelo CorrerIA, diga de quem é: «o Beto viu o próximo de Mar Alto».
+- **Categoria**: uma das categorias, na cor dela. **Nova** cria uma ali mesmo.
+- **Quem**: quem quer ver ou viu; **Todos** marca todo mundo. Liga em **Configurações › Opções › Quem vê** (numa instalação nova, começa desligado). Com o CronologIA, cada pessoa aparece na cor que tem lá.
 - **Idade indicada**: a classificação do Brasil, pelo TMDB. Se o cinema e o streaming têm idades diferentes, vale a maior. Sem ela, a ficha diz «Sem idade indicada no Brasil».
 - **Trailer**: abre o vídeo no YouTube, em português quando existe. Título antigo pode vir sem trailer ou só em inglês.
 - **Terminar até**: num livro em Lendo ou numa série em andamento, escolha o dia. A ficha diz quantas páginas ou quantos episódios por dia. **Tirar** desfaz.
 - **No seu ritmo**: com alguns dias marcados, a ficha diz em quantos dias o livro ou a série acaba, pelo último mês. Com o **Cada um no seu** ligado, a frase não aparece.
-- **Onde assistir**: no Brasil, por assinatura, grátis, para alugar ou comprar. Num jogo, **Onde jogar**. Toque no serviço ou na plataforma que a casa usa: o Relatório conta por ela. Sem nenhuma, o título conta em **Sem serviço** ou **Sem plataforma**.
+- **Onde assistir**: no Brasil, por assinatura, grátis, para alugar ou comprar. Num jogo, **Onde jogar**. Toque no serviço ou na plataforma que você usa: o Relatório conta por ela. Sem nenhuma, o título conta em **Sem serviço** ou **Sem plataforma**.
 - **Menor preço** (num jogo em Quero jogar, com o Menor preço ligado): o melhor preço de agora, a loja, o desconto e o menor preço de todos.
-- **Quanto tempo leva** (num jogo): a média de horas de quem jogou, pelo IGDB: só a história, com extras e com tudo. Se o jogo está na **Biblioteca de jogos**, também quanto a casa já jogou e quanto falta. Jogo pouco conhecido pode vir sem o tempo.
-- **Notas**: o que a casa achou, quem indicou (até 2.000 letras). Sem conexão, o que você escreveu fica no aparelho e vai quando ela volta. Se duas pessoas escrevem na mesma nota, ficam os dois textos.
-- **Atualizar** busca de novo os dados. O app já faz isso sozinho: uma vez por dia nas séries da casa e nos jogos que vão sair; uma vez por semana no resto.
+- **Quanto tempo leva** (num jogo): a média de horas de quem jogou, pelo IGDB: só a história, com extras e com tudo. Se o jogo está na **Biblioteca de jogos**, também quanto já se jogou e quanto falta. Jogo pouco conhecido pode vir sem o tempo.
+- **Notas**: o que vocês acharam, quem indicou (até 2.000 letras). Sem conexão, o que você escreveu fica no aparelho e vai quando ela volta. Se duas pessoas escrevem na mesma nota, ficam os dois textos.
+- **Atualizar** busca de novo os dados. O app já faz isso sozinho: uma vez por dia nas séries da lista e nos jogos que vão sair; uma vez por semana no resto.
 - **Apagar** tira da lista. O **Desfazer** põe de volta, com as notas e o episódio.
 
 ## Mídias e Concluídos
@@ -151,9 +161,9 @@ No **+**, em **Livros**, escreva o nome, o autor ou o ISBN (o número embaixo do
 
 - A câmera ao vivo só abre num endereço seguro (https). Sem ele, o **+** mostra só a **Foto do código** e a busca pelo número.
 - Um livro que nenhuma das fontes tem não aparece: use o **Escrever à mão**. Os livros não têm listas prontas nem coleções.
-- Em **Lendo**, marque na ficha a página em que parou: ela mostra «página 120 de 240» e quantas faltam. O total se muda, se a edição da casa tem outro número de páginas. O que a página anda conta nas **Páginas lidas por mês**: passar a Lido conta o que faltava, e voltar a página desconta.
+- Em **Lendo**, marque na ficha a página em que parou: ela mostra «página 120 de 240» e quantas faltam. O total se muda, se a sua edição tem outro número de páginas. O que a página anda conta nas **Páginas lidas por mês**: passar a Lido conta o que faltava, e voltar a página desconta.
 
-**A chave do Google Books** é opcional, em **Configurações › Integrações › Livros (Google Books)**. Sem ela, vale a cota grátis dividida com todo mundo, que costuma acabar cedo; aí a busca vai à Open Library. Com a chave da casa, a cota é só da casa: crie um projeto no [Google Cloud](https://console.cloud.google.com/apis/library/books.googleapis.com), ligue a Books API e crie uma chave de API.
+**A chave do Google Books** é opcional, em **Configurações › Integrações › Livros (Google Books)**. Sem ela, vale a cota grátis dividida com todo mundo, que costuma acabar cedo; aí a busca vai à Open Library. Com a sua chave, a cota é só sua: crie um projeto no [Google Cloud](https://console.cloud.google.com/apis/library/books.googleapis.com), ligue a Books API e crie uma chave de API.
 
 ### O Kindle
 
@@ -171,13 +181,13 @@ Em **Configurações › Integrações › Kindle**: a página dos livros em **L
 
 ## Streamings da casa
 
-Em **Configurações › Opções › Streamings da casa**, marque os que a casa assina. Com pelo menos um marcado:
+Em **Configurações › Opções › Streamings da casa**, marque os que você assina. Com pelo menos um marcado:
 
 - **O que ver hoje** sorteia só o que está neles, por assinatura ou de graça. O que é só para alugar ou comprar fica de fora.
 - Em **Mídias**, o **Filtros** ganha **Dá para ver agora**. Jogos e livros ficam de fora.
 - **Qual streaming vale este mês**, também em Mídias, mostra quantos dos filmes e das séries por ver estão em cada um, os da casa e os outros. Toque num deles para ver quais são. O preço de cada assinatura fica no GerencIA.
 - **Avisar no celular** (desligado de início) manda um aviso quando um título do **Quero ver** entra num dos marcados: uma vez por título e streaming, no **Horário** escolhido, no máximo um por dia. O que já estava num streaming quando você o marcou não avisa.
-- **O que vai sair** (com a chave abaixo): o título de **Quero ver** que vai sair mostra o dia, como «Netflix: sai em 5 dias». **O que ver hoje** começa pelo que sai nos próximos 7 dias. O que continua em outro streaming da casa não ganha o aviso.
+- **O que vai sair** (com a chave abaixo): o título de **Quero ver** que vai sair mostra o dia, como «Netflix: sai em 5 dias». **O que ver hoje** começa pelo que sai nos próximos 7 dias. O que continua em outro streaming seu não ganha o aviso.
 - **Avisar antes de sair** (desligado de início; com a chave) manda uma vez por semana o que sai nos próximos 7 dias, no mesmo **Horário** e para as mesmas pessoas.
 
 A ficha de cada título continua mostrando todos os lugares.
@@ -198,26 +208,26 @@ O plano grátis tem 1.000 consultas por mês, e o OdisseIA pergunta de 2 em 2 di
 
 Em **Configurações › Opções › O que sai**, o **Avisar no celular** (desligado de início) manda um aviso no dia em que sai um episódio, um filme ou um jogo da lista, com uma linha para cada um. É um por dia, a partir do **Horário** escolhido; no dia em que nada sai, nenhum.
 
-- **Quem recebe**: as pessoas da casa, nos celulares ligados a elas no Home Assistant, em **Configurações > Pessoas**. Com o **Marcar quem vê** ligado, cada pessoa recebe o que está marcado para ela e o que não tem ninguém marcado.
+- **Quem recebe**: as pessoas, nos celulares ligados a elas no Home Assistant, em **Configurações > Pessoas**. Com o **Marcar quem vê** ligado, cada pessoa recebe o que está marcado para ela e o que não tem ninguém marcado.
 - **Testar no meu celular** manda um aviso de exemplo para quem está na tela.
 - Se o Home Assistant não aceitar o aviso, o OdisseIA tenta de novo a cada meia hora, no mesmo dia.
 
 ### Continuações
 
-Em **Mais › Configurações › Opções › O que sai**, a chave **Continuações** (desligada de início) acompanha as coleções de filmes e as séries de jogos do que a casa já viu. A parte nova aparece no Agora, com o dia em que sai, e o botão **Quero** põe na lista. O que já saiu fica à mostra por um ano.
+Em **Mais › Configurações › Opções › O que sai**, a chave **Continuações** (desligada de início) acompanha as coleções de filmes e as séries de jogos do que você já viu. A parte nova aparece no Agora, com o dia em que sai, e o botão **Quero** põe na lista. O que já saiu fica à mostra por um ano.
 
-- Conta a parte que sai depois da última que a casa viu. O que já está na lista, ou só foi anunciado, sem data, não aparece. As datas são lidas uma vez por semana.
+- Conta a parte que sai depois da última que você viu. O que já está na lista, ou só foi anunciado, sem data, não aparece. As datas são lidas uma vez por semana.
 - Com o **Avisar no celular** ligado, a parte nova que ganha data vira um aviso, uma vez só. Cada pessoa recebe as sagas que viu e as que são de todos.
 - Para não acompanhar mais uma saga, toque nela no Agora e desligue **Continuações** na janela da coleção. Ela fica em **Sem acompanhar**, nas Opções: um toque volta a acompanhar.
 - Sem o **Guardar o que foi concluído**, a chave não aparece.
 
-### O que sai na agenda da casa
+### O que sai na agenda
 
 No **CronologIA**, os episódios, as estreias e os lançamentos dos próximos 30 dias aparecem na agenda, só para ler. Ligue lá, nas Integrações, em OdisseIA. Aqui não há nada para ligar. Os nomes de **Quem** só vão com o **Marcar quem vê** ligado.
 
 ## Novidades dos jogos
 
-Em **Configurações › Opções › Novidades dos jogos** (desligada de início; aparece com o **Usar IA** e os **Jogos** ligados). A IA procura na internet as novidades dos jogos que a casa acompanha: atualizações, temporadas, expansões, eventos, o fim dos servidores e anúncios. Cada uma tem um resumo curto, a data e o link da fonte. São só as dos últimos 6 meses e as já anunciadas, até 4 por jogo.
+Em **Configurações › Opções › Novidades dos jogos** (desligada de início; aparece com o **Usar IA** e os **Jogos** ligados). A IA procura na internet as novidades dos jogos que você acompanha: atualizações, temporadas, expansões, eventos, o fim dos servidores e anúncios. Cada uma tem um resumo curto, a data e o link da fonte. São só as dos últimos 6 meses e as já anunciadas, até 4 por jogo.
 
 - **Quem é acompanhado**: os jogos em **Quero jogar** entram sozinhos. Na ficha, **Deixar de fora** tira e **Acompanhar** põe de volta. Um **Jogado** só entra com o **Acompanhar**.
 - **Mais › Pesquisas da IA**: os jogos acompanhados, primeiro os que têm novidade **Nova**, e os **Deixados de fora**. **Os que faltam** procura até 8 jogos por vez, os mais antigos primeiro; os conferidos há menos de 3 dias ficam para a próxima. **Todos** confere também esses. **Limpar** apaga as novidades achadas.
@@ -251,7 +261,7 @@ Se uma loja mudar o acesso, aparece «A Steam mudou o acesso» só nela. **Desco
 
 Também em Integrações:
 
-- **Menor preço** (desligado de início): o melhor preço de agora e o menor de todos dos jogos em **Quero jogar** e da lista de desejos da Steam, sem os que a casa já tem. Com a chave grátis do [IsThereAnyDeal](https://isthereanydeal.com/apps/my/) (crie um app e copie a **API key**), as lojas do Brasil, em reais; sem ela, a [CheapShark](https://www.cheapshark.com), em dólar.
+- **Menor preço** (desligado de início): o melhor preço de agora e o menor de todos dos jogos em **Quero jogar** e da lista de desejos da Steam, sem os que você já tem. Com a chave grátis do [IsThereAnyDeal](https://isthereanydeal.com/apps/my/) (crie um app e copie a **API key**), as lojas do Brasil, em reais; sem ela, a [CheapShark](https://www.cheapshark.com), em dólar.
 - **Conferir a cada**: Só quando eu pedir, Todo dia (de início), A cada 3 dias, Toda semana ou **Outro**, de 1 a 365 dias, no **Horário** escolhido. **Conferir agora** faz na hora.
 - **Avisar no celular** (desligado de início): um aviso com os jogos que entraram em promoção, com desconto e até 10% acima do menor preço de todos. É um aviso por queda, para quem estiver em **Quem recebe**.
 - **Grátis na Epic** (desligado de início): os grátis da semana na Epic Games Store, no Agora, olhados de 6 em 6 horas, com um **Avisar no celular** só dele.
@@ -268,7 +278,7 @@ Também em Integrações:
 - **Por tipo**, **Episódios por mês** e **Páginas lidas por mês**, com o último mês fechado contra o de antes.
 - Os **Gêneros** de cada tipo e **quem vê** mais, joga mais e lê mais.
 
-**Mais › Relatório** traz os mesmos gráficos e, só nele, onde a casa assiste ou joga e as **Categorias**. O **Mostrar itens**, no Filtros, lista os títulos de cada tipo. O **Baixar PDF** sai igual à tela.
+**Mais › Relatório** traz os mesmos gráficos e, só nele, onde se assiste ou joga e as **Categorias**. O **Mostrar itens**, no Filtros, lista os títulos de cada tipo. O **Baixar PDF** sai igual à tela.
 
 O app guarda por 400 dias os episódios marcados e as páginas lidas de cada dia. Voltar um episódio, o **Já vi** de uma série pela metade e o **Lido** não contam.
 
@@ -301,7 +311,7 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 
 O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em que está ou sobre qualquer outro assunto, escrevendo ou falando. Com **Usar IA** desligado, o balão some. Cada mensagem conta no **Uso da IA**.
 
-**O que ela vê**: a lista da casa. Pergunte o que ver ou jogar, em que episódio vocês pararam, o que vai sair ou onde assistir. Ela pesquisa na internet o que a lista não tem: críticas, se vale a pena, quando sai a próxima temporada.
+**O que ela vê**: a lista. Pergunte o que ver ou jogar, em que episódio vocês pararam, o que vai sair ou onde assistir. Ela pesquisa na internet o que a lista não tem: críticas, se vale a pena, quando sai a próxima temporada.
 
 **O que ela faz**: põe, marca, muda a categoria ou apaga um título. Antes, ela mostra o que vai fazer e espera você tocar em **Sim**. Em **Não**, nada muda; outra mensagem também descarta.
 
@@ -323,7 +333,7 @@ Em **Editar perguntas**, toque numa para mudar o texto; o ✕ tira, e **Adiciona
 
 ### «Como faço para…?»
 
-Na Conversa, pergunte como se faz ou onde fica uma coisa do OdisseIA, do seu jeito: «como faço para importar o que já vi na Netflix?», «onde ligo os livros?», «dá para avisar quando sai um episódio?». A resposta vem curta, tirada deste manual e do que está ligado na sua casa.
+Na Conversa, pergunte como se faz ou onde fica uma coisa do OdisseIA, do seu jeito: «como faço para importar o que já vi na Netflix?», «onde ligo os livros?», «dá para avisar quando sai um episódio?». A resposta vem curta, tirada deste manual e do que está ligado.
 Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um contorno; nada é ligado sozinho.
 Se o manual não fala do assunto, a resposta diz que não achou.
 
@@ -375,7 +385,7 @@ Se o app não consegue gravar lá, o erro pede para conferir o espaço livre e r
 
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
-- É **uma memória só, da casa, para todos os apps**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
+- É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
 - São até 60 frases de 240 letras. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
 - Dá também para pedir na Conversa: «a Ana não gosta de terror».
 - Ela funciona com um app só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
@@ -399,7 +409,7 @@ Os tipos: Conversa por chat, Conversa por chat com foto, Conversa por chat e pes
 
 ## CorrerIA
 
-O **CorrerIA** junta os apps da casa na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o OdisseIA sem abrir o OdisseIA: «o que tem para ver hoje?», «põe Mar Alto em Quero ver», «vi mais um episódio».
+O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o OdisseIA sem abrir o OdisseIA: «o que tem para ver hoje?», «põe Mar Alto em Quero ver», «vi mais um episódio».
 
 1. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**. Começa desligado e não depende do **Usar IA**: quem pensa é a IA do CorrerIA ou a IA conectada a ele.
 2. No app CorrerIA, conecte o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o OdisseIA sozinho.
@@ -412,10 +422,10 @@ O **CorrerIA** junta os apps da casa na Conversa dele, no WhatsApp e em qualquer
 
 **O que dá para pedir**, conforme os tipos ligados:
 
-- O que a casa está vendo, jogando e lendo, os episódios e os jogos que vão sair, onde assistir e em que plataformas jogar.
+- O que está sendo visto, jogando e lendo, os episódios e os jogos que vão sair, onde assistir e em que plataformas jogar.
 - Adicionar um filme, uma série ou um jogo pelo nome, uma série inteira já vista, uma coleção inteira ou um livro, também pelo ISBN. Procurar um livro sem pôr na lista.
 - Marcar o próximo episódio, a página, a categoria, a situação e quem vê, também de vários de uma vez.
-- O que dá para ver agora nos streamings da casa e quantos títulos da lista há em cada um.
+- O que dá para ver agora nos seus streamings e quantos títulos da lista há em cada um.
 - O trailer de um título, em quantos dias um livro ou uma série acaba e o dia para terminar.
 - Com cada um ligado: as novidades dos jogos (só ler), os jogos das lojas, com as horas, o menor preço e os grátis de agora na Epic.
 - Criar, renomear, mudar a cor e apagar categorias. **Atualizar** os dados de um título. **Desfazer** um apagar feito pela conversa, até 30 minutos depois.
@@ -423,7 +433,7 @@ O **CorrerIA** junta os apps da casa na Conversa dele, no WhatsApp e em qualquer
 
 ### Adicionar pelo CorrerIA
 
-No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os apps da casa. No OdisseIA, ele cria um **Filme**, uma **Série**, um **Jogo** ou um **Livro**. A janela que abre é a do próprio OdisseIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
+No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os outros módulos. No OdisseIA, ele cria um **Filme**, uma **Série**, um **Jogo** ou um **Livro**. A janela que abre é a do próprio OdisseIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
 
 O CorrerIA aprende o endereço dessa janela quando você abre o OdisseIA uma vez. Antes disso, ele leva você ao OdisseIA, já com a janela aberta.
 
@@ -484,14 +494,14 @@ As chaves do TMDB e do IGDB, as sessões das lojas, a Biblioteca e os preços n�
 
 **Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão conta como o da semana. Ficam os 10 últimos. Com menos de 2 GB livres no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
 
-Uma casa sem nada preenchido não ganha backup sozinho.
+Quem não preencheu nada não ganha backup sozinho.
 Se o app não consegue gravar na pasta, o erro pede para conferir o espaço livre e reiniciar o OdisseIA em **Configurações > Aplicativos** do Home Assistant.
 
 ### Importar
 
 Escolha o arquivo de um Exportar ou de um backup, até 90 MB. Ele troca tudo o que há agora. Se o arquivo não serve, o erro diz o porquê e o próximo passo.
 
-Para trazer o que a casa viu nos streamings, use **Importar o que já vi**.
+Para trazer o que você já viu nos streamings, use **Importar o que já vi**.
 
 ### Versões anteriores
 
@@ -501,7 +511,7 @@ O app guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de import
 
 Se faltar luz no meio de uma gravação ou o cartão de memória der defeito, o arquivo dos dados pode estragar. O app guarda uma cópia dele ao lado, que nunca apaga, e volta sozinho ao que há de mais novo que abre: uma versão anterior ou a cópia do dia.
 
-Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para a casa toda. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
+Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para todos. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
 
 ### O banco de dados
 
@@ -510,7 +520,7 @@ Tudo fica num banco SQLite, o `/data/odisseia.db`, que entra no backup do Home A
 - **A cópia do dia**: uma vez por dia, o app guarda uma cópia do banco ao lado (`/data/odisseia-copia.db`). Se o banco estragar, o que não abrir volta dela.
 - **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no app.
   - As visões: `v_titulos`, `v_categorias`, `v_andamento`, `v_biblioteca` e `v_uso_ia`.
-- **Os arquivos de antes do banco**: numa casa que já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
+- **Os arquivos de antes do banco**: em quem já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
 - **Voltar a uma versão do app sem o banco**: antes, toque em **Baixar ZIP**. Na versão antiga, use o **Importar** com esse arquivo. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.
 
 ### Começar do zero
@@ -522,7 +532,7 @@ Tudo fica num banco SQLite, o `/data/odisseia.db`, que entra no backup do Home A
 
 ### Importar o que já vi
 
-Em **Configurações › Dados**: o que a casa viu nos streamings, com o dia. Precisa da chave do TMDB e do **Guardar o que foi concluído** ligado.
+Em **Configurações › Dados**: o que você já viu nos streamings, com o dia. Precisa da chave do TMDB e do **Guardar o que foi concluído** ligado.
 
 - **Netflix**: em [netflix.com/settings/viewed](https://www.netflix.com/settings/viewed), no perfil certo, toque em **Baixar tudo**. É um arquivo por perfil.
 - **Prime Video**: na hora, com o [exportador da comunidade](https://github.com/caret-collective/watch-history-exporter-for-amazon-prime-video) (CSV ou JSON), que não é da Amazon. Ou pedindo à Amazon, em **Conta > Dados e privacidade > Solicitar meus dados**: o .zip chega em 1 a 3 dias. Dá também para copiar a página do [Histórico de exibição](https://www.primevideo.com/settings/watch-history) e colar na janela.
@@ -547,13 +557,13 @@ Depois de escolher o arquivo:
 
 ## Quem abre este app
 
-Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem da casa abre o OdisseIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
+Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem abre o OdisseIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
 
 - Quem administra sempre abre.
 - Quem não pode abrir vê só um aviso, sem nenhum dado. O app confere isso em cada pedido, e uma tela que estava aberta fecha na hora.
-- Sem ninguém liberado, o nome OdisseIA fica no menu só para quem administra. Quando você libera alguém, ele aparece no menu da casa toda, e quem não pode vê o aviso ao tocar.
+- Sem ninguém liberado, o nome OdisseIA fica no menu só para quem administra. Quando você libera alguém, ele aparece no menu de todos, e quem não pode vê o aviso ao tocar.
 - Os outros apps deixam de mostrar um caminho para o OdisseIA a quem não pode abrir.
-- A escolha fica fora do backup, porque os logins são desta casa.
+- A escolha fica fora do backup, porque os logins são só daqui.
 
 ## Teclas, toques e janelas
 
@@ -608,7 +618,7 @@ Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos
 Em **Mais › Configurações › Aparência**:
 
 - **Tema**: vale só para o aparelho. **Sistema**, o de início, segue o claro ou escuro do Home Assistant (fora dele, o do aparelho) e troca na hora. **Claro** e **Escuro** ficam fixos. O fundo e os cartões são os do tema do Home Assistant, os mesmos em todos os apps.
-- **Cor do app**: vale para a casa toda, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
+- **Cor do app**: vale para todos, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
 - **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o app aberto, e é a mesma em todos os apps (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
 
 ## No site próprio

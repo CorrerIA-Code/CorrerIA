@@ -126,20 +126,21 @@ export function viewHome() {
       <ul class="ilist">${recent.map((it) => itemRow(it)).join("")}</ul>
     </section>` : "" })}`;
 }
-/* O que pede ação no Agora, em três cartões antes dos Cômodos, e o número vermelho ao lado do nome. Cada linha conta 1: o número é a soma das
-   contagens dos títulos. Consumíveis acabando: os que já acabaram e os que acabam em até ACABA_LOGO dias, do que acabou há mais tempo ao que acaba
-   depois (sem data ou arquivado não entra; Também pela validade, se vem antes do Dura até). O que já está na lista de compras do EconomIA sai.
-   IN-R02: a linha é a da tela Consumíveis, com os mesmos botões; enquanto a pessoa toca no − ou no +, ela fica onde estava. Pendentes de lançamento:
-   as notas fiscais lidas e não lançadas, as da janela da Nota fiscal; o toque abre a revisão daquela, o X dispensa. Novidades para ler: as que
-   ninguém abriu ainda (o novas do servidor), uma linha por equipamento ou app, os recalls primeiro. */
+/* O que pede ação no Agora, em três cartões antes dos Cômodos, e o número vermelho ao lado do nome. Cada linha conta 1: o número é a
+   soma das contagens dos títulos. Consumíveis acabando: os que já acabaram e os que acabam em até ACABA_LOGO dias, do que acabou há mais
+   tempo ao que acaba depois (sem data ou arquivado não entra; Também pela validade, se vem antes do Dura até). O que já está na lista de
+   compras do EconomIA sai. A linha é a da tela Consumíveis, com os mesmos botões; enquanto a pessoa toca no − ou no +, ela fica onde
+   estava. Pendentes de lançamento: as notas fiscais lidas e não lançadas, as da janela da Nota fiscal; o toque abre a revisão daquela, o
+   X dispensa. Novidades para ler: as que ninguém abriu ainda (o novas do servidor), uma linha por equipamento ou app, os recalls
+   primeiro. */
 const ACABA_LOGO = 5;
 const acabamAte = (dias) => D.consItems.map((it) => [faltam(fimData({ ...it, ...(durToques.get(it.id) || {}).antes })), it]).filter(([n]) => n !== null && n <= dias)
   .sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name, "pt-BR")).map((x) => x[1]);
 const acabando = () => acabamAte(ACABA_LOGO).filter((it) => !(S.economia && NA_LISTA.has(it.id)));
 const novasLer = () => (newsOn() ? (S.novas || []).filter((n) => (n.tipo === "app" ? (n.pc ? pcOn() : appsOn()) : D.itemById.has(n.id))) : []);
 export const notasLancar = () => (itensOn() || consOn() ? S.notas || [] : []);
-/* IN-N02: Pilhas fracas: os itens associados a um aparelho com 20% de bateria ou menos, com a pilha que cada um usa; como nos consumíveis, a pilha
-   que já está na lista de compras sai */
+/* Pilhas fracas: os itens associados a um aparelho com 20% de bateria ou menos, com a pilha que cada um usa; como nos consumíveis, a
+   pilha que já está na lista de compras sai */
 const pilhasFracas = () => (apOn() ? (S.pilhas || []).filter((p) => D.itemById.has(p.id) && !(S.economia && NA_LISTA.has(p.compra.id))) : []);
 const AGORA_ACAO = { cons: acabando, pilhas: pilhasFracas, notas: notasLancar, novas: novasLer, bilhetes: bilhetesFaltam }; // as linhas de cada cartão do que pede ação
 function acaoCard(id, n, lista, ver = "") {
@@ -172,13 +173,13 @@ function novasCard() {
         <span class="nm">${esc(n.onde)}</span><span class="nm nt${n.recall ? " ruim" : ""}">${esc(n.titulo)}</span></span>${ic("chev", "sm")}</button></li>`).join("")}</ul>`,
     `<a class="aside" href="#/pesquisas/novidades">Ver todas</a>`);
 }
-// IN-P01: o que foi comprado num cartão com garantia a mais e falta emitir o bilhete, enquanto a do fabricante vale
+// o que foi comprado num cartão com garantia a mais e falta emitir o bilhete, enquanto a do fabricante vale
 function bilhetesCard() {
   const its = bilhetesFaltam();
   return acaoCard("bilhetes", its.length, `<ul class="ilist">${its.map((it) => itemRow(it, { mode: "bilhete" })).join("")}</ul>`);
 }
-/* IN-R01: as garantias que acabam de hoje a GAR_LOGO dias (o do graficos.py), a que acaba primeiro antes; o toque abre a ficha. Só informa: sem a
-   contagem no título e fora do número vermelho. */
+/* as garantias que acabam de hoje a GAR_LOGO dias (o do graficos.py), a que acaba primeiro antes; o toque abre a ficha. Só informa: sem
+   a contagem no título e fora do número vermelho. */
 const GAR_LOGO = 30;
 function garantiasCard() {
   const its = garOn() ? D.pat.map((it) => [garDias(it), it]).filter(([n]) => n !== null && n >= 0 && n <= GAR_LOGO)
@@ -188,7 +189,7 @@ function garantiasCard() {
       <ul class="ilist">${its.map((it) => itemRow(it, { mode: "garantia" })).join("")}</ul>
     </section>` : "";
 }
-/* IN-S01: o que veio pela internet e dá para devolver, o prazo que acaba primeiro antes. Só informa, como as garantias */
+/* o que veio pela internet e dá para devolver, o prazo que acaba primeiro antes. Só informa, como as garantias */
 function devolverCard() {
   const its = D.pat.map((it) => [prazoDe(it), it]).filter(([p]) => p && p.tipo === "devolver")
     .sort((a, b) => a[0].n - b[0].n || a[1].name.localeCompare(b[1].name, "pt-BR")).map((x) => x[1]);
@@ -268,8 +269,8 @@ export function conferirPilhas() {
     if (mudou) { pintaAgora(); conferirLista(); }
   }).catch(() => { /* fica como está; pergunta de novo depois */ });
 }
-// os medidores que um item pode ter: os de ninguém e o dele (também o que o Home Assistant não mostrou agora)
-// 1.235.0: os cartões do Comprei no cartão: os do GerencIA e o que o item já tem, que pode ter saído de lá
+// os medidores que um item pode ter: os de ninguém e o dele (também o que o Home Assistant não mostrou agora). Os cartões do Comprei no
+// cartão: os do GerencIA e o que o item já tem, que pode ter saído de lá
 export const cartoesDe = (it) => { const cs = S.cartoes || [], c = it && it.card; return [...cs, ...(c && !cs.some((x) => x.id === c.id) ? [c] : [])]; };
 export const mesesTxt = (n) => (n % 12 ? plural(n, "mês", "meses") : plural(n / 12, "ano", "anos"));
 export function medidoresDe(F) {
@@ -277,8 +278,8 @@ export function medidoresDe(F) {
   const ms = (S.luz && S.luz.medidores) || [], outros = new Set(D.pat.filter((x) => x.id !== F.id).map((x) => x.medidor));
   return [...ms.filter((m) => !outros.has(m.id)), ...(F.medidor && !ms.some((m) => m.id === F.medidor) ? [{ id: F.medidor, nome: F.medidor }] : [])];
 }
-/* IN-S02: o gasto de luz, que o servidor lê do Home Assistant (as estatísticas de 30 dias): depois de desenhar, quando a chave liga ou um item ganha
-   ou perde um medidor e, aberta, a cada LISTA_VALE. Sem resposta, fica o que estava */
+/* o gasto de luz, que o servidor lê do Home Assistant (as estatísticas de 30 dias): depois de desenhar, quando a chave liga ou um item
+   ganha ou perde um medidor e, aberta, a cada LISTA_VALE. Sem resposta, fica o que estava */
 let luzPedida = "", luzEm = 0;
 export function conferirLuz() {
   const de = luzOn() && !JANELA && !PREVIEW ? `on\n${D.pat.filter((it) => it.medidor || (it.ha || []).length).map((it) => `${it.id} ${it.ha || ""} ${it.medidor || ""}`).join("\n")}` : "";

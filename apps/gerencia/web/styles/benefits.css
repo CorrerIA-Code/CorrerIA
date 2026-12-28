@@ -121,7 +121,7 @@
 .ben-lote-job .ben-barra { margin: 8px 0 12px; }
 .ben-lote-job > .btn { width: 100%; }
 .ben-lote > .btns-2 .btn { white-space: nowrap; }  /* Numa linha só (em 320 px, 52 px de altura) */
-/* O Todos e o Os que faltam lado a lado, do mesmo tamanho, de uma borda à outra do cartão, também no computador (antes, 280 px cada, à direita) */
+/* O Todos e o Os que faltam lado a lado, do mesmo tamanho, de uma borda à outra do cartão, também no computador */
 /* No celular estreito, com o ícone, o nome em duas linhas justas nos 50 px */
 @media (max-width: 359px) { .ben-lote > .btns-2 .btn { white-space: normal; line-height: 1.12; padding-top: 3px; padding-bottom: 3px; text-wrap: balance; } }
 @media (min-width: 1000px) {
@@ -269,7 +269,7 @@ select.inp { text-overflow: ellipsis; }  /* A escolha que não cabe acaba em «�
 }
 .promo-grupo .recolhido { margin-top: 8px; }
 
-/* 1.71.0 (padrão da família): todo botão com texto tem ícone; os que não são .btn alinham o ícone com o texto */
+/* todo botão com texto tem ícone; os que não são .btn alinham o ícone com o texto */
 .chip, .link, .link-in, #toast .toast-a, .cam-pronto { display: inline-flex; align-items: center; gap: 6px; }
 .conf-txt { margin: 0; color: var(--text-2); font-size: 16px; line-height: 1.45; } /* O texto do confirmar, no corpo de 16px */
 .link-in .ic-s, .link .ic-s { width: 16px; height: 16px; }
@@ -282,8 +282,8 @@ select.inp { text-overflow: ellipsis; }  /* A escolha que não cabe acaba em «�
 /* três escolhas lado a lado (Toda semana, A cada 15 dias, Todo mês): o ícone ao lado e o texto em até duas linhas, para caber */
 #op-dicas .op-freq button { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; padding: 4px 6px; font-size: 14px; line-height: 1.2; white-space: normal; text-align: left; }
 #op-dicas .op-freq button > .ic-s { flex: none; width: 17px; height: 17px; }
-/* Os botões do pé da janela com o ícone também no celular estreito (antes, até 360 px, sem ele); o nome que não cabe vai em duas linhas justas,
-   dentro dos 50 px (onde nem assim cabe, o semcorte.js diminui a letra antes de tirar o ícone). O Adicionar e abrir outro e o Adicionar com o mesmo
+/* Os botões do pé da janela com o ícone também no celular estreito; o nome que não cabe vai em duas linhas justas, dentro dos 50 px
+   (onde nem assim cabe, o semcorte.js diminui a letra antes de tirar o ícone). O Adicionar e abrir outro e o Adicionar com o mesmo
    tamanho */
 .folha-pe .btn { line-height: 1.12; text-wrap: balance; }
 .folha-pe .btn.outro, .folha-pe .btn.outro ~ .btn.pri { flex: 1 1 0; min-width: 0; }
@@ -304,7 +304,7 @@ select.inp { text-overflow: ellipsis; }  /* A escolha que não cabe acaba em «�
 .sub-box.sensor-list { padding: 4px 14px; display: grid; }
 .sensor-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
 
-/* 1.72.0 (padrão da família): toda seção fecha e abre num toque no cabeçalho, a seta no canto (o aparelho lembra) */
+/* toda seção fecha e abre num toque no cabeçalho, a seta no canto (o aparelho lembra) */
 .card.dobra > .mais-head, .card.dobra > .rot { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
 .card.dobra > .mais-head::after, .card.dobra > .rot::after {
   content: ""; flex: none; width: 20px; height: 20px; margin-left: auto; align-self: center; background: var(--muted); transition: transform .2s;

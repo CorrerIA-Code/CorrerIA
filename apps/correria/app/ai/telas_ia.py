@@ -63,8 +63,8 @@ def _grupos(*pares):
 
 
 def compras(texto, hoje, pode):
-    """O economia_lista, em texto («- 2 × Arroz: …; mais barato no Loja, R$ 5,49; já comprado»). O EconomIA de antes da 1.166.0 não diz
-    o que já foi comprado nem desfaz a compra: vale a data da última, e o que foi marcado não volta."""
+    """O economia_lista, em texto («- 2 × Arroz: …; mais barato no Loja, R$ 5,49; já comprado»). O EconomIA de antes não diz
+     o que já foi comprado nem desfaz a compra: vale a data da última, e o que foi marcado não volta."""
     novo = pode("economia_comprei", "desfazer")
     falta, ja = [], []
     for linha in str(texto or "").splitlines():

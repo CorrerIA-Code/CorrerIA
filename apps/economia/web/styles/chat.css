@@ -5,8 +5,8 @@
 @media (min-width:1000px){.jn-fundo{align-items:center}.janela{width:560px;border-radius:20px;max-height:min(80vh,720px)}.janela.larga{width:min(1280px,calc(100vw - var(--side-w) - 48px))}}
 /* No computador, a janela do Falar tem até 440 px, no meio; no celular, a de sempre */
 @media (min-width:1000px){.janela.falar{width:min(440px,calc(100vw - 32px))}}
-/* 1.79.0 (o Adicionar do CorrerIA): com ?novo=<tipo>&janela=1, só a janela de cadastro; a página é a janela (o CorrerIA põe
-   a moldura): sem a barra de baixo, a barra lateral, o alto e a tela atrás; o fundo é o do cartão, sem a sombra escura */
+/* com ?novo=<tipo>&janela=1, só a janela de cadastro; a página é a janela (o CorrerIA põe a moldura): sem a barra de baixo, a barra
+   lateral, o alto e a tela atrás; o fundo é o do cartão, sem a sombra escura */
 html.so-janela body{background:var(--surface)}
 html.so-janela #lado,html.so-janela .wrap > :not(.toast):not(.cam):not(#v-carga),html.so-janela #views,html.so-janela #selBar,html.so-janela #cmpBar,html.so-janela #chat,html.so-janela #chatFundo{display:none !important}
 html.so-janela .jn-fundo{background:none;align-items:stretch}
@@ -111,6 +111,6 @@ html.so-janela #falarBtn{display:none!important}  /* No CorrerIA, o Falar é o d
 .chat-mic{background:none;color:var(--ink)}
 .chat-mic.on{background:var(--deal);color:var(--surface)}
 .chat-mic:disabled{opacity:.6;cursor:progress}
-/* PADROES.md: com a barra larga (600 px ou mais), cada botão com o nome ao lado do ícone; estreita (o celular, a Conversa na lateral do computador),
+/* com a barra larga (600 px ou mais), cada botão com o nome ao lado do ícone; estreita (o celular, a Conversa na lateral do computador),
    só o ícone */
 .chat-form{container-type:inline-size}

@@ -97,7 +97,7 @@ _COR = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
 def _gastos_mes(d, a, hoje):
-    """Os gastos de um mês por categoria, como o gráfico Por categoria do Caixa (o caixaCategorias do app.js): as
+    """Os gastos de um mês por categoria, como o gráfico Por categoria do Caixa (o caixaCategorias do cash-categories.js): as
     ocorrências da competência (o calc.gastos_comp, igual ao lancamentosCompetencia: a compra no cartão pela data dela,
     os fixos que faltam lançar e os descontos dos recebimentos), só as despesas e sem os ajustes de saldo. A categoria que
     não existe mais conta como Sem categoria. {mes, total, categorias: [{nome, cor, valor, limite?}]}: da maior para a menor, até 12
@@ -158,7 +158,7 @@ def texto_assinaturas(d, hoje, planos=None):
     """As assinaturas nos fixos de despesa que valem agora (começou e não acabou, como o promocoes.de_quem_paga;
     sem os aportes), em JSON: {total_mes, assinaturas: [{nome, valor_mes, dia?, plano?}]}, da mais cara para a mais barata.
     valor_mes: o calc.mensal_recorrencia (a anual dividida por 12); dia: o da cobrança, só nas de todo mês; plano: o que as dicas
-    acharam na página oficial (planos: {id do fixo: plano}, do dicas_estado do server.py)."""
+    acharam na página oficial (planos: {id do fixo: plano}, do dicas_estado do savings_tips.py)."""
     planos = planos or {}
     out = []
     for r in assinaturas_de_agora(d, hoje):
@@ -224,7 +224,7 @@ def _texto_meta(m):
 
 
 def _nova_meta(d, a, hoje):
-    """O salvarMeta do app.js: o que se ganha chegando a um valor (investido na conta, gasto na conta, o plano acima do fixo)."""
+    """O salvarMeta do goals.js: o que se ganha chegando a um valor (investido na conta, gasto na conta, o plano acima do fixo)."""
     tipo = a.get("tipo")
     if tipo not in ("investido", "gasto", "plano"):
         raise definitions.ErroFerramenta("tipo: investido, gasto ou plano.")
@@ -379,7 +379,7 @@ MOEDAS_GLOBAL = {"USD": "dólar", "EUR": "euro", "GBP": "libra"}
 
 
 def _cartoes_da_conta(c, a):
-    """Os cartões adicionais e o cartão global de uma conta, como o salvarBanco do app.js."""
+    """Os cartões adicionais e o cartão global de uma conta, como o salvarBanco do bank-form.js."""
     mudou = []
     if a.get("adicionais") is not None:
         if not isinstance(a["adicionais"], list):

@@ -4,6 +4,7 @@ entre eles; nada menor que 12 px; e as abas das Configurações inteiras no celu
 
 Dados inventados (Ana, Beto, Banco Azul...); 02/11/2026."""
 import unittest
+from pathlib import Path
 
 from tests.tela_base import Tela, base, BANCOS, sync_playwright
 from services import calc  # noqa: E402  (a pasta do app entra no caminho pelo tests.base)
@@ -586,7 +587,7 @@ class TestAntesDeAbrir(unittest.TestCase):
         """GE-A03: enquanto o app carrega, «Abrindo…» (antes, a tela ficava vazia)."""
         import os
         from tests.base import RAIZ
-        html = open(os.path.join(RAIZ, "app", "www", "index.html"), encoding="utf-8").read()
+        html = Path(os.path.join(RAIZ, "app", "www", "index.html")).read_text(encoding="utf-8")
         self.assertIn('<main id="app"><p class="boot">Abrindo…</p></main>', html)
 
 

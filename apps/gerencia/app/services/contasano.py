@@ -2,7 +2,7 @@
 
 Entram os fixos de despesa de Todo ano ou de tantos em tantos meses. Ficam de fora os aportes e o que já sai descontado de um recebimento. O que
 entra uma vez por ano (o 13º) desconta da conta quando a pessoa marca, em ajustes.ano_conta; onde o dinheiro fica guardado é um investimento, em
-ajustes.ano_inv. As mesmas contas do contasDoAno do app.js."""
+ajustes.ano_inv. As mesmas contas do contasDoAno do cash-flow.js."""
 import math
 from datetime import date
 

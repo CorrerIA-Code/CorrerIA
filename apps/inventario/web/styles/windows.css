@@ -116,7 +116,7 @@ dialog.modal.falar { width: min(440px, calc(100vw - 32px)); }
    outro */
 .props { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .props dt, .props dd { padding: 6px 0; border-bottom: 0; }
-/* 1.211.0 (o print: «Quantidade» colada no valor): a regra de cima zerava o espaço depois do rótulo mais comprido */
+/* a regra de cima zerava o espaço depois do rótulo mais comprido */
 .props dt { padding-right: 20px; }
 .props dd a { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
 .props dd a:hover .rnm { text-decoration: underline; }

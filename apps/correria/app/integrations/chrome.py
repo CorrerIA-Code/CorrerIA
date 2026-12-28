@@ -1,15 +1,14 @@
-"""O Chrome virtual dentro do CorrerIA, no lugar do app NavegIA.
+"""O Chrome virtual dentro do CorrerIA: o Chrome do neko (github.com/m1k1o/neko, Apache-2.0), que vem na imagem só no amd64.
 
-O Chrome do neko (github.com/m1k1o/neko, Apache-2.0; a imagem com a codificação de vídeo da Intel, só amd64) vem na imagem do CorrerIA no amd64. Com
-a opção «Chrome virtual» desligada (o padrão), nada dele roda: nem a tela virtual (X), nem o som (PulseAudio), nem o Chrome, nem o neko. Ligada, a
-Tela cheia pede (`ligar`) e o CorrerIA liga tudo pelo supervisord do neko (um processo filho, com /etc/correria/chrome/supervisord.conf); depois de
-`MINUTOS` sem ninguém vendo (nenhum WebSocket do neko aberto), desliga tudo de novo.
+Com a opção «Chrome virtual» desligada (o padrão), nada dele roda. Ligada, a Tela cheia pede (`ligar`), e o CorrerIA liga tudo pelo
+supervisord do neko; depois de `MINUTOS` sem ninguém vendo (nenhum WebSocket aberto), desliga de novo.
 
-O neko escuta só na própria máquina (48080). A tela dele passa pelo ingress do CorrerIA: o servidor da tela manda tudo o que começa com /chrome/ para
-cá (`encaminhar`, também o WebSocket). A entrada sem o token faz o login no neko (um nome novo por vez, com a senha de usuário) e volta
-para./?token=…, que o cliente do neko usa. O vídeo vai pelo WebRTC numa porta só (`PORTA_WEBRTC`, UDP e TCP, o mux do neko), com o endereço do
-servidor na rede de casa (o /network/info do Supervisor). As senhas do neko são aleatórias, em /data (600), e nunca aparecem. O perfil do Chrome (o
-login do Google, que a pessoa digita lá dentro) fica em /data/chrome (700). Só biblioteca padrão."""
+O neko escuta só na própria máquina (48080), e a tela dele passa pelo ingress do CorrerIA (/chrome/, `encaminhar`, também o WebSocket). A
+entrada sem o token faz o login no neko (um nome novo por vez) e volta para «./?token=…», que o cliente dele usa. O vídeo vai pelo WebRTC
+numa porta só (`PORTA_WEBRTC`, UDP e TCP), com o endereço do servidor na rede de casa.
+
+As senhas do neko são aleatórias, em /data (600), e nunca aparecem. O perfil do Chrome (com o login do Google, que a pessoa digita lá
+dentro) fica em /data/chrome (700)."""
 import base64
 import glob
 import hashlib
@@ -439,9 +438,8 @@ class Chrome:
 
     # ---- A tela no formato do lugar
     def tela(self, largura, altura):
-        """A tela virtual no formato do lugar do Chrome na Tela cheia (a tela daqui manda o tamanho do quadro e de novo
-        quando ele muda). Só o admin do neko muda a tela: o CorrerIA entra como admin (a senha só ele sabe) e pede o tamanho
-        (POST /api/room/screen); o neko cria o modo que não tem. Recusou: o modo pronto de formato mais parecido."""
+        """A tela virtual no formato do lugar do Chrome na Tela cheia. Só o admin do neko muda a tela: o CorrerIA entra como admin e pede o
+        tamanho (POST /api/room/screen). Recusou: o modo pronto de formato mais parecido."""
         alvo = tamanho_tela(largura, altura)
         if not (self.rodando() and self.pronto):
             return {"ok": False}

@@ -27,8 +27,8 @@ addEventListener('online', () => { if (S.e) religar(); else if ($('#app [data-a=
 try { matchMedia(LADO_MQ).addEventListener('change', render); } catch { /* navegador antigo */ }
 
 history.replaceState({ t: 'agora' }, '');
-// Sem conexão na abertura, a frase e o Tentar de novo (era uma tela vazia, com o erro em inglês) 0.75.2: sem conexão ou com o app reiniciando, tenta
-// de novo sozinho a cada 5 segundos
+// Sem conexão na abertura, a frase e o Tentar de novo (era uma tela vazia, com o erro em inglês). Sem conexão ou com o app reiniciando,
+// tenta de novo sozinho a cada 5 segundos
 export function abrir() {
   clearTimeout(abrir.t);
   return carregar().catch(err => {
@@ -39,8 +39,8 @@ export function abrir() {
   });
 }
 abrir();
-// O Tab preso na janela de cima e as setas nas escolhas, no computador (o teclas.js, o mesmo em todos os apps) 0.24.0: o Abrir tudo e o Fechar tudo;
-// Nas janelas também, numa linha no alto
+// O Tab preso na janela de cima e as setas nas escolhas, no computador (o teclas.js, o mesmo em todos os apps). O Abrir tudo e o Fechar
+// tudo; Nas janelas também, numa linha no alto
 if (window.dobrarTudo) window.dobrarTudo.observar(document, { janelas: [{ janela: '.folha-corpo', topo: '.folha-cab', cabecas: '.campo > .dobra-campo[aria-expanded]' }] });  // o botão no .folha-cab, antes do X
 // Por um instante, as Configurações desenham os cartões de todas as abas, e o Abrir tudo e o Fechar tudo tocam em todos
 document.addEventListener('dobrartudo-todas', (e) => { S.cfgTodas = !!e.detail.liga; semPular('#app .dobrar-tudo', render); });

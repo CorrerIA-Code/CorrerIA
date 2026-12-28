@@ -1,19 +1,15 @@
-"""Os e-mails do governo no Gmail da casa, com a conta do Google (google_conta.py). As contas puras são do gov.py:
-quem mandou de verdade, o texto sem os links, o pedido à IA e a conferência do que ela devolveu.
+"""Os e-mails do governo no Gmail da casa, com a conta do Google (google_conta.py); as contas puras são do gov.py.
 
-De tempos em tempos, procura no Gmail os e-mails dos remetentes escolhidos que chegaram depois de ligar e lê só os novos. Só leitura: lá nada muda,
-nem o «não lido». Cada um vira uma mensagem na Conversa e um aviso no celular, com o resumo da IA (que lê sem ferramenta nenhuma) ou, sem ela, com o
-assunto. O corpo nunca é guardado nem vai para o registro. Nada é lançado sozinho.
+De tempos em tempos, lê os e-mails novos dos remetentes escolhidos que chegaram depois de ligar. Só leitura: lá nada muda, nem o «não
+lido». Cada um vira uma mensagem na Conversa e um aviso no celular, com o resumo da IA (que lê sem ferramenta nenhuma) ou, sem ela, com o
+assunto. O corpo nunca é guardado nem vai para o registro, e nada é lançado sozinho.
 
-As escolhas (de quem, de quanto em quanto tempo, quem recebe) ficam em /data/emails_gov.json, que entra no backup. O que chegou (30 dias: o id, de
-quem, o assunto, o dia e o resumo), desde quando e o erro ficam em /data/emails_gov_estado.json, fora dele: num computador novo ou com outra conta do
-Google, começa dos e-mails que chegarem dali em diante. Só biblioteca padrão.
+Mais duas listas de remetentes: a dos compromissos (agenda), de que a IA tira o dia, a hora e o local para a pessoa pôr na agenda (sem o
+dia certo, nada); e a das encomendas (entregas), que junta os vários e-mails da mesma compra numa encomenda só (encomendas.py).
 
-Uma segunda lista de remetentes, a dos compromissos (agenda, com a chave agenda_on): do e-mail deles a IA tira o dia, a
-hora e o local (agenda_email.py), e a pessoa responde se põe na agenda. Só com a IA e o CronologIA ligados; sem o dia certo, nada.
-
-Uma terceira, a das encomendas (entregas, com a chave entregas_on): o que a IA leu dos vários e-mails da mesma compra
-se junta numa encomenda só (encomendas.py), que fica no estado, fora da Conversa. De manhã, o celular diz o que chega hoje."""
+As escolhas ficam em /data/emails_gov.json, que entra no backup. O que chegou nos últimos 30 dias, desde quando e o erro ficam em
+/data/emails_gov_estado.json, fora dele: num computador novo ou com outra conta do Google, começa dos e-mails que chegarem dali em
+diante."""
 import base64
 import json
 import os
@@ -121,10 +117,9 @@ def aviso(it):
 
 
 class Emails:
-    """conta: a google_conta.Conta (pedir, permite, quem). ler e gravar: as escolhas. ia(pedido): os campos do gov.ESTRUTURA, ou None com a IA
-    desligada. chegou(item): põe na Conversa e avisa no celular; se levantar, vai de novo em 10 minutos. Quem já recebeu fica em item["foram"],
-    que é guardado com ele. ia_agenda(pedido): os campos do agenda_email.ESTRUTURA; agenda_falta: "" quando dá para ler os compromissos, ou o que
-    falta («ia», «cronologia»). ia_entrega(pedido): os campos do encomendas.ESTRUTURA; entrega_falta: "" ou «ia»."""
+    """conta: a google_conta.Conta. ler e gravar: as escolhas. ia, ia_agenda e ia_entrega (pedido): os campos da ESTRUTURA do gov.py, do
+    agenda_email.py e do encomendas.py, ou None com a IA desligada. agenda_falta e entrega_falta: "" ou o que falta («ia», «cronologia»).
+    chegou(item): põe na Conversa e avisa no celular; se levantar, vai de novo em 10 minutos, só para quem não está em item["foram"]."""
 
     def __init__(self, conta, estado_arq, ler, gravar, ia, chegou, log=print, agora=time.time, ia_agenda=None, agenda_falta=lambda: "",
                  ia_entrega=None, entrega_falta=lambda: ""):
@@ -162,10 +157,9 @@ class Emails:
                 + (e["entregas"] if e["entregas_on"] and e["entregas"] and not self.entrega_falta() else []))
 
     def mudar(self, c):
-        """Uma escolha da tela: on, remetente (com marca: põe ou tira), minutos ou recebe; dos compromissos, agenda_on e agenda (um
-        remetente, também com a marca); das encomendas, entregas_on, entregas e entregas_hora ("" não avisa). Só valem os e-mails que
-        chegarem depois; das lojas, também os dos últimos dias, para achar o que já está a caminho. Um remetente fica numa lista só: a
-        última escolhida."""
+        """Uma escolha da tela: on, remetente, minutos ou recebe; agenda_on e agenda; entregas_on, entregas e entregas_hora ("" não avisa).
+        Só valem os e-mails que chegarem depois; das lojas, também os dos últimos dias, para achar o que já está a caminho. Um remetente
+        fica numa lista só: a última escolhida."""
         with self.trava:
             e, st, agora = self.escolhas(), self.estado(), self.agora()
             de_antes = agora - encomendas.ATRAS * DIA
@@ -329,8 +323,8 @@ class Emails:
 
     # ---- A nota de um item do InventarIA (nota.py), só quando a pessoa toca lá em Procurar no e-mail
     def procurar_nota(self, quem, nome, loja="", dia=""):
-        """[{id, de, assunto, dia, arquivos: [nome]}], o mais provável antes. Só o que passou na conferência do Gmail. quem: guarda o que ela
-        achou, e o pegar_nota só abre um desses."""
+        """[{id, de, assunto, dia, arquivos: [nome]}], o mais provável antes. Só o que passou na conferência do Gmail. Guarda o que `quem`
+        achou: o pegar_nota só abre um desses."""
         if not self.conta.permite(LER):
             raise ErroGoogle(PERMITIR, login=True)
         ps, lojas = nota.palavras(nome), nota.palavras(loja, 2)
@@ -416,8 +410,8 @@ class Emails:
                                                    "notas": "\n".join(x for x in (it["resumo"], f"Do e-mail de {it['de']}, {dia_br(it['dia'])}.") if x)}
 
     def fez(self, mid, onde, resposta=""):
-        """Guarda o id do que foi posto, para o mesmo toque tirar. Sem resposta: foi tirado. O app diz «id: …» no fim da primeira linha: o
-        último dela, porque o título do e-mail, que vem antes, também pode ter um. Sem o id, fica posto do mesmo jeito (o pedido explica)."""
+        """Guarda o id do que foi posto, para o mesmo toque tirar; sem resposta, foi tirado. O app diz «id: …» no fim da primeira linha:
+        vale o último dela, porque o título do e-mail, que vem antes, também pode ter um."""
         feito = dict(self.item(mid).get("feito") or {})
         m = re.search(r".*\bid: ?(\S.*?)\.?$", (str(resposta or "").strip().splitlines() or [""])[0])
         if resposta:

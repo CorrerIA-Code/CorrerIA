@@ -1,10 +1,12 @@
 # GerencIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/icon.png" width="96" alt=""></p>
+
 Seu dinheiro num lugar só: o caixa do dia a dia (o que entra, o que sai, fixos, parcelas e faturas de cartão) e os investimentos (quanto você tem, onde está, de quem é e quanto vai ter daqui a alguns anos).
 
 ## Instalar
 
-O GerencIA funciona no Home Assistant ou sem ele, no site da casa (veja **No site próprio**). No Home Assistant:
+O GerencIA funciona no Home Assistant ou sem ele, no site próprio (veja **No site próprio**). No Home Assistant:
 
 1. Abra **Configurações > Aplicativos > Loja de aplicativos**, toque no menu **⋮ > Repositórios** e cole `https://github.com/CorrerIA-Code/CorrerIA`.
 2. Abra **GerencIA**, toque em **Instalar**, depois em **Iniciar**, e ligue **Mostrar na barra lateral**.

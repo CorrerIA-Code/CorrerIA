@@ -37,7 +37,7 @@ ul.rd-etapas > li:last-child { border-bottom: 0; }
 .dados-acoes .btn { width: 100%; min-width: 0; text-decoration: none; }
 /* Até 359 px, um botão por linha («Salvar e testar» encostava na borda); o Criar backup e o Ver backups cabem lado a lado */
 @media (max-width: 359px) { .dados-acoes.dois { grid-template-columns: 1fr; } #backup .dados-acoes.dois { grid-template-columns: 1fr 1fr; } }
-/* No quadro da Conta do Google e no do Gemini Notebook, um por linha no celular («Entrar com o Google» ficava sem o ícone) */
+/* No quadro da Conta do Google e no do Gemini Notebook, um por linha no celular: lado a lado, «Entrar com o Google» perde o ícone */
 @media (max-width: 480px) { #google .dados-acoes.dois, #outlook .dados-acoes.dois, #notebook .dados-acoes.dois { grid-template-columns: 1fr; } }
 /* Criar backup e Ver backups numa linha também em 320 px (o texto não quebra: o ícone sai antes) */
 .dados-acoes.dois .btn { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
@@ -123,8 +123,8 @@ body.lado .ch-msg.ia:has(.ch-tela) { max-width: min(78%, 900px); }
 .ch-outros { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 2px; max-width: 420px; }
 .ch-outros > span { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; }
 .ch-outros .btn { width: 100%; min-width: 0; }
-/* Um e-mail do governo na Conversa: os botões lado a lado, na largura da lista (num celular, «Pôr no calendário» quebrava); e o que não passou na
-   conferência do Gmail, com o sinal do lado */
+/* Um e-mail do governo na Conversa: os botões lado a lado, na largura da lista; e o que não passou na conferência do Gmail, com o sinal
+   do lado */
 #app .ch-msg[data-gov] { width: 100%; max-width: 100%; }
 .ch-msg[data-gov] > .ch-bolha { align-self: flex-start; max-width: 88%; }
 body.lado .ch-msg[data-gov] > .ch-bolha { max-width: min(78%, 900px); }
@@ -141,7 +141,7 @@ body.lado .ch-msg[data-gov] > .ch-bolha { max-width: min(78%, 900px); }
 .ch-pe > * { max-width: 608px; margin-inline: auto; }
 .ch-barra { display: flex; align-items: flex-end; gap: 8px; }
 .ch-barra .inp { flex: 1; min-height: 46px; max-height: 140px; field-sizing: content; resize: none; padding: 11px 14px; border-radius: 23px; }
-/* Vazia, a caixa não rola (o texto de exemplo quebrava em duas linhas e criava uma barra de rolagem) */
+/* Vazia, a caixa não rola: o texto de exemplo quebra em duas linhas */
 .ch-barra .inp:placeholder-shown { overflow: hidden; }
 .ch-barra .inp::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ch-bt { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: var(--text-2); background: var(--card-2); }
@@ -197,7 +197,7 @@ body.lado .ch-msg[data-gov] > .ch-bolha { max-width: min(78%, 900px); }
 #toast {
   position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0;
   background: var(--text); color: var(--bg); padding: 11px 18px; border-radius: 12px; font-size: 15px; width: max-content; max-width: calc(100vw - 32px);
-  pointer-events: none; transition: opacity .2s, transform .2s; z-index: 90; text-align: center;  /* Acima da janela (z-index 70): o erro do Salvar da ronda ficava escondido */
+  pointer-events: none; transition: opacity .2s, transform .2s; z-index: 90; text-align: center;  /* acima da janela (z-index 70), para o erro do Salvar da ronda aparecer */
 }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
 /* Com o Desfazer (o do OdisseIA e do GerencIA) */

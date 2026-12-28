@@ -78,7 +78,7 @@ def r_upload_start(h, query):
         size = 0
     if size > restore.UPLOAD_MAX:
         raise settings.ApiError(400, restore.GRANDE_IMPORTAR)
-    if size <= 0:  # Um arquivo vazio (antes, «Tamanho de arquivo inválido.»)
+    if size <= 0:  # Um arquivo vazio
         raise settings.ApiError(400, restore.INCOMPLETO)
     restore.cleanup_uploads()
     uid = secrets.token_hex(8)

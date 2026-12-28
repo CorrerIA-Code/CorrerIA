@@ -1,5 +1,5 @@
 """Os gráficos que levam a uma ação: Renda comprometida, O que mais subiu, Quanto sobrou, Horas × previsão e Cartões, cada um com o seu sinal (ruim,
-bom ou neutro). As contas são as mesmas da tela (o dadosGraficos do app.js, conferido nos testes) e servem aos Gráficos, ao Relatório (a página e
+bom ou neutro). As contas são as mesmas da tela (o dadosGraficos do charts.js, conferido nos testes) e servem aos Gráficos, ao Relatório (a página e
 o PDF, que desenham daqui), à ferramenta indicadores do CorrerIA e aos avisos do agora e do resumo. Só biblioteca padrão."""
 import html
 import math
@@ -52,7 +52,7 @@ def _cat(d, cid):
 
 
 def e_assinatura(d, cid):
-    """A categoria Assinaturas (a c-assinaturas ou uma com esse nome): o ehAssinatura do app.js."""
+    """A categoria Assinaturas (a c-assinaturas ou uma com esse nome): o ehAssinatura do benefits-reader.js."""
     return cid == "c-assinaturas" or calc._sem_acento((_cat(d, cid) or {}).get("nome")) == "assinaturas"
 
 
@@ -64,7 +64,7 @@ def _cor(c):
 
 def _movs(d, meses, cfg, contas):
     """O que entrou e saiu em cada mês do caixa (pela data do caixa: no cartão, o vencimento da fatura), como o
-    lancamentosEntre do app.js: a renda, os descontos na fonte, os aportes e os gastos (fixos, parcelas e assinaturas)."""
+    lancamentosEntre do cash-math.js: a renda, os descontos na fonte, os aportes e os gastos (fixos, parcelas e assinaturas)."""
     lim = {y: (calc.ini_comp(d, y, cfg), calc.fim_comp(d, y, cfg)) for y in meses}
     out = {y: dict.fromkeys(CAMPOS, 0.0) for y in meses}
     aportes = {r.get("id") for r in d.get("recorrencias") or [] if isinstance(r, dict) and r.get("aporte") and r.get("id")}
@@ -219,7 +219,7 @@ def _cartoes(d, hoje, contas):
 
 
 def dados(d, hoje=None):
-    """Tudo o que os Gráficos mostram (os 5 novos): a mesma estrutura do dadosGraficos do app.js."""
+    """Tudo o que os Gráficos mostram (os 5 novos): a mesma estrutura do dadosGraficos do charts.js."""
     hoje = hoje or date.today()
     cfg, contas = calc.fecha_cfg(d), calc.mapa_contas(d)
     ym = calc.comp_ym(d, hoje, cfg)
@@ -357,7 +357,7 @@ def gastos_indicadores(d, ym, ate_dia=31):
 
 def saldo_previsto(d, hoje=None, dias=DIAS_SALDO):
     """O saldo em caixa de hoje e dos próximos dias, com o que entra e sai em cada um (pela data do caixa). O que venceu e não foi pago (dos dois
-    meses do caixa antes deste para cá, os recebimentos também) conta hoje, como no saldo previsto do fim do mês (o saldoPrevisto do app.js)."""
+    meses do caixa antes deste para cá, os recebimentos também) conta hoje, como no saldo previsto do fim do mês (o saldoPrevisto do cash-math.js)."""
     hoje = hoje or date.today()
     cfg = calc.fecha_cfg(d)
     contas, fim = calc.mapa_contas(d), hoje + timedelta(days=dias)
@@ -385,7 +385,7 @@ def _dd_mm(dia):
 
 
 def tem_caixa(d):
-    """O temCaixa do app.js: algum lançamento ou fixo."""
+    """O temCaixa do cash-math.js: algum lançamento ou fixo."""
     return bool(d.get("lancamentos") or d.get("recorrencias"))
 
 
@@ -393,7 +393,7 @@ def caixa_do_mes(d, hoje=None):
     """O sinal
     do Saldo em caixa. O saldo de cada dia, de hoje ao fim do mês do caixa (o saldo_previsto: o que está lançado e os fixos;
     o que venceu e não foi pago conta hoje): o primeiro dia negativo é ruim, «O caixa fica negativo em 20/12»; senão, bom, «O
-    caixa fecha o mês positivo». fim: o saldo no último dia (o saldoPrevisto do app.js). O caixaDoMes do app.js."""
+    caixa fecha o mês positivo». fim: o saldo no último dia (o saldoPrevisto do cash-math.js). O caixaDoMes do cash-flow.js."""
     hoje = hoje or date.today()
     cfg = calc.fecha_cfg(d)
     ym = calc.comp_ym(d, hoje, cfg)
@@ -415,7 +415,7 @@ DATA_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 def variacao_patrimonio(d, campo="meu"):
     """Quanto o patrimônio subiu ou caiu em 12 meses, pelo histórico (os investimentos; campo: meu, total ou
     terceiros): o último ponto contra o último de um ano antes; com menos de um ano, contra o primeiro (de outro mês). Subiu é
-    bom, caiu é ruim. None sem base. O variacaoPatrimonio do app.js."""
+    bom, caiu é ruim. None sem base. O variacaoPatrimonio do cash-flow.js."""
     pts = sorted((p["d"][:10], calc.num(p.get(campo, p.get("total") if campo == "meu" else 0))) for p in d.get("historico") or []
                  if isinstance(p, dict) and isinstance(p.get("d"), str) and DATA_RE.match(p["d"]))
     if len(pts) < 2:
@@ -629,18 +629,18 @@ def uso_da_tela(uso, contas_ids=None):
     return out
 
 
-# ---------------------------------------------------------------- o desenho (o mesmo da tela: o barrasG, o linhaG e o divergenteG do app.js)
-# Cada gráfico vira uma lista de formas; a página do relatório as escreve em SVG (com as cores do tema) e o PDF, com o pdf.py.
-# As cores pelo nome: a (a do app), ruim, bom, mut, linha, txt e as fixas das pilhas. 1.192.0 (a revisão final): na página, o
-# desenho tem a largura do cartão (o larg do pedido), com a letra sempre de 12 px; no PDF, 360 e a letra de 11. A margem da
-# escala é a do número mais largo (antes, fixa: «150 mil» saía «50 mil»), e o mês e o número que não cabem são pulados.
+# ---------------------------------------------------------------- o desenho (o mesmo da tela: o barrasG, o linhaG e o divergenteG do
+# charts.js) Cada gráfico vira uma lista de formas; a página do relatório as escreve em SVG (com as cores do tema) e o PDF, com o pdf.py. As
+# cores pelo nome: a (a do app), ruim, bom, mut, linha, txt e as fixas das pilhas. Na página, o desenho tem a largura do cartão (o larg do
+# pedido), com a letra sempre de 12 px; no PDF, 360 e a letra de 11. A margem da escala é a do número mais largo, e o mês e o número que não
+# cabem são pulados.
 W, LETRA, LETRA_PDF = 360, 12, 11
 CORES_FIXAS = {"fixos": "#62B5FF", "parcelas": "#FFA23E", "assinaturas": "#B99BFF"}
 UNIDADES = ((1e9, " bi"), (1e6, " mi"), (1e3, " mil"))
 
 
 def passo(x):
-    """O niceStep do app.js: 1, 2, 2,5, 5 ou 10 vezes uma potência de 10."""
+    """O niceStep do investments-charts.js: 1, 2, 2,5, 5 ou 10 vezes uma potência de 10."""
     if x <= 0:
         return 1
     p = 10 ** math.floor(math.log10(x))

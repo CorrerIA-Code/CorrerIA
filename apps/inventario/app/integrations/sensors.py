@@ -74,10 +74,10 @@ _mais_sensores = {CONS_SENSOR: {"sig": None, "at": 0.0}, GAR_SENSOR: {"sig": Non
 
 
 def consumiveis_state(hoje=None) -> dict | None:
-    """O sensor dos consumíveis que já acabaram ou, 1.226.0, venceram (os arquivados ficam de fora): o número no estado; itens
-    (nome, cômodo onde se usa, com Consumíveis por cômodo, desde quando e, no que passou da validade, venceu), o que acabou há mais
-    tempo primeiro; esta_semana, os nomes dos que acabam ou vencem até o domingo; proximo e proximo_em, o próximo. None com Usar
-    consumíveis desligado."""
+    """O sensor dos consumíveis que já acabaram ou venceram (os arquivados ficam de fora): o número no estado; itens
+     (nome, cômodo onde se usa, com Consumíveis por cômodo, desde quando e, no que passou da validade, venceu), o que acabou há mais
+     tempo primeiro; esta_semana, os nomes dos que acabam ou vencem até o domingo; proximo e proximo_em, o próximo. None com Usar
+     consumíveis desligado."""
     if not enabled.consumiveis_enabled():
         return None
     hoje = hoje or news_mod.news_today()
@@ -184,9 +184,8 @@ def remove_sensors():
     remove_mais_sensores()
 
 
-# 1.192.0 (sensores.md, SE-VA2, como o rodada_sensores do CorrerIA 1.138.0): o Home Assistant que reinicia esquece os
-# sensores mandados pela API; a cada 5 minutos, o primeiro dos mandados (em ordem alfabética) sumido (404) manda todos de
-# novo na hora, sem esperar os 15 minutos
+# o Home Assistant que reinicia esquece os sensores mandados pela API; a cada 5 minutos, o primeiro dos mandados (em ordem alfabética)
+# sumido (404) manda todos de novo na hora, sem esperar os 15 minutos
 SENSORES_CONFERIR = 300
 _volta_sensores = {"limpo": False, "sem_ia": False, "visto": 0.0}
 
