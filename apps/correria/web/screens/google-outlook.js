@@ -1,0 +1,141 @@
+/* O Google e o Outlook. */
+/* Configurações › Integrações › Conta do Google, desligada de início: cada lista que a pessoa escolher vira uma planilha no Google Drive dela,
+   sempre a mesma, e o Resumo do mês e os blocos do MemorIA, documentos. O login é o do Gemini Notebook (com o ID do cliente que já está lá, se
+   houver); da conta só vem o começo do e-mail; do cliente, o fim da chave; e nenhum token. A segunda chave, os E-mails do governo, com a mesma
+   conta: o login aparece uma vez, no quadro da primeira ligada, e quem já tinha entrado só para as planilhas permite o Gmail no quadro dos e-mails,
+   sem perder as planilhas: o Google Agenda e o Google Tasks, só no site com a base nele: no Home Assistant, a agenda e as listas do Google já chegam
+   pela integração dele */
+const G_ICONES = { lancamentos: 'wallet', investimentos: 'trending-up', itens: 'package', compras: 'cart', tarefas: 'list-checks', agenda: 'calendar-days' };
+function carregarBlocosG() {
+  return pedir('google/blocos').then(r => { S.gBlocos = r.blocos || []; veio('google_blocos'); render(); }).catch(err => { FALTOU.google_blocos = err; render(); });
+}
+// as partes do cartão, na ordem: a primeira ligada leva o login, o nome da conta e o Sair; apis: as que a pessoa ativa no Google Cloud
+function partesGoogle(e) {
+  const g = e.google || {}, m = e.emails || {}, A = e.agendas || {}, da = (id, nome, api) => ({ id, nome, on: !!(A[id] || {}).on, pode: !(A[id] || {}).falta, apis: [[api, nome]] });
+  return [{ id: 'planilhas', nome: 'o Google Drive', on: !!g.ligado, pode: true, apis: [['sheets', 'Google Planilhas'], ['drive', 'Google Drive']] },
+    { id: 'emails', nome: 'Gmail', on: !!m.on, pode: !!m.permitido, apis: [['gmail', 'Gmail']] },
+    da('google_agenda', 'Google Agenda', 'calendar-json'), da('google_tarefas', 'Google Tasks', 'tasks')].filter(p => p.on);
+}
+const donoG = (e, id) => (partesGoogle(e)[0] || {}).id === id;
+const contaG = e => `<div class="status">Conectado · ${esc(e.google.conta.email).replace('…', '…\u2060')}</div>${administra() ? '' : SO_ADM}`;
+// o que falta permitir, tudo num login só, no quadro da primeira que falta; nos outros, só a frase
+function permitirG(e, id) {
+  const falta = partesGoogle(e).filter(p => !p.pode), eu = falta.find(p => p.id === id);
+  return (falta[0] === eu ? loginGoogle(e, `Falta permitir ${juntarE(falta.map(p => 'o ' + p.nome))}`) : `<div class="status manual">Falta permitir o ${eu.nome}</div>`)
+    + (donoG(e, id) && administra() ? `<div class="dados-acoes">${SAIR_G}</div>` : '');
+}
+function cardGoogle(e) {
+  const g = e.google || {}, m = e.emails || {}, A = e.agendas || {}, quadro = corpo => `<div class="sub-op"><div class="sub-box">${corpo}</div></div>`;
+  const chave = (id, a, on, icone, nome, frase) => `<div class="linha-sw" id="${id}"><div>${tituloLinha(icone, nome)}<span>${frase}</span></div>
+        <button class="sw${on ? ' on' : ''}" data-a="${a}" role="switch" aria-checked="${!!on}" aria-label="${nome}"></button></div>`;
+  return `<section class="card" id="google">${cab('cloud', 'Conta do Google')}
+      ${chave('google-chave', 'google-ligar', g.ligado, 'sheet', 'Listas em planilhas', 'As listas da casa em planilhas do seu Google Drive, sempre em dia.')}
+      ${g.ligado ? quadro(g.conta.conectado ? listasGoogle(g) : loginGoogle(e)) : ''}
+      ${chave('emails-chave', 'emails-ligar', m.on, 'mail', 'E-mails do governo', `Os avisos do governo que chegam no seu Gmail viram mensagem ${iaOn(e) ? 'na Conversa' : 'nos Gráficos'} e no celular.`)}
+      ${m.on ? quadro(emailsGov(e)) : ''}
+      ${A.disponivel ? DE_FORA.filter(x => x.conta === 'google').map(x => chaveDeFora(e, x) + (A[x.id].on ? quadro(deFora(e, x)) : '')).join('') : ''}</section>`;
+}
+/* As agendas e as listas de fora no site: quais aparecem. Quem lê e grava nelas é a ponte do site; o CronologIA e o ResolvIA mostram como as outras */
+const DE_FORA = [
+  { id: 'google_agenda', conta: 'google', icone: 'calendar-days', nome: 'Google Agenda', frase: 'As suas agendas do Google no CronologIA. O que muda num lado muda no outro.', quais: 'Quais agendas', ver: true },
+  { id: 'google_tarefas', conta: 'google', icone: 'list-checks', nome: 'Google Tasks', frase: 'As suas listas do Google no ResolvIA. O que muda num lado muda no outro.', quais: 'Quais listas', dica: 'O Google guarda só o dia do prazo, sem a hora.' },
+  { id: 'outlook', conta: 'outlook', icone: 'calendar-days', nome: 'Agenda do Outlook', frase: 'As suas agendas do Outlook no CronologIA. O que muda num lado muda no outro.', quais: 'Quais agendas', ver: true, a: true }];
+const chaveDeFora = (e, x) => `<div class="linha-sw" id="fora-${x.id}"><div>${tituloLinha(x.icone, x.nome)}<span>${x.frase}</span></div>
+        <button class="sw${e.agendas[x.id].on ? ' on' : ''}" data-a="fora-ligar" data-v="${x.id}" role="switch" aria-checked="${!!e.agendas[x.id].on}" aria-label="${x.nome}"></button></div>`;
+function deFora(e, x) {
+  const a = e.agendas[x.id], dono = donoG(e, x.id);
+  if (!e.google.conta.conectado) return dono ? loginGoogle(e) : '<div class="status manual">Falta entrar com o Google</div>';
+  if (a.falta) return permitirG(e, x.id);
+  const sai = dono && administra();
+  return `${dono ? contaG(e) : ''}${escolhasDeFora(a, x)}
+      <div class="dados-acoes${sai ? ' dois' : ''}">${sai ? SAIR_G : ''}<button class="btn out" data-a="fora-atualizar" data-v="${x.id}">${ic('refresh', 'ic-s')}Atualizar agora</button></div>`;
+}
+function escolhasDeFora(a, x) {
+  const erros = [...new Set(a.itens.filter(i => i.sim && i.erro).map(i => i.erro))], so = x.ver && a.itens.some(i => !i.grava);
+  return `${a.erro ? `<div class="status erro"><span>${esc(a.erro)}${a.link ? ` ${site(esc(a.link[1]), esc(a.link[0]))}` : ''}</span></div>` : ''}
+      ${erros.map(t => `<div class="status erro"><span>${esc(juntarE(a.itens.filter(i => i.sim && i.erro === t).map(i => i.nome)))}: ${esc(t)}</span></div>`).join('')}
+      ${a.itens.length ? `<div class="campo">${tituloLinha(x.icone, x.quais)}
+        <div class="chips-tempo" role="group" aria-label="${x.quais}">${a.itens.map(i => `<button class="chip${i.sim ? ' on' : ''}" data-a="fora-escolher" data-v="${x.id}" data-id="${i.id}" aria-pressed="${i.sim}">${ic(i.grava ? x.icone : 'eye', 'ic-s')}${esc(i.nome)}</button>`).join('')}</div>
+        ${so || x.dica ? `<span class="dica">${so ? 'As que têm o olho são só para ver.' : x.dica}</span>` : ''}</div>` : a.erro ? '' : '<div class="status manual">Procurando…</div>'}`;
+}
+/* A conta da Microsoft: o ID do aplicativo que a pessoa registrou e o login pelo código, colado na página dela. Enquanto o código espera, a tela
+   pergunta a cada 4 segundos (o relógio do fim deste arquivo) */
+function cardOutlook(e) {
+  const A = e.agendas || {}, x = DE_FORA.find(y => y.id === 'outlook');
+  if (!A.disponivel) return '';
+  return `<section class="card" id="outlook">${cab('cloud', 'Conta do Outlook')}
+      ${chaveDeFora(e, x)}${A.outlook.on ? `<div class="sub-op"><div class="sub-box">${e.outlook.conectado && !A.outlook.falta ? `<div class="status">Conectado${e.outlook.email ? ` · ${esc(e.outlook.email).replace('…', '…\u2060')}` : ''}</div>${escolhasDeFora(A.outlook, x)}
+        ${administra() ? '' : SO_ADM}<div class="dados-acoes${administra() ? ' dois' : ''}">${administra() ? `<button class="btn perigo" data-a="outlook-sair">${ic('unlink', 'ic-s')}Sair da conta</button>` : ''}<button class="btn out" data-a="fora-atualizar" data-v="outlook">${ic('refresh', 'ic-s')}Atualizar agora</button></div>` : loginOutlook(e.outlook)}</div></div>` : ''}</section>`;
+}
+function loginOutlook(o) {
+  if (!administra()) return `<div class="status ${o.vencido || o.erro ? 'erro' : 'manual'}">${esc(o.erro || o.vencido || 'Falta entrar com o Outlook')}</div>${SO_ADM}`;
+  if (!o.cliente) {
+    return `<div class="yt-saiba"><p>Uma vez só, com a sua conta da Microsoft:</p><ol>
+          <li>Em ${site('https://go.microsoft.com/fwlink/?linkid=2083908', 'Registros de aplicativo')}, toque em <b>Novo registro</b>, dê um nome e escolha <b>Qualquer locatário do Entra ID + contas pessoais da Microsoft</b>.</li>
+          <li>Toque em <b>Registrar</b>, abra <b>Autenticação</b> e ligue <b>Permitir fluxos de clientes públicos</b>.</li>
+          <li>Em <b>Visão geral</b>, copie o <b>ID do aplicativo (cliente)</b> e cole aqui.</li></ol>
+          <p>Se a página pedir um diretório, crie antes a ${site('https://azure.microsoft.com/pricing/purchase-options/azure-account', 'conta gratuita do Azure')} com o mesmo e-\u2060mail.</p></div>
+        <div class="campo">${rotulo('f-o-id', 'key', 'ID do aplicativo')}<input id="f-o-id" class="inp" type="text" data-f="o-id" value="${esc(S.form['o-id'] || '')}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000"></div>
+        <div class="dados-acoes"><button class="btn pri" data-a="outlook-cliente">${ic('check', 'ic-s')}Salvar</button></div>`;
+  }
+  if (o.codigo) {
+    return `<div class="status manual">Falta entrar com o Outlook</div>
+        <div class="yt-saiba"><ol><li>Copie o código e abra a página da Microsoft.</li><li>Cole o código lá, escolha a conta e toque em <b>Aceitar</b>.</li><li>Volte aqui: as agendas aparecem sozinhas.</li></ol></div>
+        <div class="campo">${rotulo('f-o-codigo', 'key', 'Código')}<div class="copiar"><input id="f-o-codigo" class="inp" readonly value="${esc(o.codigo)}"><button class="btn peq out" data-a="copiar" data-v="f-o-codigo" aria-label="Copiar o código">${ic('copy', 'ic-s')}Copiar</button></div></div>
+        <div class="dados-acoes dois"><button class="btn out" data-a="outlook-cancelar">${ic('x', 'ic-s')}Cancelar</button><a class="btn pri" href="${esc(o.pagina)}" target="_blank" rel="noopener noreferrer">${ic('external-link', 'ic-s')}Abrir a página</a></div>`;
+  }
+  return `<div class="status ${o.vencido || o.erro ? 'erro' : 'manual'}">${esc(o.erro || o.vencido || 'Falta entrar com o Outlook')}</div>
+      <div class="dados-acoes dois"><button class="btn perigo" data-a="outlook-esquecer">${ic('trash', 'ic-s')}Apagar o ID</button><button class="btn pri" data-a="outlook-login">${ic('external-link', 'ic-s')}Entrar com o Outlook</button></div>`;
+}
+// falta: já entrou, e só uma parte não foi permitida; a mesma conta entra de novo, e o que ela já tinha dado continua valendo
+function loginGoogle(e, falta = '') {
+  if (!administra()) return `<div class="status ${e.google.conta.vencido ? 'erro' : 'manual'}">${esc(e.google.conta.vencido || falta || 'Falta entrar com o Google')}</div>${SO_ADM}`;
+  const g = e.google.conta, c = { ...g, do_notebook: g.do_notebook && g.tem_notebook };  // o ID pode ter saído do Gemini Notebook depois: aí é uma cópia daqui
+  const ativar = partesGoogle(e).filter(p => !falta || !p.pode).flatMap(p => p.apis).map(x => 'o ' + ativarApi(...x));
+  const campo = (id, icone, titulo, tipo, dica) => `<div class="campo">${rotulo('f-' + id, icone, titulo)}<input id="f-${id}" class="inp" type="${tipo}" data-f="${id}" value="${esc(S.form[id] || '')}" autocomplete="off" spellcheck="false" placeholder="${dica}"></div>`;
+  if (!c.cliente) {
+    return `${passosGoogle()}
+        ${campo('g-id', 'key', 'ID do cliente', 'text', '…apps.googleusercontent.com')}
+        ${campo('g-seg', 'lock', 'Chave secreta do cliente', 'password', 'Cole aqui')}
+        <div class="dados-acoes${c.tem_notebook ? ' dois' : ''}">${c.tem_notebook ? `<button class="btn out" data-a="google-outro">${ic('notebook', 'ic-s')}Usar o do Gemini Notebook</button>` : ''}<button class="btn pri" data-a="google-cliente">${ic('check', 'ic-s')}Salvar</button></div>`;
+  }
+  return `<div class="status ${c.vencido ? 'erro' : 'manual'}">${esc(c.vencido || falta || 'Falta entrar com o Google')}</div>
+        <div class="yt-saiba">${c.do_notebook && !falta ? '<p>Vale o ID do cliente que já está no Gemini Notebook.</p>' : ''}<ol>${c.vencido ? '' : `
+          <li>Ative ${juntarE(ativar)} no mesmo projeto.</li>`}
+          <li>Toque em <b>Entrar com o Google</b>, escolha a ${falta ? 'mesma ' : ''}conta, marque todas as caixas e toque em <b>Continuar</b>.</li>
+          <li>No fim, a página não abre, e tudo bem: copie o endereço inteiro da barra (começa com http://127.0.0.1) e cole aqui.</li></ol>${c.vencido ? `
+          <p>Venceu em 7 dias? Em ${site('https://console.cloud.google.com/auth/audience', 'Público-alvo')}, passe o app para <b>Em produção</b> antes de entrar.</p>` : c.do_notebook || falta ? '' : `
+          <p>Se aparecer <b>redirect_uri_mismatch</b>: o cliente não é do tipo App para computador. Toque em <b>Apagar o ID do cliente</b> e crie outro.</p>`}</div>
+        ${campo('g-end', 'link', 'Endereço copiado', 'text', 'http://127.0.0.1…')}
+        <div class="dados-acoes dois"><button class="btn out" data-a="google-login">${ic('external-link', 'ic-s')}Entrar com o Google</button><button class="btn pri" data-a="google-concluir">${ic('check', 'ic-s')}Concluir</button></div>
+        ${falta ? '' : `<div class="dados-acoes">${c.do_notebook ? `<button class="btn out" data-a="google-outro" data-v="1">${ic('key', 'ic-s')}Usar outro ID do cliente</button>` : `<button class="btn perigo" data-a="google-esquecer">${ic('trash', 'ic-s')}Apagar o ID do cliente</button>`}</div>`}`;
+}
+const SAIR_G = `<button class="btn perigo" data-a="google-sair">${ic('unlink', 'ic-s')}Sair da conta</button>`;
+// uma de cada: a última vez, o erro com o próximo passo e o Abrir
+const andandoG = x => x.fazendo || (x.espera && !x.erro);
+const doGoogle = g => (g && g.conta && g.ligado && g.conta.conectado ? [...g.listas.filter(x => x.on), ...(g.resumo.on ? [{ ...g.resumo, nome: 'Resumo do mês', doc: true }] : []), ...g.blocos.map(x => ({ ...x, doc: true }))] : []);
+function linhaDoGoogle(x) {
+  const o = x.doc ? 'o' : 'a';
+  return `<li><span><b>${esc(x.nome)}</b>${andandoG(x) ? '<small>Atualizando…</small>' : x.em ? `<small>Atualizad${o} ${esc(quandoCurto(x.em).replace(' ', ' às '))}</small>` : ''}
+        ${x.erro && !x.fazendo ? `<small class="erro">${esc(x.erro)}${x.espera ? ' Tento de novo sozinho.' : ''}${x.link.length ? ` ${site(esc(x.link[1]), esc(x.link[0]))}` : ''}</small>` : ''}${x.nova ? `<small>${x.doc ? 'Não achei o documento de antes: este é novo.' : 'Não achei a planilha de antes: esta é nova.'}</small>` : ''}</span>
+        ${x.abrir ? `<a class="btn out peq" href="${esc(x.abrir)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir ${esc(x.nome)} no Google">${ic('external-link', 'ic-s')}Abrir</a>` : ''}</li>`;
+}
+function listasGoogle(g) {
+  if (g.memoria && !S.gBlocosPedidos) { S.gBlocosPedidos = true; carregarBlocosG(); }
+  const chip = (on, chave, icone, nome) => `<button class="chip${on ? ' on' : ''}" data-a="google-escolher" data-v="${esc(chave)}" data-nome="${esc(nome)}" aria-pressed="${!!on}">${ic(icone, 'ic-s')}${esc(nome)}</button>`;
+  const grupo = (nome, chips) => `<div class="chips-tempo" role="group" aria-label="${nome}">${chips.join('')}</div>`;
+  // os blocos do MemorIA, na ordem de lá; um marcado que saiu de lá (apagado, arquivado) fica no fim, para dar para desmarcar
+  const marcados = new Set(g.blocos.map(b => b.id)), B = g.memoria && S.gBlocos || [], blocos = [...B, ...g.blocos.filter(b => !B.some(x => x.id === b.id))];
+  const todas = doGoogle(g), andando = todas.some(andandoG), dia = quandoG(g.proxima);
+  return `${contaG(S.e)}
+      <div class="campo">${tituloLinha('sheet', 'Quais listas')}
+        ${g.listas.length ? `${grupo('Quais listas', g.listas.map(x => chip(x.on, x.id, G_ICONES[x.id], x.nome)))}<span class="dica">Uma planilha para cada. Telefones, IMEI e números de série ficam de fora.</span>` : '<span class="dica">Nenhum app ligado tem uma lista.</span>'}</div>
+      <div class="linha-sw" id="google-resumo"><div>${tituloLinha('file-text', 'Resumo do mês')}<span>Um documento por mês, com o que aconteceu nos apps.</span></div>
+        <button class="sw${g.resumo.on ? ' on' : ''}" data-a="google-escolher" data-v="resumo" role="switch" aria-checked="${!!g.resumo.on}" aria-label="Resumo do mês"></button></div>
+      ${g.memoria || blocos.length ? `<div class="campo" id="google-blocos">${tituloLinha('notebook-text', 'Blocos do MemorIA')}
+        ${blocos.length ? `${grupo('Blocos do MemorIA', blocos.map(b => chip(marcados.has(b.id), 'bloco:' + b.id, 'notebook-text', b.nome)))}${FALTOU.google_blocos ? deNovo('google_blocos') : '<span class="dica">Um documento para cada.</span>'}` : FALTOU.google_blocos ? deNovo('google_blocos') : `<span class="dica">${S.gBlocos ? 'Nenhum bloco.' : 'Procurando os blocos…'}</span>`}</div>` : ''}
+      ${todas.length ? `<div class="campo">${tituloLinha('refresh', 'Atualizar')}${escolhaTempo('google_cada')}</div>
+      ${g.cada ? `<div class="campo">${rotulo('google-hora', 'clock', 'Horário')}<select id="google-hora" class="inp" data-google-hora aria-label="Horário das planilhas">${HORAS.map(h => `<option value="${h}"${h === g.hora ? ' selected' : ''}>${h}</option>`).join('')}</select><span class="dica">Próxima vez: ${dia}.</span></div>` : ''}
+      <div class="campo">${tituloLinha('cloud', 'No seu Google Drive')}<ul class="zips" id="google-arquivos">${todas.map(linhaDoGoogle).join('')}</ul></div>` : ''}
+      ${administra() || todas.length ? `<div class="dados-acoes${administra() && todas.length ? ' dois' : ''}">${administra() ? SAIR_G : ''}${todas.length ? `<button class="btn out" data-a="google-atualizar"${andando ? ' disabled' : ''}>${ic('refresh', 'ic-s')}${andando ? 'Atualizando…' : 'Atualizar agora'}</button>` : ''}</div>` : ''}`;
+}

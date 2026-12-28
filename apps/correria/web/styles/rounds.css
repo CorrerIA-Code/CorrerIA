@@ -1,0 +1,116 @@
+/* As rondas. */
+/* O anel dos Remédios de hoje (o da CronologIA): quantos de quantos, com «n/total» no meio */
+.anel { position: relative; width: 44px; height: 44px; flex: none; display: inline-grid; place-items: center; }
+.anel svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.anel.ok .a-fg { stroke: var(--good); }
+.anel.bad .a-fg { stroke: var(--danger); }
+.anel b { font: 700 13px/1 var(--font-d); color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.anel.longo b { font-size: 10px; }
+.ch-ronda-bts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ch-msg.eu.ronda .ch-bolha { background: none; border: 1px dashed var(--line); color: var(--muted); font-size: 13.5px; }
+@media (min-width: 1000px) { .ch-ronda-onde { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 430px) { .cab-bts:has(> .bt-icone:nth-child(4)) { gap: 6px; } .cab-bts:has(> .bt-icone:nth-child(4)) .bt-icone { width: 40px; height: 40px; } } /* com quatro ou mais, um pouco menores no celular */
+/* Há quanto tempo foi a ronda de cada cômodo, o atrasado e o ponto de aviso no botão das Rondas */
+.ch-ronda-onde .btn > span { display: flex; flex-direction: column; align-items: center; min-width: 0; line-height: 1.15; }
+.ch-ronda-onde .btn small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.ch-ronda-onde .btn.atrasado { border-style: dashed; }
+.ch-ronda-onde .btn.atrasado :is(.ic-s, small) { color: var(--danger); }  /* O atraso em vermelho, como no resto do app */
+.bt-icone.aviso { position: relative; }
+/* O número de rondas atrasadas, como o do Agora do ResolvIA, no menu do lado, no botão de cima e no cartão da ronda. Em vermelho, como lá, e também
+   o das mensagens não lidas da Conversa */
+.n-atras { flex: none; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 11px; background: var(--danger); color: var(--on-danger);
+  font: 600 13px/20px var(--font); text-align: center; font-variant-numeric: tabular-nums; box-sizing: border-box; }
+:is(.side-link, .sl-l) .n-atras { margin-left: auto; }
+.voltar .n-atras { margin-left: 6px; }
+.rot .n-atras + .dobra-ic { margin-left: 0; }
+.rot h2 + .n-atras { margin-left: auto; }
+:is(.bt-icone, .tr-bt) .n-atras { position: absolute; top: -2px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; font-size: 12px; line-height: 16px; border: 1px solid var(--bg); }
+.ronda-hist li { display: flex; justify-content: space-between; gap: 10px; }
+.ronda-hist li span { color: var(--muted); font-size: 13.5px; white-space: nowrap; }
+/* A tela Rondas (Mais › Rondas) e a escolha de uma ronda sem cômodo */
+.ronda-grupos { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; }
+.ronda-card .acoes .btn { width: 100%; }
+@media (min-width: 1000px) { .ronda-card .acoes .btn { width: 280px; } }
+.ronda-outro { margin-top: 10px; }
+.duas-horas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; margin-top: 14px; }  /* O De e o Até do horário de silêncio */
+.duas-horas .campo { margin: 0; }
+.duas-horas .btn { grid-column: 1 / -1; }
+.ch-ronda-onde.um { grid-template-columns: 1fr; }
+ul.ronda-hist { list-style: none; margin: 0; padding: 0; }
+ul.ronda-hist li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+ul.ronda-hist li:last-child { border-bottom: 0; }
+/* Quem recebe e Testar no meu celular (os mesmos dos outros apps) */
+.quem { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.quem.um { grid-template-columns: minmax(0, 1fr); margin-bottom: 8px; }  /* Quem conectou a IA, na largura toda, em cima das pessoas */
+.quem-p { display: flex; justify-content: center; align-items: center; gap: 7px; min-width: 0; min-height: 50px; padding: 8px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-weight: 500; cursor: pointer; }
+.quem-p b { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.quem-p { flex-wrap: wrap; row-gap: 0; }
+.quem-p span { flex-basis: 100%; text-align: center; color: var(--muted); font-size: 12px; white-space: nowrap; line-height: 1.1; }
+.quem-p.on { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.quem-p.on .ic-s, .quem-p.on span { color: inherit; }
+/* A pessoa com a cor da CronologIA: o pontinho de 10 px e, marcada, o fundo com 18% da cor e a borda na cor, não na cor do app */
+.quem-p .pdot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+.quem-p.pcor.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, var(--card)); color: var(--text); }
+.quem-p.pcor.on span { color: var(--muted); }
+.op-testar { width: 100%; margin-top: 14px; }
+.campo + .op-testar { margin-top: 0; }  /* o campo de cima já tem os 16 px embaixo: o vão é um só */
+#ronda-aviso .sub-box .campo + .campo { margin-top: 14px; }
+
+/* O aviso dentro do cartão de cada ronda (a chave e o prazo dela) e o que o Quando perguntar de uma etapa quer dizer */
+.ronda-card .ronda-av { margin-top: 16px; }
+.rd-q-diz { display: block; margin-top: 6px; }
+.rd-q-diz:empty { display: none; }
+
+/* O cartão Rondas em Configurações › Opções: as Últimas rondas no tamanho das Últimas chamadas do Uso da IA */
+#rondas .rd-av { margin: 0 0 16px; }
+#ronda-aviso { margin-top: 14px; }
+.ronda-atras, .ronda-sem-aviso { display: flex; align-items: center; gap: 8px; }
+.ronda-ult { margin-top: 10px; }
+.ronda-ult li { justify-content: space-between; }
+.ronda-ult li span { font-size: 13px; white-space: nowrap; }
+
+/* O Como configurar do Falar (o título da linha com o ícone, os passos embaixo) */
+.como { margin: 14px 0 8px; }
+.como b { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+
+/* O Quadro da Tela cheia, em Configurações › Opções › Tela cheia: as listas (o Editar e a chave), o editor (os sensores escolhidos, com subir e
+   tirar, e os achados para adicionar) */
+.chips-tempo.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.chips-tempo.sete { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }  /* Os dias da semana, numa linha */
+.chips-tempo.sete .chip { padding: 6px 2px; }
+/* O Agrupar por do custo no Uso da IA, no cartão do PADROES.md («O alto das listas»): a linha que fecha e abre (o ícone de 18 px na cor do app, o
+   nome em 15 px, a seta; fechado, o escolhido em cinza) e as quatro escolhas numa barra só */
+.alto-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 4px 14px; margin: 4px 0 12px; }
+.agrupar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.agrupar:not(.fechado) { padding-bottom: 11px; }
+.agrupar-l { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 2px; color: var(--text); font: 500 15px/1.2 var(--font); text-align: left; -webkit-tap-highlight-color: transparent; }
+.agrupar-l > .ic-s:first-child { width: 18px; height: 18px; color: var(--accent-text); }
+.agrupar-l > .seta { margin-left: auto; color: var(--muted); transition: transform .2s; transform: rotate(90deg); }
+.agrupar-val { margin-left: -4px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); }
+.chips-tempo.uso-por { margin: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.chips-tempo.uso-por[hidden] { display: none; }
+/* O bloco na Tela cheia, numa grade 3x3 (a linha: em cima, no meio, embaixo; a coluna: esquerda, meio, direita) */
+.qd-grade { display: grid; gap: 6px; }
+.qd-grade-l { font-size: 13px; color: var(--muted); margin-top: 4px; }
+/* Até 359 px, o Esquerda com o ícone encostava nas bordas */
+@media (max-width: 359px) { .sub-op:has(.qd-grade) { padding-left: 0; } .qd-grade .chips-tempo { gap: 6px; } .qd-grade .chip { gap: 4px; padding: 6px 2px; font-size: 13px; } }
+.qd-lista > .qd-abre { min-width: 0; flex: 1; display: block; text-align: left; }
+.qd-lista > div.qd-abre { cursor: default; }
+.qd-lista .bt-icone { flex: none; }
+/* o padrão da família: entre o que abre e a chave, a linha fina em pé */
+.abre-sep { flex: none; width: 1px; height: 32px; background: var(--line-2); }
+.linha-sw span.abre-sep { font-size: 0; }
+.abre-sep.oculto { visibility: hidden; }
+.qd-lead { margin: -4px 0 14px; }
+.dados-acoes.nova-fim { margin-top: 6px; }
+/* O Salvar da Memória da IA na largura do cartão, como os outros */
+.dados-acoes.mem-acoes { margin-top: 4px; }
+
+/* A tela Agora: Hoje nos apps (o ícone e o nome de cada app, as linhas, a atrasada em vermelho), as listas do Quadro (o nome à esquerda, o valor à
+   direita e a barra embaixo) e o Placar */
+body[data-tela="agora"] .cab { margin-bottom: 18px; }
+.ag-app + .ag-app { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ag-app-h { display: flex; align-items: center; gap: 10px; }
+.ag-app-h .rot-ic { width: 32px; height: 32px; border-radius: 9px; }
+.ag-app-h b { flex: 1; min-width: 0; font: 600 19px/1.1 var(--font-d); }
+ul.ag-linhas { list-style: none; margin: 8px 0 0; padding: 0 0 0 42px; }

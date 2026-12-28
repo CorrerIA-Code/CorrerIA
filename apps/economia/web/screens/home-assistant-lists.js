@@ -1,0 +1,58 @@
+/* As listas do Home Assistant. */
+// lista do Home Assistant
+var LISTAS_HA = null, ultimoSync = null;
+function carregaListas(){
+  if (MODO !== 'addon'){
+    LISTAS_HA = [{id:'todo.shopping_list', nome:'Lista de compras'}, {id:'todo.compras', nome:'Compras (Google Tasks)'}];
+    pintaSyncUI(); return;
+  }
+  fetch('api/todos', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+    LISTAS_HA = arr(j.listas); pintaSyncUI();
+    if (j.erro) $('syncInfo').textContent = j.erro;
+  }).catch(function(){ LISTAS_HA = []; pintaSyncUI(); });
+}
+function pintaSyncInfo(){
+  var el = $('syncInfo'), st = ultimoSync;
+  if (!estado.sync.ativo){ el.textContent = ''; return; }
+  if (MODO !== 'addon'){ el.textContent = ''; return; }
+  if (st && st.erro){ el.textContent = st.erro; return; }
+  el.textContent = st && st.ultima ? 'Conferida ' + quando(st.ultima) + '.' : '';
+}
+function pintaSyncUI(){
+  var sel = $('syncEnt'), s = estado.sync, listas = LISTAS_HA || [];
+  $('syncDesc').hidden = !s.ativo;  // "o que entrar lá aparece aqui" só sincronizando
+  var opts = '<option value="">Não sincronizar</option>' + listas.map(function(l){ return '<option value="' + esc(l.id) + '">' + esc(l.nome) + '</option>'; }).join('');
+  if (s.entidade && !listas.some(function(l){ return l.id === s.entidade; })) opts += '<option value="' + esc(s.entidade) + '">' + esc(s.entidade) + '</option>';
+  sel.innerHTML = opts;
+  sel.value = s.ativo ? s.entidade : '';
+  $('syncNovos').checked = s.enviar_novos; $('syncAcabando').checked = s.enviar_acabando;
+  $('syncNovos').disabled = $('syncAcabando').disabled = !s.ativo;
+  pintaSyncInfo();
+}
+function puxaEstado(){
+  if (MODO !== 'addon') return;
+  fetch('api/estado', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(api){
+    if (api.sync){ ultimoSync = api.sync; pintaSyncInfo(); }
+    if (api.correria){ CORRERIA_ST = api.correria; pintaCorreria(); }
+    SEM_BANCO = !!api.sem_banco;
+    if (api.dados) pintaDados(api.dados);  // o Entendi de outro aparelho
+    // Com um Salvar a caminho, a resposta dele já traz (ou junta) o que chegou
+    if (GRAVANDO || !api.config || !(Number(api.config.rev) > estado.rev)) return;
+    juntaCom(api.config); tudo();
+    toastSozinho('Sua lista foi atualizada ' + ({CorrerIA:'pelo CorrerIA', InventarIA:'pelo InventarIA', CronologIA:'pelo CronologIA', 'Home Assistant':'pelo Home Assistant'}[api.config.mudou_por] || 'em outro aparelho'));
+  }).catch(function(){});
+}
+function sincronizaAgora(){
+  if (MODO !== 'addon') return;
+  if (!estado.sync.ativo) return puxaEstado();
+  fetch('api/sincronizar-lista', {method:'POST'}).then(function(){ puxaEstado(); }).catch(function(){});
+}
+$('syncEnt').addEventListener('change', function(){
+  estado.sync.entidade = this.value; estado.sync.ativo = !!this.value;
+  salvar(this.value ? 'Sincronizando com ' + this.options[this.selectedIndex].text : 'Sincronização desligada');
+  pintaSyncUI();
+  if (this.value) setTimeout(sincronizaAgora, 1500);
+});
+$('syncNovos').addEventListener('change', function(){ estado.sync.enviar_novos = this.checked; salvar(); });
+$('syncAcabando').addEventListener('change', function(){ estado.sync.enviar_acabando = this.checked; salvar(); });
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) sincronizaAgora(); });

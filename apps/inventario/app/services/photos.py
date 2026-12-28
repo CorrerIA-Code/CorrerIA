@@ -1,0 +1,41 @@
+"""Guardar a foto de um item."""
+import base64
+import os
+import secrets
+from datetime import datetime
+
+import settings
+from shared import arquivos
+
+
+def save_photo(body: dict) -> dict:
+    try:
+        full = base64.b64decode(body.get("full") or "", validate=True)
+        thumb = base64.b64decode(body.get("thumb") or "", validate=True) if body.get("thumb") else None
+    except (ValueError, TypeError):
+        raise settings.ApiError(400, "Foto inválida.") from None
+    if len(full) < 100 or full[:2] != b"\xff\xd8":
+        raise settings.ApiError(400, "Envie a foto em JPG.")
+    if thumb is not None and thumb[:2] != b"\xff\xd8":
+        thumb = None
+    name = f"{datetime.now().strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(3)}.jpg"
+    try:
+        for d, content in ((settings.PHOTOS_DIR, full), (settings.THUMBS_DIR, thumb or full)):
+            with open(os.path.join(d, name + ".tmp"), "wb") as f:
+                f.write(content)
+            os.replace(os.path.join(d, name + ".tmp"), os.path.join(d, name))
+    except OSError as e:  # sem espaço: a foto pela metade não fica
+        for d in (settings.PHOTOS_DIR, settings.THUMBS_DIR):
+            arquivos.apagar(os.path.join(d, name + ".tmp")), arquivos.apagar(os.path.join(d, name))
+        raise settings.nao_gravou(e) from e
+    return {"file": name}
+
+
+def caminho_foto(nome) -> str | None:
+    """O arquivo da foto de um relatório: a miniatura ou, sem ela, a foto (até 8 MB)."""
+    if nome and settings.SAFE_FILE.fullmatch(nome):
+        for pasta in (settings.THUMBS_DIR, settings.PHOTOS_DIR):
+            p = os.path.join(pasta, nome)
+            if os.path.isfile(p) and os.path.getsize(p) <= 8 * 1024 * 1024:
+                return p
+    return None

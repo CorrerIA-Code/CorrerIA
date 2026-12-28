@@ -1,0 +1,1240 @@
+{
+ "about": "Quem usa cada arquivo de shared/. folders: a pasta de cada app onde a cópia entra; files: o arquivo e os apps. tools/sync_shared.py entrega.",
+ "folders": {
+  "python": {
+   "correria": "app/shared",
+   "gerencia": "app/shared",
+   "odisseia": "app/shared",
+   "economia": "app/shared",
+   "inventario": "app/shared"
+  },
+  "web": {
+   "correria": "app/www",
+   "gerencia": "app/www",
+   "odisseia": "app/www",
+   "economia": "page",
+   "inventario": "app/web",
+   "resolvia": "frontend/src/shared",
+   "cronologia": "frontend/src/shared",
+   "memoria": "frontend/src/shared"
+  },
+  "web/parts": {
+   "correria": "web/shared",
+   "gerencia": "web/shared",
+   "odisseia": "web/shared",
+   "economia": "web/shared",
+   "inventario": "web/shared"
+  },
+  "fonts": {
+   "correria": "app/www/fonts",
+   "gerencia": "app/www/fonts",
+   "odisseia": "app/www/fonts",
+   "economia": "app/www/fonts",
+   "inventario": "app/web/fonts",
+   "resolvia": "frontend/fonts",
+   "cronologia": "frontend/fonts",
+   "memoria": "frontend/fonts"
+  },
+  "testing/python": {
+   "correria": "tests",
+   "gerencia": "tests",
+   "odisseia": "tests",
+   "economia": "tests",
+   "inventario": "tests",
+   "resolvia": "tests",
+   "cronologia": "tests",
+   "memoria": "tests"
+  },
+  "lit": {
+   "resolvia": "frontend/src/shared",
+   "cronologia": "frontend/src/shared",
+   "memoria": "frontend/src/shared"
+  },
+  "vendor": {
+   "resolvia": "frontend/vendor",
+   "cronologia": "frontend/vendor",
+   "memoria": "frontend/vendor"
+  },
+  "node": {
+   "resolvia": "rootfs/app/shared",
+   "cronologia": "rootfs/app/shared",
+   "memoria": "rootfs/app/shared"
+  },
+  "testing/node": {
+   "resolvia": "tests",
+   "cronologia": "tests",
+   "memoria": "tests"
+  }
+ },
+ "files": {
+  "fonts": {
+   "OFL-Barlow.txt": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "OFL-BarlowCondensed.txt": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "OFL-Caveat.txt": [
+    "cronologia",
+    "memoria",
+    "inventario"
+   ],
+   "OFL.txt": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "barlow-400.woff": [
+    "correria",
+    "gerencia",
+    "economia",
+    "odisseia"
+   ],
+   "barlow-400.woff2": [
+    "correria",
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "odisseia"
+   ],
+   "barlow-500.woff": [
+    "correria",
+    "gerencia",
+    "economia",
+    "odisseia"
+   ],
+   "barlow-500.woff2": [
+    "correria",
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "odisseia"
+   ],
+   "barlow-600.woff": [
+    "correria",
+    "gerencia",
+    "economia",
+    "odisseia"
+   ],
+   "barlow-600.woff2": [
+    "correria",
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "odisseia"
+   ],
+   "barlow-condensed-500.woff": [
+    "correria",
+    "gerencia",
+    "economia",
+    "odisseia"
+   ],
+   "barlow-condensed-500.woff2": [
+    "correria",
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "odisseia"
+   ],
+   "barlow-condensed-600.woff": [
+    "correria",
+    "gerencia",
+    "economia",
+    "odisseia"
+   ],
+   "barlow-condensed-600.woff2": [
+    "correria",
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "odisseia"
+   ],
+   "barlow-condensed-700.woff": [
+    "correria",
+    "gerencia",
+    "economia",
+    "odisseia"
+   ],
+   "barlow-condensed-700.woff2": [
+    "correria",
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "odisseia"
+   ],
+   "caveat-var.woff2": [
+    "cronologia",
+    "memoria"
+   ]
+  },
+  "lit": {
+   "about.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "acesso.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "ai-panels.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "basics.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "busca.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "calendar.js": [
+    "resolvia",
+    "cronologia"
+   ],
+   "camera.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "campovalor.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "chat.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "comeco.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "como-se-faz.js": [
+    "resolvia",
+    "cronologia"
+   ],
+   "connection.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "conversation.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "dados-aviso.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "data-no-nome.js": [
+    "resolvia",
+    "cronologia"
+   ],
+   "data-panel.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "deep-links.js": [
+    "resolvia",
+    "cronologia"
+   ],
+   "equip-picker.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "folds.js": [
+    "resolvia",
+    "memoria"
+   ],
+   "fonts.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "guarda.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "icons.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "look.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "memoria-ia.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "memory-history.js": [
+    "resolvia",
+    "cronologia"
+   ],
+   "navigation.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "now-order.js": [
+    "resolvia",
+    "cronologia"
+   ],
+   "phrases.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "relatorio.js": [
+    "resolvia",
+    "memoria"
+   ],
+   "shell.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "speak.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "styles/base.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "styles/calendar-notes.js": [
+    "cronologia",
+    "memoria"
+   ],
+   "styles/camera-voice.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "styles/cards.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "styles/sheets.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "styles/shell.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "styles/tasks-calendar.js": [
+    "resolvia",
+    "cronologia"
+   ],
+   "styles/tasks-notes.js": [
+    "resolvia",
+    "memoria"
+   ],
+   "swipe.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "teclado.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "usage-panel.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "voice.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ]
+  },
+  "node": {
+   "acesso.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "administra.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "ai-base.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "anexos.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "backup-files.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "banco.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "cor-pessoas.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "correria.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "dados-aviso.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "de-novo.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "falha.js": [
+    "cronologia",
+    "memoria"
+   ],
+   "feriados-api.js": [
+    "resolvia",
+    "cronologia"
+   ],
+   "feriados.js": [
+    "resolvia",
+    "cronologia"
+   ],
+   "folhas.js": [
+    "resolvia",
+    "cronologia"
+   ],
+   "ha.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "http.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "inventory-link.js": [
+    "resolvia",
+    "memoria"
+   ],
+   "lembrar.js": [
+    "resolvia",
+    "cronologia"
+   ],
+   "manual.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "memoria-ia.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "mudanca.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "novidades.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "pdf.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "phones.js": [
+    "resolvia",
+    "cronologia"
+   ],
+   "recados.js": [
+    "resolvia",
+    "cronologia"
+   ],
+   "seguranca.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "session.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "store-base.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "usage.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "voice.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "ws.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "zip.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ]
+  },
+  "python": {
+   "__init__.py": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario"
+   ],
+   "acesso.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "administra.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "arquivos.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "aviso_celular.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "banco.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "central_ia.py": [
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "fala.py": [
+    "correria",
+    "odisseia"
+   ],
+   "http_app.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "internet.py": [
+    "correria",
+    "gerencia",
+    "economia"
+   ],
+   "ligacao.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "manual.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "memoria_ia.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "mudanca.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "nfce.py": [
+    "correria",
+    "inventario"
+   ],
+   "novidades.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "pdf.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "pdf_partes.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "pessoas_cor.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "qr.py": [
+    "gerencia",
+    "inventario"
+   ],
+   "seguranca.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "sem_ids.py": [
+    "correria",
+    "inventario"
+   ],
+   "uma_vez.py": [
+    "correria",
+    "gerencia",
+    "odisseia"
+   ],
+   "uso.py": [
+    "correria",
+    "odisseia"
+   ],
+   "uso_dias.py": [
+    "gerencia",
+    "inventario",
+    "economia"
+   ],
+   "versao.py": [
+    "correria",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "voz.py": [
+    "gerencia",
+    "economia"
+   ],
+   "ws_ha.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ]
+  },
+  "testing/node": {
+   "_pagina.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "abanova.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "abrecaminho.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "acesso-tela.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "acesso.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "administra.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "anexos.test.mjs": [
+    "resolvia",
+    "memoria"
+   ],
+   "appsdosite.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "banco.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "campovalor.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "chat-colar.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "comum-do-trio.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "correria-extra.test.mjs": [
+    "resolvia",
+    "cronologia"
+   ],
+   "dados-aviso.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "dados-servidor.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "dobrartudo.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "frontend-chat.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "guarda.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "ha.test.mjs": [
+    "resolvia",
+    "memoria"
+   ],
+   "manual.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "memoria-ia-mixin.test.mjs": [
+    "resolvia",
+    "cronologia"
+   ],
+   "novidades.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "pdf-icones.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "seguranca.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "sem-ha.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "semcorte.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "sempular.test.mjs": [
+    "resolvia",
+    "memoria"
+   ],
+   "teclado.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "teclas-escolhas.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "teclas.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "uma-vez.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "usage-precos.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "ws.test.mjs": [
+    "resolvia",
+    "memoria"
+   ]
+  },
+  "testing/python": {
+   "abanova.test.mjs": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario"
+   ],
+   "cobertura_tela.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "facade.py": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario"
+   ],
+   "fakes.py": [
+    "gerencia",
+    "odisseia",
+    "correria"
+   ],
+   "gs1.test.mjs": [
+    "economia",
+    "inventario"
+   ],
+   "pe.py": [
+    "correria",
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "regua.py": [
+    "correria",
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "test_appsdosite.py": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario"
+   ],
+   "test_conversa_nomes.py": [
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "test_manual.py": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario"
+   ],
+   "test_node.py": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario"
+   ],
+   "test_versao_novidades.py": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario"
+   ]
+  },
+  "vendor": {
+   "LUCIDE-LICENSE.txt": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "lit-all.min.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ]
+  },
+  "web": {
+   "abanova.js": [
+    "correria",
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "abrecaminho.js": [
+    "correria",
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "appsdosite.js": [
+    "correria",
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "dobrartudo.js": [
+    "correria",
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "gs1.js": [
+    "inventario",
+    "economia"
+   ],
+   "hatema.js": [
+    "correria",
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "selectsheet.js": [
+    "correria",
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "semcorte.js": [
+    "correria",
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "sempular.js": [
+    "resolvia",
+    "memoria",
+    "economia"
+   ],
+   "teclas.js": [
+    "correria",
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "textareas.js": [
+    "correria",
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ]
+  },
+  "web/parts": {
+   "about.js": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario"
+   ],
+   "access.js": [
+    "correria",
+    "gerencia",
+    "odisseia"
+   ],
+   "ai-usage-by-kind.js": [
+    "gerencia",
+    "inventario"
+   ],
+   "ai-usage.js": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario"
+   ],
+   "camera.js": [
+    "correria",
+    "gerencia"
+   ],
+   "card-order.js": [
+    "gerencia",
+    "economia",
+    "inventario"
+   ],
+   "common.css": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario"
+   ],
+   "copy-field.js": [
+    "gerencia",
+    "inventario"
+   ],
+   "dictation.js": [
+    "correria",
+    "odisseia"
+   ],
+   "drag-rows.js": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario"
+   ],
+   "ean-reader.js": [
+    "odisseia",
+    "economia"
+   ],
+   "fixed-lines.js": [
+    "gerencia",
+    "inventario"
+   ],
+   "frame-size.js": [
+    "correria",
+    "inventario"
+   ],
+   "go-to-panel.js": [
+    "correria",
+    "economia",
+    "inventario"
+   ],
+   "home-assistant.js": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario"
+   ],
+   "house.js": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario"
+   ],
+   "keep-focus.js": [
+    "correria",
+    "gerencia",
+    "odisseia"
+   ],
+   "keep-scroll.js": [
+    "correria",
+    "odisseia"
+   ],
+   "palette.js": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario"
+   ],
+   "refuse-field.js": [
+    "correria",
+    "odisseia",
+    "economia",
+    "inventario"
+   ],
+   "refused-field.js": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario"
+   ],
+   "side-menu.js": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "inventario"
+   ],
+   "swipe.js": [
+    "correria",
+    "gerencia",
+    "economia",
+    "inventario"
+   ],
+   "tab-edges.js": [
+    "correria",
+    "gerencia",
+    "inventario"
+   ],
+   "teclado.js": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario"
+   ],
+   "theme-paint.js": [
+    "correria",
+    "gerencia",
+    "odisseia"
+   ],
+   "toast.js": [
+    "correria",
+    "gerencia",
+    "odisseia"
+   ],
+   "voice-demo.js": [
+    "gerencia",
+    "economia"
+   ],
+   "voice-recorder.js": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario"
+   ],
+   "window-mode.js": [
+    "gerencia",
+    "inventario"
+   ]
+  }
+ }
+}

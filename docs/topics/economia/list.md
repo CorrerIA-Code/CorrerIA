@@ -1,0 +1,92 @@
+## A lista de compras
+
+O **+** abre a janela **Novo item**. Escreva o **Item** e toque em **Adicionar**, ou em **Adicionar e abrir outro**. Embaixo ficam os outros jeitos: **Escolher fotos**, **Colar mensagem**, **Falar**, **Histórico** e **Código de barras**.
+
+Em cada item da lista:
+
+- **O preço**: toque nele para abrir o produto na loja; sem link, **Procurar** abre a busca da loja. A «economia de» é contra a segunda loja mais barata. O dia dos preços fica embaixo dos similares.
+- **O ✓** ao lado de uma loja ou de um tamanho fixa **Sua escolha**, que vale também no Roteiro.
+- **− e +** escolhem quantas unidades (de 1 a 99). O total, a economia e o Roteiro contam a quantidade.
+- **Comprei hoje**: com **Desfazer** e **Quanto pagou?**.
+- **Buscar item**, no que ficou sem preço, ou **Buscar de novo**. Dá para tocar em vários: o que não começa na hora fica **Na fila**.
+- **Tirar da lista** põe o item no **Histórico**, com as compras; um toque ali traz de volta. **Limpar lista**, no fim, tira todos, com **Desfazer**. O item que volta fica **Sem preço** até uma busca nova.
+
+**Quanto pagou?** vem com o preço da loja escolhida e as lojas em botões. Com 2 ou mais, o preço é o de cada um. Ele vai para o **Histórico de preços** e para os gastos. A loja pode ficar em branco. Sem conexão, ele espera no aparelho.
+
+### Ver como, Agrupar por e Selecionar
+
+O aparelho lembra:
+
+- **Ver como**: **Completa** (o cartão inteiro) ou **Resumida** (uma linha por item; um toque abre).
+- **Agrupar por**: **Onde comprar**, **Loja** ou **Nenhum**.
+- **Selecionar**, ou segurar o dedo num item, marca vários. **Comprei hoje** anota em todos. **Alterar** muda o **Onde comprar** e a lista, ou tira da lista. Com **Desfazer**.
+
+### Itens por foto ou mensagem
+
+No **+**, em **Escolher fotos**, até 8: um print de conversa, uma lista à mão ou a embalagem que acabou. Toque em **Digitalizar com IA**, confira e adicione. Se a lista veio em texto, use **Colar mensagem**. A IA precisa aceitar imagens. A foto é apagada depois da leitura.
+
+**A lista da escola**: o que a casa já tem vem desmarcado (com o **Já tem em casa** ligado). O material de uso coletivo vem com «A escola não pode pedir», como papel higiênico, álcool, material de limpeza, copos descartáveis, cartucho e toner (Lei 12.886/2013; os exemplos são os do Procon).
+
+### Código de barras
+
+No Novo item, toque em **Código de barras** e em **Tirar foto**: a câmera lê sozinha. Dá também para digitar os números. A câmera precisa de https ou do app do celular. No Android, vale também o QR Code e o DataMatrix das embalagens novas; no iPhone, use o código de barras.
+
+O app procura o produto nas lojas e, depois, no Open Food Facts. O código ajuda a achar exatamente o mesmo produto em outra loja. O código de balança ou da própria loja (os que começam com 2) só vale naquela loja.
+
+### Sugestões ao digitar
+
+A partir de 2 letras: primeiro o que já esteve na sua lista, depois os nomes que as lojas usam e uma lista pronta com quase 6.000 itens. A marca também vale: «vanish» sugere *Tira manchas Vanish*. «Sem» e «zero» são o mesmo.
+
+**Quis dizer…?** aparece quando uma palavra não existe nas lojas: «Álcool de lompeza» vira *Álcool de limpeza*. Toque no nome para trocar. Sem trocar, a busca tenta o corrigido sozinha.
+
+### Listas prontas
+
+Ligue em **Mais › Configurações › Opções › Listas** (vem desligado). No alto do Agora aparece uma barra com cada lista e **+ Nova**: por exemplo, **Compra semanal** e **Compra mensal**. A tela segue a lista aberta, que fica no aparelho. Um item pode estar em mais de uma.
+
+- A lista serve para toda compra: **Comprei hoje** leva o item para **Comprados (n)**. **Desmarcar** devolve, e **Começar de novo** desmarca todos.
+- Todo item fica numa lista. **Nenhuma** só aparece enquanto há item sem lista. **Tirar desta lista** tira só dela; sem outra lista, o item vai para o Histórico.
+- **Mover itens** leva os marcados para outra lista. **Editar** troca o nome e o ícone. A **Lista padrão** recebe os itens quando ninguém diz a lista. **Apagar lista** não apaga os itens.
+- No **Roteiro**, em **Lista**, escolha qual entra. Desligar a opção esconde as listas, sem apagar.
+
+**Mandar a lista** monta um texto com o que falta, separado por loja, com os preços e o total. No celular, abre o compartilhar; no computador, copia.
+
+### Lista por voz
+
+Em **Mais › Configurações › Integrações › Lista do Home Assistant**, escolha a lista de tarefas que o EconomIA acompanha, como a **Lista de compras**:
+
+- O que você pedir ao Assist aparece no Agora em até um minuto. O que você adiciona aqui, ou pelo CorrerIA, vai para lá, e os itens que estão acabando entram sozinhos (dá para desligar as duas coisas).
+- Concluir lá conta como **Comprei hoje**, e o contrário também. Marcou por engano? Reabra no mesmo dia, e tudo volta.
+- Apagar ou trocar o nome de um lado vale no outro.
+- **Com a Alexa**: a integração **Alexa Devices** do Home Assistant (2026.7 ou mais novo) traz a lista de compras dela. O **Como usar a lista da Alexa**, no mesmo cartão, tem os passos. O app acompanha uma lista por vez.
+- O **Google Tasks** também serve, pela integração do Home Assistant, atualizada a cada 30 minutos.
+
+### Já tem em casa
+
+Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O item que já existe no InventarIA diz quantos há e em que cômodo («Tem 2, no Escritório»), com o **Tirar da lista** ao lado. O nome tem de começar pela mesma palavra: «Café» não acha o «Moedor de café». Dos consumíveis, contam os que duram mais de uma semana. Se acabou e ninguém tirou do InventarIA, a linha aparece do mesmo jeito.
+
+### Alergias da família
+
+Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O item que alguém da casa não pode comer ganha um aviso. O que cada pessoa não pode comer fica no CronologIA, na janela dela, em Família.
+
+- Em vermelho, «Tem leite: Davi não pode»: o nome já diz, ou o produto do código de barras tem o alimento no [Open Food Facts](https://world.openfoodfacts.org).
+- «Pode ter traços de amendoim»: é o que a embalagem declara.
+- «Costuma ter leite e glúten. Leia o rótulo por causa de Davi»: um produto que varia de uma marca para outra.
+- «Leia o rótulo por causa de Davi»: o código não está na base ou está sem os ingredientes.
+
+A base é feita por voluntários e tem falhas. **Um item sem aviso não está liberado: leia sempre o rótulo.** Para a internet vai só o número do código de barras.
+
+## Foto do que vocês compram
+
+Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). Cada item mostra uma foto pequena do que foi comprado da última vez. Um toque abre grande, com o preço pago, a loja e o dia.
+
+- Ela vem do consumível no InventarIA: o item «Xampu» acha o «Xampu Lume 400 ml» de lá.
+- **A sua foto**: em **Foto**, no Novo item, ou em **Pôr foto**, nas Ações. Ela vale no lugar da outra. **Tirar a foto** tira. Cabem 80. Ela entra no **Criar backup**, e o **Começar do zero** apaga.
+
+## Amados e odiados
+
+O EconomIA lê o que vocês marcaram no InventarIA com **Amei** e **Odiei**. Ligue **Consumíveis do InventarIA** em **Mais › Configurações › Opções › Reposição**.
+
+- **Amados**: o item parecido ganha o coração, o porquê e a conta contra o mais barato: «O que vocês amam sai R$ 5,49 (Mercado Solaris), 17% a mais que o mais barato: R$ 4,69.»
+- **Odiados**, um produto ou uma marca: nunca são sugeridos. Se o item da lista já diz a marca odiada, ele continua: foi você que pediu.
+- No **Novo item**, o app mostra o que vocês amam que bate com o nome e avisa de um odiado.
+- Com o InventarIA fechado, vale a última leitura, por até 7 dias.

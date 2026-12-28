@@ -1,0 +1,163 @@
+/* O Relatório. */
+/* Sem os itens e sem os consumíveis, o Mostrar fotos fica, com a escolha guardada, mas não muda */
+.rep-sw.so-leitura { opacity: .55; cursor: default; }
+/* A chave com os 50 × 30 de todo lugar, o ícone e a letra de sempre: no celular, uma embaixo da outra; até 1199 px, duas em cada linha */
+@media (max-width: 1199px) {
+  .rep-fil { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rep-fil > .btn:nth-child(3):last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) { .rep-fil { grid-template-columns: minmax(0, 1fr); } }
+.rep-tools .btn { justify-content: center; min-width: 0; }
+.rep-tools .rep-sw { justify-content: flex-start; gap: 8px; padding: 0 12px 0 14px; cursor: pointer; }
+.rep-sw-l { flex: 1 1 auto; min-width: 0; text-align: left; }
+.report { margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: clamp(16px, 4vw, 40px); }
+.rcab { display: flex; align-items: center; gap: 14px; background: var(--surface-2); border: 1px solid var(--line); border-left: 6px solid var(--a); border-radius: 16px; padding: 16px 18px; }
+.rcab .app-ic { width: 52px; height: 52px; flex: none; color: var(--ink); }
+.rcab .rapp { font: 600 13.5px/1.2 var(--font); color: var(--muted); }
+.rcab .wm { font: 700 19px/1 var(--font-c); color: var(--ink); letter-spacing: 0.01em; }
+.rcab .wm b { color: var(--tag-text); }
+.report .rtit { margin: 4px 0; font: 700 30px/1.05 var(--font-c); }
+.report .rmeta { margin: 0; color: var(--muted); font-size: 13.5px; }
+.rep-graf { display: grid; gap: 8px 48px; margin-top: 18px; --mos-vao: 8px; }
+@media (min-width: 900px) { .rep-graf { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+/* O mosaico (o mosaico do app.js; o do CorrerIA 1.79.0): linhas de 2 px, o vão na margem de baixo de cada cartão; a grade devolve o vão do último.
+   Só na tela: no papel, a impressão do navegador põe um embaixo do outro */
+@media screen {
+  .mosaico.mos-on { grid-auto-rows: 2px; row-gap: 0; align-items: stretch; margin-bottom: calc(-1 * var(--mos-vao, 0px)); }
+  .mosaico.mos-on > * { margin-top: 0; margin-bottom: var(--mos-vao, 0px); grid-row-end: span var(--mos, 1); }
+  .mosaico.mos-on.medindo > * { align-self: start; }
+  /* o mosaico mede logo depois de mudar a grade: sem transição (o «reduzir movimento» do aparelho dá 0,01 ms a todas, e a
+     medida pegaria o vão e as margens de antes) */
+  .mosaico, .mosaico > * { transition: none !important; }
+}
+/* No computador, os cartões de cada aba das Configurações em linhas de dois, como as Rondas do CorrerIA: os dois de uma linha com a altura do maior;
+   um fechado fica só com o título; um sozinho (a busca) usa a largura toda */
+@media screen and (min-width: 1000px) {
+  /* O .more-panel tem a altura da tela (min-height); sem o align-content, a grade esticava as linhas até ela, e entre os cartões fechados sobrava um
+     vão */
+  .more-panel.cfg-pares { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; align-content: start; margin-top: 22px; }
+  .more-panel.cfg-pares > .panel, .more-panel.cfg-pares > .panel:first-child { margin: 0; }
+  .more-panel.cfg-pares > .fechada { align-self: start; }
+  .more-panel.cfg-pares.mos-um > * { grid-column: 1 / -1; }
+  /* O Uso da IA na largura toda; dentro, o histórico à esquerda e os Últimos pedidos à direita, com o vão de 18 px das colunas */
+  .more-panel.cfg-pares > #p-usage, .more-panel.cfg-pares > #p-nao-abriu { grid-column: 1 / -1; }
+  .uso-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+  .uso-cons .uso-ult { margin: 0; }
+  .uso-cons .uso-ult summary { padding-top: 0; }
+  .more-panel.cfg-pares .sec-acao.dois { grid-template-columns: repeat(2, minmax(0, 280px)); }
+  .more-panel.cfg-pares #p-export .opts .oa { margin-left: auto; max-width: 100%; }
+}
+.rep-g h2 { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; font: 600 22px/1.2 var(--font-c); }
+/* No relatório, cada gráfico e cada parte do «Onde está o valor» é um cartão com borda, como os do alto e os do ResolvIA; os dois de uma linha com a
+   altura do maior */
+.report .rep-graf { gap: 18px; align-items: stretch; }
+.report .rep-graf > .rep-g:only-child { grid-column: 1 / -1; } /* um gráfico só: a largura toda, como no ResolvIA */
+.report .rep-graf > .rep-g, .report .rep-valor .valor-parte { min-width: 0; padding: 4px 16px 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); break-inside: avoid; }
+.report .rep-valor .valor-parte { padding-top: 14px; }
+.report .rep-valor .valor-partes { gap: 18px; align-items: stretch; }
+.report .rep-valor { margin-top: 18px; }
+@media (min-width: 900px) { .report .rep-graf { align-items: stretch; } .report .rep-valor .valor-partes { column-gap: 18px; } }
+.marca { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
+.marca .raio { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 11px; background: var(--a); transform: rotate(-8deg); box-shadow: 0 8px 18px -10px var(--a); }
+.marca .raio svg { width: 19px; height: 19px; fill: var(--tag-ink); }
+.marca .nome { display: block; font: 700 20px/1 var(--font-c); color: var(--ink); }
+.marca .nome i { font-style: normal; color: var(--tag-text); }
+.marca small { display: block; margin-top: 4px; color: var(--muted); font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+/* O alto do relatório são os cartões do .kpis, quantos couberem na linha, na largura toda */
+@media (min-width: 700px) { .report .rtotal { display: flex; flex-wrap: wrap; } .report .rtotal > .kpi { flex: 1 1 150px; } }
+.rtable { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+.rtable th { text-align: left; font-weight: 600; color: var(--muted); font-size: 13px; padding: 8px 8px; border-bottom: 1.5px solid var(--ink-2); }
+.rtable td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.rtable .r { text-align: right; white-space: nowrap; }
+.rtable .c { white-space: nowrap; font: 600 13px/1.4 var(--font-c); letter-spacing: 0.03em; }
+.rtable .t { width: 52px; }
+.rtable .t img { width: 44px; height: 44px; object-fit: cover; border-radius: 4px; }
+.rtable tfoot td { font-weight: 600; border-bottom: 0; border-top: 1.5px solid var(--ink-2); }
+.rtable .d { color: var(--muted); font-size: 13px; display: block; margin-top: 2px; }
+.rtable td { overflow-wrap: anywhere; }
+/* As colunas no mesmo lugar em todos os cômodos, com a largura do <colgroup>: só a do Item estica (no relatório estreito, cada tabela com as suas, e
+   sem a coluna da foto na que não tem nenhuma) */
+.report { container: relatorio / inline-size; }
+@container relatorio (min-width: 620px) {
+  .rcols { table-layout: fixed; }
+  .rcols col.t { width: 60px; }
+  .rcols col.c { width: 88px; }
+  .rcols col.z { width: 20%; }
+  .rcols col.q { width: 64px; }
+  .rcols col.v { width: 128px; }
+}
+@container relatorio (max-width: 619.98px) { .rtable:not(:has(img)) .t { display: none; } .rtable .z { min-width: 84px; } }
+/* No celular, cada item é um bloco: o código e o valor em cima, o nome na largura toda e, embaixo, a zona e a quantidade (a de um só não aparece). A
+   linha dos nomes das colunas fica só para o leitor de tela */
+@media screen and (max-width: 480px) {
+  .report { padding: 16px 12px; }
+  .rtable, .rtable tbody, .rtable tfoot, .rtable td { display: block; }
+  .rtable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rtable td, .rtable tfoot td { padding: 0; border: 0; overflow-wrap: break-word; }
+  .rtable tbody { border-top: 1.5px solid var(--ink-2); }
+  .rtable tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; align-items: baseline; padding: 10px 0; }
+  .rtable tbody tr + tr { border-top: 1px solid var(--line); }
+  .rtable colgroup { display: none; }
+  .rtable:has(img) tbody tr { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .rtable .t { grid-column: 1; grid-row: 1 / span 3; align-self: start; width: auto; }
+  .rtable .c, .rtable .z { grid-column: -3 / -2; }
+  .rtable .q, .rtable .v { grid-column: -2 / -1; }
+  .rtable .n { grid-column: -3 / -1; font-size: 15px; font-weight: 500; }
+  .rtable .n .d { font-weight: 400; }
+  .rtable .z, .rtable .q { color: var(--muted); font-size: 13px; }
+  .rtable .q::before { content: "Qtd. "; }
+  .rtable .q.um, .rtable .z:empty, .rtable tfoot td:empty { display: none; }
+  .rtable .v { grid-row: 1; font: 600 17px/1.2 var(--font-c); }
+  .rtable .v .d { display: inline; margin: 0 0 0 6px; font: 400 13px/1.2 var(--font); }
+  .rtable tfoot tr { display: flex; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1.5px solid var(--ink-2); }
+}
+.rep-room { margin-top: 36px; }
+.rep-room h2 { display: flex; align-items: center; gap: 10px; margin: 0; font: 600 24px/1.2 var(--font-c); }
+.rep-room .rs { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+
+@media print {
+  @page { size: A4; margin: 14mm 12mm; }
+  :root { --paper: #fff; --surface: #fff; --line: #d0d4d8; --ink: #000; --ink-2: #222; --muted: #555; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .side, .topbar, .tabbar, .toasts, .no-print, dialog { display: none !important; }
+  .app { display: block; }
+  .view { padding: 0; max-width: none; }
+  .report { border: 0; padding: 0; margin: 0; border-radius: 0; }
+  .rep-room { break-before: page; }
+  .rep-g, .marca { break-inside: avoid; }
+  .marca .raio { box-shadow: none; }
+  .rtable tr { break-inside: avoid; }
+  .rtable thead { display: table-header-group; }
+  a { text-decoration: none; }
+}
+
+/* ---------- movimento reduzido */
+/* A transição com 0 s (não 0,01 ms): com ela, a letra e a altura que o semcorte.js acabou de mudar ainda eram as de antes na hora de medir, e a
+   fileira perdia o ícone à toa */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
+  .tagswing.go { animation: none; }
+  .scan::before { animation: none; top: 0; height: 100%; background: rgba(245, 196, 0, 0.12); background: color-mix(in srgb, var(--tag) 12%, transparent); }
+}
+
+/* boas-vindas (inventário vazio) e progresso de importação */
+.welcome-text p { margin: 0 0 16px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+/* 1.219.0 (o começo igual nos 8 apps): o «Vamos começar» num cartão, embaixo da etiqueta (no computador, ao lado). Um botão por
+   linha: o cartão é estreito também no computador */
+.hero > .comeco { margin: 0; padding: 20px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+.comeco-acts > .btn { width: 100%; min-width: 0; margin: 0; }
+.comeco > .bk-dica { margin: 12px 0 0; }
+.welcome .tag-value { font-size: clamp(44px, 11vw, 68px); }
+.prog { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.prog i { display: block; height: 100%; width: 0; background: var(--tag); border-radius: 4px; transition: width 0.25s; }
+
+/* busca na internet: os dados do produto que vieram na mesma busca */
+.wprod { margin: 16px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); display: grid; gap: 10px; }
+.wprod .check { font-weight: 600; }
+.wprod-h { margin: 0; font-weight: 600; }
+.wprod dl { margin: 0; display: grid; gap: 6px; font-size: 14px; }
+.wprod dl > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px; }
+.wprod dt { color: var(--muted); }
+.wprod dd { margin: 0; overflow-wrap: anywhere; }
+.wprod .btn { justify-self: start; }
+.wprod + .wsum { margin-top: 14px; }

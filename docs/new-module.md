@@ -1,0 +1,48 @@
+# Criar um app novo
+
+O app novo nasce parecido com os outros: a pessoa que usa um já sabe usar o outro. O modelo é o **OdisseIA** (Python e JavaScript puro, o menor
+dos 8). Antes de tudo, combine com o dono o nome, a cor, o ícone e quem abre (a casa toda ou só quem administra).
+
+`<app>` é o nome da pasta, em minúsculas e sem acento. Ele e o `slug` **nunca mais mudam**: a casa perderia os dados.
+
+## 1. A pasta `apps/<app>/`
+
+| Arquivo | O que pôr |
+|---|---|
+| `config.yaml` | nome, `slug`, `version: "0.1.0"`, `image`, ícone da barra lateral, `panel_admin: false`, `homeassistant` igual ao dos outros |
+| `Dockerfile`, `apparmor.txt` | os do modelo, com as pastas que este app abre |
+| `app/server.py` | só liga: as rotas em `routes`, as regras em `services`, o que se guarda em `data` (a regra `code.md`) |
+| `web/` | a tela em partes: `core`, `api`, `helpers`, `components`, `screens`, `styles` e o `order.json`, com o que já existe em `shared/web/parts` |
+| `tests/run.sh`, `tests/e2e/run.sh`, `tests/README.md` | os testes, com uma casa inventada |
+| `README.md`, `DOCS.md`, `CHANGELOG.md`, `icon.png`, `logo.png` | o que o app tem, o manual, as mudanças, as imagens |
+| `AGENTS.md`, `CLAUDE.md` | até 16 KB, com as partes do modelo; o segundo é só `@AGENTS.md` |
+| `docs/rules/` | `structure.md`, `ui.md`, `data.md`, `integrations.md` |
+
+## 2. O que já vem pronto de `shared/`
+
+Ponha o app no `shared/manifest.json` (`folders` e `files`) e rode `python3 tools/build.py <app>`. Não escreva de novo: quem abre e quem administra
+(`acesso`, `administra`), o banco (`banco`), a Memória da IA, o Uso da IA, a Central das chaves, a fala, o PDF, as fontes, as caixas de seleção, o
+teclado, o Voltar, a régua das telas e o pé das janelas.
+
+## 3. O mínimo de todo app
+
+- **Agora**, **Mais**, **Configurações** (com a aba **Dados**), **Sobre**, **Vamos começar**: a skill `ui-standards`.
+- **Usar IA**, **Conversa**, **Falar**, **Memória da IA**, **Uso da IA** e as ferramentas: a skill `ai-standards`.
+- O `share/<app>/integracao.json` e o `share/<app>/correria.json`: o `contract.md` da mesma skill.
+- Exportar, Backup, Importar, Versões e Começar do zero: a skill `data`.
+- Funciona sem o Home Assistant: a skill `self-hosted`.
+
+## 4. Ligar aos outros
+
+- **As ferramentas**: `tools/build.py` (`STEPS`), `tools/ci_plan.py` (`NAMES`, `UNIT`, `VISUAL`), `tools/style.py` (`TELAS`).
+- **O CorrerIA**: `apps/correria/app/apps.py` (a descrição e as palavras), `procurar.py`, `quadro.py`, `rondas.py` e `mcp_fora.py`
+  (`RESERVADOS`). O `apparmor.txt` dele só muda se for ler um arquivo novo da pasta share.
+- **O site**: `site/compose.yml`, `site/app/lib/enderecos.js`, `site/app/www/icones.js` e a demonstração (`site/demo/`).
+- **A lista dos apps**: o `AGENTS.md` da raiz e o `README.md`.
+- **Os 8 juntos**: `tests/integration/`, com os cenários do app novo.
+- Procure se faltou algum: `grep -rln odisseia apps/correria/app site shared tools .github`.
+
+## 5. Antes de publicar
+
+`python3 tools/check.py`, os testes, o `/code-review` e a skill `release`. A imagem nova nasce fechada no GitHub: o dono abre o pacote uma vez
+(Packages › o pacote › Package settings › Change visibility › Public).

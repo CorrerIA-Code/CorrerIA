@@ -1,0 +1,203 @@
+/* Os campos, os botões e as escolhas. */
+.fact .v{margin-top:4px}
+.fact .k{min-width:0;font-size:14px;font-weight:600;line-height:1.2;color:var(--ink)}
+.fact .v{font-family:var(--font-display);font-stretch:75%;font-weight:750;line-height:1.15;overflow-wrap:anywhere}
+.fact .s{font-size:13px;color:var(--muted)}
+.fact-btn{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
+.fact-btn .k{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.fact-btn .k svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fact-btn:active{transform:scale(.98)}
+li.deal.achada,li.item.achada{animation:achada 2.2s ease-out}
+@keyframes achada{0%,35%{background:var(--accent-soft);box-shadow:0 0 0 10px var(--accent-soft)}100%{background:transparent;box-shadow:0 0 0 10px transparent}}
+@media (prefers-reduced-motion:reduce){li.deal.achada,li.item.achada{animation:none;outline:2px solid var(--accent-text);outline-offset:6px}}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent-text);font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:2px;align-self:flex-start}
+
+/* painéis */
+.cols{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:start}
+.cols.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:18px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.sec-head h2{font-family:var(--font-display);font-stretch:80%;font-weight:750;letter-spacing:.01em;text-wrap:balance}
+h3{font-size:14px;font-weight:500;line-height:1.3;color:var(--muted)} /* O título pequeno com a medida do .jn-tit, sem maiúsculas */
+.sec-meta{font-size:13.5px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--bg);color:var(--muted);white-space:nowrap}
+.chip.real{background:var(--accent-soft);color:var(--accent-text)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.deal{background:var(--deal-soft);color:var(--deal)}
+.empty{padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:13.5px}
+
+/* campos */
+.field{font:inherit;line-height:1.4;color:var(--ink);background:var(--bg);border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));border-radius:var(--r-ctl);padding:12px 14px;min-width:0} /* Borda 1.5 px na cor forte, cantos 12, 12px 14px, 16px/1.4 */
+/* a caixa de seleção fechada igual aos outros campos, com a seta do app (abre pelo selectsheet.js, nunca a janela do celular) */
+select.field{appearance:none;-webkit-appearance:none;padding-right:34px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+/* sugestões no visual do app, logo abaixo do campo (no lugar do <datalist>) */
+.sug-box{display:flex;flex-direction:column;margin-top:-4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.sug-op{font:inherit;font-size:15px;text-align:left;color:var(--ink);background:transparent;border:0;border-top:1px solid var(--line);padding:11px 12px;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sug-op:first-child{border-top:0}
+.sug-op:active,.sug-op:focus-visible{background:var(--accent-soft);outline:none}
+.mono{font-family:var(--font-mono);letter-spacing:.04em}
+.row-form{display:flex;gap:8px;flex-wrap:wrap}
+/* a auditoria UX de 9/12: o Adicionar do Nunca mostrar embaixo do campo */
+@media (max-width:999px){.row-form.campo-e-botao > .btn{flex:1 1 100%;justify-content:center}}
+@media (min-width:1000px){.row-form.campo-e-botao > .field{flex-grow:999}.row-form.campo-e-botao > .btn{flex:1 1 auto}} /* Sem caber ao lado (o cartão estreito, a 1000 px), o botão desce e ocupa a linha */
+.row-form .field{flex:1 1 200px}
+/* O CEP e o endereço da loja numa linha só, na largura do formulário; o CEP do tamanho dos 9 caracteres. O formulário Nova loja abre na janela da
+   família (.jn-form), pelo Adicionar do alto, + e F2 */
+#addLoja .field{width:100%;box-sizing:border-box}
+#addLoja .loja-end{display:grid;grid-template-columns:7.25rem minmax(0,1fr);gap:8px}
+#addLoja .loja-end > .field{min-width:0;width:100%}
+.cep-end{margin:0}
+/* PADROES.md: a ação principal em verde, as escolhas na cor do app */
+/* Uma regra só, a da família: 50 px, borda de 1,5 px, cantos de 12, letra de 15 e o ícone de 18 px a 9 px do nome. O verde, o laranja e o vermelho
+   só trocam a cor, e quem põe o botão numa tela só diz a largura dele */
+.btn,.ghost.big{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:var(--altura);padding:12px 18px;border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));border-radius:var(--r-ctl);color:var(--ink);font-size:15px;font-weight:500;line-height:1.2;text-align:center;text-decoration:none;box-sizing:border-box;cursor:pointer}
+.btn svg,.ghost.big svg{width:18px;height:18px;flex:none;margin:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{border-color:transparent;background:var(--acao,#1a7f37);color:#fff;font-weight:600}
+/* PADROES.md: o Abrir tudo e o Fechar tudo (o dobrartudo.js), na cor do app, sem caixa, à direita */
+/* PADROES.md: sem a busca ao lado, no fim de uma linha fina; escondido o botão, a linha some junto */
+.dobrar-linha{display:flex;align-items:center;gap:12px;margin:0 0 10px}.dobrar-linha::before{content:"";flex:1;height:1px;background:var(--line)}.dobrar-linha:has(> .dobrar-tudo[hidden]){display:none}
+.dobrar-tudo{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 2px;border:0;background:none;color:var(--accent-text);font:inherit;font-size:15px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dobrar-tudo[hidden]{display:none}
+.dobrar-linha[hidden]{display:none}
+/* Nas janelas, no alto (o dobrartudo.js põe) */
+.jn-corpo > .dobrar-linha.dt-janela{margin:0 0 8px}
+/* Logo embaixo do título, a borda dele já separa */
+.jn-corpo > .dobrar-linha.dt-janela:first-child::before{background:transparent}
+/* o Abrir tudo e o Fechar tudo no cabeçalho da janela, antes do X, sem a linha fina; no celular, só o ícone */
+.jn-cab>.dobrar-tudo.dt-cab{flex:none;margin-left:auto}
+@media (max-width:420px){.jn-cab>.dobrar-tudo.dt-cab .dt-l{display:none}}
+/* PADROES.md: na linha da busca, à direita */
+.busca-linha{display:flex;align-items:center;gap:12px;margin:0 0 14px}.busca-linha[hidden]{display:none}.busca-linha > .busca-rapida{flex:1;min-width:0;margin:0}.busca-linha > .dobrar-tudo{flex:none}/* PADROES.md: o Nova <coisa> e o Adicionar <coisa> em laranja, #c83c0a, fora da paleta */
+button.btn.nova{background:var(--nova,#c83c0a)}
+/* sem o .big, os botões só com o ícone (o − e o +, a lixeira de uma linha, o X da seleção) */
+.ghost{background:transparent;border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));border-radius:var(--r-ctl);color:var(--ink)}
+/* Configurações › Dados: os botões no padrão da família (o modelo é o GerencIA): na largura do cartão no celular
+   (250 px no computador), da mesma altura, com o ícone ao lado do texto; o cheio é a ação principal, o de borda é o
+   neutro e o vermelho de borda é o Apagar tudo */
+#mp-dados .row-form > .btn,#mp-dados .row-form > .ghost.big,#mp-dados .opts .ghost.big{flex:1 1 100%;width:100%}
+#mp-dados .opts li{flex-wrap:wrap}
+/* No computador, à direita, com 280 px */
+@media (min-width:1000px){#mp-dados .row-form{justify-content:flex-end}#mp-dados .row-form > .btn,#mp-dados .row-form > .ghost.big,#mp-dados .opts .ghost.big{flex:none;width:280px;max-width:100%}}
+/* as outras telas de Mais: os botões de uma linha só de botões na largura do cartão no celular (dois lado a lado dividem a linha), com 250 px no
+   computador, como os de Dados; as linhas com um campo (CEP, Nunca mostrar) ficam como estão */
+/* Em todas as telas (antes só em Mais), como em todos os apps da família: Encarte ou print de preços, Abrir rota no Maps, Ler com IA e Fechar,
+   Preencher o perfil e Importar lista, Mover e Cancelar… */
+.row-form:not(:has(.field)):not(#mp-dados .row-form):not(.jn-acoes) > :is(.btn, .ghost.big){flex:1 1 calc(50% - 4px);min-width:fit-content;white-space:nowrap} /* sem caber os dois, um embaixo do outro */
+@media (min-width:1000px){.row-form:not(:has(.field)):not(#mp-dados .row-form):not(.jn-acoes):not(.larga){justify-content:flex-end}.row-form:not(:has(.field)):not(#mp-dados .row-form):not(.jn-acoes):not(.larga) > :is(.btn, .ghost.big){flex:none;width:280px;max-width:100%}} /* O max-width; a 1000 px, o Verificar de novo saía da caixa */
+/* O .larga fica na largura do cartão também no computador, como nos outros apps */
+/* O pé das janelas fora da regra dos 280 px à direita */
+@media (max-width:999px){#mp-lojas .row-form > #benTodas{flex-basis:100%}} /* No celular, embaixo do Encontrar lojas (o Parar não pula para o lado) */
+#mp-dados .confirma .row-form > .btn,#mp-dados .confirma .row-form > .ghost.big{flex:1 1 0;width:auto;min-width:0} /* Cancelar e Apagar tudo lado a lado, do mesmo tamanho */
+/* Criar backup e Ver backups lado a lado, do mesmo tamanho; sem o ícone onde não cabe */
+#mp-dados .row-form.dois{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#mp-dados .row-form.dois > *{width:auto;min-width:0;white-space:nowrap;padding:12px 10px}
+/* O Criar backup e o Ver backups ficam com o ícone; o semcorte.js quebra o nome antes */
+@media (min-width:1000px){#mp-dados .row-form.dois{grid-template-columns:280px 280px;justify-content:end}#mp-dados .row-form.dois > *{width:280px}}
+.hint{font-size:13px;color:var(--muted)}
+#lojaMsg:empty{display:none}
+.hint.ok{color:var(--accent-text)}
+.hint.err{color:var(--deal)}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8.5em),1fr));gap:6px 16px;font-size:14px}
+.checks label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+/* Nada da caixinha do navegador. A marca de selecionar é a dos apps (o .irow .pk do InventarIA): um círculo de 26 px, vazio com a borda; marcado,
+   cheio na cor do app com o visto (o visto escuro, como o --on-accent de todas as cores e o visto do .cor) */
+.track input,.foto-itens input[type=checkbox],.set-line > input[type=checkbox]:not(.switch){appearance:none;-webkit-appearance:none;width:26px;height:26px;margin:0;flex:none;border-radius:50%;border:2px solid color-mix(in srgb,var(--surface) 70%,var(--ink));background:var(--surface) no-repeat center/15px 15px;cursor:pointer}
+.track input:checked,.foto-itens input[type=checkbox]:checked,.set-line > input[type=checkbox]:not(.switch):checked{background-color:var(--accent);border-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141414' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
+.track input:disabled,.foto-itens input[type=checkbox]:disabled{opacity:.45;cursor:default}
+.track input:focus-visible,.foto-itens input[type=checkbox]:focus-visible,.set-line > input[type=checkbox]:not(.switch):focus-visible{outline:3px solid var(--accent-text);outline-offset:2px}
+.group{display:flex;flex-direction:column;gap:7px}  /* O título do campo a 7 px (era 8 na Casa) */
+/* Duas por linha a partir de 258 px (no cartão de meia largura a 1000 px eram uma embaixo da outra) e três só a partir de 466. Com o data-sc-grade
+   (a função picks), o semcorte.js não põe todas numa linha só: ali ele deixava o nome colado na borda («Vegetariano», «Nunca») */
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(125px,min(40%,150px))),1fr));gap:8px}
+/* Quatro escolhas são duas por linha ou, quando cabem (624 px), as quatro; seis, no máximo três por linha. No monitor, sobravam uma ou duas na
+   última fileira */
+.picks:where(:has(> :nth-child(4):last-child)){grid-template-columns:repeat(auto-fit,minmax(max(min(100%,125px),(100% - 25px)/4,min((100% - 9px)/2,(624px - 100%)*99)),1fr))}
+.picks:where(:has(> :nth-child(6):last-child)){grid-template-columns:repeat(auto-fit,minmax(max(min(100%,125px),min(40%,150px),(100% - 17px)/3),1fr))}
+/* Os prazos prontos e, no fim, o Outro (a ligaPrazo). Dois por linha, e o último, sozinho, ocupa a linha; cinco numa linha só quando cabem; nove,
+   três por linha. Embaixo, o número e a unidade */
+.prazo{container-type:inline-size}
+.prazo > .picks{grid-template-columns:repeat(2,minmax(0,1fr))}
+.prazo > .picks > :last-child:nth-child(odd){grid-column:1 / -1}
+@container (min-width:300px){.prazo > .picks:has(> :nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}.prazo > .picks > :nth-child(9):last-child{grid-column:auto}.prazo > .picks:has(> :nth-child(9)) > .pick{padding:6px 4px}}
+@container (min-width:480px){.prazo > .picks:not(:has(> :nth-child(6))){grid-template-columns:repeat(5,minmax(0,1fr))}.prazo > .picks > :nth-child(5):last-child{grid-column:auto}}
+/* 1.151.0 (as distâncias): seis, três por linha; duas, três ou quatro numa linha só quando cabem; sempre até a borda do campo */
+@container (min-width:300px){.prazo > .picks:has(> :nth-child(6):last-child),.prazo > .picks:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}.prazo > .picks > :nth-child(3):last-child{grid-column:auto}}
+@container (min-width:400px){.prazo > .picks:has(> :nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container (min-width:480px){.prazo > .picks:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.prazo > .picks:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (min-width:620px){.prazo > .picks:has(> :nth-child(6):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}}
+.prazo-outro{margin-top:8px}
+.prazo-outro > .hint{margin:8px 0 0}
+.prazo-outro > .hint:empty{display:none}
+/* na grade de duas colunas, o último sozinho ocupa a linha */
+#catsCfg{grid-template-columns:repeat(2,minmax(0,1fr))}
+#catsCfg > :last-child:nth-child(odd),#rotListas > :last-child:nth-child(odd){grid-column:1 / -1}
+.picks.dias{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.picks.quem{grid-template-columns:repeat(2,minmax(0,1fr))}
+.picks.quem .pick{flex-wrap:wrap;column-gap:6px;row-gap:0;line-height:1.2}
+.picks.quem .pick small{flex-basis:100%;text-align:center;font-size:13px;font-weight:500}
+/* No cartão de campos com título (.panel.campos: Lojas e Combustíveis), 18 px entre o texto do alto e cada campo (.op-campo); o título a 7 px das
+   escolhas; o quadro recuado a 14 px delas; no quadro, 18 px da chave ao Quem recebe e dele ao Testar no meu celular. Antes, o vão de 14 px do
+   .panel somava com as margens do .sub-lbl (21 e 46 px) */
+.panel.campos{gap:18px}
+.op-campo > .sub-lbl{margin:0 0 7px}
+.op-campo > .prazo + .sub-op,#opAcessoC > .picks + .sub-op{margin-top:14px}
+.op-campo > .sub-op,#opAcessoC > .sub-op{padding-bottom:0}
+.op-campo > .set-row{padding:0}
+.op-campo > .aviso-quem{margin-top:18px}
+.aviso-op{padding-bottom:0}
+.aviso-op .sub-box{display:grid;gap:18px}
+.aviso-op .sub-box > .set-row{padding:0}
+.aviso-quem{display:grid}
+.aviso-quem > .sub-lbl{margin:0 0 7px}
+.aviso-quem > .sec-meta{margin:0}
+.aviso-quem > .picks + .sec-meta{margin-top:7px}
+.aviso-quem .row-form{margin-top:18px}
+/* Como os do CorrerIA e as escolhas das janelas (o .seg.escolhas): a borda à vista, sem o fundo preto, o ícone na cor do app, a marcada cheia na cor
+   do app e sem o ✓ escrito */
+.pick{display:flex;align-items:center;justify-content:center;gap:6px;min-height:var(--altura);background:none;border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));color:var(--muted);border-radius:12px;padding:6px 10px;font-size:14px;font-weight:500;line-height:1.2;text-align:center;min-width:0}
+.pick > .pick-ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--accent-text)}
+.pick[aria-pressed="true"] > .pick-ic{color:inherit}
+.pick-em{flex:none;font-size:16px;line-height:1}
+.pick > .b-ic{width:17px;height:17px;margin:0;color:var(--accent-text)}
+.pick[aria-pressed="true"] > .b-ic{color:inherit}
+.picks.dias .pick{padding:6px 2px}
+.rep-todos{width:100%}
+.rep-todos{margin-top:12px}
+.rep-vez .ghost.big[aria-pressed="true"]{border-color:var(--accent-text);background:var(--accent-soft)}
+/* O Pôr todos na lista na largura do cartão também no computador, nos dois cartões do Agora */
+.pick[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+/* A pessoa com a cor da CronologIA: o pontinho de 10 px e, marcada, o fundo com 18% da cor e a borda na cor, não na cor do app */
+.pick > .pdot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.pick.pcor[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 18%,transparent);border-color:var(--c);color:var(--ink)}
+#ondeForm{gap:18px}
+#ondeForm #cep{flex:1 1 7.5em;min-width:0}
+.people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;container-type:inline-size}
+@container (max-width:289px){.people .t-ic{display:none}} /* 320 px: «Cachorros» com o ícone não cabe no terço */
+.people label{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500;line-height:1.3;color:var(--muted);min-width:0}
+.people .field{width:100%}
+
+/* cupons (tíquetes) */
+.tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,225px),1fr));gap:12px}
+.ticket{position:relative;overflow:hidden;background:var(--ticket);border:1.5px dashed var(--ticket-line);border-radius:12px;display:flex;flex-direction:column}
+.ticket.login,.ticket.testar{background:transparent;border-color:var(--line)}
+.t-main{padding:12px 14px;display:flex;flex-direction:column;gap:3px;flex:1}
+.t-rede{font-size:13px;color:var(--muted);font-weight:500}
+.t-ben{font-family:var(--font-display);font-stretch:75%;font-weight:780;line-height:1.1}
+.ticket.login .t-ben,.ticket.testar .t-ben{}
+.t-cond{font-size:13px;color:var(--muted)}
+.stub{position:relative;border-top:1.5px dashed var(--ticket-line);padding:9px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.ticket.login .stub,.ticket.testar .stub{border-top-color:var(--line)}
+.stub::before,.stub::after{content:"";position:absolute;top:-8px;width:15px;height:15px;border-radius:50%;background:var(--surface)}
+.stub::before{left:-9px}
+.stub::after{right:-9px}
+.code{font-family:var(--font-mono);font-weight:600;font-size:15px;letter-spacing:.06em;user-select:all}
+.copy{background:transparent;border:1px solid var(--ticket-line);color:var(--ink);border-radius:7px;padding:2px 9px;font-size:13px;font-weight:600}
+.copy .b-ic{width:14px;height:14px;margin-right:4px;vertical-align:-2px}
+.stub .chip{margin-left:auto}
+.lock{font-size:13px;color:var(--muted);font-weight:600}
+
+/* ofertas */
+.sh-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12em),1fr));gap:8px}
+.sh-row label{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500;line-height:1.3;color:var(--muted)}
+.sh-row label .chip{margin-left:6px;vertical-align:1px}

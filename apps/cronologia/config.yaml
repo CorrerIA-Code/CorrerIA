@@ -1,0 +1,29 @@
+# https://developers.home-assistant.io/docs/apps/configuration
+name: CronologIA
+version: "1.264.0"
+image: ghcr.io/correria-code/cronologia
+slug: cronologia
+description: A agenda da casa num visual bonito, com modelos de remédio (com aviso no celular), contas, rotina e manutenção da casa, e eventos criados por mensagem ou foto.
+url: "https://github.com/CorrerIA-Code/CorrerIA/tree/main/apps/cronologia"
+arch:
+  - aarch64
+  - amd64
+homeassistant: "2025.8.0"
+init: false
+startup: application
+boot: auto
+ingress: true
+ingress_port: 8099
+ingress_stream: true
+panel_icon: mdi:calendar-month-outline
+panel_title: CronologIA
+panel_admin: false
+homeassistant_api: true
+# Photos are handed to Home Assistant's AI Task through the media folder
+# (media/cronologia/ia-temp) while the AI reads them, then deleted.
+# share: backups go to share/cronologia, and share/gerencia/integracao.json
+# says how to reach the GerencIA app (bills), when it is installed.
+map:
+  - media:rw
+  - share:rw
+watchdog: "tcp://[HOST]:[PORT:8099]"

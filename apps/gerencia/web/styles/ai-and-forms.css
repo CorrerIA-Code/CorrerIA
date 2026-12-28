@@ -1,0 +1,302 @@
+/* As janelas de cadastro e a leitura com IA. */
+/* Invest › Evolução: o aporte por mês vem das contas a pagar do tipo Aporte */
+.aporte-info { display: flex; padding: 4px 0 2px; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
+.aporte-info b { font: 600 26px/1.1 var(--font-d); }
+.aporte-info span { color: var(--muted); font-size: 14px; }
+/* dois botões do mesmo tamanho, nas mesmas colunas das escolhas de cima (Horizonte) */
+.btns-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.btns-2 .btn { min-height: 44px; padding: 8px 10px; border-radius: 12px; font-size: 14px; }
+.ia-todos { margin-bottom: 12px; }
+.email-menu { display: grid; gap: 10px; }
+.email-menu-ass { margin: 0 0 14px; }
+/* Editar banco: as abas de cada pessoa (Conta, Cartões, Global); o ponto diz que tem algo ligado na aba */
+.bc-abas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 12px 0 6px; }
+.bc-abas button { position: relative; }
+.bc-ponto { display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--accent); vertical-align: middle; }
+.seg.mini button { padding: 0 10px; font-size: 14px; } /* Sem o respiro de cima e de baixo, como o .seg: o nome em duas linhas cabe nos 50 px */
+/* As abas de cada pessoa do banco são a barra do CorrerIA, o fundo cinza e a escolhida um tom acima, sem a cor do app */
+.seg.bc-abas { gap: 2px; padding: 4px; min-height: var(--altura); align-items: center; border: 1px solid var(--line); border-radius: 14px; background: var(--card-2); }
+.seg.bc-abas button { height: 40px; padding: 0 6px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: 500 15px/1 var(--font); }
+.seg.bc-abas button.on { background: var(--card); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+:root[data-theme="dark"] .seg.bc-abas button.on { background: color-mix(in srgb, var(--card) 84%, var(--text)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg.bc-abas button.on { background: color-mix(in srgb, var(--card) 84%, var(--text)); } }
+@media (max-width: 360px) { .seg.bc-abas { gap: 0; padding: 3px; } .seg.bc-abas button { padding: 0 4px; font-size: 13.5px; } }
+.aviso-fixo { display: flex; gap: 10px; align-items: flex-start; background: color-mix(in srgb, var(--terc) 12%, var(--card)); border: 1px solid color-mix(in srgb, var(--terc) 32%, transparent); border-radius: 12px; padding: 11px 13px; margin-bottom: 16px; font-size: 14px; font-weight: 500; color: var(--text); }
+.aviso-fixo svg { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--terc); }
+.aviso-fixo.alerta { background: color-mix(in srgb, var(--danger) 10%, var(--card)); border-color: color-mix(in srgb, var(--danger) 35%, transparent); color: var(--danger); }
+.aviso-fixo.alerta svg { color: var(--danger); }
+.aviso-det { background: color-mix(in srgb, var(--terc) 12%, var(--card)); border: 1px solid color-mix(in srgb, var(--terc) 32%, transparent); border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+.aviso-det > summary .av-t { flex: 1 1 auto; min-width: 0; }
+.aviso-det > summary .av-n { font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--terc) 14%, transparent); color: var(--terc); white-space: nowrap; }
+.aviso-det > summary .av-ch { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+.aviso-det .av-lista { list-style: none; margin: 0; padding: 0 13px 10px; border-top: 1px solid color-mix(in srgb, var(--terc) 18%, transparent); display: flex; flex-direction: column; }
+.aviso-det .av-lista li:first-child { border-top: 0; padding-top: 9px; }
+.aviso-det > summary svg.ic-s { width: 18px; height: 18px; flex: none; }
+.aviso-det .av-corpo { padding: 0 13px 12px; border-top: 1px solid color-mix(in srgb, var(--terc) 18%, transparent); }
+.aviso-det .av-corpo .ben-sub { margin: 10px 0 0; padding-left: 0; }  /* na faixa, sem o recuo (a faixa já é a moldura) */
+.pref.grande input { font-size: 28px; padding: 10px 8px; }
+.conta-ed { border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+.conta-l { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
+.conta-l .inp { flex: 1; }
+.conta-ed .linha-sw b { font-size: 15px; font-weight: 500; }
+/* A moeda de cada cartão global, logo embaixo do interruptor */
+.conta-ed .bc-moeda-l { margin-top: 6px; }
+.conta-ed .seg.bc-moeda { margin: 6px 0 4px; }
+.conta-ed .seg.bc-moeda button { flex: 1 1 0; min-width: 0; }
+.conta-ed .linha-sw + .linha-sw { margin-top: 10px; } /* Tem cartão de débito? e Tem cartão de crédito? */
+/* Cada cartão (débito, crédito, débito global, crédito global) num grupo com o fundo, a chave no alto e o que é só dele embaixo, depois de uma linha
+   fina: para não misturar o que é do débito com o que é do crédito */
+.bc-grupo { margin-top: 10px; padding: 2px 12px 12px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--card-2) 55%, var(--card)); }
+.bc-grupo > .linha-sw { padding: 8px 0 0; }
+.bc-op { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.bc-op > :first-child { margin-top: 0; }
+.bc-op > .linha-sw { margin-top: 10px; }
+.bc-op .bc-moeda-l { margin-top: 0; }
+.bc-op .bc-moeda-c { margin: 0; }
+.bc-op .bc-para { margin: 0; }
+/* O quadro recuado do adicional dentro do grupo do cartão: sem o vão de baixo (o grupo já tem) e um tom acima */
+.bc-op .sub-op { padding: 8px 0 0 26px; }
+.bc-grupo .sub-box { background: var(--card); }
+.sub-box > .adic-item + .adic-item { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.sub-box > .adic-item:first-child > .nivel-l { margin-top: 0; }
+@media (max-width: 600px) {  /* no celular, o Para quem e o Limite de cada adicional um embaixo do outro: lado a lado, não cabiam no recuo */
+  .sub-box > .adic-item > .duo.adic { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+@media (max-width: 360px) { .bc-op .sub-op { padding-left: 10px; } }
+@media (max-width: 360px) { .bc-grupo { padding: 2px 10px 10px; } }
+
+/* ---------- imagens */
+.fotos { display: flex; flex-wrap: wrap; gap: 10px; }
+.foto { position: relative; width: 92px; height: 92px; border-radius: 12px; overflow: hidden; background: var(--card-2); }
+.foto img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+.foto-x { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; background: rgba(0, 0, 0, .6); color: #fff; display: grid; place-items: center; }
+.foto.add { display: grid; place-content: center; justify-items: center; gap: 4px; border: 1.5px dashed var(--line-2); background: none; color: var(--accent-text); font-size: 13px; font-weight: 600; }
+.foto-grande { width: 100%; height: auto; border-radius: 12px; display: block; }
+
+/* ---------- leitura por IA */
+.ia-arq { margin-bottom: 16px; }
+.campo > .ia-arq { margin-bottom: 0; }
+.ia-prev { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; }
+.ia-prev img, .ia-pdf { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; flex: none; }
+.ia-pdf { display: grid; place-items: center; background: var(--card-2); color: var(--danger); }
+.ia-prev > span { flex: 1; min-width: 0; }
+.ia-prev b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ia-prev small { color: var(--muted); }
+.ia-lendo { display: grid; justify-items: center; gap: 14px; padding: 30px 10px 40px; text-align: center; color: var(--text-2); }
+.giro { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--line-2); border-top-color: var(--accent); animation: giro .9s linear infinite; }
+@keyframes giro { to { transform: rotate(360deg); } }
+.ia-itens { border-top: 1px solid var(--line); }
+.ia-item { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: start; column-gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+/* as escolhas de cada linha (categoria e conta, ou o investimento) ocupam a largura toda, alinhadas em todas as linhas */
+.ia-item-x { grid-column: 2 / -1; margin-top: 8px; min-width: 0; }
+.ia-item-x.dois { display: grid; gap: 8px; }  /* No celular, uma embaixo da outra (lado a lado, a conta saía cortada) */
+@media (min-width: 560px) { .ia-item-x.dois { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ia-item-x > span { display: block; color: var(--muted); font-size: 13px; }
+.ia-item-x em { color: var(--terc); font-style: normal; font-weight: 600; }
+.ia-item.off { opacity: .5; }
+.ia-item > b { font: 600 17px var(--font-d); white-space: nowrap; }
+/* A marca de escolher é o mesmo círculo em todo lugar: na leitura por IA, nos benefícios lidos, no Selecionar do Caixa (o .lmarca) e nos lançamentos
+   ligados (o .lig-mk) */
+.ia-check, .bler-ck, .lmarca { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-2); background: var(--card); color: transparent; }
+.ia-check { margin-top: 1px; }
+:is(.ia-check, .bler-ck, .lmarca) > svg { width: 15px; height: 15px; stroke-width: 3; }
+:is(.ia-check, .lmarca).on, .bler-it.on .bler-ck { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.ia-item-t { flex: 1; min-width: 0; }
+.ia-item-t b { display: block; font-weight: 600; }
+.ia-item-t > span { display: block; color: var(--muted); font-size: 13px; }
+.ia-item-t em { color: var(--terc); font-style: normal; font-weight: 600; }
+.ia-atualiza { display: block; font-size: 13px; color: var(--accent-text) !important; margin-top: 2px; }
+.ia-atualiza.novo { color: var(--entra) !important; }
+/* Atualizar saldos: o total dos aportes (diferença para o valor de hoje) no alto da conferência */
+.ia-saldos-res { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; padding: 12px 14px; margin: 0 0 12px; border-radius: 14px; background: var(--card-2); }
+.ia-saldos-res span { color: var(--text-2); }
+.ia-saldos-res b { font: 600 20px/1.1 var(--font-d); margin-left: 4px; }
+.ia-saldos-res small { flex-basis: 100%; color: var(--muted); font-size: 13px; }
+.ia-saldos-btn { margin: 0 0 14px; }
+.imp-saldos { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; text-align: left; }
+.btn[disabled] { opacity: .45; pointer-events: none; }
+
+/* ---------- dicas de economia */
+.dica { padding: 16px 0; border-top: 1px solid var(--line); }
+.dica:first-of-type { border-top: 0; padding-top: 2px; }
+.dica-cab { display: flex; align-items: flex-start; gap: 13px; }
+.dica-ic {
+  width: 42px; height: 42px; border-radius: 13px; flex: none; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good);
+}
+.dica-ic.alerta { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
+.dica-t { flex: 1; min-width: 0; }
+.dica-t b { display: block; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.dica-t span { display: block; color: var(--text-2); font-size: 14px; margin-top: 3px; }
+.dica-v { text-align: right; font: 600 22px/1.05 var(--font-d); color: var(--good); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dica-v i { display: block; font: 400 12px/1.2 var(--font); font-style: normal; color: var(--muted); }
+.dica-v small { display: block; font: 400 13px/1.3 var(--font); color: var(--muted); margin-top: 2px; }
+.dica-v.alerta { color: var(--danger); }
+.dica-calc { display: flex; align-items: flex-start; gap: 6px; margin: 10px 0 0 55px; font-size: 13px; color: var(--text-2); }
+.dica-calc .ic-s { color: var(--apo); flex: none; margin-top: 2px; }
+.dica-fonte { display: flex; align-items: center; gap: 6px; margin: 6px 0 0 55px; font-size: 13px; color: var(--muted); }
+.dica-fonte .ic-s { color: var(--good); flex: none; }
+.dica-fonte a { color: var(--accent-text); }
+.dica-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0 55px; }
+/* Mudar para anual e Agora não dividem a linha, do mesmo tamanho (como os outros botões da família) */
+.dica-acoes .btn { flex: 1 1 calc(50% - 4px); min-width: fit-content; justify-content: center; } /* sem caber os dois, um embaixo do outro */
+.dica-conf { display: flex; align-items: center; gap: 12px; color: var(--text-2); font-size: 15px; }
+.dica-conf .giro { width: 22px; height: 22px; border-width: 2px; flex: none; }
+.dica-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+/* Mais: os botões de ação todos do mesmo tamanho, como nos outros apps. No celular ocupam a largura toda;
+   do tablet para cima, a mesma largura fixa (no Exportar, ao lado do texto) */
+.mais-painel .card > .btn:not(.peq), .mais-painel .sub-box > .btn:not(.peq), .mais-painel .opts .btn, .mais-painel .dica-btns .btn { width: 100%; flex: 1 1 100%; justify-content: center; }
+@media (min-width: 600px) {
+  .mais-painel .card > .btn:not(.peq), .mais-painel .sub-box > .btn:not(.peq), .mais-painel .opts .btn, .mais-painel .dica-btns .btn { width: 250px; flex: none; }
+}
+/* Criar backup e Ver backups lado a lado, do mesmo tamanho (a linha toda no celular; 250 px cada no computador) */
+.mais-painel .btns-2.bk-acoes .btn, .dados-aviso .btns-2 .btn, .hd-dia .btns-2 .btn { min-height: var(--altura); font-size: 15px; border-radius: var(--r-ctl, 12px); justify-content: center; white-space: nowrap; padding: 8px 10px; }
+/* No celular estreito, o ícone fica e o nome que não cabe vai em duas linhas justas, dentro dos 50 px */
+@media (max-width: 359px) { .mais-painel .btns-2.bk-acoes .btn { white-space: normal; line-height: 1.12; padding-top: 3px; padding-bottom: 3px; text-wrap: balance; } }
+@media (min-width: 600px) { .mais-painel .btns-2.bk-acoes, .dados-aviso .btns-2 { grid-template-columns: repeat(2, 250px); } }
+/* No computador, os botões numa linha embaixo do texto, à direita, com 280 px */
+@media (min-width: 1000px) {
+  .mais-painel .card > .btn:not(.peq), .mais-painel .sub-box > .btn:not(.peq), .dados-aviso > .btn { display: flex; width: 280px; margin-left: auto; }
+  /* O Testar no meu celular na largura do quadro, como nos outros apps */
+  .mais-painel .sub-box > .btn.op-testar { width: 100%; margin-left: 0; }
+  .mais-painel .opts .btn { width: 280px; }
+  .mais-painel .dica-btns { justify-content: flex-end; }
+  .mais-painel .dica-btns .btn { width: 280px; }
+  .mais-painel .btns-2.bk-acoes, .dados-aviso .btns-2 { grid-template-columns: repeat(2, 280px); justify-content: end; }
+}
+/* As sub-opções (o Horário e o A cada do Conferir sozinho, o Quem recebe e o Testar do Avisar no celular) num quadro recuado logo abaixo da chave,
+   para ver de qual opção são (o mesmo do Apps detectados do InventarIA) */
+.sub-op { padding: 0 0 12px 26px; }
+.campo > .sub-op { padding-bottom: 0; }  /* o campo Opções de uma janela: o espaço de baixo é o do campo */
+.campo[data-opcoes] { margin-top: 18px; }  /* depois de uma lista */
+.sub-box > .ir-l { margin: 18px 0 0; }
+.ir-l > .seg + .inp { margin-top: 8px; }
+.sub-box > .ir-l + .ajuda { margin-top: 12px; }
+.sub-box { padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--card-2) 55%, var(--card)); }
+.sub-box > :first-child { margin-top: 0; }
+.sub-box > :last-child { margin-bottom: 0; }
+.sub-box > .campo:first-child > label { margin-top: 0; }
+@media (max-width: 360px) {  /* num celular bem estreito, menos recuo, para as escolhas caberem */
+  .sub-op { padding-left: 10px; }
+  .sub-box { padding: 10px; }
+}
+.ass-row { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.ass-row .ini { width: 40px; height: 40px; border-radius: 12px; font-size: 18px; }
+.ass-row .op-t span.ass-st { white-space: normal; color: var(--text-2); margin-top: 3px; }
+.ass-row .op-t span.ass-st.ok { color: var(--good); }
+.da-intro { margin: 0 0 16px; color: var(--text-2); }
+.da-intro a { color: var(--accent-text); }
+.cmp-anual { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-bottom: 18px; }
+.cmp-anual div { background: var(--card-2); border-radius: 14px; padding: 12px 14px; min-width: 0; }
+.cmp-anual span { display: block; font-size: 13px; color: var(--muted); }
+.cmp-anual b { display: block; font: 600 22px/1.15 var(--font-d); font-variant-numeric: tabular-nums; }
+.cmp-anual small { display: block; font-size: 13px; color: var(--muted); }
+.eco-linha { padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--good) 13%, transparent); color: var(--text); font-size: 15px; }
+.eco-linha b { color: var(--good); }
+@media (max-width: 380px) { .dica-calc, .dica-fonte, .dica-acoes { margin-left: 0; } }
+
+/* ---------- aporte mensal */
+.ini.apo .ic { width: 21px; height: 21px; }
+.link-in { color: var(--accent-text); font: inherit; text-decoration: underline; text-underline-offset: 2px; padding: 0; background: none; border: 0; cursor: pointer; }
+
+/* ---------- recebimento: créditos e descontos na fonte */
+/* O Descontos na fonte é um campo que fecha pelo título; o que vai dentro, no quadro recuado */
+.desc-box { margin-left: 26px; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--card-2) 55%, var(--card)); }
+.desc-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.desc-cab .sub-lbl { margin: 0; }
+.desc-cab .btn.peq { padding-top: 3px; padding-bottom: 3px; }  /* Em duas linhas, nos 50 px */
+@media (max-width: 380px) { .desc-box { margin-left: 0; padding: 12px; } }
+/* O título de um grupo dentro do cartão, com o ícone, sem as maiúsculas espaçadas */
+.sub-lbl { display: flex; align-items: center; gap: 8px; font: 500 14px/1.3 var(--font); color: var(--text-2); margin: 14px 0 8px; }
+.sub-lbl > .ic-s { flex: none; color: var(--accent-text); }
+.desc-v { font: 600 17px/1 var(--font-d); color: var(--sai); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.desc-res { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.desc-res > div span { display: block; font-size: 13px; color: var(--muted); }
+.desc-res > div b { display: block; font: 600 18px/1.15 var(--font-d); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.desc-res > div b.sai { color: var(--sai); }
+.desc-res .liq b { color: var(--entra); }
+.desc-res .liq small { display: block; font-size: 12px; color: var(--muted); }
+.desc-conf { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 6px; margin: 4px 0 0; font-size: 14px; }
+.desc-conf.ok { color: var(--good); }
+.desc-conf.erro { color: var(--danger); }
+.desc-conf .ic-s { flex: none; margin-top: 2px; }
+.pref.lido { background: var(--card-2); }
+.pref.lido b { font: 600 22px/1 var(--font-d); padding: 14px 4px; font-variant-numeric: tabular-nums; }
+.giro.mini { width: 14px; height: 14px; border-width: 2px; display: inline-block; vertical-align: -2px; margin-right: 6px; }
+.desc-tog { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 4px 10px 58px; font-size: 14px; color: var(--muted); text-align: left; }
+.desc-tog .ic-s { transition: transform .15s; flex: none; }
+.desc-tog.on .ic-s { transform: rotate(90deg); }
+.desc-tog span { flex: 1; }
+.desc-tog b { font: 600 15px/1 var(--font-d); color: var(--sai); white-space: nowrap; }
+.desc-itens { margin: -4px 0 8px 44px; border-left: 2px solid var(--line); }
+.desc-ed2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; grid-template-areas: "n p x" "v v v"; gap: 6px 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.desc-ed2 > .inp { grid-area: n; }
+.desc-ed2 > .pref { grid-area: p; margin: 0; }
+.desc-ed2 > .icbtn { grid-area: x; }
+.desc-ed2 > .desc-v { grid-area: v; justify-self: end; font-size: 15px; }
+.lig-l { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.lig-l span { flex: 1; min-width: 0; }
+.lig-l b { font: 600 16px/1 var(--font-d); color: var(--sai); white-space: nowrap; }
+.lig-l .ic-s { color: var(--muted); flex: none; }
+/* O círculo de marcar itens, com a caixa invisível por cima */
+.lig-mk { position: relative; display: grid; place-items: center; flex: none; width: 26px; height: 26px; cursor: pointer; }
+.lig-mk > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.lig-mk > .mk { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-2); background: var(--card); color: transparent; pointer-events: none; }
+.lig-mk > .mk .ic { width: 15px; height: 15px; stroke-width: 3; }
+.lig-mk > input:checked + .mk { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.lig-mk > input:focus-visible + .mk { outline: 3px solid var(--accent); outline-offset: 2px; }
+.vinc-st { display: flex; align-items: center; gap: 6px; margin: 0; min-height: 50px; color: var(--text-2); font-size: 15px; }
+.vinc-st .ic-s { color: var(--accent-text); flex: none; }
+
+/* ---------- Mais: um menu, como no InventarIA (cada função na sua linha, Configurações por último) */
+.menu-list { list-style: none; margin: 22px 0 0; padding: 0 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+.menu-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 12px 4px; text-align: left; }
+.menu-row:active { background: var(--card-2); }
+.menu-row b { font-size: 17px; font-weight: 600; }
+/* numa tela de Mais, o caminho de volta para o menu, no alto */
+.uplink { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; margin: 8px 0 0 -6px; padding: 6px 10px 6px 4px; border-radius: 10px; color: var(--text-2); font-weight: 500; }
+.uplink:active { background: var(--card-2); color: var(--text); }
+.uplink + .cab-linha h1 { margin-top: 2px; }
+
+/* ---------- Configurações em abas, como no ResolvIA, no CronologIA e no InventarIA */
+.abas-wrap { position: sticky; top: 0; z-index: 15; margin: 4px 0 18px; }
+.abas-fim { position: absolute; top: 1px; bottom: 1px; z-index: 2; width: 52px; display: none; align-items: center; pointer-events: none; color: var(--text); }
+.abas-fim .ic-s { width: 18px; height: 18px; }
+.mais-abas {
+  position: relative; z-index: 0; display: flex; gap: 2px; padding: 4px; margin: 0;
+  border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); box-shadow: 0 0 0 8px var(--bg);
+  overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.mais-abas button {
+  flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 10px;
+  border-radius: 10px; color: var(--muted); font: 500 15px/1 var(--font); white-space: nowrap;
+}
+.mais-abas button.on { background: var(--card); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+:root[data-theme="dark"] .mais-abas button.on { background: color-mix(in srgb, var(--card) 84%, var(--text)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mais-abas button.on { background: color-mix(in srgb, var(--card) 84%, var(--text)); } }
+.mais-abas .ic-s { width: 17px; height: 17px; }
+/* Os mesmos espaços do CorrerIA */
+@media (max-width: 400px) { .mais-abas button { padding: 0 6px; font-size: 14px; } }
+@media (max-width: 360px) { .mais-abas { gap: 0; padding: 3px; } .mais-abas button { padding: 0 4px; font-size: 13.5px; } }
+/* As quatro das Configurações cabem inteiras num celular: até 600 px, só o texto, em 13 px (com o ícone, a Opções ficava escondida para o lado) */
+@media (max-width: 600px) { .abas-wrap.cfg .mais-abas button { padding: 0 6px; font-size: 13px; } .abas-wrap.cfg .mais-abas .ic-s { display: none; } }
+@media (max-width: 360px) { .abas-wrap.cfg .mais-abas button { padding: 0 4px; } }
+.mais-painel.abas { min-height: calc(100dvh - 160px); }
+.mais-head { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+.mais-head h2 { flex: 1; min-width: 0; margin: 0; font: 700 23px/1.1 var(--font-d); letter-spacing: .005em; }
+/* O valor ao lado do título desce para baixo dele quando não cabe (a 320 px, um ficava em cima do outro) */
+.mais-t { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 12px; }
+.mais-head .mais-t > h2 { flex: 1 1 auto; width: min-content; }
+.mais-ic { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 11px; background: color-mix(in srgb, var(--accent) 17%, transparent); color: var(--accent-text); }
+.mais-ic .ic { width: 21px; height: 21px; }
+.mais-aside { font: 600 17px/1 var(--font-d); color: var(--text-2); white-space: nowrap; }
+.painel-lead { margin: 0 0 14px; color: var(--muted); font-size: 15px; }  /* Na largura do cartão */
+.painel-lead code, .card .linha-sw code { font-size: 13px; }
+.card .linha-sw { padding: 10px 0; } /* Sem a linha entre as opções: o ícone marca onde cada uma começa */
+.card .mais-head + .linha-sw { border-top: 0; padding-top: 4px; }
+.card .painel-lead + .linha-sw { margin-top: 2px; }
+.card > :is(.btn, .btns-2, .bk-nota, .comp-campo) + .linha-sw { margin-top: 8px; }  /* 18 px dos botões à opção (o Criar backup sozinho) */
+.bk-nota { margin: 18px 0 0; font-size: 15px; }  /* Por que o backup não sai, na letra do texto dos cartões */
+.foot { margin: 36px 0 8px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.foot b { font: 600 19px/1.3 var(--font-d); letter-spacing: .01em; color: var(--text-2); }
+.foot b .ia { color: var(--accent-text); }  /* O «IA» do rodapé na cor da marca, como no CorrerIA */

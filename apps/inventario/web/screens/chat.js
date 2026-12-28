@@ -1,0 +1,339 @@
+/* A Conversa. */
+// ------------------------------------------------------------------ conversar com a IA (ao lado do microfone, em qualquer tela) A conversa fica até
+// fechar o app. Cada pergunta leva onde a pessoa está (o item, o cômodo, a busca) e o servidor junta os dados. As telas que a resposta diz, cada uma
+// com o Abrir (o abrecaminho.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
+const mapaTelas = (nomes = []) => ({
+  telas: [itensOn() && ["#/itens", "Itens"], itensOn() && ["#/comodos", "Cômodos"], bensOn() && ["#/bens", "Bens"], consOn() && ["#/consumiveis", "Consumíveis"],
+    consOn() && ["#/amados", "Gostos"], ["#/vendas", "Vendas"], ["#/graficos", "Gráficos"], pesqOn() && ["#/pesquisas", pesqNome()],
+    ["#/categorias", "Categorias"], ["#/relatorio", "Relatório"], ["#/config", "Configurações"], ["#/sobre", "Sobre"]].filter(Boolean),
+  abas: ALL_TABS, config: "#/config",
+  abre: (tela, aba) => {
+    BUSCA.config = BUSCA.pesq = ""; CFG_TODAS = false; // a busca de antes esconderia o lugar
+    const p = tela === "#/pesquisas" && pesqTabs().find(([, n]) => n === nomes[2]);
+    const h = tela + (aba || p ? `/${aba || p[0]}` : "");
+    if (hashOf(parseHash(h)) === rendered && !sheet) renderView(true); else nav(h);
+  },
+  raiz: () => $("#view"), fora: '[aria-label="Seções de Configurações"]', cor: "var(--accent)" });
+window.abreCaminho.mapa = mapaTelas; // o teste abre cada caminho do manual
+const abrirCaminho = (v) => { const nomes = v.split("/").map(decodeURIComponent).filter(Boolean).slice(0, 8); return window.abreCaminho.ir(nomes, mapaTelas(nomes)); };
+const telasDaResposta = (m) => (m.caminhos || []).filter((c) => window.abreCaminho.sabe(c, mapaTelas())).map((c) => `<div class="msg-tela">${secIc("pin")}
+    <span class="msg-tela-t"><b>${esc(c[c.length - 1])}</b><small>${esc(c.slice(0, -1).join(" › "))}</small></span><button type="button" class="btn" data-abrir="${esc(c.map(encodeURIComponent).join("/"))}">${ic("chev")}Abrir</button></div>`).join("");
+const CHAT = { msgs: [], busy: false };
+function chatScreen() {
+  const sc = { view: base.name };
+  if (sheet && sheet.itemId && D.itemById.has(sheet.itemId)) { sc.view = "item"; sc.item = sheet.itemId; }
+  else if (base.name === "room") sc.room = base.id;
+  else if (eBusca(base.name)) {
+    // What the screen found (its filters, fields and order), not a search of its own on the server
+    const q = base.q || {};
+    sc.q = q.q || "";
+    const { list } = searchItems(q);
+    sc.ids = list.slice(0, 40).map((i) => i.id);
+    sc.total = list.length;
+    const TIPOS = tipos(), tipo = tipoDaBusca(q), F = filtrosDe(tipo), f = [];
+    if (tipo && TIPOS.length) f.push((TIPOS.find(([k]) => k === tipo) || ["", ""])[1]);
+    const r = F.room && D.rooms.find((x) => x.id === q.room);
+    if (r) f.push(r.name);
+    const c = F.cats.find(([k]) => k === q.cat);
+    if (c) f.push(c[1]);
+    if (F.falta) f.push(...faltasDe(q).map((x) => x[1]));
+    if (F.emp && q.emp) f.push("Emprestados");
+    if (f.filter(Boolean).length) sc.filtros = f.filter(Boolean).join(" · ");
+  }
+  else if (base.name === "data") sc.tab = moreTab(base.tab);
+  return sc;
+}
+function chatAbout(sc) {
+  if (sc.item) return D.itemById.get(sc.item)?.name || "este item";
+  if (sc.room) return D.roomById.get(sc.room)?.name || "este cômodo";
+  if (sc.view === "search") return sc.q ? `a busca “${sc.q}”` : "a busca";
+  if (sc.view === "news") return "as pesquisas da IA";
+  return ""; // Fora de um item, de um cômodo, da busca ou das novidades, nada (já se sabe que é o inventário)
+}
+// 6 perguntas à vista (as da tela primeiro) e, em Editar perguntas, mais 20 modelos (um toque põe); as dos bens, das zonas e das novidades só com
+// elas ligadas
+function chatPool() {
+  const q = (t, ok = true) => (ok ? [t] : []);
+  return [
+    // Só perguntas que valem em qualquer casa, sem cômodos ou itens inventados
+    "Quais cômodos valem mais?", "Quantos itens tem cada categoria?", "O que eu devia pôr no seguro?", "Quanto vale a casa toda?",
+    "Quais são os 10 itens mais caros?", "Quanto vale cada cômodo?", "Quanto vale cada categoria?", "Quais itens estão sem valor?",
+    "Quais itens estão sem foto?", "O que eu cadastrei por último?", ...q("Como faço para dividir um cômodo em zonas?", itensOn()), "Qual categoria vale mais?",
+    ...q("Quanto valem os bens?", bensOn()), ...q("Quais imóveis e veículos eu tenho?", bensOn()), ...q("Quais zonas tem cada cômodo?", zonesOn()),
+    ...q("Quais consumíveis nós temos?", consOn()), ...q("Quais consumíveis estão acabando?", consOn()),
+    ...q("Alguma novidade importante nos meus itens?", newsOn()), "Quais eletrodomésticos eu tenho?", "Qual é o item mais caro de cada cômodo?",
+    "Tem algum item repetido?", "Quais cômodos têm menos itens cadastrados?", "Quais itens têm mais de uma unidade?", "O que eu cadastrei este mês?",
+    "Quais itens têm observação?", "Qual é o item mais antigo?", "Faz um resumo do inventário", "Qual cômodo eu devia revisar primeiro?",
+    "Faz uma lista do que levar numa mudança", "Quais itens eu devia fotografar para o seguro?", "Separa os itens por categoria", "Quantos itens eu tenho ao todo?",
+  ];
+}
+function chatIdeas(sc) {
+  const first = sc.item ? ["Vale a pena pôr no seguro?", "Como conservar melhor?", "Quanto vale hoje, mais ou menos?"]
+    : sc.room ? ["Qual o item mais caro daqui?", "O que falta cadastrar num cômodo assim?"]
+      : sc.view === "news" ? [...(newsOn() ? ["Alguma novidade importante?", "Tem algum recall?"] : []), ...(consOn() ? ["Qual consumível tem a melhor nota?"] : [])] : [];
+  return [...new Set([...first, ...chatPool()])].slice(0, 6);
+}
+function chatModels(sc) {
+  const at = chatIdeas(sc);
+  return chatPool().filter((t) => !at.includes(t)).slice(0, 20);
+}
+function chatHtml(t) { // texto simples da IA: negrito, listas, links e quebras de linha
+  return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(https?:\/\/[^\s<]+[^\s<.,;:)!?])/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')
+    .split(/\n/).map((l) => (/^\s*[-*•]\s+/.test(l) ? `<span class="li">${l.replace(/^\s*[-*•]\s+/, "")}</span>` : l)).join("<br>").replace(/<br>(<span class="li">)/g, "$1").replace(/(<\/span>)<br>/g, "$1");
+}
+// Perguntas prontas: as da tela até a pessoa editar (Editar perguntas, guardadas no aparelho em inv.perguntas); na conversa vazia ficam à vista, e o
+// ✨ ao lado da caixa abre as mesmas a qualquer momento
+const PERG_KEY = "inv.perguntas";
+function chatQuestions(sc) {
+  try {
+    const v = JSON.parse(localStorage.getItem(PERG_KEY) || "null");
+    if (Array.isArray(v)) return v.filter((x) => typeof x === "string" && x.trim());
+  } catch { /* sem o armazenamento do aparelho: as da tela */ }
+  return chatIdeas(sc);
+}
+function saveQuestions(list) {
+  try { if (list == null) localStorage.removeItem(PERG_KEY); else localStorage.setItem(PERG_KEY, JSON.stringify(list)); } catch { /* modo privado */ }
+}
+// Em Editar perguntas, Perguntas prontas e Mais perguntas fecham num toque no título, com a seta no canto (o aparelho lembra, em
+// inv.perguntas-fechadas); de início, as duas abertas. Um toque numa pergunta muda o texto dela.
+const PERG_SHUT = "inv.perguntas-fechadas";
+function edShut() {
+  try { const v = JSON.parse(localStorage.getItem(PERG_SHUT) || "[]"); return new Set(Array.isArray(v) ? v : []); } catch { return new Set(); }
+}
+function edToggle(k) {
+  const s = edShut();
+  if (s.has(k)) s.delete(k); else s.add(k);
+  try { localStorage.setItem(PERG_SHUT, JSON.stringify([...s])); } catch { /* modo privado */ }
+}
+const edHead = (k, icon, title, shut, cls = "") => `<button type="button" class="chat-ed-h chat-ed-dobra${cls}" data-ed-fold="${k}" aria-expanded="${!shut}">${ic(icon, "sm")}<span>${title}</span><span class="chat-ed-seta" aria-hidden="true">${ic("chev", "sm")}</span></button>`;
+// Até 6 fotos e PDFs juntos; o Adicionar mais abre o mesmo de antes; com arquivo, o Falar ao lado do Enviar
+const CHAT_MAX_ARQ = 6;
+function openChat() {
+  if (!aiOn()) return;
+  const sc = chatScreen();
+  let rec = null;
+  // a parte de baixo: o menu do clipe, as perguntas prontas (ou a edição delas) e os arquivos escolhidos
+  const U = { menu: false, quick: false, ed: null, files: [], fonte: "" };
+  const entry = openDialog({
+    cls: "modal chat", label: "Conversa",
+    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("chat", "Conversa")}</h2>
+          <button type="button" class="btn ghost sm" data-new aria-label="Nova conversa"${CHAT.msgs.length ? "" : " hidden"}>${ic("plus", "sm")}<span>Nova conversa</span></button>
+          <button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+        <div class="dlg-b chat-b" data-slot="msgs" aria-live="polite"></div>
+        <form class="chat-f" data-chat>
+          ${chatAbout(sc) ? `<p class="chat-ctx">Sobre ${esc(chatAbout(sc))}</p>` : ""}
+          <div class="chat-extra" data-slot="extra"></div>
+          <div class="chat-in"><button type="button" class="btn icon chat-clip" data-clip aria-label="Anexar" title="Anexar" aria-expanded="false">${ic("clip")}<span class="cb-n">Anexar</span></button>
+            <button type="button" class="btn icon chat-cancel" data-mic-x aria-label="Cancelar: não enviar o que falei" title="Cancelar" hidden>${ic("close")}<span class="cb-n">Cancelar</span></button>
+            <textarea class="input" name="t" rows="1" data-size="off" maxlength="2000" placeholder="Pergunte o que quiser" aria-label="Mensagem" enterkeyhint="send"></textarea>
+            <button type="button" class="btn icon chat-q" data-quick aria-label="Perguntas prontas" title="Perguntas prontas" aria-expanded="false" hidden>${ic("spark")}<span class="cb-n">Perguntas prontas</span></button>
+            <span data-slot="pri"></span></div>
+        </form></div>`,
+    onClose: () => { if (rec) { rec.cancel(); rec = null; } document.removeEventListener("keydown", f3); },
+    // ouvindo, ou com o menu do clipe (ou as perguntas prontas) aberto, o Voltar só para o microfone ou fecha o menu ("se
+    // cliquei no botão anexos e clico em voltar, ele deve fechar a parte de anexos e não sair da tela"); ovSync
+    over: () => !!rec || U.menu || !!(CHAT.msgs.length && (U.quick || U.ed)),
+    backOver: () => {
+      if (rec) { rec.cancel(); rec = null; }
+      Object.assign(U, { menu: false, quick: false, ed: null });
+      redraw();
+    },
+  });
+  // O teclas.js (igual em todos os apps) abre pelo Conversar e, com uma janela aberta, deixa a tecla passar; aqui, com a Conversa por cima, o F3
+  // fecha pelo mesmo caminho do X dela
+  function f3(e) {
+    if (e.key !== "F3" || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || e.repeat || e.defaultPrevented) return;
+    if (stack[stack.length - 1] !== entry || (window.__selectSheet && window.__selectSheet.isOpen())) return;
+    e.preventDefault();
+    requestClose(entry, { force: true });
+  }
+  document.addEventListener("keydown", f3);
+  const dlg = entry.dlg, box = $('[data-slot="msgs"]', dlg), form = $("[data-chat]", dlg), ta = form.t, extra = $('[data-slot="extra"]', dlg);
+  const quickBlock = () => {
+    const ed = U.ed;
+    const shut = edShut();
+    if (ed) return `<div class="chat-ed">${edHead("prontas", "edit", `Perguntas prontas (${ed.list.length})`, shut.has("prontas"))}
+          ${shut.has("prontas") ? "" : `${ed.list.map((q, i) => `<div class="chat-ed-row"><textarea class="chat-ed-txt" data-ed-q="${i}" rows="${Math.min(4, Math.max(1, Math.ceil(q.length / 32)))}" maxlength="120" enterkeyhint="done" data-size="off" aria-label="Mudar “${esc(q)}”">${esc(q)}</textarea><button type="button" class="btn ghost icon" data-ed-rm="${i}" aria-label="Tirar “${esc(q)}”" title="Tirar">${ic("close", "sm")}</button></div>`).join("")}
+          <div class="chat-ed-new"><input class="input" data-ed-in maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" value="${esc(ed.draft || "")}">
+            <button type="button" class="btn nova" data-ed-add>${ic("plus")}Adicionar</button></div>`}
+          ${((more) => (more.length ? `${edHead("mais", "spark", `Mais perguntas (${more.length})`, shut.has("mais"), " chat-ed-mais")}
+            ${shut.has("mais") ? "" : more.map((q) => `<button type="button" class="chat-ed-row chat-ed-modelo" data-ed-put="${esc(q)}" aria-label="Pôr “${esc(q)}”"><span>${esc(q)}</span><span class="chat-ed-mais-ic">${ic("plus", "sm")}</span></button>`).join("")}` : ""))(
+          chatModels(sc).filter((q) => !ed.list.includes(q)))}
+          <div class="chat-ed-acts"><button type="button" class="btn" data-ed-def>${ic("refresh")}Padrão</button><button type="button" class="btn primary" data-ed-ok>${ic("check")}Pronto</button></div></div>`;
+    const qs = chatQuestions(sc);
+    return `${qs.length ? `<div class="chat-ideas">${qs.map((t) => `<button type="button" class="chip" data-idea>${ic("spark", "sm")}${esc(t)}</button>`).join("")}</div>` : ""}
+        <button type="button" class="btn ghost sm chat-ed-open" data-ed-open>${ic("edit", "sm")}Editar perguntas</button>`;
+  };
+  // o botão redondo da direita: com a caixa vazia, o microfone (ouvindo, o visto); com texto ou arquivo, o Enviar
+  const priHtml = () => (voiceReady() && (rec || (!ta.value.trim() && !U.files.length))
+    ? `<button type="button" class="btn icon${rec ? " on" : ""}" data-mic aria-label="${rec ? "Pronto: enviar o que falei" : "Falar a pergunta"}">${ic(rec ? "check" : "mic")}<span class="cb-n">${rec ? "Pronto" : "Falar"}</span></button>`
+    : `${voiceReady() && U.files.length && !ta.value.trim() ? `<button type="button" class="btn icon chat-falar2" data-mic aria-label="Falar: junto com os arquivos" title="Falar">${ic("mic")}<span class="cb-n">Falar</span></button>` : ""}<button type="submit" class="btn primary icon" aria-label="Enviar">${ic("send")}<span class="cb-n">Enviar</span></button>`);
+  // Ouvindo, o clipe dá lugar ao Cancelar (para o microfone sem mandar nada) e a caixa diz Ouvindo…
+  const pri = () => {
+    const slot = $('[data-slot="pri"]', dlg), html = priHtml(); if (slot.innerHTML.trim() !== html) slot.innerHTML = html;
+    $("[data-mic-x]", dlg).hidden = !rec; $("[data-clip]", dlg).hidden = !!rec;
+    $("[data-quick]", dlg).hidden = !CHAT.msgs.length || !!rec || !!U.files.length;
+    ta.disabled = !!rec; ta.placeholder = rec ? "Ouvindo…" : "Pergunte o que quiser";
+    ovSync();
+  };
+  const drawExtra = () => {
+    const open = CHAT.msgs.length && !U.files.length && (U.quick || U.ed);
+    extra.innerHTML = (open ? `<div class="chat-quick">${quickBlock()}</div>` : "")
+      + (U.menu ? `<div class="chat-menu" role="menu">
+            <button type="button" class="chat-op" role="menuitem" data-op="camera">${ic("camera")}Tirar foto</button>
+            <button type="button" class="chat-op" role="menuitem" data-op="fotos">${ic("image")}Escolher fotos</button>
+            <button type="button" class="chat-op" role="menuitem" data-op="arquivo">${ic("file")}Escolher arquivo</button></div>` : "")
+      + (U.files.length ? `<div class="chat-prevs">${U.files.map((f, i) => `<div class="chat-prev">${f.pdf ? `<span class="chat-pdf">${ic("file")}</span>` : `<img src="${f.b64}" alt="" width="40" height="40" decoding="async">`}<span>${esc(f.nome)}</span><button type="button" class="btn ghost icon" data-file-rm="${i}" aria-label="Tirar ${esc(f.nome)}" tabindex="-1">${ic("close", "sm")}</button></div>`).join("")}${U.files.length < CHAT_MAX_ARQ && !rec ? `<button type="button" class="chat-mais" data-mais>${ic("plus", "sm")}<span>Adicionar mais</span></button>` : ""}</div>` : "");
+    const q = $("[data-quick]", dlg), clip = $("[data-clip]", dlg);
+    q.hidden = !CHAT.msgs.length || !!U.files.length; q.classList.toggle("on", !!open); q.setAttribute("aria-expanded", open ? "true" : "false");
+    clip.classList.toggle("on", U.menu); clip.setAttribute("aria-expanded", U.menu ? "true" : "false");
+    pri();
+  };
+  const render = () => {
+    box.innerHTML = CHAT.msgs.length ? CHAT.msgs.map((m) => `<div class="msg ${m.role === "user" ? "me" : m.error ? "ai err" : "ai"}">${(m.anexos || []).map((n) => `<span class="msg-arq">${ic("file", "sm")}${esc(n)}</span>`).join("")}${m.role === "user" ? esc(m.text) : chatHtml(m.text)}${m.error ? `<button type="button" class="btn sm" data-retry>${ic("refresh", "sm")}Tentar de novo</button>` : ""}</div>${telasDaResposta(m)}`).join("")
+        + (CHAT.busy ? `<div class="msg ai typing" aria-label="A IA está escrevendo"><i></i><i></i><i></i></div>` : "")
+      : `<div class="chat-empty">${quickBlock()}</div>`;
+    $("[data-new]", dlg).hidden = !CHAT.msgs.length;
+    drawExtra();
+    box.scrollTop = box.scrollHeight;
+  };
+  const grow = () => { ta.style.height = "auto"; ta.style.height = `${Math.min(140, ta.scrollHeight + 2)}px`; };
+  async function ask(files = []) {
+    CHAT.busy = true; render();
+    try {
+      const body = { messages: CHAT.msgs.filter((m) => !m.error).slice(-12).map(({ role, text, anexos }) => (anexos ? { role, text, anexos } : { role, text })), screen: sc };
+      if (files.length) body.anexos = files.map((f) => ({ nome: f.nome, b64: f.b64 }));
+      const res = await API.post("api/chat", body);
+      CHAT.msgs.push({ role: "assistant", text: res.reply || "", caminhos: res.caminhos });
+    } catch (e) {
+      CHAT.msgs.push({ role: "assistant", text: e.message, error: true });
+      if (files.length && !U.files.length) U.files = files; // o arquivo volta, para mandar de novo
+    }
+    CHAT.busy = false;
+    if (document.contains(dlg)) { render(); ta.focus(); }
+  }
+  function send(text) {
+    const t = String(text || "").trim(), files = U.files;
+    if ((!t && !files.length) || CHAT.busy) return;
+    CHAT.msgs = CHAT.msgs.filter((m) => !m.error);
+    CHAT.msgs.push(files.length ? { role: "user", text: t, anexos: files.map((f) => f.nome) } : { role: "user", text: t });
+    Object.assign(U, { files: [], menu: false, quick: false, ed: null });
+    ta.value = ""; grow();
+    ask(files);
+  }
+  async function addFiles(list) {
+    for (const f of list) {
+      if (U.files.length >= CHAT_MAX_ARQ) { toast(`Até ${CHAT_MAX_ARQ} arquivos por mensagem.`); break; }
+      const pdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name || "");
+      try {
+        if (pdf) {
+          if (f.size > 15 * 1024 * 1024) throw new Error("O arquivo passa de 15 MB, o máximo para anexar.");
+          U.files.push({ nome: f.name || "arquivo.pdf", pdf: true, b64: "data:application/pdf;base64," + await b64(f) });
+          continue;
+        }
+        if (!imageFiles([f]).length) throw new Error("Escolha uma foto ou um PDF.");
+        let img, url;
+        try {
+          try { img = await createImageBitmap(f, { imageOrientation: "from-image" }); } catch { url = URL.createObjectURL(f); img = await loadImg(url); }
+          U.files.push({ nome: f.name || `Foto ${U.files.length + 1}.jpg`, pdf: false, b64: "data:image/jpeg;base64," + await b64(await toJpeg(img, 1600, 0.85)) });
+        } finally { if (url) URL.revokeObjectURL(url); if (img && img.close) img.close(); }
+      } catch (e) { fail(e); }
+    }
+    if (document.contains(dlg)) drawExtra();
+  }
+  // As fotos e os PDFs colados vão junto da próxima mensagem, como o clipe (o paste do documento chama o onFiles da janela de cima); o texto vai
+  // para a caixa
+  entry.pdfs = true;
+  entry.onFiles = (list) => { if (rec || CHAT.busy) return; if (!U.fonte) U.fonte = "arquivo"; addFiles(list); };
+  function chooseFile(accept, multiple) {
+    const inp = document.createElement("input");
+    inp.type = "file"; inp.accept = accept; inp.multiple = multiple && MULTI_PICK; inp.hidden = true;
+    inp.addEventListener("change", () => { const fs = [...(inp.files || [])]; inp.remove(); if (fs.length) addFiles(fs); });
+    document.body.appendChild(inp); inp.click();
+  }
+  function addQuestion() {
+    const ed = U.ed, t = ed && (ed.draft || "").trim();
+    if (!t) return;
+    ed.list.push(t); ed.draft = "";
+    redraw(); const inp = $("[data-ed-in]", dlg); if (inp) inp.focus();
+  }
+  const redraw = () => (CHAT.msgs.length ? drawExtra() : render());
+  async function dictate() {
+    if (rec) { // segunda vez: para, transcreve e manda
+      const r = rec; rec = null;
+      const pcm = r.stop();
+      pri();
+      if (pcm.length < VOZ_TAXA * 0.4) { toast("Não ouvi nada. Toque no microfone e fale."); return; }
+      const mic = $("[data-mic]", dlg); if (mic) mic.disabled = true;
+      try { const res = await API.raw("POST", "api/voice", pcm); send(res.text || ""); }
+      catch (e) { fail(e); }
+      finally { const m = $("[data-mic]", dlg); if (m) m.disabled = false; }
+      return;
+    }
+    const r = new (window.INV_RECORDER || Gravador)(() => {});
+    try { await r.start(); } catch (err) { r.cancel(); toast(erroMicrofone(err), { error: true }); return; }
+    rec = r;
+    Object.assign(U, { menu: false, quick: false, ed: null });
+    redraw();
+  }
+  form.addEventListener("submit", (e) => { e.preventDefault(); send(ta.value); });
+  ta.addEventListener("input", () => { grow(); pri(); });
+  // No celular (o teclado da tela), o Enter vai para a próxima linha e quem envia é o botão; com teclado de verdade, envia
+  const noCelular = () => matchMedia("(hover: none) and (pointer: coarse)").matches;
+  ta.setAttribute("enterkeyhint", noCelular() ? "enter" : "send");
+  ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !noCelular()) { e.preventDefault(); send(ta.value); } });
+  dlg.addEventListener("input", (e) => {
+    if (e.target.matches("[data-ed-in]") && U.ed) U.ed.draft = e.target.value;
+    if (e.target.matches("[data-ed-q]") && U.ed) U.ed.list[Number(e.target.dataset.edQ)] = e.target.value; // mudar uma pergunta
+  });
+  dlg.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.isComposing && e.target.matches("[data-ed-in]")) { e.preventDefault(); addQuestion(); }
+    if (e.key === "Enter" && !e.isComposing && e.target.matches("[data-ed-q]")) { e.preventDefault(); e.target.blur(); }
+  });
+  dlg.addEventListener("click", (e) => {
+    const t = e.target;
+    if (t.closest("[data-x]")) { requestClose(entry, { force: true }); return; }
+    if (t.closest("[data-new]")) { CHAT.msgs = []; Object.assign(U, { quick: false, menu: false }); render(); if (!COARSE) ta.focus(); return; }  // No celular, sem o teclado
+    const tela = t.closest("[data-abrir]");
+    if (tela) { // depois de a Conversa sair (com a entrada dela no histórico)
+      const antes = entry.onClose;
+      entry.onClose = () => { if (antes) antes(); setTimeout(() => abrirCaminho(tela.dataset.abrir), 0); };
+      requestClose(entry, { force: true });
+      return;
+    }
+    const idea = t.closest("[data-idea]");
+    if (idea) { send(idea.textContent); return; }
+    if (t.closest("[data-retry]")) { CHAT.msgs = CHAT.msgs.filter((m) => !m.error); const fs = U.files; U.files = []; render(); ask(fs); return; }
+    if (t.closest("[data-mic-x]")) { if (rec) { rec.cancel(); rec = null; } pri(); ta.focus(); return; } // Cancelar: nada é enviado
+    if (t.closest("[data-mic]")) { dictate(); return; }
+    if (t.closest("[data-quick]")) { Object.assign(U, { quick: !(U.quick || U.ed), ed: null, menu: false }); drawExtra(); return; }
+    if (t.closest("[data-clip]")) { U.menu = !U.menu; if (U.menu) U.quick = false; drawExtra(); return; }
+    const op = t.closest("[data-op]");
+    const fonte = op ? op.dataset.op : t.closest("[data-mais]") ? U.fonte || "fotos" : "";
+    if (fonte) {
+      U.menu = false; U.fonte = fonte; drawExtra();
+      if (fonte === "camera") camera(addFiles, { max: Math.max(1, CHAT_MAX_ARQ - U.files.length), title: "Tirar foto" });
+      else chooseFile(fonte === "fotos" ? "image/*" : "image/*,application/pdf", true);
+      return;
+    }
+    const rm = t.closest("[data-file-rm]");
+    if (rm) { U.files.splice(Number(rm.dataset.fileRm), 1); drawExtra(); return; }
+    if (t.closest("[data-ed-open]")) { Object.assign(U, { ed: { list: chatQuestions(sc).slice(), draft: "" }, menu: false }); redraw(); return; }
+    const put = t.closest("[data-ed-put]");
+    if (put && U.ed) { if (!U.ed.list.includes(put.dataset.edPut)) U.ed.list.push(put.dataset.edPut); redraw(); return; }
+    const edrm = t.closest("[data-ed-rm]");
+    if (edrm && U.ed) { U.ed.list.splice(Number(edrm.dataset.edRm), 1); redraw(); return; }
+    if (t.closest("[data-ed-add]")) { addQuestion(); return; }
+    const fold = t.closest("[data-ed-fold]");
+    if (fold && U.ed) { edToggle(fold.dataset.edFold); redraw(); return; }
+    if (t.closest("[data-ed-def]")) { saveQuestions(null); U.ed = { list: chatIdeas(sc).slice(), draft: "" }; redraw(); return; }
+    if (t.closest("[data-ed-ok]") && U.ed) {
+      // uma pergunta mudada vale como ficou; uma apagada até ficar vazia sai
+      const d = (U.ed.draft || "").trim(), list = U.ed.list.map((q) => String(q || "").trim()).filter(Boolean).concat(d ? [d] : []);
+      saveQuestions(list.join("\n") === chatIdeas(sc).join("\n") ? null : list); // as da tela: seguem a tela
+      U.ed = null; redraw();
+    }
+  });
+  render();
+  if (!COARSE) setTimeout(() => ta.focus(), 60);
+}

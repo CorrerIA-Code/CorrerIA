@@ -1,0 +1,144 @@
+/* As cores, as letras, o alto das telas e o que vale para tudo. */
+/* CorrerIA · a tipografia da família (Barlow + Barlow Condensed, embutidas) */
+@font-face { font-family: "Barlow"; src: url("fonts/barlow-400.woff2") format("woff2"), url("fonts/barlow-400.woff") format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("fonts/barlow-500.woff2") format("woff2"), url("fonts/barlow-500.woff") format("woff"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("fonts/barlow-600.woff2") format("woff2"), url("fonts/barlow-600.woff") format("woff"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("fonts/barlow-condensed-600.woff2") format("woff2"), url("fonts/barlow-condensed-600.woff") format("woff"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("fonts/barlow-condensed-700.woff2") format("woff2"), url("fonts/barlow-condensed-700.woff") format("woff"); font-weight: 700; font-display: swap; }
+
+:root {
+  --accent: #FFB547;
+  --on-accent: #1a1206;
+  --font: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-d: "Barlow Condensed", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r-card: 20px;
+  --r-ctl: 12px;
+  color-scheme: dark;
+  /* o fundo e os cartões são os do tema do Home Assistant (hatema.js, igual em todos os apps); os cinzas saem deles e do
+     texto, para todos os apps da família terem o mesmo fundo */
+  --bg: var(--ha-bg-dark, #111111); --card: var(--ha-card-dark, #1c1c1c);
+  --card-2: color-mix(in srgb, var(--card) 95%, var(--text)); --line: color-mix(in srgb, var(--card) 91%, var(--text));
+  --line-2: color-mix(in srgb, var(--card) 81%, var(--text));
+  --text: #eef2f6; --text-2: #b6bfcb; --muted: #8a94a2;
+  --terc: #F5B14C; --danger: #FF7A6B; --on-danger: #1a0806; --good: #4CD3A5; --chuva: #4a9fe0;
+  --accent-text: var(--accent-claro, var(--accent));
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+  --bolha: #1f2c25;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: var(--ha-bg-light, #fafafa); --card: var(--ha-card-light, #ffffff);
+  --text: #121820; --text-2: #3d4754; --muted: #5f6977;
+  --terc: #8a4c00; --danger: #c63d2f; --on-danger: #fff; --good: #0f8a5f; --chuva: #1d6aa8;
+  --accent-text: var(--accent-ink, color-mix(in srgb, var(--accent) 50%, #000));
+  --bolha: #e3f3e6;
+}
+
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.ic { width: 22px; height: 22px; flex: none; }
+.ic-s { width: 17px; height: 17px; flex: none; }
+
+#app {
+  max-width: 640px; margin: 0 auto;
+  padding: 22px max(16px, env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+
+/* ---------- cabeçalho */
+.cab { display: flex; align-items: flex-start; gap: 10px; }
+.cab-bts { flex: none; display: flex; gap: 8px; margin-top: 2px; }
+.bt-icone { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--text-2); background: var(--card); border: 1px solid var(--line); }
+.bt-icone:active { background: var(--card-2); transform: scale(.95); }
+/* Os botões do alto são círculos de 44 px na cor do app clarinha, com o ícone de 22 px na cor do app, 8 px entre eles (como o Conversar e o Falar
+   dos outros apps) */
+.cab-bts .bt-icone { background: color-mix(in srgb, var(--accent) 17%, transparent); color: var(--accent-text); border: 0; }
+.cab-bts .bt-icone:active { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+.cab-bts .bt-icone.on { background: var(--accent); color: var(--on-accent); }
+/* O Adicionar do alto em laranja, o #c83c0a do Nova e do Adicionar de todos os apps, com o texto branco; a 1.104.1 o tinha posto na cor do app */
+.cab-bts .bt-icone.bt-add { background: var(--nova, #c83c0a); color: #fff; }
+.cab-bts .bt-icone.bt-add:active { background: color-mix(in srgb, var(--nova, #c83c0a) 85%, #000); }
+/* O botão com o nome ao lado do ícone (a Tela cheia, no computador), como o Conversar e o Falar dos outros apps */
+.cab-bts .bt-icone.bt-nome { width: auto; padding: 0 16px 0 12px; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;
+  font: 600 14px/1 var(--font); white-space: nowrap; }
+body[data-tela="conversa"] .cab { margin-bottom: 18px; }
+/* Na Conversa, o cabeçalho fica sempre no alto ao rolar as mensagens (fora da Tela cheia, que já o prende) */
+body[data-tela="conversa"]:not(.cheia) .cab { position: sticky; top: 0; z-index: 15; background: var(--bg); margin: -22px -16px 18px; padding: 22px 16px 12px; }
+.sync { margin-bottom: 18px; }
+.cab-tela h1 { margin: 0; font: 700 34px/1.05 var(--font-d); }
+.voltar { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; margin-left: -6px; padding: 6px 8px 6px 2px; color: var(--text-2); font: 600 15px var(--font); border-radius: 10px; }  /* Na cor do texto, como nos outros apps */
+.voltar:active { background: var(--card-2); }
+.eyebrow { margin: 0; font: 600 12px/1.3 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+/* O ícone, o nome do app e o «Olá» numa linha só; o que não cabe nela desce e não aparece (na Conversa do celular, com os cinco botões ao lado, sai
+   o «Olá»; a 320 px, também o nome, e fica o ícone) */
+.eyebrow { display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-start; row-gap: 40px; max-height: 26px; overflow: hidden; }
+.eyebrow .ola-sep { white-space: pre; }
+.eyebrow .brand { max-height: 25px; overflow: hidden; }
+@media (max-width: 480px) { .cab:has(.bt-icone:nth-child(3)) .eyebrow { box-sizing: border-box; height: 40px; max-height: none; padding-top: 8px; } }
+.brand { font: 600 21px/1 var(--font-d); letter-spacing: 0; text-transform: none; color: var(--text); }
+.brand span, .wm span { color: var(--accent-text); }
+/* O ícone e o nome do app, no alto e na barra lateral, são o botão que leva ao início (a Conversa ou, sem a IA, os Gráficos); .ir-inicio, porque a
+   .marca é a do Sobre */
+button.side-brand.ir-inicio { width: 100%; }
+.cab h1 { margin: 6px 0 0; font: 700 34px/1.02 var(--font-d); } /* o PADROES.md: 34 px */
+.sync { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+
+/* ---------- as abas das Opções, como nas Configurações dos outros apps */
+.abas {
+  position: sticky; top: 0; z-index: 15; display: flex; gap: 2px; padding: 4px; margin: 16px 0 18px;
+  border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); box-shadow: 0 0 0 8px var(--bg);
+  overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.abas button { flex: 1 0 auto; height: 40px; padding: 0 10px; border-radius: 10px; color: var(--muted); font: 500 15px/1 var(--font); white-space: nowrap; }
+.abas button.on { background: var(--card); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+@media (max-width: 400px) { .abas button { padding: 0 6px; font-size: 14.5px; } }
+@media (max-width: 360px) { .abas { gap: 0; padding: 3px; } .abas button { padding: 0 4px; font-size: 13.5px; } }
+.cab-tela + .sync { margin-top: -8px; }
+/* Toda tela com o alto do app (o ícone, o nome e o «Olá»), o ‹ de voltar e o título embaixo */
+.cab-sub { margin-bottom: 18px; }
+.cab-sub .cab-tela { margin: 6px 0 0; }
+.cab-sub .cab-tela h1 { margin: 0; }
+.cab-sub + .sync { margin-top: -8px; }
+.sync + .aviso-topo { margin-top: 14px; }
+
+/* ---------- cartões */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 20px 18px; margin-bottom: 18px; }
+/* O último do cartão, sem a margem dele embaixo */
+.card > :last-child { margin-bottom: 0; }
+.card > .sub-op:last-child, .card > .app-l:last-child, .card > .pessoa:last-child { padding-bottom: 0; }
+.rot { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+.rot h2 { flex: 1; min-width: 0; margin: 0; font: 700 23px/1.1 var(--font-d); } /* o PADROES.md: 23 px, peso 700, o quadrado de 38 px */
+.lead { color: var(--muted); margin: -4px 0 16px; font-size: 15px; }
+.status { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0; font-size: 15px; overflow-wrap: anywhere; }
+.status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--good); margin-top: 7px; flex: none; }
+.sep { height: 1px; background: var(--line); margin: 18px 0; }
+
+/* ---------- campos e botões */
+.campo { margin-bottom: 18px; }  /* 18 px entre um campo e outro */
+/* O título de todo campo, o label e o b, igual: 14 px, peso 500, na cor secundária, 7 px até o que vem embaixo */
+.campo > label, .campo > b { display: block; color: var(--text-2); font: 500 14px/1.3 var(--font); margin-bottom: 7px; }
+/* Na janela, cada campo fecha pelo título (como nos outros apps); fechado, o escolhido ao lado, numa linha só */
+.campo > .dobra-campo { display: flex !important; align-items: center; gap: 6px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dobra-campo > .seta { margin-left: auto; flex: none; color: var(--text-2); transform: rotate(90deg); transition: transform .15s; }
+.campo.fechado > .dobra-campo > .seta { transform: none; }
+.campo.fechado > .dobra-campo > .fl-val { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); font-weight: 500; }
+.campo.fechado > :not(.dobra-campo) { display: none !important; }
+.campo.fechado { margin-bottom: 10px; }
+/* Na janela, o título de cada campo como nos outros apps (14 px, peso 500, na cor secundária, o ícone de 18 px na cor do app) e as escolhas em 14 px */
+#janela .campo > label, #janela .campo > b { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font: 500 14px/1.5 var(--font); color: var(--text-2); }
+#janela .campo > label > .ic-s, #janela .campo > b > .ic-s { width: 18px; height: 18px; flex: none; color: var(--accent-text); }
+#janela .campo > .dobra-campo > .seta { width: 18px; height: 18px; color: var(--muted); }
+#janela .campo > .dobra-campo > .fl-val { margin-left: -2px; }
+@media (prefers-reduced-motion: reduce) { .dobra-campo > .seta { transition: none; } }
+.ajuda { color: var(--muted); font-size: 13px; margin-top: 7px; }
+.inp { width: 100%; min-width: 0; border: 1.5px solid var(--line-2); background: var(--bg); border-radius: var(--r-ctl); padding: 12px 14px; font: 400 16px/1.4 var(--font); outline: none; min-height: 50px; }
+.inp:focus { border-color: var(--accent); }
+/* O campo que o Salvar recusa vazio (o nome da ronda, o do quadro) tem a borda na cor do app, misturada com a de sempre, com a mesma espessura;
+   recusado (aria-invalid), a borda vermelha, a do Apagar, até a pessoa escrever */
+.inp[aria-required="true"] { border-color: color-mix(in srgb, var(--accent) 55%, var(--line-2)); }
+.inp[aria-required="true"]:focus { border-color: var(--accent); }
+.inp[aria-invalid="true"], .inp[aria-invalid="true"]:focus { border-color: var(--danger); }
+.inp[readonly] { color: var(--text-2); font-size: 14px; }
+textarea.inp { resize: vertical; min-height: 84px; }
+.copiar { display: flex; gap: 10px; }
+.copiar .inp { flex: 1; }
+.copiar.pilha { display: grid; gap: 8px; } /* o caminho do Atalho na largura toda (inteiro também em 320 px), o Copiar embaixo */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 12px 18px; border-radius: var(--r-ctl); font: 500 15px/1.2 var(--font); border: 1px solid var(--line-2); background: var(--card-2); color: var(--text); min-height: 48px; }

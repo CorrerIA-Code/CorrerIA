@@ -1,0 +1,97 @@
+/* A janela de adicionar. */
+// data-resultados: a seta para baixo na busca vai para as capas (o teclas.js)
+const grade = (rs, o) => `<ul class="cartazes"${o === 'busca' ? ' data-resultados' : ''}>${rs.map((r, i) => cartaz(r, i, o)).join('')}</ul>`;
+// Uma fonte não respondeu e as outras sim: o que falta, em vez de um «Nada com esse nome» que não é verdade
+const falhasAdd = fs => !(fs || []).length ? '' : `<div class="add-msg">${fs.map(f => `<p class="lead">${esc(f)}</p>`).join('')}<div class="acoes"><button class="btn out" data-a="add-de-novo">${ic('refresh', 'ic-s')}Tentar de novo</button></div></div>`;
+function folhaAdicionar() {
+  const a = S.add, l = ligados();
+  if (a.tipo && !l.includes(a.tipo)) a.tipo = '';
+  const semChave = !temFonte(a.tipo), busca = a.q.trim().length >= 2;
+  // O tipo do Adicionar em abas, as mesmas das Configurações e do Concluídos
+  const seg = l.length > 1 ? barraAbas([['', 'Tudo', 'layers'], ...l.map(k => [k, NOMES[k], (TIPO[k] && TIPO[k][1]) || 'layers'])].map(([v, n, i]) => `<button role="tab" aria-selected="${a.tipo === v}" class="${a.tipo === v ? 'on' : ''}" data-a="add-tipo" data-v="${v}">${ic(i, 'ic-s')}<span>${n}</span></button>`).join(''), 'add-abas', 'O que adicionar') : '';
+  let res = '';
+  // Com a IA ligada, o Colar mensagem e o Ler com IA (a foto) em cima das listas; o que a IA achou aparece em capas, como a busca
+  const comIA = iaOn() && !semChave && !busca;
+  /* O Escrever à mão, ao lado dos dois da IA, embaixo do que a busca achou e quando falta a conta */
+  const aMao = `<button class="btn out" data-a="add-mao">${ic('nota', 'ic-s')}Escrever à mão</button>`;
+  const botoesIA = comIA ? `<div class="acoes add-ia tres"><button class="btn out" data-a="add-colar"${a.lendo ? ' disabled' : ''}>${ic('clipboard-paste', 'ic-s')}Colar mensagem</button><button class="btn out" data-a="add-ler"${a.lendo ? ' disabled' : ''}>${ic('scan-text', 'ic-s')}Ler com IA</button>${aMao}</div><input type="file" id="add-ler-foto" accept="image/*" hidden>` : `<div class="acoes add-ia">${aMao}</div>`;
+  const faltaJogo = a.tipo === 'jogo' || (!a.tipo && !l.some(ehTV));
+  // Sem a chave do TMDB e a conta do IGDB, em Tudo só os livros têm de onde vir
+  const soLivro = a.tipo === 'livro' || (l.length === 1 && l[0] === 'livro') || (!a.tipo && l.includes('livro') && !l.some(k => k !== 'livro' && temFonte(k)));
+  if (semChave) res = `<p class="lead add-msg">${faltaJogo ? 'Falta a conta do IGDB.' : 'Falta a chave do TMDB.'}</p><div class="acoes"><button class="btn pri" data-a="ir-config" data-v="integracoes">${ic('key', 'ic-s')}${faltaJogo ? 'Conectar a conta' : 'Pôr a chave'}</button>${aMao}</div>`;
+  else if (busca) {
+    if (a.erro) res = `<div class="add-msg">${deNovo(a.erro, 'add-de-novo')}</div>`;
+    else if (!a.res) res = '<p class="vazio add-msg">Procurando…</p>';
+    else {
+      res = a.res.length ? grade(a.res, 'busca') + `<div class="acoes mais-pe">${aMao}</div>` : (a.falhas || []).length ? '' : `<div class="add-msg"><p class="lead">Nada com esse nome. ${soLivro ? 'Tente outra palavra' : 'Tente o nome original'}.</p><div class="acoes dois"><button class="btn out" data-a="add-limpar">${ic('x', 'ic-s')}Limpar</button>${aMao}</div></div>`;
+      res += falhasAdd(a.falhas);
+    }
+  } else if (comIA && (a.lendo || a.lidos)) {
+    const L = a.lidos;
+    res = botoesIA + (a.lendo ? `<p class="vazio add-msg">${a.lendo === 'foto' ? 'Lendo a foto…' : 'Lendo a mensagem…'}</p>`
+      : `<p class="${L.res.length ? 'lead' : 'vazio'} add-msg add-lidos">${L.res.length ? `Achei ${L.res.length === 1 ? '1 título' : L.res.length + ' títulos'}` : 'Nenhum título achado'} ${L.de === 'foto' ? 'na foto' : 'na mensagem'}.</p>${L.res.length ? grade(L.res, 'lidos') : ''}
+          ${L.nao.length ? `<p class="lead add-msg">Não achei: ${esc(L.nao.join(', '))}. Procure pelo nome.</p>` : ''}
+          <div class="acoes mais-pe"><button class="btn out" data-a="add-lidos-x">${ic('list', 'ic-s')}Ver as listas prontas</button></div>`);
+  } else if (soLivro) {
+    // os livros não têm listas prontas: o nome, o autor ou o código de barras (o ISBN) 0.50.0: sem https não há câmera ao vivo: a foto do código (a
+    // câmera do celular abre do mesmo jeito) ou o número. Sem o texto da câmera
+    const aoVivo = camPode();
+    res = botoesIA + `
+        <div class="acoes add-cod${aoVivo ? ' dois' : ''}">${aoVivo ? `<button class="btn out" data-a="add-foto">${ic('image', 'ic-s')}Foto do código</button><button class="btn pri" data-a="add-codigo">${ic('camera', 'ic-s')}Ler código de barras</button>` : `<button class="btn pri" data-a="add-foto">${ic('camera', 'ic-s')}Foto do código</button>`}</div>
+        <input type="file" id="cod-foto" accept="image/*" capture="environment" hidden>
+        <p class="credito">Dados do ${site('https://books.google.com', 'Google Books')}, da ${site('https://brasilapi.com.br', 'BrasilAPI')} e da ${site('https://openlibrary.org', 'Open Library')}.</p>`;
+  } else {
+    const L = a.listas[a.lista + ':' + a.tipo];
+    if (!listas().some(([k]) => k === a.lista)) a.lista = 'alta';
+    // a auditoria UX de 9/12: as listas prontas são uma escolha, botões com a borda de 50 px numa grade que quebra a linha (eram pílulas pretas de
+    // 40 px cortadas na borda), a marcada na cor do app 0.75.0: os botões de escolha dos filtros (o .fg-ops), até a borda também na última linha
+    res = botoesIA + `<div class="fg"><div class="fg-ops listas-prontas" role="radiogroup" aria-label="Listas prontas">${listas().map(([k, n, i]) => `<button class="f-chip${a.lista === k ? ' on' : ''}" role="radio" aria-checked="${a.lista === k}" data-a="add-lista" data-v="${k}">${ic(i, 'ic-s')}<span>${n}</span></button>`).join('')}</div></div>`;
+    if (!L || (!L.itens.length && L.carregando)) res += '<p class="vazio add-msg">Abrindo…</p>';
+    else if (L.erro && !L.itens.length) res += `<div class="add-msg">${deNovo(L.erro, 'add-de-novo')}</div>`;
+    else res += grade(L.itens, 'lista') + falhasAdd(L.falhas) + (L.erro ? `<p class="lead add-msg">${esc(L.erro)}</p>` : '') + (L.mais ? `<div class="acoes mais-pe"><button class="btn out" data-a="add-mais"${L.carregando ? ' disabled' : ''}>${ic('plus', 'ic-s')}Mostrar mais</button></div>` : '');
+    if (!L) carregarLista();
+  }
+  return { titulo: 'Adicionar', icone: 'plus', alta: true, corpo: `<label class="busca add-busca">${ic('search')}<input id="add-q" type="search" placeholder="Procurar" aria-label="${procurarPor(a.tipo)}" value="${esc(a.q)}" enterkeyhint="search" autocomplete="off"${semChave ? ' disabled' : ''}>${a.q ? `<button class="limpar" data-a="add-limpar" aria-label="Limpar">${ic('x', 'ic-s')}</button>` : ''}</label>
+      ${seg}${res}` };
+}
+// O Colar mensagem abre por cima do Adicionar (o Voltar volta a ele); o Ler com IA manda o texto
+function folhaColar() {
+  return { titulo: 'Colar mensagem', icone: 'clipboard-paste', corpo: `<p class="lead">Cole uma mensagem com filmes, séries, jogos ou livros. A IA acha os títulos.</p>
+      <textarea id="add-colar-txt" class="inp" rows="7" placeholder="Cole aqui a mensagem" aria-label="Mensagem">${esc(S.add.colar || '')}</textarea>`,
+    pe: `<button class="btn pri" data-a="add-colar-ler">${ic('scan-text', 'ic-s')}Ler com IA</button>` };
+}
+async function lerComIA(corpo, de) {
+  const a = S.add;
+  a.lendo = de; a.lidos = null; render();
+  try {
+    const r = await api.post('ia/ler', corpo);
+    if (S.add !== a) return;
+    a.lidos = { de, res: r.resultados || [], nao: r.nao_achei || [] };
+    if (de === 'mensagem' && a.lidos.res.length) a.colar = '';  // Sem achar nada, o texto fica para tentar de novo
+  } catch (err) { toast(err.message); }
+  if (S.add === a) { a.lendo = ''; render(); }
+}
+// O Falar abre a janela Falar, como nos outros apps: o microfone com o nível, o tempo e só o Pronto embaixo; o X, o fundo e o Voltar fecham
+// (gravando, o Voltar só para de gravar). O que se falou abre no Adicionar, na busca, para conferir
+const tempoFala = () => { const s = Math.max(0, Math.floor((Date.now() - S.add.falaIni) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function folhaFalar() {
+  const fa = S.add.fala, ouvindo = fa === 'ouvindo';
+  const estado = fa === 'abrindo' ? 'Abrindo o microfone…' : ouvindo ? 'Ouvindo…' : fa === 'entendendo' ? 'Entendendo…' : 'Toque no microfone e fale';
+  const dica = ouvindo ? 'Diga o nome do filme, da série, do jogo ou do livro e toque em Pronto.' : fa === 'entendendo' ? 'O que você falou abre no Adicionar, para conferir.' : '';
+  return { titulo: 'Falar', icone: 'mic', corpo: `<div class="voz${ouvindo ? ' on' : ''}"><button type="button" class="voz-mic" id="voz-mic" data-a="voz-mic" aria-label="${ouvindo ? 'Pronto: buscar o que falei' : 'Começar a falar'}"${fa === 'abrindo' || fa === 'entendendo' ? ' disabled' : ''}><span class="voz-anel" aria-hidden="true"></span>${ic('mic')}</button>
+      <p class="voz-estado" aria-live="polite">${estado}</p><p class="voz-tempo" id="voz-tempo">${ouvindo ? tempoFala() : ''}</p>${dica ? `<p class="voz-dica">${dica}</p>` : ''}</div>`,
+    pe: `<button class="btn pri" id="voz-pronto" data-a="voz-pronto"${ouvindo ? '' : ' disabled'}>${ic('check', 'ic-s')}Pronto</button>` };
+}
+function abrirFalar() {
+  S.add = { q: '', tipo: tipoDaTela(), res: null, erro: '', buscando: false, lista: guardada('odisseia-lista') || 'alta', listas: {}, fala: '' };
+  abrirFolha({ tipo: 'falar' });
+  falarAdicionar();
+}
+// Onde a casa joga ou assiste, uma das do título (os Gráficos contam por ela, nunca por todas onde ele saiu; sem escolher, a única que houver);
+// tocar de novo tira
+function escolhasOnde(t) {
+  const jg = t.tipo === 'jogo', o = t.onde || {};
+  const ops = jg ? (t.plataformas || []) : [...new Set([...(o.assinatura || []), ...(o.gratis || [])])];
+  if (ops.length < 2) return '';
+  return `<p class="onde-dica">${jg ? 'Onde a casa joga' : 'Onde a casa assiste'}: toque para marcar.</p><div class="escolhas">${ops.map(p => `<button class="escolha${t.plataforma === p ? ' on' : ''}" data-a="plataforma" data-v="${esc(p)}" aria-pressed="${t.plataforma === p}">${ic(t.plataforma === p ? 'check' : jg ? 'gamepad' : 'tv', 'ic-s')}${esc(p)}</button>`).join('')}</div>`;
+}

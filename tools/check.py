@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""As conferências de toda mudança, numa porta só. O GitHub roda e reprova.
+
+  python3 tools/check.py          todas
+  python3 tools/check.py --base   grava as bases do que melhorou (elas só descem)
+
+cópias       o shared/manifest.json certo e nenhuma cópia de shared/ no git (sync_shared.py)
+telas        letra, maiúsculas, campo de número, caixinha e style="…px" fora do padrão (style.py)
+documentação os DOCS.md montados em dia (build_docs.py)
+versão       a do config.yaml é a primeira do CHANGELOG.md, em cada app
+tamanho      nenhum arquivo de código passa de 900 linhas; os de antes estão em tools/baselines/size.json e só encolhem
+instruções   o CLAUDE.md, os AGENTS.md, as regras e as skills curtos o bastante para carregar inteiros
+Python       ruff; JavaScript, eslint (npm ci na raiz)
+
+Só biblioteca padrão do Python; o ruff e o eslint, quando instalados."""
+import glob
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SIZES = os.path.join(ROOT, "tools", "baselines", "size.json")
+MAX_LINES = 900
+MAX_INSTRUCTIONS = {"CLAUDE.md": 60, "AGENTS.md": 130, "apps/*/AGENTS.md": 110, ".claude/rules/*.md": 60, ".claude/skills/*/SKILL.md": 170}
+CODE = (".py", ".js", ".mjs", ".css", ".kt")
+
+
+def tracked():
+    out = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    return [f for f in out.split("\n") if f and os.path.isfile(os.path.join(ROOT, f))]
+
+
+def lines(path):
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        return sum(1 for _ in f)
+
+
+def run(*cmd):
+    """As linhas do que saiu, só quando o programa reprova."""
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", env={**os.environ, "PYTHONUTF8": "1"}, check=False)
+    return [x for x in (r.stdout + r.stderr).strip().split("\n") if x][-40:] if r.returncode else []
+
+
+def tool(name, *args):
+    path = os.path.join(ROOT, "tools", name)
+    return run(sys.executable, path, *args) if os.path.exists(path) else []
+
+
+def versions():
+    bad = []
+    for config in sorted(glob.glob(os.path.join(ROOT, "apps", "*", "config.yaml"))):
+        folder = os.path.dirname(config)
+        with open(config, encoding="utf-8") as f:
+            version = re.search(r'^version:\s*"?([^"\s]+)', f.read(), re.M)[1]
+        with open(os.path.join(folder, "CHANGELOG.md"), encoding="utf-8") as f:
+            first = re.search(r"^## (\S+)", f.read(), re.M)[1]
+        if version != first:
+            bad.append(f"{os.path.basename(folder)}: o config.yaml diz {version}, e o CHANGELOG.md começa em {first}")
+    return bad
+
+
+def sizes(save=False):
+    with open(SIZES, encoding="utf-8") as f:
+        base = json.load(f)
+    now = {f: n for f in tracked() if f.endswith(CODE) and not re.search(r"vendor/|\.min\.|/tests?/|^shared/testing/", f) and (n := lines(f)) > MAX_LINES}
+    if save:
+        base = {f: min(n, base.get(f, n)) for f, n in sorted(now.items())}
+        with open(SIZES, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(base, f, ensure_ascii=False, indent=1)
+            f.write("\n")
+    return [f"{f}: {n} linhas (o máximo é {max(MAX_LINES, base.get(f, 0))}); separe por assunto" for f, n in sorted(now.items()) if n > base.get(f, MAX_LINES)]
+
+
+def instructions():
+    bad = []
+    for pattern, limit in MAX_INSTRUCTIONS.items():
+        for p in glob.glob(os.path.join(ROOT, pattern)):
+            f = os.path.relpath(p, ROOT).replace(os.sep, "/")
+            if (n := lines(f)) > limit:
+                bad.append(f"{f}: {n} linhas (o máximo é {limit}); leve o detalhe para a pasta reference/ da skill ou docs/rules/")
+    return bad
+
+
+def ruff():
+    return run("ruff", "check", "-q", ".") if shutil.which("ruff") else []
+
+
+def eslint():
+    bin_ = os.path.join(ROOT, "node_modules", "eslint", "bin", "eslint.js")
+    return run("node", bin_, "--quiet", ".") if os.path.exists(bin_) else []
+
+
+def main(args):
+    save = "--base" in args
+    if save:
+        tool("style.py", "--base")
+    checks = {"cópias": lambda: tool("sync_shared.py", "--check"), "telas": lambda: tool("style.py"), "documentação": lambda: tool("build_docs.py", "--check"),
+              "versão": versions, "tamanho": lambda: sizes(save), "instruções": instructions, "Python": ruff, "JavaScript": eslint}
+    failed = 0
+    for name, check in checks.items():
+        bad = check()
+        failed += bool(bad)
+        print(f"{'✗' if bad else '✓'} {name}" + "".join(f"\n    {x}" for x in bad))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

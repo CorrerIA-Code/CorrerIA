@@ -1,0 +1,192 @@
+# Os aplicativos do Android (a pasta android), o do celular e o do relógio: os testes, os APKs prontos para instalar e a prova de cada um no emulador, contra o
+# site de verdade (a pasta site) com uma casa inventada. Os APKs ficam na execução, em Artifacts, assinados com a chave do dono (os segredos APK_CHAVE, APK_SENHA e APK_APELIDO; android/README.md).
+# Sem o gatilho pull_request, de propósito: um pedido de fora não chega perto da chave.
+name: Aplicativo do Android
+
+on:
+  push:
+    branches: [main, "test-android*"]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  montar:
+    name: Os testes e os APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.9.4"
+      # a mesma página do site e do GitHub (a ação Demonstração). Sem ela, o aplicativo sai com um recado no lugar
+      - name: A demonstração
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pasta=android/phone/src/main/assets/demonstracao
+          if gh release download demonstracao -p demonstracao.tar.gz -D "$RUNNER_TEMP"; then
+            rm -rf "$pasta" && mkdir -p "$pasta" && tar -xzf "$RUNNER_TEMP/demonstracao.tar.gz" -C "$pasta" --no-same-owner
+            test -f "$pasta/index.html"
+          else
+            echo "::warning::a release demonstracao não existe: o botão Ver a demonstração abre só um recado"
+          fi
+      - name: Testar e montar
+        working-directory: android
+        run: gradle --no-daemon testDebugUnitTest lintDebug assembleRelease assembleDebug assembleDebugAndroidTest
+      # a chave só existe neste passo: o Gradle e os pacotes que ele baixa não a veem
+      - name: Assinar com a chave do dono
+        env:
+          APK_CHAVE: ${{ secrets.APK_CHAVE }}
+          APK_SENHA: ${{ secrets.APK_SENHA }}
+          APK_APELIDO: ${{ secrets.APK_APELIDO }}
+          IMPRESSAO: 91b64c7291a7f7c97983d686ce664250918b872d442870e89c17de3ca0480c7a
+        run: |
+          mkdir pronto
+          assinador="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner"
+          if [ -z "$APK_CHAVE" ]; then
+            cp android/phone/build/outputs/apk/release/phone-release.apk pronto/CorrerIA.apk
+            cp android/watch/build/outputs/apk/release/watch-release.apk pronto/CorrerIA-relogio.apk
+            echo "::warning::sem a chave do dono, os APKs saíram com a chave de teste do Android: não entram por cima dos que já estão instalados"
+            exit 0
+          fi
+          chave="$RUNNER_TEMP/dono.p12"
+          trap 'rm -f "$chave"' EXIT
+          (umask 077 && printf %s "$APK_CHAVE" | base64 -d > "$chave")
+          assinar() {
+            "$assinador" sign --ks "$chave" --ks-type PKCS12 --ks-key-alias "$APK_APELIDO" --ks-pass env:APK_SENHA --key-pass env:APK_SENHA --out "pronto/$2" "$1"
+            veio="$("$assinador" verify --print-certs "pronto/$2" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1)"
+            echo "$2, a impressão do certificado: $veio"
+            [ "$veio" = "$IMPRESSAO" ] || { echo "::error::a chave não é a de sempre: o $2 não entraria por cima do que já está instalado"; exit 1; }
+          }
+          assinar android/phone/build/outputs/apk/release/phone-release.apk CorrerIA.apk
+          assinar android/watch/build/outputs/apk/release/watch-release.apk CorrerIA-relogio.apk # a mesma chave: o celular só fala com o relógio assinado igual
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CorrerIA-apk
+          path: pronto/CorrerIA.apk
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CorrerIA-relogio
+          path: pronto/CorrerIA-relogio.apk
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        with:
+          name: para-o-emulador
+          path: android/phone/build/outputs/apk
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: para-o-relogio
+          path: android/watch/build/outputs/apk
+          retention-days: 1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint
+          path: |
+            android/phone/build/reports
+            android/watch/build/reports
+          retention-days: 7
+          if-no-files-found: ignore
+
+  emulador:
+    name: No emulador (Android ${{ matrix.android }})
+    needs: montar
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { android: 12, api: 31 }
+          - { android: 13, api: 33 }
+          - { android: 15, api: 35 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: para-o-emulador
+          path: android/phone/build/outputs/apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: CorrerIA-apk
+          path: pronto
+      - name: O emulador com a aceleração da máquina
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          COM_GOOGLE: ${{ matrix.api == 35 && '1' || '' }}
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
+          disable-animations: true
+          script: bash android/tests/emulador.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fotos-android-${{ matrix.android }}
+          path: android/fotos
+          retention-days: 7
+          if-no-files-found: ignore
+
+  relogio:
+    name: No relógio ${{ matrix.forma }} (Android ${{ matrix.android }})
+    needs: montar
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { forma: redondo, android: 14, api: 34, arch: x86_64, perfil: wearos_small_round }
+          - { forma: quadrado, android: 11, api: 30, arch: x86, perfil: wearos_square }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: para-o-relogio
+          path: android/watch/build/outputs/apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: CorrerIA-relogio
+          path: pronto
+      - name: O emulador com a aceleração da máquina
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: android-wear
+          arch: ${{ matrix.arch }}
+          profile: ${{ matrix.perfil }}
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: bash android/tests/relogio.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fotos-relogio-${{ matrix.forma }}
+          path: android/fotos
+          retention-days: 7
+          if-no-files-found: ignore

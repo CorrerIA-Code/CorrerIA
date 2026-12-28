@@ -1,0 +1,26 @@
+## Roteiro de compras
+
+Na aba **Roteiro**, em **Preparação**, diga em até quantas lojas você topa parar (1 a 4) e se é a lista toda ou só o que está acabando. O app testa as combinações e mostra:
+
+- o total e a economia sobre o preço médio, sem o que já foi comprado hoje;
+- o que comprar em cada parada, com o link da rota no Maps. Com o **Routes** do Google, também os km, o tempo e a melhor ordem;
+- o que compensa pedir online, com **Online** marcado;
+- quanto uma parada a mais economizaria. Se for pouco, ele recomenda menos.
+
+O total é o dos produtos, sem o combustível.
+
+### Comprar agora
+
+Em cada parada, abre a lista daquela loja numa tela só, para marcar com uma mão. O pé mostra quanto já está no carrinho e quantos faltam. A tela não apaga. **Terminar** faz o **Comprei hoje** dos marcados, com **Desfazer** e **Quanto pagou?**.
+
+O que você marcou fica no aparelho por 12 horas, também se o app fechar ou a internet cair: o botão vira **Continuar a compra**.
+
+### Simular carrinho
+
+Numa parada no Giassi, no Angeloni ou em outra loja com o mesmo tipo de site: o app põe os itens no carrinho do site, sem comprar nada. A janela mostra o preço de agora, o total, o frete para entregar e para retirar, as promoções e o que está fora do estoque. O CEP precisa ser o da sua rua: com o geral da cidade (o que termina em 000), as lojas não atendem.
+
+### A lista cabe no mês?
+
+Ligue **Limite do mercado** em **Mais › Configurações › Opções › Lista de compras** (desligado de início). Embaixo do total aparece quanto sobra do **Limite por mês** da categoria no GerencIA e quanto esta lista dá. A categoria com nome de mercado já vem marcada; troque em **Categoria do GerencIA**.
+
+Contam os itens das paradas em mercado e os do online que não são de farmácia nem de pet shop. Se passa do limite, **Deixar para depois** mostra primeiro o que dura mais: marque e toque em **Tirar da lista**. A compra entra na conta quando o gasto for lançado no GerencIA.

@@ -1,0 +1,45 @@
+# Teclado e foco
+
+As regras do teclado no computador e no celular.
+
+## Teclado
+
+- **Nada abre o teclado sozinho**: no celular, o teclado só abre quando a pessoa toca no campo. Abrir uma aba, uma janela, a Conversa ou um
+  formulário não põe o foco num campo; o foco que o app põe só vale se a pessoa já estava escrevendo (o `tecladoCalmo`
+  segura isso em todos os apps; `data-escrever` marca uma área onde o toque é para escrever, como a folha do MemorIA).
+- **Teclado no computador** (o `teclas.js`, igual em todos):
+  com uma janela aberta, o Tab fica dentro dela (da última para a primeira e o contrário) e o foco vai para a janela ao
+  abrir; o Tab para uma vez em cada campo de escolhas (no escolhido, ou no primeiro) e vai para o que vem depois dele,
+  também nas cores, nos rádios (a Duração estimada) e fora de uma janela; as setas andam entre as
+  opções e o Enter ou o Espaço escolhe (num rádio, a seta já escolhe): para o lado, a opção do lado; para cima e para baixo, a da linha de cima ou de baixo, na
+  mesma coluna, e sem linha ali, o campo
+  de antes ou o seguinte; os títulos que fecham e abrem (seções, campos, grupos, Filtros, Agrupar por) ficam fora do
+  Tab; também ficam fora o **Abrir tudo** e o **Fechar tudo**, o X que fecha a janela, a alça de arrastar e
+  a lixeira sozinha de uma linha, o ‹ Voltar do alto de uma janela (o Esc faz o mesmo), o
+  **Ver mais** de uma lista, os links das
+  fontes de uma pesquisa e os rótulos de uma ficha que levam a outra tela: `tabindex="-1"` neles (o Voltar e o Ver mais, o `teclas.js` põe sozinho); o mouse e o dedo continuam iguais, e o Esc fecha a janela; numa busca com a lista de resultados embaixo, a seta para
+  baixo vai do campo ao primeiro resultado, as setas andam entre eles (para cima no primeiro, volta ao campo) e o Tab pula
+  a lista. Com os resultados em vários cartões, a seta passa de um cartão para o outro. Numa linha com mais de um botão (o
+  círculo, o lápis, a chave), as setas para cima e para baixo param no que abre o item, e as do lado andam entre os botões da
+  linha. Numa tela sem o campo de busca, a lista é comum e o Tab passa por ela. O app marca cada cartão da lista com
+  `data-resultados`, cada linha com `data-resultado` (não precisa em `li`, `tr` e `role="option"`) e, na linha em que o
+  primeiro botão não é o que abre, esse botão com `data-abre`. Depois de a tela ser desenhada de novo, o foco volta para o mesmo botão. Atalhos: o **F2** é o Adicionar do meio (o + da barra); o **F4** toca no botão
+  verde da janela aberta (o Salvar, o Adicionar) ou, sem janela, no do cartão onde está o foco. O **F1** põe o foco no
+  **Procurar** da janela aberta ou, sem janela, no da tela; o **F3** abre a Conversa
+  e, com ela aberta, fecha; o
+  **Ctrl+>** é o **Abrir tudo**, o **Ctrl+<** é o **Fechar tudo** e o **F6** faz o que o botão diz. Passando o mouse, o botão diz a
+  tecla («Salvar (F4)»). No computador, o clique numa aba (a barra lateral, as abas das Configurações) põe o foco no
+  **Procurar** da tela nova, quando ela tem um; no celular, nunca (abriria o teclado).
+- **O contorno do foco só com o teclado**: o
+  `:focus-visible` desenha o contorno só quando a pessoa anda pelo teclado; nunca no clique do mouse nem no toque, também
+  quando o app põe o foco de volta depois de desenhar a tela (o mesmo botão, a linha). O `teclas.js` marca o jeito da
+  última mexida no `data-foco` do `<html>` e do host do app: «teclado» com o Tab e as setas, «ponteiro» com o mouse e o
+  dedo; o CSS só desenha com `data-foco="teclado"`. O contorno tem 2 px, na cor do app, com os cantos do próprio elemento
+  (o `border-radius` dele); nas linhas de uma lista, por dentro (`outline-offset: -2px`), para não passar da borda do
+  cartão. O campo de texto com o foco continua com a borda na cor do app.
+- Com o foco num campo, ou quando o teclado muda a altura da tela, as páginas em volta do app (a do Home Assistant)
+  voltam para o começo (`tecladoCalmo`).
+- **A tecla / leva ao Procurar**: no
+  computador, a tecla **/** põe o cursor no **Procurar** da tela; numa tela sem ele, abre a busca do app. Não vale com uma
+  janela aberta, com o Ctrl, o Alt ou o Cmd apertado nem enquanto se escreve. O campo mostra a dica «/» no fim, só com
+  1000 px ou mais e mouse, enquanto está vazio e sem o cursor.

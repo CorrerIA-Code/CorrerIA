@@ -1,0 +1,193 @@
+/* As Configurações. */
+/* Mais: botões e listas de escolha das seções com a mesma largura, alinhados entre si */
+.more-panel .opts .oa > .btn:not(.icon), .more-panel .opts .oa > .select, .mscreen .opts .oa > .btn:not(.icon) { width: 280px; max-width: 100%; min-width: 0; height: 44px; }
+/* Configurações › Dados: os botões no padrão da família (o modelo é o GerencIA): na largura do cartão no celular (250 px a
+   partir de 1000 px), da mesma altura, com o ícone ao lado do texto; Criar backup cheio, os outros com borda, Apagar tudo vermelho */
+.sec-acao { display: flex; margin: 4px 0 12px; }
+/* A Memória da IA: o campo de uma linha (aumenta puxando o canto) e a lista das frases */
+.mem-campo { margin-bottom: 10px; }
+#mem-texto { height: auto; min-height: 50px; max-height: 40vh; field-sizing: content; resize: vertical; padding-top: 12px; padding-bottom: 12px; }
+.mem-lista .ot b { font-weight: 500; overflow-wrap: anywhere; }
+.sec-acao > .btn, #p-export .opts .oa > .btn:not(.icon) { width: 100%; height: 50px; justify-content: center; font-size: 15px; }
+#p-export .opts .oa { flex: 1 1 100%; }
+/* No computador, o botão numa linha embaixo do texto, à direita, com 280 px */
+@media (min-width: 1000px) { .sec-acao { justify-content: flex-end; } .sec-acao > .btn, #p-export .opts .oa > .btn:not(.icon) { width: 280px; } #p-export .opts .oa { flex: none; } }
+#p-backup .bk-lista:empty { display: none; }
+/* Criar backup e Ver backups lado a lado, do mesmo tamanho (a linha toda no celular; 250 px cada no computador) */
+.sec-acao.dois { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sec-acao.dois > .btn { width: auto; min-width: 0; white-space: nowrap; padding: 0 10px; }
+/* O Criar backup e o Ver backups ficam com o ícone; o semcorte.js quebra o nome antes */
+@media (min-width: 1000px) { .sec-acao.dois { grid-template-columns: 280px 280px; justify-content: end; } }
+/* cada backup como no ResolvIA: a data e a hora, embaixo o tamanho e o nome do arquivo (cortado com …, inteiro ao segurar o
+   dedo), e o Restaurar ao lado, do tamanho do texto */
+#p-backup .bk-lista > li, .dlg .bk-lista > li { flex-wrap: nowrap; gap: 12px; padding: 12px 0; }
+#p-backup .bk-lista .ot, .dlg .bk-lista .ot { min-width: 0; }
+#p-backup .bk-lista .ot b { font-variant-numeric: tabular-nums; }
+#p-backup .bk-lista .ot b, #p-backup .bk-lista .ot span, .dlg .bk-lista .ot b, .dlg .bk-lista .ot span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#p-backup .bk-lista .oa, .dlg .bk-lista .oa { flex: none; }
+.dlg .versions .ot span { white-space: normal; }
+/* na janela, o cabeçalho já tem a linha: sem a segunda em cima da primeira linha */
+.dlg-b > .opts.bk-lista, .dlg-b > .opts.versions { border-top: 0; }
+.dlg-b > .opts.bk-lista > li:first-child, .dlg-b > .opts.versions > li:first-child { padding-top: 0; }
+#p-backup .bk-lista .oa > .btn { width: auto; padding: 0 16px; }
+/* 1.224.0 (Ver apagados, como no ResolvIA e no MemorIA): o nome inteiro, ao lado do ícone; no celular, o botão embaixo, na
+   largura toda */
+.dlg .bk-lista.apagados .ot > b { display: flex; align-items: flex-start; white-space: normal; }
+.dlg .bk-lista.apagados .ot-ic { height: 24px; } /* no meio da primeira linha do nome */
+.dlg .bk-lista.apagados .ot > b > span:last-child { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+.dlg .bk-lista.apagados .ot > span { white-space: normal; margin-top: 2px; }
+@media (max-width: 599px) {
+  .dlg .bk-lista.apagados > li { flex-wrap: wrap; }
+  .dlg .bk-lista.apagados .oa { flex: 1 0 100%; }
+  .dlg .bk-lista.apagados .oa > .btn { width: 100%; }
+}
+.sec-acao > .btn.danger { border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+/* O último de um cartão fica sem o espaço que o separaria do próximo */
+.panel > :is(p, div, ul):last-child, .panel > div:last-child > :is(p, div, ul):last-child { margin-bottom: 0; }
+:is(.panel, .panel > div:last-child) > .opts:is(:last-child, :has(+ :last-child:empty)) > li:last-child, .panel > .sub-op:last-child { padding-bottom: 0; }
+.panel > .opts:last-child > li:last-child > .btn:last-child { margin-bottom: 0; }
+
+/* o aviso no celular (o mesmo componente dos apps da família): Horário e A cada lado a lado, do mesmo tamanho; Quem recebe
+   com um botão por pessoa, dois por linha, do mesmo tamanho; Testar no meu celular na largura toda, embaixo */
+/* Um embaixo do outro, porque o A cada virou botões */
+.aviso-quando { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.aviso-quando > .field { margin: 0; min-width: 0; }
+.quem { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+/* A medida do botão de escolha dos 8 apps, como o A cada ao lado; a última pessoa, sozinha na linha, vai até a borda */
+.quem:not(.sc-linha) > .quem-p:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.quem-p { display: flex; justify-content: center; align-items: center; gap: 6px; min-width: 0; min-height: 50px; padding: 6px 10px; border-radius: 12px; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--ink-2); font: 500 14px/1.2 var(--font); cursor: pointer; }
+/* O nome nunca encolhe para caber o «sem celular»: ele desce para a linha de baixo (a 390 px, o Beto virava «B») */
+.quem-p { flex-wrap: wrap; row-gap: 2px; }
+.quem-p b { flex: none; max-width: calc(100% - 23px); font-weight: inherit; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quem-p span { color: var(--muted); font-size: 13px; font-weight: 400; white-space: nowrap; }
+.quem-p .ic { flex: none; }
+.quem-p.on { border-color: var(--tag-edge); background: var(--tag); color: var(--tag-ink); font-weight: 600; }
+.quem-p.on > span { color: inherit; }
+.quem + .help, .aviso-quem .help { margin-top: 8px; }
+.aviso-testar { margin-top: 12px; height: 44px; }
+
+/* Opções > Categorias: uma linha por categoria, com renomear e apagar à direita */
+.opts.cats > li + li { flex-wrap: nowrap; padding-block: 8px; }
+.opts.cats > li + li .ot { min-width: 0; }
+.opts.cats > li + li .ot b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opts.cats .oa { flex-wrap: nowrap; gap: 6px; }
+.opts.cats .oa > .btn.icon { width: 44px; height: 44px; }
+
+/* câmera do próprio app (app do Home Assistant no Android), como no ResolvIA */
+dialog.camera { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; color: #fff; }
+dialog.camera::backdrop { background: #000; }
+.cam { position: relative; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.cam-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px; background: linear-gradient(rgba(0, 0, 0, 0.55), transparent); }
+.cam-title { font: 600 21px/1.2 var(--font-c); }
+.cam-btn { width: 46px; height: 46px; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, 0.38); color: #fff; }
+.cam-btn[hidden] { display: grid !important; visibility: hidden; }
+.cam-btn[aria-pressed="true"] { background: var(--tag); color: var(--tag-ink); }
+.cam-mid { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; }
+.cam-hint { margin: 0 24px 10px; text-align: center; font-size: 15px; font-weight: 500; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); min-height: 1.4em; }
+.cam-msg { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 32px; text-align: center; font-size: 16px; line-height: 1.5; }
+.cam-msg p { margin: 0; }
+.cam-msg > .ic { width: 44px; height: 44px; opacity: 0.8; }
+.cam-bottom { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+  padding: 18px 20px calc(22px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, rgba(0, 0, 0, 0.6)); }
+.cam-shots { display: flex; align-items: center; min-width: 0; }
+.cam-shots img { width: 44px; height: 56px; object-fit: cover; border-radius: 8px; border: 2px solid #fff; margin-right: -18px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+.cam-shots span { margin-left: 26px; font-weight: 600; font-size: 14px; }
+.cam-shutter { width: 76px; height: 76px; border-radius: 50%; border: 4px solid #fff; background: none; display: grid; place-items: center; padding: 0; }
+.cam-shutter span { width: 60px; height: 60px; border-radius: 50%; background: var(--tag); transition: transform 0.1s; }
+.cam-shutter:active span { transform: scale(0.88); }
+.cam-shutter:disabled { opacity: 0.4; }
+.cam-done { justify-self: end; padding: 12px 16px; border: 0; border-radius: var(--r); background: var(--tag); color: var(--tag-ink); font: 600 15px/1 var(--font); }
+.cam-done:disabled { background: rgba(255, 255, 255, 0.18); color: rgba(255, 255, 255, 0.6); }
+.cam-flash { position: absolute; inset: 0; background: #fff; pointer-events: none; animation: camflash 0.35s ease-out both; }
+@keyframes camflash { from { opacity: 0.85; } to { opacity: 0; } }
+
+/* o tipo de um bem (Imóvel, Veículo, Outro): três botões do mesmo tamanho */
+.seg.tipo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+.seg.tipo button { height: 40px; padding: 0 6px; }
+
+/* ---------- uma altura só, a mesma em todos os apps da família (50 px): botões, campos, caixas de seleção, botões de
+   escolha (as abas de Configurações, o Tema, o Tipo do bem) e as escolhas em botões. Ficam de fora os botões só com
+   ícone, os quadrinhos da IA, as linhas compactas da conferência da IA, as linhas das listas, os interruptores e as cores. */
+.btn:not(.icon), .btn.sm:not(.icon) { height: var(--altura); }
+@media (pointer: coarse) { .btn:not(.icon), .btn.sm:not(.icon) { height: var(--altura); } }
+.input, .select, .sfilters .select { height: var(--altura); }
+/* A text of one line that can be long (the name, the note, the task, the hint for the AI) shows all of it, growing with the text; the corner makes
+   it bigger (textareas.js), like the other apps of the family */
+textarea.input.grow { height: auto; min-height: var(--altura); max-height: 40vh; padding: 12px; field-sizing: content; resize: vertical; display: block; line-height: 1.4; }
+.more-panel .opts .oa > .btn:not(.icon), .more-panel .opts .oa > .select, .mscreen .opts .oa > .btn:not(.icon) { height: var(--altura); }
+/* O padrão da família: no celular, os botões (e as escolhas) das linhas de Mais e de Configurações na largura do cartão; dois lado a lado dividem a
+   linha. A partir de 1000 px, 280 px, alinhados como antes */
+@media (max-width: 999px) {
+  .more-panel .opts .oa:has(> .btn:not(.icon)), .more-panel .opts .oa:has(> .select), .mscreen .opts .oa:has(> .btn:not(.icon)) { flex: 1 1 100%; }
+  .more-panel .opts .oa > .btn:not(.icon), .more-panel .opts .oa > .select, .mscreen .opts .oa > .btn:not(.icon) { flex: 1 1 0; width: auto; max-width: none; justify-content: center; }
+}
+/* Sem foto: Adicionar foto e Buscar na internet do mesmo tamanho, um embaixo do outro */
+.gal-acts { display: grid; grid-template-columns: minmax(0, 1fr); width: min(100%, 300px); margin: 4px auto 0; }
+.gal-acts > .btn { width: 100%; justify-content: center; }
+/* Digitalizar com IA na largura toda, embaixo do texto */
+.aibox .aih > .btn { flex: 1 1 100%; justify-content: center; }
+.chip, .quem-p, .aviso-testar { min-height: var(--altura); }
+.seg { min-height: var(--altura); align-items: stretch; }
+.seg button { height: auto; }
+.seg.themes button, .seg.tipo button { flex-direction: row; gap: 7px; min-height: 0; height: auto; padding: 0 6px; }
+.seg.tipo button { justify-content: center; text-align: center; }
+/* Os quadros do Agora (a.tipo) davam a borda, o padding e os cantos deles ao Tipo do bem; e o botão marcado ocupa a altura da barra, como nos outros */
+.seg.tipo button { min-height: var(--altura); }
+.seg.themes button .ic { width: 18px; height: 18px; flex: none; }
+@media (max-width: 340px) { .seg.themes { grid-template-columns: repeat(3, minmax(0, auto)); } .seg.themes button { gap: 4px; padding: 0 5px; } }  /* Em 320 px, cada botão do tamanho do nome dele: em três partes iguais, «Sistema» ficava a 2 px da borda no celular (a letra lá é mais larga que no
+   Windows) */
+.found .input, .found .select { height: 38px; }
+
+/* Encontrar apps com IA: o botão em Apps detectados, os prints escolhidos e a lista para marcar */
+.app-det-ia { width: 100%; justify-content: center; margin: 4px 0 10px; }
+.af-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
+.af-foto { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 9 / 16; background: var(--surface-2); }
+.af-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.af-foto .btn { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; min-height: 0; padding: 0; background: var(--surface); }
+.apps-achados { list-style: none; margin: 0; padding: 0; }
+.apps-achados li { padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.apps-achados li:last-child { border-bottom: 0; }
+.apps-achados .check > span { display: grid; gap: 2px; }
+.apps-achados .check small { color: var(--muted); font-size: 13px; }
+.apps-achados .check.ja { opacity: 0.6; cursor: default; }
+/* Todo botão com texto tem ícone (padrão da família): os que não são .btn também alinham o ícone */
+.toast button, .phs .ph .mkcover, .cam-done, button.chip, [data-ed="tipo"] { display: inline-flex; align-items: center; gap: 6px; }
+.phs .ph .mkcover .ic { width: 13px; height: 13px; }
+
+/* Sensores no Home Assistant (como no ResolvIA): Criar sensores e, num quadro embaixo, cada sensor numa linha */
+.sub-box.sensor-list { padding: 4px 14px; display: grid; }
+.sensor-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.sensor-row code { font-size: 13px; color: var(--ink); overflow-wrap: anywhere; font-family: ui-monospace, monospace; }
+
+/* Numa janela, os campos de escolhas fecham e abrem pelo título (a seta no fim); fechado, só o título */
+.field.dobravel > .lbl { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+/* O título com o escrito ao lado não alarga o campo; o que não cabe termina em «…» */
+.field.dobravel { grid-template-columns: minmax(0, 1fr); }
+.field.dobravel > .lbl { min-width: 0; }
+.field.dobravel > .lbl::after { content: ""; flex: none; width: 18px; height: 18px; margin-left: auto; background: var(--muted); transition: transform .2s;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 18px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 18px no-repeat; }
+.field.dobravel.shut > .lbl::after { transform: rotate(-90deg); }
+.field.dobravel > .lbl::after { order: 2; }
+/* Fechado, o escolhido ou o escrito ao lado do título, numa linha (o data-val do título) */
+.field.dobravel.shut > .lbl[data-val]::before { content: "· " attr(data-val); order: 1; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 500; }
+.field.dobravel.shut > :not(.lbl) { display: none !important; }
+/* 1.165.0 (padrão do GerencIA): linha fina separando campos fixos (como Nome) dos campos dobráveis */
+.dlg-b .form > .fixo-ini { border-top: 1px solid var(--line); padding-top: 14px; }
+.dlg-b .form > .fixo-fim { border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.field > label:has(> .ot-ic), .field > .lbl:has(> .ot-ic) { display: flex; align-items: center; gap: 8px; }
+.chip > .ic.sm + span { min-width: 0; }
+
+/* Agora, com mais de um tipo ligado (itens da casa, bens, consumíveis): um quadro para cada, lado a lado, com a contagem, o total e um toque para
+   abrir a tela do tipo. As linhas dos três são as mesmas (o subgrid), para os números ficarem alinhados quando um nome vai a duas linhas */
+.tipos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 10px; margin: 4px 0 14px; }
+.tipos.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+a.tipo { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 5; gap: 2px; align-content: start; min-width: 0; padding: 14px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); text-decoration: none; }
+a.tipo:active { background: var(--surface-2); }
+a.tipo .sec-ic { width: 34px; height: 34px; border-radius: 10px; margin-bottom: 8px; }
+a.tipo b { font: 600 14px/1.25 var(--font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+a.tipo .tn { font: 700 30px/1.05 var(--font-c); margin-top: 4px; }
+a.tipo .ts { color: var(--muted); font-size: 13px; line-height: 1.2; }
+a.tipo .tv { font: 600 15px/1.2 var(--font-c); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

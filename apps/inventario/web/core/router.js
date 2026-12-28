@@ -1,0 +1,93 @@
+/* O endereço (#…) de cada tela. */
+// ------------------------------------------------------------------ rotas
+function parseHash(h = location.hash) {
+  const raw = h.replace(/^#\/?/, "");
+  const [path, qs = ""] = raw.split("?");
+  const parts = path.split("/").filter(Boolean).map((p) => { try { return decodeURIComponent(p); } catch { return p; } });
+  const q = Object.fromEntries(new URLSearchParams(qs));
+  switch (parts[0]) {
+    case "c": return D && D.bens && parts[1] === D.bens.id ? { name: "bens", q } : D && D.cons && parts[1] === D.cons.id ? { name: "cons", q } : { name: "room", id: parts[1], q, conferir: parts[2] === "conferir" }; // #/c/<id>/conferir
+    case "bens": return bensOn() ? { name: "bens", q } : { name: "menu" }; // bens desligados: o menu Mais
+    case "consumiveis": return consOn() ? { name: "cons", q } : { name: "menu" };
+    case "vendas": return { name: "vendas", q };
+    case "amados": return consOn() ? { name: "amados", q } : { name: "menu" };
+    case "i": return { name: "item", id: parts[1], q };
+    case "buscar": return { name: "search", q };
+    case "itens": return itensOn() ? { name: "itens", q: { ...q, tipo: "casa" } } : { name: mainTab(), q };
+    case "relatorio": return { name: "report", q };
+    case "comodos": return { name: itensOn() ? "rooms" : mainTab(), q }; // sem os itens da casa, a aba é Bens (ou Consumíveis)
+    case "mais": // #/mais é o menu; #/mais/<aba> é o endereço antigo de Configurações (e de Novidades)
+      if (!parts[1]) return { name: "menu", q };
+      if (parts[1] === "novidades") return aiOn() ? { name: "news", tab: pesqTab("novidades"), q } : { name: "menu", q };
+      if (parts[1] === "sobre") return { name: "about", q }; // como no CronologIA (#/mais/sobre)
+      return { name: "data", tab: moreTab(parts[1]), q };
+    case "config": return { name: "data", tab: moreTab(parts[1]), q };
+    case "dados": return { name: "data", tab: "dados", q }; // o endereço antigo dos Dados
+    case "novidades": return aiOn() ? { name: "news", tab: pesqTab("novidades"), q } : { name: "menu", q }; // o endereço de antes (e o do aviso no celular)
+    case "pesquisas": return pesqOn() ? { name: "news", tab: parts[1] ? pesqTab(parts[1]) : "", q } : { name: "menu", q }; // usa a IA (ou o SerpApi): desligada, fica o menu
+    case "categorias": return { name: "cats", q };
+    case "graficos": return { name: "charts", q };
+    case "sobre": return { name: "about", q };
+    default: return { name: "home", q };
+  }
+}
+function hashOf(r) {
+  switch (r.name) {
+    case "room": return `#/c/${encodeURIComponent(r.id)}${r.conferir ? "/conferir" : r.q && r.q.zona ? `?zona=${encodeURIComponent(r.q.zona)}` : ""}`; // Uma zona só
+    case "item": return `#/i/${encodeURIComponent(r.id)}`;
+    case "search": {
+      const q = Object.fromEntries(Object.entries(r.q || {}).filter(([, v]) => v));
+      const qs = new URLSearchParams(q).toString();
+      return "#/buscar" + (qs ? "?" + qs : "");
+    }
+    case "itens": { // O tipo é sempre o dos itens da casa (não vai no endereço)
+      const q = Object.fromEntries(Object.entries(r.q || {}).filter(([k, v]) => v && k !== "tipo"));
+      const qs = new URLSearchParams(q).toString();
+      return "#/itens" + (qs ? "?" + qs : "");
+    }
+    case "report": return "#/relatorio";
+    case "rooms": return "#/comodos";
+    case "menu": return "#/mais";
+    case "news": return "#/pesquisas" + (r.tab ? `/${r.tab}` : "");
+    case "cats": return "#/categorias";
+    case "charts": return "#/graficos";
+    case "bens": return "#/bens";
+    case "cons": return "#/consumiveis";
+    case "vendas": return "#/vendas";
+    case "amados": return "#/amados";
+    case "about": return "#/sobre";
+    case "data": { const t = moreTab(r.tab); return t === ALL_TABS[0][0] ? "#/config" : `#/config/${t}`; }
+    default: return "#/";
+  }
+}
+let base = { name: "home", q: {} };
+let rendered = null;
+let inAppNavs = 0;
+let sheet = null;
+const scrollMemo = new Map();
+
+function onRoute() {
+  if (!S.loaded) return;
+  const r = parseHash();
+  if (r.name === "item") {
+    const it = D.itemById.get(r.id);
+    if (!it) {
+      if (sheet) finalize(sheet);
+      if (!S.naoAbriu) toast("Este item não existe mais.");
+      location.replace(rendered ? hashOf(base) : "#/");
+      return;
+    }
+    if (!rendered) { base = isBens(it.room) ? { name: "bens", q: {} } : isCons(it.room) ? { name: "cons", q: {} } : { name: "room", id: it.room, q: {} }; renderView(true); }
+    showItemSheet(it);
+    return;
+  }
+  if (IN_MORE.includes(r.name) && location.hash.split("?")[0] !== hashOf(r)) { // endereço antigo: troca pelo de agora
+    try { history.replaceState(history.state, "", hashOf(r)); } catch { /* ok */ }
+  }
+  const hadSheet = !!sheet;
+  if (sheet) finalize(sheet);
+  if (rendered && rendered === hashOf(r) && (hadSheet || eBusca(r.name))) { base = r; return; }
+  if (rendered) scrollMemo.set(rendered, window.scrollY);
+  base = r;
+  renderView(true);
+}

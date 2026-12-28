@@ -1,0 +1,54 @@
+{
+ "memoria-app.js": [
+  "frontend/src/core/memoria-app.js",
+  "frontend/src/components/folds.js",
+  "frontend/src/components/fit-text.js",
+  "frontend/src/core/blocks.js",
+  "frontend/src/screens/notebook-paper.js",
+  "frontend/src/core/navigation.js",
+  "frontend/src/screens/report.js",
+  "frontend/src/screens/data.js",
+  "frontend/src/screens/edit-block.js",
+  "frontend/src/screens/edit-page.js",
+  "frontend/src/screens/add.js",
+  "frontend/src/components/camera.js",
+  "frontend/src/components/shell.js",
+  "frontend/src/core/other-apps.js",
+  "frontend/src/components/ink.js",
+  "frontend/src/screens/shelf.js",
+  "frontend/src/screens/selection.js",
+  "frontend/src/screens/settings.js",
+  "frontend/src/screens/settings-ai.js",
+  "frontend/src/core/keys.js"
+ ],
+ "styles.js": [
+  "frontend/src/styles/theme.js",
+  "frontend/src/styles/shelf.js",
+  "frontend/src/styles/windows.js",
+  "frontend/src/styles/edit.js",
+  "frontend/src/styles/notebook.js",
+  "frontend/src/styles/writing-tools.js",
+  "frontend/src/styles/covers.js",
+  "frontend/src/styles/details.js"
+ ],
+ "server.js": [
+  "rootfs/app/server.js",
+  "rootfs/app/services/people.js",
+  "rootfs/app/services/settings.js",
+  "rootfs/app/integrations/inventory-screen.js",
+  "rootfs/app/integrations/notebook-screen.js",
+  "rootfs/app/routes/ai.js",
+  "rootfs/app/routes/pages.js",
+  "rootfs/app/routes/data.js",
+  "rootfs/app/routes/photos.js",
+  "rootfs/app/routes/session.js",
+  "rootfs/app/routes/report.js",
+  "rootfs/app/routes/other-apps.js",
+  "rootfs/app/routes/http.js",
+  "rootfs/app/services/context.js"
+ ],
+ "context.js": [
+  "rootfs/app/services/context.js",
+  "rootfs/app/services/wiring.js"
+ ]
+}

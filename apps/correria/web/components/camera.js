@@ -1,0 +1,36 @@
+/* A câmera dentro do app. */
+/* ---------- Tirar foto: a câmera aqui dentro, como nos outros apps (em http não abre: dá para escolher a foto) */
+function abrirCamera() {
+  fecharCamera(true);
+  CAM = { status: 'abrindo' };
+  history.pushState({ tela: S.tela || '', cam: true, ...(S.cheia ? { cheia: 1 } : {}) }, '');
+  return ligarCamera();
+}
+function pintarCamera() {
+  const ui = caixaCamera('Tirar foto');
+  if (ui) ui.innerHTML = `${camTopo('Tirar foto')}
+      ${CAM.status === 'erro' ? `<div class="cam-msg">${ic('camera')}<p>${esc(CAM.erro)}</p><button class="btn pri" data-a="cam-galeria">${ic('image', 'ic-s')}Tirar ou escolher foto</button></div>`
+      : `<div class="cam-meio"></div><p class="cam-dica">${CAM.status === 'abrindo' ? 'Abrindo a câmera…' : CAM.n ? `${CAM.n} ${CAM.n === 1 ? 'foto' : 'fotos'}. Tire outra ou toque em Pronto` : 'Enquadre e toque no botão'}</p>
+      <div class="cam-baixo"><span class="cam-lado">${CAM.ult ? `<img class="cam-ult" src="${CAM.ult}" alt="" width="52" height="52" decoding="async"><b class="cam-n">${CAM.n}</b>` : ''}</span><button class="cam-disparo" data-a="cam-foto" aria-label="Fotografar"${CAM.status !== 'ao-vivo' ? ' disabled' : ''}><span></span></button>
+        <span class="cam-lado">${CAM.n ? `<button class="cam-pronto" data-a="cam-fechar">${ic('check', 'ic-s')}Pronto</button>` : ''}</span></div>`}`;
+}
+function fecharCamera(semHistorico) {
+  if (!CAM) return;
+  desligarCamera();
+  if (!semHistorico && history.state && history.state.cam) history.back();
+}
+function camFoto() {
+  const b64 = fotografar(), agora = new Date();
+  if (!b64) return;
+  // A câmera fica aberta para a próxima; o Pronto (ou o X, ou o Voltar) fecha com as fotos tiradas
+  if (!poeAnexo({ nome: `Foto ${agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`, b64 })) return camPronto();
+  CAM.n = (CAM.n || 0) + 1; CAM.ult = b64;
+  render();
+  if (S.ch.anexos.length >= MAX_ANEXOS) { toast(`Até ${MAX_ANEXOS} arquivos por mensagem.`); return camPronto(); }
+  pintarCamera();
+}
+function camPronto() {
+  fecharCamera();
+  render();
+  if (!noCelular()) setTimeout(() => { const t = $('#ch-txt'); if (t) t.focus(); }, 60);
+}

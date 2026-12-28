@@ -1,0 +1,42 @@
+# OdisseIA: a estrutura
+
+O que há em cada arquivo. O mapa com as funções de cada um é o `python3 tools/code_map.py odisseia`, na raiz (`python3 tools/code_map.py`). Os caminhos são a partir de `apps/odisseia/`. Entre parênteses, a versão em que a regra nasceu.
+
+- `config.yaml`: versão (o único lugar onde ela é escrita) e opções do app
+- `CHANGELOG.md`: o que mudou em cada versão (o HA mostra ao atualizar; começa com "# Mudanças")
+- `DOCS.md`: manual do usuário (aba Documentação no HA)
+- `app/server.py`: servidor HTTP (Python, só biblioteca padrão): dados, capas, TMDB, Dados, CorrerIA
+- `app/banco.py`: o banco SQLite: os documentos, as tabelas e as visões, a primeira abertura (os arquivos de antes), a cópia do dia; igual nos apps em Python (o combinado: uma linha por registro, só o que mudou é gravado). Quem diz o que vai nele é o `DOCS` e o `VISOES` do server.py
+- `app/regras.py`: as regras dos títulos (limpar, achar, criar, mudar, próximo episódio): as mesmas da tela e do CorrerIA
+- `app/tmdb.py`: o TMDB: busca, detalhes em pt-BR, onde assistir no Brasil (JustWatch), capas; a chave v3 ou o token v4
+- `app/igdb.py`: o IGDB: o acesso pela Twitch (na memória), a busca (com as coleções), as listas (a popularidade do IGDB), as coleções, os detalhes e as capas; consultas em Apicalypse (POST)
+- `app/livros.py`: os livros: a Open Library, o Google Books (a chave opcional) e a BrasilAPI (o ISBN); a busca, os detalhes e as capas
+- `app/assistidos.py`: o Importar o que já vi: lê o arquivo ou a lista colada, junta os episódios, procura no TMDB e diz o que muda na lista
+- `app/juntos.py`: o Escolher juntos: uma escolha por vez, só na memória; cada um vota pelo seu login (/api/juntos)
+- `app/ritmo.py`: No seu ritmo, acaba em 9 dias: quanto cada título anda por dia, pelo log do andamento, e as frases das ferramentas; a tela faz a mesma conta com o `ritmo` do estado
+- `app/www/ja-vi.js`: o programa que a pessoa cola no Console do site do streaming: roda lá, não no app
+- `app/planilha.py`: a Lista em planilha: um .xlsx com uma folha, só com a biblioteca padrão
+- `app/streamings.py`: os Streamings da casa: os do Brasil, o nome de uma assinatura do GerencIA → o streaming, a decisão da pessoa
+- `app/saidas.py`: o que vai sair dos streamings da casa, pelo Movie of the Night: a leitura, o dia de cada título e as frases; quem grava é o server.py (`/data/saidas.json`)
+- `app/sagas.py`: a continuação do que a casa já viu: o que é parte nova de uma coleção e as frases; quem lê e grava é o server.py (`/data/sagas.json`)
+- `app/ferramentas.py`: as ferramentas do CorrerIA (a lista em `lista(d)`, só com o que está ligado: resumo, agora, buscar, ver, adicionar, marcar…)
+- `app/ia.py`: a Conversa: a IA do Home Assistant com as ferramentas daqui (lê na hora, muda depois do Sim)
+- `app/central_ia.py`: o Claude, o Gemini e o ChatGPT do CorrerIA nas caixas das IAs (0.59.0; o «Central do CorrerIA (v1)» do `.claude/skills/ai-standards/reference/contract-central.md`): igual ao do GerencIA e do InventarIA, muda-se em `shared/python`
+- `app/novidades.py`: as novidades da versão, no Sobre: lê o CHANGELOG.md; igual nos apps em Python (em `shared/python`)
+- `app/novidades_jogos.py`: as regras das Novidades dos jogos (o pedido à IA, a conferência do que ela devolve, o Novo, quem é acompanhado, a hora de conferir sozinho, o texto do aviso e o da ferramenta)
+- `app/kindle.py`: o Kindle de cada pessoa: entrar, os livros recentes, a posição; kindle_casa.py: o arquivo, o laço e a página que anda
+- `app/lojas.py`: as lojas de jogos: o pedir de cada uma (sessão, mudou o acesso, rede), a Steam, a Epic e a GOG, o Xbox e a Amazon, a EA e a Ubisoft e o registro LOJAS
+- `app/precos.py`: o menor preço (IsThereAnyDeal, CheapShark), o em promoção, o Grátis na Epic e o nome para comparar (norm)
+- `app/biblioteca.py`: a Biblioteca: um por jogo entre as lojas (pelo nome ou pelo número da Steam) e o texto da ferramenta
+- `app/avisos.py`: os avisos no celular: as pessoas e os celulares delas (os rastreadores do app Home Assistant) e o envio
+- `app/fala.py`: o Falar: a fala para texto do Home Assistant (o arquivo do CorrerIA)
+- `app/uso.py`: o Uso da IA (o do CorrerIA); memoria_ia.py: a Memória da IA de todos os apps (a dos outros apps em Python)
+- `web/`: a tela (JavaScript puro e CSS), em partes por assunto: `core` (estado, desenhar, cliques), `api`, `helpers`, `components`, `screens` (uma tela por arquivo) e `styles`; o `web/order.json` diz a ordem, e o que é igual em mais de um app vem de `shared/web/parts` (a cópia em `web/shared` não se edita)
+- `app/www/`: a tela: index.html, app.js e styles.css (montados com as partes), fontes; selectsheet.js, hatema.js e textareas.js são os dos outros apps (em shared/web)
+- `tests/`: testes (unittest; a tela com playwright); tests/apoio.py tem o TMDB e o IGDB de mentira (inventados)
+- `tests/e2e/`: os visuais de ponta a ponta (tests/e2e/run.sh nome …; as capturas na pasta do mktemp, apagada quando tudo passa)
+- `dev/rodar.py`: o app no computador com o TMDB de mentira
+- `tools/cobertura.py`: a cobertura de linhas do servidor (fica acima de 95%)
+- `tools/cobertura_tela.py`: a cobertura da tela (www/app.js): linhas, caminhos e funções nos tests/test_tela*.py (a medida é a do tests/cobertura_tela.py, o V8 pelo CDP, igual nos apps em Python da família)
+- `tools/fazer_logo.py`: desenha icon.png e logo.png
+- `tools/prints_readme.py`: refaz as capturas do README (docs/*.png) com a casa do dev/rodar.py (o TMDB e o IGDB de mentira)

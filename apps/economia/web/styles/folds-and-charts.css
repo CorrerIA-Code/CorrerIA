@@ -1,0 +1,225 @@
+/* O que abre e fecha e os Gráficos. */
+.cam-pronto{justify-self:end;min-height:50px;padding:0 18px;border:0;border-radius:12px;background:var(--acao,#1a7f37);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.cam-gal{justify-self:end;display:inline-flex;align-items:center;min-height:50px;padding:0 14px;border:1px solid rgba(255,255,255,.45);border-radius:12px;color:#fff;font-weight:600;cursor:pointer}
+body.com-cam{overflow:hidden}
+/* uma altura só, a mesma em todos os apps da família (50 px): botões, campos, caixas de seleção, botões de escolha (as
+   abas de Configurações, o Tema) e as escolhas em botões. Ficam de fora os botões só com ícone, os quadrinhos da IA, os
+   botões pequenos das linhas da lista (Comprei hoje, remover), os preços das lojas, os interruptores e as cores. */
+.cm-acao,.pick{min-height:var(--altura)}
+/* No computador, o Conversar e o Falar com os 50 px do Adicionar; sem o nome, o círculo também com 50; o nome de todos com a mesma letra (14 px,
+   peso 600) */
+@media (min-width:1000px){.top-acts .mic-top{height:var(--altura);min-width:var(--altura)}.top-acts .btn,.top-acts .ghost.big{font-size:14px;font-weight:600}}
+input.field,select.field{min-height:var(--altura)}
+.seg{min-height:var(--altura);align-items:stretch}
+/* O padrão da família: sem linha entre as opções; o que depende de uma chave num quadro embaixo dela; o ícone antes do título de cada opção e campo;
+   a seta nas abas que não cabem; toda seção fecha e abre pelo cabeçalho */
+.panel.settings .set-row{border-top:0}
+/* Entre uma opção e outra, 20 px, como no GerencIA (o vão do cartão, 18 px desde a 1.138.0, mais 1 px de cada lado; antes, 42 px) */
+.panel.settings > .set-row{padding-top:1px;padding-bottom:1px}
+.sub-op{padding:0 0 14px 26px}
+.sub-box{padding:12px 14px 14px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--surface) 55%,var(--bg))}
+.sub-box > .set-row:first-child{padding-top:0}
+.sub-box .set-row{padding:10px 0}
+@media (max-width:360px){.sub-op{padding-left:10px}.sub-box{padding:10px}}
+.sub-box.sensor-list{display:grid;padding:4px 14px}
+.sensor-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.sensor-row code{font-size:13px;padding:1px 6px;border-radius:6px;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+.t-ic{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:8px;flex:none;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.set-t:has(> .t-ic){display:flex;align-items:center}
+.set-t:has(> .t-ic) ~ :is(.sec-meta,.ia-st){padding-left:26px} /* Também o que vem depois da frase (o «Todas as 2 lojas com preço direto.») */
+.abas-wrap{position:sticky;top:0;z-index:12}
+.abas-wrap > .mais-abas{position:relative;top:auto;z-index:0}
+.abas-fim{position:absolute;top:1px;bottom:1px;z-index:1;width:48px;display:none;align-items:center;pointer-events:none;color:var(--ink)}
+.abas-fim svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.abas-fim.dir{right:1px;justify-content:flex-end;padding-right:6px;border-radius:0 13px 13px 0;background:linear-gradient(to right,transparent,color-mix(in srgb,var(--surface) 95%,var(--ink)) 62%)}
+.abas-fim.esq{left:1px;padding-left:6px;border-radius:13px 0 0 13px;background:linear-gradient(to left,transparent,color-mix(in srgb,var(--surface) 95%,var(--ink)) 62%)}
+.abas-wrap.tem-dir > .abas-fim.dir,.abas-wrap.tem-esq > .abas-fim.esq{display:flex}
+.panel.dobra > .set-head > h2,.panel.dobra > .sec-head{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.panel.dobra > .set-head > h2::after,.panel.dobra > .sec-head::after{content:"";flex:none;width:20px;height:20px;margin-left:auto;background:var(--muted);transition:transform .2s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/20px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/20px no-repeat}
+.panel.dobra > .sec-head > h2{flex:1}
+.panel.dobra.fechada > .set-head > h2::after,.panel.dobra.fechada > .sec-head::after{transform:rotate(-90deg)}
+/* Fechado, todo cartão com título tem a mesma altura nos 8 apps, 78 px por dentro, com o título no meio */
+.panel.dobra.fechada{padding-top:0!important;padding-bottom:0!important}
+.panel.dobra.fechada > .set-head,.panel.dobra.fechada > .sec-head{box-sizing:border-box;min-height:78px;margin-top:0!important;margin-bottom:0!important;padding-top:8px!important;padding-bottom:8px!important}
+.panel.dobra.fechada > .set-head{justify-content:center}
+.panel.dobra.fechada > .sec-head{align-items:center}
+.panel.dobra.fechada > :not(.set-head):not(.sec-head),.panel.dobra.fechada > .set-head > :not(h2){display:none!important}
+/* O título do cartão começa no respiro do cartão (18 px), sem os 12 px a mais em cima; fechado, nada embaixo dele */
+.panel > .set-head{padding:0} /* E nada a mais embaixo: 18 px até o conteúdo, como nos outros cartões (eram 30) */
+/* O respiro do cartão é igual em cima e embaixo; a última parte não põe o dela */
+.panel > .sub-op:last-child,.panel > .opts:last-child > li:last-child{padding-bottom:0}
+.panel > p.hint:empty{margin-top:-18px}
+#dealsInat:empty,#ticketsInat:empty,#wishComprados:empty,#ofertasMeta:empty{display:none}
+.rep-grp > .rep-lista{margin:-10px 0}
+.panel > .ml-como[open]:last-child{margin-bottom:0}
+/* Faixa colorida de cota e cartão Cotas das integrações nos Gráficos (no padrão do CorrerIA) */
+.api-cota{--c:var(--ok);display:grid;gap:8px;margin:0;padding:11px 13px;border-radius:12px;background:color-mix(in srgb,var(--c) 11%,var(--bg));border:1px solid color-mix(in srgb,var(--c) 32%,var(--line))}
+.api-cota.aviso{--c:var(--warn)}
+.api-cota.erro{--c:var(--deal)}
+.api-cota-top{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font-size:14px}
+.api-cota-k{font-size:13px;font-weight:600;color:var(--c)}
+.api-cota-v{font:700 17px/1.15 var(--font-display);color:var(--ink);font-variant-numeric:tabular-nums}
+.api-cota-r{margin-left:auto;font-size:13px;font-weight:600;color:var(--c);font-variant-numeric:tabular-nums}
+.api-cota-bar{height:7px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.api-cota-bar i{display:block;height:100%;border-radius:999px;background:var(--c);min-width:0;transition:width .2s}
+.api-sub{margin:0}
+.api-sub-tit{margin:0 0 8px;font-size:14px;font-weight:500;line-height:1.3;color:var(--muted)}
+.vis-bar{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:12px}
+.vis-bar li{display:grid;gap:4px;min-width:0}
+.vis-b-l{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-width:0}
+.vis-b-l > span{overflow-wrap:anywhere;font-weight:500}
+.vis-b-l b{flex:none;font:700 16px/1.1 var(--font-display);font-variant-numeric:tabular-nums}
+.vis-bar small{color:var(--muted);font-size:13.5px}
+.vis-b-t{position:relative;display:block;height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}
+.vis-b-t i{display:block;height:100%;border-radius:5px;background:var(--accent)}
+.vis-bar li.atrasado .vis-b-l b{color:var(--deal)}
+.vis-bar li.atrasado .vis-b-t i{background:var(--deal)}
+.panel.dobra.fechada > .set-head{padding-bottom:0}
+/* Paradas, O que comprar, Pets, Dias de mercado… */
+.group > h3{display:flex;align-items:center;margin:0;font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
+.group > h3 label{color:inherit;font:inherit}
+/* o Salvar do CEP na largura do cartão no celular; no computador, 250 px */
+#ondeMsg:empty,#entregaMsg:empty{display:none}
+.b-ic{width:18px;height:18px;flex:none;margin-right:6px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lbl-t{display:flex;align-items:center}
+.row-form:not(:has(.field)):not(#mp-dados .row-form):not(.jn-acoes) > :is(.btn, .ghost.big){padding-left:12px;padding-right:12px} /* Salvar e testar e Testar lado a lado no celular de 390 px, com o ícone */
+/* No computador (o mouse), toda rolagem fina, sem as setas, a barra na cor do texto bem clara e o fundo transparente; no celular, a do aparelho.
+   Nada de scrollbar-width fora do @supports: no Chrome, ele passa por cima destas e as setas voltam. O que rola sem barra de propósito (as listas,
+   as abas do Mais) continua sem ela. */
+@media (hover:hover) and (pointer:fine){
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}
+*::-webkit-scrollbar-thumb{background:color-mix(in srgb,currentColor 22%,transparent);border:3px solid transparent;border-radius:99px;background-clip:padding-box}
+*::-webkit-scrollbar-button{display:none}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 25%,transparent) transparent}}
+}
+/* O contorno só com o teclado (o data-foco="teclado" que o teclas.js põe no <html>), na cor do app, 2 px, com os cantos do próprio elemento; nas
+   linhas de lista, por dentro; com o mouse e o dedo, e no foco que o app põe de volta depois de desenhar a tela, nada (o campo de texto fica com a
+   borda dele) */
+.menu-row:focus-visible,.side-link:focus-visible,.side-item:focus-visible,.row:focus-visible,.hist-row:focus-visible,.item:focus-visible,.deal:focus-visible{outline-offset:-2px}
+html:not([data-foco="teclado"]) :focus-visible,html:not([data-foco="teclado"]) :has(> input:focus-visible){outline:none!important}
+/* Entre dois blocos de uma tela, 18 px (o gap da .view); a linha sem cartão (a do Abrir tudo sozinha, a da contagem com o Selecionar) com 8 px em
+   cima e embaixo. */
+.view > .busca-linha,.view > .busca-rapida,.view > .busca-nada{margin-bottom:0}
+.view > .dobrar-linha{margin:-10px 0}
+/* O Abrir tudo dos Gráficos e a contagem com o Selecionar da Reposição */
+.mais-painel > .dobrar-linha,.mais-painel > .lista-barra{margin:-10px 0}
+#listaAlto.alto-lista{margin-bottom:0}
+.lista-barra{margin:-6px 0}
+.wish-grid > .wish-grp:not(:first-child){margin-top:6px}
+/* Embaixo do título, a linha de 6 px, com os cantos redondos, no cinza dos campos, na largura toda */
+header.cab::after{content:"";display:block;grid-column:1/-1;height:6px;margin-top:14px;border-radius:3px;background:var(--line)}
+html{accent-color:var(--accent)}
+:is(input,select,textarea):focus-visible{scroll-margin-top:20px}
+h1,h2,h3,.dlg-h h2{text-wrap:balance}
+p,.lead,.help,.hint{text-wrap:pretty}
+:is(.badge,.cnt){text-box:trim-both cap alphabetic}
+@supports (container-type:scroll-state){.abas-wrap{container-type:scroll-state;container-name:sticky-bar}@container sticky-bar scroll-state(stuck:top){.mais-abas,.abas{box-shadow:0 6px 18px color-mix(in srgb,#000 18%,transparent)}}}
+@media (prefers-reduced-motion:no-preference){:root{interpolate-size:allow-keywords}#toast{transition:opacity .16s ease-out,translate .16s ease-out}@starting-style{#toast{opacity:0;translate:0 8px}}}
+.sr-only{position:absolute !important;width:1px !important;height:1px !important;margin:-1px !important;overflow:hidden !important;clip-path:inset(50%) !important;white-space:nowrap !important;border:0 !important}
+.skeleton[aria-busy="true"]{--skeleton-tone:color-mix(in oklab,var(--surface) 86%,var(--ink));--skeleton-highlight:color-mix(in oklab,var(--surface) 74%,var(--ink))}
+.skeleton[aria-busy="true"] .skel-bar {border-radius:10px;background:linear-gradient(90deg,var(--skeleton-tone) 25%,var(--skeleton-highlight) 50%,var(--skeleton-tone) 75%);background-size:200% 100%;animation:skel-shimmer 1.4s ease-in-out infinite}
+.skeleton[aria-busy="true"] .skel-bar{height:14px;margin:10px 0}
+@keyframes skel-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skeleton[aria-busy="true"] .skel-bar {animation:none;background:var(--skeleton-tone)}}
+@media (forced-colors:active){:focus-visible{outline:2px solid Highlight !important;outline-offset:2px}.btn, .card, .chip, dialog {border:1px solid ButtonBorder}.tab.on,.chip.on,.btn.pri{border:2px solid Highlight}.skeleton[aria-busy="true"]{--skeleton-tone:GrayText;--skeleton-highlight:GrayText}.skeleton[aria-busy="true"] .skel-bar {forced-color-adjust:none}}
+::highlight(busca-rapida){background-color:color-mix(in srgb,var(--accent) 28%,var(--surface));color:var(--ink);text-decoration:underline 2px var(--accent-text);text-underline-offset:2px}
+input[type="checkbox"][switch]{accent-color:var(--accent)}
+input[type="checkbox"][switch]:focus-visible{outline:3px solid var(--accent-text);outline-offset:3px}
+.g-svg,.chart-box svg{content-visibility:auto;contain-intrinsic-size:auto none auto 200px}
+[data-offscreen="true"],[data-offscreen="true"] *{animation-play-state:paused !important}
+/* Mais › Gráficos e Mais › Relatório. O PADROES.md: os Relatórios (o cartão do app, os números, os gráficos e a marca da CorrerIA Code), O relatório
+   é uma tela do app, Mostrar itens e Trocar o filtro não pisca (o de antes fica à vista, apagado depois de 150 ms) */
+.g-bloco .sec-head{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}  /* No Relatório também, o Atenção ao lado do título (caía sozinho para baixo) */
+.g-sinal{flex:none;margin-left:auto;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.g-sinal.s-ruim{color:var(--deal);background:var(--deal-soft)}
+.g-sinal.s-bom{color:var(--accent-text);background:var(--accent-soft)}
+.g-frase{margin:0 0 10px;display:flex;gap:8px;align-items:baseline;font-size:15px;line-height:1.4}
+.g-frase::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none;transform:translateY(-1px)}
+.g-frase.s-ruim::before{background:var(--deal)}
+.g-frase.s-bom::before{background:var(--accent)}
+.g-desenho svg.graf{width:100%;height:auto;display:block;font-family:inherit;overflow:visible}  /* O servidor desenha nesta largura (o largGr), com a letra de 12 px */
+.g-vazio{margin:0;color:var(--muted);font-size:14px}
+.g-leg{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+.g-leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--accent)}
+.g-leg i.c-traco{background:var(--accent-text)} /* a linha fina do gráfico: a cor da letra */
+.g-leg i.c-ruim{background:var(--deal)}
+.g-leg i.c-mut{background:var(--muted)}
+.g-leg i.c-txt{background:var(--ink)}
+.g-leg i.c-l0{background:#3B8FD9}
+.g-leg i.c-l1,.g-leg i.c-etanol{background:#E8892B}
+.g-leg i.c-l2{background:#8E6FD8}
+.g-leg i.c-outras{background:#9AA5B1}
+.g-nota{margin:0}  /* Dentro do cartão, só o vão dele (14 px); antes, 30 px entre a frase e a nota */
+.g-nums{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+/* Cada número com o ícone do assunto, no quadro das Ofertas (o .fact) */
+.g-num{flex:1 1 150px;align-content:start}  /* o que sobra numa linha cresce: nenhum buraco */
+@media (min-width:1000px) and (max-width:1199px){.g-num{flex-basis:30%}}  /* no notebook estreito, 3 e 2 */
+.g-num.s-ruim .v{color:var(--deal)}
+.g-num.s-bom .v{color:var(--accent-text)}
+.g-num.s-ruim .fact-ic{background:var(--deal-soft);color:var(--deal)}
+#grCorpo.lendo,#relCorpo.lendo{opacity:.55;transition:opacity .2s ease .15s}
+/* Mais › Gráficos › Ordem dos cartões. A linha do fim da tela, como a do Agora do ResolvIA (o .now-order); a janela com o ícone, o nome, a alça e a
+   chave de cada cartão (o desligado, com o nome apagado) e, no pé (preso, como o Salvar), o Voltar à ordem de sempre, de contorno e na largura toda
+   (apagado na ordem de sempre) */
+#grCorpo{display:flex;flex-direction:column;gap:18px}
+.ordem-fim{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:0;padding:10px 4px 14px;border:0;background:none;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ordem-fim svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ordem-vazio{margin:6px 6px 0;text-align:center;font-size:14px}
+.jn-corpo > .ord-nota{margin-bottom:10px}
+.ord-lista{list-style:none;margin:0;padding:0}
+.ord-linha{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.ord-linha:first-child{border-top:0}
+.ord-nome{flex:1;min-width:0;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.ord-linha.ord-off .ord-nome{color:var(--muted)}  /* não o .off: é o selo do desconto */
+.grip{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:0;background:none;color:var(--muted);cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.grip:active{cursor:grabbing}
+.grip svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ord-linha.arrastando{position:relative;z-index:5;background:var(--surface);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.ord-linha.abrindo{transition:transform .16s ease}
+.ghost.big.ord-voltar{width:100%}
+.ghost.big.ord-voltar:disabled{opacity:.45;cursor:default;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.ord-linha.abrindo{transition:none}}
+@media (prefers-reduced-motion:reduce){#grCorpo.lendo,#relCorpo.lendo{transition:none}}
+/* O Mostrar itens no Filtros, que fecha pelo título, e, embaixo do cartão, o Baixar PDF: a largura toda no celular, 280 px à direita no computador */
+.rel-topo{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin:0}
+.rel-topo > .alto-lista{margin:0}
+.rel-topo > .btn{min-width:0;margin:0}
+:is(.rel-topo,#filters) .rel-itens{min-width:0;margin:0;width:100%;justify-content:space-between;gap:10px;padding:0 12px 0 14px;cursor:pointer}
+@media (min-width:1000px){.rel-topo > .btn{justify-self:end;width:280px} .rel-topo .rel-itens{width:280px}}
+.rel-itens > .rel-itens-l{display:inline-flex;align-items:center;gap:8px;min-width:0;text-align:left}
+/* Um vão só entre os blocos, 18 px, como nos Gráficos (antes, os cartões dos gráficos ficavam colados) */
+#relCorpo{display:flex;flex-direction:column;gap:18px}
+#relCorpo > .rel-cab,#relCorpo > .g-nums{margin:0}
+#relCorpo > .rel-marca{margin:0}
+/* No computador, os gráficos em linhas de dois, como os cartões das Configurações: os dois de uma linha com a altura do maior, um fechado só com o
+   título e o que sobra sozinho na largura toda */
+@media (min-width:1000px){
+  #grCorpo,#relCorpo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  #grCorpo > :not(.g-bloco),#relCorpo > :not(.g-bloco),.g-bloco.so{grid-column:1 / -1}
+  #grCorpo > .fechada{align-self:start}
+}
+.rel-itens{gap:12px}
+.rel-cab{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:var(--r-card);padding:14px 16px;margin:0 0 14px;background:var(--surface)}
+.rel-ic svg{width:48px;height:48px;color:var(--ink);display:block}
+.rel-app{margin:0;font-weight:700;font-size:15px}
+.rel-app>span{color:var(--accent-text)}
+.rel-app small{font-weight:400;color:var(--muted);font-size:13px}
+.rel-tit{margin:2px 0;font-size:23px}
+.rel-meta{margin:0;color:var(--muted);font-size:13px}
+.rel-lista{list-style:none;margin:0;padding:0}
+.rel-lista li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;align-items:baseline}
+.rel-lista li:first-child{border-top:0}
+.rel-lista .m{color:var(--muted)}
+.rel-marca{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;margin:18px 0 6px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
+.rel-marca b span{color:var(--accent-text)}
+.rel-marca small{color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+.rel-raio svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linejoin:round;display:block}
+/* 40 px para o dedo (o tests/regua.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
+@media (max-width: 999.98px), (pointer: coarse) {
+  :where(.brand.marca, .dobrar-tudo, input.switch, .ml-como > summary, .uso-ult > summary, .uso-onde > summary, .ronda-ult > summary) { position: relative; }
+  :where(.brand.marca, .dobrar-tudo, input.switch, .ml-como > summary, .uso-ult > summary, .uso-onde > summary, .ronda-ult > summary)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
+  :where(.panel > .sec-head[role="button"], .set-head > h2[role="button"]) { position: relative; z-index: 0; } /* têm botões dentro: a área fica atrás deles */
+  :where(.panel > .sec-head[role="button"], .set-head > h2[role="button"])::before { content: ""; position: absolute; inset: -1px 0; z-index: -1; }
+  :where(.ml-como > summary) { z-index: 1; }
+}

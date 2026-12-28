@@ -1,0 +1,63 @@
+# GerencIA: a estrutura
+
+O que há em cada arquivo. O mapa com as funções de cada um é o `python3 tools/code_map.py gerencia`, na raiz (`python3 tools/code_map.py`). Os caminhos são a partir de `apps/gerencia/`. Entre parênteses, a versão em que a regra nasceu.
+
+- `config.yaml`: versão e opções do app
+- `CHANGELOG.md`: o que mudou em cada versão (o HA mostra ao atualizar)
+- `DOCS.md`: manual do usuário (aba Documentação no HA)
+- `app/server.py`: servidor HTTP (Python, só biblioteca padrão): rotas /api/*, dados, versões, IA, sensores
+- `app/banco.py`: 1.228.0: o banco SQLite: os documentos, as tabelas e as visões, a primeira abertura (os arquivos de antes), a cópia do dia; igual nos apps em Python, com o teste dele (tests/test_banco_modulo.py)
+- `app/calc.py`: cálculos (taxas, valor de hoje, totais, caixa, cartão e fatura); espelho do app.js
+- `app/integracao.py`: conexão com o CronologIA (contas a pagar, pagar, desfazer, nova)
+- `app/novidades.py`: 1.199.0: as Novidades da versão, no Sobre: lê o CHANGELOG.md; igual nos apps em Python (em `shared/python`)
+- `app/bens.py`: bens do InventarIA, depreciados por categoria
+- `app/voz.py`: Falar: fala para texto do Home Assistant (WebSocket feito à mão)
+- `app/assinaturas.py`: dicas de economia com preços conferidos na página oficial
+- `app/oportunidades.py`: oportunidades de investimento: as taxas do Tesouro Direto (tabela Investir do site; reserva: dados abertos do Tesouro Transparente), as ofertas dos bancos cadastrados lidas pela IA (a página pronta pelo nome do banco, PAGINAS_BANCOS, ou a Página de ofertas do banco, `ofertas`; o trecho conferido, só com FGC), o que avisar e os textos; a conta (equivalente, passa_alvo, comparar_meus) fica no calc.py, igual à do app.js
+- `app/beneficios.py`: benefícios lidos pela IA (print, foto, PDF, texto ou a página oficial): o pedido, o trecho conferido e o número no trecho; a conta do período fica no calc.py (ciclo_beneficio)
+- `app/milhas.py`: milhas lidas pela IA (print ou foto da conta: saldo, nível, qualificáveis, o que vence; a página oficial: vantagens do nível, o próximo nível, a tabela de troca e como trocar, só com o trecho conferido); a conta do saldo de hoje e do que falta fica no calc.py (milhas_de, metas_milhas), igual à do app.js
+- `app/promocoes.py`: assinaturas em promoção: o catálogo (vídeo, música e jogos, com a página oficial e onde funcionam), os aparelhos da casa pelos itens do InventarIA, o pedido à IA e o que vale (o trecho na página, por tempo limitado e mais barato que o de sempre); o resto (ler uma vez por dia, a IA só na página que mudou, avisos) no server.py, com o cache em /data/promocoes.json
+- `app/cotacoes.py`: cotações da B3 pela brapi (ações, fundos imobiliários, ETFs e BDRs): o preço pelo código, com a chave da casa
+- `app/internet.py`: 1.192.0: a saída para a internet dos endereços que a pessoa ou a IA escreve (só http e https, o nome vira IP público antes de abrir, também nos redirecionamentos); nada da rede de casa
+- `app/chat.py`: Conversar com a IA: resumo dos dados para a IA, ações propostas (lançar, pagar, saldo) e a conversa guardada
+- `app/ferramentas.py`: as ferramentas do CorrerIA (WhatsApp, Claude e Gemini): ler e gravar com as regras da tela, sem a IA daqui
+- `app/central_ia.py`: 1.169.0: o Claude, o Gemini e o ChatGPT do CorrerIA nas caixas das IAs (o share/correria/central.json, o pedido, os anexos em base64, os erros; 1.173.0, o pesquisar e o precos_de); feito para ser igual nos apps em Python (em `shared/python`)
+- `app/pdfsenha.py`: abre PDF com senha (RC4 e AES de 128 e 256 bits, só biblioteca padrão) para a leitura por IA; as senhas ficam em /data/senhas_pdf.json (fora das exportações e dos backups da pasta share)
+- `app/extrato.py`: 1.200.0: o extrato do banco (OFX e CSV), sem IA: o `ler` e o `para_conferir`, que devolve as linhas da conferência do Ler com IA com o `id_banco` a mais; a rota POST /api/extrato
+- `app/emails.py`: faturas por e-mail: escuta o evento imap_content do Home Assistant (WebSocket aberto, reconecta sozinho), acha o PDF anexado e decide se é fatura; o resto (imap.fetch_part, senhas, IA) no server.py
+- `app/caixa_email.py`: 1.229.0: as faturas sem o Home Assistant: a caixa de entrada aberta por IMAP (só TLS, só leitura: EXAMINE e BODY.PEEK), de 5 em 5 minutos; as contas em /data/caixa_email.json (600). O `evento` sai no formato do imap_content, e o resto do caminho é o mesmo (`email_chegou`). A senha nunca vai para a tela, o registro ou um erro; recusada, não se tenta de novo
+- `app/pdf.py`: PDF feito à mão (Helvetica, A4 em pé ou deitada, fotos JPG) para o Baixar PDF dos relatórios; o mesmo do CorrerIA e do InventarIA (em `shared/python`)
+- `app/avisos.py`: avisos no celular: as pessoas da casa e os celulares delas (mesma regra do phones.js do ResolvIA), o envio
+- `app/vencimentos.py`: 1.201.0: os avisos no celular da conta e do investimento que vencem: os ajustes, o que avisar e o texto
+- `app/brasilapi.py`: 1.165.0: feriados nacionais e a lista oficial dos bancos da BrasilAPI, guardados em /data (sem internet, a conta e os comuns)
+- `app/cambio.py`: 1.100.0: a PTAX do Banco Central (dólar, euro, libra) para lançar em outra moeda (uma estimativa)
+- `app/energia.py`: 1.101.0: a Conta de luz pelo consumo de um medidor do Home Assistant (o gasto e a projeção do mês)
+- `app/aneel.py`: 1.210.0: a luz por horário compensa? Os preços, a bandeira do mês e a lista de distribuidoras dos dados abertos da ANEEL (guardados em `/data/aneel.json`), `comparar` e `HORAS` (a hora mais cara de cada uma, copiada do painel da ANEEL em 26/12/2026: conferir de ano em ano). A escolha e a conta ficam no `hora` do energia.json
+- `app/boleto.py`: 1.204.0: o código do boleto e do Pix da conta (`ler`, `conferir`); a mesma conta do `lerCodigo` e do `avisoCodigo` do app.js
+- `app/pluggy.py`: 1.211.0: o extrato pelo Open Finance: o cliente da Pluggy (só leitura), `linha` (o sinal, o dia, a parcela), `novos` (o que trocou de número não volta) e `Bancos` (o `/data/bancos.json`, 600); quem põe na fila é o `extrato_chegou` do server.py
+- `app/compras.py`: 1.205.0: a compra do cartão pelo aviso do banco (`ler`, `do_sensor`, `celulares`); quem escuta é a `ESCUTA_COMPRAS` do server.py (a `emails.Escuta` com outro pedido)
+- `app/imposto.py`: 1.206.0: os gastos que abatem no Imposto de renda (`tipo`, `ler_doc`, `ir_de`, `resumo`); a mesma conta do `tipoIR`, do `lerDoc` e do `irDe` do app.js. `LIMITE` e `ANO_REGRA`: conferir na Receita todo ano
+- `app/contasano.py`: 1.207.0: quanto guardar por mês para as contas do ano (`proxima`, `entradas`, `resumo`); a mesma conta do `proximaConta` e do `contasDoAno` do app.js. Os ajustes: `ano_inv` (o investimento) e `ano_conta` (o 13º)
+- `app/acerto.py`: 1.208.0: quem pagou e quem deve (`racha_de`, `parte`, `abertos`, `acertos`; a mesma conta do `rachaDe`, `parteRacha` e `acertos` do app.js), a chave e o código do Pix (`chave_pix`, `cobrar`). Ajustes: `dividir` (desligado) e `pix` ({nome: chave}, que nunca vai para a IA nem para o CorrerIA)
+- `app/qr.py`: 1.208.0: o desenho do QR Code, igual ao do InventarIA
+- `app/gratis.py`: 1.212.0: o fixo em teste grátis (`gratis`: {link}); a primeira vez dele é o dia em que acaba. `abertos` (as contas do `gratisAbertos` do app.js), para o Agora, os avisos no celular e os outros apps
+- `app/reserva.py`: 1.213.0: a Reserva do Invest: `gasto_do_mes` (o mês do meio dos últimos 6, mais a parte do que vence de vez em quando) e `resumo` (as contas do `reservaDaCasa` do app.js); a meta em `ajustes.reserva_meta`
+- `app/ano.py`: 1.215.0: O ano da casa: os lançamentos, os meses e, com `dinheiro`, os valores de um ano (a ferramenta `indicadores` com o `ano`)
+- `app/financia.py`: 1.219.0: `financiamentos` nos dados (a casa, o carro, o empréstimo): `parcelas` (Price ou SAC, com as antecipações e o acerto pelo banco), `resumo`, `simular` e `falta_total` (o que sai do patrimônio); as mesmas contas do `parcelasFin`, `resumoFin`, `simularFin` e `faltaFin` do app.js: mudou num, muda no outro. Só com `ajustes.financia`
+- `app/reembolso.py`: 1.220.0: o `reembolso` no próprio lançamento ({a, nome, espera, prazo, pedido, entrada, ok, voltou, desistiu}; no fixo, com `desde`; `None` num mês dele = não pede): `itens`, `entradas` (as que podem ser), `estado_escrito`, `avisos` e `voltas` (o que sai do imposto); as mesmas contas do `reembolsos`, `entradasReemb`, `estadoReemb` e `avisosReembolso` do app.js: mudou num, muda no outro. O `limpar` reabre quando a entrada some. Só com `ajustes.reembolsos`
+- `app/separada.py`: 1.223.0: a compra separada por categoria (a nota do InventarIA): `nova` (as partes no `POST /api/integracao/nova`, todas ou nenhuma), `repartir` (as parcelas em centavos) e `tirar`. Cada parte é um lançamento com a mesma `compra`; no banco ela é uma linha só: quem compara com o banco ou procura repetido passa antes pelo `calc.juntar_compra` (`juntarCompra` no app.js), e quem muda o dia, a conta ou o pago, depois pelo `igualar_compra`
+- `app/avista.py`: 1.214.0: À vista ou parcelado?: `comparar` (as contas do `comparaCompra` do app.js), com o `calc.renda_reserva` e o `calc.fim_do_mes`; nada fica gravado
+- `app/cofrinho.py`: 1.209.0: `cofrinhos` nos dados, o dinheiro de cada criança (`saldo`, `resumo`, `receber`; as contas do `saldoCofre` e do `faltaCofre` do app.js); não entra no Caixa nem no patrimônio. A mesada vem do CronologIA em `POST /api/integracao/cofrinho`, com o `ref` do período (de novo, não soma), e a lista vai no `/api/integracao/contas` (`cofrinhos`)
+- `app/memoria_ia.py`: a Memória da IA da casa (share/familia/memoria_ia.json), igual em todos os apps
+- `app/manual.py`: 1.224.0: «Como faço para…?»: os trechos do DOCS.md que respondem e os caminhos da tela, igual nos apps em Python
+- `app/seguranca.py`: os cabeçalhos de segurança e a CSP das respostas, iguais nos apps em Python
+- `web/`: a tela (JavaScript puro e CSS), em partes por assunto: `core` (estado, desenhar, cliques), `api`, `helpers`, `components`, `screens` (uma tela por arquivo) e `styles`; o `web/order.json` diz a ordem, e o que é igual em mais de um app vem de `shared/web/parts` (a cópia em `web/shared` não se edita)
+- `app/www/`: a tela: index.html, app.js e styles.css (montados com as partes), fontes
+- `app/www/selectsheet.js`: as caixas de seleção no visual do app: arquivo igual em todos os apps (no ResolvIA e no CronologIA, frontend/src/selectsheet.js); muda-se em `shared/web`
+- `app/www/*.js`: os outros componentes da família (abanova, dobrartudo, semcorte, teclas, textareas), iguais em todos os apps (em `shared/web`)
+- `tools/montar_previa.py`: gera preview/gerencia-previa.html (o app num arquivo só, com dados de exemplo)
+- `tools/versao.py`: sobe a versão nos três lugares de uma vez (patch, minor ou a versão inteira)
+- `tools/cobertura.py`: roda os testes e mostra a cobertura do servidor e do app.js (--faltando arquivo: as linhas)
+- `tools/capturas_docs.py`: refaz as capturas do README (docs/*.png) a partir da prévia
+- `tests/`: testes (ver tests/README.md): tests/run.sh (servidor e tela), tests/e2e/run.sh (visuais)
+- `docs/`: capturas de tela do README

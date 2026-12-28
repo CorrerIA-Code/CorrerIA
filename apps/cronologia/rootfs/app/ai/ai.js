@@ -1,0 +1,380 @@
+// Finds events (appointments, meetings, birthdays…) in a pasted message or in photos of an invitation, a poster or an appointment card. Like the
+// other apps (InventarIA, GerencIA, EconomIA), it only uses the AI configured in Home Assistant (ai_task.generate_data) and keeps no API key: the
+// person picks which AI in Mais › Configurações › Integrações › Leitura por IA. Or the Claude, the Gemini or the ChatGPT of the CorrerIA (the keys
+// stay there; shared/correria.js), in the same selects.
+import { CHAT_STRUCTURE, cleanChat, chatInstructions, parseChatActions, replyOf } from "./chat.js";
+import { MIMES } from "../shared/anexos.js";
+import { AiBase, coded, comLembrancas, SO_MATERIAL, soMaterial } from "../shared/ai-base.js";
+import { ehCentral, centralSaiu } from "../shared/correria.js";
+import { cleanMedCtx, medInfoInstructions, cleanMedInfo } from "./medinfo.js";
+import { conhecida, paraLer } from "../services/vacinas-regras.js";
+
+export { comLembrancas, SO_MATERIAL, soMaterial };
+
+// O task_name que vai ao Home Assistant e ao CorrerIA é «CronologIA: » e o nome do tipo no Uso da IA, o mesmo do frontend/src/helpers/uso-nomes.js
+// (o teste confere). O CorrerIA agrupa o custo por ele e corta depois de 40 letras.
+export const TAREFAS = {
+  mensagem: "Ler mensagem colada",
+  fotos: "Ler fotos e PDF",
+  anexo: "Ler anexo de conta, remédio ou manutenção",
+  arquivo: "Ler arquivo pelo CorrerIA",
+  caderneta: "Ler caderneta de vacinas",
+  sugestao: "Informações médicas",
+  voz: "Passar a fala para texto",
+  conversa: "Conversa por chat",
+};
+export const tarefa = (kind) => `CronologIA: ${TAREFAS[kind] || TAREFAS.mensagem}`;
+
+const MAX_EVENTS = 50;
+const WEEKDAYS = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+const REPEATS = ["daily", "weekly", "monthly", "yearly"];
+
+const pad = (n) => String(n).padStart(2, "0");
+
+export function instructions({ text, images, now = new Date(), tz = "" }) {
+  const source = images ? (images > 1 ? "estas fotos" : "esta foto") : "a mensagem abaixo";
+  const today = `${WEEKDAYS[now.getDay()]}, ${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}, ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  return [
+    `Leia ${source} (convite, cartaz, cartão de consulta, print de conversa, e-mail ou anotação) e encontre os compromissos com data para colocar numa agenda: consulta, reunião, aula, aniversário, viagem, prazo, show…`,
+    `Hoje é ${today}${tz ? ` (fuso ${tz})` : ""}. Use isso para entender "amanhã", "quinta", "dia 5", "semana que vem". Se o ano não estiver escrito, use a próxima ocorrência a partir de hoje.`,
+    "Para cada evento, devolva:",
+    '- "title": nome curto em português do Brasil (ex.: "Dentista", "Reunião com o João", "Aniversário da Ana").',
+    '- "date": data de início, AAAA-MM-DD.',
+    '- "start": horário de início HH:MM (24 h), ou "" se for o dia todo ou não tiver horário.',
+    '- "end": horário de fim HH:MM, ou "" se não estiver escrito.',
+    '- "end_date": data de fim AAAA-MM-DD só se durar mais de um dia; senão "".',
+    '- "location": local ou endereço, ou "".',
+    '- "notes": detalhes úteis (o que levar, telefone, link), curto, ou "".',
+    '- "repeat": "daily", "weekly", "monthly" ou "yearly" se estiver escrito que se repete; senão "".',
+    "Regras: não invente nada; ignore o que não tiver data. Junte informações do mesmo evento num item só.",
+    'Responda somente com JSON válido, sem markdown e sem texto antes ou depois, neste formato:',
+    '{"events":[{"title":"","date":"","start":"","end":"","end_date":"","location":"","notes":"","repeat":""}]}',
+    text ? `\nMensagem:\n"""\n${text.slice(0, 20000)}\n"""` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** Pulls the JSON out of the AI answer (it may come with ``` fences or text around it). */
+export function extractJson(raw) {
+  if (raw && typeof raw === "object") return raw;
+  if (typeof raw !== "string") return null;
+  const s = raw.replace(/```(?:json)?/gi, "").trim();
+  try {
+    return JSON.parse(s);
+  } catch {
+    /* look for the outermost {...} or [...] */
+  }
+  const pairs = [["{", "}"], ["[", "]"]];
+  // Whichever starts first is the outer one.
+  if (s.indexOf("[") >= 0 && (s.indexOf("{") < 0 || s.indexOf("[") < s.indexOf("{"))) pairs.reverse();
+  for (const [open, close] of pairs) {
+    const a = s.indexOf(open);
+    const b = s.lastIndexOf(close);
+    if (a >= 0 && b > a) {
+      try {
+        return JSON.parse(s.slice(a, b + 1));
+      } catch {
+        /* next */
+      }
+    }
+  }
+  return null;
+}
+
+const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const TIME_RE = /^([01]?\d|2[0-3])[:h]([0-5]\d)$/;
+const normDate = (v) => {
+  const m = DATE_RE.exec(String(v || "").trim());
+  if (!m) return "";
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return d.getMonth() === +m[2] - 1 ? `${m[1]}-${m[2]}-${m[3]}` : "";
+};
+const normTime = (v) => {
+  const m = TIME_RE.exec(String(v || "").trim());
+  return m ? `${pad(+m[1])}:${m[2]}` : "";
+};
+const str = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+export function cleanEvents(raw) {
+  const parsed = extractJson(raw);
+  const list = Array.isArray(parsed) ? parsed : parsed && Array.isArray(parsed.events) ? parsed.events : [];
+  const out = [];
+  for (const e of list) {
+    if (!e || typeof e !== "object") continue;
+    const title = str(e.title || e.summary || e.name, 200);
+    const date = normDate(e.date || e.start_date);
+    if (!title || !date) continue;
+    const endDate = normDate(e.end_date);
+    out.push({
+      title,
+      date,
+      start: normTime(e.start || e.start_time),
+      end: normTime(e.end || e.end_time),
+      end_date: endDate && endDate > date ? endDate : "",
+      location: str(e.location, 300),
+      notes: str(e.notes || e.description, 2000),
+      repeat: REPEATS.includes(e.repeat) ? e.repeat : "",
+    });
+    if (out.length >= MAX_EVENTS) break;
+  }
+  return out;
+}
+
+/**
+ * O Novo › Tarefa, Remédio, Conta, Rotina e Manutenção também leem uma mensagem ou uma foto. A IA devolve um item só, com os campos da janela
+ * daquele tipo, e a tela preenche a janela.
+ */
+export const TIPOS = {
+  tarefa: {
+    nome: "uma tarefa (algo a fazer, com ou sem prazo)",
+    campos: [
+      '- "title": o que fazer, curto (ex.: "Levar o carro na revisão").',
+      '- "date": o prazo, AAAA-MM-DD, ou "" se não houver.',
+      '- "time": o horário do prazo HH:MM (24 h), ou "".',
+      '- "notes": detalhes úteis, curto, ou "".',
+    ],
+    modelo: '{"item":{"title":"","date":"","time":"","notes":""}}',
+  },
+  remedio: {
+    nome: "um remédio a tomar (receita, bula, caixa do remédio ou mensagem do médico)",
+    campos: [
+      '- "title": o nome do remédio com a concentração (ex.: "Amoxicilina 500 mg").',
+      '- "dose": quanto tomar de cada vez (ex.: "1 comprimido", "10 gotas"), ou "".',
+      '- "times": os horários HH:MM (24 h); "de 8 em 8 horas" vira ["06:00","14:00","22:00"], "2 vezes ao dia" vira ["08:00","20:00"]; [] se não estiver escrito.',
+      '- "date": quando começa, AAAA-MM-DD, ou "" (hoje).',
+      '- "days": por quantos dias tomar (ex.: 7), ou 0 se for de uso contínuo ou não estiver escrito.',
+      '- "valid_until": até quando a receita vale, AAAA-MM-DD, ou "" se não estiver escrito.',
+      '- "notes": como tomar (em jejum, depois do almoço), curto, ou "".',
+    ],
+    modelo: '{"item":{"title":"","dose":"","times":[],"date":"","days":0,"valid_until":"","notes":""}}',
+  },
+  conta: {
+    nome: "uma conta a pagar (boleto, fatura, cobrança ou mensagem de cobrança)",
+    campos: [
+      '- "title": de que é a conta, curto (ex.: "Conta de luz", "Internet").',
+      '- "value": o valor em reais, número com ponto (ex.: 123.45), ou 0 se não estiver escrito.',
+      '- "date": o vencimento, AAAA-MM-DD, ou "".',
+      '- "repeat": "monthly" se for mensal (luz, água, internet, aluguel), "yearly" se for anual, senão "".',
+      '- "notes": detalhes úteis (código, referência), curto, ou "".',
+    ],
+    modelo: '{"item":{"title":"","value":0,"date":"","repeat":"","notes":""}}',
+  },
+  rotina: {
+    nome: "uma rotina da casa (algo que se repete: regar as plantas, tirar o lixo)",
+    campos: [
+      '- "title": o que fazer, curto (ex.: "Regar as plantas").',
+      '- "time": o horário HH:MM (24 h), ou "" se for a qualquer hora.',
+      '- "period": "manha", "tarde" ou "noite" se estiver escrito a parte do dia e não o horário, senão "".',
+      '- "repeat": "daily" (todo dia), "weekly" (em dias da semana), "monthly" (todo mês) ou "" se não estiver escrito.',
+      '- "weekdays": com "weekly", os dias da semana, de 0 (domingo) a 6 (sábado); senão [].',
+      '- "date": quando começa, AAAA-MM-DD, ou "" (hoje).',
+      '- "notes": detalhes úteis, curto, ou "".',
+    ],
+    modelo: '{"item":{"title":"","time":"","period":"","repeat":"","weekdays":[],"date":"","notes":""}}',
+  },
+  manutencao: {
+    nome: "uma manutenção da casa (trocar o filtro, revisar o ar-condicionado, dedetizar)",
+    campos: [
+      '- "title": o que fazer, curto (ex.: "Trocar o filtro de água").',
+      '- "every_n" e "every_unit": de quanto em quanto tempo ("dias", "semanas", "meses" ou "anos"), ex.: 6 e "meses"; 0 e "" se não estiver escrito.',
+      '- "last": quando foi feita pela última vez, AAAA-MM-DD, ou "".',
+      '- "warranty_until": até quando vale a garantia, AAAA-MM-DD, ou "" se não estiver escrito.',
+      // 1.193.0 (os Anexos): o modelo da peça, nunca o número de série nem o IMEI
+      '- "notes": detalhes úteis (o modelo da peça, sem número de série nem IMEI; quem faz), curto, ou "".',
+    ],
+    modelo: '{"item":{"title":"","every_n":0,"every_unit":"","last":"","warranty_until":"","notes":""}}',
+  },
+  // A caderneta (Mais › Família › Vacinas): o id de cada dose é o do services/vacinas-regras.js
+  caderneta: {
+    nome: "as doses já aplicadas numa caderneta de vacinação (de uma pessoa ou de um pet)",
+    inicio: "Devolva todas as doses que têm a data da aplicação escrita ou carimbada:",
+    campos: [
+      `- "doses": as que estão nesta lista, com o "id" dela e a "data" AAAA-MM-DD: ${paraLer().map(([id, nome]) => `${id} = ${nome}`).join("; ")}.`,
+      '- Nomes antigos: "Tetravalente", "Pentavalente" ou "DTP/Hib" nas 3 primeiras doses são a Penta; "Sabin", "VOP" ou "Pólio" são a Poliomielite; "Tetraviral" conta como a 2ª dose da Tríplice viral e a 1ª da Varicela; "dTpa" ou "Dupla adulto" são a dt. A que se repete (dt, gripe, covid60, raiva) entra uma vez para cada data.',
+      '- "outras": as que não estão na lista, com "nome" e "data" (nos pets, V8, V10, V4, gripe canina…).',
+      "- A data marcada a lápis ou como próxima dose não é uma dose aplicada: deixe de fora. O que não der para ler com certeza, também.",
+      "- Não devolva o nome da pessoa, o número do cartão, o lote nem o nome de quem aplicou.",
+    ],
+    modelo: '{"item":{"doses":[{"id":"","data":""}],"outras":[{"nome":"","data":""}]}}',
+  },
+};
+
+export function itemInstructions({ tipo, text, images, now = new Date(), tz = "" }) {
+  const t = TIPOS[tipo];
+  const source = images ? (images > 1 ? "estas fotos" : "esta foto") : "a mensagem abaixo";
+  const today = `${WEEKDAYS[now.getDay()]}, ${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}, ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  return [
+    `Leia ${source} e encontre ${t.nome} para colocar no app.`,
+    `Hoje é ${today}${tz ? ` (fuso ${tz})` : ""}. Use isso para entender "amanhã", "quinta", "dia 5". Se o ano não estiver escrito, use a próxima ocorrência a partir de hoje.`,
+    t.inicio || "Devolva um item só, o principal, em português do Brasil:",
+    ...t.campos,
+    'Regras: não invente nada; o que não estiver escrito fica vazio. Sem nada assim, devolva {"item":null}.',
+    PRIVACIDADE,
+    "Responda somente com JSON válido, sem markdown e sem texto antes ou depois, neste formato:",
+    t.modelo,
+    text ? `\nMensagem:\n"""\n${text.slice(0, 20000)}\n"""` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+// O que a IA nunca devolve, e o que sai da resposta
+export const PRIVACIDADE =
+  "Nunca extraia nem devolva número de série, IMEI, telefone, CPF, número de cartão ou de conta bancária, nem a linha digitável inteira de um boleto (uma referência curta pode).";
+/** Tira da resposta o número de série ou IMEI dito como tal e as sequências de 8 dígitos ou mais (CPF, cartão, telefone, a linha do boleto). */
+const DATA_NUM = /^(\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})$/; // uma data fica
+export function semNumeros(s) {
+  return String(s || "")
+    .replace(/\b(?:n[úu]mero de s[ée]rie|n[º°o]\.?\s*de\s+s[ée]rie|s[ée]rie|serial|s\/n|sn|imei)\s*(?:n[ºo°.]*\s*)?[:#-]?\s*[A-Z0-9][A-Z0-9./-]{3,}/gi, "")
+    .replace(/[+(]?\d[\d\s.()/-]{6,}\d/g, (m) => (DATA_NUM.test(m.trim()) || (m.match(/\d/g) || []).length < 8 ? m : ""))
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+([,.;])/g, "$1")
+    .replace(/[\s,;:-]+$/, "")
+    .trim();
+}
+const PARTES = ["manha", "tarde", "noite"];
+const UNIDADES = ["dias", "semanas", "meses", "anos"];
+const inteiro = (v, max) => {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n > 0 ? Math.min(n, max) : 0;
+};
+
+/** {doses: [{id, data}], outras: [{nome, data}]} da caderneta lida; só as da lista e as datas que já passaram; null sem nenhuma. */
+function cleanCaderneta(e) {
+  const hoje = new Date();
+  const ate = `${hoje.getFullYear()}-${pad(hoje.getMonth() + 1)}-${pad(hoje.getDate())}`;
+  const lista = (l) => (Array.isArray(l) ? l : []).filter((x) => x && typeof x === "object").map((x) => ({ ...x, data: normDate(x.data) })).filter((x) => x.data && x.data <= ate);
+  const uma = (l, chave) => l.filter((x, i) => l.findIndex((y) => chave(y) === chave(x)) === i);
+  const doses = uma(lista(e.doses).filter((x) => conhecida(x.id)).map(({ id, data }) => ({ id, data })), (x) => `${x.id} ${x.data}`).slice(0, 120);
+  const outras = uma(lista(e.outras).map(({ nome, data }) => ({ nome: semNumeros(str(nome, 60)), data })).filter((x) => x.nome), (x) => `${x.nome} ${x.data}`).slice(0, 30);
+  return doses.length || outras.length ? { doses, outras } : null;
+}
+
+/** The item the AI read, only with the fields of that kind, each one checked; null without a title. */
+export function cleanItem(raw, tipo) {
+  const parsed = extractJson(raw);
+  let e = parsed && typeof parsed === "object" && !Array.isArray(parsed) && "item" in parsed ? parsed.item : parsed;
+  if (Array.isArray(e)) e = e[0];
+  if (!e || typeof e !== "object" || !TIPOS[tipo]) return null;
+  if (tipo === "caderneta") return cleanCaderneta(e);
+  const title = semNumeros(str(e.title || e.name, 200));
+  if (!title) return null;
+  const notes = semNumeros(str(e.notes || e.description, 2000));
+  if (tipo === "tarefa") return { title, date: normDate(e.date), time: normTime(e.time), notes };
+  if (tipo === "remedio") {
+    const times = [...new Set((Array.isArray(e.times) ? e.times : []).map(normTime).filter(Boolean))].sort().slice(0, 8);
+    return { title, dose: semNumeros(str(e.dose, 120)), times, date: normDate(e.date), days: inteiro(e.days, 365), valid_until: normDate(e.valid_until), notes };
+  }
+  if (tipo === "conta") {
+    const v = Number(String(e.value ?? "").replace(",", "."));
+    return { title, value: Number.isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0, date: normDate(e.date), repeat: ["monthly", "yearly"].includes(e.repeat) ? e.repeat : "", notes };
+  }
+  if (tipo === "rotina") {
+    const repeat = ["daily", "weekly", "monthly"].includes(e.repeat) ? e.repeat : "";
+    const weekdays = repeat === "weekly" ? [...new Set((Array.isArray(e.weekdays) ? e.weekdays : []).map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : [];
+    const time = normTime(e.time);
+    return { title, time, period: !time && PARTES.includes(e.period) ? e.period : "", repeat, weekdays, date: normDate(e.date), notes };
+  }
+  const n = inteiro(e.every_n, 999);
+  const unit = UNIDADES.includes(e.every_unit) ? e.every_unit : "";
+  return { title, every_n: n && unit ? n : 0, every_unit: n && unit ? unit : "", last: normDate(e.last), warranty_until: normDate(e.warranty_until), notes };
+}
+
+export class AI extends AiBase {
+  /** selectedSearch: a IA de pesquisar na internet (a bula dos remédios). */
+  constructor({ selectedSearch, ...mais }) {
+    // Resposta fora do formato que é código não aparece na Conversa
+    const semCodigo = (out) => replyOf(out).replace(/^\s*(?:[{[]|```)[\s\S]*$/, "");
+    super({ ...mais, app: { nome: "CronologIA", chave: "cronologia" }, tarefa, conversa: { CHAT_STRUCTURE, cleanChat, chatInstructions, parseChatActions, replyOf: semCodigo } });
+    this.selectedSearch = selectedSearch || (() => "");
+  }
+
+  _entidade({ central, pesquisar, ...e }) {
+    return { ...super._entidade(e), ...(central ? { central: true } : {}), ...(pesquisar ? { pesquisar: true } : {}) };
+  }
+  _statusBase() {
+    return { selected_search: this.selectedSearch(), agents: [] };
+  }
+  async _statusAntes(states) {
+    return { agents: await this.agents(states) };
+  }
+  async _statusDepois(out, text, ents) {
+    try {
+      const web = await this.resolveSearch(ents, out.agents);
+      if (web.id !== text.id) out.search = { id: web.id, name: web.name };
+    } catch (err) {
+      if (out.selected_search && !out.reason) out.reason = err.message;
+    }
+  }
+
+  /** Assistentes de conversa do Home Assistant (conversation.*, para "Para pesquisar na internet"). */
+  async agents(statesList) {
+    const states = statesList || (await this.ha.send({ type: "get_states" }, 15000));
+    return states
+      .filter((s) => s.entity_id.startsWith("conversation.") && s.entity_id !== "conversation.home_assistant")
+      .map((s) => ({
+        id: s.entity_id,
+        name: s.attributes.friendly_name || s.entity_id,
+        available: s.state !== "unavailable",
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+  }
+
+  /** IA Para pesquisar na internet (bula / informações médicas). Vazia: a de conversar. */
+  async resolveSearch(list, agentsList) {
+    const chosen = this.selectedSearch();
+    const sel = chosen || this.selected();
+    if (ehCentral(sel)) {
+      const c = this.centrais().find((x) => x.id === sel);
+      if (!c) throw coded("gone", centralSaiu(sel));
+      if (!c.pesquisar) {
+        if (chosen) throw coded("gone", centralSaiu(sel));
+        throw coded("no_web", `Para o ${c.name} pesquisar na internet, atualize o CorrerIA. Ou escolha a IA Para pesquisar na internet em Mais › Configurações › Integrações.`);
+      }
+      return c;
+    }
+    if (sel && sel.startsWith("conversation.")) {
+      const ags = agentsList || (await this.agents());
+      const a = ags.find((x) => x.id === sel);
+      if (!a) throw coded("gone", "A IA escolhida para pesquisar não está mais no Home Assistant. Escolha outra em Mais › Configurações › Integrações.");
+      if (!a.available) throw coded("unavailable", `${a.name} está indisponível no Home Assistant.`);
+      return a;
+    }
+    return this.resolve(false, list);
+  }
+
+  /**
+   * `tipo`: one item of that kind ({item}) instead of the events ({events}). `kind`: what it is in Uso da IA when it is not the Colar mensagem nor
+   * the photos of the screen: "anexo" (Ler com a IA of an attachment) or "arquivo" (the cronologia_ler_arquivo of the CorrerIA); the owner: "tudo
+   * que chama a IA precisa ter um nome claro do que é".
+   */
+  async extract({ text, images, tipo, kind }) {
+    images = Array.isArray(images) ? images.slice(0, 6) : [];
+    text = typeof text === "string" ? text.trim() : "";
+    if (tipo != null && !TIPOS[tipo]) throw coded("bad_kind", "Tipo inválido: use tarefa, remedio, conta, rotina, manutencao ou caderneta.");
+    if (!text && !images.length) return tipo ? { item: null, provider: null } : { events: [], provider: null };
+    const entity = await this._para(images.length);
+    kind = kind || (tipo === "caderneta" ? "caderneta" : images.length ? "fotos" : "mensagem");
+    const pede = { text, images: images.length, now: new Date(), tz: process.env.TZ || "" };
+    const prompt = soMaterial(tipo ? itemInstructions({ ...pede, tipo }) : instructions(pede));
+    // No "structure": the answer comes as JSON text, like in the other apps (the PDF too)
+    const files = images.map((img) => ({ data: img.data, mime: MIMES[img.mime] ? img.mime : "image/jpeg" }));
+    return this._pedido({ entity, kind, prompt, files }, (raw) => ({ ...(tipo ? { item: cleanItem(raw, tipo) } : { events: cleanEvents(raw) }), provider: entity.name, entity: entity.id }));
+  }
+
+  /**
+   * Informações médicas de um remédio, levando em conta quem toma (perfil), a dose e os horários do dia. O nome da pessoa nunca vai à IA
+   * (medinfo.js). Contado em Uso da IA como "sugestao".
+   */
+  async medInfo(raw) {
+    const ctx = cleanMedCtx(raw);
+    if (!this.ha.ready) throw coded("no_ai", "Sem conexão com o Home Assistant.");
+    const entity = await this.resolveSearch();
+    return this._pedido({ entity, kind: "sugestao", prompt: soMaterial(medInfoInstructions(ctx)), pesquisar: true }, (out) => {
+      const info = cleanMedInfo(out);
+      if (!info) throw coded("formato", "Não reconheci esse remédio. Confira o nome e tente de novo.");
+      return { info, provider: entity.name, entity: entity.id };
+    });
+  }
+}

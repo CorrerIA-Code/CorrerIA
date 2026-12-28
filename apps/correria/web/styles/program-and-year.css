@@ -1,0 +1,100 @@
+/* O Programar, o ano da casa e o começo. */
+/* O Pular da ronda que vence hoje, embaixo dos cômodos */
+.ronda-pular { margin-top: 10px; }
+
+/* A Ordem dos cartões no fim dos Gráficos, a linha do fim como a do Agora do ResolvIA (o .now-order), e a lista da janela: o ícone, o nome, a alça e
+   a chave, a linha fina entre um cartão e outro */
+.ordem-fim { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin: 4px 0 0; padding: 10px 4px 14px;
+  border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.ordem-fim .ic { width: 18px; height: 18px; }
+.gr-nota { margin: 0 0 6px; }
+.gr-ordem { list-style: none; margin: 0; padding: 0; }
+.gr-linha { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.gr-linha:first-child { border-top: 0; }
+.gr-nome { flex: 1; min-width: 0; }
+.gr-nome b { display: block; font-size: 16px; font-weight: 600; }
+.gr-nome small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+.gr-linha.off .gr-nome b { color: var(--muted); }
+.gr-voltar { width: 100%; justify-content: center; }
+/* 1.152.0 (CorrerIA), 1.184.0 (GerencIA), 1.206.0 (InventarIA): a dobra Onde ver o consumo e o saldo, com o título como o dos Últimos pedidos */
+.uso-onde { margin: 10px 0 0; }
+.uso-onde .uso-nota:first-of-type { margin-top: 4px; }
+
+/* a dica da tecla «/» no Procurar: só no computador, com o campo vazio */
+.busca-rapida { position: relative; }
+.busca-rapida kbd { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); padding: 3px 6px; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; background: var(--card); color: var(--muted); font-size: 12px; font-weight: 500; line-height: 1; pointer-events: none; }
+.busca-rapida input:focus ~ kbd, .busca-rapida input:not(:placeholder-shown) ~ kbd { display: none; }
+
+/* 1.162.0 (o começo igual nos 8 apps): o cartão «Vamos começar» da casa nova. No celular, um botão por linha, na largura toda;
+   no computador, dois por linha, e o primeiro (o passo certo) sozinho na linha quando sobra um */
+.comeco-acts > .btn { width: 100%; min-width: 0; margin: 0; }
+@media (min-width: 1000px) {
+  .comeco-acts:not(.sc-linha) > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+}
+
+/* 40 px para o dedo (o tests/regua.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
+@media (max-width: 999.98px), (pointer: coarse) {
+  :where(.dobrar-tudo, .sw, .btn.fino, .uso-ult > summary, .uso-onde > summary, .ronda-ult > summary) { position: relative; }
+  :where(.dobrar-tudo, .sw, .btn.fino, .uso-ult > summary, .uso-onde > summary, .ronda-ult > summary)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
+  :where(.card > .rot[role="button"]) { position: relative; z-index: 0; } /* têm botões dentro: a área fica atrás deles */
+  :where(.card > .rot[role="button"])::before { content: ""; position: absolute; inset: -1px 0; z-index: -1; }
+  /* o nome do app no alto: a linha mais alta conta para o toque, e a margem devolve o lugar dele */
+  .cab:not(:has(.bt-icone:nth-child(3))) .eyebrow { max-height: 42px; padding-block: 8px; margin-block: -8px; }
+  .eyebrow .brand.ir-inicio { max-height: 41px; line-height: 41px; margin-block: -9px -8px; }
+}
+/* O cartão Conta do Google com as duas chaves: o quadro da primeira, a segunda chave; os endereços, que são compridos, um por linha */
+#google .sub-op + .linha-sw { margin-top: 14px; }
+#google .op-testar + .dados-acoes { margin-top: 10px; }
+#google .op-testar + .linha-sw { margin-top: 18px; }  
+.chips-tempo.um { grid-template-columns: minmax(0, 1fr); }
+/* e, com a IA desligada, os e-mails do governo no alto dos Gráficos: o começo da lista logo embaixo do título, e os botões perto do texto */
+#gov-emails .zips { margin-top: 0; }
+#gov-emails .zips li { padding: 14px 0; }
+#gov-emails .zips li:first-child { padding-top: 0; }
+#gov-emails .zips li:last-child { padding-bottom: 0; }
+#gov-emails :is(.ch-outros, .ch-desfazer) { margin: 0; }
+
+/* O ano da casa: o número do ano, os 12 meses e as linhas de cada app */
+.ano-n { margin: 2px 0 14px; color: var(--text-2); font-size: 15px; line-height: 1.2; }
+.ano-n b { margin-right: 4px; color: var(--text); font: 700 34px/1 var(--font-d); font-variant-numeric: tabular-nums; }
+.ano-m { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; margin: 0 0 14px; }
+.ano-m > span { display: grid; grid-template-rows: 44px auto; gap: 4px; justify-items: stretch; align-items: end; }
+.ano-m i { display: block; border-radius: 3px; background: var(--accent); }
+.ano-m small { color: var(--muted); font-size: 12px; line-height: 1; text-align: center; }
+.ano-l { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ano-l li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.ano-l svg { margin-top: 1px; color: var(--accent-text); }
+.ano-l .fraca { color: var(--muted); }
+#ano-falta > .lead:last-child { margin-bottom: 0; }
+.prog-ias { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.prog-ias .campo { margin: 0; }
+.prog-ias .yt-cota:last-child { margin-bottom: 0; }
+.prog-pedido + .prog-pedido { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.prog-pedido p { margin: 0 0 8px; }
+.prog-cab { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 14px; color: var(--muted); }
+.prog-cab b { color: var(--text); font-weight: 600; }
+.prog-cab .ic-s { color: var(--accent-text); }
+.prog-texto { font-size: 15px; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+.prog-fala { white-space: pre-wrap; }
+.prog-fim, .prog-fala { overflow-wrap: anywhere; }
+.prog-fim ul { margin: 0 0 8px; padding-left: 20px; }
+.prog-erro { color: var(--danger); overflow-wrap: anywhere; }
+.prog-passos { margin: 0 0 8px; padding-left: 20px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.prog-passos li + li { margin-top: 4px; }
+.prog-sim { margin: 0 0 14px; padding: 12px 14px; border: 1.5px solid var(--line-2); border-radius: 12px; }
+.prog-sim pre, .prog-dif { margin: 0 0 12px; font: 400 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.prog-sim pre { max-height: 180px; overflow: auto; }
+.prog-bts { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+.prog-bts .btn { flex: 1 1 auto; width: auto; }
+.prog-bts .btn.so-ic { flex: 0 0 58px; }
+@media (min-width: 1000px) { .prog-bts .btn:not(.so-ic) { flex: 0 0 280px; } }
+.prog-dif { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.prog-dif span { display: block; }
+.prog-dif .m { background: color-mix(in srgb, var(--good) 16%, transparent); }
+.prog-dif .n { background: color-mix(in srgb, var(--danger) 14%, transparent); }
+.prog-dif .t { margin-top: 8px; font-weight: 600; }
+.prog-mm i { font-style: normal; color: var(--good); }
+.prog-mm u { text-decoration: none; color: var(--danger); }
+.prog-arqs b { overflow-wrap: anywhere; }
+.prog-arqs + .prog-dif { margin-top: 18px; }
+#programar .zips { margin-bottom: 18px; }

@@ -1,0 +1,34 @@
+# https://developers.home-assistant.io/docs/apps/configuration
+name: MemorIA
+version: "1.146.6"
+image: ghcr.io/correria-code/memoria
+slug: memoria
+description: Blocos de anotações em forma de caderno, que se abrem sozinhos conforme o período e o horário do dia.
+url: "https://github.com/CorrerIA-Code/CorrerIA/tree/main/apps/memoria"
+arch:
+  - aarch64
+  - amd64
+homeassistant: "2025.8.0"
+init: false
+startup: application
+boot: auto
+ingress: true
+ingress_port: 8099
+# The .zip of Importar and the files for the AI go to the app as they arrive; without this, Home Assistant keeps the
+# whole file in its memory first and refuses the ones over 16 MB.
+ingress_stream: true
+panel_icon: mdi:notebook-heart-outline
+panel_title: MemorIA
+panel_admin: false
+homeassistant_api: true
+# Photos are handed to Home Assistant's AI Task through the media folder
+# (media/memoria/ia-temp) while the AI reads them, then deleted.
+map:
+  - media:rw
+  # Backups (Mais > Dados > Criar backup) go to share/memoria, and so does correria.json (Integrações > CorrerIA),
+  # the file the app CorrerIA reads to reach the tools of this app.
+  - share:rw
+# 1.136.0: o som de uma conversa gravada fica aqui só até virar texto; não vai para o backup do Home Assistant.
+backup_exclude:
+  - "gravacoes/*.pcm"
+watchdog: "tcp://[HOST]:[PORT:8099]"

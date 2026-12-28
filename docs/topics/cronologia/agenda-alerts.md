@@ -1,0 +1,37 @@
+## Avisos da agenda no celular
+
+- **Avisar antes**: na janela de um compromisso, escolha **10 minutos**, **1 hora**, **1 dia** ou, em **Outro**, até 600 minutos, 72 horas ou 30 dias. O aviso traz o nome, a hora e o local. O compromisso de dia todo avisa às 9h: **No dia**, **1 dia** antes ou os dias que você escrever em **Outro**.
+- **Quem recebe**: a pessoa do calendário (em **Mais › Família**). Num calendário sem pessoa, todos da casa que têm celular ligado no Home Assistant. Quem não tem celular avisa no de quem cuida.
+- Num compromisso que se repete, o aviso vale para todos os dias. Ao editar **Só este**, muda só o daquele dia. Mover ou trocar de calendário leva o aviso junto. Nada é escrito no compromisso.
+- Um aviso escolhido depois da hora dele não toca ao salvar.
+- **Avisar quando outra pessoa mudar**: em **Configurações › Opções › Avisos da agenda no celular**, começa desligado. Quando alguém adiciona, muda ou apaga pelo app, ou pelo CorrerIA, um compromisso no calendário de outra pessoa, ela recebe «Ana mudou Dentista», com o horário de antes e o novo. Várias mudanças seguidas chegam num aviso só.
+- **Bate com**: no Adicionar e no Editar, embaixo do horário, aparece o outro compromisso do mesmo calendário na mesma hora.
+- Os calendários do Google e do Outlook já avisam sozinhos: neles, o **Avisar antes** não aparece.
+
+### A hora de sair
+
+O celular avisa a hora de sair de casa para um compromisso com **Local**, com o trânsito daquele momento. Começa desligado.
+
+1. No **EconomIA**, em **Google Places**, ligue **Hora de sair do CronologIA**. É a mesma chave do Google que ele usa no mapa das lojas.
+2. Aqui, ligue **Mais › Configurações › Integrações › Hora de sair**.
+3. No compromisso, preencha o **Local** e escolha em **Avisar a hora de sair, para chegar**: **Na hora**, **10 min antes**, **2 h antes** ou, em **Outro**, até 12 horas antes.
+
+- Embaixo da escolha aparece o lugar que o Google achou. Se for outro, escreva no **Local** a rua, o número e a cidade.
+- Meia hora antes de sair, a contagem aparece na tela bloqueada, no iPhone com iOS 17.2 e no Android 16 ou mais novos. Nos outros, chega um aviso comum. Se o trânsito muda, ela muda calada; se piora 5 minutos ou mais, toca de novo.
+- Na hora de sair, o aviso toca, com o botão **Abrir o mapa**. Com um voo acompanhado no mesmo dia, que sai até 8 horas depois do começo do compromisso, traz o horário, o terminal e o portão.
+- Recebe a pessoa do calendário; no calendário da casa, todos. Vale também nos calendários do Google e do Outlook.
+- A conta sai de casa, de carro: nos dias marcados em **Dias fora**, não avisa. O compromisso de dia todo e a reunião pela internet também não têm o aviso.
+- Se o trânsito não vier até uma hora antes de chegar, o celular avisa que não conseguiu.
+
+**O que vai para o Google**: só o texto do **Local** e o endereço da casa, pelo EconomIA. O nome do compromisso e de quem ele é não saem daqui. Cada compromisso usa até 10 consultas, e o EconomIA para antes do limite grátis do mês.
+
+### O tempo na agenda
+
+Em **Mais › Configurações › Integrações › Tempo**. Tudo começa desligado.
+
+- **Mostrar o tempo nos compromissos**: a linha mostra a hora em que a chuva começa e a temperatura, como **Chuva às 16h · 27°**. Usa a previsão do tempo do Home Assistant, lida a cada 30 minutos. Sem a previsão da hora, vale a do dia: **Chuva no dia · 18° a 27°**. A ficha mostra também a chance de chuva. O compromisso de dia todo só tem o tempo na ficha.
+- Ficam sem o tempo as reuniões pela internet (um link no **Local**), os remédios, as rotinas, as contas e os **Dias fora**.
+- **Avisar na véspera se vai chover**: às 18h, cada pessoa recebe no celular os compromissos de amanhã com chuva, num aviso só. No calendário da casa, todos recebem. Conta como chuva a chance de 50% ou mais.
+- **Avisos de tempestade**: escolha o estado e a região. O app lê os avisos do INMET a cada 30 minutos e manda **Perigo** e **Grande Perigo** para o celular de todos da casa, uma vez cada um. O que começa em mais de 3 horas espera das 7h às 22h para tocar. No alto do **Agora**, o aviso fica até acabar, com o texto e o link do INMET. O **Perigo Potencial** não aparece.
+
+A região é a do IBGE (mesorregião). O app só baixa a lista pública de avisos: a sua região não sai da casa. Fonte: [INMET](https://avisos.inmet.gov.br).

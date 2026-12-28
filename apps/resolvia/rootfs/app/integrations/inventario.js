@@ -1,0 +1,8 @@
+// Os cômodos, os equipamentos e a área Bens do InventarIA, nas tarefas (a ligação é o shared/inventory-link.js).
+import { InventoryLink } from "../shared/inventory-link.js";
+
+export class Inventario extends InventoryLink {
+  constructor(opcoes) {
+    super({ app: "ResolvIA", bens: () => true, ...opcoes });
+  }
+}

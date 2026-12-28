@@ -1,0 +1,424 @@
+/* A Lista. */
+.tag-eyebrow{font-weight:600;font-size:14px;opacity:.85}
+.tag-valor{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-stretch:70%;font-weight:800;font-size:clamp(2.7rem,11vw,4.4rem);line-height:.95;letter-spacing:.005em}
+.tag-sub{font-size:14px;opacity:.88;max-width:42ch}
+.opps{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
+.opps-h{padding:18px 18px 8px}  /* 18 px dos lados e em cima, como os outros cartões */
+.opp{display:grid;grid-template-columns:40px minmax(0,1fr) auto 14px;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 18px;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.opps-h + .opp{border-top:0}
+.panel.opps{padding:0;gap:0}
+.panel.opps.fechada > .opps-h{padding-bottom:18px}
+.opp-ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-text)}
+.opp-ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.opp.warn .opp-ic{background:var(--warn-soft);color:var(--warn)}
+.opp.deal .opp-ic{background:var(--deal-soft);color:var(--deal)}
+.opp.neutro .opp-ic{background:var(--bg);color:var(--ink)}
+.opp-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.opp-txt b{font-weight:650;font-size:15px;line-height:1.25}
+.opp-txt small{font-size:13px;line-height:1.3;color:var(--muted)}  /* O nome inteiro, na linha de baixo (antes, com «…») */
+.opp-val{display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right}
+.opp-val strong{font-family:var(--font-display);font-stretch:75%;font-weight:780;line-height:1.1;color:var(--accent-text);white-space:nowrap}
+.opp.warn .opp-val strong{color:var(--warn)}
+.opp.deal .opp-val strong{color:var(--deal)}
+.opp.neutro .opp-val strong{color:var(--ink)}
+.opp-val small{font-size:12px;color:var(--muted);white-space:nowrap}
+.opp-seta{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:640px){.tag{padding-left:80px;min-height:140px}.tag::before{left:66px}.tag-hole{left:24px}.tag-wrap::before{left:37px}.tag-wrap{transform-origin:38px -34px}}
+
+/* minha lista */
+.wish-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.i-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.i-prod{font-weight:600;line-height:1.3;min-width:0;flex:1 1 auto}
+.i-ic{flex:none;width:36px;height:36px;border-radius:10px;background:var(--accent-soft);display:grid;place-items:center;font-size:20px;line-height:1}
+.i-foto-btn{flex:none;padding:0;border:0;background:none;border-radius:8px;overflow:hidden;cursor:zoom-in;line-height:0}
+.i-foto{display:block;width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--line)}
+.foto-lb{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px}
+.foto-lb[hidden]{display:none}
+.foto-lb-box{max-width:min(94vw,680px);max-height:90vh;background:var(--surface);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.foto-lb-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.foto-lb-t{min-width:0;display:flex;flex-direction:column;gap:2px}
+.foto-lb-t b{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.foto-lb-t small{font-size:14px;color:var(--muted)}
+.foto-lb-img{display:block;max-width:100%;max-height:calc(90vh - 68px);object-fit:contain;background:#fff}
+.i-save{font-size:12px;font-weight:600;color:var(--accent-text);white-space:nowrap}
+.rhythm{font-size:13px;color:var(--muted)}
+.rhythm.soon{color:var(--deal);font-weight:600}
+/* O coração do que vocês amam, com o porquê, e a conta do preço */
+.i-amado{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--muted);margin:0}
+.i-amado svg{width:16px;height:16px;flex:none;margin-top:1px;fill:var(--deal);stroke:none}
+.i-amado b{color:var(--ink);font-weight:600}
+.i-mini-amado{display:inline-flex;flex:none}.i-mini-amado svg{width:14px;height:14px;fill:var(--deal);stroke:none}
+.i-best-wrap{position:relative}
+.i-best-wrap > .i-best{padding-right:30px;align-content:space-between}
+.i-limpa-preco{position:absolute;top:6px;right:6px;z-index:2;width:22px;height:22px;padding:0;border:0;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent-text);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
+/* A área do toque cresce para 40 a 44 px sem mudar o desenho; entre dois vizinhos, até o meio do vão */
+.i-limpa-preco::before,.esc-btn::before,.av-btn::before,.src.map-a::before,.copy::before{content:"";position:absolute;inset:-10px}
+.esc-btn,.av-btn,.src.map-a,.copy{position:relative}
+.esc-btn::before,.av-btn::before{inset:-7px -4px}
+.i-others .esc-btn::before{inset:-6px -4px}
+.src.map-a::before{inset:-11px -8px}
+.copy::before{inset:-8px -6px}
+.i-limpa-preco svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+.i-best{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:var(--accent-soft);border-radius:9px;padding:8px 10px}
+.i-best .lbl{font-size:13px;font-weight:600;color:var(--accent-text)}
+.i-best .por{color:var(--ink)}
+.i-store{font-weight:600;display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
+.i-wait{font-size:13px;color:var(--muted)}
+/* O erro da busca de um item, só no card dele; e o «parecido» (a loja escreve o item de outro jeito) */
+.i-wait.i-erro,.i-erro{color:var(--deal)}
+.i-erro{grid-column:1/-1;margin:6px 0 0;font-size:13px}
+.i-parecido{grid-column:1/-1;margin:2px 0 6px;font-size:13px;color:var(--muted)}
+.i-aparte{grid-column:1/-1;margin:4px 0 0}
+.i-aparte-por{font-style:italic}
+.i-visto{flex:none;font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap}  /* O dia do preço que não veio na última busca */
+.parada .i-visto,.rel-lista .i-visto{display:block}
+.i-procurado{grid-column:1/-1;margin:0}
+.i-proc .i-foot{margin:0}  /* O «Em 2 mercados · preços de…» dentro do Procurado em */
+/* O Escolher a marca (a janela do Buscar item de um item sem marca): a foto, o nome, a loja e o preço numa linha que se toca para escolher; ao lado,
+   o Amar e o Odiar (o InventarIA). Os amados no alto com o coração; os odiados no fim, em cinza */
+.marca-corpo{display:flex;flex-direction:column;gap:18px}
+.marca-info{display:flex;align-items:flex-start;gap:7px;line-height:1.4}
+.marca-info svg{width:16px;height:16px;flex:none;margin-top:2px;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.marca-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.marca-l{display:flex;align-items:center;gap:4px;min-width:0;border:1px solid var(--line);border-radius:12px;padding:0 6px 0 0}
+.marca-l.amada{border-color:color-mix(in srgb,var(--deal) 45%,var(--line))}
+.marca-esc{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;min-height:64px;padding:6px 4px 6px 8px;background:none;border:0;border-radius:12px;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.marca-l.odiada .marca-esc{color:var(--muted);filter:grayscale(1)}  /* O cinza da letra de apoio (com a opacidade, o contraste era de 2,4) */
+.marca-l.odiada .marca-foto{opacity:.55}
+.marca-foto{flex:none;width:48px;height:48px;border-radius:8px;object-fit:contain;background:#fff;cursor:zoom-in}
+.marca-foto.vazia{background:color-mix(in srgb,var(--line) 60%,transparent);cursor:default}
+.marca-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.marca-txt b{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.marca-txt small{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.marca-tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--deal)}
+.marca-tag svg{width:13px;height:13px;flex:none;fill:var(--deal);stroke:none}
+.marca-tag.odiada{color:var(--muted)}
+.marca-preco{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:14px;white-space:nowrap}
+.marca-preco b{font-weight:700}
+.marca-preco small{font-size:12px;color:var(--muted)}
+.marca-gostos{flex:none;display:flex;flex-direction:column;gap:6px;padding:6px 0}
+.gosto-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center;cursor:pointer;padding:0;color:var(--muted)}
+.gosto-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gosto-btn.amar[aria-pressed="true"]{color:var(--deal);border-color:var(--deal)}
+.gosto-btn.amar[aria-pressed="true"] svg{fill:var(--deal)}
+.gosto-btn.odiar[aria-pressed="true"]{color:var(--surface);background:var(--muted);border-color:var(--muted)}
+.gosto-btn:disabled{opacity:.5;cursor:default}
+.marca-anda{display:flex;align-items:center;gap:8px}
+.marca-gira{width:18px;height:18px;flex:none;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round}
+@media (prefers-reduced-motion:no-preference){.marca-gira{animation:gira 1s linear infinite}}
+/* O Avaliar: a estrela no cartão, nos Similares e no Comparar tamanhos; a janela Avaliação */
+.i-botoes > .i-avaliar svg{fill:none}
+.av-btn svg{stroke:var(--muted)}
+.av-prod{display:flex;flex-direction:column;gap:2px}
+.av-prod b{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.av-prod small{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.av-media{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.av-media b{font-variant-numeric:tabular-nums;font-size:23px;font-weight:700;color:var(--ink)}
+.av-media svg{width:24px;height:24px;flex:none;fill:var(--warn,#e0a100);stroke:none}
+.av-fontes{list-style:none;padding:0;display:flex;flex-direction:column;gap:4px}
+.av-fontes a{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;font-size:14px}
+.av-fontes a span{color:var(--muted);white-space:nowrap}
+.av-veredito{padding:8px 10px;border-radius:10px;background:var(--accent-soft);font-size:14px}
+.av-veredito.pior{background:color-mix(in srgb,var(--muted) 18%,transparent)}
+.av-bloco > b{display:block;font-size:14px;font-weight:500;line-height:1.3;color:var(--muted);margin-bottom:4px}
+.av-bloco ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.av-bloco.alertas li::marker{color:var(--accent-text)}
+.av-fonte{font-size:13px;white-space:nowrap}
+.av-acoes{align-items:center}
+.av-acoes .marca-gostos{flex-direction:row;padding:0}
+/* A dica do Novo item: o amado que bate com o que se escreve (tocar usa o nome) e o aviso do odiado, em laranja */
+#addGosto{display:flex;flex-direction:column;gap:4px;margin:0}
+#addGosto[hidden]{display:none}
+#addGosto .gd-amado{display:flex;gap:6px;align-items:flex-start}
+#addGosto .gd-amado svg{width:15px;height:15px;flex:none;margin-top:2px;fill:var(--deal);stroke:none}
+#addGosto .gd-odiado{display:flex;gap:6px;align-items:flex-start;color:var(--warn);font-weight:600}
+#addGosto .gd-odiado svg{width:15px;height:15px;flex:none;margin-top:2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i-avulso{font-size:13px;color:var(--muted)}
+.i-avulso b{color:var(--ink);font-weight:600}
+.item.wait .i-best{background:var(--bg);align-items:center}
+a.i-link{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+a.i-link:active{filter:brightness(.96)}
+.i-abrir{margin-left:auto;align-self:center;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--accent-text);white-space:nowrap}
+.i-abrir svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i-others li{padding:0}
+.i-others :is(a,button).i-chip{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 5px;padding:6px 9px;color:inherit;text-decoration:none;min-width:0}  /* Sem lugar, o «c/ frete» desce, e o nome da loja fica inteiro */
+.i-chip .ic-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.i-chip b,.i-chip small{flex:none;white-space:nowrap}
+.i-chip small{font-size:12px}
+a.i-txtlink{color:var(--accent-text);font-weight:600;text-decoration:none}
+.tam-list li{padding:0}
+.tam-list a.tam-a{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;width:100%;padding:5px 8px;color:inherit;text-decoration:none}
+/* Da largura do botão de baixo (a metade do cartão: a caixa tem 10 px de cada lado e a grade, 8 px no meio) e da altura do app */
+/* Nos cartões lado a lado, a quantidade e os botões ancorados embaixo (os de uma linha ficam alinhados) */
+.item > .i-actions{margin-top:auto}
+.i-quis{flex-basis:100%;font-size:13px;line-height:1.45;color:var(--muted)}
+.i-others{display:flex;flex-wrap:wrap;gap:6px}
+.i-tam > .i-others{align-self:stretch}  /* A loja de nome comprido saía do cartão no celular estreito */
+.i-others li{flex:1 1 auto;font-size:13px;padding:0;border:1px solid var(--line);border-radius:8px;color:var(--muted);min-width:0;max-width:100%;white-space:nowrap;text-align:center}
+.i-others li > .i-chip{overflow:hidden}  /* O corte no texto, não na linha: o toque do ✓ passa dela */
+.i-others b{color:var(--ink);font-weight:600}
+/* os botões do item em duas colunas iguais: o − e o + do mesmo tamanho do Comprei hoje */
+.i-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px}
+/* A altura do app, e o Comprei hoje, a ação principal do cartão, cheio, como o Criar backup */
+.i-actions > :is(.qtd, .ic-btn, .i-comprei){width:100%;min-width:0;min-height:var(--altura);align-self:stretch}
+.i-actions > :is(.ic-btn, .i-comprei){padding:0 8px}
+.i-actions > .chip,.i-actions > .i-foot{grid-column:1/-1;justify-self:end;margin-left:0}
+.i-actions > .chip{justify-self:start}
+.i-foot{font-size:12px;color:var(--muted);margin-left:auto}
+/* o − e o + do tamanho dos outros botões da linha (Comprei hoje) */
+.qtd{display:flex;align-items:stretch;border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));border-radius:12px}
+.qtd .qtd-b{border:0;background:none;flex:1 1 0;min-width:36px;min-height:0;font-size:20px;line-height:1;padding:0;color:var(--accent-text)}
+.qtd b{display:flex;align-items:center;justify-content:center}
+.qtd .qtd-b:disabled{color:var(--line);cursor:default}
+.qtd b{min-width:22px;font-size:15px}
+/* a lista resumida: o item, o preço escolhido e onde comprar; um toque abre o cartão inteiro, e o nome dele fecha */
+.seg.vis-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;margin:0 0 12px}
+/* Comparar com IA: o botão ao lado de Completa/Resumida; marcando as opções, a barra acima da de baixo */
+.lista-barra{display:flex;align-items:center;gap:6px;margin:0 0 12px;min-width:0}
+/* À esquerda quantos, em 15 px e cinza; à direita o modo, o Comparar e o Selecionar, sem caixa, na cor do app */
+.lista-n{flex:1 1 auto;min-width:0;font-size:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lista-n:empty{visibility:hidden}
+.lista-barra > .ghost.big{flex:none;min-height:40px;padding:0 6px;border:0;background:none;color:var(--accent-text);font-size:15px;font-weight:600;gap:6px}
+.lista-barra > .ghost.big svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lista-barra .seg.vis-lista{display:inline-flex;flex:none;width:auto;height:40px;min-height:0;gap:6px}
+.lista-barra .seg.vis-lista button{display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0;border-radius:var(--r-ctl)}
+.lista-barra .seg.vis-lista button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* a auditoria UX de 9/12: no celular, o Comparar e o Selecionar perdem o ícone e ficam com o nome (antes, o nome sumia); sem lugar, a linha quebra */
+/* O ícone fica; o semcorte.js quebra o nome e diminui a letra antes de tirar */
+@media (max-width:430px){.lista-barra > .ghost.big.cmp-btn{padding:0 8px}}
+/* O Abrir tudo e o Fechar tudo dos grupos do Agrupar por; no celular, só o ícone */
+.lista-barra > .dobrar-tudo{flex:none;white-space:nowrap}
+@media (max-width:430px){.lista-barra{gap:4px}.lista-barra > .dobrar-tudo .dt-l{display:none}.lista-barra > .dobrar-tudo{padding:0 6px}.lista-barra > .ghost.big.cmp-btn{padding:0 6px}.lista-barra .seg.vis-lista button{width:36px}}
+@media (max-width:380px){.lista-barra{flex-wrap:wrap;justify-content:flex-end;row-gap:0}.lista-barra:has(> .dobrar-tudo:not([hidden])) > .ghost.big.sel-btn{padding:0 6px}}  /* até 380 px, o Selecionar só com o ícone (o nome fica no texto, para o leitor de tela) */  /* no celular, o Comparar só com o ícone (o nome fica no aria-label) */
+/* Agrupar por, no padrão da família (o dos Consumíveis do InventarIA): o título pequeno que fecha o bloco (fechado, o escolhido ao lado), as
+   escolhas numa barra só, do mesmo tamanho; cada grupo com o ícone, o nome e quantos */
+/* 1.57.0 (PADROES.md, "O alto das listas"): a linha igual nos apps: 40 px, o ícone de 18 px na cor do app, o nome em 15 px,
+   peso 500, na cor do texto; fechado, o escolhido em cinza; a seta no fim */
+.agrupar{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.agrupar[hidden]{display:none}
+/* O Filtros e o Agrupar por (aqui só há o Agrupar por) num cartão só, o .alto-lista, com o fundo, a borda e os cantos do .panel; o respiro de dentro
+   é o do .panel (18 px; 15 px até 640 px), contado até o ícone da linha de 40 px; o que abre (as escolhas) fica dentro, com o mesmo respiro embaixo */
+.alto-lista{display:grid;margin:0 0 8px;padding:7px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);min-width:0}
+.alto-lista[hidden]{display:none}
+.alto-lista > :last-child:not(.fechado){padding-bottom:11px}
+.alto-lista > .agrupar:not(.fechado):not(:last-child){margin-bottom:8px}
+/* O da Reposição sem o .panel, como o .panel.alto-lista do ResolvIA: 4 px em cima e embaixo, 50 px fechado; aberto, o vão embaixo das escolhas igual
+   ao de cima do ícone; dos lados, o respiro do .panel (13 + 2 px). O cartão tem 18 px dos lados também no celular (16 + 2 px); os 4 px de cima e de
+   baixo ficam, e o Filtros fechado continua com 50 px */
+@media (max-width:640px){.alto-lista{padding:4px 16px}}
+.agrupar.fechado{gap:0}
+.agrupar-l{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:0 2px;background:none;border:0;color:var(--ink);font:inherit;font-size:15px;font-weight:500;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.agrupar-l svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.agrupar-l::after,:is(.i-det,.fonte-det,.inativas) > summary::after,.abre-acoes::after{content:"";flex:none;width:18px;height:18px;margin-left:auto;background:var(--muted);transition:transform .2s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/18px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/18px no-repeat}
+.agrupar.fechado > .agrupar-l::after,:is(.i-det,.fonte-det,.inativas):not([open]) > summary::after,.abre-acoes[aria-expanded="false"]::after{transform:rotate(-90deg)}
+.agrupar-l .agrupar-val{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--muted);font-weight:500}
+.agrupar-l > span:not(.agrupar-val){flex:none}  /* Em 320 px, o nome partia em duas linhas; quem encolhe é o escolhido */
+.seg.agrupar-seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));width:100%}
+.seg.agrupar-seg button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:0 6px}
+.seg.agrupar-seg button{min-height:var(--altura)}
+.seg.agrupar-seg button span{min-width:0;white-space:normal;text-align:center;line-height:1.15}
+.seg.agrupar-seg button svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* No celular, quatro escolhas ou mais vão em duas linhas (duas ou três por linha), com a letra de sempre e o ícone; nada de «…» nem a letra
+   diminuída para caber numa linha só */
+@media (max-width:600px){
+  .seg.agrupar-seg[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .seg.agrupar-seg[data-n="5"],.seg.agrupar-seg[data-n="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* O grupo é um cartão (o fundo, a borda e os cantos do .panel) com o título e os itens dentro; os itens perdem a borda deles e ficam separados pela
+   linha fina (em cima de cada um e, em mais de uma coluna, à esquerda); a linha de cima do último item vai até o fim do cartão, também sobre a
+   coluna vazia */
+.wish-grid > .wish-grp{grid-column:1/-1;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);min-width:0}
+.wish-grp .grp-itens{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));border-top:1px solid var(--line);overflow:clip}
+.wish-grp .grp-itens > .item{position:relative;border:0;border-radius:0;box-shadow:-1px -1px 0 var(--line)}
+/* A linha em pé à direita do último item, até o fim do cartão */
+.wish-grp .grp-itens > .item:last-child{box-shadow:-1px -1px 0 var(--line),1px 0 0 var(--line)}
+.wish-grp .grp-itens > .item:last-child::after{content:"";position:absolute;top:-1px;left:100%;width:100vw;height:1px;background:var(--line);pointer-events:none}
+.wish-grp .grp-itens > .empty{grid-column:1/-1}
+.wish-grp .grp-h{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:12px 14px;background:none;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wish-grp .grp-ic{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;background:var(--accent-soft);color:var(--accent-text)}
+.wish-grp .grp-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wish-grp .grp-h b{flex:1;min-width:0;font-family:var(--font-display);font-size:20px;font-weight:600;overflow-wrap:break-word}  /* O nome inteiro; o comprido passa para a linha de baixo (também no item, na Reposição e na barra do lado) */
+.wish-grp .grp-n{flex:none;color:var(--muted);font-size:14px}
+.wish-grp .grp-h::after{content:"";flex:none;width:20px;height:20px;background:var(--muted);transition:transform .2s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/20px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/20px no-repeat}
+.wish-grp .grp-h[aria-expanded="false"]::after{transform:rotate(-90deg)}
+.lista-barra:not(:has(> :not([hidden]))){display:none}
+.lista-barra .seg.vis-lista{margin:0}
+.lista-barra .seg.vis-lista[hidden],.lista-barra > [hidden]{display:none}
+.cmp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;white-space:nowrap}
+.cmp-btn[hidden]{display:none}
+.seg.vis-lista:not([hidden]) + .cmp-btn{flex:0 0 auto}
+.cmp-btn svg{width:18px;height:18px;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cmp-btn[aria-pressed="true"]{border-color:var(--accent-text);background:var(--accent-soft)}
+.cmp-bar{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:16;display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--accent-text);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.cmp-bar[hidden]{display:none}
+.cmp-n{margin:0;font-size:14px;font-weight:600;color:var(--ink)}
+.cmp-acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cmp-acoes > button{min-height:50px;justify-content:center}
+.comparando #wish{padding-bottom:150px}
+/* Selecionar, como nos outros apps da família: marcar vários e mudar de uma vez. O Selecionar da Reposição: a marca na ponta esquerda da linha, como
+   na lista */
+.rep-sel .rep-selb{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.rep-sel .rep-selb > .hist-add{pointer-events:none}
+/* A marca é o círculo de 26 px das fotos e do Mover itens (era um quadrado de 24 px); a linha marcada ganha o fundo suave, com os cantos redondos */
+.sel-marca{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid color-mix(in srgb,var(--surface) 70%,var(--ink));background:var(--surface);flex:none;color:transparent}
+.sel-marca svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.on > button > .sel-marca{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.item.mini.sel.on{background:var(--accent-soft);border-color:transparent;border-radius:12px;box-shadow:none}
+.item.mini.sel .i-prod{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:break-word}  /* para escolher, o nome inteiro (em duas linhas) */
+@media (max-width:359px){.item.mini.sel .i-ic{display:none}.item.mini.sel .i-mini-v{max-width:40%}}  /* no celular estreito, o lugar é do nome */
+.rep-lista .rep-sel.on{background:var(--accent-soft);border-top-color:transparent;border-radius:12px;margin-inline:-10px;padding-inline:10px}
+.rep-lista .rep-sel.on + .rep-sel{border-top-color:transparent}
+.sel-bar .cmp-acoes:has(> :only-child){grid-template-columns:1fr}
+.selecionando #wishComprados,.selecionando #limparConf,.selecionando #limparLinha,.comparando #limparLinha{display:none}
+.sel-top{display:flex;align-items:center;gap:8px}
+.sel-top .cmp-n{flex:1;min-width:0;margin:0;font-weight:700}
+.sel-x{display:grid;place-items:center;width:40px;height:40px;padding:0;margin-left:-6px;border:0;background:none;color:var(--ink);flex:none}
+.sel-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.sel-todos{flex:none}
+.sel-bar button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sel-bar .cmp-acoes button,.sel-todos{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.sel-bar .cmp-acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sel-bar .cmp-acoes > *{min-width:0}
+/* Embaixo da lista, preso acima da barra de baixo (como o .selbar do OdisseIA e do InventarIA), só os botões. Com fundo e encostada na barra de
+   baixo, sem a lista aparecer entre as duas nem através dos botões; dentro de um cartão, vai até as bordas dele */
+.cmp-bar.sel-bar{position:sticky;left:auto;right:auto;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:5;margin:0 -6px;padding:10px 6px;background:var(--bg);border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}
+.panel > .cmp-bar.sel-bar{margin:0 -18px -18px;padding:10px 18px;background:var(--surface);border-radius:0 0 calc(var(--r-card) - 1px) calc(var(--r-card) - 1px)}
+@media (min-width:1000px){.cmp-bar.sel-bar{bottom:0}}
+.sel-alt .seg.escolhas:has(> button:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.sel-alt .seg.escolhas:has(> button:nth-child(4)) > :last-child:nth-child(odd){grid-column:1 / -1}  /* Também no computador, sem espaço vazio no fim da linha */
+.sel-bar .cmp-acoes > button{padding:12px 8px}  /* o «Alterar 10 itens» numa linha só no celular */
+.sel-top .sel-x{margin-left:-10px}
+html.selecionando #listaBarra{display:none}
+@media (min-width:1000px){.sel-bar{flex-direction:column !important;align-items:stretch !important}}
+.comparando #wish [data-cmp]{cursor:pointer;outline:2px dashed color-mix(in srgb,var(--accent-text) 50%,transparent);outline-offset:2px}
+.comparando #wish [data-cmp][data-cmp-sel]{outline:3px solid var(--accent-text)}
+.comparando #wish .esc-btn,.comparando #wish .av-btn,.comparando #wish .sim-acoes{visibility:hidden}
+.seg.vis-lista button{padding:8px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.mini{padding:0;gap:0}
+.i-mini{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:8px 14px;background:none;border:0;border-radius:12px;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.i-mini .i-prod{flex:1;min-width:0;overflow-wrap:break-word;line-height:1.25}
+.i-mini-v{display:flex;flex-direction:column;align-items:flex-end;flex:none;max-width:48%;text-align:right}
+.i-mini-v b{font-size:16px;white-space:nowrap}
+.i-mini-v small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.i-mini-v.sem b{font-size:14px;font-weight:500;color:var(--muted)}
+.i-mini .soon-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.item .i-head[data-fechar]{cursor:pointer}
+/* as listas prontas: uma barra que rola de lado, no alto da Minha lista e no Roteiro */
+.listas-wrap > .listas-bar{flex-wrap:wrap;overflow:visible}
+#listasExtra:empty{display:none}
+/* Botões de contorno, dois por linha, como os do item (.i-botoes); o Apagar lista por último, em vermelho com a lixeira */
+.listas-wrap .confirma{margin-top:0}
+.listas-bar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.listas-bar::-webkit-scrollbar{display:none}
+.listas-bar .pick{flex:none;padding:6px 16px;white-space:nowrap;gap:6px}
+.listas-bar .pick small{flex:none;font-size:13px;color:var(--muted);font-weight:500}
+.listas-bar .pick[aria-pressed="true"] small{color:inherit}
+.jn-campo > .set-row{padding:0;border-top:0} /* As chaves de uma janela, no campo Opções */
+/* No cartão Listas, uma grade de botões do mesmo tamanho, de 50 px, que estica até a borda; o Nova lista é um deles. De contorno, como os outros
+   botões da grade */
+.listas-wrap > .listas-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}
+.listas-wrap > .listas-bar:where(:has(> :nth-child(4):last-child)){grid-template-columns:repeat(auto-fit,minmax(max(min(100%,140px),(100% - 25px)/4,min((100% - 9px)/2,(624px - 100%)*99)),1fr))}
+.listas-wrap > .listas-bar:where(:has(> :nth-child(6):last-child)){grid-template-columns:repeat(auto-fit,minmax(max(min(100%,140px),(100% - 17px)/3),1fr))}
+.listas-wrap > .listas-bar .pick{width:100%;min-height:var(--altura);padding:6px 12px;white-space:normal}
+.listas-wrap > .listas-bar .lista-nova{gap:6px}
+.listas-bar .lista-nova svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lm-itens .set-line{min-height:36px}
+.lm-fim{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.lm-fim .btn:disabled,#mp-dados .btn:disabled,#mp-dados a[aria-disabled],#relPdf:disabled{opacity:.45;cursor:default}
+.lista-form .field{flex:none;width:100%}
+/* Os ícones das listas, seis por linha no celular e todos numa linha no computador */
+.lista-icones{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.lista-icones .pick{font-size:23px;padding:0}
+@media (min-width:1000px){.lista-icones{grid-template-columns:repeat(12,minmax(0,1fr))}}
+.listas-wrap .confirma{margin-top:10px}
+.rot-listas{flex-basis:100%}
+.i-online{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border-top:1px dashed var(--line);padding-top:8px;font-size:13px;color:var(--muted)}
+.i-nota{color:var(--ink);font-weight:600}
+.dchip{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--bg);color:var(--ink)}
+.dchip.on{background:var(--accent);color:var(--on-accent)}
+.dchip.warn{background:var(--warn-soft);color:var(--warn)}
+.i-tam{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border-top:1px dashed var(--line);padding-top:8px;font-size:13px;color:var(--muted)}
+.tam-list{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+/* O que abre e fecha dentro dos cartões (as Outras opções, os tamanhos, os Similares, as Ações, as Escondidas, os Vencidos, as Inativas, os
+   Benefícios) é a linha que dobra da família, como a do Agrupar por: 40 px, o ícone, o nome e a seta cinza no fim */
+.i-det{align-self:stretch;border-top:1px dashed var(--line)}
+.item > .i-det + .i-det{margin-top:-8px}  /* uma embaixo da outra, só a linha fina entre elas */
+.i-det[open]:has(+ .i-det){padding-bottom:8px}  /* Aberta, o que está nela não encosta na linha de baixo */
+:is(.i-det,.fonte-det,.inativas) > summary{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 2px;color:var(--ink);font-size:15px;font-weight:500;line-height:1.2;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+:is(.i-det,.fonte-det,.inativas) > summary::-webkit-details-marker{display:none}
+.i-det > summary > .det-ic{width:18px;height:18px;flex:none;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* As linhas das Ações na largura do cartão (o .i-tam encolhia cada grade ao tamanho dela), as mesmas colunas e 8 px entre tudo */
+.i-acoes-det > .i-tam{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding-top:8px}
+.i-others li,.tam-list li{display:flex;align-items:center}
+.i-others a.i-chip,.tam-list a.tam-a{flex:1 1 auto;min-width:0;width:auto}
+.esc-btn,.av-btn{flex:none;width:30px;height:30px;margin:0 4px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center;cursor:pointer;padding:0}
+.esc-btn svg,.av-btn svg{width:15px;height:15px;fill:none;stroke:var(--muted);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.esc-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.esc-btn[aria-pressed="true"] svg{stroke:var(--on-accent)}
+.sim-list li.conta .pu{color:var(--accent-text);font-weight:600}
+.sim-vazio{align-self:stretch;border-top:1px dashed var(--line);padding-top:8px}
+.ml-passo2{display:flex;flex-direction:column;gap:8px}
+/* O Mais fontes de preço: uma linha que dobra por serviço (a .agrupar-l, como nas listas); aberta, o que era o cartão dela, com o vão do cartão. Os
+   11 px de cima e de baixo da linha de 40 px saem do vão do cartão */
+.fontes{display:grid;grid-template-columns:minmax(0,1fr);margin:-11px 0}
+.fonte-c{display:flex;flex-direction:column;gap:18px;min-width:0;padding-bottom:11px}
+.fonte.fechado > .fonte-c{display:none}
+.ml-como[open] > summary{margin-bottom:2px}
+/* O nome inteiro, em mais de uma linha (antes, numa linha só, empurrava a borda para fora do cartão); embaixo, as ações */
+.sim-list b{flex:1 1 100%;min-width:0;overflow-wrap:anywhere;white-space:normal}
+.i-det,.i-tam,.tam-list{min-width:0}
+.tam-list.sim-list li{flex-wrap:wrap}
+.tam-list.sim-list a.tam-a{flex:1 1 0}
+.sim-acoes{flex:1 1 100%;min-width:0;margin:2px 8px 8px}
+.sim-acoes .sim-b[aria-pressed="true"]{border-color:var(--accent-text);background:var(--accent-soft)}
+.sim-list .esc-btn{margin:0 8px 0 4px}
+li.escolhida{border-color:var(--accent-text) !important}
+.i-esc-nota{font-size:13px;color:var(--muted)}
+/* O que alguém da casa não pode comer; em vermelho só o que o produto tem com certeza */
+.i-alergia{display:flex;align-items:flex-start;gap:6px;line-height:1.45}
+.i-alergia svg{flex:none;width:17px;height:17px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i-alergia.tem{color:var(--deal);font-weight:600}
+/* O preço acima do máximo por lei */
+.i-acima{color:var(--deal);font-weight:600}
+.i-best .por.acima,.i-others b.acima,.i-mini-v b.acima{color:var(--deal)}
+.chip.alerg{background:var(--warn-soft);color:var(--warn)}
+.chip.alerg.tem{background:var(--deal-soft);color:var(--deal)}
+.d-txt .i-esc-nota{margin-top:4px}
+
+.i-det > summary + div{border-top:0;padding-top:4px}
+.testando{color:var(--muted);font-size:14px}
+.testando::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%;border:2px solid var(--accent-text);border-right-color:transparent;vertical-align:-1px}
+@media (prefers-reduced-motion:no-preference){.testando::before{animation:gira .8s linear infinite}}
+.inativas{margin-top:6px;border-top:1px dashed var(--line)}
+#dealsInat .inativas,#ticketsInat .inativas{margin-top:10px}
+#ticketsInat .tickets{margin-top:4px}
+.fonte-det{flex-basis:100%;font-size:13px}
+.fonte-det ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;color:var(--muted)}
+/* O que abre embaixo de uma loja fica num quadro recuado, um tom acima do cartão, com a borda fina e a linha fina entre um item e outro */
+.fd-box{margin:6px 0 4px 14px;padding:4px 14px 10px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--surface) 55%,var(--bg))}
+.fd-box > ul > li{padding:8px 0}
+.fd-box > ul > li + li{border-top:1px solid var(--line)}
+.fd-box > .linkbtn{display:inline-block;margin-top:6px}
+@media (max-width:360px){.fd-box{margin-left:6px;padding:4px 10px 8px}}
+.fonte-det .fonte-info{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:6px 0 4px;color:var(--muted)}
+.fonte-det .fonte-info > .r-l{flex:1 1 100%}
+/* 1.147.0 (o começo igual nos 8 apps): o cartão «Vamos começar» da casa nova, embaixo do cupom. No celular, um botão por
+   linha; no computador, dois, e o primeiro (o passo certo) sozinho na linha quando sobra um. Com o cartão à vista, o aviso do
+   Exemplo fica sem o Salvar o CEP dele */
+.hero > .comeco{max-width:none;margin:0}
+.comeco > .sec-meta{margin:0}
+.comeco-acts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.comeco-acts > button{width:100%;min-width:0;margin:0}
+@media (min-width:1000px){
+  .comeco-acts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .comeco-acts:not(.sc-linha):not(:has(> [hidden])) > :first-child:nth-last-child(odd){grid-column:1/-1}
+}
+body:has(#v-lista:not([hidden]) #comecar:not([hidden])) #bannerAcao{display:none}
+.passos{margin:4px 0 0;display:flex;flex-direction:column;gap:10px;counter-reset:passo}
+.passos li{position:relative;padding-left:2em;font-size:14px;line-height:1.5;color:var(--muted);counter-increment:passo}
+.passos li::before{content:counter(passo);position:absolute;left:0;top:.1em;width:1.45em;height:1.45em;border-radius:50%;background:var(--accent-soft);color:var(--accent-text);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.passos li b{color:var(--ink);font-weight:600}
+/* A Memória da IA: o campo de uma linha (aumenta puxando o canto) e a lista das frases, com a linha fina entre elas */
+.mem-campo > textarea.field{flex:1 1 100%;width:100%;height:auto;min-height:50px;max-height:40vh;field-sizing:content;resize:vertical}
+.mem-campo > textarea.field::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

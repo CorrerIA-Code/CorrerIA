@@ -1,0 +1,179 @@
+# Os 8 apps num site próprio, ligados ao Home Assistant. O passo a passo está no manual do CorrerIA (No site próprio).
+#
+#   docker compose run --rm trazer        traz os dados do backup do Home Assistant (a pasta backup)
+#   docker compose up -d --build          liga tudo
+#   docker compose logs site              o endereço do primeiro acesso
+#   git pull; docker compose pull; docker compose up -d --build          atualiza
+#
+# Os apps são as mesmas imagens que o Home Assistant usa. A rede «casa» imita a dele: o site ocupa o lugar do Home Assistant (172.30.32.2, o
+# único que os apps atendem) e responde pelo nome «supervisor». Nenhum app abre porta para fora.
+name: correria
+
+x-comum: &comum
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: "3"}
+
+# o contêiner perde todos os poderes do sistema; voltam só os que o app usa nos arquivos dele (a mesma lista do apparmor.txt de cada um)
+x-limites: &limites
+  cap_drop: [ALL]
+  cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, FSETID]
+
+x-app: &app
+  <<: [*comum, *limites]
+  networks: [casa]
+  depends_on:
+    pastas: {condition: service_completed_successfully}
+    site: {condition: service_healthy}
+  environment:
+    SUPERVISOR_TOKEN: ${SITE_CHAVE:?Preencha o SITE_CHAVE no arquivo .env}
+    TZ: ${TZ:-America/Sao_Paulo}
+
+services:
+  site:
+    <<: *comum
+    build: &montar {context: ., pull: true} # o Node em dia a cada --build
+    image: correria-site
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    depends_on:
+      pastas: {condition: service_completed_successfully}
+    networks:
+      fora:
+      casa:
+        ipv4_address: 172.30.32.2
+        aliases: [supervisor]
+    ports: ["${SITE_PORTA_LOCAL:-127.0.0.1:8080}:8080"]
+    environment:
+      TZ: ${TZ:-America/Sao_Paulo}
+      SITE_ENDERECO: ${SITE_ENDERECO:?Preencha o SITE_ENDERECO no arquivo .env}
+      SITE_SEM_HTTPS: ${SITE_SEM_HTTPS:-}
+      SITE_CHAVE: ${SITE_CHAVE:?Preencha o SITE_CHAVE no arquivo .env}
+      SITE_QUAIS: ${SITE_QUAIS:-}
+      SITE_IP: ${SITE_IP:-}
+      SITE_PERFIL: ${COMPOSE_PROFILES:-}
+      HA_ENDERECO: ${HA_ENDERECO:-} # quem administra liga o site ao Home Assistant na tela; os dois só servem aos .env de antes
+      HA_TOKEN: ${HA_TOKEN:-}
+      HA_NA_TELA: ${HA_NA_TELA:-}
+    volumes:
+      - ./dados/site:/data
+      - ./dados/share:/share:ro
+      - ./dados/media:/media:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/correria/-/vivo"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 1s
+
+  # cria as pastas dos dados e acaba
+  pastas: &pastas
+    <<: *limites
+    build: *montar
+    image: correria-site
+    command: ["node", "app/pastas.js"]
+    network_mode: none
+    volumes: ["./dados:/dados"]
+
+  # só quando chamado: docker compose run --rm trazer
+  trazer:
+    <<: *pastas
+    profiles: [trazer]
+    entrypoint: ["node", "app/trazer.js"]
+    command: []
+    volumes: ["./dados:/dados", "./backup:/backup:ro"]
+
+  correria-correria:
+    <<: *app
+    image: ghcr.io/correria-code/correria:latest
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, FSETID, SETUID, SETGID, KILL] # os três do fim: o Chrome virtual roda com outro usuário
+    hostname: correria-correria
+    init: true
+    # o vídeo do Chrome virtual: fechado, a não ser com CHROME_PORTA=52000 e SITE_IP=<o número desta máquina> no .env (só na rede de casa)
+    ports: ["${CHROME_PORTA:-127.0.0.1:52000}:52000/udp", "${CHROME_PORTA:-127.0.0.1:52000}:52000/tcp"]
+    volumes: ["./dados/correria:/data", "./dados/share:/share", "./dados/media:/media"]
+
+  correria-cronologia:
+    <<: *app
+    image: ghcr.io/correria-code/cronologia:latest
+    hostname: correria-cronologia
+    volumes: ["./dados/cronologia:/data", "./dados/share:/share", "./dados/media:/media"]
+
+  correria-resolvia:
+    <<: *app
+    image: ghcr.io/correria-code/resolvia:latest
+    hostname: correria-resolvia
+    volumes: ["./dados/resolvia:/data", "./dados/share:/share", "./dados/media:/media"]
+
+  correria-memoria:
+    <<: *app
+    image: ghcr.io/correria-code/memoria:latest
+    hostname: correria-memoria
+    volumes: ["./dados/memoria:/data", "./dados/share:/share", "./dados/media:/media"]
+
+  correria-gerencia:
+    <<: *app
+    image: ghcr.io/correria-code/gerencia:latest
+    hostname: correria-gerencia
+    init: true
+    volumes: ["./dados/gerencia:/data", "./dados/share:/share", "./dados/media:/media"]
+
+  correria-inventario:
+    <<: *app
+    image: ghcr.io/correria-code/inventario:latest
+    hostname: correria-inventario
+    init: true
+    volumes: ["./dados/inventario:/data", "./dados/share:/share", "./dados/media:/media"]
+
+  correria-ofertas-do-bairro:  # o EconomIA
+    <<: *app
+    image: ghcr.io/correria-code/economia:latest
+    hostname: correria-ofertas-do-bairro
+    volumes: ["./dados/economia:/data", "./dados/share:/share", "./dados/media:/media"]
+
+  correria-odisseia:
+    <<: *app
+    image: ghcr.io/correria-code/odisseia:latest
+    hostname: correria-odisseia
+    init: true
+    volumes: ["./dados/odisseia:/data", "./dados/share:/share", "./dados/media:/media"]
+
+  # num computador de casa: o túnel da Cloudflare
+  tunel:
+    <<: *comum
+    profiles: [casa]
+    image: cloudflare/cloudflared:2026.12.2
+    cap_drop: [ALL]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNEL_TOKEN:-}
+    networks: [fora]
+    depends_on:
+      site: {condition: service_healthy}
+
+  # num servidor alugado: o endereço seguro
+  caddy:
+    <<: *comum
+    profiles: [servidor]
+    image: caddy:2.11.9-alpine
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      SITE_ENDERECO: ${SITE_ENDERECO}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./dados/caddy:/data
+    networks: [fora]
+    depends_on:
+      site: {condition: service_healthy}
+
+networks:
+  fora:
+  casa:
+    ipam:
+      config: [{subnet: 172.30.32.0/23, gateway: 172.30.32.1, ip_range: 172.30.33.0/24}]

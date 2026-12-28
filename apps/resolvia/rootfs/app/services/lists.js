@@ -1,0 +1,544 @@
+// As listas do Home Assistant e o que o app põe por cima: os prazos e as notas que a lista não guarda, a tarefa que mudou de nome
+// ou foi apagada, e as listas que entram e saem.
+import { default as fs } from "node:fs";
+import { default as path } from "node:path";
+import { datesInfo, taskKey } from "../data/store.js";
+import { listLooks } from "../reports/report.js";
+import { Recurring } from "./recurring.js";
+import { intervalo } from "./repete.js";
+import { ymd } from "../data/historico.js";
+import { DueAlert } from "./duealert.js";
+import { log } from "../shared/http.js";
+import {
+  DEV, TOKEN, store, PHOTO_DIR, guardados, ha, todoStates, appDueIds, appDescIds, apagadas, rawStates, rawItems, itemWatchers, avisarDados,
+  repeatOn, historico, ownersOn, ownerOf, dividirOn, HA_REST, ages, listWatchers,
+} from "./context.js";
+import { restore, taskSensors } from "./wiring.js";
+import { chegar, onde, lidas, recados } from "./alerts.js";
+import { prazoNa, regraDe, voltaSozinha, lembrarPessoa, retratoDepois } from "./snapshots.js";
+import { suggestion, saveSuggest } from "./suggest-run.js";
+import { lastLists, publishedLists, publishPresence } from "../integrations/presence.js";
+
+const DAY_MS = DEV ? Number(process.env.RESOLVIA_DAY_MS || 0) : 0;
+
+// ---- Prazo no ResolvIA: the lists whose integration takes no date (the Alexa, the Shopping list) get a deadline kept by the app, by the name of
+// the task, like the points. Their state goes to the screen and to the parts of the app with the date features on (resolvia_prazo marks them); the
+// date the screen, the repetition, the tools or a restore send with add_item/update_item stays here (appSend), and the items come with it
+// (itemsWithDue). A task done or deleted loses it. Nothing changes in Home Assistant. Notas no ResolvIA: do mesmo jeito, a lista cuja integração não
+// aceita notas ganha as notas guardadas pelo app (resolvia_notas), com as concluídas; a tarefa apagada perde a dela.
+const F_DUE = 16 | 32; // SET_DUE_DATE | SET_DUE_DATETIME
+const F_DESC = 64; // SET_DESCRIPTION_ON_ITEM
+const notasSaem = new Map(); // entity_id -> the task keys the app deleted: their notes go when the list shows them gone
+// the lists whose integration writes dates of its own without taking one (Análise dos Dispositivos: "unavailable
+// since…"): those dates are information, so no deadlines of the app there
+const infoDates = new Set();
+function withAppDue(id, st) {
+  const f = Number(st && st.attributes && st.attributes.supported_features) || 0;
+  const edita = !!st && !!(f & (1 | 4));
+  const due = edita && !(f & F_DUE) && !infoDates.has(id);
+  const desc = edita && !(f & F_DESC);
+  if (due) appDueIds.add(id);
+  else appDueIds.delete(id);
+  if (desc) appDescIds.add(id);
+  else appDescIds.delete(id);
+  if (!due && !desc) return st;
+  const attributes = { ...st.attributes, supported_features: f | (due ? F_DUE : 0) | (desc ? F_DESC : 0) };
+  if (due) attributes.resolvia_prazo = true;
+  if (desc) attributes.resolvia_notas = true;
+  return { ...st, attributes };
+}
+/** The items of a list with the deadlines the app keeps (only the open ones without a date of their own) and its notes. */
+export function itemsWithDue(id, items) {
+  const map = appDueIds.has(id) && store.dues[id];
+  const notas = appDescIds.has(id) && store.notas[id];
+  if ((!map && !notas) || !Array.isArray(items)) return items;
+  return items.map((i) => {
+    if (!i) return i;
+    const k = taskKey(i.summary);
+    const due = map && i.status === "needs_action" && !i.due && map[k];
+    const nota = notas && !i.description && notas[k];
+    return due || nota ? { ...i, ...(due ? { due } : {}), ...(nota ? { description: nota } : {}) } : i;
+  });
+}
+/** A deadline of the app changed: the screens following the list and the alert see it now. */
+export function pushDues(id) {
+  const raw = rawItems.get(id);
+  if (!raw) return;
+  const items = itemsWithDue(id, raw);
+  recurring.items.set(id, items);
+  for (const w of itemWatchers) if (w.entity === id) w.session.event(w.id, { items });
+  publishPresence();
+  taskSensors.schedule();
+}
+/**
+ * What the app keeps by the name of a task (points, room, equipment, who does it, photos) goes with the task the app deletes: a new one with the
+ * same name was born with them. Marked before Home Assistant is asked (it sends the list before it answers); the function returned takes the marks
+ * back when it refuses. Clearing the done ones marks nothing: a task written again every week keeps what it is worth.
+ */
+function marcarApagadas(id, itens) {
+  const raw = rawItems.get(id) || [];
+  const m = apagadas.get(id) || new Map();
+  const novas = [];
+  for (const x of itens) {
+    const it = raw.find((i) => i.uid === x) || raw.find((i) => i.summary === x);
+    if (!it || !it.uid || m.has(it.uid)) continue;
+    m.set(it.uid, taskKey(it.summary));
+    novas.push(it.uid);
+  }
+  if (m.size) apagadas.set(id, m);
+  return () => {
+    for (const uid of novas) m.delete(uid);
+    if (!m.size) apagadas.delete(id);
+  };
+}
+/** 2.183.0 (Apagados): the tasks about to be deleted, with all the app keeps of each: what the Trazer de volta needs. */
+function oQueTinham(id, itens) {
+  const lista = itemsWithDue(id, rawItems.get(id) || []);
+  return itens.map((x) => lista.find((i) => i.uid === x) || lista.find((i) => i.summary === x)).filter(Boolean).map((i) => {
+    const r = regraDe(id, i);
+    const regra = r && Object.fromEntries(["days", "tipo", "dias", "dia", "mes", "cada", "desde", "uteis"].filter((k) => r[k] != null).map((k) => [k, r[k]]));
+    return {
+      item: { summary: i.summary, description: i.description || "", due: i.due || null, status: i.status },
+      tinha: { points: store.pointsFor(id, i.summary) || 0, rooms: store.roomsFor(id, i.summary), equips: store.equipsFor(id, i.summary), ext: store.externalFor(id, i.summary) || null, passos: store.passosFor(id, i.summary), tempo: store.daTarefa("tempos", id, i.summary), dono: store.daTarefa("quem", id, i.summary), folha: store.daTarefa("folhas", id, i.summary), chegar: store.chegarFor(id, i.summary), photos: store.photosFor(id, i.summary), regra: regra || null },
+    };
+  });
+}
+/** The name of a list as the screens show it. */
+const nomeDaLista = (id) => ((dueLists().get(id) || {}).name || id);
+export const nomesNaLista = (id) => new Set((rawItems.get(id) || []).map((i) => taskKey(i.summary)));
+/** A file that a task may be leaving stays 30 days more (the Desfazer, a previous version), counted from now: see sweepPhotos. */
+export function segurarFoto(f) {
+  try {
+    const full = path.join(PHOTO_DIR, f);
+    const meta = store.anexoMeta(f);
+    if (!meta.em) store.setAnexoMeta(f, { nome: meta.nome, em: Math.round(fs.statSync(full).mtimeMs) }); // the day the screen shows
+    fs.utimesSync(full, new Date(), new Date());
+  } catch {
+    /* the file is gone */
+  }
+}
+/** What the app keeps of a task goes, but its files (segurarFoto). */
+function esquecerTarefa(id, key) {
+  const fotos = store.photosFor(id, key);
+  const n = store.forgetTask(id, key);
+  const usadas = store.photosInUse();
+  for (const f of fotos) if (!usadas.has(f)) segurarFoto(f);
+  return n;
+}
+/** The marked ones that are out of the list: what was theirs goes, unless another with the name is there or a repetition brings it back. */
+export function limparApagadas(id) {
+  const m = apagadas.get(id);
+  if (!m) return;
+  const raw = rawItems.get(id) || [];
+  const uids = new Set(raw.map((i) => i.uid));
+  const nomes = new Set(raw.map((i) => taskKey(i.summary)));
+  const voltam = new Set(recurring.rulesFor(id).map((r) => taskKey(r.match || r.summary)));
+  let n = 0;
+  for (const [uid, key] of [...m]) {
+    if (uids.has(uid) || (voltam.has(key) && !nomes.has(key))) continue;
+    m.delete(uid);
+    if (!nomes.has(key)) n += esquecerTarefa(id, key);
+  }
+  if (!m.size) apagadas.delete(id);
+  if (!n) return;
+  avisarDados({ apagadas: true });
+  publishPresence();
+}
+/**
+ * A rename takes the deadline and the notes the app keeps along before Home Assistant tells the old name is gone (it sends the list before it
+ * answers). Refused, or with Home Assistant away, the function returned puts them back (the task, with the name it had, lost them); without an
+ * answer the new name keeps them too, and the next list says which one is right.
+ */
+function levarAoNome(id, de, para) {
+  if (taskKey(de) === taskKey(para)) return () => {};
+  const era = [de, para].map((n) => [n, store.dueFor(id, n), store.notaFor(id, n)]);
+  const noAr = ha.ready;
+  if (appDueIds.has(id)) store.renameDue(id, de, para);
+  if (appDescIds.has(id)) store.renameNota(id, de, para);
+  return (err) => {
+    for (const [n, due, nota] of noAr && !err.doHA ? era.slice(0, 1) : era) {
+      if (appDueIds.has(id)) store.setDue(id, n, due);
+      if (appDescIds.has(id)) store.setNota(id, n, nota);
+    }
+  };
+}
+/** ha.send for the parts that change tasks: the date of a list without dates and the notes of a list without notes stay in the app. */
+export async function appSend(msg, timeout) {
+  if (msg && msg.type === "todo/item/list") {
+    const r = await ha.send(msg, timeout);
+    return r && (appDueIds.has(msg.entity_id) || appDescIds.has(msg.entity_id)) ? { ...r, items: itemsWithDue(msg.entity_id, r.items) } : r;
+  }
+  const todo = msg && msg.type === "call_service" && msg.domain === "todo";
+  const ids = todo ? [].concat((msg.target && msg.target.entity_id) || []) : [];
+  // The tasks the app deletes from a list without notes: their notes go when the list shows them gone (not before: the repetition adds the next one,
+  // with the same name, before deleting the done one)
+  if (todo && (msg.service === "remove_item" || msg.service === "remove_completed_items") && ids.length === 1 && appDescIds.has(ids[0])) {
+    const raw = rawItems.get(ids[0]) || [];
+    const sai = msg.service === "remove_item" ? [].concat((msg.service_data && msg.service_data.item) || []).map(String) : null;
+    const keys = raw.filter((i) => (sai ? sai.includes(i.uid) || sai.includes(i.summary) : i.status === "completed")).map((i) => taskKey(i.summary));
+    if (sai) for (const k of sai) if (!raw.some((i) => i.uid === k)) keys.push(taskKey(k));
+    if (keys.length) notasSaem.set(ids[0], new Set([...(notasSaem.get(ids[0]) || []), ...keys]));
+  }
+  if (todo && msg.service === "remove_item" && ids.length === 1) {
+    const { fica, ...pedido } = msg; // Fica: it goes to another list, or comes back by its repetition
+    const itens = [].concat((msg.service_data && msg.service_data.item) || []).map(String);
+    const eram = fica ? [] : oQueTinham(ids[0], itens);
+    const desmarcar = marcarApagadas(ids[0], itens);
+    try {
+      const out = await ha.send(pedido, timeout);
+      guardados.apagou(ids[0], nomeDaLista(ids[0]), eram);
+      return out;
+    } catch (err) {
+      desmarcar();
+      throw err;
+    }
+  }
+  const muda = todo && (msg.service === "add_item" || msg.service === "update_item");
+  const id = muda && ids.length === 1 && (appDueIds.has(ids[0]) || appDescIds.has(ids[0])) ? ids[0] : null;
+  const nova = todo && msg.service === "add_item" && ids.length === 1 ? String((msg.service_data || {}).item || "") : "";
+  if (!id) {
+    const out = await ha.send(msg, timeout);
+    if (nova) guardados.voltou(ids[0], nova);
+    return out;
+  }
+  const data = { ...(msg.service_data || {}) };
+  const appDue = appDueIds.has(id);
+  const appDesc = appDescIds.has(id);
+  const hasDue = appDue && ("due_date" in data || "due_datetime" in data);
+  const due = data.due_datetime || data.due_date || null;
+  const hasDesc = appDesc && "description" in data;
+  const nota = data.description;
+  if (appDue) {
+    delete data.due_date;
+    delete data.due_datetime;
+  }
+  if (appDesc) delete data.description;
+  let summary = msg.service === "add_item" ? String(data.item || "") : null;
+  let volta = () => {};
+  if (msg.service === "update_item") {
+    const it = (rawItems.get(id) || []).find((i) => i.uid === data.item || i.summary === data.item);
+    const before = it ? it.summary : String(data.item || "");
+    summary = data.rename ? String(data.rename) : before;
+    if (data.rename && before) volta = levarAoNome(id, before, data.rename);
+  }
+  // only the date or the notes changed: nothing for Home Assistant
+  const soAqui = msg.service === "update_item" && Object.keys(data).length <= 1;
+  const out = soAqui
+    ? {}
+    : await ha.send({ ...msg, service_data: data }, timeout).catch((err) => {
+        volta(err);
+        throw err;
+      });
+  if (hasDue && summary) store.setDue(id, summary, due);
+  let novaSem = false;
+  if (summary && hasDesc) store.setNota(id, summary, nota);
+  // a new task without notes doesn't take the notes of a gone one with the same name
+  else if (summary && appDesc && msg.service === "add_item" && store.notaFor(id, summary) && !(rawItems.get(id) || []).some((i) => taskKey(i.summary) === taskKey(summary))) {
+    store.setNota(id, summary, null);
+    novaSem = true;
+  }
+  if (summary && (hasDue || hasDesc || novaSem)) pushDues(id);
+  if (nova) guardados.voltou(id, nova);
+  return out;
+}
+export const haApp = new Proxy(ha, {
+  get(t, k) {
+    if (k === "send") return appSend;
+    const v = t[k];
+    return typeof v === "function" ? v.bind(t) : v;
+  },
+});
+// A list with deadlines on (a fixed repetition comes back the next day, already with its next day as the deadline)
+const prazosDe = (id) => {
+  const st = todoStates.get(id);
+  const f = Number(st && st.attributes && st.attributes.supported_features) || 0;
+  return store.prefs.app.due_off !== true && !!(f & F_DUE) && !datesInfo(store.prefs.lists[id], f);
+};
+export const recurring = new Recurring({ ha: haApp, store, log, states: todoStates, dayMs: DAY_MS, enabled: repeatOn, prazos: prazosDe });
+const itemSubs = new Map(); // entity_id -> subscription (for the recurring engine and the ages)
+// Mais › Configurações › Opções › Prazos › Avisar o que vence hoje: the lists as the screens show them (name, deadlines on or not)
+export const dueLists = () => {
+  const out = new Map();
+  for (const [id, st] of todoStates) {
+    if (!st || st.state === "unavailable" || st.state === "unknown") continue;
+    const all = (store.prefs.lists || {})[id] || {};
+    const prefs = ownersOn() || !all.owner ? all : { ...all, owner: "" }; // De quem é off: the alert goes to everyone
+    out.set(id, { name: prefs.name || (st.attributes && st.attributes.friendly_name) || id, features: Number((st.attributes && st.attributes.supported_features) || 0), prefs, quem: dividirOn() ? (store.data.quem || {})[id] : null });
+  }
+  return out;
+};
+// it goes to each person of Home Assistant, on the phones tied to them there
+export const dueAlert = new DueAlert({ ha, store, lists: dueLists, items: recurring.items, log });
+/** The lists for the tools, in the order of the app, with the names and what each one takes. */
+/** A list of shopping, as the screen sees it (the icon chosen, or the one the name gives: guessIcon of util.js). */
+function isShoppingList(id, look, prefs) {
+  if (prefs.icon) return prefs.icon === "shopping-cart";
+  return /shopping|compra|mercado|supermerc|feira/.test(`${(look && look.name) || ""} ${(look && look.group) || ""} ${id}`.toLowerCase());
+}
+
+export async function toolLists() {
+  const looks = await lookOfLists();
+  const dueOn = store.prefs.app.due_off !== true;
+  const rows = [...todoStates].map(([id, st]) => {
+    const prefs = store.prefs.lists[id] || {};
+    const features = Number(st.attributes.supported_features) || 0;
+    return { id, name: looks.get(id).name, features, hidden: !!prefs.hidden, owner: ownerOf(prefs), unavailable: st.state === "unavailable" || st.state === "unknown", compras: isShoppingList(id, looks.get(id), prefs), due: dueOn && !datesInfo(prefs, features) };
+  });
+  const order = [...looks.keys()];
+  return rows.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+}
+/**
+ * A new list in Home Assistant, as the person does on the screen (Adicionar integração › Lista de tarefas local): the config flow of local_todo, by
+ * the REST API. Returns the id of the new to-do entity (or "" when it is not there yet).
+ */
+export async function createList(name) {
+  try {
+    return await criarLista(name);
+  } catch (err) {
+    log.warn(`Nova lista: ${err.message}`); // the screen and the CorrerIA say how to make it in Home Assistant
+    throw err;
+  }
+}
+async function criarLista(name) {
+  const post = async (url, body) => {
+    const res = await fetch(`${HA_REST}${url}`, { method: "POST", headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  };
+  const flow = await post("/config/config_entries/flow", { handler: "local_todo", show_advanced_options: false });
+  const done = await post(`/config/config_entries/flow/${encodeURIComponent(flow.flow_id)}`, { todo_list_name: name });
+  if (!done || done.type !== "create_entry") throw new Error((done && (done.reason || JSON.stringify(done.errors || {}))) || "sem resposta");
+  const entry = done.result && done.result.entry_id;
+  for (let i = 0; i < 10 && entry; i++) {
+    const reg = await ha.send({ type: "config/entity_registry/list" }).catch(() => []);
+    const e = (reg || []).find((x) => x.config_entry_id === entry && String(x.entity_id).startsWith("todo."));
+    if (e) return e.entity_id;
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  return "";
+}
+/** As listas que aparecem (as marcadas), na ordem do app. */
+export const listasQueAparecem = () => [...dueLists()].filter(([, l]) => !l.prefs.hidden).map(([id]) => id);
+export const registryState = { cache: null };
+
+export const isTodo = (id) => typeof id === "string" && /^todo\.[a-z0-9_]+$/.test(id);
+
+// ------------------------------------------------------------------ Home Assistant side
+
+export function setTodoState(entityId, raw) {
+  const state = withAppDue(entityId, raw);
+  if (raw) rawStates.set(entityId, raw);
+  else rawStates.delete(entityId);
+  if (state) todoStates.set(entityId, state);
+  else todoStates.delete(entityId);
+  if (lastLists && JSON.stringify(publishedLists()) !== lastLists) publishPresence();
+  for (const w of listWatchers) w.session.event(w.id, { entity_id: entityId, new_state: state || null });
+}
+
+export function syncItemSubs() {
+  for (const id of todoStates.keys()) {
+    if (itemSubs.has(id)) continue;
+    const sub = ha.subscribe(
+      { type: "todo/item/subscribe", entity_id: id },
+      (ev) => {
+        const raw = (ev && ev.items) || [];
+        const antes = rawItems.get(id) || null;
+        rawItems.set(id, raw);
+        const own = raw.some((i) => i && i.due);
+        const st0 = rawStates.get(id);
+        const f0 = Number(st0 && st0.attributes && st0.attributes.supported_features) || 0;
+        if (!(f0 & F_DUE) && own !== infoDates.has(id)) {
+          if (own) infoDates.add(id);
+          else infoDates.delete(id);
+          setTodoState(id, st0);
+        }
+        const st = todoStates.get(id);
+        const up = st && st.state !== "unavailable" && st.state !== "unknown";
+        if (up) lidas.add(id);
+        recados.conferir(); // Antes de olhar os prazos e as repetições, o que o CronologIA mandou com este app fechado
+        // The deadlines until now: the task just done loses its own here, and its fixed repetition counts from it
+        const prazos = (appDueIds.has(id) && store.dues[id]) || null;
+        // the deadlines of the app whose task is done or deleted go, and the one of a task opened again (the Desfazer) comes
+        // back (not when the list comes back empty: a glitch)
+        const dues = up && appDueIds.has(id) && raw.length ? store.seguirDues(id, raw, antes) : { sairam: 0, voltaram: 0 };
+        if (dues.sairam) publishPresence();
+        // The notes of the app whose task is gone (the done ones keep theirs); the empty list only drops the ones the app deleted itself (an empty
+        // list may be a glitch)
+        if (up && appDescIds.has(id)) {
+          const tem = new Set(raw.map((i) => taskKey(i.summary)));
+          if (raw.length) store.dropNotas(id, tem);
+          const sai = notasSaem.get(id);
+          if (sai) {
+            store.dropNotas(id, tem, sai);
+            for (const k of sai) if (!tem.has(k)) sai.delete(k);
+            if (!sai.size) notasSaem.delete(id);
+          }
+        }
+        const items = itemsWithDue(id, raw);
+        const voltaram = restore.chegaram(id, antes, raw);
+        if (up) ages.track(id, items, Date.now(), voltaram);
+        if (up) historico.observar(id, items, { prazos: prazoNa(id), regra: (i) => regraDe(id, i), voltaram, sozinha: (i) => voltaSozinha(id, i) });
+        retratoDepois();
+        recurring.process(id, items, prazos);
+        if (dues.voltaram) pushDues(id); // a screen may have had the list before the deadline came back
+        if (up) limparApagadas(id);
+        taskSensors.schedule();
+      },
+      (err) => {
+        log.warn(`Não consegui acompanhar ${id}: ${err.message}`);
+        itemSubs.delete(id);
+      },
+    );
+    itemSubs.set(id, sub);
+  }
+  for (const [id, sub] of itemSubs) {
+    if (!todoStates.has(id)) {
+      sub.unsubscribe();
+      itemSubs.delete(id);
+      recurring.items.delete(id);
+    }
+  }
+}
+
+export async function loadStates() {
+  const states = await ha.send({ type: "get_states" });
+  const seen = new Set();
+  for (const id of [...chegar.zonas.keys()]) if (!states.some((st) => st.entity_id === id)) onde(id, null);
+  for (const st of states) if (/^zone\./.test(st.entity_id || "")) onde(st.entity_id, st); // antes das pessoas
+  for (const st of states) {
+    if (/^person\./.test(st.entity_id || "")) lembrarPessoa(st), onde(st.entity_id, st);
+    if (!isTodo(st.entity_id)) continue;
+    seen.add(st.entity_id);
+    if (rawStates.get(st.entity_id) !== st) setTodoState(st.entity_id, st);
+  }
+  for (const id of [...todoStates.keys()]) if (!seen.has(id)) setTodoState(id, null);
+  await conferirIds();
+  syncItemSubs();
+}
+
+/**
+ * The entity_id of a list may change in Home Assistant (Configurações › Entidades): the name, the color, whose it is, the points, the repetitions
+ * and the rest go to the new one. Before, the list opened with nothing of it and its repetitions never came back.
+ */
+export function trocarIds(troca) {
+  const ids = Object.keys(troca);
+  if (!ids.length) return;
+  const mudou = store.renameLists(troca);
+  guardados.trocarIds(troca);
+  ages.renameLists(troca);
+  historico.renameLists(troca);
+  if (suggestion.last && suggestion.last.picks.some((p) => troca[p.key.split("|")[0]])) {
+    suggestion.last = { ...suggestion.last, picks: suggestion.last.picks.map((p) => ({ ...p, key: p.key.replace(/^[^|]+/, (id) => troca[id] || id) })) };
+    saveSuggest();
+  }
+  registryState.cache = null;
+  for (const id of ids) log.info(`A lista ${id} agora é ${troca[id]} no Home Assistant: o que o app guarda dela foi junto`);
+  if (!mudou) return;
+  recurring.emit("change");
+  avisarDados({ listas: true });
+  publishPresence();
+}
+/** Which entity_id each list of Home Assistant has now, by its id in the registry: the ones that changed while the app was closed. */
+export async function conferirIds() {
+  try {
+    const regs = (await ha.send({ type: "config/entity_registry/get_entries", entity_ids: [...todoStates.keys()] }, 10000)) || {};
+    const agora = Object.fromEntries(Object.entries(regs).filter(([id, e]) => isTodo(id) && e && e.id).map(([id, e]) => [e.id, id]));
+    trocarIds(Object.fromEntries(Object.entries(store.data.ids || {}).filter(([k, id]) => agora[k] && agora[k] !== id).map(([k, id]) => [id, agora[k]])));
+    store.setIds(agora);
+  } catch (err) {
+    log.warn(`Registro das listas indisponível: ${err.message}`);
+  }
+}
+export const idsState = { timer: null };
+
+/** The repetitions of the tasks the CronologIA brought over: by the uid and, before the item has one, by the name. How many went. */
+export function tirarRepeticoes(d, names = []) {
+  const uids = new Set((Array.isArray(d.uids) ? d.uids : []).map(String));
+  let rules = 0;
+  for (const r of Object.values(store.rules || {})) {
+    if (r.entity_id !== d.entity_id) continue;
+    if (!((r.uid && uids.has(r.uid)) || (!r.uid && names.includes(r.match || r.summary)))) continue;
+    try {
+      recurring.setRule({ entity_id: r.entity_id, uid: r.uid || undefined, summary: r.match || r.summary, days: 0 });
+      rules++;
+    } catch (err) {
+      log.warn(`Não consegui tirar a repetição de "${r.summary}": ${err.message}`);
+    }
+  }
+  return rules;
+}
+
+// The CronologIA brought these tasks over as routines (Trazer do ResolvIA) and deleted them from
+// the list: forget their repetition (or a done one would be created again) and their points.
+export function esquecerLevadas(d) {
+  if (!isTodo(d.entity_id)) return;
+  // Outra tarefa com o nome de uma delas na lista (as duas de antes, ou uma criada depois) fica com o que o app guarda do nome
+  const uids = new Set((Array.isArray(d.uids) ? d.uids : []).map(String));
+  const outras = new Set((rawItems.get(d.entity_id) || []).filter((i) => uids.size && i.uid && !uids.has(i.uid)).map((i) => taskKey(i.summary)));
+  const names = (Array.isArray(d.tarefas) ? d.tarefas : []).map((x) => String(x || "")).filter((x) => x && !outras.has(taskKey(x))).slice(0, 500);
+  const rules = tirarRepeticoes(d, names);
+  // what this app kept about them goes too: points, room, equipment, who does it and photos
+  let n = 0;
+  for (const name of names) n += esquecerTarefa(d.entity_id, taskKey(name));
+  if (n) avisarDados({ apagadas: true });
+  publishPresence();
+  log.info(`Levadas para o ${d.origem || "CronologIA"}: ${names.length} tarefas de ${d.entity_id}${rules ? ` (${rules} repetições tiradas)` : ""}`);
+}
+
+export async function registry() {
+  if (registryState.cache && Date.now() - registryState.cache.at < 15000) return registryState.cache;
+  const entities = {};
+  const devices = {};
+  try {
+    const [ents, devs] = await Promise.all([
+      ha.send({ type: "config/entity_registry/list_for_display" }),
+      ha.send({ type: "config/device_registry/list" }),
+    ]);
+    const need = new Set();
+    for (const e of (ents && ents.entities) || []) {
+      if (!isTodo(e.ei)) continue;
+      entities[e.ei] = { entity_id: e.ei, device_id: e.di || null, name: e.en || null };
+      if (e.di) need.add(e.di);
+    }
+    for (const d of devs || []) {
+      if (need.has(d.id)) devices[d.id] = { id: d.id, name: d.name, name_by_user: d.name_by_user || null };
+    }
+  } catch (err) {
+    log.warn(`Registro de entidades indisponível: ${err.message}`);
+  }
+  registryState.cache = { at: Date.now(), entities, devices };
+  return registryState.cache;
+}
+
+/** repete: how often each task comes back ({list: {uid: days}}), so the CronologIA can put the daily ones first. */
+export function repeatMap() {
+  const out = {};
+  if (!repeatOn()) return out; // paused: nothing repeats
+  for (const r of Object.values(store.rules || {})) {
+    // a fixed one goes with about how many days between two returns (toda segunda: 7; todo dia 5: 30)
+    const n = intervalo(r);
+    if (!r || !r.uid || !(n > 0) || !isTodo(r.entity_id)) continue;
+    (out[r.entity_id] ||= {})[r.uid] = n;
+  }
+  return out;
+}
+/** volta: the day each done one comes back ({list: {uid: "AAAA-MM-DD"}}), where the CronologIA starts the routine that takes its place. */
+export function voltaMap() {
+  const out = {};
+  if (repeatOn()) for (const r of Object.values(store.rules || {})) if (r.uid && r.reopen_at) (out[r.entity_id] ||= {})[r.uid] = r.next_due || ymd(r.reopen_at);
+  return out;
+}
+
+// the devices of the lists (for their names and colors as in the app), read again every 5 minutes
+export let registries = { at: 0, entities: [], devices: [] };
+export async function lookOfLists() {
+  if (Date.now() - registries.at > 5 * 60000) {
+    try {
+      const [ents, devs] = await Promise.all([ha.send({ type: "config/entity_registry/list_for_display" }), ha.send({ type: "config/device_registry/list" })]);
+      registries = { at: Date.now(), entities: (ents && ents.entities) || [], devices: Array.isArray(devs) ? devs : [] };
+    } catch {
+      registries = { at: Date.now(), entities: [], devices: [] };
+    }
+  }
+  return listLooks({ states: todoStates, entities: registries.entities, devices: registries.devices, prefs: store.prefs.lists || {} });
+}

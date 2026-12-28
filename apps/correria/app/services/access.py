@@ -1,0 +1,48 @@
+"""Quem abre o app e quem pode mexer em cada coisa."""
+from shared import acesso
+from shared import administra
+
+from shared import ws_ha
+from integrations import whatsapp
+from services import config
+import settings
+
+# O que troca ou apaga os dados de todos. Exportar e Criar backup continuam de qualquer pessoa da casa
+SO_ADMIN = {"/api/dados/importar": "importar", "/api/dados/restaurar": "restaurar", "/api/dados/zerar": "zerar", "/api/dados/banco": "banco",
+            # As chaves das IAs e do YouTube e as contas do Google, do Gemini Notebook e do Outlook são uma só, da casa toda. Escolher o que fazer
+            # com elas (listas, agendas, notebook, modelo) e testar continuam de todos
+            **dict.fromkeys(("/api/central/chave", "/api/youtube/chave", *("/api/google/" + r for r in ("cliente", "outro", "esquecer", "login", "concluir", "sair")),
+                             *("/api/notebook/" + r for r in ("cliente", "esquecer", "login", "concluir", "desconectar")),
+                             *("/api/outlook/" + r for r in ("cliente", "esquecer", "login", "cancelar", "sair"))), "chaves")}
+# E o que só existe aqui, com a frase dele (o administra.py é igual nos apps e só conhece os dados) 1.169.0: e deixar uma IA de fora entrar ou passar
+# a mudar (quem não administra não aprova a conexão pelo endereço do app)
+SO_ADMIN_DAQUI = {"/api/mcp/desconectar-todas": "desconecta todas as IAs.", "/api/mcp/decidir": "deixa uma IA se conectar.",
+                  "/api/mcp/escolher": "muda o que uma IA conectada pode fazer.", "/api/mcp/avisar": "muda o aviso de acesso estranho.",
+                  "/api/mcp/telas": "liga as telas dentro do Claude.",
+                  **dict.fromkeys(("/api/chegadas/ligar", "/api/chegadas/salvar", "/api/chegadas/apagar"), "escolhe quem é acompanhado."),
+                  **dict.fromkeys(("/api/mcps/salvar", "/api/mcps/apagar", "/api/mcps/desfazer", "/api/mcps/ler"), "mexe nos outros MCPs."),
+                  **dict.fromkeys(("/api/alexa/comecar", "/api/alexa/entrar", "/api/alexa/sair", "/api/alexa/listas"), "liga a conta da Amazon."),
+                  **dict.fromkeys(["/api/programar"] + ["/api/programar/" + r for r in ("pedir", "continuar", "responder", "parar", "apagar", "diferenca", "limites", "baixar", "tirar", "opcoes")], "programa por aqui."),
+                  "/api/voz/mudar": "muda a pergunta por voz."}  # A voz lê os apps, como uma IA conectada
+
+
+def recusa_dados(caminho, user_id):
+    """None quando a pessoa pode fazer esse pedido; senão, (status, frase), o combinado dos 8 apps (administra.py)."""
+    ws = lambda cmd: ws_ha.perguntar(settings.HA_WS, settings.TOKEN, cmd)
+    if caminho in SO_ADMIN_DAQUI:
+        sim = administra.administra(ws, user_id, settings.DEV)
+        return None if sim else (503, administra.NAO_SEI) if sim is None else (403, f"{administra.SO} {SO_ADMIN_DAQUI[caminho]}")
+    acao = SO_ADMIN.get(caminho)
+    return administra.recusa(ws, user_id, acao, settings.DEV) if acao else None
+
+
+def mexe_em_chave(corpo):
+    """Este pedido ao /api/config grava, troca ou apaga uma chave ou a conta do WhatsApp? O token e a chave secreta vazios
+    não mudam nada, e o ID do número igual ao de agora também não; as outras chaves, vazias, apagam."""
+    return (any(str(corpo.get(k) or "").strip() for k in ("token", "segredo")) or any(k in corpo for k in ("youtube_chave", *(f"{p}_chave" for p in settings.CHAVE_RE)))
+            or ("numero_id" in corpo and whatsapp.so_digitos(corpo.get("numero_id")) != config.ler_config()["numero_id"]))
+
+
+# ---------------------------------------------------------------- Quem abre este app
+# o menu do Home Assistant deixou de decidir (panel_admin: false): nasce só para quem administra, como era
+ACESSO = acesso.Acesso(settings.DATA_DIR, settings.SHARE_DIR, "correria", lambda cmd: ws_ha.perguntar(settings.HA_WS, settings.TOKEN, cmd), todos=False, dev=settings.DEV)

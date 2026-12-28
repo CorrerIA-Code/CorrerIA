@@ -1,0 +1,44 @@
+# O site próprio da CorrerIA
+
+Os 8 apps num endereço só (`/correria`, `/correria/economia`…), fora do Home Assistant, ligados a ele ou sozinhos. Para instalar, siga
+**No site próprio** no [manual do CorrerIA](../correria/DOCS.md#no-site-próprio). Aqui, o que serve para mexer no código.
+
+- `app/servidor.js`: liga o portão (porta 8080, o que o navegador abre) e a ponte (porta 80, só na rede dos apps).
+- `app/lib/portao.js`: quem é a pessoa, a página de cada app e o caminho até ele. `pessoas.js`: senhas, convites e aparelhos.
+- `app/lib/ponte.js`: o que os apps pedem ao Home Assistant, pelo nome `supervisor`. `ws.js`: o WebSocket dos dois lados.
+- `app/lib/ligacao.js`: o endereço e o token do Home Assistant, escritos na tela. `gente.js`: quem foi cadastrado só no site, como pessoa da casa para os apps.
+- `app/lib/casa.js`: as listas e as agendas guardadas no site (`dados/site/casa/`), os sensores que os apps contam e os recados entre eles, com as respostas do Home Assistant. `lista.js` e `agenda.js`: as regras de cada uma. `repete.js`: a repetição (RRULE). `guarda.js`: gravar sem perder.
+- `app/lib/fora.js`: as agendas e as listas do Google e do Outlook ao lado das do site: a cópia (`dados/site/casa/fora/`), o relógio e a gravação. `google.js` e `outlook.js`: a conversa com cada serviço. O login e as escolhas vêm do CorrerIA (`POST /core/api/correria/agendas`), e o acesso de uma hora fica só na memória.
+- `app/lib/dohomeassistant.js`: o **Trazer do Home Assistant**: copia as listas e as agendas de lá para o site, com os mesmos ids.
+- `app/lib/lugar.js` e `app/lib/tempo.js`: onde fica a casa, os outros lugares, quem está em cada um e a previsão do tempo (Open-Meteo, OpenWeather ou WeatherAPI.com), em `dados/site/lugares.json` e `onde.json`.
+- `app/lib/avisos.js`: os avisos nos navegadores (Web Push, sem pacote): as chaves, os aparelhos (`dados/site/avisos.json`), a cifra e o envio. Para os apps, cada aparelho é um `notify.mobile_app_site_<id>`. `app/www/avisos.js`: o programa que o navegador guarda para mostrar os avisos. `app/www/receber.js`: ligar e desligar.
+- `app/lib/aparelho.js`: o que o aplicativo do Android conta (a pasta `apk`), como os sensores do aplicativo do Home Assistant (`sensor.site_<id>_battery_level`…), em `dados/site/aparelhos.json`. O texto de um aviso do banco fica só na memória, e a posição vai para a casa (`casa.lugar`). `app/www/aplicativo.js`: o que a tela pede ao aplicativo.
+- `app/lib/relogio.js`: o aplicativo do relógio (a pasta `apk/relogio`). O celular pede um código em `conta/relogio` (5 minutos, uma vez) e o relógio o troca por uma chave só dele, guardada em resumo como uma sessão marcada `so: "relogio"`: ela abre só `/correria/-/api/relogio/…`, e o cookie da pessoa não abre essas rotas.
+- `app/lib/pedidos.js`: o que a casa responde e o que vai ao Home Assistant, em cada modo (`ha`, `site` e `aparelhos`). `fio.js`: a ligação de um app, com os dois lados.
+- `app/lib/enderecos.js`: os 8 apps e os endereços; o mesmo arquivo no servidor e no navegador.
+- `app/www/casca.js`: a página em volta do app, que imita a do Home Assistant, e a lista de apps. `site.js`: entrar, convite, o primeiro acesso, conta e administrar.
+- `app/trazer.js` e `app/lib/tar.js`: o backup do Home Assistant vira a pasta `dados`. `app/pastas.js`: as pastas vazias.
+- A lista de apps dentro de cada app é do `appsdosite.js`, igual nos 8, que procura o `window.parent.correriaSite`.
+
+## Testes
+
+```
+node --test tests/*.test.mjs                               a entrada, a ponte, o backup e o compose.yml
+python -m unittest discover -s tests -p "test_tela.py"     o site na tela (pede o playwright), com apps de mentira
+```
+
+O Google, o Outlook e o serviço de avisos dos testes são de mentira (`tests/_google.mjs`, `tests/_outlook.mjs`, `tests/_push.mjs`), e os do tempo também (`tests/_tempo.mjs`).
+
+Com `SITE_FOTOS=<pasta>`, o segundo guarda as capturas. O `test_instalado.py` roda no GitHub (a ação **Site próprio**): liga o `compose.yml` com as
+imagens publicadas e abre os 8.
+
+## A demonstração
+
+`demo/montar.py` junta os 8 apps em páginas prontas, sem servidor, com uma casa inventada: as prévias que os apps já têm e, no OdisseIA e no CorrerIA, as respostas do servidor de verdade
+gravadas pelo `demo/gravar.py`. A mesma pasta serve três lugares: a página do GitHub (a ação **Demonstração**), o demo e 1234 do site (`app/lib/demo.js`, ligado com `COMPOSE_PROFILES=casa,demo`)
+e o modo de demonstração do aplicativo do Android. `demo/conferir.py` abre tudo num Chromium: nenhum erro, nenhum pedido à internet, nenhum dado de alguém. Nada do que se monta entra no git.
+
+```
+python demo/montar.py <a pasta com os 8 repositórios> <a pasta de saída>
+python demo/conferir.py <a pasta de saída>
+```

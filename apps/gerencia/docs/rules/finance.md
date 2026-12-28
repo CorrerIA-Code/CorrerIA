@@ -1,0 +1,20 @@
+# GerencIA: o dinheiro
+
+Fixos, salário, caixa, faturas, extrato, benefícios e promoções. Cálculo novo vale nos dois lados, `calc.py` e `app.js`. Os caminhos são a partir de `apps/gerencia/`. Entre parênteses, a versão em que a regra nasceu.
+
+- Com a **Conta de luz** ligada, o valor do fixo da luz é travado em todo mês não pago, na tela (`luzTravada`) e no `editar_lancamento` (`_trava_luz`), e mostra a projeção pelo consumo
+- **Salário por hora** (config em Integrações, não em Opções): ligado, o valor do fixo do salário vem das horas (mês recebido) e da previsão, travado como o da luz; `horas.py` e o app.js fazem a mesma conta; os dias úteis sem horas (`dias_sem_horas`/`diasSemHoras`) vão para os Avisos do Agora, e o **Não trabalhei** guarda a folga em `hora_folgas`, sem mudar a previsão nem o salário
+- O dia de um fixo sempre sai de `calc.data_fixo`/`dataFixo` (fim de semana ou feriado: mesmo dia, dia útil seguinte ou anterior, o `fds`), nunca do dia cru; mudar a regra realinha os meses não pagos
+- O fixo de tantos em tantos meses guarda `freq: "meses"` e `cada` (2 a 120); de quanto em quanto tempo ele cai se pergunta ao `meses_fixo`/`mesesFixo`, nunca ao `freq`
+- Caixa, previsão e fim do mês usam a competência configurada (`mes_fecha`, `fim_comp`/`fimComp`), igual no calc.py e no app.js
+- O **Limite por mês** é da categoria de gasto (`limite`) e conta como o Gastos por categoria: o mês do caixa, pela data da compra (`limites_do_mes`/`limitesDoMes`); o aviso do Agora só informa
+- **O que vence, no celular** (`vencimentos.py`, `vence_vez`): uma mensagem por dia de cada assunto; a conta avisa uma vez antes de vencer e outra quando atrasa, e o que já foi fica em `/data/vence_aviso.json`
+- **Benefícios** são dois cartões: **Benefícios Gerais** (sem os de conta com cartão) e **Benefícios de Cartões**, cada um com Novo benefício e Procurar de todos; o achado vai para **Para conferir**
+- Oportunidade de gasto com a lista `cartoes` vazia é o Nenhum: conta todo gasto da conta (débito e crédito); o crédito soma as compras, não o pagamento da fatura
+- **Caixa › Selecionar**: fora os `d:`, as despesas com `vinculo`, os ajustes e os aportes; uma seleção é de um tipo só; a marca fica à esquerda; apagar um fixo do mês só o pula
+- Nova despesa sem categoria usa a mais usada nas últimas 12 com a mesma descrição; Outros e ajustes não ensinam
+- **As compras pelo aviso do banco** ficam num item só das `faturas` (`origem: "celular"`), na mesma conferência das faturas. O texto do aviso nunca se guarda nem vai para uma IA; `vistas` diz quantas a pessoa viu, para a que entrou com a janela aberta não se perder
+- **O extrato pelo Open Finance** é um item das `faturas` por conta (`origem: "banco"`, `conta_banco`), na conferência do extrato em arquivo (`IAS.extrato`). O `ja_lancado` só tira o que é certo (pago, mesma conta, nome e valor) e põe nele o `id_banco`; o que está a pagar vai para a conferência, e pela Conversa ele não é lançado (`a_baixar`). O banco parado é um aviso com `estado: "erro"` (`bancos_parados`). As chaves nunca voltam para a tela nem passam pelo CorrerIA
+- **O Abate no imposto** é o `ir` (`quem`, `doc`, `volta`) do lançamento ou do fixo; num mês do fixo, `ir: null` é não abater. O CPF ou CNPJ (`doc`) só aparece na tela e no Relatório: nenhuma ferramenta do CorrerIA o mostra nem recebe
+- Lançar com `moeda` USD, EUR ou GBP converte pela PTAX do Banco Central e escreve a conversão na obs; sem a cotação, pede o valor em reais
+- **Promoções**: vale também a de parceiro (com a página e o trecho com R$ onde foi vista) e o plano de vários meses com desconto escrito; o preço se confere pelo R$ na página, não pela frase copiada

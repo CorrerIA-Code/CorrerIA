@@ -1,0 +1,12 @@
+## Atalho no celular
+
+Para abrir o {{nome}} direto da tela inicial do celular Android, sem passar pelo menu do Home Assistant:
+
+1. Em **Mais › Configurações › Opções › Atalho no celular**, toque em **Copiar**, junto do **Caminho** (algo como `/app/a1b2c3d4_{{atalho}}`).
+2. No app do Home Assistant, abra **Configurações > Aplicativo complementar > Gerenciar atalhos**.
+3. Em **Atalho fixado**, escolha o tipo **Painel**, cole o caminho, dê um nome e adicione à tela inicial.
+
+<!-- only: correria -->
+O ícone abre o CorrerIA na Conversa.
+<!-- end -->
+Fora do Home Assistant, o cartão não aparece. No site próprio, use o aplicativo CorrerIA do Android.

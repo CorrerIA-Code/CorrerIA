@@ -1,0 +1,106 @@
+# Mudanças
+
+## 1.146.6
+
+- **Segurança**: os programas que vêm junto do app foram atualizados, com as correções mais novas.
+
+## 1.146.5
+
+- **O manual e a página do MemorIA no GitHub** agora dizem como usar com o Home Assistant e sem ele, no site da casa.
+
+## 1.146.4
+
+- **A atualização pelo Home Assistant** volta a funcionar. O endereço dos apps na internet mudou, e a versão nova já baixa do endereço certo.
+
+## 1.146.3
+
+- **Selecionar um texto numa janela** e soltar o dedo ou o mouse fora dela não fecha mais a janela, nos navegadores mais antigos.
+
+## 1.146.2
+
+- **No site próprio**, os avisos de falta de conexão, de microfone bloqueado e de disco cheio, e a aba Dados, falam do site e do computador dele.
+
+## 1.146.1
+
+- **No site próprio, sem permissão para a câmera**, o app diz para liberar no navegador.
+
+## 1.146.0
+
+- **Os dados agora ficam num banco de dados** (SQLite). Na primeira vez que o app abre, ele passa tudo sozinho, confere e guarda os arquivos de antes. Se algo não bater, ele continua com os arquivos de antes e avisa na aba **Dados**.
+- **Baixar banco**, em **Configurações › Dados › Exportar**: uma cópia para consultar num programa de banco de dados. Os blocos **Só eu vejo** das outras pessoas e a senha do **Wi-Fi da visita** não vão junto. Só para quem administra.
+- **Para voltar a uma versão anterior do app**: antes, toque em **Criar backup**. Depois, na versão antiga, abra **Ver backups** e toque em **Restaurar**.
+
+## 1.145.0
+
+- **ChatGPT pelo CorrerIA**: escolha o ChatGPT em **Configurações › Integrações** para conversar, ler fotos e PDFs e passar a fala para texto. A chave da OpenAI fica só no CorrerIA, com **Dividir com os outros apps** ligada lá.
+
+## 1.144.0
+
+- **O site sem o Home Assistant**: as Configurações mostram só o que funciona nele, com os passos para ligar a IA e a fala.
+- **Quem acabou de ser cadastrado** abre o app na hora.
+
+## 1.143.1
+
+- **Listas muito compridas**: a tela só confere os botões que estão perto do que você vê, e uma lista com milhares de linhas não trava mais.
+
+## 1.143.0
+
+- **Lista de apps no site próprio**: quem abre a casa pelo site do CorrerIA troca de app no pé da barra lateral ou, no celular, tocando no nome do app no alto da
+  tela. Dentro do Home Assistant, nada muda.
+
+## 1.142.0
+
+- **«Como faço para…?»**: na **Conversa**, pergunte do seu jeito, como «como faço para guardar uma receita da internet?». A resposta vem curta, tirada do manual do MemorIA, com o botão **Abrir**, que leva à tela certa e mostra o lugar.
+- Se a função está desligada, a resposta diz onde se liga. Se o manual não fala disso, ela diz que não achou.
+- Precisa do **Usar IA** ligado. Vale também na Conversa do CorrerIA 1.190.0.
+
+## 1.141.0
+
+- **Quem abre este app**: em **Mais › Configurações › Opções**, quem administra o Home Assistant escolhe quem da casa abre o MemorIA: **Todos da casa** ou **Só alguns**.
+- Quem não pode abrir vê só um aviso, sem nenhum dado. Quem administra sempre abre.
+- Nada muda até você escolher: a casa toda continua abrindo o MemorIA.
+
+## 1.140.0
+
+- **Como se faz**: uma tarefa do ResolvIA ou uma rotina do CronologIA pode ter a folha que explica. Na hora de fazer, um toque abre a folha aqui, com as fotos.
+- A folha se escolhe lá, na tarefa ou na rotina. Precisa do ResolvIA 2.195.0 ou do CronologIA 1.254.0, com a chave ligada em **Mais › Configurações › Integrações › MemorIA**.
+- As folhas dos blocos **Só eu vejo** não aparecem nos outros apps.
+
+## 1.139.0
+
+- **Procurar nas fotos**: quem procura «chuveiro» em **Folhas** acha a foto do quadro de luz com esse nome. A IA escreve o que há em cada foto nova e o texto que aparece nela.
+- Tocando na foto, a descrição aparece embaixo, com o **Corrigir**. A folha continua igual.
+- Começa desligado, em **Mais › Configurações › Opções › Procurar**. O botão **Ler as fotos de antes** descreve também as que já estavam nas folhas. É uma leitura da IA por foto.
+- As fotos dos blocos **Só eu vejo** não vão para a IA.
+- Pelo CorrerIA também: a busca e a leitura de uma folha dizem o que há nas fotos.
+
+## 1.138.0
+
+- **Receita da internet**: na **Nova folha**, cole o link de uma receita. A folha sai com a foto, os ingredientes e o modo de preparo, sem a propaganda, e com o link do site no fim. Você confere o texto antes de adicionar.
+- A folha já serve ao **Cardápio da semana** e ao **Pôr na lista de compras**.
+- Na maioria dos sites de receita, não usa a IA. Nos outros, a IA lê a página.
+- Começa desligado, em **Mais › Configurações › Opções › Nova folha**. Vídeos e redes sociais, como o Instagram, ficam de fora, e alguns sites não deixam o app ler a página.
+- Pelo CorrerIA também: «guarda esta receita no bloco Receitas», com o link.
+
+## 1.137.0
+
+- **Wi-Fi da visita**: no **⋯** da folha, escreva o nome da rede e a senha. A folha mostra um QR Code: a visita aponta a câmera do celular e entra na internet. O **Imprimir** faz uma página para a geladeira.
+- A senha fica escondida até você tocar em **Mostrar a senha**. Ela não vai para a Conversa, o CorrerIA nem os outros apps. Quem vê o desenho entra na rede: prefira a rede de visitas do roteador.
+- **Ligar e WhatsApp**: o telefone com DDD escrito numa folha ganha os botões ao lado dele, também na resposta da Conversa. O texto da folha não muda.
+
+## 1.136.0
+
+- **Gravar conversa**: na **Nova folha**, grave a consulta ou a reunião, até 2 horas. A folha sai com o **Resumo**, **O que fazer** e **Quem falou o quê**, com o nome de cada pessoa quando ele foi dito.
+- Com a janela fechada, a gravação continua, e uma faixa no alto mostra o tempo. Sem conexão, o áudio espera no aparelho. O **Agora** avisa quando a folha fica pronta.
+- **O que fazer**: cada linha vira compromisso ou remédio no CronologIA ou tarefa no ResolvIA. A janela do outro app já abre com o nome, o dia e a hora.
+- Começa desligado, em **Mais › Configurações › Integrações › Falar**. Precisa do CorrerIA 1.180.0 com a chave do Gemini. O áudio vai para o Google e é apagado do MemorIA quando a folha fica pronta. Avise quem vai ser gravado.
+
+## 1.135.0
+
+- **Usar antes de vencer**: o **Cardápio da semana** mostra as suas receitas que levam algo que está para vencer no InventarIA. Um toque põe a receita no primeiro dia livre, com **Desfazer**.
+- Vale para o que vence nos próximos 14 dias e tem a **Validade** marcada nos consumíveis do InventarIA. Não usa a IA.
+- Pela Conversa também: «o que dá para fazer com o que está vencendo?».
+
+## 1.134.0
+
+- **O ano da casa**: o CorrerIA 1.179.0 mostra, numa página, o que a casa fez no ano. Daqui vão as folhas novas de cada mês, o bloco que mais cresceu e os itens marcados nas listas. O texto das folhas não vai.

@@ -1,0 +1,323 @@
+/* As cores, as letras, o alto das telas e o que vale para tudo. */
+/* Inventário da casa: estilos. Tokens no :root, modo escuro logo abaixo. */
+
+@font-face { font-family: "Barlow"; src: url("fonts/barlow-400.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("fonts/barlow-500.woff") format("woff"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("fonts/barlow-600.woff") format("woff"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("fonts/barlowc-500.woff") format("woff"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("fonts/barlowc-600.woff") format("woff"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("fonts/barlowc-700.woff") format("woff"); font-weight: 700; font-style: normal; font-display: swap; }
+/* A letra à mão das folhas do MemorIA (a mesma do MemorIA; OFL-Caveat.txt) */
+@font-face { font-family: "Caveat"; src: url("fonts/caveat.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+
+:root {
+  /* o fundo e os cartões são os do tema do Home Assistant (hatema.js, igual em todos os apps); os cinzas saem deles e do
+     texto, para todos os apps da família terem o mesmo fundo */
+  --paper: var(--ha-bg-light, #fafafa);
+  --surface: var(--ha-card-light, #ffffff);
+  --surface-2: color-mix(in srgb, var(--surface) 96%, var(--ink));
+  --ink: #1d2125;
+  --ink-2: #3a4148;
+  --muted: #5f6670;
+  --faint: #737b84;
+  --line: color-mix(in srgb, var(--surface) 84%, var(--ink));
+  --line-2: color-mix(in srgb, var(--surface) 74%, var(--ink));
+  --tag: var(--a);
+  --tag-hover: var(--a-hover);
+  --tag-edge: var(--a-edge);
+  --tag-ring: var(--a-ring);
+  --tag-ink: #1d2125;
+  --tag-soft: var(--a-soft);
+  --tag-text: var(--a-text);
+  --rv-accent-ink: var(--tag-text); /* A cor de ler do tema, com o nome que o selectsheet.js procura (no escuro, a --a-text é a tinta do claro) */
+  --warn: #f5c400;
+  --warn-edge: #d4a800;
+  --warn-soft: #fff4c4;
+  --seg-on: var(--surface);
+  --bar: #3a4148;
+  --danger: #b3261e;
+  --acaba-semana: #8a5a00;
+  --acaba-mes: #0a62c9;
+  --conta: #d92d20; /* O número ao lado do Agora: o vermelho e a letra do ResolvIA (4,8:1; no escuro, 7,1:1) */
+  --conta-ink: #ffffff;
+  --amei: #c2255c; /* O coração do Amei */
+  --amei-soft: #fdeaf1;
+  --danger-soft: #fdecea;
+  --ok: #1f6b45;
+  --focus: var(--a-text);
+  --scrim: rgba(18, 21, 24, 0.5);
+  --shadow: 0 28px 70px -18px rgba(18, 21, 24, 0.35), 0 2px 6px rgba(18, 21, 24, 0.08);
+  --toast-bg: #1d2125;
+  --toast-ink: #f1f3f4;
+  --bar-muted: #a7aeb6; /* barras do gráfico que não estão em destaque */
+  --sel-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f6670' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); /* a seta das caixas de seleção, na cor --muted */
+  --font: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-c: "Barlow Condensed", "Barlow", "Arial Narrow", system-ui, sans-serif;
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r: 12px;
+  --r-card: 20px;
+  --r-foto: 8px; /* as fotos, que ficam como eram */
+  --r-lg: 14px;
+  --side-w: 272px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: var(--ha-bg-dark, #111111);
+    --surface: var(--ha-card-dark, #1c1c1c);
+    --ink: #e9ecef;
+    --ink-2: #c9cfd5;
+    --muted: #9aa3ad;
+    --faint: #868f99;
+    --line: color-mix(in srgb, var(--surface) 91%, var(--ink));
+    --line-2: color-mix(in srgb, var(--surface) 82%, var(--ink));
+    --tag-edge: var(--a-edge-d);
+    --tag-ring: var(--a-ring-d);
+    --tag-soft: var(--a-soft-d);
+    --tag-text: var(--a-claro, var(--a));
+    --warn-edge: #b38f00;
+    --warn-soft: #3b3417;
+    --sw-edge: transparent;
+    --seg-on: color-mix(in srgb, var(--surface) 87%, var(--ink));
+    --bar: #c9cfd5;
+    --danger: #ff8a80;
+    --acaba-semana: #f5c400;
+    --acaba-mes: #6cb6ff;
+    --conta: #ff6b5e;
+    --conta-ink: #1a0806;
+    --amei: #ff8fb3;
+    --amei-soft: #3d1f2a;
+    --danger-soft: #3a1f1d;
+    --ok: #79d39f;
+    --focus: var(--a);
+    --scrim: rgba(0, 0, 0, 0.62);
+    --shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.7);
+    --toast-bg: #2b3137;
+    --bar-muted: #4a525a;
+    --sel-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa3ad' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: var(--ha-bg-dark, #111111);
+  --surface: var(--ha-card-dark, #1c1c1c);
+  --ink: #e9ecef;
+  --ink-2: #c9cfd5;
+  --muted: #9aa3ad;
+  --faint: #868f99;
+  --line: color-mix(in srgb, var(--surface) 91%, var(--ink));
+  --line-2: color-mix(in srgb, var(--surface) 82%, var(--ink));
+  --tag-edge: var(--a-edge-d);
+  --tag-ring: var(--a-ring-d);
+  --tag-soft: var(--a-soft-d);
+  --tag-text: var(--a-claro, var(--a));
+  --warn-edge: #b38f00;
+  --warn-soft: #3b3417;
+  --sw-edge: transparent;
+  --seg-on: color-mix(in srgb, var(--surface) 87%, var(--ink));
+  --bar: #c9cfd5;
+  --danger: #ff8a80;
+  --acaba-semana: #f5c400;
+  --acaba-mes: #6cb6ff;
+  --conta: #ff6b5e;
+  --conta-ink: #1a0806;
+  --amei: #ff8fb3;
+  --amei-soft: #3d1f2a;
+  --danger-soft: #3a1f1d;
+  --ok: #79d39f;
+  --focus: var(--a);
+  --scrim: rgba(0, 0, 0, 0.62);
+  --shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.7);
+  --toast-bg: #2b3137;
+  --bar-muted: #4a525a;
+  --sel-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa3ad' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+
+/* Cor do app (data-accent no <html>; o ouro é o padrão): a paleta da família, 12 cores com o nome e a tinta (--a-text) de
+   cada uma, as mesmas do CronologIA. Cada cor traz o preenchimento, a borda, o anel do ilhós e o fundo suave; os nomes com -d
+   são do modo escuro. O texto sobre a cor é sempre escuro (--tag-ink). As amostras do seletor usam as mesmas regras. */
+:root, [data-accent="ouro"] { --a: #f2c14e; --a-text: #8a6100; --a-hover: #f4ca69; --a-edge: #d0a643; --a-edge-d: #ae8b38; --a-ring: #f8dd9e; --a-ring-d: #f7db98; --a-soft: #fdf4df; --a-soft-d: #433e2e; }
+:root[data-accent="vermelho"] { --a-claro: #ff7268; } /* a letra no tema escuro: mais clara, se lê também sobre o fundo clarinho da cor */
+[data-accent="vermelho"] { --a: #ff5a4f; --a-text: #c42a1f; --a-hover: #ff7369; --a-edge: #db4d44; --a-edge-d: #b84139; --a-ring: #ffa49e; --a-ring-d: #ff9f99; --a-soft: #ffe1df; --a-soft-d: #452c2e; }
+[data-accent="coral"] { --a: #ff8a65; --a-text: #b23909; --a-hover: #ff9c7c; --a-edge: #db7757; --a-edge-d: #b86349; --a-ring: #ffbfaa; --a-ring-d: #ffbba6; --a-soft: #ffeae3; --a-soft-d: #453532; }
+[data-accent="laranja"] { --a: #ffa23e; --a-text: #a34a07; --a-hover: #ffb05b; --a-edge: #db8b35; --a-edge-d: #b8752d; --a-ring: #ffcc95; --a-ring-d: #ffc98f; --a-soft: #ffeedc; --a-soft-d: #45392b; }
+[data-accent="verde"] { --a: #8bd45f; --a-text: #3f7a17; --a-hover: #9cda77; --a-edge: #78b652; --a-edge-d: #649944; --a-ring: #bfe7a7; --a-ring-d: #bce6a2; --a-soft: #eaf7e2; --a-soft-d: #314131; }
+[data-accent="menta"] { --a: #4ed3a6; --a-text: #0e7a57; --a-hover: #69dab3; --a-edge: #43b58f; --a-edge-d: #389878; --a-ring: #9ee7ce; --a-ring-d: #98e5cb; --a-soft: #dff7ef; --a-soft-d: #27413d; }
+[data-accent="turquesa"] { --a: #3ccbda; --a-text: #0b7285; --a-hover: #59d3e0; --a-edge: #34afbb; --a-edge-d: #2b929d; --a-ring: #94e2eb; --a-ring-d: #8ee1ea; --a-soft: #dcf6f8; --a-soft-d: #244045; }
+[data-accent="azul"] { --a: #62b5ff; --a-text: #0b67a8; --a-hover: #7ac0ff; --a-edge: #549cdb; --a-edge-d: #4782b8; --a-ring: #a9d6ff; --a-ring-d: #a4d4ff; --a-soft: #e3f2ff; --a-soft-d: #2a3c4c; }
+[data-accent="indigo"] { --a: #8f9bff; --a-text: #3d4bc2; --a-hover: #a0aaff; --a-edge: #7b85db; --a-edge-d: #6770b8; --a-ring: #c1c8ff; --a-ring-d: #bec5ff; --a-soft: #ebedff; --a-soft-d: #32374c; }
+[data-accent="lilas"] { --a: #b99bff; --a-text: #6d3fd6; --a-hover: #c4aaff; --a-edge: #9f85db; --a-edge-d: #8570b8; --a-ring: #d8c8ff; --a-ring-d: #d6c5ff; --a-soft: #f2edff; --a-soft-d: #39374c; }
+[data-accent="rosa"] { --a: #ff77a9; --a-text: #be185d; --a-hover: #ff8bb6; --a-edge: #db6691; --a-edge-d: #b8567a; --a-ring: #ffb4d0; --a-ring-d: #ffb0cd; --a-soft: #ffe7f0; --a-soft-d: #45313d; }
+[data-accent="grafite"] { --a: #b5b9c2; --a-text: #4e5560; --a-hover: #c0c4cb; --a-edge: #9c9fa7; --a-edge-d: #82858c; --a-ring: #d6d8dd; --a-ring-d: #d4d6dc; --a-soft: #f2f2f4; --a-soft-d: #383c41; }
+
+/* ---------- base */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--font);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+img { display: block; max-width: 100%; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 25; background: var(--paper); }
+a { color: inherit; }
+a.site { color: var(--accent); font-weight: 600; } /* Um site citado num texto abre o site */
+button { cursor: pointer; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+::selection { background: var(--tag); color: var(--tag-ink); }
+[hidden] { display: none !important; }
+.sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.ic.sm { width: 16px; height: 16px; }
+.ic.lg { width: 24px; height: 24px; }
+.num { font-family: var(--font-c); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+
+/* ---------- moldura */
+.app { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
+.main { min-width: 0; display: flex; flex-direction: column; }
+.view { width: 100%; max-width: 1040px; margin: 0 auto; padding-block: 4px 120px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); flex: 1; }
+.view:focus { outline: none; }
+@media (min-width: 700px) { .view { padding-block: 8px 72px; padding-left: max(32px, env(safe-area-inset-left, 0px)); padding-right: max(32px, env(safe-area-inset-right, 0px)); } }
+@media (min-width: 1000px) {
+  .app { grid-template-columns: var(--side-w) minmax(0, 1fr); }
+  .view { padding-block: 8px 72px; padding-left: 40px; padding-right: 40px; }
+}
+
+/* barra lateral (computador) */
+.side { display: none; }
+@media (min-width: 1000px) {
+  .side {
+    display: flex; flex-direction: column; gap: 4px;
+    position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto;
+    padding: 20px 14px 24px; border-right: 1px solid var(--line); background: var(--paper);
+  }
+}
+.brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 18px; text-decoration: none; }
+/* o ícone do app antes do nome, no alto e na barra lateral (como no ResolvIA e no CronologIA) */
+.app-ic { display: inline-block; width: 1.15em; height: 1.15em; margin-right: 0.26em; vertical-align: -0.24em; color: var(--ink-2); overflow: visible; }
+.brand .app-ic { width: 32px; height: 32px; margin: -4px 0; flex: none; }
+.brand-name { font: 700 22px/1 var(--font-c); letter-spacing: 0.01em; }
+.brand-name span { color: var(--tag-text); } /* O IA na cor do app, como no alto das telas e nos outros apps */
+.nav { display: grid; gap: 2px; }
+.nav a, .side-room {
+  display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 8px 10px; border-radius: var(--r);
+  text-decoration: none; color: var(--ink-2); font-weight: 500;
+}
+.nav a:hover, .side-room:hover { background: var(--surface-2); } /* o PADROES.md: na barra lateral, só o fundo claro */
+.nav a[aria-current="page"], .side-room[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: inset 3px 0 0 var(--tag); }
+.nav kbd { margin-left: auto; }
+/* O nome do app e o botão que recolhe a barra do lado. Recolhida (.lado-curto, só no computador), ficam os ícones, com o nome da tela na dica, e o
+   número no canto do ícone; as listas, o Procurar e a versão voltam com a barra aberta */
+.side-alto { display: flex; align-items: center; gap: 4px; padding-bottom: 8px; }
+.side-alto > .brand { flex: 1; min-width: 0; padding: 4px 10px; }
+.side-dobra { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--r); color: var(--muted); }
+.side-dobra .ic { width: 20px; height: 20px; }
+@media (min-width: 1000px) {
+  .lado-curto .side { padding-left: 14px; padding-right: 13px; }
+  .lado-curto .side > :not(.side-alto, .nav) { display: none; }
+  .lado-curto .side-alto { flex-direction: column; }
+  .lado-curto .side-alto > .brand { flex: none; width: auto; padding: 4px 0; }
+  .lado-curto .side .brand .app-ic { display: block; margin: 0; }
+  .lado-curto .side .nav a { position: relative; justify-content: center; padding: 8px 0; }
+  .lado-curto .side .nav a > span:not(.side-badge) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .lado-curto .side .nav a > .side-badge { position: absolute; top: 0; left: calc(50% + 2px); margin: 0; box-shadow: 0 0 0 2px var(--paper); }
+  .lado-curto .side .nav kbd { display: none; }
+}
+/* O número do que pede ação, na barra lateral e na aba do celular, com as medidas do .side-badge e do .badge do ResolvIA */
+.side-badge, .tabbar .badge {
+  display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 22px; height: 20px; padding: 0 6px;
+  border-radius: 11px; background: var(--conta); color: var(--conta-ink); font: 600 13px/1 var(--font-c); font-variant-numeric: tabular-nums;
+}
+.side-badge { margin-left: auto; }
+kbd { font: 500 12px/1 var(--font); color: var(--muted); border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 4px; padding: 3px 6px; background: var(--surface); }
+.side-h { display: flex; align-items: baseline; justify-content: space-between; padding: 22px 10px 8px; }
+.side-h h2 { margin: 0; font: 600 17px/1.2 var(--font-c); color: var(--ink); }
+.side-h span { font-size: 13px; color: var(--muted); }
+.side-rooms { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; } /* Um cômodo de nome comprido não empurra os valores para fora */
+/* O Procurar dos cômodos da barra lateral, como o do ResolvIA e do CorrerIA */
+.side-busca { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px; padding: 0 10px; min-height: 40px; border: 1px solid var(--line-2); border-radius: var(--r); color: var(--muted); background: var(--surface-2); }
+.side-busca:focus-within { outline: 2px solid var(--focus); outline-offset: 0; border-color: transparent; }
+.side-busca input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--ink); outline: none; }
+.side-room[hidden], .side-vazio[hidden] { display: none !important; }
+.side-vazio { margin: 4px 10px 8px; font-size: 13px; color: var(--muted); }
+.side-room { min-height: 38px; padding: 6px 10px; font-weight: 400; }
+.side-room .mt { min-width: 53px; } /* Os nomes começam no mesmo ponto, com o código de 3 ou de 4 letras */
+button.side-room { width: 100%; border: 0; background: none; text-align: left; font: inherit; color: var(--muted); }
+.side-room .rn { flex: 1; min-width: 0; line-height: 1.25; overflow-wrap: break-word; } /* O nome inteiro; o comprido passa para a linha de baixo */
+.side-room .rv { font: 500 15px/1 var(--font-c); color: var(--muted); }
+.side-foot { margin-top: auto; padding: 18px 10px 0; font-size: 13px; color: var(--muted); }
+
+/* topo de cada tela, como nos outros apps (EconomIA, ResolvIA): nome do app com "IA" na cor do app,
+   saudação ao usuário do Home Assistant e o título grande da tela. Rola junto com a página. */
+.topbar {
+  width: 100%; max-width: 1040px; margin: 0 auto; padding-top: 18px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 700px) { .topbar { padding-top: 24px; padding-left: max(32px, env(safe-area-inset-left, 0px)); padding-right: max(32px, env(safe-area-inset-right, 0px)); } }
+@media (min-width: 1000px) { .topbar { padding-top: 28px; padding-left: 40px; padding-right: 40px; } }
+/* No computador, a tela e o alto na largura toda, como a Conversa do CorrerIA */
+@media (min-width: 1000px) { .view, .topbar { max-width: none; } }
+.mh-row { display: flex; align-items: center; gap: 12px; min-height: 26px; }
+.mh-row > .top-acts { display: contents; }
+.eyebrow {
+  flex: 1; min-width: 0; margin: 0; font-size: 12px; font-weight: 600; line-height: 1.2; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.brand-word { font: 600 21px/1 var(--font-c); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.brand-word span { color: var(--tag-text); }
+/* O ícone e o nome do alto são o link do Agora, como o da barra lateral */
+a.brand-word { text-decoration: none; -webkit-tap-highlight-color: transparent; }
+@media (min-width: 1000px) { .eyebrow .brand-word, .eyebrow .sep { display: none; } }
+.uplink {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 40px; margin: 12px 0 0 -6px; padding: 6px 10px 6px 4px; border-radius: var(--r-sm);
+  color: var(--ink-2); font-weight: 500; text-decoration: none;
+}
+.page-title { margin: 4px 0 0; font: 700 34px/1.02 var(--font-c); letter-spacing: 0; }
+.page-title:has(> .sec-ic) { display: flex; align-items: center; gap: 12px; }
+.page-title > .sec-ic { width: 42px; height: 42px; border-radius: 12px; }
+.page-title > .sec-ic .ic { width: 23px; height: 23px; }
+.page-sub { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+.top-actions { display: none; gap: 8px; align-items: center; }
+@media (min-width: 700px) { .top-actions { display: flex; } }
+/* No computador, o alto é uma grade: à esquerda a saudação, o ‹ e o título; à direita os botões, que quebram a linha e, sem espaço (a janela
+   estreita, o zoom), ficam só com o ícone. A coluna da direita tem o mínimo dos botões só com o ícone, e o título longo quebra em vez de ficar
+   embaixo deles. */
+@media (min-width: 1000px) {
+  .topbar { display: grid; grid-template-columns: minmax(0, max-content) minmax(300px, 1fr); column-gap: 20px; align-items: start; }
+  .topbar > .mh-row { display: contents; }
+  .topbar .eyebrow, .topbar > .uplink, .topbar > .page-title, .topbar > .page-sub { grid-column: 1; }
+  .topbar .eyebrow { align-self: center; min-height: 26px; display: flex; align-items: center; }
+  .topbar .mh-row > .top-acts {
+    grid-column: 2; grid-row: 1 / span 3; display: flex; flex-wrap: wrap; justify-content: flex-end; align-content: flex-start;
+    align-items: center; gap: 8px; min-width: 0; container-type: inline-size;
+  }
+  .topbar .top-acts > .top-actions { display: contents; }
+}
+
+/* barra de abas (celular): 5 abas com o Adicionar no meio, como nos outros apps */
+.tabbar {
+  position: fixed; inset: auto 0 0 0; z-index: 30; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px);
+}
+@media (min-width: 1000px) { .tabbar { display: none; } }
+/* tudo alinhado por baixo (rótulos na mesma linha); o botão + fica inteiro dentro da barra */
+.tabbar a, .tabbar button {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-height: 64px; min-width: 0;
+  padding: 6px 0 5px; border: 0; background: none; text-decoration: none; color: var(--muted);
+  font-size: 12px; font-weight: 500; line-height: 1.25; white-space: nowrap;
+}
+.tabbar a { position: relative; }
+.tabbar .badge { position: absolute; top: 10px; left: calc(50% + 5px); box-shadow: 0 0 0 2px var(--surface); }
+.tabbar .ic { width: 23px; height: 23px; }
+.tabbar [aria-current="page"] { color: var(--ink); font-weight: 600; }
+.tabbar [aria-current="page"] .ic { stroke: var(--tag-text); stroke-width: 2; }

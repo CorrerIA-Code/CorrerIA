@@ -1,0 +1,43 @@
+## Resumo do dia e da semana
+
+Em **Mais › Configurações › Opções › Resumo**, duas chaves, desligadas de início:
+
+- **Resumo do dia**: no **Horário** escolhido (07:30 de início), um aviso curto no celular de **Quem recebe**: os compromissos e os remédios de hoje, as tarefas, as contas de hoje e dos próximos 3 dias, o tempo, os consumíveis que acabam na semana e os gastos fora do padrão. O que não tem nada fica de fora.
+- **Resumo da semana**: aos domingos, no mesmo horário: os gastos do mês contra o anterior, os próximos 7 dias, as tarefas atrasadas e paradas, o placar e a energia.
+
+O texto inteiro fica na Conversa de cada pessoa. É uma chamada à IA por dia (duas aos domingos), e ele só lê. Se a IA não responde na hora, o CorrerIA tenta de novo a cada 10 minutos, por até 2 horas. **Testar no meu celular** monta o de hoje na hora.
+
+## Avisos
+
+Em **Mais › Configurações › Opções › Avisos**. Cada um tem o **Quem recebe** e o **Testar no meu celular**. Os celulares são os ligados a cada pessoa no Home Assistant, em **Configurações > Pessoas**. Pela Conversa dá para ver e mudar as opções.
+
+- **App parado** (ligado de início): depois de 30 minutos sem resposta de um app, um aviso no sino do Home Assistant (no site, no aparelho de quem administra). Some sozinho quando o app volta.
+- **Correção urgente** (desligado de início): quando sai a correção de uma falha grave da sua versão do Home Assistant, entre as 8h e as 22h, para quem administra.
+- **Modelo novo de IA** (desligado de início; com a chave de uma das IAs): só os modelos que a lista oferece.
+
+### Saiu e esqueceu ligado
+
+Desligado de início. Cinco minutos depois que o último sai de casa, um aviso com o que ficou ligado ou aberto. Ele só avisa: nada apaga sozinho.
+
+- **Apagar luzes**, no aviso, apaga as luzes listadas. Vale por 12 horas, uma vez. Se alguém já voltou, não apaga.
+- **O que conta**: Luzes, Ar e ventilador, Portas e janelas, TV e som, e **Chuva com janela aberta**, com a previsão das próximas 12 horas. Tomadas e interruptores não entram. Em **Ligado ou aberto agora**, desmarque o que pode ficar assim, como a luz do aquário.
+- Quem sai e volta em menos de 5 minutos não recebe nada.
+- Cada celular precisa da localização ligada. Enquanto uma pessoa está sem notícia, o aviso não sai. Uma visita ou uma criança sem celular não aparece: para o app, a casa está vazia.
+
+### Chegou em casa
+
+Desligado de início. Avisa quando a pessoa chega e, na hora marcada, se ela ainda não chegou. Em **Nova chegada**:
+
+- **Pessoa** e **Lugar**: a casa ou uma zona do Home Assistant, criada em **Configurações > Áreas, etiquetas e zonas**. No site sem ele, em **Administrar o site**, em **Lugares e tempo**.
+- **Até que horas** e **Dias**: a chegada conta a partir de 4 horas antes, uma vez por dia.
+- **Descansar nos feriados e nas férias** (com o CronologIA).
+- O aviso do atraso diz onde a pessoa está, há quanto tempo o celular está sem notícia e a bateria. Celular sem bateria parece atraso.
+- Quem é acompanhado recebe um aviso quando a chegada é criada ou muda, e a lista aparece para todos. Só quem administra cria e muda. São até 20. A localização chega com alguns minutos de diferença.
+
+### Despertador de amanhã
+
+Desligado de início; precisa do CronologIA. Na véspera (21:00 de início), compara o despertador do celular com o primeiro compromisso da manhã. O aviso sai se ele toca depois, menos de 30 minutos antes ou não existe: «Dentista às 07:30, e o despertador está para as 08:00.»
+
+- **Quanto antes do compromisso**: 30 minutos, 1 hora, 1 hora e meia ou **Outro**, até 240 minutos.
+- Contam os compromissos com hora, antes do meio-dia. Com 20% de bateria ou menos, fora da tomada, o aviso também diz.
+- **No Android**, ligue o sensor do próximo alarme no app do Home Assistant, ou **Despertador** no aplicativo CorrerIA. Se outro alarme toca antes da meia-noite, o de amanhã não aparece. **No iPhone**, o aviso é só da bateria.

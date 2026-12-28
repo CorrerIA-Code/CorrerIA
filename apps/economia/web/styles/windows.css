@@ -1,0 +1,291 @@
+/* As janelas. */
+.rep-form .field{width:100%;box-sizing:border-box}
+/* Os itens escolhidos, um por linha, com o X; todos vão com o mesmo A cada */
+.rep-varios{display:grid;gap:8px;margin-bottom:8px}
+.rep-vario{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 8px 0 14px}
+.rep-vario-n{flex:1 1 auto;min-width:0;padding:6px 0;line-height:1.25;overflow-wrap:break-word}
+/* O número e, embaixo, dias, semanas e meses em botões; com espaço no campo (a .prazo em volta), os três numa linha e, com mais, ao lado do número */
+.rep-cada{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.rep-cada > .escolhas{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rep-cada > .escolhas > :last-child:nth-child(odd){grid-column:1 / -1}
+@container (min-width:300px){.rep-cada > .escolhas{grid-template-columns:repeat(3,minmax(0,1fr))}.rep-cada > .escolhas > :last-child:nth-child(odd){grid-column:auto}}
+@container (min-width:400px){.rep-cada{grid-template-columns:5.5em minmax(0,1fr)}.rep-cada > input.field{text-align:center}}
+.rep-cada.uma{grid-template-columns:5.5em auto;justify-content:start;align-items:center}.rep-cada.uma > input.field{text-align:center} /* Uma unidade só: «[10] dias» */
+/* os campos de uma janela (o padrão da família): o título com 14 px, peso 500, na cor secundária e o ícone de 18 px na cor do
+   app; o campo que fecha mostra o escolhido ao lado do título */
+.jn-campo{display:flex;flex-direction:column;gap:7px;min-width:0}
+/* 1.94.0 (padrão do GerencIA): a linha fina separando o campo que nunca retrai (como o Item) dos campos dobráveis */
+/* A linha entre o campo que não fecha e o que fecha, no meio dos 18 px (o campo escondido não conta) */
+.jn-campo:not(.dobravel):has(+ .jn-campo.dobravel:not([hidden])){border-bottom:1px solid var(--line);padding-bottom:18px}
+.jn-campo.dobravel:not([hidden]) + .jn-campo:not(.dobravel){border-top:1px solid var(--line);padding-top:18px}
+.jn-tit{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;font-weight:500;color:var(--muted);-webkit-tap-highlight-color:transparent}
+.jn-tit > svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.jn-campo.dobravel > .jn-tit{cursor:pointer;user-select:none}
+.sub-lbl{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--muted);margin:18px 0 7px}
+.sub-lbl > svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.jn-tit > .seta{margin-left:auto;stroke:var(--muted);transition:transform .15s}
+.jn-campo.fechado > .jn-tit > .seta{transform:rotate(-90deg)}
+.jn-tit > .fl-val{display:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-weight:400}
+.jn-campo.fechado > .jn-tit > .fl-val{display:block}
+.jn-campo.fechado > :not(.jn-tit){display:none}
+/* 1.152.0 (o Quanto pagou?): o campo de dinheiro, com o R$ junto do número (o .money do InventarIA) */
+.reais{position:relative}
+.reais::before{content:"R$";position:absolute;left:15px;top:0;bottom:0;display:flex;align-items:center;font-size:16px;font-weight:500;color:var(--muted);pointer-events:none}
+.reais > .field{width:100%;padding-left:42px;font-size:19px;font-weight:600;line-height:1.2}
+#pagoVezes{margin:1px 0 0}  /* 8 px até o campo: os 7 px do vão e 1 */
+.jn-acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.jn-acoes > *{width:auto;min-width:0}
+.jn-acoes > :only-child{grid-column:1 / -1} /* O Salvar sozinho na largura da janela (sem o Cancelar: o X, o fundo e o Voltar fecham) */
+.rep-lista{list-style:none;margin:0;padding:0}
+/* Mais › Reposição, cada grupo num cartão; o Apagar na janela, só o ícone, ao lado do Salvar */
+.rep-grupos{display:flex;flex-direction:column;gap:18px}
+#repLinha,#repAlto{margin:0}
+.sec-head h2 .sec-n{margin-left:8px;font-family:var(--font-body);font-stretch:100%;font-size:14px;font-weight:500;color:var(--muted)}
+.rep-lista .hist-row:first-child{border-top:0}
+
+.jn-acoes:has(> #repApagar:not([hidden])){grid-template-columns:50px minmax(0,1fr)}
+.jn-acoes:has(> #repApagar[hidden]) > #repSalvar{grid-column:1 / -1}
+/* O Adicionar e abrir outro e o Adicionar, do mesmo tamanho */
+.jn-acoes:has(> #repOutro:not([hidden])) > #repSalvar{grid-column:auto}
+/* O pé de toda janela (.jn-acoes) fica fora da regra das fileiras de botões (o min-width: fit-content e o nowrap deixavam o Adicionar e abrir outro
+   mais largo, por baixo do Adicionar): os dois do mesmo tamanho, lado a lado, com 10 px entre eles (o .sheet-actions do ResolvIA); o nome quebra
+   entre as palavras, em duas linhas justas nos 50 px, e o semcorte.js diminui a letra antes de tirar o ícone */
+.jn-acoes > :is(.btn, .ghost.big){min-width:0;white-space:normal;line-height:1.12;padding:3px 14px;text-wrap:balance}
+@media (max-width:380px){.jn-acoes > :is(.btn, .ghost.big){padding-left:10px;padding-right:10px;gap:5px}}
+#repApagar{padding:0}
+#repApagar svg{width:20px;height:20px}
+/* Mais › Combustíveis, um cartão por combustível; no computador, dois por linha, da altura do maior */
+#combCorpo{display:flex;flex-direction:column;gap:18px}
+#combLinha{margin:0}
+.comb-postos{list-style:none;margin:0;padding:0}
+.comb-postos li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.comb-postos li:first-child{border-top:0}
+.comb-p{display:flex;flex-direction:column;gap:2px;min-width:0}
+.comb-p > span{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.comb-v{flex:none;font-variant-numeric:tabular-nums}
+@media (min-width:1000px){#combCorpo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}#combCorpo > #combustivel{grid-column:1 / -1}#combCorpo > .fechada{align-self:start}}
+.rep-lista .hist-add small b{font-weight:600;color:var(--warn)}
+/* As linhas da Reposição como as das outras listas (os postos, as Oportunidades): 10 px em cima e embaixo, a linha de baixo com 14 px */
+.rep-lista .hist-row{padding:10px 0}
+.rep-lista .hist-add small{font-size:14px}
+/* A foto do consumível do InventarIA à esquerda da linha, como a miniatura das linhas de item do InventarIA (56 px; 48 px no celular; cantos de 6
+   px; 14 px e 12 px até o nome); sem foto, a linha fica como era */
+.rep-foto{flex:none;width:56px;height:56px;border-radius:6px;object-fit:cover;background:var(--line);margin-right:4px;cursor:pointer}
+@media (max-width:480px){.rep-foto{width:48px;height:48px;margin-right:2px}}
+.rep-lista .hist-add b{overflow-wrap:break-word;max-width:100%}
+/* O Mapa de cada posto, como o das lojas */
+.comb-p > .map-a{align-self:flex-start;margin-top:4px}
+/* O − e o + de um dia na linha da Reposição (os do InventarIA: 40 px, redondos, à direita); com menos de 380 px, o ⋯ */
+.rep-dias{display:flex;align-items:center;gap:6px;flex:none}
+.rep-d{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rep-d svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rep-d.rep-dmenu svg{fill:currentColor;stroke:none}
+.rep-d:disabled{opacity:.4;cursor:default}
+.rep-d.rep-dmenu{display:none}
+@media (max-width:379.98px){.rep-dias > .rep-d:not(.rep-dmenu):not(.rep-dapaga){display:none}.rep-dias > .rep-d.rep-dmenu{display:inline-flex}}
+/* O Apagar de cada linha, redondo como o − e o +, em vermelho com a lixeira; no computador, as linhas de cada cartão em duas colunas (a de cima de
+   cada coluna sem o traço) */
+.rep-d.rep-dapaga{color:var(--deal);border-color:color-mix(in srgb,var(--deal) 55%,transparent)}
+@media (min-width:1000px){.rep-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.rep-lista > .hist-row:nth-child(2){border-top:0}
+  .rep-lista > .rep-vez:nth-child(2){border-top:0;padding-top:0}}  /* Nos cartões do Agora, as duas colunas começam alinhadas */
+.rep-dias-val{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;text-align:center}
+.rep-dias-val b{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-size:23px;font-weight:700;line-height:1.1}
+.rep-dias-val small{color:var(--muted);font-size:14px}
+.rep-dias-grandes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rep-dias-grandes > .rep-dg{padding:6px 8px}
+.rep-dias-grandes > .rep-dg:disabled{opacity:.4;cursor:default}
+.rep-de{display:inline-block;margin-left:6px;font-size:13px;font-weight:500;color:var(--muted)}
+.rep-vez{padding:12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.rep-vez:first-child{border-top:0;padding-top:0}
+.rep-vez:last-child{padding-bottom:0}
+/* A foto à esquerda do nome e do quando; no Acabando no InventarIA, um link que abre a ficha lá */
+.rep-vez > .rep-ln{display:flex;align-items:center;gap:10px;min-width:0;color:inherit;text-decoration:none}
+.rep-ln > .rep-foto{margin-right:0;cursor:inherit}
+.rep-ln > .rep-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+a.rep-ln{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rep-vez b{font-weight:600;overflow-wrap:anywhere}
+.rep-vez small{color:var(--muted);font-size:13px}
+.rep-vez > .row-form{flex-wrap:nowrap}
+@media (min-width:1000px){.rep-vez > .rep-ln{flex:999 1 220px;align-self:stretch}}
+.rep-vez > .row-form > :is(.btn, .ghost.big){flex:1 1 50% !important;box-sizing:border-box;min-width:0 !important;padding-left:8px;padding-right:8px} /* lado a lado também em 320 px */
+/* Os dois botões ao lado do nome só quando sobram 220 px para ele; senão, embaixo, na largura da coluna. Entre 1000 e 1130 px (o notebook com o menu
+   do Home Assistant aberto) o nome ficava com largura zero, uma letra por linha */
+@media (min-width:1000px){.rep-vez{flex-flow:row wrap;align-items:center}.rep-vez > .row-form{flex:1 1 348px;min-width:0}.rep-vez > .row-form > :is(.btn, .ghost.big){width:auto !important}}
+.foto-box{display:flex;flex-direction:column;gap:10px;border:1px dashed var(--accent-text);border-radius:12px;padding:12px}
+.foto-box .hint,.cod-box .hint{margin:0}
+#fotoMsg:empty,#fotoItens:empty,#fotoPrev:empty,#codMsg:empty{display:none}
+.foto-box > .row-form:has(> #fotoLer[hidden]){display:none}
+.arq{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}
+.foto-th{position:relative;aspect-ratio:1}
+.foto-th img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+.foto-rm{position:absolute;top:-7px;right:-7px;width:26px;height:26px;border-radius:50%;border:2px solid var(--surface);background:var(--ink);color:var(--surface);font-size:16px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer}
+.foto-add{aspect-ratio:1;border:1.5px dashed var(--accent-text);border-radius:var(--r-ctl);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--accent-text);font-size:12px;font-weight:600;text-align:center;cursor:pointer}
+.foto-add svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.foto-box textarea{resize:vertical;min-height:72px;font:inherit}
+.enc-loja{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.foto-itens{display:flex;flex-direction:column;gap:6px}
+.foto-itens li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.foto-itens .field{flex:1 1 160px}
+.foto-itens .foto-nota{flex:1 0 100%;margin:-2px 0 4px;padding-left:34px;font-size:13px;line-height:1.45;color:var(--muted)}
+.foto-itens .foto-nota.av{color:var(--deal);font-weight:600}
+.foto-itens .qtd{flex:none;min-height:var(--altura);margin-left:auto}
+/* O nome de cada item e o benefício de cada cupom mostram o texto todo (crescem com ele; o canto aumenta) */
+textarea.field.grow{field-sizing:content;min-height:var(--altura,50px);max-height:40vh;resize:vertical;line-height:1.4;padding-top:12px;padding-bottom:12px}
+
+.rot-op{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;min-height:var(--altura);background:transparent;border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));border-radius:12px;padding:9px 12px;font:inherit;font-size:13.5px;color:var(--ink);text-align:left;cursor:pointer}
+.rot-op[aria-pressed="true"]{border-color:var(--accent-text);box-shadow:inset 0 0 0 1px var(--accent-text)}
+
+/* lojas */
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.row:first-child{border-top:0}
+.r-name{font-weight:600}
+.r-sub{font-size:13px;color:var(--muted);grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.r-val{font-family:var(--font-display);font-stretch:75%;font-weight:750;text-align:right}
+.track{display:inline-flex;align-items:center;gap:9px;cursor:pointer;min-width:0}
+.row.has-track .r-sub{padding-left:26px}
+#lojaBusca{width:100%}
+.busca-linha > .busca-lupa{flex:1;min-width:0}
+#lojasLinha{margin:0}
+/* O tipo de loja em abas, as mesmas das Configurações (a barra cinza com a escolhida um tom acima); aqui sem ficar presa no alto */
+.mais-abas.lojas-abas{position:static;box-shadow:none}
+.abas-wrap:has(> .lojas-abas){position:relative;top:auto;z-index:auto}
+.abas-wrap:has(> #lojasAbas){margin:8px 0 4px}
+.abas-wrap:has(> .lojas-abas[hidden]){display:none}
+#lojasCats.com-abas > .group:first-child > h3{display:none}
+.lojas-filtro{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 0}
+.lojas-filtro[hidden]{display:none}
+#lojasAlto.alto-lista{margin-bottom:0}
+.lojas-filtro label{font-size:15px;font-weight:600;cursor:pointer}
+.lojas-filtro .n{color:var(--muted);font-weight:500}
+.row.out .r-name,.row.out .r-val,.row.out .src{color:var(--muted)}
+.src{font-size:12px;font-weight:600;padding:1px 7px;border-radius:6px;border:1px solid var(--line);color:var(--ink)}
+.src.map-a{display:inline-flex;align-items:center;gap:3px;color:var(--accent-text);border-color:var(--accent-text);text-decoration:none}
+.src.map-a svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* A linha da loja em blocos: cada informação numa linha, os links juntos, de onde vem o preço, os recolhidos */
+.r-sub > .r-l,.r-sub > .r-links,.r-sub > .r-preco,.r-sub > details{flex:1 1 100%}
+.r-links,.r-preco{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.r-links:empty,.r-preco:empty{display:none}
+.r-preco > .r-l{flex:1 1 100%}
+/* Os botões da loja no padrão do app: na largura da linha, dois por linha no celular; 250 px no computador. Sempre dois por linha no celular; num
+   celular estreito, um texto longo vai para a segunda linha (nunca cortado) */
+.loja-botoes{flex:1 1 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.loja-botoes > .loja-btn{width:100%;min-width:0;padding:0 8px}
+.clube-ben > a{display:block;margin-top:6px}
+.loja-botoes > :last-child:nth-child(odd){grid-column:1/-1}
+.loja-btn.clube[aria-pressed="true"],.loja-btn.marca[aria-pressed="true"]{border-color:var(--accent-text);background:var(--accent-soft);color:var(--ink)}
+@media (min-width:1000px){.loja-botoes{grid-template-columns:repeat(auto-fill,250px)}.loja-botoes > :last-child:nth-child(odd){grid-column:auto}}
+.note{font-size:13px;color:var(--muted)}
+
+footer{font-size:13px;color:var(--muted)}
+/* O aviso como o do ResolvIA e da CronologIA: um retângulo de cantos redondos (não a pílula), as cores invertidas, a sombra, o texto em peso normal
+   e, à direita, o Desfazer com o ícone, na cor do app e sem o sublinhado */
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:14px;width:max-content;max-width:min(560px,calc(100% - 28px));box-sizing:border-box;padding:12px 18px;border-radius:16px;background:var(--ink);color:var(--surface);font-size:15px;font-weight:500;line-height:1.35;box-shadow:0 12px 34px rgba(0,0,0,.35);animation:ec-toast .28s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes ec-toast{from{opacity:0;transform:translate(-50%,14px)}}
+.toast:has(.toast-a){padding-right:10px}
+.toast .toast-a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:0;margin:-6px 0;padding:6px 8px;border:0;border-radius:var(--r-ctl);background:none;color:color-mix(in srgb,var(--accent) 55%,var(--surface));font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.toast .toast-ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Com o Quanto pagou? ao lado do Desfazer, os botões juntos no fim; sem caber na linha da frase, embaixo dela */
+.toast .toast-m{flex:1 1 auto;min-width:0}
+.toast .toast-as{flex:none;display:flex;align-items:center;gap:4px;margin-left:auto}
+.toast .toast-as .toast-a{position:relative}
+.toast .toast-as .toast-a::after{content:"";position:absolute;inset:-8px 0} /* o toque com 48 px, sem mudar o desenho */
+.toast:has(#toastMais){flex-wrap:wrap;row-gap:12px}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+
+/* ===== Tipografia (a mesma do InventarIA): Barlow no texto, Barlow Condensed em títulos, números e valores ===== */
+:root{
+  --font-body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-display:"Barlow Condensed",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"Barlow Condensed",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+body{font-size:16px;line-height:1.5;font-weight:400}
+h1,h2,.brand,.por,.fact .v,.t-ben,.off,.tag-valor,.opp-val strong,.r-val,.people .field,.code{font-stretch:normal;letter-spacing:0}
+.num,.por,.de,.r-val,.opp-val,.fact .v,.t-ben,.off,.tag-valor,.i-save,.i-others,.tam-list,.parada,.rot-total,.rot-op,.code,.people .field{font-variant-numeric:tabular-nums}
+/* campos: 16px para o celular não dar zoom */
+.field,input,select,textarea{font-size:16px}
+.people label{font-size:14px;font-weight:500;color:var(--muted)}
+.hint,.ia-st,.lock{font-size:13px}
+/* botões */
+.rot-op{font-size:15px;font-weight:500}
+.copy,.pick,.seg button,.hide-btn,.linkbtn{font-size:14px;font-weight:500}
+.tab{font-size:12px;font-weight:500}
+/* títulos */
+.brand{font-family:var(--font-display);font-size:20px;font-weight:600}
+h1{font-family:var(--font-display);font-weight:700;font-size:34px;line-height:1.02}
+/* O título da tela com o ícone num quadrado */
+#screenTitle{display:flex;align-items:center;gap:12px}
+.tela-ic{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent-text)}
+.tela-ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+h2.big,.sec-head h2,.set-head h2{font-family:var(--font-display);font-weight:700;font-size:23px;line-height:1.1} /* o PADROES.md: 23 px, peso 700 */
+h3{font-size:14px;font-weight:500}
+.set-t{font-size:15px;font-weight:600} /* O nome em 600 15px */
+.i-prod,.d-prod,.opp-txt b{font-size:16px;font-weight:600}
+.r-name{font-weight:600}
+/* valores */
+.por,.r-val,.opp-val strong{font-family:var(--font-display);font-size:20px;font-weight:600}
+.por .un{font-size:13px}
+.i-best .por{font-variant-numeric:tabular-nums;font-size:23px;font-weight:700}
+.rot-total .por{font-variant-numeric:tabular-nums;font-size:34px;font-weight:700;line-height:1}
+.fact .v{font-variant-numeric:tabular-nums;font-size:23px;font-weight:700;line-height:1}
+@media (min-width:1000px){.fact .v{font-size:34px}}
+.t-ben{font-family:var(--font-display);font-size:23px;font-weight:600;line-height:1.1}
+.ticket.login .t-ben,.ticket.testar .t-ben{font-size:20px}
+.off{font-family:var(--font-display);font-size:16px;font-weight:700}
+.code{font-family:var(--font-display);font-size:20px;font-weight:700;letter-spacing:.04em}
+.people .field{font-family:inherit;font-size:16px;font-weight:400;line-height:1.4} /* O campo de número é um campo como os outros (o #nfce-ger-parc-n do InventarIA) */
+.parada-n{font-family:var(--font-display);font-size:15px}
+.tag-eyebrow{font-size:15px;font-weight:600}
+.tag-valor{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-weight:700;font-size:clamp(48px,15vw,76px);line-height:.95}
+.tag-sub{font-size:15px}
+/* textos secundários 14px, legendas 13px, selos 12px, avisos 15px */
+.sec-meta,.rhythm,.d-meta,.r-sub,.i-online,.i-tam,.i-avulso,.opp-txt small,.sync,.cat-note,.t-cond,.parada ul,.rot-sub,.set-line,.checks,.foto-itens{font-size:14px}
+.de,.opp-val small,.i-foot,.fact .s,.why,footer,.tam-list li,.i-others li,.parada-h .sub,.cup-row .r-name small,.r-dica,.foto-add,.hide-menu{font-size:13px}
+.chip,.dchip,.src,.tarja,.t-rede,.i-best .lbl,.rot-total .lbl,.i-save{font-size:12px;font-weight:600}
+.banner,.busca-msg,.empty,.confirma,.toast{font-size:15px}
+@media (max-width:900px){
+  .cols,.cols.even{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .summary{gap:8px}
+  .fact{padding:10px 12px}
+}
+
+/* ===== 0.11: padrões dos outros apps (InventarIA, GerencIA, ResolvIA, CronologIA) ===== */
+/* ícone num quadradinho no tom da cor do app, em cada título */
+.sec-head h2,.set-head h2{display:flex;align-items:center;gap:10px;min-width:0}
+.h-ic{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:11px;background:var(--accent-soft);color:var(--accent-text)}
+.h-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* Usar IA desligado: some tudo o que usa IA */
+.sem-ia .so-ia{display:none!important}
+html:not(.sem-ia) .so-semia{display:none!important}
+/* etapa da busca desligada em Mais › Configurações › Opções: some da ordem da busca */
+.sem-diretas .so-diretas,.sem-folhetos .so-folhetos,.sem-itens .so-itens{display:none!important}
+/* O Escolher fotos, o Colar mensagem, o Falar, o Histórico e o Código de barras são botões de ação como os outros, dois por linha (antes, quadros
+   altos com o ícone em cima); o que está aberto fica marcado, e um sozinho no fim ocupa a linha (o arrumaTiles) */
+.ler-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ler-tiles > .ler-tile{min-width:0;padding:6px 8px}
+.ler-tile[aria-expanded="true"]{border-color:var(--accent-text);background:var(--accent-soft)}
+.ler-tile > .n{flex:none;font-size:13px;color:var(--muted)}
+/* uma fileira que o semcorte.js pôs numa linha só: o último não ocupa mais a linha toda */
+.sc-linha > *{grid-column:auto!important}
+/* Mais › Configurações em abas, presas no alto ao rolar */
+.mais-abas{position:sticky;top:0;z-index:12;display:flex;gap:2px;padding:4px;min-height:50px;align-items:center;border-radius:14px;background:color-mix(in srgb,var(--surface) 95%,var(--ink));border:1px solid color-mix(in srgb,var(--surface) 91%,var(--ink));box-shadow:0 0 0 8px var(--bg);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mais-abas button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--muted);font-size:15px;font-weight:500;white-space:nowrap}
+.mais-abas button[aria-selected="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.mais-abas svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+:root[data-theme="dark"] .mais-abas button[aria-selected="true"]{background:color-mix(in srgb,var(--surface) 84%,var(--ink))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mais-abas button[aria-selected="true"]{background:color-mix(in srgb,var(--surface) 84%,var(--ink))}}
+/* Até 600 px, só o nome */
+@media (max-width:600px){.mais-abas button{padding:0 6px;font-size:13px}.mais-abas button > svg{display:none}}
+.mais-painel{display:flex;flex-direction:column;gap:18px;min-height:60vh}
+.mais-painel.achados{min-height:0}
+.painel-lead{color:var(--muted);font-size:15px;max-width:64ch}
+.foot{margin:12px 0 0;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}
+.foot b{font-family:var(--font-display);font-weight:600;font-size:19px;color:var(--ink)}
+.foot b .ia{color:var(--accent-text)}
+/* Mais: um menu, como no GerencIA e no InventarIA. Cada função na sua linha e na sua tela (Casa, Lojas), depois
+   Configurações (em abas) e, por último, Sobre (a página dos outros apps, a do CronologIA, nas cores e fontes daqui) */
+.menu-list{margin:4px 0 0;padding:0 14px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card)} /* O Mais é um cartão */
+.menu-list > li:last-child > .menu-row{border-bottom:0}

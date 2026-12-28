@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="text-scale" content="scale" />
+    <title>MemorIA</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html,
+      body,
+      #app {
+        margin: 0;
+        height: 100%;
+      }
+      body {
+        background: var(--ha-bg-dark, #111111);
+        overflow: hidden;
+      }
+      #boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 0 24px;
+        text-align: center;
+        font: 600 15px system-ui, sans-serif;
+        color: #a097ab;
+      }
+      @media (prefers-color-scheme: light) {
+        body {
+          background: var(--ha-bg-light, #fafafa);
+        }
+        #boot {
+          color: #5f5869;
+        }
+      }
+      /* 1.70.2 (o PADROES.md, «Rolagem fina»): no computador, a rolagem fina também no documento (as caixas de
+         seleção abrem aqui, fora do app); no celular, a do aparelho */
+      @media (hover: hover) and (pointer: fine) {
+        *::-webkit-scrollbar { width: 10px; height: 10px; }
+        *::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; }
+        *::-webkit-scrollbar-thumb { background: color-mix(in srgb, currentColor 22%, transparent); border: 3px solid transparent; border-radius: 99px; background-clip: padding-box; }
+        *::-webkit-scrollbar-button { display: none; }
+        @supports not selector(::-webkit-scrollbar) {
+          * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 25%, transparent) transparent; }
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        @keyframes vt-slide-to-left { to { transform: translateX(-14%); opacity: 0; } }
+        @keyframes vt-slide-from-right { from { transform: translateX(14%); opacity: 0; } }
+        @keyframes vt-slide-to-right { to { transform: translateX(14%); opacity: 0; } }
+        @keyframes vt-slide-from-left { from { transform: translateX(-14%); opacity: 0; } }
+        ::view-transition-group(root) { animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+        ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; }
+        html:active-view-transition-type(forward)::view-transition-old(root) { animation-name: vt-slide-to-left; }
+        html:active-view-transition-type(forward)::view-transition-new(root) { animation-name: vt-slide-from-right; }
+        html:active-view-transition-type(backward)::view-transition-old(root) { animation-name: vt-slide-to-right; }
+        html:active-view-transition-type(backward)::view-transition-new(root) { animation-name: vt-slide-from-left; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+      }
+    @property --fade-start{syntax:"<length>";inherits:false;initial-value:0px}@property --fade-end{syntax:"<length>";inherits:false;initial-value:0px}
+</style>
+  </head>
+  <body>
+    <div id="app"><div id="boot">Abrindo o MemorIA…</div></div>
+    <script src="./memoria.js"></script>
+  </body>
+</html>

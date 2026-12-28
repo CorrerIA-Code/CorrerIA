@@ -1,0 +1,82 @@
+// Exportar os eventos (.ics) e as janelas de quem não acha o calendário. Mixed into <cronologia-app>.
+import { html, nothing } from "../../../vendor/lit-all.min.js";
+import { outroBotao, datasLinha, datasTexto } from "../now/outro.js";
+import { corCal } from "../family/donos.js";
+import { ymd, fromYmd, startOfDay, addDays, addMonths, isoLocal } from "../../helpers/util.js";
+import { icon } from "../../core/keys.js";
+
+export const ExportScreen = (Base) => class extends Base {
+  _openExport() {
+    this._openSheet("export", { cals: this._visible().map((c) => c.id), range: "12m" });
+  }
+
+  _exportRange(range, { de, ate } = {}) {
+    if (range === "outro") return [fromYmd(de), addDays(fromYmd(ate), 1)];
+    const t = startOfDay(new Date());
+    if (range === "3m") return [t, addMonths(t, 3)];
+    if (range === "year") return [addMonths(t, -12), addMonths(t, 12)];
+    return [t, addMonths(t, 12)];
+  }
+
+  _renderExportSheet() {
+    const f = this._form;
+    const cals = this._cals();
+    const outro = f.range === "outro";
+    const [a, b] = this._exportRange(f.range, f);
+    const url = f.cals.length ? this.api.exportUrl({ calendars: f.cals, start: isoLocal(a), end: isoLocal(b) }) : null;
+    const toggle = (id) => this._setForm({ cals: f.cals.includes(id) ? f.cals.filter((x) => x !== id) : [...f.cals, id] });
+    return html`
+      ${this._sheetHead("Exportar agenda")}
+      <div class="field">
+        <span class="flabel">Calendários</span>
+        <div class="chip-row">${cals.map((c) => html`<button class="pick list ${f.cals.includes(c.id) ? "on" : ""}" style=${corCal(this, c)} @click=${() => toggle(c.id)}><span class="dot"></span><span>${this._calLabel(c)}</span></button>`)}</div>
+      </div>
+      <div class="field">
+        <span class="flabel">Período</span>
+        <div class="chip-row">
+          ${[
+            ["3m", "Próximos 3 meses"],
+            ["12m", "Próximos 12 meses"],
+            ["year", "Do ano passado ao ano que vem"],
+          ].map(([k, label]) => html`<button class="pick ${f.range === k ? "on" : ""}" @click=${() => this._setForm({ range: k })}>${icon("calendar-range")}<span>${label}</span></button>`)}
+          ${/* O Outro abre com as datas do que estava marcado */ ""}
+          ${outroBotao({ on: outro, dito: outro ? datasTexto(f.de, f.ate) : "", abre: () => !outro && this._setForm({ range: "outro", de: ymd(a), ate: ymd(addDays(b, -1)) }) })}
+        </div>
+        ${outro ? datasLinha({ de: f.de, ate: f.ate, max: 730, limite: "Até 2 anos por vez.", semana: this._app("week_start", 1), bid: "exp", muda: (d) => this._setForm(d) }) : nothing}
+      </div>
+      <p class="sheet-note">O que se repete vai uma vez só, com a repetição. Abre no Google Agenda, no Outlook e no iPhone.</p>
+      <div class="sheet-actions">
+        ${url && this.api.exportUrl({ calendars: ["calendar.x"], start: "a", end: "b" })
+          ? html`<a class="btn primary" href=${url} download @click=${() => setTimeout(() => this._closeSheet(), 300)}>${icon("download")}Baixar .ics</a>`
+          : html`<button class="btn primary" ?disabled=${!url} @click=${() => this._showToast("Na prévia os arquivos não são baixados.")}>${icon("download")}Baixar .ics</button>`}
+      </div>
+    `;
+  }
+
+  _renderOutlookSheet() {
+    const admin = this._isAdmin();
+    return html`
+      ${this._sheetHead("Outlook no Home Assistant")}
+      <p class="sheet-note top">O CronologIA mostra o Outlook quando ele está no Home Assistant. Há dois caminhos:</p>
+      <div class="help-card">
+        <b>${icon("briefcase")}MS365 Calendar (HACS)</b>
+        <p>Cria calendários normais no Home Assistant e, com a opção de editar ligada, deixa <b>criar, mudar e apagar</b> eventos do Outlook por aqui. Precisa de um registro de app no Microsoft Entra (Azure), que é gratuito; desde 2024 isso pede uma conta de trabalho/escola ou um diretório do Entra.</p>
+        <a class="text-btn" href="https://rogerselwyn.github.io/MS365-Calendar/" target="_blank" rel="noopener noreferrer">Ver o passo a passo ${icon("external-link", "sm")}</a>
+      </div>
+      <div class="help-card">
+        <b>${icon("link")}Link .ics publicado</b>
+        <p>No Outlook na web: Configurações › Calendário › Calendários compartilhados › Publicar um calendário, e copie o link ICS. No Home Assistant, adicione um <b>Calendário remoto</b> com esse link. É só leitura e atualiza uma vez por dia.</p>
+        ${admin ? html`<button class="text-btn" @click=${() => this._openInHA("/config/integrations/dashboard/add?domain=remote_calendar")}>Adicionar calendário remoto ${icon("chevron-right", "sm")}</button>` : nothing}
+      </div>
+      <p class="sheet-note">Dica: vinculando a mesma agenda (Google ou Outlook) no app da Alexa, o que você pedir por voz também aparece aqui.</p>
+    `;
+  }
+
+  _renderNoCalSheet() {
+    return html`
+      ${this._sheetHead("Nenhum calendário aceita eventos")}
+      <p class="sheet-note top">Os calendários daqui são só de leitura. Adicione um que aceite edição:</p>
+      ${this._renderAddCalendars()}
+    `;
+  }
+};

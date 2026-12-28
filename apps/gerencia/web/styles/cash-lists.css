@@ -1,0 +1,379 @@
+/* O Caixa: selecionar, agrupar e os filtros. */
+/* A linha fina acima e no fim do trecho que nunca fecha */
+.folha-corpo > .fixo-ini { border-top: 1px solid var(--line); padding-top: 18px; }
+.folha-corpo > .fixo-fim { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 18px; }
+.folha-corpo > .imp-campo + .fixo-ini { border-top: 0; padding-top: 0; }
+.dobra-c.shut > .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dobra-c.shut > :not(.lbl):not(.ben-grupo-cab) { display: none !important; }
+.dobra-c > .lbl > .fl-val { display: none; }
+.dobra-c.shut > .lbl > .fl-val { display: inline; margin-left: 6px; color: var(--muted); font-weight: 400; }
+.dobra-c.shut > .lbl > .fl-val.cor-val { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; background: var(--c); }
+.dobra-c > .lbl:focus-visible, .dobra-c > .ben-grupo-cab:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 10px; }
+/* Cada grupo dos Benefícios (as milhas, cada conta ou fixo) fecha pelo cabeçalho; fechado, quantos ao lado */
+.dobra-c > .ben-grupo-cab { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.dobra-c > .ben-grupo-cab::after {
+  content: ""; flex: none; width: 20px; height: 20px; background: var(--muted); transition: transform .2s;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 20px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 20px no-repeat;
+}
+.dobra-c.shut > .ben-grupo-cab::after { transform: rotate(-90deg); }
+.dobra-c > .ben-grupo-cab > .fl-val { display: none; }
+.dobra-c.shut > .ben-grupo-cab > .fl-val { display: inline; flex: none; color: var(--muted); font: 500 14px var(--font); }
+/* O adicional com o mesmo limite do principal: o valor só à mostra */
+.pref.ro { opacity: .7; }
+.linha-sw.adic-mesmo { margin-top: 2px; }
+
+/* O ícone posto pelas palavras do título do campo fica na linha do texto (o título pode ter partes, como "Vencimento (opcional)", que não podem
+   virar linhas separadas) */
+.campo label:has(> .campo-ic), .campo .lbl:has(> .campo-ic), label.lbl:has(> .campo-ic) { display: block; }
+.campo-ic { display: inline-block; vertical-align: -3px; margin-right: 8px; color: var(--accent-text); }
+
+/* Selecionar no Caixa, como no InventarIA */
+.lsum { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 6px; padding: 0 4px; color: var(--muted); font-size: 15px; }
+.lsum.sel { gap: 8px; }
+.lsum.sel .icbtn { margin-left: -8px; flex: none; }
+.lsum.sel .sel-n { flex: 1; min-width: 0; color: var(--text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lsum.sel b { color: var(--text); font: 600 17px/1 var(--font-d); white-space: nowrap; }
+.lsum .btn { flex: none; }
+/* 1.93.0 (PADROES.md): a contagem à esquerda, em 15 px, cinza; o Selecionar à direita, na cor do app, sem caixa */
+.lsum:not(.sel) { min-height: 40px; }
+.lsum > span:first-child { flex: 1; min-width: 0; }
+.lsum > .dobrar-tudo { flex: none; }
+.lsum:not(.sel) > .btn.peq { min-height: 40px; padding: 0 2px; border: 0; background: none; box-shadow: none; color: var(--accent-text); font: 600 15px var(--font); gap: 6px; }
+.lsum:not(.sel) > .btn.peq .ic-s { width: 18px; height: 18px; }
+.lmarca-vaga { flex: none; width: 26px; }  /* A linha que não se marca (o aporte, a fatura): as iniciais seguem na mesma coluna */
+.lanc.marcado, .lanc.marcado:active { background: color-mix(in srgb, var(--accent) 16%, var(--card)); --muted: var(--text-2); }  /* No fundo na cor do app, a letra cinza ficava fraca */
+.lanc.fora { opacity: .45; cursor: default; }
+/* A barra do Selecionar, a do InventarIA: com o fundo da tela e a linha em cima, encostada na barra de baixo (antes, solta por cima da lista) */
+.selbar { position: sticky; bottom: calc(67px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+  margin: 12px -6px 0; padding: 10px 6px; background: var(--bg); border-top: 1px solid var(--line); }
+.selbar .btn { justify-content: center; min-width: 0; }
+@media (min-width: 1000px) { .selbar { bottom: 0; } }
+
+/* Agrupar por, no padrão da família (o dos Consumíveis do InventarIA): o título pequeno que fecha o bloco (fechado, o escolhido ao lado), as
+   escolhas numa barra só, do mesmo tamanho; os grupos com o ícone, o nome, quantos e a soma */
+/* 1.93.0 (PADROES.md, "O alto das listas"): a linha igual nos apps: 40 px, o ícone de 18 px na cor do app, o nome em 15 px,
+   peso 500, na cor do texto; fechado, o escolhido em cinza; a seta no fim */
+/* (a coluna pode encolher: a 320 px, o escolhido comprido empurrava a seta e saía do cartão, em vez de acabar em «…») */
+.agrupar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 0 0 8px; }
+/* 1.115.0 (PADROES.md, «O alto das listas»): o Filtros (e o Agrupar por) num cartão, com o que abre dentro dele */
+.card.alto-lista { padding: 4px 16px; margin-bottom: 14px; }
+.card.alto-lista > .agrupar:last-child { margin-bottom: 4px; }
+.agrupar.fechado { gap: 0; }
+.agrupar-l { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 2px; color: var(--text); font: 500 15px var(--font); text-align: left; -webkit-tap-highlight-color: transparent; }
+.agrupar-l > .ic-s:first-child { width: 18px; height: 18px; color: var(--accent-text); }
+.agrupar-l::after {
+  content: ""; flex: none; width: 18px; height: 18px; margin-left: auto; background: var(--muted); transition: transform .2s;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 18px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 18px no-repeat;
+}
+.agrupar.fechado > .agrupar-l::after { transform: rotate(-90deg); }
+.agrupar-l .agrupar-val { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font-weight: 500; }
+.seg.agrupar-seg { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); margin: 0; }
+.seg.agrupar-seg button { min-height: 42px; padding: 8px 6px; }
+.seg.agrupar-seg button > span { min-width: 0; } /* Sem as reticências: por menos de 1 px, que o semcorte.js não vê, o «Tipo e IA» virava «Tipo e …» a 390 px */
+/* No celular, as escolhas que não cabem numa linha com 14 px vão para duas linhas, com o ícone, em vez de o semcorte.js diminuir a letra (o Agrupar
+   por do Investimentos ficava com uns 11 px). Quatro opções em 2 × 2 e cinco em 3 + 2; com 360 px ou menos, as três de nomes longos em 2 + 1 e as
+   cinco em 2 + 2 + 1. A última sozinha ocupa a linha toda (sem vão no fim); cada botão com os 50 px, como numa linha só. Saiu o 13 px do De quanto
+   em quanto tempo das Dicas a 360 px (em 2 + 1, cabe em 14 px). As cinco valem também nas escolhas de tempo, que ganharam o Outro no fim (o Repetir,
+   o A cada). */
+@media (max-width: 600px) {
+  .seg.mini:not(.bc-abas):has(> button:nth-child(4):last-child), .seg.agrupar-seg:has(> button:nth-child(4):last-child), .chips.c4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .seg:is(.mini, .agrupar-seg):has(> button:nth-child(5):last-child) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .seg:is(.mini, .agrupar-seg):has(> button:nth-child(5):last-child) > button { grid-column: span 2; }
+  .seg:is(.mini, .agrupar-seg):has(> button:nth-child(5):last-child) > button:nth-child(n+4) { grid-column: span 3; }
+  .seg.mini:not(.bc-abas):has(> button:nth-child(4)) > button, .seg.agrupar-seg:has(> button:nth-child(4)) > button { min-height: var(--altura); }
+}
+/* A última escolha que sobra sozinha na linha ocupa a linha toda. Nas duas colunas certas (.c2), sempre; nas outras grades, na largura em que são
+   duas colunas */
+.chips.c2:not(.sc-linha) > .chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (max-width: 600px) { .chips.c4 > .chip:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (max-width: 440px) { .chips:not(.rola, .c3, .c4, .c5) > .chip:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+/* A 390 px, o «Recebimento» do Tipo encostava nas bordas, e o semcorte.js diminuía a letra da fileira: dois numa linha e o terceiro na de baixo, de
+   ponta a ponta */
+@media (min-width: 361px) and (max-width: 407px) {
+  .seg.tipo-seg:has(> button:nth-child(3):last-child) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .seg.tipo-seg > button:nth-child(3):last-child { grid-column: 1 / -1; }
+  .seg.tipo-seg:has(> button:nth-child(3):last-child) > button { min-height: var(--altura); }
+}
+/* O Se cair no fim de semana ou feriado, o mesmo desenho até 480 px: numa linha só, os nomes («No dia útil seguinte») iam em três linhas até 390 px,
+   encostando nas bordas do botão */
+@media (min-width: 361px) and (max-width: 480px) {
+  .seg.mini:has(> button[data-k="fds"]:nth-child(3):last-child) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .seg.mini > button[data-k="fds"]:nth-child(3):last-child { grid-column: 1 / -1; }
+  .seg.mini > button[data-k="fds"] { min-height: var(--altura); }
+}
+@media (max-width: 360px) {
+  .seg.tipo-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .seg.tipo-seg > button { min-height: var(--altura); }
+  .seg.tipo-seg > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* Três escolhas que não cabem numa linha ficam uma embaixo da outra (em duas colunas, seriam 2 e 1, de larguras diferentes), cada uma com 50 px,
+     com o ícone e a letra de sempre */
+  /* Também o Como da Nova oportunidade e do Novo benefício (Investindo, Gastando, Outro plano): no GitHub, com as letras do Linux, a 320 px não
+     cabiam e a letra caía para 13 px */
+  .seg.tipo-seg:has(> button:nth-child(3):last-child),
+  /* Também a Situação da conferência (Automática, Tudo pago, Tudo pendente) e o Se cair no fim de semana ou feriado (o nome em três linhas encostava
+     nas bordas do botão) */
+  .seg.mini:has(> button:is([data-a="fmeta-seg"], [data-a="fben-seg"], [data-a="iac-sit"], [data-k="fds"]):nth-child(3):last-child) { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .seg.mini:has(> button:is([data-a="fmeta-seg"], [data-a="fben-seg"], [data-a="iac-sit"], [data-k="fds"]):nth-child(3):last-child) > button { min-height: var(--altura); }
+  .seg:is(.mini, .agrupar-seg):has(> button:nth-child(5):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .seg:is(.mini, .agrupar-seg):has(> button:nth-child(5):last-child) > button, .seg:is(.mini, .agrupar-seg):has(> button:nth-child(5):last-child) > button:nth-child(n+4) { grid-column: auto; }
+  .seg:is(.mini, .agrupar-seg):has(> button:nth-child(5):last-child) > button:last-child { grid-column: 1 / -1; }
+}
+.cx-grupo { margin: 0 0 6px; }
+/* Cada grupo do Caixa é um cartão do app (o fundo, a borda, os cantos e o respiro do .card), 18 px entre um e outro; dentro, as linhas sem o
+   quadrinho de cada uma, com a linha fina entre elas, no celular e no computador. Os grupos da Carteira (.inv-grupo) já ficam dentro do cartão dela */
+.cx-grupo:not(.inv-grupo) { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 14px 16px 4px; margin: 0 0 18px; }
+.cx-grupo:not(.inv-grupo).fechado { padding-bottom: 14px; }
+.cx-grupo:not(.inv-grupo) > .cx-grupo-h { margin: 0; }
+.cx-grupo:not(.inv-grupo):not(.fechado) > .cx-grupo-h { margin-bottom: 6px; }
+.cx-grupo:not(.inv-grupo) .lanc:not(.sub) { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; margin: 0; padding: 11px 4px; }
+.cx-grupo:not(.inv-grupo) .lanc.marcado[role="button"] { border-color: transparent; border-radius: 14px; }
+.cx-grupo:not(.inv-grupo) .fatura-itens { border: 0; border-left: 3px solid var(--line-2); border-radius: 0; margin: 0 0 0 26px; padding: 0 0 0 10px; }
+.cx-grupo:not(.inv-grupo) .cx-it:last-child > .lanc:last-child { border-bottom: 0; }
+@media (min-width: 1200px) {  /* em duas colunas, a linha fina é a da .cx-it; a última linha do cartão, sem ela */
+  .cx-grupo:not(.inv-grupo) .cx-it > .lanc { border-bottom: 0; padding: 11px 8px; }
+  .cx-grupo:not(.inv-grupo) .cx-it:last-child, .cx-grupo:not(.inv-grupo) .cx-it:nth-child(odd):nth-last-child(2) { border-bottom: 0; }
+}
+.cx-grupo-h { display: flex; align-items: center; gap: 12px; width: 100%; margin: 14px 0 8px; padding: 0 2px; text-align: left; -webkit-tap-highlight-color: transparent; }
+.cx-grupo:first-of-type .cx-grupo-h { margin-top: 4px; }
+.cx-grupo-h .ini { width: 36px; height: 36px; border-radius: 11px; }
+.cx-grupo-h .ini .ic { width: 19px; height: 19px; }
+.cx-grupo-t { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.cx-grupo-t b { font: 600 20px/1.15 var(--font-d); color: var(--text); overflow-wrap: anywhere; }
+.cx-grupo-t span { font-size: 13px; color: var(--muted); }
+.cx-grupo-v { flex: none; font: 600 16px var(--font-d); }
+.cx-grupo-v.ent { color: var(--entra); }
+.cx-grupo-v.sai { color: var(--sai); }
+.cx-grupo-h::after {
+  content: ""; flex: none; width: 20px; height: 20px; background: var(--muted); transition: transform .2s;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 20px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 20px no-repeat;
+}
+.cx-grupo.fechado .cx-grupo-h::after { transform: rotate(-90deg); }
+/* O código na bolsa e a quantidade, lado a lado, no investimento em ações */
+.en-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.en-conta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.en-conta > div { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.en-conta span, .en-conta small { color: var(--muted); font-size: 13px; }
+.en-conta b { font-size: 20px; overflow-wrap: anywhere; }
+#energia .en-hora { margin-top: 18px; }
+#energia #en-hora-diz { margin: 14px 0 0; }
+@media (max-width: 999px) { #energia .btn.out { width: 100%; } }  /* No computador, os 280 px à direita dos outros cartões */
+.papel-2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; align-items: end; }
+#f-ticker { text-transform: uppercase; }
+
+/* PADROES.md, «Apagar sempre em vermelho»: o Apagar de uma frase da Memória da IA */
+.icbtn[data-a="mem-del"] { color: var(--danger); border: 1.5px solid color-mix(in srgb, var(--danger) 55%, transparent); }
+
+/* 1.109.2 (PADROES.md, «O alto das listas»): o Filtros, uma linha que fecha, como o Agrupar por, e logo acima dele */
+.agrupar.filtros { margin-bottom: 0; }
+.agrupar.filtros:not(.fechado) { margin-bottom: 8px; }
+.filtros-corpo { display: grid; gap: 8px; min-width: 0; }
+.filtros-corpo > .chips { margin: 0; }
+/* O campo no alto das Configurações e da Memória da IA */
+.busca-rapida .icbtn.mini[hidden], .busca-nada[hidden], .mais-painel > section.card[hidden], .mem-lista > .senha-l[hidden] { display: none !important; }
+/* As linhas e os grupos que a busca de uma tela do Mais esconde (o LINHAS_BUSCA e os grupos do buscaNasLinhas); o display: flex de cada uma passava
+   por cima do hidden, e a linha que não casava continuava na tela */
+.mais-painel :is(.banco-row, .ben-row, .idx-row, .ass-row, .op, .bens-tx, .chip, .linha-sw, .ben-grupo, .op-grupo, .chips, .recolhido)[hidden] { display: none !important; }
+.mem-salvar + .busca-rapida { margin: 14px 0 0; }
+.busca-nada { margin: 0 0 14px; }
+/* «Salvar as mudanças?», por cima da janela */
+.sair-fundo { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.sair-caixa { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+.sair-caixa h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; font: 700 23px/1.15 var(--font-d); }
+.sair-caixa p { margin: 0 0 16px; color: var(--muted); }
+.sair-caixa .btns-2 { gap: 10px; }
+.sair-caixa .btns-2 .btn { min-height: 50px; }
+
+/* No computador, o foco do teclado aparece nas escolhas e nos botões das janelas; a janela com o foco, sem contorno */
+.folha:focus { outline: none; }
+
+/* PADROES.md: o Abrir tudo e o Fechar tudo (o dobrartudo.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
+/* PADROES.md: sem a busca ao lado, o Abrir tudo e o Fechar tudo no fim de uma linha fina; escondido o botão, a linha some junto */
+.dobrar-linha { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+.dobrar-linha::before { content: ""; flex: 1; height: 1px; background: var(--line); }
+.dobrar-linha:has(> .dobrar-tudo[hidden]) { display: none; }
+/* Nas janelas, no alto (o dobrartudo.js põe) */
+.folha-corpo > .dobrar-linha.dt-janela { margin: 0 0 8px; }
+/* o Abrir tudo e o Fechar tudo no cabeçalho da janela, antes do X, sem a linha fina; no celular, só o ícone */
+.folha-cab > .dobrar-tudo.dt-cab { flex: none; margin-left: auto; }
+/* O Abrir tudo do que está dentro de um cartão, no título dele, antes da seta; com o cartão fechado, some; numa tela estreita, só o ícone */
+.rot > .dobrar-tudo.dt-rot, .mais-head > .dobrar-tudo.dt-rot { flex: none; min-height: 36px; }
+.card.fechada > .rot > .dobrar-tudo.dt-rot, .card.fechada > .mais-head > .dobrar-tudo.dt-rot { display: none; }
+@media (max-width: 600px) { .dobrar-tudo.dt-rot .dt-l { display: none; } }
+@media (max-width: 420px) { .folha-cab > .dobrar-tudo.dt-cab .dt-l { display: none; } }
+.dobrar-tudo { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 2px; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dobrar-tudo[hidden] { display: none; }
+/* PADROES.md: o Abrir tudo e o Fechar tudo na linha da busca, à direita */
+.busca-linha { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+.busca-linha > .busca-rapida { flex: 1; min-width: 0; margin: 0; }
+.busca-linha > .dobrar-tudo { flex: none; }
+
+.busca input::-webkit-search-cancel-button { display: none; }
+/* No computador (o mouse), toda rolagem fina, sem as setas, a barra na cor do texto bem clara e o fundo transparente; no celular, a do aparelho.
+   Nada de scrollbar-width fora do @supports: no Chrome, ele passa por cima destas e as setas voltam. O que rola sem barra de propósito continua sem
+   ela. */
+@media (hover: hover) and (pointer: fine) {
+  @supports not selector(::-webkit-scrollbar) {
+  }
+}
+
+/* O contorno só com o teclado (o data-foco="teclado" que o teclas.js põe no <html>), na cor do app, 2 px, com os cantos do próprio elemento; nas
+   linhas de lista, por dentro. Com o mouse e o dedo, e no foco que o app põe de volta depois de desenhar a tela (o voltarFoco), nada: o campo de
+   texto fica só com a borda dele. */
+.menu-row:focus-visible, .side-link:focus-visible, .side-item:focus-visible, .op:focus-visible, .inv:focus-visible,
+.banco-row:focus-visible, .idx-row:focus-visible, .hl-row:focus-visible, .cx-grupo-h:focus-visible { outline-offset: -2px; }
+html:not([data-foco="teclado"]) :focus-visible,
+html:not([data-foco="teclado"]) :has(> input:focus-visible) { outline: none !important; }
+
+/* A tela do Relatório de patrimônio, como a do InventarIA: o Detalhar e o Baixar PDF em cima e, embaixo, o relatório (#rel-corpo); no computador, o
+   Relatório fica na barra lateral e sai do Mais */
+/* O Filtros num cartão (o Detalhar) e o Baixar PDF: embaixo no celular, ao lado no computador */
+.rel-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0; }
+.rel-tools > .card.alto-lista { margin: 0; }
+.rel-tools .seg { margin: 0; }
+.rel-tools .rel-det { padding: 10px 0 2px; }
+.rel-tools .btn { justify-content: center; text-decoration: none; }
+/* No computador, embaixo do cartão, à direita, com 280 px */
+@media (min-width: 1000px) { .rel-tools > .btn { justify-self: end; width: 280px; } }
+.rel-corpo { display: block; margin-top: 14px; }
+/* 1.121.0 («Adicionar pelo CorrerIA»: ?novo=<tipo>&janela=1, o html[data-janela] do app.js): só a janela de cadastro, na
+   página toda (a página é a janela; o CorrerIA põe a moldura): sem a barra de baixo, a barra lateral e o app atrás, sem a
+   sombra escura, com o fundo do cartão */
+html[data-janela], html[data-janela] body { background: var(--card); }
+html[data-janela] body { padding: 0; }
+html[data-janela] #app:not(.falhou), html[data-janela] #nav, html[data-janela] #lado, html[data-janela] .veu { display: none; }
+html[data-janela] .folha {
+  inset: 0; width: auto; max-width: none; height: auto; max-height: none; margin: 0;
+  border-radius: 0; box-shadow: none; opacity: 1; transform: none; transition: none;
+}
+html[data-janela] #toast { left: 50%; }
+
+/* Um respiro entre o título da tela e o que vem embaixo */
+header.cab { margin-bottom: 14px; }
+@media (min-width: 1000px) { header.cab { margin-bottom: 18px; } }
+/* A Carteira, a Evolução e a Divisão são seções; os gráficos dentro delas, sem outro cartão em volta */
+.inv-busca-linha > .inv-busca { flex: 1; min-width: 0; margin: 0; }
+.card.inv-sec { margin-bottom: 14px; }
+.card.inv-sec > .rot > b { margin-left: auto; min-width: 0; font: 600 19px/1 var(--font-d); white-space: nowrap; }
+.card.inv-sec > .rot > .rot-t { min-width: min-content; } /* A 320 px, os milhões cobriam a «Carteira»: o nome inteiro, e o valor encolhe (o ajustarTextos) */
+.card.inv-sec > .card.alto-lista { margin: 4px 0 14px; } /* O Horizonte e o Agrupar por, o cartão do filtro no alto da seção */
+.card.inv-sec .graf-card { border: 0; padding: 4px 0 0; margin-bottom: 8px; background: none; }
+/* a Ver tabela por ano dentro da seção: sem o cartão de dentro (o recuo duplo fazia a tabela rolar para o lado) */
+.card.inv-sec details.card { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 14px 0 0; background: none; box-shadow: none; }
+.card.inv-sec > .vazio { padding: 18px 0 8px; }
+/* num celular bem estreito, o recuo de antes dos gráficos (14 px), para os meses dos Vencimentos caberem */
+@media (max-width: 360px) { .card.inv-sec { padding-left: 14px; padding-right: 14px; } }
+/* sozinho (o Cadastrar aporte), o botão na largura do cartão, sem quebrar o texto */
+.card.inv-sec .btns-2 > .btn:only-child { grid-column: 1 / -1; }
+/* Os gráficos do Caixa (Fluxo e Categorias) em seções que fecham, como as do Investimentos; o Procurar dos lançamentos com o Abrir tudo ao lado */
+.card.cx-sec { margin-bottom: 18px; }
+.card.cx-sec .graf-card { border: 0; padding: 4px 0 0; margin-bottom: 8px; background: none; }
+.card.cx-sec .tabela-rola { margin-top: 4px; }
+@media (max-width: 360px) { .card.cx-sec { padding-left: 14px; padding-right: 14px; } }
+.cx-busca-linha > .cx-busca { flex: 1; min-width: 0; margin: 0; }
+/* Os bancos e as pessoas em botões que vão até o fim da linha (as escolhas em botões), o mesmo vão de 8 px entre tudo, e as chaves num grupo, em
+   duas colunas a partir de 1000 px */
+.filtros-corpo .seg { margin: 0; }
+.chips.fil-chips { grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); }
+.chips.fil-chips > .chip { padding-left: 6px; padding-right: 6px; }
+.filtros-sw { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 32px; }
+.filtros-sw:empty { display: none; }
+.filtros-sw > .linha-sw { padding: 4px 0; }
+@media (min-width: 1000px) { .filtros-sw:has(> .linha-sw + .linha-sw) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Os filtros do Investimentos dentro do cartão: a coluna não passa da largura dele (o 390 px) e os bancos, que rolam, começam alinhados com os
+   botões de cima */
+.filtros-corpo { grid-template-columns: minmax(0, 1fr); }
+.filtros-corpo > .chips.rola { margin: 0 -16px; }
+
+/* Entre dois blocos de uma tela, 18 px; a linha sem cartão (a da contagem com o Selecionar, a do Abrir tudo sozinha, a do mês) com 8 px em cima e
+   embaixo. */
+header.cab { margin-bottom: 18px; }
+.busca-linha, .busca-nada, .card.alto-lista, .card.inv-sec, .exemplo, .placar, .hl, #app > .seg, .cx-resumo, .cx-saldo { margin-bottom: 18px; }
+.placar { margin-top: 0; }
+.menu-list { margin-top: 0; }
+.cx-lado .cx-saldo { margin-bottom: 18px; }
+#app > .dobrar-linha, .mes-nav, .lsum:not(.sel) { margin-top: -10px; margin-bottom: 8px; }
+.lsum.sel { margin-bottom: 8px; }
+.cx-grupo-h { margin-top: 18px; }
+.cx-grupo:first-of-type .cx-grupo-h { margin-top: 0; }
+.card.alto-lista > .agrupar:last-child { margin-bottom: 4px; }
+.card.alto-lista > .agrupar.fechado:last-child { margin-bottom: 0; } /* Fechado, o mesmo respiro embaixo do título que em cima */
+#app > .chips, #app > .graf-card, #app > details.card { margin-bottom: 18px; }
+/* No computador, .cx-lado (mês + Entrou/Saiu/Sobrou + Saldo) logo abaixo do Filtros/Agrupar por, em uma linha só quando cabe */
+@media (min-width: 1000px) {
+  .cx-lado { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; position: static; margin: 0 0 18px; }
+  .cx-lado .mes-nav { margin: 0; flex: 0 0 auto; gap: 2px; }
+  .cx-lado .mes-nome { flex: none; padding: 0 4px; }
+  .cx-lado .cx-resumo { flex: 1 1 300px; margin: 0; }
+  .cx-lado .cx-saldo { flex: 0 1 auto; flex-wrap: nowrap; margin: 0; gap: 12px; }
+  .cx-lado .cx-saldo > div { flex: 0 1 auto; }
+  .cx-lado .cx-saldo b, .cx-lado .cx-saldo small { white-space: nowrap; }
+}
+
+/* Embaixo do título, a linha de 6 px, com os cantos redondos, no cinza dos campos, na largura toda. */
+header.cab::after {
+  content: "";
+  display: block;
+  grid-column: 1 / -1;
+  height: 6px;
+  margin-top: 14px;
+  border-radius: 3px;
+  background: var(--card-2);
+}
+/* 18 px também no Relatório (entre os filtros, o Baixar PDF e o relatório) e no Sobre; a lista do Caixa a 8 px da linha da contagem. */
+.rel-tools { gap: 18px; }
+.rel-corpo { margin-top: 18px; }
+.sb-pagina > .sobre-topo:first-child { margin-top: 0; }
+
+/* O ‹ Mais de uma tela que fica na barra lateral (o Relatório) só no celular */
+@media (min-width: 1000px) { .uplink.na-lateral { display: none; } }
+
+/* O mês fecha (Configurações › Opções › Fluxo de caixa) e de que dia a que dia vai o mês do caixa */
+.comp-campo { margin-top: 14px; }
+.comp-campo > .linha-sw.sem-sw { margin-bottom: 10px; }
+.comp-seg { margin: 0; }
+.comp-seg button { min-width: 0; }
+.comp-ex { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; font-size: 14px; color: var(--muted); line-height: 1.4; }
+/* Sem a prévia, a linha some (o display: flex vencia o hidden) */
+.comp-ex[hidden] { display: none; }
+.comp-ex > .ic-s { flex: none; margin-top: 2px; color: var(--accent-text); }
+.comp-ex b { color: var(--text); font-weight: 600; }
+.sub-box > .comp-ex:first-child { margin-top: 0; }
+.comp-faixa { display: block; font: 500 12px var(--font); color: var(--muted); letter-spacing: 0; text-transform: none; margin-top: 2px; }
+/* O mesmo vão das outras opções do cartão (20 px); 10 px da frase para os botões e dos botões para o quadro do Dia, que fica na largura dos botões;
+   os nomes já em até duas linhas, sem esperar o semcorte.js (no celular, o nome em negrito do escolhido passava da borda) */
+.comp-campo { margin-top: 0; }
+.comp-campo > .linha-sw.sem-sw { padding-bottom: 0; margin-bottom: 10px; }
+.comp-campo > .sub-op { padding: 10px 0 0; }
+.comp-seg > button { white-space: normal; line-height: 1.15; text-align: center; padding-top: 4px; padding-bottom: 4px; }  /* duas linhas cabem nos 50 px */
+/* no quadro estreito (o celular de até 380 px e o notebook de 1000 px), o nome com o ícone pedia três linhas, e o botão ficava
+   com 58 px: uma embaixo da outra, com o ícone e os 50 px */
+.comp-campo { container-type: inline-size; }
+@container (max-width: 312px) { .comp-seg { display: grid; grid-template-columns: minmax(0, 1fr); } .comp-seg > button { min-height: var(--altura); } }
+/* As buscas sozinhas das Configurações, com o Outro, são quatro ou cinco escolhas num quadro estreito também no computador (em duas colunas): duas
+   por linha, ou três e duas; no quadro de 320 px (e no do notebook de 1000 px), as de nome comprido ficam uma embaixo da outra */
+.sub-box:has(> .op-freq), .sub-box:has(> .ben-dias), .en-cada { container-type: inline-size; }
+@container (max-width: 440px) {
+  #op-dicas .op-freq, #op-ben .ben-dias > .seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #energia .en-cada > .seg { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  #energia .en-cada > .seg > button { grid-column: span 2; }
+  #energia .en-cada > .seg > button:nth-child(n+4) { grid-column: span 3; }
+  :is(#op-dicas .op-freq, #op-ben .ben-dias > .seg, #energia .en-cada > .seg) > button { min-height: var(--altura); }
+}
+/* No aviso da conta que vence, o horário (três e dois) e os dias antes (três e três), no quadro estreito */
+.sub-box:has(> .esc-hora) { container-type: inline-size; }
+@container (max-width: 440px) {
+  .esc-dias > .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .esc-hora > .seg { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .esc-hora > .seg > button { grid-column: span 2; }
+  .esc-hora > .seg > button:nth-child(n+4) { grid-column: span 3; }
+  :is(.esc-hora, .esc-dias) > .seg > button { min-height: var(--altura); }
+}
+@container (max-width: 250px) {
+  #op-dicas .op-freq { grid-template-columns: minmax(0, 1fr); }
+  #energia .en-cada > .seg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #energia .en-cada > .seg > button:nth-child(n) { grid-column: auto; }
+  #energia .en-cada > .seg > button:last-child { grid-column: 1 / -1; }
+}

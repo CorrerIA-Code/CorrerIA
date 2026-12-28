@@ -1,0 +1,246 @@
+/* A Tela cheia. */
+let timerRecolhe = null;
+function armarRecolher() {
+  clearTimeout(timerRecolhe);
+  if (!S.cheia || !S.aberta || fixa()) return;
+  timerRecolhe = setTimeout(() => {
+    if (!S.cheia || !S.aberta || fixa()) return;
+    if (S.ch.enviando || S.ch.fala || CAM) return armarRecolher();  // no meio de algo: espera mais
+    recolher();
+  }, recolheMs());
+}
+function abrirConversa() {
+  const tinhaLugar = !!(S.cheia && YT.aberto);  // O YouTube já tem o lugar
+  if (tinhaLugar && !ytFixo()) ytFechar();
+  // A tela que ficou aberta no painel (o Mais, o Relatório, as Configurações) sai pelo abrirTela, que acerta o histórico
+  if (S.tela) abrirTela('');
+  S.aberta = true;
+  if (!tinhaLugar) esperarLugar();
+  document.body.classList.remove('recolhida');
+  render();
+  armarRecolher();
+  setTimeout(() => { const t = $('#ch-txt'); if (t) t.focus(); }, 60);
+}
+function recolher() {
+  clearTimeout(timerRecolhe);
+  pararFala();
+  S.aberta = false;
+  S.ch.menu = false;
+  document.body.classList.add('recolhida');
+  render();
+}
+function trilho() {
+  return `<div class="trilho">
+      <button class="tr-bt pri" data-a="conversa-abrir" data-novas-nome="Abrir a Conversa" aria-label="${nomeNovas('Abrir a Conversa')}" title="Abrir a Conversa">${ic('chat')}${novasB()}</button>
+      <span class="tr-nome" aria-hidden="true">Conversa</span><span class="tr-esp"></span>
+      <button class="tr-bt" data-a="cheia" aria-label="Sair da tela cheia" title="Sair da tela cheia">${ic('minimize')}</button></div>`;
+}
+/* ----------: o YouTube da Tela cheia, no lugar da Conversa (o que o painel da CronologIA diz: --lx, --ly, --lw, --lh), num #yt fora do #app (o
+   player não recarrega a cada render). Embutido: o player normal do YouTube (www.youtube.com/embed: vale a conta do Google do navegador da TV, com o
+   Premium e o histórico), pelo link colado, pela busca (a chave grátis de Integrações › YouTube) ou pelos Recentes; o vídeo que não deixa tocar fora
+   do YouTube (erro 101 ou 150) mostra o Assistir no YouTube. Chrome virtual (dentro do CorrerIA, com a opção ligada, no amd64): o Chrome inteiro do
+   neko, pela tela chrome/ daqui (o api/chrome/ligar liga; a tela pergunta o api/chrome até ficar pronto). Fixar (como a Conversa), Ampliar (a tela
+   toda, com o Voltar discreto; o Esc e o Voltar do navegador também) e Fechar. Com a Conversa: abrir um fecha o outro, menos o fixado (os dois
+   ficam, o YouTube em cima). A CronologIA que tem o botão no alto diz no pronto (youtube: true) e manda {painel: 'youtube'}; com a de antes, o botão
+   fica no alto da Conversa, e a IA abre (youtube_tocar) pelo Pedir algo e pela voz. */
+const YT = { aberto: false, amplo: false, video: null, erro: 0, q: '', res: null, buscando: false, msg: '', dados: null,
+  nv: null, visto: null, botaoPainel: false, saiba: '', agora: '', pos: null, pulos: 0, modo: guardada('correria-youtube-modo') === 'chrome' ? 'chrome' : 'embutido' };
+const ytFixo = () => guardada('correria-youtube-fixo') === '1';
+/* A tela virtual do neko no formato do lugar dela. Ela sai deitada (1920 x 1080), e o lugar na Tela cheia é em pé: sobravam as faixas pretas */
+let nvObs = null;
+function nvTela(q) {
+  if (nvObs) nvObs.disconnect();
+  nvObs = seguirTamanho(q, t => api.post('chrome/tela', t));
+}
+async function nvAbrir() {
+  if (YT.nv && YT.nv.fase !== 'erro') return;
+  const nv = YT.nv = { fase: 'ligando', desde: Date.now() };
+  const vale = () => YT.nv === nv && YT.aberto && ytChrome();
+  ytDesenhar();
+  try {
+    // O CorrerIA liga o neko (a tela virtual, o som, o Chrome) e diz pronto quando a tela dele responde
+    let r = await api.post('chrome/ligar');
+    while (vale() && !r.pronto) {
+      if (r.erro) throw new Error(r.erro);
+      if (Date.now() - nv.desde > 150000) throw new Error('O Chrome virtual não respondeu.');
+      await espera(1500);
+      r = await pedir('chrome');
+    }
+    if (vale()) { YT.nv = { fase: 'pronto', tela: 'chrome/?embed=1' }; nvMexer(); }  // O embed tira a barra do neko e o painel do lado
+  } catch (err) { if (vale()) YT.nv = { fase: 'erro', msg: err.message }; }
+  ytDesenhar();
+}
+/* O mouse, o teclado e o toque, aqui e dentro do Chrome virtual, contam como uso; um vídeo tocando nele também (o api/chrome?tocando=1). Depois dos
+   minutos do servidor sem nada, o YouTube fixado volta ao player e o solto recolhe; o servidor desliga na hora (api/chrome/parar) */
+const NV_USO = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'];
+let nvMexeu = Date.now();
+function nvMexer() { nvMexeu = Date.now(); }
+NV_USO.forEach(t => window.addEventListener(t, nvMexer, { capture: true, passive: true }));
+function nvOuvir(q) {
+  try { NV_USO.forEach(t => q.contentWindow.addEventListener(t, nvMexer, { capture: true, passive: true })); } catch { /* fechou */ }
+}
+async function nvConferir() {
+  const min = (S.e && S.e.chrome && S.e.chrome.minutos) || 20, vale = () => YT.aberto && ytChrome() && YT.nv && YT.nv.fase === 'pronto';
+  if (!vale() || Date.now() - nvMexeu < min * 60000) return;
+  let r;
+  try { r = await pedir('chrome?tocando=1'); } catch { return; }
+  if (r.tocando) return nvMexer();
+  if (!vale()) return;
+  YT.modo = 'embutido';
+  guardar('correria-youtube-modo', 'embutido');
+  YT.nv = null;
+  api.post('chrome/parar').catch(() => {});
+  if (ytFixo()) { ytMedir(); ytDesenhar(); } else ytFechar();
+  toast(`Chrome virtual fechado depois de ${min} minutos sem uso.`);
+}
+setInterval(nvConferir, 30000);
+// o youtube_tocar da IA (pelo Pedir algo, pela voz, pelo WhatsApp ou por um conector MCP): a Tela cheia pergunta a cada 3 s
+let ytPede = null;
+function ytVigiar(on) {
+  clearInterval(ytPede);
+  ytPede = null;
+  if (on) { ytPedido(); ytPede = setInterval(ytPedido, 3000); }
+}
+async function ytPedido() {
+  if (!S.cheia || !ytPode(S.e) || document.hidden) return;
+  let r;
+  try { r = await pedir('youtube/pedido'); } catch { return; }
+  const novo = (YT.visto === null || r.n !== YT.visto) && !!(r.video || r.abrir);
+  YT.visto = r.n;
+  if (!novo || !S.cheia) return;
+  if (r.video) Object.assign(YT, { video: r.video, erro: r.video.embutivel === false ? 150 : 0, res: null, msg: '', agora: '', pos: null, pulos: 0 });  // o título e a fila são os do vídeo novo
+  if (r.video && YT.modo === 'chrome') YT.modo = 'embutido';
+  if (!YT.aberto) ytAbrir(); else { ytDesenhar(); ytCarregar(); }
+}
+
+// usar a Conversa (tocar, escrever, rolar) conta o tempo de novo
+['pointerdown', 'keydown', 'input', 'wheel', 'touchstart'].forEach(t => document.addEventListener(t, ev => { if (S.cheia && S.aberta && ev.target && ev.target.closest && ev.target.closest('#app')) armarRecolher(); }, { passive: true }));
+window.addEventListener('scroll', () => { if (S.cheia && S.aberta) armarRecolher(); }, { passive: true });
+let fsDoc = null, fsLigada = false, voltouNaCheia = 0;
+/* O vídeo em tela toda (o botão do próprio player) fica por cima da Tela cheia; o Esc do navegador tira as duas. ytTodaEm: -1 com o player em tela
+   toda; ao sair, a hora; logo depois, a saída é a do vídeo, e a Tela cheia fica: o monitor todo volta na hora (o toque no botão do player vale) ou
+   no próximo toque (o Esc não vale como toque) */
+let ytTodaEm = 0;
+document.addEventListener('fullscreenchange', () => {
+  const f = document.fullscreenElement, y = $('#yt');
+  if (f && y && y.contains(f)) ytTodaEm = -1;
+  else if (ytTodaEm === -1) ytTodaEm = Date.now();
+});
+const ytSaiuDaTelaToda = () => ytTodaEm === -1 || (ytTodaEm > 0 && Date.now() - ytTodaEm < 1500);
+function aoTelaCheiaDoNavegador() {  // saiu da tela cheia do navegador (o Esc dele): sai daqui também
+  if (fsDoc && fsDoc.fullscreenElement) { fsLigada = true; return; }
+  if (!fsLigada) return;
+  fsLigada = false;
+  if (!S.cheia) return;
+  if (ytSaiuDaTelaToda()) { ytTodaEm = 0; monitorTodo(true, true); return; }
+  // O navegador que sai do monitor todo no Voltar (o botão do mouse) não tira a Tela cheia: o monitor todo volta
+  if (Date.now() - voltouNaCheia < 1500) { monitorTodo(true, true); return; }
+  cheia(false);
+}
+// o quadro do Home Assistant (a mesma origem) ocupa o monitor todo, quando o navegador deixa
+function monitorTodo(on, deNovo) {
+  let el = document.documentElement;
+  try { if (window.frameElement) el = window.frameElement; } catch { /* outra origem: só esta página */ }
+  const doc = el.ownerDocument;
+  if (fsDoc !== doc) {
+    if (fsDoc) fsDoc.removeEventListener('fullscreenchange', aoTelaCheiaDoNavegador);
+    fsDoc = doc;
+    doc.addEventListener('fullscreenchange', aoTelaCheiaDoNavegador);
+  }
+  try {
+    if (on && !doc.fullscreenElement && el.requestFullscreen) {
+      el.requestFullscreen().catch(() => {
+        if (!deNovo) return;  // a volta depois do vídeo sem um toque: no próximo toque nesta página
+        const deVolta = () => { if (S.cheia && !doc.fullscreenElement) monitorTodo(true); };
+        document.addEventListener('pointerdown', deVolta, { once: true, capture: true });
+      });
+    }
+    if (!on && doc.fullscreenElement && doc.exitFullscreen) doc.exitFullscreen().catch(() => {});
+  } catch { /* o navegador não deixa: o painel e a conversa, sem o monitor todo */ }
+}
+// O painel que não abriu (o vigiarPainel): a frase e o Sair no meio da tela
+function semPainel(on) {
+  let el = $('#sem-painel');
+  if (!on || el) { if (!on && el) el.remove(); return; }
+  el = document.createElement('div');
+  el.id = 'sem-painel';
+  el.setAttribute('role', 'status');
+  el.innerHTML = `<p class="vazio">O CronologIA não respondeu agora. Tentando de novo…</p><button type="button" class="btn out" data-a="cheia">${ic('minimize', 'ic-s')}Sair da tela cheia</button>`;
+  document.body.appendChild(el);
+}
+// o painel com os botões no alto (o CronologIA 1.97.0 ou mais novo) diz «pronto» quando abre. O que carregou e não disse: fechado, a
+// frase, e a pergunta a cada 5 s; de volta, o quadro abre de novo (cada vez com mais espera, se ele responde e não abre), sem pôr uma
+// entrada no histórico (o Sair volta só uma). O que está carregando não recomeça
+function vigiarPainel(q) {
+  let parou = false, voltas = 0, relogio = 0;
+  const daqui = ms => { clearTimeout(relogio); relogio = setTimeout(olhar, ms); };
+  const acabou = () => q !== $('#painel') || !!q.dataset.pronto;
+  const olhar = async () => {
+    if (acabou()) return;
+    const url = S.e.painel, ok = !!url && await responde(url);
+    if (acabou()) return;
+    semPainel(!ok);
+    if (!ok) { parou = true; voltas = 0; }
+    else if (parou) { parou = false; voltas++; q.contentWindow.location.replace(url); }
+    daqui(ok ? 15000 : 5000);
+  };
+  q.addEventListener('load', () => { parou = true; daqui(Math.min(60000, 1500 * 4 ** voltas)); });
+  daqui(10000);
+}
+function cheia(on, voltou) {
+  if (!!S.cheia === on || (on && !podeCheia(S.e))) return;
+  S.cheia = on;
+  S.aberta = on && fixa();
+  // O YouTube fixado abre junto (sem vídeo); saindo, ele fecha (e o Ampliar sai do histórico junto)
+  const amplo = YT.amplo;
+  Object.assign(YT, { aberto: on && ytFixo() && ytPode(S.e), amplo: false, video: null, erro: 0, nv: null, res: null, msg: '' });
+  clearTimeout(timerRecolhe);
+  document.body.classList.toggle('cheia', on);
+  document.body.classList.toggle('recolhida', on && !S.aberta);
+  document.body.classList.toggle('cab-painel', cabPainel());
+  if (on && (S.aberta || YT.aberto)) esperarLugar();
+  if (!on) { aplicarLugar(null); document.body.classList.remove('espera-lugar'); }
+  if (on && YT.aberto) { ytEl(); ytCarregar(); }
+  else if (!on && $('#yt')) $('#yt').remove();
+  ytVigiar(on && ytPode(S.e));
+  ytDesenhar();
+  quadroNaCheia(on);  // O Quadro de sensores do painel
+  let quadro = $('#painel');
+  if (on && !quadro) {
+    quadro = document.createElement('iframe');
+    quadro.id = 'painel';
+    quadro.title = 'Painel do CronologIA';
+    quadro.src = S.e.painel;
+    quadro.addEventListener('load', contarAoPainel);
+    document.body.insertBefore(quadro, $('#app'));
+    if (cabPainel()) vigiarPainel(quadro);
+  } else if (!on && quadro) { quadro.remove(); semPainel(false); }
+  if (on) history.pushState({ ...(history.state || {}), cheia: 1 }, '');
+  else if (!voltou && history.state && history.state.cheia) history.go(amplo && history.state.ytAmplo ? -2 : -1);
+  monitorTodo(on);
+  render();
+}
+if (LARGA) {
+  try { LARGA.addEventListener('change', () => { if (!LARGA.matches && S.cheia) cheia(false); else render(); }); } catch { /* antigo */ }
+}
+if (DESK) {
+  try { DESK.addEventListener('change', () => render()); } catch { /* antigo */ }
+}
+
+// o botão redondo da conversa: com a caixa vazia, o microfone (Falar); ouvindo, o Pronto; com texto ou arquivo, o Enviar: com um anexo e a caixa
+// vazia, o Falar fica ao lado do Enviar; o que falou vai com os anexos (o enviarConversa leva os dois)
+function botaoFalar2(e) {
+  const c = S.ch;
+  return !c.fala && (e.fala_tela || {}).pronta && c.anexos.length && !c.texto.trim()
+    ? `<button class="ch-bt ch-falar2" data-a="ch-falar" aria-label="Falar: a legenda do anexo" title="Falar"${c.enviando ? ' disabled' : ''}>${ic('mic')}<span class="ch-bt-n">Falar</span></button>` : '';
+}
+// Sem nenhum app ligado nem a casa do Home Assistant, ninguém responde: a caixa, o Falar e o Enviar ficam apagados
+const semQuemResponda = e => !e.apps.length && !(e.casa && e.casa.ligado && e.casa.disponivel);
+function botaoPri(e) {
+  const c = S.ch, f = c.fala, mudo = semQuemResponda(e);
+  if (f === 'ouvindo' || f === 'abrindo')
+    return `<button id="ch-pri" class="ch-bt pri gravando" data-a="ch-falar" aria-label="Pronto: enviar o que falei" title="Pronto: enviar o que falei"${f === 'abrindo' ? ' disabled' : ''}>${ic('check')}<span class="ch-bt-n">Pronto</span></button>`;
+  if (!f && (e.fala_tela || {}).pronta && !c.texto.trim() && !c.anexos.length)
+    return `<button id="ch-pri" class="ch-bt pri" data-a="ch-falar" aria-label="Falar" title="Falar"${c.enviando || mudo ? ' disabled' : ''}>${ic('mic')}<span class="ch-bt-n">Falar</span></button>`;
+  return `<button id="ch-pri" class="ch-bt pri" data-a="ch-enviar" aria-label="Enviar"${c.enviando || f || mudo ? ' disabled' : ''}>${ic('send')}<span class="ch-bt-n">Enviar</span></button>`;
+}

@@ -1,0 +1,789 @@
+<!-- Compilado por tools/build_docs.py; origem: docs/topics -->
+
+# EconomIA
+
+A sua lista de compras com o melhor preço nas farmácias, mercados e pet shops perto de casa e na internet, com cupons, ofertas e um roteiro de onde comprar. Funciona com o Home Assistant ou sem ele.
+
+## Primeiros passos
+
+1. Abra o **EconomIA**. Na casa nova, o **Agora** mostra **Vamos começar**, com o primeiro passo em destaque.
+2. Em **Mais › Configurações › Casa**, preencha o CEP e a distância (1, 2, 5 km ou **Outro**, até 30) e toque em **Encontrar lojas**. O app acha as lojas perto de casa pelo mapa e testa de onde sai o preço de cada uma. Preencha também quem mora na casa, quantos pets, as restrições, os interesses e os dias em que você compra.
+3. No **Agora**, toque no **+** e adicione o que você compra sempre.
+4. Toque em **Buscar ofertas**. A busca leva alguns minutos, e você pode continuar usando o app.
+5. Quando comprar, toque em **Comprei hoje**: o app aprende de quanto em quanto tempo cada coisa acaba.
+6. Em **Mais › Lojas**, desmarque as que não quer acompanhar ou adicione uma que não apareceu.
+
+### As telas
+
+A barra de baixo tem **Agora**, **Roteiro**, o **+**, **Ofertas** e **Mais**. No celular, arrastar para o lado troca de aba. O **Mais** tem **Lojas**, **Reposição**, **Combustíveis**, **Gráficos**, **Relatório**, **Configurações** e **Sobre**. As Configurações têm as abas **Integrações**, **Casa**, **Dados**, **Aparência** e **Opções**.
+
+O **número vermelho** do Agora conta o que está no **Para repor** e no **Acabando no InventarIA** e não está em nenhuma lista.
+
+### No computador
+
+Com a tela de 1000 pixels ou mais, as abas viram uma **barra lateral**, com a Reposição, os Gráficos e o Relatório. No alto ficam **Falar**, **Buscar ofertas** e **Adicionar**. No celular e no tablet nada muda.
+
+## A lista de compras
+
+O **+** abre a janela **Novo item**. Escreva o **Item** e toque em **Adicionar**, ou em **Adicionar e abrir outro**. Embaixo ficam os outros jeitos: **Escolher fotos**, **Colar mensagem**, **Falar**, **Histórico** e **Código de barras**.
+
+Em cada item da lista:
+
+- **O preço**: toque nele para abrir o produto na loja; sem link, **Procurar** abre a busca da loja. A «economia de» é contra a segunda loja mais barata. O dia dos preços fica embaixo dos similares.
+- **O ✓** ao lado de uma loja ou de um tamanho fixa **Sua escolha**, que vale também no Roteiro.
+- **− e +** escolhem quantas unidades (de 1 a 99). O total, a economia e o Roteiro contam a quantidade.
+- **Comprei hoje**: com **Desfazer** e **Quanto pagou?**.
+- **Buscar item**, no que ficou sem preço, ou **Buscar de novo**. Dá para tocar em vários: o que não começa na hora fica **Na fila**.
+- **Tirar da lista** põe o item no **Histórico**, com as compras; um toque ali traz de volta. **Limpar lista**, no fim, tira todos, com **Desfazer**. O item que volta fica **Sem preço** até uma busca nova.
+
+**Quanto pagou?** vem com o preço da loja escolhida e as lojas em botões. Com 2 ou mais, o preço é o de cada um. Ele vai para o **Histórico de preços** e para os gastos. A loja pode ficar em branco. Sem conexão, ele espera no aparelho.
+
+### Ver como, Agrupar por e Selecionar
+
+O aparelho lembra:
+
+- **Ver como**: **Completa** (o cartão inteiro) ou **Resumida** (uma linha por item; um toque abre).
+- **Agrupar por**: **Onde comprar**, **Loja** ou **Nenhum**.
+- **Selecionar**, ou segurar o dedo num item, marca vários. **Comprei hoje** anota em todos. **Alterar** muda o **Onde comprar** e a lista, ou tira da lista. Com **Desfazer**.
+
+### Itens por foto ou mensagem
+
+No **+**, em **Escolher fotos**, até 8: um print de conversa, uma lista à mão ou a embalagem que acabou. Toque em **Digitalizar com IA**, confira e adicione. Se a lista veio em texto, use **Colar mensagem**. A IA precisa aceitar imagens. A foto é apagada depois da leitura.
+
+**A lista da escola**: o que a casa já tem vem desmarcado (com o **Já tem em casa** ligado). O material de uso coletivo vem com «A escola não pode pedir», como papel higiênico, álcool, material de limpeza, copos descartáveis, cartucho e toner (Lei 12.886/2013; os exemplos são os do Procon).
+
+### Código de barras
+
+No Novo item, toque em **Código de barras** e em **Tirar foto**: a câmera lê sozinha. Dá também para digitar os números. A câmera precisa de https ou do app do celular. No Android, vale também o QR Code e o DataMatrix das embalagens novas; no iPhone, use o código de barras.
+
+O app procura o produto nas lojas e, depois, no Open Food Facts. O código ajuda a achar exatamente o mesmo produto em outra loja. O código de balança ou da própria loja (os que começam com 2) só vale naquela loja.
+
+### Sugestões ao digitar
+
+A partir de 2 letras: primeiro o que já esteve na sua lista, depois os nomes que as lojas usam e uma lista pronta com quase 6.000 itens. A marca também vale: «vanish» sugere *Tira manchas Vanish*. «Sem» e «zero» são o mesmo.
+
+**Quis dizer…?** aparece quando uma palavra não existe nas lojas: «Álcool de lompeza» vira *Álcool de limpeza*. Toque no nome para trocar. Sem trocar, a busca tenta o corrigido sozinha.
+
+### Listas prontas
+
+Ligue em **Mais › Configurações › Opções › Listas** (vem desligado). No alto do Agora aparece uma barra com cada lista e **+ Nova**: por exemplo, **Compra semanal** e **Compra mensal**. A tela segue a lista aberta, que fica no aparelho. Um item pode estar em mais de uma.
+
+- A lista serve para toda compra: **Comprei hoje** leva o item para **Comprados (n)**. **Desmarcar** devolve, e **Começar de novo** desmarca todos.
+- Todo item fica numa lista. **Nenhuma** só aparece enquanto há item sem lista. **Tirar desta lista** tira só dela; sem outra lista, o item vai para o Histórico.
+- **Mover itens** leva os marcados para outra lista. **Editar** troca o nome e o ícone. A **Lista padrão** recebe os itens quando ninguém diz a lista. **Apagar lista** não apaga os itens.
+- No **Roteiro**, em **Lista**, escolha qual entra. Desligar a opção esconde as listas, sem apagar.
+
+**Mandar a lista** monta um texto com o que falta, separado por loja, com os preços e o total. No celular, abre o compartilhar; no computador, copia.
+
+### Lista por voz
+
+Em **Mais › Configurações › Integrações › Lista do Home Assistant**, escolha a lista de tarefas que o EconomIA acompanha, como a **Lista de compras**:
+
+- O que você pedir ao Assist aparece no Agora em até um minuto. O que você adiciona aqui, ou pelo CorrerIA, vai para lá, e os itens que estão acabando entram sozinhos (dá para desligar as duas coisas).
+- Concluir lá conta como **Comprei hoje**, e o contrário também. Marcou por engano? Reabra no mesmo dia, e tudo volta.
+- Apagar ou trocar o nome de um lado vale no outro.
+- **Com a Alexa**: a integração **Alexa Devices** do Home Assistant (2026.7 ou mais novo) traz a lista de compras dela. O **Como usar a lista da Alexa**, no mesmo cartão, tem os passos. O app acompanha uma lista por vez.
+- O **Google Tasks** também serve, pela integração do Home Assistant, atualizada a cada 30 minutos.
+
+### Já tem em casa
+
+Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O item que já existe no InventarIA diz quantos há e em que cômodo («Tem 2, no Escritório»), com o **Tirar da lista** ao lado. O nome tem de começar pela mesma palavra: «Café» não acha o «Moedor de café». Dos consumíveis, contam os que duram mais de uma semana. Se acabou e ninguém tirou do InventarIA, a linha aparece do mesmo jeito.
+
+### Alergias da família
+
+Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O item que alguém da casa não pode comer ganha um aviso. O que cada pessoa não pode comer fica no CronologIA, na janela dela, em Família.
+
+- Em vermelho, «Tem leite: Davi não pode»: o nome já diz, ou o produto do código de barras tem o alimento no [Open Food Facts](https://world.openfoodfacts.org).
+- «Pode ter traços de amendoim»: é o que a embalagem declara.
+- «Costuma ter leite e glúten. Leia o rótulo por causa de Davi»: um produto que varia de uma marca para outra.
+- «Leia o rótulo por causa de Davi»: o código não está na base ou está sem os ingredientes.
+
+A base é feita por voluntários e tem falhas. **Um item sem aviso não está liberado: leia sempre o rótulo.** Para a internet vai só o número do código de barras.
+
+## Foto do que vocês compram
+
+Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). Cada item mostra uma foto pequena do que foi comprado da última vez. Um toque abre grande, com o preço pago, a loja e o dia.
+
+- Ela vem do consumível no InventarIA: o item «Xampu» acha o «Xampu Lume 400 ml» de lá.
+- **A sua foto**: em **Foto**, no Novo item, ou em **Pôr foto**, nas Ações. Ela vale no lugar da outra. **Tirar a foto** tira. Cabem 80. Ela entra no **Criar backup**, e o **Começar do zero** apaga.
+
+## Amados e odiados
+
+O EconomIA lê o que vocês marcaram no InventarIA com **Amei** e **Odiei**. Ligue **Consumíveis do InventarIA** em **Mais › Configurações › Opções › Reposição**.
+
+- **Amados**: o item parecido ganha o coração, o porquê e a conta contra o mais barato: «O que vocês amam sai R$ 5,49 (Mercado Solaris), 17% a mais que o mais barato: R$ 4,69.»
+- **Odiados**, um produto ou uma marca: nunca são sugeridos. Se o item da lista já diz a marca odiada, ele continua: foi você que pediu.
+- No **Novo item**, o app mostra o que vocês amam que bate com o nome e avisa de um odiado.
+- Com o InventarIA fechado, vale a última leitura, por até 7 dias.
+
+## Reposição
+
+Em **Mais › Reposição** fica o que você compra de tempos em tempos: o filtro de água, a ração, o remédio de todo mês. O **+** abre a janela: escreva o item e escolha **A cada** quantos dias, semanas ou meses (de 1 a 365). O tempo conta do dia em que o item entrou.
+
+- **Para repor**, no alto do Agora: o que já venceu e o que vence nos próximos 7 dias. **Pôr na lista** e **Já tenho** contam de novo a partir de hoje. **Pôr todos na lista** põe os que faltam. Um item que volta a cada semana ou menos só aparece depois de um dia.
+- Toque num item para mudar. **−** e **+** mudam um dia. A lixeira apaga, com **Desfazer**. **Selecionar** apaga vários.
+- **Comprei hoje** de um item que está aqui recomeça a contagem e pergunta **Dura quanto tempo?**. A resposta vira o **A cada**.
+
+### Com os outros apps
+
+Em **Mais › Configurações › Opções › Reposição** (desligadas de início):
+
+- **Remédios do CronologIA**: os remédios de lá aparecem em **Escolher de outro app**. Vêm o nome e a dose, nunca quem toma. O CronologIA também pode pôr um remédio na lista e recebe os produtos de limpeza que faltam, para a mensagem da diarista (no máximo 12, só os nomes).
+- **Consumíveis do InventarIA**: os consumíveis de lá aparecem no mesmo lugar, com a foto. Dá para escolher vários de uma vez.
+
+Com os **Consumíveis do InventarIA**:
+
+- **Acabando no InventarIA**, no Agora, mostra os que acabam nos próximos 7 dias. Um toque na linha abre a ficha lá.
+- O **Comprei hoje** de um lado vale no outro, e o **Desfazer** também. Com o InventarIA fechado, a compra espera até 7 dias.
+- A ficha de lá mostra as compras daqui, com **Pôr na lista** e **Repor**. Vale o nome igual ou parecido.
+- A **Nota fiscal** de lá marca os itens da lista como comprados, com o preço, a loja e o dia da nota.
+
+**Receitas do MemorIA**, em **Mais › Configurações › Opções › Lista de compras** (desligado de início): o MemorIA põe na lista os ingredientes de uma folha.
+
+## Ofertas
+
+A aba **Ofertas** traz as promoções e os cupons das lojas que você acompanha. O **Resumo** tem o Melhor cupom agora e o Destaque para você. **Filtros** escolhe a loja e tem o **Só o que está na lista**. **Ordenar por**: **Para você**, **Maior desconto** ou **Menor preço**. Em cada oferta, **Abrir na loja** e as **Ações**:
+
+- **Comparar preço**: o mesmo produto nas outras lojas, primeiro sem IA. Outro tamanho conta pelo preço por quilo, litro ou unidade.
+- **Vale a pena?**: a IA avalia o produto, na Conversa.
+- **Esse preço está bom?** (com **Usar IA**): **Bom**, **Normal** ou **Caro**, com o porquê e as fontes. A referência é a mediana do que o app já viu, com o preço em 3 dias ou mais nos últimos 6 meses. Depois, vale a faixa de preço no Brasil, que a IA procura e guarda por 7 dias. Até 92% da referência é bom; de 108% para cima, caro. Vão só o nome do produto e o tamanho.
+- **Não mostrar**: **Só esta oferta**, **Nunca “palavra”** ou **Nada de** uma categoria. As palavras ficam em **Mais › Configurações › Casa › Nunca mostrar**. As escondidas ficam em **Escondidas (N)**, com o **Mostrar de novo**.
+
+Os vencidos ficam em **Vencidos (N)**. Num marketplace, quando o preço veio da IA, o **Abrir na loja** procura o produto na busca de lá, porque o link que a IA dá muitas vezes não existe.
+
+### Escolher a marca
+
+Para o item sem marca, como «Leite», o **Buscar item** abre a janela **Escolher a marca**: cada produto das lojas com busca no site, com a foto, o preço e o preço por litro ou quilo, do mais em conta para o mais caro. Toque num: ele entra no lugar do item, com **Desfazer**. A busca leva cerca de 1 minuto e fica guardada por algumas horas.
+
+- Ela precisa da **Busca direta nas lojas**, em Mais › Configurações › Opções.
+- O item é sem marca quando tem de 1 a 3 palavras, nenhuma é uma marca conhecida, não veio do código de barras e não se compra a granel, como as frutas e o açougue.
+- Com o InventarIA, os amados ficam no alto e os odiados, no fim. O coração e o polegar marcam o produto lá.
+
+### Avaliar
+
+Com a IA ligada, a estrela no cartão do item, nos **Similares** e no **Comparar tamanhos** procura as avaliações de quem comprou aquele produto: a nota em cada lugar e a média, até 3 prós e 3 contras, os problemas que se repetem e o veredito. Cada afirmação vem com o link. Fica guardada por 30 dias; **Avaliar de novo** procura outra vez. **Amar** e **Odiar** marcam no InventarIA.
+
+### Melhor tamanho
+
+Pode escrever só o produto. O app compara as embalagens pelo **preço por litro, quilo ou unidade**:
+
+- **Compensa o maior**, **Compensa o menor** ou **Tamanho de sempre**, com onde comprar e quanto tempo dura no seu ritmo.
+- **Compensa, mas dura muito**: duraria mais do que você guarda. Ajuste em **Mais › Configurações › Casa › Rotina de compras › Espaço para estoque** (de **1 mês** a **1 ano** ou **Outro**).
+
+Quanto dura vem do seu ritmo ou, antes disso, de quem mora na casa. O que passa do estoque fica em **Desconsiderados (n)**: dá para escolher mesmo assim. Quando as lojas só têm embalagens pequenas, a busca procura também a de 5 L ou 5 kg.
+
+### Similares
+
+Marque **Similares** num item: o app procura parecidos da mesma seção da loja, do mais barato para o mais caro, pelo quilo ou litro. O ✓ faz dele a sua escolha. **Pôr na lista** cria um item novo; **Trocar por este** troca o item. Precisa da **Busca direta nas lojas**. O que a busca acha vale por 7 dias.
+
+### Comparar com IA
+
+**Comparar**, na linha da contagem, deixa marcar de 2 a 6 opções. A IA diz qual levar, se cada marca é boa, quanto custa o que se aproveita de verdade (o osso do frango, a água do congelado) e se o mais barato compensa.
+
+### Onde comprar (setor)
+
+Nada se compara entre setores: o álcool de 30 ml da farmácia e o galão de 5 L do atacado são compras diferentes. **Automático** usa o setor em que o item mais aparece; **Mercado**, **Farmácia** e **Pet shop** fixam. As lojas online valem com qualquer setor.
+
+### Histórico de preços
+
+A cada busca, o app guarda o menor preço de cada item, um por dia. No Agora, o item com dois dias ou mais mostra o gráfico, o menor, o maior e a média. Com menos de uma semana, ainda é cedo para dizer se é promoção de verdade. Ele entra no Backup; no Exportar, não.
+
+O que você pagou entra pelo **Quanto pagou?** ou pelo CorrerIA. A foto da nota, mandada na conversa dele, é lida pela IA, sem o CPF e o nome, e nada é anotado antes do seu Sim.
+
+**Costuma baixar**: quando o preço cai e volta de tempos em tempos, o item diz «Costuma baixar a cada 6 semanas. A última foi há 5.» Uma baixa é um preço pelo menos 8% abaixo do normal, que depois volta. Aparece com três ou mais. A próxima pode não vir.
+
+- **Dá para esperar**: o que há em casa dura até a próxima baixa.
+- **Está na baixa**: o preço de hoje já caiu.
+
+### Item da lista baixou de preço
+
+Em **Configurações › Opções › Lojas** (desligado de início): depois de cada busca, uma mensagem no celular de **Quem recebe**, com até 3 itens. Entra o que está 5% ou mais abaixo da média, com pelo menos 3 dias de preços. O mesmo preço não avisa de novo.
+
+### De graça na Farmácia Popular
+
+A Farmácia Popular é o programa do Ministério da Saúde que dá remédios de graça em farmácias credenciadas. O remédio que está na lista ganha a etiqueta **De graça**. Não precisa ligar nada.
+
+- **O que levar** mostra para que o remédio serve, o mês da lista e o que apresentar: documento com foto, CPF e a receita na validade, do SUS ou particular. **Ver farmácias do programa** abre a busca do Ministério.
+- Pelo código de barras, vale o código. Sem ele, o nome precisa ter o remédio e a dose, como «Losartana 50 mg»: há doses fora do programa.
+- A lista vem dentro do app. O programa também tem fraldas geriátricas e absorventes, que o app não confere. Nada da sua lista sai da casa.
+
+### O mesmo remédio, mais barato
+
+Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O remédio da lista ganha:
+
+- **Os genéricos**: quantos têm a mesma substância, dose, forma e quantidade, e o mais barato que o app já viu nas suas farmácias. **Procurar genéricos** mostra só os iguais; tocar num troca o item, com **Desfazer**.
+- **Preço máximo por lei**: o maior que a farmácia pode cobrar no seu estado. Acima dele, fica em vermelho. O frete não entra nessa conta. O remédio de preço livre não tem.
+
+Trocar é sempre escolha sua. **Remédio com receita só se troca com o farmacêutico ou o médico.** O app acha o remédio pelo código de barras ou pelo nome com a dose e a quantidade; na dúvida, não diz nada.
+
+Os dados vêm da tabela da Anvisa (a [CMED](https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos)), conferida uma vez por semana (uns 13 MB). O pedido não leva nada da sua lista. O preço usa o ICMS de cada estado em dezembro de 2026.
+
+### Como o app reconhece o produto
+
+Escreva como na embalagem: tipo, marca e tamanho. O tipo e a marca precisam estar no nome do produto. «Coxinha da asa ou asinha» busca os dois.
+
+- O nome dentro de outro produto não é o item: «Leite» não é leite condensado nem de coco; «Pão» não é pão de queijo; «Cafeteira» não é café. O corte e a embalagem ainda são: «Peito de frango», «Lata de atum».
+- «Zero açúcar» não casa com «Açúcar». «Leite sem lactose» casa com «Zero Lactose».
+- Produto para bicho só vale para o item de pet shop, e cosmético, para o de higiene. Produto em outra medida, como quilo num item de litro, fica de fora.
+- **Parecido** pode trocar a marca e o tamanho, nunca o tipo do produto, e nunca é o **Mais barato**.
+- O tamanho vem do nome: «1 kg Leve 3 Pague 2» são 3 kg.
+- A economia compara só o mesmo tamanho. Ficam à parte o preço **sem tamanho**, o **fora do comum** (mais de 3 vezes o dos outros) e o **baixo demais** (menos de um terço).
+- **Procurado em**, embaixo do item, diz onde o app procurou e quem não respondeu.
+
+**Para reconhecer o mesmo produto nas lojas e ofertas**, em **Mais › Configurações › Integrações › IA**, com o **Gemini pelo CorrerIA**, compara também pelo sentido do nome: «Leite integral 1 L» acha o «Leite UHT Integral 1 litro». Vem escolhido sozinho quando o CorrerIA divide a chave do Gemini. O Claude e o ChatGPT não fazem isso. Vão só nomes de produtos, uma vez cada. Desligado, a comparação é só pelas letras.
+
+## Roteiro de compras
+
+Na aba **Roteiro**, em **Preparação**, diga em até quantas lojas você topa parar (1 a 4) e se é a lista toda ou só o que está acabando. O app testa as combinações e mostra:
+
+- o total e a economia sobre o preço médio, sem o que já foi comprado hoje;
+- o que comprar em cada parada, com o link da rota no Maps. Com o **Routes** do Google, também os km, o tempo e a melhor ordem;
+- o que compensa pedir online, com **Online** marcado;
+- quanto uma parada a mais economizaria. Se for pouco, ele recomenda menos.
+
+O total é o dos produtos, sem o combustível.
+
+### Comprar agora
+
+Em cada parada, abre a lista daquela loja numa tela só, para marcar com uma mão. O pé mostra quanto já está no carrinho e quantos faltam. A tela não apaga. **Terminar** faz o **Comprei hoje** dos marcados, com **Desfazer** e **Quanto pagou?**.
+
+O que você marcou fica no aparelho por 12 horas, também se o app fechar ou a internet cair: o botão vira **Continuar a compra**.
+
+### Simular carrinho
+
+Numa parada no Giassi, no Angeloni ou em outra loja com o mesmo tipo de site: o app põe os itens no carrinho do site, sem comprar nada. A janela mostra o preço de agora, o total, o frete para entregar e para retirar, as promoções e o que está fora do estoque. O CEP precisa ser o da sua rua: com o geral da cidade (o que termina em 000), as lojas não atendem.
+
+### A lista cabe no mês?
+
+Ligue **Limite do mercado** em **Mais › Configurações › Opções › Lista de compras** (desligado de início). Embaixo do total aparece quanto sobra do **Limite por mês** da categoria no GerencIA e quanto esta lista dá. A categoria com nome de mercado já vem marcada; troque em **Categoria do GerencIA**.
+
+Contam os itens das paradas em mercado e os do online que não são de farmácia nem de pet shop. Se passa do limite, **Deixar para depois** mostra primeiro o que dura mais: marque e toque em **Tirar da lista**. A compra entra na conta quando o gasto for lançado no GerencIA.
+
+## Lojas
+
+Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **Online**. Cada loja mostra o horário, o endereço, os links, de onde vem o preço (**Como foi testado**) e as **Ações**. **Só sem fonte de preço**, no Filtros, mostra as que faltam.
+
+- **Testar agora** testa de novo só aquela loja. Quando o site barra programas, o app não força a entrada: o preço vem da busca da IA.
+- **Sem resposta desde** aparece quando a loja não respondeu em duas buscas seguidas. Os preços de antes continuam, com o dia.
+- **Inativas**: desmarque a que não quer acompanhar. Ela sai das ofertas e do roteiro, e dá para marcar de novo.
+- **Loja que não apareceu**: no fim da lista, escreva o nome, o tipo e, se quiser, o CEP, o endereço e o site. Sem endereço, ela fica em Online.
+- **Lojas sozinho**, em **Configurações › Opções › Lojas**: **Encontrar lojas a cada** (Nunca, de início, 7, 15, 30 dias ou **Outro**, até 365) e **Procurar os benefícios a cada** (Nunca, 30, 60, 90 dias ou **Outro**; até 20 lojas por dia), cada um com **Avisar no celular**.
+
+### Clubes e cupons
+
+- **Sou do clube**: marque nas lojas em que você é cadastrado. O preço de clube passa a valer na lista, no roteiro e nas ofertas. Nas online, marca a assinatura com frete grátis (Prime, Meli+, Clube iFood). Clube só de pontos não muda o preço. O preço de clube chega pela IA.
+- **Benefícios** (com a IA): o que o clube dá, quanto custa e como entrar, com a fonte. **Benefícios de todas** procura em todas, menos as vistas nos últimos 60 dias.
+- **Desconto**, nas Ações: o que vale sempre naquela loja, como o do cartão ou um cashback, de 0,5% a 50%. Nas online, vale no produto, não no frete.
+- **Cupons do app**: tire ou escolha prints da carteira de cupons da loja e toque em **Digitalizar com IA**. Eles aparecem nas Ofertas como **Seu cupom**. O EconomIA não entra na sua conta das lojas.
+
+### Mercadinhos e encartes
+
+Muitos mercados do bairro publicam as ofertas como imagem. O app acha o encarte no site, e a IA de fotos lê, até 2 lojas por busca.
+
+- Loja **Sem preços**: toque em **Adicionar site** e cole o endereço da página do encarte, como `mercado-exemplo.com.br/ofertas`. Ele passa a ser lido sempre.
+- Mercado sem site: nas Ofertas, em **Encarte ou print de preços**, escolha até 8 fotos, diga de qual loja é e toque em **Ler com IA**. Os preços valem até a próxima busca.
+- **Folhetos**: as lojas sem preço no site têm o folheto da semana procurado sozinho no Kimbino, no Portafolhetos, no Seus Folhetos e no Catálogos Ofertas, até 3 lojas novas por busca. A IA lê cada um uma vez, e as ofertas valem até ele vencer. Desligue em Mais › Configurações › Opções.
+
+### Compras online
+
+A aba **Online** compara iFood, Rappi, Mercado Livre, Amazon e os outros que você marcar. Ela aparece com **Online** marcado em **Mais › Configurações › Casa**. Vale o preço **mais o frete** para o seu CEP; quando ele só aparece no carrinho, vem «+ frete».
+
+- **iFood e Rappi** trazem os preços das lojas do bairro no app, que podem ser maiores que no balcão.
+- Cada item diz se **compensa pedir** ou **comprar na loja**. Se o pedido chegaria depois de acabar, o app sugere a loja.
+- Só entram lojas oficiais ou vendedores bem avaliados. Importados ficam marcados, e remédio de receita fica só nas farmácias.
+- **De quando é o preço**: o de outro dia diz «visto em 21/12». O da busca na web vem marcado, para você conferir no link.
+- **Mercados da região que entregam**, no alto da aba: os de fora do raio que entregam no seu CEP, até 10, 15 (de início), 20, 30, 50 km ou **Outro**. Cada um diz **Entrega no seu CEP**, **Não sei se entrega** ou **Não entrega**. **Entrega aqui** confirma à mão.
+
+### Site novo e Reclame Aqui
+
+Loja falsa costuma ter site novo. O app vê desde quando existe o site de cada loja da internet, no registro público (Registro.br e Verisign). Só o endereço da loja vai para lá.
+
+- Com **menos de 6 meses**, a oferta ganha a etiqueta **Site novo**, em vermelho, e não conta como o menor preço.
+- No **Comparar preço**, toque numa loja da internet: a janela mostra o preço, a idade do site e, com a chave do SerpApi, **a loja no Reclame Aqui**: a nota, a reputação, as reclamações e **Ver reclamações**. Na dúvida, o app diz que não achou.
+- Quando não dá para saber (o Google Shopping sem o site, uma loja dentro de uma plataforma, outro final de endereço), a janela diz. Um site antigo não é garantia.
+
+### Primeiro o que não gasta IA
+
+A busca só chama a IA para o que faltar. A ordem:
+
+1. As lojas perto de casa, pelo OpenStreetMap e, com a chave, pelo Google. Uma vez por semana.
+2. O site das lojas que vieram sem ele, pelo Brave Search ou pela IA. Uma vez por mês.
+3. O preço no site da loja, na busca dela, nas páginas de produto ou na página de ofertas.
+4. A Amazon, o Google Shopping, o Mercado Livre, a Shopee e o AliExpress, com as chaves.
+5. O folheto da semana e o Instagram.
+6. A IA: as ofertas, os cupons, os marketplaces e o que ainda falta.
+
+O app respeita o robots.txt de cada site e não dribla bloqueio. Um endereço que leva à rede da casa não abre.
+
+## Mais fontes de preço (opcional)
+
+O EconomIA já procura os preços sem nada disto. Quem quer mais liga um destes serviços em **Mais › Configurações › Integrações › Mais fontes de preço**, cada um com uma chave sua. Cada linha diz **Ligado**, **Desligado** ou **Com erro** (a chave foi recusada ou falta autorizar). Só quem administra troca as chaves, que ficam só no app; as outras pessoas veem, testam e mudam as opções.
+
+### Google Places
+
+Acha as lojas pequenas do bairro e o site delas. Crie uma chave da **Places API (New)** em console.cloud.google.com, em APIs e serviços. O Google pede cartão cadastrado e dá uma cota grátis por mês; o uso normal cabe nela.
+
+- **De carro, pelo Routes**: ative também a **Routes API** e inclua na restrição da chave. O Roteiro mostra os km, o tempo e a melhor ordem. A casa vai só como o ponto de partida.
+- **Hora de sair do CronologIA** (desligada de início): o CronologIA avisa a hora de sair para um compromisso, com o trânsito. O EconomIA manda ao Google só o **Local** e o endereço da casa. O Google dá 5.000 consultas grátis por mês de cada tipo, e o app para nas 4.500, até o dia 1º. Se outro programa usa a mesma chave, as dele não aparecem na conta.
+
+### SerpApi
+
+Os preços da Amazon, do Google Shopping e do Mercado Livre e a nota do Reclame Aqui, sem IA. Crie a chave no [SerpApi](https://serpapi.com/users/sign_up?plan=free): o plano grátis dá 250 buscas por mês. Cada item da lista gasta uma busca em cada um dos três ligados e fica guardado por 12 horas. A nota de cada loja gasta uma ou duas e vale 30 dias. Desmarcar a Amazon ou o Mercado Livre em **Mais › Lojas**, na aba Online, para de procurar. No Mercado Livre, só produtos novos.
+
+### Shopee
+
+O App ID e a senha da Open API, em affiliate.shopee.com.br, Open API. Os preços vêm direto da Shopee, sem IA, com «+ frete».
+
+### AliExpress
+
+O **App Key** e o **App Secret** da API de afiliados. Crie a conta em portals.aliexpress.com, entre em openservice.aliexpress.com com ela, cadastre-se como desenvolvedor afiliado e crie um app. É grátis; a aprovação pode levar alguns dias. Entram só os produtos com 90% ou mais de avaliação positiva.
+
+### Brave Search
+
+Acha o site das lojas que o mapa trouxe sem ele, sem IA. Crie a chave grátis em api-dashboard.search.brave.com (2.000 buscas por mês). A resposta fica guardada por 30 dias.
+
+### Instagram
+
+Muito mercado do bairro posta o encarte só no Instagram. O app olha os posts de oferta dos últimos 8 dias das lojas que você acompanha, pela API oficial, e a IA de fotos lê cada um uma vez. Precisa da IA e dos **Folhetos** ligados. Uma vez só:
+
+1. **Conta profissional no Instagram**: no app, perfil > ☰ > Tipo de conta e ferramentas > Mudar para conta profissional.
+2. **Página no Facebook ligada a ela**: crie uma página, que pode ser vazia, e conecte a conta em Contas vinculadas > Instagram.
+3. **App da Meta**: em developers.facebook.com, Meus apps > Criar app, escolha «Outro» e «Empresa». Ele fica em modo de desenvolvimento, só para você.
+4. **Chave de acesso**: em developers.facebook.com/tools/explorer, peça um token de usuário com `pages_show_list`, `pages_read_engagement`, `instagram_basic`, `instagram_manage_insights` e `business_management`, e marque a página e a conta.
+5. **Chave que dura**: em developers.facebook.com/tools/debug/accesstoken, «Estender token de acesso» vale 60 dias. Para uma que não vence, crie um usuário do sistema em business.facebook.com, dê a ele a página e a conta e gere a chave com validade «Nunca» e as mesmas permissões, mais `ads_read`.
+6. No cartão, abra o **Instagram**, cole a chave e toque em **Salvar e testar**. O teste diz até quando ela vale.
+
+O @ de cada loja vem do mapa ou de você, em **Adicionar site de ofertas**. Só contas comerciais ou de criador podem ser lidas.
+
+### Mercado Livre: categorias
+
+Só para quem já tem a chave de desenvolvedor: o Mercado Livre recusa os cadastros novos, e sem ela a linha não aparece. O app pergunta em que categoria ele poria cada nome, para conferir o produto. Não lê nada da sua conta.
+
+1. No DevCenter, `https://developers.mercadolivre.com.br/devcenter`, abra a sua aplicação.
+2. Em **URIs de redirect**, ponha `https://www.google.com`. Em **Fluxos OAuth**, deixe o **Authorization Code** e marque o **Refresh Token**; o PKCE, não.
+3. Em **Negócios**, marque **Mercado Livre**. Nas **Permissões**, **Leitura** em Usuários e **Sem acesso** nas outras. Os avisos, desmarcados.
+4. No cartão, abra o **Mercado Livre**, cole o App ID e a Chave secreta, com a mesma URL de retorno, e toque em **Salvar**.
+5. Toque em **Autorizar no Mercado Livre** e aceite. Copie o endereço inteiro da página que abrir (tem `code=TG-…`), cole e toque em **Conectar**. O código vale só alguns minutos.
+
+## Combustível
+
+**Mais › Combustíveis** mostra a média e os postos mais baratos perto de casa, na distância da **Casa**. O **Mapa** abre o endereço no Google Maps. **Procurar** acha um posto ou um bairro.
+
+- Os preços vêm da pesquisa semanal da ANP, que visita uma amostra: nem todo posto aparece, e o preço pode ter mudado. O cartão diz de quando é.
+- O app busca quando você toca em **Ver preços dos postos** ou pergunta pelo CorrerIA. **Buscar o preço a cada**, em **Mais › Configurações › Opções › Combustíveis**, faz sozinho: Nunca (de início), 7, 15, 30 dias ou **Outro**, até 365. Ali você escolhe também quais combustíveis aparecem.
+- Um posto que o mapa não tem fica de fora. Sem o mapa, aparecem os da cidade toda, com o aviso.
+- **Postos de combustível**, em **Configurações › Casa › Onde** (ligados de início): desligados, o Combustíveis some.
+
+## Gráficos
+
+Em **Mais › Gráficos**. Cada um responde uma pergunta, com uma frase em verde no que está bom e em vermelho no que pede atenção.
+
+- **Pago acima do menor preço**: as compras dos últimos 12 meses que saíram no menor preço do dia (até 2% acima) e as outras, quanto você pagou a mais e em quais itens.
+- **Economia de verdade**: o que você pagou contra a média das lojas no mesmo dia, na mesma unidade.
+- **Gasto por mês e por loja**: as 3 lojas onde você mais gasta e as **Outras**, contra a média dos 3 meses antes.
+- **A inflação da sua casa**: o preço dos mesmos itens no último ano e o que mais puxou. O que a casa compra mais pesa mais. Aparece com 3 itens com preço em 2 meses.
+- **Reposição: real × planejada**: os itens com 2 compras ou mais. O que acaba antes fica em vermelho: diminua o intervalo.
+- **Combustível** (com os **Postos**): a gasolina e o etanol na sua cidade. O etanol compensa até 70% da gasolina.
+
+Sem histórico, o cartão diz o que falta. O app guarda o total das compras por 400 dias e o preço da ANP por 36 meses. A nota lida pelo CorrerIA vale pelo dia na loja. Tudo sai no **Começar do zero**.
+
+## Relatório
+
+Em **Mais › Relatório**: os números do mês, os mesmos gráficos e o **Baixar PDF**. **Mostrar itens**, no **Filtros** (desligado de início), põe a lista com a loja e o preço mais barato de cada um.
+
+### Ordem dos cartões
+
+No fim dos Gráficos e do Relatório, **Ordem dos cartões** abre a lista dos cartões daquela tela. Segure a alça e arraste para mudar a ordem; perto da borda, a janela rola sozinha. A chave **Mostrar** tira o cartão da tela: ele fica na lista, apagado, até você ligar de novo. **Voltar à ordem de sempre** volta só a ordem; os escondidos continuam escondidos.
+
+- Um cartão sem nada para mostrar, ou de uma opção desligada, não aparece e guarda o lugar.
+- Cada tela tem a sua ordem: mudar uma não muda a outra.
+- Nos **Gráficos** e no **Relatório**, vale para a casa toda, no celular e no computador. O **Resumo** e o PDF seguem a tela.
+
+## Falar
+
+O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
+
+Fale os itens: «leite integral, 2 pacotes de café 500 g e detergente». A IA de **Para ler fotos e PDFs** separa os itens, que aparecem na janela **Novo item**. O botão **Falar** está também nessa janela.
+
+O X fecha sem mandar nada.
+
+### Quem transforma a fala em texto
+
+São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é a IA. Em **Mais › Configurações › Integrações › Falar**, o cartão diz se está pronto e com quem. Em **Fala para texto**, escolha:
+
+- **Automático**: a do assistente de voz preferido do Home Assistant (**Configurações > Assistentes de voz**). Com o Home Assistant Cloud ela já vem pronta, em português.
+- **Outra do Home Assistant**, como Whisper ou Google AI. O assistente de voz de lá não muda. Se a escolhida sumir, o app volta para a automática.
+- **Gemini pelo CorrerIA** e **ChatGPT pelo CorrerIA**: aparecem com o **CorrerIA** ligado aqui e a chave de cada um lá. Com o Gemini, o áudio vai para o Google; no nível grátis, o Google usa o áudio para melhorar os produtos dele. Com o ChatGPT, o áudio vai para a OpenAI.
+
+**Verificar de novo** procura as falas para texto na hora. Sem nenhuma, **Como configurar** mostra os passos: com o Home Assistant Cloud, já vem pronta; sem ele, instale o app Whisper e aceite a integração que o Home Assistant oferecer.
+
+### Se o microfone não aparece ou não abre
+
+- Ele só aparece com uma fala para texto pronta e a **Usar IA** ligada.
+- Ele precisa do Home Assistant num endereço com https, como o do Home Assistant Cloud, ou do app do celular. Num endereço http, o navegador não deixa usar.
+- Na primeira vez, o navegador ou o app do celular pede permissão. Bloqueado, libere no cadeado ao lado do endereço ou nas permissões do app.
+- O áudio não fica guardado no app.
+
+## Conversa com a IA
+
+O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em que está ou sobre qualquer outro assunto, escrevendo ou falando. Com **Usar IA** desligado, o balão some. Cada mensagem conta no **Uso da IA**.
+
+**O que ela vê**: a data, a tela, quem mora na casa, a sua lista com os preços da última busca, o que você mais compra, as ofertas e os cupons das lojas que você acompanha. Pergunte «onde a compra fica mais barata?» ou «tem cupom bom agora?».
+
+**O que ela faz**: nada sozinha. Ela sugere ações em botões: **Pôr na lista**, **Tirar da lista**, **Comprei hoje**, **Buscar o preço** e **Abrir** uma tela. Só acontece quando você toca, e o botão fica marcado.
+
+**Vale a pena?**, em cada oferta, abre a Conversa e pede uma avaliação do produto. A IA de pesquisar procura a nota, as avaliações de quem comprou, as reclamações e o preço de costume. A resposta começa pelo veredito: Vale a pena, Depende ou Não vale.
+
+A Conversa usa sempre uma tarefa de IA, nunca um assistente de conversa, que poderia mexer na casa. Ela fica guardada neste aparelho até você tocar em **Nova conversa**.
+
+### Mandar fotos e arquivos na Conversa
+
+O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem:
+
+- **Tirar foto**: a câmera do app, várias fotos seguidas. **Pronto** volta com todas.
+- **Escolher fotos**: a galeria.
+- **Escolher arquivo**: fotos e PDFs.
+
+**Adicionar mais**, embaixo dos arquivos, abre o mesmo de novo. No app do Home Assistant no Android, a galeria entrega um arquivo por vez: escolha um e toque em **Adicionar mais**. No computador, o **Ctrl+V** com uma foto ou um PDF copiado também anexa; um texto colado vai para a caixa. Na conversa fica só o nome do arquivo.
+
+A IA olha os arquivos, como um encarte ou uma nota fiscal, e pode sugerir ações.
+
+**Falar na Conversa**: com a caixa vazia, o botão redondo da direita é o microfone; quando você escreve, ele vira o Enviar. Ouvindo, ele vira o **Pronto**, e o clipe dá lugar ao **Cancelar**, que para sem mandar nada. Com um arquivo anexado, o **Falar** fica ao lado do **Enviar**, e o que você fala vai junto.
+Aqui, o que você falou vai para a caixa, para conferir antes de enviar.
+
+### Perguntas prontas
+
+Com a conversa vazia, aparecem perguntas da tela aberta: é só tocar. Depois, o ✨ ao lado da caixa abre as mesmas.
+
+Em **Editar perguntas**, toque numa para mudar o texto; o ✕ tira, e **Adicionar** põe outra. **Mais perguntas** traz até 20 modelos: um toque põe na lista. **Padrão** volta às de início. Tudo fica guardado no aparelho.
+As que você muda valem para todas as telas.
+
+### «Como faço para…?»
+
+Na Conversa, pergunte como se faz ou onde fica uma coisa do EconomIA, do seu jeito: «como faço para guardar um cupom?», «onde ligo as listas prontas?», «dá para falar em vez de escrever?». A resposta vem curta, tirada deste manual e do que está ligado na sua casa.
+Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um contorno; nada é ligado sozinho.
+Se o manual não fala do assunto, a resposta diz que não achou.
+
+## IA
+
+O EconomIA não tem IA própria e não guarda chave de API. Ele usa a IA que você configurou no Home Assistant ou, pelo CorrerIA, o Claude, o Gemini e o ChatGPT. Dá para trocar quando quiser.
+
+Em **Mais › Configurações › Integrações › IA**, a chave **Usar IA** liga e desliga tudo o que usa IA, em todos os aparelhos.
+Desligada, somem a leitura de fotos e mensagens, os cupons e encartes por print, o **Falar** e a **Conversa**. O **Buscar** continua, só com o que não gasta IA.
+
+### Uma IA para cada uso
+
+- **Para conversar**: a Conversa.
+- **Para ler fotos e PDFs**: as fotos, os prints e os itens falados. Começa **Igual à de conversar**.
+- **Para pesquisar na internet**: a busca das ofertas. Começa **Igual à de conversar**. Pelo Home Assistant, a IA precisa da busca na web ligada lá (veja abaixo).
+- **Para reconhecer o mesmo produto nas lojas e ofertas**: **Gemini pelo CorrerIA** ou **Nenhuma** (veja **Reconhecer o mesmo produto nas lojas e ofertas**).
+
+«Padrão do Home Assistant» usa a IA preferida de lá, em **Configurações > Sistema > Geral**. Assim uma IA mais barata, como o Claude Haiku ou o Gemini Flash-Lite, conversa, e uma mais caprichada, como o Claude Sonnet, lê as fotos. **Verificar de novo** confere se a IA está pronta.
+
+### Claude, Gemini e ChatGPT pelo CorrerIA
+
+1. No CorrerIA, ponha a chave do Claude, do Gemini ou do ChatGPT e ligue **Dividir com os outros apps**, em **Chaves para os apps**.
+2. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**.
+3. Nas caixas da IA, escolha **Claude pelo CorrerIA**, **Gemini pelo CorrerIA** ou **ChatGPT pelo CorrerIA**.
+
+- A chave fica só no CorrerIA. As fotos e os PDFs vão por ele, até 5 de cada vez e 20 MB ao todo.
+- Em **Para pesquisar na internet**, o Claude e o ChatGPT usam a busca na web deles, e o Gemini, a Busca do Google. Não precisa ligar nada no Home Assistant. Com **Igual à de conversar**, a de conversar pelo CorrerIA também pesquisa.
+- Um CorrerIA desatualizado não pesquisa, e os três não aparecem nessa caixa. Atualize o CorrerIA ou escolha uma IA do Home Assistant.
+- Cada app tem um limite de pedidos por dia, de início 200. Ele fica no CorrerIA, em **Chaves para os apps**.
+- Se a chave sair do CorrerIA ou você desligar a ligação aqui, a IA escolhida continua na caixa, só com o nome, e o alto do cartão diz por quê. O app fica sem IA até você escolher outra: ele nunca troca sozinho.
+- No limite, o app diz «Limite do dia no CorrerIA, tente em …». Se o CorrerIA recusa, «O CorrerIA não deixou: confira Chaves para os apps no CorrerIA». Sem resposta, «A IA pelo CorrerIA não respondeu». Tente de novo.
+
+### Configurar uma IA no Home Assistant
+
+1. Em **Configurações > Dispositivos e serviços > Adicionar integração**, escolha a integração e siga os passos.
+2. Na página da integração, adicione uma **tarefa de IA** (AI Task). Para ler fotos, escolha um modelo que entenda imagens.
+3. No EconomIA, abra **Mais › Configurações › Integrações › IA** e escolha essa IA.
+
+| Integração | Observação |
+|---|---|
+| Anthropic (Claude) | Precisa de chave da API da Anthropic. Lê fotos. |
+| OpenAI | Precisa de chave da API da OpenAI. Lê fotos. |
+| Google Gemini | Costuma ter uma cota gratuita. Lê fotos. |
+| Ollama | Roda na sua rede, sem custo e sem mandar nada para fora. Para fotos, use um modelo que entenda imagens, como `qwen2.5vl` ou `gemma3`. |
+
+Para a **busca na web** da IA de pesquisar:
+
+- **Anthropic**: marque **Enable web search** na engrenagem da tarefa de IA escolhida (a do assistente de conversa não vale para ela). O **Maximum web searches** é o limite de buscas por resposta. Quando acaba no meio, a IA traz o que já achou, e o resto vem na próxima busca. Se a IA disser que não buscou, o EconomIA testa como no **Verificar de novo**. Com a busca na web funcionando, ele pergunta mais uma vez e, sem resposta, segue com as outras lojas: aquele grupo fica com o resultado anterior. Sem a busca na web, ele para e avisa.
+- **Google Gemini**: a Pesquisa Google só funciona num **assistente de conversa**. Nas opções do Google Generative AI, crie ou ajuste um assistente com «Controlar o Home Assistant» em nenhum e **Enable Google Search tool** ligado, e escolha esse assistente.
+- **Para ler fotos e PDFs**, escolha uma tarefa de IA que aceite imagens (Google AI Task e Anthropic aceitam).
+
+## Memória da IA
+
+Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
+
+- É **uma memória só, da casa, para todos os apps**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
+- São até 60 frases de 240 letras. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
+- Ela funciona com um app só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
+- O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
+
+## Uso da IA
+
+Em **Mais › Configurações › Integrações › Uso da IA** você vê quantas vezes o app usou a IA e quanto custou. De cima para baixo:
+
+- **Os pedidos** de hoje, dos últimos 7 dias e do mês, com os recusados pelo limite.
+- **Um gráfico por dia**: toque numa barra para ver o dia.
+- **Custo pelo CorrerIA**: aparece quando há custo. Mostra o de hoje, o dos 7 dias e o do mês (menos de 1 centavo aparece como US$ 0) e a lista do mês por tipo, como «EconomIA: Ler os encartes das lojas», com o valor, os tokens e quantos pedidos.
+- **Onde ver o consumo e o saldo**, fechado de início: o site de cada IA em uso. O Gemini, no Google AI Studio (o consumo e o limite em Dashboard > Usage, o saldo em Billing). O Claude, no Claude Console (o saldo dos créditos em Billing). A OpenAI, em platform.openai.com/usage.
+  Com todas pelo CorrerIA, o consumo e o custo ficam no **Uso da IA** do CorrerIA, e o limite de cada app, em **Chaves para os apps**.
+- **Últimos pedidos**: cada um com o tipo, a IA, o tempo e o resultado. Um erro mostra o motivo.
+
+O Home Assistant não informa tokens nem custo: o app conta os pedidos e estima os tokens pelo tamanho do texto (uns 4 caracteres por token). As imagens e a busca na web gastam mais do que essa estimativa.
+Pelo CorrerIA, vêm os tokens de verdade e o custo estimado, em dólar.
+
+Os tipos: Pesquisar preços da lista na internet, Pesquisar de novo os itens sem preço, Ler os encartes das lojas, Ler a lista de uma foto ou mensagem, Ler a lista de compras falada, Ler os cupons de desconto de um print, Ler a nota ou o cupom fiscal da compra, Achar o site de cada loja, Avaliar um produto pelas avaliações, Reconhecer o mesmo produto nas lojas e ofertas, Conferir se o preço está bom, Achar os benefícios do clube de uma loja, Conversa por chat e Testar a IA.
+
+Para gastar menos do limite, desligue em **Mais › Configurações › Opções** a busca extra dos itens sem preço e a leitura automática de encartes.
+
+## CorrerIA
+
+O **CorrerIA** junta os apps da casa na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o EconomIA sem abrir o EconomIA: «onde o café está mais barato?», «põe leite na lista», «comprei o arroz, deu 30 reais».
+
+1. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**. Começa desligado e não depende do **Usar IA**: quem pensa é a IA do CorrerIA ou a IA conectada a ele.
+2. No app CorrerIA, conecte o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o EconomIA sozinho.
+
+- As mudanças seguem as mesmas regras da tela e aparecem nela na hora. Mudar ou apagar o que já existe espera o seu **Sim**.
+- O CorrerIA só recebe o que está ligado aqui. Se você pedir algo desligado, a resposta diz onde ligar.
+- O cartão mostra o último uso, como «Claude usou hoje às 09:41».
+- Desligar corta o acesso na hora: a chave da ligação, em `share/economia/correria.json`, deixa de valer.
+- Restaurar, importar e começar do zero ficam só na tela.
+
+**O que dá para pedir**:
+
+- A lista, com o preço mais barato de cada item, onde um produto está mais barato e se o preço de hoje é bom de verdade.
+- As ofertas, por loja, tipo ou produto, os cupons e os **itens da lista em oferta** agora.
+- Pôr e tirar itens, mudar a quantidade e onde comprar, escolher a loja de um item e começar a busca de preços. O item tirado fica no histórico.
+- Anotar uma compra, também de vários itens com o total («comprei o café, o leite e o arroz no Mercado Solaris, deu 70 reais»), e desfazer («desfaz a compra do café»).
+- A Reposição: ver, pôr, mudar o intervalo, tirar e dizer que já foi reposto.
+- Criar, renomear, recomeçar e apagar uma lista pronta. Guardar ou apagar um cupom. Ver as lojas, deixar de acompanhar uma, ligar o preço de clube e pôr um desconto fixo.
+- Esconder uma oferta, mexer no **Nunca mostrar** e perguntar de um remédio, dos genéricos e da Farmácia Popular.
+- A nota de uma loja no Reclame Aqui e desde quando o site dela existe.
+- Ver e mudar as **opções** e **fazer um backup**. O CEP só se troca: o número e o endereço da casa nunca saem do app.
+
+Os preços são os da última busca. O preço de um site com menos de 6 meses vem marcado e fora do mais barato. As fotos dos itens só aparecem na tela.
+
+### Adicionar pelo CorrerIA
+
+No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os apps da casa. No EconomIA, ele cria um **item** da lista de compras ou uma **reposição**. A janela que abre é a do próprio EconomIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
+
+O CorrerIA aprende o endereço dessa janela quando você abre o EconomIA uma vez. Antes disso, ele leva você ao EconomIA, já com a janela aberta.
+
+**Adicionar e abrir outro** adiciona e deixa a janela aberta, limpa, para o próximo.
+O item entra na lista aberta. Com as listas prontas ligadas e nenhuma criada, ele não aparece.
+
+### Ler foto ou PDF pelo CorrerIA
+
+Mande no CorrerIA a foto de uma lista de compras, de um bilhete ou um print e peça para pôr na lista. A IA do EconomIA lê, com o **Usar IA** ligado, e o CorrerIA mostra o que achou antes de guardar.
+Várias fotos na mesma mensagem (até 6) são lidas juntas, também as partes de uma nota comprida.
+
+### Análises e O ano da casa
+
+Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números dos **Gráficos** daqui, cada um com o sinal de bom ou ruim. A página **O ano da casa** do CorrerIA usa os mesmos números, ano a ano. Ele só lê.
+
+## Sensores no Home Assistant
+
+Os sensores levam os números do EconomIA para os painéis e as automações do Home Assistant. Em **Mais › Configurações › Integrações › Sensores no Home Assistant**, ligue **Criar sensores** (desligado de início; não depende da IA). A lista deles fica embaixo da chave. Desligar tira todos do Home Assistant.
+
+Eles mudam pouco depois de cada mudança no app e vão de novo a cada 15 minutos.
+Quando o Home Assistant reinicia, ele esquece os sensores: o app confere a cada 5 minutos e manda todos de novo.
+
+- `sensor.economia_ia_hoje` (com o **Usar IA** ligado): as chamadas de IA de hoje, com os detalhes nos atributos;
+- `sensor.economia_melhor_loja`: a loja onde a lista toda sai mais barata, entre as que têm preço de mais itens, com a quantidade e o clube, com `total`, `itens` (com preço lá), `faltam`, `economia` (contra a média das lojas), `distancia_km`, `segunda` e `atualizado`; as online ficam de fora;
+- `binary_sensor.economia_oferta`: ligado quando uma oferta das lojas acompanhadas bate com um item da lista, com `itens`, `maior_desconto` e `ofertas` (o item, a oferta, a loja, o preço, o normal, o desconto e a validade);
+- `sensor.economia_hora_de_repor`: quantos itens da **Reposição** estão na hora e não estão na lista, com `itens` (o nome e `desde`) e `proximos_7_dias` (o nome e `quando` volta);
+- `sensor.economia_gasolina` (com os **Postos de combustível** ligados): o preço médio da gasolina do mês na sua cidade, em R$/L, com `etanol`, `abasteca_com` (`etanol` até 70% da gasolina; senão `gasolina`) e `variacao_mes` (em %); sem preço, fica desconhecido.
+
+Exemplos de automação:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.economia_oferta
+    to: "on"
+actions:
+  - action: notify.mobile_app_celular_da_ana
+    data:
+      title: "Oferta da lista"
+      message: >-
+        {% set o = state_attr('binary_sensor.economia_oferta', 'ofertas')[0] %}
+        {{ o.produto }} por R$ {{ o.preco }} no {{ o.loja }}.
+```
+
+```yaml
+triggers:
+  - trigger: zone
+    entity_id: person.ana
+    zone: zone.mercado
+    event: enter
+conditions:
+  - condition: numeric_state
+    entity_id: sensor.economia_hora_de_repor
+    above: 0
+actions:
+  - action: notify.mobile_app_celular_da_ana
+    data:
+      title: "Hora de repor"
+      message: >-
+        {{ state_attr('sensor.economia_hora_de_repor', 'itens') | map(attribute='nome') | join(', ') }}
+```
+
+## Dados
+
+Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
+
+### Exportar
+
+- **Planilha (Excel)**: a lista e o preço em cada loja.
+- **Lista e perfil (JSON)**: leva também as listas prontas, a Reposição, os cupons e o Histórico.
+- **Ofertas da última busca (JSON)**.
+
+As chaves das Integrações não vão junto.
+
+**Baixar banco**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
+
+### Backup na pasta share
+
+**Criar backup** grava um `.zip` em `share/economia`, que você acessa pela rede (por exemplo `\\homeassistant.local\share\economia`, com o app Samba) ou pelo File editor. **Ver backups** abre a lista dos últimos, cada um com **Restaurar**.
+
+**Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão conta como o da semana. Ficam os 10 últimos. Com menos de 2 GB livres no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
+
+O backup leva a lista, o perfil, os ajustes e a última busca. As chaves das integrações ficam de fora.
+
+Uma casa sem nada preenchido não ganha backup sozinho.
+
+### Importar
+
+Escolha o `.json` ou a planilha (Excel) do Exportar. O `.json` traz tudo de volta: itens repetidos não duplicam, as datas de compra novas entram, e o perfil só entra numa casa que ainda não tem um. Para levar também os ajustes e os preços, use o **Backup**.
+
+### Versões anteriores
+
+O app guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
+Antes de limpar a lista, o app também guarda uma cópia.
+
+### Se os dados não abrirem
+
+Se faltar luz no meio de uma gravação ou o cartão de memória der defeito, o arquivo dos dados pode estragar. O app guarda uma cópia dele ao lado, que nunca apaga, e volta sozinho ao que há de mais novo que abre: uma versão anterior ou a cópia do dia.
+
+Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para a casa toda. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
+
+### O banco de dados
+
+Tudo fica num banco SQLite, o `/data/economia.db`, que entra no backup do Home Assistant. As chaves, as fotos e o que o app guarda por uns dias para não buscar de novo ficam em arquivos à parte.
+
+- **A cópia do dia**: uma vez por dia, o app guarda uma cópia do banco ao lado (`/data/economia-copia.db`). Se o banco estragar, o que não abrir volta dela.
+- **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no app.
+  - As visões: `v_lista`, `v_compras`, `v_historico`, `v_reposicao`, `v_cupons`, `v_precos_das_lojas`, `v_ofertas`, `v_precos_por_dia`, `v_pagos`, `v_gastos` e `v_uso_ia`.
+- **Os arquivos de antes do banco**: numa casa que já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
+- **Voltar a uma versão do app sem o banco**: antes, toque em **Criar backup**. Na versão antiga, abra **Ver backups** e toque em **Restaurar**. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.
+
+### Começar do zero
+
+**Apagar tudo**, depois de confirmar, apaga tudo, menos as configurações. Antes, uma cópia vai para **Versões anteriores**.
+
+- **Saem** a lista, a reposição, o histórico, o perfil, as lojas, os cupons e as ofertas da última busca. Com a **Lista do Home Assistant** ligada, o que o app pôs nela sai de lá também.
+- **Ficam** a IA, as integrações, as opções, a cor e a **Ordem dos cartões** dos Gráficos e do Relatório.
+- Restaurar a cópia põe a lista de volta, também na do Home Assistant.
+
+## Quem abre este app
+
+Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem da casa abre o EconomIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
+
+- Quem administra sempre abre.
+- Quem não pode abrir vê só um aviso, sem nenhum dado. O app confere isso em cada pedido, e uma tela que estava aberta fecha na hora.
+- Sem ninguém liberado, o nome EconomIA fica no menu só para quem administra. Quando você libera alguém, ele aparece no menu da casa toda, e quem não pode vê o aviso ao tocar.
+- Os outros apps deixam de mostrar um caminho para o EconomIA a quem não pode abrir.
+- A escolha fica fora do backup, porque os logins são desta casa.
+
+## Teclas, toques e janelas
+
+### Atalhos no computador
+
+Passe o mouse num botão: ele mostra a tecla dele.
+
+- **F1**: põe o cursor no **Procurar** da janela aberta ou da tela.
+- **/**: faz o mesmo na tela. Sem o campo ali, abre as **Ofertas**.
+- **F2**: abre {{f2}}.
+- **F3**: abre a Conversa. Com ela aberta, fecha.
+- **F4**: toca no botão verde (o **Salvar**, o **Adicionar**) da janela aberta. Sem janela, no do cartão onde você está.
+- **Ctrl+>** é o **Abrir tudo**, **Ctrl+<** é o **Fechar tudo**, e **F6** faz o que o botão diz.
+- **Esc**: fecha a janela aberta.
+- **Tab**: passa pelos campos e botões. Pula o **Abrir tudo**, o **Fechar tudo**, o X das janelas, a alça de arrastar, a lixeira de uma linha e a lista embaixo do **Procurar**.
+- **Setas**: do **Procurar**, a seta para baixo vai ao primeiro da lista e passa por todos. Para cima, no primeiro, volta ao campo. Para o lado, anda entre os botões da linha. O **Enter** abre.
+
+Clicar numa aba já põe o cursor no **Procurar** dela. O contorno do foco só aparece quando você anda pelo teclado.
+
+**Aba nova pela barra lateral**: o botão do meio do mouse (ou Ctrl + clique) numa linha da barra lateral abre aquela tela numa aba nova do navegador, dentro do Home Assistant.
+
+**Menu do lado**: o botão ao lado do nome do app recolhe o menu, e a tela ganha a largura. Ficam os ícones, com o número vermelho no canto; passe o mouse para ver o nome da tela. O mesmo botão abre de novo, e o aparelho lembra.
+
+### No celular
+
+- O teclado só abre quando você toca num campo.
+- Gravando a fala, o Voltar do celular só para de gravar. Com o menu do clipe aberto na Conversa, ele fecha só o menu.
+
+### Procurar, Abrir tudo e Fechar tudo
+
+No alto de **Mais › Configurações**, o campo **Procurar** filtra os cartões de todas as abas enquanto você escreve. Acento e maiúscula não contam. O X limpa, e tudo volta. A **Memória da IA** tem o mesmo campo, com duas frases ou mais.
+
+**Abrir tudo** e **Fechar tudo**, à direita do Procurar das Configurações, abrem ou fecham os cartões de todas as abas de uma vez. O aparelho lembra, como no toque em cada um. Numa janela com dois campos que fecham ou mais, o botão fica logo abaixo do título, à direita.
+Nos Gráficos, ele fica no alto, à direita.
+
+### Caixas de seleção
+
+As caixas de seleção (como a IA de cada uso) abrem uma janela com as opções; a atual vem marcada. O Voltar do celular, o **X** ou tocar fora fecham sem mudar nada. No computador, dá para escolher com as setas e o Enter.
+
+### Campo obrigatório
+
+O que não pode ficar vazio tem a borda na cor do app: o item, o nome de uma lista e o **A cada** da Reposição. Salvar com ele vazio deixa a borda vermelha até você escrever. No computador, o cursor vai para ele; no celular, o teclado não abre sozinho.
+
+### Mudanças sem salvar
+
+Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, pelo Esc, pelo Voltar ou tocando fora, o app pergunta **Salvar as mudanças?**. **Descartar** fecha sem salvar e **Salvar** salva. Tocar fora da pergunta continua editando; o Voltar de novo fecha sem salvar.
+
+Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos no fim dela: numa janela comprida, não precisa rolar até eles.
+
+## Aparência
+
+Em **Mais › Configurações › Aparência**:
+
+- **Tema**: vale só para o aparelho. **Sistema**, o de início, segue o claro ou escuro do Home Assistant (fora dele, o do aparelho) e troca na hora. **Claro** e **Escuro** ficam fixos. O fundo e os cartões são os do tema do Home Assistant, os mesmos em todos os apps.
+- **Cor do app**: vale para a casa toda, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
+- **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o app aberto, e é a mesma em todos os apps (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
+
+## Atalho no celular
+
+Para abrir o EconomIA direto da tela inicial do celular Android, sem passar pelo menu do Home Assistant:
+
+1. Em **Mais › Configurações › Opções › Atalho no celular**, toque em **Copiar**, junto do **Caminho** (algo como `/app/a1b2c3d4_ofertas_do_bairro`).
+2. No app do Home Assistant, abra **Configurações > Aplicativo complementar > Gerenciar atalhos**.
+3. Em **Atalho fixado**, escolha o tipo **Painel**, cole o caminho, dê um nome e adicione à tela inicial.
+
+Fora do Home Assistant, o cartão não aparece. No site próprio, use o aplicativo CorrerIA do Android.
+
+## No site próprio
+
+A CorrerIA também abre num site próprio, hospedado por você, com o Home Assistant ou sem ele. O EconomIA fica em `/correria/economia`.
+
+- No computador, a lista de apps fica no pé da barra lateral.
+- No celular, toque no nome do app, no alto da tela.
+- A lista mostra só os apps que a pessoa pode abrir.
+- Sem o Home Assistant, as Configurações mostram só o que funciona no site. A IA e a fala vêm do CorrerIA.
+
+O passo a passo do site está no manual do CorrerIA.
+
+## Sobre
+
+**Mais › Sobre**, a última linha do Mais, mostra:
+
+- quem faz o app: a **CorrerIA Code**;
+- as **Novidades da versão**: o que mudou nesta e, em **Versões anteriores**, nas cinco de antes;
+- os outros apps da família, cada um com uma linha e o link para o GitHub;
+- o **Meu GitHub**.
+
+## Segurança
+
+O Home Assistant só deixa o EconomIA abrir as pastas dele (`/data`, `share/economia` e `media/economia`), a Memória da IA (`share/familia`) e os avisos que os outros apps deixam em `share`. Nenhum outro programa roda dentro do app.

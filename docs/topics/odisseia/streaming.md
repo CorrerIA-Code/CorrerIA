@@ -1,0 +1,24 @@
+## Streamings da casa
+
+Em **Configurações › Opções › Streamings da casa**, marque os que a casa assina. Com pelo menos um marcado:
+
+- **O que ver hoje** sorteia só o que está neles, por assinatura ou de graça. O que é só para alugar ou comprar fica de fora.
+- Em **Mídias**, o **Filtros** ganha **Dá para ver agora**. Jogos e livros ficam de fora.
+- **Qual streaming vale este mês**, também em Mídias, mostra quantos dos filmes e das séries por ver estão em cada um, os da casa e os outros. Toque num deles para ver quais são. O preço de cada assinatura fica no GerencIA.
+- **Avisar no celular** (desligado de início) manda um aviso quando um título do **Quero ver** entra num dos marcados: uma vez por título e streaming, no **Horário** escolhido, no máximo um por dia. O que já estava num streaming quando você o marcou não avisa.
+- **O que vai sair** (com a chave abaixo): o título de **Quero ver** que vai sair mostra o dia, como «Netflix: sai em 5 dias». **O que ver hoje** começa pelo que sai nos próximos 7 dias. O que continua em outro streaming da casa não ganha o aviso.
+- **Avisar antes de sair** (desligado de início; com a chave) manda uma vez por semana o que sai nos próximos 7 dias, no mesmo **Horário** e para as mesmas pessoas.
+
+A ficha de cada título continua mostrando todos os lugares.
+
+**Com o GerencIA**, as assinaturas ativas de lá já vêm marcadas. Ele manda só os nomes, nunca valores, datas nem cartões. O que você marcar ou desmarcar aqui vale mais. Uma assinatura nova entra marcada sozinha, e uma cancelada sai. O OdisseIA confere a cada dez minutos.
+
+### A chave do Movie of the Night
+
+O TMDB diz onde o título está, e não até quando. O dia de saída vem do [Movie of the Night](https://www.movieofthenight.com), de graça:
+
+1. Crie uma conta em [developers.movieofthenight.com](https://developers.movieofthenight.com). O plano grátis não pede cartão.
+2. Copie a chave de API.
+3. No OdisseIA, em **Mais › Configurações › Integrações › O que vai sair do streaming**, cole a chave e toque em **Salvar e testar**.
+
+O plano grátis tem 1.000 consultas por mês, e o OdisseIA pergunta de 2 em 2 dias. A sua lista não vai para o serviço. Ele conhece Netflix, Prime Video, HBO Max, Disney+, Apple TV+, Globoplay, Paramount+, Crunchyroll e MUBI. Alguns não contam antes o que vai sair, e aí o aviso não aparece.

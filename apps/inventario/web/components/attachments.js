@@ -1,0 +1,158 @@
+/* Os anexos de um item. */
+// ------------------------------------------------------------------ Anexos a nota fiscal, a garantia e o manual de um item da casa ou de um bem; a
+// escritura, o IPVA, o seguro e o CRLV de um bem; o recibo de um vendido. PDF ou foto, até 6 por item, até 15 MB cada. Cada um: Baixar, Ler com a IA
+// (só com Usar IA: sugestões que a pessoa confere), Mandar ao Gemini Notebook (só com o CorrerIA conectado) e Apagar. O número de série do arquivo
+// não é lido nem guardado.
+const ANX_MAX = 6, ANX_MB = 15;
+const anxTipo = (t) => ({ "application/pdf": "PDF", "image/jpeg": "JPG", "image/png": "PNG", "image/webp": "WebP" }[t] || "Arquivo");
+const anxTam = (n) => (n >= 1048576 ? `${nf1.format(n / 1048576)} MB` : `${int(Math.max(1, Math.round((+n || 0) / 1024)))} KB`);
+const anxUrl = (id, a) => `api/items/${encodeURIComponent(id)}/anexos/${encodeURIComponent(a.file)}`;
+const anxDono = (id) => D.itemById.get(id) || (S.sold || []).find((v) => v.id === id) || null;
+const anxDe = (id, file) => ((anxDono(id) || {}).anexos || []).find((a) => a.file === file) || null;
+function anxStatus(a) {
+  const s = ((S.notebook || {}).envios || {})[a.file];
+  if (!s) return a.nb ? { txt: "Na fila para o Gemini Notebook" } : null;
+  if (s.estado === "enviado") return { txt: `Enviado ao Gemini Notebook em ${dataCurta(s.em).slice(0, 5) || "?"}` };
+  if (s.estado === "repetido") return { txt: "Já estava no Gemini Notebook" };
+  if (s.estado === "erro") return { txt: `Não foi ao Gemini Notebook${s.motivo ? `: ${s.motivo}` : ""}`, erro: true };
+  return { txt: "Na fila para o Gemini Notebook" };
+}
+function anexoLinha(it, a, vendido) {
+  const st = anxStatus(a), fid = esc(it.id), ff = esc(a.file);
+  return `<li class="anx" data-file="${ff}"><div class="anx-t">${ic(a.tipo === "application/pdf" ? "file" : "image")}<span class="anx-n"><b>${esc(a.nome)}</b>
+        <span>${anxTipo(a.tipo)} · ${anxTam(a.tam)}${a.em ? ` · ${esc(dataCurta(a.em))}` : ""}</span>${st ? `<span class="anx-nb${st.erro ? " fim" : ""}">${esc(st.txt)}</span>` : ""}</span></div>
+      <div class="anx-b" data-sc-grade><a class="btn sm" data-act="anexo-baixar" href="${esc(anxUrl(it.id, a))}" download="${esc(a.nome)}">${ic("download", "sm")}Baixar</a>
+        ${aiOn() && !vendido ? `<button type="button" class="btn sm tema" data-act="anexo-ler" data-id="${fid}" data-file="${ff}">${ic("spark", "sm")}Ler com a IA</button>` : ""}
+        ${(S.notebook || {}).conectado ? `<button type="button" class="btn sm" data-act="anexo-nb" data-id="${fid}" data-file="${ff}">${ic("send", "sm")}Mandar ao Gemini Notebook</button>` : ""}
+        <button type="button" class="btn sm danger" data-act="anexo-apagar" data-id="${fid}" data-file="${ff}">${ic("trash", "sm")}Apagar</button></div></li>`;
+}
+// A linha do anexo segue a largura da lista (container query no style.css): com 720 px ou mais, uma linha; de 480 a 719, os botões em duas colunas
+// iguais; menos, como no celular. Nas duas colunas, um nome de botão que não cabe leva a lista ao jeito do celular (.anx-aperta): o nome do botão
+// nunca quebra
+const anxRO = window.ResizeObserver ? new ResizeObserver((es) => { for (const e of es) anxAperta(e.target); }) : null;
+function anxAperta(ul) {
+  if (!ul.isConnected) { anxRO.unobserve(ul); return; }
+  ul.classList.remove("anx-aperta");
+  const w = ul.clientWidth;
+  if (w >= 480 && w < 720 && $$(".anx-b > .btn", ul).some((b) => b.scrollWidth > b.clientWidth + 1)) ul.classList.add("anx-aperta");
+}
+let anxPedido = false;
+if (anxRO && window.MutationObserver) new MutationObserver(() => {
+  if (anxPedido) return;
+  anxPedido = true;
+  requestAnimationFrame(() => { anxPedido = false; for (const ul of $$(".anx-l:not([data-anx-obs])")) { ul.dataset.anxObs = "1"; anxRO.observe(ul); } });
+}).observe(document.documentElement, { childList: true, subtree: true });
+// o miolo da seção (a ficha, o Editar e os vendidos usam o mesmo; o data-anexos é redesenhado a cada mudança)
+function anexosMiolo(it, { vendido = false } = {}) {
+  const ls = it.anexos || [], fid = esc(it.id);
+  const dica = vendido ? "O recibo da venda, em PDF ou foto." : isBens(it.room) ? "A escritura, o IPVA, o seguro, o CRLV: em PDF ou foto."
+    : "A nota fiscal, a garantia, o manual: em PDF ou foto.";
+  const mail = !vendido && notaOn() && !isCons(it.room) && !temNota(it);
+  return `${ls.length ? `<ul class="anx-l">${ls.map((a) => anexoLinha(it, a, vendido)).join("")}</ul>` : `<p class="muted anx-vazio">${dica}</p>`}
+      ${ls.length < ANX_MAX ? `<div class="anx-add${mail && CAMERA ? " tres" : ""}"><button type="button" class="btn" data-act="anexo-add" data-id="${fid}">${ic("plus")}Adicionar arquivo</button>
+        ${CAMERA ? `<button type="button" class="btn" data-act="anexo-cam" data-id="${fid}">${ic("camera")}Tirar foto</button>` : ""}
+        ${mail ? `<button type="button" class="btn" data-act="anexo-mail" data-id="${fid}">${ic("mail")}Procurar no e-mail</button>` : ""}</div>`
+      : `<p class="muted anx-vazio">Já são ${ANX_MAX} anexos, o máximo. Apague um para pôr outro.</p>`}`;
+}
+function anexosHtml(it, opts = {}) {
+  const n = (it.anexos || []).length;
+  return `<h3 class="inews-h">${ic("clip")}Anexos${n ? ` (${int(n)})` : ""}</h3><div data-anexos="${esc(it.id)}"${opts.vendido ? " data-vendido" : ""}>${anexosMiolo(it, opts)}</div>`;
+}
+function anxRedesenhar(id) {
+  const it = anxDono(id);
+  for (const el of $$(`[data-anexos="${CSS.escape(id)}"]`)) {
+    if (!it) { el.innerHTML = ""; continue; }
+    el.innerHTML = anexosMiolo(it, { vendido: el.hasAttribute("data-vendido") });
+    const h = el.previousElementSibling;
+    if (h && h.matches(".inews-h")) h.innerHTML = `${ic("clip")}Anexos${(it.anexos || []).length ? ` (${int(it.anexos.length)})` : ""}`;
+  }
+}
+function anxGuardar(it, rev) {
+  setRev(rev);
+  if (it.soldAt) S.sold = (S.sold || []).map((v) => (v.id === it.id ? it : v));
+  else { upsertItem(it); derive(); }
+  refreshAll();
+  anxRedesenhar(it.id);
+}
+function anexoEscolher(id, foto = false, nome = "") { // Nome: um arquivo só, guardado com ele (o Bilhete do cartão)
+  const it = anxDono(id);
+  if (!it) return;
+  const cabem = ANX_MAX - (it.anexos || []).length;
+  if (cabem <= 0) { toast(`Já são ${ANX_MAX} anexos, o máximo.`); return; }
+  if (foto) { camera((fs) => anexoEnviar(id, fs), { max: 1, title: "Foto do documento" }); return; }
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = "application/pdf,image/jpeg,image/png,image/webp"; inp.multiple = !nome && MULTI_PICK && cabem > 1; inp.hidden = true;
+  inp.addEventListener("change", () => {
+    const fs = [...(inp.files || [])]; inp.remove();
+    if (fs.length) anexoEnviar(id, nome ? fs.slice(0, 1).map((f) => new File([f], nome + (/\.[a-z0-9]{2,5}$/i.exec(f.name || "") || [""])[0].toLowerCase(), { type: f.type })) : fs);
+  });
+  inp.addEventListener("cancel", () => inp.remove());
+  document.body.appendChild(inp); inp.click();
+}
+async function anexoEnviar(id, files) {
+  const it = anxDono(id);
+  if (!it) return;
+  const cabem = ANX_MAX - (it.anexos || []).length;
+  if (files.length > cabem) toast(cabem > 0 ? `Cabem mais ${plural(cabem, "anexo", "anexos")}: os outros ficaram de fora.` : `Já são ${ANX_MAX} anexos, o máximo.`);
+  let foram = 0;
+  for (const f of files.slice(0, Math.max(0, cabem))) {
+    if (f.size > ANX_MB * 1048576) { toast(`${f.name || "O arquivo"} passa de ${ANX_MB} MB.`, { error: true }); continue; }
+    try {
+      const res = await API.raw("POST", `api/items/${encodeURIComponent(id)}/anexos?nome=${encodeURIComponent(f.name || "")}`, f);
+      anxGuardar(res.item, res.rev); foram++;
+    } catch (e) { fail(e); }
+  }
+  if (foram) toast(foram === 1 ? "Anexo guardado" : `${int(foram)} anexos guardados`);
+}
+async function anexoApagar(id, file) {
+  const a = anxDe(id, file);
+  if (!a) return;
+  const ok = await confirmBox({ title: "Apagar o anexo?", body: `<b>${esc(a.nome)}</b> sai do item e o arquivo é apagado de vez.`, ok: "Apagar", danger: true });
+  if (!ok) return;
+  try { const res = await API.del(anxUrl(id, a)); anxGuardar(res.item, res.rev); toast("Anexo apagado"); }
+  catch (e) { fail(e); }
+}
+async function anexoNotebook(id, file) {
+  const a = anxDe(id, file);
+  if (!a) return;
+  const ok = await confirmBox({ title: "Mandar ao Gemini Notebook?", ok: "Mandar",
+    body: `<b>${esc(a.nome)}</b> vai pelo CorrerIA para o Gemini Notebook. Se o arquivo tiver o número de série, o número vai junto.` });
+  if (!ok) return;
+  try {
+    const res = await API.post(`${anxUrl(id, a)}/notebook`);
+    setRev(res.rev); a.nb = new Date().toISOString();
+    S.notebook = { ...(S.notebook || {}), envios: { ...((S.notebook || {}).envios || {}), [file]: res.status } };
+    anxRedesenhar(id);
+    toast("Na fila: o CorrerIA manda ao Gemini Notebook");
+  } catch (e) { fail(e); }
+}
+// o status dos que foram mandados, de novo ao abrir a ficha (o CorrerIA escreve como foi)
+async function loadNotebook(id) {
+  try { S.notebook = await API.get("api/notebook"); anxRedesenhar(id); } catch { /* fica o de antes */ }
+}
+// Ler com a IA: a data da compra, o valor, a loja e o fim da garantia; a pessoa marca o que usar (nada é gravado sozinho)
+function anexoLer(id, file) {
+  const it0 = D.itemById.get(id), a = anxDe(id, file);
+  if (!it0 || !a || !aiOn()) return;
+  let sug = null;
+  const entry = openDialog({
+    cls: "modal", label: "Ler com a IA",
+    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("spark", "Ler com a IA")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+        <div class="dlg-b"><p class="muted anx-lendo" data-slot="anx-ler" aria-live="polite"><span class="spin"></span>Lendo ${esc(a.nome)}…</p></div>
+        <div class="dlg-f"><button type="button" class="btn primary" data-ok disabled>${ic("check")}Usar os marcados</button></div></div>`,
+  });
+  const slot = $('[data-slot="anx-ler"]', entry.dlg), okB = $("[data-ok]", entry.dlg);
+  API.post(`${anxUrl(id, a)}/ler`).then((r) => {
+    if (!document.contains(slot)) return;
+    sug = r.sugestoes || {};
+    const lista = sugLista(it0, sug);
+    slot.classList.remove("muted");
+    slot.outerHTML = lista ? `<div data-slot="anx-ler"><p class="help">Marque o que a IA acertou e toque em Usar os marcados.</p>${lista}</div>`
+      : `<p class="muted" data-slot="anx-ler">A IA não achou a data da compra, o valor, a loja nem a garantia neste arquivo.</p>`;
+    okB.disabled = !lista;
+  }).catch((e) => { if (document.contains(slot)) { slot.className = "formerr"; slot.textContent = e.message; } });
+  entry.dlg.addEventListener("click", (e) => {
+    if (e.target.closest("[data-x]")) { requestClose(entry, { force: true }); return; }
+    if (e.target.closest("[data-ok]") && sug) sugUsar(entry, okB, id, it0, sug);
+  });
+}

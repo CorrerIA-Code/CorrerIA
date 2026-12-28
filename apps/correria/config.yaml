@@ -1,0 +1,53 @@
+name: CorrerIA
+version: "1.208.0"
+image: ghcr.io/correria-code/correria
+slug: correria
+description: Os apps no WhatsApp (API oficial da Meta) e em qualquer IA com MCP. Pergunte, lance e marque como feito, com a IA.
+url: "https://github.com/CorrerIA-Code/CorrerIA/tree/main/apps/correria"
+arch:
+  - amd64
+  - aarch64
+homeassistant: "2025.8.0"
+startup: application
+boot: auto
+ingress: true
+ingress_port: 8099
+panel_icon: mdi:message-flash
+panel_title: CorrerIA
+panel_admin: false
+homeassistant_api: true
+hassio_api: true
+# 1.182.0: o Perguntar por voz se apresenta à integração mcp do Home Assistant (só com a opção ligada)
+discovery:
+  - mcp
+# 1.122.0: a placa de vídeo (/dev/dri, a codificação da Intel) para o Chrome virtual
+video: true
+ports:
+  8443/tcp: 8443
+  8444/tcp: 8444
+  52000/udp: 52000
+  52000/tcp: 52000
+ports_description:
+  8443/tcp: WhatsApp e o conector MCP (https; encaminhe no roteador)
+  8444/tcp: O túnel da Cloudflare (http; só na rede de casa, não encaminhe no roteador)
+  52000/udp: O vídeo do Chrome virtual (só na rede de casa; não encaminhe no roteador e não mude o número)
+  52000/tcp: O vídeo do Chrome virtual, quando o UDP não passa (só na rede de casa; não mude o número)
+map:
+  - type: share
+    read_only: false
+  - type: ssl
+    read_only: true
+  # 1.142.0: a pasta media, para a IA do Home Assistant ler as fotos e os PDFs da Conversa (como nos outros apps)
+  - type: media
+    read_only: false
+watchdog: "tcp://[HOST]:[PORT:8099]"
+# 1.122.0: o perfil do Chrome virtual (o login do Google) entra no backup; o cache dele, não
+backup_exclude:
+  - "**/chrome/**/Cache/**"
+  - "**/chrome/**/Code Cache/**"
+  - "**/chrome/**/GPUCache/**"
+  - "**/chrome/**/Service Worker/CacheStorage/**"
+  # 1.166.0: a ronda em andamento não vai no backup: voltando dias depois, ela já não vale
+  - "**/ronda_agora.json"
+  # 1.196.0: as cópias do álbum do quadro Fotos: o Google tem as fotos, e o app copia de novo
+  - "**/fotos/**"

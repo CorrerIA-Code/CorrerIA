@@ -1,0 +1,122 @@
+# Mudanças
+
+## 1.264.0
+
+- **A chave dos voos (AirLabs)**: só quem administra põe, troca ou apaga. As outras pessoas continuam vendo o uso do mês e recebendo os avisos.
+- **O Falar, sem conexão**: o cartão **Falar** diz que está sem conexão e pede para tentar de novo. Antes, ele ficava sem resposta.
+- **Segurança**: os programas que vêm junto do app foram atualizados, com as correções mais novas.
+
+## 1.263.5
+
+- **O manual e a página do CronologIA no GitHub** agora dizem como usar com o Home Assistant e sem ele, no site da casa.
+- **A descrição do CronologIA**, no Sobre dos 8 apps, diz recompensas no lugar de placar.
+
+## 1.263.4
+
+- **A atualização pelo Home Assistant** volta a funcionar. O endereço dos apps na internet mudou, e a versão nova já baixa do endereço certo.
+
+## 1.263.3
+
+- **Selecionar um texto numa janela** e soltar o dedo ou o mouse fora dela não fecha mais a janela, nos navegadores mais antigos.
+
+## 1.263.2
+
+- **Trazer do Saúde do celular no site próprio, sem o Home Assistant**: o peso, a pressão e a temperatura vêm pelo aplicativo CorrerIA do Android. A tela diz como ligar.
+- **Calendário**: numa tela estreita, a semana que passa de um mês para o outro («28 dez – 3 jan») aparecia cortada.
+
+## 1.263.1
+
+- **No site próprio**, os avisos de falta de conexão, de microfone bloqueado e de disco cheio, e a aba Dados, falam do site e do computador dele. Na **Família**, quem veio do cadastro do site aparece com «Cadastro do site».
+
+## 1.263.0
+
+- **No site próprio, sem o Home Assistant**: a **Etiqueta de encostar** e o **Aparelho** somem das Opções da rotina e do remédio, porque os dois dependem dele. Com o Home Assistant ligado, continuam como antes.
+- **Quem não recebe os avisos**: no site próprio, a tela agora diz para ligar os avisos em **A sua conta**, no próprio aparelho. Sem permissão para a câmera, ela diz para liberar no navegador.
+
+## 1.262.0
+
+- **Os dados agora ficam num banco de dados** (SQLite). Na primeira vez que o app abre, ele passa tudo sozinho, confere e guarda os arquivos de antes. Se algo não bater, ele continua com os arquivos de antes e avisa na aba **Dados**. Os eventos continuam nos calendários.
+- **Baixar banco**, em **Configurações › Dados › Exportar**: uma cópia para consultar num programa de banco de dados. Só para quem administra.
+- **Para voltar a uma versão anterior do app**: antes, toque em **Criar backup**. Depois, na versão antiga, abra **Ver backups** e toque em **Restaurar**.
+- **Voos**: um voo posto ou tirado enquanto o app consulta outro não se perde mais.
+
+## 1.261.0
+
+- **Fotos na Tela cheia**: com o CorrerIA 1.196.0, o quadro **Fotos** passa as fotos de um álbum do Google Fotos no lugar que você escolher. A foto aparece inteira e enche o espaço que sobra na coluna.
+
+## 1.260.0
+
+- **ChatGPT pelo CorrerIA**: escolha o ChatGPT em **Configurações › Integrações** para conversar, ler fotos e PDFs, pesquisar na internet e passar a fala para texto. A chave da OpenAI fica só no CorrerIA, com **Dividir com os outros apps** ligada lá.
+
+## 1.259.0
+
+- **O site sem o Home Assistant**: as Configurações mostram só o que funciona nele, com os passos para ligar a IA e a fala.
+- **Quem acabou de ser cadastrado** abre o app na hora.
+
+## 1.258.1
+
+- **Listas muito compridas**: a tela só confere os botões que estão perto do que você vê, e uma lista com milhares de linhas não trava mais.
+
+## 1.258.0
+
+- **Lista de apps no site próprio**: quem abre a casa pelo site do CorrerIA troca de app no pé da barra lateral ou, no celular, tocando no nome do app no alto da
+  tela. Dentro do Home Assistant, nada muda.
+
+## 1.257.0
+
+- **«Como faço para…?»**: na **Conversa**, pergunte do seu jeito, como «como faço para avisar o remédio no celular?». A resposta vem curta, tirada do manual do CronologIA, com o botão **Abrir**, que leva à tela certa e mostra o lugar.
+- Se a função está desligada, a resposta diz onde se liga. Se o manual não fala disso, ela diz que não achou.
+- Precisa do **Usar IA** ligado. Vale também na Conversa do CorrerIA 1.190.0.
+
+## 1.256.0
+
+- **Quem abre este app**: em **Mais › Configurações › Opções**, quem administra o Home Assistant escolhe quem da casa abre o CronologIA: **Todos da casa** ou **Só alguns**.
+- Quem não pode abrir vê só um aviso, sem nenhum dado. Quem administra sempre abre.
+- Nada muda até você escolher: a casa toda continua abrindo o CronologIA.
+- As contas e os avisos do GerencIA só aparecem para quem abre o GerencIA. O mesmo com a folha do MemorIA e com o que sai no OdisseIA.
+- O Procurar do CorrerIA 1.187.0 abre um evento direto aqui.
+
+## 1.255.0
+
+- **Remédios da viagem**: escolha a viagem na agenda, e o app diz quantos levar de cada pessoa e de cada pet: «20 comprimidos, e 4 de
+  reserva». Vale para o compromisso de dois dias ou mais e para os **Dias fora**.
+- Com o **Tenho em casa** preenchido, ele desconta o que se toma até a saída e avisa quantos faltam. **Pôr na lista** manda para a lista
+  de compras do EconomIA.
+- Marque o que já foi para a mala, e **Copiar a lista** para mandar a alguém. O remédio que se toma de vez em quando vem no fim, para
+  ninguém esquecer.
+- Pelo CorrerIA: «quantos remédios eu levo na viagem da praia?».
+- Começa desligado: ligue **Remédios da viagem** em **Mais › Configurações › Opções › Família**.
+
+## 1.254.0
+
+- **Como se faz**: na rotina, na manutenção ou no remédio, escolha a folha do MemorIA que explica o passo a passo. Na hora de fazer, toque
+  em **Como se faz** e a folha abre, com as fotos. Serve para os filhos, a babá e quem ajuda na casa.
+- O botão fica no Agora, na ficha e na **Tela cheia**. Ele só abre a folha: não marca nada como feito.
+- Pelo CorrerIA: «ponha a folha Limpar o filtro na limpeza do ar».
+- Começa desligado: ligue **Como se faz** em **Mais › Configurações › Integrações › MemorIA**. Precisa do MemorIA 1.140.0.
+- **Vendeu o carro?** Peça ao CorrerIA para tirar o carro da lista. Foi engano? Ele volta com as leituras, por até 30 dias.
+
+## 1.253.0
+
+- **Contar os dias**: no evento, escolha uma figura (Praia, Aniversário, Natal, Show…), e «Faltam 12 dias» aparece no Agora e na **Tela
+  cheia**. A figura já vem escolhida pelo nome do evento.
+- Até três contagens ao mesmo tempo, da mais perto para a mais longe. No dia, o cartão diz «É hoje!» e faz festa.
+- Se o evento muda de dia, a contagem muda junto. Tocar nela abre o evento.
+- Também pelo CorrerIA: «conta os dias para a praia».
+- Começa desligado: ligue **Contar os dias** em **Mais › Configurações › Opções › Adicionar**.
+
+## 1.252.0
+
+- **Visita em casa**, na **Tela cheia** do CorrerIA 1.181.0: o botão **Visita** tira do painel, e do **Procurar** dele, os remédios e as contas.
+  Outro toque traz tudo de volta, e à meia-noite volta sozinho. Ligue no CorrerIA, em **Mais › Configurações › Opções › Tela cheia**.
+
+## 1.251.0
+
+- **O carro pelos quilômetros**: a troca de óleo vence em 1 ano ou em 10.000 km, o que vier primeiro. Na manutenção, escolha os
+  **Quilômetros** e o carro.
+- Abasteceu? Anote o número do painel em **Mais › Família › Carros**, ou diga na conversa do CorrerIA. O app aprende quanto o carro anda e
+  muda o dia da manutenção.
+- A manutenção mostra quantos quilômetros faltam e de quando é a última leitura.
+- Ao tocar em **Feito**, o app pergunta os quilômetros e marca a próxima.
+- Um carro com sensor de quilômetros no Home Assistant é lido sozinho.
+- Começa desligado: ligue **Carro pelos quilômetros** em **Mais › Configurações › Opções › Família**.

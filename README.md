@@ -1,0 +1,78 @@
+<p align="center"><img src="apps/correria/icon.png" width="96" alt=""></p>
+
+# CorrerIA
+
+**A casa inteira num lugar só, em português.** A agenda, as tarefas, o dinheiro, as compras, o que há em cada cômodo, as anotações e os filmes, com uma IA que conhece tudo isso e resolve com você.
+
+- **Pergunte ou peça**: «o que vence esta semana?», «põe leite na lista», «quanto gastamos no mercado?». Por texto, por voz, pelo WhatsApp ou pela sua IA preferida.
+- **Tire uma foto**: da nota fiscal, da fatura, do convite, da receita. A IA lê, e você só confere.
+- **Do seu jeito**: use tudo ou só uma parte. Com o Home Assistant ou sem ele, no computador, no celular, na TV e no relógio.
+- **Seus dados na sua casa**: ficam no seu computador ou no seu servidor.
+
+**[Veja a demonstração](https://correria-code.github.io/CorrerIA/)**, com uma família inventada. Não precisa instalar nada.
+
+## O que tem
+
+| | O que faz | Manual |
+|---|---|---|
+| [CorrerIA](apps/correria/README.md) | Pergunte e peça a qualquer app, na Conversa, no WhatsApp ou em outra IA com MCP. A Tela cheia da casa. | [Como usar](apps/correria/DOCS.md) |
+| [CronologIA](apps/cronologia/README.md) | A agenda da família, os remédios, as rotinas e as recompensas. | [Como usar](apps/cronologia/DOCS.md) |
+| [ResolvIA](apps/resolvia/README.md) | As listas de tarefas, com prazos, pontos e repetição. | [Como usar](apps/resolvia/DOCS.md) |
+| [GerencIA](apps/gerencia/README.md) | As finanças: o caixa, os cartões e os investimentos. | [Como usar](apps/gerencia/DOCS.md) |
+| [InventarIA](apps/inventario/README.md) | O inventário: os cômodos, os itens, os valores e as garantias. | [Como usar](apps/inventario/DOCS.md) |
+| [EconomIA](apps/economia/README.md) | A lista de compras com o melhor preço perto de casa. | [Como usar](apps/economia/DOCS.md) |
+| [MemorIA](apps/memoria/README.md) | Cadernos de anotação que abrem na hora certa. | [Como usar](apps/memoria/DOCS.md) |
+| [OdisseIA](apps/odisseia/README.md) | Os filmes, as séries, os jogos e os livros da casa. | [Como usar](apps/odisseia/DOCS.md) |
+
+Instale só o que quiser. As partes se acham sozinhas, e o que uma usa da outra se escolhe em **Mais › Configurações › Integrações**.
+
+## Instalar
+
+### No Home Assistant
+
+Precisa do Home Assistant 2025.8 ou mais novo, com a Loja de aplicativos.
+
+[![Adicionar o repositório ao Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FCorrerIA-Code%2FCorrerIA)
+
+1. Toque no botão acima. Ou, no Home Assistant, abra **Configurações > Aplicativos > Loja de aplicativos**, toque no menu **⋮ > Repositórios** e cole `https://github.com/CorrerIA-Code/CorrerIA`.
+2. Procure o app na loja, toque em **Instalar** e depois em **Iniciar**.
+3. Ative **Mostrar na barra lateral**.
+
+### No site próprio, sem o Home Assistant
+
+Tudo num endereço só, num computador de casa ou num servidor alugado, com o Docker. O passo a passo está em [No site próprio](apps/correria/DOCS.md#no-site-próprio).
+
+### No celular e no relógio Android
+
+O aplicativo abre o site próprio em tela cheia, com os avisos. Ele precisa do site instalado e do Android 12 ou mais novo; o do relógio, do Wear OS. Veja [O aplicativo do Android](apps/correria/DOCS.md#o-aplicativo-do-android) e [O aplicativo do relógio](apps/correria/DOCS.md#o-aplicativo-do-relógio). Dentro do Home Assistant, use o aplicativo dele.
+
+## Documentação
+
+- **O manual de cada app** é o `DOCS.md` dele, o mesmo da aba **Documentação** no Home Assistant. Na Conversa de cada app, pergunte «como faço para…?»: a resposta sai dali.
+- **Por assunto**: o [índice da documentação](docs/README.md). O que vale para todos os apps está escrito uma vez só.
+- **O que mudou**: o `CHANGELOG.md` de cada app e, na tela, **Mais › Sobre**.
+
+## Como o repositório é organizado
+
+| Pasta | O que tem |
+|---|---|
+| `apps/` | cada parte da CorrerIA: o servidor, a tela, os testes, o manual e as mudanças de cada um |
+| `shared/` | o código que mais de uma usa, uma vez só |
+| `site/` | o site próprio e a demonstração |
+| `android/` | os aplicativos do celular e do relógio |
+| `tools/` | os programas de montar, testar e conferir |
+| `docs/` | a documentação por assunto e a técnica |
+
+Vai mexer no código? Comece pelo [AGENTS.md](AGENTS.md).
+
+## Créditos
+
+- [Lit](https://lit.dev), a base das telas do CronologIA, do ResolvIA e do MemorIA (BSD-3-Clause).
+- [Lucide](https://lucide.dev), os ícones (ISC).
+- [Barlow](https://fonts.google.com/specimen/Barlow), [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed) e [Caveat](https://fonts.google.com/specimen/Caveat), as letras (SIL Open Font License).
+- [neko](https://github.com/m1k1o/neko), o Chrome virtual do CorrerIA (Apache-2.0).
+- Os dados de cada app (TMDB, IGDB, Banco Central, ANP, Open Food Facts e outros) estão no manual dele.
+
+Licença: PolyForm Strict 1.0.0 (ver e usar em casa; não vender, não distribuir, não modificar). Veja o [LICENSE](LICENSE). O que é de terceiros segue a licença de cada um: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Achou uma falha de segurança? Veja o [SECURITY.md](SECURITY.md).
+
+Feito por **CorrerIA Code**.

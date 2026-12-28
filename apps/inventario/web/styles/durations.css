@@ -1,0 +1,165 @@
+/* A duração dos consumíveis. */
+/* a janela da duração de um consumível: padronizada com .form / .field / .dobravel / .chips da família */
+.linha-dur .dur-hero { display: grid; gap: 10px; padding: 14px 12px; border-radius: var(--r); background: var(--paper); border: 1px solid var(--line); }
+.linha-dur .dur-hero .help { margin: 0; text-align: center; }
+/* A Duração estimada dentro do Como ajustar, embaixo dos modos (fecha com ele) */
+.linha-dur .field > .dur-hero { margin-top: 4px; }
+.iacts.durs.grande { justify-content: center; gap: 18px; margin: 0; }
+.iacts.durs.grande .ia-b { width: 52px; height: 52px; }
+.iacts.durs.grande .ia-b .ic { width: 22px; height: 22px; }
+.iacts.durs.grande .iv { min-width: 120px; }
+.iacts.durs.grande .iv .val { font-size: 26px; }
+.iacts.durs.grande .iv .qty { font-size: 14px; }
+/* Na tela mais estreita (320 px), o + da Duração passava da borda e o Escolher fotos do Editar cômodo encostava nela */
+@media (max-width: 350px) {
+  .iacts.durs.grande { gap: 8px; }
+  .iacts.durs.grande .iv .val { font-size: 23px; }
+  .form .row2.re-linha > .re-fotos { grid-column: 1 / -1; }
+}
+.chips.grid.dur-saltos { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.chips.grid.dur-saltos .chip { padding: 0 4px; font-size: 14px; }
+.chips.grid.durs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.chips.grid.sb-dur > .chip:first-child, .chips.grid.sb-dur > .sb-dur-outra-c { grid-column: 1 / -1; }
+.dur-prontas .chip.on { background: var(--tag-soft); border-color: var(--tag); color: var(--tag-text); font-weight: 600; }
+.dur-modo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+.dur-modo button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; font-size: 14px; }
+/* O Tipo da Nova categoria (Itens ou Consumíveis), lado a lado e do mesmo tamanho */
+.seg.cn-tipo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+.seg.cn-tipo button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; font-size: 14px; }
+.seg.cn-tipo button[aria-pressed="true"] .ic { color: inherit; }
+.dur-calc { font-weight: 500; color: var(--tag-text); }
+.sub-box.dur-outra { margin-top: 10px; }
+/* o Pôr à venda só com o ícone, em todo tamanho; a partir de 1000 px, o Vendido, o Alterar venda e o Tirar da venda direto na linha, só com o ícone,
+   e numa lista com algum à venda, todos na largura dos três e do lápis (os valores alinham). No celular, e na linha estreita da lista em duas
+   colunas, os três embaixo do item, em três colunas iguais */
+@media (max-width: 999px) {
+  .ilist > li.ia-li:has(> .iacts.vacts) { flex-wrap: wrap; }
+  .ilist > li.ia-li:has(> .iacts.vacts) > .irow { flex: 1 0 100%; }
+  .ilist > li.ia-li > .iacts.vacts { flex: 1 0 100%; margin: 0 0 10px; }
+}
+.iacts.vacts .ia-b.ia-lg { flex: 1 1 0; min-width: 0; height: 50px; padding: 0 6px; border-radius: 12px; white-space: normal; text-align: center; line-height: 1.15; } /* O ícone ao lado do nome, como em todo botão */
+@media (max-width: 440px) { .iacts.vacts .ia-b.ia-lg .ia-t { max-width: 3.9em; } } /* em duas linhas, o texto da largura dele, junto do ícone */
+@media (max-width: 359px) { .iacts.vacts .ia-b.ia-lg { gap: 4px; padding: 0 3px; } }
+.ia-b.ia-venda .ia-t { display: none; }
+.ia-b.ia-venda { width: 40px; padding: 0; }
+@media (max-width: 360px) {
+  .ia-li .irow { grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 10px; padding-left: 4px; }
+  .ia-li .thumb { width: 40px; height: 40px; }
+  .ia-b.so-ic, .ia-b.ia-venda { width: 36px; min-width: 36px; height: 36px; }
+}
+@media (min-width: 1000px) {
+  .iacts.vacts .ia-b.ia-lg { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 999px; }
+  .ia-b.ia-lg .ia-t { display: none; }
+  #view:has(.ia-lg) .ilist > li.ia-li > .iacts { min-width: 178px; } /* quatro de 40 px (com o lápis no fim) e os vãos de 6 */
+}
+
+/* O Adicionar pelo CorrerIA (?novo=<tipo>&janela=1, o html[data-janela]): só a janela de cadastro, na página toda, com o fundo do cartão; a barra
+   lateral, o alto, a barra de baixo e a tela atrás ficam de fora (a moldura é do CorrerIA) */
+html[data-janela] body { background: var(--surface); }
+html[data-janela] #side, html[data-janela] #topbar, html[data-janela] #tabbar, html[data-janela] #view,
+html[data-janela] body::before { display: none !important; }
+html[data-janela] dialog.janela-pagina { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0;
+  border-radius: 0; box-shadow: none; }
+html[data-janela] dialog::backdrop { background: transparent; }
+
+/* No Agora, a busca com o Abrir tudo e o Fechar tudo à direita; o Resumo junta os números de cima e os quadros dos tipos, num cartão que fecha pelo
+   título */
+.hero > .home-busca, .hero > .sec { margin: 0; }
+.home-resumo { container: resumo / inline-size; }
+.home-resumo > .facts { border-top: 0; }
+.home-resumo > .facts > div:last-child { border-bottom: 0; }
+
+/* Entre dois blocos de uma tela, 18 px (do título para o primeiro bloco, a busca, o cartão do Filtros e do Agrupar por, as abas, cada cartão); a
+   linha sem cartão (a da contagem com o Selecionar, a do Abrir tudo sozinha), com 40 px e a 8 px do bloco de cima e do de baixo. O #view já tem 4 px
+   em cima: o primeiro bloco fica com 14. */
+.busca-linha, .busca-rapida { margin-bottom: 18px; }
+.busca-linha .busca-rapida { margin: 0; }
+.rooms-busca, .kpis, .mscreen > .panel:first-child { margin-top: 14px; }
+.tabs-wrap { margin: 18px 0 0; }
+.more-panel > .panel:first-child { margin-top: 18px; }
+.ssum { min-height: 40px; margin: 4px 0 8px; }
+.alto-lista + .ssum, .busca-linha + .ssum, .busca-rapida + .ssum { margin-top: -10px; }
+.dobrar-linha { margin: 0 0 8px; }
+.more-anchor + .dobrar-linha { margin-top: 4px; }
+/* Os números do alto no cartão #g-kpis, logo abaixo do Abrir tudo */
+.mscreen > .dobrar-linha + #g-kpis { margin-top: 0; }
+#g-kpis > .kpis { margin-top: 4px; }
+.mscreen > .dobrar-linha:has(> .dobrar-tudo[hidden]) + #g-kpis { margin-top: 14px; }
+.dobrar-linha + .chart-pair { margin-top: -10px; }
+.dobrar-linha + .tabs-wrap { margin-top: 0; }
+.mscreen > .dobrar-linha { margin-bottom: 8px; }
+.mscreen > .dobrar-linha:first-child { margin-top: 4px; }
+.dobrar-linha + .more-anchor + .tabs-wrap { margin-top: 0; }
+.mscreen.pesq > .dobrar-linha:first-child { margin: 4px 0 8px; }
+.rhead + .busca-linha { margin-top: 12px; }
+.alto-lista + #zones > .ssum:first-child { margin-top: -10px; }
+.strip + #zones > .ssum:first-child { margin-top: -2px; }
+.ssum + .zone { margin-top: 0; }
+.zone + .zone, .mscreen > .panel + .zone { margin-top: 18px; }
+.menu-list { margin-top: 14px; }
+@media (min-width: 700px) { .view { padding-top: 4px; } }
+
+/* Embaixo do título (no cômodo, embaixo do nome dele), a linha de 6 px, com os cantos redondos, no cinza dos campos, na largura toda. */
+.topbar:has(> .page-title)::after, .rhead::after {
+  content: "";
+  display: block;
+  grid-column: 1 / -1;
+  height: 6px;
+  margin-top: 14px;
+  border-radius: 3px;
+  background: var(--surface-2);
+}
+.rhead::after { margin-top: -4px; }
+/* No Relatório, 18 px entre os blocos, como nas outras telas: do Baixar PDF ao relatório, do cabeçalho aos números e entre os cômodos. */
+.report { margin-top: 18px; }
+.report .rtotal { margin: 18px 0 0; }
+.rep-room { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+/* IN-R43: o Relatório para o seguro. Um item embaixo do outro, com a foto, o valor e o que se sabe da compra; no fim, o total e as notas em imagem
+   (impressas, uma por página) */
+.rep-esc { gap: 18px; margin: 4px 0 11px; }
+.rep-esc > .field { margin: 0; }
+.rep-esc > .rep-fil { padding: 0; }
+.rsg-avisos { display: grid; gap: 8px; }
+.rsg-avisos > p, .rsg-pdfs { margin: 0; font-size: 13px; line-height: 1.45; }
+.nfce-alert.rsg-falta { align-items: center; min-height: 50px; text-decoration: none; }
+.rsg-falta > span { flex: 1 1 auto; min-width: 0; }
+.rsg-falta > b { color: var(--tag-text); font-weight: 600; }
+.rsg-l { list-style: none; margin: 18px 0 0; padding: 0; }
+.rsg { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 0 16px; align-content: start; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.rsg:first-child { padding-top: 0; }
+.rsg-ft { grid-row: 1 / span 4; display: grid; place-items: center; width: 104px; height: 104px; border-radius: 12px; overflow: hidden; background: var(--surface-2); color: var(--muted); }
+.rsg-ft img { width: 100%; height: 100%; object-fit: cover; }
+.rsg-h { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; align-items: baseline; }
+.rsg-h b { font-size: 16px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.rsg-h p { grid-column: 1; margin: 0; color: var(--muted); font-size: 13px; }
+.rsg-v { grid-row: 1 / span 2; grid-column: 2; font: 700 19px/1.2 var(--font-c); white-space: nowrap; text-align: right; }
+.rsg-v small { display: block; margin-top: 3px; color: var(--muted); font: 400 13px/1.3 var(--font); }
+.rsg-d { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; margin: 8px 0 0; font-size: 14px; line-height: 1.4; }
+.rsg-d > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; }
+.rsg-d > .toda { grid-column: 1 / -1; }
+.rsg-d dt { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.rsg-d dd { margin: 0; overflow-wrap: anywhere; }
+.rsg-il { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+.rsg-tot { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin: 14px 0 0; font-size: 16px; font-weight: 600; }
+.rsg-tot b { font: 700 22px/1.2 var(--font-c); }
+.rsg-nota { margin: 18px 0 0; padding-top: 18px; border-top: 1px solid var(--line); }
+.rsg-nota figcaption { display: grid; gap: 2px; margin-bottom: 10px; }
+.rsg-nota figcaption b { font-size: 16px; font-weight: 600; }
+.rsg-nota figcaption span { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.rsg-nota img { display: block; max-width: min(100%, 640px); height: auto; border: 1px solid var(--line); border-radius: 8px; }
+.rsg-vazio { margin: 18px 0 0; }
+@container relatorio (max-width: 619.98px) {
+  .rsg-d { grid-template-columns: minmax(0, 1fr); }
+}
+@container relatorio (max-width: 479.98px) {
+  .rsg { grid-template-columns: 76px minmax(0, 1fr); gap: 0 12px; }
+  .rsg-ft { grid-row: 1; width: 76px; height: 76px; }
+  .rsg-h { grid-template-columns: minmax(0, 1fr); }
+  .rsg-v { grid-row: auto; grid-column: 1; text-align: left; }
+  .rsg-d, .rsg-il { grid-column: 1 / -1; }
+}
+@media print {
+  .rsg { break-inside: avoid; }
+  .rsg-nota { break-before: page; margin: 0; padding: 0; border: 0; }
+  .rsg-nota img { max-width: 100%; max-height: 23cm; }
+}

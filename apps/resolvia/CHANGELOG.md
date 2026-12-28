@@ -1,0 +1,110 @@
+# Mudanças
+
+## 2.201.7
+
+- **Segurança**: os programas que vêm junto do app foram atualizados, com as correções mais novas.
+
+## 2.201.6
+
+- **O manual e a página do ResolvIA no GitHub** agora dizem como usar com o Home Assistant e sem ele, no site da casa.
+
+## 2.201.5
+
+- **A atualização pelo Home Assistant** volta a funcionar. O endereço dos apps na internet mudou, e a versão nova já baixa do endereço certo.
+
+## 2.201.4
+
+- **Selecionar um texto numa janela** e soltar o dedo ou o mouse fora dela não fecha mais a janela, nos navegadores mais antigos.
+
+## 2.201.3
+
+- **Agora › Atrasados**: em janeiro, o prazo que venceu em dezembro aparece inteiro ao lado do Adiar («30 dez»), sem o ano.
+
+## 2.201.2
+
+- **No site próprio**, os avisos de falta de conexão, de microfone bloqueado e de disco cheio, e a aba Dados, falam do site e do computador dele.
+
+## 2.201.1
+
+- **No site próprio, quem não recebe os avisos** lê como ligar: em **A sua conta**, no próprio aparelho.
+- **Sem permissão para a câmera**, o site diz para liberar no navegador.
+
+## 2.201.0
+
+- **Os dados agora ficam num banco de dados** (SQLite). Na primeira vez que o app abre, ele passa tudo sozinho, confere e guarda os arquivos de antes. Se algo não bater, ele continua com os arquivos de antes e avisa na aba **Dados**. Os itens das listas continuam no Home Assistant.
+- **Baixar banco**, em **Configurações › Dados › Exportar**: uma cópia para consultar num programa de banco de dados. Só para quem administra.
+- **Para voltar a uma versão anterior do app**: antes, toque em **Criar backup**. Depois, na versão antiga, abra **Ver backups** e toque em **Restaurar**.
+
+## 2.200.0
+
+- **ChatGPT pelo CorrerIA**: escolha o ChatGPT em **Configurações › Integrações** para conversar, ler fotos e PDFs e passar a fala para texto. A chave da OpenAI fica só no CorrerIA, com **Dividir com os outros apps** ligada lá.
+
+## 2.199.0
+
+- **O site sem o Home Assistant**: as Configurações mostram só o que funciona nele, com os passos para ligar a IA e a fala.
+- **Quem acabou de ser cadastrado** abre o app na hora.
+
+## 2.198.1
+
+- **Listas muito compridas**: a tela só confere os botões que estão perto do que você vê, e uma lista com milhares de linhas não trava mais.
+
+## 2.198.0
+
+- **Lista de apps no site próprio**: quem abre a casa pelo site do CorrerIA troca de app no pé da barra lateral ou, no celular, tocando no nome do app no alto da
+  tela. Dentro do Home Assistant, nada muda.
+
+## 2.197.0
+
+- **«Como faço para…?»**: na **Conversa**, pergunte do seu jeito, como «como faço para receber aviso do que vence hoje?». A resposta vem curta, tirada do manual do ResolvIA, com o botão **Abrir**, que leva à tela certa e mostra o lugar.
+- Se a função está desligada, a resposta diz onde se liga. Se o manual não fala disso, ela diz que não achou.
+- Precisa do **Usar IA** ligado. Vale também na Conversa do CorrerIA 1.190.0.
+
+## 2.196.0
+
+- **Quem abre este app**: em **Mais › Configurações › Opções**, quem administra o Home Assistant escolhe quem da casa abre o ResolvIA: **Todos da casa** ou **Só alguns**.
+- Quem não pode abrir vê só um aviso, sem nenhum dado. Quem administra sempre abre.
+- Nada muda até você escolher: a casa toda continua abrindo o ResolvIA.
+- O Procurar do CorrerIA 1.187.0 abre uma tarefa direto aqui.
+
+## 2.195.0
+
+- **Como se faz**: escolha, na tarefa, a folha do MemorIA que explica o passo a passo. Na hora de fazer, toque em **Como se faz** e a
+  folha abre, com as fotos. Serve para os filhos, a babá e quem ajuda na casa.
+- Começa desligado. Ligue em **Mais › Configurações › Integrações › MemorIA**. Precisa do MemorIA 1.140.0.
+- **Pelo CorrerIA**: peça «traga de volta a tarefa que apaguei» ou «quais tarefas são da geladeira?».
+
+## 2.194.0
+
+- **Dividir as tarefas**: sábado de faxina? Em **Tarefas › Selecionar**, marque as tarefas e toque em **Dividir**. O app reparte entre quem
+  está em casa, por quantidade, pelos pontos ou pelo tempo, e mostra a parte de cada pessoa antes de valer.
+- **Trocar com um toque**: toque numa tarefa para passar para outra pessoa, ou diga que alguém não faz aquilo. O app lembra na próxima.
+- **A parte de cada um no celular**: quem tem o celular ligado no Home Assistant recebe a sua lista.
+- **De quem é**: a tarefa dividida mostra o nome da pessoa e entra nos **Filtros** e no **Agrupar por** dela.
+- Começa desligado. Ligue em **Mais › Configurações › Opções › Quem faz**.
+
+## 2.193.0
+
+- **Quanto tempo você tem?**: um cartão no Agora. Toque em 10 min, 20 min, 1 hora ou Outro e veja até três tarefas que cabem nesse tempo.
+- **Quanto tempo leva**: cada tarefa ganha esse campo no Editar item. Com a IA ligada, ela dá um palpite para as que não têm, e você corrige.
+- **Ainda vale?**: uma vez por mês, o Agora oferece rever o que está parado há mais de 30 dias, uma tarefa por vez: **Fazer nesta semana**,
+  **Deixar para depois** ou **Não preciso mais**.
+- Os dois começam desligados. Ligue em **Mais › Configurações › Opções › No Agora**.
+
+## 2.192.0
+
+- **Quem consertou**: ao concluir um serviço externo, o app pergunta quem fez, o telefone, quanto cobrou e a garantia do serviço, que já
+  vem com os 90 dias da lei. Ligue em **Mais › Configurações › Opções › Quem faz**.
+- **O gasto no GerencIA**: na mesma janela, **Lançar no GerencIA** põe o valor lá, como despesa paga.
+- **Quem chamar de novo**: na próxima tarefa do mesmo aparelho, aparece quem consertou da outra vez, até quando vai a garantia e um botão
+  para chamar no WhatsApp.
+- **Mais › Consertos**: todos os consertos, do mais novo para o mais antigo. Dá para pôr os antigos também.
+
+## 2.191.0
+
+- **Do MemorIA para as tarefas**: na conversa gravada no MemorIA 1.136.0, **Virar tarefa** abre o Novo item daqui, com o nome e o prazo já
+  escritos. Você confere e salva.
+- **Atrasados**: a data de um prazo que caiu num feriado não aparece mais cortada no celular.
+
+## 2.190.1
+
+- **Outra data**: no calendário, toque no mês e depois no ano para escolher o ano numa lista, em vez de avançar de um em um.

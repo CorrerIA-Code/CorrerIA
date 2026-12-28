@@ -1,0 +1,202 @@
+{
+  "versao": 2,
+  "gerado_em": "2026-10-18T15:51:00-03:00",
+  "proxima_atualizacao": "2026-10-19T07:52:00-03:00",
+  "lista": [
+    {"produto": "Café torrado e moído · 500 g", "precos": {"giassi": 19.90, "condor": {"preco": 18.49, "clube": 16.99}, "angeloni": {"preco": 22.98, "clube": 17.98}, "clubek": 19.49, "atacadao": 18.90, "amazon": {"preco": 18.99, "frete": 0, "prazo_dias": 2}, "mercadolivre": {"preco": 17.49, "frete": 9.90, "prazo_dias": 3}}},
+    {"produto": "Leite UHT integral · 1 L", "precos": {"giassi": 5.49, "condor": {"preco": 5.19, "clube": 4.69}, "angeloni": 5.69, "clubek": 5.39, "atacadao": 4.79}},
+    {"produto": "Papel higiênico folha dupla · 12 rolos", "base": {"quantidade": 12, "unidade": "un", "rotulo": "rolo"}, "precos": {"pp": 23.90, "dc": 22.49, "giassi": 17.90, "condor": 18.49, "clubek": {"preco": 19.90, "clube": 15.99}, "atacadao": 16.99}, "tamanhos": [{"rede": "giassi", "embalagem": "Pacote 24 rolos", "quantidade": 24, "preco": 35.90}, {"rede": "amazon", "embalagem": "Kit 24 rolos", "quantidade": 24, "preco": 36.90, "frete": 0, "prazo_dias": 2}]},
+    {"produto": "Lysoform", "base": {"quantidade": 1, "unidade": "L"}, "precos": {"pp": 22.90, "dc": 23.49, "giassi": 21.90, "condor": 19.98, "angeloni": 20.49, "atacadao": 17.49, "amazon": {"preco": 19.90, "frete": 0, "prazo_dias": 2}}, "tamanhos": [{"rede": "atacadao", "embalagem": "Galão 5 L", "quantidade": 5, "preco": 79.90}, {"rede": "angeloni", "embalagem": "Galão 5 L", "quantidade": 5, "preco": 89.90}, {"rede": "amazon", "embalagem": "Galão 5 L", "quantidade": 5, "preco": 84.90, "frete": 0, "prazo_dias": 2}, {"rede": "mercadolivre", "embalagem": "Kit 3 × 1 L", "quantidade": 3, "preco": 54.90, "frete": 0, "prazo_dias": 3}]},
+    {"produto": "Creme dental Colgate Total 12 · 90 g", "base": {"quantidade": 0.09, "unidade": "kg"}, "precos": {"pp": 14.99, "dc": 15.49, "panvel": 15.90, "raia": 16.99, "giassi": 9.98, "condor": 10.49, "angeloni": 11.49, "atacadao": 8.99}, "tamanhos": [{"rede": "mercadolivre", "embalagem": "Kit 6 × 90 g", "quantidade": 0.54, "preco": 44.90, "frete": 0, "prazo_dias": 2}]},
+    {"produto": "Protetor solar facial FPS 50 · 40 g", "precos": {"pp": 69.90, "dc": 66.90, "panvel": 59.90, "raia": 64.90, "saojoao": 68.90, "angeloni": 62.90, "shopee": {"preco": 52.90, "frete": 12.90, "prazo_dias": 6}}},
+    {"produto": "Losartana potássica 50 mg · 30 comp. (genérico)", "precos": {"pp": 9.90, "dc": 10.49, "panvel": 12.90, "raia": 14.29, "saojoao": 11.50}},
+    {"produto": "Ração para gatos adultos · 10,1 kg", "precos": {"condor": {"preco": 189.90, "clube": 159.90}, "giassi": 172.90, "petz": 179.90, "cobasi": 184.90, "petbairro": 189.90, "amazon": {"preco": 164.90, "frete": 0, "prazo_dias": 2}}},
+    {"produto": "Areia higiênica para gatos · 4 kg", "base": {"quantidade": 4, "unidade": "kg"}, "precos": {"giassi": 27.90, "atacadao": 25.49, "petz": 24.90, "cobasi": 26.90, "petbairro": 29.90}, "tamanhos": [{"rede": "mercadolivre", "embalagem": "Kit 3 × 4 kg", "quantidade": 12, "preco": 64.90, "frete": 0, "prazo_dias": 3}, {"rede": "cobasi", "embalagem": "Pacote 12 kg", "quantidade": 12, "preco": 71.90}]}
+  ],
+  "categorias": [
+    {
+      "id": "farmacias",
+      "nome": "Farmácias",
+      "singular": "Farmácia",
+      "aviso": "Os preços desta aba são ilustrativos, só para mostrar como fica.",
+      "redes": [
+        {"id": "pp", "nome": "Preço Popular", "curto": "Preço Pop."},
+        {"id": "dc", "nome": "Drogaria Catarinense", "curto": "Catarinense"},
+        {"id": "panvel", "nome": "Panvel", "curto": "Panvel", "nota": "A Panvel mostra preço por CEP. As ofertas aparecem depois da primeira busca no seu CEP."},
+        {"id": "raia", "nome": "Raia", "curto": "Raia", "nota": "A Raia mostra preço por CEP e cupons só com login. Aparecem depois da primeira busca e do login."},
+        {"id": "saojoao", "nome": "São João", "curto": "São João", "nota": "Loja encontrada perto de você. As ofertas aparecem na próxima atualização."},
+        {"id": "indep", "nome": "Drogaria independente", "curto": "Independente", "nota": "Não tem loja online. As ofertas vêm do encarte que ela publica no Instagram."}
+      ],
+      "lojas": [
+        {"rede": "indep", "distancia_km": 0.4, "horario": "Aberta até 20h", "fontes": ["Instagram"]},
+        {"rede": "panvel", "distancia_km": 0.6, "horario": "Aberta 24 horas", "fontes": ["Site", "App", "Clube"]},
+        {"rede": "pp", "distancia_km": 0.9, "horario": "Aberta até 22h", "fontes": ["Site", "Encarte", "Clube"]},
+        {"rede": "saojoao", "distancia_km": 1.1, "horario": "Aberta até 22h", "fontes": ["Site", "Encarte"]},
+        {"rede": "raia", "distancia_km": 1.4, "horario": "Aberta até 23h", "fontes": ["Site", "App", "Clube"]},
+        {"rede": "dc", "distancia_km": 1.8, "horario": "Aberta até 21h", "fontes": ["Site", "Encarte", "Clube"]}
+      ],
+      "cupons": [
+        {"rede": "pp", "codigo": "QUERO40", "valor": 40, "beneficio": "R$ 40 de desconto", "condicao": "Pedidos acima de R$ 439,90", "valido_ate": "2026-10-26", "status": "confirmado"},
+        {"rede": "pp", "codigo": "QUERO20", "valor": 20, "beneficio": "R$ 20 de desconto", "condicao": "Pedidos acima de R$ 239,90", "valido_ate": "2026-10-26", "status": "confirmado"},
+        {"rede": "pp", "codigo": "APP10", "valor": 10, "beneficio": "R$ 10 de desconto", "condicao": "Primeira compra pelo app, acima de R$ 99,90", "valido_ate": "2027-01-01", "status": "confirmado"},
+        {"rede": "panvel", "codigo": "PRIMEIRACOMPRA", "valor": 5, "beneficio": "R$ 5 de desconto", "condicao": "No site e no app", "valido_ate": null, "status": "confirmado"},
+        {"rede": "dc", "codigo": null, "beneficio": "Testar QUERO20 e QUERO40", "condicao": "Mesma empresa da Preço Popular. Os cupons da Catarinense não apareceram no site.", "valido_ate": null, "status": "testar"},
+        {"rede": "panvel", "codigo": null, "beneficio": "Cupom Week da sua carteira", "valido_ate": null, "status": "login"},
+        {"rede": "raia", "codigo": null, "beneficio": "Cupons da sua conta Raia", "valido_ate": null, "status": "login"}
+      ],
+      "ofertas": [
+        {"id": "pp-fluconazol-150", "rede": "pp", "produto": "Fluconazol Cimed 150 mg · 2 cápsulas", "preco_normal": 23.82, "preco_oferta": 5.66, "tipo": "promo", "receita": "tarja", "tags": ["medicamento"]},
+        {"id": "pp-nimesulida-100", "rede": "pp", "produto": "Nimesulida Cimed 100 mg · 12 comprimidos", "preco_normal": 26.42, "preco_oferta": 7.25, "tipo": "promo", "receita": "tarja", "tags": ["medicamento"]},
+        {"id": "pp-dipirona-1g", "rede": "pp", "produto": "Dipirona 1 g Neo Química · 10 comprimidos", "preco_normal": 26.64, "preco_oferta": 9.20, "tipo": "promo", "receita": "mip", "tags": ["medicamento"]},
+        {"id": "pp-cimegripe-20", "rede": "pp", "produto": "Cimegripe 400 mg · 20 cápsulas", "preco_normal": 30.20, "preco_oferta": 12.90, "tipo": "promo", "receita": "mip", "tags": ["medicamento"]},
+        {"id": "pp-corega-40", "rede": "pp", "produto": "Fixador de dentadura Corega Ultra 40 g", "preco_normal": 67.99, "preco_oferta": 34.90, "tipo": "promo", "tags": ["bucal"]},
+        {"id": "pp-hipoglos-40", "rede": "pp", "produto": "Creme para assadura Hipoglós 40 g", "preco_normal": 31.50, "preco_oferta": 20.99, "tipo": "promo", "tags": ["bebe"]},
+        {"id": "pp-huggies-g-92", "rede": "pp", "produto": "Fralda Huggies Máxima Proteção G · 92 un.", "preco_normal": 139.90, "preco_oferta": 105.90, "tipo": "promo", "tags": ["bebe"]},
+        {"id": "dc-hydroboost-50", "rede": "dc", "produto": "Hidratante Neutrogena Hydro Boost Water Gel 50 g", "preco_normal": 100.90, "preco_oferta": 69.90, "tipo": "promo", "tags": ["skincare"]},
+        {"id": "dc-dove-acne-547", "rede": "dc", "produto": "Sabonete líquido Dove Acne Control 547 ml", "preco_normal": 68.90, "preco_oferta": 47.90, "tipo": "promo", "tags": ["skincare", "higiene"]},
+        {"id": "dc-johnsons-400", "rede": "dc", "produto": "Sabonete Johnson's Baby cabeça aos pés 400 ml", "preco_normal": 37.99, "preco_oferta": 26.48, "tipo": "promo", "tags": ["bebe"]},
+        {"id": "dc-sensodyne-90", "rede": "dc", "produto": "Creme dental Sensodyne Branqueador Extra Fresh 90 g", "preco_normal": 40.50, "preco_oferta": 29.90, "tipo": "promo", "condicao": "Leve 3, pague 2", "tags": ["bucal"]},
+        {"id": "dc-listerine-1l", "rede": "dc", "produto": "Antisséptico Listerine Cool Mint sem álcool 1 L", "preco_normal": 37.90, "preco_oferta": 28.43, "tipo": "promo", "tags": ["bucal"]},
+        {"id": "dc-cicalfate-40", "rede": "dc", "produto": "Creme Avène Cicalfate 40 ml", "preco_normal": 105.90, "preco_oferta": 79.90, "tipo": "promo", "tags": ["skincare"]},
+        {"id": "dc-pampers-xxg-56", "rede": "dc", "produto": "Fralda Pampers Confort Sec XXG · 56 un.", "preco_normal": 104.90, "preco_oferta": 84.90, "tipo": "promo", "tags": ["bebe"]}
+      ],
+      "contas": [
+        {"rede": "panvel", "libera": "Carteira de cupons e preços do Bem Panvel", "status": "pendente"},
+        {"rede": "raia", "libera": "Cupons da conta e pontos Stix", "status": "pendente"},
+        {"rede": "pp", "libera": "Preços do Clube PP", "status": "pendente"},
+        {"rede": "dc", "libera": "Preços do Clube DC", "status": "pendente"}
+      ]
+    },
+    {
+      "id": "mercados",
+      "nome": "Mercados",
+      "singular": "Mercado",
+      "aviso": "Os preços desta aba são ilustrativos, só para mostrar como fica.",
+      "redes": [
+        {"id": "giassi", "nome": "Giassi", "curto": "Giassi"},
+        {"id": "condor", "nome": "Condor", "curto": "Condor"},
+        {"id": "angeloni", "nome": "Angeloni", "curto": "Angeloni"},
+        {"id": "clubek", "nome": "Clube K", "curto": "Clube K"},
+        {"id": "atacadao", "nome": "Atacadão", "curto": "Atacadão"},
+        {"id": "imperatriz", "nome": "Imperatriz", "curto": "Imperatriz"},
+        {"id": "mercadinho", "nome": "Mercadinho do bairro", "curto": "Mercadinho"}
+      ],
+      "lojas": [
+        {"rede": "giassi", "distancia_km": 0.8, "horario": "Aberto até 22h", "fontes": ["Site", "Encarte", "App"]},
+        {"rede": "condor", "distancia_km": 1.2, "horario": "Aberto até 22h", "fontes": ["Encarte", "Clube"]},
+        {"rede": "angeloni", "distancia_km": 1.5, "horario": "Aberto até 22h", "fontes": ["Site", "Encarte"]},
+        {"rede": "clubek", "distancia_km": 1.7, "horario": "Aberto até 21h", "fontes": ["Encarte", "Clube"]},
+        {"rede": "atacadao", "distancia_km": 1.9, "horario": "Aberto até 22h", "fontes": ["Tiendeo", "App"]},
+        {"rede": "imperatriz", "distancia_km": 3.6, "horario": "Aberto até 22h", "fontes": ["Encarte", "Clube"]},
+        {"rede": "mercadinho", "distancia_km": 0.3, "horario": "Aberto até 20h", "fontes": ["Instagram"]}
+      ],
+      "cupons": [
+        {"rede": "condor", "codigo": null, "beneficio": "Ofertas do Clube Condor", "valido_ate": null, "status": "login"},
+        {"rede": "atacadao", "codigo": null, "beneficio": "Cupons do Meu Atacadão", "valido_ate": null, "status": "login"},
+        {"rede": "imperatriz", "codigo": null, "beneficio": "Super Clube Imperatriz", "valido_ate": null, "status": "login"}
+      ],
+      "ofertas": [
+        {"id": "giassi-arroz-5kg", "rede": "giassi", "produto": "Arroz branco tipo 1 · 5 kg", "preco_normal": 27.90, "preco_oferta": 21.90, "tipo": "promo", "tags": ["alimentos"]},
+        {"id": "angeloni-cafe-500", "rede": "angeloni", "produto": "Café torrado e moído · 500 g", "preco_normal": 22.98, "preco_oferta": 17.98, "tipo": "clube", "tamanho": {"quantidade": 0.5, "unidade": "kg"}, "tags": ["alimentos", "cafe"]},
+        {"id": "atacadao-leite-1l", "rede": "atacadao", "produto": "Leite UHT integral · 1 L", "preco_normal": 5.29, "preco_oferta": 4.79, "tipo": "atacado", "condicao": "A partir de 12 unidades", "tags": ["alimentos", "lactose"]},
+        {"id": "condor-patinho-kg", "rede": "condor", "produto": "Patinho moído", "preco_normal": 46.90, "preco_oferta": 39.90, "tipo": "clube", "unidade": "kg", "tags": ["alimentos", "carnes"]},
+        {"id": "imperatriz-azeite-500", "rede": "imperatriz", "produto": "Azeite extra virgem · 500 ml", "preco_normal": 36.90, "preco_oferta": 29.90, "tipo": "clube", "tags": ["alimentos"]},
+        {"id": "clubek-papel-12", "rede": "clubek", "produto": "Papel higiênico folha dupla · 12 rolos", "preco_normal": 24.90, "preco_oferta": 19.90, "tipo": "promo", "tags": ["limpeza"]},
+        {"id": "clubek-encarte-sabao", "rede": "clubek", "produto": "Sabão em pó Omo · 1,6 kg", "preco_normal": null, "preco_oferta": 26.90, "tipo": "encarte", "encarte": true, "valido_ate": "2026-10-21", "tags": ["limpeza"]},
+        {"id": "atacadao-lysoform-5l", "rede": "atacadao", "produto": "Lysoform Bruto Original · galão 5 L", "preco_normal": 94.90, "preco_oferta": 79.90, "tipo": "promo", "tamanho": {"quantidade": 5, "unidade": "L"}, "tags": ["limpeza"]},
+        {"id": "condor-racao-gato", "rede": "condor", "produto": "Ração para gatos adultos · 10,1 kg", "preco_normal": 189.90, "preco_oferta": 159.90, "tipo": "clube", "tags": ["pet", "gato"]},
+        {"id": "giassi-cerveja-12", "rede": "giassi", "produto": "Cerveja pilsen lata 350 ml · 12 un.", "preco_normal": 47.88, "preco_oferta": 39.90, "tipo": "promo", "tags": ["alimentos", "alcool"]}
+      ],
+      "contas": [
+        {"rede": "condor", "libera": "Ofertas ativadas no Clube Condor", "status": "pendente"},
+        {"rede": "clubek", "libera": "Preço de clube do Clube K", "status": "pendente"},
+        {"rede": "atacadao", "libera": "Cupons do app Meu Atacadão", "status": "pendente"},
+        {"rede": "imperatriz", "libera": "Ofertas do Super Clube Imperatriz", "status": "pendente"}
+      ]
+    },
+    {
+      "id": "petshops",
+      "nome": "Pet shops",
+      "singular": "Pet shop",
+      "aviso": "Os preços desta aba são ilustrativos, só para mostrar como fica.",
+      "redes": [
+        {"id": "petbairro", "nome": "Pet shop do bairro", "curto": "Pet do bairro", "nota": "Não tem loja online. As ofertas vêm do que ele publica no Instagram e no WhatsApp."},
+        {"id": "petz", "nome": "Petz", "curto": "Petz"},
+        {"id": "cobasi", "nome": "Cobasi", "curto": "Cobasi"}
+      ],
+      "lojas": [
+        {"rede": "petbairro", "distancia_km": 0.5, "horario": "Aberto até 19h", "fontes": ["Instagram", "WhatsApp"]},
+        {"rede": "petz", "distancia_km": 1.6, "horario": "Aberto até 22h", "fontes": ["Site", "App", "Clube"]},
+        {"rede": "cobasi", "distancia_km": 3.1, "horario": "Aberto até 22h", "fontes": ["Site", "App", "Clube"]}
+      ],
+      "cupons": [
+        {"rede": "petz", "codigo": null, "beneficio": "Cupons da sua conta Petz", "condicao": "Os cupons de cliente cadastrado entram aqui pelo print do app, em Mais › Lojas › Cupons do app.", "valido_ate": null, "status": "login"},
+        {"rede": "cobasi", "codigo": null, "beneficio": "Cupons da sua conta Cobasi", "condicao": "Os cupons de cliente cadastrado entram aqui pelo print do app, em Mais › Lojas › Cupons do app.", "valido_ate": null, "status": "login"}
+      ],
+      "ofertas": [
+        {"id": "petz-racao-gato-10", "rede": "petz", "produto": "Ração para gatos adultos castrados · 10,1 kg", "preco_normal": 219.90, "preco_oferta": 179.90, "tipo": "promo", "tags": ["pet", "gato"]},
+        {"id": "petz-areia-4", "rede": "petz", "produto": "Areia higiênica para gatos · 4 kg", "preco_normal": 32.90, "preco_oferta": 24.90, "tipo": "promo", "tags": ["pet", "gato"]},
+        {"id": "petz-arranhador", "rede": "petz", "produto": "Arranhador para gatos com plataforma", "preco_normal": 89.90, "preco_oferta": 59.90, "tipo": "promo", "tags": ["pet", "gato"]},
+        {"id": "petbairro-sache-12", "rede": "petbairro", "produto": "Sachê para gatos · caixa com 12", "preco_normal": 26.90, "preco_oferta": 19.90, "tipo": "promo", "tags": ["pet", "gato"]},
+        {"id": "cobasi-racao-cao-15", "rede": "cobasi", "produto": "Ração para cães adultos porte médio · 15 kg", "preco_normal": 239.90, "preco_oferta": 199.90, "tipo": "clube", "tags": ["pet", "cachorro"]},
+        {"id": "cobasi-antipulgas-cao", "rede": "cobasi", "produto": "Antipulgas para cães de 10 a 25 kg · 3 comprimidos", "preco_normal": 249.90, "preco_oferta": 199.90, "tipo": "promo", "tags": ["pet", "cachorro"]}
+      ],
+      "contas": [
+        {"rede": "petz", "libera": "Preços e cupons de cliente cadastrado", "status": "pendente"},
+        {"rede": "cobasi", "libera": "Preços e cupons de cliente cadastrado", "status": "pendente"}
+      ]
+    },
+    {
+      "id": "online",
+      "nome": "Online",
+      "singular": "Online",
+      "aviso": "Os preços desta aba são ilustrativos, só para mostrar como fica.",
+      "redes": [
+        {"id": "mercadolivre", "nome": "Mercado Livre", "curto": "Mercado Livre"},
+        {"id": "amazon", "nome": "Amazon", "curto": "Amazon"},
+        {"id": "shopee", "nome": "Shopee", "curto": "Shopee"}
+      ],
+      "lojas": [
+        {"rede": "mercadolivre", "distancia_km": null, "horario": "Entrega no seu CEP", "fontes": ["Site", "App"]},
+        {"rede": "amazon", "distancia_km": null, "horario": "Entrega no seu CEP", "fontes": ["Site", "App"]},
+        {"rede": "shopee", "distancia_km": null, "horario": "Entrega no seu CEP", "fontes": ["Site", "App"]}
+      ],
+      "cupons": [],
+      "ofertas": [
+        {"id": "amazon-papel-24", "rede": "amazon", "produto": "Papel higiênico folha dupla · 24 rolos", "preco_normal": 46.90, "preco_oferta": 36.90, "tipo": "promo", "frete": 0, "prazo_dias": 2, "vendedor": "Amazon", "oficial": true, "unidades": 24, "tags": ["limpeza"]},
+        {"id": "ml-areia-kit3", "rede": "mercadolivre", "produto": "Areia higiênica para gatos · kit com 3 de 4 kg", "preco_normal": 89.70, "preco_oferta": 64.90, "tipo": "promo", "frete": 0, "prazo_dias": 3, "vendedor": "Loja oficial da marca", "oficial": true, "unidades": 3, "tags": ["pet", "gato"]},
+        {"id": "amazon-racao-gato", "rede": "amazon", "produto": "Ração para gatos adultos · 10,1 kg", "preco_normal": 219.90, "preco_oferta": 164.90, "tipo": "promo", "frete": 0, "prazo_dias": 2, "vendedor": "Amazon", "oficial": true, "unidades": 1, "tags": ["pet", "gato"]},
+        {"id": "ml-colgate-kit6", "rede": "mercadolivre", "produto": "Creme dental Colgate Total 12 · kit com 6 de 90 g", "preco_normal": 59.94, "preco_oferta": 44.90, "tipo": "promo", "frete": 0, "prazo_dias": 2, "vendedor": "Loja oficial Colgate", "oficial": true, "unidades": 6, "tags": ["bucal"]},
+        {"id": "shopee-protetor-50", "rede": "shopee", "produto": "Protetor solar facial FPS 50 · 40 g", "preco_normal": 69.90, "preco_oferta": 52.90, "tipo": "promo", "frete": 12.90, "prazo_dias": 6, "vendedor": "BeautyStore", "oficial": false, "unidades": 1, "tags": ["skincare"]},
+        {"id": "shopee-serum-import", "rede": "shopee", "produto": "Sérum facial vitamina C · 30 ml", "preco_normal": 89.90, "preco_oferta": 39.90, "tipo": "promo", "frete": 0, "prazo_dias": 18, "vendedor": "Loja internacional", "oficial": false, "importado": true, "unidades": 1, "tags": ["skincare"]},
+        {"id": "ml-pampers-2x56", "rede": "mercadolivre", "produto": "Fralda Pampers Confort Sec XXG · 2 pacotes de 56", "preco_normal": 209.80, "preco_oferta": 159.90, "tipo": "promo", "frete": 0, "prazo_dias": 2, "vendedor": "Loja oficial Pampers", "oficial": true, "unidades": 2, "tags": ["bebe"]}
+      ],
+      "contas": []
+    }
+  ],
+  "config_exemplo": {
+    "cep": null,
+    "raio_km": 2,
+    "categorias": ["farmacias", "mercados", "petshops", "online"],
+    "online": {"marketplaces": ["mercadolivre", "amazon", "shopee"], "assinaturas": ["prime", "melimais"]},
+    "lojas": {"ignorar": [], "manter": [], "adicionar": []},
+    "lista": [
+      {"produto": "Café torrado e moído · 500 g", "compras": ["2026-09-20", "2026-09-30", "2026-10-10"]},
+      {"produto": "Leite UHT integral · 1 L", "compras": ["2026-09-29", "2026-10-06", "2026-10-13"], "origem": "ha"},
+      {"produto": "Papel higiênico folha dupla · 12 rolos", "compras": ["2026-08-30", "2026-09-24"]},
+      {"produto": "Lysoform", "compras": ["2026-08-25", "2026-09-24"]},
+      {"produto": "Creme dental Colgate Total 12 · 90 g", "compras": ["2026-09-05"]},
+      {"produto": "Protetor solar facial FPS 50 · 40 g", "compras": []},
+      {"produto": "Losartana potássica 50 mg · 30 comp. (genérico)", "compras": ["2026-09-21"]},
+      {"produto": "Ração para gatos adultos · 10,1 kg", "compras": ["2026-08-25", "2026-09-24"]},
+      {"produto": "Areia higiênica para gatos · 4 kg", "compras": ["2026-09-28", "2026-10-08"]}
+    ],
+    "perfil": {"adultos": 2, "criancas": 0, "bebes": 0, "pets": {"cachorro": 0, "gato": 1, "outros": 0}, "restricoes": [], "interesses": ["skincare", "cafe"], "nunca": []},
+    "cotidiano": {"mercado": ["sab"], "farmacia": ["qua"], "avisar": "vespera", "estoque": "normal"},
+    "roteiro": {"paradas": 2, "escopo": "tudo"},
+    "clubes": ["condor"],
+    "cupons_meus": [{"id": "meu-exemplo", "rede": "panvel", "beneficio": "20% em protetor solar", "condicao": "Ativado no app Bem Panvel", "valido_ate": "2026-10-24", "produto": "Protetor solar"}],
+    "sync": {"ativo": true, "entidade": "todo.shopping_list", "enviar_novos": true, "enviar_acabando": true},
+    "ocultas": []
+  }
+}

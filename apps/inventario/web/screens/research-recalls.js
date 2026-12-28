@@ -1,0 +1,47 @@
+/* Pesquisas › Recalls. */
+// -- Novidades › Eletrônicos: os recursos de cada eletrônico (o mesmo em vários cômodos numa linha só); um toque abre os recursos, como na ficha.
+// Conferir novidades › Só eletrônicos busca os que ainda não têm
+let recOv = null;
+async function loadRecAll() {
+  if (!aiOn()) return;
+  try { recOv = await API.get("api/recursos/todos"); }
+  catch (e) { naoCarregou(e, "rec-list"); return; }
+  renderRecAll();
+  if (recOv.job && !newsJob && $('#view [data-slot="news-job"]')) { newsJob = recOv.job.id; newsSo = recOv.job.so || ""; pollNewsAll(); } // uma busca andando: acompanha
+}
+function renderRecAll() {
+  const sl = $('#view [data-slot="rec-list"]');
+  if (!sl || !recOv) return;
+  sl.innerHTML = listaPesq(daPesq(recOv).sort(feitosAntes).map((g) => linhaItem("rec-open", g, g.r ? `${plural(g.r.n, "recurso", "recursos")} · ${whenShort(g.r.at)}` : "Ainda não buscado",
+    g.r ? `<span class="pill">${int(g.r.n)}</span>` : "")), "Nenhum item em Eletrônicos.");
+  aplicarBuscas();
+}
+// Os Todos das abas (no lugar do Escolher quais): a mesma lista, toda
+function newsTodos(so) {
+  if (so !== "recursos") { startNewsAll(so, null, true); return; }
+  const gs = daPesq(recOv);
+  if (!gs.length) { toast("Nenhum item em Eletrônicos."); return; }
+  startNewsAll("recursos", gs.map((g) => g.open.id));
+}
+function parTodos() {
+  const res = (LPAR.ov && LPAR.ov.itens) || {}, ids = D.consItems.filter((it) => it.id in res).map((it) => it.id);
+  if (!ids.length) { toast("Nenhum consumível ainda."); return; }
+  comecaLote(LPAR, ids);
+}
+function mercTodos() {
+  const gs = daPesq(LMERC.ov);
+  if (!gs.length) { toast("Nenhum item em Eletrônicos, Utilidades ou Veículos."); return; }
+  comecaLote(LMERC, gs.map((g) => g.open.id));
+}
+function manTodos() {
+  const gs = manGroups();
+  if (!gs.length) { toast("Nenhum item com marca e modelo. Escreva os dois no Editar do item."); return; }
+  comecaLote(LMAN, gs.map((g) => g.it.id));
+}
+// a janela dos recursos de um eletrônico: o guardado, sem chamar a IA; sem nada guardado, busca
+function openRec(it) {
+  if (!aiOn()) { toast(IA_DESLIGADA); return; }
+  janelaPesq({ titulo: "Recursos", icone: "sliders", slot: "rec", nome: it.name, item: it, procurando: "Procurando os recursos…", rota: "api/recursos", pedido: () => ({ item: it.id }),
+    guardado: IREC.guardado, achou: (st) => st.rec || {}, corpo: (r) => [recBody(r), !!(r.recursos || []).length], depois: loadRecAll, apagar: () => dismissRec(it), apagado: "Recursos apagados." });
+}
+const dismissRec = (it) => apagaPesq(IREC, it, { title: "Apagar os recursos?", aviso: "Recursos apagados.", depois: () => { if (recOv) loadRecAll(); } });

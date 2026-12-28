@@ -1,0 +1,135 @@
+/* O Mais, o Sobre e o Uso da IA. */
+/* Mais: o menu (Novidades, Relatório, Configurações) */
+/* Um cartão, com a linha fina entre as linhas e nenhuma no fim */
+.menu-list { list-style: none; margin: 22px 0 0; padding: 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+.menu-row { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 4px; color: inherit; text-decoration: none; }
+/* Os tipos e o Relatório saem; a linha entre as que ficam continua, e a primeira que aparece fica sem a de cima */
+@media (min-width: 1000px) {
+  .menu-list > li:not(.na-lateral) > .menu-row { border-top: 0; }
+  .menu-list > li:not(.na-lateral) ~ li:not(.na-lateral) > .menu-row { border-top: 1px solid var(--line); }
+}
+.menu-row b { font-size: 17px; font-weight: 600; }
+.menu-row > .ic { color: var(--muted); flex: none; }
+/* Mais > Sobre: a mesma página dos outros apps da família, no jeito daqui (o cartão do alto, seções com o quadradinho, linhas com divisórias) */
+.about { max-width: 760px; }
+/* No computador, o Sobre na largura toda, como as outras telas */
+@media (min-width: 1000px) { .about { max-width: none; } }
+.about-hero {
+  position: relative; overflow: hidden; margin-top: 22px; padding: 30px 20px 26px; text-align: center;
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: radial-gradient(120% 90% at 50% 0%, var(--tag-soft), transparent 70%), var(--surface);
+}
+.ab-mark {
+  display: inline-grid; place-items: center; width: 58px; height: 58px; border-radius: 16px;
+  background: var(--tag); border: 1px solid var(--tag-edge); color: var(--tag-ink); transform: rotate(-8deg);
+  box-shadow: 0 10px 24px -12px var(--tag-edge);
+}
+.ab-mark .ic { width: 30px; height: 30px; fill: currentColor; stroke-width: 1.2; }
+.ab-name { margin: 16px 0 4px; font: 700 40px/1.02 var(--font-c); letter-spacing: 0; color: var(--ink); }
+.ab-name span, .ab-wm span { color: var(--tag-text); }
+.ab-what { margin: 0; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; }
+@media (max-width: 360px) { .ab-what { font-size: 12px; letter-spacing: 0.08em; } }
+.ab-tag { margin: 14px 0 0; color: var(--ink); font-size: 16px; font-style: italic; }
+.about-why p { margin: 0; color: var(--ink); font-size: 16px; line-height: 1.55; max-width: 64ch; }
+/* Novidades da versão (o cartão do CronologIA): a versão, os itens com o marcador na cor do app e, no fim, a linha que dobra com as versões de antes */
+.nov-v { margin: 0 0 8px; color: var(--muted); font: 500 14px/1.3 var(--font); }
+.nov-l li::marker { color: var(--tag-text); }
+.about-nov > .nov-antes { margin: 12px 0 0; }
+.nov-velhas { padding-top: 8px; }
+.nov-velhas > .nov-l + .nov-v { margin-top: 18px; }
+.about-apps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.ab-row { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 4px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+.ab-row .mb { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ab-row b { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font: 600 21px/1.15 var(--font-c); letter-spacing: 0.005em; }
+.ab-wm { white-space: nowrap; }
+.ab-row .mb > span { color: var(--muted); font-size: 14px; line-height: 1.35; }
+.ab-row > .ic { color: var(--muted); flex: none; }
+.ab-here {
+  align-self: center; padding: 3px 8px; border-radius: 999px; background: var(--tag-soft); color: var(--tag-text);
+  font: 600 13px/1.1 var(--font); font-style: normal; letter-spacing: 0; white-space: nowrap;
+}
+.ab-github { display: flex; width: 100%; height: 48px; margin-top: 30px; font-size: 16px; }
+.ab-github .ic { width: 19px; height: 19px; }
+.panel > h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; font: 700 23px/1.1 var(--font-c); letter-spacing: 0.005em; }
+.panel > p.lead, .sec > p.lead { margin: 0 0 14px; color: var(--muted); max-width: 64ch; }
+/* 1.59.0 (padrão da família): dentro de uma seção, as linhas de opções não têm linha entre elas (o ícone de cada uma marca
+   onde começa); as listas de dados (categorias, backups, versões, novidades) continuam com a linha fina entre as entradas,
+   sem a do fim */
+.opts { list-style: none; margin: 0; padding: 0; }
+.opts > li { display: flex; align-items: center; gap: 16px; padding: 12px 4px; flex-wrap: wrap; }
+.opts.cats, .opts.bk-lista, .opts.versions { border-top: 1px solid var(--line); }
+.opts.cats > li, .opts.bk-lista > li, .opts.versions > li { border-bottom: 1px solid var(--line); }
+.opts.cats > li:last-child, .opts.bk-lista > li:last-child, .opts.versions > li:last-child { border-bottom: 0; }
+.ot-ic { display: inline-grid; place-items: center; flex: none; color: var(--tag-text); }
+.ot-ic .ic { width: 18px; height: 18px; stroke-width: 2; }
+.opts .ot b:has(> .ot-ic) { display: flex; align-items: center; gap: 8px; }
+.opts .ot:has(> b > .ot-ic) > span { display: block; padding-left: 26px; }
+.field > label:has(> .ot-ic), .field > .lbl:has(> .ot-ic) { display: inline-flex; align-items: center; gap: 8px; }
+summary .ot-ic { margin-right: 2px; } /* os recolhidos também: a seta e o ícone antes do nome */
+.opts .ot { flex: 1; min-width: 220px; }
+.opts > li:has(> .oa > .switch) .ot { min-width: 0; } /* a chave fica à direita, mesmo no celular estreito */
+.opts .ot b { display: block; font-weight: 600; }
+.opts .ot > span { color: var(--muted); font-size: 14px; }
+.opts .oa { display: flex; gap: 8px; flex-wrap: wrap; min-width: 0; max-width: 100%; } /* uma lista com um nome comprido (Automático: …) não passa da linha */
+.status { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
+.status i { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); }
+.status.ok i { background: var(--ok); }
+.status.warn i { background: var(--warn); }
+.status.bad i { background: var(--danger); }
+.steps-box { margin-top: 14px; }
+.steps-box > b { display: block; }
+.steps { margin: 10px 0 0; padding-left: 20px; color: var(--ink-2); font-size: 15px; display: grid; gap: 6px; }
+/* Atalho no celular: o caminho com o Copiar ao lado */
+.atalho-f { margin-top: 14px; }
+/* o caminho na largura toda (inteiro também em 320 px), o Copiar embaixo */
+.copy-row { display: grid; gap: 8px; min-width: 0; }
+.copy-row .input { min-width: 0; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+.codepath { font: 500 14px/1.4 var(--font); background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
+
+/* cor do app: amostras em forma de etiqueta, cada uma pintada pelo próprio data-accent */
+.swatches { flex: 1 1 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: -6px -4px 0; min-width: 0; }
+@container card (min-width: 400px) { .swatches { grid-template-columns: repeat(6, minmax(0, 1fr)); } } /* Pela largura do cartão: em duas colunas, a 1000 px, os nomes ficavam cortados */
+.opts + .swatches { margin-top: 10px; } /* abaixo da Cor do dia */
+/* Na janela da categoria, as 12 cores vão até a borda do campo, 4, 6 ou 12 por linha (as linhas sempre cheias), pela largura do campo */
+.field:has(> .swatches.cn-cores) { container-type: inline-size; }
+.swatches.cn-cores { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@container (min-width: 400px) { .swatches.cn-cores { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@container (min-width: 800px) { .swatches.cn-cores { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+.sw { --sw-bg: var(--surface); /* A cor do cartão (sem o fundo em cada uma) */ position: relative; display: grid; justify-items: center; gap: 4px; padding: 8px 2px 7px; border-radius: 10px; background: var(--sw-bg); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sw svg { width: 48px; height: 36px; overflow: visible; }
+.sw .sw-fill { fill: var(--a); fill-rule: evenodd; stroke: var(--sw-edge, var(--a-edge)); stroke-width: 1; }
+.sw .sw-ring, .sw .sw-gap, .sw .sw-check { fill: none; stroke-linejoin: round; stroke-linecap: round; visibility: hidden; }
+.sw .sw-ring { stroke: var(--ink); stroke-width: 7; }
+.sw .sw-gap { stroke: var(--sw-bg); stroke-width: 3.6; }
+.sw .sw-check { stroke: var(--tag-ink); stroke-width: 2.4; }
+.sw span { font-size: 13px; line-height: 1.2; color: var(--muted); white-space: nowrap; }
+.sw input:checked ~ svg .sw-ring, .sw input:checked ~ svg .sw-gap, .sw input:checked ~ svg .sw-check { visibility: visible; }
+.sw input:checked ~ span { color: var(--ink); font-weight: 600; }
+.sw:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 0; }
+
+/* ---------- toasts */
+.toasts { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2000; display: grid; gap: 8px; width: max-content; max-width: calc(100vw - 32px); pointer-events: none; }
+@media (max-width: 999px) { .toasts { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+dialog .toasts { bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 50; }
+/* Numa janela com botões embaixo, o aviso vai para o alto da tela: ele nunca cobre o Salvar */
+dialog:has(> .dlg > .dlg-f:not(:empty)) .toasts { top: calc(16px + env(safe-area-inset-top)); bottom: auto; }
+.toast {
+  pointer-events: auto; display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 10px 10px 10px 16px;
+  background: var(--toast-bg); color: var(--toast-ink); border-radius: 10px; box-shadow: var(--shadow); font-size: 15px;
+  animation: toastin 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.toast.err { box-shadow: inset 3px 0 0 #ff8a80, var(--shadow); }
+.toast .tmsg { flex: 1; }
+.toast button { border: 0; background: none; color: var(--tag); font-weight: 600; padding: 8px 10px; border-radius: 6px; }
+@keyframes toastin { from { transform: translateY(12px); opacity: 0; } }
+
+/* ---------- relatório: o padrão dos relatórios dos apps (cabeçalho com a faixa na cor do app; no fim, a marca da CorrerIA Code) */
+/* 1.139.0 / 1.165.0: chaves no padrão .switch (como Configurações) e o Baixar PDF, do mesmo tamanho */
+/* As chaves e o Baixar PDF num cartão, na largura toda dele, sem o limite de 280 px de cada um */
+/* O cartão do Filtros e, embaixo, o Baixar PDF: a largura toda no celular, 280 px à direita no computador */
+.rep-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin: 14px 0 0; }
+.rep-tools > .alto-lista { margin: 0; }
+.rep-fil { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 10px; padding: 4px 0 11px; }
+.rep-fil[hidden] { display: none; }
+@media (min-width: 1000px) { .rep-tools > .btn { justify-self: end; width: 280px; } }

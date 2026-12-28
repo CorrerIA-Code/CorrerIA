@@ -1,0 +1,7 @@
+/* Quem abre este app: mudar e desfazer. */
+// os logins do Home Assistant que abrem o app; o servidor confere cada pedido (o acesso.py), pelo gravarAcesso do app
+function mudarAcesso(corpo, msg) {
+  const volta = { todos: S.acesso.todos, quem: S.acesso.logins.filter(u => u.pode && !u.admin).map(u => u.id) };
+  const vai = (c, m, desfazer) => gravarAcesso(c).then(r => { S.acesso = r; render(); toast(m, desfazer); }, e => { render(); toast(e.message); });
+  return vai(corpo, msg, { rotulo: 'Desfazer', fazer: () => vai(volta, 'Desfeito') });
+}

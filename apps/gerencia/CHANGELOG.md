@@ -1,0 +1,116 @@
+# Mudanças
+
+## 1.230.0
+
+- **Chaves e contas da casa**: só quem administra troca, conecta ou apaga. As outras pessoas continuam vendo o que está ligado e usando.
+- **Segurança**: os programas que vêm junto do app foram atualizados, com as correções mais novas.
+
+## 1.229.6
+
+- **O manual e a página do GerencIA no GitHub** agora dizem como usar com o Home Assistant e sem ele, no site da casa.
+- **Conversa**: a IA não diz mais que o app fica dentro do Home Assistant, porque ele também funciona sem.
+
+## 1.229.5
+
+- **A atualização pelo Home Assistant** volta a funcionar. O endereço dos apps na internet mudou, e a versão nova já baixa do endereço certo.
+- **PDF que chega por e-mail ou pela tela**: um arquivo feito de propósito para travar o app é recusado logo. O texto das faturas com acento e parênteses também sai mais certo quando a IA não lê o PDF.
+
+## 1.229.4
+
+- **Selecionar um texto numa janela** e soltar o dedo ou o mouse fora dela não fecha mais a janela, nos navegadores mais antigos.
+
+## 1.229.3
+
+- **Compras do cartão**: a compra sai com o nome de quem comprou também quando o celular da pessoa não recebe os avisos dos apps.
+
+## 1.229.2
+
+- **Compras do cartão no site próprio, sem o Home Assistant**: o aviso do banco chega pelo aplicativo CorrerIA do Android. O cartão aparece em **Mais › Configurações › Integrações** e diz como ligar.
+
+## 1.229.1
+
+- **No site próprio, quem não recebe os avisos** lê como ligar: em **A sua conta**, no próprio aparelho.
+- **Sem permissão para a câmera**, o site diz para liberar no navegador.
+- **No site próprio**, os avisos de falta de conexão, de microfone bloqueado e de disco cheio, e a aba Dados, falam do site e do computador dele.
+- **Depois de usar uma versão antiga do app**, uma casa vazia não toma mais o lugar da sua, mesmo que ela tenha poucos itens.
+
+## 1.229.0
+
+- **Faturas por e-mail no site próprio**, sem o Home Assistant: o app abre a sua caixa de entrada a cada 5 minutos e traz as faturas em PDF para você conferir no **Agora**.
+- Para ligar: em **Configurações › Integrações › Faturas por e-mail**, escreva o e-mail e a senha de app. No Gmail, a senha de app se cria na sua Conta Google.
+- O app só lê: nenhum e-mail é apagado, movido ou marcado como lido. A senha fica só no app e não aparece mais na tela.
+- O Outlook e o Hotmail não aceitam senha de app. Encaminhe as faturas de lá para outro e-mail, como um Gmail.
+
+## 1.228.0
+
+- **Os dados agora ficam num banco de dados** (SQLite). Na primeira vez que o app abre, ele passa tudo sozinho, confere e guarda os arquivos de antes. Se algo não bater, ele continua com os arquivos de antes e avisa na aba **Dados**.
+- **Baixar banco**, em **Configurações › Dados › Exportar**: uma cópia para consultar num programa de banco de dados, com os lançamentos, os fixos, os investimentos e o patrimônio de cada dia. As chaves e as senhas dos PDFs não vão junto. Só para quem administra.
+- **Para voltar a uma versão anterior do app**: antes, toque em **Baixar ZIP**. Depois, na versão antiga, use o **Importar** com esse arquivo.
+
+## 1.227.0
+
+- **ChatGPT pelo CorrerIA**: escolha o ChatGPT em **Configurações › Integrações** para conversar, ler fotos e PDFs, pesquisar na internet e passar a fala para texto. A chave da OpenAI fica só no CorrerIA, com **Dividir com os outros apps** ligada lá.
+- **Custo por IA** nos Gráficos: a parte de cada uma no custo do mês, agora com o ChatGPT.
+
+## 1.226.0
+
+- **O site sem o Home Assistant**: as Configurações mostram só o que funciona nele, com os passos para ligar a IA e a fala. As **Faturas por e-mail**, as **Compras do cartão** e a **Conta de luz pelo consumo** somem quando não há de onde ler.
+- **Quem acabou de ser cadastrado** abre o app na hora.
+
+## 1.225.1
+
+- **Listas muito compridas**: a tela só confere os botões que estão perto do que você vê, e uma lista com milhares de linhas não trava mais.
+
+## 1.225.0
+
+- **Lista de apps no site próprio**: quem abre a casa pelo site do CorrerIA troca de app no pé da barra lateral ou, no celular, tocando no nome do app no alto da
+  tela. Dentro do Home Assistant, nada muda.
+
+## 1.224.0
+
+- **«Como faço para…?»**: na **Conversa**, pergunte do seu jeito, como «como faço para dividir um gasto?». A resposta vem curta, tirada do manual do GerencIA, com o botão **Abrir**, que leva à tela certa e mostra o lugar.
+- Se a função está desligada, a resposta diz onde se liga. Se o manual não fala disso, ela diz que não achou.
+- Precisa do **Usar IA** ligado. Vale também na Conversa do CorrerIA 1.190.0.
+
+## 1.223.0
+
+- **A nota do mercado já separada**: com o InventarIA 1.240.0, a compra chega dividida em **Mercado**, **Pets**, **Casa** e nas outras categorias, um lançamento para cada uma.
+- Cada parte diz de quanto é a compra. Mudar o dia, a conta ou o pagamento de uma muda as outras.
+- O extrato, a fatura e o aviso do banco comparam com a compra inteira: ela não entra de novo.
+- Ao apagar uma parte, escolha só ela ou a compra inteira.
+- Para ligar: no InventarIA, em **Mais › Configurações › Integrações › GerencIA › Separar por categoria**.
+
+## 1.222.0
+
+- **Quem abre este app**: em **Mais › Configurações › Opções**, quem administra o Home Assistant escolhe quem da casa abre o GerencIA: **Todos da casa** ou **Só alguns**.
+- Quem não pode abrir vê só um aviso, sem nenhum dado. Quem administra sempre abre.
+- Nada muda até você escolher: o GerencIA continua só para quem administra.
+- Quando você libera alguém, o nome GerencIA aparece no menu do Home Assistant da casa toda.
+- O Procurar do CorrerIA 1.187.0 abre um lançamento direto aqui.
+- No computador, os nomes em **Quem recebe** ocupam a linha toda também com três pessoas.
+
+## 1.221.0
+
+- **Voltar um fixo encerrado**: no CorrerIA, peça «volte o seguro que encerrei». O fixo vale todo mês de novo, com o valor de antes.
+- O InventarIA 1.236.0 usa: quem vende um item escolhe quais fixos dele parar, e o **Desfazer** traz os fixos de volta.
+
+## 1.220.0
+
+- **Reembolsos**: ligue em **Mais › Configurações › Opções › Fluxo de caixa**. Na despesa, ligue **Vou pedir de volta** e diga quem devolve: o plano de saúde, a empresa, uma pessoa ou **Outro**.
+- **Mais › Reembolsos** mostra o que falta pedir, há quantos dias você pediu e quanto falta cair. Em cada um, toque em **Já pedi**, **O dinheiro caiu** ou **Não vai voltar**.
+- Quando o dinheiro cai, você escolhe qual entrada é o reembolso ou lança uma na hora. O valor pode ser diferente do gasto.
+- O **Agora** avisa quando você não pediu em 7 dias e quando passa do prazo: 30 dias no plano de saúde e, nos outros, o que você escolher.
+- No CorrerIA, pergunte «o que falta cair de reembolso?».
+
+## 1.219.0
+
+- **Financiamentos**: ligue em **Mais › Configurações › Opções › Investimentos**. Em **Mais › Financiamentos**, cadastre a casa, o carro ou o empréstimo com o valor, os juros e as parcelas do contrato, e veja quanto falta para quitar hoje.
+- **Antecipar quanto?**: escolha R$ 1.000, R$ 5.000, R$ 10.000, quitar ou **Outro**. O app diz quantas parcelas saem ou quanto a parcela cai, os juros que você economiza e o que o dinheiro renderia investido.
+- Pagou antes? **Já antecipei** anota. **Acertar pelo banco** põe o número que o banco mostra, e a conta segue daí.
+- O **Patrimônio** desconta o que falta dos financiamentos, também nos Gráficos e no Relatório.
+- No CorrerIA, pergunte «vale a pena antecipar 5 mil do carro?».
+
+## 1.218.0
+
+- **Garantia a mais**: num benefício **Garantia estendida** de um cartão de crédito, diga até quanto tempo o cartão soma à garantia do fabricante: 6 meses, 1 ano, 2 anos ou **Outro**.
+- O InventarIA 1.235.0 usa: no item comprado com esse cartão, a ficha mostra a garantia com a do cartão e lembra de emitir o bilhete.

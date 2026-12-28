@@ -1,0 +1,55 @@
+## Lojas
+
+Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **Online**. Cada loja mostra o horário, o endereço, os links, de onde vem o preço (**Como foi testado**) e as **Ações**. **Só sem fonte de preço**, no Filtros, mostra as que faltam.
+
+- **Testar agora** testa de novo só aquela loja. Quando o site barra programas, o app não força a entrada: o preço vem da busca da IA.
+- **Sem resposta desde** aparece quando a loja não respondeu em duas buscas seguidas. Os preços de antes continuam, com o dia.
+- **Inativas**: desmarque a que não quer acompanhar. Ela sai das ofertas e do roteiro, e dá para marcar de novo.
+- **Loja que não apareceu**: no fim da lista, escreva o nome, o tipo e, se quiser, o CEP, o endereço e o site. Sem endereço, ela fica em Online.
+- **Lojas sozinho**, em **Configurações › Opções › Lojas**: **Encontrar lojas a cada** (Nunca, de início, 7, 15, 30 dias ou **Outro**, até 365) e **Procurar os benefícios a cada** (Nunca, 30, 60, 90 dias ou **Outro**; até 20 lojas por dia), cada um com **Avisar no celular**.
+
+### Clubes e cupons
+
+- **Sou do clube**: marque nas lojas em que você é cadastrado. O preço de clube passa a valer na lista, no roteiro e nas ofertas. Nas online, marca a assinatura com frete grátis (Prime, Meli+, Clube iFood). Clube só de pontos não muda o preço. O preço de clube chega pela IA.
+- **Benefícios** (com a IA): o que o clube dá, quanto custa e como entrar, com a fonte. **Benefícios de todas** procura em todas, menos as vistas nos últimos 60 dias.
+- **Desconto**, nas Ações: o que vale sempre naquela loja, como o do cartão ou um cashback, de 0,5% a 50%. Nas online, vale no produto, não no frete.
+- **Cupons do app**: tire ou escolha prints da carteira de cupons da loja e toque em **Digitalizar com IA**. Eles aparecem nas Ofertas como **Seu cupom**. O EconomIA não entra na sua conta das lojas.
+
+### Mercadinhos e encartes
+
+Muitos mercados do bairro publicam as ofertas como imagem. O app acha o encarte no site, e a IA de fotos lê, até 2 lojas por busca.
+
+- Loja **Sem preços**: toque em **Adicionar site** e cole o endereço da página do encarte, como `mercado-exemplo.com.br/ofertas`. Ele passa a ser lido sempre.
+- Mercado sem site: nas Ofertas, em **Encarte ou print de preços**, escolha até 8 fotos, diga de qual loja é e toque em **Ler com IA**. Os preços valem até a próxima busca.
+- **Folhetos**: as lojas sem preço no site têm o folheto da semana procurado sozinho no Kimbino, no Portafolhetos, no Seus Folhetos e no Catálogos Ofertas, até 3 lojas novas por busca. A IA lê cada um uma vez, e as ofertas valem até ele vencer. Desligue em Mais › Configurações › Opções.
+
+### Compras online
+
+A aba **Online** compara iFood, Rappi, Mercado Livre, Amazon e os outros que você marcar. Ela aparece com **Online** marcado em **Mais › Configurações › Casa**. Vale o preço **mais o frete** para o seu CEP; quando ele só aparece no carrinho, vem «+ frete».
+
+- **iFood e Rappi** trazem os preços das lojas do bairro no app, que podem ser maiores que no balcão.
+- Cada item diz se **compensa pedir** ou **comprar na loja**. Se o pedido chegaria depois de acabar, o app sugere a loja.
+- Só entram lojas oficiais ou vendedores bem avaliados. Importados ficam marcados, e remédio de receita fica só nas farmácias.
+- **De quando é o preço**: o de outro dia diz «visto em 21/12». O da busca na web vem marcado, para você conferir no link.
+- **Mercados da região que entregam**, no alto da aba: os de fora do raio que entregam no seu CEP, até 10, 15 (de início), 20, 30, 50 km ou **Outro**. Cada um diz **Entrega no seu CEP**, **Não sei se entrega** ou **Não entrega**. **Entrega aqui** confirma à mão.
+
+### Site novo e Reclame Aqui
+
+Loja falsa costuma ter site novo. O app vê desde quando existe o site de cada loja da internet, no registro público (Registro.br e Verisign). Só o endereço da loja vai para lá.
+
+- Com **menos de 6 meses**, a oferta ganha a etiqueta **Site novo**, em vermelho, e não conta como o menor preço.
+- No **Comparar preço**, toque numa loja da internet: a janela mostra o preço, a idade do site e, com a chave do SerpApi, **a loja no Reclame Aqui**: a nota, a reputação, as reclamações e **Ver reclamações**. Na dúvida, o app diz que não achou.
+- Quando não dá para saber (o Google Shopping sem o site, uma loja dentro de uma plataforma, outro final de endereço), a janela diz. Um site antigo não é garantia.
+
+### Primeiro o que não gasta IA
+
+A busca só chama a IA para o que faltar. A ordem:
+
+1. As lojas perto de casa, pelo OpenStreetMap e, com a chave, pelo Google. Uma vez por semana.
+2. O site das lojas que vieram sem ele, pelo Brave Search ou pela IA. Uma vez por mês.
+3. O preço no site da loja, na busca dela, nas páginas de produto ou na página de ofertas.
+4. A Amazon, o Google Shopping, o Mercado Livre, a Shopee e o AliExpress, com as chaves.
+5. O folheto da semana e o Instagram.
+6. A IA: as ofertas, os cupons, os marketplaces e o que ainda falta.
+
+O app respeita o robots.txt de cada site e não dribla bloqueio. Um endereço que leva à rede da casa não abre.

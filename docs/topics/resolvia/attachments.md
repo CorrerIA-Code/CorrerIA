@@ -1,0 +1,16 @@
+## Anexos
+
+As fotos e os PDFs de uma tarefa: um boleto, uma guia, um orçamento, um manual, uma nota fiscal. São até 6 por item, de 15 MB cada. No Novo item, ficam em **Mais detalhes**; no Editar item, logo abaixo do Item. **Tirar foto** abre a câmera, e **Escolher arquivo** pega uma foto ou um PDF. A foto diminui antes de ir; o PDF vai como está. Na lista, a tarefa mostra quantos tem. Cada anexo mostra o nome, o tipo, o tamanho e a data, com:
+
+- **Baixar**: o arquivo com o nome que tinha.
+- **Apagar**: pergunta antes. Um anexo já salvo sai do item na hora.
+- **Ler com a IA** (com **Usar IA** ligado): a IA sugere o **Item** e o **Prazo**, como o vencimento de um boleto. Cada sugestão tem o seu **Usar**, e nada muda sem ele e sem o Salvar. Número de série, IMEI, telefone, CPF, cartão, conta de banco e linha digitável ficam de fora.
+- **Mandar ao Gemini Notebook** (com o CorrerIA ligado aqui e conectado ao Gemini Notebook lá): uma cópia vai para o notebook. Embaixo do nome aparece como foi: **Na fila do CorrerIA**, **Enviado ao Gemini Notebook em 13/12** ou o erro.
+
+O que mais saber:
+
+- Os anexos acompanham a tarefa ao renomear ou mover. Vão no .zip do Exportar e do backup e voltam no Importar e no Restaurar.
+- Os de um item apagado, e o que sobrou de uma janela fechada sem salvar, saem depois de 30 dias. Assim, o **Desfazer** devolve o item com os anexos.
+- Só as tarefas têm anexos: as listas e o histórico, não.
+- O app confere o que o arquivo é pelo conteúdo, não pelo nome: vale PDF, JPG ou PNG.
+- Pelo CorrerIA, uma foto mandada com um pedido, como «põe na tarefa do piso» ou «cadastra a tarefa trocar a lâmpada», fica guardada na tarefa, até 6. Ele vê só os nomes dos anexos, nunca o conteúdo.

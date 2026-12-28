@@ -1,0 +1,170 @@
+/* As janelas. */
+/* O título da janela com o ícone, como o das seções */
+.dlg-h h2:has(> .dlg-ic) { display: flex; align-items: center; gap: 10px; overflow: visible; }
+.dlg-ic { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--tag-soft); color: var(--tag-text); }
+.dlg-ic .ic { width: 18px; height: 18px; stroke-width: 1.9; }
+.dlg-tt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dlg-b { padding: 20px; overflow-y: auto; flex: 1; min-height: 0; overscroll-behavior: contain; }
+/* Em toda janela, os botões do pé dividem a largura por igual, com o ícone e o nome: um só ocupa a janela, dois ficam meio a meio (as confirmações,
+   o Adicionar e abrir outro com o Adicionar) e três em três colunas (a ficha). O que só tem o ícone fica à esquerda, com 58 px: a lixeira e o Falar
+   de novo. Sem Cancelar onde o X e o Voltar já fecham */
+.dlg-f {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; align-items: center; flex: none;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--surface); box-shadow: inset 0 1px 0 transparent;
+}
+.dlg-f:empty { display: none; }
+/* O pé fica no fim da janela e só o miolo rola. Do último campo aos botões, 18 px (6 do miolo e 12 do pé); a linha em cima do pé, só enquanto há
+   mais para baixo (onde o navegador sabe contar a rolagem do miolo) */
+.dlg-b:has(~ .dlg-f:not(:empty)) { padding-bottom: 6px; }
+.dlg-b > [data-slot]:last-child > :is(.par, .wbusy):last-child { margin-bottom: 0; padding-bottom: 0; } /* o último de uma pesquisa da IA, sem sobra embaixo */
+@supports ((timeline-scope: --a) and (animation-timeline: --a)) {
+  .dlg { timeline-scope: --dlg-rola; }
+  .dlg > .dlg-b { scroll-timeline: --dlg-rola block; }
+  .dlg > .dlg-f { animation: pe-linha linear both; animation-timeline: --dlg-rola; }
+  @keyframes pe-linha { 0%, 97% { box-shadow: inset 0 1px 0 var(--line); } 100% { box-shadow: inset 0 1px 0 transparent; } }
+}
+/* numa tela baixa (o teclado aberto, o celular deitado), o pé rola com o resto e deixa o lugar para o que se escreve; o título
+   fica */
+@media (max-height: 420px) {
+  .dlg:has(> .dlg-f:not(:empty)) { display: block; overflow-y: auto; overscroll-behavior: contain; }
+  .dlg:has(> .dlg-f:not(:empty)) > .dlg-b { overflow: visible; }
+  .dlg:has(> .dlg-f:not(:empty)) > .dlg-h { position: sticky; top: 0; z-index: 5; background: var(--surface); }
+}
+.dlg-f > .btn { min-width: 0; justify-content: center; }
+.dlg-f:has(> .so-ic) { grid-template-columns: 58px; }
+.dlg-f > .btn.so-ic { padding: 0; }
+@media (max-width: 480px) { .dlg-f > .btn { padding-inline: 8px; } } /* Na largura dos campos (20 px dos lados), sem a linha que separava */
+/* as pesquisas da IA, com o Apagar: no celular, o Buscar de novo e o Apagar lado a lado, e o terceiro embaixo, na largura toda */
+@media (max-width: 599.98px) {
+  .dlg-f.news-f:has(> [data-apagar]:not([hidden])) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dlg-f.news-f:has(> [data-apagar]:not([hidden])) > :is([data-item], [data-fora]) { grid-column: 1 / -1; }
+}
+
+/* gaveta à direita (detalhe do item) */
+dialog.sheet { width: min(560px, 100vw); height: 100vh; height: 100dvh; margin: 0 0 0 auto; border-left: 1px solid var(--line); }
+dialog.sheet[open] { animation: slidein 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes slidein { from { transform: translateX(36px); opacity: 0; } }
+/* janela central (formulários) */
+dialog.modal { width: min(660px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); margin: auto; border-radius: var(--r-lg); box-shadow: var(--shadow); }
+dialog.modal.wide { width: min(980px, calc(100vw - 32px)); }
+dialog.modal.narrow { width: min(460px, calc(100vw - 32px)); }
+/* A janela Novo item do ResolvIA num quadro (a Nova tarefa da ficha); o «Abrindo…» até ela dizer pronto */
+/* A altura é a do que há dentro (o janelaDoApp mede), até a da tela */
+dialog.modal.rv-quadro { width: min(560px, calc(100vw - 32px)); height: min(860px, calc(100dvh - 48px)); max-height: calc(100dvh - 48px); padding: 0; overflow: hidden; background: var(--surface); }
+dialog.modal.rv-quadro > iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; opacity: 0; }
+dialog.modal.rv-quadro.pronto > iframe { opacity: 1; }
+dialog.modal.rv-quadro > .rv-espera { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted); }
+dialog.modal.rv-quadro.pronto > .rv-espera { display: none; }
+dialog.modal[open] { animation: pop 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* No computador, a janela de adicionar ou de editar (o .larga do openDialog) até 1280 px, sem passar da tela ao lado da barra lateral */
+@media (min-width: 1000px) {
+  dialog.modal.larga { width: min(1280px, calc(100vw - var(--side-w) - 48px)); }
+  /* A janela do ResolvIA e do MemorIA com a largura das outras janelas de adicionar (Janelas largas) */
+  dialog.modal.rv-quadro { width: min(1280px, calc(100vw - var(--side-w) - 48px)); }
+}
+/* O Falar (o .falar do openCatalog), passo da janela larga de catalogar, até 440 px, no meio; no celular, como antes (a regra de baixo) */
+dialog.modal.falar { width: min(440px, calc(100vw - 32px)); }
+@keyframes pop { from { transform: translateY(10px) scale(0.985); opacity: 0; } }
+@media (max-width: 699px) {
+  dialog.sheet { width: 100vw; border-left: 0; }
+  dialog.sheet[open] { animation: slideup 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  dialog.modal, dialog.modal.wide, dialog.modal.narrow, dialog.modal.chat { width: 100vw; max-height: 94dvh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+  dialog.modal.rv-quadro { width: 100vw; height: 94dvh; max-height: 94dvh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+  dialog.modal[open] { animation: slideup 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+@keyframes slideup { from { transform: translateY(40px); opacity: 0; } }
+
+/* detalhe do item */
+.gal { position: relative; background: var(--surface-2); border-radius: var(--r-foto); overflow: hidden; }
+.gal-main { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.gal-main img { width: 100%; max-height: 52vh; aspect-ratio: 4 / 3; object-fit: contain; background: var(--surface-2); }
+.gal-none { display: grid; place-items: center; align-content: center; gap: 8px; aspect-ratio: 16 / 9; color: var(--muted); text-align: center; padding: 20px; }
+.gal-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.gal-src { display: flex; align-items: center; gap: 6px; margin: 8px 2px 0; color: var(--muted); font-size: 13px; }
+.gal-src a { color: var(--ink-2); }
+.gal-thumbs { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; padding-bottom: 4px; }
+.gal-thumbs button { flex: none; width: 64px; height: 48px; padding: 0; border: 2px solid transparent; border-radius: 6px; overflow: hidden; background: var(--line); }
+.gal-thumbs button[aria-current="true"] { border-color: var(--ink); }
+.gal-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+/* Identificar com IA dentro da ficha do item (abaixo da foto) e janela de identificação */
+.gal-id { margin-top: 10px; }
+.gal-id .btn { width: 100%; justify-content: center; }
+.field:has(> .id-refino) { margin-bottom: 18px; }
+.id-refino { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.id-refino .btn { white-space: nowrap; }
+@media (max-width: 480px) { .id-refino { grid-template-columns: minmax(0, 1fr); } }
+.id-resumo { padding: 14px 16px; margin-bottom: 16px; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--line); font-size: 15px; line-height: 1.55; color: var(--ink); }
+.id-resumo p { margin: 0 0 10px; }
+.id-resumo p:last-child { margin-bottom: 0; }
+.id-opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); cursor: pointer; }
+.id-opt > span:first-child { display: grid; gap: 2px; min-width: 0; }
+.id-opt b { font-size: 15px; font-weight: 600; color: var(--ink); }
+.id-opt small { font-size: 13px; color: var(--muted); }
+.ihead { margin-top: 18px; display: grid; gap: 8px; }
+.ihead .tagline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ihead h1 { margin: 0; font: 600 26px/1.2 var(--font); letter-spacing: -0.005em; }
+.ival { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+.ival .big { font: 700 40px/1 var(--font-c); }
+.ival .unit { color: var(--muted); font-size: 15px; }
+.idet { margin: 16px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.inote { margin: 14px 0 0; padding: 10px 12px; border-radius: var(--r); background: var(--tag-soft); color: var(--ink); font-size: 15px; display: flex; gap: 10px; }
+.props { margin: 22px 0 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); border-top: 1px solid var(--line); }
+.props dt, .props dd { padding: 11px 0; border-bottom: 1px solid var(--line); margin: 0; }
+.props dt { color: var(--muted); font-size: 14px; padding-right: 20px; }
+.props dd { font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+/* Os rótulos da ficha (Cômodo, Categoria, Quantidade, Origem) sem a linha entre eles; a linha fica em cima e embaixo do bloco, entre um assunto e
+   outro */
+.props { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.props dt, .props dd { padding: 6px 0; border-bottom: 0; }
+/* 1.211.0 (o print: «Quantidade» colada no valor): a regra de cima zerava o espaço depois do rótulo mais comprido */
+.props dt { padding-right: 20px; }
+.props dd a { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.props dd a:hover .rnm { text-decoration: underline; }
+.props dd .by { color: var(--muted); font-weight: 400; }
+
+/* editor */
+.form { display: grid; gap: 18px; }
+/* O parágrafo solto num formulário fica só com o vão da grade (18 px) */
+.form > p { margin: 0; }
+.form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form .row3 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (min-width: 560px) { .form .row3 { grid-template-columns: 110px 1fr; } }
+
+@media (max-width: 480px) { .form .row2 { grid-template-columns: 1fr; } }
+/* No Editar cômodo, o Nome, o Código e o Escolher fotos numa linha; o botão embaixo, rente aos campos */
+.form .row2.re-linha { grid-template-columns: minmax(0, 1fr) 120px auto; align-items: end; }
+.re-fotos { display: flex; gap: 8px; }
+.re-fotos > .btn { white-space: nowrap; }
+/* no celular, o Nome na linha toda e o Código com os botões das fotos ao lado */
+@media (max-width: 480px) { .form .row2.re-linha { grid-template-columns: 96px minmax(0, 1fr); } .form .row2.re-linha > .field:first-child { grid-column: 1 / -1; } .re-fotos { min-width: 0; } .re-fotos > .btn { flex: 1 1 0; min-width: 0; white-space: normal; } }
+.phs { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.phs .ph { position: relative; aspect-ratio: 1; border-radius: var(--r-foto); overflow: hidden; background: var(--line); }
+.phs .ph img { width: 100%; height: 100%; object-fit: cover; }
+.phs .ph .x { position: absolute; top: 5px; right: 5px; width: 28px; height: 28px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(18, 21, 24, 0.72); color: #fff; }
+.phs .ph .x .ic { width: 16px; height: 16px; stroke-width: 2.2; }
+.phs .ph .cover { position: absolute; left: 5px; bottom: 5px; padding: 3px 7px; border-radius: 5px; background: var(--tag); color: var(--tag-ink); font: 600 12px/1 var(--font); border: 0; }
+.phs .ph .mkcover { position: absolute; left: 5px; bottom: 5px; padding: 3px 7px; border-radius: 5px; background: rgba(18, 21, 24, 0.72); color: #fff; font: 500 12px/1 var(--font); border: 0; opacity: 0; transition: opacity 0.15s; }
+.phs .ph:hover .mkcover, .phs .ph:focus-within .mkcover { opacity: 1; }
+@media (pointer: coarse) { .phs .ph .mkcover { opacity: 1; } }
+.phs .ph.loading { display: grid; place-items: center; color: var(--muted); }
+.phs .ph .web { position: absolute; left: 5px; top: 5px; padding: 3px 7px; border-radius: 5px; background: rgba(18, 21, 24, 0.72); color: #fff; font: 600 12px/1 var(--font); }
+
+/* buscar foto na internet */
+.wq { display: flex; gap: 8px; }
+.wq .input { flex: 1; }
+/* A lupa dentro, à esquerda, e «Procurar» no campo */
+.wq-campo { position: relative; flex: 1; min-width: 0; display: flex; }
+.wq-campo > .ic { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.wq-campo > .input { width: 100%; padding-left: 42px; }
+/* O Catalogar itens com IA do alto na cor do app, como o Conversar e o Falar (o fundo clarinho, o texto na cor) */
+.top-actions .btn.tema { background: var(--tag-soft); border-color: transparent; color: var(--tag-text); font-weight: 600; }
+.wbusy { display: flex; align-items: center; gap: 14px; padding: 26px 4px 14px; color: var(--muted); }
+.wbusy p { margin: 0; display: grid; gap: 2px; font-size: 14px; }
+.wbusy b { color: var(--ink); font-size: 16px; font-weight: 600; }
+.wsum { margin: 16px 0 10px; color: var(--muted); font-size: 14px; }
+.wgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.wimg { display: grid; gap: 6px; padding: 6px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--muted); font-size: 13px; text-align: center; }
+.wimg img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 5px; }
+.wimg span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wimg[aria-checked="true"] { border-color: var(--tag-edge); box-shadow: 0 0 0 3px var(--tag); color: var(--ink); font-weight: 600; }
+.wtip { font-size: 13px; margin: 12px 0 0; }

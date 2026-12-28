@@ -1,0 +1,84 @@
+/* A Tela cheia. */
+/* Fechado, todo cartão com título tem a mesma altura nos 8 apps, 78 px por dentro, com o título no meio */
+.card.fechada { padding-top: 0 !important; padding-bottom: 0 !important; }
+.card.fechada > .rot { box-sizing: border-box; min-height: 78px; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 8px !important; padding-bottom: 8px !important; }
+.rot[data-dobra]:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; border-radius: 12px; }
+.sub-box .mudancas { margin-top: 14px; }
+.msgs + .dados-acoes { margin-top: 10px; }
+#mcps .zips + .dados-acoes, #alexa-alarmes .zips + .dados-acoes, #chegada-aviso .zips + .dados-acoes { margin-top: 18px; }  
+
+/* Sensores no Home Assistant (como no ResolvIA): uma chave, Criar sensores, e cada sensor numa linha no quadro embaixo */
+.sub-box.sensor-list { padding: 4px 14px; display: grid; }
+.sensor-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+
+/* ---------- Tela cheia (telas de 1100 px ou mais): o painel da CronologIA à esquerda e a Conversa à direita */
+body.cheia { --cw: clamp(400px, 28vw, 520px); }
+#painel { position: fixed; top: 0; left: 0; width: calc(100% - var(--cw)); height: 100%; border: 0; border-right: 1px solid var(--line); background: var(--bg); z-index: 1; display: block; }
+body.cheia #app { max-width: none; width: var(--cw); margin: 0 0 0 auto; }
+body.cheia .cab h1 { font-size: 34px; }
+body.cheia .ch-pe { left: auto; width: var(--cw); }
+body.cheia .ch-pe > * { max-width: none; }
+body.cheia #toast { left: auto; right: calc(var(--cw) / 2); transform: translate(50%, 20px); max-width: calc(var(--cw) - 32px); }
+body.cheia #toast.on { transform: translate(50%, 0); }
+.bt-icone.on { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+/* A Conversa recolhida (o padrão da Tela cheia): uma faixa fina à direita, com o botão de abrir */
+body.cheia.recolhida { --cw: 76px; }
+body.cheia.recolhida #app { padding: 0; }
+.trilho { position: fixed; top: 0; right: 0; bottom: 0; width: var(--cw); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 18px 0 calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--card); border-left: 1px solid var(--line); }
+.tr-bt { position: relative; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: var(--text-2); background: var(--card-2); border: 1px solid var(--line); }
+.tr-bt.pri { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.tr-bt:active { transform: scale(.95); }
+.tr-nome { writing-mode: vertical-rl; transform: rotate(180deg); font: 600 15px/1 var(--font-d); color: var(--muted); }
+.tr-esp { flex: 1; }
+body.cheia.recolhida #toast { left: calc((100% - var(--cw)) / 2); right: auto; transform: translate(-50%, 20px); }
+body.cheia.recolhida #toast.on { transform: translate(-50%, 0); }
+/* Com a CronologIA 1.97.0 ou mais nova, os botões ficam no alto do painel (sem a faixa): o painel com a tela toda, e a Conversa aberta no lugar da
+   folha (o painel diz onde: --lx, --ly, --lw, --lh; sem isso, à direita) */
+body.cheia.cab-painel { --cw: 0px; }
+body.cheia.cab-painel #painel { width: 100%; border-right: 0; }
+/* O painel que não abriu (o CronologIA fechado): a frase e o Sair no meio, ao lado da Conversa ou do YouTube abertos */
+#sem-painel { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; background: var(--bg); }
+body.cheia:not(.recolhida) #sem-painel, body.cheia.yt-on #sem-painel { right: 556px; }
+body.cheia.cab-painel.recolhida #app { display: none; }
+body.cheia.cab-painel:not(.recolhida) #app {
+  position: fixed; z-index: 3; margin: 0;
+  left: var(--lx, calc(100% - 556px)); top: var(--ly, 20px); width: var(--lw, 536px); height: var(--lh, calc(100% - 40px));
+  padding: 12px 16px 0; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: 0 12px 34px rgba(0, 0, 0, .2);
+}
+body.cheia.cab-painel.espera-lugar #app { visibility: hidden; }
+body.cheia.cab-painel[data-tela="conversa"]:not(.recolhida) #app { display: flex; flex-direction: column; overflow: hidden; }
+body.cheia.cab-painel[data-tela="conversa"] .cab, body.cheia.cab-painel[data-tela="conversa"] #app > :not(.ch-lista):not(.ch-pe) { flex: none; }
+body.cheia.cab-painel #ch-lista { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 2px 14px; }
+body.cheia.cab-painel .ch-pe { position: static; width: auto; flex: none; margin: 0 -16px; padding: 10px 16px 14px; background: transparent; border-radius: 0 0 var(--r-card) var(--r-card); }
+body.cheia.cab-painel .cab { flex-direction: row; align-items: center; gap: 10px; }
+body.cheia.cab-painel .cab-l { flex: 1; min-width: 0; }
+body.cheia.cab-painel .cab h1 { font-size: 28px; margin-top: 2px; }
+/* Na folha estreita, o título embaixo dos botões, como no celular (a 1.120 px, o primeiro botão cobria o fim dele) */
+body.cheia.cab-painel .cab { container-type: inline-size; }
+@container (max-width: 400px) {
+  body.cheia.cab-painel .cab:has(.bt-icone:nth-child(4)) .eyebrow { box-sizing: border-box; height: 40px; max-height: none; padding-top: 8px; }
+  body.cheia.cab-painel .cab:has(.bt-icone:nth-child(4)) .cab-bts { align-self: flex-start; }
+}
+body.cheia.cab-painel #toast { left: calc(var(--lx, 50%) + var(--lw, 0px) / 2); right: auto; transform: translate(-50%, 20px); max-width: calc(var(--lw, 400px) - 32px); }
+body.cheia.cab-painel #toast.on { transform: translate(-50%, 0); }
+/* aberta: os botões numa linha em cima, o título embaixo (a coluna é estreita) */
+body.cheia .cab { flex-direction: column-reverse; align-items: stretch; gap: 6px; }
+body.cheia .cab-bts { justify-content: flex-end; gap: 6px; }
+body.cheia .bt-icone { width: 40px; height: 40px; }
+/* Barras de rolagem finas e arredondadas, sem as setas (como nos outros apps). A mesma regra de todos os apps: só no computador (o mouse; no
+   celular, a do aparelho), a barra na cor do texto bem clara (currentColor), sem mudar ao passar o mouse. Nada de scrollbar-width fora do @supports:
+   no Chrome, ele passa por cima destas e as setas voltam. O que rola sem barra de propósito (as abas) continua sem ela. */
+@media (hover: hover) and (pointer: fine) {
+  @supports not selector(::-webkit-scrollbar) {
+  }
+}
+/* Configurações › Opções › Tela cheia: o tempo para a Conversa recolher sozinha (quatro botões iguais, lado a lado) */
+.chips-tempo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+/* O botão de escolha da família: 500 14px, borda 1.5px; marcado, 600 */
+.chips-tempo .chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px; padding: 6px; border-radius: 12px; border-width: 1.5px; font: 500 14px/1.2 var(--font); color: var(--text-2); white-space: nowrap; }
+.chips-tempo .chip.on { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }
+.chips-tempo .chip.on > .ic-s { color: inherit; }
+/* Em duas colunas, a última sozinha ocupa a linha toda */
+.chips-tempo:not(.sc-linha, .tres, .quatro, .sete) > .chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.dica { display: block; margin-top: 8px; font-size: 13.5px; color: var(--muted); }
