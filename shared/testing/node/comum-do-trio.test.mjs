@@ -85,6 +85,14 @@ describe("a cor em botões com o nome", () => {
   });
 });
 
+describe("a entrada da tela", () => {
+  it("carrega o componente do app: sem ele, a página abre vazia", () => {
+    const [entrada, tela] = { resolvia: ["app-main", "resolvia-panel"], cronologia: ["main", "cronologia-app"], memoria: ["main", "memoria-app"] }[APP];
+    assert.match(ler(`frontend/src/${entrada}.js`), new RegExp(`^import "\\./core/${tela}\\.js";`, "m"));
+    assert.match(ler(`frontend/src/core/${tela}.js`), new RegExp(`customElements\\.define\\("${tela}"`));
+  });
+});
+
 describe("os ícones dos botões", () => {
   it("nenhum CSS esconde o ícone por falta de lugar (quem decide, medindo, é o semcorte.js): só as abas das Configurações", () => {
     const escondem = [];
