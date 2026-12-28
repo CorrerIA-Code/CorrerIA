@@ -6,7 +6,7 @@ import json
 import socket
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 from urllib.parse import urlparse
 
 from tests import apoio

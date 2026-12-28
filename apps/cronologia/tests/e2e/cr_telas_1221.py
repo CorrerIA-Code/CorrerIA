@@ -7,7 +7,7 @@
 # same time and inside the CorrerIA.
 import os, sys, asyncio, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from stack_lib import Stack, URL, SP, check, wait_for, summary
+from stack_lib import Stack, URL, SP, check, summary
 from playwright.async_api import async_playwright
 
 today = datetime.date.today()

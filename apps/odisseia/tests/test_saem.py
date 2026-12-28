@@ -5,7 +5,7 @@ import json
 import os
 import unittest
 from datetime import datetime as DT
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio
 from tests.apoio import S

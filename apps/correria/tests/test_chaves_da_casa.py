@@ -5,7 +5,7 @@ dos botões. Usar, testar e as opções continuam de todos. A casa inventada: a 
 import json
 import os
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests import test_tela_estados as TE
 from tests.base import diz_quem_administra

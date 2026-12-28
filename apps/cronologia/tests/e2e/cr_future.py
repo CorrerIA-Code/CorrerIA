@@ -1,5 +1,6 @@
 # CronologIA 1.28.0: Recompensas › Rotinas futuras (Próximas rotinas até a 1.178): mark a future routine done earlier; it scores now and comes back counting from today.
 import os as _os
+from pathlib import Path
 from banco_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
@@ -19,12 +20,14 @@ def check(c, label):
     else: failed.append(label)
 data = f"{SP}/crfu-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
-json.dump({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}}}, open(f"{data}/cronologia.json", "w"))
+Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}}}))
 env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 today = datetime.date.today()
 D = lambda n: (today + datetime.timedelta(days=n)).isoformat()
@@ -46,6 +49,7 @@ async def wait_for(fn, label, tries=48):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 
 async def tap_done(A, a, loc, who="Davi"):
     await loc.click()
@@ -72,8 +76,8 @@ async def main():
         await A.evaluate("() => document.querySelector('cronologia-app')._saveAppPrefs({ who_pick: true })")
         await A.wait_for_timeout(800)
         # a routine that comes back 2 days after done, due tomorrow; another one due in 5 days
-        create_out = (create("calendar.casa", {"summary": "Limpar o banheiro", "dtstart": D(1), "dtend": D(2), "description": "#rotina\nPontos: 10\nVolta: 2 dias depois de feita"}))
-        create_out = (create("calendar.casa", {"summary": "Lavar o carro", "dtstart": D(5), "dtend": D(6), "description": "#rotina\nPontos: 20\nVolta: 7 dias depois de feita"}))
+        (create("calendar.casa", {"summary": "Limpar o banheiro", "dtstart": D(1), "dtend": D(2), "description": "#rotina\nPontos: 10\nVolta: 2 dias depois de feita"}))
+        (create("calendar.casa", {"summary": "Lavar o carro", "dtstart": D(5), "dtend": D(6), "description": "#rotina\nPontos: 20\nVolta: 7 dias depois de feita"}))
         await wait_for(lambda: len(events("Limpar o banheiro")) == 1 and len(events("Lavar o carro")) == 1, "two routines in the calendar")
         await A.wait_for_timeout(1500)
         # The repeat icon also on a routine that comes back N days after done, and on maintenance

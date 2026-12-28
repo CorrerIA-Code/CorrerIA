@@ -10,10 +10,9 @@ from integrations import postal_code, web
 import settings
 from stores import direct as stores_direct, map as map_mod, names
 
-# ---------- Mercados da região que entregam: os mercados do mapa entre o raio da casa e o raio de entrega
-# (no alto da aba Online de Mais › Lojas, maior que o da casa). O site de cada um diz se entrega no CEP (a consulta de entrega
-# da VTEX); sem resposta, a loja aparece em Online sem preço, com o porquê em Como foi testado, e a pessoa confirma
-# (online.entrega_sim, pelo nome). Os que entregam, pelo site ou confirmados, entram na busca como mercados que entregam.
+# Mercados da região que entregam: os do mapa entre o raio da casa e o raio de entrega (na aba Online de Mais › Lojas). O site de cada um
+# diz se entrega no CEP (a consulta de entrega da VTEX); sem resposta, a loja aparece em Online sem preço, com o porquê, e a pessoa confirma
+# (online.entrega_sim, pelo nome). Os que entregam, pelo site ou confirmados, entram na busca.
 ENTREGA_KM = (10, 15, 20, 30, 50)  # as prontas da tela; Pelo Outro, qualquer uma até a última
 REGIAO_FILE = os.path.join(settings.DATA, "mercados_regiao.json")
 MAX_REGIAO = 12

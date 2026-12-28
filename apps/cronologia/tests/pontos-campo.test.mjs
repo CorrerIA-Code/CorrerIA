@@ -1,7 +1,7 @@
 // O campo dos pontos usa a classe pts-row; com a pts, pegava o fundo dourado e a letra da etiqueta dos pontos (o .pts do cal-styles.js).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 
 const src = (f) => fs.readFileSync(new URL(`../frontend/src/${f}`, import.meta.url), "utf8");
 

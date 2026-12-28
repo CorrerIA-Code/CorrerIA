@@ -3,7 +3,6 @@
 import { test, mock, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { Store } from "../rootfs/app/data/store.js";
 import { callTool, listTools, ToolError, UnknownTool, FERRAMENTAS } from "../rootfs/app/ai/ferramentas.js";

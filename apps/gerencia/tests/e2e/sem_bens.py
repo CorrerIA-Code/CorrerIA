@@ -2,7 +2,7 @@
 na Divisão e começa desligado de novo toda vez que o app abre."""
 import sys, json, urllib.request
 from playwright.sync_api import sync_playwright
-from _confere import igual, tem, sem, sim, perto, valores, foto
+from _confere import igual, tem, sem, perto, valores, foto
 SP = sys.argv[1]; erros = []
 B = 'http://localhost:8099/'; INV = 'http://127.0.0.1:8098/'
 def req(base, p, c=None, m='GET'):

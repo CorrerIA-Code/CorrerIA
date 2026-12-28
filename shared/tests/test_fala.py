@@ -41,7 +41,7 @@ class TestFala(unittest.TestCase):
 
     def test_audio_para_texto(self):
         self.assertEqual(self.f.texto(b"OggS-audio"), "Quanto gastei este mês?")
-        m, p, h, c = self.ha.pedidos[-1]
+        m, p, h, _c = self.ha.pedidos[-1]
         self.assertEqual((m, p), ("POST", "/api/stt/stt.home_assistant_cloud"))
         self.assertEqual(h["X-Speech-Content"], "format=ogg; codec=opus; sample_rate=16000; bit_rate=16; channel=1; language=pt-BR")
         self.assertEqual(h["Authorization"], "Bearer token-ha")

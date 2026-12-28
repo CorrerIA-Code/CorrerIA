@@ -6,7 +6,7 @@ import os
 import unittest
 import zipfile
 from datetime import date, datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import casa_que_ja_usava, esvaziar, importar_servidor
 
@@ -77,7 +77,7 @@ class TestDados(unittest.TestCase):
 
     def test_salvar_ler_e_versoes(self):
         d = exemplo()
-        S._ultima_versao = 0
+        S.ultima_versao = 0
         S.salvar(d)
         self.assertEqual(S.ler()["investimentos"][0]["nome"], "CDB Azul")
         self.assertIsNotNone(S.guardar_versao("teste", forcar=True))
@@ -394,7 +394,7 @@ class TestUso(unittest.TestCase):
         self.assertEqual(u["days"][-1]["day"], S.uso_dia())
 
     def test_o_motivo_do_erro_fica_na_chamada(self):
-        from unittest import mock
+        import unittest.mock as mock
         with mock.patch.object(S, "ha_request", side_effect=S.ErroHA("O Home Assistant recusou o pedido: Error generating data:\n  arquivo grande demais")):
             with self.assertRaises(S.ErroHA):
                 S.ia_chamar("caixa", {"task_name": "x", "instructions": "y"}, 1)
@@ -404,7 +404,7 @@ class TestUso(unittest.TestCase):
         self.assertNotIn("error", S.resumo_uso()["recent"][0], "só a chamada com erro guarda o motivo")
 
     def test_o_tempo_esgotado_em_portugues(self):
-        from unittest import mock
+        import unittest.mock as mock
         with mock.patch.object(S, "TOKEN", "x"), mock.patch("urllib.request.urlopen", side_effect=TimeoutError("timed out")):
             with self.assertRaisesRegex(S.ErroHA, "^O Home Assistant não respondeu. Espere um pouco e tente de novo.$") as cm:
                 S.ha_request("POST", "/services/ai_task/generate_data", {}, timeout=180)

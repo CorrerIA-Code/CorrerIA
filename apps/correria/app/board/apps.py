@@ -373,7 +373,7 @@ def _saude(d):
     """Saúde da casa: a nota (0 a 100) em destaque e os números ruins de agora (o indicadores.saude do CorrerIA)."""
     if not isinstance(d, dict):
         return []
-    aviso = lines._sem_estes(d.get("mudos"))  # Com quatro apps fechados, dizia «100 de 100» e «Nada pede atenção agora»
+    aviso = lines._sem_estes(d.get("mudos"))  # quem não respondeu aparece junto da nota, que não conta com ele
     if not isinstance(d.get("nota"), int):
         return aviso
     out = [{"nome": "Nota da casa", "valor": f"{d['nota']} de 100", "destaque": True}, *aviso]
@@ -470,8 +470,8 @@ def _novidades_jogos(texto):
     return lines._com_mais(novas + velhas) or [lines._nada("Nada novo dos jogos")]
 
 
-TOTAL_MES_RE = re.compile(rf"^Gastos de (.+?): ({lines._BRL}); de (.+?): ({lines._BRL})(?:, ([+−])(\d+)%)?\.")
-SUBIU_RE = re.compile(rf"^- (.+?): ({lines._BRL}) \(antes ({lines._BRL}); \+({lines._BRL})(?:, \+(\d+)%)?\)$")
+TOTAL_MES_RE = re.compile(rf"^Gastos de (.+?): ({lines.BRL}); de (.+?): ({lines.BRL})(?:, ([+−])(\d+)%)?\.")
+SUBIU_RE = re.compile(rf"^- (.+?): ({lines.BRL}) \(antes ({lines.BRL}); \+({lines.BRL})(?:, \+(\d+)%)?\)$")
 
 
 def _subiram(texto):
@@ -495,7 +495,7 @@ def _subiram(texto):
 
 
 PRECOS_RE = re.compile(r"^(\d+) ite(?:m|ns) da lista com histórico de preços; (\d+) abaixo da média hoje")
-PRECO_RE = re.compile(rf"^- (.+?): ({lines._BRL})(?: \((.+?)\))?, (?:na média|(\d+)% (abaixo|acima) da média) de \d+ dias? \(")
+PRECO_RE = re.compile(rf"^- (.+?): ({lines.BRL})(?: \((.+?)\))?, (?:na média|(\d+)% (abaixo|acima) da média) de \d+ dias? \(")
 
 
 def _precos(texto):
@@ -526,7 +526,7 @@ def _precos(texto):
 
 REPOR_RE = re.compile(r"^- (.+?)(?: \((?:remédio do CronologIA|consumível do InventarIA)\))?: [^;]+; "
                       r"(?:(na hora de repor)|volta em (\d{2}/\d{2}/\d{4}))")
-LOJA_RE = re.compile(rf"^- (.+?): (\d+) ite(?:m|ns), ({lines._BRL})")
+LOJA_RE = re.compile(rf"^- (.+?): (\d+) ite(?:m|ns), ({lines.BRL})")
 
 
 def _compras_semana(repor, roteiro, hoje=None):

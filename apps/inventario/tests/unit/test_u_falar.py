@@ -10,7 +10,7 @@ import threading
 import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, helpers, server as S
 

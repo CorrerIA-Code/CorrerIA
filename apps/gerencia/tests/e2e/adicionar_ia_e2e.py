@@ -1,7 +1,7 @@
 """Os jeitos de adicionar com IA em cada tela (quadrinhos, colar, arquivo, falar) e o X que volta para a janela de baixo."""
-import sys, json, urllib.request
+import sys
 from playwright.sync_api import sync_playwright
-from _confere import igual, tem, sim
+from _confere import igual, tem
 OLHO = {"inicio": True, "caixa": True, "investimentos": True, "mais": False}
 SP = sys.argv[1]; erros = []
 B = 'http://localhost:8099/'

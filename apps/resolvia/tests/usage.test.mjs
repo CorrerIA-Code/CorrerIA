@@ -1,6 +1,6 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { AiUsage, resultOf } from "../rootfs/app/shared/usage.js";
 import { tmpDir, fakeLog, local, httpServer, json, closedPort } from "./_helpers.mjs";

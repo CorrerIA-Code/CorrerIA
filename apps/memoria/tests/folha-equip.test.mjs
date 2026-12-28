@@ -2,7 +2,7 @@
 // fora dos arquivados); sem nenhum, o Novo bloco com o nome do item e o equipamento, e o Adicionar dele segue para a Nova folha no bloco novo (o
 // aviso salvo vem da folha). Blocos e itens inventados.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { describe, it } from "node:test";
 
 const app = readFileSync(new URL("../frontend/src/core/memoria-app.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");

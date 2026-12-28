@@ -19,10 +19,9 @@ from shared import arquivos
 
 internet.REDE_LOCAL_TESTE = settings.DEV  # nos testes, as páginas de mentira ficam em 127.0.0.1
 
-# ---------------------------------------------------------------- oportunidades de investimento (Mais › Invest)
-# As taxas do Tesouro Direto (de hora em hora, quando alguém olha, e no horário do aviso) e as ofertas das páginas que a
-# pessoa escolheu (lidas pela IA uma vez por dia). No horário escolhido (Mais › Configurações › Opções), o que passou do
-# que a pessoa quer vai para o celular de quem foi escolhido, como o aviso de prazos do ResolvIA.
+# As oportunidades de investimento (Mais › Invest): as taxas do Tesouro Direto (de hora em hora, quando alguém olha, e no horário do aviso)
+# e as ofertas das páginas que a pessoa escolheu (lidas pela IA uma vez por dia). No horário escolhido, o que passou do que a pessoa quer
+# vai para o celular de quem foi escolhido.
 
 OPORT_ARQ = os.path.join(settings.DATA_DIR, "oportunidades.json")
 TESOURO_URL = os.environ.get("GERENCIA_TESOURO", oportunidades.TESOURO_URL)            # só para testes
@@ -142,10 +141,9 @@ OPORT_BUSCA = os.environ.get("GERENCIA_OPORT_BUSCA", "")  # só para testes: o e
 
 
 def buscar_ofertas(d, bancos, velho=None):
-    """As ofertas dos bancos sem uma página que funcione, numa busca na web só, pela IA Para pesquisar na
-    internet. A IA que não busca na web: sem_busca; a que falhou: erro_ia, com as de antes. Cada página de onde veio uma
-    oferta é aberta: a que abre e não tem o trecho com a taxa fica de fora (a que não abre, como uma que pede o login,
-    fica, com o trecho que a IA copiou)."""
+    """As ofertas dos bancos sem uma página que funcione, numa busca na web só, pela IA Para pesquisar na internet. A IA que não busca na
+    web: sem_busca; a que falhou: erro_ia, com as ofertas anteriores. Cada página de onde veio uma oferta é aberta: a que abre e não tem
+    o trecho com a taxa fica de fora; a que não abre (pede o login) fica, com o trecho que a IA copiou."""
     base = {"em": settings.agora_iso(), "status": "erro_ia", "bancos": list(bancos),
             "ofertas": [o for o in (velho or {}).get("ofertas") or [] if isinstance(o, dict) and o.get("banco") in bancos]}
     if not savings_tips.ia_disponivel(d):
@@ -352,8 +350,8 @@ def _celulares_de(para):
 
 
 def avisar_oport(d, silencioso=False):
-    """O que passou do que a pessoa quer e ainda não foi avisado (ou subiu desde o aviso) vai para os celulares de quem
-    foi escolhido. A que deixa de passar é esquecida (volta a ser avisada se passar de novo). silencioso: só anota."""
+    """O que passou do que a pessoa quer e ainda não foi avisado (ou subiu desde o aviso) vai para os celulares escolhidos. A que deixa de
+    passar é esquecida: volta a ser avisada se passar de novo. silencioso: só anota."""
     aj = d["ajustes"]
     if aj.get("op_aviso") is not True and not silencioso:
         return 0  # desligado: nada fica anotado (ligando depois, o que já passa é avisado)

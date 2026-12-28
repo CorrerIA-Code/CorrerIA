@@ -12,6 +12,7 @@ import threading
 import time
 
 from integrations import ajudante
+import contextlib
 
 PROGRAMAS = ("claude", "agy", "codex")
 NOMES = ajudante.NOMES
@@ -277,10 +278,8 @@ class Programar:
 
     def _esquecer(self, p):
         self.pedidos.remove(p)
-        try:
+        with contextlib.suppress(OSError):
             os.remove(self._dif(p["id"]))
-        except OSError:
-            pass
 
     def _achar(self, pid):
         p = next((p for p in self.pedidos if p["id"] == pid), None)

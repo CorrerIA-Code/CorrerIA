@@ -1,10 +1,10 @@
 // Integração, 1.221.0: os remédios, as rotinas, as contas e as manutenções vão no backup, no .zip e no .json, e o Restaurar e o
 // Importar põem de volta nos calendários os que faltam, com as marcações e os pontos deles (antes, só os ajustes voltavam). Com o
 // Home Assistant fora, nada é trocado nem apagado pela metade; o calendário que não responde é dito.
-import { startStack, day, isoAt, waitFor } from "./harness.mjs";
+import { startStack, day, isoAt } from "./harness.mjs";
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "../_source.mjs";
 import path from "node:path";
 import { readZip, makeZip } from "../../rootfs/app/shared/zip.js";
 import { parseKind } from "../../rootfs/app/services/kinds.js";

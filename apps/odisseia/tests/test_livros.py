@@ -3,7 +3,7 @@ nome, pelo autor e pelo ISBN, adicionar, a capa, atualizar, o laço) e nas ferra
 import os
 import unittest
 from datetime import datetime
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio
 from tests.apoio import S, pedir
@@ -131,7 +131,7 @@ class TestLivrosNaCasa(unittest.TestCase):
         self.assertEqual(pedir(self.base, "GET", "/api/busca?q=farol%20das&tipo=livro")[1]["resultados"][0]["ja"], t["id"])
         self.assertEqual(pedir(self.base, "POST", "/api/titulo", {"acao": "adicionar", "tipo": "livro", "ol": "901"})[0], 400)
         # Lido, a categoria dos livros e o que o arquivo guarda
-        st, c = pedir(self.base, "POST", "/api/categorias", {"acao": "nova", "tipo": "livro", "nome": "Para ler nas férias"})
+        st, _c = pedir(self.base, "POST", "/api/categorias", {"acao": "nova", "tipo": "livro", "nome": "Para ler nas férias"})
         self.assertEqual(st, 200)
         cat = S.ler()["categorias"]["livro"][0]
         st, r = pedir(self.base, "POST", "/api/titulo", {"acao": "mudar", "id": t["id"], "campos": {"situacao": "visto", "categoria": cat["id"]}})

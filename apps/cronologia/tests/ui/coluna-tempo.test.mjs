@@ -2,7 +2,7 @@
 import "../_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "../_source.mjs";
 import { repartir, medeColuna, arrumaColuna, DEPOIS_ANTES } from "../../frontend/src/screens/now/coluna-tempo.js";
 
 const lista = (cab, ...linhas) => ({ cab, linhas });

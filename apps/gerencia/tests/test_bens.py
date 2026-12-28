@@ -83,7 +83,7 @@ class TestItensHoje(unittest.TestCase):
         self.assertEqual([i["nome"] for i in self.l], ["Carro", "Televisão", "Sofá", "Quadro"])
 
     def test_cada_item(self):
-        carro, tv, sofa, quadro = self.l
+        carro, tv, _sofa, quadro = self.l
         self.assertEqual((carro["taxa"], carro["categoria_nome"], carro["comodo_nome"]), (10, "Veículos", ""), "a taxa ajustada; sem cômodo")
         self.assertAlmostEqual(carro["hoje"], 50000 * 0.9 ** (730 / 365.25))
         self.assertEqual((tv["comodo_nome"], tv["valor"], tv["valor_em"]), ("Sala", 3000, "2025-11-02"))

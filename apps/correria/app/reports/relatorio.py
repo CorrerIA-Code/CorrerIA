@@ -8,7 +8,7 @@ from functools import partial
 from shared import pdf
 
 O_QUE_E = "os apps na Conversa, no WhatsApp e em outras IAs"
-# O raio da marca, num quadrado de 24, e os ícones da tela do relatório (os mesmos do app.js), para o PDF ficar igual à tela
+# O raio da marca, num quadrado de 24, e os ícones da tela do relatório (os mesmos da tela), para o PDF ficar igual à tela
 ICONES = {
     "ronda": '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
     "alert": '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
@@ -23,7 +23,7 @@ ICONES = {
     "wallet": '<path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1V7Z"/><path d="M4 7V6a2 2 0 0 1 2-2h10"/><circle cx="16" cy="13.5" r="1.3"/>',
     "hourglass": '<path d="M5 22h14M5 2h14"/><path d="M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22"/><path d="M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/>',
 }
-# O ícone de cada gráfico da casa (o CASA_IC do charts.js)
+# O ícone de cada gráfico da casa (o CASA_IC da tela)
 CASA_IC = {"saude_da_casa": "activity", "carga_por_pessoa": "users", "o_que_piorou": "trending-up", "orcamento_realizado": "wallet",
            "acaba_14_dias": "hourglass"}
 
@@ -38,7 +38,7 @@ def anel_svg(feitos, total):
     a = math.radians(-90 + 360 * p)
     return f'<path d="M12 2A10 10 0 {1 if p > 0.5 else 0} 1 {12 + 10 * math.cos(a):.3f} {12 + 10 * math.sin(a):.3f}"/>'
 
-# Os nomes da família, na ordem dela, os mesmos da tela (REL_PERIODOS do more.js) e do PDF; e o Outro, com as duas datas
+# Os nomes da família, na ordem dela, os mesmos da tela (REL_PERIODOS da tela) e do PDF; e o Outro, com as duas datas
 PERIODOS = {"7d": "Últimos 7 dias", "mes": "Este mês", "mes-passado": "Mês passado", "30d": "Últimos 30 dias", "90d": "Últimos 3 meses", "tudo": "Tudo"}
 
 
@@ -173,7 +173,7 @@ def dados_relatorio(historico, disps, com_prazo, prazos=None, nomes_rondas=None,
         "resumo": {
             "feitas": len(hist_filtrado),
             "atrasadas": len(atras_filtradas),
-            "em_dia": len(seguidas) - len(atras_filtradas),  # Das que têm prazo (eram todas as rondas, até as nunca feitas)
+            "em_dia": len(seguidas) - len(atras_filtradas),  # só das que têm prazo
             "com_prazo": len(seguidas),
             "comodos": len(por_comodo),
             "perguntas": perguntas_total,
@@ -324,7 +324,7 @@ def gerar_pdf(dados, cor="#FF5A4F", agora=None, ordem=(), ocultos=()):
             y += 24
         y += 6
 
-    # Os gráficos da casa, como nos Gráficos (o CASA_CORPO do charts.js): o título com o ícone, a frase com a bolinha na cor do sinal e as linhas de
+    # Os gráficos da casa, como nos Gráficos (o CASA_CORPO da tela): o título com o ícone, a frase com a bolinha na cor do sinal e as linhas de
     # cada um; sem os números, o porquê
     good = pdf.cor_rgb("#1a7f37")
     sinal_cor = {"bom": good, "ruim": danger}

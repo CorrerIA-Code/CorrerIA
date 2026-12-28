@@ -88,7 +88,7 @@ def conversar(corpo, usuario):
     with requests.CONVERSA_TRAVA:
         historico = ler_conversa()["mensagens"] + [eu_msg]
         vez = requests.CONVERSA_VEZ["n"]
-    # a IA responde fora da trava (leva minutos); antes, a Nova conversa, o Sim e o Não e o Apagar tudo esperavam
+    # a IA responde fora da trava, porque leva minutos: a Nova conversa, o Sim e o Não e o Apagar tudo não esperam por ela
     try:
         r = requests.agente(pid).responder(historico[-20:], {"id": pid, "nome": nome}, datetime.now(), fotos or None)
         ia_msg, pend = {"papel": "ia", "texto": r["resposta"], "em": settings.agora_iso(), **({"sim": True} if r["pendente"] else {}),
@@ -100,7 +100,7 @@ def conversar(corpo, usuario):
         if requests.CONVERSA_VEZ["n"] != vez:  # a Nova conversa (ou o Apagar tudo) no meio: a resposta não volta para a conversa nova
             return c
         for m in c["mensagens"]:
-            m.pop("sim", None)  # o Sim de antes não vale mais: outra mensagem descarta a mudança que esperava
+            m.pop("sim", None)  # outra mensagem descarta a mudança que esperava o Sim
         c["mensagens"] += [eu_msg, ia_msg]
         c["pendente"] = pend
         return gravar_conversa(c)

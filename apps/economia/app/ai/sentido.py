@@ -1,13 +1,11 @@
-"""Vetores de sentido (embeddings) para comparar nomes de produto pelo sentido, não pelas letras.
+"""Os vetores de sentido (embeddings), para comparar nomes de produto pelo sentido, não pelas letras. Dois caminhos, o mesmo resultado
+({"modelo", "dim", "vetores"}):
 
-Dois caminhos, o mesmo resultado ({"modelo", "dim", "vetores"}):
-- pelo CorrerIA (a central da casa, «Embeddings pelo CorrerIA v1»): share/correria/central.json diz o endereço
-  (`url`, de reserva `ip_url`) e a rota; o app manda a chave que já grava no share/<app>/correria.json;
-- pela chave do Gemini (Google AI Studio): batchEmbedContents, com o x-goog-api-key.: o app usa só o CorrerIA; este caminho fica só para a calibragem à mão
-  (tests/ai/embeddings.py, com a chave numa variável).
+- pelo CorrerIA: share/correria/central.json diz o endereço (`url`, de reserva `ip_url`) e a rota; o app manda a chave que já grava no
+share/<app>/correria.json;
+- pela chave do Gemini (batchEmbedContents), só para a calibragem à mão (tests/ai/embeddings.py, com a chave numa variável).
 
-Só a biblioteca padrão e nada do app: pode ser copiado igual para os outros apps da família (tools/iguais.py). Quem chama guarda os vetores (Cache) e
-decide o que fazer quando dá erro (a comparação pelas letras, sem quebrar)."""
+Quem chama guarda os vetores (Cache) e decide o que fazer quando dá erro (a comparação pelas letras)."""
 import base64
 import hashlib
 import json
@@ -17,6 +15,7 @@ import struct
 import threading
 import urllib.error
 import urllib.request
+import contextlib
 
 MODELO = "gemini-embedding-001"  # o estável de embeddings do Gemini; trocar aqui troca em tudo (o cache refaz sozinho)
 DIM = 768
@@ -162,10 +161,8 @@ class Cache:
             tmp = self.arq + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump({"versao": 1, "v": d}, f)
-            try:
+            with contextlib.suppress(OSError):
                 os.chmod(tmp, 0o600)
-            except OSError:
-                pass
             os.replace(tmp, self.arq)
 
 

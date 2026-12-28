@@ -5,7 +5,7 @@
 // - O título do Seu dia.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "./_source.mjs";
 import { campoRecusado } from "../frontend/src/shared/teclado.js";
 
 const ler = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");

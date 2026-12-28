@@ -1,7 +1,6 @@
-"""Consertar ou trocar? Só contas, sem rede e sem IA: o server.py junta o que o app sabe do item (quanto
-vale usado, quanto custa um novo, a idade, a garantia, o que já foi gasto) e a tela e o CorrerIA mostram o mesmo palpite.
-
-O palpite é um número contra o outro, com o motivo numa frase. O app não conhece o defeito, e a tela diz isso."""
+"""Consertar ou trocar? Só contas, sem rede e sem IA, do que o app sabe do item: quanto vale usado, quanto custa um novo, a idade, a
+garantia, o que já foi gasto. A tela e o CorrerIA mostram o mesmo palpite: um número contra o outro, com o motivo numa frase. O app não
+conhece o defeito, e a tela diz isso."""
 from datetime import date
 
 from reports.relatorio import brl
@@ -57,11 +56,10 @@ def _passa(a, b) -> str:
 
 
 def palpite(preco, d) -> dict | None:
-    """{acao: garantia | servico | trocar | consertar, titulo, motivo}; sem nada com que comparar, None. d: o conserto_de do market_price.py.
-
-    A garantia vem antes de qualquer conta. Depois, o preço de um novo: acima da metade dele, só um item que não passou da metade do
-    que costuma durar ainda vale o conserto. Sem o preço de um novo (e num veículo, que ninguém troca por um zero por causa de um
-    conserto), vale quanto o item vale usado."""
+    """{acao: garantia | servico | trocar | consertar, titulo, motivo}; None sem nada com que comparar. d: o conserto_de do market_price.py.
+    A garantia vem antes de qualquer conta. Depois, o preço de um novo: acima da metade dele, só um item que não passou da metade do que
+    costuma durar ainda vale o conserto. Sem o preço de um novo (e num veículo, que ninguém troca por um zero por causa de um conserto),
+    vale quanto o item vale usado."""
     sai = lambda acao, titulo, motivo: {"acao": acao, "titulo": titulo, "motivo": motivo.replace("R$ ", "R$\u00a0")}  # noqa: E731
     gar, prazo, serv = d.get("garantia") or {}, d.get("prazo") or {}, d.get("servico") or {}
     if prazo.get("tipo") == "devolver":

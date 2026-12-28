@@ -4,7 +4,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import http from "node:http";
 import net from "node:net";
 import os from "node:os";

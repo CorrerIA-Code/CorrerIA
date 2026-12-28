@@ -6,7 +6,7 @@ RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
 INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
-import asyncio, json, os, subprocess, time, shutil, sys
+import asyncio, os, subprocess, time, shutil, sys
 sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 from swipe_lib import swipe
 from playwright.async_api import async_playwright
@@ -45,7 +45,7 @@ async def main():
         check(await view() == "now", "starts on Agora")
         await swipe(pg, H, "main .page", 300, 420, 110, 430)
         check(await view() == "calendar", "finger to the left: Calendário")
-        title0 = await a.locator(".page-title").first.inner_text()
+        await a.locator(".page-title").first.inner_text()
         await swipe(pg, H, ".cal-top", 300, 120, 110, 125)
         check(await view() == "routines", "again (outside the month): Rotinas, in place of Recompensas")
         await swipe(pg, H, "main .page", 300, 420, 110, 430)
@@ -97,7 +97,6 @@ async def main():
         check(await view() == "now", "computer: no swipes")
         side = a.locator("aside.side .side-brand .app-ic")
         check(await side.count() == 1 and await side.is_visible(), "computer: the icon by the name on the sidebar")
-        await a.locator("aside.side").screenshot(path=f"{SP}/shots/crsw-side.png", clip=None) if False else None
         check(not errs, f"no page errors {errs[:2]}")
         await b.close()
 try: asyncio.run(main())

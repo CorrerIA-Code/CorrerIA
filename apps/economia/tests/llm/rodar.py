@@ -104,8 +104,8 @@ def instrucoes(S, pergunta, historico):
                     + (f" Obrigatórios: {', '.join(e['required'])}." if e.get("required") else ""))
     partes = ["Você é o CorrerIA, o assistente dos apps da casa, no WhatsApp. Quem está conversando: Ana. Agora: "
               + datetime.now().strftime("%d/%m/%Y %H:%M") + ".",
-              "Converse em português do Brasil, curto e direto. Use as ferramentas para ver os dados de verdade antes de responder: "
-              "não invente números, nomes nem itens. Se faltar um dado essencial, pergunte.",
+              ("Converse em português do Brasil, curto e direto. Use as ferramentas para ver os dados de verdade antes de responder: "
+              "não invente números, nomes nem itens. Se faltar um dado essencial, pergunte."),
               S.CORRERIA_INSTRUCOES if isinstance(getattr(S, "CORRERIA_INSTRUCOES", None), str) else "",
               "As ferramentas:", "\n".join(ferr), FORMATO, "A conversa:", f"Ana: {pergunta}"]
     partes += historico

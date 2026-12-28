@@ -3,12 +3,11 @@ própria (sem busca nenhuma quando desligadas) e o sensor do uso da IA que some 
 import json
 import os
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import ServidorFalso, importar_servidor
 
 S = importar_servidor()
-from ai import ferramentas as F  # noqa: E402
 from assistant import definitions  # noqa: E402
 
 

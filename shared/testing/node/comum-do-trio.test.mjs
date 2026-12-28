@@ -1,16 +1,16 @@
-// O que é igual nos três apps em Lit (ResolvIA, CronologIA e MemorIA). O mesmo arquivo nos três (tools/iguais.py).
+// O que é igual nos três apps em Lit (ResolvIA, CronologIA e MemorIA). O mesmo arquivo nos três.
 import { describe, it, mock, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs, { APP_NOME, partesDe } from "./_source.mjs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { novaPagina, desenhar, botoesDe } from "./_pagina.mjs";
 
 const RAIZ = new URL("../", import.meta.url);
-const APP = ["resolvia", "cronologia", "memoria"].find((a) => fs.existsSync(new URL(`${a}/config.yaml`, RAIZ)));
+const APP = APP_NOME;
 const ler = (f) => fs.readFileSync(new URL(f, RAIZ), "utf8").replace(/\r\n/g, "\n");
-const lib = (f) => import(new URL(`${APP}/rootfs/app/lib/${f}`, RAIZ).href);
+const lib = (f) => import(new URL(partesDe(`rootfs/app/${f}`)[0], RAIZ).href);
 const css = ler("frontend/src/styles/styles.js");
 /** O que vai dentro da primeira regra que começa com o seletor. */
 const regra = (seletor, de = css) => {
@@ -112,7 +112,7 @@ describe("o Selecionar, igual nos três", () => {
   });
   it("nenhuma outra folha de estilo muda o tamanho da marca nem o lugar da barra", () => {
     const mudam = [];
-    for (const f of fs.readdirSync(new URL("frontend/src/", RAIZ)).filter((x) => x.endsWith(".js") && x !== "busca.js"))
+    for (const f of fs.readdirSync(new URL("frontend/src/", RAIZ)).filter((x) => x.endsWith(".js") && !x.endsWith("busca.js")))
       for (const [, sel, corpo] of ler(`frontend/src/${f}`).matchAll(/\n *([^\n{}]*\.sel-(?:mark|bar)[^\n{}]*) \{([^{}]*)\}/g))
         if (/(^|[\s;])(width|height|border-radius|position|bottom)\s*:/.test(corpo)) mudam.push(`${f}: ${sel.trim()}`);
     assert.deepEqual(mudam, []);
@@ -144,7 +144,7 @@ describe("o que não carregou", () => {
 
 describe("a instalação", () => {
   it("o Home Assistant religa o app quando ele trava", () => {
-    assert.match(ler(`${APP}/config.yaml`), /\nwatchdog: "tcp:\/\/\[HOST\]:\[PORT:8099\]"/);
+    assert.match(ler("config.yaml"), /\nwatchdog: "tcp:\/\/\[HOST\]:\[PORT:8099\]"/);
   });
 });
 

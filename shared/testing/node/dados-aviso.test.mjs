@@ -4,6 +4,7 @@
 import { describe, it, mock, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { APP_NOME } from "./_source.mjs";
 import os from "node:os";
 import path from "node:path";
 import { EventEmitter } from "node:events";
@@ -11,11 +12,11 @@ import { novaPagina, textoDe, botoesDe } from "./_pagina.mjs";
 
 novaPagina(); // o Lit procura o document quando carrega
 await import("../frontend/src/shared/appsdosite.js"); // o appsDoSite.casa: a página do app sempre o tem
-const nome = ["resolvia", "cronologia", "memoria"].find((a) => fs.existsSync(new URL(`../${a}/rootfs/app/server.js`, import.meta.url)));
-const { Store } = await import(`../${nome}/rootfs/app/data/store.js`);
+const nome = APP_NOME;
+const { Store } = await import("../rootfs/app/data/store.js");
 // no app que já guarda no banco SQLite (data/tabelas.js), os dados estão nele; nos outros, no arquivo
-const { bancoDoApp = null } = fs.existsSync(new URL(`../${nome}/rootfs/app/data/tabelas.js`, import.meta.url)) ? await import(`../${nome}/rootfs/app/data/tabelas.js`) : {};
-const { DadosAviso, NAO_ABRIU, TENTAR_DE_NOVO, noDisco, quandoFoi, tirar } = await import(`../${nome}/rootfs/app/shared/dados-aviso.js`);
+const { bancoDoApp = null } = fs.existsSync(new URL("../rootfs/app/data/tabelas.js", import.meta.url)) ? await import("../rootfs/app/data/tabelas.js") : {};
+const { DadosAviso, NAO_ABRIU, TENTAR_DE_NOVO, noDisco, quandoFoi, tirar } = await import("../rootfs/app/shared/dados-aviso.js");
 const { html } = await import("../frontend/vendor/lit-all.min.js");
 const { DadosAvisoMixin, dadosAvisoStyles, diaEHora } = await import("../frontend/src/shared/dados-aviso.js");
 
@@ -340,7 +341,7 @@ describe("o que a tela conta", () => {
     const t = tela({ voltou: "", nao_abriu: false, falha: "", sem_banco: true });
     assert.deepEqual([textoDe(t._dadosFaixa()), textoDe(t._dadosCard()), t._dadosNaoAbriu()], ["", "", false]);
     const frase = (nome) => `Os dados não mudaram de lugar Não consegui passar os dados para o banco. Nada se perdeu: o app continua com os arquivos de antes. Confira o espaço livre e reinicie o ${nome}.`;
-    assert.equal(textoDe(t._dadosCard(true)), frase("app"));
+    assert.equal(textoDe(t._dadosCard(true)), frase({ resolvia: "ResolvIA", cronologia: "CronologIA", memoria: "MemorIA" }[nome]));
     t._dadosApp = () => "ResolvIA";
     assert.equal(textoDe(t._dadosCard(true)), frase("ResolvIA"));
     t._dadosMudou({ ...t._dados, nao_abriu: true });

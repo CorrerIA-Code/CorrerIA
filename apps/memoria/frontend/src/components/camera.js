@@ -4,12 +4,6 @@ import { LADO_DA_FOTO } from "./fotos.js";
 
 export const CameraMixin = (Base) =>
   class extends CameraBase(Base) {
-    get _sheetIA() {
-      return "new";
-    }
-    get _idArquivo() {
-      return "mm";
-    }
     get _camTexto() {
       return ["página", "páginas", "Enquadre a anotação e toque no botão"];
     }

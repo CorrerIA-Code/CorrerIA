@@ -1,6 +1,6 @@
 """OdisseIA: a escolha (juntos.py) e a rota dela, sem navegador. A casa é inventada (Ana, Beto e Carla)."""
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests import test_servidor as TS
 from tests.apoio import S

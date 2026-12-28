@@ -3,7 +3,7 @@ versão dele ou com qualquer dúvida, só a data, sem inventar «Só em casa»."
 import threading
 import unittest
 from datetime import datetime, timedelta, timezone
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import importar_servidor
 

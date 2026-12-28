@@ -15,9 +15,10 @@ from helpers import dates, text
 from routes import options
 from services import attachments as services_attachments, devices, enabled, warranty
 import settings
+import contextlib
 
-# O que cada opção mostra. O backup traz os consumíveis, as garantias e os anexos, e num app novo as opções deles começam desligadas: quem importava
-# não via o que tinha vindo
+# O que cada opção mostra. O backup traz os consumíveis, as garantias e os anexos, e num app novo as opções deles começam desligadas: quem
+# importa precisa ver o que veio
 PARTES = (("itens", "os itens da casa"), ("bens", "os bens"), ("consumiveis", "os consumíveis"), ("zones", "as zonas"),
           ("garantia", "a garantia"), ("anexos", "os anexos"), ("pecas", "as peças dos itens"))
 
@@ -35,8 +36,8 @@ def partes_de(data: dict) -> set:
 
 
 def ligar_partes(antes=()) -> str:
-    """Depois de trocar o inventário: liga as opções do que veio e não estava aqui (antes: o partes_de de antes; ao importar,
-    nada: liga tudo o que o arquivo usa). Nunca desliga. Devolve a frase para a tela."""
+    """Depois de trocar o inventário: liga as opções do que veio e não estava aqui (antes: o partes_de anterior; ao importar, nada: liga
+    tudo o que o arquivo usa). Nunca desliga. Devolve a frase para a tela."""
     ligada = {"itens": enabled.itens_enabled, "bens": enabled.bens_enabled, "consumiveis": enabled.consumiveis_enabled, "zones": enabled.zones_enabled,
               "garantia": warranty.garantia_enabled, "anexos": services_attachments.anexos_enabled, "pecas": devices.pecas_on}
     with store.STORE.lock:
@@ -198,10 +199,8 @@ def create_backup(prefix="inventario") -> dict:
                 write_zip(f)
             os.replace(tmp, os.path.join(settings.SHARE_DIR, name))
         except BaseException as e:
-            try:
+            with contextlib.suppress(OSError):
                 os.unlink(tmp)
-            except OSError:
-                pass
             if isinstance(e, OSError):  # A pasta share cheia ou fora: o texto da família
                 settings.log.warning("Backup: não gravou na pasta share: %s", e)
                 raise settings.ApiError(500, restore.SEM_SHARE) from None

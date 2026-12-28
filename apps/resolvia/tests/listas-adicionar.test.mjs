@@ -1,7 +1,7 @@
 // ResolvIA: o botão do alto diz só «Adicionar» e faz o mesmo que o + da barra (o _addHere: em Mais › Listas, uma lista nova); com o servidor do app,
 // a janela Nova lista daqui (o Nome e a Cor); o Nova lista no fim só sem nenhuma lista. Listas inventadas.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { describe, it } from "node:test";
 
 const src = readFileSync(new URL("../frontend/src/core/resolvia-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");

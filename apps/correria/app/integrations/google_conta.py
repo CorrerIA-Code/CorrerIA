@@ -26,6 +26,7 @@ import urllib.parse
 import urllib.request
 
 from integrations import notebook
+import contextlib
 
 DRIVE_FILE = "https://www.googleapis.com/auth/drive.file"
 ESCOPO = f"{DRIVE_FILE} openid email"
@@ -239,10 +240,8 @@ class Conta:
     def esquecer(self):
         """Tudo, com o ID e a chave secreta escritos aqui (o Começar do zero)."""
         with self.trava:
-            try:
+            with contextlib.suppress(OSError):
                 os.remove(self.arquivo)
-            except OSError:
-                pass
 
     def _venceu(self, texto=VENCEU):
         """O login não vale mais (venceu, foi tirado ou veio sem a permissão): nada tenta até a pessoa entrar de novo."""

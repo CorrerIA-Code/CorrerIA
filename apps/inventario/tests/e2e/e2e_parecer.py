@@ -108,7 +108,7 @@ async def body(r, p):
     r.eq(txt(await pg.locator('[data-act="item-par"]').inner_text()), "Avaliar com IA", "apagado: volta o Avaliar com IA")
     await ctx.close()
     # um item da casa não tem a seção; com a IA desligada, some
-    st, _, d = r.app.request("GET", "api/data")
+    _st, _, d = r.app.request("GET", "api/data")
     casa = next(i for i in d["items"] if i["room"] != area["room"]["id"])
     ctx, pg = await r.page(b, "cel", "light")
     await r.open(pg, f"#/i/{casa['id']}", ".dlg .ihead")

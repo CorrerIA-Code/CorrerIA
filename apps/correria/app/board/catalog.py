@@ -16,7 +16,7 @@ def tempo_txt(v):
     return f"{v} s" if v < 60 else f"{v // 60} min" + (f" {v % 60} s" if v % 60 else "")
 
 
-MAX_LISTAS = 105  # +encomendas; +cotas e voo (80 prontos, mais as 9 listas prontas); Eram 100
+MAX_LISTAS = 105  # cabem todas as prontas e mais algumas da pessoa
 MAX_SENSORES = 8
 MAX_PRONTA = 40  # Os sensores escolhidos para uma lista pronta (a casa toda pode ter muitas tomadas)
 MAX_NOME = 40
@@ -85,7 +85,6 @@ MODELOS = (
     ("lista_compras", "Lista de compras", "O que está na lista e onde está mais barato.", "economia"),
     ("continuar", "Continuar assistindo", "As séries em andamento, onde parou e quantos faltam.", "odisseia"),
     ("garantias", "Garantias", "As garantias que vencem.", "inventario"),
-    # O gerencia_metas do GerencIA
     ("metas", "Metas", "O que falta para ganhar mais nos benefícios.", "gerencia"),
     # Mais nove da casa e dez dos apps
     ("alertas", "Alertas da casa", "Fumaça, gás, monóxido e vazamento de água.", ""),
@@ -117,7 +116,6 @@ MODELOS = (
     ("semana", "Próximos 7 dias", "Os compromissos dos próximos dias.", "cronologia"),
     ("quero_jogar", "Quero jogar", "Os jogos da lista da casa.", "odisseia"),
     ("quero_ler", "Quero ler", "Os livros da lista da casa.", "odisseia"),
-    # O Salário por hora e as contas da hora
     ("horas", "Horas do mês", "As horas lançadas, a média por dia útil e a previsão do salário.", "gerencia"),
     ("contas_hoje", "Contas de hoje e amanhã", "As contas atrasadas e as que vencem hoje ou amanhã.", "gerencia"),
     # O gráfico da casa que cabe num quadro (o indicadores de cada app)

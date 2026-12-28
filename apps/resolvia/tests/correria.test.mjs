@@ -1,7 +1,7 @@
 // shared/correria.js: the key of the CorrerIA, the file share/resolvia/correria.json and who used it last.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { Correria, sameKey, ipOf, localIso, ROTA, bearerIs, addressOf, keyIn, writePrivate } from "../rootfs/app/shared/correria.js";
 import { tmpDir, fakeLog, local } from "./_helpers.mjs";

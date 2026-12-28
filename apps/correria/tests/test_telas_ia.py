@@ -6,7 +6,7 @@ import os
 import re
 import shutil
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import AppFalso, diz_quem_administra, pasta_temp
 from tests.test_acessos import PeloConector
@@ -312,7 +312,7 @@ class NaConversa(Base, Casa):
 
     def test_a_conversa_reaberta_pede_de_novo(self):
         self.lista["Café"] = (1, "sem preço na última busca", True)
-        q = self.conversa("compras", velho=30)
+        self.conversa("compras", velho=30)
         self.ia.wait_for_timeout(200)
         self.assertEqual(self.lidos, ["economia_lista"], "a de agora não pede outra vez")
         q = self.conversa("compras", velho=4000)
@@ -334,7 +334,6 @@ class NaConversa(Base, Casa):
 
     def test_o_que_nao_e_dado_da_tela(self):
         self.on = False
-        q = mock.Mock()
         with mock.patch.object(self.t, "vale", lambda quem: True):
             q = self.conversa("compras")
         self.assertEqual(q.locator(".aviso").inner_text(), T.DESLIGADAS)

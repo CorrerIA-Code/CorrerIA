@@ -6,12 +6,10 @@ import tempfile
 import time
 import unittest
 import urllib.error
-from unittest import mock
+import unittest.mock as mock
 
 
-import _boot  # noqa: F401  (põe app no caminho)
 from integrations import codigo_barras
-from shared import nfce
 
 EAN13 = "7891000100103"  # EAN-13 válido
 EAN13_B = "7891000053508"  # outro EAN-13 válido

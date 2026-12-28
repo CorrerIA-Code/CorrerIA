@@ -6,7 +6,7 @@ import os
 import unittest
 import urllib.error
 from datetime import date
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio
 from tests.apoio import S

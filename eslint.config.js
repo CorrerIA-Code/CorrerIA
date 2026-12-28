@@ -11,7 +11,7 @@ const nomes = {
   "no-undef": 2,
   "no-unused-vars": [2, { args: "none", caughtErrors: "all", ignoreRestSiblings: true, varsIgnorePattern: "^_", destructuredArrayIgnorePattern: "^_" }],
 };
-const tudo = { ...globals.browser, ...globals.node, __VERSAO__: "readonly", __NOVIDADES__: "readonly" };
+const tudo = { ...globals.browser, ...globals.node, __VERSAO__: "readonly", __NOVIDADES__: "readonly", __APP_VERSION__: "readonly", __MEMORIA_VERSION__: "readonly" };
 
 export default [
   { ignores: ["**/node_modules/**", "**/vendor/**", "**/*.min.js", "apps/*/web/shared/**", "apps/*/preview/**", "apps/*/frontend/dist/**", "apps/*/rootfs/app/www/**", "apps/economia/app/www/**"] },

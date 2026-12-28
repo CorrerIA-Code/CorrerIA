@@ -3,7 +3,7 @@
 import "./_lit.mjs";
 import { describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { nothing } from "../frontend/vendor/lit-all.min.js";
 import { render, text } from "./_lit.mjs";
 import { CronoMixin, enderecoCrono, cronoStyles } from "../frontend/src/core/crono.js";
@@ -214,7 +214,7 @@ describe("2.153.0: o Editar da CronologIA", () => {
     assert.match(src, /if \(!semCrono && this\._mirrored\(list\.id, item\.uid\) && this\._abrirCrono\(list, item\)\) return;/);
     assert.match(src, /if \(this\._sheet === "crono"\) return this\._cronoFechar\(\);/);
     assert.match(src, /JANELAS_LARGAS = new Set\(\[[^\]]*"crono"/);
-    assert.match(src, /class ResolviaPanel extends FilaMixin\(SalvarMixin\(ComoSeFazMixin\(CronoMixin\(JanelaMixin\((\w+Mixin\()*GuardaMixin\(/);
+    assert.match(src, /class ResolviaPanel extends (?:\w+\()*FilaMixin\(SalvarMixin\(ComoSeFazMixin\(CronoMixin\(JanelaMixin\((\w+Mixin\()*GuardaMixin\(/);
     assert.match(cronoStyles, /\.sheet\.sheet-cr \{ height: min\(860px, 94dvh\); max-height: 94dvh;/);
   });
 });

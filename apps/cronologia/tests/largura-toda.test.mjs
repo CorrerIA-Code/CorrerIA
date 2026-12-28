@@ -1,7 +1,7 @@
 // No computador, a tela na largura toda ao lado da barra lateral, como a Conversa do CorrerIA; nada de largura máxima.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 
 const css = readFileSync(new URL("../frontend/src/styles/styles.js", import.meta.url), "utf8").replace(/\s+/g, " ");
 

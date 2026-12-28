@@ -47,9 +47,8 @@ CAPAS = os.path.join(DATA_DIR, "capas")
 VERSOES = os.path.join(DATA_DIR, "versoes")
 BACKUPS = os.path.join(SHARE_DIR, "backups")
 PERMITIDOS = {"172.30.32.2", "127.0.0.1", "::1"}  # o ingress do Home Assistant chega sempre por este endereço
-# o endereço da tela no navegador, dentro do Home Assistant (/api/hassio_ingress/<token>), pelo cabeçalho que o ingress manda a cada pedido
-# (X-Ingress-Path); vai para o correria.json (tela), e o Adicionar do CorrerIA abre a janela de cadastro daqui num quadro. Fica no /data,
-# para as reinicializações (como o da CronologIA)
+# O endereço da tela no navegador, dentro do Home Assistant (/api/hassio_ingress/<token>), pelo cabeçalho X-Ingress-Path de cada pedido; vai
+# para o correria.json (tela), e o Adicionar do CorrerIA abre a janela de cadastro daqui num quadro. Fica no /data, para depois de reiniciar
 INGRESS_RE = re.compile(r"^/api/hassio_ingress/[A-Za-z0-9_-]{8,128}$")
 TELA_ARQ = os.path.join(DATA_DIR, "tela.txt")
 MAX_CORPO = 1024 * 1024

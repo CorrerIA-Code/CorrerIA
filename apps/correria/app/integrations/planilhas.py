@@ -28,6 +28,7 @@ from integrations import notebook
 from integrations import planilhas_ler as L
 from integrations.google_conta import ErroGoogle
 from integrations.planilhas_ler import ErroLista
+import contextlib
 
 SHEETS = "https://sheets.googleapis.com/v4/spreadsheets"
 DRIVE = "https://www.googleapis.com/drive/v3/files"
@@ -213,10 +214,8 @@ class Planilhas:
     def esquecer(self):
         """O id, a última vez e a fila (o Começar do zero). Os arquivos continuam no Drive."""
         with self.trava:
-            try:
+            with contextlib.suppress(OSError):
                 os.remove(self.estado_arq)
-            except OSError:
-                pass
 
     def _item(self, chave):
         return dict(self.estado()["itens"].get(chave) or {})

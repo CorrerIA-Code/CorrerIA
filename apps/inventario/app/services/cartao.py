@@ -1,11 +1,11 @@
-"""A garantia que o cartão dá a mais. Só contas, sem rede e sem IA. O GerencIA diz quais cartões têm o
-benefício e até quantos meses cada um soma (o cartoes_garantia do integracao.json); o item guarda em qual foi comprado:
+"""A garantia que o cartão dá a mais. Só contas, sem rede e sem IA. O GerencIA diz quais cartões têm o benefício e até quantos meses cada um
+soma (o cartoes_garantia do integracao.json); o item guarda em qual foi comprado:
 
-card: {id, nome, meses, em?, bilhete?, ate?} em: o dia da compra; bilhete: o dia em que foi marcado como emitido;
-                                                   ate: até quando vai com a do cartão (gravado aqui, a cada mudança)
+card: {id, nome, meses, em?, bilhete?, ate?}
+em: o dia da compra; bilhete: o dia em que foi marcado como emitido; ate: até quando vai com a do cartão (gravado aqui, a cada mudança)
 
-A regra comum: o cartão dobra a garantia do fabricante, até o limite dele, e só vale com o bilhete emitido antes do defeito. Ela muda com o banco e o
-tipo de cartão: o app só avisa, quem confirma é o banco."""
+A regra comum: o cartão dobra a garantia do fabricante, até o limite dele, e só vale com o bilhete emitido antes do defeito. Ela muda com
+o banco e o tipo de cartão: o app só avisa, quem confirma é o banco."""
 import calendar
 import re
 from datetime import date, timedelta

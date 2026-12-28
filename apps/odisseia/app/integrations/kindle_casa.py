@@ -1,6 +1,6 @@
-"""O Kindle de cada pessoa da casa, por cima do kindle.py: guarda a entrada de cada uma (kindle.json, 600: os códigos nunca vão
-para a tela, o Registro, o Exportar nem outra pessoa), lê de meia em meia hora e anda a página dos livros da lista. Quem sabe dos
-títulos é o server.py: livros(pid) devolve os que valem para a pessoa e mover(tid, página, pid) muda."""
+"""O Kindle de cada pessoa da casa, por cima do kindle.py: guarda a entrada de cada uma (kindle.json, 600: os códigos nunca vão para a tela,
+o Registro, o Exportar nem outra pessoa), lê de meia em meia hora e anda a página dos livros da lista. livros(pid) devolve os títulos que
+valem para a pessoa, e mover(tid, página, pid) muda."""
 import json
 import os
 import secrets

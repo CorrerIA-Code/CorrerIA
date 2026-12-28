@@ -3,6 +3,7 @@
 # Cada campo começa em Manter; só aparece com a opção dele ligada (Controlar prazos, Usar cômodos, Usar equipamentos,
 # Serviços externos); o que uma lista não aceita fica como estava (prazo numa lista sem datas) e o aviso diz.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -16,11 +17,11 @@ SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA; INV = INVENTARIA + "/inventario"
 T = tempfile.mkdtemp(prefix="rvb-", dir=SP)
 DATA, SHARE, INVDATA = f"{T}/data", f"{T}/share", f"{T}/invdata"
 for d in (DATA, SHARE, INVDATA): os.makedirs(d)
-json.dump({"format": "inventario-casa", "schema": 1, "rev": 1, "items": [
+Path(f"{INVDATA}/inventario.json").write_text(json.dumps({"format": "inventario-casa", "schema": 1, "rev": 1, "items": [
     {"id": "coz-001", "room": "cozinha", "seq": 1, "zone": "", "name": "Geladeira", "details": "", "cat": "eletronicos", "qty": "1", "value": None, "photos": []},
     {"id": "ban-001", "room": "banheiro", "seq": 1, "zone": "", "name": "Chuveiro", "details": "", "cat": "utilidades", "qty": "1", "value": None, "photos": []}], "rooms": [
     {"id": "cozinha", "code": "COZ", "name": "Cozinha", "order": 1, "cover": 0, "photos": []},
-    {"id": "banheiro", "code": "BAN", "name": "Banheiro", "order": 2, "cover": 0, "photos": []}]}, open(f"{INVDATA}/inventario.json", "w"))
+    {"id": "banheiro", "code": "BAN", "name": "Banheiro", "order": 2, "cover": 0, "photos": []}]}))
 n_ok, failed = 0, []
 def check(c, label):
     global n_ok
@@ -28,10 +29,13 @@ def check(c, label):
     if c: n_ok += 1
     else: failed.append(label)
 procs = []
-procs.append(subprocess.Popen(["python3", f"{INV}/app/server.py"], env=dict(os.environ, INV_DATA=INVDATA, INV_SHARE=f"{SHARE}/inventario", INV_SEED=f"{INV}/seed", INV_WEB=f"{INV}/app/web", INV_PORT="8097", INV_ALLOW="10.9.9.9", INV_URL_INTERNA="http://127.0.0.1:8097"), stdout=open(f"{T}/inv.log", "w"), stderr=subprocess.STDOUT))
-procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo", FAKE_HA_EXTRA="1"), stdout=open(f"{T}/fake.log", "w"), stderr=subprocess.STDOUT))
+with open(f"{T}/inv.log", "w") as saida:
+    procs.append(subprocess.Popen(["python3", f"{INV}/app/server.py"], env=dict(os.environ, INV_DATA=INVDATA, INV_SHARE=f"{SHARE}/inventario", INV_SEED=f"{INV}/seed", INV_WEB=f"{INV}/app/web", INV_PORT="8097", INV_ALLOW="10.9.9.9", INV_URL_INTERNA="http://127.0.0.1:8097"), stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{T}/fake.log", "w") as saida:
+    procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo", FAKE_HA_EXTRA="1"), stdout=saida, stderr=subprocess.STDOUT))
 time.sleep(1)
-procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=open(f"{T}/app.log", "w"), stderr=subprocess.STDOUT))
+with open(f"{T}/app.log", "w") as saida:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT))
 time.sleep(1.5)
 def stored(): return guardado(DATA)
 WS = """(msgs) => new Promise((res) => { const out = []; const ws = new WebSocket(location.origin.replace('http','ws') + '/ws'); let n = 0; ws.onopen = () => msgs.forEach((m, k) => ws.send(JSON.stringify({id: k + 1, ...m}))); ws.onmessage = (e) => { const d = JSON.parse(e.data); if (d.type === 'result') { out[d.id - 1] = d.result; if (++n === msgs.length) { ws.close(); res(out); } } }; })"""
@@ -47,6 +51,7 @@ async def wait_for(fn, label, tries=40):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()

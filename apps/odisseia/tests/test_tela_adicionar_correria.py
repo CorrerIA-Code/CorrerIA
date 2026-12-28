@@ -5,7 +5,7 @@ mentira (servida pelo route do Playwright, na origem do servidor de teste); o se
 tests/test_tela.py, em portas livres."""
 import unittest
 
-from tests import apoio, test_tela as T
+from tests import test_tela as T
 from tests.apoio import S
 
 # a página em volta: o quadro, a lista dos avisos (só os do quadro, da mesma origem) e o Home Assistant no alto (o tema)

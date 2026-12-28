@@ -29,8 +29,7 @@ def _v(it, taxas) -> float:
 
 
 def _bruto(it, taxas) -> float:
-    """O mesmo, sem arredondar: as somas (do cômodo, da categoria, da busca) somam assim, como a tela (que soma os valores
-    e arredonda só o total; antes, somar os já arredondados dava alguns centavos de diferença)."""
+    """O mesmo, sem arredondar: as somas (do cômodo, da categoria, da busca) arredondam só o total, como a tela."""
     if taxas:
         return enabled.item_hoje(it, taxas)
     try:
@@ -213,7 +212,7 @@ def _linha(it, cats=None, taxas=None) -> dict:
             out["usado_em"] = enabled.used_in_text(it)
         if clean.clean_dur(it.get("dur")):
             out["duracao"], out["duracao_dias"] = dates.dur_text(it.get("dur")), clean.clean_dur(it.get("dur"))
-            if dates.dur_until(it):  # Até quando dura
+            if dates.dur_until(it):
                 out["dura_ate"] = dates.dur_until(it)
         if dates.validade_de(it):
             out["validade"] = dates.validade_de(it)
@@ -232,7 +231,7 @@ def _linha(it, cats=None, taxas=None) -> dict:
     out["categoria"] = cats.get(it.get("cat"), cats.get("outros", "Outros"))
     if str(it.get("qty") or "1") != "1":
         out["quantidade"] = it.get("qty")
-    if warranty.warranty_days(it) is not None:  # A Garantia até
+    if warranty.warranty_days(it) is not None:
         out["garantia_ate"], out["garantia_dias"] = warranty.garantia_ate(it), warranty.warranty_days(it)
     out.update(_prazo(it))
     if it.get("sale"):
@@ -241,7 +240,7 @@ def _linha(it, cats=None, taxas=None) -> dict:
             out["preco_pedido"] = _num(it["sale"]["price"])
         if it["sale"].get("note"):
             out["observacao_da_venda"] = it["sale"]["note"]
-    if it.get("lentTo"):  # Com quem está
+    if it.get("lentTo"):
         out["emprestado_para"], out["emprestado_desde"] = it["lentTo"], it.get("lentAt") or ""
     out["valor"] = _v(it, taxas)
     if taxas:

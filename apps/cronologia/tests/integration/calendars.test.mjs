@@ -9,7 +9,6 @@ import { startStack, day, isoAt, waitFor } from "./harness.mjs";
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { tmpDir } from "../helpers.mjs";
 import { noDiaCerto } from "../../rootfs/app/helpers/repeticao.js";

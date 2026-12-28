@@ -215,7 +215,7 @@ class ALeitura(Base):
 
     def test_o_texto_que_nao_abre(self):
         from services import gov
-        from unittest import mock
+        import unittest.mock as mock
         with mock.patch.object(gov, "texto", side_effect=RuntimeError("x")):
             self.assertEqual(self.chega("a1", assunto="Consulta em 12/01/2027 às 14h30"), 1)
         self.assertEqual((self.chegou[0]["hora"], self.chegou[0]["local"]), ("14:30", ""))

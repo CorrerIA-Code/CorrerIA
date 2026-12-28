@@ -11,9 +11,9 @@ from integrations import home_assistant, keys, quotas, web
 import settings
 from stores import direct as stores_direct, names
 
-# ---------- lojas do raio pelo mapa: a casa do Home Assistant + OpenStreetMap (e Google Places, com chave) ----------
-# A IA não tem mapa: ela acha as lojas que aparecem na busca e estima a distância. O mapa diz quais lojas existem
-# no raio, com endereço e distância de verdade (para rede, a filial mais perto), e a IA só procura os preços.
+# As lojas do raio pelo mapa: a casa do Home Assistant + OpenStreetMap (e Google Places, com chave). A IA não tem mapa: ela acha as lojas
+# que aparecem na busca e estima a distância. O mapa diz quais existem no raio, com endereço e distância de verdade (para rede, a filial
+# mais perto), e a IA só procura os preços.
 LOJAS_MAPA = os.path.join(settings.DATA, "lojas_mapa.json")
 OVERPASS = os.environ.get("OFERTAS_OVERPASS", "https://overpass-api.de/api/interpreter")
 GOOGLE_PLACES = os.environ.get("OFERTAS_GOOGLE_PLACES", "https://places.googleapis.com/v1/places:searchNearby")

@@ -5,7 +5,7 @@ import json
 import os
 import unittest
 from datetime import datetime, timezone
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import pasta_temp, QUADRO
 from tests.test_rondas import Base, S

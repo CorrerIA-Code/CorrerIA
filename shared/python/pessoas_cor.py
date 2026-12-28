@@ -1,12 +1,8 @@
-"""As cores das pessoas e dos pets da casa: o mesmo arquivo no InventarIA, no OdisseIA, no GerencIA, no EconomIA e no
-CorrerIA (o grupo no tools/iguais.py; ao mudar, copie para os outros). Só biblioteca padrão do Python.
+"""As cores das pessoas e dos pets da casa. A CronologIA grava no share/cronologia/integracao.json o campo `pessoas`: [{nome, pet, cor}],
+cada um com uma das 12 cores da paleta da família; os outros apps leem por aqui e pintam o botão da pessoa.
 
-A CronologIA grava no share/cronologia/integracao.json o campo `pessoas`: [{nome, pet, cor}], todas as pessoas e os pets
-da casa, cada um com uma das 12 cores da paleta da família. Os outros apps leem por aqui e pintam o botão da pessoa (o
-pontinho e, marcado, o fundo clarinho na cor). A pessoa é achada pelo nome: primeiro o nome inteiro, sem acento nem
-maiúsculas; senão, o primeiro nome, quando só uma pessoa da lista tem esse primeiro nome. Sem o arquivo, sem o campo ou
-sem a pessoa, nenhuma cor (o botão fica como os outros).
-"""
+A pessoa é achada pelo nome inteiro, sem acento nem maiúsculas; senão, pelo primeiro nome, quando só uma da lista o tem. Sem o arquivo,
+sem o campo ou sem a pessoa, nenhuma cor."""
 from __future__ import annotations
 
 import json

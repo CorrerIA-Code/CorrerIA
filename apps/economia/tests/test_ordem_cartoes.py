@@ -9,7 +9,7 @@ import unittest
 import urllib.error
 import urllib.request
 import zlib
-from unittest import mock
+import unittest.mock as mock
 
 from apoio import APP, Cenario
 
@@ -196,7 +196,7 @@ class Rota(Cenario):
         novo = S.ler_config()
         self.assertEqual((novo["graficos_ordem"], novo["graficos_ocultos"], len(novo["lista"])), (["reposicao"], ["gasto"], 2))
         # a mesma página que gravou a ordem não dá conflito no Salvar seguinte
-        st, j = self.pede("POST", "/api/graficos/ordem", {"graficos_ordem": ["economia"]}, cab={"X-Pagina": "pc-ana"})
+        _st, j = self.pede("POST", "/api/graficos/ordem", {"graficos_ordem": ["economia"]}, cab={"X-Pagina": "pc-ana"})
         req = urllib.request.Request(f"http://127.0.0.1:{self.porta}/api/config", data=json.dumps(dict(novo, graficos_ordem=["economia"])).encode(), method="PUT",
                                      headers={"Content-Type": "application/json", "X-Pagina": "pc-ana"})
         with urllib.request.urlopen(req, timeout=20) as r:
@@ -206,7 +206,7 @@ class Rota(Cenario):
     def test_o_comecar_do_zero_guarda_a_ordem(self):
         S = self.S
         self.pede("POST", "/api/graficos/ordem", {"graficos_ordem": ["gasto"], "graficos_ocultos": ["economia"], "relatorio_ordem": ["itens"], "relatorio_ocultos": ["gasto"]})
-        st, j = self.pede("POST", "/api/zerar", {})
+        st, _j = self.pede("POST", "/api/zerar", {})
         self.assertEqual(st, 200)
         cfg = S.ler_config()
         self.assertEqual((cfg["graficos_ordem"], cfg["graficos_ocultos"], cfg.get("lista")), (["gasto"], ["economia"], None))

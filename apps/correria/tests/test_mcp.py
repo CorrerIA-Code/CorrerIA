@@ -89,7 +89,7 @@ class TestMcp(unittest.TestCase):
         self.assertEqual(r, {"content": [{"type": "text", "text": M.SO_NA_CONVERSA}], "isError": True})
         self.assertIn("Peça na Conversa do CorrerIA.", M.SO_NA_CONVERSA)
         self.assertEqual(self.app.feitos, [], "não chegou ao app")
-        quem, f, args, texto, erro = self.gravados[-1]
+        _quem, f, args, texto, erro = self.gravados[-1]
         self.assertEqual((f["id"], args["descricao"], texto, erro), ("gerencia_lancar", "Portão", M.SO_NA_CONVERSA, True))
         self.assertFalse(self.s.tratar(rpc("tools/call", {"name": "gerencia_lancar", "arguments": {"descricao": "Feira", "valor": 1}}), QUEM)["result"]["isError"])
         self.assertEqual((ditos[-1], len(self.app.feitos)), (("gerencia_lancar", {"descricao": "Feira", "valor": 1}), 1))

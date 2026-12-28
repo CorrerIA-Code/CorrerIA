@@ -3,6 +3,7 @@
 # celular e o Sair saem dela; uma janela aberta por cima fecha primeiro; arrastar não troca de aba; nada passa da largura em 320 px. Só em tela
 # grande (1100 px ou mais, como no MemorIA): no celular e no tablet em pé, sem o botão; a tela que fica estreita sai da tela cheia.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 import asyncio, json, os, subprocess, time, shutil
 from playwright.async_api import async_playwright
@@ -16,12 +17,14 @@ def check(c, label):
     else: failed.append(label)
 data = f"{SP}/crcheia-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share"); os.makedirs(f"{SP}/shots", exist_ok=True)
-json.dump({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}}}, open(f"{data}/cronologia.json", "w"))
+Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}}}))
 env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.3)
 
 FULL = "() => document.querySelector('cronologia-app').hasAttribute('full')"

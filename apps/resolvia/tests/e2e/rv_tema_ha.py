@@ -66,7 +66,6 @@ with sync_playwright() as p:
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto("http://ha.test/")
-    fr = pg.frame_locator("#app")
     app = pg.frames[1]
     app.wait_for_load_state()
     pg.wait_for_timeout(1500)

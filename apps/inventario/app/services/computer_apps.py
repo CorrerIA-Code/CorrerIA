@@ -93,8 +93,8 @@ def pc_find_prompt(texto: str, fotos: int) -> str:
          "trabalho ou da loja de apps)" + (" e no texto abaixo" if texto else "") if fotos else "No texto abaixo")
         + ", liste cada programa que aparece.",
         "- nome: como o programa se chama no site dele (ex.: \"Microsoft Excel\", não \"EXCEL.EXE\"); sem a versão; sem repetir.",
-        "- sistema: true para as partes do sistema e para os drivers, as bibliotecas e os atualizadores (ex.: \"Microsoft "
-        "Visual C++ Redistributable\", \"Driver de vídeo\", \"Windows Update\"); false para o resto.",
+        ("- sistema: true para as partes do sistema e para os drivers, as bibliotecas e os atualizadores (ex.: \"Microsoft "
+        "Visual C++ Redistributable\", \"Driver de vídeo\", \"Windows Update\"); false para o resto."),
         f"No máximo {phone_apps.APPS_LER_MAX} programas. Não invente: só o que está escrito.",
         'Responda somente com um objeto JSON, sem texto antes ou depois: {"apps": [{"nome": "...", "sistema": false}]}',
     ] + (["", "Texto:", "<<<", texto, ">>>"] if texto else []))

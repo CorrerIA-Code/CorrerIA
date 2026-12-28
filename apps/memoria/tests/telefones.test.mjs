@@ -3,7 +3,7 @@
 // aos pedaços.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { controls, render, text } from "./_lit.mjs";
 import { telefonesDe, temTelefone } from "../rootfs/app/helpers/telefones.js";
 import { hasLinks, parseLinks } from "../rootfs/app/helpers/links.js";

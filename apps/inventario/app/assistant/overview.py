@@ -34,11 +34,10 @@ def _dias_txt(n: int, passado: str, futuro: str) -> str:
 
 
 def _agora() -> str:
-    """O que vale agora, em linhas curtas, para o Agora do CorrerIA: {linhas: [{texto, detalhe?, tom?: atrasado|hoje}], total}. Os consumíveis que
-    acabaram ou acabam em AGORA_ACABA dias (o Dura até ou a validade) e as garantias que acabam em AGORA_GARANTIA dias; o que já passou primeiro,
-    depois o de hoje, depois o resto pela data. O que já está na lista de compras do EconomIA diz isso no detalhe e no na_lista; as notas fiscais
-    por lançar (AGORA_NOTAS linhas) e as novidades que ninguém leu (AGORA_NOVAS), sem tirar o lugar dos outros: os recalls na frente de tudo, as
-    notas e as outras novidades no fim; notas_por_lancar e novidades_para_ler dizem quantas são."""
+    """O que vale agora, para o Agora do CorrerIA: {linhas: [{texto, detalhe?, tom?: atrasado|hoje}], total}. Os recalls por ler na frente;
+    depois os consumíveis que acabaram ou acabam em AGORA_ACABA dias e as garantias que acabam em AGORA_GARANTIA dias, pela data; no fim,
+    as notas fiscais por lançar (AGORA_NOTAS linhas) e as outras novidades (AGORA_NOVAS), que não tiram o lugar dos outros. O que já está
+    na lista de compras do EconomIA diz isso no detalhe e no na_lista. notas_por_lancar e novidades_para_ler dizem quantas são."""
     from datetime import date
     hoje = news_mod.news_today()
     na_lista = economia.lista_sabida(economia.consumiveis_acabando(definitions.AGORA_ACABA))
@@ -57,11 +56,11 @@ def _agora() -> str:
             n = warranty.warranty_days(it)
             if n is not None and 0 <= n <= definitions.AGORA_GARANTIA:
                 itens.append((n, {"texto": nome, "detalhe": "garantia " + _dias_txt(n, "acabou", "acaba"), **({"tom": "hoje"} if n == 0 else {}), "tipo": "garantia"}))
-            if warranty.bilhete_falta(it):  # IN-P01
+            if warranty.bilhete_falta(it):
                 n = (date.fromisoformat(it["warranty"]) - hoje).days
                 itens.append((n, {"texto": nome, "detalhe": f"emitir o bilhete da garantia do cartão até {dates.dia_br(it['warranty'])}", "tipo": "garantia"}))
             p = warranty.prazo_devolver(it)
-            if p and p[0] == "devolver":  # IN-S01
+            if p and p[0] == "devolver":
                 itens.append((p[2], {"texto": nome, "detalhe": "dá para devolver até " + ("hoje" if p[2] == 0 else "amanhã" if p[2] == 1 else dates.dia_br(p[1])),
                                      **({"tom": "hoje"} if p[2] == 0 else {}), "tipo": "garantia"}))
     itens.sort(key=lambda x: x[0])
@@ -163,7 +162,7 @@ def _buscar(a) -> str:
         except values.ErroFerramenta:
             if not enabled.consumiveis_enabled():
                 raise
-            cat = values._achar_categoria(a["categoria"], cons=True)  # Uma categoria dos consumíveis
+            cat = values._achar_categoria(a["categoria"], cons=True)
     vmin = values._valor(a["valor_min"]) if a.get("valor_min") not in (None, "") else None
     vmax = values._valor(a["valor_max"]) if a.get("valor_max") not in (None, "") else None
     sem_foto = a.get("sem_foto")
@@ -239,7 +238,7 @@ def _buscar(a) -> str:
             continue
         if zona is not None and zona not in text.fold(it.get("zone") or ""):
             continue
-        if palavras:  # como a busca da tela (matches no app.js), mais a observação
+        if palavras:  # como a busca da tela (matches na tela), mais a observação
             onde = text.fold(" ".join(str(x or "") for x in (it.get("name"), it.get("details"), it.get("zone") if zonas else "", it.get("flag"), it.get("lote"), it.get("lentTo"), *values._de_antes(it), pecas_m.busca_txt(it.get("pecas")) if devices.pecas_on() else "",
                                                             values._nome_comodo(it.get("room")), store.STORE.tag(it), cats.get(it.get("cat"), ""))))
             if not all(w in onde for w in palavras):

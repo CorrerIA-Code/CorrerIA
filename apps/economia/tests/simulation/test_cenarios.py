@@ -210,7 +210,7 @@ def c_sem_tamanho(it):
 
 
 def c_economia_sem_tamanho(it):
-    A, B, sh, r = _sem_tamanho(it)
+    _A, _B, sh, r = _sem_tamanho(it)
     if _ctx["S"].tamanho_nome(sh[0]["titulo"]):
         return None
     if r.economia:
@@ -225,7 +225,7 @@ def _kit(it):
 
 
 def c_kit(it):
-    A, B, C, r = _kit(it)
+    _A, _B, C, r = _kit(it)
     p = next((p for p in r.precos if p["id"] == C[0]["id"]), None)
     if p and p["a_parte"] != "kit":
         return [f"R$ {p['preco']:.2f} de «{C[0]['titulo']}» em Mercado Gama (12 vezes o comum) não foi posto à parte ({r.resumo()})"]
@@ -233,7 +233,7 @@ def c_kit(it):
 
 
 def c_economia_kit(it):
-    A, B, C, r = _kit(it)
+    A, B, _C, r = _kit(it)
     eco = round(B[0]["preco"] - A[0]["preco"], 2)
     if r.economia and r.economia > eco + 0.011:
         return [f"dados_lista: economia de R$ {r.economia:.2f} contando a caixa de Mercado Gama (a certa é R$ {eco:.2f})"]

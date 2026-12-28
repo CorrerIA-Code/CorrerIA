@@ -14,9 +14,8 @@ import settings
 from services import jobs
 from ai import web_answer
 
-# ---------- Preço de mercado (usado no Brasil; 1.165.0): na ficha de qualquer item da casa ou bem, e em lote em
-# Pesquisas da IA › Preços de mercado (para as categorias fixas: Eletrônicos, Utilidades e Veículos). Fica guardado até
-# o item mudar (nome ou detalhes), como os Recursos e os Pareceres; nunca altera o valor do item sozinho.
+# O preço de mercado (usado, no Brasil): na ficha de qualquer item da casa ou bem e, em lote, em Pesquisas da IA › Preços de mercado (só as
+# categorias fixas). Fica guardado até o nome ou os detalhes mudarem; nunca altera o valor do item sozinho.
 MERC_LOCK = threading.Lock()
 MERC_LOTE_MAX = 200
 MOCK_MERC = {"produto": "Produto de exemplo", "preco_medio": 450.0, "preco_min": 350.0, "preco_max": 580.0, "preco_novo": 900.0,
@@ -57,8 +56,8 @@ def merc_prompt(it: dict) -> str:
         f"Categoria: {cat}" if cat and cat != "Outros" else "",
         f"Hoje é {news.news_today().isoformat()}.",
         "",
-        "Use a busca na web agora: procure anúncios reais de venda deste produto USADO no Brasil (Mercado Livre, OLX, "
-        "Enjoei, Webmotors para veículos, lojas de seminovos), como estão hoje. Não use só o que você lembra.",
+        ("Use a busca na web agora: procure anúncios reais de venda deste produto USADO no Brasil (Mercado Livre, OLX, "
+        "Enjoei, Webmotors para veículos, lojas de seminovos), como estão hoje. Não use só o que você lembra."),
         "Estime o preço médio de mercado para venda como usado em bom estado no Brasil, em reais (BRL):",
         '- "preco_medio": número (ex.: 450 ou 1250.5), o valor médio de venda de usados no Brasil.',
         '- "preco_min" e "preco_max": números, a faixa típica de anúncios de usados em bom estado.',

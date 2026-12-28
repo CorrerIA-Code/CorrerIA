@@ -1,10 +1,6 @@
-"""Quanto cada item gasta de luz por mês, pelo medidor dele no Home Assistant.
-
-Só vale para o que tem medidor: uma tomada que mede, um aparelho que diz o próprio consumo ou um medidor escolhido no Editar do item. O app não
-estima o resto.
-
-Aqui ficam as contas, sem rede: quais são os medidores, o pedido das estatísticas dos últimos 30 dias inteiros e o gasto por mês. O server.py lê o
-Home Assistant e o preço do kWh do GerencIA."""
+"""Quanto cada item gasta de luz por mês, pelo medidor dele no Home Assistant: uma tomada que mede, um aparelho que diz o próprio consumo ou
+um medidor escolhido no Editar do item. O app não estima o resto. Aqui, só as contas, sem rede: quais são os medidores, o pedido das
+estatísticas dos últimos 30 dias inteiros e o gasto por mês."""
 import re
 from datetime import datetime, timedelta
 
@@ -108,7 +104,7 @@ def _br(n, casas) -> str:
 
 
 def reais(v) -> str:
-    """Sem os centavos a partir de R$ 10: é a média de um mês (o luzReais do state.js)."""
+    """Sem os centavos a partir de R$ 10: é a média de um mês (o luzReais da tela)."""
     return f"R$\u00a0{_br(v, 0 if v >= 10 else 2)}"
 
 

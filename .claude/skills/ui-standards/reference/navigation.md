@@ -72,7 +72,7 @@ A barra, o Agora, o Mais, o alto das telas e o Voltar. As medidas estão em `mea
 - **Novidades da versão**: no
   **Sobre**, logo abaixo do cartão da CorrerIA Code, o cartão com o megafone (`megaphone`) mostra o que o `CHANGELOG.md` diz
   da versão que está rodando, com «Versão X» em cima. As cinco de antes ficam no fim do cartão, em **Versões anteriores**, uma
-  linha que dobra, fechada. O texto vem do `CHANGELOG.md` que vai na imagem (o `lib/novidades.js`, igual nos três em Node, e o
+  linha que dobra, fechada. O texto vem do `CHANGELOG.md` que vai na imagem (o `shared/novidades.js`, igual nos três em Node, e o
   `novidades.py`, igual nos cinco em Python), nunca de uma cópia escrita na tela. Sem o arquivo, o cartão não aparece.
 - O Voltar do celular fecha o que abriu por último (a janela, a Conversa, o menu do clipe, a seleção, uma confirmação,
   o outro horário espiado) e nunca sai do app sem querer: cada coisa aberta ocupa uma entrada no histórico. Gravando

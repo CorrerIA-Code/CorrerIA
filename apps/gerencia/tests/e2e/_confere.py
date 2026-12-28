@@ -8,7 +8,6 @@ from datetime import date
 
 if os.environ.get("COBERTURA_TELA"):  # a medida da tela (tools/cobertura_tela.py --juntar): as páginas deste script contam
     sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-    import tests  # noqa: F401,E402 (o tests/__init__.py liga o tests/cobertura_tela.py)
 
 falhas = []
 

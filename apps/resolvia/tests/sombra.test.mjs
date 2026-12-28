@@ -4,17 +4,18 @@
 // nenhuma propriedade da tela tem o nome de um método (fora o `this.x = this.x.bind(this)`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "./_source.mjs";
 
 const DIR = new URL("../frontend/src/", import.meta.url);
-const SRC = readdirSync(DIR).filter((f) => f.endsWith(".js"));
+// (a ligação com o servidor não é da tela: os avisos dela são propriedades)
+const SRC = readdirSync(DIR).filter((f) => f.endsWith(".js") && !/connection|app-hass/.test(f));
 
 test("2.124.1: nenhuma propriedade da tela toma o lugar de um método", () => {
   const metodos = new Map();
   const props = new Map();
   for (const f of SRC) {
     const s = readFileSync(new URL(f, DIR), "utf8");
-    for (const m of s.matchAll(/^ {2}(?:async |static )?([A-Za-z_$][\w$]*)\s*\([^)]*\)\s*\{/gm)) {
+    for (const m of s.matchAll(/^ {2}(?: {2})?(?:async |static )?([A-Za-z_$][\w$]*)\s*\([^)]*\)\s*\{/gm)) {
       if (m[1] !== "constructor") metodos.set(m[1], f);
     }
     for (const m of s.matchAll(/this\.([A-Za-z_$][\w$]*)\s*=(?![=>])\s*(this\.([A-Za-z_$][\w$]*)\.bind\(this\))?/g)) {

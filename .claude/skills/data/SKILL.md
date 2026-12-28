@@ -5,10 +5,10 @@ description: Use antes de guardar uma coisa nova num app CorrerIA, mudar o forma
 
 # Os dados no banco
 
-Cada app guarda os dados da casa num arquivo SQLite, `/data/<app>.db`, só pelo `banco.py` (os 5 em Python) ou pelo `lib/banco.js`
+Cada app guarda os dados da casa num arquivo SQLite, `/data/<app>.db`, só pelo `banco.py` (os 5 em Python) ou pelo `shared/banco.js`
 (os 3 em Node). Eles moram em `shared/python` e `shared/node`, e o começo de cada um explica o combinado inteiro. Um nome antigo
 nos textos do projeto (`ofertas.json`) é hoje o documento que tem esse `arquivo` no `DOCS` do servidor (nos apps em Node, no
-`lib/tabelas.js`).
+`data/tabelas.js`).
 
 ## Onde guardar uma coisa nova
 

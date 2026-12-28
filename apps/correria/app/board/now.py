@@ -19,9 +19,8 @@ from board import screen
 
 # A tela Agora: as listas ligadas do Quadro e, no alto, Hoje nos apps, a ferramenta de leitura `agora` de cada app ({linhas: [{texto,
 # detalhe?, tom?: atrasado|hoje}], total?}), sem a IA. Guardado 60 s, para a casa toda.
-AGORA_SEG = 25  # A tela pede a cada 30 s e sempre recebe o de agora (era 60: até um minuto e meio de atraso)
-# Eram 8 linhas para tudo, e um quadro que mostra só um tipo (as Manutenções, as Garantias) dizia que não havia nenhuma quando ela vinha depois da
-# oitava. O CronologIA e o InventarIA mandam até 40 de cada tipo: ficam todas, e só o Hoje nos apps corta em 8
+AGORA_SEG = 25  # a tela pede a cada 30 s e sempre recebe o de agora
+# O CronologIA e o InventarIA mandam até 40 de cada tipo, e um quadro mostra só um tipo: ficam todas aqui, e só o Hoje nos apps corta em 8
 AGORA_LINHAS = 300
 HOJE_LINHAS = 8
 _agora_cache = {"t": 0.0, "v": None}

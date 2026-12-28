@@ -3,7 +3,7 @@ janela de cadastro, a página toda; os avisos pronto, salvo (salvando de verdade
 de novo com a pergunta aberta (fecha sem salvar); a caixa de seleção dentro da janela; nenhuma entrada no histórico; o tipo que o app não tem ou
 que está desligado. E o caminho /novo/<tipo> do painel do Home Assistant: o app de sempre, com a janela aberta. A casa de teste (nomes
 inventados)."""
-from e2e_lib import OVERFLOW, main
+from e2e_lib import main
 
 MOLDURA = """<!doctype html><meta charset="utf-8"><title>Moldura</title>
 <body style="margin:0"><iframe id="q" style="display:block;width:100vw;height:100vh;border:0"></iframe>
@@ -107,7 +107,7 @@ async def body(r, p):
     await pg.wait_for_timeout(300)
     r.eq([m for m in await msgs() if m["novo"] != "pronto"], [{"origem": origem, "novo": "salvo", "tipo": "venda", "nome": nome}], "salvo, com o nome do item à venda")
     r.check(bool((r.item_named(nome) or {}).get("sale")), "à venda de verdade")
-    q = await abrir("venda")
+    await abrir("venda")
     await pg.evaluate("ordem({novo: 'fechar'})")
     await pg.wait_for_function("() => msgs.some((m) => m.novo === 'fechou')")
     r.eq([m for m in await msgs() if m["novo"] != "pronto"], [{"origem": origem, "novo": "fechou", "tipo": "venda"}], "fechar na escolha do item: fechou")
@@ -135,7 +135,7 @@ async def body(r, p):
     await pg.wait_for_timeout(300)
     r.eq([m for m in await msgs() if m["novo"] != "pronto"], [{"origem": origem, "novo": "salvo", "tipo": "odiado", "nome": "Areia Mimi Fina"}], "o odiado: salvo, com o nome")
     r.eq([(o["tipo"], o["nome"]) for o in r.data().get("odiados") or []], [("produto", "Areia Mimi Fina")], "gravado nos odiados")
-    q = await abrir("odiado")
+    await abrir("odiado")
     await pg.evaluate("ordem({novo: 'fechar'})")
     await pg.wait_for_function("() => msgs.some((m) => m.novo === 'fechou')")
     r.eq([m for m in await msgs() if m["novo"] != "pronto"], [{"origem": origem, "novo": "fechou", "tipo": "odiado"}], "fechar o Odiar sem mudança: fechou")

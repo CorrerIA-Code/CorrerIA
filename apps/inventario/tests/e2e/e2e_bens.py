@@ -316,7 +316,7 @@ async def body(r, p):
     await pg.wait_for_selector("#mv-room")
     r.check("Bens" not in await pg.evaluate("[...document.querySelectorAll('#mv-room option')].map(o => o.textContent)"), "Mover sem Bens")
     await pg.click("dialog.modal [data-x]")
-    st, _, out = r.app.request("POST", "api/rooms", {"kind": "bens"})
+    st, _, _out = r.app.request("POST", "api/rooms", {"kind": "bens"})
     r.eq(st, 409, "o servidor não cria a área Bens com eles desligados")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
     await r.open(pg, "#/config/opcoes", "#p-tipos")

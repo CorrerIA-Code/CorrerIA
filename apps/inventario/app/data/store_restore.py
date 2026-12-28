@@ -27,11 +27,11 @@ class Conferencia:
                 raise danificado("dois cômodos com o mesmo id")
             if not r.get("code"):
                 r["code"] = files.free_code(str(r["id"])[:3], {x.get("code") for x in data["rooms"] if isinstance(x, dict) and x.get("code")})
-            if not isinstance(r.get("photos"), list):  # photos null num cômodo dava erro 500
+            if not isinstance(r.get("photos"), list):  # photos pode vir null
                 r["photos"] = []
             r.setdefault("cover", 0)
             r["photos"] = [p if isinstance(p, dict) else {"file": p, "label": ""} for p in r["photos"]]
-            conf = conferencia.limpa(r.pop("conf", None))  # IN-R44
+            conf = conferencia.limpa(r.pop("conf", None))
             if conf:
                 r["conf"] = conf
             try:  # um "2" num cômodo e um 3 no outro não se comparam na hora de ordenar
@@ -62,7 +62,7 @@ class Conferencia:
         nomes = clean.clean_lent_names(data.pop("lentNames", None))
         if nomes:
             data["lentNames"] = nomes
-        sold = clean.clean_sold(data.get("sold"))  # Os Vendidos
+        sold = clean.clean_sold(data.get("sold"))
         if sold:
             for v in sold:
                 clean._anexos_do_arquivo(v)

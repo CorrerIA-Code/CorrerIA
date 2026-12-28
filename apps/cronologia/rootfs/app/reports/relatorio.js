@@ -8,7 +8,6 @@ import { Pdf, wrap, textWidth } from "../shared/pdf.js";
 
 const DAY_MS = 86400000;
 const pad = (n) => String(n).padStart(2, "0");
-const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
 const MES_INTEIRO = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 

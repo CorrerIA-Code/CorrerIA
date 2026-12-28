@@ -2,7 +2,7 @@
 de mentira e a casa, inventada."""
 import unittest
 from datetime import datetime
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio, test_saem as SAEM
 from tests.apoio import S

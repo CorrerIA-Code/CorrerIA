@@ -3,7 +3,7 @@ import json
 import socket
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from fakes import WSFalso, porta_fechada
 from shared import ws_ha

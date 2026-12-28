@@ -28,7 +28,6 @@ const MARK_RE = /\[cr:([0-9a-f]{8})\]/;
 const markOf = (i) => (i.description && (MARK_RE.exec(i.description) || [])[1]) || null;
 /** Whether a record of the mirror is linked to that item of a list. */
 const linkedTo = (recs, uid) => Object.values(recs).some((x) => x.uid === uid);
-const msOf = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(`${s}T00:00:00`).getTime() : Date.parse(s));
 
 /** The due of a to-do item as "YYYY-MM-DD" or "YYYY-MM-DD HH:MM" (local time). */
 function dueKeyOfItem(due) {

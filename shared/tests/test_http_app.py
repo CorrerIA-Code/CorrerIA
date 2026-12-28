@@ -9,7 +9,7 @@ import tempfile
 import threading
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from shared import http_app as H
 

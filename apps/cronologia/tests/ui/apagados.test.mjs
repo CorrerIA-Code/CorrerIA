@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 registerHooks({ load: (url, ctx, next) => (url.endsWith(".woff2") ? { format: "module", source: `export default ${JSON.stringify(url)};`, shortCircuit: true } : next(url, ctx)) });
 globalThis.__APP_VERSION__ = "0.0.0";
-const { render, text, click, controls, labels, fakeApi, hostOf } = await import("../_lit.mjs");
+const { render, text, click, controls, fakeApi, hostOf } = await import("../_lit.mjs");
 const { html } = await import("../../frontend/vendor/lit-all.min.js");
 const { CASA, SAUDE } = await import("./_h_models.mjs");
 const { DataMixin } = await import("../../frontend/src/screens/settings/datapanel.js");

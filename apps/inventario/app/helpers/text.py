@@ -1,5 +1,6 @@
 """Textos: sem acento, sem número de série, o valor em reais."""
 from shared import sem_ids as sem_ids_mod
+import math
 import re
 import unicodedata
 
@@ -18,7 +19,7 @@ def room_code(wanted) -> str:
 
 
 def cat_pedida(body) -> None:
-    """a categoria do pedido é um texto (o id); uma lista ou um objeto ali dava erro 500 (não vira chave)."""
+    """A categoria do pedido é um texto (o id): uma lista ou um objeto não vira chave."""
     if isinstance(body, dict) and isinstance(body.get("cat"), (list, dict)):  # um número continua virando Outros
         raise settings.ApiError(400, "Escolha uma categoria que exista.")
 
@@ -52,7 +53,7 @@ def parse_value(v) -> float | int:
         raise settings.ApiError(400, "Valor fora do intervalo permitido.") from None
     except (TypeError, ValueError):
         raise settings.ApiError(400, "Valor inválido. Use só números, como 1200 ou 1.200,50.") from None
-    if x != x or x < 0 or x > 1e9:
+    if math.isnan(x) or x < 0 or x > 1e9:
         raise settings.ApiError(400, "Valor fora do intervalo permitido.")
     x = round(x, 2)
     return int(x) if x.is_integer() else x

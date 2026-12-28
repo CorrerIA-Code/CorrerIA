@@ -16,7 +16,7 @@ APPS = "[...document.querySelectorAll('#p-news-apps [data-slot=\"news-apps\"] > 
 async def body(r, p):
     r.start(search=False)
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "cel", "dark", accent="laranja")
+    _ctx, pg = await r.page(b, "cel", "dark", accent="laranja")
 
     # a opção, desligada de início
     await r.open(pg, "#/config/opcoes", "#p-news-opts")
@@ -226,7 +226,7 @@ async def body(r, p):
     r.check("Casa Conectada" in [x[0] for x in await pg.evaluate(APPS)], "volta para a lista das Novidades")
 
     # celular pequeno, claro, e computador
-    ctx2, pg2 = await r.page(b, "estreito", "light", accent="verde")
+    _ctx2, pg2 = await r.page(b, "estreito", "light", accent="verde")
     await r.open(pg2, "#/novidades", "#p-news-apps")
     await pg2.wait_for_selector("#p-news-apps .nlist .nrow", timeout=8000)
     r.check(await pg2.evaluate(OVERFLOW), "320 px: sem rolagem para o lado")
@@ -236,7 +236,7 @@ async def body(r, p):
     await pg2.click(f"{det} summary")
     cort = await pg2.evaluate(f"""[...document.querySelectorAll("{det} .app-det-b .btn")].filter(b => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().height > 60).map(b => b.textContent.trim())""")
     r.eq(cort, [], "320 px: Ver novidades sem cortar o texto")
-    ctx3, pg3 = await r.page(b, "pc", "dark")
+    _ctx3, pg3 = await r.page(b, "pc", "dark")
     await r.open(pg3, "#/novidades", "#p-news-apps")
     await pg3.wait_for_selector("#p-news-apps .nlist .nrow", timeout=8000)
     await r.shot(pg3, "computador", full_page=True)
@@ -367,7 +367,7 @@ async def body(r, p):
     await r.open(pg, "#/novidades", "#p-news")
     await pg.wait_for_timeout(300)
     r.eq(await pg.locator("#p-news-apps").count(), 0, "desligada: a seção some")
-    st, _, out = r.app.request("POST", "api/news/app", {"pacote": "com.exemplo.casaconectada"})
+    st, _, _out = r.app.request("POST", "api/news/app", {"pacote": "com.exemplo.casaconectada"})
     r.eq(st, 409, "e conferir um app é recusado")
 
 

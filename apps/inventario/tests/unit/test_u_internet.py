@@ -13,9 +13,10 @@ import threading
 import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, helpers, server as S
+import contextlib
 
 IMG = os.path.join(helpers.SITE, "img")
 
@@ -84,10 +85,8 @@ class Loja:
                 if not sem_tamanho:
                     self.send_header("Content-Length", str(len(corpo)))
                 self.end_headers()
-                try:
+                with contextlib.suppress(OSError):
                     self.wfile.write(corpo)
-                except OSError:
-                    pass
 
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), H)
         self.httpd.daemon_threads = True
@@ -296,7 +295,7 @@ class Baixar(Base):
         self.assertEqual(self.erro(self.loja.base + "sem-tamanho", max_bytes=1000), "arquivo grande demais")
 
     def test_gzip_e_descompactado(self):
-        _, tipo, corpo = S.web_get(self.site.base + "produto-d.html", 100000, "text/html")
+        _, _tipo, corpo = S.web_get(self.site.base + "produto-d.html", 100000, "text/html")
         self.assertTrue(corpo.startswith(b"<html>"), corpo[:20])
         self.assertIn(b"/img/d.jpg", corpo)
 

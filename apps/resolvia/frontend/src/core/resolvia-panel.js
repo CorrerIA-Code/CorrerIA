@@ -53,23 +53,14 @@ import { SearchScreen } from "../screens/search.js";
 import { SettingsScreen } from "../screens/settings.js";
 import { SettingsAi } from "../screens/settings-ai.js";
 import { appStyles } from "../styles/index.js";
+import { VERSION } from "./labels.js";
 export { foldKeyOf } from "../shared/folds.js";
-export { temHA } from "../shared/basics.js";
 
 // from config.yaml, put here by the build (frontend/build.mjs); the only place the version is written
 // eslint-disable-next-line no-undef
 // 2.113.0: as telas que o painel do Home Assistant pode abrir pelo resto do endereço (/app/<slug>/<caminho>)
 const HA_TELAS = /^\/(minhas-listas|buscar|mais|listas|graficos|relatorio|consertos|sobre|config(\/(integracoes|dados|aparencia|opcoes))?|lista\/todo\.[^/]+)$/;
-export const VERSION = typeof __APP_VERSION__ === "string" ? __APP_VERSION__ : "dev";
-
-/* As janelas de adicionar e de editar (.sheet.larga, até 1280 px a partir de 1000 px); as confirmações, as listas curtas e a Conversa ficam como
-   estão */
-export const JANELAS_LARGAS = new Set(["item", "customize", "bulk", "lista", "import", "crono"]);
 const WHO_KEY = "resolvia-busca-quem";
-export const fieldKeyOf = (field) => {
-  const l = field && field.querySelector(":scope > .flabel");
-  return l ? l.textContent.trim().replace(/\s*\(.*\)$/, "").replace(/s$/, "") : "";
-};
 
 /** The icon of a confirmation (its title and its button), by what the button does. */
 

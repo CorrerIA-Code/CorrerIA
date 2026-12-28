@@ -11,7 +11,7 @@ import time
 import unittest
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 

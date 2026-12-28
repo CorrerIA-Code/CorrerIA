@@ -1,6 +1,7 @@
 # ResolvIA 2.49.0: Mais › Configurações › Integrações › CorrerIA (off by default, without needing Usar IA): on writes
 # share/resolvia/correria.json and the tools answer with its key; the card says who used it last; off removes it.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -21,7 +22,7 @@ def check(c, label):
     if c: n_ok += 1
     else: failed.append(label)
 def tools(method="GET", body=None, key=None):
-    key = key if key is not None else json.load(open(FILE))["chave"]
+    key = key if key is not None else json.loads(Path(FILE).read_text())["chave"]
     r = urllib.request.Request(f"http://127.0.0.1:{APP_PORT}/api/integracao/ferramentas", data=json.dumps(body).encode() if body else None, method=method, headers={"authorization": f"Bearer {key}", "content-type": "application/json", "x-app": "CorrerIA"})
     try:
         res = urllib.request.urlopen(r)
@@ -30,7 +31,8 @@ def tools(method="GET", body=None, key=None):
         return e.code, json.loads(e.read() or b"{}")
 fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ="America/Sao_Paulo"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"http://127.0.0.1:{HA_PORT}/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT, RESOLVIA_URL_INTERNA=f"http://127.0.0.1:{APP_PORT}"), stdout=open(f"{SP}/rvcr_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvcr_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"http://127.0.0.1:{HA_PORT}/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT, RESOLVIA_URL_INTERNA=f"http://127.0.0.1:{APP_PORT}"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
@@ -39,6 +41,7 @@ async def wait_for(fn, label, tries=40):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 async def open_integracoes(pg):
     await pg.locator(".tab", has_text="Mais").click(); await pg.wait_for_timeout(300)
     await pg.locator(".more-row", has_text="Configurações").click(); await pg.wait_for_timeout(400)
@@ -66,7 +69,7 @@ async def main():
         await sw.check()
         await wait_for(lambda: os.path.exists(FILE), "on: share/resolvia/correria.json")
         check(oct(os.stat(FILE).st_mode & 0o777) == "0o600", "only for the owner (600)")
-        j = json.load(open(FILE))
+        j = json.loads(Path(FILE).read_text())
         check(j["app"] == "resolvia" and j["url"] == f"http://127.0.0.1:{APP_PORT}" and j["ferramentas"] == "/api/integracao/ferramentas", f"the file of the contract {j['url']}")
         await pg.wait_for_timeout(400)
         txt = " ".join((await panel.inner_text()).split())

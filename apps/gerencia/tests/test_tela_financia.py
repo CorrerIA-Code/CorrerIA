@@ -40,7 +40,7 @@ class Financiamentos(Tela):
     def folha(self):
         return self.folha_texto().replace("\u00a0", " ")
 
-    def niveis(self, n):
+    def esperar_niveis(self, n):
         self.pg.wait_for_function("n => (window.GERENCIA_TESTE.FOLHA ? 1 + window.GERENCIA_TESTE.PILHA.length : 0) === n", arg=n)
 
     def salvos(self):
@@ -112,7 +112,7 @@ class Financiamentos(Tela):
         f = self.salvos()[0]
         self.assertEqual({k: f[k] for k in f if k != "id"}, {"nome": "Reforma", "tipo": "emprestimo", "valor": 10000, "juros": 2.5, "juros_em": "mes", "vezes": 10, "primeira": "2026-11-03", "sac": False, "extras": []})
         self.assertIn("Faltam 10 de 10 parcelas", self.folha(), "a ficha abre no lugar")
-        self.niveis(1)
+        self.esperar_niveis(1)
 
     def test_o_adicionar(self):
         self.casa(CARRO)
@@ -130,11 +130,11 @@ class Financiamentos(Tela):
         self.ir_mais("financia")
         self.clicar('#financiamentos [data-a="fin"]')
         self.clicar('#folhas [data-a="fin-editar"]')
-        self.niveis(2)
+        self.esperar_niveis(2)
         self.assertEqual([self.pg.input_value(f"#fin-{k}") for k in ("nome", "valor", "juros", "vezes")], ["Carro", "48.000,00", "1,5", "48"])
         self.digitar("#fin-vezes", "60")
         self.clicar('#folhas [data-a="fin-ok"]')
-        self.niveis(1)
+        self.esperar_niveis(1)
         self.assertIn("de 60 parcelas", self.folha())
         self.clicar('#folhas [data-a="fin-apagar"]')
         self.clicar('#folhas [data-a="confirmar"]')
@@ -154,7 +154,7 @@ class Financiamentos(Tela):
         self.digitar("#fin-pago", "500000")
         self.larguras("antecipei")
         self.clicar('#folhas [data-a="fin-extra-ok"]')
-        self.niveis(1)
+        self.esperar_niveis(1)
         t = self.folha()
         self.assertIn("Faltam 32 de 42 parcelas", t)
         self.assertIn("Cortou parcelas", t)
@@ -162,12 +162,12 @@ class Financiamentos(Tela):
         self.clicar('#folhas [data-a="fin-extra"]')
         self.clicar('#folhas [data-a="fin-extra-corta"][data-v="valor"]')
         self.clicar('#folhas [data-a="fin-extra-ok"]')
-        self.niveis(1)
+        self.esperar_niveis(1)
         self.assertIn("Faltam 38 de 48 parcelas", self.folha())
         self.assertIn("Baixou a parcela", self.folha())
         self.clicar('#folhas [data-a="fin-extra"]')
         self.clicar('#folhas [data-a="fin-extra-apagar"]')
-        self.niveis(1)
+        self.esperar_niveis(1)
         self.assertEqual(self.salvos()[0]["extras"], [])
 
     def test_acertar_pelo_banco(self):
@@ -184,13 +184,13 @@ class Financiamentos(Tela):
         self.digitar("#fin-faltam", "207")
         self.larguras("banco")
         self.clicar('#folhas [data-a="fin-banco-ok"]')
-        self.niveis(1)
+        self.esperar_niveis(1)
         t = self.folha()
         for x in ("R$ 211.500,00", "Faltam 207 de", "Acertado pelo banco em 2 de novembro."):
             self.assertIn(x, t)
         self.clicar('#folhas [data-a="fin-banco"]')
         self.clicar('#folhas [data-a="fin-banco-tirar"]')
-        self.niveis(1)
+        self.esperar_niveis(1)
         self.assertNotIn("banco", self.salvos()[0])
 
     def test_tudo_pago(self):

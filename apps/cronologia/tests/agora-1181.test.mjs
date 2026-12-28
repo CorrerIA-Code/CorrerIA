@@ -1,7 +1,7 @@
 // No computador, os dois cartões como a Rotina da casa, na largura toda e em duas colunas
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 
 const ler = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 

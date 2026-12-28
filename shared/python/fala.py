@@ -1,10 +1,9 @@
-"""Áudio para texto, pela fala para texto do Home Assistant (a mesma do Falar dos outros apps). Igual no CorrerIA e no
-OdisseIA (tools/iguais.py): o microfone da Conversa grava em PCM de 16 kHz, 16 bits, mono, como o Assist ("wav"); o WhatsApp
-do CorrerIA, em OGG/Opus ("ogg"). O motor do Home Assistant diz o que aceita (GET /api/stt/<motor>); o app usa o escolhido em
-Integrações › Falar ou, sem escolha, o primeiro que aceita o formato, começando pelo do Home Assistant Cloud. CorrerIA
-O Gemini, com a chave do CorrerIA, é mais um motor da lista, só para quem o escolhe (nunca o automático);
-o ChatGPT também. Só biblioteca padrão.
-"""
+"""O áudio em texto, pela fala para texto do Home Assistant: o microfone da Conversa grava em PCM de 16 kHz, 16 bits, mono ("wav"); o
+WhatsApp do CorrerIA, em OGG/Opus ("ogg").
+
+O motor do Home Assistant diz o que aceita (GET /api/stt/<motor>); o app usa o escolhido em Integrações › Falar ou, sem escolha, o
+primeiro que aceita o formato, começando pelo do Home Assistant Cloud. O Gemini e o ChatGPT, com a chave do CorrerIA, são mais dois
+motores da lista, só para quem os escolhe (nunca o automático)."""
 import http.client
 import json
 import time

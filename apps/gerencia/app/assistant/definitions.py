@@ -12,7 +12,7 @@ from services import vencimentos
 
 MAX_PERIODO = 400   # dias de uma busca de lançamentos
 MAX_LISTA = 1000
-TIPOS_INV = {  # tipo: (nome, indexador, taxa, liquidez) — os padrões do app (TIPOS no constants.js), menos os bens
+TIPOS_INV = {  # tipo: (nome, indexador, taxa, liquidez) — os padrões do app (TIPOS na tela), menos os bens
     "cdb": ("CDB", "cdi_pct", 100, "vencimento"), "lci": ("LCI/LCA", "cdi_pct", 90, "vencimento"),
     "tesouro": ("Tesouro", "selic_mais", 0, "diaria"), "poupanca": ("Poupança", "poupanca", 0, "diaria"),
     "caixinha": ("Caixinha", "cdi_pct", 100, "diaria"), "fundo": ("Fundo", "cdi_pct", 100, "diaria"),
@@ -62,7 +62,6 @@ _GRATIS = {"teste_gratis": {"type": "boolean", "description": "Só num gasto: a 
 _FDS = {"type": "string", "enum": ["mantem", "seguinte", "anterior"],
         "description": "Se o dia cai num sábado, domingo ou feriado nacional: mantem (o dia mesmo, o padrão), seguinte (o dia útil "
                        "seguinte) ou anterior (o dia útil anterior)."}
-# O Limite por mês da categoria de gasto
 _LIMITE_CAT = {"type": "number", "minimum": 0, "description": "O Limite por mês da categoria de gasto, em reais: o Agora avisa quando os gastos chegam a 90%."}
 # Em que gasto a categoria conta nos indicadores do CorrerIA (o orçamento × realizado com o EconomIA)
 _INDICADOR = {"type": "string", "enum": ["automatico", "mercado", "farmacia", "combustivel", "nenhum"],
@@ -156,7 +155,6 @@ FERRAMENTAS = [
                   "o código, o nome, o nome oficial, o ISPB e se já está cadastrado aqui. Serve para saber de qual banco é um código "
                   "visto num extrato, boleto ou PIX.",
      "entrada": _obj({"busca": {"type": "string", "description": "O nome, o código ou o ISPB."}}, ["busca"])},
-    # As faturas do e-mail que esperam a conferência
     {"nome": "faturas_do_email", "titulo": "Faturas do e-mail para conferir", "grava": False,
      "descricao": "As faturas, contas e recibos que chegaram por e-mail (ou por foto e PDF pelo WhatsApp), foram lidos pela IA do "
                   "GerencIA e esperam a conferência (o aviso Fatura do e-mail para conferir), mais as compras do cartão pelo aviso do banco e o "
@@ -366,7 +364,6 @@ FERRAMENTAS = [
                       "codigo": {"type": "string", "description": "Numa ação, fundo imobiliário, ETF ou BDR: o código na bolsa (PETR4, MXRF11). Com a "
                                                                   "quantidade, o valor se atualiza sozinho pela cotação (com a chave da brapi posta no app)."},
                       "quantidade": {"type": "number", "exclusiveMinimum": 0, "description": "Quantas ações ou cotas, junto com o codigo."}}, ["nome", "tipo"])},
-    # O Ajustar saldo do Caixa da tela
     {"nome": "ajustar_saldo", "titulo": "Ajustar o saldo do caixa", "grava": True,
      "descricao": "Acerta o saldo do caixa com o que a pessoa diz que tem de verdade (o saldo de hoje está em gerencia_resumo). "
                   "A diferença entra como um lançamento \"Ajuste de saldo\", fora das entradas, das saídas e das categorias, como o "
@@ -384,7 +381,6 @@ FERRAMENTAS = [
     {"nome": "ignorar_fatura_do_email", "titulo": "Ignorar fatura do e-mail", "grava": True,
      "descricao": "Tira uma fatura do e-mail da conferência sem lançar nada (o Ignorar da tela).",
      "entrada": _obj({"id": {"type": "string", "description": "O id da fatura em gerencia_faturas_do_email."}}, ["id"])},
-    # O que a tela faz e a IA não fazia
     {"nome": "editar_fixo", "titulo": "Mudar um fixo", "grava": True,
      "descricao": "Muda um fixo de agora em diante (o valor, a descrição, o dia, o fim de semana, a categoria, a conta): os meses que ainda não foram "
                   "lançados seguem o novo; os já lançados ficam como foram. O abate_no_imposto vale para todos os meses do fixo. Para mudar só um mês, use gerencia_editar_lancamento.",

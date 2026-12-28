@@ -11,6 +11,7 @@ from ai import reading, usage
 from integrations import apps, home_assistant
 import settings
 from shared import uso_dias
+import contextlib
 
 IA_FORA_DO_AR = "A IA está fora do ar ou sobrecarregada agora. Tente de novo daqui a pouco."
 _IA_FORA = re.compile(r'"status"\s*:\s*"(?!RESOURCE_EXHAUSTED)[A-Z_]{4,}"|"code"\s*:\s*5\d\d\b|\b(?:UNAVAILABLE|overloaded|Service Unavailable)\b', re.I)
@@ -90,10 +91,10 @@ def _anexos_media(arquivos, tmps):
 
 
 def ia_chamar(tipo, payload, imagens=0, timeout=180, arquivos=(), pesquisar=False):
-    """O caminho único da IA: toda chamada passa por aqui (a leitura de faturas, prints, fotos e PDFs, as dicas, a Conversa, as faturas por e-mail).
-    A tarefa de IA do Home Assistant (ai_task.generate_data; os arquivos [(bytes, mime)] vão pela pasta media e são apagados depois) ou, com
-    correria.claude e correria.gemini, a central do CorrerIA (os arquivos em base64). Nunca outra IA no lugar da escolhida. Devolve
-    {"service_response": {"data":...}}. pesquisar (o ia_pesquisar): pelo CorrerIA, a IA de pesquisar na internet."""
+    """O caminho único da IA: toda chamada passa por aqui. A tarefa de IA do Home Assistant (ai_task.generate_data; os arquivos [(bytes,
+    mime)] vão pela pasta media e são apagados depois) ou, com uma IA do CorrerIA escolhida, a central dele (os arquivos em base64).
+    Nunca outra IA no lugar da escolhida. Devolve {"service_response": {"data": ...}}. pesquisar (o ia_pesquisar): pelo CorrerIA, com a
+    busca na web."""
     tmps = []
     try:
         if arquivos and not central_ia.eh_central(payload.get("entity_id")):
@@ -101,10 +102,8 @@ def ia_chamar(tipo, payload, imagens=0, timeout=180, arquivos=(), pesquisar=Fals
         return _ia_pedir(tipo, payload, imagens, timeout, arquivos, pesquisar)
     finally:
         for tmp in tmps:
-            try:
+            with contextlib.suppress(OSError):
                 os.unlink(tmp)
-            except OSError:
-                pass
 
 
 def _ia_pedir(tipo, payload, imagens, timeout, arquivos, pesquisar=False):
@@ -161,10 +160,9 @@ def ia_entidades(d=None):
 
 
 def ia_ent(d, uso="conversa"):
-    """A IA de cada uso, como nos outros apps: Para conversar (ia_entidade; vazia, a preferida do Home Assistant),
-    Para ler fotos e PDFs (ia_fotos) e Para pesquisar na internet (ia_pesquisa); a de fotos ou de pesquisa vazia é a de
-    conversar. Um texto (a Conversa, Colar mensagem, o Falar, as páginas que o app abre) vai pela de conversar; um
-    anexo, pela de fotos; a busca na web das promoções, pela de pesquisar."""
+    """A IA de cada uso: Para conversar (ia_entidade; vazia, a preferida do Home Assistant), Para ler fotos e PDFs (ia_fotos) e Para
+    pesquisar na internet (ia_pesquisa); a de fotos ou de pesquisa vazia é a de conversar. Um texto vai pela de conversar; um anexo, pela
+    de fotos; a busca na web das promoções, pela de pesquisar."""
     a = d["ajustes"]
     conv = a.get("ia_entidade") or ""
     if uso == "fotos":
@@ -175,10 +173,8 @@ def ia_ent(d, uso="conversa"):
 
 
 def ia_pesquisar(d, payload):
-    """põe no pedido a IA Para pesquisar na internet e diz se ele vai com o pesquisar do CorrerIA (a busca
-     na web do Claude, a Busca do Google do Gemini). A escolhida pelo CorrerIA sempre vai (sem o pesquisar no central.json,
-     é a escolhida que saiu: o Erro gone do central_ia); a vazia é a de conversar, que pelo CorrerIA pesquisa só quando o
-     CorrerIA pesquisa (o antigo: como antes, sem a busca na web)."""
+    """Põe no pedido a IA Para pesquisar na internet e diz se ele vai com a busca na web do CorrerIA. A escolhida pelo CorrerIA sempre vai:
+    se ela saiu do central.json, o erro diz. A vazia é a de conversar, que pelo CorrerIA só pesquisa quando ele oferece a busca."""
     ent = ia_ent(d, "pesquisa")
     if ent:
         payload["entity_id"] = ent

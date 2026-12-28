@@ -21,9 +21,9 @@ SENSORES = ("sensor.gerencia_patrimonio", "sensor.gerencia_meu", "sensor.gerenci
             "sensor.gerencia_saidas_mes", "sensor.gerencia_ia_hoje", "sensor.gerencia_bens",
             "sensor.gerencia_proxima_conta", "binary_sensor.gerencia_conta_vencida",
             "sensor.gerencia_saldo_previsto_mes", "sensor.gerencia_renda_comprometida")
-# o último estado visto (desligar apaga os sensores uma vez), os sensores das faturas já criados (um por cartão) e a vez da última
-# publicação (cada salvar publica numa thread; uma de dados mais velhos que chega depois não publica por cima). Pub, os mandados na última
-# publicação; visto, a última conferida de que estão lá
+# O último estado visto (desligar apaga os sensores uma vez), os sensores das faturas já criados (um por cartão) e a vez da última
+# publicação: cada salvar publica numa thread, e uma de dados mais velhos que chega depois não publica por cima. pub: os mandados na última
+# publicação; visto: a última conferida de que estão lá
 _sensores = {"ligado": None, "faturas": set(), "vez": 0, "publicada": 0, "pub": set(), "visto": 0.0}
 SENSORES_CONFERIR = 300  # a cada 5 minutos, um GET do primeiro mandado: o Home Assistant que reiniciou esquece todos
 _sensores_trava = threading.Lock()
@@ -120,12 +120,10 @@ def publicar_sensores(d):
 
 
 def sensores_do_mes(d, hoje=None):
-    """SE-GE1, o
-    sensor.gerencia_saldo_previsto_mes: quanto sobra ou falta no fim do mês do caixa (o calc.fim_do_mes, o mesmo do cartão
-    Fim do mês do Agora e do saldo_previsto_mes do indicadores), em BRL sem state_class (não é um total), com negativo_em (o
-    primeiro dia de caixa negativo, do graficos.caixa_do_mes, ou vazio), mes, entra, sai e dia_a_dia. SE-GE2, o
-    sensor.gerencia_renda_comprometida: a parte da renda do mês que vai em fixos, parcelas e assinaturas (a Renda
-    comprometida dos Gráficos e o renda_comprometida_pct do indicadores), em %, com detalhe e sinal; sem renda, unknown."""
+    """sensor.gerencia_saldo_previsto_mes: quanto sobra ou falta no fim do mês do caixa (o calc.fim_do_mes), em BRL sem state_class, porque
+    não é um total; com negativo_em (o primeiro dia de caixa negativo, ou vazio), mes, entra, sai e dia_a_dia.
+    sensor.gerencia_renda_comprometida: a parte da renda do mês que vai em fixos, parcelas e assinaturas, em %, com detalhe e sinal; sem
+    renda, unknown."""
     hoje = hoje or date.today()
     f = calc.fim_do_mes(d, hoje)
     neg = graficos.caixa_do_mes(d, hoje)["negativo_em"]

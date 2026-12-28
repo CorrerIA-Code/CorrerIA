@@ -3,6 +3,7 @@
 import { parentHass } from "./connection.js";
 import { chatAberto } from "./chat.js";
 
+import { APP } from "../core/app.js";
 export const NavigationBase = (Base) =>
   class extends Base {
     /** A janela aberta por outro app não põe entradas no histórico (o CronologIA dentro do CorrerIA). */
@@ -40,7 +41,7 @@ export const NavigationBase = (Base) =>
      * item, não: ali o Voltar volta para ele.
      */
     _passoEntra(troca = false) {
-      if (this._semEntradas() || this._sheet !== this._sheetIA || this._parentSheet || (history.state && history.state.rvStep)) return;
+      if (this._semEntradas() || this._sheet !== APP.janelaIa || this._parentSheet || (history.state && history.state.rvStep)) return;
       // Depois da câmera, a entrada dela vira a do passo (troca), sem voltar e pôr outra: uma entrada posta logo depois de um Voltar, sem um toque
       // novo, o Chrome pula, e o Voltar fechava a janela
       const st = { ...(history.state || {}), rvStep: true, rvOver: false, rvCam: false };

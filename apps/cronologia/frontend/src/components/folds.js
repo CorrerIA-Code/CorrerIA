@@ -2,7 +2,7 @@
 import { ICONS } from "../helpers/icons.js";
 import { paintFieldVals } from "../shared/campovalor.js";
 import { HEAD } from "../core/keys.js";
-import { foldKeyOf, fieldKeyOf } from "../core/cronologia-app.js";
+import { foldKeyOf, fieldKeyOf } from "../core/labels.js";
 
 /** The icon of the title of an option or of a field, by its words (when its template brings none). */
 const LABEL_IC = [

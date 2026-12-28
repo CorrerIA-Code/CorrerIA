@@ -1,10 +1,9 @@
-"""De graça na Farmácia Popular: o item da casa está na lista oficial do programa?
+"""De graça na Farmácia Popular: o item da casa está na lista oficial do programa? A lista é a do Ministério da Saúde (o
+farmacia_popular.json, montado pelo tools/farmacia_popular.py): cada remédio com o princípio ativo, a dose, para que serve e os códigos
+de barras. Nada sai da casa: a conta é aqui.
 
-A lista é a do Ministério da Saúde (o farmacia_popular.json, com o mês dela, montado pelo tools/farmacia_popular.py): cada remédio com o princípio
-ativo, a dose, para que serve e os códigos de barras. Nada sai da casa: a conta é aqui.
-
-Com o código de barras do item, ele decide. Sem o código, decide o nome, e só com certeza: todos os princípios ativos e a mesma dose. «Losartana»
-sozinha não casa (há a de 100 mg, fora do programa), nem «Losartana 50 mg + hidroclorotiazida 12,5 mg» (é outro remédio). Na dúvida, não casa."""
+Com o código de barras do item, ele decide. Sem o código, decide o nome, e só com certeza: todos os princípios ativos e a mesma dose.
+«Losartana» sozinha não casa (há a de 100 mg, fora do programa), nem «Losartana 50 mg + hidroclorotiazida 12,5 mg» (é outro remédio)."""
 import functools
 import json
 import os

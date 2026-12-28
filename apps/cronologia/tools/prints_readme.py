@@ -10,6 +10,7 @@ só na cópia usada aqui; a prévia do repositório não muda.
 import datetime
 import os
 import tempfile
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from playwright.sync_api import sync_playwright
@@ -27,7 +28,7 @@ NAMES = [
 
 
 def preview_copy():
-    html = open(os.path.join(ROOT, "preview", "cronologia-preview.html"), encoding="utf-8").read()
+    html = Path(os.path.join(ROOT, "preview", "cronologia-preview.html")).read_text(encoding="utf-8")
     for a, b in NAMES:
         html = html.replace(a, b)
     fd, path = tempfile.mkstemp(suffix=".html")

@@ -3,7 +3,7 @@ procurar_beneficios do CorrerIA). A tela fica no test_tela_beneficios. Bancos, p
 import json
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import Servidor, importar_servidor
 

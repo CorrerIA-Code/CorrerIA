@@ -10,7 +10,7 @@ import socket
 import time
 import unittest
 
-from _boot import AppServer, ServerCase, helpers
+from _boot import ServerCase, helpers
 
 JSON = {"Content-Type": "application/json"}
 FORA = "Abra o InventarIA pelo Home Assistant."
@@ -90,14 +90,14 @@ class Tela(HandlerCase):
                 self.assertEqual((h.get("X-Content-Type-Options"), h.get("Referrer-Policy"), h.get("Cross-Origin-Resource-Policy")),
                                  ("nosniff", "same-origin", "same-origin"))
                 self.assertIn("geolocation=()", h.get("Permissions-Policy", ""))
-        st, h, _ = self.app.get("/")
+        _st, h, _ = self.app.get("/")
         self.assertIn("frame-ancestors 'self'", h.get("Content-Security-Policy", ""))
         # o script que pinta a cor antes de carregar roda pelo hash (seguranca.py), nunca pelo 'unsafe-inline'
         self.assertIn("script-src 'self' 'sha256-", h.get("Content-Security-Policy", ""))
         st304, h304, _ = self.app.get("/", headers={"If-None-Match": h["ETag"]})
         # o 304 leva a mesma CSP: o navegador troca a guardada pela do 304, e sem o hash o script do tema não rodava
         self.assertEqual((st304, h304.get("Content-Security-Policy")), (304, h["Content-Security-Policy"]))
-        st2, h2, _ = self.app.get("style.css")
+        _st2, h2, _ = self.app.get("style.css")
         self.assertEqual(self.app.get("style.css", headers={"If-None-Match": h2["ETag"]})[0], 304)
         stgz, hgz, raw = self.app.get("style.css", headers={"Accept-Encoding": "gzip"})
         self.assertEqual((stgz, hgz.get("Content-Encoding"), hgz.get("Vary")), (200, "gzip", "Accept-Encoding"))
@@ -146,7 +146,7 @@ class Metodos(HandlerCase):
         conn = conexao(self.app)
         self.addCleanup(conn.close)
         st, h, body = pedir(conn, "HEAD", "/")
-        st2, h2, body2 = pedir(conn, "GET", "/")
+        _st2, _h2, body2 = pedir(conn, "GET", "/")
         self.assertEqual((st, body, h["Content-Type"]), (200, b"", "text/html; charset=utf-8"))
         self.assertEqual(int(h["Content-Length"]), len(body2), "o tamanho é o do GET")
 
@@ -155,7 +155,7 @@ class Metodos(HandlerCase):
         self.addCleanup(conn.close)
         for path in ("/api/health", "/api/data", "/photos/sala-1.jpg", "/api/export.csv", "/api/nao-existe"):
             with self.subTest(path=path):
-                st, h, body = pedir(conn, "HEAD", path)
+                _st, h, body = pedir(conn, "HEAD", path)
                 self.assertEqual(body, b"")
                 self.assertGreater(int(h["Content-Length"]), 0)
 
@@ -476,7 +476,7 @@ class Robustez(HandlerCase):
         self.vivo()
 
     def test_tamanho_de_corpo_que_nao_e_numero_responde_400(self):
-        st, h, body = troca(self.app, b"POST /api/items HTTP/1.1\r\nHost: x\r\nContent-Length: abc\r\nConnection: close\r\n\r\n{}", timeout=3)
+        st, _h, body = troca(self.app, b"POST /api/items HTTP/1.1\r\nHost: x\r\nContent-Length: abc\r\nConnection: close\r\n\r\n{}", timeout=3)
         self.assertEqual(st, 400)
         self.assertIn("error", json.loads(body))
 

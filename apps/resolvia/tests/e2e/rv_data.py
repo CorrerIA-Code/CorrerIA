@@ -1,10 +1,11 @@
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
 INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
-import asyncio, subprocess, sys, os, json, time, shutil, zipfile, io, urllib.request
+import asyncio, subprocess, os, json, time, shutil, zipfile, io, urllib.request
 from playwright.async_api import async_playwright
 
 SP = _os.environ["E2E_TMP"]
@@ -17,10 +18,12 @@ for d in (DATA, SHARE):
 os.makedirs(f"{SP}/shots", exist_ok=True)
 
 env = dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo")
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=open(f"{SP}/rv_fake.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rv_fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 appenv = dict(os.environ, RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099", RESOLVIA_BACKUP_MS="3600000", RESOLVIA_LIVRE="1.9e9")  # Sem o backup sozinho, que começa ligado: aqui se contam os backups; e com pouco espaço no disco
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=appenv, stdout=open(f"{SP}/rv_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rv_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=appenv, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.0)
 URL = "http://127.0.0.1:8099/"
 LISTAS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
@@ -86,7 +89,7 @@ async def main():
         # ---- exports
         body, h = get("api/export/json")
         snap = json.loads(body)
-        check(snap["app_name"] == "ResolvIA" and snap["app_version"] == __import__("re").search(r'version: "([^"]+)"', open(RESOLVIA + "/config.yaml").read()).group(1), "JSON export names the app and version")
+        check(snap["app_name"] == "ResolvIA" and snap["app_version"] == __import__("re").search(r'version: "([^"]+)"', Path(RESOLVIA + "/config.yaml").read_text()).group(1), "JSON export names the app and version")
         check(len(snap["lists"]) == 4, "JSON export has the 4 lists")
         lc = next(l for l in snap["lists"] if l["entity_id"] == "todo.casa")
         check(lc["name"] == "Casa da família" and lc.get("ha_name") == "Casa", "list keeps the custom name and the HA name")
@@ -95,7 +98,7 @@ async def main():
         check(any(i["status"] == "completed" for l in snap["lists"] for i in l["items"]), "completed items are exported too")
         check(len(snap["rules"]) == 1 and snap["prefs"]["lists"]["todo.casa"]["color"] == "verde", "rules and prefs exported")
         check("attachment" in h.get("Content-Disposition", "") and "resolvia-" in h.get("Content-Disposition", ""), "download header with file name")
-        open(f"{SP}/rv_export.json", "wb").write(body)
+        Path(f"{SP}/rv_export.json").write_bytes(body)
 
         body, _ = get("api/export/csv")
         text = body.decode("utf-8")
@@ -109,7 +112,7 @@ async def main():
         check({"resolvia.json", "resolvia.csv", "LEIA-ME.txt"} <= set(names) and "listas/Casa da família.md" in names, "ZIP has json, csv, read-me and one file per list")
         md = z.read("listas/Casa da família.md").decode()
         check("- [ ] Pagar conta de luz (prazo" in md and "      Levar exames" in md, "list file is a checklist with due and notes")
-        open(f"{SP}/rv_export.zip", "wb").write(body)
+        Path(f"{SP}/rv_export.zip").write_bytes(body)
 
         # ---- UI: Mais is a menu (ResolvIA 2.37, Repetição in Opções since 2.38, Gráficos since 2.39); Dados is a tab of Configurações
         await pg.locator(".tab", has_text="Mais").click()
@@ -189,13 +192,13 @@ async def main():
         await pg.get_by_role("tab", name="Dados", exact=True).click(); await pg.wait_for_timeout(500)
 
         # again: nothing duplicated
-        st, out = post("api/import", open(f"{SP}/rv_export.json", "rb").read(), "rv_export.json")
+        st, out = post("api/import", Path(f"{SP}/rv_export.json").read_bytes(), "rv_export.json")
         check(st == 200 and out["added"] == 0, "second import adds nothing")
         summ = [i["summary"] for i in (await items("todo.casa"))["items"]]
         check(summ.count("Passar pano na casa") == 1 and len(summ) == len(set(summ)), "no duplicates")
 
         # ZIP import works the same
-        st, out = post("api/import", open(f"{SP}/rv_export.zip", "rb").read(), "rv_export.zip")
+        st, out = post("api/import", Path(f"{SP}/rv_export.zip").read_bytes(), "rv_export.zip")
         check(st == 200 and out["rules"] == 1, "ZIP import")
 
         # ---- versions

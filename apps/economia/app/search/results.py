@@ -294,7 +294,7 @@ def guardar_similares(itens):
     achados = {text.norm(i["produto"]): i for i in itens if isinstance(i, dict) and i.get("produto") and i.get("similares")}
     if not achados:
         return
-    with state._similares_trava:
+    with state.similares_trava:
         reg = data_files.ler_json(state.SIMILARES_FILE, {}) or {}
         for k, i in achados.items():
             if (reg.get(k) or {}).get("itens") != i["similares"][:6]:  # os mesmos de antes (o que a busca manteve): fica a data deles
@@ -343,7 +343,7 @@ def juntar_item(dest, ent):
             dest["tamanhos"] += ent["tamanhos"]
         return
     if nb["unidade"] != b["unidade"]:
-        if "un" not in (nb["unidade"], b["unidade"]):  # é outro produto
+        if "un" not in (nb["unidade"], b["unidade"]):  # é outro produto: o leite em pó, num item de litro
             return
         dest["precos"].update(ent["precos"])  # em unidades: o título não disse o tamanho, não dá para comparar
         dlinks.update(links)
@@ -426,7 +426,7 @@ def juntar_categorias(parciais, setores=None):
 
 
 def sem_repetir_tamanhos(tams):
-    """O mesmo produto da mesma loja vinha uma vez por busca: fica o mais recente (o último)."""
+    """O mesmo produto da mesma loja pode vir uma vez por busca: fica o mais recente (o último)."""
     unicos = {}
     for t in tams:
         if isinstance(t, dict) and money.numero(t.get("preco")) and money.qtd_ok(t.get("quantidade")):
@@ -450,12 +450,10 @@ def precos_de_costume():
 
 
 def fora_do_comum(ent, ja=(), costume=None):
-    """{rede: "kit"} do preço por quilo ou litro mais de 3 vezes a mediana dos outros do item (as outras lojas e
-    os outros tamanhos): deve ser um kit ou uma caixa que a busca não entendeu; fica fora do mais barato e da economia.
-    E "baixo" o que não
-    chega a um terço de todos os outros e também foge do de costume do item (costume, do histórico); sem histórico, o que foge de
-    duas lojas de rua que concordam entre si, ou o 30 vezes menor (nenhum kit tem tanto). Entre duas lojas de rua sem histórico não
-    dá para saber qual está errado: "confira"."""
+    """{rede: "kit" ou "baixo"}: o preço que deve estar errado e fica fora do mais barato e da economia. "kit": o por quilo ou litro mais de
+    3 vezes a mediana dos outros do item, um kit ou uma caixa que a busca não entendeu. "baixo": o que não chega a um terço de todos os
+    outros e também foge do de costume do item (do histórico); sem histórico, o que foge de duas lojas de rua que concordam entre si, ou
+    o 30 vezes menor (nenhum kit tem tanto). Entre duas lojas de rua sem histórico não dá para saber qual está errado: "confira"."""
     q = money.qtd_ok((ent.get("base") or {}).get("quantidade"))
     if not q:
         return {}

@@ -44,11 +44,9 @@ def versao_painel():
 
 
 def painel():
-    """O painel da Tela cheia da CronologIA (o A seguir, as Tarefas do dia, o placar, a folha do MemorIA), para a Tela
-     cheia daqui, ao lado da Conversa: o endereço da CronologIA no navegador (share/cronologia/integracao.json: tela, da
-     CronologIA) com ?painel=1. Sem a CronologIA (ou sem o endereço ainda), None: sem o botão.
-     Da CronologIA em diante, também &conversa=1: os botões da Conversa e do Sair ficam no alto do painel
-     (sem a faixa daqui) e a Conversa aberta fica no lugar da folha."""
+    """O painel da CronologIA na Tela cheia, ao lado da Conversa: o endereço dela no navegador (a tela do share/cronologia/integracao.json)
+    com ?painel=1; None sem o endereço. Na CronologIA que sabe, também &conversa=1: os botões da Conversa e do Sair ficam no alto do
+    painel, e a Conversa aberta fica no lugar da folha."""
     tela, versao = _da_cronologia()
     if not PAINEL_RE.fullmatch(tela):
         return None
@@ -105,7 +103,7 @@ def estado(chave=None):
         "notebook": dict(context.NB.publico(), ligado=c["notebook_on"]),
         # A conta do Google (o e-mail só pelo começo) e cada lista: a última vez, o link e o erro
         "google": dict(context.PLAN.publico(todas), ligado=c["planilhas_on"]),
-        "emails": government_emails.emails_da_tela(chave, conversas),  # Os e-mails do governo
+        "emails": government_emails.emails_da_tela(chave, conversas),
         "agendas": context.AGENDAS.publico(), "outlook": public_door.outlook_da_tela(),
         # As chaves do Gemini e do Claude (só o fim), a central dos apps e o custo das chamadas diretas
         "central": providers.central_estado(c), "custo_ia": providers.custo_estado(),

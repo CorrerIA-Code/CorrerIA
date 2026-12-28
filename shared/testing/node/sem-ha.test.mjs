@@ -3,11 +3,9 @@
 // concluída sem ele sumia da lista e ninguém dizia nada. O mesmo arquivo nos três.
 import { describe, it, mock, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 import { EventEmitter } from "node:events";
 
-const nome = ["resolvia", "cronologia", "memoria"].find((a) => existsSync(new URL(`../${a}/rootfs/app/server.js`, import.meta.url)));
-const { HAClient, HA_FORA, ESPERA_DA_TELA, pedidoDaTela } = await import(`../${nome}/rootfs/app/shared/ha.js`);
+const { HAClient, HA_FORA, ESPERA_DA_TELA, pedidoDaTela } = await import("../rootfs/app/shared/ha.js");
 
 afterEach(() => mock.timers.reset());
 const respiro = async () => {

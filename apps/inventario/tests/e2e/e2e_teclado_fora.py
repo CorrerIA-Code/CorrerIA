@@ -29,7 +29,7 @@ QUADRO = """async (alvo) => {
 async def body(r, p):
     r.start()
     b = await r.browser(p)
-    ctx, pg = await r.page(b)
+    _ctx, pg = await r.page(b)
     await r.open(pg)
     antes, depois, _ = await pg.evaluate(QUADRO, "button")
     r.check(antes == 80 and depois == 80, f"o foco num botão não mexe na página de fora ({antes} → {depois})")

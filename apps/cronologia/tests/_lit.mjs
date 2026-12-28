@@ -152,9 +152,12 @@ export function fakeApi(answers = {}) {
   );
 }
 
+const { ShellBase } = await import("../frontend/src/shared/shell.js");
+
 /** What the app gives its mixins, remembering toasts, sheets, haptics and saved prefs. */
-export class Host {
+export class Host extends ShellBase(class {}) {
   constructor(api = fakeApi()) {
+    super();
     this.api = api;
     this.toasts = [];
     this.undos = [];

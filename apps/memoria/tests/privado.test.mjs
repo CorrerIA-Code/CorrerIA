@@ -2,7 +2,7 @@
 // um recebe, o que é recusado e o que sai por fora. Uma casa inventada.
 import { after, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { avisoPara, comOsDosOutros, deFora, escondido, historicoPara, ocultos, vistos } from "../rootfs/app/services/privado.js";
 import { chaveItem } from "../rootfs/app/services/graficos.js";

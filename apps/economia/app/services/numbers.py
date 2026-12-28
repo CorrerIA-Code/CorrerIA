@@ -9,9 +9,8 @@ import settings
 from stores import names
 from shared import arquivos
 
-# O preço médio do combustível por mês, na cidade da casa (o gráfico Combustível, só com os Postos ligados), de cada leitura da ANP
-# (/data/combustivel_mes.json: {versao, cidade, uf, meses: {AAAA-MM: {produto: [média, postos]}}}, 36 meses). De um mês lido duas vezes fica a
-# leitura com mais postos; outra cidade começa de novo.
+# O preço médio do combustível por mês, na cidade da casa, de cada leitura da ANP: {versao, cidade, uf, meses: {AAAA-MM: {produto: [média,
+# postos]}}}, 36 meses. De um mês lido duas vezes fica a leitura com mais postos; outra cidade começa de novo.
 COMB_MES = os.path.join(settings.DATA, "combustivel_mes.json")
 COMB_MESES = 36
 
@@ -69,10 +68,9 @@ PALAVRAS_DA_LOJA = (("farmacia", ("farmacia", "farmacias", "drogaria", "drogaria
 
 
 def tipo_da_loja(cfg, of=None):
-    """O tipo da loja de um gasto (o nome que a pessoa disse ou o da nota): «mercado», «farmacia», «petshop» ou None (fica
-    só no total). Primeiro a loja que o app conhece (o tipo dela no Onde; o mercado da região que entrega é mercado; a
-    online e o marketplace, nenhum), pelo nome igual ou um dentro do outro («Lume» e «Supermercado Lume Ltda»); depois as
-    palavras do nome (farmácia, drogaria; pet; mercado, supermercado, atacadão…)."""
+    """O tipo da loja de um gasto (o nome que a pessoa disse ou o da nota): «mercado», «farmacia», «petshop» ou None (fica só no total).
+    Primeiro a loja que o app conhece, pelo nome igual ou um dentro do outro («Lume» e «Supermercado Lume Ltda»; a online e o
+    marketplace, nenhum tipo); depois as palavras do nome (farmácia, drogaria; pet; mercado, atacadão…)."""
     of = (data_files.ler_json(settings.OFERTAS, {}) or {}) if of is None else of
     info, _ = export.redes_acompanhadas(cfg or {}, of or {})
     conhecidas = sorted(((text.norm(i["nome"]), TIPO_DA_CAT.get(i["cat"]) or ("mercado" if i.get("regional") else None))

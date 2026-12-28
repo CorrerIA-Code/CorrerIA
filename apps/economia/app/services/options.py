@@ -26,9 +26,9 @@ CORES_VELHAS = {"amarelo": "ouro", "roxo": "lilas", "magenta": "rosa", "cinza": 
 
 
 def gravar_cor(cor, cor_dia):
-    """A cor do app, da casa toda: só cor e cor_dia no config.json, sem mexer no resto. Devolve a revisão nova."""
+    """A cor do app, da casa toda: só cor e cor_dia, sem mexer no resto da configuração. Devolve a revisão nova."""
     cor = CORES_VELHAS.get(cor, cor)
-    with state._cfg_trava:
+    with state.cfg_trava:
         cfg = config.ler_config()
         if cor in CORES_APP:
             cfg["cor"] = cor
@@ -40,10 +40,9 @@ def gravar_cor(cor, cor_dia):
 
 
 def gravar_ordem_cartoes(dado):
-    """Mais › Gráficos › Ordem dos cartões e a do Relatório. Só o graficos_ordem, o graficos_ocultos, o relatorio_ordem e o
-     relatorio_ocultos no config.json (listas de até 50; senão, ValueError), limpos pelo graficos.py: só os cartões que existem, e a
-     ordem de
-     sempre fica vazia. Vão também para o diário, para a página que gravar com a revisão de antes não perder. Devolve."""
+    """A Ordem dos cartões dos Gráficos e a do Relatório: só o graficos_ordem, o graficos_ocultos, o relatorio_ordem e o relatorio_ocultos
+    (listas de até 50; senão, ValueError), limpos pelo graficos.py: só os cartões que existem, e a ordem de fábrica fica vazia. Vão
+    também para o diário, para a página que gravar com a revisão anterior não perder."""
     novo = {}
     for tela, todos in graficos.CARTOES.items():
         for k, limpa in ((f"{tela}_ordem", graficos.ordem_para_guardar), (f"{tela}_ocultos", graficos.cartoes_graficos)):
@@ -54,7 +53,7 @@ def gravar_ordem_cartoes(dado):
             novo[k] = limpa(dado[k], todos)
     if not novo:
         raise ValueError("nada")
-    with state._cfg_trava:
+    with state.cfg_trava:
         cfg = config.ler_config()
         cfg.update(novo)
         rev = config.gravar_config(cfg)["rev"]

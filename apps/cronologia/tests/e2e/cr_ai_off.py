@@ -1,5 +1,6 @@
 # CronologIA 1.12.0: Mais headings like the InventarIA, and Mais › Integrações › Usar IA.
 import os as _os
+from pathlib import Path
 from banco_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
@@ -19,10 +20,12 @@ def check(c, label):
     else: failed.append(label)
 data = f"{SP}/crai-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
-json.dump({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}}}, open(f"{data}/cronologia.json", "w"))
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT)
+Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}}}))
+with open(f"{data}/fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 def stored(): return guardado(data)
 def extract():
@@ -38,6 +41,7 @@ async def wait_for(fn, label, tries=40):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 # the text of the chosen option and the room for it in the closed box (without the padding and the arrow), in px
 CABE = """(s) => { const cs = getComputedStyle(s); const c = document.createElement("canvas").getContext("2d");
   c.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
@@ -111,7 +115,7 @@ async def main():
         check(extract() != (409, "ai_off"), "on: the server reads again")
         # Com o CorrerIA ligado e a chave lá (share/correria/central.json), o Claude e o Gemini do CorrerIA na caixa
         os.makedirs(f"{data}/share/correria", exist_ok=True)
-        json.dump({"versao": 1, "url": "http://127.0.0.1:9", "ip_url": None, "gerar": {"rota": "/api/central/gerar"}, "ia": [{"id": "correria.claude", "nome": "Claude (pelo CorrerIA)", "modelo": "x"}, {"id": "correria.gemini", "nome": "Gemini (pelo CorrerIA)", "modelo": "y"}], "gravado_em": "2026-12-14T08:00:00-03:00"}, open(f"{data}/share/correria/central.json", "w"))
+        Path(f"{data}/share/correria/central.json").write_text(json.dumps({"versao": 1, "url": "http://127.0.0.1:9", "ip_url": None, "gerar": {"rota": "/api/central/gerar"}, "ia": [{"id": "correria.claude", "nome": "Claude (pelo CorrerIA)", "modelo": "x"}, {"id": "correria.gemini", "nome": "Gemini (pelo CorrerIA)", "modelo": "y"}], "gravado_em": "2026-12-14T08:00:00-03:00"}))
         nomes = lambda s: s.evaluate("(s) => [...s.options].map((o) => o.textContent.trim())")
         check(not any("CorrerIA" in o for o in await nomes(conv)), "CorrerIA off: only the AIs of Home Assistant")
         await a.locator("input[aria-label='Usar com o CorrerIA']").check()

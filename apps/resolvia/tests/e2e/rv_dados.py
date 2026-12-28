@@ -1,6 +1,7 @@
 # Mais › Configurações › Dados for who administers Home Assistant and for who does not, the lists that Começar do zero leaves as they are, and the
 # screens of a house whose data did not open: no number of another house (the Agora and its number, the Gráficos, the Relatório and its PDF).
 import os as _os
+from pathlib import Path
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 import asyncio, json, os, shutil, subprocess, sys, time, urllib.error, urllib.request
 from playwright.async_api import async_playwright
@@ -12,11 +13,13 @@ TZ = "America/Sao_Paulo"
 DATA, SHARE = f"{SP}/rvda-data", f"{SP}/rvda-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 os.makedirs(f"{SP}/shots", exist_ok=True)
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, FAKE_HA_EXTRA="1", TZ=TZ), stdout=open(f"{SP}/rvda_fake.log", "a"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvda_fake.log", "a") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, FAKE_HA_EXTRA="1", TZ=TZ), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 def abre_app():
     global app
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"http://127.0.0.1:{HA_PORT}/api", HA_TOKEN="test", BRASILAPI_URL="http://127.0.0.1:9", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=open(f"{SP}/rvda_app.log", "a"), stderr=subprocess.STDOUT)
+    with open(f"{SP}/rvda_app.log", "a") as saida:
+        app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"http://127.0.0.1:{HA_PORT}/api", HA_TOKEN="test", BRASILAPI_URL="http://127.0.0.1:9", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
     time.sleep(1.2)
 abre_app()
 URL = f"http://127.0.0.1:{APP_PORT}/"
@@ -92,7 +95,7 @@ async def main():
         shutil.rmtree(f"{DATA}/versoes", ignore_errors=True)
         for f in ("resolvia.db", "resolvia-copia.db"):
             if os.path.exists(f"{DATA}/{f}"): os.remove(f"{DATA}/{f}")
-        open(f"{DATA}/resolvia.db", "w").write("cortado")
+        Path(f"{DATA}/resolvia.db").write_text("cortado")
         abre_app()
         a = await ana()
         t = lido(await a.locator(".page").inner_text())

@@ -8,7 +8,7 @@ import os
 import re
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, estragar, helpers, server as S
 

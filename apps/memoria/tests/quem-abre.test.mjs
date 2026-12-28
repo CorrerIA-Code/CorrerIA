@@ -2,7 +2,7 @@
 // administra; o Beto e o tablet da sala, não. As regras: tests/acesso.test.mjs.
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { marca } from "../rootfs/app/shared/acesso.js";
 import { ate, fechar, ligar } from "./_servidor.mjs";

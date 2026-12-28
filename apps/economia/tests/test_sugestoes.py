@@ -101,7 +101,7 @@ class Sugestoes(unittest.TestCase):
 
     def test_as_marcas_de_mais_palavras_sao_aprendidas(self):
         m = self.S.vocab()["marcas"]
-        self.assertTrue({"tio zeca", "vale verde", "pratinho", "brilhux"} <= m)
+        self.assertLessEqual({"tio zeca", "vale verde", "pratinho", "brilhux"}, m)
         self.S.aprende_nomes([], ["Uma Marca Comprida Demais", " "])
         self.assertNotIn("uma marca comprida demais", self.S.vocab()["marcas"], "até 3 palavras")
 
@@ -125,7 +125,7 @@ class ListaPronta(unittest.TestCase):
         self.assertGreater(len(lista), 5000, "1.34.0: com as linhas de produtos das marcas")
         self.assertEqual(len({n for n, _, _ in lista}), len(lista), "sem repetir")
         nomes = {x for _, x, _ in lista}
-        self.assertTrue({"Leite sem lactose", "Tira manchas Vanish", "Sabão em pó", "Papel higiênico", "Dipirona"} <= nomes)
+        self.assertLessEqual({"Leite sem lactose", "Tira manchas Vanish", "Sabão em pó", "Papel higiênico", "Dipirona"}, nomes)
         self.assertTrue(all(x[:1].isupper() or x[:1].isdigit() for x in nomes), "a primeira letra maiúscula")
 
     def test_sem_nada_visto_nas_lojas_a_lista_pronta_sugere(self):

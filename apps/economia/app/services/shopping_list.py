@@ -41,10 +41,9 @@ def casar_item(it, nomes):
 
 
 def renomear_item(cfg, de, para):
-    """O item `de` da Minha lista passa a se chamar `para` (renomeado na lista do Home Assistant): continua o mesmo,
-    com as compras, a quantidade e as listas; a loja escolhida, os similares e o código de barras eram do nome de antes (a
-    regra do Trocar da página: trocaPorSimilar). Se `para` já está na lista, o de antes sai para o histórico. Devolve o item
-    que ficou, ou None se `de` não está na lista."""
+    """O item `de` da Minha lista passa a se chamar `para` (renomeado na lista do Home Assistant): continua o mesmo, com as compras, a
+    quantidade e as listas; a loja escolhida, os similares e o código de barras eram do nome anterior e saem (igual ao trocaPorSimilar da
+    tela). Se `para` já está na lista, o `de` sai para o histórico. Devolve o item que ficou, ou None se `de` não está na lista."""
     lista, kd, kp = cfg.get("lista") or [], text.norm(de), text.norm(para)
     item = next((i for i in lista if isinstance(i, dict) and text.norm(config.nome_item(i)) == kd), None)
     if item is None or not kp:
@@ -225,7 +224,7 @@ def _indice_na_lista(cfg, nome):
     igual = [i for i, n in nomes if n == k]
     if igual:
         return igual[0]
-    if not _chave_nome(k):  # só «de», «com»…: antes, o «de» achava o «Pão de queijo»
+    if not _chave_nome(k):  # só «de», «com»…: o «de» acharia o «Pão de queijo»
         raise schema.ErroFerramenta(f'"{nome}" não está na lista. Os itens estão em economia_lista.')
     parecidos = [i for i, n in nomes if f" {k} " in f" {n} " or f" {n} " in f" {k} "] or _parecidos_na_lista(k, nomes)
     if len(parecidos) == 1:
@@ -258,9 +257,8 @@ def _lista_pronta(a, cfg):
 
 
 def marca_comprado(cfg, produto):
-    """A compra de hoje anotada fora da tela (o CorrerIA, a lista do Home Assistant) marca o item nas listas prontas em que
-    ele está, como o Comprei hoje marca na lista aberta: antes, ele continuava para comprar na lista e no Roteiro. Devolve se
-    alguma lista mudou."""
+    """A compra de hoje anotada fora da tela (o CorrerIA, a lista do Home Assistant) marca o item nas listas prontas em que ele está, como o
+    Comprei hoje. Devolve se alguma lista mudou."""
     k, mudou = text.norm(produto), False
     dele = [i.get("listas") or [] for i in cfg.get("lista") or [] if isinstance(i, dict) and text.norm(config.nome_item(i)) == k] if restock.listas_ligadas(cfg) else []
     for l in cfg.get("listas") or []:

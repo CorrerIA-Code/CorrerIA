@@ -6,10 +6,8 @@ import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 
-const nome = ["resolvia", "cronologia", "memoria"].find((a) => fs.existsSync(new URL(`../${a}/rootfs/app/server.js`, import.meta.url)));
-const BANCO_JS = new URL(`../${nome}/rootfs/app/shared/banco.js`, import.meta.url);
+const BANCO_JS = new URL("../rootfs/app/shared/banco.js", import.meta.url);
 const { Banco, Estragou, colunas } = await import(BANCO_JS);
 const { DatabaseSync } = process.getBuiltinModule("node:sqlite");
 

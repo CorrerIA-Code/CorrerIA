@@ -1,8 +1,6 @@
-"""À vista ou parcelado?
-
-Quanto precisaria estar rendendo hoje para pagar as parcelas (a primeira em 30 dias), no investimento de liquidez diária da pessoa
-(calc.renda_reserva, já com o IR), contra o preço à vista. E se, à vista, o mês do caixa fecha no vermelho. As mesmas contas do comparaCompra do
-purchase-simulator.js. Só biblioteca padrão do Python."""
+"""À vista ou parcelado? Quanto precisaria estar rendendo hoje para pagar as parcelas (a primeira em 30 dias), no investimento de liquidez
+diária da pessoa (calc.renda_reserva, já com o IR), contra o preço à vista. E se, à vista, o mês do caixa fecha no vermelho. As mesmas
+contas do comparaCompra da tela."""
 from datetime import date
 
 from services import calc

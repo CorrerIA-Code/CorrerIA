@@ -43,7 +43,10 @@ export class Chegar {
 
   /** O estado novo de um person.*; devolve o lugar aonde a pessoa acabou de chegar, ou null. */
   pessoa(id, st) {
-    if (!st) return void this.onde.delete(id) || null;
+    if (!st) {
+      this.onde.delete(id);
+      return null;
+    }
     const estado = minusculo(st.state);
     if (SEM_SINAL.has(estado)) return null; // fica o último lugar
     const zona = ([...this.zonas.values()].find((z) => z.estado === estado) || { id: null }).id;

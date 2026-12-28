@@ -1,7 +1,7 @@
 // ResolvIA: o task_name de cada pedido à IA é «ResolvIA: » e o nome do tipo no Uso da IA (TAREFAS, no ai/ai.js), o mesmo do
 // frontend/src/helpers/uso-nomes.js, que a tela mostra.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { describe, it } from "node:test";
 import { TAREFAS, tarefa } from "../rootfs/app/ai/ai.js";
 import { USO_NOMES } from "../frontend/src/helpers/uso-nomes.js";
@@ -17,8 +17,11 @@ describe("2.165.10: o nome de cada pedido à IA", () => {
 
   it("todo pedido usa o tarefa(), sem nome solto", () => {
     const nomes = [...src.matchAll(/task_name: ([^,]+),/g)].map((m) => m[1]);
-    assert.equal(nomes.length, 5);
-    assert.deepEqual(nomes.filter((x) => !x.startsWith("tarefa(")), []);
+    assert.deepEqual(nomes, ["this.tarefa(kind)"], "um caminho só");
+    assert.match(src, /super\(\{[^\n]*, tarefa, /, "o tarefa() deste app");
+    const tipos = [...src.matchAll(/kind: "(\w+)"/g)].map((m) => m[1]);
+    assert.deepEqual(tipos.filter((t) => !TAREFAS[t]), []);
+    assert.ok(tipos.length >= 4, `${tipos}`);
   });
 
   it("cada nome cabe inteiro no Uso da IA do CorrerIA", () => {

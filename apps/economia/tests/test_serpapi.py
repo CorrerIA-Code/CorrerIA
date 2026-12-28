@@ -493,10 +493,10 @@ class LimiteAcabaNoMeio(Cenario):
         antes, abre = self.precos(), S.urllib.request.urlopen
 
         class Cortada:
-            __enter__ = lambda r: r
-            __exit__ = lambda r, *a: False
+            __enter__ = lambda self: self
+            __exit__ = lambda self, *a: False
 
-            def read(r, n=None):
+            def read(self, n=None):
                 raise http.client.IncompleteRead(b'{"organic_results"')
         S.urllib.request.urlopen = lambda req, **k: Cortada() if "engine=mercado_libre" in req.full_url and "Leite" in req.full_url else abre(req, **k)
         self.addCleanup(setattr, S.urllib.request, "urlopen", abre)
@@ -514,13 +514,13 @@ class LimiteAcabaNoMeio(Cenario):
         S = self.S
 
         class Corta(http.server.BaseHTTPRequestHandler):
-            log_message = lambda h, *a: None
+            log_message = lambda self, *a: None
 
-            def do_GET(h):
-                h.send_response(500 if h.path == "/recusa" else 200)
-                h.send_header("Content-Length", "10" if h.path == "/inteira" else "5000")
-                h.end_headers()
-                h.wfile.write(b"0123456789")
+            def do_GET(self):
+                self.send_response(500 if self.path == "/recusa" else 200)
+                self.send_header("Content-Length", "10" if self.path == "/inteira" else "5000")
+                self.end_headers()
+                self.wfile.write(b"0123456789")
             do_POST = do_GET
         srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Corta)
         self.addCleanup(srv.server_close)

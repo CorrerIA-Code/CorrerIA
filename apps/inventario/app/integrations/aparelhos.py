@@ -1,10 +1,9 @@
-"""Os aparelhos que o Home Assistant conhece e a pilha de cada item.
+"""Os aparelhos que o Home Assistant conhece e a pilha de cada item. Nada entra sozinho: a pessoa marca o que traz ou liga o aparelho a um
+item que já existe. Aqui, só as contas, sem rede: os registros do Home Assistant (aparelhos, entidades, cômodos) e os estados viram uma
+lista só.
 
-Nada entra sozinho: a pessoa marca o que traz ou liga o aparelho a um item que já existe.
-
-Aqui ficam as contas, sem rede: os registros do Home Assistant (aparelhos, entidades, cômodos) e os estados viram uma lista só. O server.py lê,
-guarda e responde. O número de série, o MAC e os outros identificadores do registro nunca saem daqui: o item guarda só o id que o Home Assistant deu
-ao aparelho (ha) e a pilha ({tipo, n})."""
+O número de série, o MAC e os outros identificadores do registro nunca saem daqui: o item guarda só o id que o Home Assistant deu ao
+aparelho (ha) e a pilha ({tipo, n})."""
 import re
 
 POR_ITEM = 8  # quantos aparelhos do Home Assistant cabem num item (a mesma TV aparece uma vez por integração)
@@ -86,8 +85,8 @@ def _bateria(entidade, estado) -> int | None:
 
 def montar(devs, ents, areas, estados, limpa=lambda s: s) -> list[dict]:
     """Os aparelhos da casa, um por linha: [{ids, nome, marca, modelo, area, bateria, pilha, sensores}], pelo cômodo e pelo nome. O mesmo
-    nome no mesmo cômodo é um aparelho só (uma TV aparece uma vez por integração). Ficam de fora os serviços (o Sol, o Backup),
-    os desligados, os sem nome e os sem nenhuma entidade ligada. limpa: tira o que o app nunca guarda (a série, o IMEI)."""
+    nome no mesmo cômodo é um só (uma TV aparece uma vez por integração). Ficam de fora os serviços (o Sol, o Backup), os desligados, os
+    sem nome e os sem nenhuma entidade ligada. limpa: tira o que o app nunca guarda (a série, o IMEI)."""
     dic = lambda xs: [x for x in (xs if isinstance(xs, list) else []) if isinstance(x, dict)]  # noqa: E731
     sala = {a.get("area_id"): " ".join(str(a.get("name") or "").split()) for a in dic(areas)}
     est = {s.get("entity_id"): s for s in dic(estados)}

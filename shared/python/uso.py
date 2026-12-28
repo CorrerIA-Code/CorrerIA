@@ -1,8 +1,7 @@
-"""Uso da IA (como nos outros apps da família; igual no CorrerIA e no OdisseIA, tools/iguais.py): o Home Assistant não
-devolve tokens nem custo, então o app conta as próprias chamadas a ai_task.generate_data e estima os tokens pelo tamanho do
-texto (uns 4 caracteres por token). Fica em /data/uso_ia.json (os totais de 120 dias e as últimas 40 chamadas), ou onde o app disser (o _guardar), e aparece em
-Configurações › Integrações › Uso da IA. Os tipos são os de cada app: whatsapp (as mensagens do WhatsApp do CorrerIA),
-conversa (a Conversa da tela), foto (a Conversa com uma foto) e pesquisa (a pesquisa na internet da Conversa)."""
+"""O Uso da IA do CorrerIA e do OdisseIA: o Home Assistant não devolve tokens nem custo, então o app conta as próprias chamadas e estima os
+tokens pelo tamanho do texto (uns 4 caracteres por token). Ficam os totais de 120 dias e as últimas 40 chamadas, em /data/uso_ia.json ou
+onde o app disser (o _guardar). Os tipos são os de cada app: whatsapp, conversa, foto (a Conversa com uma foto) e pesquisa (a pesquisa na
+internet da Conversa)."""
 import json
 import os
 import re

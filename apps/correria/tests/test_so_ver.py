@@ -4,7 +4,7 @@ import json
 import os
 import unittest
 import urllib.parse
-from unittest import mock
+import unittest.mock as mock
 
 from tests import test_oauth as TO, test_servidor as TS
 from tests.base import AppFalso, ServidorFalso, FERRAMENTAS_FALSAS, diz_quem_administra, pasta_temp, pelo_painel

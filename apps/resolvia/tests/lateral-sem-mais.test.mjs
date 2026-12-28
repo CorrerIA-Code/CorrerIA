@@ -2,7 +2,7 @@
 // telas.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 
 const ler = (f) => readFileSync(new URL(`../frontend/src/${f}`, import.meta.url), "utf8");
 const app = ler("resolvia-panel.js"), charts = ler("charts.js");

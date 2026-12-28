@@ -2,8 +2,9 @@
 # choices ends with a gap, the Resumo and the Uso da IA whole at 320 px, Fotos e mensagens and Anexos with the same buttons, the icons and the
 # letters of the table, what is done, locked or paused still readable, and one name for each thing
 import os as _os
+from pathlib import Path
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
-import asyncio, datetime, http.server, json, os, re, shutil, subprocess, threading, time, urllib.request
+import asyncio, datetime, http.server, json, os, re, shutil, subprocess, threading, time
 from playwright.async_api import async_playwright
 from historico_lib import semear
 SP = _os.environ["E2E_TMP"]
@@ -29,9 +30,10 @@ class Inventaria(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
 inv = http.server.ThreadingHTTPServer(("127.0.0.1", int(INV_PORT)), Inventaria)
 threading.Thread(target=inv.serve_forever, daemon=True).start()
-json.dump({"app": "InventarIA", "versao": "1.200.0", "url": f"http://127.0.0.1:{INV_PORT}", "chave": "k"}, open(f"{SHARE}/inventario/integracao.json", "w", encoding="utf-8"))
+Path(f"{SHARE}/inventario/integracao.json").write_text(json.dumps({"app": "InventarIA", "versao": "1.200.0", "url": f"http://127.0.0.1:{INV_PORT}", "chave": "k"}), encoding="utf-8")
 
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, FAKE_HA_EXTRA="1", TZ=TZ), stdout=open(f"{SP}/rvm_fake.log", "a"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvm_fake.log", "a") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, FAKE_HA_EXTRA="1", TZ=TZ), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 js = """const ws = new WebSocket('ws://127.0.0.1:%s/api/websocket'); ws.onmessage = (e) => { const m = JSON.parse(e.data);
  if (m.type === 'auth_required') ws.send(JSON.stringify({type:'auth', access_token:'test'}));
@@ -39,12 +41,13 @@ js = """const ws = new WebSocket('ws://127.0.0.1:%s/api/websocket'); ws.onmessag
  else if (m.id === 1) { console.log(JSON.stringify(m.result.items)); ws.close(); } };""" % HA_PORT
 CASA = json.loads(subprocess.check_output(["node", "-e", js]).decode())
 uid = lambda nome: next(i["uid"] for i in CASA if i["summary"] == nome)
-json.dump({"app": "CronologIA", "versao": "1.221.0", "gravado_em": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"), "placar": {"ativo": True, "periodo": "semana", "participantes": ["Ana", "Beto"]},
-           "espelho": {"todo.casa": {uid("Passar pano na casa"): {"pontos": 10, "tipo": "rotina"}}}, "pessoas": [{"nome": "Ana", "pet": False, "cor": "menta"}, {"nome": "Beto", "pet": False, "cor": "lilas"}]}, open(f"{SHARE}/cronologia/integracao.json", "w", encoding="utf-8"))
-json.dump({"version": 1, "prefs": {"lists": {}, "app": {"rooms_on": True, "equips_on": True, "repeat_on": True, "points_on": True, "show_done": True}}}, open(f"{DATA}/resolvia.json", "w"))
+Path(f"{SHARE}/cronologia/integracao.json").write_text(json.dumps({"app": "CronologIA", "versao": "1.221.0", "gravado_em": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"), "placar": {"ativo": True, "periodo": "semana", "participantes": ["Ana", "Beto"]},
+           "espelho": {"todo.casa": {uid("Passar pano na casa"): {"pontos": 10, "tipo": "rotina"}}}, "pessoas": [{"nome": "Ana", "pet": False, "cor": "menta"}, {"nome": "Beto", "pet": False, "cor": "lilas"}]}), encoding="utf-8")
+Path(f"{DATA}/resolvia.json").write_text(json.dumps({"version": 1, "prefs": {"lists": {}, "app": {"rooms_on": True, "equips_on": True, "repeat_on": True, "points_on": True, "show_done": True}}}))
 semear(DATA)
-json.dump({"dias": {dia(0): {"chamadas": 12, "tokens": 21000, "custo_usd": 0.43, "tipos": {"mensagem": 12}}, (hoje.replace(day=1)).isoformat(): {"chamadas": 240, "tokens": 900000, "custo_usd": 12.0, "tipos": {"mensagem": 240}}}, "ultimas": []}, open(f"{DATA}/uso_ia.json", "w"))
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"http://127.0.0.1:{HA_PORT}/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=open(f"{SP}/rvm_app.log", "w"), stderr=subprocess.STDOUT)
+Path(f"{DATA}/uso_ia.json").write_text(json.dumps({"dias": {dia(0): {"chamadas": 12, "tokens": 21000, "custo_usd": 0.43, "tipos": {"mensagem": 12}}, (hoje.replace(day=1)).isoformat(): {"chamadas": 240, "tokens": 900000, "custo_usd": 12.0, "tipos": {"mensagem": 240}}}, "ultimas": []}))
+with open(f"{SP}/rvm_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"http://127.0.0.1:{HA_PORT}/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 URL = f"http://127.0.0.1:{APP_PORT}/"
 passed, failed = 0, []

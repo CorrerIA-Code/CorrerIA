@@ -1,7 +1,7 @@
 import "../src/shared/selectsheet.js";
 import "../src/shared/hatema.js";
 import "../src/shared/textareas.js";
-import "../src/core/resolvia-panel.js";
+
 import { createMockHass } from "./mock-hass.js";
 
 const el = document.createElement("resolvia-panel");

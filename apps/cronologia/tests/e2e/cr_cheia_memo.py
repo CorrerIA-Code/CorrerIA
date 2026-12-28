@@ -6,10 +6,12 @@
 # as cores do MemorIA 1.32.0; o A seguir e os remédios acima do placar. A tela cheia é o painel da casa: A seguir e Depois (o que tem horário),
 # Tarefas do dia (o que não tem, pelo prazo) com o placar embaixo e a folha do MemorIA à direita; sem folha agora, as duas primeiras colunas.
 import os, re, sys, asyncio, json, threading
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, summary
 from playwright.async_api import async_playwright
+import contextlib
 
 FMT = "++{verde:Noite}++\n**Opção 1**\n" + "\n".join(f"* Item {i} da lista" for i in range(1, 31))
 LONG = "Noite\n☐ Ler 20 páginas do livro\n☐ Preparar a lancheira de amanhã\n☑ Conferir a agenda da semana\n☐ Tirar o lixo reciclável\nLembrar: a reunião da escola é quinta às 19h. Levar o caderno de recados e a autorização assinada.\nComprar pão integral e frutas."
@@ -34,7 +36,7 @@ srv = ThreadingHTTPServer(("127.0.0.1", 0), Fake)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 st = Stack("crcheiamemo", data={"app": {"memoria_on": True, "todo_undated": True, "score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}}})
 os.makedirs(f"{st.dir}/share/memoria", exist_ok=True)
-json.dump({"app": "memoria", "nome": "MemorIA", "url": f"http://127.0.0.1:{srv.server_port}", "ip_url": None, "chave": "segredo", "versao": "1.15.1", "agora": "/api/integracao/agora", "painel": "/app/a1b2c3d4_memoria"}, open(f"{st.dir}/share/memoria/integracao.json", "w"))
+Path(f"{st.dir}/share/memoria/integracao.json").write_text(json.dumps({"app": "memoria", "nome": "MemorIA", "url": f"http://127.0.0.1:{srv.server_port}", "ip_url": None, "chave": "segredo", "versao": "1.15.1", "agora": "/api/integracao/agora", "painel": "/app/a1b2c3d4_memoria"}))
 
 FULL = "() => document.querySelector('cronologia-app').hasAttribute('full')"
 # Avisos do GerencIA (inventados), como o GerencIA manda
@@ -64,8 +66,7 @@ async def main():
             a = A.locator("cronologia-app")
             check(await a.locator(".panel.memo .memo-more").count() == 1, f"{tag}: antes, a folha dobrada com o Ver mais")
             await A.evaluate(AVISOS); await A.wait_for_timeout(300)
-            try: await a.locator("#gerencia-avisos").wait_for(timeout=3000)
-            except Exception: pass
+            with contextlib.suppress(Exception): await a.locator("#gerencia-avisos").wait_for(timeout=3000)
             check(await a.locator("#gerencia-avisos").count() == 1 and (await a.locator("#tarefas").inner_text()).split("\n")[0].lower() == "tarefas", f"{tag}: antes, os Avisos do GerencIA e as tarefas sem prazo (o título é Tarefas)")
             if w < 1100:
                 # No celular e no tablet em pé, sem a tela cheia (como no MemorIA)
@@ -99,43 +100,42 @@ async def main():
             mb, rb, tb = await memo.bounding_box(), await rest.bounding_box(), await tcol.bounding_box()
             fs = await a.evaluate("(el) => parseFloat(getComputedStyle(el.renderRoot.querySelector('.full-memo .memo-ink')).fontSize)")
             check(fs >= 28, f"{tag}: a letra grande ({fs})")
-            if True:
-                check(rb["x"] >= tb["x"] + tb["width"] and mb["x"] >= rb["x"] + rb["width"] and abs(rb["y"] - mb["y"]) < 4 and abs(tb["y"] - mb["y"]) < 4, f"{tag}: lado a lado, a folha à direita ({tb}, {rb}, {mb})")
-                pb = await pl.bounding_box()
-                altos = await tcol.evaluate("(el) => [...el.children].map((c) => (c.id || c.className.split(' ')[0]) + ' ' + Math.round(c.getBoundingClientRect().height))")
-                check(pb["y"] + pb["height"] <= h, f"{tag}: o placar à vista, mesmo com muitas tarefas ({pb['y']:.0f} + {pb['height']:.0f} de {h}; {altos})")
-                leaf = await a.locator(".full-memo .memo-leaf").bounding_box()
-                check(leaf["height"] >= h - 240 and leaf["y"] + leaf["height"] <= h, f"{tag}: a folha da altura da tela, inteira nela ({leaf['y']:.0f} + {leaf['height']:.0f} de {h})")
-                ink = await a.evaluate("(el) => { const i = el.renderRoot.querySelector('.full-memo .memo-ink'); const m = el.renderRoot.querySelector('main'); return [i.scrollHeight - i.clientHeight, getComputedStyle(i).overflowY, m.scrollHeight - m.clientHeight]; }")
-                check(ink[0] > 0 and ink[1] == "auto" and ink[2] <= 1, f"{tag}: o texto comprido rola dentro da folha, a página não rola ({ink})")
-                over = await A.evaluate("() => { const m = document.querySelector('cronologia-app').shadowRoot.querySelector('main'); return m.scrollWidth - m.clientWidth; }")
-                check(over <= 0, f"{tag}: nada passa da largura ({over})")
-                await A.screenshot(path=f"{SP}/shots/crcheiamemo-{w}-{scheme}.png")
-                if w == 1280 and scheme == "dark":
-                    # › e ‹ (e as setas do teclado) passam pelos próximos horários, sem sair da tela cheia
-                    check(any("proximos=8" in q for q in ASKED), f"{tag}: pede os próximos horários ao MemorIA")
-                    check(await memo.locator("a.memo-pad").count() == 0, f"{tag}: a folha não leva para fora da tela cheia")
-                    nxt, prv = memo.locator("button[aria-label='Próximo horário']"), memo.locator("button[aria-label='Horário anterior']")
-                    check(await nxt.is_visible() and not await prv.is_visible(), f"{tag}: agora: só o ›")
-                    await A.evaluate("() => { const i = document.querySelector('cronologia-app').shadowRoot.querySelector('.full-memo .memo-ink'); i.scrollTop = 200; }")
-                    await nxt.click(); await A.wait_for_timeout(300)
-                    pin = (await memo.locator(".memo-pin").inner_text()).strip()
-                    top = await a.evaluate("(el) => el.renderRoot.querySelector('.full-memo .memo-ink').scrollTop")
-                    check(pin == "amanhã 07:00" and "Manhã" in await memo.inner_text() and top == 0, f"{tag}: o próximo horário, do começo ({pin}, {top})")
-                    check(await A.evaluate(FULL) and await prv.is_visible() and not await nxt.is_visible(), f"{tag}: continua na tela cheia, com o ‹ (e sem o ›: era o último)")
-                    await A.screenshot(path=f"{SP}/shots/crcheiamemo-proximo.png")
-                    await A.keyboard.press("ArrowLeft"); await A.wait_for_timeout(300)
-                    check((await memo.locator(".memo-pin").inner_text()).strip() == "18:00", f"{tag}: ← volta para agora")
-                    await A.keyboard.press("ArrowRight"); await A.wait_for_timeout(300)
-                    check((await memo.locator(".memo-pin").inner_text()).strip() == "amanhã 07:00", f"{tag}: → vai para o próximo")
-                    await A.keyboard.press("ArrowLeft"); await A.wait_for_timeout(300)
-                if w == 1280 and scheme == "light":
-                    # as Tarefas do dia descem dentro do card; a folha, o A seguir e o placar ficam onde estão
-                    tops0 = [(await x.bounding_box())["y"] for x in (memo, pl, a.locator(".pn-time > .hero-ev"))]
-                    scrolled = await A.evaluate("() => { const r = document.querySelector('cronologia-app').shadowRoot.querySelector('#tarefas-do-dia'); r.scrollTop = 400; return r.scrollTop; }")
-                    await A.wait_for_timeout(300)
-                    tops1 = [(await x.bounding_box())["y"] for x in (memo, pl, a.locator(".pn-time > .hero-ev"))]
-                    check(scrolled > 100 and all(abs(x - y) < 1 for x, y in zip(tops0, tops1)), f"{tag}: descendo as tarefas, o resto fica parado ({tops0} → {tops1}, rolou {scrolled})")
+            check(rb["x"] >= tb["x"] + tb["width"] and mb["x"] >= rb["x"] + rb["width"] and abs(rb["y"] - mb["y"]) < 4 and abs(tb["y"] - mb["y"]) < 4, f"{tag}: lado a lado, a folha à direita ({tb}, {rb}, {mb})")
+            pb = await pl.bounding_box()
+            altos = await tcol.evaluate("(el) => [...el.children].map((c) => (c.id || c.className.split(' ')[0]) + ' ' + Math.round(c.getBoundingClientRect().height))")
+            check(pb["y"] + pb["height"] <= h, f"{tag}: o placar à vista, mesmo com muitas tarefas ({pb['y']:.0f} + {pb['height']:.0f} de {h}; {altos})")
+            leaf = await a.locator(".full-memo .memo-leaf").bounding_box()
+            check(leaf["height"] >= h - 240 and leaf["y"] + leaf["height"] <= h, f"{tag}: a folha da altura da tela, inteira nela ({leaf['y']:.0f} + {leaf['height']:.0f} de {h})")
+            ink = await a.evaluate("(el) => { const i = el.renderRoot.querySelector('.full-memo .memo-ink'); const m = el.renderRoot.querySelector('main'); return [i.scrollHeight - i.clientHeight, getComputedStyle(i).overflowY, m.scrollHeight - m.clientHeight]; }")
+            check(ink[0] > 0 and ink[1] == "auto" and ink[2] <= 1, f"{tag}: o texto comprido rola dentro da folha, a página não rola ({ink})")
+            over = await A.evaluate("() => { const m = document.querySelector('cronologia-app').shadowRoot.querySelector('main'); return m.scrollWidth - m.clientWidth; }")
+            check(over <= 0, f"{tag}: nada passa da largura ({over})")
+            await A.screenshot(path=f"{SP}/shots/crcheiamemo-{w}-{scheme}.png")
+            if w == 1280 and scheme == "dark":
+                # › e ‹ (e as setas do teclado) passam pelos próximos horários, sem sair da tela cheia
+                check(any("proximos=8" in q for q in ASKED), f"{tag}: pede os próximos horários ao MemorIA")
+                check(await memo.locator("a.memo-pad").count() == 0, f"{tag}: a folha não leva para fora da tela cheia")
+                nxt, prv = memo.locator("button[aria-label='Próximo horário']"), memo.locator("button[aria-label='Horário anterior']")
+                check(await nxt.is_visible() and not await prv.is_visible(), f"{tag}: agora: só o ›")
+                await A.evaluate("() => { const i = document.querySelector('cronologia-app').shadowRoot.querySelector('.full-memo .memo-ink'); i.scrollTop = 200; }")
+                await nxt.click(); await A.wait_for_timeout(300)
+                pin = (await memo.locator(".memo-pin").inner_text()).strip()
+                top = await a.evaluate("(el) => el.renderRoot.querySelector('.full-memo .memo-ink').scrollTop")
+                check(pin == "amanhã 07:00" and "Manhã" in await memo.inner_text() and top == 0, f"{tag}: o próximo horário, do começo ({pin}, {top})")
+                check(await A.evaluate(FULL) and await prv.is_visible() and not await nxt.is_visible(), f"{tag}: continua na tela cheia, com o ‹ (e sem o ›: era o último)")
+                await A.screenshot(path=f"{SP}/shots/crcheiamemo-proximo.png")
+                await A.keyboard.press("ArrowLeft"); await A.wait_for_timeout(300)
+                check((await memo.locator(".memo-pin").inner_text()).strip() == "18:00", f"{tag}: ← volta para agora")
+                await A.keyboard.press("ArrowRight"); await A.wait_for_timeout(300)
+                check((await memo.locator(".memo-pin").inner_text()).strip() == "amanhã 07:00", f"{tag}: → vai para o próximo")
+                await A.keyboard.press("ArrowLeft"); await A.wait_for_timeout(300)
+            if w == 1280 and scheme == "light":
+                # as Tarefas do dia descem dentro do card; a folha, o A seguir e o placar ficam onde estão
+                tops0 = [(await x.bounding_box())["y"] for x in (memo, pl, a.locator(".pn-time > .hero-ev"))]
+                scrolled = await A.evaluate("() => { const r = document.querySelector('cronologia-app').shadowRoot.querySelector('#tarefas-do-dia'); r.scrollTop = 400; return r.scrollTop; }")
+                await A.wait_for_timeout(300)
+                tops1 = [(await x.bounding_box())["y"] for x in (memo, pl, a.locator(".pn-time > .hero-ev"))]
+                check(scrolled > 100 and all(abs(x - y) < 1 for x, y in zip(tops0, tops1)), f"{tag}: descendo as tarefas, o resto fica parado ({tops0} → {tops1}, rolou {scrolled})")
             # Muitos na mesma hora: o A seguir cede o lugar (o alto dele fica, a lista rola dentro) e o placar continua à vista
             await A.evaluate(MUITOS); await A.wait_for_timeout(500)
             hero = a.locator(".pn-time > .hero-ev.many")

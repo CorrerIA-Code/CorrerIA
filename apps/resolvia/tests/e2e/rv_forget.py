@@ -1,5 +1,6 @@
 # ResolvIA 2.11.0: resolvia_esquecer (the CronologIA brought the tasks over) forgets repetition and points.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -12,9 +13,11 @@ REPO = RESOLVIA
 DATA, SHARE = f"{SP}/rvf-data", f"{SP}/rvf-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
 os.makedirs(SHARE)
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123"), stdout=open(f"{SP}/rvf_fake.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvf_fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=open(f"{SP}/rvf_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvf_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 passed, failed = 0, []
 def check(c, label):
@@ -28,7 +31,7 @@ ws.onopen = () => msgs.forEach((m, k) => ws.send(JSON.stringify({ id: k + 1, ...
 ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.type === 'result') { out.push(m); if (out.length === msgs.length) { console.log(JSON.stringify(out)); ws.close(); } } };"""
     return json.loads(subprocess.check_output(["node", "-e", js, json.dumps(msgs)], timeout=20).decode())
 def stored(): return guardado(DATA)
-def presence(): return json.load(open(f"{SHARE}/resolvia/integracao.json"))
+def presence(): return json.loads(Path(f"{SHARE}/resolvia/integracao.json").read_text())
 def wait(fn, label, tries=40):
     for _ in range(tries):
         try:
@@ -36,6 +39,7 @@ def wait(fn, label, tries=40):
         except Exception: pass
         time.sleep(0.25)
     check(False, label)
+    return None
 try:
     js = """const ws = new WebSocket('ws://127.0.0.1:8123/api/websocket'); ws.onmessage = (e) => { const m = JSON.parse(e.data);
  if (m.type === 'auth_required') ws.send(JSON.stringify({type:'auth', access_token:'test'}));
@@ -59,7 +63,7 @@ try:
     pts = stored()["points"].get("todo.casa", {})
     check(len(pts) == 1 and 5 in pts.values(), f"its points are gone, the other's stay ({pts})")
     wait(lambda: list(presence()["repete"].get("todo.casa", {}).keys()) == [b["uid"]], "the CronologIA sees only the other one repeating")
-    check("Levadas para o CronologIA: 1 tarefas de todo.casa (1 repetições tiradas)" in open(f"{SP}/rvf_app.log").read(), "logged")
+    check("Levadas para o CronologIA: 1 tarefas de todo.casa (1 repetições tiradas)" in Path(f"{SP}/rvf_app.log").read_text(), "logged")
 finally:
     app.terminate(); fake.terminate()
 print(f"{passed} checks passed" if not failed else f"{len(failed)} FAILED, {passed} passed")

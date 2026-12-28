@@ -14,6 +14,7 @@ from data import (
 from helpers import dates
 import settings
 from shared import arquivos
+import contextlib
 
 # ---------------------------------------------------------------------------
 # Armazenamento
@@ -166,10 +167,9 @@ class Store(store_history.Historico, store_queries.Consultas, store_categories.C
         settings.log.info("InventarIA: inventário carregado com %d cômodos e %d itens", len(self.data["rooms"]), len(self.data["items"]))
 
     def recover(self, err, de_novo=False) -> dict:
-        """Os dados não abrem (cartão com defeito, desligou no meio): guarda uma cópia do arquivo e volta ao que há de mais novo que
-        abre, uma versão anterior ou a cópia do dia do banco. A data dela fica em voltou.json, para o Agora avisar também depois
-        de reiniciar. Sem nada bom, ou sem conseguir guardar a cópia, nada é gravado por cima (ruim). de_novo: já estava assim (não
-        enche o registro)."""
+        """Os dados não abrem (cartão com defeito, desligou no meio): guarda uma cópia do arquivo e volta ao que há de mais novo que abre,
+        uma versão anterior ou a cópia do dia do banco. A data dela fica em voltou.json, para o Agora avisar também depois de reiniciar.
+        Sem nada bom, ou sem conseguir guardar a cópia, nada é gravado por cima (ruim). de_novo: já estava assim (não enche o registro)."""
         copia = arquivos.guardar_ruim(BANCO.caminho(), log=settings.log.error, marca=".corrompido-")
         if not de_novo:
             settings.log.error("os dados não abriram (%s); a cópia do arquivo fica em %s", err, copia or "(não deu para guardar)")
@@ -219,10 +219,8 @@ class Store(store_history.Historico, store_queries.Consultas, store_categories.C
     def entendi(self):
         """O Entendi do aviso do Agora (e importar, restaurar ou começar do zero): ele sai para a casa toda."""
         self.voltou = ""
-        try:
+        with contextlib.suppress(OSError):
             os.unlink(settings.VOLTOU_FILE)
-        except OSError:
-            pass
 
     def seed(self):
         src = os.path.join(settings.SEED_DIR, "inventario.json")

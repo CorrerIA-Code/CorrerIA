@@ -24,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "app")
@@ -35,7 +36,7 @@ LAYERS = (("py-unit", "unitários"), ("py-int", "integração"), ("py-e2e", "vis
 # ---------------------------------------------------------------------------- servidor
 def py_statements(path: str) -> dict[int, str]:
     """Linhas onde começa um comando que vira código ({linha: nome da função})."""
-    src = open(path, encoding="utf-8").read()
+    src = Path(path).read_text(encoding="utf-8")
     tree = ast.parse(src)
     with_code = set()
 
@@ -67,7 +68,7 @@ def py_hits(folder: str, alvo: str = SERVER) -> set[int]:
     hits = set()
     for f in glob.glob(os.path.join(folder, "*.json")):
         try:
-            data = json.load(open(f))
+            data = json.loads(Path(f).read_text())
         except ValueError:
             continue
         for path, lines in data.items():
@@ -83,7 +84,7 @@ def outros_py() -> list[str]:
 
 def py_functions(path: str):
     """(nome, primeira linha, linhas de comando do corpo) de cada função."""
-    tree = ast.parse(open(path, encoding="utf-8").read())
+    tree = ast.parse(Path(path).read_text(encoding="utf-8"))
     out = []
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -113,7 +114,7 @@ def js_covered(folder: str, size: int) -> bytearray | None:
     total = bytearray(size)
     one, zero = b"\x01", b"\x00"
     for f in files:
-        for take in json.load(open(f)):
+        for take in json.loads(Path(f).read_text()):
             arr = bytearray(size)
             for fn in take:  # o V8 manda de fora para dentro: o de dentro vale mais
                 for s, e, c in fn:

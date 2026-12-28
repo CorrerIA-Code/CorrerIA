@@ -22,14 +22,16 @@ def req(method, entity, body=None):
     except urllib.error.HTTPError as e: return e.code
 def has(entity): return isinstance(req("GET", entity), dict)
 data = f"{SP}/crs-data"; shutil.rmtree(data, ignore_errors=True); os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
-procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT)]
+with open(f"{data}/fake.log", "w") as saida:
+    procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 # what an older version left in Home Assistant
 req("POST", "sensor.cronologia_remedios_hoje", {"state": "3", "attributes": {}})
 req("POST", "sensor.cronologia_ia_hoje", {"state": "1", "attributes": {}})
 check(has("sensor.cronologia_remedios_hoje"), "an old sensor is there before the app starts")
 env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_SENSORES_MS="1500", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT)); time.sleep(1.3)
+with open(f"{data}/app.log", "w") as saida:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)); time.sleep(1.3)
 SENS = ["sensor.cronologia_remedios_hoje", "binary_sensor.cronologia_remedio_atrasado", "sensor.cronologia_manutencoes_vencidas", "sensor.cronologia_ia_hoje",
         "sensor.cronologia_rotinas_pendentes", "binary_sensor.cronologia_ferias", "sensor.cronologia_proximo",
         "sensor.cronologia_proximo_remedio", "sensor.cronologia_rotinas_atrasadas", "sensor.cronologia_proxima_manutencao"]
@@ -40,6 +42,7 @@ async def wait_for(fn, label, tries=40):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()

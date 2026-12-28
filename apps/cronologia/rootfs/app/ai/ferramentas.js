@@ -1944,14 +1944,14 @@ export class Ferramentas {
       if (typeof a[campo] !== "boolean") throw erro(`${campo}: true ou false.`);
       return a[campo];
     };
-    if (a.dia_da_diarista !== undefined) mudou.push((di.on = sim("dia_da_diarista")) ? "o dia da diarista ligado" : "o dia da diarista desligado");
+    if (a.dia_da_diarista !== undefined) di.on = sim("dia_da_diarista"), mudou.push(di.on ? "o dia da diarista ligado" : "o dia da diarista desligado");
     if (a.diarista_nome !== undefined) mudou.push(`na agenda, a diarista é «${(di.palavra = linha(a.diarista_nome, 40) || PALAVRA)}»`);
     if (a.diarista_whatsapp !== undefined) {
       di.fone = foneLimpo(a.diarista_whatsapp);
       if (!di.fone && linha(a.diarista_whatsapp)) throw erro("diarista_whatsapp: o telefone com o DDD.");
       mudou.push(di.fone ? `WhatsApp da diarista: ${foneBonito(di.fone)}` : "sem o WhatsApp da diarista");
     }
-    if (a.diarista_avisar !== undefined) mudou.push((di.avisar = sim("diarista_avisar")) ? "aviso na véspera da diarista" : "sem o aviso na véspera da diarista");
+    if (a.diarista_avisar !== undefined) di.avisar = sim("diarista_avisar"), mudou.push(di.avisar ? "aviso na véspera da diarista" : "sem o aviso na véspera da diarista");
     if (a.diarista_valor !== undefined) {
       if (!(Number.isFinite(a.diarista_valor) && a.diarista_valor >= 0 && a.diarista_valor <= 10000)) throw erro("diarista_valor: de 0 a 10000.");
       if (a.diarista_valor && this.store.data.app.gerencia_on !== true && p.gerencia_on !== true) throw erro("O pagamento precisa da integração com o GerencIA ligada (gerencia true).");

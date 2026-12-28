@@ -32,8 +32,7 @@ FERRAMENTAS_CORRERIA = [
                   "unidade) e as ofertas que são esse produto; as de outro tamanho vêm à parte, para comparar pelo preço por medida. "
                   "Com mais de um item parecido na lista (dois leites), traz cada um: diga os dois ou pergunte qual. Com três baixas de preço "
                   "ou mais no histórico, diz de quanto em quanto tempo o item costuma baixar e se dá para esperar; o passado não garante.",
-     "entrada": schema._obj({"produto": schema._PRODUTO}, ["produto"])},
-    # O Escolher a marca
+     "entrada": schema._obj({"produto": schema.PRODUTO}, ["produto"])},
     {"nome": "escolher_marca", "titulo": "Escolher a marca", "grava": False, "apaga": False,
      "descricao": "As marcas de um produto sem marca (\"leite\", \"sabão em pó\") nas lojas com busca no site, como o Escolher a marca "
                   "da tela: cada produto com o menor preço, a loja e o preço por litro, quilo ou unidade; primeiro o que a casa ama "
@@ -110,10 +109,10 @@ FERRAMENTAS_CORRERIA = [
     {"nome": "por_na_lista", "titulo": "Pôr na lista", "grava": True, "apaga": False,
      "descricao": "Põe um produto na lista de compras (se já saiu antes, volta com as compras de antes). O preço vem na "
                   "próxima busca do app. Com as listas prontas ligadas, se não disser qual lista, entra na lista padrão: não pergunte qual.",
-     "entrada": schema._obj({"produto": schema._PRODUTO,
+     "entrada": schema._obj({"produto": schema.PRODUTO,
                       "lista": {"type": "string", "description": "O nome da lista pronta, como \"Compra semanal\" (opcional: sem dizer, vai para a lista padrão)."}},
                      ["produto"])},
-    # O Pôr todos na lista dos cartões Para repor (até a 1.133.0, Hora de repor) e Acabando no InventarIA do Agora
+    # O Pôr todos na lista dos cartões Para repor e Acabando no InventarIA do Agora
     {"nome": "por_acabando", "titulo": "Pôr na lista o que está acabando", "grava": True, "apaga": False,
      "descricao": "Põe na lista de compras, de uma vez, o que a Reposição tem para repor, vencido ou que vence em até 7 dias (a "
                   "contagem da Reposição recomeça de hoje), e os consumíveis do InventarIA que acabaram ou acabam em até 7 dias. O que já está na lista fica como está. Com as listas "
@@ -123,13 +122,13 @@ FERRAMENTAS_CORRERIA = [
                       "lista": {"type": "string", "description": "O nome da lista pronta (opcional: sem dizer, vai para a lista padrão)."}})},
     {"nome": "tirar_da_lista", "titulo": "Tirar da lista", "grava": True, "apaga": False,
      "descricao": "Tira um item da lista. Ele fica no histórico, com as compras, e volta com economia_por_na_lista.",
-     "entrada": schema._obj({"produto": schema._DO_ITEM}, ["produto"])},
+     "entrada": schema._obj({"produto": schema.DO_ITEM}, ["produto"])},
     {"nome": "comprei", "titulo": "Anotar compra", "grava": True, "apaga": False,
      "descricao": "Anota que um item da lista foi comprado (hoje, ou na data dada). As compras dizem de quanto em quanto "
                   "tempo o item acaba, e a de hoje marca o item como comprado nas listas prontas dele. O preço, o que a pessoa disse: "
                   "preco_pago é o total do item, e preco_cada, o de uma unidade. O histórico de preços guarda o de uma, e o gasto, o "
                   "total. Vários itens da mesma compra: o primeiro em produto e os outros em outros, com a loja e o total_pago.",
-     "entrada": schema._obj({"produto": schema._DO_ITEM, "data": {"type": "string", "description": "AAAA-MM-DD; sem data, hoje."},
+     "entrada": schema._obj({"produto": schema.DO_ITEM, "data": {"type": "string", "description": "AAAA-MM-DD; sem data, hoje."},
                       "dura_dias": {"type": "integer", "description": "Por quantos dias a pessoa vai ter o item antes de repor (1 a 3650), se ela disse: "
                                                                       "vira o A cada da Reposição e a duração do consumível no InventarIA."},
                       "preco_pago": {"type": "number", "exclusiveMinimum": 0,
@@ -146,7 +145,6 @@ FERRAMENTAS_CORRERIA = [
                       "desfazer": {"type": "boolean", "description": "true tira a compra de hoje de um item marcado por engano: ele volta a faltar, e a "
                                                                      "Reposição e o InventarIA voltam a contar de antes. O gasto anotado fica."},
                       "total_pago": {"type": "number", "exclusiveMinimum": 0, "description": "Quanto custou a compra toda, com outros."}}, ["produto"])},
-    # A Reposição (Mais › Reposição)
     {"nome": "reposicao", "titulo": "Reposição", "grava": False, "apaga": False,
      "descricao": "O que a casa compra de tempos em tempos: cada item com o seu intervalo (a cada N dias, semanas ou meses) e "
                   "quando volta; primeiro os que estão na hora de repor. No fim, o que está acabando no InventarIA.",
@@ -154,7 +152,7 @@ FERRAMENTAS_CORRERIA = [
     {"nome": "repor", "titulo": "Pôr na reposição", "grava": True, "apaga": False,
      "descricao": "Põe um item na Reposição com o intervalo dado, ou muda o intervalo de um que já está lá (o tempo dele "
                   "continua contando de onde estava). Na hora, o item aparece no app para comprar.",
-     "entrada": schema._obj({"item": schema._PRODUTO,
+     "entrada": schema._obj({"item": schema.PRODUTO,
                       "a_cada": {"type": "integer", "minimum": 1, "maximum": 365, "description": "De quanto em quanto tempo."},
                       "unidade": {"type": "string", "enum": ["dias", "semanas", "meses"], "description": "A unidade do intervalo (padrão: dias)."}},
                      ["item", "a_cada"])},
@@ -185,7 +183,7 @@ FERRAMENTAS_CORRERIA = [
      "descricao": "Muda a quantidade de um item da lista (1 a 99), onde comprar (o setor: mercado, farmácia ou pet shop; "
                   "automatico volta ao que o app escolhe) e, com as listas prontas, passa o item para outra lista (sai das outras), "
                   "como na lista da tela (o Selecionar muda vários: chame uma vez para cada item).",
-     "entrada": schema._obj({"produto": schema._DO_ITEM, "quantidade": {"type": "integer", "minimum": 1, "maximum": 99},
+     "entrada": schema._obj({"produto": schema.DO_ITEM, "quantidade": {"type": "integer", "minimum": 1, "maximum": 99},
                       "setor": {"type": "string", "enum": ["mercado", "farmacia", "petshop", "automatico"]},
                       "lista": {"type": "string", "description": "O nome da lista pronta para onde o item vai (só com as listas ligadas)."}}, ["produto"])},
     {"nome": "nova_lista", "titulo": "Nova lista pronta", "grava": True, "apaga": False,
@@ -215,7 +213,6 @@ FERRAMENTAS_CORRERIA = [
     # O que o manual (o DOCS.md) diz, sem IA
     {"nome": "como_usar", "titulo": "Como usar o app", "grava": False, "apaga": False, "descricao": schema.MANUAL.descricao(),
      "entrada": schema._obj({"pergunta": {"type": "string", "description": "O que a pessoa quer fazer, nas palavras dela."}}, ["pergunta"])},
-    # O que só a tela fazia
     {"nome": "opcoes", "titulo": "Opções do app", "grava": False, "apaga": False,
      "descricao": "As opções de agora do EconomIA: se a casa tem CEP (o número não sai do app), o raio, os tipos de loja (mercados, farmácias, pet shops, online), a casa "
                   "(adultos, crianças, bebês, pets), as palavras que nunca aparecem, os clubes, as listas prontas, a Reposição pelos "
@@ -267,7 +264,7 @@ FERRAMENTAS_CORRERIA = [
     {"nome": "escolher_loja", "titulo": "Escolher a loja de um item", "grava": True, "apaga": False,
      "descricao": "Fixa a loja onde comprar um item da lista (o Escolher da tela: vale essa loja, e não o mais barato); com "
                   "automatico true, volta ao mais barato.",
-     "entrada": schema._obj({"produto": schema._PRODUTO, "loja": {"type": "string"}, "automatico": {"type": "boolean"}}, ["produto"])},
+     "entrada": schema._obj({"produto": schema.PRODUTO, "loja": {"type": "string"}, "automatico": {"type": "boolean"}}, ["produto"])},
     {"nome": "apagar_cupom", "titulo": "Apagar um cupom guardado", "grava": True, "apaga": True,
      "descricao": "Apaga um cupom que a casa guardou (pelo benefício ou pelo código e, se houver mais de um, a loja).",
      "entrada": schema._obj({"cupom": {"type": "string", "description": "O benefício ou o código."}, "loja": {"type": "string"}}, ["cupom"])},

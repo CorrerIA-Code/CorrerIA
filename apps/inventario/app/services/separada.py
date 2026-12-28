@@ -1,6 +1,6 @@
-"""Cada produto da nota numa categoria do GerencIA, e o total de
-cada uma. Só contas, sem rede e sem IA. A categoria de um produto sai, nesta ordem: do que a pessoa escolheu antes para ele, do NCM (o
-código fiscal que vem na nota) e, no resto, da categoria de sempre. A soma das partes é sempre o total pago."""
+"""Cada produto da nota numa categoria do GerencIA, e o total de cada uma. Só contas, sem rede e sem IA. A categoria sai, nesta ordem: do
+que a pessoa escolheu antes para o produto, do NCM (o código fiscal que vem na nota) e, no resto, da categoria padrão. A soma das partes
+é sempre o total pago."""
 
 import math
 import re
@@ -105,7 +105,7 @@ def _centavos(v) -> int:
 
 def somar(linhas, total) -> list:
     """[(categoria, valor do produto)] e o total pago: [{categoria, valor}], da maior à menor. O desconto, o acréscimo e os centavos
-    vão para a maior; um desconto maior do que ela é dividido entre todas. A mesma conta do gruposSep do fiscal-receipt-parts.js."""
+    vão para a maior; um desconto maior do que ela é dividido entre todas. A mesma conta do gruposSep da tela."""
     soma = {}
     for cat, valor in linhas:
         soma[cat] = soma.get(cat, 0) + _centavos(valor)

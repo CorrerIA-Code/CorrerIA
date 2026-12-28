@@ -4,7 +4,7 @@
 import "./_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { render, click, labels, fakeHass, hostOf } from "./_lit.mjs";
 import { RoomsMixin } from "../frontend/src/screens/rooms.js";
 import { PointsMixin } from "../frontend/src/screens/points.js";

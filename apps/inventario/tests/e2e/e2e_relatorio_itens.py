@@ -12,6 +12,7 @@ import re
 import zlib
 
 from e2e_lib import OVERFLOW, main
+import contextlib
 
 # cada cartão do mosaico: a coluna (o x), o alto e o fim
 CARTOES = """(sel) => [...document.querySelectorAll(sel)].map((c) => { const r = c.getBoundingClientRect();
@@ -21,10 +22,8 @@ CARTOES = """(sel) => [...document.querySelectorAll(sel)].map((c) => { const r =
 def textos(raw):
     out = []
     for m in re.finditer(rb"stream\n(.*?)\nendstream", raw, re.S):
-        try:
+        with contextlib.suppress(zlib.error):
             out.append(zlib.decompress(m.group(1)).decode("latin-1"))
-        except zlib.error:
-            pass
     return "\n".join(out)
 
 

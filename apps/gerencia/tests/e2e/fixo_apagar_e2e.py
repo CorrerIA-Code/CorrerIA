@@ -4,7 +4,7 @@ da lista; apagar tudo leva os lançamentos dele."""
 import sys, json, urllib.request
 from datetime import date, timedelta
 from playwright.sync_api import sync_playwright
-from _confere import igual, tem, sim, mes, ir_mais, data
+from _confere import igual, mes, ir_mais, data
 MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 SP = sys.argv[1]; erros = []
 B = 'http://localhost:8099/'

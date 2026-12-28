@@ -210,7 +210,7 @@ class Regua:
         try:
             with sync_playwright() as p:
                 nav = p.chromium.launch()
-                ctx, pg = self._pagina(nav, 390, 844, "light")
+                _ctx, pg = self._pagina(nav, 390, 844, "light")
                 for nome, ir in self.telas:
                     self._vai(pg, nome, ir, "a primeira volta")
                 self.cfg["nomes"] = pg.evaluate("() => window.__regua.nomes()")
@@ -250,7 +250,7 @@ class Regua:
         try:
             with sync_playwright() as p:
                 nav = p.chromium.launch()
-                ctx, pg = self._pagina(nav, 1280, 860, "light")
+                _ctx, pg = self._pagina(nav, 1280, 860, "light")
                 for nome, ir in [t for t in self.telas if t[0] in self.cores]:
                     if not self._vai(pg, nome, ir, "as cores"):
                         continue

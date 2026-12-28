@@ -3,9 +3,13 @@ import json
 import os
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
-from _boot import UnitBase, helpers, server as S
+from _boot import UnitBase, server as S
+
+
+def falha(erro):
+    raise erro
 
 
 class Instrucoes(UnitBase):
@@ -193,10 +197,10 @@ class UsoDaIA(UnitBase):
             c.answer({"items": []})
         with self.assertRaises(S.ApiError):
             with S.AiCall("catalogo", "", "b" * 40) as c:
-                raise S.ApiError(502, "429 Too Many Requests")
+                falha(S.ApiError(502, "429 Too Many Requests"))
         with self.assertRaises(S.ApiError):
             with S.AiCall("busca", "", "c") as c:
-                raise S.ApiError(502, "falhou")
+                falha(S.ApiError(502, "falhou"))
         with S.AiCall("fala", "", "d") as c:
             c.result = "formato"
         u = S.usage_summary()

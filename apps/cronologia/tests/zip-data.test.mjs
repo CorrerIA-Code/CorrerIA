@@ -4,7 +4,7 @@
 import { at, makeLog, tmpDir } from "./helpers.mjs";
 import { describe, it, afterEach, beforeEach, mock } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { crc32, makeZip, readZip } from "../rootfs/app/shared/zip.js";

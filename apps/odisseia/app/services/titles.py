@@ -21,7 +21,7 @@ import settings
 
 def adicionar(corpo, quem_usa=""):
     tipo = corpo.get("tipo")
-    tipo = tipo if isinstance(tipo, str) else ""  # uma lista aqui dava TypeError, e a conexão caía sem resposta
+    tipo = tipo if isinstance(tipo, str) else ""  # o tipo pode vir uma lista
     n = R.ref_livro(R.ref(corpo)) if tipo == "livro" else corpo.get(R.fonte(tipo))  # O livro, de qualquer fonte
     if tipo not in R.TIPOS or not n or (tipo != "livro" and (not isinstance(n, int) or isinstance(n, bool))):
         raise ValueError("Escolha um filme, uma série, um jogo ou um livro da busca.")
@@ -148,10 +148,9 @@ def capa_do_lixo(nome):
 
 
 def tirar_concluidos(d, antes):
-    """Com o Guardar o que foi concluído desligado, o que acabou de
-    ser concluído (visto agora, e não antes) sai da lista, como no Apagar: a capa vai para o lixo. antes: o copias de
-    antes da mudança (None: guardando, nada sai). Devolve os títulos como estavam antes de concluir, para o Desfazer (o que
-    entrou já concluído não volta)."""
+    """Com o Guardar o que foi concluído desligado, o que acabou de ser concluído (visto agora, e não antes) sai da lista, como no Apagar: a
+    capa vai para o lixo. antes: o copias de antes da mudança (None: nada sai). Devolve os títulos como estavam antes de concluir, para o
+    Desfazer (o que entrou já concluído não volta)."""
     if antes is None or R.guarda_concluidos(d):
         return []
     saem = [t for t in d["titulos"] if t["situacao"] == "visto" and (antes.get(t["id"]) or {}).get("situacao") != "visto"]

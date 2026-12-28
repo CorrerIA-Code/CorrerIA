@@ -33,7 +33,7 @@ async def no_exemplo():
         r = await pg.evaluate("""async () => { T.GR = null; T.irPara('mais', 'graficos'); T.carregaGraficos(); const a = document.querySelector('#grCorpo').textContent; let e; T.CEP_END = {}; T.enderecoCep('01001-000', (j) => { e = j.endereco; }); let n; T.enderecoCep('01', (j) => { n = j; }); return [a, e, n]; }""")
         check("Os gráficos aparecem no app instalado" in r[0] and r[1] == "Rua das Flores, Centro, Exemplópolis - SP" and r[2] is None, f"os gráficos e o CEP ({r})")
     # falar, com o microfone recusado: o Exemplo simula
-    async with tela(respostas=SOLTA, init=CAMERA) as (pg, api):
+    async with tela(respostas=SOLTA, init=CAMERA) as (pg, _api):
         r = await pg.evaluate("""async () => { window.MIDIA_ERRO = 'NotAllowedError'; T.irPara('lista'); T.abreFala(); await ate(() => T.vozRec === 'on'); T.GRAV.segundos = () => 9999; await ate(() => T.vozRec === 'off' && !el('fotoItens').hidden && el('fotoItens').children.length, 6000); const a = txt('#fotoItens'); if (T.JN) T.fechaJanela(); await dorme(80);
           T.abreChat(); await dorme(80); el('chatMic').click(); await ate(() => T.CHAT.voz === 'on'); T.CHAT.grav.segundos = () => 9999; await ate(() => el('chatTxt').value, 4000); return [a, el('chatTxt').value]; }""")
         check("Leite" in r[0] and r[1] == "Onde a compra fica mais barata?", f"falar, no Exemplo, até o tempo máximo ({r})")
@@ -52,7 +52,7 @@ async def no_site():
     casa = """(() => { const s = {base: 'site', aparelhos: false, conta: '/conta', pessoa: 'Ana', atual: 'economia', apps: [{id: 'economia', nome: 'EconomIA', endereco: '/e', icone: ''}], escolher() { window.LISTA = 1; }, abrir() {}};
       Object.defineProperty(window, 'parent', {configurable: true, value: {correriaSite: s, postMessage() {}, addEventListener() {}, document: null}}); })()"""
     ias = {"tarefas": [], "assistentes": [], "correria": []}
-    async with tela(init=casa, config={"usar_ia": True, "ia": {}}, respostas={"GET api/ias": (200, ias), "GET api/avisos/pessoas": (200, {"pessoas": []})}) as (pg, api):
+    async with tela(init=casa, config={"usar_ia": True, "ia": {}}, respostas={"GET api/ias": (200, ias), "GET api/avisos/pessoas": (200, {"pessoas": []})}) as (pg, _api):
         r = await pg.evaluate("""async () => { T.irPara('mais', 'config'); await dorme(100); const r = [T.daCasa().ha, el('h-ha').lastChild.textContent, el('alexaComo').hidden, document.querySelectorAll('#iaComo ol li').length, txt('#zeroLista'), !!txt('#dadosOnde')];
           T.IA_ST = {}; T.IAS = {tarefas: [], agentes: [], centrais: []}; T.pintaIA(); r.push(el('iaConversa').options[0].textContent, el('iaComo').hidden, el('iaFotosSt').textContent); T.IAS = {falhou: true}; T.pintaIA(); r.push(el('iaComo').hidden); return r; }""")
         check(r[:6] == [False, "Lista de tarefas", True, 3, "do site", True], f"as Configurações no site ({r})")

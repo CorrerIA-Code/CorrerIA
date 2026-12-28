@@ -3,8 +3,7 @@
 // relógio dos testes.
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import os from "node:os";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { Notebook, markdownDoBloco, partesDe, dataBR, sha256, quando, NB_SEMANA } from "../rootfs/app/integrations/notebook.js";
 import { Store, normalize } from "../rootfs/app/data/store.js";

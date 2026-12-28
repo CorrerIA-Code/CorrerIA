@@ -289,7 +289,7 @@ class Tela(Pedido):
         if p == "/api/central/gerencia/opcoes":
             return self.central_gerencia(p)
         if not self.permitido():
-            return
+            return None
         if p == "/api/estado":
             return self.enviar(200, state.estado(screen_chat.pessoa_da_tela(self.headers)[1]))
         if p == "/api/acesso":
@@ -493,7 +493,7 @@ class Tela(Pedido):
         if p == voz.CAMINHO:  # O Home Assistant, com a chave que ele recebeu deste app
             return self.voz()
         if not self.permitido():
-            return
+            return None
         if p == "/api/fala":
             return self.fala()
         if p == "/chrome" or p.startswith("/chrome/"):  # O login e a API do neko

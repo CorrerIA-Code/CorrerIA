@@ -1,6 +1,6 @@
 """Buscar no alto do Invest (acima de Carteira, Evolução e Divisão): digitar nele abre a Carteira com o que achou,
 sem perder o foco; com a IA desligada, as dicas dizem que os planos anuais precisam da IA e somem com o Conferir agora."""
-import sys, json
+import sys
 from playwright.sync_api import sync_playwright
 from _confere import igual, tem, sim, estado, ir_mais
 SP = sys.argv[1]; erros = []

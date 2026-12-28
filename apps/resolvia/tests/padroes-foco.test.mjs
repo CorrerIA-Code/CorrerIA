@@ -8,7 +8,7 @@
 import "./_lit.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "./_source.mjs";
 import { pendencias, reportHtml } from "../rootfs/app/reports/report.js";
 import { RelCorpo, nomeDoDia, baixarNoTopo, dadosDaParte } from "../frontend/src/shared/relatorio.js";
 
@@ -31,7 +31,7 @@ export function hovers(css) {
 }
 // o que um :hover pode fazer: o cursor, o sublinhado de um link e mostrar um botão escondido
 const PODE = new Set(["cursor", "text-decoration", "text-decoration-line", "text-underline-offset", "opacity"]);
-const LATERAL = /^\.side-link:hover, \.side-list:hover, \.side-cal:hover$/;
+const LATERAL = /^\.side-link:hover, \.side-list:hover$/;
 
 test("2.124.0: o teclas.js marca o jeito da última mexida (o teclado ou o ponteiro)", () => {
   const t = ler("frontend/src/shared/teclas.js");
@@ -71,7 +71,7 @@ test("2.124.0: o relatório é uma tela do app (o /relatorio, a barra lateral, o
   assert.ok(p.includes('${item("relatorio", "/relatorio", "Relatório", "clipboard-list")}'));
   assert.ok(p.includes('<rel-corpo class="rep-corpo" .html=${this._repHtml || ""}></rel-corpo>'));
   assert.ok(!/location\.href = r\.report/.test(p), "sem sair do app");
-  const tela = p.slice(p.indexOf("  _renderReport() {"), p.indexOf("  // Arrastar para o lado"));
+  const tela = p.slice(p.indexOf("  _renderReport() {"), p.indexOf("\n  }\n", p.indexOf("  _renderReport() {")));
   // O alto de toda tela, com o título; o ‹ Mais só sem a barra lateral
   assert.ok(tela.includes('${this._renderPageHead("Relatório", null, "lateral")}'));
   assert.ok(p.includes('<button class="uplink ${up === "lateral" ? "na-lateral" : ""}" @click=${() => this._toMenu()}>${icon("chevron-left")}Mais</button>'));

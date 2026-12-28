@@ -2,7 +2,7 @@
 // no ?novo=<tipo>&janela=1
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { historicoNaMemoria } from "../frontend/src/shared/memory-history.js";
 
 const TELA = "https://casa.local:8123/api/hassio_ingress/Tk3n-Ab_12345";

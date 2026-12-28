@@ -62,10 +62,10 @@ def normalizar(d):
         base["indices"].update(d["indices"])
     if isinstance(d.get("ajustes"), dict):
         base["ajustes"].update(d["ajustes"])
-        # antes os sensores vinham ligados sem ninguém escolher: agora ficam desligados até ligar
+        # os sensores ficam desligados até alguém ligar
         if "sensores_v" not in d["ajustes"]:
             base["ajustes"]["sensores"] = False
-    calc.salario_fixo(base["categorias"])  # O Salário fixo
+    calc.salario_fixo(base["categorias"])
     for c in base["categorias"]:  # O Limite por mês, só nas de gasto
         lim = calc.limite_cat(c)
         if lim:

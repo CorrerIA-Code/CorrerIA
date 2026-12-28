@@ -20,10 +20,8 @@ ICONE_SVG = ('<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><rect width
 MARCA = ('<footer class="marca"><span class="raio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M'
          + "L".join(f"{x} {y}" for x, y in pdf_partes.RAIO) + 'Z"/></svg></span><span><b class="nome">Correr<i>IA</i> Code</b>'
          '<small>desenvolvimento de softwares</small></span></footer>')
-# Baixar PDF: a página fica num quadro da página do Home Assistant, e o app do Home Assistant no Android só baixa o que
-# a página de cima pede (o link do quadro não faz nada lá). O link vai para lá e é clicado, como o Home Assistant faz
-# com os backups (mesma origem, pelo ingress); sem isso (outra origem, sem quadro), o link baixa como sempre. O mesmo
-# do ResolvIA (lib/report.js) e do InventarIA.
+# Baixar PDF: a página fica num quadro da página do Home Assistant, e o app dele no Android só baixa o que a página de cima pede. O link vai
+# para lá e é clicado (mesma origem, pelo ingress); sem isso, o link baixa daqui mesmo. Igual no ResolvIA e no InventarIA.
 BAIXAR = ("try{var d=window.top.document,a=d.createElement('a');a.href=this.href;a.download=this.getAttribute('download')||'';a.target='_blank';"
           "a.style.display='none';d.body.appendChild(a);a.dispatchEvent(new MouseEvent('click'));d.body.removeChild(a);var b=this.querySelector('span')||this;"
           "b.textContent='Baixando…';setTimeout(function(){b.textContent='Baixar PDF'},4000);return false}catch(e){return true}")
@@ -121,5 +119,5 @@ def quadro_resumo(nome, valor):
     topo = f'<span class="hic">{svg_rel(IC_RESUMO.get(nome, "trend"))}</span><span class="rt">{e(nome)}</span>'
     if m:
         return f'<div class="com-anel">{topo}<b>{m[1]}</b>{anel_rel(int(m[1]), int(m[2]))}</div>'
-    # um milhão ou mais (R$ 1.218.500,00) não cabia no cartão de duas colunas do celular: a letra um pouco menor
+    # um milhão ou mais não cabe no cartão de duas colunas do celular: a letra um pouco menor
     return f"<div>{topo}<b{' class=longo' if len(str(valor)) > 14 else ''}>{e(str(valor))}</b></div>"

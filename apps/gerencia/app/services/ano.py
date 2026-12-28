@@ -1,7 +1,6 @@
-"""O que passou pelo caixa num ano, para a
-página do CorrerIA. Os valores só vão quando ela pede (`dinheiro`): lá, a chave deles começa desligada.
-O formato é o mesmo nos 8 apps: {app, ano, desde, ate, feito: {n, um, muitos}, pessoas: {nome: n}, meses: {"2026-07": n}, mais: [frase]
-[, dinheiro: [frase]]}."""
+"""O que passou pelo caixa num ano, para a página do CorrerIA. Os valores só vão quando ela pede (`dinheiro`): lá, a chave deles começa
+desligada. O formato é o mesmo nos 8 apps: {app, ano, desde, ate, feito: {n, um, muitos}, pessoas: {nome: n}, meses: {"2026-07": n},
+mais: [frase] [, dinheiro: [frase]]}."""
 from datetime import date
 
 from services import calc

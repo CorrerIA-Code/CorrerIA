@@ -1,7 +1,10 @@
 // As janelas de adicionar e de editar com o dobro da largura no computador; as confirmações, as listas curtas e a Conversa como estão.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
+import "./_lit.mjs";
+const { CameraMixin } = await import("../frontend/src/components/camera.js");
+const { SpeakBase } = await import("../frontend/src/shared/speak.js");
 
 const ler = (f) => readFileSync(new URL(`../frontend/src/${f}`, import.meta.url), "utf8").replace(/\s+/g, " ");
 
@@ -22,9 +25,7 @@ describe("2.151.0: as janelas largas", () => {
   });
   it("o Falar (e o Transcrevendo… depois dele) numa janela pequena, até 440 px, sem o .larga; nos outros passos, a de sempre", () => {
     const app = readFileSync(new URL("../frontend/src/core/resolvia-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-    const i = app.indexOf("  _passoFalar() {\n");
-    const passoFalar = new Function(app.slice(app.indexOf("{", i) + 1, app.indexOf("\n  }\n", i)));
-    const de = (sheet, form) => passoFalar.call({ _sheet: sheet, _form: form });
+    const de = (sheet, form) => Object.assign(new (CameraMixin(SpeakBase(class {})))(), { _sheet: sheet, _form: form })._passoFalar();
     assert.equal(de("import", { step: "voice" }), true);
     assert.equal(de("import", { step: "loading", prevStep: "voice" }), true, "transcrevendo: ainda pequena");
     for (const f of [{ step: "pick" }, { step: "text" }, { step: "review" }, { step: "loading", prevStep: "text" }, undefined]) assert.equal(de("import", f), false, JSON.stringify(f));

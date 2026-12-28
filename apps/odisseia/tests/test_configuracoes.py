@@ -6,7 +6,7 @@ import json
 import os
 import unittest
 from pathlib import Path
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio
 from tests.apoio import S, pedir

@@ -10,6 +10,7 @@ import secrets
 import time
 import zipfile
 import zlib
+import contextlib
 
 # O que entra, nesta ordem; o que não existe fica de fora. O lembrancas.json só vem de um backup antigo: ao voltar, o servidor leva as
 # frases para a memória de todos os apps
@@ -121,10 +122,8 @@ def zerar(data_dir, tirar=None):
 
 
 def _tirar(caminho):
-    try:
+    with contextlib.suppress(OSError):
         os.remove(caminho)
-    except OSError:
-        pass
 
 
 def nome_do_arquivo(agora=None, motivo=""):

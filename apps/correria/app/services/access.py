@@ -43,6 +43,5 @@ def mexe_em_chave(corpo):
             or ("numero_id" in corpo and whatsapp.so_digitos(corpo.get("numero_id")) != config.ler_config()["numero_id"]))
 
 
-# ---------------------------------------------------------------- Quem abre este app
-# o menu do Home Assistant deixou de decidir (panel_admin: false): nasce só para quem administra, como era
+# Quem abre este app: quem decide é o app, não o menu do Home Assistant (panel_admin: false). Nasce só para quem administra
 ACESSO = acesso.Acesso(settings.DATA_DIR, settings.SHARE_DIR, "correria", lambda cmd: ws_ha.perguntar(settings.HA_WS, settings.TOKEN, cmd), todos=False, dev=settings.DEV)

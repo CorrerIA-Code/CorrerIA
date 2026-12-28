@@ -21,7 +21,8 @@ def start(host):
     env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
     env.pop("CRONOLOGIA_HOST", None)
     if host: env["CRONOLOGIA_HOST"] = host
-    pr = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=open(f"{SP}/cra_app.log", "w"), stderr=subprocess.STDOUT)
+    with open(f"{SP}/cra_app.log", "w") as saida:
+        pr = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)
     time.sleep(1.3)
     return pr
 async def opcoes(pg, w):

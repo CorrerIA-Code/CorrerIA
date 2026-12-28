@@ -70,8 +70,8 @@ def _carro(c) -> dict | None:
 
 
 def cronologia_carros() -> dict:
-    """{id do item: o carro}, dos carros de lá (Mais › Carros) com o mesmo nome aqui. O nome de agora
-     vale mais que um de antes, e um veículo, mais que outro item de mesmo nome."""
+    """{id do item: o carro}, dos carros de lá (Mais › Carros) com o mesmo nome aqui. O nome atual vale mais que um anterior, e um veículo,
+    mais que outro item de mesmo nome."""
     dela = (cronologia_info() or {}).get("carros")
     carros = [x for x in map(_carro, dela) if x] if isinstance(dela, list) else []
     if not carros:

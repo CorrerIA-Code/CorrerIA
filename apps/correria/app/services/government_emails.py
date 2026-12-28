@@ -183,7 +183,8 @@ def responder_agenda(mid, qual, pessoa):
     """O Sim ou o Não do celular. O Sim põe na agenda e troca o aviso em todos os celulares pelo que houve; o Não dispensa."""
     if qual != "sim":
         context.EMAILS.dispensar(mid)
-        return fechar_pergunta(mid)
+        fechar_pergunta(mid)
+        return
     it = context.EMAILS.item(mid)
     try:
         dito = email_fazer(mid, "agenda", True, pessoa)

@@ -3,7 +3,7 @@ o Testar e a ferramenta do CorrerIA). A tela fica no test_tela_beneficios. Banco
 from datetime import datetime
 from unittest import mock
 
-from tests.test_procurar_beneficios import BANCOS, FIXO, Base, S, esperar_fim
+from tests.test_procurar_beneficios import Base, S, esperar_fim
 from shared import arquivos
 
 

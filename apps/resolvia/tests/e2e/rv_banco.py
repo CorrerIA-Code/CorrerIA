@@ -1,5 +1,6 @@
 # 2.201.0 (the banco SQLite): Mais › Configurações › Dados › Exportar with the line «Banco de dados (SQLite)» and its Baixar banco (only for who administers), the file that comes, and the card of when the data did not go into the banco.
 import os as _os
+from pathlib import Path
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 import json, os, shutil, sqlite3, subprocess, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
@@ -12,18 +13,20 @@ TZ = "America/Sao_Paulo"
 DATA, SHARE = f"{SP}/rvbc-data", f"{SP}/rvbc-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 os.makedirs(f"{SP}/shots", exist_ok=True)
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ=TZ), stdout=open(f"{SP}/rvbc_fake.log", "a"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvbc_fake.log", "a") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ=TZ), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 def abre_app():
     global app
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"http://127.0.0.1:{HA_PORT}/api", HA_TOKEN="test", BRASILAPI_URL="http://127.0.0.1:9", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=open(f"{SP}/rvbc_app.log", "a"), stderr=subprocess.STDOUT)
+    with open(f"{SP}/rvbc_app.log", "a") as saida:
+        app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"http://127.0.0.1:{HA_PORT}/api", HA_TOKEN="test", BRASILAPI_URL="http://127.0.0.1:9", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
     for _ in range(100):  # numa máquina ocupada, o app leva mais de um segundo para abrir
         try:
             urllib.request.urlopen(f"http://127.0.0.1:{APP_PORT}/", timeout=2).close(); break
         except OSError: time.sleep(0.2)
     time.sleep(0.6)
 # a house of before the banco
-json.dump({"version": 1, "prefs": {"lists": {}, "app": {"points_on": True}}, "rules": {}, "points": {"todo.casa": {"passar pano na casa": 7}}}, open(f"{DATA}/resolvia.json", "w"))
+Path(f"{DATA}/resolvia.json").write_text(json.dumps({"version": 1, "prefs": {"lists": {}, "app": {"points_on": True}}, "rules": {}, "points": {"todo.casa": {"passar pano na casa": 7}}}))
 abre_app()
 URL = f"http://127.0.0.1:{APP_PORT}/"
 passed, failed = 0, []

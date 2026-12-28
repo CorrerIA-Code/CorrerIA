@@ -1,11 +1,11 @@
-"""O extrato que chega sozinho, pelo Open Finance. A pessoa liga os bancos dela no Meu Pluggy (meu.pluggy.ai) e cria lá
-o acesso à API; daqui só se lê, com o Client ID, o Client Secret e o código de cada conexão (o itemId).
+"""O extrato que chega sozinho, pelo Open Finance. A pessoa liga os bancos dela no Meu Pluggy (meu.pluggy.ai) e cria lá o acesso à API;
+daqui só se lê, com o Client ID, o Client Secret e o código de cada conexão (o itemId).
 
-As chaves, as conexões e o que já veio ficam em /data/bancos.json (600), fora do gerencia.json e das exportações. `Bancos` cuida desse arquivo; o que
-é novo vai para quem chama (o server.py, que põe na fila do Para conferir). Documento de quem pagou ou recebeu não se guarda.
+As chaves, as conexões e o que já veio ficam em /data/bancos.json (600), fora do banco de dados e das exportações. O que é novo vai para
+quem chama, que põe na fila do Para conferir. Documento de quem pagou ou recebeu não se guarda.
 
-O jeito deles: a apiKey vale 2 horas (o app troca antes); /v2/transactions, de 500 em 500; no cartão, o gasto vem positivo, e na conta o `type` diz
-(DEBIT ou CREDIT); a data é um instante, e meia-noite em ponto é o dia escrito."""
+O jeito da API: a apiKey vale 2 horas (o app troca antes); /v2/transactions, de 500 em 500; no cartão, o gasto vem positivo, e na conta o
+`type` diz (DEBIT ou CREDIT); a data é um instante, e meia-noite em ponto é o dia escrito."""
 import http.client
 import json
 import os

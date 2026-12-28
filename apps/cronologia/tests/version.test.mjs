@@ -2,7 +2,7 @@
 // Dockerfile), the screen gets it from the server and the preview from the build. Nothing else may have its own copy.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpDir } from "./helpers.mjs";

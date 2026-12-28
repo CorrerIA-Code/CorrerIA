@@ -1,6 +1,6 @@
 // data/apagados.js: o que a pessoa apaga pelo app fica 30 dias nos Apagados, e o Trazer de volta põe tudo de novo no calendário: a repetição com os
 // dias tirados e os mudados, quem faz, os pontos, as notas, os anexos e o que já estava marcado. A casa é a inventada (tests/casa-viva.mjs).
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { bancoDe, guarda, guardado, ymd, addDaysYmd, makeLog, tmpDir } from "./helpers.mjs";
 import { describe, it } from "node:test";

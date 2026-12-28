@@ -6,7 +6,7 @@ import json
 import os
 import unittest
 from datetime import date, datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import INDICES, Servidor, ServidorFalso, esvaziar, importar_servidor
 from tests.test_avisos import Trocar, ha_falso, ws_falso

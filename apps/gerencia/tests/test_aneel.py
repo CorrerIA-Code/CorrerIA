@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 from datetime import date, datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import importar_servidor
 from tests.fakes import WSFalso
@@ -13,7 +13,6 @@ S = importar_servidor()
 from tests.test_integracao import dados as dados_base  # noqa: E402
 from services import aneel as A  # noqa: E402
 from integrations import energia as E  # noqa: E402
-from ai import ferramentas as F  # noqa: E402
 from assistant import energy  # noqa: E402
 
 AGORA = datetime(2026, 11, 16, 12, 0)

@@ -1,9 +1,7 @@
-"""
-em que ponto do livro cada pessoa parou no Kindle. A Amazon não tem caminho oficial: o app entra na conta como um aparelho dela (o
-mesmo jeito da Alexa no CorrerIA: a pessoa entra no site da Amazon, a senha não passa por aqui, e fica só o código do aparelho) e lê o
-que o Kindle do navegador lê: os livros mais recentes e a posição de cada um. Só lê. A posição vem em porcentagem; a página sai do
-total do livro no OdisseIA. As ideias dos endereços são de silvercj/ha-kindle-reading e minholi/omakindle (MIT). Só a biblioteca
-padrão; quem guarda (600), casa com os títulos e muda a página é o server.py."""
+"""Em que ponto do livro cada pessoa parou no Kindle. A Amazon não tem caminho oficial: o app entra na conta como um aparelho dela (o mesmo
+jeito da Alexa no CorrerIA: a pessoa entra no site da Amazon, a senha não passa por aqui, e fica só o código do aparelho) e lê o que o
+Kindle do navegador lê: os livros mais recentes e a posição de cada um. Só lê. A posição vem em porcentagem; a página sai do total do
+livro no OdisseIA. As ideias dos endereços são de silvercj/ha-kindle-reading e minholi/omakindle (MIT)."""
 import base64
 import hashlib
 import http.client

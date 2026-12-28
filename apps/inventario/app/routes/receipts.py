@@ -223,7 +223,7 @@ def r_nfce_gasto_desfazer(h, query):
     chave, compra = body.get("chave"), str(body.get("compra") or "")
     if not correria_browser.COMPRA_ID.fullmatch(compra):
         raise settings.ApiError(400, "Pedido inválido.")
-    with services_receipts._GASTO_TRAVA:
+    with services_receipts.GASTO_TRAVA:
         info = gerencia.gerencia_recebe()
         if not info:
             raise settings.ApiError(409, settings.GERENCIA_NAO_COMPARTILHA)
@@ -238,7 +238,7 @@ def r_nfce_gasto(h, query):
     """Só o gasto de uma nota que já entrou aqui (na hora de salvar, o GerencIA não aceitou). Um de cada vez (dois
     celulares no mesmo instante lançavam duas vezes)."""
     body = h.read_body() or {}
-    with services_receipts._GASTO_TRAVA:
+    with services_receipts.GASTO_TRAVA:
         nota, ger = services_receipts._nfce_cache_ler(body.get("chave")), body.get("gerencia")
         if not nota:
             raise settings.ApiError(404, "Esta nota não está mais guardada. Leia de novo.")
@@ -253,9 +253,9 @@ def r_nfce_gasto(h, query):
 
 
 def r_nfce_lista(h, query):
-    """A lista de compras do EconomIA e a nota
-    lida aqui. acao ver: {certos: [{produto, linhas}], duvidas: [{linha, opcoes}]}, só lê; comprei: marca lá, com o preço, a loja e o dia
-    da nota, e devolve o id do Desfazer; desfazer: volta. Vão só o nome, a quantidade e o valor de cada linha, a loja, o dia e o total."""
+    """A lista de compras do EconomIA e a nota lida aqui. acao ver: {certos: [{produto, linhas}], duvidas: [{linha, opcoes}]}, só lê;
+    comprei: marca lá, com o preço, a loja e o dia da nota, e devolve o id do Desfazer; desfazer: volta. Vão só o nome, a quantidade e o
+    valor de cada linha, a loja, o dia e o total."""
     body = h.read_body() or {}
     acao, itens = body.get("acao"), [x for x in (body.get("itens") if isinstance(body.get("itens"), list) else []) if isinstance(x, dict)][:200]
     texto = lambda v, n: " ".join(str(v or "").split())[:n]  # noqa: E731
@@ -382,9 +382,9 @@ def r_nfce_salvar(h, query):
     chave_n = re.sub(r"\D", "", str(body.get("chave") or ""))
     linhas = [str(r.get("nome_original"))[:160] for r in itens_in[:120] if isinstance(r, dict) and r.get("nome_original")]
     # A nota já está nas Pendentes enquanto o gasto vai: o Lançar de outro celular espera por este
-    with services_receipts._GASTO_TRAVA if gasto else contextlib.nullcontext():
-        with settings._NFCE_SALVANDO:
-            # A mesma nota aberta em dois celulares entrava duas vezes, com o gasto. ja: quando ela tinha entrado, na tela de quem salva
+    with services_receipts.GASTO_TRAVA if gasto else contextlib.nullcontext():
+        with settings.NFCE_SALVANDO:
+            # A mesma nota pode estar aberta em dois celulares: não entra duas vezes. ja: quando ela tinha entrado, na tela de quem salva
             foi = (services_receipts._nfce_cache_ler(chave_n) or {}).get("lancado_inventario") or {}
             if isinstance(body.get("ja"), int) and foi.get("em", 0) > body["ja"] and set(foi.get("linhas") or []) & set(linhas):
                 raise settings.ApiError(409, "Esta nota já entrou por outro aparelho. Abra a nota de novo para ver o que falta.")

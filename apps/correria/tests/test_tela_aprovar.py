@@ -2,7 +2,7 @@
 da casa são inventadas."""
 import unittest
 from http.server import ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
 from tests.regua import Regua
 from tests.test_tela_estados import Base, S

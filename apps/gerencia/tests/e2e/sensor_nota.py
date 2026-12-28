@@ -3,7 +3,7 @@ num quadro embaixo da chave só com os que o app cria (o da IA com a IA ligada; 
 sensor.gerencia_ia_hoje fica nessa lista (não no Uso da IA) e some com a IA desligada."""
 import sys, json, urllib.request
 from playwright.sync_api import sync_playwright
-from _confere import igual, tem, sem, sim, ir_mais, foto
+from _confere import igual, tem, sem, ir_mais, foto
 SP = sys.argv[1]; erros = []
 B = 'http://localhost:8099/'
 def get(p): return json.loads(urllib.request.urlopen(B + p).read())

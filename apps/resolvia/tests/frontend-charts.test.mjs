@@ -6,6 +6,7 @@ import { html } from "../frontend/vendor/lit-all.min.js";
 import { text as textoTodo, click, labels, render, fakeHass, hostOf } from "./_lit.mjs";
 // The Ordem dos cartões button closes the Gráficos; the texts below end at the last chart (the button: graficos-ordem-2165.test.mjs)
 const text = (v) => textoTodo(v).replace(/ ?Ordem dos cartões$/, "");
+import { readFileSync } from "./_source.mjs";
 import { ChartsMixin, chartStyles, summarize, rank, foldTop, dueKey, DUE_PARTS, TOP, curto } from "../frontend/src/screens/charts.js";
 import { RoomsMixin } from "../frontend/src/screens/rooms.js";
 import { ExternalMixin } from "../frontend/src/components/external.js";
@@ -286,7 +287,7 @@ describe("charts: the screen", () => {
     const r = new Panel([list("todo.casa", [item("a")])], { due: false });
     assert.match(text(r._renderCharts()), /Resumo 1 Pendente em 1 lista – Concluídos em 7 dias 1 Lista Por lista/);
     assert.match(render(r._renderCharts()).html, /--k:3/);
-    assert.match(chartStyles, /\.g-grid > \.g-panel\.g-full \{ grid-column: 1 \/ -1; \}/);
+    assert.match(CSS, /\.g-grid > \.g-panel\.g-full \{ grid-column: 1 \/ -1; \}/);
     assert.match(chartStyles, /\.g-kpis \{ grid-template-columns: repeat\(var\(--k, 4\), minmax\(0, 1fr\)\); \}/);
   });
 
@@ -347,7 +348,7 @@ describe("charts: the screen", () => {
     assert.match(chartStyles, /:host\(\[dark\]\) \{ --g-today/);
     // Uma grade de duas colunas, os dois de uma linha com a altura do maior, o fechado só com o título
     assert.match(chartStyles, /@media \(min-width: 1000px\)[\s\S]*\.g-grid \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);[^}]*align-items: stretch; \}/);
-    assert.match(chartStyles, /\.g-grid > \.g-panel\.fechada \{ align-self: start; \}/);
+    assert.match(CSS, /\.g-grid > \.g-panel\.fechada \{ align-self: start; \}/);
     assert.doesNotMatch(chartStyles, /column-count/);
     for (const k of ["week", "later", "none", "house", "rest"]) assert.doesNotMatch(chartStyles.match(new RegExp(`\\.k-${k} \\{[^}]*\\}`))[0], /accent/, `${k}: not the accent (the Cor do dia can be red)`);
   });
@@ -356,6 +357,9 @@ describe("charts: the screen", () => {
 // ------------------------------------------------------------------ The charts of the history
 
 import { tendencias } from "../rootfs/app/services/tendencias.js";
+
+/** O CSS todo do app: o que é igual nos três está nas partes de shared/styles. */
+const CSS = readFileSync(new URL("../frontend/src/styles/styles.js", import.meta.url), "utf8");
 
 describe("charts: the history (2.159.0)", () => {
   beforeEach(() => mock.timers.enable({ apis: ["Date"], now: NOW }));

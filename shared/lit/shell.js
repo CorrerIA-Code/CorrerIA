@@ -21,6 +21,10 @@ export const ShellBase = (Base) =>
     _confirmExtra() {
       return nothing;
     }
+    /** O ícone de uma janela, pelo título dela. */
+    _sheetIc() {
+      return "";
+    }
     _switch(on, label, ev) {
       return html`<label class="switch"><input type="checkbox" switch role="switch" .checked=${on} @change=${ev} aria-label=${label} /><span class="track"></span></label>`;
     }
@@ -136,7 +140,7 @@ export const ShellBase = (Base) =>
         <label class="field">
           <span class="flabel">${APP.semIcone ? nothing : icon("smartphone", "lbl-ic")}Caminho</span>
           <span class="copy-row"
-            ><input type="text" id="${this._idArquivo}-atalho" readonly .value=${this._atalho} @focus=${(e) => e.target.select()} /><button
+            ><input type="text" id="${APP.prefixo}-atalho" readonly .value=${this._atalho} @focus=${(e) => e.target.select()} /><button
               type="button"
               class="btn outline"
               @click=${() => this._copyShortcut()}
@@ -150,7 +154,7 @@ export const ShellBase = (Base) =>
 
     /** Copiar of Atalho no celular: over http there is no clipboard, so the text stays selected for a long press. */
     async _copyShortcut() {
-      const input = this.renderRoot.querySelector(`#${this._idArquivo}-atalho`);
+      const input = this.renderRoot.querySelector(`#${APP.prefixo}-atalho`);
       try {
         await navigator.clipboard.writeText(input.value);
         this._showToast("Caminho copiado");

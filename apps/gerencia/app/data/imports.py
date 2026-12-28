@@ -13,13 +13,14 @@ from data import house, store
 from integrations import apps
 import settings
 from shared import seguranca
+import contextlib
 
 # ---------------------------------------------------------------- importar
 
 def _ler_zip(corpo):
-    """O gerencia.json de um .zip do Exportar ou de um backup, com as fotos gravadas em /data/fotos.
-    Os erros da família, como o ler_pacote do OdisseIA: sem o fim do .zip, INCOMPLETO; o que abre e não lê (o CRC,
-    o deflate, o JSON), DANIFICADO; sem o .json, NAO_E_BACKUP; a senha e a compressão que o zipfile não lê, os delas."""
+    """O gerencia.json de um .zip do Exportar ou de um backup, com as fotos gravadas em /data/fotos. Os erros são os da família: sem o fim
+    do .zip, INCOMPLETO; o que abre e não lê (o CRC, o deflate, o JSON), DANIFICADO; sem o .json, NAO_E_BACKUP; a senha e a compressão
+    que o zipfile não lê, os delas."""
     try:
         z = zipfile.ZipFile(io.BytesIO(corpo))
     except (zipfile.BadZipFile, OSError) as e:
@@ -110,7 +111,5 @@ def limpar_fotos(d, dias=7):
     for n in os.listdir(settings.FOTOS):
         p = os.path.join(settings.FOTOS, n)
         if settings.RE_FOTO.fullmatch(n) and n not in usadas and time.time() - os.path.getmtime(p) > dias * 86400:
-            try:
+            with contextlib.suppress(OSError):
                 os.remove(p)
-            except OSError:
-                pass

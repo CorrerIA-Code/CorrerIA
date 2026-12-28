@@ -1,14 +1,14 @@
 // ResolvIA: no Selecionar (da lista e de Tarefas), o Apagar em vermelho ao lado do Mover e do Alterar; a pergunta antes, cada lista uma vez (o
 // remove_item com as chaves), a repetição de cada item junto e o Desfazer que põe de volta. Listas e tarefas inventadas.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { describe, it } from "node:test";
 import "./_lit.mjs";
 import { F, has, plural, clip, parseDue } from "../frontend/src/helpers/util.js";
 import { SalvarMixin } from "../frontend/src/core/salvar.js"; // O apagar e o Desfazer moram aqui
 
 const src = readFileSync(new URL("../frontend/src/core/resolvia-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-const css = readFileSync(new URL("../frontend/src/styles/styles.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+readFileSync(new URL("../frontend/src/styles/styles.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const keyOf = (item) => item.uid || item.summary;
 
 /** Um método do painel, para rodar com um this de mentira (com o que ele usa de fora). */

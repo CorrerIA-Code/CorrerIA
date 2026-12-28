@@ -3,7 +3,7 @@
 // Notebook (só com o estado.json do CorrerIA dizendo conectado). Só documentos inventados: o PDF é feito aqui.
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "../_source.mjs";
 import path from "node:path";
 import { Stack, rawPost } from "./_harness.mjs";
 import { readZip } from "../../rootfs/app/shared/zip.js";

@@ -17,6 +17,7 @@ from services import despertador
 from integrations import casa
 from integrations.casa import dobrar
 from board import catalog
+import contextlib
 
 TAG, CANAL = "correria-chegada", "Chegou em casa"
 ANTES, DEPOIS = timedelta(hours=4), timedelta(hours=6)
@@ -60,10 +61,8 @@ def limpa(v):
     """As guardadas que valem, até 20."""
     out = []
     for x in v if isinstance(v, list) else []:
-        try:
+        with contextlib.suppress(ValueError):
             out.append(uma(x))
-        except ValueError:
-            pass
     return out[:QUANTAS]
 
 
@@ -105,10 +104,8 @@ def celular(trackers, estados, agora):
         eid = str(s.get("entity_id") or "")
         if not any(eid == f"device_tracker.{t}" or eid.startswith(f"sensor.{t}_") or eid.startswith(f"binary_sensor.{t}_") for t in slugs):
             continue
-        try:
+        with contextlib.suppress(ValueError):
             quando.append(datetime.fromisoformat(str(s.get("last_reported") or s.get("last_updated")).replace("Z", "+00:00")).astimezone(agora.tzinfo))
-        except ValueError:
-            pass
         if eid.endswith("_battery_level") and (b := casa._num(s.get("state"))) is not None:
             bateria = int(b)
     return {"noticia": max(quando, default=None), "bateria": bateria}

@@ -33,8 +33,8 @@ _FORA_AZ = re.compile("[^\x00-\xbf\u2000-\u206f\u3000-\u303f\ufe00-\ufe0f]")
 
 
 def norm(s):
-    """O nome para comparar: sem acento, sem maiúsculas e só com letras e números. O que é só emoji ou noutro alfabeto (japonês, russo) ficava vazio,
-    igual a qualquer outro assim: é ele mesmo, em minúsculas."""
+    """O nome para comparar: sem acento, sem maiúsculas e só com letras e números. O que é só emoji ou noutro alfabeto (japonês, russo) é
+    ele mesmo, em minúsculas: vazio, seria igual a qualquer outro assim."""
     t = unicodedata.normalize("NFD", str(s)).encode("ascii", "ignore").decode("ascii").lower()
     t = re.sub(r"[^a-z0-9]+", " ", t).strip()
     return t or (" ".join(str(s).lower().split()) if _FORA_AZ.search(str(s)) else "")

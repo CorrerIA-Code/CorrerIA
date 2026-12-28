@@ -11,7 +11,7 @@ import time
 import unittest
 import urllib.error
 from datetime import datetime
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio, test_servidor as TS  # o módulo: as classes dele aqui rodariam duas vezes
 from tests.apoio import S

@@ -3,7 +3,7 @@ linha dos bens, "Bens hoje" e quanto perdem (sem "+R$ 0 de rendimento"), e os n√
 sobrepor (tamb√©m em Tudo)."""
 import sys, json, urllib.request
 from playwright.sync_api import sync_playwright
-from _confere import igual, tem, sem, sim, perto, valores, foto
+from _confere import igual, tem, sem, sim, valores, foto
 SP = sys.argv[1]; erros = []
 B = 'http://localhost:8099/'; INV = 'http://127.0.0.1:8098/'
 def req(base, p, c=None, m='GET'):

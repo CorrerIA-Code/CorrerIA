@@ -4,13 +4,12 @@ import json
 import os
 import unittest
 from datetime import date, datetime
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import server as S
 from test_u_garantia_avisa import Base, H
 
 from services import devolucao
-from ai import ferramentas as F
 from assistant import items  # noqa: E402
 from assistant import overview  # noqa: E402
 from assistant import values  # noqa: E402

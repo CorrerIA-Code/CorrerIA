@@ -1,10 +1,10 @@
-"""As contas do Juntar do Selecionar: de 2 a 6 itens do mesmo tipo (da casa, bens ou consumíveis), um fica
-com o que os outros tinham: as fotos, os anexos, o que nele estava vazio, a quantidade com o valor (somam; ou, no mesmo item
-cadastrado mais de uma vez, ficam os dele) e, num consumível, o gosto e a compra mais nova. A janela mostra antes o mesmo que o servidor grava. Aqui nada é lido nem gravado:
-o Store.join_items (server.py) guarda, manda os outros para os Apagados e muda quem apontava para eles.
+"""As contas do Juntar do Selecionar: de 2 a 6 itens do mesmo tipo, um fica com o que os outros tinham: as fotos, os anexos, o que nele
+estava vazio, a quantidade com o valor (somam; ou, no mesmo item cadastrado mais de uma vez, ficam os dele) e, num consumível, o gosto e
+a compra mais nova. A janela mostra antes o mesmo que o servidor grava. Quem guarda, manda os outros para os Apagados e muda quem
+apontava para eles é o Store.join_items.
 
-O que fica lembra quem entrou nele em joined: [{id, name, ean?}]. Por ele, a busca, a Nota fiscal e o Comprei hoje acham o item pelo nome (ou pelo
-código de barras) de antes, e as tarefas do ResolvIA e as anotações do MemorIA dos outros aparecem na ficha."""
+O que fica lembra quem entrou nele em joined: [{id, name, ean?}]. Por ele, a busca, a Nota fiscal e o Comprei hoje acham o item pelo nome
+(ou pelo código de barras) anterior, e as tarefas do ResolvIA e as anotações do MemorIA dos outros aparecem na ficha."""
 from __future__ import annotations
 
 import copy
@@ -142,8 +142,8 @@ def junta(fica: dict, outros: list, cons: bool = False, soma: bool = True) -> tu
 
 
 def dia_do_total(novo: dict, itens: list, taxa, valor_hoje, hoje: date) -> str:
-    """Com Somar, a data do valor (valueAt) que o novo recebe: a que faz o total valer hoje o que os itens valiam separados,
-    cada um com a data e a taxa por ano da categoria dele. Vazio: a que ele já tem serve. taxa(item), em %; valor_hoje, o do server.py."""
+    """Com Somar, a data do valor (valueAt) que o novo recebe: a que faz o total valer hoje o que os itens valiam separados, cada um com a
+    data e a taxa por ano da categoria dele. Vazio: a que ele já tem serve. taxa(item), em %."""
     dia = lambda it: it.get("valueAt") or it.get("createdAt")  # noqa: E731
     antes = sum(valor_hoje(float(i.get("value") or 0), dia(i), taxa(i), hoje) for i in itens)
     erro = lambda d: abs(valor_hoje(novo["value"], d, taxa(novo), hoje) - antes)  # noqa: E731

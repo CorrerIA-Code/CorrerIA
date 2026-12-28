@@ -1,6 +1,6 @@
-"""O código do boleto: a linha digitável ou o código de barras do boleto do banco e da conta de consumo, e o Pix copia e cola. Diz o tipo, o valor e
-o vencimento que o código traz e se os dígitos de conferência batem. Só conta: nada de rede nem de IA. O app.js faz a mesma conta (`lerCodigo`),
-para a câmera e para o campo; mudou aqui, mude lá (o tests/test_boleto.py compara os dois)."""
+"""O código do boleto (a linha digitável ou o código de barras, do banco e da conta de consumo) e o Pix copia e cola: o tipo, o valor e o
+vencimento que ele traz e se os dígitos de conferência batem. Só conta: nada de rede nem de IA. A tela faz a mesma conta (`lerCodigo`),
+para a câmera e para o campo; mudou aqui, mude lá (o tests/test_boleto.py compara as duas)."""
 import re
 from datetime import date, timedelta
 

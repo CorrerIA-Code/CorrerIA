@@ -11,10 +11,9 @@ from matching import size
 from services import offers, options, price_history
 import settings
 
-# ---------- «Esse preço está bom?» ---------- O dono, na rodada de melhorias: o preço de uma oferta ou de um item comparado com o que o EconomIA já
-# viu e com a faixa de preço no Brasil, pela web. Vão só o nome do produto e o tamanho (nada da casa, do CEP nem da cidade); a faixa de cada produto
-# e tamanho fica guardada por 7 dias. A pergunta vai pela IA de pesquisar na internet (a do Home Assistant ou o Claude e o Gemini pelo CorrerIA), e
-# vale com o Usar IA; o cartão e a chave do Gemini pelo CorrerIA saíram (o busca_web.py, o «buscar» do CorrerIA, também).
+# «Esse preço está bom?»: o preço de uma oferta ou de um item comparado com o que o EconomIA já viu e com a faixa de preço no Brasil, pela
+# IA de pesquisar na internet. Vão só o nome do produto e o tamanho (nada da casa, do CEP nem da cidade); a faixa de cada produto e tamanho
+# fica guardada por 7 dias.
 PRECO_BOM_ARQ = os.path.join(settings.DATA, "preco_bom.json")  # {chave: {em, min, max, tipico, resumo, fontes, modelo}} (600)
 PRECO_BOM_DIAS = 7
 PRECO_BOM_MAX = 300  # as faixas mais novas que ficam guardadas

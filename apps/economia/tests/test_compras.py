@@ -225,6 +225,7 @@ class InventarioFalso:
                 if dono.mudo:
                     return self._manda(503, {"error": "fechado"})
                 self._manda(200, dict({"versao": "1.87.0", "ligado": True, "consumiveis": dono.consumiveis}, **dono.extra))
+                return None
 
             def do_POST(self):
                 corpo = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
@@ -232,10 +233,11 @@ class InventarioFalso:
                     return self._manda(503, {"error": "fechado"})
                 dono.pedidos.append({"caminho": self.path, "corpo": corpo, "chave": self.headers.get("Authorization")})
                 if dono.cai:
-                    return
+                    return None
                 if dono.status != 200:
                     return self._manda(dono.status, {"error": "x"})
                 self._manda(200, dono.resposta)
+                return None
 
         self.http = ThreadingHTTPServer(("127.0.0.1", 0), H)
         threading.Thread(target=self.http.serve_forever, daemon=True).start()
@@ -300,14 +302,14 @@ class ComprouAvisaOInventario(Cenario):
             self.S._ferr_comprei({"produto": "Sabão líquido 3 L", "data": "2026-11-01", "dura_dias": 0}, cfg, {})
 
     def test_o_inventario_e_chamado_fora_da_trava_da_configuracao(self):
-        """A revisão: o InventarIA responde em até 6 s por endereço; com o comprei segurando a _cfg_trava, o Salvar da tela
+        """A revisão: o InventarIA responde em até 6 s por endereço; com o comprei segurando a cfg_trava, o Salvar da tela
         esperava esse tempo todo. E a compra recusada (dura_dias errado) não anota o preço pago."""
         S = self.S
         self.config(**dict(casa(), lista=[{"produto": "Creme de mãos Nivea 50 g", "compras": []}], historico=[]))
         travada = []
         cons, avisa = S.consumiveis_inventario, S.inventario_comprado
-        S.consumiveis_inventario = lambda: (travada.append(S._cfg_trava.locked()), cons())[1]
-        S.inventario_comprado = lambda *a: (travada.append(S._cfg_trava.locked()), avisa(*a))[1]
+        S.consumiveis_inventario = lambda: (travada.append(S.cfg_trava.locked()), cons())[1]
+        S.inventario_comprado = lambda *a: (travada.append(S.cfg_trava.locked()), avisa(*a))[1]
         with self.assertRaisesRegex(S.ErroFerramenta, "dura_dias"):
             S.usar_ferramenta("comprei", {"produto": "Creme de mãos Nivea 50 g", "preco_pago": 32.9, "dura_dias": 0}, "CorrerIA")
         self.assertEqual(S.pagos_de("Creme de mãos Nivea 50 g"), [], "recusada: nada anotado")

@@ -26,9 +26,8 @@ def ha_get(caminho, timeout=10):
         return json.loads(r.read())
 
 
-# O app que ainda não gravou a `tela` no correria.json (não foi aberto desde que atualizou) levava ao app, fora do CorrerIA. O Supervisor diz o
-# endereço da tela de cada app (o `ingress_url` do addons/<slug>/info, o mesmo /api/hassio_ingress/<token> do X-Ingress-Path): com ele, a janela abre
-# aqui também. Guardado 10 minutos (sem resposta, 1 minuto).
+# A tela do app que ainda não gravou a `tela` no correria.json (não foi aberto desde que atualizou): o Supervisor diz o endereço dela (o
+# `ingress_url` do addons/<slug>/info), e a janela abre aqui em vez de levar ao app. Guardado 10 minutos (sem resposta, 1 minuto).
 _telas_sup = {}
 
 

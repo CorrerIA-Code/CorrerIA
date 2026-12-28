@@ -7,35 +7,36 @@ from helpers import dates, text
 from services import shopping_list
 import state
 from assistant import schema
+import contextlib
 
 
 def _no_diario(mudancas, rev):
-    """Anota as mudanças de fora da tela (a lista do HA, a CorrerIA, o InventarIA), para o PUT de uma página com a revisão
-    de antes juntar. Ficam as últimas DIARIO_MAX; a revisão que perde uma parte delas não é mais juntada (_sem_juntar)."""
+    """Anota as mudanças de fora da tela (a lista do HA, a CorrerIA, o InventarIA), para o PUT de uma página com a revisão anterior juntar.
+    Ficam as últimas DIARIO_MAX; a revisão que perde uma parte delas não é mais juntada (_sem_juntar)."""
     state.DIARIO.extend(dict(m, rev=rev) for m in mudancas)
     if len(state.DIARIO) > state.DIARIO_MAX:
-        state._DIARIO_CORTE["rev"] = max(state._DIARIO_CORTE["rev"], state.DIARIO[-state.DIARIO_MAX - 1]["rev"])
+        state.DIARIO_CORTE["rev"] = max(state.DIARIO_CORTE["rev"], state.DIARIO[-state.DIARIO_MAX - 1]["rev"])
         del state.DIARIO[:-state.DIARIO_MAX]
 
 
 def _da_pagina(rev, pagina):
     """Guarda que a revisão foi gravada por esta página (o cabeçalho X-Pagina), para o Salvar seguinte dela não dar conflito."""
     if pagina:
-        state._REV_PAGINA[rev] = pagina
-        for velha in sorted(state._REV_PAGINA)[:-state.DIARIO_MAX]:
-            del state._REV_PAGINA[velha]
+        state.REV_PAGINA[rev] = pagina
+        for velha in sorted(state.REV_PAGINA)[:-state.DIARIO_MAX]:
+            del state.REV_PAGINA[velha]
 
 
 def _sem_juntar(base, cur, pagina):
-    """A página gravou com a revisão base e a de agora é cur: alguma revisão entre as duas não está inteira no diário nem
-    foi gravada por esta mesma página (outro aparelho, a cor, restaurar, Começar do zero, ou o diário que se perdeu ao
-    reiniciar)? Então juntar perderia o que ela trouxe: a página recebe o que está gravado e a pessoa confere."""
+    """A página gravou com a revisão base, e a de agora é cur: alguma entre as duas não está inteira no diário nem foi gravada por esta
+    mesma página (outro aparelho, a cor, restaurar, Começar do zero, ou o diário que se perdeu ao reiniciar)? Então juntar perderia o que
+    ela trouxe: a página recebe o que está gravado, e a pessoa confere."""
     if cur <= base:
         return False
     if cur - base > state.DIARIO_MAX:
         return True
-    no_diario = {d["rev"] for d in state.DIARIO if d["rev"] > state._DIARIO_CORTE["rev"]}
-    return any(r not in no_diario and not (pagina and state._REV_PAGINA.get(r) == pagina) for r in range(base + 1, cur + 1))
+    no_diario = {d["rev"] for d in state.DIARIO if d["rev"] > state.DIARIO_CORTE["rev"]}
+    return any(r not in no_diario and not (pagina and state.REV_PAGINA.get(r) == pagina) for r in range(base + 1, cur + 1))
 
 
 def aplicar_diario(cfg, d):
@@ -45,10 +46,8 @@ def aplicar_diario(cfg, d):
         cfg[d["chave"]] = d["valor"]
         return
     if d["tipo"] == "refaz":  # A mesma ferramenta de novo, na configuração da página que gravou com a revisão velha
-        try:
+        with contextlib.suppress(schema.ErroFerramenta):
             assistant_run.FERR_IMPL[d["nome"]](dict(d["args"]), cfg, {})
-        except schema.ErroFerramenta:
-            pass
         return
     if d["tipo"] == "loja":  # Uma loja deixada ou acompanhada de novo pela CorrerIA
         store_tools._aplicar_loja(cfg, d["rede"], d["ativa"], d.get("manter"), d.get("mkt"))

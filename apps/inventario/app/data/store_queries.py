@@ -15,8 +15,8 @@ class Consultas:
         return r if r and not r.get("kind") else None
 
     def home_rooms(self, v):
-        """Os cômodos onde um consumível é usado: os ids (de um id, o jeito de antes, ou de uma lista) que são
-        cômodos da casa, sem repetir, até 40."""
+        """Os cômodos onde um consumível é usado: os ids (de uma lista ou de um id só, o formato antigo) que são cômodos da casa, sem
+        repetir, até 40."""
         ids = v if isinstance(v, list) else [v]
         out = []
         for rid in ids:

@@ -15,9 +15,8 @@ import settings
 from assistant import definitions
 from assistant import options
 
-# ---------------------------------------------------------------------------
-# Conversar: um chat com a IA do Home Assistant a qualquer momento, sobre o que está na tela ou outro assunto.
-# Sem memória no servidor: a tela manda as últimas mensagens e onde a pessoa está; o app junta os dados do inventário.
+# A Conversa, sobre o que está na tela ou outro assunto. Sem memória no servidor: a tela manda as últimas mensagens e onde a pessoa está; o
+# app junta os dados do inventário.
 
 CHAT_TURNS = 12
 CHAT_MAX_CHARS = 2000
@@ -105,7 +104,7 @@ def chat_context(screen: dict) -> str:
     top = sorted(items, key=lambda i: -val(i))[:10]
     if top:
         lines.append("Mais valiosos: " + "; ".join(f"{i.get('name')} ({_money(val(i))})" for i in top) + ".")
-    # Cada categoria, como a tela Gráficos (antes a IA não tinha como dizer quantos eletrônicos há)
+    # Cada categoria, como a tela Gráficos: é daqui que a IA diz quantos eletrônicos há
     conta: dict = {}
     for i in items:
         k = i.get("cat") if i.get("cat") in cats else "outros"
@@ -139,8 +138,7 @@ def chat_context(screen: dict) -> str:
         if len(its) > 80:
             lines.append(f"- … e mais {len(its) - 80} que não couberam aqui (são {len(its)} ao todo).")
     elif view == "search" and isinstance(screen.get("ids"), list):
-        # Os itens que a tela achou, na ordem dela (com os filtros de cômodo, categoria e tipo, e os mesmos campos: nome, detalhes, zona, cômodo,
-        # código e categoria); antes, a IA buscava de novo, só no nome e nos detalhes
+        # Os itens que a tela achou, na ordem dela, com os filtros e os mesmos campos (nome, detalhes, zona, cômodo, código e categoria)
         q = " ".join(str(screen.get("q") or "").split())[:100]
         filtros = " ".join(str(screen.get("filtros") or "").split())[:120]
         vis = {i["id"]: i for i in items}

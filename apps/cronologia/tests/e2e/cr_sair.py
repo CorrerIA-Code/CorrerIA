@@ -1,6 +1,7 @@
 # CronologIA: Hora de sair: the card in Integrações (without and with the EconomIA), the choice under the Local (the place Google found, Outro, the
 # error), the countdown and the alert reaching the phone, the fact on the sheet, narrow and wide. Everything invented.
 import os, sys, asyncio, datetime, json, threading
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
@@ -22,7 +23,7 @@ threading.Thread(target=eco.serve_forever, daemon=True).start()
 st = Stack("crsair", data={"app": {"people": {"Davi": {"cal": P}}, "default_calendar": P}}, app_env={"CRONOLOGIA_DEV_USER_ID": "u-davi", "CRONOLOGIA_DEV_USER_NAME": "Davi"})
 def economia():
     os.makedirs(f"{st.dir}/share/economia", exist_ok=True)
-    json.dump({"app": "economia", "url": f"http://127.0.0.1:{eco.server_port}", "ip_url": "", "chave": CHAVE, "compras_de": [], "sair": "/api/integracao/sair"}, open(f"{st.dir}/share/economia/integracao.json", "w"))
+    Path(f"{st.dir}/share/economia/integracao.json").write_text(json.dumps({"app": "economia", "url": f"http://127.0.0.1:{eco.server_port}", "ip_url": "", "chave": CHAVE, "compras_de": [], "sair": "/api/integracao/sair"}))
 def notes(t): return [n for n in st.notifications() if t in (n.get("title") or "")]
 agora = datetime.datetime.now()
 def em(m): return (datetime.datetime.now() + datetime.timedelta(minutes=m)).replace(microsecond=0)

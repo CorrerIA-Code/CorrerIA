@@ -21,6 +21,7 @@ import tempfile
 import threading
 import time
 import urllib.request
+from pathlib import Path
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from zoneinfo import ZoneInfo
@@ -109,6 +110,7 @@ class Inventaria(BaseHTTPRequestHandler):
         if self.path == "/api/integracao/itens":
             return self.answer(200, {"versao": "1.20.0", "itens": [{"id": i, "nome": n, "comodo": c, "zona": z} for i, n, c, z in EQUIPS], "categorias": {}})
         self.answer(404, {})
+        return None
 
     def answer(self, code, body):
         data = json.dumps(body).encode()
@@ -148,10 +150,10 @@ def wait_port(port, what, timeout=20):
 def wait_line(path, text, timeout=20):
     until = time.time() + timeout
     while time.time() < until:
-        if os.path.exists(path) and text in open(path, encoding="utf-8", errors="replace").read():
+        if os.path.exists(path) and text in Path(path).read_text(encoding="utf-8", errors="replace"):
             return
         time.sleep(0.1)
-    raise SystemExit(f"sem '{text}' em {path}:\n" + open(path, encoding="utf-8", errors="replace").read()[-2000:])
+    raise SystemExit(f"sem '{text}' em {path}:\n" + Path(path).read_text(encoding="utf-8", errors="replace")[-2000:])
 
 
 # a página em volta do app, como a do Home Assistant (mesma origem): o app lê dela o nome da pessoa e o tema
@@ -188,8 +190,9 @@ def main():
 
         env = {k: v for k, v in os.environ.items() if not k.startswith(("FAKE_", "RESOLVIA_", "HA_", "SUPERVISOR"))}
         env["TZ"] = TZ
-        procs.append(subprocess.Popen(["node", os.path.join(ROOT, "dev", "fake-ha.mjs")], cwd=tmp, stdout=open(f"{tmp}/ha.log", "w"), stderr=subprocess.STDOUT,
-                                      env=dict(env, FAKE_HA_PORT=str(ha_port), FAKE_HA_TOKEN=TOKEN, FAKE_MEDIA_DIR=media)))
+        with open(f"{tmp}/ha.log", "w") as saida:
+            procs.append(subprocess.Popen(["node", os.path.join(ROOT, "dev", "fake-ha.mjs")], cwd=tmp, stdout=saida, stderr=subprocess.STDOUT,
+                                          env=dict(env, FAKE_HA_PORT=str(ha_port), FAKE_HA_TOKEN=TOKEN, FAKE_MEDIA_DIR=media)))
         wait_port(ha_port, "o Home Assistant simulado")
         ha = f"http://127.0.0.1:{ha_port}"
         # as listas: sai a Problem List, a Casa começa vazia, entram Mercado, Viagem e Pets (as da Alexa ficam, agrupadas)
@@ -199,9 +202,10 @@ def main():
         for lst in OTHER_LISTS:
             http("POST", f"{ha}/dev/list", lst)
 
-        procs.append(subprocess.Popen(["node", os.path.join(ROOT, "rootfs", "app", "server.js")], cwd=tmp, stdout=open(f"{tmp}/app.log", "w"), stderr=subprocess.STDOUT,
-                                      env=dict(env, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{ha_port}/api/websocket", HA_REST_URL=f"{ha}/api",
-                                               HA_TOKEN=TOKEN, DATA_DIR=data, SHARE_DIR=share, MEDIA_DIR=media, PORT=str(app_port))))
+        with open(f"{tmp}/app.log", "w") as saida:
+            procs.append(subprocess.Popen(["node", os.path.join(ROOT, "rootfs", "app", "server.js")], cwd=tmp, stdout=saida, stderr=subprocess.STDOUT,
+                                          env=dict(env, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{ha_port}/api/websocket", HA_REST_URL=f"{ha}/api",
+                                                   HA_TOKEN=TOKEN, DATA_DIR=data, SHARE_DIR=share, MEDIA_DIR=media, PORT=str(app_port))))
         wait_line(f"{tmp}/app.log", "listas de tarefas encontradas")
         url = f"http://127.0.0.1:{app_port}/"
 

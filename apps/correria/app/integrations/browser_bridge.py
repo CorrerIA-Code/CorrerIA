@@ -12,6 +12,7 @@ from integrations import home_assistant
 from services import config, public_door
 import settings
 from shared import ligacao
+import contextlib
 
 # ---------- Ponte do Chrome virtual para o InventarIA (share/correria/chrome.json, sem segredo) ----------
 TELA_ARQ = os.path.join(settings.DATA_DIR, "tela.txt")
@@ -48,10 +49,8 @@ def notar_tela(cab):
     t = str(cab.get("X-Ingress-Path") or cab.get("X-Forwarded-Prefix") or "").strip().rstrip("/")
     if t and INGRESS_SELF_RE.match(t) and t != _TELA_SELF:
         _TELA_SELF = t
-        try:
+        with contextlib.suppress(OSError):
             store.gravar_arquivo(TELA_ARQ, t)
-        except OSError:
-            pass
         publicar_chrome()
 
 

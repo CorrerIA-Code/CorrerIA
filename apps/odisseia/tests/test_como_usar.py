@@ -5,7 +5,7 @@ import json
 import os
 import unittest
 
-from tests import apoio, test_ia as TI, test_tela as T, test_tela_ingresso as I, test_tela_mais as M
+from tests import test_ia as TI, test_tela as T, test_tela_ingresso as I, test_tela_mais as M
 from tests.apoio import S
 
 IA = S.IA

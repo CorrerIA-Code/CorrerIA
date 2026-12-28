@@ -10,7 +10,7 @@ import io
 import os
 import unittest
 
-from _boot import UnitBase, helpers, server as S
+from _boot import UnitBase, server as S
 
 
 def ids(store):

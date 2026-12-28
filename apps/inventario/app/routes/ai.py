@@ -8,6 +8,7 @@ from data import files
 from integrations import image_search, web_pages
 from services import enabled
 import settings
+import contextlib
 
 
 def r_ai_status(h, query):
@@ -153,10 +154,8 @@ def r_web_cancel(h, jid, query):
         job["cancelled"] = True
         if job["stage"] != "busy":
             for p in web_pages._web_job_files(jid):
-                try:
+                with contextlib.suppress(OSError):
                     os.unlink(p)
-                except OSError:
-                    pass
             web_pages.WEB_JOBS.pop(jid, None)
     h.send_json({"ok": True})
 

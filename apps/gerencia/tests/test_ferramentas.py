@@ -482,7 +482,7 @@ class TestBordas(unittest.TestCase):
 
     def test_editar_cada_campo(self):
         d = dados()
-        t, _ = chamar("editar_lancamento", {"id": "l-luz", "descricao": "Conta de luz", "data": "2026-11-22", "pago": True}, d)
+        _t, _ = chamar("editar_lancamento", {"id": "l-luz", "descricao": "Conta de luz", "data": "2026-11-22", "pago": True}, d)
         l = next(x for x in d["lancamentos"] if x["id"] == "l-luz")
         self.assertEqual((l["descricao"], l["data"], l["pago"]), ("Conta de luz", "2026-11-22", True))
         chamar("editar_lancamento", {"id": "l-luz", "descricao": "  "}, d)
@@ -542,7 +542,7 @@ class TestBordas(unittest.TestCase):
     def test_marcar_pago_bordas(self):
         d = dados()
         self.erro("marcar_pago", {"id": "l-pulado"}, "apagado deste mês", d)
-        t, mudou = chamar("marcar_pago", {"id": "v:r-net:2026-12", "pago": False}, d)
+        t, _mudou = chamar("marcar_pago", {"id": "v:r-net:2026-12", "pago": False}, d)
         self.assertTrue(t.startswith("Já estava a pagar: Internet"))
         self.assertFalse(any(l.get("competencia") == "2026-12" for l in d["lancamentos"]), "nada criado")
         next(r for r in d["recorrencias"] if r["id"] == "r-net")["valor"] = 0  # Ficava paga com R$ 0,00

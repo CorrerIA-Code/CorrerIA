@@ -17,7 +17,7 @@ DIALOGS = [
     ("ficha", "#/i/sal-001", None, "dialog.sheet h1"),
     ("adicionar", "#/", ".tabbar .plus", "[data-go]"),
     # O Adicionar item e o Catalogar do alto no computador; no celular, o + da barra (o adicionar do e2e_lib)
-    ("item-novo", "#/c/escritorio", lambda pg: adicionar(pg), "#f-name"),
+    ("item-novo", "#/c/escritorio", adicionar, "#f-name"),
     ("bem-novo", "#/bens", '.mscreen [data-act="item-new"]', "#f-name"),
     ("consumivel-novo", "#/consumiveis", ".tabbar .plus:visible, .top-actions [data-act='add-menu']:visible", "#f-name"),
     ("odiar", "#/amados", "#view [data-act='odiar-nova']", "#od-nome"),  # Amados e odiados, sem nenhum
@@ -44,7 +44,7 @@ DIALOGS = [
     ("terminar-conferencia", "#/c/varanda/conferir", '[data-act="conf-terminar"]', '[data-r="aqui"]'),
     ("ordem-cartoes", "#/graficos", '#view [data-act="graf-ordem"]', "dialog .ord-lista li"),  # Gráficos › Ordem dos cartões
     ("ler-codigo", "#/consumiveis", [".tabbar .plus:visible, .top-actions [data-act='add-menu']:visible", '[data-ed="codigo"]'], "#cod-txt"),
-    ("etiqueta", "#/c/cozinha", lambda pg: etiqueta(pg), "[data-etq-ok]"),
+    ("etiqueta", "#/c/cozinha", etiqueta, "[data-etq-ok]"),
     ("conserto", "#/i/sal-007", 'dialog.sheet [data-act="conserto"]', "[data-cst] .kpi"),
 ]
 

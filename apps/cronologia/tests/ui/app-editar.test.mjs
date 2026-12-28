@@ -135,7 +135,7 @@ describe("editing an event", () => {
   });
 
   it("1.221.0: sem conexão, a frase da família e o que foi escrito na janela; a mudança que o app ainda vai terminar diz isso, e o Salvar de novo não repete", async () => {
-    const { app, avisos, feito, evs } = await abrir();
+    const { app, avisos, evs } = await abrir();
     const [e, e2] = todos(app, evs, false);
     const queda = async () => { throw Object.assign(new Error("Sem conexão com o Home Assistant. Tente de novo."), { code: "ha_fora" }); };
     const { updateEvent } = app.api;

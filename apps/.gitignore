@@ -171,6 +171,7 @@
 /cronologia/rootfs/app/shared/ws.js
 /cronologia/rootfs/app/shared/zip.js
 /cronologia/tests/_pagina.mjs
+/cronologia/tests/_source.mjs
 /cronologia/tests/abanova.test.mjs
 /cronologia/tests/abrecaminho.test.mjs
 /cronologia/tests/acesso-tela.test.mjs
@@ -500,6 +501,7 @@
 /memoria/rootfs/app/shared/ws.js
 /memoria/rootfs/app/shared/zip.js
 /memoria/tests/_pagina.mjs
+/memoria/tests/_source.mjs
 /memoria/tests/abanova.test.mjs
 /memoria/tests/abrecaminho.test.mjs
 /memoria/tests/acesso-tela.test.mjs
@@ -700,6 +702,7 @@
 /resolvia/rootfs/app/shared/ws.js
 /resolvia/rootfs/app/shared/zip.js
 /resolvia/tests/_pagina.mjs
+/resolvia/tests/_source.mjs
 /resolvia/tests/abanova.test.mjs
 /resolvia/tests/abrecaminho.test.mjs
 /resolvia/tests/acesso-tela.test.mjs

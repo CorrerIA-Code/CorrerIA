@@ -25,7 +25,7 @@ async def nomes(pg):
 async def body(r, p):
     r.start(search=False)
     r.app.request("PUT", "api/settings", {"consumiveis": True})
-    st, _, area = r.app.request("POST", "api/rooms", {"kind": "consumiveis"})
+    _st, _, area = r.app.request("POST", "api/rooms", {"kind": "consumiveis"})
     area = area["room"]
     for nome, dias in ITENS:
         r.app.request("POST", "api/items", {"room": area["id"], "name": nome, "_restore": True, **({"dur": dias, "durAt": "2026-11-01T08:00:00"} if dias else {})})

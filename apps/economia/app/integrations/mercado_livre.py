@@ -13,11 +13,9 @@ from integrations import keys, web
 from matching import barcodes, vocabulary
 import settings
 
-# ---------- Mercado Livre: o previsor de categorias diz de que tipo é cada produto, pelo nome ----------
-# O mesmo modelo que o Mercado Livre usa para classificar os anúncios (português do Brasil). O item da lista e cada
-# produto achado ganham uma categoria; produto de outra categoria (hambúrguer para "carne moída") sai. Precisa de um
-# app de desenvolvedor do Mercado Livre, autorizado uma vez; o EconomIA renova o acesso sozinho. Tudo fica em
-# segredos.json e as respostas em categorias_ml.json (90 dias).
+# O previsor de categorias do Mercado Livre diz de que tipo é cada produto, pelo nome. O item da lista e cada produto achado ganham uma
+# categoria; produto de outra (hambúrguer para "carne moída") sai. Precisa de um app de desenvolvedor do Mercado Livre, autorizado uma vez;
+# o EconomIA renova o acesso sozinho. As chaves ficam em segredos.json, e as respostas, em categorias_ml.json (90 dias).
 ML_API = os.environ.get("OFERTAS_ML_API", "https://api.mercadolibre.com")
 ML_AUTH = os.environ.get("OFERTAS_ML_AUTH", "https://auth.mercadolivre.com.br/authorization")
 CATEGORIAS_ML = os.path.join(settings.DATA, "categorias_ml.json")

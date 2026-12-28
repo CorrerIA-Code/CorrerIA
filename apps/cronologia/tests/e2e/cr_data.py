@@ -1,11 +1,12 @@
 import os as _os
+from pathlib import Path
 from banco_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
 INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
-import asyncio, json, os, subprocess, time, shutil, urllib.request, re, datetime
+import asyncio, json, os, subprocess, time, shutil, urllib.request, re
 from playwright.async_api import async_playwright
 from mais_lib import open_more
 SP = _os.environ["E2E_TMP"]
@@ -24,14 +25,16 @@ def start():
     data = f"{SP}/crd-data"; shutil.rmtree(data, ignore_errors=True)
     os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
     env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
-    procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT))
+    with open(f"{data}/fake.log", "w") as saida:
+        procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT))
     time.sleep(0.6)
     # O backup que se cria sozinho fica para o teste de integração (aqui a lista tem só o do botão)
     aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_BACKUP_MS="3600000", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT))
+    with open(f"{data}/app.log", "w") as saida:
+        procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT))
     time.sleep(1.0)
     return data
-def fake_log(data): return open(f"{data}/fake.log").read()
+def fake_log(data): return Path(f"{data}/fake.log").read_text()
 def stored(data): return guardado(data)
 def state(entity):
     req = urllib.request.Request(f"http://127.0.0.1:8123/api/states/{entity}", headers={"authorization": "Bearer dev"})
@@ -46,9 +49,10 @@ async def wait_for(fn, label, tries=60):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 
 
-import zipfile, io
+import zipfile
 async def main():
     data = start()
     async with async_playwright() as p:
@@ -102,12 +106,12 @@ async def main():
         async with A.expect_download(timeout=30000) as dl:  # um download: o arquivo é feito no servidor e pode passar dos 8 s
             await a.locator("#dados a.btn", has_text="Baixar JSON").click()
         d = await dl.value; pth = os.path.join(SP, "crd.json"); await d.save_as(pth)
-        j = json.load(open(pth, encoding="utf-8"))
+        j = json.loads(Path(pth).read_text(encoding="utf-8"))
         check(d.suggested_filename.startswith("cronologia-") and j["app_name"] == "CronologIA" and j["calendars"]["calendar.pessoal"]["name"] == "Minha agenda" and len(j["score"]["entries"]) == 1 and "sent" not in j, f"JSON export ({d.suggested_filename})")
         async with A.expect_download(timeout=30000) as dl:  # um download: o arquivo é feito no servidor e pode passar dos 8 s
             await a.locator("#dados a.btn", has_text="Baixar CSV").click()
         d = await dl.value; pth = os.path.join(SP, "crd.csv"); await d.save_as(pth)
-        csvt = open(pth, encoding="utf-8").read()
+        csvt = Path(pth).read_text(encoding="utf-8")
         check(csvt.startswith("﻿Calendário;Título;Início") and "Minha agenda;Dentista" in csvt and ";Remédio;" in csvt, "CSV export of the events (with the model)")
         async with A.expect_download(timeout=30000) as dl:  # um download: o arquivo é feito no servidor e pode passar dos 8 s
             await a.locator("#dados a.btn", has_text="Baixar ZIP").click()
@@ -163,12 +167,12 @@ async def main():
         j["calendars"]["calendar.pessoal"]["name"] = "Importada"
         j["app"]["accent"] = "rosa"
         j["calendars"]["light.sala"] = {"name": "não é calendário"}
-        pth = os.path.join(SP, "crd-import.json"); json.dump(j, open(pth, "w", encoding="utf-8"), ensure_ascii=False)
+        pth = os.path.join(SP, "crd-import.json"); Path(pth).write_text(json.dumps(j, ensure_ascii=False), encoding="utf-8")
         await a.locator("#cr-data-import").set_input_files(pth); await A.wait_for_timeout(300)
         await a.locator(".sheet .btn.primary", has_text="Importar").click()
         await wait_for(lambda: stored(data)["calendars"]["calendar.pessoal"]["name"] == "Importada" and stored(data)["app"]["accent"] == "rosa", "JSON import")
         check("light.sala" not in stored(data)["calendars"], "import keeps only calendars")
-        pth2 = os.path.join(SP, "crd-bad.json"); open(pth2, "w").write('{"foo": 1}')
+        pth2 = os.path.join(SP, "crd-bad.json"); Path(pth2).write_text('{"foo": 1}')
         await a.locator("#cr-data-import").set_input_files(pth2); await A.wait_for_timeout(300)
         await a.locator(".sheet .btn.primary", has_text="Importar").click()
         async def bad(): return "Este arquivo não é um backup do CronologIA. Escolha o arquivo de um Exportar ou de um backup." in await a.locator(".toast").inner_text()

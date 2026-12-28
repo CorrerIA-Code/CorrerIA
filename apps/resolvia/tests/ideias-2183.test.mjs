@@ -2,7 +2,7 @@
 // backup sozinho, Mais detalhes e o Adiar.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { fixa, proxima, primeira, seguinte, rotulo, intervalo, mesDaPrimeira } from "../rootfs/app/services/repete.js";
 import { Recurring } from "../rootfs/app/services/recurring.js";

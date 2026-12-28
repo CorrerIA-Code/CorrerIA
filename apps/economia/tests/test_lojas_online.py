@@ -575,7 +575,7 @@ class OrdemDosScripts(Base):
         self.assertEqual(ja, {"mercados": ["Angeloni", "Giassi"], "farmacias": ["Farmácia Vida"], "online": ["Shopee"]})
         self.assertEqual(self.ha.chamadas_ia, [], "nenhuma chamada de IA")
         self.config(categorias=["mercados"], lista=cfg["lista"], opcoes={"lojas_diretas": False})
-        res, rel, ja = S.busca_scripts(S.ler_config(), ["mercados"])
+        _res, rel, ja = S.busca_scripts(S.ler_config(), ["mercados"])
         self.assertNotIn("diretas", rel, "lojas diretas desligado: sem sites")
 
     def test_uma_fonte_que_quebra_nao_para_as_outras(self):

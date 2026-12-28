@@ -3,9 +3,8 @@ são de mentira e as páginas ficam num servidor desta máquina."""
 import pathlib
 import threading
 import unittest
-import urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import importar_servidor
 

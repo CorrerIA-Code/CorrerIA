@@ -210,7 +210,7 @@ class TestSalarioPorHora(Tela):
         lid = self.js("(T.aplicarHoras(T.S.d), T.S.d.lancamentos.find(l => l.competencia === '2026-12').id)")
         self.js("T.abrirLancamento(a)", lid)
         self.esperar()
-        self.assertTrue(self.pg.locator("#lf-valor").get_attribute("readonly") is not None)
+        self.assertIsNot(self.pg.locator("#lf-valor").get_attribute("readonly"), None)
         self.assertIn("Vem das horas de novembro e muda sozinho", self.pg.inner_text(".lf-hora .ajuda"))
         self.assertIn("Pela estimativa de 200 h", self.js("T.ajudaHora({competencia: '2027-01'})"))
         self.clicar('[data-a="lf-pago"][data-v="1"]')

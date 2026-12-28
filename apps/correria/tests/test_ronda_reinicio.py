@@ -7,7 +7,7 @@ import os
 import time
 import unittest
 import zipfile
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import remover
 from tests.test_rondas import Base, S

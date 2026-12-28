@@ -2,7 +2,7 @@
 as barras todas com a mesma largura e os percentuais com uma casa; no Fluxo e no Invest, cada par de valores na mesma altura."""
 import re, sys
 from playwright.sync_api import sync_playwright
-from _confere import igual, tem, sim, foto
+from _confere import igual, sim, foto
 SP = sys.argv[1]; erros = []
 TOPOS = "() => [...document.querySelectorAll('.stat-duo')].filter(d => d.offsetParent).map(d => [...d.querySelectorAll(':scope > div > b')].map(b => Math.round(b.getBoundingClientRect().top)))"
 with sync_playwright() as p:

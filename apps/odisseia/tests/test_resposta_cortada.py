@@ -3,7 +3,7 @@ de rede e virava o erro geral do app. Agora diz a frase de quem não respondeu. 
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
 from tests.apoio import S
 

@@ -1,7 +1,7 @@
 // tests: ResolvIA 2.130.0, o ícone do app leva ao início.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 
 const ler = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const src = ler("frontend/src/core/resolvia-panel.js");

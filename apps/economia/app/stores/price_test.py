@@ -13,6 +13,7 @@ from search import merge, silent_stores
 from services import options
 import settings
 from stores import benefits, catalog, direct as stores_direct, names, offers_page, sites
+import contextlib
 
 # ---------- teste de preço de cada loja (no Encontrar lojas): o que funciona sem IA e o que não ----------
 SONDA_FILE = os.path.join(settings.DATA, "fontes_preco.json")
@@ -141,10 +142,8 @@ def testa_preco_loja(cat_id, nome, l, memo, cidade, cache_f, cfg, buscas_folheto
                     if r and r.get("preco") and r.get("disponivel"):
                         achou = r
                         break
-                try:
+                with contextlib.suppress(OSError):
                     data_files.gravar_json(catalog.arquivo_catalogo(o), cat)
-                except OSError:
-                    pass
                 if not achou:  # a loja pode não vender o item de exemplo (cama, roupa de pet): tenta outros produtos
                     tentadas = set(catalog.procura_catalogo(cat["urls"], termo, 3))
                     resto = [x for x in cat["urls"] if x not in tentadas]
@@ -155,10 +154,8 @@ def testa_preco_loja(cat_id, nome, l, memo, cidade, cache_f, cfg, buscas_folheto
                             achou = r
                             st["passos"].append(f"Não achei \"{termo}\" no site; testei outro produto.")
                             break
-                    try:
+                    with contextlib.suppress(OSError):
                         data_files.gravar_json(catalog.arquivo_catalogo(o), cat)
-                    except OSError:
-                        pass
                 if achou:
                     st.update(como="paginas", exemplo=f"{(achou.get('nome') or termo)[:40]} por {money.br_preco(achou['preco'])}")
                     st["passos"].append(f"✓ Preço lido na página do produto: {st['exemplo']}.")
@@ -327,10 +324,8 @@ def sonda_lojas(cfg):
         SONDA["resumo"] = settings.com_motivo("O teste parou. Tente de novo.", e)
     finally:
         SONDA.update({"rodando": False, "loja": None, "terminou_em": dates.agora()})
-        try:
+        with contextlib.suppress(OSError):
             vocabulary.grava_vocab()
-        except OSError:
-            pass
 
 
 TERMO_ONLINE = "café"
@@ -374,7 +369,7 @@ def testa_marketplace(cfg, mid, nome, memo):
                 st["passos"].append("✗ A API de afiliados do AliExpress não trouxe produtos no teste.")
         else:
             st["passos"].append("O AliExpress tem API de afiliados, que dá preço sem IA: ligue em Mais › Configurações › Integrações › Mais fontes de preço.")
-    if mid in serpapi.SERPAPI_LOJAS:  # Com a chave do SerpApi, os preços vêm por ele, e as Lojas diziam que não havia de onde tirar
+    if mid in serpapi.SERPAPI_LOJAS:  # com a chave do SerpApi, os preços vêm por ele
         de, ligada, achados = serpapi.SERPAPI_LOJAS[mid]
         if ligada(cfg):
             try:
@@ -463,7 +458,5 @@ def sonda_loja(cfg, cat_id, rid):
         SONDA["resumo"] = settings.com_motivo("O teste parou. Tente de novo.", e)
     finally:
         SONDA.update({"rodando": False, "loja": None, "terminou_em": dates.agora()})
-        try:
+        with contextlib.suppress(OSError):
             vocabulary.grava_vocab()
-        except OSError:
-            pass

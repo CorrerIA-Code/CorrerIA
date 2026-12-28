@@ -2,7 +2,7 @@
 // para o botão Ordem dos cartões no fim dos Gráficos, numa janela como a do Agora do ResolvIA. Uma casa inventada (Ana e Beto).
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import os from "node:os";
 import path from "node:path";
 import { render, fire } from "./_lit.mjs"; // antes do lit: o _lit.mjs põe o HTMLElement de mentira

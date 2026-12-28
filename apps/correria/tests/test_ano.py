@@ -6,7 +6,6 @@ import unittest
 import zlib
 from datetime import date, datetime
 
-from tests.test_servidor import S  # noqa: F401 (põe o app no caminho)
 
 from services import ano as N
 from integrations import apps as A

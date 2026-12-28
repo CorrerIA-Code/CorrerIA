@@ -4,7 +4,7 @@
 import { registerHooks } from "node:module";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "../_source.mjs";
 
 registerHooks({ load: (url, ctx, next) => (url.endsWith(".woff2") ? { format: "module", source: `export default ${JSON.stringify(url)};`, shortCircuit: true } : next(url, ctx)) });
 globalThis.__APP_VERSION__ = "0.0.0";
@@ -17,7 +17,7 @@ const { installDom } = await import("../_dom.mjs");
 installDom();
 for (const [nome, fn] of Object.entries({ pushState: (s) => (history.state = s), replaceState: (s) => (history.state = s), back() {}, forward() {}, go() {} }))
   if (typeof history[nome] !== "function") history[nome] = fn;
-const { render } = await import("../_lit.mjs");
+const { render, text } = await import("../_lit.mjs");
 await import("../../frontend/src/core/cronologia-app.js");
 const { achadosEsquerda } = await import("../../frontend/src/screens/now/panel-rules.js");
 const { PainelMixin } = await import("../../frontend/src/screens/now/painel.js");
@@ -220,8 +220,8 @@ describe("1.221.0: os consertos das telas", () => {
     // o mesmo nos arquivos: nenhum outro nome volta por outra tela, nem no que a IA lê
     for (const f of ["cronologia-app.js", "models.js", "tasks.js", "anexos-ui.js"])
       assert.doesNotMatch(css(f).replace(/\/\*.*?\*\//g, ""), /flabel">(Repetir|Frequência|Notas|Quando|Data)\b|aria-label="(Repetir|Frequência|Notas)"|>Local e notas</, f);
-    const lib = (f) => readFileSync(new URL(`../../rootfs/app/lib/${f}`, import.meta.url), "utf8");
-    for (const f of ["chat.js", "ferramentas.js", "medinfo.js", "data.js"]) assert.doesNotMatch(lib(f), /Local e notas|[(· ]notas: \$|`Frequência:|"Notas"/, f);
+    const lib = (f) => readFileSync(new URL(`../../rootfs/app/${f}`, import.meta.url), "utf8");
+    for (const f of ["ai/chat.js", "ai/ferramentas.js", "ai/medinfo.js", "data/data.js"]) assert.doesNotMatch(lib(f), /Local e notas|[(· ]notas: \$|`Frequência:|"Notas"/, f);
   });
 
   it("o X de toda busca diz «Limpar a busca», e o título que abre uma lista (Tomados, Pausadas, Ver mais) fica fora do Tab", () => {

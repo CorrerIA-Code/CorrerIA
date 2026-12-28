@@ -11,6 +11,7 @@ import zlib
 from data import backup, files, store
 import settings
 from shared import arquivos
+import contextlib
 
 
 def _media_entries(z: zipfile.ZipFile):
@@ -189,7 +190,5 @@ def cleanup_uploads(max_age=24 * 3600):
 
 def drop_upload(uid: str):
     for p in upload_paths(uid):
-        try:
+        with contextlib.suppress(OSError):
             os.unlink(p)
-        except OSError:
-            pass

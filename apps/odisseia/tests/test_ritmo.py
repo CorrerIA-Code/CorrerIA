@@ -1,7 +1,7 @@
 """OdisseIA: o trailer que vem com os detalhes, o ritmo de cada título, o dia para terminar e as ferramentas do CorrerIA. A casa é inventada."""
 import unittest
 from datetime import date
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio
 from tests.apoio import S

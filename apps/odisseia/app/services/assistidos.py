@@ -1,10 +1,10 @@
-"""Importar o que já vi. Lê o histórico da Netflix, o do Prime Video (o arquivo que a Amazon manda ou o do
-exportador da comunidade) e uma lista qualquer (CSV, JSON, .zip ou texto colado), junta os episódios de cada série e diz em que episódio a casa
-parou; a Procura acha cada um no TMDB, três pedidos por vez, e o por e o tirar põem e tiram da lista. Quem grava é o server.py. O arquivo
-nunca vai para o disco."""
+"""Importar o que já vi. Lê o histórico da Netflix, o do Prime Video (o arquivo que a Amazon manda ou o do exportador da comunidade) e uma
+lista qualquer (CSV, JSON, .zip ou texto colado), junta os episódios de cada série e diz em que episódio a casa parou; a Procura acha
+cada um no TMDB, três pedidos por vez, e o por e o tirar põem e tiram da lista. O arquivo nunca vai para o disco."""
 import csv
 import io
 import json
+import math
 import re
 import secrets
 import threading
@@ -16,6 +16,7 @@ from datetime import date, datetime, timezone
 
 from services import regras as R
 from integrations import tmdb as T
+import contextlib
 
 FONTES = {"netflix": "Netflix", "prime": "Prime Video", "disney": "Disney+", "hbo": "HBO Max", "globoplay": "Globoplay", "apple": "Apple TV", "outro": "Outro"}
 MAX_ARQUIVO = 30 * 1024 * 1024  # o que se manda, e cada planilha de dentro de um .zip
@@ -256,7 +257,7 @@ def _data(v, utc=False):
     """Uma data do arquivo: date, ou (a, b, ano) quando o dia e o mês podem estar trocados, ou None."""
     if isinstance(v, bool) or v is None:
         return None
-    s = str(int(v)) if isinstance(v, float) and v == v and abs(v) < 1e15 else str(v).strip()
+    s = str(int(v)) if isinstance(v, float) and not math.isnan(v) and abs(v) < 1e15 else str(v).strip()
     try:
         if re.match(r"^\d{10}$|^\d{12,13}$", s):  # os segundos ou os milissegundos desde 1970
             return datetime.fromtimestamp(int(s) / (1000 if len(s) > 10 else 1)).date()
@@ -675,10 +676,8 @@ class Procura:
             x = do_jeito(t, o)
             s = temporada_a_ler(x, det)
             if s:
-                try:
+                with contextlib.suppress(T.NaoAchou):
                     t["nomes"] = {so_letras(nome): n for n, nome in self.pedir(self.temporada, o["tmdb"], s)}
-                except T.NaoAchou:
-                    pass
             parou = onde_parou(x, det, t.get("nomes"))
         return {"parou": list(parou), "muda": o_que_muda(ja, t, parou, self.quem)}
 

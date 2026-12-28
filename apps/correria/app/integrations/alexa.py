@@ -19,6 +19,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import contextlib
 
 APP = "CorrerIA"                 # o nome do aparelho na conta da Amazon e o título do anúncio na Echo Show
 TIPO = "A2IVLV5VM2W81"           # o aplicativo da Alexa para iPhone: é como ele que o app entra na conta
@@ -265,10 +266,8 @@ class Alexa:
                 os.fsync(f.fileno())
             os.replace(tmp, self.arquivo)
         except OSError as e:
-            try:
+            with contextlib.suppress(OSError):
                 os.remove(tmp)
-            except OSError:
-                pass
             self.log("Alexa: não gravei a entrada:", type(e).__name__)
             if preciso:
                 raise ErroAlexa(NAO_GUARDOU) from None

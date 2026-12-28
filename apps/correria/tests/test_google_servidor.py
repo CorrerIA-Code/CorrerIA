@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 import zipfile
 from datetime import datetime
-from unittest import mock
+import unittest.mock as mock
 
 from tests import google_falso
 from tests.google_falso import CID, EMAIL, SEGREDO, NoServidor, casa_de_exemplo

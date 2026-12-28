@@ -213,6 +213,7 @@ class TelaCheia(DaTela):
         if self.fechado:
             return r.fulfill(status=502, body="502: Bad Gateway", content_type="text/plain")
         r.fulfill(body=self.PAINEL_FALSO, content_type="text/html")
+        return None
 
     def entrar(self, **kw):
         self.abrir_com(self.rota, **kw)

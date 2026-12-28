@@ -7,7 +7,7 @@ import re
 import stat
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import importar_servidor, Servidor
 

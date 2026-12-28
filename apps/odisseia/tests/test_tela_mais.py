@@ -7,7 +7,7 @@ import os
 import tempfile
 import unittest
 import zipfile
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio, test_tela as T
 from tests.apoio import S
@@ -1037,6 +1037,7 @@ class Mais(unittest.TestCase):
             return r.continue_()
         rota = q.url.split("/api/", 1)[1].split("?")[0]
         r.fulfill(status=400, json={"erro": f"Recusado: {rota} {corpo.get('acao') or ','.join(sorted(corpo))}."})
+        return None
 
     def test_gravacoes_que_falham(self):
         """Cada gravação que o servidor recusa diz o porquê e não muda nada: na janela da série (o próximo episódio, o
@@ -1449,6 +1450,7 @@ class Mais(unittest.TestCase):
             if len(falas) == 2:
                 return r.fulfill(status=500, json={"erro": "A fala caiu."})
             r.fulfill(json={"texto": ""})
+            return None
 
         def antes(p):
             p.add_init_script(self.SOM)
@@ -1568,6 +1570,7 @@ class Mais(unittest.TestCase):
             if r.request.method != "POST" or (r.request.post_data_json or {}).get("acao") != "adicionar_colecao":
                 return r.continue_()
             r.fulfill(json=dict(respostas.pop(0), rev=1))
+            return None
 
         def antes(p):
             self.com_estado(p, mudar)
@@ -1628,6 +1631,7 @@ class Mais(unittest.TestCase):
             if len(sims) == 1:
                 return r.fulfill(status=500, json={"erro": "O Sim não foi."})
             r.fulfill(json={"mensagens": [{"papel": "ia", "texto": "Feito."}], "pendente": None})
+            return None
         conversa = {"mensagens": [{"papel": "eu", "texto": "põe o Farol"}, {"papel": "ia", "texto": "Pôr «Farol Distante»?", "sim": True}], "pendente": {"f": 1}}
 
         def antes(p):
@@ -2017,6 +2021,7 @@ class Mais(unittest.TestCase):
             if len(ajustes) == 2:
                 return r.fulfill(status=500, json={"erro": "Não gravou a IA."})
             r.continue_()
+            return None
 
         def antes(p):
             p.route("**/api/ia*", lambda r: r.fulfill(json=ia))

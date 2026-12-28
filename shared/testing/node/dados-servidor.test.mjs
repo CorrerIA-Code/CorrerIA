@@ -4,18 +4,18 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import fs from "node:fs";
+import fs, { APP_NOME } from "./_source.mjs";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const nome = ["resolvia", "cronologia", "memoria"].find((a) => fs.existsSync(path.join(RAIZ, a, "rootfs", "app", "server.js")));
-const { Store } = await import(`../${nome}/rootfs/app/data/store.js`);
+const nome = APP_NOME;
+const { Store } = await import("../rootfs/app/data/store.js");
 // no app que já guarda no banco SQLite (data/tabelas.js), os dados estão nele; nos outros, no arquivo
-const { bancoDoApp = null } = fs.existsSync(path.join(RAIZ, nome, "rootfs", "app", "lib", "tabelas.js")) ? await import(`../${nome}/rootfs/app/data/tabelas.js`) : {};
-const { NAO_ABRIU } = await import(`../${nome}/rootfs/app/shared/dados-aviso.js`);
+const { bancoDoApp = null } = fs.existsSync(path.join(RAIZ, "rootfs", "app", "data", "tabelas.js")) ? await import("../rootfs/app/data/tabelas.js") : {};
+const { NAO_ABRIU } = await import("../rootfs/app/shared/dados-aviso.js");
 const ARQ = `${nome}.json`;
 const RUIM = '{"cortado": [1, 2';
 const base = fs.mkdtempSync(path.join(os.tmpdir(), `${nome}-ruim-`));
@@ -59,7 +59,7 @@ async function app(qual, versoes = {}) {
   for (const [v, texto] of Object.entries(versoes)) fs.writeFileSync(path.join(dados, "versoes", `${nome}-${v}.json`), texto);
   const port = await porta();
   await abrir(
-    `${nome}/rootfs/app/server.js`,
+    "rootfs/app/server.js",
     {
       [`${nome.toUpperCase()}_DEV`]: "1",
       PORT: String(port),

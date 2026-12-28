@@ -4,6 +4,7 @@ import json
 import urllib.request
 
 import settings
+import contextlib
 
 # ---------------------------------------------------------------- leitura por IA (ação ai_task.generate_data do HA)
 
@@ -34,10 +35,8 @@ def ha_request(method, path, body=None, timeout=20):
             return json.loads(raw) if raw else None
     except urllib.error.HTTPError as e:
         det = e.read().decode("utf-8", "replace")[:600]
-        try:
+        with contextlib.suppress(ValueError, AttributeError):
             det = json.loads(det).get("message", det)
-        except (ValueError, AttributeError):
-            pass
         raise ErroHA(f"O Home Assistant recusou o pedido: {det}") from None
     except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException) as e:  # HTTPException: veio cortada no meio
         demorou = isinstance(e, TimeoutError) or "timed out" in str(e)

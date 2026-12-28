@@ -1,14 +1,16 @@
 # A régua da família (tests/regua.py) no ResolvIA: cada tela com nomes de 60 letras, em 320, 390 e 1280 px, nos dois temas.
-import datetime, json, os, shutil, subprocess, sys, time, urllib.request
+import datetime, os, shutil, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from regua import Regua
 SP, REPO, TZ = os.environ["E2E_TMP"], os.environ["E2E_RESOLVIA"], "America/Sao_Paulo"
 HA_PORT, APP_PORT = os.environ.get("E2E_HA_PORT", "8123"), os.environ.get("E2E_APP_PORT", "8099")
 DATA, SHARE = f"{SP}/rvg-data", f"{SP}/rvg-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, FAKE_HA_EXTRA="1", TZ=TZ), stdout=open(f"{SP}/rvg_fake.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvg_fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, FAKE_HA_EXTRA="1", TZ=TZ), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"http://127.0.0.1:{HA_PORT}/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, MEDIA_DIR=f"{SP}/rvg-media", PORT=APP_PORT), stdout=open(f"{SP}/rvg_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvg_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"http://127.0.0.1:{HA_PORT}/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, MEDIA_DIR=f"{SP}/rvg-media", PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.0)
 dia = lambda n: (datetime.date.today() + datetime.timedelta(days=n)).isoformat()
 por = lambda item, **k: {"type": "call_service", "domain": "todo", "service": "add_item", "service_data": {"item": item, **k}, "target": {"entity_id": "todo.casa"}}

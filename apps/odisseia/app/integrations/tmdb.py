@@ -1,8 +1,6 @@
-"""O TMDB (themoviedb.org): a busca e os detalhes dos filmes e das séries, em português, com onde assistir no Brasil
-(dados da JustWatch, que o TMDB repassa e que pedem o crédito) e as capas. Só biblioteca padrão.
-
-A chave é de cada casa (a conta grátis do TMDB, uso pessoal): a chave da API (v3, 32 letras) vai no endereço; o token de
-leitura (v4, começa com eyJ) vai no cabeçalho. Nada aqui grava: o server.py guarda o que vier."""
+"""O TMDB (themoviedb.org): a busca e os detalhes dos filmes e das séries, em português, com onde assistir no Brasil (dados da JustWatch,
+que o TMDB repassa e que pedem o crédito) e as capas. A chave é de cada casa: a da API (v3, 32 letras) vai no endereço; o token de
+leitura (v4, começa com eyJ) vai no cabeçalho. Nada aqui grava."""
 import http.client
 import json
 import re
@@ -197,7 +195,7 @@ class TMDB:
         rota = f"/movie/{n}" if tipo == "filme" else f"/tv/{n}"
         x = self._pedir(rota, {"language": IDIOMA, "append_to_response": "watch/providers,videos," + ("release_dates" if tipo == "filme" else "content_ratings"),
                                "include_video_language": "pt,en,null"})
-        if x.get("id") != n:  # A resposta vazia (ou a de outro título) apagava onde assistir e o próximo episódio
+        if x.get("id") != n:  # recusa a resposta vazia (ou a de outro título): ela apagaria onde assistir e o próximo episódio
             raise ErroTMDB(TORTA)
         return detalhes(x, tipo)
 

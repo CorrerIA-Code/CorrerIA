@@ -116,7 +116,7 @@ class Pagina(Rotas):
 
 class Estado(Rotas):
     def test_estado_com_o_usuario_do_ingress(self):
-        st, d = self.pede("GET", "/api/estado", cab={"X-Remote-User-Display-Name": "Davi"})
+        _st, d = self.pede("GET", "/api/estado", cab={"X-Remote-User-Display-Name": "Davi"})
         self.assertEqual(d["usuario"], "Davi")
         self.assertEqual(set(d), {"config", "ofertas", "comparacoes", "usuario", "busca", "sync", "uso_ia", "clubes", "buscas", "similares", "parecidos", "procurados", "precos_dia", "correria", "atalho", "carrinho", "amados", "dados", "sem_banco", "sem_resposta", "farmacia_popular", "reclame_aqui", "pela_api", "baixas"})
         self.assertEqual(d["dados"], {}, "nada a contar do arquivo dos dados")
@@ -165,7 +165,7 @@ class Estado(Rotas):
 
     def test_produto_por_codigo_na_loja(self):
         self.lojas.catalogo["giassi"] = [prod("Leite Integral Tirol 1L", 4.89, ean="7891000100103")]
-        st, d = self.pede("GET", "/api/produto-por-codigo?ean=7891000100103")
+        _st, d = self.pede("GET", "/api/produto-por-codigo?ean=7891000100103")
         self.assertEqual((d["ok"], d["fonte"], d["preco"]), (True, "Giassi", 4.89))
 
 
@@ -175,7 +175,7 @@ class Config(Rotas):
         rev = S.ler_config()["rev"]
         S.DIARIO.append({"tipo": "novo", "produto": "Pão francês", "rev": rev + 1})
         S.gravar_config(S.ler_config())  # o HA gravou depois
-        st, d = self.pede("PUT", "/api/config", {"rev": rev, "cep": CEP, "lista": [{"produto": "Leite integral"}]})
+        _st, d = self.pede("PUT", "/api/config", {"rev": rev, "cep": CEP, "lista": [{"produto": "Leite integral"}]})
         self.assertTrue(d["mesclado"])
         self.assertEqual([i["produto"] for i in d["config"]["lista"]], ["Leite integral", "Pão francês"])
         self.assertEqual(d["config"]["rev"], rev + 2)
@@ -183,7 +183,7 @@ class Config(Rotas):
     def test_revisao_em_dia_nao_mistura(self):
         rev = self.S.ler_config()["rev"]
         self.S.DIARIO.append({"tipo": "novo", "produto": "Pão francês", "rev": rev})
-        st, d = self.pede("PUT", "/api/config", {"rev": rev, "cep": CEP, "lista": []})
+        _st, d = self.pede("PUT", "/api/config", {"rev": rev, "cep": CEP, "lista": []})
         self.assertEqual((d["mesclado"], d["config"]["lista"]), (False, []))
 
     def test_revisao_velha_que_o_diario_nao_cobre_da_409(self):
@@ -219,7 +219,7 @@ class Config(Rotas):
         rev = S.ler_config()["rev"]
         self.assertEqual(self.pede("PUT", "/api/config", {"rev": rev, "cep": CEP, "lista": []}, cab=pc)[0], 200)
         S.DIARIO.clear()
-        S._REV_PAGINA.clear()
+        S.REV_PAGINA.clear()
         self.assertEqual(self.pede("PUT", "/api/config", {"rev": rev, "cep": CEP, "lista": [{"produto": "Café"}]}, cab=pc)[0], 409)
         self.assertEqual(self.pede("PUT", "/api/config", {"rev": "abc", "cep": CEP}), (400, {"erro": "Revisão inválida."}))
         self.assertEqual(self.pede("PUT", "/api/config", {"rev": [1], "cep": CEP})[0], 400)
@@ -260,17 +260,17 @@ class Config(Rotas):
         S.DIARIO_MAX = 3
         S._no_diario([{"tipo": "novo", "produto": "A"}], 10)
         S._no_diario([{"tipo": "novo", "produto": "B"}, {"tipo": "novo", "produto": "C"}], 11)
-        self.assertEqual(S._DIARIO_CORTE["rev"], 0)
+        self.assertEqual(S.DIARIO_CORTE["rev"], 0)
         S._no_diario([{"tipo": "novo", "produto": "D"}, {"tipo": "novo", "produto": "E"}], 12)
         self.assertEqual([d["produto"] for d in S.DIARIO], ["C", "D", "E"])
-        self.assertEqual(S._DIARIO_CORTE["rev"], 11, "a 11 perdeu o B")
+        self.assertEqual(S.DIARIO_CORTE["rev"], 11, "a 11 perdeu o B")
         self.assertTrue(S._sem_juntar(10, 12, ""), "a 11 não está inteira no diário")
         self.assertFalse(S._sem_juntar(11, 12, ""))
-        S._REV_PAGINA.clear()
+        S.REV_PAGINA.clear()
         for r in range(20, 25):
             S._da_pagina(r, "pc-ana")
         S._da_pagina(26, "")
-        self.assertEqual(S._REV_PAGINA, {22: "pc-ana", 23: "pc-ana", 24: "pc-ana"}, "ficam as últimas; sem o X-Pagina, nada")
+        self.assertEqual(S.REV_PAGINA, {22: "pc-ana", 23: "pc-ana", 24: "pc-ana"}, "ficam as últimas; sem o X-Pagina, nada")
 
     def test_guarda_versao_e_falha_da_versao_nao_impede(self):
         S = self.S
@@ -305,7 +305,7 @@ class Config(Rotas):
             self.S.BUSCA["rodando"] = False
 
     def test_ligar_sensores_publica_no_ha(self):
-        st, d = self.pede("PUT", "/api/config", {"rev": 99, "cep": CEP, "sensores": True})
+        _st, _d = self.pede("PUT", "/api/config", {"rev": 99, "cep": CEP, "sensores": True})
         self.espera(lambda: "sensor.economia_ia_hoje" in self.ha.estados, msg="o sensor não apareceu")
         # Com o Usar IA desligado, o sensor da IA sai e os da lista ficam
         self.pede("PUT", "/api/config", {"rev": 99, "cep": CEP, "sensores": True, "usar_ia": False})
@@ -384,7 +384,7 @@ class Config(Rotas):
 class Integracoes(Rotas):
     def test_shopee_guarda_mantem_e_apaga(self):
         S = self.S
-        st, d = self.pede("PUT", "/api/integracoes", {"shopee": {"app_id": " 183 0000 0001 ", "secret": "s1"}})
+        _st, d = self.pede("PUT", "/api/integracoes", {"shopee": {"app_id": " 183 0000 0001 ", "secret": "s1"}})
         self.assertEqual(d["shopee"], {"app_id": "18300000001", "tem_senha": True})
         self.pede("PUT", "/api/integracoes", {"shopee": {"app_id": "18300000001", "secret": ""}})
         self.assertEqual(S.segredos()["shopee"]["secret"], "s1", "senha em branco mantém a guardada")
@@ -402,7 +402,7 @@ class Integracoes(Rotas):
         self.assertEqual(S.segredos()["aliexpress"], {"app_key": "512345", "secret": "segredo"})
         self.pede("PUT", "/api/integracoes", {"aliexpress": {"app_key": "512345", "secret": ""}})
         self.assertEqual(S.segredos()["aliexpress"]["secret"], "segredo", "App Secret em branco mantém o guardado")
-        st, d = self.pede("GET", "/api/integracoes")
+        _st, d = self.pede("GET", "/api/integracoes")
         self.assertEqual(d["aliexpress"], {"app_key": "512345", "tem_senha": True})
         self.assertNotIn("segredo", json.dumps(d))
         self.pede("PUT", "/api/integracoes", {"aliexpress": {"app_key": "999", "secret": ""}})
@@ -414,7 +414,7 @@ class Integracoes(Rotas):
     def test_serpapi_guarda_mantem_e_apaga(self):
         S = self.S
         self.assertEqual(self.pede("PUT", "/api/integracoes", {"serpapi": {"key": " "}}), (400, {"erro": "Falta a chave do SerpApi."}))
-        st, d = self.pede("PUT", "/api/integracoes", {"serpapi": {"key": " chave 123 "}})
+        _st, d = self.pede("PUT", "/api/integracoes", {"serpapi": {"key": " chave 123 "}})
         self.assertEqual(S.segredos()["serpapi"], {"key": "chave123", "amazon": True, "shopping": True, "ml": True})
         self.assertNotIn("chave123", json.dumps(d), "a chave nunca volta para a página")
         self.pede("PUT", "/api/integracoes", {"serpapi": {"amazon": False}})
@@ -443,7 +443,7 @@ class Integracoes(Rotas):
         self.assertEqual(S.segredos()["google"], {"key": "AIza123"})
         self.assertEqual(S.segredos()["instagram"], {"token": "EAAG1"})
         self.assertIsNone(S.ler_json(S.LOJAS_MAPA), "trocar a chave do Google lê o mapa de novo")
-        st, d = self.pede("GET", "/api/integracoes")
+        _st, d = self.pede("GET", "/api/integracoes")
         self.assertEqual((d["google"], d["brave"], d["instagram"]), ({"tem_chave": True, "sair": {"usadas": 0, "limite": 4500, "restam": 4500}}, {"tem_chave": True}, {"tem_chave": True, "usuario": None}))
         self.assertNotIn("AIza123", json.dumps(d))
         self.pede("PUT", "/api/integracoes", {"google": None, "brave": None, "instagram": None})
@@ -458,7 +458,7 @@ class Integracoes(Rotas):
         seg = S.segredos()
         seg["ml"].update(access_token="tok", refresh_token="r", expira=9e9)
         S.grava_segredos(seg)
-        st, d = self.pede("PUT", "/api/integracoes", {"ml": {"app_id": "123456", "secret": "", "url_retorno": "https://www.google.com"}})
+        _st, d = self.pede("PUT", "/api/integracoes", {"ml": {"app_id": "123456", "secret": "", "url_retorno": "https://www.google.com"}})
         self.assertTrue(d["ml"]["conectado"], "sem mudar nada, continua autorizado")
         self.assertNotIn("tok", json.dumps(self.pede("GET", "/api/integracoes")[1]["ml"]))
         self.pede("PUT", "/api/integracoes", {"ml": None})
@@ -554,7 +554,7 @@ class Leituras(Rotas):
     def test_ler_encarte(self):
         self.ha.responde_ia(("Ler os encartes", "Solaris"), {"ofertas": [{"produto": "Café Pilão 500 g", "preco": 15.9}]})
         self.assertEqual(self.pede("POST", "/api/ler-encarte", {"imagens": [PNG]})[0], 400)
-        st, d = self.pede("POST", "/api/ler-encarte", {"imagens": [PNG], "loja": "Solaris", "categoria": "farmacias"})
+        _st, d = self.pede("POST", "/api/ler-encarte", {"imagens": [PNG], "loja": "Solaris", "categoria": "farmacias"})
         r = self.espera_leitura(d["id"])
         self.assertEqual((r["status"], r["ofertas"]), ("pronto", 1))
         cat = next(c for c in self.S.ler_json(self.S.OFERTAS)["categorias"] if c["id"] == "farmacias")
@@ -571,7 +571,7 @@ class Dados(Rotas):
         S = self.S
         st, d = self.pede("POST", "/api/versoes/guardar", {"motivo": "limpar"})
         self.assertTrue(d["nome"].endswith("-limpar.json"))
-        st, d = self.pede("POST", "/api/versoes/guardar", {"motivo": "inventado"})
+        _st, d = self.pede("POST", "/api/versoes/guardar", {"motivo": "inventado"})
         self.assertTrue(d["nome"].endswith("-auto.json"), "motivo desconhecido vira automática")
         self.assertEqual(len(self.pede("GET", "/api/versoes")[1]["versoes"]), 2)
         S.guardar_versao = lambda *a, **k: (_ for _ in ()).throw(OSError("sem espaço"))
@@ -593,7 +593,7 @@ class Dados(Rotas):
     def test_restaurar(self):
         nome = self.pede("POST", "/api/versoes/guardar", {"motivo": "importar"})[1]["nome"]
         self.config(lista=[])
-        st, d = self.pede("POST", "/api/versoes/restaurar", {"nome": nome})
+        _st, d = self.pede("POST", "/api/versoes/restaurar", {"nome": nome})
         self.assertEqual([i["produto"] for i in d["config"]["lista"]], ["Leite integral", "Café Pilão 500 g"])
         self.assertEqual(self.pede("POST", "/api/versoes/restaurar", {"nome": "config-20200101-000000-x.json"}), (400, {"erro": "Versão não encontrada."}))
 
@@ -607,7 +607,7 @@ class Dados(Rotas):
         self.assertIn('filename="economia-minha-lista-', self.cab["Content-Disposition"])
         st, x = self.pede("GET", "/api/exportar/lista.xlsx")
         self.assertIn("Leite integral", zipfile.ZipFile(io.BytesIO(x)).read("xl/worksheets/sheet1.xml").decode())
-        st, o = self.pede("GET", "/api/exportar/ofertas.json")
+        _st, o = self.pede("GET", "/api/exportar/ofertas.json")
         self.assertEqual(o["gerado_em"], "2026-11-01T10:00:00")
 
 
@@ -647,7 +647,7 @@ class DadosEstragados(Rotas):
             f.write('{"lista": [')  # a mais nova também não abre: passa para a seguinte
         rev = S.ler_config()["rev"]
         cortado = self.corta()
-        st, e = self.pede("GET", "/api/estado")
+        _st, e = self.pede("GET", "/api/estado")
         self.assertEqual(self.produtos(e["config"]), ["Leite integral", "Café Pilão 500 g"])
         quando = S.datetime.strptime(boa[7:22], "%Y%m%d-%H%M%S").isoformat()
         self.assertEqual(e["dados"], {"voltou": quando})

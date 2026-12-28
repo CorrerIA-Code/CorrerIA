@@ -19,12 +19,10 @@ import state
 from assistant import schema
 from shared import ligacao
 
-# ---------- Compras no EconomIA: o InventarIA mostra, na ficha de um consumível, as compras dele daqui ---------- Só com Mais ›
-# Configurações › Opções › Reposição ligada para quem pede: o arquivo share/economia/integracao.json leva o endereço e uma chave própria
-# (nenhum dado da casa), e a rota /api/integracao/compras responde pelo nome do consumível: se está na lista, as datas de compra e a
-# Reposição dele. Também o CronologIA, para o remédio que está acabando ir para a lista. Quem pede vem no X-App, e cada um só vale com a
-# chave dele ligada; o `compras_de` do arquivo diz quem pode. E o MemorIA, para os ingredientes de uma folha irem para a lista. Cada um: a
-# chave do `repor` e onde ela fica nas Opções.
+# As compras do EconomIA para os outros apps: o InventarIA (os consumíveis), o CronologIA (o remédio que está acabando) e o MemorIA (os
+# ingredientes de uma folha). O share/economia/integracao.json leva o endereço, uma chave própria e o `compras_de`, com quem pode pedir; a
+# rota /api/integracao/compras responde pelo nome: se está na lista, as datas de compra e a Reposição dele. Quem pede vem no X-App, e cada
+# um só vale com a chave dele ligada em Opções › Reposição (aqui, a chave do `repor` e onde ela fica nas Opções).
 COMPRAS_APPS = {"InventarIA": ("inventario", "Reposição › Consumíveis do InventarIA"), "CronologIA": ("cronologia", "Reposição › Remédios do CronologIA"),
                 "MemorIA": ("memoria", "Lista de compras › Receitas do MemorIA")}
 INTEGRACAO_VISTO = {"de": None, "sair": False}  # quem o último integracao.json gravado deixa pedir
@@ -46,8 +44,7 @@ def integracao_chave():
 
 
 def integracao_conferir(cfg):
-    """Depois de gravar a configuração: o integracao.json de novo só se mudou quem pode pedir. Ligada pela tela, a Reposição só gravava o arquivo
-    quando o app reiniciava."""
+    """Depois de gravar a configuração: o integracao.json de novo, só se mudou quem pode pedir."""
     if (compras_ligadas(cfg), google_routes.sair_ligado(cfg)) != (INTEGRACAO_VISTO["de"], INTEGRACAO_VISTO["sair"]):
         publicar_integracao(cfg)
 
@@ -105,9 +102,9 @@ def _chave_parecida(nome):
 
 
 def nome_parecido(nome, nomes):
-    """Qual dos `nomes` é o item de `nome` (o do app que pede): o igual (o mesmo `norm`) ou, sem ele, o
-    parecido: o mesmo tipo (a primeira palavra) e as palavras de um dentro das do outro ("Creme de Mãos" acha "Creme de mãos
-    50 g" e "Creme de mãos Nivea"; não acha "Creme de leite"). Entre vários, o de nome mais perto; None se nenhum."""
+    """Qual dos `nomes` é o item de `nome` (o do app que pede): o igual (o mesmo `norm`) ou, sem ele, o parecido: o mesmo tipo (a primeira
+    palavra) e as palavras de um dentro das do outro ("Creme de Mãos" acha "Creme de mãos 50 g"; não acha "Creme de leite"). Entre
+    vários, o de nome mais perto; None se nenhum."""
     k = text.norm(nome)
     for n in nomes:
         if text.norm(n) == k:
@@ -150,13 +147,14 @@ def _inv_dono(nome, de_la):
 
 
 def _compras_do_nome(nome, de_la, app=""):
-    """Quem acha, entre os nomes daqui, o que é este (o igual ou o parecido). Também pelos outros nomes do consumível no
-    InventarIA; e o nome igual ao de outro consumível de lá é esse outro, não um parecido: o Shampoo Aurora na lista não é o Shampoo
-    Aurora Kids, que o InventarIA dava como na lista e o Tirar daqui tirava. `de_la`: os _inv_nomes; o achador recebe {nome: norm}.
-    App, quem pergunta. O InventarIA diz o nome certo de um consumível dele; na compra daqui (""), vale o que o produto é, o
-    parecido também (o consumivel_de); e o CronologIA pergunta por um remédio, que pode ser um consumível: a Dipirona é a Dipirona 500 mg. O MemorIA também, por um ingrediente: o leite é o Leite integral 1 L.
-    O que só se parece com o consumível não leva os parecidos dele: o Sabonete Dove comprado (consumível: Sabonete) recomeçava
-    a Reposição do Sabonete líquido."""
+    """Quem acha, entre os nomes daqui, o que é este (o igual ou o parecido, também pelos outros nomes do consumível no InventarIA). O nome
+    igual ao de outro consumível de lá é esse outro, não um parecido: o Shampoo Aurora na lista não é o Shampoo Aurora Kids. O que só se
+    parece com o consumível não leva os parecidos dele: o Sabonete Dove comprado (consumível: Sabonete) não recomeça a Reposição do
+    Sabonete líquido.
+
+    `de_la`: os _inv_nomes; o achador recebe {nome: norm}. app: quem pergunta. O InventarIA diz o nome certo de um consumível dele; na
+    compra daqui (""), vale o que o produto é, o parecido também (o consumivel_de); o CronologIA e o MemorIA perguntam por um remédio ou
+    um ingrediente, que pode ser um consumível: a Dipirona é a Dipirona 500 mg, o leite é o Leite integral 1 L."""
     k, de_la = text.norm(nome), {} if app in ("CronologIA", "MemorIA") else de_la
     certo = _inv_dono(nome, de_la)
     dono = certo or (nome_parecido(nome, de_la) if not app else None)
@@ -199,11 +197,9 @@ def _compras_achar(nome, cfg, app=""):
 
 
 def compras_de(nome, cfg=None, app="InventarIA"):
-    """O que o EconomIA sabe de um consumível do InventarIA ou de um remédio do CronologIA, pelo nome (o igual ou o
-     parecido; `item` diz qual achou): se está na lista, as datas de compra (da lista ou do histórico; as 5 últimas, a mais nova
-     primeiro) e a Reposição dele. Com as listas prontas ligadas e mais de uma, `listas` leva os nomes, para o Pôr na lista perguntar.
-     O que já foi comprado nesta rodada das listas dele não está mais na lista: antes, o InventarIA dizia «na lista» e tirava
-     o consumível acabado do número do Agora."""
+    """O que o EconomIA sabe de um consumível ou de um remédio, pelo nome (o igual ou o parecido; `item` diz qual achou): se está na lista,
+    as 5 últimas datas de compra, a mais nova primeiro, e a Reposição dele. Com mais de uma lista pronta, `listas` leva os nomes, para o
+    Pôr na lista perguntar. O que já foi comprado nesta rodada das listas dele não está mais na lista."""
     cfg = config.ler_config() if cfg is None else cfg
     na, h, r = _compras_achar(nome, cfg, app)
     de = na if isinstance(na, dict) else (h if na is None else None)
@@ -262,11 +258,10 @@ def _volta_pra_lista(nome, cfg):
 
 
 def compras_varios(acao, nomes, app):
-    """Os ingredientes de uma folha do MemorIA, de uma vez. saber_varios só lê: de cada nome, o item daqui
-    que é ele (o igual ou o parecido), se está na lista para comprar e a última compra. lista_varios põe com o nome que veio: a pessoa
-    escolheu na tela, e o parecido é outro produto (o Alho não é o Alho poró); `postos` são os que entraram agora, e
-    `novos`, os que o Desfazer pode tirar.
-    tirar_varios tira só o item de nome igual, e o que já esteve na lista volta a ser histórico."""
+    """Os ingredientes de uma folha do MemorIA, de uma vez. saber_varios só lê: de cada nome, o item daqui que é ele, se está na lista para
+    comprar e a última compra. lista_varios põe com o nome que veio, porque a pessoa escolheu na tela, e o parecido é outro produto (o
+    Alho não é o Alho poró); `postos` são os que entraram agora, e `novos`, os que o Desfazer pode tirar. tirar_varios tira só o item de
+    nome igual, e o que já esteve na lista volta a ser histórico."""
     vistos, pedidos = set(), []
     for x in (nomes if isinstance(nomes, list) else [])[:100]:
         n = " ".join(str(x).split())[:120]
@@ -283,7 +278,7 @@ def compras_varios(acao, nomes, app):
         return {"versao": settings.VERSAO, "itens": itens}
     por, feitos, novos, mudancas = acao == "lista_varios", [], [], []
     of = data_files.ler_json(settings.OFERTAS, {}) or {}
-    with state._cfg_trava:
+    with state.cfg_trava:
         cfg = config.ler_config()
         for n in pedidos:
             na = next((config.nome_item(i) for i in cfg.get("lista") or [] if text.norm(config.nome_item(i)) == text.norm(n)), None)
@@ -310,9 +305,9 @@ def compras_varios(acao, nomes, app):
 
 
 def compras_fazer(dado, app="InventarIA"):
-    """O Pôr na lista, o Tirar da lista, o Repor e o Tirar da Reposição da ficha do consumível e do remédio: as mesmas regras
-    das ferramentas (`_ferr_por`, `_ferr_tirar`, `_ferr_repor`, `_ferr_tirar_rep`), com a revisão nova e o diário, para a
-    página aberta juntar ao gravar. app: quem pediu (COMPRAS_APPS), no aviso da página, no registro e na origem da Reposição."""
+    """O Pôr na lista, o Tirar da lista, o Repor e o Tirar da Reposição da ficha do consumível e do remédio: as mesmas regras das
+    ferramentas, com a revisão nova e o diário, para a página aberta juntar ao gravar. app: quem pediu (COMPRAS_APPS), no aviso da
+    página, no registro e na origem da Reposição."""
     acao = str(dado.get("acao") or "")
     if acao == "na_lista":  # só lê
         return compras_na_lista(dado.get("nomes"))
@@ -327,7 +322,7 @@ def compras_fazer(dado, app="InventarIA"):
     if acao == "repor" and not cada:
         raise schema.ErroFerramenta("Para repor, mande dias (a duração do consumível), de 1 a 3650.")
     of = data_files.ler_json(settings.OFERTAS, {}) or {}
-    with state._cfg_trava:
+    with state.cfg_trava:
         cfg = config.ler_config()
         # O item parecido que já existe é o mesmo (não entra outro com o nome do app que pede)
         na, h, r = _compras_achar(nome, cfg, app)
@@ -357,7 +352,7 @@ def compras_fazer(dado, app="InventarIA"):
                 for x in cfg.get("reposicao") or []:
                     if isinstance(x, dict) and text.norm(x.get("nome")) == text.norm(alvo):
                         x["origem"] = COMPRAS_APPS[app][0]
-                        mudanca["item"] = dict(x)  # Também no diário (a página aberta que gravava depois perdia a origem)
+                        mudanca["item"] = dict(x)  # também no diário: senão, a página aberta que gravasse depois perderia a origem
             try:
                 versions.guardar_versao("auto")
             except OSError as e:

@@ -5,7 +5,7 @@ import asyncio
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, App, abrir_mais, categoria, check, espera, pagina, resumo, shot
+from base_e2e import CEP, App, categoria, check, espera, pagina, resumo, shot
 
 PAPEL, CAFE, LOJA = "Papel higiênico folha dupla neutro 30 metros leve 12 pague 11", "Café torrado em grãos", "Supermercado Boa Compra do Bairro Novo"
 OFERTAS = {"versao": 2, "gerado_em": "2026-11-01T10:00:00-03:00",

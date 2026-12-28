@@ -1,6 +1,7 @@
 # CronologIA: Etiqueta de encostar on a routine and a medicine (Ler agora, Cancelar, Tirar with Desfazer, the touch that marks) and Levar para o
 # médico (who, how far back, the prescriptions, the PDF). Invented data.
-import os, sys, asyncio, datetime, json, urllib.request, urllib.parse
+import os, sys, asyncio, datetime, urllib.request, urllib.parse
+from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
 from playwright.async_api import async_playwright
@@ -117,7 +118,7 @@ async def main():
             await sheet.locator("a.btn.primary").click()
         arq = await d.value
         await arq.save_as(f"{SP}/shots/cret8-folha.pdf")
-        corpo = open(f"{SP}/shots/cret8-folha.pdf", "rb").read()
+        corpo = Path(f"{SP}/shots/cret8-folha.pdf").read_bytes()
         check(arq.suggested_filename == f"remedios-davi-{D(0)}.pdf" and corpo.startswith(b"%PDF-") and b"Xarope de guaco" in corpo, f"the PDF ({arq.suggested_filename})")
         for w in (320, 1280):
             await A.set_viewport_size({"width": w, "height": 844}); await A.wait_for_timeout(400)

@@ -9,8 +9,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const APP = ["resolvia", "cronologia", "memoria"].find((a) => fs.existsSync(path.join(RAIZ, a, "rootfs", "app", "lib", "correria.js")));
-const { Correria, lembrarTela, telaGuardada, TELA_RE, ROTA } = await import(pathToFileURL(path.join(RAIZ, APP, "rootfs", "app", "lib", "correria.js")).href);
+const { Correria, lembrarTela, telaGuardada, TELA_RE, ROTA } = await import(pathToFileURL(path.join(RAIZ, "rootfs", "app", "shared", "correria.js")).href);
 
 // as pastas temporárias saem no fim, também quando um teste falha (nada fica na pasta Temp)
 const pastas = [];

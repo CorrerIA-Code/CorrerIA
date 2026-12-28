@@ -6,7 +6,7 @@ import threading
 import unittest
 import urllib.error
 from datetime import datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import AppFalso, pasta_temp
 from tests.test_rondas import Base, S

@@ -2,7 +2,7 @@
 // para eles. A Ana administra; o Beto e o tablet da sala, não. As regras: tests/acesso.test.mjs.
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "../_source.mjs";
 import path from "node:path";
 import { Stack, waitFor } from "./_harness.mjs";
 import { marca } from "../../rootfs/app/shared/acesso.js";

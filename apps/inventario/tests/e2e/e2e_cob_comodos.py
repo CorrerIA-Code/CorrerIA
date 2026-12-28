@@ -9,7 +9,7 @@ async def body(r, p):
     r.start(search=False)
     r.app.request("PUT", "api/settings", {"consumiveis": True})
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "pc", "dark", sem_csp=True)
+    _ctx, pg = await r.page(b, "pc", "dark", sem_csp=True)
     await r.por_dentro(pg, "#/", "#view")
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
 
@@ -191,8 +191,8 @@ async def body(r, p):
         // criar backup com erro; baixar pela prévia
         const bt = document.createElement('button'); F('POST', '^api/backups$', { __erro: 'Disco cheio' }); await T.createBackup(bt); res.push(ultimo(), bt.disabled);
         window.INV_EXPORT = (k) => 'Na prévia: ' + k; T.download('csv'); res.push(ultimo()); delete window.INV_EXPORT;
-        Flimpa(); return res"""), ["Sem a pastaTentar de novo", "O app não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
-         "reinicie o InventarIA em Configurações › Aplicativos do Home Assistant.", "Nenhum backup. Toque em Criar backup.",
+        Flimpa(); return res"""), ["Sem a pastaTentar de novo", ("O app não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
+         "reinicie o InventarIA em Configurações › Aplicativos do Home Assistant."), "Nenhum backup. Toque em Criar backup.",
          "Backup estragado", "Backup restaurado", True, "Sem versõesTentar de novo", "Nenhuma versão anterior. A primeira aparece depois que você mudar alguma coisa.", True, True,
          "Versão estragada", "Versão restaurada", True, "Disco cheio", False, "Na prévia: csv"], "backups e versões: o erro, sem a pasta share, nenhum, restaurar com erro e certo, criar com erro")
 

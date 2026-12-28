@@ -9,7 +9,7 @@ import time
 import unittest
 from pathlib import Path
 from http.server import ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import importar_servidor, AppFalso, apagar_pasta, estragar, remover, ruins
 from tests.test_servidor import pedir
@@ -52,7 +52,7 @@ class Base(unittest.TestCase):
         for arq in (S.RONDAS_ARQ,):
             remover(arq)  # o servidor de um teste anterior ainda pode tê-lo aberto (WinError 32)
         S.ESTADO["rondas_atrasadas"] = None
-        rondas._COMODOS = []
+        rondas.COMODOS = []
         S.gravar_config({"rondas_on": True, "quadros_on": True})  # As Rondas começam desligadas; aqui, ligadas (e os Quadros)
         self.addCleanup(S.RONDAS_ATIVAS.clear)
         self.addCleanup(lambda: S._tirar_dado(S.RONDAS_ARQ))
@@ -627,7 +627,7 @@ class TestArquivoNaRonda(Base):
         rd = next(iter(S.RONDAS_ATIVAS.values()))
         de_verdade = S.rondas.etapa_de
         with mock.patch.object(S.rondas, "etapa_de", side_effect=lambda rid, eid: dict(de_verdade(rid, eid), app="gerencia", nome_app="GerencIA")):
-            st, r = self.j("/api/conversa", {"texto": "", "anexo": self.FOTO})
+            _st, r = self.j("/api/conversa", {"texto": "", "anexo": self.FOTO})
         self.assertEqual(r["mensagens"][-1]["texto"], "Não encontrei gastos nem recebimentos na foto.")
         self.assertEqual(len(g.feitos), 1)
         self.assertTrue(rd)
@@ -638,14 +638,14 @@ class TestArquivoNaRonda(Base):
         self.addCleanup(S.FOTOS.clear)
         with mock.patch.object(S, "responder_ia", return_value=("Cadastrado o Sapólio.", ["InventarIA"], False)) as ia:
             self.j("/api/conversa", {"texto": "cadastra sapólio nos consumíveis"})
-            st, r = self.j("/api/conversa", {"texto": "Esse aqui também, coloca 6 meses", "anexo": self.FOTO})
+            self.j("/api/conversa", {"texto": "Esse aqui também, coloca 6 meses", "anexo": self.FOTO})
         self.assertEqual(ia.call_count, 2, "a legenda não fala de quem leria: vai para a IA com as ferramentas")
         self.assertEqual(g.feitos, [])
         # O caso do dono, numa conversa nova: a legenda fala dos consumíveis; nunca vai para quem lê contas
         S._gravar_tela("_", [])
         for legenda in ("Adiciona esse nós consumíveis da lavanderia, 30 dias", "guarda isso aí pra mim"):
             with mock.patch.object(S, "responder_ia", return_value=("Vou cadastrar.", ["InventarIA"], True)) as ia:
-                st, r = self.j("/api/conversa/nova", {})
+                self.j("/api/conversa/nova", {})
                 st, r = self.j("/api/conversa", {"texto": legenda, "anexo": self.FOTO})
             self.assertEqual((ia.call_count, r["mensagens"][-1]["app"], g.feitos), (1, "InventarIA", []), legenda)
         # a foto sem legenda nenhuma, numa conversa nova, continua indo para quem lê
@@ -712,7 +712,7 @@ class TestRondas(Base):
         r = self.j("/api/rondas")[1]
         self.assertEqual((casa(r)["onde"], casa(r)["livre"], r["sem_resposta"]), (["Sala", "Cozinha"], False, ["InventarIA"]))
         self.assertNotIn("Itens", {e["grupo"] for e in casa(r)["etapas"]}, "as perguntas dele ficam de fora")
-        rondas._COMODOS = []
+        rondas.COMODOS = []
         S.anotar_ronda("casa", "Quarto", {"nome": "Ana"}, 3)
         S.anotar_ronda("casa", "Varanda", {"nome": "Ana"}, 3)
         S.anotar_ronda("compras", "", {"nome": "Ana"}, 2)
@@ -738,7 +738,7 @@ class TestRondas(Base):
         r = S.RONDAS_ATIVAS[k]
         self.assertEqual((r["id"], r["onde"], r["i"]), ("casa", "Cozinha", 0))
         self.assertIsNone(S.ronda_whatsapp(de, ana, "sim, a de lavar a louça"), "a resposta da etapa vai para a IA")
-        n = len(r["etapas"])
+        len(r["etapas"])
         t, b = S.ronda_whatsapp(de, ana, "Próxima")
         self.assertEqual(S.RONDAS_ATIVAS[k]["i"], 1)
         self.assertIn("(2 de ", t.splitlines()[0])
@@ -1587,7 +1587,7 @@ class TestResumo(TestAvisoNoCelular):
             with self.assertRaisesRegex(ValueError, erro):
                 S.salvar_config(corpo)
         S.salvar_config({"resumo": True, "resumo_hora": "08:00", "resumo_para": ["person.ana", "person.ana"]})
-        st, e = self.j("/api/estado")
+        _st, e = self.j("/api/estado")
         self.assertEqual(e["resumo"], {"dia": True, "semana": False, "hora": "08:00", "para": ["person.ana"]})
         self.assertIsNone(S.avisar_resumo(self.segunda), "07:31: ainda não é a hora")
         self.assertEqual(self.pedidos, [])

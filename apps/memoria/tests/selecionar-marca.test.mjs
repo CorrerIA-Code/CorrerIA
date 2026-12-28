@@ -1,7 +1,7 @@
 // No Selecionar do Buscar, a marca de cada linha (.sel-mark, o círculo do busca.js) é o primeiro filho do botão, antes do ícone do bloco (.tile).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 
 const src = readFileSync(new URL("../frontend/src/core/memoria-app.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 

@@ -7,7 +7,7 @@ import os
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, SHOTS, App, abrir_mais, check, espera, pagina, resumo, shot
+from base_e2e import CEP, App, abrir_mais, check, espera, pagina, resumo, shot
 
 
 async def main():

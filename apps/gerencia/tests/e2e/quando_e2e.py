@@ -1,6 +1,6 @@
 """Data da última verificação das dicas: mesmo sem assinaturas (e sem dados), o app verifica no dia e mostra "Última
 verificação: hoje às HH:MM"; o Conferir agora atualiza a data; e o status do Falar em Mais › Configurações › Integrações."""
-import re, sys, json, urllib.request
+import sys, json, urllib.request
 from datetime import date
 from playwright.sync_api import sync_playwright
 from _confere import igual, tem, sim, ir_mais, foto

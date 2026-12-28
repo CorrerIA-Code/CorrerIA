@@ -13,6 +13,7 @@ from integrations import web_pages
 from services import market_price, news
 import settings
 from integrations import codigo_barras
+import contextlib
 
 
 def segredos_ler() -> dict:
@@ -22,10 +23,8 @@ def segredos_ler() -> dict:
 
 def segredos_gravar(d: dict) -> None:
     files.write_json_atomic(settings.SEGREDOS_FILE, d)
-    try:
+    with contextlib.suppress(OSError):
         os.chmod(settings.SEGREDOS_FILE, 0o600)
-    except OSError:
-        pass
 
 
 def _mes_atual() -> str:

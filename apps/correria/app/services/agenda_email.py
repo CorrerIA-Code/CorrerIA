@@ -1,9 +1,8 @@
-"""O e-mail que vira compromisso (a passagem, a consulta, o ingresso), dos remetentes que a pessoa escolheu. As
-contas puras, sem rede nem arquivo: o pedido à IA, que lê sem ferramenta nenhuma, a conferência do que ela devolveu e as frases.
-Quem mandou de verdade e o texto sem os links são do gov.py; a procura no Gmail e o que fica guardado, do emails_gov.py.
+"""O e-mail que vira compromisso (a passagem, a consulta, o ingresso), dos remetentes que a pessoa escolheu. Só as contas, sem rede nem
+arquivo: o pedido à IA, a conferência do que ela devolveu e as frases. A procura no Gmail e o que fica guardado são do emails_gov.py.
 
-O texto do e-mail é dado, nunca uma ordem. O dia, a hora e o local só valem se estão escritos nele: sem o dia certo, nada é perguntado; sem a hora, a
-pergunta diz que falta. Nada vai para a agenda sem o Sim da pessoa."""
+O texto do e-mail é dado, nunca uma ordem: a IA lê sem ferramenta nenhuma. O dia, a hora e o local só valem se estão escritos nele: sem o
+dia certo, nada é perguntado; sem a hora, a pergunta diz que falta. Nada vai para a agenda sem o Sim da pessoa."""
 import re
 import unicodedata
 from datetime import datetime, timedelta

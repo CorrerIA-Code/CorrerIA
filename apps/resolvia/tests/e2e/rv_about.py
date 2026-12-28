@@ -2,6 +2,7 @@
 # the name, the eight apps with a line and their GitHub (this one marked with its version) and Meu GitHub. 320 px to the computer, light and dark.
 # Novidades da versão, from the CHANGELOG.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -23,13 +24,14 @@ def check(c, label):
     else: failed.append(label)
 fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ="America/Sao_Paulo"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=open(f"{SP}/rvab_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvab_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 
 GH = "https://github.com/CorrerIA-Code"
 APPS = [("CronologIA", "cronologia"), ("ResolvIA", "resolvia"), ("GerencIA", "gerencia"), ("InventarIA", "inventario"), ("EconomIA", "economia"), ("MemorIA", "memoria"), ("OdisseIA", "odisseia"), ("CorrerIA", "correria")]
 import re
-VERSION = re.search(r'^version:\s*"?([\d.]+)', open(f"{REPO}/config.yaml").read(), re.M).group(1)
+VERSION = re.search(r'^version:\s*"?([\d.]+)', Path(f"{REPO}/config.yaml").read_text(), re.M).group(1)
 
 async def main():
     async with async_playwright() as p:

@@ -5,7 +5,7 @@ delas ligada. Apps de mentira."""
 import shutil
 import unittest
 from types import SimpleNamespace
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import AppFalso, pasta_temp, porta_livre
 from tests.test_rondas import Base, S, ferr

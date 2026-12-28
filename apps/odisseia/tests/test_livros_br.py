@@ -7,7 +7,7 @@ import unittest
 import urllib.error
 from pathlib import Path
 from datetime import date, datetime
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio
 from tests.apoio import S, pedir
@@ -119,7 +119,7 @@ class TestLivrosBR(unittest.TestCase):
         apoio.limpar()
         apoio.fixar_hoje(self)
         self.base = apoio.Servidor.subir()
-        st, r = pedir(self.base, "POST", "/api/ajustes", {"tipos": {"livro": True}})
+        st, _r = pedir(self.base, "POST", "/api/ajustes", {"tipos": {"livro": True}})
         self.assertEqual(st, 200)
 
     def busca(self, q):

@@ -124,12 +124,12 @@ class Valores(UnitBase):
         return c, r
 
     def test_desligado_o_valor_gravado(self):
-        c, r = self.conferir(deprec=False, bens=True)
+        _c, r = self.conferir(deprec=False, bens=True)
         self.assertNotIn("valor_gravado", r["mais_valiosos"][0])
         self.assertEqual(r["mais_valiosos"][0]["valor"], 400000, "o apartamento, pelo gravado")
 
     def test_valor_de_hoje_ligado(self):
-        c, r = self.conferir(deprec=True, bens=True)
+        _c, r = self.conferir(deprec=True, bens=True)
         top = r["mais_valiosos"][0]
         self.assertEqual(top["nome"], "Apartamento da praia")
         self.assertEqual((top["valor"], top["valor_gravado"]), (round(400000 * 1.03 ** (1096 / 365.25), 2), 400000))

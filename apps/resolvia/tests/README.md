@@ -4,7 +4,7 @@ Três camadas, todas rodando a cada push no GitHub (aba Actions):
 
 | Camada | Onde | Como rodar | O que confere |
 |---|---|---|---|
-| Unitários | `tests/*.test.mjs` | `npm run test:unit` | cada parte do servidor (`rootfs/app/lib`) e as partes puras da tela, sem Home Assistant |
+| Unitários | `tests/*.test.mjs` | `npm run test:unit` | cada parte do servidor (`rootfs/app`) e as partes puras da tela, sem Home Assistant |
 | Integração | `tests/integration/*.test.mjs` | `npm run test:integration` | o servidor de verdade contra o Home Assistant simulado (`dev/fake-ha.mjs`), pelo WebSocket e pelo HTTP: listas, pontos, cômodos e equipamentos (com um InventarIA simulado), IA, Falar, exportar e restaurar, as ferramentas do CorrerIA, segurança |
 | Visuais | `tests/e2e/*.py` | `tests/e2e/run.sh` | as telas no Chromium (Playwright): clica, digita, confere o que aparece e grava capturas de tela |
 
@@ -29,3 +29,5 @@ O banco SQLite (2.201.0): `tests/banco.test.mjs` (o `shared/banco.js`, o mesmo n
 - O que o app guardou: `guardado(dir, doc)` do `tests/_helpers.mjs`, `stack.guardado(doc)` do `tests/integration/_harness.mjs` e `guardado(DATA)` do `tests/e2e/banco_lib.py` leem o banco de fora; `guarda(dir, doc, dados)` põe um documento, com o app fechado. Um `resolvia.json` posto na pasta antes de o app abrir também vale: ele passa para o banco.
 - `tests/_lit.mjs`: deixa testar no Node os mixins da tela (Lit) sem navegador. Importe antes do módulo da tela; `text(view)` lê o que a pessoa veria, `click(view, "rótulo")` e `fire(view, rótulo, "change", ev)` rodam o que o botão faz, e `hostOf(Mixin)` dá um painel de mentira (toasts, janelas, preferências salvas) com `fakeHass({tipo: resposta})`.
 - `FAKE_FAIL=get_config,todo/item/subscribe` no `dev/fake-ha.mjs`: esses comandos do Home Assistant respondem com erro (ver `tests/integration/resilience.test.mjs`).
+
+Um teste que lê o código como texto importa o `readFileSync` (e o `readdirSync`) do `tests/_source.mjs`, e não do `node:fs`: ele junta, pela lista do `tests/_source.json`, os arquivos de uma tela ou de um servidor dividido por assunto. Ao dividir um arquivo ou levar uma parte para o `shared/`, atualize essa lista.

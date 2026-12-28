@@ -6,9 +6,9 @@ import os
 import shutil
 import tempfile
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
-from apoio import limpa, servidor
+from apoio import servidor
 
 S, _PASTA, _ = servidor()
 M = S.memoria_ia

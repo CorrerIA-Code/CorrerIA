@@ -15,7 +15,7 @@ import time
 import unittest
 import zipfile
 from datetime import datetime
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, helpers, server as S
 
@@ -143,7 +143,7 @@ class CriarBackup(UnitBase):
             names = set(z.namelist())
         self.assertIn("garagem", [r["id"] for r in d["rooms"]])
         self.assertEqual(len(d["items"]), 38)
-        self.assertTrue({"inventario.csv", "LEIA-ME.txt", "photos/sala-1.jpg", "thumbs/sala-1.jpg"} <= names)
+        self.assertLessEqual({"inventario.csv", "LEIA-ME.txt", "photos/sala-1.jpg", "thumbs/sala-1.jpg"}, names)
 
     def test_devolve_o_mesmo_que_a_lista_mostra(self):
         b = S.create_backup()

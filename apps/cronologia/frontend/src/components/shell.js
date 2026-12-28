@@ -4,7 +4,7 @@ import { eventsOfDay } from "../core/events.js";
 import { plural, cap, WEEKDAYS_SHORT, MONTHS, ymd, fromYmd, startOfDay, addDays, addMonths, sameDay, startOfWeek, dayLabel } from "../helpers/util.js";
 import { icon, LADO_CURTO, local } from "../core/keys.js";
 import { ShellBase } from "../shared/shell.js";
-import { sheetIc } from "../core/cronologia-app.js";
+import { sheetIc } from "../core/labels.js";
 
 // 1.82.0 (padrão da família): an icon on every title (of each screen, each window, each option and each field), every
 // section folds with a tap on its heading and each field of choices of a window with a tap on its title (the device

@@ -1,10 +1,10 @@
-"""A conferência de um cômodo: em cada item, Está aqui ou Não achei. Fica no próprio cômodo, em room["conf"], para parar e continuar depois, também
-noutro aparelho ou com duas pessoas ao mesmo tempo:
+"""A conferência de um cômodo: em cada item, Está aqui ou Não achei. Fica no próprio cômodo, em room["conf"], para parar e continuar depois,
+também noutro aparelho ou com duas pessoas ao mesmo tempo:
 
 andando: {"desde": quando começou, "aqui": [ids], "nao": [ids], "antes": o fim da última}
-    terminada: {"fim": quando terminou, "n": quantos estavam aqui, "nao": [ids dos que não achou]}
+terminada: {"fim": quando terminou, "n": quantos estavam aqui, "nao": [ids dos que não achou]}
 
-As contas olham só os itens que estão no cômodo agora (os do_comodo): o que mudou de lugar, foi vendido, apagado ou emprestado no meio não conta, e o
+As contas olham só os itens que estão no cômodo agora: o que mudou de lugar, foi vendido, apagado ou emprestado no meio não conta, e o
 que voltou conta de novo, com a marca que tinha."""
 import re
 

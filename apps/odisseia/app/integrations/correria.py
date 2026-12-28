@@ -26,8 +26,7 @@ CORRERIA = Conexao()
 
 
 def recursos(d):
-    """O que está ligado aqui, para o CorrerIA (o CONTRATO.md de
-    lá): os tipos de Opções › O que controlar, o Guardar o que foi concluído (historico) e o Usar IA."""
+    """O que está ligado aqui, para o CorrerIA: os tipos de Opções › O que controlar, o Guardar o que foi concluído (historico) e o Usar IA."""
     lig = R.tipos_ligados(d)
     return {"filmes": "filme" in lig, "series": "serie" in lig, "jogos": "jogo" in lig, "livros": "livro" in lig,
             "historico": R.guarda_concluidos(d), "ia": d["ajustes"].get("ia") is not False, "novidades": R.novidades_ligadas(d),
@@ -35,8 +34,8 @@ def recursos(d):
 
 
 def correria_ligada():
-    """Com os dados que não abriram, a ligação fica como estava (o arquivo dela no share diz): antes, ela se desligava
-    sozinha, e o backup restaurado voltava sem o CorrerIA."""
+    """Com os dados que não abriram, a ligação fica como estava (o arquivo dela no share diz): senão, ela se desligaria sozinha, e o backup
+    restaurado voltaria sem o CorrerIA."""
     d = store.ler()
     return os.path.exists(CORRERIA.arq_share) if isinstance(d, store._NaoAbriu) else d["ajustes"]["correria"]
 

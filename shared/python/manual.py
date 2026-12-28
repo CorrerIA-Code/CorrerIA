@@ -1,11 +1,10 @@
-"""A Conversa responde como usar o app com o que o manual dele (o DOCS.md) diz. Este arquivo é igual nos
-apps em Python da família (tools/iguais.py); o dos apps em Node é o lib/manual.js, com as mesmas contas.
+"""A Conversa responde como usar o app com o que o manual dele (o DOCS.md) diz. O manual.js dos apps em Node faz as mesmas contas.
 
 - `como(texto)`: é uma pergunta de como usar? Só nela o manual vai junto: a conversa de todo dia não gasta nada a mais.
 - `procurar(texto)`: os trechos do manual que falam disso, pelas palavras, sem IA e sem internet.
-- `bloco(texto, ligado)`: o que entra no pedido à IA: os trechos, o que está ligado agora e as regras (curto, só o que está escrito).
+- `bloco(texto, ligado)`: o que entra no pedido à IA: os trechos, o que está ligado agora e as regras.
 - `resposta(pergunta, ligado)`: a ferramenta como_usar, para o CorrerIA e as outras IAs.
-- `caminhos(resposta)`: os caminhos da tela que a resposta diz e que estão mesmo no manual: viram o botão Abrir (abrecaminho.js)."""
+- `caminhos(resposta)`: os caminhos da tela que a resposta diz e que estão mesmo no manual: viram o botão Abrir."""
 import math
 import os
 import re

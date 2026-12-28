@@ -1,11 +1,7 @@
-"""O Relatório em PDF (Mais > Relatório > Baixar PDF; O nome só Relatório): o app do Home Assistant no Android não imprime a página, então o arquivo
-é feito aqui e baixado. O mesmo relatório da tela: o cabeçalho dos relatórios dos apps (o do ResolvIA e do GerencIA), os números, os gráficos da
-tela Gráficos (os que levam a uma ação e, no fim, Onde está o valor: os cômodos, as categorias, os mais valiosos e os bens; Sem as faixas de
-valor) e um cômodo depois do outro, com a foto, o código, o item, a zona (com as zonas ligadas), a quantidade e o valor (sem o Mostrar itens da
-tela, sem os cômodos); no pé de cada página, a marca da CorrerIA Code (como no Mais > Sobre) e o número da página. Os gráficos em duas colunas, no
-mosaico (cada um na coluna mais curta, nenhum cortado entre as páginas). Sempre claro, A4 em pé.
-
-dados só monta os números (sem tocar em arquivo); gerar_pdf desenha, lendo as miniaturas pela função que recebe."""
+"""O Relatório em PDF: o app do Home Assistant no Android não imprime a página, então o arquivo é feito aqui e baixado. É o da tela: os
+números, os gráficos (em duas colunas, no mosaico, nenhum cortado entre as páginas) e um cômodo depois do outro, com a foto, o código, o
+item, a zona, a quantidade e o valor (sem o Mostrar itens da tela, sem os cômodos). Sempre claro, A4 em pé. dados só monta os números,
+sem tocar em arquivo; gerar_pdf desenha, lendo as miniaturas pela função que recebe."""
 from shared import pdf_partes
 import math
 import re
@@ -19,7 +15,7 @@ TOP = 10  # os mais valiosos, como na tela Gráficos
 # o raio da CorrerIA Code (o zap do Lucide, numa caixa de 24), o mesmo do Mais > Sobre
 
 
-# Os cartões do Relatório, na ordem de sempre (o REL_CARTOES do charts.js): os números, os gráficos, onde está o valor, os itens por cômodo, os bens e
+# Os cartões do Relatório, na ordem de sempre (o REL_CARTOES da tela): os números, os gráficos, onde está o valor, os itens por cômodo, os bens e
 # os consumíveis
 CARTOES = ("kpis", "acaba", "garantias", "valiosos", "deprec", "valor", "comodos", "bens", "cons")
 
@@ -84,12 +80,11 @@ def _dur_txt(d):
 
 def dados(rooms, items, cats, zonas=False, fotos=True, agora=None, hoje=False, cores=None, itens=True, consumiveis=None, cons_room=None, cons_cats=None, mostrar_cons=True,
           novos=None, cartoes=None):
-    """Os números do relatório. rooms e items: os que contam (sem os bens com Usar bens desligado); cats: {id: nome}; hoje: os valores já são os de
-    hoje, com a depreciação do GerencIA (a contagem diz); itens=False: o Mostrar itens da tela desligado, sem as tabelas de cada cômodo (ficam o
-    cabeçalho, os números e os gráficos); consumiveis: lista de consumíveis ativos quando Mostrar consumíveis está ligado; novos: os gráficos que
-    levam a uma ação (o graficos.para_pdf); cartoes: os CARTOES que aparecem, na ordem da casa (sem ela, todos, na de sempre). Devolve o
-    cabeçalho, os números, os gráficos (os novos), o valor (Onde está o valor, os cômodos, as categorias, os mais valiosos e os bens, depois dos
-    gráficos) e as seções (os cômodos na ordem da casa; os bens e consumíveis por último)."""
+    """Os números do relatório: o cabeçalho, os números, os gráficos, o valor (os cômodos, as categorias, os mais valiosos e os bens) e as
+    seções (os cômodos na ordem da casa; os bens e consumíveis por último). rooms e items: os que contam; cats: {id: nome}; hoje: os
+    valores já são os de hoje, com a depreciação do GerencIA; itens=False: sem as tabelas de cada cômodo; consumiveis: os ativos, quando
+    Mostrar consumíveis está ligado; novos: os gráficos do graficos.para_pdf; cartoes: os CARTOES que aparecem, na ordem da casa (sem
+    ela, todos)."""
     agora = agora or datetime.now()
     ordem = sorted(rooms, key=lambda r: r.get("order") or 0)
     area = next((r for r in ordem if r.get("kind") == "bens"), None)
@@ -192,7 +187,7 @@ ICONES = {
     "grid": '<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>',
     "gem": '<path d="M6.8 4.5h10.4l3.3 4.8L12 19.8 3.5 9.3z"/><path d="M3.5 9.3h17M9.6 4.5 8.4 9.3 12 19.8l3.6-10.5-1.2-4.8"/>',
 }
-# o ícone de cada número e de cada gráfico, como no viewReport do report.js (o kpiCard e o graf)
+# o ícone de cada número e de cada gráfico, como no viewReport da tela (o kpiCard e o graf)
 IC_NUMERO = {"Na casa": "wallet", "Patrimônio": "wallet", "Total": "wallet", "Itens": "package", "Cômodos": "rooms", "Bens": "home", "Consumíveis": "drop"}
 IC_GRAFICO = {"Cômodos": "rooms", "Categorias": "grid", "Itens mais valiosos": "gem", "Bens": "home", "Consumíveis": "drop", "Onde está o valor": "wallet",
               "O que acaba e quando": "hourglass", "Garantias vencendo": "receipt",
@@ -276,7 +271,7 @@ def quadros(doc, y, numeros, A, T):
     n = len(numeros)
     gap = 10
     tw = (doc.largura_pagina - 2 * M - gap * (n - 1)) / n
-    # O valor aparece inteiro («R$ 1.529.680»), como na tela: quando um não cabe, a letra dos números diminui, igual em todos
+    # O valor aparece inteiro («R$ 1.529.680»): quando um não cabe, a letra dos números diminui, igual em todos
     letra = max(8, min([17] + [17 * (tw - 24) / max(1, pdf.largura(val, 17, True)) for _, val in numeros]))
     for k, (rot, val) in enumerate(numeros):
         x = M + k * (tw + gap)
@@ -414,7 +409,7 @@ def gerar_pdf(d, cor="#f5c400", tinta=None, ler_foto=lambda nome: None):
             linhas = pdf.quebrar(it["nome"], larg_nome, 10.5)[:3]
             det = pdf.quebrar(it["detalhes"], larg_nome, 8.5)[:2] if it["detalhes"] else []
             prontos.append((it, linhas, det, max(FOTO + 8 if com_foto else 0, 8 + len(linhas) * 13 + len(det) * 10.5 + 6, 32 if it.get("fim") else 0)))
-        # O título leva o primeiro item, e o total fica com a última linha (sozinho na folha, não dizia de qual cômodo é)
+        # O título leva o primeiro item, e o total fica com a última linha: sozinho na folha, não diria de qual cômodo é
         cabe(max(80, 40 + (prontos[0][3] if prontos else 0) + (TOTAL if len(prontos) < 2 else 0)))
         cabeca()
         for k, (it, linhas, det, h) in enumerate(prontos):

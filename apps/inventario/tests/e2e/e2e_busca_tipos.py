@@ -21,7 +21,7 @@ async def body(r, p):
     r.api("POST", "api/items", {"room": cons, "name": "Detergente da Ana", "cat": "c-limpeza", "dur": 30})
     r.api("POST", "api/items", {"room": bens, "name": "Carro do Beto", "cat": "veiculos", "value": 41000})
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "cel390", "light", user="Ana")
+    _ctx, pg = await r.page(b, "cel390", "light", user="Ana")
 
     async def tipo():
         return await pg.eval_on_selector('[data-input="search-tipo"]', "(s) => s.value")

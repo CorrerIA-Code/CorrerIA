@@ -9,7 +9,7 @@ sugestões e leitura por IA.
 
 ## Como é feito
 
-- **O servidor** é Node, só com os módulos dele: `rootfs/app/server.js` e as regras em `rootfs/app/lib/` (o WebSocket é o `shared/ws.js` próprio).
+- **O servidor** é Node, só com os módulos dele: `rootfs/app/server.js` só liga as peças; as rotas estão em `rootfs/app/routes/` e as regras em `rootfs/app/services/` (o WebSocket é o `shared/ws.js` próprio).
 - **A tela** é Lit, em `frontend/src/`. O `rootfs/app/www/` e o `preview/` são gerados pelo `tools/build.py resolvia`: não se editam.
 - **O que é de cada tarefa** (pontos, cômodo, equipamento) fica no app, pela chave `taskKey(...)`; o resto está na lista do Home Assistant.
 - **Os dados** ficam no banco `/data/resolvia.db`, só pelo `shared/banco.js`.

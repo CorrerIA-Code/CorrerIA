@@ -1,10 +1,9 @@
-"""O cofrinho de cada criança. A mesada dos pontos do CronologIA cai aqui
-quando o placar fecha; o que a criança gasta sai. O dinheiro de verdade continua com a casa: nada daqui entra no Caixa, nos
-investimentos nem no patrimônio.
+"""O cofrinho de cada criança. A mesada dos pontos do CronologIA cai aqui quando o placar fecha; o que a criança gasta sai. O dinheiro de
+verdade continua com a casa: nada daqui entra no Caixa, nos investimentos nem no patrimônio.
 
-`cofrinhos` nos dados: [{"id", "nome", "quer": {"nome", "valor"}, "mov": [{"id", "data", "nome", "valor", "ref"?}]}]. O valor de um movimento é
-positivo no que entra e negativo no que sai. O `ref` é o do CronologIA (o período e a pessoa): a mesma mesada mandada de novo não soma duas vezes. As
-mesmas contas do saldoCofre e do faltaCofre do cash-flow.js."""
+`cofrinhos` nos dados: [{"id", "nome", "quer": {"nome", "valor"}, "mov": [{"id", "data", "nome", "valor", "ref"?}]}]. O valor de um
+movimento é positivo no que entra e negativo no que sai. O `ref` é o do CronologIA (o período e a pessoa): a mesma mesada mandada de novo
+não soma duas vezes. As mesmas contas do saldoCofre e do faltaCofre da tela."""
 import re
 
 from services import calc

@@ -18,7 +18,7 @@ async def body(r, p):
              "Filtro de café Exemplo", "Álcool em gel Exemplo", "Papel toalha Exemplo", "Fita adesiva Exemplo", "Cola branca Exemplo"]
     ids = {n: r.api("POST", "api/items", {"room": area, "name": n, "dur": 90})["item"]["id"] for n in nomes}
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "cel", "light", user="Ana")
+    _ctx, pg = await r.page(b, "cel", "light", user="Ana")
 
     # -- as abas pelo toque
     await r.open(pg, "#/pesquisas/pareceres", "#p-par-list")

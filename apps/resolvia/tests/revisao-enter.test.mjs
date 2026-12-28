@@ -2,7 +2,7 @@
 // isComposing, keyCode 229) não salva nem envia. O PADROES.md, item 9: «proteger ouvintes de Enter contra composição».
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 
 const fonte = (f) => fs.readFileSync(new URL(`../frontend/src/${f}`, import.meta.url), "utf8").split(/\r?\n/);
 const GUARDA = "!e.isComposing && e.keyCode !== 229";

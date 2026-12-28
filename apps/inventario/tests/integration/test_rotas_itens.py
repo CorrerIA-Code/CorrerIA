@@ -55,7 +55,7 @@ class ItensCase(ServerCase):
 
 class CriarItem(ItensCase):
     def test_responde_201_so_com_o_item_e_a_revisao(self):
-        st, h, out = self.app.post("api/items", {"room": "varanda", "name": "Rede de descanso"})
+        st, _h, out = self.app.post("api/items", {"room": "varanda", "name": "Rede de descanso"})
         self.addCleanup(self.app.delete, f"api/items/{out['item']['id']}")
         self.assertEqual(st, 201)
         self.assertEqual(set(out), {"item", "rev"})
@@ -192,7 +192,7 @@ class CriarItem(ItensCase):
         self.assertNotEqual(it["createdAt"], "2000-01-01T00:00:00-03:00")
 
     def test_desfazer_exclusao_volta_com_o_mesmo_codigo_numero_e_autor(self):
-        st, _, out = self.app.post("api/items", {"room": "varanda", "name": "Bicicleta de criança", "value": 300}, headers={"X-Remote-User-Name": "ana"})
+        _st, _, out = self.app.post("api/items", {"room": "varanda", "name": "Bicicleta de criança", "value": 300}, headers={"X-Remote-User-Name": "ana"})
         it = out["item"]
         self.app.ok("DELETE", f"api/items/{it['id']}")
         volta = self.app.ok("POST", "api/items", {**it, "_restore": True}, headers={"X-Remote-User-Name": "bia"})["item"]
@@ -424,7 +424,7 @@ class Lote(ItensCase):
         self.assertEqual((st, out["rev"], self.rev()), (201, r0 + 1, r0 + 1))
 
     def test_responde_itens_revisao_e_comodos(self):
-        st, out = self.lote({"items": [{"room": "cozinha", "name": "Colher"}]})
+        _st, out = self.lote({"items": [{"room": "cozinha", "name": "Colher"}]})
         self.assertEqual(set(out), {"items", "rev", "rooms"})
         self.assertEqual([r["id"] for r in out["rooms"]], [r["id"] for r in self.app.data()["rooms"]])
 
@@ -452,23 +452,23 @@ class Lote(ItensCase):
 
     def test_foto_que_o_comodo_ja_tem_nao_repete(self):
         antes = next(r for r in self.app.data()["rooms"] if r["id"] == "cozinha")["photos"]
-        st, out = self.lote({"items": [{"room": "cozinha", "name": "Pote"}], "roomPhoto": {"room": "cozinha", "file": antes[0]["file"], "label": "Outra legenda"}})
+        _st, out = self.lote({"items": [{"room": "cozinha", "name": "Pote"}], "roomPhoto": {"room": "cozinha", "file": antes[0]["file"], "label": "Outra legenda"}})
         self.assertEqual(next(r for r in out["rooms"] if r["id"] == "cozinha")["photos"], antes)
 
     def test_foto_para_comodo_inexistente_e_ignorada(self):
-        st, out = self.lote({"items": [{"room": "cozinha", "name": "Bule"}], "roomPhoto": {"room": "nao-existe", "file": "sala-1.jpg"}})
+        st, _out = self.lote({"items": [{"room": "cozinha", "name": "Bule"}], "roomPhoto": {"room": "nao-existe", "file": "sala-1.jpg"}})
         self.assertEqual(st, 201)
 
     def test_foto_vai_para_o_comodo_indicado_com_a_legenda(self):
         foto = self.upload_photo()
-        st, out = self.lote({"items": [{"room": "sala", "name": "Abajur"}], "roomPhoto": {"room": "varanda", "file": foto, "label": "Canto da rede"}})
+        _st, out = self.lote({"items": [{"room": "sala", "name": "Abajur"}], "roomPhoto": {"room": "varanda", "file": foto, "label": "Canto da rede"}})
         self.addCleanup(self.app.put, "api/rooms/varanda", {"photos": [{"file": "varanda-1.jpg", "label": "Mesinha e bicicleta"}]})
         varanda = next(r for r in out["rooms"] if r["id"] == "varanda")
         self.assertEqual(varanda["photos"][-1], {"file": foto, "label": "Canto da rede"})
         self.assertFalse(any(p["file"] == foto for r in out["rooms"] if r["id"] == "sala" for p in r["photos"]))
 
     def test_quem_cadastrou_vale_para_todos(self):
-        st, out = self.lote({"items": [{"room": "sala", "name": "A"}, {"room": "quarto", "name": "B"}]}, headers={"X-Remote-User-Display-Name": "Carla"})
+        _st, out = self.lote({"items": [{"room": "sala", "name": "A"}, {"room": "quarto", "name": "B"}]}, headers={"X-Remote-User-Display-Name": "Carla"})
         self.assertEqual([(i["createdBy"], i["updatedBy"]) for i in out["items"]], [("Carla", "Carla")] * 2)
 
     def test_lote_nao_escolhe_codigo_nem_com_restore(self):

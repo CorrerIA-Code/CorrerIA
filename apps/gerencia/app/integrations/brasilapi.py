@@ -1,7 +1,6 @@
-"""BrasilAPI: os feriados nacionais e a lista oficial dos bancos (código, ISPB e nome), guardados em /data. Só biblioteca padrão. O app nunca depende
-da internet para isso: sem resposta, os feriados saem da conta do calc.py e os bancos, da lista pequena daqui (COMUNS).
-
-e «a lista oficial dos bancos com o código, para escolher na hora de cadastrar e para reconhecer o banco num extrato ou num PIX»."""
+"""BrasilAPI: os feriados nacionais e a lista oficial dos bancos (código, ISPB e nome), guardados em /data. A lista serve para escolher o
+banco no cadastro e para reconhecê-lo num extrato ou num Pix. O app nunca depende da internet para isso: sem resposta, os feriados saem
+da conta do calc.py, e os bancos, da lista pequena daqui (COMUNS)."""
 import http.client
 import json
 import os
@@ -153,7 +152,7 @@ def proximos_feriados(hoje=None, n=5):
 # ---------------------------------------------------------------- bancos
 
 def _arrumar(nome):
-    """O nome oficial (BCO DO BRASIL S.A.) do jeito de ler: Banco do Brasil S.A. as siglas ficam."""
+    """O nome oficial (BCO DO BRASIL S.A.) do jeito de ler: Banco do Brasil S.A.; as siglas ficam."""
     pal = []
     for i, p in enumerate(str(nome or "").replace("BCO ", "BANCO ").split()):
         low = p.lower()

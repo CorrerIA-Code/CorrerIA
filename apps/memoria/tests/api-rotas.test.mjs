@@ -2,7 +2,7 @@
 // HTTP) tem de estar no server.js, com o que a tela manda.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import "./_lit.mjs";
 
 const { Api } = await import("../frontend/src/api/api.js");

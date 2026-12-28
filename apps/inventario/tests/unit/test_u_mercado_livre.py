@@ -2,7 +2,7 @@
 respostas são inventadas, no formato da documentação (engine mercado_libre)."""
 import json
 import unittest
-from unittest import mock
+import unittest.mock as mock
 from urllib.parse import parse_qs, urlsplit
 
 from _boot import UnitBase, server as S

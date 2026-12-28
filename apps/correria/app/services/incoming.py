@@ -38,21 +38,21 @@ def enviar(wa, para, pessoa, texto, app=None, botoes=None):
 def tratar(m, nome_perfil, c):
     """Uma mensagem recebida: confere quem mandou, marca como lida, pergunta ao app e responde."""
     if messages.ja_vista(m["id"]):
-        return
+        return None
     de = str(m["from"])
     texto = whatsapp.texto_da_mensagem(m)
     pessoa = home_assistant.pessoa_do_numero(de, c)
     if not pessoa:
         messages.registrar("bloqueada", nome_perfil or messages.mascarar(de), texto if texto is not None else f"[{m.get('type')}]")
         settings.log("WhatsApp: mensagem de um número sem cadastro (", messages.mascarar(de), ")")
-        return
+        return None
     if not config.wa_ligado(c):  # O WhatsApp desligado no CorrerIA: nada é respondido nem guardado
-        return
+        return None
     if not c["ligado"]:
         messages.registrar("recebida", pessoa["nome"], (texto or f"[{m.get('type')}]") + " (respostas pausadas)")
-        return
+        return None
     wa = whatsapp_account.conta(c)
-    with settings._travas_numero[whatsapp.canonico(de)]:
+    with settings.travas_numero[whatsapp.canonico(de)]:
         try:
             wa.lida(m["id"])
         except whatsapp.ErroWhatsApp:
@@ -60,7 +60,8 @@ def tratar(m, nome_perfil, c):
         tipo = m.get("type")
         if not c["ia_on"]:  # Sem a IA, nem o áudio vai para a fala para texto, nem a foto e o PDF para a IA de um app
             messages.registrar("recebida", pessoa["nome"], texto if texto is not None else f"[{tipo}]")
-            return enviar(wa, de, pessoa, config.IA_DESLIGADA, {"app": "_ia", "nome": "CorrerIA"})
+            enviar(wa, de, pessoa, config.IA_DESLIGADA, {"app": "_ia", "nome": "CorrerIA"})
+            return None
         if tipo in ("image", "document"):
             return tratar_anexo(wa, m, de, pessoa)
         if tipo == "audio":
@@ -72,13 +73,16 @@ def tratar(m, nome_perfil, c):
                 if isinstance(e, whatsapp.ErroWhatsApp):  # A Meta não deu o áudio: o motivo fica no registro
                     settings.log("WhatsApp (áudio):", e.tecnico)
                 if isinstance(e, whatsapp.ErroWhatsApp) or e.de_novo:
-                    return enviar(wa, de, pessoa, "Não consegui ouvir o áudio. Mande de novo ou escreva a pergunta, por favor.")
-                return enviar(wa, de, pessoa, f"Não consegui ouvir o áudio: {str(e).rstrip('.')}. Escreva a pergunta, por favor.")
+                    enviar(wa, de, pessoa, "Não consegui ouvir o áudio. Mande de novo ou escreva a pergunta, por favor.")
+                    return None
+                enviar(wa, de, pessoa, f"Não consegui ouvir o áudio: {str(e).rstrip('.')}. Escreva a pergunta, por favor.")
+                return None
             messages.registrar("recebida", pessoa["nome"], f"[áudio] {texto}")
             return responder_texto(wa, de, pessoa, texto, ja_registrada=True)
         if texto is None:
             messages.registrar("recebida", pessoa["nome"], f"[{tipo}]")
-            return enviar(wa, de, pessoa, app_tools.SO_TEXTO)
+            enviar(wa, de, pessoa, app_tools.SO_TEXTO)
+            return None
         return responder_texto(wa, de, pessoa, texto, mudanca=whatsapp.mudanca_do_botao(m), encaminhada=whatsapp.encaminhada(m))
 
 
@@ -87,13 +91,15 @@ def responder_texto(wa, de, pessoa, texto, ja_registrada=False, mudanca="", foto
     tocado. fotos: as que vieram com ela; encaminhada: a pessoa encaminhou de outra conversa."""
     texto = texto.strip()[:2000]
     if not texto:
-        return
+        return None
     if not ja_registrada:
         messages.registrar("recebida", pessoa["nome"], texto)
     if not config.ler_config()["ia_on"]:  # Sem a IA, não há quem responda
-        return enviar(wa, de, pessoa, config.IA_DESLIGADA, {"app": "_ia", "nome": "CorrerIA"})
+        enviar(wa, de, pessoa, config.IA_DESLIGADA, {"app": "_ia", "nome": "CorrerIA"})
+        return
     if mudanca and answer.pendente_id("wa:" + whatsapp.canonico(de)) not in (None, mudanca):
-        return enviar(wa, de, pessoa, answer.TROCADA, {"app": "_ia", "nome": "CorrerIA"})
+        enviar(wa, de, pessoa, answer.TROCADA, {"app": "_ia", "nome": "CorrerIA"})
+        return
     k = "wa:" + whatsapp.canonico(de)
     diz = None if mudanca else scam_check.e_golpe(k, texto, fotos, antes=next((str(m.get("texto") or "") for m in reversed(messages.historico(de)) if m.get("papel") == "eu"), ""), encaminhada=encaminhada)
     answer.PASSOS.pop(k, None)
@@ -101,11 +107,13 @@ def responder_texto(wa, de, pessoa, texto, ja_registrada=False, mudanca="", foto
         answer.guardar_pendente(k, None)
         eu_app = {"app": "_ia", "nome": "CorrerIA"}
         messages.guardar_conversa(de, texto if diz in (golpe.PEDE, golpe.JA_DISSE) else golpe.NA_HISTORIA, golpe.sem_trechos(diz), eu_app)
-        return enviar(wa, de, pessoa, diz, eu_app)
+        enviar(wa, de, pessoa, diz, eu_app)
+        return
     rw = ronda_whatsapp(de, pessoa, texto)  # «ronda», «próxima», «voltar» e «sair»
     if rw:
         messages.guardar_conversa(de, texto, rw[0], {"app": "_ia", "nome": "CorrerIA"})
-        return enviar(wa, de, pessoa, rw[0], {"app": "_ia", "nome": "CorrerIA"}, botoes=rw[1])
+        enviar(wa, de, pessoa, rw[0], {"app": "_ia", "nome": "CorrerIA"}, botoes=rw[1])
+        return
     confirmar = []
     resposta, app = answer.responder_pergunta(texto, pessoa, de, confirmar, mudanca)
     if app:
@@ -263,7 +271,7 @@ def album_juntar(wa, de, pessoa, foto, legenda):
 def album_fechar(k, de):
     # na vez da pessoa, como o tratar: o álbum que fecha enquanto o «sim» de outra mensagem é tratado não pode guardar o pendente dele por
     # cima
-    with settings._travas_numero[whatsapp.canonico(de)]:
+    with settings.travas_numero[whatsapp.canonico(de)]:
         with ALBUM_TRAVA:
             a = ALBUM.pop(k, None)
         if not a:
@@ -299,19 +307,22 @@ def tratar_anexo(wa, m, de, pessoa):
         except whatsapp.ErroWhatsApp as e:
             messages.registrar("erro", "WhatsApp", str(e))
             settings.log("WhatsApp (arquivo):", e.tecnico)
-            return enviar(wa, de, pessoa, f"Não consegui pegar o arquivo. {e}")
+            enviar(wa, de, pessoa, f"Não consegui pegar o arquivo. {e}")
+            return None
         foto = {"tipo": tipo_meta or mime, "nome": nome or "foto", "b64": f"data:{tipo_meta or mime};base64," + base64.b64encode(bruto).decode()}
         return album_juntar(wa, de, pessoa, foto, legenda)
     app = context.APPS.escolher(legenda, messages.ultimo_app(de), tipo=mime)
     if not app:
-        return enviar(wa, de, pessoa, app_tools.NAO_LE if context.APPS.lista() else app_tools.SEM_APP)
+        enviar(wa, de, pessoa, app_tools.NAO_LE if context.APPS.lista() else app_tools.SEM_APP)
+        return None
     answer.guardar_pendente("wa:" + whatsapp.canonico(de), None)  # uma foto no meio desfaz a mudança que esperava o sim
     try:
         bruto, tipo_meta = wa.midia(info.get("id"))
     except whatsapp.ErroWhatsApp as e:
         messages.registrar("erro", "WhatsApp", str(e))
         settings.log("WhatsApp (arquivo):", e.tecnico)
-        return enviar(wa, de, pessoa, f"Não consegui pegar o arquivo. {e}")
+        enviar(wa, de, pessoa, f"Não consegui pegar o arquivo. {e}")
+        return None
     anexo = {"tipo": tipo_meta or mime, "nome": nome, "b64": f"data:{tipo_meta or mime};base64," + base64.b64encode(bruto).decode()}
     scam_check.e_golpe("wa:" + whatsapp.canonico(de), "", [anexo])  # só guarda, para o «é golpe?» que vier logo depois
     try:

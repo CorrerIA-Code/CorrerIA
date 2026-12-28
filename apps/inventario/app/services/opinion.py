@@ -30,8 +30,8 @@ def par_prompt(it: dict) -> str:
         f"Categoria: {cat}" if cat and cat != "Outros" else "",
         f"Hoje é {news.news_today().isoformat()}.",
         "",
-        "Use a busca na web agora: as avaliações de quem comprou (Mercado Livre, Amazon, Magazine Luiza, Reclame Aqui), testes e "
-        "comparativos e a página do fabricante deste produto, como estão hoje. Não use só o que você lembra.",
+        ("Use a busca na web agora: as avaliações de quem comprou (Mercado Livre, Amazon, Magazine Luiza, Reclame Aqui), testes e "
+        "comparativos e a página do fabricante deste produto, como estão hoje. Não use só o que você lembra."),
         "Dê um parecer honesto, em português do Brasil, para quem vai comprar de novo:",
         '- "nota": de 1 a 5, a qualidade pelo que os compradores e os testes dizem (pode ter meio ponto).',
         '- "resumo": 2 ou 3 frases: vale a pena? Para quem é bom e para quem não é.',
@@ -44,8 +44,8 @@ def par_prompt(it: dict) -> str:
         '- "fontes": até 4 páginas usadas, cada uma com "url" e "titulo".',
         "Sem saber o produto exato, avalie a linha mais comum dele e diga isso no resumo. Não invente notas, preços nem páginas.",
         "Responda somente com um objeto JSON, sem texto antes ou depois:",
-        '{"produto": "o produto que você avaliou", "nota": 0, "resumo": "", "fortes": [], "fracos": [], "dicas": [], '
-        '"alternativas": [{"nome": "", "porque": ""}], "preco": "", "fontes": [{"url": "", "titulo": ""}]}',
+        ('{"produto": "o produto que você avaliou", "nota": 0, "resumo": "", "fortes": [], "fracos": [], "dicas": [], '
+        '"alternativas": [{"nome": "", "porque": ""}], "preco": "", "fontes": [{"url": "", "titulo": ""}]}'),
         'Se não conseguir usar a busca na web, responda apenas {"erro": "sem_busca"}.',
     ]))
 

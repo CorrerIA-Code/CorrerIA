@@ -171,7 +171,7 @@ def _previsao_mes(d, hoje):
     return "\n".join(linhas)
 
 
-AGORA_MAX = 40  # As linhas do agora (eram 8, e um quadro do CorrerIA dizia que não havia nada do que ficou de fora)
+AGORA_MAX = 40  # as linhas do agora: cada quadro do CorrerIA mostra só um tipo, e poucas esconderiam as dele
 AGORA_DIAS = 3
 AVISO_TOM = {"erro": "atrasado", "senha": "atrasado", "venceu": "atrasado", "email": "hoje", "whatsapp": "hoje", "compra": "hoje", "vence": "hoje"}
 # O que é cada aviso, para o ícone de cada linha no Agora do CorrerIA
@@ -181,9 +181,8 @@ SINAL_TIPO = {"renda": "aviso", "sobra": "saldo", "cartao": "aviso"}  # O ícone
 
 
 def texto_agora(d, hoje, avisos=(), sinais=()):
-    """O que vale agora, em linhas curtas, para o Agora do CorrerIA: {linhas: [{texto, detalhe?, tom?: atrasado|hoje}], total}. As contas atrasadas,
-    as de hoje e as dos próximos dias (as do integracao.listar, as mesmas do CronologIA) e os avisos do Início (o integracao.avisos, que o
-    server.py passa)."""
+    """O que vale agora, para o Agora do CorrerIA: {linhas: [{texto, detalhe?, tom?: atrasado|hoje}], total}. As contas atrasadas, as de
+    hoje e as dos próximos dias (as do integracao.listar, as mesmas do CronologIA) e os avisos do Início."""
     itens = []
     for c in integracao.listar(d, hoje, hoje + timedelta(days=AGORA_DIAS), hoje)["contas"]:
         if c["pago"]:

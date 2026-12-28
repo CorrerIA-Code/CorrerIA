@@ -35,6 +35,7 @@ if TESTS not in sys.path:
     sys.path.insert(0, TESTS)
 
 from simulation import gerador as G  # noqa: E402
+import contextlib
 
 FARMACIAS = {"raia", "drogasil", "pague menos", "nissei", "panvel", "catarinense", "sao joao", "farmasesi", "sesi"}
 PET = {"cobasi", "petz"}
@@ -427,10 +428,8 @@ def main(argv=None):
         cap.limpar()
         n_log = len(LOG)
         for arq in (S.PARECIDOS, S.CASADOS):
-            try:
+            with contextlib.suppress(OSError):
                 os.remove(arq)
-            except OSError:
-                pass
         cfg = {"cep": cep, "categorias": list(CATS), "lista": [{"produto": it["nome"]}]}
         try:
             res = S.busca_direta(cfg, [it["nome"]], CATS, relaxar=True)

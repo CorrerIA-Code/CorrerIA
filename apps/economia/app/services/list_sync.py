@@ -17,14 +17,14 @@ _sync_trava = threading.Lock()
 
 def sincronizar_lista():
     """Uma volta de cada vez: a de cada minuto, a do CorrerIA e a da tela liam o mesmo estado e mandavam o mesmo item novo ao HA duas vezes. Esta
-    trava vem antes da _cfg_trava, nunca dentro dela."""
+    trava vem antes da cfg_trava, nunca dentro dela."""
     with _sync_trava:
         _sincronizar_lista()
 
 
 def _consumiveis_da_volta(cfg, itens, estado, hoje):
     """Os consumíveis do InventarIA, só quando há uma compra nova para avisar lá (um item concluído desde a volta anterior e
-    sem a compra de hoje aqui). Lidos antes da _cfg_trava: ele leva até 6 s por endereço."""
+    sem a compra de hoje aqui). Lidos antes da cfg_trava: ele leva até 6 s por endereço."""
     if not restock.repor_ligado(cfg, "inventario"):
         return []
     ja = {text.norm(config.nome_item(i)) for i in cfg.get("lista") or [] if isinstance(i, dict) and hoje in (i.get("compras") or [])}
@@ -51,11 +51,10 @@ def _comprou_la(cfg, produto, cons, hoje):
 
 
 def _reabriu_la(cfg, estado, k, hoje):
-    """O contrário do _comprou_la, quando a compra veio de lá e é de hoje. Devolve (se era; o item da Reposição que voltou a
-    contar de antes, ou None; o consumível e o Dura até de antes, ou None). Vazio, o consumível não tinha duração, e lá a
-    validade da embalagem volta."""
+    """O contrário do _comprou_la, quando a compra veio de lá e é de hoje. Devolve (se era; o item da Reposição que voltou a contar de
+    antes, ou None; o consumível e o Dura até de antes, ou None). Com o Dura até vazio, o consumível não tinha duração."""
     la = estado["de_la"].pop(k, None)
-    la = la if isinstance(la, dict) else {"dia": la}  # a 1.152.0 guardava só o dia
+    la = la if isinstance(la, dict) else {"dia": la}  # um formato antigo guardava só o dia
     if la.get("dia") != hoje:
         return False, None, None
     for campo, antes in (("rep", "desde"), ("con", "dura_ate")):
@@ -81,7 +80,7 @@ def _sincronizar_lista():
     if primeira:
         estado = {"entidade": ent, "status": {}, "enviados": [text.norm(config.nome_item(i)) for i in cfg.get("lista") or []], "acabando": {}}
     estado.setdefault("nomes", {})  # O nome (norm) de cada uid do HA, para saber o que saiu de lá
-    estado.setdefault("comprado", {})  # A compra de hoje que o HA já sabe (o dia), por item: a mandada e, na 1.152.0, a de lá
+    estado.setdefault("comprado", {})  # a compra de hoje que o HA já sabe (o dia), por item
     # A compra anotada porque o item foi concluído lá: reaberto no mesmo dia, ela sai. Com o que ela mudou ({dia, rep, desde, con, dura_ate}, do
     # _comprou_la)
     estado.setdefault("de_la", {})
@@ -90,7 +89,7 @@ def _sincronizar_lista():
     cons = _consumiveis_da_volta(cfg, itens, estado, hoje)
     mudancas, avisar, desfazer = [], [], []
     enviados = set(estado.get("enviados") or [])
-    with state._cfg_trava:
+    with state.cfg_trava:
         cfg = config.ler_config()
         lista = cfg.setdefault("lista", [])
         idx = {text.norm(config.nome_item(i)): i for i in lista if isinstance(i, dict)}
@@ -103,8 +102,7 @@ def _sincronizar_lista():
             antes = estado["status"].get(uid)
             de = estado["nomes"].get(uid)
             if de and k and de != k and de not in a_fazer_la:
-                # O mesmo item (o uid) com outro nome foi renomeado lá: troca o nome aqui também. Antes ficavam os dois, e o Comprei de lá valia só
-                # para o novo
+                # O mesmo item (o uid) com outro nome foi renomeado lá: troca o nome aqui também, para não ficarem os dois
                 velho = config.nome_item(idx[de]) if de in idx else ""
                 if velho and shopping_list.renomear_item(cfg, velho, nome):
                     idx = {text.norm(config.nome_item(i)): i for i in lista if isinstance(i, dict)}
@@ -169,7 +167,7 @@ def _sincronizar_lista():
             # Guardado já aqui: se o Home Assistant parar no meio dos pedidos abaixo, o reabrir de hoje continua desfazendo
             estado["enviados"] = sorted(enviados)
             data_files.gravar_json(settings.SYNC_FILE, estado)
-    for con, ate in desfazer:  # O InventarIA fora da _cfg_trava, e o de desfazer antes do aviso da compra
+    for con, ate in desfazer:  # O InventarIA fora da cfg_trava, e o de desfazer antes do aviso da compra
         inventory.inventario_desfazer(con, ate)
     for con in dict.fromkeys(avisar):
         inventory.inventario_comprado(con)
@@ -182,8 +180,8 @@ def _sincronizar_lista():
     for k in sorted(enviados - atuais0):
         if k in pendentes:
             home_assistant.ha_api("POST", "/services/todo/remove_item", {"entity_id": ent, "item": nome_ha[k]})
-            # O que o app mesmo tirou de lá não conta como "apagado no HA" na volta seguinte (senão, depois de um Começar do zero, a versão
-            # restaurada perdia de novo esses itens)
+            # O que o app mesmo tirou de lá não conta como "apagado no HA" na volta seguinte: senão, depois de um Começar do zero, a versão
+            # restaurada perderia de novo esses itens
             estado["status"].pop(str(nome_ha[k]), None)
             estado["nomes"].pop(str(nome_ha[k]), None)
             pendentes.discard(k)
@@ -265,7 +263,7 @@ def _lista_que_o_ha_ve(cfg):
 
 
 def _consumiveis_fora(a):
-    """Os consumíveis do InventarIA para o comprei, lidos antes da _cfg_trava (só na compra de hoje, ligado)."""
+    """Os consumíveis do InventarIA para o comprei, lidos antes da cfg_trava (só na compra de hoje, ligado)."""
     if not restock.repor_ligado(config.ler_config(), "inventario") or str(a.get("data") or dates.hoje_br()) != dates.hoje_br():
         return []
     return inventory.consumiveis_inventario()["itens"]

@@ -1,7 +1,7 @@
 // O Usar antes de vencer do Cardápio da semana: os nomes que batem, o que entra na lista, o dia livre, a leitura do InventarIA, a tela e a
 // ferramenta. Tudo inventado.
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";

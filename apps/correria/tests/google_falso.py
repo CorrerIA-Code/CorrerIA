@@ -504,7 +504,7 @@ class MicrosoftFalsa(ServidorFalso):
         self.agendas, self.por_pagina, self.erros, self.pagina = AGENDAS_OUTLOOK, 2, [], "https://microsoft.com/devicelogin"
 
         class Rotas(dict):
-            def get(_, caminho, padrao=None):  # noqa: N805
+            def get(self, caminho, padrao=None):
                 return self.responder
         self.rotas = Rotas()
 

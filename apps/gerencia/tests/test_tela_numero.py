@@ -6,7 +6,7 @@ import json
 import unittest
 from datetime import date, datetime, timedelta
 
-from tests.tela_base import BANCOS, INDICES, LARGURA, base, sync_playwright
+from tests.tela_base import BANCOS, LARGURA, base, sync_playwright
 from tests.test_tela_layout_1192 import CONTRASTE, _Telas
 from services import horas  # noqa: E402  (a pasta do app entra no caminho pelo tests.base)
 

@@ -2,8 +2,9 @@
 # tarefa (pelo nome dela), a tarefa mostra quantas tem na lista, um toque abre a foto grande e tirar a foto apaga o arquivo. O campo é Anexos
 # (Escolher arquivo; Apagar pergunta antes).
 import os as _os
+from pathlib import Path
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
-import asyncio, json, os, struct, subprocess, time, shutil, zlib
+import asyncio, os, struct, subprocess, time, shutil, zlib
 from playwright.async_api import async_playwright
 from banco_lib import guardado
 # A régua da skill padroes-tela (medidas.md): o elemento contra a referência do mesmo papel; [] quando iguais
@@ -31,10 +32,10 @@ def png(arq, w, h, cor):
     """Um PNG de uma cor só (sem o PIL, que o GitHub não tem)."""
     linha = b"\x00" + bytes(cor) * w
     def parte(tipo, dados): return struct.pack(">I", len(dados)) + tipo + dados + struct.pack(">I", zlib.crc32(tipo + dados))
-    open(arq, "wb").write(b"\x89PNG\r\n\x1a\n" + parte(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + parte(b"IDAT", zlib.compress(linha * h, 9)) + parte(b"IEND", b""))
+    Path(arq).write_bytes(b"\x89PNG\r\n\x1a\n" + parte(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + parte(b"IDAT", zlib.compress(linha * h, 9)) + parte(b"IEND", b""))
 def tamanho_jpg(arq):
     """(largura, altura) de um JPEG, pelo marcador SOF."""
-    d = open(arq, "rb").read(); i = 2
+    d = Path(arq).read_bytes(); i = 2
     while i < len(d):
         m, n = d[i + 1], struct.unpack(">H", d[i + 2:i + 4])[0]
         if 0xC0 <= m <= 0xCF and m not in (0xC4, 0xC8, 0xCC): return struct.unpack(">HH", d[i + 5:i + 9])[::-1]
@@ -50,7 +51,8 @@ def check(c, label):
     else: failed.append(label)
 fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=open(f"{SP}/rvf_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvf_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 def stored(): return guardado(DATA)
 def arquivos(): return sorted(os.listdir(f"{DATA}/fotos")) if os.path.isdir(f"{DATA}/fotos") else []

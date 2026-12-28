@@ -1,8 +1,6 @@
-"""As Novidades dos jogos. O modelo é o das Novidades do InventarIA: a IA com a busca na web traz, de cada jogo acompanhado, as novidades mais
-recentes (atualizações, temporadas, expansões, eventos, o fim dos servidores, anúncios), cada uma com a fonte; o que ela achou fica guardado
-(/data/novidades.json) e a tela, a ficha e o CorrerIA leem dali, sem chamar a IA. Aqui, só as regras (sem ler nem gravar nada): o pedido à IA, a
-conferência do que ela devolve, o «novo» de cada novidade, quem é acompanhado, a hora de conferir sozinho e o texto do aviso. Só biblioteca
-padrão."""
+"""As Novidades dos jogos: a IA com a busca na web traz, de cada jogo acompanhado, as novidades mais recentes, cada uma com a fonte; o que
+ela achou fica guardado, e a tela, a ficha e o CorrerIA leem dali, sem chamar a IA. Aqui, só as regras: o pedido à IA, a conferência do
+que ela devolve, o «novo» de cada novidade, quem é acompanhado, a hora de conferir sozinho e o texto do aviso."""
 import re
 import unicodedata
 from datetime import date, datetime, timedelta
@@ -43,9 +41,9 @@ def prompt(t, hoje):
         f"Onde a casa joga: {plat[:160]}" if plat else "",
         f"Hoje é {hoje.isoformat()}.",
         "",
-        "Use a busca na web agora: o site oficial do jogo, as notas de atualização, as páginas do jogo nas lojas (Steam, "
+        ("Use a busca na web agora: o site oficial do jogo, as notas de atualização, as páginas do jogo nas lojas (Steam, "
         "PlayStation, Xbox, Nintendo) e sites de jogos confiáveis. Procure o que saiu nos últimos 6 meses e o que já foi "
-        "anunciado para os próximos meses:",
+        "anunciado para os próximos meses:"),
         "- atualizacao: atualização ou correção (patch);",
         "- temporada: temporada nova ou passe novo;",
         "- expansao: expansão ou conteúdo novo para baixar (DLC);",
@@ -56,9 +54,9 @@ def prompt(t, hoje):
         "Cada novidade precisa de uma fonte que apareceu na busca. Não invente: sem fonte, deixe de fora.",
         "A data é a que a fonte diz (AAAA-MM-DD, AAAA-MM ou AAAA); se a fonte não diz a data, deixe vazio. Nunca adivinhe a data.",
         "Responda somente com um objeto JSON, sem texto antes ou depois:",
-        '{"jogo": "o nome do jogo que você identificou", "novidades": [{"tipo": "atualizacao, temporada, expansao, evento, '
+        ('{"jogo": "o nome do jogo que você identificou", "novidades": [{"tipo": "atualizacao, temporada, expansao, evento, '
         'servidores, anuncio ou outro", "titulo": "frase curta em português", "resumo": "uma ou duas frases em português", '
-        '"data": "AAAA-MM-DD, AAAA-MM ou vazio", "fonte_url": "o endereço da página"}]}',
+        '"data": "AAAA-MM-DD, AAAA-MM ou vazio", "fonte_url": "o endereço da página"}]}'),
         f"Só as {MAX} novidades mais recentes, da mais nova para a mais antiga.",
         'Se não achar nada, responda {"jogo": "...", "novidades": []}.',
         'Se não conseguir usar a busca na web, responda apenas {"erro": "sem_busca"}.',
@@ -184,8 +182,8 @@ def _dt(v):
 
 
 def reler(jogos, agora):
-    """Até a 0.77, abrir a ficha do jogo dava as novidades como lidas também com a seção fechada. No arquivo de antes,
-    as achadas nos últimos 30 dias voltam a contar como por ler, uma vez (o nov_ler)."""
+    """No arquivo antigo, abrir a ficha do jogo dava as novidades como lidas também com a seção fechada: as achadas nos últimos 30 dias
+    voltam a contar como por ler, uma vez (o nov_ler)."""
     for g in jogos.values():
         for n in (g or {}).get("novidades") or []:
             desde = _dt(n.get("desde")) if isinstance(n, dict) else None

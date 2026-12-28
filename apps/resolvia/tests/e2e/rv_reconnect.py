@@ -4,7 +4,7 @@ CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
 INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
-import asyncio, subprocess, os, json, time, shutil
+import asyncio, subprocess, os, time, shutil
 from playwright.async_api import async_playwright
 SP = _os.environ["E2E_TMP"]
 REPO = RESOLVIA
@@ -14,9 +14,11 @@ TZ = "America/Sao_Paulo"
 DATA, SHARE = f"{SP}/rvc-data", f"{SP}/rvc-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
 def start_fake():
-    return subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ=TZ), stdout=open(f"{SP}/rvc_fake.log", "a"), stderr=subprocess.STDOUT)
+    with open(f"{SP}/rvc_fake.log", "a") as saida:
+        return subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ=TZ), stdout=saida, stderr=subprocess.STDOUT)
 def start_app():
-    return subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=open(f"{SP}/rvc_app.log", "a"), stderr=subprocess.STDOUT)
+    with open(f"{SP}/rvc_app.log", "a") as saida:
+        return subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
 procs = {"fake": start_fake()}
 time.sleep(0.6)
 procs["app"] = start_app()

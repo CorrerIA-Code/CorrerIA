@@ -1,5 +1,6 @@
 # CronologIA 1.16.3: each person's color in Recompensas is the color of their calendar.
 import os as _os
+from pathlib import Path
 from banco_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
@@ -19,12 +20,13 @@ def check(c, label):
 data = f"{SP}/crc-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share"); os.makedirs(f"{SP}/shots", exist_ok=True)
 # Aurora has a calendar of her own (lilás); Davi doesn't
-json.dump({"app": {"score": {"enabled": True, "participants": ["Aurora", "Davi"], "period": "semana"}},
-           "calendars": {"calendar.pessoal": {"name": "Pessoal (Aurora)", "color": "lilas"}}}, open(f"{data}/cronologia.json", "w"))
+Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Aurora", "Davi"], "period": "semana"}},
+           "calendars": {"calendar.pessoal": {"name": "Pessoal (Aurora)", "color": "lilas"}}}))
 procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT))
+with open(f"{data}/app.log", "w") as saida:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT))
 time.sleep(1.2)
 async def main():
     async with async_playwright() as p:
@@ -47,7 +49,7 @@ async def main():
         await pg.evaluate("() => document.querySelector('cronologia-app').api.setCalendarPrefs('calendar.trabalho', { name: 'Trabalho do Davi', color: 'laranja' })")
         await pg.wait_for_timeout(800)
         sd = (await sty("Davi")).lower()
-        orange = await pg.evaluate("() => null")
+        await pg.evaluate("() => null")
         check("--c:#b99bff" in (await sty("Aurora")).lower() and "--c:#b99bff" not in sd and sd != sa, "Davi follows his calendar's color")
         check(not errs, f"no page errors {errs}")
         await b.close()

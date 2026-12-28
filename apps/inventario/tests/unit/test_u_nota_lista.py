@@ -1,7 +1,7 @@
 """O api/nfce/lista leva ao EconomIA só o que ele precisa de cada linha da nota, confere o que volta e esquece quem estava na lista. Loja, produtos e
 valores inventados."""
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 

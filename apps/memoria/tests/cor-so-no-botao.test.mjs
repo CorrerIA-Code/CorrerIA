@@ -1,7 +1,7 @@
 // MemorIA: a janela não leva a cor do bloco nem da categoria; a cor fica nos botões dos blocos e das categorias e nas amostras, cada um com o seu
 // style.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { describe, it } from "node:test";
 
 const src = readFileSync(new URL("../frontend/src/core/memoria-app.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");

@@ -8,7 +8,7 @@ import socket
 import struct
 import threading
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import importar_servidor
 S = importar_servidor()
@@ -119,7 +119,7 @@ class _CdpFalso:
                 dados += d
             cab_b, _, resto = dados.partition(b"\r\n\r\n")
             linhas = cab_b.decode("latin-1").split("\r\n")
-            metodo, caminho, _ = linhas[0].split(" ", 2)
+            _metodo, caminho, _ = linhas[0].split(" ", 2)
             h = {k.strip().lower(): v.strip() for k, _, v in (x.partition(":") for x in linhas[1:])}
             if caminho.startswith("/devtools/"):
                 chave = h["sec-websocket-key"]

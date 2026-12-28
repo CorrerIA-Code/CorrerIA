@@ -12,7 +12,7 @@ from datetime import date, timedelta
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, SHOTS, App, abrir_mais, check, espera, fecha_janela, pagina, resumo, shot
+from base_e2e import CEP, SHOTS, App, abrir_mais, check, espera, fecha_janela, pagina, resumo
 
 SEMPRE = ["pago_acima", "economia", "gasto", "reposicao", "combustivel"]
 NOMES = ["Pago acima do menor preço", "Economia de verdade", "Gasto por mês e por loja", "Reposição: real × planejada", "Combustível"]

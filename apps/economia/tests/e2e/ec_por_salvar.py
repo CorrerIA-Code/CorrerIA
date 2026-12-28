@@ -38,6 +38,7 @@ def grava_ana(app, muda):
         except urllib.error.HTTPError as e:
             if e.code != 409 or vez == 5:
                 raise
+    return None
 
 
 async def sem_rede(p):

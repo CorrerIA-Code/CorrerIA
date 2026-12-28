@@ -2,7 +2,7 @@
 // linha não é o que abre o item, esse botão (data-abre).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 
 const ler = (f) => readFileSync(new URL(`../frontend/src/${f}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const fonte = Object.fromEntries(["cronologia-app.js", "models.js", "tasks.js", "rewards.js", "painel.js", "memoria-card.js"].map((f) => [f, ler(f)]));

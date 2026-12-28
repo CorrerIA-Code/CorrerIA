@@ -1,15 +1,11 @@
-"""Oportunidades de investimento (Mais › Invest › Oportunidades): as taxas do dia do Tesouro Direto e as ofertas das páginas que a pessoa escolher,
-comparadas com o que ela quer (Avisar quando passar de) e com os investimentos dela.
+"""Oportunidades de investimento (Mais › Invest › Oportunidades): as taxas do dia comparadas com o que a pessoa quer (Avisar quando passar
+de) e com os investimentos dela.
 
-1. Tesouro Direto: a tabela "Investir" do site oficial (CSV com; título, rendimento, mínimo, preço e vencimento);
-   se ela não abrir, os dados abertos do Tesouro Transparente (todas as datas; ficam os títulos à venda no dia mais novo).
-2. Páginas de ofertas (só com a IA ligada): o app abre a página, a IA do Home Assistant lista os CDB, RDB, LC, LCI e
-   LCA que aparecem lá, e cada taxa só vale se o trecho citado pela IA estiver escrito na página, com aquele número
-   (como as dicas de economia, em assinaturas.py). Entram CDB, RDB, LC, LCI, LCA e as caixinhas e cofrinhos das contas
-   (Mercado Pago, Nubank…), com o nome e a condição que a página escreve (ex. "clientes Ultravioleta").
-3. A conta (equivalente, passa_alvo e comparar_meus) fica no calc.py, igual à do app.js.
-Só biblioteca padrão do Python.
-"""
+1. Tesouro Direto: a tabela "Investir" do site oficial (um CSV separado por ponto e vírgula: título, rendimento, mínimo, preço e
+vencimento); se ela não abrir, os dados abertos do Tesouro Transparente (os títulos à venda no dia mais novo).
+2. Páginas de ofertas (só com a IA ligada): a IA lista os CDB, RDB, LC, LCI, LCA e as caixinhas e cofrinhos das contas que aparecem lá,
+com o nome e a condição que a página escreve, e cada taxa só vale se o trecho citado estiver escrito na página, com aquele número.
+3. A conta (equivalente, passa_alvo e comparar_meus) fica no calc.py, igual à da tela."""
 import hashlib
 import re
 import unicodedata
@@ -237,9 +233,8 @@ def limpar_ofertas(parsed, texto, url, hoje=None):
 
 # ---------------------------------------------------------------- As ofertas buscadas na internet
 
-# O banco sem página de ofertas, ou com uma que não abre ou não mostra as taxas (pede o login), ganha a busca na internet, pela IA Para pesquisar na
-# internet: as ofertas que o próprio banco ou uma publicação recente mostra. Cada taxa precisa estar no trecho que a IA copiou da página; a página
-# que abre e não tem o trecho fica de fora.
+# O banco sem página de ofertas, ou com uma que não abre ou não mostra as taxas (pede o login), ganha a busca na internet, pela IA Para
+# pesquisar na internet. Cada taxa precisa estar no trecho que a IA copiou da página; a página que abre e não tem o trecho fica de fora.
 BUSCA_DIAS = 15        # a publicação mais velha que vale
 MAX_BUSCA = 8          # bancos numa busca
 MAX_BUSCA_OFERTAS = 40

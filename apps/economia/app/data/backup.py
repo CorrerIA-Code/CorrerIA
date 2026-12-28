@@ -13,6 +13,7 @@ from data import config, documents, files as data_files, versions
 from services import options
 import settings
 import state
+import contextlib
 
 # ---------- Mais › Configurações › Dados: backup na pasta share, começar do zero e a planilha no Importar ----------
 MAX_BACKUPS = 10
@@ -77,17 +78,13 @@ def _criar_backup():
                 if d:
                     z.writestr(f"fotos-item/{fid}.jpg", d)
         os.replace(tmp, final)
-    except OSError as e:  # Sem espaço, dizia «[Errno 28] No space left on device» e deixava a metade do .zip na pasta
-        try:
+    except OSError as e:  # sem espaço, a frase para a pessoa, e a metade do .zip sai da pasta
+        with contextlib.suppress(OSError):
             os.remove(tmp)
-        except OSError:
-            pass
         raise settings.ErroBusca(settings.com_motivo("Não consegui criar o backup. Veja se há espaço livre no Home Assistant e tente de novo.", e)) from e
     for velho in [b["nome"] for b in listar_backups()][MAX_BACKUPS:]:
-        try:
+        with contextlib.suppress(OSError):
             os.remove(os.path.join(settings.SHARE, velho))
-        except OSError:
-            pass
     settings.log(f"backup criado: {nome}")
     return nome
 
@@ -177,10 +174,10 @@ def restaurar_backup(nome):
         raise settings.ErroBusca(settings.NAO_E_BACKUP) from None
     if not isinstance(cfg, dict):
         raise settings.ErroBusca(settings.NAO_E_BACKUP)
-    with state._cfg_trava:
+    with state.cfg_trava:
         versions.guardar_versao("restaurar", forcar=True)
         cfg["rev"] = config._rev_atual()
-        # cada um inteiro, tudo ou nada, e o que o backup não tem sai (a versão de antes guarda tudo)
+        # cada um inteiro, tudo ou nada, e o que o backup não tem sai (a versão feita antes guarda tudo)
         novo = versions._restaurar(cfg, {arq: _do_backup(arq, dados.get(arq)) for arq in versions.DADOS_COPIA})
     try:
         os.makedirs(FOTOS_ITEM, exist_ok=True)

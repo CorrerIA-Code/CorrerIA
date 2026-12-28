@@ -3,7 +3,7 @@ retry-after, a mudança que vira o pedido do sim, as fontes da busca na web, a v
 top_p, top_k, thinking). Sem rede: uma Anthropic de mentira. Dados inventados (Ana, Beto)."""
 import unittest
 from datetime import datetime
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import AppFalso, ServidorFalso, pasta_temp, importar_servidor, FERRAMENTAS_FALSAS
 from integrations import apps as A

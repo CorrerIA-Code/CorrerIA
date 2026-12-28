@@ -1,7 +1,7 @@
-"""Avisos no celular: o app olha para a pessoa, nunca para um aparelho escolhido nele. Os celulares de uma pessoa são os apps do Home
-Assistant (no celular ou no relógio) entre os rastreadores dela (Configurações › Pessoas); o serviço de aviso de cada um
-(notify.mobile_app_*) tem o nome do aparelho, não o do rastreador (device_tracker.meu_celular pode ser notify.mobile_app_pixel_8).
-Cada app tem o avisos.py dele, com o nome, o ícone e os textos. A mesma regra do phones.js dos apps em Node. Só biblioteca padrão."""
+"""Os avisos no celular: o app olha para a pessoa, nunca para um aparelho escolhido nele. Os celulares de uma pessoa são os apps do Home
+Assistant (no celular ou no relógio) entre os rastreadores dela; o serviço de aviso de cada um (notify.mobile_app_*) tem o nome do
+aparelho, não o do rastreador (device_tracker.meu_celular pode ser notify.mobile_app_pixel_8). Cada app tem o avisos.py dele, com o nome,
+o ícone e os textos. A mesma regra do phones.js dos apps em Node."""
 import os
 import re
 import socket

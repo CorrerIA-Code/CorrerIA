@@ -1,11 +1,9 @@
-"""Ferramentas do InventarIA para o CorrerIA (o WhatsApp e qualquer IA com MCP): ler o inventário e gravar (cadastrar, editar, mover e apagar itens;
-criar cômodo). O CorrerIA lista (GET /api/integracao/ferramentas) e chama uma (POST {nome, argumentos, pessoa, cliente}); aqui ficam a lista e as
-regras, e as gravações passam pelas mesmas funções da tela (o Store do server.py: o número do item no cômodo, a data do valor, as versões
-automáticas). A tela vê a mudança pelo /api/rev, como quando outro aparelho muda algo. Nada de fotos, backups, configurações ou chaves. Só
-biblioteca padrão.
+"""As ferramentas do InventarIA para o CorrerIA: ler o inventário e gravar (cadastrar, editar, mover e apagar itens; criar cômodo). O
+CorrerIA lista (GET /api/integracao/ferramentas) e chama uma (POST {nome, argumentos, pessoa, cliente}). As gravações passam pelas mesmas
+funções da tela, que vê a mudança pelo /api/rev. Nada de fotos, backups, configurações ou chaves.
 
-Cada ferramenta: {nome, titulo, descricao, entrada (JSON Schema), grava, apaga}. chamar recebe o próprio server.py (srv), para não importar o
-servidor daqui, e devolve o texto para a IA; um argumento ruim levanta ErroFerramenta (400)."""
+Cada uma: {nome, titulo, descricao, entrada (JSON Schema), grava, apaga}. chamar recebe o próprio servidor (srv), para não importá-lo
+daqui, e devolve o texto para a IA; um argumento ruim levanta ErroFerramenta (400)."""
 from __future__ import annotations
 
 

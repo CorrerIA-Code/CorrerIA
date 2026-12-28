@@ -1,8 +1,6 @@
 """integracao.py: o que o CronologIA lê e faz no GerencIA (contas a pagar, pagar, desfazer, nova) e a chave."""
 import json
-import os
 import re
-import stat
 import unittest
 from calendar import monthrange
 from datetime import date
@@ -142,7 +140,6 @@ class TestPagar(unittest.TestCase):
             d["categorias"] = [{"id": cat, "nome": "Outros"}]
             f = I._achar_fatura(d, "f:cc|2026-12-10")
             banco = f["valor"] + (34.9 if tipo == "despesa" else -12)
-            n = len(d["lancamentos"])
             with self.subTest(tipo=tipo):
                 I.pagar(d, "f:cc|2026-12-10", hoje=HOJE)
                 self.assertEqual(I.dif_da_fatura(d, f, banco, HOJE), 34.9 if tipo == "despesa" else -12)

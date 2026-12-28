@@ -12,7 +12,7 @@ import threading
 import time
 import unittest
 from http.server import ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import importar_servidor, pasta_temp, ServidorFalso
 from tests.test_servidor import esperar
@@ -440,7 +440,7 @@ class TestNaTela(unittest.TestCase):
 
     def test_desligado_nao_existe(self):
         self.assertEqual(self.pedir("GET", "/chrome/")[0], 404, "a opção desligada: a tela do neko não existe")
-        st, e = self.j("GET", "/api/estado")
+        _st, e = self.j("GET", "/api/estado")
         self.assertEqual((e["chrome"]["disponivel"], e["chrome"]["ligado"]), (True, False))
         self.assertEqual(self.j("POST", "/api/chrome/ligar", {}),
                          (400, {"erro": "Ligue o Chrome virtual em Mais › Configurações › Opções › Tela cheia."}))
@@ -481,7 +481,7 @@ class TestNaTela(unittest.TestCase):
         self.assertEqual((st, corpo), (200, b"<!doctype html><title>neko</title><p>Chrome de mentira</p>"))
         st, _, corpo = self.pedir("POST", "/chrome/api/room/clipboard", b'{"text":"Ana"}', {"Content-Type": "application/json", "Connection": "keep-alive"})
         self.assertEqual(json.loads(corpo), {"caminho": "/api/room/clipboard", "corpo": '{"text":"Ana"}'})
-        metodo, caminho, h, _ = self.neko.pedidos[-1]
+        metodo, _caminho, h, _ = self.neko.pedidos[-1]
         self.assertEqual((metodo, h["connection"]), ("POST", "close"))
         # o WebSocket: fica aberto nos dois sentidos e conta quem está vendo
         s = socket.create_connection(("127.0.0.1", self.porta), timeout=10)

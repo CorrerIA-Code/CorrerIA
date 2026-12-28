@@ -19,10 +19,9 @@ import settings
 import state
 from stores import catalog, direct as stores_direct, names, price_test
 
-# ---------- página de ofertas do site, lida sem IA ----------
-# Muita farmácia pequena tem uma página com os produtos e os preços no próprio HTML ("Ofertas", "Comprar pelo WhatsApp"),
-# sem sitemap nem busca. O texto da página é lido por regras: dados schema.org, dados da página (JSON) ou os cartões
-# "nome do produto" + "R$ 0,00". Os itens da lista são achados pelo nome, como no folheto. Respeita o robots.txt.
+# A página de ofertas do site, lida sem IA. Muita farmácia pequena tem uma página com os produtos e os preços no próprio HTML, sem sitemap
+# nem busca. O texto é lido por regras: os dados schema.org, os dados da página (JSON) ou os cartões "nome do produto" + "R$ 0,00". Os itens
+# da lista são achados pelo nome, como no folheto. Respeita o robots.txt.
 PAGINAS_OF = os.path.join(settings.DATA, "paginas_ofertas.json")
 PRECO_BR = re.compile(r"R\$\s*(\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2})")
 PARCELA = re.compile(r"(?i)(\b\d{1,2}\s*x\b|sem juros|parcela|/\s*m[eê]s)")

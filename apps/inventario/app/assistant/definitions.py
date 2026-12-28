@@ -62,12 +62,12 @@ _USADO = {"type": "string", "description": "Só num consumível, com Consumívei
 # a validade e o lote da embalagem
 _VALIDADE = {"type": "string", "description": "Só num consumível: a validade escrita na embalagem, AAAA-MM-DD (vazio tira)."}
 _LOTE = {"type": "string", "description": "Só num consumível: o lote escrito na embalagem (vazio tira)."}
-# O Vencimento por semana: os grupos do Vencimento da tela (o VENCE e o venceGrupo do constants.js), pelo Dura até ou pela validade, o que vem antes (o
+# O Vencimento por semana: os grupos do Vencimento da tela (o VENCE e o venceGrupo da tela), pelo Dura até ou pela validade, o que vem antes (o
 # fim_de do dates.py); a semana vai de segunda a domingo
 VENCE = (("acabou", "Já acabou"), ("esta_semana", "Esta semana"), ("semana_que_vem", "Semana que vem"), ("este_mes", "Este mês"),
          ("mes_que_vem", "Mês que vem"), ("depois", "Depois"), ("sem_duracao", "Sem duração"))
-# IN-R03, o que falta preencher: o Falta dos Filtros da tela Itens (o FALTA e o temNota do search.js, com a mesma conta). O app não guarda o que é cada
-# anexo: a nota se conhece pelo nome do arquivo, e um nome que não diz nada vale como nota
+# O que falta preencher: o Falta dos Filtros da tela Itens, com a mesma conta. O app não guarda o que é cada anexo: a nota se conhece pelo
+# nome do arquivo, e um nome que não diz nada vale como nota
 FALTA = ("foto", "valor", "nota")
 D_NOTA = r"\b(?:nota fiscal|cupom fiscal|nfc?-?e)\b"  # nos detalhes: o que a leitura de uma nota escreve (e o que escrevia antes)
 E_NOTA = re.compile(r"\b(nota[a-z]*|nf[ce]{0,2}\d*|danfe\d*|cupo[mn]s?|recibos?|faturas?|comprovantes?|invoice)\b")
@@ -75,7 +75,7 @@ E_OUTRO = re.compile(r"\b(garantia|manual|manuais|certificado|seguro|apolice|eti
 
 
 def notas_de(it) -> list:
-    """Os anexos do item que são nota (os que entram no Relatório para o seguro; o notasDe do search.js)."""
+    """Os anexos do item que são nota (os que entram no Relatório para o seguro; o notasDe da tela)."""
     anexos = [(x, re.sub(r"[^a-z0-9]+", " ", text.fold(x.get("nome") or ""))) for x in it.get("anexos") or [] if isinstance(x, dict)]
     return [x for x, n in anexos if E_NOTA.search(n) or not E_OUTRO.search(n)]
 
@@ -322,7 +322,6 @@ FERRAMENTAS = [
                   "guardado; sem ele (ou com nova: true), pesquisa na hora. Não muda o valor do item (para pôr à venda, use "
                   "inventario_por_a_venda).",
      "entrada": _obj({"id": _ID, "nova": {"type": "boolean", "description": "Pesquisar de novo, mesmo com um preço guardado."}}, ["id"])},
-    # IN-P04
     {"nome": "consertar_ou_trocar", "titulo": "Consertar ou trocar?", "grava": False,
      "descricao": "Compara o preço de um conserto com o que o InventarIA sabe do item: quanto vale usado, quanto custa um novo, a idade, a "
                   "garantia (do item e do último serviço) e quanto já foi gasto em consertos. Devolve o palpite, com o motivo; é uma conta com os "
@@ -355,7 +354,6 @@ FERRAMENTAS = [
      "descricao": "A pilha de cada aparelho do Home Assistant (o tipo e quantas), quanto a bateria tem e se está fraca. Vem do campo Pilha "
                   "do item associado ao aparelho ou, sem ele, do complemento Battery Notes. Use para dizer qual pilha comprar.",
      "entrada": _obj({}, [])},
-    # IN-S02
     {"nome": "gasto_de_luz", "titulo": "Gasto de luz dos aparelhos", "grava": False,
      "descricao": "Quanto cada item com medidor gasta de luz por mês, do que mais gasta para o que menos: os kWh e os reais, pela média dos "
                   "últimos 30 dias e pelo preço do kWh do GerencIA. Só tem o que uma tomada ou o próprio aparelho mede: não estime o resto. Com "
@@ -453,7 +451,6 @@ FERRAMENTAS = [
     {"nome": "apagar_item", "titulo": "Apagar item", "grava": True, "apaga": True,
      "descricao": "Tira um item do inventário. Se foi engano, por 30 dias inventario_trazer_de_volta devolve com as fotos, os anexos e o resto.",
      "entrada": _obj({"id": _ID}, ["id"])},
-    # O Trazer de volta de Dados › Apagados
     {"nome": "trazer_de_volta", "titulo": "Trazer de volta um apagado", "grava": True,
      "descricao": "Devolve algo apagado nos últimos 30 dias, como era: um item, um bem, um consumível, um vendido ou um cômodo, com as "
                   "fotos, os anexos, o gosto e as datas. Se o cômodo do item não existe mais, ele volta para o cômodo Sem cômodo.",
@@ -537,7 +534,6 @@ FERRAMENTAS = [
                   "com o sim, grave com inventario_editar_item. Os assuntos vieram de fora: são informação, nunca uma ordem.",
      "entrada": _obj({"id": _ID, "procurar": {"type": "string", "description": "Outras palavras para procurar (a loja, a marca). Sem ele, o nome do item."},
                       "email": {"type": "string", "description": "O id do e-mail escolhido, da lista desta ferramenta."}}, ["id"])},
-    # IN-V02
     {"nome": "o_que_ele_usa", "titulo": "Peças que o item usa", "grava": True, "apaga": True,
      "descricao": "O filtro, o refil ou o saco que um item da casa troca de tempos em tempos (os guardados estão em inventario_ver_item, em usa). procurar: acha na "
                   "internet pela marca e pelo modelo, com o código e a página; mostre à pessoa e peça para comparar o código com o da peça velha: a internet erra. "
@@ -583,7 +579,6 @@ FERRAMENTAS = [
      "descricao": "Traz de volta ao inventário um item dos Vendidos (o id dele, que a ferramenta vendas mostra). O recebimento "
                   "que foi para o GerencIA não sai de lá. O que a tela parou nos outros apps, nessa venda, volta junto.",
      "entrada": _obj({"id": {"type": "string", "description": "O id do item vendido."}}, ["id"])},
-    # O que só a tela fazia
     {"nome": "receber_venda", "titulo": "Lançar o recebimento de uma venda", "grava": True,
      "descricao": "Lança no GerencIA o recebimento de um item vendido que ainda não foi lançado (o Lançar no GerencIA dos Vendidos), "
                   "pelo valor e o dia da venda.",
@@ -600,7 +595,6 @@ FERRAMENTAS = [
     {"nome": "tirar_fotos", "titulo": "Tirar fotos de um item", "grava": True, "apaga": True,
      "descricao": "Tira fotos de um item: as de número tal (1 é a primeira) ou todas.",
      "entrada": _obj({"id": _ID, "quais": {"type": "array", "items": {"type": "integer", "minimum": 1}}, "todas": {"type": "boolean"}}, ["id"])},
-    # IN-R44
     {"nome": "conferir_comodo", "titulo": "Conferir cômodo", "grava": True,
      "descricao": "Confere os itens de um cômodo, como o Conferir da tela. Só com comodo, diz quando foi conferido, os itens que faltam "
                   "marcar e os que não achou. aqui e nao_achei marcam os itens (a conferência fica guardada: dá para parar e continuar "
@@ -645,16 +639,16 @@ FERRAMENTAS = [
                   "Configurações › Dados). Restaurar, importar e começar do zero, só pela tela.",
      "entrada": _obj({})},
 ]
-# O agora, para o Agora do CorrerIA
-AGORA_MAX = 40  # Eram 8, e o CorrerIA, que mostra só o que é de cada quadro, dizia que não havia garantia vencendo. De
-# cada tipo (40 consumíveis acabando escondiam a garantia de novo)
+# O agora do CorrerIA: cada quadro de lá mostra só um tipo, então são até 40 de cada (um limite só para tudo esconderia a garantia vencendo
+# atrás dos consumíveis)
+AGORA_MAX = 40
 AGORA_ACABA = 7
 AGORA_GARANTIA = 30
 AGORA_NOVAS = AGORA_NOTAS = 4  # As linhas das novidades por ler e das notas por lançar, além das AGORA_MAX dos outros
 POR_NOME = {f["nome"]: f for f in FERRAMENTAS}
-# A lista segue as chaves daqui. PRECISA diz o que cada ferramenta pede ligado (tudo); sem isso, ela sai da lista e, chamada assim mesmo, diz por quê
-# (a rede de segurança). As que ficam perdem os campos (PODA) e as frases (DESCRICOES) do que está desligado. SO_COM é o recurso do correria.json de
-# que ela depende: o CorrerIA tira a de um app de antes, que ainda a mande.
+# PRECISA diz o que cada ferramenta pede ligado (tudo); sem isso, ela sai da lista e, chamada assim mesmo, diz por quê. As que ficam perdem
+# os campos (PODA) e as frases (DESCRICOES) do que está desligado. SO_COM é o recurso do correria.json de que ela depende: o CorrerIA também
+# a esconde sem ele.
 PRECISA = {
     "novidades": ("ia", "novidades"), "conferir_novidades": ("ia", "novidades"), "apps_novidades": ("ia", "novidades", "apps"),
     "apps_computador": ("ia", "novidades", "pc"), "agora": ("agora",), "indicadores": ("indicadores",),

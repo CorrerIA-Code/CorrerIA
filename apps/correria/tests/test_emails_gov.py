@@ -7,7 +7,7 @@ import threading
 import unittest
 import urllib.parse
 from datetime import datetime
-from unittest import mock
+import unittest.mock as mock
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [AQUI, os.path.join(os.path.dirname(AQUI), "app")]

@@ -128,7 +128,7 @@ with sync_playwright() as p:
         check(texto() == antes and a.evaluate(FOLHA)["n"] == 2, f"{tag}: o Desfazer traz de volta")
 
         # ---- a lista de Folhas e o nome: sem a marca
-        nome = a.evaluate("async (el, id) => { await el.api.savePage({block: id, text: '[Foto abc1234q]\\nReceita da Maria Aparecida'}); await el.api.savePage({block: id, text: '[Foto abc1234q]'}); el._go('/buscar'); await el.updateComplete; }", bid)
+        a.evaluate("async (el, id) => { await el.api.savePage({block: id, text: '[Foto abc1234q]\\nReceita da Maria Aparecida'}); await el.api.savePage({block: id, text: '[Foto abc1234q]'}); el._go('/buscar'); await el.updateComplete; }", bid)
         espera(600)
         linhas = a.locator("main").inner_text()
         check("[Foto" not in linhas and "Receita da Maria Aparecida" in linhas and "\nFoto\n" in linhas, f"{tag}: nas Folhas, o nome sem a marca")

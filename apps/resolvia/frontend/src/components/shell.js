@@ -2,7 +2,7 @@
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { BUSCA_NADA, temTudo } from "../shared/busca.js";
 import { colorVars, fold, plural, greeting } from "../helpers/util.js";
-import { VERSION, JANELAS_LARGAS } from "../core/resolvia-panel.js";
+import { VERSION, JANELAS_LARGAS } from "../core/labels.js";
 import { icon, IN_MORE, LADO_CURTO, store } from "../core/keys.js";
 import { ShellBase } from "../shared/shell.js";
 

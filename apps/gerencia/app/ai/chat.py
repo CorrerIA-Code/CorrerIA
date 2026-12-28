@@ -1,8 +1,6 @@
-"""Conversar com a IA (o balão ao lado do microfone): o resumo dos dados que a IA recebe, as instruções, as ações
-que ela propõe (a pessoa confirma na tela) e a conversa guardada (as últimas mensagens, no banco de dados).
-
-A IA é a mesma da leitura (ação ai_task.generate_data do Home Assistant); o server.py chama, limpa as ações com as
-mesmas regras da leitura por IA e grava. Aqui só biblioteca padrão e nada de rede."""
+"""A Conversa: o resumo dos dados que a IA recebe, as instruções, as ações que ela propõe (a pessoa confirma na tela) e a conversa guardada
+(as últimas mensagens, no banco). Aqui, nada de rede: quem chama a IA, limpa as ações com as mesmas regras da leitura por IA e grava é o
+servidor."""
 import re
 import secrets
 import threading
@@ -167,7 +165,7 @@ def resumo(d, hoje=None, bens=None, extras=""):
             L.append(f"{l.get('data')} | {tipo} | {l.get('descricao', '')} | {_brl(calc.num(l.get('valor')))} | {cats.get(l.get('categoria'), '')} | {sit} | {conta}" + (f" | {mais}" if mais else ""))
         _mais(L, len(lanc), 80, "lançamentos (os mais antigos)")
 
-    # Os últimos 12 meses (o que entrou e o que saiu de cada um, pela data, 1.202.6; antes, só 45 dias de lançamentos)
+    # Os últimos 12 meses (o que entrou e o que saiu de cada um, pela data)
     meses = []
     for k in range(12):
         ym = calc._data_mes(hoje.year, hoje.month - k, 1).isoformat()[:7]
@@ -223,8 +221,7 @@ def resumo(d, hoje=None, bens=None, extras=""):
         L.append(f"Índices ao ano: CDI {calc.fmt_pct(ix.get('cdi', 0))}%, Selic {calc.fmt_pct(ix.get('selic', 0))}%, IPCA {calc.fmt_pct(ix.get('ipca', 0))}%.")
     casa = bens.get("hoje") or 0 if isinstance(bens, dict) and bens.get("ok") and bens.get("n") and d.get("ajustes", {}).get("bens") is not False else 0
     if invs or casa:
-        # O patrimônio da tela (o placar do Agora): só o seu, investido mais os bens (os do InventarIA com o valor de hoje); antes ia só a soma dos
-        # investimentos, e a IA dizia um patrimônio diferente do da tela
+        # O patrimônio da tela (o placar do Agora): só o seu, investido mais os bens (os do InventarIA com o valor de hoje)
         p = calc.patrimonio(d, hoje, casa)
         L.append(f"Patrimônio (como na tela; o dinheiro de outras pessoas fica fora): {_brl(p['patrimonio'])} = investido "
                  f"{_brl(p['investido'])} + bens {_brl(p['bens'])}" + (f" - o que falta dos financiamentos {_brl(p['falta_pagar'])}" if p["falta_pagar"] else "")
@@ -350,8 +347,8 @@ FAMILIA = ("Este app é um dos apps da casa (a família da CorrerIA Code), cada 
 
 
 def instrucoes(d, historico, tela="", aba="", usuario="", hoje=None, anexos=0, bens=None, extras="", do_manual=""):
-    """O pedido para a IA: quem ela é, a tela que a pessoa vê, os dados, as ações e a conversa (a última mensagem é a pergunta). do_manual: os
-    trechos do manual, só na pergunta de como usar o app (o do_manual)."""
+    """O pedido para a IA: quem ela é, a tela que a pessoa vê, os dados, as ações e a conversa (a última mensagem é a pergunta). do_manual:
+    os trechos do manual, só na pergunta de como usar o app."""
     hoje = hoje or date.today()
     nome = (usuario or "").split(" ")[0]
     partes = [

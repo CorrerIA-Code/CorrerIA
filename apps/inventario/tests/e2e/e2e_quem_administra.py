@@ -100,7 +100,7 @@ async def o_servidor_recusa(r, b):
         await fr.wait_for_selector("dialog[open]", state="detached")
     r.eq((len(r.data()["items"]), len(r.data()["rooms"])), (39, 6), "e a casa continua a mesma")
     await fecha(ctx)
-    ctx, pg, fr = await na_casa(r, b, "c390", "light", ANA, "u-ana", "#/config/dados", '[data-act="backup-create"]')
+    ctx, _pg, fr = await na_casa(r, b, "c390", "light", ANA, "u-ana", "#/config/dados", '[data-act="backup-create"]')
     await fr.set_input_files("#pick-import", arq)
     await fr.click('dialog[aria-label="Trocar o inventário atual?"] [data-r="1"]')
     await fr.wait_for_selector("#toasts .toast:has-text('Inventário importado')")

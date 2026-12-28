@@ -5,7 +5,7 @@ import { BUSCA_NADA } from "../shared/busca.js";
 import { achou, tempoDoAviso, daquiA } from "../helpers/util.js";
 import { ditoDasFotos, linksToText } from "../../../rootfs/app/helpers/links.js";
 import { IN_MORE, icon, LADO_CURTO } from "../core/keys.js";
-import { JANELAS_LARGAS, sheetIc } from "../core/memoria-app.js";
+import { JANELAS_LARGAS, sheetIc } from "../core/labels.js";
 import { ShellBase } from "../shared/shell.js";
 
 const PAGE_IC = { Agora: "clock-3", Blocos: "library", Folhas: "file-text", Mais: "ellipsis", Categorias: "tag", "Gráficos": "chart-column", "Configurações": "settings-2", Sobre: "info", "Relatório": "clipboard-list" };

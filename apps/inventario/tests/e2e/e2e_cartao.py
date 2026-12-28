@@ -92,7 +92,7 @@ async def body(r, p):
     r.eq({k: v for k, v in r.data()["items"][-1]["card"].items() if k != "ate"}, {"id": "k-azul", "nome": "Banco Azul · Ana · Black", "meses": 12, "em": dias(-1).isoformat()}, "gravado no item")
     await ctx.close()
     r.api("PUT", f"/api/items/{it['id']}", {"card": {"id": "k-azul", "em": compra.isoformat()}})
-    ate, ate_br = ano_mais(fab), br(ano_mais(fab))
+    _ate, ate_br = ano_mais(fab), br(ano_mais(fab))
 
     # -- a ficha e o Agora, sem o bilhete
     for tam, tema in (("cel390", "dark"), ("cel390", "light"), ("estreito", "light"), ("pc", "light"), ("pc", "dark")):

@@ -10,13 +10,14 @@ from search import brands, compare, focused, merge, run as search_run, silent_st
 from services import options
 import settings
 import state
+import contextlib
 
-# ---------- A fila das buscas ---------- A causa: uma busca só para tudo (BUSCA["rodando"]); o segundo pedido voltava com ja_rodando e a página, com
-# um buscaItem só, tirava o «Buscando» dos dois (a primeira seguia no servidor, sem ninguém olhando). Agora nenhum pedido é recusado: o Buscar
-# ofertas e o Comparar preço entram na FILA e os itens, cada um com o seu estado em BUSCA_ITENS (fila, buscando, pronto ou erro, com a mensagem);
-# _anda_fila começa o próximo, na ordem em que vieram, quando nenhuma busca está rodando (os itens da fila vão juntos, até MAX_FOCADA). Uma por vez,
-# porque todas gravam o mesmo ofertas.json e perguntam às mesmas lojas. A busca que passa do tempo dela (BUSCA_TEMPO: presa num site que não responde
-# e não cai) solta a vez (busca_ocupada) e os itens dela viram erro; a que termina depois disso não mexe na vez da seguinte (BUSCA["vez"]).
+# A fila das buscas. Nenhum pedido é recusado: o Buscar ofertas e o Comparar preço entram na FILA, e os itens, cada um com o seu estado em
+# BUSCA_ITENS (fila, buscando, pronto ou erro, com a mensagem). O _anda_fila começa o próximo, na ordem em que vieram, quando nenhuma busca
+# está rodando (os itens da fila vão juntos, até MAX_FOCADA). Uma por vez, porque todas gravam as mesmas ofertas e perguntam às mesmas
+# lojas.
+# A busca que passa do tempo dela (BUSCA_TEMPO: presa num site que não responde e não cai) solta a vez (busca_ocupada), e os itens dela
+# viram erro; a que termina depois disso não mexe na vez da seguinte (BUSCA["vez"]).
 FILA = []  # [{"tipo": "tudo" | "comparar" | "marcas", "arg", "em"}]
 BUSCA_ITENS = {}  # norm(nome) -> {"nome", "estado", "msg", "em"}
 BUSCA_TEMPO = {"tudo": 30 * 60, "comparar": 6 * 60, "itens": 6 * 60, "marcas": 6 * 60}
@@ -39,7 +40,7 @@ def _conta_fonte(ok):
 
 
 def busca_ocupada():
-    """Se uma busca está rodando de verdade (chame com a _trava). A que passou do tempo dela sem terminar solta a vez."""
+    """Se uma busca está rodando de verdade (chame com a trava). A que passou do tempo dela sem terminar solta a vez."""
     if state.BUSCA["rodando"] and time.time() > (state.BUSCA.get("expira") or float("inf")):
         settings.log(f"a busca ({state.BUSCA.get('tipo') or 'busca'}) passou do tempo sem terminar: solta a vez")
         state.BUSCA.update({"rodando": False, "etapa": None, "erro": "A busca demorou demais e parou. Tente de novo.", "terminou_em": dates.agora(),
@@ -51,20 +52,20 @@ def busca_ocupada():
 
 
 def _ocupada():
-    """busca_ocupada com a _trava."""
-    with state._trava:
+    """busca_ocupada com a trava."""
+    with state.trava:
         return busca_ocupada()
 
 
 def _ocupa(tipo, oferta=None):
-    """Marca a busca como rodando (com a _trava): o tempo dela, uma vez nova e a oferta do Comparar."""
+    """Marca a busca como rodando (com a trava): o tempo dela, uma vez nova e a oferta do Comparar."""
     state.BUSCA.update({"rodando": True, "tipo": tipo, "desde": time.time(), "expira": time.time() + BUSCA_TEMPO[tipo], "vez": (state.BUSCA.get("vez") or 0) + 1,
                   "oferta": oferta})
 
 
 def _solta(minha):
     """O fim de uma busca: solta a vez só se ainda é dela; depois, a próxima da fila."""
-    with state._trava:
+    with state.trava:
         if state.BUSCA.get("vez") == minha:
             silent_stores.anota_mudas()
             state.BUSCA.update({"rodando": False, "etapa": None, "terminou_em": dates.agora()})
@@ -73,7 +74,7 @@ def _solta(minha):
 
 def _marca_itens_msg(res):
     """{nome: msg} no item que segue buscando ("online", os sites já acharam e a IA procura no online)."""
-    with state._trava:
+    with state.trava:
         for n, msg in res.items():
             e = BUSCA_ITENS.get(text.norm(n))
             if e and e["estado"] == "buscando":
@@ -82,7 +83,7 @@ def _marca_itens_msg(res):
 
 def _marca_itens(res):
     """{nome: (estado, msg)}: o resultado de cada item que estava buscando (o pedido pelo CorrerIA não entra aqui)."""
-    with state._trava:
+    with state.trava:
         for n, (est, msg) in res.items():
             e = BUSCA_ITENS.get(text.norm(n))
             if e and e["estado"] == "buscando":
@@ -92,7 +93,7 @@ def _marca_itens(res):
 def pedir_busca(tipo, arg=None):
     """Põe a busca na fila e começa, se der; nunca recusa. tipo "itens": arg são os nomes (o item que já está na fila ou
     buscando fica como está). Devolve, dos itens, {nome: {estado, msg}}; das outras, "agora" ou "fila"."""
-    with state._trava:
+    with state.trava:
         if tipo == "itens":
             for n in arg:
                 e = BUSCA_ITENS.get(text.norm(n))
@@ -101,7 +102,7 @@ def pedir_busca(tipo, arg=None):
         elif not any(j["tipo"] == tipo and j["arg"] == arg for j in FILA):
             FILA.append({"tipo": tipo, "arg": arg, "em": time.time()})
     _anda_fila()
-    with state._trava:
+    with state.trava:
         if tipo == "itens":
             return {n: {"estado": BUSCA_ITENS[text.norm(n)]["estado"], "msg": BUSCA_ITENS[text.norm(n)]["msg"]} for n in arg}
         return "fila" if any(j["tipo"] == tipo and j["arg"] == arg for j in FILA) else "agora"
@@ -109,7 +110,7 @@ def pedir_busca(tipo, arg=None):
 
 def _anda_fila():
     """Começa a próxima busca da fila, se nenhuma está rodando. Devolve se começou."""
-    with state._trava:
+    with state.trava:
         if busca_ocupada():
             return False
         fila_itens = sorted((e for e in BUSCA_ITENS.values() if e["estado"] == "fila"), key=lambda e: e["em"])
@@ -133,7 +134,7 @@ def _anda_fila():
 def estado_busca():
     """O /api/busca: a busca de agora, quantas esperam e o estado de cada item pedido (anda a fila antes, se parou)."""
     _anda_fila()
-    with state._trava:
+    with state.trava:
         busca_ocupada()
         for k in [k for k, e in BUSCA_ITENS.items() if e["estado"] in ("pronto", "erro") and time.time() - e["em"] > ITEM_GUARDA]:
             del BUSCA_ITENS[k]
@@ -216,10 +217,8 @@ def buscar_itens(itens):
         state.BUSCA["erro"] = settings.com_motivo(settings.BUSCA_FALHOU, e)
         _marca_itens({n: ("erro", state.BUSCA["erro"]) for n in itens})
     finally:
-        try:
+        with contextlib.suppress(OSError):
             vocabulary.grava_vocab()
-        except OSError:
-            pass
         if not state.BUSCA["erro"]:
             search_run._sites_da_busca(itens)
         _solta(minha)

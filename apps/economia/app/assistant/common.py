@@ -51,8 +51,7 @@ def _link_da_loja(nome, cfg, of):
     return next((u for u in us if text.url_ok(u)), None)
 
 
-# ---------- O que só a tela fazia (a auditoria da tela contra as ferramentas) ----------
-# Cada uma devolve (texto, mudança); a mudança é {"tipo": "refaz", nome, args}: a página que gravar com a revisão velha roda a
+# Cada ferramenta devolve (texto, mudança); a mudança é {"tipo": "refaz", nome, args}: a página que gravar com a revisão anterior roda a
 # mesma ferramenta de novo, com os argumentos já resolvidos (os ids), no aplicar_diario.
 
 def _refaz(nome, a, produto):

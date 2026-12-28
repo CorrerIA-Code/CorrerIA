@@ -5,7 +5,7 @@ import base64
 import json
 import os
 import unittest
-from unittest import mock
+import unittest.mock as mock
 from datetime import date
 
 from tests.base import ServidorFalso, importar_servidor, Servidor

@@ -13,7 +13,7 @@ As regras de sempre. Onde guardar uma coisa nova e como provar: o `SKILL.md`.
   tipo entra nele na mesma versão. Um arquivo errado impede o app de abrir: a publicação (`release.yml`) liga a imagem com ele
   e reprova o que ele barrar. Aqui, sem o Home Assistant, nada é barrado: o teste local não vê isso.
 - **O banco** (28/12): os dados da casa ficam num
-  arquivo SQLite por app (`/data/<app>.db`), lidos e gravados só pelo `banco.py` ou pelo `lib/banco.js`, iguais nos apps. Cada
+  arquivo SQLite por app (`/data/<app>.db`), lidos e gravados só pelo `banco.py` ou pelo `shared/banco.js`, iguais nos apps. Cada
   arquivo de antes (`ofertas.json`) é hoje um documento dele; as visões `v_…` abrem os dados no Excel e no Power BI, pelo **Baixar
   banco**. As chaves, as senhas e as sessões ficam fora do banco. Dado novo, campo novo, visão: o `SKILL.md`.
 - **O que vem de fora tem limite** (a revisão de segurança de 27/12): o corpo do pedido, o que um ZIP, um gzip ou um PDF vira ao abrir,

@@ -2,7 +2,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { Store, normalize } from "../rootfs/app/data/store.js";
 import { buildSchedule, currentAt, opensFor, ownerName } from "../rootfs/app/services/schedule.js";

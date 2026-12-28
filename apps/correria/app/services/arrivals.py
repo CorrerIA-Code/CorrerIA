@@ -37,7 +37,7 @@ def _gente_da_casa():
 
 def chegadas_tela(exige=True):
     """GET /api/chegadas: as pessoas, os lugares e cada chegada, com onde a pessoa está agora. Quem é acompanhado também vê. exige False
-    (depois de gravar): sem a resposta do Home Assistant, a lista vem sem os nomes dele, e não um erro do que deu certo."""
+    (depois de gravar): sem a resposta do Home Assistant, a lista vem sem os nomes dele, em vez de dar erro no que deu certo."""
     c, agora = config.ler_config(), datetime.now().astimezone()
     try:
         g = _gente_da_casa()

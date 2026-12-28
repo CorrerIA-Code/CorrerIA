@@ -11,7 +11,7 @@ async def body(r, p):
     r.app.request("PUT", "api/settings", {"consumiveis": True})
     st, _, area = r.app.request("POST", "api/rooms", {"kind": "bens"})
     r.app.request("POST", "api/items", {"room": area["room"]["id"], "name": "Carro Exemplo", "cat": "veiculos", "value": 50000})
-    st, _, cons = r.app.request("POST", "api/rooms", {"kind": "consumiveis"})
+    _st, _, cons = r.app.request("POST", "api/rooms", {"kind": "consumiveis"})
     r.app.request("POST", "api/items", {"room": cons["room"]["id"], "name": "Detergente Exemplo", "dur": 1})
     r.app.request("POST", "api/items", {"room": cons["room"]["id"], "name": "Sabão Exemplo", "dur": 30})
     sala = r.data()["rooms"][0]["id"]

@@ -3,7 +3,6 @@ curvas do PDF. O mesmo teste nos apps em Python que fazem PDF (o CorrerIA, o Ger
 import math
 import unittest
 
-from _boot import helpers  # noqa: F401  (põe o app no caminho)
 from shared import pdf
 
 

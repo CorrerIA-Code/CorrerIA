@@ -14,14 +14,13 @@ from integrations import correria, home_assistant, web as web_mod
 from services import options
 import settings
 import state
+import contextlib
 
 # ---------- IA do Home Assistant ----------
 def opcao_ia_migrar():
-    """Ao iniciar: a «Tarefa de IA (opcional)» da aba Configuração do Home Assistant saiu (nos outros
-    sete apps essa aba é vazia, e tudo se escolhe dentro do app). Quem a preencheu continua com a mesma IA: o valor passa, uma
-    vez só, para o Para conversar (uma tarefa de IA) ou o Para buscar ofertas (um assistente de conversa) de Mais ›
-    Configurações › Integrações, onde ela valia: só se nada foi escolhido lá. O Supervisor regrava o options.json sem o que o
-    config.yaml não declara, então o valor vem do que ele guarda do app (/addons/self/info)."""
+    """Ao iniciar: a antiga «Tarefa de IA (opcional)» da aba Configuração do Home Assistant passa, uma vez só, para o Para conversar (uma
+    tarefa de IA) ou o Para buscar ofertas (um assistente de conversa) das Integrações, se nada foi escolhido lá. O Supervisor regrava o
+    options.json sem o que o config.yaml não declara: o valor vem do que ele guarda do app (/addons/self/info)."""
     raiz, sup, _ = settings.HA_API.partition("/core/api")
     token = home_assistant.token_ha()
     if not sup or not token or os.path.exists(settings.OPCAO_IA):
@@ -35,7 +34,7 @@ def opcao_ia_migrar():
         return
     try:
         if velha:
-            with state._cfg_trava:
+            with state.cfg_trava:
                 c = config.ler_config()
                 if not c.get("rev"):  # a casa ainda não gravou nada: fica para quando ela existir
                     return
@@ -92,12 +91,9 @@ def ia_conversa():
 
 
 def ia_escolhida(uso):
-    """A IA de cada uso (Mais › Configurações › Integrações › IA), como nos outros apps: conversa, fotos (ler fotos e PDFs) ou busca
-     (pesquisar na
-     internet); a de fotos ou de pesquisar em branco é a de conversar. O Claude e o Gemini do CorrerIA que pesquisa entram na
-     de pesquisar, como no InventarIA; a escolhida vale sempre (se o CorrerIA deixou de pesquisar, o pedido diz que ela saiu); em
-     branco, a
-     de conversar pelo CorrerIA só vale se ele pesquisa (sem isso, a padrão do Home Assistant, e a caixa diz isso)."""
+    """A IA de cada uso (Mais › Configurações › Integrações › IA): conversa, fotos (ler fotos e PDFs) ou busca (pesquisar na internet); a de
+    fotos ou de pesquisar em branco é a de conversar. A escolhida vale sempre: se o CorrerIA deixou de pesquisar, o pedido diz que ela
+    saiu. Em branco, a de conversar pelo CorrerIA só vale se ele pesquisa; senão, a padrão do Home Assistant, e a caixa diz isso."""
     if uso in ("conversa", "avaliar", "conversa-fotos"):
         return ia_da_conversa(web=uso == "avaliar", fotos=uso == "conversa-fotos")
     ent, conv = str(((config.ler_config().get("ia") or {}).get(uso)) or "").strip(), ia_conversa()
@@ -107,10 +103,9 @@ def ia_escolhida(uso):
 
 
 def ia_da_conversa(web=False, fotos=False):
-    """A conversa usa só uma tarefa de IA (gera texto e não mexe na casa), nunca um assistente de conversa: a Para conversar. Para avaliar um produto
-    (web), a de pesquisar vem primeiro, se for uma tarefa de IA: é ela que tem a busca na web; com uma foto ou um PDF (fotos), a de ler fotos e
-    PDFs. Com a web, nunca o Claude ou o Gemini do CorrerIA (por lá a IA não buscava na web): a de conversar pelo CorrerIA vira a padrão do Home
-    Assistant. Com o CorrerIA que pesquisa, o Claude e o Gemini de lá também na web."""
+    """A conversa usa só uma tarefa de IA (gera texto e não mexe na casa), nunca um assistente de conversa: a Para conversar. Para avaliar
+    um produto (web), a de pesquisar vem primeiro, se for uma tarefa de IA; com uma foto ou um PDF (fotos), a de ler fotos e PDFs. Com a
+    web, a do CorrerIA só vale quando ele pesquisa; senão, a padrão do Home Assistant."""
     if web or fotos:
         ent = str(((config.ler_config().get("ia") or {}).get("busca" if web else "fotos")) or "").strip()
         if ent.startswith("ai_task.") or (fotos and central_ia.eh_central(ent)) or (web and central_ia.eh_central(ent)):
@@ -218,10 +213,10 @@ def _anexos_media(arquivos, prefixo, feitos):
 
 
 def chamar_ai_task(nome, instrucoes, anexos=None, uso="busca", arquivos=(), prefixo="anexo"):
-    """O caminho único da IA: toda chamada passa por aqui (a busca, os encartes, os folhetos, as fotos, a nota, a Conversa, o Avaliar, os testes). A
-    tarefa de IA do Home Assistant (ai_task.generate_data; os arquivos [(bytes, mime)] vão um instante pela pasta de mídia, com o nome começando
-    por prefixo, e são apagados depois; anexos: os que já estão lá) ou, com correria.claude e correria.gemini, a central do CorrerIA (os arquivos
-    em base64). Nunca outra IA no lugar da escolhida. Conta no Uso da IA (pelo CorrerIA, com os tokens de verdade e o custo)."""
+    """O caminho único da IA: toda chamada passa por aqui. A tarefa de IA do Home Assistant (ai_task.generate_data; os arquivos [(bytes,
+    mime)] vão um instante pela pasta de mídia, com o nome começando por prefixo, e são apagados depois; anexos: os que já estão lá) ou,
+    com uma IA do CorrerIA escolhida, a central dele (os arquivos em base64). Nunca outra IA no lugar da escolhida. Conta no Uso da IA
+    (pelo CorrerIA, com os tokens de verdade e o custo)."""
     if not options.ia_ligada():
         raise settings.ErroBusca(options.IA_DESLIGADA)
     entidade = ia_escolhida(uso)
@@ -233,10 +228,8 @@ def chamar_ai_task(nome, instrucoes, anexos=None, uso="busca", arquivos=(), pref
         try:
             r = _chamar_ai_task(nome, instrucoes, anexos, uso, entidade, list(arquivos) if central else [], gasto)
             resultado = "ok"
-            try:
+            with contextlib.suppress(TypeError, ValueError):
                 saida = len(json.dumps(r, ensure_ascii=False))
-            except (TypeError, ValueError):
-                pass
             return r
         except settings.ErroCota:
             resultado = "cota"
@@ -252,10 +245,8 @@ def chamar_ai_task(nome, instrucoes, anexos=None, uso="busca", arquivos=(), pref
                 settings.log(f"uso da IA: {e}")
     finally:
         for a in feitos:
-            try:
+            with contextlib.suppress(OSError):
                 os.remove(a)
-            except OSError:
-                pass
 
 
 def _pela_central(nome, guardado, entidade, arquivos, gasto, pesquisar=False):

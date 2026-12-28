@@ -14,11 +14,10 @@ from search import compare, queue, results
 from services import price_history
 import settings
 
-# ---------- Loja nova demais: desde quando o site de uma loja da internet existe ----------
-# O dia em que o endereço foi criado vem do registro público dele (RDAP: o Registro.br no .br, a Verisign no .com e no .net), sem
-# chave e sem IA; só o domínio vai para fora. Fica em /data/sites_desde.json: o do antigo vale um ano (a data não muda); o do novo e o
-# que o registro não disse, 30 dias. Com menos de 6 meses, a oferta ganha a etiqueta Site novo e o preço fica à parte, fora do menor
-# preço: isso é posto na leitura (marca_sites_novos), e o ofertas.json não muda.
+# Loja nova demais: o dia em que o endereço do site foi criado vem do registro público dele (RDAP: o Registro.br no .br, a Verisign no .com
+# e no .net), sem chave e sem IA; só o domínio vai para fora. O do antigo vale um ano (a data não muda); o do novo e o que o registro não
+# disse, 30 dias. Com menos de 6 meses, a oferta ganha a etiqueta Site novo e o preço fica fora do menor preço: isso é posto na leitura
+# (marca_sites_novos), sem mudar as ofertas guardadas.
 RDAP_BR = os.environ.get("OFERTAS_RDAP_BR", "https://rdap.registro.br")  # os dois, só para testes: o registro falso
 RDAP_COM = os.environ.get("OFERTAS_RDAP_COM", "https://rdap.verisign.com")
 SITES_DESDE = os.path.join(settings.DATA, "sites_desde.json")

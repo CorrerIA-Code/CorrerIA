@@ -3,7 +3,7 @@
 import { startStack, day, isoAt, ymd, waitFor } from "./harness.mjs";
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "../_source.mjs";
 import http from "node:http";
 import path from "node:path";
 import { readZip } from "../../rootfs/app/shared/zip.js";

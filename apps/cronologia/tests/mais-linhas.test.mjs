@@ -3,7 +3,7 @@
 // Mais tem uma regra .menu-row só.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 
 const css = readFileSync(new URL("../frontend/src/styles/styles.js", import.meta.url), "utf8");
 const app = readFileSync(new URL("../frontend/src/core/cronologia-app.js", import.meta.url), "utf8");

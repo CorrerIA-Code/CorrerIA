@@ -7,6 +7,7 @@ from data import files, store
 from helpers import dates
 import settings
 from shared import arquivos
+import contextlib
 
 
 class Historico:
@@ -49,10 +50,8 @@ class Historico:
         for antes in (False, True):
             grupo = [s for s in todas if (reasons.get(s["name"], "auto") != "auto") == antes]
             for old in grupo[settings.HISTORY_KEEP:]:
-                try:
+                with contextlib.suppress(OSError):
                     os.unlink(os.path.join(settings.HISTORY_DIR, old["name"]))
-                except OSError:
-                    pass
         keep = {k: v for k, v in reasons.items() if os.path.exists(os.path.join(settings.HISTORY_DIR, k))}
         if keep != reasons:
             try:

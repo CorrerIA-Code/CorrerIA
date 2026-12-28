@@ -196,7 +196,7 @@ class Sozinho(unittest.TestCase):
         self.assertEqual(ha.calls("POST", "/core/api/services/notify/"), [], "sem aviso escolhido, não avisa")
 
     def test_sem_intervalo_nao_confere(self):
-        app, ha = self.subir(news_hora="00:00", news_aviso=True, news_para=[ANA])
+        app, _ha = self.subir(news_hora="00:00", news_aviso=True, news_para=[ANA])
         time.sleep(3)
         self.assertIsNone(app.ok("GET", "api/news")["ultima"], "Conferir sozinho: Não")
         self.assertEqual(app.ok("GET", "api/ai/usage")["today"]["calls"], 0, "e não chama a IA")

@@ -111,7 +111,7 @@ class BuscaVtex(Base):
         r = self.busca("Azeite 500 ml")["Azeite 500 ml"]
         self.assertEqual({k: (v["preco"] if isinstance(v, dict) else v) for k, v in r["precos"].items()}, {"merc-giassi": 39.9})
         S = self.S
-        cat, parcial = S.normalizar("mercados", {"lojas": [], "ofertas": [], "cupons": [], "lista": [{"produto": "Azeite 500 ml", "base": {"quantidade": 0.5, "unidade": "L"},
+        _cat, parcial = S.normalizar("mercados", {"lojas": [], "ofertas": [], "cupons": [], "lista": [{"produto": "Azeite 500 ml", "base": {"quantidade": 0.5, "unidade": "L"},
             "precos": [{"rede": "Giassi", "preco": 0.01}, {"rede": "Angeloni", "preco": 41.0}]}]}, {"cep": CEP, "lista": [{"produto": "Azeite 500 ml"}]})
         self.assertEqual(list(parcial["Azeite 500 ml"]["precos"].values()), [41.0], "o da IA também")
 

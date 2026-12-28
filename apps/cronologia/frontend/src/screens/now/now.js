@@ -99,7 +99,7 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
     const meds = this._ix().meds || [];
     const medsDone = meds.length > 0 && meds.every((m) => m.taken) && !this._medsHold && !this._acabando().length;
     const hidden = !cals.length ? html`<div class="hint-card">${icon("eye-off")}<span>Todos os calendários estão ocultos.</span><button class="text-btn" @click=${() => this._go("/mais/calendarios")}>${icon("eye")}Mostrar</button></div>` : nothing;
-    const medsPart = html`${medsDone ? nothing : this._renderMedsPanel()} ${this._renderBillsPanel()}`;
+    html`${medsDone ? nothing : this._renderMedsPanel()} ${this._renderBillsPanel()}`;
     // the all-day ones (a hotel stay, a birthday) live in the Hoje card, under its title, with when they end
     const untilOf = (e) => {
       const last = addDays(new Date(e.end), e.allDay ? -1 : 0);

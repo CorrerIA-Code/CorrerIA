@@ -17,7 +17,7 @@ from playwright.async_api import async_playwright
 
 from api_falsa import ApiFalsa
 from apoio import tira
-from base_e2e import CEP, App, HAFalso, abrir_mais, check, espera, pagina, resumo, shot
+from base_e2e import CEP, App, HAFalso, check, espera, pagina, resumo, shot
 
 CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "lista": [{"produto": "Arroz de Exemplo"}, {"produto": "Feijão de Exemplo"}]}
 SEM = "Sem conexão com o Home Assistant."

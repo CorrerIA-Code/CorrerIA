@@ -77,9 +77,9 @@ def area_enabled(kind) -> bool:
 
 
 def visible_data(consumiveis: bool = True, arquivados: bool = False) -> tuple[list, list]:
-    """Os cômodos e os itens que aparecem: sem a área Bens, sem a Consumíveis e sem os cômodos da casa (e o que há em cada um) quando a opção de cada
-    um está desligada. consumiveis=False: só o que conta no patrimônio (os consumíveis nunca contam: os outros apps, os sensores e o relatório).
-    Os consumíveis arquivados ficam de fora, menos com arquivados=True (a busca deles, no CorrerIA)."""
+    """Os cômodos e os itens que aparecem: sem a área Bens, a Consumíveis e os cômodos da casa quando a opção de cada um está desligada.
+    consumiveis=False: só o que conta no patrimônio (os consumíveis nunca contam: os outros apps, os sensores e o relatório). Os
+    arquivados ficam de fora, menos com arquivados=True."""
     rooms, items = store.STORE.data.get("rooms") or [], store.STORE.data.get("items") or []
     if not arquivados:
         items = [i for i in items if not i.get("archived")]

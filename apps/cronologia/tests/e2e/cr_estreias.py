@@ -2,6 +2,7 @@
 # de início. A casa é inventada (Ana e Beto).
 import os as _os
 import asyncio, datetime, json, os, shutil, subprocess, time
+from pathlib import Path
 from playwright.async_api import async_playwright
 from mais_lib import open_more
 from banco_lib import se_ha
@@ -17,13 +18,15 @@ data = f"{SP}/cre-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share/odisseia"); os.makedirs(f"{SP}/shots", exist_ok=True)
 hoje = datetime.date.today()
 dia = lambda n: (hoje + datetime.timedelta(days=n)).isoformat()
-json.dump({"app": "odisseia", "nome": "OdisseIA", "versao": "0.86.0", "gravado_em": "2026-11-24T10:00:00-03:00", "painel": "/app/a1b2c3d4_odisseia/", "saem": [
+Path(f"{data}/share/odisseia/integracao.json").write_text(json.dumps({"app": "odisseia", "nome": "OdisseIA", "versao": "0.86.0", "gravado_em": "2026-11-24T10:00:00-03:00", "painel": "/app/a1b2c3d4_odisseia/", "saem": [
     {"id": "t0000a001", "tipo": "serie", "titulo": "Mar Alto", "episodio": "T1 E6", "dia": dia(0), "quem": ["Ana", "Beto"]},
     {"id": "t0000b001", "tipo": "filme", "titulo": "Rio Lua", "episodio": "", "dia": dia(1), "quem": []},
-    {"id": "t0000c001", "tipo": "jogo", "titulo": "Ilha Azul", "episodio": "", "dia": dia(2), "quem": ["Beto"]}]}, open(f"{data}/share/odisseia/integracao.json", "w"))
-procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT)]
+    {"id": "t0000c001", "tipo": "jogo", "titulo": "Ilha Azul", "episodio": "", "dia": dia(2), "quem": ["Beto"]}]}))
+with open(f"{data}/fake.log", "w") as saida:
+    procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT)]
 time.sleep(0.8)
-procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT))
+with open(f"{data}/app.log", "w") as saida:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=saida, stderr=subprocess.STDOUT))
 time.sleep(1.2)
 LARGO = "() => { const d = document.querySelector('cronologia-app').shadowRoot.querySelector('main'); return document.documentElement.scrollWidth <= innerWidth && d.scrollWidth <= d.clientWidth + 1; }"
 

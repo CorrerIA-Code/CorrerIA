@@ -1123,7 +1123,7 @@ class TestPrevia(TelaSistema):
         self.assertEqual(soma(h["creditos"]), h["total_creditos"], "o bruto é a soma dos créditos")
         self.assertEqual(soma(h["debitos"]), h["total_debitos"])
         self.assertAlmostEqual(h["total_creditos"] - h["total_debitos"], h["liquido"], places=2, msg="o líquido bate")
-        self.assertTrue({d["tipo"] for d in h["debitos"]} <= {"imposto", "saude"})
+        self.assertLessEqual({d["tipo"] for d in h["debitos"]}, {"imposto", "saude"})
         for cx in (r["cx"], r["fala"]):
             self.assertEqual(cx["investimentos"], [], "texto de gasto: só lançamentos")
             self.assertGreater(len(cx["lancamentos"]), 0)
@@ -2153,7 +2153,7 @@ class TestCasosDeCanto(TelaSistema):
         self.assertEqual(self.folha(), "Novo banco")
         sug = self.js("[...document.querySelectorAll('#folhas [data-a=\"b-sug\"]')].map(b => b.textContent)")
         self.assertEqual(sug[:3], ["Nubank", "Itaú", "Bradesco"])
-        self.assertTrue(len(sug) <= 10)
+        self.assertLessEqual(len(sug), 10)
         self.assertEqual(self.conta('#folhas [data-a="b-sug"] .ic-s'), len(sug), "cada um com o ícone")
         self.assertTrue(self.js("document.querySelector('#b-nome').compareDocumentPosition(document.querySelector('#folhas .banco-sug')) & Node.DOCUMENT_POSITION_FOLLOWING"),
                         "embaixo do Nome")

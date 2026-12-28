@@ -4,7 +4,7 @@ import csv
 import io
 import json
 from datetime import date, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 
@@ -149,7 +149,7 @@ class ODesfazerDoMover(Base):
         self.store.update_item(iid, {**volta, "name": "Outro nome"}, "Ana")
         self.assertEqual((self.item(iid)["name"], self.quem()), ("Outro nome", (None, None)), "uma edição de verdade não traz o de antes")
         self.empresta("Beto")
-        era, foi, volta = self.leva(iid, c["room"])
+        _era, _foi, volta = self.leva(iid, c["room"])
         self.leva(c["id"], "sala")
         self.store.update_item(iid, volta, "Ana")
         self.assertEqual((self.item(iid)["room"], self.quem()), ("sala", (None, None)), "depois de outro Mover, só o cômodo volta")

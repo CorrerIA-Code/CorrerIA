@@ -3,7 +3,7 @@ import json
 import os
 import unittest
 from datetime import datetime, timedelta, timezone
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import AppFalso
 from tests.test_rondas import Base, S

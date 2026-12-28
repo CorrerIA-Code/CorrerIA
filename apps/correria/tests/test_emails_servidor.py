@@ -11,7 +11,7 @@ import time
 import unittest
 import urllib.error
 import zipfile
-from unittest import mock
+import unittest.mock as mock
 
 from tests.google_falso import CID, LER_GMAIL, SEGREDO, NoServidor
 from tests.test_gov import PASSOU

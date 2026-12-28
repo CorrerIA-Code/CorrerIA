@@ -9,7 +9,7 @@ import threading
 import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
 from tests import facade
 from tests.base import ServidorFalso, importar_servidor, pasta_temp
@@ -371,7 +371,7 @@ class TestIADoDia(unittest.TestCase):
         return hoje, (f"{hoje[:7]}-28" if hoje.endswith("-01") else f"{hoje[:7]}-01")
 
     def test_um_dia_so_com_o_gemini_fica_do_gemini(self):
-        hoje, outro = self.outro_dia()
+        _hoje, outro = self.outro_dia()
         t = self.resumo({outro: {"calls": 5, "custo_usd": 0.3, "entities": {"correria.gemini": 3, "ai_task.claude_da_casa": 2},
                                  "custo_tipos": {"caixa": {"usd": 0.3, "tokens": 9000}}}})
         self.assertEqual(t, {"caixa": {"usd": 0.3, "tokens": 9000, "chamadas": 0, "ias": {"gemini": {"usd": 0.3, "tokens": 9000, "chamadas": 0}}}},
@@ -539,23 +539,22 @@ class TestNoServidor(ComCorreria):
         fica fora; sem nenhum, nada."""
         S.BANCO.apagar("uso_ia")
         self.addCleanup(S.BANCO.apagar, "uso_ia")
-        if True:
-            dia = {"v": "2026-11-02"}
-            with mock.patch.object(S, "publicar_uso_sensor", lambda: None), \
-                    mock.patch.object(S, "uso_dia", lambda ts=None: dia["v"]):
-                S.registrar_uso("ler", "correria.claude", 0, 0, 0, 1.0, "ok", uso=dict(USO))
-                self.assertNotIn("precos_de", S.resumo_uso()["month"], "sem ele, nada")
-                S.registrar_uso("ler", "correria.claude", 0, 0, 0, 1.0, "ok", uso=dict(USO, precos_de="2026-10"))
-                self.assertEqual(S.BANCO.ler("uso_ia")["days"]["2026-11-02"]["precos_de"], "2026-10", "guardado no dia")
-                dia["v"] = "2026-11-20"
-                S.registrar_uso("chat", "correria.gemini", 0, 0, 0, 1.0, "ok", uso=dict(USO, precos_de="2026-11"))
-                dia["v"] = "2026-11-05"
-                S.registrar_uso("chat", "correria.gemini", 0, 0, 0, 1.0, "ok", uso=dict(USO))
-                S.registrar_uso("chat", "ai_task.x", 400, 40, 0, 1.0, "ok")
-                dia["v"] = "2026-11-24"
-                self.assertEqual(S.resumo_uso()["month"]["precos_de"], "2026-11", "o do último dia do mês que trouxe um")
-                dia["v"] = "2026-12-01"
-                self.assertNotIn("precos_de", S.resumo_uso()["month"], "o de novembro não vale em dezembro")
+        dia = {"v": "2026-11-02"}
+        with mock.patch.object(S, "publicar_uso_sensor", lambda: None), \
+                mock.patch.object(S, "uso_dia", lambda ts=None: dia["v"]):
+            S.registrar_uso("ler", "correria.claude", 0, 0, 0, 1.0, "ok", uso=dict(USO))
+            self.assertNotIn("precos_de", S.resumo_uso()["month"], "sem ele, nada")
+            S.registrar_uso("ler", "correria.claude", 0, 0, 0, 1.0, "ok", uso=dict(USO, precos_de="2026-10"))
+            self.assertEqual(S.BANCO.ler("uso_ia")["days"]["2026-11-02"]["precos_de"], "2026-10", "guardado no dia")
+            dia["v"] = "2026-11-20"
+            S.registrar_uso("chat", "correria.gemini", 0, 0, 0, 1.0, "ok", uso=dict(USO, precos_de="2026-11"))
+            dia["v"] = "2026-11-05"
+            S.registrar_uso("chat", "correria.gemini", 0, 0, 0, 1.0, "ok", uso=dict(USO))
+            S.registrar_uso("chat", "ai_task.x", 400, 40, 0, 1.0, "ok")
+            dia["v"] = "2026-11-24"
+            self.assertEqual(S.resumo_uso()["month"]["precos_de"], "2026-11", "o do último dia do mês que trouxe um")
+            dia["v"] = "2026-12-01"
+            self.assertNotIn("precos_de", S.resumo_uso()["month"], "o de novembro não vale em dezembro")
 
     def test_texto_pelo_claude(self):
         self.ajustar(correria=True, ia_entidade="correria.claude")
@@ -618,23 +617,22 @@ class TestNoServidor(ComCorreria):
 
     def test_o_custo_de_cada_tipo_no_mes(self):
         """O custo e os tokens de cada tipo no mês, para a lista do Uso da IA; o que vai pelo Home Assistant (sem custo) e o mês passado ficam fora."""
-        from unittest import mock
+        import unittest.mock as mock
         self.addCleanup(S.BANCO.apagar, "uso_ia")
-        if True:
-            S.BANCO.gravar("uso_ia", {"days": {"2000-01-01": {"calls": 1, "custo_usd": 9, "custo_tipos": {"ler": {"usd": 9, "tokens": 9}}}}})
-            with mock.patch.object(S, "publicar_uso_sensor", lambda: None):
-                self.assertEqual(S.resumo_uso()["month"]["custo_tipos"], {}, "vazio")
-                S.registrar_uso("ler", "correria.claude", 0, 0, 0, 1.0, "ok", uso={"entrada": 100, "saida": 20, "custo_usd": 0.01})
-                self.assertEqual(S.resumo_uso()["month"]["custo_tipos"], {"ler": {"usd": 0.01, "tokens": 120, "chamadas": 1, "ias": {"claude": {"usd": 0.01, "tokens": 120, "chamadas": 1}}}}, "um")
-                S.registrar_uso("ler", "correria.claude", 0, 0, 0, 1.0, "ok", uso={"entrada": 50, "saida": 30, "custo_usd": 0.02})
-                S.registrar_uso("chat", "correria.gemini", 0, 0, 0, 1.0, "ok", uso={"entrada": 10, "saida": 5, "custo_usd": 0.001})
-                S.registrar_uso("chat", "ai_task.x", 400, 40, 0, 1.0, "ok")
-                # Com quantos pedidos e de qual IA (o Agrupar por do custo)
-                self.assertEqual(S.resumo_uso()["month"]["custo_tipos"], {
-                    "ler": {"usd": 0.03, "tokens": 200, "chamadas": 2, "ias": {"claude": {"usd": 0.03, "tokens": 200, "chamadas": 2}}},
-                    "chat": {"usd": 0.001, "tokens": 15, "chamadas": 1, "ias": {"gemini": {"usd": 0.001, "tokens": 15, "chamadas": 1}}}}, "vários")
-                self.assertEqual([S.ia_do_pedido(x) for x in ("correria.claude", "ai_task.google_ai_task", "", None, "ai_task.openai", "correria.chatgpt", "ai_task.outra")],
-                                 ["claude", "gemini", "", "", "chatgpt", "chatgpt", ""])
+        S.BANCO.gravar("uso_ia", {"days": {"2000-01-01": {"calls": 1, "custo_usd": 9, "custo_tipos": {"ler": {"usd": 9, "tokens": 9}}}}})
+        with mock.patch.object(S, "publicar_uso_sensor", lambda: None):
+            self.assertEqual(S.resumo_uso()["month"]["custo_tipos"], {}, "vazio")
+            S.registrar_uso("ler", "correria.claude", 0, 0, 0, 1.0, "ok", uso={"entrada": 100, "saida": 20, "custo_usd": 0.01})
+            self.assertEqual(S.resumo_uso()["month"]["custo_tipos"], {"ler": {"usd": 0.01, "tokens": 120, "chamadas": 1, "ias": {"claude": {"usd": 0.01, "tokens": 120, "chamadas": 1}}}}, "um")
+            S.registrar_uso("ler", "correria.claude", 0, 0, 0, 1.0, "ok", uso={"entrada": 50, "saida": 30, "custo_usd": 0.02})
+            S.registrar_uso("chat", "correria.gemini", 0, 0, 0, 1.0, "ok", uso={"entrada": 10, "saida": 5, "custo_usd": 0.001})
+            S.registrar_uso("chat", "ai_task.x", 400, 40, 0, 1.0, "ok")
+            # Com quantos pedidos e de qual IA (o Agrupar por do custo)
+            self.assertEqual(S.resumo_uso()["month"]["custo_tipos"], {
+                "ler": {"usd": 0.03, "tokens": 200, "chamadas": 2, "ias": {"claude": {"usd": 0.03, "tokens": 200, "chamadas": 2}}},
+                "chat": {"usd": 0.001, "tokens": 15, "chamadas": 1, "ias": {"gemini": {"usd": 0.001, "tokens": 15, "chamadas": 1}}}}, "vários")
+            self.assertEqual([S.ia_do_pedido(x) for x in ("correria.claude", "ai_task.google_ai_task", "", None, "ai_task.openai", "correria.chatgpt", "ai_task.outra")],
+                             ["claude", "gemini", "", "", "chatgpt", "chatgpt", ""])
 
     def test_uso_da_ia_com_os_tokens_e_o_custo(self):
         self.ajustar(correria=True, ia_entidade="correria.claude")

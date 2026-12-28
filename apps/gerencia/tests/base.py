@@ -21,10 +21,13 @@ _TEMPS = []  # as pastas de pasta_temp, apagadas no fim do processo
 _SERVIDORES = []  # os Servidor de pé: parados antes (no Windows, um arquivo aberto não sai)
 
 
-def pasta_temp():
-    """Uma pasta temporária, apagada no fim do processo, mesmo com falha (antes ficavam na pasta Temp)."""
+def pasta_temp(teste=None):
+    """Uma pasta temporária: com o teste, sai no fim dele; sem, no fim do processo, mesmo com falha."""
     p = tempfile.mkdtemp(prefix="gerencia-teste-")
-    _TEMPS.append(p)
+    if teste is not None:
+        teste.addCleanup(shutil.rmtree, p, True)
+    else:
+        _TEMPS.append(p)
     return p
 
 

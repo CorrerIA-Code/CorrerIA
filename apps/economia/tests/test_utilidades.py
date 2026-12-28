@@ -264,7 +264,7 @@ class ItemDaLista(Base):
     def test_ritmo(self):
         S = self.S
         self.assertEqual(S.ritmo_info({"compras": ["2026-10-01"]}), (None, None))
-        dias, prev = S.ritmo_info({"compras": ["2026-10-01", "2026-10-11", "2026-10-21"]})
+        _dias, prev = S.ritmo_info({"compras": ["2026-10-01", "2026-10-11", "2026-10-21"]})
         self.assertEqual(prev, "2026-10-31")
 
 

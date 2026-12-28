@@ -12,6 +12,7 @@ import re
 import secrets
 import ssl
 import threading
+import contextlib
 
 PORTA = 993
 ESPERA = 300           # de quanto em quanto tempo olha a caixa (s)
@@ -105,10 +106,8 @@ class Pasta:
         self.fechar()
 
     def fechar(self):
-        try:
+        with contextlib.suppress(OSError, imaplib.IMAP4.error):
             self.c.logout()
-        except (OSError, imaplib.IMAP4.error):
-            pass
 
     def _uid(self, *args):
         t, d = self.c.uid(*args)

@@ -185,7 +185,7 @@ async def body(r, p):
     r.eq((await pg.evaluate(VER))["notas"], ["Comercio de Alimentos Estrela do Exemplo Ltda"], "e a nota sai do Agora")
 
     # -- o gasto que não entrou no GerencIA: a nota continua, dizendo o que falta (aqui não há CorrerIA para lançar)
-    await pg.route("**/api/nfce/estado", lambda rota: _com_gerencia(rota))
+    await pg.route("**/api/nfce/estado", _com_gerencia)
     await r.open(pg, "#/", "#home-notas")
     await pg.locator("#home-notas .nrow").click()
     await pg.click('dialog[open] [data-nfce="ir-fin"]')

@@ -7,6 +7,7 @@ from stack_lib import Stack, URL, SP, check, wait_for, summary
 from playwright.async_api import async_playwright
 from mais_lib import open_more
 from pick_lib import pick_time, value
+import contextlib
 
 SPT = datetime.timezone(datetime.timedelta(hours=-3))
 now = datetime.datetime.now(SPT)
@@ -59,10 +60,8 @@ async def main():
         check(t["service"] == "mobile_app_pixel_8" and t["title"] == "CronologIA · 🏆 Placar" and t["message"].startswith("Davi na frente por 10 pontos: Davi 30 × Aurora 20."), f"to my phone, the points and who is ahead ({t['service']}: {t['message']})")
         # The app says it by the person, never the device the toast comes when the answer reaches the screen, a moment after Home Assistant gets the
         # notification
-        try:
+        with contextlib.suppress(Exception):
             await a.locator(".toast").first.wait_for(timeout=5000)
-        except Exception:
-            pass
         toast = await a.locator(".toast").inner_text() if await a.locator(".toast").count() else ""
         check("Lembrete enviado para o seu celular." in toast and "Pixel" not in toast, f"the toast, no device ({toast!r})")
         check("Pixel" not in await fld.inner_text() and "Galaxy" not in await fld.inner_text(), "who gets it: the players by name, never a device")

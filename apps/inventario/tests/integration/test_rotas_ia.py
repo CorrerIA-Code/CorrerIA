@@ -43,6 +43,7 @@ class IaCase(unittest.TestCase):
                 return st, out
             time.sleep(0.1)
         self.fail("a busca não terminou")
+        return None
 
 
 class Simulada(IaCase):
@@ -291,7 +292,7 @@ class SimuladaSemResposta(IaCase):
 
     def test_paginas_sem_foto_boa_trazem_os_dados_do_produto(self):
         jid = self.sem_fotos.ok("POST", "api/web-photos", {"name": "Chaleira"})["id"]
-        st, res = self.esperar_busca(jid, app=self.sem_fotos)
+        _st, res = self.esperar_busca(jid, app=self.sem_fotos)
         self.assertEqual((res["stage"], res["results"]), ("error", []))
         self.assertIn("Não achei fotos desse produto", res["msg"])
         self.assertEqual(res["product"], {"name": "Chaleira Exemplo K-1", "details": "Chaleira elétrica de 1,7 L.", "cat": "cozinha", "value": 120})
@@ -339,7 +340,7 @@ class Desligada(IaCase):
     def test_falar_recusa(self):
         self.assertTrue(self.app.ok("GET", "api/voice/status")["ready"], "o estado continua respondendo")
         self.erro("POST", "api/voice", None, 409, DESLIGADA, raw=PCM, headers=OCTET)
-        st, _, out = self.app.request("GET", "api/rev")
+        st, _, _out = self.app.request("GET", "api/rev")
         self.assertEqual(st, 200, "o áudio recusado não atrapalha o próximo pedido na mesma conexão")
 
     def test_recusas_nao_contam_no_uso(self):

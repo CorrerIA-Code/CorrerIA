@@ -1,5 +1,6 @@
 """O preço da gasolina na cidade."""
 import json
+import math
 import os
 import re
 import threading
@@ -14,6 +15,7 @@ from integrations import postal_code, web
 from services import numbers
 import settings
 from stores import map as map_mod, names, routine
+import contextlib
 
 # O levantamento semanal de preços dos postos, dos dados abertos da ANP. Só as linhas da cidade do CEP ficam guardadas (/data/combustivel.json). O
 # arquivo é do país todo (uns 4 MB), então a busca roda em segundo plano, só quando alguém pede e o guardado tem mais de COMB_DIAS dias.
@@ -31,9 +33,9 @@ def combustivel_cidade(cfg=None):
 
 
 def combustivel_buscar(cidade, uf, raio=0, so_mapa=False):
-    """Baixa os arquivos da ANP e guarda as linhas da cidade. O erro fica em COMB["erro"]. raio: antes, os postos do mapa no raio
-    (postos_mapa_buscar); as cidades vizinhas que eles dizem entram na leitura da ANP. so_mapa: a ANP guardada está em dia e falta só o mapa: lê o
-    mapa e só baixa a ANP de novo se ele trouxe uma cidade que ela não tem."""
+    """Baixa os arquivos da ANP e guarda as linhas da cidade; o erro fica em COMB["erro"]. raio: antes, os postos do mapa no raio
+    (postos_mapa_buscar), e as cidades vizinhas que eles dizem entram na leitura. so_mapa: a ANP guardada está em dia; lê o mapa e só
+    baixa a ANP de novo se ele trouxe uma cidade que ela não tem."""
     try:
         outras = []
         if raio:
@@ -62,9 +64,9 @@ def combustivel_buscar(cidade, uf, raio=0, so_mapa=False):
 
 
 def combustivel_estado(buscar=False, esperar=False, mapa=True):
-    """O que há guardado da cidade da casa: {cidade, uf, buscado_em, buscando, erro, produtos: [{produto, nome, data, media, n, postos}]}. buscar: se
-    o guardado está velho (ou é de outra cidade), começa a busca em segundo plano. Com a Distância (`raio_km`), só os postos do mapa no raio, cada
-    um com o `km`; `aviso` sem o mapa (a cidade toda)."""
+    """O que há guardado da cidade da casa: {cidade, uf, buscado_em, buscando, erro, produtos: [{produto, nome, data, media, n, postos}]}.
+    buscar: se o guardado está velho (ou é de outra cidade), começa a busca em segundo plano. Com a Distância (`raio_km`), só os postos
+    do mapa no raio, cada um com o `km`; `aviso` sem o mapa (a cidade toda)."""
     cfg = config.ler_config()
     if not postos_on(cfg):
         return {"cidade": "", "produtos": [], "buscando": False, "desligado": True,
@@ -79,10 +81,8 @@ def combustivel_estado(buscar=False, esperar=False, mapa=True):
     c = data_files.ler_json(COMBUSTIVEL, {}) or {}
     c = c if isinstance(c, dict) and c.get("cidade") == cidade and c.get("uf") == uf else {}
     velho = True
-    try:
+    with contextlib.suppress(ValueError, TypeError):
         velho = datetime.now(timezone.utc) - datetime.fromisoformat(c.get("buscado_em") or "") > timedelta(days=COMB_DIAS)
-    except (ValueError, TypeError):
-        pass
     # sem o mapa desta distância (o que não abriu, só no Atualizar da tela: mapa), só o mapa, se a ANP está em dia (a distância do Onde vale para
     # todos, e o mapa fora do ar baixava os 4 MB da ANP a cada toque); uma cidade vizinha que a ANP guardada não tem, tudo de novo
     so_mapa = bool(raio and m is None and ((buscar and mapa) or not COMB["erro_mapa"]))
@@ -116,9 +116,9 @@ def combustiveis_cfg(cfg):
     return sel or [k for k, _ in anp.PRODUTOS]
 
 
-# A Distância dos postos, em Configurações › Opções › Combustíveis; A distância é a do Onde, `comb_raio`). A ANP não diz onde fica cada posto: o mapa
-# (OpenStreetMap, os `amenity=fuel` no raio da casa) diz quais postos existem perto, com a distância, e cada linha da ANP casa com um deles pela rua
-# e o número, ou pelo nome (`posto_do_mapa`). As cidades vizinhas que o mapa diz entram na leitura.
+# A Distância dos postos (a do Onde, `comb_raio`). A ANP não diz onde fica cada posto: o mapa (OpenStreetMap, os `amenity=fuel` no raio da
+# casa) diz quais existem perto, com a distância, e cada linha da ANP casa com um deles pela rua e o número, ou pelo nome (`posto_do_mapa`).
+# As cidades vizinhas que o mapa diz entram na leitura.
 POSTOS_MAPA = os.path.join(settings.DATA, "postos_mapa.json")
 COMB_MAPA_DIAS = 7
 TIPO_RUA = {"rua", "r", "avenida", "av", "rodovia", "rod", "estrada", "estr", "travessa", "tv", "alameda", "al", "praca", "servidao",
@@ -136,7 +136,7 @@ def comb_raio(cfg):
         v = float((cfg or {}).get("raio_km") or 2)
     except (TypeError, ValueError):
         return 2
-    v = min(30.0, max(1.0, v)) if v == v else 2
+    v = min(30.0, max(1.0, v)) if not math.isnan(v) else 2
     return int(v) if v == int(v) else v
 
 

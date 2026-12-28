@@ -5,7 +5,7 @@ import os
 import time
 import unittest
 from datetime import date, datetime
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import pasta_temp
 from tests.test_central import LISTA_CLAUDE, LISTA_GEMINI, modelo_claude, modelo_gemini

@@ -1,11 +1,12 @@
 import os as _os
+from pathlib import Path
 from banco_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
 INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
-import asyncio, json, os, subprocess, time, shutil, urllib.request, re
+import asyncio, os, subprocess, time, shutil, re
 from playwright.async_api import async_playwright
 from mais_lib import open_more
 SP = _os.environ["E2E_TMP"]
@@ -24,13 +25,15 @@ def start(old=False):
     data = f"{SP}/cr-data"; shutil.rmtree(data, ignore_errors=True); os.makedirs(f"{data}/media")
     env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
     if old: env["FAKE_HA_OLD"] = "1"
-    procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT))
+    with open(f"{data}/fake.log", "w") as saida:
+        procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT))
     time.sleep(0.5)
     aenv = dict(os.environ, CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media")
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT))
+    with open(f"{data}/app.log", "w") as saida:
+        procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT))
     time.sleep(1.0)
     return data
-def fake_log(data): return open(f"{data}/fake.log").read()
+def fake_log(data): return Path(f"{data}/fake.log").read_text()
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
         try:
@@ -38,6 +41,7 @@ async def wait_for(fn, label, tries=40):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 
 async def main():
     data = start()
@@ -153,11 +157,11 @@ async def main():
         # the dates of the fixture follow today (the wedding in two months, the holidays after it, the class a month ago):
         # written with fixed dates, the test broke the day after the wedding
         from datetime import date as _d, timedelta as _td
-        _ics = open(os.path.join(FIX, "cr_test.ics"), encoding="utf-8").read()
+        _ics = Path(os.path.join(FIX, "cr_test.ics")).read_text(encoding="utf-8")
         for _de, _dias in (("20261121", 60), ("20261222", 90), ("20270105", 104), ("20261020", -30)):
             _ics = _ics.replace(_de, (_d.today() + _td(days=_dias)).strftime("%Y%m%d"))
         _ics_path = os.path.join(SP, "cr_test_hoje.ics")
-        open(_ics_path, "w", encoding="utf-8").write(_ics)
+        Path(_ics_path).write_text(_ics, encoding="utf-8")
         await a.locator("#cr-ics").set_input_files(_ics_path)
         await a.locator(".rv-card").first.wait_for(timeout=5000)
         cards = await a.locator(".rv-card .rv-title").evaluate_all("els => els.map(e => e.value)")
@@ -176,7 +180,7 @@ async def main():
             await a.locator(".sheet a.btn.primary").click()
         d = await dl.value
         path = os.path.join(SP, "export.ics"); await d.save_as(path)
-        ics = open(path, encoding="utf-8").read()
+        ics = Path(path).read_text(encoding="utf-8")
         check(d.suggested_filename.endswith(".ics") and ics.startswith("BEGIN:VCALENDAR") and "SUMMARY:Casamento da Júlia e do Pedro" in ics and "DTSTART;VALUE=DATE:" in ics, f"export .ics ({d.suggested_filename}, {ics.count('BEGIN:VEVENT')} events)")
         # prefs: color + hide, synced to the other screen and saved
         await a.locator(".tab", has_text="Mais").click(); await A.wait_for_timeout(400)

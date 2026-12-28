@@ -1,10 +1,7 @@
-"""O menor preço dos jogos e os jogos grátis da Epic.
-
-O menor preço vem do IsThereAnyDeal (a chave grátis da casa; o Brasil, em reais) e, sem a chave, da CheapShark (sem conta; só em dólar). De cada
-jogo: o melhor preço de agora (a loja, o desconto e o link) e o menor de todos. Em promoção: com desconto e no menor de todos ou até 10% acima dele.
-O Grátis na Epic lê as promoções públicas da Epic (sem conta).
-
-Aqui, só os pedidos e as regras; quem guarda (/data/precos.json) e avisa é o server.py. Só biblioteca padrão."""
+"""O menor preço dos jogos e os jogos grátis da Epic. O menor preço vem do IsThereAnyDeal (a chave grátis da casa; o Brasil, em reais) e,
+sem a chave, da CheapShark (sem conta; só em dólar): de cada jogo, o melhor preço de agora (a loja, o desconto e o link) e o menor de
+todos. Em promoção: com desconto e no menor de todos ou até 10% acima dele. O Grátis na Epic lê as promoções públicas da Epic (sem
+conta). Aqui, só os pedidos e as regras."""
 import re
 import unicodedata
 import urllib.parse

@@ -6,7 +6,7 @@ import threading
 import unittest
 import zipfile
 from datetime import datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio
 from tests.apoio import S, pedir
@@ -122,7 +122,7 @@ class TestBackupSozinho(unittest.TestCase):
             self.assertEqual(corridas, [], "desligar e as outras opções não olham o backup")
             S.mudar_ajustes({"backup_auto": True})
         self.assertEqual(corridas, [S.backup_sozinho], "ligou, olha já se falta um")
-        st, r = pedir(self.base, "POST", "/api/ajustes", {"backup_auto": "sim"})
+        st, _r = pedir(self.base, "POST", "/api/ajustes", {"backup_auto": "sim"})
         self.assertEqual(st, 400, "só ligado ou desligado")
         self.assertTrue(S.ler()["ajustes"]["backup_auto"])
 

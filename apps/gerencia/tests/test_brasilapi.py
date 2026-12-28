@@ -4,7 +4,7 @@ import json
 import os
 import unittest
 from datetime import date, datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import Servidor, ServidorFalso, importar_servidor, pasta_temp
 from tests.fakes import porta_fechada

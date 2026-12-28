@@ -1,5 +1,6 @@
 # ResolvIA 2.14.0: Mais › Opções › Controlar prazos; off: no deadline field, and Sugestões (the first tab since 2.48.0) without what is due.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -16,18 +17,21 @@ os.makedirs(SHARE); os.makedirs(DATA); os.makedirs(f"{SP}/shots", exist_ok=True)
 DAY = 86400000
 now = int(time.time() * 1000)
 # the app noted these items days ago (the fake HA's uids: u1 Café, u4 Configurar modo…, u8 Passar pano)
-json.dump({"versao": 1, "itens": {
+Path(f"{DATA}/idades.json").write_text(json.dumps({"versao": 1, "itens": {
     "todo.casa": {"u8": now - 20 * DAY},
     "todo.notas_e_rotinas_do_alexa_to_do_list": {"u4": now - 10 * DAY},
     "todo.notas_e_rotinas_do_alexa_shopping_list": {"u1": now - 12 * DAY},
-}}, open(f"{DATA}/idades.json", "w"))
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo"), stdout=open(f"{SP}/rvs_fake.log", "w"), stderr=subprocess.STDOUT)
+}}))
+with open(f"{SP}/rvs_fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=open(f"{SP}/rvs_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvs_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
 def restart_app():
     global app
     app.kill(); time.sleep(0.5)
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=open(f"{SP}/rvs_app.log", "w"), stderr=subprocess.STDOUT)
+    with open(f"{SP}/rvs_app.log", "w") as saida:
+        app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
     time.sleep(1.5)
 time.sleep(1.2)
 passed, failed = 0, []

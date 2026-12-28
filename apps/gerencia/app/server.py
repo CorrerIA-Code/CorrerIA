@@ -79,7 +79,7 @@ def mexe_nas_chaves(p, corpo):
     return p in DAS_CHAVES and not (corpo and set(corpo) <= DAS_CHAVES[p])
 
 
-# Quem abre este app. O menu do Home Assistant deixou de decidir (panel_admin: false): nasce só para quem administra, como era
+# Quem abre este app: quem decide é o app, não o menu do Home Assistant (panel_admin: false). Nasce só para quem administra
 ACESSO = acesso.Acesso(settings.DATA_DIR, os.path.dirname(settings.SHARE_DIR), os.path.basename(settings.SHARE_DIR), lambda comando: ws_ha.perguntar(settings.HA_WS, settings.TOKEN, comando), todos=False, dev=settings.DEV)
 
 
@@ -111,7 +111,7 @@ class Handler(Pedido):
     # ---- GET
     def do_GET(self):
         if not self.permitido():
-            return
+            return None
         p = self.caminho()
         q = parse_qs(urlparse(self.path).query)
         try:
@@ -267,7 +267,7 @@ class Handler(Pedido):
     # ---- PUT/POST
     def do_PUT(self):
         if not self.permitido():
-            return
+            return None
         p = self.caminho()
         try:
             if p == "/api/state":
@@ -288,10 +288,10 @@ class Handler(Pedido):
 
     def do_POST(self):
         if not self.permitido():
-            return
+            return None
         p = self.caminho()
         if self.recusado({"/api/importar": "importar", "/api/versoes/restaurar": "restaurar", "/api/backups/restaurar": "restaurar"}.get(p)):
-            return
+            return None
         try:
             if p == "/api/indices/atualizar":
                 return self.enviar(200, store.com_aviso(central_bank.atualizar_indices()))
@@ -446,7 +446,7 @@ class Handler(Pedido):
             except (ValueError, OverflowError):
                 raise ValueError("rev inválida.") from None
             # O número desta gravação. A resposta que se perde na rede deixa a mudança guardada sem a tela saber: antes da seguinte ela pergunta se o
-            # número está aqui (o persistir do app.js), e o mesmo pedido de novo não grava outra vez
+            # número está aqui (o persistir da tela), e o mesmo pedido de novo não grava outra vez
             pedido, guardados = corpo.get("pedido"), atual.get("pedidos") or []
             if isinstance(pedido, str) and pedido in guardados:
                 return self.enviar(200, store.com_aviso(atual))
@@ -549,7 +549,7 @@ def rotina():
                 d = store.ler()
             if work_hours.horas_na_hora():  # O salário por hora acompanha o dia útil que passa e o mês que vira
                 d = store.ler()
-            if quotes.cotacoes_na_hora():  # As cotações da B3
+            if quotes.cotacoes_na_hora():
                 quotes.atualizar_cotacoes()
                 d = store.ler()
             hoje = date.today().isoformat()

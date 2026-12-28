@@ -3,7 +3,7 @@
 // with the points of the scoreboard of the CronologIA going to the person who is talking.
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "../_source.mjs";
 import path from "node:path";
 import { Stack, waitFor, items, rawPost, APP_VERSION } from "./_harness.mjs";
 import { TIPOS } from "../../frontend/src/core/janela.js";

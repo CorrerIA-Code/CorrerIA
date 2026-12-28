@@ -1,7 +1,7 @@
 // Os Apagados dos últimos 30 dias, as Versões desta folha e o Criar backup sozinho. Uma casa inventada (Ana e Beto).
 import { after, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { APAGADOS, FOLHAS, GUARDA, Guardados, MAX_ITENS, MAX_LETRAS } from "../rootfs/app/data/guardados.js";
 import { Store } from "../rootfs/app/data/store.js";

@@ -5,7 +5,7 @@
 // write over a method of the same class (for the app, of itself and of all its mixins), and (2) the real app, with the preview's MockApi, in the
 // panel of the CorrerIA (?painel=1&conversa=1), is drawn three times.
 import { registerHooks } from "node:module";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "../_source.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 

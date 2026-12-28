@@ -7,7 +7,7 @@ import threading
 import os
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 from datetime import date, timedelta
 
 from tests.base import ServidorFalso, esvaziar, importar_servidor, RAIZ, ler_pdf, lugares_pdf
@@ -1296,7 +1296,6 @@ class TestRelatorioPdf(unittest.TestCase):
 
 
 def zlib_paginas(b):
-    import re
     import zlib
     return b"".join(zlib.decompress(b[m.end():m.end() + int(m.group(1))])
                     for m in re.finditer(rb"/Length (\d+) /Filter /FlateDecode >>\nstream\n", b))

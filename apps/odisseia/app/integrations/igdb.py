@@ -1,9 +1,7 @@
-"""O IGDB (igdb.com, da Twitch): a busca e os detalhes dos jogos, as listas prontas, as coleções (as séries de jogos) e
-as capas. Só biblioteca padrão.
-
-A conta é de cada casa: um app grátis no Twitch Developers dá o Client ID e o Client Secret; com eles, o acesso (vale uns
-60 dias) sai do id.twitch.tv e fica só na memória. Os pedidos ao IGDB são POST com o texto da consulta (Apicalypse). Os
-nomes e as sinopses vêm em inglês: o IGDB não tem português. Nada aqui grava: o server.py guarda o que vier."""
+"""O IGDB (igdb.com, da Twitch): a busca e os detalhes dos jogos, as listas prontas, as coleções (as séries de jogos) e as capas. A conta é
+de cada casa: um app grátis no Twitch Developers dá o Client ID e o Client Secret; com eles, o acesso (vale uns 60 dias) sai do
+id.twitch.tv e fica só na memória. Os pedidos são POST com o texto da consulta (Apicalypse). Os nomes e as sinopses vêm em inglês: o IGDB
+não tem português. Nada aqui grava."""
 import http.client
 import json
 import re
@@ -30,9 +28,9 @@ POR_PAGINA = 20
 MAX_PAGINAS = 10
 CAMPOS = ("fields name,first_release_date,cover.image_id,game_type,category,version_parent,summary,genres.name,"
           "platforms.name,collections.name,url,videos.name,videos.video_id;")
-# o tipo de cada jogo (game_type, o category de antes): 0 principal, 1 DLC, 2 expansão, 3 pacote, 4 expansão
-# independente, 5 mod, 6 episódio, 7 temporada, 8 remake, 9 remaster, 10 jogo expandido, 11 port, 12 fork, 13 pack, 14
-# atualização. A busca mostra também as expansões; uma coleção, só os jogos de verdade (sem as remasterizações).
+# O tipo de cada jogo (game_type): 0 principal, 1 DLC, 2 expansão, 3 pacote, 4 expansão independente, 5 mod, 6 episódio, 7 temporada, 8
+# remake, 9 remaster, 10 jogo expandido, 11 port, 12 fork, 13 pack, 14 atualização. A busca mostra também as expansões; uma coleção, só os
+# jogos de verdade (sem as remasterizações).
 NA_BUSCA = {0, 2, 4, 6, 8, 9, 10}
 NAS_LISTAS = {0, 4, 8, 9, 10}
 NA_COLECAO = {0, 4, 8}
@@ -194,7 +192,7 @@ class IGDB:
             pp = self._pedir("popularity_primitives", f"fields game_id,value; sort value desc; limit {n}; offset {(pagina - 1) * n}; where popularity_type = {POPULARIDADE[nome]};")
             ids = list(dict.fromkeys(p["game_id"] for p in pp if isinstance(p.get("game_id"), int)))
             jogos = [resumo(x) for x in self.por_ids(ids) if valido(x, NAS_LISTAS)]
-            # todos os que ficaram (até n); cortar em 20 perdia até 10 por página (a seguinte começa depois deles)
+            # todos os que ficaram (até n): cortar aqui perderia jogos, porque a página seguinte começa depois deles
             return jogos, len(pp) >= n and pagina < MAX_PAGINAS
         off = (pagina - 1) * POR_PAGINA
         if nome == "avaliados":

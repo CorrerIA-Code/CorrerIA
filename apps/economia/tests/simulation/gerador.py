@@ -252,7 +252,7 @@ class Simulador:
         def gravar_json(path, dado, modo=None):
             if path in self.memoria:
                 self.memoria[path] = json.dumps(dado, ensure_ascii=False)
-                return
+                return None
             return gravar(path, dado, modo)
         S.ler_json, S.gravar_json = ler_json, gravar_json
 

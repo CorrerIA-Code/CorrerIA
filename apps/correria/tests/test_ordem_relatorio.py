@@ -3,7 +3,7 @@ Números e pessoas inventados."""
 import json
 import unittest
 from datetime import datetime
-from unittest import mock
+import unittest.mock as mock
 
 from tests.test_rondas import Base, S
 from tests.test_servidor import pedir

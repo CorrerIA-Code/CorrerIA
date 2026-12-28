@@ -1,8 +1,6 @@
-"""Os cabeçalhos de segurança das respostas, iguais nos apps em Python (tools/iguais.py confere as cópias).
-
-CABECALHOS vai em toda resposta. A página (text/html) leva também a csp(corpo,...): só os scripts do próprio app rodam. Um <script> escrito dentro da
-página e um onclick="..." entram pelo hash do texto deles, calculado aqui a cada página; um script que alguém conseguisse pôr na página não tem o
-hash e não roda."""
+"""Os cabeçalhos de segurança das respostas, iguais nos apps em Python. CABECALHOS vai em toda resposta. A página (text/html) leva também a
+csp(corpo,...): só os scripts do próprio app rodam. Um <script> escrito dentro da página e um onclick="..." entram pelo hash do texto
+deles, calculado aqui a cada página; um script que alguém conseguisse pôr na página não tem o hash e não roda."""
 import base64
 import hashlib
 import html

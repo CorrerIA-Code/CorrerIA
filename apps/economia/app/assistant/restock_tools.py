@@ -9,15 +9,14 @@ from helpers import dates, money, text
 from services import popular_pharmacy, restock
 from assistant import schema
 
-AGORA_MAX = 40  # As linhas do agora (eram 8, e um quadro do CorrerIA dizia que não havia nada do que ficou de fora)
+AGORA_MAX = 40  # as linhas do agora: cada quadro do CorrerIA mostra só um tipo, e poucas esconderiam as dele
 
 
 def _ferr_agora(a, cfg, of):
-    """O que vale agora, em linhas curtas, para o Agora do CorrerIA: {linhas: [{texto, detalhe?, tom?}], total}. O que está para repor e ainda não
-    está na lista (o Para repor do Agora, repor_no_agora) e, cada item da lista, na ordem dela: quantas unidades e o mais barato da última busca
-    (`_agora_detalhe`); o total conta todos, e o CorrerIA diz «e mais N» dos que não couberam. Precisam_de_atencao, o número do Agora da tela (o
-    pedemAcao): os do Para repor e do Acabando no InventarIA que não estão em nenhuma lista para comprar (`nomes_para_comprar`); sem nenhum, não
-    vem."""
+    """O que vale agora, para o Agora do CorrerIA: {linhas: [{texto, detalhe?, tom?}], total}. O que está para repor e ainda não está na
+    lista (repor_no_agora) e cada item da lista, na ordem dela: quantas unidades e o mais barato da última busca. O total conta todos, e
+    o CorrerIA diz «e mais N» dos que não couberam. precisam_de_atencao: o número do Agora da tela (os do Para repor e do Acabando no
+    InventarIA fora de toda lista para comprar); sem nenhum, não vem."""
     hoje = dates.hoje_br()
     na_lista = {text.norm(config.nome_item(i)) for i in cfg.get("lista") or [] if config.nome_item(i)}
     vai, pedem = restock.nomes_para_comprar(cfg), 0
@@ -62,8 +61,8 @@ def _agora_detalhe(i):
 
 
 def _repor_situacao(r, hoje, na=()):
-    """«na hora de repor, desde 30/10/2026», «volta em 08/11/2026, já no Para repor» ou «volta em 19/11/2026», e se já está na
-    lista. O quadro Compras da semana do CorrerIA lê o começo daqui (quadro.py: REPOR_RE)."""
+    """«na hora de repor, desde 30/10/2026», «volta em 08/11/2026, já no Para repor» ou «volta em 19/11/2026», e se já está na lista. O
+    quadro Compras da semana do CorrerIA lê o começo daqui (o REPOR_RE, em board/ de lá): mudou aqui, mude lá."""
     prox = restock.repor_proxima(r)
     t = "na hora de repor" + (f", desde {dates.br_data(prox)}" if prox < hoje else "") if prox <= hoje else \
         f"volta em {dates.br_data(prox)}" + (", já no Para repor" if restock.repor_no_agora(r, hoje) else "")
@@ -71,8 +70,8 @@ def _repor_situacao(r, hoje, na=()):
 
 
 def _ferr_reposicao(a, cfg, of):
-    """A Reposição para a IA. O para repor é o do Agora e do por_acabando (repor_no_agora: o vencido, o do dia e o que vence em até 7 dias, fora da
-    lista), e no fim vem o cartão Acabando no InventarIA: antes a pessoa ouvia «1 na hora de repor», e o Pôr todos punha seis."""
+    """A Reposição para a IA. O para repor é o do Agora e do por_acabando (repor_no_agora: o vencido, o do dia e o que vence em até 7 dias,
+    fora da lista), e no fim vem o cartão Acabando no InventarIA: a pessoa ouve o mesmo número que o Pôr todos põe."""
     hoje = dates.hoje_br()
     cons = restock._consumiveis_guardados() if restock.repor_ligado(cfg, "inventario") else []
     itens = sorted(restock.itens_reposicao(cfg), key=lambda r: (restock.repor_proxima(r), text.norm(r["nome"])))

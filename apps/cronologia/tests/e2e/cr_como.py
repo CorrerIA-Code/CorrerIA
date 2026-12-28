@@ -2,6 +2,7 @@
 # Integrações › MemorIA, a folha escolhida ao editar e ao cadastrar, o botão no Agora, na ficha e na Tela cheia (o toque abre a folha, sem marcar nem
 # abrir a ficha), o Tirar e a chave desligada. Tudo inventado.
 import os, sys, json, asyncio, datetime, threading
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
@@ -31,8 +32,8 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 CASA, REM = "calendar.casa", "calendar.remedios"
 st = Stack("crcomo", data={"app": {"score": {"enabled": True, "participants": ["Davi"]}, "people": {"Ana": {}, "Davi": {}}}})
 os.makedirs(f"{st.dir}/share/memoria", exist_ok=True)
-json.dump({"app": "memoria", "nome": "MemorIA", "url": f"http://127.0.0.1:{srv.server_port}", "ip_url": None, "chave": "segredo", "versao": "1.140.0", "agora": "/api/integracao/agora",
-           "folhas": "/api/integracao/folhas", "abre_folha": "/folha/", "painel": "/app/a1b2c3d4_memoria"}, open(f"{st.dir}/share/memoria/integracao.json", "w"))
+Path(f"{st.dir}/share/memoria/integracao.json").write_text(json.dumps({"app": "memoria", "nome": "MemorIA", "url": f"http://127.0.0.1:{srv.server_port}", "ip_url": None, "chave": "segredo", "versao": "1.140.0", "agora": "/api/integracao/agora",
+           "folhas": "/api/integracao/folhas", "abre_folha": "/folha/", "painel": "/app/a1b2c3d4_memoria"}))
 ROTINA, MANUT, REMEDIO = "Regar as plantas da varanda e da sala", "Limpar o filtro do ar-condicionado", "Remédio da Mimi"
 st.create(CASA, {"summary": ROTINA, "dtstart": dia(0), "dtend": dia(1), "rrule": "FREQ=DAILY", "description": "#rotina\nQuem faz: Davi\nPontos: 5\nCômodo: Varanda"})
 st.create(CASA, {"summary": "Tirar o lixo", "dtstart": dia(0), "dtend": dia(1), "rrule": "FREQ=DAILY", "description": "#rotina\nQuem faz: Davi\nPontos: 5"})

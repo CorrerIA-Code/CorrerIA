@@ -2,6 +2,7 @@
 # nas Opções, o botão na ficha da viagem (e não no de um dia só, nem na festa que passa da meia-noite), quem vai, a reserva com o Outro, quanto levar
 # e quantos faltam, o Pôr na lista com o Desfazer, o que já foi para a mala, o Copiar a lista e o botão dos Dias fora. Tudo inventado.
 import os, sys, json, asyncio, datetime, threading
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -32,7 +33,7 @@ VIAGEM, MET = "Praia com a família toda", "Metformina 850 mg"
 casa = lambda nome, quem, tem, **o: {f"{nome.lower()}|{quem.lower()}": {"nome": nome, "quem": quem, "tem": tem, "em": "2026-12-01T12:00:00.000Z", **o}}
 st = Stack("crmala", data={"app": {"people": {"Ana": {}, "Beto": {}, "Maria Aparecida": {}, "Mel": {"pet": True}}}, "estoque": {**casa("Losartana 50 mg", "Ana", 36), **casa(MET, "Ana", 30), **casa("Xarope para a tosse", "Beto", 100)}})
 os.makedirs(f"{st.dir}/share/economia", exist_ok=True)
-json.dump({"app": "economia", "url": f"http://127.0.0.1:{srv.server_port}", "ip_url": "", "chave": "k" * 40, "compras": "/api/integracao/compras", "compras_de": ["CronologIA"]}, open(f"{st.dir}/share/economia/integracao.json", "w"))
+Path(f"{st.dir}/share/economia/integracao.json").write_text(json.dumps({"app": "economia", "url": f"http://127.0.0.1:{srv.server_port}", "ip_url": "", "chave": "k" * 40, "compras": "/api/integracao/compras", "compras_de": ["CronologIA"]}))
 # os remédios que o Home Assistant de mentira já traz saem: a casa do teste é só a de baixo
 for uid in {e["uid"] for e in st.events(REM, f"{dia(-30)}T00:00:00-03:00", f"{dia(60)}T00:00:00-03:00")}: st._ws({"type": "calendar/event/delete", "entity_id": REM, "uid": uid})
 st.create(CAL, {"summary": VIAGEM, "dtstart": dia(12), "dtend": dia(22)})

@@ -1,8 +1,6 @@
 // O Onde do Ajustes do bloco (Nenhum, Casa ou Bens; frontend/src/core/onde.js) e, no memoria-app.js, o campo e as dobras dele.
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import fs from "./_source.mjs";
 import { describe, it } from "node:test";
 import { ondeDe, ondeVai } from "../frontend/src/core/onde.js";
 import { Store } from "../rootfs/app/data/store.js";

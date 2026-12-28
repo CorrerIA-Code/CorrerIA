@@ -6,7 +6,7 @@ import threading
 import time
 import unittest
 import urllib.error
-from unittest import mock
+import unittest.mock as mock
 
 from tests.test_ajudante import Oficina
 from tests.test_quadro import Base, S, pedir

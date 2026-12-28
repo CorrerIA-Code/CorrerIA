@@ -6,7 +6,7 @@ import os
 import time
 import unittest
 import zipfile
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, helpers, server as S
 
@@ -101,7 +101,7 @@ class Exportar(UnitBase):
         S.write_zip(buf)
         z = zipfile.ZipFile(io.BytesIO(buf.getvalue()))
         names = set(z.namelist())
-        self.assertTrue({"inventario.json", "inventario.csv", "LEIA-ME.txt", "photos/sala-1.jpg", "thumbs/sala-1.jpg"} <= names)
+        self.assertLessEqual({"inventario.json", "inventario.csv", "LEIA-ME.txt", "photos/sala-1.jpg", "thumbs/sala-1.jpg"}, names)
         self.assertNotIn("photos/sobrando.jpg", names)
         self.assertEqual(len(json.loads(z.read("inventario.json"))["items"]), 38)
         self.assertEqual(z.getinfo("photos/sala-1.jpg").compress_type, zipfile.ZIP_STORED, "JPG não é comprimido de novo")

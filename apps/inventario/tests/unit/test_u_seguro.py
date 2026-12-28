@@ -13,11 +13,10 @@ import tracemalloc
 import unittest
 import zlib
 from datetime import datetime
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, helpers, server as S
 
-from ai import ferramentas as F
 from shared import pdf
 from reports import relatorio
 from services import seguro

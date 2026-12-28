@@ -11,35 +11,36 @@ import os
 import re
 import shutil
 import sys
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = f"{ROOT}/app/web"
 SEED = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else f"{ROOT}/tests/fixtures/home"
 OUT = sys.argv[1]
 
-html = open(f"{WEB}/index.html", encoding="utf-8").read()
-css = open(f"{WEB}/style.css", encoding="utf-8").read()
-app = open(f"{WEB}/app.js", encoding="utf-8").read()
+html = Path(f"{WEB}/index.html").read_text(encoding="utf-8")
+css = Path(f"{WEB}/style.css").read_text(encoding="utf-8")
+app = Path(f"{WEB}/app.js").read_text(encoding="utf-8")
 # as caixas de seleção no visual do app (o mesmo arquivo dos outros apps), antes do app: o Voltar dela vem primeiro
-caixas = open(f"{WEB}/selectsheet.js", encoding="utf-8").read()
+caixas = Path(f"{WEB}/selectsheet.js").read_text(encoding="utf-8")
 # os campos de texto que a pessoa aumenta (o mesmo arquivo dos outros apps)
-campos = open(f"{WEB}/textareas.js", encoding="utf-8").read()
+campos = Path(f"{WEB}/textareas.js").read_text(encoding="utf-8")
 # o Abrir tudo e o Fechar tudo (o mesmo arquivo dos outros apps)
-dobrar = open(f"{WEB}/dobrartudo.js", encoding="utf-8").read()
+dobrar = Path(f"{WEB}/dobrartudo.js").read_text(encoding="utf-8")
 # a tela numa aba nova pelo botão do meio (o mesmo arquivo dos outros apps)
-abanova = open(f"{WEB}/abanova.js", encoding="utf-8").read()
+abanova = Path(f"{WEB}/abanova.js").read_text(encoding="utf-8")
 # o que a casa tem, com ou sem o Home Assistant (o mesmo arquivo dos outros apps)
-appsdosite = open(f"{WEB}/appsdosite.js", encoding="utf-8").read()
+appsdosite = Path(f"{WEB}/appsdosite.js").read_text(encoding="utf-8")
 # o Abrir do «Como faço para…?» (o mesmo arquivo dos outros apps)
-abrecaminho = open(f"{WEB}/abrecaminho.js", encoding="utf-8").read()
+abrecaminho = Path(f"{WEB}/abrecaminho.js").read_text(encoding="utf-8")
 # o texto dos botões que nunca corta (o mesmo arquivo dos outros apps)
-semcorte = open(f"{WEB}/semcorte.js", encoding="utf-8").read()
+semcorte = Path(f"{WEB}/semcorte.js").read_text(encoding="utf-8")
 # o código de barras de um produto, com a validade e o lote (o mesmo arquivo do EconomIA)
-gs1 = open(f"{WEB}/gs1.js", encoding="utf-8").read()
+gs1 = Path(f"{WEB}/gs1.js").read_text(encoding="utf-8")
 # o fundo e os cartões do tema do Home Assistant (o mesmo arquivo dos outros apps)
-tema = open(f"{WEB}/hatema.js", encoding="utf-8").read()
-prev = open(f"{ROOT}/preview/preview.js", encoding="utf-8").read()
-version = re.search(r'^version:\s*"?([^"\s]+)"?\s*$', open(f"{ROOT}/config.yaml", encoding="utf-8").read(), re.M).group(1)  # a versão fica só no config.yaml
+tema = Path(f"{WEB}/hatema.js").read_text(encoding="utf-8")
+prev = Path(f"{ROOT}/preview/preview.js").read_text(encoding="utf-8")
+version = re.search(r'^version:\s*"?([^"\s]+)"?\s*$', Path(f"{ROOT}/config.yaml").read_text(encoding="utf-8"), re.M).group(1)  # a versão fica só no config.yaml
 
 # fontes: na prévia vêm do Google Fonts (mesma família Barlow)
 css = re.sub(r"@font-face \{[^}]*\}\n", "", css)

@@ -7,7 +7,7 @@ import time
 import unittest
 import urllib.error
 from email.message import Message
-from unittest import mock
+import unittest.mock as mock
 
 from tests.test_quadro import Base, S, pedir
 from tests.base import AppFalso, no_site, pasta_temp

@@ -24,7 +24,6 @@ function house(mexe) {
 const run = (store, nome, argumentos = {}, ctx = {}) => callTool(nome, argumentos, { store, now: NOW, ...ctx });
 const read = (store, nome, argumentos, ctx) => JSON.parse(run(store, nome, argumentos, ctx).texto);
 const bad = (store, nome, argumentos, re, ctx) => assert.throws(() => run(store, nome, argumentos, ctx), (err) => err instanceof ToolError && re.test(err.message));
-const idDe = (store, nome) => store.data.blocks.find((b) => b.name === nome).id;
 
 test("nomes: um começo que serve a dois blocos pede o id; numa casa só com arquivados, a IA ouve que não há blocos", () => {
   const store = house();

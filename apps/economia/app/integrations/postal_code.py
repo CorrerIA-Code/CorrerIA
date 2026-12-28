@@ -49,9 +49,9 @@ def cidade_da_casa(cfg):
     return (cidade_do_cep(cfg["cep"], data_files.ler_json(settings.FOLHETOS, {}) or {})[0] or "") if cfg.get("cep") else ""
 
 
-# O CEP vira rua, bairro, cidade e UF (GET /cep/v2/{cep}). A resposta fica guardada em /data/cep.json (180 dias; o CEP que não existe, 1 dia); sem
-# internet, None, e o campo fica como está, escrito à mão. As coordenadas da BrasilAPI, quando vêm, são as do centro da cidade (o mesmo ponto para
-# CEPs de bairros diferentes): ficam guardadas, mas a distância das lojas continua da zona Casa do Home Assistant e do mapa.
+# O CEP vira rua, bairro, cidade e UF (a BrasilAPI). A resposta fica guardada 180 dias (o CEP que não existe, 1 dia); sem internet, None, e
+# o campo fica como está. As coordenadas da BrasilAPI são as do centro da cidade: ficam guardadas, mas a distância das lojas é da zona Casa
+# do Home Assistant e do mapa.
 BRASILAPI = os.environ.get("OFERTAS_BRASILAPI", "https://brasilapi.com.br/api")  # só para testes: a BrasilAPI falsa
 CEPS = os.path.join(settings.DATA, "cep.json")
 CEP_DIAS, CEP_NADA_DIAS = 180, 1

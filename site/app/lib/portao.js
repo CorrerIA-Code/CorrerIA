@@ -221,7 +221,7 @@ ${corpo}</html>`, { "content-type": "text/html; charset=utf-8", ...extra });
   }
 
   _barrado(caminho) {
-    let c = caminho;
+    let c;
     try {
       c = decodeURIComponent(caminho);
     } catch {

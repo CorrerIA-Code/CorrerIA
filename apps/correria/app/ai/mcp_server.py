@@ -60,8 +60,8 @@ def registrar_mcp(quem, f, args, texto, erro):
 
 
 def _sem_marcas(t):
-    """O nome e o endereço vêm de quem se registrou, sem login (/registrar): sem as marcas do markdown do sino (um link, uma imagem). E sem o
-    https:// e o www. que o sino transforma em link sozinho."""
+    """O nome e o endereço vêm de quem se registrou, sem login: sem as marcas do markdown do sino (um link, uma imagem) e sem o https:// e o
+    www., que o sino transforma em link sozinho."""
     return " ".join(re.sub(r"(?i)://|www\.", " ", re.sub(r"[\[\]()!*_`~#|\\<>@]", "", str(t or ""))).split())
 
 

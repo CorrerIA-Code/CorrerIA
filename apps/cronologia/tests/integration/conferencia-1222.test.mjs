@@ -2,8 +2,6 @@
 import { startStack } from "./harness.mjs";
 import { describe, it, after } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
 
 describe("1.222.0: a conferência", () => {
   let stack;

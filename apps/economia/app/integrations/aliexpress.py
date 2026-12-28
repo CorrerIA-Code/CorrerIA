@@ -14,10 +14,9 @@ from services import shopping_list
 import settings
 import state
 
-# ---------- AliExpress Afiliados: a API de afiliados devolve produto, preço em reais e link, sem IA ----------
-# App Key e App Secret ficam em /data/segredos.json, como os da Shopee; o App Secret só entra na assinatura. A chamada é
-# a do SDK oficial (IOP): POST em /sync, os parâmetros do sistema no endereço e os da consulta no corpo, assinados juntos
-# (MD5 de secret + cada nome com o valor, em ordem, + secret, em maiúsculas).
+# O AliExpress Afiliados: produto, preço em reais e link, sem IA. App Key e App Secret ficam em /data/segredos.json; o App Secret só entra
+# na assinatura. A chamada é a do SDK oficial (IOP): POST em /sync, os parâmetros do sistema no endereço e os da consulta no corpo,
+# assinados juntos (MD5 de secret + cada nome com o valor, em ordem, + secret, em maiúsculas).
 ALIEXPRESS_ERROS = {
     "InvalidAppKey": "O AliExpress não reconheceu o App Key. Confira em openservice.aliexpress.com › App Management.",
     "IncompleteSignature": "O AliExpress recusou a assinatura: confira o App Secret.",

@@ -8,7 +8,6 @@ import tempfile
 import time
 import unittest
 
-import _boot  # noqa: F401  (põe app no caminho e a pasta temporária dos testes)
 from shared import central_ia as C
 from test_u_central import CorreriaFalso
 from support import free_port

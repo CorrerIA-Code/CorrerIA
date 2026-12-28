@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import * as U from "../frontend/src/helpers/util.js";
 import { taskKey as serverTaskKey } from "../rootfs/app/data/store.js";

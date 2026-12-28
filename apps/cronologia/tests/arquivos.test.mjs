@@ -3,7 +3,6 @@
 import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { Arquivos, tipoDoArquivo, hashDe, nomeLimpo, notebookEstado, deixarNoNotebook, slugDe, MAX_BYTES, MAX_POR_ITEM, ROTULOS } from "../rootfs/app/data/arquivos.js";
 import { tmpDir } from "./helpers.mjs";

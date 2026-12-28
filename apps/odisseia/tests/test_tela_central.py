@@ -5,7 +5,7 @@ o Uso da IA mostra os tokens de verdade, o custo e onde ficam o consumo e o limi
 import os
 import unittest
 
-from tests import apoio, test_tela as T
+from tests import test_tela as T
 from tests.apoio import S
 from tests.test_central_ia import SAIU, USO, CorreriaFalso, central, com_fala, com_falas
 

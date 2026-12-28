@@ -8,7 +8,7 @@
 // Uma casa inventada (Ana e Beto). Os métodos da tela saem do memoria-app.js, como estão no arquivo.
 import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import { render, text, controls, click, labels } from "./_lit.mjs"; // antes do lit: o _lit.mjs põe o HTMLElement de mentira
 import { html, nothing } from "../frontend/vendor/lit-all.min.js";
 import { renderMemoriaGraficos, graficosStyles } from "../frontend/src/screens/graficos.js";

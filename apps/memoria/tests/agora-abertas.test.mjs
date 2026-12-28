@@ -1,7 +1,7 @@
 // O número vermelho ao lado do Agora, na barra lateral e na barra de baixo. Uma casa inventada (Ana e Beto).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { buildSchedule, abertasAgora } from "../rootfs/app/services/schedule.js";
 
 const at = (h, m = 0) => h * 60 + m;

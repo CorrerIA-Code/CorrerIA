@@ -1,6 +1,6 @@
-"""As regras dos títulos, as mesmas para a tela e para as ferramentas do CorrerIA: limpar o que chega, achar um título,
-criar com os detalhes do TMDB (filmes e séries) ou do IGDB (jogos), mudar a situação, quem, a categoria e o episódio, e o próximo episódio. Só mexem no dicionário
-dos dados; quem grava é o server.py."""
+"""As regras dos títulos, as mesmas para a tela e para as ferramentas do CorrerIA: limpar o que chega, achar um título, criar com os
+detalhes do TMDB ou do IGDB, mudar a situação, quem, a categoria e o episódio, e o próximo episódio. Só mexem no dicionário dos dados:
+nada aqui grava."""
 import re
 import secrets
 import unicodedata
@@ -12,7 +12,6 @@ from integrations import streamings as ST
 SITUACOES = {"quero": "Quero ver", "visto": "Visto"}
 # Num jogo, as mesmas duas situações com os nomes de jogo
 SIT_JOGO = {"quero": "Quero jogar", "visto": "Jogado"}
-# Num livro, Quero ler e Lido
 SIT_LIVRO = {"quero": "Quero ler", "visto": "Lido"}
 MAX_CATEGORIAS = 40
 CAT_RE = re.compile(r"^c[0-9a-f]{6}$")
@@ -758,8 +757,8 @@ def cabe(t, minutos):
 
 
 def ja_saiu(t, temp, ep, hoje=None):
-    """O episódio já saiu? (pelo último que saiu; sem essa informação, vale). A revisão: o próximo com a data de hoje (ou
-    de antes) também já saiu: o laço só lê o TMDB de novo em até 20 horas, e o Próximo episódio recusava o de hoje."""
+    """O episódio já saiu? Pelo último que saiu; sem essa informação, vale. O próximo com a data de hoje (ou anterior) também já saiu: o
+    TMDB só é lido de novo em até 20 horas."""
     u, p = t.get("ultimo"), t.get("proximo")
     if p and hoje and str(p.get("data") or "9")[:10] <= hoje and (temp, ep) <= (p["temp"], p["ep"]):
         return True
@@ -811,7 +810,7 @@ def mudar(t, campos, pessoas, agora=None, categorias=None):
         if isinstance(era, str) and era != t["notas"] and nota != t["notas"] and t["notas"].strip():
             # Outra pessoa escreveu no meio: ficam os dois textos (o dela em cima), nunca só o último
             nota = t["notas"] if nota.strip() in t["notas"] else t["notas"].rstrip() + "\n\n" + nota.strip()
-        if len(nota) > MAX_NOTAS:  # antes, o que passava sumia calado
+        if len(nota) > MAX_NOTAS:  # o que passa do limite é recusado, para não sumir calado
             raise ErroRegra(f"As notas vão até {MAX_NOTAS} letras, e o texto tem {len(nota)}. Encurte um pouco.")
         t["notas"] = nota
     if "plataforma" in campos:  # Onde a casa joga ou assiste (uma das do título; vazio tira)
@@ -895,7 +894,7 @@ def mudar(t, campos, pessoas, agora=None, categorias=None):
     quando = data_de_visto(campos["visto_em"], hoje) if "visto_em" in campos else None  # A data em que viu
     if "situacao" in campos:
         s = campos["situacao"]
-        if not isinstance(s, str) or s not in SITUACOES:  # uma lista dava TypeError (a conexão caía sem resposta)
+        if not isinstance(s, str) or s not in SITUACOES:  # s pode vir uma lista, que não se compara com o in
             raise ErroRegra("A situação vale quero ou visto.")
         antes = t["situacao"]
         t["situacao"] = s

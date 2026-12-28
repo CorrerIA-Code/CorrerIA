@@ -159,7 +159,6 @@ MAIS = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
        "Use economia_cupons e conte até 5 cupons válidos (a loja, o código e a validade).", se_tem=True),
     _e("blocos", "Anotações", "Blocos", "memoria", "MemorIA", "memoria_resumo", "Quer anotar algo em algum bloco?",
        "Use memoria_resumo e conte os blocos de anotações (o nome de cada um)."),
-    # O que as ferramentas de cada app já leem e ainda não tinha etapa; as Novidades, com a inventario_novidades do InventarIA
     _e("novidades", "Novidades", "Equipamentos", "inventario", "InventarIA", "inventario_novidades", "Alguma dessas novidades pede uma tarefa?",
        "Use inventario_novidades{do_comodo} e conte as novidades (o item, o que é e a data; as novas primeiro).", so_com="novidades", se_tem=True),
     _e("sem_valor", "Itens", "Sem valor", "inventario", "InventarIA", "inventario_buscar_itens", "Quer informar o valor de algum desses itens?",
@@ -183,15 +182,12 @@ MAIS = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
        "Use economia_lista e conte os itens da lista de compras (o nome de cada um; até 10).", se_tem=True),
     _e("folhas", "Anotações", "Últimas folhas", "memoria", "MemorIA", "memoria_buscar", "Alguma dessas anotações precisa ser atualizada?",
        "Use memoria_buscar sem nada e conte as 5 folhas editadas por último (o bloco e o título de cada uma).", se_tem=True),
-    # As três que pediam ferramenta nova: gerencia_ajustar_saldo, o sem_foto do inventario_buscar_itens e o parados_ha_dias do
-    # memoria_resumo
     _e("saldo", "Finanças", "Saldo do caixa", "gerencia", "GerencIA", "gerencia_ajustar_saldo", "O saldo do caixa está certo?",
        "Use gerencia_resumo e conte só o saldo do caixa de hoje e quanto entrou e saiu no mês."),
     _e("sem_foto", "Itens", "Sem foto", "inventario", "InventarIA", "inventario_buscar_itens", "Quer mandar a foto de algum desses itens?",
        "Use inventario_buscar_itens com sem_foto true{do_comodo} e conte os itens sem foto (o nome e o cômodo; até 8).", se_tem=True),
     _e("parados", "Anotações", "Blocos parados", "memoria", "MemorIA", "memoria_resumo", "Algum desses blocos pode ser arquivado?",
        "Use memoria_resumo com parados_ha_dias 60 e conte os blocos parados (o nome e há quantos dias).", se_tem=True),
-    # O OdisseIA (os filmes, as séries e os jogos), o que o EconomIA e a CronologIA fazem e ainda não tinham etapa (repor, o preço, pular)
     _e("continuar", "Séries", "Continuar vendo", "odisseia", "OdisseIA", "odisseia_proximo_episodio", "Viu algum episódio novo?",
        "Use odisseia_resumo e conte só as séries em andamento (o nome, o episódio em que parou e quantos faltam; até 8).", se_tem=True),
     _e("quero_ver", "Filmes e séries", "Quero ver", "odisseia", "OdisseIA", "odisseia_marcar", "Já viu algum desses?",
@@ -206,7 +202,7 @@ MAIS = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
        "Use economia_lista e conte os itens da lista de compras (o nome de cada um; até 10).", se_tem=True),
     _e("pular", "Agenda", "Pular hoje", "cronologia", "CronologIA", "cronologia_pular", "Alguma coisa de hoje não vai acontecer?",
        "Use cronologia_agenda só de hoje e conte o que ainda falta fazer hoje (o nome e o horário).", se_tem=True),
-    # As leituras dos apps que não estão nas outras rondas. tambem: outra ferramenta que precisa existir (a etapa lê um app e muda outro).
+    # tambem: outra ferramenta que precisa existir (a etapa lê um app e muda outro)
     _e("comece", "Tarefas", "Comece por aqui", "resolvia", "ResolvIA", "resolvia_comece_por_aqui", "Quer começar por alguma destas?",
        "Use resolvia_comece_por_aqui e conte as tarefas escolhidas para começar agora (o nome e o porquê de cada uma; até 5).", se_tem=True),
     _e("amanha", "Agenda", "Amanhã", "cronologia", "CronologIA", "cronologia_agenda", "Algum compromisso de amanhã precisa mudar?",
@@ -812,14 +808,14 @@ def _resumo_inventario(ferr, todas, pessoa):
     return d if isinstance(d, dict) else {}
 
 
-_COMODOS = []  # Os cômodos da última leitura boa do InventarIA
+COMODOS = []  # Os cômodos da última leitura boa do InventarIA
 
 
 def disponiveis(ferr, pessoa=None, de_antes=()):
     """As rondas que dá para fazer agora: [{id, nome, resumo, etapas: [{id, titulo, app}], onde: [nomes dos cômodos], livre}]; sem nenhuma
     etapa possível, a ronda não aparece. livre: sem o InventarIA, a pessoa escreve o cômodo. Com ele ligado e sem responder, valem os
     cômodos da última leitura boa ou os das rondas anteriores (de_antes, os mais recentes primeiro)."""
-    global _COMODOS
+    global COMODOS
     todas = ferr.todas()
     ids = {f["id"] for f in todas}
     inv = _resumo_inventario(ferr, todas, pessoa)
@@ -827,9 +823,9 @@ def disponiveis(ferr, pessoa=None, de_antes=()):
     ligado = com_recursos(opcoes(inv) | opcoes_apps(ferr), lista)
     comodos = [str(c.get("nome")) for c in inv.get("comodos") or [] if isinstance(c, dict) and c.get("nome")][:60]
     if comodos:
-        _COMODOS = comodos
+        COMODOS = comodos
     elif any(a.get("app") == "inventario" and a.get("ferramentas") for a in getattr(getattr(ferr, "apps", None), "lista", list)()):
-        comodos = _COMODOS or list(dict.fromkeys(str(n) for n in de_antes if n))[:60]
+        comodos = COMODOS or list(dict.fromkeys(str(n) for n in de_antes if n))[:60]
     out = []
     for rid, r in RONDAS.items():
         etapas = [e for e in r["etapas"] if all(f in ids for f in precisa_todas(e)) and vale(e.get("so_com"), ligado, lista)]

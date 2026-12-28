@@ -14,9 +14,8 @@ from services import savings_tips
 import settings
 from shared import ws_ha
 
-# A compra do cartão pelo aviso do banco: o app Home Assistant do Android conta à casa o último aviso dos aplicativos que a pessoa escolheu nele (o
-# sensor Última notificação); o compras.py tira a loja e o valor. As compras se juntam num item só do emails.json (a origem «celular»), para conferir
-# com as faturas do e-mail; o texto do aviso não se guarda.
+# As compras do cartão pelo aviso do banco (o compras.py tira a loja e o valor) se juntam num item só das faturas (a origem «celular»), para
+# conferir com as do e-mail; o texto do aviso não se guarda.
 COMPRAS_MAX = 300
 _cels = {"t": 0, "v": None}
 

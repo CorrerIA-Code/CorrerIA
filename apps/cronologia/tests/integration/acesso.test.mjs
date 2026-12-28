@@ -3,7 +3,7 @@
 import { startStack, waitFor, day } from "./harness.mjs";
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "../_source.mjs";
 import http from "node:http";
 import path from "node:path";
 import { marca } from "../../rootfs/app/shared/acesso.js";

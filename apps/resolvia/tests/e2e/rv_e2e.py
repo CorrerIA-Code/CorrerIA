@@ -5,7 +5,7 @@ RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
 INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
-import asyncio, subprocess, os, json, time, shutil
+import asyncio, subprocess, os, time, shutil
 from playwright.async_api import async_playwright
 from banco_lib import guardado
 SP = _os.environ["E2E_TMP"]
@@ -16,11 +16,13 @@ DATA = f"{SP}/rve-data"
 shutil.rmtree(DATA, ignore_errors=True)
 env = dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ="America/Sao_Paulo")
 def start_fake():
-    return subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=open(f"{SP}/rve_fake.log", "a"), stderr=subprocess.STDOUT)
+    with open(f"{SP}/rve_fake.log", "a") as saida:
+        return subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
 fake = start_fake()
 time.sleep(0.6)
 appenv = dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=f"{SP}/rve-share", PORT=APP_PORT, RESOLVIA_DAY_MS="4000")
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=appenv, stdout=open(f"{SP}/rve_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rve_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=appenv, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.0)
 URL = f"http://127.0.0.1:{APP_PORT}/"
 LISTAS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas

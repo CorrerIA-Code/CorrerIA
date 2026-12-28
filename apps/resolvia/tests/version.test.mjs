@@ -3,7 +3,7 @@
 // This test fails when someone bumped config.yaml and forgot `npm run build`, or wrote a version by hand somewhere.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { ROOT, FRONT } from "./_helpers.mjs";
 import { VERSION } from "../rootfs/app/helpers/version.js";

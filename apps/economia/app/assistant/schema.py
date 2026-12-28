@@ -18,8 +18,8 @@ def _obj(props, obrig=()):
     return {"type": "object", "properties": props, "required": list(obrig), "additionalProperties": False}
 
 
-_PRODUTO = {"type": "string", "description": "O produto, com marca e tamanho quando fizer sentido, como \"Café Pilão 500 g\"."}
-_DO_ITEM = {"type": "string", "description": "O item, com o nome como está na lista (de economia_lista)."}
+PRODUTO = {"type": "string", "description": "O produto, com marca e tamanho quando fizer sentido, como \"Café Pilão 500 g\"."}
+DO_ITEM = {"type": "string", "description": "O item, com o nome como está na lista (de economia_lista)."}
 
 
 MANUAL = manual_do_app.Manual("EconomIA")  # O DOCS.md, para a Conversa e a ferramenta como_usar

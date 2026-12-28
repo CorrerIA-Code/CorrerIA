@@ -183,7 +183,7 @@ class Carga(UnitBase):
 
     def test_sem_casa_inicial_comeca_vazio(self):
         import shutil
-        from unittest import mock
+        import unittest.mock as mock
         shutil.rmtree(S.DATA_DIR)
         with mock.patch.object(S, "SEED_DIR", os.path.join(S.DATA_DIR, "nada")):
             st = S.Store()

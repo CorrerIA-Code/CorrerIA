@@ -5,7 +5,7 @@ import os
 import stat
 import unittest
 from datetime import date, datetime
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import ServidorFalso, importar_servidor
 S = importar_servidor()

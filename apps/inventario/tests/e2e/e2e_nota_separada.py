@@ -124,7 +124,7 @@ async def body(r, p):
     await r.shot(pg, "todos-390-dark")
     t = await toca(pg, cat("c-lazer"))
     r.eq(([g[0] for g in t["grupos"]], [g[3] for g in t["grupos"]]), (["Lazer", "Pets", "Casa"], ["false"] * 3), "todos foram, e a categoria nova fica fechada")
-    t = await toca(pg, dose("c-lazer"))
+    await toca(pg, dose("c-lazer"))
     await toca(pg, '[data-nfce="sep-todos"]')
     await toca(pg, cat("c-mercado"))
     await pg.fill("dialog[open] #nfce-ger-val", "180,10")

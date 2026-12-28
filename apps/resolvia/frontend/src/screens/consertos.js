@@ -3,7 +3,7 @@
 // services/consertos.js. Mixed into <resolvia-panel>.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { addDays, dayDiff, fold, fromYmd, listMeta, naoDeu, numero, plural, ymd } from "../helpers/util.js";
+import { addDays, dayDiff, fold, fromYmd, naoDeu, numero, plural, ymd } from "../helpers/util.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
 
 const icon = (name, cls = "") =>

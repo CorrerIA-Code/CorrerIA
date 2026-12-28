@@ -1,7 +1,7 @@
 // O celular avisa a hora de sair de casa para um compromisso com Local, com o trânsito daquele momento. Quem pergunta ao Google é o EconomIA, com a
 // chave dele: daqui vai só o Local. Meia hora antes de sair, a contagem na tela bloqueada; na hora, um aviso que toca, com o caminho no mapa. No dia
 // de um voo acompanhado, também o portão.
-import { AgendaAvisa, quandoE, hashDe } from "./agenda-avisa.js";
+import { AgendaAvisa, hashDe } from "./agenda-avisa.js";
 import { Compras } from "../integrations/compras.js";
 import { parseKind, occurrenceKey, awayOn } from "./kinds.js";
 import { cleanChegar, podeSair } from "./sair.js";

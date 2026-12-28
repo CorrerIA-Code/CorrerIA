@@ -249,6 +249,7 @@ class LojasFalsas:
                 prods = [x for x in prods if any(w in norm(x["productName"]) for w in ws)]
             return h._out({"products": prods[:cont]})
         h._out({"erro": "não achei"}, 404)
+        return None
 
     def _post(self, h, corpo):
         if h.path == "/ml/oauth/token":
@@ -264,6 +265,7 @@ class LojasFalsas:
             return h._out({"access_token": self.ml["acesso"], "token_type": "bearer", "expires_in": 21600, "scope": "offline_access read",
                            "user_id": 1, "refresh_token": self.ml["refresh"]})
         h._out({}, 404)
+        return None
 
     # ----- atalhos -----
     def categorias_ml_padrao(self):
@@ -425,6 +427,7 @@ class Cenario(unittest.TestCase):
                 return r
             time.sleep(0.02)
         self.fail(msg)
+        return None
 
 
 def categoria(cid, redes, ofertas=(), cupons=()):

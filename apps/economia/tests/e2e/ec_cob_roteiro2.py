@@ -29,7 +29,7 @@ async def as_paradas():
     itens = [item("Arroz", {"azul": 10, "verde": 10}), item("Feijão", {"azul": 10, "rosa": 10}), item("Sabão", {"net": {"preco": 2, "frete": 1, "prazo_dias": 1}, "azul": 12}), item("Vela", {"net": {"preco": 3, "frete": None, "prazo_dias": 4}}),
              item("Pilha", {"net": {"preco": 4, "frete": 0}}), item("Colírio", {}), item("Luva", {})]
     d = casa(itens, [{"produto": "Arroz", "qtd": 3}, {"produto": "Feijão"}, {"produto": "Sabão", "qtd": 2}, {"produto": "Vela"}, {"produto": "Pilha"}, {"produto": "Colírio", "qtd": 2}, {"produto": "Luva"}], roteiro={"paradas": 3, "escopo": "tudo"})
-    async with tela(**d) as (pg, api):
+    async with tela(**d) as (pg, _api):
         await pg.evaluate("() => { T.irPara('roteiro'); T.pintaRoteiro(); }")
         r = await pg.evaluate(LIMPO, "#rotRes")
         check("em 1 parada + pedido online" in r and "Com 2 paradas" not in r, f"duas lojas pelo mesmo preço: fica a que resolve numa parada ({r})")
@@ -118,7 +118,7 @@ async def a_compra():
     lista = [{"produto": "Arroz", "escolha": {"rede": "azul", "q": 1}}, {"produto": "Feijão", "qtd": 2}, {"produto": "Luva", "qtd": 3}]
     init = """(() => { window.TRAVAS = []; window.PEDE = 'ok'; Object.defineProperty(navigator, 'wakeLock', {configurable: true, value: {request: () => new Promise((ok, no) => { const t = {released: false, release: () => { t.released = true; return Promise.reject(new Error('já solta')); }};
       TRAVAS.push(t); if (PEDE === 'nao') no(new Error('recusado')); else if (PEDE === 'ok') ok(t); else window.DEPOIS = () => ok(t); })}}); })()"""
-    async with tela(init=init, **casa(itens, lista)) as (pg, api):
+    async with tela(init=init, **casa(itens, lista)) as (pg, _api):
         await pg.evaluate("() => { T.irPara('roteiro'); T.pintaRoteiro(); }")
         r = await pg.evaluate("""async () => { document.querySelector('[data-comprar]').click(); await ate(() => T.JN); await dorme(50); el('cpLista').dispatchEvent(new MouseEvent('click', {bubbles: true}));
           return [[...document.querySelectorAll('.cp-l')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim().replace(/\\u00a0/g, ' ')), TRAVAS.length, txt('#cpTot').replace(/\\u00a0/g, ' ')]; }""")
@@ -154,7 +154,7 @@ async def o_texto():
              item("Sabão", {"azul": 10}, base={"quantidade": 1, "unidade": "kg"}, tamanhos=[{"rede": "azul", "embalagem": "Pacote 2 kg", "quantidade": 2, "preco": 12}, {"rede": "azul", "embalagem": "Pacote 3 kg", "quantidade": 3, "preco": 20}]),
              item("Vela", {"rosa": 4})]
     lista = [{"produto": "Arroz"}, {"produto": "Frango", "similares": True, "escolha": {"rede": "azul", "q": 1, "obs": "Sobrecoxa 1 kg", "sim": True}}, {"produto": "Sabão", "compras": [dia(-30), dia(-15), dia(-1)]}, {"produto": "Vela"}]
-    async with tela(**casa(itens, lista, clubes=["azul"], roteiro={"paradas": 1, "escopo": "tudo"})) as (pg, api):
+    async with tela(**casa(itens, lista, clubes=["azul"], roteiro={"paradas": 1, "escopo": "tudo"})) as (pg, _api):
         r = (await pg.evaluate("() => T.textoDaLista()")).replace("\xa0", " ")
         for f in ("- Arroz: R$ 10,00 (clube, visto em ", "- Frango: R$ 14,00 (similar: Sobrecoxa 1 kg)", "- Sabão: R$ 12,00 (Pacote 2 kg)", "Sem preço nestas lojas\n- Vela"):
             check(f in r, f"no texto: {f!r} ({r})")

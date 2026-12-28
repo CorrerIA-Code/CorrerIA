@@ -3,7 +3,7 @@
 // inventado.
 import { after, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import http from "node:http";
 import path from "node:path";
 import { click, text } from "./_lit.mjs";
@@ -15,7 +15,7 @@ import { Compras, NAO_ACEITA } from "../rootfs/app/integrations/compras.js";
 import { callTool, listTools, porNaLista, recursosDe, ToolError } from "../rootfs/app/ai/ferramentas.js";
 import { comOQueTem, haDias, itensDaFolha, nomeDaCompra } from "../rootfs/app/services/ingredientes.js";
 
-const { html, nothing } = await import("../frontend/vendor/lit-all.min.js");
+const { html } = await import("../frontend/vendor/lit-all.min.js");
 const { ComprasMixin } = await import("../frontend/src/screens/compras.js");
 const HOJE = new Date(2026, 10, 8, 10, 30);
 const servidores = [];

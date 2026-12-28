@@ -8,6 +8,7 @@ import os as _os
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+import contextlib
 
 REPO = Path(__file__).resolve().parents[2]
 PREVIEW = REPO / "preview" / "cronologia-preview.html"
@@ -66,7 +67,6 @@ with sync_playwright() as p:
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto("http://ha.test/")
-    fr = pg.frame_locator("#app")
     app = pg.frames[1]
     app.wait_for_load_state()
     pg.wait_for_timeout(1500)
@@ -79,10 +79,8 @@ with sync_playwright() as p:
     pg.evaluate("() => window.modo(true, '#0d1a26', '#172636')")
     # espera o hatema.js ler o tema de novo (o MutationObserver no <html> do Home Assistant, 60 ms depois), não um tempo
     # fixo; o _dark do app vira na hora, pelo prefers-color-scheme, e esperar só por ele conferia antes da leitura
-    try:
+    with contextlib.suppress(Exception):
         app.wait_for_function("() => window.__haTema.doHA === 'dark' && document.querySelector('cronologia-app')._dark === true", timeout=6000)
-    except Exception:
-        pass
     check(app.evaluate("() => window.__haTema.doHA") == "dark", "Home Assistant dark: read again")
     check(app.evaluate(VARS) == ["#fafafa", "#ffffff", "#0d1a26", "#172636"], f"now the dark colors of the theme ({app.evaluate(VARS)})")
     check(app.evaluate(BG) == "rgb(13, 26, 38)", f"dark: the background of the theme ({app.evaluate(BG)})")

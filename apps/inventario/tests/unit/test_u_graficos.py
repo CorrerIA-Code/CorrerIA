@@ -9,7 +9,7 @@ import tempfile
 import unittest
 import zlib
 from datetime import date
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 

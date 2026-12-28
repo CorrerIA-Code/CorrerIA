@@ -313,7 +313,7 @@ class Falsas:
 
     # o Xbox: o token da Microsoft, o do Xbox Live, o histórico de jogos e os minutos
     def _xbox(self, metodo, u, q, corpo, cab):
-        h, p = u.netloc, u.path
+        h, _p = u.netloc, u.path
         if h == "login.live.com":
             f = parse_qs(corpo if isinstance(corpo, str) else "")
             ok = (f.get("grant_type") == ["authorization_code"] and f.get("code") == [XBOX_CODIGO]) or \

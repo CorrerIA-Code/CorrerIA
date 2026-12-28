@@ -2,7 +2,7 @@
 Desfazer (cada item volta como era, com o número de antes se estiver livre). Valores e datas do valor não mudam."""
 import unittest
 
-from _boot import UnitBase, server as S
+from _boot import UnitBase
 
 
 class EmLote(UnitBase):

@@ -19,8 +19,8 @@ BENS = bens.Bens(settings.log, os.path.join(settings.DATA_DIR, "bens_lidos.json"
 
 
 def bens_estado(d, forcar=False):
-    """Os bens da casa, do InventarIA, já depreciados; sem o InventarIA (ou desligado), o motivo. fora: ele está instalado, mas
-    não respondeu e não há uma leitura de antes (a IA diz que os bens ficaram de fora do patrimônio)."""
+    """Os bens da casa, do InventarIA, já depreciados; sem ele (ou desligado), o motivo. fora: ele está instalado, mas não respondeu e não
+    há uma leitura anterior (a IA diz que os bens ficaram de fora do patrimônio)."""
     if d["ajustes"].get("bens") is False:
         return {"ok": False, "desligado": True}
     try:
@@ -40,9 +40,9 @@ def _conexao(nome, **campos):
 
 
 CONEXAO = _conexao("integracao")
-# O CorrerIA (o WhatsApp, o Claude e o Gemini) usa as ferramentas (/api/integracao/ferramentas: ler e gravar, sem a IA
-# daqui) e, com a IA ligada, pergunta pela rota /api/integracao/conversa (as fotos e os PDFs vêm por ela). A chave própria
-# fica em share/gerencia/correria.json, que só existe com Mais › Configurações › Integrações › CorrerIA ligado.
+# O CorrerIA usa as ferramentas (/api/integracao/ferramentas: ler e gravar, sem a IA daqui) e, com a IA ligada, pergunta pela rota
+# /api/integracao/conversa, por onde vêm as fotos e os PDFs. A chave própria fica em share/gerencia/correria.json, que só existe com Mais ›
+# Configurações › Integrações › CorrerIA ligado.
 CORRERIA = _conexao("correria", assunto="finanças da casa: caixa, gastos, recebimentos, contas a pagar, cartões e faturas, as faturas que chegam por e-mail para conferir, investimentos e patrimônio")
 CORRERIA_USO = {"ultimo": None}  # a última ferramenta usada: {"app": "Claude", "em", "nome"}
 
@@ -58,9 +58,8 @@ def depreciacao(d):
     return None if d.get("ajustes", {}).get("bens") is False else bens.taxas(d.get("ajustes"))
 
 
-# a rotina lia o estado, demorava (as cotações, os feriados) e gravava o arquivo com o estado de antes por cima do que o Salvar tinha
-# acabado de gravar (desligado: apagava). Agora quem publica lê o que está gravado na hora, com a trava dos dados (a mesma do salvar, na
-# mesma ordem: sem travar um ao outro): o último a gravar o arquivo sempre tem o estado de agora.
+# Quem publica lê o que está gravado na hora, com a trava dos dados (a mesma do salvar, na mesma ordem, para um não travar o outro). A
+# rotina demora (as cotações, os feriados): com o estado lido no começo, ela gravaria por cima do que o Salvar acabou de mudar.
 def publicar_integracao(_d=None):
     """O integracao.json com o que está gravado agora (_d, de quem chama, não vale: pode ser de antes)."""
     with store.TRAVA:
@@ -68,11 +67,11 @@ def publicar_integracao(_d=None):
         if store._ARQ_RUIM["erro"]:
             return  # Os dados não abriram; o arquivo fica como estava
         dep = depreciacao(d)
-        # Recebimentos: o InventarIA lança ali o que recebeu numa venda (tipo receita, pago). Paga_com_data: o pagar aceita o dia em que a conta foi
-        # paga, e o CronologIA só manda a data a quem diz isso. Assinaturas: os nomes do que a casa assina, para o OdisseIA. Limites: o Limite por
-        # mês das categorias, para o EconomIA. Kwh_preco: o preço do kWh da Conta de luz, para o Gasto de luz do InventarIA. Cartoes_garantia: os
-        # cartões com garantia estendida nos Benefícios, para a Garantia do cartão do InventarIA (a lista, mesmo vazia: ele sabe que existe). Partes:
-        # a rota nova aceita a compra separada por categoria, e a desfazer tira a compra inteira
+        # O que a rota aceita, para os outros apps saberem. recebimentos: o InventarIA lança o que recebeu numa venda. paga_com_data: o
+        # pagar aceita o dia em que a conta foi paga. assinaturas: os nomes do que a casa assina, para o OdisseIA. limites: o Limite por mês
+        # das categorias, para o EconomIA. kwh_preco: o da Conta de luz, para o Gasto de luz do InventarIA. cartoes_garantia: os cartões com
+        # garantia estendida, para o InventarIA (a lista, mesmo vazia: ele sabe que existe). partes: a compra separada por categoria; a
+        # desfazer tira a compra inteira
         preco = energy._kwh_preco()
         CONEXAO.publicar(integracao_ligada(d), dict({"recebimentos": "/api/integracao/nova", "partes": True, "paga_com_data": True, "assinaturas": "/api/integracao/assinaturas",
                                                          "limites": "/api/integracao/limites", "cartoes_garantia": calc.cartoes_garantia(d)},
@@ -99,8 +98,8 @@ def ligada(conexao, opcao):
 
 
 def recursos(d):
-    """O que está ligado, no correria.json (o mesmo nome em todos os apps; o CorrerIA esconde o que estiver
-    desligado). promocoes não tem chave própria: as Oportunidades e a IA ligadas. beneficios não tem chave: sempre."""
+    """O que está ligado, no correria.json (os mesmos nomes em todos os apps; o CorrerIA esconde o que estiver desligado). promocoes não tem
+    chave própria: as Oportunidades e a IA ligadas; beneficios também não: sempre."""
     aj = d.get("ajustes", {})
     return {"horas": aj.get("hora_on") is True, "beneficios": True, "oportunidades": investment_offers.oport_on(d), "promocoes": promotions.promos_on(d),
             "email": aj.get("email") is True, "openfinance": aj.get("openfinance") is True, "dicas": aj.get("dicas") is not False, "integracao": integracao_ligada(d),
@@ -150,15 +149,14 @@ def publicar_se_mudou(antes, d):
         publicar_correria(d)
 
 
-# O Adicionar do CorrerIA abre a janela de cadastro daqui num quadro, em <tela>/?novo=<tipo>&janela=1 (o app.js, NOVOS). tela: o endereço da
-# tela no navegador, dentro do Home Assistant (/api/hassio_ingress/<token>), do cabeçalho X-Ingress-Path que o ingress manda a cada pedido
-# da tela (como a CronologIA); guardado em /data/tela.txt (600) para depois de reiniciar, e o correria.json é gravado de novo quando muda.
-# Sem saber ainda (o app não foi aberto desde que instalou), o correria.json vai sem a chave.
+# O Adicionar do CorrerIA abre a janela de cadastro daqui num quadro, em <tela>/?novo=<tipo>&janela=1. tela: o endereço da tela no
+# navegador, dentro do Home Assistant (/api/hassio_ingress/<token>), do cabeçalho X-Ingress-Path de cada pedido da tela; guardado em
+# /data/tela.txt (600) para depois de reiniciar, e o correria.json é gravado de novo quando muda. Sem saber ainda (o app não foi aberto
+# desde que instalou), o correria.json vai sem ela.
 TELA_ARQ = os.path.join(settings.DATA_DIR, "tela.txt")
 RE_INGRESS = re.compile(r"/api/hassio_ingress/[A-Za-z0-9_-]{8,128}")
-# novos: o que dá para criar aqui pela janela de cadastro ({tipo, nome, ic}), na ordem do + (Despesa, Recebimento, Aporte,
-# Investimento) e depois o que o + cria nas telas de Mais (Fixo, Banco, Benefício) e a Nova oportunidade. Nenhum depende
-# de uma opção. Os tipos são os do NOVOS do start.js (o tests/test_novo_correria.py confere).
+# O que dá para criar pela janela de cadastro ({tipo, nome, ic}), na ordem do +; nenhum depende de uma opção. Os tipos são os do NOVOS da
+# tela (o tests/test_novo_correria.py confere).
 NOVOS = [{"tipo": "despesa", "nome": "Despesa", "ic": "receipt"}, {"tipo": "receita", "nome": "Recebimento", "ic": "banknote"},
          {"tipo": "aporte", "nome": "Aporte", "ic": "piggy-bank"}, {"tipo": "investimento", "nome": "Investimento", "ic": "trending-up"},
          {"tipo": "fixo", "nome": "Fixo", "ic": "repeat"}, {"tipo": "banco", "nome": "Banco", "ic": "landmark"},
@@ -181,9 +179,9 @@ TELA = {"v": _tela_ler()}
 
 
 def anotar_tela(cabecalhos):
-    """Um pedido da tela pelo ingress: o endereço dela no navegador (X-Ingress-Path). Mudou: guarda e grava o correria.json de novo (com a opção
-    ligada). True quando mudou. O Home Assistant 2027.12 manda só o X-Forwarded-Prefix, com o mesmo endereço. Com os dois, vale o X-Ingress-Path:
-    um Home Assistant mais velho deixa passar o outro como o navegador mandou."""
+    """Um pedido da tela pelo ingress diz o endereço dela no navegador. Mudou: guarda e grava o correria.json de novo; True quando mudou. O
+    Home Assistant 2027.12 manda só o X-Forwarded-Prefix, com o mesmo endereço. Com os dois, vale o X-Ingress-Path: um Home Assistant
+    mais velho deixa passar o outro como o navegador mandou."""
     p = (cabecalhos.get("X-Ingress-Path") or cabecalhos.get("X-Forwarded-Prefix") or "").strip().rstrip("/")
     if not RE_INGRESS.fullmatch(p) or p == TELA["v"]:
         return False

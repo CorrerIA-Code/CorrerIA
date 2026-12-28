@@ -35,10 +35,9 @@ MAX_PROMOCOES = 12
 
 
 def _ferr_promocoes(a, cfg, of):
-    """Os itens da lista em oferta agora numa loja acompanhada (o
-    ofertas_da_lista, o mesmo do binary_sensor.economia_oferta), em JSON para o quadro Promoções: {itens: [{produto, loja,
-    preco, preco_normal?, ate?}]}, o maior desconto primeiro, até 12. produto é o nome da oferta; a mesma oferta (que bate
-    com dois itens) vai uma vez; preco_normal só quando a loja diz um preço maior; ate só com a data da oferta."""
+    """Os itens da lista em oferta agora numa loja acompanhada (o ofertas_da_lista), em JSON para o quadro Promoções do CorrerIA: {itens:
+    [{produto, loja, preco, preco_normal?, ate?}]}, o maior desconto primeiro, até 12. produto é o nome da oferta; a que bate com dois
+    itens vai uma vez; preco_normal só quando a loja diz um preço maior; ate só com a data da oferta."""
     achadas, _ = offers.ofertas_da_lista(cfg, of)
     out, vistos = [], set()
     for x in achadas:

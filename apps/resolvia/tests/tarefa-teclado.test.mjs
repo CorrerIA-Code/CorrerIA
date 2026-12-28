@@ -2,7 +2,7 @@
 // fora do teclado e do leitor de tela. No Selecionar, a linha inteira é a marca. E o Filtros fechado diz também de quem são as tarefas.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { render, controls } from "./_lit.mjs";
 
 const { html, nothing } = await import("../frontend/vendor/lit-all.min.js");

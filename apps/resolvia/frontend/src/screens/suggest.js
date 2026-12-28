@@ -7,7 +7,7 @@
 import { html, nothing, repeat, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
 import { comeco } from "../shared/comeco.js"; // o «Vamos começar» da casa nova
-import { F, has, plural, parseDue, dayDiff, dueInfo, colorVars, porque } from "../helpers/util.js";
+import { F, has, plural, parseDue, dayDiff, dueInfo, porque } from "../helpers/util.js";
 import { intervalo } from "../../../rootfs/app/services/repete.js";
 import { NowOrderBase } from "../shared/now-order.js";
 

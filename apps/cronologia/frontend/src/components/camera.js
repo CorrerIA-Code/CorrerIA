@@ -3,12 +3,6 @@ import { CameraBase } from "../shared/camera.js";
 
 export const CameraMixin = (Base) =>
   class extends CameraBase(Base) {
-    get _sheetIA() {
-      return "import";
-    }
-    get _idArquivo() {
-      return "cr";
-    }
     get _camTexto() {
       return ["foto", "fotos", "Enquadre o convite ou o cartão e toque no botão"];
     }

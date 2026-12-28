@@ -147,7 +147,7 @@ class AEscuta(Base):
             self.assertEqual(self.novo().dados(), {})
 
     def test_sem_onde_guardar(self):
-        from unittest import mock
+        import unittest.mock as mock
         with mock.patch.object(B.notebook, "gravar_so_dono", side_effect=OSError("cheio")):
             a = self.pedir()
         self.assertIn("não consegui guardar", self.registro[0])

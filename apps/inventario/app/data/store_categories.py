@@ -35,7 +35,7 @@ class Categorias:
         return bool(room and room.get("kind") == "consumiveis")
 
     def cat_of(self, it: dict) -> str:
-        """O nome da categoria do item: a dos consumíveis para um consumível (um de antes, com uma da casa: Outros)."""
+        """O nome da categoria do item: a dos consumíveis para um consumível (o que ainda tem uma da casa: Outros)."""
         if self.is_cons(it.get("room")):
             cm = self.cons_cat_map()
             return cm.get(it.get("cat") or "") or cm.get(settings.CONS_OUTROS, "Outros")

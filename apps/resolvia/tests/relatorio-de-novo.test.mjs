@@ -2,7 +2,7 @@
 // desenho da tela pedia o relatório outra vez, sem parar.
 import { describe, it, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { novaPagina, desenhar, textoDe, botoesDe } from "./_pagina.mjs";
 
 novaPagina(); // o lit procura o navegador quando carrega

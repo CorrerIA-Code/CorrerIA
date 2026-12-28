@@ -370,7 +370,7 @@ export const EditEvent = (Base) => class extends Base {
     if (f.kind) return this._renderKindForm();
     const writable = this._writable();
     const targets = f.mode === "edit" ? (f.rid ? writable.filter((c) => c.id === f.cal) : writable.filter((c) => c.id === f.origCal || (this._cal(f.origCal) && this._cal(f.origCal).canDelete))) : writable;
-    const now = new Date();
+    new Date();
     const weekStart = this._app("week_start", 1);
     const setDate = (v) => this._setForm({ date: v, endDate: f.endDate && f.endDate < v ? "" : f.endDate });
     const setStart = (v) => {

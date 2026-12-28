@@ -2,12 +2,13 @@
 # CronologIA 1.44.0: a maintenance with several equipments (their rooms, locked), like the ResolvIA.
 # CronologIA 1.52.0: Todos marks every room of the house (one tag, "Todos os cômodos"); again, none.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
 INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
-import asyncio, json, os, subprocess, time, tempfile, urllib.request, datetime
+import asyncio, json, os, subprocess, time, tempfile, datetime
 from playwright.async_api import async_playwright
 SP = _os.environ["E2E_TMP"]; REPO = CRONOLOGIA
 n_ok, failed = 0, []
@@ -23,13 +24,15 @@ def presence(rooms=True):
     if rooms:
         j["comodos"] = {"lista": [{"id": "cozinha", "nome": "Cozinha"}, {"id": "garagem", "nome": "Garagem"}], "tarefas": {"todo.casa": {"levar o carro na revisao": "garagem"}}}
         j["equipamentos"] = {"lista": [{"id": "gar-001", "nome": "Carro", "comodo": "Garagem"}, {"id": "coz-001", "nome": "Fogão", "comodo": "Cozinha"}], "tarefas": {"todo.casa": {"levar o carro na revisao": "gar-001"}}}
-    json.dump(j, open(f"{data}/share/resolvia/integracao.json", "w"))
+    Path(f"{data}/share/resolvia/integracao.json").write_text(json.dumps(j))
 presence()
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.3)
-def fake_log(): return open(f"{data}/fake.log").read()
+def fake_log(): return Path(f"{data}/fake.log").read_text()
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
         try:
@@ -37,6 +40,7 @@ async def wait_for(fn, label, tries=40):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
@@ -187,7 +191,8 @@ async def main():
         # (the CronologIA reads the ResolvIA file at most once a minute: restart it to see the change now)
         global app
         presence(False); app.kill(); time.sleep(0.5)
-        app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=open(f"{data}/app2.log", "w"), stderr=subprocess.STDOUT)
+        with open(f"{data}/app2.log", "w") as saida:
+            app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=saida, stderr=subprocess.STDOUT)
         time.sleep(1.5)
         await pg.reload(); await pg.wait_for_timeout(2200)
         await a.evaluate("(el) => el._openTodoForm ? el._openTodoForm() : el._openKindForm({ kind: 'tarefa' })"); await pg.wait_for_timeout(500)

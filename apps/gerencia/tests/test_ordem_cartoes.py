@@ -151,7 +151,7 @@ class TestOrdemNoRelatorio(unittest.TestCase):
         self.assertGreater(h.index('<div class="secoes">', b), b)
 
     def test_as_notas_saem_com_o_cartao_dela(self):
-        d, casa = self.casa()
+        _d, casa = self.casa()
         nota = lambda **k: S.notas_relatorio(S.dados_relatorio(self.casa(**k)[0], inventario=casa), True)  # noqa: E731
         self.assertEqual([n.split(":")[0].split(" estimados")[0] for n in nota()], ["Por mês, em 1 ano e em 5 anos", "Bens", "Valores de hoje"])
         self.assertEqual([n.split(":")[0] for n in nota(ocultos=["bens", "p_resumo"])][:1], ["Por mês, em 1 ano e em 5 anos"])

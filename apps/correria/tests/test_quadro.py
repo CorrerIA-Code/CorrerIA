@@ -187,7 +187,7 @@ class TestExtras172(unittest.TestCase):
     def test_1_79_o_guardado_com_nome_e_a_energia_do_mes(self):
         """A agenda de amanhã fica guardada à parte da dos aniversários (a mesma ferramenta, outros argumentos); a Energia do mês vem das
         estatísticas do Home Assistant, com os reais pelo preço do kWh do GerencIA."""
-        from unittest import mock
+        import unittest.mock as mock
         chamadas = []
         velho = (S.APPS.lista, S.APPS.usar, S.TOKEN, dict(S._extras_cache), dict(S._energia_mes_cache))
         S.APPS.lista = lambda: [{"app": "cronologia", "nome": "CronologIA"}, {"app": "gerencia", "nome": "GerencIA", "kwh_preco": 0.95}]
@@ -690,7 +690,7 @@ class TestNoServidor(Base):
 
     def test_dentro_do_home_assistant(self):
         """Os estados ficam guardados uns segundos; sem resposta, vale o que havia (ou nada)."""
-        from unittest import mock
+        import unittest.mock as mock
         chamadas = []
 
         def ha(caminho, timeout=10):
@@ -725,7 +725,7 @@ class TestQuadros160(Base):
         self.assertTrue(self.get("/api/quadro")[1]["paginas"])
         S.salvar_config({"quadros_on": False})
         S._agora_cache["v"] = None
-        st, e = self.get("/api/estado")
+        _st, e = self.get("/api/estado")
         self.assertFalse(e["quadro"]["usar"])
         self.assertEqual(self.get("/api/quadro")[1]["paginas"], [], "desligados, nada no painel da Tela cheia")
         self.assertFalse(self.get("/api/quadro")[1]["ligado"])
@@ -751,7 +751,7 @@ class TestExpostos174(Base):
     """O que está exposto ao Assist, pelo WebSocket, guardado um minuto; o texto do Quadro que vai para a IA, só com o que está exposto (a previsão
     do tempo fica)."""
     def test_o_que_esta_exposto(self):
-        from unittest import mock
+        import unittest.mock as mock
         f = HAWSFalso(resultado={"exposed_entities": {"sensor.geladeira": {"conversation": True, "cloud.alexa": False},
                                                       "lock.porta": {"conversation": False}, "sensor.chuveiro": {}}})
         self.addCleanup(f.fechar)
@@ -771,13 +771,13 @@ class TestExpostos174(Base):
         self.assertIsNone(S.assist_expostos(), "fora do Home Assistant, sem filtro")
 
     def test_o_quadro_da_ia_so_com_o_exposto(self):
-        from unittest import mock
+        import unittest.mock as mock
         antes = S.quadro_texto()
         self.assertIn("1,35 kW", antes)
         todos = frozenset(x["entity_id"] for x in S.quadro_estados()[0] if isinstance(x, dict))
         with mock.patch.object(S, "assist_expostos", lambda: todos):
             self.assertEqual(S.quadro_texto(), antes, "tudo exposto: o mesmo texto")
-        with mock.patch.object(S, "assist_expostos", lambda: frozenset()):
+        with mock.patch.object(S, "assist_expostos", frozenset):
             self.assertNotIn("1,35 kW", S.quadro_texto(), "nada exposto: nenhum sensor")
 
         def falha():
@@ -858,7 +858,7 @@ class HAWSFalso:
         s.sendall(self._quadro(json.dumps({"type": self.auth}).encode()))
         if self.auth != "auth_ok":
             return
-        op, dados = ler()
+        _op, dados = ler()
         cmd = json.loads(dados)
         self.cmds.append(cmd)
         if self.ping:
@@ -940,7 +940,7 @@ class TestHAWS(unittest.TestCase):
 
 class TestEnergiaNoServidor(Base):
     def test_a_energia_do_home_assistant(self):
-        from unittest import mock
+        import unittest.mock as mock
         f = HAWSFalso(resultado=ENERGIA)
         self.addCleanup(f.fechar)
         S._energia_cache.update(t=0.0, v=None)
@@ -1017,7 +1017,7 @@ class TestTempo152(unittest.TestCase):
         self.assertEqual((p[0]["tempo"]["agora"]["cond"], len(p[0]["tempo"]["dias"])), ("partlycloudy", 1), "1.53.0: e a previsão para desenhar")
         with self.assertRaisesRegex(ValueError, "O Tempo não tem sensores"):
             Q.mudar(q, {"lista": "Tempo", "sensores": ["sensor.cpu"]}, ESTADOS)
-        q, t = Q.mudar(q, {"lista": "tempo", "bloco": "meio", "ligada": False}, ESTADOS)
+        q, _t = Q.mudar(q, {"lista": "tempo", "bloco": "meio", "ligada": False}, ESTADOS)
         self.assertEqual((q["listas"][0]["bloco"], q["listas"][0]["ligada"]), ("meio_baixo", False))
         self.assertIn("- Tempo (desligada): Agora Parcialmente nublado", Q.texto(q, ESTADOS + [self.W], AREAS))
         self.assertEqual(Q.conferir({"listas": [{"id": "tempo", "pronta": "tempo", "sensores": ["sensor.cpu"]}]})["listas"][0]["sensores"], [], "sem sensores, calado")
@@ -1043,13 +1043,13 @@ class TestAgora152(Base):
         q = S.ler_config()["quadro"]
         q["listas"] = [dict(l, ligada=l["id"] != "tempo") for l in q["listas"]]
         S.salvar_config({"quadro": q})
-        st, r = self.get("/api/agora")
+        _st, r = self.get("/api/agora")
         self.assertNotIn("tempo", [p["id"] for p in r["paginas"]], "sem esperar o tempo do que ficou guardado")
         self.assertLess(S.AGORA_SEG, 30, "a tela lê a cada 30 s e recebe sempre o de agora")
 
     def test_a_ia_le_os_quadros_de_outra_ferramenta_do_app(self):
         """O Saldo e mês e a Lista de compras leem outra ferramenta do app: a IA lia «nada para mostrar agora» para eles."""
-        from unittest import mock
+        import unittest.mock as mock
         from tests.test_rondas import ferr
         velho, S.TOKEN = (S.TOKEN, dict(S._extras_cache)), "token-de-teste"
         S._extras_cache.clear()
@@ -1102,7 +1102,7 @@ class TestAgora152(Base):
     def test_o_placar_de_uma_cronologia_de_antes(self):
         from tests.test_rondas import ferr
         crono = self.ligar("cronologia", "CronologIA", [ferr("placar")], {"placar": {"pontos": {"Ana": 3}, "lider": "Ana"}})
-        st, r = self.get("/api/agora")
+        _st, r = self.get("/api/agora")
         self.assertEqual((r["paginas"][-1]["placar"]["pessoas"], [c["nome"] for c in crono.feitos]), ([{"nome": "Ana", "pontos": 3}], ["placar"]))
 
     def test_o_que_nao_vale(self):
@@ -1126,7 +1126,7 @@ class TestAgora152(Base):
         from tests.test_rondas import ferr
         self.ligar("cronologia", "CronologIA", [ferr("placar")], {"placar": "O placar está desligado no CronologIA."})
         a = self.ligar("gerencia", "GerencIA", [ferr("agora")], {})  # responde 404 para a ferramenta
-        st, r = self.get("/api/agora")
+        _st, r = self.get("/api/agora")
         self.assertEqual(([p["id"] for p in r["paginas"]], r["apps"], r["em_dia"]), (["tempo", "energia", "comodos"], [], []), "sem o placar, sem a página")
         a.fechar()
         S._agora_cache.update(t=0.0, v=None)
@@ -1135,7 +1135,7 @@ class TestAgora152(Base):
 
     def test_diz_qual_app_nao_respondeu(self):
         """Um app fechado sumia do Hoje nos apps sem uma palavra, e o Atenção agora dizia «Tudo em dia agora»."""
-        from unittest import mock
+        import unittest.mock as mock
         from tests.test_rondas import ferr
         for p in (mock.patch.object(S, "TOKEN", "x"), mock.patch.object(S, "quadro_estados", lambda: ([], {})), mock.patch.object(S, "quadro_energia", lambda est: []),
                   mock.patch.object(S, "tempo_previsao", lambda est: None), mock.patch.object(S, "assist_expostos", lambda: None),
@@ -1167,7 +1167,7 @@ class TestAgora152(Base):
         self.assertEqual(self.get("/api/agora?novo=1")[1]["sem_resposta"], "GerencIA e ResolvIA não responderam agora.")
 
     def test_previsao_do_tempo(self):
-        from unittest import mock
+        import unittest.mock as mock
         S._tempo_cache.update(t=0.0, id=None, v=[])
         idos = []
 
@@ -1293,7 +1293,6 @@ class TestQuadros177(unittest.TestCase):
                          [{"nome": "Casa toda", "valor": "8,4 kWh · ontem 11,2", "n": 8.4, "ref": 11.2}])
 
     def test_os_dos_apps(self):
-        import json
         hoje = self._dt.date(2026, 11, 30)
         agenda = json.dumps({"eventos": [{"titulo": "Aniversário da Ana", "data": "2026-11-30"}, {"titulo": "Aniversário do Beto", "data": "2026-12-03"}]})
         self.assertEqual(Q._aniversarios(agenda, hoje), [{"nome": "Aniversário da Ana", "valor": "hoje", "tom": "hoje", "cartao": {"ic": "evento"}},
@@ -1344,7 +1343,6 @@ class TestMetas178(unittest.TestCase):
     """O quadro Metas, pelo gerencia_metas do GerencIA 1.117.0."""
 
     def test_metas(self):
-        import json
         t = json.dumps({"metas": [
             {"ganha": "Sala VIP", "tipo": "investido", "pede": 50000, "tem": 20000, "falta": 30000, "pct": 40, "ja": False},
             {"ganha": "Anuidade grátis", "tipo": "gasto", "pede": 4000, "tem": 4100, "falta": 0, "pct": 100, "ja": True, "por": "mês"},
@@ -1408,7 +1406,6 @@ class TestQuadros179(unittest.TestCase):
                          [{"nome": "Hidrômetro", "valor": "312 L · ontem 405", "n": 312.0, "ref": 405.0}])
 
     def test_os_dos_apps(self):
-        import json
         self.assertEqual(Q._cambio("Cotação de venda do Banco Central (PTAX):\n- Dólar: R$ 5,1234 (28/11)\n- Euro: R$ 5,9 (28/11)"),
                          [{"nome": "Dólar", "valor": "R$ 5,12"}, {"nome": "Euro", "valor": "R$ 5,90"}])
         ben = "Benefícios…\n\nMilhas (programa | de quem | saldo | nível | vencem | trocas que já dão):\nVoa Mais | Ana | 12.345 | Ouro | 1.000 em 2026-12-15 | -\nOutro | - | 500 | - | - | -"
@@ -1532,7 +1529,7 @@ class TestQuadros181NoServidor(Base):
     ferramenta, outros argumentos)."""
 
     def test_solar_rondas_e_extras(self):
-        from unittest import mock
+        import unittest.mock as mock
         velho = (S.TOKEN, S.APPS.lista, S.APPS.usar)
         S.TOKEN = "x"
         S._solar_cache.update(t=0.0, v=None)
@@ -1616,7 +1613,7 @@ class TestPrevia183(Base):
                          "o que só a Tela cheia da CronologIA desenha vai como fixo")
         self.assertEqual(self.previa({"pronta": "agora"})[1]["pagina"], {"id": "agora", "titulo": "Acontecendo agora", "bloco": "meio_meio", "fixo": "agora"},
                          "1.84.0: o Acontecendo agora também, mesmo desligado (a prévia mostra a lista da janela)")
-        st, r = self.previa({"pronta": "luzes"})
+        _st, r = self.previa({"pronta": "luzes"})
         self.assertTrue(r["exemplo"], "1.89.0: nenhuma luz acesa agora: as da casa inventada")
         self.assertIn("Luz da sala", [l["nome"] for l in r["pagina"]["linhas"]])
 
@@ -1627,7 +1624,7 @@ class TestPrevia183(Base):
         crono = self.ligar("cronologia", "CronologIA", [ferr("agora")], {
             "agora": {"linhas": [{"texto": "Vitamina D"}], "placar": {"periodo": {"nome": "23 a 29 de nov"}, "pontos": {"Ana": 42, "Beto": 30}, "lider": "Ana"}}})
         outro = self.ligar("gerencia", "GerencIA", [ferr("agora")], {"agora": {"linhas": []}})
-        st, r = self.previa({"pronta": "placar", "tamanho": "compacto"})
+        _st, r = self.previa({"pronta": "placar", "tamanho": "compacto"})
         p = r["pagina"]
         self.assertEqual((p["tamanho"], p["placar"]["pessoas"], p["placar"]["lider"]), ("compacto", [{"nome": "Ana", "pontos": 42}, {"nome": "Beto", "pontos": 30}], "Ana"))
         self.assertNotIn("tamanho", self.previa({"pronta": "placar", "tamanho": "conforto"})[1]["pagina"])
@@ -1648,7 +1645,7 @@ class TestPrevia183(Base):
 
     def test_1_89_todo_quadro_sem_nada_tem_o_exemplo(self):
         """Todo tipo de quadro, sem nada na casa, ganha a página com a casa inventada."""
-        from unittest import mock
+        import unittest.mock as mock
         antes = json.dumps(S.ler_config(), sort_keys=True)
         with mock.patch.object(S, "_quadro_de", return_value=[]):  # a casa sem nada para nenhum quadro
             for t in [None] + [m[0] for m in Q.MODELOS] + [p[0] for p in Q.PRONTAS]:
@@ -1665,7 +1662,7 @@ class TestPrevia183(Base):
 
     def test_1_134_2_so_o_nada_tambem_mostra_o_exemplo(self):
         """O quadro que só diz que não há nada (Nenhuma promoção agora) mostra o exemplo."""
-        from unittest import mock
+        import unittest.mock as mock
         nada = lambda t: [{"id": t, "titulo": "X", "bloco": 1, "linhas": [Q._nada("Nenhuma promoção agora")]}]  # noqa: E731
         for t in [m[0] for m in Q.MODELOS] + [p[0] for p in Q.PRONTAS]:
             with mock.patch.object(S, "_quadro_de", return_value=nada(t)):
@@ -1848,7 +1845,7 @@ class TestQuadros1125(unittest.TestCase):
         self.assertEqual(self.linhas("novidades_jogos", vazio), [{"nome": "Nada novo dos jogos", "valor": "", "nada": True}])
 
     def test_desligado_some(self):
-        from unittest import mock
+        import unittest.mock as mock
         lista = [{"app": "resolvia", "nome": "ResolvIA", "recursos": {"prazos": False}}, {"app": "odisseia", "nome": "OdisseIA", "recursos": {"jogos": False}},
                  {"app": "cronologia", "nome": "CronologIA"}, {"app": "gerencia", "nome": "GerencIA"}]
         with mock.patch.object(S.APPS, "lista", return_value=lista):
@@ -1860,7 +1857,7 @@ class TestQuadros1125(unittest.TestCase):
 
     def test_a_leitura_guardada(self):
         """Os quadros dos números leem a mesma leitura guardada (quadro_casa, 10 minutos): um quadro sem eles não pergunta nada."""
-        from unittest import mock
+        import unittest.mock as mock
         from services import indicadores
         S._casa_quadro.update(t=0.0, v=None, indo=False)
         self.addCleanup(S._casa_quadro.update, t=0.0, v=None, indo=False)
@@ -1965,7 +1962,7 @@ class TestQuadros1128(unittest.TestCase):
         self.assertEqual(len(Q.linhas_modelo("feriados", [], {}, S.QUADRO_EXTRAS_EXEMPLO)), 4)
 
     def test_feriados_desligados_somem(self):
-        from unittest import mock
+        import unittest.mock as mock
         lista = [{"app": "cronologia", "nome": "CronologIA", "recursos": {"feriados": False}}, {"app": "gerencia", "nome": "GerencIA"},
                  {"app": "economia", "nome": "EconomIA"}]
         with mock.patch.object(S.APPS, "lista", return_value=lista):

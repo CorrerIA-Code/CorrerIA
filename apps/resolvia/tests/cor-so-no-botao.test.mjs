@@ -1,7 +1,7 @@
 // ResolvIA: a janela não leva a cor da lista; a cor fica nos botões das listas, no destino de cada item lido e nas amostras e ícones do
 // Personalizar, cada um com o seu style. O tests/e2e/rv_agora.py confere as cores de verdade, na janela aberta.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { describe, it } from "node:test";
 
 const src = readFileSync(new URL("../frontend/src/core/resolvia-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");

@@ -2,7 +2,7 @@
 // as grades de escolhas esticando até a borda (auto-fit).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 
 const ler = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const css = ler("frontend/src/styles/styles.js");

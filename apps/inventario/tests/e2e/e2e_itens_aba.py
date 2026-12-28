@@ -10,7 +10,7 @@ def txt(s):
 async def body(r, p):
     r.start(search=False)
     r.api("PUT", "api/settings", {"bens": True})
-    st, _, bens = r.app.request("POST", "api/rooms", {"kind": "bens"})
+    _st, _, bens = r.app.request("POST", "api/rooms", {"kind": "bens"})
     r.app.request("POST", "api/items", {"room": bens["room"]["id"], "name": "Carro do Beto", "cat": "veiculos", "value": 30000})
     casa = [i for i in r.data()["items"] if i["room"] != bens["room"]["id"]]
     b = await r.browser(p)

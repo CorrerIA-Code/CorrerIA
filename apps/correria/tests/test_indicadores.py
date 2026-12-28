@@ -5,7 +5,7 @@ import json
 import os
 import unittest
 from datetime import date
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import pasta_temp, porta_livre
 from tests.test_rondas import AppDaRonda, Base as RBase, S, ferr
@@ -317,11 +317,11 @@ class TestResumoDoMes(unittest.TestCase):
             "### Em novembro",
             "- Renda comprometida: 70%\n- Quanto sobrou: 5%\n- Mercado: R$ 1.000\n- Farmácia: R$ 110\n- Combustível: R$ 310",
             "### No dia 14/12/2026",
-            "- Renda comprometida: 74% (74% da renda vai para fixos, parcelas e assinaturas)\n- Fim do mês: −R$ 350 (vai faltar R$ 350 em dezembro)\n"
-            "- Uso do limite do cartão: 45% (Banco Sol: 45% do limite)\n- Saldo em caixa previsto: R$ 800 em 14/12/2026; −R$ 120 em 20/12/2026",
+            ("- Renda comprometida: 74% (74% da renda vai para fixos, parcelas e assinaturas)\n- Fim do mês: −R$ 350 (vai faltar R$ 350 em dezembro)\n"
+            "- Uso do limite do cartão: 45% (Banco Sol: 45% do limite)\n- Saldo em caixa previsto: R$ 800 em 14/12/2026; −R$ 120 em 20/12/2026"),
             "### Nos meses de antes",
-            "- Setembro de 2026 · Renda comprometida: 60% · Quanto sobrou: 15% · Mercado: R$ 900 · Farmácia: R$ 120 · Combustível: R$ 300\n"
-            "- Outubro de 2026 · Renda comprometida: 62% · Quanto sobrou: 12% · Mercado: R$ 950 · Farmácia: R$ 100 · Combustível: R$ 320"]))
+            ("- Setembro de 2026 · Renda comprometida: 60% · Quanto sobrou: 15% · Mercado: R$ 900 · Farmácia: R$ 120 · Combustível: R$ 300\n"
+            "- Outubro de 2026 · Renda comprometida: 62% · Quanto sobrou: 12% · Mercado: R$ 950 · Farmácia: R$ 100 · Combustível: R$ 320")]))
         self.assertIn("- Ana: Em 30 dias: 30 feitas e 120 pontos.\n- Beto: Em 30 dias: 6 feitas e 20 pontos.", self.texto(cronologia()))
 
     def test_o_app_sem_o_mes_diz_o_dia(self):
@@ -344,11 +344,11 @@ class TestResumoDoMes(unittest.TestCase):
                          "concluidos": 4, "episodios": 9, "folhas_novas": 1}]}
         self.assertEqual(self.texto(r), "\n\n".join([
             "### Em novembro",
-            "- Rotinas e manutenções feitas: 80%\n- Consumíveis comprados no mês: 2\n- Criadas por semana: 10,5\n- Gasto total: R$ 2.623,23\n"
-            "- Pet shop: R$ 80\n- Concluídos: 4\n- Episódios vistos: 9\n- Folhas novas: 1",
+            ("- Rotinas e manutenções feitas: 80%\n- Consumíveis comprados no mês: 2\n- Criadas por semana: 10,5\n- Gasto total: R$ 2.623,23\n"
+            "- Pet shop: R$ 80\n- Concluídos: 4\n- Episódios vistos: 9\n- Folhas novas: 1"),
             "### No dia 14/12/2026",
-            "- Rotinas e manutenções feitas (30 dias): 0% (0 de 40)\n- Consumíveis comprados este mês: 3\n- Criadas na semana: 6\n"
-            "- Assinaturas do mês: R$ 39,90 (Streaming R$ 39,90)\n- Nota da loja: sem compras"]))
+            ("- Rotinas e manutenções feitas (30 dias): 0% (0 de 40)\n- Consumíveis comprados este mês: 3\n- Criadas na semana: 6\n"
+            "- Assinaturas do mês: R$ 39,90 (Streaming R$ 39,90)\n- Nota da loja: sem compras")]))
         self.assertEqual(self.texto({"app": "odisseia", "itens": [], "mensal": []}), "", "sem número nenhum: nada a dizer")
         # o Gemini Notebook tira a linha que fala de telefone: a conta do telefone vai na linha dela, e o total fica
         r = {"app": "gerencia", "itens": [{"id": "contas_14_dias", "titulo": "Contas em 14 dias", "valor": 330, "unidade": "R$", "detalhe": "Telefone 30/12 R$ 120, Água 31/12 R$ 210"}]}
@@ -606,7 +606,7 @@ class TestNoServidor(RBase):
         q = S.ler_config()["quadro"]
         q["listas"].append({"nome": "Saúde da casa", "pronta": "saude", "ligada": True, "sensores": []})
         self.assertEqual(self.j("/api/config", {"quadro": q})[0], 200)
-        st, r = self.j("/api/agora?novo=1")
+        _st, r = self.j("/api/agora?novo=1")
         p = next(p for p in r["paginas"] if p["id"] == "saude")
         self.assertEqual((p["titulo"], p["linhas"][0]["valor"], p["linhas"][1]["nome"]), ("Saúde da casa", "50 de 100", "Renda comprometida · GerencIA"))
         self.assertIn({"tipo": "saude", "nome": "Saúde da casa", "sub": "A nota da casa (0 a 100) e os números que pedem atenção em todos os apps.",

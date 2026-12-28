@@ -10,11 +10,8 @@ from data import clean, store
 from integrations import apps as integrations_apps, home_assistant
 import settings
 
-# ---------------------------------------------------------------------------
-# Falar (como no ResolvIA e no CronologIA): o áudio do microfone vai para a fala para texto do Home
-# Assistant, a do assistente de voz preferido (Configurações > Assistentes de voz; com o Home Assistant
-# Cloud já vem pronta), no idioma dele; sem assistente, a primeira entidade stt.*. Depois a IA separa
-# os itens do que foi dito. O áudio chega do app como PCM cru, 16 kHz, 16 bits, mono (o mesmo do Assist).
+# O Falar: o áudio do microfone (PCM cru, 16 kHz, 16 bits, mono, o mesmo do Assist) vai para a fala para texto do Home Assistant, a do
+# assistente de voz preferido, no idioma dele; sem assistente, a primeira entidade stt.*. Depois a IA separa os itens do que foi dito.
 
 VOICE_RATE = 16000
 VOICE_MIN = int(VOICE_RATE * 2 * 0.4)  # menos de 0,4 s: não falou nada
@@ -75,9 +72,8 @@ def voice_engine():
 
 
 def voice_engine_ha():
-    """{engine, language, name, assistant} da fala para texto a usar, ou None. Fica guardado por um minuto; sem a resposta do
-    Home Assistant (fora: ele está reiniciando), por 30 segundos.
-    Sem escolha (o padrão), é a do assistente de voz preferido do Home Assistant; com escolha, a entidade stt escolhida."""
+    """{engine, language, name, assistant} da fala para texto a usar, ou None: a entidade stt escolhida ou, sem escolha, a do assistente de
+    voz preferido. Fica guardado por um minuto; sem a resposta do Home Assistant (fora: ele está reiniciando), por 30 segundos."""
     now = time.time()
     if now - _voice_cache["at"] < 60:
         return _voice_cache["value"]

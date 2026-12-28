@@ -1,8 +1,7 @@
-"""até que dia dá para devolver o que veio pela internet. Só contas: o server.py diz o que está ligado e avisa.
-
-Os prazos são os do Código de Defesa do Consumidor (Lei 8.078/1990): 7 dias para desistir de uma compra feita fora da loja, contados do
-dia em que chegou (art. 49), e 90 dias para reclamar de um defeito num produto durável, contados da entrega (art. 26). A garantia que a
-loja ou a marca dá soma com a da lei (art. 50): com ela, os 90 dias começam quando ela acaba."""
+"""Até que dia dá para devolver o que veio pela internet. Só contas. Os prazos são os do Código de Defesa do Consumidor (Lei 8.078/1990): 7
+dias para desistir de uma compra feita fora da loja, contados do dia em que chegou (art. 49), e 90 dias para reclamar de um defeito num
+produto durável, contados da entrega (art. 26). A garantia que a loja ou a marca dá soma com a da lei (art. 50): com ela, os 90 dias
+começam quando ela acaba."""
 from datetime import date, timedelta
 
 DESISTIR, DEFEITO = 7, 90

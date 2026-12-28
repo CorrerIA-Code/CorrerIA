@@ -13,7 +13,7 @@ import unittest
 import urllib.error
 import urllib.parse
 import urllib.request
-from unittest import mock
+import unittest.mock as mock
 
 from integrations import alexa as A
 

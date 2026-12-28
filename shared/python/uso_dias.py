@@ -1,6 +1,5 @@
-"""O Uso da IA guardado dia a dia: pedidos, tokens, custo, o que foi pedido e a qual IA (o GerencIA, o InventarIA e o EconomIA). O Home
-Assistant não devolve tokens nem custo: o app conta os próprios pedidos e estima os tokens pelo tamanho do texto. O CorrerIA devolve os
-tokens de verdade e o custo estimado. Só biblioteca padrão."""
+"""O Uso da IA guardado dia a dia: pedidos, tokens, custo, o que foi pedido e a qual IA. O Home Assistant não devolve tokens nem custo: o
+app conta os próprios pedidos e estima os tokens pelo tamanho do texto. O CorrerIA devolve os tokens de verdade e o custo estimado."""
 import os
 import re
 import threading

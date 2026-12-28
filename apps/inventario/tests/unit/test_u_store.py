@@ -15,7 +15,7 @@ import time
 import unittest
 import zipfile
 from datetime import datetime
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, helpers, server as S
 

@@ -7,7 +7,7 @@ import { CARTOES_GRAFICOS, ordemGraficos, moverGrafico, renderGraficosOrdem } fr
 import { renderCronologiaGraficos } from "../frontend/src/screens/reports/charts.js";
 import { renderCronologiaRelatorio } from "../frontend/src/screens/reports/graficos-relatorio.js";
 import { appStyles } from "../frontend/src/styles/index.js";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 
 const TODOS = CARTOES_GRAFICOS.map((c) => c.id);
 const ic = (name) => `<i data-ic="${name}"></i>`;
@@ -148,7 +148,7 @@ describe("1.199.2 Gráficos › Ordem dos cartões (o botão no fim da aba, a ja
   });
 });
 
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import os from "node:os";
 import path from "node:path";
 import { Store } from "../rootfs/app/data/store.js";

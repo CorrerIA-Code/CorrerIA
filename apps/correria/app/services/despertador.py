@@ -1,12 +1,10 @@
-"""Na véspera, o aviso no celular de quem
-vai acordar tarde para o primeiro compromisso de amanhã, ou sem despertador nenhum.
+"""Na véspera, o aviso no celular de quem vai acordar tarde para o primeiro compromisso de amanhã, ou sem despertador nenhum.
 
-- O compromisso é o primeiro da manhã (antes do meio-dia, com hora) da pessoa ou da casa, pela agenda do CronologIA. Remédio, rotina, conta
-  e manutenção não contam.
+- O compromisso é o primeiro da manhã (antes do meio-dia, com hora) da pessoa ou da casa, pela agenda do CronologIA. Remédio, rotina,
+conta e manutenção não contam.
 - O despertador é o sensor «Próximo alarme» do app do Home Assistant no Android, que só diz o seguinte. Um que toca hoje, antes da
-  meia-noite, esconde o de amanhã, e um que já passou é notícia velha: na dúvida, nada se diz dele. O iPhone não tem o sensor: para
-  ele, só a bateria.
-Só biblioteca padrão; quem lê, manda e grava é o server.py."""
+meia-noite, esconde o de amanhã, e um que já passou é notícia velha: na dúvida, nada se diz dele. O iPhone não tem o sensor: para ele, só
+a bateria."""
 from datetime import datetime, time, timedelta
 
 from integrations import casa

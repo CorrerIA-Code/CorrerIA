@@ -8,10 +8,9 @@ from data import files
 from integrations import apps as integrations_apps
 import settings
 
-# --------------------------------------------------------------------------- Cupom fiscal (NFC-e / NF-e) pelo Chrome virtual do CorrerIA ou
-# XML/HTML + EAN (Open Food Facts) + IA
+# O cupom fiscal (NFC-e / NF-e) pelo Chrome virtual do CorrerIA ou por XML/HTML
 def correria_chrome_info() -> dict | None:
-    """Lê share/correria/chrome.json (url interna, ip_url, tela /api/hassio_ingress/... o estado do Chrome virtual e o venda)."""
+    """Lê share/correria/chrome.json: url interna, ip_url, tela (/api/hassio_ingress/...), o estado do Chrome virtual e o venda."""
     if not integrations_apps.correria_enabled():
         return None
     d = files.read_json_ok(settings.CHROME_CORRERIA_ARQ)
@@ -28,9 +27,8 @@ COMPRA_ID = re.compile(r"nf-[0-9a-f]{16}")
 
 
 def correria_chrome_chamar(metodo: str, rota: str, corpo: dict | None = None, timeout: int = 20) -> dict:
-    """Chama /api/central/chrome/* e /api/central/gerencia/* no CorrerIA pela rede interna, com a chave da integração. Um pedido que chegou lá e
-    ficou sem resposta não vai de novo pelo outro endereço (o gasto da nota entrava duas vezes no GerencIA); o erro técnico vai só para o
-    Registro."""
+    """Chama /api/central/chrome/* e /api/central/gerencia/* no CorrerIA, com a chave da integração. Um pedido que chegou lá e ficou sem
+    resposta não vai de novo pelo outro endereço: o gasto da nota entraria duas vezes no GerencIA. O erro técnico vai só para o Registro."""
     info = correria_chrome_info()
     if not info:
         raise settings.ApiError(409, "Ligue a integração com o CorrerIA (Configurações › Integrações) e atualize o CorrerIA para usar o Chrome virtual. Você ainda pode importar o XML ou HTML aqui.")

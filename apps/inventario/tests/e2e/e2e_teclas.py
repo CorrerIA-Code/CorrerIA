@@ -12,7 +12,7 @@ FOCO = """(() => { const a = document.activeElement; if (!a) return null;
 async def body(r, p):
     r.start(search=False)
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "pc", "light", accent="grafite", user="Ana")
+    _ctx, pg = await r.page(b, "pc", "light", accent="grafite", user="Ana")
 
     # -- da busca aos resultados
     await r.open(pg, "#/buscar", ".sbar")

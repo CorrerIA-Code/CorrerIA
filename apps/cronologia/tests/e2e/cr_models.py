@@ -1,4 +1,5 @@
 import os as _os
+from pathlib import Path
 from banco_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
@@ -42,7 +43,8 @@ def start():
     os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share"); os.makedirs(f"{data}/gdata")
     subprocess.run(["python3", f"{FIX}/gerencia_dados.py", f"{data}/gdata/gerencia.json"], check=True)
     genv = dict(os.environ, TZ="America/Sao_Paulo", GERENCIA_DEV="1", GERENCIA_PORTA="8191", GERENCIA_DATA=f"{data}/gdata", GERENCIA_SHARE=f"{data}/share/gerencia", GERENCIA_URL_INTERNA="http://127.0.0.1:8191", GERENCIA_HA_API="http://127.0.0.1:1/api")
-    procs.append(subprocess.Popen(["python3", f"{GREPO}/gerencia/app/server.py"], env=genv, stdout=open(f"{data}/g.log", "w"), stderr=subprocess.STDOUT))
+    with open(f"{data}/g.log", "w") as saida:
+        procs.append(subprocess.Popen(["python3", f"{GREPO}/gerencia/app/server.py"], env=genv, stdout=saida, stderr=subprocess.STDOUT))
     # o GerencIA demora mais para abrir do que o CronologIA numa máquina lenta: sem ele, as contas não chegam a tempo
     for _ in range(120):
         try:
@@ -50,13 +52,15 @@ def start():
         except urllib.error.HTTPError: break
         except Exception: time.sleep(0.25)
     env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
-    procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT))
+    with open(f"{data}/fake.log", "w") as saida:
+        procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT))
     time.sleep(0.7)
     aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT))
+    with open(f"{data}/app.log", "w") as saida:
+        procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT))
     time.sleep(1.0)
     return data
-def fake_log(data): return open(f"{data}/fake.log").read()
+def fake_log(data): return Path(f"{data}/fake.log").read_text()
 def get(url): return json.loads(urllib.request.urlopen(url).read())
 def fire(event_type, d):
     req = urllib.request.Request("http://127.0.0.1:8123/dev/fire", data=json.dumps({"event_type": event_type, "data": d}).encode(), method="POST")
@@ -72,6 +76,7 @@ async def wait_for(fn, label, tries=60):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 
 async def main():
     data = start()
@@ -174,7 +179,7 @@ async def main():
         await a.locator(".sheet .btn.primary", has_text="Adicionar").click()
         await wait_for(lambda: fake_log(data).count("Amoxicilina") >= 2, "two events created, one per time")
         made = [l for l in fake_log(data).splitlines() if "Amoxicilina" in l and "event created" in l]
-        until = (today + datetime.timedelta(days=9)).strftime("%Y%m%d")
+        (today + datetime.timedelta(days=9)).strftime("%Y%m%d")
         check(all("FREQ=DAILY;INTERVAL=2;UNTIL=" in l for l in made) and all("#remédio\\nDose: 1 cápsula\\nQuem toma: Davi" in l for l in made), "rrule every other day with an end, and the model in the description")
         check(all(re.search(r"UNTIL=\d{8}T\d{6}Z", l) for l in made), f"UNTIL in UTC ({re.search(r'UNTIL=[^\"]*', made[0]).group(0)})")
         # 08:00 and 23:30: in the morning (before 08:00) both doses are still ahead today
@@ -277,7 +282,7 @@ async def main():
         await A.screenshot(path=f"{SP}/shots/crm-outro-dia.png")
         await marcado.click()
         dia = await no_mes(antes)
-        if json.load(open(f"{data}/share/gerencia/integracao.json")).get("paga_com_data"):
+        if json.loads(Path(f"{data}/share/gerencia/integracao.json").read_text()).get("paga_com_data"):
             await dia.click()
             await wait_for(lambda: len(luz()) == 1, "a day gone by: the GerencIA bill is paid")
             l = luz()[0]

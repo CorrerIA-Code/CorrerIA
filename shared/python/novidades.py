@@ -1,7 +1,5 @@
-"""As novidades da versão, no Sobre: o que o CHANGELOG.md diz da versão que está rodando e das de antes. Este arquivo é igual
-nos apps em Python da família (tools/iguais.py); o dos apps em Node é o lib/novidades.js, com a mesma leitura.
-
-Na imagem, o CHANGELOG.md fica ao lado do server.py (o Dockerfile copia); no computador e nos testes, uma pasta acima."""
+"""As novidades da versão, no Sobre: o que o CHANGELOG.md diz da versão que está rodando e das anteriores (o novidades.js é a mesma leitura
+nos apps em Node). Na imagem, o CHANGELOG.md fica ao lado do server.py (o Dockerfile copia); no computador e nos testes, uma pasta acima."""
 import os
 import re
 

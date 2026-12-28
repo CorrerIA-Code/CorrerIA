@@ -2,7 +2,7 @@
 ligadas), as oportunidades de investimento (o Tesouro e, com a IA, as ofertas das páginas dos bancos) e as assinaturas em promoção (só com elas
 ligadas). Sem buscar nada: só o que já foi conferido."""
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import importar_servidor
 S = importar_servidor()

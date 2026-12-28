@@ -20,14 +20,13 @@ from services import savings_tips
 import settings
 from shared import ws_ha
 from shared import arquivos
+import contextlib
 
 # ---------------------------------------------------------------- rotina
 
-# ---------------------------------------------------------------- faturas por e-mail
-# A integração IMAP do Home Assistant avisa cada e-mail novo (evento imap_content); o app escuta pelo WebSocket
-# (emails.Escuta), pega o PDF da fatura (imap.fetch_part), abre com as senhas cadastradas e lê com a IA. A fatura lida
-# espera a conferência na tela (nada é lançado sozinho). Fica no banco (o `faturas`) e os PDFs em /data/emails, fora das
-# exportações; os mais velhos saem sozinhos.
+# As faturas por e-mail. A integração IMAP do Home Assistant avisa cada e-mail novo (evento imap_content); o app escuta pelo WebSocket
+# (emails.Escuta), pega o PDF (imap.fetch_part), abre com as senhas cadastradas e lê com a IA. A fatura lida espera a conferência na tela:
+# nada é lançado sozinho. Fica no banco (o `faturas`) e os PDFs em /data/emails, fora das exportações; os mais velhos saem sozinhos.
 EMAILS_PDF = os.path.join(settings.DATA_DIR, "emails")
 EMAILS_MAX = 30          # os últimos e-mails com PDF guardados
 EMAILS_VISTOS = 600      # os já recebidos, pelo número e pelo conteúdo (o Home Assistant manda o último de novo quando reinicia)
@@ -55,8 +54,8 @@ def _chave_item(x):
     return x.get("ck") or emails.chave_conteudo(x.get("entry"), x.get("de"), x.get("data"), x.get("assunto"), x.get("arquivo"))
 
 
-# o mesmo e-mail guardado duas vezes (até a 1.54.0, o aviso do Home Assistant e o Procurar faturas agora davam números
-# diferentes a ele): fica um só, o que andou mais (já lançado, para conferir…), e o PDF do outro sai
+# O mesmo e-mail guardado duas vezes (o aviso do Home Assistant e o Procurar faturas agora já deram números diferentes a ele): fica um só, o
+# que andou mais (já lançado, para conferir…), e o PDF do outro sai
 _ORDEM_ESTADO = {"feito": 0, "conferir": 1, "senha": 2, "lendo": 3, "fora": 4, "ignorado": 5, "erro": 6}
 
 
@@ -86,10 +85,8 @@ def _email_pdf(eid):
 
 
 def _email_apagar_pdf(eid):
-    try:
+    with contextlib.suppress(OSError):
         os.remove(_email_pdf(eid))
-    except OSError:
-        pass
 
 
 def emails_carimbo():
@@ -203,7 +200,7 @@ def emails_estado(forcar=False):
 
 
 def emails_pendentes(d):
-    """Os e-mails e as fotos pelo WhatsApp que o Início mostra nos Avisos (emailsPendentes no bill-emails.js), para o CronologIA."""
+    """Os e-mails e as fotos pelo WhatsApp que o Início mostra nos Avisos (emailsPendentes na tela), para o CronologIA."""
     aj, ia = d["ajustes"], usage.ia_ligada(d)
     vale = {"celular": aj.get("compras") is True, "banco": aj.get("openfinance") is True, "email": ia and aj.get("email") is True,
             "whatsapp": ia and (aj.get("email") is True or aj.get("correria") is True)}
@@ -274,9 +271,9 @@ def email_chegou(ev, avisar=True):
     return it["id"]
 
 
-# Procurar faturas agora: o Home Assistant só avisa os e-mails que chegam; para as faturas que já estão na caixa de
-# entrada, o app abre os mais novos pela ação imap.fetch. A integração IMAP numera os e-mails da pasta (o "uid" dela é
-# o número da mensagem: 1 é o mais antigo e o último é o mais novo), então o app acha o último e volta dali.
+# Procurar faturas agora: o Home Assistant só avisa os e-mails que chegam; para os que já estão na caixa de entrada, o app abre os mais
+# novos pela ação imap.fetch. A integração IMAP numera os e-mails da pasta (o "uid" dela é o número da mensagem: 1 é o mais antigo), então o
+# app acha o último e volta dali.
 PROCURAR_N = 30           # os e-mails mais novos de cada conta
 PROCURA = {"rodando": False, "vistos": 0, "total": 0, "pdfs": 0, "achados": 0, "erro": "", "etapa": "", "fim": None}
 _trava_procura = threading.Lock()
@@ -416,8 +413,8 @@ def email_ler(eid, avisar=True, se=None):
 
 
 def email_ler_depois(eid, se=None):
-    """Ler de novo (ou ler um que não parecia fatura) sem segurar a tela: a IA pode levar um minuto. se: só se ainda estiver nesse estado (testar a
-    senha leva uns segundos, e a fatura que você lançou nesse meio-tempo voltava para a lista)."""
+    """Ler de novo (ou ler um que não parecia fatura) sem segurar a tela: a IA pode levar um minuto. se: só se ainda estiver nesse estado,
+    porque a fatura pode ter sido lançada enquanto a senha era testada."""
     with _trava_emails:  # olha e muda de uma vez
         if se and not any(x["id"] == eid and x["estado"] == se for x in emails_ler()["itens"]):
             return

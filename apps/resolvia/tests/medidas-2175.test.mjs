@@ -2,7 +2,7 @@
 // 320 px, o contraste do texto pequeno, as letras e os ícones da tabela, as fotos do Novo item e um nome só para cada coisa.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "./_source.mjs";
 import { telaDe } from "./_painel.mjs";
 import { render } from "./_lit.mjs";
 import { emColunas, ESCOLHAS_CSS, PALETTE } from "../frontend/src/helpers/util.js";

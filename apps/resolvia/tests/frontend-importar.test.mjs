@@ -3,7 +3,7 @@
 import "./_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { DataMixin, MAX_IMPORT } from "../frontend/src/screens/datapanel.js";
 
 const Base = DataMixin(
@@ -32,7 +32,7 @@ describe("Importar: o tamanho do arquivo", () => {
     assert.deepEqual([p.toasts.length, p.abertas], [1, [["confirm", "Importar arquivo?"]]]);
   });
   it("o servidor tem o mesmo máximo e a mesma frase; e o Home Assistant passa o arquivo adiante sem parar em 16 MB", () => {
-    const raiz = new URL("../resolvia/", import.meta.url);
+    const raiz = new URL("../", import.meta.url);
     const server = readFileSync(new URL("rootfs/app/server.js", raiz), "utf8");
     assert.match(server, /\|\| 500 \* 1024 \* 1024;/);
     assert.equal(MAX_IMPORT, 500 * 1024 * 1024);

@@ -18,6 +18,7 @@ from ai import answer, providers
 from integrations import home_assistant
 from services import config
 import settings
+import contextlib
 
 
 def chamar_ia(instrucoes):
@@ -86,8 +87,8 @@ def _chamar_ia(instrucoes):
                 msg = "UNAVAILABLE"  # A recusa que chegou cortada não diz o motivo: tenta sem, mas não culpa a estrutura
             if uso.resultado(msg) == "cota":  # sem cota: não é da estrutura, e sem ela também não iria
                 raise falhou(apps.LIMITE, msg) from None
-            # Qualquer outro erro tenta sem a estrutura (o provedor pode recusar o esquema com o erro cru dele, o INVALID_ARGUMENT, que antes parava
-            # a Conversa); só o passageiro não deixa essa IA sem a estrutura
+            # Qualquer outro erro tenta sem a estrutura: o provedor pode recusar o esquema com o erro cru dele (o INVALID_ARGUMENT). Só o
+            # passageiro não deixa essa IA sem a estrutura
             recusou = "" if PASSAGEIRO_RE.search(msg) else f"não aceitou a resposta estruturada ({msg[:160] or e.code})"
         except ValueError:
             recusou = "não devolveu a resposta estruturada"
@@ -229,10 +230,8 @@ def ler_arquivo_ia(anexo, pergunta):
         raise ia.ErroIA(frase, msg) from None
     finally:
         for t in tmps:
-            try:
+            with contextlib.suppress(OSError):
                 os.unlink(t)
-            except OSError:
-                pass
     texto = dados if isinstance(dados, str) else json.dumps(dados, ensure_ascii=False)
     home_assistant.contar_uso("arquivo", len(instr), len(texto), time.time() - comeco, ia=nome)
     return texto.strip()[:6000]

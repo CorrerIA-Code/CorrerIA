@@ -12,6 +12,7 @@ from data import clean, files, restore, store
 from helpers import text
 from integrations import image_search, web_pages
 import settings
+import contextlib
 
 
 def web_prompt(name: str, details: str, qty: str = "1", cons: bool = False) -> str:
@@ -23,9 +24,9 @@ def web_prompt(name: str, details: str, qty: str = "1", cons: bool = False) -> s
         f"Detalhes: {details}" if details else "",
         f"Quantidade: {qty}" if qty and qty != "1" else "",
         "",
-        "Use a busca na web agora. Procure este produto, de preferência o mesmo modelo, no site do fabricante e em lojas grandes "
+        ("Use a busca na web agora. Procure este produto, de preferência o mesmo modelo, no site do fabricante e em lojas grandes "
         "do Brasil (como Mercado Livre, Amazon, Magazine Luiza, Kabum, Casas Bahia, Americanas, Fast Shop e Leroy Merlin). "
-        "Se for um item comum, sem marca, procure um produto bem parecido.",
+        "Se for um item comum, sem marca, procure um produto bem parecido."),
         "Com o que você achou, descreva também o produto para o cadastro:",
         '- "nome": nome curto em português, com marca e modelo (ex.: "Liquidificador Philips Walita 1400 W").',
         ('- "detalhes": 1 ou 2 frases objetivas sobre o que é e para que serve. Sem preço. ' if cons else
@@ -97,14 +98,9 @@ def ai_find_pages(name: str, details: str, entity: str, qty: str = "1", cons: bo
 
 
 def search_entity() -> str:
-    """A IA Para pesquisar na internet (as fotos da internet, as novidades dos equipamentos e dos apps, os recursos, o parecer e o preço de
-    mercado:
-     cada um pede com pesquisar=True); vazia, a de conversar. A de conversar pelo CorrerIA não busca na web: o pedido para, dizendo para
-     escolher a
-     de pesquisar (nunca outra no lugar). Como o ia_pesquisar do GerencIA, a escolhida pelo CorrerIA sempre vai (sem o pesquisar no
-     central.json, é a escolhida que saiu: o ia_gerar responde 409); a vazia é a de conversar, que pelo CorrerIA pesquisa só quando o
-     CorrerIA
-     pesquisa (com o antigo, o pedido para, como antes)."""
+    """A IA Para pesquisar na internet; vazia, a de conversar. A escolhida pelo CorrerIA sempre vai: se ela saiu do central.json, o ia_gerar
+    responde 409. A de conversar pelo CorrerIA só pesquisa quando ele oferece a busca; senão, o pedido para, dizendo para escolher a de
+    pesquisar (nunca outra no lugar)."""
     escolhida = store.STORE.settings.get("ai_search") or ""
     e = escolhida or requests.chat_entity()
     if central_ia.eh_central(e) and not escolhida and not any(c["id"] == e and c.get("pesquisar") for c in requests.ai_centrais()):
@@ -169,10 +165,8 @@ def _web_job_run(jid: str, name: str, details: str, entity: str, qty: str = "1",
     finally:
         if job.get("cancelled"):
             for p in web_pages._web_job_files(jid):
-                try:
+                with contextlib.suppress(OSError):
                     os.unlink(p)
-                except OSError:
-                    pass
 
 
 def web_job_start(body: dict) -> dict:

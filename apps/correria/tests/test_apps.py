@@ -314,7 +314,7 @@ class TestFerramentas(unittest.TestCase):
         app = self.a.lista()[0]
         t = self.a.usar(app, "lancar", {"descricao": "Feira", "valor": 10}, {"id": "person.ana", "nome": "Ana"}, "Claude")
         self.assertTrue(t.startswith("Lançado: Feira"))
-        m, p, h, c = self.app.pedidos[-1]
+        m, _p, h, c = self.app.pedidos[-1]
         self.assertEqual((m, h["X-App"], c), ("POST", "CorrerIA", {"nome": "lancar", "argumentos": {"descricao": "Feira", "valor": 10},
                                                                   "pessoa": {"id": "person.ana", "nome": "Ana"}, "cliente": "Claude"}))
         with self.assertRaisesRegex(A.ErroFerramenta, "^Falta o valor.$"):
@@ -327,7 +327,7 @@ class TestFerramentas(unittest.TestCase):
 
     def test_1_101_varias_fotos_esperam_mais(self):
         """Com várias fotos, o app lê cada uma: a ferramenta espera até 150 s."""
-        from unittest import mock
+        import unittest.mock as mock
         app = self.a.lista()[0]
         foto = {"tipo": "image/jpeg", "nome": "f", "b64": "x"}
         with mock.patch.object(self.a, "_pedir", return_value={"texto": "ok"}) as pedir:

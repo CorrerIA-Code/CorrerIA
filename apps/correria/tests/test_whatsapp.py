@@ -7,7 +7,7 @@ import unittest
 import unittest.mock
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from tests.base import MetaFalsa, ServidorFalso, porta_livre, ANA, ANA_WA
+from tests.base import MetaFalsa, porta_livre, ANA, ANA_WA
 from integrations import whatsapp as W
 
 

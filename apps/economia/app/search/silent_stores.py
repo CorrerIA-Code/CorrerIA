@@ -15,8 +15,8 @@ PROCURADOS = os.path.join(settings.DATA, "procurados.json")
 _PROCURA = {}  # durante o Buscar item: norm(item) -> {"achou": [], "nada": [], "falhou": []}
 
 
-# Quem respondeu na busca de agora. O preço de antes só sai quando a loja dele respondeu pelo item. E a que não responde não segura a busca, que
-# esperava 15 s em cada item: duas esperas estouradas ou três erros seguidos, e ela fica para a próxima, com os preços de antes e um aviso.
+# Quem respondeu na busca de agora. O preço de antes só sai quando a loja dele respondeu pelo item. E a que não responde não segura a busca
+# (seriam 15 s em cada item): duas esperas estouradas ou três erros seguidos, e ela fica para a próxima, com os preços de antes e um aviso.
 CONSULTA = {}  # (norm do item, norm da loja) -> se ela respondeu por ele; ("", norm da loja): a loja toda sem resposta
 MUDAS = []  # as lojas largadas ou sem nenhuma resposta, pelo nome
 DESISTE = 3  # a conta dos erros seguidos: a espera estourada vale 2; outro erro, 1

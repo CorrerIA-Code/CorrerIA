@@ -16,10 +16,11 @@ from integrations import postal_code, web
 from search import brands
 from services import allergy, fuel, offers, restock, tastes
 import settings
+import contextlib
 
-# ---------- Os genéricos e o preço máximo por lei, pela tabela da CMED (cmed.py) ----------
-# Só com a chave ligada: o app confere a página da Anvisa uma vez por semana e baixa a planilha quando sai uma nova. Ela é lida num processo
-# à parte, numa pasta só dela, que some no fim; fica a base pequena (cmed.db), fora do backup. Nada da casa vai no pedido.
+# Os genéricos e o preço máximo por lei, pela tabela da CMED (cmed.py), só com a chave ligada: o app confere a página da Anvisa uma vez por
+# semana e baixa a planilha quando sai uma nova. Ela é lida num processo à parte, numa pasta que some no fim; fica a base pequena (cmed.db),
+# fora do backup. Nada da casa vai no pedido.
 CMED_BASE, CMED_ESTADO, CMED_OBRA = (os.path.join(settings.DATA, n) for n in ("cmed.db", "cmed.json", "cmed-obra"))  # cmed.json: {"conferido": dia, "versao"}
 CMED_PAGINA = os.environ.get("OFERTAS_CMED") or cmed.PAGINA  # OFERTAS_CMED: só para testes
 CMED_DIAS, CMED_ESPERA, CMED_TEMPO = 7, 6 * 3600, 900  # de quanto em quanto confere; depois de um erro, quando tenta de novo; o tempo do processo
@@ -48,10 +49,8 @@ def _cmed_base():
             CMED["base"] = cmed.Base(CMED_BASE)
         except Exception as e:  # noqa: BLE001
             settings.log(f"a tabela da Anvisa guardada não abriu: {e}")
-            try:
+            with contextlib.suppress(OSError):
                 os.remove(CMED_BASE)
-            except OSError:
-                pass
     return CMED["base"]
 
 

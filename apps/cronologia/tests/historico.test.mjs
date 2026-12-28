@@ -4,7 +4,6 @@
 import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { Historico, resumoDosDias, graficosDoHistorico, indicadores, diaDaChave, somaDias, DIAS_GUARDA, MESES_GUARDA } from "../rootfs/app/data/historico.js";
 import { cronologiaReportData, cronologiaReportPdf, fraseDosPontos } from "../rootfs/app/reports/relatorio.js";
@@ -245,8 +244,7 @@ describe("os gráficos do histórico", () => {
     assert.equal(g({ t: 19, a: 1, p: 0, min: 40 }).sinal, "neutro", "até 10% com atraso");
     assert.deepEqual([g({ t: 3, a: 0, p: 0, min: 0 }).frase, g({ t: 3, a: 0, p: 0, min: 0 }).sinal], ["Todas as 87 doses no horário.", "bom"]);
     assert.deepEqual([g({ t: 0, a: 0, p: 0, min: 0 }).frase, g({ t: 0, a: 0, p: 0, min: 0 }).sinal], ["Nenhuma dose de remédio no período.", "neutro"]);
-    const um = graficosDoHistorico(casa({ desde: somaDias(HOJE, -20), d: { t: 0, a: 0, p: 0, min: 0 } }), { inicio: somaDias(HOJE, -20), fim: HOJE, hoje: HOJE });
-    um.doses; // sem dose
+    assert.doesNotThrow(() => graficosDoHistorico(casa({ desde: somaDias(HOJE, -20), d: { t: 0, a: 0, p: 0, min: 0 } }), { inicio: somaDias(HOJE, -20), fim: HOJE, hoje: HOJE }), "sem dose nenhuma");
     const h1 = casa({ d: { t: 0, a: 0, p: 0, min: 0 } });
     h1.dias[somaDias(HOJE, -3)]["calendar.casa"].d = { t: 0, a: 1, p: 1, min: 70 };
     const x = graficosDoHistorico(h1, { inicio: somaDias(HOJE, -29), fim: HOJE, hoje: HOJE }).doses;

@@ -1,6 +1,7 @@
 # CronologIA: o dia da diarista: a opção em Opções, o cartão do Agora (por onde começar, o que falta comprar, o WhatsApp e o copiar), o pagamento em
 # Contas a pagar e a guia do eSocial. Com um EconomIA e um GerencIA de mentira. Tudo inventado.
 import os, sys, asyncio, datetime, json, threading, urllib.parse
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
@@ -27,7 +28,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 st = Stack("crdiarista", data={"app": {"gerencia_on": True, "people": {"Davi": {"cal": P}}, "default_calendar": P}}, app_env={"CRONOLOGIA_DEV_USER_ID": "u-davi", "CRONOLOGIA_DEV_USER_NAME": "Davi"})
 def partilha(app, **mais):
     os.makedirs(f"{st.dir}/share/{app}", exist_ok=True)
-    json.dump({"app": app, "nome": app, "url": f"http://127.0.0.1:{srv.server_port}", "ip_url": None, "chave": CHAVE, "versao": "9.0.0", **mais}, open(f"{st.dir}/share/{app}/integracao.json", "w"))
+    Path(f"{st.dir}/share/{app}/integracao.json").write_text(json.dumps({"app": app, "nome": app, "url": f"http://127.0.0.1:{srv.server_port}", "ip_url": None, "chave": CHAVE, "versao": "9.0.0", **mais}))
 partilha("gerencia", painel="/app/a1b2c3d4_gerencia")
 dia = lambda n: (hoje + datetime.timedelta(days=n)).isoformat()
 LARGA = "() => document.documentElement.scrollWidth > innerWidth + 1"

@@ -2,6 +2,7 @@
 # (Personalizar › De quem é) and only shown here; the old choices go to share/cronologia/integracao.json (donos_listas) for the ResolvIA to take
 # once.
 import os as _os
+from pathlib import Path
 from banco_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
@@ -21,13 +22,15 @@ def check(c, label):
     else: failed.append(label)
 data = f"{SP}/cro-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
-json.dump({"app": {"todo_undated": True, "todo_owner": {"todo.casa": "Aurora", "todo.trabalho": "Davi"}}}, open(f"{data}/cronologia.json", "w"))
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT)
+Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"todo_undated": True, "todo_owner": {"todo.casa": "Aurora", "todo.trabalho": "Davi"}}}))
+with open(f"{data}/fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 def start(uid):
     env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
     if uid: env["CRONOLOGIA_DEV_USER_ID"] = uid
-    p = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=open(f"{data}/app-{uid or 'none'}.log", "w"), stderr=subprocess.STDOUT)
+    with open(f"{data}/app-{uid or 'none'}.log", "w") as saida:
+        p = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)
     time.sleep(1.2)
     return p
 async def agora(b):
@@ -72,7 +75,7 @@ async def main():
         await a.locator(".tab", has_text="Calendário").click(); await pg.wait_for_timeout(500)
         await pg.close(); srv.kill(); time.sleep(0.4)
         # set Casa back to Aurora, then a device with no person
-        d = guardado(data); d["app"]["todo_owner"] = {"todo.casa": "Aurora", "todo.trabalho": "Davi"}; json.dump(d, open(f"{data}/cronologia.json", "w"))
+        d = guardado(data); d["app"]["todo_owner"] = {"todo.casa": "Aurora", "todo.trabalho": "Davi"}; Path(f"{data}/cronologia.json").write_text(json.dumps(d))
         srv = start("u-davi")
         pg, a, card = await agora(b)
         check("Revisar contrato" in card and "Pagar o IPVA" not in card, "Davi: Aurora's list is gone again")
@@ -81,12 +84,12 @@ async def main():
         pg, a, card = await agora(b)
         check("Revisar contrato" in card and "Pagar o IPVA" in card, "a device with no person of the house sees everything")
         await pg.close(); srv.kill(); time.sleep(0.4)
-        pres = json.load(open(f"{data}/share/cronologia/integracao.json"))
+        pres = json.loads(Path(f"{data}/share/cronologia/integracao.json").read_text())
         check(pres.get("donos_listas") == {"todo.casa": "Aurora", "todo.trabalho": "Davi"}, f"the old choices go out for the ResolvIA ({pres.get('donos_listas')})")
         # The ResolvIA says whose each list is (Trabalho is Aurora's there, Casa everyone's): that wins
         from datetime import datetime, timezone
         os.makedirs(f"{data}/share/resolvia", exist_ok=True)
-        json.dump({"app": "ResolvIA", "versao": "2.42.0", "gravado_em": datetime.now(timezone.utc).isoformat(), "prazos": True, "sem_prazo": [], "pontos": {}, "repete": {}, "donos": {"todo.trabalho": "Aurora"}}, open(f"{data}/share/resolvia/integracao.json", "w"))
+        Path(f"{data}/share/resolvia/integracao.json").write_text(json.dumps({"app": "ResolvIA", "versao": "2.42.0", "gravado_em": datetime.now(timezone.utc).isoformat(), "prazos": True, "sem_prazo": [], "pontos": {}, "repete": {}, "donos": {"todo.trabalho": "Aurora"}}))
         srv = start("u-davi")
         pg, a, card = await agora(b)
         pg.on("pageerror", lambda e: errs.append(str(e)))

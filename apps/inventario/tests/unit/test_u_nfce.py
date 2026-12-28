@@ -5,7 +5,7 @@ import os
 import sys
 import tempfile
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 APP = os.path.join(os.path.dirname(__file__), "..", "..", "app")
 if APP not in sys.path:

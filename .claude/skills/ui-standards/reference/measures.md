@@ -7,7 +7,7 @@ papel. Antes de criar uma classe, procure a do papel aqui e no app (`grep -n` no
 
 | | CorrerIA, OdisseIA, GerencIA | InventarIA | EconomIA | ResolvIA, CronologIA, MemorIA |
 |---|---|---|---|---|
-| Onde está o CSS | `apps/<app>/web/styles/` | `apps/inventario/web/styles/` | `apps/economia/web/styles/` | `apps/<app>/frontend/src/styles.js` (e `cal-styles.js` no CronologIA) |
+| Onde está o CSS | `apps/<app>/web/styles/` | `apps/inventario/web/styles/` | `apps/economia/web/styles/` | `apps/<app>/frontend/src/styles/` e `shared/lit/styles/` |
 | Texto | `--text` | `--ink` | `--ink` | `--rv-text` |
 | Cor secundária | `--text-2` | `--ink-2` | `--muted` (não há `-2`) | `--rv-text-2` |
 | Cinza | `--muted` | `--muted` | `--muted` | `--rv-muted` |

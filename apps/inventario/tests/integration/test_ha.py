@@ -36,6 +36,7 @@ class ComHomeAssistant(unittest.TestCase):
                 return st, out
             time.sleep(0.2)
         self.fail("a busca não terminou")
+        return None
 
     # -- IA
     def test_estado_da_ia(self):
@@ -141,7 +142,7 @@ class ComHomeAssistant(unittest.TestCase):
                                           "cat": "cozinha", "value": 450})
         sites = {r["site"] for r in res["results"]}
         self.assertEqual(sites, {"127.0.0.1"})
-        st, h, img = self.app.get(f"api/web-photos/{jid}/0")
+        st, h, _img = self.app.get(f"api/web-photos/{jid}/0")
         self.assertEqual(st, 200)
         self.assertTrue(h["Content-Type"].startswith("image/"))
         self.assertEqual(self.app.get(f"api/web-photos/{jid}/9")[0], 404)
@@ -152,7 +153,7 @@ class ComHomeAssistant(unittest.TestCase):
     def test_busca_sem_busca_na_web(self):
         self.ha.ai_reply = lambda kind, p: '{"erro": "sem_busca"}'
         jid = self.app.ok("POST", "api/web-photos", {"name": "Cafeteira"})["id"]
-        st, res = self.wait_job(jid)
+        _st, res = self.wait_job(jid)
         self.assertEqual(res["stage"], "error")
         self.assertIn("busca na web", res["msg"])
         self.assertIsNone(res.get("product"))

@@ -1,15 +1,12 @@
-"""Benefícios lidos pela IA (Mais › Benefícios › Ler com IA): de um print, uma foto, um PDF, um texto colado ou a página
-oficial do plano ou do cartão.
+"""Os benefícios lidos pela IA (Mais › Benefícios › Ler com IA), de um print, uma foto, um PDF, um texto colado ou a página oficial do plano
+ou do cartão.
 
-1. A IA do Home Assistant lista os benefícios (nome, quantidade ou valor, se renova, a condição e o trecho de onde tirou).
-2. Do texto colado e da página, cada benefício só vale se o trecho citado estiver escrito lá; com quantidade ou valor, o
-   número precisa estar no trecho (senão vira vantagem, sem o número). Do print e da foto não há texto para conferir.
-3. A tela mostra a lista para conferir e cadastra os escolhidos. A conta do período fica no calc.py (ciclo_beneficio).
-4. Na mesma leitura, as oportunidades: o que a pessoa ganha a mais cumprindo uma condição escrita ali (ter um valor
-   investido, gastar um valor no cartão por mês, um plano mais caro). Conferidas do mesmo jeito: o trecho escrito lá e o
-   valor no trecho. Quanto falta fica no calc.py (progresso_meta).
-Só biblioteca padrão do Python.
-"""
+1. A IA lista os benefícios (nome, quantidade ou valor, se renova, a condição e o trecho de onde tirou).
+2. Do texto colado e da página, cada um só vale se o trecho citado estiver escrito lá; com quantidade ou valor, o número precisa estar no
+trecho (senão vira vantagem, sem o número). Do print e da foto não há texto para conferir.
+3. A pessoa confere a lista e cadastra os escolhidos. O período de cada um é o calc.ciclo_beneficio.
+4. Na mesma leitura, as oportunidades: o que a pessoa ganha a mais cumprindo uma condição escrita ali (ter um valor investido, gastar um
+valor no cartão por mês, um plano mais caro), conferidas do mesmo jeito. Quanto falta é o calc.progresso_meta."""
 import re
 from datetime import date
 
@@ -65,7 +62,7 @@ MAX_ORIGENS = 40
 
 def origens(d, hoje=None):
     """As origens possíveis de um benefício: [(código, nome)]: cada conta de banco ("Banco · Pessoa") e cada fixo de
-    gasto que vale este mês ou depois (sem os recebimentos e os aportes, como o fixosBen do benefit-form.js). No máximo MAX_ORIGENS."""
+    gasto que vale este mês ou depois (sem os recebimentos e os aportes, como o fixosBen da tela). No máximo MAX_ORIGENS."""
     ym = (hoje or date.today()).isoformat()[:7]
     out = []
     for bc in d.get("bancos") or []:

@@ -21,9 +21,9 @@ from services import access, config, home_alerts, notices, state
 import settings
 from board import now
 
-# ---------------------------------------------------------------- Mandar do celular para a casa (as regras no celular.py)
-# O Home Assistant avisa o que um celular compartilhou; o CorrerIA pergunta «Onde guardar?» no celular de quem mandou e guarda pela
-# ferramenta do app escolhido, em nome dessa pessoa e só nos apps que ela abre. Nenhuma IA lê o que chegou.
+# Mandar do celular para a casa (as regras são do celular.py). O Home Assistant avisa o que um celular compartilhou; o CorrerIA pergunta
+# «Onde guardar?» no celular de quem mandou e guarda pela ferramenta do app escolhido, em nome dessa pessoa e só nos apps que ela abre.
+# Nenhuma IA lê o que chegou.
 CELULAR_ARQ = os.path.join(settings.DATA_DIR, "do_celular.json")  # fora do backup: vale por poucos dias
 MANDADOS = celular.Mandados(lambda: store.ler_json(CELULAR_ARQ).get("itens"), lambda L: store.gravar_arquivo(CELULAR_ARQ, json.dumps({"itens": L}, ensure_ascii=False)))
 GUARDAR_EM = {"compras": ("economia", "Lista de compras"), "memoria": ("memoria", "MemorIA"), "quero": ("odisseia", "Quero ver")}  # na ordem dos botões

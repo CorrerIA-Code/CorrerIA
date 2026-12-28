@@ -7,7 +7,7 @@ import json
 import os
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 from datetime import datetime, timezone
 
 from tests import test_tela as T
@@ -55,6 +55,7 @@ class Base(unittest.TestCase):
                 return route.fulfill(response=r)
             novo = mudar(j)
             route.fulfill(response=r, json=j if novo is None else novo)
+            return None
         (pg or self.pg).route(padrao, rota)
 
     def falhar(self, padrao, erro="O servidor caiu.", status=500, pg=None):
@@ -76,6 +77,7 @@ class Base(unittest.TestCase):
             if isinstance(x, str):
                 return route.fulfill(status=500, json={"erro": x})
             route.fulfill(json=x)
+            return None
         (pg or self.pg).route(padrao, rota)
 
     def com_estado(self, mudar):
@@ -2763,6 +2765,7 @@ class NaoLidas(Base):
                 r.fetch()
                 return r.abort()
             r.continue_()
+            return None
         self.abrir(antes=lambda pg: pg.route("**/api/conversa", caminho))
         self.pg.fill("#ch-txt", "Quanto gastei?")
         self.pg.click('[data-a="ch-enviar"]')
@@ -2925,6 +2928,7 @@ class PedidosDoPainel(Base):
             if len(vezes) == 1:
                 return presos.append(r)  # o primeiro espera
             r.fulfill(status=500, json={"erro": "A IA não respondeu."})
+            return None
         self.abrir(largura=1440, altura=900, antes=lambda pg: (pg.route("**/api/hassio_ingress/**", lambda r: r.fulfill(body=self.PAINEL_FALSO, content_type="text/html")),
                                                               pg.add_init_script("Element.prototype.requestFullscreen = function () { return Promise.resolve(); };"),
                                                               pg.route("**/api/conversa", conversa)))
@@ -2966,6 +2970,7 @@ class DeslizarEntreConversas(Base):
             if len(abertos) == 1:
                 return route.fulfill(status=500, json={"erro": "Essa conversa sumiu."})
             presos.append(route)
+            return None
         self.abrir(has_touch=True, reduced_motion="reduce", antes=lambda pg: (self.responder("**/api/conversas*", lista, pg), pg.route("**/api/conversa/abrir", abrir)))
         self.pg.wait_for_selector("#ch-lista .ch-vazio")  # a conversa já veio: antes dela, o deslize não troca
         self.pg.evaluate(self.DESLIZA, [-120, None])
@@ -2999,6 +3004,7 @@ class RecusasEArquivos(Base):
             if route.request.method == "POST" and rota in self.RECUSA:
                 return route.fulfill(status=500, json={"erro": f"Recusado: {rota}."})
             route.continue_()
+            return None
         self.publicar_app()
         self.abrir(antes=lambda pg: pg.route("**/api/**", recusa))
         self.pg.fill("#ch-txt", "quanto gastei?")
@@ -3674,6 +3680,7 @@ class QuadroNaTelaCheia(Base):
             if r is None:
                 return route.fulfill(status=500, json={"erro": "caiu"})
             route.fulfill(json=r)
+            return None
 
         def antes(pg):
             def mudar(e):
@@ -3738,6 +3745,7 @@ class EditorDoQuadroComPouco(Base):
             if r is None:
                 return route.fulfill(status=500, json={"erro": "A busca caiu."})
             route.fulfill(json=r)
+            return None
 
         def antes(pg):
             def mudar(e):

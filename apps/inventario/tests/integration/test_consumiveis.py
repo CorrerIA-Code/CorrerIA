@@ -86,7 +86,7 @@ class Consumiveis(ServerCase):
         self.assertEqual(self.app.post("api/integracao/consumiveis/comprado", {}, headers=self.chave())[0], 404)
         self.assertEqual(self.app.post("api/integracao/consumiveis", {}, headers=self.chave())[0], 404, "só leitura")
 
-        st, hd, pdf = self.app.request("GET", "api/relatorio.pdf")
+        st, _hd, pdf = self.app.request("GET", "api/relatorio.pdf")
         self.assertEqual((st, pdf[:5]), (200, b"%PDF-"))
         self.assertNotIn("Pasta t".encode("latin-1"), pdf, "o relatório é do patrimônio: sem os consumíveis")
         self.assertIn("Pasta térmica", self.app.request("GET", "api/export.csv")[2].decode("utf-8-sig"), "a planilha tem tudo")
@@ -250,7 +250,7 @@ class Consumiveis(ServerCase):
         its = self.app.get("api/integracao/itens", headers=self.chave())[2]["itens"]
         self.assertEqual([i["id"] for i in its], [bem["id"]])
         self.assertEqual(len(self.app.data()["items"]), n0, "os itens da casa continuam guardados")
-        st, _, out = self.app.post("api/rooms", {"name": "Garagem"})
+        st, _, _out = self.app.post("api/rooms", {"name": "Garagem"})
         self.assertEqual(st, 409)
         st, _, pdf = self.app.request("GET", "api/relatorio.pdf")
         self.assertEqual((st, pdf[:5]), (200, b"%PDF-"), "o relatório sai só com os bens")

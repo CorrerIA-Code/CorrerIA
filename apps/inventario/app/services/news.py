@@ -39,27 +39,27 @@ def news_prompt(name: str, details: str) -> str:
         "",
         "Use a busca na web agora.",
         f"Abra primeiro a página indicada nos detalhes ({', '.join(links[:2])})." if links else "",
-        # a busca comum não achava o firmware: ele fica na página de suporte do fabricante, nos downloads, e às vezes só na
-        # do mesmo modelo em outro país (o código muda um pouco por região)
-        "Comece pela página de suporte do fabricante para este modelo, na parte de downloads ou de software (manuais e downloads, "
+        # A busca comum não acha o firmware: ele fica na página de suporte do fabricante, nos downloads, e às vezes só na do mesmo modelo em
+        # outro país (o código muda um pouco por região)
+        ("Comece pela página de suporte do fabricante para este modelo, na parte de downloads ou de software (manuais e downloads, "
         "firmware, atualização de software): cada arquivo de firmware ou de atualização do sistema com data nos últimos 12 meses "
         "é uma atualização (no título, a versão; a data é a do arquivo; a fonte é a página de suporte). O mesmo aparelho costuma "
         "ter um código um pouco diferente em cada país (mudam as letras do começo ou do fim): se a página do Brasil não mostrar "
-        "os arquivos, procure a do mesmo modelo em outro país.",
-        "Depois procure, no site do fabricante e em sites de tecnologia e de notícias confiáveis, "
-        "o que saiu nos últimos 12 meses e o que já foi anunciado para os próximos meses sobre este produto:",
+        "os arquivos, procure a do mesmo modelo em outro país."),
+        ("Depois procure, no site do fabricante e em sites de tecnologia e de notícias confiáveis, "
+        "o que saiu nos últimos 12 meses e o que já foi anunciado para os próximos meses sobre este produto:"),
         "- atualizações de firmware, software ou aplicativo;",
         "- modelo novo ou sucessor;",
         "- lançamentos anunciados da mesma linha;",
-        "- recall deste modelo: só quando o fabricante ou um órgão (como a Senacon) chama o produto de volta para troca, conserto ou reembolso. "
-        "Falha de segurança corrigida por atualização é atualizacao, não recall;",
+        ("- recall deste modelo: só quando o fabricante ou um órgão (como a Senacon) chama o produto de volta para troca, conserto ou reembolso. "
+        "Falha de segurança corrigida por atualização é atualizacao, não recall;"),
         "- fim de suporte ou de atualizações.",
-        "Cada novidade precisa de uma fonte que apareceu na busca. Não invente: sem fonte, deixe de fora. "
-        "Rumor ou vazamento só entra marcado como boato.",
+        ("Cada novidade precisa de uma fonte que apareceu na busca. Não invente: sem fonte, deixe de fora. "
+        "Rumor ou vazamento só entra marcado como boato."),
         "Responda somente com um objeto JSON, sem texto antes ou depois:",
-        '{"produto": "nome do produto que você identificou", "novidades": [{"tipo": "atualizacao, lancamento, sucessor, recall, suporte ou outro", '
+        ('{"produto": "nome do produto que você identificou", "novidades": [{"tipo": "atualizacao, lancamento, sucessor, recall, suporte ou outro", '
         '"titulo": "frase curta em português", "resumo": "uma ou duas frases em português", "data": "AAAA-MM-DD, AAAA-MM ou vazio", '
-        '"fonte": "endereço da página", "boato": false}]}',
+        '"fonte": "endereço da página", "boato": false}]}'),
         f"Só as {NEWS_MAX} novidades mais recentes, da mais nova para a mais antiga.",
         'Se não achar nada, responda {"produto": "...", "novidades": []}.',
         'Se não conseguir usar a busca na web, responda apenas {"erro": "sem_busca"}.',
@@ -207,9 +207,9 @@ black white silver gray grey gold blue red green pink purple graphite""".split()
 
 
 def news_group_key(it: dict) -> str:
-    """O mesmo equipamento em vários cômodos (ou no plural, ou noutra cor, ou com as palavras em outra ordem) é um só nas
-    novidades: pelo código do modelo (LX20, K300) e a primeira palavra, no singular; sem código, pelas palavras do nome no
-    singular, sem a cor nem as palavras de ligação, em ordem alfabética."""
+    """O mesmo equipamento em vários cômodos (ou no plural, noutra cor ou com as palavras em outra ordem) é um só nas novidades: pelo código
+    do modelo (LX20, K300) e a primeira palavra, no singular; sem código, pelas palavras do nome no singular, em ordem alfabética, sem a
+    cor nem as de ligação."""
     words = [w[:-1] if len(w) > 3 and w.endswith("s") and not re.search(r"\d", w) else w
              for w in re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", text.fold(it.get("name") or ""))]
     codes = sorted({w for w in words if len(w) >= 3 and re.search(r"\d", w) and re.search(r"[a-z]", w)})
@@ -257,10 +257,9 @@ def news_of(iid: str) -> dict:
 
 
 def news_clear(so: str = "") -> dict:
-    """Apaga as novidades guardadas e as escolhas da IA: de tudo (so ""), só dos equipamentos ("itens") ou só dos apps
-     ("apps"); para a conferência em andamento que mexe no que foi limpo, e o que uma busca começada antes achar
-     não é gravado (NEWS_GEN). O Conferir sozinho continua contando da última conferência (ultima_at), para não buscar
-     tudo de novo logo depois de limpar."""
+    """Apaga as novidades guardadas e as escolhas da IA: de tudo (so ""), só dos equipamentos ("itens") ou só dos apps ("apps"). Para a
+    conferência em andamento que mexe no que foi limpo, e o que uma busca começada antes achar não é gravado (NEWS_GEN). O Conferir
+    sozinho continua contando da última conferência (ultima_at), para não buscar tudo de novo logo depois."""
     if so not in ("", "itens", "apps"):
         raise settings.ApiError(400, "Escolha o que limpar: todas as novidades, só os equipamentos ou só os apps.")
     for jid, job in web_pages.web_jobs():
@@ -287,8 +286,8 @@ def news_keys(n: dict) -> list[str]:
     return [k for k in (str(n.get("fonte") or ""), text.fold(str(n.get("titulo") or ""))) if k]
 
 
-# A IA escreve o título de outro jeito a cada busca e às vezes cita outra página do mesmo site; pela fonte e pelo título exatos, a mesma novidade
-# voltava como Nova.
+# A IA escreve o título de outro jeito a cada busca e às vezes cita outra página do mesmo site: comparando a fonte e o título exatos, a
+# mesma novidade voltaria como Nova.
 NEWS_PALAVRAS_COMUNS = frozenset("""a o as os um uma uns umas de do da dos das e em no na nos nas com sem para por pelo pela
 pelos pelas ao aos que se seu sua seus suas mais mas ja agora the and for with of to in on""".split())
 NEWS_VERSAO = re.compile(r"\d+(?:[.,]\d+)+")
@@ -351,13 +350,11 @@ def news_visto_ate(news) -> str:
 
 
 def news_mark(before, found: dict, at: str = "", fora=()) -> dict:
-    """Cada novidade guarda desde quando aparece (desde); as que não estavam na conferência anterior ganham nova:
-    true, para a lista mostrar quais equipamentos tiveram algo novo. As que a pessoa apagou (fora: as chaves de
-    news_keys) não entram; apagadas diz quantas ficaram de fora desta vez. A mesma novidade é reconhecida também
-    escrita de outro jeito (news_mesma) e fica com o desde e o nova de antes (Nova até a pessoa abrir, news_seen); a que
-    não estava mas é de antes da mais recente que a pessoa já viu (visto_ate) não é Nova: não é novidade desde a última
-    leitura. novas_agora diz quantas são novas desta vez (o resumo do Conferir e o aviso no celular); Novas_recall,
-    quantas delas são recall (o item que a conferência de recall já avisou não recebe outro aviso por elas)."""
+    """Junta as novidades achadas com as de antes. desde: quando cada uma apareceu; nova: true na que não estava na conferência anterior,
+    até a pessoa abrir (news_seen). A mesma escrita de outro jeito (news_mesma) fica com o desde e o nova de antes; a que é mais velha
+    que a última que a pessoa já viu (visto_ate) não é Nova. As que a pessoa apagou (fora: as chaves de news_keys) não entram, e apagadas
+    diz quantas. novas_agora: quantas são novas desta vez; novas_recall: quantas delas são recall (o item já avisado pela conferência de
+    recall não recebe outro aviso)."""
     at = at or dates.now_iso()
     fora = set(fora)
     todas = (found or {}).get("novidades") or []
@@ -471,9 +468,9 @@ def news_seen(body: dict) -> dict:
 # O que a marca Nova diz que ninguém abriu ainda. A conferência de recalls não entra: ela guarda os recalls que ela mesma já viu (recalls_vistos,
 # para não repetir o aviso no celular), e não os que a pessoa leu; os recalls daqui são os que as Novidades acham.
 def novas_por_ler() -> list:
-    """Uma linha por equipamento (o mesmo em vários cômodos é um só, com o resultado mais novo, como na tela Pesquisas da IA) ou
-    app com novidade que ninguém leu: [{tipo: item | app, id, itens? (os do grupo), pc?, nome, onde, titulo, recall?}], os recalls
-    primeiro, depois a mais nova. O título é o da mais nova (de um recall, se houver). Vazia com a IA ou as Novidades desligadas."""
+    """Uma linha por equipamento (o mesmo em vários cômodos é um só) ou app com novidade que ninguém leu: [{tipo: item | app, id, itens? (os
+    do grupo), pc?, nome, onde, titulo, recall?}], os recalls primeiro, depois a mais nova. O título é o da mais nova (de um recall, se
+    houver). Vazia com a IA ou as Novidades desligadas."""
     if not (requests.ai_enabled() and news_settings.news_enabled()):
         return []
     d, out = news_read(), []

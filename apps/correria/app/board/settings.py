@@ -47,9 +47,9 @@ def limpar(q):
         listas.append({"id": lid, "nome": nome, **({"pronta": pronta} if pronta else {}), "bloco": bloco, "ligada": l.get("ligada") is not False, "sensores": sens, **({"album": album} if album else {}), **forma})
     novo = not isinstance(q.get("listas"), list)
     for p, n in catalog.PRONTAS:
-        if p not in vistos:  # A pronta nova (o Tempo) chega desligada numa casa que já tinha o quadro; O
+        if p not in vistos:  # A pronta nova chega desligada numa casa que já tinha o quadro
             listas.append(catalog._pronta(p, n, novo or p != "tempo"))  # Acontecendo agora, em toda casa (DESLIGADAS, no _pronta)
-    # O tempo de cada bloco (os de antes: segundos, o de baixo da esquerda, e segundos_meio, o de baixo do meio)
+    # O tempo de cada bloco, também pelos nomes antigos: segundos (o de baixo da esquerda) e segundos_meio (o de baixo do meio)
     t = q.get("trocas") if isinstance(q.get("trocas"), dict) else {}
     antes = {"esq_baixo": q.get("segundos"), "meio_baixo": q.get("segundos_meio")}
     trocas = {b: t[b] if catalog.seg_ok(t.get(b)) else antes[b] if catalog.seg_ok(antes.get(b)) else 60 for b in catalog.BLOCOS}
@@ -81,7 +81,7 @@ def conferir(q):
             raise ValueError("Tamanho: conforto ou compacto.")
         if "some_visita" in l and not isinstance(l["some_visita"], bool):
             raise ValueError("Esconder com visita liga ou desliga.")
-        if l.get("pronta") and not isinstance(l["pronta"], str):  # Um número ou uma lista ali era um 500
+        if l.get("pronta") and not isinstance(l["pronta"], str):  # pode vir um número ou uma lista
             raise ValueError("Esse quadro pronto não existe.")
         if l.get("pronta") == "fotos":
             fotos.limpar_link(l.get("album"))
@@ -114,10 +114,9 @@ def conferir(q):
 
 
 def aplicar(q, m):
-    """só o que mudou na tela, aplicado na lista de agora. Antes a tela mandava a lista
-     inteira que tinha guardado, e o quadro que a outra acabou de criar sumia. m: ligado; trocas {bloco: segundos}; ligada
-     {código: à vista?}; lista (a que se salvou: no lugar da de mesmo código ou no fim); apagar (o código); mover (o código)
-     para (o código de quem estava ali), depois dele ou antes. ValueError diz o que não vale."""
+    """Só o que mudou na tela, aplicado na lista de agora: a lista inteira que a tela guardou apagaria o quadro que outra acabou de criar.
+    m: ligado; trocas {bloco: segundos}; ligada {código: à vista?}; lista (a que se salvou: no lugar da de mesmo código ou no fim);
+    apagar (o código); mover (o código) para (o código de quem estava ali), depois dele ou antes. ValueError diz o que não vale."""
     q = limpar(q)
     if not isinstance(m, dict) or not isinstance(m.get("lista", {}), dict):
         raise ValueError("O quadro veio num formato que não vale.")

@@ -9,7 +9,7 @@ import threading
 import time
 import unittest
 import zipfile
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio, test_saem as SAEM
 from tests.apoio import S
@@ -172,6 +172,7 @@ class Base(SAEM.Base):
                 return r
             time.sleep(.025)
         self.fail(f"não chegou em {estados}: {r}")
+        return None
 
     def ler(self, texto, fonte="netflix", **campos):
         st, r = self.acao("ler", fonte=fonte, arquivo=base64.b64encode(texto if isinstance(texto, bytes) else texto.encode()).decode(), **campos)

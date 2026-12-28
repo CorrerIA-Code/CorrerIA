@@ -4,7 +4,7 @@
 # e o do bloco; a conexão que cai (o servidor é parado e volta), com o app aberto e com o app fechado; apagar sem conexão; e um
 # texto maior que uma folha. Uma casa inventada (tests/fixtures/home.mjs).
 #   python3 tests/duas_telas_check.py [pasta das fotos]
-import json, os, shutil, socket, subprocess, sys, tempfile, time
+import os, shutil, socket, subprocess, sys, tempfile, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 

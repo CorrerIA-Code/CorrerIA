@@ -6,7 +6,7 @@ import os
 import shutil
 import tempfile
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio, test_revisao_final as RF, test_tela as T, test_tela_mais as M
 from tests.apoio import S
@@ -303,7 +303,7 @@ class NaTela(unittest.TestCase):
                         app.wait_for_selector("#precos .sub-box")
                         v, dono = app.evaluate(ver), usuario["is_admin"]
                         for cartao, fim in (("tmdb", "1111"), ("igdb", "2222"), ("saidas", "3333"), ("gb", "4444"), ("precos", "5555")):
-                            campos, botoes, dica, texto = v[cartao]
+                            _campos, botoes, dica, texto = v[cartao]
                             self.assertEqual("••••" + fim in texto, com, cartao)
                             self.assertEqual(dica, [] if dono else [DICA], cartao)
                             mexe = [b for b in botoes if b in ("Apagar", "Trocar", "Salvar e testar", "Salvar a chave")]

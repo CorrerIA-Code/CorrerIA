@@ -146,7 +146,7 @@ class FakeHA:
                 if path in ("/core/websocket", "/websocket") and self.headers.get("Upgrade", "").lower() == "websocket":
                     return fake._websocket(self)
                 if not self._auth():
-                    return
+                    return None
                 self._log("GET", self.path)
                 if path == "/core/api/config":
                     return self._send(200, fake.config) if fake.config is not None else self._send(500, {"message": "falhou"})
@@ -179,7 +179,7 @@ class FakeHA:
 
             def do_DELETE(self):
                 if not self._auth():
-                    return
+                    return None
                 path = urlparse(self.path).path
                 self._log("DELETE", self.path)
                 if path.startswith("/core/api/states/"):
@@ -191,7 +191,7 @@ class FakeHA:
 
             def do_POST(self):
                 if not self._auth():
-                    return
+                    return None
                 url = urlparse(self.path)
                 path = url.path
                 raw = self._body()
@@ -304,7 +304,7 @@ class FakeHA:
             wf.flush()
 
         def recv():
-            b1, b2 = rf.read(2)
+            _b1, b2 = rf.read(2)
             n = b2 & 0x7F
             if n == 126:
                 n = struct.unpack(">H", rf.read(2))[0]

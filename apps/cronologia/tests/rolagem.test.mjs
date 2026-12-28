@@ -2,7 +2,7 @@
 // aparelho. Nenhum scrollbar-width: thin fora do @supports: no Chrome 121 ou mais novo, ele passa por cima do::-webkit-scrollbar e as setas voltam.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "./_source.mjs";
 
 const raiz = new URL("../", import.meta.url);
 const ler = (p) => readFileSync(new URL(p, raiz), "utf8");

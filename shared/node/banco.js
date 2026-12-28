@@ -635,7 +635,8 @@ export class Banco {
   repor(doc, d) {
     let ruim = "";
     try {
-      ruim = this.conferir() && this.conferir(); // o cartão que não leu uma vez não é um banco estragado
+      ruim = this.conferir();
+      if (ruim) ruim = this.conferir(); // o cartão que não leu uma vez não é um banco estragado
       if (!ruim) this._onde();
     } catch (err) {
       if (err.code !== "BANCO_RUIM") throw err;

@@ -6,6 +6,7 @@
 # line, green when going down), created × done per week, the age of the pending ones; after Por prazo, who did them and the repeated ones on time ×
 # late. Por lista with the late ones and the change in 7 days. The Resumo: the done of the last 7 days, no ring.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -20,17 +21,17 @@ TZ = "America/Sao_Paulo"
 T = tempfile.mkdtemp(prefix="rvg-", dir=SP)
 DATA, SHARE, INVDATA = f"{T}/data", f"{T}/share", f"{T}/invdata"
 for d in (DATA, SHARE, INVDATA): os.makedirs(d)
-json.dump({"format": "inventario-casa", "schema": 1, "rev": 1, "items": [
+Path(f"{INVDATA}/inventario.json").write_text(json.dumps({"format": "inventario-casa", "schema": 1, "rev": 1, "items": [
     {"id": "sal-001", "room": "sala", "seq": 1, "zone": "Parede", "name": "Ar-condicionado", "details": "", "cat": "eletronicos", "qty": "1", "value": None, "photos": []},
     {"id": "coz-001", "room": "cozinha", "seq": 1, "zone": "", "name": "Geladeira", "details": "", "cat": "eletronicos", "qty": "1", "value": None, "photos": []},
     {"id": "coz-002", "room": "cozinha", "seq": 2, "zone": "", "name": "Fogão", "details": "", "cat": "eletronicos", "qty": "1", "value": None, "photos": []},
     {"id": "ban-001", "room": "banheiro", "seq": 1, "zone": "", "name": "Chuveiro", "details": "", "cat": "utilidades", "qty": "1", "value": None, "photos": []}], "rooms": [
     {"id": "cozinha", "code": "COZ", "name": "Cozinha", "order": 1, "cover": 0, "photos": []},
     {"id": "sala", "code": "SAL", "name": "Sala", "order": 2, "cover": 0, "photos": []},
-    {"id": "banheiro", "code": "BAN", "name": "Banheiro", "order": 3, "cover": 0, "photos": []}]}, open(f"{INVDATA}/inventario.json", "w"))
+    {"id": "banheiro", "code": "BAN", "name": "Banheiro", "order": 3, "cover": 0, "photos": []}]}))
 # cômodos and equipamentos on (the tasks get their rooms, equipments and who does them below, as the item sheet saves them)
 CASA = "todo.casa"
-json.dump({"version": 1, "prefs": {"lists": {}, "app": {"rooms_on": True, "equips_on": True, "repeat_on": True}}}, open(f"{DATA}/resolvia.json", "w"))
+Path(f"{DATA}/resolvia.json").write_text(json.dumps({"version": 1, "prefs": {"lists": {}, "app": {"rooms_on": True, "equips_on": True, "repeat_on": True}}}))
 # The rooms and the equipments 7 days ago (Cozinha 1 → 3 today; Chuveiro 3 → 1)
 semear(DATA, lugares7={"rc": {"cozinha": 1, "sala": 2, "banheiro": 1}, "ec": {"coz-001": 2, "sal-001": 1, "ban-001": 3}})
 n_ok, failed = 0, []
@@ -40,8 +41,10 @@ def check(c, label):
     if c: n_ok += 1
     else: failed.append(label)
 procs = []
-procs.append(subprocess.Popen(["python3", f"{INV}/app/server.py"], env=dict(os.environ, INV_DATA=INVDATA, INV_SHARE=f"{SHARE}/inventario", INV_SEED=f"{INV}/seed", INV_WEB=f"{INV}/app/web", INV_PORT="8097", INV_ALLOW="10.9.9.9", INV_URL_INTERNA="http://127.0.0.1:8097"), stdout=open(f"{T}/inv.log", "w"), stderr=subprocess.STDOUT))
-procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", FAKE_HA_EXTRA="1", TZ=TZ), stdout=open(f"{T}/fake.log", "w"), stderr=subprocess.STDOUT))
+with open(f"{T}/inv.log", "w") as saida:
+    procs.append(subprocess.Popen(["python3", f"{INV}/app/server.py"], env=dict(os.environ, INV_DATA=INVDATA, INV_SHARE=f"{SHARE}/inventario", INV_SEED=f"{INV}/seed", INV_WEB=f"{INV}/app/web", INV_PORT="8097", INV_ALLOW="10.9.9.9", INV_URL_INTERNA="http://127.0.0.1:8097"), stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{T}/fake.log", "w") as saida:
+    procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", FAKE_HA_EXTRA="1", TZ=TZ), stdout=saida, stderr=subprocess.STDOUT))
 # the InventarIA (python) can take more than a second on a busy machine: the ResolvIA reads it once at the start
 import urllib.request
 for _ in range(100):
@@ -51,7 +54,8 @@ for _ in range(100):
         if getattr(e, "code", None): break  # it answered (even 403/404): it is up
         time.sleep(0.1)
 time.sleep(1)
-procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=open(f"{T}/app.log", "w"), stderr=subprocess.STDOUT))
+with open(f"{T}/app.log", "w") as saida:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT))
 time.sleep(1.5)
 URL = "http://127.0.0.1:8099/"
 LISTAS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas

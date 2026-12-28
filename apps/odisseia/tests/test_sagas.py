@@ -2,7 +2,7 @@
 import json
 import unittest
 from datetime import datetime
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio
 from tests.apoio import S, pedir

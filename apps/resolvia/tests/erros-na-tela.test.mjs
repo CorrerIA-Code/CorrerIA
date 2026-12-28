@@ -2,14 +2,13 @@
 // o arquivo grande demais têm a sua; e o que um cartão busca sozinho e não chega tem o Tentar de novo no lugar.
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { novaPagina, textoDe, botoesDe } from "./_pagina.mjs";
 
 novaPagina(); // o lit procura o navegador quando carrega
 const { porque, comPorque, naoDeu, semFrase, naoSalvou, SEM_CONEXAO, NAO_DEU } = await import("../frontend/src/helpers/util.js");
-const { naoVeio } = await import("../frontend/src/shared/busca.js");
+const { AiPanels } = await import("../frontend/src/shared/ai-panels.js");
 const USO = await import("../frontend/src/shared/usage-panel.js");
-const { usagePanel } = USO;
 const { html, nothing } = await import("../frontend/vendor/lit-all.min.js");
 
 const src = readFileSync(new URL("../frontend/src/core/resolvia-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
@@ -88,15 +87,13 @@ describe("Avisar o que vence hoje: as pessoas da casa que não chegam", () => {
 
 describe("Uso da IA que não chega", () => {
   const tela = (respostas) => {
-    const t = {
+    const t = Object.assign(new (AiPanels(class {}))(), {
       pedidos: 0,
       requestUpdate() {},
-      _aiInfo: () => ({ entities: [] }),
+      _ai: { entities: [] },
       _secHead: (ic, titulo) => html`<h2>${titulo}</h2>`,
-      _loadUsage: metodo("_loadUsage", { naoVeio }),
-      _renderUsage: metodo("_renderUsage", { html, icon: () => nothing, usagePanel, USO_NOMES: {} }),
       hass: { resolvia: {}, callWS: async () => { const r = respostas[t.pedidos++]; if (r instanceof Error) throw r; return r; } },
-    };
+    });
     return t;
   };
   const HOJE = { chamadas: 0, erros: 0 };
@@ -123,16 +120,15 @@ describe("Uso da IA que não chega", () => {
 describe("cada coisa com o seu nome, uma vez só", () => {
   it("2.176.0 (RE-T35): a IA que saiu do Home Assistant tem nome, no cartão da IA e no Uso da IA (era «google ai task»)", () => {
     const pedido = (ia) => ({ tipo: "conversa", ia, resultado: "ok", segundos: 1, tokens: 10, quando: new Date().toISOString() });
-    const t = {
-      _aiInfo: () => ({ entities: [{ id: "ai_task.ollama_ai_task", name: "A de casa" }] }),
+    const t = Object.assign(new (AiPanels(class {}))(), {
+      _ai: { entities: [{ id: "ai_task.ollama_ai_task", name: "A de casa" }] },
       _secHead: () => nothing,
       _usage: { hoje: { chamadas: 4 }, semana: {}, mes: {}, dias: [], ultimas: ["ai_task.google_ai_task", "ai_task.ollama_ai_task", "", undefined].map(pedido) },
-      _renderUsage: metodo("_renderUsage", { html, icon: () => nothing, usagePanel, USO_NOMES: {} }),
-    };
+    });
     const nomes = [...textoDe(t._renderUsage()).matchAll(/Conversa por chat (.+?) 1 s/g)].map((m) => m[1]);
     assert.deepEqual(nomes, ["Google AI Task", "A de casa", "padrão do Home Assistant", "padrão do Home Assistant"], "o nome que a pessoa deu vale mais");
     // no cartão da IA, a escolhida que não está mais na lista continua nela, com o nome
-    assert.equal(src.split("selected>${aiLabel(").length, 3);
+    assert.match(src, /selected>\$\{aiLabel\(/);
   });
   it("RE-T35: o «Olá, Ana» no alto das telas, menos no Agora, onde a folha já diz «Bom dia, Ana»", () => {
     const t = { hass: { user: { name: "Ana de Exemplo" } }, _renderBrandRow: (nome) => html`<p>${nome ? `Olá, ${nome}` : "sem o olá"}</p>`, _dadosCard: () => nothing };

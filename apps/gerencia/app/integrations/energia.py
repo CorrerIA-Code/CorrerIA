@@ -1,8 +1,7 @@
-"""Conta de luz pelo consumo: o consumo do mês de um medidor de energia do Home Assistant vira o valor de um fixo (a conta de luz): o que já foi
-gasto até hoje e a projeção do mês inteiro. Só biblioteca padrão.
-
-A conta: kWh × preço do kWh × (1 + percentual a mais). O preço é o da conta de luz (o total dividido pelos kWh); o percentual a mais cobre o que o
-medidor não vê (a iluminação pública, outras cobranças). Quem fala com o Home Assistant e grava é o server.py."""
+"""A conta de luz pelo consumo: o consumo do mês de um medidor do Home Assistant vira o valor de um fixo, com o que já foi gasto até hoje e
+a projeção do mês inteiro. A conta: kWh × preço do kWh × (1 + percentual a mais). O preço é o da conta de luz (o total dividido pelos
+kWh); o percentual cobre o que o medidor não vê (a iluminação pública, outras cobranças). Quem fala com o Home Assistant e grava é o
+energy.py."""
 import calendar
 from datetime import datetime
 

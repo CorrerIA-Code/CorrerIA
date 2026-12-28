@@ -42,7 +42,7 @@ def mudar_ajustes(corpo):
                 raise ValueError("Cor desconhecida.")
             a["cor"], a["cor_dia"] = corpo["cor"], False
         for k in ("cor_dia", "quem", "correria", "ia", "sensores", "historico", "novidades", "nov_aviso", "nov_grandes", "sai_aviso", "ser_aviso", "ser_saida", "sagas", "backup_auto",
-                  *("loja_" + x for x in R.LOJAS), "precos", "pre_aviso", "gratis", "gra_aviso"):  # As lojas, os preços e o Grátis na Epic
+                  *("loja_" + x for x in R.LOJAS), "precos", "pre_aviso", "gratis", "gra_aviso"):
             if k in corpo:
                 if not isinstance(corpo[k], bool):
                     raise ValueError(f"{k}: ligado ou desligado.")

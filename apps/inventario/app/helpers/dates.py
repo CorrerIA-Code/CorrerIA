@@ -31,7 +31,7 @@ def stamp() -> str:
 
 def dur_text(dias) -> str:
     """7 → "1 semana"; fora dos atalhos, "45 dias" ou, numa conta redonda (a duração escolhida à mão), "2 anos", "4 meses", "3 semanas". A mesma
-    regra do durText do constants.js."""
+    regra do durText da tela."""
     n = clean.clean_dur(dias)
     if not n or dict(settings.DURACOES).get(n):
         return dict(settings.DURACOES).get(n) or ""
@@ -42,8 +42,8 @@ def dur_text(dias) -> str:
 
 
 def dur_until(it) -> str:
-    """Até quando um consumível dura (AAAA-MM-DD): a duração estimada contada do dia em que foi informada (durAt;
-    num de antes, o do cadastro). Sem duração ou sem data, vazio."""
+    """Até quando um consumível dura (AAAA-MM-DD): a duração estimada contada do dia em que foi informada (durAt ou, sem ele, o do
+    cadastro). Sem duração ou sem data, vazio."""
     n = clean.clean_dur((it or {}).get("dur"))
     m = re.match(r"(\d{4})-(\d{2})-(\d{2})", str((it or {}).get("durAt") or (it or {}).get("createdAt") or ""))
     if not n or not m:
@@ -61,7 +61,7 @@ def validade_de(it) -> str:
 
 def fim_de(it) -> str:
     """O dia em que um consumível pede outro: o Dura até ou a validade, o que vem antes. É a data do Vencimento da
-    tela (o fimData do constants.js), do Agora, dos Gráficos e do sensor."""
+    tela (o fimData da tela), do Agora, dos Gráficos e do sensor."""
     return min((x for x in (dur_until(it), validade_de(it)) if x), default="")
 
 
@@ -71,7 +71,7 @@ def pela_validade(it) -> bool:
 
 
 def fim_txt(it) -> str:
-    """A data do fim_de como o Relatório da tela escreve (o fimRel do report.js): «até 05/01», «acabou em 20/12», «vence em
+    """A data do fim_de como o Relatório da tela escreve (o fimRel da tela): «até 05/01», «acabou em 20/12», «vence em
     05/01/2028», «venceu em 20/12»; o ano só quando não é este. Sem data, vazio."""
     f, hoje = fim_de(it), news.news_today().isoformat()
     if not f:

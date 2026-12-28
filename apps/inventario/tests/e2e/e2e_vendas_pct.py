@@ -9,7 +9,7 @@ from e2e_lib import OVERFLOW, main
 async def body(r, p):
     r.start(search=False)
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "cel", "light", accent="grafite", user="Ana")
+    _ctx, pg = await r.page(b, "cel", "light", accent="grafite", user="Ana")
     tv = r.item_named("Smart TV 55 polegadas")
     r.eq(tv["value"], 2300, "a casa de teste: a TV vale R$ 2.300")
 

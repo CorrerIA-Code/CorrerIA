@@ -10,7 +10,7 @@ from e2e_lib import INV_FAKE, main
 async def body(r, p):
     r.start(search=False)
     r.app.request("PUT", "api/settings", {"consumiveis": True, "news": True, "news_apps": True})
-    st, _, area = r.app.request("POST", "api/rooms", {"kind": "consumiveis"})
+    _st, _, area = r.app.request("POST", "api/rooms", {"kind": "consumiveis"})
     for i, nome in enumerate(("Detergente Exemplo", "Sabão Exemplo", "Esponja Exemplo", "Filtro Exemplo", "Pilha Exemplo",
                               "Lâmpada Exemplo", "Pasta Exemplo", "Cera Exemplo")):
         r.app.request("POST", "api/items", {"room": area["room"]["id"], "name": nome, "dur": 30 + i})

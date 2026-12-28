@@ -320,7 +320,7 @@ class Exportar(DadosCase):
         self.assertEqual(self.planilha(app)[1][7], "Outros")
 
     def test_json_tipo_nome_e_igual_ao_arquivo(self):
-        st, h, data = self.app.get("api/export.json")
+        _st, h, data = self.app.get("api/export.json")
         self.assertEqual((h["Content-Type"], h["Cache-Control"]), ("application/json; charset=utf-8", "no-store"))
         self.assertRegex(h["Content-Disposition"], r'^attachment; filename="inventario-\d{4}-\d{2}-\d{2}\.json"$')
         self.assertEqual(data, self.app.stored())
@@ -332,7 +332,7 @@ class Exportar(DadosCase):
 
     def test_zip_tem_leia_me_planilha_e_o_inventario_de_agora(self):
         with zipfile.ZipFile(io.BytesIO(self.app.get("api/export.zip")[2])) as z:
-            self.assertTrue({"LEIA-ME.txt", "inventario.csv", "inventario.json"} <= set(z.namelist()))
+            self.assertLessEqual({"LEIA-ME.txt", "inventario.csv", "inventario.json"}, set(z.namelist()))
             self.assertEqual(json.loads(z.read("inventario.json")), self.app.stored())
             self.assertEqual(z.read("inventario.csv"), self.app.get("api/export.csv")[2])
             self.assertIn("Dados › Importar", z.read("LEIA-ME.txt").decode())
@@ -449,6 +449,7 @@ class CriarBackupSozinho(DadosCase):
                 return [b["name"] for b in bs]
             time.sleep(0.1)
         self.fail("o backup não apareceu")
+        return None
 
     def test_ao_abrir_o_app_sai_o_da_semana(self):
         app = self.fresh(env={"INV_BACKUP_ESPERA": "1"})

@@ -69,7 +69,7 @@ class Juntar(ServerCase):
         app = AppServer(root=app.root)
         self.addCleanup(lambda: app.stop())
         self.assertEqual(self.item(app, a)["joined"], [{"id": b, "name": "Vaso azul"}])
-        st, _, out = app.post("api/items/juntar/desfazer", {"codigo": r["codigo"]})
+        st, _, _out = app.post("api/items/juntar/desfazer", {"codigo": r["codigo"]})
         self.assertEqual(st, 404, "o Desfazer é dos segundos seguintes; depois, os Apagados")
         x, = app.ok("GET", "api/apagados")["apagados"]
         app.ok("POST", "api/apagados/volta", {"id": x["id"]})

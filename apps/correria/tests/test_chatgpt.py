@@ -3,7 +3,7 @@ Conversa. Sem rede: uma OpenAI de mentira. Dados inventados (Ana, Beto)."""
 import base64
 import json
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import ServidorFalso, importar_servidor
 from tests import test_direto as TD

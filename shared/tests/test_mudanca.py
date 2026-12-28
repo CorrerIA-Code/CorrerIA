@@ -7,8 +7,8 @@ import stat
 import subprocess
 import tempfile
 import unittest
-from contextlib import closing
-from unittest import mock
+from contextlib import closing, suppress
+import unittest.mock as mock
 
 from shared import mudanca as M
 
@@ -147,10 +147,8 @@ class TestMudanca(unittest.TestCase):
                         raise KeyboardInterrupt
                     return real(a, b)
                 with mock.patch.object(M.os, "rename", cai):
-                    try:
+                    with suppress(KeyboardInterrupt):
                         self.receber()
-                    except KeyboardInterrupt:
-                        pass
                 self.receber()
                 self.assertEqual(self.no_novo(), self.esperado)
                 self.assertEqual(os.listdir(self.share), [])

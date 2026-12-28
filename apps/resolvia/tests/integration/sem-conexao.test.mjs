@@ -4,7 +4,7 @@
 // servidor. Tarefas inventadas.
 import { describe, it, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "../_source.mjs";
 import path from "node:path";
 import { Stack, waitFor } from "./_harness.mjs";
 import { httpServer, json } from "../_helpers.mjs";

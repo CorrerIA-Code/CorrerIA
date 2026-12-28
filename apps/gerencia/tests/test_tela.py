@@ -439,7 +439,6 @@ class TestCaixa(Tela):
         self.assertIn("Condomínio", nomes)
         self.assertIn("Desconto", nomes, "o desconto na fonte do salário")
         self.assertNotIn("Pulado", nomes)
-        self.assertEqual(nov, sorted(nov, key=lambda x: x[1]) if False else nov)
         datas = [dc for _, dc in nov]
         self.assertEqual(datas, sorted(datas), "em ordem de data")
 

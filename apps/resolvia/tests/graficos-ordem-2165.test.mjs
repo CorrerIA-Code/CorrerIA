@@ -12,7 +12,7 @@ import { SuggestMixin } from "../frontend/src/screens/suggest.js";
 import { colorById } from "../frontend/src/helpers/util.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { local, tmpDir } from "./_helpers.mjs";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 
 const NOW = local(2026, 11, 4, 15, 0);
 const ALL = CHART_CARDS.map((c) => c.id);

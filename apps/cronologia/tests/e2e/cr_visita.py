@@ -1,7 +1,7 @@
 # CronologIA: a Visita em casa na Tela cheia (?painel=1&conversa=1). O CorrerIA diz conversa.visita (sem ela, sem o botão; true, há visita); o toque
 # manda {painel: "visita"}. Com visita, saem do painel, e do Procurar dele, os remédios e as contas; os compromissos, as rotinas e o relógio ficam.
 # Tudo inventado.
-import sys, os, asyncio, datetime as D
+import sys, os, asyncio
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, summary
 from playwright.async_api import async_playwright

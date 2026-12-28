@@ -3,7 +3,7 @@ de outro app, pelo /ir/… dele. E todo caminho escrito no manual existe na tela
 import json
 import os
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.test_quadro import Base, S, pedir
 from tests.base import AppFalso

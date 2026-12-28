@@ -3,10 +3,9 @@ de rede e virava o erro geral do app. Agora diz a frase de quem não respondeu. 
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
 from tests import base  # noqa: F401  (põe app no caminho)
-from integrations import notebook
 from ai import provedores
 from integrations import whatsapp
 from integrations import youtube

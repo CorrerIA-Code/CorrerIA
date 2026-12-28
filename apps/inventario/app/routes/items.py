@@ -68,16 +68,15 @@ def r_data(h, query):
                 "correria_uso": integrations_apps.correria_uso() if integrations_apps.correria_enabled() else None, "venda": sale.venda_tem(),
                 # O CorrerIA procura notas no Gmail; meu: no de quem está na tela
                 "nota": {"tem": bool(email_receipt.nota_quem()), "meu": nota_email.login(h.headers.get("X-Remote-User-Id")) in email_receipt.nota_quem()},
-                "busca": manual_recall.busca_info(),  # A busca com fonte (o Manual e recall)
+                "busca": manual_recall.busca_info(),
                 "apis": {"vision": bool(image_search.vision_chave()), "serpapi_fotos": image_search.serpapi_fotos_on(), "serpapi_mercado": image_search.serpapi_mercado_on()},
                 "features": {"ai": bool(settings.SUPERVISOR_TOKEN) or settings.AI_MOCK, "share": backup.share_available()}})
     h.send_json(out)
 
 
 def r_rev(h, query):
-    # correria_uso: a tela mostra quando o CorrerIA usou as ferramentas por último (uma leitura não muda a rev). Novas, as novidades por ler (a
-    # conferência sozinha acha e outro aparelho lê), e notas, as por lançar (outro aparelho lê uma ou dispensa): também não mudam a rev. Voltou e
-    # nao_abriu, para o Entendi de um aparelho tirar o aviso dos outros
+    # O que muda sem mudar a rev, para a tela saber: correria_uso (quando o CorrerIA usou as ferramentas por último), novas (as novidades
+    # por ler), notas (as por lançar), voltou e nao_abriu (o Entendi de um aparelho tira o aviso dos outros)
     h.send_json({"rev": store.STORE.data.get("rev"), "correria_uso": integrations_apps.correria_uso() if integrations_apps.correria_enabled() else None,
                  "novas": news.novas_por_ler(), "notas": services_receipts.notas_por_lancar(), "voltou": store.STORE.voltou, "nao_abriu": store.STORE.ruim})
 
@@ -95,7 +94,7 @@ def r_health(h, query):
 
 
 def com_tirei(out: dict, frase: str) -> dict:
-    """A resposta com o «Tirei o IMEI do nome.», que a tela mostra num aviso (o API.req do app.js)."""
+    """A resposta com o «Tirei o IMEI do nome.», que a tela mostra num aviso (o API.req da tela)."""
     return dict(out, tirei=frase) if frase else out
 
 
@@ -202,7 +201,7 @@ def r_cat_delete(h, cid, query):
 
 def r_rooms_order(h, query):
     ids = h.read_body().get("ids") or []
-    # O que não é uma lista não muda a ordem (um número ali era um erro 500); dentro dela, só os ids
+    # o que não é uma lista não muda a ordem; dentro dela, só os ids
     with store.STORE.lock:
         out = {"rooms": store.STORE.reorder_rooms([i for i in ids if isinstance(i, str)] if isinstance(ids, list) else []), "rev": store.STORE.data["rev"]}
     h.send_json(out)

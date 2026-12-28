@@ -6,7 +6,7 @@
 import "./_lit.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "./_source.mjs";
 import { render } from "./_lit.mjs";
 import { BuscaMixin, buscaStyles } from "../frontend/src/shared/busca.js";
 import { campoRecusado } from "../frontend/src/shared/teclado.js";

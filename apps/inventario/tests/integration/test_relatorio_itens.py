@@ -5,15 +5,14 @@ import unittest
 import zlib
 
 from _boot import ServerCase
+import contextlib
 
 
 def textos(raw):
     out = []
     for m in re.finditer(rb"stream\n(.*?)\nendstream", raw, re.S):
-        try:
+        with contextlib.suppress(zlib.error):
             out.append(zlib.decompress(m.group(1)).decode("latin-1"))
-        except zlib.error:
-            pass
     return "\n".join(out)
 
 

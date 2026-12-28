@@ -4,7 +4,7 @@ import json
 import os
 import shutil
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import AppFalso, ServidorFalso, diz_quem_administra, pasta_temp
 from tests.test_quadro import Base, S, pedir

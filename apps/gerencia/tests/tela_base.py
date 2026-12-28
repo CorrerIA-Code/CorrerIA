@@ -33,7 +33,7 @@ def _instalar_cobertura():
     abertas = {}  # id(página) -> (página, sessão do Chromium)
 
     def colher(pagina):
-        p, cdp = abertas.pop(id(pagina), (None, None))
+        _p, cdp = abertas.pop(id(pagina), (None, None))
         if cdp:
             try:
                 r = cdp.send("Profiler.takePreciseCoverage")

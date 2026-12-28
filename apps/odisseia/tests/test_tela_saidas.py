@@ -3,9 +3,9 @@ ficha, e O que ver hoje, que começa pelo que sai. O serviço é de mentira e a 
 para a pasta."""
 import os
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
-from tests import apoio, test_saidas as D, test_tela as T, test_tela_ingresso as I, test_tela_mais as M
+from tests import test_saidas as D, test_tela as T, test_tela_ingresso as I, test_tela_mais as M
 from tests.apoio import S
 from tests.test_tela_streamings import onde
 

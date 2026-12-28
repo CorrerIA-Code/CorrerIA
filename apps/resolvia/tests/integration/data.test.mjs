@@ -3,13 +3,12 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import fs from "node:fs";
+import fs from "../_source.mjs";
 import path from "node:path";
 import { Stack, waitFor, items, rawPost, APP_VERSION } from "./_harness.mjs";
 import { readZip } from "../../rootfs/app/shared/zip.js";
 
 const CASA = "todo.casa";
-const SHOP = "todo.notas_e_rotinas_do_alexa_shopping_list";
 const svc = (service, service_data, entity_id = CASA) => ({ domain: "todo", service, service_data, target: { entity_id } });
 const STAMP = /^attachment; filename="resolvia-\d{4}-\d{2}-\d{2}-\d{4}\.(json|csv|zip)"$/;
 

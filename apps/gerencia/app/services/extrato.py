@@ -1,10 +1,11 @@
 """O extrato que o banco deixa baixar, lido sem IA: o OFX (o antigo, sem fechar as marcas, e o novo, em XML) e o CSV de cada banco.
 
-ler(dados) → {"formato": "ofx" ou "csv", "banco": "", "banco_codigo": "", "cartao": False, "itens": [{"data": "AAAA-MM-DD", "nome", "valor", "id",
-"parcela_atual", "parcelas_total"}]}. O valor sai com o sinal da conta: negativo é gasto, positivo é recebimento, também na fatura do cartão, onde
-muitos bancos escrevem a compra sem o sinal. O id é o do banco, quando ele manda um (no OFX, o FITID), e "" se o arquivo repete o mesmo em dois
-lançamentos. para_conferir(lido) devolve as linhas como a leitura por IA devolve, para a mesma tela de conferir. Um arquivo que não dá para ler:
-ValueError, com o que fazer. Nada fica guardado aqui."""
+ler(dados) → {"formato": "ofx" ou "csv", "banco": "", "banco_codigo": "", "cartao": False, "itens": [{"data": "AAAA-MM-DD", "nome",
+"valor", "id", "parcela_atual", "parcelas_total"}]}. O valor sai com o sinal da conta: negativo é gasto, positivo é recebimento, também
+na fatura do cartão, onde muitos bancos escrevem a compra sem o sinal. O id é o do banco (no OFX, o FITID), e "" se o arquivo repete o
+mesmo em dois lançamentos. Um arquivo que não dá para ler: ValueError, com o que fazer.
+
+para_conferir(lido) devolve as linhas como a leitura por IA devolve, para a mesma tela de conferir. Nada fica guardado aqui."""
 import csv
 import html
 import io

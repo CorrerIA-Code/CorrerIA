@@ -2,7 +2,7 @@
 que foi ouvido no alto, conta como Falar no Uso da IA, e Mais › Configurações › Integrações diz que o Falar está pronto."""
 import re, sys, json, urllib.request
 from playwright.sync_api import sync_playwright
-from _confere import igual, tem, sim, ir_mais
+from _confere import igual, sim, ir_mais
 SP=sys.argv[1]; erros=[]
 B='http://localhost:8099/'
 def get(p): return json.loads(urllib.request.urlopen(B + p).read())

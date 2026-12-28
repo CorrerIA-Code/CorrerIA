@@ -17,9 +17,9 @@ from services import enabled
 import settings
 from shared import sem_ids
 
-# ---- os aparelhos do Home Assistant (aparelhos.py), só com a chave Usar aparelhos do Home Assistant. A janela das Configurações lê de
-# novo; o Agora e a ferramenta pilhas, o que foi lido há menos de APARELHOS_VALE segundos. Cada comando do WebSocket é uma conexão: os três
-# registros, juntos, em linhas separadas
+# Os aparelhos do Home Assistant (aparelhos.py), só com a chave deles. A janela das Configurações lê de novo; o Agora e a ferramenta pilhas
+# usam o que foi lido há menos de APARELHOS_VALE segundos. Cada comando do WebSocket é uma conexão: os três registros vão juntos, em linhas
+# separadas
 APARELHOS_VALE = 120
 _aparelhos = {"em": None, "v": [], "luz": []}
 _APARELHOS_LOCK = threading.Lock()
@@ -114,7 +114,7 @@ def luz_on() -> bool:
 
 
 def gerencia_kwh() -> float | None:
-    """O preço do kWh da Conta de luz do GerencIA. Vai no integracao.json desde o 1.217.0; nos de antes, só no correria.json."""
+    """O preço do kWh da Conta de luz do GerencIA, do integracao.json ou, num que não o põe ali, do correria.json."""
     for arq in (settings.GERENCIA_ARQ, os.path.join(os.path.dirname(settings.GERENCIA_ARQ), "correria.json")):
         try:
             with open(arq, encoding="utf-8") as f:

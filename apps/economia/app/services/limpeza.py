@@ -1,7 +1,6 @@
-"""Os produtos de limpeza que faltam, para o cartão do CronologIA. Só os nomes saem daqui.
-
-faltam(consumiveis, vencidos, lista, ate, iguais): os consumíveis do InventarIA que acabam até `ate`, os itens da Reposição na hora de repor e os da
-lista de compras; de cada um, só o que é de limpeza (e_de_limpeza ou a categoria Limpeza do InventarIA)."""
+"""Os produtos de limpeza que faltam, para o cartão do CronologIA. Só os nomes saem daqui: os consumíveis do InventarIA que acabam até
+`ate`, os itens da Reposição na hora de repor e os da lista de compras; de cada um, só o que é de limpeza (e_de_limpeza ou a categoria
+Limpeza do InventarIA)."""
 import re
 import unicodedata
 

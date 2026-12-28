@@ -6,7 +6,7 @@ import os
 import re
 import unittest
 from datetime import date, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import ServidorFalso, Servidor, casa_que_ja_usava, importar_servidor, pasta_temp
 from tests.test_avisos import Trocar
@@ -32,12 +32,12 @@ class TestCatalogo(unittest.TestCase):
         self.assertGreaterEqual(len(ids), 25)
         for c in P.CATALOGO:
             self.assertTrue(c["url"].startswith("https://"), c["id"])
-            self.assertTrue(set(c["onde"]) <= set(P.NOMES_APARELHO), c["id"])
+            self.assertLessEqual(set(c["onde"]), set(P.NOMES_APARELHO), c["id"])
             self.assertIn(c["tipo"], P.TIPOS)
             re.compile(c["padrao"])
         nomes = {c["nome"] for c in P.CATALOGO}
-        self.assertTrue({"YouTube Premium", "Netflix", "Prime Video", "HBO Max", "Disney+", "Rakuten Viki", "Blacknut", "Paramount+",
-                         "Crunchyroll", "GeForce NOW", "Globoplay", "Boosteroid", "Xbox Game Pass"} <= nomes, "as que o dono pediu")
+        self.assertLessEqual({"YouTube Premium", "Netflix", "Prime Video", "HBO Max", "Disney+", "Rakuten Viki", "Blacknut", "Paramount+",
+                         "Crunchyroll", "GeForce NOW", "Globoplay", "Boosteroid", "Xbox Game Pass"}, nomes, "as que o dono pediu")
 
 
 class TestAparelhos(unittest.TestCase):
@@ -56,7 +56,7 @@ class TestAparelhos(unittest.TestCase):
     def test_as_que_funcionam_nos_aparelhos(self):
         dentro, fora = P.servicos({"tv_lg": ["TV"], "playstation": ["PS5"]})
         ids_d, ids_f = {c["id"] for c in dentro}, {c["id"] for c in fora}
-        self.assertTrue({"netflix", "ps_plus", "game_pass", "geforce_now", "ea_play"} <= ids_d)
+        self.assertLessEqual({"netflix", "ps_plus", "game_pass", "geforce_now", "ea_play"}, ids_d)
         self.assertEqual(ids_f, {"nintendo", "apple_arcade", "play_pass"}, "todo celular roda o que tem app no Android e no iPhone")
         self.assertEqual(P.servicos({})[1], [], "sem aparelhos, todas")
         self.assertEqual(P.nomes_aparelhos({"xbox": 1, "tv_samsung": 1, "android": 1}), ["TV Samsung", "Xbox", "celular (Android)"])

@@ -40,8 +40,8 @@ def versao_automatica(agora=None):
 
 
 def ias_ficam():
-    """Restaurar e importar não trocam as IAs conectadas (o mcp.json): a que alguém desconectou (o celular perdido)
-    voltava a entrar com a chave antiga. Só numa instalação que nunca teve nenhuma vêm as do backup."""
+    """Restaurar e importar não trocam as IAs conectadas (o mcp.json): a que alguém desconectou (o celular perdido) voltaria a entrar com a
+    chave antiga. Só numa instalação que nunca teve nenhuma vêm as do backup."""
     return os.path.exists(settings.MCP_ARQ) and not store.nao_abriu(settings.MCP_ARQ)
 
 

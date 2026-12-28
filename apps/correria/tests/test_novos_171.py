@@ -1,7 +1,7 @@
 """A pilha de cada aparelho (do InventarIA) no quadro Baterias fracas."""
 import json
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.test_rondas import S
 

@@ -40,7 +40,7 @@ async def main():
         await a.locator(".panel.agenda").first.wait_for(); await pg.wait_for_timeout(800)
         off = a.locator(".offline")
         check(await off.count() == 0, "online: no warning")
-        shown = await a.locator("main").inner_text()
+        await a.locator("main").inner_text()
 
         app.terminate(); app.wait(5)
         await pg.wait_for_timeout(1200)

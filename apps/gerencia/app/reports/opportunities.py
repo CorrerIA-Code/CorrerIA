@@ -12,9 +12,8 @@ from ai import usage
 from reports import common, wealth
 from services import investment_offers, promotions, savings_tips
 
-# ---------------------------------------------------------------- relatório de oportunidades e benefícios: o que vem de Mais › Benefícios (os
-# benefícios com o que resta, as milhas e o Para ganhar mais) e das Oportunidades (as taxas do Tesouro e dos bancos, as assinaturas em promoção e as
-# dicas de economia), numa página e no PDF, com o cabeçalho, os números e a marca dos relatórios dos apps.
+# O relatório de benefícios e oportunidades, na página e no PDF: os benefícios com o que resta, as milhas e o Para ganhar mais; as taxas do
+# Tesouro e dos bancos, as assinaturas em promoção e as dicas de economia.
 MOSTRAR_OB = {"tudo": "Tudo", "beneficios": "Benefícios", "oportunidades": "Oportunidades"}
 SUB_OB = {"tudo": "", "beneficios": "Só os benefícios · ", "oportunidades": "Só as oportunidades · "}
 NOME_GRUPO_OB = {"pos": "Pós-fixado", "pre": "Prefixado", "ipca": "IPCA+"}
@@ -44,7 +43,7 @@ def _data_br(s):
 
 
 def _qtd_ben(b, v):
-    """10 · R$ 50 · US$ 12,50: o que um benefício tem (o qtdBen do benefits.js)."""
+    """10 · R$ 50 · US$ 12,50: o que um benefício tem (o qtdBen da tela)."""
     if b.get("tipo") == "saldo":
         t = calc.fmt_num(v, 2)
         return f"{'US$' if b.get('moeda') == 'USD' else 'R$'} {t[:-3] if t.endswith(',00') else t}"
@@ -56,7 +55,7 @@ def _nome_milhas(b):
 
 
 def _cond_meta(m, p, mil):
-    """Como se ganha (o condMeta do benefit-cards.js)."""
+    """Como se ganha (o condMeta da tela)."""
     if m.get("tipo") == "investido":
         cart = calc.nome_cartoes(m.get("cartoes")) if m.get("cartoes") else ""
         return f"com {calc.fmt_brl(p['pede'], 0)} investidos" + (f" · {cart}" if cart else "")
@@ -69,9 +68,8 @@ def _cond_meta(m, p, mil):
 
 
 def dados_relatorio_ob(d, mostrar="tudo", agora=None, insumos=None):
-    """O que vai no Relatório de oportunidades e benefícios (na página e no PDF). mostrar: tudo, beneficios ou
-    oportunidades. insumos: o que insumos_ob lê (nos testes, à mão). Cada seção tem quatro colunas: o nome (com uma linha
-    embaixo), duas no meio e o valor à direita; pct desenha a barra (o que já foi usado, o que já tem)."""
+    """O que vai no relatório. mostrar: tudo, beneficios ou oportunidades. insumos: o que insumos_ob lê. Cada seção tem quatro colunas: o
+    nome (com uma linha embaixo), duas no meio e o valor à direita; pct desenha a barra (o que já foi usado, o que já tem)."""
     mostrar = mostrar if mostrar in MOSTRAR_OB else "tudo"
     agora = agora or datetime.now()
     hoje = agora.date()

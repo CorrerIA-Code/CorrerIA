@@ -1,11 +1,10 @@
-"""O Relatório para o seguro (no Relatório, Filtros › Tipo › Para o seguro): num roubo ou incêndio, a seguradora pede a lista com a foto, o valor e a
-nota. Só os itens da casa a partir de um valor, do mais caro para o mais barato, cada um com a foto, a marca, o modelo, a data da compra, a loja e
-o valor; depois o total e, no fim, as notas anexadas em imagem, uma por página (as que são PDF, só o nome). O viewSeguro do report.js mostra o mesmo
-na tela, com as mesmas contas.
+"""O Relatório para o seguro (Relatório › Filtros › Tipo): num roubo ou incêndio, a seguradora pede a lista com a foto, o valor e a nota. Só
+os itens da casa a partir de um valor, do mais caro para o mais barato; depois o total e, no fim, as notas anexadas em imagem, uma por
+página (as que são PDF, só o nome). A tela mostra o mesmo (o viewSeguro), com as mesmas contas.
 
-Num Home Assistant pequeno, com muitas fotos: o arquivo é gravado aos poucos, com uma imagem de cada vez na memória, e a foto do item é a miniatura.
-Uma nota anexada tem até 15 MB, e o servidor não mexe em imagem (só a biblioteca padrão): ela entra numa cópia menor, que a tela faz antes de baixar
-e fica no tmp (o nota_menor do attachments.py). Sem a cópia, só o nome."""
+Num Home Assistant pequeno, com muitas fotos: o arquivo é gravado aos poucos, com uma imagem de cada vez na memória, e a foto do item é a
+miniatura. Uma nota tem até 15 MB, e o servidor não mexe em imagem (só a biblioteca padrão): ela entra numa cópia menor, que a tela faz
+antes de baixar e fica no tmp (o nota_menor do attachments.py). Sem a cópia, só o nome."""
 from shared import pdf_partes
 import os
 import re
@@ -22,8 +21,8 @@ FOTO = 84  # o lado da foto de cada item, em pontos
 ROTULO = 66  # a coluna dos nomes (Marca, Modelo...)
 TOTAL = 40  # a linha do total
 IMAGENS = 60 * 1024 * 1024  # as notas até aqui: um arquivo maior ninguém consegue mandar
-# o que a leitura de uma nota escreve nos detalhes (Nota fiscal · EAN … · LOJA · DIA; até a 1.215.0, Cupom fiscal ou NF-e) e o que o Ler
-# com a IA de um anexo escreve
+# o que a leitura de uma nota escreve nos detalhes (Nota fiscal · EAN … · LOJA · DIA; nas antigas, Cupom fiscal ou NF-e) e o que o Ler com a
+# IA de um anexo escreve
 NOTA_LINHA = re.compile(r"^(?:Nota fiscal|Cupom fiscal|NF-e)(?: · EAN \d+)?(?: · (.+?))??(?: · (\d{2}/\d{2}/\d{4}))?\s*$", re.M)
 LOJA_LINHA = re.compile(r"^Loja: (.+?)\s*$", re.M)
 SEM_LOJA = "Estabelecimento"  # o que o nfce.py põe quando a nota não diz de quem é

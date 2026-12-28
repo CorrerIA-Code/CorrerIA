@@ -3,6 +3,7 @@
 # Mandar ao Gemini Notebook só com o estado.json do CorrerIA dizendo conectado, e a cópia na pasta de entrada; Apagar pergunta antes. Um texto com
 # nome de PDF é recusado.
 import os as _os
+from pathlib import Path
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 import asyncio, json, os, subprocess, time, shutil
 from playwright.async_api import async_playwright
@@ -12,12 +13,12 @@ DATA, SHARE = f"{SP}/rva-data", f"{SP}/rva-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
 os.makedirs(SHARE); os.makedirs(DATA)
 PDF, FALSO = f"{SP}/conta-de-luz.pdf", f"{SP}/falso.pdf"
-open(PDF, "wb").write(b"%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [] /Count 0 >> endobj\n% Conta de luz inventada do Banco Sol, vence 10/01/2027\ntrailer << /Root 1 0 R >>\n%%EOF\n" + b"%" * 1500 + b"\n")
-open(FALSO, "w").write("isto é um texto com nome de PDF, comprido o bastante para passar do mínimo de cem bytes do servidor do app......")
+Path(PDF).write_bytes(b"%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [] /Count 0 >> endobj\n% Conta de luz inventada do Banco Sol, vence 10/01/2027\ntrailer << /Root 1 0 R >>\n%%EOF\n" + b"%" * 1500 + b"\n")
+Path(FALSO).write_text("isto é um texto com nome de PDF, comprido o bastante para passar do mínimo de cem bytes do servidor do app......")
 NB = f"{SHARE}/correria/notebook"
 def estado(e):
     os.makedirs(NB, exist_ok=True)
-    json.dump(e, open(f"{NB}/estado.json", "w"))
+    Path(f"{NB}/estado.json").write_text(json.dumps(e))
     t = time.time() + 5
     os.utime(f"{NB}/estado.json", (t, t))
 n_ok, failed = 0, []
@@ -28,7 +29,8 @@ def check(c, label):
     else: failed.append(label)
 fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", FAKE_MEDIA_DIR=f"{SP}/rva-media", TZ="America/Sao_Paulo"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, MEDIA_DIR=f"{SP}/rva-media", PORT="8099"), stdout=open(f"{SP}/rva_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rva_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, MEDIA_DIR=f"{SP}/rva-media", PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 def stored(): return guardado(DATA)
 def arquivos(): return sorted(os.listdir(f"{DATA}/fotos")) if os.path.isdir(f"{DATA}/fotos") else []
@@ -93,7 +95,7 @@ async def main():
             check(nome == "conta-de-luz.pdf" and meta.startswith("PDF · 2 KB · ") and meta.endswith(time.strftime("/%Y")), f"{tag}: o nome, o tipo, o tamanho e a data ({nome}; {meta})")
             check(await linha.locator(".anexo-thumb.pdf svg").count() == 1, f"{tag}: o PDF com o ícone de arquivo")
             fs = arquivos()
-            check(len(fs) == 1 and fs[0].endswith(".pdf") and open(f"{DATA}/fotos/{fs[0]}", "rb").read() == open(PDF, "rb").read(), f"{tag}: o PDF guardado como veio ({fs})")
+            check(len(fs) == 1 and fs[0].endswith(".pdf") and Path(f"{DATA}/fotos/{fs[0]}").read_bytes() == Path(PDF).read_bytes(), f"{tag}: o PDF guardado como veio ({fs})")
             acts = [t.strip() for t in await linha.locator(".anexo-acts > *").all_inner_texts()]
             check(acts == ["Baixar", "Ler com a IA", "Apagar"], f"{tag}: Baixar, Ler com a IA e Apagar; sem o Gemini Notebook desconectado ({acts})")
             async with pg.expect_download() as dl:
@@ -128,7 +130,7 @@ async def main():
             entrada = f"{SHARE}/resolvia/notebook/entrada"
             got = sorted(os.listdir(entrada)) if os.path.isdir(entrada) else []
             slug = got[0].rsplit(".", 1)[0] if got else ""
-            check(len(got) == 2 and got[1].endswith(".pdf") and json.load(open(f"{entrada}/{slug}.json"))["titulo"] == "Pagar a conta de luz do Banco Sol — conta-de-luz.pdf", f"{tag}: a cópia e o título na pasta de entrada ({got})")
+            check(len(got) == 2 and got[1].endswith(".pdf") and json.loads(Path(f"{entrada}/{slug}.json").read_text())["titulo"] == "Pagar a conta de luz do Banco Sol — conta-de-luz.pdf", f"{tag}: a cópia e o título na pasta de entrada ({got})")
             check((await linha.locator(".anexo-nb").inner_text()).strip() == "Na fila do CorrerIA", f"{tag}: na fila")
             estado({"conectado": True, "ultimo": {f"resolvia/{slug}": {"estado": "enviado", "em": "2026-12-13T21:40:00-03:00", "fonte_id": "f1"}}})
             await a.evaluate("(el) => el._loadPhotos()"); await pg.wait_for_timeout(300)

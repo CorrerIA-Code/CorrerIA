@@ -3,7 +3,7 @@
 import "../_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "../_source.mjs";
 import { PainelMixin } from "../../frontend/src/screens/now/painel.js";
 
 // um elemento de mentira: a altura, os atributos e a coluna em volta

@@ -4,7 +4,7 @@
 import { makeLog, tmpDir } from "./helpers.mjs";
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { Correria, ROTA, ipOf } from "../rootfs/app/shared/correria.js";
 

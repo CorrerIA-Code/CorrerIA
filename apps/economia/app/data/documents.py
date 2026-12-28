@@ -8,8 +8,8 @@ from data import config, files as data_files
 import settings
 from shared import arquivos
 
-# Um banco só, o /data/economia.db (banco.py, igual nos apps em Python). O resto do código continua pedindo pelo nome do arquivo de antes: o ler_json
-# e o gravar_json levam ao banco os que estão aqui. As chaves (segredos.json) e o que vem da internet e se refaz sozinho continuam em arquivos
+# Um banco só, o /data/economia.db (banco.py). O resto do código continua pedindo pelo nome do arquivo: o ler_json e o gravar_json levam ao
+# banco os que estão aqui. As chaves (segredos.json) e o que vem da internet e se refaz sozinho ficam em arquivos
 DOCS = {
     "config": {"arquivo": "config.json", "listas": {"lista": "lista", "historico": "historico", "reposicao": "reposicao", "cupons_meus": "cupons"}, "principal": True},
     "ofertas": {"arquivo": "ofertas.json", "listas": {"lista": "ofertas_da_lista", "categorias": "ofertas_categorias"}},
@@ -68,7 +68,7 @@ def _limpo(dado):
 
 
 def _ler_do_banco(doc, caminho, padrao):
-    """O que não abre: o _refazer_banco; num arquivo de antes, a cópia dele fica ao lado."""
+    """O que não abre: o _refazer_banco; num arquivo, a cópia dele fica ao lado."""
     for vez in range(2):
         try:
             return BANCO.ler(doc)

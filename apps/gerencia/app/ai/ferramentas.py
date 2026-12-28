@@ -1,8 +1,6 @@
-"""Ferramentas do GerencIA para o Claude e o Gemini, pelo CorrerIA (o MCP da casa): ler as finanças e gravar (lançar, editar, apagar, marcar como
-pago, saldos e investimentos, fixos). O CorrerIA lista as ferramentas (GET /api/integracao/ferramentas) e chama uma (POST {nome, argumentos,
-pessoa, cliente}); o server.py lê e grava os dados e aqui ficam as regras, as mesmas da tela (app.js). Só biblioteca padrão.
-
-Cada ferramenta: {nome, titulo, descricao, entrada (JSON Schema), grava, apaga}. chamar devolve (texto, mudou)."""
+"""As ferramentas do GerencIA para o CorrerIA: ler as finanças e gravar, com as mesmas regras da tela. O CorrerIA lista (GET
+/api/integracao/ferramentas) e chama uma (POST {nome, argumentos, pessoa, cliente}); quem lê e grava os dados é o servidor. Cada uma:
+{nome, titulo, descricao, entrada (JSON Schema), grava, apaga}. chamar devolve (texto, mudou)."""
 from datetime import date
 
 from ai import chat
@@ -46,7 +44,7 @@ from assistant import email_bills
 
 
 def conferir_argumentos(nome, argumentos):
-    """O que a ferramenta não tem não é jogado fora calado (a IA dizia que gravou): ela lê o erro e tenta de novo."""
+    """O que a ferramenta não tem é um erro, que a IA lê e tenta de novo: jogado fora calado, ela diria que gravou."""
     campos = (definitions.POR_NOME.get(nome) or {}).get("entrada", {}).get("properties")
     if campos is None or not isinstance(argumentos, dict):
         return
@@ -56,8 +54,8 @@ def conferir_argumentos(nome, argumentos):
 
 
 def chamar(nome, argumentos, d, hoje=None, bens=None, extras="", moedas=None, luz=""):
-    """Roda a ferramenta nos dados d (as de gravar mudam d). Devolve (texto para a IA, mudou). bens: os bens da casa do InventarIA, como a tela (o
-    bens_estado do apps.py), para o patrimônio ser o mesmo da tela."""
+    """Roda a ferramenta nos dados d (as de gravar mudam d). Devolve (texto para a IA, mudou). bens: os da casa, do InventarIA (o
+    bens_estado), para o patrimônio ser o mesmo da tela."""
     hoje = hoje or date.today()
     f = definitions.POR_NOME.get(str(nome or ""))
     if not f:

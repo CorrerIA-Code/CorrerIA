@@ -2,6 +2,7 @@
 import { render, text } from "./_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { AiPanels } from "../frontend/src/shared/ai-panels.js";
 import { doPainel } from "./_painel.mjs";
 import { aboutPage, novidadesCard, PRODUCTS } from "../frontend/src/shared/about.js";
 
@@ -31,11 +32,10 @@ describe("2.185.0 Sobre › Novidades da versão", () => {
     assert.deepEqual([classes.has("fechado"), linha["aria-expanded"]], [true, "false"]);
   });
   it("pedidas ao abrir o Sobre, uma vez; o que não veio é pedido na próxima, sem aviso nenhum", async () => {
-    const T = new Function(`return class { ${doPainel("_loadNovidades")} }`)();
-    const t = Object.assign(new T(), { desenhos: 0, requestUpdate: () => t.desenhos++ });
+    const t = Object.assign(new (AiPanels(class {}))(), { desenhos: 0, requestUpdate: () => t.desenhos++ });
     await t._loadNovidades(); // antes da conexão: nada
     let pedidos = 0, falha = true;
-    t.hass = { callWS: async (m) => ((pedidos++, assert.deepEqual(m, { type: "resolvia/novidades" })), falha ? Promise.reject(new Error("caiu")) : { versoes: [v("1.2.0", "a")] }) };
+    t.hass = { resolvia: {}, callWS: async (m) => ((pedidos++, assert.deepEqual(m, { type: "resolvia/novidades" })), falha ? Promise.reject(new Error("caiu")) : { versoes: [v("1.2.0", "a")] }) };
     await t._loadNovidades();
     assert.deepEqual([t._novidades || null, t.desenhos], [null, 0]);
     falha = false;

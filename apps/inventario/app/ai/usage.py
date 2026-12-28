@@ -42,7 +42,7 @@ def record_usage(kind: str, entity: str, chars_in: int, chars_out: int, images: 
 # a AiCall de agora em cada thread: o ia_gerar põe nela o uso de verdade (os tokens e o custo) do CorrerIA
 _IA_AGORA = threading.local()
 
-# O nome de cada uso, o mesmo do Uso da IA daqui (USAGE_KIND no ai-usage.js). O pedido ao CorrerIA vai com ele, e o Uso da IA de lá diz o que gerou o
+# O nome de cada uso, o mesmo do Uso da IA daqui (USAGE_KIND na tela). O pedido ao CorrerIA vai com ele, e o Uso da IA de lá diz o que gerou o
 # custo
 NOME_DO_USO = {"foto": "Digitalizar com IA", "identificar": "Identificar item pela foto", "catalogo": "Catalogar itens",
                "busca": "Buscar foto na internet", "parecer": "Avaliar item com IA", "mercado": "Preço de mercado do item",

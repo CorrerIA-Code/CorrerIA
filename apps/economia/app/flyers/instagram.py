@@ -14,10 +14,9 @@ from services import options, shopping_list
 import settings
 import state
 
-# ---------- Instagram: encartes que as lojas postam (API oficial, Business Discovery) ----------
-# Com uma conta profissional do Instagram ligada a uma página do Facebook e uma chave da Meta, o add-on lê os posts
-# públicos das contas comerciais das lojas. Post de oferta (pela legenda) dos últimos dias é lido uma vez pela IA de
-# fotos e guardado até vencer, como o folheto. Raspar o Instagram sem a API não é permitido.
+# Os encartes que as lojas postam no Instagram, pela API oficial (Business Discovery): com uma conta profissional ligada a uma página do
+# Facebook e uma chave da Meta, o app lê os posts públicos das contas comerciais. Post de oferta (pela legenda) dos últimos dias é lido uma
+# vez pela IA de fotos e guardado até vencer. Raspar o Instagram sem a API não é permitido.
 GRAPH = os.environ.get("OFERTAS_GRAPH", "https://graph.facebook.com/v26.0")
 INSTAGRAM = os.path.join(settings.DATA, "instagram.json")
 INSTA_DIAS = 8

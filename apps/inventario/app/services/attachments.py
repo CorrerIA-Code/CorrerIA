@@ -11,16 +11,16 @@ from data import clean, files as files_mod, restore, store
 from helpers import dates, text
 from services import enabled, news
 import settings
+import contextlib
 
 # ---------------------------------------------------------------------------
 # HTTP
 
 
-# ---- Anexos: a nota fiscal, a garantia e o manual de um
-# item da casa ou de um bem; a escritura, o IPVA, o seguro e o CRLV de um bem; o recibo de um vendido. Até 6 por item, de
-# até 15 MB cada, PDF ou foto (JPG, PNG, WebP), conferidos pelos primeiros bytes. O arquivo fica em /data/anexos com um
-# nome sorteado (600); o item guarda {file, nome, tipo, tam, em} (e nb: quando foi mandado ao Gemini Notebook). Com a opção
-# Anexos (Opções), desligada de início. O app não lê o número de série do arquivo nem o guarda (o AGENTS.md).
+# Os anexos: a nota fiscal, a garantia e o manual de um item da casa ou de um bem; a escritura, o IPVA, o seguro e o CRLV de um bem; o
+# recibo de um vendido. Até 6 por item, de até 15 MB cada, PDF ou foto (JPG, PNG, WebP), conferidos pelos primeiros bytes. O arquivo fica em
+# /data/anexos com um nome sorteado (600); o item guarda {file, nome, tipo, tam, em} (e nb: quando foi mandado ao Gemini Notebook). Só com a
+# opção Anexos, desligada de início. O app não lê nem guarda o número de série que estiver no arquivo.
 
 
 def anexos_enabled() -> bool:
@@ -36,10 +36,8 @@ def anexos_soltos(it, files=None) -> None:
         return
     uso = store.STORE.anexos_em_uso()
     for f in nomes - uso:
-        try:
+        with contextlib.suppress(OSError):
             os.utime(os.path.join(settings.ANEXOS_DIR, f))
-        except OSError:
-            pass
 
 
 def anexos_varrer(agora=None) -> int:
@@ -66,7 +64,7 @@ def anexos_varrer(agora=None) -> int:
     return n
 
 
-# a cópia menor de uma nota anexada em imagem, a que entra no Relatório para o seguro (seguro.py). Quem faz é a tela (o segMenor do report.js),
+# a cópia menor de uma nota anexada em imagem, a que entra no Relatório para o seguro (seguro.py). Quem faz é a tela (o segMenor da tela),
 # antes de baixar o PDF: o servidor não mexe em imagem. Fica no tmp, fora do backup, porque dá para refazer
 NOTA_MENOR = re.compile(r"nota-([a-f0-9]{24})\.jpg")
 NOTA_MENOR_MAX, NOTA_MENOR_LADO = 1536 * 1024, 4000
@@ -93,11 +91,9 @@ FOTO_NO_JSON = re.compile('"(' + settings.SAFE_FILE.pattern + ')"')
 
 
 def fotos_varrer(agora=None) -> int:
-    """As fotos que ninguém usa saem depois de ANEXO_SOLTO_DIAS, como os anexos (os
-    backups do Home Assistant cresciam com elas). Em uso: a que aparece em qualquer .json da pasta de dados e do history (os
-    itens, os cômodos, os vendidos, as versões anteriores, a cópia de um arquivo estragado) ou no banco. Os dias contam de quando ela foi
-    vista solta (o fotos-soltas.json): a data do arquivo é a da foto. A de quem está nos Apagados conta de quando
-    ele saiu, e fica até ele fazer 30 dias. Devolve quantas saíram."""
+    """As fotos que ninguém usa saem depois de ANEXO_SOLTO_DIAS, como os anexos, para os backups não crescerem com elas. Em uso: a que
+    aparece em qualquer .json da pasta de dados e do history ou no banco. Os dias contam de quando ela foi vista solta (o
+    fotos-soltas.json): a data do arquivo é a da foto. A de quem está nos Apagados fica até ele fazer 30 dias. Devolve quantas saíram."""
     if store.STORE.ruim:
         return 0
     agora = agora or time.time()
@@ -191,10 +187,8 @@ def anexo_guardar(iid: str, dado: bytes, nome: str) -> dict:
     try:
         return store.STORE.add_anexo(iid, meta)
     except BaseException:
-        try:
+        with contextlib.suppress(OSError):
             os.unlink(p)
-        except OSError:
-            pass
         raise
 
 
@@ -215,10 +209,8 @@ def anexo_apagar(iid: str, file: str) -> dict:
         it = store.STORE.del_anexo(iid, file)
         usado = file in store.STORE.anexos_em_uso()
     if not usado:  # o Apagar do anexo pede a confirmação antes: o arquivo sai na hora
-        try:
+        with contextlib.suppress(OSError):
             os.unlink(os.path.join(settings.ANEXOS_DIR, file))
-        except OSError:
-            pass
         files_mod.apagar_arquivo(nota_menor(file))
     return it
 
@@ -235,8 +227,8 @@ MOCK_ANEXO = {"comprado_em": "2026-03-14", "valor": "1.899,90", "loja": "Loja Ex
 def anexo_prompt(it: dict, room: dict | None) -> str:
     bem = bool(room and room.get("kind") == "bens")
     return "\n".join([
-        f"Leia o arquivo anexado ao {'bem' if bem else 'item'} «{it.get('name', '')}» do inventário da casa (uma nota fiscal, "
-        "um cupom, um certificado de garantia, um manual, um recibo ou um documento do bem).",
+        (f"Leia o arquivo anexado ao {'bem' if bem else 'item'} «{it.get('name', '')}» do inventário da casa (uma nota fiscal, "
+        "um cupom, um certificado de garantia, um manual, um recibo ou um documento do bem)."),
         "Devolva só um JSON, com o que estiver escrito no arquivo:",
         '{"comprado_em": "AAAA-MM-DD", "valor": 0, "loja": "", "garantia_ate": "AAAA-MM-DD"}',
         "- comprado_em: a data da compra (a da emissão da nota).",
@@ -244,8 +236,8 @@ def anexo_prompt(it: dict, room: dict | None) -> str:
         "- loja: só o nome da loja, sem CNPJ, endereço ou telefone.",
         "- garantia_ate: o último dia da garantia, se o arquivo disser (a data, ou a da compra mais o prazo, como 12 meses).",
         "O que não estiver no arquivo fica vazio (ou 0): não invente.",
-        "Nunca extraia nem devolva número de série, IMEI, telefone, CPF, CNPJ, número de cartão ou de conta, nem a linha "
-        "digitável de um boleto. Só as quatro chaves acima.",
+        ("Nunca extraia nem devolva número de série, IMEI, telefone, CPF, CNPJ, número de cartão ou de conta, nem a linha "
+        "digitável de um boleto. Só as quatro chaves acima."),
     ])
 
 

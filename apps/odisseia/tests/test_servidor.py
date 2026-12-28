@@ -11,7 +11,7 @@ import unittest
 import zipfile
 from pathlib import Path
 from datetime import date
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio
 from tests.apoio import S, pedir
@@ -92,7 +92,7 @@ class TestServidor(unittest.TestCase):
         self.chave()
         antes = len(apoio.TMDB.pedidos)  # os testes da tela, antes deste na mesma rodada, já pediram a mesma capa
         st, img = self.get("/api/img/w185/estrelas.jpg")
-        st2, img2 = self.get("/api/img/w185/estrelas.jpg")
+        st2, _img2 = self.get("/api/img/w185/estrelas.jpg")
         self.assertEqual((st, st2), (200, 200))
         self.assertTrue(img.startswith(b"\xff\xd8\xff"))
         self.assertEqual(len([p for p in apoio.TMDB.pedidos[antes:] if p[0] == "/t/p/w185/estrelas.jpg"]), 1, "a segunda vem da memória")
@@ -137,7 +137,7 @@ class TestServidor(unittest.TestCase):
         st, r = self.post("/api/dados/restaurar", {"origem": "versao", "nome": v["nome"]})
         self.assertEqual(st, 200)
         self.assertEqual(sorted(x["nome"] for x in self.get("/api/estado")[1]["titulos"]), ["A Grande Viagem", "Casa no Morro"])
-        st, r = self.post("/api/dados/restaurar", {"origem": "backup", "nome": self.get("/api/dados")[1]["backups"][0]["nome"]})
+        self.post("/api/dados/restaurar", {"origem": "backup", "nome": self.get("/api/dados")[1]["backups"][0]["nome"]})
         self.assertEqual([x["nome"] for x in self.get("/api/estado")[1]["titulos"]], ["A Grande Viagem"])
         self.assertTrue(os.path.exists(S.caminho_capa(t["capa"])))
         st, r = self.post("/api/dados/importar", {"arquivo": base64.b64encode(json.dumps(S.ler()).encode()).decode()})
@@ -198,7 +198,7 @@ class TestServidor(unittest.TestCase):
             self.assertEqual(len(S.versoes()), min(n + 1, 3), "depois de 10 minutos, outra")
 
     def test_ajustes(self):
-        st, r = self.post("/api/ajustes", {"cor": "azul"})
+        _st, r = self.post("/api/ajustes", {"cor": "azul"})
         self.assertEqual((r["ajustes"]["cor"], r["ajustes"]["cor_dia"]), ("azul", False))
         self.assertEqual(self.post("/api/ajustes", {"cor": "Azul!"})[0], 400)
         self.assertEqual(self.post("/api/ajustes", {"quem": "sim"})[0], 400)
@@ -213,7 +213,7 @@ class TestServidor(unittest.TestCase):
         self.assertEqual(self.get("/api/nada")[0], 404)
         self.assertEqual(self.post("/api/nada")[0], 404)
         self.assertEqual(self.post("/api/titulo", [1])[0], 400)
-        st, css = self.get("/styles.css")
+        st, _css = self.get("/styles.css")
         self.assertEqual(st, 200)
         self.assertEqual(pedir(self.base, "HEAD", "/")[0], 200)
         import gzip as _gzip, http.client, urllib.parse
@@ -465,7 +465,7 @@ class TestNovidades020(unittest.TestCase):
         return pedir(self.base, "POST", rota, corpo)
 
     def test_serie_inteira_como_vista(self):
-        st, r = self.post("/api/titulo", {"acao": "adicionar", "tipo": "serie", "tmdb": 202, "situacao": "visto"})
+        _st, r = self.post("/api/titulo", {"acao": "adicionar", "tipo": "serie", "tmdb": 202, "situacao": "visto"})
         t = r["titulo"]
         self.assertEqual((t["situacao"], t["temp"], t["ep"], t["visto_em"]), ("visto", 2, 2, "2026-11-24"))
 
@@ -496,7 +496,7 @@ class TestNovidades020(unittest.TestCase):
         self.assertEqual((r["novos"], r["ja"]), (1, 2), "Quero ver não mexe no que já estava")
         self.assertEqual(S.ler()["titulos"][0]["nome"], "A Grande Viagem 3")
         rev = S.ler()["rev"]
-        st, r = self.post("/api/titulo", {"acao": "adicionar_colecao", "colecao": 301, "situacao": "quero"})
+        _st, r = self.post("/api/titulo", {"acao": "adicionar_colecao", "colecao": 301, "situacao": "quero"})
         self.assertEqual((r["novos"], S.ler()["rev"]), (0, rev), "nada a mudar, nada gravado")
         for corpo in ({"acao": "adicionar_colecao", "colecao": "x"}, {"acao": "adicionar_colecao", "colecao": 301, "situacao": "abandonado"}):
             self.assertEqual(self.post("/api/titulo", corpo)[0], 400)
@@ -782,7 +782,7 @@ class TestNovidades040(unittest.TestCase):
         self.assertEqual(c["cor"], "azul")
         st, r = self.post("/api/categorias", {"acao": "editar", "id": c["id"], "cor": "verde"})
         self.assertEqual((r["categorias"]["jogo"][1]["nome"], r["categorias"]["jogo"][1]["cor"]), ("Difíceis", "verde"), "editar só a cor")
-        st, r = self.post("/api/categorias", {"acao": "editar", "id": c["id"], "nome": "Muito difíceis"})
+        _st, r = self.post("/api/categorias", {"acao": "editar", "id": c["id"], "nome": "Muito difíceis"})
         self.assertEqual(r["categorias"]["jogo"][1]["nome"], "Muito difíceis")
         self.assertEqual(self.post("/api/categorias", {"acao": "editar", "id": c["id"], "cor": "pink"})[1]["erro"], "Cor desconhecida.")
         self.assertEqual(self.post("/api/categorias", {"acao": "editar", "id": c["id"], "nome": ""})[0], 400)

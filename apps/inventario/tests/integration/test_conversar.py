@@ -127,7 +127,7 @@ class ComHomeAssistant(unittest.TestCase):
 
     def test_resposta_vem_em_json(self):
         self.ha.ai_reply = lambda kind, payload: "Linha 1\n- item"
-        st, h, raw = self.app.request("POST", "api/chat", {"messages": conversa("oi")})
+        _st, h, raw = self.app.request("POST", "api/chat", {"messages": conversa("oi")})
         self.assertIn("application/json", h["Content-Type"])
         self.assertEqual(raw["reply"], "Linha 1\n- item")
         json.dumps(raw)

@@ -925,7 +925,7 @@ class Graficos(unittest.TestCase):
         """O Relatório no celular com os itens (o ano, a categoria e o episódio), o filtro fechado, os Gráficos no computador
         com um tipo só, o período lembrado, nada no período e a resposta que falha."""
         self.casa()
-        st, r = pedir(self.base, "POST", "/api/categorias", {"acao": "nova", "tipo": "serie", "nome": "Para ver a dois", "cor": "rosa"})
+        _st, r = pedir(self.base, "POST", "/api/categorias", {"acao": "nova", "tipo": "serie", "nome": "Para ver a dois", "cor": "rosa"})
         d = S.ler()
         for t in d["titulos"]:
             if t["tipo"] == "serie":

@@ -3,7 +3,7 @@ IGDB são de mentira e a casa é inventada (Ana e Beto). Com ODISSEIA_FOTOS, as 
 import os
 import unittest
 
-from tests import apoio, test_sagas as D, test_tela as T, test_tela_ingresso as I, test_tela_mais as M
+from tests import test_sagas as D, test_tela as T, test_tela_ingresso as I, test_tela_mais as M
 from tests.apoio import S
 
 

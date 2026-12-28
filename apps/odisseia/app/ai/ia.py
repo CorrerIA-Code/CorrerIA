@@ -1,10 +1,9 @@
-"""A IA da Conversa do OdisseIA (o modelo é a do CorrerIA): a IA do Home Assistant (ai_task.generate_data) com as ferramentas daqui, as mesmas do
-CorrerIA (ferramentas.py). Ela lê (as ferramentas de leitura rodam na hora e o resultado volta para ela) e propõe as mudanças (as de gravar): a
-tela mostra o que vai ser feito e só faz depois do Sim. Uma foto (Escolher fotos) vai junto para a IA ver: um pôster, um print de um streaming, a
-capa de um jogo, uma lista escrita.
+"""A IA da Conversa: a do Home Assistant (ai_task.generate_data) com as ferramentas daqui, as mesmas do CorrerIA. As de leitura rodam na
+hora, e o resultado volta para ela; as mudanças são propostas: a tela mostra o que vai ser feito e só faz depois do Sim. Uma foto vai
+junto para a IA ver: um pôster, a capa de um jogo, uma lista escrita.
 
-O pedido vai em texto (as ferramentas, a conversa e os resultados) e ela devolve JSON: {"chamar": [{"ferramenta", "argumentos", "resumo"}],
-"resposta": ""}. Até RODADAS idas e voltas por mensagem."""
+O pedido vai em texto, e ela devolve JSON: {"chamar": [{"ferramenta", "argumentos", "resumo"}], "resposta": ""}, em até RODADAS idas e
+voltas por mensagem."""
 import json
 import re
 from datetime import datetime

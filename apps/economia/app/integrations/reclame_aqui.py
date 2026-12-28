@@ -11,10 +11,9 @@ from integrations import serpapi
 import settings
 from stores import names
 
-# ---------- Reclame Aqui: a nota de uma loja da internet, pelo SerpApi ----------
-# Só quando a pessoa toca na loja no Comparar preço (ou o CorrerIA pergunta): cada consulta conta no limite do plano. Fica guardada
-# por 30 dias em /data/reclame_aqui.json, também a que não achou. A empresa é casada pelo endereço do site antes do nome; sem
-# certeza, nenhuma: a nota de outra loja engana mais do que ajuda.
+# O Reclame Aqui: a nota de uma loja da internet, pelo SerpApi. Só quando a pessoa toca na loja no Comparar preço (ou o CorrerIA pergunta),
+# porque cada consulta conta no limite do plano. Fica guardada por 30 dias, também a que não achou. A empresa é casada pelo endereço do site
+# antes do nome; sem certeza, nenhuma: a nota de outra loja engana mais do que ajuda.
 RECLAME_AQUI = os.path.join(settings.DATA, "reclame_aqui.json")
 RECLAME_TTL = 30 * 86400
 RECLAME_MAX = 200

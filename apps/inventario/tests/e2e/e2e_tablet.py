@@ -8,7 +8,7 @@ SIZES.setdefault("tablet-deitado", (1100, 820, True))  # só neste teste; o e2e_
 PAGES = ["#/", "#/buscar", "#/comodos", "#/c/sala", "#/relatorio", "#/mais", "#/graficos", "#/pesquisas", "#/categorias", "#/config", "#/config/dados", "#/config/aparencia", "#/config/opcoes", "#/sobre"]
 # (nome, endereço, como abrir, o que aparece, tipo da janela)
 DIALOGS = [
-    ("item-novo", "#/c/escritorio", lambda pg: adicionar(pg), "#f-name", "modal"),
+    ("item-novo", "#/c/escritorio", adicionar, "#f-name", "modal"),
     ("ficha", "#/i/sal-001", None, "dialog.sheet h1", "sheet"),
     ("catalogar", "#/c/quarto", lambda pg: adicionar(pg, "catalog"), '[data-ct="upload"]', "wide"),
     ("falar", "#/", ".mic-top", ".voice", "falar"),  # O Falar até 440 px, no meio

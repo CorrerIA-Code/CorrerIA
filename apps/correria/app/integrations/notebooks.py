@@ -68,9 +68,9 @@ def apps_do_notebook():
 
 
 def resumo_do_mes(hoje, abre="O resumo que o CorrerIA manda ao Gemini Notebook todo dia 1"):
-    """O Resumo do mês passado para o Gemini Notebook, em Markdown: de cada app ligado, o indicadores (ou o resumo,
-    ou o agora), só com as ferramentas do que está ligado nele; e o do CorrerIA (as rondas, o Uso da IA e os apps, com os que
-    não responderam: antes, o app só sumia do resumo). abre: a primeira frase, para o documento do Google."""
+    """O Resumo do mês passado para o Gemini Notebook, em Markdown: de cada app ligado, o indicadores (ou o resumo, ou o agora), só com as
+    ferramentas do que está ligado nele; e o do CorrerIA (as rondas, o Uso da IA e os apps, com os que não responderam). abre: a primeira
+    frase, para o documento do Google."""
     a, m = notebook.mes_passado(hoje)
     mes = f"{a}-{m:02d}"
     partes = [f"# {notebook.titulo_do_mes(a, m)}", "", f"{abre} (feito em {hoje:%d/%m/%Y})."]
@@ -97,7 +97,7 @@ def resumo_do_mes(hoje, abre="O resumo que o CorrerIA manda ao Gemini Notebook t
             continue
         if num:
             corpo = indicadores.em_texto(num, mes, hoje)
-        else:  # o app de antes, sem o indicadores: o resumo ou o agora dele, como vier
+        else:  # sem o indicadores: o resumo ou o agora do app, como vier
             corpo = notebook.json_para_md(v) if isinstance(v, (dict, list)) else str(txt or "").strip()[:20000]
             corpo = corpo and f"### No dia {hoje:%d/%m/%Y}\n\n{corpo}"
         if corpo:

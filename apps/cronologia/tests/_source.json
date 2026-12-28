@@ -1,6 +1,7 @@
 {
- "cronologia-app.js": [
+ "frontend/src/core/cronologia-app.js": [
   "frontend/src/core/cronologia-app.js",
+  "frontend/src/core/labels.js",
   "frontend/src/components/folds.js",
   "frontend/src/components/mosaic.js",
   "frontend/src/core/barcode.js",
@@ -22,9 +23,20 @@
   "frontend/src/screens/settings/calendars.js",
   "frontend/src/screens/settings/settings.js",
   "frontend/src/screens/settings/settings-ai.js",
-  "frontend/src/core/keys.js"
+  "frontend/src/core/keys.js",
+  "frontend/src/styles/index.js",
+  "frontend/src/shared/shell.js",
+  "frontend/src/shared/navigation.js",
+  "frontend/src/shared/camera.js",
+  "frontend/src/shared/speak.js",
+  "frontend/src/shared/ai-panels.js",
+  "frontend/src/shared/conversation.js",
+  "frontend/src/shared/data-panel.js",
+  "frontend/src/shared/now-order.js",
+  "frontend/src/shared/deep-links.js",
+  "frontend/src/shared/memory-history.js"
  ],
- "painel.js": [
+ "frontend/src/screens/now/painel.js": [
   "frontend/src/screens/now/painel.js",
   "frontend/src/screens/now/panel-rules.js",
   "frontend/src/screens/now/panel-cards.js",
@@ -35,7 +47,7 @@
   "frontend/src/styles/panel-lines.js",
   "frontend/src/styles/panel-wide.js"
  ],
- "models.js": [
+ "frontend/src/screens/routines/models.js": [
   "frontend/src/screens/routines/models.js",
   "frontend/src/screens/routines/labels.js",
   "frontend/src/screens/routines/marks.js",
@@ -46,7 +58,7 @@
   "frontend/src/screens/family/people.js",
   "frontend/src/screens/settings/integrations.js"
  ],
- "rewards.js": [
+ "frontend/src/screens/score/rewards.js": [
   "frontend/src/screens/score/rewards.js",
   "frontend/src/screens/score/who-did.js",
   "frontend/src/screens/score/demerits.js",
@@ -54,19 +66,26 @@
   "frontend/src/screens/score/score-settings.js",
   "frontend/src/screens/score/terms.js"
  ],
- "graficos-relatorio.js": [
+ "frontend/src/screens/reports/graficos-relatorio.js": [
   "frontend/src/screens/reports/graficos-relatorio.js",
   "frontend/src/screens/reports/charts.js",
   "frontend/src/screens/reports/card-order.js",
   "frontend/src/styles/charts.js"
  ],
- "styles.js": [
+ "frontend/src/styles/styles.js": [
+  "frontend/src/shared/styles/base.js",
+  "frontend/src/shared/styles/shell.js",
+  "frontend/src/shared/styles/cards.js",
+  "frontend/src/shared/styles/sheets.js",
+  "frontend/src/shared/styles/camera-voice.js",
+  "frontend/src/shared/styles/tasks-calendar.js",
+  "frontend/src/shared/styles/calendar-notes.js",
   "frontend/src/styles/theme.js",
   "frontend/src/styles/windows.js",
   "frontend/src/styles/settings.js",
   "frontend/src/styles/wide-screens.js"
  ],
- "cal-styles.js": [
+ "frontend/src/styles/cal-styles.js": [
   "frontend/src/styles/now-events.js",
   "frontend/src/styles/tickets.js",
   "frontend/src/styles/calendar-page.js",
@@ -83,8 +102,9 @@
   "frontend/src/styles/score-settings.js",
   "frontend/src/styles/details.js"
  ],
- "server.js": [
+ "rootfs/app/server.js": [
   "rootfs/app/server.js",
+  "rootfs/app/receive.js",
   "rootfs/app/services/calendars.js",
   "rootfs/app/services/swap-data.js",
   "rootfs/app/services/copies.js",
@@ -105,10 +125,50 @@
   "rootfs/app/routes/report.js",
   "rootfs/app/routes/tools.js",
   "rootfs/app/routes/http.js",
-  "rootfs/app/services/context.js"
- ],
- "context.js": [
   "rootfs/app/services/context.js",
-  "rootfs/app/services/wiring.js"
+  "rootfs/app/services/wiring.js",
+  "rootfs/app/shared/http.js",
+  "rootfs/app/shared/session.js"
+ ],
+ "frontend/src/screens/chat-panel.js": [
+  "frontend/src/screens/chat-panel.js",
+  "frontend/src/shared/conversation.js"
+ ],
+ "frontend/src/api/api.js": [
+  "frontend/src/api/api.js",
+  "frontend/src/shared/connection.js"
+ ],
+ "frontend/src/helpers/util.js": [
+  "frontend/src/helpers/util.js",
+  "frontend/src/shared/basics.js",
+  "frontend/src/shared/phrases.js"
+ ],
+ "frontend/src/helpers/icons.js": [
+  "frontend/src/helpers/icons.js",
+  "frontend/src/shared/icons.js"
+ ],
+ "frontend/src/core/fonts.js": [
+  "frontend/src/core/fonts.js",
+  "frontend/src/shared/fonts.js"
+ ],
+ "frontend/src/screens/settings/datapanel.js": [
+  "frontend/src/screens/settings/datapanel.js",
+  "frontend/src/shared/data-panel.js"
+ ],
+ "rootfs/app/ai/ai.js": [
+  "rootfs/app/ai/ai.js",
+  "rootfs/app/shared/ai-base.js"
+ ],
+ "rootfs/app/data/data.js": [
+  "rootfs/app/data/data.js",
+  "rootfs/app/shared/backup-files.js"
+ ],
+ "rootfs/app/data/store.js": [
+  "rootfs/app/data/store.js",
+  "rootfs/app/shared/store-base.js"
+ ],
+ "frontend/src/core/routes.js": [
+  "frontend/src/core/routes.js",
+  "frontend/src/shared/deep-links.js"
  ]
 }

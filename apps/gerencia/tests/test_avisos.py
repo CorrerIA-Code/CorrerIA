@@ -6,9 +6,9 @@ import json
 import os
 import unittest
 from datetime import date, datetime
-from unittest import mock
+import unittest.mock as mock
 
-from tests.base import ServidorFalso, importar_servidor, INDICES
+from tests.base import importar_servidor, INDICES
 S = importar_servidor()
 from shared import arquivos  # noqa: E402
 from integrations import avisos as A  # noqa: E402  (o importar_servidor põe app no caminho)

@@ -3,7 +3,7 @@
 import os
 import threading
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio, test_tela as T, test_tela_ingresso as I, test_tela_mais as M
 from tests.apoio import S

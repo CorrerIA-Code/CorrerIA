@@ -18,9 +18,8 @@ from services import releases
 import settings
 from shared import arquivos
 
-# ---------------------------------------------------------------- as Novidades dos jogos. As regras no novidades_jogos.py; aqui, o arquivo
-# (/data/novidades.json, 600, gravado de uma vez), a IA (a de pesquisar na internet, contada no Uso da IA), a conferência de todos (numa thread, com
-# o limite por vez), a sozinha (Conferir a cada) e o aviso no celular (avisos.py).
+# As Novidades dos jogos (as regras no novidades_jogos.py): o arquivo (/data/novidades.json, 600), a IA de pesquisar na internet, a
+# conferência de todos (numa thread, com o limite por vez), a sozinha (Conferir a cada) e o aviso no celular (avisos.py).
 
 NOV_ARQ = os.path.join(settings.DATA_DIR, "novidades.json")
 NOV_TRAVA = threading.Lock()

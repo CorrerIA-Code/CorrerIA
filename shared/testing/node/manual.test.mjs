@@ -2,14 +2,14 @@
 // de como usar, a busca pelas palavras, os caminhos da tela e o que vai no pedido à IA.
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const APP = path.basename(path.resolve(RAIZ));
-const { Manual, como, separar, raiz, dobrar } = await import("../rootfs/app/lib/manual.js");
+path.basename(path.resolve(RAIZ));
+const { Manual, como, separar, raiz, dobrar } = await import("../rootfs/app/shared/manual.js");
 
 const DOC = `# O app
 

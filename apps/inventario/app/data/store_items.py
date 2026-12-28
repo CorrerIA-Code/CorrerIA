@@ -48,7 +48,7 @@ class Itens:
             if self.home_rooms(body.get("usedIn")):  # Onde se usa (Consumíveis por cômodo); Um ou vários, numa lista
                 it["usedIn"] = self.home_rooms(body["usedIn"])
             val, lote = dates.validade_de(body) if restore else clean.clean_validade(body.get("validade")), clean.clean_lote(body.get("lote"))
-            it.update({k: v for k, v in (("validade", val), ("lote", lote), ("valAt", ts if val or lote else "")) if v})  # IN-R46
+            it.update({k: v for k, v in (("validade", val), ("lote", lote), ("valAt", ts if val or lote else "")) if v})
             if not restore:
                 it["qty"], it["value"] = "1", 0
         elif clean.clean_warranty(body.get("warranty")):  # A Garantia até (os itens da casa e os bens)
@@ -61,14 +61,14 @@ class Itens:
                     it[k] = clean.marca_modelo(body[k], campo)
             if restore and clean.clean_manual(body.get("manual")):
                 it["manual"] = clean.clean_manual(body["manual"])
-            if aparelhos.clean_pilha(body.get("pilha")):  # IN-N02
+            if aparelhos.clean_pilha(body.get("pilha")):
                 it["pilha"] = aparelhos.clean_pilha(body["pilha"])
             ha = self._livres(body.get("ha"), None, calado=restore)
             if ha:  # os aparelhos do Home Assistant (no Desfazer, os que ninguém ligou nesse meio tempo)
                 it["ha"] = ha
-            if self._medidor(body.get("medidor"), None, calado=restore):  # IN-S02
+            if self._medidor(body.get("medidor"), None, calado=restore):
                 it["medidor"] = self._medidor(body["medidor"], None, calado=restore)
-            if pecas.clean(body.get("pecas")):  # IN-V02
+            if pecas.clean(body.get("pecas")):
                 it["pecas"] = pecas.clean(body["pecas"])
         if room.get("kind") != "consumiveis" and clean.clean_sale(body.get("sale")):  # À venda (um consumível não)
             it["sale"] = clean.clean_sale(body["sale"], body["sale"] if restore else None)
@@ -353,9 +353,9 @@ class Itens:
 
     @staticmethod
     def _embalagem(it, body, new):
-        """a validade e o lote são da embalagem. O comprado de novo (_comprado) tira os da antiga; os gravados
-         do dia da compra em diante ficam (hoje ou, numa Nota fiscal, o _compra): a pessoa leu o código da nova e só depois tocou no
-         Comprei hoje. A validade que já passou é sempre da antiga. valAt: quando a validade ou o lote mudou."""
+        """A validade e o lote são da embalagem. O comprado de novo (_comprado) tira os da antiga; os gravados do dia da compra em diante
+        ficam: a pessoa leu o código da nova e só depois tocou no Comprei hoje. A validade que já passou é sempre da antiga. valAt:
+        quando a validade ou o lote mudou."""
         hoje = dates.now_iso()[:10]
         if body.get("_comprado") is True and (str(it.get("valAt") or "")[:10] < min(clean.anexo_dia(body.get("_compra")) or hoje, hoje) or "" < dates.validade_de(it) < hoje):
             new.update(validade="", lote="")
@@ -367,11 +367,10 @@ class Itens:
                 new.pop(k, None)
 
     def update_items(self, changes, user) -> list[dict]:
-        """Vários itens de uma vez (Buscar › Selecionar: o cômodo, a categoria ou a zona, e o Desfazer): [{id, room?, seq?, zone?, cat?, usedIn? (só
-        num consumível), sale?, warranty? (a Garantia até de vários bens; "" tira), durMais?, dur?, durAt?, validade?, lote?, valAt? (os seis, só
-        num consumível: o _dur_lote), archived? (o Arquivar do Selecionar dos Consumíveis; false volta a usar; O dia de antes, com o replacedBy?,
-        no Desfazer do Substituir)}], cada um com o que muda. Tudo ou nada, gravado uma vez. Em outro cômodo, o item ganha o próximo número de lá
-        (ou o seq pedido, no Desfazer, se estiver livre), como no Mover."""
+        """Vários itens de uma vez (o Selecionar e o Desfazer dele), cada um com o que muda: [{id, room?, seq?, zone?, cat?, sale?,
+        warranty? ("" tira) e, só num consumível, usedIn?, durMais?, dur?, durAt?, validade?, lote?, valAt? (o _dur_lote), archived?
+        (false volta a usar; o dia de antes, com o replacedBy?, no Desfazer do Substituir)}]. Tudo ou nada, gravado uma vez. Em outro
+        cômodo, o item ganha o próximo número de lá (ou o seq pedido, no Desfazer, se estiver livre), como no Mover."""
         if not isinstance(changes, list) or not changes:
             raise settings.ApiError(400, "Escolha os itens.")
         if len(changes) > 2000:
@@ -431,7 +430,7 @@ class Itens:
                     if new["durAt"]:
                         it["durAt"] = new["durAt"]
                     else:
-                        it.pop("durAt", None)  # o Desfazer de um consumível de antes: o Dura até volta a contar do cadastro
+                        it.pop("durAt", None)  # o Desfazer de um consumível que não tinha o durAt: o Dura até volta a contar do cadastro
                 if "usedIn" in new:
                     if new["usedIn"]:
                         it["usedIn"] = new["usedIn"]
@@ -490,10 +489,10 @@ class Itens:
         return dia[:40] if isinstance(dia, str) and re.match(r"\d{4}-\d{2}-\d{2}", dia) else dates.now_iso()
 
     def _dur_lote(self, it, ch, new):
-        """A duração de um consumível no update_items. `durMais` soma ou tira dias da duração de cada um, de 1 a 3650, e o Dura até anda junto (o
-        durAt fica); sem duração, fica como está. `dur` grava a duração e, com `durAt` (o Desfazer), o dia de onde ela conta ("" volta ao do
-        cadastro); sem `durAt`, a duração que mudou conta de hoje, como no update_item. `validade`, `lote` e `valAt`, os da embalagem de antes,
-        também no Desfazer do Comprei hoje."""
+        """A duração de um consumível no update_items. `durMais` soma ou tira dias (de 1 a 3650), e o Dura até anda junto (o durAt fica);
+        sem duração, fica como está. `dur` grava a duração e, com `durAt` (o Desfazer), o dia de onde ela conta ("" volta ao do
+        cadastro); sem `durAt`, a que mudou conta de hoje. `validade`, `lote` e `valAt`: os da embalagem anterior, no Desfazer do Comprei
+        hoje."""
         if "validade" in ch or "lote" in ch:
             new.update(validade=clean.clean_validade(ch.get("validade")), lote=clean.clean_lote(ch.get("lote")))
             new["valAt"] = (clean.text(ch.get("valAt"), 40, "valAt") or dates.now_iso()) if new["validade"] or new["lote"] else ""

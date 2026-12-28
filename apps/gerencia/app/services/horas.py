@@ -1,9 +1,9 @@
-"""Salário por hora.
+"""Salário por hora: as horas lançadas (d["horas"]: {id, data, horas, obs}) de um mês viram o salário do mês seguinte.
 
-As horas lançadas (d["horas"]: {id, data, horas, obs}) de um mês viram o salário do mês seguinte. No mês de agora, a previsão é a média por dia útil
-já passado vezes os dias úteis do mês (sábado, domingo e, desde a 1.165.0, os feriados nacionais fora: calc.dia_util); sem horas ainda, a estimativa
-do mês. O salário do mês seguinte fica com a previsão e o deste mês, com as horas do mês passado, enquanto não forem recebidos; o valor padrão do
-fixo fica com a estimativa (os meses mais à frente). A mesma conta do app.js (estadoHoras, aplicarHoras): os dois escrevem a mesma coisa."""
+No mês de agora, a previsão é a média por dia útil já passado vezes os dias úteis do mês (sem sábado, domingo e feriado nacional); sem
+horas ainda, a estimativa do mês. O salário do mês seguinte fica com a previsão, e o deste mês, com as horas do mês passado, enquanto não
+forem recebidos; o valor padrão do fixo fica com a estimativa. A mesma conta da tela (estadoHoras, aplicarHoras): as duas escrevem a
+mesma coisa."""
 
 import calendar
 import copy
@@ -52,7 +52,7 @@ def horas_de(v):
 
 
 def fmt_h(h):
-    """«7,5», «172» (uma casa, sem o «,0»): o mesmo do fmtH do salary-hours.js."""
+    """«7,5», «172» (uma casa, sem o «,0»): o mesmo do fmtH da tela."""
     x = calc._r2(h)
     x = int(x * 10 + 0.5) / 10 if x >= 0 else -int(-x * 10 + 0.5) / 10
     t = f"{x:.1f}".replace(".", ",")
@@ -60,12 +60,12 @@ def fmt_h(h):
 
 
 def fmt_lance(h):
-    """«9,25», «7,5», «8»: as horas de uma linha como foram lançadas; o mesmo do horasTxt do salary-hours.js (os totais: fmt_h)."""
+    """«9,25», «7,5», «8»: as horas de uma linha como foram lançadas; o mesmo do horasTxt da tela (os totais: fmt_h)."""
     return f"{calc._r2(calc.num(h)):.2f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
 def pausa_txt(n):
-    """A pausa como nos botões da tela: «45 min», «1 h», «1h30», «2 h»; o mesmo do pausaTxt do salary-hours.js."""
+    """A pausa como nos botões da tela: «45 min», «1 h», «1h30», «2 h»; o mesmo do pausaTxt da tela."""
     return f"{n} min" if n < 60 else f"{n // 60}h{n % 60:02d}" if n % 60 else f"{n // 60} h"
 
 
@@ -198,11 +198,10 @@ def estado(d, hoje=None):
 
 
 def dias_sem_horas(d, hoje=None):
-    """Os
-    dias úteis sem nenhuma hora lançada, do mais antigo ao mais novo, até ontem. São os deste mês e, enquanto o salário das
-    horas do mês passado não foi recebido (nem pulado), os do mês passado também. Ficam de fora os dias até o primeiro com
-    horas (quem começou ontem não abre devendo o mês), os marcados com Não trabalhei e o mês com uma linha acima de 24 h (o
-    total da semana ou do mês). A mesma conta do diasSemHoras do salary-hours.js, que põe também o de hoje depois do horário do aviso."""
+    """Os dias úteis sem nenhuma hora lançada, até ontem: os deste mês e, enquanto o salário das horas do mês passado não foi recebido (nem
+    pulado), os dele também. Ficam de fora os dias até o primeiro com horas (quem começou ontem não abre devendo o mês), os marcados com
+    Não trabalhei e o mês com uma linha acima de 24 h (o total da semana ou do mês). Igual ao diasSemHoras da tela, que põe também o de
+    hoje depois do horário do aviso."""
     hoje = hoje or date.today()
     c = config(d)
     r = _fixo(d, c)
@@ -276,7 +275,7 @@ def obs_final(ym, h):
 
 
 def _materializar(r, ym, novo_id):
-    """O fixo daquele mês virando um lançamento (o materializar(ocorrencia(r, ym)) do app.js)."""
+    """O fixo daquele mês virando um lançamento (o materializar(ocorrencia(r, ym)) da tela)."""
     a, m = int(ym[:4]), int(ym[5:7])
     o = {"id": novo_id, "tipo": "receita", "descricao": r.get("descricao", ""), "valor": calc.num(r.get("valor")),
          "categoria": r.get("categoria", ""), "conta": r.get("conta", ""), "cartao": bool(r.get("cartao")),
@@ -326,7 +325,7 @@ def aplicar(d, hoje, novo_id):
 
 def travado(d, l, hoje=None):
     """O lançamento é um mês ainda não recebido do fixo do salário por hora, deste mês em diante (o valor vem das horas;
-    o horaTravada do salary-hours.js)."""
+    o horaTravada da tela)."""
     e = config(d)
     ym = str(l.get("competencia") or l.get("data") or "")[:7]
     return bool(e["ligado"] and e["fixo"] and l.get("recorrencia") == e["fixo"] and l.get("tipo") == "receita"

@@ -23,8 +23,8 @@ def ler_json(path, padrao=None):
 
 
 def json_bytes(dado, indent=None):
-    """O JSON em UTF-8. Sem as metades de emoji (um nome que a página cortou no meio de um): sozinhas elas não têm UTF-8, o gravar falhava e, com ela
-    na lista, nada mais era gravado."""
+    """O JSON em UTF-8. Sem as metades de emoji (um nome que a página cortou no meio de um): elas não têm UTF-8, e com uma na lista nada
+    mais seria gravado."""
     return json.dumps(dado, ensure_ascii=False, indent=indent).encode("utf-8", "ignore")
 
 

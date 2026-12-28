@@ -4,7 +4,7 @@ import json
 import os
 import unittest
 from datetime import date
-from unittest import mock
+import unittest.mock as mock
 
 from tests.test_quadro import Base, S, pedir
 from tests.base import AppFalso
@@ -336,6 +336,7 @@ class NaTela(Tela166):
             if c["texto"] == "gela" and c["app"] == "memoria":
                 return presas.append(r)
             r.fallback()
+            return None
         self.pg.route("**/api/procurar", rota)
         self.pg.fill("#busca-casa", "gela")
         self.pg.wait_for_function("document.querySelectorAll('[data-proc]').length === 6")

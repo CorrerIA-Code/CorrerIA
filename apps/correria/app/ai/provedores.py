@@ -334,7 +334,6 @@ def listar_gemini(chave):
     raise ErroProvedor(502, "O Google não terminou de mandar a lista de modelos.")
 
 
-# A fala em texto pelo Gemini
 FALA_MODELO = "gemini-transcribe-1"
 
 

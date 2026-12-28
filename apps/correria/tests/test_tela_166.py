@@ -3,7 +3,7 @@ continua depois de o app reiniciar, a Ordem dos cartões do Relatório e as Novi
 import unittest
 import urllib.parse
 from datetime import datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests import test_rondas as R
 from tests.test_oauth import pkce

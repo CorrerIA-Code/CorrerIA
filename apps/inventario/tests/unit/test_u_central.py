@@ -11,7 +11,7 @@ import threading
 import unittest
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, facade, helpers, server as S
 from shared import central_ia as C  # noqa: E402  (o _boot põe app no caminho)
