@@ -1,4 +1,11 @@
 /* Arrastar e soltar para mudar a ordem. */
+import { acao } from "../api/server.js";
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { mudarQuadro } from "../screens/board-editor.js";
+import { ORDEM, ordemInteira } from "../screens/charts.js";
+import { aoPegarAlca, levarLinha, linhasIrmas, moverEm, rolante } from "../shared/drag-rows.js";
+
 async function soltou(g, de, para) {
   if (g === 'qd') {  // os quadros: dentro do bloco (a lista toda guarda a ordem)
     const ls = S.e.quadro.listas;

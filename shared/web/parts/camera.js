@@ -1,10 +1,12 @@
 /* A câmera dentro do app: ligar, fotografar e desligar. */
+/* global $, daCasa, ic, pintarCamera -- de cada app */
 /* A câmera aqui dentro, como no ResolvIA. O CAM é o estado dela ({ status: 'abrindo', 'ao-vivo' ou 'erro', erro, stream, temLuz }), ou
    null, fechada; o pintarCamera de cada app desenha */
-let CAM = null;
-const camOk = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+export let CAM = null;
+export function setCAM(v) { return (CAM = v); }
+export const camOk = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 // semFoto: o que a pessoa faz sem ela, depois de «ou» e depois de «Você pode»
-async function ligarCamera(semFoto = ['escolha uma foto.', 'escolher uma foto.']) {
+export async function ligarCamera(semFoto = ['escolha uma foto.', 'escolher uma foto.']) {
   const falhou = erro => { Object.assign(CAM, { status: 'erro', erro }); pintarCamera(); };
   pintarCamera();
   if (!camOk()) return falhou(window.isSecureContext === false ? 'A câmera não abre aqui. Escolha uma foto.' : 'Este navegador não deixa usar a câmera aqui. Dá para tirar a foto pelo celular e escolher.');
@@ -23,7 +25,7 @@ async function ligarCamera(semFoto = ['escolha uma foto.', 'escolher uma foto.']
   }
 }
 // a caixa da câmera na página (o vídeo e, por cima, o cam-ui), ou null com ela fechada
-function caixaCamera(titulo) {
+export function caixaCamera(titulo) {
   let el = $('#camera');
   if (!CAM) { if (el) el.remove(); return null; }
   if (!el) {
@@ -35,14 +37,14 @@ function caixaCamera(titulo) {
   el.setAttribute('aria-label', titulo);
   return $('.cam-ui', el);
 }
-const camTopo = (titulo, direita = '<span class="cam-btn vazio"></span>') => `<div class="cam-top"><button class="cam-btn" data-a="cam-fechar" aria-label="Fechar">${ic('x')}</button><span class="cam-titulo">${titulo}</span>${direita}</div>`;
-function desligarCamera() {
+export const camTopo = (titulo, direita = '<span class="cam-btn vazio"></span>') => `<div class="cam-top"><button class="cam-btn" data-a="cam-fechar" aria-label="Fechar">${ic('x')}</button><span class="cam-titulo">${titulo}</span>${direita}</div>`;
+export function desligarCamera() {
   if (CAM.stream) CAM.stream.getTracks().forEach(t => t.stop());
   CAM = null;
   pintarCamera();
 }
 // a foto do que está no vídeo, em JPEG (data:), com o lado maior de 1600; null se ainda não há imagem
-function fotografar() {
+export function fotografar() {
   const v = $('#camera video');
   if (!CAM || !v || !v.videoWidth) return null;
   const k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)), cv = document.createElement('canvas');

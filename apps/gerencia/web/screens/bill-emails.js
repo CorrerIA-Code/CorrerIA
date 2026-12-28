@@ -1,20 +1,42 @@
 /* As faturas por e-mail e o Open Finance. */
+import { faltaCartao, faltou, quandoVoltar } from "../api/server.js";
+import { quandoCurto } from "../components/ai-usage.js";
+import { ic } from "../components/date-field.js";
+import { semAcento } from "../components/photos.js";
+import { iaOn, linhaChave, maisCab, rotuloCampo, tituloLinha } from "../components/search.js";
+import { FOLHA, abrirFolha, fecharFolha, pintarFolha } from "../components/sheet.js";
+import { IAS } from "../components/voice.js";
+import { $, DEMO } from "../core/constants.js";
+import { irPara, render } from "../core/render.js";
+import { api, persistir } from "../core/save.js";
+import { S, normalizar } from "../core/state.js";
+import { SO_CHAVES } from "../core/theme.js";
+import { contaDe, materializar, ymDe, ymHoje } from "../helpers/cash-math.js";
+import { brl, clone, esc, fDataC, hoje, junta, pData, plural, uid } from "../helpers/format.js";
+import { site } from "../shared/ai-usage.js";
+import { administra } from "../shared/home-assistant.js";
+import { daCasa } from "../shared/house.js";
+import { toast } from "../shared/toast.js";
+import { abrirIA, iaLer, iaResultado, semPagamentosFatura } from "./ai-reader.js";
+import { quebraEnd, recolhido } from "./bank-form.js";
+import { fixosAtivos } from "./cash-categories.js";
+
 /* --------- Faturas por e-mail: a integração IMAP do Home Assistant (o Gmail, com uma senha de app) avisa cada e-mail
    novo; o servidor pega o PDF da fatura, abre com as Senhas dos PDFs e lê com a IA. A fatura lida espera a conferência
    (um aviso no Início); nada é lançado sozinho. */
-const emailOn = () => S.d.ajustes.email === true && iaOn();
+export const emailOn = () => S.d.ajustes.email === true && iaOn();
 // a lista vale também para o que chega pelo WhatsApp (o CorrerIA): uma foto ou PDF lido fica para conferir no Início
 // 1.205.0: e para as compras do cartão pelo aviso do banco, que não passam pela IA
 // 1.211.0: e para o extrato dos bancos pelo Open Finance, também sem a IA
-const comprasOn = () => S.d.ajustes.compras === true;
-const openFinanceOn = () => S.d.ajustes.openfinance === true;
-const pendentesOn = () => comprasOn() || openFinanceOn() || (iaOn() && (S.d.ajustes.email === true || S.d.ajustes.correria === true));
+export const comprasOn = () => S.d.ajustes.compras === true;
+export const openFinanceOn = () => S.d.ajustes.openfinance === true;
+export const pendentesOn = () => comprasOn() || openFinanceOn() || (iaOn() && (S.d.ajustes.email === true || S.d.ajustes.correria === true));
 const doCelular = it => it.origem === 'celular';
 const doExtrato = it => it.origem === 'banco';
 const doEmail = it => it.origem !== 'whatsapp' && !doCelular(it) && !doExtrato(it);
 const EMAIL_PEND = ['conferir', 'senha', 'lendo', 'erro'];
 const EMAIL_ST = { lendo: 'Lendo…', conferir: 'Para conferir', senha: 'Precisa da senha', erro: 'Não li', fora: 'Não é fatura', feito: 'Lançada', ignorado: 'Ignorada' };
-function aplicarEmails(r) {
+export function aplicarEmails(r) {
   S.emails = r;
   clearTimeout(S.emailsTimer);
   // alguma sendo lida pela IA, ou procurando na caixa de entrada: olha de novo daqui a pouco
@@ -23,7 +45,7 @@ function aplicarEmails(r) {
   render();
   return r;
 }
-function carregarEmails(forcar) {
+export function carregarEmails(forcar) {
   if (!pendentesOn()) { S.emails = null; return Promise.resolve(null); }
   if (S.emailsPedido) return S.emailsPedido;
   const falhou = e => {
@@ -33,7 +55,7 @@ function carregarEmails(forcar) {
   S.emailsPedido = api.emails(forcar).then(r => r, falhou).then(r => { S.emailsPedido = null; return aplicarEmails(r); });
   return S.emailsPedido;
 }
-function emailAcao(acao, id, msg, vistas) {
+export function emailAcao(acao, id, msg, vistas) {
   return api.emailAcao(acao, id, vistas).then(r => { if (msg) toast(msg); return aplicarEmails(r); }).catch(e => toast(e.message));
 }
 const emailsPendentes = () => (pendentesOn() && S.emails && S.emails.itens ? S.emails.itens.filter(x => EMAIL_PEND.includes(x.estado) && (doCelular(x) ? comprasOn() : doExtrato(x) ? openFinanceOn() : iaOn() && (emailOn() || !doEmail(x)))) : []);
@@ -49,7 +71,7 @@ function resumoEmail(it) {
   return (r.lancamentos || []).length ? plural(l.length, 'lançamento', 'lançamentos') : plural(v.length, 'investimento', 'investimentos');
 }
 // no Início, junto dos avisos: cada fatura que chegou e ainda não foi lançada nem ignorada
-function avisosEmail() {
+export function avisosEmail() {
   return emailsPendentes().map(it => {
     const t = it.estado === 'conferir' ? totalEmail(it) : 0;
     const cls = it.estado === 'erro' ? ' alerta' : it.estado === 'senha' ? ' neutro' : ' terc';
@@ -62,7 +84,7 @@ function avisosEmail() {
   });
 }
 // tocar no aviso: a conferência do que a IA leu; com senha, o PDF com o campo da senha; com erro, lê de novo
-function abrirEmail(id) {
+export function abrirEmail(id) {
   const it = ((S.emails && S.emails.itens) || []).find(x => x.id === id);
   if (!it || it.estado === 'lendo') return;
   if (doExtrato(it) && it.estado === 'erro') { S.ui.maisAba = 'integracoes'; irPara('mais', 'openfinance', 'config'); return; }
@@ -79,7 +101,7 @@ function abrirEmail(id) {
     iaLer();
   }).catch(e => { if (IAS && IAS.email === id) { IAS.erro = e.message; pintarFolha(); } });
 }
-function cardEmail() {
+export function cardEmail() {
   const a = S.d.ajustes, on = a.email === true;
   if (on && S.emails === undefined) carregarEmails(true);
   const E = S.emails, daqui = !daCasa().ha || !!((E && E.caixas) || []).length;  // Sem o Home Assistant, a caixa de entrada aberta pelo app
@@ -113,7 +135,7 @@ function cardEmail() {
 }
 /* A compra do cartão pelo aviso do banco. O app Home Assistant do Android conta à casa o último aviso dos aplicativos que a pessoa escolheu nele; a
    compra aprovada entra no Agora, para conferir. Cada celular tem a chave dele. */
-function cardCompras() {
+export function cardCompras() {
   const on = comprasOn();
   if (on && S.emails === undefined) carregarEmails(true);
   const C = S.emails && S.emails.compras, L = (C && C.celulares) || [];
@@ -140,7 +162,7 @@ function campoOF(k, icone, titulo, dica, segredo) {
   return `<div class="campo">${rotuloCampo(icone, titulo, 'of-' + k)}
     <input class="inp" id="of-${k}" data-of="${k}"${segredo ? ' type="password"' : ''} autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc((S.ofRasc || {})[k] || '')}" placeholder="${dica}"></div>`;
 }
-function cardOpenFinance() {
+export function cardOpenFinance() {
   const on = openFinanceOn();
   if (on && S.emails === undefined) carregarEmails(true);
   const B = S.emails && S.emails.bancos, ocupado = S.ofBusca ? ' disabled' : '', dono = administra();
@@ -170,7 +192,7 @@ function cardOpenFinance() {
       <button class="btn perigo" data-a="of-apagar">${ic('trash')}Tirar as chaves</button></div></section>`;
 }
 // espera: o que aparece enquanto a Pluggy responde; limpa: o que foi colado e já está guardado
-function openFinanceAcao(corpo, ok, espera) {
+export function openFinanceAcao(corpo, ok, espera) {
   if (S.ofBusca) return Promise.resolve();
   S.ofBusca = true;
   if (espera) { toast(espera); render(); }
@@ -182,9 +204,9 @@ function openFinanceAcao(corpo, ok, espera) {
     if (!DEMO) return api.state().then(d => { S.d = normalizar(d); });
   }).catch(e => toast(e.message)).then(() => { S.ofBusca = false; render(); });
 }
-const rascOF = k => String(($('#of-' + k) || {}).value || '').trim();
+export const rascOF = k => String(($('#of-' + k) || {}).value || '').trim();
 /* As contas de e-mail sem o Home Assistant. A senha é a de app, só para isto: o app só lê, e ela não volta para a tela */
-const CONHECIDOS = /@(gmail|googlemail|icloud|me|mac|yahoo|aol|zoho|fastmail)\.com$|@yahoo\.com\.br$|@(uol|bol|terra)\.com\.br$/i;
+export const CONHECIDOS = /@(gmail|googlemail|icloud|me|mac|yahoo|aol|zoho|fastmail)\.com$|@yahoo\.com\.br$|@(uol|bol|terra)\.com\.br$/i;
 function contasDeEmail(E) {
   const dono = administra(), L = E.caixas || [], R = S.mailRasc || {}, ruim = L.find(c => c.recusada), novo = !L.length || ruim || S.mailNova, ocupado = S.mailBusca ? ' disabled' : '';
   const end = R.email != null ? R.email : ruim ? ruim.nome : '';
@@ -199,7 +221,7 @@ function contasDeEmail(E) {
     <div id="mail-serv"${!/@.+\../.test(end) || CONHECIDOS.test(end) || (ruim && ruim.nome === end) ? ' hidden' : ''}>${campo('servidor', 'globe', 'Servidor IMAP', 'imap.exemplo.com.br', R.servidor, 'text')}</div>
     <button class="btn out larga" data-a="mail-salvar"${ocupado}>${ic('check')}Salvar e testar</button>`);
 }
-function mailAcao(corpo, ok, espera) {
+export function mailAcao(corpo, ok, espera) {
   if (S.mailBusca) return Promise.resolve();
   S.mailBusca = true;
   if (espera) toast(espera);
@@ -228,7 +250,7 @@ function linhaEmail(it) {
 }
 // Recebidos › ⋯: um menu com Abrir o PDF (o arquivo do e-mail, baixado e aberto pelo celular) e E-mails deste remetente (as regras), que abre por
 // cima e volta para o menu no Voltar
-function abrirMenuEmail(id) {
+export function abrirMenuEmail(id) {
   const it = ((S.emails && S.emails.itens) || []).find(x => x.id === id);
   if (!it) return;
   abrirFolha(() => ({
@@ -240,13 +262,13 @@ function abrirMenuEmail(id) {
 }
 /* As regras por remetente (Recebidos › ⋯): Sempre é um fixo (lido todo mês; o valor vai para o fixo do mês, que pode
    ser criado ali) ou Nunca considerar (nem entra). Iguais ao emails.regra do servidor: a mais precisa vale. */
-function regraEmail(endereco, regras = S.d.ajustes.email_remetentes || []) {
+export function regraEmail(endereco, regras = S.d.ajustes.email_remetentes || []) {
   const de = String(endereco || '').toLowerCase();
   const casa = r => !!r && (de === r || de.endsWith('@' + r) || de.endsWith('.' + r));
   return regras.filter(r => r && casa(r.de)).sort((a, b) => b.de.length - a.de.length)[0] || null;
 }
-let FREM = null;
-function abrirRemetente(id) {
+export let FREM = null;
+export function abrirRemetente(id) {
   const it = ((S.emails && S.emails.itens) || []).find(x => x.id === id);
   if (!it || !it.endereco) return;
   const end = it.endereco, dom = end.includes('@') ? end.split('@')[1] : '', rg = regraEmail(end);
@@ -276,7 +298,7 @@ function montarRemetente() {
     pe: `<button class="btn pri" data-a="frem-salvar">${ic('check')}Salvar</button>`,
   };
 }
-function salvarRemetente() {
+export function salvarRemetente() {
   const f = FREM;
   if (f.acao === 'fixo' && !f.fixo) { f.erro = 'Escolha o fixo.'; pintarFolha(); return; }
   if (f.acao === 'fixo' && f.fixo === 'novo' && !f.novoNome.trim()) { f.erro = 'Escreva o nome do fixo.'; pintarFolha(); return; }
@@ -300,8 +322,8 @@ function salvarRemetente() {
 }
 // Conferência: uma despesa vira fixo (o Fixo da linha): um fixo que já existe (o mês dele recebe o valor) ou um novo,
 // feito da própria linha (nome, valor, categoria, conta e o dia da data); Não é fixo desfaz
-const diaDe = data => +String(data || '').slice(8, 10) || 1;
-function abrirFixoIA(k) {
+export const diaDe = data => +String(data || '').slice(8, 10) || 1;
+export function abrirFixoIA(k) {
   const it = IAS && IAS.itens[k];
   if (!it) return;
   const fixos = fixosAtivos().filter(r => r.tipo !== 'receita'), perto = semAcento(it.descricao).slice(0, 5);
@@ -316,7 +338,7 @@ function abrirFixoIA(k) {
       ${it.fixo ? op('', 'x', 'Não é fixo', 'Lança só este.') : ''}</div>`,
   }), null, true);
 }
-function usarFixoIA(k, v) {
+export function usarFixoIA(k, v) {
   const it = IAS && IAS.itens[k];
   if (!it) return;
   const r = v && v !== 'novo' && S.d.recorrencias.find(x => x.id === v);
@@ -333,7 +355,7 @@ function fixoDoEmail(it) {
 }
 // o que a IA leu vai para o fixo do mês: o mês já lançado muda o valor (e fica pago, se for); senão, o mês é lançado.
 // Um fixo sem valor (criado pelo e-mail) fica com o valor lido, e sem conta, com a conta do lançamento.
-function lancarNoFixo(d, it, cartao, pago) {
+export function lancarNoFixo(d, it, cartao, pago) {
   const r = d.recorrencias.find(x => x.id === it.fixo), ym = it.fixoMes || ymDe(it.data), pg = pago(it.data);
   if (!(+r.valor > 0)) r.valor = it.valor;
   if (!r.conta && it.conta) Object.assign(r, { conta: it.conta, cartao });
@@ -345,7 +367,7 @@ function lancarNoFixo(d, it, cartao, pago) {
     delete m.pulado;
   } else d.lancamentos.push(materializar(Object.assign({}, r, { valor: it.valor, data: it.data, recorrencia: r.id, competencia: ym, pago: pg, conta: it.conta || '', cartao, categoria: it.categoria || r.categoria }), it.id_banco ? { id_banco: it.id_banco } : {}));
 }
-function emailDeAdicionar() {
+export function emailDeAdicionar() {
   const i = $('#email-de'), v = String(i ? i.value : '').trim().toLowerCase().replace(/^.*<([^>]+)>.*$/, '$1').replace(/\s+/g, '').replace(/^@/, '');
   if (!v) { if (i) i.focus(); return; }
   if (i) i.value = '';

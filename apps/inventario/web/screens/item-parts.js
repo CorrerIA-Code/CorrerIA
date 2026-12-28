@@ -1,11 +1,29 @@
 /* A ficha do item: as peças. */
+import { API } from "../api/server.js";
+import { whenShort } from "../components/ai-usage.js";
+import { guardaCampos, openDialog, requestClose } from "../components/dialog.js";
+import { valoresCampos } from "../components/fields.js";
+import { dlgT, oti } from "../components/item-row.js";
+import { fail, toast } from "../components/toast.js";
+import { finalizeThen } from "../components/viewer.js";
+import { durNum, durPartes, durText } from "../core/constants.js";
+import { refreshAll } from "../core/render.js";
+import { sheet } from "../core/router.js";
+import { D, S, aiOn, compraPeca, derive, pecasDe, setRev, upsertItem } from "../core/state.js";
+import { $, LS, cursorNo, esc, ic, icTxt, norm, plural } from "../helpers/format.js";
+import { recusar } from "../shared/refuse-field.js";
+import { conferirLista } from "./home.js";
+import { buscaOn, linkFora } from "./item-research.js";
+import { NA_LISTA } from "./item-shopping.js";
+import { BUSCA_POR } from "./settings.js";
+
 /* IN-V02: O que ele usa: o filtro, o refil, o saco de um item da casa, com o código, de quanto em quanto tempo se troca e a página de onde saiu. A
    pesquisa (a busca com fonte) só mostra; cada peça fica guardada com um toque. O campo dobra, e o aparelho lembra */
-const IUSA = { id: null, st: null, gen: 0 }; // st: {busy} | {error} | {r: {achadas}, em, ia, cache}
+export const IUSA = { id: null, st: null, gen: 0 }; // st: {busy} | {error} | {r: {achadas}, em, ia, cache}
 const cadaTxt = (n) => (durNum(n) ? `troca a cada ${durText(n)}` : "");
 const pecaIgual = (a, b) => { const l = (v) => norm(v || "").replace(/[^a-z0-9]/g, ""), [x, y] = [l(a.codigo), l(b.codigo)]; return x && y ? x === y : !x && !y && l(a.nome) === l(b.nome); };
 const pecaTx = (p) => `<span class="ttx"><b>${esc(p.nome)}</b>${p.codigo || cadaTxt(p.cada) ? `<span>${esc([p.codigo, cadaTxt(p.cada)].filter(Boolean).join(" · "))}</span>` : ""}${p.url ? `<span>${linkFora(p.url, p.site)}</span>` : ""}</span>`;
-function usaHtml(it) {
+export function usaHtml(it) {
   const ps = pecasDe(it), aberto = LS.get("usa-aberto", false) === true, id = esc(it.id);
   const head = `<h3 class="inews-h usa-h"><button type="button" data-act="usa-dobra" aria-expanded="${aberto}">${ic("swap")}<span>O que ele usa</span><small>${ps.length ? plural(ps.length, "peça", "peças") : "Nada guardado"}</small>${ic("chev", "sm seta")}</button></h3>`;
   if (!aberto) return head;
@@ -30,14 +48,14 @@ function usaHtml(it) {
         <p class="muted news-foot">${BUSCA_POR[st.ia] || "Pelo Gemini com a busca do Google"}, ${esc(whenShort(st.em))}${st.cache ? " (guardado)" : ""}.</p></div>`;
   return `${head}${lista}${veio}<div class="inews-acts"><button type="button" class="btn" data-act="usa-procurar"${st ? ' data-novo="1"' : ""} data-id="${id}">${ic(st ? "refresh" : "search")}${st ? "Procurar de novo" : "Procurar"}</button>${nova}</div>`;
 }
-function paintUsa() {
+export function paintUsa() {
   const slot = sheet && $('[data-slot="item-usa"]', sheet.dlg), it = slot && D.itemById.get(sheet.itemId);
   if (!it) return;
   const f = document.activeElement, foco = slot.contains(f) && f.dataset.act ? `[data-act="${f.dataset.act}"]${f.dataset.p ? `[data-p="${CSS.escape(f.dataset.p)}"]` : ""}` : "";
   slot.innerHTML = usaHtml(it);
   if (foco) ($(foco, slot) || $('[data-act="usa-dobra"]', slot)).focus({ preventScroll: true });
 }
-async function procurarPecas(it, novo) {
+export async function procurarPecas(it, novo) {
   const my = ++IUSA.gen;
   Object.assign(IUSA, { id: it.id, st: { busy: true } });
   paintUsa();
@@ -56,14 +74,14 @@ function pecaMudou(res, antes, txt) {
     try { vale(await API.put(`api/items/${encodeURIComponent(res.item.id)}`, { pecas: antes, _base: res.item.updatedAt })); } catch (e) { fail(e); }
   } });
 }
-async function guardarAchada(it, b) {
+export async function guardarAchada(it, b) {
   const antes = it.pecas || [];
   b.disabled = true;
   try { const r = await API.post(`api/items/${encodeURIComponent(it.id)}/pecas`, { achada: b.dataset.p }); pecaMudou(r, antes, `${r.peca.nome}: guardada na ficha`); }
   catch (e) { b.disabled = false; fail(e); }
 }
 const PECA_CADA = [["", "Não sei", "close"], [30, "1 mês", "calendar"], [90, "3 meses", "calendar"], [180, "6 meses", "calendar"], [365, "1 ano", "calendar"], ["outro", "Outro", "edit"]];
-function openPeca(it, ed = null) {
+export function openPeca(it, ed = null) {
   const titulo = ed ? "Editar peça" : "Nova peça", url = `api/items/${encodeURIComponent(it.id)}/pecas`;
   let cada = ed ? durNum(ed.cada) : 0, outro = !!cada && !PECA_CADA.some(([k]) => k === cada);
   const chips = () => PECA_CADA.map(([k, t, i]) => `<label class="chip"><input type="radio" name="cada" value="${k}"${(outro ? k === "outro" : (k || 0) === cada) ? " checked" : ""}>${icTxt(i, t)}</label>`).join("");
@@ -124,5 +142,5 @@ function openPeca(it, ed = null) {
   });
 }
 const REC_CATS = "eletronicos utilidades veiculos".split(" ");
-const FIXED_CATS = REC_CATS;
-const recOn = (it) => aiOn() && REC_CATS.includes(it.cat);
+export const FIXED_CATS = REC_CATS;
+export const recOn = (it) => aiOn() && REC_CATS.includes(it.cat);

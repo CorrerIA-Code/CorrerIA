@@ -1,5 +1,22 @@
 /* As metas de gasto. */
-function cardMetas() {
+import { FALTA } from "../api/server.js";
+import { ic } from "../components/date-field.js";
+import { maisCab, maisLead } from "../components/search.js";
+import { abrirFolha, fecharFolha, pintarFolha } from "../components/sheet.js";
+import { SEG_IC } from "../core/constants.js";
+import { persistir } from "../core/save.js";
+import { S, limparVistos } from "../core/state.js";
+import { cadaTxt, contaDe, contas, maiuscula, porTempo, repeticao } from "../helpers/cash-math.js";
+import { NF0, NF2, brl, brlFora, clone, corOk, diasEntre, esc, fDataC, hoje, numDinheiro, pData, uid } from "../helpers/format.js";
+import { toast } from "../shared/toast.js";
+import { MSG_SEM_META, blocoLote, linhaMeta } from "./benefit-cards.js";
+import { ADICIONADO, botaoOutro, depoisDoOutro, lixeiraPe, selectFixos } from "./benefit-form.js";
+import { cartoesDaConta, cartoesMeta, cicloBeneficio, ehMilhas, listaCartoes, mesesMeta, metasConta, metasMilhas, milhasDe, noCartoes, nomeMilhas, origemBeneficio, progressoMeta, qtdBen } from "./benefits.js";
+import { btOutro, cadaForm, naUnidade, outroForm, tilesIA } from "./entry-form-parts.js";
+import { aviso } from "./home.js";
+import { blocoPromos, carregarPromos, mesesTxt, promoNova, promosOn } from "./promotions.js";
+
+export function cardMetas() {
   const L = S.d.metas.concat(metasConta(), metasMilhas()).map(m => ({ m, p: progressoMeta(m) }));
   const ordem = x => x.p.ja ? 2 : x.p.sem ? 1 : 0;
   L.sort((a, b) => ordem(a) - ordem(b) || b.p.pct - a.p.pct || a.p.falta - b.p.falta);
@@ -11,8 +28,8 @@ function cardMetas() {
     ${metas}${blocoLote('metas')}</section>`;
 }
 // o formulário: o que ganha, como (investindo, gastando, outro plano), de onde vem (a conta e os cartões dela, ou o fixo) e o valor
-let FMETA = null;
-function textoProgMeta(f) {
+export let FMETA = null;
+export function textoProgMeta(f) {
   const v = Math.round((numDinheiro(f.valor) || 0) * 100) / 100;
   if (!(v > 0) || !f.origem) return '';
   const p = progressoMeta(Object.assign({}, f, periodoForm(f), { valor: v }));
@@ -23,7 +40,7 @@ function textoProgMeta(f) {
 const metaNova = () => ({ id: null, tipo: 'investido', origem: '', valor: '', periodo: 'mes', cada: '3', cadaUn: 'meses', ganha: '', plano: '' });
 // O período do valor, da janela para o guardado: por mês, por ano ou, no Outro, de quantos meses (R$ 5.000 a cada 3 meses)
 const periodoForm = f => { const r = f.periodo === 'meses' ? repeticao(cadaForm(f)) : { freq: f.periodo === 'ano' ? 'anual' : '' }; return r.cada ? { periodo: 'meses', cada: r.cada } : { periodo: r.freq === 'anual' ? 'ano' : 'mes' }; };
-function abrirMeta(id) {
+export function abrirMeta(id) {
   const m = id && S.d.metas.find(x => x.id === id);
   FMETA = Object.assign(metaNova(), m ? clone(m) : {});
   if (FMETA.periodo === 'meses') Object.assign(FMETA, mesesMeta(FMETA) > 1 ? naUnidade(FMETA.cada, ['meses', 'anos']) : { periodo: 'mes', cada: '3' });
@@ -55,7 +72,7 @@ function abrirMeta(id) {
   });
 }
 // a conta ou o fixo escolhido; numa conta, os cartões ficam só os que ela tem (nenhum deles: o Nenhum)
-function origemMeta(v) {
+export function origemMeta(v) {
   const f = FMETA; f.origem = v || '';
   if (f.tipo === 'plano' || !f.origem.startsWith('conta:')) return;
   const c = contaDe(f.origem.slice(6));
@@ -63,12 +80,12 @@ function origemMeta(v) {
 }
 // Quais cartões (Investindo e Gastando; 1.137.0): o Nenhum, marcado de início, e o débito e o crédito que a conta tem; o Nenhum
 // tira os outros, e sem nenhum cartão volta o Nenhum
-function chipsCartoes(f, c, acao = 'fmeta-cartao') {
+export function chipsCartoes(f, c, acao = 'fmeta-cartao') {
   const tem = cartoesDaConta(c), q = cartoesMeta(f, c);
   const bt = (v, nome, on, icone) => `<button type="button" class="chip${on ? ' on' : ''}" role="checkbox" aria-checked="${on}" data-a="${acao}" data-v="${v}">${ic(icone, 'ic-s')}${esc(nome)}</button>`;
   return `<div class="chips" role="group" style="margin:0">${bt('nenhum', 'Nenhum', !q.length, 'x')}${tem.map(x => bt(x, x === 'debito' ? 'Débito' : 'Crédito' + (c.cartao_nivel ? ' ' + c.cartao_nivel : ''), q.includes(x), 'card')).join('')}</div>`;
 }
-function salvarMeta(eOutro) {
+export function salvarMeta(eOutro) {
   const f = FMETA, ganha = String(f.ganha || '').trim().slice(0, 60), valor = Math.round((numDinheiro(f.valor) || 0) * 100) / 100;
   if (!ganha) { f.erro = 'ganha'; pintarFolha(); toast('Diga o que ganha.'); return; }
   if (!(valor > 0)) { f.erro = 'valor'; pintarFolha(); toast('Diga o valor.'); return; }
@@ -93,7 +110,7 @@ function salvarMeta(eOutro) {
 // os avisos do Início: o que sobrou para usar e vence em até 30 dias, e o que vai parar porque o pagamento acabou. A promoção, as milhas e o
 // benefício para usar não têm o que resolver aqui: somam no número do Agora até a pessoa abrir os Benefícios (o verAvisos guarda em avisos_vistos,
 // que vale em todos os aparelhos) e de novo quando mudam. A chave de cada um diz qual é e até quando (ou o preço, no id da promoção)
-function avisosBeneficios(h) {
+export function avisosBeneficios(h) {
   const av = [], hj = h, usar = [], param = [], vistos = new Set(S.d.ajustes.avisos_vistos), porVer = l => l.filter(x => !vistos.has(x.k)).length;
   for (const b of S.d.beneficios) {
     if (ehMilhas(b)) continue;
@@ -122,7 +139,7 @@ function avisosBeneficios(h) {
 // abriu os Benefícios: o que estava nos Avisos fica visto. Grava calado; a mesma chave só vai de novo depois de um minuto (sem
 // conexão, ela tenta outra vez num desenho seguinte)
 const VENDO = new Map();
-function verAvisos() {
+export function verAvisos() {
   const vistos = new Set(S.d.ajustes.avisos_vistos), agora = Date.now();
   const novas = avisosBeneficios(hoje()).flatMap(x => x.chaves).filter(k => !vistos.has(k) && !(agora - VENDO.get(k) < 60000));
   if (!novas.length) return;
@@ -132,8 +149,8 @@ function verAvisos() {
 // de onde vem: os fixos de despesa e as contas e cartões dos bancos (a origem que saiu continua na lista): a conta em botões, só Banco · Pessoa, com
 // a cor do banco; o fixo numa caixa de seleção (com o Procurar a partir de 8). so: quais contas; nenhum: o Nenhum na frente (o Cartão que acumula
 // das milhas)
-const nomeContaBen = k => k.bancoNome + (k.pessoa ? ' · ' + k.pessoa : '');
-function chipsContas(atual, acao, so = null, nenhum = false) {
+export const nomeContaBen = k => k.bancoNome + (k.pessoa ? ' · ' + k.pessoa : '');
+export function chipsContas(atual, acao, so = null, nenhum = false) {
   const ks = contas().filter(k => !so || 'conta:' + k.id === atual || so(k));
   const bt = (v, t, cor) => `<button type="button" class="chip${v === (atual || '') ? ' on' : ''}" role="radio" aria-checked="${v === (atual || '')}" data-a="${acao}" data-v="${esc(v)}"${cor ? ` style="--c:${cor}"` : ''}>${cor ? '<span class="bol"></span>' : ic('x', 'ic-s')}${esc(t)}</button>`;
   const saiu = String(atual || '').startsWith('conta:') && !contaDe(atual.slice(6)) ? bt(atual, origemBeneficio({ origem: atual }).nome, '#B5B9C2') : '';  // a conta que saiu continua

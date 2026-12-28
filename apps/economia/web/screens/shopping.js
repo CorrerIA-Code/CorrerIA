@@ -1,13 +1,31 @@
 /* Comprar agora e mandar a lista. */
+import { copia, toast } from "../api/server.js";
+import { mudaLista } from "../components/selection.js";
+import { bIc } from "../components/title-icons.js";
+import { JN, abreFotoLb, abreJanela, fechaJanela } from "../components/window.js";
+import { $, arr, brl, esc } from "../core/boot.js";
+import { G, estado, ui } from "../core/state.js";
+import { salvarUI } from "../core/theme.js";
+import { hojeSP, norm } from "../helpers/format.js";
+import { noSetor, setorDe, vistoEm } from "../helpers/price-math.js";
+import { chipGratis, gratisDe } from "./benefits.js";
+import { noCelular } from "./chat.js";
+import { qtdDe } from "./compare.js";
+import { CHECK, compraHoje, compradosTxt, setSELL_JUNTO } from "./list.js";
+import { emLista, iconeItem, listaAtual, listaObj, listasOn, nomeLista } from "./lists.js";
+import { lojasPago, maisPago, pagoDoItem } from "./paid-price.js";
+import { COMPRA, IC_CESTA, ROT, botaoCompra, calculaRoteiro, compraT, comprasComecadas, dicaParada, faltaComprar, guardaCompra, listaDaCompra, pintaRoteiro, setCOMPRA, setCompraT } from "./route.js";
+import { fotoDe, verFoto } from "./settings-extras.js";
+
 // a compra começada numa loja que saiu das paradas (os preços mudaram, outra busca)
-function comprasSoltas(ids){
+export function comprasSoltas(ids){
   var g = comprasComecadas(), l = listaDaCompra();
   return Object.keys(g).filter(function(k){ return g[k].lista === l && ids.indexOf(g[k].loja) < 0; }).map(function(k){
     var c = g[k], n = c.ok.length;
     return '<div class="parada"><div class="parada-h"><b>' + esc(c.nome) + '</b><span class="sub num">' + n + (n === 1 ? ' item marcado' : ' itens marcados') + '</span></div><div class="row-form carrinho-row">' + botaoCompra(c.loja) + '</div></div>';
   }).join('');
 }
-function abreCompra(id){
+export function abreCompra(id){
   var l = listaDaCompra(), chave = id + '|' + l, g = comprasComecadas()[chave] || {itens:[], ok:[], nome:''}, faltam = {}, ja = {}, agora = {}, itens = [];
   estado.lista.forEach(function(it){ if ((!l || emLista(it, l)) && faltaComprar(it, l)) faltam[norm(it.produto)] = it; });
   var daqui = arr(ROT && ROT.pl.lojas[id]).map(function(z){ return {k:norm(z.x.it.produto), n:z.x.it.produto, q:z.x.n, v:z.y.v, d:dicaParada(z, id), s:vistoEm(z.x.it.produto, id)}; });
@@ -15,15 +33,15 @@ function abreCompra(id){
   if (daqui.length) daqui = daqui.concat(ROT.pl.fora.concat(ROT.sem).filter(function(x){ return noSetor(setorDe(x.it.produto))(id); }).map(function(x){ return {k:norm(x.it.produto), n:x.it.produto, q:qtdDe(x.it), v:0, d:''}; }));
   daqui.forEach(function(x){ agora[x.k] = x; });
   g.itens.concat(daqui).forEach(function(x){ if (faltam[x.k] && !ja[x.k]){ ja[x.k] = 1; itens.push(agora[x.k] || x); } });
-  var c = COMPRA = {chave:chave, loja:id, lista:l, nome:G[id] ? G[id].nome : g.nome, itens:itens, ok:g.ok.filter(function(k){ return ja[k]; })};
-  if (!itens.length){ COMPRA = null; if (ui.compras) delete ui.compras[chave]; salvarUI(); pintaRoteiro(); toast('Os itens desta compra não estão mais na lista.'); return; }
+  var c = setCOMPRA({chave:chave, loja:id, lista:l, nome:G[id] ? G[id].nome : g.nome, itens:itens, ok:g.ok.filter(function(k){ return ja[k]; })});
+  if (!itens.length){ setCOMPRA(null); if (ui.compras) delete ui.compras[chave]; salvarUI(); pintaRoteiro(); toast('Os itens desta compra não estão mais na lista.'); return; }
   c.fotos = {};
   itens.forEach(function(x){ var f = fotoDe(faltam[x.k]); if (f) c.fotos[x.k] = f; });
   abreJanela('Compra em ' + c.nome, '', '<div class="cp-lista' + (Object.keys(c.fotos).length ? ' com-foto' : '') + '" id="cpLista" role="group" aria-label="Itens da compra">' + itens.map(linhaCompra).join('') + '<p class="cp-sub" id="cpSub" hidden>Sem preço nesta loja</p></div>'
     + '<div class="row-form jn-acoes cp-pe"><p class="cp-tot num" id="cpTot" aria-live="polite"></p><button type="button" class="btn" id="cpFim">' + bIc('check') + 'Terminar</button></div>', cliqueCompra);
   document.querySelector('#janela .janela').classList.add('compra');
   $('jnIc').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC_CESTA + '</svg>';
-  JN.aoFechar = function(){ clearTimeout(compraT); COMPRA = null; telaAcesa(false); pintaRoteiro(); };
+  JN.aoFechar = function(){ clearTimeout(compraT); setCOMPRA(null); telaAcesa(false); pintaRoteiro(); };
   arrumaCompra(true); pintaPeCompra(); telaAcesa(true);
 }
 function linhaCompra(x){
@@ -43,7 +61,7 @@ function cliqueCompra(e){
   b.setAttribute('aria-checked', String(i < 0));
   guardaCompra(COMPRA); pintaPeCompra();
   // a linha desce um instante depois: um segundo toque no mesmo lugar não marca a de baixo
-  clearTimeout(compraT); compraT = setTimeout(arrumaCompra, 450);
+  clearTimeout(compraT); setCompraT(setTimeout(arrumaCompra, 450));
 }
 function somaCompra(){
   return Math.round(COMPRA.itens.reduce(function(s, x){ return COMPRA.ok.indexOf(x.k) >= 0 ? s + x.v * x.q : s; }, 0) * 100) / 100;
@@ -86,7 +104,7 @@ function terminaCompra(){
     itens:feitos.map(function(x){ return {produto:x.n, qtd:x.q, preco:x.v}; })};
   c.ok = []; guardaCompra(c); fechaJanela();
   mudaLista(function(){ compraHoje(its, listaObj(c.lista)); return msg; }, maisPago(pago));
-  SELL_JUNTO = function(){ if (!guardada) return; ui.compras = comprasComecadas(); guardada.em = Date.now(); ui.compras[c.chave] = guardada; salvarUI(); };
+  setSELL_JUNTO(function(){ if (!guardada) return; ui.compras = comprasComecadas(); guardada.em = Date.now(); ui.compras[c.chave] = guardada; salvarUI(); });
 }
 // a tela acesa enquanto se compra: o Wake Lock do navegador. Sem ele (o app aberto em http, um iPhone antigo) ou recusado, um
 // vídeo mudo de um quadro parado, que o navegador trata como vídeo na tela; sem os dois, a tela apaga como sempre
@@ -121,7 +139,7 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden &
 
 /* =====: o Mandar a lista: o que falta comprar na lista aberta, num texto simples, por loja (as paradas recomendadas do Roteiro, também com ele no
    Acabando), com o preço e o total; sem preço nenhum, a lista corrida. No celular, o compartilhar do aparelho; sem ele (ou no computador), copia */
-function temParaMandar(id){ return estado.lista.some(function(it){ return (!listasOn() || emLista(it, id)) && faltaComprar(it, id); }); }
+export function temParaMandar(id){ return estado.lista.some(function(it){ return (!listasOn() || emLista(it, id)) && faltaComprar(it, id); }); }
 // O frete que só se vê no carrinho, como no Roteiro
 function maisFrete(its){ return its.some(function(z){ return z.y.carrinho; }) ? ' + frete' : ''; }
 function textoDaLista(){
@@ -140,7 +158,7 @@ function textoDaLista(){
     }).join('\n');
   }), sem.length ? [(pl.fora.length ? 'Sem preço nestas lojas' : 'Sem preço') + '\n' + sem.map(item).join('\n')] : [], ['Total: ' + brl.format(pl.total) + maisFrete(pl.online)]).join('\n\n').replace(/\u00a0/g, ' ');
 }
-function mandaLista(){
+export function mandaLista(){
   var t = textoDaLista(), copiar = function(){ copiaTexto(t, 'Lista copiada'); };
   if (!noCelular() || !navigator.share) return copiar();
   navigator.share({title:'Lista de compras', text:t}).catch(function(e){ if (!e || e.name !== 'AbortError') copiar(); });  // fechou sem escolher: nada

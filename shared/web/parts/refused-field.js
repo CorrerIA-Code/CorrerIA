@@ -1,7 +1,7 @@
 /* O campo que o Salvar recusou. */
 /* O PADROES.md, «Campo obrigatório» no computador, o foco nele, já à vista; no celular, só a rolagem até ele, quando está fora da tela ou atrás dos
    botões do pé. Devolve "foco", "rolou" ou "". */
-function focarRecusado(campo, win = window) {
+export function focarRecusado(campo, win = window) {
   if (win.matchMedia && win.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     campo.focus({ preventScroll: true });
     campo.scrollIntoView({ block: 'center' });

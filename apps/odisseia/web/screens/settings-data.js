@@ -1,9 +1,26 @@
 /* Configurações › Dados: exportar, importar, backups e versões. */
+import { guarda } from "../components/fields.js";
+import { card, lbl } from "../components/header.js";
+import { esc, ic } from "../components/icons.js";
+import { barraAbas } from "../components/list-blocks.js";
+import { dataBR } from "../components/title-row.js";
+import { carregar } from "../core/changes.js";
+import { fecharFolha } from "../core/navigation.js";
+import { render } from "../core/render.js";
+import { S, TIPO, api, ehTV } from "../core/state.js";
+import { ep, ligados, pickPessoa } from "../helpers/format.js";
+import { site } from "../shared/ai-usage.js";
+import { administra } from "../shared/home-assistant.js";
+import { daCasa } from "../shared/house.js";
+import { toast } from "../shared/toast.js";
+import { deNovo, naoAbriu } from "./home.js";
+import { SKEL } from "./research.js";
+
 const tamanho = n => n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 // a data «às» a hora, como nos outros apps («28/11/2026 às 15:37»)
 const quando = iso => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)} às ${iso.slice(11, 16)}`;
-const dataHora = iso => quando(iso).replace(' às ', ', ');  // No meio de uma frase
-const confirma = (texto, a, icone, rotulo, extra = '', classe = 'pri') => `<div class="conf-box"><p>${esc(texto)}</p><div class="acoes dois"><button class="btn out" data-a="conf-nao">${ic('x', 'ic-s')}Cancelar</button><button class="btn ${classe}" data-a="${a}" ${extra}>${ic(icone, 'ic-s')}${rotulo}</button></div></div>`;
+export const dataHora = iso => quando(iso).replace(' às ', ', ');  // No meio de uma frase
+export const confirma = (texto, a, icone, rotulo, extra = '', classe = 'pri') => `<div class="conf-box"><p>${esc(texto)}</p><div class="acoes dois"><button class="btn out" data-a="conf-nao">${ic('x', 'ic-s')}Cancelar</button><button class="btn ${classe}" data-a="${a}" ${extra}>${ic(icone, 'ic-s')}${rotulo}</button></div></div>`;
 function zips(origem, l) {
   return `<ul class="zips">${l.map(x => {
     const k = `${origem}:${x.nome}`;
@@ -15,7 +32,7 @@ function zips(origem, l) {
 // Sem conexão, a janela dizia Carregando… para sempre
 const pedirDados = () => { if (!S.dados) { S.dados = { backups: [], versoes: [], carregando: true }; api.get('dados').then(r => { S.dados = r; render(); }).catch(err => { S.dados = { backups: [], versoes: [], erro: err.message }; render(); }); } };
 // As listas na janela
-function folhaZips(f) {
+export function folhaZips(f) {
   pedirDados();
   const d = S.dados, backup = f.tipo === 'backups', l = backup ? d.backups : d.versoes;
   const corpo = d.carregando ? '<p class="lead">Carregando…</p>' : d.erro ? deNovo(d.erro, 'dados-de-novo') : l.length ? zips(backup ? 'backup' : 'versao', l)
@@ -32,8 +49,8 @@ const FONTES_ASS = { netflix: ['Netflix', 'Importar da Netflix'], prime: ['Prime
   disney: ['Disney+', 'Importar do Disney+'], hbo: ['HBO Max', 'Importar da HBO Max'], globoplay: ['Globoplay', 'Importar do Globoplay'], apple: ['Apple TV', 'Importar da Apple TV'], outro: ['Outro', 'Importar uma lista'] };
 const podeAss = () => guarda() && ligados().some(ehTV);
 const mil = n => n.toLocaleString('pt-BR');
-const titulosN = n => `${mil(n)} ${n === 1 ? 'título' : 'títulos'}`;
-const procuraAss = () => S.ass.r && S.ass.r.procura;
+export const titulosN = n => `${mil(n)} ${n === 1 ? 'título' : 'títulos'}`;
+export const procuraAss = () => S.ass.r && S.ass.r.procura;
 const andaAss = p => !!p && (p.estado === 'procurando' || p.estado === 'gravando');
 function pedirAss() {
   const A = S.ass;
@@ -42,7 +59,7 @@ function pedirAss() {
   api.get('assistidos').then(porAss).catch(() => { A.r = { procura: null, ultima: null }; }).finally(() => { A.pedindo = false; render(); });
 }
 /** O que o servidor disse. Uma procura nova começa com os certos marcados; a que gravou fecha a janela e diz quantos entraram. */
-function porAss(r) {
+export function porAss(r) {
   const A = S.ass, p = r.procura, era = procuraAss();
   A.r = r;
   if (p && p.id !== A.id) Object.assign(A, { id: p.id, aba: '', g: {}, certos: true, marcas: {}, erro: '', texto: '' });
@@ -72,7 +89,7 @@ function cardAssistidos() {
       ${u && !p ? `<div class="ass-ultima">${S.conf === 'ass-desfazer' ? confirma(`Desfazer a importação? ${u.novos ? `${titulosN(u.novos)} ${u.novos === 1 ? 'sai' : 'saem'} da lista.` : 'O que mudou volta ao que era.'}`, 'ass-desfazer', 'back', 'Desfazer')
   : `<p class="lead">${FONTES_ASS[u.fonte][0]}, ${dataBR(u.em)}: ${feitosAss(u)}.</p><div class="acoes"><button class="btn out" data-a="conf" data-v="ass-desfazer">${ic('back', 'ic-s')}Desfazer</button></div>`}</div>` : ''}`);
 }
-function folhaAssistidos() {
+export function folhaAssistidos() {
   pedirAss();
   const A = S.ass, p = procuraAss(), titulo = FONTES_ASS[p ? p.fonte : A.fonte][1], j = (corpo, pe) => ({ titulo, icone: 'visto', corpo, pe });
   if (!p) return A.pergunta ? j(perguntaAss(A.pergunta)) : j(passosAss(), pePassosAss());
@@ -114,7 +131,7 @@ function contaAss(p) {
   const A = S.ass, vs = Object.values(A.marcas), sim = vs.filter(v => v >= 0).length;
   return A.certos ? p.certo + sim - vs.filter(v => v < 0).length : sim;  // marcar de novo apaga a marca: só fica o que difere
 }
-function pedirGrupoAss(k) {
+export function pedirGrupoAss(k) {
   const g = S.ass.g[k] || (S.ass.g[k] = { itens: [], total: null, pedindo: false, erro: '' });
   if (g.pedindo) return;
   Object.assign(g, { pedindo: true, erro: '' });
@@ -150,7 +167,7 @@ function peConferirAss(p) {
   return S.conf === 'ass-cancelar' ? `<p class="conf">Descartar o que achei neste histórico?</p><button class="btn out" data-a="conf-nao">${ic('x', 'ic-s')}Cancelar</button><button class="btn perigo" data-a="ass-ir" data-v="cancelar">${ic('trash', 'ic-s')}Descartar</button>`
     : `<button class="btn perigo so-ic" data-a="conf" data-v="ass-cancelar" aria-label="Descartar" title="Descartar">${ic('trash', 'ic-s')}</button><button class="btn pri" data-a="ass-gravar"${n ? '' : ' disabled'}>${ic('check', 'ic-s')}Importar ${titulosN(n)}</button>`;
 }
-async function lerAss(corpo) {
+export async function lerAss(corpo) {
   const A = S.ass;
   Object.assign(A, { lendo: true, erro: '', pergunta: null });
   render();
@@ -162,7 +179,7 @@ async function lerAss(corpo) {
   A.lendo = false;
   render();
 }
-function abaDados() {
+export function abaDados() {
   pedirDados();
   const ruim = S.e.nao_abriu, zip = ic('baixar', 'ic-s') + 'Baixar ZIP', dono = administra();
   const baixar = (rota, rot) => ruim ? `<button type="button" class="btn out" disabled>${rot}</button>` : `<a class="btn out" href="api/dados/${rota}" download>${rot}</a>`;

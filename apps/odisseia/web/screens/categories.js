@@ -1,7 +1,26 @@
 /* As bibliotecas e as categorias. */
+import { guarda } from "../components/fields.js";
+import { DOBRAR_CARTOES, capaSo, card, lbl, topo } from "../components/header.js";
+import { esc, ic } from "../components/icons.js";
+import { campoBusca } from "../components/search.js";
+import { dataBR } from "../components/title-row.js";
+import { novaRev } from "../core/changes.js";
+import { render } from "../core/render.js";
+import { NOMES, S, SIT, TIPO, api, sitN } from "../core/state.js";
+import { estiloCor, pickCat } from "../core/theme.js";
+import { dia, hojeISO, ligados, pickPessoa, plural, saiEm } from "../helpers/format.js";
+import { PALETA } from "../shared/palette.js";
+import { toast } from "../shared/toast.js";
+import { deNovo, verMais } from "./home.js";
+import { BIB_SIT, NOME_LOJA, ateTxt, carregarBib, carregarPre, corteTxt, creditoPre, dinheiro, horasTxt, lojasL, preOn, precoCurto, precoDe, precoHtml } from "./prices.js";
+import { SKEL } from "./research.js";
+import { unicas } from "./search.js";
+import { FURO, TAG } from "./settings-options.js";
+import { campoVisto } from "./title-sheet.js";
+
 const subBib = j => [j.lojas.map(k => NOME_LOJA[k]).join(', '), horasTxt(j.min), j.ult ? 'jogou ' + dia(j.ult) : '', j.conq ? `${j.conq[0]} de ${j.conq[1]} conquistas` : ''].filter(Boolean).join(' · ');
 const subDesejo = j => { const p = precoDe(j.k); return p ? precoCurto(p) : j.preco ? dinheiro(j.preco.valor, j.preco.moeda) + ' na Steam' + corteTxt(j.preco) : j.gratis ? 'Grátis' : 'Sem preço'; };
-function telaBiblioteca() {
+export function telaBiblioteca() {
   carregarBib();
   if (preOn()) carregarPre();
   const h = topo('Biblioteca de jogos', 'Mais'), B = S.bib, lojas = lojasL().filter(x => x.ligada);
@@ -20,7 +39,7 @@ function telaBiblioteca() {
     + (B.desejos.length ? card('bib-desejos', 'star', `Lista de desejos da Steam <span class="cont">${B.desejos.length}</span>`, `<ul class="titulos bib-lista">${B.desejos.map(j => linha(j, subDesejo)).join('')}</ul>`, 'Lista de desejos da Steam') : '');
 }
 // um jogo da Biblioteca: as lojas (as horas, quando jogou, as conquistas), o preço e Pôr na lista (ou o que já está nela)
-function folhaBib(f) {
+export function folhaBib(f) {
   const B = S.bib, j = B && [...B.jogos, ...B.desejos].find(x => x.k === f.id);
   if (!j) return null;
   let h = '';
@@ -39,16 +58,16 @@ function folhaBib(f) {
   return { titulo: j.nome, icone: 'gamepad', corpo: h };
 }
 /* A parte nova de uma saga que a casa já viu. O toque abre a coleção, onde se para de acompanhar; o Quero ver põe na lista, e a linha sai daqui */
-const sagasOn = () => !!(S.e && S.e.ajustes.sagas && guarda() && ligados().some(k => k === 'filme' || k === 'jogo'));
+export const sagasOn = () => !!(S.e && S.e.ajustes.sagas && guarda() && ligados().some(k => k === 'filme' || k === 'jogo'));
 const refSaga = x => `data-t="${x.tipo}" data-id="${x.id}"`;
 const capaSaga = x => x.capa ? `<img class="capa" src="api/img/${x.tipo === 'jogo' ? `t_cover_big/${esc(x.capa)}.jpg` : 'w185' + esc(x.capa)}" data-ic="${TIPO[x.tipo][1]}" alt="" width="46" height="69" loading="lazy" decoding="async">` : capaSo({ tipo: x.tipo });
-function agoraSagas() {
+export function agoraSagas() {
   const xs = S.e.sagas || [], v = S.abertos.has('sagas') ? xs : xs.slice(0, 6);
   return !xs.length ? '' : card('sagas', 'layers', `Continuações <span class="cont">${xs.length}</span>`, `<ul class="titulos">${v.map(x => `<li class="linha-tit"><button class="tit" data-a="saga-abrir" ${refSaga(x)}>${capaSaga(x)}<span class="t-txt"><span class="t-l1"><b>${esc(x.nome)}</b></span><small class="dest">${esc(quandoSaga(x))}</small><small>${esc(x.saga)}</small></span></button><button class="mais1" data-a="saga-quero" ${refSaga(x)} aria-label="${x.tipo === 'jogo' ? 'Quero jogar' : 'Quero ver'}: ${esc(x.nome)}">${ic('bookmark', 'ic-s')}Quero</button></li>`).join('')}</ul>${verMais('sagas', xs.length - v.length)}`, 'Continuações');
 }
 const quandoSaga = x => (x.data < hojeISO() ? 'saiu em ' + dataBR(x.data) : 'sai ' + saiEm(x.data));
 // no Agora: o Grátis na Epic (o link abre a página da loja) e o Em promoção (os que a casa quer, perto do menor de todos)
-function agoraGratis() {
+export function agoraGratis() {
   carregarPre();
   const g = S.pre ? S.pre.gratis.itens : [];
   return !g.length ? '' : card('gratis-epic', 'gift', `Grátis na Epic <span class="cont">${g.length}</span>`, `<ul class="titulos">${g.map(x => `<li class="linha-tit"><a class="tit" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer"><span class="t-txt"><span class="t-l1"><b>${esc(x.nome)}</b></span><small class="dest">${esc(ateTxt(x.ate))}</small></span>${ic('external-link', 'ic-s')}</a></li>`).join('')}</ul>`, 'Grátis na Epic');
@@ -57,8 +76,8 @@ function agoraGratis() {
 const EXEMPLO_CAT = { filme: 'Ex.: Para ver em família', serie: 'Ex.: Para ver a dois', jogo: 'Ex.: Para jogar junto', livro: 'Ex.: Para ler nas férias' };
 // O Procurar no alto, com o Abrir tudo e o Fechar tudo dos cartões de cada tipo à direita do campo: no pé de uma janela, o Apagar é só a lixeira
 // (vermelha, o nome no aria-label), um botão pequeno; o Salvar (ou o Atualizar) fica com o resto da largura
-const apagarPe = v => `<button class="btn perigo so-ic" data-a="conf" data-v="${esc(v)}" aria-label="Apagar" title="Apagar">${ic('trash', 'ic-s')}</button>`;
-function telaCategorias() {
+export const apagarPe = v => `<button class="btn perigo so-ic" data-a="conf" data-v="${esc(v)}" aria-label="Apagar" title="Apagar">${ic('trash', 'ic-s')}</button>`;
+export function telaCategorias() {
   let h = topo('Categorias', 'Mais') + campoBusca('cat', 'Procurar nas categorias', DOBRAR_CARTOES);
   // A Nova categoria só com a lista vazia
   if (unicas()) {  // uma lista só, de todos os tipos
@@ -85,10 +104,10 @@ function telaCategorias() {
   }
   return h;
 }
-const ICONE_TIPO = { serie: 'tv', filme: 'film', jogo: 'gamepad', livro: 'book-open' };
+export const ICONE_TIPO = { serie: 'tv', filme: 'film', jogo: 'gamepad', livro: 'book-open' };
 /* O título escrito pela casa, sem TMDB, IGDB nem fonte de livros: só o Nome é obrigatório. O Editar da ficha dele abre esta janela de novo. S.mao
    guarda o que está escrito (o input do teclado põe pelo data-mao) */
-function folhaMao(f) {
+export function folhaMao(f) {
   const m = S.mao, l = ligados();
   const um = (k, i, n, ph = '', extra = '') => `<div class="campo">${lbl(i, n, 'mao-' + k)}<textarea class="inp umalinha" rows="1" id="mao-${k}" data-mao="${k}" maxlength="160" placeholder="${ph}" ${extra}>${esc(m[k])}</textarea></div>`;
   const num = (k, i, n, max) => `<div class="campo">${lbl(i, n, 'mao-' + k)}<input class="inp" id="mao-${k}" data-mao="${k}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="${max}" autocomplete="off" value="${esc(m[k])}"></div>`;
@@ -102,7 +121,7 @@ function folhaMao(f) {
   const capaMao = `<div class="campo" data-resumo="${foto ? 'com a foto' : 'sem a foto'}">${lbl('image', 'Foto da capa')}${foto ? `<div class="mao-capa"><img class="capa g" src="${foto}" alt="A foto da capa" width="108" height="162"></div>` : ''}<div class="acoes${foto ? ' dois' : ''}">${foto ? `<button class="btn perigo" data-a="mao-sem-foto">${ic('trash', 'ic-s')}Tirar a foto</button>` : ''}<button class="btn out" data-a="mao-foto">${ic('image', 'ic-s')}${foto ? 'Trocar a foto' : 'Escolher a foto'}</button></div></div>`;
   return { titulo: f.id ? 'Editar' : 'Escrever à mão', icone: 'nota', corpo: corpo + capaMao, pe: `<button class="btn pri" data-a="mao-salvar">${ic(f.id ? 'check' : 'plus', 'ic-s')}${f.id ? 'Salvar' : 'Adicionar'}</button>` };
 }
-function folhaCategoria(f) {
+export function folhaCategoria(f) {
   const c = f.id ? (S.e.categorias[f.k] || []).find(x => x.id === f.id) : null, F = S.catf;
   const n = c ? S.e.titulos.filter(t => t.categoria === c.id).length : 0;
   // Pelo + da tela Categorias, com mais de um tipo (sem as categorias únicas), o tipo da categoria nova
@@ -118,8 +137,8 @@ function folhaCategoria(f) {
   return { titulo: c ? 'Categoria' : 'Nova categoria', icone: 'tag', corpo, pe };
 }
 // Alterar N títulos (o Selecionar): cada campo começa em Manter, como no InventarIA e no ResolvIA
-const MANTER = '__manter__';
-function folhaLote() {
+export const MANTER = '__manter__';
+export function folhaLote() {
   const ts = S.e.titulos.filter(t => S.sel && S.sel.has(t.id)), L = S.lote, e = S.e;
   if (!ts.length || !L) return null;
   const cats = e.categorias[ts[0].tipo] || [];
@@ -138,6 +157,6 @@ function folhaLote() {
   const pe = `<button class="btn pri" data-a="lote-aplicar"${muda ? '' : ' disabled'}>${ic('check', 'ic-s')}Aplicar</button>`;
   return { titulo: 'Alterar ' + plural(ts.length, 'título', 'títulos'), icone: 'nota', corpo: h, pe };
 }
-async function categorias(corpo) {
+export async function categorias(corpo) {
   try { const r = await api.post('categorias', corpo); S.e.categorias = r.categorias; novaRev(r.rev); S.conf = ''; render(); return true; } catch (err) { toast(err.message); return false; }
 }

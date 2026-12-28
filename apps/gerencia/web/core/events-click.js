@@ -1,4 +1,63 @@
 /* O clique em cada botão da tela. */
+import { gerarExemplo } from "../api/demo-data.js";
+import { FALTA, naoDeu, pedirDeNovo } from "../api/server.js";
+import { semPularUso } from "../components/ai-usage.js";
+import { abrirCamera, camFoto, camGaleria, camLuz, camPronto, fecharCamera } from "../components/camera.js";
+import { dcAcao, ic } from "../components/date-field.js";
+import { irBuscar } from "../components/nav.js";
+import { enviarFoto, escolherArquivo, semAcento, verFoto } from "../components/photos.js";
+import { BUSCA, DESLIGADAS_PADRAO, aplicarBuscas, iaOn, maisTela, temBusca } from "../components/search.js";
+import { FOLHA, abrirFolha, confirmar, fecharFolha, guardaFolha, pintarFolha, sairDaPergunta } from "../components/sheet.js";
+import { fechadas } from "../components/tabs-and-folds.js";
+import { IAS, carregarIA, carregarVoz, comecarFala, terminarFala, vozPronta } from "../components/voice.js";
+import { CATEGORIAS_PADRAO, acharLanc, addYm, aportesFixos, compHoje, contaDe, dataCaixa, ehRec, lancamentosEntre, materializar, novoAporte, proximaYm, recebimentosFixos, temDescontos, temPartes, ymHoje } from "../helpers/cash-math.js";
+import { clone, esc, fData, hoje, iso, numDinheiro, pData, parseNum, plural, store, uid } from "../helpers/format.js";
+import { bancoDe, idxDe, tipoDe, valorHoje } from "../helpers/investments-math.js";
+import { abrirEstava, abrirExtrato, abrirIA, extratoPegar, iaLer, iaPegarArquivo, iaUsarFotos } from "../screens/ai-reader.js";
+import { podeCartaoIA, revisarItemInvest, salvarIA } from "../screens/ai-review.js";
+import { ABERTOS, FB, abrirBanco, bancoBrPorNome, salvarBanco } from "../screens/bank-form.js";
+import { conferirAchado, loteChegou, loteComecar, origensLote, tirarAchado } from "../screens/benefit-cards.js";
+import { ADICIONADO, FBEN, abrirBeneficio, abrirVerBeneficios, contaBen, depoisDoOutro, explicarBeneficio, formOrigem, salvarBeneficio, soltarMilhas, usarBeneficio } from "../screens/benefit-form.js";
+import { BLER, abrirLerBeneficios, benDe, blerFotos, blerLer, blerPegarArquivo, salvarLerBeneficios } from "../screens/benefits-reader.js";
+import { CARTOES_META, cartoesMeta, ehMilhas, nomeMilhas } from "../screens/benefits.js";
+import { FREM, abrirEmail, abrirFixoIA, abrirMenuEmail, abrirRemetente, aplicarEmails, carregarEmails, emailAcao, emailDeAdicionar, mailAcao, openFinanceAcao, rascOF, salvarRemetente, usarFixoIA } from "../screens/bill-emails.js";
+import { CAT_ANO, CAT_PER, abrirMesCat, limiteCat, setCAT_ANO, ymOk } from "../screens/cash-categories.js";
+import { COFRE, FCOF, abrirCofre, abrirContasAno, abrirMovCofre, abrirPeriodo, abrirPix, abrirQuerCofre, acertar, acharCofre, aplicarPeriodo, contasDoAno, gerarPix, salvarMovCofre, salvarQuerCofre } from "../screens/cash-flow.js";
+import { LT, alternarAlto, lselAlterar, lselApagar, lselComecar, lselFim, lselSalvar, mesCaixa } from "../screens/cash.js";
+import { abrirOrdemGraficos, mostrarGrafico, voltarOrdem } from "../screens/charts.js";
+import { CH, abrirCaminho, abrirChat, anexoDe, chatPronto, comecarDitado, confirmarAcaoChat, edDobrar, editarAcaoChat, enviarChat, guardarPerguntas, pararDitado, perguntaNova, perguntasChat, perguntasPadrao, terminarDitado } from "../screens/chat.js";
+import { energiaAcao } from "../screens/energy.js";
+import { LF, MODOS_BEN, REEMB_NOVO, abrirEscolhaBen, abrirEscolhaNovo, abrirLancamento, acaoFormReemb, ligarIR, ligarRacha, luzTravada, pessoasRacha, repeteFixo, round2, setLF, ultimaConta } from "../screens/entry-form-parts.js";
+import { excluirLanc, lerComCamera, salvarLanc } from "../screens/entry-form.js";
+import { FMETA, abrirMeta, origemMeta, salvarMeta } from "../screens/goals.js";
+import { abrirGratis, resolverGratis } from "../screens/home.js";
+import { carregarBens, montarBens } from "../screens/house-goods.js";
+import { addDesconto, lerRecibo, trocarModoDesc } from "../screens/income-deductions.js";
+import { AP, F, TR, abrirAplicar, abrirIndice, abrirInvestimento, abrirTransferir, confirmarAplicar, confirmarTransferir, salvarInvestimento, setF } from "../screens/investment-form.js";
+import { abrirHorizonte, aplicarHorizonte } from "../screens/investments-charts.js";
+import { abrirReserva } from "../screens/investments.js";
+import { OP_TODAS, carregarOport, setOP_TODAS } from "../screens/opportunities.js";
+import { AJ, FC, PF, PG, abrirAjuste, abrirCategoria, abrirPagar, categoriaNova, confirmarAjuste, confirmarFatura, confirmarPagar, pagarFatura, setFC } from "../screens/pay.js";
+import { carregarPromos } from "../screens/promotions.js";
+import { abrirAVista, abrirFormFin, acaoFin } from "../screens/purchase-simulator.js";
+import { abrirSenhaNova, cotacoesAcao, salvarSenhaNova } from "../screens/quotes-and-passwords.js";
+import { acaoReemb } from "../screens/refunds.js";
+import { REL, REL_GR, REL_OB, baixarPdfRelatorio, relDeNovo } from "../screens/report.js";
+import { HF, HV, abrirHoras, abrirVerHoras, apagarHoras, diasSemHoras, horaTravada, montarDiasSemHoras, montarVerHoras, naoTrabalhei, salvarHoras, seguirHorario, tirarFolgas } from "../screens/salary-hours.js";
+import { abrirDicaAnual, carregarDicas, confirmarDicaAnual, juntarE } from "../screens/saving-tips.js";
+import { abrirBackups, abrirVersoes, oQueSai } from "../screens/settings-data.js";
+import { antesTxt, carregarPessoasAviso, copiarTexto, freqDicas } from "../screens/settings.js";
+import { mudarAcesso } from "../shared/access.js";
+import { copiarCampo } from "../shared/copy-field.js";
+import { dobrarLado } from "../shared/side-menu.js";
+import { toast } from "../shared/toast.js";
+import { $, CORES_BANCO, taxaBem } from "./constants.js";
+import { FAIXA_ALVO, salvarTaxaBem } from "./events-input.js";
+import { MAIS_ANCORA, irPara, render } from "./render.js";
+import { api, persistir } from "./save.js";
+import { S, SALARIO, normalizar, salvarUI } from "./state.js";
+import { aplicarTema } from "./theme.js";
+
 /* ------------------------------------------------------------------ eventos */
 document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-a]');
@@ -88,7 +147,7 @@ document.addEventListener('click', ev => {
     case 'cx-grupo': { const f = new Set(store.get('cx-grupos', [])); f.has(v) ? f.delete(v) : f.add(v); store.set('cx-grupos', [...f]); render(); break; }
     case 'cx-periodo': if (v === 'outro') abrirPeriodo(); else { S.ui.cxPeriodo = v; salvarUI(); render(); } break;
     case 'cat-per': if (v === 'outro') abrirMesCat(); else if (CAT_PER.some(([k]) => k === v)) { S.ui.catPer = v; S.ui.cxSel = null; salvarUI(); render(); } break;
-    case 'cat-ano': CAT_ANO += +v; pintarFolha(); break;
+    case 'cat-ano': setCAT_ANO(CAT_ANO + (+v)); pintarFolha(); break;
     case 'cat-mes': if (ymOk(v)) { Object.assign(S.ui, { catPer: 'outro', catMes: v, cxSel: null }); salvarUI(); fecharFolha(); render(); } break;
     case 'cx-per-pre': aplicarPeriodo(...v.split(',')); break;
     case 'cx-per-ok': aplicarPeriodo($('#per-atras').value, $('#per-frente').value); break;
@@ -135,7 +194,7 @@ document.addEventListener('click', ev => {
     }
     case 'dicas-conferir': if (S.dicas) S.dicas.conferindo = true; render(); carregarDicas(true); break;
     case 'op-conferir': if (S.oport) S.oport.conferindo = true; render(); carregarOport(true); break;
-    case 'op-todas': OP_TODAS = !OP_TODAS; render(); break;
+    case 'op-todas': setOP_TODAS(!OP_TODAS); render(); break;
     case 'op-grupo': { const f = new Set(store.get('op-grupos', [])); f.has(v) ? f.delete(v) : f.add(v); store.set('op-grupos', [...f]); render(); break; }
     case 'op-alvo-limpar': { const k = el.dataset.k; if (FAIXA_ALVO[k] && S.d.ajustes[k] != null) persistir(d => { d.ajustes[k] = null; }, 'Alvo tirado'); break; }
     case 'promo-conferir': if (S.promos) S.promos.conferindo = true; render(); carregarPromos(true); break;
@@ -192,7 +251,7 @@ document.addEventListener('click', ev => {
         .then(ok => {
           if (!ok) return;
           if (!outro) { fecharFolha(); return; }
-          FC = Object.assign(categoriaNova(c.tipo), { erro: '' });  // A próxima do mesmo tipo
+          setFC(Object.assign(categoriaNova(c.tipo), { erro: '' }));  // A próxima do mesmo tipo
           depoisDoOutro('#cat-nome');
         });
       break;
@@ -284,7 +343,7 @@ document.addEventListener('click', ev => {
     case 'lf-ler-recibo': lerRecibo(); break;
     case 'desc-abrir': S.ui.descAberto = S.ui.descAberto === v ? null : v; render(); break;
     case 'lf-salvar': salvarLanc(v, !!el.dataset.mais); break;
-    case 'lf-duplicar': LF = Object.assign({}, LF, { id: null, virtual: false, recorrencia: null, competencia: null, grupo: null, parcela: null, compra: '', repete: 'nao', pagoMexido: false, codigo: '', codAberto: undefined, rbPedido: '', rbFim: null, duplicando: true }); pintarFolha(); break;
+    case 'lf-duplicar': setLF(Object.assign({}, LF, { id: null, virtual: false, recorrencia: null, competencia: null, grupo: null, parcela: null, compra: '', repete: 'nao', pagoMexido: false, codigo: '', codAberto: undefined, rbPedido: '', rbFim: null, duplicando: true })); pintarFolha(); break;
     case 'lf-excluir': excluirLanc(); break;
     // imagens e IA
     case 'falar': if (!vozPronta()) break; abrirIA(S.ui.tab === 'investimentos' ? 'invest' : 'caixa', 'voz'); break;
@@ -574,7 +633,7 @@ document.addEventListener('click', ev => {
     }
     case 'f-salvar': salvarInvestimento(!!el.dataset.mais); break;
     case 'f-duplicar':
-      F = Object.assign(F, { id: null, original: null, duplicando: true, nome: F.nome ? F.nome + ' (cópia)' : '' });
+      setF(Object.assign(F, { id: null, original: null, duplicando: true, nome: F.nome ? F.nome + ' (cópia)' : '' }));
       pintarFolha(); break;
     case 'f-excluir': {
       const alvo = F.id, nome = F.nome;

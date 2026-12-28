@@ -1,4 +1,19 @@
 /* À vista ou parcelado, e o financiamento. */
+import { campoData, ic } from "../components/date-field.js";
+import { maisCab, maisLead, rotuloCampo } from "../components/search.js";
+import { FOLHA, abrirFolha, confirmar, fecharFolha, pintarFolha } from "../components/sheet.js";
+import { persistir, recusar } from "../core/save.js";
+import { S } from "../core/state.js";
+import { MESES_LONGOS, compHoje, diaExtenso, memo } from "../helpers/cash-math.js";
+import { NF2, brl, brlFora, diasEntre, esc, hoje, iso, pData, pct, plural, uid } from "../helpers/format.js";
+import { aliquota, porEscopo, rotuloTaxa, taxaAnual, tipoDe, valorHoje } from "../helpers/investments-math.js";
+import { lixeiraPe } from "./benefit-form.js";
+import { maisMesesD } from "./benefits.js";
+import { btOutro, round2 } from "./entry-form-parts.js";
+import { parcelaDe } from "./entry-form.js";
+import { fimDoMes } from "./home.js";
+import { nomeMesH } from "./salary-hours.js";
+
 // Economia real do plano anual: o desconto menos o que o dinheiro das mensalidades renderia nos seus investimentos.
 // O dinheiro sai mês a mês, então vale o investimento seu com liquidez diária que rende mais (líquido de IR);
 // sem nenhum com liquidez diária, a média dos seus investimentos; sem investimentos, 100% do CDI.
@@ -19,17 +34,17 @@ function rendaReserva() {
     return { r: (+S.d.indices.cdi || 0) / 100, ir: 'reg', onde: `a 100% do CDI (${pct(+S.d.indices.cdi || 0)}% a.a.)`, curto: '100% do CDI' };
   });
 }
-function economiaReal(mensal, anual) {
+export function economiaReal(mensal, anual) {
   const rs = rendaReserva(), rm = Math.pow(1 + rs.r, 1 / 12) - 1;
   let pv = 0; // quanto precisa estar investido hoje para pagar as 12 mensalidades
   for (let k = 0; k < 12; k++) pv += mensal / (1 + (Math.pow(1 + rm, k) - 1) * (1 - aliquota(rs.ir, k * 30.44)));
   return { real: pv - anual, rende: 12 * mensal - pv, desconto: 12 * mensal - anual, rs };
 }
-const realDe = x => memo('real:' + x.id + ':' + x.valor + ':' + x.preco_anual, () => economiaReal(x.valor, x.preco_anual));
+export const realDe = x => memo('real:' + x.id + ':' + x.valor + ':' + x.preco_anual, () => economiaReal(x.valor, x.preco_anual));
 
 /* À vista ou parcelado? Quanto precisa estar rendendo hoje para pagar as parcelas (a primeira em 30 dias), contra o preço à vista; e se, à vista, o
    mês fecha no vermelho. O avista.py */
-let AV = null;
+export let AV = null;
 function comparaCompra(avista, vezes, parcela) {
   const rs = rendaReserva(), rm = Math.pow(1 + rs.r, 1 / 12) - 1;
   let pv = 0;
@@ -38,7 +53,7 @@ function comparaCompra(avista, vezes, parcela) {
   return { melhor: Math.abs(dif) < Math.max(1, avista * 0.005) ? 'tanto_faz' : dif > 0 ? 'avista' : 'parcelado', dif: round2(Math.abs(dif)), total: round2(parcela * vezes),
     falta: f.ent > 0 && f.res >= 0 ? Math.max(0, round2(avista - f.res)) : 0, rs };
 }
-function respostaCompra() {
+export function respostaCompra() {
   const f = AV, n = +f.vezes || 0;
   if (!(f.avista > 0 && f.parcela > 0 && n >= 2 && n <= 120)) return '';
   const r = comparaCompra(f.avista, n, f.parcela);
@@ -48,7 +63,7 @@ function respostaCompra() {
     <div class="ajuda">Parcelado, o total é ${brl(r.total)}. O rendimento usado é o ${r.rs.curto === '100% do CDI' ? 'do CDI' : `de ${esc(r.rs.curto)}`}.</div>`;
 }
 // da Nova despesa vêm as parcelas (o valor dela é o total parcelado); falta só o preço à vista
-function abrirAVista(total, vezes) {
+export function abrirAVista(total, vezes) {
   AV = { avista: 0, vezes: vezes || '', parcela: total && vezes >= 2 ? parcelaDe(total, vezes) : 0 };
   const din = k => `<div class="pref"><span>R$</span><input id="av-${k}" data-av="${k}" inputmode="numeric" autocomplete="off" value="${AV[k] ? NF2.format(AV[k]) : ''}" placeholder="0,00"></div>`;
   abrirFolha(() => ({ titulo: 'À vista ou parcelado?', icone: 'percent', corpo: `<div class="campo"><label for="av-avista">Preço à vista</label>${din('avista')}</div>
@@ -56,12 +71,12 @@ function abrirAVista(total, vezes) {
       <div class="campo"><label for="av-parcela">Cada parcela</label>${din('parcela')}</div></div>
     <div class="campo" id="av-resposta" aria-live="polite">${respostaCompra()}</div>` }), null, true);
 }
-const cardAVista = () => `<section class="card" id="avista">${maisCab('percent', 'À vista ou parcelado?')}${maisLead('Compara os dois preços, com o que o seu dinheiro renderia até pagar as parcelas.')}
+export const cardAVista = () => `<section class="card" id="avista">${maisCab('percent', 'À vista ou parcelado?')}${maisLead('Compara os dois preços, com o que o seu dinheiro renderia até pagar as parcelas.')}
   <button class="btn out pe-status" data-a="avista">${ic('percent')}Fazer a conta</button></section>`;
 
 /* O financiamento da casa, do carro ou o empréstimo. Quanto falta, e se vale antecipar contra deixar o dinheiro rendendo. As contas são as do
    financia.py, centavo a centavo: parcelas, resumo, simular */
-const finOn = () => S.d.ajustes.financia === true;
+export const finOn = () => S.d.ajustes.financia === true;
 const FIN_TIPOS = [['casa', 'Casa', 'home'], ['carro', 'Carro', 'car'], ['emprestimo', 'Empréstimo', 'hand-coins'], ['outro', 'Outro', 'dots']];
 const icFin = f => (FIN_TIPOS.find(t => t[0] === f.tipo) || FIN_TIPOS[3])[2];
 const taxaMesFin = f => f.juros_em === 'mes' ? f.juros / 100 : Math.pow(1 + f.juros / 100, 1 / 12) - 1;
@@ -111,10 +126,10 @@ function simularFin(f, valor, corta) {
   return { valor, menos: sem.faltam - com.faltam, economia, renderia, quita: !com.faltam, rs,
     melhor: Math.abs(dif) < Math.max(1, Math.max(economia, renderia) * 0.03) ? 'tanto_faz' : dif > 0 ? 'antecipar' : 'investir', de: sem.proxima.valor, para: com.proxima ? com.proxima.valor : 0 };
 }
-const faltaFin = () => finOn() ? memo('faltaFin', () => round2(S.d.financiamentos.reduce((s, f) => s + resumoFin(f).falta, 0))) : 0;
+export const faltaFin = () => finOn() ? memo('faltaFin', () => round2(S.d.financiamentos.reduce((s, f) => s + resumoFin(f).falta, 0))) : 0;
 const barraFin = r => `<span class="ben-barra" aria-hidden="true"><i style="width:${Math.round(r.pagas / Math.max(1, r.pagas + r.faltam) * 100)}%"></i></span>`;
 const deQuantas = r => r.faltam ? `${r.faltam === 1 ? 'Falta' : 'Faltam'} ${r.faltam} de ${plural(r.pagas + r.faltam, 'parcela', 'parcelas')}` : 'Tudo pago';
-function cardFin() {
+export function cardFin() {
   const fs = S.d.financiamentos;
   return `<section class="card" id="financiamentos">${maisCab('hand-coins', 'Financiamentos', fs.length > 1 ? brl(faltaFin(), 0) : '')}${maisLead('Quanto falta para quitar hoje. Toque para ver se vale antecipar.')}
     ${fs.map(f => { const r = resumoFin(f); return `<button class="banco-row cofre-row" data-a="fin" data-id="${esc(f.id)}"><span class="ini" style="--c:var(--accent)">${ic(icFin(f), 'ic-s')}</span>
@@ -122,7 +137,7 @@ function cardFin() {
       || `<button class="btn nova larga pe-banco" data-a="fin-novo">${ic('plus')}Novo financiamento</button>`}</section>`;
 }
 const FIN_VALORES = [1000, 5000, 10000];
-let FIN = null, FFIN = null;
+export let FIN = null, FFIN = null;
 const acharFin = () => S.d.financiamentos.find(x => x.id === (FIN && FIN.id));
 const mesAnoFin = s => `${MESES_LONGOS[+s.slice(5, 7) - 1]} de ${s.slice(0, 4)}`;
 const dinFin = (k, id = k) => `<div class="pref${FFIN.erros[k] ? ' erro' : ''}"><span>R$</span><input id="fin-${id}" data-fin="${k}" inputmode="numeric" autocomplete="off" value="${FFIN[k] ? NF2.format(FFIN[k]) : ''}" placeholder="0,00"></div>${erroFin(k)}`;
@@ -130,7 +145,7 @@ const erroFin = k => FFIN.erros[k] ? `<div class="msg-erro">${FFIN.erros[k]}</di
 const segFin = (acao, rotulo, ops, vale) => `<div class="seg mini" data-sc-grade role="radiogroup" aria-label="${rotulo}">${ops.map(([v, t, i]) =>
   `<button type="button" class="${v === vale ? 'on' : ''}" role="radio" aria-checked="${v === vale}" data-a="${acao}" data-v="${v}">${ic(i, 'ic-s')}${t}</button>`).join('')}</div>`;
 const CORTA_FIN = [['parcelas', 'Cortar parcelas', 'calendar'], ['valor', 'Baixar a parcela', 'trendDown']];
-function respostaFin() {
+export function respostaFin() {
   const f = acharFin(), r = f && simularFin(f, FIN.valor, FIN.corta);
   if (!r) return '';
   const c = r.rs.curto, onde = c === '100% do CDI' ? 'a 100% do CDI' : c === 'seus investimentos' ? 'como os seus investimentos' : `em ${esc(c)}`;
@@ -171,7 +186,7 @@ function abrirFin(id) {
   });
 }
 // o contrato: Novo e Editar financiamento
-function abrirFormFin(id) {
+export function abrirFormFin(id) {
   const f = id && S.d.financiamentos.find(x => x.id === id);
   FFIN = f ? { id, nome: f.nome, tipo: f.tipo, valor: f.valor, juros: String(f.juros).replace('.', ','), juros_em: f.juros_em, vezes: String(f.vezes), primeira: f.primeira, sac: f.sac, erros: {} }
     : { id: '', nome: '', tipo: 'casa', valor: 0, juros: '', juros_em: 'ano', vezes: '', primeira: '', sac: true, erros: {} };
@@ -261,7 +276,7 @@ function salvarBancoFin() {
   if (Object.keys(f.erros).length) { pintarFolha(); return; }
   mudarFin(x => { x.banco = { valor: f.valor, faltam: n, data: f.data }; }, 'Acertado pelo banco');
 }
-function acaoFin(a, id, v) {
+export function acaoFin(a, id, v) {
   switch (a) {
     case 'fin': abrirFin(id); break;
     case 'fin-novo': abrirFormFin(); break;

@@ -1,4 +1,17 @@
 /* Os Gráficos. */
+import { guarda } from "../components/fields.js";
+import { card, topo } from "../components/header.js";
+import { esc, filtrosAbertos, guardada, guardar, ic } from "../components/icons.js";
+import { mosaicoGrade } from "../components/mosaic.js";
+import { comLado } from "../components/nav.js";
+import { render } from "../core/render.js";
+import { NOMES, S, api } from "../core/state.js";
+import { estiloCor } from "../core/theme.js";
+import { hojeISO, ligados, semFechar } from "../helpers/format.js";
+import { toast } from "../shared/toast.js";
+import { ICONE_APP, cardNaoAbriu, deNovo, listaAgora } from "./home.js";
+import { filtroGrupo, filtrosResumo, opsTipo } from "./search.js";
+
 /* ---------- Mais, Configurações e Sobre */
 // No computador, com a barra lateral à vista (`comLado`, o mesmo 1000 px do styles.css), o Mais deixa de fora a linha cuja tela já está na barra
 // (`telasDoLado`); no celular, tudo. Hoje a barra tem Agora, Buscar, Concluídos e Mais (e as situações, que abrem o Buscar): nenhuma linha do Mais
@@ -9,9 +22,9 @@
    até o novo chegar; o esqueleto só na primeira vez */
 // As opções na ordem e com os nomes de todos os apps, mais o Outro, no fim
 const G_PERIODOS = [['mes', 'Este mês'], ['mes-passado', 'Mês passado'], ['90d', 'Últimos 3 meses'], ['ano', 'Este ano'], ['12m', 'Último ano'], ['tudo', 'Tudo']];
-const REL_ITENS = 'odisseia-rel-itens';  // o Mostrar itens do Relatório (o aparelho lembra; desligado de início)
-const relItens = () => guardada(REL_ITENS) === '1';
-const telaGr = () => S.tela === 'graficos' || S.tela === 'relatorio';
+export const REL_ITENS = 'odisseia-rel-itens';  // o Mostrar itens do Relatório (o aparelho lembra; desligado de início)
+export const relItens = () => guardada(REL_ITENS) === '1';
+export const telaGr = () => S.tela === 'graficos' || S.tela === 'relatorio';
 function grQuery(rel) {
   const q = new URLSearchParams();
   q.set('periodo', S.gr.periodo);
@@ -28,7 +41,7 @@ function pdfQuery() {
   if (/^#[0-9a-f]{6}$/i.test(tinta)) q.set('tinta', tinta);
   return q.toString();
 }
-function carregarGr(forcar) {
+export function carregarGr(forcar) {
   const g = S.gr, qs = grQuery(S.tela === 'relatorio'), rev = S.e.rev;
   if (!forcar && g.qs === qs && g.rev === rev && (g.dados || g.lendo || g.erro)) return;  // o erro fica até mudar o filtro ou a lista
   Object.assign(g, { qs, rev, lendo: true, erro: '' });
@@ -36,7 +49,7 @@ function carregarGr(forcar) {
     .catch(err => { if (g.qs === qs) { g.erro = err.message; g.lendo = false; if (telaGr()) render(); } });
 }
 // o Quantos de quantos: o anel de 44 px, o feito sobre o total; a parte (37%, 4,5%) vem do servidor, a mesma do PDF
-function anel(n) {
+export function anel(n) {
   const c = 2 * Math.PI * 15, v = Math.min(1, n.valor / Math.max(1, n.de));
   return `<span class="anel" role="img" aria-label="${n.valor} de ${n.de}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="a-bg" cx="18" cy="18" r="15"/><circle class="a-fg" cx="18" cy="18" r="15" stroke-dasharray="${(v * c).toFixed(1)} ${c.toFixed(1)}" opacity="${Math.ceil(v)}"/></svg><b>${n.parte}</b></span>`;
 }
@@ -90,10 +103,10 @@ function datasTexto(de, ate) {
   if (a[0] === b[0] && a[1] === b[1]) return `${a[2]}${de === ate ? '' : ` a ${b[2]}`} de ${MES_C[b[1] - 1]}${ano(b, ' de ')}`;
   return [a, b].map(x => `${x[2]} ${MES_C[x[1] - 1]}${ano(x, ' ')}`).join(' a ');
 }
-const anoMes = (a, m) => { const d = new Date(a, m, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+export const anoMes = (a, m) => { const d = new Date(a, m, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 // Também na janela, para o Visto em (o S.cal, com a data nele)
-const calAgora = () => S.folha ? S.cal : S.gr.cal;
-function mesG(c) {
+export const calAgora = () => S.folha ? S.cal : S.gr.cal;
+export function mesG(c) {
   const v = c.v || S.gr[c.qual], j = c.v ? '-j' : '', hj = hojeISO(), min = c.futuro ? hj : c.qual === 'ate' ? S.gr.de : '', max = c.futuro ? anoMes(+hj.slice(0, 4) + 2, 11) + '-31' : hj, [a, m] = c.mes.split('-').map(Number), marca = (sim, eHoje) => (sim ? ' on' : '') + (eHoje ? ' hoje' : '');
   const cab = (n, antes, depois, temAntes, temDepois, nome, dito) => `<div class="cal-cab"><button type="button" class="icbtn cal-nav" id="cal-antes${j}" data-a="cal-mes" data-v="${-n}" aria-label="${antes}"${temAntes ? '' : ' disabled'}>${ic('back')}</button><button type="button" class="cal-tit" id="cal-tit${j}" data-a="cal-meses" aria-label="${dito}">${nome}</button><button type="button" class="icbtn cal-nav" id="cal-depois${j}" data-a="cal-mes" data-v="${n}" aria-label="${depois}"${temDepois ? '' : ' disabled'}>${ic('chev')}</button></div>`;
   if (c.meses) return `<div class="cal" role="group" aria-label="Escolher o mês">${cab(12, 'Ano anterior', 'Próximo ano', min.slice(0, 4) < c.mes.slice(0, 4), max.slice(0, 4) > c.mes.slice(0, 4), a, 'Voltar aos dias')}
@@ -109,8 +122,8 @@ const grDatas = () => `<div class="fg-datas">${[['de', 'De'], ['ate', 'Até']].m
   const aberto = !!S.gr.cal && S.gr.cal.qual === q;
   return `<div><button type="button" class="f-chip" id="g-${q}" data-a="g-data" data-v="${q}" aria-expanded="${aberto}">${ic('calendar', 'ic-s')}${t} ${datasTexto(S.gr[q], S.gr[q])}</button>${aberto ? mesG(S.gr.cal) : ''}</div>`;
 }).join('')}</div>`;
-const guardarPer = () => { guardar('odisseia-g-periodo', S.gr.periodo); guardar('odisseia-g-datas', JSON.stringify({ de: S.gr.de, ate: S.gr.ate })); };
-function grFiltro(k, v) {
+export const guardarPer = () => { guardar('odisseia-g-periodo', S.gr.periodo); guardar('odisseia-g-datas', JSON.stringify({ de: S.gr.de, ate: S.gr.ate })); };
+export function grFiltro(k, v) {
   const g = S.gr, d = g.dados, hj = hojeISO();
   if (k === 'g-tipo') g.tipo = v;
   else {
@@ -120,9 +133,9 @@ function grFiltro(k, v) {
   }
   render();
 }
-const focar = id => { const el = document.getElementById(id); if (el) el.focus({ preventScroll: true }); };
+export const focar = id => { const el = document.getElementById(id); if (el) el.focus({ preventScroll: true }); };
 // o mês redesenhado: o foco continua na seta tocada; quando ela apaga (ou o mês foi escolhido), vai para o nome do mês
-function pintarMes(muda) {
+export function pintarMes(muda) {
   Object.assign(calAgora(), muda);
   render();
   if (!document.activeElement || !document.activeElement.closest('.cal')) focar(S.folha ? 'cal-tit-j' : 'cal-tit');
@@ -188,16 +201,16 @@ function listaGr(d, rel) {
 const relItensHtml = s => card('r-' + s.tipo, s.icone, `${esc(s.nome)} <span class="cont">${s.titulos.length}</span>`, `<ul class="rel-list">${s.titulos.map(t => `<li><span class="rel-m"><b>${esc(t.nome)}${t.ano ? ` <span class="ano">${esc(t.ano)}</span>` : ''}</b>${t.categoria ? `<small><span class="cat-dot" style="${estiloCor(t.cor)}"></span>${esc(t.categoria)}</small>` : ''}</span><span class="rel-r${t.visto ? ' visto' : ''}">${esc(t.situacao)}${t.ep ? ` · ${esc(t.ep)}` : ''}<small>${esc(t.data)}</small></span></li>`).join('')}</ul>`, 'r-' + s.tipo);
 // A mesma Ordem dos cartões nos Gráficos e no Agora (e no Relatório), cada tela com a sua ordem e os seus escondidos
 const cartoesGr = rel => { const d = S.gr.dados; return d && d.numeros[0].valor ? listaGr(d, rel) : []; };
-const ORDEM = {
+export const ORDEM = {
   graficos: { ordem: 'graficos_ordem', ocultos: 'graficos_ocultos', texto: 'A ordem dos Gráficos e quais cartões aparecem, para todos da casa.', lista: () => cartoesGr(false) },
   relatorio: { ordem: 'relatorio_ordem', ocultos: 'relatorio_ocultos', texto: 'A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa.', lista: () => cartoesGr(true) },
   agora: { ordem: 'agora_ordem', ocultos: 'agora_ocultos', texto: 'A ordem do Agora e quais cartões aparecem, para todos da casa.', lista: listaAgora },
 };
-function cartoesDe(onde, padrao) {
+export function cartoesDe(onde, padrao) {
   const o = ORDEM[onde], c = o.lista(), a = S.e.ajustes, oc = new Set(a[o.ocultos] || []), por = new Map(c.map(x => [x.id, x]));
   return ordenarCartoes(c.map(x => x.id), padrao ? [] : a[o.ordem] || []).map(id => Object.assign(por.get(id), { off: oc.has(id) }));
 }
-const botaoOrdem = onde => `<button type="button" class="ordem-fim" data-a="gr-ordem-abrir" data-v="${onde}">${ic('sliders-horizontal')}Ordem dos cartões</button>`;
+export const botaoOrdem = onde => `<button type="button" class="ordem-fim" data-a="gr-ordem-abrir" data-v="${onde}">${ic('sliders-horizontal')}Ordem dos cartões</button>`;
 // a aba: o Resumo, os alertas e as listas do Relatório na largura toda, os gráficos em mosaico entre eles
 function grAba(onde) {
   let h = '', mos = '';
@@ -208,7 +221,7 @@ function grAba(onde) {
 }
 // a janela: a frase, uma linha por cartão (o ícone, o nome, a alça e a chave Mostrar; o desligado, apagado) e, no pé, sempre
 // à vista, o Voltar à ordem de sempre (na ordem de sempre, desativado); ele volta só a ordem
-function folhaOrdem(f) {
+export function folhaOrdem(f) {
   const onde = f.onde || 'graficos', rows = cartoesDe(onde), salvo = S.e.ajustes[ORDEM[onde].ordem] || [];
   const linhas = rows.map(r => `<li class="ord-linha${r.off ? ' off' : ''}" data-cartao="${esc(r.id)}"><span class="ord-ic" aria-hidden="true">${ic(r.icone)}</span><b class="ord-nome">${esc(r.nome)}</b>`
     + (rows.length > 1 ? `<button type="button" class="icbtn grip" data-arrasta="gr" tabindex="-1" aria-label="Arrastar ${esc(r.nome)}" title="Arrastar para mudar a ordem">${ic('grip-vertical')}</button>` : '')
@@ -216,12 +229,12 @@ function folhaOrdem(f) {
   return { titulo: 'Ordem dos cartões', icone: 'grip-vertical', corpo: `<p class="lead ord-nota">${ORDEM[onde].texto}</p><ol class="ord-lista">${linhas}</ol>`,
     pe: `<button type="button" class="btn out ord-voltar" data-a="gr-ordem-voltar"${salvo.length ? '' : ' disabled'}>${ic('rotate-ccw', 'ic-s')}Voltar à ordem de sempre</button>` };
 }
-async function salvarGr(corpo) {
+export async function salvarGr(corpo) {
   try { S.e.ajustes = (await api.post('ajustes', corpo)).ajustes; render(); } catch (err) { toast(err.message); }
 }
 // o cartão solto no lugar de outro; os guardados que a aba não tem agora (outro filtro, o Mostrar itens desligado) continuam depois do mesmo cartão
 // de antes (iam para o fim da ordem)
-function soltarCartao(id, para) {
+export function soltarCartao(id, para) {
   const onde = (S.folha && S.folha.onde) || 'graficos', chave = ORDEM[onde].ordem;
   const ids = cartoesDe(onde).map(r => r.id), i = ids.indexOf(id), j = ids.indexOf(para);
   if (i < 0 || j < 0 || i === j) return;
@@ -232,7 +245,7 @@ function soltarCartao(id, para) {
   resto.forEach(x => ids.splice(ids.indexOf(salvo[salvo.indexOf(x) - 1]) + 1, 0, x));
   salvarGr({ [chave]: igual ? [] : ids });
 }
-function telaGraficos() {
+export function telaGraficos() {
   const alto = topo('Gráficos', comLado() || !guarda() ? '' : 'Mais');  // Na barra, sem o Voltar
   if (S.e.nao_abriu) return alto + cardNaoAbriu();  // Os zeros de uma casa vazia não são verdade
   carregarGr();
@@ -242,7 +255,7 @@ function telaGraficos() {
 }
 // o Relatório (antes «Relatório da jornada»; o modelo é o #/relatorio do InventarIA): o cabeçalho dos relatórios dos apps, os números, os gráficos,
 // os títulos de cada tipo (o Mostrar itens) e a marca da CorrerIA Code; o PDF sai igual
-const telaRelatorio = () => semFechar(telaRelatorioCorpo);
+export const telaRelatorio = () => semFechar(telaRelatorioCorpo);
 function telaRelatorioCorpo() {
   const alto = topo('Relatório', comLado() ? '' : 'Mais');
   if (S.e.nao_abriu) return alto + cardNaoAbriu();
@@ -258,7 +271,7 @@ function telaRelatorioCorpo() {
 // no computador, os gráficos (e os cartões do Agora) em duas colunas, em mosaico (o do GerencIA): cada um na coluna mais
 // curta, sem buraco; as linhas da grade têm 2 px e cada cartão ocupa as da altura dele; no fim, o último de cada coluna
 // estica até o mais comprido
-const MOSAICO_LINHA = 2;
-function mosaicoG() { document.querySelectorAll('#app .g-mosaico').forEach(g => mosaicoGrade(g)); }
+export const MOSAICO_LINHA = 2;
+export function mosaicoG() { document.querySelectorAll('#app .g-mosaico').forEach(g => mosaicoGrade(g)); }
 let MOS_T = 0;
 addEventListener('resize', () => { clearTimeout(MOS_T); MOS_T = setTimeout(mosaicoG, 120); });

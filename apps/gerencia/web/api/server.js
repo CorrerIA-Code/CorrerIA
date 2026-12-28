@@ -1,23 +1,27 @@
 /* Os pedidos ao servidor. */
+import { ic } from "../components/date-field.js";
+import { S } from "../core/state.js";
+import { esc } from "../helpers/format.js";
+
 /* ------------------------------------------------------------------ API */
 /* Todo pedido ao servidor sai daqui. Sem rede, o fetch dá um erro do navegador, em inglês («Failed to fetch»), e com o app parado ou reiniciando o
    Home Assistant responde 502: a pessoa lê o que houve e o que fazer. semRede: a tela que não carregou diz só o começo (curto), com o Tentar de
    novo, e carrega sozinha na volta (o quandoVoltar). O GerencIA responde em JSON (só o relatório vem numa página, com 200): um erro numa página, ou
    uma página no lugar dos dados («Unexpected token '<'»), é do Home Assistant ou do endereço de fora da casa */
-const FORA_DO_AR = { rede: [`Sem conexão com o ${globalThis.appsDoSite?.casa().onde || "Home Assistant"}.`, 'Tente de novo.'], app: ['O GerencIA não respondeu.', 'Espere um pouco e tente de novo.'],
+export const FORA_DO_AR = { rede: [`Sem conexão com o ${globalThis.appsDoSite?.casa().onde || "Home Assistant"}.`, 'Tente de novo.'], app: ['O GerencIA não respondeu.', 'Espere um pouco e tente de novo.'],
   sessao: [`A sessão do ${globalThis.appsDoSite?.casa().onde || "Home Assistant"} expirou.`, 'Recarregue a página.'] };
-const foraDoAr = k => Object.assign(new Error(FORA_DO_AR[k].join(' ')), { semRede: true, curto: FORA_DO_AR[k][0] });
-async function pedir(url, op) {
+export const foraDoAr = k => Object.assign(new Error(FORA_DO_AR[k].join(' ')), { semRede: true, curto: FORA_DO_AR[k][0] });
+export async function pedir(url, op) {
   let r;
   try { r = await fetch(url, op); } catch (e) { throw e && e.name === 'AbortError' ? e : foraDoAr('rede'); }
   if (!r.ok && !/json/.test(r.headers.get('Content-Type') || '')) throw foraDoAr(r.status === 401 || r.status === 403 ? 'sessao' : 'app');
   return r;
 }
 // o que não deu certo (antes) e o porquê; sem conexão ou com os dados que não abriram, a frase do porquê já diz tudo
-const naoDeu = (antes, e) => e && (e.semRede || e.codigo === 'nao_abriu' || e.codigo === 'so_adm') ? e.message : antes + ' ' + ((e && e.message) || '');
+export const naoDeu = (antes, e) => e && (e.semRede || e.codigo === 'nao_abriu' || e.codigo === 'so_adm') ? e.message : antes + ' ' + ((e && e.message) || '');
 // o que falhou sem conexão se refaz sozinho: a cada 5 segundos, com a tela à vista, e quando o aparelho diz que a rede voltou
-const SEM_REDE = { fazer: new Map(), t: null };
-function quandoVoltar(nome, fazer) {
+export const SEM_REDE = { fazer: new Map(), t: null };
+export function quandoVoltar(nome, fazer) {
   SEM_REDE.fazer.set(nome, fazer);
   if (!SEM_REDE.t) SEM_REDE.t = setInterval(conferirVolta, 5000);
 }
@@ -33,33 +37,33 @@ function conferirVolta() {
 window.addEventListener('online', conferirVolta);
 document.addEventListener('visibilitychange', conferirVolta);
 // A busca que não acha nada diz o mesmo em toda tela (a frase dos 8 apps), com o Limpar embaixo (o que o X do campo faz)
-const nadaAchado = (acao, onde = '') => `Nada com esse nome${onde}. Tente outra palavra.<br><br><button type="button" class="btn out" ${acao}>${ic('x')}Limpar</button>`;
-const falhaHtml = (texto, acao) => `<div class="vazio">${esc(texto)}<br><br><button type="button" class="btn out" ${acao}>${ic('refresh')}Tentar de novo</button></div>`;
+export const nadaAchado = (acao, onde = '') => `Nada com esse nome${onde}. Tente outra palavra.<br><br><button type="button" class="btn out" ${acao}>${ic('x')}Limpar</button>`;
+export const falhaHtml = (texto, acao) => `<div class="vazio">${esc(texto)}<br><br><button type="button" class="btn out" ${acao}>${ic('refresh')}Tentar de novo</button></div>`;
 /* 1.192.0 (a conferência: «cada tela diz o que houve»): o que um cartão ou uma janela pede sozinho e não chegou fica em FALTA, com a frase.
    Antes, um dizia «Nenhuma senha cadastrada.», outro ficava em Carregando… para sempre. O lugar dele mostra a frase com o Tentar de novo, não
    pede de novo a cada desenho e, sem conexão, se completa sozinho na volta. */
-const FALTA = new Map();  // o nome do pedido -> { texto, pedir }
-function faltou(nome, e, pedir) {
+export const FALTA = new Map();  // o nome do pedido -> { texto, pedir }
+export function faltou(nome, e, pedir) {
   FALTA.set(nome, { texto: e.semRede ? e.curto : e.message, pedir });
   if (e.semRede) quandoVoltar(nome, () => pedirDeNovo(nome));
 }
-function pedirDeNovo(nome) {
+export function pedirDeNovo(nome) {
   const x = FALTA.get(nome);
   FALTA.delete(nome);
   SEM_REDE.fazer.delete(nome);
   if (x) x.pedir();
 }
 const deNovo = nome => `data-a="falta-de-novo" data-v="${nome}"`;
-const faltaCartao = nome => FALTA.has(nome) ? `<div class="status manual">${esc(FALTA.get(nome).texto)}</div>
+export const faltaCartao = nome => FALTA.has(nome) ? `<div class="status manual">${esc(FALTA.get(nome).texto)}</div>
     <button class="btn out" ${deNovo(nome)}>${ic('refresh')}Tentar de novo</button>` : '';
-const faltaJanela = nome => FALTA.has(nome) ? falhaHtml(FALTA.get(nome).texto, deNovo(nome)) : '';
-async function jsonOk(r) {
+export const faltaJanela = nome => FALTA.has(nome) ? falhaHtml(FALTA.get(nome).texto, deNovo(nome)) : '';
+export async function jsonOk(r) {
   if (r.ok) return r.json().catch(e => { throw e && e.name === 'AbortError' ? e : foraDoAr('app'); });
   let msg = `Erro ${r.status}`, codigo = '';
   try { const j = await r.json(); msg = j.erro || msg; codigo = j.codigo || ''; } catch { /* sem corpo */ }
   throw Object.assign(new Error(msg), { codigo });
 }
-const apiServidor = {
+export const apiServidor = {
   state: () => pedir('api/state', { cache: 'no-store' }).then(jsonOk),
   previsao: () => pedir('api/previsao', { cache: 'no-store', priority: 'low' }).then(jsonOk),
   pix: c => pedir('api/pix', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) }).then(jsonOk),

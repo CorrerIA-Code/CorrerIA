@@ -1,20 +1,31 @@
 /* Ler a lista de uma foto ou de um texto. */
+import { erroMsg, lida, toast } from "../api/server.js";
+import { COD, abreCod } from "../components/barcode.js";
+import { setVozRec, vozRec } from "../components/voice.js";
+import { $, arr, esc } from "../core/boot.js";
+import { MODO, estado } from "../core/state.js";
+import { norm } from "../helpers/format.js";
+import { HIST_ABERTO, pintaHist, setHIST_ABERTO } from "./history.js";
+import { casaDe } from "./settings-extras.js";
+import { VOZ_CASA, pararFala, pintaGrav } from "./speak.js";
+
 // ===== Ler itens de fotos ou de uma mensagem colada =====
 // Escolher fotos abre o seletor do celular e a IA já começa a ler; Colar mensagem abre o campo de texto
 // Escolher fotos junta quantas fotos quiser (até 8); a IA só lê ao tocar em Digitalizar com IA
-var fotosSel = [], leituraT = null, MAX_FOTOS = 8;
-var ICO_MAIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+export var fotosSel = [], leituraT = null, MAX_FOTOS = 8;
+export function setLeituraT(v) { return (leituraT = v); }
+export var ICO_MAIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 /* O Colar mensagem, o Histórico e o Código de barras abrem e fecham no mesmo toque, com o quadrinho marcado enquanto aberto (aria-expanded); abrir
    um fecha os outros (e a caixa das fotos). O Voltar do celular fecha só a caixa aberta (o popstate da janela). O Escolher fotos e o Falar saem da
    janela (a câmera, os arquivos, a janela Falar) e ficam como eram. E a caixa não tem mais o Fechar: o Novo item abre sempre com tudo fechado
    (fechaPaineis em abreItemJn), menos na volta do Falar, com o que foi dito para conferir. */
-function painelAberto(){ return !$('fotoBox').hidden ? ($('fotoTxt').hidden ? 'fotos' : 'texto') : HIST_ABERTO ? 'hist' : COD.aberto ? 'cod' : ''; }
-function fechaPaineis(menos){
+export function painelAberto(){ return !$('fotoBox').hidden ? ($('fotoTxt').hidden ? 'fotos' : 'texto') : HIST_ABERTO ? 'hist' : COD.aberto ? 'cod' : ''; }
+export function fechaPaineis(menos){
   if (menos !== 'foto' && !$('fotoBox').hidden && !VOZ_CASA) abreFoto(false);
-  if (menos !== 'hist' && HIST_ABERTO){ HIST_ABERTO = false; pintaHist(); }
+  if (menos !== 'hist' && HIST_ABERTO){ setHIST_ABERTO(false); pintaHist(); }
   if (menos !== 'cod' && COD.aberto) abreCod(false);
 }
-function abreFoto(modo){
+export function abreFoto(modo){
   clearTimeout(leituraT);
   $('textoBtn').setAttribute('aria-expanded', String(modo === 'texto'));
   if (modo) fechaPaineis('foto');
@@ -25,7 +36,7 @@ function abreFoto(modo){
   var texto = modo === 'texto';
   if (texto || modo === 'voz') fotosSel = [];
   $('fotoBox').hidden = false; $('fotoTxt').hidden = !texto; $('fotoLer').hidden = modo === 'voz';
-  if (modo === 'voz'){ $('fotoPrev').replaceChildren(); $('fotoPrev').hidden = true; vozRec = 'off'; pintaGrav(); return; }
+  if (modo === 'voz'){ $('fotoPrev').replaceChildren(); $('fotoPrev').hidden = true; setVozRec('off'); pintaGrav(); return; }
   pintaFotos();
   if (texto) $('fotoTxt').focus();
 }
@@ -47,7 +58,7 @@ $('fotoPrev').addEventListener('click', function(e){
   pintaFotos();
 });
 $('textoBtn').addEventListener('click', function(){ abreFoto(painelAberto() === 'texto' ? false : 'texto'); });
-function reduz(f, lado, q){  // Lado e q, para a foto de um item
+export function reduz(f, lado, q){  // Lado e q, para a foto de um item
   return new Promise(function(ok, falha){
     var url = URL.createObjectURL(f), img = new Image();
     img.onload = function(){
@@ -72,7 +83,7 @@ $('fotoArq').addEventListener('change', function(){
   }, function(){ abreFoto('fotos'); msg.className = 'hint err'; msg.textContent = 'Não consegui abrir essa foto. Use JPG ou PNG.'; inp.value = ''; });
 });
 // no exemplo não há IA: o texto é separado aqui mesmo e a foto mostra itens de demonstração
-function exemploLeitura(txt){
+export function exemploLeitura(txt){
   if (!txt) return [{produto:'Desinfetante lavanda', quantidade:'1'}, {produto:'Detergente 500 ml', quantidade:'3'}, {produto:'Pão de forma'}, {produto:'Leite UHT integral · 1 L', quantidade:'6'}];
   var CUMPRIMENTO = /^(amor|vida|oi|ol[aá]|bom dia|boa tarde|boa noite|m[aã]e|pai|querid[ao]|por favor|obrigad[ao])$/i;
   return txt.split(/\n|,|;|\s+e\s+/i).filter(function(t){ t = t.trim(); return t && !/:$/.test(t) && !CUMPRIMENTO.test(t); }).map(function(t){
@@ -99,7 +110,7 @@ $('fotoItens').addEventListener('click', function(e){
   var g = b.parentNode, n = Math.max(1, Math.min(99, Number(g.querySelector('b').textContent) + Number(b.dataset.fq)));
   g.querySelector('b').textContent = n; g.firstChild.disabled = n <= 1; g.lastChild.disabled = n >= 99;
 });
-function mostraLidos(itens){
+export function mostraLidos(itens){
   var msg = $('fotoMsg');
   itens = arr(itens).map(function(i){
     var n = String(i.produto || '').trim(), q = qtdLida(i.quantidade), ja = estado.lista.some(function(x){ return norm(x.produto) === norm(n); });
@@ -120,12 +131,12 @@ function mostraLidos(itens){
   }).join('');
   $('fotoAddRow').hidden = !itens.some(function(i){ return !i.ja; });
 }
-function esperaLeitura(id, n){
+export function esperaLeitura(id, n){
   leituraT = setTimeout(function(){
     fetch('api/ler-lista?id=' + encodeURIComponent(id), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
       if (j.status === 'lendo' && n < 120) return esperaLeitura(id, n + 1);
       $('fotoLer').disabled = false;
-      if (vozRec === 'lendo'){ vozRec = 'off'; $('vozBox').hidden = j.status === 'pronto'; pintaGrav(); }
+      if (vozRec === 'lendo'){ setVozRec('off'); $('vozBox').hidden = j.status === 'pronto'; pintaGrav(); }
       if (j.status === 'pronto') mostraLidos(j.itens);
       else { $('fotoMsg').className = 'hint err'; $('fotoMsg').textContent = j.erro || 'A leitura demorou demais. Tente de novo.'; }
     }).catch(function(){ if (n < 120) esperaLeitura(id, n + 1); else $('fotoLer').disabled = false; });

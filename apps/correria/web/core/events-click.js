@@ -1,4 +1,34 @@
 /* O clique em cada botão da tela. */
+import { acao, api, poeTira } from "../api/server.js";
+import { CH } from "../components/ai-card.js";
+import { dobrarCampo } from "../components/fields.js";
+import { $, guardada, guardar } from "../components/icons.js";
+import { dobrar } from "../components/search.js";
+import { pararFala } from "../components/voice.js";
+import { FIXOS_CR, estiloDe, fecharJanela, sigQd } from "../components/window.js";
+import { adNovo, escolherApp, fecharMenu, mostrarSub, mudouMenu, pedirFecharNovo, pintarAdd } from "../screens/add-menu.js";
+import { abrirChegada, chegadaMudar, salvarChegada } from "../screens/arrival.js";
+import { buscarSensores, listaDoEditor, mudarQuadro, someVisita } from "../screens/board-editor.js";
+import { blocoDe, irAoBloco, juntarE, modeloDe, tempoTxt } from "../screens/boards.js";
+import { ORDEM } from "../screens/charts.js";
+import { caminhoDe, mapaTelas } from "../screens/chat.js";
+import { abrirMcp, mcpMudar, salvarMcp } from "../screens/external-mcps.js";
+import { quadrosOn } from "../screens/find-things.js";
+import { cheia } from "../screens/full-screen.js";
+import { relHist, trocarHist } from "../screens/report.js";
+import { SILENCIOS, horaLivre } from "../screens/settings-house.js";
+import { TEMPOS, carregarRondas } from "../screens/settings-messages.js";
+import { carregarSaiu } from "../screens/settings.js";
+import { mudarAcesso } from "../shared/access.js";
+import { irNoHA } from "../shared/go-to-panel.js";
+import { teclado } from "../shared/keep-focus.js";
+import { recusar } from "../shared/refuse-field.js";
+import { toast } from "../shared/toast.js";
+import { cliqueContas } from "./events-click-accounts.js";
+import { abrirTela, carregarConversa } from "./navigation.js";
+import { render } from "./render.js";
+import { S } from "./state.js";
+
 document.addEventListener('click', async ev => {
   const rot = ev.target.closest('.rot[data-dobra]');
   if (rot && !ev.target.closest('button, a, input')) return dobrar(rot);

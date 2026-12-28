@@ -1,6 +1,35 @@
 /* A tela Início. */
+import { nadaAchado, quandoVoltar } from "../api/server.js";
+import { ic } from "../components/date-field.js";
+import { cabecalho, placar, quandoVence } from "../components/header.js";
+import { pintarLado, pintarNav } from "../components/nav.js";
+import { dobraTxt, maisLead, rotIc, temTudo } from "../components/search.js";
+import { FOLHA, abrirFolha, fecharFolha } from "../components/sheet.js";
+import { render } from "../core/render.js";
+import { api, persistir } from "../core/save.js";
+import { S } from "../core/state.js";
+import { MESES_LONGOS, addYm, aporteMensal, cadaTxt, compHoje, compOn, compYm, contaDe, dataCaixa, dataFixo, diaExtenso, diaMes, ehEntrada, faixaComp, fechaCfg, fimComp, lancamentosEntre, mesesFixo, nomeConta, resumoMes, saldoCaixa, saldoPrevisto, temCaixa, valorSaida } from "../helpers/cash-math.js";
+import { brl, diasEntre, esc, fData, fDataC, hoje, iso, numf, pData, pct, plural, sobrou } from "../helpers/format.js";
+import { bancoDe, dono, porEscopo, projetar, rotuloTaxa, taxaAnual, tipoDe, totais, valorHoje } from "../helpers/investments-math.js";
+import { cartoesGraf, ordemGraficos } from "../shared/card-order.js";
+import { administra } from "../shared/home-assistant.js";
+import { avisosEmail } from "./bill-emails.js";
+import { limitesDoMes } from "./cash-categories.js";
+import { caixaDoMes } from "./cash-flow.js";
+import { achaLanc, linhaLanc } from "./cash.js";
+import { AGORA_IDS, AGORA_VISTOS, botaoOrdem, brlG, graficosAMostrar, setAGORA_VISTOS } from "./charts.js";
+import { round2 } from "./entry-form-parts.js";
+import { avisosBeneficios } from "./goals.js";
+import { avisoSemBens, bensOn } from "./house-goods.js";
+import { varAno } from "./investment-form.js";
+import { cardInv } from "./investments.js";
+import { faltaFin } from "./purchase-simulator.js";
+import { avisosReembolso } from "./refunds.js";
+import { avisosHoras, cardHoras } from "./salary-hours.js";
+import { cardDicas } from "./saving-tips.js";
+
 /* ------------------------------------------------------------------ Início */
-function telaInicio() {
+export function telaInicio() {
   const d = S.d;
   if (!d.investimentos.length && !temCaixa()) return telaBoasVindas();
   const h = hoje();
@@ -99,14 +128,14 @@ function avisosAgora(h = hoje()) {
 }
 /* O teste grátis que acaba. Ele é um fixo que ainda não cobrou nada: a primeira vez é o dia em que acaba, e o fixo guarda o gratis {link}. De 3 dias
    antes até uma semana depois, o Agora pergunta. O gratis.py */
-const acabaGratis = r => dataFixo(r, r.inicio);
+export const acabaGratis = r => dataFixo(r, r.inicio);
 const gratisAbertos = (h = hoje()) => S.d.recorrencias.filter(r => r.gratis && r.tipo !== 'receita' && !r.fim && pData(acabaGratis(r)))
   .map(r => ({ r, dia: acabaGratis(r), dias: diasEntre(h, pData(acabaGratis(r))) })).filter(x => x.dias <= 3 && x.dias >= -7)
   .sort((a, b) => a.dia.localeCompare(b.dia) || a.r.descricao.localeCompare(b.r.descricao));
 const quandoGratis = n => n < 0 ? 'acabou' : n === 0 ? 'acaba hoje' : n === 1 ? 'acaba amanhã' : `acaba em ${n} dias`;
 const avisosGratis = h => gratisAbertos(h).map(({ r, dias }) => aviso(1, `data-a="gratis" data-id="${esc(r.id)}"`, dias < 1 ? 'alerta' : 'terc', 'hourglass',
   `O teste grátis ${quandoGratis(dias)}`, r.descricao, `<div class="op-n${dias < 1 ? ' alerta' : ''}">${brl(r.valor)}</div>`));
-function abrirGratis(id) {
+export function abrirGratis(id) {
   abrirFolha(() => {
     const r = S.d.recorrencias.find(x => x.id === id), g = r && r.gratis, dia = g && acabaGratis(r), n = g ? diasEntre(hoje(), pData(dia)) : 0;
     if (!g) return { titulo: 'Teste grátis', icone: 'hourglass', corpo: '<p class="acerto-diz">Esse teste já foi resolvido.</p>' };
@@ -117,7 +146,7 @@ function abrirGratis(id) {
   });
 }
 // Cancelei: o fixo sai com o que não foi pago; o que já foi cobrado continua no Caixa
-function resolverGratis(id, fica) {
+export function resolverGratis(id, fica) {
   const r0 = S.d.recorrencias.find(x => x.id === id);
   fecharFolha();
   if (!r0) return;
@@ -134,15 +163,16 @@ function resolverGratis(id, fica) {
 const avisosLimite = () => limitesDoMes().map(({ c, v, lim }) => aviso(0, `data-a="cat-limite" data-v="${esc(c.id)}"`, v > lim ? 'alerta' : 'terc', 'gauge',
   `${esc(c.nome)} ${v > lim ? 'passou do' : v === lim ? 'chegou ao' : 'perto do'} limite`, `${brl(v, 0)} de ${brl(lim, 0)} neste mês`));
 // uma linha dos Avisos: o ícone (com a cor), o título, a frase e, no fim, o valor
-const aviso = (n, acao, tom, icone, titulo, texto, valor = '') => ({ n, html: `<button class="op" ${acao}><div class="op-ic ${tom}">${ic(icone)}</div>
+export const aviso = (n, acao, tom, icone, titulo, texto, valor = '') => ({ n, html: `<button class="op" ${acao}><div class="op-ic ${tom}">${ic(icone)}</div>
   <div class="op-t"><b>${titulo}</b><span>${esc(texto)}</span></div>${valor}${ic('chev', 'chev')}</button>` });
 // o número: com os Avisos escondidos na Ordem dos cartões, nenhum
-const numeroAgora = () => !S.d || cartoesGraf(S.d.ajustes.agora_ocultos, AGORA_IDS).includes('avisos') ? 0 : avisosAgora().reduce((a, x) => a + x.n, 0);
-let NUMERO = 0;  // o que está à vista (o pintarNav)
-const seloAgora = () => NUMERO ? `<span class="side-badge" aria-hidden="true">${NUMERO > 99 ? '99+' : NUMERO}</span>` : '';
-const falaAgora = () => NUMERO ? ` aria-label="Agora: ${NUMERO === 1 ? '1 item precisa' : `${NUMERO} itens precisam`} de atenção"` : '';
+export const numeroAgora = () => !S.d || cartoesGraf(S.d.ajustes.agora_ocultos, AGORA_IDS).includes('avisos') ? 0 : avisosAgora().reduce((a, x) => a + x.n, 0);
+export let NUMERO = 0;
+export function setNUMERO(v) { return (NUMERO = v); }  // o que está à vista (o pintarNav)
+export const seloAgora = () => NUMERO ? `<span class="side-badge" aria-hidden="true">${NUMERO > 99 ? '99+' : NUMERO}</span>` : '';
+export const falaAgora = () => NUMERO ? ` aria-label="Agora: ${NUMERO === 1 ? '1 item precisa' : `${NUMERO} itens precisam`} de atenção"` : '';
 // de minuto em minuto e ao voltar para o app (cadaMinuto): o número mudou?
-function conferirNumero() {
+export function conferirNumero() {
   if (!S.d || numeroAgora() === NUMERO) return;
   if (S.ui.tab === 'inicio' && !FOLHA) render(); else { pintarNav(); pintarLado(); }
 }
@@ -208,7 +238,7 @@ function gradeAgora(ids, C) {
 // tem nada hoje (na janela, fora da tela). No fim, o botão da Ordem dos cartões (o dos Gráficos)
 function cartoesAgora(C) {
   const aj = S.d.ajustes, oc = new Set(cartoesGraf(aj.agora_ocultos, AGORA_IDS));
-  AGORA_VISTOS = ordemGraficos(aj.agora_ordem, AGORA_IDS).filter(id => C[id] != null);
+  setAGORA_VISTOS(ordemGraficos(aj.agora_ordem, AGORA_IDS).filter(id => C[id] != null));
   const ids = graficosAMostrar({ graficos_ordem: aj.agora_ordem, graficos_ocultos: aj.agora_ocultos }, AGORA_IDS).filter(id => C[id]);
   const vazio = !ids.length && AGORA_VISTOS.some(id => oc.has(id) && C[id]) ? '<div class="vazio">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</div>' : '';
   return gradeAgora(ids, C) + vazio + botaoOrdem('agora-ordem');
@@ -235,7 +265,7 @@ function linhaPrevisao() {
 }
 // O que entra no mês menos o que sai, pela data do caixa, e menos o dia a dia que ainda deve vir (o dia_a_dia do calc.previsao_mes, pedido ao
 // servidor); a conta do calc.fim_do_mes
-function fimDoMes(ym = compHoje()) {
+export function fimDoMes(ym = compHoje()) {
   const r = resumoMes(ym), p = S.previsao && S.previsao.mes === ym ? S.previsao : null;
   const dia = p ? Math.max(0, +p.dia_a_dia || 0) : 0, ent = r.entrou + r.aEntrar, sai = r.saiu + r.aSair;
   return Object.assign({}, r, { ent, sai, dia, res: round2(ent - sai - dia) });
@@ -269,7 +299,7 @@ function cardFimDoMes() {
 }
 // A frase do caixa negativo (a do Saldo em caixa), só quando ele fica negativo: no Agora (o Fim do mês) e no Resumo dos Gráficos, com o sinal de
 // ruim
-const linhaCaixaNegativo = (cm, cls) => cm && cm.sinal === 'ruim' ? `<span class="${cls} ruim">${ic('alert', 'ic-s')}${cm.texto}</span>` : '';
+export const linhaCaixaNegativo = (cm, cls) => cm && cm.sinal === 'ruim' ? `<span class="${cls} ruim">${ic('alert', 'ic-s')}${cm.texto}</span>` : '';
 function cardCaixaInicio() {
   const ym = compHoje(), r = resumoMes(ym), falta = r.sobra < -0.004;
   pedirPrevisao();
@@ -327,7 +357,7 @@ function avisoExemplo() {
 
 /* O arquivo dos dados estragou. O app voltou sozinho à última versão que abre (o cartão fica até alguém da casa tocar em Entendi) ou, sem nenhuma,
    não grava nada por cima até restaurar, importar ou começar do zero. */
-const naoAbriu = () => `Não consegui abrir os dados guardados. Nada foi apagado. ${administra() ? 'Restaure um backup ou importe um arquivo.' : 'Quem administra pode restaurar uma versão.'}`;
+export const naoAbriu = () => `Não consegui abrir os dados guardados. Nada foi apagado. ${administra() ? 'Restaure um backup ou importe um arquivo.' : 'Quem administra pode restaurar uma versão.'}`;
 function cardDadosAviso() {
   const a = S.d.dados, q = a.voltou ? new Date(a.voltou) : null, dono = administra();
   if (!a.nao_abriu && (!q || isNaN(q))) return '';

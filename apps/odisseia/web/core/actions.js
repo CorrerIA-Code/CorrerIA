@@ -1,8 +1,46 @@
 /* O que cada botão faz. */
+import { adicionarUm, buscarTMDB, carregarLista, itemDe, mudarSaga, sagaDe, salvarBusca, textoColecao } from "../api/lists.js";
+import { lerCodigo } from "../components/barcode.js";
+import { guarda, soSituacao } from "../components/fields.js";
+import { IDADES, temIdade } from "../components/header.js";
+import { $, dobraFechada, filtrosAbertos, guardada, guardar } from "../components/icons.js";
+import { soCategoria } from "../components/nav.js";
+import { dataBR, nomeDe, ordChave, paginaTxt, vistoEm } from "../components/title-row.js";
+import { abrirAdicionar, falarAdicionar, falarConversa, pararFala } from "../components/voice.js";
+import { pintarJanela } from "../components/window.js";
+import { copiar, ep, hojeISO, ligados, parou, pessoa, plural } from "../helpers/format.js";
+import { abrirFalar, lerComIA } from "../screens/add-title.js";
+import { MANTER, categorias } from "../screens/categories.js";
+import { ORDEM, REL_ITENS, anoMes, calAgora, carregarGr, focar, grFiltro, guardarPer, pintarMes, relItens, salvarGr } from "../screens/charts.js";
+import { PERG, abrirConversa, abrirPerguntas, carregarIA, convMandar, enviarConversa, fecharPerguntas, haAndroid, mapaTelas, perguntas } from "../screens/chat.js";
+import { juntosDe, juntosPede, juntosPodem, juntosTitulos, sorteMudou, sorteVale, sortear, sorteaveis } from "../screens/draw-title.js";
+import { pedirDeNovo } from "../screens/home.js";
+import { novDe, novNovas, porNov } from "../screens/more.js";
+import { BIB_SIT, NOME_LOJA, carregarBib, carregarPre, vigiarLojas } from "../screens/prices.js";
+import { carregarNov, novVisto, vigiarNov } from "../screens/research.js";
+import { VISTOS, streamOn, unicas } from "../screens/search.js";
+import { lerAss, pedirGrupoAss, porAss, procuraAss, titulosN } from "../screens/settings-data.js";
+import { vigiarKindle } from "../screens/settings-integrations.js";
+import { cadaT } from "../screens/settings-options.js";
+import { VENDO, salvarNota } from "../screens/title-sheet.js";
+import { mudarAcesso } from "../shared/access.js";
+import { teclado } from "../shared/keep-focus.js";
+import { semPular } from "../shared/keep-scroll.js";
+import { recusar } from "../shared/refuse-field.js";
+import { dobrarLado } from "../shared/side-menu.js";
+import { toast } from "../shared/toast.js";
+import { carregar, conferirRev, desfazer, mudar, novaRev, saiuConcluido, tirarDaLista, trocar } from "./changes.js";
+import { escolherArquivo } from "./events.js";
+import { abrirFolha, fecharFolha, fotoGuarda, guardaFechar, ir, maoDe } from "./navigation.js";
+import { render, salvoNaJanela } from "./render.js";
+import { abrir } from "./start.js";
+import { JANELA, S, api, lerJSON, ref, sitN } from "./state.js";
+import { aplicarCor, aplicarTema, corLivre } from "./theme.js";
+
 function vCat(v) {
   S.vcat[S.hist] = v; const ab = VISTOS.find(([k]) => k === S.hist && ligados().includes(k)); if (!ab) S.vcat[(VISTOS.find(([k]) => ligados().includes(k)) || [''])[0]] = v; guardar('odisseia-vistos-cat', JSON.stringify(S.vcat)); render();
 }
-const ACOES = {
+export const ACOES = {
   conversa: () => abrirConversa(),
   'uso-dia': el => { S.usoDia = el.dataset.v; render(); },
   'falar-top': () => abrirFalar(),

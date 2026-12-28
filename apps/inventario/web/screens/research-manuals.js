@@ -1,11 +1,20 @@
 /* Pesquisas › Manuais. */
+import { whenShort } from "../components/ai-usage.js";
+import { apagaPesq, daPesq, janelaPesq, leLote, linhaItem, listaPesq, pesqLote, porNome } from "../components/research.js";
+import { aplicarBuscas } from "../components/search-box.js";
+import { toast } from "../components/toast.js";
+import { D, manPesqOn } from "../core/state.js";
+import { $, plural } from "../helpers/format.js";
+import { guardarManual, manualCorpo } from "./item-manual.js";
+import { IMAN, buscaOn } from "./item-research.js";
+
 // -- Pesquisas da IA › Recalls e Manuais: como os Preços de mercado. Os itens da casa e os bens com marca e modelo, um por marca e modelo; a mesma
 // busca com fonte acha o manual e o recall, então as duas abas usam a mesma lista e o mesmo lote (LMAN) e o mesmo Limpar; cada aba mostra o seu lado
 // da resposta.
-const LMAN = pesqLote({ rota: "api/manual", ato: "man", andando: "Buscando…", listas: ["recall-list", "manual-list"], pinta: () => renderManAll(), liga: () => manPesqOn(),
+export const LMAN = pesqLote({ rota: "api/manual", ato: "man", andando: "Buscando…", listas: ["recall-list", "manual-list"], pinta: () => renderManAll(), liga: () => manPesqOn(),
   fez: (sm, nao) => (sm.buscados ? `${plural(sm.buscados, "item buscado", "itens buscados")}${nao}.` : "Nenhum item buscado."), parou: "Busca parada. Os já buscados ficaram salvos." });
 // a resposta é a do item do nome mais curto, que é também o que abre
-const manGroups = () => daPesq(LMAN.ov).map((g) => ({ ...g, open: g.it, r: LMAN.ov.itens[g.it.id] || null, naFicha: g.items.some((x) => x.manual) }));
+export const manGroups = () => daPesq(LMAN.ov).map((g) => ({ ...g, open: g.it, r: LMAN.ov.itens[g.it.id] || null, naFicha: g.items.some((x) => x.manual) }));
 function renderManAll() {
   if (!LMAN.ov) return;
   const gs = manGroups();
@@ -22,7 +31,7 @@ function renderManAll() {
   aplicarBuscas();
 }
 // a janela de um item: a mesma resposta da ficha (manualCorpo), com Buscar de novo, Apagar e Ver item
-function openManual(it) {
+export function openManual(it) {
   if (!buscaOn()) { toast("A busca com fonte está desligada. Ligue em Mais › Configurações › Integrações › Manual e recall."); return; }
   janelaPesq({ titulo: "Manual e recall", icone: "book", slot: "man", classe: "iman", nome: it.name, item: it, procurando: "Procurando o manual e os recalls…", rota: "api/manual", direto: true, pedido: () => ({ item: it.id, de_novo: true }),
     guardado: (r) => r && r.r, corpo: (st) => [manualCorpo(D.itemById.get(it.id) || it, st), true], depois: () => leLote(LMAN),

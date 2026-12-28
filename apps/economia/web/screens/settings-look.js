@@ -1,12 +1,24 @@
 /* Configurações › Aparência. */
+import { pintaPrazo } from "../components/custom-field.js";
+import { IC_PICK, IC_TAG, icPick } from "../components/icons.js";
+import { $, esc } from "../core/boot.js";
+import { gravaCor } from "../core/navigation.js";
+import { D, DIAS, INTERESSES, NUNCA, PETS, RESTR, ROTULO_TAG, cap, descrevePets, estado, petsTotal, ui } from "../core/state.js";
+import { aplicaCor, aplicaTema, corAtual, corDiaOn, salvarUI, setDiaDaCor } from "../core/theme.js";
+import { PALETA, numeroDoDia } from "../shared/palette.js";
+import { pintaIA } from "./ai-settings.js";
+import { pintaSyncUI } from "./home-assistant-lists.js";
+import { pintaCepCasa } from "./settings-house.js";
+import { pintaAjustes, pintaOpComb, pintaOpLojas } from "./settings-options.js";
+
 // ===== Perfil =====
-function picks(el, itens, sel){
+export function picks(el, itens, sel){
   $(el).setAttribute('data-sc-grade', '');  // As colunas são as do CSS da .picks
   $(el).innerHTML = itens.map(function(x){ return '<button type="button" class="pick" data-v="' + x.id + '" aria-pressed="' + (sel.indexOf(x.id) >= 0) + '">'
     + icPick(x.ic) + '<span>' + esc(x.nome) + '</span></button>'; }).join('');
 }
 // "Avisar no celular" fica de fora da tela enquanto o aviso não existe (cotidiano.avisar continua guardado na config)
-function pintaPerfil(){
+export function pintaPerfil(){
   if (typeof pintaOpComb === 'function') pintaOpComb();
   if (typeof pintaOpLojas === 'function') pintaOpLojas();
   var p = estado.perfil, r = estado.cotidiano;
@@ -36,7 +48,7 @@ function pintaPerfil(){
   pintaTema(); pintaCores(); pintaSyncUI(); pintaIA(); pintaAjustes();
 }
 var TAG_SW = 'M8 0h20a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8L0 13V7z', FURO_SW = 'M9.7 10a2.7 2.7 0 1 0-5.4 0a2.7 2.7 0 1 0 5.4 0z';
-function pintaCores(){
+export function pintaCores(){
   var atual = corAtual();  // com a Cor do dia, a do dia fica marcada
   $('corDia').checked = corDiaOn();
   $('cores').innerHTML = PALETA.map(function(c){
@@ -52,7 +64,7 @@ $('cores').addEventListener('click', function(e){
   ui.cor = estado.cor = b.dataset.v; ui.corDia = estado.cor_dia = false; salvarUI(); aplicaCor(ui.cor); pintaCores(); gravaCor('Cor do app: ' + b.textContent.trim());
 });
 $('corDia').addEventListener('change', function(){
-  ui.corDia = estado.cor_dia = this.checked; diaDaCor = numeroDoDia(); salvarUI(); aplicaCor(corAtual()); pintaCores();  // desligada: a última cor escolhida
+  ui.corDia = estado.cor_dia = this.checked; setDiaDaCor(numeroDoDia()); salvarUI(); aplicaCor(corAtual()); pintaCores();  // desligada: a última cor escolhida
   gravaCor(this.checked ? 'Cor do dia ligada' : 'Cor do dia desligada');
 });
 function pintaTema(){

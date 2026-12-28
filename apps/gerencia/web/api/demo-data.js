@@ -1,6 +1,11 @@
 /* A casa inventada da demonstração. */
+import { S, normalizar } from "../core/state.js";
+import { addYm, dataCaixa, dataNoMes, setMEMO, ymHoje } from "../helpers/cash-math.js";
+import { addMeses, clone, hoje, iso, uid } from "../helpers/format.js";
+import { registrarHistorico, totais } from "../helpers/investments-math.js";
+
 /* ------------------------------------------------------------------ exemplo */
-function gerarExemplo() {
+export function gerarExemplo() {
   const h = hoje();
   const dia = n => iso(new Date(h.getTime() - n * 86400000));
   const futuro = (m, dd = 15) => { const x = addMeses(h, m); x.setDate(dd); return iso(x); };
@@ -134,10 +139,10 @@ function marcarFaturasPagas(d) {
   // depois de montar o exemplo: compras no cartão cuja fatura venceu até hoje ficam pagas
   const antes = S.d;
   S.d = d;
-  MEMO = { d: null };
+  setMEMO({ d: null });
   const hj = iso(hoje());
   for (const l of d.lancamentos) if (l.cartao && !l.ajuste) l.pago = dataCaixa(l) < hj;
   for (const l of d.lancamentos) if (!l.cartao && !l.ajuste && l.descricao !== 'IPTU' && !l.grupo) l.pago = l.data <= hj;
   S.d = antes;
-  MEMO = { d: null };
+  setMEMO({ d: null });
 }

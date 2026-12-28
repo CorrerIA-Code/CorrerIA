@@ -1,5 +1,24 @@
 /* O servidor de mentira da demonstração. */
-function apiDemo() {
+import { iaOn } from "../components/search.js";
+import { BANCOS_BR, INDICES_PADRAO } from "../core/constants.js";
+import { S } from "../core/state.js";
+import { carimbarPagos, mesesFixo, pagosDe, ymHoje } from "../helpers/cash-math.js";
+import { addMeses, clone, hoje, iso, uid } from "../helpers/format.js";
+import { registrarHistorico, totais } from "../helpers/investments-math.js";
+import { acharInvSaldo, donoDe } from "../screens/ai-reader.js";
+import { origensLote } from "../screens/benefit-cards.js";
+import { origemBeneficio, simOrigem } from "../screens/benefits.js";
+import { comprasOn, openFinanceOn, regraEmail } from "../screens/bill-emails.js";
+import { CHAT_DEMO, chatDemo } from "../screens/chat.js";
+import { round2 } from "../screens/entry-form-parts.js";
+import { bensDemo, oportDemo, usoCartoesDemo } from "../screens/house-goods.js";
+import { promosDemo } from "../screens/promotions.js";
+import { lancsContados } from "../screens/settings-data.js";
+import { daCasa } from "../shared/house.js";
+import { BEN_EXEMPLO, BEN_MEMORIA, MILHAS_EXEMPLO, MILHAS_PAGINA, simBeneficios, simMetas, simMilhas, simProximo } from "./demo-benefits.js";
+import { gerarExemplo } from "./demo-data.js";
+
+export function apiDemo() {
   let d = null;
   const espera = ms => new Promise(r => setTimeout(r, ms));
   return {

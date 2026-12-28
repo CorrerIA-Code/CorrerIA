@@ -1,4 +1,14 @@
 /* As chaves e as cotas dos serviços de fora. */
+import { foldPanels } from "../components/folds.js";
+import { oti, secIc } from "../components/item-row.js";
+import { renderView } from "../core/render.js";
+import { base } from "../core/router.js";
+import { S, pesqNome } from "../core/state.js";
+import { $, PREVIEW, esc, ic } from "../helpers/format.js";
+import { administra } from "../shared/home-assistant.js";
+import { switchHtml } from "./settings-integrations.js";
+import { OCULTO_CHAVE, extInteg, setExtInteg } from "./settings.js";
+
 function faixaCotaApi(rot, usadas, limite, restam, unid) {
   const u = Math.max(0, Number(usadas) || 0), lim = Math.max(1, Number(limite) || 1);
   const r = Math.max(0, Number(restam != null ? restam : lim - u) || 0);
@@ -10,7 +20,7 @@ function faixaCotaApi(rot, usadas, limite, restam, unid) {
     </div>`;
 }
 // Barras iguais ao CorrerIA
-function cotasGraficoHtml(j) {
+export function cotasGraficoHtml(j) {
   if (!j) return "";
   const vis = j.vision || {}, sp = j.serpapi || {}, si5 = j.si5 || {}, rows = [];
   if (vis.tem_chave) {
@@ -59,9 +69,9 @@ function botoesChave(ini, tem) {
           <button type="button" class="btn" data-api-act="${ini}-test">${ic("refresh")}Testar</button>
           ${dono && tem ? `<button type="button" class="btn danger" data-api-act="${ini}-del">${ic("trash")}Apagar</button>` : ""}</div>` : "";
 }
-function renderExtApis(j) {
+export function renderExtApis(j) {
   const tinhaCotas = !!cotasGraficoHtml(extInteg);
-  extInteg = j || { vision: {}, serpapi: {}, si5: {} };
+  setExtInteg(j || { vision: {}, serpapi: {}, si5: {} });
   const vis = extInteg.vision || {}, sp = extInteg.serpapi || {}, si5 = extInteg.si5 || {};
   S.apis = { vision: !!vis.tem_chave, serpapi_fotos: !!sp.tem_chave && sp.fotos !== false, serpapi_mercado: !!sp.tem_chave && sp.mercado !== false, si5: !!si5.tem_chave };
   if (base.name === "charts") {

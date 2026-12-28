@@ -1,7 +1,16 @@
 /* As escolhas em botões e mudar um item de lugar. */
+import { API } from "../api/server.js";
+import { refreshAll } from "../core/render.js";
+import { BENS_NEW, CONS_NEW, D, derive, realRoom, roomOptions, setRev, upsertItem, zonesOf, zonesOn } from "../core/state.js";
+import { $, corCat, corRoom, esc, ic, pontoCat, pontoRoom } from "../helpers/format.js";
+import { openDialog, requestClose } from "./dialog.js";
+import { valoresCampos } from "./fields.js";
+import { dlgT, oti } from "./item-row.js";
+import { fail, toast } from "./toast.js";
+
 // O Cômodo e a Categoria de uma janela são um botão por opção, em duas colunas. A caixa de seleção continua no formulário (quem guarda o valor é
 // ela), fora da vista. Também no Mover e no Identificar com IA.
-const campoEscolha = (id, name, rot, ops, grade = "pick-grid") => `<div class="field"><span class="lbl" id="${id}-l">${rot}</span><select id="${id}" class="select fora" name="${name}" tabindex="-1" aria-hidden="true" aria-labelledby="${id}-l">${ops}</select><div class="${grade}" id="${id}-g" role="group" aria-labelledby="${id}-l"></div></div>`;
+export const campoEscolha = (id, name, rot, ops, grade = "pick-grid") => `<div class="field"><span class="lbl" id="${id}-l">${rot}</span><select id="${id}" class="select fora" name="${name}" tabindex="-1" aria-hidden="true" aria-labelledby="${id}-l">${ops}</select><div class="${grade}" id="${id}-g" role="group" aria-labelledby="${id}-l"></div></div>`;
 const escolhas = (sel, qual) => [...sel.options].filter((o) => o.value).map((o) => {
   const area = o.value === BENS_NEW || (D.bens && o.value === D.bens.id) ? "home" : o.value === CONS_NEW || (D.cons && o.value === D.cons.id) ? "drop" : "";
   // O cômodo também, com a cor dele (corRoom); a área Bens e a Consumíveis, com o ícone
@@ -13,15 +22,15 @@ const escolhas = (sel, qual) => [...sel.options].filter((o) => o.value).map((o) 
   return `<button type="button" class="pk${on ? " on" : ""}${icone ? "" : " pk-acc"}" data-escolha="${qual}" data-v="${esc(o.value)}" aria-pressed="${on}"${acc}>${icone ? ic(icone, "sm") : qual === "cat" ? pontoCat(o.value) : pontoRoom(o.value)}<span>${esc(o.textContent)}</span></button>`;
 }).join("");
 // o Tipo de um bem: três botões numa fileira, com o ícone de cada um
-const botaoTipo = (k, on, attr) => `<button type="button" ${attr} data-v="${k}" aria-pressed="${on}">${ic({ imoveis: "home", veiculos: "car" }[k] || "gem", "sm")}${{ imoveis: "Imóvel", veiculos: "Veículo" }[k] || "Outro"}</button>`;
-const pintaEscolhas = (form) => {
+export const botaoTipo = (k, on, attr) => `<button type="button" ${attr} data-v="${k}" aria-pressed="${on}">${ic({ imoveis: "home", veiculos: "car" }[k] || "gem", "sm")}${{ imoveis: "Imóvel", veiculos: "Veículo" }[k] || "Outro"}</button>`;
+export const pintaEscolhas = (form) => {
   for (const q of ["room", "cat"]) {
     const sel = form[q], g = sel && $(`#${sel.id}-g`, form);
     if (g) g.innerHTML = g.matches(".tipo") ? [...sel.options].map((o) => botaoTipo(o.value, o.value === sel.value, `data-escolha="${q}"`)).join("") : escolhas(sel, q);
   }
 };
 // o toque num botão muda a caixa de seleção (e avisa, como se ela tivesse mudado); a caixa que muda pinta os botões
-function ligarEscolhas(raiz) {
+export function ligarEscolhas(raiz) {
   raiz.addEventListener("click", (e) => {
     const p = e.target.closest("[data-escolha]");
     if (!p) return;
@@ -30,7 +39,7 @@ function ligarEscolhas(raiz) {
   });
   raiz.addEventListener("change", (e) => { if (e.target.matches("select.fora")) pintaEscolhas(e.target.form); });
 }
-function moveItem(it) {
+export function moveItem(it) {
   const zones = zonesOn();
   const zonesFor = (rid) => zonesOf(rid).map((z) => `<option value="${esc(z)}">`).join("");
   const entry = openDialog({

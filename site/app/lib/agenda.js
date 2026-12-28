@@ -26,7 +26,7 @@ export function parede(texto) {
     return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== t.slice(0, 10) ? null : new Date(Math.floor(d / 1000) * 1000);
   }
   const d = new Date(t);
-  if (!/T.*(Z|[+-]\d\d:?\d\d)$/i.test(t) || Number.isNaN(d.getTime())) return null;
+  if (!/T/i.test(t) || !/(?:Z|[+-]\d\d:?\d\d)$/i.test(t) || Number.isNaN(d.getTime())) return null;
   return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()));
 }
 

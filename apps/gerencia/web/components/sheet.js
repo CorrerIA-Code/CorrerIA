@@ -1,15 +1,31 @@
 /* As janelas: abrir, fechar, confirmar e perguntar se salva. */
+import { $ } from "../core/constants.js";
+import { TELA_DE, histTela, marcarTela, render, setTELA_DE, setTELA_VISTA } from "../core/render.js";
+import { JAN, janelaFechou } from "../core/start.js";
+import { S, salvarUI } from "../core/state.js";
+import { CH, CHG, montarChat, pararDitado } from "../screens/chat.js";
+import { CAM } from "../shared/camera.js";
+import { focoDe, teclado, voltarFoco } from "../shared/keep-focus.js";
+import { focarRecusado } from "../shared/refused-field.js";
+import { JANELA } from "../shared/window-mode.js";
+import { fecharCamera } from "./camera.js";
+import { DC, ic } from "./date-field.js";
+import { aplicarCampos } from "./fields.js";
+import { maisTela } from "./search.js";
+import { GRAV, IAS, pararFala } from "./voice.js";
+
 /* ------------------------------------------------------------------ folhas (bottom sheets) */
 // Cada folha (e a câmera) ocupa um nível no histórico: o Voltar do celular fecha só o de cima.
 // Uma folha aberta "por cima" (Escolher fotos ou PDF a partir da Nova despesa) volta para a de baixo ao fechar.
-let FOLHA = null, PILHA = [];
+export let FOLHA = null, PILHA = [];
 const nivelHist = () => { try { return (history.state && history.state.g) || 0; } catch { return 0; } };
-const nivel = () => (CAM ? CAM.h : FOLHA ? FOLHA.h : 0);
+export const nivel = () => (CAM ? CAM.h : FOLHA ? FOLHA.h : 0);
 // O Voltar que o app pede (history.go) chega depois, num popstate. Uma folha aberta antes disso (salvou uma e já abriu
 // outra) marcaria o histórico na entrada velha e o popstate a fecharia: ela espera o Voltar chegar para marcar a dela.
-let VOLTA = null, MARCAR = null, VOLTA_T = 0, TELA_PEND = false;  // TELA_PEND: a entrada de uma tela de Mais espera o Voltar que o app pediu
+export let VOLTA = null, MARCAR = null, VOLTA_T = 0, TELA_PEND = false;
+export function setTELA_PEND(v) { return (TELA_PEND = v); }  // TELA_PEND: a entrada de uma tela de Mais espera o Voltar que o app pediu
 const nivelAgora = () => (VOLTA !== null ? VOLTA : nivelHist());
-function voltarHist(h) {
+export function voltarHist(h) {
   if (MARCAR !== null && h < MARCAR) MARCAR = null;  // a folha que esperava já fechou: nada a marcar
   const g = nivelAgora();
   if (g <= h) return;
@@ -28,14 +44,14 @@ function chegouVolta() {
   if (TELA_PEND) { TELA_PEND = false; marcarTela(); return true; }
   return m !== null;
 }
-function marcarHist(h) {
+export function marcarHist(h) {
   if (VOLTA !== null) { MARCAR = h; return; }
   // a entrada de agora já é desse nível (a câmera acabou de fechar e a folha entra no lugar dela): só troca
   try { if (nivelHist() >= h) history.replaceState({ folha: 1, g: h }, ''); else history.pushState({ folha: 1, g: h }, ''); } catch { /* ok */ }
 }
 // O que rola na janela: o corpo dela (o pé fica preso embaixo) ou, com a tela baixa (o teclado aberto), ela inteira
-const rolaFolha = el => { const c = $('.folha-corpo', el); return c && getComputedStyle(c).overflowY === 'visible' ? c.parentElement : c; };
-function abrirFolha(montar, aoFechar, sobre) {
+export const rolaFolha = el => { const c = $('.folha-corpo', el); return c && getComputedStyle(c).overflowY === 'visible' ? c.parentElement : c; };
+export function abrirFolha(montar, aoFechar, sobre) {
   const root = $('#folhas');
   for (const k in DC) delete DC[k]; // uma janela nova abre com os meses dos campos de data fechados
   if (sobre && FOLHA) {
@@ -80,16 +96,16 @@ const ICONE_CAMPO = [[/^opções/i, 'toggle-right'], [/^garantia/i, 'clock'], [/
   [/meses|anos|data|vence|venc|fecha|dia\b|quando|período/i, 'calendar'], [/hor[aá]/i, 'clock'], [/banco|conta\b/i, 'bank'],
   [/cartão|cartões|fatura/i, 'card'], [/fixo|repet|parcela|assinatura/i, 'repeat'], [/de quem|pessoa|titular|quem/i, 'user'],
   [/categoria/i, 'tag'], [/tipo|grupo/i, 'blocks'], [/caminho/i, 'smartphone'], [/e-mail|remetente/i, 'mail'], [/nível/i, 'gift']];
-const iconeCampo = t => (ICONE_CAMPO.find(([re]) => re.test(String(t || ''))) || [0, 'edit'])[1];
-function iconesCampos(raiz) {
+export const iconeCampo = t => (ICONE_CAMPO.find(([re]) => re.test(String(t || ''))) || [0, 'edit'])[1];
+export function iconesCampos(raiz) {
   // E o dos campos lado a lado (Fecha dia e Vence dia, Saldo e Nível, Para quem e Limite)
   for (const l of raiz.querySelectorAll('.campo > label, .campo > .lbl, .campo .duo > div > label, .campo .duo > div > .lbl, label.lbl')) {
     if (l.querySelector('svg') || !l.textContent.trim() || l.closest('.linha-sw, .opts, .seg')) continue;
     l.insertAdjacentHTML('afterbegin', ic(iconeCampo(l.textContent), 'ic-s campo-ic'));
   }
 }
-const iconeFolha = t => (ICONE_FOLHA.find(([re]) => re.test(String(t || '').replace(/<[^>]*>/g, ''))) || [0, 'edit'])[1];
-function pintarFolha(scrollPara) {
+const iconeFolha = t => (ICONE_FOLHA.find(([re]) => re.test(String(t || '').split(/<[^>]*>/).join(' ').trim())) || [0, 'edit'])[1];
+export function pintarFolha(scrollPara) {
   if (!FOLHA) return;
   const el = $('#folhas .folha');
   const corpoAnt = rolaFolha(el);
@@ -158,7 +174,7 @@ function ovSync() {
 /* A janela com Salvar (o botão cheio do pé que começa por Salvar) guarda a foto dos campos ao abrir (FOLHA.foto, no primeiro pintarFolha); mudou, o
    X, o Cancelar, o fundo, o Esc e o Voltar mostram «Salvar as mudanças?», por cima da janela e sem entrada no histórico. No Voltar, o app volta para
    a entrada da janela com o history.forward (PULA_POP: o popstate dele não conta); o Voltar com a pergunta aberta fecha a janela sem salvar. */
-let SAIR = false, PULA_POP = 0;
+export let SAIR = false, PULA_POP = 0;
 const ESCOLHA_SEL = ':is(.chips, .seg, .imp-tiles, .escolhas, .cores) :is(.on, [aria-pressed="true"], [aria-checked="true"])';
 function fotoFolha(el) {
   const c = el && el.querySelector('.folha-corpo');
@@ -184,19 +200,19 @@ function pintarSair() {
     <div class="btns-2"><button class="btn perigo" data-a="sair-descartar">${ic('x')}Descartar</button><button class="btn pri" data-a="sair-salvar">${ic('check')}Salvar</button></div></div></div>`);
 }
 // o X, o Cancelar, o fundo e o Esc: com mudança, pergunta antes (true: a pergunta abriu)
-function guardaFolha() {
+export function guardaFolha() {
   if (!mudouFolha()) return false;
   SAIR = true; pintarSair();
   return true;
 }
-function sairDaPergunta(acao) {
+export function sairDaPergunta(acao) {
   SAIR = false; pintarSair();
   if (acao === 'descartar' && FOLHA) { FOLHA.foto = null; fecharFolha(false, true); }
   else if (acao === 'salvar' && FOLHA) { const b = $(`#folhas .folha-pe .btn.pri[data-a="${FOLHA.salva}"]`); if (b) b.click(); }
 }
 
 // umNivel: o X, o Cancelar, o fundo escuro e o Voltar fecham só a folha de cima; o resto (salvou, trocou de tela) fecha todas
-function fecharFolha(semHistorico, umNivel) {
+export function fecharFolha(semHistorico, umNivel) {
   if (!FOLHA) return;
   if (SAIR) { SAIR = false; pintarSair(); }
   if (umNivel && PILHA.length) {
@@ -253,8 +269,8 @@ window.addEventListener('popstate', () => {
   if (t && t !== agora) { try { history.back(); } catch { /* ok */ } }
   else if (!t && agora) {
     const de = TELA_DE;
-    TELA_DE = null;
-    TELA_VISTA = '';
+    setTELA_DE(null);
+    setTELA_VISTA('');
     S.ui.maisTela = '';
     if (de) S.ui.tab = de;
     salvarUI();
@@ -264,7 +280,7 @@ window.addEventListener('popstate', () => {
 });
 
 // como escolher: de dentro de outra janela, fica por cima dela e o Cancelar volta para ela
-function confirmar({ titulo, texto, botao, perigo, acao }) {
+export function confirmar({ titulo, texto, botao, perigo, acao }) {
   abrirFolha(() => ({
     titulo,
     corpo: `<p class="conf-txt">${texto}</p>`,

@@ -1,6 +1,6 @@
 ---
 name: release
-description: Use ao terminar qualquer mudança num app CorrerIA, antes do commit, e quando o dono disser "publica", "sobe", "fecha a versão" ou "não apareceu para atualizar". É o passo a passo do fim - a versão no config.yaml, o CHANGELOG, o DOCS, a revisão do código, o commit com o motivo, o push no ramo release e a conferência de que chegou ao main.
+description: Use ao terminar qualquer mudança num app CorrerIA, antes do commit, e quando pedirem "publica", "sobe", "fecha a versão" ou "não apareceu para atualizar". É o passo a passo do fim - a versão no config.yaml, o CHANGELOG, o DOCS, a revisão do código, o commit com o motivo, o push no ramo release e a conferência de que chegou ao main.
 ---
 
 # Fechar e publicar uma mudança
@@ -31,9 +31,9 @@ O Home Assistant instala do ramo `main`: o que está lá é o que a casa recebe.
 
 ## O commit
 
-Em português, com o app e a versão no título. **O motivo vai no texto do commit**, com as suas palavras: o que o dono pediu,
-o que mudou e os nomes das funções e dos arquivos. É ali que a próxima IA vai procurar o porquê. O repositório é público: nada do que ele escreveu
-entra entre aspas.
+Em português, com o app e a versão no título. **O motivo vai no texto do commit**, com as suas palavras: o que se pediu,
+o que mudou e os nomes das funções e dos arquivos. É ali que a próxima IA vai procurar o porquê. O repositório é público: nenhuma
+conversa, nome ou dado de verdade entra ali.
 
 ```
 ResolvIA 2.94.0: a lista abre no último filtro usado
@@ -52,9 +52,9 @@ Os gerados e as cópias de `shared/` não vão para o git: o `tools/build.py` os
    nunca aparece antes de dar para instalar. Mudou o app e não subiu a versão: a imagem não é montada outra vez.
 3. Confira: `git fetch` e `git status -sb` (sem «ahead»). Se o `main` não andou, a ação diz por quê: conserte e mande de novo.
    Um commit que muda `.github/workflows/` o GitHub não deixa a ação levar: depois dos testes, `git push origin HEAD:main`.
-   Ela disse «O pacote … ainda não é público»? O dono abre o pacote no GitHub (Packages › o pacote › Package settings › Change
+   Ela disse «O pacote … ainda não é público»? Quem administra a organização abre o pacote no GitHub (Packages › o pacote › Package settings › Change
    visibility › Public), e a ação roda de novo.
-4. Terminou um app, publique: não segure um pronto à espera dos outros. O dono já deixou publicar antes de os testes do GitHub
+4. Terminou um app, publique: não segure um pronto à espera dos outros. Dá para publicar antes de os testes do GitHub
    terminarem; depois, confira.
 5. O site, a demonstração e os aplicativos saem por outras ações: a skill `self-hosted`.
 
@@ -62,7 +62,7 @@ O `config.yaml` diz também o Home Assistant mais velho em que o app funciona in
 IA lê foto e PDF), igual nos 8 e na Instalação do `README.md`: num mais velho, a loja não oferece o app. Nenhum outro arquivo do
 repositório pode se chamar `config.yaml`, `config.yml` ou `config.json`: o Home Assistant acharia que é um app.
 
-## Contar ao dono
+## Contar o que mudou
 
 Curto, em português: o que mudou, a versão, se está publicado e o caminho para atualizar: **Configurações › Aplicativos › Loja de
 aplicativos › ⋮ › Verificar atualizações › [app] › Atualizar**. No site próprio, o **Atualizar** do manual do CorrerIA. O que ficou sem

@@ -1,5 +1,21 @@
 /* Pedir e acompanhar a busca de preços. */
-function buscaPreco(nome){
+import { pintaUso, setUSO } from "../components/ai-usage.js";
+import { BUSCANDO, BUSCA_IT, buscaT, itBusca, itBuscando, pintaLado, setBUSCANDO, setBUSCA_IT, setBuscaT, setPARECIDOS, setPROCURADOS } from "../components/nav.js";
+import { $, arr, esc } from "../core/boot.js";
+import { abrirMais, tudo } from "../core/navigation.js";
+import { D, MODO, estado, indexa, setD, setExemplo, ui } from "../core/state.js";
+import { norm } from "../helpers/format.js";
+import { erroVale } from "../helpers/offers.js";
+import { guardaGratis, setAMADOS, setBUSCAS_SITE, setCLUBES_BEN, setSIM_SALVOS } from "../screens/benefits.js";
+import { setBAIXAS, setPRECOS_DIA } from "../screens/list-item.js";
+import { pintaLista } from "../screens/list.js";
+import { COMPARANDO, pintaDeals, setCOMP, setCOMPARANDO, setRECLAME_ON } from "../screens/offers.js";
+import { carregaRotas } from "../screens/route.js";
+import { pintaSync } from "../screens/settings-house.js";
+import { setPELA_API, setSEM_RESPOSTA } from "../screens/stores.js";
+import { semHA, toast, toastSozinho } from "./server.js";
+
+export function buscaPreco(nome){
   if (MODO !== 'addon'){ toast('No Home Assistant, este botão procura o preço só deste item.'); return; }
   if (!estado.cep){ abrirMais('config', 'casa'); toast('Salve o CEP antes de buscar.'); return; }
   if (itBuscando(nome)){ toast(itBusca(nome) === 'fila' ? nome + ' está na fila: começa quando a busca de agora terminar.' : 'Procurando o preço de ' + nome + '…'); return; }
@@ -21,7 +37,7 @@ function comparacoesDaBusca(st){  // o Comparar de cada oferta pelo /api/busca; 
   cmp.forEach(function(id, i){ agora[id] = i === 0 && st.rodando && st.tipo === 'comparar' ? 'buscando' : 'fila'; });
   Object.keys(COMPARANDO).forEach(function(id){ if (!agora[id]){ if (COMPARANDO[id] === 'pede') agora[id] = 'pede'; else fim = fim || id; } });
   var mudou = JSON.stringify(agora) !== JSON.stringify(COMPARANDO);
-  COMPARANDO = agora;
+  setCOMPARANDO(agora);
   if (mudou && !fim) pintaDeals();
   return fim;
 }
@@ -36,7 +52,7 @@ function itensDaBusca(st){  // o estado de cada item no /api/busca; devolve se a
   });
   Object.keys(antes).forEach(function(k){ if (!novo[k] && antes[k].local) novo[k] = antes[k]; });  // o que o servidor não soube fica
   mudou = JSON.stringify(novo) !== JSON.stringify(antes);
-  BUSCA_IT = novo;
+  setBUSCA_IT(novo);
   if (mudou) pintaLista();
   return terminou;
 }
@@ -48,9 +64,9 @@ function botaoBusca(rodando, txt){
   var t = $('buscarTop'); t.disabled = rodando; t.classList.toggle('girando', rodando);
   t.querySelector('.ic-busca').toggleAttribute('hidden', rodando); t.querySelector('.ic-gira').toggleAttribute('hidden', !rodando);
   $('buscarTopTxt').textContent = rodando ? (txt === 'Na fila' ? 'Na fila…' : 'Buscando…') : 'Buscar ofertas';
-  if (BUSCANDO !== rodando){ BUSCANDO = rodando; pintaLado(); if (D && estado) pintaSync(); }
+  if (BUSCANDO !== rodando){ setBUSCANDO(rodando); pintaLado(); if (D && estado) pintaSync(); }
 }
-function mostraBusca(st, inicial){
+export function mostraBusca(st, inicial){
   var m = $('buscaMsg');
   if (st.tipo === 'itens' || st.tipo === 'marcas') st = Object.assign({}, st, {erro:null, avisos:[]});  // O erro e o «não achei» ficam no card do item (e na janela Escolher a marca)
   if (st.erro && !erroVale(st.erro)) st = Object.assign({}, st, {erro:null});
@@ -92,27 +108,27 @@ function mostraBusca(st, inicial){
   }
   else { m.hidden = true; m.innerHTML = ''; }
 }
-function acompanhaBusca(inicial){
+export function acompanhaBusca(inicial){
   clearTimeout(buscaT);
   fetch('api/busca', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(st){
     mostraBusca(st, inicial);
     var terminou = itensDaBusca(st), comp = comparacoesDaBusca(st);
     var anda = st.rodando || st.fila > 0 || Object.keys(BUSCA_IT).some(function(k){ return itBuscando(BUSCA_IT[k].nome); });
     if (anda){
-      buscaT = setTimeout(function(){ acompanhaBusca(false); }, 3000);
+      setBuscaT(setTimeout(function(){ acompanhaBusca(false); }, 3000));
       // O item ou a oferta que terminou mostra o resultado sem esperar os da fila
       if ((terminou || comp) && !inicial) recarrega(comp);
     } else {
       if (!inicial && !st.erro) recarrega(comp);
       else if (comp) pintaDeals();
     }
-  }).catch(function(){ buscaT = setTimeout(function(){ acompanhaBusca(inicial); }, 5000); });
+  }).catch(function(){ setBuscaT(setTimeout(function(){ acompanhaBusca(inicial); }, 5000)); });
 }
-function recarrega(comp, calado){  // calado: só os amados e os odiados do InventarIA, que chegaram depois
+export function recarrega(comp, calado){  // calado: só os amados e os odiados do InventarIA, que chegaram depois
   fetch('api/estado', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(api){
-    if (api.uso_ia){ USO = api.uso_ia; pintaUso(); }
-    COMP = api.comparacoes || {}; CLUBES_BEN = api.clubes || {}; BUSCAS_SITE = api.buscas || {}; SIM_SALVOS = api.similares || {}; PARECIDOS = api.parecidos || {}; PROCURADOS = api.procurados || {}; PRECOS_DIA = api.precos_dia || {}; BAIXAS = api.baixas || {}; AMADOS = api.amados || {}; guardaGratis(api.farmacia_popular); RECLAME_ON = !!api.reclame_aqui; SEM_RESPOSTA = api.sem_resposta || {}; PELA_API = arr(api.pela_api);
-    if (api.ofertas && api.ofertas.categorias){ D = api.ofertas; exemplo = false; indexa(); pintaSync(); tudo(); carregaRotas(); if (!comp && !calado && !arr((api.busca || {}).avisos).length) toastSozinho('Ofertas atualizadas'); }
+    if (api.uso_ia){ setUSO(api.uso_ia); pintaUso(); }
+    setCOMP(api.comparacoes || {}); setCLUBES_BEN(api.clubes || {}); setBUSCAS_SITE(api.buscas || {}); setSIM_SALVOS(api.similares || {}); setPARECIDOS(api.parecidos || {}); setPROCURADOS(api.procurados || {}); setPRECOS_DIA(api.precos_dia || {}); setBAIXAS(api.baixas || {}); setAMADOS(api.amados || {}); guardaGratis(api.farmacia_popular); setRECLAME_ON(!!api.reclame_aqui); setSEM_RESPOSTA(api.sem_resposta || {}); setPELA_API(arr(api.pela_api));
+    if (api.ofertas && api.ofertas.categorias){ setD(api.ofertas); setExemplo(false); indexa(); pintaSync(); tudo(); carregaRotas(); if (!comp && !calado && !arr((api.busca || {}).avisos).length) toastSozinho('Ofertas atualizadas'); }
     else if (comp) pintaDeals();
     if (calado) pintaLista();
     if (comp && ui.view === 'ofertas' && api.busca && arr(api.busca.avisos).length) toast(api.busca.avisos[0]);

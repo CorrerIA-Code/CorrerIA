@@ -1,7 +1,7 @@
 /* Medir um quadro (iframe): a altura do que há dentro e o tamanho dele na tela. */
 /* a altura do que a janela do outro app tem dentro (a .sheet dos apps em Lit, que ocupa a página toda): rolando, a altura toda; senão, até o fim do
    último filho. 0 quando não dá para medir (outra origem, outra tela): a janela fica como o CSS diz */
-function alturaDentro(quadro) {
+export function alturaDentro(quadro) {
   let doc = null;
   try { doc = quadro.contentDocument; } catch { /* outra origem */ }
   if (!doc || !doc.body) return 0;
@@ -17,7 +17,7 @@ function alturaDentro(quadro) {
 }
 /* o Chrome virtual no formato do lugar dele, de novo quando o lugar muda. manda(tamanho): o pedido ao servidor. Devolve o olho, para desligar (ou
    null, num navegador sem isso) */
-function seguirTamanho(quadro, manda, espera = 400) {
+export function seguirTamanho(quadro, manda, espera = 400) {
   if (typeof ResizeObserver !== 'function') return null;
   let ultimo = '', relogio = null;
   const olho = new ResizeObserver(() => {

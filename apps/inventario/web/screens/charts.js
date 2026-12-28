@@ -1,18 +1,36 @@
 /* Os Gráficos. */
+import { API } from "../api/server.js";
+import { nomeUso } from "../components/ai-usage.js";
+import { openDialog, requestClose } from "../components/dialog.js";
+import { garAte, garDias } from "../components/fields.js";
+import { anel, dlgT, kpiCard, kpiN, secIc } from "../components/item-row.js";
+import { fail } from "../components/toast.js";
+import { CAT, VENCE, fimData, pelaValidade, venceGrupo } from "../core/constants.js";
+import { refreshAll, renderView } from "../core/render.js";
+import { base } from "../core/router.js";
+import { BENS_GROUPS, D, S, aiOn, anxOn, bensGroup, bensOn, consOn, deprecOn, diaLocal, garOn, isBens, luzKwh, luzOn, luzReais, valorHoje, vl } from "../core/state.js";
+import { $, $$, PREVIEW, RS, corCat, corRoom, esc, ic, int, moneyR, nf1, pct, plural } from "../helpers/format.js";
+import { graficoUsoIA } from "../shared/ai-usage-by-kind.js";
+import { cartoesGraf, moverGrafico, ordemGraficos } from "../shared/card-order.js";
+import { cotasGraficoHtml } from "./external-apis.js";
+import { emptyMark, primeiroItem } from "./home.js";
+import { alca } from "./room-forms.js";
+import { extInteg } from "./settings.js";
+
 // -- Gráficos: os que levam a uma ação (o graficosNovos) e onde está o valor da casa. Barras de uma cor só (a do app), da
 // maior para a menor, com o valor escrito (o gráfico não depende do toque), e o patrimônio mês a mês.
 const MES_C = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-const moneyK = (v) => { // eixo e colunas: R$ 900, R$ 12 mil, R$ 1,2 mi
+export const moneyK = (v) => { // eixo e colunas: R$ 900, R$ 12 mil, R$ 1,2 mi
   v = Math.round(+v || 0);
   if (v >= 1e6) return `${RS}${nf1.format(v / 1e6)} mi`;
   if (v >= 1e4) return `${RS}${int(Math.round(v / 1000))} mil`;
   if (v >= 1000) return `${RS}${nf1.format(v / 1000)} mil`;
   return RS + int(v);
 };
-const pctTxt = (v, t) => { const p = pct(v, t); return `${p >= 10 || p === 0 ? int(Math.round(p)) : nf1.format(p)}%`; };
+export const pctTxt = (v, t) => { const p = pct(v, t); return `${p >= 10 || p === 0 ? int(Math.round(p)) : nf1.format(p)}%`; };
 // os gráficos da casa (cômodos, categorias, mais valiosos) são só dos itens da casa; os bens (fora de casa) têm o deles.
 // O patrimônio (o número do alto e o mês a mês) soma tudo.
-function chartData() {
+export function chartData() {
   const total = D.houseTotal;
   const house = D.pat.filter((i) => !isBens(i.room)); // o patrimônio: sem os consumíveis
   const rooms = D.rooms.map((r) => ({ r, v: D.roomTotals.get(r.id) || 0, n: (D.byRoom.get(r.id) || []).length })).filter((x) => x.n).sort((a, b) => b.v - a.v || b.n - a.n);
@@ -124,7 +142,7 @@ function deprecData() {
 }
 // os gráficos novos, na ordem: o que acaba, as garantias, os valiosos sem foto e a depreciação (o Amados × odiados saiu na 1.190.0: «popde tirar
 // fora esse nos gráfricos e relatório»). A tela Gráficos e o Relatório usam os mesmos
-function graficosNovos() {
+export function graficosNovos() {
   const out = [], cap = (t) => `<p class="muted bands-cap">${t}</p>`;
   const a = acabaData();
   if (a) out.push({ id: "acaba", icon: "hourglass", title: "O que acaba e quando", d: a,
@@ -145,12 +163,12 @@ function graficosNovos() {
     body: `<div class="area" data-slot="area" data-serie="deprec" role="img" aria-label="${esc(`Valor dos bens mês a mês, de ${dp.serie[0].label} a ${dp.serie[23].label}, com a previsão a partir de ${dp.serie[12].label}: de ${moneyR(dp.serie[0].v)} a ${moneyR(dp.serie[23].v)}`)}"></div>` });
   return out;
 }
-const leadSinal = (g) => `<p class="lead ${g.d.sinal}">${esc(g.d.frase)}</p>`;
+export const leadSinal = (g) => `<p class="lead ${g.d.sinal}">${esc(g.d.frase)}</p>`;
 const painelNovo = (g) => `<section class="panel" id="g-${g.id}"><h2>${secIc(g.icon)}${g.title}</h2>${leadSinal(g)}${g.body}</section>`;
 /* Os gráficos que só repartem o valor (os cômodos, as categorias, os mais valiosos e os bens) não dizem se a notícia é boa ou ruim nem levam a uma
    ação: ficam juntos em «Onde está o valor», no fim, fechado de início nos Gráficos (data-recolhida; o Relatório e o PDF mostram aberto). As Faixas
    de valor saíram. pre: o começo dos ids (g nos Gráficos, rg no Relatório); leads: a frase de cada um (só nos Gráficos, como antes). */
-function ondeValor(c, pre, leads) {
+export function ondeValor(c, pre, leads) {
   const T = c.total, nb = c.bens.length, of = nb ? "do que há em casa" : "do patrimônio";
   const lead = (t) => (leads ? `<p class="lead">${t}</p>` : "");
   const parte = (id, icon, title, body) => `<div class="valor-parte" id="${pre}-${id}"><h3>${secIc(icon)}${title}</h3>${body}</div>`;
@@ -166,7 +184,7 @@ function ondeValor(c, pre, leads) {
       + hbars(c.bens.slice(0, 10).map((i) => ({ name: i.name, sub: { imoveis: "Imóvel", veiculos: "Veículo" }[i.cat] || CAT[i.cat] || "Outro", v: vl(i), share: pctTxt(vl(i), D.bensTotal) })), false, undefined, true)) : "",
   ].join("");
 }
-function viewCharts() {
+export function viewCharts() {
   // Um cartão por id (a Ordem dos cartões); nomes: o título de cada um que muda (o dos valiosos), para a janela
   const C = {}, nomes = {};
   for (const g of graficosNovos()) { C[g.id] = painelNovo(g); nomes[g.id] = g.title; }
@@ -232,7 +250,7 @@ function cardUsoIAG(u) {
     </section>`;
 }
 // lê o uso ao abrir os Gráficos (de novo depois de 30 s); o cartão que mudou desenha a tela de novo, no mesmo lugar
-function loadUsoGraf() {
+export function loadUsoGraf() {
   if (PREVIEW || !aiOn() || usoGrafPedido || Date.now() - usoGrafEm < 30000) return;
   usoGrafPedido = true;
   API.get("api/ai/usage").then((u) => {
@@ -245,22 +263,24 @@ const GRAF_CARTOES = [["kpis", "gauge", "Resumo"], ["acaba", "hourglass", "O que
   ["valiosos", "image", "Valiosos sem foto"], ["luz", "bulb", "Gasto de luz"], ["deprec", "clock", "Valor dos bens daqui a um ano"],
   ["time", "history", "Patrimônio mês a mês"], ["valor", "wallet", "Onde está o valor"],
   ["cotas", "gauge", "Cotas das integrações"], ["uso_ia", "spark", "Uso da IA"]];
-const GRAF_IDS = GRAF_CARTOES.map((x) => x[0]);
+export const GRAF_IDS = GRAF_CARTOES.map((x) => x[0]);
 // Os cartões do Agora que mudam de ordem (o alto, com o Procurar e o Resumo, fica em cima); AGORA_VISTOS: os que a tela tem agora, escondidos também
 // (as linhas da janela) 1.215.0: primeiro os três que pedem ação (AGORA_ACAO); IN-R01: depois deles, as Garantias vencendo (só informam)
-const AGORA_CARTOES = [["cons", "drop", "Consumíveis acabando"], ["pilhas", "battery", "Pilhas fracas"], ["notas", "receipt", "Pendentes de lançamento"], ["novas", "spark", "Novidades para ler"], ["bilhetes", "seguro", "Bilhetes para emitir"],
+export const AGORA_CARTOES = [["cons", "drop", "Consumíveis acabando"], ["pilhas", "battery", "Pilhas fracas"], ["notas", "receipt", "Pendentes de lançamento"], ["novas", "spark", "Novidades para ler"], ["bilhetes", "seguro", "Bilhetes para emitir"],
   ["devolver", "package", "Dá para devolver"], ["garantias", "calendar", "Garantias vencendo"], ["comodos", "rooms", "Cômodos"], ["bens", "home", "Bens"], ["recentes", "clock", "Últimos cadastros"]];
-const AGORA_IDS = AGORA_CARTOES.map((x) => x[0]);
-let AGORA_VISTOS = [];
+export const AGORA_IDS = AGORA_CARTOES.map((x) => x[0]);
+export let AGORA_VISTOS = [];
+export function setAGORA_VISTOS(v) { return (AGORA_VISTOS = v); }
 // Os do Relatório: os números, cada gráfico, o Onde está o valor e cada lista (o CARTOES do relatorio.py: o PDF segue a mesma ordem)
-const REL_CARTOES = [["kpis", "gauge", "Resumo"], ["acaba", "hourglass", "O que acaba e quando"], ["garantias", "calendar", "Garantias vencendo"],
+export const REL_CARTOES = [["kpis", "gauge", "Resumo"], ["acaba", "hourglass", "O que acaba e quando"], ["garantias", "calendar", "Garantias vencendo"],
   ["valiosos", "image", "Valiosos sem foto"], ["deprec", "clock", "Valor dos bens daqui a um ano"], ["valor", "wallet", "Onde está o valor"],
   ["comodos", "rooms", "Itens por cômodo"], ["bens", "home", "Bens"], ["cons", "drop", "Consumíveis"]];
-const REL_IDS = REL_CARTOES.map((x) => x[0]);
-let REL_VISTOS = [];
+export const REL_IDS = REL_CARTOES.map((x) => x[0]);
+export let REL_VISTOS = [];
+export function setREL_VISTOS(v) { return (REL_VISTOS = v); }
 const GRAF_PAR = "acaba garantias valiosos".split(" "); // os que ficam dois a dois, em mosaico; os outros, na largura toda
 // na ordem da casa, sem os escondidos (um novo entra ligado); tela: graficos, agora ou relatorio
-function graficosAMostrar(st, todos = GRAF_IDS, tela = "graficos") {
+export function graficosAMostrar(st, todos = GRAF_IDS, tela = "graficos") {
   const oc = new Set(cartoesGraf(st && st[`${tela}_ocultos`], todos));
   return ordemGraficos(st && st[`${tela}_ordem`], todos).filter((id) => !oc.has(id));
 }
@@ -295,7 +315,7 @@ const ordCfg = (q) => (q === "agora"
   : q === "relatorio"
   ? { ids: REL_IDS, vistos: REL_VISTOS, ordem: "relatorio_ordem", ocultos: "relatorio_ocultos", nota: "A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa." }
   : { ids: GRAF_IDS, vistos: GRAF_VISTOS, ordem: "graficos_ordem", ocultos: "graficos_ocultos", nota: "A ordem dos Gráficos e quais cartões aparecem, para todos da casa." });
-function abrirOrdemGraficos(q = "graficos") {
+export function abrirOrdemGraficos(q = "graficos") {
   const cfg = ordCfg(q);
   const entry = openDialog({
     cls: "modal narrow ordem-graf", label: "Ordem dos cartões", onClose: () => { ordemPinta = null; },
@@ -341,7 +361,7 @@ function salvarGraficos(patch, foco = null) {
   return grafFila;
 }
 // a área do patrimônio: desenhada depois, com a largura de verdade; a linha vertical segue o dedo ou o mouse
-function drawArea() {
+export function drawArea() {
   for (const box of $$('#view [data-slot="area"]')) desenhaArea(box, box.dataset.serie === "deprec" ? (deprecData() || { serie: [] }).serie : chartData().series);
 }
 function desenhaArea(box, series) {

@@ -1,8 +1,24 @@
 /* Confirmar um pagamento, pagar a fatura, ajustar o saldo e a janela de uma categoria. */
+import { ic } from "../components/date-field.js";
+import { etiquetasCor } from "../components/search.js";
+import { abrirFolha, confirmar, fecharFolha, pintarFolha } from "../components/sheet.js";
+import { CORES_BANCO, corNaPaleta } from "../core/constants.js";
+import { INV_SUMIU, persistir, recusar } from "../core/save.js";
+import { S, SALARIO } from "../core/state.js";
+import { acharLanc, baixaVinculados, compYm, contaDe, ehAporte, ehRec, faturaDe, faturasDe, igualarCompra, juntarCompra, lancamentosEntre, materializar, mesesFixo, nomeConta, saldoCaixa } from "../helpers/cash-math.js";
+import { NF2, brl, clone, esc, fData, hoje, iso, pData, plural, uid } from "../helpers/format.js";
+import { toast } from "../shared/toast.js";
+import { pareceLancado } from "./ai-reader.js";
+import { botaoOutro, lixeiraPe } from "./benefit-form.js";
+import { itensFatura, linhaLanc } from "./cash.js";
+import { IND_NOMES, indicadorPeloNome } from "./charts.js";
+import { marcarAcaoChat } from "./chat.js";
+import { aplicadoDe, campoInvestimentoAporte, invsDoAporte, round2, somarAporte } from "./entry-form-parts.js";
+
 /* --------- confirmar pagamento, fatura e ajuste */
-let PG = null;
+export let PG = null;
 // chat: aberto pelo Editar de uma conta que a IA propôs pagar (por cima da conversa, e volta para ela)
-function abrirPagar(id, chat, valor) {
+export function abrirPagar(id, chat, valor) {
   const l = acharLanc(id);
   if (!l) return;
   const r = l.recorrencia ? S.d.recorrencias.find(x => x.id === l.recorrencia) : null;
@@ -17,7 +33,7 @@ function abrirPagar(id, chat, valor) {
     pe: `<button class="btn pri" data-a="pg-ok">${ic('check')}${ehRec(l) ? 'Recebi' : ehAporte(l) ? 'Apliquei' : 'Paguei'}</button>`,
   }), null, !!chat);
 }
-function confirmarPagar() {
+export function confirmarPagar() {
   const { l, valor } = PG;
   if (!(valor > 0)) { toast('Coloque o valor.'); return; }
   const apo = ehAporte(l), inv0 = apo && PG.inv ? S.d.investimentos.find(i => i.id === PG.inv) : null;
@@ -27,12 +43,12 @@ function confirmarPagar() {
     .then(ok => { if (!ok) return; if (chat) { fecharFolha(false, true); marcarAcaoChat(chat.id, chat.chave); } else fecharFolha(); });
 }
 // O mesmo aporte (o lançamento, ou o fixo do mês) confirmado nos dois aparelhos somava duas vezes no investimento
-function conferirAporte(d, l) {
+export function conferirAporte(d, l) {
   const x = d.lancamentos.find(y => l.recorrencia ? y.recorrencia === l.recorrencia && y.competencia === l.competencia : y.id === l.id);
   if (x && x.pago && !x.pulado) recusar('Esse aporte já foi confirmado em outro aparelho.', true);
 }
 // paga (ou recebe) um lançamento, ou o fixo do mês ainda não lançado; com investimento, o aporte soma nele
-function mutPagar(d, l, valor, inv0) {
+export function mutPagar(d, l, valor, inv0) {
   let x;
   if (inv0) { conferirAporte(d, l); if (!d.investimentos.some(i => i.id === inv0.id)) recusar(INV_SUMIU); }
   if (l.virtual) d.lancamentos.push(x = materializar(l, { valor: round2(valor), pago: true }));
@@ -42,7 +58,7 @@ function mutPagar(d, l, valor, inv0) {
   if (inv0 && x) somarAporte(d, x, aplicadoDe(l), d.investimentos.find(i => i.id === inv0.id));
 }
 // a fatura pela chave (conta|vencimento): no mês do caixa do vencimento (com O mês fecha no dia 10, a de 05/12 é de novembro)
-function faturaPorChave(k) {
+export function faturaPorChave(k) {
   const dc = String(k).split('|')[1] || '';
   if (!pData(dc)) return null;
   const ym = compYm(dc.slice(0, 10));
@@ -50,9 +66,9 @@ function faturaPorChave(k) {
 }
 /* A janela confere a fatura com o banco. O Total no banco já vem com o do app; com outro, ela diz quanto falta ou sobra aqui e mostra as compras, e
    a diferença entra na fatura como um lançamento (dif_fatura; a dif_da_fatura do integracao.py) */
-let PF = null;
+export let PF = null;
 // chat: a fatura que a IA propôs pagar (por cima da conversa, e volta para ela), com o valor que a pessoa disse
-function pagarFatura(k, chat, valor) {
+export function pagarFatura(k, chat, valor) {
   const f0 = faturaPorChave(k);
   if (!f0) return;
   const dc = pData(k.split('|')[1]);
@@ -77,7 +93,7 @@ function pagarFatura(k, chat, valor) {
   }, () => { PF = null; }, !!chat);
 }
 const difFatura = f => PF.valor > 0 ? round2(PF.valor - f.total) : 0;
-function difFaturaHTML(f) {
+export function difFaturaHTML(f) {
   const dif = difFatura(f), v = Math.abs(dif);
   if (!dif) return '';
   const itens = f.itens.toSorted((x, y) => x.data < y.data ? -1 : 1), pode = dif < 0 ? sobrasFatura(itens, v) : new Set();
@@ -93,7 +109,7 @@ function sobrasFatura(itens, v) {
 }
 // paga a fatura inteira; com o total do banco (banco), a diferença entra nela. Pela chave: o mut pode rodar de novo sobre o que
 // outro aparelho gravou (S.d já é o de lá), e o total é o dessa hora
-function mutPagarFatura(d, k, banco) {
+export function mutPagarFatura(d, k, banco) {
   const f = faturaPorChave(k);
   if (!f || f.itens.every(l => l.pago)) recusar('Essa fatura não está mais em aberto.', true);
   for (const l of f.itens) {
@@ -114,16 +130,16 @@ function diaNaFatura(c, dc) {
     for (let n = 0; n < 75; n++) { const d = new Date(de.getFullYear(), de.getMonth(), de.getDate() - n); if (faturaDe(c, d) === dc) return iso(d); }
   return dc;
 }
-function confirmarFatura() {
+export function confirmarFatura() {
   const { k, valor, chat } = PF;
   if (!(valor > 0)) { toast('Coloque o total que está no banco.'); return; }
   persistir(d => mutPagarFatura(d, k, valor), 'Fatura paga', true)
     .then(ok => { if (!ok) return; if (chat) { fecharFolha(false, true); marcarAcaoChat(chat.id, chat.chave); } else fecharFolha(); });
 }
-let AJ = null;
+export let AJ = null;
 // o saldo pode estar negativo: o campo mostra o sinal, e Positivo/Negativo troca (no teclado numérico do celular não há "−")
-const ajTexto = () => (AJ.neg && AJ.abs ? '-' : '') + (AJ.abs || AJ.neg ? NF2.format(AJ.abs) : '');
-function abrirAjuste() {
+export const ajTexto = () => (AJ.neg && AJ.abs ? '-' : '') + (AJ.abs || AJ.neg ? NF2.format(AJ.abs) : '');
+export function abrirAjuste() {
   const v = round2(saldoCaixa());
   AJ = { abs: Math.abs(v), neg: v < 0, get valor() { return this.neg ? -this.abs : this.abs; } };
   abrirFolha(() => ({
@@ -134,7 +150,7 @@ function abrirAjuste() {
     pe: `<button class="btn pri" data-a="aj-ok">${ic('sliders')}Ajustar</button>`,
   }));
 }
-function confirmarAjuste() {
+export function confirmarAjuste() {
   const alvo = AJ.valor, falta = () => round2(alvo - saldoCaixa());
   if (Math.abs(falta()) < 0.01) { fecharFolha(); toast('O saldo já está certo.'); return; }
   persistir(d => {
@@ -145,9 +161,10 @@ function confirmarAjuste() {
 }
 
 /* --------- categoria */
-let FC = null;
+export let FC = null;
+export function setFC(v) { return (FC = v); }
 // uma categoria nova: a próxima cor que nenhuma usa
-function categoriaNova(tipo) {
+export function categoriaNova(tipo) {
   const usadas = S.d.categorias.map(x => x.cor);
   return { id: null, nome: '', tipo: tipo || 'despesa', cor: CORES_BANCO.find(x => !usadas.includes(x)) || CORES_BANCO[0] };
 }
@@ -159,7 +176,7 @@ function campoIndicador() {
     `<button class="chip${v === k ? ' on' : ''}" data-a="cat-ind" data-v="${k}" aria-pressed="${v === k}">${ic(k === '' ? 'auto' : k === 'nenhum' ? 'x' : 'chart-column', 'ic-s')}${k === '' && auto ? `${n} (${auto[1]})` : n}</button>`).join('')}</div>
     <div class="ajuda com-ic">${ic('info', 'ic-s')}<span>Em que gasto ela conta nos números que o CorrerIA compara mês a mês.</span></div></div>`;
 }
-function abrirCategoria(id, tipo) {
+export function abrirCategoria(id, tipo) {
   const c = id && S.d.categorias.find(x => x.id === id);
   FC = c ? clone(c) : categoriaNova(tipo);
   FC.erro = '';

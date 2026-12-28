@@ -1,10 +1,38 @@
 /* As lojas. */
+import { semHA, toast } from "../api/server.js";
+import { quandoCurto } from "../components/ai-usage.js";
+import { virgula } from "../components/custom-field.js";
+import { marcaAbas } from "../components/folds.js";
+import { IC_PICK, icPick } from "../components/icons.js";
+import { T_IC, aoAbrir, bIc, iconesGrupos } from "../components/title-icons.js";
+import { JN, abreJanela, fechaJanela, fotoJn } from "../components/window.js";
+import { $, alterna, arr, esc, tira } from "../core/boot.js";
+import { tudo } from "../core/navigation.js";
+import { acompanha, salvar } from "../core/save.js";
+import { ASS, D, G, MKT, MODO, estado, indexa, setD, setExemplo, ui } from "../core/state.js";
+import { salvarUI } from "../core/theme.js";
+import { corta, dataBR, km, norm } from "../helpers/format.js";
+import { marcaMkt, raioDe, setAcompanha } from "../helpers/offers.js";
+import { DESC_NOME, descChave, descDe, descNome, pctTxt } from "../helpers/price-math.js";
+import { temTudo } from "./ai-memory.js";
+import { BEN_LOTE, CLUBE_ABERTO, CLUBE_BUSCA, SVG_CLUBE, assinaturaHtml, beneficiosHtml, buscaBeneficios, clubeHtml, horarioDe, nomeLoja, setAMADOS } from "./benefits.js";
+import { escolhasHtml } from "./compare.js";
+import { INTEG } from "./integrations.js";
+import { altoFechado, setSELL_DESFAZ, toastDesfazer } from "./list.js";
+import { IC_L } from "./lists.js";
+import { botaoAcoes, nadaAchado, regional } from "./offers.js";
+import { semPrecosBusca } from "./restock.js";
+import { setRotVer } from "./route.js";
+import { enderecoCep, mascara } from "./settings-house.js";
+import { iaOn } from "./settings-options.js";
+import { abreSecao } from "./speak.js";
+
 // O Testar agora achou de onde tirar o preço (site, busca direta, páginas, folheto, Instagram ou a IA ligada)
 function fonteOk(l){ return comoPreco(l) !== 'nenhum'; }
 // "Sem preços de": só as que nem o teste achou de onde tirar (as outras trazem preço na próxima busca)
-function semPrecos(c){ return semPrecosBusca(c).filter(function(l){ return !fonteOk(l); }); }
+export function semPrecos(c){ return semPrecosBusca(c).filter(function(l){ return !fonteOk(l); }); }
 function siteManual(nome){ return estado.lojas.adicionar.filter(function(a){ return a.site && norm(a.nome).indexOf(norm(nome)) === 0; })[0]; }
-function host(u){ return String(u || '').replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0]; }
+export function host(u){ return String(u || '').replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0]; }
 function ehInsta(u){ return /(^@|instagram\.com\/)/i.test(String(u || '')); }
 function instaDe(l){
   var man = G[l.rede] && siteManual(G[l.rede].nome), u = man && ehInsta(man.site) ? man.site : (ehInsta(l.social) ? l.social : '');
@@ -19,7 +47,7 @@ function instaChip(l){
 var MKT_SITE = {ifood:'https://www.ifood.com.br', rappi:'https://www.rappi.com.br', mercadolivre:'https://www.mercadolivre.com.br', amazon:'https://www.amazon.com.br',
   shopee:'https://shopee.com.br', magalu:'https://www.magazineluiza.com.br', americanas:'https://www.americanas.com.br', casasbahia:'https://www.casasbahia.com.br', aliexpress:'https://pt.aliexpress.com',
   carrefour:'https://mercado.carrefour.com.br', samsclub:'https://www.samsclub.com.br'};
-function mktDe(nome){
+export function mktDe(nome){
   var n = norm(nome);
   if (/magazine luiza/.test(n)) return 'magalu';
   for (var i = 0; i < MKT.length; i++) if (n.indexOf(norm(MKT[i].nome)) >= 0) return MKT[i].id;
@@ -56,7 +84,7 @@ function mapaChip(l, nome){
 }
 var siteAberto = null, INAT_ABERTO = {};
 var GENERICAS_LOJA = /^(farmacias?|drogarias?|droga|supermercados?|mercados?|mercearia|minimercado|hipermercado|atacadista|atacado|pet|shop|petshop|lojas?|super|hiper|de|do|da|dos|das|e|ltda|me|filial|unidade)$/;
-function chaveLoja(nome){
+export function chaveLoja(nome){
   var base = String(nome || '').split(/\s+[-–|]\s+/)[0];
   var w = norm(base).split(' ').filter(function(x){ return x && !GENERICAS_LOJA.test(x); });
   return w.join(' ') || norm(base);
@@ -64,8 +92,9 @@ function chaveLoja(nome){
 // Quem tem o preço pela API: a Shopee e o AliExpress, pela de afiliados; a Amazon e, desde a 1.153.0, o Mercado Livre, pelo SerpApi. Pela chave
 // ligada (o servidor diz), e não pelo que a última busca achou: sem achado, a loja dizia «Sem fonte de preço · Ligue a IA para ter o preço». A chave
 // que entrou ou saiu agora já vale
-var PELA_API = [], MKT_API = {shopee:'shopee', aliexpress:'aliexpress', amazon:'amazon', 'mercado livre':'mercadolivre', mercadolivre:'mercadolivre'};
-function pelaApi(nome){
+export var PELA_API = [], MKT_API = {shopee:'shopee', aliexpress:'aliexpress', amazon:'amazon', 'mercado livre':'mercadolivre', mercadolivre:'mercadolivre'};
+export function setPELA_API(v) { return (PELA_API = v); }
+export function pelaApi(nome){
   var id = MKT_API[norm(nome)], serp = id === 'amazon' || id === 'mercadolivre', j = (INTEG || {})[serp ? 'serpapi' : id];
   return !!id && (!j ? PELA_API.indexOf(id) >= 0 : serp ? !!(j.tem_chave && j[id === 'amazon' ? 'amazon' : 'ml']) : !!j.tem_senha);
 }
@@ -114,7 +143,7 @@ function tiposDeLoja(){  // os tipos ligados em Configurações › Casa › Ond
     ativas.push({id:'online', nome:'Online', singular:'Online', redes:[], lojas:[], ofertas:[], cupons:[], lista:[]});
   return ativas;
 }
-function pintaLojas(){
+export function pintaLojas(){
   var ativas = tiposDeLoja();
   // abas por tipo de loja; procurando pelo nome, vale a lista inteira
   var aba = ativas.some(function(c){ return c.id === ui.lojasAba; }) ? ui.lojasAba : (ativas[0] || {}).id;
@@ -295,7 +324,7 @@ function salvaDesconto(rid){
   descTira(rid); estado.descontos[rid] = {pct:n, como:corta($('descComo').value.trim(), 40)};
   JN.foto = null; fechaJanela();
   salvar('Desconto de ' + pctTxt(n) + '% em ' + descNome(rid));
-  rotVer = null; tudo();
+  setRotVer(null); tudo();
 }
 function testaLoja(cid, rid){
   if (MODO !== 'addon'){ toast('No Home Assistant, este botão testa o preço desta loja na hora.'); return; }
@@ -303,8 +332,8 @@ function testaLoja(cid, rid){
   var fim = function(msg){
     TESTANDO = null;
     fetch('api/estado', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(api){
-      AMADOS = api.amados || {}; SEM_RESPOSTA = api.sem_resposta || {}; PELA_API = arr(api.pela_api);
-      if (api.ofertas && api.ofertas.categorias){ D = api.ofertas; exemplo = false; indexa(); tudo(); }
+      setAMADOS(api.amados || {}); SEM_RESPOSTA = api.sem_resposta || {}; PELA_API = arr(api.pela_api);
+      if (api.ofertas && api.ofertas.categorias){ setD(api.ofertas); setExemplo(false); indexa(); tudo(); }
       else pintaLojas();
       if (msg) toast(msg);
     }).catch(function(){ pintaLojas(); if (msg) toast(msg); });
@@ -343,9 +372,9 @@ function fonteDet(l, cid, c){
     + (info ? '<p class="fonte-info">' + info + '</p>' : '')
     + (arr(f.passos).length ? '<ul>' + arr(f.passos).map(function(t){ return '<li>' + esc(precoJunto(t)) + '</li>'; }).join('') + '</ul>' : '') + '</div></details>';
 }
-function precoJunto(t){ return String(t).replace(/R\$ (?=\d)/g, 'R$\u00a0'); }  // No celular, o «R$» ficava no fim da linha e o número na de baixo (o Como foi testado e as Novidades da versão)
+export function precoJunto(t){ return String(t).replace(/R\$ (?=\d)/g, 'R$\u00a0'); }  // No celular, o «R$» ficava no fim da linha e o número na de baixo (o Como foi testado e as Novidades da versão)
 // Mercado da região: se entrega no CEP (pelo site, ou confirmado por você), com o Como foi testado
-function entregaSim(id){
+export function entregaSim(id){
   var n = G[id] ? chaveLoja(G[id].nome) : '';
   return !!n && estado.online.entrega_sim.some(function(x){ return chaveLoja(x) === n; });
 }
@@ -369,7 +398,8 @@ function botaoEntrega(l){
 }
 // A que não respondeu nas duas últimas buscas ou mais (o servidor conta: anota_mudas); os preços que aparecem são os de antes, cada um com o dia
 // dele
-var SEM_RESPOSTA = {};
+export var SEM_RESPOSTA = {};
+export function setSEM_RESPOSTA(v) { return (SEM_RESPOSTA = v); }
 function chipMuda(nome){ var d = SEM_RESPOSTA[norm(nome)]; return d ? '<span class="chip warn">Sem resposta desde ' + dataBR(d) + '</span>' : ''; }
 function avisoSemPreco(c, l){
   if (l.nova && acompanha(l.rede)) return '<span>Loja nova: os preços vêm na próxima busca</span>';
@@ -466,7 +496,7 @@ $('lojasCats').addEventListener('change', function(e){
 });
 $('lojasCats').addEventListener('click', function(e){
   var b = e.target.closest('.rm[data-loja]'); if (!b) return;
-  SELL_DESFAZ = JSON.stringify({lojas:estado.lojas});  // Com o Desfazer
+  setSELL_DESFAZ(JSON.stringify({lojas:estado.lojas}));  // Com o Desfazer
   estado.lojas.adicionar.splice(Number(b.dataset.loja), 1); salvar(false); toastDesfazer('Loja tirada'); pintaLojas();
 });
 // O CEP da loja preenche o endereço (se está vazio ou ainda é o de outro CEP); a pessoa completa o número
@@ -497,7 +527,7 @@ function limpaNovaLoja(){
   $('novaLoja').value = ''; $('novaLojaSite').value = ''; $('novaLojaCep').value = '';
   $('novaLojaEnd').value = $('novaLojaEnd').dataset.doCep = '';
 }
-function abreLoja(){
+export function abreLoja(){
   pintaTipoLoja(ui.lojasAba); limpaNovaLoja(); $('lojaMsg').className = 'hint'; $('lojaMsg').textContent = '';
   abreJanela('Nova loja', 'h-lojas', '', null, true);
   $('jnCorpo').appendChild(LOJA_FORM);

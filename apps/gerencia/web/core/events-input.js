@@ -1,4 +1,46 @@
 /* Escrever, escolher, arrastar com o dedo e as teclas. */
+import { naoDeu } from "../api/server.js";
+import { fecharCamera } from "../components/camera.js";
+import { dcFoco, dcPintar } from "../components/date-field.js";
+import { irBuscar } from "../components/nav.js";
+import { porCodigo } from "../components/payment-code.js";
+import { semAcento } from "../components/photos.js";
+import { maisTela } from "../components/search.js";
+import { FOLHA, SAIR, confirmar, fecharFolha, guardaFolha, pintarFolha, sairDaPergunta } from "../components/sheet.js";
+import { ajustarTextos, desenharGraficos } from "../components/tabs-and-folds.js";
+import { IAS, carregarVoz } from "../components/voice.js";
+import { OUTRO_ATE, categoriaAprendida, diasTxt, maiuscula, numeroOutro } from "../helpers/cash-math.js";
+import { NF0, NF2, brl, esc, hoje, iso, numDinheiro, parseNum, pct } from "../helpers/format.js";
+import { taxaPartes, tipoDe, valorHoje } from "../helpers/investments-math.js";
+import { FB, bancoNomeDigitado, textoLimite, textoMeta } from "../screens/bank-form.js";
+import { FBEN, comGarantia, formOrigem } from "../screens/benefit-form.js";
+import { BLER } from "../screens/benefits-reader.js";
+import { CONHECIDOS, FREM, emailDeAdicionar } from "../screens/bill-emails.js";
+import { FCOF, PIX } from "../screens/cash-flow.js";
+import { CH, ajustarAlturaChat, botaoChat1, botaoFalar2, enviarChat, perguntaNova } from "../screens/chat.js";
+import { energiaAcao, setEnT } from "../screens/energy.js";
+import { LF, digitarCada, docEscrito, lerDoc, round2 } from "../screens/entry-form-parts.js";
+import { FMETA, origemMeta, textoProgMeta } from "../screens/goals.js";
+import { carregarBens } from "../screens/house-goods.js";
+import { atualizarDescontosVivo } from "../screens/income-deductions.js";
+import { AP, F, TR, ajudasForm, aplicarAjuda, transferirAjuda } from "../screens/investment-form.js";
+import { numOp } from "../screens/opportunities.js";
+import { AJ, FC, PF, PG, ajTexto, difFaturaHTML, faturaPorChave } from "../screens/pay.js";
+import { AV, FFIN, FIN, respostaCompra, respostaFin } from "../screens/purchase-simulator.js";
+import { FS } from "../screens/quotes-and-passwords.js";
+import { RB } from "../screens/refunds.js";
+import { pintarRelatorio, relAba } from "../screens/report.js";
+import { HF, previaHoras, salvarCampoHora, seguirHorario } from "../screens/salary-hours.js";
+import { DA, ecoDA } from "../screens/saving-tips.js";
+import { CONTA_DIAS_ATE, antesTxt, freqDicas } from "../screens/settings.js";
+import { CAM } from "../shared/camera.js";
+import { arrastarTelas } from "../shared/swipe.js";
+import { toast } from "../shared/toast.js";
+import { $, DEMO, noCelular } from "./constants.js";
+import { irPara, render } from "./render.js";
+import { api, persistir } from "./save.js";
+import { S, normalizar } from "./state.js";
+
 // o valor em reais que se digita: só os números, os dois últimos são os centavos; escreve no campo com a vírgula e devolve o número
 function digitarValor(el) {
   const dig = el.value.replace(/\D/g, '').slice(0, 13), v = dig ? parseInt(dig, 10) / 100 : 0;
@@ -282,7 +324,8 @@ document.addEventListener('input', ev => {
 // Não vale começando na borda da tela (é o Voltar do celular), num campo, num gráfico (lá o dedo mostra os valores),
 // numa fileira que rola para o lado, com uma janela aberta ou no computador (lá há a barra lateral).
 const ABAS_ARRASTE = ['inicio', 'caixa', 'investimentos', 'mais'];
-let entraDe = 0;
+export let entraDe = 0;
+export function setEntraDe(v) { return (entraDe = v); }
 arrastarTelas({ pode: () => S.d && !FOLHA && !matchMedia('(min-width: 1000px)').matches, fora: '.chart, #nav', trocar: d => {
   // numa tela de Mais (Bancos, Configurações...), arrastar para a direita volta para o menu
   if (maisTela()) { if (d < 0) { entraDe = d; irPara('mais'); } return; }
@@ -318,7 +361,7 @@ document.addEventListener('keydown', ev => {
 document.addEventListener('change', ev => {
   const el = ev.target;
   // um instante depois: o toque que tirou o foco do campo (o Ligar, o Buscar) acontece antes de a tela ser redesenhada
-  if (el.dataset.en) { const k = el.dataset.en, v = el.value; enT = setTimeout(() => { enT = null; energiaAcao({ [k]: v }, 'Guardado'); }, 250); return; }
+  if (el.dataset.en) { const k = el.dataset.en, v = el.value; setEnT(setTimeout(() => { setEnT(null); energiaAcao({ [k]: v }, 'Guardado'); }, 250)); return; }
   if (el.dataset.bensTaxa) {
     // a % vai com o Perde ou Valoriza escolhido ao lado; digitar um número negativo também vira Valoriza
     const k = el.dataset.bensTaxa, n = Number(String(el.value).replace(',', '.').replace('−', '-')) || 0;
@@ -370,7 +413,7 @@ document.addEventListener('change', ev => {
   }
 });
 // o alvo de uma família (Mais › Invest › Oportunidades): vazio = sem alvo; fora do que faz sentido, volta ao que era
-const FAIXA_ALVO = { op_cdi: [50, 300], op_pre: [1, 60], op_ipca: [0, 30] };
+export const FAIXA_ALVO = { op_cdi: [50, 300], op_pre: [1, 60], op_ipca: [0, 30] };
 function salvarAlvoOport(el) {
   const k = el.dataset.opAlvo, txt = String(el.value || '').trim();
   const n = parseNum(txt), v = txt ? Math.round(n * 100) / 100 : null, [lo, hi] = FAIXA_ALVO[k];
@@ -379,7 +422,7 @@ function salvarAlvoOport(el) {
   persistir(d => { d.ajustes[k] = v; }, v == null ? 'Alvo tirado' : 'Alvo salvo');
 }
 // a % por ano de uma categoria de bens (negativa: valoriza, como um imóvel); vale também para os bens cadastrados aqui
-function salvarTaxaBem(k, v) {
+export function salvarTaxaBem(k, v) {
   v = Math.max(-50, Math.min(100, Math.round((+v || 0) * 100) / 100));
   persistir(d => {
     d.ajustes.bens_taxas = Object.assign({}, d.ajustes.bens_taxas, { [k]: v });
@@ -391,7 +434,7 @@ function salvarTaxaBem(k, v) {
   }, v < 0 ? `Valoriza ${pct(-v)}% por ano` : v > 0 ? `Perde ${pct(v)}% por ano` : 'Mantém o valor').then(ok => { if (ok) { carregarBens(); render(); } });
 }
 let pfT;
-function pintarFolhaDepois() {
+export function pintarFolhaDepois() {
   clearTimeout(pfT);
   pfT = setTimeout(() => {
     const ativo = document.activeElement, sel = ativo && ativo.dataset && (ativo.dataset.lf ? `[data-lf="${ativo.dataset.lf}"]` : ativo.id ? `#${ativo.id}` : null);

@@ -1,8 +1,8 @@
 /* Arrastar uma linha para mudar a ordem. */
-const moverEm = (lista, de, para) => { const [x] = lista.splice(de, 1); lista.splice(para, 0, x); return lista; };
+export const moverEm = (lista, de, para) => { const [x] = lista.splice(de, 1); lista.splice(para, 0, x); return lista; };
 // o que rola em volta de um elemento: um painel, uma janela ou a página
-const rolaPagina = () => document.scrollingElement || document.documentElement;
-function rolante(el) {
+export const rolaPagina = () => document.scrollingElement || document.documentElement;
+export function rolante(el) {
   for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
     const o = getComputedStyle(p).overflowY;
     if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return p;
@@ -15,8 +15,8 @@ function rolante(el) {
    linhas: as que trocam de lugar; soltou(de, para), nas posições delas. rola: o que rola; borda e passo: a distância da borda e o
    máximo de cada passo; pe: os botões presos no pé, onde a borda de baixo começa; presa: a linha não passa das pontas da lista;
    fim(mudou): sempre, no soltar */
-const FIM_ALCA = ['pointerup', 'pointercancel', 'lostpointercapture'];
-function levarLinha(ev, grip, linhas, soltou, { rola = rolante(grip), borda = 48, passo = 10, pe = null, presa = false, fim = () => {} } = {}) {
+export const FIM_ALCA = ['pointerup', 'pointercancel', 'lostpointercapture'];
+export function levarLinha(ev, grip, linhas, soltou, { rola = rolante(grip), borda = 48, passo = 10, pe = null, presa = false, fim = () => {} } = {}) {
   const linha = linhas.find(x => x.contains(grip)), de = linhas.indexOf(linha);
   if (ev.button > 0 || de < 0 || linhas.length < 2) return false;
   ev.preventDefault();
@@ -62,5 +62,5 @@ function levarLinha(ev, grip, linhas, soltou, { rola = rolante(grip), borda = 48
   for (const t of FIM_ALCA) grip.addEventListener(t, soltar);
   return true;
 }
-const linhasIrmas = (linha, qual) => (linha ? [...linha.parentElement.children].filter(x => x.matches(qual)) : []);
-const aoPegarAlca = pegar => document.addEventListener('pointerdown', ev => { const g = ev.target && ev.target.closest && ev.target.closest('.grip[data-arrasta]'); if (g) pegar(ev, g); });
+export const linhasIrmas = (linha, qual) => (linha ? [...linha.parentElement.children].filter(x => x.matches(qual)) : []);
+export const aoPegarAlca = pegar => document.addEventListener('pointerdown', ev => { const g = ev.target && ev.target.closest && ev.target.closest('.grip[data-arrasta]'); if (g) pegar(ev, g); });

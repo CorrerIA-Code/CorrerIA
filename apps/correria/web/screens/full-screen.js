@@ -1,6 +1,22 @@
 /* A Tela cheia. */
+import { api, pedir } from "../api/server.js";
+import { $, guardada, guardar, ic } from "../components/icons.js";
+import { nomeNovas, novasB } from "../components/news-badge.js";
+import { pararFala } from "../components/voice.js";
+import { abrirTela } from "../core/navigation.js";
+import { aplicarLugar, contarAoPainel, esperarLugar, fixa, recolheMs, ytMedir } from "../core/panel-messages.js";
+import { render } from "../core/render.js";
+import { DESK, S } from "../core/state.js";
+import { CAM } from "../shared/camera.js";
+import { seguirTamanho } from "../shared/frame-size.js";
+import { toast } from "../shared/toast.js";
+import { cabPainel, responde } from "./add-menu.js";
+import { quadroNaCheia } from "./board-editor.js";
+import { LARGA, podeCheia } from "./chat.js";
+import { espera, ytAbrir, ytCarregar, ytChrome, ytDesenhar, ytEl, ytFechar, ytPode } from "./youtube.js";
+
 let timerRecolhe = null;
-function armarRecolher() {
+export function armarRecolher() {
   clearTimeout(timerRecolhe);
   if (!S.cheia || !S.aberta || fixa()) return;
   timerRecolhe = setTimeout(() => {
@@ -9,7 +25,7 @@ function armarRecolher() {
     recolher();
   }, recolheMs());
 }
-function abrirConversa() {
+export function abrirConversa() {
   const tinhaLugar = !!(S.cheia && YT.aberto);  // O YouTube já tem o lugar
   if (tinhaLugar && !ytFixo()) ytFechar();
   // A tela que ficou aberta no painel (o Mais, o Relatório, as Configurações) sai pelo abrirTela, que acerta o histórico
@@ -21,7 +37,7 @@ function abrirConversa() {
   armarRecolher();
   setTimeout(() => { const t = $('#ch-txt'); if (t) t.focus(); }, 60);
 }
-function recolher() {
+export function recolher() {
   clearTimeout(timerRecolhe);
   pararFala();
   S.aberta = false;
@@ -29,7 +45,7 @@ function recolher() {
   document.body.classList.add('recolhida');
   render();
 }
-function trilho() {
+export function trilho() {
   return `<div class="trilho">
       <button class="tr-bt pri" data-a="conversa-abrir" data-novas-nome="Abrir a Conversa" aria-label="${nomeNovas('Abrir a Conversa')}" title="Abrir a Conversa">${ic('chat')}${novasB()}</button>
       <span class="tr-nome" aria-hidden="true">Conversa</span><span class="tr-esp"></span>
@@ -43,16 +59,16 @@ function trilho() {
    toda, com o Voltar discreto; o Esc e o Voltar do navegador também) e Fechar. Com a Conversa: abrir um fecha o outro, menos o fixado (os dois
    ficam, o YouTube em cima). A CronologIA que tem o botão no alto diz no pronto (youtube: true) e manda {painel: 'youtube'}; com a de antes, o botão
    fica no alto da Conversa, e a IA abre (youtube_tocar) pelo Pedir algo e pela voz. */
-const YT = { aberto: false, amplo: false, video: null, erro: 0, q: '', res: null, buscando: false, msg: '', dados: null,
+export const YT = { aberto: false, amplo: false, video: null, erro: 0, q: '', res: null, buscando: false, msg: '', dados: null,
   nv: null, visto: null, botaoPainel: false, saiba: '', agora: '', pos: null, pulos: 0, modo: guardada('correria-youtube-modo') === 'chrome' ? 'chrome' : 'embutido' };
-const ytFixo = () => guardada('correria-youtube-fixo') === '1';
+export const ytFixo = () => guardada('correria-youtube-fixo') === '1';
 /* A tela virtual do neko no formato do lugar dela. Ela sai deitada (1920 x 1080), e o lugar na Tela cheia é em pé: sobravam as faixas pretas */
 let nvObs = null;
-function nvTela(q) {
+export function nvTela(q) {
   if (nvObs) nvObs.disconnect();
   nvObs = seguirTamanho(q, t => api.post('chrome/tela', t));
 }
-async function nvAbrir() {
+export async function nvAbrir() {
   if (YT.nv && YT.nv.fase !== 'erro') return;
   const nv = YT.nv = { fase: 'ligando', desde: Date.now() };
   const vale = () => YT.nv === nv && YT.aberto && ytChrome();
@@ -76,7 +92,7 @@ const NV_USO = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'];
 let nvMexeu = Date.now();
 function nvMexer() { nvMexeu = Date.now(); }
 NV_USO.forEach(t => window.addEventListener(t, nvMexer, { capture: true, passive: true }));
-function nvOuvir(q) {
+export function nvOuvir(q) {
   try { NV_USO.forEach(t => q.contentWindow.addEventListener(t, nvMexer, { capture: true, passive: true })); } catch { /* fechou */ }
 }
 async function nvConferir() {
@@ -96,12 +112,12 @@ async function nvConferir() {
 setInterval(nvConferir, 30000);
 // o youtube_tocar da IA (pelo Pedir algo, pela voz, pelo WhatsApp ou por um conector MCP): a Tela cheia pergunta a cada 3 s
 let ytPede = null;
-function ytVigiar(on) {
+export function ytVigiar(on) {
   clearInterval(ytPede);
   ytPede = null;
   if (on) { ytPedido(); ytPede = setInterval(ytPedido, 3000); }
 }
-async function ytPedido() {
+export async function ytPedido() {
   if (!S.cheia || !ytPode(S.e) || document.hidden) return;
   let r;
   try { r = await pedir('youtube/pedido'); } catch { return; }
@@ -116,7 +132,8 @@ async function ytPedido() {
 // usar a Conversa (tocar, escrever, rolar) conta o tempo de novo
 ['pointerdown', 'keydown', 'input', 'wheel', 'touchstart'].forEach(t => document.addEventListener(t, ev => { if (S.cheia && S.aberta && ev.target && ev.target.closest && ev.target.closest('#app')) armarRecolher(); }, { passive: true }));
 window.addEventListener('scroll', () => { if (S.cheia && S.aberta) armarRecolher(); }, { passive: true });
-let fsDoc = null, fsLigada = false, voltouNaCheia = 0;
+export let fsDoc = null, fsLigada = false, voltouNaCheia = 0;
+export function setVoltouNaCheia(v) { return (voltouNaCheia = v); }
 /* O vídeo em tela toda (o botão do próprio player) fica por cima da Tela cheia; o Esc do navegador tira as duas. ytTodaEm: -1 com o player em tela
    toda; ao sair, a hora; logo depois, a saída é a do vídeo, e a Tela cheia fica: o monitor todo volta na hora (o toque no botão do player vale) ou
    no próximo toque (o Esc não vale como toque) */
@@ -159,7 +176,7 @@ function monitorTodo(on, deNovo) {
   } catch { /* o navegador não deixa: o painel e a conversa, sem o monitor todo */ }
 }
 // O painel que não abriu (o vigiarPainel): a frase e o Sair no meio da tela
-function semPainel(on) {
+export function semPainel(on) {
   let el = $('#sem-painel');
   if (!on || el) { if (!on && el) el.remove(); return; }
   el = document.createElement('div');
@@ -187,7 +204,7 @@ function vigiarPainel(q) {
   q.addEventListener('load', () => { parou = true; daqui(Math.min(60000, 1500 * 4 ** voltas)); });
   daqui(10000);
 }
-function cheia(on, voltou) {
+export function cheia(on, voltou) {
   if (!!S.cheia === on || (on && !podeCheia(S.e))) return;
   S.cheia = on;
   S.aberta = on && fixa();
@@ -229,14 +246,14 @@ if (DESK) {
 
 // o botão redondo da conversa: com a caixa vazia, o microfone (Falar); ouvindo, o Pronto; com texto ou arquivo, o Enviar: com um anexo e a caixa
 // vazia, o Falar fica ao lado do Enviar; o que falou vai com os anexos (o enviarConversa leva os dois)
-function botaoFalar2(e) {
+export function botaoFalar2(e) {
   const c = S.ch;
   return !c.fala && (e.fala_tela || {}).pronta && c.anexos.length && !c.texto.trim()
     ? `<button class="ch-bt ch-falar2" data-a="ch-falar" aria-label="Falar: a legenda do anexo" title="Falar"${c.enviando ? ' disabled' : ''}>${ic('mic')}<span class="ch-bt-n">Falar</span></button>` : '';
 }
 // Sem nenhum app ligado nem a casa do Home Assistant, ninguém responde: a caixa, o Falar e o Enviar ficam apagados
-const semQuemResponda = e => !e.apps.length && !(e.casa && e.casa.ligado && e.casa.disponivel);
-function botaoPri(e) {
+export const semQuemResponda = e => !e.apps.length && !(e.casa && e.casa.ligado && e.casa.disponivel);
+export function botaoPri(e) {
   const c = S.ch, f = c.fala, mudo = semQuemResponda(e);
   if (f === 'ouvindo' || f === 'abrindo')
     return `<button id="ch-pri" class="ch-bt pri gravando" data-a="ch-falar" aria-label="Pronto: enviar o que falei" title="Pronto: enviar o que falei"${f === 'abrindo' ? ' disabled' : ''}>${ic('check')}<span class="ch-bt-n">Pronto</span></button>`;

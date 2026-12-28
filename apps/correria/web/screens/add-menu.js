@@ -1,4 +1,17 @@
 /* O menu Adicionar. */
+import { $, IC, esc, ic } from "../components/icons.js";
+import { acertarHistorico } from "../core/navigation.js";
+import { render } from "../core/render.js";
+import { S, lateral } from "../core/state.js";
+import { marcaNome } from "../shared/about.js";
+import { alturaDentro } from "../shared/frame-size.js";
+import { irNoHA } from "../shared/go-to-panel.js";
+import { focoDe, teclado, voltarFoco } from "../shared/keep-focus.js";
+import { CURTO, dobrarLado } from "../shared/side-menu.js";
+import { toast } from "../shared/toast.js";
+import { carregarAgora, icApp, naAgora } from "./home.js";
+import { rondasOn } from "./rounds-ask.js";
+
 /* ----------: o Adicionar pelo CorrerIA. O botão laranja do alto (`botaoAdicionar`, ao lado do Tela cheia) abre o menu (`#nv-menu`, fora do `#app`)
    com os 7 apps da família (o `adicionar` do /api/estado): os ligados com o que criar, habilitados; os outros, apagados. Passar o mouse, o foco ou
    um toque num app mostra ao lado (no celular, embaixo) o que dá para criar nele; o clique abre a janela do próprio app (`#nv-janela`: o
@@ -6,8 +19,8 @@
    postMessage (só do quadro e da mesma origem): `pronto` tira o «Abrindo…», `salvo` fecha com o «Salvo no <App>», `fechou` fecha. O Voltar, o Esc e
    o toque fora mandam {novo: 'fechar'} e esperam o `fechou` ou o `salvo` (o app pode perguntar «Salvar as mudanças?»); um app que não disse `pronto`
    (não abriu, de antes) fecha em 3 s. */
-const adApps = e => (e && e.adicionar) || [];
-const temAdicionar = e => adApps(e).some(a => a.ligado) || adCorrerIA(e).length > 0;
+export const adApps = e => (e && e.adicionar) || [];
+export const temAdicionar = e => adApps(e).some(a => a.ligado) || adCorrerIA(e).length > 0;
 // O próprio CorrerIA no menu, com o Quadro (enquanto cabe mais um) e a Ronda (com as Rondas ligadas); fora da Tela cheia e, como o resto do
 // Adicionar, com algum app ligado
 function adCorrerIA(e) {
@@ -17,7 +30,7 @@ function adCorrerIA(e) {
   if (rondasOn(e)) out.push({ a: 'rd-editar', nome: 'Ronda', ic: 'ronda' });
   return out;
 }
-const adPode = a => !!(a.ligado && a.novos.length && (a.tela || a.painel));
+export const adPode = a => !!(a.ligado && a.novos.length && (a.tela || a.painel));
 const adPorque = a => (!a.ligado ? 'Integração desligada' : !a.novos.length ? 'Atualize o app' : 'Abra pelo Home Assistant');
 /* Nas Rondas, o Adicionar é a Nova ronda; nos Quadros, o Novo quadro (enquanto cabe mais um); nas outras telas, o menu dos apps. O `data-aqui` leva
    a ação (o clique e o F2). */
@@ -30,11 +43,11 @@ function addAqui(e) {
   return null;
 }
 // o Adicionar da tela à vista (fora da Tela cheia com o alto do painel): a Nova <coisa> do fim só com a lista vazia
-const comAddAqui = e => !cabPainel() && !!addAqui(e);
+export const comAddAqui = e => !cabPainel() && !!addAqui(e);
 // O Procurar na casa toda. No computador, ele fica na barra lateral
-const comProcurar = e => !!(e && e.procurar && e.procurar.on && e.procurar.apps.length);
-const botaoProcurar = e => (comProcurar(e) && !lateral() && !S.cheia ? `<button class="bt-icone" data-a="tela-procurar" aria-label="Procurar" title="Procurar">${ic('busca')}</button>` : '');
-function botaoAdicionar(e) {
+export const comProcurar = e => !!(e && e.procurar && e.procurar.on && e.procurar.apps.length);
+export const botaoProcurar = e => (comProcurar(e) && !lateral() && !S.cheia ? `<button class="bt-icone" data-a="tela-procurar" aria-label="Procurar" title="Procurar">${ic('busca')}</button>` : '');
+export function botaoAdicionar(e) {
   // Na Tela cheia com o alto do painel (cabPainel), o Adicionar é o dele, não o da Conversa
   if (cabPainel()) return '';
   const aq = addAqui(e);
@@ -56,7 +69,7 @@ function menuAdicionar(e) {
         <div class="nv-sub" id="nv-sub-correria" role="group" aria-label="Adicionar no CorrerIA" hidden>${cor.map(n => `<button class="nv-op" data-a="nv-correria" data-v="${n.a}">${ic(n.ic, 'ic-s')}<span>${n.nome}</span></button>`).join('')}</div>` : '';
   return `<div class="nv-caixa" role="dialog" aria-label="Adicionar"><div class="nv-lista" role="group" aria-label="Apps">${proprio}${L.filter(adPode).map(linha).join('')}${L.filter(a => !adPode(a)).map(linha).join('')}</div></div>`;
 }
-function pintarAdd() {
+export function pintarAdd() {
   let el = document.getElementById('nv-menu');
   // Aberto pelo Adicionar do painel da Tela cheia (S.add.de, o lugar do botão de lá na tela), o menu vai embaixo dele
   const de = S.add && S.add.de && S.cheia && cabPainel() ? S.add.de : null;
@@ -71,7 +84,7 @@ function pintarAdd() {
   mostrarSub();
 }
 // o app escolhido (o mouse, o foco ou o toque): o que dá para criar nele aparece ao lado (no celular, embaixo dele)
-function mostrarSub() {
+export function mostrarSub() {
   const el = document.getElementById('nv-menu');
   if (!el || !S.add) return;
   el.querySelectorAll('.nv-app[aria-controls]').forEach(b => {
@@ -87,7 +100,7 @@ function mostrarSub() {
 }
 /* Na Tela cheia o alto é do painel da CronologIA; o Adicionar de lá manda {painel: "adicionar", x, y, w, h} (o lugar do botão no quadro) e o menu de
    sempre abre embaixo dele. Outro toque fecha. */
-function adicionarDoPainel(d, q) {
+export function adicionarDoPainel(d, q) {
   if (S.add) { fecharMenu(); return; }
   if (!temAdicionar(S.e)) return;
   const f = q.getBoundingClientRect(), n = v => (Number.isFinite(+v) ? +v : 0);
@@ -97,27 +110,27 @@ function adicionarDoPainel(d, q) {
   const c = document.querySelector('#nv-menu .nv-caixa');
   if (c) { c.tabIndex = -1; c.focus({ preventScroll: true }); }
 }
-function escolherApp(id) {
+export function escolherApp(id) {
   if (!S.add || S.add.app === id) return;
   S.add.app = id;
   mostrarSub();
 }
 /* O menu abre e fecha sem desenhar a tela de novo; o render da Conversa rola a lista até a última mensagem, e quem tinha subido para ler perdia o
    lugar. Muda só o aria-expanded do botão, a entrada do histórico e o menu. */
-function mudouMenu() {
+export function mudouMenu() {
   const b = $('#app [data-a="adicionar"]');
   if (b) b.setAttribute('aria-expanded', S.add ? 'true' : 'false');
   acertarHistorico();
   pintarAdd();
 }
-function fecharMenu(foco) {
+export function fecharMenu(foco) {
   S.add = null;
   mudouMenu();
   const b = foco && $('#app [data-a="adicionar"]');
   if (b) b.focus();
 }
 // Com = {nome, salvou}: a janela abre com o nome escrito, e quem abriu sabe quando salvou
-function adNovo(v, solo, com) {
+export function adNovo(v, solo, com) {
   const [app, tipo] = String(v).split(':'), a = adApps(S.e).find(x => x.app === app), n = a && a.novos.find(x => x.tipo === tipo);
   if (!n || !adPode(a)) return;
   if (a.tela) {
@@ -153,7 +166,7 @@ function medirNovo() {
 /* 1.170.1 (achado com um app fechado): a janela do Adicionar ficava em «Abrindo…» para sempre, e a Tela cheia abria toda em
    branco, sem texto nem botão, e continuava assim depois de o CronologIA voltar. Por um app fechado responde o Home Assistant, com
    uma página de erro que chega no quadro como se fosse a dele; quem abriu de verdade diz «pronto». Sem o «pronto», pergunta-se */
-async function responde(url) {
+export async function responde(url) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
   // só a resposta interessa: o resto da página (mais de 1 MB no EconomIA) não vem
   try { return (await fetch(url, { cache: 'no-store', signal: c.signal })).ok; } catch { return false; } finally { clearTimeout(t); c.abort(); }
@@ -173,7 +186,7 @@ function vigiarNovo(N, q) {
   };
   setTimeout(olhar, 3000);
 }
-function pintarNovo() {
+export function pintarNovo() {
   const N = S.novo;
   let el = document.getElementById('nv-janela');
   document.body.classList.toggle('com-novo', !!N);
@@ -218,7 +231,7 @@ function novoEmBranco(q) {
 }
 // o Voltar, o Esc e o toque fora: a janela do app decide (pode perguntar se salva); quem não disse pronto fecha em 3 s, e a que
 // ficou em branco, em 4 s, com o aviso (o app que ainda grava manda em 3 s que não salvou)
-function pedirFecharNovo() {
+export function pedirFecharNovo() {
   const N = S.novo, q = $('#nv-janela iframe');
   if (!N) return;
   try { q.contentWindow.postMessage({ novo: 'fechar' }, location.origin); } catch { /* o quadro ainda não abriu */ }
@@ -310,4 +323,4 @@ window.addEventListener('keydown', ev => {
    com a tela toda e a Conversa aberta toma o lugar da folha (o painel diz onde, {painel: 'lugar', x, y, w, h}); ele avisa o toque nos botões
    ({painel: 'conversa' | 'sair'}) e aqui se conta se a Conversa está aberta ou tem resposta nova ({conversa: {aberta, novidade, novas: quantas}}).
    Só as mensagens do quadro, da mesma origem. */
-const cabPainel = () => !!(S.cheia && S.e && S.e.painel_cabecalho);
+export const cabPainel = () => !!(S.cheia && S.e && S.e.painel_cabecalho);

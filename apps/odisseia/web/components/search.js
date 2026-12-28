@@ -1,16 +1,22 @@
 /* O campo de busca e a busca dentro das Configurações. */
+import { S } from "../core/state.js";
+import { semAcento, temTudo } from "../helpers/format.js";
+import { buscaPesquisas } from "../screens/research.js";
+import { esc, ic } from "./icons.js";
+import { mosaico } from "./mosaic.js";
+
 /* O campo no alto, sempre à vista; filtra enquanto se escreve, sem acento nem maiúscula. Nas Configurações, com algo escrito, os cartões de todas as
    abas, sem as abas */
-const bq = k => (S.bq && S.bq[k]) || '';
+export const bq = k => (S.bq && S.bq[k]) || '';
 // Lado, o que vai na mesma linha, à direita do campo 0.74.0: sem achar nada, a mesma frase em toda busca, com o Limpar ao lado
-const campoBusca = (k, ph, lado = '') => {
+export const campoBusca = (k, ph, lado = '') => {
   const campo = `<div class="busca-rapida"><span class="br-ic" aria-hidden="true">${ic('search', 'ic-s')}</span>
       <input id="bq-${k}" class="inp" type="search" autocomplete="off" enterkeyhint="search" data-bq-campo="${k}" placeholder="Procurar" aria-label="${ph}" value="${esc(bq(k))}">${k === 'mem' ? '' : '<kbd aria-hidden="true">/</kbd>'}
       <button type="button" class="busca-x" data-a="bq-limpar" data-v="${k}" aria-label="Limpar a busca"${bq(k) ? '' : ' hidden'}>${ic('x', 'ic-s')}</button></div>`;
   return `${lado ? `<div class="busca-linha">${campo}${lado}</div>` : campo}
     <div class="bq-vazio" data-bq-vazio="${k}" hidden><p class="lead">Nada com esse nome. Tente outra palavra.</p><button type="button" class="btn out" data-a="bq-limpar" data-v="${k}">${ic('x', 'ic-s')}Limpar</button></div>`;
 };
-function aplicarBuscas() {
+export function aplicarBuscas() {
   const vale = (k, els) => {
     const q = semAcento(bq(k));
     let algum = false;

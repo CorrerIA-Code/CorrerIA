@@ -1,5 +1,19 @@
 /* Lista: os detalhes de um item. */
-function caixaEscolha(x, es, best, dc, limpaBtn){
+import { toast } from "../api/server.js";
+import { quandoCurto } from "../components/ai-usage.js";
+import { aoAbrir } from "../components/title-icons.js";
+import { $, arr, brl, esc } from "../core/boot.js";
+import { chipNovo } from "../core/navigation.js";
+import { G } from "../core/state.js";
+import { hojeSP, norm } from "../helpers/format.js";
+import { abreLink, decisaoOnline, ehSim, freteTxt, linkCompra, setaLink, similaresDe, vistoHtml } from "../helpers/price-math.js";
+import { abreChat, enviaChat } from "./chat.js";
+import { CMP, CMP_REG, MAX_CMP, baseDe, cmpAttr, entraComparar, linhaCmp, pintaCmp, q0De, saiComparar, vezesDe } from "./compare.js";
+import { consDe, repDoNome, repProxima } from "./restock.js";
+import { acimaCls } from "./settings-extras.js";
+import { CHAT } from "./speak.js";
+
+export function caixaEscolha(x, es, best, dc, limpaBtn){
   var y = es.y, l = linkCompra(y.id, y.obs || x.it.produto, y.link);
   var barato = dc && dc.total < es.total - 0.004 && dc.porBase < best.v ? ('A melhor compra é ' + dc.como + ' por ' + brl.format(dc.total) + ' no ' + G[dc.id].nome + '.')
     : y.id === best.id && !es.q ? 'É também o mais barato.' : 'O mais barato é ' + brl.format(best.v) + ' no ' + G[best.id].nome + '.';
@@ -9,18 +23,20 @@ function caixaEscolha(x, es, best, dc, limpaBtn){
   return '<div class="i-best-wrap">' + abreLink(l, 'i-best i-link', '<span class="lbl">' + (es.sim ? 'Sua escolha · similar' : 'Sua escolha') + '</span><span class="por num' + acimaCls(x, es.sim || es.emb ? '' : y.id) + '">' + brl.format(es.total * N) + (N > 1 ? '<span class="un">' + N + ' × ' + brl.format(es.total) + '</span>' : '') + '</span><span class="i-store">' + (es.emb ? esc(es.emb) + ' · ' : '') + esc(G[y.id].nome) + ' <span class="chip">' + esc(G[y.id].singular) + '</span>' + (y.novo ? ' ' + chipNovo(y.novo) : '') + (y.online ? '<small>' + esc(freteTxt(y, true)) + '</small>' : '') + vistoHtml(x.it.produto, y.id) + '</span>' + setaLink(l), cmp) + (limpaBtn || '') + '</div>'
     + '<p class="i-esc-nota num">' + esc(barato) + ' <button type="button" class="link" data-desescolher="' + x.i + '">Desfazer escolha</button></p>';
 }
-function quandoPrecos(p){
+export function quandoPrecos(p){
   var em = p.map(function(y){ return y.em || ''; }).filter(Boolean).sort();
   return em.length ? ' · preços de ' + quandoCurto(em[em.length - 1]) : '';
 }
 // online ou na loja e os tamanhos: recolhidos, como o Comparar tamanhos; o dia a dia é a Melhor compra, acima
-var DET_ABERTO = {};
+export var DET_ABERTO = {};
 // O menor preço de cada dia (o servidor guarda a cada busca, desde a 1.58.0), num gráfico pequeno dentro do item, que fecha e abre como os outros
 // blocos dele; fechado, o título diz o de hoje contra a média.
-var PRECOS_DIA = {};
+export var PRECOS_DIA = {};
+export function setPRECOS_DIA(v) { return (PRECOS_DIA = v); }
 /* A conta das baixas vem pronta do servidor (baixas.py), só do item com três ou mais no histórico. O Dá para esperar é daqui (a compra e a Reposição
    mudam na tela): o que há em casa dura até a próxima baixa. */
-var BAIXAS = {};
+export var BAIXAS = {};
+export function setBAIXAS(v) { return (BAIXAS = v); }
 // até quando dura o que há em casa: o Dura até do InventarIA ou a última compra mais o A cada (o _tem_ate do servidor)
 function temAte(it){
   var r = repDoNome(it.produto, consDe(it.produto)), c = r && r.origem === 'inventario' ? consDe(r.nome) : null, dia = /^\d{4}-\d{2}-\d{2}$/;
@@ -34,11 +50,11 @@ function baixaDe(x){
   if (!b) return null;
   return {txt:b.txt, agora:!!b.agora, esperar:!b.agora && b.proxima > hojeSP() && !(x.r.dias != null && x.r.dias <= 3) && temAte(x.it) >= b.proxima};
 }
-function linhaBaixa(x){
+export function linhaBaixa(x){
   var b = baixaDe(x);
   return b ? '<p class="i-esc-nota i-baixa">' + esc(b.txt) + (b.esperar ? ' <b>Dá para esperar.</b>' : '') + '</p>' : '';
 }
-function chipBaixa(x){
+export function chipBaixa(x){
   var b = baixaDe(x);
   return b && (b.agora || b.esperar) ? ' <span class="chip selo">' + (b.agora ? 'Na baixa' : 'Dá para esperar') + '</span>' : '';
 }
@@ -46,7 +62,7 @@ function contraMedia(v, media){
   var pct = media ? Math.round((v - media) / media * 100) : 0;
   return pct === 0 ? 'na média' : Math.abs(pct) + '% ' + (pct < 0 ? 'abaixo' : 'acima') + ' da média';
 }
-function blocoHistorico(x){
+export function blocoHistorico(x){
   var k = norm(x.it.produto), d = arr(PRECOS_DIA[k]).filter(function(y){ return y && /^\d{4}-\d{2}-\d{2}$/.test(y[0]) && y[1] > 0; });
   if (d.length < 2) return '';
   var vs = d.map(function(y){ return y[1]; }), min = Math.min.apply(null, vs), max = Math.max.apply(null, vs);
@@ -70,7 +86,7 @@ function blocoHistorico(x){
     + '<p class="i-sub num">Menor <b>' + brl.format(min) + '</b> em ' + dm(d[iMin][0]) + (d[iMin][2] ? ' (' + esc(d[iMin][2]) + ')' : '') + ' · maior <b>' + brl.format(max) + '</b> em ' + dm(d[iMax][0]) + '</p>'
     + '</div></details>';
 }
-function detalhesCompra(x, p, dc, mt){
+export function detalhesCompra(x, p, dc, mt){
   var on = decisaoOnline(x.r, p, dc);
   if (!on && !mt) return '';
   var k = norm(x.it.produto);

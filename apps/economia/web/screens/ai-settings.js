@@ -1,5 +1,18 @@
 /* A IA nas Configurações e o Esse preço está bom?. */
-function blocoPrecoBom(id){
+import { erroMsg, lida, semHA, toast } from "../api/server.js";
+import { IAS, IA_ST, carregaIAs, centralSaiu, nomeIA, pintaUso } from "../components/ai-usage.js";
+import { pintaVoz, setVOZ_ST } from "../components/voice.js";
+import { $, arr, esc } from "../core/boot.js";
+import { salvar } from "../core/save.js";
+import { MODO, estado } from "../core/state.js";
+import { abreLink } from "../helpers/price-math.js";
+import { IA_CENTRAL } from "../shared/ai-usage.js";
+import { daCasa } from "../shared/house.js";
+import { mudaMemoria } from "./ai-memory.js";
+import { PB, PB_PEDE, pintaPrecoBom } from "./integrations.js";
+import { carregaVoz } from "./speak.js";
+
+export function blocoPrecoBom(id){
   if (PB_PEDE[id]) return '<p class="hint pb" aria-live="polite">Procurando o preço no Brasil…</p>';
   var r = PB[id];
   if (!r) return '';
@@ -13,7 +26,7 @@ function blocoPrecoBom(id){
 // CorrerIA, a caixa fica no Nenhuma, sem toque, e a frase diz o que fazer -----
 var SENT_TXT = 'Acerta qual oferta é de cada item: «ovo» não traz «Ovomaltine».';
 function sentSt(msg, ok){ var el = $('sentSt'); el.className = 'ia-st' + (ok === true ? ' ok' : ok === false ? ' erro' : ''); el.textContent = msg || SENT_TXT; }
-function pintaSentido(j){
+export function pintaSentido(j){
   var s = (j && j.sentido) || {}, cor = s.correria || {};
   $('iaSentido').value = s.modo ? 'correria' : 'desligado'; $('iaSentido').disabled = !cor.ok;
   if (!cor.ok) sentSt(cor.msg || '', false);
@@ -36,7 +49,7 @@ $('iaSentido').addEventListener('change', function(){
       if (v === 'correria' && ((j.sentido || {}).correria || {}).ok) testaSentido();
     }, function(e){ el.value = antes; sentSt(erroMsg(e), false); });
 });
-function pintaIA(){
+export function pintaIA(){
   var t = (IAS && arr(IAS.tarefas)) || [], a = (IAS && arr(IAS.agentes)) || [], ia = estado.ia;
   // os nomes da família («Claude pelo CorrerIA»), os mesmos do Uso da IA e da escolhida que saiu
   var c = ((IAS && arr(IAS.centrais)) || []).map(function(x){ return {id:x.id, nome:IA_CENTRAL[x.id] || x.nome, pesquisar:x.pesquisar === true}; });
@@ -65,7 +78,7 @@ function pintaIA(){
   });
   pintaUso();
 }
-function testaIA(uso){
+export function testaIA(uso){
   IA_ST[uso] = {ok:null, msg:uso === 'busca' ? 'Testando a busca na web… pode levar até um minuto.' : 'Verificando…'}; pintaIA();
   if (MODO !== 'addon'){
     setTimeout(function(){ IA_ST[uso] = {ok:true, msg:uso === 'busca' ? 'Pronta para buscar ofertas.' : 'Pronta para ler fotos.'}; pintaIA(); }, 700);
@@ -90,14 +103,14 @@ $('iaFotos').addEventListener('change', function(){
   setTimeout(function(){ testaIA('fotos'); }, 800);
 });
 $('iaTestar').addEventListener('click', function(){ carregaIAs(); testaIA('busca'); testaIA('fotos'); carregaVoz(); if ($('iaSentido').value === 'correria' && !$('iaSentido').disabled) testaSentido(); });
-$('vozTestar').addEventListener('click', function(){ VOZ_ST = null; pintaVoz(); carregaVoz(true); });
+$('vozTestar').addEventListener('click', function(){ setVOZ_ST(null); pintaVoz(); carregaVoz(true); });
 $('memSalvar').addEventListener('click', function(){ mudaMemoria({acao:'nova', texto:$('memTexto').value}, 'A IA vai lembrar'); });
 $('memLista').addEventListener('click', function(ev){
   var b = ev.target.closest ? ev.target.closest('[data-mem]') : null;
   if (b) mudaMemoria({acao:'apagar', id:b.getAttribute('data-mem')}, 'Apagado da memória');
 });
 $('iaVoz').addEventListener('change', function(){
-  estado.ia.voz = this.value; VOZ_ST = null; pintaVoz();
+  estado.ia.voz = this.value; setVOZ_ST(null); pintaVoz();
   salvar('Fala para texto: ' + this.options[this.selectedIndex].text);
   setTimeout(carregaVoz, 800);
 });

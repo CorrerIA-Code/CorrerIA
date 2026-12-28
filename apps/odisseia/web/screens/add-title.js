@@ -1,9 +1,24 @@
 /* A janela de adicionar. */
+import { carregarLista } from "../api/lists.js";
+import { camPode } from "../components/barcode.js";
+import { esc, guardada, ic } from "../components/icons.js";
+import { barraAbas } from "../components/list-blocks.js";
+import { cartaz, listas } from "../components/title-row.js";
+import { falarAdicionar, tipoDaTela } from "../components/voice.js";
+import { abrirFolha } from "../core/navigation.js";
+import { render } from "../core/render.js";
+import { NOMES, S, TIPO, api, ehTV } from "../core/state.js";
+import { ligados, procurarPor, temFonte } from "../helpers/format.js";
+import { site } from "../shared/ai-usage.js";
+import { toast } from "../shared/toast.js";
+import { iaOn } from "./chat.js";
+import { deNovo } from "./home.js";
+
 // data-resultados: a seta para baixo na busca vai para as capas (o teclas.js)
-const grade = (rs, o) => `<ul class="cartazes"${o === 'busca' ? ' data-resultados' : ''}>${rs.map((r, i) => cartaz(r, i, o)).join('')}</ul>`;
+export const grade = (rs, o) => `<ul class="cartazes"${o === 'busca' ? ' data-resultados' : ''}>${rs.map((r, i) => cartaz(r, i, o)).join('')}</ul>`;
 // Uma fonte não respondeu e as outras sim: o que falta, em vez de um «Nada com esse nome» que não é verdade
 const falhasAdd = fs => !(fs || []).length ? '' : `<div class="add-msg">${fs.map(f => `<p class="lead">${esc(f)}</p>`).join('')}<div class="acoes"><button class="btn out" data-a="add-de-novo">${ic('refresh', 'ic-s')}Tentar de novo</button></div></div>`;
-function folhaAdicionar() {
+export function folhaAdicionar() {
   const a = S.add, l = ligados();
   if (a.tipo && !l.includes(a.tipo)) a.tipo = '';
   const semChave = !temFonte(a.tipo), busca = a.q.trim().length >= 2;
@@ -55,12 +70,12 @@ function folhaAdicionar() {
       ${seg}${res}` };
 }
 // O Colar mensagem abre por cima do Adicionar (o Voltar volta a ele); o Ler com IA manda o texto
-function folhaColar() {
+export function folhaColar() {
   return { titulo: 'Colar mensagem', icone: 'clipboard-paste', corpo: `<p class="lead">Cole uma mensagem com filmes, séries, jogos ou livros. A IA acha os títulos.</p>
       <textarea id="add-colar-txt" class="inp" rows="7" placeholder="Cole aqui a mensagem" aria-label="Mensagem">${esc(S.add.colar || '')}</textarea>`,
     pe: `<button class="btn pri" data-a="add-colar-ler">${ic('scan-text', 'ic-s')}Ler com IA</button>` };
 }
-async function lerComIA(corpo, de) {
+export async function lerComIA(corpo, de) {
   const a = S.add;
   a.lendo = de; a.lidos = null; render();
   try {
@@ -73,8 +88,8 @@ async function lerComIA(corpo, de) {
 }
 // O Falar abre a janela Falar, como nos outros apps: o microfone com o nível, o tempo e só o Pronto embaixo; o X, o fundo e o Voltar fecham
 // (gravando, o Voltar só para de gravar). O que se falou abre no Adicionar, na busca, para conferir
-const tempoFala = () => { const s = Math.max(0, Math.floor((Date.now() - S.add.falaIni) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-function folhaFalar() {
+export const tempoFala = () => { const s = Math.max(0, Math.floor((Date.now() - S.add.falaIni) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+export function folhaFalar() {
   const fa = S.add.fala, ouvindo = fa === 'ouvindo';
   const estado = fa === 'abrindo' ? 'Abrindo o microfone…' : ouvindo ? 'Ouvindo…' : fa === 'entendendo' ? 'Entendendo…' : 'Toque no microfone e fale';
   const dica = ouvindo ? 'Diga o nome do filme, da série, do jogo ou do livro e toque em Pronto.' : fa === 'entendendo' ? 'O que você falou abre no Adicionar, para conferir.' : '';
@@ -82,14 +97,14 @@ function folhaFalar() {
       <p class="voz-estado" aria-live="polite">${estado}</p><p class="voz-tempo" id="voz-tempo">${ouvindo ? tempoFala() : ''}</p>${dica ? `<p class="voz-dica">${dica}</p>` : ''}</div>`,
     pe: `<button class="btn pri" id="voz-pronto" data-a="voz-pronto"${ouvindo ? '' : ' disabled'}>${ic('check', 'ic-s')}Pronto</button>` };
 }
-function abrirFalar() {
+export function abrirFalar() {
   S.add = { q: '', tipo: tipoDaTela(), res: null, erro: '', buscando: false, lista: guardada('odisseia-lista') || 'alta', listas: {}, fala: '' };
   abrirFolha({ tipo: 'falar' });
   falarAdicionar();
 }
 // Onde a casa joga ou assiste, uma das do título (os Gráficos contam por ela, nunca por todas onde ele saiu; sem escolher, a única que houver);
 // tocar de novo tira
-function escolhasOnde(t) {
+export function escolhasOnde(t) {
   const jg = t.tipo === 'jogo', o = t.onde || {};
   const ops = jg ? (t.plataformas || []) : [...new Set([...(o.assinatura || []), ...(o.gratis || [])])];
   if (ops.length < 2) return '';

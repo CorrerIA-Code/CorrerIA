@@ -1,13 +1,31 @@
 /* Ler benefícios com IA. */
+import { abrirCamera } from "../components/camera.js";
+import { ic } from "../components/date-field.js";
+import { escolherArquivo, semAcento } from "../components/photos.js";
+import { iaOn } from "../components/search.js";
+import { FOLHA, abrirFolha, fecharFolha, pintarFolha } from "../components/sheet.js";
+import { $, DEMO } from "../core/constants.js";
+import { api, persistir } from "../core/save.js";
+import { S } from "../core/state.js";
+import { contas, porTempo } from "../helpers/cash-math.js";
+import { brlFora, esc, hoje, iso, numDinheiro, plural, uid } from "../helpers/format.js";
+import { toast } from "../shared/toast.js";
+import { arquivoIA, campoArq, prevArquivo } from "./ai-reader.js";
+import { FB, brlCurtoFora } from "./bank-form.js";
+import { loteChegou } from "./benefit-cards.js";
+import { ADICIONADO, FBEN, botaoOutro, depoisDoOutro, escolhaOrigem } from "./benefit-form.js";
+import { noCartoes, origemBeneficio, progressoMeta, qtdBen, renovaTxt } from "./benefits.js";
+import { FMETA } from "./goals.js";
+
 /* --------- Ler benefícios com IA: um print, uma foto, um PDF, o texto ou o endereço da página oficial do plano ou do
    cartão (beneficios.py no servidor). A IA lista; da página e do texto, só fica o que está escrito lá. A pessoa confere
    e cadastra os escolhidos (depois dá para mudar cada um no formulário). */
-let BLER = null;
+export let BLER = null;
 // origem: já com De onde vêm escolhido (o Identificar benefícios de uma conta, em Editar banco, abre por cima dele) foco 'metas': aberto das
 // Oportunidades; a leitura é a mesma (acha os dois), só o título muda troca: o Identificar benefícios (de uma conta ou de um fixo) troca os que ela
 // tinha pelos que achou agora so: aberto pelos quadrinhos de uma janela (o Novo benefício, as milhas, a Nova oportunidade), só aquilo: texto (Colar
 // mensagem) ou arquivo (as fotos ou o PDF); o que se cadastra fecha também a janela de baixo
-function abrirLerBeneficios(origem = '', sobre = false, foco = '', troca = false, so = '') {
+export function abrirLerBeneficios(origem = '', sobre = false, foco = '', troca = false, so = '') {
   BLER = { etapa: 'entrada', origem, texto: '', arquivo: null, itens: [], metas: [], erro: '', foco, troca, so, form: !!so };
   if (!S.ia && !DEMO) api.iaStatus().then(s => { S.ia = s; if (BLER && FOLHA) pintarFolha(); }).catch(() => {});
   abrirFolha(montarLerBeneficios, () => { BLER = null; }, sobre);
@@ -15,7 +33,7 @@ function abrirLerBeneficios(origem = '', sobre = false, foco = '', troca = false
 }
 // Os quadrinhos do Novo benefício, das milhas e da Nova oportunidade: a leitura abre por cima da janela, só com o que foi escolhido (como a Nova
 // despesa), com a origem que a janela já tem; colado ou arrastado (arquivo), já com ele
-function benDe(ini, modo, arquivo) {
+export function benDe(ini, modo, arquivo) {
   const foco = modo === 'ben' ? '' : modo, form = modo === 'metas' ? FMETA : FBEN;
   const origem = modo === 'milhas' ? '' : (form && form.origem) || '';
   // No Editar benefício, a leitura preenche o benefício aberto em vez de cadastrar outro
@@ -29,17 +47,17 @@ function benDe(ini, modo, arquivo) {
 // Identificar benefícios de uma conta (em Editar banco) ou de um fixo, como uma assinatura (no fixo): a IA lê o print, o PDF ou a página do cartão
 // ou do plano, já com ele em De onde vêm; com quantos ele já tem. Só com a IA ligada. A categoria Assinaturas (a c-assinaturas, ou uma com esse
 // nome) é o que diz que o fixo é uma assinatura
-const ehAssinatura = cat => cat === 'c-assinaturas' || semAcento((S.d.categorias.find(c => c.id === cat) || {}).nome) === 'assinaturas';
-function botaoBen(origem, identificar = true) {
+export const ehAssinatura = cat => cat === 'c-assinaturas' || semAcento((S.d.categorias.find(c => c.id === cat) || {}).nome) === 'assinaturas';
+export function botaoBen(origem, identificar = true) {
   if (!iaOn()) return '';
   const n = (S.d.beneficios || []).filter(b => b.origem === origem).length;
   // Os cadastrados abrem ali mesmo, por cima (Ver os N benefícios)
   return `${identificar ? `<button type="button" class="btn out larga bc-ben" data-a="ben-identificar" data-v="${esc(origem)}">${ic('ia', 'ic-s')}Identificar benefícios</button>` : ''}${n ? `<button type="button" class="btn out larga bc-ben-n" data-a="ben-ver" data-v="${esc(origem)}">${ic('gift', 'ic-s')}${n === 1 ? 'Ver o benefício' : `Ver os ${n} benefícios`}</button>` : ''}`;
 }
 // em Editar banco, só nas contas já salvas
-const botaoBenConta = c => c.id && contas().some(k => k.id === c.id) ? botaoBen('conta:' + c.id) : '';
+export const botaoBenConta = c => c.id && contas().some(k => k.id === c.id) ? botaoBen('conta:' + c.id) : '';
 const subBen = x => [x.tipo === 'vantagem' ? 'Vantagem' : `${qtdBen(x, +x.total || 0)} ${porTempo(renovaTxt(x))}`.trim(), x.obs || ''].filter(Boolean).join(' · ');
-function montarLerBeneficios() {
+export function montarLerBeneficios() {
   const s = BLER, arq = s.arquivo;
   // Sem print, texto nem página, só a conta ou o fixo de De onde vêm: a IA usa o que sabe dele (o banco e o nível)
   const soOrigem = !arq && !s.texto.trim() && !!s.origem && s.foco !== 'milhas';
@@ -84,18 +102,18 @@ function montarLerBeneficios() {
     pe,
   };
 }
-async function blerPegarArquivo(file) {
+export async function blerPegarArquivo(file) {
   const a = await arquivoIA(file);
   if (!a || !BLER) return;
   BLER.arquivo = a; BLER.erro = '';
   pintarFolha();
 }
-function blerFotos(fotos) {
+export function blerFotos(fotos) {
   if (!BLER || !fotos.length) return;
   BLER.arquivo = { nome: fotos.length > 1 ? 'Fotos da câmera' : 'Foto da câmera', pdf: false, dataUrl: fotos[0], paginas: fotos, foto: null };
   blerLer();
 }
-async function blerLer() {
+export async function blerLer() {
   const s = BLER;
   if (!s || (!s.arquivo && !s.texto.trim() && !(s.origem && s.foco !== 'milhas'))) return;
   s.erro = ''; s.etapa = 'lendo'; pintarFolha();
@@ -131,7 +149,7 @@ async function blerLer() {
   pintarFolha();
 }
 // o que a IA leu vai para a conferência (também o que o Procurar de todos achou, 1.161.0)
-function blerResposta(s, r) {
+export function blerResposta(s, r) {
     s.memoria = !!r.memoria;
     // o próximo nível da conta e quanto pede (vai para Editar banco); já igual, vem desmarcado
     const kc = String(s.origem).startsWith('conta:') && contas().find(k => k.id === String(s.origem).slice(6));
@@ -212,7 +230,7 @@ function subMetaLida(x) {
 // Os benefícios e as oportunidades que uma conta ou um fixo já tem (as milhas ficam: são um programa à parte); o Identificar benefícios troca todos
 // pelos que achou agora
 const velhosBen = origem => origem ? (S.d.beneficios || []).filter(b => b.origem === origem && b.tipo !== 'milhas').length + (S.d.metas || []).filter(m => m.origem === origem).length : 0;
-function salvarLerBeneficios(eOutro) {
+export function salvarLerBeneficios(eOutro) {
   const s = BLER, hj = iso(hoje()), troca = !!(s.troca && s.origem), outro = !!eOutro && !s.form && !s.achado;
   // um benefício com o mesmo nome continua com os usos e o desde de antes
   const antes = troca ? new Map((S.d.beneficios || []).filter(b => b.origem === s.origem && b.tipo !== 'milhas').map(b => [semAcento(b.nome), b])) : new Map();

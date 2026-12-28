@@ -1,22 +1,30 @@
 /* O campo de busca e a busca dentro das Configurações. */
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { fechadas } from "../core/theme.js";
+import { semAcento, temTudo } from "../screens/rounds.js";
+import { semPular } from "../shared/keep-scroll.js";
+import { esc, guardar, ic } from "./icons.js";
+import { mosaicoDepois } from "./mosaic.js";
+
 /* O campo fica sempre no alto da lista e filtra enquanto se escreve, sem acento nem maiúscula; o X limpa e a lista volta inteira. S.busca: o que
    está escrito em cada busca. O que se filtra tem data-bq (a chave) e data-bt (o texto); um grupo, data-bq-grupo; o «Nada encontrado»,
    data-bq-vazio. O filtro é feito na página, sem desenhar de novo (o teclado não fecha). */
-const buscaTxt = k => (S.busca && S.busca[k]) || '';
+export const buscaTxt = k => (S.busca && S.busca[k]) || '';
 // Lado, o que vai na mesma linha, à direita do campo: dentro do campo, só «Procurar»; o ph é o nome para o leitor de tela («Procurar etapa») 1.158.0
 // (igual nos 8 apps): sem nada com o que se procura, a mesma frase em toda tela e o Limpar embaixo
-const NADA_ACHADO = 'Nada com esse nome. Tente outra palavra.';
-const limparBusca = k => `<button type="button" class="btn out" data-a="busca-limpar" data-v="${k}">${ic('x', 'ic-s')}Limpar</button>`;
-const nadaAchado = k => `<p class="lead">${NADA_ACHADO}</p>${limparBusca(k)}`;
-const campoBusca = (k, ph, lado = '') => {
+export const NADA_ACHADO = 'Nada com esse nome. Tente outra palavra.';
+export const limparBusca = k => `<button type="button" class="btn out" data-a="busca-limpar" data-v="${k}">${ic('x', 'ic-s')}Limpar</button>`;
+export const nadaAchado = k => `<p class="lead">${NADA_ACHADO}</p>${limparBusca(k)}`;
+export const campoBusca = (k, ph, lado = '') => {
   const campo = `<div class="busca-rapida"><span class="br-ic" aria-hidden="true">${ic('busca', 'ic-s')}</span>
       <input id="busca-${k}" class="inp" type="search" autocomplete="off" enterkeyhint="search" data-busca="${k}" placeholder="Procurar" aria-label="${ph}" value="${esc(buscaTxt(k))}">${['conv', 'casa', 'config', 'rondas', 'quadros'].includes(k) ? '<kbd aria-hidden="true">/</kbd>' : ''}
       <button type="button" class="busca-x" data-a="busca-limpar" data-v="${k}" aria-label="Limpar a busca"${buscaTxt(k) ? '' : ' hidden'}>${ic('x', 'ic-s')}</button></div>`;
   return `${lado ? `<div class="busca-linha">${campo}${lado}</div>` : campo}
     <div class="bq-vazio" data-bq-vazio="${k}" hidden>${nadaAchado(k)}</div>`;
 };
-const bqAttr = (k, ...txt) => ` data-bq="${k}" data-bt="${esc(semAcento(txt.join(' ')))}"`;
-function aplicarBuscas() {
+export const bqAttr = (k, ...txt) => ` data-bq="${k}" data-bt="${esc(semAcento(txt.join(' ')))}"`;
+export function aplicarBuscas() {
   document.querySelectorAll('input[data-busca]').forEach(inp => {
     const k = inp.dataset.busca, q = semAcento(buscaTxt(k));
     const x = inp.parentNode.querySelector('.busca-x');
@@ -37,7 +45,7 @@ function aplicarBuscas() {
   });
   if (document.querySelector('#app .cfg-grade')) mosaicoDepois();  // O cartão que a busca deixou sozinho, na largura toda
 }
-function dobrar(rot) {
+export function dobrar(rot) {
   const t = rot.dataset.dobra, F = fechadas(), fechar = !F.has(t);
   if (fechar) F.add(t); else F.delete(t);
   guardar('correria-fechadas', JSON.stringify([...F]));

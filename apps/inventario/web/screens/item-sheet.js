@@ -1,5 +1,29 @@
 /* A ficha do item. */
-function showItemSheet(it) {
+import { API } from "../api/server.js";
+import { anexosHtml, loadNotebook } from "../components/attachments.js";
+import { confirmBox, openDialog, requestClose } from "../components/dialog.js";
+import { cartaoDe, diasAte, garAte, garBr, garDias, garTxt, prazoDe, prazoTxt } from "../components/fields.js";
+import { cartaoHtml, durTom, emprestadoHtml, tomDaData, valFalta } from "../components/item-row.js";
+import { lePesq, paraPesq, pesqFichaHtml } from "../components/research.js";
+import { fail, rolaDaJanela, toast } from "../components/toast.js";
+import { fichaEm, setFichaEm, siteOf } from "../components/web-photos.js";
+import { CAT, CCAT, durAte, durFim, durNum, durText, faltam, valData } from "../core/constants.js";
+import { refreshAll } from "../core/render.js";
+import { base, hashOf, inAppNavs, setSheet, sheet } from "../core/router.js";
+import { D, S, aiOn, anxOn, apOn, bensGroup, consComodoOn, dataCurta, deprecOn, derive, isBens, isCons, luzDe, luzTxt, memoriaOn, newsOn, nomesDeAntes, pecasOn, pilTxt, removeItem, serpFotosOn, setRev, tagOf, taxaDe, taxaTxt, upsertItem, usadoEm, visionOn, vl, zonesOn } from "../core/state.js";
+import { $, SOURCES, esc, ic, int, money, qtyClean, qtyLabel, qtyNum, src } from "../helpers/format.js";
+import { itemManualHtml, loadItemManual } from "./item-manual.js";
+import { anotacoesHtml, loadAnotacoes } from "./item-notes.js";
+import { IUSA, recOn, usaHtml } from "./item-parts.js";
+import { carroHtml, consertosHtml, ehCarro, loadCarro } from "./item-repairs.js";
+import { IMAN, IMERC, INEWS, IPAR, IREC, linkFora, loadItemFipe, manualOn, mercOn, parOn } from "./item-research.js";
+import { comprasHtml, loadCompras } from "./item-shopping.js";
+import { consertoOn, loadTarefas, tarefasHtml } from "./item-tasks.js";
+import { arqHtml, gostoHtml } from "./loved-and-hated.js";
+import { newsOv } from "./research.js";
+import { vendaHtml } from "./sales.js";
+
+export function showItemSheet(it) {
   const html = itemSheetHtml(it);
   if (sheet) {
     // O mesmo item desenhado de novo (o Amei, o Arquivar) fica onde estava, e não volta para o alto
@@ -10,10 +34,10 @@ function showItemSheet(it) {
     if (y) { const c = rolaDaJanela(sheet.dlg); if (c) c.scrollTop = y; }
     sheet.dlg.setAttribute("aria-label", it.name); sheet.itemId = it.id; sheet.closing = false;
   } else {
-    sheet = openDialog({ cls: "sheet", html, routed: true, label: it.name });
+    setSheet(openDialog({ cls: "sheet", html, routed: true, label: it.name }));
     sheet.itemId = it.id;
     sheet.onRouteClose = leaveItem;
-    sheet.onClose = () => { sheet = null; for (const P of [INEWS, IREC, IPAR, IMERC]) { paraPesq(P); P.id = null; } IMAN.gen++; IMAN.id = null; IUSA.gen++; IUSA.id = null; };
+    sheet.onClose = () => { setSheet(null); for (const P of [INEWS, IREC, IPAR, IMERC]) { paraPesq(P); P.id = null; } IMAN.gen++; IMAN.id = null; IUSA.gen++; IUSA.id = null; };
   }
   if (manualOn(it)) loadItemManual(it);
   if (recOn(it)) lePesq(IREC, it);
@@ -27,7 +51,7 @@ function showItemSheet(it) {
   if (S.economia && isCons(it.room)) loadCompras(it);
   if (anxOn() && (S.notebook || {}).conectado && (it.anexos || []).some((a) => a.nb)) loadNotebook(it.id);
   const parte = fichaEm && $(`[data-slot="${fichaEm}"]`, sheet.dlg);
-  fichaEm = "";
+  setFichaEm("");
   if (parte) {
     parte.scrollIntoView({ block: "center" });
     ($('[aria-pressed="true"]', parte) || $("button", parte)).focus({ preventScroll: true });
@@ -37,7 +61,7 @@ function leaveItem() {
   if (inAppNavs > 0) history.back();
   else location.replace(hashOf(base));
 }
-function galleryHtml(it, i = 0) {
+export function galleryHtml(it, i = 0) {
   const ph = it.photos || [];
   const web = (it.photoSrc || {})[ph[i]];
   return `<div class="gal"><button type="button" class="gal-main" data-act="viewer-item" data-id="${esc(it.id)}" data-i="${i}" aria-label="Ampliar foto">
@@ -124,7 +148,7 @@ ${room.kind === "bens" && it.fipe ? `<dt>Tabela FIPE</dt><dd data-slot="fipe">${
       </div></div>`;
 }
 
-async function deleteItem(it) {
+export async function deleteItem(it) {
   const ok = await confirmBox({ title: "Apagar este item?", body: `<b>${esc(it.name)}</b> sai do inventário. Dá para trazer de volta por 30 dias, em Configurações › Dados.`, ok: "Apagar", danger: true });
   if (!ok) return;
   try {

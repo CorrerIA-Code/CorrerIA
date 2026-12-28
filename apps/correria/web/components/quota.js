@@ -1,7 +1,16 @@
 /* A cota do Google e o cartão da central. */
+import { S } from "../core/state.js";
+import { cab, rotulo, tituloLinha } from "../core/theme.js";
+import { juntarE } from "../screens/boards.js";
+import { quando } from "../screens/conversations.js";
+import { administra } from "../shared/home-assistant.js";
+import { CH, CH_SERV } from "./ai-card.js";
+import { maiuscula } from "./ai-usage.js";
+import { esc, ic } from "./icons.js";
+
 // O login do Google que não vale mais: o que dele parou, e a pessoa vai direto ao cartão. Os e-mails do governo param também sem a permissão do
 // Gmail; quem nunca a deu não ganha o aviso (o cartão diz)
-const linhaGoogle = e => {
+export const linhaGoogle = e => {
   const g = e.google || {}, m = e.emails || {}, A = e.agendas || {}, venceu = !!(g.conta || {}).vencido, tem = (k, sem = venceu) => sem && (A[k] || {}).on && A[k].itens.some(i => i.sim);
   const parou = [g.ligado && venceu ? 'as planilhas do Google' : '', m.on && (venceu || (m.ultima && (m.erro || {}).login)) ? 'os e-mails do governo' : '',
     tem('google_agenda') ? 'as agendas do Google' : '', tem('google_tarefas') ? 'as listas do Google Tasks' : ''].filter(Boolean);
@@ -10,17 +19,17 @@ const linhaGoogle = e => {
 };
 // O último backup do Home Assistant só em casa, ou que não chegou ao lugar de fora. O cartão Casa em dia só mostra; o caminho é esta linha, para
 // quem administra (é quem abre os Backups do Home Assistant)
-const backupFora = () => (administra() ? ((S.ag || {}).paginas || []).flatMap(p => p.linhas || []).map(l => l.backup).find(Boolean) : null);
-const linhaBackup = () => {
+export const backupFora = () => (administra() ? ((S.ag || {}).paginas || []).flatMap(p => p.linhas || []).map(l => l.backup).find(Boolean) : null);
+export const linhaBackup = () => {
   const b = backupFora();
   return b ? `<button class="aviso-topo" data-a="backup-fora">${ic('archive', 'ic-s')}<span>${b.tipo === 'envio' ? `O envio do backup para ${esc(b.lugar)} falhou.` : 'O último backup está só em casa.'}</span>${ic('chev', 'ic-s')}</button>` : '';
 };
 // A correção urgente do Home Assistant, que o Casa em dia mostra em vermelho: um toque abre as Atualizações dele
-const linhaUrgente = () => {
+export const linhaUrgente = () => {
   const u = administra() && ((S.ag || {}).paginas || []).flatMap(p => p.linhas || []).map(l => l.urgente).find(Boolean);
   return u ? `<a class="aviso-topo grave" data-a="abrir-app" href="/config/updates" target="_top">${ic('alert', 'ic-s')}<span>Atualize o Home Assistant hoje: a ${esc(u.corrigido)} corrige ${u.seguranca ? 'uma falha de segurança' : 'um problema'} grave.</span>${ic('chev', 'ic-s')}</a>` : '';
 };
-const passosBackup = b => `<p class="lead">${b.tipo === 'envio' ? `${esc(b.motivo)}.` : 'Se o aparelho do Home Assistant estragar ou for levado, a cópia vai junto.'}</p>
+export const passosBackup = b => `<p class="lead">${b.tipo === 'envio' ? `${esc(b.motivo)}.` : 'Se o aparelho do Home Assistant estragar ou for levado, a cópia vai junto.'}</p>
       <ol class="passos"><li>No Home Assistant, abra <b>Configurações › Dispositivos e serviços</b> e ${b.tipo === 'envio' ? `confira ${esc(b.lugar)}` : 'adicione o Google Drive, o OneDrive ou outro lugar'}.</li>
         <li>Em <b>Configurações › Sistema › Backups</b>, toque em <b>Ajustar configurações de backup</b> e ligue o lugar em <b>Locais</b>.</li>
         <li>Na mesma tela, em <b>Chave de criptografia</b>, baixe o kit de emergência e guarde fora do Home Assistant. Sem ele, a cópia não abre.</li></ol>
@@ -28,14 +37,14 @@ const passosBackup = b => `<p class="lead">${b.tipo === 'envio' ? `${esc(b.motiv
 const resta = n => (n > 0 ? `${n === 1 ? 'Resta' : 'Restam'} ${n}` : 'Acabou');
 // Faixa colorida de uso/cota (mesmo visual do YouTube: verde < 70%, amarelo 70–89%, vermelho >= 90% ou cheio) o limite é sempre maior que zero;
 // cheio: quem oferece disse que acabou, mesmo com menos que o limite
-function faixaCota(rotulo, usado, limite, unidade, cheio) {
+export function faixaCota(rotulo, usado, limite, unidade, cheio) {
   const u = Math.max(0, Number(usado) || 0), pct = cheio ? 100 : Math.min(100, Math.round((u / limite) * 100));
   return `<div class="yt-cota${pct >= 90 ? ' erro' : pct >= 70 ? ' aviso' : ' ok'}">
       <div class="yt-cota-top"><span class="yt-cota-k">${esc(rotulo)}</span><b class="yt-cota-v">${u} de ${limite} ${esc(unidade)}</b><span class="yt-cota-r">${cheio ? 'Cheio' : resta(limite - u)}</span></div>
       <div class="yt-cota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
     </div>`;
 }
-function cardCentral(e) {
+export function cardCentral(e) {
   const C = e.central || {};
   if (!Object.keys(CH).some(p => (C[p] || {}).chave)) return '';  // sem chave nenhuma, não há o que dar aos apps
   const on = C.apps !== false, L = C.limites || {}, O = C.opcoes || {};

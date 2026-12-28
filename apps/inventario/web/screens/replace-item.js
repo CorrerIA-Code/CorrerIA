@@ -1,6 +1,21 @@
 /* Arquivar um item e trocar por outro. */
+import { API } from "../api/server.js";
+import { guardaCampos, openDialog, requestClose } from "../components/dialog.js";
+import { iconesCampos } from "../components/fields.js";
+import { dlgT, oti } from "../components/item-row.js";
+import { b64, camera, imageFiles, loadImg, toJpeg, uploadPhoto } from "../components/photos.js";
+import { fail, toast } from "../components/toast.js";
+import { finalizeThen } from "../components/viewer.js";
+import { DURS, durNum, durPartes, gostoDe } from "../core/constants.js";
+import { refreshAll } from "../core/render.js";
+import { sheet } from "../core/router.js";
+import { D, aiOn, derive, removeItem, setRev, upsertItem } from "../core/state.js";
+import { $, ANDROID_APP, MULTI_PICK, cursorNo, esc, ic, icTxt } from "../helpers/format.js";
+import { recusar } from "../shared/refuse-field.js";
+import { comoEsta } from "./consumable-duration.js";
+
 const irPara = (id) => { if (sheet) location.replace(`#/i/${encodeURIComponent(id)}`); }; // a ficha aberta passa para o outro, sem entrada nova
-async function arquivarItem(it, on) {
+export async function arquivarItem(it, on) {
   try {
     const res = await API.post(`api/items/${encodeURIComponent(it.id)}/archive`, { on });
     setRev(res.rev); upsertItem(res.item); derive(); refreshAll();
@@ -23,7 +38,7 @@ async function desfazSubst(res, antes) {
     refreshAll();
   } catch (e) { fail(e); }
 }
-function openSubstituir(it) {
+export function openSubstituir(it) {
   const porNome = (a, b) => a.name.localeCompare(b.name, "pt-BR");
   // A câmera do app do Home Assistant no Android só abre em https
   const camOk = !ANDROID_APP || window.isSecureContext !== false;

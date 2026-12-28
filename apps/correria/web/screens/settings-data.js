@@ -1,22 +1,34 @@
 /* Configurações › Dados: exportar, importar, backups e versões. */
+import { pedir } from "../api/server.js";
+import { esc, ic } from "../components/icons.js";
+import { FALTOU, veio } from "../components/news-badge.js";
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { cab, tituloLinha } from "../core/theme.js";
+import { administra } from "../shared/home-assistant.js";
+import { daCasa } from "../shared/house.js";
+import { DE_FORA } from "./google-outlook.js";
+import { dataCurta } from "./settings-messages.js";
+import { naoAbriu } from "./settings.js";
+
 /* ---------- Configurações › Dados e Aparência (como nos outros apps) */
 // Configurações › Dados, na ordem da família: Exportar › Backup na pasta share › Importar › Versões anteriores › Onde ficam os dados › Começar do
 // zero. O arquivo leva tudo (o token, a chave secreta e as conversas).
-function carregarDados() {
+export function carregarDados() {
   return pedir('dados').then(r => { S.dados = r; veio('dados'); render(); }).catch(err => { S.dados = S.dados || { backups: [], versoes: [] }; FALTOU.dados = err; render(); });
 }
 const tamanho = n => n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 // a confirmação fica no lugar do botão: Cancelar e o botão que faz, lado a lado: o Apagar da confirmação em vermelho (e o Desconectar todas) 1.97.4:
 // o Apagar do pé de uma janela que edita (o quadro, a ronda): só a lixeira, à esquerda do Salvar, com o nome no aria-label e no title (como no
 // OdisseIA e no InventarIA)
-const apagarPe = (v, nome) => `<button class="btn perigo so-ic" data-a="dados-pedir" data-v="${v}" aria-label="${nome}" title="${nome}">${ic('trash', 'ic-s')}</button>`;
-const confirma = (id, texto, icone, rotuloBotao, dados2) => `<div class="dados-conf"><p>${esc(texto)}</p><div class="dados-acoes dois">
+export const apagarPe = (v, nome) => `<button class="btn perigo so-ic" data-a="dados-pedir" data-v="${v}" aria-label="${nome}" title="${nome}">${ic('trash', 'ic-s')}</button>`;
+export const confirma = (id, texto, icone, rotuloBotao, dados2) => `<div class="dados-conf"><p>${esc(texto)}</p><div class="dados-acoes dois">
       <button class="btn out" data-a="dados-cancelar">${ic('x', 'ic-s')}Cancelar</button>
       <button class="btn ${/^(Apagar|Desconectar)/.test(rotuloBotao) ? 'perigo' : 'pri'}" data-a="${id}" ${dados2 || ''}>${ic(icone, 'ic-s')}${esc(rotuloBotao)}</button></div></div>`;
 // 1.54.0 (PADROES.md, A aba Dados): a data «às» hora em negrito; embaixo, o tamanho e o arquivo (backup) ou o porquê (versão)
 const dataAs = iso => dataCurta(iso).replace(' ', ' às ');
 const menosIas = () => ((S.dados || {}).ias_ficam ? ', menos as IAs conectadas' : '');  // A que foi desconectada não volta
-function listaZips(origem, lista) {
+export function listaZips(origem, lista) {
   return `<ul class="zips">${lista.map(x => {
     const chave = `${origem}:${x.nome}`;
     return `<li><span><b>${esc(dataAs(x.em))}</b><small>${esc(tamanho(x.tamanho))} · ${esc(origem === 'backup' ? x.nome : (x.motivo || 'automática'))}</small></span>
@@ -25,7 +37,7 @@ function listaZips(origem, lista) {
   }).join('')}</ul>`;
 }
 // Os seis cartões da família, na ordem e com os nomes de todos os apps; os backups e as versões numa janela (Ver backups, Ver versões)
-function cardDados(e) {
+export function cardDados(e) {
   // Relidos a cada vez que se entra na aba: o app cria backup e versão sozinho, e o espaço que faltava pode ter voltado
   if (!S.dadosPedidos) { S.dadosPedidos = true; carregarDados(); }
   const imp = S.importar, ruim = !!(e.dados || {}).nao_abriu, zip = ic('baixar', 'ic-s') + 'Baixar ZIP', bd = ic('baixar', 'ic-s') + 'Baixar banco', dono = administra();

@@ -1,6 +1,22 @@
 /* Os alarmes, os timers e os lembretes da Alexa. */
-const carregarAlexaListas = () => api.post('alexa/listas', {}).then(r => { S.alexaListas = r.listas; veio('alexaListas'); render(); }).catch(err => { FALTOU.alexaListas = err; render(); });
-function cardAlexa(e) {
+import { api } from "../api/server.js";
+import { $, esc, guardada, ic } from "../components/icons.js";
+import { FALTOU, cardDeNovo, deNovo, veio } from "../components/news-badge.js";
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { cab, rotulo, tituloLinha } from "../core/theme.js";
+import { administra } from "../shared/home-assistant.js";
+import { recusar } from "../shared/refuse-field.js";
+import { toast } from "../shared/toast.js";
+import { Gravador, VOZ_MAX_S, erroMicrofone } from "../shared/voice-recorder.js";
+import { juntarE } from "./boards.js";
+import { topoTela } from "./more.js";
+import { DIAS_CHG } from "./program.js";
+import { horaLivre } from "./settings-house.js";
+import { digitado } from "./settings-messages.js";
+
+export const carregarAlexaListas = () => api.post('alexa/listas', {}).then(r => { S.alexaListas = r.listas; veio('alexaListas'); render(); }).catch(err => { FALTOU.alexaListas = err; render(); });
+export function cardAlexa(e) {
   const X = e.alexa || {}, abre = `<section class="card" id="alexa">${cab('speaker', 'Alexa')}`;
   if (!X.ligada) {
     if (!administra()) return '';
@@ -22,10 +38,10 @@ function cardAlexa(e) {
       <div class="dados-acoes"><button class="btn out" data-a="alexa-sair">${ic('x', 'ic-s')}Sair da conta</button></div>`}</section>`;
 }
 const TIPO_AVISO = { alarme: ['alarm-clock', 'Alarme'], lembrete: ['bell', 'Lembrete'], timer: ['clock', 'Timer'] };
-const alexaOnde = () => { const ha = ((S.alexa || {}).aparelhos || []).map(x => x.id); return (S.alOnde || (S.alOnde = lerLista('correria-alexa'))).filter(id => ha.includes(id)); };
+export const alexaOnde = () => { const ha = ((S.alexa || {}).aparelhos || []).map(x => x.id); return (S.alOnde || (S.alOnde = lerLista('correria-alexa'))).filter(id => ha.includes(id)); };
 const lerLista = k => { try { const v = JSON.parse(guardada(k) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 const alexaChip = (a, x, on, papel) => `<button class="chip${on ? ' on' : ''}" data-a="${a}" data-v="${esc(x.id)}" ${papel}>${ic(x.tipo === 'grupo' ? 'layers' : 'speaker', 'ic-s')}${esc(x.nome)}</button>`;
-function telaAlexa() {
+export function telaAlexa() {
   const T = S.alexa, topo = topoTela('Alexa', 'Mais');
   if (!T) return `${topo}${FALTOU.alexa ? cardDeNovo('alexa') : '<p class="vazio">Abrindo…</p>'}`;
   if (!T.aparelhos.length) return `${topo}<section class="card"><p class="vazio">Nenhuma Alexa nesta conta da Amazon.</p></section>`;
@@ -45,8 +61,8 @@ function telaAlexa() {
       <section class="card" id="alexa-alarmes">${cab('alarm-clock', 'Alarmes')}${T.avisos.length ? `<ul class="zips">${T.avisos.map(linha).join('')}</ul>` : '<p class="vazio">Nenhum alarme.</p>'}
         <div class="dados-acoes"><button class="btn nova" data-a="alexa-novo">${ic('plus', 'ic-s')}Novo alarme</button></div></section>`;
 }
-const sigAl = x => JSON.stringify([x.onde, digitado('alexa-hora', x.hora), x.dias]);
-function alarmeCorpo() {
+export const sigAl = x => JSON.stringify([x.onde, digitado('alexa-hora', x.hora), x.dias]);
+export function alarmeCorpo() {
   const X = S.al, caixas = S.alexa.aparelhos.filter(x => x.tipo !== 'grupo');
   return `<div class="campo" id="alexa-qual" data-sem-valor>${tituloLinha('speaker', 'Alexa')}<div class="chips-tempo" role="radiogroup" aria-label="Alexa">${caixas.map(x => alexaChip('alexa-qual', x, X.onde === x.id, `role="radio" aria-checked="${X.onde === x.id}"`)).join('')}</div></div>
       <div class="campo" data-sem-valor>${rotulo('alexa-hora', 'clock', 'Hora')}<input id="alexa-hora" class="inp" type="text" inputmode="numeric" data-hora maxlength="5" autocomplete="off" placeholder="07:00" value="${digitado('alexa-hora', X.hora)}"></div>
@@ -54,7 +70,7 @@ function alarmeCorpo() {
         <span class="dica">Sem nenhum dia, toca uma vez só.</span></div>
       <div class="jn-pe"><div class="dados-acoes"><button class="btn pri" data-a="alexa-criar"${S.alIndo ? ' disabled aria-busy="true"' : ''}>${ic('plus', 'ic-s')}Adicionar</button></div></div>`;
 }
-async function alexaPost(rota, corpo, dito) {
+export async function alexaPost(rota, corpo, dito) {
   try {
     const r = await api.post(`alexa/${rota}`, corpo);
     if (r.aparelhos) { S.alexa = r; veio('alexa'); }
@@ -64,7 +80,7 @@ async function alexaPost(rota, corpo, dito) {
     return r;
   } catch (err) { toast(err.message); return null; }
 }
-async function criarAlarme() {
+export async function criarAlarme() {
   const X = S.al, campo = $('#alexa-hora'), hora = horaLivre(campo ? campo.value : '');
   if (!X.onde) { toast('Escolha uma Alexa.'); return; }
   if (!hora) { toast('Escreva a hora do alarme.'); recusar(campo); return; }
@@ -76,12 +92,12 @@ async function criarAlarme() {
 }
 /* a gravação do recado: o mesmo Gravador da Conversa; sair da tela cancela (pararAlexa) */
 let ALG = null;
-function pararAlexa() {
+export function pararAlexa() {
   if (ALG) ALG.cancel();
   ALG = null; clearTimeout(pararAlexa.t);
   if (S.alFala !== 'mandando') S.alFala = '';
 }
-async function gravarAlexa() {
+export async function gravarAlexa() {
   if (S.alFala === 'ouvindo') {
     const g = ALG;
     ALG = null; clearTimeout(pararAlexa.t);

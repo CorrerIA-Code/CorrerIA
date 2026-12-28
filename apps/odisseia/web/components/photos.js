@@ -1,6 +1,12 @@
 /* Escolher, encolher e mandar fotos. */
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { MAX_FOTOS } from "../screens/chat.js";
+import { toast } from "../shared/toast.js";
+import { $ } from "./icons.js";
+
 // a foto: diminuída para 1600 px em JPEG (o que a IA lê bem), e a miniatura de 96 px para a conversa
-function encolher(img, max, q) {
+export function encolher(img, max, q) {
   const k = Math.min(1, max / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
   const cv = document.createElement('canvas');
   cv.width = Math.max(1, Math.round((img.naturalWidth || img.width) * k)); cv.height = Math.max(1, Math.round((img.naturalHeight || img.height) * k));
@@ -8,7 +14,7 @@ function encolher(img, max, q) {
   return cv.toDataURL('image/jpeg', q);
 }
 // Várias de uma vez, até MAX_FOTOS, uma depois da outra
-function lerFotos(arquivos) {
+export function lerFotos(arquivos) {
   const arquivo = arquivos.shift();
   if (!arquivo) return;
   if (S.ch.anexos.length >= MAX_FOTOS) { toast(`Até ${MAX_FOTOS} fotos por mensagem.`); return render(); }

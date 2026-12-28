@@ -1,10 +1,28 @@
 /* Selecionar vários e mudar de uma vez. */
+import { $, arr, esc } from "../core/boot.js";
+import { histTela, poeEntrada } from "../core/navigation.js";
+import { salvar } from "../core/save.js";
+import { SETORES, estado } from "../core/state.js";
+import { norm } from "../helpers/format.js";
+import { noSetor, setorDe } from "../helpers/price-math.js";
+import { CMP, saiComparar } from "../screens/compare.js";
+import { pintaHist, vaiProHistorico } from "../screens/history.js";
+import { IC_SEL, INV_ANTES, SELL, SELL_VOLTA, compraHoje, compradosTxt, histSel, pintaLista, setINV_ANTES, setSELL, setSELL_DESFAZ, setSELL_INV, setSELL_VOLTA, toastDesfazer } from "../screens/list.js";
+import { IC_L, icLista, listaAtual, listaObj, listasOn, nomeLista } from "../screens/lists.js";
+import { pintaOfertasTela } from "../screens/offers.js";
+import { maisPago, pagoDoItem } from "../screens/paid-price.js";
+import { pintaReposicao } from "../screens/restock.js";
+import { IC_PICK, icPick } from "./icons.js";
+import { pintaLado } from "./nav.js";
+import { T_IC } from "./title-icons.js";
+import { JN, abreJanela, depoisDaJanela, fechaJanela, fotoJn } from "./window.js";
+
 function selMarcados(){
   if (SELL && SELL.rep) return estado.reposicao.filter(function(r){ return SELL.sel[r.id]; });
   return estado.lista.filter(function(it){ return SELL && SELL.sel[norm(it.produto)]; });
 }
 function pintaSelTela(rep){ if (rep) pintaReposicao(); else pintaLista(); }
-function pintaSel(){
+export function pintaSel(){
   document.documentElement.classList.toggle('selecionando', !!SELL);
   $('selBar').hidden = !SELL;
   // Como no OdisseIA e no InventarIA, o X, quantos e o Todos ficam na linha de cima da lista, no lugar da contagem e do Selecionar; embaixo, só os
@@ -56,30 +74,30 @@ function abreAlt(){
 }
 // fecha a janela do Alterar e faz depois de a entrada dela sair do histórico (a da seleção fica por baixo)
 function depoisAlt(fn){ if (JN && JN.sel){ JN.foto = null; fechaJanela(); depoisDaJanela(fn); } else fn(); }
-function entraSel(k, rep){
+export function entraSel(k, rep){
   if (SELL) return;
   if (CMP) saiComparar();
-  SELL = {sel:{}, alt:null, lista:listaAtual(), rep:!!rep};
+  setSELL({sel:{}, alt:null, lista:listaAtual(), rep:!!rep});
   $('toast').hidden = true;
   if (k) SELL.sel[k] = true;
   if (!histSel()){ var s = SELL; poeEntrada(function(){ return {tela:histTela() || undefined, sell:true}; }, function(){ return SELL === s; }); }
   pintaSelTela(rep);
 }
-function saiSel(){
+export function saiSel(){
   if (!SELL) return;
   var rep = SELL.rep;
-  SELL = null; pintaSel(); pintaSelTela(rep);
-  if (histSel()){ SELL_VOLTA = true; try { history.back(); } catch { SELL_VOLTA = null; } }
+  setSELL(null); pintaSel(); pintaSelTela(rep);
+  if (histSel()){ setSELL_VOLTA(true); try { history.back(); } catch { setSELL_VOLTA(null); } }
 }
 // Tudo o que muda a lista num toque passa por aqui. O fazer muda e devolve o aviso; o que muda vira uma cópia antes (o Desfazer volta a lista, o
 // histórico, as listas prontas e a Reposição como eram) mais: o outro botão do aviso (o Quanto pagou?), antes do Desfazer
-function mudaLista(fazer, mais){
+export function mudaLista(fazer, mais){
   var antes = JSON.stringify({lista:estado.lista, historico:estado.historico, listas:estado.listas, reposicao:estado.reposicao});
-  INV_ANTES = [];
+  setINV_ANTES([]);
   var msg = fazer();
-  SELL_DESFAZ = antes;
+  setSELL_DESFAZ(antes);
   salvar(false); toastDesfazer(msg, mais);
-  SELL_INV = INV_ANTES;  // Os consumíveis avisados como comprados
+  setSELL_INV(INV_ANTES);  // Os consumíveis avisados como comprados
   pintaLista(); pintaOfertasTela(); pintaHist(); pintaLado(); pintaReposicao();
 }
 function selFaz(msg, fazer, mais){
@@ -87,7 +105,7 @@ function selFaz(msg, fazer, mais){
   mudaLista(function(){ fazer(its); saiSel(); return msg; }, mais);
 }
 // o item em mais de uma lista pronta sai só da `a`; os outros saem de tudo e ficam no histórico
-function tiraDaLista(its, a){
+export function tiraDaLista(its, a){
   its.forEach(function(it){
     if (a && arr(it.listas).length > 1){ it.listas = arr(it.listas).filter(function(id){ return id !== a; }); return; }
     var i = estado.lista.indexOf(it); if (i >= 0) vaiProHistorico(estado.lista.splice(i, 1));
@@ -148,8 +166,8 @@ function cliqueSel(b){
   }
 }
 window.addEventListener('popstate', function(){
-  if (SELL_VOLTA){ SELL_VOLTA = null; return; }  // a entrada desfeita ao sair
-  if (SELL && !histSel()){ var rp = SELL.rep; SELL = null; pintaSel(); pintaSelTela(rp); }  // o Voltar do celular
+  if (SELL_VOLTA){ setSELL_VOLTA(null); return; }  // a entrada desfeita ao sair
+  if (SELL && !histSel()){ var rp = SELL.rep; setSELL(null); pintaSel(); pintaSelTela(rp); }  // o Voltar do celular
 });
 // segurar o dedo num item (no celular, o contextmenu) começa o Selecionar com ele marcado
 $('wish').addEventListener('contextmenu', function(e){

@@ -34,7 +34,7 @@ nos textos do projeto (`ofertas.json`) é hoje o documento que tem esse `arquivo
 6. **Antes de apagar ou trocar muito**, o app guarda uma cópia em Versões anteriores.
 7. O banco abre e fecha a cada uso, sem WAL: o backup do Home Assistant e o do site copiam o arquivo com o app ligado.
 
-As regras de sempre dos dados, com as falas do dono (**O banco**, **O arquivo dos dados estragado**, **A mesma mudança vale uma
+As regras de sempre dos dados (**O banco**, **O arquivo dos dados estragado**, **A mesma mudança vale uma
 vez só**, a ordem da aba Dados): `reference/rules.md`. O que é só de um app: `apps/<app>/docs/rules/data.md`. Como a aba Dados
 fica na tela: o `settings.md` da skill `ui-standards`.
 

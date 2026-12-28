@@ -1,16 +1,28 @@
 /* As assinaturas em promoção. */
+import { FALTA, faltaCartao } from "../api/server.js";
+import { ic } from "../components/date-field.js";
+import { iaOn, maisCab, maisTela } from "../components/search.js";
+import { FOLHA } from "../components/sheet.js";
+import { render } from "../core/render.js";
+import { api } from "../core/save.js";
+import { S } from "../core/state.js";
+import { brl, brlFora, diasEntre, esc, fDataC, hoje, iso, pData, plural } from "../helpers/format.js";
+import { recolhido } from "./bank-form.js";
+import { conferirNumero } from "./home.js";
+import { juntarE, naoConferiu, progConf } from "./saving-tips.js";
+
 /* --------- Assinaturas em promoção: as assinaturas de vídeo, música e jogos que funcionam nos aparelhos do InventarIA, com o preço conferido na
    página oficial (o servidor lê uma vez por dia; promocoes.py). Ficam no alto das Oportunidades; a nova (dos últimos 7 dias) entra também nos Avisos
    da Agora. Vêm com as Dicas de economia e a IA. */
 // As Oportunidades ligam e desligam também as assinaturas em promoção
-const oportOn = () => S.d.ajustes.oportunidades !== false;
-const promosOn = () => iaOn() && oportOn();  // A frequência e o aviso são os das oportunidades (Mais › Configurações › Opções)
+export const oportOn = () => S.d.ajustes.oportunidades !== false;
+export const promosOn = () => iaOn() && oportOn();  // A frequência e o aviso são os das oportunidades (Mais › Configurações › Opções)
 // Os motivos escritos pelo que acontece (o site que recusa o app; o preço que só aparece no navegador); a busca da IA tenta antes de cair aqui
 const ST_PROMO = { sem_acesso: 'o site não deixa o app abrir a página', sem_precos: 'o preço em reais só aparece no navegador', erro_ia: 'a IA não respondeu',
   nao_confere: 'os preços não bateram com a página', sem_ia: 'sem IA no Home Assistant', ia_desligada: 'IA desligada', pendente: 'falta conferir',
   busca_vazia: 'nem a busca da IA achou o preço por mês', sem_busca: 'a IA não busca na web' };
 let promosPedido = null, promosTimer = null;
-function carregarPromos(forcar) {
+export function carregarPromos(forcar) {
   if (promosPedido && !forcar) return promosPedido;
   const antes = S.promos;
   promosPedido = (forcar ? api.promosConferir() : api.promocoes()).then(r => {
@@ -22,8 +34,8 @@ function carregarPromos(forcar) {
   }).catch(e => naoConferiu('promos', e, forcar, carregarPromos)).finally(() => { promosPedido = null; });
   return promosPedido;
 }
-const promoNova = (x, h = hoje()) => !!x.visto && diasEntre(pData(x.visto), h) < 7;
-const mesesTxt = m => m ? `por ${m} ${m === 1 ? 'mês' : 'meses'}` : '';
+export const promoNova = (x, h = hoje()) => !!x.visto && diasEntre(pData(x.visto), h) < 7;
+export const mesesTxt = m => m ? `por ${m} ${m === 1 ? 'mês' : 'meses'}` : '';
 function linhaPromo(x) {
   // O plano de vários meses com o desconto escrito na página («no plano de 12 meses · R$ 200,00 · 44% a menos»)
   const per = x.periodo ? [`no plano de ${x.meses} meses`, x.total ? brlFora(x.total) : '', x.pct ? `${x.pct}% a menos` : ''] : [mesesTxt(x.meses)];
@@ -32,7 +44,7 @@ function linhaPromo(x) {
   return `<div class="ben-row promo-row"><a class="ben-t" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.nome)}${promoNova(x) ? '<i class="promo-nova">nova</i>' : ''}</b><span>${esc(sub)}</span></a>
     <div class="ben-v"><b>${esc(brlFora(x.preco))}</b><small>${x.normal ? 'de ' + esc(brlFora(x.normal)) : 'por mês'}</small></div></div>`;
 }
-function blocoPromos() {
+export function blocoPromos() {
   const P = S.promos;
   if (P === undefined && !FALTA.has('promos')) carregarPromos();
   if (!P && promosOn() && FALTA.has('promos')) return `<section class="card promo-grupo" id="promocoes">${maisCab('percent', 'Assinaturas em promoção')}${faltaCartao('promos')}</section>`;
@@ -55,7 +67,7 @@ function blocoPromos() {
   h += `<div class="dica-btns promo-btns"><button class="btn out" data-a="promo-conferir"${P.conferindo ? ' disabled' : ''}>${ic('refresh')}${P.conferindo ? 'Conferindo…' : 'Conferir agora'}</button></div>`;
   return h + '</section>';
 }
-function promosDemo() {
+export function promosDemo() {
   const h = hoje(), d = n => iso(new Date(h.getTime() + n * 86400000));
   const S1 = { id: 'cine_lua', nome: 'Cine Lua', url: 'https://example.com/cine-lua' }, S2 = { id: 'nuvem_jogos', nome: 'Nuvem Jogos', url: 'https://example.com/nuvem-jogos' };
   return { ligado: true, conferindo: false, atualizado: new Date(h.getTime() - 2 * 3600000).toISOString(), inventaria: true, aparelhos: ['TV LG', 'PlayStation', 'celular'],

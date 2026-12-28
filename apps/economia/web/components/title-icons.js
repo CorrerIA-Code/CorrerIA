@@ -1,7 +1,11 @@
 /* Os ícones dos títulos e dos botões da página. */
+import { $ } from "../core/boot.js";
+import { nadaAchado } from "../screens/offers.js";
+import { IC_PICK } from "./icons.js";
+
 // O padrão da família: o ícone antes do título de cada opção e campo de Mais (pelas palavras dele), a seta nas abas que não cabem e toda seção fecha
 // e abre pelo cabeçalho (o aparelho lembra, economia.fechadas)
-var T_IC = {
+export var T_IC = {
   wheat: '<path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/><path d="M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/><path d="M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/><path d="M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/>',
   zap: '<path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/>', spark: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',
@@ -14,7 +18,7 @@ var T_IC = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', toggle: '<rect x="2" y="6" width="20" height="12" rx="6"/><circle cx="16" cy="12" r="3"/>',
   edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>'
 };
-function svgT(n){ return '<svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">' + (T_IC[n] || T_IC.toggle) + '</svg>'; }
+export function svgT(n){ return '<svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">' + (T_IC[n] || T_IC.toggle) + '</svg>'; }
 T_IC.camera = '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>';
 T_IC.pill = '<path d="M10.5 20.5a5 5 0 0 1-7-7l9-9a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/>'; T_IC.box = '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>';
 var T_PAL = [[/^O que lembrar/, 'edit'], [/^Remédios/, 'pill'], [/^Consumíveis/, 'box'], [/^Receitas/, 'list'], [/^Limite do mercado/, 'tag'], [/^Já tem em casa/, 'box'], [/^Alergias da família/, 'wheat'], [/^O mesmo remédio/, 'pill'], [/^Foto do que/, 'camera'], [/^Hora de sair/, 'truck'], [/CorrerIA/, 'zap'], [/^Usar IA/, 'spark'], [/buscar ofertas|pesquisar na internet|^Buscar n[ao] /i, 'search'], [/ler fotos/i, 'image'], [/falar|^Fala para texto/i, 'mic'], [/^Para conversar/, 'chat'],
@@ -25,7 +29,7 @@ var T_PAL = [[/^O que lembrar/, 'edit'], [/^Remédios/, 'pill'], [/^Consumíveis
 T_IC.pata = IC_PICK.petshops;
 var G_PAL = [[/^Loja$/, 'store'], [/^Paradas/, 'pin'], [/^O que comprar|^Compare/, 'list'], [/^O que acompanhar/, 'store'], [/^Pets/, 'pata'], [/^Distância/, 'pin'], [/^Dias/, 'calendar'], [/estoque/i, 'box'],
   [/entrega|online|Online/i, 'truck']];
-function iconesGrupos(raiz){
+export function iconesGrupos(raiz){
   if (!T_IC || !T_PAL || !G_PAL) return;  // antes do iniciar, as listas dos ícones ainda não existem: ele chama de novo
   Array.prototype.forEach.call((raiz || document).querySelectorAll('.group > h3'), function(h){
     if (h.querySelector('.t-ic')) return;
@@ -34,7 +38,7 @@ function iconesGrupos(raiz){
     h.insertAdjacentHTML('afterbegin', svgT(k));
   });
 }
-function iconesTitulos(){
+export function iconesTitulos(){
   var els = document.querySelectorAll('.panel.settings .set-t, .panel.settings .sh-row > label');
   Array.prototype.forEach.call(els, function(el){
     if (el.querySelector('.t-ic')) return;
@@ -62,9 +66,9 @@ var B_PAL = [[/^Salvar|^Guardar/, 'check'], [/^Testar/, 'refresh'], [/^Apagar|^L
   [/^Mostrar/, 'search'], [/^Digitalizar/, 'spark'],
   // O Pronto da câmera do código de barras e o Avaliar de novo
   [/^Pronto$/, 'check'], [/^Avaliar de novo/, 'refresh']];
-function bIc(k){ return '<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">' + T_IC[k] + '</svg>'; }
+export function bIc(k){ return '<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">' + T_IC[k] + '</svg>'; }
 [['cfgBuscaNada', 'cfgBuscaIn'], ['memBuscaNada', 'memBuscaIn'], ['repNada', 'repBusca'], ['combNada', 'combBusca']].forEach(function(p){ $(p[0]).innerHTML = nadaAchado(p[1]); });
-function iconesBotoes(raiz){
+export function iconesBotoes(raiz){
   Array.prototype.forEach.call((raiz || document).querySelectorAll('button'), function(b){
     // Os links de texto (o Desfazer do aviso, o Editar da lista) ficam como estão
     if (b.querySelector('svg') || b.closest('.tabbar, .cmp-dia, .uso-chart') || b.classList.contains('link') || b.classList.contains('linkbtn')) return;
@@ -75,11 +79,11 @@ function iconesBotoes(raiz){
 }
 // O que a pessoa abre ou fecha num <details>, pelo toque no título (o clique vem antes de ele mudar). O evento toggle dispara também no que já nasce
 // aberto (as Inativas no Procurar das Lojas, as Outras opções no Comparar) e guardava aquilo como escolha dela: ficava aberto depois
-function aoAbrir(raiz, fn){
+export function aoAbrir(raiz, fn){
   raiz.addEventListener('click', function(e){
     var s = e.target.closest('summary'), d = s && s.parentElement;
     if (d && d.tagName === 'DETAILS' && !e.defaultPrevented) fn(d, !d.open);
   });
 }
-var FECHADAS_KEY = 'economia.fechadas';
-function fechadas(){ try { return JSON.parse(localStorage.getItem(FECHADAS_KEY) || '[]'); } catch { return []; } }
+export var FECHADAS_KEY = 'economia.fechadas';
+export function fechadas(){ try { return JSON.parse(localStorage.getItem(FECHADAS_KEY) || '[]'); } catch { return []; } }

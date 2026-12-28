@@ -1,19 +1,31 @@
 /* Os Quadros. */
-function cardQuadro(e) {
+import { alca } from "../api/server.js";
+import { $, IC, esc, guardar, ic } from "../components/icons.js";
+import { bqAttr, campoBusca } from "../components/search.js";
+import { FIXOS_CR } from "../components/window.js";
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { cab, dobrarTudoB, dobrarTudoBt, fechadas, tituloLinha } from "../core/theme.js";
+import { comAddAqui } from "./add-menu.js";
+import { comBlocos } from "./find-things.js";
+import { topoTela } from "./more.js";
+import { digitado } from "./settings-messages.js";
+
+export function cardQuadro(e) {
   if (!e.quadro || !e.quadro.disponivel) return '';
   const on = !!e.quadro.usar;
   return `<section class="card" id="quadro">${cab('gauge', 'Quadros')}
       <div class="linha-sw" id="quadros-chave"><div>${tituloLinha('gauge', 'Usar os Quadros')}<span>Você monta quadros com os sensores, o tempo e o placar e acompanha nos Gráficos${e.painel ? ' e na Tela cheia' : ''}.</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="quadros-ligar" role="switch" aria-checked="${on}" aria-label="Usar os Quadros"></button></div></section>`;
 }
-function cardProcurar(e) {
+export function cardProcurar(e) {
   const P = e.procurar;
   if (!P || !P.apps.length) return '';
   return `<section class="card" id="procurar-casa">${cab('busca', 'Procurar')}
       <div class="linha-sw"><div>${tituloLinha('busca', 'Procurar na casa toda')}<span>Você escreve «geladeira» e vê junto o item, a garantia, a manutenção, a folha e quanto custou.</span></div>
         <button class="sw${P.on ? ' on' : ''}" data-a="procurar-ligar" role="switch" aria-checked="${!!P.on}" aria-label="Procurar na casa toda"></button></div></section>`;
 }
-function telaQuadros(e) {
+export function telaQuadros(e) {
   // Só os blocos, no título do cartão: o Procurar no alto, como nas Rondas; filtra pelo nome e pelo que o quadro mostra, e um bloco fechado com o
   // que casa abre enquanto se procura: um cartão por bloco, em duas colunas no computador, como as Rondas; o Abrir tudo e o Fechar tudo dos cartões
   // ao lado do Procurar ou, sem ele, na linha fina do alto
@@ -24,22 +36,22 @@ function telaQuadros(e) {
 }
 /* O Quadro da Tela cheia. Listas de sensores do Home Assistant que se alternam num cartão do painel: as duas prontas (da energia) e as da pessoa. A
    tela manda o quadro inteiro (config {quadro}); o que se edita fica em S.qd. */
-const tempoTxt = s => (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`);
+export const tempoTxt = s => (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`);
 /* O bloco da esquerda e o do meio (onde fica o Placar da CronologIA), cada um com o seu tempo e as suas listas; o Placar é uma lista pronta; a
    Energia agora e a Energia por cômodo usam os aparelhos da Energia do Home Assistant (Automático) ou os sensores escolhidos. */
 // O da direita, embaixo da folha do MemorIA (a CronologIA 1.145.0 desenha): três colunas, cada uma com o bloco de cima, o do meio e o de baixo
 // (quadro.BLOCOS); cada um com o seu tempo (Q.tempos) 1.158.0: os da coluna do meio com nomes mais claros (eram «Superior do meio», «Meio do meio» e
 // «Inferior do meio»)
-const BLOCOS_Q = [['esq_cima', 'Superior esquerdo'], ['esq_meio', 'Meio esquerdo'], ['esq_baixo', 'Inferior esquerdo'],
+export const BLOCOS_Q = [['esq_cima', 'Superior esquerdo'], ['esq_meio', 'Meio esquerdo'], ['esq_baixo', 'Inferior esquerdo'],
   ['meio_cima', 'No alto, no meio'], ['meio_meio', 'Centro'], ['meio_baixo', 'Embaixo, no meio'],
   ['dir_cima', 'Superior direito'], ['dir_meio', 'Meio direito'], ['dir_baixo', 'Inferior direito']];
-const BLOCOS_IDS = BLOCOS_Q.map(b => b[0]);
+export const BLOCOS_IDS = BLOCOS_Q.map(b => b[0]);
 // O ícone de cada bloco marca o lugar dele na Tela cheia (lugar_esq_cima…)
 BLOCOS_IDS.forEach((b, i) => { IC['lugar_' + b] = `<rect width="18" height="18" x="3" y="3" rx="2"/><rect width="5" height="5" x="${[5, 9.5, 14][Math.floor(i / 3)]}" y="${[5, 9.5, 14][i % 3]}" rx="1" fill="currentColor" stroke="none"/>`; });
 const BLOCO_ANTIGO = { esquerda: 'esq_baixo', meio: 'meio_baixo', direita: 'dir_baixo' };
-const blocoDe = b => (BLOCOS_IDS.includes(b) ? b : BLOCO_ANTIGO[b] || 'esq_baixo');
+export const blocoDe = b => (BLOCOS_IDS.includes(b) ? b : BLOCO_ANTIGO[b] || 'esq_baixo');
 // Os quadros prontos (quadro.MODELOS no servidor, Q.modelos aqui), cada um com o seu ícone; entram pelo Novo quadro e se apagam
-const IC_MODELO = { clima: 'casa', luzes: 'luz', aberturas: 'lock', baterias: 'alert', tarefas: 'list-checks', agenda: 'calendar-days', anotacoes: 'book', contas: 'wallet', estoque: 'package', compras: 'cart', estreias: 'clapperboard',
+export const IC_MODELO = { clima: 'casa', luzes: 'luz', aberturas: 'lock', baterias: 'alert', tarefas: 'list-checks', agenda: 'calendar-days', anotacoes: 'book', contas: 'wallet', estoque: 'package', compras: 'cart', estreias: 'clapperboard',
   // Os quadros novos
   tocando: 'tv', ar: 'wind', seguranca: 'shield', sem_resposta: 'unlink', casa_em_dia: 'refresh', remedios: 'pill', atrasadas: 'hourglass', episodios: 'clapperboard', combustivel: 'fuel', saldo: 'chart',
   // Os quadros novos
@@ -60,9 +72,9 @@ const IC_MODELO = { clima: 'casa', luzes: 'luz', aberturas: 'lock', baterias: 'a
   por_fazer: 'list-checks',
   encomendas: 'package', celular: 'inbox',
   fotos: 'image' };
-const modeloDe = p => ((S.e && S.e.quadro && S.e.quadro.modelos) || []).find(m => m.tipo === p);
-const IC_FIXO = { aseguir: 'clock', depois: 'calendar-days', tarefasdia: 'list-checks', folha: 'book', agora: 'activity' };
-const SUB_FIXO = { aseguir: 'O próximo compromisso do CronologIA.', depois: 'O resto do dia, do CronologIA.', tarefasdia: 'As rotinas e tarefas de hoje, do CronologIA.', folha: 'A folha de agora do MemorIA.',
+export const modeloDe = p => ((S.e && S.e.quadro && S.e.quadro.modelos) || []).find(m => m.tipo === p);
+export const IC_FIXO = { aseguir: 'clock', depois: 'calendar-days', tarefasdia: 'list-checks', folha: 'book', agora: 'activity' };
+export const SUB_FIXO = { aseguir: 'O próximo compromisso do CronologIA.', depois: 'O resto do dia, do CronologIA.', tarefasdia: 'As rotinas e tarefas de hoje, do CronologIA.', folha: 'A folha de agora do MemorIA.',
   agora: 'O que está acontecendo agora, do CronologIA. Aparece só quando há algo.' };
 /* Os quadros que vêm da CronologIA e do MemorIA não passam pelo servidor; a Prévia mostra um exemplo com uma casa inventada, no desenho de linhas */
 const EXEMPLO_FIXO = {
@@ -72,8 +84,8 @@ const EXEMPLO_FIXO = {
   tarefasdia: [{ nome: 'Regar as plantas', valor: 'Ana · +5' }, { nome: 'Dar ração ao Rex', valor: 'Beto · +3' }, { nome: 'Remédio da Aurora', valor: '21:00' }],
   folha: [{ nome: 'Ideias para o fim de semana', valor: 'Parque com o Rex, cinema com a Ana', destaque: true }, { nome: 'Bloco', valor: 'Casa' }],
 };
-const exemploFixo = qd => ({ id: qd.pronta, titulo: qd.nome || 'Novo quadro', linhas: EXEMPLO_FIXO[qd.pronta] || [] });
-const icLista = l => (IC_MODELO[l.pronta] || IC_FIXO[l.pronta] || (l.pronta === 'placar' ? 'trofeu' : l.pronta === 'tempo' ? 'sun' : l.pronta ? 'zap' : 'gauge'));
+export const exemploFixo = qd => ({ id: qd.pronta, titulo: qd.nome || 'Novo quadro', linhas: EXEMPLO_FIXO[qd.pronta] || [] });
+export const icLista = l => (IC_MODELO[l.pronta] || IC_FIXO[l.pronta] || (l.pronta === 'placar' ? 'trofeu' : l.pronta === 'tempo' ? 'sun' : l.pronta ? 'zap' : 'gauge'));
 // O Placar só com a CronologIA ligada no CorrerIA (o Agora lê o placar por ela) ou nos blocos da Tela cheia (o painel dela desenha)
 const comPlacar = e => e.apps.some(a => a.app === 'cronologia') || comBlocos(e);
 // Os fixos da CronologIA (A seguir, Depois, Tarefas do dia, a folha) só valem nos blocos da Tela cheia
@@ -87,7 +99,7 @@ function subFotos() {
     : F.erro ? `${F.erro}${F.n ? ` ${uma ? 'A foto guardada continua' : `As ${F.n} fotos guardadas continuam`} na Tela cheia.` : ''}`
       : uma ? '1 foto do álbum.' : `${F.n} fotos do álbum, em ordem aleatória.`;
 }
-const subLista = (l, n = nSens) => (l.pronta === 'fotos' && l.id ? subFotos() : modeloDe(l.pronta) ? modeloDe(l.pronta).sub : SUB_FIXO[l.pronta] || (l.pronta === 'placar' ? 'O do CronologIA.' : l.pronta === 'tempo' ? 'A previsão dos próximos dias.'
+export const subLista = (l, n = nSens) => (l.pronta === 'fotos' && l.id ? subFotos() : modeloDe(l.pronta) ? modeloDe(l.pronta).sub : SUB_FIXO[l.pronta] || (l.pronta === 'placar' ? 'O do CronologIA.' : l.pronta === 'tempo' ? 'A previsão dos próximos dias.'
   : l.pronta ? (l.sensores.length ? `${n(l.sensores.length)} ${l.sensores.length === 1 ? 'escolhido' : 'escolhidos'}.` : 'Automático: a Energia do Home Assistant.')
     : `${n(l.sensores.length)}.`));
 // A lista de um app desligado aqui, ou do que está desligado no app (as Recompensas da CronologIA, os Jogos do OdisseIA…), fica no quadro e diz por
@@ -109,7 +121,7 @@ function linhaQuadro(l, n, ordem, blocos) {
 /* O mapa da Tela cheia, no alto da tela Quadros: as três colunas com o nome dos quadros à vista de cada lugar. A Tela cheia não desenha um lugar
    vazio: quem fica com o espaço é o vizinho da coluna (a folha do MemorIA primeiro, que enche o que sobra; senão o de cima, ou o de baixo quando não
    há nenhum em cima); numa coluna sem nenhum quadro, os três lugares vazios. O toque leva ao cartão do lugar. */
-const juntarE = xs => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}` : xs[0] || '');
+export const juntarE = xs => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}` : xs[0] || '');
 function lugaresQuadro(e) {
   const ls = listasQuadro(e, e.quadro.listas).filter(l => l.ligada && !porqueLista(l));
   return [0, 1, 2].flatMap(col => {
@@ -148,7 +160,7 @@ window.addEventListener('keydown', ev => {
   if (v) { ev.preventDefault(); $(`.qd-lugar[data-v="${v.b}"]`).focus(); }
 }, true);
 // do mapa ao cartão do lugar: aberto, no alto da tela e com o foco no título
-function irAoBloco(b) {
+export function irAoBloco(b) {
   const F = fechadas();
   if (F.delete('qd-bloco-' + b)) { guardar('correria-fechadas', JSON.stringify([...F])); render(); }
   const c = document.getElementById('qd-' + b);

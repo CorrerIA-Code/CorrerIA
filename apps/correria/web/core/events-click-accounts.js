@@ -1,6 +1,20 @@
 /* Os toques da Tela cheia, do YouTube e das contas (IA, Google, Outlook, notebook). */
+import { acao, api, pedir, poeTira } from "../api/server.js";
+import { CH } from "../components/ai-card.js";
+import { $, guardar } from "../components/icons.js";
+import { YT, abrirConversa, cheia, nvAbrir, recolher, ytFixo, ytVigiar } from "../screens/full-screen.js";
+import { DE_FORA } from "../screens/google-outlook.js";
+import { govMandar, govNoLugar } from "../screens/gov-emails.js";
+import { ytAlternar, ytAmplo, ytComando, ytDesenhar, ytFechar, ytIr, ytPode, ytTocar } from "../screens/youtube.js";
+import { recusar } from "../shared/refuse-field.js";
+import { toast } from "../shared/toast.js";
+import { cliqueJanelas } from "./events-click-windows.js";
+import { contarAoPainel, ytMedir } from "./panel-messages.js";
+import { render } from "./render.js";
+import { S } from "./state.js";
+
 // a continuação do toque num botão com data-a (events-click.js): a, a ação; el, o que se tocou
-async function cliqueContas(a, el, ev) {
+export async function cliqueContas(a, el, ev) {
   if (a === 'cheia') {
     cheia(!S.cheia);
   } else if (a === 'conversa-abrir') {

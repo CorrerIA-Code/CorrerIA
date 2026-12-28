@@ -1,8 +1,23 @@
 /* Os Gráficos. */
+import { copia, erroMsg, toast } from "../api/server.js";
+import { aplicaDobras } from "../components/folds.js";
+import { JN, abreJanela, corpoJanela } from "../components/window.js";
+import { $, arr, esc } from "../core/boot.js";
+import { gravadoFora } from "../core/save.js";
+import { CARTOES, KEY, MODO, PAGINA, estado, gravarLocal, ui } from "../core/state.js";
+import { hojeSP } from "../helpers/format.js";
+import { cartoesGraf, moverGrafico, ordemGraficos } from "../shared/card-order.js";
+import { aoPegarAlca, levarLinha, linhasIrmas } from "../shared/drag-rows.js";
+import { carregaBackups, carregaVersoes } from "./backups.js";
+import { carregaComb, poe, respostaJson, semResposta, semRespostaTxt, setCOMB_ERRO } from "./fuel.js";
+import { INTEG, carregaShopee, cotasGraficoHtml } from "./integrations.js";
+import { pintaRelatorio } from "./report.js";
+import { carregaDiretas } from "./settings-options.js";
+
 // Mais › Gráficos e Mais › Relatório. O servidor faz as contas e o desenho (graficos.py: a tela, o PDF e a ferramenta indicadores do CorrerIA saem
 // das mesmas funções) e manda o SVG pronto. Abrir de novo não pisca: o que está à vista fica, apagado depois de 150 ms (aria-busy), até chegar o
 // novo; o «Carregando» só aparece na primeira vez.
-var GR = null, GR_LENDO = false, GR_T = null;
+export var GR = null, GR_LENDO = false, GR_T = null;
 var IC_GR = {cesta:'<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>', seta:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
   porco:'<path d="M19 9c1.5.5 2 2 2 3.5h-2a7 7 0 0 1-2.5 3.5V19h-3v-2h-3v2h-3v-3A6 6 0 0 1 5 9a6 6 0 0 1 6-3h3l3-2v3.5z"/>',
   repor:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
@@ -10,8 +25,8 @@ var IC_GR = {cesta:'<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 
   bomba:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6 8h6"/><path d="M14 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
   lista:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
   resumo:'<path d="M21 12c.55 0 1-.45.95-1A10 10 0 0 0 13 2.05c-.55-.05-1 .4-1 .95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>'};
-function icGr(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (IC_GR[k] || IC_GR.lista) + '</svg>'; }
-function carregaGraficos(){
+export function icGr(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (IC_GR[k] || IC_GR.lista) + '</svg>'; }
+export function carregaGraficos(){
   if (MODO !== 'addon'){ GR = GR || {em:hojeSP(), resumo:[], blocos:[], itens:[]}; pintaGraficos(); return; }
   clearTimeout(GR_T);
   GR_LENDO = true; pintaLendo();
@@ -45,7 +60,7 @@ document.addEventListener('click', function(e){
   var b = e.target.closest && e.target.closest('[data-tenta]'); if (!b) return;
   var q = b.dataset.tenta;
   if (q === 'graficos'){ GR = null; carregaGraficos(); } else if (q === 'diretas') carregaDiretas(); else if (q === 'integ') carregaShopee(true);
-  else if (q === 'backups') carregaBackups(); else if (q === 'versoes') carregaVersoes(); else { COMB_ERRO = ''; carregaComb(false); }
+  else if (q === 'backups') carregaBackups(); else if (q === 'versoes') carregaVersoes(); else { setCOMB_ERRO(''); carregaComb(false); }
 });
 function pintaLendo(){
   ['grCorpo', 'relCorpo'].forEach(function(id){
@@ -55,7 +70,7 @@ function pintaLendo(){
     if (GR_LENDO && !GR) el.innerHTML = '<p class="hint g-esperando">Carregando…</p>';
   });
 }
-function blocoGr(b, pre, so){  // so: o que sobra sozinho na última linha de dois (na largura toda, com o desenho dela)
+export function blocoGr(b, pre, so){  // so: o que sobra sozinho na última linha de dois (na largura toda, com o desenho dela)
   var id = pre + esc(b.id);
   var leg = arr(b.legenda).length ? '<ul class="g-leg">' + b.legenda.map(function(l){ return '<li><i class="c-' + esc(l[0]) + '"></i>' + esc(l[1]) + '</li>'; }).join('') + '</ul>' : '';
   var sinal = !b.vazio && (b.sinal === 'ruim' || b.sinal === 'bom') ? '<span class="g-sinal s-' + b.sinal + '">' + (b.sinal === 'ruim' ? 'Atenção' : 'Bom') + '</span>' : '';
@@ -64,7 +79,7 @@ function blocoGr(b, pre, so){  // so: o que sobra sozinho na última linha de do
     + (b.vazio ? '<p class="g-vazio">' + esc(b.vazio) + '</p>' : '<div class="g-desenho">' + (so && b.svg_cheia || b.svg) + '</div>' + leg)
     + '<p class="sec-meta g-nota">' + esc(b.nota) + '</p></section>';
 }
-function pintaGraficos(){
+export function pintaGraficos(){
   pintaLendo();
   if (!GR) return;
   // Na Ordem dos cartões, sem os escondidos; no fim, o botão dela
@@ -88,19 +103,19 @@ var IC_ORD = {
   grip:'<circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>',
   sliders:'<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>',
   volta:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'};
-var TUDO_ESCONDIDO = '<p class="hint ordem-vazio">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>';
-function botaoOrdem(id, tela){ return '<button type="button" class="ordem-fim" id="' + id + '" data-ordem="' + tela + '"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">' + IC_ORD.sliders + '</svg>Ordem dos cartões</button>'; }
+export var TUDO_ESCONDIDO = '<p class="hint ordem-vazio">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>';
+export function botaoOrdem(id, tela){ return '<button type="button" class="ordem-fim" id="' + id + '" data-ordem="' + tela + '"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">' + IC_ORD.sliders + '</svg>Ordem dos cartões</button>'; }
 // os ids guardados que existem, sem repetir (um desconhecido sai)
-function soCartoes(tela, lista){ return cartoesGraf(lista, CARTOES[tela]); }
+export function soCartoes(tela, lista){ return cartoesGraf(lista, CARTOES[tela]); }
 // a ordem guardada primeiro; um cartão que ela não tem (um novo) vai para o fim
 function ordemCartoes(tela, salva){ return ordemGraficos(salva, CARTOES[tela]); }
 // na ordem da casa, sem os escondidos (um novo entra ligado)
-function cartoesAMostrar(tela, c){ var oc = soCartoes(tela, c[tela + '_ocultos']); return ordemCartoes(tela, c[tela + '_ordem']).filter(function(id){ return oc.indexOf(id) < 0; }); }
+export function cartoesAMostrar(tela, c){ var oc = soCartoes(tela, c[tela + '_ocultos']); return ordemCartoes(tela, c[tela + '_ordem']).filter(function(id){ return oc.indexOf(id) < 0; }); }
 // a ordem de sempre fica vazia (um cartão novo vai para o lugar dele, não para o fim)
 function ordemParaGuardar(tela, lista){ var o = soCartoes(tela, lista); return ordemCartoes(tela, o).join() === CARTOES[tela].join() ? [] : o; }
 function blocosGr(){ var o = {}; arr(GR && GR.blocos).forEach(function(b){ o[b.id] = b; }); return o; }
 // os que a tela tem agora ({id: {titulo, ic}}): no Relatório, também os números e, com o Mostrar itens, a lista
-function cartoesDaTela(tela){
+export function cartoesDaTela(tela){
   var o = blocosGr();
   if (tela === 'relatorio'){
     if (arr(GR && GR.resumo).length) o.numeros = {titulo:'Resumo', ic:'resumo'};
@@ -109,7 +124,7 @@ function cartoesDaTela(tela){
   return o;
 }
 // a janela aberta também, com o foco na mesma chave (pelo teclado)
-var GRAF_IDS = CARTOES.graficos, ARRASTANDO = false;
+export var GRAF_IDS = CARTOES.graficos, ARRASTANDO = false;
 function pintaOrdemJn(){
   if (!JN || !JN.ordem) return;
   var f = document.activeElement, k = f && f.getAttribute && f.getAttribute('data-mostrar');

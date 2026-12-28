@@ -1,6 +1,28 @@
 /* A Conversa. */
+import { MAX_ANEXOS } from "../api/chat.js";
+import { linhasModelos } from "../components/ai-card.js";
+import { $, ABAS, esc, guardada, guardar, ic } from "../components/icons.js";
+import { FALTOU, cardDeNovo, junto, nomeNovas, novasB } from "../components/news-badge.js";
+import { linhaGoogle } from "../components/quota.js";
+import { VOZ, chaveDaVoz } from "../components/voice.js";
+import { nAtras, nAtrasB } from "../core/navigation.js";
+import { fixa } from "../core/panel-messages.js";
+import { render } from "../core/render.js";
+import { S, lateral } from "../core/state.js";
+import { cab, dobrarTudoBt, setSemDobra } from "../core/theme.js";
+import { site } from "../shared/ai-usage.js";
+import { botaoAdicionar, botaoProcurar, cabPainel } from "./add-menu.js";
+import { YT, botaoFalar2, botaoPri, semQuemResponda } from "./full-screen.js";
+import { botoesGov } from "./gov-emails.js";
+import { icApp } from "./home.js";
+import { eyebrowApp, tituloTela } from "./more.js";
+import { progConversa } from "./program.js";
+import { faixaRonda, rondasOn } from "./rounds-ask.js";
+import { avisoDados, pendentes } from "./settings.js";
+import { ytPode } from "./youtube.js";
+
 /* ---------- Conversar com a IA: a mesma ponte do WhatsApp, pela tela (texto, foto ou PDF; vai para o app do assunto) */
-function formatar(t) {  // o jeito do WhatsApp (*negrito*, _itálico_, listas com "- ") em HTML
+export function formatar(t) {  // o jeito do WhatsApp (*negrito*, _itálico_, listas com "- ") em HTML
   // A planilha e o documento da casa abrem com um toque, com o nome no lugar do endereço
   const linha = l => esc(junto(l)).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/(^|\s)_([^_\n]+)_(?=\s|$|[.,!?])/g, '$1<i>$2</i>')
     .replace(/https:\/\/docs\.google\.com\/(?:spreadsheets|document)\/d\/[\w-]+\/edit(?:#gid=\d+)?/g, u => site(u, 'Abrir no Google'));
@@ -34,7 +56,7 @@ function perguntasDosApps(e) {
    ficam à vista, e o ✨ ao lado da caixa abre as mesmas a qualquer momento */
 const PERG = 'correria-perguntas', GOLPE = 'É golpe?';  // A de conferir uma mensagem suspeita
 const COMO = 'Como faço para receber os avisos no celular?';  // «Como faço para…?», pelo manual
-function perguntas(e) {
+export function perguntas(e) {
   const todas = perguntasDosApps(e), g = todas.length ? [GOLPE] : [], pad = todas.slice(0, 6).concat(g), modelos = g.concat(todas.length ? [COMO] : [], todas.slice(6, 26));
   try {
     const v = JSON.parse(localStorage.getItem(PERG) || 'null');
@@ -42,10 +64,10 @@ function perguntas(e) {
   } catch { /* sem o armazenamento do aparelho: as dos apps */ }
   return { lista: pad, pad, modelos };
 }
-function guardarPerguntas(lista) {
+export function guardarPerguntas(lista) {
   try { if (lista == null) localStorage.removeItem(PERG); else localStorage.setItem(PERG, JSON.stringify(lista)); } catch { /* modo privado */ }
 }
-function perguntaNova() {
+export function perguntaNova() {
   const ed = S.ch.editando, t = ed && (ed.rascunho || '').trim();
   if (!t) return;
   ed.lista.push(t); ed.rascunho = ''; render();
@@ -56,7 +78,7 @@ function perguntaNova() {
 function edFechadas() {
   try { const o = JSON.parse(guardada('correria-perguntas') || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; }
 }
-function edDobrar(k) {
+export function edDobrar(k) {
   const o = edFechadas();
   o[k] = !o[k];
   guardar('correria-perguntas', JSON.stringify(o));
@@ -81,7 +103,7 @@ function blocoPerguntas(e) {
 const semNenhumaIA = e => !((e.ias || {}).lista || []).length && !(e.ia || {}).simulada;
 /* As telas que a resposta diz, cada uma com o Abrir. A do CorrerIA abre aqui mesmo (o abrecaminho.js, igual em todos os apps, abre a tela, a aba e o
    cartão e mostra o lugar); a de outro app, pelo /ir/… dele */
-const tocar = (a, v) => {
+export const tocar = (a, v) => {
   const b = document.createElement('button');
   b.hidden = true; b.dataset.a = a;
   if (v != null) b.dataset.v = v;
@@ -89,7 +111,7 @@ const tocar = (a, v) => {
 };
 const TELAS_ABRE = [['tela-agora', 'Gráficos'], ['tela-rondas', 'Rondas'], ['tela-encomendas', 'Encomendas'], ['tela-alexa', 'Alexa'], ['tela-programar', 'Programar'], ['tela-celular', 'Do celular'], ['tela-relatorio', 'Relatório'],
   ['tela-ano', 'O ano da casa'], ['tela-quadros', 'Quadros'], ['opcoes', 'Configurações'], ['sobre', 'Sobre']];
-const mapaTelas = () => ({
+export const mapaTelas = () => ({
   telas: TELAS_ABRE, abas: ABAS.map(([k, n]) => [k, n]), config: 'opcoes',
   abre: async (tela, aba) => {
     if (aba) { S.aba = aba; guardar('correria-aba', aba); }
@@ -98,7 +120,7 @@ const mapaTelas = () => ({
   raiz: () => document, fora: '#lado, #nav, #toast, .abas-wrap, .barra, .ch-msg', cor: 'var(--accent)',
 });
 window.abreCaminho.mapa = mapaTelas;  // o teste abre cada caminho do manual
-const caminhoDe = t => { try { return t.split('/').map(decodeURIComponent).filter(Boolean).slice(0, 8); } catch { return []; } };  // um endereço quebrado
+export const caminhoDe = t => { try { return t.split('/').map(decodeURIComponent).filter(Boolean).slice(0, 8); } catch { return []; } };  // um endereço quebrado
 function telasDaResposta(m) {
   return (m.telas || []).filter(t => Array.isArray(t.caminho) && (t.href ? /^\/app\/[a-z0-9_]+\/ir\/[^"<>\s]+$/.test(t.href) : window.abreCaminho.sabe(t.caminho, mapaTelas()))).map(t => {
     const cam = t.caminho.map(String), bt = `${ic('chev', 'ic-s')}Abrir`;
@@ -108,14 +130,14 @@ function telasDaResposta(m) {
 }
 function comeco(e) {
   const passos = '<ol class="passos"><li>Abra o app.</li><li>Vá em <b>Mais › Configurações › Integrações</b>.</li><li>Ligue o <b>CorrerIA</b>.</li></ol>';
-  semDobra = true;
+  setSemDobra(true);
   try {
     return `<section class="card comeco" id="comeco">${cab('flag', 'Vamos começar')}${semNenhumaIA(e)
       ? `<p class="lead">Escolha a IA que vai responder aqui.</p><div class="comeco-acts"><button class="btn pri" data-a="ir-ia">${ic('sparkles', 'ic-s')}Escolher a IA</button></div>`
       : `<p class="lead">Ligue um app da família para perguntar e pedir por aqui:</p>${passos}`}</section>`;
-  } finally { semDobra = false; }
+  } finally { setSemDobra(false); }
 }
-function conversa(e) {
+export function conversa(e) {
   const c = S.ch, M = c.msgs;
   let corpo;
   if (M === null) corpo = '<p class="vazio">Abrindo…</p>';
@@ -194,9 +216,9 @@ function conversa(e) {
    a folha do MemorIA) toma a tela e a Conversa fica à direita, sempre à mão, para pedir qualquer coisa aos apps. O painel é a própria CronologIA
    (?painel=1), num quadro que não é redesenhado com a conversa. Sai pelo mesmo botão, pelo Esc, pelo Voltar do celular ou quando a tela fica
    estreita. */
-const LARGA = window.matchMedia ? matchMedia('(min-width: 1100px)') : null;
-const podeCheia = e => !!(e && e.painel && e.cheia && LARGA && LARGA.matches);
-function botaoCheia(e) {
+export const LARGA = window.matchMedia ? matchMedia('(min-width: 1100px)') : null;
+export const podeCheia = e => !!(e && e.painel && e.cheia && LARGA && LARGA.matches);
+export function botaoCheia(e) {
   if (!podeCheia(e)) return '';
   // O nome ao lado do ícone (o botão só aparece com 1100 px ou mais), como o Conversar e o Falar dos outros apps no computador
   if (!S.cheia) return `<button class="bt-icone bt-nome" data-a="cheia" aria-label="Tela cheia" title="Tela cheia">${ic('maximize')}<span>Tela cheia</span></button>`;

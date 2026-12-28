@@ -24,6 +24,7 @@ NAO = re.compile(r"negad|recusad|cancelad|estorn|devolvid|reembols|\bnao (?:foi 
                  r"\baproveite|\bofertas?\b|\bpromoc|\bcupom|\bganhe|\bcompre\b|\bsem juros em\b|\bagendad|\bcodigo\b|\btoken\b|\bconfirme\b")
 SEM_LOJA = r"(?!\d|cr[eé]dito\b|d[eé]bito\b|cart[aã]o\b|seu\b|sua\b|valor\b|dia\b|parcela|at[eé]\b|ou\b|n[oa]\b|em\b|com\b|§)"
 FIM_LOJA = (r"(?=\s*(?:[,;|(]|\.(?:\s|$)|$|\s-\s|§|·)|\s+(?:para o|com o|no seu|no|pelo|foi|aprovad\w*|autorizad\w*|valor|no valor|em \d|final|dia|às|as|via)\b)")
+NAO_E_LOJA = {"", "compra", "cartao", "credito", "debito", "conta", "aprovado", "aprovada", "aprovad"}  # sobra da frase do banco, sem nome de loja
 LOJAS = tuple(re.compile(p, re.I) for p in (
     r"\b(?:em|na loja|no estabelecimento|estabelecimento:?)\s+" + SEM_LOJA + r"(\S.*?)" + FIM_LOJA,
     r"final\s*\d{4}\s*[-–:]\s*" + SEM_LOJA + r"([^\d\s].*?)(?=\s+valor\b|\s*§|\s*[,;]|$)",
@@ -84,7 +85,7 @@ def ler(titulo, texto):
     loja = ""
     for r in LOJAS:
         achou = [nome_loja(x) for x in r.findall(t)]
-        loja = next((x for x in achou if len(x) > 1 and not re.fullmatch(r"(?:compra|cartao|credito|debito|conta|aprovada?|§|\s)+", chato(x))), "")
+        loja = next((x for x in achou if len(x) > 1 and not set(re.split(r"[\s§]+", chato(x))) <= NAO_E_LOJA), "")
         if loja:
             break
     loja = nome_loja(loja.replace("§", " "))

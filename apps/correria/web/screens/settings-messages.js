@@ -1,11 +1,30 @@
 /* Configurações: as conversas, os avisos e quem recebe. */
+import { acao, api, pedir } from "../api/server.js";
+import { CH } from "../components/ai-card.js";
+import { esc, ic } from "../components/icons.js";
+import { FALTOU, deNovo, veio } from "../components/news-badge.js";
+import { bqAttr, campoBusca } from "../components/search.js";
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { cab, rotulo, tituloLinha } from "../core/theme.js";
+import { administra } from "../shared/home-assistant.js";
+import { daCasa } from "../shared/house.js";
+import { PALETA } from "../shared/palette.js";
+import { toast } from "../shared/toast.js";
+import { chegadaOpcoes } from "./arrival.js";
+import { juntarE } from "./boards.js";
+import { guardarRondas } from "./rounds-ask.js";
+import { noCel } from "./settings-apps.js";
+import { paraQuem } from "./settings-mcp.js";
+import { saiuOpcoes } from "./settings.js";
+
 /* ---------- 1.5.0: Configurações › Opções › Tela cheia: em quanto tempo sem uso a Conversa recolhe sozinha */
 /* ---------- Configurações › Opções › Conversas: as conversas paradas há mais de tantos dias saem sozinhas (as da tela e as mensagens do WhatsApp),
    para não ficarem guardadas para sempre */
 /* As prontas e, no fim, o Outro (o lápis), que abre o número embaixo, como no prazo das rondas. Nada muda até o Salvar do lado dele (menos dias
    apagam conversas na hora). O guardado que não é uma das prontas abre com o Outro marcado. O servidor aceita a mesma faixa (APAGAR_MAX e
    RECOLHER_MAX) */
-const TEMPOS = {
+export const TEMPOS = {
   apagar_dias: { a: 'apagar-dias', nome: 'Guardar as conversas por', icone: 'calendar', prontas: [7, 30, 90, 0], inicio: 30, de: 0, max: 3650, un: 'dias', rotulo: 'Dias', uns: ['dia', 'dias'],
     dito: q => (q ? `As conversas sem uso por ${q} saem sozinhas` : 'As conversas ficam guardadas') },
   recolher: { a: 'recolher', nome: 'Recolher a Conversa sozinha', icone: 'hourglass', prontas: [1, 3, 5, 10], inicio: 3, de: 1, max: 120, un: 'min', rotulo: 'Minutos', uns: ['minuto', 'minutos'],
@@ -19,17 +38,17 @@ const TEMPOS = {
     nomes: { 15: '15 min', 30: '30 min', 60: '1 hora', 360: '6 horas', 1440: '1 dia' }, ler: e => (e.emails || {}).minutos, gravar: (n, dito) => acao('emails/mudar', { minutos: n }, dito),
     dito: q => `Confere os e-mails a cada ${q}` },
 };
-const tempoDe = k => { const T = TEMPOS[k], n = T.ler ? T.ler(S.e || {}) : (S.e || {})[k]; return Number.isInteger(n) && n >= T.de && n <= T.max * (T.vezes || 1) ? n : T.inicio; };
+export const tempoDe = k => { const T = TEMPOS[k], n = T.ler ? T.ler(S.e || {}) : (S.e || {})[k]; return Number.isInteger(n) && n >= T.de && n <= T.max * (T.vezes || 1) ? n : T.inicio; };
 // o que se escreve no número fica no S.num: a tela redesenha sozinha a cada poucos segundos, e o campo nascia vazio de novo
-const digitado = (id, guardado) => esc(S.num[id] != null ? S.num[id] : guardado);
-function escolhaTempo(k) {
+export const digitado = (id, guardado) => esc(S.num[id] != null ? S.num[id] : guardado);
+export function escolhaTempo(k) {
   const T = TEMPOS[k], n = tempoDe(k), id = 'tempo-' + k, outro = !!S.outro[k] || !T.prontas.includes(n);
   const chip = (v, txt, on, icone) => `<button role="radio" aria-checked="${on}" class="chip${on ? ' on' : ''}" data-a="${T.a}" data-k="${k}" data-v="${v}">${ic(icone, 'ic-s')}${txt}</button>`;
   return `<div class="chips-tempo" role="radiogroup" aria-label="${T.nome}">${T.prontas.map(v => chip(v, (T.nomes || {})[v] || (v ? `${v} ${T.un}` : 'Sempre'), !outro && n === v, (T.icones || {})[v] || (v ? T.icone : 'check'))).join('')}${chip('outro', 'Outro', outro, 'nova')}</div>
         ${outro ? `<div class="ch-ed-nova ronda-outro"><input id="${id}" class="inp" type="text" inputmode="numeric" data-digitos maxlength="${String(T.max).length}" autocomplete="off" aria-label="${T.rotulo}" placeholder="${T.rotulo}" value="${digitado(id, T.prontas.includes(n) ? '' : Math.round(n / (T.vezes || 1)))}">
           <button class="btn pri" id="${id}-ok" data-a="tempo-salvar" data-k="${k}">${ic('check', 'ic-s')}Salvar</button></div><span class="dica">De 1 a ${T.max} ${T.uns[1]}.</span>` : ''}`;
 }
-function cardConversas() {
+export function cardConversas() {
   // O que a opção faz vai no lead, em cima do campo; embaixo, nada
   return `<section class="card" id="conversas-velhas">${cab('conversas', 'Conversas')}
       <p class="lead">Apaga sozinho as conversas paradas, da tela e do WhatsApp.</p>
@@ -38,14 +57,14 @@ function cardConversas() {
 }
 /* ---------- Mais › Rondas: um cartão por ronda, o aviso de cômodo sem ronda (uma chave, como nos outros apps, com o prazo num quadro embaixo: 15,
    30, 45 ou Outro) e as últimas rondas */
-const RONDA_DIAS = [15, 30, 45];
-function carregarRondas() {
+export const RONDA_DIAS = [15, 30, 45];
+export function carregarRondas() {
   return api.rondas().then(r => { S.rondas = r.rondas || []; S.avisoPessoas = r.aviso || null; guardarRondas(r); veio('rondas'); render(); }).catch(err => { S.rondas = S.rondas || []; FALTOU.rondas = err; if (S.rondas.length) toast(err.message); render(); });
 }
 // O aviso no celular, como nos outros apps: o Horário (de meia em meia hora, sem AM/PM), o Quem recebe (um botão por pessoa da casa; o app olha para
 // a pessoa, nunca para um aparelho) e o Testar no meu celular
-const HORAS = Array.from({ length: 48 }, (_, i) => `${String(i >> 1).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
-function quemRecebe(R, aPessoa = 'ronda-pessoa', aTestar = 'ronda-testar', ninguem = '') {
+export const HORAS = Array.from({ length: 48 }, (_, i) => `${String(i >> 1).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
+export function quemRecebe(R, aPessoa = 'ronda-pessoa', aTestar = 'ronda-testar', ninguem = '') {
   const P = S.avisoPessoas, para = new Set(R.para || []);
   const eu = P && P.pessoas ? P.pessoas.find(p => p.eu) : null;
   const porque = !P || !P.pessoas ? (P && P.erro) || '' : !eu ? 'Sua conta não está ligada a uma pessoa no Home Assistant (Configurações › Pessoas).' : !eu.celular ? daCasa().semCelular : '';
@@ -65,10 +84,10 @@ function quemRecebe(R, aPessoa = 'ronda-pessoa', aTestar = 'ronda-testar', ningu
   return h + `</div><button class="btn out op-testar" data-a="${aTestar}"${eu && eu.celular ? '' : ' disabled'}>${ic('send', 'ic-s')}Testar no meu celular</button>${porque ? `<p class="dica op-porque">${esc(porque)}</p>` : ''}`;  // O porquê na tela (no celular o title não aparece)
 }
 // O cartão em Configurações › Integrações, depois do IA: o que a casa pediu para a IA lembrar, em toda conversa e em todos os apps
-function carregarLembrancas() {
+export function carregarLembrancas() {
   return pedir('lembrancas').then(r => { S.lembrancas = r.lembrancas || []; veio('memoria'); render(); }).catch(err => { S.lembrancas = S.lembrancas || []; FALTOU.memoria = err; render(); });
 }
-function cardMemoria() {
+export function cardMemoria() {
   if (!S.lembrancas && !S.lembPedidas) { S.lembPedidas = true; carregarLembrancas(); }
   const L = S.lembrancas;
   // O campo no alto da lista filtra as frases
@@ -84,12 +103,12 @@ function cardMemoria() {
 /* ---------- 1.30.0: criar e mudar rondas (Mais › Rondas › Editar ou Nova ronda). No modo simples: o nome, se é por cômodo,
    quais etapas prontas entram, a ordem e a pergunta de cada uma. O modo avançado (uma chave na tela Rondas) deixa escrever o
    que a IA lê em cada etapa e criar etapas livres, com qualquer leitura dos apps ligados. */
-function carregarEditor() {
+export function carregarEditor() {
   return pedir('rondas/editor').then(r => { S.editor = r; render(); }).catch(err => { toast(err.message); render(); });
 }
 /* O Despertador de amanhã: o Horário, quanto antes do compromisso, quem recebe e quem tem um celular que não conta o despertador */
 const DESP_ANTES = [[30, '30 minutos'], [60, '1 hora'], [90, '1 hora e meia']];
-function carregarDesp() {
+export function carregarDesp() {
   return pedir('despertador').then(r => { S.desp = r; veio('desp'); render(); }).catch(err => { FALTOU.desp = err; render(); });
 }
 function despOpcoes(D) {
@@ -105,7 +124,7 @@ function despOpcoes(D) {
       ${quemRecebe({ para: D.para }, 'desp-pessoa', 'desp-testar', 'Escolha quem recebe.')}
       ${FALTOU.desp ? deNovo('desp') : sem.length ? `<p class="dica">${esc(juntarE(sem))}: o app não vê o despertador. ${daCasa().ha ? 'No Android, ligue o sensor do próximo alarme no app do Home Assistant. No iPhone, o aviso é só da bateria fraca.' : noCel('Despertador')}</p>` : ''}`;
 }
-function cardAvisos(e) {
+export function cardAvisos(e) {
   const A = e.avisos || {}, Q = A.saiu || {}, D = A.desp || {}, G = A.chegada || {}, ias = ['claude', 'gemini', 'chatgpt'].filter(p => ((e.central || {})[p] || {}).chave).map(p => CH[p].nome);
   if ((ias.length || A.urgente || Q.on || D.on || G.on) && S.rondas == null && !S.rondasPedidas) { S.rondasPedidas = true; carregarRondas(); }  // com as pessoas do Quem recebe
   const admins = (S.avisoPessoas || {}).urgente;  // Quem administra e tem celular; sem a resposta do Home Assistant, nada
@@ -126,7 +145,7 @@ function cardAvisos(e) {
       ${ias.length && A.modelo ? `<div class="sub-op"><div class="sub-box" id="modelo-aviso">${quemRecebe(A, 'modelo-pessoa', 'modelo-testar')}</div></div>` : ''}
     </section>`;
 }
-function cardRondas(e) {
+export function cardRondas(e) {
   if (!e.apps.length) return '';
   if (S.rondas == null && !S.rondasPedidas) { S.rondasPedidas = true; carregarRondas(); }
   if (!S.editor && !S.editorPedido) { S.editorPedido = true; carregarEditor(); }
@@ -151,7 +170,7 @@ function cardRondas(e) {
 }
 /* Configurações › Opções › IAs conectadas, com o conector MCP e a Casa ligados: o Aprovar no celular, desligado de início. Ligado, Quem aprova (sem
    ninguém marcado, quem conectou a IA que pede) e o Testar no meu celular */
-function cardAprovar(e) {
+export function cardAprovar(e) {
   if (!(e.mcp && e.mcp.ligado && e.casa && e.casa.ligado)) return '';
   if (S.rondas == null && !S.rondasPedidas) { S.rondasPedidas = true; carregarRondas(); }  // traz também as pessoas da casa
   const A = e.aprovar || {};
@@ -178,4 +197,4 @@ function quemAprova(e) {
   }
   return h + `</div><button class="btn out op-testar" data-a="aprovar-testar"${eu && eu.celular ? '' : ' disabled'}>${ic('send', 'ic-s')}Testar no meu celular</button>${porque ? `<p class="dica op-porque">${esc(porque)}</p>` : ''}`;
 }
-const dataCurta = iso => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(String(iso || '')); return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : ''; };
+export const dataCurta = iso => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(String(iso || '')); return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : ''; };

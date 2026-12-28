@@ -3,7 +3,7 @@ name: CronologIA
 version: "1.264.0"
 image: ghcr.io/correria-code/cronologia
 slug: cronologia
-description: A agenda da casa num visual bonito, com modelos de remédio (com aviso no celular), contas, rotina e manutenção da casa, e eventos criados por mensagem ou foto.
+description: A agenda num visual bonito, com modelos de remédio (com aviso no celular), contas, rotinas e manutenção, e eventos criados por mensagem ou foto.
 url: "https://github.com/CorrerIA-Code/CorrerIA/tree/main/apps/cronologia"
 arch:
   - aarch64

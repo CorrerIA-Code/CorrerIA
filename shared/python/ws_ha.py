@@ -26,7 +26,9 @@ class ConexaoWS:
         self.buf = bytearray()
         try:
             if seguro:
-                self.s = ssl.create_default_context().wrap_socket(self.s, server_hostname=u.hostname)
+                contexto = ssl.create_default_context()
+                contexto.minimum_version = ssl.TLSVersion.TLSv1_2
+                self.s = contexto.wrap_socket(self.s, server_hostname=u.hostname)
             chave = base64.b64encode(os.urandom(16)).decode()
             caminho = (u.path or "/") + (f"?{u.query}" if u.query else "")
             self.s.sendall((f"GET {caminho} HTTP/1.1\r\nHost: {u.hostname}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"

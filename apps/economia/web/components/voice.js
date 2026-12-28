@@ -1,8 +1,20 @@
 /* Gravar a voz e o Falar. */
+import { $, arr, esc } from "../core/boot.js";
+import { estado } from "../core/state.js";
+import { pintaEnvio } from "../screens/chat.js";
+import { iaOn } from "../screens/settings-options.js";
+import { CHAT } from "../screens/speak.js";
+import { daCasa } from "../shared/house.js";
+
 // ===== Falar: o add-on manda o áudio para o assistente de voz preferido; o texto passa pela mesma leitura por IA de uma mensagem colada.
-var VOZ_ST = null, GRAV = null, gravT = null, gravNivel = 0, vozRec = 'off';
-function vozPronta(){ return iaOn() && !!(VOZ_ST && VOZ_ST.pronta); }
-function pintaVoz(){
+export var VOZ_ST = null, GRAV = null, gravT = null, gravNivel = 0, vozRec = 'off';
+export function setGravT(v) { return (gravT = v); }
+export function setGRAV(v) { return (GRAV = v); }
+export function setGravNivel(v) { return (gravNivel = v); }
+export function setVOZ_ST(v) { return (VOZ_ST = v); }
+export function setVozRec(v) { return (vozRec = v); }
+export function vozPronta(){ return iaOn() && !!(VOZ_ST && VOZ_ST.pronta); }
+export function pintaVoz(){
   var ok = vozPronta();
   [].forEach.call(document.querySelectorAll('.so-voz'), function(el){ el.hidden = !ok; });
   if (CHAT) pintaEnvio();  // na Conversa, o microfone divide o botão com o Enviar

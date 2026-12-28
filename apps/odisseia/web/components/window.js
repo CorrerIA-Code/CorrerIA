@@ -1,8 +1,23 @@
 /* As janelas: abrir, desenhar, fechar e perguntar se salva. */
+import { mudouFolha } from "../core/navigation.js";
+import { S, lerJSON } from "../core/state.js";
+import { folhaAdicionar, folhaColar, folhaFalar } from "../screens/add-title.js";
+import { folhaBib, folhaCategoria, folhaLote, folhaMao } from "../screens/categories.js";
+import { folhaOrdem } from "../screens/charts.js";
+import { folhaConversa, iaOn } from "../screens/chat.js";
+import { folhaCatTitulo, folhaJuntos, folhaSorteio } from "../screens/draw-title.js";
+import { olharNov } from "../screens/research.js";
+import { folhaStream } from "../screens/search.js";
+import { folhaAssistidos, folhaZips } from "../screens/settings-data.js";
+import { folhaColecao, folhaSitTitulo, folhaTitulo } from "../screens/title-sheet.js";
+import { focoDe, voltarFoco } from "../shared/keep-focus.js";
+import { valorCampo, vazioDe } from "./fields.js";
+import { $, esc, ic } from "./icons.js";
+
 // O campo pintado de novo volta com a mesma seleção (o começo, o fim e o lado), não só com o cursor no começo dela: com o texto marcado para ser
 // trocado, a lista que chega no meio (o «Em alta» do Adicionar) fazia o que se digitava entrar antes do texto («viagemvi») em vez de trocar
-function selecaoDe(a) { try { return a && a.selectionStart != null ? [a.selectionStart, a.selectionEnd, a.selectionDirection || 'none'] : null; } catch { return null; } }
-function voltarSelecao(x, s) { try { if (s) x.setSelectionRange(s[0], s[1], s[2]); } catch { /* sem seleção */ } }
+export function selecaoDe(a) { try { return a && a.selectionStart != null ? [a.selectionStart, a.selectionEnd, a.selectionDirection || 'none'] : null; } catch { return null; } }
+export function voltarSelecao(x, s) { try { if (s) x.setSelectionRange(s[0], s[1], s[2]); } catch { /* sem seleção */ } }
 
 /**
  * As janelas com campos (o Adicionar, a ficha do título, a categoria, o Alterar); a Conversa, os Backups, as Versões e a coleção ficam com os 600
@@ -11,7 +26,7 @@ function voltarSelecao(x, s) { try { if (s) x.setSelectionRange(s[0], s[1], s[2]
 const FOLHAS_LARGAS = ['adicionar', 'titulo', 'sit-titulo', 'mao', 'cat-titulo', 'categoria', 'lote'];
 const NOME_CAMPO = '#cat-nome, #mao-nome';
 
-function pintarJanela() {
+export function pintarJanela() {
   const el = $('#janela');
   const f = S.folha;
   const doTit = f && ['titulo', 'cat-titulo', 'sit-titulo'].includes(f.tipo), t = doTit ? S.e.titulos.find(x => x.id === f.id) : null;

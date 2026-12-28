@@ -1,6 +1,15 @@
 /* Os pedidos ao servidor. */
-const pedir = (rota, op = { cache: 'no-store' }) => fetch('api/' + rota, op).catch(() => { throw caiu(SEM_REDE); }).then(ok);
-const api = {
+import { $, esc, ic } from "../components/icons.js";
+import { FALTOU, deNovo, lerNovas, pintarNovas, religar, semDescer, veio } from "../components/news-badge.js";
+import { linhaGoogle } from "../components/quota.js";
+import { render } from "../core/render.js";
+import { S, SEM_REDE, caiu, ok } from "../core/state.js";
+import { itensGov } from "../screens/gov-emails.js";
+import { avisoDados, pendentes } from "../screens/settings.js";
+import { toast } from "../shared/toast.js";
+
+export const pedir = (rota, op = { cache: 'no-store' }) => fetch('api/' + rota, op).catch(() => { throw caiu(SEM_REDE); }).then(ok);
+export const api = {
   get: () => pedir('estado'),
   post: (rota, corpo) => pedir(rota, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo || {}) }),
   conversa: () => pedir('conversa'),
@@ -16,8 +25,8 @@ const assinatura = e => (S.tela ? JSON.stringify(e) : JSON.stringify([(e.mcp || 
    voltava atrás até a leitura seguinte. Essa não vale, e a tela lê de novo */
 let mudouEm = 0;
 // Os e-mails do governo que chegaram só vêm na leitura e nos botões deles: na resposta de uma chave, valem os de antes
-const mudou = e => { if (e.emails && !e.emails.itens) e.emails.itens = itensGov(S.e); S.e = e; mudouEm = Date.now(); };
-async function carregar() {
+export const mudou = e => { if (e.emails && !e.emails.itens) e.emails.itens = itensGov(S.e); S.e = e; mudouEm = Date.now(); };
+export async function carregar() {
   const saiu = Date.now(), c = S.ch;
   try {
     const { nao_lidas: novas = {}, ...e } = await api.get();
@@ -38,7 +47,7 @@ async function carregar() {
     $('#app').innerHTML = `<div class="boot">${deNovo('abertura', err.caiu ? '' : 'Não consegui abrir o CorrerIA. ')}</div>`;
   }
 }
-async function acao(rota, corpo, msg) {
+export async function acao(rota, corpo, msg) {
   try {
     const r = await api.post(rota, corpo);
     if (r && r.versao) mudou(r);
@@ -55,7 +64,7 @@ async function acao(rota, corpo, msg) {
 // quem recebe e as listas de botões: o mesmo toque põe e tira. Dois toques seguidos: o segundo espera o primeiro voltar, para contar
 // com ele (saía da lista de antes, e um dos dois se perdia)
 let VEZ = Promise.resolve();
-const poeTira = (v, ler, grava) => (VEZ = VEZ.then(() => {
+export const poeTira = (v, ler, grava) => (VEZ = VEZ.then(() => {
   const l = new Set(ler());
   if (l.has(v)) l.delete(v); else l.add(v);
   return grava([...l]);
@@ -65,6 +74,6 @@ const poeTira = (v, ler, grava) => (VEZ = VEZ.then(() => {
 /* Arrastar e soltar pela alça, como os itens de uma lista do ResolvIA (o _dragStart). A alça (alca) é o .grip com o data-arrasta do grupo; a linha é
    o pai mais perto com o data-ordem (o índice dela na lista que se grava); as linhas do mesmo grupo e do mesmo pai abrem espaço e o soltar chama o
    soltou(grupo, de, para). Pelo ponteiro: o dedo e o mouse. */
-function alca(grupo, nome) {
+export function alca(grupo, nome) {
   return `<button type="button" class="bt-icone grip" data-arrasta="${grupo}" tabindex="-1" aria-label="Arrastar ${esc(nome)}" title="Arrastar para mudar a ordem">${ic('grip-vertical')}</button>`;
 }

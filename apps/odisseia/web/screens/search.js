@@ -1,4 +1,15 @@
 /* A tela Buscar e os Concluídos. */
+import { guarda } from "../components/fields.js";
+import { IDADES, ateIdade, cab, card, opsIdade, temIdade, topo } from "../components/header.js";
+import { esc, filtrosAbertos, ic } from "../components/icons.js";
+import { DOBRAR_GRUPOS, altoLinhas, barraAbas, listaSel } from "../components/list-blocks.js";
+import { COLAR, acompanhandoJogo, catDe, linhaTit, ordenarPor } from "../components/title-row.js";
+import { IC_TIPO, NOMES, S, ehTV, nomeSit, ref } from "../core/state.js";
+import { estiloCor } from "../core/theme.js";
+import { corCron, fechadas, ligados, nomeTem, procurarPor, semAcento } from "../helpers/format.js";
+import { temOnde } from "./draw-title.js";
+import { cardNaoAbriu, quieto } from "./home.js";
+
 /* ---------- Buscar */
 // A Situação dos Filtros separa também o que está em andamento e o Acompanhando, como os cartões do Agora
 const sitDe = t => t.situacao === 'visto' ? 'visto' : acompanhandoJogo(t) ? 'acompanhando' : quieto(t) ? 'quero' : 'andamento';
@@ -10,12 +21,12 @@ function opsSit() {
 }
 /* Os Streamings da casa, nas Opções: o que a pessoa marcou ou desmarcou manda; no resto, vale o que o GerencIA diz. Com algum marcado, O que ver
    hoje sorteia só o que está neles, e o Filtros das Mídias ganha o Dá para ver agora */
-const streamOn = n => { const a = S.e.ajustes, v = (a.servicos || {})[n]; return typeof v === 'boolean' ? v : (a.servicos_gerencia || []).includes(n); };
-const temStream = () => ligados().some(ehTV) && (S.e.streamings || []).some(streamOn);
-const nosDaCasa = t => ehTV(t.tipo) ? [...new Set(temOnde(t))].filter(streamOn) : [];
+export const streamOn = n => { const a = S.e.ajustes, v = (a.servicos || {})[n]; return typeof v === 'boolean' ? v : (a.servicos_gerencia || []).includes(n); };
+export const temStream = () => ligados().some(ehTV) && (S.e.streamings || []).some(streamOn);
+export const nosDaCasa = t => ehTV(t.tipo) ? [...new Set(temOnde(t))].filter(streamOn) : [];
 // o livro e o jogo não têm streaming: num filtro só deles, o Dá para ver agora não aparece nem vale
 const soTV = () => !ligados().includes(S.busca.tipo) || ehTV(S.busca.tipo), cabeAgora = () => temStream() && soTV();
-const soAgora = () => S.busca.agora === '1' && cabeAgora();
+export const soAgora = () => S.busca.agora === '1' && cabeAgora();
 // O Até da Idade: o título sem a idade fica de fora (e o jogo e o livro, que não têm); num filtro só deles, some
 const ateAgora = () => temIdade() && soTV() && IDADES.includes(S.busca.ate) ? S.busca.ate : '';
 function filtrados() {
@@ -26,24 +37,24 @@ function filtrados() {
 }
 // a categoria só vale com um tipo escolhido (ou um tipo só ligado)
 // 0.17.0: com as Categorias únicas, uma lista só vale para todos os tipos
-const unicas = () => !!S.e.ajustes.cat_unicas;
-function catDaBusca() {
+export const unicas = () => !!S.e.ajustes.cat_unicas;
+export function catDaBusca() {
   const l = ligados();
   return unicas() || l.length === 1 || l.includes(S.busca.tipo) ? S.busca.categoria : '';
 }
 // A busca, o Filtros que fecha e abre (o aparelho lembra) e as caixas de seleção lado a lado, como no InventarIA e no ResolvIA 0.12.0 (PADROES.md):
 // o Filtros fechado diz o que está escolhido em cada caixa (fora o «todos» do começo)
-function filtrosResumo(grupos) {
+export function filtrosResumo(grupos) {
   const v = grupos.map(g => g.ativo).filter(Boolean);
   const t = v.length ? v.join(', ') : (grupos[0] ? grupos[0].todos : '');
   return t ? `<span class="filtros-val"> · ${esc(t)}</span>` : '';
 }
 // embaixo: o que o grupo abre depois dos botões (o De e o Até do Período). O id de cada botão é o que devolve o foco a ele quando a tela se
 // redesenha. O Período fica em quatro e três também no computador (o data-sc-grade do semcorte.js): os sete numa linha só quebravam o nome de dois
-function filtroGrupo(k, ic_, rot, opcoes, atual, embaixo = '') {
+export function filtroGrupo(k, ic_, rot, opcoes, atual, embaixo = '') {
   return `<div class="fg"><span class="fg-l">${ic(ic_, 'ic-s')}${esc(rot)}</span><div class="fg-ops" role="group" aria-label="${esc(rot)}"${k === 'g-periodo' ? ' data-sc-grade' : ''}>${opcoes.map(([v, n, extra, cor]) => `<button type="button" id="fs-${esc(k)}-${esc(v)}" class="f-chip${cor ? ' cor' : ''}${v === atual ? ' on' : ''}"${cor ? ` style="${estiloCor(cor)}"` : ''} data-a="filtro-set" data-k="${esc(k)}" data-v="${esc(v)}" aria-pressed="${v === atual}">${cor ? '<span class="dot"></span>' : extra || ''}${esc(n)}</button>`).join('')}</div>${embaixo}</div>`;
 }
-const opsTipo = () => [['', 'Todos', ic('layers', 'ic-s')]].concat(ligados().map(k => [k, NOMES[k], ic(IC_TIPO[k], 'ic-s')]));
+export const opsTipo = () => [['', 'Todos', ic('layers', 'ic-s')]].concat(ligados().map(k => [k, NOMES[k], ic(IC_TIPO[k], 'ic-s')]));
 /* Qual streaming vale este mês: em Mídias, quantos dos filmes e das séries por ver estão em cada streaming: os da casa, também o que não tem nada da
    lista, e os outros que têm algum. Começa fechado; o toque numa linha mostra os títulos */
 const porVer = () => S.e.titulos.filter(t => ehTV(t.tipo) && t.situacao === 'quero' && ref(t));
@@ -59,11 +70,11 @@ function cardStreams() {
   const linha = x => `<${x.q ? 'button type="button"' : 'div'} class="linha"${x.q ? ` data-a="stream-ver" data-v="${esc(x.n)}"` : ''}><span class="rot-ic">${ic('tv')}</span><span class="linha-t"><b>${esc(x.n)}</b><small>${x.q ? `${x.q} de ${total} por ver` : 'Nada da sua lista'}${x.casa ? ' · a casa assina' : ''}</small></span>${x.q ? ic('chev', 'ic-s chev') : ''}</${x.q ? 'button' : 'div'}>`;
   return `<section class="card streams${aberto ? '' : ' fechada'}" id="streams">${cab('tv', 'Qual streaming vale este mês', STREAMS_ABERTO).replace(/aria-expanded="[a-z]+"/, `aria-expanded="${aberto}"`)}<div class="streams-l">${contaStreams().map(linha).join('')}</div></section>`;
 }
-function folhaStream(f) {
+export function folhaStream(f) {
   const ts = porVer().filter(t => ((t.onde || {}).assinatura || []).includes(f.nome)).sort((x, y) => COLAR.compare(x.nome, y.nome));
   return { titulo: f.nome, icone: 'tv', corpo: `<p class="lead">${ts.length ? `${ts.length} de ${porVer().length} por ver.` : 'Nada da sua lista.'}</p><ul class="titulos">${ts.map(t => linhaTit(t)).join('')}</ul>` };
 }
-function telaBuscar() {
+export function telaBuscar() {
   const b = S.busca, e = S.e, tipos = ligados(), aberto = filtrosAbertos('odisseia-filtros');
   const tipoUm = unicas() ? tipos[0] : tipos.length === 1 ? tipos[0] : tipos.includes(b.tipo) ? b.tipo : '';
   const cats = tipoUm ? e.categorias[tipoUm] || [] : [];
@@ -116,8 +127,8 @@ function telaBuscar() {
 /* ---------- Vistos: o que está salvo como visto (jogado), numa aba para cada tipo, com o filtro da categoria; o mais recente primeiro */
 const UNIDADE = { serie: ['série', 'séries'], filme: ['filme', 'filmes'], jogo: ['jogo', 'jogos'], livro: ['livro', 'livros'] };
 // A mesma ordem dos tipos em toda tela: Filmes, Séries, Jogos e Livros
-const VISTOS = [['filme', 'Filmes', 'film', 'Filmes vistos', 'Nenhum filme visto'], ['serie', 'Séries', 'tv', 'Séries vistas', 'Nenhuma série vista'], ['jogo', 'Jogos', 'gamepad', 'Jogos jogados', 'Nenhum jogo jogado'], ['livro', 'Livros', 'book-open', 'Livros lidos', 'Nenhum livro lido']];
-function telaVistos() {
+export const VISTOS = [['filme', 'Filmes', 'film', 'Filmes vistos', 'Nenhum filme visto'], ['serie', 'Séries', 'tv', 'Séries vistas', 'Nenhuma série vista'], ['jogo', 'Jogos', 'gamepad', 'Jogos jogados', 'Nenhum jogo jogado'], ['livro', 'Livros', 'book-open', 'Livros lidos', 'Nenhum livro lido']];
+export function telaVistos() {
   if (S.e.nao_abriu) return topo('Concluídos') + cardNaoAbriu();
   const abas = VISTOS.filter(([k]) => ligados().includes(k));
   const [aba, nomeAba, icone, titulo, vazio] = abas.find(([k]) => k === S.hist) || abas[0];

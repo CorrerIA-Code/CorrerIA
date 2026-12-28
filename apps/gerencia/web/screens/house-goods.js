@@ -1,11 +1,28 @@
 /* Os bens da casa, do InventarIA, e os outros apps. */
+import { jsonOk, pedir, quandoVoltar } from "../api/server.js";
+import { ic } from "../components/date-field.js";
+import { semAcento } from "../components/photos.js";
+import { iaOn, linhaChave, maisCab, maisLead, maisTela } from "../components/search.js";
+import { FOLHA, pintarFolha } from "../components/sheet.js";
+import { DEMO } from "../core/constants.js";
+import { render } from "../core/render.js";
+import { api } from "../core/save.js";
+import { S, normalizar } from "../core/state.js";
+import { addYm, contas, ymHoje } from "../helpers/cash-math.js";
+import { brl, esc, fData, hoje, iso, pData, pct, plural } from "../helpers/format.js";
+import { carregarEmails, pendentesOn } from "./bill-emails.js";
+import { um1 } from "./charts.js";
+import { round2 } from "./entry-form-parts.js";
+import { bensEm } from "./investments-charts.js";
+import { dominioUrl, paginasDosBancos } from "./opportunities.js";
+
 /* ------------------------------------------------------------------ outros apps */
 /* --------- bens da casa, do InventarIA: somam no patrimônio e perdem valor por categoria */
-const bensOn = () => S.d.ajustes.bens !== false && !!(S.bens && S.bens.ok && S.bens.n);
+export const bensOn = () => S.d.ajustes.bens !== false && !!(S.bens && S.bens.ok && S.bens.n);
 // Com o InventarIA instalado e sem resposta, nem uma leitura de antes, o patrimônio diz que os bens ficaram de fora (a frase do frase_aviso do
 // bens.py, a das ferramentas)
 const SEM_BENS = 'Sem os bens da casa: o InventarIA não respondeu.';
-const avisoSemBens = () => S.d.ajustes.bens !== false && S.bens && S.bens.fora ? `<div class="status manual">${SEM_BENS}</div>` : '';
+export const avisoSemBens = () => S.d.ajustes.bens !== false && S.bens && S.bens.fora ? `<div class="status manual">${SEM_BENS}</div>` : '';
 // até ele responder, a tela à vista pergunta de novo a cada minuto; escondida ou com uma janela aberta, espera
 let BENS_T = null;
 const faltamBens = () => !!(S.bens && (S.bens.fora || S.bens.aviso));
@@ -13,7 +30,7 @@ function bensDeNovo() {
   clearTimeout(BENS_T);
   if (faltamBens()) BENS_T = setTimeout(() => document.hidden || FOLHA ? bensDeNovo() : carregarBens(), 60000);
 }
-function carregarBens(forcar) {
+export function carregarBens(forcar) {
   if (S.d.ajustes.bens === false) { S.bens = null; return; }
   const antes = S.bens;
   if (forcar) { S.bens = null; render(); if (FOLHA) pintarFolha(); }
@@ -31,7 +48,7 @@ function carregarBens(forcar) {
 }
 // Sem resposta, valem os bens da última leitura, com o dia dela
 const avisoBens = b => b.aviso ? `<div class="status manual">${esc(b.aviso)} Valores de ${fData(pData(b.lido_em))}.</div>` : '';
-function cardBens(a) {
+export function cardBens(a) {
   const b = S.bens, on = a.bens !== false;
   let h = `<section class="card" id="bens">${maisCab('sofa', 'Bens no InventarIA')}
     ${maisLead('Os valores dos itens do InventarIA, somados no patrimônio.')}
@@ -45,7 +62,7 @@ function cardBens(a) {
     ${avisoBens(b)}<button class="btn out" data-a="bens-atualizar">${ic('refresh')}Atualizar do InventarIA</button></section>`;
   return h;
 }
-function montarBens() {
+export function montarBens() {
   const b = S.bens;
   if (!b || !b.ok) return { titulo: 'Bens da casa', corpo: `<div class="status manual">${esc((b && b.motivo) || 'Procurando o InventarIA…')}</div>` };
   const linha = (n, sub, v) => `<div class="bens-l"><span><b>${esc(n)}</b><small>${sub}</small></span><b>${brl(v, 0)}</b></div>`;
@@ -63,7 +80,7 @@ function montarBens() {
 }
 // prévia: bens inventados (nenhum dado real)
 // a prévia: taxas inventadas do Tesouro Direto e, para cada banco com página de ofertas, três ofertas do Banco Sol (inventado)
-function oportDemo() {
+export function oportDemo() {
   const t = (nome, indexador, taxa, vencimento) => ({ id: 'td:' + semAcento(nome).replace(/[^a-z0-9]+/g, '-'), nome, origem: 'tesouro', fonte: 'Tesouro Direto', produto: 'tesouro',
     indexador, taxa, isento: false, vencimento, liquidez: 'diaria', minimo: 0 });
   const titulos = [t('Tesouro Selic 2031', 'selic_mais', 0.09, '2031-03-01'), t('Tesouro Reserva 2036', 'selic_mais', 0, '2036-01-01'),
@@ -80,12 +97,12 @@ function oportDemo() {
   return { titulos, ofertas: iaOn() ? ofertas : [], paginas: iaOn() ? paginas : [], tesouro: { dia: iso(hoje()), em: new Date().toISOString(), erro: null, fonte: 'investir' }, conferindo: false, atualizado: new Date().toISOString() };
 }
 // Na prévia, o uso do limite dos cartões dos últimos meses (inventado)
-function usoCartoesDemo() {
+export function usoCartoesDemo() {
   const meses = {}, cs = contas().filter(c => c.cartao && +c.limite > 0);
   [31.5, 38.2, 44.9, 52.4, 61.8].forEach((p, i) => { const m = addYm(ymHoje(), i - 5); meses[m] = {}; cs.forEach((c, k) => { meses[m][c.id] = um1(p * (1 - k * 0.3)); }); });
   return { meses };
 }
-function bensDemo() {
+export function bensDemo() {
   const cats = [['eletronicos', 'Eletrônicos', 20, 14200, 6], ['moveis', 'Móveis', 10, 18600, 9], ['cozinha', 'Cozinha e bar', 10, 5400, 12], ['decoracao', 'Decoração e arte', 5, 3900, 7]];
   const tx = S.d.ajustes.bens_taxas || {};
   const categorias = cats.map(([id, nome, t, v, n]) => { const taxa = tx[id] != null ? +tx[id] : t; return { id, nome, taxa, registrado: v, hoje: round2(v * Math.pow(1 - taxa / 100, 1.4)), n }; });
@@ -101,7 +118,7 @@ function quandoUsou(u, verbo = 'usou') {
 }
 // O CorrerIA junta os apps da casa no WhatsApp, no Claude e no Gemini: eles leem e gravam pelas ferramentas (sem a IA
 // daqui); as fotos e os PDFs mandados pelo WhatsApp vêm para a leitura por IA daqui (com a IA ligada)
-function cardCorreria(a) {
+export function cardCorreria(a) {
   const lig = a.correria === true;
   // o último uso: uma ferramenta (Claude usou…) ou uma pergunta com foto ou PDF (CorrerIA perguntou…)
   const ult = [S.correriaUso, S.correriaUltimo].filter(u => u && u.em).sort((x, y) => (y.em > x.em ? 1 : -1))[0];
@@ -111,7 +128,7 @@ function cardCorreria(a) {
     ${lig ? `<div class="status${quando ? '' : ' manual'}">${quando || 'Nenhum pedido. Faça um pedido na Conversa do CorrerIA.'}</div>` : ''}
     ${lig && !iaOn() ? '<div class="status manual">Fotos e PDFs pelo WhatsApp precisam da IA ligada.</div>' : ''}</section>`;
 }
-function cardOutrosApps(a) {
+export function cardOutrosApps(a) {
   const lig = a.integracao !== false, quando = quandoUsou(S.integracaoUltimo);
   return `<section class="card" id="outros-apps">${maisCab('calendar', 'Integrações com outros apps')}
     ${maisLead('O CronologIA mostra as contas a pagar e as faturas na agenda e dá baixa com o Paguei. O InventarIA mostra o valor de hoje dos bens e lança aqui o que você vendeu. O OdisseIA vê só os nomes das assinaturas, para marcar os streamings da casa.')}

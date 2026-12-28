@@ -1,7 +1,34 @@
 /* As Configurações: as abas e os cartões. */
+import { api, pedir } from "../api/server.js";
+import { cardChave, cardFalar, cardIA } from "../components/ai-card.js";
+import { cardUso } from "../components/ai-usage.js";
+import { abasDe, esc, guardada, ic } from "../components/icons.js";
+import { FALTOU, deNovo, veio } from "../components/news-badge.js";
+import { cardCentral } from "../components/quota.js";
+import { buscaTxt, campoBusca } from "../components/search.js";
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { cab, corAtual, dobrarTudoB, rotulo, tituloLinha } from "../core/theme.js";
+import { administra } from "../shared/home-assistant.js";
+import { daCasa, noSite } from "../shared/house.js";
+import { PALETA } from "../shared/palette.js";
+import { cardAlexa } from "./alexa.js";
+import { cardProcurar, cardQuadro, juntarE } from "./boards.js";
+import { cardMcps } from "./external-mcps.js";
+import { cardGoogle, cardOutlook } from "./google-outlook.js";
+import { cardSensores, topoTela } from "./more.js";
+import { cardProgramar } from "./program.js";
+import { cardResumo, semAcento } from "./rounds.js";
+import { cardApps, cardPessoas, cardWebhook, cardWhatsApp, noCel } from "./settings-apps.js";
+import { cardDados } from "./settings-data.js";
+import { cardCaixas, cardCasa, cardCelular, cardVoz } from "./settings-house.js";
+import { cardMcp, cardMensagens } from "./settings-mcp.js";
+import { cardAprovar, cardAvisos, cardConversas, cardMemoria, cardRondas, dataCurta, quemRecebe } from "./settings-messages.js";
+import { cardNotebook, cardTelaCheia, cardYouTube } from "./settings-screen.js";
+
 // um pedido de uma IA para conectar esperando: aparece no alto da conversa e das Opções (quem abriu o app só para aprovar). Numa conversa com
 // mensagens, embaixo da última, onde a tela abre (no alto, ficava fora da vista)
-function pendentes(e) {
+export function pendentes(e) {
   const n = ((e.mcp || {}).pedidos || []).length;
   if (!n || (S.tela === 'opcoes' && S.aba === 'mcp')) return '';
   return `<button class="aviso-topo" data-a="ir-mcp">${ic('plug', 'ic-s')}<span>${n === 1 ? esc(e.mcp.pedidos[0].nome) + ' quer se conectar' : n + ' pedidos para conectar'}</span>${ic('chev', 'ic-s')}</button>`;
@@ -9,8 +36,8 @@ function pendentes(e) {
 /* O arquivo dos dados estragou. O app voltou sozinho à última versão boa (o aviso fica até alguém da casa tocar em Entendi) ou, sem nenhuma, não
    grava nada por cima até restaurar, importar ou começar do zero. O cartão fica no alto de onde o app começa (a Conversa ou, sem a IA, os Gráficos);
    numa conversa com mensagens, embaixo da última, que é onde a tela abre. */
-const naoAbriu = () => `Não consegui abrir os dados guardados. Nada foi apagado. ${administra() ? 'Restaure um backup ou importe um arquivo.' : 'Quem administra pode restaurar uma versão.'}`;
-function avisoDados(e) {
+export const naoAbriu = () => `Não consegui abrir os dados guardados. Nada foi apagado. ${administra() ? 'Restaure um backup ou importe um arquivo.' : 'Quem administra pode restaurar uma versão.'}`;
+export function avisoDados(e) {
   const d = e.dados || {};
   if (!d.nao_abriu && !d.voltou) return '';
   const dono = administra(), ver = (v, icone, nome) => `<button class="btn out" data-a="janela" data-v="${v}">${ic(icone, 'ic-s')}${nome}</button>`;
@@ -19,7 +46,7 @@ function avisoDados(e) {
       ${d.nao_abriu ? (dono ? `<div class="dados-acoes">${ver('backups', 'archive-restore', 'Ver backups')}</div>` : '')
       : `<div class="dados-acoes${dono ? ' dois' : ''}"><button class="btn out" data-a="dados-entendi">${ic('check', 'ic-s')}Entendi</button>${dono ? ver('versoes', 'archive-restore', 'Ver versões') : ''}</div>`}</section>`;
 }
-function opcoes(e) {
+export function opcoes(e) {
   const aba = abasDe(e).some(([k]) => k === S.aba) ? S.aba : 'apps';
   const corpoDe = aba => aba === 'whatsapp' ? cardWhatsApp(e) + (e.config.whatsapp ? cardWebhook(e) + cardPessoas(e) + cardMensagens(e) : '') : aba === 'mcp' ? cardMcp(e) + cardMcps(e)
     : aba === 'dados' ? cardDados(e) : aba === 'aparencia' ? cardTema() + cardCor(e) : aba === 'opcoes' ? cardQuadro(e) + cardProcurar(e) + (e.ia_on !== false ? cardResumo(e) + cardRondas(e) + cardConversas(e) : '') + cardAvisos(e) + cardTelaCheia(e) + cardAcesso() + cardAtalho(e) + cardAprovar(e)
@@ -39,8 +66,8 @@ function opcoes(e) {
 // Mais, um menu como nos outros apps: Configurações e, por último, Sobre (cada um na sua tela)
 /* Um cartão por app com o que a casa fez no ano (api/ano). Os valores em dinheiro só vêm com a chave ligada, neste aparelho. O ano de antes só
    aparece para escolher se algum app já contava nele (o `antes` do servidor). */
-const ANO_REAIS = 'correria.anoReais';
-const anoReais = () => guardada(ANO_REAIS) === '1';
+export const ANO_REAIS = 'correria.anoReais';
+export const anoReais = () => guardada(ANO_REAIS) === '1';
 const TEMAS = [['auto', 'Sistema', 'phone'], ['claro', 'Claro', 'sun'], ['escuro', 'Escuro', 'moon']];
 function cardTema() {
   return `<section class="card" id="tema">${cab('contrast', 'Tema')}<p class="lead">Cada aparelho guarda a sua escolha. Sistema segue o do ${noSite() ? 'aparelho' : 'Home Assistant'}.</p>
@@ -69,11 +96,11 @@ function cardAcesso() {
         <span class="dica">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</span></div></div></div>`}`;
   return `<section class="card" id="quem-abre">${cab('lock', 'Quem abre este app')}${corpo}</section>`;
 }
-function carregarAcesso() {
+export function carregarAcesso() {
   if (S.acessoPedido) return;
   S.acessoPedido = pedir('acesso').then(r => { S.acesso = r; veio('acesso'); }, err => { FALTOU.acesso = err; }).then(() => { S.acessoPedido = null; render(); });
 }
-const gravarAcesso = c => api.post('acesso', c);
+export const gravarAcesso = c => api.post('acesso', c);
 
 // Atalho no celular (igual em todos os apps da família): o caminho do app no Home Assistant, para um ícone na tela inicial
 // que abre o app direto (Atalho fixado do app do Home Assistant no Android). Fora do Home Assistant, não aparece.
@@ -87,10 +114,10 @@ function cardAtalho(e) {
 /* O que conta, por tipo; o que está ligado ou aberto agora, para tirar do aviso o que fica ligado de propósito; e quem está sem localização, que é o
    que faz o aviso calar ou se enganar */
 const SAIU = [['luzes', 'Luzes', 'luz'], ['ar', 'Ar e ventilador', 'wind'], ['aberturas', 'Portas e janelas', 'door-open'], ['tv', 'TV e som', 'tv'], ['chuva', 'Chuva com janela aberta', 'cloud-rain']];
-function carregarSaiu() {
+export function carregarSaiu() {
   return pedir('saiu').then(r => { S.saiu = r; veio('saiu'); render(); }).catch(err => { FALTOU.saiu = err; render(); });
 }
-function saiuOpcoes(Q) {
+export function saiuOpcoes(Q) {
   if (!S.saiuPedido) { S.saiuPedido = true; carregarSaiu(); }
   const R = S.saiu, conta = new Set(Q.conta), fora = new Set(Q.fora), sem = (R || {}).sem || [];
   const chip = (a, v, on, icone, nome) => `<button class="chip${on ? ' on' : ''}" data-a="${a}" data-v="${esc(v)}" aria-pressed="${on}">${ic(icone, 'ic-s')}${esc(nome)}</button>`;

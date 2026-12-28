@@ -1,5 +1,19 @@
 /* Configurações › Integrações. */
-function cardTMDB() {
+import { guarda } from "../components/fields.js";
+import { card, lbl } from "../components/header.js";
+import { esc, ic } from "../components/icons.js";
+import { vaiSair } from "../components/title-row.js";
+import { render } from "../core/render.js";
+import { S, api } from "../core/state.js";
+import { soDono } from "../core/theme.js";
+import { dia, juntos, ligados, plural } from "../helpers/format.js";
+import { site } from "../shared/ai-usage.js";
+import { daCasa } from "../shared/house.js";
+import { FALTA, faltaHtml, faltou } from "./home.js";
+import { preOn } from "./prices.js";
+import { temStream } from "./search.js";
+
+export function cardTMDB() {
   const t = S.e.tmdb, mostrar = !t.chave || S.trocarChave;
   return card('tmdb', 'film', 'Filmes e séries (TMDB)', `<p class="lead">Com a chave grátis do ${site('https://www.themoviedb.org/signup', 'TMDB')}, o app acha os filmes e as séries, as capas e onde assistir. Peça a chave de uso pessoal em ${site('https://www.themoviedb.org/settings/api', 'Configurações › API')}, no site do TMDB.</p>
       <p class="credito">Este app usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Onde assistir: dados da ${site('https://www.justwatch.com/br', 'JustWatch')}.</p>
@@ -9,7 +23,7 @@ function cardTMDB() {
       : `<div class="acoes dois"><button class="btn perigo" data-a="chave-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="chave-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
 }
 // Os jogos vêm do IGDB (da Twitch), com o Client ID e o Client Secret de um app grátis no Twitch Developers
-function cardIGDB() {
+export function cardIGDB() {
   const t = S.e.igdb, mostrar = !t.chave || S.trocarIGDB;
   return card('igdb', 'gamepad', 'Jogos (IGDB)', `<p class="lead">Com um app grátis da Twitch, o OdisseIA acha os jogos e as capas.</p>
       ${t.chave ? `<p class="status${t.erro ? ' erro' : ''}">${t.erro ? esc(t.erro) : `Client ID ${esc(t.fim)} · funcionando`}</p>` : ''}
@@ -23,7 +37,7 @@ function cardIGDB() {
       : `<div class="acoes dois"><button class="btn perigo" data-a="igdb-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="igdb-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
 }
 // A chave grátis do Movie of the Night, que diz o dia em que cada título sai do streaming
-function cardSaidas() {
+export function cardSaidas() {
   const t = S.e.saidas, mostrar = !t.chave || S.trocarSaidas, n = S.e.titulos.filter(vaiSair).length;
   return card('saidas', 'hourglass', 'O que vai sair do streaming', `<p class="lead">O que a casa quer ver ganha um aviso, como «Netflix: sai em 5 dias». A chave do ${site('https://developers.movieofthenight.com', 'Movie of the Night')} é grátis.</p>
       ${t.chave ? `<p class="status${t.erro ? ' erro' : ''}">${t.erro ? esc(t.erro) : `Chave ${esc(t.fim)} · ${!temStream() ? 'funcionando' : !t.lida ? 'vendo o que sai…' : n ? plural(n, 'título da lista vai sair', 'títulos da lista vão sair') : 'nada da lista vai sair neste mês'}`}</p>${temStream() ? '' : '<p class="nota">Marque os streamings da casa em Opções.</p>'}` : ''}
@@ -32,7 +46,7 @@ function cardSaidas() {
       : `<div class="acoes dois"><button class="btn perigo" data-a="saidas-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="saidas-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
 }
 // Os livros vêm do Google Books (a chave é opcional: sem ela, a cota grátis dividida com todo mundo) e da BrasilAPI
-function cardGB() {
+export function cardGB() {
   const t = S.e.gb, mostrar = !t.chave || S.trocarGB;
   let cotaHtml = '';
   if (t.chave && t.cota && t.cota.limite) {
@@ -57,7 +71,7 @@ function carregarKindle(forcar) {
   FALTA.delete('kindle');
   api.get('kindle').then(r => { S.kindle = r; }).catch(err => faltou('kindle', err, () => carregarKindle(true))).finally(() => { S.kiPedindo = false; render(); vigiarKindle(); });
 }
-function vigiarKindle() {  // lendo: a tela pergunta de 2 em 2 s
+export function vigiarKindle() {  // lendo: a tela pergunta de 2 em 2 s
   if (S.kiTimer || !(S.kindle && S.kindle.lendo)) return;
   S.kiTimer = setTimeout(() => { S.kiTimer = 0; carregarKindle(true); }, 2000);
 }
@@ -68,7 +82,7 @@ function kindleTxt(k) {
   if (!l) return 'Nenhum livro recente do Kindle está em Quero ler ou em Lendo.';
   return l.pagina ? `${l.nome}: página ${l.pagina} de ${l.paginas} (${pct}).` : `${l.nome}: ${pct}. Para marcar a página, ponha o total de páginas na ficha do livro.`;
 }
-function cardKindle() {
+export function cardKindle() {
   carregarKindle();
   const k = S.kindle, pais = S.kiPais || (k && k.pais) || 'br';
   const bt = (v, nome) => `<button class="escolha${pais === v ? ' on' : ''}" data-a="ki-pais" data-v="${v}" aria-pressed="${pais === v}">${ic(pais === v ? 'check' : 'globe', 'ic-s')}${nome}</button>`;
@@ -83,14 +97,14 @@ function cardKindle() {
           <div class="acoes"><button class="btn pri" data-a="ki-conectar">${ic('check', 'ic-s')}Conectar</button></div>`;
   return card('kindle', 'book-open', 'Kindle', `<p class="lead">A página dos seus livros em Lendo acompanha o seu Kindle. Cada pessoa entra com a conta dela.</p>${corpo}`);
 }
-function cardCorrerIA() {
+export function cardCorrerIA() {
   const c = S.e.correria, u = c.ultimo;
   return card('correria', 'chat', 'CorrerIA', `<div class="linha-sw"><div><b>${ic('zap', 'ic-s')}Usar com o CorrerIA</b><span>Veja e mude a lista da casa pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.</span></div>
       <button class="sw${c.ligado ? ' on' : ''}" data-a="aj" data-k="correria" role="switch" aria-checked="${c.ligado}" aria-label="Usar com o CorrerIA"></button></div>
       ${/* 0.60.0 (os textos da família, «sim, pode seguir»): ligado e sem uso, o que fazer, como nos outros apps */ ''}${c.ligado ? `<p class="lead correria-uso">${u ? `Último uso: ${esc(u.app)}, ${esc(dia(u.em.slice(0, 10)))} às ${esc(u.em.slice(11, 16))}.` : 'Nenhum pedido. Faça um pedido na Conversa do CorrerIA.'}</p>` : ''}`);
 }
 // O cartão dos outros apps
-function cardSensores() {
+export function cardSensores() {
   const on = !!S.e.ajustes.sensores, l = ligados();
   const lista = [
     ['sensor.odisseia_quero_ver', 'quantos em Quero ver, por tipo'],

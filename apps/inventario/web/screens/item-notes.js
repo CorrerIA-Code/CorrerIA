@@ -1,9 +1,15 @@
 /* A ficha do item: as anotações no MemorIA. */
+import { API, naoVeio } from "../api/server.js";
+import { sheet } from "../core/router.js";
+import { S, dataCurta } from "../core/state.js";
+import { $, esc, ic, int } from "../helpers/format.js";
+import { irNoHA } from "../shared/go-to-panel.js";
+
 // -- Anotações no MemorIA: os blocos do MemorIA ligados ao item (MemorIA 1.86.0, Usar equipamentos), com a última folha de cada um; o toque abre o
 // bloco no MemorIA (o painel dele, pelo Home Assistant em volta).
 const ANOTA = { id: null, st: null }; // st: {lista} | {erro} | null (carregando)
 const PAPEIS = ["pautado", "quadriculado", "pontilhado", "liso"];
-function anotacoesHtml(it) {
+export function anotacoesHtml(it) {
   const st = ANOTA.id === it.id ? ANOTA.st : null;
   if (!st) return `<p class="muted">Carregando…</p>`;
   if (st.erro) return naoVeio(st.erro, 'data-act="de-novo" data-de="anotacoes"');
@@ -26,7 +32,7 @@ function anotacoesHtml(it) {
   }).join("")}</ul>`;
 }
 /** O Ler tudo de uma folha longa: abre e fecha o resto do texto. */
-function folhaToda(b) {
+export function folhaToda(b) {
   const f = b.closest(".anota") && $(".folha", b.closest(".anota"));
   if (!f) return;
   const toda = f.classList.toggle("toda");
@@ -37,7 +43,7 @@ function paintAnotacoes(it) {
   const el = sheet && sheet.itemId === it.id ? $('[data-slot="anotacoes-lista"]', sheet.dlg) : null;
   if (el) el.innerHTML = anotacoesHtml(it);
 }
-function loadAnotacoes(it) {
+export function loadAnotacoes(it) {
   Object.assign(ANOTA, { id: it.id, st: null });
   paintAnotacoes(it);
   API.get(`api/memoria/anotacoes?item=${encodeURIComponent(it.id)}`)
@@ -45,8 +51,8 @@ function loadAnotacoes(it) {
     .catch((e) => { if (ANOTA.id === it.id) { ANOTA.st = { erro: e }; paintAnotacoes(it); } });
 }
 /** O bloco no MemorIA: o caminho /app/<slug>/bloco/<id> no Home Assistant em volta (como os links das rondas). */
-function abrirAnotacao(bloco) {
+export function abrirAnotacao(bloco) {
   if (S.memoriaPainel) abrirPainel(`${S.memoriaPainel}/bloco/${encodeURIComponent(bloco)}`);
 }
 /** Leva o Home Assistant em volta para o painel de outro app; fora dele, abre noutra aba. */
-const abrirPainel = (href) => { if (!irNoHA(href)) window.open(href, "_blank", "noopener"); };
+export const abrirPainel = (href) => { if (!irNoHA(href)) window.open(href, "_blank", "noopener"); };

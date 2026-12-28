@@ -1,8 +1,40 @@
 /* Desenhar a tela inteira e trocar de tela. */
-function render() {
+import { folhaAberta, refazer, setRefazer } from "../components/ai-card.js";
+import { $ } from "../components/icons.js";
+import { mosaico } from "../components/mosaic.js";
+import { pintarLado } from "../components/nav.js";
+import { lerNovas } from "../components/news-badge.js";
+import { aplicarBuscas } from "../components/search.js";
+import { pintarJanela } from "../components/window.js";
+import { cabPainel, pintarAdd } from "../screens/add-menu.js";
+import { telaAlexa } from "../screens/alexa.js";
+import { telaQuadros } from "../screens/boards.js";
+import { conversa } from "../screens/chat.js";
+import { telaConversas } from "../screens/conversations.js";
+import { telaEncomendas } from "../screens/find-things.js";
+import { trilho } from "../screens/full-screen.js";
+import { telaProcurar } from "../screens/gov-emails.js";
+import { telaAgora } from "../screens/home.js";
+import { sobre, telaMais } from "../screens/more.js";
+import { telaProgramar } from "../screens/program.js";
+import { telaRelatorio } from "../screens/report.js";
+import { iaOn, telaEscolhaRonda } from "../screens/rounds-ask.js";
+import { telaRondas } from "../screens/rounds.js";
+import { telaCelular } from "../screens/settings-house.js";
+import { opcoes } from "../screens/settings.js";
+import { telaAno } from "../screens/year.js";
+import { ytDesenhar } from "../screens/youtube.js";
+import { focoDe, teclado, voltarFoco } from "../shared/keep-focus.js";
+import { marcarAbas } from "../shared/tab-edges.js";
+import { acertarHistorico } from "./navigation.js";
+import { contarAoPainel, segurarFim } from "./panel-messages.js";
+import { S, lateral } from "./state.js";
+import { aplicarCor, fecharCartoes } from "./theme.js";
+
+export function render() {
   const e = S.e;
   if (!e) return;
-  refazer = folhaAberta();
+  setRefazer(folhaAberta());
   if (refazer) return;
   const ativo = document.activeElement && document.activeElement.id;
   const sel = ativo && 'selectionStart' in document.activeElement ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;

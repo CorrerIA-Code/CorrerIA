@@ -1,7 +1,9 @@
 /* Os ícones. */
-function pessoasDe(v){ return arr(v).filter(function(x, i, a){ return /^person\.[a-z0-9_]+$/.test(x) && a.indexOf(x) === i; }); }
+import { arr, esc } from "../core/boot.js";
+
+export function pessoasDe(v){ return arr(v).filter(function(x, i, a){ return /^person\.[a-z0-9_]+$/.test(x) && a.indexOf(x) === i; }); }
 // O desenho do ícone (o miolo do <svg>) de cada escolha em botões
-var IC_PICK = {cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', nunca:'<path d="M18 6 6 18M6 6l12 12"/>',
+export var IC_PICK = {cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', nunca:'<path d="M18 6 6 18M6 6l12 12"/>',
   comb:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6 8h6"/><path d="M14 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
   lista:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', relogio:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   restr:'<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>',
@@ -13,7 +15,7 @@ var IC_PICK = {cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M1
   online:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>'};
 // Em Interesses, Restrições e Nunca mostrar, cada opção com o desenho do que ela é (eram o mesmo coração e o mesmo sinal em todas: o ícone não
 // ajudava a achar). Os traços são os do Lucide, como os outros
-var IC_TAG = {skincare:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5S12.5 5.5 12 3c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z"/>',
+export var IC_TAG = {skincare:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5S12.5 5.5 12 3c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z"/>',
   cafe:'<path d="M10 2v2M14 2v2M6 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>',
   bucal:'<path d="M7.5 3C5 3 3.5 5 3.5 7.7c0 2 .8 3 1.2 5 .5 2.6.6 8.3 2.6 8.3 1.9 0 1.5-5.5 4.7-5.5s2.8 5.5 4.7 5.5c2 0 2.1-5.7 2.6-8.3.4-2 1.2-3 1.2-5C20.5 5 19 3 16.5 3c-1.8 0-2.7 1-4.5 1s-2.7-1-4.5-1z"/>',
   suplementos:'<path d="M6.5 6v12M3.5 9v6M17.5 6v12M20.5 9v6M6.5 12h11"/>',
@@ -28,5 +30,5 @@ var IC_TAG = {skincare:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5S12.5 5.5 1
   alcool:'<path d="M8 22h8M7 10h10M12 15v7M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5z"/>',
   maquiagem:'<path d="M9 11V6.5L15 3v8M7.5 11h9v4h-9zM6.5 15h11v6h-11z"/>',
   geriatrico:'<path d="M3 5h18v5c-4.5 0-7 3.5-7 9h-4c0-5.5-2.5-9-7-9zM3 8h4M17 8h4"/>'};
-function icPick(d){  // O emoji de uma lista entra no lugar do ícone (o icLista)
+export function icPick(d){  // O emoji de uma lista entra no lugar do ícone (o icLista)
   return !d ? '' : d.charAt(0) === '<' ? '<svg class="pick-ic" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>' : '<span class="pick-em" aria-hidden="true">' + esc(d) + '</span>'; }

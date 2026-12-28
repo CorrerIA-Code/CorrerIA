@@ -1,6 +1,19 @@
 /* Os backups, as versões anteriores e o Importar. */
+import { recarrega } from "../api/search.js";
+import { erroMsg, semHA, toast } from "../api/server.js";
+import { bIc } from "../components/title-icons.js";
+import { JN, abreJanela, corpoJanela, fechaJanela } from "../components/window.js";
+import { $, EX, TZ, arr, esc } from "../core/boot.js";
+import { tudo } from "../core/navigation.js";
+import { DADOS, adota, pintaDados, restaurou } from "../core/save.js";
+import { MODO, estado, indexa, setD, setExemplo } from "../core/state.js";
+import { daCasa } from "../shared/house.js";
+import { respostaJson, semRespostaTxt, tentaAqui } from "./fuel.js";
+import { setCOMP } from "./offers.js";
+import { pintaSync } from "./settings-house.js";
+
 var fmtDataAs = new Intl.DateTimeFormat('pt-BR', {timeZone:TZ, day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
-function dataAs(iso){ var p = {}; fmtDataAs.formatToParts(new Date(iso)).forEach(function(x){ p[x.type] = x.value; }); return p.day + '/' + p.month + '/' + p.year + ' às ' + p.hour + ':' + p.minute; }
+export function dataAs(iso){ var p = {}; fmtDataAs.formatToParts(new Date(iso)).forEach(function(x){ p[x.type] = x.value; }); return p.day + '/' + p.month + '/' + p.year + ' às ' + p.hour + ':' + p.minute; }
 var ICO_REST = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h2"/><path d="M20 8v11a2 2 0 0 1-2 2h-2"/><path d="m9 15 3-3 3 3"/><path d="M12 12v9"/></svg>';
 var ICO_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function linhaRest(nome, sub, conf, chave, pergunta){
@@ -45,7 +58,7 @@ function cliqueVersoes(e){
     .then(function(j){ restaurou(j.config); fechaJanela(); tudo(); toast('Versão restaurada'); recarrega(true); })  // a revisão completa: as ofertas e o histórico de preços voltam junto
     .catch(function(err){ verConf = null; corpoJanela(htmlVersoes({t:erroMsg(err), err:true})); });
 }
-function carregaVersoes(){
+export function carregaVersoes(){
   corpoJanela(CARREGANDO);
   fetch('api/versoes', {cache:'no-store'}).then(respostaJson).then(function(j){ VERSOES = arr(j.versoes); if (JN && JN.ver) corpoJanela(htmlVersoes()); })
     .catch(function(e){ if (JN && JN.ver) corpoJanela(erroJanela(e, 'versoes')); });
@@ -61,7 +74,7 @@ $('verBtn').addEventListener('click', function(){
 // ----- Backup na pasta share (como nos outros apps): o Criar backup no cartão e, no Ver backups, a janela -----
 var BACKUPS = null, bkConf = null;
 function tamanhoTxt(n){ return n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
-function pintaBackups(){
+export function pintaBackups(){
   $('bkCriar').disabled = $('bkAuto').disabled = !!DADOS.nao_abriu || !!(BACKUPS && BACKUPS.disponivel === false);
   $('bkMsg').className = 'hint'; tentaAqui($('bkMsg'));
   $('bkMsg').textContent = BACKUPS && BACKUPS.disponivel === false ? daCasa().semPasta('EconomIA')
@@ -72,7 +85,7 @@ function htmlBackups(msg){
     return [esc(dataAs(v.quando)), tamanhoTxt(v.tamanho) + ' · ' + esc(v.nome)];
   });
 }
-function carregaBackups(){
+export function carregaBackups(){
   if (MODO !== 'addon'){ $('bkMsg').className = 'hint'; $('bkMsg').textContent = 'No Home Assistant, o backup vai para a pasta share/economia.'; return; }
   var na = JN && JN.bk ? JN : null;
   if (na && na.semLista) corpoJanela(CARREGANDO);  // o Tentar de novo da janela
@@ -143,7 +156,7 @@ $('zeroSim').addEventListener('click', function(){
     .then(function(j){
       // sem a última busca, as ofertas voltam a ser as do exemplo, como numa instalação nova
       var nao = !!DADOS.nao_abriu;
-      adota(j.config); pintaDados({}); D = EX; exemplo = true; COMP = {}; indexa(); fim(); pintaSync(); tudo();
+      adota(j.config); pintaDados({}); setD(EX); setExemplo(true); setCOMP({}); indexa(); fim(); pintaSync(); tudo();
       toast('Tudo apagado' + (nao ? '' : '. Uma cópia ficou em Versões anteriores.'));
     })
     .catch(function(err){ fim(); $('zeroMsg').className = 'hint err'; $('zeroMsg').textContent = erroMsg(err); });

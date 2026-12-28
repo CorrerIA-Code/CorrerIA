@@ -1,18 +1,38 @@
 /* A janela de um benefício. */
+import { campoData, ic } from "../components/date-field.js";
+import { alternarCampo } from "../components/fields.js";
+import { semAcento } from "../components/photos.js";
+import { iaOn } from "../components/search.js";
+import { FOLHA, abrirFolha, fecharFolha, pintarFolha } from "../components/sheet.js";
+import { $, SEG_IC } from "../core/constants.js";
+import { api, persistir } from "../core/save.js";
+import { JAN, avisarFora, idsDasListas, nomeDoNovo } from "../core/start.js";
+import { S } from "../core/state.js";
+import { contaDe, maiuscula, numeroOutro } from "../helpers/cash-math.js";
+import { NF0, clone, esc, fData, hoje, iso, numDinheiro, pData, uid } from "../helpers/format.js";
+import { toast } from "../shared/toast.js";
+import { pessoasContas } from "./bank-form.js";
+import { BLER } from "./benefits-reader.js";
+import { MOEDA_BEN, caixaBen, cartoesDaConta, cartoesMeta, cicloBeneficio, ehMilhas, linhaBeneficio, linhaMilhas, milhasDe, nomeMilhas, origemBeneficio, passoBeneficio, qtdBen, renovaTxt } from "./benefits.js";
+import { fixosAtivos } from "./cash-categories.js";
+import { btOutro, cadaForm, faixaOutro, naUnidade, numOutro, outroForm, tilesIA } from "./entry-form-parts.js";
+import { FMETA, chipsCartoes, chipsContas, nomeContaBen } from "./goals.js";
+import { dominioUrl } from "./opportunities.js";
+
 // os fixos de gasto (sem os aportes) que valem de agora em diante, e o escolhido mesmo que tenha acabado
-function fixosBen(atual) {
+export function fixosBen(atual) {
   const o = fixosAtivos().filter(r => r.tipo !== 'receita' && !r.aporte).map(r => ['fixo:' + r.id, r.descricao]);
   if (atual && atual.startsWith('fixo:') && !o.some(([v]) => v === atual)) o.push([atual, origemBeneficio({ origem: atual }).nome]);
   return o.sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'));
 }
-function selectFixos(atual, acao, nome) {
+export function selectFixos(atual, acao, nome) {
   const o = fixosBen(atual);
   if (!o.length) return '<p class="ajuda" style="margin:0">Sem fixos de gasto. Cadastre em Mais › Fixos.</p>';
   return `<select class="inp" id="${acao}" data-origem-sel="${acao}" aria-label="${esc(nome)}"><option value="">Escolha</option>${o.map(([v, t]) => `<option value="${esc(v)}"${v === atual ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
 }
 // De onde vem: primeiro Nenhum, Conta ou Fixo, e embaixo a escolha (o modo fica na janela enquanto nada foi escolhido)
 const modoOrigem = f => f.origemModo != null ? f.origemModo : String(f.origem || '').startsWith('conta:') ? 'conta' : String(f.origem || '').startsWith('fixo:') ? 'fixo' : '';
-function escolhaOrigem(f, qual, titulo) {
+export function escolhaOrigem(f, qual, titulo) {
   const m = modoOrigem(f), acao = qual + '-origem';
   const val = nomeOrigem(f.origem) || 'Nenhum';
   return `<div class="campo"><div class="lbl" id="${acao}-l">${titulo}<span class="fl-val">· ${esc(val)}</span></div>
@@ -20,19 +40,19 @@ function escolhaOrigem(f, qual, titulo) {
       `<button type="button" class="${m === v ? 'on' : ''}" role="radio" aria-checked="${m === v}" data-a="origem-modo" data-f="${qual}" data-v="${v}">${ic(i, 'ic-s')}${t}</button>`).join('')}</div>
     ${m === 'conta' ? `<div class="origem-esc">${chipsContas(f.origem, acao)}</div>` : m === 'fixo' ? `<div class="origem-esc">${selectFixos(f.origem, acao, titulo)}</div>` : ''}</div>`;
 }
-const nomeOrigem = v => { const k = String(v || '').startsWith('conta:') && contaDe(v.slice(6)); return k ? nomeContaBen(k) : v ? origemBeneficio({ origem: v }).nome : ''; };
-const formOrigem = q => q === 'fben' ? FBEN : q === 'bler' ? BLER : q === 'fmeta' ? FMETA : null;
+export const nomeOrigem = v => { const k = String(v || '').startsWith('conta:') && contaDe(v.slice(6)); return k ? nomeContaBen(k) : v ? origemBeneficio({ origem: v }).nome : ''; };
+export const formOrigem = q => q === 'fben' ? FBEN : q === 'bler' ? BLER : q === 'fmeta' ? FMETA : null;
 // O Apagar de uma janela fica no pé, só a lixeira, à esquerda do Salvar (o nome no aria-label e no title), como nos outros apps
-const lixeiraPe = acao => `<button class="btn perigo so-ic" data-a="${acao}" aria-label="Apagar" title="Apagar">${ic('trash')}</button>`;
+export const lixeiraPe = acao => `<button class="btn perigo so-ic" data-a="${acao}" aria-label="Apagar" title="Apagar">${ic('trash')}</button>`;
 // No pé de toda janela que cria (o lançamento, o investimento, a categoria, o banco, a oportunidade, o benefício e as horas), com contorno, à
 // esquerda do Adicionar verde e do mesmo tamanho. Não aparece ao editar, no Duplicar nem no banco que se cadastra por cima do Conferir lançamentos
 // (volta para ele). Também na janela do CorrerIA (depoisDoOutro)
-const ADICIONADO = 'Adicionado. Pode adicionar o próximo.';
-const botaoOutro = (acao, nome = 'Adicionar e abrir outro') => `<button class="btn outro" data-a="${acao}" data-mais="1">${ic('plus')}${nome}</button>`;
+export const ADICIONADO = 'Adicionado. Pode adicionar o próximo.';
+export const botaoOutro = (acao, nome = 'Adicionar e abrir outro') => `<button class="btn outro" data-a="${acao}" data-mais="1">${ic('plus')}${nome}</button>`;
 // depois do Adicionar e abrir outro, a janela já com o próximo (limpa, com o que se repete): desenhada de novo, sem entrada
 // nova no histórico, com o cursor no primeiro campo. Na janela do CorrerIA (JANELA), a página em volta fica sabendo de cada
 // um (adicionado, com o nome) e a janela continua aberta; fechar depois só deles avisa fechou (o salvo é do Adicionar verde)
-function depoisDoOutro(foco) {
+export function depoisDoOutro(foco) {
   if (JAN.aberta) {
     const nome = nomeDoNovo();
     avisarFora(Object.assign({ novo: 'adicionado', tipo: JAN.tipo }, nome ? { nome } : {}));
@@ -44,16 +64,16 @@ function depoisDoOutro(foco) {
   if (el) el.focus();
 }
 // o formulário: nome, de onde vem, tipo, quanto, renova, desde, vale até e os usos do período
-let FBEN = null;
+export let FBEN = null;
 const SUG_BEN = ['Sala VIP', 'Créditos de uso', 'Seguro viagem', 'Garantia estendida', 'Cashback', 'Frete grátis', 'Streaming', 'Milhas'];
 // Milhas no formulário: os campos do próximo nível e do próximo lote que vence ficam soltos (prox_*, venc_*) enquanto edita
 const SUG_MILHAS = ['AAdvantage', 'ConnectMiles', 'Esfera', 'LATAM Pass', 'Livelo', 'Smiles', 'TAP Miles&Go', 'TudoAzul'];
-function soltarMilhas(f) {
+export function soltarMilhas(f) {
   const p = f.proximo || {}, lotes = (f.vencem || []).toSorted((a, c) => String(a.data).localeCompare(String(c.data)));
   return Object.assign(f, { prox_nivel: p.nivel || '', prox_pede: p.pede || '', prox_tem: p.tem || '', prox_unidade: p.unidade === 'trechos' ? 'trechos' : 'milhas',
     venc_qtd: lotes[0] ? lotes[0].qtd : '', venc_data: lotes[0] ? lotes[0].data : '', vencem_mais: lotes.slice(1), saldo_antes: f.saldo });
 }
-const numInt = v => Math.round(numDinheiro(v) || 0);
+export const numInt = v => Math.round(numDinheiro(v) || 0);
 function corpoMilhas(f, seg, depoisDoNome) {
   const m = milhasDe({ saldo: numInt(f.saldo), saldo_em: numInt(f.saldo) !== numInt(f.saldo_antes) ? iso(hoje()) : f.saldo_em, usos: f.usos, resgates: f.resgates,
     proximo: { nivel: f.prox_nivel, pede: numInt(f.prox_pede), tem: numInt(f.prox_tem), unidade: f.prox_unidade } });
@@ -103,7 +123,7 @@ function beneficioNovo(ini) {
   const f = Object.assign({ id: null, nome: '', origem: '', tipo: 'contagem', total: '', moeda: 'BRL', renova: 'ano', desde: iso(hoje()), validade: '', obs: '', usos: [] }, ini || {});
   return Object.assign(ehMilhas(f) ? soltarMilhas(f) : f.cada ? f : soltarRenova(f), { era: '', erro: '' }, f.gar ? {} : soltarGarantia({}));
 }
-function abrirBeneficio(id, sobre = false, ini = null) {
+export function abrirBeneficio(id, sobre = false, ini = null) {
   const b = id && S.d.beneficios.find(x => x.id === id);
   // O Novo benefício dos Benefícios de Cartões já vem com Conta em De onde vem (e o cartão, quando há um só)
   FBEN = b ? clone(b) : beneficioNovo(ini);
@@ -154,7 +174,7 @@ function abrirBeneficio(id, sobre = false, ini = null) {
   }, null, sobre);
 }
 // Os benefícios de uma conta (ou de um fixo), por cima de Editar banco: tocar abre para editar; o Usei vale ali
-function abrirVerBeneficios(origem) {
+export function abrirVerBeneficios(origem) {
   abrirFolha(() => {
     const l = S.d.beneficios.filter(b => b.origem === origem);
     return {
@@ -173,7 +193,7 @@ function campoSobreBen(f) {
 }
 // O Explicar com IA no fim da janela: escolhida a conta, embaixo, os cartões dela (Quais cartões, o mesmo da oportunidade): o benefício pode ser de
 // um cartão (a sala VIP do crédito)
-const contaBen = f => String(f.origem || '').startsWith('conta:') ? contaDe(f.origem.slice(6)) : null;
+export const contaBen = f => String(f.origem || '').startsWith('conta:') ? contaDe(f.origem.slice(6)) : null;
 function campoCartoesBen(f) {
   const c = contaBen(f);
   return c && cartoesDaConta(c).length ? `<div class="campo"><div class="lbl" id="fben-cartoes-l">Quais cartões</div>${chipsCartoes(f, c, 'fben-cartao')}</div>` : '';
@@ -182,9 +202,9 @@ function campoCartoesBen(f) {
 // fabricante. O InventarIA lê (cartoes_garantia do integracao.json). Igual ao garantia_meses do calc.py
 const GARANTIA_RE = /\b(?:estend|extend|extens|prolong|ampli|dobr)\w*\W+(?:\w+\W+){0,2}garantias?\b|\bgarantias?\W+(?:\w+\W+){0,2}(?:estend|extend|extens|prolong|ampli|dobr|adiciona|a mais\b)/;
 const GARANTIA_PRONTAS = [['6', '6 meses'], ['12', '1 ano'], ['24', '2 anos']];
-const mesesTempo = n => n % 12 === 0 ? (n === 12 ? '1 ano' : `${n / 12} anos`) : n === 1 ? '1 mês' : `${n} meses`;
-const garantiaMeses = b => ehMilhas(b) || !GARANTIA_RE.test(semAcento(b.nome)) ? 0 : +b.garantia_meses >= 1 && +b.garantia_meses <= 120 ? Math.round(+b.garantia_meses) : 12;
-const comGarantia = b => { const c = garantiaMeses(b) ? contaBen(b) : null; return !!(c && c.cartao); };
+export const mesesTempo = n => n % 12 === 0 ? (n === 12 ? '1 ano' : `${n / 12} anos`) : n === 1 ? '1 mês' : `${n} meses`;
+export const garantiaMeses = b => ehMilhas(b) || !GARANTIA_RE.test(semAcento(b.nome)) ? 0 : +b.garantia_meses >= 1 && +b.garantia_meses <= 120 ? Math.round(+b.garantia_meses) : 12;
+export const comGarantia = b => { const c = garantiaMeses(b) ? contaBen(b) : null; return !!(c && c.cartao); };
 function soltarGarantia(f) {
   const n = +f.garantia_meses || 12, pronta = GARANTIA_PRONTAS.some(([v]) => +v === n);
   return Object.assign(f, { gar: pronta ? String(n) : 'outro', garN: pronta ? '18' : String(n) });
@@ -208,7 +228,7 @@ function abrirCampoDe(sel) {
   if (t) alternarCampo(t);
   return el;
 }
-async function explicarBeneficio() {
+export async function explicarBeneficio() {
   const f = FBEN, nome = String((f && f.nome) || '').trim();
   if (!f || f.explicando) return;
   if (!nome) { f.erro = 'nome'; pintarFolha(); toast('Dê um nome ao benefício.'); return; }
@@ -262,7 +282,7 @@ function gravarBeneficio(f, b, eOutro) {
       depoisDoOutro('#fben-nome');
     });
 }
-function salvarBeneficio(eOutro) {
+export function salvarBeneficio(eOutro) {
   if (ehMilhas(FBEN)) { salvarMilhas(eOutro); return; }
   const f = FBEN, nome = String(f.nome || '').trim().slice(0, 60), conta = f.tipo !== 'vantagem', total = Math.round((numDinheiro(f.total) || 0) * 100) / 100;
   if (!nome) { f.erro = 'nome'; pintarFolha(); toast('Dê um nome ao benefício.'); return; }
@@ -286,7 +306,7 @@ function salvarBeneficio(eOutro) {
   gravarBeneficio(f, b, eOutro);
 }
 // Usei: a quantidade desconta 1 na hora; o saldo pergunta quanto
-function usarBeneficio(id) {
+export function usarBeneficio(id) {
   const b = S.d.beneficios.find(x => x.id === id);
   if (!b) return;
   const mil = ehMilhas(b), resta = q => mil ? `${NF0.format(Math.max(0, milhasDe(b).saldo - q))} milhas` : qtdBen(b, Math.max(0, cicloBeneficio(b).restante - q));

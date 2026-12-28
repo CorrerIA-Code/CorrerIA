@@ -1,11 +1,13 @@
 /* As sugestões embaixo de um campo. */
+import { esc, norm } from "../helpers/format.js";
+
 // ------------------------------------------------------------------ sugestões no visual do app
 // No lugar da lista do celular (<datalist>, que no Android abre fora do padrão), como no GerencIA: o campo com
 // data-sug="<id do datalist>" mostra logo abaixo, dentro da janela, até 6 sugestões que combinam com o que foi
 // digitado (sem acento); ao entrar num campo que já tem uma delas, as outras. Tocar numa preenche o campo (com os
 // eventos input e change de sempre); sair do campo, Esc ou escolher fecha. No teclado, as setas marcam uma e o Enter escolhe.
-let SUG = null; // {inp, box, at, press}
-function sugClose() { if (SUG) { SUG.box.remove(); SUG = null; } }
+export let SUG = null; // {inp, box, at, press}
+export function sugClose() { if (SUG) { SUG.box.remove(); SUG = null; } }
 function sugShow(inp, entering = false) {
   const dl = document.getElementById(inp.dataset.sug), cur = norm(inp.value.trim());
   const all = dl ? [...new Set([...dl.options].map((o) => o.value))].filter(Boolean) : [];
@@ -27,7 +29,7 @@ function sugShow(inp, entering = false) {
   SUG.box.innerHTML = ops.map((v) => `<button type="button" class="sug-op" role="option" tabindex="-1" data-sugv="${esc(v)}">${esc(v)}</button>`).join("");
   if (fresh) requestAnimationFrame(() => { if (SUG && SUG.box.isConnected) SUG.box.scrollIntoView({ block: "nearest" }); });
 }
-function sugPick(b) {
+export function sugPick(b) {
   if (!SUG) return;
   const inp = SUG.inp;
   inp.value = b.dataset.sugv;

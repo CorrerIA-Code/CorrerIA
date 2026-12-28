@@ -1,9 +1,16 @@
 /* O cartão do Uso da IA. */
+import { $, TZ, arr } from "../core/boot.js";
+import { MODO, estado } from "../core/state.js";
+import { dataBR, hojeSP, soma } from "../helpers/format.js";
+import { pintaIA } from "../screens/ai-settings.js";
+import { IA_CENTRAL, barrasUso, custoUso, diaSem, diaUso, legendaUso, notasIA, notasUso, quadrosUso, ultimoUso, usdPedido, usoEscolhido, usoHoje, usoSegundos } from "../shared/ai-usage.js";
+
 // IA do Home Assistant
-var IAS = null, IA_ST = {busca:null, fotos:null};
+export var IAS = null, IA_ST = {busca:null, fotos:null};
 
 // ----- uso da IA -----
-var USO = null, usoDia = null;
+export var USO = null, usoDia = null;
+export function setUSO(v) { return (USO = v); }
 // Cada tipo do tipo_uso do servidor com o nome do que é e de onde vem; o sites e o nota eram contados como busca: os mesmos nomes do TAREFAS_IA do
 // servidor, que vão como task_name para o CorrerIA
 var USO_TIPO = {busca:'Pesquisar preços da lista na internet', itens:'Pesquisar de novo os itens sem preço', encarte:'Ler os encartes das lojas', fotos:'Ler a lista de uma foto ou mensagem', fala:'Ler a lista de compras falada', voz:'Passar a fala para texto', cupons:'Ler os cupons de desconto de um print', nota:'Ler a nota ou o cupom fiscal da compra', conversa:'Conversa por chat', avaliar:'Avaliar um produto pelas avaliações', preco_bom:'Conferir se o preço está bom', sentido:'Reconhecer o mesmo produto nas lojas e ofertas', clube:'Achar os benefícios do clube de uma loja', sites:'Achar o site de cada loja', teste:'Testar a IA'};
@@ -17,25 +24,25 @@ function usoExemplo(){
     ultimas:ult.map(function(x, i){ return {quando:new Date(Date.now() - (i * 7 + 3) * 60000).toISOString(), tipo:x[0], ia:x[1], resultado:x[2], segundos:x[3], tokens:x[4], imagens:x[5]}; })};
 }
 var fmtHora = new Intl.DateTimeFormat('pt-BR', {timeZone:TZ, hour:'2-digit', minute:'2-digit'});
-var fmtDiaSP = new Intl.DateTimeFormat('en-CA', {timeZone:TZ, year:'numeric', month:'2-digit', day:'2-digit'});
-function quandoCurto(iso){ var d = new Date(iso), dia = fmtDiaSP.format(d); return (dia === hojeSP() ? 'hoje' : dataBR(dia)) + ' ' + fmtHora.format(d); }
+export var fmtDiaSP = new Intl.DateTimeFormat('en-CA', {timeZone:TZ, year:'numeric', month:'2-digit', day:'2-digit'});
+export function quandoCurto(iso){ var d = new Date(iso), dia = fmtDiaSP.format(d); return (dia === hojeSP() ? 'hoje' : dataBR(dia)) + ' ' + fmtHora.format(d); }
 function milTokens(n){ n = Number(n) || 0; return n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' mi' : n >= 1000 ? Math.round(n / 1000) + ' mil' : String(Math.round(n)); }
 // «Gemini pelo CorrerIA» também é o do Comparar pelo sentido e do Esse preço está bom? pelo CorrerIA
 function ehCentral(id){ return !!IA_CENTRAL[id] || /pelo CorrerIA$/.test(String(id || '')); }
-function centralSaiu(id){ return 'O ' + IA_CENTRAL[id] + ' não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os apps no CorrerIA.'; }
-function nomeIA(id){
+export function centralSaiu(id){ return 'O ' + IA_CENTRAL[id] + ' não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os apps no CorrerIA.'; }
+export function nomeIA(id){
   if (IA_CENTRAL[id]) return IA_CENTRAL[id];
   var t = (IAS && arr(IAS.tarefas).concat(arr(IAS.agentes))) || [], x = t.filter(function(y){ return y.id === id; })[0];
   return x ? x.nome : String(id || '').replace(/^[a-z_]+\./, '').replace(/_/g, ' ');
 }
 var IC_USO = '<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-4"/>';
-var USO_APP = {grade:'uso-tiles', quadro:'uso-tile', rotulo:'k', nota:'uso-nota', lista:'uso-custo num', mil:milTokens, toque:function(d){ return 'data-dia="' + d + '"'; },
+export var USO_APP = {grade:'uso-tiles', quadro:'uso-tile', rotulo:'k', nota:'uso-nota', lista:'uso-custo num', mil:milTokens, toque:function(d){ return 'data-dia="' + d + '"'; },
   dia:function(d){ return diaSem(d) + ', ' + dataBR(d); }, ic:function(){ return '<svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">' + IC_USO + '</svg>'; }};
-function carregaUso(){
+export function carregaUso(){
   if (MODO !== 'addon'){ USO = usoExemplo(); pintaUso(); return; }
   fetch('api/uso-ia', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ USO = j; pintaUso(); }).catch(function(){});
 }
-function pintaUso(){
+export function pintaUso(){
   var u = USO; if (!u || !u.hoje) return;
   u = Object.assign({}, u, {dias:arr(u.dias)}); usoDia = usoEscolhido(u, usoDia);
   $('usoTiles').innerHTML = quadrosUso(u);
@@ -71,7 +78,7 @@ function custoDoMes(u){
     .map(function(k){ return {nome:'EconomIA: ' + (USO_TIPO[k] || k), usd:Number(ct[k].usd), tokens:ct[k].tokens}; }).sort(function(a, b){ return b.usd - a.usd; }));
 }
 $('usoChart').addEventListener('click', function(e){ var b = e.target.closest('button[data-dia]'); if (b){ usoDia = b.dataset.dia; pintaUso(); } });
-function carregaIAs(){
+export function carregaIAs(){
   if (MODO !== 'addon'){
     IAS = {tarefas:[{id:'ai_task.google_ai_task', nome:'Google AI Task', anexos:true}], agentes:[{id:'conversation.google_generative_ai', nome:'Google Generative AI'}]};
     pintaIA(); return;

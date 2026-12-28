@@ -1,4 +1,28 @@
 /* Configurações › Opções. */
+import { recarrega } from "../api/search.js";
+import { erroMsg, toast } from "../api/server.js";
+import { carregaIAs, carregaUso, pintaUso, quandoCurto } from "../components/ai-usage.js";
+import { PRAZOS, ligaPrazo, pintaPrazo, prazoTxt, prontosDias, virgula } from "../components/custom-field.js";
+import { IC_PICK } from "../components/icons.js";
+import { pintaLado } from "../components/nav.js";
+import { $, arr, esc } from "../core/boot.js";
+import { salvar } from "../core/save.js";
+import { COMB_TIPOS, MODO, estado } from "../core/state.js";
+import { daCasa, noSite } from "../shared/house.js";
+import { PALETA } from "../shared/palette.js";
+import { MEM, pintaMemoria, setMEM } from "./ai-memory.js";
+import { pintaBackups } from "./backups.js";
+import { fechaChat } from "./chat.js";
+import { AV_PESSOAS, IC_MANDAR, IC_PESSOA, IC_USERS, combSel, pessoasAviso, pintaComb, semRespostaTxt, tentaAqui } from "./fuel.js";
+import { pintaIntegSt, recarregaGemini } from "./integrations.js";
+import { pintaLista } from "./list.js";
+import { garanteListaPadrao } from "./lists.js";
+import { pintaOfertasTela } from "./offers.js";
+import { pintaRepOpcoes } from "./restock.js";
+import { picks } from "./settings-look.js";
+import { CHAT, carregaVoz } from "./speak.js";
+import { pintaLojas } from "./stores.js";
+
 function quemRecebe(k, tipo){
   var P = AV_PESSOAS, para = arr(estado[k + '_para']), eu = P && P.pessoas ? P.pessoas.filter(function(p){ return p.eu; })[0] : null;
   var h = '<div class="sub-lbl">' + IC_USERS + 'Quem recebe</div>';
@@ -21,7 +45,7 @@ function quemRecebe(k, tipo){
   return h + '<div class="row-form larga"><button type="button" class="ghost big" data-testar="' + tipo + '"' + (eu && eu.celular ? '' : ' disabled') + '>' + IC_MANDAR + 'Testar no meu celular</button></div>'
     + (pq ? '<p class="sec-meta op-porque">' + esc(pq) + '</p>' : '');
 }
-function pintaOpLojas(){
+export function pintaOpLojas(){
   if (!$('opLojasCada') || !estado) return;
   pintaPrazo('opLojasCada'); pintaPrazo('opBenCada');
   [['lojas', 'opLojas', 'lojas'], ['ben', 'opBen', 'beneficios'], ['baixou', 'opBaixou', 'baixou']].forEach(function(x){
@@ -59,7 +83,7 @@ $('opLojasSec').addEventListener('click', function(e){
     .then(function(){ toast('Aviso enviado para o seu celular.'); }, function(err){ toast(erroMsg(err)); })
     .then(function(){ t.disabled = false; });
 });
-function pintaOpComb(){
+export function pintaOpComb(){
   picks('opComb', COMB_TIPOS.map(function(t){ return {id:t[0], nome:t[1], ic:IC_PICK.comb}; }), combSel());
   pintaPrazo('opCombCada');
 }
@@ -71,18 +95,18 @@ $('opComb').addEventListener('click', function(e){
   estado.combustiveis = sel.length === COMB_TIPOS.length ? [] : COMB_TIPOS.map(function(t){ return t[0]; }).filter(function(x){ return sel.indexOf(x) >= 0; });
   salvar('Combustíveis salvos'); pintaOpComb(); pintaComb();
 });
-function carregaMemoria(){
+export function carregaMemoria(){
   if (!iaOn()){ return; }
   if (MODO !== 'addon'){
-    MEM = MEM || {lista:[{id:'m1', texto:'O café é sempre o da marca azul', em:'2026-11-02T09:30:00-0300', app:'EconomIA', quem:'Ana'}], max:60};
+    setMEM(MEM || {lista:[{id:'m1', texto:'O café é sempre o da marca azul', em:'2026-11-02T09:30:00-0300', app:'EconomIA', quem:'Ana'}], max:60});
     pintaMemoria(); return;
   }
-  fetch('api/memoria-ia', {cache:'no-store', priority:'low'}).then(function(r){ return r.json(); }).then(function(j){ MEM = j; pintaMemoria(); }).catch(function(){});
+  fetch('api/memoria-ia', {cache:'no-store', priority:'low'}).then(function(r){ return r.json(); }).then(function(j){ setMEM(j); pintaMemoria(); }).catch(function(){});
 }
 
 // ----- Usar IA, Sensores no Home Assistant e Opções: valem para todos os aparelhos -----
-function iaOn(){ return !estado || estado.usar_ia !== false; }
-function pintaAjustes(){
+export function iaOn(){ return !estado || estado.usar_ia !== false; }
+export function pintaAjustes(){
   var on = iaOn();
   document.documentElement.classList.toggle('sem-ia', !on);
   if (!on && CHAT && CHAT.aberto) fechaChat();
@@ -109,7 +133,7 @@ function pintaEtapas(){
 }
 // lojas com busca direta: se atendem o CEP e qual loja
 var DIRETAS = null;
-function carregaDiretas(){
+export function carregaDiretas(){
   var el = $('opDiretasSt'), det = $('opDiretasLojas');
   det.hidden = true;
   if (MODO !== 'addon'){ el.className = 'ia-st ok'; el.textContent = 'No Home Assistant, aqui aparece qual loja de cada mercado atende o seu CEP.'; return; }
@@ -134,8 +158,9 @@ $('usarIA').addEventListener('change', function(){
   if (this.checked){ carregaIAs(); carregaUso(); }
 });
 // ----- CorrerIA: os apps no WhatsApp e em qualquer IA com MCP (sem depender da IA daqui) -----
-var CORRERIA_ST = null;
-function pintaCorreria(){
+export var CORRERIA_ST = null;
+export function setCORRERIA_ST(v) { return (CORRERIA_ST = v); }
+export function pintaCorreria(){
   var on = !!(estado && estado.correria), u = CORRERIA_ST && CORRERIA_ST.ultimo;
   $('correria').checked = on;
   // PADROES.md: embaixo da chave, o que o recurso faz (nunca «Ligado» ou «Desligado»)
@@ -173,15 +198,15 @@ $('onEntrega').addEventListener('change', function(){
 // Até quantos km procurar os mercados que entregam (só as distâncias maiores que a da casa); Em botões, e pelo Outro qualquer uma maior que a da
 // casa, até 50 km (o entrega_km do servidor)
 function kmsEntrega(){ return [10, 15, 20, 30, 50].filter(function(k){ return k > estado.raio_km; }); }
-function kmEntrega(){ var ks = kmsEntrega(), k = estado.online.entrega_km; return k > estado.raio_km && k <= 50 ? k : ks.indexOf(15) >= 0 ? 15 : ks[0]; }
-function kmProntos(ks){ return ks.map(function(k){ return {id:String(k), n:k, un:'km'}; }); }
+export function kmEntrega(){ var ks = kmsEntrega(), k = estado.online.entrega_km; return k > estado.raio_km && k <= 50 ? k : ks.indexOf(15) >= 0 ? 15 : ks[0]; }
+export function kmProntos(ks){ return ks.map(function(k){ return {id:String(k), n:k, un:'km'}; }); }
 function pintaEntregaKm(){
   var c = PRAZOS.entregaKm, ks = kmsEntrega();
   if (c.prontos.length !== ks.length){ c.prontos = kmProntos(ks); $('entregaKm').replaceChildren(); }  // a da casa mudou
   pintaPrazo('entregaKm');
   $('entregaKmG').hidden = !estado.online.mercados_entrega || !ks.length;
 }
-function atualizaRegiao(){
+export function atualizaRegiao(){
   if (MODO !== 'addon') return;
   var msg = $('entregaMsg'); msg.className = 'hint'; msg.textContent = 'Procurando mercados até ' + virgula(kmEntrega()) + ' km e se entregam no seu CEP…';
   fetch('api/regiao/atualizar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({entrega_km:kmEntrega(), mercados_entrega:estado.online.mercados_entrega})})

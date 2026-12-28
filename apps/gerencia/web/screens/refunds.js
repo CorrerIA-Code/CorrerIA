@@ -1,11 +1,24 @@
 /* Os reembolsos. */
+import { campoData, ic } from "../components/date-field.js";
+import { semAcento } from "../components/photos.js";
+import { maisCab, maisLead, rotuloCampo } from "../components/search.js";
+import { abrirFolha, fecharFolha, pintarFolha } from "../components/sheet.js";
+import { persistir, recusar } from "../core/save.js";
+import { REEMB_FALTA, REEMB_PRAZO, S, limparReembolso } from "../core/state.js";
+import { addYm, ativaEm, contaDe, contas, corCat, diaExtenso, feitos, materializar, memo, nomeConta, ocorrencia, recPorId } from "../helpers/cash-math.js";
+import { NF2, brl, corOk, diasEntre, esc, fDataC, hoje, iso, junta, pData, plural, uid } from "../helpers/format.js";
+import { ABERTOS, recolhido } from "./bank-form.js";
+import { semDesde } from "./cash-flow.js";
+import { QUEM_REEMB, round2, ultimaConta } from "./entry-form-parts.js";
+import { aviso } from "./home.js";
+
 /* O reembolso que falta cair. A despesa guarda de quem (reembolso {a, nome, espera, prazo, pedido, entrada, voltou, ok, desistiu}); as parcelas de
    uma compra são um só. As contas do reembolso.py: itens, entradas e avisos */
-const reembOn = () => S.d.ajustes.reembolsos === true;
-const prazoReemb = x => x.a === 'plano' ? REEMB_PRAZO : x.prazo ?? REEMB_PRAZO;
+export const reembOn = () => S.d.ajustes.reembolsos === true;
+export const prazoReemb = x => x.a === 'plano' ? REEMB_PRAZO : x.prazo ?? REEMB_PRAZO;
 const quemReemb = x => x.nome || QUEM_REEMB.find(q => q[0] === x.a)[1];
 const haDias = n => n <= 0 ? 'hoje' : n === 1 ? 'ontem' : `há ${n} dias`;
-function reembolsoDe(l) {
+export function reembolsoDe(l) {
   if ('reembolso' in l && !l.virtual) return l.reembolso || null;
   const x = l.recorrencia && recPorId().get(l.recorrencia)?.reembolso;
   return x && String(l.competencia || l.data || '').slice(0, 7) >= (x.desde || '') ? semDesde(x) : null;
@@ -40,7 +53,7 @@ const reembolsos = () => memo('reemb:' + iso(hoje()), () => {
   out.sort((a, b) => cmp(a.dia, b.dia) || cmp(a.id, b.id));
   return [...out.filter(i => !i.fechado).sort((a, b) => vez(a) - vez(b)), ...out.filter(i => i.fechado).reverse()];
 });
-const reembAbertos = () => reembOn() ? reembolsos().filter(i => !i.fechado) : [];
+export const reembAbertos = () => reembOn() ? reembolsos().filter(i => !i.fechado) : [];
 const estadoReemb = i => ({ pagar: 'Falta pagar o gasto', pedir: 'Falta pedir', pedido: `Pedido ${haDias(i.dias)}`, desistiu: 'Não vai voltar', caiu: `Voltou ${brl(i.voltou)}` })[i.estado];
 // os recebimentos que podem ser o reembolso, do mais parecido ao menos: nada fecha sozinho, a pessoa confirma
 function entradasReemb(i) {
@@ -56,14 +69,14 @@ function entradasReemb(i) {
   }).filter(Boolean).sort((a, b) => a.pontos - b.pontos || cmp(b.data, a.data) || cmp(a.id, b.id));
 }
 // no Agora, uma linha para cada coisa que pede ação; o número vermelho conta os reembolsos
-function avisosReembolso() {
+export function avisosReembolso() {
   const ls = reembAbertos(), passou = ls.filter(i => i.passou), falta = ls.filter(i => i.estado === 'pedir' && i.dias >= REEMB_FALTA), ir = 'data-a="mais-tela" data-v="reembolsos"';
   const um = (x, tom, icone, uma, varias, feito) => !x.length ? [] : [aviso(x.length, ir, tom, icone, x.length === 1 ? uma : varias,
     x.length === 1 ? junta([x[0].nome, x[0].quem, `${feito} ${haDias(x[0].dias)}`]) : x.map(i => i.nome).join(', '), `<div class="op-n${tom === 'alerta' ? ' alerta' : ''}">${brl(x.reduce((s, i) => s + i.espera, 0))}</div>`)];
   return [...um(passou, 'alerta', 'hourglass', 'Um reembolso passou do prazo', `${passou.length} reembolsos passaram do prazo`, 'pedido'),
     ...um(falta, 'terc', 'banknote-down', 'Falta pedir um reembolso', `Falta pedir ${falta.length} reembolsos`, 'gasto')];
 }
-function cardReembolsos() {
+export function cardReembolsos() {
   const ls = reembolsos(), vivos = ls.filter(i => !i.fechado), fim = ls.filter(i => i.fechado);
   const linha = i => `<button class="banco-row" data-a="lanc" data-id="${esc(i.id)}"><span class="ini" style="--c:${corCat(i.l)}">${esc((i.nome || '?').slice(0, 1).toUpperCase())}</span>
       <div class="op-t"><b>${esc(i.nome)}</b><span>${junta([esc(i.quem), i.fechado ? '' : fDataC(pData(i.data)), i.ids.length > 1 ? `${i.ids.length} parcelas` : ''])}</span>
@@ -76,7 +89,7 @@ function cardReembolsos() {
       bt('reemb-caiu', 'check', 'O dinheiro caiu', i)}${bt('reemb-nao', 'x', 'Não vai voltar', i)}</div>`}</div>`).join('')}</div>` : `<button class="btn nova larga pe-banco" data-a="reemb-novo">${ic('plus')}Nova despesa</button>`}
     ${recolhido('reemb-fim', 'Fechados', fim.length, () => fim.map(linha).join(''), 'archive')}</section>`;
 }
-let RB = null;
+export let RB = null;
 const acharReemb = id => reembolsos().find(i => i.id === id);
 // muda: o reembolso novo a partir do de agora. O mês de um fixo no cartão, que não estava lançado, passa a estar
 function mudarReemb(id, muda, ok) {
@@ -130,7 +143,7 @@ function salvarCaiu() {
     return Object.assign({ entrada: e ? entrada : nid, ok: iso(hoje()) }, e && valor !== round2(l.valor) ? { voltou: valor } : {});
   }, 'Reembolso fechado').then(ok => { if (ok) fecharFolha(); });
 }
-function acaoReemb(a, id, v) {
+export function acaoReemb(a, id, v) {
   switch (a) {
     case 'reemb-pedi': abrirPedi(id); break;
     case 'reemb-pedi-ok': { const { data } = RB; mudarReemb(RB.id, () => ({ pedido: data }), 'Pedido anotado').then(ok => { if (ok) fecharFolha(); }); break; }

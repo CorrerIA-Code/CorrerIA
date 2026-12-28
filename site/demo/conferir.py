@@ -104,7 +104,7 @@ def conferir(pasta, apps, fotos=""):
         pg.go_back()
         pg.wait_for_function("document.title === 'CorrerIA'")
         pg.goto(base + "sobre.html")
-        pg.click("text=Abrir os apps")
+        pg.click("text=Abrir a demonstração")
         pg.wait_for_function("document.title === 'CorrerIA'")
         nav.close()
     srv.shutdown()

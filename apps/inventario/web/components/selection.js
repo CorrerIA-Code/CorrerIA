@@ -1,14 +1,32 @@
 /* Selecionar vários e mudar de uma vez. */
-function selRender() {
+import { API, loadData } from "../api/server.js";
+import { CCATS, durNum, durText } from "../core/constants.js";
+import { refreshAll, renderView } from "../core/render.js";
+import { base } from "../core/router.js";
+import { D, bensGroup, consComodoOn, eBusca, garOn, isArea, isBens, isCons, tagOf, usadoIds, zonesOf, zonesOn } from "../core/state.js";
+import { $, $$, chipRoom, corCat, esc, ic, int, money, plural, pontoCat, src } from "../helpers/format.js";
+import { GARANTIAS } from "../screens/item-shopping.js";
+import { zonesHtml } from "../screens/room.js";
+import { SEL, SEL_ROOM, SEL_TELA, catsCasa, resultsHtml, setSEL, setSEL_ROOM, setSEL_TELA } from "../screens/search.js";
+import { selEditVenda } from "../screens/sold.js";
+import { calendario, emMeses } from "./calendar.js";
+import { openDialog, requestClose } from "./dialog.js";
+import { garBr, stack } from "./fields.js";
+import { dlgT, oti } from "./item-row.js";
+import { KEEP, OTHER, aplicaLote, atalhoOuNumero, chipLote, chipManter, janelaLote } from "./save-items.js";
+import { fail, toast } from "./toast.js";
+import { finalizeThen } from "./viewer.js";
+
+export function selRender() {
   if (base.name === "room") { const z = $("#zones"); if (z) z.innerHTML = zonesHtml(base.id); return; }
   if (base.name === "cons" || base.name === "bens" || base.name === "vendas") { renderView(false); return; } // O Selecionar dos Consumíveis; E dos Bens; E de Vendas
   const el = $("#results");
   if (el && eBusca(base.name)) el.innerHTML = resultsHtml(base.q, base.name === "itens");
 }
-function selStart(first = null) {
-  SEL = new Set(first ? [first] : []);
-  SEL_TELA = base.name;
-  SEL_ROOM = base.name === "room" ? base.id : "";
+export function selStart(first = null) {
+  setSEL(new Set(first ? [first] : []));
+  setSEL_TELA(base.name);
+  setSEL_ROOM(base.name === "room" ? base.id : "");
   try { history.pushState({ ...(history.state || {}), invSel: 1 }, ""); } catch { /* sem histórico */ }
   selRender();
 }
@@ -27,38 +45,38 @@ document.addEventListener("contextmenu", (e) => {
 });
 // Os marcados que dá para juntar: de 2 a 6 do mesmo tipo (da casa, bens ou consumíveis)
 const JUNTA_MAX = 6;
-function juntaveis() {
+export function juntaveis() {
   const its = SEL && SEL.size >= 2 && SEL.size <= JUNTA_MAX ? [...SEL].map((id) => D.itemById.get(id)).filter(Boolean) : [];
   const tipo = (i) => (isCons(i.room) ? "c" : isBens(i.room) ? "b" : "");
   return its.length >= 2 && its.every((i) => tipo(i) === tipo(its[0])) ? its : [];
 }
 // a barra do Selecionar, a mesma nas cinco telas: o botão da tela (Pôr à venda, Arquivar), o Juntar, só quando dá, e o Alterar
-function selBarra(n, nome, act = "", icone = "", txt = "") {
+export function selBarra(n, nome, act = "", icone = "", txt = "") {
   const bts = [act ? `<button type="button" class="btn" data-act="${act}"${n ? "" : " disabled"}>${ic(icone)}${txt}</button>` : "",
     juntaveis().length ? `<button type="button" class="btn" data-act="sel-juntar">${ic("merge")}Juntar</button>` : ""].filter(Boolean);
   return `<div class="selbar${["", " dois", " tres"][bts.length]}">${bts.join("")}<button type="button" class="btn primary" data-act="sel-change"${n ? "" : " disabled"}>${ic("edit")}${n ? `Alterar ${nome}` : "Alterar"}</button></div>`;
 }
-function selEnd() {
+export function selEnd() {
   if (history.state && history.state.invSel) { history.back(); return; } // o popstate abaixo sai
-  SEL = null; selRender();
+  setSEL(null); selRender();
 }
-window.addEventListener("popstate", () => { if (SEL && !(history.state && history.state.invSel) && !stack.length) { SEL = null; selRender(); } });
+window.addEventListener("popstate", () => { if (SEL && !(history.state && history.state.invSel) && !stack.length) { setSEL(null); selRender(); } });
 // os marcados desta tela (os que saíram da lista desmarcam), ou null fora do Selecionar
-function selDaTela(tela, lista, sala = null) {
+export function selDaTela(tela, lista, sala = null) {
   if (!SEL || SEL_TELA !== tela || (sala && SEL_ROOM !== sala)) return null;
   const ok = new Set(lista.map((i) => i.id));
   for (const id of [...SEL]) if (!ok.has(id)) SEL.delete(id);
   return SEL;
 }
 // a linha da contagem: quantos há e o Selecionar; no Selecionar, quantos marcados e o Todos (todos: já estão todos)
-const linhaConta = (sel, todos, conta, pode = true) => (sel
+export const linhaConta = (sel, todos, conta, pode = true) => (sel
   ? `<div class="ssum sel"><button type="button" class="btn ghost icon sm" data-act="sel-end" aria-label="Cancelar seleção">${ic("close")}</button>
         <span class="sel-n">${sel.size ? plural(sel.size, "selecionado", "selecionados") : "Selecionar"}</span>
         <button type="button" class="btn ghost sm" data-act="sel-all">${ic("checks", "sm")}${sel.size && todos ? "Nenhum" : "Todos"}</button></div>`
   : `<div class="ssum">${conta}${pode ? `<button type="button" class="sel-go" data-act="sel-start">${ic("checks", "sm")}Selecionar</button>` : ""}</div>`);
 // Alterar N itens: cada campo começa em Manter (nada muda até escolher outra coisa), como no ResolvIA; dá para mudar o
 // cômodo, a categoria e a zona juntos. Em outro cômodo, o item ganha um código novo e fica sem zona (ou na zona escolhida).
-function selEdit() {
+export function selEdit() {
   const todos = [...SEL].map((id) => D.itemById.get(id)).filter(Boolean);
   if (SEL_TELA === "vendas") return todos.length ? selEditVenda(todos) : undefined;
   if (todos.length && todos.every((i) => isCons(i.room))) return selEditCons(todos);
@@ -111,7 +129,7 @@ function selEdit() {
 // Juntar N itens, os cadastrados mais de uma vez: a pessoa diz qual fica (o mais completo já vem marcado) e a janela mostra o que vem dos outros. O
 // servidor junta tudo (juntar.py) e guarda o que o Desfazer precisa; os outros vão para os Apagados. A Quantidade: Somar (duas cadeiras iguais) ou É
 // o mesmo item (cadastrado duas vezes: a quantidade e o valor do que fica)
-async function openJuntar(its, bt) {
+export async function openJuntar(its, bt) {
   const cons = isCons(its[0].room), dois = its.length === 2;
   const titulo = `Juntar ${plural(its.length, ...(cons ? ["consumível", "consumíveis"] : isBens(its[0].room) ? ["bem", "bens"] : ["item", "itens"]))}`;
   const era = bt.innerHTML;
@@ -156,7 +174,7 @@ async function openJuntar(its, bt) {
     ok.disabled = true; ok.innerHTML = `<span class="spin"></span>Juntando`;
     try {
       const r = await API.post("api/items/juntar", { fica, ids: its.map((i) => i.id), mesmo: !soma });
-      if (SEL) SEL = new Set(); // feita a mudança, os itens ficam desmarcados (como no Alterar)
+      if (SEL) setSEL(new Set()); // feita a mudança, os itens ficam desmarcados (como no Alterar)
       await loadData();
       finalizeThen(entry, () => {
         refreshAll();

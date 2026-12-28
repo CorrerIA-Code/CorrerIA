@@ -1,4 +1,16 @@
 /* Os preços dos jogos e os grátis. */
+import { card, lbl } from "../components/header.js";
+import { esc, ic } from "../components/icons.js";
+import { linhaTit } from "../components/title-row.js";
+import { render } from "../core/render.js";
+import { S, api } from "../core/state.js";
+import { soDono } from "../core/theme.js";
+import { dia, plural } from "../helpers/format.js";
+import { site } from "../shared/ai-usage.js";
+import { FALTA, faltaHtml, faltou } from "./home.js";
+import { NOV_HORAS, quandoNov } from "./more.js";
+import { campoCada, quemRecebe } from "./settings-options.js";
+
 /* ----------: em Integrações, uma chave por loja (desligada de início; ligada, conectar), os Preços dos jogos e o Grátis na Epic; Mais › Biblioteca
    de jogos, onde nada entra sozinho na lista (a pessoa escolhe o Quero jogar ou o Jogando); o Menor preço na ficha; o Continuar jogando, o Em
    promoção e o Grátis na Epic no Agora */
@@ -31,17 +43,17 @@ const LOJA_FORM = {
   psn: { entrar: 'Pegar o acesso da PlayStation', txt: `Entre primeiro na sua conta, em ${site('https://www.playstation.com/pt-br/', 'playstation.com')}, neste navegador. Depois, toque em <b>Pegar o acesso da PlayStation</b>, copie tudo o que aparecer na página e cole aqui. Não saia da conta no site: sair cancela o acesso.`,
     campos: [['codigo', 'O texto da PlayStation', 'key', 'password', 'Cole aqui']] },
 };
-const NOME_LOJA = { steam: 'Steam', epic: 'Epic', gog: 'GOG', xbox: 'Xbox', amazon: 'Amazon', ea: 'EA', ubisoft: 'Ubisoft', battlenet: 'Battle.net', psn: 'PlayStation' };
-const BIB_SIT = { quero: 'Quero jogar', jogando: 'Jogando', acompanhando: 'Acompanhando', visto: 'Jogado' };
-const lojasL = () => S.e.lojas.lojas;
-const bibOn = () => !!(S.e && S.e.ajustes.tipos.jogo && lojasL().some(x => x.ligada));
-const preOn = () => !!(S.e && S.e.ajustes.tipos.jogo && S.e.ajustes.precos);
-const graOn = () => !!(S.e && S.e.ajustes.tipos.jogo && S.e.ajustes.gratis);
-const horasTxt = m => m == null ? '' : m < 60 ? (m ? `${m} min` : 'não jogou') : m >= 600 ? `${Math.round(m / 60)} h` : `${(m / 60).toFixed(1).replace('.', ',')} h`;
-const dinheiro = (v, moeda) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: moeda }).format(v);
+export const NOME_LOJA = { steam: 'Steam', epic: 'Epic', gog: 'GOG', xbox: 'Xbox', amazon: 'Amazon', ea: 'EA', ubisoft: 'Ubisoft', battlenet: 'Battle.net', psn: 'PlayStation' };
+export const BIB_SIT = { quero: 'Quero jogar', jogando: 'Jogando', acompanhando: 'Acompanhando', visto: 'Jogado' };
+export const lojasL = () => S.e.lojas.lojas;
+export const bibOn = () => !!(S.e && S.e.ajustes.tipos.jogo && lojasL().some(x => x.ligada));
+export const preOn = () => !!(S.e && S.e.ajustes.tipos.jogo && S.e.ajustes.precos);
+export const graOn = () => !!(S.e && S.e.ajustes.tipos.jogo && S.e.ajustes.gratis);
+export const horasTxt = m => m == null ? '' : m < 60 ? (m ? `${m} min` : 'não jogou') : m >= 600 ? `${Math.round(m / 60)} h` : `${(m / 60).toFixed(1).replace('.', ',')} h`;
+export const dinheiro = (v, moeda) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: moeda }).format(v);
 const naLoja = x => (x.loja ? ` na ${x.loja}` : '');
-const corteTxt = x => (x.corte ? ` (−${x.corte}%)` : '');
-const ateTxt = iso => 'até ' + new Date(iso + ':00Z').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+export const corteTxt = x => (x.corte ? ` (−${x.corte}%)` : '');
+export const ateTxt = iso => 'até ' + new Date(iso + ':00Z').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 const mesAno = iso => new Date(iso.slice(0, 10) + 'T12:00:00').toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '').replace(' de ', ' ');
 const swAj = (k, nome, txt, icone) => `<div class="linha-sw"><div><b>${ic(icone, 'ic-s')}${nome}</b><span>${txt}</span></div>
       <button class="sw${S.e.ajustes[k] ? ' on' : ''}" data-a="aj" data-k="${k}" role="switch" aria-checked="${!!S.e.ajustes[k]}" aria-label="${nome}"></button></div>`;
@@ -97,20 +109,20 @@ function cardGratis() {
 }
 // as lojas, os preços e o grátis, só com os jogos ligados (o Opção desligada some de tudo)
 const cardLojas = () => card('lojas', 'library', 'Lojas de jogos', `<p class="lead">Ligue as lojas que a casa usa. Os jogos aparecem em Mais › Biblioteca de jogos.</p>${lojasL().map(blocoLoja).join('')}`);
-const cardsLojas = () => (S.e.ajustes.tipos.jogo ? cardLojas() + cardPrecos() + cardGratis() : '');
-function carregarPre(forcar) {
+export const cardsLojas = () => (S.e.ajustes.tipos.jogo ? cardLojas() + cardPrecos() + cardGratis() : '');
+export function carregarPre(forcar) {
   if (!(preOn() || graOn()) || S.prePedindo || ((S.pre || FALTA.has('precos')) && !forcar)) return;
   S.prePedindo = true;
   FALTA.delete('precos');
   api.get('precos').then(r => { S.pre = r; }).catch(err => faltou('precos', err, () => carregarPre(true))).finally(() => { S.prePedindo = false; render(); vigiarLojas(); });
 }
-function carregarBib(forcar) {
+export function carregarBib(forcar) {
   if (!bibOn() || S.bibPedindo || ((S.bib || S.bibErro) && !forcar)) return;  // Sem conexão, pedia de novo sem parar
   S.bibPedindo = true;
   api.get('biblioteca').then(r => { S.bib = r; S.bibErro = ''; }).catch(err => { S.bibErro = err.message; }).finally(() => { S.bibPedindo = false; render(); });
 }
 // lendo uma loja ou conferindo os preços: a tela pergunta de 2 em 2 s
-function vigiarLojas() {
+export function vigiarLojas() {
   if (S.lojaTimer || !(lojasL().some(x => x.atualizando) || (S.pre && S.pre.ativo))) return;
   S.lojaTimer = setTimeout(async () => {
     S.lojaTimer = 0;
@@ -124,17 +136,17 @@ function vigiarLojas() {
     vigiarLojas();
   }, 2000);
 }
-const precoDe = k => (preOn() && S.pre && S.pre.jogos[k]) || null;
-const precoCurto = p => (p.atual ? dinheiro(p.atual.valor, p.atual.moeda) + naLoja(p.atual) + corteTxt(p.atual) : 'Sem oferta agora');
-function precoHtml(p) {
+export const precoDe = k => (preOn() && S.pre && S.pre.jogos[k]) || null;
+export const precoCurto = p => (p.atual ? dinheiro(p.atual.valor, p.atual.moeda) + naLoja(p.atual) + corteTxt(p.atual) : 'Sem oferta agora');
+export function precoHtml(p) {
   const a = p.atual, m = p.menor;
   return `<dl class="onde"><div><dt>Agora</dt><dd>${a ? `${a.link ? site(esc(a.link), esc(dinheiro(a.valor, a.moeda))) : esc(dinheiro(a.valor, a.moeda))}${esc(naLoja(a) + corteTxt(a))}` : 'Sem oferta'}</dd></div>
       ${m ? `<div><dt>Menor de todos</dt><dd>${esc(dinheiro(m.valor, m.moeda) + naLoja(m))}${m.em ? `, ${esc(mesAno(m.em))}` : ''}</dd></div>` : ''}</dl>
       ${p.promo ? `<p class="pre-promo">${ic('zap', 'ic-s')}Em promoção: perto do menor preço de todos.</p>` : ''}`;
 }
-const creditoPre = () => (S.pre.fonte === 'itad' ? `Preços do ${site('https://isthereanydeal.com', 'IsThereAnyDeal')}, no Brasil` : `Preços da ${site('https://www.cheapshark.com', 'CheapShark')}, em dólar`);
+export const creditoPre = () => (S.pre.fonte === 'itad' ? `Preços do ${site('https://isthereanydeal.com', 'IsThereAnyDeal')}, no Brasil` : `Preços da ${site('https://www.cheapshark.com', 'CheapShark')}, em dólar`);
 // a ficha de um jogo em Quero jogar: o melhor preço de agora e o menor de todos (os que a casa já tem numa loja ficam de fora)
-function campoPreco(t) {
+export function campoPreco(t) {
   if (!preOn() || t.tipo !== 'jogo') return '';
   carregarPre();
   const p = precoDe(t.id);
@@ -142,7 +154,7 @@ function campoPreco(t) {
   return `<div class="campo" data-resumo="${p ? esc(precoCurto(p)) : 'sem preço'}">${lbl('percent', 'Menor preço')}${p ? precoHtml(p) : '<p class="vazio">Sem preço. Vem na próxima conferência.</p>'}
       <p class="credito">${creditoPre()}${p && p.em ? `, de ${esc(dia(p.em.slice(0, 10)))}` : ''}.</p></div>`;
 }
-function agoraPromo() {
+export function agoraPromo() {
   carregarPre();
   const promo = S.pre ? Object.entries(S.pre.jogos).filter(([, p]) => p.promo) : [];
   if (!promo.length) return '';

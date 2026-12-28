@@ -1,4 +1,18 @@
 /* Configurações › Dados: exportar, importar, backups e versões. */
+import { FALTA, faltaJanela, faltou } from "../api/server.js";
+import { ic } from "../components/date-field.js";
+import { linhaChave, maisCab, maisLead, tituloLinha } from "../components/search.js";
+import { FOLHA, abrirFolha, pintarFolha } from "../components/sheet.js";
+import { DEMO } from "../core/constants.js";
+import { render } from "../core/render.js";
+import { api } from "../core/save.js";
+import { S } from "../core/state.js";
+import { brl, esc, fData, junta, plural } from "../helpers/format.js";
+import { administra } from "../shared/home-assistant.js";
+import { daCasa } from "../shared/house.js";
+import { naoAbriu } from "./home.js";
+import { juntarE } from "./saving-tips.js";
+
 /* --------- Dados */
 // Embaixo dos botões do backup, por que ele não sai: a pasta que não deixa gravar ou, com o Criar backup sozinho ligado, menos de 2 GB livres
 // (S.backups: a resposta do api/backups)
@@ -9,7 +23,7 @@ function notaBackup() {
     ? `O backup sozinho está parado: há menos de 2\u00a0GB livres no ${daCasa().maquina}. Libere espaço.` : '';
   return t && `<p class="nota bk-nota">${t}</p>`;
 }
-function maisDados() {
+export function maisDados() {
   // Exportar como no InventarIA, no ResolvIA e no CronologIA: uma linha por arquivo, o que ele tem e o botão
   // 1.192.0: com os dados que não abriram, o Exportar e o Criar backup guardariam a casa vazia: desligados, com o porquê em cima
   const ruim = S.d.dados.nao_abriu, dono = administra(), naoFaz = ruim || semShare();
@@ -48,13 +62,13 @@ function maisDados() {
 const tamanhoTxt = n => n >= 1048576 ? `${(n / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
 
 // a lista para a janela, um pedido de cada vez; o que não veio (sem conexão) fica escrito nela (FALTA), e não «Nenhum backup»
-function pedirBackups() {
+export function pedirBackups() {
   if (S.backups != null || S.bkPedido) return;
   S.bkPedido = true;
   FALTA.delete('backups');
   api.backups().then(b => { S.backups = b; if (notaBackup()) render(); }, e => faltou('backups', e, pedirBackups)).then(() => { S.bkPedido = false; if (FOLHA) pintarFolha(); });
 }
-function abrirBackups() {
+export function abrirBackups() {
   abrirFolha(() => {
     const bks = S.backups && S.backups.backups;
     return {
@@ -73,8 +87,8 @@ function abrirBackups() {
 
 /* --------- versões */
 // O Começar do zero conta tudo o que sai (antes, só os investimentos e os bancos: quem usa só o Caixa lia «0 e 0»)
-const lancsContados = d => d.lancamentos.filter(l => !l.pulado).length;
-function oQueSai(d) {
+export const lancsContados = d => d.lancamentos.filter(l => !l.pulado).length;
+export function oQueSai(d) {
   const l = [[lancsContados(d), 'lançamento', 'lançamentos'], [d.recorrencias.length, 'fixo', 'fixos'], [d.investimentos.length, 'investimento', 'investimentos'],
     [d.bancos.length, 'banco', 'bancos'], [d.beneficios.length, 'benefício', 'benefícios'], [d.metas.length, 'oportunidade', 'oportunidades'], [d.cofrinhos.length, 'cofrinho', 'cofrinhos'], [d.financiamentos.length, 'financiamento', 'financiamentos']].filter(x => x[0]).map(x => plural(...x));
   if (d.horas.length) l.push('as horas lançadas');
@@ -82,7 +96,7 @@ function oQueSai(d) {
 }
 // e cada versão diz o que tem dentro: os lançamentos primeiro
 const oQueTem = v => [v.lancamentos && plural(v.lancamentos, 'lançamento', 'lançamentos'), v.investimentos && plural(v.investimentos, 'investimento', 'investimentos'), v.investimentos && brl(v.total, 0)].filter(Boolean);
-function abrirVersoes() {
+export function abrirVersoes() {
   let lista = null;
   const pedir = () => api.versoes().then(l => { lista = l; }, e => faltou('versoes', e, pedir)).then(() => { if (FOLHA) pintarFolha(); });
   FALTA.delete('versoes');

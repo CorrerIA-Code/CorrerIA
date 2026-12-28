@@ -1,8 +1,17 @@
 /* O Adicionar aberto pelo CorrerIA. */
-$('novoListaEsc').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b){ ADD_LISTA = b.dataset.v; pintaListaAdd(); } });
+import { BASE, GRAVANDO, copia } from "../api/server.js";
+import { JN, fechaJanela, pedeFechar, sairAberto } from "../components/window.js";
+import { poeSetorAdd } from "../screens/compare.js";
+import { abreItemJn, pintaListaAdd, setADD_LISTA } from "../screens/item-window.js";
+import { CAMPOS_KEY, OUTRO_AVISO, abreRep, camposFechados, setOUTRO_AVISO } from "../screens/restock-form.js";
+import { $, NOVO } from "./boot.js";
+import { tudo } from "./navigation.js";
+import { estado, setEstado } from "./state.js";
+
+$('novoListaEsc').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b){ setADD_LISTA(b.dataset.v); pintaListaAdd(); } });
 $('novoSetorEsc').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b) poeSetorAdd(b.dataset.v); });
 // os campos da janela que fecham pelo título (o aparelho lembra os fechados, como o A cada da Reposição)
-function pintaCamposAdd(){
+export function pintaCamposAdd(){
   var f = camposFechados();
   Array.prototype.forEach.call($('addArea').querySelectorAll('[data-acampo]'), function(c){
     var k = c.dataset.acampo, fe = f.indexOf('add-' + k) >= 0, tt = c.querySelector('[data-adobra]'), v = tt.querySelector('.fl-val'), s = c.querySelector('.escolhas');
@@ -10,7 +19,7 @@ function pintaCamposAdd(){
     if (v && s) v.textContent = '· ' + ((s.querySelector('[aria-pressed="true"]') || {}).textContent || 'Nenhuma');
   });
 }
-function abreCampoAdd(k){ var c = $('addArea').querySelector('[data-acampo="' + k + '"]'); if (c){ c.classList.remove('fechado'); c.querySelector('[data-adobra]').setAttribute('aria-expanded', 'true'); } }
+export function abreCampoAdd(k){ var c = $('addArea').querySelector('[data-acampo="' + k + '"]'); if (c){ c.classList.remove('fechado'); c.querySelector('[data-adobra]').setAttribute('aria-expanded', 'true'); } }
 function dobraCampoAdd(tt){
   var k = 'add-' + tt.dataset.adobra, l = camposFechados().filter(function(x){ return x !== k; });
   if (tt.getAttribute('aria-expanded') === 'true') l.push(k);
@@ -20,7 +29,7 @@ function dobraCampoAdd(tt){
 $('addArea').addEventListener('click', function(e){ var tt = e.target.closest('[data-adobra]'); if (tt) dobraCampoAdd(tt); });
 $('addArea').addEventListener('keydown', function(e){ var tt = e.target.closest('[data-adobra]'); if (tt && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); dobraCampoAdd(tt); } });
 // dois por linha; com um número ímpar à vista (sem a IA, sem o Falar, sem o Histórico), o último ocupa a linha
-function arrumaTiles(){
+export function arrumaTiles(){
   var ts = [].filter.call(document.querySelectorAll('.ler-tiles > .ler-tile'), function(x){ x.style.gridColumn = ''; return !x.hidden && getComputedStyle(x).display !== 'none'; });
   if (ts.length % 2) ts[ts.length - 1].style.gridColumn = '1 / -1';
 }
@@ -34,7 +43,7 @@ function avisaNovo(o){ if (window.parent !== window) window.parent.postMessage(o
 /* 1.153.9 (achado com os apps ligados entre si: sem conexão, o item se perdia calado, e o Adicionar e abrir outro deixava a janela em
    branco, presa sobre o CorrerIA): nessa janela, o que limpa ou fecha espera gravar (aoGravar). Sem gravar, ela fica com o que a
    pessoa escreveu e com o aviso, como nos outros apps; fechada no meio, vai o erro 'salvar', e o CorrerIA avisa */
-function aoGravar(fn){ if (NOVO) NOVO.aoGravar = fn; else fn(); }
+export function aoGravar(fn){ if (NOVO) NOVO.aoGravar = fn; else fn(); }
 if (NOVO) ['click', 'submit'].forEach(function(ev){  // gravando, o segundo toque não vale; o X, sim
   $('jnCorpo').addEventListener(ev, function(e){ if (GRAVANDO){ e.stopPropagation(); e.preventDefault(); } }, true);
 });
@@ -47,7 +56,7 @@ function fimNovo(ev, nomes, erro){
   avisaNovo(o);
   fechaJanela();
 }
-function abreNovo(){
+export function abreNovo(){
   if (!NOVO_ABRE.hasOwnProperty(NOVO.tipo)){ NOVO.fim = true; avisaNovo({novo:'fechou', tipo:NOVO.tipo, erro:'tipo'}); return; }
   NOVO.novos = NOVO_ABRE[NOVO.tipo]();
   var depois = JN.aoFechar;
@@ -66,12 +75,12 @@ function novosNaoVistos(){
   var v = NOVO.vistos || (NOVO.vistos = {});
   return NOVO.novos().filter(function(x){ return !v[x]; });
 }
-function novoGravou(ok){
-  var outro = OUTRO_AVISO; OUTRO_AVISO = false;
+export function novoGravou(ok){
+  var outro = OUTRO_AVISO; setOUTRO_AVISO(false);
   if (!NOVO || !NOVO.novos || NOVO.fim) return;
   var gravado = NOVO.aoGravar; NOVO.aoGravar = null;
   if (!ok){
-    estado = copia(BASE); $('addMsg').textContent = ''; tudo();
+    setEstado(copia(BASE)); $('addMsg').textContent = ''; tudo();
     if (!JN) fimNovo('fechou', null, 'salvar');
     return;
   }

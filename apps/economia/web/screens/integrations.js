@@ -1,4 +1,22 @@
 /* As chaves e os testes dos serviços de fora. */
+import { erroMsg, lida, semHA, toast } from "../api/server.js";
+import { ligaPrazo, virgula } from "../components/custom-field.js";
+import { CFG_Q, aplicaBuscaCfg } from "../components/search-box.js";
+import { $, esc } from "../core/boot.js";
+import { tudo } from "../core/navigation.js";
+import { salvar } from "../core/save.js";
+import { D, MODO, estado } from "../core/state.js";
+import { marcaMkt } from "../helpers/offers.js";
+import { administra } from "../shared/home-assistant.js";
+import { pintaSentido } from "./ai-settings.js";
+import { GR, pintaGraficos } from "./charts.js";
+import { semRespostaTxt, tentaAqui } from "./fuel.js";
+import { juntaE } from "./lists.js";
+import { pintaDeals } from "./offers.js";
+import { carregaRotas } from "./route.js";
+import { atualizaRegiao, iaOn, kmEntrega } from "./settings-options.js";
+import { MKT_API, pelaApi, pintaLojas } from "./stores.js";
+
 ligaPrazo('entregaKm', {prontos:[], un:['km'], ex:25, rot:'Distância em km', faixa:function(){ return [Math.floor(estado.raio_km) + 1, 50]; }, valor:function(){ return {n:kmEntrega(), un:'km'}; },
   guarda:function(p){ estado.online.entrega_km = p.n; salvar('Mercados que entregam: até ' + virgula(p.n) + ' km'); atualizaRegiao(); }});
 
@@ -28,7 +46,7 @@ function ordenaFontes(){
   var nova = ls.slice().sort(function(a, b){ return lugar(a) - lugar(b); });
   if (nova.some(function(l, i){ return l !== ls[i]; })) nova.forEach(function(l){ cx.appendChild(l); });
 }
-function abreFonte(l, abrir){ l.classList.toggle('fechado', !abrir); l.firstElementChild.setAttribute('aria-expanded', String(!!abrir)); }
+export function abreFonte(l, abrir){ l.classList.toggle('fechado', !abrir); l.firstElementChild.setAttribute('aria-expanded', String(!!abrir)); }
 $('fontes').addEventListener('click', function(e){
   var b = e.target.closest('.agrupar-l'); if (!b) return;
   window.semPular.segurar(b);
@@ -125,7 +143,7 @@ function testou(nome, st, j){
 function shSt(msg, ok){ fonteSt('shSt', msg, ok); }
 // abrir a aba duas vezes seguidas (o menu e a aba guardada) não lê de novo: a segunda leitura apagava o que já foi digitado
 var INTEG_EM = 0;
-function carregaShopee(forcar){
+export function carregaShopee(forcar){
   if (MODO === 'addon' && !forcar && Date.now() - INTEG_EM < 3000){ pintaIntegSt(); return; }
   INTEG_EM = Date.now();
   pintaQuemMexe(INTEG || {});
@@ -161,9 +179,9 @@ function carregaShopee(forcar){
 }
 // o que o Instagram e a Shopee trazem, só quando acontece: o Instagram precisa da IA e dos folhetos (Mais › Configurações › Opções);
 // a Shopee precisa da aba Online e, sem a API, da IA com a Shopee marcada na aba Online de Mais › Lojas
-var INTEG = null;
+export var INTEG = null;
 var API_NA_TELA = '';
-function pintaIntegSt(){
+export function pintaIntegSt(){
   if (!INTEG) return;
   pintaCotasInteg();
   var api = Object.keys(MKT_API).filter(pelaApi).join();
@@ -241,7 +259,7 @@ $('spMl').addEventListener('change', salvaSerpOpts);
 ligaApagar('spApagar', 'serpapi', 'Chave do SerpApi apagada');
 // ----- Cotas das integrações nos Gráficos (padrão de barras do CorrerIA) e faixa colorida nos cartões -----
 function restaTxt(n){ return (n === 1 ? 'resta ' : 'restam ') + n.toLocaleString('pt-BR'); }
-function cotasGraficoHtml(){
+export function cotasGraficoHtml(){
   if (!INTEG) return '';
   var rows = [], sp = INTEG.serpapi || {}, br = INTEG.brave || {}, g = INTEG.google || {};
   if (sp.tem_chave){
@@ -371,17 +389,17 @@ $('opSair').addEventListener('change', function(){
 });
 // ----- «Esse preço está bom?» -----: a IA de pesquisar na internet, com o Usar IA; o cartão e a chave saíram. PB_ON (o botão nas ofertas) vem do
 // servidor (o preco_bom.modo do api/integracoes)
-var PB_ON = false, PB = {}, PB_PEDE = {};
+export var PB_ON = false, PB = {}, PB_PEDE = {};
 // ligar ou desligar o Usar IA ou o Usar com o CorrerIA muda o Para reconhecer o mesmo produto e o botão do preço: lê de novo só eles
-function recarregaGemini(){
+export function recarregaGemini(){
   if (MODO !== 'addon') return;
   fetch('api/integracoes', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ pintaSentido(j); pintaPrecoBom(j); }).catch(function(){});
 }
-function pintaPrecoBom(j){
+export function pintaPrecoBom(j){
   PB_ON = !!((j && j.preco_bom) || {}).modo;
   if (D) pintaDeals();
 }
-function precoBom(id){
+export function precoBom(id){
   if (PB_PEDE[id]) return;
   PB_PEDE[id] = true; delete PB[id]; pintaDeals();
   fetch('api/preco-bom', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:id})})
@@ -392,7 +410,7 @@ function precoBom(id){
 ligaApagar('shApagar', 'shopee', 'Chaves da Shopee apagadas');
 
 // ----- Versões anteriores: as 3 cópias mais recentes do config.json -----
-function guardarVersao(motivo){
+export function guardarVersao(motivo){
   if (MODO !== 'addon') return Promise.resolve();
   return fetch('api/versoes/guardar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({motivo:motivo})}).then(function(r){
     // Antes de importar, o servidor confere se a pessoa administra o Home Assistant; a recusa dele para a importação

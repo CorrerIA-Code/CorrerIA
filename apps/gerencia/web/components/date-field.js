@@ -1,5 +1,10 @@
 /* O campo de data com o calendário. */
-const ic = (n, c = 'ic') => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
+import { MESES_LONGOS } from "../helpers/cash-math.js";
+import { MESES, esc, hoje, iso, pData } from "../helpers/format.js";
+import { maisMesesD } from "../screens/benefits.js";
+import { P } from "./icons.js";
+
+export const ic = (n, c = 'ic') => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
 
 /* ------------------------------------------------------------------ campo de data */
 // O campo de data da família (o modelo é o Prazo do ResolvIA): atalhos em botões (Hoje, Amanhã, Sábado, Próx. semana;
@@ -8,10 +13,10 @@ const ic = (n, c = 'ic') => `<svg class="${c}" viewBox="0 0 24 24" fill="none" s
 // O valor fica num campo escondido com o mesmo data-* de antes (data-lf="data", data-f="vencimento"...): escolher
 // muda o valor e manda o "input", e quem cuidava do campo continua cuidando.
 //   campoData(id, rotulo, valor, liga, { tipo: 'futuro'|'passado'|'livre'|'longe', min, max, opcional, ajuda })
-const DC = {}; // por id: as opções do campo e o mês aberto ({mes: 'AAAA-MM', meses: true} ou nada)
+export const DC = {}; // por id: as opções do campo e o mês aberto ({mes: 'AAAA-MM', meses: true} ou nada)
 const DIAS_INI = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
-const DIAS_LONGOS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-const addDias = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+export const DIAS_LONGOS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+export const addDias = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 // os atalhos de cada tipo de data (os que passam do mínimo ou do máximo ficam de fora)
 function atalhosData(tipo, h = hoje()) {
   if (tipo === 'passado') return [['Hoje', iso(h)], ['Ontem', iso(addDias(h, -1))]];
@@ -31,7 +36,7 @@ function dataCurta(s, h = hoje()) {
 }
 const mesDe = s => (/^\d{4}-\d{2}/.test(s || '') ? s.slice(0, 7) : iso(hoje()).slice(0, 7));
 function mudaMes(ym, n) { const [y, m] = ym.split('-').map(Number), d = new Date(y, m - 1 + n, 1); return iso(d).slice(0, 7); }
-function campoData(id, rotulo, valor, liga, op = {}) {
+export function campoData(id, rotulo, valor, liga, op = {}) {
   const o = DC[id] = Object.assign(DC[id] && DC[id].liga === liga ? { mes: DC[id].mes, meses: DC[id].meses } : {}, { rotulo, liga, tipo: op.tipo || 'futuro', min: op.min || '', max: op.max || '', opcional: !!op.opcional, ajuda: op.ajuda || '' });
   // op.dobra: fecha pelo título, como os outros campos; fechado, a data (ou Sem data) ao lado
   const dobra = op.dobra ? ` dobra-c" data-dobra="${op.dobra}` : '', val = op.dobra ? `<span class="fl-val">· ${/^\d{4}-\d{2}-\d{2}$/.test(valor || '') ? dataCurta(valor) : 'Sem data'}</span>` : '';
@@ -71,7 +76,7 @@ function dcMes(id, v) {
     <div class="cal-grade">${DIAS_INI.map(t => `<span class="cal-s" aria-hidden="true">${t}</span>`).join('')}${cels.join('')}</div></div>`;
 }
 // redesenha só o campo (o resto da janela fica como está)
-function dcPintar(id) {
+export function dcPintar(id) {
   const box = document.querySelector(`[data-dc="${id}"]`), inp = document.getElementById(id);
   if (!box || !DC[id]) return;
   const tinha = box.contains(document.activeElement);
@@ -82,7 +87,7 @@ function dcPintar(id) {
   if (tinha) dcFoco(id);
 }
 // o foco fica no campo de data depois de redesenhar: no dia escolhido do mês aberto, ou no botão escolhido
-function dcFoco(id) {
+export function dcFoco(id) {
   const b = document.querySelector(`[data-dc="${id}"] .cal-d.on, [data-dc="${id}"] .cal-m.on, [data-dc="${id}"] .cal-tit, [data-dc="${id}"] .chip.on`) || document.querySelector(`[data-dc="${id}"] .dc-outra`);
   if (b) b.focus({ preventScroll: true });
 }
@@ -95,7 +100,7 @@ function dcEscolher(id, v) {
   inp.dispatchEvent(new Event('input', { bubbles: true }));
   dcPintar(id);
 }
-function dcAcao(a, id, v) {
+export function dcAcao(a, id, v) {
   const o = DC[id], inp = document.getElementById(id);
   if (!o) return;
   if (a === 'dc') return dcEscolher(id, v);

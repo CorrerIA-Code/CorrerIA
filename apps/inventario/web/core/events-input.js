@@ -1,9 +1,34 @@
 /* Escrever, escolher, arrastar com o dedo e as teclas. */
+import { API } from "../api/server.js";
+import { renderAiPanel } from "../components/ai-card.js";
+import { topEntry } from "../components/dialog.js";
+import { stack } from "../components/fields.js";
+import { inMore, nav } from "../components/nav.js";
+import { fail, toast } from "../components/toast.js";
+import { loadVoice, renderVoicePanel } from "../components/voice.js";
+import { $, $$, COARSE, LS } from "../helpers/format.js";
+import { openEditor } from "../screens/item-editor.js";
+import { considerarApp, filtraAppsDet, loadAppsDet, setAppsDetBusca } from "../screens/phone-apps.js";
+import { setPesqTab } from "../screens/research.js";
+import { zonaAqui, zonesHtml } from "../screens/room.js";
+import { filtrosDe, updateSearch } from "../screens/search.js";
+import { loadPeople, saveBusca } from "../screens/settings-integrations.js";
+import { CADA, avisoPara, cadaMudou, newsPara, newsPeople, saveNews } from "../screens/settings-news.js";
+import { aiCache, aiStatus, paintVoiceLead, setMoreTab } from "../screens/settings.js";
+import { arrastarTelas } from "../shared/swipe.js";
+import { AMADOS_ABAS, setAmadosVer } from "./constants.js";
+import { setAccent, setAccentDaily } from "./look.js";
+import { renderView } from "./render.js";
+import { base, hashOf, onRoute } from "./router.js";
+import { S, TIPO, debounce, derive, mainTab, pesqTabs, roomFilter, setFocusSearch } from "./state.js";
+import { checkRev } from "./sync.js";
+import { moreTabs } from "./theme.js";
+
 document.addEventListener("submit", (e) => {
   const f = e.target.closest("[data-form]");
   if (!f) return;
   e.preventDefault();
-  if (f.dataset.form === "homesearch") { const q = f.q.value.trim(); focusSearch = true; nav(hashOf({ name: "search", q: q ? { q } : {} })); }
+  if (f.dataset.form === "homesearch") { const q = f.q.value.trim(); setFocusSearch(true); nav(hashOf({ name: "search", q: q ? { q } : {} })); }
   if (f.dataset.form === "search") { const inp = f.q; if (COARSE) inp.blur(); }
 });
 const onSearchInput = debounce((v) => updateSearch({ q: v }), 120);
@@ -15,7 +40,7 @@ document.addEventListener("input", (e) => {
   if (t.matches(".busca-rapida > input")) $(".busca-x", t.parentNode).hidden = !t.value; // O X de toda busca
   if (k === "search-q") onSearchInput(t.value);
   else if (k === "room-filter") onRoomFilter(t.dataset.room, t.value);
-  else if (k === "apps-busca") { appsDetBusca = t.value; filtraAppsDet(); }
+  else if (k === "apps-busca") { setAppsDetBusca(t.value); filtraAppsDet(); }
   else if (CADA[k]) { // O número do Outro (dia ou dias)
     const limpo = t.value.replace(CADA[k].un ? /\D+/g : /[^\d.,]+/g, "");
     if (limpo !== t.value) t.value = limpo;
@@ -23,7 +48,7 @@ document.addEventListener("input", (e) => {
     $(`#${k}-err`).hidden = true;
   }
   else if (k === "home-q" && t.value.trim()) {
-    focusSearch = true;
+    setFocusSearch(true);
     nav(hashOf({ name: "search", q: { q: t.value } }));
     onRoute(); // já troca de tela aqui, para o teclado do celular continuar aberto
   }
@@ -162,21 +187,22 @@ document.addEventListener("keydown", (e) => {
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   // a busca do Início pode estar com o cursor: "/" nela vazia continua sendo o atalho do Buscar
-  if (e.key === "/" && e.target.matches && e.target.matches('[data-input="home-q"]') && !e.target.value) { e.preventDefault(); focusSearch = true; nav("#/buscar"); return; }
+  if (e.key === "/" && e.target.matches && e.target.matches('[data-input="home-q"]') && !e.target.value) { e.preventDefault(); setFocusSearch(true); nav("#/buscar"); return; }
   if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
   if (e.key === "/") {
     e.preventDefault();
     // 1.219.0 (a tecla / nos 8 apps): o Procurar da tela em que a pessoa está; sem ele (e no Agora, que leva até lá), o Buscar
     const campo = base.name === "home" ? null : [...$$('#view input[type="search"]')].find((i) => i.offsetWidth);
     if (campo) campo.focus();
-    else { focusSearch = true; nav("#/buscar"); }
+    else { setFocusSearch(true); nav("#/buscar"); }
   } else if (e.key === "n" || e.key === "N") { e.preventDefault(); openEditor({ room: base.name === "room" ? base.id : null, zone: zonaAqui() || null }); }
 });
 // Arrastar para o lado troca de aba no celular, como no ResolvIA e no CronologIA: Agora ⇄ Buscar ⇄ Cômodos ⇄ Mais.
 // Dentro de um cômodo, arrastar para a direita volta para Cômodos; no relatório, para Mais. Não vale começando na
 // borda da tela (é o Voltar do celular), num campo, numa fileira que rola para o lado ou com uma janela aberta.
 const SWIPE_TABS = () => [["home", "#/"], ["search", "#/buscar"], [mainTab(), TIPO[mainTab()][0]], ["menu", "#/mais"]]; // A 3ª aba é a do tipo
-let slideFrom = 0;
+export let slideFrom = 0;
+export function setSlideFrom(v) { return (slideFrom = v); }
 arrastarTelas({ pode: () => !window.matchMedia("(min-width: 1000px)").matches && !document.querySelector("dialog[open]"), fora: ".tabbar, .side", trocar: (d) => {
   let to = null;
   if (base.name === "room") to = d < 0 ? (base.conferir ? hashOf({ ...base, conferir: false }) : zonaAqui() ? `#/c/${encodeURIComponent(base.id)}` : "#/comodos") : null;

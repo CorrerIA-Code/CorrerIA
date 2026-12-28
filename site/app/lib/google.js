@@ -11,15 +11,20 @@ export const fuso = () => process.env.TZ || Intl.DateTimeFormat().resolvedOption
 export const instante = (texto) => new Date(comFuso(texto.length === 10 ? `${texto}T00:00:00` : texto));
 
 // ---- o que é de qualquer agenda
+/** Sem as etiquetas, também as que só aparecem depois de tirar outra («<<b>script>»). */
+const semMarcas = (t, re = /<[^>]*>/g) => {
+  for (let antes; antes !== t; ) [antes, t] = [t, t.replace(re, "")];
+  return t;
+};
 /** O texto com as marcas de página que o Google põe na descrição → só o texto. */
 export function semHTML(t) {
   if (!/<\/?(br|p|b|i|u|a|ul|ol|li|span|div|strong|em|html-blob)\b[^>]*>|&(nbsp|amp|lt|gt|quot|#39);/i.test(t)) return t;
   const letras = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" };
-  return t
-    .replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_, u, x) => (x.replace(/<[^>]+>/g, "").trim() === u ? u : `${x} (${u})`))
+  const s = t
+    .replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_, u, x) => (semMarcas(x).trim() === u ? u : `${x} (${u})`))
     .replace(/<br\s*\/?>|<\/(p|div|li|ul|ol)>/gi, "\n")
-    .replace(/<li\b[^>]*>/gi, "• ")
-    .replace(/<\/?[a-z][^>]*>/gi, "")
+    .replace(/<li\b[^>]*>/gi, "• ");
+  return semMarcas(s, /<\/?[a-z][^>]*>/gi)
     .replace(/&(nbsp|amp|lt|gt|quot|#39);/gi, (_, x) => letras[x.toLowerCase()])
     .replace(/\n{3,}/g, "\n\n")
     .trim();

@@ -1,6 +1,24 @@
 /* Procurar na casa toda, as encomendas e guardar. */
+import { api, pedir } from "../api/server.js";
+import { esc, ic } from "../components/icons.js";
+import { mosaico } from "../components/mosaic.js";
+import { FALTOU, cardDeNovo, deNovo, paraVer, veio } from "../components/news-badge.js";
+import { aplicarBuscas, buscaTxt, nadaAchado } from "../components/search.js";
+import { abrirTela } from "../core/navigation.js";
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { cab, dobrarTudoBt, fecharCartoes, rotulo, tituloLinha } from "../core/theme.js";
+import { teclado } from "../shared/keep-focus.js";
+import { toast } from "../shared/toast.js";
+import { comProcurar } from "./add-menu.js";
+import { ENC_GRUPOS } from "./gov-emails.js";
+import { icApp } from "./home.js";
+import { topoTela } from "./more.js";
+import { semAcento } from "./rounds.js";
+import { quandoCurto } from "./settings-house.js";
+
 const procPronto = () => semAcento(buscaTxt('casa')).trim().length > 1;
-function procCorpo(e) {
+export function procCorpo(e) {
   const P = S.proc;
   if (!procPronto() || !P) return `<p class="vazio">Escreva o nome de uma coisa, de uma conta ou de um compromisso. Todos os apps ligados respondem.</p>`;
   const linha = x => { const dentro = `<span class="linha-t"><b>${esc(x.nome)}</b>${x.diz ? `<small>${esc(x.diz)}</small>` : ''}</span>`;
@@ -18,7 +36,7 @@ function procCorpo(e) {
       ${mudos.length && !falta.length ? `<section class="card"><p class="lead">${esc(mudos.map(a => a.nome).join(', ').replace(/, ([^,]+)$/, ' e $1'))} não ${mudos.length === 1 ? 'respondeu' : 'responderam'}.</p><div class="dados-acoes"><button class="btn out" data-a="proc-de-novo">${ic('refresh', 'ic-s')}Tentar de novo</button></div></section>` : ''}`;
 }
 // com o teclado do computador, já dá para escrever; no celular, o teclado só abre no toque
-function abrirProcurar() {
+export function abrirProcurar() {
   if (!comProcurar(S.e)) return;
   if (S.tela !== 'procurar') { S.proc = null; abrirTela('procurar'); }
   const i = document.getElementById('busca-casa');
@@ -26,7 +44,7 @@ function abrirProcurar() {
 }
 const pintarProc = () => { const c = document.getElementById('proc-corpo'); if (c && S.e) { c.innerHTML = procCorpo(S.e); fecharCartoes(c); aplicarBuscas(); mosaico(); } };
 let procTimer = 0;
-function procurarNaCasa(ja) {
+export function procurarNaCasa(ja) {
   clearTimeout(procTimer);
   if (!procPronto()) { S.proc = null; pintarProc(); return; }
   const vai = () => {
@@ -42,7 +60,7 @@ function procurarNaCasa(ja) {
   if (ja) vai(); else procTimer = setTimeout(vai, 300);
 }
 
-function telaEncomendas() {
+export function telaEncomendas() {
   const E = S.enc, topo = topoTela('Encomendas', 'Mais');
   if (!E) return `${topo}${FALTOU.encomendas ? cardDeNovo('encomendas') : '<p class="vazio">Abrindo…</p>'}`;
   const botoes = x => (x.grupo !== 'chegou' ? `<button class="btn out peq" data-a="enc-chegou" data-v="${esc(x.id)}">${ic('check', 'ic-s')}Chegou</button><button class="bt-icone peq" data-a="enc-tirar" data-v="${esc(x.id)}" aria-label="Tirar ${esc(x.nome)} da lista" title="Tirar da lista">${ic('x', 'ic-s')}</button>`
@@ -53,7 +71,7 @@ function telaEncomendas() {
   return `${topo}${FALTOU.encomendas ? cardDeNovo('encomendas') : ''}${abertas ? '' : `<section class="card"><p class="vazio">Nenhuma encomenda a caminho.${((S.e.emails || {}).entregas || []).length ? '' : ' Escolha as lojas em Mais › Configurações › Integrações › Conta do Google.'}</p></section>`}
       ${cards.some(Boolean) ? `${dobrarTudoBt('.card > .rot')}${cards.join('')}` : ''}`;
 }
-async function encMudar(corpo, dito, desfazer) {
+export async function encMudar(corpo, dito, desfazer) {
   try {
     const r = await api.post('encomendas/mudar', corpo);
     S.enc = r; render();
@@ -61,14 +79,14 @@ async function encMudar(corpo, dito, desfazer) {
     return true;
   } catch (err) { toast(err.message); return false; }
 }
-function abrirGuardar(id) {
+export function abrirGuardar(id) {
   const x = ((S.enc || {}).itens || []).find(i => i.id === id);
   if (!x) return;
   S.encG = { id, comodo: '', comodos: null }; S.form['enc-nome'] = x.nome === 'Encomenda' ? '' : x.nome; S.janela = 'enc-guardar';
   encComodos();
 }
-const encComodos = () => { delete FALTOU.enc_comodos; render(); return pedir('encomendas/comodos').then(r => { if (S.encG) S.encG.comodos = r.comodos; veio('enc_comodos'); render(); }).catch(err => { FALTOU.enc_comodos = err; render(); }); };
-function guardarCorpo() {
+export const encComodos = () => { delete FALTOU.enc_comodos; render(); return pedir('encomendas/comodos').then(r => { if (S.encG) S.encG.comodos = r.comodos; veio('enc_comodos'); render(); }).catch(err => { FALTOU.enc_comodos = err; render(); }); };
+export function guardarCorpo() {
   const G = S.encG;
   return `<div class="campo">${rotulo('f-enc-nome', 'tag', 'Nome')}<input id="f-enc-nome" class="inp" type="text" data-f="enc-nome" value="${esc(S.form['enc-nome'] || '')}" maxlength="120" autocomplete="off"></div>
       <div class="campo" id="enc-comodos">${tituloLinha('casa', 'Cômodo')}${FALTOU.enc_comodos ? deNovo('enc_comodos') : !G.comodos ? '<p class="vazio">Abrindo…</p>' : !G.comodos.length ? '<p class="vazio">Nenhum cômodo no InventarIA.</p>'
@@ -76,12 +94,12 @@ function guardarCorpo() {
       <div class="jn-pe"><div class="dados-acoes dois"><button class="btn out" data-a="janela-fechar">${ic('x', 'ic-s')}Agora não</button><button class="btn pri" data-a="enc-guardar-ok"${G.indo ? ' disabled' : ''}>${ic('check', 'ic-s')}${G.indo ? 'Guardando…' : 'Guardar'}</button></div></div>`;
 }
 // «hoje às 21:30», «amanhã às 06:00», «03/01 às 06:00»
-function quandoG(iso) {
+export function quandoG(iso) {
   const d = new Date(iso), amanha = new Date();
   amanha.setDate(amanha.getDate() + 1);
   return (d.toDateString() === amanha.toDateString() ? `amanhã ${String(iso).slice(11, 16)}` : quandoCurto(iso)).replace(' ', ' às ');
 }
 // Os blocos (e o tempo de troca de cada um) só valem com a Tela cheia ligada e o Quadro no painel
-const comBlocos = e => !!(e && e.painel && e.cheia && e.quadro && e.quadro.ligado && e.quadro.usar);
+export const comBlocos = e => !!(e && e.painel && e.cheia && e.quadro && e.quadro.ligado && e.quadro.usar);
 /* Nas Opções, só a chave; os quadros ficam em Mais › Quadros */
-const quadrosOn = e => !!(e && e.quadro && e.quadro.disponivel && e.quadro.usar);
+export const quadrosOn = e => !!(e && e.quadro && e.quadro.disponivel && e.quadro.usar);

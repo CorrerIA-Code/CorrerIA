@@ -1,6 +1,30 @@
 /* A janela de um lançamento. */
+import { abrirCamera, fecharCamera } from "../components/camera.js";
+import { campoData, ic } from "../components/date-field.js";
+import { campoCodigo, lerCodigo, porCodigo } from "../components/payment-code.js";
+import { botaoObs } from "../components/photos.js";
+import { iaOn } from "../components/search.js";
+import { confirmar, fecharFolha, pintarFolha } from "../components/sheet.js";
+import { $ } from "../core/constants.js";
+import { INV_SUMIU, persistir, recusar } from "../core/save.js";
+import { S, limparReembolso } from "../core/state.js";
+import { CATEGORIAS_PADRAO, FDS, MESES_LONGOS, acharLanc, addYm, andarFixo, baixaVinculados, cadaTxt, catDe, chavePago, contaDe, contas, dataCaixa, dataFixo, diaExtenso, difYm, fdsTxt, igualarCompra, maiuscula, materializar, mesesFixo, nomeConta, nomeMes, partesDaCompra, quandoFixo, realinharFixo, recMat, recPorId, recebimentosFixos, repeticao, somaMeses, somaPartes, somaValor, textoParte, ymDe, ymHoje } from "../helpers/cash-math.js";
+import { NF2, brl, clone, corOk, esc, fData, hoje, iso, pData, uid } from "../helpers/format.js";
+import { CAM } from "../shared/camera.js";
+import { toast } from "../shared/toast.js";
+import { semCartao } from "./bank-form.js";
+import { botaoOutro, depoisDoOutro, lixeiraPe } from "./benefit-form.js";
+import { botaoBen, ehAssinatura } from "./benefits-reader.js";
+import { dividirOn, rachaDe } from "./cash-flow.js";
+import { LF, ajudaDesfazAporte, aplicadoDe, btOutro, cadaForm, campoFds, campoInvestimentoAporte, errosRacha, errosReemb, escolher, guardarIR, guardarRacha, guardarReemb, invsDoAporte, irDe, irDoForm, lerDoc, linkGratis, luzTravada, mesesForm, nomesFixo, opcoesLanc, outroForm, podeGratis, rachaDoForm, reembDoForm, repeteFixo, round2, setLF, somarAporte, tilesIA, tipoIR } from "./entry-form-parts.js";
+import { criarLigados, limparDescontos, secaoDescontos } from "./income-deductions.js";
+import { conferirAporte } from "./pay.js";
+import { reembOn, reembolsoDe } from "./refunds.js";
+import { ajudaHora, horaTravada, horasCfg } from "./salary-hours.js";
+import { juntarE } from "./saving-tips.js";
+
 /* A câmera do código: a do Digitalizar, sem o disparo e sem a IA. O navegador lê a imagem no próprio aparelho */
-async function lerComCamera() {
+export async function lerComCamera() {
   const formatos = ['itf', 'qr_code'];
   let leitor;
   try {
@@ -24,7 +48,7 @@ async function lerComCamera() {
     await new Promise(r => setTimeout(r, 200));
   }
 }
-function montarFormLanc() {
+export function montarFormLanc() {
   const f = LF, rec = f.tipo === 'receita', hj = iso(hoje());
   const cats = [...S.d.categorias, ...f.catsNovas].filter(c => c.tipo === f.tipo);
   const conta = contaDe(f.conta);
@@ -143,8 +167,8 @@ function montarFormLanc() {
 }
 
 // A parcela em centavos inteiros (64,35 × 100 dá 6434,999…, e 3x saía 21,44, 21,44 e 21,47); a sobra fica na última
-const parcelaDe = (v, n) => Math.floor(Math.round((+v || 0) * 100) / n) / 100;
-function salvarLanc(alcance, eOutro) {
+export const parcelaDe = (v, n) => Math.floor(Math.round((+v || 0) * 100) / n) / 100;
+export function salvarLanc(alcance, eOutro) {
   const f = LF, travada = luzTravada(f) || horaTravada(f);
   f.erros = {};
   if (!(f.valor > 0) && !travada) f.erros.valor = 'Coloque o valor.';  // travado, o valor vem do consumo (zero no começo do mês)
@@ -289,13 +313,13 @@ function salvarLanc(alcance, eOutro) {
   }, novo ? (repeteFixo(f) ? (apo ? `Aporte cadastrado: ${cadaTxt(mesesForm(f))}, também na projeção` : teste ? `Teste grátis cadastrado: acaba em ${diaExtenso(f.data)}` : `Fixo cadastrado: aparece ${cadaTxt(mesesForm(f))}`) : f.repete === 'parcelado' ? `${f.vezes} parcelas lançadas` : 'Lançado') : 'Salvo').then(ok => {
     if (!ok) return;
     if (eOutro) {
-      LF = Object.assign({}, LF, { id: null, valor: 0, descricao: '', obs: '', obsAberta: false, codigo: '', codAberto: undefined, gratisOn: false, gratisLink: '', irOn: false, irQuem: '', irDoc: '', irVolta: 0, irOutra: false, rxOn: false, rxCom: '', rxPagou: '', rxQuanto: '', rxValor: 0, rxOk: '', rxComOutra: false, rxPagouOutra: false, rbOn: false, rbA: '', rbNome: '', rbNomeOutra: false, rbQuanto: '', rbEspera: 0, rbPrazo: '', rbPedido: '', rbFim: null, dataMexida: false, repete: 'nao', erros: {}, pagoMexido: false, catsNovas: [], partes: [], descontos: [], descAberto: false, recibo: null, ligadosNovos: [], recorrencia: null, virtual: false });
+      setLF(Object.assign({}, LF, { id: null, valor: 0, descricao: '', obs: '', obsAberta: false, codigo: '', codAberto: undefined, gratisOn: false, gratisLink: '', irOn: false, irQuem: '', irDoc: '', irVolta: 0, irOutra: false, rxOn: false, rxCom: '', rxPagou: '', rxQuanto: '', rxValor: 0, rxOk: '', rxComOutra: false, rxPagouOutra: false, rbOn: false, rbA: '', rbNome: '', rbNomeOutra: false, rbQuanto: '', rbEspera: 0, rbPrazo: '', rbPedido: '', rbFim: null, dataMexida: false, repete: 'nao', erros: {}, pagoMexido: false, catsNovas: [], partes: [], descontos: [], descAberto: false, recibo: null, ligadosNovos: [], recorrencia: null, virtual: false }));
       depoisDoOutro('#lf-desc');
     } else fecharFolha();
   });
 }
 
-function excluirLanc() {
+export function excluirLanc() {
   const f = LF;
   const removerReal = (d, id) => { d.lancamentos = d.lancamentos.filter(x => x.id !== id); };
   if (f.recorrencia) {

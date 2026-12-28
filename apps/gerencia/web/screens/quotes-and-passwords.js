@@ -1,5 +1,20 @@
 /* As cotações e as senhas dos PDFs. */
-function cotaBrapiHtml(cota) {
+import { FALTA, faltaCartao, faltou } from "../api/server.js";
+import { ic } from "../components/date-field.js";
+import { maisCab, maisLead, rotuloCampo } from "../components/search.js";
+import { abrirFolha, fecharFolha, pintarFolha } from "../components/sheet.js";
+import { $, DEMO } from "../core/constants.js";
+import { render } from "../core/render.js";
+import { api } from "../core/save.js";
+import { S, normalizar } from "../core/state.js";
+import { SO_CHAVES } from "../core/theme.js";
+import { esc, fData, pData } from "../helpers/format.js";
+import { site } from "../shared/ai-usage.js";
+import { administra } from "../shared/home-assistant.js";
+import { toast } from "../shared/toast.js";
+import { ADICIONADO, botaoOutro, depoisDoOutro } from "./benefit-form.js";
+
+export function cotaBrapiHtml(cota) {
   if (!cota || !cota.limite) return '';
   const u = Math.max(0, Number(cota.usadas) || 0);
   const lim = Math.max(1, Number(cota.limite) || 15000);
@@ -8,7 +23,7 @@ function cotaBrapiHtml(cota) {
   const tom = pct >= 90 || rest === 0 ? ' erro' : pct >= 70 ? ' aviso' : '';
   return `<div class="api-cota${tom}"><div class="api-cota-top"><span class="api-cota-k">Usado neste mês</span><b class="api-cota-v">${u.toLocaleString('pt-BR')} de ${lim.toLocaleString('pt-BR')} consultas</b><span class="api-cota-r">restam ${rest.toLocaleString('pt-BR')}</span></div><div class="api-cota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>`;
 }
-function cardCotacoes() {
+export function cardCotacoes() {
   if (S.cotacoes === undefined && !FALTA.has('cotacoes')) carregarCotacoes();
   const C = S.cotacoes, dono = administra();
   const brapi = site('https://brapi.dev', 'brapi');
@@ -32,16 +47,16 @@ function cardCotacoes() {
     ${maisLead(`Ações e fundos com o código e a quantidade ficam com o valor do dia, pela ${brapi}.`)}
     ${corpo}</section>`;
 }
-function carregarCotacoes() {
+export function carregarCotacoes() {
   if (S.cotacoesPedido) return;
   S.cotacoesPedido = api.cotacoes().then(r => { S.cotacoes = r; }, e => faltou('cotacoes', e, carregarCotacoes))
     .then(() => { S.cotacoesPedido = null; if (S.ui.maisTela === 'config' || S.ui.maisTela === 'graficos') render(); });
 }
-function cotacoesAcao(corpo, ok) {
+export function cotacoesAcao(corpo, ok) {
   return api.cotacoesMudar(corpo).then(r => { S.cotacoes = r; if (r.tem) S.cotRasc = ''; toast(r.erro || ok); if (!DEMO) return api.state().then(d => { S.d = normalizar(d); }); })
     .catch(e => toast(e.message)).then(() => render());
 }
-function cardSenhas() {
+export function cardSenhas() {
   if (S.senhas === undefined && !FALTA.has('senhas')) carregarSenhas();
   const L = S.senhas;
   const linhas = !L ? faltaCartao('senhas') || `<div class="status manual">Carregando…</div>`
@@ -58,8 +73,8 @@ function carregarSenhas() {
   S.senhasPedido = api.senhas().then(r => { S.senhas = r.senhas || []; }, e => faltou('senhas', e, carregarSenhas))
     .then(() => { S.senhasPedido = null; if (S.ui.maisTela === 'config') render(); });
 }
-let FS = null;
-function abrirSenhaNova() {
+export let FS = null;
+export function abrirSenhaNova() {
   FS = { nome: '', senha: '', erro: '' };
   abrirFolha(() => ({
     titulo: 'Nova senha',
@@ -71,7 +86,7 @@ function abrirSenhaNova() {
   setTimeout(() => { const i = $('#sn-nome'); if (i) i.focus(); }, 60);
 }
 // O Adicionar e abrir outro (outro) guarda e deixa a janela aberta, limpa
-function salvarSenhaNova(outro) {
+export function salvarSenhaNova(outro) {
   if (!FS) return;
   if (!FS.senha.trim()) { FS.erro = 'Digite a senha.'; pintarFolha(); return; }
   api.senhaNova(FS.nome.trim(), FS.senha.trim()).then(r => {

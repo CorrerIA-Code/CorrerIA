@@ -1,6 +1,25 @@
 /* O Caixa: o mês, os filtros, o Selecionar e as linhas. */
+import { nadaAchado } from "../api/server.js";
+import { ic } from "../components/date-field.js";
+import { cabecalho } from "../components/header.js";
+import { linhaCodigo } from "../components/payment-code.js";
+import { dobraTxt, temTudo } from "../components/search.js";
+import { abrirFolha, confirmar, fecharFolha } from "../components/sheet.js";
+import { render } from "../core/render.js";
+import { persistir } from "../core/save.js";
+import { S } from "../core/state.js";
+import { DIAS_SEMANA, acharLanc, addYm, baixaVinculados, catDe, compDe, compHoje, compOn, contaDe, corCat, diaMes, ehAporte, ehEntrada, ehEstorno, ehRec, faixaComp, faturasDe, fimComp, igualarCompra, juntarCompra, lancamentosEntre, maiuscula, materializar, nomeConta, nomeMes, nomeVinculo, resumoMes, saldoCaixa, saldoPrevisto, sinal, temCaixa, temDescontos, textoParte, totalDescontos, ymHoje } from "../helpers/cash-math.js";
+import { MESES, brl, corOk, esc, fData, fDataC, hoje, iso, junta, pData, plural, sobrou, store } from "../helpers/format.js";
+import { bancoDe } from "../helpers/investments-math.js";
+import { toast } from "../shared/toast.js";
+import { caixaCategorias } from "./cash-categories.js";
+import { caixaFluxo, cardCofrinhos } from "./cash-flow.js";
+import { ateMesmoDia, mesLongo } from "./charts.js";
+import { blocoDescontos } from "./income-deductions.js";
+import { abasHtml } from "./report.js";
+
 /* ------------------------------------------------------------------ Caixa (telas) */
-function mesCaixa() { return S.ui.cxMes || compHoje(); }
+export function mesCaixa() { return S.ui.cxMes || compHoje(); }
 function navMes(ym) {
   // Com O mês fecha, embaixo do nome, de que dia a que dia ele vai
   const sub = [compOn() ? faixaComp(ym) : '', ym === compHoje() ? '' : 'voltar para hoje'].filter(Boolean).join(' · ');
@@ -10,7 +29,7 @@ function navMes(ym) {
 }
 
 const CX_ABAS = [['lista', 'Lançamentos', 'list-checks'], ['fluxo', 'Fluxo', 'fluxo'], ['categorias', 'Categorias', 'tag']];
-function telaCaixa() {
+export function telaCaixa() {
   const u = S.ui;
   let html = cabecalho('Caixa', `<button class="icbtn" data-a="olho" aria-label="${S.oculto ? 'Mostrar' : 'Esconder'} valores">${ic(S.oculto ? 'eyeOff' : 'eye')}</button>`);
   html += abasHtml(CX_ABAS, CX_ABAS.some(([k]) => k === u.cxModo) ? u.cxModo : 'lista', 'cx-modo', 'Partes do Caixa', 'cx-abas');
@@ -115,8 +134,8 @@ const cxAgrupar = () => { const v = store.get('agrupar', {}).caixa; return CX_AG
 const comLado = () => matchMedia('(min-width: 1000px)').matches;
 const NO_CARTAO = ['horizonte', 'divisao', 'uso'];
 const altoFechado = (onde, chave) => { const v = store.get(onde, {})[chave]; return v == null ? !comLado() && !NO_CARTAO.includes(chave) : v === true; };
-const alternarAlto = (onde, chave) => { const f = store.get(onde, {}); f[chave] = !altoFechado(onde, chave); store.set(onde, f); };
-function agruparHtml(chave, opcoes, atual, attrs) {
+export const alternarAlto = (onde, chave) => { const f = store.get(onde, {}); f[chave] = !altoFechado(onde, chave); store.set(onde, f); };
+export function agruparHtml(chave, opcoes, atual, attrs) {
   if (opcoes.length < 2) return '';  // o PADROES.md: só com duas escolhas ou mais (com uma só, os grupos dela ficam)
   const shut = altoFechado('agrupar-fechado', chave);
   const nome = (opcoes.find(o => o[0] === atual) || opcoes[0])[1];
@@ -126,7 +145,7 @@ function agruparHtml(chave, opcoes, atual, attrs) {
 }
 // 1.109.2 (PADROES.md, «O alto das listas»: embaixo da busca, o Filtros e o Agrupar por, cada um uma linha que fecha): o bloco dos filtros, com o
 // escolhido ao lado do nome quando fechado (o aparelho lembra) (o mesmo bloco, com outro nome e ícone, para o Horizonte da Evolução)
-function filtrosHtml(chave, val, corpo, titulo = 'Filtros', icone = 'sliders-horizontal') {
+export function filtrosHtml(chave, val, corpo, titulo = 'Filtros', icone = 'sliders-horizontal') {
   const shut = altoFechado('filtros-fechado', chave);
   return `<div class="agrupar filtros${shut ? ' fechado' : ''}"><button class="agrupar-l" id="filtros-${chave}" tabindex="-1" data-a="filtros-dobra" data-v="${chave}" aria-expanded="${!shut}">${ic(icone, 'ic-s')}<span>${titulo}</span>${shut ? `<span class="agrupar-val">· ${esc(val)}</span>` : ''}</button>
     ${shut ? '' : `<div class="filtros-corpo">${corpo}</div>`}</div>`;
@@ -169,7 +188,7 @@ function gruposCaixa(entradas, como, hj) {
    ajustes e os aportes ficam de fora (têm regras próprias). Um fixo do mês ainda não lançado é lançado com a mudança; apagar um fixo tira só o deste
    mês, e uma parcela, só ela. Vale só para o que está na lista (mudou o mês ou o filtro, sai o que sumiu); o Voltar do celular sai. */
 // O lançamento casa com o Procurar (sem acento nem maiúscula): a descrição, a categoria, a conta, a obs ou o valor
-function achaLanc(l, q) {
+export function achaLanc(l, q) {
   const cat = l.ajuste ? 'Ajuste de saldo' : (catDe(l.categoria)?.nome || 'Sem categoria');
   const c = contaDe(l.conta), v = +l.valor || 0;
   const txt = [l.descricao, cat, c ? nomeConta(c) : '', l.obs, textoParte(l).replace(/\u00a0/g, ' '), brl(v), brl(v, 0), String(v).replace('.', ',')].join(' ');
@@ -207,19 +226,19 @@ const lselMarcados = () => {
   if (!S.lsel) return [];
   return [...S.lsel].map(id => acharLanc(id)).filter(Boolean);
 };
-function lselComecar(id) {
+export function lselComecar(id) {
   S.lsel = new Set(id ? [id] : []);
   try { history.pushState({ lsel: 1 }, ''); } catch { /* sem histórico */ }
   render();
 }
-function lselFim() {
+export function lselFim() {
   if (history.state && history.state.lsel) { try { history.back(); return; } catch { /* ok */ } }
   S.lsel = null;
   render();
 }
-let LT = null;
+export let LT = null;
 const LT_MANTER = '__manter__';
-function lselAlterar() {
+export function lselAlterar() {
   const ls = lselMarcados();
   if (!ls.length) return;
   LT = { ids: ls.map(l => l.id), tipo: ls[0].tipo, cat: LT_MANTER, sit: LT_MANTER, cartao: ls.some(l => l.cartao) };
@@ -235,7 +254,7 @@ function lselAlterar() {
       pe: `<button class="btn pri" data-a="lt-ok">${ic('check')}Salvar</button>` };
   });
 }
-function lselSalvar() {
+export function lselSalvar() {
   const f = LT;
   if (!f) return;
   if (f.cat === LT_MANTER && f.sit === LT_MANTER) { fecharFolha(); return; }
@@ -259,7 +278,7 @@ function mutLote(d, ls, { categoria = null, pago = null }) {
     if (x && 'pago' in muda) { baixaVinculados(d, x); igualarCompra(d, x); }
   }
 }
-function lselApagar() {
+export function lselApagar() {
   const ls = lselMarcados();
   if (!ls.length) return;
   const fixos = ls.filter(l => l.recorrencia).length, parcelas = ls.filter(l => l.grupo).length, soma = ls.reduce((s, l) => s + (+l.valor || 0), 0);
@@ -290,7 +309,7 @@ document.addEventListener('contextmenu', ev => {
 // dentroFatura: true (a linha dentro da fatura aberta) ou 'cartao' (a compra do cartão solta, no Agrupar por Categoria: com a conta e a data da
 // compra, sem a baixa, que é a da fatura); op.data põe a data na frente (nos outros agrupamentos) e op.semCat tira a categoria (no Agrupar por
 // Categoria, o grupo já diz)
-function linhaLanc(l, dentroFatura, op = {}) {
+export function linhaLanc(l, dentroFatura, op = {}) {
   const cat = catDe(l.categoria);
   const nomeCat = l.ajuste ? 'Ajuste de saldo' : (cat?.nome || 'Sem categoria');
   const atras = !l.pago && (l.dc || l.data) < iso(hoje());
@@ -322,7 +341,7 @@ function linhaLanc(l, dentroFatura, op = {}) {
 
 // «Fatura Banco Lua» e embaixo, com a seta de tudo o que abre, «Ana · vence 02/12 · 3 compras» (a 390 px, o nome e a data ficavam atrás do «…» e o
 // que sobrava era «toque para ver»); as compras com os estornos, «3 compras e 1 estorno»
-function itensFatura(f) {
+export function itensFatura(f) {
   const e = f.itens.filter(ehEstorno).length, n = juntarCompra(f.itens).length - e;
   return [n ? plural(n, 'compra', 'compras') : '', e ? plural(e, 'estorno', 'estornos') : ''].filter(Boolean).join(' e ');
 }

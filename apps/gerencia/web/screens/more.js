@@ -1,7 +1,25 @@
 /* O Mais: o menu e as telas dele. */
+import { FALTA } from "../api/server.js";
+import { ic } from "../components/date-field.js";
+import { cabecalho, syncInfo } from "../components/header.js";
+import { CONFIG_ABAS, MAIS_TELAS, campoBusca, dobraTxt, iaOn, maisAba, maisTela, temBusca, temTudo } from "../components/search.js";
+import { DEMO, VERSAO } from "../core/constants.js";
+import { S } from "../core/state.js";
+import { plural } from "../helpers/format.js";
+import { maisSobre } from "./about.js";
+import { maisBeneficios } from "./benefits.js";
+import { cardCategorias, fixosAtivos } from "./cash-categories.js";
+import { telaGraficos } from "./charts.js";
+import { maisBancos, maisCaixa, maisInvest } from "./more-sections.js";
+import { cardFin, finOn } from "./purchase-simulator.js";
+import { cardReembolsos, reembAbertos, reembOn } from "./refunds.js";
+import { abasHtml, abasRelatorio, relAba, telaRelatorio, telaRelatorioGraf, telaRelatorioOB } from "./report.js";
+import { maisDados } from "./settings-data.js";
+import { maisAparencia, maisIntegracoes, maisOpcoes } from "./settings.js";
+
 // O nome, a versão e o que o app é (a linha do Sobre), só embaixo do menu Mais
 const maisPe = () => `<p class="foot"><b>Gerenc<span class="ia">IA</span></b><br>${DEMO ? 'Prévia' : `v${VERSAO}`} · Finanças da casa: caixa, cartões e investimentos.</p>`;
-function telaMais() {
+export function telaMais() {
   const tela = maisTela();
   if (!tela) return menuMais();
   const d = S.d;
@@ -64,7 +82,7 @@ const BUSCA_MAIS = { bancos: 'Procurar nos bancos', caixa: 'Procurar nos fixos',
 // o cartão fica inteiro)
 const RESULTADOS = '.banco-row, .ben-row, .idx-row, .ass-row, .op, .chip[data-a="categoria"], .chip[data-a="banco-sug"]';  // A seta para baixo do Procurar anda por elas
 const LINHAS_BUSCA = '.banco-row, .ben-row, .idx-row, .ass-row, .op, .bens-tx, .chip[data-a="categoria"], .chip[data-a="banco-sug"], .linha-sw';
-function buscaNasLinhas(q) {
+export function buscaNasLinhas(q) {
   let algum = false;
   for (const l of document.querySelectorAll('#app .mais-painel')) { l.setAttribute('data-resultados', ''); for (const x of l.querySelectorAll(RESULTADOS)) x.setAttribute('data-resultado', ''); }
   for (const card of document.querySelectorAll('#app .mais-painel > section.card')) {

@@ -1,9 +1,17 @@
 /* O cartão do Uso da IA. */
+import { render } from "../core/render.js";
+import { S, api } from "../core/state.js";
+import { FALTA, faltaHtml, faltou } from "../screens/home.js";
+import { IA_CENTRAL, corpoUso, custoUso, notasIA, usdPedido, usoEscolhido, usoSegundos } from "../shared/ai-usage.js";
+import { card } from "./header.js";
+import { ic } from "./icons.js";
+import { nomeIA } from "./voice.js";
+
 // Cada tipo que o servidor grava (o tipo do ia_chamar) com o nome do que é e de onde vem
 const USO_TIPO = { conversa: 'Conversa por chat', foto: 'Conversa por chat com foto', pesquisa: 'Conversa por chat e pesquisa na internet', novidades: 'Novidades dos jogos', mensagem: 'Títulos da mensagem colada', foto_titulos: 'Títulos da foto', voz: 'Passar a fala para texto' };
 const USO_RES = { ok: '', cota: 'Recusado pelo limite', formato: 'Resposta que não deu para ler', erro: 'Com erro' };  // «cota» vira «limite»
 const milTokens = n => n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace('.', ',')} mil` : String(Math.round(n || 0));
-const USO_APP = { grade: 'uso-tiles', quadro: 'uso-tile', rotulo: 'uk', nota: 'nota uso-nota', dobra: 'uso-ult uso-onde', mil: milTokens, toque: d => `data-a="uso-dia" data-v="${d}"`,
+export const USO_APP = { grade: 'uso-tiles', quadro: 'uso-tile', rotulo: 'uk', nota: 'nota uso-nota', dobra: 'uso-ult uso-onde', mil: milTokens, toque: d => `data-a="uso-dia" data-v="${d}"`,
   ic: n => ic({ seta: 'chev', relogio: 'clock', info: 'info', carteira: 'wallet' }[n], 'ic-s') };
 function custoDoMes(u) {
   const v = [u.hoje, u.semana, u.mes].map(t => (t && t.custo_usd) || 0);
@@ -20,7 +28,7 @@ function carregarUso() {
   FALTA.delete('uso');
   api.get('uso').then(r => { S.uso = r; }).catch(err => faltou('uso', err, carregarUso)).finally(render);
 }
-function cardUso() {
+export function cardUso() {
   if (!S.uso && !S.usoPedido) carregarUso();
   const u = S.uso;
   let corpo;

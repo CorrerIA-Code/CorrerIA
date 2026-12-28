@@ -1,6 +1,6 @@
 /* O começo da página: o exemplo, a janela aberta pelo CorrerIA e o campo recusado. */
-var EX = JSON.parse(document.getElementById('dados').textContent);
-var TZ = 'America/Sao_Paulo';
+export var EX = JSON.parse(document.getElementById('dados').textContent);
+export var TZ = 'America/Sao_Paulo';
 /* As datas do exemplo contam a partir de hoje (o gerado_em é o dia em que ele foi feito) */
 (function(){
   var hoje = new Intl.DateTimeFormat('en-CA', {timeZone:TZ, year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
@@ -14,19 +14,19 @@ var TZ = 'America/Sao_Paulo';
   };
   if (anda) muda(EX);
 })();
-var brl = new Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL'});
-function $(id){ return document.getElementById(id); }
+export var brl = new Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL'});
+export function $(id){ return document.getElementById(id); }
 /* ?novo=<tipo>&janela=1 abre só a janela de cadastro daquele tipo, no quadro do CorrerIA (abreNovo). Nesse modo, nenhuma entrada no histórico: quem
    cuida do Voltar é o CorrerIA, que tem a entrada dele. O pushState e o replaceState não fazem nada, para a janela e para as sub-janelas (a câmera,
    o Falar). */
-var NOVO = (function(){
+export var NOVO = (function(){
   var p = new URLSearchParams(location.search);
   return p.get('janela') === '1' && p.has('novo') ? {tipo:p.get('novo').slice(0, 20), novos:null, fim:false} : null;
 })();
 if (NOVO) history.pushState = history.replaceState = function(){};
 // um texto de uma linha numa caixa que mostra tudo (textarea.grow, 1.20.0): o Enter não quebra a linha
 document.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.matches && e.target.matches('textarea.grow')) e.preventDefault(); });
-function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function arr(v){ return Array.isArray(v) ? v : []; }
-function tira(a, v){ var i = a.indexOf(v); if (i >= 0) a.splice(i, 1); }
-function alterna(a, v){ if (a.indexOf(v) >= 0) tira(a, v); else a.push(v); }
+export function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+export function arr(v){ return Array.isArray(v) ? v : []; }
+export function tira(a, v){ var i = a.indexOf(v); if (i >= 0) a.splice(i, 1); }
+export function alterna(a, v){ if (a.indexOf(v) >= 0) tira(a, v); else a.push(v); }

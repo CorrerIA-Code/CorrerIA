@@ -1,5 +1,14 @@
 /* O Sobre e as Novidades da versão. */
-const SOBRE = { este: 'gerencia', versao: () => VERSAO, ic: k => `<span class="mais-ic" aria-hidden="true">${ic(k)}</span>`, fora: ic('external-link', 'sb-ext') };
+import { quandoVoltar } from "../api/server.js";
+import { ic } from "../components/date-field.js";
+import { maisCab, maisTela } from "../components/search.js";
+import { VERSAO } from "../core/constants.js";
+import { render } from "../core/render.js";
+import { api } from "../core/save.js";
+import { S } from "../core/state.js";
+import { GITHUB, SOBRE_PORQUE, sobreApps, versoesHtml } from "../shared/about.js";
+
+export const SOBRE = { este: 'gerencia', versao: () => VERSAO, ic: k => `<span class="mais-ic" aria-hidden="true">${ic(k)}</span>`, fora: ic('external-link', 'sb-ext') };
 const linkFora = (href, corpo, cls) => `<a class="${cls}" href="${href}" target="_blank" rel="noopener">${corpo}</a>`;
 /* O Novidades da versão, logo abaixo do cartão da CorrerIA Code: o que o CHANGELOG.md diz da que está rodando (o novidades.py) e, numa linha que
    dobra, das cinco de antes. A tela pede quando abre o Sobre e guarda; sem versões, sem o cartão. Sem conexão, pede de novo na volta */
@@ -16,7 +25,7 @@ function cardNovidades() {
   const V = S.novidades || [];
   return !V.length ? '' : `<section class="card" id="novidades">${maisCab('megaphone', 'Novidades da versão')}${versoesHtml(V, { aberta: S.novAntes, botao: 'id="nov-antes" data-a="nov-antes"', icone: ic('archive-restore', 'ic-s') })}</section>`;
 }
-function maisSobre() {
+export function maisSobre() {
   return `<div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas=".card > .mais-head" data-escopo=".sb-pagina" data-min="1" hidden></button></div>
     <div class="sobre-topo">
       <span class="sb-raio" aria-hidden="true">${ic('zap')}</span>

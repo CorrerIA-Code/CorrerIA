@@ -1,4 +1,21 @@
 /* Configurações: as pessoas, o CEP e as lojas perto. */
+import { recarrega } from "../api/search.js";
+import { semHA, toast } from "../api/server.js";
+import { ligaPrazo, prazoTxt } from "../components/custom-field.js";
+import { bIc } from "../components/title-icons.js";
+import { $, alterna, esc } from "../core/boot.js";
+import { tudo } from "../core/navigation.js";
+import { DADOS, salvar } from "../core/save.js";
+import { MODO, PETS, estado, exemplo, n0, ui } from "../core/state.js";
+import { nuncaProduto, tiraNunca } from "../helpers/offers.js";
+import { ESTOQUE_ID, estoqueDe } from "../helpers/price-math.js";
+import { beneficiosTodas } from "./benefits.js";
+import { setCOMB } from "./fuel.js";
+import { pintaLista } from "./list.js";
+import { pintaOfertasTela } from "./offers.js";
+import { pintaPerfil } from "./settings-look.js";
+import { kmProntos } from "./settings-options.js";
+
 var ALVO = {pRestr:function(){ return estado.perfil.restricoes; }, pInt:function(){ return estado.perfil.interesses; },
   pNunca:function(){ return estado.perfil.nunca; }, dMercado:function(){ return estado.cotidiano.mercado; }, dFarmacia:function(){ return estado.cotidiano.farmacia; }};
 $('pNuncaProd').addEventListener('click', function(e){
@@ -38,11 +55,11 @@ PETS.forEach(function(x){
 ligaPrazo('estoque', {prontos:ESTOQUE_ID, un:['dia', 'semana', 'mes'], rot:'Espaço para estoque', valor:function(){ return estoqueDe(estado.cotidiano.estoque); },
   guarda:function(p){ estado.cotidiano.estoque = p.id || p.n + p.un; salvar('Espaço para estoque: ' + prazoTxt(p.n, p.un)); pintaLista(); }});
 
-function mascara(v){ var d = v.replace(/\D/g, '').slice(0, 8); return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d; }
+export function mascara(v){ var d = v.replace(/\D/g, '').slice(0, 8); return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d; }
 // O CEP com os 8 números traz a rua, o bairro e a cidade (o api/cep, guardado no servidor e aqui); sem internet, nada aparece e o campo fica à mão.
 // No exemplo, um endereço inventado
 var CEP_END;
-function enderecoCep(cep, cb){
+export function enderecoCep(cep, cb){
   CEP_END = CEP_END || {};
   var d = String(cep || '').replace(/\D/g, '');
   if (d.length !== 8){ cb(null); return; }
@@ -54,7 +71,7 @@ function enderecoCep(cep, cb){
     cb(ok);
   }).catch(function(){ cb(null); });
 }
-function pintaCepCasa(){
+export function pintaCepCasa(){
   var cep = $('cep').value;
   enderecoCep(cep, function(j){
     var el = $('cepEnd');
@@ -73,7 +90,7 @@ function salvaOnde(avisa, km){
   else if ($('ondeMsg').classList.contains('err')) ondeAviso('');
   var novoCep = ok ? cep : estado.cep;
   if (novoCep === estado.cep && raio === estado.raio_km && cats.join() === (estado.categorias || []).join()) return;
-  if (raio !== estado.raio_km) COMB = null;  // A distância dos postos é esta
+  if (raio !== estado.raio_km) setCOMB(null);  // A distância dos postos é esta
   estado.cep = novoCep; estado.raio_km = raio; estado.categorias = cats;
   salvar(km ? 'Distância salva' : 'Endereço salvo'); tudo();
 }
@@ -84,7 +101,7 @@ $('catsCfg').addEventListener('click', function(e){
   var b = e.target.closest('.pick'); if (!b) return;
   var liga = b.getAttribute('aria-pressed') !== 'true';
   if (b.dataset.v === 'postos'){
-    estado.postos = liga; COMB = null;
+    estado.postos = liga; setCOMB(null);
     if (!liga && ui.maisTela === 'combustivel') ui.maisTela = '';
     salvar(liga ? 'Postos de combustível ligados' : 'Postos de combustível desligados'); tudo(); return;
   }
@@ -130,7 +147,7 @@ $('lojasAcharMsg').addEventListener('click', function(e){ if (e.target.closest('
 $('ondeMsg').addEventListener('click', function(e){ if (e.target.closest('[data-buscar-ja]')) $('buscar').click(); });
 
 // ---------- início ---------- O aviso do Exemplo, embaixo do título. A data da última busca saiu da tela
-function pintaSync(){
+export function pintaSync(){
   $('banner').hidden = !exemplo;
   $('bannerTxt').textContent = MODO !== 'addon'
     ? 'As lojas, os preços e os itens são inventados. No Home Assistant, o Buscar ofertas traz os do seu bairro.'

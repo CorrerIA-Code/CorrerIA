@@ -8,6 +8,7 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app"))
+from assistant import email_bills  # noqa: E402
 from services import compras as C  # noqa: E402
 from tests.test_emails import S, ComServidor, WSFalso, esperar  # noqa: E402
 
@@ -124,7 +125,7 @@ class Servidor(ComServidor):
         self.assertNotIn("APROVADA", json.dumps(self.itens()), "o texto do aviso não se guarda")
         av = S.integracao.avisos(d, pend)[0]
         self.assertEqual((av["tipo"], av["titulo"], av["texto"], av["valor"]), ("compra", "Compras do cartão", "Para conferir · 2 lançamentos", 65.9))
-        self.assertEqual([(i["conta"], i["no_cartao"]) for i in S.ferramentas.linhas_email(d, pend[0]["resultado"])], [("c-ana", True)] * 2, "a conta de quem é o celular")
+        self.assertEqual([(i["conta"], i["no_cartao"]) for i in email_bills.linhas_email(d, pend[0]["resultado"])], [("c-ana", True)] * 2, "a conta de quem é o celular")
         self.ajustar(compras=False)
         self.assertEqual((S.emails_pendentes(S.ler()), S.compra_chegou(aviso(s=20))), ([], None))
 

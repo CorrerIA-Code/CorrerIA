@@ -257,7 +257,7 @@ test("um compromisso que passa a repetir, e um que deixa de repetir", async (t) 
 });
 
 test("a série que o site não sabe contar: valem as vezes que o Google conta", async (t) => {
-  const { c, g } = await abrir(t, (x) => {
+  const { c } = await abrir(t, (x) => {
     x.poe(LA, { id: "reuniao", summary: "reunião de Lisboa", start: { dateTime: "2026-12-07T09:00:00Z", timeZone: "Europe/Lisbon" }, end: { dateTime: "2026-12-07T10:00:00Z", timeZone: "Europe/Lisbon" }, recurrence: ["RRULE:FREQ=WEEKLY;UNTIL=20270104T100000Z"] });
     x.poe(LA, ev("datas", "2026-12-10", "08:00", "09:00", { recurrence: ["RDATE;TZID=America/Sao_Paulo:20261224T080000"] }));
   });

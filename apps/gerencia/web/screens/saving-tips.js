@@ -1,4 +1,18 @@
 /* As dicas de economia e o plano anual. */
+import { FALTA, faltaCartao, faltou } from "../api/server.js";
+import { campoData, ic } from "../components/date-field.js";
+import { semAcento } from "../components/photos.js";
+import { iaOn, maisCab, maisLead, rotIc } from "../components/search.js";
+import { FOLHA, abrirFolha, fecharFolha, pintarFolha } from "../components/sheet.js";
+import { render } from "../core/render.js";
+import { api, persistir, recusar } from "../core/save.js";
+import { S } from "../core/state.js";
+import { MESES_LONGOS, addYm, catDe, corCat, dataNoMes, ehAporte, ehRec, lancamentosCompetencia, memo, temCaixa, ymDe, ymHoje } from "../helpers/cash-math.js";
+import { NF0, NF2, brl, esc, fData, fDataC, hoje, iso, pData, pct, uid } from "../helpers/format.js";
+import { toast } from "../shared/toast.js";
+import { round2 } from "./entry-form-parts.js";
+import { economiaReal, realDe } from "./purchase-simulator.js";
+
 /* ------------------------------------------------------------------ Mais: categorias, fixos, IA e bancos com pessoas */
 /* ------------------------------------------------------------------ dicas de economia */
 // Assinaturas conferidas na página oficial (feito no servidor, com a IA do Home Assistant)
@@ -6,12 +20,12 @@
 let dicasTimer = null, dicasPedido = null, dicasAgenda = null;
 // As dicas, as oportunidades e as promoções que não chegaram: o que havia continua na tela, e o Conferir agora volta a ser tocado (ficava em
 // Conferindo…, desligado, até recarregar o app)
-function naoConferiu(nome, e, pediu, carregar) {
+export function naoConferiu(nome, e, pediu, carregar) {
   if (S[nome]) { S[nome].conferindo = false; if (pediu !== undefined) toast(e.message); }
   if (!S[nome] || e.semRede) faltou(nome, e, () => carregar());
   if (!FOLHA && S.ui.tab === 'mais') render();
 }
-function carregarDicas(forcar) {
+export function carregarDicas(forcar) {
   if (dicasPedido && !forcar) return dicasPedido;
   dicasPedido = (forcar ? api.dicasConferir() : api.dicas()).then(r => {
     S.dicas = r;
@@ -21,11 +35,11 @@ function carregarDicas(forcar) {
   }).catch(e => naoConferiu('dicas', e, forcar, carregarDicas)).finally(() => { dicasPedido = null; });
   return dicasPedido;
 }
-function agendarDicas() { clearTimeout(dicasAgenda); dicasAgenda = setTimeout(() => carregarDicas(), 1200); }
+export function agendarDicas() { clearTimeout(dicasAgenda); dicasAgenda = setTimeout(() => carregarDicas(), 1200); }
 
 const SIMBOLO = { BRL: 'R$', USD: 'US$', EUR: '€', GBP: '£' };
 const fmtPreco = (v, moeda) => `${SIMBOLO[moeda] || ''}\u00a0${Math.abs(v - Math.round(v)) < 0.005 ? NF0.format(Math.round(v)) : NF2.format(v)}`;
-const juntarE = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : (l[0] || '');
+export const juntarE = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : (l[0] || '');
 function mesesGratis(x) {
   const m = (12 * x.mensal - x.anual) / x.mensal, r = Math.round(m);
   return r >= 1 && Math.abs(m - r) < 0.12 ? r : 0;
@@ -89,13 +103,13 @@ function linhaDicaCategoria(c) {
 
 // Enquanto confere, a da vez («Conferindo Netflix · 3 de 8») e a barra do que já foi, como as Pesquisas da IA do InventarIA; o servidor manda o
 // progresso ({atual, feitos, total})
-function progConf(p) {
+export function progConf(p) {
   if (!p || !p.total) return '';
   const n = Math.min(p.total, (+p.feitos || 0) + 1), pct = Math.round(((+p.feitos || 0) / p.total) * 100);
   return `<div class="conf-prog" aria-live="polite"><p><span class="giro mini" aria-hidden="true"></span><span>Conferindo <b>${esc(p.atual || '')}</b> · ${n} de ${p.total}</span></p>
     <div class="prog" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div></div>`;
 }
-function cardDicas() {
+export function cardDicas() {
   if (!temCaixa() || S.d.ajustes.dicas === false) return '';
   const { subs, cat } = dicasVisiveis();
   // os preços só são conferidos com a IA: desligada, o servidor só abre as páginas e não confere nada
@@ -111,7 +125,7 @@ function cardDicas() {
 }
 
 // Em Mais › Invest, depois das Oportunidades
-function cardDicasMais() {
+export function cardDicasMais() {
   const st = S.dicas;
   const catalogo = (st && st.catalogo) || ['Home Assistant Cloud', 'Claude', 'Spotify', 'Microsoft 365', 'Deezer'];
   const fora = (S.d.ajustes.dicas_fora || []).length;
@@ -155,8 +169,8 @@ function quandoLongo(isoTxt) {
 }
 
 /* --------- mudar para o plano anual */
-let DA = null;
-function abrirDicaAnual(id) {
+export let DA = null;
+export function abrirDicaAnual(id) {
   const x = ((S.dicas && S.dicas.dicas) || []).find(d => d.id === id);
   if (!x) { toast('Essa dica não está mais disponível.'); return; }
   const hj = iso(hoje());
@@ -165,7 +179,7 @@ function abrirDicaAnual(id) {
   DA = { x, valor: x.preco_anual, data, erro: '', vistos: new Set(S.d.recorrencias.map(r => r.id)) };
   abrirFolha(montarDicaAnual);
 }
-function ecoDA() {
+export function ecoDA() {
   const e = economiaReal(DA.x.valor, +DA.valor || 0);
   if (e.desconto <= 0.005) return 'Com esse valor, o anual não sai mais barato.';
   if (e.real <= 0.005) return `O desconto é de ${brl(e.desconto)}, mas deixar o dinheiro rendendo ${esc(e.rs.onde)} e pagar por mês sai melhor.`;
@@ -182,7 +196,7 @@ function montarDicaAnual() {
     <div class="eco-linha" id="da-eco">${ecoDA()}</div>`;
   return { titulo: `${esc(x.nome)} no plano anual`, corpo, pe: `<button class="btn pri" data-a="da-ok">${ic('calendar')}Mudar para anual</button>` };
 }
-function confirmarDicaAnual() {
+export function confirmarDicaAnual() {
   const { x, vistos } = DA;
   if (!(DA.valor > 0)) { DA.erro = 'Coloque o valor.'; pintarFolha(); return; }
   if (!pData(DA.data)) { DA.erro = 'Data inválida.'; pintarFolha(); return; }

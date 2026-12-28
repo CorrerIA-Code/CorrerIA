@@ -3,7 +3,7 @@ name: ResolvIA
 version: "2.201.7"
 image: ghcr.io/correria-code/resolvia
 slug: resolvia
-description: As listas de tarefas da casa num visual caprichado, com tarefas que voltam sozinhas e leitura de listas por foto.
+description: As listas de tarefas num visual caprichado, com tarefas que voltam sozinhas e leitura de listas por foto.
 url: "https://github.com/CorrerIA-Code/CorrerIA/tree/main/apps/resolvia"
 arch:
   - aarch64

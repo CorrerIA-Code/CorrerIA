@@ -1,5 +1,22 @@
 /* O Mais, o Sobre e as Novidades da versão. */
-function telaMais() {
+import { pedir } from "../api/server.js";
+import { esc, ic } from "../components/icons.js";
+import { novasB } from "../components/news-badge.js";
+import { render } from "../core/render.js";
+import { S, lateral } from "../core/state.js";
+import { cab, dobrarTudoBt, tituloLinha } from "../core/theme.js";
+import { GITHUB, SOBRE_PORQUE, sobreApps, versoesHtml } from "../shared/about.js";
+import { daCasa } from "../shared/house.js";
+import { botaoAdicionar, botaoProcurar } from "./add-menu.js";
+import { botaoCheia } from "./chat.js";
+import { comAlexa } from "./external-mcps.js";
+import { quadrosOn } from "./find-things.js";
+import { comEncomendas } from "./gov-emails.js";
+import { comProg } from "./program.js";
+import { iaOn, rondasOn } from "./rounds-ask.js";
+import { comCelular } from "./settings-house.js";
+
+export function telaMais() {
   const linha = (a, icone, titulo, txt) => `<button class="linha" data-a="${a}"><span class="rot-ic">${ic(icone)}</span><span class="linha-t"><b>${titulo}</b><small>${txt}</small></span>${ic('chev', 'ic-s chev')}</button>`;
   // Com a IA ligada, o Agora é a primeira linha; sem ela, é onde o app abre (o ‹ volta para ele): com a barra lateral à vista (lateral, que o DESK
   // desenha de novo), os Gráficos ficam só nela. A linha da barra lateral é a escolha da ronda (Roteiros; Antes Minhas rondas); as Rondas do Mais (a
@@ -14,10 +31,10 @@ function telaMais() {
 /* ---------- 1.107.0: Relatório das rondas (tela + Baixar PDF) */
 /* Os nomes da família, na ordem dela, em botões, e no fim o Outro, com o De e o Até (S.rel.de e S.rel.ate, AAAA-MM-DD; o S.rel.cal é o mês aberto de
    um dos dois: {lado, mes, meses}) */
-const REL_PERIODOS = [['7d', 'Últimos 7 dias'], ['mes', 'Este mês'], ['mes-passado', 'Mês passado'], ['30d', 'Últimos 30 dias'], ['90d', 'Últimos 3 meses'], ['tudo', 'Tudo']];
-const isoDia = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const diaBR = iso => iso.split('-').reverse().join('/');
-const mesMais = (ym, n) => { const [y, m] = ym.split('-').map(Number); return isoDia(new Date(y, m - 1 + n, 1)).slice(0, 7); };
+export const REL_PERIODOS = [['7d', 'Últimos 7 dias'], ['mes', 'Este mês'], ['mes-passado', 'Mês passado'], ['30d', 'Últimos 30 dias'], ['90d', 'Últimos 3 meses'], ['tudo', 'Tudo']];
+export const isoDia = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const diaBR = iso => iso.split('-').reverse().join('/');
+export const mesMais = (ym, n) => { const [y, m] = ym.split('-').map(Number); return isoDia(new Date(y, m - 1 + n, 1)).slice(0, 7); };
 
 /* ---------- Configurações › Integrações › Sensores no Home Assistant (depois do Uso da IA, como nos outros apps) */
 // Só os que valem agora (o do WhatsApp com o WhatsApp ligado; o do certificado com o WhatsApp ou o conector MCP); sem nenhum, o cartão some. Os da
@@ -31,7 +48,7 @@ const SENSOR_DIZ = {
   'sensor.correria_rondas_atrasadas': 'quantas rondas passaram do prazo',
   'sensor.correria_resumo_do_dia': 'a hora do último Resumo do dia',
 };
-function cardSensores(e) {
+export function cardSensores(e) {
   if (!daCasa().ha) return '';
   const on = !!(e.sensores && e.sensores.ligado);
   const ids = (e.sensores && e.sensores.lista) || Object.keys(SENSOR_DIZ);
@@ -43,16 +60,16 @@ function cardSensores(e) {
       ${on ? `<div class="sub-op"><div class="sub-box sensor-list">${lista.map(([id, o]) => `<div class="sensor-row"><code>${id}</code><span>${o}</span></div>`).join('')}</div></div>` : ''}</section>`;
 }
 
-const SOBRE = { este: 'correria', versao: () => (S.e && S.e.versao) || '', ic: k => `<span class="rot-ic" aria-hidden="true">${ic(k)}</span>`, fora: ic('external-link', 'sb-ext') };
+export const SOBRE = { este: 'correria', versao: () => (S.e && S.e.versao) || '', ic: k => `<span class="rot-ic" aria-hidden="true">${ic(k)}</span>`, fora: ic('external-link', 'sb-ext') };
 const linkFora = (href, corpo, cls) => `<a class="${cls}" href="${href}" target="_blank" rel="noopener">${corpo}</a>`;
 const ICONE_TELA = { Procurar: 'busca', Alexa: 'speaker', Programar: 'code', Encomendas: 'package', 'Do celular': 'inbox', Quadros: 'gauge', Rondas: 'ronda', 'Editar ronda': 'nova', 'Nova ronda': 'plus', 'Configurações': 'gear', Mais: 'mais', Sobre: 'info', Conversas: 'conversas', Conversa: 'chat', 'Gráficos': 'chart', Roteiros: 'ronda', 'Relatório': 'relatorio', 'O ano da casa': 'calendar' };
 // O ícone do app ao lado do nome (o raio no quadrado inclinado), na cor do app
-const ICONE_APP = '<svg class="app-ic" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="13" transform="rotate(-8 32 32)" fill="var(--accent)"/><path d="M35 14 19 35h12l-2 15 16-21H33l2-15z" fill="#1a1206" stroke="#1a1206" stroke-width="2" stroke-linejoin="round"/></svg>';
-const tituloTela = titulo => `${ICONE_TELA[titulo] ? `<span class="rot-ic tela-ic" aria-hidden="true">${ic(ICONE_TELA[titulo])}</span>` : ''}${titulo}`;
+export const ICONE_APP = '<svg class="app-ic" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="13" transform="rotate(-8 32 32)" fill="var(--accent)"/><path d="M35 14 19 35h12l-2 15 16-21H33l2-15z" fill="#1a1206" stroke="#1a1206" stroke-width="2" stroke-linejoin="round"/></svg>';
+export const tituloTela = titulo => `${ICONE_TELA[titulo] ? `<span class="rot-ic tela-ic" aria-hidden="true">${ic(ICONE_TELA[titulo])}</span>` : ''}${titulo}`;
 /* Toda tela tem o alto do app, como a Conversa e os Gráficos: o ícone e o nome (no computador, na barra lateral) com o «Olá», o ‹ de voltar, o
    título com o ícone e, à direita, o Tela cheia e o Adicionar. */
-const eyebrowApp = () => `<p class="eyebrow"><button type="button" class="brand ir-inicio" data-a="lado-ir" data-v="" tabindex="-1" aria-label="Ir para o início" title="Início">${ICONE_APP}Correr<span>IA</span></button>${S.ch.ola ? `<span class="ola"><span class="ola-sep"> · </span>Olá, ${esc(S.ch.ola)}</span>` : ''}</p>`;
-const topoTela = (titulo, volta) => `<header class="cab cab-sub" data-busca-fora><div class="cab-l">${eyebrowApp()}<div class="cab-tela">${volta ? `<button class="voltar" data-a="voltar">${ic('back', 'ic-s')}${volta}${volta === 'Conversa' && !lateral() ? novasB() : ''}</button>` : ''}<h1>${tituloTela(titulo)}</h1></div></div>
+export const eyebrowApp = () => `<p class="eyebrow"><button type="button" class="brand ir-inicio" data-a="lado-ir" data-v="" tabindex="-1" aria-label="Ir para o início" title="Início">${ICONE_APP}Correr<span>IA</span></button>${S.ch.ola ? `<span class="ola"><span class="ola-sep"> · </span>Olá, ${esc(S.ch.ola)}</span>` : ''}</p>`;
+export const topoTela = (titulo, volta) => `<header class="cab cab-sub" data-busca-fora><div class="cab-l">${eyebrowApp()}<div class="cab-tela">${volta ? `<button class="voltar" data-a="voltar">${ic('back', 'ic-s')}${volta}${volta === 'Conversa' && !lateral() ? novasB() : ''}</button>` : ''}<h1>${tituloTela(titulo)}</h1></div></div>
         <div class="cab-bts">${S.e ? (S.tela === 'procurar' ? '' : botaoProcurar(S.e)) + botaoCheia(S.e) + botaoAdicionar(S.e) : ''}</div></header>`;
 /* O que mudou na versão que está rodando e, na linha que dobra, nas cinco de antes. O texto vem do CHANGELOG.md da imagem (o novidades.py) */
 function carregarNovidades() {
@@ -64,7 +81,7 @@ function cardNovidades() {
   const V = S.novidades;
   return !V.length ? '' : `<section class="card" id="novidades">${cab('megaphone', 'Novidades da versão')}${versoesHtml(V, { aberta: S.novAntes, botao: 'id="nov-antes" data-a="nov-antes"', icone: ic('archive-restore', 'ic-s'), seta: ic('chev', 'ic-s seta') })}</section>`;
 }
-function sobre() {
+export function sobre() {
   return `${topoTela('Sobre', 'Mais')}
       ${dobrarTudoBt('.card > .rot')}
       <div class="sobre-topo"><span class="sb-raio" aria-hidden="true">${ic('zap')}</span>

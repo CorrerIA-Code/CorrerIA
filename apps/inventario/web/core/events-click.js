@@ -1,9 +1,76 @@
 /* O clique em cada botão da tela. */
+import { API, deNovo } from "../api/server.js";
+import { renderAiPanel } from "../components/ai-card.js";
+import { renderUsage, setUsageSel, usageSel } from "../components/ai-usage.js";
+import { anexoApagar, anexoEscolher, anexoLer, anexoNotebook } from "../components/attachments.js";
+import { calendario } from "../components/calendar.js";
+import { moveItem } from "../components/choices.js";
+import { requestClose } from "../components/dialog.js";
+import { CARTAO_DOCS, devolvido, marcarBilhete } from "../components/item-row.js";
+import { baixarNoTopo, imageFiles, pickFiles, uploadPhoto } from "../components/photos.js";
+import { buscaPesq, comecaLote, paraLote } from "../components/research.js";
+import { juntaveis, openJuntar, selEdit, selEnd, selRender, selStart } from "../components/selection.js";
+import { fail, toast } from "../components/toast.js";
+import { openViewer } from "../components/viewer.js";
+import { loadVoice, renderVoicePanel } from "../components/voice.js";
+import { abrirFichaEm, addWebPhoto } from "../components/web-photos.js";
+import { $, $$, LS, MULTI_PICK, dobraAlto } from "../helpers/format.js";
+import { openAddMenu } from "../screens/add-menu.js";
+import { createBackup, download, eraseAll, openApagados, openBackups, openVersions } from "../screens/backups.js";
+import { openCatalog } from "../screens/catalog.js";
+import { openCatName } from "../screens/categories.js";
+import { abrirOrdemGraficos } from "../screens/charts.js";
+import { openChat } from "../screens/chat.js";
+import { confAchei, confMarca, confNova, confTerminar } from "../screens/check-room.js";
+import { compreiHoje, durPasso, openLinhaDur } from "../screens/consumable-duration.js";
+import { openCupomFiscal } from "../screens/fiscal-receipt.js";
+import { abrirNova, comprasPilha, dadosEntendi, dispensarNota, naoAbriu } from "../screens/home.js";
+import { openIdentificar } from "../screens/identify-item.js";
+import { openAnexosVendido, openNotaEmail } from "../screens/invoice-email.js";
+import { openEditor } from "../screens/item-editor.js";
+import { guardarManual, searchItemManual } from "../screens/item-manual.js";
+import { abrirAnotacao, abrirPainel, folhaToda, loadAnotacoes } from "../screens/item-notes.js";
+import { guardarAchada, openPeca, paintUsa, procurarPecas } from "../screens/item-parts.js";
+import { CARRO, loadCarro, openConserto } from "../screens/item-repairs.js";
+import { IMERC, INEWS, IPAR, IREC, dismissNews, openAppNews, openNews, parseMercValor, usarFipe, usarValor } from "../screens/item-research.js";
+import { deleteItem, galleryHtml } from "../screens/item-sheet.js";
+import { COMPRAS, compraFazer, linhaCompra, loadCompras } from "../screens/item-shopping.js";
+import { TAREFAS, abrirTarefa, concluirTarefa, loadTarefas, openNovaFolha, openNovoResolvia, openTarefaNova, podeAbrir } from "../screens/item-tasks.js";
+import { openEtiqueta } from "../screens/label.js";
+import { abrirPorque, mudarGosto, openOdiar, tirarOdiado } from "../screens/loved-and-hated.js";
+import { novAntes, setNovAntes } from "../screens/more.js";
+import { openAppName, openAppsFinder, openPcNovo, removeApp } from "../screens/phone-apps.js";
+import { arquivarItem, openSubstituir } from "../screens/replace-item.js";
+import { repSeguro, segBaixar } from "../screens/report.js";
+import { LMAN, openManual } from "../screens/research-manuals.js";
+import { LMERC, dismissMerc, openMerc } from "../screens/research-market.js";
+import { appDe, cancelNewsAll, clearNews, startNewsAll } from "../screens/research-news.js";
+import { dismissRec, manTodos, mercTodos, newsTodos, openRec, parTodos } from "../screens/research-recalls.js";
+import { LPAR, dismissPar, openPar } from "../screens/research-reviews.js";
+import { clearManuais, clearPesquisa, loadPesq, setPesqTab } from "../screens/research.js";
+import { openRoomEdit, openRoomNew } from "../screens/room-forms.js";
+import { zonaAqui } from "../screens/room.js";
+import { openAparelhos, openVendaEscolher, openVendaPor } from "../screens/sales.js";
+import { SEL, faltasDe, filtrosDe, filtrosVal, maisLinhas, searchItems, setSEL, tipoDaBusca, tipos, updateSearch } from "../screens/search.js";
+import { toggleRecallPessoa } from "../screens/settings-integrations.js";
+import { CADA, newsTestWhy, setCadaOutro, toggleNewsPessoa } from "../screens/settings-news.js";
+import { ACESSO, mudaAcesso, ncmTxt, nfceIgnorar, nfceIgnorarAdd } from "../screens/settings-options.js";
+import { aiStatus, loadDataPanels, memoriaAcao, paintVoiceLead, setMoreTab } from "../screens/settings.js";
+import { apagarVendido, arquivarLote, desfazerVenda, openPararResto, openVendido, receberVenda, tirarDaVenda, tirarDaVendaLote } from "../screens/sold.js";
+import { copiarCampo } from "../shared/copy-field.js";
+import { dobrarLado } from "../shared/side-menu.js";
+import { consPeriodo, gostoDe, setAmadosVer } from "./constants.js";
+import { setTheme } from "./look.js";
+import { refreshAll, renderView } from "./render.js";
+import { base, hashOf, inAppNavs, setInAppNavs, sheet } from "./router.js";
+import { D, S, bensId, comprasPeca, consId, derive, isArea, isCons, pecasDe, setRev, upsertRoom } from "./state.js";
+import { boot } from "./sync.js";
+
 // ------------------------------------------------------------------ eventos globais
 const SO_COM_DADOS = ["add-menu", "room-new", "cat-new", "venda-escolher", "odiar-nova", "amar-nova", "voice", "chat", "apagados"]; // Com os dados sem abrir, a frase no lugar da janela
 document.addEventListener("click", async (e) => {
   const a = e.target.closest("a[href^='#']");
-  if (a && !e.defaultPrevented && !e.metaKey && !e.ctrlKey) inAppNavs++;
+  if (a && !e.defaultPrevented && !e.metaKey && !e.ctrlKey) setInAppNavs(inAppNavs + 1);
   // O Agrupar por do custo, no lugar (só o cartão do Uso da IA é desenhado de novo)
   const usoPor = e.target.closest("[data-uso-por], [data-uso-dobra]");
   if (usoPor) {
@@ -27,7 +94,7 @@ document.addEventListener("click", async (e) => {
   }
   const bar = e.target.closest("[data-usage-day]");
   if (bar) {
-    usageSel = bar.dataset.usageDay;
+    setUsageSel(bar.dataset.usageDay);
     const slot = bar.closest('[data-slot="usage"]');
     if (slot) { renderUsage(slot); $(`[data-usage-day="${usageSel}"]`, slot)?.focus({ preventScroll: true }); }
     return;
@@ -183,7 +250,7 @@ document.addEventListener("click", async (e) => {
     }
     case "cada": { // O A cada das Novidades e dos recalls, e o Itens por mês
       const k = b.dataset.k, livre = b.dataset.v === "outro";
-      cadaOutro = livre ? k : "";
+      setCadaOutro(livre ? k : "");
       if (!livre && +b.dataset.v !== CADA[k].agora()) { CADA[k].salvar(+b.dataset.v); break; }
       CADA[k].pinta();
       if (livre) $(`#${k}`)?.focus({ preventScroll: true });
@@ -216,7 +283,7 @@ document.addEventListener("click", async (e) => {
       break;
     }
     case "agrupar-dobra": dobraAlto(b.dataset.k); renderView(false); break;
-    case "nov-antes": novAntes = !novAntes; b.parentElement.classList.toggle("fechado", !novAntes); b.setAttribute("aria-expanded", String(novAntes)); break;
+    case "nov-antes": setNovAntes(!novAntes); b.parentElement.classList.toggle("fechado", !novAntes); b.setAttribute("aria-expanded", String(novAntes)); break;
     case "busca-agrupar": LS.set("busca-agrupar", b.dataset.v); renderView(false); break;
     case "busca-ordem": updateSearch({ ord: b.dataset.v }); break; // O Ordenar por
     case "comodo-agrupar": LS.set("comodo-agrupar", b.dataset.v); renderView(false); break;
@@ -238,18 +305,18 @@ document.addEventListener("click", async (e) => {
     case "sel-venda": if (SEL && SEL.size) openVendaPor([...SEL].map((id) => D.itemById.get(id)).filter((i) => i && !isCons(i.room))); break;
     case "sel-all": if (SEL && base.name === "room") { // Os do cômodo que aparecem (com a busca, os que casam), ou nenhum
       const ids = [...new Set($$("#zones .ilist > li [data-id]").map((x) => x.dataset.id))];
-      SEL = new Set(ids.length && ids.every((id) => SEL.has(id)) ? [] : ids); selRender();
+      setSEL(new Set(ids.length && ids.every((id) => SEL.has(id)) ? [] : ids)); selRender();
     } else if (SEL && base.name === "vendas") {
       const ids = [...new Set($$("#view .mscreen.vendas .ilist > li:not([hidden]) [data-id]").filter((x) => !x.closest(".zone[hidden]")).map((x) => x.dataset.id))];
-      SEL = new Set(ids.length && ids.every((id) => SEL.has(id)) ? [] : ids); selRender();
+      setSEL(new Set(ids.length && ids.every((id) => SEL.has(id)) ? [] : ids)); selRender();
     } else if (SEL && (base.name === "cons" || base.name === "bens")) { // Nos Consumíveis (e nos Bens), os que aparecem (com a busca, os que casam), ou nenhum
       const ids = [...new Set($$(`#view .mscreen.${base.name} .zone:not([hidden]) .ilist > li:not([hidden]) [data-id]`).map((x) => x.dataset.id))];
-      SEL = new Set(ids.length && ids.every((id) => SEL.has(id)) ? [] : ids); selRender();
+      setSEL(new Set(ids.length && ids.every((id) => SEL.has(id)) ? [] : ids)); selRender();
     } else if (SEL) { // todos os da lista (os que já apareceram e os que vêm com Mostrar mais), ou nenhum
       const pd = searchItems(base.q).list.filter((i) => !isArea(i.room) || isCons(i.room)); // De um lado só (a casa ou os consumíveis)
       const ld = SEL.size ? isCons(D.itemById.get([...SEL][0]).room) : pd.length ? isCons(pd[0].room) : false;
       const ids = pd.filter((i) => isCons(i.room) === ld).map((i) => i.id);
-      SEL = new Set(ids.length && ids.every((id) => SEL.has(id)) ? [] : ids); selRender();
+      setSEL(new Set(ids.length && ids.every((id) => SEL.has(id)) ? [] : ids)); selRender();
     } break;
     case "export": download(b.dataset.kind); break;
     case "backup-create": createBackup(b); break;

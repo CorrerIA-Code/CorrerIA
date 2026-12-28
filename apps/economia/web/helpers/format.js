@@ -1,9 +1,15 @@
 /* Escrever dinheiro, datas, nomes e plurais. */
+import { TZ } from "../core/boot.js";
+import { G } from "../core/state.js";
+import { BUSCAS_SITE } from "../screens/benefits.js";
+import { chaveLoja } from "../screens/stores.js";
+import { linkCompra, linkDoMkt } from "./price-math.js";
+
 // o nome para comparar: sem acento, sem maiúsculas e só com letras e números. O que é só emoji ou noutro alfabeto (japonês, russo) ficava vazio,
 // igual a qualquer outro assim: é ele mesmo, em minúsculas (a mesma conta do servidor)
 var FORA_AZ = /[^\x00-\xbf\u2000-\u206f\u3000-\u303f\ufe00-\ufe0f]/;
 var NORMS = new Map(), CHAVES = new Map();  // o nome → ele pronto: com milhares de ofertas, a mesma conta se repetia a cada pintura
-function norm(s){
+export function norm(s){
   s = String(s);
   var r = NORMS.get(s);
   if (r !== undefined) return r;
@@ -14,8 +20,8 @@ function norm(s){
   return r;
 }
 // Corta um texto por letra inteira. O slice parte ao meio o emoji que cai bem no corte, e a metade não se grava
-function corta(t, n){ t = String(t === null || t === undefined ? '' : t); return t.length > n ? Array.from(t).slice(0, n).join('') : t; }
-function chave(s){
+export function corta(t, n){ t = String(t === null || t === undefined ? '' : t); return t.length > n ? Array.from(t).slice(0, n).join('') : t; }
+export function chave(s){
   var r = CHAVES.get(s);
   if (r !== undefined) return r;
   r = norm(s).split(' ').slice(0, 3).join(' ');
@@ -26,16 +32,16 @@ function chave(s){
 
 // ---------- datas (fuso de São Paulo) ----------
 var DIA_SP = null;
-function hojeSP(){ return (DIA_SP = DIA_SP || new Intl.DateTimeFormat('en-CA', {timeZone:TZ, year:'numeric', month:'2-digit', day:'2-digit'})).format(new Date()); }
-function utc(iso){ var a = iso.split('-').map(Number); return Date.UTC(a[0], a[1]-1, a[2]); }
-function soma(iso, n){ return new Date(utc(iso) + n*86400000).toISOString().slice(0, 10); }
-function diasAte(iso){ return Math.round((utc(iso) - utc(hojeSP())) / 86400000); }
-function dataBR(iso){ var p = iso.split('-'); return p[2] + '/' + p[1]; }
-function dataAno(iso){ return dataBR(iso) + '/' + iso.slice(0, 4); }
+export function hojeSP(){ return (DIA_SP = DIA_SP || new Intl.DateTimeFormat('en-CA', {timeZone:TZ, year:'numeric', month:'2-digit', day:'2-digit'})).format(new Date()); }
+export function utc(iso){ var a = iso.split('-').map(Number); return Date.UTC(a[0], a[1]-1, a[2]); }
+export function soma(iso, n){ return new Date(utc(iso) + n*86400000).toISOString().slice(0, 10); }
+export function diasAte(iso){ return Math.round((utc(iso) - utc(hojeSP())) / 86400000); }
+export function dataBR(iso){ var p = iso.split('-'); return p[2] + '/' + p[1]; }
+export function dataAno(iso){ return dataBR(iso) + '/' + iso.slice(0, 4); }
 var fmtDia = new Intl.DateTimeFormat('pt-BR', {timeZone:'UTC', weekday:'long', day:'2-digit', month:'2-digit'});
-function diaLongo(iso){ return fmtDia.format(new Date(utc(iso))); }
-function quando(iso){ return new Intl.DateTimeFormat('pt-BR', {timeZone:TZ, weekday:'long', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}).format(new Date(iso)); }
-function validade(c){
+export function diaLongo(iso){ return fmtDia.format(new Date(utc(iso))); }
+export function quando(iso){ return new Intl.DateTimeFormat('pt-BR', {timeZone:TZ, weekday:'long', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}).format(new Date(iso)); }
+export function validade(c){
   if (!c.valido_ate) return c.status === 'testar' ? {t:'Não confirmado', k:'warn'} : {t:'Sem data de validade', k:''};
   var n = diasAte(c.valido_ate);
   if (n < 0) return {t:'Vencido', k:'deal'};
@@ -44,10 +50,10 @@ function validade(c){
   if (n <= 31) return {t:'Vence em ' + n + ' dias', k:'warn'};
   return {t:'Até ' + dataAno(c.valido_ate), k:''};
 }
-function pct(o){ return o.preco_normal ? Math.round((1 - o.preco_oferta / o.preco_normal) * 100) : 0; }
-function km(v){ return v == null || !isFinite(v) ? '—' : v.toFixed(1).replace('.', ',') + ' km'; }
+export function pct(o){ return o.preco_normal ? Math.round((1 - o.preco_oferta / o.preco_normal) * 100) : 0; }
+export function km(v){ return v == null || !isFinite(v) ? '—' : v.toFixed(1).replace('.', ',') + ' km'; }
 // O Abrir na loja da oferta: o link dela; do Mercado Livre, só o de um anúncio (MLB...), senão a busca do produto lá
-function linkOferta(o){
+export function linkOferta(o){
   var u = /^https?:\/\//.test(o.fonte || '') ? o.fonte : '';
   if (u && !linkDoMkt(o.rede, u)) u = '';  // O link da IA para um marketplace: a busca dele
   if (u && paginaGeral(u)){

@@ -1,13 +1,21 @@
 /* A câmera dentro do app. */
+import { $ } from "../core/constants.js";
+import { esc, plural } from "../helpers/format.js";
+import { CAM, caixaCamera, camTopo, desligarCamera, fotografar, ligarCamera, setCAM } from "../shared/camera.js";
+import { toast } from "../shared/toast.js";
+import { ic } from "./date-field.js";
+import { escolherArquivo, imagemJPG } from "./photos.js";
+import { marcarHist, nivel, voltarHist } from "./sheet.js";
+
 /* --------- Digitalizar com IA: a câmera aqui dentro, como no ResolvIA (várias páginas viram uma leitura só) */
 const CAM_MAX = 4;
-function abrirCamera(aoUsar, codigo) {
+export function abrirCamera(aoUsar, codigo) {
   fecharCamera(true);
-  CAM = { status: 'abrindo', fotos: [], luz: false, temLuz: false, aoUsar, codigo: !!codigo, h: nivel() + 1 };
+  setCAM({ status: 'abrindo', fotos: [], luz: false, temLuz: false, aoUsar, codigo: !!codigo, h: nivel() + 1 });
   marcarHist(CAM.h);
   return ligarCamera(codigo ? ['cole o código.', 'colar o código.'] : undefined);
 }
-function pintarCamera() {
+export function pintarCamera() {
   const ui = caixaCamera(CAM && CAM.codigo ? 'Ler o código' : 'Digitalizar com IA');
   if (!ui) return;
   const c = CAM, n = c.fotos.length, titulo = c.codigo ? 'Ler o código' : 'Digitalizar com IA';
@@ -19,19 +27,19 @@ function pintarCamera() {
       <button class="cam-disparo" data-a="cam-foto" aria-label="Fotografar"${c.status !== 'ao-vivo' || n >= CAM_MAX ? ' disabled' : ''}><span></span></button>
       <button class="cam-pronto" data-a="cam-pronto"${n ? '' : ' disabled'}>${ic('check', 'ic-s')}Pronto${n ? ` (${n})` : ''}</button></div>`}`;
 }
-function fecharCamera(semHistorico) {
+export function fecharCamera(semHistorico) {
   if (!CAM) return;
   desligarCamera();
   if (!semHistorico) voltarHist(nivel());
 }
-function camFoto() {
+export function camFoto() {
   const foto = CAM && CAM.fotos.length < CAM_MAX && fotografar();
   if (!foto) return;
   CAM.fotos.push(foto);
   const fl = document.createElement('div'); fl.className = 'cam-flash'; $('#camera').appendChild(fl); setTimeout(() => fl.remove(), 400);
   pintarCamera();
 }
-function camPronto() {
+export function camPronto() {
   if (!CAM || !CAM.fotos.length) return;
   const { fotos, aoUsar } = CAM;
   // a folha da leitura entra no lugar da câmera no histórico (sem voltar e avançar de novo)
@@ -39,13 +47,13 @@ function camPronto() {
   aoUsar(fotos);
   if (nivel() < h) voltarHist(nivel());
 }
-async function camLuz() {
+export async function camLuz() {
   const tr = CAM && CAM.stream && CAM.stream.getVideoTracks()[0];
   if (!tr) return;
   try { await tr.applyConstraints({ advanced: [{ torch: !CAM.luz }] }); CAM.luz = !CAM.luz; } catch { CAM.temLuz = false; }
   pintarCamera();
 }
-function camGaleria() {
+export function camGaleria() {
   const aoUsar = CAM && CAM.aoUsar;
   fecharCamera();
   if (!aoUsar) return;

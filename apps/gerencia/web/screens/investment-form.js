@@ -1,6 +1,23 @@
 /* As janelas de um investimento: cadastrar, aplicar mais, transferir e os índices. */
+import { campoData, ic } from "../components/date-field.js";
+import { botaoObs, fotosFormHTML, rendTexto } from "../components/photos.js";
+import { etiquetasCor, rotuloCampo } from "../components/search.js";
+import { FOLHA, abrirFolha, fecharFolha, pintarFolha } from "../components/sheet.js";
+import { $, BANCOS_COMUNS, IDX, TIPOS, TIPO_IC, catsBens, corNaPaleta, nomeCatBem, taxaBem } from "../core/constants.js";
+import { INV_SUMIU, persistir, recusar } from "../core/save.js";
+import { S } from "../core/state.js";
+import { CATEGORIAS_PADRAO, MESES_LONGOS, addYm, contaDe, contas, ehAporte, lancamentosEntre, materializar, nomeConta, ymDe, ymHoje } from "../helpers/cash-math.js";
+import { NF2, brl, clone, corOk, diasEntre, esc, fData, hoje, iso, pData, parseNum, pct, uid } from "../helpers/format.js";
+import { bancoDe, corrige, idxDe, partesHoje, pessoas, rendeMes, taxaAnual, taxaPartes, tipoDe, valorHoje } from "../helpers/investments-math.js";
+import { toast } from "../shared/toast.js";
+import { contaDoInvest, opcoesBanco } from "./bank-form.js";
+import { ADICIONADO, botaoOutro, depoisDoOutro, lixeiraPe } from "./benefit-form.js";
+import { round2, tilesIA, ultimaConta } from "./entry-form-parts.js";
+import { conferirAporte } from "./pay.js";
+
 /* --------- investimento */
-let F = null;
+export let F = null;
+export function setF(v) { return (F = v); }
 function novoForm(base) {
   const t = tipoDe(base?.tipo || 'cdb');
   return Object.assign({
@@ -10,7 +27,7 @@ function novoForm(base) {
   }, base || {});
 }
 
-function abrirInvestimento(id, preset) {
+export function abrirInvestimento(id, preset) {
   const inv = id && S.d.investimentos.find(i => i.id === id);
   if (inv) {
     F = novoForm(Object.assign(clone(inv), { original: inv, obsAberta: !!inv.obs, idxEditado: true, dataEditada: true, bancosNovos: [], erros: {}, vencimento: inv.vencimento || '' }));
@@ -23,14 +40,14 @@ function abrirInvestimento(id, preset) {
 
 // Aplicar num investimento já cadastrado: soma ao valor de hoje e, se quiser, lança no caixa como aporte
 // (dando baixa no aporte do mês, quando houver um a aplicar, ou como um aporte à parte).
-let AP = null;
+export let AP = null;
 function aportesPendentes() {
   const h = iso(hoje());
   // o aporte deste mês (ou o do mês passado, se ficou para trás) ainda a aplicar; o do mês que vem não
   return lancamentosEntre(addYm(ymHoje(), -1), ymHoje()).filter(l => ehAporte(l) && !l.pago && (l.competencia || ymDe(l.data)) <= ymHoje())
     .sort((a, b) => Math.abs(diasEntre(pData(a.data), pData(h))) - Math.abs(diasEntre(pData(b.data), pData(h))));
 }
-function abrirAplicar(invId) {
+export function abrirAplicar(invId) {
   const inv = S.d.investimentos.find(i => i.id === invId);
   if (!inv) return;
   const pend = inv.titular === 'terceiros' ? [] : aportesPendentes();
@@ -63,7 +80,7 @@ function montarAplicar() {
     pe: `<button class="btn pri" data-a="ap-ok">${ic('check')}Aplicar${a.valor ? ' ' + brl(a.valor, 0) : ''}</button>`,
   };
 }
-function aplicarAjuda(atual) {
+export function aplicarAjuda(atual) {
   if (AP.modo === 'total') {
     if (!(AP.total > 0)) return `Hoje: ${brl(atual)}. O aporte é a diferença.`;
     return AP.total > atual + 0.005 ? `Aporte de <b>${brl(AP.total - atual)}</b>: de ${brl(atual)} para ${brl(AP.total)}.`
@@ -71,7 +88,7 @@ function aplicarAjuda(atual) {
   }
   return AP.valor > 0 ? `${brl(atual)} → <b>${brl(atual + AP.valor)}</b>.` : `Hoje: ${brl(atual)}.`;
 }
-function confirmarAplicar() {
+export function confirmarAplicar() {
   const a = AP, inv0 = S.d.investimentos.find(i => i.id === a.inv);
   if (!inv0) { AP = null; fecharFolha(); toast(INV_SUMIU); return; }
   if (a.modo === 'total' && a.total > 0 && !(a.valor > 0)) { a.erro = `O total precisa ser maior que os ${brl(valorHoje(inv0))} de hoje.`; pintarFolha(); return; }
@@ -103,7 +120,7 @@ function confirmarAplicar() {
 
 // O novo valor de hoje de um investimento. Num bem separado por categoria, o valor de hoje é a soma das partes: elas
 // mudam na mesma proporção (senão Aplicar e Transferir não mudariam nada nele, ou o dinheiro sumiria).
-function definirValor(inv, novo, data) {
+export function definirValor(inv, novo, data) {
   novo = round2(novo);
   const ps = inv.tipo === 'bens' && Array.isArray(inv.partes) && inv.partes.length ? partesHoje(inv) : null;
   if (ps) {
@@ -118,15 +135,15 @@ function definirValor(inv, novo, data) {
   Object.assign(inv, { valor: novo, data_valor: data || iso(hoje()), atualizado_em: new Date().toISOString() });
 }
 // Transferir de um investimento para outro: sai do valor de hoje de um e soma no do outro. O caixa não muda.
-let TR = null;
-function abrirTransferir(invId) {
+export let TR = null;
+export function abrirTransferir(invId) {
   const inv = S.d.investimentos.find(i => i.id === invId);
   if (!inv) return;
   TR = { de: invId, para: '', valor: 0, apagar: false, erro: '' };
   abrirFolha(montarTransferir, () => { TR = null; }, !!FOLHA);
   requestAnimationFrame(() => { const v = $('#tr-v'); if (v) v.focus(); });
 }
-function transferirAjuda() {
+export function transferirAjuda() {
   const de = S.d.investimentos.find(i => i.id === TR.de), para = S.d.investimentos.find(i => i.id === TR.para);
   if (!de) return '';
   const a = valorHoje(de);
@@ -161,7 +178,7 @@ function montarTransferir() {
     pe: `<button class="btn pri" data-a="tr-ok">${ic('swap')}Transferir${t.valor ? ' ' + brl(t.valor, 0) : ''}</button>`,
   };
 }
-function confirmarTransferir() {
+export function confirmarTransferir() {
   const t = TR, de0 = S.d.investimentos.find(i => i.id === t.de), para0 = S.d.investimentos.find(i => i.id === t.para);
   if (!de0) { fecharFolha(); toast(INV_SUMIU); return; }
   const atual = round2(valorHoje(de0));
@@ -182,7 +199,7 @@ function confirmarTransferir() {
 }
 
 // Bens: uma categoria para o total, ou (se quiser) o valor separado pelas categorias do InventarIA, cada uma com a sua perda por ano
-const varAno = v => v > 0.5 ? `perdem ≈ ${brl(v, 0)}/ano` : v < -0.5 ? `valorizam ≈ ${brl(-v, 0)}/ano` : 'mantêm o valor';
+export const varAno = v => v > 0.5 ? `perdem ≈ ${brl(v, 0)}/ano` : v < -0.5 ? `valorizam ≈ ${brl(-v, 0)}/ano` : 'mantêm o valor';
 const rotPerda = t => t > 0 ? `Perde ${pct(t)}% por ano` : t < 0 ? `Valoriza ${pct(-t)}% por ano` : 'Mantém o valor';
 function camposBens(f) {
   if (f.dividir) {
@@ -213,7 +230,7 @@ function camposPapel(f, erro) {
       <div>${rotuloCampo('layers', 'Quantidade', 'f-qtd')}<input id="f-qtd" class="inp" data-f="qtd" inputmode="decimal" value="${f.qtd ? String(f.qtd).replace('.', ',') : ''}" placeholder="0" autocomplete="off"></div></div>
     ${erro || ''}<div class="ajuda" id="aj-papel">${dica}</div></div>`;
 }
-function montarFormInv() {
+export function montarFormInv() {
   const f = F;
   const ix = idxDe(f.indexador);
   const bancos = [...S.d.bancos, ...f.bancosNovos];
@@ -274,7 +291,7 @@ function montarFormInv() {
   return { titulo, corpo: c, pe, depois: ajudasForm };
 }
 
-function ajudasForm() {
+export function ajudasForm() {
   if (!F) return;
   const I = S.d.indices;
   const inv = { indexador: F.indexador, taxa: F.taxa };
@@ -308,7 +325,7 @@ function ajudasForm() {
   }
 }
 
-function salvarInvestimento(eOutro) {
+export function salvarInvestimento(eOutro) {
   const f = F;
   f.erros = {};
   if (f.tipo === 'bens' && f.dividir) f.valor = round2(Object.values(f.partes || {}).reduce((a, v) => a + (+v || 0), 0));
@@ -353,7 +370,7 @@ function salvarInvestimento(eOutro) {
 }
 
 /* --------- índice */
-function abrirIndice(k) {
+export function abrirIndice(k) {
   const nomes = { cdi: ['CDI', '% a.a.'], selic: ['Selic', '% a.a.'], ipca: ['IPCA em 12 meses', '%'], tr: ['TR', '% a.m.'] };
   const [n, suf] = nomes[k];
   abrirFolha(() => ({

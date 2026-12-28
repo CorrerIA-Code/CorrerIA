@@ -1,7 +1,15 @@
 /* As abas que rolam, o texto que se ajusta e o que abre e fecha. */
+import { $, $$ } from "../core/constants.js";
+import { S } from "../core/state.js";
+import { desenharFluxo, desenharSaldo } from "../screens/cash-flow.js";
+import { DESENHOS } from "../screens/charts.js";
+import { desenharEvolucao } from "../screens/investments-charts.js";
+import { mosaicoG } from "./drag-row.js";
+import { maisTela } from "./search.js";
+
 // Números grandes que não cabem diminuem até caber. Pela proporção (largura que cabe ÷ largura do texto), em até 4 passos:
 // funciona também quando o celular aumenta as letras (fonte grande no Android), em que o tamanho medido não é o aplicado.
-function ajustarTextos() {
+export function ajustarTextos() {
   const els = $$('.stat-duo b, .inv-valor, .hl-n, .cxv-v, .inv-sec > .rot > b');  // Os números do Caixa do mês
   els.forEach(el => { el.style.fontSize = ''; });
   for (const el of els) {
@@ -36,7 +44,7 @@ function ajustarTextos() {
     $$('b', duo).filter(b => b.parentElement.parentElement === duo).forEach(b => { b.style.fontSize = fs + 'px'; });
   });
 }
-function desenharGraficos() {
+export function desenharGraficos() {
   for (const [k, desenhar] of DESENHOS) { const el = $(`[data-des="${k}"]`); if (el) el.innerHTML = desenhar(); }
   if (S.ui.tab === 'investimentos' && $('#ch-evo')) desenharEvolucao();
   if (S.ui.tab === 'caixa' && S.ui.cxModo === 'fluxo') { desenharFluxo(); desenharSaldo(); }
@@ -53,7 +61,7 @@ try { document.fonts.ready.then(() => { ajustarTextos(); desenharGraficos(); });
    canto; o aparelho lembra as fechadas (a chave é o id do cartão, o data-card ou o título) */
 const DOBRA_KEY = 'gerencia.fechadas';
 let FECHADAS = null;
-function fechadas() {
+export function fechadas() {
   if (!FECHADAS) { try { FECHADAS = new Set(JSON.parse(localStorage.getItem(DOBRA_KEY) || '[]')); } catch { FECHADAS = new Set(); } }
   return FECHADAS;
 }
@@ -61,7 +69,7 @@ const chaveDobra = card => {
   const t = card && card.querySelector(':scope > .mais-head h2, :scope > .rot .rot-t');
   return card ? card.id || (card.dataset && card.dataset.card) || (t ? t.textContent.trim() : '') : '';
 };
-function aplicarDobras(raiz = document) {
+export function aplicarDobras(raiz = document) {
   const f = fechadas();
   for (const cab of raiz.querySelectorAll('.card > .mais-head, .card > .rot')) {
     const card = cab.parentElement, k = chaveDobra(card);
@@ -75,7 +83,7 @@ function aplicarDobras(raiz = document) {
     cab.setAttribute('aria-expanded', off ? 'false' : 'true');
   }
 }
-function alternarDobra(cab) {
+export function alternarDobra(cab) {
   const card = cab.parentElement, k0 = chaveDobra(card);
   if (!k0) return;
   const k = card.hasAttribute('data-fechado') ? '+' + k0 : k0;

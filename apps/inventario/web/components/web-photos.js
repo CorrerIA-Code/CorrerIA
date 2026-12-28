@@ -1,13 +1,24 @@
 /* Procurar a foto de um item na internet. */
+import { API } from "../api/server.js";
+import { CAT, CCAT } from "../core/constants.js";
+import { D, aiOn, isCons } from "../core/state.js";
+import { $, $$, esc, ic, money } from "../helpers/format.js";
+import { openDialog, requestClose } from "./dialog.js";
+import { dlgT } from "./item-row.js";
+import { nav } from "./nav.js";
+import { uploadPhoto } from "./photos.js";
+import { mudaItem } from "./save-items.js";
+import { fail, toast } from "./toast.js";
+
 // ------------------------------------------------------------------ fotos da internet
 // A IA do Home Assistant (com a busca na web) acha páginas do produto e o servidor separa as fotos.
 // Na mesma chamada, a IA devolve os dados do produto (nome, detalhes, categoria e valor): `fills(produto)` diz
 // o que dá para preencher no item, e a janela mostra isso para a pessoa decidir, sem outra chamada de IA.
 // Devolve { file, src, product } (product só se ela quiser preencher; file null se ela usar só os dados) ou null.
-const siteOf = (u) => { try { return new URL(u).hostname.replace(/^(www\d?|m)\./, ""); } catch { return ""; } };
+export const siteOf = (u) => { try { return new URL(u).hostname.replace(/^(www\d?|m)\./, ""); } catch { return ""; } };
 const WEB_FIELDS = { name: "Nome", details: "Detalhes", cat: "Categoria", value: "Valor" };
 // o que os dados da IA preenchem: só campos vazios (e o nome, num item novo, que ainda é o que a pessoa buscou)
-function webFills(cur, p, withName, cons = false) {
+export function webFills(cur, p, withName, cons = false) {
   const out = {};
   if (!p) return out;
   if (cons) { // Um consumível não tem valor, e a categoria é uma das dele
@@ -60,7 +71,7 @@ async function semRepetidas(lista, srcDe) {
   return fica.map((f) => f.x);
 }
 const webImg = (job, n) => (window.INV_WEB_IMG ? window.INV_WEB_IMG(job, n) : `api/web-photos/${job}/${n}`);
-function webPhotoSearch({ name, details = "", qty = "1", fills = null, cons = false }) {
+export function webPhotoSearch({ name, details = "", qty = "1", fills = null, cons = false }) {
   if (!aiOn()) { toast("A IA está desligada. Para usar, ligue em Mais › Configurações › Integrações."); return Promise.resolve(null); }
   return new Promise((resolve) => {
     let job = null, timer = null, chosen = null, results = [], got = null, gen = 0, product = null;
@@ -154,7 +165,7 @@ function webPhotoSearch({ name, details = "", qty = "1", fills = null, cons = fa
     start();
   });
 }
-async function addWebPhoto(it) {
+export async function addWebPhoto(it) {
   // na ficha, o item já existe: os dados da IA só completam o que está vazio (nunca o nome nem um valor já dado)
   const got = await webPhotoSearch({ name: it.name, details: it.details, qty: it.qty, fills: (p) => webFills(D.itemById.get(it.id) || it, p, false, isCons(it.room)), cons: isCons(it.room) });
   const cur = got && D.itemById.get(it.id);
@@ -171,5 +182,6 @@ async function addWebPhoto(it) {
 
 // ------------------------------------------------------------------ detalhe do item
 // 1.215.0: a ficha aberta já numa parte dela (o data-slot), com o foco no botão marcado de lá
-let fichaEm = "";
-function abrirFichaEm(it, slot) { fichaEm = slot; nav(`#/i/${encodeURIComponent(it.id)}`); }
+export let fichaEm = "";
+export function setFichaEm(v) { return (fichaEm = v); }
+export function abrirFichaEm(it, slot) { fichaEm = slot; nav(`#/i/${encodeURIComponent(it.id)}`); }

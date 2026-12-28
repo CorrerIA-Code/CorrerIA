@@ -1,15 +1,15 @@
 /* Ler um código de barras numa imagem, sem o leitor do navegador. */
 /* O EAN-13 (e o UPC-A) e o EAN-8: linhas que atravessam a imagem (deitadas e em pé, nos dois sentidos), as larguras das barras e o
    dígito do fim; vale o número que duas linhas leem igual. tipos: [13, 8] ou só um; lados: os tamanhos em que a imagem é lida */
-const EAN_L = ['3211', '2221', '2122', '1411', '1132', '1231', '1114', '1312', '1213', '3112'].map(x => x.split('').map(Number));
-const EAN_G = EAN_L.map(p => p.slice().reverse());
-const EAN_PRIMEIRO = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'];
-function eanValido(e) {
+export const EAN_L = ['3211', '2221', '2122', '1411', '1132', '1231', '1114', '1312', '1213', '3112'].map(x => x.split('').map(Number));
+export const EAN_G = EAN_L.map(p => p.slice().reverse());
+export const EAN_PRIMEIRO = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'];
+export function eanValido(e) {
   if (!/^(\d{8}|\d{13}|\d{14})$/.test(e || '')) return false;
   const d = e.split('').map(Number), fim = d.pop(), s = d.reverse().reduce((t, x, k) => t + x * (k % 2 ? 1 : 3), 0);
   return (10 - s % 10) % 10 === fim;
 }
-function decodificaEAN(img, { lados = [1100, 640, 2200], tipos = [13, 8] } = {}) {
+export function decodificaEAN(img, { lados = [1100, 640, 2200], tipos = [13, 8] } = {}) {
   const votos = {}, larg = img.naturalWidth || img.width, alt = img.naturalHeight || img.height;
   let lido = null;
   for (const lado of lados) {  // o tamanho médio primeiro; o grande pega o código pequeno na foto
@@ -37,7 +37,7 @@ function decodificaEAN(img, { lados = [1100, 640, 2200], tipos = [13, 8] } = {})
   // uma linha só pode ser acaso do dígito do fim: vale se nenhuma outra leitura discorda
   return cods.length && (votos[cods[0]] >= 2 || cods.length === 1) ? cods[0] : null;
 }
-function linhaEAN(v, tipos) {
+export function linhaEAN(v, tipos) {
   const n = v.length, w = Math.max(8, Math.round(n / 14)), sv = new Float32Array(n), bar = new Uint8Array(n);
   for (let i = 0; i < n; i++) sv[i] = (v[Math.max(0, i - 1)] + v[i] + v[Math.min(n - 1, i + 1)]) / 3;
   for (let i = 0; i < n; i++) {  // o limiar de cada ponto: o meio entre o mais claro e o mais escuro em volta
@@ -54,7 +54,7 @@ function linhaEAN(v, tipos) {
   }
   return null;
 }
-function eanCorridas(r, s, tipo) {
+export function eanCorridas(r, s, tipo) {
   const m = (r[s] + r[s + 1] + r[s + 2]) / 3;
   const guarda = (i, k) => r.slice(i, i + k).every(x => x / m >= 0.4 && x / m <= 2.2);
   if (!guarda(s, 3) || r[s - 1] < 2.5 * m) return null;

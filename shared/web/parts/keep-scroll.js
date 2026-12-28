@@ -1,7 +1,7 @@
 /* A tela no mesmo lugar depois de se desenhar de novo. */
 /* redesenha com o que foi tocado no mesmo lugar. Rola o que rola em volta dele (um painel, a página do app ou a do Home Assistant, na mesma origem)
    só o que ele andou. */
-function semPular(sel, fazer) {
+export function semPular(sel, fazer) {
   const antes = document.querySelector(sel), y0 = antes ? antes.getBoundingClientRect().top : null;
   fazer();
   const depois = document.querySelector(sel);

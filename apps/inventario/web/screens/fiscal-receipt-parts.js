@@ -1,24 +1,33 @@
 /* As contas da nota fiscal: os nomes, o que já há em casa, o gasto e a lista de compras. */
+import { API } from "../api/server.js";
+import { circulo } from "../components/fields.js";
+import { oti } from "../components/item-row.js";
+import { DURS, durNum, durText } from "../core/constants.js";
+import { S, consOn, isCons } from "../core/state.js";
+import { esc, ic, money, norm, parseMoney, plural } from "../helpers/format.js";
+import { conferirLista, setListaDe } from "./home.js";
+import { ehNcm, ncmTxt } from "./settings-options.js";
+
 // pelo parseMoney: «1.234» sem a vírgula é mil duzentos e trinta e quatro (ia para o GerencIA como R$ 1,23)
-const parseValorGer = (txt) => parseMoney(String(txt || "").replace(/[^\d.,]/g, "")) || 0;
+export const parseValorGer = (txt) => parseMoney(String(txt || "").replace(/[^\d.,]/g, "")) || 0;
 // No Cartão de crédito, só as contas com cartão; no À vista / PIX / Débito, as que aceitam débito (como o cartoes_da_conta do GerencIA: o crédito
 // com o «cartao», o débito sem o «debito: false»)
-const contasDaForma = (contas, cred) => (contas || []).filter((c) => (cred ? !!c.cartao : c.debito !== false));
+export const contasDaForma = (contas, cred) => (contas || []).filter((c) => (cred ? !!c.cartao : c.debito !== false));
 // O Quando repor de cada consumível já vem com a duração do consumível de mesmo nome, se a casa tem um
-const durDe = (nome) => { const n = norm(nome).trim(); const c = n && (S.items || []).find((x) => isCons(x.room) && norm(x.name).trim() === n && Number(x.dur) > 0); return c ? Number(c.dur) : 0; };
+export const durDe = (nome) => { const n = norm(nome).trim(); const c = n && (S.items || []).find((x) => isCons(x.room) && norm(x.name).trim() === n && Number(x.dur) > 0); return c ? Number(c.dur) : 0; };
 /* O consumível que a casa já tem, pelo código de barras (a nota o deixa nos detalhes) ou pelo mesmo nome; CASA é montado a cada desenho */
 const semZero = (e) => String(e || "").replace(/^0+/, "");
-const temTxt = (it, tem) => `Você já tem: renovar${tem && norm(tem.name).trim() !== norm(it.nome).trim() ? ` ${tem.name}` : ""}`;
+export const temTxt = (it, tem) => `Você já tem: renovar${tem && norm(tem.name).trim() !== norm(it.nome).trim() ? ` ${tem.name}` : ""}`;
 // O Quando repor de um item: o nome do botão, o Outro (também o de um consumível da casa que não é um dos prontos) e o número escrito vezes a
 // unidade (fora de 1 dia a 10 anos, nada)
-const durNome = (it) => (durNum(it.dur) ? `Em ${durText(it.dur)}` : "Quando repor");
-const durRotulo = (it) => `Quando repor ${it.nome}${durNum(it.dur) ? `: em ${durText(it.dur)}` : ""}`;
-const durLivre = (it) => !!it.durOutro || (!!durNum(it.dur) && !DURS.some(([k]) => k === durNum(it.dur)));
-const durConta = (it) => { it.dur = durNum((+it.durN || 0) * (+it.durU || 30)); };
+export const durNome = (it) => (durNum(it.dur) ? `Em ${durText(it.dur)}` : "Quando repor");
+export const durRotulo = (it) => `Quando repor ${it.nome}${durNum(it.dur) ? `: em ${durText(it.dur)}` : ""}`;
+export const durLivre = (it) => !!it.durOutro || (!!durNum(it.dur) && !DURS.some(([k]) => k === durNum(it.dur)));
+export const durConta = (it) => { it.dur = durNum((+it.durN || 0) * (+it.durU || 30)); };
 // O Ignorar põe o EAN (ou o nome, sem ele) no Nunca controlar e o item vai para os Ignorados; Consumível ou Item num ignorado tira a regra dele. O
 // mesmo casamento do servidor (nfce.ignorado), para marcar na hora os outros da nota
 const saN = (x) => norm(x).replace(/[^a-z0-9]+/g, " ").trim();
-function regraNf(it, regras) {
+export function regraNf(it, regras) {
   const ncm = String(it.ncm || "").replace(/\D/g, ""), ean = String(it.ean || "").replace(/\D/g, "").replace(/^0+/, "");
   const nomes = ` ${saN(it.nome)} | ${saN(it.nome_original)}`;
   for (const r of regras) {
@@ -30,12 +39,12 @@ function regraNf(it, regras) {
 }
 // Com o NCM (8 números; só zeros ou só noves é a loja que não tem), o Ignorar pergunta: só este produto ou todo o NCM. O ignorado por um NCM diz
 // qual, na linha dele
-const ncmDe = (it) => { const n = String(it.ncm || "").replace(/\D/g, ""); return /^\d{8}$/.test(n) && !/^(0+|9+)$/.test(n) ? n : ""; };
-const regraNcm = (it) => (it.ignorado ? regraNf(it, (S.settings.nfce_ignorar || []).filter(ehNcm)) || (ehNcm(it.ignorado) ? it.ignorado : "") : "");
-const ncmQtd = (r, n) => `NCM ${ncmTxt(r)} · ${plural(n, "item", "itens")}`;
+export const ncmDe = (it) => { const n = String(it.ncm || "").replace(/\D/g, ""); return /^\d{8}$/.test(n) && !/^(0+|9+)$/.test(n) ? n : ""; };
+export const regraNcm = (it) => (it.ignorado ? regraNf(it, (S.settings.nfce_ignorar || []).filter(ehNcm)) || (ehNcm(it.ignorado) ? it.ignorado : "") : "");
+export const ncmQtd = (r, n) => `NCM ${ncmTxt(r)} · ${plural(n, "item", "itens")}`;
 
 // o que já há em casa, pelo código de barras e pelo nome (o verCasa lê de novo)
-function casaDaNota() {
+export function casaDaNota() {
   let CASA = { ean: new Map(), nome: new Map() };
   const verCasa = () => {
     CASA = { ean: new Map(), nome: new Map() };
@@ -55,7 +64,7 @@ function casaDaNota() {
 }
 
 // o gasto que vai para o GerencIA: st, o estado da janela da nota; pintar, desenha de novo
-function gastoDaNota(st, pintar) {
+export function gastoDaNota(st, pintar) {
   const iniciarGerForm = () => {
     const n = st.nota || {}, g = st.gerencia || {};
     const contas = Array.isArray(g.contas) ? g.contas : [];
@@ -141,7 +150,7 @@ function gastoDaNota(st, pintar) {
 }
 
 // a lista de compras do EconomIA e esta nota
-function listaDaNota(st, corpo, pintar) {
+export function listaDaNota(st, corpo, pintar) {
   /* Depois do Adicionar, o EconomIA diz quais itens da lista de compras estão na nota. Os certos vêm marcados; os que podem ser, a pessoa escolhe. O
      Marcar como comprados anota lá a compra, o preço, a loja e o dia; o Desfazer volta. Todos os itens da nota contam, também os que não entraram
      aqui. */
@@ -172,14 +181,14 @@ function listaDaNota(st, corpo, pintar) {
       itens: listaMarcados().map(([produto, l]) => ({ produto, valor: st.itens[l].valor, qtd: st.itens[l].qtd })) }, "pondo");
     if (!r) return;
     Object.assign(st.lista, { fase: "feito", id: r.id, n: r.marcados });
-    listaDe = ""; conferirLista();
+    setListaDe(""); conferirLista();
     pintar();
   };
   const desfazerLista = async () => {
     const L = st.lista, r = await pedirLista("desfazer", { id: L.id }, "pondo");
     if (!r) return;
     st.lista.fase = "ver";
-    listaDe = ""; conferirLista();
+    setListaDe(""); conferirLista();
     pintar();
   };
   const listaH = () => {

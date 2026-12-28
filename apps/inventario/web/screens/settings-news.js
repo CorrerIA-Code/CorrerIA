@@ -1,11 +1,26 @@
 /* Configurações › Opções: as Novidades e o Avisar no celular. */
+import { API } from "../api/server.js";
+import { oti, secIc } from "../components/item-row.js";
+import { fail, toast } from "../components/toast.js";
+import { renderView } from "../core/render.js";
+import { base } from "../core/router.js";
+import { S, aiOn, algumApp, appsOn, newsOn, pcOn } from "../core/state.js";
+import { checkRev } from "../core/sync.js";
+import { $, LS, esc, ic, icTxt, money, parseMoney, plural } from "../helpers/format.js";
+import { daCasa } from "../shared/house.js";
+import { CORES_ID } from "../shared/palette.js";
+import { recusar } from "../shared/refuse-field.js";
+import { appsDetHtml, pcDetHtml } from "./phone-apps.js";
+import { SEG_MAX, segEspera, segMin, setSegEspera } from "./report.js";
+import { paintBusca, saveBusca, switchHtml } from "./settings-integrations.js";
+
 // Opções: o que muda o jeito de cadastrar e de ver o inventário, para a casa toda Novidades › o aviso no celular, o mesmo componente dos apps da
 // família (o modelo é o do GerencIA): Conferir sozinho, o Horário (uma caixa do app, de meia em meia hora, sem o AM/PM do celular) e A cada, lado a
 // lado; Avisar no celular; Quem recebe (um botão por pessoa da casa, do mesmo tamanho, lado a lado; nunca um aparelho: os celulares de cada pessoa
 // são os ligados a ela no Home Assistant) e Testar no meu celular, na largura toda, embaixo. Um número com as opções prontas em botões (eram caixas
 // de seleção) e o Outro, com o lápis, no fim: marcado, o número fica logo abaixo, no mesmo campo. O guardado que não é um dos prontos abre com o
 // Outro marcado; fora da faixa, a frase embaixo diz qual é, e nada é gravado
-const CADA = {
+export const CADA = {
   "news-every": { nome: "A cada", ic: "refresh", prontos: [7, 15, 30], botao: (n) => `${n} dias`, antes: "A cada", un: ["dia", "dias"], max: 365, faixa: "De 1 a 365 dias.",
     agora: () => +S.settings.news_every || 0, pinta: () => renderView(false),
     salvar: (n) => saveNews({ news_every: n }, n === 1 ? "Conferir todo dia" : `Conferir a cada ${n} dias`) },
@@ -21,16 +36,17 @@ const CADA = {
     agora: () => segMin(), pinta: () => renderView(false),
     salvar: (n, digitado) => {
       LS.set("reportMin", n); clearTimeout(segEspera);
-      if (digitado) segEspera = setTimeout(() => {
+      if (digitado) setSegEspera(setTimeout(() => {
         const foco = base.name === "report" && [".rep-pdf", ".rsg-falta"].find((s) => document.activeElement.matches(s));
         if (base.name === "report") renderView(false);
         if (foco) $(`#view ${foco}`)?.focus({ preventScroll: true });
-      }, 300);
+      }, 300));
       else { renderView(false); $(`#rep-min-${n}`)?.focus({ preventScroll: true }); }
     } },
 };
-let cadaOutro = ""; // o campo com o Outro aberto e ainda com um dos números prontos
-function cadaHtml(k, depois = "") {
+export let cadaOutro = "";
+export function setCadaOutro(v) { return (cadaOutro = v); } // o campo com o Outro aberto e ainda com um dos números prontos
+export function cadaHtml(k, depois = "") {
   const c = CADA[k], n = c.agora(), outro = cadaOutro === k || !c.prontos.includes(n);
   const bt = (v, i, t, on) => `<button type="button" class="chip" id="${k}-${v}" data-act="cada" data-k="${k}" data-v="${v}" aria-pressed="${on}">${icTxt(i, t)}</button>`;
   return `<div class="field"><span class="lbl" id="${k}-l">${oti(c.ic)}${c.nome}</span>
@@ -39,7 +55,7 @@ function cadaHtml(k, depois = "") {
       <p class="err" id="${k}-err" role="alert" hidden>${c.faixa}</p>` : ""}${depois}</div>`;
 }
 // o Outro: só os números entram (nos reais, também a vírgula e o ponto); ao sair do campo (ou no Enter), grava
-function cadaMudou(t) {
+export function cadaMudou(t) {
   const c = CADA[t.dataset.input], n = c.un ? +t.value : Math.floor(parseMoney(t.value)); // 1500,50 vale R$ 1.500: para cima, o item desse valor ficava fora
   if (!(n >= 1 && n <= c.max)) { $(`#${t.id}-err`).hidden = false; recusar(t); return; }
   cadaOutro = "";
@@ -47,16 +63,17 @@ function cadaMudou(t) {
 }
 const NEWS_HORAS = Array.from({ length: 48 }, (_, k) => `${String(k >> 1).padStart(2, "0")}:${k % 2 ? "30" : "00"}`);
 // o Horário dos avisos: de meia em meia hora; o guardado que não é um deles entra na lista
-const horaHtml = (id, hora) => `<div class="field"><label for="${id}">${oti("clock")}Horário</label><select id="${id}" class="select" data-input="${id}">${(NEWS_HORAS.includes(hora) ? NEWS_HORAS : [...NEWS_HORAS, hora].sort())
+export const horaHtml = (id, hora) => `<div class="field"><label for="${id}">${oti("clock")}Horário</label><select id="${id}" class="select" data-input="${id}">${(NEWS_HORAS.includes(hora) ? NEWS_HORAS : [...NEWS_HORAS, hora].sort())
   .map((x) => `<option value="${esc(x)}"${x === hora ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></div>`;
-let newsPeople = null;
-const joinE = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l[l.length - 1]}` : l[0] || "");
+export let newsPeople = null;
+export function setNewsPeople(v) { return (newsPeople = v); }
+export const joinE = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l[l.length - 1]}` : l[0] || "");
 // quem recebe; do jeito antigo (até a 1.42), "todos" marca todas as pessoas com celular
-function newsPara() {
+export function newsPara() {
   const p = S.settings.news_para || [];
   return p.includes("todos") ? (newsPeople || []).filter((x) => x.phone).map((x) => x.id) : p;
 }
-function moreNewsOptions() {
+export function moreNewsOptions() {
   if (!aiOn()) return "";
   const on = newsOn(), every = +S.settings.news_every || 0, aviso = !!S.settings.news_aviso;
   return `
@@ -88,7 +105,7 @@ function moreNewsOptions() {
     </section>` : ""}`;
 }
 // Testar no meu celular: o aviso vai para o celular de quem está na tela (como nos outros apps); sem celular, fica inativo
-function newsTestWhy() {
+export function newsTestWhy() {
   if (!newsPeople) return "";
   const me = newsPeople.find((x) => x.eu);
   // Os textos do CorrerIA e do OdisseIA (o Testar no meu celular é igual nos 8 apps) no site, o login já é a pessoa: falta só ligar os avisos em A
@@ -96,8 +113,8 @@ function newsTestWhy() {
   return !me && daCasa().ha ? "Sua conta não está ligada a uma pessoa no Home Assistant (Configurações › Pessoas)." : me && me.phone ? "" : daCasa().semCelular;
 }
 // Também o da conferência de recall (tipo "recall": os ajustes dela, recall_para, e o Testar dela); E o da garantia que vence (garantia_para)
-const avisoPara = (tipo) => (tipo === "recall" ? (S.busca && S.busca.recall_para) || [] : tipo === "garantia" ? S.settings.garantia_para || [] : newsPara());
-function quemRecebe(tipo = "news") {
+export const avisoPara = (tipo) => (tipo === "recall" ? (S.busca && S.busca.recall_para) || [] : tipo === "garantia" ? S.settings.garantia_para || [] : newsPara());
+export function quemRecebe(tipo = "news") {
   const P = newsPeople, para = new Set(avisoPara(tipo)), lid = tipo === "news" ? "quem-l" : `quem-l-${tipo}`;
   let h = `<div class="field"><span class="lbl" id="${lid}">${oti("user")}Quem recebe</span>`;
   if (!P) h += `<p class="help">Procurando as pessoas da casa…</p>`;
@@ -113,7 +130,7 @@ function quemRecebe(tipo = "news") {
   const why = newsTestWhy();
   return `${h}</div><button type="button" class="btn block aviso-testar" data-act="${tipo}-notify-test"${why ? " disabled" : ""}>${ic("send")}Testar no meu celular</button>${why ? `<p class="help">${esc(why)}</p>` : ""}`;
 }
-async function saveNews(patch, msg) {
+export async function saveNews(patch, msg) {
   try {
     const out = await API.put("api/settings", patch);
     Object.assign(S.settings, patch);
@@ -124,7 +141,7 @@ async function saveNews(patch, msg) {
     return true;
   } catch (er) { fail(er); renderView(false); return false; }
 }
-function toggleNewsPessoa(id, tipo = "news") {
+export function toggleNewsPessoa(id, tipo = "news") {
   const para = new Set(avisoPara(tipo));
   if (para.has(id)) para.delete(id); else para.add(id);
   const p = (newsPeople || []).find((x) => x.id === id);

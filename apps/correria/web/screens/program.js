@@ -1,8 +1,21 @@
 /* O Programar. */
+import { api, pedir } from "../api/server.js";
+import { esc, ic } from "../components/icons.js";
+import { FALTOU, cardDeNovo, deNovo, veio } from "../components/news-badge.js";
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { cab, rotulo, tituloLinha } from "../core/theme.js";
+import { administra } from "../shared/home-assistant.js";
+import { toast } from "../shared/toast.js";
+import { juntarE } from "./boards.js";
+import { formatar } from "./chat.js";
+import { topoTela } from "./more.js";
+import { digitado } from "./settings-messages.js";
+
 /* ----------: Programar. Os programas ficam no computador da pessoa; aqui vai o pedido e volta o andamento, na tela Programar e no fim da Conversa */
 const PG = { claude: 'Claude Code', agy: 'Antigravity', codex: 'Codex' }, PG_VIVO = ['fila', 'fazendo', 'pede'];
 const PG_INSTALAR = { claude: ['https://code.claude.com/docs/pt/setup', 'claude auth login'], agy: ['https://antigravity.google/docs/cli/overview/', 'agy'], codex: ['https://developers.openai.com/codex/cli', 'codex login'] };
-const comProg = e => !!((e || {}).prog || {}).tem && administra();
+export const comProg = e => !!((e || {}).prog || {}).tem && administra();
 const progVivos = () => ((S.prog || {}).pedidos || []).filter(p => PG_VIVO.includes(p.estado));
 function progVeio(r) {
   const mudou = JSON.stringify(r) !== JSON.stringify(S.prog);
@@ -10,9 +23,9 @@ function progVeio(r) {
   if (S.e) S.e.prog = { ...S.e.prog, tem: r.maquinas.length > 0, andando: progVivos().length };
   return mudou;
 }
-const carregarProg = () => { S.progIndo = true; return pedir('programar').then(r => { S.progIndo = false; if (progVeio(r) || !r.maquinas.length) render(); progOlhar(); }).catch(err => { S.progIndo = false; FALTOU.prog = err; render(); }); };
+export const carregarProg = () => { S.progIndo = true; return pedir('programar').then(r => { S.progIndo = false; if (progVeio(r) || !r.maquinas.length) render(); progOlhar(); }).catch(err => { S.progIndo = false; FALTOU.prog = err; render(); }); };
 /* Enquanto há um pedido andando (ou o computador vai aparecer nas Configurações), a tela lê de novo a cada 3 segundos */
-function progOlhar() {
+export function progOlhar() {
   clearTimeout(progOlhar.t);
   const conversa = !S.tela && !document.hidden, espera = S.tela === 'opcoes' && S.pgBaixou && !(S.prog || { maquinas: [] }).maquinas.some(m => m.ligado);
   const algo = progVivos().length || ((S.e || {}).prog || {}).andando;
@@ -48,13 +61,13 @@ function progPedido(p, curto) {
       <div class="dados-acoes prog-bts">${vivo || curto ? '' : `<button class="btn perigo so-ic" data-a="prog-apagar" data-v="${p.id}" aria-label="Apagar pedido" title="Apagar pedido">${ic('trash', 'ic-s')}</button>`}${p.tem_dif ? bt('prog-dif', 'file-text', 'Ver o que mudou', 'out') : ''}${vivo ? `<button class="btn out" data-a="prog-parar" data-v="${p.id}"${p.parando ? ' disabled' : ''}>${ic('ban', 'ic-s')}${p.parando ? 'Parando…' : 'Parar'}</button>` : bt('prog-mais', 'chat', 'Continuar', 'out')}</div></div>`;
 }
 /* no fim da Conversa: o que está andando, o que espera o Sim e o que acabou há pouco */
-function progConversa(e) {
+export function progConversa(e) {
   if (!comProg(e)) return '';
   if (!S.prog) { if (e.prog.andando && !S.progIndo) setTimeout(carregarProg, 0); return ''; }
   const L = S.prog.pedidos.filter(p => PG_VIVO.includes(p.estado) || Date.now() / 1000 - p.fim < 1800).slice(0, 3).reverse();
   return L.length ? `<section class="card prog-conversa">${L.map(p => progPedido(p, true)).join('')}</section>` : '';
 }
-function telaProgramar() {
+export function telaProgramar() {
   const P = S.prog, topo = topoTela('Programar', 'Mais');
   if (!P) return `${topo}${FALTOU.prog ? cardDeNovo('prog') : '<p class="vazio">Abrindo…</p>'}`;
   if (!P.maquinas.length) return `${topo}<section class="card"><p class="vazio">Nenhum computador. Ligue o seu em Configurações › Integrações › Programar.</p></section>`;
@@ -75,7 +88,7 @@ function telaProgramar() {
       : P.maquinas.some(m => m.ligado) ? '<section class="card"><p class="vazio">Nenhum projeto liberado. Escolha em Configurações › Integrações › Programar.</p></section>' : ''}
       ${P.pedidos.length ? `<section class="card" id="prog-pedidos">${cab('list-checks', 'Pedidos')}${P.pedidos.map(p => progPedido(p)).join('')}</section>` : ''}`;
 }
-function cardProgramar(e) {
+export function cardProgramar(e) {
   if (!administra()) return '';
   const P = S.prog, abre = `<section class="card" id="programar">${cab('code', 'Programar')}<p class="lead">Mande pedidos ao Claude Code, ao Antigravity e ao Codex do seu computador, com a conta que já está neles.</p>`;
   if (!P) {
@@ -95,14 +108,14 @@ function cardProgramar(e) {
       <p class="dica">Só quem administra usa. Enviar ao GitHub espera o seu Sim. No Claude Code, apagar e publicar também.</p>
       <div class="dados-acoes">${nova ? `<button class="btn pri" data-a="prog-baixar">${ic('baixar', 'ic-s')}Baixar o ajudante</button>` : `<button class="btn nova" data-a="prog-outro">${ic('plus', 'ic-s')}Novo computador</button>`}</div></section>`;
 }
-const progMaisCorpo = () => `<div class="campo" data-sem-valor>${rotulo('prog-mais', 'chat', 'O que fazer agora')}<textarea id="prog-mais" class="inp" data-escrito rows="4" maxlength="8000" placeholder="Agora faz o mesmo na outra tela">${digitado('prog-mais', '')}</textarea></div>
+export const progMaisCorpo = () => `<div class="campo" data-sem-valor>${rotulo('prog-mais', 'chat', 'O que fazer agora')}<textarea id="prog-mais" class="inp" data-escrito rows="4" maxlength="8000" placeholder="Agora faz o mesmo na outra tela">${digitado('prog-mais', '')}</textarea></div>
       <div class="jn-pe"><div class="dados-acoes"><button class="btn pri" data-a="prog-mais-enviar"${S.pgIndo ? ' disabled' : ''}>${ic('send', 'ic-s')}Enviar</button></div></div>`;
-function progDifCorpo() {
+export function progDifCorpo() {
   const V = S.pgV, linhas = (V.dif || '').split('\n'), corta = linhas.length > 4000;
   return `<ul class="zips prog-arqs">${V.mudou.map(a => `<li><span><b>${esc(a.nome)}</b></span><small class="prog-mm"><i>+${a.mais}</i> <u>−${a.menos}</u></small></li>`).join('')}</ul>
       ${V.dif == null ? '<p class="vazio">Abrindo…</p>' : V.dif ? `<pre class="prog-dif">${linhas.slice(0, 4000).map(l => `<span${/^\+(?!\+\+ )/.test(l) ? ' class="m"' : /^-(?!-- )/.test(l) ? ' class="n"' : /^(diff|@@)/.test(l) ? ' class="t"' : ''}>${esc(l) || ' '}</span>`).join('')}</pre>${corta ? '<p class="dica">O resto você vê no computador.</p>' : ''}` : ''}`;
 }
-async function progPost(rota, corpo, dito, quem) {
+export async function progPost(rota, corpo, dito, quem) {
   S.pgIndo = quem || (corpo || {}).id || ''; render();
   let r = null;
   try {
@@ -113,4 +126,4 @@ async function progPost(rota, corpo, dito, quem) {
   S.pgIndo = ''; render(); progOlhar();
   return r;
 }
-const DIAS_CHG = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+export const DIAS_CHG = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];

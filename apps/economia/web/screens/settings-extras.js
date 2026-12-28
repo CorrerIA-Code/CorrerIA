@@ -1,4 +1,22 @@
 /* Configurações › Opções: as receitas, o limite, as fotos, a alergia e os genéricos. */
+import { buscaPreco } from "../api/search.js";
+import { erroMsg, semHA, toast, toastSozinho } from "../api/server.js";
+import { icPick } from "../components/icons.js";
+import { ICO_AVISO, abreMarcas } from "../components/nav.js";
+import { mudaLista } from "../components/selection.js";
+import { T_IC } from "../components/title-icons.js";
+import { JN } from "../components/window.js";
+import { $, arr, brl, esc } from "../core/boot.js";
+import { ofDe } from "../core/navigation.js";
+import { depoisDeGravar, salvar } from "../core/save.js";
+import { D, MODO, estado } from "../core/state.js";
+import { dataAno, hojeSP, norm } from "../helpers/format.js";
+import { reduz } from "./list-photo.js";
+import { pintaLista } from "./list.js";
+import { iconeItem, juntaE } from "./lists.js";
+import { REP_FOTO_FALHOU } from "./restock.js";
+import { COMPRA, pintaRoteiro } from "./route.js";
+
 // Opções › Lista de compras › Receitas do MemorIA: os ingredientes de uma folha de lá vêm para a lista
 $('opReceitas').addEventListener('change', function(){
   estado.repor.memoria = this.checked;
@@ -8,13 +26,13 @@ $('opReceitas').addEventListener('change', function(){
    compras; no Roteiro, embaixo do total, quanto sobra e se a compra cabe. Não cabe: o que dá para deixar para depois, a começar pelo que ainda dura
    mais. ===== */
 var LIM = null, LIM_T = 0, LIM_PEDINDO = false;
-function limiteDe(){
+export function limiteDe(){
   if (MODO === 'addon') return LIM;
   var h = hojeSP().split('-').map(Number), cs = [{nome:'Mercado', gasto:520, limite:800}, {nome:'Restaurante', gasto:180, limite:300}];  // o exemplo
   return Object.assign({tem:true, ligado:true, aviso:'', ate:new Date(Date.UTC(h[0], h[1], 0)).toISOString().slice(0, 10), categorias:cs.map(function(c){ return c.nome; })},
     cs.filter(function(c){ return c.nome === estado.repor.limite_cat; })[0] || cs[0]);
 }
-function pedeLimite(ja){
+export function pedeLimite(ja){
   if (MODO !== 'addon' || LIM_PEDINDO || !ja && LIM && Date.now() - LIM_T < 60000) return;
   LIM_PEDINDO = true;
   fetch('api/limite', {cache:'no-store', priority:'low'}).then(function(r){ return r.json(); }).then(function(j){
@@ -23,7 +41,7 @@ function pedeLimite(ja){
     if (JSON.stringify(LIM) !== antes){ pintaLimiteOp(); if (!JN) pintaRoteiro(); }
   }).catch(function(){ LIM_PEDINDO = false; LIM_T = Date.now(); LIM = LIM || {}; });
 }
-function pintaLimiteOp(){
+export function pintaLimiteOp(){
   var on = estado.repor.limite, l = on && limiteDe() || {}, cs = arr(l.categorias), bom = on && l.limite > 0;
   $('opLimite').checked = on;
   $('opLimiteSt').textContent = !on ? 'O Roteiro diz se a compra cabe no Limite por mês do GerencIA.' : l.aviso ? l.aviso
@@ -46,13 +64,13 @@ $('opLimiteCat').addEventListener('click', function(e){
 });
 /* =====: cada item da lista que já existe no InventarIA diz quantos há e em que cômodo, com o Tirar da lista. O servidor compara os nomes
    (emcasa.py) e guarda a resposta de lá por 5 minutos. ===== */
-var CASA = null, CASA_T = 0, CASA_PEDINDO = false, CASA_NOMES = '', CASA_ESPERA = false, CASA_DITOS = {};
-function casaDe(nome){
+export var CASA = null, CASA_T = 0, CASA_PEDINDO = false, CASA_NOMES = '', CASA_ESPERA = false, CASA_DITOS = {};
+export function casaDe(nome){
   if (!estado.repor.casa) return null;
   if (MODO !== 'addon') return norm(nome) === 'detergente 500 ml' ? {txt:'Tem 2, na Lavanderia', quais:''} : null;  // o exemplo
   return CASA && CASA.itens[nome] || null;
 }
-function pedeCasa(ja){
+export function pedeCasa(ja){
   if (MODO !== 'addon' || !estado.repor.casa || CASA_PEDINDO) return;
   var nomes = estado.lista.map(function(i){ return i.produto; }), k = JSON.stringify(nomes);
   if (!ja && CASA && k === CASA_NOMES && Date.now() - CASA_T < 300000) return;
@@ -70,11 +88,11 @@ function pedeCasa(ja){
     if (JSON.stringify(estado.lista.map(function(i){ return i.produto; })) !== k) pedeCasa();
   }).catch(function(){ CASA_PEDINDO = false; CASA_T = Date.now(); CASA_NOMES = k; CASA = CASA || {tem:true, aviso:'', total:0, itens:{}}; });
 }
-function linhaCasa(x, aberta){
+export function linhaCasa(x, aberta){
   var c = casaDe(x.it.produto);
   return !c ? '' : '<p class="i-esc-nota i-casa">' + esc(c.txt + (c.quais ? ' (' + c.quais + ')' : '')) + '. <button type="button" class="link" data-rm="' + x.i + '">' + (aberta ? 'Tirar desta lista' : 'Tirar da lista') + '</button></p>';
 }
-function pintaCasaOp(){
+export function pintaCasaOp(){
   var on = estado.repor.casa, c = MODO !== 'addon' ? {tem:true, aviso:'', total:128} : CASA, st = $('opCasaSt');
   $('opCasa').checked = on;
   st.textContent = !on ? 'A lista mostra o que a casa já tem, pelo InventarIA.' : !c ? '' : c.aviso || (c.total ? c.total.toLocaleString('pt-BR') + (c.total > 1 ? ' itens' : ' item') + ' no InventarIA.' : 'Nenhum item no InventarIA.');
@@ -88,18 +106,19 @@ $('opCasa').addEventListener('change', function(){
 });
 /* =====: na lista e no Comprar agora, a foto do que foi comprado por último (o consumível do InventarIA) com o preço pago; num item novo, a que a
    pessoa põe (fica em /data/fotos-item e ganha da outra) ===== */
-var FOTOS = null, FOTOS_T = 0, FOTOS_PEDINDO = false, FOTOS_K = '', FOTOS_ESPERA = false, FOTO_PARA = null, NOVA_FOTO = '', FOTO_VAI = null;
+export var FOTOS = null, FOTOS_T = 0, FOTOS_PEDINDO = false, FOTOS_K = '', FOTOS_ESPERA = false, FOTO_PARA = null, NOVA_FOTO = '', FOTO_VAI = null;
+export function setNOVA_FOTO(v) { return (NOVA_FOTO = v); }
 var IC_CAMERA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
 // {id, src, tit, sub} do item, ou null
-function fotoDe(it){
+export function fotoDe(it){
   if (!it || !estado.repor.fotos) return null;
   var f = FOTOS && FOTOS.itens[it.produto] || {}, minha = it.foto && !REP_FOTO_FALHOU['i:' + it.foto];
   if (!minha && (!f.foto || REP_FOTO_FALHOU[f.foto])) return null;
   return {id:minha ? 'i:' + it.foto : f.foto, src:minha ? 'api/foto-item?id=' + it.foto : 'api/reposicao/foto?id=' + encodeURIComponent(f.foto), tit:minha ? it.produto : f.nome || it.produto,
     sub:f.preco ? 'Última compra: ' + [brl.format(f.preco), f.loja, dataAno(f.dia)].filter(Boolean).join(' · ') : ''};
 }
-function verFoto(f){ return ' data-ver-foto="' + esc(f.src) + '" data-ver-tit="' + esc(f.tit) + '" data-ver-sub="' + esc(f.sub) + '" aria-label="Ver foto de ' + esc(f.tit) + '" title="Ver foto maior"'; }
-function pedeFotos(ja){
+export function verFoto(f){ return ' data-ver-foto="' + esc(f.src) + '" data-ver-tit="' + esc(f.tit) + '" data-ver-sub="' + esc(f.sub) + '" aria-label="Ver foto de ' + esc(f.tit) + '" title="Ver foto maior"'; }
+export function pedeFotos(ja){
   if (MODO !== 'addon' || !estado.repor.fotos || FOTOS_PEDINDO) return;
   var nomes = estado.lista.map(function(i){ return i.produto; }), k = JSON.stringify(nomes);
   if (!ja && FOTOS && k === FOTOS_K && Date.now() - FOTOS_T < 300000) return;
@@ -112,7 +131,7 @@ function pedeFotos(ja){
     if (JSON.stringify(estado.lista.map(function(i){ return i.produto; })) !== k) pedeFotos();
   }).catch(function(){ FOTOS_PEDINDO = false; FOTOS_T = Date.now(); FOTOS_K = k; FOTOS = FOTOS || {tem:true, aviso:'', total:0, itens:{}}; });
 }
-function pintaFotosOp(){
+export function pintaFotosOp(){
   var on = estado.repor.fotos, c = MODO !== 'addon' ? {tem:true, aviso:'', total:14} : FOTOS, st = $('opFotosSt');
   $('opFotos').checked = on;
   st.textContent = !on ? 'A lista e o Comprar agora mostram a foto e o preço da última compra.' : !c ? '' : c.aviso || (c.total ? c.total.toLocaleString('pt-BR') + (c.total > 1 ? ' consumíveis' : ' consumível') + ' com foto no InventarIA. ' : '') + 'Num item sem foto, ponha a sua nas Ações.';
@@ -132,7 +151,7 @@ document.addEventListener('error', function(e){  // a foto do Comprar agora que 
   s.className = 'cp-foto vazia'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = x ? iconeItem(x.n) : ''; b.replaceWith(s);
 }, true);
 // o botão que põe também tira
-function botaoFoto(x){
+export function botaoFoto(x){
   return !estado.repor.fotos ? '' : x.it.foto ? '<button type="button" class="ghost big ic-btn" data-tira-foto="' + x.i + '">' + IC_CAMERA + 'Tirar a foto</button>'
     : '<button type="button" class="ghost big ic-btn" data-por-foto="' + esc(x.it.produto) + '">' + IC_CAMERA + 'Pôr foto</button>';
 }
@@ -162,7 +181,7 @@ $('itemFotoArq').addEventListener('change', function(){
     if (it) mudaLista(function(){ it.foto = id; return 'Foto em ' + it.produto; });
   }).catch(function(er){ toast(er.message); });
 });
-function pintaNovaFoto(){
+export function pintaNovaFoto(){
   var v = $('novaFotoVe');
   v.hidden = !NOVA_FOTO;
   v.innerHTML = NOVA_FOTO ? '<div class="foto-th"><img src="api/foto-item?id=' + NOVA_FOTO + '" alt="A foto do item"><button type="button" class="foto-rm" aria-label="Tirar a foto">×</button></div>' : '';
@@ -172,14 +191,14 @@ function pintaNovaFoto(){
 $('novaFotoVe').addEventListener('click', function(e){ if (e.target.closest('.foto-rm')){ NOVA_FOTO = ''; pintaNovaFoto(); } });
 /* =====: cada item que alguém da casa não pode comer, pelas Alergias da pessoa no CronologIA. O nome diz o que é («Leite»), e o código de barras, o
    que a base aberta sabe (alergia.py). Sem saber: «Leia o rótulo». ===== */
-var ALERG = null, ALERG_T = 0, ALERG_PEDINDO = false, ALERG_K = '', ALERG_ESPERA = false, ALERG_DITOS = {};
+export var ALERG = null, ALERG_T = 0, ALERG_PEDINDO = false, ALERG_K = '', ALERG_ESPERA = false, ALERG_DITOS = {};
 function alergiaDe(nome){
   if (!estado.repor.alergia) return null;
   if (MODO !== 'addon') return /^(leite|iogurte|queijo)/.test(norm(nome)) ? {txt:'Tem leite: Davi não pode.', curto:'Tem leite', tipo:'tem'} : null;  // o exemplo
   return ALERG && ALERG.itens[nome] || null;
 }
 function alergiaItens(){ return estado.lista.map(function(i){ return {produto:i.produto, ean:i.ean, setor:i.setor}; }); }
-function pedeAlergia(ja){
+export function pedeAlergia(ja){
   if (MODO !== 'addon' || !estado.repor.alergia || ALERG_PEDINDO) return;
   var itens = alergiaItens(), k = JSON.stringify(itens);
   if (!ja && ALERG && k === ALERG_K && Date.now() - ALERG_T < 300000) return;
@@ -198,15 +217,15 @@ function pedeAlergia(ja){
     if (j && j.falta > 0 || JSON.stringify(alergiaItens()) !== k) pedeAlergia(true);
   }).catch(function(){ ALERG_PEDINDO = false; ALERG_T = Date.now(); ALERG_K = k; ALERG = ALERG || {aviso:'', pessoas:[], itens:{}}; });
 }
-function linhaAlergia(x){
+export function linhaAlergia(x){
   var a = alergiaDe(x.it.produto);
   return a ? '<p class="i-esc-nota i-alergia' + (a.tipo === 'tem' ? ' tem' : '') + '">' + ICO_AVISO + '<span>' + esc(a.txt) + '</span></p>' : '';
 }
-function chipAlergia(nome){
+export function chipAlergia(nome){
   var a = alergiaDe(nome);
   return a ? ' <span class="chip alerg' + (a.tipo === 'tem' ? ' tem' : '') + '">' + esc(a.curto) + '</span>' : '';
 }
-function pintaAlergiaOp(){
+export function pintaAlergiaOp(){
   var on = estado.repor.alergia, c = MODO !== 'addon' ? {aviso:'', pessoas:['Davi']} : ALERG, st = $('opAlergiaSt');
   $('opAlergia').checked = on;
   st.textContent = !on ? 'A lista avisa quando alguém não pode comer o produto.' : !c ? '' : c.aviso || (c.pessoas.length ? 'De ' + juntaE(c.pessoas) + '. Um item sem aviso não está liberado: leia o rótulo.' : '');
@@ -221,15 +240,15 @@ $('opAlergia').addEventListener('change', function(){
 /* =====: embaixo do remédio, quantos genéricos há com a mesma substância e dose, o mais barato que as farmácias já mostraram e o preço máximo por
    lei do estado da casa. A conta é do servidor (cmed.py, a tabela da Anvisa); o preço acima do máximo fica vermelho. Trocar é da pessoa: o Procurar
    genéricos abre a janela das marcas com o nome do genérico. ===== */
-var GEN = null, GEN_T = 0, GEN_PEDINDO = false, GEN_K = '', GEN_ESPERA = false, GEN_RELOGIO = null;
-var GEN_RECEITA = 'Com receita, a troca é com o farmacêutico ou o médico.';
+export var GEN = null, GEN_T = 0, GEN_PEDINDO = false, GEN_K = '', GEN_ESPERA = false, GEN_RELOGIO = null;
+export var GEN_RECEITA = 'Com receita, a troca é com o farmacêutico ou o médico.';
 function genericoDe(nome){
   if (!estado.repor.generico) return null;
   if (MODO !== 'addon') return /\d ?mg\b/.test(nome) ? {genericos:6, receita:true, maximo:38.2, quantos:'', acima:[], acima_nomes:[], mais_barato:null, busca:nome} : null;  // o exemplo
   return GEN && GEN.itens[nome] || null;
 }
 function genChave(){ return JSON.stringify([alergiaItens(), D ? ofDe() : '']); }
-function pedeGenericos(ja, deNovo){
+export function pedeGenericos(ja, deNovo){
   if (MODO !== 'addon' || !estado.repor.generico || GEN_PEDINDO) return;
   var k = genChave();
   if (!ja && GEN && k === GEN_K && Date.now() - GEN_T < 300000) return;
@@ -244,11 +263,11 @@ function pedeGenericos(ja, deNovo){
     else if (genChave() !== k) pedeGenericos(true);
   }).catch(function(){ GEN_PEDINDO = false; GEN_T = Date.now(); GEN_K = k; GEN = GEN || {aviso:'', itens:{}}; });
 }
-function acimaCls(x, rede){
+export function acimaCls(x, rede){
   var g = rede && genericoDe(x.it.produto);
   return g && g.acima.indexOf(rede) >= 0 ? ' acima' : '';
 }
-function linhaGenerico(x){
+export function linhaGenerico(x){
   var g = genericoDe(x.it.produto), h = '';
   if (!g) return '';
   if (g.genericos) h += '<p class="i-esc-nota i-gen num">Há ' + (g.genericos === 1 ? '1 genérico' : g.genericos + ' genéricos') + ' com a mesma substância e dose.'
@@ -258,7 +277,7 @@ function linhaGenerico(x){
     + (g.acima_nomes.length ? ' <span class="i-acima">Acima dele: ' + esc(juntaE(g.acima_nomes)) + '.</span>' + (g.conferir ? ' Confira se é o mesmo laboratório.' : '') : '') + '</p>';
   return h;
 }
-function pintaGenericoOp(){
+export function pintaGenericoOp(){
   var on = estado.repor.generico, c = MODO !== 'addon' ? {tabela:'2026-12-24', uf:'ES'} : GEN, st = $('opGenericoSt');
   $('opGenerico').checked = on;
   st.textContent = !on ? 'Os genéricos do remédio da lista e o preço máximo por lei, pela tabela da Anvisa.' : !c ? ''

@@ -109,12 +109,6 @@
       alvo.addEventListener(ev, fn, cap);
       offs.push(() => alvo.removeEventListener(ev, fn, cap));
     };
-    const porId = (r, id) => {
-      if (!id) return null;
-      if (r && typeof r.getElementById === "function") return r.getElementById(id) || document.getElementById?.(id) || null;
-      const esc = typeof CSS !== "undefined" && CSS.escape ? CSS.escape(id) : String(id).replace(/[^a-zA-Z0-9_-]/g, "\\$&");
-      try { return r?.querySelector?.(`#${esc}`) || document.getElementById?.(id) || null; } catch { return document.getElementById?.(id) || null; }
-    };
     // o jeito da última mexida (o contorno do foco só com o teclado): no <html> e no host do app (uma única inscrição por página)
     if (!window.__teclasFoco) {
       window.__teclasFoco = true;

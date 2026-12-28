@@ -1,4 +1,10 @@
 /* Os campos das janelas: fechar pelo título, dizer o escolhido e recusar o vazio. */
+import { NF0, esc } from "../helpers/format.js";
+import { FB } from "../screens/bank-form.js";
+import { numInt } from "../screens/benefit-form.js";
+import { HF, hhmm, minDe, pausaDe, pausaTxt } from "../screens/salary-hours.js";
+import { linhasEntre } from "../shared/fixed-lines.js";
+
 /* Um campo de uma janela ou de uma tela (Cor, Observação, Página de ofertas, Toque para cadastrar) também fecha num toque no título (.dobra-c, o
    título é o primeiro .lbl); fechado, o escolhido ou o escrito ao lado (.fl-val) */
 const CAMPOS_KEY = 'gerencia.campos';
@@ -79,7 +85,7 @@ function camposDeEscolha(raiz) {
     else t.insertAdjacentHTML('beforeend', `<span class="fl-val fl-auto">· ${esc(v)}</span>`);
   }
 }
-function aplicarCampos(raiz = document) {
+export function aplicarCampos(raiz = document) {
   const f = camposFechados();
   camposDeEscolha(raiz);
   for (const c of raiz.querySelectorAll('.dobra-c')) {
@@ -96,7 +102,7 @@ function aplicarCampos(raiz = document) {
 }
 // O que fecha: o campo que fecha pelo título e o que abre num botão dele (a Observação)
 const linhasFixas = raiz => linhasEntre(raiz, { forma: '.folha-corpo', campo: '.campo', fecha: '.dobra-c, .campo:has(> .abre)' });
-function alternarCampo(t) {
+export function alternarCampo(t) {
   const c = t.parentElement, k = (c.hasAttribute('data-fechado') ? '+' : '') + c.dataset.dobra, f = camposFechados();
   if (f.has(k)) f.delete(k); else f.add(k);
   try { localStorage.setItem(CAMPOS_KEY, JSON.stringify([...f])); } catch { /* janela anônima: só por agora */ }

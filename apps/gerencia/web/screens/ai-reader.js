@@ -1,27 +1,43 @@
 /* Ler com IA: escolher o arquivo, mandar e receber. */
-function abrirIA(modo, inicio, opts) {
+import { naoDeu } from "../api/server.js";
+import { ic } from "../components/date-field.js";
+import { bancoPorNome, escolherArquivo, imagemJPG, lerArquivo, semAcento } from "../components/photos.js";
+import { linhaChave } from "../components/search.js";
+import { FOLHA, abrirFolha, pintarFolha } from "../components/sheet.js";
+import { IAS, comecarFala, ouvidoHTML, pararFala, setIAS, telaFala, vozPronta } from "../components/voice.js";
+import { $, BANCOS_COMUNS, DEMO } from "../core/constants.js";
+import { api, recusar } from "../core/save.js";
+import { S, SALARIO } from "../core/state.js";
+import { addYm, baixaVinculados, categoriaAprendida, chaveDescricao, contaDe, contas, ehAporte, ehRec, faturasDe, juntarCompra, lancamentosEntre, liquidoDe, materializar, somaMeses, temDescontos, temPartes, ymDe } from "../helpers/cash-math.js";
+import { brl, diasEntre, esc, fDataC, hoje, pData } from "../helpers/format.js";
+import { bancoDe, chipPessoa, pessoas, valorHoje } from "../helpers/investments-math.js";
+import { toast } from "../shared/toast.js";
+import { revisaoIA, revisarItemHTML } from "./ai-review.js";
+import { ABERTOS } from "./bank-form.js";
+
+export function abrirIA(modo, inicio, opts) {
   ABERTOS.delete('ia-fora');  // cada conferência começa com os pagamentos desconsiderados fechados
   // a IA separa sozinha lançamentos (gastos, recebimentos, a pagar e a receber) e investimentos: não se escolhe antes.
   // Atualizar saldos (opts.saldos): uma listinha com o saldo de agora de cada investimento; o aporte é a diferença.
-  IAS = { dica: modo === 'invest' ? 'invest' : 'caixa', etapa: inicio === 'voz' ? 'voz' : 'entrada', rec: inicio === 'voz' ? 'starting' : 'off', arquivo: null, texto: '', itens: [], invs: [], erro: '', conta: '', cartao: false,
+  setIAS({ dica: modo === 'invest' ? 'invest' : 'caixa', etapa: inicio === 'voz' ? 'voz' : 'entrada', rec: inicio === 'voz' ? 'starting' : 'off', arquivo: null, texto: '', itens: [], invs: [], erro: '', conta: '', cartao: false,
     situacao: 'auto', futuras: true, ouvido: '', saldos: !!(opts && opts.saldos), pessoa: (opts && opts.pessoa) || '',
     // aberto do Novo investimento: só investimentos (nada vai para o caixa)
     soInvest: !!(opts && opts.soInvest),
     // veio de Colar mensagem ou de Imagem: a janela mostra só aquilo (sem misturar as outras opções)
-    so: inicio === 'texto' || inicio === 'arquivo' ? inicio : inicio === 'camera' || inicio === 'colado' ? 'arquivo' : '' };
+    so: inicio === 'texto' || inicio === 'arquivo' ? inicio : inicio === 'camera' || inicio === 'colado' ? 'arquivo' : '' });
   if (!S.ia && !DEMO) api.iaStatus().then(s => { S.ia = s; if (IAS && FOLHA) pintarFolha(); }).catch(() => {});
-  abrirFolha(montarIA, () => { pararFala(); IAS = null; }, !!(opts && opts.sobre));
+  abrirFolha(montarIA, () => { pararFala(); setIAS(null); }, !!(opts && opts.sobre));
   if (inicio === 'voz') comecarFala();
   if (inicio === 'arquivo') escolherArquivo('image/*,application/pdf').then(iaPegarArquivo);
   if (inicio === 'texto') setTimeout(() => { const t = $('#ia-txt'); if (t) t.focus(); }, 80);
 }
 // O arquivo que o banco deixa baixar, sem IA (o servidor lê: extrato.py). As linhas caem na conferência do Ler com IA
-function abrirExtrato(sobre) {
+export function abrirExtrato(sobre) {
   ABERTOS.delete('ia-fora');
   ABERTOS.delete('ia-rep');
-  IAS = { extrato: true, dica: 'caixa', etapa: 'entrada', rec: 'off', arquivo: null, texto: '', itens: [], invs: [], erro: '', conta: '', cartao: false,
-    situacao: 'auto', futuras: true, ouvido: '', saldos: false, pessoa: '', soInvest: false, so: '' };
-  abrirFolha(montarIA, () => { IAS = null; }, sobre);
+  setIAS({ extrato: true, dica: 'caixa', etapa: 'entrada', rec: 'off', arquivo: null, texto: '', itens: [], invs: [], erro: '', conta: '', cartao: false,
+    situacao: 'auto', futuras: true, ouvido: '', saldos: false, pessoa: '', soInvest: false, so: '' });
+  abrirFolha(montarIA, () => { setIAS(null); }, sobre);
 }
 const entradaExtrato = () => ({
   titulo: 'Trazer o extrato', icone: 'sheet',
@@ -29,7 +45,7 @@ const entradaExtrato = () => ({
     ${IAS.erro ? `<div class="msg-erro">${esc(IAS.erro)}</div>` : ''}`,
   pe: `<button class="btn pri" data-a="ext-arq">${ic('upload')}Escolher o arquivo</button>`,
 });
-async function extratoPegar(file) {
+export async function extratoPegar(file) {
   const s = IAS;
   if (!file || !s) return;
   Object.assign(s, { etapa: 'lendo', erro: '' });
@@ -42,7 +58,7 @@ async function extratoPegar(file) {
     if (IAS === s) { Object.assign(s, { etapa: 'entrada', erro: naoDeu('Não consegui ler o arquivo.', e) }); pintarFolha(); }
   }
 }
-function montarIA() {
+export function montarIA() {
   const s = IAS;
   if (s.extrato && s.etapa === 'entrada') return entradaExtrato();
   if (s.extrato && s.etapa === 'lendo') return { titulo: 'Trazer o extrato', icone: 'sheet', corpo: `<div class="ia-lendo"><span class="giro"></span><p>Lendo o arquivo…</p></div>` };
@@ -83,14 +99,14 @@ function montarIA() {
     pe: `<button class="btn pri" data-a="ia-ler"${!arq && !s.texto.trim() ? ' disabled' : ''}>${ic('ia', 'ic-s')}Ler com IA</button>`,
   };
 }
-function prevArquivo(arq, tirar = 'ia-arq-rm') {
+export function prevArquivo(arq, tirar = 'ia-arq-rm') {
   const n = (arq.paginas || []).length;
   return `<div class="ia-prev">${arq.pdf ? `<span class="ia-pdf">${ic('file')}</span>` : `<img src="${arq.dataUrl}" alt="" width="44" height="44" decoding="async">`}
     <span><b>${esc(arq.nome)}</b><small>${arq.pdf ? 'PDF' : n > 1 ? `${n} páginas` : 'Imagem'}</small></span><button class="icbtn" data-a="${tirar}" aria-label="Tirar arquivo">${ic('x')}</button></div>`;
 }
 const botaoCam = () => `<button class="btn larga em-baixo" data-a="ia-cam">${ic('scan')}Digitalizar com IA</button>`;
 // As fotos e o PDF do Ler com IA num campo que fecha pelo título; fechado, o nome do arquivo escolhido
-const campoArq = (titulo, arq, corpo) => `<div class="campo"><div class="lbl">${titulo}${arq ? `<span class="fl-val">· ${esc(arq.nome)}</span>` : ''}</div><div class="ia-arq">${corpo}</div></div>`;
+export const campoArq = (titulo, arq, corpo) => `<div class="campo"><div class="lbl">${titulo}${arq ? `<span class="fl-val">· ${esc(arq.nome)}</span>` : ''}</div><div class="ia-arq">${corpo}</div></div>`;
 const donosSaldos = () => [['', 'Vários'], ['meu', 'Meus'], ...pessoas().map(p => [p, p])];
 function entradaSaldos(aviso) {
   const s = IAS, arq = s.arquivo;
@@ -108,13 +124,13 @@ function entradaSaldos(aviso) {
   };
 }
 // o dono que a IA leu ("carla") como está nos investimentos ("Carla"); "" é da própria pessoa
-function donoDe(n) {
+export function donoDe(n) {
   const k = semAcento(n);
   if (!k || ['meu', 'minha', 'eu'].includes(k)) return '';
   return pessoas().find(p => semAcento(p) === k) || String(n).trim().replace(/^./, c => c.toUpperCase());
 }
 // quando a IA não achou o investimento, tenta pelo banco ou pelo nome, entre os do dono escolhido (só se houver um)
-function acharInvSaldo(it, pessoa) {
+export function acharInvSaldo(it, pessoa) {
   const doDono = i => !pessoa || (pessoa === 'meu' ? i.titular !== 'terceiros' : i.titular === 'terceiros' && i.terceiro === pessoa);
   const n = semAcento(it.banco || it.nome);
   if (!n) return '';
@@ -122,7 +138,7 @@ function acharInvSaldo(it, pessoa) {
   return cands.length === 1 ? cands[0].id : '';
 }
 // a imagem (em JPG) ou o PDF escolhido, colado ou arrastado, pronto para a IA; null se não serve
-async function arquivoIA(file) {
+export async function arquivoIA(file) {
   if (!file) return null;
   const pdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
   if (!pdf && !/^image\//.test(file.type)) { toast('Envie uma imagem ou um PDF.'); return null; }
@@ -132,7 +148,7 @@ async function arquivoIA(file) {
     return { nome: file.name || (pdf ? 'arquivo.pdf' : 'imagem.jpg'), pdf, dataUrl, foto: null };
   } catch (e) { toast(e.message); return null; }
 }
-async function iaPegarArquivo(file) {
+export async function iaPegarArquivo(file) {
   const a = await arquivoIA(file);
   if (!a || !IAS) return;
   IAS.arquivo = a;
@@ -140,14 +156,14 @@ async function iaPegarArquivo(file) {
   pintarFolha();
 }
 // as fotos tiradas na hora (Digitalizar com IA) já vão para a leitura, como no ResolvIA
-function iaUsarFotos(fotos) {
+export function iaUsarFotos(fotos) {
   if (!IAS || !fotos.length) return;
   IAS.arquivo = { nome: fotos.length > 1 ? 'Fotos da câmera' : 'Foto da câmera', pdf: false, dataUrl: fotos[0], paginas: fotos, foto: null };
   IAS.erro = '';
   iaLer();
 }
 
-async function iaLer() {
+export async function iaLer() {
   const s = IAS;
   s.erro = ''; s.etapa = 'lendo'; pintarFolha();
   try {
@@ -170,7 +186,7 @@ async function iaLer() {
   }
 }
 // o que a IA leu vai para a conferência (também a fatura que chegou por e-mail e já foi lida no servidor)
-function iaResultado(r) {
+export function iaResultado(r) {
   const s = IAS;
   const lanc = s.saldos || s.soInvest ? [] : r.lancamentos || [], invs = r.investimentos || [];
   for (const it of invs) {
@@ -196,7 +212,7 @@ function campoSenhaPdf() {
 }
 // a conta de um banco: no cartão, a que tem cartão (se houver); senão a primeira pessoa: de quem é o celular do aviso; a conta dela primeiro (igual
 // ao _conta_do_banco do ferramentas.py)
-const contaDoBanco = (b, cartao, pessoa) => { let cs = contas().filter(c => c.banco === b.id);
+export const contaDoBanco = (b, cartao, pessoa) => { let cs = contas().filter(c => c.banco === b.id);
   if (pessoa) { const eh = c => semAcento(c.pessoa).split(' ')[0] === semAcento(pessoa).split(' ')[0]; cs = [...cs.filter(eh), ...cs.filter(c => !eh(c))]; }
   return (cartao && cs.find(c => c.cartao)) || cs[0] || null; };
 // o nome do banco que a IA viu, como na lista dos bancos comuns ("Banco Bradesco S.A." -> "Bradesco")
@@ -206,10 +222,10 @@ function nomeBancoVisto(nome) {
 }
 // o crédito na fatura que é o pagamento dela (não é recebimento): Pagamento online, pagamento recebido, pagto, débito
 // automático; a IA marca (pagamento_fatura) ou o nome diz, num recebimento no cartão ou numa fatura de cartão (igual ao calc.py)
-const RE_PAG_FATURA = /^(pagamento|pagto|pgto)\b|debito automatico|pagamento (recebido|online|da fatura|de fatura|efetuado)/;
+export const RE_PAG_FATURA = /^(pagamento|pagto|pgto)\b|debito automatico|pagamento (recebido|online|da fatura|de fatura|efetuado)/;
 const cartaoMaioria = l => l.filter(x => x && x.cartao).length > l.length / 2;
-const ehPagamentoFatura = (x, cartao) => x.pagamento_fatura === true || (x.tipo === 'receita' && (!!x.cartao || cartao) && RE_PAG_FATURA.test(semAcento(x.descricao)));
-function semPagamentosFatura(lanc) {
+export const ehPagamentoFatura = (x, cartao) => x.pagamento_fatura === true || (x.tipo === 'receita' && (!!x.cartao || cartao) && RE_PAG_FATURA.test(semAcento(x.descricao)));
+export function semPagamentosFatura(lanc) {
   const l = (lanc || []).filter(x => x && typeof x === 'object'), m = cartaoMaioria(l);
   return l.filter(x => !ehPagamentoFatura(x, m));
 }
@@ -219,7 +235,7 @@ function semPagamentosFatura(lanc) {
 const desenhoId = id => id.replace(/[0-9a-f]/gi, '0');
 const mesmoId = (l, it) => !!it.id_banco && l.id_banco === it.id_banco;
 const outroId = (l, it) => !!it.id_banco && !!l.id_banco && !mesmoId(l, it) && desenhoId(l.id_banco) === desenhoId(it.id_banco);
-const mesmoNome = (a, b) => semAcento(a).slice(0, 4) === semAcento(b).slice(0, 4);
+export const mesmoNome = (a, b) => semAcento(a).slice(0, 4) === semAcento(b).slice(0, 4);
 const diasDaLinha = (l, it) => Math.abs(diasEntre(pData(l.data) || hoje(), pData(it.data) || hoje()));
 function mesmoLancamento(l, it, ate) {
   if (l.tipo !== it.tipo) return false;
@@ -228,7 +244,7 @@ function mesmoLancamento(l, it, ate) {
   const vez = !!it.parcelas_total && l.parcela === `${it.parcela_atual}/${it.parcelas_total}`;
   return falta < (vez ? 0.105 : 0.01) && mesmoNome(l.descricao, it.descricao) && !outroId(l, it) && diasDaLinha(l, it) <= (vez ? 20 : ate);
 }
-const pareceLancado = (ls, it) => ls.some(l => mesmoLancamento(l, it, 2));
+export const pareceLancado = (ls, it) => ls.some(l => mesmoLancamento(l, it, 2));
 /* No extrato, cada linha procura o lançamento dela aqui, e cada lançamento explica uma linha só (duas compras iguais no mesmo dia são
    duas). O que já está pago, ou é compra no cartão, é «já lançado» (dup; ja: o nome daqui). O que estava a pagar ou a receber (o fixo do
    mês, a conta de água) leva a baixa (estava), em vez de entrar de novo; o aporte não: quem confirma escolhe o investimento.
@@ -261,7 +277,7 @@ function acharNoApp(itens, noCartao, conta) {
 }
 const contaDaLinha = (d, l) => d.lancamentos.find(y => y.id === l.id || (l.recorrencia && y.recorrencia === l.recorrencia && y.competencia === l.competencia));
 // a baixa: fica pago no dia e no valor do banco (com descontos ou partes, o valor dele já é o que caiu). false: a conta saiu nesse meio tempo
-function darBaixa(d, it) {
+export function darBaixa(d, it) {
   if (it.estava._partes) {  // A compra separada por categoria: todas as partes, cada uma com o valor e a categoria dela
     const ps = it.estava._partes.map(p => d.lancamentos.find(y => y.id === p.id)).filter(Boolean);
     for (const x of ps) Object.assign(x, { pago: true, data: it.data, conta: it.conta || '' }, it.id_banco ? { id_banco: it.id_banco } : {});
@@ -276,7 +292,7 @@ function darBaixa(d, it) {
   baixaVinculados(d, x);
   return true;
 }
-function abrirEstava(k) {
+export function abrirEstava(k) {
   const it = IAS && IAS.itens[k], l = it && it.estava;
   if (!l) return;
   const op = (v, icone, t, sub) => `<button class="op" data-a="ia-estava-usar" data-i="${k}" data-v="${v}"><div class="op-ic">${ic(icone)}</div><div class="op-t"><b>${t}</b><span>${sub}</span></div>${!v === !!it.separado ? ic('check', 'chev') : ''}</button>`;
@@ -307,8 +323,8 @@ function pagouFatura(it, faturas) {
 const fixoLancado = (ls, it) => !!it.fixo && ls.some(l => l.recorrencia === it.fixo && l.competencia === it.fixoMes && !l.pulado && l.pago && Math.abs((+l.valor || 0) - it.valor) < 0.01);
 /* A mesma leitura (a fatura do e-mail, a foto da Conversa) conferida em dois aparelhos. O que o outro lançou depois que a conferência abriu aqui
    (vistos: o que havia nessa hora) não entra de novo: a linha fica desmarcada, e a pessoa confere; se era tudo, está feito. */
-const iaVistos = () => ({ lanc: new Set(S.d.lancamentos.map(l => l.id)), inv: new Map(S.d.investimentos.map(i => [i.id, valorHoje(i)])) });
-function conferirRepetidos(d, s, ml, mi) {
+export const iaVistos = () => ({ lanc: new Set(S.d.lancamentos.map(l => l.id)), inv: new Map(S.d.investimentos.map(i => [i.id, valorHoje(i)])) });
+export function conferirRepetidos(d, s, ml, mi) {
   if (!s.vistos) return;
   const novos = juntarCompra(d.lancamentos.filter(l => !s.vistos.lanc.has(l.id)));
   const lancou = it => pareceLancado(novos, it) || fixoLancado(d.lancamentos, it) || (it.estava && !it.separado && !!(contaDaLinha(d, it.estava) || {}).pago);
@@ -323,7 +339,7 @@ function conferirRepetidos(d, s, ml, mi) {
   if (rep.length < ml.length + mi.length) recusar();
   recusar('Já foi salvo em outro aparelho.', true);
 }
-function prepararRevisaoCaixa() {
+export function prepararRevisaoCaixa() {
   const s = IAS;
   datasDasParcelas(s.itens);
   const cartao = s.itens.filter(i => i.cartao).length > s.itens.length / 2;

@@ -1,4 +1,20 @@
 /* O Relatório. */
+import { API, foraDoAr } from "../api/server.js";
+import { anxUrl } from "../components/attachments.js";
+import { garBr } from "../components/fields.js";
+import { ateCurto, kpiCard, kpiN, oti, secIc, semAno } from "../components/item-row.js";
+import { abreFoto, baixarAqui, baixarNoTopo, toJpeg } from "../components/photos.js";
+import { fail, toast } from "../components/toast.js";
+import { siteOf } from "../components/web-photos.js";
+import { CCAT, durFim, durNum, durText, faltam, fimData, pelaValidade, valData } from "../core/constants.js";
+import { base } from "../core/router.js";
+import { D, S, anxOn, consOn, deprecOn, isArea, snippet, tagOf, vl, zonesOn } from "../core/state.js";
+import { $, APP_ICON, LS, altoFechado, esc, ic, icTxt, int, money, moneyR, plural, qtyClean, src } from "../helpers/format.js";
+import { ordemGraficos } from "../shared/card-order.js";
+import { REL_CARTOES, REL_IDS, chartData, graficosAMostrar, graficosNovos, leadSinal, ondeValor, setREL_VISTOS } from "./charts.js";
+import { FALTA_NO, notasDe } from "./search.js";
+import { cadaHtml } from "./settings-news.js";
+
 // -- relatório: o padrão dos relatórios dos apps (o do ResolvIA e do GerencIA): o cabeçalho (a faixa na cor do app, o ícone, o app, o título, a
 // contagem e quando), os números, os gráficos da tela Gráficos, um cômodo depois do outro e, no fim, a marca da CorrerIA Code (como no Mais >
 // Sobre). Baixar PDF: o servidor faz o mesmo relatório como arquivo (o app do Home Assistant no Android não imprime a página). Os cartões na Ordem
@@ -24,9 +40,9 @@ function reportPdfHref(withPhotos, withItems = true, withCons = false) {
 /* IN-R43 (num roubo ou incêndio, a seguradora pede a lista com a foto, o valor e a nota): nos Filtros, o Tipo: o Completo, de sempre, e o Para o
    seguro: só os itens da casa a partir de um valor, do mais caro para o mais barato, o total e, no fim, as notas anexadas em imagem (as que são PDF,
    só o nome). O PDF é do seguro.py, com estas mesmas contas. */
-const SEG_MAX = 1e7;
-const repSeguro = () => D.houseCount > 0 && LS.get("reportTipo", "") === "seguro";
-const segMin = () => { const n = Math.round(+LS.get("reportMin", 500)); return n >= 1 && n <= SEG_MAX ? n : 500; };
+export const SEG_MAX = 1e7;
+export const repSeguro = () => D.houseCount > 0 && LS.get("reportTipo", "") === "seguro";
+export const segMin = () => { const n = Math.round(+LS.get("reportMin", 500)); return n >= 1 && n <= SEG_MAX ? n : 500; };
 const segValor = (it) => Math.round(vl(it) * 100) / 100;
 const segItens = () => D.items.filter((it) => !isArea(it.room) && segValor(it) >= segMin()).sort((x, y) => segValor(y) - segValor(x) || (tagOf(x) < tagOf(y) ? -1 : 1));
 // a loja e o dia da compra, do que a leitura de uma nota e o Ler com a IA de um anexo escrevem no item. O valor digitado leva a
@@ -41,7 +57,8 @@ const segImagens = (its) => its.flatMap((it) => segNotas(it).filter((x) => x.tip
 const repTipo = (seg) => `<div class="field"><span class="lbl" id="rep-tipo-l">${oti("layers")}Tipo</span>
       <div class="chips colunas" role="group" aria-labelledby="rep-tipo-l">${[["completo", "Completo", "relatorio"], ["seguro", "Para o seguro", "seguro"]].map(([k, v, i]) =>
   `<button type="button" class="chip" id="rep-tipo-${k}" data-act="rep-tipo" data-v="${k}" aria-pressed="${seg === (k === "seguro")}">${icTxt(i, v)}</button>`).join("")}</div></div>`;
-let segFazendo = "", segEspera; // o que o Baixar PDF diz enquanto as notas são preparadas; a tela que espera o toque acabar
+export let segFazendo = "", segEspera;
+export function setSegEspera(v) { return (segEspera = v); } // o que o Baixar PDF diz enquanto as notas são preparadas; a tela que espera o toque acabar
 const segHref = () => `api/relatorio/seguro.pdf?${repCores(new URLSearchParams({ min: segMin() }))}`;
 function segPdf() {
   const p2 = (n) => String(n).padStart(2, "0"), d = new Date(), ico = ic("download");
@@ -90,7 +107,7 @@ async function segMenor(it, x) {
   const [img, solta] = await abreFoto(await r.blob()), l = [img.width, img.height].sort((a, b) => b - a);
   try { await API.raw("POST", `${anxUrl(it.id, x)}/menor`, await toJpeg(img, Math.min(4000, Math.max(1600, Math.sqrt(1600 * 1200 * l[0] / l[1]))), 0.8)); } finally { solta(); }
 }
-async function segBaixar(nome) {
+export async function segBaixar(nome) {
   if (segFazendo) return;
   const diz = (t) => { segFazendo = t; const b = base.name === "report" && repSeguro() && $("#view .rep-pdf"); if (b) b.outerHTML = segPdf(); };
   const todas = segImagens(segItens()), href = new URL(segHref(), location.href).href; // o PDF do toque, mesmo que o valor mude no meio
@@ -113,9 +130,9 @@ async function segBaixar(nome) {
   toast(falhas ? `Baixando o PDF… ${plural(falhas, "nota não abriu e vai só com o nome", "notas não abriram e vão só com o nome")}.` : "Baixando o PDF…");
 }
 // 1.139.0 / 1.165.0: Mostrar itens, Mostrar consumíveis e Mostrar fotos no padrão .switch (como Configurações)
-const repItens = () => LS.get("reportItems", true);
+export const repItens = () => LS.get("reportItems", true);
 const repCons = () => LS.get("reportCons", false);
-function viewReport() {
+export function viewReport() {
   const now = new Date();
   const p2 = (n) => String(n).padStart(2, "0");
   const when = `${p2(now.getDate())}/${p2(now.getMonth() + 1)}/${now.getFullYear()} às ${p2(now.getHours())}:${p2(now.getMinutes())}`;
@@ -181,7 +198,7 @@ function viewReport() {
     comodos: D.rooms.map(lista).join(""), bens: nb ? lista(D.bens) : "", cons: withCons ? listaCons() : "",
   };
   const st = S.settings || {};
-  REL_VISTOS = ordemGraficos(st.relatorio_ordem, REL_IDS).filter((id) => C[id]).map((id) => REL_CARTOES.find((x) => x[0] === id));
+  setREL_VISTOS(ordemGraficos(st.relatorio_ordem, REL_IDS).filter((id) => C[id]).map((id) => REL_CARTOES.find((x) => x[0] === id)));
   // Os gráficos em cartões com borda, como no ResolvIA, os de uma linha com a altura do maior; sem o mosaico, que deixava cada um com a sua altura.
   // Os seguidos na ordem ficam no mesmo quadro
   let corpo = "", quadro = "";

@@ -1,4 +1,22 @@
 /* A Conversa. */
+import { API } from "../api/server.js";
+import { openDialog, ovSync, requestClose } from "../components/dialog.js";
+import { stack } from "../components/fields.js";
+import { dlgT, secIc } from "../components/item-row.js";
+import { nav } from "../components/nav.js";
+import { b64, camera, imageFiles, loadImg, toJpeg } from "../components/photos.js";
+import { BUSCA } from "../components/search-box.js";
+import { fail, toast } from "../components/toast.js";
+import { voiceReady } from "../components/voice.js";
+import { renderView } from "../core/render.js";
+import { base, hashOf, parseHash, rendered, sheet } from "../core/router.js";
+import { D, aiOn, bensOn, consOn, eBusca, itensOn, newsOn, pesqNome, pesqOn, pesqTabs, zonesOn } from "../core/state.js";
+import { ALL_TABS, moreTab } from "../core/theme.js";
+import { $, COARSE, MULTI_PICK, esc, ic } from "../helpers/format.js";
+import { Gravador, VOZ_TAXA, erroMicrofone } from "../shared/voice-recorder.js";
+import { faltasDe, filtrosDe, searchItems, tipoDaBusca, tipos } from "./search.js";
+import { setCFG_TODAS } from "./settings-data.js";
+
 // ------------------------------------------------------------------ conversar com a IA (ao lado do microfone, em qualquer tela) A conversa fica até
 // fechar o app. Cada pergunta leva onde a pessoa está (o item, o cômodo, a busca) e o servidor junta os dados. As telas que a resposta diz, cada uma
 // com o Abrir (o abrecaminho.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
@@ -8,14 +26,14 @@ const mapaTelas = (nomes = []) => ({
     ["#/categorias", "Categorias"], ["#/relatorio", "Relatório"], ["#/config", "Configurações"], ["#/sobre", "Sobre"]].filter(Boolean),
   abas: ALL_TABS, config: "#/config",
   abre: (tela, aba) => {
-    BUSCA.config = BUSCA.pesq = ""; CFG_TODAS = false; // a busca de antes esconderia o lugar
+    BUSCA.config = BUSCA.pesq = ""; setCFG_TODAS(false); // a busca de antes esconderia o lugar
     const p = tela === "#/pesquisas" && pesqTabs().find(([, n]) => n === nomes[2]);
     const h = tela + (aba || p ? `/${aba || p[0]}` : "");
     if (hashOf(parseHash(h)) === rendered && !sheet) renderView(true); else nav(h);
   },
   raiz: () => $("#view"), fora: '[aria-label="Seções de Configurações"]', cor: "var(--accent)" });
 window.abreCaminho.mapa = mapaTelas; // o teste abre cada caminho do manual
-const abrirCaminho = (v) => { const nomes = v.split("/").map(decodeURIComponent).filter(Boolean).slice(0, 8); return window.abreCaminho.ir(nomes, mapaTelas(nomes)); };
+export const abrirCaminho = (v) => { const nomes = v.split("/").map(decodeURIComponent).filter(Boolean).slice(0, 8); return window.abreCaminho.ir(nomes, mapaTelas(nomes)); };
 const telasDaResposta = (m) => (m.caminhos || []).filter((c) => window.abreCaminho.sabe(c, mapaTelas())).map((c) => `<div class="msg-tela">${secIc("pin")}
     <span class="msg-tela-t"><b>${esc(c[c.length - 1])}</b><small>${esc(c.slice(0, -1).join(" › "))}</small></span><button type="button" class="btn" data-abrir="${esc(c.map(encodeURIComponent).join("/"))}">${ic("chev")}Abrir</button></div>`).join("");
 const CHAT = { msgs: [], busy: false };
@@ -77,7 +95,7 @@ function chatModels(sc) {
   const at = chatIdeas(sc);
   return chatPool().filter((t) => !at.includes(t)).slice(0, 20);
 }
-function chatHtml(t) { // texto simples da IA: negrito, listas, links e quebras de linha
+export function chatHtml(t) { // texto simples da IA: negrito, listas, links e quebras de linha
   return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(https?:\/\/[^\s<]+[^\s<.,;:)!?])/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')
     .split(/\n/).map((l) => (/^\s*[-*•]\s+/.test(l) ? `<span class="li">${l.replace(/^\s*[-*•]\s+/, "")}</span>` : l)).join("<br>").replace(/<br>(<span class="li">)/g, "$1").replace(/(<\/span>)<br>/g, "$1");
 }
@@ -108,7 +126,7 @@ function edToggle(k) {
 const edHead = (k, icon, title, shut, cls = "") => `<button type="button" class="chat-ed-h chat-ed-dobra${cls}" data-ed-fold="${k}" aria-expanded="${!shut}">${ic(icon, "sm")}<span>${title}</span><span class="chat-ed-seta" aria-hidden="true">${ic("chev", "sm")}</span></button>`;
 // Até 6 fotos e PDFs juntos; o Adicionar mais abre o mesmo de antes; com arquivo, o Falar ao lado do Enviar
 const CHAT_MAX_ARQ = 6;
-function openChat() {
+export function openChat() {
   if (!aiOn()) return;
   const sc = chatScreen();
   let rec = null;

@@ -1,6 +1,22 @@
 /* Identificar um item por foto. */
+import { API } from "../api/server.js";
+import { campoEscolha, ligarEscolhas, pintaEscolhas } from "../components/choices.js";
+import { openDialog, requestClose } from "../components/dialog.js";
+import { campoOpcoes, dobrarCampos, iconesCampos } from "../components/fields.js";
+import { dlgT, oti } from "../components/item-row.js";
+import { fail, toast } from "../components/toast.js";
+import { finalizeThen } from "../components/viewer.js";
+import { CCATS, durNum, durText } from "../core/constants.js";
+import { refreshAll } from "../core/render.js";
+import { sheet } from "../core/router.js";
+import { D, aiOn, consComodoOn, derive, garOn, setRev, upsertItem, visionOn } from "../core/state.js";
+import { $, esc, ic, money } from "../helpers/format.js";
+import { recusar } from "../shared/refuse-field.js";
+import { showItemSheet } from "./item-sheet.js";
+import { catsCasa } from "./search.js";
+
 // Analisa a(s) foto(s) do item com a IA, mostra a explicação completa e os campos atualizados para conferir/editar antes de salvar (com Desfazer)
-function openIdentificar(it0) {
+export function openIdentificar(it0) {
   if (!(aiOn() || visionOn()) || !(it0.photos || []).length) return;
   const room = D.roomById.get(it0.room) || { id: it0.room, kind: "" };
   const cons = room.kind === "consumiveis", bem = room.kind === "bens";

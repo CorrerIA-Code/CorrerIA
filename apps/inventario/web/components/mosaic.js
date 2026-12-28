@@ -1,10 +1,12 @@
 /* Os cartões em duas colunas, em mosaico. */
+import { $$ } from "../helpers/format.js";
+
 /* Os cartões em duas colunas (os gráficos do relatório e os da tela Gráficos, o .mosaico) são um mosaico, como o mosaico dos Gráficos do CorrerIA
    1.79.0. As linhas da grade têm 2 px e cada cartão ocupa as linhas da altura dele (com o vão, --mos-vao, na margem de baixo), então o seguinte
    entra na coluna mais curta, logo embaixo do que acabou, na ordem de leitura. No fim, o último de cada coluna estica até o fim do mais comprido (as
    bordas de baixo alinhadas); o fechado não estica. Só com as duas colunas: no celular, uma, como sempre. */
 const MOSAICO_LINHA = 2;
-function mosaico() {
+export function mosaico() {
   for (const g of $$("#view .mosaico")) {
     const cards = [...g.children];
     cards.forEach((c) => c.style.removeProperty("--mos"));
@@ -30,11 +32,11 @@ function mosaico() {
 }
 /* As Configurações (o #mp, .cfg-pares) em linhas de dois, como as Rondas do CorrerIA (o CSS: os dois de uma linha com a altura do maior); aqui só o
    .mos-um, o cartão que a busca deixou sozinho usa a largura toda. */
-function cfgPares() {
+export function cfgPares() {
   for (const g of $$("#view .cfg-pares")) g.classList.toggle("mos-um", [...g.children].filter((c) => !c.hidden).length < 2);
 }
 let mosaicoAgendado = false;
-function mosaicoDepois() {
+export function mosaicoDepois() {
   if (mosaicoAgendado) return;
   mosaicoAgendado = true;
   requestAnimationFrame(() => { mosaicoAgendado = false; mosaico(); });

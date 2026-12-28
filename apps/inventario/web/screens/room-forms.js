@@ -1,7 +1,21 @@
 /* As janelas de um cômodo. */
+import { API } from "../api/server.js";
+import { confirmBox, guardaCampos, guardaPor, ligaForm, openDialog, requestClose } from "../components/dialog.js";
+import { dlgT } from "../components/item-row.js";
+import { nav } from "../components/nav.js";
+import { camera, imageFiles, pickFiles, uploadPhoto, wireDrop } from "../components/photos.js";
+import { fail, toast } from "../components/toast.js";
+import { finalizeThen, finalizeTroca } from "../components/viewer.js";
+import { refreshAll } from "../core/render.js";
+import { janelaAdicionou } from "../core/start.js";
+import { D, S, derive, setRev, upsertRoom } from "../core/state.js";
+import { $, CAMERA, COARSE, campoCor, corLivreRoom, corRoom, cursorNo, esc, ic, int, norm, plural, src } from "../helpers/format.js";
+import { moverEm } from "../shared/drag-rows.js";
+import { recusar } from "../shared/refuse-field.js";
+
 // ------------------------------------------------------------------ cômodos
-const suggestCode = (name) => norm(name).replace(/[^a-z0-9]/g, "").slice(0, 3).toUpperCase();
-function openRoomNew() {
+export const suggestCode = (name) => norm(name).replace(/[^a-z0-9]/g, "").slice(0, 3).toUpperCase();
+export function openRoomNew() {
   const entry = openDialog({
     cls: "modal narrow", label: "Novo cômodo",
     html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("rooms", `Novo cômodo`)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
@@ -45,7 +59,7 @@ function openRoomNew() {
   ligaForm(entry, form, go);
 }
 
-function openRoomEdit(id) {
+export function openRoomEdit(id) {
   const r = D.roomById.get(id);
   if (!r) return;
   // base e fotos: o updatedAt de quando abriu (o servidor recusa se o cômodo mudou em outro aparelho) e se a pessoa mexeu nas fotos: sem mexer, elas
@@ -165,6 +179,6 @@ function openRoomEdit(id) {
 // linhas do mesmo grupo e do mesmo pai abrem espaço e, solta noutro lugar, a alça avisa pelo evento `arrastou` ({grupo, de, para, id}), que sobe até
 // quem grava. Pelo ponteiro (o dedo e o mouse), como o `_dragStart` do ResolvIA; com o foco na alça, as setas para cima e para baixo andam uma
 // posição (`teclado: true`).
-function alca(grupo, nome) {
+export function alca(grupo, nome) {
   return `<button type="button" class="btn ghost icon sm grip" data-arrasta="${grupo}" tabindex="-1" aria-label="Arrastar ${esc(nome)}" title="Arrastar para mudar a ordem">${ic("grip", "sm")}</button>`;
 }

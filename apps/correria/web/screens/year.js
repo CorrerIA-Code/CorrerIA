@@ -1,10 +1,22 @@
 /* O ano da casa. */
-const anoAgora = () => S.ano.qual || new Date().getFullYear();
+import { api } from "../api/server.js";
+import { esc, ic } from "../components/icons.js";
+import { FALTOU, cardDeNovo, paraVer, veio } from "../components/news-badge.js";
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { tituloLinha } from "../core/theme.js";
+import { marcaNome } from "../shared/about.js";
+import { icApp } from "./home.js";
+import { ICONE_APP, diaBR, topoTela } from "./more.js";
+import { relFechado } from "./report.js";
+import { anoReais } from "./settings.js";
+
+export const anoAgora = () => S.ano.qual || new Date().getFullYear();
 function anoQuery() {
   const hex = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
   return new URLSearchParams({ ano: anoAgora(), dinheiro: anoReais() ? '1' : '0', ...(/^#[0-9a-f]{6}$/i.test(hex) ? { cor: hex } : {}) }).toString();
 }
-function carregarAno(forcar) {
+export function carregarAno(forcar) {
   const A = S.ano, qs = anoQuery();
   if (!forcar && A.qs === qs && (A.lendo || (A.dados && Date.now() - A.em < 600000))) return;
   A.qs = qs; A.lendo = true; veio('ano');
@@ -23,7 +35,7 @@ function cardAno(c) {
       ${c.meses.filter(Boolean).length > 1 ? `<div class="ano-m" aria-hidden="true">${c.meses.map((n, i) => `<span><i style="height:${n ? Math.max(6, Math.round((n / mx) * 100)) : 0}%"></i><small>${'JFMAMJJASOND'[i]}</small></span>`).join('')}</div>` : ''}
       ${ls.length ? `<ul class="ano-l">${ls.join('')}</ul>` : ''}</section>`;
 }
-function telaAno() {
+export function telaAno() {
   const A = S.ano, d = A.dados, qual = anoAgora(), hoje = new Date().getFullYear(), fechado = relFechado();
   const anos = Array.from({ length: hoje - Math.min(A.primeiro || hoje, qual) + 1 }, (_, i) => hoje - i), tem = d && d.apps.length;
   const val = [qual, anoReais() && 'com os valores em dinheiro'].filter(Boolean).join(', '), pdf = ic('baixar', 'ic-s') + 'Baixar PDF';

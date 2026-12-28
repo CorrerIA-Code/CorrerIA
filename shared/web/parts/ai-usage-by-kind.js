@@ -1,13 +1,14 @@
 /* O custo da IA por tipo e por IA, e o cartão Uso da IA dos Gráficos. */
+/* global IA_CENTRAL, esc, quadroUso, usdCurto, usoPedidos -- de cada app */
 // o servidor manda o uso com os nomes em inglês: os do cartão
-const usoLido = u => {
+export const usoLido = u => {
   const t = x => ({ chamadas: x.calls, erros: x.errors, cota: x.quota, tokens: x.tokens });
   return { hoje: t(u.today), semana: t(u.week), mes: t(u.month), dias: u.days.map(d => ({ dia: d.day, ...t(d) })) };
 };
-const milTokens = n => { n = +n || 0; return n >= 1e6 ? `${(n / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi` : n >= 1000 ? `${Math.round(n / 1000)} mil` : String(Math.round(n)); };
+export const milTokens = n => { n = +n || 0; return n >= 1e6 ? `${(n / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi` : n >= 1000 ? `${Math.round(n / 1000)} mil` : String(Math.round(n)); };
 /* As linhas do mês. uma por tipo e IA, por tipo ou por IA. Os pedidos de antes, sem a IA, ficam como «IA não anotada» */
-const USO_IA_NOME = { claude: 'Claude', gemini: 'Gemini', chatgpt: 'ChatGPT' };
-function linhasCustoUso(tipos, nomeTipo, por) {
+export const USO_IA_NOME = { claude: 'Claude', gemini: 'Gemini', chatgpt: 'ChatGPT' };
+export function linhasCustoUso(tipos, nomeTipo, por) {
   const g = {};
   const somar = (k, ia, usd, tokens, chamadas) => {
     const nome = por === 'ia' ? (USO_IA_NOME[ia] ? `${USO_IA_NOME[ia]} pelo CorrerIA` : 'IA não anotada')
@@ -28,7 +29,7 @@ function linhasCustoUso(tipos, nomeTipo, por) {
 /* O cartão dos Gráficos. Em cima, o custo do mês (com a previsão até o fim do mês), os tokens com os pedidos ao CorrerIA e o de hoje (com os 7
    dias); embaixo, meio a meio, o Custo por tipo e o Custo por IA; o Tokens por tipo sozinho, na largura do cartão, com o nome inteiro. As cores são
    só as do tema. Sem custo neste mês, sem o cartão. bloco(parte, titulo, corpo, classe): um pedaço, com o ícone do app */
-function graficoUsoIA(u, nomeTipo, bloco) {
+export function graficoUsoIA(u, nomeTipo, bloco) {
   const m = u && u.month, tipos = Object.entries((m && m.custo_tipos) || {});
   if (!m || !(+m.custo_usd > 0) || !tipos.length) return '';
   const agora = new Date(), nDias = new Date(agora.getFullYear(), agora.getMonth() + 1, 0).getDate(), mes = +m.custo_usd || 0;

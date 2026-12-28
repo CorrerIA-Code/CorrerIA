@@ -1,6 +1,16 @@
 /* O cartão da IA, a Memória da IA e o Falar nas Configurações. */
+import { render } from "../core/render.js";
+import { S, api } from "../core/state.js";
+import { FALTA, faltaHtml, faltou } from "../screens/home.js";
+import { IA_CENTRAL, site } from "../shared/ai-usage.js";
+import { daCasa } from "../shared/house.js";
+import { card, lbl } from "./header.js";
+import { esc, ic } from "./icons.js";
+import { campoBusca } from "./search.js";
+import { nomeIA } from "./voice.js";
+
 const passosDe = l => l.map(p => `<li>${p}</li>`).join('');
-function cardIA() {
+export function cardIA() {
   const a = S.e.ajustes, i = S.ia, on = a.ia;
   const chave = `<div class="linha-sw"><div><b>${ic('sparkles', 'ic-s')}Usar IA</b><span>Você pergunta e pede à IA, fala em vez de digitar e manda a foto de um pôster.</span></div>
       <button class="sw${on ? ' on' : ''}" data-a="aj" data-k="ia" role="switch" aria-checked="${on}" aria-label="Usar IA"></button></div>`;
@@ -35,7 +45,7 @@ function carregarMem() {
   FALTA.delete('memoria');
   api.get('memoria-ia').then(r => { S.mem = r; }).catch(err => faltou('memoria', err, carregarMem)).finally(render);
 }
-function cardMemoria() {
+export function cardMemoria() {
   if (!S.mem && !S.memPedida) carregarMem();
   const lista = (S.mem && S.mem.lista) || [];
   const quando = x => { const t = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(x.em || ''); return [t ? `${t[3]}/${t[2]}/${t[1]} ${t[4]}:${t[5]}` : '', x.app, x.quem].filter(Boolean).join(' · '); };
@@ -48,7 +58,7 @@ function cardMemoria() {
 }
 // O Gemini do CorrerIA na Fala para texto (e o ChatGPT); a tela diz para onde o áudio vai
 const FALA_FORA = { 'correria.gemini': 'O áudio vai para o Google. No nível grátis, o Google usa o áudio para melhorar os produtos dele.', 'correria.chatgpt': 'O áudio vai para a OpenAI.' };
-function cardFalar() {
+export function cardFalar() {
   // A Fala para texto, Automático ou um motor
   const f = (S.ia && S.ia.fala) || null, escolha = S.e.ajustes.fala || '', ops = (f && f.opcoes) || [];
   const st = !f ? ['manual', 'Verificando…', ''] : f.pronta && !S.ia.pronta ? ['manual', 'Sem fala para texto', 'Só com a IA pronta.']

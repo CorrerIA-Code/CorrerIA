@@ -1,5 +1,14 @@
 /* Configurações › Aplicativos: o WhatsApp, quem conversa e os apps. */
-function cardWhatsApp(e) {
+import { maiuscula } from "../components/ai-usage.js";
+import { esc, ic } from "../components/icons.js";
+import { LIGAR_APPS } from "../components/news-badge.js";
+import { S } from "../core/state.js";
+import { DUCK, META, NUVEM, cab, fone, rotulo, soDono, tituloLinha } from "../core/theme.js";
+import { site } from "../shared/ai-usage.js";
+import { quando } from "./conversations.js";
+import { icApp } from "./home.js";
+
+export function cardWhatsApp(e) {
   const c = e.config;
   let st;
   if (!e.pronto) st = '<div class="status manual">Falta configurar: o ID do número, o token e a chave secreta.</div>';
@@ -49,7 +58,7 @@ function saudeDe(sd, host) {
 
 // O caminho de fora até aqui: de que endereço é o certificado, a porta no endereço e a última conexão de fora (assim dá para saber se o que falta é
 // o Duck DNS, o roteador ou o certificado)
-function caminhoDeFora(e, semCert, { mcp = false } = {}) {
+export function caminhoDeFora(e, semCert, { mcp = false } = {}) {
   // O conector MCP tem o endereço público dele (e.mcp.endereco); o webhook, o seu
   const w = e.webhook || {}, M = e.mcp || {}, end = (mcp ? M.endereco : (e.config || {}).endereco) || '', f = w.fora || {}, out = [], t = w.tunel || {};
   const confere = mcp ? M.cert_confere : w.cert_confere;
@@ -76,7 +85,7 @@ function caminhoDeFora(e, semCert, { mcp = false } = {}) {
   return out.join('');
 }
 
-function cardWebhook(e) {
+export function cardWebhook(e) {
   const c = e.config, w = e.webhook;
   const cert = caminhoDeFora(e, `Sem certificado: instale o app ${DUCK()} com o Let's Encrypt (a ${site(META, 'Meta')} só aceita https).`);
   // Chegou assinada, mas a assinatura não conferiu (antes, só o registro do app dizia «assinatura inválida»)
@@ -97,7 +106,7 @@ function cardWebhook(e) {
     </section>`;
 }
 
-function cardPessoas(e) {
+export function cardPessoas(e) {
   const P = e.pessoas;
   const linhas = P.map(p => `<div class="pessoa${p.numero ? ' com' : ''}"><span class="av">${esc((p.nome || '?').slice(0, 1).toUpperCase())}</span>
       <b>${esc(p.nome)}${p.fora ? '<small>Não está mais no Home Assistant</small>' : ''}</b>
@@ -117,7 +126,7 @@ function oQueFaz(a) {
   const f = [...(a.ferramentas ? ['consulta', ...(a.gravam ? ['muda'] : [])] : a.conversa ? ['faz perguntas'] : []), ...(le ? [`manda ${le}`] : [])];
   return !f.length ? '' : `A Conversa ${f.length === 1 ? `só ${f[0]}` : `${f.slice(0, -1).join(', ')} e ${f[f.length - 1]}`}.`;
 }
-function cardApps(e) {
+export function cardApps(e) {
   const A = e.apps;
   // Cada app diz Ligado (verde) ou Desligado ao lado do nome; os desligados vêm depois, embaixo de Desligados (n), com o ícone apagado
   const nomeApp = a => `<b class="wm">${esc(a.nome.slice(0, -2))}<span>${esc(a.nome.slice(-2))}</span></b>`;
@@ -136,4 +145,4 @@ function cardApps(e) {
    (sem cota, por exemplo) e no Uso da IA. E a que pesquisa na internet (a conversa da tela), vazia igual à de conversar */
 /* Sem o Home Assistant (no site, com tudo guardado nele), o que depende dele some das Configurações */
 // Sem o Home Assistant, quem conta o que o celular sabe é o aplicativo do site
-const noCel = item => `No celular Android, no aplicativo CorrerIA, abra A sua conta › Este celular › Escolher o que os apps usam e ligue ${item}.`;
+export const noCel = item => `No celular Android, no aplicativo CorrerIA, abra A sua conta › Este celular › Escolher o que os apps usam e ligue ${item}.`;

@@ -152,7 +152,7 @@ def de_quem_paga(d, hoje=None):
 
 _PRECO_BR = re.compile(r"R\$\s?\d")
 _STR_JSON = re.compile(r'"((?:[^"\\\n]|\\.){4,400})"')
-_SCRIPT = re.compile(r"<script\b[^>]*>(.*?)</script\s*>", re.S | re.I)
+_SCRIPT = re.compile(r"<script\b[^>]*>(.*?)</script[^>]*>", re.S | re.I)
 # O preço partido no HTML (R$ 14<sup>,90</sup> vira «R$ 14,90» no texto)
 _RS_PARTIDO = re.compile(r"(R\$\s?\d{1,6}) ([.,]\d{2})(?!\d)")
 # A página feita em JavaScript guarda o preço num objeto do JSON, sem o R$ junto do número ("currencyCode": "BRL", "amount": {"plainText": "19,90"},

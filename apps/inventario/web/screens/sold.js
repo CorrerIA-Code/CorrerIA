@@ -1,8 +1,23 @@
 /* Vendido, receber e desfazer a venda. */
+import { API, naoVeio } from "../api/server.js";
+import { calendario, diaMais } from "../components/calendar.js";
+import { confirmBox, guardaCampos, openDialog, requestClose } from "../components/dialog.js";
+import { valoresCampos, vendaOn } from "../components/fields.js";
+import { dlgT, oti } from "../components/item-row.js";
+import { KEEP, aplicaLote, atalhoOuNumero, chipLote, chipManter, comDesfazer, desmarcaTodos, janelaLote, mudaItem, poeItens } from "../components/save-items.js";
+import { fail, toast } from "../components/toast.js";
+import { finalizeThen } from "../components/viewer.js";
+import { refreshAll } from "../core/render.js";
+import { sheet } from "../core/router.js";
+import { S, dataCurta, derive, removeItem, setRev, upsertItem, vl } from "../core/state.js";
+import { $, cursorNo, esc, ic, int, money, moneyInput, plural } from "../helpers/format.js";
+import { recusar } from "../shared/refuse-field.js";
+import { PCTS, comPct, pctDe, pctRotulo } from "./sales.js";
+
 // Vendas › Selecionar › Alterar N itens: o Percentual sobre o valor (os PCTS e o Outro, como no Pôr à venda), começando em Manter; o preço pedido de
 // cada um sai do valor dele (o vl: o de hoje com o Valor de hoje ligado). Sem a Observação; por último, antes do Aplicar, **Como vão ficar** (o
 // preço de cada um), que fecha pelo título; o Desfazer volta o preço de antes
-function selEditVenda(its) {
+export function selEditVenda(its) {
   const n = plural(its.length, "item", "itens");
   const base = new Map(its.map((i) => [i.id, Math.round((vl(i) || 0) * 100) / 100]));
   const semValor = its.filter((i) => !(base.get(i.id) > 0)).length;
@@ -43,11 +58,11 @@ async function emLote(its, mudar, volta, aviso) {
     comDesfazer(aviso(feitos.length), its.map(volta));
   } catch (e) { fail(e); }
 }
-const tirarDaVendaLote = (its) => emLote(its, { sale: false }, (i) => ({ id: i.id, sale: i.sale }),
+export const tirarDaVendaLote = (its) => emLote(its, { sale: false }, (i) => ({ id: i.id, sale: i.sale }),
   (n) => (n === 1 ? "Fora da venda" : `${plural(n, "item", "itens")} fora da venda`));
-const arquivarLote = (its) => emLote(its, { archived: true }, (i) => ({ id: i.id, archived: false }),
+export const arquivarLote = (its) => emLote(its, { archived: true }, (i) => ({ id: i.id, archived: false }),
   (n) => plural(n, "consumível arquivado", "consumíveis arquivados"));
-const tirarDaVenda = (it) => mudaItem(it, { sale: false }, { sale: it.sale }, "Fora da venda");
+export const tirarDaVenda = (it) => mudaItem(it, { sale: false }, { sale: it.sale }, "Fora da venda");
 // Vendido: o valor, o dia e, com o GerencIA ligado, a pergunta do recebimento (a pessoa escolhe: lançar ou não)
 /* IN-Q03: o que era do item nos outros apps, para escolher o que parar (o CorrerIA procura). Nada vem marcado */
 function listaFicou(slot, iid, aoMudar) {
@@ -84,7 +99,7 @@ function listaFicou(slot, iid, aoMudar) {
 }
 const pararam = (n) => `${plural(n, "coisa parou", "coisas pararam")} nos outros apps`;
 // O Parar o resto de um vendido: a venda feita por uma IA, sem escolher ou com um app sem resposta
-function openPararResto(id) {
+export function openPararResto(id) {
   const v = (S.sold || []).find((x) => x.id === id);
   if (!v) return;
   const entry = openDialog({
@@ -118,7 +133,7 @@ function openPararResto(id) {
     } catch (er) { err.hidden = false; err.textContent = er.message; ok.disabled = false; ok.innerHTML = `${ic("check")}Parar`; }
   });
 }
-function openVendido(it) {
+export function openVendido(it) {
   const chip = (name, value, label, on = false, icone = "") => `<label class="chip"${value === "outra" ? " data-outra" : ""}><input type="radio" name="${name}" value="${esc(value)}"${on ? " checked" : ""}>${icone ? `${ic(icone, "sm")}<span${value === "outra" ? " data-outra-l" : ""}>${label}</span>` : label}</label>`;
   const hojeIso = diaMais(0), ontemIso = diaMais(-1);
   const antes = { veiculos: "Comunique a venda no Detran. Sem isso, as multas podem vir para você.", eletronicos: "Saia das contas do aparelho e apague os dados." }[it.cat];
@@ -181,7 +196,7 @@ function openVendido(it) {
   guardaCampos(entry); // «Salvar as mudanças?»
   dlg.addEventListener("click", (e) => { if (e.target.closest("[data-x]")) requestClose(entry); if (e.target.closest("[data-ok]")) go(); });
 }
-async function desfazerVenda(id) {
+export async function desfazerVenda(id) {
   const v = (S.sold || []).find((x) => x.id === id);
   if (v && (v.soldParou || []).length) toast("Trazendo de volta…");
   try {
@@ -192,14 +207,14 @@ async function desfazerVenda(id) {
     toast(["De volta ao inventário", ...tudo].join(". ") + (tudo.length ? "." : ""));
   } catch (e) { fail(e); }
 }
-async function receberVenda(id) {
+export async function receberVenda(id) {
   try {
     const res = await API.post(`api/sold/${encodeURIComponent(id)}/receber`, {});
     setRev(res.rev); S.sold = (S.sold || []).map((x) => (x.id === id ? res.sold : x)); refreshAll();
     toast("Recebimento lançado no GerencIA");
   } catch (e) { fail(e); }
 }
-async function apagarVendido(id) {
+export async function apagarVendido(id) {
   const v = (S.sold || []).find((x) => x.id === id);
   if (!v) return;
   const ok = await confirmBox({ title: "Apagar dos vendidos?", body: `<b>${esc(v.name)}</b> sai dos vendidos. Dá para trazer de volta por 30 dias, em Configurações › Dados.`, ok: "Apagar", danger: true });

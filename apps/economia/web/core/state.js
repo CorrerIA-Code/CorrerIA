@@ -1,51 +1,69 @@
 /* O estado da tela e o que se guarda no aparelho. */
-function fonteLink(u){ return /^https?:\/\//.test(u || '') ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">fonte</a>' : ''; }
+import { diasCada } from "../components/custom-field.js";
+import { pessoasDe } from "../components/icons.js";
+import { corta, hojeSP, norm } from "../helpers/format.js";
+import { ESTOQUE_ID, outroEstoque } from "../helpers/price-math.js";
+import { soCartoes } from "../screens/charts.js";
+import { qtdDe } from "../screens/compare.js";
+import { chaveLoja } from "../screens/stores.js";
+import { arr, esc } from "./boot.js";
+
+export function fonteLink(u){ return /^https?:\/\//.test(u || '') ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">fonte</a>' : ''; }
 
 // ---------- vocabulário do perfil ----------
-var ROTULO_TAG = {bebe:'bebê e infantil', pet:'pet', alcool:'bebidas alcoólicas', geriatrico:'fraldas geriátricas', maquiagem:'maquiagem', medicamento:'medicamentos',
+export var ROTULO_TAG = {bebe:'bebê e infantil', pet:'pet', alcool:'bebidas alcoólicas', geriatrico:'fraldas geriátricas', maquiagem:'maquiagem', medicamento:'medicamentos',
   skincare:'cuidados com a pele', suplementos:'suplementos', cafe:'café', bucal:'higiene bucal', limpeza:'limpeza da casa', carnes:'carnes', alimentos:'alimentos', higiene:'higiene'};
-var INTERESSES = ['skincare', 'cafe', 'bucal', 'suplementos', 'limpeza', 'carnes'];
-var NUNCA = ['bebe', 'pet', 'alcool', 'medicamento', 'maquiagem', 'geriatrico'];
-var RESTR = [{id:'lactose', nome:'Sem lactose', tag:'lactose'}, {id:'gluten', nome:'Sem glúten', tag:'gluten'}, {id:'vegetariano', nome:'Vegetariano', tag:'carnes'}, {id:'acucar', nome:'Sem açúcar', tag:'acucar'}];
-var PETS = [{id:'cachorro', campo:'pCaes', um:'cachorro', varios:'cachorros'}, {id:'gato', campo:'pGatos', um:'gato', varios:'gatos'}, {id:'outros', campo:'pOutros', um:'outro pet', varios:'outros pets'}];
+export var INTERESSES = ['skincare', 'cafe', 'bucal', 'suplementos', 'limpeza', 'carnes'];
+export var NUNCA = ['bebe', 'pet', 'alcool', 'medicamento', 'maquiagem', 'geriatrico'];
+export var RESTR = [{id:'lactose', nome:'Sem lactose', tag:'lactose'}, {id:'gluten', nome:'Sem glúten', tag:'gluten'}, {id:'vegetariano', nome:'Vegetariano', tag:'carnes'}, {id:'acucar', nome:'Sem açúcar', tag:'acucar'}];
+export var PETS = [{id:'cachorro', campo:'pCaes', um:'cachorro', varios:'cachorros'}, {id:'gato', campo:'pGatos', um:'gato', varios:'gatos'}, {id:'outros', campo:'pOutros', um:'outro pet', varios:'outros pets'}];
 function petsDe(v){
   var o = {cachorro:0, gato:0, outros:0};
   if (Array.isArray(v)) v.forEach(function(k){ if (k in o) o[k] = 1; });
   else if (v && typeof v === 'object') Object.keys(o).forEach(function(k){ o[k] = n0(v[k], 0); });
   return o;
 }
-function petsTotal(){ var p = estado.perfil.pets; return p.cachorro + p.gato + p.outros; }
-function descrevePets(p){
+export function petsTotal(){ var p = estado.perfil.pets; return p.cachorro + p.gato + p.outros; }
+export function descrevePets(p){
   return PETS.filter(function(x){ return p[x.id] > 0; }).map(function(x){ return p[x.id] + ' ' + (p[x.id] > 1 ? x.varios : x.um); }).join(' e ');
 }
-var MKT = [{id:'ifood', nome:'iFood'}, {id:'rappi', nome:'Rappi'}, {id:'mercadolivre', nome:'Mercado Livre'}, {id:'amazon', nome:'Amazon'}, {id:'shopee', nome:'Shopee'}, {id:'magalu', nome:'Magalu'}, {id:'americanas', nome:'Americanas'}, {id:'casasbahia', nome:'Casas Bahia'}, {id:'aliexpress', nome:'AliExpress'},
+export var MKT = [{id:'ifood', nome:'iFood'}, {id:'rappi', nome:'Rappi'}, {id:'mercadolivre', nome:'Mercado Livre'}, {id:'amazon', nome:'Amazon'}, {id:'shopee', nome:'Shopee'}, {id:'magalu', nome:'Magalu'}, {id:'americanas', nome:'Americanas'}, {id:'casasbahia', nome:'Casas Bahia'}, {id:'aliexpress', nome:'AliExpress'},
   {id:'carrefour', nome:'Carrefour'}, {id:'samsclub', nome:'Sam\'s Club'}];  // Desligados de início
-var ASS = [{id:'prime', nome:'Amazon Prime'}, {id:'melimais', nome:'Meli+'}, {id:'clubeifood', nome:'Clube iFood'}];
-var DIAS = [{id:'dom', n:'Dom'}, {id:'seg', n:'Seg'}, {id:'ter', n:'Ter'}, {id:'qua', n:'Qua'}, {id:'qui', n:'Qui'}, {id:'sex', n:'Sex'}, {id:'sab', n:'Sáb'}];
-function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+export var ASS = [{id:'prime', nome:'Amazon Prime'}, {id:'melimais', nome:'Meli+'}, {id:'clubeifood', nome:'Clube iFood'}];
+export var DIAS = [{id:'dom', n:'Dom'}, {id:'seg', n:'Seg'}, {id:'ter', n:'Ter'}, {id:'qua', n:'Qua'}, {id:'qui', n:'Qui'}, {id:'sex', n:'Sex'}, {id:'sab', n:'Sáb'}];
+export function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
 
 // ---------- estado ----------
-var D, estado, G = {}, LOJA = {}, GEMEA = {}, MODO = 'exemplo', exemplo = true, usuario = null;
+export var D, estado, G = {}, LOJA = {}, GEMEA = {}, MODO = 'exemplo', exemplo = true, usuario = null;
+export function setUsuario(v) { return (usuario = v); }
+export function setMODO(v) { return (MODO = v); }
+export function setExemplo(v) { return (exemplo = v); }
+export function setD(v) { return (D = v); }
+export function setEstado(v) { return (estado = v); }
 // a revisão completa: o id desta página aberta, no Salvar e na cor (X-Pagina); o servidor sabe que a revisão de antes foi
 // dela e só recusa (409) o Salvar com a revisão velha quando outro aparelho gravou no meio
-var PAGINA = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-var CAT, filtro = 'todas', menuAberto = null, termoAberto = null;
-var KEY = 'ofertas-bairro:v3', KEY_UI = 'ofertas-bairro:ui';
-var NENHUMA = '_nenhuma';  // no roteiro, os itens que não estão em lista pronta nenhuma (Listas prontas)
-var ICONES_LISTA = ['🛒', '🥦', '🥩', '🍞', '🥤', '☕', '🧴', '🧹', '💊', '🐾', '👶', '🎉'];  // O ícone de cada lista
-function lerLocal(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
-function gravarLocal(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
-var ui = lerLocal(KEY_UI) || {};
-var VIEWS = ['lista', 'roteiro', 'ofertas', 'mais'];
+export var PAGINA = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+export var CAT, filtro = 'todas', menuAberto = null, termoAberto = null;
+export function setTermoAberto(v) { return (termoAberto = v); }
+export function setMenuAberto(v) { return (menuAberto = v); }
+export function setFiltro(v) { return (filtro = v); }
+export function setCAT(v) { return (CAT = v); }
+export var KEY = 'ofertas-bairro:v3', KEY_UI = 'ofertas-bairro:ui';
+export var NENHUMA = '_nenhuma';  // no roteiro, os itens que não estão em lista pronta nenhuma (Listas prontas)
+export var ICONES_LISTA = ['🛒', '🥦', '🥩', '🍞', '🥤', '☕', '🧴', '🧹', '💊', '🐾', '👶', '🎉'];  // O ícone de cada lista
+export function lerLocal(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
+export function gravarLocal(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+export var ui = lerLocal(KEY_UI) || {};
+export var VIEWS = ['lista', 'roteiro', 'ofertas', 'mais'];
 // A tela da lista e do que vale agora
-var TITULOS = {lista:'Agora', roteiro:'Roteiro', ofertas:'Ofertas', mais:'Mais'};
+export var TITULOS = {lista:'Agora', roteiro:'Roteiro', ofertas:'Ofertas', mais:'Mais'};
 // Mais é um menu: as telas (ui.maisTela; '' é o menu) e as abas de Configurações (ui.maisAba): a Casa é uma aba das Configurações, depois de
 // Integrações (como o WhatsApp e o MCP do CorrerIA); o Combustível virou a tela Combustíveis 1.122.0 e 1.151.0: os cartões dos Gráficos e do
 // Relatório, na ordem de sempre (o CARTOES do graficos.py; veja o abreOrdem)
-var CARTOES = {graficos:['pago_acima', 'economia', 'gasto', 'inflacao', 'reposicao', 'combustivel'], relatorio:['numeros', 'pago_acima', 'economia', 'gasto', 'inflacao', 'reposicao', 'combustivel', 'itens']};
-var MAIS_IDS = ['lojas', 'reposicao', 'combustivel', 'graficos', 'relatorio', 'config', 'sobre'];
-var MAIS_TELAS = {lojas:'Lojas', reposicao:'Reposição', combustivel:'Combustíveis', graficos:'Gráficos', relatorio:'Relatório', config:'Configurações', sobre:'Sobre'};
-var CONFIG_ABAS = ['integracoes', 'casa', 'dados', 'aparencia', 'opcoes'];
+export var CARTOES = {graficos:['pago_acima', 'economia', 'gasto', 'inflacao', 'reposicao', 'combustivel'], relatorio:['numeros', 'pago_acima', 'economia', 'gasto', 'inflacao', 'reposicao', 'combustivel', 'itens']};
+export var MAIS_IDS = ['lojas', 'reposicao', 'combustivel', 'graficos', 'relatorio', 'config', 'sobre'];
+export var MAIS_TELAS = {lojas:'Lojas', reposicao:'Reposição', combustivel:'Combustíveis', graficos:'Gráficos', relatorio:'Relatório', config:'Configurações', sobre:'Sobre'};
+export var CONFIG_ABAS = ['integracoes', 'casa', 'dados', 'aparencia', 'opcoes'];
 // Até a 1.2, Mais era em abas (maisAba): Casa e Lojas viraram telas e o resto foi para Configurações. Quem abre o app
 // atualizado em Mais volta no mesmo lugar, já no caminho novo.
 if (!ui.menuMais){
@@ -61,7 +79,7 @@ if (/^\/?(graficos|relatorio)$/.test(hash)){ ui.view = 'mais'; ui.maisTela = has
 if (VIEWS.indexOf(hash) >= 0) ui.view = hash;
 if (VIEWS.indexOf(ui.view) < 0) ui.view = 'lista';
 
-function indexa(){
+export function indexa(){
   G = {}; LOJA = {}; GEMEA = {};
   D.categorias.forEach(function(c){
     arr(c.redes).forEach(function(r){ G[r.id] = {nome:r.nome, curto:r.curto || r.nome, nota:r.nota, cat:c.id, singular:c.singular || c.nome}; });
@@ -71,11 +89,11 @@ function indexa(){
     arr(c.lojas).forEach(function(l){ if (G[l.rede]) GEMEA[c.id + '|' + chaveLoja(G[l.rede].nome)] = l.rede; });
   });
 }
-function n0(v, d){ v = Number(v); return isFinite(v) && v >= 0 ? Math.min(Math.round(v), 20) : d; }
+export function n0(v, d){ v = Number(v); return isFinite(v) && v >= 0 ? Math.min(Math.round(v), 20) : d; }
 // Os setores de cada item (Minha lista: onde comprar)
-var SETORES = {mercados:'Mercado', farmacias:'Farmácia', petshops:'Pet shop'};
-var COMB_TIPOS = [['gasolina', 'Gasolina'], ['gasolina aditivada', 'Gasolina aditivada'], ['etanol', 'Etanol'], ['diesel', 'Diesel'], ['diesel s10', 'Diesel S10'], ['gnv', 'GNV']];
-function normaliza(c){
+export var SETORES = {mercados:'Mercado', farmacias:'Farmácia', petshops:'Pet shop'};
+export var COMB_TIPOS = [['gasolina', 'Gasolina'], ['gasolina aditivada', 'Gasolina aditivada'], ['etanol', 'Etanol'], ['diesel', 'Diesel'], ['diesel s10', 'Diesel S10'], ['gnv', 'GNV']];
+export function normaliza(c){
   c = c && typeof c === 'object' ? structuredClone(c) : {};
   var p = c.perfil || {}, r = c.cotidiano || {}, l = c.lojas || {}, sy = c.sync || {}, on = c.online || null, ro = c.roteiro || {};
   // as listas prontas (Compra semanal, Compra mensal…): {id, nome, padrao?}; sempre há uma lista padrão
@@ -169,10 +187,11 @@ function normaliza(c){
 }
 
 // ---------- salvar ----------
-var toastT;
+export var toastT;
+export function setToastT(v) { return (toastT = v); }
 // Opções › Atalho no celular: só dentro do Home Assistant (o servidor diz o caminho do painel); em http não há área de
 // transferência, então o Copiar deixa o texto selecionado para tocar e segurar
-function pintaAtalho(c){
+export function pintaAtalho(c){
   var sec = document.getElementById('opAtalho'), inp = document.getElementById('opAtalhoC');
   if (!sec || !inp) return;
   sec.hidden = !c; inp.value = c || '';

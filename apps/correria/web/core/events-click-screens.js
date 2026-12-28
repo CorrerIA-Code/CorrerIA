@@ -1,6 +1,31 @@
 /* Os toques que trocam de tela, os da Conversa, do Relatório e do Uso da IA. */
+import { enviarConversa, trocou } from "../api/chat.js";
+import { acao, api } from "../api/server.js";
+import { abrirCamera, camFoto, camPronto, fecharCamera } from "../components/camera.js";
+import { $, guardada, guardar } from "../components/icons.js";
+import { LER, veio } from "../components/news-badge.js";
+import { falar, pararFala } from "../components/voice.js";
+import { edDobrar, guardarPerguntas, perguntaNova, perguntas } from "../screens/chat.js";
+import { carregarLista } from "../screens/conversations.js";
+import { abrirProcurar } from "../screens/find-things.js";
+import { isoDia, mesMais } from "../screens/more.js";
+import { REL_FECHADO, carregarRelatorio, relFechado, trocarHist } from "../screens/report.js";
+import { abrirRondas, lerEscolhaRondas, paraConversa, rondaPasso } from "../screens/rounds-ask.js";
+import { ANO_REAIS, anoReais } from "../screens/settings.js";
+import { anoAgora, carregarAno } from "../screens/year.js";
+import { teclado } from "../shared/keep-focus.js";
+import { semPular } from "../shared/keep-scroll.js";
+import { PALETA } from "../shared/palette.js";
+import { dobrarLado } from "../shared/side-menu.js";
+import { toast } from "../shared/toast.js";
+import { escolherArquivo, noCelular } from "./events.js";
+import { abrirTela, voltar } from "./navigation.js";
+import { render } from "./render.js";
+import { S } from "./state.js";
+import { aplicarTema } from "./theme.js";
+
 // a continuação do toque num botão com data-a (events-click.js): a, a ação; el, o que se tocou
-async function cliqueTelas(a, el, ev) {
+export async function cliqueTelas(a, el, ev) {
   if (a === 'tela-relatorio') {
     abrirTela('relatorio'); carregarRelatorio(true);
   } else if (a === 'tela-ano') {

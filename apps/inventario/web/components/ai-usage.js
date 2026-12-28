@@ -1,7 +1,14 @@
 /* O cartão do Uso da IA. */
+import { S } from "../core/state.js";
+import { LS, esc, ic, int, plural } from "../helpers/format.js";
+import { aiCache } from "../screens/settings.js";
+import { linhasCustoUso, milTokens, usoLido } from "../shared/ai-usage-by-kind.js";
+import { IA_CENTRAL, corpoUso, custoUso, notasIA, usdPedido, usoEscolhido, usoSegundos } from "../shared/ai-usage.js";
+import { daCasa } from "../shared/house.js";
+
 // CorrerIA (o WhatsApp e qualquer IA com MCP) usa as ferramentas do servidor (ferramentas.py),
 // sem a IA daqui: não depende do Usar IA. A linha diz quem usou por último (o cliente do último pedido) e quando.
-function correriaUsoTxt() {
+export function correriaUsoTxt() {
   const u = S.correriaUso, d = u && u.em ? new Date(u.em) : null;
   if (!d || Number.isNaN(d.getTime())) return "Nenhum pedido. Faça um pedido na Conversa do CorrerIA.";  // O texto da família
   const k = ymd(d), dia = k === ymd(new Date()) ? "hoje" : k === ymd(new Date(Date.now() - 864e5)) ? "ontem" : `em ${ddmm(k)}`;
@@ -9,7 +16,9 @@ function correriaUsoTxt() {
 }
 
 // -- uso da IA (igual ao do EconomIA): hoje, 7 dias e o mês, gráfico por dia e as últimas chamadas
-let usageData = null, usageSel = null;
+export let usageData = null, usageSel = null;
+export function setUsageSel(v) { return (usageSel = v); }
+export function setUsageData(v) { return (usageData = v); }
 // Cada tipo diz o que é, e o que juntava duas coisas (as novidades, a escolha, a foto do consumível) agora conta cada uma
 const USAGE_KIND = { foto: "Digitalizar com IA", identificar: "Identificar item pela foto", catalogo: "Catalogar itens", busca: "Buscar foto na internet",
   parecer: "Avaliar item com IA", mercado: "Preço de mercado do item", fala: "Falar os itens", novidades: "Novidades dos equipamentos",
@@ -19,7 +28,7 @@ const USAGE_KIND = { foto: "Digitalizar com IA", identificar: "Identificar item 
 const USAGE_RES = { ok: "", cota: "recusado pelo limite", formato: "fora do formato", sem_busca: "sem busca na web", erro: "erro" };
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const ddmm = (day) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
-function whenShort(iso) {
+export function whenShort(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
   const hm = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -33,7 +42,7 @@ function aiName(id) {
   const x = all.find((e) => e.id === id);
   return x ? x.name : id === "ai_task.simulado" ? "IA simulada (teste)" : id.replace(/^[a-z_]+\./, "").replace(/_/g, " ");
 }
-function usageExample() {
+export function usageExample() {
   const day = (i) => ymd(new Date(Date.now() - (6 - i) * 864e5));
   const recent = [["catalogo", "ok", 8.4, 2100, 1], ["foto", "ok", 5.1, 1300, 1], ["busca", "ok", 31.0, 1900, 0], ["foto", "cota", 1.2, 900, 1]]
     .map(([kind, result, seconds, tokens, images], i) => ({ at: new Date(Date.now() - (i * 9 + 4) * 60000).toISOString(), kind, entity: "ai_task.google_ai_task", result, seconds, tokens, images }));
@@ -44,9 +53,9 @@ function usageExample() {
 }
 const ULT_SETA = '<svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
 const ULT_RELOGIO = '<svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-const USO_APP = { grade: "uso-tiles", quadro: "uso-tile", rotulo: "k", nota: "uso-nota", mil: milTokens, num: int, toque: (d) => `data-usage-day="${d}"`,
+export const USO_APP = { grade: "uso-tiles", quadro: "uso-tile", rotulo: "k", nota: "uso-nota", mil: milTokens, num: int, toque: (d) => `data-usage-day="${d}"`,
   ic: (n) => ({ seta: ULT_SETA, relogio: ULT_RELOGIO })[n] || ic({ info: "info", carteira: "wallet" }[n], "sm") };
-const nomeUso = (k) => `InventarIA: ${USAGE_KIND[k] || k}`;
+export const nomeUso = (k) => `InventarIA: ${USAGE_KIND[k] || k}`;
 const USO_AGRUPAR = [["linha", "Tipo e IA", "checks"], ["tipo", "Tipo", "tag"], ["ia", "IA", "spark"]];
 function custoDoMes(u) {
   const v = [u.today, u.week, u.month].map((t) => +(t && t.custo_usd) || 0);
@@ -66,8 +75,10 @@ function notasDoUso(u) {
   return notasIA({ emUso: [conv, x.ai_entity || conv, x.ai_search || conv], usadas: [...Object.keys(u.month.entities || {}), ...Object.keys(u.week.entities || {})],
     entidades: [...(d.entities || []).filter((e) => !e.central), ...(d.agents || [])].map((e) => ({ id: e.id, nome: e.name })), daCentral: (id) => !!IA_CENTRAL[id] || Object.values(IA_CENTRAL).includes(id) });
 }
-let usageOpen = null, usageOndeOpen = false;
-function renderUsage(slot) {
+export let usageOpen = null, usageOndeOpen = false;
+export function setUsageOpen(v) { return (usageOpen = v); }
+export function setUsageOndeOpen(v) { return (usageOndeOpen = v); }
+export function renderUsage(slot) {
   const u = usageData;
   if (!u || !u.today || !(u.days || []).length) { slot.innerHTML = `<p class="muted">Sem dados de uso ainda.</p>`; return; }
   const lido = usoLido(u);
@@ -77,7 +88,7 @@ function renderUsage(slot) {
       detalhes: [usoSegundos(c.seconds), `${IA_CENTRAL[c.entity] ? "" : "≈ "}${milTokens(c.tokens)} tokens`, c.images && plural(c.images, "imagem", "imagens"), c.custo_usd > 0 && usdPedido(c.custo_usd), whenShort(c.at)] })) });
 }
 // Os mesmos do servidor (SEM_SHARE, NAO_E_BACKUP)
-const NO_API = "O app não consegue falar com o Home Assistant. Reinicie o InventarIA em Configurações › Aplicativos do Home Assistant.";
-const SEM_SHARE = () => window.appsDoSite.casa().semPasta("InventarIA");
-const SEM_ESPACO = () => `O backup sozinho está parado: há menos de 2 GB livres no ${daCasa().maquina}. Libere espaço.`;
-const NAO_E_BACKUP = "Este arquivo não é um backup do InventarIA. Escolha o arquivo de um Exportar ou de um backup.";
+export const NO_API = "O app não consegue falar com o Home Assistant. Reinicie o InventarIA em Configurações › Aplicativos do Home Assistant.";
+export const SEM_SHARE = () => window.appsDoSite.casa().semPasta("InventarIA");
+export const SEM_ESPACO = () => `O backup sozinho está parado: há menos de 2 GB livres no ${daCasa().maquina}. Libere espaço.`;
+export const NAO_E_BACKUP = "Este arquivo não é um backup do InventarIA. Escolha o arquivo de um Exportar ou de um backup.";

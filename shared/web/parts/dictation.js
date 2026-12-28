@@ -1,7 +1,8 @@
 /* Falar em vez de digitar: um toque ouve, o segundo toque (o Pronto) vira texto. */
+/* global Gravador, VOZ_MAX_S, VOZ_TAXA, erroMicrofone, pedir, render, toast -- de cada app */
 /* A fala de um lugar da tela. o: { onde() → o objeto que guarda a fala ('', 'abrindo', 'ouvindo' ou 'entendendo'), ou null se
    fechou; pode(x), se dá para ouvir agora; antes(), nivel(n), o volume (0 a 1); ouviu(texto, x): o texto, na mesma tela } */
-function ditado(o) {
+export function ditado(o) {
   let G = null, relogio = 0;
   const solta = () => { const g = G; G = null; clearTimeout(relogio); return g; };
   const fim = (x, msg) => { x.fala = ''; render(); if (msg) toast(msg); };

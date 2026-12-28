@@ -1,7 +1,20 @@
 /* Fazer uma ronda. */
+import { chMandar } from "../api/chat.js";
+import { api } from "../api/server.js";
+import { esc, ic } from "../components/icons.js";
+import { FALTOU, LIGAR_APPS, cardDeNovo, veio } from "../components/news-badge.js";
+import { bqAttr, campoBusca } from "../components/search.js";
+import { abrirTela } from "../core/navigation.js";
+import { render } from "../core/render.js";
+import { S, lateral } from "../core/state.js";
+import { cab, dobrarTudoB } from "../core/theme.js";
+import { toast } from "../shared/toast.js";
+import { armarRecolher } from "./full-screen.js";
+import { topoTela } from "./more.js";
+
 /* A escolha da ronda é uma tela (Roteiros, 1.158.0 também no celular, com o Voltar para a Conversa); escolhida a ronda (ou o cômodo), a Conversa,
    com a ronda começando. */
-function paraConversa() {
+export function paraConversa() {
   if (S.tela !== 'ronda-escolha') return;
   // da Conversa: a entrada da escolha sai (o Voltar seguinte não volta para ela); do Mais › Rondas: vira a da Conversa
   const st = history.state || {};
@@ -9,10 +22,10 @@ function paraConversa() {
   else history.replaceState(S.cheia ? { cheia: 1 } : null, '');
   S.tela = '';
 }
-function telaEscolhaRonda() {
+export function telaEscolhaRonda() {
   return `${topoTela('Roteiros', S.rondaDoLado && lateral() ? '' : 'Conversa')}${S.ch.rondas ? blocoRondas(true) : ''}`;
 }
-async function abrirRondas(de) {
+export async function abrirRondas(de) {
   const c = S.ch;
   S.rondaDaConversa = de === 'lado' ? false : true;  // Da barra lateral, escolhida a ronda, a entrada vira a da Conversa
   S.rondaDoLado = de === 'lado';
@@ -23,13 +36,13 @@ async function abrirRondas(de) {
   await lerEscolhaRondas();
 }
 // A lista das rondas (e os apps ligados que não responderam agora); o Tentar de novo lê outra vez
-async function lerEscolhaRondas() {
+export async function lerEscolhaRondas() {
   const c = S.ch;
   try { const r = await api.rondas(); veio('escolha'); if (c.rondas) { c.rondas.lista = r.rondas || []; c.rondas.mudos = r.sem_resposta || []; guardarRondas(r); } }
   catch (err) { if (c.rondas) { c.rondas.lista = []; FALTOU.escolha = err; } }  // A tela ficava vazia, só com o título
   render();
 }
-async function rondaPasso(corpo) {
+export async function rondaPasso(corpo) {
   const c = S.ch;
   if (c.enviando) return;
   c.rondas = null; c.enviando = true;
@@ -54,7 +67,7 @@ async function rondaPasso(corpo) {
   render();
   armarRecolher();
 }
-function guardarRondas(r) {
+export function guardarRondas(r) {
   if (!r) return;
   const c = S.ch;
   c.rondaFeitos = r.feitos || c.rondaFeitos || [];
@@ -64,8 +77,8 @@ function guardarRondas(r) {
   if (r.prazos && S.e && S.e.rondas) S.e.rondas.prazos = r.prazos;
   if (r.atrasados) { c.rondaAtrasados = r.atrasados; if (S.e && S.e.rondas) Object.assign(S.e.rondas, { atrasados: r.atrasados, atrasados_de: r.atrasados_de || [] }); }
 }
-const rondasOn = e => !!(e && e.rondas && e.rondas.ligado);
-const iaOn = e => !!e && e.ia_on !== false;  // Sem a IA, some a Conversa (o app abre no Agora)
+export const rondasOn = e => !!(e && e.rondas && e.rondas.ligado);
+export const iaOn = e => !!e && e.ia_on !== false;  // Sem a IA, some a Conversa (o app abre no Agora)
 const haDias = d => d == null ? 'nunca' : d === 0 ? 'hoje' : d === 1 ? 'ontem' : `há ${d} dias`;
 function blocoRondas(tela) {
   const R = S.ch.rondas, E = (S.e && S.e.rondas) || {};
@@ -111,11 +124,11 @@ function blocoRondas(tela) {
       </section>`).join('')}</div>`;
 }
 // O anel dos Remédios de hoje, com «n/total» no meio
-function anel(feitos, total, tom = '') {
+export function anel(feitos, total, tom = '') {
   const c = 2 * Math.PI * 15, v = total ? Math.min(1, feitos / total) : 1, rot = `${feitos}/${total}`;
   return `<span class="anel${tom ? ' ' + tom : v >= 1 ? ' ok' : ''}${rot.length > 5 ? ' longo' : ''}" role="img" aria-label="${feitos} de ${total}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="a-bg" cx="18" cy="18" r="15"/>${v > 0 ? `<circle class="a-fg" cx="18" cy="18" r="15" stroke-dasharray="${(v * c).toFixed(2)} ${c.toFixed(2)}"/>` : ''}</svg><b>${rot}</b></span>`;
 }
-function faixaRonda() {
+export function faixaRonda() {
   const r = S.ch.ronda;
   if (!r) return '';
   const ult = r.n >= r.total;

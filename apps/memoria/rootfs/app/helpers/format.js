@@ -13,7 +13,7 @@ const COLOR_ALT = FORMAT_COLORS.join("|");
 const FMT = () => new RegExp(`\\*\\*(?=\\S)([^\\n]*?\\S)\\*\\*|\\+\\+(?=\\S)([^\\n]*?\\S)\\+\\+|\\{(${COLOR_ALT}):([^{}\\n]+)\\}`, "g");
 // the marks that go around a part, by the kind of the bar
 const PAIRS = { negrito: "**", maior: "++" };
-const esc = (t) => t.replace(/[*+]/g, "\\$&");
+const esc = (t) => t.replace(/[\\*+]/g, "\\$&");
 
 /** Whether the text has a part in bold or in a color. */
 export const hasFormat = (text) => FMT().test(String(text || ""));

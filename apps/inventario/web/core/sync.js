@@ -1,4 +1,22 @@
 /* O endereço que o Home Assistant passa, as mudanças dos outros aparelhos e a volta da conexão. */
+import { API, loadData } from "../api/server.js";
+import { correriaUsoTxt } from "../components/ai-usage.js";
+import { stack } from "../components/fields.js";
+import { nav } from "../components/nav.js";
+import { toast } from "../components/toast.js";
+import { loadVoice } from "../components/voice.js";
+import { $, $$, PREVIEW, esc, ic, norm } from "../helpers/format.js";
+import { abrirCaminho } from "../screens/chat.js";
+import { confVolta } from "../screens/check-room.js";
+import { conferirLista, conferirLuz, conferirPilhas, contaDia, emptyMark, pintaAgora, poeNotas, usaPend } from "../screens/home.js";
+import { zonaDe } from "../screens/room.js";
+import { caminhoDoHA } from "../shared/home-assistant.js";
+import { JANELA } from "../shared/window-mode.js";
+import { refreshAll } from "./render.js";
+import { hashOf, onRoute } from "./router.js";
+import { abrirJanelaNovo, novoDe } from "./start.js";
+import { D, S, consOn } from "./state.js";
+
 // No Home Assistant, o painel do app (/app/<app>/novidades, o link do aviso) passa o resto do endereço por mensagem: o aviso das novidades abre
 // direto nelas. Cada endereço conta uma vez (a mesma mensagem volta quando a largura muda). /consumiveis e /comodo/<nome ou id> (o link de uma ronda
 // do CorrerIA): a tela dos consumíveis ou a do cômodo. Antes de os dados chegarem, espera por eles, o tempo que for: com o app fora do ar, o link
@@ -45,7 +63,7 @@ if (window.INV_TESTE === true) window.__haOpen = haOpen; // só nos testes
 if (!PREVIEW && !JANELA) caminhoDoHA((p) => (p === "/novidades" || p === "/pesquisas" ? nav(`#${p}`) : haOpen(p)));
 
 // atualização quando outro aparelho mexer no inventário
-async function checkRev() {
+export async function checkRev() {
   if (document.hidden || !S.loaded || PREVIEW) return;
   if (contaDia && contaDia !== new Date().toDateString()) pintaAgora(); // Virou o dia com a tela aberta
   conferirLista();
@@ -87,7 +105,7 @@ setInterval(conferirVolta, 5000);
 window.addEventListener("online", conferirVolta);
 
 // ------------------------------------------------------------------ início
-async function boot() {
+export async function boot() {
   const view = $("#view");
   try {
     await loadData();

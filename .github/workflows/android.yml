@@ -1,5 +1,5 @@
 # Os aplicativos do Android (a pasta android), o do celular e o do relógio: os testes, os APKs prontos para instalar e a prova de cada um no emulador, contra o
-# site de verdade (a pasta site) com uma casa inventada. Os APKs ficam na execução, em Artifacts, assinados com a chave do dono (os segredos APK_CHAVE, APK_SENHA e APK_APELIDO; android/README.md).
+# site de verdade (a pasta site) com uma casa inventada. Os APKs ficam na execução, em Artifacts, assinados com a chave do projeto (os segredos APK_CHAVE, APK_SENHA e APK_APELIDO; android/README.md).
 # Sem o gatilho pull_request, de propósito: um pedido de fora não chega perto da chave.
 name: Aplicativo do Android
 
@@ -42,7 +42,7 @@ jobs:
         working-directory: android
         run: gradle --no-daemon testDebugUnitTest lintDebug assembleRelease assembleDebug assembleDebugAndroidTest
       # a chave só existe neste passo: o Gradle e os pacotes que ele baixa não a veem
-      - name: Assinar com a chave do dono
+      - name: Assinar com a chave do projeto
         env:
           APK_CHAVE: ${{ secrets.APK_CHAVE }}
           APK_SENHA: ${{ secrets.APK_SENHA }}
@@ -54,10 +54,10 @@ jobs:
           if [ -z "$APK_CHAVE" ]; then
             cp android/phone/build/outputs/apk/release/phone-release.apk pronto/CorrerIA.apk
             cp android/watch/build/outputs/apk/release/watch-release.apk pronto/CorrerIA-relogio.apk
-            echo "::warning::sem a chave do dono, os APKs saíram com a chave de teste do Android: não entram por cima dos que já estão instalados"
+            echo "::warning::sem a chave do projeto, os APKs saíram com a chave de teste do Android: não entram por cima dos que já estão instalados"
             exit 0
           fi
-          chave="$RUNNER_TEMP/dono.p12"
+          chave="$RUNNER_TEMP/chave.p12"
           trap 'rm -f "$chave"' EXIT
           (umask 077 && printf %s "$APK_CHAVE" | base64 -d > "$chave")
           assinar() {

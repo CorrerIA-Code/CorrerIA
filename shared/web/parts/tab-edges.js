@@ -1,9 +1,9 @@
 /* As pontas da barra de abas. */
 // quando as abas não cabem, a ponta de onde há mais some aos poucos, com uma seta; o tamanho de cada aba é acompanhado (muda quando
 // a fonte do app termina de carregar)
-const ABAS_SEL = '.abas-wrap > .abas, .abas-wrap > .mais-abas, .tabs-wrap > .more-tabs';
-let OLHO_ABAS = null;
-function marcarAbas() {
+export const ABAS_SEL = '.abas-wrap > .abas, .abas-wrap > .mais-abas, .tabs-wrap > .more-tabs';
+export let OLHO_ABAS = null;
+export function marcarAbas() {
   const t = document.querySelector(ABAS_SEL);
   if (!t) return;
   t.parentElement.classList.toggle('tem-esq', t.scrollLeft > 2);

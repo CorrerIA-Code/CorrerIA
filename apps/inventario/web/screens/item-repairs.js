@@ -1,6 +1,18 @@
 /* A ficha do item: os consertos e o carro. */
+import { API, naoVeio } from "../api/server.js";
+import { openDialog } from "../components/dialog.js";
+import { garBr } from "../components/fields.js";
+import { dlgT, kpiCard, kpiN, oti } from "../components/item-row.js";
+import { paraPesq } from "../components/research.js";
+import { faltam } from "../core/constants.js";
+import { sheet } from "../core/router.js";
+import { S, diaLocal, serpMercOn } from "../core/state.js";
+import { $, COARSE, cursorNo, esc, ic, int, money, parseMoney } from "../helpers/format.js";
+import { IMERC } from "./item-research.js";
+import { TAREFAS } from "./item-tasks.js";
+
 /** Quem consertou este item, quanto cobrou, a garantia do serviço e o WhatsApp. E o Consertar ou trocar?, em todo item. */
-function consertosHtml(it) {
+export function consertosHtml(it) {
   const l = (S.resolvia && TAREFAS.id === it.id && TAREFAS.st && TAREFAS.st.consertos) || [];
   const btn = `<button type="button" class="btn" data-act="conserto" data-id="${esc(it.id)}">${ic("wrench")}Consertar ou trocar?</button>`;
   if (!l.length) return `<h3 class="inews-h">${ic("wrench")}Consertos</h3><p class="muted">Compare o preço do conserto com o de um novo.</p>${btn}`;
@@ -15,7 +27,7 @@ function consertosHtml(it) {
  * palpite, com o motivo. As contas são do servidor (conserto.py), as mesmas do CorrerIA. O que o app não sabe não aparece; o preço de um novo é
  * pesquisado só quando a pessoa pede.
  */
-function openConserto(it) {
+export function openConserto(it) {
   let gen = 0, digita = null, job = null, tempo = null, c = null;
   const entry = openDialog({
     cls: "modal narrow", label: "Consertar ou trocar?",
@@ -105,9 +117,9 @@ function openConserto(it) {
 }
 // -- O carro (com o CronologIA 1.251.0): na ficha do item com o nome de um carro de lá, os quilômetros da última leitura e o que vence primeiro. Só
 // mostra; mudar é no CronologIA.
-const CARRO = { id: null, st: null }; // st: {carro, painel} | {erro} | null (carregando)
-const ehCarro = (it) => !!S.carros && S.carros.has(it.id);
-function carroHtml(it) {
+export const CARRO = { id: null, st: null }; // st: {carro, painel} | {erro} | null (carregando)
+export const ehCarro = (it) => !!S.carros && S.carros.has(it.id);
+export function carroHtml(it) {
   const st = CARRO.id === it.id ? CARRO.st : null, head = `<h3 class="inews-h">${ic("car")}Carro no CronologIA</h3>`;
   if (!st) return `${head}<p class="muted">Carregando…</p>`;
   if (st.erro) return head + naoVeio(st.erro, 'data-act="de-novo" data-de="carro"');
@@ -128,7 +140,7 @@ function paintCarro(it) {
   const el = sheet && sheet.itemId === it.id ? $('[data-slot="item-carro"]', sheet.dlg) : null;
   if (el) el.innerHTML = carroHtml(it);
 }
-function loadCarro(it) {
+export function loadCarro(it) {
   if (CARRO.id !== it.id) Object.assign(CARRO, { id: it.id, st: null });
   paintCarro(it);
   API.get(`api/cronologia/carro?item=${encodeURIComponent(it.id)}`)

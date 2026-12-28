@@ -1,5 +1,8 @@
 /* O calendário de escolher um dia. */
-const diaMais = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+import { dataCurta } from "../core/state.js";
+import { esc, ic } from "../helpers/format.js";
+
+export const diaMais = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 // Outra data: o mês no visual do app (nunca a janela de data do celular), como no ResolvIA; o domingo primeiro
 const mesMais = (ym, n) => { const [y, m] = ym.split("-").map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
 // ate: o último dia que dá para escolher (os depois ficam inativos; o Vendido: até amanhã, a folga do fuso) meses: tocar no nome do mês mostra os
@@ -28,7 +31,7 @@ function calHtml(ym, valor, ate = "", meses = false) {
 }
 // O mês de uma Outra data, num lugar só (a Nova tarefa, o Vendido e a Garantia até): as setas trocam o mês (ou o ano, nos meses), o nome do mês
 // mostra os meses do ano, e o toque no dia escolhe e fecha o mês (aoEscolher(AAAA-MM-DD))
-function calendario(cal, { ate = "", aoEscolher = () => {} } = {}) {
+export function calendario(cal, { ate = "", aoEscolher = () => {} } = {}) {
   const st = { mes: diaMais(0).slice(0, 7), valor: "", meses: false };
   const pinta = (aberto) => { cal.hidden = !aberto; cal.innerHTML = aberto ? calHtml(st.mes, st.valor, ate, st.meses) : ""; if (aberto) cal.scrollIntoView({ block: "nearest" }); };
   cal.addEventListener("click", (e) => {
@@ -47,7 +50,7 @@ function calendario(cal, { ate = "", aoEscolher = () => {} } = {}) {
   };
 }
 // daqui a N meses, AAAA-MM-DD (num mês mais curto, o último dia dele: 31/01 + 1 mês = 28/02)
-const emMeses = (n) => {
+export const emMeses = (n) => {
   const h = new Date(), fim = new Date(h.getFullYear(), h.getMonth() + n + 1, 0).getDate();
   const d = new Date(h.getFullYear(), h.getMonth() + n, Math.min(h.getDate(), fim));
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

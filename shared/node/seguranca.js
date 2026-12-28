@@ -4,7 +4,7 @@
 // página não tem o hash e não roda.
 import { createHash } from "node:crypto";
 
-const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script[^>]*>/gi;
 const SRC = /\bsrc\s*=/i;
 const TIPO = /\btype\s*=\s*["']?([^"'\s>]+)/i;
 const RODA = new Set(["text/javascript", "application/javascript", "module"]);

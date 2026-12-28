@@ -1,10 +1,34 @@
 /* As janelas: abrir, desenhar, fechar e perguntar se salva. */
+import { toast } from "../api/server.js";
+import { $, NOVO, arr } from "../core/boot.js";
+import { histTela, irPara, naLojas, naOfertas, naReposicao, poeEntrada } from "../core/navigation.js";
+import { setTOQUE_CEDO } from "../core/start.js";
+import { CONFIG_ABAS, D, estado, setFiltro, ui } from "../core/state.js";
+import { salvarUI } from "../core/theme.js";
+import { norm } from "../helpers/format.js";
+import { filtraMarcas } from "../screens/brands.js";
+import { caminhoDe, mapaTelas } from "../screens/chat.js";
+import { abreEnc } from "../screens/flyers.js";
+import { abreItemJn } from "../screens/item-window.js";
+import { fechaPaineis, painelAberto } from "../screens/list-photo.js";
+import { comprado, listaAtual, listasOn, naListaAtual, porBloqueado } from "../screens/lists.js";
+import { pintaOfertasTela } from "../screens/offers.js";
+import { abreRep } from "../screens/restock-form.js";
+import { iaOn } from "../screens/settings-options.js";
+import { VOZ_CASA } from "../screens/speak.js";
+import { abreLoja } from "../screens/stores.js";
+import { caminhoDoHA } from "../shared/home-assistant.js";
+import { daCasa } from "../shared/house.js";
+import { MARCAS_JN, irAoItem, pintaLado } from "./nav.js";
+import { aplicaBuscaCfg } from "./search-box.js";
+
 // ----- A janela da família (Backups, Versões anteriores), com uma entrada no histórico: o Voltar, o X, o Esc e o toque fora fecham -----
-var JN = null, JN_VOLTA = null;
+export var JN = null, JN_VOLTA = null;
+export function setJN_VOLTA(v) { return (JN_VOLTA = v); }
 function histJn(){ try { return !!(history.state && history.state.janela); } catch { return false; } }
 // Larga, a de adicionar ou de editar (o Novo item, a reposição, o Desconto fixo) vai até 1280 px no computador; os Backups e as Versões ficam com os
 // 560 px
-function abreJanela(tit, icDe, html, aoClicar, larga){
+export function abreJanela(tit, icDe, html, aoClicar, larga){
   if (JN && JN.aoFechar) JN.aoFechar();
   JN = {clique:aoClicar};
   document.querySelector('#janela .janela').classList.toggle('larga', !!larga);
@@ -48,7 +72,7 @@ if (window.parent !== window && !NOVO) {
   var abrirCaminho = function(p){
     if (!estado || !D){ setTimeout(function(){ abrirCaminho(p); }, 300); return; }  // Sem limite (com o sinal ruim, os dados demoram)
     var m = /^\/ofertas\/(.+)$/.exec(p);
-    if (m){ var id = m[1]; try { id = decodeURIComponent(id); } catch {} ui.aba = id; salvarUI(); filtro = 'todas'; irPara('ofertas'); pintaOfertasTela(); }
+    if (m){ var id = m[1]; try { id = decodeURIComponent(id); } catch {} ui.aba = id; salvarUI(); setFiltro('todas'); irPara('ofertas'); pintaOfertasTela(); }
     else if (/^\/item\/./.test(p)){  // O Procurar do CorrerIA, pelo nome do item
       var nome = p.slice(6); try { nome = decodeURIComponent(nome); } catch {}
       var it = estado.lista.filter(function(x){ return norm(x.produto) === norm(nome); })[0];
@@ -78,22 +102,22 @@ if (window.tecladoComputador) window.tecladoComputador({raiz:function(){ return 
   adicionar:adicionarAgora});
 // F2 e o /novo/item: o Agora, com o foco no campo do produto novo
 $('tabAdd').addEventListener('click', function(){ adicionarAgora(); });
-function adicionarAgora(){
-  if (!estado){ TOQUE_CEDO = $('tabAdd'); return; }  // O F2 de antes de os dados chegarem
+export function adicionarAgora(){
+  if (!estado){ setTOQUE_CEDO($('tabAdd')); return; }  // O F2 de antes de os dados chegarem
   if (naReposicao()){ abreRep(null); return; }
   if (naLojas()){ abreLoja(); return; }
   if (naOfertas() && iaOn()){ abreEnc(); return; }
   abreAdd();
 }
 /* A janela Novo item, como a do ResolvIA, sobre a tela onde a pessoa está. Abre na lista que o Agora mostra; a Lista da janela troca. */
-function abreAdd(semFoco){
+export function abreAdd(semFoco){
   if (JN && JN.add) return;
   if (listasOn() && !estado.listas.length){ toast(porBloqueado()); return; }
   abreItemJn();
   if (!semFoco) $('novoItem').focus({preventScroll:true});
 }
-function corpoJanela(html){ if (JN) $('jnCorpo').innerHTML = html; }
-function fechaJanela(peloVoltar){
+export function corpoJanela(html){ if (JN) $('jnCorpo').innerHTML = html; }
+export function fechaJanela(peloVoltar){
   if (!JN) return;
   var depois = JN.aoFechar; JN = null; var tirou = depois ? depois() === true : false;  // true: o aoFechar já cuidou do histórico
   $('janela').hidden = true; $('jnCorpo').replaceChildren(); document.documentElement.classList.remove('com-janela');
@@ -111,20 +135,20 @@ function quandoQuieto(fn){
   window.addEventListener('popstate', vai); vai();
 }
 // Abrir outra janela só depois de a entrada desta sair do histórico (o history.back dela chega no popstate)
-function depoisDaJanela(fn){ JN_DEPOIS = fn; setTimeout(function(){ if (JN_DEPOIS === fn && !JN_VOLTA){ JN_DEPOIS = null; fn(); } }, 0); }
-function fotoJn(){
+export function depoisDaJanela(fn){ JN_DEPOIS = fn; setTimeout(function(){ if (JN_DEPOIS === fn && !JN_VOLTA){ JN_DEPOIS = null; fn(); } }, 0); }
+export function fotoJn(){
   if (JN && JN.fotoDe) return JN.fotoDe();  // O Novo item conta só o Item, o Onde comprar e a Lista
   return JSON.stringify([].map.call($('jnCorpo').querySelectorAll('input, textarea, select, [data-sujo]'), function(x){ return x.dataset && x.dataset.sujo != null ? x.dataset.sujo : x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value; }));  // E as linhas da Nova reposição
 }
 function mudouJn(){ return !!(JN && JN.foto && fotoJn() !== JN.foto); }
-function sairAberto(){ return !$('sairJn').hidden; }
-function pedeFechar(){ if (mudouJn()){ $('sairJn').hidden = false; return; } fechaJanela(); }
+export function sairAberto(){ return !$('sairJn').hidden; }
+export function pedeFechar(){ if (mudouJn()){ $('sairJn').hidden = false; return; } fechaJanela(); }
 $('sairJn').addEventListener('click', function(e){ if (e.target === this) this.hidden = true; });
 $('sairDescartar').addEventListener('click', function(){ $('sairJn').hidden = true; if (JN) JN.foto = null; fechaJanela(); });
 // A foto põe a entrada dela no toque que a abriu, por cima do que estiver aberto (a tela, a janela), e o Voltar fecha só ela
 function histFoto(){ try { return !!(history.state && history.state.fotoLb); } catch { return false; } }
 function fotoAberta(){ return !$('fotoLb').hidden; }
-function abreFotoLb(src, tit, sub){
+export function abreFotoLb(src, tit, sub){
   if (!src) return;
   $('fotoLbTit').textContent = tit || 'Foto';
   $('fotoLbSub').textContent = sub || ''; $('fotoLbSub').hidden = !sub;  // O preço da última compra

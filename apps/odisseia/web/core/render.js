@@ -1,5 +1,21 @@
 /* Desenhar a tela inteira e trocar de tela. */
-function render() {
+import { guarda } from "../components/fields.js";
+import { marcarAbas } from "../components/header.js";
+import { $ } from "../components/icons.js";
+import { pintarNav } from "../components/nav.js";
+import { aplicarBuscas } from "../components/search.js";
+import { pintarJanela, selecaoDe, voltarSelecao } from "../components/window.js";
+import { telaBiblioteca, telaCategorias } from "../screens/categories.js";
+import { mosaicoG, telaGraficos, telaRelatorio } from "../screens/charts.js";
+import { telaAgora } from "../screens/home.js";
+import { novOn, telaConfig, telaMais, telaSobre } from "../screens/more.js";
+import { bibOn } from "../screens/prices.js";
+import { carregarNov, telaPesquisas } from "../screens/research.js";
+import { telaBuscar, telaVistos } from "../screens/search.js";
+import { ovSync } from "./navigation.js";
+import { JANELA, S, avisar } from "./state.js";
+
+export function render() {
   if (!S.e) return;
   if (S.tela === 'vistos' && !guarda()) S.tela = 'agora';  // Sem guardar o que foi concluído, não há o Concluídos
   if (S.tela === 'pesquisas' && !novOn()) S.tela = 'mais';  // Sem as Novidades dos jogos, não há as Pesquisas da IA
@@ -32,4 +48,4 @@ function conferirJanela() {
   if (!S.folhas.length) { J.fim = true; if (!criou) avisar('fechou'); }
 }
 // o Quero ver, o Já vi e a coleção inteira, na janela do CorrerIA: salvo (ele fecha a janela e diz «Salvo no OdisseIA»)
-const salvoNaJanela = nome => { if (JANELA && JANELA.aberta && !JANELA.fim) avisar('salvo', { nome }); };
+export const salvoNaJanela = nome => { if (JANELA && JANELA.aberta && !JANELA.fim) avisar('salvo', { nome }); };

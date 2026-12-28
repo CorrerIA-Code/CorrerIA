@@ -1,9 +1,28 @@
 /* A barra lateral e a de baixo. */
+import { buscaPreco } from "../api/search.js";
+import { $, brl, esc } from "../core/boot.js";
+import { LADO_MAIS, VERSAO, abrirMais, irPara } from "../core/navigation.js";
+import { D, MAIS_TELAS, MODO, TITULOS, estado, gravarLocal, lerLocal, ui } from "../core/state.js";
+import { salvarUI } from "../core/theme.js";
+import { norm } from "../helpers/format.js";
+import { erroVale } from "../helpers/offers.js";
+import { precosDe, ritmo } from "../helpers/price-math.js";
+import { dobraTxt, temTudo } from "../screens/ai-memory.js";
+import { cliqueMarcas, htmlMarcas, segueMarcas } from "../screens/brands.js";
+import { RES_ABERTO, agruparLista, gruposLista, pintaLista, precoResumido } from "../screens/list.js";
+import { comprado, listaAtual, naListaAtual } from "../screens/lists.js";
+import { NADA_ACHADO } from "../screens/offers.js";
+import { invAcabando, repNoAgoraLista, vaiComprar } from "../screens/restock.js";
+import { pedeGenericos } from "../screens/settings-extras.js";
+import { abreSecao } from "../screens/speak.js";
+import { JN, abreJanela } from "./window.js";
+
 // o ícone do app ao lado do nome (no alto e na barra lateral), como nos outros apps: o cupom fiscal do ícone
 // do Home Assistant, na cor escolhida em Aparência
-var ICONE_APP = '<svg class="app-ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 5h20v22.5l-2.5-2.2-2.5 2.2-2.5-2.2-2.5 2.2-2.5-2.2-2.5 2.2-2.5-2.2-2.5 2.2z" fill="var(--accent)"/><rect x="3" y="2.5" width="26" height="4" rx="2" fill="currentColor"/><path d="M9 10.5h7M9 13.5h5" stroke="var(--on-accent)" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/><path d="M20.5 10.5h2.5M19.5 13.5h3.5" stroke="var(--on-accent)" stroke-width="1.6" stroke-linecap="round"/><path d="M9 16.6h14" stroke="var(--on-accent)" stroke-opacity=".55" stroke-width="1" stroke-dasharray="1 1.3"/><text x="16" y="24.6" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="10.5" fill="var(--on-accent)">%</text></svg>';
+export var ICONE_APP = '<svg class="app-ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 5h20v22.5l-2.5-2.2-2.5 2.2-2.5-2.2-2.5 2.2-2.5-2.2-2.5 2.2-2.5-2.2-2.5 2.2z" fill="var(--accent)"/><rect x="3" y="2.5" width="26" height="4" rx="2" fill="currentColor"/><path d="M9 10.5h7M9 13.5h5" stroke="var(--on-accent)" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/><path d="M20.5 10.5h2.5M19.5 13.5h3.5" stroke="var(--on-accent)" stroke-width="1.6" stroke-linecap="round"/><path d="M9 16.6h14" stroke="var(--on-accent)" stroke-opacity=".55" stroke-width="1" stroke-dasharray="1 1.3"/><text x="16" y="24.6" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="10.5" fill="var(--on-accent)">%</text></svg>';
 // ----- barra lateral do computador: telas, Buscar ofertas e as ofertas por tipo de loja -----
-var BUSCANDO = false;
+export var BUSCANDO = false;
+export function setBUSCANDO(v) { return (BUSCANDO = v); }
 var IC_LADO = {fecha:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>',
   abre:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/>',
   lista:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -29,7 +48,7 @@ function itensParaComprar(){
     .sort(function(a, b){ var x = a.r.dias == null ? 9999 : a.r.dias, y = b.r.dias == null ? 9999 : b.r.dias; return x - y || a.i - b.i; });
 }
 // o toque num item da barra lateral: o Agora, com o cartão e o grupo dele abertos, o item no meio da tela, piscando
-function irAoItem(k){
+export function irAoItem(k){
   irPara('lista');
   var itens = itensParaComprar(), x = itens.filter(function(y){ return norm(y.it.produto) === k; })[0];
   if (!x) return;
@@ -59,7 +78,7 @@ function dobraLado(){
   window.dispatchEvent(new Event('resize'));  // as colunas e os gráficos na largura nova
 }
 vesteLado();
-function pintaLado(){
+export function pintaLado(){
   var el = $('lado'); if (!el || !estado || !D) return;
   var foco = document.activeElement && document.activeElement.id === 'ladoBuscaIn' ? document.activeElement.selectionStart : null;
   var v = ui.view, svgL = function(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC_LADO[k] + '</svg>'; };
@@ -90,7 +109,7 @@ function pedemAcao(){
   var vez = repNoAgoraLista();
   return vez.concat(invAcabando(vez)).filter(function(x){ return !vaiComprar(x.nome); }).length;
 }
-function pintaConta(){
+export function pintaConta(){
   if (!estado) return;
   var n = pedemAcao(), txt = 'Agora: ' + n + (n > 1 ? ' itens precisam' : ' item precisa') + ' de atenção';
   [['#lado .side-nav [data-lado="lista"]', 'side-badge'], ['#views [data-view="lista"]', 'badge']].forEach(function(x){
@@ -116,23 +135,28 @@ $('lado').addEventListener('keydown', function(e){ if (e.target.id === 'ladoBusc
 // Agora cada item tem o seu estado (BUSCA_IT, do /api/busca: fila, buscando, pronto ou erro, com a mensagem): o servidor põe na fila o que não
 // começa agora, o card diz «Na fila» ou «Buscando…», o preço chega no card dele (pelo nome, mesmo com a lista redesenhada) e o erro fica só nele. O
 // toque no item que já está buscando só diz o andamento
-var buscaT = null, BUSCA_IT = {}, PARECIDOS = {}, PROCURADOS = {};
-function itBusca(nome){ var e = BUSCA_IT[norm(nome)]; return e ? e.estado : ''; }
-function itBuscando(nome){ var s = itBusca(nome); return s === 'fila' || s === 'buscando'; }
+export var buscaT = null, BUSCA_IT = {}, PARECIDOS = {}, PROCURADOS = {};
+export function setPROCURADOS(v) { return (PROCURADOS = v); }
+export function setPARECIDOS(v) { return (PARECIDOS = v); }
+export function setBuscaT(v) { return (buscaT = v); }
+export function setBUSCA_IT(v) { return (BUSCA_IT = v); }
+export function itBusca(nome){ var e = BUSCA_IT[norm(nome)]; return e ? e.estado : ''; }
+export function itBuscando(nome){ var s = itBusca(nome); return s === 'fila' || s === 'buscando'; }
 // Os sites já acharam e a IA procura no online («Buscando online…»): o que os sites acharam já aparece
-function itBuscaTxt(nome){ var e = BUSCA_IT[norm(nome)]; return itBusca(nome) === 'fila' ? 'Na fila' : e && e.msg === 'online' ? 'Buscando online…' : 'Buscando…'; }
-function itErro(nome){ var e = BUSCA_IT[norm(nome)]; return e && e.estado === 'erro' ? erroVale(e.msg || 'A busca falhou. Tente de novo.') : ''; }
-function itNada(nome){ var e = BUSCA_IT[norm(nome)]; return e && e.estado === 'pronto' ? e.msg : ''; }
+export function itBuscaTxt(nome){ var e = BUSCA_IT[norm(nome)]; return itBusca(nome) === 'fila' ? 'Na fila' : e && e.msg === 'online' ? 'Buscando online…' : 'Buscando…'; }
+export function itErro(nome){ var e = BUSCA_IT[norm(nome)]; return e && e.estado === 'erro' ? erroVale(e.msg || 'A busca falhou. Tente de novo.') : ''; }
+export function itNada(nome){ var e = BUSCA_IT[norm(nome)]; return e && e.estado === 'pronto' ? e.msg : ''; }
 // O que veio pela busca mais solta (a loja escreve de outro jeito) é parecido. A frase do item saiu; o selo Parecido no preço diz o mesmo
 /* O Buscar item de um item sem marca (o servidor decide: item_generico) abre a janela Escolher a marca. A busca vai na fila (a mesma do Buscar
    item); a janela acompanha sozinha. Cada produto numa linha, com a foto, a loja, o preço e o preço por litro ou quilo; os amados no alto (o
    coração, «Vocês amam»), os odiados no fim (cinza, «Vocês não gostam», e ainda dá para escolher). Tocar na linha troca o item da lista pelo produto
    (com o Desfazer); o coração e o polegar para baixo marcam no InventarIA, e o mesmo toque tira. */
-var MARCAS_JN = null, GOSTO_DESFAZ = null;
-var ICO_AMAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.8 1.2 5.4 3.1 1.6-1.9 3.3-3.1 5.4-3.1 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>';
-var ICO_ODIAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.7a2 2 0 0 0-2 1.7l-1.4 9a2 2 0 0 0 2 2.3z"/><path d="M17 2h2.7A2.3 2.3 0 0 1 22 4v7a2.3 2.3 0 0 1-2.3 2H17"/></svg>';
-var ICO_AVISO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
-function buscarItem(nome){
+export var MARCAS_JN = null, GOSTO_DESFAZ = null;
+export function setGOSTO_DESFAZ(v) { return (GOSTO_DESFAZ = v); }
+export var ICO_AMAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.8 1.2 5.4 3.1 1.6-1.9 3.3-3.1 5.4-3.1 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+export var ICO_ODIAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.7a2 2 0 0 0-2 1.7l-1.4 9a2 2 0 0 0 2 2.3z"/><path d="M17 2h2.7A2.3 2.3 0 0 1 22 4v7a2.3 2.3 0 0 1-2.3 2H17"/></svg>';
+export var ICO_AVISO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
+export function buscarItem(nome){
   if (MODO !== 'addon' || !estado.cep || itBuscando(nome)){ buscaPreco(nome); return; }
   // Buscar item abre direto o Escolher a marca (sem so_generico); Buscar preço chama buscaPreco direto
   fetch('api/marcas', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({item:nome})})
@@ -141,7 +165,7 @@ function buscarItem(nome){
     .catch(function(){ buscaPreco(nome); });
 }
 // Com `troca` ({produto, receita}), a busca é a do genérico e quem sai da lista é o remédio de agora
-function abreMarcas(nome, j, troca){
+export function abreMarcas(nome, j, troca){
   MARCAS_JN = {item:nome, dado:j, q:'', t:null, troca:troca || null};
   abreJanela(troca ? 'Escolher o genérico' : 'Escolher a marca', 'h-lista', htmlMarcas(MARCAS_JN), cliqueMarcas, true);
   JN.marcas = MARCAS_JN;

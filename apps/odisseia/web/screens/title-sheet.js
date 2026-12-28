@@ -1,4 +1,24 @@
 /* A ficha de um título. */
+import { guarda } from "../components/fields.js";
+import { capa, lbl, selo } from "../components/header.js";
+import { $, esc, guardar, ic } from "../components/icons.js";
+import { comLado } from "../components/nav.js";
+import { acompanhandoJogo, dataBR, fonteLivro, jogandoJogo, lendoLivro, nomeDe, paginaTxt, saiTxt } from "../components/title-row.js";
+import { novaRev, trocar } from "../core/changes.js";
+import { render } from "../core/render.js";
+import { S, SIT, TIPO, api, ehTV, lerJSON, ref, sitN } from "../core/state.js";
+import { pickCat } from "../core/theme.js";
+import { cadaUm, dia, duracao, ep, faltam, hojeISO, parou, pickPessoa, plural, podeProximo, saiEm, tempoJogo, tempoTxt } from "../helpers/format.js";
+import { site } from "../shared/ai-usage.js";
+import { toast } from "../shared/toast.js";
+import { escolhasOnde, grade } from "./add-title.js";
+import { ICONE_TIPO, MANTER, apagarPe, sagasOn } from "./categories.js";
+import { anel, mesG } from "./charts.js";
+import { campoCategoria } from "./draw-title.js";
+import { curta, deNovo } from "./home.js";
+import { campoPreco } from "./prices.js";
+import { campoNovidades } from "./research.js";
+
 // A página em que parou, com o anel do «quantos de quantos» (o quanto já foi lido). O total também se muda (a fonte diz o de outra edição)
 function campoPagina(t) {
   const p = t.pagina || 0, tot = t.paginas || 0;
@@ -17,14 +37,14 @@ const MAX_NOTAS = 2000;
 const NOTAS = lerJSON('odisseia-notas', {});
 const guardarNotas = () => guardar('odisseia-notas', JSON.stringify(Object.fromEntries(Object.entries(NOTAS).map(([k, n]) => [k, { txt: n.txt, antes: n.antes, erro: n.erro }]))));
 const cabemNotas = n => { const r = MAX_NOTAS - n; return r > 200 ? '' : r > 0 ? `${r === 1 ? 'Cabe' : 'Cabem'} mais ${plural(r, 'letra', 'letras')}.` : 'A nota chegou ao limite de 2.000 letras.'; };
-function escreverNota(t, txt) {
+export function escreverNota(t, txt) {
   const n = NOTAS[t.id] || (NOTAS[t.id] = { txt: '', antes: t.notas, erro: '' });
   n.txt = txt;
   guardarNotas();
   const c = $('#f-notas-conta');
   if (c) { c.textContent = cabemNotas(txt.length); c.hidden = !c.textContent; }
 }
-async function salvarNota(id) {
+export async function salvarNota(id) {
   const n = NOTAS[id], t = S.e.titulos.find(x => x.id === id);
   if (!n || n.indo) return;
   if (!t || n.txt === n.antes) { delete NOTAS[id]; guardarNotas(); return; }
@@ -43,7 +63,7 @@ async function salvarNota(id) {
   render();
 }
 // as que ficaram por salvar, menos a do campo em que a pessoa escreve agora
-function salvarNotas() {
+export function salvarNotas() {
   const a = document.activeElement, agora = a && a.id === 'f-notas' && S.folha ? S.folha.id : '';
   Object.keys(NOTAS).filter(id => id !== agora).forEach(salvarNota);
 }
@@ -54,8 +74,8 @@ function campoNotas(t) {
       ${n && n.erro ? `<div class="nota-falta" role="status"><p>A nota não foi salva. ${esc(curta(n.erro))}</p><button class="btn out" data-a="nota-salvar" data-id="${t.id}">${ic('refresh', 'ic-s')}Tentar de novo</button></div>` : ''}</div>`;
 }
 // Um toque duplo no «Vi o episódio» marcava dois: o botão espera a resposta e mais 0,8 s (o aria-disabled, que não tira o foco do teclado)
-const VENDO = new Set();
-const espera = id => VENDO.has(id) ? ' aria-disabled="true"' : '';
+export const VENDO = new Set();
+export const espera = id => VENDO.has(id) ? ' aria-disabled="true"' : '';
 // as situações de um título, na ficha e na linha de Mídias, e a de agora
 const sitsDe = t => (t.tipo === 'livro' ? [['quero', 'Quero ler', 'bookmark'], ['lendo', 'Lendo', 'book-open'], ['visto', 'Lido', 'visto']]
   : t.tipo === 'jogo' ? [['quero', 'Quero jogar', 'bookmark'], ['jogando', 'Jogando', 'play'], ['acompanhando', 'Acompanhando', 'sparkles'], ['visto', 'Jogado', 'visto']]
@@ -67,12 +87,12 @@ function campoSituacao(t) {
 }
 /* No fim da linha, a situação de agora num botão, que abre a escolha das outras (a janela da categoria); a série segue com o próximo episódio. No
    celular, só o ícone */
-function sitToque(t, naCapa) {
+export function sitToque(t, naCapa) {
   const s = t.tipo === 'serie' ? [] : sitsDe(t), on = s.find(([k]) => k === sitAgora(t));
   return s.length < 2 || !on ? '' : `<button class="${naCapa ? 'cz-bt' : 'mais1 sit-toque'}" data-a="sit-rapida" data-id="${t.id}" aria-haspopup="dialog" aria-label="${on[1]}: ${esc(t.nome)}. Mudar" title="${on[1]}">${ic(on[2], 'ic-s')}${naCapa ? '' : `<span>${on[1]}</span>`}</button>`;
 }
 // A data em que viu, jogou ou leu: o botão com ela abre o mês embaixo
-const campoVisto = (tipo, v) => `<div class="campo" data-resumo="${v ? dataBR(v) : 'sem a data'}">${lbl('calendar', sitN(tipo, 'visto') + ' em')}<div class="escolhas"><button type="button" class="escolha" id="visto-data" data-a="visto-data" data-v="${esc(String(v || hojeISO()).slice(0, 10))}" aria-expanded="${!!S.cal}">${ic('calendar', 'ic-s')}${v ? dataBR(v) : 'Escolher a data'}</button></div>${S.cal ? mesG(S.cal) : ''}</div>`;
+export const campoVisto = (tipo, v) => `<div class="campo" data-resumo="${v ? dataBR(v) : 'sem a data'}">${lbl('calendar', sitN(tipo, 'visto') + ' em')}<div class="escolhas"><button type="button" class="escolha" id="visto-data" data-a="visto-data" data-v="${esc(String(v || hojeISO()).slice(0, 10))}" aria-expanded="${!!S.cal}">${ic('calendar', 'ic-s')}${v ? dataBR(v) : 'Escolher a data'}</button></div>${S.cal ? mesG(S.cal) : ''}</div>`;
 /* No seu ritmo, acaba em 9 dias: o que falta (as páginas do livro em Lendo, os episódios que já saíram da série) pelo que o título anda por dia (o
    ritmo do estado, a conta do ritmo.py). Com um dia para terminar, quanto por dia */
 const faltaAcabar = t => t.situacao !== 'quero' || t.cada ? 0 : t.tipo === 'livro' ? (t.pagina && t.paginas ? Math.max(0, t.paginas - t.pagina) : 0) : t.tipo === 'serie' && t.temp ? faltam(t) || 0 : 0;
@@ -89,9 +109,9 @@ function campoTerminar(t) {
 }
 // O trailer no YouTube, que veio com os detalhes do título
 const botaoTrailer = t => t.trailer ? `<div class="acoes trailer"><a class="btn out" href="https://www.youtube.com/watch?v=${esc(t.trailer)}" target="_blank" rel="noopener noreferrer">${ic('play', 'ic-s')}Trailer</a></div>` : '';
-const folhaSitTitulo = t => ({ titulo: t.nome, icone: ICONE_TIPO[t.tipo], corpo: campoSituacao(t) });
+export const folhaSitTitulo = t => ({ titulo: t.nome, icone: ICONE_TIPO[t.tipo], corpo: campoSituacao(t) });
 // De quem é o Parou em da ficha: a pessoa tocada, a que está na tela ou a primeira de Quem
-const deQuem = t => { const c = cadaUm(t); return [S.folha.p, S.e.eu].find(p => c.includes(p)) || c[0]; };
+export const deQuem = t => { const c = cadaUm(t); return [S.folha.p, S.e.eu].find(p => c.includes(p)) || c[0]; };
 /* Quanto tempo leva, na ficha do jogo; com as horas das lojas da Biblioteca, quanto falta para a história acabar */
 function campoTempo(t) {
   const v = t.tempo || {}, ja = (S.e.jogado || {})[t.id], quer = tempoJogo(t);
@@ -101,7 +121,7 @@ function campoTempo(t) {
   if (ja) l.push(['Já jogado', tempoTxt(ja) + (falta ? ` · ${falta === '1 hora' ? 'falta' : 'faltam'} cerca de ${falta}` : '')]);
   return `<div class="campo" data-resumo="cerca de ${tempoTxt(quer)}">${lbl('hourglass', 'Quanto tempo leva')}<dl class="onde">${l.map(([n, x]) => `<div><dt>${n}</dt><dd>${x}</dd></div>`).join('')}</dl></div>`;
 }
-function folhaTitulo(t) {
+export function folhaTitulo(t) {
   const e = S.e, cada = cadaUm(t), de = deQuem(t), em = parou(t, de), pode = podeProximo(t, de), lado = comLado();
   const jg = t.tipo === 'jogo', lv = t.tipo === 'livro';
   const info = [t.ano, TIPO[t.tipo][0], lv && t.paginas ? plural(t.paginas, 'página', 'páginas') : t.tipo === 'filme' ? duracao(t.duracao) : t.tipo === 'serie' ? (t.temporadas.length ? plural(t.temporadas.length, 'temporada', 'temporadas') : '') : '',
@@ -164,7 +184,7 @@ function folhaTitulo(t) {
     : `${apagarPe('apagar:' + t.id)}${ref(t) ? `<button class="btn out" data-a="atualizar" data-id="${t.id}">${ic('refresh', 'ic-s')}Atualizar</button>` : `<button class="btn out" data-a="mao-editar" data-id="${t.id}">${ic('nota', 'ic-s')}Editar</button>`}`;
   return { titulo: t.nome, icone: TIPO[t.tipo][1], corpo: h + corpo, pe };
 }
-function folhaColecao(f) {
+export function folhaColecao(f) {
   const jg = !!f.jogo, nome = jg ? 'Coleção de jogos' : 'Coleção de filmes';
   const c = S.col && S.col.id === f.id && S.col.jogo === jg ? S.col : null;
   if (!c) {

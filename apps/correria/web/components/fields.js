@@ -1,7 +1,11 @@
 /* Os campos das janelas: fechar pelo título, dizer o escolhido e recusar o vazio. */
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { esc, guardada, guardar, ic } from "./icons.js";
+
 /* Na janela, cada campo fecha pelo título, como nos outros apps; fechado, o escolhido ao lado do título (sem nada, «Nenhum»). O nome do que se cria
    não fecha, nem os campos de cada etapa de uma ronda (a etapa inteira é que fecha, 1.158.0). O aparelho lembra (pelo título). */
-const rdAppsFechados = () => { try { return new Set(JSON.parse(guardada('correria-rd-apps') || '[]')); } catch { return new Set(); } };
+export const rdAppsFechados = () => { try { return new Set(JSON.parse(guardada('correria-rd-apps') || '[]')); } catch { return new Set(); } };
 const camposFechados = () => { try { return new Set(JSON.parse(guardada('correria-campos') || '[]')); } catch { return new Set(); } };
 function valorCampo(c) {
   const meu = x => x.closest('.campo') === c && !x.closest('.dobra-campo');
@@ -14,7 +18,7 @@ function valorCampo(c) {
   return [...c.querySelectorAll('select, textarea, input')].filter(meu)
     .map(x => (x.tagName === 'SELECT' ? (x.selectedOptions[0] || {}).textContent || '' : x.value || '').split('\n')[0].trim()).filter(Boolean).join(' · ');
 }
-function dobrarCampos(raiz) {
+export function dobrarCampos(raiz) {
   const F = camposFechados();
   // O que mostrar, do Novo quadro, abre em todo quadro novo e fecha com o escolhido (não fica guardado no aparelho)
   if (S.qd && !S.qd.lista) F.add('#qd-pronto'); else F.delete('#qd-pronto');
@@ -32,7 +36,7 @@ function dobrarCampos(raiz) {
     c.classList.toggle('fechado', F.has(k));
   });
 }
-function dobrarCampo(r) {
+export function dobrarCampo(r) {
   const F = camposFechados(), k = r.dataset.campo;
   if (k === '#qd-pronto') { S.qd.lista = !S.qd.lista; render(); return; }
   if (F.has(k)) F.delete(k); else F.add(k);

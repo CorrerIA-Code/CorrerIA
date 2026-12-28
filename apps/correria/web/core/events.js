@@ -1,4 +1,24 @@
 /* Escrever, escolher, colar, arrastar com o dedo e as teclas. */
+import { encolher, enviarConversa, poeAnexo } from "../api/chat.js";
+import { acao, api } from "../api/server.js";
+import { CH, NOVO, nomeIA } from "../components/ai-card.js";
+import { dobrarCampo } from "../components/fields.js";
+import { $ } from "../components/icons.js";
+import { dobrar } from "../components/search.js";
+import { fecharJanela } from "../components/window.js";
+import { agendarPrevia, buscarSensores, pintarPrevia } from "../screens/board-editor.js";
+import { perguntaNova } from "../screens/chat.js";
+import { buscaMudou } from "../screens/conversations.js";
+import { YT, botaoFalar2, botaoPri, cheia } from "../screens/full-screen.js";
+import { quandoDiz } from "../screens/rounds.js";
+import { ytAmplo, ytEhLink, ytIr } from "../screens/youtube.js";
+import { CAM } from "../shared/camera.js";
+import { arrastarTelas } from "../shared/swipe.js";
+import { toast } from "../shared/toast.js";
+import { alternarConversa } from "./panel-messages.js";
+import { render } from "./render.js";
+import { S } from "./state.js";
+
 // Últimas chamadas aberta continua aberta quando a tela se redesenha (a cada poucos segundos). Vale o toque no título; o toggle também vem de uma
 // que já nasce aberta (os Últimos pedidos no computador), e passava por um toque da pessoa
 document.addEventListener('click', ev => {
@@ -68,7 +88,7 @@ let teclaDeVerdade = false;
 document.addEventListener('keydown', ev => { if (ev.key && ev.key.length === 1 && ev.keyCode !== 229 && !ev.isComposing) teclaDeVerdade = true; }, true);
 // O celular é o aparelho cujo jeito principal de usar é o dedo (antes, uma caneta ou um mouse que o aparelho dissesse ter já fazia o Enter enviar);
 // com uma tecla de verdade apertada, é teclado
-const noCelular = () => matchMedia('(hover: none) and (pointer: coarse)').matches;
+export const noCelular = () => matchMedia('(hover: none) and (pointer: coarse)').matches;
 const comTeclado = () => teclaDeVerdade || !noCelular();
 document.addEventListener('keydown', ev => {
   // Ctrl+Espaço abre a Conversa e, aberta, recolhe (na Tela cheia; fora dela, o cursor vai para a caixa)
@@ -122,7 +142,7 @@ document.addEventListener('paste', ev => {
 });
 /* Com a janela de escolher o arquivo aberta, a tela se redesenha (lê o servidor a cada poucos segundos) e o campo sai da página: o arquivo escolhido
    se perdia. O campo tocado fica guardado e avisa também quando já saiu */
-function escolherArquivo(i) {
+export function escolherArquivo(i) {
   if (!i) return;
   i.onchange = () => { if (!i.isConnected) arquivoEscolhido(i); };
   i.click();

@@ -1,4 +1,9 @@
 /* O estado da tela e o que se guarda no aparelho. */
+import { CATEGORIAS_PADRAO, limparCompra } from "../helpers/cash-math.js";
+import { clone, iso, pData, store } from "../helpers/format.js";
+import { JANELA } from "../shared/window-mode.js";
+import { AJUSTES_PADRAO, INDICES_PADRAO } from "./constants.js";
+
 /* ------------------------------------------------------------------ estado */
 // Até a 1.25, Mais era em abas (maisAba). Agora Mais é um menu: Bancos, Caixa e Invest viraram telas (maisTela) e as
 // outras abas ficaram em Configurações. Quem abre o app atualizado volta no mesmo lugar, já no caminho novo.
@@ -11,7 +16,7 @@ function uiGuardada() {
   }
   return u;
 }
-const S = {
+export const S = {
   d: null,
   usuario: null,
   oculto: store.get('oculto', false),
@@ -28,14 +33,14 @@ const S = {
 };
 // A janela do CorrerIA abre com o que a tela diria de início (o Agora) e não muda a tela guardada do app
 if (JANELA) Object.assign(S.ui, { tab: 'inicio', maisTela: '' });
-const salvarUI = () => {
+export const salvarUI = () => {
   if (JANELA) return;
   const { tab, filtro, gAnos, gAgrup, gVenc, cxModo, cxFiltro, cxPeriodo, cxAtras, cxFrente, catPer, catMes, maisTela, maisAba } = S.ui;
   store.set('ui', { tab, filtro, gAnos, gAgrup, gVenc, cxModo, cxFiltro, cxPeriodo, cxAtras, cxFrente, catPer, catMes, maisTela, maisAba });
 };
 
 // O Salário sempre existe, com esse nome (o calc.salario_fixo do servidor); só a cor muda, e os Descontos na fonte são só dele
-const SALARIO = 'c-salario';
+export const SALARIO = 'c-salario';
 function salarioFixo(cats) {
   const s = cats.find(c => c && c.id === SALARIO);
   if (s) Object.assign(s, { nome: 'Salário', tipo: 'receita' });
@@ -43,13 +48,13 @@ function salarioFixo(cats) {
   return cats;
 }
 // Os dias marcados com Não trabalhei (o limpar_folgas do horas.py) e os avisos já vistos (o normalizar do server.py)
-const limparFolgas = v => [...new Set((Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && iso(pData(x)) === x))].sort().slice(-400);
-const limparVistos = v => [...new Set((Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x && x.length <= 160))].slice(-100);
+export const limparFolgas = v => [...new Set((Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && iso(pData(x)) === x))].sort().slice(-400);
+export const limparVistos = v => [...new Set((Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x && x.length <= 160))].slice(-100);
 /* O reembolso de cada despesa, o limpar do reembolso.py: os campos certos, só em despesa, e o que perdeu a entrada (apagada, ou que deixou de ser um
    recebimento) volta a esperar */
-const REEMB_PRAZO = 30, REEMB_FALTA = 7;  // o prazo do plano de saúde é o da ANS, contado do pedido; sem pedir há 7 dias, o Agora avisa
+export const REEMB_PRAZO = 30, REEMB_FALTA = 7;  // o prazo do plano de saúde é o da ANS, contado do pedido; sem pedir há 7 dias, o Agora avisa
 const diaCerto = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && iso(pData(s)) === s;
-function limparReembolso(x, fixo) {
+export function limparReembolso(x, fixo) {
   if (!x || typeof x !== 'object' || !['plano', 'empresa', 'pessoa', 'outro'].includes(x.a)) return null;
   const o = { a: x.a }, nome = String(x.nome || '').trim().split(/\s+/).join(' ').slice(0, 60), v = k => typeof x[k] === 'number' && x[k] > 0 && x[k] < 1e9 ? Math.round(x[k] * 100) / 100 : 0;
   if (nome && (x.a === 'pessoa' || x.a === 'outro')) o.nome = nome;
@@ -71,7 +76,7 @@ function limparReembolsos(lancamentos, recorrencias) {
   };
   return { lancamentos: lancamentos.map(l => um(l)), recorrencias: recorrencias.map(r => um(r, true)) };
 }
-function normalizar(d) {
+export function normalizar(d) {
   d = d || {};
   const lista = v => Array.isArray(v) ? v : [];
   const ajustes = Object.assign({}, AJUSTES_PADRAO, d.ajustes || {});

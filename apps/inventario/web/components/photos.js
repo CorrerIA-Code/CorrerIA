@@ -1,9 +1,16 @@
 /* Escolher, encolher e mandar fotos. */
+import { API } from "../api/server.js";
+import { D } from "../core/state.js";
+import { $, $$, ANDROID_APP, MULTI_PICK, esc, ic, src } from "../helpers/format.js";
+import { daCasa } from "../shared/house.js";
+import { openDialog, requestClose, topEntry } from "./dialog.js";
+import { dlgT } from "./item-row.js";
+
 // ------------------------------------------------------------------ fotos: processamento e envio
-function loadImg(url) {
+export function loadImg(url) {
   return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("Não consegui abrir esta imagem. Use JPG ou PNG.")); im.src = url; });
 }
-function toJpeg(img, max, q) {
+export function toJpeg(img, max, q) {
   const w0 = img.width || img.naturalWidth, h0 = img.height || img.naturalHeight;
   const k = Math.min(1, max / Math.max(w0, h0));
   const c = document.createElement("canvas");
@@ -17,22 +24,22 @@ function toJpeg(img, max, q) {
 // a tela fica num quadro da página do Home Assistant, e o app do Home Assistant no Android só baixa o que a página de cima pede: o
 // link vai para lá e é clicado, como o Home Assistant faz com os backups (mesma origem, pelo ingress). Noutra origem, false: o
 // link baixa sozinho
-function baixarAqui(d, href, nome) {
+export function baixarAqui(d, href, nome) {
   const a = d.createElement("a");
   a.href = href; a.download = nome; a.target = "_blank"; a.style.display = "none";
   d.body.appendChild(a); a.dispatchEvent(new MouseEvent("click")); d.body.removeChild(a);
 }
-function baixarNoTopo(href, nome) { try { baixarAqui(window.top.document, href, nome); return true; } catch { return false; } }
+export function baixarNoTopo(href, nome) { try { baixarAqui(window.top.document, href, nome); return true; } catch { return false; } }
 // uma imagem em pé, como foi tirada: [a imagem, o que chamar quando acabar]
-async function abreFoto(file) {
+export async function abreFoto(file) {
   try { const img = await createImageBitmap(file, { imageOrientation: "from-image" }); return [img, () => img.close()]; }
   catch {
     const url = URL.createObjectURL(file), solta = () => URL.revokeObjectURL(url);
     try { return [await loadImg(url), solta]; } catch (e) { solta(); throw e; }
   }
 }
-const b64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
-async function uploadPhoto(file) {
+export const b64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+export async function uploadPhoto(file) {
   if (!file || !/^image\//.test(file.type || "image/")) throw new Error("Escolha uma foto em JPG ou PNG.");
   let img, solta;
   try { [img, solta] = await abreFoto(file); }
@@ -51,7 +58,7 @@ async function uploadPhoto(file) {
   } finally { solta(); }
 }
 let pickCb = null;
-function pickFiles(cb, { camera = false, multiple = true } = {}) {
+export function pickFiles(cb, { camera = false, multiple = true } = {}) {
   pickCb = cb;
   const inp = camera ? $("#pick-camera") : $("#pick-files");
   inp.multiple = multiple && !camera && MULTI_PICK;
@@ -59,7 +66,7 @@ function pickFiles(cb, { camera = false, multiple = true } = {}) {
   inp.click();
 }
 // Tirar foto: no celular, a câmera do aparelho; no app do Home Assistant (Android), a câmera do próprio app
-function camera(cb, { max = 1, title = "Tirar foto" } = {}) {
+export function camera(cb, { max = 1, title = "Tirar foto" } = {}) {
   if (!ANDROID_APP) { pickFiles(cb, { camera: true }); return; }
   takePhotos({ max, title }).then((r) => {
     if (r === "pick") pickFiles(cb, { multiple: max > 1 });
@@ -153,8 +160,8 @@ function takePhotos({ max = 1, title = "Tirar foto" } = {}) {
 }));
 // Alguns seletores do Android devolvem a foto sem tipo: aceita e deixa a leitura da imagem decidir.
 const IMG_EXT = /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i;
-function imageFiles(list) { return [...(list || [])].filter((f) => /^image\//.test(f.type || "") || (!f.type && (IMG_EXT.test(f.name || "") || !/\.[a-z0-9]{2,5}$/i.test(f.name || "")))); }
-function wireDrop(entry, el, onFiles) {
+export function imageFiles(list) { return [...(list || [])].filter((f) => /^image\//.test(f.type || "") || (!f.type && (IMG_EXT.test(f.name || "") || !/\.[a-z0-9]{2,5}$/i.test(f.name || "")))); }
+export function wireDrop(entry, el, onFiles) {
   entry.onFiles = onFiles;
   el.addEventListener("dragover", (e) => { if ([...e.dataTransfer.types].includes("Files")) { e.preventDefault(); el.classList.add("over"); } });
   el.addEventListener("dragleave", (e) => { if (!el.contains(e.relatedTarget)) el.classList.remove("over"); });
@@ -168,7 +175,7 @@ document.addEventListener("paste", (e) => {
   if (f.length) { e.preventDefault(); top.onFiles(f); }
 });
 
-function roomPhotoPicker(roomId, already = []) {
+export function roomPhotoPicker(roomId, already = []) {
   const r = D.roomById.get(roomId);
   const photos = (r?.photos || []).filter((p) => !already.includes(p.file));
   return new Promise((resolve) => {

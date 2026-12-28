@@ -1,8 +1,27 @@
 /* As Pesquisas: a tela, as abas e o Limpar. */
+import { API } from "../api/server.js";
+import { confirmBox } from "../components/dialog.js";
+import { oti, secIc } from "../components/item-row.js";
+import { largaLote, leLote, pintaLote } from "../components/research.js";
+import { aplicarBuscas, campoBusca, temBusca } from "../components/search-box.js";
+import { fail, toast } from "../components/toast.js";
+import { renderView } from "../core/render.js";
+import { base, hashOf, setBase } from "../core/router.js";
+import { algumApp, appsOn, pcOn, pesqNome, pesqTab, pesqTabs, serpMercOn } from "../core/state.js";
+import { $, esc, ic } from "../helpers/format.js";
+import { IMAN, IMERC, IPAR, IREC, mercDe } from "./item-research.js";
+import { LMAN } from "./research-manuals.js";
+import { LMERC } from "./research-market.js";
+import { loadNews, renderNewsJob } from "./research-news.js";
+import { loadRecAll } from "./research-recalls.js";
+import { LPAR } from "./research-reviews.js";
+import { showMoreTab } from "./settings.js";
+
 // -- Pesquisas da IA (antes, Novidades): uma aba para cada coisa que a IA busca na internet, cada uma com o que foi achado e o botão de buscar
 // todos. Com uma aba só, sem a barra.
-let PESQ_TODAS = false;
-function viewPesq() {
+export let PESQ_TODAS = false;
+export function setPESQ_TODAS(v) { return (PESQ_TODAS = v); }
+export function viewPesq() {
   const T = pesqTabs(), tab = pesqTab(base.tab), label = T.find(([k]) => k === tab)[1];
   const bodies = { novidades: pesqNovidades, recursos: pesqRecursos, mercado: pesqMercado, recalls: pesqRecalls, manuais: pesqManuais, pareceres: pesqPareceres };
   const bar = T.length > 1 ? `<div class="more-anchor" aria-hidden="true"></div>
@@ -25,20 +44,20 @@ function pesqListas(T) {
   const ks = T.map(([k]) => k);
   return `${ks.includes("novidades") ? pesqNovListas() : ""}${ks.includes("recursos") ? pesqRecLista() : ""}${ks.includes("mercado") ? pesqMercLista() : ""}${ks.includes("recalls") ? pesqRecallLista() : ""}${ks.includes("manuais") ? pesqManLista() : ""}${ks.includes("pareceres") ? pesqParLista() : ""}`;
 }
-function loadPesq() {
+export function loadPesq() {
   showMoreTab();
   // Procurando, todas as abas (os cartões de todas as abas estão na tela); a busca passa de novo no que chegou
   const LOAD = { novidades: loadNews, recursos: loadRecAll, mercado: () => leLote(LMERC), recalls: () => leLote(LMAN), manuais: () => leLote(LMAN), pareceres: () => leLote(LPAR) };
   const abas = temBusca("pesq") ? pesqTabs().map(([k]) => k) : [pesqTab(base.tab)];
   Promise.all(abas.map((k) => LOAD[k]())).then(aplicarBuscas, aplicarBuscas);
 }
-function setPesqTab(k) {
+export function setPesqTab(k) {
   k = pesqTab(k);
   if (base.name !== "news" || pesqTab(base.tab) === k) return;
   const y = window.scrollY;
   const anchor = $("#view .more-anchor"), tabs = $("#view .more-tabs");
   const natural = anchor && tabs ? anchor.getBoundingClientRect().top + window.scrollY + (parseFloat(getComputedStyle(tabs).marginTop) || 0) : 0;
-  base = { ...base, tab: k };
+  setBase({ ...base, tab: k });
   try { history.replaceState(history.state, "", hashOf(base)); } catch { /* ok */ }
   renderView(false);
   window.scrollTo(0, Math.min(y, natural));
@@ -66,7 +85,7 @@ function pesqNovListas() {
 const loteHtml = (todos, faltam, verbo, ia = true) => `<ul class="opts"><li><div class="ot"><b>${oti("checks")}Vários de uma vez</b><span>${ia ? `A IA ${verbo}` : "Busca"} todos de uma vez, ou só os que faltam.</span></div>
         <div class="oa lote-dois"><button type="button" class="btn" ${todos}>${ic("checks")}Todos</button><button type="button" class="btn" ${faltam}>${ic(ia ? "spark" : "search")}Os que faltam</button></div></li></ul>`;
 // o lote andando, igual nas abas: em que ponto está, a barra, o que o Parar guarda e o Parar
-const loteAndando = (st, msg, parar) => {
+export const loteAndando = (st, msg, parar) => {
   const p = st.progress || {}, pct = p.total ? Math.round((p.feitos / p.total) * 100) : 0;
   return `<div class="njob"><p aria-live="polite"><span class="spin"></span><span>${esc(st.msg || msg)}</span></p>
         <div class="prog" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
@@ -114,7 +133,7 @@ function limparHtml(id, icone, nome, sub, act, rot) {
         <div class="oa limpar-um"><button type="button" class="btn danger" data-act="${act}">${ic("trash")}${rot}</button></div></li></ul>
     </section>`;
 }
-async function clearPesquisa(qual) {
+export async function clearPesquisa(qual) {
   const rec = qual === "recursos", merc = qual === "mercado";
   const ok = await confirmBox({ title: rec ? "Apagar os recursos?" : merc ? "Apagar os preços de mercado?" : "Apagar os pareceres?", body: "O inventário não muda, e dá para buscar de novo.", ok: "Apagar", danger: true });
   if (!ok) return;
@@ -128,7 +147,7 @@ async function clearPesquisa(qual) {
 }
 // O Limpar dos Recalls e dos Manuais (a mesma busca acha os dois); o link guardado na ficha fica: o Limpar de cada aba apaga só o dela (so: manual
 // ou recall)
-async function clearManuais(so) {
+export async function clearManuais(so) {
   const man = so === "manual";
   const ok = await confirmBox({ title: man ? "Apagar os manuais?" : "Apagar os recalls?",
     body: man ? "O link guardado na ficha de cada item fica, e dá para buscar de novo." : "Dá para buscar de novo.", ok: "Apagar", danger: true });
@@ -191,4 +210,8 @@ const pesqRecalls = () => `${pesqRecallLista()}${manBuscarHtml("p-recall", "Busc
     ${limparHtml("p-recall-clear", "alert", "Recalls", "De todos os itens.", "recall-clear", "Apagar recalls")}`;
 const pesqManuais = () => `${pesqManLista()}${manBuscarHtml("p-manual", "Buscar manuais", "O manual oficial de cada item, com as fontes.")}
     ${limparHtml("p-manual-clear", "book", "Manuais", "De todos os itens.", "man-clear", "Apagar manuais")}`;
-let newsOv = null, newsJob = null, newsTimer = null, newsNums = null;
+export let newsOv = null, newsJob = null, newsTimer = null, newsNums = null;
+export function setNewsTimer(v) { return (newsTimer = v); }
+export function setNewsNums(v) { return (newsNums = v); }
+export function setNewsJob(v) { return (newsJob = v); }
+export function setNewsOv(v) { return (newsOv = v); }

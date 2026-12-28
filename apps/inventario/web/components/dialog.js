@@ -1,10 +1,17 @@
 /* As janelas: abrir, fechar, confirmar e perguntar se salva. */
+import { $, esc, ic } from "../helpers/format.js";
+import { JANELA } from "../shared/window-mode.js";
+import { alternarCampo, dobrarCampos, iconesCampos, stack, valoresCampos } from "./fields.js";
+import { dlgT } from "./item-row.js";
+import { SUG, sugClose, sugPick } from "./suggestions.js";
+import { showToasts } from "./toast.js";
+
 /** Uma janela «modal» com dois campos ou mais (fora a Conversa, o quadro do ResolvIA e a pergunta de sair). */
 function janelaLarga(dlg) {
   return dlg.classList.contains("modal") && !/\b(chat|rv-quadro|sair|curta)\b/.test(dlg.className) && dlg.querySelectorAll(".field").length >= 2;
 }
 
-function openDialog({ cls = "modal", html, routed = false, guard = null, onClose = null, label = "", over = null, backOver = null }) {
+export function openDialog({ cls = "modal", html, routed = false, guard = null, onClose = null, label = "", over = null, backOver = null }) {
   const dlg = document.createElement("dialog");
   dlg.className = cls;
   dlg.setAttribute("closedby", "any");
@@ -70,7 +77,7 @@ function focusBack(entry) {
     if (el) try { el.focus({ preventScroll: true }); } catch { /* ok */ }
   }, 0);
 }
-async function requestClose(entry, { force = false } = {}) {
+export async function requestClose(entry, { force = false } = {}) {
   if (entry.closing || !stack.includes(entry)) return;
   if (!force && entry.guard) {
     entry.closing = true;
@@ -88,7 +95,7 @@ async function requestClose(entry, { force = false } = {}) {
     setTimeout(() => { if (stack.includes(entry)) finalize(entry); }, 700);
   } else finalize(entry);
 }
-function finalize(entry) {
+export function finalize(entry) {
   const i = stack.indexOf(entry);
   if (i >= 0) stack.splice(i, 1);
   const box = $("#toasts");
@@ -98,8 +105,10 @@ function finalize(entry) {
   entry.onClose && entry.onClose();
   focusBack(entry);
 }
-let ignorePops = 0;
-let herdar = false; // A próxima janela herda a entrada do histórico (finalizeTroca)
+export let ignorePops = 0;
+export function setIgnorePops(v) { return (ignorePops = v); }
+export let herdar = false;
+export function setHerdar(v) { return (herdar = v); } // A próxima janela herda a entrada do histórico (finalizeTroca)
 window.addEventListener("popstate", () => {
   if (JANELA) return; // O popstate de mentira é só da caixa de seleção
   if (ignorePops > 0) { ignorePops--; return; }
@@ -135,11 +144,11 @@ window.addEventListener("popstate", () => {
   }
   finalize(top);
 });
-const topEntry = () => stack[stack.length - 1];
+export const topEntry = () => stack[stack.length - 1];
 /* O que abre por cima de uma janela (o microfone, o menu do clipe, as perguntas prontas) ganha uma entrada no histórico quando abre, no toque, e a
    perde quando fecha pelo botão. Pôr a entrada depois do Voltar não serve: o Chrome pula a entrada posta sem um toque, e o Voltar seguinte sairia do
    app. A janela diz o que está aberto (over) e chama isto a cada mudança. */
-function ovSync() {
+export function ovSync() {
   const top = stack[stack.length - 1];
   if (!top || top.routed || !top.over || !top.pushed || top.closing || top.awaitingPop) return;
   const quer = !!top.over();
@@ -167,7 +176,7 @@ document.addEventListener("keydown", (e) => {
 
 // o formulário de uma janela: o Enter e o Salvar gravam (go), o Adicionar e abrir outro grava e limpa (go(true)) e o X pergunta «Salvar as
 // mudanças?»
-function ligaForm(entry, form, go) {
+export function ligaForm(entry, form, go) {
   form.addEventListener("submit", (e) => { e.preventDefault(); go(); });
   guardaCampos(entry);
   entry.dlg.addEventListener("click", (e) => {
@@ -177,10 +186,10 @@ function ligaForm(entry, form, go) {
   });
 }
 // o pé da janela de uma pesquisa da IA: perguntar outra vez, apagar o que foi achado e abrir a ficha (os dois primeiros, com resposta)
-const pePesq = (ultimo = `<button type="button" class="btn primary" data-item>${ic("external")}Ver item</button>`) =>
+export const pePesq = (ultimo = `<button type="button" class="btn primary" data-item>${ic("external")}Ver item</button>`) =>
   `<div class="dlg-f news-f"><button type="button" class="btn" data-again hidden>${ic("refresh")}Buscar de novo</button>
           <button type="button" class="btn danger" data-apagar hidden>${ic("trash")}Apagar</button>${ultimo}</div>`;
-function confirmBox({ title, body = "", ok = "Confirmar", cancel = "Cancelar", danger = false }) {
+export function confirmBox({ title, body = "", ok = "Confirmar", cancel = "Cancelar", danger = false }) {
   return new Promise((resolve) => {
     let answer = false;
     const entry = openDialog({
@@ -227,7 +236,7 @@ function perguntaSalvar() {
   });
 }
 /** O guard de uma janela com Salvar: sem mudança, fecha; com, a pergunta (Salvar chama salvar, que fecha a janela). */
-function guardaPor(mudou, salvar) {
+export function guardaPor(mudou, salvar) {
   return async () => {
     if (!mudou()) return true;
     const r = await perguntaSalvar();
@@ -237,7 +246,7 @@ function guardaPor(mudou, salvar) {
   };
 }
 /** Uma janela de campos simples: mudou é o que está nos campos agora contra o que estava ao abrir; Salvar toca no OK. */
-function guardaCampos(entry, ok = "[data-ok]") {
+export function guardaCampos(entry, ok = "[data-ok]") {
   const foto = () => JSON.stringify([...entry.dlg.querySelectorAll("input, textarea, select, [aria-pressed], [aria-checked]")].filter((x) => x.type !== "file" && !x.matches('[data-ficou][aria-pressed="false"]')) // A lista que chega depois não é uma mudança
     .map((x) => (x.matches("input, textarea, select") ? (x.type === "checkbox" || x.type === "radio" ? x.checked : x.value) : x.getAttribute("aria-pressed") || x.getAttribute("aria-checked"))));
   const antes = foto();

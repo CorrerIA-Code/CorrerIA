@@ -1,9 +1,24 @@
 /* As mensagens entre o app e o painel do outro app. */
+import { chMandar } from "../api/chat.js";
+import { acao } from "../api/server.js";
+import { $, guardada } from "../components/icons.js";
+import { lida, quantasNovas } from "../components/news-badge.js";
+import { adApps, adPode, adicionarDoPainel, cabPainel, pintarNovo, temAdicionar } from "../screens/add-menu.js";
+import { QD, mandarQuadro, passarQuadro, pedirQuadro } from "../screens/board-editor.js";
+import { YT, abrirConversa, armarRecolher, cheia, recolher, semPainel, ytPedido } from "../screens/full-screen.js";
+import { tempoDe } from "../screens/settings-messages.js";
+import { ytAlternar, ytNv, ytPode } from "../screens/youtube.js";
+import { irNoHA } from "../shared/go-to-panel.js";
+import { toast } from "../shared/toast.js";
+import { abrirTela } from "./navigation.js";
+import { render } from "./render.js";
+import { S, contarNovas } from "./state.js";
+
 let esperaLugar = null;
 // O que o painel sabe da visita (sem a opção, nada: ele não põe o botão)
-let visitaDita;
-const visitaDoPainel = () => S.e && S.e.visita && S.e.visita.ligada ? !!S.e.visita.agora : undefined;
-function contarAoPainel() {
+export let visitaDita;
+export const visitaDoPainel = () => S.e && S.e.visita && S.e.visita.ligada ? !!S.e.visita.agora : undefined;
+export function contarAoPainel() {
   const q = $('#painel');
   if (!cabPainel() || !q || !q.contentWindow) return;
   // Pedir, a linha de pedido rápido no alto do painel (só com a IA ligada); Recolher_ms, o Recolher daqui, que as Anotações do painel usam (a
@@ -35,7 +50,7 @@ function chaveNfceValida(ch) {
   const resto = soma % 11;
   return (resto < 2 ? 0 : 11 - resto) === Number(ch[43]);
 }
-function ehCupomNfce(texto) {
+export function ehCupomNfce(texto) {
   const t = String(texto || '').trim();
   if (!t || /\n/.test(t)) return false;
   if (/^https?:\/\/\S+$/i.test(t)) {
@@ -45,7 +60,7 @@ function ehCupomNfce(texto) {
   }
   return /^[\d\s.\-/]+$/.test(t) && chaveNfceValida(t.replace(/\D/g, ''));
 }
-function abrirCupomNfce(texto, daConversa) {
+export function abrirCupomNfce(texto, daConversa) {
   const a = adApps(S.e).find(x => x.app === 'inventario'), n = a && a.novos.find(x => x.tipo === 'cupom');
   if (a && n && adPode(a)) {
     contarPedido(null);
@@ -97,7 +112,7 @@ async function pedirDoPainel(texto) {
   contarPedido(pedido);
   ytPedido();  // «toca no YouTube…» abre na hora
 }
-function aplicarLugar(l) {
+export function aplicarLugar(l) {
   const st = document.body.style, q = $('#painel'), r = q ? q.getBoundingClientRect() : { left: 0, top: 0 };
   if (l && l.w > 0 && l.h > 0) {
     st.setProperty('--lx', Math.round(r.left + l.x) + 'px'); st.setProperty('--ly', Math.round(r.top + l.y) + 'px');
@@ -112,7 +127,7 @@ function aplicarLugar(l) {
 // Na Tela cheia, a lista da Conversa muda de altura sozinha (o lugar do painel chega depois, o YouTube divide o quadro, a folha encolhe): quem
 // estava no fim continua no fim, com a última linha à vista; quem subiu para ler, onde estava
 let olhoLista = null;
-function segurarFim(l) {
+export function segurarFim(l) {
   let alto = l.clientHeight, noFim = true;
   l.scrollTop = l.scrollHeight;
   if (olhoLista) olhoLista.disconnect();
@@ -121,17 +136,17 @@ function segurarFim(l) {
   olhoLista.observe(l);
 }
 // Com a Conversa e o YouTube abertos, o YouTube fica em cima (o vídeo inteiro na largura) e a Conversa embaixo
-function ytMedir() {
+export function ytMedir() {
   const cs = getComputedStyle(document.body), lw = parseFloat(cs.getPropertyValue('--lw')) || 536, lh = parseFloat(cs.getPropertyValue('--lh')) || (innerHeight - 40);
   document.body.style.setProperty('--yh', Math.round(Math.min(lw * 9 / 16 + (ytNv() ? 128 : 66), lh * 0.62)) + 'px');
 }
-function esperarLugar() {  // abrindo: a Conversa aparece já no lugar da folha (ou, sem resposta, à direita)
+export function esperarLugar() {  // abrindo: a Conversa aparece já no lugar da folha (ou, sem resposta, à direita)
   if (!cabPainel()) return;
   document.body.classList.add('espera-lugar');
   clearTimeout(esperaLugar);
   esperaLugar = setTimeout(() => document.body.classList.remove('espera-lugar'), 700);
 }
-function alternarConversa() {
+export function alternarConversa() {
   if (!S.cheia) return;
   if (S.aberta && S.tela) { abrirTela(''); armarRecolher(); return; }  // Aberta noutra tela, o Conversar mostra o chat
   if (S.aberta) recolher(); else abrirConversa();
@@ -216,7 +231,7 @@ window.addEventListener('message', ev => {
 /* Na Tela cheia, a Conversa começa recolhida (uma faixa fina à direita, com o botão de abrir) e o painel fica com quase a tela toda; aberta, recolhe
    sozinha depois de 5 minutos sem uso, ou no Recolher. Fixada (o alfinete, guardado no aparelho), fica aberta e nunca recolhe. */
 // 3 minutos de início; Configurações › Opções › Tela cheia muda (1, 3, 5, 10 ou, 1.159.0, o Outro: até 120)
-const recolheMs = () => tempoDe('recolher') * 60 * 1000;
+export const recolheMs = () => tempoDe('recolher') * 60 * 1000;
 // o mesmo tempo vale para as Anotações da CronologIA, que aceita até uma hora (com mais, voltava aos 3 minutos dela)
 const recolheNoPainel = () => Math.min(recolheMs(), 60 * 60 * 1000);
-const fixa = () => guardada('correria-conversa-fixa') === '1';
+export const fixa = () => guardada('correria-conversa-fixa') === '1';

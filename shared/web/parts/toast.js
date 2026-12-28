@@ -1,7 +1,8 @@
 /* O aviso de baixo. */
+/* global TOAST, esc, ic -- de cada app */
 /* acao ({rotulo, fazer, icone}): um botão nele (o Desfazer do que se apagou) e mais tempo na tela. O texto longo fica mais
    tempo. O TOAST do app diz o ícone do botão e, se é sempre o mesmo, o tempo (ms) */
-function toast(t, acao) {
+export function toast(t, acao) {
   const el = document.getElementById('toast');
   el.innerHTML = `<span class="toast-t">${esc(t)}</span>${acao ? `<button type="button" class="toast-a">${ic(acao.icone || TOAST.icone, 'ic-s')}${esc(acao.rotulo)}</button>` : ''}`;
   el.classList.toggle('com-acao', !!acao);

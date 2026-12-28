@@ -1,6 +1,16 @@
 /* A nota que chegou por e-mail. */
+import { API, naoVeio } from "../api/server.js";
+import { anexosHtml, anxDe, anxGuardar, anxUrl } from "../components/attachments.js";
+import { openDialog, requestClose } from "../components/dialog.js";
+import { circulo, notaOn } from "../components/fields.js";
+import { dlgT } from "../components/item-row.js";
+import { fail, toast } from "../components/toast.js";
+import { refreshAll } from "../core/render.js";
+import { D, S, dataCurta, derive, garOn, setRev, upsertItem } from "../core/state.js";
+import { $, $$, esc, ic, money, norm } from "../helpers/format.js";
+
 // a lista das sugestões, com o círculo de marcar (vazia: "")
-function sugLista(it0, sug) {
+export function sugLista(it0, sug) {
   const atual = (k) => (k === "comprado_em" ? (+it0.value ? `o valor é de ${dataCurta(it0.valueAt || it0.createdAt)}` : "")
     : k === "valor" ? (+it0.value ? `agora ${money(+it0.value)}` : "agora sem valor")
     : k === "garantia_ate" ? (it0.warranty ? `agora ${dataCurta(it0.warranty)}` : "agora sem garantia") : "vai para os Detalhes");
@@ -11,7 +21,7 @@ function sugLista(it0, sug) {
             <span class="anx-sug-t"><b>${t}</b><span>${esc(mostra(k, sug[k]))}</span><small>${esc(atual(k))}</small></span></label></li>`).join("")}</ul>` : "";
 }
 // o Usar os marcados: grava só o que a pessoa deixou marcado e fecha a janela (com o Desfazer)
-async function sugUsar(entry, okB, id, it0, sug) {
+export async function sugUsar(entry, okB, id, it0, sug) {
   const marcados = $$("input.fcheck:checked", entry.dlg).map((x) => x.value);
   if (!marcados.length) { requestClose(entry, { force: true }); return; }
   const it = D.itemById.get(id) || it0, body = { _base: it.updatedAt }, antes = { value: +it.value || 0, valueAt: it.valueAt || it.createdAt, warranty: it.warranty || "", details: it.details || "" };
@@ -34,7 +44,7 @@ async function sugUsar(entry, okB, id, it0, sug) {
 }
 // IN-Q02: a nota que falta, procurada no Gmail de quem está na tela (o CorrerIA procura). A pessoa toca no e-mail da compra: o PDF vai para os
 // Anexos, e o valor, a data e a loja ela confere na mesma janela
-function openNotaEmail(id) {
+export function openNotaEmail(id) {
   const it0 = D.itemById.get(id);
   if (!it0 || !notaOn()) return;
   const quer = it0.brand && !norm(it0.name).includes(norm(it0.brand)) ? `${it0.name} ${it0.brand}` : it0.name;
@@ -106,7 +116,7 @@ function openNotaEmail(id) {
   procurar();
 }
 // os vendidos: o recibo da venda numa janela (a linha não tem ficha)
-function openAnexosVendido(id) {
+export function openAnexosVendido(id) {
   const v = (S.sold || []).find((x) => x.id === id);
   if (!v) return;
   const entry = openDialog({

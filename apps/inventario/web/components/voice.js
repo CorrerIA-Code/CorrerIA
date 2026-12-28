@@ -1,5 +1,14 @@
 /* Gravar a voz e o Falar. */
-async function loadVoice(fresh = false) {
+import { API } from "../api/server.js";
+import { S, aiOn } from "../core/state.js";
+import { $, esc, ic } from "../helpers/format.js";
+import { aiCache } from "../screens/settings.js";
+import { daCasa } from "../shared/house.js";
+import { passosDe } from "./ai-card.js";
+import { oti } from "./item-row.js";
+import { renderTop } from "./nav.js";
+
+export async function loadVoice(fresh = false) {
   try { S.voice = await API.get(`api/voice/status${fresh ? "?fresh=1" : ""}`); } catch (e) { S.voice = { ready: false, fora: true, reason: e.message }; }
   renderTop();
   const slot = $('#view [data-slot="voice-panel"]'); // Integrações aberta antes da resposta: não fica em "Verificando…"
@@ -7,7 +16,7 @@ async function loadVoice(fresh = false) {
 }
 // O Gemini do CorrerIA na Fala para texto (e o ChatGPT); a tela diz para onde o áudio vai
 const FALA_FORA = { "correria.gemini": "O áudio vai para o Google. No nível grátis, o Google usa o áudio para melhorar os produtos dele.", "correria.chatgpt": "O áudio vai para a OpenAI." };
-function renderVoicePanel(slot) {
+export function renderVoicePanel(slot) {
   const v = S.voice, engines = (v && v.engines) || [], sel = (v && v.selected) || "";
   // Os mesmos textos dos outros apps da família: quem transcreve, a Fala para texto (com Automático, que diz qual é), Verificar de novo e, sem fala
   // para texto, Como configurar. Só aqui: sem uma IA que responda, o app separa os itens sozinho, e a linha diz
@@ -25,8 +34,8 @@ function renderVoicePanel(slot) {
         <li>Sem ele, instale o app Whisper e aceite a integração que o Home Assistant oferecer. Ele é de graça e roda em casa.</li>
         <li>Volte aqui, toque em Verificar de novo e escolha o motor na lista.</li>`}</ol></div>` : ""}`;
 }
-const voiceReady = () => aiOn() && !!(S.voice && S.voice.ready); // com Usar IA desligada, o Falar some junto
-const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+export const voiceReady = () => aiOn() && !!(S.voice && S.voice.ready); // com Usar IA desligada, o Falar some junto
+export const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 // sem uma IA que responda (ligada, mas sem entidade): separa o que foi dito pelas vírgulas, pontos e "e". Um pedaço que é só valor ("2.000 reais", "500")
 // vira o valor do item anterior; "TV preta R$ 3.000" fica TV preta com 3.000. Valor por extenso
 // ("dois mil reais", "três mil", "mil e duzentos reais") vira número antes; "duas luminárias" fica como está.
@@ -42,7 +51,7 @@ const NUM_WORDS = { um: 1, uma: 1, dois: 2, duas: 2, "três": 3, tres: 3, quatro
   setecentas: 700, oitocentos: 800, oitocentas: 800, novecentos: 900, novecentas: 900, mil: 1000 };
 const NUM_W = Object.keys(NUM_WORDS).sort((a, b) => b.length - a.length).join("|");
 const NUM_RUN = new RegExp(`(?<!\\p{L})(?<!\\d[.,]?\\s*)(?:${NUM_W})(?:\\s+(?:e\\s+)?(?:${NUM_W}))*(?!\\p{L})(?=(\\s*(?:reais|real)(?!\\p{L}))?)`, "giu");
-const wordsToNumbers = (t) => String(t).replace(NUM_RUN, (run, money) => {
+export const wordsToNumbers = (t) => String(t).replace(NUM_RUN, (run, money) => {
   const toks = run.split(/\s+/);
   let end = toks.length; // "três mil e duas luminárias": o "e duas" já é outro item
   if (!money) for (let i = 1; i < toks.length - 1; i++) if (toks[i].toLowerCase() === "e" && NUM_WORDS[toks[i + 1].toLowerCase()] < 10) { end = i; break; }
@@ -59,7 +68,7 @@ const valueOf = (t) => {
   if (/\bmil\b/i.test(t) && v < 1000) v *= 1000;
   return v;
 };
-function splitSpoken(t) {
+export function splitSpoken(t) {
   const out = [];
   for (const raw of wordsToNumbers(t || "").split(/\s*(?:[;\n]|(?<!\d),|,(?!\d)|\.(?:\s|$)|\s+e\s+)\s*/i)) { // a vírgula do "2.499,90" fica
     let x = raw.trim().replace(/\.$/, "").replace(/^e\s+/i, "").trim();

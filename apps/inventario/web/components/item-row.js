@@ -1,25 +1,36 @@
 /* A linha de um item nas listas. */
+import { API } from "../api/server.js";
+import { CAT, CCAT, GOSTO_NOME, durAte, durData, durFim, durNum, durText, faltam, gostoDe, grupoDaData, pelaValidade, valData } from "../core/constants.js";
+import { refreshAll } from "../core/render.js";
+import { D, S, anxOn, derive, hl, isCons, setRev, snippet, tagOf, upsertItem, usadoEm, usadoNomes, vl, zonesOn } from "../core/state.js";
+import { esc, ic, int, money, moneyR, pct, pctFmt, plural, pontoCat, pontoRoom, qtyClean, qtyShort, src } from "../helpers/format.js";
+import { durToques } from "../screens/consumable-duration.js";
+import { NA_LISTA } from "../screens/item-shopping.js";
+import { anxUrl } from "./attachments.js";
+import { cartaoDe, diasAte, garAte, garBr, garDias, prazoDe } from "./fields.js";
+import { fail, toast } from "./toast.js";
+
 // -- linhas reutilizáveis a data final de um consumível em destaque (negrito) e a duração embaixo
-const durIv = (it) => {
+export const durIv = (it) => {
   if (!durNum(it.dur)) return "";
   const ate = durAte(it);
   if (!ate) return `<span class="iv cons"><span class="val">${esc(durText(it.dur))}</span></span>`;
   return `<span class="iv cons"><span class="val ate${durTom(it) ? ` ${durTom(it)}` : ""}">${durFim(it) ? "acabou em" : "até"} ${esc(ateCurto(it))}</span><span class="qty">${esc(durText(it.dur))}</span></span>`;
 };
 // A cor da data: fim (já acabou), semana (até o domingo, o Esta semana do Agrupar por) ou mes (até o fim do mês)
-const tomDaData = (d, hoje = new Date()) => {
+export const tomDaData = (d, hoje = new Date()) => {
   const g = grupoDaData(d, hoje);
   if (g === "acabou") return "fim";
   if (g === "semana") return "semana";
   return d && d.getFullYear() === hoje.getFullYear() && d.getMonth() === hoje.getMonth() ? "mes" : "";
 };
-const durTom = (it, hoje) => tomDaData(durData(it), hoje);
-const semAno = (br) => (br.slice(6) === String(new Date().getFullYear()) ? br.slice(0, 5) : br); // sem o ano, neste ano
-const ateCurto = (it) => semAno(durAte(it));
+export const durTom = (it, hoje) => tomDaData(durData(it), hoje);
+export const semAno = (br) => (br.slice(6) === String(new Date().getFullYear()) ? br.slice(0, 5) : br); // sem o ano, neste ano
+export const ateCurto = (it) => semAno(durAte(it));
 // IN-R46: a validade, no desenho das Garantias vencendo: o dia em destaque («vence em 30/12», «venceu em 20/12») e quanto falta embaixo, nos últimos
 // 60 dias, como a garantia na ficha
-const valTxt = (it) => `${faltam(valData(it)) < 0 ? "venceu em" : "vence em"} ${semAno(garBr(it.validade))}`;
-const valFalta = (it) => { const n = faltam(valData(it)); return n === null || n < 0 || n > 60 ? "" : n === 0 ? "é hoje" : n === 1 ? "falta 1 dia" : `faltam ${n} dias`; };
+export const valTxt = (it) => `${faltam(valData(it)) < 0 ? "venceu em" : "vence em"} ${semAno(garBr(it.validade))}`;
+export const valFalta = (it) => { const n = faltam(valData(it)); return n === null || n < 0 || n > 60 ? "" : n === 0 ? "é hoje" : n === 1 ? "falta 1 dia" : `faltam ${n} dias`; };
 // o que vem antes na linha: o Dura até, com a duração embaixo, ou a validade
 const fimIv = (it) => {
   if (!pelaValidade(it)) return durIv(it);
@@ -33,15 +44,15 @@ const garIv = (it, p) => { // P, o prazo de devolver (o Dá para devolver do Ago
 };
 // IN-R04: Emprestado: com quem está, na linha («com Beto») e na ficha («Com Beto desde 20/12»)
 const empTag = (it) => (it.lentTo && !isCons(it.room) ? `<span class="emp-tag">${ic("user", "sm")}<span>com ${esc(it.lentTo)}</span></span>` : "");
-function emprestadoHtml(it) {
+export function emprestadoHtml(it) {
   return `<h3 class="inews-h">${ic("user")}Emprestado</h3>
       <p class="venda-l" data-slot="emp-l"><b>Com ${esc(it.lentTo)}</b> desde ${esc(semAno(garBr(it.lentAt)))}</p>
       <div class="venda-b"><button type="button" class="btn primary" data-act="item-devolvido" data-id="${esc(it.id)}">${ic("check")}Devolvido</button></div>`;
 }
 // IN-P01: na ficha, até quando vai com a do cartão, o bilhete (Já emiti o bilhete) e, com os Anexos, onde guardar o bilhete, a nota e a fatura
 // juntos: o que já está nos Anexos baixa, o que falta pede o arquivo
-const CARTAO_DOCS = [["Bilhete", /bilhete/i, "Bilhete do cartão"], ["Nota", /nota|danfe|cupom|nf-?c?e/i, "Nota fiscal"], ["Fatura", /fatura/i, "Fatura do cartão"]];
-function cartaoHtml(it) {
+export const CARTAO_DOCS = [["Bilhete", /bilhete/i, "Bilhete do cartão"], ["Nota", /nota|danfe|cupom|nf-?c?e/i, "Nota fiscal"], ["Fatura", /fatura/i, "Fatura do cartão"]];
+export function cartaoHtml(it) {
   const c = cartaoDe(it), id = esc(it.id);
   if (!c || diasAte(c.ate) < 0) return "";
   const vale = diasAte(it.warranty) >= 0;
@@ -58,7 +69,7 @@ function cartaoHtml(it) {
       ${anxOn() ? `<div class="car-docs" data-sc-grade role="group" aria-label="Guardar juntos">${CARTAO_DOCS.map(doc).join("")}</div>` : ""}
       <div class="venda-b"><button type="button" class="btn${c.bilhete ? "" : " primary"}" data-act="bilhete" data-id="${id}">${c.bilhete ? `${ic("close")}Desmarcar o bilhete` : `${ic("check")}Já emiti o bilhete`}</button></div>`;
 }
-async function marcarBilhete(it) {
+export async function marcarBilhete(it) {
   const era = (it.card || {}).bilhete || "", id = (it.card || {}).id;
   const grava = async (v) => { const r = await API.put(`api/items/${encodeURIComponent(it.id)}`, { card: { id, bilhete: v }, _base: D.itemById.get(it.id)?.updatedAt }); setRev(r.rev); upsertItem(r.item); derive(); refreshAll(); };
   try {
@@ -66,7 +77,7 @@ async function marcarBilhete(it) {
     toast(era ? "Bilhete desmarcado" : "Bilhete emitido", { action: "Desfazer", onAction: () => grava(era).catch(fail) });
   } catch (e) { fail(e); }
 }
-async function devolvido(it) {
+export async function devolvido(it) {
   const url = `api/items/${encodeURIComponent(it.id)}`, antes = { lentTo: it.lentTo, lentAt: it.lentAt };
   const grava = async (corpo) => { const r = await API.put(url, { ...corpo, _base: D.itemById.get(it.id)?.updatedAt }); setRev(r.rev); upsertItem(r.item); derive(); refreshAll(); };
   try {
@@ -74,7 +85,7 @@ async function devolvido(it) {
     toast("Devolvido", { action: "Desfazer", onAction: () => grava(antes).catch(fail) });
   } catch (e) { fail(e); }
 }
-function itemRow(it, { toks = [], mode = "global", pick = null, acoes = false, editar = acoes, pe = "", pilha = null } = {}) { // pe: Os botões do Conferir; pilha: A linha das Pilhas fracas
+export function itemRow(it, { toks = [], mode = "global", pick = null, acoes = false, editar = acoes, pe = "", pilha = null } = {}) { // pe: Os botões do Conferir; pilha: A linha das Pilhas fracas
   const ph = it.photos && it.photos[0];
   const room = D.roomById.get(it.room);
   let where;
@@ -148,7 +159,7 @@ function itemRow(it, { toks = [], mode = "global", pick = null, acoes = false, e
     : bt("venda-por", "tag", "Pôr à venda", " ia-venda");
   return `<li class="ia-li"><a class="irow" href="${href}">${head}${iv}</a><div class="iacts${it.sale ? " vacts" : ""}">${acts}${lapis}</div></li>`;
 }
-function roomRow(r, max) {
+export function roomRow(r, max) {
   const v = D.roomTotals.get(r.id) || 0;
   const n = (D.byRoom.get(r.id) || []).length;
   return `<li><a class="rrow" href="#/c/${encodeURIComponent(r.id)}">
@@ -160,23 +171,23 @@ function roomRow(r, max) {
 }
 
 // -- início
-const secIc = (name) => `<span class="sec-ic" aria-hidden="true">${ic(name)}</span>`;
+export const secIc = (name) => `<span class="sec-ic" aria-hidden="true">${ic(name)}</span>`;
 // O cartão de um número do resumo, com o ícone ao lado do nome
-const kpiN = (...valores) => `--n:${Math.max(7, ...valores.map((v) => [...String(v)].length))}`; // As letras do número mais comprido do quadro
-const kpiCard = (icone, nome, valor, sub = "", cls = "", roda = "") => `<div class="kpi${cls ? ` ${cls}` : ""}${roda ? " com-anel" : ""}"><span class="kpi-ic" aria-hidden="true">${ic(icone)}</span><span class="kpi-t">${nome}</span><b>${valor}</b>${roda}${sub ? `<small>${sub}</small>` : ""}</div>`;
+export const kpiN = (...valores) => `--n:${Math.max(7, ...valores.map((v) => [...String(v)].length))}`; // As letras do número mais comprido do quadro
+export const kpiCard = (icone, nome, valor, sub = "", cls = "", roda = "") => `<div class="kpi${cls ? ` ${cls}` : ""}${roda ? " com-anel" : ""}"><span class="kpi-ic" aria-hidden="true">${ic(icone)}</span><span class="kpi-t">${nome}</span><b>${valor}</b>${roda}${sub ? `<small>${sub}</small>` : ""}</div>`;
 // O anel dos Remédios de hoje, com «feitos/total» no meio (verde com todos)
-const anel = (feitos, total, tom = "") => {
+export const anel = (feitos, total, tom = "") => {
   const c = 2 * Math.PI * 15, v = total ? Math.min(1, feitos / total) : 1, rot = `${int(feitos)}/${int(total)}`;
   return `<span class="anel${tom ? ` ${tom}` : v >= 1 ? " ok" : ""}${rot.length > 5 ? " longo" : ""}" role="img" aria-label="${int(feitos)} de ${int(total)}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="a-bg" cx="18" cy="18" r="15"/>${v > 0 ? `<circle class="a-fg" cx="18" cy="18" r="15" stroke-dasharray="${(v * c).toFixed(2)} ${c.toFixed(2)}"/>` : ""}</svg><b>${rot}</b></span>`;
 };
 // A janela de uma caixa de seleção (selectsheet.js) abre com o ícone do que se escolhe, como as seções
-const SS_IC = { "search-tipo": "layers", "search-room": "rooms", "search-cat": "grid", "search-emp": "eye", "ai-entity": "camera", "ai-search": "search", "ai-chat": "chat",
+export const SS_IC = { "search-tipo": "layers", "search-room": "rooms", "search-cat": "grid", "search-emp": "eye", "ai-entity": "camera", "ai-search": "search", "ai-chat": "chat",
   "voice-stt": "mic", room: "rooms", cat: "grid", "news-hora": "clock", "recall-hora": "clock" };
 if (window.__selectSheet) window.__selectSheet.icon = (sel) => {
   const k = SS_IC[sel.dataset.input] || SS_IC[sel.dataset.rf] || SS_IC[sel.dataset.ctIn] || SS_IC[sel.name];
   return k ? ic(k) : null;
 };
 // O título de toda janela com o ícone, como as seções (Novo cômodo, Novo item, Mover item…)
-const dlgT = (icone, titulo) => `<span class="dlg-ic" aria-hidden="true">${ic(icone)}</span><span class="dlg-tt">${titulo}</span>`;
+export const dlgT = (icone, titulo) => `<span class="dlg-ic" aria-hidden="true">${ic(icone)}</span><span class="dlg-tt">${titulo}</span>`;
 // O ícone pequeno antes do título de cada linha de Mais e de Configurações (padrão da família)
-const oti = (name) => `<span class="ot-ic" aria-hidden="true">${ic(name)}</span>`;
+export const oti = (name) => `<span class="ot-ic" aria-hidden="true">${ic(name)}</span>`;
