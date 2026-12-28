@@ -6,6 +6,7 @@
 # as cores do MemorIA 1.32.0; o A seguir e os remédios acima do placar. A tela cheia é o painel da casa: A seguir e Depois (o que tem horário),
 # Tarefas do dia (o que não tem, pelo prazo) com o placar embaixo e a folha do MemorIA à direita; sem folha agora, as duas primeiras colunas.
 import os, re, sys, asyncio, json, threading
+from datetime import datetime
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -48,8 +49,14 @@ MUITOS = """() => { const el = document.querySelector('cronologia-app'); const h
   const novos = ['Cálcio', 'Ferro', 'Vitamina B', 'Ômega 3', 'Magnésio', 'Zinco'].map((n, i) => ({ ...m0, key: m0.key + '|muitos' + i, uid: 'muitos-' + i, summary: n,
     start: at.toISOString(), time: pad(at.getHours()) + ':' + pad(at.getMinutes()), allDay: false, taken: null, state: 'depois', notes: 'Depois do café da manhã, com um copo de água' }));
   el._home = { ...h, meds: [...h.meds.filter((m) => m.allDay), ...novos] }; el.requestUpdate(); }"""
-AVISOS = """() => { const el = document.querySelector('cronologia-app'); const g = (el._home && el._home.gerencia) || {};
-  el._home = {...el._home, gerencia: {...g, ligado: true, erro: null, avisos: [{id: 'email:a1', tipo: 'email', titulo: 'Fatura Banco Azul', texto: 'Por e-mail', valor: 312.4}]}}; el.requestUpdate(); }"""
+AVISOS = """() => { const el = document.querySelector('cronologia-app');
+  const withNotice = (h) => ({...h, gerencia: {...((h || {}).gerencia || {}), ligado: true, erro: null, avisos: [{id: 'email:a1', tipo: 'email', titulo: 'Fatura Banco Azul', texto: 'Por e-mail', valor: 312.4}]}});
+  let home = withNotice(el._home);  // o índice que o servidor manda no meio do teste também leva o aviso
+  Object.defineProperty(el, '_home', {configurable: true, get: () => home, set: (h) => { home = withNotice(h); el.requestUpdate(); }});
+  el.requestUpdate(); }"""
+
+
+NOW = datetime.now()
 
 
 async def main():
@@ -61,6 +68,7 @@ async def main():
             ctx = await b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2 if w < 1000 else 1, color_scheme=scheme, timezone_id="America/Sao_Paulo", locale="pt-BR")
             ctx.set_default_timeout(8000)
             A = await ctx.new_page()
+            await A.clock.set_fixed_time(NOW)  # um horário que passa no meio tira um item da tela e muda as medidas
             A.on("pageerror", lambda e: errs.append(str(e)))
             await A.goto(URL); await A.wait_for_timeout(2000)
             a = A.locator("cronologia-app")
@@ -160,6 +168,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": 1280, "height": 800}, timezone_id="America/Sao_Paulo", locale="pt-BR")
         ctx.set_default_timeout(8000)
         A = await ctx.new_page()
+        await A.clock.set_fixed_time(NOW)  # um horário que passa no meio tira um item da tela e muda as medidas
         A.on("pageerror", lambda e: errs.append(str(e)))
         await A.goto(URL); await A.wait_for_timeout(1800)
         a = A.locator("cronologia-app")
@@ -179,6 +188,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": 1280, "height": 800}, timezone_id="America/Sao_Paulo", locale="pt-BR")
         ctx.set_default_timeout(8000)
         A = await ctx.new_page()
+        await A.clock.set_fixed_time(NOW)  # um horário que passa no meio tira um item da tela e muda as medidas
         A.on("pageerror", lambda e: errs.append(str(e)))
         await A.goto(URL); await A.wait_for_timeout(2000)
         a = A.locator("cronologia-app")
@@ -194,6 +204,7 @@ async def main():
             ctx = await b.new_context(viewport={"width": w, "height": 900}, timezone_id="America/Sao_Paulo", locale="pt-BR")
             ctx.set_default_timeout(8000)
             A = await ctx.new_page()
+            await A.clock.set_fixed_time(NOW)  # um horário que passa no meio tira um item da tela e muda as medidas
             A.on("pageerror", lambda e: errs.append(str(e)))
             await A.goto(URL + "?painel=1"); await A.wait_for_timeout(2000)
             a = A.locator("cronologia-app")
@@ -209,6 +220,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": 1500, "height": 900}, timezone_id="America/Sao_Paulo", locale="pt-BR")
         ctx.set_default_timeout(8000)
         A = await ctx.new_page()
+        await A.clock.set_fixed_time(NOW)  # um horário que passa no meio tira um item da tela e muda as medidas
         A.on("pageerror", lambda e: errs.append(str(e)))
         await A.add_init_script("window.__msgs = []; window.__dados = []; addEventListener('message', (e) => { if (e.data && e.data.painel) { window.__msgs.push(e.data.painel); window.__dados.push(e.data); } });")
         await A.goto(URL + "?painel=1&conversa=1"); await A.wait_for_timeout(2000)
@@ -475,6 +487,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": 1500, "height": 900}, timezone_id="America/Sao_Paulo", locale="pt-BR")
         ctx.set_default_timeout(8000)
         A = await ctx.new_page()
+        await A.clock.set_fixed_time(NOW)  # um horário que passa no meio tira um item da tela e muda as medidas
         await A.goto(URL + "?painel=1"); await A.wait_for_timeout(1800)
         check(await A.locator("cronologia-app").locator(".full-btn:not(.memo-btn)").count() == 0, "?painel=1 sem conversa=1: nenhum botão além do Anotações (1.140.0; o CorrerIA de antes tem a faixa dele)")
         await ctx.close()
