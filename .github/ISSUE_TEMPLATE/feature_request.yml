@@ -1,11 +1,11 @@
-name: Ideia
+name: 💡 Ideia
 description: Algo que faz falta
 labels: ["enhancement"]
 body:
   - type: dropdown
     id: module
     attributes:
-      label: Módulo
+      label: 📦 Módulo
       options:
         - "⚡ CorrerIA"
         - "📅 CronologIA"
@@ -24,7 +24,7 @@ body:
   - type: textarea
     id: problem
     attributes:
-      label: Qual situação isso resolve?
+      label: 🤔 Qual situação isso resolve?
       description: O que acontece hoje e o que incomoda
       placeholder: Toda semana eu digito a mesma lista de compras
     validations:
@@ -32,6 +32,6 @@ body:
   - type: textarea
     id: solution
     attributes:
-      label: Como você imagina que funcionaria?
+      label: ✨ Como você imagina que funcionaria?
       description: Se ainda não sabe, deixe em branco
       placeholder: Um botão que repete a lista da semana passada
