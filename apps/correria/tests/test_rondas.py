@@ -1672,7 +1672,7 @@ class TestResumo(TestAvisoNoCelular):
             remover(S.CONVERSAS_ARQ)
             for a in ruins(S, "conversas.json"):
                 remover(os.path.join(S.DATA_DIR, a))
-            S.NAO_ABRIU.clear()
+            S.NAO_ABRIRAM.clear()
             S.esquecer_volta()  # o aviso ficava na Conversa dos testes seguintes
         remover(S.BANCO.copia)  # a cópia do dia que outro teste fez é uma versão boa
         self.preparar()

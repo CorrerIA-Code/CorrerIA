@@ -630,12 +630,12 @@ class TestImagem(unittest.TestCase):
         (ghcr.io/home-assistant/base, o Alpine) no BUILD_FROM e o apt-get do Dockerfile.amd64 não existe lá. Sem o build.yaml ele não passa o
         BUILD_FROM: vale o FROM escrito em cada Dockerfile, o Dockerfile.<arq> antes do Dockerfile."""
         for n in ("build.yaml", "build.yml", "build.json"):
-            self.assertFalse(os.path.exists(os.path.join(RAIZ, "correria", n)), f"sem o {n}: o Supervisor o chama de obsoleto")
+            self.assertFalse(os.path.exists(os.path.join(RAIZ, n)), f"sem o {n}: o Supervisor o chama de obsoleto")
         esperado = {"amd64": "ghcr.io/m1k1o/neko/intel-google-chrome:3.2.0", "aarch64": "python:3.12-alpine"}
         arqs = re.findall(r"- (\w+)", re.search(r"^arch:\n((?:  - \w+\n)+)", ler("config.yaml"), re.M).group(1))
         self.assertEqual(sorted(arqs), sorted(esperado), "as arquiteturas do config.yaml")
         for arq in arqs:
-            nome = f"Dockerfile.{arq}" if os.path.exists(os.path.join(RAIZ, "correria", f"Dockerfile.{arq}")) else "Dockerfile"
+            nome = f"Dockerfile.{arq}" if os.path.exists(os.path.join(RAIZ, f"Dockerfile.{arq}")) else "Dockerfile"
             froms = re.findall(r"^FROM\s+(\S+)", ler(nome), re.M)
             self.assertEqual(froms, [esperado[arq]], f"{arq}: {nome} com a imagem escrita, sem variável")
             codigo = "\n".join(x for x in ler(nome).splitlines() if not x.lstrip().startswith("#"))

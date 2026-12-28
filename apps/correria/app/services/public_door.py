@@ -130,6 +130,7 @@ class ComTeto(ThreadingHTTPServer):
         except BaseException:
             self._saiu(de)
             raise
+        return None
 
     def process_request_thread(self, request, client_address):
         try:

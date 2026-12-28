@@ -252,6 +252,7 @@ def avisar_acesso(con, ip):
     except Exception:
         ACESSOS.nao_foi(con["id"], ip)
         raise
+    return None
 
 
 def responder_acesso(conid, _qual, pessoa):

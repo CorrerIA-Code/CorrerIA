@@ -292,7 +292,7 @@ class TestArquivoEstragado(Base):
         for a in os.listdir(S.DATA_DIR):
             if a in nomes or ".ruim-" in a:
                 os.remove(os.path.join(S.DATA_DIR, a))
-        S.NAO_ABRIU.clear()
+        S.NAO_ABRIRAM.clear()
         S.montar_rondas()
 
     def caminho(self, nome):
@@ -361,10 +361,10 @@ class TestArquivoEstragado(Base):
         S.registrar("recebida", "Ana", "bom dia")
         self.assertEqual((self.bruto("config.json"), len(self.ruins("config.json")), S.copias.listar(S.VERSOES_DIR)), (ruim, 1, []))
         # o app reiniciou: a mesma cópia, sem outra
-        S.NAO_ABRIU.clear()
+        S.NAO_ABRIRAM.clear()
         S._RUINS.clear()
         S.conferir_dados()
-        self.assertEqual((S.NAO_ABRIU, len(self.ruins("config.json"))), ({"config.json"}, 1))
+        self.assertEqual((S.NAO_ABRIRAM, len(self.ruins("config.json"))), ({"config.json"}, 1))
         # restaurar um backup resolve
         st, r = self.j("/api/dados/restaurar", {"origem": "backup", "nome": backup})
         self.assertEqual((st, r["versoes"]), (200, []), "a versão de antes seria uma casa vazia")
@@ -408,7 +408,7 @@ class TestArquivoEstragado(Base):
         """Sem versão boa, os pulos recomeçam (a cópia fica ao lado): o prazo volta a contar da última vez feita."""
         S.gravar_arquivo(S.PULOS_ARQ, json.dumps({"casa": {"Sala": S.datetime.now().isoformat(timespec="seconds")}}))
         self.estragar("ronda_pulos.json")
-        self.assertEqual((S.pulos_rondas(), S.NAO_ABRIU, len(self.ruins("ronda_pulos.json"))), ({}, set(), 1))
+        self.assertEqual((S.pulos_rondas(), S.NAO_ABRIRAM, len(self.ruins("ronda_pulos.json"))), ({}, set(), 1))
 
     def test_na_abertura_todos_os_arquivos(self):
         """O conferir_dados do começo: os que outros módulos leem (as IAs conectadas, o Uso da IA) também."""
@@ -426,7 +426,7 @@ class TestArquivoEstragado(Base):
         self.estragar("mcp.json")
         self.estragar("uso_ia.json")
         S.conferir_dados()
-        self.assertEqual((S.NAO_ABRIU, S.ler_json(S.USO.arquivo), len(self.ruins("mcp.json"))), ({"mcp.json"}, {}, 1), "o mesmo arquivo ruim: uma cópia só")
+        self.assertEqual((S.NAO_ABRIRAM, S.ler_json(S.USO.arquivo), len(self.ruins("mcp.json"))), ({"mcp.json"}, {}, 1), "o mesmo arquivo ruim: uma cópia só")
         with self.assertRaises(S.oauth.ErroOAuth) as e:
             S.AUT.registrar({"client_name": "Claude", "redirect_uris": ["https://claude.ai/volta"]})
         self.assertEqual(e.exception.status, 503)
@@ -439,7 +439,7 @@ class TestArquivoEstragado(Base):
             self.assertEqual(S.ler_config()["cor"], "")
             with self.assertRaises(ValueError):
                 S.gravar_config({"cor": "azul"})
-        self.assertEqual((self.bruto("config.json"), self.ruins("config.json"), S.ler_config()["cor"], S.NAO_ABRIU), (antes, [], "verde", set()))
+        self.assertEqual((self.bruto("config.json"), self.ruins("config.json"), S.ler_config()["cor"], S.NAO_ABRIRAM), (antes, [], "verde", set()))
 
 
 if __name__ == "__main__":

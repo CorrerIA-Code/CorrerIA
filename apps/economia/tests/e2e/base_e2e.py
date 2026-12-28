@@ -20,7 +20,9 @@ import zlib
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(AQUI))  # tests/, para o apoio.py
 
-from apoio import APP, CEP, LojasFalsas, categoria, ean13, porta_livre, prod, servidor  # noqa: E402,F401
+from apoio import APP, CEP, LojasFalsas, categoria, ean13, porta_livre, prod, servidor  # noqa: E402
+
+_ = APP, CEP, LojasFalsas, categoria, ean13, porta_livre, prod, servidor  # os testes pegam daqui
 from ha_falso import Erro, HAFalso, estado  # noqa: E402,F401
 
 # a cobertura da tela (tools/cobertura_tela.py): com COBERTURA_TELA=<pasta>, o tests/cobertura_tela.py (igual nos apps em

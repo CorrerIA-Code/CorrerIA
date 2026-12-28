@@ -308,7 +308,7 @@ class FontesQueNaoRespondem(Base):
         with mock.patch.object(S, "TOKEN", "x"):
             for falha, detalhe in ((erro, "respondeu 500: Internal server error"), (OSError("timed out"), "timed out")):
                 with mock.patch.object(S.urllib.request, "urlopen", side_effect=falha):
-                    with self.assertRaises(S.ErroHA) as e:
+                    with self.assertRaises(S.ErroDoHA) as e:
                         S.ha_post("/services/x", {})
                 self.assertEqual(str(e.exception), "O Home Assistant não respondeu. Espere um pouco e tente de novo.")
                 self.assertIn(detalhe, e.exception.detalhe)

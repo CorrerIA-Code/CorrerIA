@@ -50,6 +50,7 @@ def _gravar_agora(todas):
         store.gravar_arquivo(RONDA_AGORA_ARQ, json.dumps(todas, ensure_ascii=False))
     except OSError as e:  # o disco cheio não para a ronda: ela segue na memória
         settings.log("Rondas: não consegui guardar a que está em andamento.", e)
+    return None
 
 
 def sair_da_ronda(chave):

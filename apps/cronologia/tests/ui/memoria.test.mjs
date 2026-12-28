@@ -264,7 +264,7 @@ describe("Agora › MemorIA", () => {
     empty({ memo: { ligado: true, encontrado: false, erro: null, trechos: [] } });
     empty({ memo: OK([], { erro: "O MemorIA não respondeu." }) });
     empty({ memo: OK([]) });
-    empty({ memo: OK([T("07:00", { amanha: true }), T("12:00", { amanha: true })]) }, "nothing holds now: no card (1.62.0)");
+    empty({ memo: OK([T("07:00", { amanha: true }), T("12:00", { amanha: true })]) }); // nada vale agora: sem cartão
   });
   it("asks once a minute while Agora is open, again when the next one starts; not elsewhere nor off", async () => {
     const app = new App();

@@ -39,6 +39,7 @@ def r_export(h, kind, query):
         h.send_disco(tmp, "application/zip", f"inventario-{day}.zip")
     finally:
         os.unlink(tmp)
+    return None
 
 
 def r_novidades(h, query):

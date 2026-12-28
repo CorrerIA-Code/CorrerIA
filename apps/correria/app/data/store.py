@@ -109,7 +109,7 @@ def _guardar_conta(caminho, d):
 def baixar_banco():
     """Dados › Exportar › Banco de dados (SQLite): uma cópia do correria.db. As chaves nunca ficam nele."""
     conferir_dados()
-    if NAO_ABRIU:
+    if NAO_ABRIRAM:
         raise copias.ErroDados(NAO_ABRIU_TXT)
     return BANCO.baixar()
 
@@ -163,17 +163,17 @@ def ler_json(caminho):
         v = {}
     except (OSError, ValueError):
         return _voltar_versao(caminho) if _dos_dados(caminho) else {}
-    if NAO_ABRIU and _dos_dados(caminho):
-        NAO_ABRIU.discard(os.path.basename(caminho))
+    if NAO_ABRIRAM and _dos_dados(caminho):
+        NAO_ABRIRAM.discard(os.path.basename(caminho))
     return v
 
 
 # Um arquivo que existe e não abre (a luz que caiu no meio, o cartão com defeito) não pode ser lido como vazio: a gravação seguinte apagaria
 # o WhatsApp, as chaves e as conversas. A cópia dele fica ao lado (<arquivo>.ruim-AAAAMMDD-HHMMSS, que nada apaga), o da versão anterior
 # mais nova que abre vira o de agora, e a tela conta (voltou.json, até alguém tocar em Entendi). Sem nenhuma versão boa, o nome dele fica em
-# NAO_ABRIU: nada é gravado por cima até importar, restaurar ou começar do zero.
+# NAO_ABRIRAM: nada é gravado por cima até importar, restaurar ou começar do zero.
 VOLTOU_ARQ = os.path.join(settings.DATA_DIR, "voltou.json")
-NAO_ABRIU = set()
+NAO_ABRIRAM = set()
 NAO_ABRIU_TXT = "Não consegui abrir os dados guardados, e nada foi gravado. Restaure um backup em Mais › Configurações › Dados."
 _RUINS = {}  # o arquivo ruim que já foi copiado e procurado nas versões: {nome: (data, tamanho)}
 SO_CONTAS = ("uso_ia.json", "custo_ia.json", "youtube.json", "ronda_pulos.json", "planilhas.json", "emails_gov.json", "agendas.json")  # sem versão boa, recomeçam (a cópia fica ao lado)
@@ -183,7 +183,7 @@ DE_QUE = {"config.json": "das configurações", "conversas.json": "das conversas
 
 
 def nao_abriu(caminho):
-    return os.path.basename(caminho) in NAO_ABRIU
+    return os.path.basename(caminho) in NAO_ABRIRAM
 
 
 def _guardar_ruim(caminho, erro):
@@ -196,20 +196,20 @@ def _voltar_versao(caminho):
     with arquivos.trava(caminho):
         try:
             v = _abrir_json(caminho)  # outro pedido, ao mesmo tempo, já voltou
-            NAO_ABRIU.discard(nome)
+            NAO_ABRIRAM.discard(nome)
             return v
         except FileNotFoundError:
-            NAO_ABRIU.discard(nome)
+            NAO_ABRIRAM.discard(nome)
             return {}
         except OSError as e:  # o cartão não leu desta vez: não é um arquivo estragado
-            if nome not in NAO_ABRIU:
+            if nome not in NAO_ABRIRAM:
                 settings.log(f"Dados: não consegui ler o {nome} ({e}).")
-            NAO_ABRIU.add(nome)
+            NAO_ABRIRAM.add(nome)
             return {}
         except ValueError as e:
             erro = e
         st = os.stat(_onde(caminho))
-        if nome in NAO_ABRIU and _RUINS.get(nome) in ("banco", (st.st_mtime_ns, st.st_size)):
+        if nome in NAO_ABRIRAM and _RUINS.get(nome) in ("banco", (st.st_mtime_ns, st.st_size)):
             return {}  # já procurou
         if _onde(caminho) != caminho:
             _refazer_banco(erro)
@@ -218,7 +218,7 @@ def _voltar_versao(caminho):
                 return _abrir_json(caminho)
             except (OSError, ValueError):
                 return {}
-        NAO_ABRIU.add(nome)
+        NAO_ABRIRAM.add(nome)
         if not _guardar_ruim(caminho, erro):
             return {}
         _RUINS[nome] = (st.st_mtime_ns, st.st_size)
@@ -233,11 +233,11 @@ def _voltar_versao(caminho):
             except (OSError, copias.ErroDados) as e:
                 settings.log(f"Dados: não consegui voltar o {nome} à versão {x['nome']} ({e}).")
                 continue
-            NAO_ABRIU.discard(nome)
+            NAO_ABRIRAM.discard(nome)
             settings.log(f"Dados: o {nome} voltou à versão {x['nome']}.")
             return json.loads(texto)
         if nome in SO_CONTAS:
-            NAO_ABRIU.discard(nome)
+            NAO_ABRIRAM.discard(nome)
             arquivos.apagar(caminho)
         else:
             settings.log(f"Dados: nenhuma versão anterior do {nome} abre. Nada é gravado por cima até restaurar, importar ou começar do zero.")
@@ -247,7 +247,7 @@ def _voltar_versao(caminho):
 def _refazer_banco(erro):
     """O banco que não abre, ou um pedaço dele. Cada documento ruim volta ao mais novo que há dele, numa versão anterior ou na cópia
     do dia, e os bons continuam; o que nenhuma delas tem não existia. Sem versão nem cópia que abra, nada muda, e os ruins ficam em
-    NAO_ABRIU; só as contas (SO_CONTAS) recomeçam."""
+    NAO_ABRIRAM; só as contas (SO_CONTAS) recomeçam."""
     with BANCO.trava:
         bons, ruins = {}, []
         for n in DOCS:
@@ -261,7 +261,7 @@ def _refazer_banco(erro):
             except ValueError:
                 ruins.append(n)
         nomes = {n: DOCS[n]["arquivo"] for n in ruins}
-        NAO_ABRIU.update(nomes.values())
+        NAO_ABRIRAM.update(nomes.values())
         if not _guardar_ruim(BANCO.arquivo, erro):
             return
         voltam, de, abriu = {}, {}, ""
@@ -294,7 +294,7 @@ def _refazer_banco(erro):
             settings.log(f"Dados: não consegui refazer o banco ({e}).")
             esquecer_volta()
             return
-        NAO_ABRIU.difference_update(nomes.values())
+        NAO_ABRIRAM.difference_update(nomes.values())
         settings.log(f"Dados: o banco foi refeito ({erro})" + (f", de volta ao de {em}." if em else "."))
 
 
@@ -321,7 +321,7 @@ def abrir_dados():
     except OSError as e:  # não deu para olhar agora
         settings.log(f"Banco: sem a conferência ({e}).")
         return
-    if ruim and not NAO_ABRIU:
+    if ruim and not NAO_ABRIRAM:
         _refazer_banco(ruim)
     return None
 
@@ -335,7 +335,7 @@ def conferir_dados():
 
 def dados_aviso():
     """O que a tela conta de um arquivo dos dados que estragou: {nao_abriu}, {voltou: de quando é a versão, de: qual arquivo} ou {}."""
-    if NAO_ABRIU:
+    if NAO_ABRIRAM:
         return {"nao_abriu": True}
     v = ler_json(VOLTOU_ARQ)
     de = {DE_QUE.get(n, "dos dados") for n in v.get("arquivos") or []}

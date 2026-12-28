@@ -60,7 +60,7 @@ class RespostaCortada(unittest.TestCase):
     def test_o_home_assistant(self):
         with mock.patch.object(S, "HA_API", self.url), mock.patch.object(S, "TOKEN", "t"), \
                 mock.patch.dict(S._pessoas, {"v": None, "t": 0, "falhou": 0}):
-            with self.assertRaises(S.ErroHA) as e:
+            with self.assertRaises(S.ErroDoHA) as e:
                 S.ha_post("/services/ai_task/generate_data", {})
             self.assertEqual(str(e.exception), "O Home Assistant não respondeu. Espere um pouco e tente de novo.")
             self.assertEqual(S.pessoas(), [])

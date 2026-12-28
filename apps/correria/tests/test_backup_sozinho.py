@@ -29,7 +29,7 @@ class BackupSozinho(Base):
         for n in os.listdir(S.DATA_DIR):
             if n in S.copias.ARQUIVOS or ".ruim-" in n:
                 remover(os.path.join(S.DATA_DIR, n))
-        S.NAO_ABRIU.clear()
+        S.NAO_ABRIRAM.clear()
 
     def nomes(self):
         return [b["nome"] for b in S.copias.listar(S.BACKUPS_DIR)]
@@ -93,7 +93,7 @@ class BackupSozinho(Base):
         S.registrar("recebida", "Ana", "bom dia")
         estragar(S, "conversas.json")
         self.addCleanup(remover, S.CONVERSAS_ARQ)
-        self.addCleanup(S.NAO_ABRIU.clear)
+        self.addCleanup(S.NAO_ABRIRAM.clear)
         self.assertIsNone(self.rodar())
         self.assertEqual(self.nomes(), [])
 

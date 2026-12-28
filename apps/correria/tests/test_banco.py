@@ -88,7 +88,7 @@ class TestPassagem(BaseBanco):
         self.assertEqual([x["texto"] for x in json.loads(T.lido(S.CONVERSAS_ARQ))["registro"]], ["nova", "oi"])
         S.BANCO.esquecer()  # reiniciou, com espaço
         S.abrir_dados()
-        self.assertEqual((self.j("/api/estado")[1]["sem_banco"], [x["texto"] for x in S.ler_conversas()["registro"]], S.NAO_ABRIU), (False, ["nova", "oi"], set()))
+        self.assertEqual((self.j("/api/estado")[1]["sem_banco"], [x["texto"] for x in S.ler_conversas()["registro"]], S.NAO_ABRIRAM), (False, ["nova", "oi"], set()))
 
     def test_as_visoes_abrem(self):
         self.antiga()
@@ -137,7 +137,7 @@ class TestEstragou(BaseBanco):
         self.destruir()
         self.assertEqual(S.ler_conversas()["registro"][0]["texto"], "oi")
         self.assertEqual({n: self.texto(n) for n in ANTES}, ANTES, "todos voltam, não só o que foi pedido")
-        self.assertEqual((S.NAO_ABRIU, S.ler_config()["cor"], len(T.ruins(S, "conversas.json"))), (set(), "verde", 1))
+        self.assertEqual((S.NAO_ABRIRAM, S.ler_config()["cor"], len(T.ruins(S, "conversas.json"))), (set(), "verde", 1))
         self.assertEqual(self.j("/api/estado")[1]["dados"], {"voltou": "2026-12-22T22:10:00", "de": "dos dados"})
 
     def test_a_copia_do_dia_mais_nova_que_a_versao(self):
@@ -158,26 +158,26 @@ class TestEstragou(BaseBanco):
 
     def test_sem_nada_bom_so_as_contas_recomecam(self):
         T.estragar(S, "uso_ia.json")
-        self.assertEqual((S.USO.ler(), S.NAO_ABRIU, self.texto("rondas.json")), ({}, set(), ANTES["rondas.json"]))
+        self.assertEqual((S.USO.ler(), S.NAO_ABRIRAM, self.texto("rondas.json")), ({}, set(), ANTES["rondas.json"]))
         T.estragar(S, "conversas.json")
         for _ in range(3):
             self.assertEqual(S.ler_json(S.CONVERSAS_ARQ), {})
             S.USO.registrar("conversa", 10, 10)  # os outros seguem gravando no mesmo banco
-        self.assertEqual((S.NAO_ABRIU, S.USO.resumo()["hoje"]["chamadas"]), ({"conversas.json"}, 3))
+        self.assertEqual((S.NAO_ABRIRAM, S.USO.resumo()["hoje"]["chamadas"]), ({"conversas.json"}, 3))
         self.assertLessEqual(len(T.ruins(S, "conversas.json")), 2, "uma cópia para cada defeito, e não uma por leitura")
         self.assertEqual(self.baixar()[0], 400, "o que não abre não se baixa como se estivesse inteiro")
 
     def test_importar_e_comecar_do_zero_com_o_banco_ruim(self):
         zip_ = S.exportar_zip()
         self.destruir()
-        self.assertEqual((S.ler_json(S.CONVERSAS_ARQ), "conversas.json" in S.NAO_ABRIU), ({}, True))
+        self.assertEqual((S.ler_json(S.CONVERSAS_ARQ), "conversas.json" in S.NAO_ABRIRAM), ({}, True))
         self.assertEqual(self.j("/api/dados/importar", {"zip": base64.b64encode(zip_).decode()})[0], 200)
-        self.assertEqual(({n: self.texto(n) for n in ANTES}, S.NAO_ABRIU), (ANTES, set()))
+        self.assertEqual(({n: self.texto(n) for n in ANTES}, S.NAO_ABRIRAM), (ANTES, set()))
         T.apagar_pasta(S.VERSOES_DIR)
         self.destruir()
         S.ler_conversas()
         self.assertEqual(self.j("/api/dados/zerar", {"confirmar": True})[0], 200)
-        self.assertEqual((S.ler_conversas()["registro"], S.historico_rondas(), S.BANCO.conferir(), S.NAO_ABRIU, S.ler_config()["cor"]), ([], [], "", set(), "verde"))
+        self.assertEqual((S.ler_conversas()["registro"], S.historico_rondas(), S.BANCO.conferir(), S.NAO_ABRIRAM, S.ler_config()["cor"]), ([], [], "", set(), "verde"))
 
     def test_estragou_depois_da_ultima_leitura(self):
         """A gravação que acha o banco ruim: ele volta da versão, e a gravação entra."""
@@ -207,12 +207,12 @@ class TestEstragou(BaseBanco):
         self.destruir()
         with mock.patch.object(S.BANCO, "refazer", side_effect=OSError(28, "No space left on device")):
             self.assertEqual(S.ler_json(S.CONVERSAS_ARQ), {})
-        self.assertEqual((S.dados_aviso(), "conversas.json" in S.NAO_ABRIU), ({"nao_abriu": True}, True))
+        self.assertEqual((S.dados_aviso(), "conversas.json" in S.NAO_ABRIRAM), ({"nao_abriu": True}, True))
 
     def test_o_cartao_que_nao_leu(self):
         with mock.patch.object(S.BANCO, "_montar", side_effect=OSError(5, "Input/output error")):
             self.assertEqual(S.ler_json(S.CONVERSAS_ARQ), {})
-        self.assertEqual((S.ler_conversas()["registro"][0]["texto"], T.ruins(S, "conversas.json"), S.NAO_ABRIU), ("oi", [], set()))
+        self.assertEqual((S.ler_conversas()["registro"][0]["texto"], T.ruins(S, "conversas.json"), S.NAO_ABRIRAM), ("oi", [], set()))
 
 
 class TestBaixar(BaseBanco):

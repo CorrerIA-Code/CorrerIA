@@ -58,6 +58,7 @@ def vigiar_apps():
         VIGIA.parar(tirar)
     except Exception as e:  # noqa: BLE001
         settings.log("Apps parados:", e)
+    return None
 
 
 # A versão da casa contra as duas listas oficiais (alertas_ha.py), lidas uma vez por dia, e só com o aviso ligado ou com o quadro Casa em dia na tela

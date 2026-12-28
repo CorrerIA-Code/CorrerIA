@@ -45,7 +45,7 @@ class TestQuadros146(unittest.TestCase):
         self.assertEqual(quadro.IC_PAGINA["amados"], "consumivel")
         self.assertEqual(quadro.SO_COM["amados"], "inventario.consumiveis")
         self.assertEqual(quadro.EXTRAS["amados"], (("inventario", "amados_e_odiados", {}),))
-        self.assertLessEqual(len(quadro.MODELOS) + len(quadro.PRONTAS), quadro.MAX_LISTAS)
+        self.assertLessEqual(len(quadro.MODELOS_DO_QUADRO) + len(quadro.PRONTAS), quadro.MAX_LISTAS)
 
     def test_atencao_agrega_atrasados_dos_apps(self):
         self.assertEqual(quadro._atencao({}), [])

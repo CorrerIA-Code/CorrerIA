@@ -481,7 +481,6 @@ class TestCelularPeloAparelho(unittest.TestCase):
                  {"id": "d3", "name": "Roteador", "identifiers": [["unifi", "x"]]}]
 
     def test_slug_e_aparelhos(self):
-        A = S.avisos
         self.assertEqual(aviso_celular.slug("Relógio da Ana"), "relogio_da_ana")
         self.assertEqual(aviso_celular.slug(None), "")
         ap = aviso_celular.aparelhos(self.ENTIDADES, self.APARELHOS)
@@ -492,7 +491,6 @@ class TestCelularPeloAparelho(unittest.TestCase):
         self.assertEqual(aviso_celular.aparelhos({"entities": [{"ei": "device_tracker.x"}]}, []), {"device_tracker.x": None})
 
     def test_o_celular_pelo_aparelho_nao_pelo_rastreador(self):
-        A = S.avisos
         servicos = {"mobile_app_celular_da_ana", "mobile_app_relogio_da_ana", "mobile_app_meu_celular"}
         ap = aviso_celular.aparelhos(self.ENTIDADES, self.APARELHOS)
         self.assertEqual(aviso_celular.celulares(["device_tracker.meu_celular", "device_tracker.relogio"], servicos, ap),

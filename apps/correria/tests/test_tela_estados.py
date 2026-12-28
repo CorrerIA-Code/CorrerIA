@@ -1246,10 +1246,10 @@ class DadosQueNaoAbriram(Base):
         for a in os.listdir(S.DATA_DIR):
             if a == "voltou.json" or ".ruim-" in a:
                 T.remover(os.path.join(S.DATA_DIR, a))
-        if S.NAO_ABRIU:
-            for nome in list(S.NAO_ABRIU):
+        if S.NAO_ABRIRAM:
+            for nome in list(S.NAO_ABRIRAM):
                 T.remover(os.path.join(S.DATA_DIR, nome))
-            S.NAO_ABRIU.clear()
+            S.NAO_ABRIRAM.clear()
 
     def estragar(self, caminho):
         estragar(S, os.path.basename(caminho))

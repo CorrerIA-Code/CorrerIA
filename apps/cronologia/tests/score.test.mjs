@@ -81,11 +81,11 @@ describe("periodOf", () => {
   it("a month of another year says the year", () => {
     mock.timers.enable({ apis: ["Date"], now: at(2026, 11, 2).getTime() });
     assert.equal(periodOf(at(2025, 3, 10), { period: "mes", weekStart: 1 }).label, "Março de 2025");
-    assert.equal(periodLabel("2027-01-01", "2027-02-01", "mes"), "Janeiro de 2027");
+    assert.equal(periodLabel("2027-01-01", "2027-02-01"), "Janeiro de 2027");
   });
   it("periodLabel takes strings or dates", () => {
-    assert.equal(periodLabel("2026-11-02", "2026-11-09", "semana"), "2 a 8 de nov");
-    assert.equal(periodLabel(at(2026, 11, 23), at(2026, 12, 7), "quinzena"), "23 nov a 6 dez");
+    assert.equal(periodLabel("2026-11-02", "2026-11-09"), "2 a 8 de nov");
+    assert.equal(periodLabel(at(2026, 11, 23), at(2026, 12, 7)), "23 nov a 6 dez");
   });
   it("ymdOf", () => {
     assert.equal(ymdOf(at(2026, 1, 5)), "2026-01-05");

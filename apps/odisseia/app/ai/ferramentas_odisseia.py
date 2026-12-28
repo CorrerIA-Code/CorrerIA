@@ -770,6 +770,7 @@ def chamar(nome, args, d, pessoas, pessoa=None, det=None, agora=None, novas=None
             return f"Apagado: {t['nome']}.", True
     except R.ErroRegra as e:
         raise ErroFerramenta(str(e)) from None
+    return None
 
 
 def texto_lendo(d, pessoas, ritmo=None, hoje=""):

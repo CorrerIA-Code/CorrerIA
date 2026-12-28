@@ -33,7 +33,7 @@ def versao_automatica(agora=None):
     _versao_auto["t"] = agora
     try:
         z = exportar_zip()
-        return None if store.NAO_ABRIU else copias.guardar(VERSOES_DIR, z, copias.MAX_VERSOES)  # Nunca a de uma casa vazia
+        return None if store.NAO_ABRIRAM else copias.guardar(VERSOES_DIR, z, copias.MAX_VERSOES)  # Nunca a de uma casa vazia
     except OSError as e:
         settings.log(f"Dados: não consegui guardar a versão automática ({e}).")
         return None
@@ -52,13 +52,13 @@ def dados_estado():
 
 def exportar_zip():
     store.conferir_dados()
-    return copias.montar_zip(settings.DATA_DIR, settings.VERSAO, settings.agora_iso(), fora=store.NAO_ABRIU, ler=store._texto_do_dado)
+    return copias.montar_zip(settings.DATA_DIR, settings.VERSAO, settings.agora_iso(), fora=store.NAO_ABRIRAM, ler=store._texto_do_dado)
 
 
 def exportar_ou_erro():
     """O .zip do Exportar e do Criar backup; com um arquivo sem abrir, ErroDados: ele guardaria uma casa vazia."""
     z = exportar_zip()
-    if store.NAO_ABRIU:
+    if store.NAO_ABRIRAM:
         raise copias.ErroDados(store.NAO_ABRIU_TXT)
     return z
 
@@ -122,7 +122,7 @@ def backup_sozinho(agora=None):
         if any(x["em"] > desde for x in copias.listar(BACKUPS_DIR)):
             return None
         store.conferir_dados()
-        if store.NAO_ABRIU or casa_vazia():
+        if store.NAO_ABRIRAM or casa_vazia():
             return None
         if sem_espaco():
             settings.log("Dados: o backup da semana está parado: há menos de 2 GB livres na pasta share.")
@@ -173,7 +173,7 @@ def trocar_dados(zip_bytes, motivo):
         _versao_de_antes(motivo)
         ficam = ("mcp.json",) if ias_ficam() else ()
         store._banco_inteiro()
-        store.NAO_ABRIU.clear()  # o que não abriu dá lugar ao que veio
+        store.NAO_ABRIRAM.clear()  # o que não abriu dá lugar ao que veio
         copias.aplicar(settings.DATA_DIR, arquivos, store.gravar_arquivo, ficam, store._tirar_dado)
     _dados_trocados()
     settings.log(f"Dados: {copias.MOTIVOS[motivo].replace('antes de ', '')} um backup da versão {man.get('versao') or '?'}.")
@@ -187,9 +187,9 @@ def comecar_do_zero():
     with settings.TRAVA:
         _versao_de_antes("zero")
         store._banco_inteiro()
-        for nome in store.NAO_ABRIU:  # As configurações ficam, menos as que não abrem
+        for nome in store.NAO_ABRIRAM:  # As configurações ficam, menos as que não abrem
             store._tirar_dado(os.path.join(settings.DATA_DIR, nome))
-        store.NAO_ABRIU.clear()
+        store.NAO_ABRIRAM.clear()
         copias.zerar(settings.DATA_DIR, store._tirar_dado)
     context.MICROSOFT.esquecer()
     context.GOOGLE.esquecer()  # O login do Google e as escolhas; as planilhas continuam no Drive

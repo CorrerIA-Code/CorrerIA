@@ -118,7 +118,7 @@ describe("charts: counting", () => {
 
   it("by deadline: every open item, a date that is no deadline in Sem prazo (2.175.0, RE-T06: the sum is the open ones, as in the Relatório); null with Controlar prazos off or nothing open in the lists with deadlines", () => {
     const lists = [
-      list("todo.casa", [item("late", { due: ymd(-2) }), item("today", { due: ymd(0) }), item("week", { due: ymd(3) }), item("later", { due: ymd(30) }), item("none"), item("none2"), done("old", { due: ymd(-9) })]),
+      list("todo.casa", [item("late", { due: ymd(-2) }), item("today", { due: ymd(0) }), item("week", { due: ymd(3) }), item("later", { due: ymd(30) }), item("none"), item("none2"), done("old")]),
       list("todo.problemas", [item("unavailable since", { due: ymd(-60) })], { noDue: true }),
     ];
     const s = summarize({ lists, now: NOW });
