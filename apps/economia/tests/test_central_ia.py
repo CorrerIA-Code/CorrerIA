@@ -532,12 +532,12 @@ class PeloCorreria(ComCorreria):
         self.assertEqual(S.uso_resumo()["mes"]["custo_tipos"], {"conversa": {"usd": 0.0084, "tokens": 3000}}, "o pedido sem custo fica fora da lista")
 
     def test_o_custo_por_tipo(self):
-        """O custo e os tokens de cada tipo, por dia (custo_tipos), e a soma no hoje, na semana e no mês, para a lista do Custo pelo CorrerIA; o dia
-        do mês anterior fica fora do mês."""
+        """O custo e os tokens de cada tipo, por dia (custo_tipos), e a soma do mês, para a lista do Custo pelo CorrerIA; o dia do mês anterior fica
+        fora. No hoje e na semana não vai: nenhuma tela mostra (shared/python/uso_dias.py)."""
         S = self.S
         S.hoje_br = lambda: "2026-12-02"
         u = S.uso_resumo()
-        self.assertEqual((u["hoje"]["custo_tipos"], u["semana"]["custo_tipos"], u["mes"]["custo_tipos"]), ({}, {}, {}), "vazio")
+        self.assertEqual((u["mes"]["custo_tipos"], [k for k in ("hoje", "semana") if "custo_tipos" in u[k]]), ({}, []), "vazio")
         S.registra_uso("EconomIA: Conversa por chat", "correria.claude", 0, 0, 0, 1, "ok", {"entrada": 1000, "saida": 200, "custo_usd": 0.004})
         self.assertEqual(S.uso_resumo()["mes"]["custo_tipos"], {"conversa": {"usd": 0.004, "tokens": 1200}}, "um")
         S.registra_uso("EconomIA: Conversa por chat", "correria.claude", 0, 0, 0, 1, "ok", {"entrada": 500, "saida": 100, "custo_usd": 0.002})
@@ -550,8 +550,7 @@ class PeloCorreria(ComCorreria):
         S.hoje_br = lambda: "2026-12-02"
         u = S.uso_resumo()
         self.assertEqual(u["mes"]["custo_tipos"], {"conversa": {"usd": 0.006, "tokens": 1800}, "fotos": {"usd": 0.01, "tokens": 3000}}, "o mês anterior fora")
-        self.assertEqual(u["semana"]["custo_tipos"]["conversa"], {"usd": 0.506, "tokens": 1900}, "na semana, junto")
-        self.assertEqual(u["hoje"]["custo_tipos"], u["mes"]["custo_tipos"])
+        self.assertEqual((u["semana"]["custo_usd"], u["hoje"]["custo_usd"]), (0.516, 0.016), "na semana, junto")
         u2 = S.ler_json(S.USO_FILE)
         u2["dias"]["2026-12-01"] = {"chamadas": 1, "custo_tipos": {"conversa": "x", "fotos": {"usd": None, "tokens": None}}}
         S.gravar_json(S.USO_FILE, u2)

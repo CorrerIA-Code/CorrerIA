@@ -56,7 +56,6 @@ async def main():
         counters = [t.strip() for t in await a.locator(".tgrid-any .tg-any").all_inner_texts()]
         check(counters and all("/" in c for c in counters), f"a counter per day ({counters})")
         await pg.screenshot(path=f"{SP}/shots/crq-semana.png")
-        today = a.locator(".tgrid-any .tg-any").first
         # the counter of today: aria says which day
         today = a.locator(".tgrid-any .tg-any[aria-label*='Hoje']")
         if not await today.count(): today = a.locator(".tgrid-any .tg-any").first

@@ -10,7 +10,6 @@ import unittest.mock as mock
 from tests.base import importar_servidor, pasta_temp, Servidor
 S = importar_servidor()
 from ai import chat  # noqa: E402
-from shared import ligacao  # noqa: E402
 
 HOJE = date(2026, 11, 15)
 
@@ -20,8 +19,8 @@ class TestConexaoComNome(unittest.TestCase):
         data, share = pasta_temp(), pasta_temp()
         os.environ["GERENCIA_URL_INTERNA"] = "http://g:8099"
         self.addCleanup(os.environ.pop, "GERENCIA_URL_INTERNA", None)
-        cron = ligacao.Conexao(data, share, 8099, "9.9.9", print)
-        cor = ligacao.Conexao(data, share, 8099, "9.9.9", print, nome="correria", extra={"nome": "GerencIA", "rota": "/api/integracao/conversa"})
+        with mock.patch.object(S, "DATA_DIR", data), mock.patch.object(S, "SHARE_DIR", share):
+            cron, cor = S._conexao("integracao"), S._conexao("correria", rota="/api/integracao/conversa")
         cron.publicar()
         cor.publicar()
         self.assertEqual(sorted(os.listdir(share)), ["correria.json", "integracao.json"])

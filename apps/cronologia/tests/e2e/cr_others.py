@@ -80,7 +80,7 @@ async def main():
         await wait_for(toast, "the toast says it is Aurora's list")
         card = await a.locator("main").inner_text()
         check("Ligar para o contador" not in card, "it still doesn't show for Davi")
-        lists = await task_lists()
+        await task_lists()
         check("Trabalho" not in await sheet.locator(".pick.list.on").inner_text(), "the next task starts on one's own list again")
         check(not errs, f"no page errors {errs}")
         await b.close()

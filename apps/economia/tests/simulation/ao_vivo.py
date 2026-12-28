@@ -34,6 +34,8 @@ APP = os.path.join(os.path.dirname(TESTS), "app")
 if TESTS not in sys.path:
     sys.path.insert(0, TESTS)
 
+from apoio import SERVER_MODULES  # noqa: E402
+import facade  # noqa: E402
 from simulation import gerador as G  # noqa: E402
 import contextlib
 
@@ -68,7 +70,8 @@ def carregar_servidor(dados):
         os.environ.pop(k, None)
     if APP not in sys.path:
         sys.path.insert(0, APP)
-    import server as S  # noqa: E402
+    import server
+    S = facade.install(server, SERVER_MODULES)
     S.log = LOG.append
     return S
 

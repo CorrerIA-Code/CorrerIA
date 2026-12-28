@@ -15,7 +15,7 @@ from tests.fakes import porta_fechada
 S = importar_servidor()
 from shared import arquivos  # noqa: E402
 
-FONTES = os.path.join(RAIZ, "tests", "e2e", "fixtures", "fontes")
+FONTES = os.path.join(RAIZ, "tests", "e2e", "fixtures", "fonts")
 JPG = b"\xff\xd8\xff\xe0" + b"\2" * 400 + b"\xff\xd9"
 
 

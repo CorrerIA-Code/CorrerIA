@@ -2,6 +2,7 @@
 as rotas do relógio para cá. Na porta de controle, o teste recomeça a casa, pergunta o que os apps receberam e faz um app não responder.
 Uso: python android/tests/correria.py <porta> <porta de controle>"""
 import json
+import importlib.util
 import os
 import sys
 import threading
@@ -10,9 +11,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.dont_write_bytecode = True
-try:
-    import playwright.sync_api  # noqa: F401
-except ImportError:  # os testes de tela, de onde vem a casa, pedem o navegador; aqui nenhuma tela abre
+if not importlib.util.find_spec("playwright"):  # os testes de tela, de onde vem a casa, pedem o navegador; aqui nenhuma tela abre
     sys.modules.update({"playwright": mock.MagicMock(), "playwright.sync_api": mock.MagicMock()})
 from tests.test_relogio import NoRelogio, S  # noqa: E402
 import apps as A  # noqa: E402

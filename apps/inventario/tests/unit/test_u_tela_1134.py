@@ -26,7 +26,7 @@ class Tela1134(unittest.TestCase):
         self.assertIn('data-escopo="#pp"${T.length > 1 ? " data-todas" : ""} hidden></button>`;', self.js)
         self.assertIn('return `<div class="mscreen pesq">${busca}${bar}<div class="more-panel" id="pp"', self.js)
         self.assertIn("const corpo = PESQ_TODAS ? T.map(([k]) => bodies[k]()).join(\"\") : bodies[tab]();", self.js)
-        self.assertIn('else if (base.name === "news") { PESQ_TODAS = !!e.detail.liga; renderView(false); }', self.js)
+        self.assertIn('else if (base.name === "news") { setPESQ_TODAS(!!e.detail.liga); renderView(false); }', self.js)
 
     def test_graficos_fecham_todos_os_cartoes(self):
         """O Bens, os consumíveis e o Patrimônio mês a mês ficam fora das duplas (.chart-pair) e também fecham."""

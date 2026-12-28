@@ -39,13 +39,13 @@ JANELAS = [
     ("openSubstituir", "Substituir", "T.openSubstituir(C.cons)"),
     ("openSubstituir", "Colar mensagem", "T.openSubstituir(C.cons); await dorme(200); await clica('[data-sb-imp=\"texto\"]', 250)"),
     ("openLinhaDur", "Duração", "T.openLinhaDur(C.cons.id)"),
-    ("selEditVenda", "Alterar vários à venda", "T.selEditVenda(C.varios)"),
+    ("janelaLote", "Alterar vários à venda", "T.selEditVenda(C.varios)"),
     ("openVendido", "Vendido", "T.openVendido(C.casa)"),
     ("openPararResto", "Parar o resto", "F('GET', '/ficou$', { itens: [1, 2, 3, 4, 5, 6].map((n) => ({ id: 'x' + n, app: 'CronologIA', tipo: 'evento', nome: 'Manutenção ' + n, diz: 'a cada 6 meses' })), mudos: [] }); "
      "T.S.sold = [{ ...C.casa, id: 'v1', soldAt: '2026-11-01T10:00:00' }]; T.openPararResto('v1'); await ate(() => topo() && topo().querySelector('[data-ficou]'))"),
-    ("selEdit", "Alterar vários itens", "T.SEL = new Set(C.varios.map((x) => x.id)); T.SEL_TELA = 'room'; T.selEdit()"),
-    ("selEditBens", "Alterar bens", "T.selEditBens(C.varios)"),
-    ("selEditCons", "Alterar consumíveis", "T.selEditCons(C.todosCons)"),
+    ("janelaLote", "Alterar vários itens", "T.SEL = new Set(C.varios.map((x) => x.id)); T.SEL_TELA = 'room'; T.selEdit()"),
+    ("janelaLote", "Alterar bens", "T.selEditBens(C.varios)"),
+    ("janelaLote", "Alterar consumíveis", "T.selEditCons(C.todosCons)"),
     ("confResto", "Terminar a conferência", "T.confResto(18)"),
     ("openJuntar", "Juntar itens", "T.SEL = new Set(C.varios.map((x) => x.id)); await T.openJuntar(C.varios, document.createElement('button'))"),
     ("pePesq", "Recursos", "F('GET', 'api/recursos\\\\?item=', { recursos: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ nome: 'Recurso ' + n, detalhe: 'O que ele faz' })), fonte: 'https://exemplo.com.br/manual', site: 'Exemplo' }); T.openRec(C.ele)"),
@@ -74,7 +74,7 @@ JANELAS = [
     ("openEditor", "Editar consumível", "T.openEditor({ item: C.cons })"),
     ("openCatalog", "Catalogar com IA", "await T.openCatalog()"),
     ("openCatalog", "Catalogar com IA, a revisão", "F('POST', '^api/ai/identify$', { items: [1, 2, 3, 4].map((n) => ({ name: 'Objeto Exemplo ' + n, room: 'sala', cat: 'outros', value: 10 * n, qty: '1' })) }); await T.openCatalog({ file: C.casa.photos[0] }); await dorme(120); await clica('[data-ct=\"read\"]', 400)"),
-    ("openCatalog", "Falar", "await T.openCatalog({ voice: true })"),
+    ("openCatalog", "Falar", "await T.openCatalog({ voice: true }); await ate(() => !/Abrindo/.test(topo().querySelector('.voice-state').textContent))"),  # o microfone que não abre redesenha os botões
     ("openRoomNew", "Novo cômodo", "T.openRoomNew()"),
     ("openRoomEdit", "Editar cômodo", "T.openRoomEdit('sala')"),
     ("abrirOrdemGraficos", "Ordem dos cartões do Agora", "await naTela('#/', 'agora-ordem')"),
@@ -212,7 +212,7 @@ def main():
             linhas = f.read().replace("\r\n", "\n").split("\n")
         onde, dona = set(), ""
         for l in linhas:
-            m = re.match(r"  (?:async )?function (\w+)\(", l) or re.match(r"  const (\w+) = (?:async )?\(", l)
+            m = re.match(r"(?:async )?function (\w+)\(", l) or re.match(r"const (\w+) = (?:async )?\(", l)
             dona = m.group(1) if m else dona
             if 'class="dlg-f' in l:
                 onde.add(dona)

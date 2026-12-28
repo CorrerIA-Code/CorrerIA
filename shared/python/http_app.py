@@ -109,7 +109,7 @@ class Pedido(BaseHTTPRequestHandler):
 
     def enviar(self, status, corpo, tipo=JSON, extra=None):
         if isinstance(corpo, (dict, list)):
-            corpo, tipo = json.dumps(corpo, ensure_ascii=False).encode("utf-8", "ignore"), JSON  # ignore: a metade de um emoji cortado
+            corpo, tipo = json.dumps(corpo, ensure_ascii=False, separators=(",", ":")).encode("utf-8", "ignore"), JSON  # ignore: a metade de um emoji cortado
         elif isinstance(corpo, str):
             corpo = corpo.encode("utf-8")
         cab = {"Cache-Control": "no-store", **seguranca.CABECALHOS, **(extra or {})}

@@ -109,7 +109,7 @@ describe("2.169.0: a cor das pessoas e pets (a da CronologIA)", () => {
     const pick = 'class="pick ${cor ? "list" : ""} ${on ? "on" : ""}" style=${cor} role="radio" aria-checked=${on ? "true" : "false"}';
     assert.equal(src.split(pick).length - 1, 3, "os dois De quem é e, no mesmo desenho, a Lista do Relatório (2.182.1)");
     assert.equal(src.split('const cor = n ? this._pessoaCor(n) : "";').length - 1, 2, "Todos fica neutro");
-    assert.equal(src.split('${cor ? html`<span class="dot"></span>` : icon(n ? "user-round" : "users")}').length - 1, 2, "o pontinho no lugar do ícone");
+    assert.equal(src.split('cor ? html`<span class="dot"></span>` : icon(n ? "user-round" : "users")').length - 1, 2, "o pontinho no lugar do ícone");
     assert.ok(src.includes('class="dw ${isOn(p) ? "on" : ""} ${p.phone ? "" : "off"} ${this._pessoaCor(p.name) ? "cor" : ""}" style=${this._pessoaCor(p.name)}'), "Quem recebe");
     assert.ok(src.includes('gruposDeQuem(results, (l, i) => this._deQuem(l, i)).map((g) => (g.id === "quem:" ? g : { ...g, tile: this._pessoaCor(g.name) }))'), "o grupo de cada pessoa; De todos neutro");
     assert.match(css, /\.due-who \.dw\.cor\.on \{\n {4}border-color: var\(--c\);\n {4}background: var\(--cs\);/);

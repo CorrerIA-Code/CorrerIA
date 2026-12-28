@@ -248,7 +248,7 @@ class Simulada(IaCase):
     def test_codigo_da_busca_fora_do_formato_nao_e_rota(self):
         for path in ("api/web-photos/XYZ", "api/web-photos/0123456789abcdef/10", "api/web-photos/0123456789abcdef/x"):
             with self.subTest(path=path):
-                self.erro("GET", path, None, 404, "Arquivo não encontrado.")
+                self.erro("GET", path, None, 404, "Não encontrado.")
         self.erro("DELETE", "api/web-photos/xyz", None, 404, "Endereço não encontrado.")
 
     def test_cancelar_busca_que_nao_existe_responde_ok(self):

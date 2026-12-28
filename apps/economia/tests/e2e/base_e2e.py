@@ -6,6 +6,7 @@ Playwright. Cada teste é um script: python3 tests/e2e/ec_lista.py
 - png_codigo desenha um código de barras EAN-13/EAN-8 num PNG, sem biblioteca de imagem
 """
 import asyncio
+import importlib
 import json
 import os
 import random
@@ -29,7 +30,7 @@ from ha_falso import Erro, HAFalso, estado  # noqa: E402,F401
 # Python da família) liga a medida do V8 em cada página que o teste abre (a API assíncrona do Playwright também).
 # Sem a variável, nada muda.
 if os.environ.get("COBERTURA_TELA"):
-    import cobertura_tela  # noqa: E402,F401 (o ligar() dele lê a variável)
+    importlib.import_module("cobertura_tela")  # o ligar() dele lê a variável
 
 TMP = os.environ.get("E2E_TMP") or tempfile.mkdtemp(prefix="economia-e2e-")
 SHOTS = os.path.join(TMP, "shots")

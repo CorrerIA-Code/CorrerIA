@@ -18,6 +18,7 @@ iguais aos dos outros apps que o tools/montar_pagina.py embute e o da página, o
 Os testes visuais usam portas fixas da família: nunca dois ao mesmo tempo (veja o tests/README.md).
 """
 import argparse
+import importlib
 import json
 import os
 import re
@@ -106,7 +107,7 @@ def main():
         env = dict(os.environ, COBERTURA_TELA=pasta)
         r = subprocess.run(["bash", os.path.join("tests", "e2e", "run.sh"), *a.nomes], cwd=RAIZ, env=env)
         falhou = r.returncode != 0
-    import cobertura_tela  # sem COBERTURA_TELA aqui (só nos testes), o ligar() não faz nada
+    cobertura_tela = importlib.import_module("cobertura_tela")  # o da pasta tests; sem COBERTURA_TELA aqui (só nos testes), o ligar() não faz nada
     sep = _separar(pasta)
     menor = cobertura_tela.imprimir(cobertura_tela.juntar(sep, ALVOS), a.linhas, a.funcoes, a.resumo)
     shutil.rmtree(sep, ignore_errors=True)

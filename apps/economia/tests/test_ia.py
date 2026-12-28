@@ -6,6 +6,7 @@ import importlib
 import io
 import json
 import os
+import sys
 
 from apoio import CEP, Cenario, categoria, existe, tira
 from ha_falso import Erro
@@ -116,7 +117,7 @@ class ChamarIA(Cenario):
     def test_a_aba_configuracao_do_home_assistant_fica_vazia(self):
         """Como nos outros sete apps, tudo se escolhe dentro do app."""
         from pathlib import Path
-        raiz = Path(__file__).resolve().parent.parent / "economia"
+        raiz = Path(__file__).resolve().parent.parent
         linhas = (raiz / "config.yaml").read_text(encoding="utf-8").splitlines()
         self.assertEqual([x for x in linhas if x.startswith(("options:", "schema:")) or "ai_task" in x], [])
         self.assertFalse((raiz / "translations").exists(), "sem opções, não há o que traduzir")
@@ -474,7 +475,8 @@ class Pedidos(Cenario):
 
 class Registro(Cenario):
     def test_linha_do_registro(self):
-        S = importlib.reload(self.S)  # o log de verdade (o servidor dos testes troca por uma lista)
+        S = self.S
+        importlib.reload(sys.modules["settings"])  # o log de verdade (o servidor dos testes troca por uma lista)
         saida = io.StringIO()
         with contextlib.redirect_stdout(saida):
             S.log("busca concluída")

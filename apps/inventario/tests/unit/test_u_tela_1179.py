@@ -27,8 +27,9 @@ class Tela1179(unittest.TestCase):
         for cabeca in ("function openRoomNew", "function openCatName", "function openOdiar", "function openPcNovo"):
             f = corpo(self.js, cabeca, 8000)
             self.assertIn(botao, f, cabeca)
-            self.assertIn('if (e.target.closest("[data-outro]")) go(true);', f, cabeca)
+            self.assertRegex(f, re.escape('if (e.target.closest("[data-outro]")) go(true);') + r"|ligaForm\(entry, form, go\);", cabeca)
             self.assertIn('toast("Adicionado. Pode adicionar o próximo.");', f, cabeca)
+        self.assertIn('if (e.target.closest("[data-outro]")) go(true);', corpo(self.js, "function ligaForm"))
         # a categoria: só na nova; o pé com os dois botões do mesmo tamanho (a regra de todo pé de janela)
         self.assertIn('${id ? "" : `<button type="button" class="btn outro" data-outro>', corpo(self.js, "function openCatName"))
         self.assertIn("  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px;", self.css[self.css.index("\n.dlg-f {"):][:200])

@@ -91,8 +91,9 @@ with sync_playwright() as p:
         check(names == shelf and len(names) >= 2, f"{tag}: os blocos em uso, na ordem ({names})")
         # O Procurar à vista também com um bloco só (o Blocos de uma pessoa só mostra um), e ele acha pelo que está escrito nas folhas
         check(a.locator(".side-busca input").is_visible(), f"{tag}: o Procurar na lateral")
-        src = (Path(__file__).resolve().parent.parent / "frontend" / "src" / "core" / "memoria-app.js").read_text(encoding="utf-8")
-        side = src[src.index("  _renderSide(view) {"):src.index("  _olharHaPath() {")]
+        src = (Path(__file__).resolve().parent.parent / "frontend" / "src" / "components" / "shell.js").read_text(encoding="utf-8")
+        side = src[src.index("  _renderSide(view) {"):]
+        side = side[:side.index("\n  }\n")]
         check("blocks.length > 1" not in side and '<label class="side-busca">' in side, f"{tag}: o Procurar sem depender de dois blocos")
         check(a.locator(".side-foot").inner_text().startswith("MemorIA "), f"{tag}: a versão embaixo")
         # O Adicionar no alto, à direita, como no ResolvIA

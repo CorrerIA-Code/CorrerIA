@@ -24,7 +24,7 @@ const PIPES = {
 
 /** Languages each engine names (GET /api/stt/<engine>); POST answers with `answer`. */
 let langs = {};
-let answer = () => [200, { result: "success", text: " Comprar pilhas e pão " }];
+let answer = (_engine) => [200, { result: "success", text: " Comprar pilhas e pão " }];
 let rest;
 before(async () => {
   rest = await httpServer((req, res) => {

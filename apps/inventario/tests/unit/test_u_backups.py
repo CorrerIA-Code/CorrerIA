@@ -24,6 +24,7 @@ DATA_ISO = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}")
 
 class Resposta:
     """Um pedido de mentira para chamar as funções das rotas direto; guarda o que seria enviado ao navegador."""
+    enviar = S.Handler.enviar
     send_bytes = S.Handler.send_bytes
     send_json = S.Handler.send_json
 

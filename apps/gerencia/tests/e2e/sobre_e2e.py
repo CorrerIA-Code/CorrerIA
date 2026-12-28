@@ -7,6 +7,12 @@ from _confere import igual, sim
 SP = sys.argv[1]; erros = []
 B = 'http://localhost:8099/'
 GH = 'https://github.com/CorrerIA-Code'
+
+
+def page_of(app):
+    """A página de cada módulo, no repositório que tem todos."""
+    return f'{GH}/CorrerIA' + ('' if app == 'correria' else f'/tree/main/apps/{app}')
+
 APPS = [('CronologIA', 'cronologia'), ('ResolvIA', 'resolvia'), ('GerencIA', 'gerencia'), ('InventarIA', 'inventario'),
         ('EconomIA', 'economia'), ('MemorIA', 'memoria'), ('OdisseIA', 'odisseia'), ('CorrerIA', 'correria')]
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -38,14 +44,14 @@ with sync_playwright() as p:
         por = junta(pg.inner_text('#por-que'))
         sim(por.startswith('Por que CorrerIA?') and 'programador sem tempo' in por and 'reclamo dos botões tortos.' in por, f'{nome}: Por que CorrerIA?', por[:80])
         linhas = pg.locator('#os-apps .sb-app')
-        igual([linhas.nth(k).get_attribute('href') for k in range(linhas.count())], [f'{GH}/{r}' for _, r in APPS], f'{nome}: os oito apps, cada um no seu GitHub')
+        igual([linhas.nth(k).get_attribute('href') for k in range(linhas.count())], [page_of(r) for _, r in APPS], f'{nome}: os oito apps, cada um no seu GitHub')
         nomes = [junta(t) for t in linhas.locator('b').all_inner_texts()]
         igual([n.split(' Este app')[0] for n in nomes], [n for n, _ in APPS], f'{nome}: os nomes')
         txt = linhas.locator('.mb > span').all_inner_texts()
         # a frase do CorrerIA, igual nos 8 («Pergunte e peça a qualquer módulo, aqui ou no WhatsApp.»), tem 59 letras
         sim(len(txt) == 8 and all(0 < len(t) <= 60 for t in txt), f'{nome}: uma linha curta cada', txt)
         aqui = pg.locator('#os-apps .sb-app.aqui')
-        igual((aqui.count(), aqui.get_attribute('href'), junta(aqui.locator('.sb-aqui').inner_text())), (1, f'{GH}/gerencia', f'Este app · v{VERSAO}'),
+        igual((aqui.count(), aqui.get_attribute('href'), junta(aqui.locator('.sb-aqui').inner_text())), (1, page_of('gerencia'), f'Este app · v{VERSAO}'),
               f'{nome}: este app marcado, com a v{VERSAO}')
         alvos = pg.locator('.sb-pagina a').evaluate_all("xs => xs.map(x => x.target + ' ' + x.rel)")
         igual(alvos, ['_blank noopener'] * 9, f'{nome}: os 9 links abrem fora (os 8 apps e o Meu GitHub)')
@@ -71,7 +77,7 @@ with sync_playwright() as p:
             with ctx.expect_page() as nova:
                 linhas.nth(1).click()
             np = nova.value; np.wait_for_load_state()
-            igual(np.url, f'{GH}/resolvia', f'{nome}: um toque abre o GitHub do app noutra aba')
+            igual(np.url, page_of('resolvia'), f'{nome}: um toque abre o GitHub do app noutra aba')
             np.close()
             igual(pg.locator('.sobre-topo').count(), 1, f'{nome}: o app fica em Sobre')
             pg.go_back(); pg.wait_for_timeout(500)

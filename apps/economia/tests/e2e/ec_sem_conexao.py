@@ -10,7 +10,7 @@ from playwright.async_api import async_playwright
 from api_falsa import abrir_addon
 from base_e2e import abre_acoes, abrir_fontes, abrir_mais, check, fecha_janela, novo_item, png_codigo, resumo
 
-FRASES = {"cai": ("Sem conexão com o Home Assistant.", "Tente de novo."), "page": ("O EconomIA não respondeu.", "Espere um pouco e tente de novo."),
+FRASES = {"cai": ("Sem conexão com o Home Assistant.", "Tente de novo."), "pagina": ("O EconomIA não respondeu.", "Espere um pouco e tente de novo."),
           "sessao": ("A sessão do Home Assistant expirou. Recarregue a página.", "")}
 RECUSA = "O Home Assistant de teste recusou."
 FOTO = {"name": "foto.png", "mimeType": "image/png", "buffer": png_codigo("7891000100103", modulo=2, fundo=(300, 220))}

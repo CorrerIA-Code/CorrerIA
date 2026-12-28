@@ -10,7 +10,7 @@ import re
 import unittest
 from pathlib import Path
 
-WWW = Path(__file__).resolve().parent.parent / "odisseia" / "app" / "www"
+WWW = Path(__file__).resolve().parent.parent / "app" / "www"
 ler = lambda nome: (WWW / nome).read_text(encoding="utf-8").replace("\r\n", "\n")
 
 PODE = {"cursor", "text-decoration", "text-decoration-line", "text-underline-offset", "opacity"}

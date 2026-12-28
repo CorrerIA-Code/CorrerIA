@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""O que precisa mudar junto. Compara o ramo com o que já está publicado e reprova a mudança que esqueceu a versão, o teste, o manual ou a imagem.
+
+    python3 tools/together.py [de onde compara]        sem dizer, o main do GitHub
+
+- código de um app (ou de shared/, em cada app que usa o arquivo): a versão do config.yaml sobe
+- código de um app ou de shared/: algum teste dele muda junto
+- tela de um app: o assunto do manual (docs/topics) e a imagem dela (apps/<app>/docs) mudam junto
+
+Quando não é o caso, o texto de um dos commits diz por quê, numa linha: «Sem teste: …», «Sem manual: …», «Sem imagem: …» ou «Sem versão: …».
+O motivo fica à vista de quem revisa; sem motivo escrito, não passa."""
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REASON = re.compile(r"^Sem (teste|manual|imagem|versão): *(\S.{9,})$", re.M)
+CODE = re.compile(r"^apps/([a-z]+)/(?:app|web|rootfs|frontend/src)/.+\.(?:py|js|mjs|css|html)$")
+SCREEN = re.compile(r"^apps/([a-z]+)/(?:web|frontend/src)/(?:screens|components)/.+\.js$")
+SHARED = re.compile(r"^shared/(?!tests/|testing/).+\.(?:py|js|mjs|css)$")
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, encoding="utf-8", check=False).stdout
+
+
+def users(manifest, path):
+    """Os apps que recebem uma cópia deste arquivo de shared/."""
+    where = path.removeprefix("shared/")
+    return next((apps for kind, names in manifest["files"].items() for name, apps in names.items() if f"{kind}/{name}" == where), [])
+
+
+def version(text):
+    found = re.search(r'^version:\s*"?([^"\s]+)', text, re.M)
+    return found[1] if found else ""
+
+
+def missing(files, reasons, bumped, manifest):
+    """files: os que mudaram; reasons: {o que falta: o motivo}; bumped: os apps com a versão nova. Devolve as frases do que falta."""
+    code = {m[1] for f in files if (m := CODE.match(f))}
+    screens = {m[1] for f in files if (m := SCREEN.match(f))}
+    shared = [f for f in files if SHARED.match(f)]
+    reach = code | {app for f in shared for app in users(manifest, f)}
+    common = any(f.startswith("docs/topics/common/") for f in files)
+    bad = []
+    if "versão" not in reasons:
+        bad += [f"{app}: o código mudou e a versão do config.yaml não subiu" for app in sorted(reach - bumped)]
+    if "teste" not in reasons:
+        bad += [f"{app}: o código mudou sem nenhum teste junto" for app in sorted(code) if not any(f.startswith(f"apps/{app}/tests/") for f in files)]
+        if shared and not any("/tests/" in f or f.startswith("shared/testing/") for f in files):
+            bad.append("shared/: o código mudou sem nenhum teste junto")
+    if "manual" not in reasons and not common:
+        bad += [f"{app}: a tela mudou e o manual não (docs/topics/{app})" for app in sorted(screens) if not any(f.startswith(f"docs/topics/{app}/") for f in files)]
+    if "imagem" not in reasons:
+        bad += [f"{app}: a tela mudou e nenhuma imagem do manual foi refeita (tools/manual_shots.py)" for app in sorted(screens)
+                if not any(re.match(rf"apps/{app}/docs/[^/]+\.(webp|png)$", f) for f in files)]
+    return bad
+
+
+def main(args):
+    base = args[0] if args else (git("for-each-ref", "--format=%(refname)", "refs/remotes/*/main").split() or [""])[0]
+    start = git("merge-base", base, "HEAD").strip() if base else ""
+    if not start:  # uma cópia sem o main: no GitHub, a trava não pode passar sem ter comparado
+        print("não achei o main para comparar (no GitHub, o checkout pede fetch-depth: 0)" if os.environ.get("GITHUB_ACTIONS") else "")
+        return 1 if os.environ.get("GITHUB_ACTIONS") else 0
+    files = git("diff", "--name-only", start, "HEAD").split("\n")
+    reasons = {m[1]: m[2] for m in REASON.finditer(git("log", "--format=%B", f"{start}..HEAD"))}
+    apps = [p.parent.name for p in ROOT.glob("apps/*/config.yaml")]
+    bumped = {a for a in apps if version(git("show", f"HEAD:apps/{a}/config.yaml")) != version(git("show", f"{start}:apps/{a}/config.yaml"))}
+    bad = missing(files, reasons, bumped, json.loads((ROOT / "shared" / "manifest.json").read_text(encoding="utf-8")))
+    print("\n".join(bad))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

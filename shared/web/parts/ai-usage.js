@@ -25,8 +25,8 @@ export function quadrosUso(u) {
   const um = (nome, t) => quadroUso(nome, usoNum(t.chamadas), t.cota ? { alerta: usoRecusados(t.cota) } : t.erros ? { alerta: `${usoNum(t.erros)} com erro` } : `≈ ${USO_APP.mil(t.tokens)} tokens`);
   return um('Hoje', u.hoje) + um('7 dias', u.semana) + um('Este mês', u.mes);
 }
-// o dia escolhido nas barras: o de hoje, se não há outro
-export const usoHoje = u => u.dias[u.dias.length - 1].dia;
+// o dia escolhido nas barras: o de hoje, se não há outro (sem nenhum dia, nenhum)
+export const usoHoje = u => (u.dias[u.dias.length - 1] || {}).dia;
 export const usoEscolhido = (u, dia) => (u.dias.some(x => x.dia === dia) ? dia : usoHoje(u));
 export function barrasUso(u, dia) {
   const hoje = usoHoje(u), max = Math.max(1, ...u.dias.map(x => x.chamadas || 0));
@@ -44,7 +44,7 @@ export const usoSegundos = s => `${String(s).replace('.', ',')} s`;
 export function corpoUso(u, { dia, aberto, custo = '', notas = '', ultimos, capHoje }) {
   const A = USO_APP, abrir = aberto ?? matchMedia('(min-width: 1000px)').matches;
   // só do outro dia escolhido: os números de hoje já estão no quadrinho
-  const cap = dia === usoHoje(u) && !capHoje ? '' : `<p class="uso-cap" aria-live="polite">${diaUso(u, dia)}</p>`;
+  const cap = !dia || (dia === usoHoje(u) && !capHoje) ? '' : `<p class="uso-cap" aria-live="polite">${diaUso(u, dia)}</p>`;
   return `<div class="uso-cols"><div class="uso-hist"><div class="${A.grade}">${quadrosUso(u)}</div>
     <div class="uso-chart" role="group" aria-label="Pedidos à IA nos últimos 7 dias">${barrasUso(u, dia)}</div>
     ${legendaUso(u)}

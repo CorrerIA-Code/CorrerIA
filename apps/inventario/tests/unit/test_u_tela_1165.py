@@ -56,7 +56,7 @@ class Tela1165(unittest.TestCase):
 
     def test_substituir_retrair_tudo_e_divisoria_fixa(self):
         self.assertIn(":scope > .imp-tiles", self.js)
-        self.assertIn("function linhasFixas(root)", self.js)
+        self.assertIn('const linhasFixas = (root) => linhasEntre(root, { forma: ".dlg-b .form", campo: ".field"', self.js)
         self.assertIn(".dlg-b .form > .fixo-fim", self.css)
 
 class RelatorioConsumiveis(unittest.TestCase):

@@ -558,7 +558,10 @@ class TestContas1192(unittest.TestCase):
                         {"id": "luz", "tipo": "despesa", "descricao": "Luz", "valor": 90, "data": "2026-12-28", "pago": False}])
         calc.faturas_antigas(d)
         a, b, luz = d["lancamentos"]
-        passo = lambda: (calc.carimbar_pagos(d, antes, self.HOJE), [(l.get("fatura"), l.get("pago_em")) for l in d["lancamentos"]])[1]  # noqa: E731
+
+        def passo():
+            calc.carimbar_pagos(d, antes, self.HOJE)
+            return [(l.get("fatura"), l.get("pago_em")) for l in d["lancamentos"]]
         antes = calc.pagos_de(d)
         self.assertEqual(passo(), [("2026-12-05", None), (None, None), (None, None)], "nada mudou")
         b["pago"] = luz["pago"] = True

@@ -56,6 +56,7 @@ As skills moram em `.claude/skills/<nome>/SKILL.md`. O Claude abre sozinho; numa
 | Rota, arquivo de fora, endereço da internet, chave, senha, login, contêiner | `security` |
 | O que depende do Home Assistant, `site/`, `android/`, a demonstração | `self-hosted` |
 | Teste novo, teste que falha, cobertura | `testing` |
+| O manual, o README, as imagens, e toda mudança que a pessoa vê | `docs` |
 | Terminar e publicar | `release` |
 | Um app novo | `docs/new-module.md` |
 
@@ -74,7 +75,8 @@ mexer: `ui.md`, `ai.md`, `server.md`, `code.md`, `testing.md` ou `release.md`.
 6. **Com e sem o Home Assistant**: toda novidade é pensada para os dois, e nada diz que o app é «para o Home
    Assistant».
 7. **O que a tela faz, uma ferramenta da IA faz**, com a mesma função e a mesma regra.
-8. **Toda mudança e todo erro corrigido têm teste.** Num trabalho grande, de vários passos, os testes rodam uma vez, no fim.
+8. **Toda mudança e todo erro corrigido têm teste, e a tela que muda leva o manual e a imagem junto**: o GitHub recusa o que esqueceu (`docs`). Num trabalho
+   grande, os testes rodam uma vez, no fim.
 9. **O servidor decide quem pode**; a tela só mostra.
 10. **Nenhum dado de verdade no repositório**: nome, endereço, e-mail, telefone, valor, número de série, chave ou captura de tela. Exemplos,
     testes e capturas usam as pessoas inventadas (Ana, Beto).

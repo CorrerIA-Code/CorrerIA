@@ -152,7 +152,7 @@ class Rota(unittest.TestCase):
 
     def test_o_aviso_no_celular(self):
         self.casa()
-        with mock.patch.object(S.AVISOS, "simulado", True), mock.patch.object(S.AVISOS, "enviados", []), mock.patch.dict("os.environ", {"ODISSEIA_HOST": "a1b2c3d4-odisseia"}):
+        with mock.patch.object(S.AVISOS, "simulado", S.avisos.EXEMPLO), mock.patch.object(S.AVISOS, "enviados", []), mock.patch.dict("os.environ", {"ODISSEIA_HOST": "a1b2c3d4-odisseia"}):
             self.assertEqual(S.juntos_chamar(BETO, [ANA]), 1)
             (alvo, titulo, texto, dados), = S.AVISOS.enviados
             self.assertEqual((alvo, titulo, texto), ("mobile_app_celular_da_ana", "OdisseIA · Escolher juntos", "Beto chamou você para escolher o que ver."))

@@ -49,7 +49,7 @@ class TestArquivos(unittest.TestCase):
     def test_ler_no_instante_da_troca_espera(self):
         A.gravar(self.arq, '{"a": 1}')
         negado = PermissionError(13, "Acesso negado")
-        with mock.patch("builtins.open", side_effect=[negado, negado, open(self.arq, encoding="utf-8")]), mock.patch.object(A.time, "sleep") as dormir:
+        with open(self.arq, encoding="utf-8") as bom, mock.patch("builtins.open", side_effect=[negado, negado, bom]), mock.patch.object(A.time, "sleep") as dormir:
             self.assertEqual(A.ler_json(self.arq), {"a": 1})
         self.assertEqual(dormir.call_count, 2)
         with mock.patch("builtins.open", side_effect=negado), mock.patch.object(A.time, "sleep"), self.assertRaises(PermissionError):

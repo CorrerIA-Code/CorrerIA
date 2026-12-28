@@ -183,28 +183,8 @@ def report(files):
     return 100 * hit / max(1, total)
 
 
-def main():
-    if sys.argv[1:2] == ["--child"]:
-        return child(sys.argv[2], sys.argv[3:])
-    ap = argparse.ArgumentParser()
-    ap.add_argument("app")
-    ap.add_argument("--part", default="1/1")
-    ap.add_argument("--suite", type=int, default=-1)
-    ap.add_argument("--min", type=float, default=0)
-    ap.add_argument("--xml", default="")
-    ap.add_argument("--lcov", default="")
-    ap.add_argument("--join", default="")
-    a = ap.parse_args()
-    xml, base = a.xml and os.path.abspath(a.xml), os.path.join(ROOT, "apps", a.app)
-    if a.join:
-        got = report(from_xml(a.join))
-        print(f"o mínimo é {a.min}%")
-        return 0 if got >= a.min else 1
-    if a.lcov:
-        write_xml(xml, from_lcov(a.lcov, base))
-        return 0
-    if a.suite < 0 and len(SUITES[a.app]) > 1:  # as pastas têm módulos com o mesmo nome: cada uma num processo
-        return max(subprocess.run([sys.executable, __file__, *sys.argv[1:], "--suite", str(i)], check=False).returncode for i in range(len(SUITES[a.app])))
+def measure(a, base, xml):
+    """Roda os testes de uma parte com o medidor ligado e sai do programa com o resultado."""
     part, parts = map(int, re.fullmatch(r"(\d+)/(\d+)", a.part).groups())
     meter = Meter(os.path.join(base, "app"))
     os.environ["COVERAGE_CHILD"] = tempfile.mkdtemp(prefix="coverage-")
@@ -226,6 +206,33 @@ def main():
         print(f"pulado: {test} ({why})")
     sys.stdout.flush()
     os._exit(0 if result.wasSuccessful() and not result.skipped and got >= a.min else 1)  # um servidor de teste esquecido não segura o fim
+
+
+def main():
+    if sys.argv[1:2] == ["--child"]:
+        child(sys.argv[2], sys.argv[3:])
+        return 0
+    ap = argparse.ArgumentParser()
+    ap.add_argument("app")
+    ap.add_argument("--part", default="1/1")
+    ap.add_argument("--suite", type=int, default=-1)
+    ap.add_argument("--min", type=float, default=0)
+    ap.add_argument("--xml", default="")
+    ap.add_argument("--lcov", default="")
+    ap.add_argument("--join", default="")
+    a = ap.parse_args()
+    xml, base = a.xml and os.path.abspath(a.xml), os.path.join(ROOT, "apps", a.app)
+    if a.join:
+        got = report(from_xml(a.join))
+        print(f"o mínimo é {a.min}%")
+        return 0 if got >= a.min else 1
+    if a.lcov:
+        write_xml(xml, from_lcov(a.lcov, base))
+        return 0
+    if a.suite < 0 and len(SUITES[a.app]) > 1:  # as pastas têm módulos com o mesmo nome: cada uma num processo
+        return max(subprocess.run([sys.executable, __file__, *sys.argv[1:], "--suite", str(i)], check=False).returncode for i in range(len(SUITES[a.app])))
+    measure(a, base, xml)
+    return 0
 
 
 if __name__ == "__main__":

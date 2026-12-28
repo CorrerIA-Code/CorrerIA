@@ -48,7 +48,7 @@ for t in "${names[@]}"; do
   # visuais começam como uma casa que já usava, com o arquivo vazio (o casa_que_ja_usava dos testes do servidor)
   printf "{}" > "$D/data/gerencia.json"
   if [ $inv = 1 ]; then
-    (cd "$E2E_INVENTARIA/inventario/app" && INV_DEV=1 INV_DATA="$D/inv" INV_SEED=../seed INV_WEB=web INV_SHARE="$D/share/inventario" INV_MEDIA="$D/media" \
+    (cd "$E2E_INVENTARIA/app" && INV_DEV=1 INV_DATA="$D/inv" INV_SEED=../seed INV_WEB=web INV_SHARE="$D/share/inventario" INV_MEDIA="$D/media" \
       INV_PORT=8098 INV_URL_INTERNA=http://127.0.0.1:8098 exec python3 server.py > "$D/inv.log" 2>&1) &
     PIDS+=($!)
     esperar http://127.0.0.1:8098/ || echo "   (o InventarIA demorou para subir)"

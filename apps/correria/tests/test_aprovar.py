@@ -19,6 +19,7 @@ from tests.test_quadro import HAWSFalso
 from services import aprovar as P
 from integrations import casa as C
 from shared import ws_ha as H
+from shared.depois import depois
 from ai import mcp as M
 
 S = TS.S
@@ -583,7 +584,7 @@ class PelaPorta(TS.Base):
             p.start()
             self.addCleanup(p.stop)
         diz_quem_administra(self, S)
-        S.APROVACOES.__init__(**{**{k: getattr(S.APROVACOES, k) for k in ("ligado", "quem_aprova", "mandar", "fazer", "vale", "anotar", "ouvir", "url")}, "log": lambda *a: S.log(*a), "espera": 0})
+        S.APROVACOES.__init__(**{**{k: getattr(S.APROVACOES, k) for k in ("ligado", "quem_aprova", "mandar", "fazer", "vale", "anotar", "ouvir", "url")}, "log": depois(S, "log"), "espera": 0})
         self.addCleanup(self.acabar)
         S.salvar_config({"mcp": True, "aprovar": True})
         self.tok = self.conectar()

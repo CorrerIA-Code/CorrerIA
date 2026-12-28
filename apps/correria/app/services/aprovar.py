@@ -106,7 +106,8 @@ class Aprovacoes:
             if p and p.estado == "acabou":  # a resposta veio sem ninguém esperando por ela
                 del self.pedidos[con]
                 if igual and agora < p.vence:
-                    return (*p.disse, False)
+                    disse, erro = p.disse
+                    return disse, erro, False
                 p = None
             if p and not igual:
                 return f"Não fiz: «{p.texto}» está esperando a resposta no celular, até {p.ate}. Um pedido de cada vez.", True, True
@@ -189,7 +190,8 @@ class Aprovacoes:
             if p.estado == "acabou":
                 if self.pedidos.get(chave) is p:
                     del self.pedidos[chave]
-                return (*p.disse, False)
+                disse, erro = p.disse
+                return disse, erro, False
             como = (f"Esperando o Sim de {p.nomes or 'quem aprova'} no celular, até {p.ate}. Nada foi feito." if p.estado == "esperando" else
                     "Alguém disse Sim no celular, e o pedido está sendo feito.")
         return como + " Para saber a resposta, chame esta ferramenta de novo com o mesmo pedido.", False, False

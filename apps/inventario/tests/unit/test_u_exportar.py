@@ -39,6 +39,7 @@ def zip_bytes_do_app() -> bytes:
 
 class Resposta:
     """Um pedido de mentira para chamar as funções das rotas direto; guarda o que seria enviado ao navegador."""
+    enviar = S.Handler.enviar
     send_bytes = S.Handler.send_bytes
     send_json = S.Handler.send_json
     send_disco = S.Handler.send_disco

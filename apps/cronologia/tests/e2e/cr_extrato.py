@@ -40,7 +40,13 @@ Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enable
 procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", CRONOLOGIA_DEV_USER_ID="u-davi", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-def start(): return subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=open(f"{data}/app.log", "a"), stderr=subprocess.STDOUT)
+
+
+def start():
+    with open(f"{data}/app.log", "a") as saida:  # o servidor fica com a dele
+        return subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+
+
 procs.append(start())
 time.sleep(1.2)
 def stored(): return guardado(data)

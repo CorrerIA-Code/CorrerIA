@@ -31,7 +31,7 @@ class ConexaoWS:
                 self.s = contexto.wrap_socket(self.s, server_hostname=u.hostname)
             chave = base64.b64encode(os.urandom(16)).decode()
             caminho = (u.path or "/") + (f"?{u.query}" if u.query else "")
-            self.s.sendall((f"GET {caminho} HTTP/1.1\r\nHost: {u.hostname}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+            self.s.sendall((f"GET {caminho} HTTP/1.1\r\nHost: {u.netloc.rpartition('@')[2]}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
                             f"Sec-WebSocket-Key: {chave}\r\nSec-WebSocket-Version: 13\r\n\r\n").encode())
             resp = b""
             while b"\r\n\r\n" not in resp:
@@ -43,9 +43,11 @@ class ConexaoWS:
             if b" 101" not in cab.split(b"\r\n", 1)[0]:
                 raise ErroWS("O Home Assistant não aceitou a conexão.")
             self.buf.extend(resto)
-            self.ler()  # auth_required
-            self.enviar({"type": "auth", "access_token": token})
-            if self.ler().get("type") != "auth_ok":
+            m = self.ler()
+            if m.get("type") == "auth_required":
+                self.enviar({"type": "auth", "access_token": token})
+                m = self.ler()
+            if m.get("type") != "auth_ok":
                 raise ErroWS("O Home Assistant recusou o acesso do app.")
         except BaseException:
             self.fechar()

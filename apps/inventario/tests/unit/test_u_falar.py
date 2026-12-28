@@ -68,7 +68,8 @@ class RoteiroWS:
                         break
                 conn.sendall(self.ACEITA)
                 self.roteiro(self, conn, f)
-                self.cliente_fechou = f.read(1) == b""
+                fim = f.read(2)  # o fechamento do protocolo (o quadro 8) e, depois dele, mais nada
+                self.cliente_fechou = fim[:1] == b"\x88" and len(f.read((fim[1] & 0x7F) + 4)) == 4 and f.read(1) == b""
             except Exception as e:  # noqa: BLE001  o teste confere
                 self.erro = e
 
@@ -204,7 +205,7 @@ class WebSocketComOHomeAssistant(Base):
         ha = self.fake_ha()
         ha.token = "outra-chave"
         e = self.assertApiError(502, S.ha_ws, LISTA)
-        self.assertIn("não aceitou a conexão do app", e.msg)
+        self.assertEqual(e.msg, "O Home Assistant recusou o acesso do app.")
         self.assertFalse(e.recusou)
         self.assertFalse([r for r in ha.calls("WS") if r["path"] == "command"], "não manda o comando sem entrar")
 
@@ -227,7 +228,7 @@ class WebSocketComOHomeAssistant(Base):
     def test_endereco_que_nao_e_websocket(self):
         ha = self.fake_ha()
         with mock.patch.object(S, "HA_WS", ha.api.replace("http://", "ws://") + "/states"):
-            self.assertApiError(502, S.ha_ws, LISTA, msg_part="recusou a conexão de WebSocket")
+            self.assertApiError(502, S.ha_ws, LISTA, msg_part="não aceitou a conexão")
 
     def test_sem_servidor_da_erro_de_conexao(self):
         with mock.patch.object(S, "HA_WS", f"ws://127.0.0.1:{helpers.free_port()}/api/websocket"), mock.patch.object(S, "SUPERVISOR_TOKEN", "x"):

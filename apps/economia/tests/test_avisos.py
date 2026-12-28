@@ -79,8 +79,8 @@ class Textos(Base):
 
     def test_as_pessoas_e_os_celulares(self):
         A = self.A
-        self.assertEqual(A.slug("Relógio da Ana"), "relogio_da_ana")
-        self.assertIsNone(A.aparelhos(None, []))
+        self.assertEqual(A.aviso_celular.slug("Relógio da Ana"), "relogio_da_ana")
+        self.assertIsNone(A.aviso_celular.aparelhos(None, []))
         p = self.S.AVISOS.pessoas()
         self.assertEqual([(x["id"], x["nome"], x["celulares"]) for x in p], [("person.ana", "Ana", ["mobile_app_celular_da_ana"]), ("person.beto", "Beto", [])],
                          "o celular pelo aparelho do app, não pelo nome do rastreador; o roteador não é celular")
@@ -88,7 +88,7 @@ class Textos(Base):
         sem = A.Avisos(ha_falso([]), ws_fora, self.log.append)
         self.assertEqual(sem.pessoas()[0]["celulares"], [], "sem os registros, pelo id do rastreador (mobile_app_meu_celular não existe)")
         self.assertTrue(any("sem os registros" in str(m) for m in self.log))
-        self.assertEqual(A.celulares(["device_tracker.celular_do_davi"], {"mobile_app_celular_do_davi"}), ["mobile_app_celular_do_davi"])
+        self.assertEqual(A.aviso_celular.celulares(["device_tracker.celular_da_ana"], {"mobile_app_celular_da_ana"}), ["mobile_app_celular_da_ana"])
 
     def test_enviar(self):
         n = self.S.AVISOS.enviar(["mobile_app_celular_da_ana"], self.A.texto_lojas(["Mercado Exemplo"]), "t1", caminho="/mais/lojas")

@@ -26,7 +26,7 @@ class TestValoresVazios(Tela):
             ("[T.fmtPreco(10, 'JPY').trim(), T.fmtPreco(10.5, 'USD')]", ["10", "US$ 10,50"]),
             ("[T.dominioUrl(), T.dominioUrl('https://www.exemplo.com/planos?x=1')]", ["", "exemplo.com"]),
             ("[T.milTokens(), T.milTokens(12), T.milTokens(1234), T.milTokens(2500000)]", ["0", "12", "1 mil", "2,5 mi"]),
-            ("[T.corG('#123456'), T.l2mes({ data: '2026-11-05' })]", ["#123456", "de novembro"]),
+            ("T.corG('#123456')", "#123456"),
             ("[null, true, 7.456, '7:30', '8h', '7:75', 'oito', 0, 800].map(T.horasDe)", [None, None, 7.46, 7.5, 8, None, None, None, None]),
         )
 
@@ -89,8 +89,8 @@ class TestValoresVazios(Tela):
             with self.subTest(cota=c):
                 self.assertEqual(self.js(cota, c), espera)
         self.confere(
-            ("T.custoUso({})", ""),
-            ("(h => [h.includes('menos de 1 centavo'), h.includes('uso-custo'), h.includes('uso-agrupar')])(T.custoUso({ today: { custo_usd: .005 }, month: { custo_usd: 2 } }))", [True, False, False]),
+            ("T.custoDoMes({})", ""),
+            ("(h => [h.includes('menos de 1 centavo'), h.includes('uso-custo'), h.includes('uso-agrupar')])(T.custoDoMes({ today: { custo_usd: .005 }, month: { custo_usd: 2 } }))", [True, False, False]),
             ("[T.cardUsoIAG(null), T.cardUsoIAG({ month: { custo_usd: 2 } })]", ["", ""]),
         )
         tipos = [["caixa", {"usd": 2, "ias": {"claude": {}, "outra": {"usd": .5}}}], ["novo-tipo", {"tokens": 10}], ["vazio", {}]]
@@ -239,7 +239,7 @@ class TestValoresVazios(Tela):
             ("[{}, { origem: 'conta:k-ana' }, { origem: 'conta:k-ana', cartoes: ['credito'] }, { origem: 'conta:k-ana', cartoes: ['debito', 'credito'] }].map(T.cartoesBen)", ["", "", "Crédito Black", "Débito e Crédito Black"]),
             ("[{ tipo: 'saldo' }, { tipo: 'saldo', moeda: 'USD' }, { tipo: 'contagem' }].map(b => T.qtdBen(b, 5))", ["R$ 5", "US$ 5", "5"]),
             ("[{ tipo: 'investido' }, { tipo: 'milhas' }, { tipo: 'plano' }, { tipo: 'outro' }].map(m => T.progressoMeta(m).sem)", ["origem"] * 4),
-            ("[T.gastoCartao('k-sem'), T.gastoCartao('nada'), T.metasMilhas({}), T.promoNova({})]", [None, None, [], False]),
+            ("[T.metasMilhas({}), T.promoNova({})]", [[], False]),
         )
 
 

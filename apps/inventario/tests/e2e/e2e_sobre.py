@@ -15,6 +15,12 @@ from shared import novidades  # noqa: E402
 SIZES.setdefault("cel390", (390, 844, True))  # só neste teste: o celular de 390 px
 
 GH = "https://github.com/CorrerIA-Code"
+
+
+def page_of(app):
+    """A página de cada módulo, no repositório que tem todos."""
+    return f"{GH}/CorrerIA" + ("" if app == "correria" else f"/tree/main/apps/{app}")
+
 APPS = [
     ("CronologIA", "cronologia", "Agenda, remédios, rotinas e recompensas."),
     ("ResolvIA", "resolvia", "Listas de tarefas com prazos, pontos e repetição."),
@@ -123,7 +129,7 @@ async def body(r, p):
         r.eq(await pg.locator(".about-why p").is_visible(), True, f"{tag} e outro abre")
         rows = pg.locator(".about-apps .ab-row")
         r.eq(await rows.count(), 8, f"{tag} os oito apps")
-        r.eq([await rows.nth(i).get_attribute("href") for i in range(await rows.count())], [f"{GH}/{repo}" for _, repo, _ in APPS], f"{tag} na ordem, cada um para o seu GitHub")
+        r.eq([await rows.nth(i).get_attribute("href") for i in range(await rows.count())], [page_of(repo) for _, repo, _ in APPS], f"{tag} na ordem, cada um para o seu GitHub")
         wms = await pg.evaluate("[...document.querySelectorAll('.about-apps .ab-wm')].map(w => [w.textContent, w.querySelector('span').textContent, getComputedStyle(w.querySelector('span')).color !== getComputedStyle(w).color])")
         r.eq([w[0] for w in wms], [n for n, _, _ in APPS], f"{tag} os nomes, sem espaço no meio")
         r.check(all(w[1] == "IA" and w[2] for w in wms), f"{tag} o IA de cada nome na cor de destaque")
@@ -132,7 +138,7 @@ async def body(r, p):
         r.check(nowrap, f"{tag} nenhum nome quebra no meio")
         here = pg.locator(".about-apps .ab-row.here")
         r.eq(await here.count(), 1, f"{tag} um app marcado")
-        r.eq(await here.get_attribute("href"), f"{GH}/inventario", f"{tag} o marcado é o InventarIA")
+        r.eq(await here.get_attribute("href"), page_of("inventario"), f"{tag} o marcado é o InventarIA")
         r.eq((await here.locator(".ab-here").text_content()).strip(), f"Este app · v{VERSION}", f"{tag} com Este app · v{VERSION}")
         r.eq(VERSION, r.data()["version"], f"{tag} a versão do config.yaml é a do servidor")
 
@@ -161,7 +167,7 @@ async def body(r, p):
                 await rows.nth(1).click()
             new = await np.value
             await new.wait_for_load_state()
-            r.eq(new.url, f"{GH}/resolvia", f"{tag} tocar no ResolvIA abre o GitHub dele numa aba nova")
+            r.eq(new.url, page_of("resolvia"), f"{tag} tocar no ResolvIA abre o GitHub dele numa aba nova")
             await new.close()
             r.check(pg.url.endswith("#/sobre") and await pg.locator(".about").count() == 1, f"{tag} e o app continua no Sobre")
             # Voltar do celular: volta ao menu

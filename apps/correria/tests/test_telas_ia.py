@@ -10,7 +10,7 @@ import unittest.mock as mock
 
 from tests.base import AppFalso, diz_quem_administra, pasta_temp
 from tests.test_acessos import PeloConector
-from tests.test_tela_172 import TELAS, CasaEmDia
+from tests.test_tela_172 import TELAS
 from tests.test_tela_177 import DaTela
 from tests.test_tela_estados import Base, S
 from integrations import apps as A
@@ -416,7 +416,7 @@ class NoServidor(PeloConector):
 for _c, _b in ((NaConversa, Base), (NoServidor, PeloConector)):  # só o preparo delas; os testes rodam lá
     for _n in [n for n in dir(_b) if n.startswith("test_")]:
         setattr(_c, _n, None)
-del PeloConector, CasaEmDia, DaTela, _b, _c, _n
+del PeloConector, DaTela, _b, _c, _n
 
 if __name__ == "__main__":
     unittest.main()

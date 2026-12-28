@@ -1,4 +1,4 @@
-"""Sobe a versão do GerencIA nos três lugares de uma vez (config.yaml, server.py e app.js), para não ficar nenhum para trás.
+"""Sobe a versão do GerencIA nos três lugares de uma vez (config.yaml, app/settings.py e web/core/constants.js), para não ficar nenhum para trás.
 
   python3 tools/versao.py            mostra a versão de cada lugar
   python3 tools/versao.py 1.50.0     grava 1.50.0 nos três
@@ -6,7 +6,7 @@
   python3 tools/versao.py minor      1.49.3 → 1.50.0 (novidade)
 
 A versão fica escrita nos três porque cada um é lido sozinho: o config.yaml pelo Home Assistant, o settings.py dentro da
-imagem (que só leva a pasta app/) e o app.js direto do arquivo nos testes da tela e na prévia. O tests/test_versao.py
+imagem (que só leva a pasta app/) e o constants.js direto do arquivo nos testes da tela e na prévia. O tests/test_versao.py
 confere que os três e o topo do CHANGELOG.md estão iguais."""
 import os
 import re

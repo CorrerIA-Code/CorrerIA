@@ -33,7 +33,11 @@ class Icones(unittest.TestCase):
             self.assertEqual(JS.count(trecho), n, trecho)
 
     def test_todo_icone_usado_tem_desenho(self):
-        usados = set(re.findall(r"\b(?:ic|mini)\('([\w-]+)'", JS)) | set(re.findall(r"\bcard\('[\w-]+', '([\w-]+)'", JS))
+        # A.ic('seta') é da parte comum (o Uso da IA): o USO_APP.ic daqui troca o nome pelo do app
+        usados = set(re.findall(r"(?<![\w.])(?:ic|mini)\('([\w-]+)'", JS)) | set(re.findall(r"\bcard\('[\w-]+', '([\w-]+)'", JS))
+        troca = dict(re.findall(r"(\w+): '([\w-]+)'", re.search(r"\bic\(\{([^}]+)\}\[n\]", JS).group(1)))
+        self.assertEqual(set(re.findall(r"\b(?:A|USO_APP)\.ic\('([\w-]+)'", JS)) - set(troca), set())
+        usados |= set(troca.values())
         self.assertGreater(len(usados), 40)
         self.assertEqual(sorted(usados - set(DESENHO)), [])
 

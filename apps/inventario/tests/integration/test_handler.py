@@ -107,13 +107,14 @@ class Tela(HandlerCase):
             with self.subTest(path=path):
                 self.assertEqual(self.app.get(path)[0], 200)
 
-    def test_fontes_guardadas_por_um_ano(self):
+    def test_fontes_guardadas_por_sete_dias(self):
+        """Como nos outros apps: o endereço da letra não tem a versão, e com um ano a letra trocada nunca chegaria."""
         fontes = sorted(n for n in os.listdir(os.path.join(helpers.WEB, "fonts")) if n.endswith((".woff", ".woff2")))
         self.assertGreaterEqual(len(fontes), 6)
         for nome in fontes:
             with self.subTest(fonte=nome):
                 st, h, body = self.app.get(f"fonts/{nome}")
-                self.assertEqual((st, h["Cache-Control"], body), (200, "public, max-age=31536000, immutable", self.disco("fonts", nome)))
+                self.assertEqual((st, h["Cache-Control"], body), (200, "public, max-age=604800", self.disco("fonts", nome)))
 
     def test_fontes_da_folha_de_estilo_existem(self):
         css = self.app.get("style.css")[2].decode()
@@ -137,7 +138,7 @@ class Tela(HandlerCase):
 
     def test_sem_favicon_responde_404_em_json(self):
         st, h, out = self.app.get("favicon.ico")
-        self.erro_json(st, h, out, 404, "Arquivo não encontrado.")
+        self.erro_json(st, h, out, 404, "Não encontrado.")
 
 
 class Metodos(HandlerCase):
@@ -197,7 +198,7 @@ class Metodos(HandlerCase):
         for path in ("api/items", "api/rooms/order", "api/import", "api/backups/restore", "api/photos", "api/voice", "api/history/restore"):
             with self.subTest(path=path):
                 st, h, out = self.app.get(path)
-                self.erro_json(st, h, out, 404, "Arquivo não encontrado.")
+                self.erro_json(st, h, out, 404, "Não encontrado.")
 
 
 class Caminhos(HandlerCase):
@@ -357,7 +358,7 @@ class Integracao(HandlerCase):
     def test_rota_desconhecida_da_integracao_tambem_pede_a_chave(self):
         self.assertEqual(self.app.get("api/integracao/nada")[0], 401)
         st, h, out = self.ler("api/integracao/nada")
-        self.erro_json(st, h, out, 404, "Arquivo não encontrado.")
+        self.erro_json(st, h, out, 404, "Não encontrado.")
 
     def test_contagem_de_itens_por_comodo_acompanha(self):
         antes = {c["id"]: c["itens"] for c in self.ler("api/integracao/comodos")[2]["comodos"]}

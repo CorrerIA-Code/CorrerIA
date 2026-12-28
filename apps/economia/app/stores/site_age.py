@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 
 from data import files as data_files
 from helpers import dates, money, text_economia as text
-from integrations import reclame_aqui, web as web_mod
+from integrations import store_rating, web as web_mod
 from search import compare, queue, results
 from services import price_history
 import settings
@@ -44,8 +44,8 @@ class SiteMudo(Exception):
 
 def site_do_link(link):
     """O domínio da loja de um link; "" quando ele é de um buscador, de um marketplace ou de uma plataforma de lojas."""
-    d = reclame_aqui.dominio_de(link)
-    return "" if d in reclame_aqui.SITES_DE_OUTROS or d in PLATAFORMAS else d
+    d = store_rating.dominio_de(link)
+    return "" if d in store_rating.SITES_DE_OUTROS or d in PLATAFORMAS else d
 
 
 def site_novo(desde, hoje=None):
@@ -119,7 +119,7 @@ def site_desde(d):
 def loja_desde(nome, link=None):
     """Desde quando existe o site de um preço: o do link ou, sem ele, o do marketplace com esse nome. Sem saber qual é (o Google
     Shopping, a loja dentro de uma plataforma), {"site": "", "desde": None, "novo": False}."""
-    d = site_do_link(link) or (reclame_aqui._dominio_da_loja(nome) if reclame_aqui.dominio_de(link) not in PLATAFORMAS else "")
+    d = site_do_link(link) or (store_rating._dominio_da_loja(nome) if store_rating.dominio_de(link) not in PLATAFORMAS else "")
     return site_desde(d) if d else {"site": "", "desde": None, "novo": False}
 
 

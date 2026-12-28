@@ -7,7 +7,8 @@ import struct
 import urllib.error
 from unittest import mock
 
-from apoio import Cenario
+from apoio import APP, Cenario
+import facade
 
 
 class FormatoDaIA(Cenario):
@@ -62,11 +63,10 @@ class FormatoDaIA(Cenario):
         """Todo pedido à IA do servidor usa tarefa_ia(tipo) com um tipo do TAREFAS_IA: nada de nome solto, nem de loja, clube ou categoria dentro do
         nome (o CorrerIA agrupa o custo pelo nome)."""
         import re
-        with open(self.S.__file__, encoding="utf-8") as f:
-            fonte = f.read()
+        fonte = facade.source(APP)
         chamadas = re.findall(r"\b(?:chamar_ai_task|ia_com_arquivos|registra_uso)\(\s*([^,]+?),", fonte)
         defs = {"nome", "nome, instrucoes"}  # as definições das funções (def chamar_ai_task(nome,...))
-        soltos = [c for c in chamadas if c.strip() not in defs and not re.fullmatch(r'tarefa_ia\("\w+"( if [^)]*)?\)', c.strip())]
+        soltos = [c for c in chamadas if c.strip() not in defs and not re.fullmatch(r'(?:usage\.)?tarefa_ia\("\w+"( if [^)]*)?\)', c.strip())]
         self.assertEqual(soltos, [], "chamada à IA sem tarefa_ia")
         self.assertEqual(sum(c.strip() == "nome" for c in chamadas), 5, "o nome solto só nas definições e nos repasses de ia_com_arquivos e chamar_ai_task")
         tipos = re.findall(r'tarefa_ia\("(\w+)"', fonte) + re.findall(r'tarefa_ia\("\w+" if [^)]* else "(\w+)"\)', fonte)

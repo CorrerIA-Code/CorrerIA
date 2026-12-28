@@ -21,8 +21,8 @@ O Home Assistant instala do ramo `main`: o que está lá é o que a casa recebe.
    Mudou um arquivo de `shared/`? Sobe a versão de todos os apps que o usam (`python3 tools/sync_shared.py --apps <arquivo>`).
 6. **`apps/<app>/CHANGELOG.md`**: começa com `# Mudanças`; a seção nova no topo, em português, do ponto de vista de quem usa (o que mudou
    na tela, não no código). Leia só o topo, umas 40 linhas. O texto: a skill `ui-writing`.
-7. **`docs/topics/`** quando muda o comportamento, e `python3 tools/build_docs.py`: o `apps/<app>/DOCS.md` é montado dele. O que só existe com o Home Assistant, ou só sem ele, diz isso no começo da
-   frase. O **`README.md`** e as capturas (o programa de `apps/<app>/tools/`, com a casa inventada) quando muda a lista do que o app tem.
+7. **O manual e as imagens** (a skill `docs`): o assunto em `docs/topics/`, a imagem da tela e o `python3 tools/build_docs.py`. O `tools/check.py` reprova a tela que
+   mudou sem eles, o código sem teste e o app sem versão nova; o que não é o caso leva o motivo no commit («Sem manual: …»).
    No EconomIA, também a seção técnica do que mudou, no `docs/tecnico.md`.
 8. **Regra nova**: que vale só num app, em `apps/<app>/docs/rules/` (ou no `AGENTS.md` dele, se todo mundo precisa saber); que vale para
    todos, na skill do assunto, e é feita nos 8 na mesma vez.

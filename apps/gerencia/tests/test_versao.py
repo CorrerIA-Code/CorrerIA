@@ -1,4 +1,4 @@
-"""A versão: igual no config.yaml, no server.py, no app.js e no topo do CHANGELOG.md; e o tools/versao.py, que grava
+"""A versão: igual no config.yaml, no settings.py, no constants.js e no topo do CHANGELOG.md; e o tools/versao.py, que grava
 as três de uma vez."""
 import os
 import re

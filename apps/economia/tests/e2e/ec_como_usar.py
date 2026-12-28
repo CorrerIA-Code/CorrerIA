@@ -38,7 +38,7 @@ async def main():
     ha.responde_ia("Conversa", responde)
     ha.estados["stt.home_assistant_cloud"] = estado("stt.home_assistant_cloud", "unknown", friendly_name="Home Assistant Cloud")  # a escolha da Fala para texto só aparece com uma
     ha.pipelines = {"pipelines": [{"id": "p1", "name": "Casa", "stt_engine": "stt.home_assistant_cloud", "stt_language": "pt-BR"}], "preferred_pipeline": "p1"}
-    with App(CONFIG, buscar=False, ha=ha) as app:
+    with App(CONFIG, buscar=False, ha=ha, env={"OFERTAS_HOST": "a1b2c3d4-ofertas-do-bairro"}) as app:  # como na casa: o Atalho no celular aparece
         async with async_playwright() as p:
             for largura, altura, escuro in ((390, 844, True), (320, 700, False), (1280, 860, False)):
                 b, pg = await pagina(p, largura, altura, escuro, toque=largura < 1000)

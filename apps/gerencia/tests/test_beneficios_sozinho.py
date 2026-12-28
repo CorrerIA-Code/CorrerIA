@@ -157,7 +157,7 @@ class TestFerramenta(Base):
         return S.usar_ferramenta({"nome": "beneficios_sozinho", "argumentos": a, "cliente": "CorrerIA"})["texto"]
 
     def test_pelo_correria(self):
-        f = next(x for x in S.ferramentas.FERRAMENTAS if x["nome"] == "beneficios_sozinho")
+        f = next(x for x in S.FERRAMENTAS if x["nome"] == "beneficios_sozinho")
         self.assertTrue(f["grava"])
         self.assertEqual(self.usar(), "O Procurar sozinho dos benefícios está desligado.")
         self.assertEqual(self.usar(ligado=True, a_cada=15, horario="21:30"),

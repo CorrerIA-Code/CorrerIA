@@ -27,7 +27,7 @@ class Tela1136(unittest.TestCase):
         self.assertIn('data-busca="${esc(dobra(`${r.name} ${r.code} ${D.items.filter((it) => it.room === r.id).map((it) => it.name).join(" ")}`))}"', self.js)
         self.assertIn('const ok = !q || temTudo(a.dataset.busca || "", q);', self.js)  # Em qualquer ordem
         # filtra sem desenhar a barra de novo (o foco fica no campo) e de novo depois de cada renderSide
-        self.assertIn('if (e.target && e.target.id === "side-busca") { SIDE_Q = e.target.value; filtraSide(); }', self.js)
+        self.assertIn('if (e.target && e.target.id === "side-busca") { setSIDE_Q(e.target.value); filtraSide(); }', self.js)
         self.assertRegex(self.js, r'a\.setAttribute\("data-caminho", a\.getAttribute\("href"\)\.slice\(1\)\)\);\s*filtraSide\(\);')
         self.assertIn(".side-busca { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px;", self.css)
         self.assertIn(".side-room[hidden], .side-vazio[hidden] { display: none !important; }", self.css)

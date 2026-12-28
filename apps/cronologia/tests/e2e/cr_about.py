@@ -9,6 +9,12 @@ from mais_lib import open_more
 from playwright.async_api import async_playwright
 
 GH = "https://github.com/CorrerIA-Code"
+
+
+def page_of(app):
+    """A página de cada módulo, no repositório que tem todos."""
+    return f"{GH}/CorrerIA" + ("" if app == "correria" else f"/tree/main/apps/{app}")
+
 APPS = [("CronologIA", "cronologia"), ("ResolvIA", "resolvia"), ("GerencIA", "gerencia"), ("InventarIA", "inventario"), ("EconomIA", "economia"), ("MemorIA", "memoria"), ("OdisseIA", "odisseia"), ("CorrerIA", "correria")]
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 VERSION = re.search(r'^version:\s*"?([\d.]+)', Path(f"{ROOT}/config.yaml").read_text(), re.M).group(1)
@@ -48,13 +54,13 @@ async def main():
             check(not await nov.locator(".nov-velhas").is_visible(), f"{tag}: and another hides them")
             rows = a.locator(".about-apps .ab-row")
             hrefs = [await rows.nth(i).get_attribute("href") for i in range(await rows.count())]
-            check(hrefs == [f"{GH}/{r}" for _, r in APPS], f"{tag}: the eight apps, each to its GitHub ({hrefs})")
+            check(hrefs == [page_of(r) for _, r in APPS], f"{tag}: the eight apps, each to its GitHub ({hrefs})")
             names = [" ".join(t.split()) for t in await rows.locator("b").all_inner_texts()]
             check([n.split(" Este app")[0] for n in names] == [n for n, _ in APPS], f"{tag}: the names ({names})")
             lines = await rows.locator(".mb > span").all_inner_texts()
             check(len(lines) == 8 and all(0 < len(l) <= 60 for l in lines), f"{tag}: one short line each ({lines})")
             here = a.locator(".ab-row.here")
-            check(await here.count() == 1 and f"Este app · v{VERSION}" in await here.inner_text() and await here.get_attribute("href") == f"{GH}/cronologia", f"{tag}: this app marked, with v{VERSION}")
+            check(await here.count() == 1 and f"Este app · v{VERSION}" in await here.inner_text() and await here.get_attribute("href") == page_of("cronologia"), f"{tag}: this app marked, with v{VERSION}")
             targets = await a.locator(".about a").evaluate_all("(xs) => xs.map((x) => x.target + ' ' + x.rel)")
             check(len(targets) == 9 and all(t == "_blank noopener" for t in targets), f"{tag}: links open outside ({targets})")
             gh = a.locator("a.ab-github")
@@ -75,7 +81,7 @@ async def main():
                     await rows.nth(1).click()
                 new = await np.value
                 await new.wait_for_load_state()
-                check(new.url == f"{GH}/resolvia", f"{tag}: a tap opens the GitHub of the app in a new tab ({new.url})")
+                check(new.url == page_of("resolvia"), f"{tag}: a tap opens the GitHub of the app in a new tab ({new.url})")
                 await new.close()
                 check(await a.locator(".about-hero").count() == 1, f"{tag}: the app stays on Sobre")
                 await A.go_back(); await A.wait_for_timeout(500)

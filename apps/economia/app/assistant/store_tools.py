@@ -6,7 +6,7 @@ from ai import search_prompts
 from assistant import common
 from data import config, export
 from helpers import dates, money, text_economia as text
-from integrations import google_routes, postal_code, reclame_aqui, serpapi
+from integrations import google_routes, postal_code, serpapi, store_rating
 from search import silent_stores
 from services import month_limit, offers, restock
 import settings
@@ -183,7 +183,7 @@ def _ferr_reclame(a, cfg, of):
     if len(text.norm(nome)) < 2:
         raise schema.ErroFerramenta("Mande o nome da loja.")
     try:
-        r = reclame_aqui.reclame_aqui(nome, common._link_da_loja(nome, cfg, of), a.get("site"))
+        r = store_rating.reclame_aqui(nome, common._link_da_loja(nome, cfg, of), a.get("site"))
     except serpapi.ErroSerpApi as e:
         raise schema.ErroFerramenta(str(e)) from e
     e = r["empresa"]
@@ -200,7 +200,7 @@ def _ferr_reclame(a, cfg, of):
 
 def _ferr_site(a, cfg, of):
     """Economia_site_da_loja: desde quando existe o site que a pessoa disse ou o da loja com esse nome."""
-    nome, site = " ".join(str(a.get("loja") or "").split())[:80], reclame_aqui.dominio_de(a.get("site"))
+    nome, site = " ".join(str(a.get("loja") or "").split())[:80], store_rating.dominio_de(a.get("site"))
     if not site and len(text.norm(nome)) < 2:
         raise schema.ErroFerramenta("Mande o nome da loja ou o site dela.")
     try:

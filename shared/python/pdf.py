@@ -232,11 +232,9 @@ def caminho_svg(d):
             elif C in ("C", "S"):
                 if C == "C":
                     p = [a[i] + (x if i % 2 == 0 else y) if rel else a[i] for i in range(6)]
-                    c1 = (p[0], p[1])
                 else:
                     p = [a[i] + (x if i % 2 == 0 else y) if rel else a[i] for i in range(4)]
-                    c1 = (2 * x - lc[1][0], 2 * y - lc[1][1]) if lc and lc[0] == "c" else (x, y)
-                    p = [c1[0], c1[1], *p]
+                    p = [*((2 * x - lc[1][0], 2 * y - lc[1][1]) if lc and lc[0] == "c" else (x, y)), *p]
                 ops.append(("c", (p[0], p[1], p[2], p[3], p[4], p[5])))
                 lc = ("c", (p[2], p[3]))
                 x, y = p[4], p[5]

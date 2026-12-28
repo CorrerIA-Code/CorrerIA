@@ -29,6 +29,12 @@ with open(f"{SP}/rvab_app.log", "w") as saida:
 time.sleep(1.2)
 
 GH = "https://github.com/CorrerIA-Code"
+
+
+def page_of(app):
+    """A página de cada módulo, no repositório que tem todos."""
+    return f"{GH}/CorrerIA" + ("" if app == "correria" else f"/tree/main/apps/{app}")
+
 APPS = [("CronologIA", "cronologia"), ("ResolvIA", "resolvia"), ("GerencIA", "gerencia"), ("InventarIA", "inventario"), ("EconomIA", "economia"), ("MemorIA", "memoria"), ("OdisseIA", "odisseia"), ("CorrerIA", "correria")]
 import re
 VERSION = re.search(r'^version:\s*"?([\d.]+)', Path(f"{REPO}/config.yaml").read_text(), re.M).group(1)
@@ -64,13 +70,13 @@ async def main():
             check(not await nov.locator(".nov-velhas").is_visible(), f"{tag}: and another hides them")
             rows = a.locator(".about-apps .ab-row")
             hrefs = [await rows.nth(i).get_attribute("href") for i in range(await rows.count())]
-            check(hrefs == [f"{GH}/{r}" for _, r in APPS], f"{tag}: the eight apps, each to its GitHub ({hrefs})")
+            check(hrefs == [page_of(r) for _, r in APPS], f"{tag}: the eight apps, each to its GitHub ({hrefs})")
             names = [" ".join(t.split()).split(" Este app")[0] for t in await rows.locator("b").all_inner_texts()]
             check(names == [n for n, _ in APPS], f"{tag}: the names, in one piece ({names})")
             cor = " ".join((await rows.nth(7).inner_text()).split())
             check(cor.endswith("Pergunte e peça a qualquer módulo, aqui ou no WhatsApp."), f"{tag}: CorrerIA, the chat with every app (2.50.1) ({cor})")
             here = a.locator(".ab-row.here")
-            check(await here.count() == 1 and f"Este app · v{VERSION}" in await here.inner_text() and await here.get_attribute("href") == f"{GH}/resolvia", f"{tag}: this app marked, with v{VERSION}")
+            check(await here.count() == 1 and f"Este app · v{VERSION}" in await here.inner_text() and await here.get_attribute("href") == page_of("resolvia"), f"{tag}: this app marked, with v{VERSION}")
             targets = await a.locator(".about a").evaluate_all("(xs) => xs.map((x) => x.target + ' ' + x.rel)")
             check(len(targets) == 9 and all(t == "_blank noopener" for t in targets), f"{tag}: links open outside ({targets})")
             gh = a.locator("a.ab-github")

@@ -8,7 +8,7 @@ from tests import apoio
 from tests import test_tela as T
 from tests.apoio import S
 
-MEDIDAS = """() => { const r = s => document.querySelector(s).getBoundingClientRect(), c = r('#versao'), l = r('#versao .versao-l'), d = r('#versoes-l');
+MEDIDAS = """() => { const r = s => document.querySelector(s).getBoundingClientRect(), c = r('#versao'), l = r('#versao .nov-l'), d = r('#versoes-l');
   return { linha: Math.round(d.top - l.bottom), fim: Math.round(c.bottom - d.bottom), alto: Math.round(d.height) }; }"""
 
 
@@ -44,9 +44,9 @@ class Versao(unittest.TestCase):
                 self.assertEqual(pg.evaluate("[...document.querySelectorAll('#app > *')].map(e => e.id || e.classList[0]).slice(-5)"),
                                  ["sobre-topo", "versao", "porque", "apps", "btn"], "logo embaixo da marca")
                 self.assertEqual(pg.inner_text("#versao > .rot").strip(), "Novidades da versão")
-                self.assertEqual(pg.locator("#versao .versao-n").all_inner_texts(), [f"Versão {S.VERSAO}"], "só a que está rodando")
-                self.assertEqual(pg.locator("#versao .versao-l > li").count(), len(esta["itens"]))
-                self.assertEqual(pg.locator("#versao .versao-l > li b").count(), sum(i.count("**") // 2 for i in esta["itens"]), "o que vem entre ** sai em negrito")
+                self.assertEqual(pg.locator("#versao .nov-v").all_inner_texts(), [f"Versão {S.VERSAO}"], "só a que está rodando")
+                self.assertEqual(pg.locator("#versao .nov-l > li").count(), len(esta["itens"]))
+                self.assertEqual(pg.locator("#versao .nov-l > li b").count(), sum(i.count("**") // 2 for i in esta["itens"]), "o que vem entre ** sai em negrito")
                 self.assertNotIn("**", pg.inner_text("#versao"))
                 self.assertEqual(pg.evaluate(MEDIDAS), {"linha": 12, "fim": 11, "alto": 40}, "com os 10 px de folga da linha, os 20 px de sempre no fim do cartão")
                 # a linha abre e fecha as de antes, sem sair do lugar nem perder o foco
@@ -55,18 +55,18 @@ class Versao(unittest.TestCase):
                 alto = pg.evaluate("document.querySelector('#versoes-l').getBoundingClientRect().top")
                 self.assertEqual((pg.get_attribute("#versoes-l", "aria-expanded"), pg.inner_text("#versoes-l").strip()), ("false", "Versões anteriores"))
                 pg.click("#versoes-l")
-                pg.wait_for_selector("#versao .versoes")
-                self.assertEqual(pg.locator("#versao .versoes .versao-n").all_inner_texts(), [f"Versão {v['versao']}" for v in antes])
+                pg.wait_for_selector("#versao .nov-velhas")
+                self.assertEqual(pg.locator("#versao .nov-velhas .nov-v").all_inner_texts(), [f"Versão {v['versao']}" for v in antes])
                 self.assertEqual(pg.get_attribute("#versoes-l", "aria-expanded"), "true")
                 self.assertAlmostEqual(pg.evaluate("document.querySelector('#versoes-l').getBoundingClientRect().top"), alto, delta=1)
                 self.padrao(pg, f"Sobre, {largura} px")
                 pg.click("#versoes-l")
-                pg.wait_for_selector("#versao .versoes", state="detached")
+                pg.wait_for_selector("#versao .nov-velhas", state="detached")
                 # o cartão fecha como os outros e entra na conta do Fechar tudo
                 pg.wait_for_selector("#app .dobrar-tudo:has-text('Fechar tudo')")
                 pg.click("#app .dobrar-tudo")
                 pg.wait_for_selector("#versao.fechada")
-                self.assertFalse(pg.locator("#versao .versao-l").is_visible())
+                self.assertFalse(pg.locator("#versao .nov-l").is_visible())
                 pg.close()
 
     def test_o_que_vem_do_arquivo_e_texto(self):
@@ -76,7 +76,7 @@ class Versao(unittest.TestCase):
         um = {"versoes": [{"versao": "9.9.9", "itens": ["**Lista**: agora <i>em duas</i> & três", "um ** solto"]}]}
         pg = self.abrir("[data-a=sobre]", antes=responde(json=um))
         pg.wait_for_selector("#versao")
-        self.assertEqual(pg.locator("#versao .versao-l > li").all_inner_texts(), ["Lista: agora <i>em duas</i> & três", "um ** solto"])
+        self.assertEqual(pg.locator("#versao .nov-l > li").all_inner_texts(), ["Lista: agora <i>em duas</i> & três", "um ** solto"])
         self.assertEqual((pg.locator("#versao li b").count(), pg.locator("#versao li i").count(), pg.locator("#versoes-l").count()), (1, 0, 0), "uma versão só: sem a linha")
         for x in ({"json": {"versoes": []}}, {"status": 500, "body": json.dumps({"erro": "não deu"})}):
             pg = self.abrir(antes=responde(**x))

@@ -90,7 +90,7 @@ class Pagina(Rotas):
     def test_fontes(self):
         st, d = self.pede("GET", "/fonts/barlow-condensed-700.woff")
         self.assertEqual((st, self.cab["Content-Type"], d[:4]), (200, "font/woff", b"wOFF"))
-        self.assertIn("immutable", self.cab["Cache-Control"])
+        self.assertEqual(self.cab["Cache-Control"], "public, max-age=604800", "7 dias, como nos outros apps (shared/python/http_app.py)")
         self.assertEqual(self.pede("GET", "/fonts/barlow-condensed-700.woff", cab={"If-None-Match": self.cab["ETag"]})[0], 304)
         self.assertEqual(self.pede("GET", "/fonts/nao-existe.woff")[0], 404)
         st, d = self.pede("GET", "/fonts/OFL.txt")

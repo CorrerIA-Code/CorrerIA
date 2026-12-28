@@ -465,11 +465,15 @@ def casos():
     return out
 
 
+NAO_SE_APLICA = []  # os cenários que não valem para o item (sem tamanho, sem sinônimo…): passam, e o --resumo conta à parte
+
+
 def _teste(f, a):
     def t(self):
         probs = f(*a)
         if probs is None:
-            self.skipTest("não se aplica a este item")
+            NAO_SE_APLICA.append(self)
+            return
         if probs:
             self.fail("\n".join(probs))
     return t
@@ -542,7 +546,7 @@ def resumo():
     for test in res.unexpectedSuccesses:
         por.setdefault(_categoria(test), {}).setdefault("consertado", 0)
         por[_categoria(test)]["consertado"] += 1
-    for test, _ in res.skipped:
+    for test in NAO_SE_APLICA:
         por.setdefault(_categoria(test), {}).setdefault("não se aplica", 0)
         por[_categoria(test)]["não se aplica"] += 1
     total = {}

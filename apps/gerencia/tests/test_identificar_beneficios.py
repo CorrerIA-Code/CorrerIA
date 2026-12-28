@@ -30,7 +30,7 @@ class Ferramenta(unittest.TestCase):
         return S.usar_ferramenta({"nome": "identificar_beneficios", "argumentos": a, "cliente": "CorrerIA"})["texto"]
 
     def test_no_catalogo_e_so_pelo_servidor(self):
-        f = next(x for x in S.ferramentas.FERRAMENTAS if x["nome"] == "identificar_beneficios")
+        f = next(x for x in S.FERRAMENTAS if x["nome"] == "identificar_beneficios")
         self.assertFalse(f["grava"])
         self.assertEqual(f["entrada"]["required"], ["conta"])
         with self.assertRaises(LookupError):

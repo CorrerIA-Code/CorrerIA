@@ -201,8 +201,8 @@ class TestDinheiro1192(Tela):
 
     def test_o_r_cifrao_nao_fica_sozinho_no_fim_da_linha(self):
         self.abrir(base())
-        self.assertEqual(self._cru("[T.brl(5), T.brl(-5), T.usd(5)]"), ["R$\u00a05,00", "−R$\u00a05,00", self._cru("T.usd(5)")])
-        self.assertTrue(self._cru("T.usd(5)").startswith("US$\u00a0"))
+        self.assertEqual(self._cru("[T.brl(5), T.brl(-5), T.usdPedido(5)]"), ["R$\u00a05,00", "−R$\u00a05,00", self._cru("T.usdPedido(5)")])
+        self.assertTrue(self._cru("T.usdPedido(5)").startswith("US$\u00a0"))
         # e o que se cola num campo continua lido como número
         for t in ("R$\u00a01.234,50", "R$ 1.234,50", "1.234,50"):
             self.assertEqual(self.js("T.numDinheiro(a)", t), 1234.5, t)

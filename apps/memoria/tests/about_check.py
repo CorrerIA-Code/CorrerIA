@@ -20,6 +20,12 @@ SHOTS = Path(sys.argv[1] if len(sys.argv) > 1 else os.environ.get("MEMORIA_SHOTS
 SHOTS.mkdir(parents=True, exist_ok=True)
 
 GH = "https://github.com/CorrerIA-Code"
+
+
+def page_of(app):
+    """A página de cada módulo, no repositório que tem todos."""
+    return f"{GH}/CorrerIA" + ("" if app == "correria" else f"/tree/main/apps/{app}")
+
 APPS = [("CronologIA", "cronologia"), ("ResolvIA", "resolvia"), ("GerencIA", "gerencia"), ("InventarIA", "inventario"), ("EconomIA", "economia"), ("MemorIA", "memoria"), ("OdisseIA", "odisseia"), ("CorrerIA", "correria")]
 WHY = "Porque eu sou um programador sem tempo: vivo na correria. Então eu uso a IA para rodar tudo isso aqui. Ela escreve, testa e publica; eu dou as ideias e reclamo dos botões tortos."
 VERSION = re.search(r'^version:\s*"?([\d.]+)', (REPO / "config.yaml").read_text(), re.M).group(1)
@@ -130,14 +136,14 @@ with sync_playwright() as p:
         apps = a.locator(".about-apps .ab-row")
         check(a.locator(".about .mais-head h2").nth(2).inner_text().strip() == "Os apps", f"{tag}: Os apps")
         hrefs = [apps.nth(i).get_attribute("href") for i in range(apps.count())]
-        check(hrefs == [f"{GH}/{r}" for _, r in APPS], f"{tag}: the eight apps, in order, each to its GitHub ({hrefs})")
+        check(hrefs == [page_of(r) for _, r in APPS], f"{tag}: the eight apps, in order, each to its GitHub ({hrefs})")
         wm = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.about-apps .ab-wm')].map((x) => [x.textContent, x.querySelector('span').textContent, getComputedStyle(x).color !== getComputedStyle(x.querySelector('span')).color])")
         check([x[0] for x in wm] == [n for n, _ in APPS], f"{tag}: the names, with no space inside ({[x[0] for x in wm]})")
         check(all(x[1] == "IA" and x[2] for x in wm), f"{tag}: the IA of each name in the accent color")
         lines = [" ".join(t.split()) for t in apps.locator(".mb > span").all_inner_texts()]
         check(len(lines) == 8 and all(lines), f"{tag}: a line about each app")
         here = a.locator(".ab-row.here")
-        check(here.count() == 1 and here.get_attribute("href") == f"{GH}/memoria" and here.locator(".ab-here").inner_text().strip() == f"Este app · v{VERSION}", f"{tag}: MemorIA marked Este app · v{VERSION}")
+        check(here.count() == 1 and here.get_attribute("href") == page_of("memoria") and here.locator(".ab-here").inner_text().strip() == f"Este app · v{VERSION}", f"{tag}: MemorIA marked Este app · v{VERSION}")
         targets = a.locator(".about a").evaluate_all("(xs) => xs.map((x) => x.target + ' ' + x.rel)")
         check(len(targets) == 9 and all(t == "_blank noopener" for t in targets), f"{tag}: 9 links open outside ({targets})")
         gh = a.locator("a.ab-github")

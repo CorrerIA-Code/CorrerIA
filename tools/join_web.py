@@ -51,7 +51,7 @@ def build(app):
     for out, parts in order(app).items():
         if isinstance(parts, dict):
             lists = {k: join(app, v) for k, v in parts.items() if k != "template"}
-            text = re.sub(r"^\{\{(\w+)\}\}\n", lambda m: lists.pop(m.group(1)), read(app, parts["template"]), flags=re.M)
+            text = re.sub(r"^(?:/\* )?\{\{(\w+)\}\}(?: \*/)?\n", lambda m: lists.pop(m.group(1)), read(app, parts["template"]), flags=re.M)
             if lists:
                 raise SystemExit(f"apps/{app}/web/{parts['template']}: falta o lugar de {', '.join(lists)}")
         else:

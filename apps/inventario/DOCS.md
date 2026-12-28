@@ -33,6 +33,8 @@ Em **Mais › Configurações › Opções › Inventário**. Pelo menos um fica
 - **Usar bens** (ligado de início): casa, terreno, carro. Desligado, os bens somem também dos outros apps.
 - **Usar consumíveis** (desligado de início): o que se gasta e se compra de novo.
 
+### As zonas
+
 **Usar zonas**, em **Mais › Configurações › Opções › Zonas** (desligada de início), divide um cômodo em partes, como Estante, Bancada ou Rack da TV. Ao escrever uma zona, o campo mostra as do cômodo que combinam, até 6.
 
 ## Agora

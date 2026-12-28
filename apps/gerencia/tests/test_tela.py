@@ -173,7 +173,6 @@ class TestIgualAoServidor(Tela):
         for m in metas:
             with self.subTest(m=m):
                 self.assertEqual(self.js("T.progressoMeta(a)", m), calc.progresso_meta(m, d, HOJE))
-        self.assertEqual(self.js("T.gastoCartao('k-ana')"), calc.gasto_cartao(d, "k-ana", HOJE))
         self.assertEqual(self.js("T.metasConta()"), calc.metas_conta(d))
 
     def test_gasto_medio_com_o_mes_fechando_num_dia(self):

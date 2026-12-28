@@ -238,7 +238,7 @@ class TestPublicarOEstadoDeAgora(unittest.TestCase):
         de_la = {"ok": True, "todas": [{"id": "instrumentos", "nome": "Instrumentos", "taxa": 10}, {"id": "veiculos", "nome": "Carros", "taxa": 15}]}
         usa = lambda **a: S.usar_ferramenta({"nome": "depreciacao", "argumentos": a})["texto"]  # noqa: E731
         with mock.patch.object(S, "bens_estado", return_value=de_la):
-            with self.assertRaisesRegex(S.ferramentas.ErroFerramenta, r"Barcos. Os de agora: .*Carros \(15% ao ano\).*Instrumentos \(10% ao ano\)"):
+            with self.assertRaisesRegex(S.ErroFerramenta, r"Barcos. Os de agora: .*Carros \(15% ao ano\).*Instrumentos \(10% ao ano\)"):
                 usa(categoria="Barcos", taxa=5)
             self.assertEqual(usa(categoria="Instrumentos", taxa=4), "Instrumentos: perde 4% por ano.")
             self.assertEqual(usa(categoria="Carros", taxa=12), "Carros: perde 12% por ano.")

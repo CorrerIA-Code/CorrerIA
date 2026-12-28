@@ -103,7 +103,7 @@ class TestHttpApp(unittest.TestCase):
 
     def test_o_gzip_e_o_vary(self):
         st, d = self.pedir("GET", "/api/nada", Accept_Encoding="gzip")
-        self.assertEqual((st, json.loads(d), self.cab["Vary"], self.cab["Content-Encoding"]), (404, {"erro": "Rota desconhecida."}, "Accept-Encoding", None), "menos de 1 KB vai sem comprimir")
+        self.assertEqual((st, d, self.cab["Vary"], self.cab["Content-Encoding"]), (404, '{"erro":"Rota desconhecida."}'.encode(), "Accept-Encoding", None), "menos de 1 KB vai sem comprimir")
         with mock.patch.object(H.gzip, "compress", wraps=gzip.compress) as comp:
             st, d = self.pedir("GET", "/api/grande", Accept_Encoding="gzip")
             self.assertEqual((json.loads(gzip.decompress(d)), comp.call_args.kwargs), (SENHA, {"compresslevel": 1}), "o que muda a cada pedido, no nível 1")

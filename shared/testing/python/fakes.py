@@ -139,14 +139,14 @@ class ServidorFalso:
                 except ValueError:
                     j = corpo
                 dono.pedidos.append((self.command, self.path, dict(self.headers), j))
-                r = dono.rotas.get(self.path.split("?")[0])
+                r, self.cabecalhos = dono.rotas.get(self.path.split("?")[0]), {}  # a função da rota põe aqui um cabeçalho a mais
                 if callable(r):
                     r = r(self, j)
                 status, resp, *cab = r if r else (404, dono.NADA)  # (status, corpo, {cabeçalhos})
                 dados = resp if isinstance(resp, (bytes, str)) else json.dumps(resp)
                 dados = dados.encode() if isinstance(dados, str) else dados
                 self.send_response(status)
-                for k, v in (cab[0] if cab else {}).items():
+                for k, v in (cab[0] if cab else self.cabecalhos).items():
                     self.send_header(k, v)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(dados)))

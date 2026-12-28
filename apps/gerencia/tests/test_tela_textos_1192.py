@@ -189,8 +189,8 @@ class TestNomes(_Telas):
         self.assertTrue(self.js("['clock', 'mail', 'calendar', 'list-checks', 'percent', 'user'].every(n => T.ic(n).includes('<path') || T.ic(n).includes('<circle') || T.ic(n).includes('<rect'))"), "os ícones existem")
 
     def test_as_frases_da_familia(self):
-        frases = self.js("""(() => { const guarda = console.error, no_registro = []; console.error = (...x) => no_registro.push(x.map(String).join(' '));
-          try { return [T.erroMicrofone(Object.assign(new Error('Could not start audio source'), { name: 'AbortError' })), no_registro]; } finally { console.error = guarda; } })()""")
+        frases = self.js("""(() => { const guarda = console.warn, no_registro = []; console.warn = (...x) => no_registro.push(x.map(String).join(' '));
+          try { return [T.erroMicrofone(Object.assign(new Error('Could not start audio source'), { name: 'AbortError' })), no_registro]; } finally { console.warn = guarda; } })()""")
         self.assertEqual(frases[0], "Não consegui abrir o microfone. Tente de novo.")
         self.assertEqual(len(frases[1]), 1)
         self.assertIn("Could not start audio source", frases[1][0], "o que o navegador disse, em inglês, fica no registro da tela")

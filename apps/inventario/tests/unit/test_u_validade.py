@@ -443,7 +443,7 @@ class NasFerramentas(Base):
 class CodigoDeBarras(UnitBase):
     def pede(self, cod, info, foto=False):
         h = Pedido()
-        with mock.patch.object(S.nfce, "buscar_ean_com_cache", return_value=info) as busca, mock.patch.object(S.nfce, "foto_do_ean", return_value="f.jpg" if foto else ""):
+        with mock.patch.object(S.codigo_barras, "buscar_ean_com_cache", return_value=info) as busca, mock.patch.object(S.codigo_barras, "foto_do_ean", return_value="f.jpg" if foto else ""):
             S.r_ean(h, cod, {})
         return h.out, busca
 

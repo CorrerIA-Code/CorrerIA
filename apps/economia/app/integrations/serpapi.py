@@ -8,7 +8,7 @@ import urllib.request
 from ai import search_prompts
 from data import files as data_files
 from helpers import dates, money, text_economia as text
-from integrations import aliexpress, keys, reclame_aqui, shopee, web
+from integrations import aliexpress, keys, shopee, store_rating, web
 from matching import item_name, size
 from search import direct as search_direct, results, silent_stores
 from services import shopping_list
@@ -284,7 +284,7 @@ def _link_ml(x):
     u = str(x.get("link") or "").split("#")[0]
     if "/mclics/" in u or re.match(r"https?://click", u):
         return None
-    if reclame_aqui.dominio_de(u) == "mercadolivre.com.br":
+    if store_rating.dominio_de(u) == "mercadolivre.com.br":
         return text.fonte_ok(u)
     pid = str(x.get("product_id") or "")
     return f"https://www.mercadolivre.com.br/p/{pid}" if re.fullmatch(r"MLB\d{6,}", pid) else None

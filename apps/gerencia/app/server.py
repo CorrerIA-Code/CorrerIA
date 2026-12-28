@@ -84,7 +84,11 @@ ACESSO = acesso.Acesso(settings.DATA_DIR, os.path.dirname(settings.SHARE_DIR), o
 
 
 class Handler(Pedido):
-    APP, DEV, MAX_CORPO = "GerencIA", settings.DEV, settings.MAX_CORPO
+    APP, MAX_CORPO = "GerencIA", settings.MAX_CORPO
+
+    @property
+    def DEV(self):  # no computador de quem programa, sem o Home Assistant
+        return settings.DEV
 
     @property
     def ACESSO(self):  # quem abre este app

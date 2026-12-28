@@ -631,7 +631,7 @@ class EnvioEmPartes(DadosCase):
         self.assertEqual(self.app.ok("DELETE", "api/upload/fedcba9876543210"), {"ok": True})
 
     def test_id_em_formato_errado_nao_e_rota(self):
-        for method, path, msg in (("GET", "api/upload/XYZ", "Arquivo não encontrado."), ("DELETE", "api/upload/abc", "Endereço não encontrado."),
+        for method, path, msg in (("GET", "api/upload/XYZ", "Não encontrado."), ("DELETE", "api/upload/abc", "Endereço não encontrado."),
                                   ("PUT", "api/upload/0123456789ABCDEF", "Endereço não encontrado."),
                                   ("POST", "api/upload/0123456789abcdef0/restore", "Endereço não encontrado.")):
             with self.subTest(path=path):

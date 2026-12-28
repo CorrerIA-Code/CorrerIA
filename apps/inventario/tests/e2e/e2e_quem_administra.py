@@ -6,8 +6,7 @@ import json
 import os
 import shutil
 
-import support as helpers
-from e2e_lib import SIZES, FakeHA, main
+from e2e_lib import SIZES, FakeHA, helpers, main
 
 SIZES.update(c390=(390, 844, True), t1000=(1000, 800, False))
 ANA, BETO = {"id": "u-ana", "is_admin": True}, {"id": "u-beto", "is_admin": False}

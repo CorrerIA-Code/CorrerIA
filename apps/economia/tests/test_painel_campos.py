@@ -80,9 +80,9 @@ class Obrigatorio(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "sem o Node")
     def test_recusar_o_foco_so_no_computador(self):
-        m = re.search(r"^function recusar\(.*?^\}", TEXTO, re.M | re.S)
-        self.assertIsNotNone(m)
-        js = m.group(0) + """
+        partes = [re.search(rf"^function {f}\(.*?^\}}", TEXTO, re.M | re.S) for f in ("recusar", "focarRecusado")]
+        self.assertTrue(all(partes))
+        js = "\n".join(m.group(0) for m in partes) + """
 const campo = (top, bottom) => { const feito = [], attrs = {}, ouv = {}; return { feito, attrs, ouv, setAttribute: (k, v) => (attrs[k] = v), removeAttribute: (k) => delete attrs[k], addEventListener: (n, f) => (ouv[n] = f), focus: (o) => feito.push(['foco', o]), scrollIntoView: (o) => feito.push(['rolou', o]), getBoundingClientRect: () => ({ top, bottom }) }; };
 const win = (fino) => ({ innerHeight: 800, matchMedia: (q) => ({ matches: q === '(hover: hover) and (pointer: fine)' && fino }) });
 const pc = campo(100, 150), cel = campo(100, 150), fora = campo(-40, -5);

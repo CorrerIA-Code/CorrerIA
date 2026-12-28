@@ -82,7 +82,7 @@ from flyers import instagram, weekly
 from helpers import dates, text_economia as text
 from integrations import (
     aliexpress, correria_economia as correria, google_routes, home_assistant, inventory, keys, mercado_livre, postal_code,
-    purchases, quotas, reclame_aqui, sensors, serpapi, shopee,
+    purchases, quotas, sensors, serpapi, shopee, store_rating,
 )
 from matching import barcodes, item_name, loose, suggestions, vocabulary
 from search import brands, compare, focused, queue, results, run as search_run, silent_stores
@@ -104,7 +104,11 @@ ACESSO = acesso.Acesso(settings.DATA, settings.SHARE_CASA, os.path.basename(sett
 
 # ---------- HTTP ----------
 class Painel(Pedido):
-    APP, DEV = "EconomIA", settings.ALLOW_ALL
+    APP = "EconomIA"
+
+    @property
+    def DEV(self):  # no computador de quem programa, sem o Home Assistant
+        return settings.ALLOW_ALL
 
     @property
     def ACESSO(self):  # quem abre este app
@@ -555,7 +559,7 @@ class Painel(Pedido):
                 novo = dado.get("serpapi")
                 if not novo:
                     seg.pop("serpapi", None)
-                    for arq in (serpapi.SERPAPI_CACHE, reclame_aqui.RECLAME_AQUI):
+                    for arq in (serpapi.SERPAPI_CACHE, store_rating.RECLAME_AQUI):
                         with contextlib.suppress(OSError):
                             os.remove(arq)
                 else:
@@ -1006,7 +1010,7 @@ class Painel(Pedido):
             if not nome:
                 return self.enviar(400, {"erro": "Mande a loja."})
             try:
-                return self.enviar(200, dict(reclame_aqui.reclame_aqui(nome, dado.get("link")), ok=True))
+                return self.enviar(200, dict(store_rating.reclame_aqui(nome, dado.get("link")), ok=True))
             except serpapi.ErroSerpApi as e:
                 return self.enviar(200, {"ok": False, "msg": str(e)})
         if rota == "/api/site-da-loja":  # Desde quando o site da loja existe, na janela dela

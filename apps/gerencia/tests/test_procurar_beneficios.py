@@ -210,7 +210,7 @@ class TestFerramenta(Base):
         return S.usar_ferramenta({"nome": "procurar_beneficios", "argumentos": a, "cliente": "CorrerIA"})["texto"]
 
     def test_pelo_correria(self):
-        f = next(x for x in S.ferramentas.FERRAMENTAS if x["nome"] == "procurar_beneficios")
+        f = next(x for x in S.FERRAMENTAS if x["nome"] == "procurar_beneficios")
         self.assertTrue(f["grava"])
         self.assertEqual(f["entrada"]["required"], ["grupo"])
         t = self.usar(grupo="cartoes")

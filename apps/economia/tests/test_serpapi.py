@@ -2,11 +2,13 @@
 import http.client
 import http.server
 import json
+import os
 import re
 import threading
 import unittest
 
-from apoio import Cenario, categoria
+from apoio import APP, Cenario, categoria
+import facade
 from test_api_fluxos import Servidor
 
 
@@ -534,9 +536,10 @@ class LimiteAcabaNoMeio(Cenario):
                 self.assertEqual(S._le(r, limite), veio)
 
     def test_toda_leitura_da_rede_passa_pelo_le(self):
-        with open(self.S.__file__, encoding="utf-8") as f:
-            fonte = f.read()
-        corpo = fonte[fonte.index("def _le("):fonte.index("def baixar(")]
+        # menos o sentido.py: uma resposta dele cortada no meio não abre como JSON, e o que se fala com o CorrerIA já trata isso como a conexão que caiu
+        with open(os.path.join(APP, "ai", "sentido.py"), encoding="utf-8") as f:
+            fonte = facade.source(APP).replace(f.read(), "")
+        corpo = re.search(r"^def _le\(.*?(?=^def )", fonte, re.M | re.S).group(0)
         diretas = [x for x in re.findall(r"(?<![\w.])(?:r|e|resp|res)\.read\([^\n]*", fonte.replace(corpo, ""))]
         self.assertEqual(diretas, [], "a resposta cortada no meio só conta como a conexão que caiu pelo _le")
 

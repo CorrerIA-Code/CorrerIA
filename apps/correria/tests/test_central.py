@@ -146,7 +146,8 @@ class Falsos:
                 self.modo["vezes"] += 1
                 return 529, {"type": "error", "error": {"type": "overloaded_error", "message": "Overloaded"}}
             if m == 429:
-                return 429, {"type": "error", "error": {"type": "rate_limit_error", "message": "limite"}}, {"retry-after": "7"}
+                h.cabecalhos = {"retry-after": "7"}
+                return 429, {"type": "error", "error": {"type": "rate_limit_error", "message": "limite"}}
             if m == 400:
                 return 400, {"type": "error", "error": {"type": "invalid_request_error", "message": "estranho"}}
             if m == 404:

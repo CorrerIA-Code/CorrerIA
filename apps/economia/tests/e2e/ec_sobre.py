@@ -16,6 +16,12 @@ sys.path.insert(0, APP)
 from shared import novidades  # noqa: E402
 
 GH = "https://github.com/CorrerIA-Code"
+
+
+def page_of(app):
+    """A página de cada módulo, no repositório que tem todos."""
+    return f"{GH}/CorrerIA" + ("" if app == "correria" else f"/tree/main/apps/{app}")
+
 APPS = [("CronologIA", "cronologia", "Agenda, remédios, rotinas e recompensas."),
         ("ResolvIA", "resolvia", "Listas de tarefas com prazos, pontos e repetição."),
         ("GerencIA", "gerencia", "Finanças: caixa, cartões e investimentos."),
@@ -156,16 +162,16 @@ async def main():
                 await pg.locator("#mp-sobre .dobrar-tudo").click()
                 check(await pg.locator("#novidades .nov-v").first.is_visible() and await pg.locator("#os-apps .sb-app").first.is_visible(), f"{tag}: o Abrir tudo abre")
                 linhas = await pg.evaluate("[...document.querySelectorAll('#os-apps .sb-app')].map(a => [a.querySelector('.sb-wm').textContent, a.getAttribute('href'), a.querySelector('.mb > span').textContent])")
-                check([tuple(x) for x in linhas] == [(n, f"{GH}/{r}", t) for n, r, t in APPS], f"{tag}: os oito apps, na ordem, cada um com a sua linha e o GitHub ({linhas})")
+                check([tuple(x) for x in linhas] == [(n, page_of(r), t) for n, r, t in APPS], f"{tag}: os oito apps, na ordem, cada um com a sua linha e o GitHub ({linhas})")
                 wms = await pg.evaluate("[...document.querySelectorAll('#os-apps .sb-wm')].map(w => w.innerHTML)")
                 check(wms == [f"{n[:-2]}<span>IA</span>" for n, _, _ in APPS], f"{tag}: o IA de cada nome na cor de destaque, sem espaço no meio")
                 check(await pg.locator("#os-apps .sb-app .h-ic svg").count() == 8, f"{tag}: cada app com o seu ícone")
                 aqui = pg.locator("#os-apps .sb-app.aqui")
-                check(await aqui.count() == 1 and await aqui.get_attribute("href") == f"{GH}/economia"
+                check(await aqui.count() == 1 and await aqui.get_attribute("href") == page_of("economia")
                       and [x.strip() for x in await pg.locator("#os-apps .sb-aqui").all_inner_texts()] == [f"Este app · v{VERSAO}"],
                       f"{tag}: o EconomIA marcado, Este app · v{VERSAO}")
                 links = await pg.evaluate("[...document.querySelectorAll('#mp-sobre a')].map(a => [a.getAttribute('href'), a.target, a.rel])")
-                check(links == [[f"{GH}/{r}", "_blank", "noopener"] for _, r, _ in APPS] + [[GH, "_blank", "noopener"]], f"{tag}: os 8 links abrem fora ({links})")
+                check(links == [[page_of(r), "_blank", "noopener"] for _, r, _ in APPS] + [[GH, "_blank", "noopener"]], f"{tag}: os 8 links abrem fora ({links})")
                 gh = pg.locator("#mp-sobre a.sb-github")
                 check((await gh.inner_text()).strip() == "Meu GitHub" and "btn" in await gh.get_attribute("class"), f"{tag}: Meu GitHub")
                 gb, pb = await gh.bounding_box(), await pg.locator("#os-apps").bounding_box()
@@ -206,7 +212,7 @@ async def main():
                         await pg.locator("#os-apps .sb-app").nth(1).click()
                     nova = await nova.value
                     await nova.wait_for_load_state()
-                    check(nova.url == f"{GH}/resolvia", f"{tag}: um toque abre o GitHub do app noutra aba ({nova.url})")
+                    check(nova.url == page_of("resolvia"), f"{tag}: um toque abre o GitHub do app noutra aba ({nova.url})")
                     await nova.close()
                     check((await tela(pg))["sobre"], f"{tag}: e o app fica em Sobre")
                     # recarregar (ou abrir o app de novo) volta em Sobre, e o Voltar ainda leva para Mais

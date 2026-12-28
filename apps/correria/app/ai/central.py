@@ -58,7 +58,7 @@ def _gravar_json(arq, d, modo=0o600):
     os.makedirs(os.path.dirname(arq), exist_ok=True)
     tmp = f"{arq}.{os.getpid()}.{threading.get_ident()}.tmp"
     try:
-        with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, modo), "w", encoding="utf-8") as f:
+        with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, modo), "w", encoding="utf-8") as f:
             json.dump(d, f, ensure_ascii=False)
         os.chmod(tmp, modo)
         os.replace(tmp, arq)

@@ -45,7 +45,7 @@ class Simulada(unittest.TestCase):
     def test_a_tela_ou_nao_achei(self):
         ia = S.chat_enviar({"texto": PERGUNTA})["mensagens"][-1]
         self.assertEqual((ia["texto"], ia["caminhos"]), ("Fica em Mais › Configurações › Opções › Fluxo de caixa.", [FLUXO]))
-        ia = S.chat_enviar({"texto": "Como faço para montar um submarino?"})["mensagens"][-1]
+        ia = S.chat_enviar({"texto": "Como faço para pilotar um submarino?"})["mensagens"][-1]
         self.assertEqual((ia["texto"], "caminhos" in ia), ("Não achei isso no manual do GerencIA.", False))
 
 
@@ -59,7 +59,7 @@ class AFerramenta(unittest.TestCase):
         self.assertIn('\nO que está ligado agora: {"Usar IA":true', txt)
         self.assertEqual(S.CORRERIA_USO["ultimo"]["nome"], "como_usar")
         for a in ({"pergunta": " "}, {}):
-            with self.assertRaises(S.ferramentas.ErroFerramenta) as e:
+            with self.assertRaises(S.ErroFerramenta) as e:
                 S.usar_ferramenta({"nome": "como_usar", "argumentos": a})
             self.assertEqual(str(e.exception), "pergunta: o que a pessoa quer saber fazer no app.")
 

@@ -38,11 +38,11 @@ class Tela1172(unittest.TestCase):
         self.assertIn('case "item-edit": if (item) openEditor({ item }); break;', self.js)
 
     def test_duas_colunas_a_partir_de_1200px(self):
-        bloco = self.css[self.css.index("/* 1.172.0 (o dono, com o print dos Itens"):]
         # As Vendas, com quatro botões em toda linha, ficam em uma coluna 1.223.0: o cartão Consumíveis acabando do Agora também; E o Garantias
         # vencendo; E o Pilhas fracas; a lista dos aparelhos do Home Assistant (ap-l) tem as colunas dela
         sel = ":where(.zone:not(.fechada), #results, .mscreen.bens, #home-cons, #home-pilhas, #home-garantias) > .ilist:not(.rooms, .ap-l, .vendas *)"
-        self.assertLess(bloco.index("@media (min-width: 1200px) {"), bloco.index(sel))
+        bloco = self.css[self.css.rindex("@media", 0, self.css.index(sel)):]
+        self.assertTrue(bloco.startswith("@media (min-width: 1200px) {"))
         self.assertIn(sel + " {\n    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0;", bloco.replace("\r\n", "\n"))
         # a linha em pé entre as colunas e o vão de cada lado
         self.assertIn(sel + " > li:nth-child(odd) { padding-left: 0; padding-right: 14px; box-shadow: inset -1px 0 0 var(--line); }", bloco)

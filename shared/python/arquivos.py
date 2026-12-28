@@ -72,11 +72,11 @@ def gravar(caminho, conteudo, modo=None):
     with trava(caminho):
         try:
             with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_BINARY", 0), modo or 0o644), "wb") as f:
+                if modo:  # antes de escrever: o conteúdo nunca fica à vista, nem num temporário que sobrou de outra vez
+                    os.chmod(tmp, modo)
                 f.write(conteudo if isinstance(conteudo, (bytes, bytearray)) else conteudo.encode("utf-8"))
                 f.flush()
                 os.fsync(f.fileno())
-            if modo:
-                os.chmod(tmp, modo)
             trocar(tmp, caminho)
         except BaseException:
             apagar(tmp)

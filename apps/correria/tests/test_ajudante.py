@@ -414,9 +414,8 @@ class APrimeiraVez(Oficina):
         A.gravar(os.path.join(A.CASA, "config.json"), {"endereco": "http://x", "id": "a" * 12, "chave": "ab" * 32, "pastas": []})
         with mock.patch.object(A.Ajudante, "laco", lambda s: None):
             self.assertEqual(self.principal("--fundo")[0], 0)
-            f = A.sozinho()
-            self.assertEqual((A.sozinho(), self.principal("--fundo")[0]), (None, 0))
-            f.close()
+            with A.sozinho():
+                self.assertEqual((A.sozinho(), self.principal("--fundo")[0]), (None, 0))
 
     def test_o_atalho(self):
         with mock.patch.object(A.subprocess, "run", return_value=mock.Mock(returncode=0)) as r, mock.patch.dict(os.environ, {"APPDATA": "C:/x's"}):

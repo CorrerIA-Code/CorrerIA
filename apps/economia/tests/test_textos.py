@@ -23,6 +23,13 @@ def le(*partes):
 PAGINA, SERVIDOR = le("page", "painel.html"), facade.source(os.path.join(RAIZ, "app"))
 
 
+def modulos():
+    """O caminho de cada arquivo do servidor, a partir do app/, sem as cópias de shared/."""
+    for pasta, dentro, arqs in os.walk(APP):
+        dentro[:] = sorted(d for d in dentro if d not in ("shared", "www", "__pycache__"))
+        yield from (os.path.relpath(os.path.join(pasta, x), APP).replace(os.sep, "/") for x in sorted(arqs) if x.endswith(".py"))
+
+
 class NaTela(unittest.TestCase):
     def test_as_frases_da_familia(self):
         S, pasta, _ = servidor({})
@@ -51,12 +58,12 @@ class NaTela(unittest.TestCase):
         """A skill textos, regra 9: nem na tela nem nas ferramentas do CorrerIA um «ainda» («Nenhuma lista ainda.»): o vazio e a
         espera dizem o que houve e o que fazer. Fica o do sentido.py, igual nos apps, que o servidor troca pelo passo no CorrerIA."""
         achei = []
-        for nome in sorted(x for x in os.listdir(APP) if x.endswith(".py")):
+        for nome in modulos():
             arvore = ast.parse(le("app", nome))
             docs = {id(n.body[0].value) for n in ast.walk(arvore) if isinstance(n, (ast.FunctionDef, ast.ClassDef, ast.Module)) and n.body and isinstance(n.body[0], ast.Expr)}
             achei += [f"{nome}: {n.value.strip()[:160]}" for n in ast.walk(arvore)
                       if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs and re.search(r"\bainda\b", n.value, re.I)]
-        self.assertEqual(achei, ["sentido.py: O CorrerIA ainda não tem a chave do Gemini."])
+        self.assertEqual(achei, ["ai/sentido.py: O CorrerIA ainda não tem a chave do Gemini."])
         pagina = re.sub(r"/\*.*?\*/|<!--.*?-->", "", PAGINA, flags=re.S).split("\n")
         self.assertGreater(len(pagina), 5000)
         self.assertEqual([x.strip()[:160] for x in pagina if re.search(r"\bainda\b", re.sub(r"(?:^|\s)//.*", "", x), re.I)], [])
@@ -67,7 +74,7 @@ class NaTela(unittest.TestCase):
         arvore, linhas = ast.parse(SERVIDOR), SERVIDOR.splitlines()
         registro = set()
         for n in ast.walk(arvore):
-            if isinstance(n, ast.Call) and getattr(n.func, "id", "") in ("log", "com_motivo", "_ha_falhou", "ErroCota", "_guardar_ruim"):
+            if isinstance(n, ast.Call) and (getattr(n.func, "id", "") or getattr(n.func, "attr", "")) in ("log", "com_motivo", "_ha_falhou", "ErroCota", "_guardar_ruim"):
                 registro.update(id(x) for x in ast.walk(n))
         achei = []
         for h in ast.walk(arvore):
@@ -83,7 +90,9 @@ class NaTela(unittest.TestCase):
 
     def test_um_nome_uma_funcao(self):
         """Duas funções com o mesmo nome: a de baixo toma o lugar da de cima, sem erro nenhum ao abrir."""
-        for arq in ("server.py", "graficos.py"):
+        arqs = list(modulos())
+        self.assertGreater(len(arqs), 60)
+        for arq in arqs:
             nomes = collections.Counter(n.name for n in ast.parse(le("app", arq)).body if isinstance(n, (ast.FunctionDef, ast.ClassDef)))
             self.assertEqual([n for n, q in nomes.items() if q > 1], [], arq)
         nomes = collections.Counter(re.findall(r"^function ([\w$]+)\(", PAGINA, re.M))

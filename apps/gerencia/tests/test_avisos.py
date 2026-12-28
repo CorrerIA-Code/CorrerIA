@@ -15,7 +15,7 @@ from integrations import avisos_gerencia as A  # noqa: E402  (o importar_servido
 from services import calc  # noqa: E402
 from shared import aviso_celular
 
-FONTES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "e2e", "fixtures", "fontes")
+FONTES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "e2e", "fixtures", "fonts")
 
 # o Home Assistant: a Ana tem um Pixel (rastreador com outro nome) e um relógio; o Beto, só o rastreador do roteador
 ESTADOS = [

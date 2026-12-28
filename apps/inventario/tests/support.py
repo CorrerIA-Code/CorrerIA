@@ -97,8 +97,11 @@ def banco_de(pasta: str):
     """O banco (inventaria.db) de uma pasta de dados, aberto pelo teste como o app abre."""
     if APP not in sys.path:
         sys.path.insert(0, APP)
-    import server
-    return server.banco.Banco(pasta, "inventaria", server.DOCS, server._visoes(), server.VERSION, lambda *a: None)
+    import server  # noqa: F401  carrega os módulos na ordem do app: um chama o outro
+    import settings
+    from data import store
+    from shared import banco
+    return banco.Banco(pasta, "inventaria", store.DOCS, store._visoes(), settings.VERSION, lambda *a: None)
 
 
 def um_item_ruim(raiz: str) -> list:

@@ -2535,6 +2535,12 @@ class TestMaisSobre(TelaMais):
     cada um com a sua linha e o link para o GitHub (este marcado com a versão), e Meu GitHub. A mesma página do CronologIA."""
 
     GH = "https://github.com/CorrerIA-Code"
+
+    @classmethod
+    def page_of(cls, app):
+        """A página de cada módulo, no repositório que tem todos."""
+        return f"{cls.GH}/CorrerIA" + ("" if app == "correria" else f"/tree/main/apps/{app}")
+
     APPS = [("CronologIA", "cronologia", "Agenda, remédios, rotinas e recompensas."),
             ("ResolvIA", "resolvia", "Listas de tarefas com prazos, pontos e repetição."),
             ("GerencIA", "gerencia", "Finanças: caixa, cartões e investimentos."),
@@ -2594,7 +2600,7 @@ class TestMaisSobre(TelaMais):
         self.clicar("#os-apps .mais-head")
         self.assertTrue(self.js("document.querySelector('#os-apps .sb-apps').offsetHeight > 0"))
         linhas = self.js("[...document.querySelectorAll('#os-apps .sb-app')].map(a => [a.querySelector('.sb-wm').textContent, a.getAttribute('href'), a.querySelector('.mb > span').textContent])")
-        self.assertEqual([tuple(x) for x in linhas], [(n, f"{self.GH}/{r}", t) for n, r, t in self.APPS])
+        self.assertEqual([tuple(x) for x in linhas], [(n, self.page_of(r), t) for n, r, t in self.APPS])
         self.assertEqual(self.js("[...document.querySelectorAll('#os-apps .sb-wm')].map(w => w.innerHTML)"),
                          [f"{n[:-2]}<span>IA</span>" for n, _, _ in self.APPS], "o IA de cada nome na cor de destaque, sem espaço no meio")
         self.assertEqual(self.conta("#os-apps .sb-app .mais-ic svg"), 8, "cada app com o seu ícone")
@@ -2605,13 +2611,13 @@ class TestMaisSobre(TelaMais):
         self.assertEqual(self.js("T.VERSAO"), v, "a mesma versão do config.yaml")
         aqui = self.pg.locator("#os-apps .sb-app.aqui")
         self.assertEqual(aqui.count(), 1)
-        self.assertEqual(aqui.get_attribute("href"), f"{self.GH}/gerencia")
+        self.assertEqual(aqui.get_attribute("href"), self.page_of("gerencia"))
         self.assertEqual(self.textos("#os-apps .sb-aqui"), [f"Este app · v{v}"])
 
     def test_os_oito_links_abrem_fora_e_meu_github(self):
         self.abrir_sobre()
         links = self.js("[...document.querySelectorAll('#app .sb-pagina a')].map(a => [a.getAttribute('href'), a.target, a.rel])")
-        self.assertEqual(links, [[f"{self.GH}/{r}", "_blank", "noopener"] for _, r, _ in self.APPS] + [[self.GH, "_blank", "noopener"]])
+        self.assertEqual(links, [[self.page_of(r), "_blank", "noopener"] for _, r, _ in self.APPS] + [[self.GH, "_blank", "noopener"]])
         gh = self.pg.locator("#app a.sb-github")
         self.assertEqual((gh.inner_text().strip(), gh.get_attribute("class")), ("Meu GitHub", "btn pri larga sb-github"))
         self.assertEqual(self.js("[...document.querySelectorAll('#app .sb-pagina a')].some(a => a.closest('[data-a]'))"), False, "um toque abre o link, não uma ação do app")

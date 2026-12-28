@@ -11,10 +11,13 @@ import types
 
 class Facade(types.ModuleType):
     """Um nome igual pode ser outra coisa em outro módulo (o datetime é a classe num e o módulo no outro): vale o do primeiro que o tem, e a troca vai só
-    para os que têm esse mesmo objeto."""
+    para os que têm esse mesmo objeto. Só a função text() de um passa na frente do módulo do servidor que outro importou «as text»."""
 
     def _homes(self, name):
-        found = [m for m in self.__dict__["_facade_modules"] if name in m.__dict__]
+        modules = self.__dict__["_facade_modules"]
+        found = [m for m in modules if name in m.__dict__]
+        if found and any(found[0].__dict__[name] is m for m in modules):
+            found = [m for m in found if not isinstance(m.__dict__[name], types.ModuleType)] or found
         return [m for m in found if m.__dict__[name] is found[0].__dict__[name]]
 
     def __getattr__(self, name):

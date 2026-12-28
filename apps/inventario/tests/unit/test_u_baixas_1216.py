@@ -49,7 +49,7 @@ class TestFrases(UnitBase):
         self.assertIn('"id": "depreciacao", "titulo": "Valor dos bens daqui a um ano"', le("app", "services", "graficos_inventario.py"))
 
     def test_repositorio(self):
-        y = le("repository.yaml")
+        y = le("..", "..", "repository.yaml")  # um só, na raiz
         self.assertRegex(y, r'(?m)^maintainer: CorrerIA Code$')
         self.assertRegex(y, r'(?m)^url: "https://github\.com/')
 

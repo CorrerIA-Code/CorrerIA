@@ -6,6 +6,7 @@ conferência e, no fim, o total."""
 from __future__ import annotations
 
 import asyncio
+import importlib
 import json
 import os
 import sys
@@ -27,7 +28,7 @@ COV = os.environ.get("E2E_COV")  # pasta: grava a cobertura do app.js (tools/cob
 # pasta: linhas, caminhos e funções de cada .js da tela (tools/cobertura_tela.py): importar o tests/cobertura_tela.py (igual nos
 # apps em Python) liga a medida em toda página que o Playwright abrir, também na API assíncrona daqui. Sem a variável, nada muda.
 if os.environ.get("COBERTURA_TELA"):
-    import cobertura_tela  # noqa: E402,F401
+    importlib.import_module("cobertura_tela")
 
 ANDROID_APP_UA = ("Mozilla/5.0 (Linux; Android 14; SM-S921B Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 "
                   "Chrome/130.0 Mobile Safari/537.36 Home Assistant/2026.10.1-full")

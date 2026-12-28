@@ -83,7 +83,7 @@ class Handler(Pedido):
 
     def permitido(self):
         if self.caminho() == "/api/integracao/ferramentas":
-            if correria.correria_ligada() and correria.CORRERIA.autorizado(self.headers):
+            if correria.correria_ligada() and correria.CORRERIA.autorizado(self.headers, marcar=False):  # quem marca o último uso é a ferramenta
                 return True
             self.enviar(401, {"erro": "Chave inválida ou CorrerIA desligado no OdisseIA."})
             return False

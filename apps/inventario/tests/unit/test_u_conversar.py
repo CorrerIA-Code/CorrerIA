@@ -196,7 +196,9 @@ class Instrucoes(UnitBase):
 
     def test_nome_de_quem_usa(self):
         self.assertIn("Quem está usando agora: Davi. Cada item diz quem o cadastrou", server.chat_prompt(msgs("oi"), {}, "Davi"))
-        self.assertIn("da casa, dentro", server.chat_prompt(msgs("oi"), {}, None))
+        p = server.chat_prompt(msgs("oi"), {}, None)
+        self.assertIn("o app de inventário da casa.\n", p)
+        self.assertNotIn("Quem está usando", p)
 
     def test_conversa_na_ordem(self):
         p = server.chat_prompt(msgs("quanto vale a sala?", "R$ 7.630", "e a cozinha?"), {}, None)

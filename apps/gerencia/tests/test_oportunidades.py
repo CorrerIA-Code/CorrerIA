@@ -611,7 +611,7 @@ class TestAvisar(ComServidor):
 
     def test_vai_para_os_celulares_de_quem_foi_escolhido(self):
         d = self.salvar(op_aviso=True, op_para=["person.ana"], op_ipca=7, op_pre=13.5)
-        with mock.patch.object(A, "endereco_app", return_value="/app/a1b2_gerencia"):
+        with mock.patch.object(A.aviso_celular, "endereco_app", return_value="/app/a1b2_gerencia"):
             self.assertEqual(S.avisar_oport(d), 2, "os dois celulares da Ana")
         alvo, corpo = self.enviados[0]
         self.assertEqual(alvo, "mobile_app_celular_da_ana")

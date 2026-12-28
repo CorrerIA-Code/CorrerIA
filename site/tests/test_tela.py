@@ -36,9 +36,8 @@ class Casa(unittest.TestCase):
         porta = porta_livre()
         cls.base = f"http://127.0.0.1:{porta}"
         cls.registro = os.path.join(cls.pasta, "registro.txt")
-        saida = open(cls.registro, "w", encoding="utf-8")
-        cls.addClassCleanup(saida.close)
-        cls.no = subprocess.Popen(["node", os.path.join(AQUI, "_casa.mjs"), cls.pasta, str(porta)], stdout=saida, stderr=subprocess.STDOUT)
+        with open(cls.registro, "w", encoding="utf-8") as saida:
+            cls.no = subprocess.Popen(["node", os.path.join(AQUI, "_casa.mjs"), cls.pasta, str(porta)], stdout=saida, stderr=subprocess.STDOUT)
         cls.addClassCleanup(cls.no.wait, 10)
         cls.addClassCleanup(cls.no.kill)
         for _ in range(100):

@@ -872,8 +872,9 @@ def principal(args, perguntar=input):
         trava = sozinho()
         if not trava:
             return 0
-        anotar(f"Ajudante {VERSAO} ligado.")
-        Ajudante(conf).laco()
+        with trava:
+            anotar(f"Ajudante {VERSAO} ligado.")
+            Ajudante(conf).laco()
         return 0
     print("CorrerIA: o ajudante deste computador\n")
     if CODIGO and ENDERECO:
