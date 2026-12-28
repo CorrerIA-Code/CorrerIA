@@ -302,7 +302,8 @@ class NaTela(Tela166):
 
     def test_os_cartoes_fecham(self):
         self.ir()
-        self.assertFalse(self.pg.is_visible(".busca-linha .dobrar-tudo"), "sem cartão, sem o Fechar tudo")
+        # sem cartão, sem o Fechar tudo: ele nasce à vista e o dobrartudo.js o esconde
+        self.pg.wait_for_function("getComputedStyle(document.querySelector('.busca-linha .dobrar-tudo')).display === 'none'")
         self.procura("geladeira")
         self.pg.wait_for_function("getComputedStyle(document.querySelector('.busca-linha .dobrar-tudo')).display !== 'none'")
         self.assertEqual(self.pg.inner_text(".busca-linha .dobrar-tudo").strip(), "Fechar tudo")

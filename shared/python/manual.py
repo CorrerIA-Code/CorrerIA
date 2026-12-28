@@ -170,7 +170,8 @@ class Manual:
             for c in CAMINHO.finditer(t["texto"]):
                 ps = _caminho(c.group(1))
                 if not de_fora.search(t["texto"][max(0, c.start() - 80):c.start()]):
-                    vistos.setdefault(dobrar("›".join(ps)), ps)
+                    for n in range(len(ps), min(len(ps), 4) - 1, -1):  # quem escreve até a chave diz também o cartão dela
+                        vistos.setdefault(dobrar("›".join(ps[:n])), ps[:n])
         return sorted(vistos.values(), key=lambda ps: (-len(ps), -len("".join(ps))))
 
     def caminhos(self, resposta, quantos=2):

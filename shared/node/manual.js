@@ -163,8 +163,12 @@ export class Manual {
     const vistos = new Map();
     for (const t of this.trechos())
       for (const m of t.texto.matchAll(CAMINHO())) {
-        const ps = caminho(m[1]), k = dobrar(ps.join("›"));
-        if (!deFora.test(t.texto.slice(Math.max(0, m.index - 80), m.index)) && !vistos.has(k)) vistos.set(k, ps);
+        const ps = caminho(m[1]);
+        if (deFora.test(t.texto.slice(Math.max(0, m.index - 80), m.index))) continue;
+        for (let n = ps.length; n >= Math.min(ps.length, 4); n--) { // quem escreve até a chave diz também o cartão dela
+          const parte = ps.slice(0, n), k = dobrar(parte.join("›"));
+          if (!vistos.has(k)) vistos.set(k, parte);
+        }
       }
     return [...vistos.values()].sort((a, b) => b.length - a.length || b.join("").length - a.join("").length);
   }

@@ -92,6 +92,11 @@ test("os caminhos da tela: só os do manual, na ordem da resposta, sem os de out
   assert.deepEqual(m.caminhos("Abra Mais › Família", 0), []);
   assert.deepEqual(m.caminhos("Toque em Mais › Foguetes."), []);
   assert.deepEqual(m.caminhos(null), []);
+  // o manual escreve até a chave: a resposta que para no cartão dela também abre
+  const fundo = path.join(pasta, "fundo.md");
+  fs.writeFileSync(fundo, "# App\n\n## Receita\n\nLigue em **Mais › Configurações › Opções › Nova folha › Receita da internet**.");
+  assert.deepEqual(new Manual("MemorIA", [fundo]).caminhos("Ligue em Mais › Configurações › Opções › Nova folha."),
+    [["Mais", "Configurações", "Opções", "Nova folha"]]);
   // no próprio EconomIA, o caminho é dele
   assert.ok(new Manual("EconomIA", [arq]).conhecidos().some((c) => c.at(-1) === "Listas"));
 });

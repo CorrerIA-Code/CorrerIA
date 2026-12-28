@@ -97,6 +97,11 @@ class OManual(unittest.TestCase):
         self.assertEqual([list(c) for c in m.caminhos("Abra **Mais › Família**. Antes, ligue em Configurações > Opções > Avisos.")], [fa, av])
         for txt, n in (("Abra Mais › Família", 0), ("Toque em Mais › Foguetes.", 2), (None, 2)):
             self.assertEqual(m.caminhos(txt, n), [])
+        # o manual escreve até a chave: a resposta que para no cartão dela também abre
+        fundo = self.arq.with_name("fundo.md")
+        fundo.write_text("# App\n\n## Receita\n\nLigue em **Mais › Configurações › Opções › Nova folha › Receita da internet**.", encoding="utf-8")
+        self.assertEqual([list(c) for c in manual.Manual("MemorIA", [str(fundo)]).caminhos("Ligue em Mais › Configurações › Opções › Nova folha.")],
+                         [["Mais", "Configurações", "Opções", "Nova folha"]])
         self.assertIn("Listas", [c[-1] for c in manual.Manual("ResolvIA", [str(self.arq)]).conhecidos()], "no próprio app, o caminho é dele")
 
     def test_o_que_vai_no_pedido(self):
