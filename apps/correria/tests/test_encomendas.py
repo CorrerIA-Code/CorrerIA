@@ -349,7 +349,7 @@ class AsFerramentas(Base):
         self.assertTrue(self.usar("correria_mudar_encomenda", {"id": "e1", "acao": "nao_guardar"})[1])
 
     def test_o_quadro(self):
-        self.assertEqual(S.MODELOS[-1], ("encomendas", "Encomendas", "O que chega hoje e o que está a caminho.", ""))
+        self.assertEqual(S.MODELOS_DO_QUADRO[-1], ("encomendas", "Encomendas", "O que chega hoje e o que está a caminho.", ""))
         self.ligada()
         self.assertEqual(S.linhas_modelo("encomendas", [], {}, S._leituras_do_quadro(lambda *t: "encomendas" in t)), [{"nome": "Nenhuma encomenda a caminho", "valor": "", "nada": True}])
         self.vem()

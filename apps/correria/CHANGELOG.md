@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.209.0
+
+- **Endereço novo**: o CorrerIA agora vem do repositório **CorrerIA**, junto com os outros módulos. As próximas versões saem por ele.
+- **Os seus dados vêm junto**: ao ligar pela primeira vez, o CorrerIA recebe o que o app antigo guardou: os dados, as fotos, as chaves e as contas ligadas. Se algo não chegar, o sino do Home Assistant avisa, e nada se perde.
+
 ## 1.208.0
 
 - **Chaves e contas da casa**: só quem administra troca, conecta ou apaga. As outras pessoas continuam vendo o que está ligado e usando.

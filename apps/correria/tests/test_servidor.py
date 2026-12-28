@@ -2789,7 +2789,7 @@ class TestTunel(unittest.TestCase):
     def url(self, caminho):
         return f"http://127.0.0.1:{S.SERVIDOR_TUNEL['s'].server_address[1]}{caminho}"
 
-    def pedir_url(self, caminho, **cab):
+    def pedir(self, caminho, **cab):
         req = urllib.request.Request(self.url(caminho), headers=cab)
         with urllib.request.urlopen(req, timeout=5) as r:
             return json.loads(r.read())

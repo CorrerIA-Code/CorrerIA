@@ -16,7 +16,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LUGARES = (
     ("config.yaml", r'^(version: ")([^"]+)(")'),
     (os.path.join("app", "settings.py"), r'^(VERSAO = ")([^"]+)(")'),
-    (os.path.join("web", "core", "constants.js"), r"^(const VERSAO = ')([^']+)(';)"),
+    (os.path.join("web", "core", "constants.js"), r"^((?:export )?const VERSAO = ')([^']+)(';)"),
 )
 VERSAO_RE = re.compile(r"^\d+\.\d+\.\d+$")
 
@@ -46,7 +46,7 @@ def gravar(nova, raiz=RAIZ):
         texto, n = re.subn(padrao, lambda m: m.group(1) + nova + m.group(3), texto, count=1, flags=re.M)
         if n != 1:
             raise ValueError(f"não achei a versão em {rel}")
-        with open(caminho, "w", encoding="utf-8") as f:
+        with open(caminho, "w", encoding="utf-8", newline="\n") as f:
             f.write(texto)
 
 

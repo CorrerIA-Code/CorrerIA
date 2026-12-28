@@ -1,5 +1,5 @@
 name: InventarIA
-version: "1.246.0"
+version: "1.247.0"
 image: ghcr.io/correria-code/inventario
 slug: inventario
 description: Inventário com fotos, valores, relatório em PDF e leitura de fotos por IA.

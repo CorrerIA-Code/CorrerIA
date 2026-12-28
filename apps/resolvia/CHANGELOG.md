@@ -1,5 +1,10 @@
 # Mudanças
 
+## 2.202.0
+
+- **Endereço novo**: o ResolvIA agora vem do repositório **CorrerIA**, junto com os outros módulos. As próximas versões saem por ele.
+- **Os seus dados vêm junto**: ao ligar pela primeira vez, o ResolvIA recebe o que o app antigo guardou: os dados, as fotos, as chaves e as contas ligadas. Se algo não chegar, o sino do Home Assistant avisa, e nada se perde.
+
 ## 2.201.7
 
 - **Segurança**: os programas que vêm junto do app foram atualizados, com as correções mais novas.

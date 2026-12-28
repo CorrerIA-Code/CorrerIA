@@ -1,6 +1,6 @@
 # https://developers.home-assistant.io/docs/apps/configuration
 name: ResolvIA
-version: "2.201.7"
+version: "2.202.0"
 image: ghcr.io/correria-code/resolvia
 slug: resolvia
 description: As listas de tarefas num visual caprichado, com tarefas que voltam sozinhas e leitura de listas por foto.

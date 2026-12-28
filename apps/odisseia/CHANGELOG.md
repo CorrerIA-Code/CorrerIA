@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.108.0
+
+- **Endereço novo**: o OdisseIA agora vem do repositório **CorrerIA**, junto com os outros módulos. As próximas versões saem por ele.
+- **Os seus dados vêm junto**: ao ligar pela primeira vez, o OdisseIA recebe o que o app antigo guardou: os dados, as fotos, as chaves e as contas ligadas. Se algo não chegar, o sino do Home Assistant avisa, e nada se perde.
+
 ## 0.107.0
 
 - **Kindle**: a página do livro em **Lendo** acompanha o seu Kindle. Cada pessoa entra com a conta da Amazon dela, em **Configurações › Integrações › Kindle**. A ficha do livro precisa ter o total de páginas. A Amazon não tem um caminho oficial para isso: se ela mudar o site, a leitura pode parar.

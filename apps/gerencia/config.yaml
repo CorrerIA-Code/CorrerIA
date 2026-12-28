@@ -1,5 +1,5 @@
 name: GerencIA
-version: "1.230.0"
+version: "1.231.0"
 image: ghcr.io/correria-code/gerencia
 slug: gerencia
 description: Seu caixa (recebimentos, despesas, fixos e cartões) e seus investimentos, com fluxo de caixa, projeções e leitura por IA.

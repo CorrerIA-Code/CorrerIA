@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.231.0
+
+- **Endereço novo**: o GerencIA agora vem do repositório **CorrerIA**, junto com os outros módulos. As próximas versões saem por ele.
+- **Os seus dados vêm junto**: ao ligar pela primeira vez, o GerencIA recebe o que o app antigo guardou: os dados, as fotos, as chaves e as contas ligadas. Se algo não chegar, o sino do Home Assistant avisa, e nada se perde.
+
 ## 1.230.0
 
 - **Chaves e contas da casa**: só quem administra troca, conecta ou apaga. As outras pessoas continuam vendo o que está ligado e usando.

@@ -10,31 +10,37 @@ import types
 
 
 class Facade(types.ModuleType):
+    """Um nome igual pode ser outra coisa em outro módulo (o datetime é a classe num e o módulo no outro): vale o do primeiro que o tem, e a troca vai só
+    para os que têm esse mesmo objeto."""
+
+    def _homes(self, name):
+        found = [m for m in self.__dict__["_facade_modules"] if name in m.__dict__]
+        return [m for m in found if m.__dict__[name] is found[0].__dict__[name]]
+
     def __getattr__(self, name):
         if name.startswith("__"):
             raise AttributeError(name)
-        for m in self.__dict__["_facade_modules"]:
-            if name in m.__dict__:
-                return m.__dict__[name]
-        raise AttributeError(f"nenhum módulo do servidor tem «{name}»")
+        homes = [] if name in self.__dict__["_facade_gone"] else self._homes(name)
+        if not homes:
+            raise AttributeError(f"nenhum módulo do servidor tem «{name}»")
+        return homes[0].__dict__[name]
 
     def __setattr__(self, name, value):
-        homes = [m for m in self.__dict__["_facade_modules"] if name in m.__dict__] or self.__dict__["_facade_homes"].get(name) or [self]
-        for m in homes:
+        for m in self.__dict__["_facade_gone"].pop(name, None) or self._homes(name) or [self]:
             m.__dict__[name] = value
 
     def __delattr__(self, name):
-        homes = [m for m in self.__dict__["_facade_modules"] if name in m.__dict__]
+        homes = self._homes(name)
         if not homes:
             raise AttributeError(name)
-        self.__dict__["_facade_homes"][name] = homes  # o mock.patch apaga e põe de volta: volta para o mesmo lugar
+        self.__dict__["_facade_gone"][name] = homes  # o mock.patch apaga e põe de volta: volta para o mesmo lugar
         for m in homes:
             del m.__dict__[name]
 
 
 def install(server, modules):
     server.__dict__["_facade_modules"] = [server, *(importlib.import_module(m) for m in modules.split())]
-    server.__dict__["_facade_homes"] = {}
+    server.__dict__["_facade_gone"] = {}
     server.__class__ = Facade
     return server
 
