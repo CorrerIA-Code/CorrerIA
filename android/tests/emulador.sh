@@ -27,8 +27,9 @@ testar() {
 FALHOU=0
 adb install -r -t $SAIDA/debug/phone-debug.apk && adb install -r -t $SAIDA/androidTest/debug/phone-debug-androidTest.apk || exit 1
 for t in AplicativoTest FotosTest TresModosTest; do testar $t || FALHOU=1; done
-# o registro do Android não pode dizer nada da pessoa: o endereço, a sessão, a posição, as medidas nem o texto de um aviso
-if grep -hE "CorrerIA *\(" android/shots/*.logcat.txt | grep -E "localhost|correria=|20\.[0-9]{3}|70\.?5|Padaria|Vitamina|Regar|receita"; then echo "::error::o registro do Android diz o que não pode"; FALHOU=1; fi
+# o registro do Android não pode dizer nada da pessoa: o endereço, a sessão, a posição, as medidas nem o texto de um aviso (sem a hora
+# da linha, que às 21:49:20.075 parecia uma posição)
+if grep -hE "CorrerIA *\(" android/shots/*.logcat.txt | sed -E 's/^[0-9-]+ [0-9:.]+ //' | grep -E "localhost|correria=|20\.[0-9]{3}|70\.?5|Padaria|Vitamina|Regar|receita"; then echo "::error::o registro do Android diz o que não pode"; FALHOU=1; fi
 # pelo serviço do Google de verdade: depende dele e da internet, então só avisa
 if [ "${COM_GOOGLE:-}" = 1 ]; then testar AvisoDeVerdadeTest && echo "::notice::o aviso chegou pelo serviço do Google" || echo "::warning::o aviso pelo serviço do Google não chegou no emulador"; fi
 
