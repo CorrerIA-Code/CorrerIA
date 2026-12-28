@@ -77,6 +77,7 @@ import { SettingsScreen } from "../screens/settings/settings.js";
 import { SettingsAi } from "../screens/settings/settings-ai.js";
 import { appStyles } from "../styles/index.js";
 import { temHA } from "../shared/basics.js";
+import { opening } from "../shared/opening.js";
 // The Tela cheia only from this width on (the same as the MemorIA, and where the sheet goes beside the cards)
 const FULL_MIN = 1100;
 // ?novo=<tipo>&janela=1 ({tipo}), a página só com a janela de cadastro do tipo, dentro de um quadro do CorrerIA: sem a barra de baixo, a lateral e o
@@ -365,6 +366,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
 
   updated(changed) {
     this.toggleAttribute("dark", this._dark);
+    if (!this._ready || changed.has("_ready")) opening(!this._ready && !this._haFora && !this._bootError, this._dark); // a logo, até a agenda chegar
     this._mosaicoDepois(); // O mosaico do Agora (só no computador) e a seta de cada cartão (_setas)
     this._buscaConfig();
     this._cfgPares(); // As Configurações em linhas de dois no computador (busca.js)
@@ -547,7 +549,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     this._donosMemo = null;
     ligarFeriados(this._app("feriados", true) !== false);
     if (!this._ready) {
-      return html`<div class="root"><div class="app"><main><div class="boot-msg">${this._haFora ? html`${icon("wifi-off")}<span>Sem conexão com o ${window.appsDoSite.casa().ha ? "Home Assistant" : "site"}. Reconectando…</span>` : this._bootError ? html`${icon("circle-alert")}<span>Não consegui abrir o CronologIA: ${this._bootError}. Tentando de novo…</span>` : html`<span class="spin">${icon("loader-circle")}</span><span>Abrindo a agenda…</span>`}</div></main></div></div>`;
+      return html`<div class="root"><div class="app"><main><div class="boot-msg">${this._haFora ? html`${icon("wifi-off")}<span>Sem conexão com o ${window.appsDoSite.casa().ha ? "Home Assistant" : "site"}. Reconectando…</span>` : this._bootError ? html`${icon("circle-alert")}<span>Não consegui abrir o CronologIA: ${this._bootError}. Tentando de novo…</span>` : nothing}</div></main></div></div>`;
     }
     const view = this._shownView();
     const accent = this._accent();

@@ -1,0 +1,15 @@
+<!-- A abertura do EconomIA: a nota sai da impressora aos poucos e, no fim, se solta. -->
+<style>
+.op-note { animation: op-note var(--op); }
+@keyframes op-note {
+  0%, 3% { transform: translateY(-28px); opacity: 1; animation-timing-function: ease-in-out; }
+  11%, 14% { transform: translateY(-19px); animation-timing-function: ease-in-out; }
+  22%, 25% { transform: translateY(-10px); animation-timing-function: ease-in-out; }
+  36% { transform: translateY(1.5px); animation-timing-function: ease-in-out; }
+  41%, 87% { transform: none; opacity: 1; animation-timing-function: ease-in; }
+  95% { transform: translateY(9px); opacity: 0; }
+  95.1% { transform: translateY(-52px); opacity: 1; animation-timing-function: ease-out; }
+  to { transform: translateY(-28px); opacity: 1; }
+}
+</style>
+<svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="op-slot"><path d="M0 8h64v72H0z"/></clipPath></defs><rect x="4" y="3.8" width="56" height="6" rx="3" fill="currentColor"/><rect x="7.2" y="6.3" width="49.6" height="2" rx="1" fill="#0c1210"/><g clip-path="url(#op-slot)"><g class="op-note"><path d="M10.7 6h42.7v50.4l-2.67 3.8-2.67-3.8l-2.67 3.8-2.67-3.8l-2.67 3.8-2.67-3.8l-2.67 3.8-2.67-3.8l-2.67 3.8-2.67-3.8l-2.67 3.8-2.67-3.8l-2.67 3.8-2.67-3.8l-2.67 3.8-2.67-3.8z" fill="#45c89b"/><path d="M16.9 16h16M16.9 21.8h12.1" stroke="#1e8462" stroke-width="2.5" stroke-linecap="round"/><path d="M42.1 16h5.2M40.2 21.8h7.1" stroke="#05251a" stroke-width="2.5" stroke-linecap="round"/><path d="M15.6 28.4h33.4" stroke="#1e8462" stroke-width="1.1" stroke-dasharray="1.7 1.4"/><path d="M26.5 40.4Q25.9 40.4 24.9 39.8Q23.9 39.2 23.3 38.2Q22.7 37.2 22.7 36Q22.7 34.8 23.3 33.8Q23.9 32.8 24.9 32.1Q25.9 31.5 27.1 31.5Q28.3 31.5 29.2 32.1Q30.2 32.8 30.8 33.8Q31.4 34.8 31.4 36Q31.4 37.2 30.8 38.2Q30.2 39.2 29.2 39.8Q28.3 40.4 27.1 40.4ZM25.8 51.4Q25.7 51.4 25.6 51.3Q25.6 51.2 25.7 51L35.9 32Q36 31.8 36.3 31.8L38.4 31.8Q38.6 31.8 38.6 31.9Q38.7 32 38.6 32.2L28.4 51.2Q28.3 51.4 28 51.4L25.9 51.4ZM27.6 38.4Q28 38.4 28.7 37.7Q29.3 37 29.3 36Q29.3 35 28.6 34.3Q28 33.6 27.1 33.6Q26.1 33.6 25.5 34.3Q24.8 35 24.8 36Q24.8 37 25.5 37.7Q26.1 38.4 27.1 38.4ZM36.8 51.7Q36.2 51.7 35.2 51Q34.2 50.4 33.6 49.4Q33 48.4 33 47.2Q33 46 33.6 45Q34.2 44 35.2 43.4Q36.2 42.8 37.4 42.8Q38.5 42.8 39.5 43.4Q40.5 44 41.1 45Q41.7 46 41.7 47.2Q41.7 48.4 41.1 49.4Q40.5 50.4 39.5 51Q38.5 51.7 37.4 51.7ZM37.8 49.6Q38.3 49.6 38.9 48.9Q39.6 48.2 39.6 47.2Q39.6 46.2 38.9 45.5Q38.3 44.8 37.4 44.8Q36.4 44.8 35.8 45.5Q35.1 46.2 35.1 47.2Q35.1 48.2 35.8 48.9Q36.4 49.6 37.4 49.6Z" fill="#05251a"/></g></g></svg>

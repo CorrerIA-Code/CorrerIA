@@ -6,6 +6,7 @@ import { render } from "../core/render.js";
 import { S, SEM_REDE, caiu, ok } from "../core/state.js";
 import { itensGov } from "../screens/gov-emails.js";
 import { avisoDados, pendentes } from "../screens/settings.js";
+import { opening } from "../shared/opening.js";
 import { toast } from "../shared/toast.js";
 
 export const pedir = (rota, op = { cache: 'no-store' }) => fetch('api/' + rota, op).catch(() => { throw caiu(SEM_REDE); }).then(ok);
@@ -37,13 +38,13 @@ export async function carregar() {
     if (mudaram) c.novas = novas;
     // o que chegou embaixo da última mensagem (um pedido de conexão, os dados que não abriram) é para ver já: a tela vai até lá
     const noFim = x => pendentes(x) + avisoDados(x), parada = !!S.e && (!noFim(e) || noFim(e) === noFim(S.e));
-    S.e = e; veio('abertura');
+    S.e = e; veio('abertura'); opening(false);
     if (outro) (parada ? semDescer : f => f())(render);
     if (mudaram) { pintarNovas(); lerNovas(); }
     religar();
   } catch (err) {
     if (S.e) return;
-    FALTOU.abertura = err;
+    FALTOU.abertura = err; opening(false);
     $('#app').innerHTML = `<div class="boot">${deNovo('abertura', err.caiu ? '' : 'Não consegui abrir o CorrerIA. ')}</div>`;
   }
 }

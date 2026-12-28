@@ -105,7 +105,7 @@ describe("app-hass: connecting", () => {
     await vez(3000);
     ws.ok(ws.last("resolvia/bootstrap").id, BOOT);
     assert.equal((await pr).version, BOOT.version);
-    assert.equal(textoDaEspera(true), "Carregando ResolvIA…");
+    assert.equal(textoDaEspera(true), "", "a logo da abertura, sem frase");
   });
 });
 

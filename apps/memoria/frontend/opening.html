@@ -1,0 +1,30 @@
+<!-- A abertura do MemorIA: as linhas se escrevem no caderno, e o ponteiro do relógio dá a volta. -->
+<style>
+.op-line { stroke-dasharray: 1 2; animation: op-line var(--op); }
+.op-l2 { animation-name: op-line2; }
+.op-l3 { animation-name: op-line3; }
+.op-hand { transform-origin: 45.2px 40.7px; animation: op-hand var(--op); }
+@keyframes op-line {
+  0% { stroke-dashoffset: 1.08; opacity: 1; animation-timing-function: ease-in-out; }
+  14%, 90% { stroke-dashoffset: 0; opacity: 1; }
+  97% { stroke-dashoffset: 0; opacity: 0; }
+  97.1%, to { stroke-dashoffset: 1.08; opacity: 0; }
+}
+@keyframes op-line2 {
+  0%, 13% { stroke-dashoffset: 1.08; opacity: 1; animation-timing-function: ease-in-out; }
+  25%, 90% { stroke-dashoffset: 0; opacity: 1; }
+  97% { stroke-dashoffset: 0; opacity: 0; }
+  97.1%, to { stroke-dashoffset: 1.08; opacity: 0; }
+}
+@keyframes op-line3 {
+  0%, 24% { stroke-dashoffset: 1.12; opacity: 1; animation-timing-function: ease-in-out; }
+  33%, 90% { stroke-dashoffset: 0; opacity: 1; }
+  97% { stroke-dashoffset: 0; opacity: 0; }
+  97.1%, to { stroke-dashoffset: 1.12; opacity: 0; }
+}
+@keyframes op-hand {
+  0%, 8% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .3, 1); }
+  50%, to { transform: rotate(1turn); }
+}
+</style>
+<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14.5 5H51a8 8 0 0 1 8 8v35.4L47.4 60H14.5a7 7 0 0 1-7-7V12a7 7 0 0 1 7-7z" fill="#b99bff"/><path d="M47.4 60V48.4H59z" fill="#816cb2"/><g fill="none" stroke="#17111f" stroke-width="3.5" stroke-linecap="round"><path class="op-line" pathLength="1" d="M21.3 16.2h27.4"/><path class="op-line op-l2" pathLength="1" d="M21.3 25.7h20.5"/><path class="op-line op-l3" pathLength="1" d="M21.3 35.2h11"/></g><circle cx="45.2" cy="40.7" r="7.8" fill="#17111f"/><path d="M45.2 40.7h3.6" stroke="#b99bff" stroke-width="1.8" stroke-linecap="round"/><path class="op-hand" d="M45.2 40.7v-4.2" stroke="#b99bff" stroke-width="1.8" stroke-linecap="round"/><g fill="#5a3fa8"><circle cx="12.6" cy="12.6" r="1.6"/><circle cx="12.6" cy="25.1" r="1.6"/><circle cx="12.6" cy="37.6" r="1.6"/><circle cx="12.6" cy="50.1" r="1.6"/></g><path d="M16.4 10.1l-10.6 1.5a2.4 2.4 0 0 0 .7 4.7l9.6-1.4M16.4 22.6l-10.6 1.5a2.4 2.4 0 0 0 .7 4.7l9.6-1.4M16.4 35.1l-10.6 1.5a2.4 2.4 0 0 0 .7 4.7l9.6-1.4M16.4 47.6l-10.6 1.5a2.4 2.4 0 0 0 .7 4.7l9.6-1.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>

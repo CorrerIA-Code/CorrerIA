@@ -40,7 +40,7 @@ async function abrir() {
 }
 const desenha = (app, onde) => {
   const html = render(app.render()).html;
-  assert.doesNotMatch(html, /Abrindo a agenda/, onde);
+  assert.doesNotMatch(html, /boot-msg/, onde);
   return html;
 };
 

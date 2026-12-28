@@ -97,7 +97,7 @@ describe("1.146.1: the whole app, in the panel of the CorrerIA (?painel=1&conver
     assert.equal(app._ready, true, app._bootError || "the app opened");
     for (const vez of [1, 2, 3]) {
       const html = render(app.render()).html;
-      assert.doesNotMatch(html, /Abrindo a agenda/, `draw ${vez}`);
+      assert.doesNotMatch(html, /boot-msg/, `draw ${vez}`);
       assert.match(html, /<section class="page now-page full-page painel">/, `draw ${vez}: the panel`);
     }
     assert.equal(typeof app._memoTem, "function", "the method of memoria-card.js is still a method");

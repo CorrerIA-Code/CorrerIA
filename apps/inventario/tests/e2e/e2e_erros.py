@@ -65,8 +65,8 @@ async def body(r, p):
         await r.open(pg, "#/", "#view .empty")
         r.eq([txt(await pg.text_content("#view .empty h2")), await pg.locator("#view .empty p").count()], ["Sem conexão com o Home Assistant.", 0], "servidor fora do ar: a tela diz o que houve")
         retry = pg.locator('#view [data-act="retry"]')
-        r.check(await retry.is_visible() and txt(await retry.text_content()) == "Tentar de novo" and await pg.locator("#view .skel").count() == 0,
-                "com o botão Tentar de novo, sem o esqueleto de carregando")
+        r.check(await retry.is_visible() and txt(await retry.text_content()) == "Tentar de novo" and await pg.locator("#opening").is_hidden(),
+                "com o botão Tentar de novo, sem a logo da abertura")
         r.check(await pg.evaluate(OVERFLOW), "a tela de erro cabe no celular")
         await r.shot(pg, "fora-do-ar")
         await retry.click()
@@ -219,14 +219,14 @@ async def body(r, p):
     await pg.unroute("**/api/photos", h)
     await ctx.close()
 
-    # -- resposta lenta: o carregando
+    # -- resposta lenta: a logo
     ctx, pg = await r.page(b, "cel", "dark")
     await pg.route("**/api/data", fail_with(delay=2.0))
     await pg.goto(r.base + "#/")
     await pg.wait_for_timeout(600)
-    r.check(await pg.locator("#view .skel").count() >= 3 and await pg.locator(".tag").count() == 0, "abrindo devagar: o esqueleto de carregando no lugar do Início")
+    r.check(await pg.locator("#opening").is_visible() and await pg.locator(".tag").count() == 0, "abrindo devagar: a logo no lugar do Início")
     await pg.wait_for_selector(".tag", timeout=8000)
-    r.eq(await pg.locator("#view .skel").count(), 0, "a resposta chega e o Início aparece")
+    r.check(await pg.locator("#opening").is_hidden(), "a resposta chega e o Início aparece")
     await pg.unroute("**/api/data")
     await r.open(pg, "#/c/sala", ".rhead")
     await pg.route("**/api/items", fail_with(delay=1.5, method="POST"))

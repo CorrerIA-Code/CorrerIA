@@ -16,12 +16,16 @@ output.txt
 
 # montado por tools/build.py (a tela dos 8 apps e as prévias)
 /apps/correria/app/www/app.js
+/apps/correria/app/www/index.html
 /apps/correria/app/www/styles.css
 /apps/gerencia/app/www/app.js
+/apps/gerencia/app/www/index.html
 /apps/gerencia/app/www/styles.css
 /apps/inventario/app/web/app.js
+/apps/inventario/app/web/index.html
 /apps/inventario/app/web/style.css
 /apps/odisseia/app/www/app.js
+/apps/odisseia/app/www/index.html
 /apps/odisseia/app/www/styles.css
 /apps/economia/page/painel.html
 /apps/resolvia/preview
@@ -29,12 +33,15 @@ output.txt
 /apps/memoria/preview
 /apps/gerencia/preview
 /apps/resolvia/rootfs/app/www/resolvia.js
+/apps/resolvia/rootfs/app/www/index.html
 /apps/resolvia/rootfs/app/www/fonts
 /apps/resolvia/rootfs/app/www/hatema.js
 /apps/resolvia/rootfs/app/www/selectsheet.js
 /apps/cronologia/rootfs/app/www/cronologia.js
+/apps/cronologia/rootfs/app/www/index.html
 /apps/cronologia/rootfs/app/www/fonts
 /apps/memoria/rootfs/app/www/memoria.js
+/apps/memoria/rootfs/app/www/index.html
 /apps/memoria/rootfs/app/www/fonts
 /apps/memoria/rootfs/app/www/hatema.js
 /apps/memoria/rootfs/app/www/selectsheet.js

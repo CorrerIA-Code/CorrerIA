@@ -1,5 +1,6 @@
 {
  "app/www/app.js": [
+  "shared/opening.js",
   "shared/window-mode.js",
   "shared/access.js",
   "shared/tab-edges.js",
@@ -107,5 +108,8 @@
   "styles/benefits.css",
   "styles/cash-lists.css",
   "styles/salary-and-refunds.css"
- ]
+ ],
+ "app/www/index.html": {
+  "template": "page.html"
+ }
 }

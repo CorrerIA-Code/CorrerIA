@@ -1,5 +1,6 @@
 {
  "app/www/app.js": [
+  "shared/opening.js",
   "shared/access.js",
   "shared/frame-size.js",
   "shared/tab-edges.js",
@@ -93,5 +94,8 @@
   "styles/report.css",
   "styles/youtube.css",
   "styles/program-and-year.css"
- ]
+ ],
+ "app/www/index.html": {
+  "template": "page.html"
+ }
 }

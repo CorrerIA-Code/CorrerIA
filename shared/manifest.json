@@ -64,6 +64,16 @@
    "resolvia": "tests",
    "cronologia": "tests",
    "memoria": "tests"
+  },
+  "opening": {
+   "correria": "web/shared",
+   "gerencia": "web/shared",
+   "odisseia": "web/shared",
+   "economia": "web/shared",
+   "inventario": "web/shared",
+   "resolvia": "frontend/src/shared",
+   "cronologia": "frontend/src/shared",
+   "memoria": "frontend/src/shared"
   }
  },
  "files": {
@@ -974,6 +984,16 @@
     "economia",
     "inventario"
    ],
+   "opening.py": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario",
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
    "pe.py": [
     "correria",
     "resolvia",
@@ -1305,6 +1325,28 @@
    "window-mode.js": [
     "gerencia",
     "inventario"
+   ]
+  },
+  "opening": {
+   "opening.html": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario",
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "opening.js": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventario",
+    "resolvia",
+    "cronologia",
+    "memoria"
    ]
   }
  }

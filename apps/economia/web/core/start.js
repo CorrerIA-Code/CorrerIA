@@ -18,6 +18,7 @@ import { pintaSync } from "../screens/settings-house.js";
 import { carregaMemoria, setCORRERIA_ST } from "../screens/settings-options.js";
 import { carregaVoz } from "../screens/speak.js";
 import { setPELA_API, setSEM_RESPOSTA } from "../screens/stores.js";
+import { opening } from "../shared/opening.js";
 import { $, EX, NOVO, arr, esc } from "./boot.js";
 import { irPara, tudo } from "./navigation.js";
 import { abreNovo } from "./new-from-correria.js";
@@ -61,12 +62,12 @@ function usarExemplo(){
    sozinha. Só a página solta (um arquivo, ou um endereço sem servidor do app: a 1ª resposta é um 404 ou outra página) usa o Exemplo. */
 export var NO_HA = location.pathname.indexOf('/hassio_ingress/') >= 0, CARGA_VEZ = 0, CARGA_T = null, TOQUE_CEDO = null;
 export function setTOQUE_CEDO(v) { return (TOQUE_CEDO = v); }
-function telaCarga(qual){  // '': os dados chegaram; 'caiu': sem conexão
+function telaCarga(qual){  // '': os dados chegaram; 'caiu': sem conexão; 'de novo': a logo da abertura outra vez
   var cls = document.documentElement.classList;
   cls.toggle('sem-dados', !!qual); cls.toggle('caiu', qual === 'caiu');
-  $('v-carga').hidden = !qual;
-  $('cargaTxt').textContent = qual === 'caiu' ? semHA(true) : 'Carregando…';
-  $('cargaAcao').hidden = qual !== 'caiu';
+  opening(qual === 'de novo');
+  if (qual === 'caiu') $('cargaTxt').textContent = semHA(true);
+  $('v-carga').hidden = $('cargaAcao').hidden = qual !== 'caiu';
 }
 // o toque de antes de os dados chegarem (o + logo ao abrir) espera por eles: o iniciar() toca de novo
 document.addEventListener('click', function(e){

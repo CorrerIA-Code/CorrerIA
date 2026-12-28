@@ -391,7 +391,7 @@ document.addEventListener("click", async (e) => {
     case "retry": case "de-novo": { // O que não carregou, de novo: a tela inteira, um cartão da ficha ou os da tela
       const it = sheet && D.itemById.get(sheet.itemId), de = b.dataset.de;
       deNovo(b);
-      if (act === "retry") boot();
+      if (act === "retry") boot(e.isTrusted);
       else if (de === "tarefas") { TAREFAS.st = null; loadTarefas(it); }
       else if (de === "carro") loadCarro(it);
       else if (de === "anotacoes") loadAnotacoes(it);

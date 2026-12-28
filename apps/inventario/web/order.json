@@ -1,5 +1,6 @@
 {
  "app/web/app.js": [
+  "shared/opening.js",
   "shared/window-mode.js",
   "shared/frame-size.js",
   "shared/tab-edges.js",
@@ -123,5 +124,8 @@
   "styles/item-sheet.css",
   "styles/fiscal-receipt.css",
   "styles/touch-and-costs.css"
- ]
+ ],
+ "app/web/index.html": {
+  "template": "page.html"
+ }
 }

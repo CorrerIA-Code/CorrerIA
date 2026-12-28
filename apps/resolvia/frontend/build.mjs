@@ -54,6 +54,8 @@ copyFileSync(resolve(here, "src/shared/hatema.js"), resolve(root, "rootfs/app/ww
 const out = await build({ ...common, define: { ...common.define, __NOVIDADES__: JSON.stringify(ler()) }, entryPoints: [resolve(here, "preview/preview.js")], write: false });
 const js = out.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
 const shell = readFileSync(resolve(here, "preview/preview.template.html"), "utf8");
+// the logo of the opening, as in the page of the app (tools/join_web.py)
+const logo = /<style data-opening>[\s\S]*?<\/div>/.exec(readFileSync(resolve(root, "rootfs/app/www/index.html"), "utf8"))[0];
 mkdirSync(resolve(root, "preview"), { recursive: true });
-writeFileSync(resolve(root, "preview/resolvia-preview.html"), shell.replace("/*BUNDLE*/", () => js));
+writeFileSync(resolve(root, "preview/resolvia-preview.html"), shell.replace("<!--OPENING-->", () => logo).replace("/*BUNDLE*/", () => js));
 console.log(`built ${VERSION}`);

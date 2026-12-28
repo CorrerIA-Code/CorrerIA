@@ -121,12 +121,9 @@ h1{font-family:var(--font-display);font-stretch:72%;font-weight:800;font-size:34
 /* O que ainda não foi salvo fica à vista também com a lista rolada */
 #porSalvar{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:14}
 #porSalvar > .rot-aviso{background:color-mix(in srgb,var(--deal) 10%,var(--surface))}
-/* Enquanto os dados não chegam, só o «Carregando…» (depois de meio segundo, para não piscar); sem conexão, nada que grave */
+/* Enquanto os dados não chegam, só a logo da abertura (o opening.html); sem conexão, nada que grave */
 html.sem-dados .view:not(#v-carga){display:none}
 html.caiu .tabbar,html.caiu .top-acts,html.caiu .cab-topo .mic-top{display:none!important}
-#v-carga{animation:carga 0s .5s both}
-html.caiu #v-carga{animation:none}
-@keyframes carga{from{visibility:hidden}to{visibility:visible}}
 
 /* Mais: dados e ajustes */
 h2.big{font-family:var(--font-display);font-stretch:75%;font-weight:800;line-height:1.05;letter-spacing:.005em}

@@ -32,9 +32,6 @@ body .rrow.rrow-op .rn small { display: block; margin: 2px 0 0; white-space: nor
 body p.env-nome { margin: 0 0 12px; overflow-wrap: anywhere; }
 body p.muted.env-st { margin: 10px 0 0; }
 body p.muted.env-dica { margin: 6px 0 0; font-size: 14px; }
-.skel.sk-foto { height: 200px; max-width: 520px; }
-.sk-linhas { display: grid; gap: 12px; }
-.sk-linhas > .skel { height: 22px; }
 
 /* 40 px para o dedo (o tests/regua.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
 @media (max-width: 999.98px), (pointer: coarse) {

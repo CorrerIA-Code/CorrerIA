@@ -50,6 +50,7 @@
 /correria/tests/cobertura_tela.py
 /correria/tests/facade.py
 /correria/tests/fakes.py
+/correria/tests/opening.py
 /correria/tests/pe.py
 /correria/tests/regua.py
 /correria/tests/test_appsdosite.py
@@ -69,6 +70,8 @@
 /correria/web/shared/house.js
 /correria/web/shared/keep-focus.js
 /correria/web/shared/keep-scroll.js
+/correria/web/shared/opening.html
+/correria/web/shared/opening.js
 /correria/web/shared/palette.js
 /correria/web/shared/refuse-field.js
 /correria/web/shared/refused-field.js
@@ -120,6 +123,8 @@
 /cronologia/frontend/src/shared/memory-history.js
 /cronologia/frontend/src/shared/navigation.js
 /cronologia/frontend/src/shared/now-order.js
+/cronologia/frontend/src/shared/opening.html
+/cronologia/frontend/src/shared/opening.js
 /cronologia/frontend/src/shared/phrases.js
 /cronologia/frontend/src/shared/selectsheet.js
 /cronologia/frontend/src/shared/semcorte.js
@@ -202,6 +207,7 @@
 /cronologia/tests/mudanca.test.mjs
 /cronologia/tests/navegacao.test.mjs
 /cronologia/tests/novidades.test.mjs
+/cronologia/tests/opening.py
 /cronologia/tests/pdf-icones.test.mjs
 /cronologia/tests/pe.py
 /cronologia/tests/regua.py
@@ -259,6 +265,7 @@
 /economia/tests/cobertura_tela.py
 /economia/tests/facade.py
 /economia/tests/gs1.test.mjs
+/economia/tests/opening.py
 /economia/tests/pe.py
 /economia/tests/regua.py
 /economia/tests/test_appsdosite.py
@@ -275,6 +282,8 @@
 /economia/web/shared/go-to-panel.js
 /economia/web/shared/home-assistant.js
 /economia/web/shared/house.js
+/economia/web/shared/opening.html
+/economia/web/shared/opening.js
 /economia/web/shared/palette.js
 /economia/web/shared/refuse-field.js
 /economia/web/shared/refused-field.js
@@ -332,6 +341,7 @@
 /gerencia/tests/cobertura_tela.py
 /gerencia/tests/facade.py
 /gerencia/tests/fakes.py
+/gerencia/tests/opening.py
 /gerencia/tests/pe.py
 /gerencia/tests/regua.py
 /gerencia/tests/test_appsdosite.py
@@ -352,6 +362,8 @@
 /gerencia/web/shared/home-assistant.js
 /gerencia/web/shared/house.js
 /gerencia/web/shared/keep-focus.js
+/gerencia/web/shared/opening.html
+/gerencia/web/shared/opening.js
 /gerencia/web/shared/palette.js
 /gerencia/web/shared/refused-field.js
 /gerencia/web/shared/side-menu.js
@@ -403,6 +415,7 @@
 /inventario/tests/cobertura_tela.py
 /inventario/tests/facade.py
 /inventario/tests/gs1.test.mjs
+/inventario/tests/opening.py
 /inventario/tests/pe.py
 /inventario/tests/regua.py
 /inventario/tests/test_appsdosite.py
@@ -422,6 +435,8 @@
 /inventario/web/shared/go-to-panel.js
 /inventario/web/shared/home-assistant.js
 /inventario/web/shared/house.js
+/inventario/web/shared/opening.html
+/inventario/web/shared/opening.js
 /inventario/web/shared/palette.js
 /inventario/web/shared/refuse-field.js
 /inventario/web/shared/refused-field.js
@@ -467,6 +482,8 @@
 /memoria/frontend/src/shared/look.js
 /memoria/frontend/src/shared/memoria-ia.js
 /memoria/frontend/src/shared/navigation.js
+/memoria/frontend/src/shared/opening.html
+/memoria/frontend/src/shared/opening.js
 /memoria/frontend/src/shared/phrases.js
 /memoria/frontend/src/shared/relatorio.js
 /memoria/frontend/src/shared/selectsheet.js
@@ -548,6 +565,7 @@
 /memoria/tests/mudanca.test.mjs
 /memoria/tests/navegacao.test.mjs
 /memoria/tests/novidades.test.mjs
+/memoria/tests/opening.py
 /memoria/tests/pdf-icones.test.mjs
 /memoria/tests/pe.py
 /memoria/tests/regua.py
@@ -610,6 +628,7 @@
 /odisseia/tests/cobertura_tela.py
 /odisseia/tests/facade.py
 /odisseia/tests/fakes.py
+/odisseia/tests/opening.py
 /odisseia/tests/pe.py
 /odisseia/tests/regua.py
 /odisseia/tests/test_appsdosite.py
@@ -628,6 +647,8 @@
 /odisseia/web/shared/house.js
 /odisseia/web/shared/keep-focus.js
 /odisseia/web/shared/keep-scroll.js
+/odisseia/web/shared/opening.html
+/odisseia/web/shared/opening.js
 /odisseia/web/shared/palette.js
 /odisseia/web/shared/refuse-field.js
 /odisseia/web/shared/refused-field.js
@@ -676,6 +697,8 @@
 /resolvia/frontend/src/shared/memory-history.js
 /resolvia/frontend/src/shared/navigation.js
 /resolvia/frontend/src/shared/now-order.js
+/resolvia/frontend/src/shared/opening.html
+/resolvia/frontend/src/shared/opening.js
 /resolvia/frontend/src/shared/phrases.js
 /resolvia/frontend/src/shared/relatorio.js
 /resolvia/frontend/src/shared/selectsheet.js
@@ -763,6 +786,7 @@
 /resolvia/tests/mudanca.test.mjs
 /resolvia/tests/navegacao.test.mjs
 /resolvia/tests/novidades.test.mjs
+/resolvia/tests/opening.py
 /resolvia/tests/pdf-icones.test.mjs
 /resolvia/tests/pe.py
 /resolvia/tests/regua.py

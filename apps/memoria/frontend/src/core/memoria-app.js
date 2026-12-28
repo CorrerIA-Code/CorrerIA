@@ -23,6 +23,7 @@ import { ReceitaMixin } from "../screens/receita.js";
 import { WifiMixin } from "../screens/wifi.js";
 import { DadosAvisoMixin } from "../shared/dados-aviso.js";
 import { paintFieldVals } from "../shared/campovalor.js";
+import { opening } from "../shared/opening.js";
 import { ensureFonts } from "./fonts.js";
 import { ChatMixin } from "../screens/chat-panel.js";
 import { ouvirOrdens } from "./janela.js";
@@ -322,6 +323,7 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
 
   updated(changed) {
     this.toggleAttribute("dark", this._dark);
+    if (!this._ready || changed.has("_ready")) opening(!this._ready && !this._bootError, this._dark); // a logo, até os blocos chegarem
     // No modo janela, a janela fechou sem salvar (o X, o Cancelar, o Descartar, a ordem fechar)
     const j = this._janelaEst;
     if (j && j.aberta && !j.fim && !j.trocando && !this._sheet && !this._cam) this._janelaFim({ novo: "fechou", tipo: j.tipo });
@@ -497,7 +499,7 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
 
   render() {
     if (!this._ready) {
-      return html`<div class="root"><div class="app"><main><div class="boot-msg">${this._bootError ? html`${icon(this._bootError[0])}<span>${this._bootError[1]}</span>` : html`<span class="spin">${icon("loader-circle")}</span><span>Abrindo o caderno…</span>`}</div></main></div></div>`;
+      return html`<div class="root"><div class="app"><main><div class="boot-msg">${this._bootError ? html`${icon(this._bootError[0])}<span>${this._bootError[1]}</span>` : nothing}</div></main></div></div>`;
     }
     const view = this._view();
     // O bloco aberto não troca mais a cor da tela

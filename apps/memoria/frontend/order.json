@@ -1,0 +1,5 @@
+{
+ "rootfs/app/www/index.html": {
+  "template": "page.html"
+ }
+}

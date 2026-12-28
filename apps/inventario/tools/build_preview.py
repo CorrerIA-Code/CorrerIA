@@ -55,6 +55,7 @@ css += """
 body = html[html.index("<svg width=\"0\""):html.index("<script src=\"selectsheet.js")]
 body = body.replace('<div class="app">', '<div class="pv-note" role="note">Prévia do app: dá para clicar em tudo, mas as alterações ficam só nesta tela.</div>\n<div class="app">', 1)
 theme = re.search(r"<script>try\{.*?</script>", html).group(0)
+opening = re.search(r"<style data-opening>.*?</div>", html, re.S).group(0)  # a logo da abertura, como na página do app
 
 page = f"""<meta charset="utf-8">
 <title>Prévia do Inventário</title>
@@ -63,10 +64,11 @@ page = f"""<meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&amp;family=Barlow+Condensed:wght@500;600;700&amp;family=Caveat:wght@400;700&amp;display=swap">
+{theme}
+{opening}
 <style>
 {css}
 </style>
-{theme}
 {body}
 <script>
 {caixas}

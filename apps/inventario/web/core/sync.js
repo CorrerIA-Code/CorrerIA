@@ -11,6 +11,7 @@ import { confVolta } from "../screens/check-room.js";
 import { conferirLista, conferirLuz, conferirPilhas, contaDia, emptyMark, pintaAgora, poeNotas, usaPend } from "../screens/home.js";
 import { zonaDe } from "../screens/room.js";
 import { caminhoDoHA } from "../shared/home-assistant.js";
+import { opening } from "../shared/opening.js";
 import { JANELA } from "../shared/window-mode.js";
 import { refreshAll } from "./render.js";
 import { hashOf, onRoute } from "./router.js";
@@ -105,13 +106,17 @@ setInterval(conferirVolta, 5000);
 window.addEventListener("online", conferirVolta);
 
 // ------------------------------------------------------------------ início
-export async function boot() {
+// retry: o toque da pessoa no Tentar de novo (o que tenta sozinho deixa o aviso na tela)
+export async function boot(retry = false) {
   const view = $("#view");
+  if (retry) { view.innerHTML = ""; opening(true); }
   try {
     await loadData();
   } catch (e) {
     view.innerHTML = `<div class="empty"${e.semRede ? " data-volta" : ""}>${emptyMark()}<h2>${e.semRede ? esc(e.curto) : "Não consegui abrir o inventário"}</h2>${e.semRede ? "" : `<p>${esc(e.message)}</p>`}<div class="acts"><button type="button" class="btn" data-act="retry">${ic("refresh")}Tentar de novo</button></div></div>`;
     return;
+  } finally {
+    opening(false);
   }
   if (JANELA) { abrirJanelaNovo(); return; } // Só a janela de cadastro, sem a tela atrás
   confVolta();

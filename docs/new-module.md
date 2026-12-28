@@ -12,7 +12,7 @@ dos 8). Antes de tudo, combine o nome, a cor, o ícone e quem abre (todos ou só
 | `config.yaml` | nome, `slug`, `version: "0.1.0"`, `image`, ícone da barra lateral, `panel_admin: false`, `homeassistant` igual ao dos outros |
 | `Dockerfile`, `apparmor.txt` | os do modelo, com as pastas que este app abre |
 | `app/server.py` | só liga: as rotas em `routes`, as regras em `services`, o que se guarda em `data` (a regra `code.md`) |
-| `web/` | a tela em partes: `core`, `api`, `helpers`, `components`, `screens`, `styles` e o `order.json`, com o que já existe em `shared/web/parts` |
+| `web/` | a tela em partes: `core`, `api`, `helpers`, `components`, `screens`, `styles`, o `page.html`, o `opening.html` (a logo animada da abertura) e o `order.json`, com o que já existe em `shared/web/parts` |
 | `tests/run.sh`, `tests/e2e/run.sh`, `tests/README.md` | os testes, com uma casa inventada |
 | `README.md`, `DOCS.md`, `CHANGELOG.md`, `icon.png`, `logo.png` | o que o app tem, o manual, as mudanças, as imagens |
 | `AGENTS.md`, `CLAUDE.md` | até 16 KB, com as partes do modelo; o segundo tem uma linha só, que chama o primeiro |

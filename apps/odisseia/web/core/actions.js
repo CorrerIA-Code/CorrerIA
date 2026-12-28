@@ -26,6 +26,7 @@ import { VENDO, salvarNota } from "../screens/title-sheet.js";
 import { mudarAcesso } from "../shared/access.js";
 import { teclado } from "../shared/keep-focus.js";
 import { semPular } from "../shared/keep-scroll.js";
+import { opening } from "../shared/opening.js";
 import { recusar } from "../shared/refuse-field.js";
 import { dobrarLado } from "../shared/side-menu.js";
 import { toast } from "../shared/toast.js";
@@ -682,7 +683,7 @@ export const ACOES = {
   'ver-zips': el => { S.dados = null; abrirFolha({ tipo: el.dataset.v }); },
   // O aviso de que o app voltou sozinho a uma versão anterior sai, para a casa toda
   entendi: async () => { try { await api.post('dados/entendi'); S.e.voltou = ''; render(); } catch (err) { toast(err.message); } },
-  'abrir-de-novo': () => { $('#app').innerHTML = '<p class="boot">Abrindo…</p>'; abrir(); },
+  'abrir-de-novo': () => { $('#app').innerHTML = ''; opening(true); abrir(); },
   restaurar: async el => {
     try {
       const v = el.dataset.origem === 'versao';

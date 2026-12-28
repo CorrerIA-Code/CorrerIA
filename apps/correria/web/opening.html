@@ -1,0 +1,21 @@
+<!-- A abertura do CorrerIA: o raio recua, cai na placa e ela acusa o golpe. -->
+<style>
+.op-tile, .op-bolt { transform-origin: 32px 32px; }
+.op-tile { animation: op-tile var(--op); }
+.op-bolt { animation: op-bolt var(--op); }
+@keyframes op-bolt {
+  0%, 46%, to { transform: none; fill: #1a1206; }
+  12% { transform: translate(2px, -7px); animation-timing-function: cubic-bezier(.6, 0, 1, .7); }
+  18% { fill: #1a1206; }
+  20% { transform: translate(-1px, 3px); fill: #fff8e8; animation-timing-function: ease-out; }
+  29% { fill: #1a1206; }
+  34% { transform: none; }
+}
+@keyframes op-tile {
+  0%, 12%, 46%, to { transform: none; }
+  16% { transform: none; animation-timing-function: ease-in; }
+  21% { transform: translateY(2.5px) scale(.93); animation-timing-function: ease-out; }
+  32% { transform: translateY(-1px) scale(1.04); animation-timing-function: ease-in-out; }
+}
+</style>
+<svg viewBox="0 0 64 64" aria-hidden="true"><g class="op-tile"><rect x="8" y="8" width="48" height="48" rx="13" transform="rotate(-8 32 32)" fill="#ffb547"/><path class="op-bolt" d="M35 14 19 35h12l-2 15 16-21H33l2-15z" fill="#1a1206" stroke="#1a1206" stroke-width="2" stroke-linejoin="round"/></g></svg>

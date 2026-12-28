@@ -325,7 +325,7 @@ describe("the clock of a ticket, the order of the cards and the app offline", ()
     app._onHa(false);
     assert.match(t(app.render()), /Sem conexão com o Home Assistant\. Reconectando…/);
     app._onHa(true);
-    assert.match(t(app.render()), /Abrindo a agenda…/);
+    assert.equal(t(app.render()), "", "the logo of the opening, which is in the page");
     assert.equal(feito.length, 3, "not open yet: the boot reads it all");
   });
 });

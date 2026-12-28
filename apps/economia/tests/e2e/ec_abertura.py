@@ -1,5 +1,5 @@
 # A abertura do app (1.144.0, a revisão final): a lista do Exemplo nunca aparece no lugar da casa.
-# - com o sinal ruim (os dados demoram 3 s), «Carregando…» e depois a lista da casa, sem o Exemplo; o + tocado antes de os
+# - com o sinal ruim (os dados demoram 3 s), a logo e depois a lista da casa, sem o Exemplo; o + tocado antes de os
 #   dados chegarem abre a janela assim que eles chegam;
 # - sem conexão, «Sem conexão com o Home Assistant.» com o Tentar de novo, sem nada que grave, e a página carrega sozinha
 #   quando a rede volta; dentro do Home Assistant, com um 404 ou um 502 (o app reiniciando), «O EconomIA não respondeu.», e
@@ -22,7 +22,7 @@ from base_e2e import CEP, App, HAFalso, check, espera, pagina, resumo, shot
 CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "lista": [{"produto": "Arroz de Exemplo"}, {"produto": "Feijão de Exemplo"}]}
 SEM = "Sem conexão com o Home Assistant."
 VISTA = """() => { const v = (s) => { const e = document.querySelector(s); return !!(e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'); };
-  return {carga: v('#v-carga') ? document.getElementById('cargaTxt').textContent : '', tentar: v('#cargaTentar'), banner: v('#banner'), barra: v('.tabbar'), acoes: v('.top-acts'), lado: v('#lado button'),
+  return {logo: v('#opening'), carga: v('#v-carga') ? document.getElementById('cargaTxt').textContent : '', tentar: v('#cargaTentar'), banner: v('#banner'), barra: v('.tabbar'), acoes: v('.top-acts'), lado: v('#lado button'),
     telas: ['v-lista', 'v-roteiro', 'v-ofertas', 'v-mais'].filter((i) => v('#' + i)), itens: document.querySelectorAll('#wish li[data-k]').length}; }"""
 
 
@@ -38,11 +38,11 @@ async def sinal_ruim(p):
             await pg.goto(app.url)
             await pg.wait_for_timeout(900)
             v = await pg.evaluate(VISTA)
-            check(v["carga"] == "Carregando…" and not v["banner"] and not v["telas"], f"[{largura}] enquanto os dados não chegam: Carregando ({v})")
+            check(v["logo"] and not v["carga"] and not v["banner"] and not v["telas"], f"[{largura}] enquanto os dados não chegam: a logo ({v})")
             await pg.locator('#tabAdd:visible, [data-acao="adicionar"]:visible').first.click()  # o toque de quem tem pressa
             await espera(pg, "() => document.querySelectorAll('#wish li[data-k]').length === 2", 12000)
             v = await pg.evaluate(VISTA)
-            check(not v["carga"] and v["itens"] == 2, f"[{largura}] 3 s depois, a lista da casa ({v})")
+            check(not v["carga"] and not v["logo"] and v["itens"] == 2, f"[{largura}] 3 s depois, a lista da casa ({v})")
             await espera(pg, "() => { const i = document.querySelector('#jnCorpo #novoItem'); return !!(i && i.getClientRects().length); }")
             check(True, f"[{largura}] o + tocado antes de os dados chegarem abre o Novo item")
             await pg.fill("#novoItem", "Leite de teste")
@@ -65,7 +65,7 @@ async def sem_rede(p):
         await pg.goto(app.url)
         await espera(pg, "() => !document.getElementById('cargaAcao').hidden")
         v = await pg.evaluate(VISTA)
-        check(v["carga"] == SEM and v["tentar"], f"sem conexão ao abrir: o aviso e o Tentar de novo ({v})")
+        check(v["carga"] == SEM and v["tentar"] and not v["logo"], f"sem conexão ao abrir: o aviso e o Tentar de novo ({v})")
         check(not v["barra"] and not v["acoes"] and not v["telas"] and not v["banner"], f"e nada que grave, nem o Exemplo ({v})")
         await shot(pg, "abertura-sem-conexao")
         await pg.click("#cargaTentar")
@@ -75,7 +75,7 @@ async def sem_rede(p):
         t = time.time()
         await espera(pg, "() => document.querySelectorAll('#wish li[data-k]').length === 2", 9000)
         v = await pg.evaluate(VISTA)
-        check(v["barra"] and v["telas"] == ["v-lista"] and not v["carga"], f"a rede volta, e a lista carrega sozinha ({time.time() - t:.1f} s, {v})")
+        check(v["barra"] and v["telas"] == ["v-lista"] and not v["carga"] and not v["logo"], f"a rede volta, e a lista carrega sozinha ({time.time() - t:.1f} s, {v})")
         check(not pg.erros, f"sem erros na página {pg.erros}")
         await b.close()
 

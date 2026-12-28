@@ -60,7 +60,7 @@ describe("each screen with the options of Configurações changed", () => {
         app._desk = largura >= 1000;
         for (const p of PATHS) {
           app._path = p;
-          for (const vez of [1, 2]) assert.doesNotMatch(render(app.render()).html, /Abrindo a agenda/, `${nome} › ${p || "/"} (${largura} px, ${vez})`);
+          for (const vez of [1, 2]) assert.doesNotMatch(render(app.render()).html, /boot-msg/, `${nome} › ${p || "/"} (${largura} px, ${vez})`);
         }
       }
       if (prefs.ai_off) {

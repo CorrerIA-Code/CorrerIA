@@ -41,6 +41,8 @@ def embute(m):
 
 css = re.sub(r'url\("fonts/([\w-]+)\.woff2"\) format\("woff2"\), url\("fonts/[\w-]+\.woff"\) format\("woff"\)', embute, css)
 assert "fonts/" not in css
+# a logo da abertura, como na página do app
+opening = re.search(r"<style data-opening>.*?</div>", Path(os.path.join(W, "index.html")).read_text(encoding="utf-8"), re.S).group(0)
 versoes = json.dumps(novidades.ler(), ensure_ascii=False).replace("</", "<\\/")
 html = f'''<!doctype html>
 <html lang="pt-BR">
@@ -48,6 +50,7 @@ html = f'''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GerencIA</title>
 <meta name="theme-color" content="#111111">
+{opening}
 <style>
 {css}
 </style>

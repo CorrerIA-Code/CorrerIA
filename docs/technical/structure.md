@@ -67,5 +67,8 @@ Em `web/`, juntada na ordem do `web/order.json`, nos cinco apps em Python; em `f
 Em Lit, o componente do app está em `core/`, e cada tela é um mixin (`export const TodayScreen = (Base) => class extends Base { … }`). O que o
 `shared/lit` precisa saber do app está no `core/app.js` e no `core/server-calls.js`; a ordem do CSS, no `styles/index.js`.
 
-O que o `tools/build.py` monta (a tela junta, as prévias em `preview/`, a página do EconomIA em `page/`) não vai para o git. A fonte da prévia é o
+A página é o `page.html` (em `web/` ou em `frontend/`). No lugar do `{{opening}}` entra a logo do módulo, animada, que fica no meio da tela até ele
+abrir: o que é igual em todos mora em `shared/opening`, e o desenho e o movimento de cada um, no `opening.html` ao lado da página.
+
+O que o `tools/build.py` monta (a página, a tela junta, as prévias em `preview/`, a página do EconomIA em `page/`) não vai para o git. A fonte da prévia é o
 `frontend/preview/` (Lit), o `preview/preview.js` (InventarIA) e o `tools/montar_previa.py` (GerencIA).

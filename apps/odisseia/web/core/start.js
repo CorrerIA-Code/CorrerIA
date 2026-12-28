@@ -8,6 +8,7 @@ import { abrirJuntos } from "../screens/draw-title.js";
 import { deNovo } from "../screens/home.js";
 import { caminhoDoHA } from "../shared/home-assistant.js";
 import { semPular } from "../shared/keep-scroll.js";
+import { opening } from "../shared/opening.js";
 import { abrirTitulo, carregar, conferirRev, religar } from "./changes.js";
 import { guardaFechar, ir } from "./navigation.js";
 import { render } from "./render.js";
@@ -36,7 +37,7 @@ export function abrir() {
     const h = `<div class="boot">${deNovo(err.semRede ? err.message : 'Não consegui abrir o OdisseIA. ' + err.message, 'abrir-de-novo')}</div>`;
     if (abrir.h !== h || !$('#app [data-a="abrir-de-novo"]')) $('#app').innerHTML = abrir.h = h;
     if (err.semRede) abrir.t = setTimeout(abrir, 5000);
-  });
+  }).finally(() => opening(false));
 }
 abrir();
 // O Tab preso na janela de cima e as setas nas escolhas, no computador (o teclas.js, o mesmo em todos os apps). O Abrir tudo e o Fechar

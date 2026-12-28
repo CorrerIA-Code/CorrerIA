@@ -2,9 +2,10 @@
 paths:
   - "apps/*/frontend/src/**"
   - "apps/*/web/**"
-  - "apps/*/app/www/index.html"
+  - "apps/*/frontend/*.html"
   - "shared/web/**"
   - "shared/lit/**"
+  - "shared/opening/**"
   - "site/app/www/**"
 ---
 

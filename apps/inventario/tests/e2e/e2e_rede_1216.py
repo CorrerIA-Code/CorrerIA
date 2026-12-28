@@ -13,7 +13,7 @@ SEM, SEM_APP = "Sem conexão com o Home Assistant.", "O InventarIA não responde
 AVISOS = """() => [...document.querySelectorAll('#view .nao-veio, #view .empty[data-volta], dialog[open] .nao-veio')].filter((e) => e.getClientRects().length).map((e) => { const b = e.querySelector('.btn'), q = b.getBoundingClientRect(), c = e.closest('section.panel, .inews, dialog');
   return { frase: e.querySelector('p, h2').textContent, letra: getComputedStyle(e.querySelector('p, h2')).fontSize, botao: b.textContent.trim(), icone: !!b.querySelector('svg'), alto: Math.round(q.height), larg: Math.round(q.width), lugar: Math.round(e.getBoundingClientRect().width),
     onde: ((c && c.querySelector('h2, h3, .inews-h')) || document.querySelector('.page-title, h1') || {}).textContent }; })"""
-CARREGANDO = "() => [...document.querySelectorAll('#view .panel p, #view .skel, #view .skel-l')].filter((e) => e.getClientRects().length && (/Carregando/.test(e.textContent) || /skel/.test(e.className))).length"
+CARREGANDO = "() => [...document.querySelectorAll('#view .panel p, #view .skel-l')].filter((e) => e.getClientRects().length && (/Carregando/.test(e.textContent) || /skel/.test(e.className))).length"
 # a tela e os cartões que precisam do servidor
 TELAS = [
     ("#/config/integracoes", ["Memória da IA", "Uso da IA", "Google Cloud Vision", "SerpApi", "SI5 Global"]),

@@ -1156,6 +1156,7 @@ class SemConexao(Base):
         self.pg.wait_for_selector("div.boot")  # continua sem rede: a frase de novo
         self.voltar()
         self.pg.wait_for_selector(".ch-msg.ia")
+        self.assertTrue(self.pg.locator("#opening").is_hidden(), "aberto, a logo sai")
         self.assertEqual(self.pg.locator(".ch-msg").count(), 2, "a Conversa também voltou (vinha vazia até recarregar)")
         self.assertEqual(self.pg.evaluate("(window.__avisos || []).length"), 0, "a frase está na tela: sem o aviso por cima")
 

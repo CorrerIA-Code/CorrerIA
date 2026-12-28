@@ -27,6 +27,7 @@
    "markup/windows.html"
   ],
   "script": [
+   "shared/opening.js",
    "shared/house.js",
    "shared/about.js",
    "shared/drag-rows.js",

@@ -81,6 +81,10 @@ A barra, o Agora, o Mais, o alto das telas e o Voltar. As medidas estão em `mea
   Voltar seguinte sairia do app. Uma janela
   aberta de dentro de outra volta para ela no Voltar, no X e no toque fora. O ‹ Mais e arrastar para a direita voltam ao
   menu. O Relatório é uma tela do app como as outras: o Voltar volta para a tela de onde saiu.
+- **A abertura**: até a tela ficar pronta, só a logo do módulo, animada, no meio, com 96 px, no fundo do app. O que é igual nos 8 (o lugar, o
+  tamanho, o ritmo de 2,4 s, os 150 ms de espera, o reduced-motion, o «Abrindo…» de quem ouve a tela) está em `shared/opening/opening.html`; o desenho e
+  o movimento de cada um, no `opening.html` do app: só SVG e CSS, nas cores do `icon.png`, e parado ele é a logo inteira. Quem tira é o `opening(false)`,
+  quando a tela abre ou diz o que faltou; o toque no **Tentar de novo** põe de volta com `opening(true)`.
 - **Ir para o começo**: depois de rolar a tela, aparece
   embaixo, à direita, o botão redondo com a seta para cima (44 px, «Ir para o começo» no `aria-label`, a cor do cartão,
   sem transparência), bem no fim da tela: 16 px da borda (24 no computador) ou, com a barra de baixo do app, 12 px acima

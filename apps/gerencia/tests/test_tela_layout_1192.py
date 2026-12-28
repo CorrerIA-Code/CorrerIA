@@ -583,12 +583,13 @@ class TestIconeDosBotoes(_Telas):
 
 
 class TestAntesDeAbrir(unittest.TestCase):
-    def test_o_abrindo_no_meio_da_tela(self):
-        """GE-A03: enquanto o app carrega, «Abrindo…» (antes, a tela ficava vazia)."""
+    def test_logo_before_anything_else(self):
+        """GE-A03: enquanto o app carrega, a logo (antes, a tela ficava vazia), antes do CSS e do app.js. O resto, no test_screen_opening."""
         import os
         from tests.base import RAIZ
         html = Path(os.path.join(RAIZ, "app", "www", "index.html")).read_text(encoding="utf-8")
-        self.assertIn('<main id="app"><p class="boot">Abrindo…</p></main>', html)
+        positions = [html.index(x) for x in ('<div id="opening" role="status"><svg', '<span>Abrindo…</span>', '<link rel="stylesheet"', '<main id="app"></main>', '<script src="app.js">')]
+        self.assertEqual(positions, sorted(positions))
 
 
 if __name__ == "__main__":

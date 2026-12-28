@@ -1,5 +1,6 @@
 {
  "app/www/app.js": [
+  "shared/opening.js",
   "shared/access.js",
   "shared/house.js",
   "shared/about.js",
@@ -70,5 +71,8 @@
   "styles/chat.css",
   "styles/windows.css",
   "styles/research.css"
- ]
+ ],
+ "app/www/index.html": {
+  "template": "page.html"
+ }
 }

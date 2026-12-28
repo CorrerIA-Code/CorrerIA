@@ -123,10 +123,10 @@ describe("1.121.0: letra que se lê", () => {
   it("a caixa marcada e o horário que passou ficam apagados sem sumir", () => {
     for (const s of [/\.chk-line\.done \.chk ~ \* \{[^}]*opacity: 0\.7;/, /\.day-row\.passou \.label \{\s*opacity: 0\.7;/]) assert.match(css, s);
   });
-  it("a página de abertura não encosta na borda e tem o cinza de cada tema", () => {
+  it("a página abre com a logo, antes do memoria.js, e a frase de quem não abriu não encosta na borda", () => {
     const pagina = ler("rootfs/app/www/index.html");
-    assert.match(pagina, /#boot \{[^}]*padding: 0 24px;[^}]*text-align: center;[^}]*color: #a097ab;/);
-    assert.match(pagina, /prefers-color-scheme: light\) \{[\s\S]{0,200}#boot \{\s*color: #5f5869;/);
+    assert.match(pagina, /<div id="opening" role="status"><svg[\s\S]*<span>Abrindo…<\/span><\/div>\s*<div id="app"><\/div>\s*<script src="\.\/memoria\.js">/);
+    assert.match(css, /\.boot-msg \{[^}]*padding: 24px;[^}]*color: var\(--rv-muted\);[^}]*text-align: center;/);
   });
 });
 

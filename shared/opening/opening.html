@@ -1,0 +1,27 @@
+<!-- A abertura de um módulo: a logo dele, animada, no meio da tela até ela ficar pronta. O tools/join_web.py junta com a do app (o opening.html
+     da tela dele: o <style> dos movimentos e o <svg>) e põe na página, no lugar do {{opening}}. Vai escrita na página para aparecer antes do CSS e do
+     app.js. O fundo entra na hora e a logo depois de 150 ms: o que abre antes disso não pisca. Quem tira e põe de volta é o opening.js.
+     O op-in muda também o visibility: só com o opacity, o Chrome às vezes deixava a logo sem pintar no fim dele.
+     --op é o ritmo dos 8: animation: <o movimento> var(--op). O desenho parado é a logo inteira (é o que fica com o reduced-motion). -->
+<style data-opening>
+#opening {
+  --op: 2.4s .15s infinite both;
+  position: fixed; top: 0; left: 0; width: 100vw; height: 100%; z-index: 1000; display: grid; place-items: center; pointer-events: none;
+  background: var(--ha-bg-light, #fafafa); color: #2b2f33;
+}
+@media (prefers-color-scheme: dark) {
+  #opening { background: var(--ha-bg-dark, #111111); color: #d5d9dd; }
+}
+[data-theme="light"] #opening, #opening[data-theme="light"] { background: var(--ha-bg-light, #fafafa); color: #2b2f33; }
+[data-theme="dark"] #opening, #opening[data-theme="dark"] { background: var(--ha-bg-dark, #111111); color: #d5d9dd; }
+#opening[hidden] { display: none; }
+#opening svg { width: 96px; height: 96px; overflow: visible; animation: op-in .2s .15s both; }
+#opening span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes op-in { from { opacity: 0; visibility: hidden; } }
+{{css}}
+@media (prefers-reduced-motion: reduce) {
+  #opening svg { animation-duration: 1ms; }
+  #opening svg * { animation: none !important; }
+}
+</style>
+<div id="opening" role="status">{{logo}}<span>Abrindo…</span></div>

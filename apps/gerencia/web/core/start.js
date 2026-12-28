@@ -21,15 +21,19 @@ import { abrirHoras, estadoHoras, horasTxt } from "../screens/salary-hours.js";
 import { carregarDicas } from "../screens/saving-tips.js";
 import { CAM } from "../shared/camera.js";
 import { caminhoDoHA } from "../shared/home-assistant.js";
+import { opening } from "../shared/opening.js";
+import { pintarTema } from "../shared/theme-paint.js";
 import { toast } from "../shared/toast.js";
 import { JANELA } from "../shared/window-mode.js";
 import { $, DEMO } from "./constants.js";
 import { irPara, render } from "./render.js";
 import { LISTAS_DESFAZER, api, fila } from "./save.js";
 import { S, normalizar } from "./state.js";
+import { temaAqui } from "./theme.js";
 
 /* ------------------------------------------------------------------ início */
 async function iniciar() {
+  if (!DEMO) pintarTema(temaAqui());  // A logo da abertura já no tema escolhido neste aparelho
   pintarNav();
   try {
     const st = await api.state();
@@ -44,6 +48,7 @@ async function iniciar() {
     S.d = normalizar(st);
     if (S.d.dados.nao_abriu || S.d.dados.voltou) S.ui.tab = 'inicio';  // O cartão dos dados que não abriram fica no Agora
   } catch (e) {
+    opening(false);
     $('#app').classList.add('falhou');  // Na janela do CorrerIA também
     $('#app').innerHTML = e.semRede ? falhaHtml(e.curto, 'data-recarregar')
       : `<div class="vazio">Não consegui abrir os dados.<br>${esc(e.message)}<br><br><button class="btn out" data-recarregar>${ic('refresh')}Tentar de novo</button></div>`;
@@ -56,6 +61,7 @@ async function iniciar() {
   delete S.ui.invModo; delete S.ui.gEscopo;  // Sem o menu; o «De quem» sai do Filtros
   S.ui.cxMes = null; S.ui.faturaAberta = null; S.ui.cxSel = null;
   S.ui.busca = ''; S.ui.buscaAberta = false; S.ui.gSel = null; S.ui.cxBusca = ''; S.ui.agoraBusca = '';
+  opening(false);
   render();
   irRotaHA();
   if (JANELA) abrirJanelaNovo();

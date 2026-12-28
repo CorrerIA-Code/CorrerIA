@@ -62,6 +62,8 @@ O `tools/test.py` põe em dia as cópias de `shared/` e as telas geradas e chama
   para consertar entra em `aceitos`, com o motivo.
 - **O pé** (`shared/testing/python/pe.py`): abre cada janela em 390, 320 e 1280 px e confere se o Salvar e a lixeira estão à vista,
   presos no fim. Janela nova entra na lista do teste do app.
+- **A abertura** (`shared/testing/python/opening.py`): a logo animada antes do CSS e do app.js, parada com o reduced-motion, fora quando o app abre ou
+  diz o que faltou, e de volta no Tentar de novo.
 - `REGUA_FOTOS=<pasta>` e `PE_FOTOS=<pasta>` guardam a foto de cada uma.
 - Um elemento novo contra a referência do mesmo papel: a régua em JavaScript do `measures.md`, na skill `ui-standards`.
 

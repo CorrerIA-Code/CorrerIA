@@ -1,0 +1,18 @@
+<!-- A abertura do ResolvIA: o visto se desenha na folha, e ela balança nas argolas. -->
+<style>
+.op-sheet { transform-origin: 32px 7px; animation: op-sheet var(--op); }
+.op-check { stroke-dasharray: 1 2; animation: op-check var(--op); }
+@keyframes op-check {
+  0%, 5% { stroke-dashoffset: 1.05; opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .3, 1); }
+  30%, 90% { stroke-dashoffset: 0; opacity: 1; }
+  97% { stroke-dashoffset: 0; opacity: 0; }
+  97.1%, to { stroke-dashoffset: 1.05; opacity: 0; }
+}
+@keyframes op-sheet {
+  0%, 26%, 58%, to { transform: none; animation-timing-function: ease-in-out; }
+  33% { transform: rotate(3deg); animation-timing-function: ease-in-out; }
+  41% { transform: rotate(-2deg); animation-timing-function: ease-in-out; }
+  49% { transform: rotate(1deg); animation-timing-function: ease-in-out; }
+}
+</style>
+<svg viewBox="0 0 64 64" aria-hidden="true"><g class="op-sheet"><path d="M13 8.5h38a7.5 7.5 0 0 1 7.5 7.5v32.2L48.2 58.5H13A7.5 7.5 0 0 1 5.5 51V16A7.5 7.5 0 0 1 13 8.5z" fill="#ff5a4f"/><path d="M5.5 18.1h53M5.5 28.1h53M5.5 38.1h53M5.5 48.1h42.7" stroke="#e85248"/><path d="M48.2 58.5V48.2h10.3z" fill="#ad3d36"/><path class="op-check" d="M20 37.2l7.7 7.5 16.2-16.4" pathLength="1" fill="none" stroke="#1d0f10" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M15.3 15.8V6.6a2.7 2.7 0 0 1 5.4 0v9.2M30.7 15.8V6.6a2.7 2.7 0 0 1 5.4 0v9.2M46.1 15.8V6.6a2.7 2.7 0 0 1 5.4 0v9.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>

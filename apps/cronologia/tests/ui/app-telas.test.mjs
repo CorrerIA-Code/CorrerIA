@@ -49,7 +49,7 @@ function desenha(app, onde) {
   let html = "";
   for (const vez of [1, 2, 3]) {
     html = render(app.render()).html;
-    assert.doesNotMatch(html, /Abrindo a agenda/, `${onde}: draw ${vez}`);
+    assert.doesNotMatch(html, /boot-msg/, `${onde}: draw ${vez}`);
   }
   return html;
 }

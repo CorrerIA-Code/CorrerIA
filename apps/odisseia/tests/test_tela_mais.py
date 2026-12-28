@@ -787,6 +787,7 @@ class Mais(unittest.TestCase):
         pg.click(".boot [data-a=abrir-de-novo]")
         pg.wait_for_selector("#app .card")
         self.assertEqual(pg.locator(".boot").count(), 0)
+        self.assertTrue(pg.locator("#opening").is_hidden(), "e a logo sai")
 
     def test_categoria_sem_nome_e_a_caixa_da_temporada(self):
         """A Nova categoria sem nome: o aviso e a borda vermelha (no computador, com o foco nela). A temporada de uma série

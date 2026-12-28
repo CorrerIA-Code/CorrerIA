@@ -42,6 +42,8 @@ await build({
 const out = await build({ ...common, entryPoints: [resolve(here, "preview/preview.js")], write: false, define: { __APP_VERSION__: JSON.stringify(VERSION), __NOVIDADES__: JSON.stringify(ler()) } });
 const js = out.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
 const shell = readFileSync(resolve(here, "preview/preview.template.html"), "utf8");
+// the logo of the opening, as in the page of the app (tools/join_web.py)
+const logo = /<style data-opening>[\s\S]*?<\/div>/.exec(readFileSync(resolve(root, "rootfs/app/www/index.html"), "utf8"))[0];
 mkdirSync(resolve(root, "preview"), { recursive: true });
-writeFileSync(resolve(root, "preview/cronologia-preview.html"), shell.replace("/*BUNDLE*/", () => js));
+writeFileSync(resolve(root, "preview/cronologia-preview.html"), shell.replace("<!--OPENING-->", () => logo).replace("/*BUNDLE*/", () => js));
 console.log("built");

@@ -25,7 +25,7 @@ HA = """<!doctype html><html><body style="margin:0"><iframe id="app" src="/api/h
 async def no_painel(ctx, pg, caminho):
     """Abre o painel (com o caminho) e devolve o iframe do app pronto."""
     await pg.goto(PAINEL + caminho)
-    await espera(pg, "() => { const f = document.getElementById('app'); const d = f && f.contentDocument; return d && d.getElementById('v-carga') && d.getElementById('v-carga').hidden; }")
+    await espera(pg, "() => { const f = document.getElementById('app'); const d = f && f.contentDocument; return d && d.getElementById('opening') && d.getElementById('opening').hidden; }")
     return pg.frame_locator("#app"), [f for f in pg.frames if "/api/hassio_ingress/" in f.url][0]
 
 
@@ -116,7 +116,7 @@ async def main():
         await pg.goto("http://ha.test/api/hassio_ingress/outro/")
         await espera(pg, "() => { const f = document.getElementById('app'); return f && f.contentDocument && f.contentDocument.getElementById('lado'); }")
         fr = [f for f in pg.frames if f.url.endswith("/tok/")][0]
-        await espera(fr, "() => document.getElementById('v-carga').hidden")
+        await espera(fr, "() => document.getElementById('opening').hidden")
         check(await fr.evaluate("() => window.abaNova.endereco('/ofertas')") is None, "dentro de outro app, não há aba nova")
         await fr.click('#lado [data-caminho="/roteiro"]', modifiers=["Control"])
         await pg.wait_for_timeout(300)

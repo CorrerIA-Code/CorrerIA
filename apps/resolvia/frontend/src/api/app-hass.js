@@ -11,11 +11,11 @@ export { appEnv };
 const COM_LIMITE = /^(call_service|todo\/item\/list|resolvia\/(lists\/create|place\/move|points\/done|[a-z]+\/(get|set(_app|_list)?)))$/;
 
 /**
- * O que a tela diz antes de abrir: carregando, sem o Home Assistant ou o que não foi, que tenta de novo sozinho; antes, a mensagem crua do erro e
- * uma página parada.
+ * O que a tela diz antes de abrir: nada enquanto carrega (é a logo da abertura), sem o Home Assistant ou o que não foi, que tenta de novo sozinho;
+ * antes, a mensagem crua do erro e uma página parada.
  */
 export const textoDaEspera = (up, err = null) =>
-  up ? "Carregando ResolvIA…" : err && !semConexao(err) ? "Não consegui abrir o ResolvIA. Tentando de novo…" : `Sem conexão com o ${globalThis.appsDoSite?.casa().onde || "Home Assistant"}. Reconectando…`;
+  up ? "" : err && !semConexao(err) ? "Não consegui abrir o ResolvIA. Tentando de novo…" : `Sem conexão com o ${globalThis.appsDoSite?.casa().onde || "Home Assistant"}. Reconectando…`;
 const ABRE_MS = 3000;
 
 /** onEspera(up, err): before the screen is there, the app without Home Assistant (false) and with it again (true); err: why
