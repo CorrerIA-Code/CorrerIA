@@ -10,14 +10,29 @@ body:
     id: module
     attributes:
       label: Módulo
-      options: [CorrerIA, CronologIA, ResolvIA, GerencIA, InventarIA, EconomIA, MemorIA, OdisseIA, Site próprio, Aplicativo do celular, Aplicativo do relógio, Não sei]
+      options:
+        - "⚡ CorrerIA"
+        - "📅 CronologIA"
+        - "✅ ResolvIA"
+        - "💰 GerencIA"
+        - "🏷️ InventarIA"
+        - "🧾 EconomIA"
+        - "📓 MemorIA"
+        - "▶️ OdisseIA"
+        - "🌐 Site próprio"
+        - "📱 Aplicativo do celular"
+        - "⌚ Aplicativo do relógio"
+        - "❔ Não sei"
     validations:
       required: true
   - type: dropdown
     id: environment
     attributes:
       label: Onde roda
-      options: ["No Home Assistant", "No site próprio, sem o Home Assistant", "No site próprio, com o Home Assistant"]
+      options:
+        - "🏠 No Home Assistant"
+        - "🌐 No site próprio, sem o Home Assistant"
+        - "🔗 No site próprio, com o Home Assistant"
     validations:
       required: true
   - type: input

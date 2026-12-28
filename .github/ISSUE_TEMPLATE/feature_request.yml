@@ -6,7 +6,20 @@ body:
     id: module
     attributes:
       label: Módulo
-      options: [CorrerIA, CronologIA, ResolvIA, GerencIA, InventarIA, EconomIA, MemorIA, OdisseIA, Site próprio, Aplicativo do celular, Aplicativo do relógio, Mais de um, Não sei]
+      options:
+        - "⚡ CorrerIA"
+        - "📅 CronologIA"
+        - "✅ ResolvIA"
+        - "💰 GerencIA"
+        - "🏷️ InventarIA"
+        - "🧾 EconomIA"
+        - "📓 MemorIA"
+        - "▶️ OdisseIA"
+        - "🌐 Site próprio"
+        - "📱 Aplicativo do celular"
+        - "⌚ Aplicativo do relógio"
+        - "🧩 Mais de um"
+        - "❔ Não sei"
     validations:
       required: true
   - type: textarea
