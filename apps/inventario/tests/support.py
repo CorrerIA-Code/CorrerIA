@@ -183,7 +183,9 @@ class AppServer:
         # no Windows, num grupo de processos próprio: o stop manda o CTRL_BREAK, que o servidor recebe como sinal (o terminate lá não roda o atexit
         # nem o SIGTERM, e a cobertura do servidor se perdia)
         grupo = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {}
-        self.proc = subprocess.Popen([sys.executable, os.path.join(APP, "server.py")], env=e, stdout=self.log, stderr=subprocess.STDOUT, **grupo)
+        # numa medida de cobertura, o servidor liga por dentro do medidor: sem isso, o que ele roda neste processo não contava
+        meter = [os.path.join(APP, "..", "..", "..", "tools", "coverage.py"), "--child"] if e.get("COVERAGE_CHILD") else []
+        self.proc = subprocess.Popen([sys.executable, *meter, os.path.join(APP, "server.py")], env=e, stdout=self.log, stderr=subprocess.STDOUT, **grupo)
         self.wait()
 
     def path(self, *p) -> str:

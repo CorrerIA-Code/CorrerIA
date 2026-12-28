@@ -40,5 +40,6 @@ paths:
 
 6. Função até 60 linhas, arquivo até 900. Um arquivo que já passou disso não cresce: tire um pedaço quando mexer nele.
 7. **Erro nunca é engolido calado**: trate, avise ou escreva numa linha por que pode ser ignorado.
-8. O comentário diz o porquê, não o que o código já diz. O arquivo começa com uma linha do que ele faz: o mapa é feito dela.
+8. **Todo nome de código em inglês**, na convenção da linguagem; comentário só quando diz um porquê que o código não mostra: a skill `code-standards`.
+   O arquivo começa com uma linha do que ele faz: o mapa é feito dela.
 9. No fim, `python3 tools/check.py`.

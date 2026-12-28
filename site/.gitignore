@@ -1,5 +1,5 @@
 # o que é de cada casa: os dados, o backup e as chaves
 /dados/
 /backup/*
-!/backup/LEIA-ME.txt
+!/backup/README.txt
 /.env

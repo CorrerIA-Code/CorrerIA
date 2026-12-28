@@ -31,7 +31,9 @@ docs/                o manual por assunto (topics), como criar um app novo (new-
 .claude/             as skills, as regras e o agente (o Antigravity acha as skills pelo .agents/skills.json)
 ```
 
-As pastas têm nome em inglês; os nomes dos apps, dos arquivos e das funções ficam como estão.
+**O código é em inglês, na convenção de cada linguagem**: pastas, arquivos, funções, classes e variáveis (`find_item` em Python, `findItem` em JavaScript e Kotlin,
+`ItemFinder` numa classe). Em português ficam os nomes dos módulos, o texto que a pessoa lê, os comentários e o que já está gravado ou combinado: os campos dos
+dados, do banco, das rotas e dos arquivos de `share/`. O que ainda está em português vai passando: nada novo nasce assim.
 
 ## Os comandos (da raiz)
 
@@ -49,6 +51,7 @@ As skills moram em `.claude/skills/<nome>/SKILL.md`. O Claude abre sozinho; numa
 | Em | Leia |
 |---|---|
 | Qualquer coisa num app | `apps/<app>/AGENTS.md`, que aponta a regra do assunto, e o `python3 tools/code_map.py <app> [palavra]` |
+| Qualquer código: os nomes, em inglês, e os comentários | `code-standards` |
 | Tela, janela, botão, lista, relatório, CSS | `ui-standards` |
 | Qualquer texto que a pessoa lê | `ui-writing` |
 | Usar IA, Conversa, ferramentas, WhatsApp, avisos, o que um app manda para o outro | `ai-standards` |
