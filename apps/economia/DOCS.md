@@ -9,6 +9,8 @@ A sua lista de compras com o melhor preço nas farmácias, mercados e pet shops 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/inicio.png" width="260" alt="O Agora"></p>
 
+<table><tr><th colspan="3">Nesta página</th></tr><tr><td valign="top"><a href="#primeiros-passos">Primeiros passos</a><br><a href="#a-lista-de-compras">A lista de compras</a><br><a href="#foto-do-que-vocês-compram">Foto do que vocês compram</a><br><a href="#amados-e-odiados">Amados e odiados</a><br><a href="#reposição">Reposição</a><br><a href="#ofertas">Ofertas</a><br><a href="#roteiro-de-compras">Roteiro de compras</a><br><a href="#lojas">Lojas</a><br><a href="#mais-fontes-de-preço-opcional">Mais fontes de preço (opcional)</a></td><td valign="top"><a href="#combustível">Combustível</a><br><a href="#gráficos">Gráficos</a><br><a href="#relatório">Relatório</a><br><a href="#falar">Falar</a><br><a href="#conversa-com-a-ia">Conversa com a IA</a><br><a href="#ia">IA</a><br><a href="#memória-da-ia">Memória da IA</a><br><a href="#uso-da-ia">Uso da IA</a><br><a href="#correria">CorrerIA</a></td><td valign="top"><a href="#sensores-no-home-assistant">Sensores no Home Assistant</a><br><a href="#dados">Dados</a><br><a href="#quem-abre-este-app">Quem abre este app</a><br><a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><a href="#aparência">Aparência</a><br><a href="#atalho-no-celular">Atalho no celular</a><br><a href="#no-site-próprio">No site próprio</a><br><a href="#sobre">Sobre</a><br><a href="#segurança">Segurança</a></td></tr></table>
+
 ## Primeiros passos
 
 1. Abra o **EconomIA**. No começo, o **Agora** mostra **Vamos começar**, com o primeiro passo em destaque.

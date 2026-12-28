@@ -9,6 +9,8 @@ O inventário, com o Home Assistant ou sem ele: cômodos, itens com fotos e valo
 
 O app abre pela barra lateral. Quem já entrou no Home Assistant, ou no site, usa direto, sem outra senha.
 
+<table><tr><th colspan="3">Nesta página</th></tr><tr><td valign="top"><a href="#primeiro-uso">Primeiro uso</a><br><a href="#agora">Agora</a><br><a href="#itens-e-cômodos">Itens e cômodos</a><br><a href="#bens">Bens</a><br><a href="#consumíveis">Consumíveis</a><br><a href="#garantia">Garantia</a><br><a href="#nota-fiscal">Nota fiscal</a><br><a href="#anexos">Anexos</a><br><a href="#vendas">Vendas</a><br><a href="#emprestado">Emprestado</a></td><td valign="top"><a href="#pesquisas-da-ia">Pesquisas da IA</a><br><a href="#cômodos-e-itens-nos-outros-apps">Cômodos e itens nos outros apps</a><br><a href="#gráficos">Gráficos</a><br><a href="#relatório">Relatório</a><br><a href="#falar">Falar</a><br><a href="#conversa-com-a-ia">Conversa com a IA</a><br><a href="#ia">IA</a><br><a href="#memória-da-ia">Memória da IA</a><br><a href="#uso-da-ia">Uso da IA</a><br><a href="#correria">CorrerIA</a></td><td valign="top"><a href="#sensores-no-home-assistant">Sensores no Home Assistant</a><br><a href="#dados">Dados</a><br><a href="#quem-abre-este-app">Quem abre este app</a><br><a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><a href="#aparência">Aparência</a><br><a href="#atalho-no-celular">Atalho no celular</a><br><a href="#problemas-comuns">Problemas comuns</a><br><a href="#no-site-próprio">No site próprio</a><br><a href="#sobre">Sobre</a><br><a href="#segurança">Segurança</a></td></tr></table>
+
 ## Primeiro uso
 
 Na primeira vez, o **Agora** mostra **Vamos começar**:

@@ -54,6 +54,8 @@ O que vale para mais de um app está escrito uma vez só. O manual de cada app (
 O [index.json](topics/index.json) diz a ordem dos assuntos de cada app e o valor das palavras que mudam. Um arquivo sem título continua a seção do anterior.
 
 - `{{nome}}`, `{{app}}` e as outras palavras vêm do `index.json`.
-- `<!-- only: gerencia, economia -->` … `<!-- end -->`: só nesses apps. `<!-- except: correria -->` … `<!-- end -->`: em todos, menos nesse.
+- `###### Só: GerencIA, EconomIA` começa um trecho que só entra no manual desses módulos; `###### Menos: CorrerIA`, em todos menos nesse; `###### Em todos` volta ao
+  normal. Esses títulos aparecem aqui no GitHub e não vão para o manual.
+- O índice do alto de cada manual é feito na montagem, com os títulos `##`.
 - O caminho de uma tela do app vai em negrito, com `›`, com os nomes da tela: dele sai o botão **Abrir** da Conversa. O de uma tela do Home Assistant ou de outro site, com `>`.
 - Títulos claros, frases curtas, exemplos inventados e nada de número de versão: a skill `ui-writing`.

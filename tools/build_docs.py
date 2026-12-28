@@ -5,7 +5,9 @@
     python tools/build_docs.py --check     só confere; sai com 1 se algum está fora de dia
 
 docs/topics/index.json diz, para cada app, os assuntos na ordem (common/… é de mais de um app) e o valor de cada {{palavra}}.
-Num assunto, `<!-- only: gerencia, economia -->` … `<!-- end -->` só entra nesses apps, e `<!-- except: … -->`, em todos menos nesses."""
+Num assunto, um título de seis # diz em quais manuais entra o que vem depois dele, até o próximo: `###### Só: GerencIA, EconomIA`,
+`###### Menos: CorrerIA` ou `###### Em todos`. Ele fica à vista de quem lê o assunto no GitHub e não vai para o manual, como a nota do começo (`> `)."""
+import html
 import json
 import re
 import sys
@@ -15,7 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 TOPICS = ROOT / "docs" / "topics"
 # as palavras do comentário são as que ninguém pergunta: o manual.py lê esta linha como um trecho a mais
 HEAD = "<!-- Compilado por tools/build_docs.py; origem: docs/topics -->\n\n"
-BLOCK = re.compile(r"<!-- (only|except): ([a-z, ]+) -->$")
+MARK = re.compile(r"###### (?:(Só|Menos): (.+)|Em todos)$")
+COLUMNS = 3  # do índice
+NOTE = "> Este arquivo monta o manual de vários módulos."
 WORD = re.compile(r"\{\{([a-z_]+)\}\}")  # as contas do Home Assistant, «{{ states(...) }}», têm espaço e ficam como estão
 
 
@@ -28,26 +32,43 @@ def index():
 
 
 def cut(text, app, names, where):
-    """O assunto só com os blocos deste app."""
-    out, inside, keep = [], False, True
-    for n, line in enumerate(text.split("\n"), 1):
-        m = BLOCK.match(line)
+    """O assunto só com o que é deste app. names: {app: o nome dele}."""
+    out, keep, lines = [], True, text.split("\n")
+    for n, line in enumerate(lines, 1):
+        m = MARK.match(line)
         if m:
-            who = {x.strip() for x in m[2].split(",")}
-            if inside or who - set(names):
-                raise Wrong(f"{where}:{n}: bloco dentro de outro, ou app que não existe: {line}")
-            inside, keep = True, (app in who) == (m[1] == "only")
-        elif line == "<!-- end -->":
-            if not inside:
-                raise Wrong(f"{where}:{n}: end sem começo")
-            inside, keep = False, True
-        elif line.startswith("<!--"):
-            raise Wrong(f"{where}:{n}: comentário que não conheço: {line}")
-        elif keep:
+            who = {x.strip() for x in (m[2] or "").split(",")} - {""}
+            if who - set(names.values()):
+                raise Wrong(f"{where}:{n}: módulo que não existe: {line}")
+            keep = not m[1] or (names[app] in who) == (m[1] == "Só")
+        elif line.startswith(("######", "<!--")):
+            raise Wrong(f"{where}:{n}: marca que não conheço: {line}")
+        elif (keep and not (n == 1 and line.startswith(NOTE))) or (not line and MARK.match(next((x for x in lines[n:] if x), ""))):  # o vão antes de uma marca é de todos
             out.append(line)
-    if inside:
-        raise Wrong(f"{where}: falta um end")
     return "\n".join(out)
+
+
+def titles(text):
+    """[(título, o endereço dele no GitHub)] dos assuntos (##), na ordem, fora dos trechos de código."""
+    out, seen, code = [], {}, False
+    for line in text.split("\n"):
+        code ^= line.lstrip().startswith("```")
+        m = None if code else re.match(r"(#{1,6}) (.+)", line)
+        if m:
+            anchor = re.sub(r"[^\w\- ]", "", m[2].strip().lower()).replace(" ", "-")
+            again = seen[anchor] = seen.get(anchor, -1) + 1
+            if len(m[1]) == 2:
+                out.append((m[2].strip().replace("*", ""), f"{anchor}-{again}" if again else anchor))
+    return out
+
+
+def with_index(text):
+    """O índice antes do primeiro assunto: uma tabela numa linha só, que o «Como faço para…?» pula (manual.py, manual.js)."""
+    links = [f'<a href="#{anchor}">{html.escape(title)}</a>' for title, anchor in titles(text)]
+    rows = -(-len(links) // COLUMNS)
+    cells = "".join(f'<td valign="top">{"<br>".join(links[i:i + rows])}</td>' for i in range(0, len(links), rows)) if links else ""
+    table = f'<table><tr><th colspan="{COLUMNS}">Nesta página</th></tr><tr>{cells}</tr></table>'
+    return re.sub(r"^## ", lambda _: f"{table}\n\n## ", text, count=1, flags=re.M) if links else text
 
 
 def build(app, apps):
@@ -56,7 +77,7 @@ def build(app, apps):
         path = TOPICS / f"{topic}.md"
         if not path.is_file():
             raise Wrong(f"index.json: {app} pede {topic}, que não existe")
-        text = cut(path.read_text(encoding="utf-8"), app, apps, f"{topic}.md")
+        text = cut(path.read_text(encoding="utf-8"), app, {a: c["words"]["nome"] for a, c in apps.items()}, f"{topic}.md")
 
         def word(m, topic=topic):
             if m[1] not in conf["words"]:
@@ -64,7 +85,7 @@ def build(app, apps):
             return conf["words"][m[1]]
 
         parts.append(WORD.sub(word, text).strip())
-    return HEAD + re.sub(r"\n{3,}", "\n\n", "\n\n".join(p for p in parts if p)) + "\n"
+    return HEAD + with_index(re.sub(r"\n{3,}", "\n\n", "\n\n".join(p for p in parts if p))) + "\n"
 
 
 def unused(apps):

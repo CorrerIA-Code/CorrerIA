@@ -9,6 +9,8 @@ Blocos de anotações que funcionam como um caderno de verdade: folhas com espir
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/agora.png" width="260" alt="O Agora"></p>
 
+<table><tr><th colspan="3">Nesta página</th></tr><tr><td valign="top"><a href="#primeiros-passos">Primeiros passos</a><br><a href="#escrever-e-virar-a-página">Escrever e virar a página</a><br><a href="#blocos">Blocos</a><br><a href="#folhas">Folhas</a><br><a href="#trazer-de-mensagem-ou-foto">Trazer de mensagem ou foto</a><br><a href="#receitas">Receitas</a><br><a href="#gráficos">Gráficos</a><br><a href="#relatório">Relatório</a><br><a href="#inventaria">InventarIA</a></td><td valign="top"><a href="#cronologia">CronologIA</a><br><a href="#falar">Falar</a><br><a href="#conversa-com-a-ia">Conversa com a IA</a><br><a href="#ia">IA</a><br><a href="#memória-da-ia">Memória da IA</a><br><a href="#uso-da-ia">Uso da IA</a><br><a href="#correria">CorrerIA</a><br><a href="#sensores-no-home-assistant">Sensores no Home Assistant</a><br><a href="#dados">Dados</a></td><td valign="top"><a href="#quem-abre-este-app">Quem abre este app</a><br><a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><a href="#aparência">Aparência</a><br><a href="#atalho-no-celular">Atalho no celular</a><br><a href="#no-site-próprio">No site próprio</a><br><a href="#sobre">Sobre</a><br><a href="#segurança">Segurança</a></td></tr></table>
+
 ## Primeiros passos
 
 No Home Assistant (sem ele, veja **No site próprio**):
