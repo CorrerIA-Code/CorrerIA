@@ -1,11 +1,25 @@
 /* A Conversa. */
+import { guarda } from "../components/fields.js";
+import { esc, guardar, ic } from "../components/icons.js";
+import { falarConversa } from "../components/voice.js";
+import { pintarJanela } from "../components/window.js";
+import { conferirRev } from "../core/changes.js";
+import { abrirFolha, ir } from "../core/navigation.js";
+import { render } from "../core/render.js";
+import { ABAS, FORA_DO_AR, S, api, lerJSON } from "../core/state.js";
+import { ligados } from "../helpers/format.js";
+import { toast } from "../shared/toast.js";
+import { FALTA, faltaHtml, faltou } from "./home.js";
+import { MAIS, novOn } from "./more.js";
+import { bibOn } from "./prices.js";
+
 /* ---------- a IA. A Conversa (a IA do Home Assistant com as ferramentas daqui: lê na hora, muda depois do Sim), o Falar (o microfone vira texto e
    vai para a Conversa), Escolher fotos (a IA vê a foto), a Memória da IA (a mesma de todos os apps) e o Uso da IA. Tudo só com Usar IA ligado e uma
    IA no Home Assistant. */
-const iaOn = () => !!(S.e && S.e.ajustes.ia && S.ia && S.ia.pronta);
-const falaOn = () => iaOn() && !!(S.ia.fala && S.ia.fala.pronta);
-const noCelular = () => { try { return matchMedia('(hover: none) and (pointer: coarse)').matches; } catch { return false; } };
-function carregarIA(novo) {
+export const iaOn = () => !!(S.e && S.e.ajustes.ia && S.ia && S.ia.pronta);
+export const falaOn = () => iaOn() && !!(S.ia.fala && S.ia.fala.pronta);
+export const noCelular = () => { try { return matchMedia('(hover: none) and (pointer: coarse)').matches; } catch { return false; } };
+export function carregarIA(novo) {
   FALTA.delete('ia');
   return api.get('ia' + (novo ? '?novo=1' : '')).then(r => { S.ia = r; render(); }).catch(err => {
     if (err.semRede) faltou('ia', err, carregarIA);  // A conexão volta, e a IA também (antes, só recarregando a página)
@@ -39,9 +53,9 @@ const PERGUNTAS = ['O que tem de novo para ver?', 'Em que episódio paramos?', '
   'Quantos títulos a casa já concluiu?', 'Quais títulos estão sem categoria?', 'O que cada pessoa está vendo?', 'O que da lista está em algum streaming?',
   'O que estou lendo?', 'Me sugere um livro da nossa lista', 'Quantas páginas li este mês?'];
 const PERG_LIVROS = ['O que estou lendo?', 'Me sugere um livro da nossa lista', 'Quantas páginas li este mês?'];  // Com os livros ligados
-const PERG = 'odisseia-perguntas';
+export const PERG = 'odisseia-perguntas';
 const PERG_CONCLUIDOS = ['O que a casa viu este mês?', 'O que a casa viu por último?', 'Quantos títulos a casa já concluiu?'];
-function perguntas() {
+export function perguntas() {
   // Sem guardar o que foi concluído, as perguntas do que a casa já viu saem das Mais perguntas
   const pad = PERGUNTAS.slice(0, 6), v = lerJSON(PERG, null);
   const modelos = PERGUNTAS.slice(6).filter(q => (guarda() || !PERG_CONCLUIDOS.includes(q)) && (ligados().includes('livro') || !PERG_LIVROS.includes(q)));
@@ -65,22 +79,22 @@ function blocoPerguntas() {
       <button class="perg-abrir" data-a="perg-editar">${ic('nota', 'ic-s')}Editar perguntas</button>`;
 }
 // as perguntas prontas por cima da caixa (o ✨) e o Editar perguntas ocupam uma entrada no histórico: o Voltar fecha
-function abrirPerguntas(o) {
+export function abrirPerguntas(o) {
   const ja = S.ch.rapidas || S.ch.editando;
   Object.assign(S.ch, o);
   if (!ja && (S.ch.rapidas || S.ch.editando)) history.pushState(Object.assign({}, history.state, { painel: 1 }), '');
   pintarJanela();
 }
-function fecharPerguntas() {
+export function fecharPerguntas() {
   if (!(S.ch.rapidas || S.ch.editando)) return;
   if (history.state && history.state.painel) history.back();
   else { S.ch.rapidas = false; S.ch.editando = null; pintarJanela(); }
 }
-const MAX_FOTOS = 6;
+export const MAX_FOTOS = 6;
 // o app do Home Assistant no Android perde o que se escolhe com multiple: lá, uma de cada vez (o Adicionar mais põe a próxima)
-const haAndroid = () => /Home Assistant\//.test(navigator.userAgent) && /Android/.test(navigator.userAgent);
+export const haAndroid = () => /Home Assistant\//.test(navigator.userAgent) && /Android/.test(navigator.userAgent);
 // As telas que a resposta diz, cada uma com o Abrir (o abrecaminho.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
-const mapaTelas = () => ({
+export const mapaTelas = () => ({
   telas: MAIS.filter(([k]) => (k !== 'pesquisas' || novOn()) && (k !== 'biblioteca' || bibOn())).map(([k, , , n]) => [k, n]), abas: ABAS, config: 'config',
   abre: (tela, aba) => {
     if (S.folha) { S.folha = null; S.folhas = []; history.replaceState({ t: S.tela }, ''); }
@@ -91,7 +105,7 @@ const mapaTelas = () => ({
 window.abreCaminho.mapa = mapaTelas;  // o teste abre cada caminho do manual
 const telasDaResposta = m => (m.caminhos || []).filter(c => window.abreCaminho.sabe(c, mapaTelas())).map(c => `<div class="msg-tela"><span class="rot-ic">${ic('map-pin')}</span>
       <span class="msg-tela-t"><b>${esc(c[c.length - 1])}</b><small>${esc(c.slice(0, -1).join(' › '))}</small></span><button class="btn out" data-a="abre-caminho" data-v="${esc(c.map(encodeURIComponent).join('/'))}">${ic('chev', 'ic-s')}Abrir</button></div>`).join('');
-function folhaConversa() {
+export function folhaConversa() {
   const c = S.conv || { mensagens: [], pendente: null }, ch = S.ch, msgs = c.mensagens;
   const bolha = (m, i) => {
     const ult = i === msgs.length - 1;
@@ -124,7 +138,7 @@ function folhaConversa() {
         <textarea id="conv-texto" class="inp" rows="1" data-size="off" maxlength="2000" enterkeyhint="${noCelular() ? 'enter' : 'send'}" placeholder="${ouvindo ? 'Ouvindo… toque em ✓ quando terminar' : f === 'entendendo' ? 'Entendendo…' : 'Pergunte ou peça'}" aria-label="Mensagem"${ouvindo || f ? ' disabled' : ''}>${esc(ch.texto)}</textarea>${msgs.length && !ouvindo && !ch.anexos.length ? `<button class="conv-bt${rap ? ' on' : ''}" data-a="perg-rapidas" aria-label="Perguntas prontas" title="Perguntas prontas" aria-expanded="${rap ? 'true' : 'false'}">${ic('sparkles')}<span class="cb-n">Perguntas prontas</span></button>` : ''}${junto}${pri}</div></div>`;
   return { titulo: 'Conversa', icone: 'chat', alta: true, corpo, pe, conversa: true };
 }
-function abrirConversa(falar) {
+export function abrirConversa(falar) {
   if (!iaOn()) return;
   Object.assign(S.ch, { rapidas: false, editando: null });  // a Conversa abre sempre no chat (o padrão da família)
   if (!(S.folha && S.folha.tipo === 'conversa')) abrirFolha({ tipo: 'conversa' });
@@ -143,7 +157,7 @@ function carregarConversa() {
    para a caixa, e o Enviar leva o mesmo número */
 const CONV_ESPERAS = [600, 1800, 4000];
 let convPerdida = null;  // {oQue, pedido}: o que ficou sem resposta
-async function convMandar(rota, corpo, oQue) {
+export async function convMandar(rota, corpo, oQue) {
   oQue = JSON.stringify([rota, oQue]);
   const pedido = convPerdida && convPerdida.oQue === oQue ? convPerdida.pedido : Date.now().toString(36) + Math.random().toString(36).slice(2);
   for (let i = 0; ; i++) {
@@ -158,7 +172,7 @@ async function convMandar(rota, corpo, oQue) {
     }
   }
 }
-async function enviarConversa(texto) {
+export async function enviarConversa(texto) {
   const ch = S.ch, t = String(texto != null ? texto : ch.texto).trim(), anexos = ch.anexos.slice();
   if (ch.enviando || (!t && !anexos.length)) return;
   const semAntes = !S.conv;  // As de antes não vieram: se esta também não for, a frase continua ali

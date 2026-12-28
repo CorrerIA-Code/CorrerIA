@@ -1,6 +1,20 @@
 /* Os benefícios por cartão e por conta, e os achados. */
+import { ic } from "../components/date-field.js";
+import { dobrarRot, iaOn, maisCab, maisLead } from "../components/search.js";
+import { FOLHA, pintarFolha } from "../components/sheet.js";
+import { render } from "../core/render.js";
+import { api } from "../core/save.js";
+import { S } from "../core/state.js";
+import { contaDe, contas } from "../helpers/cash-math.js";
+import { NF0, brl, brlFora, esc, plural, store } from "../helpers/format.js";
+import { toast } from "../shared/toast.js";
+import { brlCurto, brlCurtoFora, recolhido } from "./bank-form.js";
+import { fixosBen, nomeOrigem } from "./benefit-form.js";
+import { BLER, abrirLerBeneficios, blerResposta } from "./benefits-reader.js";
+import { botaoRedondo, caixaBen, ehMilhas, linhaBeneficio, milhasDe, noCartoes, nomeCartoes, nomeMilhas, origemBeneficio, progressoMeta, semBeneficio } from "./benefits.js";
+
 // os benefícios por origem (o fixo, a conta), com o aviso quando o fixo acabou ou a conta saiu
-function porOrigemBen(lista) {
+export function porOrigemBen(lista) {
   const grupos = new Map();
   for (const b of lista) { const k = b.origem || ''; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(b); }
   return [...grupos.values()].map(g => {
@@ -12,9 +26,9 @@ function porOrigemBen(lista) {
 /* Um grupo por cartão de crédito, com os benefícios dele e o Identificar (o mesmo do Editar banco, só com a IA); o Novo benefício já com a conta do
    cartão; o Procurar de todos (blocoLote); os encerrados no fim. A 1.158.0 punha aqui todas as contas, com e sem cartão. */
 const contasCartaoBen = () => contas().filter(c => c.cartao);
-const ehDeCartao = b => { const o = String(b.origem || ''); return o.startsWith('conta:') && !!(contaDe(o.slice(6)) || {}).cartao; };
+export const ehDeCartao = b => { const o = String(b.origem || ''); return o.startsWith('conta:') && !!(contaDe(o.slice(6)) || {}).cartao; };
 // Só os cartões com benefício valendo; os outros, pelo Todos e Os que faltam ou pelo Adicionar
-function cardCartoesBen(encerrado) {
+export function cardCartoesBen(encerrado) {
   const cs = contasCartaoBen(), L = S.d.beneficios.filter(b => !ehMilhas(b) && ehDeCartao(b));
   if (!cs.length) return '';
   const vale = L.filter(b => !encerrado(b)), fora = L.filter(encerrado);
@@ -29,19 +43,19 @@ function cardCartoesBen(encerrado) {
 }
 // as origens de cada grupo do Procurar de todos, como o origens_lote do servidor: cartoes, as contas com cartão; gerais, as
 // contas sem cartão e os fixos de gasto
-function origensLote(grupo) {
+export function origensLote(grupo) {
   // Metas, o Para ganhar mais, todas as contas e os fixos
   const cs = contas().filter(c => grupo === 'metas' || !!c.cartao === (grupo === 'cartoes')).map(c => ['conta:' + c.id, nomeOrigem('conta:' + c.id)]);
   return grupo === 'cartoes' ? cs : cs.concat(fixosBen(''));
 }
 // o Procurar de todos: o estado vem do servidor (o lote de agora e o que ele achou para conferir); enquanto anda, de 1,5 em 1,5 s
 let LOTE_T = 0;
-function pedirLoteBen(forcar) {
+export function pedirLoteBen(forcar) {
   if (!iaOn() || (S.loteBen && !forcar)) return;
   S.loteBen = S.loteBen || { lote: null, achados: {} };
   api.beneficiosLote().then(loteChegou).catch(() => {});
 }
-function loteChegou(r) {
+export function loteChegou(r) {
   const andava = !!(S.loteBen && S.loteBen.lote && S.loteBen.lote.andando);
   S.loteBen = r && typeof r === 'object' ? r : { lote: null, achados: {} };
   const l = S.loteBen.lote;
@@ -50,12 +64,12 @@ function loteChegou(r) {
   else if (andava && l) toast(l.erro || (l.achou ? (l.achou === 1 ? 'Pronto: 1 para conferir' : `Pronto: ${l.achou} para conferir`) : 'A IA não achou benefícios.'));
   if (S.ui.tab === 'mais' && S.ui.maisTela === 'beneficios' && !FOLHA) render();
 }
-function loteComecar(corpo) {
+export function loteComecar(corpo) {
   api.beneficiosLoteComecar(corpo).then(loteChegou).catch(e => toast(e.message));
 }
 // o bloco do Procurar de todos: o que a IA achou para conferir, o Todos e o Os que faltam e o andamento com o Parar: o Para conferir em cima; os
 // dois botões das Pesquisas da IA do InventarIA (o loteHtml), com o nome Vários de uma vez nos dois cartões; o Escolher quais e a janela dele saíram
-function blocoLote(grupo) {
+export function blocoLote(grupo) {
   if (!iaOn() || !origensLote(grupo).length) return '';
   const l = (S.loteBen || {}).lote, anda = !!(l && l.andando), aqui = anda && (l.grupo === grupo || l.grupo === 'todos');
   const job = aqui ? `<div class="ben-lote-job" aria-live="polite"><p><span class="giro mini"></span><span>${esc(l.atual ? `Procurando ${l.atual}…` : 'Começando…')} ${l.feitos} de ${l.total}</span></p>
@@ -82,7 +96,7 @@ function achadosHtml(grupo) {
   return `<details class="aviso-det ben-achados"${store.get('achados-aberto', true) ? ' open' : ''}><summary>${ic('alert', 'ic-s')}<span class="av-t">Para conferir</span><span class="av-n">${ks.length}</span><svg class="av-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="av-corpo">${caixaBen(linhas)}</div></details>`;
 }
-function conferirAchado(o) {
+export function conferirAchado(o) {
   const r = ((S.loteBen || {}).achados || {})[o];
   if (!r) return;
   abrirLerBeneficios(o, false, '', true);
@@ -90,19 +104,19 @@ function conferirAchado(o) {
   blerResposta(BLER, r);
   pintarFolha();
 }
-function tirarAchado(o) {
+export function tirarAchado(o) {
   api.beneficiosAchadoTirar(o).then(r => { loteChegou(r); toast('Descartado'); }).catch(e => toast(e.message));
 }
 // Oportunidades: as cadastradas (ou achadas pela IA na leitura) e o próximo nível de cada conta; as que faltam, da mais
 // perto para a mais longe; depois as sem como saber e as que já dão
-const MSG_SEM_META = { origem: 'Diga de onde vem', cartao: 'A conta não tem esse cartão', faturas: 'Sem gastos nos últimos 3 meses' };
+export const MSG_SEM_META = { origem: 'Diga de onde vem', cartao: 'A conta não tem esse cartão', faturas: 'Sem gastos nos últimos 3 meses' };
 function condMeta(m, p) {
   if (m.tipo === 'investido') return `com ${brlCurtoFora(p.pede)} investidos${(Array.isArray(m.cartoes) && m.cartoes.length) ? ' · ' + nomeCartoes(m.cartoes) : ''}`;
   if (m.tipo === 'gasto') return `gastando ${brlCurtoFora(p.pede)} por mês ${noCartoes(m.cartoes)}`;
   if (m.tipo === 'milhas') { const b = S.d.beneficios.find(x => x.id === m.milhas), u = b && milhasDe(b).proximo; return `com ${NF0.format(p.pede)} ${u ? u.unidade : 'milhas'} qualificáveis`; }
   return `${m.plano ? m.plano + ' ' : ''}por ${brlFora(p.pede)} por mês`;
 }
-function linhaMeta(m) {
+export function linhaMeta(m) {
   const p = progressoMeta(m), o = origemBeneficio(m), mb = m.tipo === 'milhas' ? S.d.beneficios.find(x => x.id === m.milhas) : null;
   const sub = [mb ? nomeMilhas(mb) : o.nome || 'Sem origem', condMeta(m, p)].join(' · ');
   const barra = p.tem != null && m.tipo !== 'plano' ? `<span class="ben-barra" aria-hidden="true"><i style="width:${p.pct}%"></i></span>` : '';

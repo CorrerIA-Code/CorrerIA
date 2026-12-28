@@ -1,7 +1,23 @@
 /* Quanto pagou. */
+import { erroMsg, lida, toast } from "../api/server.js";
+import { icPick } from "../components/icons.js";
+import { sugFechar } from "../components/suggestions.js";
+import { T_IC, bIc } from "../components/title-icons.js";
+import { JN, abreJanela, fechaJanela, fotoJn } from "../components/window.js";
+import { $, arr, brl, esc } from "../core/boot.js";
+import { acompanha } from "../core/save.js";
+import { G, LOJA, MODO, gravarLocal, lerLocal } from "../core/state.js";
+import { corta, hojeSP, norm } from "../helpers/format.js";
+import { catAtiva } from "../helpers/offers.js";
+import { escolhaDe, noSetor, precosDe, setorDe } from "../helpers/price-math.js";
+import { recusar } from "../shared/refuse-field.js";
+import { vezesDe } from "./compare.js";
+import { IC_PAGO, KEY_PAGO, PAGO, PAGO_FEITO, PAGO_VAI, lerReais, mostraDesfazer, pagoT, setPAGO, setPAGO_FEITO, setPAGO_VAI, setPagoT } from "./list.js";
+import { distLoja } from "./route.js";
+
 function reaisTxt(v){ return v ? Number(v).toFixed(2).replace('.', ',') : ''; }
 // as lojas da janela: as do começo (as que têm o preço) e as mais perto, sem repetir o nome; até 7, mais o Outra
-function lojasPago(comeco, ok){
+export function lojasPago(comeco, ok){
   var vistos = {}, perto = Object.keys(LOJA).filter(function(id){ return G[id] && G[id].cat !== 'online' && catAtiva(id) && acompanha(id) && ok(id); })
     .sort(function(a, b){ return distLoja(a) - distLoja(b); });
   return comeco.concat(perto).filter(function(id){
@@ -11,19 +27,19 @@ function lojasPago(comeco, ok){
   }).slice(0, 7);
 }
 // de um item: o preço de cada um na loja escolhida (ou na mais barata), e o de cada outra loja, para quando ela troca
-function pagoDoItem(it){
+export function pagoDoItem(it){
   var ps = precosDe(it.produto), es = escolhaDe(it, ps), precos = {}, n = vezesDe(it, es), loja = es ? es.y.id : ps.length ? ps[0].id : '';
   ps.forEach(function(y){ precos[y.id] = y.v; });
   if (es) precos[loja] = es.y.v;
   return {nome:it.produto, itens:[{produto:it.produto, qtd:n}], n:n, precos:precos, loja:loja, data:hojeSP(), msg:'Comprado: ' + it.produto,
     lojas:lojasPago((loja ? [loja] : []).concat(ps.map(function(y){ return y.id; })), noSetor(setorDe(it.produto)))};
 }
-function maisPago(c){
+export function maisPago(c){
   return MODO === 'addon' ? {rot:'Quanto pagou?', ic:'<svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true">' + IC_PAGO + '</svg>', faz:function(){ abrePago(c); }} : null;
 }
 // c: {nome, itens:[{produto, qtd, preco?}], data, lojas, loja, msg} e, de um item, n e precos; de uma compra de vários, total
 function abrePago(c){
-  PAGO = c; c.mexeu = false;
+  setPAGO(c); c.mexeu = false;
   var compra = c.total != null, v = compra ? c.total : c.precos[c.loja], semLoja = !c.lojas.length, ic = function(d){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
   abreJanela('Quanto pagou?', '', '<form class="jn-form" id="pagoForm" novalidate><p class="hint">' + esc(c.nome) + '</p>'
     + '<div class="jn-campo"><label class="jn-tit" for="pagoPreco">' + ic(T_IC.tag) + (compra ? 'Total' : c.n > 1 ? 'Preço de cada um' : 'Preço') + '</label>'
@@ -41,7 +57,7 @@ function abrePago(c){
   pintaPagoVezes();
   JN.foto = fotoJn(); JN.salvar = salvaPago;
   // fechada sem salvar, o aviso da compra volta, com o Desfazer
-  JN.aoFechar = function(){ sugFechar(); if (PAGO === c){ PAGO = null; mostraDesfazer(c.msg, maisPago(c)); } };
+  JN.aoFechar = function(){ sugFechar(); if (PAGO === c){ setPAGO(null); mostraDesfazer(c.msg, maisPago(c)); } };
 }
 function pintaPagoVezes(){
   var c = PAGO, el = $('pagoVezes'), v = c && c.n > 1 ? lerReais($('pagoPreco').value) : 0;
@@ -74,8 +90,8 @@ function salvaPago(){
   bt.disabled = true;
   guardaPago(corpo).then(function(f){
     if (PAGO !== c){ desfazPago(f); return; }  // fechou enquanto gravava
-    PAGO = null; JN.foto = null; fechaJanela();
-    PAGO_FEITO = f;
+    setPAGO(null); JN.foto = null; fechaJanela();
+    setPAGO_FEITO(f);
     mostraDesfazer(f.k ? 'Sem conexão. O preço vai quando a conexão voltar.' : c.nome + ': ' + brl.format(v * (c.n || 1)) + (loja ? ' em ' + loja : ''));
   }, function(e){ if (PAGO === c){ bt.disabled = false; erro(erroMsg(e)); } });
 }
@@ -91,25 +107,25 @@ function guardaPago(corpo){
     if (!(e instanceof TypeError)) throw e;
     var f = {k:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), corpo:corpo};
     gravarLocal(KEY_PAGO, pagosNaFila().concat([f]).slice(-20));
-    clearTimeout(pagoT); pagoT = setTimeout(mandaPagos, 20000);
+    clearTimeout(pagoT); setPagoT(setTimeout(mandaPagos, 20000));
     return {k:f.k};
   });
 }
-function mandaPagos(){
+export function mandaPagos(){
   var f = pagosNaFila()[0];
   if (!f || PAGO_VAI || MODO !== 'addon') return;
-  PAGO_VAI = true; clearTimeout(pagoT);
+  setPAGO_VAI(true); clearTimeout(pagoT);
   pedePago(f.corpo || {}).then(function(j){
     if (PAGO_FEITO && PAGO_FEITO.k === f.k) PAGO_FEITO.id = j.id;
     if (!pagosNaFila().some(function(x){ return x.k === f.k; }) && j.id) desfazPago({id:j.id});  // desfeito enquanto ia
     return true;
   }, function(e){ return !(e instanceof TypeError); }).then(function(foi){  // o que o servidor recusa também sai da fila
-    PAGO_VAI = false;
-    if (!foi){ pagoT = setTimeout(mandaPagos, 20000); return; }
+    setPAGO_VAI(false);
+    if (!foi){ setPagoT(setTimeout(mandaPagos, 20000)); return; }
     tiraDaFila(f.k); mandaPagos();
   });
 }
-function desfazPago(f){
+export function desfazPago(f){
   if (f.k && !f.id){ tiraDaFila(f.k); return; }
   guardaPago({desfazer:f.id}).catch(function(e){ toast(erroMsg(e)); });
 }

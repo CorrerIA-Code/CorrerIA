@@ -1,4 +1,18 @@
 /* Abrir o app: o endereço de entrada, a primeira carga e a ligação com os arquivos comuns. */
+import { abrirNovo } from "../api/lists.js";
+import { soSituacao } from "../components/fields.js";
+import { $ } from "../components/icons.js";
+import { LADO_MQ, soCategoria } from "../components/nav.js";
+import { mapaTelas } from "../screens/chat.js";
+import { abrirJuntos } from "../screens/draw-title.js";
+import { deNovo } from "../screens/home.js";
+import { caminhoDoHA } from "../shared/home-assistant.js";
+import { semPular } from "../shared/keep-scroll.js";
+import { abrirTitulo, carregar, conferirRev, religar } from "./changes.js";
+import { guardaFechar, ir } from "./navigation.js";
+import { render } from "./render.js";
+import { JANELA, S, SIT, avisar } from "./state.js";
+
 // a lista muda pelo CorrerIA ou em outro aparelho: a tela vê pela revisão (a cada 20 s, com a tela à vista) (o cursor no Procurar da barra do lado
 // não segura: o pintarLado guarda o campo)
 setInterval(async () => {
@@ -15,7 +29,7 @@ try { matchMedia(LADO_MQ).addEventListener('change', render); } catch { /* naveg
 history.replaceState({ t: 'agora' }, '');
 // Sem conexão na abertura, a frase e o Tentar de novo (era uma tela vazia, com o erro em inglês) 0.75.2: sem conexão ou com o app reiniciando, tenta
 // de novo sozinho a cada 5 segundos
-function abrir() {
+export function abrir() {
   clearTimeout(abrir.t);
   return carregar().catch(err => {
     if (S.e) return;

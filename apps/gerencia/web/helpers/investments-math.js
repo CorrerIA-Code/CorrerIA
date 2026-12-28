@@ -1,6 +1,14 @@
 /* As contas dos investimentos: valor de hoje, imposto, totais e projeção. */
+import { ic } from "../components/date-field.js";
+import { semAcento } from "../components/photos.js";
+import { IDX, TIPOS } from "../core/constants.js";
+import { S } from "../core/state.js";
+import { round2 } from "../screens/entry-form-parts.js";
+import { PALETA } from "../shared/palette.js";
+import { addMeses, diasEntre, diasUteis, esc, hoje, iso, pData, pct } from "./format.js";
+
 /* ------------------------------------------------------------------ cálculos */
-function taxaAnual(inv, I = S.d.indices) {
+export function taxaAnual(inv, I = S.d.indices) {
   const t = (+inv.taxa || 0) / 100, cdi = I.cdi / 100, selic = I.selic / 100, ipca = I.ipca / 100, tr = (I.tr || 0) / 100;
   switch (inv.indexador) {
     case 'cdi_pct': return cdi * t;
@@ -17,8 +25,8 @@ function taxaAnual(inv, I = S.d.indices) {
     default: return 0;
   }
 }
-const corrige = inv => !['estimado', 'parado'].includes(inv.indexador);
-function valorHoje(inv, h = hoje(), d = S.d) {
+export const corrige = inv => !['estimado', 'parado'].includes(inv.indexador);
+export function valorHoje(inv, h = hoje(), d = S.d) {
   const v = +inv.valor || 0;
   if (d.ajustes.corrigir === false || !corrige(inv)) return v;
   const d0 = pData(inv.data_valor) || h;
@@ -26,27 +34,27 @@ function valorHoje(inv, h = hoje(), d = S.d) {
   if (inv.indexador === 'deprecia' && inv.partes && inv.partes.length) return partesHoje(inv, h).reduce((a, p) => a + p.v, 0);
   return v * Math.pow(1 + taxaAnual(inv, d.indices), diasUteis(d0, h) / 252);
 }
-function partesHoje(inv, h = hoje()) {
+export function partesHoje(inv, h = hoje()) {
   const anos = S.d.ajustes.corrigir === false ? 0 : diasUteis(pData(inv.data_valor) || h, h) / 252;
   return (inv.partes || []).map(p => ({ categoria: p.categoria, v: (+p.valor || 0) * Math.pow(1 - (+p.taxa || 0) / 100, anos), r: -(+p.taxa || 0) / 100 }));
 }
 // a taxa de um bem separado: a média das partes, pesada pelo valor
-const taxaPartes = partes => { const t = partes.reduce((a, p) => a + (+p.valor || 0), 0); return t ? round2(partes.reduce((a, p) => a + (+p.valor || 0) * (+p.taxa || 0), 0) / t) : 0; };
+export const taxaPartes = partes => { const t = partes.reduce((a, p) => a + (+p.valor || 0), 0); return t ? round2(partes.reduce((a, p) => a + (+p.valor || 0) * (+p.taxa || 0), 0) / t) : 0; };
 // quanto rende por mês; bens que perdem valor não entram (0) — a perda aparece à parte
-const rendeMes = (v, r) => Math.max(0, v * (Math.pow(1 + r, 1 / 12) - 1));
+export const rendeMes = (v, r) => Math.max(0, v * (Math.pow(1 + r, 1 / 12) - 1));
 const perdeMes = (v, r) => Math.max(0, -v * (Math.pow(1 + r, 1 / 12) - 1));
 // bem separado em partes: cada parte perde na sua taxa (a média pesada daria outro número que o da Evolução)
-const perdeMesInv = (i, v) => i.tipo === 'bens' && (i.partes || []).length ? partesHoje(i).reduce((a, p) => a + perdeMes(p.v, p.r), 0) : perdeMes(v, taxaAnual(i));
-const tipoDe = id => TIPOS.find(t => t.id === id) || TIPOS[TIPOS.length - 1];
-const idxDe = id => IDX.find(x => x.id === id) || IDX[0];
-const bancoDe = id => S.d.bancos.find(b => b.id === id);
-const dono = inv => inv.titular === 'terceiros' ? ((inv.terceiro || '').trim() || 'Terceiros') : 'Meu';
-const pessoas = () => [...new Set(S.d.investimentos.filter(i => i.titular === 'terceiros').map(dono))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+export const perdeMesInv = (i, v) => i.tipo === 'bens' && (i.partes || []).length ? partesHoje(i).reduce((a, p) => a + perdeMes(p.v, p.r), 0) : perdeMes(v, taxaAnual(i));
+export const tipoDe = id => TIPOS.find(t => t.id === id) || TIPOS[TIPOS.length - 1];
+export const idxDe = id => IDX.find(x => x.id === id) || IDX[0];
+export const bancoDe = id => S.d.bancos.find(b => b.id === id);
+export const dono = inv => inv.titular === 'terceiros' ? ((inv.terceiro || '').trim() || 'Terceiros') : 'Meu';
+export const pessoas = () => [...new Set(S.d.investimentos.filter(i => i.titular === 'terceiros').map(dono))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 // A cor de uma pessoa é a da CronologIA (o `pessoas` de lá, que vem no state: S.pessoasCor), achada pelo nome como no pessoas_cor.py (o inteiro sem
 // acento nem maiúsculas; senão, o primeiro nome que só uma tem); sem achar, nenhuma (o botão fica como os outros)
-const hexDaCor = id => (PALETA.find(c => c.id === id) || { fill: '' }).fill;
+export const hexDaCor = id => (PALETA.find(c => c.id === id) || { fill: '' }).fill;
 const dobrarNome = s => semAcento(s).split(/\s+/).filter(Boolean).join(' ');
-const corDaPessoa = nome => {
+export const corDaPessoa = nome => {
   const n = dobrarNome(nome), L = S.pessoasCor || [];
   if (!n) return '';
   const igual = L.find(p => dobrarNome(p.nome) === n);
@@ -55,14 +63,14 @@ const corDaPessoa = nome => {
   return achou.length === 1 ? hexDaCor(achou[0].cor) : '';
 };
 // o botão de uma pessoa pelo nome: com cor, o pontinho na cor dela e, marcado, o fundo clarinho nessa cor (.pcor.on)
-const chipPessoa = (nome, on, attrs) => { const c = corDaPessoa(nome); return `<button class="chip${on ? ' on' : ''}${c ? ' pcor' : ''}"${attrs}${c ? ` style="--c:${c}"` : ''}>${c ? '<span class="bol"></span>' : ic('user', 'ic-s')}${esc(nome)}</button>`; };
-function aliquota(ir, dias) {
+export const chipPessoa = (nome, on, attrs) => { const c = corDaPessoa(nome); return `<button class="chip${on ? ' on' : ''}${c ? ' pcor' : ''}"${attrs}${c ? ` style="--c:${c}"` : ''}>${c ? '<span class="bol"></span>' : ic('user', 'ic-s')}${esc(nome)}</button>`; };
+export function aliquota(ir, dias) {
   if (ir === 'reg') return dias <= 180 ? 0.225 : dias <= 360 ? 0.2 : dias <= 720 ? 0.175 : 0.15;
   if (ir === '15') return 0.15;
   return 0;
 }
 
-function rotuloTaxa(inv) {
+export function rotuloTaxa(inv) {
   const t = pct(+inv.taxa || 0);
   switch (inv.indexador) {
     case 'cdi_pct': return `${t}% do CDI`;
@@ -77,7 +85,7 @@ function rotuloTaxa(inv) {
   }
 }
 
-function totais(lista = S.d.investimentos, d = S.d) {
+export function totais(lista = S.d.investimentos, d = S.d) {
   const h = hoje();
   let total = 0, meu = 0, terc = 0, mes = 0, wr = 0;
   for (const i of lista) {
@@ -88,14 +96,14 @@ function totais(lista = S.d.investimentos, d = S.d) {
   return { total, meu, terc, mes, rMed: total ? wr / total : 0 };
 }
 
-function porEscopo(esc) {
+export function porEscopo(esc) {
   const l = S.d.investimentos;
   if (esc === 'meu') return l.filter(i => i.titular !== 'terceiros');
   if (esc === 'terc') return l.filter(i => i.titular === 'terceiros');
   return l;
 }
 
-function projetar(lista, anos, aporte, comIR) {
+export function projetar(lista, anos, aporte, comIR) {
   const h = hoje(), I = S.d.indices, meses = anos * 12;
   const base = lista.flatMap(i => i.indexador === 'deprecia' && i.partes && i.partes.length
     ? partesHoje(i, h).map(p => ({ v: p.v, r: p.r, ir: 'isento', idade: 0 }))
@@ -123,7 +131,7 @@ function projetar(lista, anos, aporte, comIR) {
   return { pts, V0, rMed };
 }
 
-function registrarHistorico(d) {
+export function registrarHistorico(d) {
   const h = hoje(), t = totais(d.investimentos, d);
   const p = { d: iso(h), total: +t.total.toFixed(2), meu: +t.meu.toFixed(2), terceiros: +t.terc.toFixed(2) };
   d.historico = (d.historico || []).filter(x => x.d !== p.d);

@@ -1,4 +1,22 @@
 /* A janela de um banco. */
+import { quandoVoltar } from "../api/server.js";
+import { ic } from "../components/date-field.js";
+import { bancoPorNome, semAcento } from "../components/photos.js";
+import { etiquetasCor, iaOn, tituloLinha } from "../components/search.js";
+import { PILHA, abrirFolha, fecharFolha, pintarFolha } from "../components/sheet.js";
+import { IAS } from "../components/voice.js";
+import { $, BANCOS_BR, BANCOS_COMUNS, CORES_BANCO, corNaPaleta } from "../core/constants.js";
+import { api, persistir } from "../core/save.js";
+import { S } from "../core/state.js";
+import { NF0, OC, RS, brl, brlFora, clone, esc, numDinheiro, plural, uid } from "../helpers/format.js";
+import { valorHoje } from "../helpers/investments-math.js";
+import { contaDoBanco, montarIA } from "./ai-reader.js";
+import { ADICIONADO, botaoOutro, depoisDoOutro, lixeiraPe } from "./benefit-form.js";
+import { botaoBenConta } from "./benefits-reader.js";
+import { sugestoesBanco } from "./more-sections.js";
+import { URL_OFERTAS, carregarOport, dominioUrl, paginaPronta } from "./opportunities.js";
+import { subOpcoes } from "./settings.js";
+
 // sem o cartão de crédito: Débito ou Pix; numa conta sem cartão de débito (Mais › Bancos), só Pix
 // 1.62.0: os cartões globais de cada conta (débito e crédito, cada um na sua moeda; o de crédito com ou sem adicional)
 const MOEDAS_GLOBAL = [['USD', 'Dólar'], ['EUR', 'Euro'], ['GBP', 'Libra']];
@@ -37,11 +55,11 @@ function campoGlobal(c, i, k, rotulo) {
       <div class="linha-sw"><div>${tituloLinha('users', 'Tem cartão adicional?')}</div><button class="sw${c[ak] ? ' on' : ''}" data-a="bc-global-adic" data-k="${ak}" data-i="${i}" aria-label="Tem cartão adicional do ${nome} global"></button></div>
       ${c[ak] ? subOpcoes(`<div class="campo bc-para"><div class="lbl">Para quem</div><input class="inp" data-fbc="${pk}" data-i="${i}" value="${esc(c[pk] || '')}" placeholder="Nome, ex.: Beto" data-sug="dl-pessoas" autocomplete="off" aria-label="Para quem é o adicional do ${nome} global"></div>`) : ''}` : '');
 }
-const semCartao = k => (k && k.debito === false ? 'Pix' : 'Débito ou Pix');
-const pessoasContas = () => [...new Set(S.d.bancos.flatMap(b => (b.contas || []).map(c => c.pessoa)).filter(Boolean))];
+export const semCartao = k => (k && k.debito === false ? 'Pix' : 'Débito ou Pix');
+export const pessoasContas = () => [...new Set(S.d.bancos.flatMap(b => (b.contas || []).map(c => c.pessoa)).filter(Boolean))];
 // quanto a pessoa da conta tem investido no banco: os investimentos ligados à conta (escolhida por pessoa); os de antes,
 // sem a conta, pelos de um terceiro com o nome dela, senão os seus
-function investidoNaConta(c, bancoId, d = S.d) {
+export function investidoNaConta(c, bancoId, d = S.d) {
   const terc = new Set(d.investimentos.filter(i => i.titular === 'terceiros').map(i => semAcento(i.terceiro)));
   const p = semAcento(c.pessoa), deTerc = p && terc.has(p);
   const contasDoBanco = new Set(((d.bancos.find(b => b.id === bancoId) || {}).contas || []).map(k => k.id));
@@ -51,7 +69,7 @@ function investidoNaConta(c, bancoId, d = S.d) {
 }
 /* Onde se escolhe o banco: um botão por pessoa quando o banco tem mais de uma conta (Banco · Ana, Banco · Beto), senão
    um por banco. [{banco, conta, nome, cor}] */
-function opcoesBanco(bancos = S.d.bancos) {
+export function opcoesBanco(bancos = S.d.bancos) {
   return bancos.flatMap(b => {
     const cs = (b.contas || []).filter(c => c && c.id);
     return cs.length > 1 ? cs.map(c => ({ banco: b.id, conta: c.id, nome: b.nome + (c.pessoa ? ' · ' + c.pessoa : ''), cor: b.cor }))
@@ -60,7 +78,7 @@ function opcoesBanco(bancos = S.d.bancos) {
 }
 // a conta de um investimento: a escolhida; nos de antes, num banco com várias pessoas, a do terceiro dono dele, senão a de
 // quem usa o app (ou a primeira)
-function contaDoInvest(f, bancos = S.d.bancos) {
+export function contaDoInvest(f, bancos = S.d.bancos) {
   const b = bancos.find(x => x.id === f.banco), cs = (b && b.contas) || [];
   if (f.conta && cs.some(c => c.id === f.conta)) return f.conta;
   if (cs.length <= 1) return cs[0] ? cs[0].id : '';
@@ -69,27 +87,27 @@ function contaDoInvest(f, bancos = S.d.bancos) {
 }
 // o banco de um investimento como aparece no card e no relatório: com a pessoa da conta quando o banco tem mais de uma
 // (Banco Azul · Ana); igual ao calc.banco_do_invest
-function bancoDoInvest(i, bancos = S.d.bancos) {
+export function bancoDoInvest(i, bancos = S.d.bancos) {
   const b = bancos.find(x => x.id === i.banco);
   if (!b) return '';
   const cs = (b.contas || []).filter(c => c && c.id), k = cs.length > 1 && cs.find(c => c.id === contaDoInvest(i, bancos));
   return b.nome + (k && k.pessoa ? ' · ' + k.pessoa : '');
 }
 // o próximo nível da conta (o nome e quanto ele pede): {nome, pede, tem, falta} ou null
-function metaNivel(c, bancoId) {
+export function metaNivel(c, bancoId) {
   const pede = +c.meta_valor || 0;
   if (!c.meta_nivel || !(pede > 0)) return null;
   const tem = investidoNaConta(c, bancoId);
   return { nome: c.meta_nivel, pede, tem, falta: Math.max(0, pede - tem) };
 }
 // O brlCurtoFora não esconde (o que um banco ou um cartão pede para dar o nível); o brlCurto, o dinheiro da casa, sim
-const brlCurto = v => S.oculto ? RS + OC : brlCurtoFora(v);
-const brlCurtoFora = v => v >= 1e6 ? `${RS}${(v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}\u00a0mi` : v >= 1e4 ? `${RS}${Math.round(v / 1000)}\u00a0mil` : brlFora(v, 0);
+export const brlCurto = v => S.oculto ? RS + OC : brlCurtoFora(v);
+export const brlCurtoFora = v => v >= 1e6 ? `${RS}${(v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}\u00a0mi` : v >= 1e4 ? `${RS}${Math.round(v / 1000)}\u00a0mil` : brlFora(v, 0);
 const NIVEIS_SUG = ['Black', 'Platinum', 'Gold', 'Infinite', 'Signature', 'Ultravioleta', 'Personnalité', 'Prime', 'Select', 'Estilo', 'Exclusive', 'One', 'Win'];
 /* Inativos no fim, recolhidos (padrão de todos os apps da família): o que está inativo, encerrado ou ignorado de
    propósito fica numa seção no fim, fechada, com o nome e a contagem; abre num toque (a escolha vale até sair do app) */
-const ABERTOS = new Set();
-function recolhido(id, titulo, n, corpo, icone = 'archive') {
+export const ABERTOS = new Set();
+export function recolhido(id, titulo, n, corpo, icone = 'archive') {
   if (!n) return '';
   const on = ABERTOS.has(id);  // A seta e o ícone antes do nome, como as outras linhas
   return `<div class="recolhido${on ? ' on' : ''}" data-rec="${id}"><button type="button" class="recolhido-t" data-a="recolher" data-v="${id}" aria-expanded="${on}">${ic('chev', 'ic-s')}${ic(icone, 'ic-s')}${esc(titulo)} (${n})</button>
@@ -110,8 +128,8 @@ function campoNivel(c, i, k, rotulo) {
 }
 
 // um endereço de e-mail (ou um domínio) longo quebra a linha depois do @ e dos pontos, sem sair do botão
-const quebraEnd = t => esc(t).replace(/([@.])/g, '$1<wbr>');
-let FB = null;
+export const quebraEnd = t => esc(t).replace(/([@.])/g, '$1<wbr>');
+export let FB = null;
 // sobre: aberto por cima de outra janela (o + Banco do Conferir lançamentos), volta para ela ao salvar ou cancelar
 // um banco novo: a próxima cor livre e, em Quem tem conta, as pessoas (de início, quem usa o app; no Adicionar e abrir
 // outro, as do banco de antes)
@@ -125,7 +143,7 @@ function bancoNovo(nome, pessoas) {
 const bancosBr = () => S.bancosBr || BANCOS_BR;
 const bancoBrPorCodigo = c => bancosBr().find(b => b.codigo === c) || null;
 // pelo nome igual (o amigável ou o oficial); senão o nome de um comum dentro do nome («Inter da Ana»), o mais comprido
-function bancoBrPorNome(nome) {
+export function bancoBrPorNome(nome) {
   const n = semAcento(nome).replace(/[^a-z0-9]+/g, ' ').trim(), so = t => semAcento(t).replace(/[^a-z0-9]+/g, ' ').trim();
   if (!n) return null;
   const igual = bancosBr().find(b => so(b.nome) === n || (b.oficial && so(b.oficial) === n));
@@ -151,7 +169,7 @@ function opcoesBancosBr() {
 }
 const textoCodigoBanco = f => f.codigo ? `Código ${f.codigo}${(bancoBrPorCodigo(f.codigo) || {}).oficial ? ` · ${bancoBrPorCodigo(f.codigo).oficial}` : ''}` : '';
 // o nome escrito ou escolhido: «Inter · 077» fica só Inter e guarda o código; um nome da lista também guarda
-function bancoNomeDigitado(el) {
+export function bancoNomeDigitado(el) {
   const m = /^(.+) · (\d{3})$/.exec(el.value.trim()), o = m ? bancoBrPorCodigo(m[2]) : bancoBrPorNome(el.value);
   if (m) el.value = m[1];
   FB.nome = el.value;
@@ -159,7 +177,7 @@ function bancoNomeDigitado(el) {
   const p = $('.folha .banco-cod');
   if (p) p.textContent = textoCodigoBanco(FB);
 }
-function abrirBanco(id, nome, sobre) {
+export function abrirBanco(id, nome, sobre) {
   const b = id && S.d.bancos.find(x => x.id === id);
   FB = b ? clone(b) : bancoNovo(nome);
   const o = !b && nome ? bancoBrPorNome(nome) : null;
@@ -236,20 +254,20 @@ function limiteUsado(contaId, d = S.d) {
   return Math.max(0, d.lancamentos.filter(l => l.conta === contaId && l.cartao && !l.pago && !l.pulado && !l.ajuste)
     .reduce((s, l) => s + (l.tipo === 'receita' ? -1 : 1) * (+l.valor || 0), 0));
 }
-function textoLimite(c) {
+export function textoLimite(c) {
   const lim = numDinheiro(c.limite) || 0;
   if (!(lim > 0)) return '';
   const usado = limiteUsado(c.id), livre = lim - usado;
   return usado > 0 ? `Usado ${brl(usado, 0)}; ${livre >= 0 ? `disponível ${brl(livre, 0)}` : `passou ${brl(-livre, 0)} do limite`}.` : `Disponível ${brl(lim, 0)}.`;
 }
 // "Você tem R$ 60 mil aqui; o Black pede R$ 100 mil. Faltam R$ 40 mil." (no formulário, enquanto digita)
-function textoMeta(c, bancoId) {
+export function textoMeta(c, bancoId) {
   const pede = numDinheiro(c.meta_valor) || 0;
   if (!bancoId || !c.meta_nivel || !(pede > 0)) return bancoId ? `Você tem ${brl(investidoNaConta(c, bancoId), 0)} investidos aqui.` : '';
   const tem = investidoNaConta(c, bancoId), falta = pede - tem;
   return `Você tem ${brl(tem, 0)} aqui; o ${esc(c.meta_nivel)} pede ${brl(pede, 0)}. ${falta > 0 ? `Faltam ${brl(falta, 0)}.` : 'Já dá.'}`;
 }
-function salvarBanco(eOutro) {
+export function salvarBanco(eOutro) {
   const nome = (FB.nome || '').trim();
   if (!nome) { FB.erro = 'Dê um nome ao banco.'; pintarFolha(); return; }
   if (S.d.bancos.some(b => b.id !== FB.id && b.nome.toLowerCase() === nome.toLowerCase())) { FB.erro = 'Já existe um banco com esse nome.'; pintarFolha(); return; }

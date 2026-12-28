@@ -1,10 +1,25 @@
 /* A ficha do item: as tarefas no ResolvIA. */
+import { API, naoVeio } from "../api/server.js";
+import { calendario, diaMais } from "../components/calendar.js";
+import { openDialog, requestClose } from "../components/dialog.js";
+import { dlgT, oti } from "../components/item-row.js";
+import { toast } from "../components/toast.js";
+import { finalizeThen } from "../components/viewer.js";
+import { sheet } from "../core/router.js";
+import { S, dataCurta, diaLocal, isCons } from "../core/state.js";
+import { $, LS, cursorNo, esc, ic, int } from "../helpers/format.js";
+import { alturaDentro } from "../shared/frame-size.js";
+import { recusar } from "../shared/refuse-field.js";
+import { loadAnotacoes } from "./item-notes.js";
+import { consertosHtml } from "./item-repairs.js";
+import { PRAZOS, PRAZO_IC } from "./item-shopping.js";
+
 // -- Tarefas no ResolvIA (com Usar equipamentos ligado lá): as abertas ligadas ao item e a Nova tarefa, que entra numa
 // lista do Home Assistant e fica ligada ao item (e ao cômodo) no ResolvIA. O servidor faz as duas coisas.
-const TAREFAS = { id: null, st: null }; // st: {lista: [...]} | {erro} | null (carregando)
+export const TAREFAS = { id: null, st: null }; // st: {lista: [...]} | {erro} | null (carregando)
 const prazoCurto = (d) => { const x = diaLocal(d); if (!x) return ""; const h = new Date(); h.setHours(0, 0, 0, 0);
   const n = Math.round((x - h) / 864e5); return n === 0 ? "hoje" : n === 1 ? "amanhã" : n < 0 ? `atrasada desde ${dataCurta(d).slice(0, 5)}` : `até ${dataCurta(d).slice(0, 5)}`; };
-function tarefasHtml(it) {
+export function tarefasHtml(it) {
   const st = TAREFAS.id === it.id ? TAREFAS.st : null;
   if (!st) return `<p class="muted">Carregando…</p>`;
   if (st.erro) return naoVeio(st.erro, 'data-act="de-novo" data-de="tarefas"');
@@ -14,9 +29,9 @@ function tarefasHtml(it) {
   return `<ul class="tlist">${st.lista.map((t, k) => { const abre = podeAbrir(t); return `<li class="trow"><button type="button" class="tchk" data-act="tarefa-concluir" data-id="${esc(it.id)}" data-k="${k}" aria-label="Concluir: ${esc(t.tarefa)}" title="Concluir">${ic("check")}</button><${abre ? `button type="button" class="tabre" data-act="tarefa-abrir" data-id="${esc(it.id)}" data-k="${k}"` : `div class="tabre"`}><span class="ttx"><b>${esc(t.tarefa)}</b><span>${esc(t.nome_lista)}${t.prazo ? ` · ${esc(prazoCurto(t.prazo))}` : ""}${t.iguais > 1 ? ` · ${int(t.iguais)} iguais na lista` : ""}</span></span>${abre ? `${ic("chev")}</button>` : "</div>"}</li>`; }).join("")}</ul>`;
 }
 const daCronologia = (t) => !!(t && t.cal && t.ev && S.cronologiaTela);
-const podeAbrir = (t) => !!S.resolviaTela || daCronologia(t);
+export const podeAbrir = (t) => !!S.resolviaTela || daCronologia(t);
 /** O ✓ de uma tarefa: some na hora, o servidor marca no Home Assistant e a lista vem de novo. */
-async function concluirTarefa(it, k) {
+export async function concluirTarefa(it, k) {
   const st = TAREFAS.id === it.id ? TAREFAS.st : null;
   const t = st && st.lista ? st.lista[k] : null;
   if (!t) return;
@@ -28,14 +43,14 @@ async function concluirTarefa(it, k) {
   } catch (e) { toast(e.message); }
   loadTarefas(it, true);
 }
-const consertoOn = (it) => !isCons(it.room) && it.cat !== "imoveis"; // Um consumível não se conserta, e um imóvel não se troca
+export const consertoOn = (it) => !isCons(it.room) && it.cat !== "imoveis"; // Um consumível não se conserta, e um imóvel não se troca
 function paintTarefas(it) {
   const el = sheet && sheet.itemId === it.id ? $('[data-slot="tarefas-lista"]', sheet.dlg) : null;
   if (el) el.innerHTML = tarefasHtml(it);
   const con = sheet && sheet.itemId === it.id ? $('[data-slot="item-consertos"]', sheet.dlg) : null;
   if (con) con.innerHTML = consertosHtml(it);
 }
-function loadTarefas(it, again = false) {
+export function loadTarefas(it, again = false) {
   if (TAREFAS.id === it.id && TAREFAS.st && !again) { paintTarefas(it); return; }
   Object.assign(TAREFAS, { id: it.id, st: again ? TAREFAS.st : null });
   paintTarefas(it);
@@ -49,7 +64,7 @@ function loadTarefas(it, again = false) {
    (openTarefaNova). */
 /* Com a tarefa (t), a janela dela no ResolvIA 2.140.0: <tela>/?novo=item&janela=1&editar=<uid ou nome>&lista=<todo.x>; o salvo vem depois de mudar,
    resolver ou apagar, e a lista daqui vem de novo. */
-function openNovoResolvia(it, t = null) {
+export function openNovoResolvia(it, t = null) {
   const url = t ? `${S.resolviaTela}/?novo=item&janela=1&editar=${encodeURIComponent(t.uid || t.tarefa)}&lista=${encodeURIComponent(t.lista)}`
     : `${S.resolviaTela}/?novo=item&janela=1&equipamento=${encodeURIComponent(it.id)}`;
   janelaDoApp({
@@ -64,7 +79,7 @@ function openNovoResolvia(it, t = null) {
 }
 /* A manutenção ou a rotina que o CronologIA leva ao ResolvIA abre o Editar dela, num quadro da mesma origem: <tela>/?editar=<cal>|<ev>&janela=1
    (CronologIA 1.183.0). O evento que ela não acha (fechou com o erro) ou sem o pronto em 10 s: a janela da tarefa no ResolvIA, ou o aviso. */
-function abrirTarefa(it, t) {
+export function abrirTarefa(it, t) {
   if (!daCronologia(t)) { openNovoResolvia(it, t); return; }
   const noResolvia = () => { if (S.resolviaTela) openNovoResolvia(it, t); else toast("O CronologIA não abriu. Tente de novo."); };
   janelaDoApp({
@@ -82,7 +97,7 @@ function abrirTarefa(it, t) {
 /* A janela Nova folha do próprio MemorIA, num quadro da mesma origem: <tela>/?novo=folha&janela=1&equipamento=<id>&nome=<nome> (MemorIA 1.98.0: a
    folha vai para o bloco ligado ao item; sem nenhum, ele cria antes o bloco com o nome do item, ligado a ele). Salva ou fechada, a lista daqui vem
    de novo (um bloco novo pode ter ficado mesmo sem a folha). */
-function openNovaFolha(it) {
+export function openNovaFolha(it) {
   janelaDoApp({
     url: `${S.memoriaTela}/?novo=folha&janela=1&equipamento=${encodeURIComponent(it.id)}&nome=${encodeURIComponent(it.name)}`,
     app: "MemorIA", rotulo: "Nova folha no MemorIA",
@@ -131,7 +146,7 @@ function janelaDoApp({ url, app, rotulo, fim: aoFim, semResposta }) {
     if (!est.pronto) fim(false, "", "", semResposta); // a janela daqui também só depois: aberta antes, fechava na hora
   }, 10000);
 }
-function openTarefaNova(it) {
+export function openTarefaNova(it) {
   const entry = openDialog({
     cls: "modal narrow", label: "Nova tarefa no ResolvIA",
     html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("checks", `Nova tarefa`)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>

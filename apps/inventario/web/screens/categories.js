@@ -1,7 +1,22 @@
 /* As categorias. */
+import { API, loadData } from "../api/server.js";
+import { confirmBox, guardaCampos, openDialog, requestClose } from "../components/dialog.js";
+import { valoresCampos } from "../components/fields.js";
+import { dlgT, secIc } from "../components/item-row.js";
+import { campoBusca } from "../components/search-box.js";
+import { fail, toast } from "../components/toast.js";
+import { finalizeThen } from "../components/viewer.js";
+import { CAT, CATS, CCAT, CCATS, applyCats } from "../core/constants.js";
+import { refreshAll } from "../core/render.js";
+import { JAN, janelaAdicionou } from "../core/start.js";
+import { D, bensOn, consOn, derive, itensOn, setRev } from "../core/state.js";
+import { $, $$, campoCor, corCat, corLivre, cursorNo, esc, ic, plural } from "../helpers/format.js";
+import { recusar } from "../shared/refuse-field.js";
+import { FIXED_CATS } from "./item-parts.js";
+
 // -- Categorias: uma tela própria, no menu Mais. Uma linha por categoria, com o ícone na cor dela e quantos itens; o toque abre a janela com o nome
 // e a cor; no fim, Nova categoria
-function viewCats() {
+export function viewCats() {
   // A Nova categoria só na lista em que o + da barra não cria (o openAddMenu: a da casa; só com os consumíveis, a deles), ou numa lista vazia: a
   // Nova categoria fica só no alto (o + da barra, o Adicionar do computador e o F2), que pergunta de qual lista (openCatName); no fim, só numa lista
   // vazia. Desfaz a 1.122.8 (a Nova categoria no fim das duas listas)
@@ -24,7 +39,7 @@ function viewCats() {
 }
 // a janela de uma categoria (nova, ou a que foi tocada): o nome e a cor; Apagar fica embaixo, à esquerda. As fixas (Eletrônicos,
 // Utilidades e Veículos: as novidades e os recursos) mudam só a cor; Outros não se apaga. kind "consumiveis": uma dos consumíveis
-function openCatName(id = null, kind = "") {
+export function openCatName(id = null, kind = "") {
   let cons = kind === "consumiveis" || !!(id && CCAT[id]);
   const old = id ? CAT[id] || CCAT[id] : "", fixa = !!id && FIXED_CATS.includes(id), outros = id === "outros" || id === "c-outros";
   const cor0 = id ? corCat(id) : corLivre(cons);

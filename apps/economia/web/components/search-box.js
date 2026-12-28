@@ -1,4 +1,15 @@
 /* O campo de busca e a busca dentro das Configurações. */
+import { $ } from "../core/boot.js";
+import { abaConfig } from "../core/navigation.js";
+import { CONFIG_ABAS, ui } from "../core/state.js";
+import { dobraTxt, temTudo } from "../screens/ai-memory.js";
+import { carregaBackups } from "../screens/backups.js";
+import { abreFonte, carregaShopee } from "../screens/integrations.js";
+import { carregaRepFontes } from "../screens/restock.js";
+import { carregaDiretas } from "../screens/settings-options.js";
+import { USO, carregaUso } from "./ai-usage.js";
+import { aplicaDobras } from "./folds.js";
+
 // Procurando um serviço do Mais fontes de preço, o cartão aparece aberto só com as linhas achadas; a que for a única, aberta também. Ao limpar, tudo
 // volta a como estava
 var FONTES = $('fontes').closest('.panel'), FONTE_ACHADA = null;
@@ -12,8 +23,9 @@ function buscaFontes(q){
   if (FONTES.classList.contains('buscando') !== algum){ FONTES.classList.toggle('buscando', algum); aplicaDobras(); }
   return todas || algum;
 }
-var CFG_Q = '';
-function aplicaBuscaCfg(){
+export var CFG_Q = '';
+export function setCFG_Q(v) { return (CFG_Q = v); }
+export function aplicaBuscaCfg(){
   var q = dobraTxt(CFG_Q), na = ui.view === 'mais' && ui.maisTela === 'config', algum = false;
   $('cfgBuscaX').hidden = !CFG_Q;
   var abas = $('maisAbas').parentElement.classList.contains('abas-wrap') ? $('maisAbas').parentElement : $('maisAbas');

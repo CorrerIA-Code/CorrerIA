@@ -1,4 +1,15 @@
 /* A barra lateral e a de baixo. */
+import { $, DEMO, VERSAO } from "../core/constants.js";
+import { render } from "../core/render.js";
+import { S, salvarUI } from "../core/state.js";
+import { brlLado, corOk, esc } from "../helpers/format.js";
+import { bancoDe, corDaPessoa, dono, pessoas, valorHoje } from "../helpers/investments-math.js";
+import { falaAgora, numeroAgora, seloAgora, setNUMERO } from "../screens/home.js";
+import { CURTO, dicaLado, dobraLado, vestirLado } from "../shared/side-menu.js";
+import { ic } from "./date-field.js";
+import { iconeApp } from "./header.js";
+import { maisTela } from "./search.js";
+
 /* ------------------------------------------------------------------ render */
 const ABAS = [
   ['inicio', 'Agora', 'clock'], ['caixa', 'Caixa', 'fluxo'], ['add', 'Adicionar', 'plus'],
@@ -14,12 +25,12 @@ function coisaNova() {
   if (S.ui.tab === 'caixa') return S.ui.cxFiltro === 'entradas' ? 'Novo recebimento' : 'Nova despesa';
   return '';
 }
-function attrsAdicionar() {
+export function attrsAdicionar() {
   const c = coisaNova();
   return c ? `aria-label="Adicionar: ${c.toLowerCase()}" title="${c}"` : 'aria-label="Adicionar" title="Adicionar"';
 }
-function pintarNav() {
-  NUMERO = numeroAgora();
+export function pintarNav() {
+  setNUMERO(numeroAgora());
   $('#nav .in').innerHTML = ABAS.map(([k, n, i]) => k === 'add'
     ? `<button class="add" data-a="novo" ${attrsAdicionar()}><span class="pill">${ic('plus')}</span></button>`
     : `<button class="${S.ui.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" ${S.ui.tab === k ? 'aria-current="page"' : ''}${k === 'inicio' ? falaAgora() : ''}>${ic(i)}${n}${k === 'inicio' ? seloAgora() : ''}</button>`).join('');
@@ -27,14 +38,14 @@ function pintarNav() {
 
 // Computador (1000 px ou mais): barra lateral no lugar das abas de baixo, como no ResolvIA, no CronologIA e no InventarIA.
 // Seções, Buscar (tecla /), os bancos e as pessoas com dinheiro aqui; cada um abre a Carteira já filtrada.
-function irBuscar() {
+export function irBuscar() {
   // como o Buscar dos outros apps: procura em todos os investimentos
   Object.assign(S.ui, { tab: 'investimentos', filtro: 'todos', pessoa: null, banco: null });
   salvarUI(); render(); window.scrollTo(0, 0);
   const q = $('#q'); if (q) q.focus();
 }
 vestirLado();
-function pintarLado() {
+export function pintarLado() {
   let el = $('#lado');
   if (!el) { el = document.createElement('aside'); el.id = 'lado'; el.setAttribute('aria-label', 'Menu'); document.body.prepend(el); }
   const d = S.d, u = S.ui, tab = u.tab;

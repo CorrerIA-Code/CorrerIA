@@ -1,6 +1,22 @@
 /* Configurações: a casa. */
+import { api, pedir } from "../api/server.js";
+import { esc, ic } from "../components/icons.js";
+import { FALTOU, LIGAR_APPS, cardDeNovo, deNovo, veio } from "../components/news-badge.js";
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { cab, horaCurta, rotulo, tituloLinha } from "../core/theme.js";
+import { site } from "../shared/ai-usage.js";
+import { administra } from "../shared/home-assistant.js";
+import { daCasa, noSite } from "../shared/house.js";
+import { toast } from "../shared/toast.js";
+import { juntarE } from "./boards.js";
+import { quando } from "./conversations.js";
+import { topoTela } from "./more.js";
+import { mcpPode, oQueLeu } from "./settings-mcp.js";
+import { digitado } from "./settings-messages.js";
+
 // 14:32 hoje; 11/11 14:32 nos outros dias (como nos outros apps)
-function quandoCurto(iso) {
+export function quandoCurto(iso) {
   const d = new Date(iso);
   if (isNaN(d)) return '';
   const hm = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -9,7 +25,7 @@ function quandoCurto(iso) {
 
 /* ---------- 1.5.0: Configurações › Integrações › Casa: o Home Assistant como mais um app (o Assist liga e desliga o que está
    exposto a ele; ver como está, sem mexer), ligada de início; as mudanças, como as dos apps, depois do sim */
-function cardCasa(e) {
+export function cardCasa(e) {
   if (!daCasa().aparelhos) return '';
   const c = e.casa || {}, on = !!c.ligado;
   // O preço é o da Conta de luz do GerencIA e não aparece aqui: o lead e a frase dizem o que a pessoa ganha; o «Cada mudança espera o seu sim»
@@ -23,12 +39,12 @@ function cardCasa(e) {
 /* ----------: Falar nas caixas da casa: em quais, o quê e o horário de silêncio. A lista é a do Home Assistant (os Echo do Alexa Devices e as outras
    caixas); sem nenhuma, o que falta */
 const CAIXA_FALA = [['remedio', 'Remédio atrasado', 'pill'], ['ronda', 'Ronda concluída', 'ronda'], ['ronda_atrasada', 'Ronda atrasada', 'hourglass']];
-const SILENCIOS = [['22:00', '07:00'], ['23:00', '08:00'], ['', '']];
-function carregarCaixas() {
+export const SILENCIOS = [['22:00', '07:00'], ['23:00', '08:00'], ['', '']];
+export function carregarCaixas() {
   return pedir('caixas').then(r => { S.caixas = r; veio('caixas'); render(); }).catch(err => { FALTOU.caixas = err; render(); });
 }
 // «7», «22», «730» e «2230»: a hora escrita à mão; o que não é hora, vazio
-const horaLivre = v => { const d = String(v || '').replace(/\D/g, ''), h = d.length < 3 ? d : d.slice(0, -2), m = d.length < 3 ? '00' : d.slice(-2);
+export const horaLivre = v => { const d = String(v || '').replace(/\D/g, ''), h = d.length < 3 ? d : d.slice(0, -2), m = d.length < 3 ? '00' : d.slice(-2);
   return d && Number(h) < 24 && Number(m) < 60 ? `${h.padStart(2, '0')}:${m}` : ''; };
 function caixasOpcoes(e, C) {
   if (!S.caixasPedidas) { S.caixasPedidas = true; carregarCaixas(); }
@@ -54,7 +70,7 @@ function caixasOpcoes(e, C) {
         ${outro ? `<div class="duas-horas">${hora('caixas-de', 'moon', 'De', sil < 0 ? C.de : '')}${hora('caixas-ate', 'sun', 'Até', sil < 0 ? C.ate : '')}<button class="btn pri" id="caixas-hora-ok" data-a="caixa-silencio-salvar">${ic('check', 'ic-s')}Salvar</button></div>` : ''}</div>
       <button class="btn out op-testar" data-a="caixas-testar"${minhas.length ? '' : ' disabled'}>${ic('speaker', 'ic-s')}${minhas.length > 1 ? 'Testar nas caixas' : 'Testar na caixa'}</button>${minhas.length ? '' : '<p class="dica op-porque">Escolha onde falar.</p>'}`;
 }
-function cardCaixas(e) {
+export function cardCaixas(e) {
   if (!daCasa().aparelhos) return '';
   const C = e.caixas || {};
   return `<section class="card" id="caixas">${cab('speaker', 'Caixas de som')}
@@ -87,7 +103,7 @@ function vozOpcoes(V) {
       ${mudou.length ? `<details class="uso-ult leu" data-v="voz-mudou"${(S.leuAberto || {})['voz-mudou'] ? ' open' : ''}><summary>${ic('chev', 'ic-s')}${ic('clock', 'ic-s')}Mudou por voz (${mudou.length})</summary>
         <ul>${mudou.map(r => `<li><b>${esc(horaCurta(r.em))}</b><span class="t">${esc(r.texto)}${r.app ? ` · ${esc(r.app)}` : ''}</span></li>`).join('')}</ul></details>` : ''}`;
 }
-function cardVoz(e) {
+export function cardVoz(e) {
   const V = e.voz || {};
   if (!administra() || noSite()) return ''; // no site, o CorrerIA não se apresenta ao Home Assistant
   return `<section class="card" id="voz">${cab('mic', 'Perguntar por voz')}
@@ -97,9 +113,9 @@ function cardVoz(e) {
 }
 
 /* ----------: o que se compartilha do celular com o Home Assistant e a pergunta «Onde guardar?» */
-const comCelular = e => !!((e || {}).celular || {}).on;
+export const comCelular = e => !!((e || {}).celular || {}).on;
 const CEL_IC = { compras: 'cart', memoria: 'book-open', quero: 'clapperboard' }, SEM_ONDE = 'Nenhum app ligado para guardar.';
-function cardCelular(e) {
+export function cardCelular(e) {
   const C = e.celular || {};
   return `<section class="card" id="celular">${cab('inbox', 'Mandar do celular')}
       <div class="linha-sw"><div>${tituloLinha('inbox', 'Mandar do celular para a casa')}<span>O produto, a receita ou o filme que você achar vai para o app certo.</span></div>
@@ -117,10 +133,10 @@ function celularOpcoes(C) {
   return `${passos}<div class="campo" id="celular-blocos">${tituloLinha('book-open', 'Bloco do MemorIA')}${FALTOU.cel_blocos ? deNovo('cel_blocos') : !S.celBlocos ? '<p class="vazio">Abrindo…</p>'
     : `<div class="chips-tempo" role="radiogroup" aria-label="Bloco do MemorIA">${b('', 'Do celular')}${B.map(x => b(x.id, x.nome)).join('')}</div>`}</div>`;
 }
-const carregarBlocosCel = () => pedir('celular/blocos').then(r => { S.celBlocos = r.blocos; veio('cel_blocos'); render(); }).catch(err => { FALTOU.cel_blocos = err; render(); });
-const carregarCelular = () => pedir('celular').then(r => { S.cel = r; veio('celular'); celularQuerido(); render(); }).catch(err => { FALTOU.celular = err; render(); });
+export const carregarBlocosCel = () => pedir('celular/blocos').then(r => { S.celBlocos = r.blocos; veio('cel_blocos'); render(); }).catch(err => { FALTOU.cel_blocos = err; render(); });
+export const carregarCelular = () => pedir('celular').then(r => { S.cel = r; veio('celular'); celularQuerido(); render(); }).catch(err => { FALTOU.celular = err; render(); });
 const celItem = id => ((S.cel || {}).itens || []).find(x => x.id === id);
-function telaCelular() {
+export function telaCelular() {
   const C = S.cel, topo = topoTela('Do celular', 'Mais');
   if (!C) return `${topo}${FALTOU.celular ? cardDeNovo('celular') : '<p class="vazio">Abrindo…</p>'}`;
   const linha = x => `<li data-cel="${esc(x.id)}"><span><b>${esc(x.nome)}</b><small>${[x.site, quando(x.em)].filter(Boolean).map(esc).join(' · ')}</small></span>
@@ -135,13 +151,13 @@ function celularQuerido() {
   S.celQuer = null;
   if (celItem(id)) abrirCelular(id); else toast('Isso já foi guardado ou saiu da lista.');
 }
-function abrirCelular(id) {
+export function abrirCelular(id) {
   const x = celItem(id);
   if (!x) return;
   S.celG = { id }; S.form['cel-nome'] = x.nome; S.janela = 'cel-guardar';
   render();
 }
-function celularCorpo() {
+export function celularCorpo() {
   const G = S.celG, x = celItem(G.id), C = S.cel;
   if (!x) return '<p class="vazio">Isso já foi guardado ou saiu da lista.</p>';
   const bt = (a, v, icone, nome) => `<button class="btn out" data-a="${a}" data-v="${esc(v)}"${G.indo ? ' disabled' : ''}>${icone}${G.indo === v ? 'Guardando…' : esc(nome)}</button>`;
@@ -150,7 +166,7 @@ function celularCorpo() {
       <div class="campo" id="cel-onde">${tituloLinha('inbox', 'Guardar em')}${C.onde.length || C.janelas.length ? `<div class="cel-onde">${C.onde.map(o => bt('cel-guardar', o.id, ic(CEL_IC[o.id], 'ic-s'), o.nome)).join('')}${C.janelas.map(o => bt('cel-janela', o.v, ic(o.app === 'cronologia' ? 'calendar' : 'list-checks', 'ic-s'), o.nome)).join('')}</div>`
       : `<p class="lead">${SEM_ONDE} ${LIGAR_APPS}</p>`}</div>`;
 }
-async function celMudar(rota, corpo, dito, volta) {
+export async function celMudar(rota, corpo, dito, volta) {
   try {
     const r = await api.post(`celular/${rota}`, corpo);
     S.cel = r; render();

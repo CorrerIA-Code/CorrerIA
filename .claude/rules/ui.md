@@ -35,6 +35,6 @@ O detalhe de cada uma: a skill `ui-standards`. O texto: a skill `ui-writing`.
 17. Opção desligada some de tudo (filtros, Agrupar por, campos, relatórios); de início, só o básico ligado.
 18. O relatório é uma tela do app, igual em todos; o Voltar volta para a tela de onde saiu.
 19. O que só existe com o Home Assistant pergunta ao `appsDoSite.casa()` e some sem ele.
-20. Exemplos, testes e capturas com a casa inventada. Os prints do dono têm dados de verdade: nunca vão para lugar nenhum.
+20. Exemplos, testes e capturas com a casa inventada. Uma captura de tela de verdade nunca vai para lugar nenhum.
 21. Cada papel tem uma medida só: a tabela está na skill. Nunca maiúsculas espaçadas num título, `type="number"`, a caixinha
     do navegador nem `style="…px"`: o `tools/check.py` confere, e o GitHub reprova o caso novo.

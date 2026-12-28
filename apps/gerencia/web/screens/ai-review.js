@@ -1,6 +1,28 @@
 /* Ler com IA: conferir e aplicar o que foi lido. */
+import { campoData, ic } from "../components/date-field.js";
+import { DEMO_FOTOS, bancoPorNome, semAcento } from "../components/photos.js";
+import { iaOn, linhaChave } from "../components/search.js";
+import { FOLHA, fecharFolha, pintarFolha } from "../components/sheet.js";
+import { IAS, setIAS } from "../components/voice.js";
+import { $, BANCOS_COMUNS, CORES_BANCO, DEMO, IDX, TIPOS } from "../core/constants.js";
+import { render } from "../core/render.js";
+import { api, persistir } from "../core/save.js";
+import { S } from "../core/state.js";
+import { contaDe, contas, dataCaixa, ehRec, nomeConta, nomeMes, somaMeses, ymDe } from "../helpers/cash-math.js";
+import { NF2, brl, brlFora, corOk, esc, fData, fDataC, hoje, iso, pData, plural, uid } from "../helpers/format.js";
+import { bancoDe, idxDe, pessoas, rotuloTaxa, tipoDe, valorHoje } from "../helpers/investments-math.js";
+import { abrirIA, conferirRepetidos, darBaixa, iaPegarArquivo, mesmoNome } from "./ai-reader.js";
+import { recolhido, semCartao } from "./bank-form.js";
+import { ADICIONADO, botaoOutro, depoisDoOutro } from "./benefit-form.js";
+import { BLER, benDe, blerPegarArquivo, montarLerBeneficios } from "./benefits-reader.js";
+import { diaDe, lancarNoFixo } from "./bill-emails.js";
+import { CH, anexarChat, marcarAcaoChat, montarChat } from "./chat.js";
+import { MODOS_BEN, round2 } from "./entry-form-parts.js";
+import { definirValor, montarFormInv } from "./investment-form.js";
+import { campoOpcoes } from "./settings.js";
+
 // Conferir o que a IA leu: lançamentos e investimentos juntos, um botão salva tudo o que estiver marcado
-function revisaoIA() {
+export function revisaoIA() {
   const s = IAS, nl = s.itens.length, ni = s.invs.length;
   const ml = s.itens.filter(i => i.marcado), mi = s.invs.filter(i => i.marcado);
   const achou = [nl ? plural(nl, 'lançamento', 'lançamentos') : '', ni ? plural(ni, 'investimento', 'investimentos') : ''].filter(Boolean).join(' e ');
@@ -31,7 +53,7 @@ function iaPago(it, data) {
   return dataCaixa({ data, conta: it.conta, cartao }) <= iso(hoje());
 }
 // no cartão: cada linha escolhe a conta e, se ela tiver cartão, se foi no cartão de crédito; o Lançar todos em muda todas
-const podeCartaoIA = it => it.tipo === 'despesa' || (!!it.cartao && !it.desconsiderado);  // a receita, só o estorno
+export const podeCartaoIA = it => it.tipo === 'despesa' || (!!it.cartao && !it.desconsiderado);  // a receita, só o estorno
 function iaNoCartao(it) {
   return !!it.noCartao && !!contaDe(it.conta)?.cartao;
 }
@@ -92,7 +114,7 @@ function revisaoCaixa() {
     })()}`;
 }
 // salva o que estiver marcado nos dois grupos de uma vez
-async function salvarIA(eOutro) {
+export async function salvarIA(eOutro) {
   const s = IAS, outro = !!eOutro && !s.saldos && !s.email && !s.chat;
   const ml = s.itens.filter(i => i.marcado), mi = s.invs.filter(i => i.marcado);
   if (!ml.length && !mi.length) return;
@@ -110,7 +132,7 @@ async function salvarIA(eOutro) {
     if (!ok) return;
     if (outro && IAS === s) {
       // a leitura de novo, limpa, com o que se repete (a conta, o cartão, a situação, as parcelas e de quem é)
-      IAS = Object.assign({}, s, { etapa: 'entrada', rec: 'off', arquivo: null, texto: '', itens: [], invs: [], erro: '', ouvido: '' });
+      setIAS(Object.assign({}, s, { etapa: 'entrada', rec: 'off', arquivo: null, texto: '', itens: [], invs: [], erro: '', ouvido: '' }));
       return depoisDoOutro(s.extrato ? '#folhas [data-a="ext-arq"]' : '#ia-txt');
     }
     // A fatura do e-mail fica para conferir até lançar todas as linhas, só com as que ficaram (sem as que parecem já lançadas e os pagamentos da
@@ -128,7 +150,7 @@ async function salvarIA(eOutro) {
     render();
   });
 }
-function aplicarIACaixa(d, itens) {
+export function aplicarIACaixa(d, itens) {
   const s = IAS;
   {
     const antes = S.d;
@@ -196,7 +218,7 @@ function revisaoInvest() {
     }).join('')}</div>`;
 }
 const donoIA = it => IAS.pessoa && IAS.pessoa !== 'meu' ? IAS.pessoa : IAS.pessoa === 'meu' ? '' : it.dono || '';
-function aplicarIAInvest(d, itens) {
+export function aplicarIAInvest(d, itens) {
   const s = IAS, hj = iso(hoje());
   const foto = s.arquivo?.foto;
   {
@@ -220,12 +242,12 @@ function aplicarIAInvest(d, itens) {
   }
 }
 // Revisar antes: corrige o que a IA leu sem sair da conferência (Voltar ou Pronto voltam para a lista)
-function revisarItemInvest(k) {
+export function revisarItemInvest(k) {
   IAS.edit = { k, r: Object.assign({}, IAS.invs[k]) };
   IAS.etapa = 'item';
   pintarFolha();
 }
-function revisarItemHTML() {
+export function revisarItemHTML() {
   const r = IAS.edit.r, ex = r.existente && S.d.investimentos.find(i => i.id === r.existente), ix = idxDe(r.indexador);
   const valor = `<div class="campo"><label for="iae-v">${ex ? 'Saldo de agora' : 'Valor de hoje'}</label><div class="pref grande"><span>R$</span><input id="iae-v" data-iae="valor" inputmode="numeric" value="${r.valor ? NF2.format(r.valor) : ''}" placeholder="0,00"></div>
       ${ex ? `<div class="ajuda">${esc(ex.nome)}: ${brl(valorHoje(ex))} hoje.</div>` : ''}</div>`;

@@ -1,5 +1,15 @@
 /* A ficha do item: o manual. */
-function itemManualHtml(it) {
+import { API } from "../api/server.js";
+import { whenShort } from "../components/ai-usage.js";
+import { fail, toast } from "../components/toast.js";
+import { refreshAll } from "../core/render.js";
+import { sheet } from "../core/router.js";
+import { D, derive, setRev, upsertItem } from "../core/state.js";
+import { $, esc, ic } from "../helpers/format.js";
+import { IMAN, fontesHtml, linkFora } from "./item-research.js";
+import { BUSCA_POR } from "./settings.js";
+
+export function itemManualHtml(it) {
   const head = `<h3 class="inews-h">${ic("book")}Manual e recall</h3>`;
   if (!(it.brand && it.model)) return `${head}<p class="muted">Escreva a marca e o modelo no Editar para achar o manual oficial e os recalls no Brasil.</p>`;
   const btn = (icone, rot, novo) => `<button type="button" class="btn" data-act="item-manual"${novo ? ' data-novo="1"' : ""} data-id="${esc(it.id)}">${ic(icone)}${rot}</button>`;
@@ -12,7 +22,7 @@ function itemManualHtml(it) {
       <div class="inews-acts">${btn("refresh", "Buscar de novo", true)}${tirar}</div>`;
 }
 // a resposta (o resumo, o recall, o manual, as fontes e quem buscou): na ficha e, 1.189.0, na janela dos Recalls e Manuais
-function manualCorpo(it, st) {
+export function manualCorpo(it, st) {
   const r = st.r || {}, rec = r.recall || {}, man = r.manual;
   const guardado = !!(man && it.manual && it.manual.url === man.url);
   const recTxt = rec.ha ? `<b>Recall:</b> ${esc(rec.resumo || "há um aviso de recall deste modelo.")}${rec.url ? ` ${linkFora(rec.url, "Ver o aviso")}` : ""}`
@@ -30,7 +40,7 @@ function paintItemManual() {
   const it = IMAN.id && D.itemById.get(IMAN.id);
   if (slot && it) slot.innerHTML = itemManualHtml(it);
 }
-function loadItemManual(it) {
+export function loadItemManual(it) {
   if (IMAN.id === it.id) { paintItemManual(); return; } // a ficha foi redesenhada: fica como estava
   const my = ++IMAN.gen;
   Object.assign(IMAN, { id: it.id, st: null });
@@ -42,7 +52,7 @@ function loadItemManual(it) {
     paintItemManual();
   }).catch(() => {});
 }
-async function searchItemManual(it, novo) {
+export async function searchItemManual(it, novo) {
   const my = ++IMAN.gen;
   Object.assign(IMAN, { id: it.id, st: { busy: true } });
   paintItemManual();
@@ -53,7 +63,7 @@ async function searchItemManual(it, novo) {
   IMAN.st = st;
   paintItemManual();
 }
-async function guardarManual(it, tirar, man = null) {
+export async function guardarManual(it, tirar, man = null) {
   const m = man || (IMAN.id === it.id && IMAN.st && IMAN.st.r && IMAN.st.r.manual); // man: o da janela dos Manuais
   if (!tirar && !m) return false;
   try {

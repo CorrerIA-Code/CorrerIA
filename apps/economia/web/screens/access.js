@@ -1,4 +1,12 @@
 /* Quem pode mexer nas Configurações. */
+import { erroMsg, lida, semHA, toast } from "../api/server.js";
+import { bIc } from "../components/title-icons.js";
+import { $, esc } from "../core/boot.js";
+import { MODO } from "../core/state.js";
+import { administra } from "../shared/home-assistant.js";
+import { IC_PESSOA, IC_USERS } from "./fuel.js";
+import { toastFaz } from "./list.js";
+
 document.addEventListener('click', function(e){
   if (!e.target.closest || !e.target.closest('#opAtalhoCopiar')) return;
   var inp = document.getElementById('opAtalhoC');
@@ -22,7 +30,7 @@ function pintaAcesso(erro){
       + A.logins.map(function(u){ return bt('acesso-quem', u.id, u.pode, u.admin ? cad : IC_PESSOA, u.nome, u.admin); }).join('')
       + '</div><p class="sec-meta op-porque">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</p></div></div></div>');
 }
-function carregaAcesso(){
+export function carregaAcesso(){
   pintaAcesso();
   if (ACESSO || ACESSO_INDO || $('opAcesso').hidden) return;
   ACESSO_INDO = true;

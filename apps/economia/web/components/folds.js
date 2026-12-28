@@ -1,6 +1,8 @@
 /* O que abre e fecha, e as abas que rolam. */
+import { FECHADAS_KEY, fechadas } from "./title-icons.js";
+
 function chaveSecao(p){ var h = p.querySelector('h2'); return (h && h.id) || p.getAttribute('aria-labelledby') || ''; }
-function aplicaDobras(){
+export function aplicaDobras(){
   var f = fechadas();
   Array.prototype.forEach.call(document.querySelectorAll('.panel'), function(p){
     var cab = p.firstElementChild;
@@ -15,7 +17,7 @@ function aplicaDobras(){
     alvo.setAttribute('role', 'button'); alvo.tabIndex = -1; alvo.setAttribute('aria-expanded', String(!off));
   });
 }
-function alternaDobra(alvo){
+export function alternaDobra(alvo){
   var p = alvo.closest('.panel'), k = chaveSecao(p), f = fechadas(), i = f.indexOf(k);
   // aberto só pela busca (a pessoa o deixou fechado): o toque fecha, sem guardar nada
   var soBusca = p.classList.contains('buscando') && (i >= 0) !== p.hasAttribute('data-inicio-fechado');
@@ -36,7 +38,7 @@ function alvoDobra(e){
 document.addEventListener('click', function(e){ var a = alvoDobra(e); if (a) alternaDobra(a); });
 document.addEventListener('keydown', function(e){ if (e.key !== 'Enter' && e.key !== ' ') return; var a = alvoDobra(e); if (a){ e.preventDefault(); alternaDobra(a); } });
 // As pontas valem para as três barras (as Configurações, as Lojas e as categorias das Ofertas)
-function marcaAbas(){ Array.prototype.forEach.call(document.querySelectorAll('.mais-abas'), pontasDasAbas); }
+export function marcaAbas(){ Array.prototype.forEach.call(document.querySelectorAll('.mais-abas'), pontasDasAbas); }
 function pontasDasAbas(t){
   var w = t.parentElement;
   if (!w.classList.contains('abas-wrap')){
@@ -61,7 +63,7 @@ function cfgPares(){
   });
 }
 function cfgParesDepois(){ if (!PARES_RAF) PARES_RAF = requestAnimationFrame(cfgPares); }
-function cfgParesObservar(){
+export function cfgParesObservar(){
   if (!window.ResizeObserver) return;
   var ro = new ResizeObserver(cfgParesDepois);
   Array.prototype.forEach.call(document.querySelectorAll('.mais-painel.cfg-pares'), function(g){

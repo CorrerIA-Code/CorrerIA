@@ -1,12 +1,16 @@
 /* O que abre e fecha, e as abas que rolam. */
+import { $$, LS, ic } from "../helpers/format.js";
+import { nfceIgnorarAdd } from "../screens/settings-options.js";
+import { mosaicoDepois } from "./mosaic.js";
+
 // ------------------------------------------------------------------ renderização das telas
 // 1.61.0 (padrão da família): toda seção (cartão) contrai e expande num toque no cabeçalho, com a seta no canto; o
 // aparelho lembra as que ficaram fechadas (pela seção: o id dela ou o título)
-const foldKey = (sec) => sec.id || ((sec.querySelector(":scope > h2") || {}).textContent || "").trim();
+export const foldKey = (sec) => sec.id || ((sec.querySelector(":scope > h2") || {}).textContent || "").trim();
 // Um cartão com data-recolhida (o «Onde está o valor» dos Gráficos) começa fechado; aberto, o aparelho lembra (na mesma lista, pela chave com
 // «:aberta»)
 const fechadaDe = (sec, shut) => (sec.hasAttribute("data-recolhida") ? !shut.has(`${foldKey(sec)}:aberta`) : shut.has(foldKey(sec)));
-function foldPanels() {
+export function foldPanels() {
   const shut = new Set(LS.get("fechadas", []));
   $$("#view .more-panel > section.panel, #view .mscreen > section.panel, #view .mscreen .chart-pair > section.panel").forEach((sec) => {
     const h = sec.querySelector(":scope > h2");
@@ -22,7 +26,7 @@ function foldPanels() {
 }
 // Os cartões do Agora (Cômodos, Bens, Consumíveis, Últimos cadastros) fecham e abrem pelo título, como os de Mais; o aparelho lembra (a mesma lista
 // "fechadas", pelo id)
-function foldSecs() {
+export function foldSecs() {
   const shut = new Set(LS.get("fechadas", []));
   $$("#view section.sec[id]").forEach((sec) => {
     const hd = sec.querySelector(":scope > .sec-h");

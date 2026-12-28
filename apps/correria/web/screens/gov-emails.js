@@ -1,7 +1,25 @@
 /* Os e-mails do governo. */
+import { api, mudou, pedir } from "../api/server.js";
+import { maiuscula } from "../components/ai-usage.js";
+import { esc, ic } from "../components/icons.js";
+import { FALTOU, veio } from "../components/news-badge.js";
+import { campoBusca } from "../components/search.js";
+import { render } from "../core/render.js";
+import { S, lateral } from "../core/state.js";
+import { cab, dobrarTudoB, rotulo, tituloLinha } from "../core/theme.js";
+import { site } from "../shared/ai-usage.js";
+import { administra } from "../shared/home-assistant.js";
+import { semPular } from "../shared/keep-scroll.js";
+import { toast } from "../shared/toast.js";
+import { procCorpo, quandoG } from "./find-things.js";
+import { SAIR_G, contaG, loginGoogle, permitirG } from "./google-outlook.js";
+import { diaBR, topoTela } from "./more.js";
+import { iaOn } from "./rounds-ask.js";
+import { HORAS, carregarRondas, escolhaTempo, quemRecebe } from "./settings-messages.js";
+
 /* O quadro dos E-mails do governo: de quem, de quanto em quanto tempo e quem recebe. O que a tela promete é o que existe: a multa e a Carteira de
    Trabalho não mandam e-mail. O login fica aqui só com as planilhas desligadas */
-function emailsGov(e) {
+export function emailsGov(e) {
   const g = e.google, m = e.emails, so = !g.ligado, outro = !!S.outro.gov;
   const topo = '<p class="lead">O pedágio eletrônico avisa por e-mail. A multa e a Carteira de Trabalho avisam pelo aplicativo.</p>';
   if (!g.conta.conectado) return topo + (so ? loginGoogle(e) : '<div class="status manual">Falta entrar com o Google</div>');
@@ -57,10 +75,10 @@ function emailsGov(e) {
 const GOV_ONDE = { contas: { ic: 'wallet', por: 'Pôr nas contas', em: 'Nas contas', tirar: 'Tirar das contas' }, calendario: { ic: 'calendar-plus', por: 'Pôr no calendário', em: 'No calendário', tirar: 'Tirar do calendário' },
   agenda: { ic: 'calendar-plus', por: 'Pôr na agenda', em: 'Na agenda', tirar: 'Tirar da agenda' } };
 const govQuando = x => `${diaBR(x.data)}${x.hora ? `, às ${x.hora}` : ', sem a hora'}`;
-const itensGov = e => ((e || {}).emails || {}).itens || [];
+export const itensGov = e => ((e || {}).emails || {}).itens || [];
 // «R$ 830,00, vence em 15/01/2027»; no prazo, «até 31/01/2027»
 const govMais = x => [x.valor ? x.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '', x.vencimento ? `${x.valor ? 'vence em' : 'até'} ${diaBR(x.vencimento)}` : ''].filter(Boolean).join(', ');
-function botoesGov(id) {
+export function botoesGov(id) {
   const x = itensGov(S.e).find(i => i.id === id), P = S.govPede;
   if (!x) return '';
   if (P && P.id === id) {
@@ -76,26 +94,26 @@ function botoesGov(id) {
   return `<div class="${bts.length > 1 ? 'ch-outros' : 'ch-desfazer'}">${bts.join('')}</div>`;
 }
 // a tela, ao ser redesenhada, vai para o fim da conversa: aqui, a mensagem tocada fica no mesmo lugar
-const govNoLugar = (id, fazer) => semPular(`[data-gov="${CSS.escape(id)}"]`, fazer);
-async function govMandar(rota, corpo) {
+export const govNoLugar = (id, fazer) => semPular(`[data-gov="${CSS.escape(id)}"]`, fazer);
+export async function govMandar(rota, corpo) {
   let r = null;
   try { r = await api.post('emails/' + rota, corpo); } catch (err) { toast(err.message); }
   govNoLugar(corpo.id, () => { S.govPede = null; if (r) mudou(r); render(); });
   return r;
 }
-function cardGov(e) {
+export function cardGov(e) {
   const L = iaOn(e) ? [] : itensGov(e);
   return L.length ? `<section class="card" id="gov-emails">${cab('mail', 'E-mails do governo')}<ul class="zips">${L.map(x => `<li data-gov="${esc(x.id)}"><span><b>${esc(x.titulo)}</b><small>${esc([x.de, diaBR(x.dia)].filter(Boolean).join(' · '))}</small>
         <small>${esc(x.data ? [govQuando(x), x.local].filter(Boolean).join('. ') : [x.resumo, govMais(x) && maiuscula(govMais(x)) + '.', x.onde].filter(Boolean).join(' '))}</small></span><div class="dados-conf">${botoesGov(x.id)}</div></li>`).join('')}</ul></section>` : '';
 }
 /* Mais › Encomendas: o que chega hoje, o atrasado, o que está a caminho e o que chegou (fechado). Depois do Chegou, a janela que guarda o produto no
    InventarIA (S.enc: a lista; S.encG: a janela) */
-const comEncomendas = e => { const m = (e || {}).emails || {}; return !!(m.on && m.entregas_on && !m.entrega_falta); };
-const carregarEncomendas = () => pedir('encomendas').then(r => { S.enc = r; veio('encomendas'); render(); }).catch(err => { FALTOU.encomendas = err; render(); });
-const ENC_GRUPOS = [['hoje', 'package', 'Chega hoje'], ['atrasada', 'hourglass', 'Atrasadas'], ['caminho', 'refresh', 'A caminho'], ['chegou', 'check', 'Chegaram']];
+export const comEncomendas = e => { const m = (e || {}).emails || {}; return !!(m.on && m.entregas_on && !m.entrega_falta); };
+export const carregarEncomendas = () => pedir('encomendas').then(r => { S.enc = r; veio('encomendas'); render(); }).catch(err => { FALTOU.encomendas = err; render(); });
+export const ENC_GRUPOS = [['hoje', 'package', 'Chega hoje'], ['atrasada', 'hourglass', 'Atrasadas'], ['caminho', 'refresh', 'A caminho'], ['chegou', 'check', 'Chegaram']];
 /* Um campo só, e cada app ligado responde no seu tempo, num cartão com o que achou. O toque abre no lugar certo do app. S.proc: {texto, vez, de:
    {app: a resposta}} */
-function telaProcurar(e) {
+export function telaProcurar(e) {
   return `${topoTela('Procurar', lateral() ? '' : iaOn(e) ? 'Conversa' : 'Gráficos')}
       ${campoBusca('casa', 'Procurar na casa toda', dobrarTudoB('.card > .rot', '#proc-corpo'))}
       <div id="proc-corpo" class="proc" aria-live="polite">${procCorpo(e)}</div>`;

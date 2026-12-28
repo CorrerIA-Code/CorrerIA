@@ -1,4 +1,20 @@
 /* O Google e o Outlook. */
+import { pedir } from "../api/server.js";
+import { esc, ic } from "../components/icons.js";
+import { FALTOU, deNovo, veio } from "../components/news-badge.js";
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { SO_ADM, cab, rotulo, tituloLinha } from "../core/theme.js";
+import { site } from "../shared/ai-usage.js";
+import { administra } from "../shared/home-assistant.js";
+import { juntarE } from "./boards.js";
+import { quandoG } from "./find-things.js";
+import { emailsGov } from "./gov-emails.js";
+import { iaOn } from "./rounds-ask.js";
+import { quandoCurto } from "./settings-house.js";
+import { HORAS, escolhaTempo } from "./settings-messages.js";
+import { ativarApi, passosGoogle } from "./settings-screen.js";
+
 /* Configurações › Integrações › Conta do Google, desligada de início: cada lista que a pessoa escolher vira uma planilha no Google Drive dela,
    sempre a mesma, e o Resumo do mês e os blocos do MemorIA, documentos. O login é o do Gemini Notebook (com o ID do cliente que já está lá, se
    houver); da conta só vem o começo do e-mail; do cliente, o fim da chave; e nenhum token. A segunda chave, os E-mails do governo, com a mesma
@@ -6,7 +22,7 @@
    sem perder as planilhas: o Google Agenda e o Google Tasks, só no site com a base nele: no Home Assistant, a agenda e as listas do Google já chegam
    pela integração dele */
 const G_ICONES = { lancamentos: 'wallet', investimentos: 'trending-up', itens: 'package', compras: 'cart', tarefas: 'list-checks', agenda: 'calendar-days' };
-function carregarBlocosG() {
+export function carregarBlocosG() {
   return pedir('google/blocos').then(r => { S.gBlocos = r.blocos || []; veio('google_blocos'); render(); }).catch(err => { FALTOU.google_blocos = err; render(); });
 }
 // as partes do cartão, na ordem: a primeira ligada leva o login, o nome da conta e o Sair; apis: as que a pessoa ativa no Google Cloud
@@ -17,14 +33,14 @@ function partesGoogle(e) {
     da('google_agenda', 'Google Agenda', 'calendar-json'), da('google_tarefas', 'Google Tasks', 'tasks')].filter(p => p.on);
 }
 const donoG = (e, id) => (partesGoogle(e)[0] || {}).id === id;
-const contaG = e => `<div class="status">Conectado · ${esc(e.google.conta.email).replace('…', '…\u2060')}</div>${administra() ? '' : SO_ADM}`;
+export const contaG = e => `<div class="status">Conectado · ${esc(e.google.conta.email).replace('…', '…\u2060')}</div>${administra() ? '' : SO_ADM}`;
 // o que falta permitir, tudo num login só, no quadro da primeira que falta; nos outros, só a frase
-function permitirG(e, id) {
+export function permitirG(e, id) {
   const falta = partesGoogle(e).filter(p => !p.pode), eu = falta.find(p => p.id === id);
   return (falta[0] === eu ? loginGoogle(e, `Falta permitir ${juntarE(falta.map(p => 'o ' + p.nome))}`) : `<div class="status manual">Falta permitir o ${eu.nome}</div>`)
     + (donoG(e, id) && administra() ? `<div class="dados-acoes">${SAIR_G}</div>` : '');
 }
-function cardGoogle(e) {
+export function cardGoogle(e) {
   const g = e.google || {}, m = e.emails || {}, A = e.agendas || {}, quadro = corpo => `<div class="sub-op"><div class="sub-box">${corpo}</div></div>`;
   const chave = (id, a, on, icone, nome, frase) => `<div class="linha-sw" id="${id}"><div>${tituloLinha(icone, nome)}<span>${frase}</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="${a}" role="switch" aria-checked="${!!on}" aria-label="${nome}"></button></div>`;
@@ -36,7 +52,7 @@ function cardGoogle(e) {
       ${A.disponivel ? DE_FORA.filter(x => x.conta === 'google').map(x => chaveDeFora(e, x) + (A[x.id].on ? quadro(deFora(e, x)) : '')).join('') : ''}</section>`;
 }
 /* As agendas e as listas de fora no site: quais aparecem. Quem lê e grava nelas é a ponte do site; o CronologIA e o ResolvIA mostram como as outras */
-const DE_FORA = [
+export const DE_FORA = [
   { id: 'google_agenda', conta: 'google', icone: 'calendar-days', nome: 'Google Agenda', frase: 'As suas agendas do Google no CronologIA. O que muda num lado muda no outro.', quais: 'Quais agendas', ver: true },
   { id: 'google_tarefas', conta: 'google', icone: 'list-checks', nome: 'Google Tasks', frase: 'As suas listas do Google no ResolvIA. O que muda num lado muda no outro.', quais: 'Quais listas', dica: 'O Google guarda só o dia do prazo, sem a hora.' },
   { id: 'outlook', conta: 'outlook', icone: 'calendar-days', nome: 'Agenda do Outlook', frase: 'As suas agendas do Outlook no CronologIA. O que muda num lado muda no outro.', quais: 'Quais agendas', ver: true, a: true }];
@@ -60,7 +76,7 @@ function escolhasDeFora(a, x) {
 }
 /* A conta da Microsoft: o ID do aplicativo que a pessoa registrou e o login pelo código, colado na página dela. Enquanto o código espera, a tela
    pergunta a cada 4 segundos (o relógio do fim deste arquivo) */
-function cardOutlook(e) {
+export function cardOutlook(e) {
   const A = e.agendas || {}, x = DE_FORA.find(y => y.id === 'outlook');
   if (!A.disponivel) return '';
   return `<section class="card" id="outlook">${cab('cloud', 'Conta do Outlook')}
@@ -88,7 +104,7 @@ function loginOutlook(o) {
       <div class="dados-acoes dois"><button class="btn perigo" data-a="outlook-esquecer">${ic('trash', 'ic-s')}Apagar o ID</button><button class="btn pri" data-a="outlook-login">${ic('external-link', 'ic-s')}Entrar com o Outlook</button></div>`;
 }
 // falta: já entrou, e só uma parte não foi permitida; a mesma conta entra de novo, e o que ela já tinha dado continua valendo
-function loginGoogle(e, falta = '') {
+export function loginGoogle(e, falta = '') {
   if (!administra()) return `<div class="status ${e.google.conta.vencido ? 'erro' : 'manual'}">${esc(e.google.conta.vencido || falta || 'Falta entrar com o Google')}</div>${SO_ADM}`;
   const g = e.google.conta, c = { ...g, do_notebook: g.do_notebook && g.tem_notebook };  // o ID pode ter saído do Gemini Notebook depois: aí é uma cópia daqui
   const ativar = partesGoogle(e).filter(p => !falta || !p.pode).flatMap(p => p.apis).map(x => 'o ' + ativarApi(...x));
@@ -110,10 +126,10 @@ function loginGoogle(e, falta = '') {
         <div class="dados-acoes dois"><button class="btn out" data-a="google-login">${ic('external-link', 'ic-s')}Entrar com o Google</button><button class="btn pri" data-a="google-concluir">${ic('check', 'ic-s')}Concluir</button></div>
         ${falta ? '' : `<div class="dados-acoes">${c.do_notebook ? `<button class="btn out" data-a="google-outro" data-v="1">${ic('key', 'ic-s')}Usar outro ID do cliente</button>` : `<button class="btn perigo" data-a="google-esquecer">${ic('trash', 'ic-s')}Apagar o ID do cliente</button>`}</div>`}`;
 }
-const SAIR_G = `<button class="btn perigo" data-a="google-sair">${ic('unlink', 'ic-s')}Sair da conta</button>`;
+export const SAIR_G = `<button class="btn perigo" data-a="google-sair">${ic('unlink', 'ic-s')}Sair da conta</button>`;
 // uma de cada: a última vez, o erro com o próximo passo e o Abrir
-const andandoG = x => x.fazendo || (x.espera && !x.erro);
-const doGoogle = g => (g && g.conta && g.ligado && g.conta.conectado ? [...g.listas.filter(x => x.on), ...(g.resumo.on ? [{ ...g.resumo, nome: 'Resumo do mês', doc: true }] : []), ...g.blocos.map(x => ({ ...x, doc: true }))] : []);
+export const andandoG = x => x.fazendo || (x.espera && !x.erro);
+export const doGoogle = g => (g && g.conta && g.ligado && g.conta.conectado ? [...g.listas.filter(x => x.on), ...(g.resumo.on ? [{ ...g.resumo, nome: 'Resumo do mês', doc: true }] : []), ...g.blocos.map(x => ({ ...x, doc: true }))] : []);
 function linhaDoGoogle(x) {
   const o = x.doc ? 'o' : 'a';
   return `<li><span><b>${esc(x.nome)}</b>${andandoG(x) ? '<small>Atualizando…</small>' : x.em ? `<small>Atualizad${o} ${esc(quandoCurto(x.em).replace(' ', ' às '))}</small>` : ''}

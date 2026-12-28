@@ -1,6 +1,17 @@
 /* A foto em tela cheia. */
+import { API } from "../api/server.js";
+import { refreshAll } from "../core/render.js";
+import { D, aiOn, derive, setRev, upsertRoom, vl } from "../core/state.js";
+import { $, PREVIEW, esc, ic, money, plural, src } from "../helpers/format.js";
+import { openCatalog } from "../screens/catalog.js";
+import { openEditor } from "../screens/item-editor.js";
+import { confirmBox, finalize, herdar, ignorePops, openDialog, requestClose, setHerdar, setIgnorePops } from "./dialog.js";
+import { stack } from "./fields.js";
+import { nav } from "./nav.js";
+import { fail, toast } from "./toast.js";
+
 // ------------------------------------------------------------------ visualizador de fotos
-function openViewer({ photos, index = 0, roomId = null }) {
+export function openViewer({ photos, index = 0, roomId = null }) {
   let i = Math.max(0, Math.min(index, photos.length - 1));
   const entry = openDialog({ cls: "viewer", label: "Foto", html: `<div class="vwrap"></div>` });
   const wrap = $(".vwrap", entry.dlg);
@@ -81,17 +92,17 @@ function openViewer({ photos, index = 0, roomId = null }) {
 /* A janela que o Adicionar abre ficava com uma entrada nova no histórico, posta depois do voltar do Adicionar, sem um toque; o Chrome pula essa
    entrada, e o Voltar saía do app. Aqui a janela de baixo sai sem voltar no histórico, e a nova herda a entrada dela (o openDialog troca em vez de
    pôr). Se fn não abrir uma janela, a entrada que sobrou sai. */
-function finalizeTroca(entry, fn) {
+export function finalizeTroca(entry, fn) {
   if (!(entry.pushed && !entry.jaSaiu && stack[stack.length - 1] === entry && history.state && history.state.invModal === stack.length)) { finalizeThen(entry, fn); return; }
   entry.closing = true;
   entry.pushed = false;
   finalize(entry);
-  herdar = true;
+  setHerdar(true);
   try { fn(); } finally {
-    if (herdar) { herdar = false; ignorePops++; history.back(); }
+    if (herdar) { setHerdar(false); setIgnorePops(ignorePops + 1); history.back(); }
   }
 }
-function finalizeThen(entry, fn) {
+export function finalizeThen(entry, fn) {
   // fecha a janela já (sem esperar o voltar do histórico) e segue
   entry.closing = true;
   if (entry.pushed && !entry.jaSaiu && history.state && history.state.invModal) {

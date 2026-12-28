@@ -1,8 +1,24 @@
 /* Ler o código de barras com a câmera, com uma foto ou digitado. */
+import { semHA, toast } from "../api/server.js";
+import { $, arr, brl } from "../core/boot.js";
+import { MODO, estado } from "../core/state.js";
+import { norm } from "../helpers/format.js";
+import { addPronto } from "../screens/add-item.js";
+import { CHAT_MAX_ARQ, escolheArqChat, poeArqs } from "../screens/chat.js";
+import { cupFotos, pintaCupFotos } from "../screens/coupons.js";
+import { entraNaLista, pintaHist } from "../screens/history.js";
+import { MAX_FOTOS, fechaPaineis, reduz } from "../screens/list-photo.js";
+import { porBloqueado } from "../screens/lists.js";
+import { pintaOfertasTela } from "../screens/offers.js";
+import { CHAT } from "../screens/speak.js";
+import { decodificaEAN, eanValido } from "../shared/ean-reader.js";
+import { daCasa } from "../shared/house.js";
+import { recusar } from "../shared/refuse-field.js";
+
 // ===== Código de barras: foto (ou os números) → produto, pelas lojas com busca no site e pelo Open Food Facts =====
-var COD = {aberto:false, ean:null};
+export var COD = {aberto:false, ean:null};
 function codMsg(t, cls){ var m = $('codMsg'); m.className = 'hint' + (cls ? ' ' + cls : ''); m.textContent = t; }
-function abreCod(sim){
+export function abreCod(sim){
   if (sim) fechaPaineis('cod');
   COD.aberto = sim; $('codBox').hidden = !sim; $('codBtn').setAttribute('aria-expanded', String(sim));
 }
@@ -23,9 +39,9 @@ function leFotoCodigo(f){
 // Tirar foto: a câmera do próprio app, em tela cheia, que lê o código sozinha quando ele entra no quadro (o leitor do navegador, quando existe) ou
 // na foto do botão. Sem https (ou sem câmera), explica e oferece escolher a foto.
 var CAM = null;  // {stream, timer, ocupado}
-function camPode(){ return !!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+export function camPode(){ return !!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
 // o app do Home Assistant no Android: perde as fotos escolhidas com multiple e ignora o capture
-function haAndroid(){ return /Home Assistant\//.test(navigator.userAgent) && /Android/.test(navigator.userAgent); }
+export function haAndroid(){ return /Home Assistant\//.test(navigator.userAgent) && /Android/.test(navigator.userAgent); }
 /* 1.153.0 (o gs1.js, igual no InventarIA): o leitor do navegador, também com o código novo das embalagens, o QR Code e o
    quadradinho (DataMatrix) da GS1, que levam o número do produto. Um navegador que recusa algum formato fica só com os de barras.
    Dos códigos na mesma imagem vale o de produto: o QR Code de propaganda ao lado não conta. */
@@ -44,7 +60,7 @@ $('codFoto').addEventListener('click', function(){
 });
 /* O app do Home Assistant no Android ignora o capture e abre a galeria. O Tirar foto da Conversa usa esta mesma câmera do app (modo chat: sem ler o
    código; a foto do botão vai para a conversa). */
-function abreCam(modo){
+export function abreCam(modo){
   var chat = modo === 'chat' || modo === 'cupom';  // A dos cupons fica aberta para a próxima foto, como a da Conversa
   navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}}, audio:false}).then(function(st){
     CAM = {stream:st, timer:null, ocupado:false, modo:modo};

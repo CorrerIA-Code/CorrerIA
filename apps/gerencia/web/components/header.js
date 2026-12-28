@@ -1,9 +1,18 @@
 /* O alto das telas, o aviso (toast) e as peças pequenas. */
+import { DEMO } from "../core/constants.js";
+import { S } from "../core/state.js";
+import { esc, fDataC, hoje, iso } from "../helpers/format.js";
+import { dono } from "../helpers/investments-math.js";
+import { botaoChat } from "../screens/chat.js";
+import { ic } from "./date-field.js";
+import { attrsAdicionar } from "./nav.js";
+import { botaoFalar } from "./voice.js";
+
 /* ------------------------------------------------------------------ peças */
-const TOAST = { icone: 'back', ms: 3200 };
+export const TOAST = { icone: 'back', ms: 3200 };
 
 // Cabeçalho no padrão EconomIA: marca com "IA" na cor do app, saudação e linha de situação.
-function syncInfo() {
+export function syncInfo() {
   const I = S.d.indices;
   const q = I.atualizado_em ? new Date(I.atualizado_em) : null;
   const hora = q ? q.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
@@ -15,7 +24,7 @@ function syncInfo() {
 }
 // O ícone do app ao lado do nome (no alto e na barra lateral), na cor escolhida em Aparência, como no ResolvIA e no CronologIA:
 // as duas plaquinhas "R$" do placar.
-const iconeApp = () => `<svg class="app-ic" viewBox="0 0 32 32" aria-hidden="true">
+export const iconeApp = () => `<svg class="app-ic" viewBox="0 0 32 32" aria-hidden="true">
   <rect x="2" y="5" width="13.2" height="22" rx="3.2" fill="var(--accent)"/><rect x="16.8" y="5" width="13.2" height="22" rx="3.2" fill="var(--accent)"/>
   <rect x="2" y="5" width="28" height="11" rx="3.2" fill="#fff" fill-opacity=".16"/>
   <path d="M2 16h2.4M12.8 16h2.4M16.8 16h2.4M27.6 16h2.4" stroke="var(--bg)" stroke-width="1.6"/>
@@ -25,7 +34,7 @@ const iconeApp = () => `<svg class="app-ic" viewBox="0 0 32 32" aria-hidden="tru
 // false, sem a linha); volta: numa tela de Mais, o caminho de volta para o menu no alto ("‹ Mais"), como no InventarIA 1.71.0 (padrão da família): o
 // título de cada tela com o ícone (o da aba de baixo ou o da linha do Mais), como as seções
 const ICONE_TELA = { Agora: 'clock', Caixa: 'fluxo', Investimentos: 'trend', Mais: 'dots', Bancos: 'bank', Fixos: 'repeat', Categorias: 'tag', 'Índices e oportunidades': 'trend', 'Benefícios': 'gift', 'Configurações': 'sliders', Sobre: 'info', 'Relatório': 'clipboard-list', 'Gráficos': 'chart-column' };
-function cabecalho(titulo, acoes = '', status = null, volta = false) {
+export function cabecalho(titulo, acoes = '', status = null, volta = false) {
   const [cls, txt] = status || syncInfo();
   return `<header class="cab"><div class="cab-topo"><p class="eyebrow"><button type="button" class="brand marca" data-a="tab" data-v="inicio" tabindex="-1" aria-label="Ir para o Agora" title="Agora">${iconeApp()}Gerenc<span>IA</span></button>${S.usuario ? `<span class="eb-sep"> · </span>Olá, ${esc(S.usuario.split(' ')[0])}` : ''}</p>${botaoChat()}${botaoFalar()}</div>
     ${volta ? `<button class="uplink${volta === 'lateral' ? ' na-lateral' : ''}" data-a="mais-volta">${ic('chevL', 'ic-s')}Mais</button>` : ''}
@@ -44,7 +53,7 @@ function acoesTopo(acoes) {
 
 // Placar de cotações com plaquinhas que viram (split-flap): o destaque principal do Início.
 let PLACAR_ULTIMO = null;
-function placar({ cab, data, valor, palavra, cols, texto, rotulo, aviso }) {
+export function placar({ cab, data, valor, palavra, cols, texto, rotulo, aviso }) {
   const chars = [...valor];
   const sep = ch => ch === '.' || ch === ',';
   const nSep = chars.filter(sep).length;
@@ -63,13 +72,13 @@ function placar({ cab, data, valor, palavra, cols, texto, rotulo, aviso }) {
   </section>`;
 }
 
-function tagDono(i) {
+export function tagDono(i) {
   return i.titular === 'terceiros'
     ? `<span class="tag terc">${ic('users')}De ${esc(dono(i))}</span>`
     : `<span class="tag meu">${ic('user')}Meu</span>`;
 }
 
-function quandoVence(dias) {
+export function quandoVence(dias) {
   if (dias < 0) return 'venceu';
   if (dias === 0) return 'hoje';
   if (dias === 1) return 'amanhã';

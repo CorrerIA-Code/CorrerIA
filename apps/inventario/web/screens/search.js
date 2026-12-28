@@ -1,5 +1,15 @@
 /* A tela Buscar. */
-function matches(it, toks) {
+import { SS_IC, itemRow, oti } from "../components/item-row.js";
+import { buscaNada, procurar } from "../components/search-box.js";
+import { selBarra, selRender } from "../components/selection.js";
+import { CAT, CATS, CCAT, CCATS, gostoDe } from "../core/constants.js";
+import { base, hashOf, scrollMemo, setRendered } from "../core/router.js";
+import { D, bensGroup, consComodoOn, isArea, isBens, isCons, itensOn, nomesDeAntes, pecasDe, tagOf, tokens, usadoEm, vl, zonesOn } from "../core/state.js";
+import { $, $$, LS, ORDERS, altoFechado, corCat, corRoom, esc, ic, moneyR, norm, parseDate, plural, pontoCat, pontoRoom } from "../helpers/format.js";
+import { agruparHtml, dobrarGrupos, grupoHtml } from "./goods.js";
+import { emptyMark, nadaAinda } from "./home.js";
+
+export function matches(it, toks) {
   const room = D.roomById.get(it.room);
   const hay = norm(`${it.name} ${it.details} ${it.brand || ""} ${it.model || ""} ${zonesOn() ? it.zone : ""} ${room?.name || ""} ${tagOf(it)} ${(isCons(it.room) ? CCAT[it.cat] : CAT[it.cat]) || ""} ${(gostoDe(it) || {}).por || ""} ${it.lentTo || ""} ${nomesDeAntes(it).join(" ")} ${it.lote || ""} ${pecasDe(it).map((p) => `${p.nome} ${p.codigo} ${p.codigo.replace(/[^a-z0-9]/gi, "")}`).join(" ")}`); // E o porquê do Amei; Com quem está e os nomes de antes do Juntar; E o lote
   return toks.every((t) => hay.includes(t));
@@ -8,17 +18,17 @@ function matches(it, toks) {
 // -- busca
 // o tipo, na busca (só quando há bens): os itens da casa ou um grupo de Mais > Bens; num tipo de bem, sem cômodo e categoria
 // 1.78.0: só os tipos que há (os itens da casa, os grupos dos bens e os consumíveis); com um só, sem o filtro
-const tipos = () => { const t = [itensOn() && ["casa", "Itens da casa"], ...(D.bensItems.length ? [["imoveis", "Imóveis"], ["veiculos", "Veículos"], ["outros", "Outros bens"]] : []),
+export const tipos = () => { const t = [itensOn() && ["casa", "Itens da casa"], ...(D.bensItems.length ? [["imoveis", "Imóveis"], ["veiculos", "Veículos"], ["outros", "Outros bens"]] : []),
   D.consItems.length && ["consumiveis", "Consumíveis"], D.arqItems.length && ["arquivados", "Consumíveis arquivados"]].filter(Boolean); return t.length > 1 ? [["", "Todos os tipos"], ...t] : []; };
-const tipoBens = (t) => t === "imoveis" || t === "veiculos" || t === "outros";
+export const tipoBens = (t) => t === "imoveis" || t === "veiculos" || t === "outros";
 // O tipo Consumíveis arquivados, com os filtros dos consumíveis; nos outros tipos, os arquivados não aparecem
-const tipoCons = (t) => t === "consumiveis" || t === "arquivados";
+export const tipoCons = (t) => t === "consumiveis" || t === "arquivados";
 const tipoArea = (t) => tipoBens(t) || tipoCons(t); // fora dos cômodos
 // Cada tipo tem as suas categorias. Os itens da casa usam as da casa sem Imóveis e Veículos (que são o tipo de um bem; só se um item da casa já
 // usa); os consumíveis, as deles; os bens e Todos os tipos, nenhuma. Com um tipo só, o filtro do tipo não aparece e vale o que há.
 const BENS_CATS = new Set(["imoveis", "veiculos"]);
-const catsCasa = (...manter) => CATS.filter(([k]) => !BENS_CATS.has(k) || manter.includes(k));
-function tipoDaBusca(q) {
+export const catsCasa = (...manter) => CATS.filter(([k]) => !BENS_CATS.has(k) || manter.includes(k));
+export function tipoDaBusca(q) {
   const T = tipos();
   if (!T.length) return itensOn() || !D.consItems.length ? "casa" : "consumiveis";
   if (q.tipo && T.some(([k]) => k === q.tipo)) return q.tipo;
@@ -28,7 +38,7 @@ function tipoDaBusca(q) {
   return "";
 }
 // o que cada tipo filtra: o cômodo (o do item; num consumível, onde é usado, com Consumíveis por cômodo) e as categorias
-function filtrosDe(tipo) {
+export function filtrosDe(tipo) {
   const room = tipoCons(tipo) ? consComodoOn() : !tipoArea(tipo) && itensOn();
   const cats = tipo === "casa" ? catsCasa(...D.items.filter((i) => !isArea(i.room)).map((i) => i.cat)) : tipoCons(tipo) ? CCATS : [];
   // IN-R04: o Mostrar › Emprestados, só com algum
@@ -42,10 +52,10 @@ const D_NOTA = "\\b(?:nota fiscal|cupom fiscal|nfc?-?e)\\b"; // nos detalhes: o 
 const COM_NOTA = new RegExp(D_NOTA), SEM_NOTA = new RegExp(`sem (?:a |o )?${D_NOTA}`, "g");
 const E_NOTA = /\b(nota[a-z]*|nf[ce]{0,2}\d*|danfe\d*|cupo[mn]s?|recibos?|faturas?|comprovantes?|invoice)\b/;
 const E_OUTRO = /\b(garantia|manual|manuais|certificado|seguro|apolice|etiqueta|contrato|escritura|laudo|guia)\b/;
-const notasDe = (it) => (it.anexos || []).filter((x) => { const n = x && norm(x.nome).replace(/[^a-z0-9]+/g, " "); return x && (E_NOTA.test(n) || !E_OUTRO.test(n)); });
-const temNota = (it) => COM_NOTA.test(norm(it.details).replace(SEM_NOTA, "")) || notasDe(it).length > 0;
-const FALTA_NO = { foto: (it) => !(it.photos || []).length, valor: (it) => !(+it.value > 0), nota: (it) => !temNota(it) };
-const faltasDe = (q) => { const v = String(q.falta || "").split(","); return FALTA.filter(([k]) => v.includes(k)); };
+export const notasDe = (it) => (it.anexos || []).filter((x) => { const n = x && norm(x.nome).replace(/[^a-z0-9]+/g, " "); return x && (E_NOTA.test(n) || !E_OUTRO.test(n)); });
+export const temNota = (it) => COM_NOTA.test(norm(it.details).replace(SEM_NOTA, "")) || notasDe(it).length > 0;
+export const FALTA_NO = { foto: (it) => !(it.photos || []).length, valor: (it) => !(+it.value > 0), nota: (it) => !temNota(it) };
+export const faltasDe = (q) => { const v = String(q.falta || "").split(","); return FALTA.filter(([k]) => v.includes(k)); };
 function faltaGrupo(q) { // de marcar mais de um: sem a caixa do sfGrupo, que guarda uma escolha só
   const on = faltasDe(q).map(([k]) => k);
   return `<div class="field sf-grupo"><span class="lbl sf-t" id="sf-falta-l">${oti("alert")}Falta</span>
@@ -80,7 +90,7 @@ function gruposDaBusca(q, list) {
   for (const it of list) for (const k of por(it)) if (by.has(k)) by.get(k).push(it);
   return ordem.map(([k, nome, icone]) => ({ k, nome, icone, cor: como === "cat" ? corCat(k) : como === "comodo" && k.startsWith("r:") ? corRoom(k.slice(2)) : "", its: by.get(k) })).filter((g) => g.its.length);
 }
-function viewSearch(q, itens = false) { // itens: a tela Itens, sem o filtro do tipo
+export function viewSearch(q, itens = false) { // itens: a tela Itens, sem o filtro do tipo
   if (itens ? !D.houseCount : !D.items.length && !(D.arqItems || []).length) return nadaAinda(); // Sem nada para achar, sem a busca e os filtros
   const ord = q.ord || (q.q ? "rel" : "val");
   const filtrosShut = altoFechado("busca-filtros");
@@ -152,7 +162,7 @@ document.addEventListener("click", (e) => {
   sel.dispatchEvent(new Event("change", { bubbles: true }));
 });
 /** 1.110.0 (PADROES.md): o Filtros fechado diz o que está escolhido (o tipo, o cômodo, a categoria e o que falta; a ordem não). */
-function filtrosVal(q, TIPOS, tipo, F) {
+export function filtrosVal(q, TIPOS, tipo, F) {
   const v = [];
   // o tipo sempre (também o «Todos os tipos» do começo); o cômodo e a categoria quando escolhidos
   if (TIPOS.length) v.push((TIPOS.find(([k]) => k === tipo) || TIPOS[0])[1]);
@@ -163,7 +173,7 @@ function filtrosVal(q, TIPOS, tipo, F) {
   const t = v.filter(Boolean);
   return `<span class="filtros-val"> · ${esc(t.length ? t.join(", ") : "Todos os itens")}</span>`;
 }
-function searchItems(q) {
+export function searchItems(q) {
   const toks = tokens(q.q || "");
   let list = D.items;
   const tipo = tipoDaBusca(q), F = filtrosDe(tipo);
@@ -207,7 +217,7 @@ function linhasHtml(its, row, fechado = false) {
   if (n < its.length) RESTO.push({ its, row, de: n, k: RESTO.length });
   return `<ul class="ilist"${n < its.length ? ` data-resto="${RESTO.length - 1}"` : ""}>${its.slice(0, n).map(row).join("")}</ul>`;
 }
-function maisLinhas() {
+export function maisLinhas() {
   restoT = 0;
   for (const r of RESTO) {
     const ul = $(`#results [data-resto="${r.k}"]`);
@@ -223,7 +233,7 @@ const conferirResto = () => { if (RESTO.length && !restoT) restoT = requestAnima
 window.addEventListener("scroll", conferirResto, { passive: true });
 window.addEventListener("resize", conferirResto);
 // Na tela Itens (`itens`), as linhas com os botões da venda, como nos Bens e no cômodo (o `acoes` do itemRow); o Buscar continua só com os links
-function resultsHtml(q, itens = false) {
+export function resultsHtml(q, itens = false) {
   const { list, toks } = searchItems(q);
   const sum = list.reduce((s, i) => s + vl(i), 0);
   if (!list.length) {
@@ -267,13 +277,16 @@ function resultsHtml(q, itens = false) {
 }
 // Buscar › Selecionar: marcar vários itens e alterar de uma vez o cômodo, a categoria e a zona (com Desfazer), como no
 // ResolvIA. A seleção vale só para o que está na lista (mudou o filtro, sai o que sumiu); o Voltar do celular sai.
-let SEL = null, SEL_TELA = "", SEL_ROOM = ""; // SEL_ROOM: o cômodo da seleção
+export let SEL = null, SEL_TELA = "", SEL_ROOM = "";
+export function setSEL_ROOM(v) { return (SEL_ROOM = v); }
+export function setSEL_TELA(v) { return (SEL_TELA = v); }
+export function setSEL(v) { return (SEL = v); } // SEL_ROOM: o cômodo da seleção
 
-function updateSearch(patch) {
+export function updateSearch(patch) {
   base.q = { ...base.q, ...patch };
   if (!base.q.q && base.q.ord === "rel") delete base.q.ord;
   try { history.replaceState(history.state, "", hashOf(base)); } catch { /* sem histórico */ }
-  rendered = hashOf(base);
+  setRendered(hashOf(base));
   selRender();
   // digitar passa para Mais relevantes: o Ordenar por diz o mesmo (fora dos Filtros)
   const ord = base.q.ord || (base.q.q ? "rel" : "val");

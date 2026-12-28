@@ -16,6 +16,6 @@ O passo a passo: a skill `release`. Os testes: a skill `testing`.
 3. Versão só no `config.yaml` (no GerencIA, `tools/versao.py`): correção = patch, novidade = minor.
 4. `CHANGELOG.md`: a seção nova no topo, do ponto de vista de quem usa (leia só o topo). `DOCS.md` se muda o
    comportamento, com e sem o Home Assistant.
-5. O motivo, com as suas palavras e os nomes das funções, vai no texto do commit. O repositório é público: nada do que o dono escreveu entra entre aspas, em nenhum arquivo nem commit.
+5. O motivo, com as suas palavras e os nomes das funções, vai no texto do commit. O repositório é público: nenhuma conversa, nome ou dado de verdade entra em arquivo nem em commit.
 6. Regra nova: só do app, em `apps/<app>/docs/rules/`; para todos, na skill do assunto.
 7. `git push origin HEAD:release`, sem force. O `main` anda sozinho quando a imagem está guardada; depois, confira.

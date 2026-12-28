@@ -1,9 +1,23 @@
 /* Os cupons. */
-function meusCupons(cat){
+import { erroMsg, lida, semHA, toast } from "../api/server.js";
+import { abreCam, camPode } from "../components/barcode.js";
+import { aoAbrir, bIc } from "../components/title-icons.js";
+import { $, arr, esc } from "../core/boot.js";
+import { acompanha, salvar } from "../core/save.js";
+import { CAT, G, MODO, estado, fonteLink } from "../core/state.js";
+import { corta, dataBR, diasAte, hojeSP, norm, soma, validade } from "../helpers/format.js";
+import { pintaHero } from "./home.js";
+import { ICO_MAIS, MAX_FOTOS, reduz } from "./list-photo.js";
+import { setSELL_DESFAZ, toastDesfazer } from "./list.js";
+import { IC_L, juntaE } from "./lists.js";
+import { NADA_ACHADO, OF_BUSCA, VENCIDOS_ABERTO, achaCupom, pintaOfertasTela, setVENCIDOS_ABERTO } from "./offers.js";
+import { iaOn } from "./settings-options.js";
+
+export function meusCupons(cat){
   return estado.cupons_meus.filter(function(k){ return G[k.rede] && (!cat || G[k.rede].cat === cat) && (!k.valido_ate || diasAte(k.valido_ate) >= 0); })
     .map(function(k){ return {rede:k.rede, codigo:k.codigo || null, beneficio:k.beneficio, condicao:k.condicao || (k.produto ? 'Em ' + k.produto : 'Da sua conta no app'), valido_ate:k.valido_ate || null, status:'confirmado', meu:true}; });
 }
-function pintaCupons(){
+export function pintaCupons(){
   var todos = meusCupons(CAT.id).concat(arr(CAT.cupons).filter(function(c){ return acompanha(c.rede); })).filter(achaCupom);
   // os vencidos no fim, em Vencidos (N), recolhidos até um toque
   var vencido = function(c){ return !!c.valido_ate && diasAte(c.valido_ate) < 0; };
@@ -25,7 +39,7 @@ function pintaCupons(){
     + venc.map(function(c, i){ return tiquete(c, lista.length + i); }).join('') + '</div></details>' : '';
   $('tickets').innerHTML = lista.length || cartaoApp ? lista.map(tiquete).join('') + cartaoApp : OF_BUSCA ? '<p class="busca-nada">' + NADA_ACHADO + '</p>' : '<p class="empty">' + (venc.length ? 'Nenhum cupom válido agora.' : 'Nenhum cupom das lojas que você acompanha.') + '</p>';
 }
-aoAbrir($('ticketsInat'), function(d, abriu){ if (d.dataset.inat === 'cupons') VENCIDOS_ABERTO = abriu; });
+aoAbrir($('ticketsInat'), function(d, abriu){ if (d.dataset.inat === 'cupons') setVENCIDOS_ABERTO(abriu); });
 document.addEventListener('click', function(e){
   var b = e.target.closest('.copy'); if (!b) return;
   var ic = b.querySelector('svg'), diz = function(t){ b.textContent = t; if (ic) b.prepend(ic); };  // O ícone fica (sumia depois do primeiro toque)
@@ -38,10 +52,10 @@ document.addEventListener('click', function(e){
   try { navigator.clipboard.writeText(b.dataset.code).then(function(){ diz('Copiado'); volta(); }, seleciona); } catch { seleciona(); }
 });
 
-function pintaContas(){ pintaCupLista(); }
+export function pintaContas(){ pintaCupLista(); }
 
 // ===== Cupons do app pelo print =====
-var cupFotos = [], cupT = null;
+export var cupFotos = [], cupT = null;
 function aguardaLeitura(id, n, pronto, falha){
   cupT = setTimeout(function(){
     fetch('api/ler-lista?id=' + encodeURIComponent(id), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
@@ -54,7 +68,7 @@ function cupFecha(){
   clearTimeout(cupT); cupFotos = [];
   $('cupBox').hidden = true; $('cupPrev').replaceChildren(); $('cupItens').replaceChildren(); $('cupAddRow').hidden = true; $('cupMsg').textContent = ''; $('cupLer').disabled = false;
 }
-function pintaCupFotos(){
+export function pintaCupFotos(){
   var n = cupFotos.length;
   $('cupBox').hidden = false; $('cupItens').replaceChildren(); $('cupAddRow').hidden = true; $('cupLer').disabled = !n;
   $('cupPrev').innerHTML = cupFotos.map(function(u, i){ return '<div class="foto-th"><img src="' + u + '" alt="Print ' + (i + 1) + '" width="96" height="96" decoding="async"><button type="button" class="foto-rm" data-i="' + i + '" aria-label="Tirar o print ' + (i + 1) + '">×</button></div>'; }).join('')
@@ -154,7 +168,7 @@ function pintaCupLista(){
 aoAbrir($('cupVenc'), function(d, abriu){ if (d.dataset.inat === 'cupons') CUPVENC_ABERTO = abriu; });
 $('cupMeus').addEventListener('click', function(e){
   var b = e.target.closest('[data-cup]'); if (!b) return;
-  SELL_DESFAZ = JSON.stringify({cupons_meus:estado.cupons_meus});
+  setSELL_DESFAZ(JSON.stringify({cupons_meus:estado.cupons_meus}));
   estado.cupons_meus.splice(Number(b.dataset.cup), 1);
   salvar(false); toastDesfazer('Cupom apagado'); pintaCupLista(); pintaOfertasTela(); pintaHero();
 });

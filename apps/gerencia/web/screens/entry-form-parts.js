@@ -1,7 +1,32 @@
 /* Os pedaços da janela de um lançamento: aporte, imposto, racha e reembolso. */
+import { DIAS_LONGOS, campoData, ic } from "../components/date-field.js";
+import { semAcento } from "../components/photos.js";
+import { iaOn, linhaChave, rotuloCampo } from "../components/search.js";
+import { FOLHA, abrirFolha, pintarFolha } from "../components/sheet.js";
+import { vozPronta } from "../components/voice.js";
+import { $ } from "../core/constants.js";
+import { pintarFolhaDepois } from "../core/events-input.js";
+import { REEMB_PRAZO, S, limparReembolso } from "../core/state.js";
+import { FDS, MESES_LONGOS, OUTRO_ATE, acharLanc, addYm, ajustaFds, catDe, chaveDescricao, chavePago, contaDe, contas, dataNoMes, diaExtenso, diaUtil, ehAporte, ehEstorno, feriado, maiuscula, mesesFixo, numeroOutro, recPorId, ymDe, ymHoje } from "../helpers/cash-math.js";
+import { NF2, brl, clone, corOk, esc, fData, hoje, iso, pData, plural } from "../helpers/format.js";
+import { bancoDe, porEscopo, valorHoje } from "../helpers/investments-math.js";
+import { camOk } from "../shared/camera.js";
+import { toast } from "../shared/toast.js";
+import { pessoasContas } from "./bank-form.js";
+import { dividirOn, parteRacha, rachaDe, semDesde } from "./cash-flow.js";
+import { montarFormLanc } from "./entry-form.js";
+import { acabaGratis } from "./home.js";
+import { F, definirValor } from "./investment-form.js";
+import { URL_OFERTAS } from "./opportunities.js";
+import { PF } from "./pay.js";
+import { finOn } from "./purchase-simulator.js";
+import { prazoReemb, reembOn, reembolsoDe } from "./refunds.js";
+import { estadoHoras } from "./salary-hours.js";
+import { campoOpcoes } from "./settings.js";
+
 /* ------------------------------------------------------------------ Caixa: formulários */
-const round2 = v => Math.round((+v || 0) * 100) / 100;
-function ultimaConta(tipo) {
+export const round2 = v => Math.round((+v || 0) * 100) / 100;
+export function ultimaConta(tipo) {
   const l = S.d.lancamentos.filter(x => x.tipo === tipo && x.conta && !x.ajuste && !ehEstorno(x)).sort((a, b) => a.data < b.data ? 1 : -1)[0];
   if (l) return { conta: l.conta, cartao: !!l.cartao };
   const c = contas().find(x => tipo === 'despesa' && x.cartao) || contas()[0];
@@ -10,7 +35,7 @@ function ultimaConta(tipo) {
 
 // aberta de dentro de outra janela (Apagar fixo do formulário, por exemplo), fica por cima dela: Cancelar, X e Voltar voltam
 // para a de baixo; escolher uma opção fecha todas e faz
-function escolher({ titulo, texto, opcoes }) {
+export function escolher({ titulo, texto, opcoes }) {
   abrirFolha(() => ({
     titulo,
     corpo: `<p class="conf-txt">${texto}</p>`,
@@ -21,7 +46,7 @@ function escolher({ titulo, texto, opcoes }) {
 }
 
 // O Adicionar de Mais › Benefícios, no lugar do Novo benefício e do Nova oportunidade do fim dos cartões
-function abrirEscolhaBen() {
+export function abrirEscolhaBen() {
   abrirFolha(() => ({
     titulo: 'Adicionar',
     corpo: `<div class="escolhas">
@@ -30,7 +55,7 @@ function abrirEscolhaBen() {
     </div>`,
   }));
 }
-function abrirEscolhaNovo() {
+export function abrirEscolhaNovo() {
   abrirFolha(() => ({
     titulo: 'Adicionar',
     corpo: `<div class="escolhas">
@@ -50,8 +75,9 @@ function abrirEscolhaNovo() {
 }
 
 /* --------- lançamento */
-let LF = null;
-function abrirLancamento(id, preset) {
+export let LF = null;
+export function setLF(v) { return (LF = v); }
+export function abrirLancamento(id, preset) {
   const l = id ? acharLanc(id) : null;
   if (id && !l) { toast('Esse lançamento não existe mais.'); return; }
   if (l) {
@@ -85,9 +111,9 @@ function abrirLancamento(id, preset) {
 /* 1.199.0 (o aporte pago no CronologIA soma no investimento): a conta do aporte é uma só, aqui e no integracao.py (o aplicado e o
    somar_aporte). O lançamento guarda em qual investimento entrou (investimento) e quanto somou (aplicado): pagar de novo não soma
    outra vez, e voltar para a aplicar tira só isso. O que a tela pagou antes da 1.199.0 não tem o aplicado: vale o valor dele */
-const aplicadoDe = l => (l.aplicado != null ? Math.max(0, +l.aplicado || 0) : l.pago && l.investimento ? +l.valor || 0 : 0);
+export const aplicadoDe = l => (l.aplicado != null ? Math.max(0, +l.aplicado || 0) : l.pago && l.investimento ? +l.valor || 0 : 0);
 // x: o lançamento, já como ficou; tinha: o que ele já tinha somado (o aplicadoDe de antes de mudar); inv: em qual investimento
-function somarAporte(d, x, tinha, inv) {
+export function somarAporte(d, x, tinha, inv) {
   const quanto = x.pago ? +x.valor || 0 : 0, dif = round2(quanto - tinha);
   if (x.pago) Object.assign(x, { investimento: inv.id, aplicado: quanto }); else delete x.aplicado;
   if (dif && inv) definirValor(inv, Math.max(0, round2(valorHoje(inv, hoje(), d) + dif)), iso(hoje()));
@@ -95,15 +121,15 @@ function somarAporte(d, x, tinha, inv) {
   if (r) r.investimento = inv.id;
 }
 // no formulário, o aplicado que volta para a aplicar: quanto sai do investimento
-function ajudaDesfazAporte(f) {
+export function ajudaDesfazAporte(f) {
   const x = f.aporte && f.pagoOrig && !f.pago ? S.d.lancamentos.find(l => l.id === f.id) : null, v = x ? aplicadoDe(x) : 0;
   const inv = v ? S.d.investimentos.find(i => i.id === x.investimento) : null;
   return inv ? `<div class="ajuda">${esc(inv.nome)}: ${brl(valorHoje(inv))} → ${brl(Math.max(0, valorHoje(inv) - v))}.</div>` : '';
 }
 // Aporte aplicado: para onde foi o dinheiro. No cadastro do compromisso (a aplicar) não precisa;
 // para dar como aplicado, sim (se houver investimentos), e o valor soma a ele.
-function invsDoAporte() { return porEscopo('meu'); }
-function campoInvestimentoAporte(o, chave = 'lf-inv') {
+export function invsDoAporte() { return porEscopo('meu'); }
+export function campoInvestimentoAporte(o, chave = 'lf-inv') {
   const lista = invsDoAporte();
   if (!lista.length) return `<div class="campo"><div class="lbl">Em qual investimento</div><p class="ajuda" style="margin:0">Cadastre o investimento em Invest primeiro.</p></div>`;
   if (!o.investimento && lista.length === 1) o.investimento = lista[0].id;
@@ -117,8 +143,8 @@ function campoInvestimentoAporte(o, chave = 'lf-inv') {
 // Adicionar › Nova despesa e Novo investimento: trazer de mensagem, arquivo ou fala, em quadrinhos tracejados logo depois do nome, como no ResolvIA
 // e no CronologIA (Ler com IA mora aqui, não no cabeçalho). Também no Novo benefício (modo ben), nas milhas (milhas) e na Nova oportunidade (metas),
 // sempre no mesmo lugar; a leitura dos benefícios (abrirLerBeneficios) abre por cima da janela
-const MODOS_BEN = ['ben', 'milhas', 'metas'];
-function tilesIA(modo) {
+export const MODOS_BEN = ['ben', 'milhas', 'metas'];
+export function tilesIA(modo) {
   // O extrato por arquivo não usa a IA: aparece também com ela desligada
   const ext = modo === 'caixa' ? `<button type="button" class="link imp-saldos" data-a="extrato" data-sobre="1">${ic('sheet', 'ic-s')}Trazer o extrato</button>` : '';
   if (!iaOn()) return ext && `<div class="campo imp-campo sem-ia">${ext}</div>`;
@@ -131,40 +157,40 @@ function tilesIA(modo) {
 
 // Com a Conta de luz ligada, o valor deste mês do fixo dela vem do consumo e muda sozinho até ser pago (atualizar_energia): todo mês ainda não pago
 // do fixo, também os próximos (o toque no Fixos abre o mês que vem)
-function luzTravada(f) {
+export function luzTravada(f) {
   return !!S.luzFixo && !!f.id && f.tipo !== 'receita' && f.recorrencia === S.luzFixo && !f.pago;
 }
 // o lançamento deste mês do fixo da luz, com a projeção que o atualizar_energia escreve
-const luzDoMes = rid => S.d.lancamentos.find(l => l.recorrencia === rid && l.competencia === ymHoje() && !l.pulado && /(?:^| · )Energia: /.test(l.obs || ''));
+export const luzDoMes = rid => S.d.lancamentos.find(l => l.recorrencia === rid && l.competencia === ymHoje() && !l.pulado && /(?:^| · )Energia: /.test(l.obs || ''));
 // O Repetir da janela: o que se repete, de quantos em quantos meses, e os nomes de cada caso no pé e nos avisos
-const repeteFixo = f => ['mensal', 'anual', 'meses'].includes(f.repete);
-const mesesForm = f => f.repete === 'anual' ? 12 : f.repete === 'meses' && cadaForm(f) || 1;
-const nomesFixo = n => n === 1 ? ['deste mês', 'Salvar só este mês', 'Salvar todos os meses', 'este mês'] : n === 12 ? ['deste ano', 'Salvar só este ano', 'Salvar todos os anos', 'este ano']
+export const repeteFixo = f => ['mensal', 'anual', 'meses'].includes(f.repete);
+export const mesesForm = f => f.repete === 'anual' ? 12 : f.repete === 'meses' && cadaForm(f) || 1;
+export const nomesFixo = n => n === 1 ? ['deste mês', 'Salvar só este mês', 'Salvar todos os meses', 'este mês'] : n === 12 ? ['deste ano', 'Salvar só este ano', 'Salvar todos os anos', 'este ano']
   : ['desta vez', 'Salvar só esta vez', 'Salvar todas as vezes', 'esta vez'];
 // O Outro, com o lápis, no fim das opções; marcado, o número e, quando há mais de uma, a unidade em botões, logo abaixo. O data-diz é o escolhido em
 // palavras: o título fechado nunca diz só «Outro»
-const btOutro = (on, attrs, diz) => `<button type="button" class="${on ? 'on' : ''}" ${on && diz != null ? `data-diz="${esc(diz || 'Nenhum')}" ` : ''}${attrs}>${ic('edit', 'ic-s')}Outro</button>`;
-function numOutro(valor, attrs, { antes = 'A cada', depois = '', unidades = '', erro = '', ajuda = '' } = {}) {
+export const btOutro = (on, attrs, diz) => `<button type="button" class="${on ? 'on' : ''}" ${on && diz != null ? `data-diz="${esc(diz || 'Nenhum')}" ` : ''}${attrs}>${ic('edit', 'ic-s')}Outro</button>`;
+export function numOutro(valor, attrs, { antes = 'A cada', depois = '', unidades = '', erro = '', ajuda = '' } = {}) {
   const campo = `<div class="pref${erro ? ' erro' : ''}">${antes ? `<span>${antes}</span>` : ''}<input inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(String(valor || ''))}" ${attrs}>${depois ? `<span>${depois}</span>` : ''}</div>`;
   return `<div class="outro-n">${unidades ? `<div class="duo">${campo}<div><div class="seg mini" role="radiogroup" aria-label="Unidade">${unidades}</div></div></div>` : campo}${erro ? `<div class="msg-erro">${erro}</div>` : ''}${ajuda ? `<div class="ajuda">${ajuda}</div>` : ''}</div>`;
 }
 // numa janela: f.cada é o que foi digitado e f.cadaUn a unidade (form: o data- do campo; acao: a dos botões). cadaForm dá o
 // número como fica guardado (em minutos, dias ou meses; 0: fora da faixa) e naUnidade faz o caminho de volta (24 meses: 2 anos)
 const UN_VALE = { horas: 60, anos: 12 };
-const cadaForm = f => numeroOutro(/^\d+$/.test(f.cada) ? +f.cada : 0, f.cadaUn) * (UN_VALE[f.cadaUn] || 1);
-const faixaOutro = un => `De 1 a ${OUTRO_ATE[un]} ${un}.`;
-function naUnidade(n, uns) {
+export const cadaForm = f => numeroOutro(/^\d+$/.test(f.cada) ? +f.cada : 0, f.cadaUn) * (UN_VALE[f.cadaUn] || 1);
+export const faixaOutro = un => `De 1 a ${OUTRO_ATE[un]} ${un}.`;
+export function naUnidade(n, uns) {
   const [un, maior] = uns;
   return UN_VALE[maior] && n % UN_VALE[maior] === 0 ? { cada: String(n / UN_VALE[maior]), cadaUn: maior } : { cada: String(n), cadaUn: un };
 }
-function outroForm(f, form, acao, uns, { antes = 'A cada', erro = false, ajuda = '' } = {}) {
+export function outroForm(f, form, acao, uns, { antes = 'A cada', erro = false, ajuda = '' } = {}) {
   const un = u => `<button type="button" class="${f.cadaUn === u ? 'on' : ''}" role="radio" aria-checked="${f.cadaUn === u}" data-a="${acao}" data-k="cadaUn" data-v="${u}">${ic(uns[0] === 'minutos' ? 'clock' : 'calendar', 'ic-s')}${maiuscula(u)}</button>`;
   return numOutro(f.cada, `id="${form}-cada" data-${form}="cada" aria-label="${antes ? 'A cada quantos' : f.cadaUn === 'horas' ? 'Quantas' : 'Quantos'} ${f.cadaUn}"`,
     { antes, unidades: uns.map(un).join(''), erro: erro ? faixaOutro(f.cadaUn) : '', ajuda });
 }
-const digitarCada = (f, el) => { f.cada = el.value = el.value.replace(/\D/g, '').slice(0, 3); pintarFolhaDepois(); };
+export const digitarCada = (f, el) => { f.cada = el.value = el.value.replace(/\D/g, '').slice(0, 3); pintarFolhaDepois(); };
 // nas Configurações, que gravam na hora: tocar no Outro começa em 10 dias, e o número grava ao sair dele (data-outro-dias)
-function escolhaDias(k, acao, prontas, vale, rotulo, antes = '', cls = '', fim = '') {
+export function escolhaDias(k, acao, prontas, vale, rotulo, antes = '', cls = '', fim = '') {
   const outro = !prontas.some(([v]) => v === vale);
   return `<div class="seg mini${cls}" data-sc-grade role="radiogroup" aria-label="${rotulo}">${prontas.map(([v, t, icone]) =>
     `<button class="${v === vale ? 'on' : ''}" role="radio" aria-checked="${v === vale}" data-a="${acao}" data-v="${v}">${ic(icone || (v ? 'calendar' : 'x'), 'ic-s')}${t}</button>`).join('')}${
@@ -173,7 +199,7 @@ function escolhaDias(k, acao, prontas, vale, rotulo, antes = '', cls = '', fim =
 }
 // Se cair no fim de semana, no fixo novo (Todo mês, Todo ano, Outro) e no que já existe (vale no Salvar todos os meses). O exemplo é a próxima vez
 // que o dia cai num sábado, domingo ou feriado, a partir do mês da data.
-function campoFds(f, r) {
+export function campoFds(f, r) {
   const v = FDS.includes(f.fds) ? f.fds : '', passo = r ? mesesFixo(r) : mesesForm(f);
   const dia = r ? +r.dia || 1 : +String(f.data).slice(8, 10) || 1, ym0 = ymDe(f.data);
   const b = (k, icone, txt) => `<button class="${v === k ? 'on' : ''}" data-a="lf-set" data-k="fds" data-v="${k}">${ic(icone, 'ic-s')}${txt}</button>`;
@@ -192,15 +218,15 @@ function campoFds(f, r) {
 /* O Abate no imposto, na despesa de Saúde ou de Educação. O lançamento (ou o fixo, para todos os meses dele) guarda ir {quem, doc: o CPF ou CNPJ de
    quem recebeu, volta: o que o plano devolveu}; num mês do fixo, ir null é não abater. As mesmas contas do imposto.py, que faz o cartão do
    Relatório. O número nunca vai para a IA */
-function tipoIR(categoria, novas = []) {
+export function tipoIR(categoria, novas = []) {
   const c = catDe(categoria) || novas.find(x => x.id === categoria);
   if (!c || c.tipo === 'receita') return '';
   if (c.id === 'c-saude' || c.id === 'c-educacao') return c.id.slice(2);
   const n = semAcento(c.nome);
   return /saude|\bmedic[oa]s?\b|dentista|psicolog|hospital/.test(n) ? 'saude' : /educa|escola|colegio|faculdade|creche/.test(n) ? 'educacao' : '';
 }
-const irDe = l => ('ir' in l ? l.ir : (l.recorrencia && recPorId().get(l.recorrencia)?.ir)) || null;
-function lerDoc(texto) {
+export const irDe = l => ('ir' in l ? l.ir : (l.recorrencia && recPorId().get(l.recorrencia)?.ir)) || null;
+export function lerDoc(texto) {
   const s = String(texto || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
   const dv = (t, pesos) => { const r = [...t].reduce((a, c, i) => a + (c.charCodeAt(0) - 48) * pesos[i], 0) % 11; return String(r < 2 ? 0 : 11 - r); };
   if (new Set(s).size < 2) return '';
@@ -208,10 +234,10 @@ function lerDoc(texto) {
   if (/^[0-9A-Z]{12}\d{2}$/.test(s)) { const p = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2], a = dv(s.slice(0, 12), p.slice(1)); return s.slice(12) === a + dv(s.slice(0, 12) + a, p) ? s : ''; }
   return '';
 }
-const docEscrito = s => s.length === 11 ? s.replace(/^(.{3})(.{3})(.{3})(..)$/, '$1.$2.$3-$4') : s.length === 14 ? s.replace(/^(..)(.{3})(.{3})(.{4})(..)$/, '$1.$2.$3/$4-$5') : s;
+export const docEscrito = s => s.length === 11 ? s.replace(/^(.{3})(.{3})(.{3})(..)$/, '$1.$2.$3-$4') : s.length === 14 ? s.replace(/^(..)(.{3})(.{3})(.{4})(..)$/, '$1.$2.$3/$4-$5') : s;
 const pessoasIR = () => [...new Map([...pessoasContas(), ...[...S.d.lancamentos, ...S.d.recorrencias].map(x => x.ir && x.ir.quem)].filter(Boolean).map(p => [semAcento(p), p])).values()];
 // ao ligar: de quem é e o CPF ou CNPJ do último gasto com o mesmo nome
-function ligarIR(f) {
+export function ligarIR(f) {
   f.irOn = !f.irOn;
   if (!f.irOn || f.irQuem || f.irDoc) return;
   const k = chaveDescricao(f.descricao), u = k && [...S.d.lancamentos, ...S.d.recorrencias].filter(x => x.tipo !== 'receita' && chaveDescricao(x.descricao) === k && irDe(x)).pop();
@@ -219,15 +245,15 @@ function ligarIR(f) {
 }
 // as chaves da despesa, no campo Opções: o Dividir este gasto e o Abate no imposto 1.212.0: o Teste grátis na despesa nova (vira fixo) e no fixo que
 // ainda não cobrou
-const podeGratis = f => f.tipo === 'despesa' && !f.aporte && !f.ajuste && !f.vinculo && (f.id ? !!f.recorrencia && (f.gratisOn || acabaGratis(recPorId().get(f.recorrencia) || { inicio: '2000-01', dia: 1 }) >= iso(hoje())) : !f.duplicando);
+export const podeGratis = f => f.tipo === 'despesa' && !f.aporte && !f.ajuste && !f.vinculo && (f.id ? !!f.recorrencia && (f.gratisOn || acabaGratis(recPorId().get(f.recorrencia) || { inicio: '2000-01', dia: 1 }) >= iso(hoje())) : !f.duplicando);
 function linhasGratis(f) {
   if (!podeGratis(f)) return '';
   const h = linhaChave('lf-gratis', !!f.gratisOn, 'Teste grátis', S.d.ajustes.conta_aviso ? 'O Agora e o celular avisam 3 dias antes de a cobrança começar.' : 'O Agora avisa 3 dias antes de a cobrança começar.', 'lf-gratis');
   if (!f.gratisOn) return h;
   return h + `<div class="campo ir-l">${rotuloCampo('external-link', 'Página para cancelar', 'lf-gratis-link')}<input id="lf-gratis-link" class="inp${f.erros.gratisLink ? ' erro' : ''}" data-lf="gratisLink" type="url" inputmode="url" value="${esc(f.gratisLink || '')}" placeholder="https://…" maxlength="400" autocomplete="off" autocapitalize="off" spellcheck="false">${f.erros.gratisLink ? `<div class="msg-erro">${f.erros.gratisLink}</div>` : ''}</div>`;
 }
-const linkGratis = v => { const s = String(v || '').trim(), u = !s.includes('://') && s.split('/')[0].includes('.') ? 'https://' + s : s; return URL_OFERTAS.test(u) && u.length <= 400 ? u : ''; };
-const opcoesLanc = f => { const h = linhasGratis(f) + linhasRacha(f) + linhasReemb(f) + linhasIR(f); return h ? campoOpcoes(h) : ''; };
+export const linkGratis = v => { const s = String(v || '').trim(), u = !s.includes('://') && s.split('/')[0].includes('.') ? 'https://' + s : s; return URL_OFERTAS.test(u) && u.length <= 400 ? u : ''; };
+export const opcoesLanc = f => { const h = linhasGratis(f) + linhasRacha(f) + linhasReemb(f) + linhasIR(f); return h ? campoOpcoes(h) : ''; };
 // uma pessoa: os nomes que a casa já usa e o Outra pessoa, que abre o campo. sem: quem não entra (não se divide consigo)
 function escolhaPessoa(f, titulo, k, outraK, acao, ps, atual, erro) {
   const outra = !ps.length || f[outraK] || !!atual && !ps.some(p => semAcento(p) === semAcento(atual)), campo = acao;
@@ -235,10 +261,10 @@ function escolhaPessoa(f, titulo, k, outraK, acao, ps, atual, erro) {
   return `<div class="campo ir-l">${rotuloCampo('user', titulo, ps.length ? '' : campo)}${ps.length ? `<div class="seg mini">${bt}<button type="button" class="${outra ? 'on' : ''}" data-a="${acao}" data-v="" aria-pressed="${outra}">${ic('edit', 'ic-s')}Outra pessoa</button></div>` : ''}
     ${outra ? `<input id="${campo}" class="inp${erro ? ' erro' : ''}" data-lf="${k}" value="${esc(atual || '')}" placeholder="Nome" aria-label="${titulo}" autocomplete="off">` : ''}${erro ? `<div class="msg-erro">${erro}</div>` : ''}</div>`;
 }
-const pessoasRacha = () => [...new Map([...pessoasContas(), ...[...S.d.lancamentos, ...S.d.recorrencias].flatMap(x => x.racha ? [x.racha.pagou, x.racha.com] : [])].filter(Boolean).map(p => [semAcento(p), p])).values()];
+export const pessoasRacha = () => [...new Map([...pessoasContas(), ...[...S.d.lancamentos, ...S.d.recorrencias].flatMap(x => x.racha ? [x.racha.pagou, x.racha.com] : [])].filter(Boolean).map(p => [semAcento(p), p])).values()];
 const podeRacha = f => dividirOn() && f.tipo !== 'receita' && !f.aporte && !f.ajuste && !f.vinculo;
 const pagouForm = f => (f.rxPagouOutra || f.rxPagou ? f.rxPagou : contaDe(f.conta)?.pessoa) || '';
-function ligarRacha(f) {
+export function ligarRacha(f) {
   f.rxOn = !f.rxOn;
   if (!f.rxOn || f.rxCom) return;
   f.rxQuanto = f.rxQuanto || 'metade';
@@ -259,29 +285,29 @@ function linhasRacha(f) {
       ${f.rxQuanto === 'valor' ? `<div class="pref${f.erros.rxValor ? ' erro' : ''}"><span>R$</span><input id="lf-racha-valor" data-lf="rxValor" inputmode="numeric" value="${f.rxValor ? NF2.format(f.rxValor) : ''}" placeholder="0,00" aria-label="Quanto é da outra pessoa"></div>${f.erros.rxValor ? `<div class="msg-erro">${f.erros.rxValor}</div>` : ''}` : parte ? `<div class="ajuda">${parte}</div>` : ''}</div>`;
   return h + (f.recorrencia || repeteFixo(f) ? '<div class="ajuda">Num fixo, vale deste mês em diante.</div>' : '');
 }
-function errosRacha(f) {
+export function errosRacha(f) {
   if (!podeRacha(f) || !f.rxOn || f.rxOk) return;
   const pagou = semAcento(pagouForm(f).trim()), com = semAcento((f.rxCom || '').trim());
   if (!pagou) f.erros.rxPagou = 'Diga quem pagou.';
   if (!com) f.erros.rxCom = 'Diga com quem dividir.'; else if (com === pagou) f.erros.rxCom = 'Escolha outra pessoa: essa é quem pagou.';
   if (f.rxQuanto === 'valor' && !(f.rxValor > 0 && f.rxValor <= f.valor)) f.erros.rxValor = f.rxValor > 0 ? 'É mais do que o valor do gasto.' : 'Diga o valor.';
 }
-function rachaDoForm(f) {
+export function rachaDoForm(f) {
   if (!podeRacha(f) || !f.rxOn) return null;
   const pagou = pagouForm(f).trim(), daConta = contaDe(f.conta)?.pessoa || '';
   return Object.assign({ com: f.rxCom.trim(), quanto: f.rxQuanto }, f.rxQuanto === 'valor' ? { valor: round2(f.rxValor) } : {},
     semAcento(pagou) !== semAcento(daConta) ? { pagou } : {}, f.rxOk ? { ok: f.rxOk } : {});
 }
 // depois de salvar, como o guardarIR; o que já teve o Acertado nas outras parcelas fica
-function guardarRacha(d, x, rx, r) {
+export function guardarRacha(d, x, rx, r) {
   if (!x) return;
   const igual = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null), ym = x.competencia || ymDe(x.data);
   if (igual(rx, r && r.racha && ym >= (r.racha.desde || '') ? semDesde(r.racha) : null)) delete x.racha; else x.racha = rx;
   if (x.grupo) for (const y of d.lancamentos) if (y.grupo === x.grupo && y !== x && !(y.racha && y.racha.ok)) { if (rx) { y.racha = Object.assign({}, rx); delete y.racha.ok; } else delete y.racha; }
 }
 /* A chave Vou pedir de volta. Num fixo, vale do mês em diante, como o racha; nas parcelas, é da compra inteira */
-const QUEM_REEMB = [['plano', 'Plano de saúde', 'stethoscope'], ['empresa', 'Empresa', 'briefcase'], ['pessoa', 'Uma pessoa', 'user'], ['outro', 'Outro', 'edit']];
-const REEMB_NOVO = { rbOn: true, rbA: '', rbQuanto: 'tudo', rbPrazo: REEMB_PRAZO };
+export const QUEM_REEMB = [['plano', 'Plano de saúde', 'stethoscope'], ['empresa', 'Empresa', 'briefcase'], ['pessoa', 'Uma pessoa', 'user'], ['outro', 'Outro', 'edit']];
+export const REEMB_NOVO = { rbOn: true, rbA: '', rbQuanto: 'tudo', rbPrazo: REEMB_PRAZO };
 const podeReemb = f => reembOn() && f.tipo !== 'receita' && !f.aporte && !f.ajuste && !f.vinculo;
 const quemForm = f => f.rbA || (tipoIR(f.categoria, f.catsNovas) === 'saude' ? 'plano' : 'empresa');
 const prazoForm = f => f.rbPrazo === 'outro' ? +f.rbPrazoN || 0 : +f.rbPrazo;
@@ -309,22 +335,22 @@ function linhasReemb(f) {
       ${prazoForm(f) ? '<div class="ajuda">Contados do dia do pedido.</div>' : ''}</div>`;
   return h + (f.recorrencia || repeteFixo(f) ? '<div class="ajuda">Num fixo, vale deste mês em diante.</div>' : f.grupo || f.repete === 'parcelado' ? '<div class="ajuda">Vale para a compra inteira.</div>' : '');
 }
-function errosReemb(f) {
+export function errosReemb(f) {
   if (!podeReemb(f) || !f.rbOn || f.rbFim) return;
   const quem = quemForm(f);
   if ((quem === 'pessoa' || quem === 'outro') && !(f.rbNome || '').trim()) f.erros.rbNome = 'Diga quem devolve.';
   if (f.rbQuanto === 'valor' && !(f.rbEspera > 0)) f.erros.rbEspera = 'Diga o valor.';
   if (quem !== 'plano' && f.rbPrazo === 'outro' && !(prazoForm(f) >= 1 && prazoForm(f) <= OUTRO_ATE.dias)) f.erros.rbPrazo = faixaOutro('dias');
 }
-const reembDoForm = f => !podeReemb(f) || !f.rbOn ? null
+export const reembDoForm = f => !podeReemb(f) || !f.rbOn ? null
   : limparReembolso(Object.assign({ a: quemForm(f), nome: f.rbNome, espera: f.rbQuanto === 'valor' ? +f.rbEspera : 0, prazo: prazoForm(f), pedido: f.rbPedido }, f.rbFim));
 // depois de salvar, como o guardarRacha; numa compra em parcelas, o mesmo em todas
-function guardarReemb(d, x, rb, r) {
+export function guardarReemb(d, x, rb, r) {
   if (!x) return;
   const igual = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null), ym = x.competencia || ymDe(x.data), doFixo = r && r.reembolso && ym >= (r.reembolso.desde || '') ? semDesde(r.reembolso) : null;
   for (const y of x.grupo ? d.lancamentos.filter(y => y.grupo === x.grupo) : [x]) if (igual(rb, doFixo)) delete y.reembolso; else y.reembolso = rb && Object.assign({}, rb);
 }
-function acaoFormReemb(a, v) {
+export function acaoFormReemb(a, v) {
   const f = LF;
   for (const k of ['rbNome', 'rbEspera', 'rbPrazo']) delete f.erros[k];
   if (a === 'lf-reemb') Object.assign(f, f.rbOn ? { rbOn: false } : Object.assign({}, REEMB_NOVO, f.rbQuanto ? { rbA: f.rbA, rbQuanto: f.rbQuanto, rbPrazo: f.rbPrazo } : {}));
@@ -351,11 +377,11 @@ function linhasIR(f) {
   return h;
 }
 // o ir que se guarda; null: não abate
-const irDoForm = f => f.tipo !== 'receita' && !f.aporte && !f.ajuste && f.irOn && tipoIR(f.categoria, f.catsNovas)
+export const irDoForm = f => f.tipo !== 'receita' && !f.aporte && !f.ajuste && f.irOn && tipoIR(f.categoria, f.catsNovas)
   ? Object.assign({ quem: (f.irQuem || '').trim(), doc: lerDoc(f.irDoc) }, f.irVolta > 0 && tipoIR(f.categoria, f.catsNovas) === 'saude' ? { volta: round2(f.irVolta) } : {}) : null;
 // depois de salvar: x, o lançamento; ir, o do formulário. Num fixo, o que é igual ao dele não se repete no mês. Na compra parcelada,
 // vale em todas as parcelas (o que o plano devolveu, só nesta)
-function guardarIR(d, x, ir, r) {
+export function guardarIR(d, x, ir, r) {
   const sem = o => { const { volta, ...resto } = o || {}; return o ? resto : null; }, igual = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
   if (!x) return;
   if (r ? igual(ir, r.ir) : !ir) delete x.ir; else x.ir = ir;

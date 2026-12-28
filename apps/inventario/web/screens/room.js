@@ -1,8 +1,21 @@
 /* Um cômodo, a zona e a lista dos cômodos. */
+import { itemRow } from "../components/item-row.js";
+import { buscaNada, campoBusca, procurar } from "../components/search-box.js";
+import { linhaConta, selBarra, selDaTela } from "../components/selection.js";
+import { CAT, CATS } from "../core/constants.js";
+import { base, hashOf } from "../core/router.js";
+import { D, roomFilter, tokens, vl, zonesOf, zonesOn } from "../core/state.js";
+import { LS, corCat, esc, ic, int, moneyR, norm, pct, pctFmt, plural, pontoRoom, src } from "../helpers/format.js";
+import { confQuando } from "./check-room.js";
+import { agruparHtml, dobrarGrupos, grupoHtml } from "./goods.js";
+import { SO_NOME, catalogarBtn, emptyMark, novoBtn } from "./home.js";
+import { alca } from "./room-forms.js";
+import { matches } from "./search.js";
+
 // -- cômodo
 // 1.226.0, IN-R05: a zona de um endereço (o nome como está ou sem os acentos); "" se o cômodo não tem mais
-const zonaDe = (id, nome) => { const zs = nome ? zonesOf(id) : []; return zs.find((z) => z === nome) || zs.find((z) => norm(z).trim() === norm(nome).trim()) || ""; };
-const zonaAqui = () => (base.name === "room" ? zonaDe(base.id, base.q && base.q.zona) : "");
+export const zonaDe = (id, nome) => { const zs = nome ? zonesOf(id) : []; return zs.find((z) => z === nome) || zs.find((z) => norm(z).trim() === norm(nome).trim()) || ""; };
+export const zonaAqui = () => (base.name === "room" ? zonaDe(base.id, base.q && base.q.zona) : "");
 // a tela de uma zona (o QR Code da etiqueta): o nome dela, o cômodo e só os itens dela
 function viewZona(r, zona) {
   const list = (D.byRoom.get(r.id) || []).filter((i) => i.zone === zona), total = list.reduce((t, i) => t + vl(i), 0);
@@ -19,7 +32,7 @@ function viewZona(r, zona) {
     </section>
     <div id="zones">${zonesHtml(r.id)}</div>`;
 }
-function viewRoom(id, zona = "") {
+export function viewRoom(id, zona = "") {
   const r = D.roomById.get(id);
   if (!r) return `<div class="empty">${emptyMark()}<h2>Cômodo não encontrado</h2><p>Ele pode ter sido apagado ou renomeado.</p><div class="acts"><a class="btn" href="#/comodos">${ic("rooms")}Ver os cômodos</a></div></div>`;
   if (zona) return viewZona(r, zona);
@@ -54,7 +67,7 @@ function viewRoom(id, zona = "") {
     </div>
     <div id="zones">${zonesHtml(id)}</div>`;
 }
-function zonesHtml(id) {
+export function zonesHtml(id) {
   const zona = zonaAqui(), todos = D.byRoom.get(id) || [], all = zona ? todos.filter((i) => i.zone === zona) : todos;
   if (!all.length) {
     return `<div class="empty">${emptyMark()}<h2>Nenhum item aqui ainda</h2><p>${SO_NOME}</p>
@@ -97,7 +110,7 @@ function roomThumb(r) {
   const p = ps.length ? ps[Math.min(Math.max(r.cover || 0, 0), ps.length - 1)] : null;
   return p ? `<img class="thumb" src="${esc(src(p.file))}" alt="" loading="lazy" decoding="async" width="56" height="56">` : `<span class="thumb">${ic("rooms")}</span>`;
 }
-function viewRooms() {
+export function viewRooms() {
   if (!D.rooms.length) {
     return `<div class="empty">${emptyMark()}<h2>Nenhum cômodo ainda</h2><p>Sala, cozinha, quarto: onde ficam os itens.</p>
         <div class="acts"><button type="button" class="btn nova" data-act="room-new">${ic("plus")}Novo cômodo</button></div></div>`;
@@ -119,4 +132,4 @@ function viewRooms() {
 
 // -- dados e ajustes
 const SW_TAG = "M8 0h20a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8L0 13V7z";
-const SWATCH = `<svg viewBox="-5 -5 40 30" aria-hidden="true"><path class="sw-ring" d="${SW_TAG}"/><path class="sw-gap" d="${SW_TAG}"/><path class="sw-fill" d="${SW_TAG}M9.7 10a2.7 2.7 0 1 0-5.4 0a2.7 2.7 0 1 0 5.4 0z"/><path class="sw-check" d="m14.6 10.3 3.2 3.2 6.5-6.9"/></svg>`;
+export const SWATCH = `<svg viewBox="-5 -5 40 30" aria-hidden="true"><path class="sw-ring" d="${SW_TAG}"/><path class="sw-gap" d="${SW_TAG}"/><path class="sw-fill" d="${SW_TAG}M9.7 10a2.7 2.7 0 1 0-5.4 0a2.7 2.7 0 1 0 5.4 0z"/><path class="sw-check" d="m14.6 10.3 3.2 3.2 6.5-6.9"/></svg>`;

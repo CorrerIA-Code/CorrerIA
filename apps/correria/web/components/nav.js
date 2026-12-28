@@ -1,5 +1,16 @@
 /* A barra lateral e a de baixo. */
-function pintarLado() {
+import { nAtras, nAtrasB } from "../core/navigation.js";
+import { S, carregandoLista, lateral } from "../core/state.js";
+import { comProcurar } from "../screens/add-menu.js";
+import { carregarLista, quando } from "../screens/conversations.js";
+import { iaOn, rondasOn } from "../screens/rounds-ask.js";
+import { semAcento } from "../screens/rounds.js";
+import { CURTO, dicaLado, dobraLado } from "../shared/side-menu.js";
+import { esc, ic } from "./icons.js";
+import { FALTOU, novasB, porque, tentar } from "./news-badge.js";
+import { NADA_ACHADO, buscaTxt, campoBusca, limparBusca } from "./search.js";
+
+export function pintarLado() {
   let el = document.getElementById('lado');
   document.body.classList.toggle('lado-curto', CURTO && lateral());
   if (!lateral()) { if (el) el.remove(); return; }
@@ -27,7 +38,7 @@ function pintarLado() {
   if (fid) { const i = document.getElementById(fid); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch { /* sem cursor */ } } }
 }
 /* A lista da barra lateral, com a busca (as achadas pelo servidor) e a pergunta do Apagar todas */
-function ladoLista(naConversa) {
+export function ladoLista(naConversa) {
   const q = semAcento(buscaTxt('conv')), achadas = q && S.convAchadas && S.convAchadas.q === q ? S.convAchadas.lista : null;
   if (q && !achadas) return '<p class="side-vazio">Procurando…</p>';
   if (q && !achadas.length) return `<p class="side-vazio">${NADA_ACHADO}</p>${limparBusca('conv')}`;

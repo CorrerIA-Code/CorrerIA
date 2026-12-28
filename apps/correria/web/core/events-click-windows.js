@@ -1,6 +1,38 @@
 /* Os toques das rondas, das janelas, dos dados, do celular, do Programar, da Alexa e das encomendas. */
+import { enviarConversa } from "../api/chat.js";
+import { acao, api, carregar } from "../api/server.js";
+import { APP_NOME } from "../components/ai-usage.js";
+import { rdAppsFechados } from "../components/fields.js";
+import { $, guardar } from "../components/icons.js";
+import { veio } from "../components/news-badge.js";
+import { backupFora } from "../components/quota.js";
+import { aplicarBuscas, buscaTxt } from "../components/search.js";
+import { VOZ, VOZ_ALTA, chaveDaVoz, vozAlta } from "../components/voice.js";
+import { descartarEditor, fecharJanela, sigEd } from "../components/window.js";
+import { adNovo } from "../screens/add-menu.js";
+import { alexaOnde, alexaPost, criarAlarme, gravarAlexa, pararAlexa, sigAl } from "../screens/alexa.js";
+import { buscarSensores } from "../screens/board-editor.js";
+import { pintarConversas } from "../screens/conversations.js";
+import { carregarAlexa, comAlexa } from "../screens/external-mcps.js";
+import { abrirGuardar, abrirProcurar, encMudar, procurarNaCasa } from "../screens/find-things.js";
+import { armarRecolher } from "../screens/full-screen.js";
+import { carregarEncomendas, comEncomendas } from "../screens/gov-emails.js";
+import { carregarProg, comProg, progOlhar, progPost } from "../screens/program.js";
+import { abrirEditor, erroEtapa, semAcento } from "../screens/rounds.js";
+import { carregarDados } from "../screens/settings-data.js";
+import { abrirCelular, carregarCelular, celMudar, comCelular } from "../screens/settings-house.js";
+import { carregarEditor, carregarRondas } from "../screens/settings-messages.js";
+import { recusar } from "../shared/refuse-field.js";
+import { toast } from "../shared/toast.js";
+import { cliqueTelas } from "./events-click-screens.js";
+import { escolherArquivo } from "./events.js";
+import { abrirTela, carregarConversa, voltar } from "./navigation.js";
+import { fixa } from "./panel-messages.js";
+import { render } from "./render.js";
+import { S } from "./state.js";
+
 // a continuação do toque num botão com data-a (events-click.js): a, a ação; el, o que se tocou
-async function cliqueJanelas(a, el, ev) {
+export async function cliqueJanelas(a, el, ev) {
   if (a === 'conversa-fixar') {
     guardar('correria-conversa-fixa', fixa() ? '' : '1');
     armarRecolher();

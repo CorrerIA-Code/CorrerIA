@@ -1,6 +1,27 @@
 /* As contas do preço de um item: escolher a oferta, comparar a unidade e o ritmo. */
+import { toast } from "../api/server.js";
+import { fmtDiaSP } from "../components/ai-usage.js";
+import { PRAZO_MAX } from "../components/custom-field.js";
+import { IC_PICK } from "../components/icons.js";
+import { PARECIDOS, PROCURADOS } from "../components/nav.js";
+import { TZ, arr, brl, esc } from "../core/boot.js";
+import { chipNovo, tudo } from "../core/navigation.js";
+import { acompanha, salvar } from "../core/save.js";
+import { D, G, MODO, SETORES, estado, exemplo, petsTotal } from "../core/state.js";
+import { SIM_SALVOS } from "../screens/benefits.js";
+import { itemDaLista } from "../screens/chat.js";
+import { opcoesTamanho } from "../screens/compare.js";
+import { pintaHist, vaiProHistorico } from "../screens/history.js";
+import { DET_ABERTO } from "../screens/list-item.js";
+import { juntaE } from "../screens/lists.js";
+import { regional } from "../screens/offers.js";
+import { repDias } from "../screens/restock.js";
+import { mktDe } from "../screens/stores.js";
+import { dataAno, dataBR, diaLongo, diasAte, hojeSP, norm, soma, utc } from "./format.js";
+import { catAtiva } from "./offers.js";
+
 // ===== Minha lista =====
-function ritmo(compras){
+export function ritmo(compras){
   var c = arr(compras).toSorted();
   if (!c.length) return {txt:'', dias:null};  // a explicação aparece uma vez só, acima da lista
   if (c.length < 2) return {txt:'Última compra em ' + dataBR(c[0]) + '.', dias:null};
@@ -23,12 +44,12 @@ function setorAuto(cru){
   arr(cru && cru.tamanhos).forEach(function(t){ soma(t.rede, 0); });
   return Object.keys(SETORES).filter(function(c){ return conta[c]; }).sort(function(a, b){ return (conta[b] - conta[a]) || (base[b] - base[a]); })[0] || '';
 }
-function setorDe(produto){ return setorEscolhido(produto) || setorAuto(itemCru(produto)); }
-function catDe(id){ return (G[id] || {}).cat || ''; }
-function noSetor(s){ return function(id){ var c = catDe(id); return !s || c === s || c === 'online'; }; }
+export function setorDe(produto){ return setorEscolhido(produto) || setorAuto(itemCru(produto)); }
+export function catDe(id){ return (G[id] || {}).cat || ''; }
+export function noSetor(s){ return function(id){ var c = catDe(id); return !s || c === s || c === 'online'; }; }
 // O item que entrou na lista (novo ou de volta do Histórico) só mostra o preço visto depois disso: um preço de antes daria a falsa ideia de que é o
 // de agora. A marca é a hora do servidor dos dados de agora (sem depender do relógio do celular): só vale o preço visto por uma busca depois dela
-function marcaDesde(){ return String((D && !exemplo && (D.atualizado_em || D.gerado_em)) || new Date().toISOString()); }
+export function marcaDesde(){ return String((D && !exemplo && (D.atualizado_em || D.gerado_em)) || new Date().toISOString()); }
 function desdeDe(produto){
   var k = norm(produto), it = estado.lista.filter(function(i){ return norm(i.produto) === k; })[0];
   return it && it.desde ? Date.parse(it.desde) || 0 : 0;
@@ -40,7 +61,7 @@ function itemCru(produto){
   Object.keys(cru.precos || {}).forEach(function(id){ if (vistos[id] && Date.parse(vistos[id].em) > d) precos[id] = cru.precos[id]; });
   return Object.keys(precos).length ? Object.assign({}, cru, {precos:precos}) : null;
 }
-function itemDe(produto){
+export function itemDe(produto){
   var cru = itemCru(produto), s = setorDe(produto);
   if (!cru || !s) return cru;
   var ok = noSetor(s), dele = function(id){ return catDe(id) === s; };
@@ -75,11 +96,11 @@ function itemDe(produto){
 // 1.36.12: o link que a IA dá para um marketplace (Americanas, Amazon, Magalu…) muitas vezes não abre o produto (um
 // anúncio inventado ou fora do ar: "nenhum resultado encontrado"). Nele, só o de um anúncio do Mercado Livre (MLB…) ou
 // da Shopee vale; o resto vira Procurar, na busca do próprio marketplace
-function linkDoMkt(id, u){
+export function linkDoMkt(id, u){
   var m = mktDe((G[id] || {}).nome || '');  // o id do marketplace pelo nome da loja ('' numa loja que não é marketplace)
   return !m || (m === 'mercadolivre' && /MLB-?\d{6,}/i.test(u)) || (m === 'shopee' && /-i\.\d+\.\d+/.test(u)) || (m === 'aliexpress' && /\/item\/\d{6,}\.html/.test(u)) || (m === 'amazon' && /\/dp\/[A-Z0-9]{10}/i.test(u));
 }
-function linkCompra(id, produto, link){
+export function linkCompra(id, produto, link){
   if (/^https?:\/\//.test(link || '')) return {url:link, achado:true};
   var nome = (G[id] || {}).nome || '', n = norm(nome), q = String(produto || '').split(' · ')[0].trim();
   var base = n.indexOf('mercado livre') >= 0 ? 'https://lista.mercadolivre.com.br/' + norm(q).replace(/ /g, '-')
@@ -94,23 +115,23 @@ function linkCompra(id, produto, link){
     : 'https://www.google.com/search?q=' + encodeURIComponent(nome.replace(/^(iFood|Rappi) · /, '') + ' ' + q);
   return {url:base, achado:false};
 }
-function abreLink(l, cls, dentro, mais){
+export function abreLink(l, cls, dentro, mais){
   return '<a class="' + cls + '" href="' + esc(l.url) + '" target="_blank" rel="noopener"' + (mais || '') + '>' + dentro + '</a>';
 }
-var ICO_ABRIR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
-var IC_REMEDIO = '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC_PICK.farmacias + '</svg>', IC_LEVAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v5h5M8 13h7M8 17h5"/></svg>';
-function setaLink(l){ return '<span class="i-abrir">' + (l.achado ? 'Abrir' : 'Procurar') + ' <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>'; }
+export var ICO_ABRIR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+export var IC_REMEDIO = '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC_PICK.farmacias + '</svg>', IC_LEVAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v5h5M8 13h7M8 17h5"/></svg>';
+export function setaLink(l){ return '<span class="i-abrir">' + (l.achado ? 'Abrir' : 'Procurar') + ' <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>'; }
 // O preço que não veio na última busca diz o dia em que foi visto. A última é a de todos (gerado_em) ou a só do item (o preço mais novo dele); a que
 // passa da meia-noite é uma só: 1 hora de folga. O servidor faz a mesma conta para o CorrerIA (vistos_antes)
-function vistoEm(produto, id){
+export function vistoEm(produto, id){
   var vs = (itemDe(produto) || {}).vistos || {}, t = vs[id] ? +new Date(vs[id].em) : 0;
   if (!t) return '';
   var ult = Math.max.apply(null, Object.keys(vs).map(function(r){ return +new Date(vs[r].em) || 0; }).concat(+new Date(D.gerado_em) || 0));
   var dia = ult - t > 36e5 ? fmtDiaSP.format(new Date(t)) : '';
   return dia && dia < fmtDiaSP.format(new Date(ult)) ? 'visto em ' + dataBR(dia) : '';
 }
-function vistoHtml(produto, id, antes){ var d = vistoEm(produto, id); return d ? (antes || '') + '<small class="i-visto">' + d + '</small>' : ''; }
-function precosDe(produto){
+export function vistoHtml(produto, id, antes){ var d = vistoEm(produto, id); return d ? (antes || '') + '<small class="i-visto">' + d + '</small>' : ''; }
+export function precosDe(produto){
   var item = itemDe(produto);
   if (!item || !item.precos) return [];
   // O preço à parte (sem tamanho, ou fora do comum: um kit) não entra; o parecido (a busca solta) vem depois dos achados pelo nome e nunca é o mais
@@ -139,7 +160,7 @@ function aParteDe(produto){
       var x = precoDe(t.rede, t); x.link = t.fonte || ''; x.obs = t.embalagem || ''; x.novo = t.site_novo; x.tam = item.base ? medidaTxt(Number(t.quantidade), item.base) : ''; return x; }))
     .filter(function(x){ return x.v > 0; });
 }
-function blocoAParte(x){
+export function blocoAParte(x){
   var a = aParteDe(x.it.produto);
   return a.map(function(y){
     return '<p class="i-sub i-aparte num">' + abreLink(linkCompra(y.id, y.obs || x.it.produto, y.link), 'i-txtlink', esc(G[y.id].nome)) + (y.tam ? ' · ' + esc(y.tam) : '') + ' · ' + brl.format(y.v)
@@ -160,7 +181,7 @@ function procuradoTxt(produto){
   return txt ? '<p class="i-sub i-procurado">' + esc(txt) + '</p>' : '';
 }
 // Os dois num grupo recolhido, como os Similares
-function blocoProcurado(produto, pe){
+export function blocoProcurado(produto, pe){
   var t = procuradoTxt(produto);
   if (!t && !pe) return '';
   var k = norm(produto) + '|proc';
@@ -171,16 +192,16 @@ function blocoProcurado(produto, pe){
 // O desconto fixo da loja (Mais › Lojas › Desconto: o cartão da loja, o cashback): sai do preço, não do frete, e vale em tudo (o mais barato, o
 // tamanho que compensa, o roteiro): sem um desconto pela rede, o do nome da loja (descChave), o da loja que ainda não tem a rede: o marketplace que
 // a busca não trouxe e a loja posta à mão
-var DESC_NOME = {};
-function descChave(nome){ return 'nome:' + norm(nome); }
-function descNome(id){ return G[id] ? G[id].nome : DESC_NOME[id] || ''; }
-function descDe(id){
+export var DESC_NOME = {};
+export function descChave(nome){ return 'nome:' + norm(nome); }
+export function descNome(id){ return G[id] ? G[id].nome : DESC_NOME[id] || ''; }
+export function descDe(id){
   var ds = estado.descontos || {}, d = ds[id], n = descNome(id);
   if (!(d && d.pct > 0) && n) d = ds[descChave(n)];
   return d && d.pct > 0 ? d : null;
 }
-function comDesc(id, v){ var d = descDe(id); return d && v ? Math.round(v * (1 - d.pct / 100) * 100) / 100 : v; }
-function pctTxt(n){ return String(n).replace('.', ','); }
+export function comDesc(id, v){ var d = descDe(id); return d && v ? Math.round(v * (1 - d.pct / 100) * 100) / 100 : v; }
+export function pctTxt(n){ return String(n).replace('.', ','); }
 function precoDe(id, v){
   var d = descDe(id), x;
   if (v && typeof v === 'object' && 'frete' in v){
@@ -194,12 +215,12 @@ function precoDe(id, v){
   return x;
 }
 // frete de um preço online: "(frete R$ 9,90)", "(frete grátis)" ou "(frete no carrinho)"
-function freteTxt(o, curto){
+export function freteTxt(o, curto){
   if (o.carrinho) return curto ? ' + frete' : ' (frete no carrinho)';
   return o.frete ? (curto ? ' com frete' : ' (frete ' + brl.format(o.frete) + ')') : (curto ? ' frete grátis' : ' (frete grátis)');
 }
 // compensa pedir online ou comprar na loja?
-function decisaoOnline(r, p, dc){
+export function decisaoOnline(r, p, dc){
   var avulso = !!dc;
   var loja = p.filter(function(y){ return !y.online; })[0], net = p.filter(function(y){ return y.online; })[0];
   if (!net) return '';
@@ -237,43 +258,43 @@ function decisaoOnline(r, p, dc){
 }
 // ===== Melhor tamanho: 1 L, 5 L ou 5 × 1 L? ===== 1.36.9: mes, para quem compra só para o mês. O do Outro fica como o número e a unidade («45dia»,
 // «3mes»)
-var ESTOQUE_ID = [{id:'mes', n:1, un:'mes'}, {id:'pouco', n:2, un:'mes'}, {id:'normal', n:6, un:'mes'}, {id:'bastante', n:12, un:'mes'}];
-function outroEstoque(v){ var m = /^([1-9]\d{0,2})(dia|semana|mes)$/.exec(String(v || '')); return m && Number(m[1]) <= PRAZO_MAX[m[2]] ? {n:Number(m[1]), un:m[2]} : null; }
-function estoqueDe(v){ return ESTOQUE_ID.filter(function(p){ return p.id === v; })[0] || outroEstoque(v) || ESTOQUE_ID[2]; }
-function estoqueDias(v){ var p = estoqueDe(v); return p.id === 'bastante' ? 365 : repDias({cada:p.n, unidade:p.un}); }
+export var ESTOQUE_ID = [{id:'mes', n:1, un:'mes'}, {id:'pouco', n:2, un:'mes'}, {id:'normal', n:6, un:'mes'}, {id:'bastante', n:12, un:'mes'}];
+export function outroEstoque(v){ var m = /^([1-9]\d{0,2})(dia|semana|mes)$/.exec(String(v || '')); return m && Number(m[1]) <= PRAZO_MAX[m[2]] ? {n:Number(m[1]), un:m[2]} : null; }
+export function estoqueDe(v){ return ESTOQUE_ID.filter(function(p){ return p.id === v; })[0] || outroEstoque(v) || ESTOQUE_ID[2]; }
+export function estoqueDias(v){ var p = estoqueDe(v); return p.id === 'bastante' ? 365 : repDias({cada:p.n, unidade:p.un}); }
 function fmtQ(q){ return String(Math.round(q * 1000) / 1000).replace('.', ','); }
-function medidaTxt(q, b){
+export function medidaTxt(q, b){
   if (b.unidade === 'L' && q < 1) return fmtQ(q * 1000) + ' ml';
   if (b.unidade === 'kg' && q < 1) return fmtQ(q * 1000) + ' g';
   if (b.unidade === 'un') return fmtQ(q) + ' ' + (b.rotulo ? b.rotulo + (q > 1 ? 's' : '') : (q > 1 ? 'unidades' : 'unidade'));
   return fmtQ(q) + ' ' + b.unidade;
 }
-function porUn(total, q, b){ return brl.format(total / q) + (b.unidade === 'un' ? ' por ' + (b.rotulo || 'unidade') : '/' + b.unidade); }
+export function porUn(total, q, b){ return brl.format(total / q) + (b.unidade === 'un' ? ' por ' + (b.rotulo || 'unidade') : '/' + b.unidade); }
 // A medida de comparar é sempre a de costume (quilo, litro, metro ou unidade), nunca o tamanho de sempre do item (400 g, 30 ml)
-function nomeUn(b){ return b.unidade === 'un' ? (b.rotulo || 'unidade') : b.unidade === 'L' ? 'litro' : b.unidade === 'kg' ? 'quilo' : 'metro'; }
-function tempoTxt(d){ return d <= 1 ? 'um dia' : 'uns ' + (d < 45 ? d + ' dias' : Math.round(d / 30) + ' meses'); }
+export function nomeUn(b){ return b.unidade === 'un' ? (b.rotulo || 'unidade') : b.unidade === 'L' ? 'litro' : b.unidade === 'kg' ? 'quilo' : 'metro'; }
+export function tempoTxt(d){ return d <= 1 ? 'um dia' : 'uns ' + (d < 45 ? d + ' dias' : Math.round(d / 30) + ' meses'); }
 // Quem consome o item, de Configurações › Casa: as pessoas (bebê conta meia) ou, num item de pet shop, os pets
-function quemConsome(it){
+export function quemConsome(it){
   var p = estado.perfil, pet = setorDe(it.produto) === 'petshops';
   var n = pet ? petsTotal() : (Number(p.adultos) || 0) + (Number(p.criancas) || 0) + (Number(p.bebes) || 0) * 0.5;
   n = Math.max(1, n);
   var k = Math.round(n);
   return {n:n, txt:pet ? (k > 1 ? k + ' pets' : '1 pet') : (k > 1 ? k + ' pessoas' : '1 pessoa')};
 }
-function igualQ(a, b){ return Math.abs(a - b) <= b * 0.01; }
+export function igualQ(a, b){ return Math.abs(a - b) <= b * 0.01; }
 // "Escolher esse": a pessoa fixa uma loja (e um tamanho) para o item, mesmo que não seja o mais barato
-var SVG_ESC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-function ehEscolha(it, id, q, obs){
+export var SVG_ESC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+export function ehEscolha(it, id, q, obs){
   var e = it.escolha, info = itemDe(it.produto), q0 = info && info.base ? Number(info.base.quantidade) : null;
   if (!e || e.rede !== id || e.sim) return false;
   var qq = q && q0 && !igualQ(q, q0) ? q : null;
   return (e.q || null) === null ? qq === null : !!(qq && igualQ(qq, e.q) && (!e.obs || !obs || norm(e.obs) === norm(obs)));
 }
-function botaoEscolher(it, id, q, obs, rotulo){
+export function botaoEscolher(it, id, q, obs, rotulo){
   var on = ehEscolha(it, id, q, obs), i = estado.lista.indexOf(it);
   return '<button type="button" class="esc-btn" data-esc-i="' + i + '" data-esc-rede="' + esc(id) + '" data-esc-q="' + (q || '') + '" data-esc-obs="' + esc(obs || '') + '" aria-pressed="' + on + '" aria-label="' + esc((on ? 'Escolhido: ' : 'Escolher: ') + rotulo) + '" title="' + (on ? 'Sua escolha' : 'Escolher esse') + '">' + SVG_ESC + '</button>';
 }
-function escolhaDe(it, p){  // a escolha guardada, com o preço da última busca (null se a loja não trouxe)
+export function escolhaDe(it, p){  // a escolha guardada, com o preço da última busca (null se a loja não trouxe)
   var e = it.escolha; if (!e || !G[e.rede] || !acompanha(e.rede)) return null;
   if (e.sim){  // um similar da mesma seção da loja ("sobrecoxa" no lugar da "coxinha da asa")
     var s = similaresDe(it).filter(function(z){ return ehSim(it, z); })[0];
@@ -289,15 +310,15 @@ function escolhaDe(it, p){  // a escolha guardada, com o preço da última busca
   return o ? {y:{id:o.id, v:o.total, preco:o.preco, frete:o.frete, carrinho:o.carrinho, online:o.online, obs:o.obs || o.emb, link:o.link, novo:o.novo}, emb:o.emb || medidaTxt(o.q, info.base), total:o.total, q:o.q} : null;
 }
 // Similares: produtos da mesma seção da loja (Açougue › Aves) mais em conta pelo preço do quilo ou litro, só para o item que pediu
-var SVG_SIM = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="10" height="10" rx="2"/><path d="M10.5 4h8a2 2 0 0 1 2 2v8"/><path d="M6.5 12h4"/></svg>';
+export var SVG_SIM = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="10" height="10" rx="2"/><path d="M10.5 4h8a2 2 0 0 1 2 2v8"/><path d="M6.5 12h4"/></svg>';
 // os da última busca; sem eles, os guardados de uma busca de antes (simSalvoEm diz de quando)
-function simSalvoEm(it){
+export function simSalvoEm(it){
   var info = itemDe(it.produto), sv = SIM_SALVOS[it.produto], d = desdeDe(it.produto);
   // Os guardados de antes de o item entrar na lista ficam de fora (preço antigo)
   var antigo = d && sv && String(sv.em || '') <= new Intl.DateTimeFormat('en-CA', {timeZone:TZ, year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date(d));
   return !arr(info && info.similares).length && sv && arr(sv.itens).length && !antigo ? String(sv.em || '') : '';
 }
-function similaresDe(it){
+export function similaresDe(it){
   var info = itemDe(it.produto), lst = arr(info && info.similares);
   if (simSalvoEm(it)) lst = arr(SIM_SALVOS[it.produto].itens);
   var ok = noSetor(setorDe(it.produto));
@@ -305,14 +326,14 @@ function similaresDe(it){
 }
 // O nome do item, sem a marca, o tamanho e a embalagem ("Frango a Passarinho Congelado IQF Pratinho Pacote 1kg" → "Frango a passarinho congelado");
 // quem sabe as marcas é o servidor. Na prévia, só sai o tamanho.
-function nomeDoItem(nome){
+export function nomeDoItem(nome){
   var local = function(){ var t = String(nome || '').replace(/\d+(?:[.,]\d+)?\s*(?:ml|l|lt|kg|g|gr|un|und|unid)\b/gi, ' ').replace(/\s+/g, ' ').trim(); return t || nome; };
   if (MODO !== 'addon') return Promise.resolve(local());
   return fetch('api/nome-item?nome=' + encodeURIComponent(nome), {cache:'no-store'}).then(function(r){ return r.json(); })
     .then(function(j){ return (j && j.nome) || local(); }).catch(local);
 }
 // O item leva as compras que o histórico tem com o nome dele, e elas saem de lá. Antes, no nome trocado, elas se perdiam. No servidor: do_historico
-function doHistorico(it_, nome){
+export function doHistorico(it_, nome){
   var k = norm(nome), suas = arr(it_.compras);
   estado.historico = estado.historico.filter(function(h){
     if (norm(h.produto) !== k) return true;
@@ -321,7 +342,7 @@ function doHistorico(it_, nome){
   });
   it_.compras = suas;
 }
-function trocaPorSimilar(it_, nt){
+export function trocaPorSimilar(it_, nt){
   if (itemDaLista(nt) >= 0){ toast('"' + nt + '" já está na lista'); return; }
   var velho = it_.produto;
   vaiProHistorico([{produto:velho, compras:arr(it_.compras).slice(), ean:it_.ean, foto:it_.foto}]);
@@ -330,4 +351,4 @@ function trocaPorSimilar(it_, nt){
   it_.produto = nt; it_.desde = marcaDesde(); delete it_.escolha; delete it_.similares; delete it_.ean; delete it_.foto;
   salvar('"' + velho + '" trocado por "' + nt + '"'); tudo(); pintaHist();
 }
-function ehSim(it, s){ var e = it.escolha; return !!(e && e.sim && e.rede === s.rede && norm(e.obs) === norm(s.nome)); }
+export function ehSim(it, s){ var e = it.escolha; return !!(e && e.sim && e.rede === s.rede && norm(e.obs) === norm(s.nome)); }

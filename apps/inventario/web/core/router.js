@@ -1,6 +1,13 @@
 /* O endereço (#…) de cada tela. */
+import { finalize } from "../components/dialog.js";
+import { toast } from "../components/toast.js";
+import { showItemSheet } from "../screens/item-sheet.js";
+import { renderView } from "./render.js";
+import { D, S, aiOn, bensOn, consOn, eBusca, isBens, isCons, itensOn, mainTab, pesqOn, pesqTab } from "./state.js";
+import { ALL_TABS, IN_MORE, moreTab } from "./theme.js";
+
 // ------------------------------------------------------------------ rotas
-function parseHash(h = location.hash) {
+export function parseHash(h = location.hash) {
   const raw = h.replace(/^#\/?/, "");
   const [path, qs = ""] = raw.split("?");
   const parts = path.split("/").filter(Boolean).map((p) => { try { return decodeURIComponent(p); } catch { return p; } });
@@ -31,7 +38,7 @@ function parseHash(h = location.hash) {
     default: return { name: "home", q };
   }
 }
-function hashOf(r) {
+export function hashOf(r) {
   switch (r.name) {
     case "room": return `#/c/${encodeURIComponent(r.id)}${r.conferir ? "/conferir" : r.q && r.q.zona ? `?zona=${encodeURIComponent(r.q.zona)}` : ""}`; // Uma zona só
     case "item": return `#/i/${encodeURIComponent(r.id)}`;
@@ -60,13 +67,17 @@ function hashOf(r) {
     default: return "#/";
   }
 }
-let base = { name: "home", q: {} };
-let rendered = null;
-let inAppNavs = 0;
-let sheet = null;
-const scrollMemo = new Map();
+export let base = { name: "home", q: {} };
+export function setBase(v) { return (base = v); }
+export let rendered = null;
+export function setRendered(v) { return (rendered = v); }
+export let inAppNavs = 0;
+export function setInAppNavs(v) { return (inAppNavs = v); }
+export let sheet = null;
+export function setSheet(v) { return (sheet = v); }
+export const scrollMemo = new Map();
 
-function onRoute() {
+export function onRoute() {
   if (!S.loaded) return;
   const r = parseHash();
   if (r.name === "item") {

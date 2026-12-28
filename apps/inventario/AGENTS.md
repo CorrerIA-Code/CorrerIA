@@ -64,6 +64,6 @@ A prévia: `tools/build_preview.py`. As capturas do README: `tools/shots_readme.
 | Uma tela, uma janela, o Agora, os Gráficos, o Relatório | `docs/rules/ui.md` |
 | Item, bem, consumível, venda, garantia, devolver, novidades, manual, recall, aparelhos, luz | `docs/rules/items.md` |
 | ResolvIA, CronologIA, GerencIA, EconomIA, MemorIA, CorrerIA, a Central, os avisos | `docs/rules/integrations.md` |
-| O banco, os Anexos, os Apagados, as chaves, os dados do dono | `docs/rules/data.md` |
+| O banco, os Anexos, os Apagados, as chaves, os dados de verdade | `docs/rules/data.md` |
 | Onde fica cada coisa | `docs/rules/structure.md` |
 | Os testes | `tests/README.md` e a skill `testing` |

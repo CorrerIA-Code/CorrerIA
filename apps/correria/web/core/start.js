@@ -1,4 +1,17 @@
 /* Abrir o app: o endereço de entrada, a primeira carga e a ligação com os arquivos comuns. */
+import { carregar } from "../api/server.js";
+import { $ } from "../components/icons.js";
+import { FALTOU } from "../components/news-badge.js";
+import { caminhoDe, mapaTelas, tocar } from "../screens/chat.js";
+import { abrirConversa, recolher } from "../screens/full-screen.js";
+import { andandoG, doGoogle } from "../screens/google-outlook.js";
+import { iaOn } from "../screens/rounds-ask.js";
+import { CAM } from "../shared/camera.js";
+import { caminhoDoHA } from "../shared/home-assistant.js";
+import { abrirTela, carregarConversa } from "./navigation.js";
+import { render } from "./render.js";
+import { S } from "./state.js";
+
 if (history.state && (history.state.tela || history.state.painel)) history.replaceState(null, '');  // recarregou: começa na conversa
 carregar().then(carregarConversa);
 window.addEventListener('online', () => carregar());  // A rede do aparelho voltou: a tela também

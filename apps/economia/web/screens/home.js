@@ -1,4 +1,22 @@
 /* A tela Agora. */
+import { aplicaDobras } from "../components/folds.js";
+import { PROCURADOS } from "../components/nav.js";
+import { abreAdd } from "../components/window.js";
+import { $, arr, brl, esc } from "../core/boot.js";
+import { abrirMais, irPara, porQue } from "../core/navigation.js";
+import { DADOS, acompanha } from "../core/save.js";
+import { D, G, ROTULO_TAG, estado, exemplo, setFiltro, ui } from "../core/state.js";
+import { salvarUI } from "../core/theme.js";
+import { dataBR, diasAte, hojeSP, norm } from "../helpers/format.js";
+import { escondida } from "../helpers/offers.js";
+import { itemDe, precosDe, ritmo } from "../helpers/price-math.js";
+import { melhorTamanho, nomeCurto, qtdDe } from "./compare.js";
+import { meusCupons } from "./coupons.js";
+import { paraComprar } from "./lists.js";
+import { pintaOfertasTela } from "./offers.js";
+import { calculaRoteiro, economiaPlano, paradasTxt } from "./route.js";
+import { abreSecao } from "./speak.js";
+
 // ===== Abertura: oportunidades de economia =====
 function oportunidades(){
   var o = {total:0, itens:[], acabando:0, acabandoNomes:[], paraVoce:0, cupom:null, tam:[], rot:null};
@@ -58,7 +76,7 @@ function cupomSemValor(){
   return !mais ? 'Nenhum item da sua lista tem preço nas lojas que você acompanha' : mais === 1 ? 'Nenhum item da sua lista tem preço em mais de uma loja'
     : 'Os itens da sua lista custam o mesmo nas lojas';
 }
-function pintaHero(){
+export function pintaHero(){
   var o = oportunidades();
   $('heroData').textContent = dataBR(hojeSP());
   // O Vamos começar é só para quem começa: lista vazia e nada no Histórico (limpar a lista leva tudo para lá). Só na instalação nova de verdade (o
@@ -106,6 +124,6 @@ document.addEventListener('click', function(e){
   if (ir === 'importar'){ abrirMais('config', 'dados', 'h-imp'); return; }
   if (ir === 'mais'){ abrirMais('config', 'casa'); return; }  // Salvar o CEP, Preencher o perfil
   if (ir === 'item'){ abreAdd(); return; }
-  if (b.dataset.cat){ ui.aba = b.dataset.cat; salvarUI(); filtro = 'todas'; pintaOfertasTela(); }
+  if (b.dataset.cat){ ui.aba = b.dataset.cat; salvarUI(); setFiltro('todas'); pintaOfertasTela(); }
   irPara(ir); window.scrollTo(0, 0);
 });

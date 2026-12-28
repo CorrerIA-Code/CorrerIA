@@ -1,4 +1,33 @@
 /* Abrir o app: o endereço de entrada, a primeira carga e a ligação com os arquivos comuns. */
+import { falhaHtml, quandoVoltar } from "../api/server.js";
+import { fecharCamera } from "../components/camera.js";
+import { ic } from "../components/date-field.js";
+import { irBuscar, pintarNav } from "../components/nav.js";
+import { FOLHA, SAIR, fecharFolha, guardaFolha, sairDaPergunta } from "../components/sheet.js";
+import { carregarVoz } from "../components/voice.js";
+import { definirFeriados, novoAporte } from "../helpers/cash-math.js";
+import { esc, store } from "../helpers/format.js";
+import { abrirBanco } from "../screens/bank-form.js";
+import { abrirBeneficio } from "../screens/benefit-form.js";
+import { carregarEmails } from "../screens/bill-emails.js";
+import { carregarUsoCartoes } from "../screens/charts.js";
+import { abrirCaminho, montarChat } from "../screens/chat.js";
+import { abrirLancamento } from "../screens/entry-form-parts.js";
+import { abrirMeta } from "../screens/goals.js";
+import { carregarBens } from "../screens/house-goods.js";
+import { abrirInvestimento } from "../screens/investment-form.js";
+import { abrirCategoria } from "../screens/pay.js";
+import { abrirHoras, estadoHoras, horasTxt } from "../screens/salary-hours.js";
+import { carregarDicas } from "../screens/saving-tips.js";
+import { CAM } from "../shared/camera.js";
+import { caminhoDoHA } from "../shared/home-assistant.js";
+import { toast } from "../shared/toast.js";
+import { JANELA } from "../shared/window-mode.js";
+import { $, DEMO } from "./constants.js";
+import { irPara, render } from "./render.js";
+import { LISTAS_DESFAZER, api, fila } from "./save.js";
+import { S, normalizar } from "./state.js";
+
 /* ------------------------------------------------------------------ início */
 async function iniciar() {
   pintarNav();
@@ -97,10 +126,10 @@ const NOVOS = {
   horas: [() => abrirHoras(null), ['horas']],  // Só com o salário por hora pronto (o servidor também só oferece assim)
 };
 const temNovo = t => Object.prototype.hasOwnProperty.call(NOVOS, t) && (t !== 'horas' || estadoHoras().pronto);
-const JAN = { tipo: JANELA ? new URLSearchParams(location.search).get('novo') || '' : '', aberta: false, salvou: false, ids: null };
+export const JAN = { tipo: JANELA ? new URLSearchParams(location.search).get('novo') || '' : '', aberta: false, salvou: false, ids: null };
 // o que cada lista tem agora (o nome do que for criado depois é o do que não estava aqui)
-const idsDasListas = () => Object.fromEntries(LISTAS_DESFAZER.map(k => [k, new Set((S.d[k] || []).map(x => x && x.id))]));
-function avisarFora(msg) {
+export const idsDasListas = () => Object.fromEntries(LISTAS_DESFAZER.map(k => [k, new Set((S.d[k] || []).map(x => x && x.id))]));
+export function avisarFora(msg) {
   if (window.parent === window) return false;
   try { window.parent.postMessage(msg, location.origin); return true; } catch { return false; }
 }
@@ -113,7 +142,7 @@ function abrirJanelaNovo() {
   requestAnimationFrame(() => avisarFora({ novo: 'pronto', tipo: t }));
 }
 // o nome do que foi criado: o último novo na primeira lista do tipo que tem um
-function nomeDoNovo() {
+export function nomeDoNovo() {
   for (const k of NOVOS[JAN.tipo][1]) {
     const novos = (S.d[k] || []).filter(x => x && !JAN.ids[k].has(x.id));
     const x = novos[novos.length - 1];
@@ -122,7 +151,7 @@ function nomeDoNovo() {
   return '';
 }
 // a janela fechou (as sub-janelas voltam para ela e não contam): depois do que ainda está gravando, avisa uma vez
-function janelaFechou() {
+export function janelaFechou() {
   setTimeout(() => fila.then(() => {
     if (FOLHA || !JAN.aberta) return;
     JAN.aberta = false;

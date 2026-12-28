@@ -1,16 +1,45 @@
 /* Os Gráficos. */
+import { FALTA, quandoVoltar } from "../api/server.js";
+import { cardUsoIAG } from "../components/ai-usage.js";
+import { ic } from "../components/date-field.js";
+import { cabecalho } from "../components/header.js";
+import { attrsAdicionar } from "../components/nav.js";
+import { semAcento } from "../components/photos.js";
+import { MAIS_TELAS, maisTela, rotIc } from "../components/search.js";
+import { abrirFolha } from "../components/sheet.js";
+import { $ } from "../core/constants.js";
+import { render } from "../core/render.js";
+import { api, persistir } from "../core/save.js";
+import { S } from "../core/state.js";
+import { MESES_LONGOS, addYm, ativaEm, catDe, comDescontos, compHoje, compYm, contas, dataCaixa, ehAporte, ehEstorno, ehRec, feitos, lancamentosEntre, maiuscula, memo, nomeConta, nomeMes, ocorrencia, resumoMes, saldoCaixa, saldoPrevisto, semNegativo, temCaixa } from "../helpers/cash-math.js";
+import { MESES, NF0, brl, compacto, corOk, esc, hoje, iso, pct, plural, sobrou } from "../helpers/format.js";
+import { valorHoje } from "../helpers/investments-math.js";
+import { cartoesGraf, moverGrafico, ordemGraficos } from "../shared/card-order.js";
+import { ehAssinatura } from "./benefits-reader.js";
+import { caixaDoMes, corpoFluxo, corpoSaldo, cxSec, fraseVariacao, passadoFluxo, periodosFluxo, serieFluxo } from "./cash-flow.js";
+import { filtrosHtml } from "./cash.js";
+import { round2 } from "./entry-form-parts.js";
+import { linhaCaixaNegativo } from "./home.js";
+import { avisoSemBens, bensOn } from "./house-goods.js";
+import { CACHE, comBensG, grafEvolucao, niceStep } from "./investments-charts.js";
+import { listaGraf } from "./investments.js";
+import { faltaFin } from "./purchase-simulator.js";
+import { carregarCotacoes, cotaBrapiHtml } from "./quotes-and-passwords.js";
+import { REL, REL_GR, REL_OB, cartoesRel, relAba } from "./report.js";
+import { estadoHoras, fmtH, horasDoMes } from "./salary-hours.js";
+
 /* ---------: a tela Gráficos do Mais (no computador, na barra lateral, acima do Relatório). O Filtros (o período do fluxo e o De quem do patrimônio,
    os mesmos do Caixa › Fluxo e do Investimentos), o Resumo com os números e os gráficos do Caixa e do Investimentos, cada um num cartão que fecha;
    no computador, em linhas de dois. Trocar o filtro desenha a tela de uma vez, sem esperar nada do servidor: nada pisca. */
-const QUEM_G = [['todos', 'Todos', 'layers'], ['meus', 'Meus', 'user'], ['terc', 'De terceiros', 'users']];
+export const QUEM_G = [['todos', 'Todos', 'layers'], ['meus', 'Meus', 'user'], ['terc', 'De terceiros', 'users']];
 // As escolhas do De quem, iguais nos Investimentos (com quantos há de cada um) e nos Gráficos, e as do Mostrar do Relatório
-function segQuem(atual, acao, conta, opcoes = QUEM_G) {
+export function segQuem(atual, acao, conta, opcoes = QUEM_G) {
   const sel = (opcoes.find(o => o[0] === atual) || opcoes[0])[0];
   return `<div class="seg rel-quem">${opcoes.map(([k, n, i]) => `<button class="${sel === k ? 'on' : ''}" data-a="${acao}" data-v="${k}" aria-pressed="${sel === k}">${ic(i, 'ic-s')}<span>${n}</span>${conta ? ` <small>${conta[k]}</small>` : ''}</button>`).join('')}</div>`;
 }
 // Cada grupo do Filtros com o nome de um campo (o ícone e o nome, como o Vários de uma vez) e o vão de baixo igual ao dos lados; Também nos
 // Investimentos e no Relatório
-const grupoFil = (icone, nome, corpo) => `<div class="g-fil-g" role="group" aria-label="${nome}"><div class="lbl">${ic(icone, 'ic-s')}${nome}</div>${corpo}</div>`;
+export const grupoFil = (icone, nome, corpo) => `<div class="g-fil-g" role="group" aria-label="${nome}"><div class="lbl">${ic(icone, 'ic-s')}${nome}</div>${corpo}</div>`;
 // o banco e a pessoa do Filtros do Investimentos não valem aqui (esta tela não os mostra)
 function semBancoNemPessoa(fn) {
   const { banco, pessoa } = S.ui;
@@ -20,8 +49,8 @@ function semBancoNemPessoa(fn) {
 /* ---------: os gráficos que levam a uma ação, cada um com o seu sinal (ruim, bom ou neutro): a Renda comprometida, O que mais subiu, Quanto sobrou,
    as Horas × previsão e os Cartões. As contas e os desenhos são os do graficos.py (o Relatório › Gráficos e a ferramenta indicadores do CorrerIA): o
    dadosGraficos devolve o mesmo que o dados de lá (os testes conferem). */
-const GF = { renda: 70, subidas: 3, meta: [10, 20], seguidos: 3, cartao: 70, subiuMin: 20, subiuPct: 10, meses: 12, mesesHoras: 6, mesesFatura: 6, ranking: 8 };
-const um1 = v => Math.round(v * 10) / 10;
+export const GF = { renda: 70, subidas: 3, meta: [10, 20], seguidos: 3, cartao: 70, subiuMin: 20, subiuPct: 10, meses: 12, mesesHoras: 6, mesesFatura: 6, ranking: 8 };
+export const um1 = v => Math.round(v * 10) / 10;
 const CAMPOS_MOV = ['renda', 'descontos', 'aportes', 'gastos', 'fixos', 'parcelas', 'assinaturas'];
 // os lançamentos de um mês pela data da compra, com os fixos que faltam lançar (o ocorrencias_mes do calc.py)
 function ocorrenciasMes(ym) {
@@ -46,7 +75,7 @@ function gastosCategorias(ym, ate = 31) {
 /* 1.199.0 (comparar com o mês passado até o mesmo dia, a linha do alto do Caixa): o total dos gastos do mês até hoje contra o do mês
    passado até o mesmo dia, pela conta do O que mais subiu (o gastosCategorias). dif em reais inteiros, como a frase mostra; sem
    gasto no mês passado até esse dia, null. O ate_mesmo_dia do calc.py */
-function ateMesmoDia(h = hoje()) {
+export function ateMesmoDia(h = hoje()) {
   const mes = iso(h).slice(0, 7), antes = addYm(mes, -1), dia = h.getDate();
   const soma = ym => round2(Object.values(gastosCategorias(ym, dia)).reduce((s, v) => s + v, 0));
   const anterior = soma(antes);
@@ -156,10 +185,10 @@ function dadosGraficos(h = hoje()) {
   });
 }
 // os textos (os texto_* do graficos.py)
-const brlG = (v, c = 0) => brl(v, c);
-const pctG = v => pct(v) + '%';
-const mesLongo = ym => MESES_LONGOS[+ym.slice(5, 7) - 1];
-const mesCurto = ym => MESES[+ym.slice(5, 7) - 1];
+export const brlG = (v, c = 0) => brl(v, c);
+export const pctG = v => pct(v) + '%';
+export const mesLongo = ym => MESES_LONGOS[+ym.slice(5, 7) - 1];
+export const mesCurto = ym => MESES[+ym.slice(5, 7) - 1];
 function textoRenda(r) {
   const m = r.meses[r.meses.length - 1];
   if (!m || m.pct === null) return '';
@@ -199,10 +228,10 @@ function medirG(texto, forte = false) {
 }
 const cortarG = (t, larg) => { t = String(t); if (medirG(t) <= larg) return t; while (t && medirG(t + '…') > larg) t = t.slice(0, -1); return t.trimEnd() + '…'; };
 // de quantos em quantos os textos cabem lado a lado, cada um num vão (1: todos)
-const saltoG = (textos, vao) => Math.max(1, Math.ceil((Math.max(0, ...textos.filter(Boolean).map(t => medirG(t, true))) + 4) / vao));
+export const saltoG = (textos, vao) => Math.max(1, Math.ceil((Math.max(0, ...textos.filter(Boolean).map(t => medirG(t, true))) + 4) / vao));
 // a margem da escala: a do número mais largo ([valor, texto]; o da referência também), com o espaço até o gráfico
-const margemG = (marcas, ref = '') => Math.ceil(Math.max(medirG(ref, true), ...marcas.map(m => medirG(m[1])))) + 8;
-const marcasG = (de, ate, st, fmt = eixo) => Array.from({ length: Math.round((ate - de) / st) + 1 }, (_, k) => [de + k * st, fmt(de + k * st, st)]);
+export const margemG = (marcas, ref = '') => Math.ceil(Math.max(medirG(ref, true), ...marcas.map(m => medirG(m[1])))) + 8;
+export const marcasG = (de, ate, st, fmt = eixo) => Array.from({ length: Math.round((ate - de) / st) + 1 }, (_, k) => [de + k * st, fmt(de + k * st, st)]);
 // o número da escala, com as casas que o passo pede (de 2,5 em 2,5: «2,5», e não «2»), para ser o valor da linha
 const UNIDADES = [[1e9, ' bi'], [1e6, ' mi'], [1e3, ' mil'], [1, '']];
 const NFE = [0, 1, 2, 3].map(c => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: c }));
@@ -214,7 +243,7 @@ function eixoG(v, st) {
 const eixo = (v, st) => S.oculto ? '•••' : eixoG(v, st);
 const eixoPct = (v, st) => eixoG(v, st) + '%';
 const eixoH = (v, st) => eixoG(v, st) + ' h';
-const barrasG = (rotulos, pilhas, o = {}) => W => {
+export const barrasG = (rotulos, pilhas, o = {}) => W => {
   const H = o.H || 170, pr = 6, pt = 16, pb = 20, n = Math.max(1, rotulos.length), f = [], ref = o.ref;
   const mx = Math.max(...pilhas.map(p => p.reduce((s, x) => s + x[0], 0)), ref ? ref[0] : 0, 1), st = niceStep(mx / 3), alto = Math.ceil(mx / st) * st;
   const y = v => pt + (1 - v / alto) * (H - pt - pb), marcas = marcasG(0, alto, st, o.eixo), pl = margemG(marcas, ref ? ref[1] : '');
@@ -288,8 +317,8 @@ function anelG(p, cor) {
 }
 const n1 = v => Math.round(v * 10) / 10;
 // o lugar de um gráfico na página; o desenharGraficos o desenha na largura do cartão (o anel tem o tamanho dele)
-const DESENHOS = new Map();
-function svgG(desenho, rotulo, cls = '') {
+export const DESENHOS = new Map();
+export function svgG(desenho, rotulo, cls = '') {
   if (typeof desenho !== 'function') return svgDe(desenho, rotulo, cls);
   const k = 'g' + DESENHOS.size;
   DESENHOS.set(k, () => svgDe(desenho(Math.max(200, $(`[data-des="${k}"]`).clientWidth)), rotulo, cls));
@@ -311,10 +340,10 @@ function svgDe(g, rotulo, cls = '') {
   }
   return `<svg class="g-svg${cls ? ' ' + cls : ''}" viewBox="0 0 ${g.w} ${Math.round(g.h)}" role="img" aria-label="${esc(rotulo)}">${p.join('')}</svg>`;
 }
-const legG = itens => `<div class="leg">${itens.map(([c, t]) => `<span><i class="sw-q" style="--kc:${c.endsWith('~') ? `color-mix(in srgb, ${corG(c.slice(0, -1))} 45%, transparent)` : corG(c)}"></i>${t}</span>`).join('')}</div>`;
-const tomSinal = s => s === 'ruim' ? 'falta' : s === 'bom' ? 'bom' : '';
+export const legG = itens => `<div class="leg">${itens.map(([c, t]) => `<span><i class="sw-q" style="--kc:${c.endsWith('~') ? `color-mix(in srgb, ${corG(c.slice(0, -1))} 45%, transparent)` : corG(c)}"></i>${t}</span>`).join('')}</div>`;
+export const tomSinal = s => s === 'ruim' ? 'falta' : s === 'bom' ? 'bom' : '';
 const corpoG = (sinal, texto, miolo, nota) => `<div class="graf-card g-novo">${texto ? `<p class="g-txt${sinal === 'ruim' || sinal === 'bom' ? ' ' + sinal : ''}">${esc(texto)}</p>` : ''}${miolo}</div>${nota ? `<p class="nota">${nota}</p>` : ''}`;
-const vazioG = t => `<div class="vazio g-vazio">${t}</div>`;
+export const vazioG = t => `<div class="vazio g-vazio">${t}</div>`;
 // as seções novas dos Gráficos (a ordem do Relatório › Gráficos)
 function secoesGraficos() {
   const g = dadosGraficos();
@@ -371,7 +400,7 @@ function secaoSubiu(s, campo) {
   `${maiuscula(mes)} até o dia ${s.dia}, contra ${media ? 'a média dos 3 meses antes' : 'o mês anterior'} até o mesmo dia. Pela data da compra. Vermelho: subiu pelo menos R$ 20 e 10%.`), tomSinal(sinal), false, 'g-');
 }
 // o uso do limite mês a mês (o /data/cartoes_uso.json que o servidor guarda)
-function carregarUsoCartoes() {
+export function carregarUsoCartoes() {
   api.usoCartoes().then(r => { S.usoCartoes = r; if (maisTela() === 'graficos') render(); })
     .catch(e => { S.usoCartoes = { meses: {} }; if (e.semRede) quandoVoltar('usoCartoes', carregarUsoCartoes); });
 }
@@ -381,10 +410,10 @@ const IND_RE = {
   farmacia: /\b(?:farmacias?|drogarias?|remedios?)\b/,
   combustivel: /\b(?:combustivel|combustiveis|gasolina|etanol|diesel|posto|abastecimento)\b/,
 };
-const IND_NOMES = [['', 'Automático'], ['mercado', 'Mercado'], ['farmacia', 'Farmácia'], ['combustivel', 'Combustível'], ['nenhum', 'Nenhum']];
-const indicadorPeloNome = nome => { const t = semAcento(nome); return Object.keys(IND_RE).find(k => t && IND_RE[k].test(t)) || ''; };
+export const IND_NOMES = [['', 'Automático'], ['mercado', 'Mercado'], ['farmacia', 'Farmácia'], ['combustivel', 'Combustível'], ['nenhum', 'Nenhum']];
+export const indicadorPeloNome = nome => { const t = semAcento(nome); return Object.keys(IND_RE).find(k => t && IND_RE[k].test(t)) || ''; };
 const numG = (icone, nome, valor, sub = '', tom = '') => `<div class="g-num${tom ? ' ' + tom : ''}"><span class="g-num-ic" aria-hidden="true">${ic(icone)}</span><span class="g-num-n">${nome}</span><b>${valor}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
-function telaGraficos() {
+export function telaGraficos() {
   if (S.cotacoes === undefined && !S.cotacoesPedido && !FALTA.has('cotacoes')) carregarCotacoes();
   const u = S.ui, d = S.d, temInv = d.investimentos.length > 0 || bensOn();
   const olho = `<button class="icbtn" data-a="olho" aria-label="${S.oculto ? 'Mostrar' : 'Esconder'} valores">${ic(S.oculto ? 'eyeOff' : 'eye')}</button>`;
@@ -442,19 +471,20 @@ function telaGraficos() {
 /* A Ordem dos cartões do ResolvIA 2.165.3 (o _renderOrderSheet). Os cartões na ordem de sempre, com o ícone e o nome da linha da janela; a ordem e
    os escondidos ficam nos ajustes (graficos_ordem, graficos_ocultos), os mesmos em todo aparelho. As contas são as do calc.py (cartoes_graficos,
    ordem_graficos, graficos_a_mostrar). */
-const botaoOrdem = acao => `<button type="button" class="ordem-fim" data-a="${acao}">${ic('sliders-horizontal')}Ordem dos cartões</button>`;
+export const botaoOrdem = acao => `<button type="button" class="ordem-fim" data-a="${acao}">${ic('sliders-horizontal')}Ordem dos cartões</button>`;
 const GRAF_CARTOES = [['resumo', 'layers', 'Resumo'], ['renda', 'percent', 'Renda comprometida'], ['subiu', 'trend', 'O que mais subiu no mês'],
   ['subiu3', 'trend', 'O que mais subiu em 3 meses'],
   ['sobra', 'wallet', 'Quanto sobrou'], ['horas', 'clock', 'Horas × previsão'], ['cartoes', 'card', 'Cartões'],
   ['fluxo', 'chart', 'Fluxo de caixa mensal'], ['saldo', 'wallet', 'Saldo em caixa'], ['evolucao', 'trend', 'Evolução do patrimônio'],
   ['cotas', 'gauge', 'Cotas das integrações'], ['uso_ia', 'ia', 'Uso da IA']];
-const GRAF_IDS = GRAF_CARTOES.map(c => c[0]);
+export const GRAF_IDS = GRAF_CARTOES.map(c => c[0]);
 // Os cartões do Agora que mudam de ordem, o calc.AGORA_CARTOES (o placar, o Procurar e o Resumo ficam fixos no alto); a ordem e os escondidos em
 // agora_ordem e agora_ocultos, com as mesmas funções e a mesma janela (o ordCfg do InventarIA 1.193.0)
 const AGORA_CARTOES = [['horas', 'clock', 'Horas do mês'], ['fim', 'trend', 'Fim do mês'], ['caixa', 'fluxo', 'Caixa do mês'],
   ['dicas', 'percent', 'Dicas de economia'], ['avisos', 'alert', 'Avisos']];
-const AGORA_IDS = AGORA_CARTOES.map(c => c[0]);
-let AGORA_VISTOS = [];
+export const AGORA_IDS = AGORA_CARTOES.map(c => c[0]);
+export let AGORA_VISTOS = [];
+export function setAGORA_VISTOS(v) { return (AGORA_VISTOS = v); }
 /* Os cartões de cada aba do Relatório, o calc.REL_CARTOES: os números (o Resumo), cada gráfico e cada lista. As três abas numa lista só
    (relatorio_ordem, relatorio_ocultos); a janela mostra e muda os da aba aberta, e a página e o PDF, feitos no servidor, seguem a mesma ordem */
 const REL_CARTOES = {
@@ -463,7 +493,7 @@ const REL_CARTOES = {
   ob: [['o_resumo', 'layers', 'Resumo'], ['beneficios', 'gift', 'Benefícios'], ['milhas', 'plane', 'Milhas'], ['metas', 'trend', 'Para ganhar mais'], ['pos', 'percent', 'Pós-fixado'],
     ['pre', 'calendar', 'Prefixado'], ['ipca', 'trend', 'IPCA+'], ['promos', 'percent', 'Assinaturas em promoção'], ['dicas', 'wallet', 'Dicas de economia']],
 };
-const REL_IDS = Object.values(REL_CARTOES).flat().map(c => c[0]);
+export const REL_IDS = Object.values(REL_CARTOES).flat().map(c => c[0]);
 function ordRel() {
   const R = { patrimonio: REL, graficos: REL_GR, ob: REL_OB }[relAba()], meus = REL_CARTOES[relAba()];
   // o cartão dos bens com o nome que ele tem no relatório
@@ -476,7 +506,7 @@ const ordCfg = q => q === 'relatorio' ? ordRel() : q === 'agora'
   ? { cartoes: AGORA_CARTOES, ids: AGORA_IDS, meus: AGORA_IDS, vistos: AGORA_VISTOS, ordem: 'agora_ordem', ocultos: 'agora_ocultos', nota: 'A ordem do Agora e quais cartões aparecem, para todos da casa.' }
   : { cartoes: GRAF_CARTOES, ids: GRAF_IDS, meus: GRAF_IDS, vistos: GRAF_VISTOS, ordem: 'graficos_ordem', ocultos: 'graficos_ocultos', nota: 'A ordem dos Gráficos e quais cartões aparecem, para todos da casa.' };
 // na ordem da casa, sem os escondidos (um novo entra ligado)
-function graficosAMostrar(aj, todos = GRAF_IDS) {
+export function graficosAMostrar(aj, todos = GRAF_IDS) {
   const oc = new Set(cartoesGraf(aj && aj.graficos_ocultos, todos));
   return ordemGraficos(aj && aj.graficos_ordem, todos).filter(id => !oc.has(id));
 }
@@ -500,7 +530,7 @@ function cartoesGraficos(C) {
 // e, sempre no fim, o Voltar à ordem de sempre (na ordem de sempre, desativado); ele volta só a ordem
 // 1.177.0: q = 'agora', a do Agora (o ordCfg); a lista leva o q (data-q), para a chave, a alça e o Voltar à ordem de sempre
 // 1.199.0: q = 'relatorio', a da aba aberta do Relatório; o Voltar à ordem de sempre no pé da janela, sempre à vista
-function abrirOrdemGraficos(q = 'graficos') {
+export function abrirOrdemGraficos(q = 'graficos') {
   abrirFolha(() => {
     const cfg = ordCfg(q), aj = S.d.ajustes, ordem = ordemGraficos(aj[cfg.ordem], cfg.ids), oc = new Set(cartoesGraf(aj[cfg.ocultos], cfg.ids));
     const vistos = ordem.filter(id => cfg.vistos.includes(id));
@@ -515,7 +545,7 @@ function abrirOrdemGraficos(q = 'graficos') {
       pe: `<button type="button" class="btn out ord-voltar" data-a="graf-ordem-voltar" data-q="${q}"${ordem.filter(id => cfg.meus.includes(id)).join() === cfg.meus.join() ? ' disabled' : ''}>${ic('rotate-ccw')}Voltar à ordem de sempre</button>` };
   });
 }
-function mostrarGrafico(id, q = 'graficos') {
+export function mostrarGrafico(id, q = 'graficos') {
   const cfg = ordCfg(q);
   if (!cfg.ids.includes(id)) return;
   persistir(d => {
@@ -523,7 +553,7 @@ function mostrarGrafico(id, q = 'graficos') {
     d.ajustes[cfg.ocultos] = oc.includes(id) ? oc.filter(x => x !== id) : oc.concat(id);
   });
 }
-function soltarGrafico(id, para, q = 'graficos') {
+export function soltarGrafico(id, para, q = 'graficos') {
   const cfg = ordCfg(q);
   persistir(d => {
     const nova = moverGrafico(ordemGraficos(d.ajustes[cfg.ordem], cfg.ids), id, para);
@@ -531,7 +561,7 @@ function soltarGrafico(id, para, q = 'graficos') {
   });
 }
 // só a ordem (o escondido continua escondido) e só a da janela: no Relatório, as outras duas abas ficam como estão
-function voltarOrdem(q) {
+export function voltarOrdem(q) {
   const cfg = ordCfg(q);
   persistir(d => {
     let k = 0;

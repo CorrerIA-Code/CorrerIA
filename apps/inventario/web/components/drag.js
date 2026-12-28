@@ -1,4 +1,11 @@
 /* Arrastar e soltar para mudar a ordem. */
+import { API } from "../api/server.js";
+import { refreshAll } from "../core/render.js";
+import { D, S, derive, setRev } from "../core/state.js";
+import { $ } from "../helpers/format.js";
+import { aoPegarAlca, levarLinha, linhasIrmas, moverEm } from "../shared/drag-rows.js";
+import { fail } from "./toast.js";
+
 const linhasDe = (linha, g) => linhasIrmas(linha, "[data-ordem]").filter((x) => x.querySelector(`.grip[data-arrasta="${g}"]`));
 const avisaArrastou = (grip, linha, alvo, teclado = false) => grip.dispatchEvent(new CustomEvent("arrastou", {
   bubbles: true, detail: { grupo: grip.dataset.arrasta, de: +linha.dataset.ordem, para: +alvo.dataset.ordem, id: linha.dataset.id || "", teclado } }));

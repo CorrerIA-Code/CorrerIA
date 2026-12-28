@@ -23,9 +23,7 @@ As janelas que criam e editam: os campos, as Opções, o Salvar e o que falta. A
   OdisseIA, com o Quero ver e o Já vi em cada capa), não precisa. No lançamento do GerencIA, ele se chama **Adicionar e lançar outro**.
 - Nas janelas, cada campo fecha pelo título (o aparelho lembra); fechado, o escolhido ou escrito aparece ao lado do
   título («Onde · Casa», «Prazo · Sem prazo»), numa linha só, com «…» no fim; sem nada escolhido nem escrito, «Nenhum»
-  («Nenhuma», «Ninguém», «Sem categoria»). O nome principal nunca fecha e é o primeiro campo da janela, antes das fotos (o
-  dono, com o O que foi do CronologIA: "os nomes principais de algo nunca podem ser retraidos, pois eles são o minimo
-  básico, revisar em todos os APPS"; com o Novo item do InventarIA: "deixar o nome por primeiro"): o Nome, o Título, o
+  («Nenhuma», «Ninguém», «Sem categoria»). O nome principal nunca fecha e é o primeiro campo da janela, antes das fotos: o Nome, o Título, o
   Item, a Tarefa, o O que foi, a Descrição de um lançamento, também quando se edita. Nas listas é igual: o nome de cada
   linha, cartão ou grupo (o item, o cômodo, a pessoa, o banco, a tarefa) sai inteiro e passa para a linha de baixo; «…»
   só no texto de apoio (a data, um trecho, o nome de um arquivo). O que vem logo abaixo

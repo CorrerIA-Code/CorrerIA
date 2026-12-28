@@ -1,5 +1,20 @@
 /* A barra lateral e a de baixo. */
-function soFiltro(f) {
+import { salvarBusca } from "../api/lists.js";
+import { ir } from "../core/navigation.js";
+import { render } from "../core/render.js";
+import { NOMES, S } from "../core/state.js";
+import { estiloCor } from "../core/theme.js";
+import { ligados, semAcento, temTudo } from "../helpers/format.js";
+import { ICONE_APP } from "../screens/home.js";
+import { numeroAgora } from "../screens/more.js";
+import { catDaBusca, soAgora, unicas } from "../screens/search.js";
+import { CURTO, dicaLado, dobraLado, vestirLado } from "../shared/side-menu.js";
+import { guarda, navItens } from "./fields.js";
+import { addRotulo } from "./header.js";
+import { $, esc, ic } from "./icons.js";
+import { selecaoDe, voltarSelecao } from "./window.js";
+
+export function soFiltro(f) {
   Object.assign(S.busca, { texto: '', tipo: '', situacao: '', quem: '', categoria: '', agora: '', ate: '' }, f);
   salvarBusca();
   if (S.tela !== 'buscar' || S.folha) { ir('buscar'); return; }
@@ -10,7 +25,7 @@ function soFiltro(f) {
    quantos títulos, com o Procurar em cima. O toque (e o link /categoria/<id>) abre o Buscar só com ela, e a linha acesa é a dela. Sem as categorias
    únicas, por tipo */
 const catsLado = () => (unicas() ? ligados().slice(0, 1) : ligados()).map(k => [k, S.e.categorias[k] || []]).filter(([, cs]) => cs.length);
-function soCategoria(id) {
+export function soCategoria(id) {
   S.catPend = S.e ? '' : id;  // o caminho chegou antes dos dados: abre quando eles vierem
   if (!S.e) return;
   const g = catsLado().find(([, cs]) => cs.some(c => c.id === id));
@@ -30,8 +45,9 @@ function ladoCategorias() {
       <div class="side-lists" data-resultados>${linhas.map(([k, h]) => `<div class="side-grupo">${gs.length > 1 ? `<p class="side-sub">${NOMES[k]}</p>` : ''}${h}</div>`).join('')}<p class="side-vazio" hidden>Nada com esse nome. Tente outra palavra.</p></div>`;
 }
 // o Procurar da barra: esconde as linhas que não casam (sem acento nem maiúscula) e o nome do tipo que ficou sem nenhuma
-let LADO_Q = '';
-function filtrarLado() {
+export let LADO_Q = '';
+export function setLADO_Q(v) { return (LADO_Q = v); }
+export function filtrarLado() {
   const alvo = semAcento(LADO_Q.trim()), gs = [...document.querySelectorAll('#lado .side-grupo')];
   gs.forEach(g => {
     const ls = [...g.querySelectorAll('.side-list')];
@@ -62,11 +78,11 @@ const aba = () => (S.tela === 'graficos' && !guarda() ? 'graficos' : ['config', 
 const LADO_MAIS = [['graficos', 'Gráficos', 'chart'], ['relatorio', 'Relatório', 'relatorio']];
 const ladoMais = () => LADO_MAIS.filter(([k]) => !navItens().some(x => x[0] === k));
 // a barra lateral à vista: o mesmo @media do styles.css (#lado); as telas que ela lista (as situações abrem o Buscar)
-const LADO_MQ = '(min-width: 1000px)';
-const comLado = () => { try { return matchMedia(LADO_MQ).matches; } catch { return false; } };
-const telasDoLado = () => new Set([...navItens().map(([k]) => k).filter(k => k !== '+'), ...LADO_MAIS.map(([k]) => k)]);
+export const LADO_MQ = '(min-width: 1000px)';
+export const comLado = () => { try { return matchMedia(LADO_MQ).matches; } catch { return false; } };
+export const telasDoLado = () => new Set([...navItens().map(([k]) => k).filter(k => k !== '+'), ...LADO_MAIS.map(([k]) => k)]);
 vestirLado();
-function pintarNav() {
+export function pintarNav() {
   // O número vermelho ao lado do Agora: quantas linhas do Agora pedem uma ação (o .side-badge do ResolvIA)
   const N = numeroAgora(), selo = N ? `<span class="side-badge" aria-hidden="true">${N > 99 ? '99+' : N}</span>` : '';
   const dito = k => (N && k === 'agora' ? ` aria-label="Agora: ${N === 1 ? '1 item precisa' : `${N} itens precisam`} de atenção"` : '');

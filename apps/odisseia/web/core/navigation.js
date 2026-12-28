@@ -1,9 +1,18 @@
 /* Abrir uma tela, o Voltar e o histórico do navegador. */
+import { COD, fecharCodigo } from "../components/barcode.js";
+import { capaUrl } from "../components/header.js";
+import { pararFala, pararFalaAdd } from "../components/voice.js";
+import { FALTA } from "../screens/home.js";
+import { salvarNotas } from "../screens/title-sheet.js";
+import { teclado } from "../shared/keep-focus.js";
+import { render } from "./render.js";
+import { S } from "./state.js";
+
 /* Ouvindo na Conversa ou no Adicionar, o microfone ganha uma entrada no histórico quando começa (no toque); o Voltar que a tira só para o microfone.
    Pôr a entrada depois do Voltar não serve: o Chrome pula a entrada posta sem um toque, e o Voltar seguinte sairia do app. */
 let OV_VOLTA = false;
 const ovQuer = () => !!(S.folha && ((S.folha.tipo === 'conversa' && S.ch.fala) || (S.folha.tipo === 'falar' && S.add && S.add.fala)));
-function ovSync() {
+export function ovSync() {
   if (!S.folha || COD.aberto) return;
   const st = history.state || {}, quer = ovQuer();
   if (quer && !st.ov && st.folha === S.folhas.length) { try { history.pushState({ ...st, ov: 1 }, ''); } catch { /* sem histórico */ } }
@@ -11,7 +20,7 @@ function ovSync() {
 }
 
 /* ---------- o histórico (o Voltar do celular fecha a janela ou volta à tela de antes) */
-function ir(tela, sem) {
+export function ir(tela, sem) {
   if (tela === S.tela && !S.folha) return;
   S.tela = tela;
   S.folha = null;
@@ -29,7 +38,7 @@ function ir(tela, sem) {
 }
 // sobre: a janela abre por cima da de agora (uma coleção a partir da busca, um filme a partir da coleção) e o Voltar
 // do celular, o X e o Esc voltam para a de baixo; sem sobre, troca a de agora
-function abrirFolha(f, sobre) {
+export function abrirFolha(f, sobre) {
   S.conf = '';
   S.cal = null;
   const est = n => Object.assign({ t: S.tela, folha: n }, S.sel ? { sel: 1 } : {});
@@ -42,7 +51,7 @@ function abrirFolha(f, sobre) {
   if (!sobre && !S.folhas.slice(0, -1).length && teclado()) S.focarFolha = true;  // No computador, o foco vai para a janela
   render();
 }
-function fecharFolha() {
+export function fecharFolha() {
   if (S.folha) S.folha.orig = null;  // Fechar de propósito (salvou ou descartou) não pergunta de novo
   S.sair = false;
   // o X da Conversa com as perguntas prontas abertas fecha as duas (a entrada delas e a da janela)
@@ -56,11 +65,11 @@ function fecharFolha() {
    pergunta aberta, fecha a janela sem salvar. */
 let PULA_POP = 0;
 // o que o Escrever à mão mostra de um título (as séries, com as temporadas do mesmo tamanho)
-const maoDe = t => ({ foto: '', sem_foto: false, capa: t.capa ? capaUrl(t) : '', tipo: t.tipo || '', nome: t.nome || '', ano: t.ano ? String(t.ano) : '', generos: (t.generos || []).join(', '), sinopse: t.sinopse || '', autores: (t.autores || []).join(', '), paginas: t.paginas ? String(t.paginas) : '',
+export const maoDe = t => ({ foto: '', sem_foto: false, capa: t.capa ? capaUrl(t) : '', tipo: t.tipo || '', nome: t.nome || '', ano: t.ano ? String(t.ano) : '', generos: (t.generos || []).join(', '), sinopse: t.sinopse || '', autores: (t.autores || []).join(', '), paginas: t.paginas ? String(t.paginas) : '',
   plataformas: (t.plataformas || []).join(', '), duracao: t.duracao ? String(t.duracao) : '', temporadas: (t.temporadas || []).length ? String(t.temporadas.length) : '', episodios: (t.temporadas || []).length ? String(t.temporadas[0].episodios) : '' });
-const fotoGuarda = f => !f ? null : f.tipo === 'mao' ? JSON.stringify(Object.assign({}, S.mao, { tipo: '' })) : f.tipo === 'categoria' ? JSON.stringify(S.catf || {}) : f.tipo === 'lote' ? JSON.stringify(S.lote || {}) : null;
-const mudouFolha = () => !!(S.folha && S.folha.orig != null && fotoGuarda(S.folha) !== S.folha.orig);
-function guardaFechar() {
+export const fotoGuarda = f => !f ? null : f.tipo === 'mao' ? JSON.stringify(Object.assign({}, S.mao, { tipo: '' })) : f.tipo === 'categoria' ? JSON.stringify(S.catf || {}) : f.tipo === 'lote' ? JSON.stringify(S.lote || {}) : null;
+export const mudouFolha = () => !!(S.folha && S.folha.orig != null && fotoGuarda(S.folha) !== S.folha.orig);
+export function guardaFechar() {
   if (mudouFolha()) { S.sair = true; render(); return; }
   fecharFolha();
 }

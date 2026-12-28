@@ -1,4 +1,14 @@
 /* O cartão da IA, a Memória da IA e o Falar nas Configurações. */
+import { esc, ic } from "../helpers/format.js";
+import { aiStatus } from "../screens/settings.js";
+import { IA_CENTRAL } from "../shared/ai-usage.js";
+import { daCasa } from "../shared/house.js";
+import { JANELA } from "../shared/window-mode.js";
+import { NO_API } from "./ai-usage.js";
+import { openDialog, requestClose } from "./dialog.js";
+import { dlgT, oti } from "./item-row.js";
+import { toast } from "./toast.js";
+
 function aiReasonText(st) {
   switch (st.reason) {
     case "no_api": return NO_API;  // Sem «API» (o texto do servidor)
@@ -10,13 +20,13 @@ function aiReasonText(st) {
     default: { const e = (st.entities || []).find((x) => x.id === (st.selected || st.chat)); return (e ? `Usando ${e.name}.` : "Usando a IA preferida do Home Assistant.") + (st.missing ? " A escolhida saiu do Home Assistant." : "") + (st.gone ? ` ${st.gone}` : ""); }
   }
 }
-const passosDe = l => l.map(p => `<li>${p}</li>`).join("");
+export const passosDe = l => l.map(p => `<li>${p}</li>`).join("");
 const aiSteps = () => !daCasa().ha ? `<ol class="steps">${passosDe([...daCasa().passosIa.slice(0, 2), "Escolha essa IA aqui, em Mais › Configurações › Integrações."])}</ol>` : `<ol class="steps">
     <li>No Home Assistant, abra Configurações › Dispositivos e serviços › Adicionar integração.</li>
     <li>Escolha a IA: Anthropic para o Claude, OpenAI, Google Gemini ou Ollama, que roda em casa e é de graça. Cole a chave quando o Home Assistant pedir.</li>
     <li>Na integração, adicione uma tarefa de IA. Para ler fotos, escolha um modelo que entenda imagens.</li>
     <li>Escolha essa IA aqui, em Mais › Configurações › Integrações.</li></ol>`;
-function renderAiPanel(slot, st) {
+export function renderAiPanel(slot, st) {
   if (st.preview) {
     slot.innerHTML = `<ul class="opts"><li><div class="ot"><b><span class="status warn"><i></i>Exemplo simulado na prévia</span></b><span>Na prévia, a leitura é simulada.</span></div></li></ul><div class="ai-como"><b>Como configurar no Home Assistant</b>${aiSteps()}</div>`;
     return;
@@ -55,7 +65,7 @@ function renderAiPanel(slot, st) {
       <ul class="opts"><li class="oa-fim"><div class="oa"><button class="btn" data-act="ai-refresh">${ic("refresh")}Verificar de novo</button></div></li>
     </ul>${st.ready ? "" : `<div class="ai-como"><b>Como configurar</b>${aiSteps()}</div>`}`;
 }
-async function needAi() {
+export async function needAi() {
   const st = await aiStatus();
   if (st.ready) return true;
   const fora = st.reason === "error" || st.reason === "gone"; // a IA está configurada, o Home Assistant (ou o CorrerIA) só não deixou

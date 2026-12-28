@@ -1,7 +1,32 @@
 /* Lista: os cliques. */
+import { buscaPreco } from "../api/search.js";
+import { erroMsg, toast } from "../api/server.js";
+import { PARECIDOS, PROCURADOS, buscarItem } from "../components/nav.js";
+import { mudaLista } from "../components/selection.js";
+import { abreFotoLb } from "../components/window.js";
+import { $, arr } from "../core/boot.js";
+import { tudo } from "../core/navigation.js";
+import { salvar } from "../core/save.js";
+import { D, G, MODO, SETORES, estado } from "../core/state.js";
+import { dataBR, diasAte, norm } from "../helpers/format.js";
+import { ehEscolha, ehSim, igualQ, itemDe, noSetor, nomeDoItem, setorDe, trocaPorSimilar } from "../helpers/price-math.js";
+import { trocaNome } from "./add-item.js";
+import { SIM_NOME, SIM_SALVOS } from "./benefits.js";
+import { itemDaLista } from "./chat.js";
+import { CMP, CMP_VOLTA, histCmp, pintaCmp, qtdDe, setCMP, setCMP_VOLTA } from "./compare.js";
+import { entraNaLista, pintaHist, vaiProHistorico } from "./history.js";
+import { guardarVersao } from "./integrations.js";
+import { DET_ABERTO } from "./list-item.js";
+import { SELL, compraHoje, pintaLista, setSELL_DESFAZ, toastDesfazer } from "./list.js";
+import { listaAtual, listaObj, listasOn, naListaAtual, nomeLista, porBloqueado } from "./lists.js";
+import { pintaOfertasTela } from "./offers.js";
+import { maisPago, pagoDoItem } from "./paid-price.js";
+import { abreAvaliacao } from "./review.js";
+import { mandaLista } from "./shopping.js";
+
 window.addEventListener('popstate', function(){
-  if (CMP_VOLTA){ var f = CMP_VOLTA; CMP_VOLTA = null; f(); return; }  // a entrada desfeita ao sair
-  if (CMP && !histCmp()){ CMP = null; pintaCmp(); }  // o Voltar do celular
+  if (CMP_VOLTA){ var f = CMP_VOLTA; setCMP_VOLTA(null); f(); return; }  // a entrada desfeita ao sair
+  if (CMP && !histCmp()){ setCMP(null); pintaCmp(); }  // o Voltar do celular
 });
 $('wish').addEventListener('click', function(e){
   var b = e.target.closest('[data-setor] > button'); if (!b) return;
@@ -44,7 +69,7 @@ $('wish').addEventListener('click', function(e){
       // O similar que entrou como outro item sai pelo mesmo botão, com o Desfazer; o que é o próprio item (o nome sem a marca é o dele) continua com
       // o aviso
       if (ja >= 0 && estado.lista[ja] !== orig){
-        SELL_DESFAZ = JSON.stringify({lista:estado.lista, historico:estado.historico, listas:estado.listas, reposicao:estado.reposicao});
+        setSELL_DESFAZ(JSON.stringify({lista:estado.lista, historico:estado.historico, listas:estado.listas, reposicao:estado.reposicao}));
         var a = listaAtual(), it_ = estado.lista[ja];
         if (a && arr(it_.listas).length > 1) it_.listas = arr(it_.listas).filter(function(id){ return id !== a; });
         else vaiProHistorico(estado.lista.splice(ja, 1));

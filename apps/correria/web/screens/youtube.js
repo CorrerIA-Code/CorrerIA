@@ -1,12 +1,19 @@
 /* O YouTube na Tela cheia. */
-const ytPode = e => !!(e && e.youtube && e.youtube.ligado && e.painel_cabecalho);
+import { api, pedir } from "../api/server.js";
+import { $, esc, guardar, ic } from "../components/icons.js";
+import { contarAoPainel, esperarLugar, fixa } from "../core/panel-messages.js";
+import { S } from "../core/state.js";
+import { siteFora } from "../core/theme.js";
+import { YT, nvAbrir, nvOuvir, nvTela, recolher, ytFixo } from "./full-screen.js";
+
+export const ytPode = e => !!(e && e.youtube && e.youtube.ligado && e.painel_cabecalho);
 // o botão de tela toda do próprio player só funciona se o quadro do Home Assistant deixar (allow="fullscreen" em toda a
 // volta); sem isso, ele sai (fs=0) e o Ampliar daqui faz o papel
 const ytFs = () => !!document.fullscreenEnabled;
-const ytNv = () => !!(S.e && S.e.chrome && S.e.chrome.ligado);
-const ytChrome = () => YT.modo === 'chrome' && ytNv();
-const ytEhLink = t => /youtu\.?be|^[A-Za-z0-9_-]{11}$/i.test(String(t || '').trim());
-const espera = ms => new Promise(r => setTimeout(r, ms));
+export const ytNv = () => !!(S.e && S.e.chrome && S.e.chrome.ligado);
+export const ytChrome = () => YT.modo === 'chrome' && ytNv();
+export const ytEhLink = t => /youtu\.?be|^[A-Za-z0-9_-]{11}$/i.test(String(t || '').trim());
+export const espera = ms => new Promise(r => setTimeout(r, ms));
 function ytSrc(v) {
   const p = new URLSearchParams({ autoplay: '1', playsinline: '1', rel: '0', enablejsapi: '1', origin: location.origin, fs: ytFs() ? '1' : '0' });
   if (v.lista) p.set('list', v.lista);
@@ -15,7 +22,7 @@ function ytSrc(v) {
   return `https://www.youtube.com/embed/${v.id ? encodeURIComponent(v.id) : 'videoseries'}?${p}`;
 }
 const YT_ERRO = { 100: 'Este vídeo não existe mais ou é privado.', 2: 'Este vídeo não abriu aqui.', 5: 'Este vídeo não abriu aqui.' };
-const SAIBA = {
+export const SAIBA = {
   /* Os mesmos passos no cartão (aqui) e no Saiba mais da Tela cheia */
   // Na Tela cheia, os nomes sem o link, que abriria o navegador; a chave se cola fora dela
   chave: aqui => { const site = aqui ? siteFora : (h, t) => `<b>${t}</b>`; return `<div class="yt-saiba"><p>A chave é grátis e vale até 100 buscas por dia.</p><ol>
@@ -30,7 +37,7 @@ const SAIBA = {
       <li>Volte aqui: o botão do Chrome virtual aparece no alto do YouTube.</li></ol>
       <p>Só na rede de casa. Netflix, Prime Video e Disney+ não tocam nele.</p></div>`,
 };
-function ytEl() {
+export function ytEl() {
   let el = $('#yt');
   if (!el) {
     el = document.createElement('section');
@@ -66,7 +73,7 @@ function ytEscolha() {
       : YT.dados && !YT.res ? '<p class="vazio">Os vídeos que você abrir aqui ficam em Recentes.</p>' : ''}
       ${YT.dados && !ytNv() && S.e && S.e.chrome && S.e.chrome.disponivel ? `<p class="dica yt-nv-dica">${ic('chrome', 'ic-s')}Também dá para assistir num Chrome virtual. <button type="button" class="yt-link" data-a="yt-saiba" data-v="nv" aria-expanded="${YT.saiba === 'nv'}">Saiba mais</button></p>${YT.saiba === 'nv' ? SAIBA.nv() : ''}` : ''}`;
 }
-function ytDesenhar() {
+export function ytDesenhar() {
   const on = !!(S.cheia && YT.aberto);
   document.body.classList.toggle('yt-on', on);
   document.body.classList.toggle('yt-junto', on && !!S.aberta);
@@ -157,7 +164,7 @@ window.addEventListener('message', ev => {
     if (antes[0] !== YT.agora || antes[1] !== (YT.pos && YT.pos.i)) ytDesenhar();
   }
 });
-function ytComando(func) {  // a API do iframe, por postMessage
+export function ytComando(func) {  // a API do iframe, por postMessage
   const q = $('#yt .yt-tela iframe');
   try { if (q) q.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [], id: 1, channel: 'widget' }), 'https://www.youtube.com'); } catch { /* fechou */ }
 }
@@ -166,12 +173,12 @@ function ytTemProxima() {
   if (!v || YT.erro || !(v.lista || (v.fila && v.fila.length))) return false;
   return !(YT.pos && YT.pos.n && YT.pos.i >= YT.pos.n - 1);
 }
-async function ytCarregar() {
+export async function ytCarregar() {
   try { YT.dados = await pedir('youtube'); } catch (err) { YT.msg = err.message; }
   if (YT.aberto && ytChrome() && !YT.nv) nvAbrir();
   ytDesenhar();
 }
-function ytAbrir() {
+export function ytAbrir() {
   if (!S.cheia || !ytPode(S.e)) return;
   if (!YT.aberto) {
     if (S.aberta && !fixa()) recolher();
@@ -184,14 +191,14 @@ function ytAbrir() {
   contarAoPainel();
   ytCarregar();
 }
-function ytFechar() {
+export function ytFechar() {
   if (YT.amplo) ytAmplo(false);
   Object.assign(YT, { aberto: false, video: null, erro: 0, nv: null, res: null, msg: '', saiba: '', agora: '', pos: null });
   ytDesenhar();
   contarAoPainel();
 }
-function ytAlternar() { if (YT.aberto) ytFechar(); else ytAbrir(); }
-async function ytTocar(corpo, fila) {
+export function ytAlternar() { if (YT.aberto) ytFechar(); else ytAbrir(); }
+export async function ytTocar(corpo, fila) {
   YT.msg = '';
   try {
     const r = await api.post('youtube/abrir', corpo);
@@ -205,7 +212,7 @@ async function ytTocar(corpo, fila) {
   } catch (err) { YT.msg = err.message; }
   ytDesenhar();
 }
-async function ytIr() {
+export async function ytIr() {
   const t = YT.q.trim();
   if (!t) return;
   if (ytEhLink(t) || !(YT.dados && YT.dados.chave)) return ytTocar({ link: t });
@@ -218,7 +225,7 @@ async function ytIr() {
   YT.buscando = false;
   ytDesenhar();
 }
-function ytAmplo(on, voltou) {
+export function ytAmplo(on, voltou) {
   if (!!YT.amplo === on || (on && !YT.aberto)) return;
   YT.amplo = on;
   if (on) history.pushState({ ...(history.state || {}), ytAmplo: 1 }, '');

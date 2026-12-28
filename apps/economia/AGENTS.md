@@ -20,7 +20,7 @@ Compara a lista de compras da casa nas farmácias, mercados e pet shops perto do
 
 ## Regras que não mudam
 
-- **Dados pessoais só dentro do Home Assistant** (`/data`). O GitHub tem só o código. Nunca mandar o e-mail do dono
+- **Dados pessoais só dentro do Home Assistant** (`/data`). O GitHub tem só o código. Nunca mandar o e-mail de alguém
   (ou de ninguém) para serviço externo, cabeçalho ou URL.
 - **Chaves e senhas** (Shopee, AliExpress, SerpApi, Google, Brave, Instagram, Mercado Livre) ficam só em `/data/segredos.json` (modo 600) e
   **nunca voltam para a página** (a API devolve só "tem chave"). Ninguém pede chave pelo chat: o usuário cola no app.
@@ -65,7 +65,7 @@ Só para testes: `OFERTAS_VTEX_TESTE` (lojas VTEX falsas), `OFERTAS_ML_API`/`OFE
 - **Os odiados do InventarIA somem de tudo**; só o Escolher a marca os mostra, no fim, em cinza.
 - **Listas geradas não se editam à mão**: `app/itens_comuns.txt` (`tools/itens_comuns.py`) e `app/farmacia_popular.json`
   (`tools/farmacia_popular.py`).
-- Uma ideia para propor? Veja antes as que o dono já recusou: `docs/rules/ideas.md`.
+- Uma ideia para propor? Veja antes as que já foram recusadas: `docs/rules/ideas.md`.
 
 ## Vai mexer em quê → leia isto
 

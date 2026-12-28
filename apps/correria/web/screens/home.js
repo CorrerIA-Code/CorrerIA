@@ -1,9 +1,31 @@
 /* A tela Agora. */
+import { pedir } from "../api/server.js";
+import { linhasModelos } from "../components/ai-card.js";
+import { maiuscula } from "../components/ai-usage.js";
+import { esc, ic } from "../components/icons.js";
+import { FALTOU, LIGAR_APPS, cardDeNovo, paraVer, veio } from "../components/news-badge.js";
+import { linhaBackup, linhaGoogle, linhaUrgente } from "../components/quota.js";
+import { render } from "../core/render.js";
+import { S, lateral } from "../core/state.js";
+import { cab, dobrarTudoBt } from "../core/theme.js";
+import { PRODUTOS, marcaNome } from "../shared/about.js";
+import { PALETA } from "../shared/palette.js";
+import { toast } from "../shared/toast.js";
+import { botaoAdicionar, botaoProcurar } from "./add-menu.js";
+import { IC_FIXO, IC_MODELO } from "./boards.js";
+import { SEM_CARTOES, botaoOrdem, carregarCasa, cartoesGraficos, casaErro } from "./charts.js";
+import { botaoCheia } from "./chat.js";
+import { quadrosOn } from "./find-things.js";
+import { cardGov } from "./gov-emails.js";
+import { eyebrowApp, tituloTela, topoTela } from "./more.js";
+import { iaOn } from "./rounds-ask.js";
+import { avisoDados, pendentes } from "./settings.js";
+
 /* ----------: a tela Agora. Sem a IA, é onde o app abre; com ela, a primeira linha do Mais. No alto, Hoje nos apps (a ferramenta agora de cada app);
    depois as listas ligadas do Quadro, as mesmas da Tela cheia (o Tempo, a energia, o Placar e as listas de sensores). Lê de novo a cada 30 s. */
 const AGORA_MS = 30000;
 let agoraLendo = false, agTentou = 0;
-function carregarAgora(novo) {
+export function carregarAgora(novo) {
   if (agoraLendo) return;
   agoraLendo = true; agTentou = Date.now();
   pedir('agora' + (novo ? '?novo=1' : ''), { cache: 'no-store', priority: 'low' })
@@ -11,9 +33,9 @@ function carregarAgora(novo) {
     .catch(err => { if (S.ag && !FALTOU.agora) toast(err.message); FALTOU.agora = err; })  // Com os de antes na tela, avisa uma vez
     .finally(() => { agoraLendo = false; if (naAgora()) render(); });
 }
-const naAgora = () => !!S.e && (S.tela === 'agora' || (!S.tela && !iaOn(S.e)));
+export const naAgora = () => !!S.e && (S.tela === 'agora' || (!S.tela && !iaOn(S.e)));
 // pelo id (resolvia) ou pelo nome (ResolvIA); as etapas e as ferramentas da casa vêm com o nome Home Assistant
-const icApp = id => {
+export const icApp = id => {
   const n = String(id || '-').toLowerCase();
   return ['casa', 'home assistant'].includes(n) ? 'casa' : (PRODUTOS.find(p => p[0].toLowerCase() === n || p[1].toLowerCase().startsWith(n)) || [])[2] || 'layers';
 };
@@ -25,7 +47,7 @@ const TIPO_IC = { remedio: 'pill', rotina: 'spray-can', conta: 'receipt', manute
   beneficio: 'gift', oportunidade: 'chart', saldo: 'wallet', bloco: 'book-open', serie: 'tv', filme: 'clapperboard', jogo: 'gamepad', livro: 'book',
   horas: 'clock', nota: 'receipt', novidade: 'sparkles', recall: 'alert' };
 /* Sem o Abrir, aqui e nos gráficos da casa. A linha do Hoje nos apps sem o Adicionar da 1.105.0, e sem o Em dia */
-function cardHojeApps(A) {
+export function cardHojeApps(A) {
   const app = a => `<div class="ag-app" data-app="${esc(a.app)}"><div class="ag-app-h"><span class="rot-ic">${ic(icApp(a.app))}</span><b>${marcaNome(a.nome)}</b></div>
       <ul class="ag-linhas">${a.linhas.map(l => `<li${l.tom ? ` class="${l.tom}"` : ''}><span class="ag-l-ic" aria-hidden="true">${ic(TIPO_IC[l.tipo] || icApp(a.app))}</span><span class="ag-t">${esc(l.texto)}</span>${l.detalhe ? `<small>${esc(l.detalhe)}</small>` : ''}</li>`).join('')}</ul>
       ${a.total > a.linhas.length ? `<p class="ag-mais">e mais ${a.total - a.linhas.length}</p>` : ''}</div>`;
@@ -39,7 +61,7 @@ function cardHojeApps(A) {
    grandes e a barra de cabo de guerra); com mais, o ranking; embaixo, quem está na frente e por quantos pontos. As cores são as do CorrerIA, uma por
    pessoa, na ordem da CronologIA. O compacto: o ranking, sem a linha de baixo nem o prêmio */
 const COR_PESSOA = ['var(--accent)', '#5b8def', '#3fbf8f', '#b07cf0', '#e86f9a', '#4fb3d9', '#d9a441', '#8a94a2'];
-function cardPlacarAgora(p) {
+export function cardPlacarAgora(p) {
   const P = p.placar, comp = p.tamanho === 'compacto', cor = i => COR_PESSOA[i % COR_PESSOA.length];
   const gente = P.pessoas.map((x, i) => ({ ...x, i })), ord = [...gente].sort((a, b) => b.pontos - a.pontos);
   const lider = /^(empate|ningu)/i.test(P.lider || '') ? '' : P.lider || '';
@@ -113,9 +135,9 @@ function cardEnergia(p) {
           <span class="en-bar" aria-hidden="true"><s style="--c:${cor(l)};width:${Math.max(1.5, Math.round((l.n / total) * 1000) / 10)}%"></s></span></li>`).join('')}</ul>
       </div></section>`;
 }
-const urlFoto = id => new URL('api/fotos/' + id, location.href).pathname;  // A cópia de uma foto do quadro Fotos
+export const urlFoto = id => new URL('api/fotos/' + id, location.href).pathname;  // A cópia de uma foto do quadro Fotos
 const FOTO_EXEMPLO = '<svg class="qp-foto" viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#8fc7e8"/><circle cx="246" cy="46" r="20" fill="#ffd76a"/><path d="M0 132 78 62l54 50 44-36 144 84v20H0z" fill="#5c8f7b"/><path d="M0 150c70-22 150-18 320 6v24H0z" fill="#3f6f57"/></svg>';
-function cardPagina(p) {
+export function cardPagina(p) {
   if (p.fotos) return `<section class="card ag-pag" id="ag-${esc(p.id)}">${cab('image', esc(p.titulo))}${p.fotos.uma ? `<img class="qp-foto" src="${esc(urlFoto(p.fotos.uma))}" alt="Uma foto do álbum">` : FOTO_EXEMPLO}</section>`;  // Só a Prévia
   if (p.tempo && p.tempo.agora) return cardTempo(p);
   if (p.energia && p.linhas.some(l => l.n > 0)) return cardEnergia(p);
@@ -247,7 +269,7 @@ function valorQd(l) {
    <app>» onde agir; sem os números, o porquê («Atualize o InventarIA para ver os números dele.»). O servidor guarda 10 minutos; a tela lê de novo a
    cada 5. A Saúde da casa que está nos quadros não aparece duas vezes. */
 const CASA_MS = 300000;
-function telaAgora(e, inicio) {
+export function telaAgora(e, inicio) {
   if (S.ag === undefined) { S.ag = null; carregarAgora(); } else if (!agoraLendo && !S.agEm && !FALTOU.agora) carregarAgora();
   if (S.casaG === undefined && e.apps.length) { S.casaG = null; carregarCasa(); }
   const A = S.ag;

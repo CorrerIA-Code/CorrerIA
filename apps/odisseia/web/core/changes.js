@@ -1,14 +1,32 @@
 /* As mudanças: mandar, desfazer e receber as dos outros aparelhos. */
+import { abrirNovo } from "../api/lists.js";
+import { soCategoria } from "../components/nav.js";
+import { abrirAdicionar } from "../components/voice.js";
+import { ligados, temFonte } from "../helpers/format.js";
+import { carregarGr, telaGr } from "../screens/charts.js";
+import { carregarIA } from "../screens/chat.js";
+import { abrirJuntos, porJuntos } from "../screens/draw-title.js";
+import { FALTA, pedirDeNovo } from "../screens/home.js";
+import { porNovas } from "../screens/more.js";
+import { carregarBib } from "../screens/prices.js";
+import { carregarNov } from "../screens/research.js";
+import { salvarNotas } from "../screens/title-sheet.js";
+import { toast } from "../shared/toast.js";
+import { abrirFolha, fecharFolha } from "./navigation.js";
+import { render } from "./render.js";
+import { JANELA, S, api, avisar, daRede } from "./state.js";
+import { aplicarCor } from "./theme.js";
+
 /* ---------- as ações */
-function trocar(t) {
+export function trocar(t) {
   const i = S.e.titulos.findIndex(x => x.id === t.id);
   if (i >= 0) S.e.titulos[i] = t; else S.e.titulos.unshift(t);
 }
 // a revisão: depois de gravar daqui, a revisão nova só vale se é a seguinte à que a tela tinha; senão, outro aparelho (ou o
 // CorrerIA) gravou no meio, e a revisão nova já conta a dele: a próxima conferida traz a lista de novo
-const novaRev = rev => { if (rev === S.e.rev + 1) S.e.rev = rev; };
+export const novaRev = rev => { if (rev === S.e.rev + 1) S.e.rev = rev; };
 // a lista mudou no servidor ou o dia virou (o hoje do servidor): a tela lê de novo
-async function conferirRev() {
+export async function conferirRev() {
   const r = await api.get('rev');
   if (r.rev !== S.e.rev || (r.hoje && r.hoje !== S.e.hoje)) await carregar();
   else {  // Lidas em outro aparelho, ou achadas agora; E a escolha de quem chamou
@@ -18,7 +36,7 @@ async function conferirRev() {
   }
 }
 // Concluído sem guardar o que foi concluído: o servidor tirou da lista e devolveu como estava, para o Desfazer
-function saiuConcluido(r) {
+export function saiuConcluido(r) {
   const fora = r.concluidos;  // o mudar_titulo sempre manda a lista (vazia: nada saiu)
   if (!fora.length) return false;
   const ids = new Set(fora.map(t => t.id));
@@ -30,7 +48,7 @@ function saiuConcluido(r) {
   return true;
 }
 // aviso: o que dizer quando o título andou (a situação, o episódio, a página), com o Desfazer. Devolve se gravou
-async function mudar(id, campos, aviso) {
+export async function mudar(id, campos, aviso) {
   try {
     const r = await api.post('titulo', { acao: 'mudar', id, campos });
     if (saiuConcluido(r)) { novaRev(r.rev); render(); return true; }
@@ -43,11 +61,11 @@ async function mudar(id, campos, aviso) {
   } catch (err) { toast(err.message); return false; }
 }
 // Antes: a situação, o episódio, a página e a data como estavam (o servidor manda, e põe de volta)
-const desfazer = (id, antes) => ({ rotulo: 'Desfazer', fazer: async () => {
+export const desfazer = (id, antes) => ({ rotulo: 'Desfazer', fazer: async () => {
   try { const v = await api.post('titulo', { acao: 'desfazer', id, antes }); trocar(v.titulo); novaRev(v.rev); delete S.tempEsc[id]; render(); toast('Desfeito.'); } catch (err) { toast(err.message); }
 } });
 // Um título que sai da lista (o Apagar da ficha) volta pelo Desfazer, com a capa, as notas e o episódio: o mesmo caminho do Selecionar
-async function tirarDaLista(id, aviso) {
+export async function tirarDaLista(id, aviso) {
   const r = await api.post('titulo', { acao: 'apagar_varios', ids: [id] });
   S.e.titulos = S.e.titulos.filter(t => t.id !== id);
   novaRev(r.rev);
@@ -56,7 +74,7 @@ async function tirarDaLista(id, aviso) {
     try { const v = await api.post('titulo', { acao: 'restaurar', titulos: r.apagados }); v.titulos.forEach(trocar); novaRev(v.rev); render(); toast('Desfeito.'); } catch (err) { toast(err.message); }
   } });
 }
-async function carregar() {
+export async function carregar() {
   const e = await api.get('estado');
   const primeira = !S.e;
   S.e = e;
@@ -66,7 +84,7 @@ async function carregar() {
   if (primeira) { carregarIA(); abrirDeInicio(); salvarNotas(); }
 }
 // A conexão voltou: as notas que esperavam vão, e o que não tinha vindo vem sozinho
-function religar() {
+export function religar() {
   salvarNotas();
   const gr = daRede(S.gr.erro) && telaGr(), nov = daRede(S.novErro), bib = daRede(S.bibErro);
   // Também os cartões das Configurações e as janelas dos backups e da coleção
@@ -94,7 +112,7 @@ function abrirDeInicio() {
   else if (S.titPend) abrirTitulo(S.titPend);
 }
 // O caminho /titulo/<id> (o Procurar do CorrerIA)
-function abrirTitulo(id) {
+export function abrirTitulo(id) {
   S.titPend = S.e ? '' : id;
   if (!S.e) return;
   if (S.e.titulos.some(t => t.id === id)) abrirFolha({ tipo: 'titulo', id }); else toast('Este título não está mais aqui.');

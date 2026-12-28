@@ -1,11 +1,29 @@
 /* As oportunidades de investimento. */
+import { FALTA, faltaCartao } from "../api/server.js";
+import { ic } from "../components/date-field.js";
+import { bancoPorNome, semAcento } from "../components/photos.js";
+import { dobrarRot, iaOn, linhaChave, maisCab, maisLead, maisTela, rotuloCampo, tituloLinha } from "../components/search.js";
+import { FOLHA } from "../components/sheet.js";
+import { render } from "../core/render.js";
+import { api } from "../core/save.js";
+import { S } from "../core/state.js";
+import { diasTxt, maiuscula, numeroOutro } from "../helpers/cash-math.js";
+import { NF0, brl, diasEntre, esc, fData, hoje, iso, pData, plural, store } from "../helpers/format.js";
+import { aliquota, taxaAnual, tipoDe } from "../helpers/investments-math.js";
+import { site } from "../shared/ai-usage.js";
+import { brlCurto, metaNivel } from "./bank-form.js";
+import { escolhaDias } from "./entry-form-parts.js";
+import { oportOn } from "./promotions.js";
+import { naoConferiu, progConf } from "./saving-tips.js";
+import { quemRecebe, semAviso, subOpcoes } from "./settings.js";
+
 /* --------- Oportunidades de investimento: as taxas do Tesouro Direto e as ofertas das páginas escolhidas (lidas pela IA
    no servidor), comparadas com o alvo de cada família e com os seus investimentos. A conta é a mesma do calc.py
    (equivalente, passa_alvo e comparar_meus); o aviso no celular fica em Mais › Configurações › Opções. */
 const GRUPO_IDX = { cdi_pct: 'pos', cdi_mais: 'pos', selic_mais: 'pos', poupanca: 'pos', pre: 'pre', ipca_mais: 'ipca' };
 const ALVO_GRUPO = { pos: 'op_cdi', pre: 'op_pre', ipca: 'op_ipca' };
 const GRUPOS_OP = [['pos', 'Pós-fixado'], ['pre', 'Prefixado'], ['ipca', 'IPCA+']];
-const r2 = v => Math.round(v * 100) / 100;
+export const r2 = v => Math.round(v * 100) / 100;
 // o rendimento como o de um CDB, na unidade da família (pos: % do CDI; pre: % ao ano; ipca: IPCA + %); isento de IR: a
 // taxa que um CDB precisaria ter para render o mesmo depois do IR do prazo até o vencimento (sem vencimento, 15%)
 function equivalente(x, I = S.d.indices, h = hoje()) {
@@ -47,15 +65,16 @@ const anualGrupo = (grupo, v, I = S.d.indices) => { const cdi = (+I.cdi || 0) / 
 const rendeUmAno = (grupo, v, valor, I = S.d.indices) => r2((+valor || 0) * anualGrupo(grupo, v, I) * (1 - aliquota('reg', 365)));
 // como o banco escreve (taxa_txt e valor_txt no oportunidades.py)
 // casas = 0: inteiro quando dá, senão uma casa (113,9% do CDI)
-const numOp = (v, casas = 2) => casas === 0 ? (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1).replace('.', ',')) : v.toFixed(casas).replace('.', ',');
+export const numOp = (v, casas = 2) => casas === 0 ? (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1).replace('.', ',')) : v.toFixed(casas).replace('.', ',');
 function taxaOp(x) {
   const t = +x.taxa || 0;
   return { selic_mais: t > 0.004 ? `Selic + ${numOp(t)}%` : 'Selic', pre: `${numOp(t)}% ao ano`, ipca_mais: `IPCA + ${numOp(t)}%`,
     cdi_pct: `${numOp(t, 0)}% do CDI`, cdi_mais: `CDI + ${numOp(t)}%` }[x.indexador] || '';
 }
 const valorOp = (grupo, v) => ({ pos: `${numOp(v, 0)}% do CDI`, pre: `${numOp(v)}% ao ano`, ipca: `IPCA + ${numOp(v)}%` }[grupo] || '');
-let oportPedido = null, oportTimer = null, OP_TODAS = false;
-function carregarOport(forcar) {
+export let oportPedido = null, oportTimer = null, OP_TODAS = false;
+export function setOP_TODAS(v) { return (OP_TODAS = v); }
+export function carregarOport(forcar) {
   if (oportPedido && forcar === undefined) return oportPedido;
   oportPedido = (forcar === undefined ? api.oportunidades() : api.oportConferir(forcar)).then(r => {
     S.oport = r;
@@ -79,13 +98,13 @@ const PAGINAS_BANCOS = [
   ['PagBank', ['pagbank', 'pag bank', 'pagseguro', 'pag seguro'], 'https://pagbank.com.br/cdb'],
   ['Inter', ['inter'], 'https://inter.co/pra-voce/investimentos/meu-porquinho/'],
 ];
-const URL_OFERTAS = /^https?:\/\/[^\s/$.?#][^\s]*$/i;
-function paginaPronta(nome) {
+export const URL_OFERTAS = /^https?:\/\/[^\s/$.?#][^\s]*$/i;
+export function paginaPronta(nome) {
   const n = semAcento(nome).replace(/[^a-z0-9]+/g, ' ').trim().replace(/^banco /, '');
   const x = PAGINAS_BANCOS.find(([, nomes]) => nomes.some(a => n === a || n.startsWith(a + ' ')));
   return x ? x[2] : '';
 }
-function paginasDosBancos(d = S.d) {
+export function paginasDosBancos(d = S.d) {
   const paginas = [], sem = [], vistas = new Set();
   for (const b of d.bancos || []) {
     const nome = String(b.nome || '').trim();
@@ -96,7 +115,7 @@ function paginasDosBancos(d = S.d) {
   }
   return { paginas, sem };
 }
-const dominioUrl = url => String(url || '').replace(/^https?:\/\/(www\.)?/i, '').split(/[/?#]/)[0];
+export const dominioUrl = url => String(url || '').replace(/^https?:\/\/(www\.)?/i, '').split(/[/?#]/)[0];
 function linhaOport(x) {
   const eq = equivalente(x), passa = passaAlvo(x), m = compararMeus(x);
   // A da busca na internet diz o banco e onde foi vista, com a data
@@ -123,7 +142,7 @@ function inputAlvo(grupo) {
   const x = val ? `<button type="button" class="op-alvo-x" tabindex="-1" data-a="op-alvo-limpar" data-k="${k}" aria-label="Tirar o alvo">${ic('x', 'ic-s')}</button>` : '';
   return `<span class="op-alvo"><label class="op-alvo-t" for="op-alvo-${k}">Alvo</label><span class="pref mini">${grupo === 'ipca' ? `<span>IPCA +</span>${inp}<span>%</span>` : `${inp}<span>${grupo === 'pos' ? '% do CDI' : '% ao ano'}</span>`}${x}</span></span>`;
 }
-function cardOportunidades() {
+export function cardOportunidades() {
   if (!oportOn()) return '';  // Desligadas (Configurações › Opções › Oportunidades), somem do Invest e da busca
   const O = S.oport;
   if (O === undefined && !FALTA.has('oport')) carregarOport();
@@ -172,7 +191,7 @@ function cardOportunidades() {
   return h + '</section>';
 }
 // o aviso no celular (como o aviso de prazos do ResolvIA): o horário, Testar ao lado e quem recebe
-function opcoesOport() {
+export function opcoesOport() {
   const a = S.d.ajustes, on = oportOn(), aviso = on && a.op_aviso === true;
   let h = `<section class="card" id="op-oport">${maisCab('target', 'Oportunidades')}
     ${maisLead(`Avisa quando um investimento chega ao alvo ou, sem alvo, rende mais que os seus${iaOn() ? ', e as assinaturas em promoção' : ''}. Os alvos ficam em <button class="link-in" data-a="tab" data-v="mais" data-ancora="oportunidades">Mais › Índices e oportunidades</button>.`)}
@@ -192,7 +211,7 @@ function opcoesOport() {
 }
 // O Procurar sozinho dos benefícios, como o aviso das oportunidades: o Horário, o A cada, Quem recebe e o Testar
 const BEN_DIAS = [[7, '7 dias'], [15, '15 dias'], [30, '30 dias']];
-function opcoesBen() {
+export function opcoesBen() {
   if (!iaOn()) return '';
   const a = S.d.ajustes, on = a.ben_auto === true, dias = numeroOutro(a.ben_dias, 'dias') || 30;
   let h = `<section class="card" id="op-ben">${maisCab('gift', 'Benefícios')}
@@ -207,5 +226,5 @@ function opcoesBen() {
   }
   return h + '</section>';
 }
-const linhaChaveIdx = I => `<div class="linha-sw idx-sw"><div>${tituloLinha('refresh', 'Atualizar sozinho')}<span>O CDI, a Selic, o IPCA e a TR ficam sempre em dia.</span></div>
+export const linhaChaveIdx = I => `<div class="linha-sw idx-sw"><div>${tituloLinha('refresh', 'Atualizar sozinho')}<span>O CDI, a Selic, o IPCA e a TR ficam sempre em dia.</span></div>
   <button class="sw${I.auto ? ' on' : ''}" data-a="indices-auto" role="switch" aria-checked="${!!I.auto}" aria-label="Atualizar sozinho"></button></div>`;

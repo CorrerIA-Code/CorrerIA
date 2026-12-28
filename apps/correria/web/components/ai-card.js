@@ -1,5 +1,16 @@
 /* O cartão da IA, a Memória da IA e o Falar nas Configurações. */
-function cardIA(e) {
+import { api, mudou } from "../api/server.js";
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { cab, rotulo, soDono, tituloLinha } from "../core/theme.js";
+import { quando } from "../screens/conversations.js";
+import { site } from "../shared/ai-usage.js";
+import { administra } from "../shared/home-assistant.js";
+import { daCasa } from "../shared/house.js";
+import { esc, ic } from "./icons.js";
+import { VOZ, vozAlta } from "./voice.js";
+
+export function cardIA(e) {
   const i = e.ia || {}, L = (e.ias || {}).lista || [], sel = (e.ias || {}).escolhida || '', pesq = (e.ias || {}).pesquisa || '';
   if (!e.apps.some(a => a.ferramentas) && !L.length) return '';
   // como nos outros apps: o estado (verde quando está tudo certo), a caixa de seleção da IA e o Verificar de novo
@@ -45,7 +56,7 @@ function cardIA(e) {
 }
 
 // O nome de uma escolha de IA (uma do Home Assistant ou uma das que têm a chave aqui); "" na padrão
-function nomeIA(v) {
+export function nomeIA(v) {
   const x = ((S.e.conversa_ia || {}).opcoes || []).find(o => o.id === v && v !== 'ha') || ((S.e.ias || {}).lista || []).find(o => o.id === v);
   return x ? x.nome : '';
 }
@@ -53,7 +64,7 @@ function nomeIA(v) {
 /* Configurações › Integrações › Gemini, Claude e ChatGPT, depois do Uso da IA: a chave de cada um (só o fim volta), o Salvar e testar, os passos com
    os links (abertos sem a chave, recolhidos com ela), o modelo numa caixa de seleção e a nota do provedor. E Chaves para os apps: a chave «Os apps
    podem usar estas chaves», os limites de cada app e quem usou. */
-const CH = {
+export const CH = {
   gemini: { nome: 'Gemini', ic: 'sparkles', lead: 'Com a chave, o Gemini pode responder na Conversa.',
     passos: () => `<div class="yt-saiba"><ol>
         <li>Entre no ${site('https://aistudio.google.com/apikey', 'Google AI Studio')} com a sua conta do Google.</li>
@@ -73,7 +84,7 @@ const CH = {
         <li>Em ${site('https://platform.openai.com/settings/organization/api-keys', 'API keys')}, toque em <b>Create new secret key</b>.</li>
         <li>Copie a chave (começa com sk-), cole aqui e toque em <b>Salvar e testar</b>.</li></ol></div>` },
 };
-function cardChave(e, prov) {
+export function cardChave(e, prov) {
   const C = (e.central || {})[prov] || {}, X = CH[prov], M = C.modelos || [];
   // As opções são as que o Google, a Anthropic e a OpenAI servem hoje. O escolhido só fica depois de responder a um teste (o campo espera), e o app
   // diz quando o de antes saiu do ar e qual entrou no lugar: no alto, O mais novo: o app troca sozinho para o do mesmo tipo do escolhido, depois do
@@ -90,14 +101,14 @@ function cardChave(e, prov) {
       ${!administra() ? '' : `${C.chave ? `<details class="uso-ult ch-como" data-v="${prov}"${(S.chComo || {})[prov] ? ' open' : ''}><summary>${ic('chev', 'ic-s')}${ic('key', 'ic-s')}Como criar outra chave</summary>${X.passos()}</details>` : X.passos()}
       <div class="dados-acoes${C.chave ? ' dois' : ''}">${C.chave ? `<button class="btn perigo" data-a="ch-apagar" data-v="${prov}">${ic('trash', 'ic-s')}Apagar</button>` : ''}<button class="btn pri" data-a="ch-salvar" data-v="${prov}">${ic('check', 'ic-s')}Salvar e testar</button></div>`}</section>`;
 }
-const CH_SERV = { gerar: 'perguntas à IA', buscar: 'pesquisa na internet', embeddings: 'reconhecer o mesmo produto', transcrever: 'passar a fala para texto' };
+export const CH_SERV = { gerar: 'perguntas à IA', buscar: 'pesquisa na internet', embeddings: 'reconhecer o mesmo produto', transcrever: 'passar a fala para texto' };
 // No Modelo, uma palavra que compara («o mais capaz», «o mais barato») no lugar do preço por milhão de tokens; Ela vem do servidor. Sem o nome da IA
 // (o do cartão): inteiro, a caixa do celular cortava a comparação
 const soNome = nome => nome.replace(/^(Claude|Gemini) /, '');
 const soModelo = m => [soNome(m.nome), m.compara].filter(Boolean).join(' · ');
 /* A lista de modelos é a folha de opções da família (o selectsheet.js, igual nos 8 apps, que só conhece o nome de cada opção). Assim que ela abre,
    entram a frase do O mais novo e a etiqueta Melhor custo-benefício, e o que saiu já foi visto: a linha do alto some */
-const NOVO = 'novo', TROCA_SOZINHO = 'Troca sozinho quando sai um novo do mesmo tipo.';
+export const NOVO = 'novo', TROCA_SOZINHO = 'Troca sozinho quando sai um novo do mesmo tipo.';
 function arrumarLista(folha) {
   const prov = Object.keys(CH).find(p => folha.querySelector(`.ss-sheet[aria-label="Modelo do ${CH[p].nome}"]`)), C = prov && (S.e.central || {})[prov];
   if (!C) return;
@@ -110,22 +121,23 @@ function arrumarLista(folha) {
 }
 /* Com uma caixa de escolha aberta, a tela só é refeita depois de ela fechar: refeita por baixo, a escolha ia para o campo que já tinha saído da
    página e se perdia */
-let refazer = false;
-const folhaAberta = () => !!(window.__selectSheet && window.__selectSheet.isOpen());
+export let refazer = false;
+export function setRefazer(v) { return (refazer = v); }
+export const folhaAberta = () => !!(window.__selectSheet && window.__selectSheet.isOpen());
 new MutationObserver(ms => ms.forEach(m => {
   const folha = nos => [...nos].find(n => n.classList && n.classList.contains('ss-wrap')), abriu = folha(m.addedNodes);
   if (abriu) arrumarLista(abriu);
   if (folha(m.removedNodes) && refazer) render();
 })).observe(document.body, { childList: true });
 // O que saiu, no alto dos Gráficos e da Conversa, até alguém abrir a lista. Só conta uma novidade: não entra no número
-const linhasModelos = e => Object.keys(CH).flatMap(p => (((e.central || {})[p] || {}).linhas || []).map(t => `<button class="aviso-topo novo" data-a="ir-modelos" data-v="${p}">${ic('sparkles', 'ic-s')}<span>${esc(t)}</span>${ic('chev', 'ic-s')}</button>`)).join('');
+export const linhasModelos = e => Object.keys(CH).flatMap(p => (((e.central || {})[p] || {}).linhas || []).map(t => `<button class="aviso-topo novo" data-a="ir-modelos" data-v="${p}">${ic('sparkles', 'ic-s')}<span>${esc(t)}</span>${ic('chev', 'ic-s')}</button>`)).join('');
 
 /* 1.38.0 (o padrão da família): o Falar, com os textos dos outros apps: Pronto para ouvir · Transcreve com…, a Fala para
    texto (Automático: nome, ou um motor do Home Assistant), Verificar de novo e, sem fala para texto, Como configurar. A
    escolhida vale para o microfone da Conversa e para os áudios do WhatsApp. */
 // O Gemini, com a chave daqui, como mais um motor da lista; a frase aparece com ele escolhido, igual nos 8 apps. E o ChatGPT
 const FALA_FORA = { 'correria.gemini': 'O áudio vai para o Google. No nível grátis, o Google usa o áudio para melhorar os produtos dele.', 'correria.chatgpt': 'O áudio vai para a OpenAI.' };
-function cardFalar(e) {
+export function cardFalar(e) {
   const f = e.fala_tela || {}, w = e.fala || {}, escolha = e.fala_escolha || '', ops = f.opcoes || [];
   const st = f.pronta ? ['', 'Pronto para ouvir', `Transcreve com ${esc(f.nome || 'a fala para texto do Home Assistant')}.${f.escolha_sumiu ? ' O escolhido não foi encontrado: usando o automático.' : ''}`]
     : ['erro', 'Sem fala para texto', f.sem_motor ? 'Veja abaixo como ligar.' : esc(f.motivo || '')];

@@ -1,14 +1,26 @@
 /* Os anexos de um item. */
+import { API } from "../api/server.js";
+import { refreshAll } from "../core/render.js";
+import { D, S, aiOn, dataCurta, derive, isBens, isCons, setRev, upsertItem } from "../core/state.js";
+import { $, $$, CAMERA, MULTI_PICK, esc, ic, int, nf1, plural } from "../helpers/format.js";
+import { sugLista, sugUsar } from "../screens/invoice-email.js";
+import { temNota } from "../screens/search.js";
+import { confirmBox, openDialog, requestClose } from "./dialog.js";
+import { notaOn } from "./fields.js";
+import { dlgT } from "./item-row.js";
+import { camera } from "./photos.js";
+import { fail, toast } from "./toast.js";
+
 // ------------------------------------------------------------------ Anexos a nota fiscal, a garantia e o manual de um item da casa ou de um bem; a
 // escritura, o IPVA, o seguro e o CRLV de um bem; o recibo de um vendido. PDF ou foto, até 6 por item, até 15 MB cada. Cada um: Baixar, Ler com a IA
 // (só com Usar IA: sugestões que a pessoa confere), Mandar ao Gemini Notebook (só com o CorrerIA conectado) e Apagar. O número de série do arquivo
 // não é lido nem guardado.
-const ANX_MAX = 6, ANX_MB = 15;
+export const ANX_MAX = 6, ANX_MB = 15;
 const anxTipo = (t) => ({ "application/pdf": "PDF", "image/jpeg": "JPG", "image/png": "PNG", "image/webp": "WebP" }[t] || "Arquivo");
-const anxTam = (n) => (n >= 1048576 ? `${nf1.format(n / 1048576)} MB` : `${int(Math.max(1, Math.round((+n || 0) / 1024)))} KB`);
-const anxUrl = (id, a) => `api/items/${encodeURIComponent(id)}/anexos/${encodeURIComponent(a.file)}`;
+export const anxTam = (n) => (n >= 1048576 ? `${nf1.format(n / 1048576)} MB` : `${int(Math.max(1, Math.round((+n || 0) / 1024)))} KB`);
+export const anxUrl = (id, a) => `api/items/${encodeURIComponent(id)}/anexos/${encodeURIComponent(a.file)}`;
 const anxDono = (id) => D.itemById.get(id) || (S.sold || []).find((v) => v.id === id) || null;
-const anxDe = (id, file) => ((anxDono(id) || {}).anexos || []).find((a) => a.file === file) || null;
+export const anxDe = (id, file) => ((anxDono(id) || {}).anexos || []).find((a) => a.file === file) || null;
 function anxStatus(a) {
   const s = ((S.notebook || {}).envios || {})[a.file];
   if (!s) return a.nb ? { txt: "Na fila para o Gemini Notebook" } : null;
@@ -43,7 +55,7 @@ if (anxRO && window.MutationObserver) new MutationObserver(() => {
   requestAnimationFrame(() => { anxPedido = false; for (const ul of $$(".anx-l:not([data-anx-obs])")) { ul.dataset.anxObs = "1"; anxRO.observe(ul); } });
 }).observe(document.documentElement, { childList: true, subtree: true });
 // o miolo da seção (a ficha, o Editar e os vendidos usam o mesmo; o data-anexos é redesenhado a cada mudança)
-function anexosMiolo(it, { vendido = false } = {}) {
+export function anexosMiolo(it, { vendido = false } = {}) {
   const ls = it.anexos || [], fid = esc(it.id);
   const dica = vendido ? "O recibo da venda, em PDF ou foto." : isBens(it.room) ? "A escritura, o IPVA, o seguro, o CRLV: em PDF ou foto."
     : "A nota fiscal, a garantia, o manual: em PDF ou foto.";
@@ -54,7 +66,7 @@ function anexosMiolo(it, { vendido = false } = {}) {
         ${mail ? `<button type="button" class="btn" data-act="anexo-mail" data-id="${fid}">${ic("mail")}Procurar no e-mail</button>` : ""}</div>`
       : `<p class="muted anx-vazio">Já são ${ANX_MAX} anexos, o máximo. Apague um para pôr outro.</p>`}`;
 }
-function anexosHtml(it, opts = {}) {
+export function anexosHtml(it, opts = {}) {
   const n = (it.anexos || []).length;
   return `<h3 class="inews-h">${ic("clip")}Anexos${n ? ` (${int(n)})` : ""}</h3><div data-anexos="${esc(it.id)}"${opts.vendido ? " data-vendido" : ""}>${anexosMiolo(it, opts)}</div>`;
 }
@@ -67,14 +79,14 @@ function anxRedesenhar(id) {
     if (h && h.matches(".inews-h")) h.innerHTML = `${ic("clip")}Anexos${(it.anexos || []).length ? ` (${int(it.anexos.length)})` : ""}`;
   }
 }
-function anxGuardar(it, rev) {
+export function anxGuardar(it, rev) {
   setRev(rev);
   if (it.soldAt) S.sold = (S.sold || []).map((v) => (v.id === it.id ? it : v));
   else { upsertItem(it); derive(); }
   refreshAll();
   anxRedesenhar(it.id);
 }
-function anexoEscolher(id, foto = false, nome = "") { // Nome: um arquivo só, guardado com ele (o Bilhete do cartão)
+export function anexoEscolher(id, foto = false, nome = "") { // Nome: um arquivo só, guardado com ele (o Bilhete do cartão)
   const it = anxDono(id);
   if (!it) return;
   const cabem = ANX_MAX - (it.anexos || []).length;
@@ -89,7 +101,7 @@ function anexoEscolher(id, foto = false, nome = "") { // Nome: um arquivo só, g
   inp.addEventListener("cancel", () => inp.remove());
   document.body.appendChild(inp); inp.click();
 }
-async function anexoEnviar(id, files) {
+export async function anexoEnviar(id, files) {
   const it = anxDono(id);
   if (!it) return;
   const cabem = ANX_MAX - (it.anexos || []).length;
@@ -104,7 +116,7 @@ async function anexoEnviar(id, files) {
   }
   if (foram) toast(foram === 1 ? "Anexo guardado" : `${int(foram)} anexos guardados`);
 }
-async function anexoApagar(id, file) {
+export async function anexoApagar(id, file) {
   const a = anxDe(id, file);
   if (!a) return;
   const ok = await confirmBox({ title: "Apagar o anexo?", body: `<b>${esc(a.nome)}</b> sai do item e o arquivo é apagado de vez.`, ok: "Apagar", danger: true });
@@ -112,7 +124,7 @@ async function anexoApagar(id, file) {
   try { const res = await API.del(anxUrl(id, a)); anxGuardar(res.item, res.rev); toast("Anexo apagado"); }
   catch (e) { fail(e); }
 }
-async function anexoNotebook(id, file) {
+export async function anexoNotebook(id, file) {
   const a = anxDe(id, file);
   if (!a) return;
   const ok = await confirmBox({ title: "Mandar ao Gemini Notebook?", ok: "Mandar",
@@ -127,11 +139,11 @@ async function anexoNotebook(id, file) {
   } catch (e) { fail(e); }
 }
 // o status dos que foram mandados, de novo ao abrir a ficha (o CorrerIA escreve como foi)
-async function loadNotebook(id) {
+export async function loadNotebook(id) {
   try { S.notebook = await API.get("api/notebook"); anxRedesenhar(id); } catch { /* fica o de antes */ }
 }
 // Ler com a IA: a data da compra, o valor, a loja e o fim da garantia; a pessoa marca o que usar (nada é gravado sozinho)
-function anexoLer(id, file) {
+export function anexoLer(id, file) {
   const it0 = D.itemById.get(id), a = anxDe(id, file);
   if (!it0 || !a || !aiOn()) return;
   let sug = null;

@@ -1,4 +1,19 @@
 /* Configurações › Opções e Aparência. */
+import { guarda } from "../components/fields.js";
+import { card, lbl } from "../components/header.js";
+import { $, esc, ic } from "../components/icons.js";
+import { render } from "../core/render.js";
+import { S, api, ehTV } from "../core/state.js";
+import { corAtual } from "../core/theme.js";
+import { juntos, ligados, pickPessoa } from "../helpers/format.js";
+import { administra } from "../shared/home-assistant.js";
+import { daCasa } from "../shared/house.js";
+import { PALETA } from "../shared/palette.js";
+import { toast } from "../shared/toast.js";
+import { FALTA, faltaHtml, faltou } from "./home.js";
+import { NOV_HORAS } from "./more.js";
+import { streamOn, temStream } from "./search.js";
+
 // Opções › Novidades dos jogos: a chave (só com o Usar IA e os Jogos ligados) e, embaixo dela, o Conferir a cada e o Horário, lado a lado, e o
 // Avisar no celular, com o Avisar de, o Quem recebe (um botão por pessoa) e o Testar no meu celular
 /* O Conferir a cada (das Novidades dos jogos e do Menor preço) em botões, com o Outro no fim. Marcado, o número de dias abre logo embaixo; o
@@ -8,10 +23,10 @@ const CADA = {
   nov_cada: [[0, 'Só quando eu pedir'], [1, 'Todo dia'], [3, 'A cada 3 dias'], [7, 'Toda semana'], [15, 'A cada 15 dias'], [30, 'Todo mês']],
   pre_cada: [[0, 'Só quando eu pedir'], [1, 'Todo dia'], [3, 'A cada 3 dias'], [7, 'Toda semana']],
 };
-const CADA_MAX = 365, cadaT = {};
+export const CADA_MAX = 365, cadaT = {};
 const cadaNome = (k, n) => (CADA[k].find(x => x[0] === n) || [n, `A cada ${n} dias`])[1];
 const cadaVale = t => (/^\d{1,3}$/.test(t) && +t >= 1 && +t <= CADA_MAX ? +t : 0);
-function campoCada(k) {
+export function campoCada(k) {
   const n = S.e.ajustes[k], ab = S.cada[k], outro = !!ab || !CADA[k].some(x => x[0] === n), txt = ab ? ab.txt : String(n), erro = !!(ab && ab.erro);
   const bt = (v, nome, i, on) => `<button type="button" class="escolha${on ? ' on' : ''}" data-a="cada" data-k="${k}" data-v="${v}" aria-pressed="${on}">${ic(i, 'ic-s')}${nome}</button>`;
   return `<div class="campo">${lbl('refresh', 'Conferir a cada')}<div class="escolhas cada${CADA[k].length > 5 ? ' c4' : ''}" role="group" aria-label="Conferir a cada">${CADA[k].map(([v, nome]) => bt(v, nome, v ? 'refresh' : 'hand', !outro && v === n)).join('')}${bt('outro', 'Outro', 'nota', outro)}</div>${!outro ? '' : `
@@ -19,7 +34,7 @@ function campoCada(k) {
       <p class="status erro" id="cada-${k}-erro" role="alert"${erro ? '' : ' hidden'}>De 1 a ${CADA_MAX} dias.</p>`}</div>`;
 }
 // escrevendo: só os números entram, e fora da faixa a frase aparece na hora (sem desenhar a tela, que tiraria o campo da mão)
-function cadaEscreveu(c) {
+export function cadaEscreveu(c) {
   const k = c.dataset.cada, so = c.value.replace(/\D/g, '');
   if (c.value !== so) c.value = so;
   S.cada[k] = { txt: so, escreveu: true };
@@ -37,7 +52,7 @@ function cadaErro(k, erro) {
 }
 // fim: a pessoa saiu do campo; um número que é uma das prontas fecha o Outro e marca a pronta. Sem escrever nada, o Outro
 // continua aberto (até ela sair da tela)
-async function cadaGravar(k, fim) {
+export async function cadaGravar(k, fim) {
   const ab = S.cada[k], n = ab ? cadaVale(ab.txt) : 0;
   clearTimeout(cadaT[k]);
   if (!ab) return;
@@ -73,7 +88,7 @@ function carregarAcesso() {
   if (S.acessoPedido) return;
   S.acessoPedido = api.get('acesso').then(r => { S.acesso = r; }, e => faltou('acesso', e, carregarAcesso)).then(() => { S.acessoPedido = null; render(); });
 }
-const gravarAcesso = c => api.post('acesso', c);
+export const gravarAcesso = c => api.post('acesso', c);
 /* Os Streamings da casa. Os que o GerencIA diz que a casa assina já vêm marcados, com o nome dele no botão; os conhecidos do Brasil e os dos títulos
    da casa ficam todos à vista */
 function cardStreamings() {
@@ -108,7 +123,7 @@ function carregarPessoas() {
   S.novPPedindo = true;
   api.get('novidades/pessoas').then(r => { S.novP = r.pessoas; }).catch(err => faltou('pessoas', err, carregarPessoas)).finally(() => { S.novPPedindo = false; render(); });
 }
-function quemRecebe(q = 'nov') {
+export function quemRecebe(q = 'nov') {
   const a = S.e.ajustes, P = S.novP;
   if (!P && !S.novPPedindo && !FALTA.has('pessoas')) carregarPessoas();
   const para = new Set(a[q + '_para']), eu = (P || []).find(p => p.eu);
@@ -123,8 +138,8 @@ function quemRecebe(q = 'nov') {
       <div class="acoes larga"><button class="btn out" data-a="nov-testar" data-p="${q}"${por || !P ? ' disabled' : ''}>${ic('send', 'ic-s')}Testar no meu celular</button></div>${por ? `<p class="nota">${esc(por)}</p>` : ''}`;
 }
 const TEMAS = [['auto', 'Sistema', 'phone'], ['claro', 'Claro', 'sun'], ['escuro', 'Escuro', 'moon']];
-const TAG = 'M8 0h20a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8L0 13V7z', FURO = 'M9.7 10a2.7 2.7 0 1 0-5.4 0a2.7 2.7 0 1 0 5.4 0z';
-function abaAparencia() {
+export const TAG = 'M8 0h20a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8L0 13V7z', FURO = 'M9.7 10a2.7 2.7 0 1 0-5.4 0a2.7 2.7 0 1 0 5.4 0z';
+export function abaAparencia() {
   const a = S.e.ajustes, atual = corAtual();
   return card('tema', 'contrast', 'Tema', `<p class="lead">Cada aparelho guarda a sua escolha.</p>
         <div class="temas" role="radiogroup" aria-label="Tema">${TEMAS.map(([k, n, i]) => `<button role="radio" aria-checked="${S.tema === k}" class="${S.tema === k ? 'on' : ''}" data-a="tema" data-v="${k}">${ic(i)}<span>${n}</span></button>`).join('')}</div>`)
@@ -134,7 +149,7 @@ function abaAparencia() {
         <div class="cores" role="radiogroup" aria-label="Cor do app">${PALETA.map(c => `<button class="tsw${c.id === atual ? ' on' : ''}" role="radio" aria-checked="${c.id === atual}" style="--a:${c.fill}" data-a="cor" data-v="${c.id}">
           <svg viewBox="-5 -5 40 30" aria-hidden="true"><path class="sw-ring" d="${TAG}"/><path class="sw-gap" d="${TAG}"/><path class="sw-fill" d="${TAG + FURO}"/><path class="sw-check" d="m14.6 10.3 3.2 3.2 6.5-6.9"/></svg><span>${c.nome}</span></button>`).join('')}</div>`);
 }
-function abaOpcoes() {
+export function abaOpcoes() {
   const a = S.e.ajustes, so = ligados().length === 1;
   const tipo = (k, icone, nome, txt) => `<div class="linha-sw"><div><b>${ic(icone, 'ic-s')}${nome}</b><span>${so && a.tipos[k] ? 'Pelo menos um fica ligado.' : txt}</span></div>
       <button class="sw${a.tipos[k] ? ' on' : ''}" data-a="aj-tipo" data-k="${k}" role="switch" aria-checked="${a.tipos[k]}" aria-label="${nome}"${so && a.tipos[k] ? ' disabled' : ''}></button></div>`;

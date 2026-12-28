@@ -1,6 +1,27 @@
 /* O cupom e a nota fiscal: ler, conferir e adicionar. */
+import { API } from "../api/server.js";
+import { abrirCamera, leCodigos, leitorDe } from "../components/barcode.js";
+import { confirmBox, openDialog, ovSync, requestClose } from "../components/dialog.js";
+import { dobrarCampos, iconesCampos } from "../components/fields.js";
+import { dlgT, oti } from "../components/item-row.js";
+import { uploadPhoto } from "../components/photos.js";
+import { toast } from "../components/toast.js";
+import { finalizeThen, finalizeTroca } from "../components/viewer.js";
+import { DURS, durNum, durPartes } from "../core/constants.js";
+import { refreshAll } from "../core/render.js";
+import { janelaAdicionou } from "../core/start.js";
+import { D, S, aiOn, consOn, derive, itensOn, setRev, upsertItem } from "../core/state.js";
+import { $, esc, ic, icTxt, money, norm, plural, roomPk } from "../helpers/format.js";
+import { seguirTamanho } from "../shared/frame-size.js";
+import { recusar } from "../shared/refuse-field.js";
+import { JANELA } from "../shared/window-mode.js";
+import { casaDaNota, contasDaForma, durConta, durDe, durLivre, durNome, durRotulo, gastoDaNota, listaDaNota, ncmDe, ncmQtd, parseValorGer, regraNcm, regraNf, temTxt } from "./fiscal-receipt-parts.js";
+import { dispensarNota, notaGasto, notaQtd, notasLancar, poeNotas, setNotasJanela } from "./home.js";
+import { abrirPeloCodigo } from "./item-editor.js";
+import { ncmTxt } from "./settings-options.js";
+
 // ------------------------------------------------------------------ Cupom fiscal (NFC-e / NF-e)
-function openCupomFiscal(opts = {}) {
+export function openCupomFiscal(opts = {}) {
   const st = {
     passo: "inicio", url: String(opts.url || "").trim(), chave: "", modelo: "", ocupado: "", erro: "", info: "",
     chrome: { disponivel: false, ligado: false, pronto: false, tela: "" },
@@ -44,7 +65,7 @@ function openCupomFiscal(opts = {}) {
     cls: "modal nfce-modal larga", label: "Nota fiscal",
     html: `<div class="dlg"><div class="dlg-h"><button type="button" class="btn ghost icon nfce-voltar-h" data-nfce="voltar-passo" aria-label="Voltar" title="Voltar" hidden>${ic("back")}</button><h2>${dlgT("receipt", "Nota fiscal")}</h2><button type="button" class="btn ghost icon" data-nfce="fechar" tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <div class="dlg-b nfce-corpo"></div><div class="dlg-f nfce-pe"></div></div>`,
-    onClose: () => { pararQr(); pararChrome(); notasJanela = null; },
+    onClose: () => { pararQr(); pararChrome(); setNotasJanela(null); },
     over: () => st.passo !== "inicio",
     backOver: () => voltarPasso(),
     // O que a pessoa mudou na conferência ou no gasto não some sem perguntar (a nota já está guardada)
@@ -445,14 +466,14 @@ function openCupomFiscal(opts = {}) {
             </li>`).join("")}</ul>
           </details>` : "";
   };
-  notasJanela = () => {
+  setNotasJanela(() => {
     if (st.passo !== "inicio") return;
     const velho = $(".nfce-pend", corpo), aberto = !!velho && velho.open;
     if (velho) velho.remove();
     corpo.insertAdjacentHTML("beforeend", pendHtml());
     const novo = $(".nfce-pend", corpo);
     if (novo) novo.open = aberto;
-  };
+  });
   function pintar() {
     const errH = st.erro ? `<div class="nfce-alert erro">${ic("alert", "sm")}<span>${esc(st.erro)}</span></div>` : "";
     const infoH = st.info ? `<div class="nfce-alert ok">${ic("check", "sm")}<span>${esc(st.info)}</span></div>` : "";

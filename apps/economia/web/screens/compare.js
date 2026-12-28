@@ -1,11 +1,29 @@
 /* Trocar por similar, tamanho e comparar. */
+import { prazoTxt } from "../components/custom-field.js";
+import { IC_PICK, icPick } from "../components/icons.js";
+import { itBuscando } from "../components/nav.js";
+import { T_IC, svgT } from "../components/title-icons.js";
+import { $, arr, brl, esc } from "../core/boot.js";
+import { chipNovo, histTela, poeEntrada } from "../core/navigation.js";
+import { pintaCamposAdd } from "../core/new-from-correria.js";
+import { acompanha } from "../core/save.js";
+import { D, G, SETORES, estado } from "../core/state.js";
+import { dataBR, norm } from "../helpers/format.js";
+import { catAtiva } from "../helpers/offers.js";
+import { SVG_ESC, SVG_SIM, abreLink, botaoEscolher, comDesc, ehEscolha, ehSim, estoqueDe, estoqueDias, freteTxt, igualQ, itemDe, linkCompra, medidaTxt, nomeUn, porUn, quemConsome, simSalvoEm, similaresDe, tempoTxt, vistoHtml } from "../helpers/price-math.js";
+import { SIM_NOME } from "./benefits.js";
+import { itemDaLista } from "./chat.js";
+import { DET_ABERTO } from "./list-item.js";
+import { ICO_ESTRELA, botaoAvaliar } from "./review.js";
+import { iaOn } from "./settings-options.js";
+
 function botaoSim(it, s){
   var on = ehSim(it, s), i = estado.lista.indexOf(it);
   return '<button type="button" class="esc-btn" data-esc-sim="' + i + '" data-esc-rede="' + esc(s.rede) + '" data-esc-q="' + Number(s.quantidade) + '" data-esc-obs="' + esc(s.nome) + '" aria-pressed="' + on + '" aria-label="' + esc((on ? 'Escolhido: ' : 'Escolher: ') + s.nome + ' no ' + G[s.rede].nome + ' por ' + brl.format(Number(s.preco))) + '" title="' + (on ? 'Sua escolha' : 'Escolher esse') + '">' + SVG_ESC + '</button>';
 }
 // Tudo o que a busca achou na mesma seção da loja, num grupo recolhido como o Comparar tamanhos (Similares (n)): primeiro os da mesma medida do
 // item, do mais barato por quilo/litro; os que saem mais em conta ficam marcados
-function blocoSimilares(x, p){
+export function blocoSimilares(x, p){
   if (!x.it.similares) return '';
   var info = itemDe(x.it.produto), b = info && info.base, best = p[0], k = 'sim|' + norm(x.it.produto);
   var todos = similaresDe(x.it);
@@ -37,7 +55,7 @@ function blocoSimilares(x, p){
   return '<details class="i-det" data-det="' + esc(k) + '"' + (DET_ABERTO[k] ? ' open' : '') + '><summary>' + SVG_SIM.replace('<svg ', '<svg class="det-ic" ') + 'Similares (' + ss.length + ')</summary>'
     + '<div class="i-tam"><p class="i-sub">' + (salvo ? 'Da busca de ' + dataBR(salvo) + '. ' : '') + quantos + 'Mesma seção da loja, do mais barato por ' + un + ' para o mais caro. ' + esc(nota) + '</p><ul class="tam-list sim-list num">' + lis + '</ul></div></details>';
 }
-function opcoesTamanho(info, p, comNovos){  // comNovos: os de um site novo, só para a escolha que a pessoa já fez
+export function opcoesTamanho(info, p, comNovos){  // comNovos: os de um site novo, só para a escolha que a pessoa já fez
   var q0 = Number(info.base.quantidade), ops = [];
   p.forEach(function(y){ ops.push({id:y.id, q:q0, total:y.v, preco:y.online ? y.preco : y.v, frete:y.online ? y.frete : 0, carrinho:!!y.carrinho, online:!!y.online, prazo:y.prazo, emb:'', link:y.link || '', obs:y.obs || ''}); });
   arr(info.tamanhos).forEach(function(t){
@@ -62,25 +80,25 @@ function jeitoPara(Q, ops){
 function comoTxt(j, b){ return j.n === 1 ? (j.o.emb || medidaTxt(j.o.q, b)) : j.n + ' × ' + medidaTxt(j.o.q, b); }
 function ondeTxt(o){ return G[o.id].nome + (o.online ? ',' + freteTxt(o, true) : ''); }
 // quantas unidades do item: o − e o + do cartão (1 de começo, até 99); multiplica o total, a economia e o roteiro
-function qtdDe(it){ var n = Math.round(Number(it && it.qtd)); return n >= 2 && n <= 99 ? n : 1; }
-function vezesDe(it, es){ return es && (es.q || es.sim) ? 1 : qtdDe(it); }
+export function qtdDe(it){ var n = Math.round(Number(it && it.qtd)); return n >= 2 && n <= 99 ? n : 1; }
+export function vezesDe(it, es){ return es && (es.q || es.sim) ? 1 : qtdDe(it); }
 // o − e o + (de 1 a 99), no começo dos botões do cartão
-function seletorQtd(x){
+export function seletorQtd(x){
   var n = qtdDe(x.it);
   return '<span class="qtd" role="group" aria-label="Quantidade de ' + esc(x.it.produto) + '"><button type="button" class="ghost qtd-b" data-qtd="' + x.i + '" data-d="-1" aria-label="Menos"' + (n <= 1 ? ' disabled' : '') + '>−</button>'
     + '<b class="num" aria-live="polite">' + n + '</b><button type="button" class="ghost qtd-b" data-qtd="' + x.i + '" data-d="1" aria-label="Mais"' + (n >= 99 ? ' disabled' : '') + '>+</button></span>';
 }
 // O setor do item no pé do cartão (só com mais de um setor ligado): automático, mercado, farmácia ou pet shop
-function setoresLigados(){ return Object.keys(SETORES).filter(function(c){ return estado.categorias.indexOf(c) >= 0; }); }
+export function setoresLigados(){ return Object.keys(SETORES).filter(function(c){ return estado.categorias.indexOf(c) >= 0; }); }
 /* O Onde comprar e a Lista do Novo item são botões com a borda, do mesmo tamanho, numa grade até a borda do campo (no computador, numa linha quando
    cabem, pelo semcorte.js); o escolhido fica cheio na cor do app. O valor fica num campo escondido (#novoSetor, #novoLista), como o da caixa de
    antes. O Onde comprar tem no máximo 4 (Qualquer e os 3 setores); a Lista, uma por lista. */
-function escolhasHtml(ops, v){
+export function escolhasHtml(ops, v){
   return ops.map(function(o){ return '<button type="button" data-v="' + esc(o[0]) + '" aria-pressed="' + (o[0] === v) + '">' + icPick(o[2]) + '<span>' + esc(o[1]) + '</span></button>'; }).join('');
 }
 // Sem escolha, o setor é o das lojas em que o item mais aparece
 function opcoesSetor(cs){ return [['', 'Automático', T_IC.zap]].concat(cs.map(function(c){ return [c, SETORES[c], IC_PICK[c]]; })); }
-function pintaSetorAdd(){  // antes do Adicionar: Automático, Mercado, Farmácia ou Pet shop (cada item pode ser de um lugar)
+export function pintaSetorAdd(){  // antes do Adicionar: Automático, Mercado, Farmácia ou Pet shop (cada item pode ser de um lugar)
   var v = SETORES[$('novoSetor').value] ? $('novoSetor').value : '', cs = setoresLigados();
   $('addOnde').hidden = cs.length < 2;  // O campo Onde comprar da janela Novo item
   if (v && cs.indexOf(v) < 0) cs.push(v);
@@ -88,8 +106,8 @@ function pintaSetorAdd(){  // antes do Adicionar: Automático, Mercado, Farmáci
   $('novoSetorEsc').innerHTML = escolhasHtml(opcoesSetor(cs), v);
   pintaCamposAdd();
 }
-function poeSetorAdd(v){ $('novoSetor').value = v; pintaSetorAdd(); }
-function seletorSetor(x){
+export function poeSetorAdd(v){ $('novoSetor').value = v; pintaSetorAdd(); }
+export function seletorSetor(x){
   var s = SETORES[x.it.setor] ? x.it.setor : '';
   if (!s && setoresLigados().length < 2) return '';
   // As mesmas opções do Onde comprar ao adicionar. Os mesmos botões da janela Novo item
@@ -99,22 +117,25 @@ function seletorSetor(x){
 // ===== Comparar com IA. Em Comparar, as opções dos cartões (a melhor compra, as lojas, os tamanhos, os similares, de um item ou de vários) ficam
 // marcáveis; Comparar leva as escolhidas à Conversa, e a IA diz se a marca mais barata é boa e confiável, se o preço menor compensa e quanto custa o
 // que se aproveita (osso, pele, água) =====
-var CMP = null, CMP_REG = {}, CMP_VOLTA = null, MAX_CMP = 6;
-function baseDe(produto){ var info = itemDe(produto); return info && info.base ? info.base : null; }
-function q0De(produto){ var b = baseDe(produto); return b ? Number(b.quantidade) : null; }
-function cmpAttr(item, produto, loja, preco, q, b){
+export var CMP = null, CMP_REG = {}, CMP_VOLTA = null, MAX_CMP = 6;
+export function setCMP_VOLTA(v) { return (CMP_VOLTA = v); }
+export function setCMP_REG(v) { return (CMP_REG = v); }
+export function setCMP(v) { return (CMP = v); }
+export function baseDe(produto){ var info = itemDe(produto); return info && info.base ? info.base : null; }
+export function q0De(produto){ var b = baseDe(produto); return b ? Number(b.quantidade) : null; }
+export function cmpAttr(item, produto, loja, preco, q, b){
   if (!(preco > 0)) return '';
   var k = [norm(item), norm(produto), norm(loja), Math.round(preco * 100), q || ''].join('|');
   CMP_REG[k] = {item:item, produto:produto, loja:loja, preco:preco, q:q > 0 ? q : null, b:b && b.unidade ? b : null};
   return ' data-cmp="' + esc(k) + '"' + (CMP && CMP.sel[k] ? ' data-cmp-sel' : '');
 }
-function linhaCmp(o){
+export function linhaCmp(o){
   var med = o.q && o.b ? medidaTxt(o.q, o.b) : '';
   var t = o.produto + (med && !/\d/.test(o.produto) ? ', ' + med : '') + ': ' + brl.format(o.preco) + (med ? ' (' + porUn(o.preco, o.q, o.b) + ')' : '') + ', em ' + o.loja;
   return t + (norm(o.produto).indexOf(norm(o.item)) < 0 ? ' (para "' + o.item + '")' : '');
 }
-function histCmp(){ try { return !!(history.state && history.state.cmp); } catch { return false; } }
-function pintaCmp(){
+export function histCmp(){ try { return !!(history.state && history.state.cmp); } catch { return false; } }
+export function pintaCmp(){
   var n = CMP ? Object.keys(CMP.sel).length : 0;
   document.documentElement.classList.toggle('comparando', !!CMP);
   $('cmpBar').hidden = !CMP;
@@ -126,14 +147,14 @@ function pintaCmp(){
   // Ao sair, fecham as que a pessoa não tinha aberto
   else [].forEach.call($('wish').querySelectorAll('details.i-outras[open]'), function(d){ if (!DET_ABERTO[d.dataset.det]) d.open = false; });
 }
-function entraComparar(){
+export function entraComparar(){
   if (CMP || !iaOn()) return;
   CMP = {sel:{}};
   if (!histCmp()){ var c = CMP; poeEntrada(function(){ return {tela:histTela() || undefined, cmp:true}; }, function(){ return CMP === c; }); }
   pintaCmp();
 }
 // sai do Comparar; com a entrada no histórico, ela é desfeita antes (depois roda quando o histórico voltou)
-function saiComparar(depois){
+export function saiComparar(depois){
   var fim = typeof depois === 'function' ? depois : null;
   if (!CMP){ if (fim) fim(); return; }
   CMP = null; pintaCmp();
@@ -142,7 +163,7 @@ function saiComparar(depois){
     try { history.back(); } catch { var f = CMP_VOLTA; CMP_VOLTA = null; f(); }
   } else if (fim) fim();
 }
-function melhorTamanho(it, r, p){
+export function melhorTamanho(it, r, p){
   var info = itemDe(it.produto);
   if (!info || !info.base || !arr(info.tamanhos).length) return null;
   var b = info.base, q0 = Number(b.quantidade), ops = opcoesTamanho(info, p);
@@ -251,10 +272,10 @@ function mediana(xs){
 // o tamanho escrito no nome do item ("Café 500 g", "Leite 1 L"), como o tamanho_nome do servidor
 function temTamanho(nome){ return /\d+(?:[.,]\d+)?\s*(?:ml|l|lt|litros?|kg|g|gr|un|und|unid|unidades?|m|metros?)\b/i.test(String(nome || '')); }
 // loja com preço de clube melhor, mas você não marcou que é do clube
-function dicaClube(p, best){
+export function dicaClube(p, best){
   var c = p.filter(function(y){ return !y.socio && y.precoClube && y.precoClube < best.v - 0.004; }).sort(function(a, b){ return a.precoClube - b.precoClube; })[0];
   return c ? '<p class="i-avulso num"><b>' + esc(G[c.id].nome) + '</b> tem preço de clube: <b>' + brl.format(c.precoClube) + '</b>. Se você for do clube, marque em Mais › Lojas.</p>' : '';
 }
-function nomeCurto(prod){ return String(prod).split(' · ')[0]; }  // sem o tamanho (inteiro; antes, cortado com «…»)
+export function nomeCurto(prod){ return String(prod).split(' · ')[0]; }  // sem o tamanho (inteiro; antes, cortado com «…»)
 
-function plural(n, cat){ var c = D.categorias.filter(function(x){ return x.id === cat; })[0]; return n + ' ' + (n > 1 ? c.nome : c.singular).toLowerCase(); }
+export function plural(n, cat){ var c = D.categorias.filter(function(x){ return x.id === cat; })[0]; return n + ' ' + (n > 1 ? c.nome : c.singular).toLowerCase(); }

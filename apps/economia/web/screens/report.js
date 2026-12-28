@@ -1,8 +1,19 @@
 /* O Relatório. */
+import { ICONE_APP } from "../components/nav.js";
+import { $, arr, brl, esc } from "../core/boot.js";
+import { DADOS } from "../core/save.js";
+import { CARTOES, estado, ui } from "../core/state.js";
+import { corCss, salvarUI } from "../core/theme.js";
+import { dataBR, hojeSP } from "../helpers/format.js";
+import { svgSobre } from "./about.js";
+import { GR, TUDO_ESCONDIDO, blocoGr, botaoOrdem, cartoesAMostrar, cartoesDaTela, icGr } from "./charts.js";
+import { poe, semResposta } from "./fuel.js";
+import { altoFechado } from "./list.js";
+
 // o Relatório: o Baixar PDF (feito pelo servidor: o app do Home Assistant não imprime) e o Mostrar itens em cima; embaixo, o cartão do app, os
 // números, os mesmos gráficos e, com o Mostrar itens (desligado de início; o aparelho guarda), a lista. Na Ordem dos cartões dele, sem os
 // escondidos, com o botão no fim (o cabeçalho e a marca não mudam de lugar)
-function pintaRelatorio(){
+export function pintaRelatorio(){
   var it = !!ui.relItens;
   $('relItens').checked = it;
   var shut = altoFechado('relFiltrosFechado');

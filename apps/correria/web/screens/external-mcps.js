@@ -1,4 +1,16 @@
 /* Os MCPs de fora. */
+import { api, pedir } from "../api/server.js";
+import { $, esc, ic } from "../components/icons.js";
+import { FALTOU, deNovo, veio } from "../components/news-badge.js";
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { cab, rotulo, tituloLinha } from "../core/theme.js";
+import { administra } from "../shared/home-assistant.js";
+import { daCasa } from "../shared/house.js";
+import { recusar } from "../shared/refuse-field.js";
+import { toast } from "../shared/toast.js";
+import { digitado } from "./settings-messages.js";
+
 /* Quem, onde, até que horas, em que dias e quem recebe. Só quem administra muda; todos veem, também quem é acompanhado (e o celular dele recebe um
    aviso que diz isso) */
 /* Os MCPs de fora, para a Conversa usar as ferramentas deles. Só quem administra vê e muda. O endereço e o token não voltam do servidor: vazios,
@@ -6,15 +18,15 @@
 const ferrs = n => `${n} ${n === 1 ? 'ferramenta' : 'ferramentas'}`;
 const MC_CAMPOS = ['nome', 'url', 'token', 'assunto'];
 const mcDito = (X, k) => String(S.num['mc-' + k] == null ? X[k] || '' : S.num['mc-' + k]).trim();
-const sigMc = X => JSON.stringify([MC_CAMPOS.map(k => mcDito(X, k)), X.todos, [...X.fora].sort(), [...X.direto].sort()]);
-function carregarMcps() {
+export const sigMc = X => JSON.stringify([MC_CAMPOS.map(k => mcDito(X, k)), X.todos, [...X.fora].sort(), [...X.direto].sort()]);
+export function carregarMcps() {
   return pedir('mcps').then(r => {
     S.mcps = r.mcps; veio('mcps'); render();
     clearTimeout(S.mcpsT);
     if (S.mcps.some(x => x.lendo)) S.mcpsT = setTimeout(carregarMcps, 3000);
   }).catch(err => { FALTOU.mcps = err; render(); });
 }
-function cardMcps(e) {
+export function cardMcps(e) {
   if (!administra() || e.ia_on === false) return '';
   if (!S.mcpsPedidos) { S.mcpsPedidos = true; carregarMcps(); }
   const L = S.mcps, nova = `<button class="btn nova" data-a="mc-novo">${ic('plus', 'ic-s')}Novo MCP</button>`;
@@ -25,14 +37,14 @@ function cardMcps(e) {
       <p class="lead">A Conversa usa as ferramentas de outro serviço que tenha um MCP${daCasa().ha ? ', como o do Home Assistant' : ''}.</p>
       ${FALTOU.mcps ? deNovo('mcps') : !L ? '<p class="vazio">Abrindo…</p>' : `${L.length ? `<ul class="zips">${L.map(linha).join('')}</ul>` : '<p class="vazio">Nenhum MCP.</p>'}<div class="dados-acoes">${nova}</div>`}</section>`;
 }
-function abrirMcp(x) {
+export function abrirMcp(x) {
   MC_CAMPOS.forEach(k => delete S.num['mc-' + k]);
   S.mc = x ? { ...x, url: '', token: '', onde: x.onde, fim: x.token, fora: [...x.fora], direto: [...x.direto] } : { id: '', nome: '', url: '', token: '', assunto: '', todos: false, fora: [], direto: [], ferramentas: [] };
   S.mc.orig = sigMc(S.mc);
   S.janela = 'mcp-fora';
   render();
 }
-function mcpCorpo() {
+export function mcpCorpo() {
   const X = S.mc, campo = (k, icone, nome, extra, dica) => `<div class="campo" id="mc-c-${k}"${k === 'assunto' ? '' : ' data-sem-valor'}>${rotulo('mc-' + k, icone, nome)}<input id="mc-${k}" class="inp" data-escrito autocomplete="off" ${extra} value="${digitado('mc-' + k, X[k])}">${dica ? `<span class="dica">${dica}</span>` : ''}</div>`;
   const chip = (a, f, on) => `<button class="chip${on ? ' on' : ''}" data-a="${a}" data-v="${esc(f.nome)}" aria-pressed="${on}">${ic(f.muda ? 'nova' : 'eye', 'ic-s')}${esc(f.titulo)}</button>`;
   const usa = X.ferramentas.filter(f => !X.fora.includes(f.nome)), livres = usa.filter(f => f.muda && !f.sempre);
@@ -48,7 +60,7 @@ function mcpCorpo() {
       <div class="jn-pe"><div class="dados-acoes${X.id ? ' pe-apagar' : ''}">${X.id ? `<button class="btn perigo so-ic" data-a="mc-apagar" aria-label="Apagar MCP" title="Apagar MCP">${ic('trash', 'ic-s')}</button>` : ''}
         <button class="btn pri" data-a="mc-salvar"${S.mcIndo ? ' disabled aria-busy="true"' : ''}>${ic(X.id ? 'check' : 'plus', 'ic-s')}${S.mcIndo ? 'Conferindo…' : X.id ? 'Salvar' : 'Adicionar'}</button></div></div>`;
 }
-async function mcpMudar(rota, corpo, dito, volta) {
+export async function mcpMudar(rota, corpo, dito, volta) {
   try {
     S.mcps = (await api.post(`mcps/${rota}`, corpo)).mcps; veio('mcps');
     const t = typeof dito === 'function' ? dito() : dito;
@@ -56,7 +68,7 @@ async function mcpMudar(rota, corpo, dito, volta) {
     return true;
   } catch (err) { toast(err.message); return false; }
 }
-async function salvarMcp() {
+export async function salvarMcp() {
   const X = S.mc, v = { ...(X.id ? { id: X.id } : {}), todos: X.todos, fora: X.fora, direto: X.direto };
   MC_CAMPOS.forEach(k => { v[k] = mcDito(X, k); });
   if (!v.nome) { toast('Escreva o nome do MCP.'); recusar($('#mc-nome')); return; }
@@ -69,5 +81,5 @@ async function salvarMcp() {
 }
 /* ----------: as Alexas da casa, sem o Home Assistant. O cartão das Configurações liga a conta e as listas; a tela Alexa manda o recado e cuida dos
    alarmes */
-const comAlexa = e => !!((e || {}).alexa || {}).ligada;
-const carregarAlexa = () => pedir('alexa').then(r => { S.alexa = r; veio('alexa'); render(); }).catch(err => { FALTOU.alexa = err; render(); });
+export const comAlexa = e => !!((e || {}).alexa || {}).ligada;
+export const carregarAlexa = () => pedir('alexa').then(r => { S.alexa = r; veio('alexa'); render(); }).catch(err => { FALTOU.alexa = err; render(); });

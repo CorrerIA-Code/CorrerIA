@@ -1,4 +1,20 @@
 /* As listas de compras e a janela delas. */
+import { toast } from "../api/server.js";
+import { IC_PICK, icPick } from "../components/icons.js";
+import { pintaLado } from "../components/nav.js";
+import { bIc } from "../components/title-icons.js";
+import { JN, abreJanela, corpoJanela, fechaJanela, fotoJn } from "../components/window.js";
+import { $, arr, esc } from "../core/boot.js";
+import { tudo } from "../core/navigation.js";
+import { salvar } from "../core/save.js";
+import { ICONES_LISTA, NENHUMA, estado, ui } from "../core/state.js";
+import { salvarUI } from "../core/theme.js";
+import { corta, norm } from "../helpers/format.js";
+import { recusar } from "../shared/refuse-field.js";
+import { listaDoAdd } from "./item-window.js";
+import { pintaLista, setCOMPRADOS_ABERTO, setRES_ABERTO } from "./list.js";
+import { mandaLista, temParaMandar } from "./shopping.js";
+
 // ícone de cada item, para achar o item rolando a lista: pelo tipo de produto; sem tipo conhecido, pelo tipo de loja. Vale a palavra que vem
 // primeiro no nome (começando no mesmo lugar, a regra de cima), e cada fruta e cada verdura tem o desenho dela
 var ICONES_ITEM = [
@@ -25,7 +41,7 @@ var ICONES_ITEM = [
   [/\b(curativo|band aid|gaze|seringa|termometro)/, '🩹'], [/\b(pilha|bateria|lampada)/, '🔋']
 ];
 var ICONE_CAT = {farmacias:'💊', mercados:'🛒', petshops:'🐾', online:'📦'};
-function iconeItem(produto, cat){
+export function iconeItem(produto, cat){
   var n = norm(produto), ic = '', onde = n.length;
   ICONES_ITEM.forEach(function(r){ var p = n.search(r[0]); if (p >= 0 && p < onde){ onde = p; ic = r[1]; } });
   return '<span class="i-ic" aria-hidden="true">' + (ic || ICONE_CAT[cat] || '🛒') + '</span>';
@@ -36,37 +52,37 @@ function iconeItem(produto, cat){
 // itens que não estão em lista nenhuma ('' em ui.listaAtual; no roteiro, NENHUMA). Com as listas ligadas, todo item fica numa lista: Nenhuma só
 // aparece enquanto tem item (os de antes de ligar, os de uma lista apagada), para passar para uma lista com Mover itens; sem lista aberta, nada
 // entra (podePor).
-function listasOn(){ return !!estado.opcoes.listas; }
-function temNenhuma(){ return estado.lista.some(function(it){ return !arr(it.listas).length; }); }
-function garanteListaPadrao(preferidaId){
+export function listasOn(){ return !!estado.opcoes.listas; }
+export function temNenhuma(){ return estado.lista.some(function(it){ return !arr(it.listas).length; }); }
+export function garanteListaPadrao(preferidaId){
   if (!estado.listas.length) return null;
   var pad = (preferidaId && listaObj(preferidaId)) || estado.listas.filter(function(l){ return l.padrao === true; })[0] || estado.listas[0];
   estado.listas.forEach(function(l){ if (l === pad) l.padrao = true; else delete l.padrao; });
   return pad;
 }
-function listaPadrao(){ return garanteListaPadrao(); }
-function listaAtual(){
+export function listaPadrao(){ return garanteListaPadrao(); }
+export function listaAtual(){
   if (!listasOn()) return '';
   var id = ui.listaAtual || '';
   if (estado.listas.some(function(l){ return l.id === id; })) return id;
   var pad = listaPadrao();
   return id === '' && temNenhuma() || !pad ? '' : pad.id;
 }
-function podePor(){ return !listasOn() || !!listaDoAdd(); }
-function porBloqueado(){ return estado.listas.length ? 'Abra uma lista para pôr itens.' : 'Crie uma lista para pôr itens.'; }
+export function podePor(){ return !listasOn() || !!listaDoAdd(); }
+export function porBloqueado(){ return estado.listas.length ? 'Abra uma lista para pôr itens.' : 'Crie uma lista para pôr itens.'; }
 // «A, B e C»
-function juntaE(ns){ return ns.length > 1 ? ns.slice(0, -1).join(', ') + ' e ' + ns[ns.length - 1] : ns.join(''); }
-function emLista(it, id){ return id && id !== NENHUMA ? arr(it.listas).indexOf(id) >= 0 : !arr(it.listas).length; }
-function naListaAtual(it){ return !listasOn() || emLista(it, listaAtual()); }
+export function juntaE(ns){ return ns.length > 1 ? ns.slice(0, -1).join(', ') + ' e ' + ns[ns.length - 1] : ns.join(''); }
+export function emLista(it, id){ return id && id !== NENHUMA ? arr(it.listas).indexOf(id) >= 0 : !arr(it.listas).length; }
+export function naListaAtual(it){ return !listasOn() || emLista(it, listaAtual()); }
 // A lista pronta é fixa; o que já foi comprado nesta rodada fica marcado (lista.comprados) até Começar de novo
-function listaObj(id){ return estado.listas.filter(function(l){ return l.id === id; })[0] || null; }
-function idLista(nome){ return (norm(nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'lista') + '-' + Date.now().toString(36).slice(-4); }
-function comprado(it, id){ var l = id && listaObj(id); return !!l && arr(l.comprados).indexOf(norm(it.produto)) >= 0; }
+export function listaObj(id){ return estado.listas.filter(function(l){ return l.id === id; })[0] || null; }
+export function idLista(nome){ return (norm(nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'lista') + '-' + Date.now().toString(36).slice(-4); }
+export function comprado(it, id){ var l = id && listaObj(id); return !!l && arr(l.comprados).indexOf(norm(it.produto)) >= 0; }
 // o que falta comprar na lista aberta: a análise (cupom, oportunidades, roteiro) olha só para isso
-function paraComprar(it){ return naListaAtual(it) && !comprado(it, listaAtual()); }
-function nomeLista(id){ var l = estado.listas.filter(function(x){ return x.id === id; })[0]; return l ? l.nome : id === NENHUMA || id === '' ? 'Nenhuma' : ''; }
+export function paraComprar(it){ return naListaAtual(it) && !comprado(it, listaAtual()); }
+export function nomeLista(id){ var l = estado.listas.filter(function(x){ return x.id === id; })[0]; return l ? l.nome : id === NENHUMA || id === '' ? 'Nenhuma' : ''; }
 // o nome com o ícone na frente, no que está escrito (o campo fechado); num botão, o icLista: o emoji da lista no lugar do ícone
-function icLista(id){ var l = listaObj(id); return l && l.icone || IC_PICK.lista; }
+export function icLista(id){ var l = listaObj(id); return l && l.icone || IC_PICK.lista; }
 function rotuloLista(id){ var l = listaObj(id); return (l && l.icone ? l.icone + ' ' : '') + nomeLista(id); }
 function iconesLista(sel){
   return '<div class="lista-icones" role="group" aria-label="Ícone da lista">' + ICONES_LISTA.map(function(ic){
@@ -74,7 +90,7 @@ function iconesLista(sel){
   }).join('') + '</div>';
 }
 var LISTA_ED = null;  // o que está aberto embaixo da barra: {novo: true}, {renomear: id}, {apagar: id} ou {mover: id, alvo, sel}
-function pintaListas(){
+export function pintaListas(){
   var on = listasOn();
   if (on) garanteListaPadrao();
   var a = listaAtual();
@@ -103,7 +119,7 @@ function pintaListas(){
   }
   $('listasExtra').innerHTML = h;
 }
-var IC_L = {
+export var IC_L = {
   tag:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg>',
   smile:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>',
   seta:'<svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
@@ -201,7 +217,7 @@ function cliqueListas(e){
       if (ed.alvo && ls.indexOf(ed.alvo) < 0) ls.push(ed.alvo);
       if (ls.length) it.listas = ls; else delete it.listas;
     });
-    LISTA_ED = null; RES_ABERTO = {};
+    LISTA_ED = null; setRES_ABERTO({});
     salvar((movidos.length > 1 ? movidos.length + ' itens foram' : '"' + movidos[0].produto + '" foi') + ' para ' + nomeLista(ed.alvo)); pintaLista(); return;
   }
   if (b.dataset.lpadrao){
@@ -210,10 +226,10 @@ function cliqueListas(e){
   }
   if (b.dataset.lrecomecar){  // Tudo desmarcado para a próxima compra; nenhum item sai da lista
     var lr = listaObj(b.dataset.lrecomecar); if (!lr) return;
-    lr.comprados = []; COMPRADOS_ABERTO = false;
+    lr.comprados = []; setCOMPRADOS_ABERTO(false);
     salvar(lr.nome + ': pronta para a próxima compra'); tudo(); return;
   }
-  if (b.dataset.la != null){ ui.listaAtual = b.dataset.la; salvarUI(); LISTA_ED = null; RES_ABERTO = {}; pintaLista(); pintaLado(); return; }  // O Para comprar da barra lateral ficava o da outra lista
+  if (b.dataset.la != null){ ui.listaAtual = b.dataset.la; salvarUI(); LISTA_ED = null; setRES_ABERTO({}); pintaLista(); pintaLado(); return; }  // O Para comprar da barra lateral ficava o da outra lista
   if (b.dataset.lnova){ LISTA_ED = {novo:true}; pintaListas(); return; }
   if (b.dataset.lren){ LISTA_ED = {renomear:b.dataset.lren}; pintaListas(); return; }
   if (b.dataset.ldel){ LISTA_ED = {apagar:b.dataset.ldel}; pintaListas(); return; }

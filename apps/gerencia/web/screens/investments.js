@@ -1,4 +1,24 @@
 /* Os Investimentos: a carteira, os filtros e a reserva. */
+import { nadaAchado } from "../api/server.js";
+import { ic } from "../components/date-field.js";
+import { cabecalho, tagDono } from "../components/header.js";
+import { semAcento } from "../components/photos.js";
+import { iaOn, rotIc, temTudo } from "../components/search.js";
+import { abrirFolha } from "../components/sheet.js";
+import { alternarDobra } from "../components/tabs-and-folds.js";
+import { nomeCatBem } from "../core/constants.js";
+import { S } from "../core/state.js";
+import { addYm, aporteMensal, compHoje, ehAporte, ehEntrada, lancamentosCompetencia, mesesFixo, recPorId, valorSaida, ymHoje } from "../helpers/cash-math.js";
+import { brl, corOk, diasEntre, esc, fData, fDataC, hoje, iso, junta, pData, plural, store } from "../helpers/format.js";
+import { bancoDe, chipPessoa, dono, perdeMesInv, pessoas, porEscopo, rendeMes, rotuloTaxa, taxaAnual, tipoDe, valorHoje } from "../helpers/investments-math.js";
+import { bancoDoInvest } from "./bank-form.js";
+import { deVezEmQuando, fraseVariacao } from "./cash-flow.js";
+import { agruparHtml, filtrosHtml } from "./cash.js";
+import { QUEM_G, grupoFil, segQuem } from "./charts.js";
+import { btOutro, numOutro, round2 } from "./entry-form-parts.js";
+import { avisoSemBens, bensOn } from "./house-goods.js";
+import { aporteInfo, chaveIR, chaveSemBens, comBensG, grafComposicao, grafEvolucao } from "./investments-charts.js";
+
 /* ------------------------------------------------------------------ Investimentos */
 function listaFiltrada() {
   const u = S.ui;
@@ -54,7 +74,7 @@ function gruposCarteira(l, como, bens) {
     + (bens ? grupo(como + ':_bens', 'Bens da casa', 'sofa', '#B5B9C2', 1, S.bens.hoje || 0, cardBensInventaria()) : '') + '</div>';
 }
 
-function telaInvest() {
+export function telaInvest() {
   const u = S.ui, d = S.d;
   if (!d.investimentos.length) {
     return `${cabecalho('Investimentos')}<div class="vazio">Nenhum investimento.<br><br>
@@ -143,7 +163,7 @@ function cartaoReserva(sec) {
       <div><span>Gasto por mês</span><b>${brl(r.gasto, 0)}</b><small>num mês comum</small></div></div>
     <div class="btns ano-btns"><button class="btn out" data-a="reserva-ajustar">${ic('sliders')}Mudar a meta</button></div>`, r.falta ? '' : 'bom');
 }
-function abrirReserva() {
+export function abrirReserva() {
   abrirFolha(() => {
     const r = reservaDaCasa(), v = S.d.ajustes.reserva_meta || 6, prontas = [3, 6, 12], outro = !prontas.includes(v) || S.resOutro;
     const bt = n => `<button class="${!outro && v === n ? 'on' : ''}" role="radio" aria-checked="${!outro && v === n}" data-a="reserva-meta" data-v="${n}">${ic('calendar', 'ic-s')}${n} meses</button>`;
@@ -157,8 +177,8 @@ function abrirReserva() {
   }, () => { S.resOutro = false; });
 }
 // o «De quem» dos gráficos sai do Filtros; com um banco ou uma pessoa, só os dele
-const escopoFiltro = () => S.ui.filtro === 'meus' ? 'meu' : S.ui.filtro === 'terc' ? 'terc' : 'tudo';
-function listaGraf() {
+export const escopoFiltro = () => S.ui.filtro === 'meus' ? 'meu' : S.ui.filtro === 'terc' ? 'terc' : 'tudo';
+export function listaGraf() {
   const u = S.ui;
   let l = porEscopo(escopoFiltro()).filter(i => !(u.gSemBens && i.tipo === 'bens'));
   if (u.filtro === 'terc' && u.pessoa) l = l.filter(i => dono(i) === u.pessoa);
@@ -166,7 +186,7 @@ function listaGraf() {
   return l;
 }
 // O Abrir tudo e um toque num atalho (o Rende por mês do Agora, o Maior banco) levam à seção, aberta
-function focoInvest() {
+export function focoInvest() {
   const k = S.invFoco;
   S.invFoco = null;
   if (!k || S.ui.tab !== 'investimentos') return;
@@ -185,7 +205,7 @@ function cardBensInventaria() {
   </button>`;
 }
 
-function cardInv(i, v) {
+export function cardInv(i, v) {
   const h = hoje();
   const b = bancoDe(i.banco);
   const venc = pData(i.vencimento);

@@ -1,10 +1,21 @@
 /* A barra lateral e a de baixo. */
-function nav(hash) { inAppNavs++; location.hash = hash; }
+import { amadosVer } from "../core/constants.js";
+import { base, hashOf, inAppNavs, setInAppNavs } from "../core/router.js";
+import { D, S, TIPO, aiOn, bensOn, consOn, itensOn, mainTab, pesqNome } from "../core/state.js";
+import { IN_MORE } from "../core/theme.js";
+import { $, $$, APP_ICON, BRAND, PREVIEW, esc, ic, int, numTxt, pontoRoom } from "../helpers/format.js";
+import { zonaAqui, zonaDe } from "../screens/room.js";
+import { CURTO, dicaLado, dobraLado, vestirLado } from "../shared/side-menu.js";
+import { BUSCA_NADA, dobra, temTudo } from "./search-box.js";
+import { voiceReady } from "./voice.js";
+
+export function nav(hash) { setInAppNavs(inAppNavs + 1); location.hash = hash; }
 
 // ------------------------------------------------------------------ moldura: lateral, topo, abas: o Procurar dos cômodos, sempre à vista, pelo
 // nome, pelo código e pelos itens de dentro (sem acento nem maiúscula); filtra sem desenhar a barra de novo
-let SIDE_Q = "";
-function filtraSide() {
+export let SIDE_Q = "";
+export function setSIDE_Q(v) { return (SIDE_Q = v); }
+export function filtraSide() {
   const q = dobra(SIDE_Q);
   let n = 0;
   for (const a of $$("#side .side-rooms a.side-room")) {
@@ -16,7 +27,7 @@ function filtraSide() {
   if (v) v.hidden = !q || n > 0;
 }
 vestirLado();
-function renderSide() {
+export function renderSide() {
   const el = $("#side");
   const cur = base;
   const cr = (name) => (cur.name === name ? ' aria-current="page"' : "");
@@ -45,7 +56,7 @@ function renderSide() {
   filtraSide();
 }
 
-function viewTitle(r) {
+export function viewTitle(r) {
   if (r.name === "room") return r.conferir ? "Conferir" : zonaDe(r.id, r.q && r.q.zona) || D.roomById.get(r.id)?.name || "Cômodo";
   return { home: "Agora", search: "Buscar", itens: "Itens", rooms: "Cômodos", report: "Relatório", menu: "Mais", bens: "Bens", cons: "Consumíveis", amados: "Gostos", vendas: "Vendas", charts: "Gráficos", news: pesqNome(), cats: "Categorias", data: "Configurações", about: "Sobre" }[r.name] || "InventarIA";
 }
@@ -53,8 +64,8 @@ function viewTitle(r) {
 // título grande da tela. O título de cada tela com o ícone (o mesmo da linha do Mais ou da aba de baixo), como as seções
 const PAGE_IC = { home: "clock", search: "search", itens: "package", rooms: "rooms", menu: "more", bens: "home", cons: "drop", amados: "heart", vendas: "tag", charts: "bars", news: "spark", cats: "grid", data: "gear", about: "info", report: "relatorio" };
 const TAB_OF = { home: "home", search: "search", itens: "data", rooms: "rooms", room: "rooms", menu: "data", bens: "data", cons: "data", amados: "data", vendas: "data", charts: "data", news: "data", cats: "data", data: "data", report: "data", about: "data" };
-const inMore = (name) => IN_MORE.includes(name) && name !== mainTab(); // a tela do tipo que está na aba não fica embaixo do Mais
-function renderTop() {
+export const inMore = (name) => IN_MORE.includes(name) && name !== mainTab(); // a tela do tipo que está na aba não fica embaixo do Mais
+export function renderTop() {
   const el = $("#topbar");
   const r = base;
   const first = (S.user || "").trim().split(/\s+/)[0];

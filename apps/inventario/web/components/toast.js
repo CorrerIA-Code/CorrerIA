@@ -1,4 +1,7 @@
 /* O aviso que aparece e some (toast). */
+import { $, esc, ic } from "../helpers/format.js";
+import { stack } from "./fields.js";
+
 // ------------------------------------------------------------------ avisos
 function toastBox() {
   let box = document.getElementById("toasts");
@@ -10,7 +13,7 @@ function toastBox() {
   }
   return box;
 }
-function toast(msg, opts = {}) {
+export function toast(msg, opts = {}) {
   const box = toastBox();
   const el = document.createElement("div");
   el.className = "toast" + (opts.error ? " err" : "");
@@ -24,10 +27,10 @@ function toast(msg, opts = {}) {
   setTimeout(close, opts.ms || (opts.action ? 8000 : 3800));
   return close;
 }
-const fail = (e) => toast(e?.message || String(e), { error: true, ms: 7000 });
+export const fail = (e) => toast(e?.message || String(e), { error: true, ms: 7000 });
 // Quem rola numa janela: o miolo ou, na tela baixa (o teclado aberto), a janela inteira, com o pé junto (o style.css)
-const rolaDaJanela = (dlg) => { const d = $(".dlg", dlg); return d && /auto|scroll/.test(getComputedStyle(d).overflowY) ? d : $(".dlg-b", dlg); };
-function showToasts() {
+export const rolaDaJanela = (dlg) => { const d = $(".dlg", dlg); return d && /auto|scroll/.test(getComputedStyle(d).overflowY) ? d : $(".dlg-b", dlg); };
+export function showToasts() {
   // Janelas abertas ficam numa camada acima da página; os avisos vão para dentro da janela de cima
   // para aparecer (e o botão "Desfazer" funcionar) mesmo com o editor aberto.
   const box = toastBox();

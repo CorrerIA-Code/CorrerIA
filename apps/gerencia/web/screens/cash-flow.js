@@ -1,4 +1,25 @@
 /* Caixa › Fluxo: o período, os acertos, o cofre e as contas do ano. */
+import { naoDeu } from "../api/server.js";
+import { addDias, campoData, ic } from "../components/date-field.js";
+import { semAcento } from "../components/photos.js";
+import { chave, rotIc, tituloLinha } from "../components/search.js";
+import { FOLHA, abrirFolha, fecharFolha, pintarFolha } from "../components/sheet.js";
+import { $, CORES_BANCO } from "../core/constants.js";
+import { render } from "../core/render.js";
+import { api, persistir, recusar } from "../core/save.js";
+import { S, salvarUI } from "../core/state.js";
+import { addYm, aportesFixos, ativaEm, cadaTxt, compHoje, compYm, contaDe, corCat, dataFixo, diaExtenso, diaPago, ehAporte, ehEntrada, ehRec, feitos, fimComp, lancamentosEntre, liquidoDe, materializar, memo, mesesFixo, nomeMes, ocorrencia, recMat, recPorId, saldoCaixa, saldoPrevisto, semNegativo, sinal, totalDescontos, valorSaida, ymHoje } from "../helpers/cash-math.js";
+import { MESES, NF2, brl, corOk, esc, hoje, iso, junta, pData, sobrou, uid } from "../helpers/format.js";
+import { bancoDe, valorHoje } from "../helpers/investments-math.js";
+import { toast } from "../shared/toast.js";
+import { recolhido } from "./bank-form.js";
+import { lixeiraPe } from "./benefit-form.js";
+import { mensalRec } from "./benefits.js";
+import { filtrosHtml } from "./cash.js";
+import { marcasG, margemG, pctG, saltoG, tomSinal, um1 } from "./charts.js";
+import { invsDoAporte, round2 } from "./entry-form-parts.js";
+import { CACHE, niceStep } from "./investments-charts.js";
+
 /* --------- fluxo de caixa */
 // Período escolhido: "atrás" conta o mês atual (12 atrás = os últimos 12 meses, com este); "à frente" vem depois dele.
 // Sem nenhum mês atrás, o mês atual é o primeiro dos "à frente" (12 à frente = este e os 11 seguintes), como antes.
@@ -18,7 +39,7 @@ function periodoFluxo() {
   return at ? [addYm(a, -(at - 1)), addYm(a, fr)] : [a, addYm(a, fr - 1)];
 }
 const rotPeriodo = (a, f) => a && f ? `${a} + ${f} meses` : a ? `${a} meses atrás` : `${f} meses à frente`;
-function abrirPeriodo() {
+export function abrirPeriodo() {
   const [a0, f0] = S.ui.cxPeriodo === 'outro' ? mesesFluxo() : [24, 0];
   const pre = [[24, 0], [0, 24], [36, 0], [0, 36], [12, 12], [24, 12]];
   abrirFolha(() => ({
@@ -32,7 +53,7 @@ function abrirPeriodo() {
     pe: `<button class="btn pri larga" data-a="cx-per-ok">${ic('fluxo')}Ver no fluxo</button>`,
   }));
 }
-function aplicarPeriodo(a, f) {
+export function aplicarPeriodo(a, f) {
   a = Math.round(+a); f = Math.round(+f);
   if (!Number.isFinite(a) || !Number.isFinite(f) || a < 0 || f < 0) return toast('Use números de 0 a ' + PER_MAX + '.');
   if (a > PER_MAX || f > PER_MAX) return toast(`Até ${PER_MAX} meses de cada lado.`);
@@ -43,8 +64,8 @@ function aplicarPeriodo(a, f) {
 // Gastos do dia a dia: o que não é fixo nem parcela (mercado, restaurante, combustível...)
 const ehVariavel = l => !ehEntrada(l) && !l.ajuste && !l.recorrencia && !l.grupo && !l.desconto;
 function variaveisDoMes(ym) { return Math.max(0, lancamentosEntre(ym, ym).filter(ehVariavel).reduce((s, l) => s + valorSaida(l), 0)); }
-function mediaVariaveis() { const a = compHoje(); return memo('mv', () => [1, 2, 3].reduce((s, k) => s + variaveisDoMes(addYm(a, -k)), 0) / 3); }
-function serieFluxo() {
+export function mediaVariaveis() { const a = compHoje(); return memo('mv', () => [1, 2, 3].reduce((s, k) => s + variaveisDoMes(addYm(a, -k)), 0) / 3); }
+export function serieFluxo() {
   const [ini, fim] = periodoFluxo();
   const meses = [];
   for (let ym = ini; ym <= fim; ym = addYm(ym, 1)) meses.push(ym);
@@ -62,13 +83,13 @@ function serieFluxo() {
 }
 // os períodos do fluxo (o Caixa › Fluxo e os Gráficos): [o nome do escolhido, os botões] seg (os Gráficos): os botões do De quem (o .seg, o ícone ao
 // lado do nome), dois por linha no celular
-function periodosFluxo(seg = false) {
+export function periodosFluxo(seg = false) {
   const u = S.ui, outroOn = u.cxPeriodo === 'outro';
   const per = [['passado', 'Último ano'], ['meio', 'Meio a meio'], ['futuro', 'Próximo ano'], ['outro', outroOn ? rotPeriodo(...mesesFluxo()) : 'Outro']];
   const bt = ([k, n]) => `<button class="${seg ? '' : 'chip'}${u.cxPeriodo === k ? (seg ? 'on' : ' on') : ''}" data-a="cx-periodo" data-v="${k}"${k === 'outro' ? ' aria-label="Outro período"' : ''}>${ic(k === 'outro' ? 'edit' : 'calendar', 'ic-s')}${n}</button>`;
   return [(per.find(p => p[0] === u.cxPeriodo) || per[1])[1], seg ? `<div class="seg g-per">${per.map(bt).join('')}</div>` : `<div class="chips c4">${per.map(bt).join('')}</div>`];
 }
-function caixaFluxo() {
+export function caixaFluxo() {
   const serie = serieFluxo();
   CACHE.fluxo = serie;
   const [perNome, chipsPer] = periodosFluxo();
@@ -89,15 +110,15 @@ function caixaFluxo() {
 }
 /* Com o Dividir gastos ligado, a despesa guarda com quem se divide (racha) e o Acerto diz quem deve a quem. As contas são as do acerto.py: racha_de,
    parte, abertos, acertos */
-const dividirOn = () => S.d.ajustes.dividir === true;
-const semDesde = x => { const { desde, ...r } = x; return r; };
-function rachaDe(l) {
+export const dividirOn = () => S.d.ajustes.dividir === true;
+export const semDesde = x => { const { desde, ...r } = x; return r; };
+export function rachaDe(l) {
   if ('racha' in l && !l.virtual) return l.racha || null;
   const x = l.recorrencia && recPorId().get(l.recorrencia)?.racha;
   return x && String(l.competencia || l.data || '').slice(0, 7) >= (x.desde || '') ? x : null;
 }
 // em centavos inteiros: o centavo que sobra na metade fica com quem pagou
-function parteRacha(valor, x) {
+export function parteRacha(valor, x) {
   const total = Math.floor((+valor || 0) * 100 + 0.5);
   if (x.quanto === 'tudo') return total / 100;
   if (x.quanto === 'valor') return Math.min(total, Math.floor(Math.max(0, +x.valor || 0) * 100 + 0.5)) / 100;
@@ -139,7 +160,7 @@ function cardAcerto() {
         <button class="btn out" data-a="acerto-ok" data-v="${esc(p.k)}">${ic('check')}Acertado</button></div></div>`).join(''));
 }
 // Acertado: os gastos desse par saem da conta; o mês de um fixo no cartão, que não estava lançado, passa a estar
-function acertar(k) {
+export function acertar(k) {
   const p = acertos().find(x => x.k === k), hj = iso(hoje());
   if (!p) return;
   persistir(d => {
@@ -151,8 +172,8 @@ function acertar(k) {
   }, 'Acertado', true);
 }
 /* Cobrar pelo Pix: a chave de quem recebe (guardada nos ajustes, nunca vai para a IA) e o QR Code com o valor, feito pelo servidor */
-let PIX = null;
-function abrirPix(k) {
+export let PIX = null;
+export function abrirPix(k) {
   const p = acertos().find(x => x.k === k);
   if (!p || !p.valor) return;
   PIX = { deve: p.deve, recebe: p.recebe, valor: p.valor, chave: S.d.ajustes.pix?.[p.recebe] || '', cod: null, erro: '', lendo: false };
@@ -165,7 +186,7 @@ function abrirPix(k) {
       : `<button class="btn pri larga" data-a="pix-gerar"${PIX.lendo ? ' disabled' : ''}>${ic('scan')}${PIX.lendo ? 'Gerando…' : 'Mostrar o QR Code'}</button>` }));
   if (PIX.chave) gerarPix();
 }
-function gerarPix() {
+export function gerarPix() {
   const x = PIX;
   if (!x || x.lendo) return;
   if (!x.chave.trim()) { x.erro = 'Escreva a chave Pix de quem recebe.'; pintarFolha(); return; }
@@ -182,14 +203,14 @@ const saldoCofre = c => c.mov.reduce((s, m) => s + Math.round((+m.valor || 0) * 
 const faltaCofre = c => c.quer ? Math.max(0, round2(c.quer.valor - saldoCofre(c))) : 0;
 const querCofre = c => !c.quer ? '' : faltaCofre(c) ? `Faltam ${brl(faltaCofre(c))} para ${c.quer.nome}` : `Já dá para ${c.quer.nome}`;
 const barraCofre = c => c.quer ? `<span class="ben-barra" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, Math.round(saldoCofre(c) / c.quer.valor * 100)))}%"></i></span>` : '';
-function cardCofrinhos() {
+export function cardCofrinhos() {
   return !S.d.cofrinhos.length ? '' : cxSec('cofrinhos', 'gift', 'Cofrinhos', S.d.cofrinhos.map(c => `<button class="banco-row cofre-row" data-a="cofre" data-id="${esc(c.id)}"><span class="ini" style="--c:${corPessoaCofre(c)}">${esc(c.nome.slice(0, 1).toUpperCase())}</span>
       <div class="op-t"><b>${esc(c.nome)}</b>${c.quer ? `<span>${esc(querCofre(c))}</span>${barraCofre(c)}` : ''}</div><span class="op-n">${brl(saldoCofre(c))}</span></button>`).join(''));
 }
 const corPessoaCofre = c => CORES_BANCO[S.d.cofrinhos.indexOf(c) % CORES_BANCO.length];
-let COFRE = null;
-const acharCofre = () => S.d.cofrinhos.find(x => x.id === (COFRE && COFRE.id));
-function abrirCofre(id) {
+export let COFRE = null;
+export const acharCofre = () => S.d.cofrinhos.find(x => x.id === (COFRE && COFRE.id));
+export function abrirCofre(id) {
   COFRE = { id, todos: false };
   if (!acharCofre()) return;
   abrirFolha(() => {
@@ -208,8 +229,8 @@ function abrirCofre(id) {
   });
 }
 // o que entra ou sai (id: o que já está lá)
-let FCOF = null;
-function abrirMovCofre(sinal, id) {
+export let FCOF = null;
+export function abrirMovCofre(sinal, id) {
   const c = acharCofre(), m = id && c && c.mov.find(x => x.id === id);
   if (!c || id && !m) return;
   FCOF = { id: id || '', sinal: m ? (m.valor < 0 ? -1 : 1) : sinal, valor: m ? Math.abs(m.valor) : 0, nome: m ? m.nome : '', data: m ? m.data : iso(hoje()), erros: {} };
@@ -224,7 +245,7 @@ function abrirMovCofre(sinal, id) {
     };
   }, null, true);
 }
-function salvarMovCofre() {
+export function salvarMovCofre() {
   const f = FCOF, id = COFRE.id;
   if (!(f.valor > 0)) { f.erros.valor = 'Diga o valor.'; pintarFolha(); return; }
   persistir(d => {
@@ -234,7 +255,7 @@ function salvarMovCofre() {
     if (m) Object.assign(m, v); else c.mov.push(Object.assign({ id: 'cm-' + uid() }, v));
   }, f.sinal < 0 ? 'Saiu do cofrinho' : 'Entrou no cofrinho', true).then(ok => { if (ok) fecharFolha(false, true); });
 }
-function abrirQuerCofre() {
+export function abrirQuerCofre() {
   const c = acharCofre();
   if (!c) return;
   FCOF = { nome: c.quer?.nome || '', valor: c.quer?.valor || 0, tinha: !!c.quer, erros: {} };
@@ -245,7 +266,7 @@ function abrirQuerCofre() {
     pe: `${FCOF.tinha ? lixeiraPe('cofre-quer-tirar') : ''}<button class="btn pri" data-a="cofre-quer-ok">${ic('check')}Salvar</button>`,
   }), null, true);
 }
-function salvarQuerCofre(tirar) {
+export function salvarQuerCofre(tirar) {
   const f = FCOF, id = COFRE.id, nome = f.nome.trim();
   if (!tirar) {
     if (!nome) f.erros.nome = 'Diga o que é.';
@@ -266,11 +287,11 @@ function proximaConta(r) {
   }
   return null;
 }
-const deVezEmQuando = rec => S.d.recorrencias.filter(r => ehRec(r) === rec && mesesFixo(r) > 1 && !r.aporte && !r.vinculo).map(proximaConta).filter(x => x && x.valor > 0);
+export const deVezEmQuando = rec => S.d.recorrencias.filter(r => ehRec(r) === rec && mesesFixo(r) > 1 && !r.aporte && !r.vinculo).map(proximaConta).filter(x => x && x.valor > 0);
 const porDataConta = (a, b) => a.data.localeCompare(b.data) || b.entra - a.entra || a.r.descricao.localeCompare(b.r.descricao);
 const entradasDoAno = () => deVezEmQuando(true).sort(porDataConta);  // o 13º e o que mais entra uma vez por ano
 const invDoAno = () => invsDoAporte().find(i => i.id === S.d.ajustes.ano_inv) || null;
-function contasDoAno() {
+export function contasDoAno() {
   const contas = deVezEmQuando(false);
   if (!contas.length) return null;
   const marcadas = S.d.ajustes.ano_conta || [], ents = entradasDoAno().filter(x => marcadas.includes(x.r.id));
@@ -302,7 +323,7 @@ function corpoContasAno(c) {
       <button class="btn out" data-a="ano-ajustar">${ic('sliders')}${c.inv ? 'Ajustar' : 'Escolher onde guardar'}</button></div>`;
 }
 // Ajustar: em qual investimento o dinheiro fica e o que entra uma vez por ano (o 13º) que ajuda; vale na hora, como a Ordem dos cartões
-function abrirContasAno() {
+export function abrirContasAno() {
   abrirFolha(() => {
     const lista = invsDoAporte(), inv = invDoAno(), ents = entradasDoAno(), marcadas = S.d.ajustes.ano_conta || [];
     const bt = (id, cor, nome) => `<button class="chip${(inv ? inv.id : '') === id ? ' on' : ''}" data-a="ano-inv" data-v="${esc(id)}"${cor ? ` style="--c:${cor}"` : ''}>${cor ? '<span class="bol"></span>' : ic('x', 'ic-s')}${esc(nome)}</button>`;
@@ -315,12 +336,12 @@ function abrirContasAno() {
   });
 }
 // a média do que sobrou começa no primeiro mês com algum lançamento (num período longo, os meses antes do app não puxam a média para baixo)
-function passadoFluxo(serie) {
+export function passadoFluxo(serie) {
   const ini = serie.findIndex(m => !m.prev && (m.ent || m.sai || m.apo));
   return ini < 0 ? [] : serie.filter((m, k) => !m.prev && k >= ini);
 }
 // O Fluxo de caixa mensal e o Saldo em caixa, os mesmos no Caixa › Fluxo e nos Gráficos (lá, sem a chave do dia a dia)
-function corpoFluxo(serie, comChave) {
+export function corpoFluxo(serie, comChave) {
   const passado = passadoFluxo(serie), futuro = serie.filter(m => m.prev);
   const soma = (l, k) => l.reduce((s, m) => s + m[k], 0), [nome, valor] = sobrou(passado.length ? soma(passado, 'net') / passado.length : 0), frente = soma(futuro, 'net');
   return `<div class="graf-card">
@@ -336,7 +357,7 @@ function corpoFluxo(serie, comChave) {
     <p class="nota">Compras no cartão entram no mês em que a fatura vence.</p>`;
 }
 // Com a frase do sinal (o caixaDoMes) no alto
-function corpoSaldo(serie, cm) {
+export function corpoSaldo(serie, cm) {
   return `<div class="graf-card"><p class="g-txt ${cm.sinal}">${cm.texto}</p>
     <div class="stat-duo"><div><span>Hoje</span><b>${brl(saldoCaixa(), 0)}</b></div>
       <div><span>Em ${nomeMes(serie[serie.length - 1].ym, true)}</span><b>${brl(serie[serie.length - 1].saldo, 0)}</b></div></div>
@@ -345,9 +366,9 @@ function corpoSaldo(serie, cm) {
 }
 // Uma seção do Caixa (um cartão que fecha pelo título; o aparelho lembra), com o gráfico dentro; Nos Gráficos, o id começa por g- (o aparelho lembra
 // as fechadas de cada tela) e a classe g-sec
-const cxSec = (id, icone, titulo, corpo, tom = '', fechado = false, pre = 'cx-') => `<section class="card cx-sec${pre === 'g-' ? ' g-sec' : ''}" id="${pre}${id}"${fechado ? ' data-fechado' : ''}><div class="rot">${rotIc(icone, tom)}<span class="rot-t">${titulo}</span></div>${corpo}</section>`;
+export const cxSec = (id, icone, titulo, corpo, tom = '', fechado = false, pre = 'cx-') => `<section class="card cx-sec${pre === 'g-' ? ' g-sec' : ''}" id="${pre}${id}"${fechado ? ' data-fechado' : ''}><div class="rot">${rotIc(icone, tom)}<span class="rot-t">${titulo}</span></div>${corpo}</section>`;
 
-function desenharFluxo() {
+export function desenharFluxo() {
   const el = $('#ch-fluxo');
   const serie = CACHE.fluxo;
   if (!el || !serie) return;
@@ -419,7 +440,7 @@ function desenharFluxo() {
 // O sinal do Saldo em caixa, o caixa_do_mes do graficos.py. O saldo de cada dia, de hoje ao fim do mês do caixa, pelo que está lançado e pelos fixos
 // (o que venceu e não foi pago conta hoje): o primeiro dia negativo é ruim; senão, o mês fecha positivo. fim: o saldo no último dia, o mesmo do
 // saldoPrevisto
-function caixaDoMes(h = hoje()) {
+export function caixaDoMes(h = hoje()) {
   const hj = iso(h), ym = compYm(hj), fim = fimComp(ym), mov = new Map(), somar = (dia, v) => mov.set(dia, (mov.get(dia) || 0) + v);
   for (const l of S.d.lancamentos) {
     if (l.pulado || !l.pago) continue;
@@ -439,7 +460,7 @@ function caixaDoMes(h = hoje()) {
 // antes; com menos de um ano, contra o primeiro (de outro mês). Subiu é bom, caiu é ruim 1.170.0: a frase da Evolução do patrimônio, a mesma nos
 // Gráficos e na Evolução do Investimentos: a do variacaoPatrimonio, pelo De quem (Todos, Meus ou Terceiros); com um banco ou uma pessoa no Filtros,
 // nenhuma (o histórico é só do De quem)
-function fraseVariacao(g) {
+export function fraseVariacao(g) {
   const u = S.ui, v = g.length && !u.banco && !(u.filtro === 'terc' && u.pessoa)
     ? variacaoPatrimonio(u.filtro === 'meus' ? 'meu' : u.filtro === 'terc' ? 'terceiros' : 'total') : null;
   return v ? { html: `<p class="g-txt${v.sinal === 'neutro' ? '' : ' ' + v.sinal}">${v.texto}</p>`, tom: tomSinal(v.sinal) } : { html: '', tom: '' };
@@ -456,7 +477,7 @@ function variacaoPatrimonio(campo = 'meu') {
   return { pct: p, meses, sinal: p > 0 ? 'bom' : p < 0 ? 'ruim' : 'neutro', texto: p > 0 ? `Subiu ${pctG(p)} ${quando}` : p < 0 ? `Caiu ${pctG(-p)} ${quando}` : `Ficou igual ${quando}` };
 }
 
-function desenharSaldo() {
+export function desenharSaldo() {
   const el = $('#ch-saldo');
   const serie = CACHE.fluxo;
   if (!el || !serie) return;

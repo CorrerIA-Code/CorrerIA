@@ -1,5 +1,16 @@
 /* Configurações › Opções. */
-function moreOptions() {
+import { API, naoCarregou } from "../api/server.js";
+import { oti, secIc } from "../components/item-row.js";
+import { fail, toast } from "../components/toast.js";
+import { renderView } from "../core/render.js";
+import { S, bensOn, consOn, garOn, itensOn, pecasOn, tiposOn, zonesOn } from "../core/state.js";
+import { $, PREVIEW, esc, ic, norm } from "../helpers/format.js";
+import { administra } from "../shared/home-assistant.js";
+import { buscaOn } from "./item-research.js";
+import { switchHtml } from "./settings-integrations.js";
+import { horaHtml, moreNewsOptions, quemRecebe } from "./settings-news.js";
+
+export function moreOptions() {
   return `${moreNewsOptions()}
     <section class="panel" id="p-tipos">
       <h2>${secIc("package")}Inventário</h2>
@@ -34,7 +45,7 @@ function moreOptions() {
 }
 // IN-R01: embaixo do Controlar garantia, o aviso no celular (desligado de início), com o Horário, o Quem recebe e o Testar no meu celular dos outros
 // avisos; não depende da IA
-const garAvisoOn = (qual = "garantia_aviso") => (itensOn() || bensOn()) && garOn() && S.settings[qual] === true;
+export const garAvisoOn = (qual = "garantia_aviso") => (itensOn() || bensOn()) && garOn() && S.settings[qual] === true;
 function garantiaPanel() {
   const on = garOn(), aviso = garAvisoOn(), dev = garAvisoOn("devolver_aviso"), hora = S.settings.garantia_hora || "10:00";
   return `<section class="panel" id="p-garantia">
@@ -50,9 +61,9 @@ function garantiaPanel() {
     </section>`;
 }
 // A lista do Nunca controlar; ao ler a nota, o que casa vem desmarcado (o servidor confere: nfce.ignorado)
-const ehNcm = (r) => /^\d{2,8}$/.test(r), ehEan = (r) => /^\d{12,14}$/.test(r);
+export const ehNcm = (r) => /^\d{2,8}$/.test(r), ehEan = (r) => /^\d{12,14}$/.test(r);
 // Os 8 números do NCM aparecem com os pontos, como na nota; guardado, só os números
-const ncmTxt = (r) => String(r).replace(/^(\d{4})(\d\d)(\d\d)$/, "$1.$2.$3");
+export const ncmTxt = (r) => String(r).replace(/^(\d{4})(\d\d)(\d\d)$/, "$1.$2.$3");
 function nfceIgnorarPanel() {
   const l = S.settings.nfce_ignorar || [];
   return `<section class="panel" id="p-nfce">
@@ -64,7 +75,7 @@ function nfceIgnorarPanel() {
         <button type="button" class="btn ghost icon" data-act="nfce-ign-x" data-v="${i}" aria-label="${esc(`Tirar ${ncmTxt(r)}`)}" title="Tirar">${ic("close", "sm")}</button></li>`).join("")}</ul>` : '<p class="muted nfce-ign-vazio">Nada na lista.</p>'}
     </section>`;
 }
-async function nfceIgnorar(lista, msg) {
+export async function nfceIgnorar(lista, msg) {
   try {
     const out = await API.put("api/settings", { nfce_ignorar: lista });
     S.settings.nfce_ignorar = (out && out.nfce_ignorar) || lista;
@@ -74,7 +85,7 @@ async function nfceIgnorar(lista, msg) {
     if (i && /Adicionado/.test(msg)) i.focus();
   } catch (er) { fail(er); }
 }
-function nfceIgnorarAdd() {
+export function nfceIgnorarAdd() {
   const i = $("#nfce-ign-in"), t = String((i && i.value) || "").replace(/\s+/g, " ").trim();
   if (!t) { if (i) i.focus(); return; }
   const l = S.settings.nfce_ignorar || [], so = t.replace(/[\s.]/g, "");
@@ -83,7 +94,7 @@ function nfceIgnorarAdd() {
 }
 // Os logins do Home Assistant que abrem o InventarIA. Só quem administra vê e muda; quem administra entra sempre. O servidor confere cada pedido (o
 // acesso.py).
-let ACESSO = null;
+export let ACESSO = null;
 const acessoPanel = () => (administra() && !PREVIEW && !(ACESSO && !ACESSO.administra) ? `<section class="panel" id="p-acesso">
       <h2>${secIc("lock")}Quem abre este app</h2>
       <div data-slot="acesso">${acessoMiolo()}</div>
@@ -101,10 +112,10 @@ function pintaAcesso() {
   if (el && ACESSO && !ACESSO.administra) el.closest(".panel").remove();
   else if (el) el.innerHTML = acessoMiolo();
 }
-function loadAcesso() {
+export function loadAcesso() {
   if (!ACESSO && $('#view [data-slot="acesso"]')) API.get("api/acesso").then((r) => { ACESSO = r; pintaAcesso(); }, (e) => naoCarregou(e, "acesso"));
 }
-function mudaAcesso(corpo, msg) {
+export function mudaAcesso(corpo, msg) {
   const volta = { todos: ACESSO.todos, quem: ACESSO.logins.filter((u) => u.pode && !u.admin).map((u) => u.id) };
   const vai = (c, m, mais) => API.post("api/acesso", c).then((r) => { ACESSO = r; pintaAcesso(); toast(m, mais); }, (e) => toast(e.message, { error: true }));
   vai(corpo, msg, { action: "Desfazer", onAction: () => vai(volta, "Desfeito") });

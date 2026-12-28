@@ -1,20 +1,31 @@
 /* Configurações › MCP e as últimas mensagens. */
+import { esc, ic } from "../components/icons.js";
+import { S } from "../core/state.js";
+import { DUCK, NUVEM, cab, horaCurta, rotulo, tituloLinha } from "../core/theme.js";
+import { administra } from "../shared/home-assistant.js";
+import { daCasa } from "../shared/house.js";
+import { juntarE } from "./boards.js";
+import { quando } from "./conversations.js";
+import { caminhoDeFora } from "./settings-apps.js";
+import { confirma } from "./settings-data.js";
+import { carregarRondas } from "./settings-messages.js";
+
 // o conector MCP (para qualquer IA que aceite um, sem nome de marca na tela): o endereço, os pedidos esperando aprovação e quem está conectado
 /* O que cada IA conectada pode fazer, escolhido no pedido e trocado nos Conectados. Em Só ver, as ferramentas que gravam ou agem na casa nem
    aparecem para ela, e o servidor recusa a que ela chamar direto (o mcp.py) */
 const MCP_PODE = [['', 'Ver e mudar', 'nova', 'Lê os apps e faz o que você pedir.'], ['ver', 'Só ver', 'eye', 'Só lê os apps. Não muda nada.']];
-const mcpPode = (toque, id, nome, soVer, diz) => `<div class="chips-tempo mcp-pode" role="radiogroup" aria-label="O que ${esc(nome)} pode fazer">
+export const mcpPode = (toque, id, nome, soVer, diz) => `<div class="chips-tempo mcp-pode" role="radiogroup" aria-label="O que ${esc(nome)} pode fazer">
         ${MCP_PODE.map(([v, txt, i]) => { const on = !!v === !!soVer; return `<button type="button" role="radio" aria-checked="${on}" class="chip${on ? ' on' : ''}" data-a="${toque}" data-v="${esc(id)}" data-pode="${v}"${diz ? ` aria-describedby="mcp-diz-${v || 'mudar'}-${esc(id)}"` : ''}>${ic(i, 'ic-s')}${txt}</button>`; }).join('')}
         ${diz ? MCP_PODE.map(([v, , , frase]) => `<span class="dica" id="mcp-diz-${v || 'mudar'}-${esc(id)}">${frase}</span>`).join('') : ''}</div>`;
 // O que cada IA leu nos últimos 7 dias, por app: o nome da ferramenta e quantas vezes
-function oQueLeu(c) {
+export function oQueLeu(c) {
   const L = c.leu || {}, apps = L.apps || [], n = apps.reduce((t, a) => t + a.itens.reduce((s, i) => s + i[1], 0), 0);
   return `<details class="uso-ult leu" data-v="${esc(c.id)}"${(S.leuAberto || {})[c.id] ? ' open' : ''}><summary>${ic('chev', 'ic-s')}${ic('eye', 'ic-s')}Leu nos últimos 7 dias (${n})</summary>
       <ul>${apps.map(a => `<li><b>${esc(a.nome)}</b><span class="t">${a.itens.map(([t, v]) => `${esc(t)}${v > 1 ? ` (${v}\u00a0vezes)` : ''}`).join(' · ')}</span></li>`).join('') || '<li>Nada lido.</li>'}</ul>
       ${L.desde ? `<p class="dica">Contado desde ${esc(L.desde.slice(8, 10))}/${esc(L.desde.slice(5, 7))}.</p>` : ''}</details>`;
 }
-const paraQuem = (admins, id) => `<p class="dica" id="${id}">${admins.length ? `Chega para ${esc(juntarE(admins))}.` : `Quem administra está sem celular: ${daCasa().comoLigar}`}</p>`;
-function cardMcp(e) {
+export const paraQuem = (admins, id) => `<p class="dica" id="${id}">${admins.length ? `Chega para ${esc(juntarE(admins))}.` : `Quem administra está sem celular: ${daCasa().comoLigar}`}</p>`;
+export function cardMcp(e) {
   const m = e.mcp || {};
   const sw = `<div class="linha-sw"><div>${tituloLinha('plug', 'Ligar o conector')}<span>As IAs que você aprovar leem os apps e, se você deixar, mudam.</span></div>
         <button class="sw${m.ligado ? ' on' : ''}" data-a="mcp" role="switch" aria-checked="${!!m.ligado}" aria-label="Ligar o conector"></button></div>`;
@@ -91,7 +102,7 @@ function listaMsgs(R, vazio, limpar) {
       <div class="dados-acoes"><button class="btn perigo" data-a="limpar" data-v="${limpar}">${ic('trash', 'ic-s')}Limpar</button></div>` : `<p class="vazio">${vazio}</p>`;
 }
 // as últimas mensagens do WhatsApp (as do conector ficam no cartão dele, 0.16.3)
-function cardMensagens(e) {
+export function cardMensagens(e) {
   const R = e.registro || [];
   return `<section class="card" id="mensagens">${cab('inbox', 'Últimas mensagens')}
       ${listaMsgs(R, 'Nenhuma mensagem.', 'whatsapp')}

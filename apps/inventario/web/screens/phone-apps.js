@@ -1,10 +1,29 @@
 /* Os apps do celular e do computador que têm novidades. */
+import { API, naoCarregou } from "../api/server.js";
+import { setUsageOndeOpen, setUsageOpen, whenShort } from "../components/ai-usage.js";
+import { confirmBox, ligaForm, openDialog, requestClose } from "../components/dialog.js";
+import { dlgT, oti } from "../components/item-row.js";
+import { b64, imageFiles, loadImg, pickFiles, toJpeg } from "../components/photos.js";
+import { buscaNada, procurar, temTudo } from "../components/search-box.js";
+import { fail, toast } from "../components/toast.js";
+import { finalizeThen } from "../components/viewer.js";
+import { JAN, janelaAdicionou } from "../core/start.js";
+import { aiOn, algumApp, newsOn } from "../core/state.js";
+import { $, $$, cursorNo, esc, ic, int, norm } from "../helpers/format.js";
+import { recusar } from "../shared/refuse-field.js";
+import { APPS_NENHUM, APPS_SEM_SENSOR, PC_NENHUM, appDe, newsSt, pcBotoes, poeNews, renderNews } from "./research-news.js";
+import { newsOv } from "./research.js";
+import { loadPeople } from "./settings-integrations.js";
+import { joinE } from "./settings-news.js";
+import { garAvisoOn } from "./settings-options.js";
+
 // Opções › Novidades: logo abaixo de Apps do celular, os apps que o sensor achou, recolhidos em Apps detectados (n), com os celulares que têm o
 // sensor ligado e, de cada app, de quem, quando foi usado e se é acompanhado; sem app, o que fazer
-let appsDetAberto = false, appsInatAberto = false, appsDetBusca = "";
+export let appsDetAberto = false, appsInatAberto = false, appsDetBusca = "";
+export function setAppsDetBusca(v) { return (appsDetBusca = v); }
 // Buscar app, pelo nome ou pelo pacote, sem acento; mostra só os que batem (e abre Inativos se um estiver lá)
 const appBate = (a, q) => !q.trim() || temTudo(norm(`${a.nome} ${a.pacote}`), norm(q.trim()));
-function filtraAppsDet() {
+export function filtraAppsDet() {
   const box = $('#view .apps-det');
   if (!box) return;
   const q = appsDetBusca;
@@ -19,7 +38,7 @@ function filtraAppsDet() {
   const nada = $("[data-apps-nada]", box);
   if (nada) nada.hidden = !q.trim() || n > 0;
 }
-function appsDetHtml() {
+export function appsDetHtml() {
   const A = newsOv && newsOv.apps;
   if (!A) return `<p class="help">Procurando os apps dos celulares…</p>`;
   const L = (A.lista || []).toSorted((x, y) => x.nome.localeCompare(y.nome, "pt-BR"));
@@ -50,7 +69,7 @@ function appsDetHtml() {
 }
 // Os apps do computador em Opções: cada um com o Ver novidades, o Renomear e o Apagar; embaixo, o Novo app e o Encontrar com IA. Abertos de início.
 let pcDetAberto = true;
-function pcDetHtml() {
+export function pcDetHtml() {
   const P = newsOv && newsOv.pc;
   if (!P) return `<p class="help">Carregando…</p>`;
   const L = (P.lista || []).toSorted((x, y) => x.nome.localeCompare(y.nome, "pt-BR"));
@@ -62,7 +81,7 @@ function pcDetHtml() {
       ${L.length ? `<ul class="app-det-l">${L.map(row).join("")}</ul>` : `<p class="help">${PC_NENHUM}</p>`}${pcBotoes(false)}</details>`;
 }
 // o Novo app: o nome, como na loja do computador
-function openPcNovo(cel = false) {
+export function openPcNovo(cel = false) {
   const entry = openDialog({
     cls: "modal narrow", label: "Novo app",
     html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT(cel ? "phone" : "monitor", "Novo app")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
@@ -104,7 +123,7 @@ function openPcNovo(cel = false) {
   ligaForm(entry, form, go);
 }
 // Renomear um app de Apps detectados (vale na tela, nas buscas da IA e nos avisos); vazio volta ao nome de antes
-function openAppName(a) {
+export function openAppName(a) {
   const entry = openDialog({
     cls: "modal narrow", label: "Renomear app",
     html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("edit", "Renomear app")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
@@ -128,7 +147,7 @@ function openAppName(a) {
   ligaForm(entry, form, go);
 }
 // Apagar um app de Apps detectados (com o que foi achado dele); volta se for usado de novo no celular
-async function removeApp(a) {
+export async function removeApp(a) {
   const ok = await confirmBox({ title: `Apagar ${a.nome}?`, body: a.pc ? "Sai da lista, com as novidades achadas." : "Sai da lista. Volta se for usado de novo no celular.", ok: "Apagar", danger: true });
   if (!ok) return;
   try {
@@ -140,7 +159,7 @@ async function removeApp(a) {
 // Encontrar apps com IA: prints da lista de apps do celular ou os nomes colados; a IA lê, a pessoa marca quais entram em Apps detectados
 // (acompanhados). Só com a IA ligada.
 const encontrarBtn = () => (aiOn() ? `<button type="button" class="btn block app-det-ia" data-act="apps-ia">${ic("spark")}Encontrar com IA</button>` : "");
-function openAppsFinder(pc = false) {
+export function openAppsFinder(pc = false) {
   const F = { fotos: [], texto: "", step: "entrada", lidos: [], erro: "", lendo: false };
   const rota = pc ? "api/news/pc" : "api/news/apps";
   const entry = openDialog({
@@ -228,7 +247,7 @@ function openAppsFinder(pc = false) {
   render();
 }
 // a chave de um app: Acompanhar ou Deixar de fora (a mesma escolha da janela do app em Mais › Novidades)
-async function considerarApp(t) {
+export async function considerarApp(t) {
   const a = ((newsOv && newsOv.apps && newsOv.apps.lista) || []).find((x) => x.pacote === t.dataset.pkg);
   if (!a) return;
   t.disabled = true;
@@ -238,13 +257,13 @@ async function considerarApp(t) {
   } catch (er) { fail(er); }
   paintAppsDet();
 }
-function paintAppsDet() {
+export function paintAppsDet() {
   const slot = $('#view [data-slot="apps-det"]');
   if (slot) slot.innerHTML = appsDetHtml();
   const pc = $('#view [data-slot="pc-det"]');
   if (pc) pc.innerHTML = pcDetHtml();
 }
-async function loadAppsDet() {
+export async function loadAppsDet() {
   if (!algumApp()) return;
   try { poeNews(await API.get("api/news")); }
   catch (e) { if (!newsOv) { naoCarregou(e, "apps-det", "pc-det"); return; } } // Sem resposta não é «nenhum app»
@@ -254,8 +273,8 @@ document.addEventListener("toggle", (e) => {
   if (!e.target.classList) return;
   if (e.target.classList.contains("pc-det")) pcDetAberto = e.target.open;
   else if (e.target.classList.contains("apps-det")) appsDetAberto = e.target.open;
-  else if (e.target.classList.contains("uso-onde")) usageOndeOpen = e.target.open;
-  else if (e.target.classList.contains("uso-ult")) usageOpen = e.target.open;  // Como o S.usoAberto do CorrerIA
+  else if (e.target.classList.contains("uso-onde")) setUsageOndeOpen(e.target.open);
+  else if (e.target.classList.contains("uso-ult")) setUsageOpen(e.target.open);  // Como o S.usoAberto do CorrerIA
   if (e.target.classList.contains("apps-inativos")) appsInatAberto = e.target.open;
 }, true);
-async function loadNewsTargets() { if (newsOn() || garAvisoOn()) await loadPeople(); }
+export async function loadNewsTargets() { if (newsOn() || garAvisoOn()) await loadPeople(); }

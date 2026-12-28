@@ -1,6 +1,20 @@
 /* Os Gráficos. */
+import { alca, pedir } from "../api/server.js";
+import { grupoUso } from "../components/ai-usage.js";
+import { esc, ic } from "../components/icons.js";
+import { FALTOU, cardDeNovo, paraVer, usd, veio } from "../components/news-badge.js";
+import { FIXOS_CR } from "../components/window.js";
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { cab } from "../core/theme.js";
+import { marcaNome } from "../shared/about.js";
+import { IC_MODELO, icLista } from "./boards.js";
+import { quadrosOn } from "./find-things.js";
+import { cardHojeApps, cardPagina, cardPlacarAgora, naAgora } from "./home.js";
+import { cartoesRelatorio } from "./report.js";
+
 let casaLendo = false;
-function carregarCasa(novo) {
+export function carregarCasa(novo) {
   if (casaLendo) return;
   casaLendo = true;
   pedir('casa/graficos' + (novo ? '?novo=1' : ''), { cache: 'no-store', priority: 'low' })
@@ -8,8 +22,8 @@ function carregarCasa(novo) {
     .catch(err => { S.casaG = S.casaG || []; S.casaEm = Date.now(); FALTOU.casa = err; })
     .finally(() => { casaLendo = false; if (naAgora() || S.tela === 'relatorio') render(); });
 }
-const casaErro = () => (FALTOU.casa && !(S.casaG || []).length ? cardDeNovo('casa', 'Não consegui ler os gráficos da casa. ') : '');
-const CASA_IC = { saude_da_casa: 'activity', carga_por_pessoa: 'users', o_que_piorou: 'trending-up', orcamento_realizado: 'wallet', acaba_14_dias: 'hourglass' };
+export const casaErro = () => (FALTOU.casa && !(S.casaG || []).length ? cardDeNovo('casa', 'Não consegui ler os gráficos da casa. ') : '');
+export const CASA_IC = { saude_da_casa: 'activity', carga_por_pessoa: 'users', o_que_piorou: 'trending-up', orcamento_realizado: 'wallet', acaba_14_dias: 'hourglass' };
 const cgFrase = g => (g.frase ? `<p class="cg-frase s-${esc(g.sinal || 'neutro')}"><i aria-hidden="true"></i><span>${esc(g.frase)}</span></p>` : '');
 const cgBarra = (n, max, cls = '') => `<span class="cg-bar${cls ? ` ${cls}` : ''}" aria-hidden="true"><i style="width:${max > 0 ? Math.max(n > 0 ? 3 : 0, Math.round((n / max) * 100)) : 0}%"></i></span>`;
 const cgLinha = (x, valor, cls = '') => `<li${cls ? ` class="${cls}"` : ''}><span class="cg-t"><b>${esc(x.titulo)}</b><small>${esc([x.nome, x.detalhe].filter(Boolean).join(' · '))}</small></span><span class="cg-v">${esc(valor)}</span></li>`;
@@ -59,7 +73,7 @@ function cardUsoIAG(c) {
         bloco('Tokens por tipo', barras('Tokens por tipo', soma('tipo', tok), milT), ' ia-larga')}
       </div></section>`;
 }
-function cardCasaG(g) {  // 1.124.0 (o cardCasa é o da Casa nas Configurações)
+export function cardCasaG(g) {  // 1.124.0 (o cardCasa é o da Casa nas Configurações)
   const corpo = g.vazio ? g.vazio.map(v => `<p class="cg-vazio">${ic('info', 'ic-s')}${esc(v)}</p>`).join('') : `${cgFrase(g)}${(CASA_CORPO[g.id] || (() => ''))(g)}`;
   return `<section class="card ag-casa" id="cg-${esc(g.id)}">${cab(CASA_IC[g.id] || 'chart', esc(g.titulo))}${corpo}
       ${(g.faltam || []).map(v => `<p class="cg-falta">${ic('info', 'ic-s')}${esc(v)}</p>`).join('')}</section>`;
@@ -69,7 +83,7 @@ const CASA_QUADRO = { saude_da_casa: 'saude', o_que_piorou: 'piorou', acaba_14_d
 /* A Ordem dos cartões no fim dos Gráficos, como a do ResolvIA. Os cartões (Hoje nos apps, os quadros e os gráficos da casa) vêm na ordem guardada
    (graficos.ordem, a mesma para a casa toda; vazia, a de sempre; um cartão novo entra no lugar de sempre). A chave Mostrar de um quadro é a dele nos
    Quadros (ligada); a de Hoje nos apps e a de um gráfico da casa, graficos.ocultos. */
-function ordenarCartoes(rows, salvo) {
+export function ordenarCartoes(rows, salvo) {
   const pos = new Map(salvo.map((id, i) => [id, i]));
   const out = rows.filter(r => pos.has(r.id)).sort((a, b) => pos.get(a.id) - pos.get(b.id));
   rows.forEach((r, i) => { if (!pos.has(r.id)) out.splice(Math.min(i, out.length), 0, r); });
@@ -77,7 +91,7 @@ function ordenarCartoes(rows, salvo) {
 }
 /* A ordem que se grava leva também o cartão que não está na janela agora (sem dado, os Quadros desligados): ele continua depois do mesmo vizinho.
    Antes, arrastar outro tirava esse da ordem. O quadro apagado sai. */
-function ordemInteira(ids, salvo) {
+export function ordemInteira(ids, salvo) {
   const tudo = [...ids], ha = id => !id.startsWith('q:') || S.e.quadro.listas.some(l => 'q:' + l.id === id);
   salvo.forEach((id, i) => {
     if (tudo.includes(id) || !ha(id)) return;
@@ -88,13 +102,13 @@ function ordemInteira(ids, salvo) {
   return tudo;
 }
 /* A mesma janela para os Gráficos e o Relatório: o que cada um ordena, a ordem guardada e as chaves dela no config */
-const ORDEM = {
+export const ORDEM = {
   gr: { diz: 'A ordem dos Gráficos e quais cartões aparecem, para todos da casa.', rows: e => (S.ag ? cartoesGraficos(e, S.ag) : []), abrindo: () => !S.ag, de: e => e.graficos || {}, ordem: 'graficos_ordem', ocultos: 'graficos_ocultos' },
   rel: { diz: 'A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa.', rows: e => (S.rel.dados ? cartoesRelatorio(e, S.rel.dados) : []), abrindo: () => !S.rel.dados, de: e => e.relatorio || {}, ordem: 'relatorio_ordem', ocultos: 'relatorio_ocultos' },
 };
-const SEM_CARTOES = 'Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.';
-const botaoOrdem = g => `<button type="button" class="ordem-fim" data-a="${g}-ordem-abrir">${ic('sliders-horizontal')}Ordem dos cartões</button>`;
-function ordemCorpo(g, e) {
+export const SEM_CARTOES = 'Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.';
+export const botaoOrdem = g => `<button type="button" class="ordem-fim" data-a="${g}-ordem-abrir">${ic('sliders-horizontal')}Ordem dos cartões</button>`;
+export function ordemCorpo(g, e) {
   const O = ORDEM[g], rows = O.rows(e);
   // O Voltar sempre à vista (preso no fim da janela); na ordem de sempre, apagado
   return `<p class="lead gr-nota">${O.diz}</p>
@@ -103,7 +117,7 @@ function ordemCorpo(g, e) {
           <button class="sw${r.off ? '' : ' on'}" data-a="${g}-mostrar" data-v="${esc(r.id)}" role="switch" aria-checked="${!r.off}" aria-label="Mostrar ${esc(r.nome)}"></button></li>`).join('')}</ol>
         <div class="jn-pe"><button class="btn out gr-voltar" data-a="${g}-ordem-voltar"${(O.de(e).ordem || []).length ? '' : ' disabled'}>${ic('rotate-ccw', 'ic-s')}Voltar à ordem de sempre</button></div>`;
 }
-function cartoesGraficos(e, A) {
+export function cartoesGraficos(e, A) {
   const G = e.graficos || { ordem: [], ocultos: [] }, oc = new Set(G.ocultos), rows = [];
   if (A.apps.length || A.sem_resposta) rows.push({ id: 'hoje', ic: 'layers', nome: 'Hoje nos apps', off: oc.has('hoje'), html: () => cardHojeApps(A) });
   const pags = new Map(A.paginas.filter(p => !p.fixo).map(p => [p.id, p]));

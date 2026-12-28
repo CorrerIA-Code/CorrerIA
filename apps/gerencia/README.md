@@ -1,6 +1,6 @@
 # GerencIA
 
-As finanças da casa: o caixa do dia a dia, os cartões e os investimentos. Funciona com o Home Assistant ou sem ele, sozinho ou ligado aos outros apps da CorrerIA Code.
+As finanças: o caixa do dia a dia, os cartões e os investimentos. Funciona com o Home Assistant ou sem ele, sozinho ou ligado aos outros módulos da CorrerIA.
 
 - Como o mês vai fechar, o que vence e o patrimônio
 - Fixos, parcelas, faturas, salário com descontos e o limite de cada categoria
@@ -16,6 +16,6 @@ As finanças da casa: o caixa do dia a dia, os cartões e os investimentos. Func
   <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/chat.png" width="24%" alt="Conversar com a IA">
 </p>
 
-- **Como usar**: o [manual do GerencIA](https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/gerencia/DOCS.md), que é também a aba **Documentação** do app. Na **Conversa**, pergunte «como faço para…?».
-- **Como instalar**, os outros apps e a licença: a [página da família](https://github.com/CorrerIA-Code/CorrerIA). Precisa do Home Assistant 2025.8 ou mais novo. Sem ele, use o site próprio.
+- **Como usar**: o [manual do GerencIA](https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/gerencia/DOCS.md), que é também a aba **Documentação** do módulo. Na **Conversa**, pergunte «como faço para…?».
+- **Como instalar**, os outros módulos e a licença: a [página da CorrerIA](https://github.com/CorrerIA-Code/CorrerIA). Precisa do Home Assistant 2025.8 ou mais novo. Sem ele, use o site próprio.
 - **O que mudou**: o [CHANGELOG](https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/gerencia/CHANGELOG.md).

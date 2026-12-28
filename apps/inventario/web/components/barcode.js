@@ -1,14 +1,19 @@
 /* Ler o código de barras com a câmera, com uma foto ou digitado. */
-const leCodigos = () => typeof window.BarcodeDetector === "function" && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+import { $, COARSE, cursorNo, ic } from "../helpers/format.js";
+import { recusar } from "../shared/refuse-field.js";
+import { openDialog, requestClose } from "./dialog.js";
+import { dlgT, oti } from "./item-row.js";
+
+export const leCodigos = () => typeof window.BarcodeDetector === "function" && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 // o leitor do navegador com os formatos pedidos que ele tem
-async function leitorDe(formatos) {
+export async function leitorDe(formatos) {
   const tem = window.BarcodeDetector.getSupportedFormats ? await window.BarcodeDetector.getSupportedFormats() : formatos;
   return new window.BarcodeDetector({ formats: formatos.filter((f) => tem.includes(f)) });
 }
-const abrirCamera = () => navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+export const abrirCamera = () => navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
 /* A janela do Ler código de barras: a câmera, onde o navegador lê códigos, e o campo para os números ou o link do QR Code. O
    gs1.js entende o código de sempre e os novos, com a validade e o lote. Devolve {ean, validade, lote, serie} ou null. */
-function lerCodigo() {
+export function lerCodigo() {
   return new Promise((resolve) => {
     let out = null, stream = null, timer = 0, achado = null, vezes = 0;
     const parar = () => { clearTimeout(timer); if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; };

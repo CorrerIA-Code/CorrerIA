@@ -1,10 +1,28 @@
 /* O roteiro das compras. */
+import { erroMsg, toast } from "../api/server.js";
+import { IC_PICK, icPick } from "../components/icons.js";
+import { T_IC, iconesGrupos } from "../components/title-icons.js";
+import { abreJanela } from "../components/window.js";
+import { $, arr, brl, esc } from "../core/boot.js";
+import { salvar } from "../core/save.js";
+import { G, LOJA, MODO, NENHUMA, estado, exemplo, ui } from "../core/state.js";
+import { salvarUI } from "../core/theme.js";
+import { dataBR, hojeSP, km, norm } from "../helpers/format.js";
+import { catDe, escolhaDe, pctTxt, precosDe, ritmo, setorDe, vistoHtml } from "../helpers/price-math.js";
+import { melhorTamanho, vezesDe } from "./compare.js";
+import { pintaHero } from "./home.js";
+import { comprado, emLista, icLista, listaAtual, listaObj, listasOn, nomeLista, paraComprar, temNenhuma } from "./lists.js";
+import { pintaDeals } from "./offers.js";
+import { abreDepois } from "./restock.js";
+import { limiteDe, pedeLimite } from "./settings-extras.js";
+import { abreCompra, comprasSoltas } from "./shopping.js";
 
 // ===== Roteiro de compras: em até N lojas, onde comprar cada item =====
-var rotVer = null;  // plano que a pessoa tocou para ver (null = o recomendado)
+export var rotVer = null;
+export function setRotVer(v) { return (rotVer = v); }  // plano que a pessoa tocou para ver (null = o recomendado)
 // De carro, pelo Routes do Google (a chave do Google Places): a ida da casa a cada loja e a melhor ordem do Roteiro
-var ROTAS = {}, ROTAS_LIGADO = false, ROTAS_ERRO = '', ROTA_ROT = {};
-function carregaRotas(){
+export var ROTAS = {}, ROTAS_LIGADO = false, ROTAS_ERRO = '', ROTA_ROT = {};
+export function carregaRotas(){
   if (MODO !== 'addon' || exemplo) return;
   fetch('api/rotas').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
     if (!j) return;
@@ -15,7 +33,7 @@ function carregaRotas(){
 }
 function minTxt(m){ return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''); }
 function carroTxt(id){ var r = ROTAS[id]; return r ? km(r.km) + ' · ' + minTxt(r.min) + ' de carro' : ''; }
-function distLoja(id){ var r = ROTAS[id], l = LOJA[id]; return r ? r.km : l && l.distancia_km != null ? l.distancia_km : 5; }
+export function distLoja(id){ var r = ROTAS[id], l = LOJA[id]; return r ? r.km : l && l.distancia_km != null ? l.distancia_km : 5; }
 // a melhor ordem pelo Google (um pedido por conjunto de lojas; o servidor guarda por 30 dias); sem ela, da mais perto
 function ordemGoogle(ids){
   if (ids.length < 2 || !ROTAS_LIGADO || ROTAS_ERRO || MODO !== 'addon' || exemplo) return null;
@@ -41,7 +59,7 @@ function compensaDe(it, p, r){
 }
 // o que falta comprar da lista: numa lista pronta, o que não está marcado como comprado; sem ela, o que não foi comprado hoje (depois do Comprar
 // agora, o que já veio continuava no roteiro)
-function faltaComprar(it, id){ return listaObj(id) ? !comprado(it, id) : arr(it.compras).indexOf(hojeSP()) < 0; }
+export function faltaComprar(it, id){ return listaObj(id) ? !comprado(it, id) : arr(it.compras).indexOf(hojeSP()) < 0; }
 function itensDoRoteiro(principal, tudo){
   var ls = listasOn() && estado.listas.length ? [listaRoteiro()] : [];
   var res = estado.lista.filter(function(it){ return principal ? paraComprar(it) && faltaComprar(it, listaAtual()) : (!ls.length || emLista(it, ls[0])) && faltaComprar(it, ls[0]); }).map(function(it){ var p = precosDe(it.produto), r = ritmo(it.compras), es = escolhaDe(it, p) || compensaDe(it, p, r); return {it:it, r:r, p:es ? [es.y] : p, n:vezesDe(it, es), auto:!!(es && es.auto)}; })
@@ -90,14 +108,14 @@ function planos(itens, K, online){
   if (!porK.length) porK.push({k:0, pl:avaliaPlano(itens, [], online)});
   return porK;
 }
-function economiaPlano(pl){
+export function economiaPlano(pl){
   var e = 0;
   pl.online.concat.apply(pl.online, pl.ids.map(function(id){ return pl.lojas[id]; })).forEach(function(z){
     var p = z.x.p; e += (p.reduce(function(s, y){ return s + y.v; }, 0) / p.length - z.y.v) * z.x.n;
   });
   return Math.max(0, Math.round(e * 100) / 100);
 }
-function calculaRoteiro(principal, tudo){
+export function calculaRoteiro(principal, tudo){
   var ro = estado.roteiro, itens = itensDoRoteiro(principal, tudo), comPreco = itens.filter(function(x){ return x.p.length; });
   var out = {itens:itens, comPreco:comPreco, semPreco:itens.filter(function(x){ return !x.p.length; })};
   if (!comPreco.length) return out;
@@ -125,7 +143,7 @@ function linkRota(ids){
   else { u += '&destination=' + encodeURIComponent(pts[pts.length - 1]) + (pts.length > 1 ? '&waypoints=' + pts.slice(0, -1).map(encodeURIComponent).join('%7C') : ''); }
   return u;
 }
-function paradasTxt(n){ return n + (n > 1 ? ' paradas' : ' parada'); }
+export function paradasTxt(n){ return n + (n > 1 ? ' paradas' : ' parada'); }
 function pintaRotCtrl(){
   var ro = estado.roteiro;
   $('rotParadas').innerHTML = [1, 2, 3, 4].map(function(n){ return '<button type="button" data-v="' + n + '" aria-pressed="' + (ro.paradas === n) + '">' + n + '</button>'; }).join('');
@@ -141,7 +159,8 @@ function pintaRotCtrl(){
 var CARRINHO = {};  // id da parada -> [{produto, quantidade}]
 var IC_CARRINHO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11h10.8L21 8H6.2"/></svg>';
 var IC_MAPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>';
-var LOJAS_CARRINHO = [];  // os nomes que o servidor manda (as lojas com o carrinho no site)
+export var LOJAS_CARRINHO = [];
+export function setLOJAS_CARRINHO(v) { return (LOJAS_CARRINHO = v); }  // os nomes que o servidor manda (as lojas com o carrinho no site)
 function carrinhoLoja(id){
   if (MODO !== 'addon' || !estado.cep || !G[id]) return false;
   var n = norm(G[id].nome || '');
@@ -152,12 +171,12 @@ function botaoCarrinho(id, its){
   CARRINHO[id] = its.map(function(z){ return {produto: z.x.it.produto, quantidade: z.x.n}; });
   return '<button type="button" class="ghost big" data-carrinho="' + esc(id) + '">' + IC_CARRINHO + '<span>Simular carrinho</span></button>';
 }
-function botaoCompra(id){
+export function botaoCompra(id){
   return '<button type="button" class="ghost big" data-comprar="' + esc(id) + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + IC_CESTA + '</svg><span>'
     + (comprasComecadas()[id + '|' + listaDaCompra()] ? 'Continuar a compra' : 'Comprar agora') + '</span></button>';
 }
 // a dica do tamanho ou do similar, na parada e no Comprar agora
-function dicaParada(z, id){
+export function dicaParada(z, id){
   var e = z.x.it.escolha, mt = e && e.sim || z.x.auto ? null : melhorTamanho(z.x.it, z.x.r, z.x.p);
   return z.x.auto ? z.y.obs + ', o que compensa mais' : e && e.sim && e.rede === id ? 'Similar: ' + e.obs : mt && mt.dica && mt.dica.id === id ? 'Compensa levar ' + mt.dica.txt : '';
 }
@@ -187,7 +206,7 @@ function simulaCarrinho(id, btn){
     .catch(function(e){ toast(erroMsg(e)); })
     .then(function(){ btn.disabled = false; btn.innerHTML = antes; });
 }
-function pintaRoteiro(){
+export function pintaRoteiro(){
   pintaRotCtrl();
   var el = $('rotRes'), daLista = listaDaCompra();
   ROT = null;
@@ -272,16 +291,18 @@ $('rotRes').addEventListener('click', function(e){ var c = e.target.closest('[da
 /* =====: o Comprar agora de cada parada: a lista daquela loja numa tela só, para marcar com uma mão. O que está marcado fica neste aparelho, por
    loja e lista, até 12 horas depois do último toque: a tela pode fechar e a conexão cair. O Terminar é o Comprei hoje dos marcados, com o Desfazer
    (que devolve a compra como estava) e o Quanto pagou?. */
-var IC_CESTA = '<path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/>';
-var ROT = null, COMPRA = null, COMPRA_MS = 12 * 3600000, compraT = null;  // ROT: o que o Roteiro mostra, {pl, sem: os itens sem preço}
-function listaDaCompra(){ return listasOn() && estado.listas.length ? listaRoteiro() : ''; }
+export var IC_CESTA = '<path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/>';
+export var ROT = null, COMPRA = null, COMPRA_MS = 12 * 3600000, compraT = null;
+export function setCompraT(v) { return (compraT = v); }
+export function setCOMPRA(v) { return (COMPRA = v); }  // ROT: o que o Roteiro mostra, {pl, sem: os itens sem preço}
+export function listaDaCompra(){ return listasOn() && estado.listas.length ? listaRoteiro() : ''; }
 // {'<loja>|<lista>': {loja, nome, lista, em, itens:[{k, n (o nome), q, v (o preço de cada um; 0: sem), d (a dica)}], ok:[k, na ordem dos toques]}}
-function comprasComecadas(){
+export function comprasComecadas(){
   var g = ui.compras && typeof ui.compras === 'object' ? ui.compras : {}, out = {};
   Object.keys(g).forEach(function(k){ var c = g[k]; if (c && arr(c.ok).length && arr(c.itens).length && Date.now() - Number(c.em) < COMPRA_MS) out[k] = c; });
   return out;
 }
-function guardaCompra(c){
+export function guardaCompra(c){
   ui.compras = comprasComecadas();
   if (c.ok.length) ui.compras[c.chave] = {loja:c.loja, nome:c.nome, lista:c.lista, em:Date.now(), itens:c.itens, ok:c.ok.slice()};
   else delete ui.compras[c.chave];

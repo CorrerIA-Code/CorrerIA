@@ -1,4 +1,20 @@
 /* O editor de um quadro e a prévia. */
+import { acao, alca, api, pedir } from "../api/server.js";
+import { rdAppsFechados } from "../components/fields.js";
+import { $, esc, ic } from "../components/icons.js";
+import { paraVer } from "../components/news-badge.js";
+import { bqAttr, campoBusca, nadaAchado } from "../components/search.js";
+import { FIXOS_CR, SEM_ESTILO, proprios } from "../components/window.js";
+import { contarAoPainel, visitaDita, visitaDoPainel } from "../core/panel-messages.js";
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { cab, dobrarTudoB, rotulo, setSemDobra, tituloLinha } from "../core/theme.js";
+import { toast } from "../shared/toast.js";
+import { BLOCOS_IDS, BLOCOS_Q, IC_MODELO, SUB_FIXO, blocoDe, exemploFixo, icLista, modeloDe, subLista } from "./boards.js";
+import { comBlocos } from "./find-things.js";
+import { cardPagina, cardPlacarAgora, urlFoto } from "./home.js";
+import { apagarPe, confirma } from "./settings-data.js";
+
 /* A Prévia da janela do quadro. A lista como a janela está agora (listaDoEditor, a mesma que o Salvar grava) vai para o POST /api/quadro/previa, que
    devolve a página sem gravar; o cartão é o dos Gráficos (o cardPagina, o cartoesQd, o cardPlacarAgora, o cardTempo, o cardEnergia). Cada mudança
    pede de novo, PREVIA_MS depois (não a cada letra do nome); a resposta de um pedido que já mudou fica de fora. O que só a Tela cheia da CronologIA
@@ -8,15 +24,15 @@ const PREVIA_MS = 300;
 // Com a janela aberta e sem mudança, a Prévia pede de novo de tempos em tempos (os sensores e os apps mudam com o tempo)
 const PREVIA_VIVA_MS = window.CORRERIA_PREVIA_VIVA || 30000;
 let previaViva = 0;
-const listaDoEditor = qd => ({ nome: String(qd.nome || '').trim(), ...(qd.pronta ? { pronta: qd.pronta } : {}),
+export const listaDoEditor = qd => ({ nome: String(qd.nome || '').trim(), ...(qd.pronta ? { pronta: qd.pronta } : {}),
   sensores: qd.pronta && qd.modo !== 'escolher' ? [] : qd.sensores.map(s => ({ id: s.id, ...(s.nome ? { nome: s.nome } : {}) })),
   ...(SEM_ESTILO.includes(qd.pronta) ? {} : { estilo: qd.estilo, colunas: qd.colunas }),  // 1.73.0 (o servidor guarda só o que não é o de início)
   ...(qd.pronta === 'placar' && qd.tamanho === 'compacto' ? { tamanho: 'compacto' } : {}),
   ...(qd.pronta === 'fotos' ? { album: String(qd.album || '').trim() } : {}),
   ...(!!qd.visita === someVisita({ pronta: qd.pronta }) ? {} : { some_visita: !!qd.visita }) });  // Só o que não é o de início
-const someVisita = l => typeof l.some_visita === 'boolean' ? l.some_visita : ((S.e.quadro || {}).some_visita || []).includes(l.pronta);
+export const someVisita = l => typeof l.some_visita === 'boolean' ? l.some_visita : ((S.e.quadro || {}).some_visita || []).includes(l.pronta);
 let previaEspera = null;
-function agendarPrevia() {
+export function agendarPrevia() {
   const qd = S.qd;
   if (!qd || FIXOS_CR.includes(qd.pronta)) return;
   const lista = listaDoEditor(qd), sig = JSON.stringify(lista), P = S.qdPrev && S.qdPrev.de === qd ? S.qdPrev : null;
@@ -35,12 +51,12 @@ function agendarPrevia() {
   }, P ? PREVIA_MS : 0);
 }
 function cartaoPrevia(p) {
-  semDobra = true;
-  try { return p.placar ? cardPlacarAgora(p) : cardPagina(p); } finally { semDobra = false; }
+  setSemDobra(true);
+  try { return p.placar ? cardPlacarAgora(p) : cardPagina(p); } finally { setSemDobra(false); }
 }
 function previaCorpo() {
   const qd = S.qd, P = S.qdPrev && S.qdPrev.de === qd ? S.qdPrev : null;
-  const nada = (b, frase) => { semDobra = true; try { return `<section class="card ag-pag qp-nada">${cab(icLista(qd), esc(qd.nome || 'Novo quadro'))}<p class="qp-frase">${b ? `<b>${esc(b)}</b>` : ''}<span>${esc(frase)}</span></p></section>`; } finally { semDobra = false; } };
+  const nada = (b, frase) => { setSemDobra(true); try { return `<section class="card ag-pag qp-nada">${cab(icLista(qd), esc(qd.nome || 'Novo quadro'))}<p class="qp-frase">${b ? `<b>${esc(b)}</b>` : ''}<span>${esc(frase)}</span></p></section>`; } finally { setSemDobra(false); } };
   if (FIXOS_CR.includes(qd.pronta)) return `<p class="qp-exemplo">${ic('info', 'ic-s')}<span>Exemplo. ${esc(SUB_FIXO[qd.pronta])}</span></p>${cartaoPrevia(exemploFixo(qd))}`;
   if (!P || (!P.pagina && !P.vazio && !P.erro)) return '<p class="vazio">Abrindo…</p>';
   if (P.erro) return `<p class="vazio qp-erro">${esc(P.erro)}</p>`;
@@ -50,7 +66,7 @@ function previaCorpo() {
 }
 const previaExemplo = () => !!(S.qd && !FIXOS_CR.includes(S.qd.pronta) && S.qdPrev && S.qdPrev.de === S.qd && S.qdPrev.exemplo && S.qdPrev.pagina && !S.qdPrev.erro);
 const previaLendo = () => !!(S.qdPrev && S.qdPrev.de === S.qd && S.qdPrev.lendo && (S.qdPrev.pagina || S.qdPrev.vazio));
-function pintarPrevia() {
+export function pintarPrevia() {
   const box = document.getElementById('qd-previa-corpo');
   if (!box || !S.qd) return;
   // a tela não pula: no celular, com a Prévia lá em cima, fora da vista, o que muda de altura nela vai para a rolagem, e o campo que a pessoa está
@@ -64,7 +80,7 @@ function pintarPrevia() {
 // A janelinha da Prévia, por cima do editor (o corpo é inert: só para ver; o Tab e o toque passam por ele), com Como mostrar, Colunas e Tamanho; o
 // olho de cada opção de O que mostrar abre (e escolhe a opção), o X, o Esc, o Voltar e o toque fora fecham
 const olhoQd = (v, nome) => `<button type="button" class="bt-icone qd-ver-ic" data-a="qd-ver" data-v="${esc(v)}" aria-label="Prévia de ${esc(nome)}" title="Prévia">${ic('eye', 'ic-s')}</button>`;
-const previaJanela = () => `<div class="qd-ver-fundo" id="qd-ver" data-a="qd-ver-fora"><div class="qd-ver-caixa" role="dialog" aria-modal="true" aria-labelledby="qd-ver-t" tabindex="-1">
+export const previaJanela = () => `<div class="qd-ver-fundo" id="qd-ver" data-a="qd-ver-fora"><div class="qd-ver-caixa" role="dialog" aria-modal="true" aria-labelledby="qd-ver-t" tabindex="-1">
       <div class="jn-cab"><span class="rot-ic">${ic('eye')}</span><h2 id="qd-ver-t">Prévia</h2>${dobrarTudoB('.dobra-campo', '#qd-ver .qd-ver-caixa').replace('class="dobrar-tudo"', 'class="dobrar-tudo dt-cab"')}<button class="bt-icone" data-a="qd-ver-fechar" tabindex="-1" aria-label="Fechar">${ic('x')}</button></div>
       ${visuaisQd(S.qd, 'qd-ver-')}
       <div class="campo" id="qd-ver-previa" data-sem-valor>${tituloLinha('eye', 'Prévia')}
@@ -100,7 +116,7 @@ function escolhaQuadro(qd, livres) {
           ${GRUPOS_QD.map(grupo).join('')}</div></div>`;
 }
 // O editor de uma lista do Quadro, na janela
-function editorQuadro(e) {
+export function editorQuadro(e) {
   const Q = e.quadro, qd = S.qd, blocos = comBlocos(e);
   if (S.qdVer) agendarPrevia();  // 1.137.1: só com a janelinha da Prévia aberta
     const modelo = modeloDe(qd.pronta);
@@ -139,9 +155,9 @@ function editorQuadro(e) {
 }
 
 // Só o que mudou; o servidor aplica na lista de agora (a lista inteira apagava o quadro criado noutra tela)
-const mudarQuadro = (m, msg) => acao('config', { quadro_mudar: m }, msg);
+export const mudarQuadro = (m, msg) => acao('config', { quadro_mudar: m }, msg);
 let qdEspera = null;
-function buscarSensores(q) {
+export function buscarSensores(q) {
   clearTimeout(qdEspera);
   qdEspera = setTimeout(async () => {
     try {
@@ -163,7 +179,7 @@ function buscarSensores(q) {
 // Os nove blocos só com a CronologIA que diz {blocos: 9} (blocos9; os fixos dela, A seguir, Depois, Tarefas do dia e a folha, entram só quando ela
 // diz que têm o que mostrar, tem); com uma de antes ({blocos: 2}), o de baixo da esquerda e o do meio
 const zeros = v => Object.fromEntries(BLOCOS_IDS.map(b => [b, v]));
-const QD = { paginas: [], ligado: false, i: zeros(0), seg: zeros(60), pede: null, troca: {}, blocos2: false, blocos9: false, placar: true, fotos: false, tem: {} };
+export const QD = { paginas: [], ligado: false, i: zeros(0), seg: zeros(60), pede: null, troca: {}, blocos2: false, blocos9: false, placar: true, fotos: false, tem: {} };
 // O Acontecendo agora só com a CronologIA 1.148.0 dizendo que há algo (tem.agora; uma de antes não diz, e o bloco ficaria vazio)
 const doBloco = b => QD.paginas.filter(p => blocoDe(p.bloco) === b && (!p.placar || (QD.blocos2 && QD.placar)) && (!p.fotos || (QD.blocos9 && QD.fotos && FT.agora))
   && (!p.fixo || (QD.blocos9 && (p.fixo === 'agora' ? QD.tem.agora === true : QD.tem[p.fixo] !== false))));
@@ -219,7 +235,7 @@ function paginaDe(b) {
   return { titulo: p.titulo, ...(p.fixo ? { fixo: p.fixo } : p.placar ? { placar: true, ...(p.tamanho === 'compacto' ? { tamanho: 'compacto' } : {}) } : { linhas: p.linhas }), ...(p.tempo ? { tempo: p.tempo } : {}), n: k + 1, de: ps.length,
     ...(p.estilo ? { estilo: p.estilo, ic: p.ic, ...(p.vis ? { vis: p.vis } : {}) } : {}), ...(p.colunas ? { colunas: p.colunas } : {}) };  // O desenho próprio (vis) // 1.73.0: o modo e as colunas, para a CronologIA
 }
-function mandarQuadro() {
+export function mandarQuadro() {
   const q = $('#painel');
   if (!S.cheia || !q || !q.contentWindow) return;
   let msg;
@@ -231,7 +247,7 @@ function mandarQuadro() {
   }
   try { q.contentWindow.postMessage(msg, location.origin); } catch { /* fechou */ }
 }
-async function pedirQuadro() {
+export async function pedirQuadro() {
   if (!S.cheia) return;
   try {
     const r = await pedir('quadro');
@@ -250,13 +266,13 @@ function armarBloco(b) {
   QD.troca[b] = S.cheia ? setInterval(() => { QD.i[b] += 1; virouBloco(b); }, QD.seg[b] * 1000) : null;
 }
 function armarQuadro() { BLOCOS_IDS.forEach(armarBloco); }
-function passarQuadro(b, passo) {  // as setas ‹ › do painel: a lista de antes ou a próxima, e o tempo conta de novo
+export function passarQuadro(b, passo) {  // as setas ‹ › do painel: a lista de antes ou a próxima, e o tempo conta de novo
   b = blocoDe(b);  // uma CronologIA de antes diz esquerda ou meio
   if (![1, -1].includes(passo)) return;
   QD.i[b] += passo;
   virouBloco(b); armarBloco(b);
 }
-function quadroNaCheia(on) {
+export function quadroNaCheia(on) {
   clearInterval(QD.pede); Object.values(QD.troca).forEach(clearInterval);
   QD.pede = null; QD.troca = {}; QD.i = zeros(0);
   if (!on) { QD.blocos2 = false; QD.blocos9 = false; QD.fotos = false; QD.tem = {}; clearTimeout(FT.espera); return; }

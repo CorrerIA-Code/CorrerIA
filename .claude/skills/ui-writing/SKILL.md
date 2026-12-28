@@ -7,7 +7,7 @@ description: Use sempre que escrever, mudar ou revisar um texto que a pessoa vê
 
 As regras de sempre (**Textos**, **Como escrever**, os nomes iguais, as frases de vazio, espera e erro) estão em
 `reference/texts.md`. As da frase da chave e do texto de cima (**Embaixo de uma chave**, **O texto de cima diz para que
-serve**) estão no `buttons-and-fields.md` da skill `ui-standards`. Aqui estão as regras que mais voltam nas reclamações do dono, da mais
+serve**) estão no `buttons-and-fields.md` da skill `ui-standards`. Aqui estão as regras que mais se quebram, da mais
 pedida para a menos, cada uma com um caso destes apps. A base é a Linguagem Simples: a pessoa acha, entende e usa o
 texto. Na família: textos curtos, cada coisa dita uma vez, nada óbvio.
 
@@ -90,7 +90,7 @@ texto. Na família: textos curtos, cada coisa dita uma vez, nada óbvio.
    - **Como escrever**: «O app guarda uma cópia», não «Uma cópia é guardada pelo app».
 
 9. **Nada de futuro, de bastidor de outro serviço nem de recado para quem programa.** Diga o que acontece hoje: nada
-   de «quando o Google deixar», «ainda não», «por enquanto». Recado ao dono e diagnóstico vão para o registro.
+   de «quando o Google deixar», «ainda não», «por enquanto». Recado para quem programa e diagnóstico vão para o registro.
    - CorrerIA `notebook.py` (revisão de 2026-12-15): «O Google liberou coisas novas no Gemini Notebook: peça para ligar a
      leitura.» A família não tem a quem pedir, e é promessa de futuro.
    - MemorIA: «Uma vez por semana, se o texto mudou. Cada envio é uma cópia nova
@@ -134,9 +134,9 @@ As duas revisões de 2026-12-15 confirmaram o jeito da família; nenhuma regra a
   `DOCS.md` e nos `tests/`: os testes da tela conferem muitos textos.
 - Memória da IA, Falar, Uso da IA, Sensores, o cartão do CorrerIA, Dados (Versões anteriores, Começar do zero) e Atalho
   no celular dizem a mesma coisa nos 8 apps. Mudou num, mude nos outros, como pede **Os mesmos nomes em todos os apps**.
-- Exemplos e textos de teste com dados inventados (Ana, Beto), nunca o que veio num print do dono.
+- Exemplos e textos de teste com dados inventados (Ana, Beto), nunca o que veio de uma captura de verdade.
 - O texto vale com e sem o Home Assistant: não o cite quando a frase serve nos dois casos (a skill `self-hosted`).
-- Não invente: o que o código não diz (quem faz, quanto, quando) vira pergunta ao dono. Ao encurtar, conte antes e
+- Não invente: o que o código não diz (quem faz, quanto, quando) vira pergunta. Ao encurtar, conte antes e
   depois os passos, as condições («se», «quando»), os números e os «não»: todos continuam lá.
 
 ## Revisão de cada texto novo
@@ -153,5 +153,5 @@ As duas revisões de 2026-12-15 confirmaram o jeito da família; nenhuma regra a
 10. Nada de «ainda», «por enquanto», «quando … deixar»?
 11. Lido em voz alta, alguém da casa falaria assim? Se não, reescreva mais curto.
 
-Uma revisão de todos os textos de um app, para o dono aprovar, e as fontes destas regras: `reference/review.md`.
+Uma revisão de todos os textos de um app, e as fontes destas regras: `reference/review.md`.
 A tela: a skill `ui-standards`. Ao terminar: a skill `release`.

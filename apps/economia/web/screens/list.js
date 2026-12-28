@@ -1,5 +1,33 @@
 /* A Lista. */
-function pintaLista(){
+import { copia, juntaTres } from "../api/server.js";
+import { IC_PICK } from "../components/icons.js";
+import { itBuscaTxt, itBuscando, itErro, itNada } from "../components/nav.js";
+import { pintaSel, saiSel } from "../components/selection.js";
+import { aoAbrir, bIc } from "../components/title-icons.js";
+import { $, arr, brl, esc } from "../core/boot.js";
+import { tudo } from "../core/navigation.js";
+import { salvar } from "../core/save.js";
+import { D, G, MODO, SETORES, estado, setToastT, toastT, ui } from "../core/state.js";
+import { salvarUI } from "../core/theme.js";
+import { hojeSP, norm } from "../helpers/format.js";
+import { abreLink, blocoAParte, blocoProcurado, botaoEscolher, ehEscolha, escolhaDe, igualQ, linkCompra, medidaTxt, pctTxt, precosDe, ritmo, setaLink, setorDe, vistoHtml } from "../helpers/price-math.js";
+import { AMADOS, ICO_AMADO, blocoAmado, chipGratis, gratisDe, linhaGratis } from "./benefits.js";
+import { noComputador } from "./chat.js";
+import { CMP, baseDe, blocoSimilares, cmpAttr, dicaClube, melhorTamanho, pintaCmp, pintaSetorAdd, plural, q0De, qtdDe, saiComparar, seletorQtd, seletorSetor, setCMP_REG, setoresLigados, vezesDe } from "./compare.js";
+import { pintaHero } from "./home.js";
+import { DET_ABERTO, blocoHistorico, caixaEscolha, chipBaixa, detalhesCompra, linhaBaixa, quandoPrecos } from "./list-item.js";
+import { comprado, iconeItem, listaAtual, listaObj, listasOn, naListaAtual, nomeLista, pintaListas } from "./lists.js";
+import { IC_ACOES } from "./offers.js";
+import { desfazPago } from "./paid-price.js";
+import { REP_F, REP_FOTO_FALHOU, REP_F_PEDINDO, carregaRepFontes, pintaRepComprou, pintaReposicao, repComprou, repDesfazInventario, repFotos, setREP_COMP } from "./restock.js";
+import { ICO_ESTRELA } from "./review.js";
+import { pintaRoteiro } from "./route.js";
+import { ALERG_ESPERA, CASA_ESPERA, FOTOS_ESPERA, GEN_ESPERA, acimaCls, botaoFoto, casaDe, chipAlergia, fotoDe, linhaAlergia, linhaCasa, linhaGenerico, pedeAlergia, pedeCasa, pedeFotos, pedeGenericos, verFoto } from "./settings-extras.js";
+import { pintaSync } from "./settings-house.js";
+import { iaOn } from "./settings-options.js";
+import { temParaMandar } from "./shopping.js";
+
+export function pintaLista(){
   if (!CASA_ESPERA) pedeCasa();
   if (!FOTOS_ESPERA) pedeFotos();
   if (!ALERG_ESPERA) pedeAlergia();
@@ -16,7 +44,7 @@ function pintaLista(){
     });
   pintaSetorAdd();
   if (D) pintaSync();  // A última busca some com a lista vazia
-  CMP_REG = {};
+  setCMP_REG({});
   $('cmpBtn').hidden = !iaOn() || !itens.some(function(x){ return precosDe(x.it.produto).length; });
   if (CMP && $('cmpBtn').hidden) saiComparar();
   $('selBtn').hidden = !!CMP || !itens.length;
@@ -138,7 +166,7 @@ function pintaLista(){
   pintaCmp();
   requestAnimationFrame(alinhaMelhorLista);
 }
-function alinhaMelhorLista(){
+export function alinhaMelhorLista(){
   [].forEach.call(document.querySelectorAll('#wish .grp-itens'), function(ul){
     var cards = [].slice.call(ul.querySelectorAll(':scope > .item'));
     cards.forEach(function(li){ var b = li.querySelector('.i-best'); if (b) b.style.minHeight = ''; });
@@ -172,15 +200,15 @@ var IC_AG = {
   cards: '<rect x="3.5" y="4" width="17" height="7" rx="1.5"/><rect x="3.5" y="13" width="17" height="7" rx="1.5"/>',
   ordenar: '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>'
 };
-function icAg(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (IC_AG[k] || k) + '</svg>'; }  // Ou o desenho, direto (o do setor)
+export function icAg(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (IC_AG[k] || k) + '</svg>'; }  // Ou o desenho, direto (o do setor)
 // Na primeira vez, o Agrupar por, o Ver como e o Filtros das Lojas nascem fechados no celular (a lista aparece logo, com o escolhido ao lado do
 // nome) e abertos no computador; depois, vale o que o aparelho lembra
-function altoFechado(k){ return typeof ui[k] === 'boolean' ? ui[k] : !noComputador(); }
+export function altoFechado(k){ return typeof ui[k] === 'boolean' ? ui[k] : !noComputador(); }
 // 1.57.0 (PADROES.md): de início, a que mais ajuda (a primeira); o Nenhum por último
 function opcoesAgrupar(){
   return (setoresLigados().length > 1 ? [['setor', 'Onde comprar', 'tag']] : []).concat([['loja', 'Loja', 'store'], ['nenhum', 'Nenhum', 'list']]);
 }
-function agruparLista(itens){
+export function agruparLista(itens){
   if (itens.length < 2) return '';
   var v = ui.agrupar || '', ops = opcoesAgrupar();
   var k = ops.some(function(o){ return o[0] === v; }) ? v : ops[0][0];
@@ -191,7 +219,7 @@ function lojaDe(x, p){
   var mt = melhorTamanho(x.it, x.r, p), dc = mt && mt.principal ? mt.dica : null;
   return dc ? dc.id : p[0].id;
 }
-function gruposLista(itens, como){
+export function gruposLista(itens, como){
   var by = {}, ordem = [];
   var put = function(k, nome, ic, x){ if (!by[k]){ by[k] = {k:k, nome:nome, ic:ic, itens:[]}; ordem.push(k); } by[k].itens.push(x); };
   itens.forEach(function(x){
@@ -232,8 +260,9 @@ function pintaVerComo(itens, resumida){
       + '</div>');
 }
 // ----- a lista resumida: o item, o preço escolhido (a sua escolha, a melhor compra ou o mais barato) e onde comprar -----
-var RES_ABERTO = {};
-function precoResumido(x, p){
+export var RES_ABERTO = {};
+export function setRES_ABERTO(v) { return (RES_ABERTO = v); }
+export function precoResumido(x, p){
   var best = p[0], mt = melhorTamanho(x.it, x.r, p), dc = mt && mt.principal ? mt.dica : null, es = escolhaDe(x.it, p);
   var N = qtdDe(x.it), vezes = N > 1 ? N + ' × · ' : '';
   if (es) return {id:es.y.id, v:es.total * vezesDe(x.it, es), onde:(vezesDe(x.it, es) > 1 ? vezes : '') + G[es.y.id].nome + (es.emb ? ' · ' + es.emb : ''), emb:!!(es.sim || es.emb)};
@@ -241,7 +270,8 @@ function precoResumido(x, p){
   return {id:best.id, v:best.v * N, onde:vezes + G[best.id].nome};
 }
 // os comprados nesta rodada da lista pronta, no fim e recolhidos (como os inativos dos apps da família)
-var COMPRADOS_ABERTO = false;
+export var COMPRADOS_ABERTO = false;
+export function setCOMPRADOS_ABERTO(v) { return (COMPRADOS_ABERTO = v); }
 function pintaComprados(xs, aberta){
   var el = $('wishComprados');
   el.innerHTML = !aberta || !xs.length ? '' : '<details class="inativas" data-inat="comprados"' + (COMPRADOS_ABERTO ? ' open' : '') + '><summary>Comprados (' + xs.length + ')</summary><ul class="rows">'
@@ -257,16 +287,23 @@ function linhaResumida(x, p, soon){
 // ----- Selecionar, como no InventarIA, no ResolvIA e no GerencIA: Selecionar (ou segurar o dedo num item), marcar vários (ou Todos) e, de uma vez,
 // Comprei hoje ou Alterar (onde comprar e, com as listas prontas, para qual lista), ou Tirar da lista; depois, o Desfazer. A seleção vale só para o
 // que está na lista aberta; o Voltar do celular sai.
-var SELL = null, SELL_VOLTA = null, SELL_DESFAZ = null, SELL_DEPOIS = {}, SELL_JUNTO = null, TOAST_MAIS = null, PAGO_FEITO = null, SELL_INV = [], INV_ANTES = [];
-var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-var IC_SEL = {
+export var SELL = null, SELL_VOLTA = null, SELL_DESFAZ = null, SELL_DEPOIS = {}, SELL_JUNTO = null, TOAST_MAIS = null, PAGO_FEITO = null, SELL_INV = [], INV_ANTES = [];
+export function setSELL_JUNTO(v) { return (SELL_JUNTO = v); }
+export function setPAGO_FEITO(v) { return (PAGO_FEITO = v); }
+export function setSELL_INV(v) { return (SELL_INV = v); }
+export function setINV_ANTES(v) { return (INV_ANTES = v); }
+export function setSELL_VOLTA(v) { return (SELL_VOLTA = v); }
+export function setSELL_DESFAZ(v) { return (SELL_DESFAZ = v); }
+export function setSELL(v) { return (SELL = v); }
+export var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+export var IC_SEL = {
   comprei: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.3 14.2l2 2 3.6-3.7"/></svg>',
   alterar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
   apagar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
   salvar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>',
   todos: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h8M13 12h8M13 19h8"/><path d="m3 17 2 2 4-4M3 7l2 2 4-4"/></svg>'
 };
-function histSel(){ try { return !!(history.state && history.state.sell); } catch { return false; } }
+export function histSel(){ try { return !!(history.state && history.state.sell); } catch { return false; } }
 function linhaSel(x){
   var k = norm(x.it.produto), on = !!SELL.sel[k], p = precosDe(x.it.produto), r = p.length ? precoResumido(x, p) : null;
   return '<li class="item mini sel' + (on ? ' on' : '') + '" data-k="' + esc(k) + '"><button type="button" class="i-mini" data-selit="' + esc(k) + '" aria-pressed="' + on + '">'
@@ -276,7 +313,7 @@ function linhaSel(x){
 }
 // o Comprei hoje de um item, dos marcados no Selecionar e do Comprar agora: a compra de hoje, o comprado da lista pronta (lo; sem ela, como na
 // Conversa, as listas prontas do item) e a Reposição, que recomeça de hoje (o InventarIA fica sabendo e a tela pergunta quanto dura)
-function compraHoje(its, lo){
+export function compraHoje(its, lo){
   var hoje = hojeSP();
   its.forEach(function(it){
     if (arr(it.compras).indexOf(hoje) < 0) it.compras = arr(it.compras).concat([hoje]);
@@ -286,23 +323,23 @@ function compraHoje(its, lo){
     repComprou(it.produto);
   });
 }
-function toastDesfazer(msg, mais){
+export function toastDesfazer(msg, mais){
   // como ficou: o Desfazer desfaz só esta mudança (o que entrou depois dela, daqui ou de outro aparelho, fica)
   SELL_DEPOIS = {}; PAGO_FEITO = null; SELL_JUNTO = null; SELL_INV = [];
   Object.keys(JSON.parse(SELL_DESFAZ || '{}')).forEach(function(k){ if (estado[k] !== undefined) SELL_DEPOIS[k] = copia(estado[k]); });
   mostraDesfazer(msg, mais);
 }
-function mostraDesfazer(msg, mais){
+export function mostraDesfazer(msg, mais){
   var t = $('toast');
   TOAST_MAIS = mais || null;
   t.innerHTML = '<span class="toast-m">' + esc(msg) + '</span> <span class="toast-as">'
     + (mais ? '<button type="button" class="link toast-a" id="toastMais">' + mais.ic + esc(mais.rot) + '</button> ' : '')
     + '<button type="button" class="link toast-a" id="selDesfazer"><svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Desfazer</button></span>';
   t.hidden = false; t.classList.add('com-acao');
-  clearTimeout(toastT); toastT = setTimeout(function(){ t.hidden = true; t.classList.remove('com-acao'); }, 7000);
+  clearTimeout(toastT); setToastT(setTimeout(function(){ t.hidden = true; t.classList.remove('com-acao'); }, 7000));
 }
 // O aviso com o Desfazer do que não mora no config (o de cima devolve o config)
-function toastFaz(msg, rot, faz){
+export function toastFaz(msg, rot, faz){
   mostraDesfazer(msg, {ic:'<svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>', rot:rot, faz:faz});
   $('selDesfazer').remove();
 }
@@ -315,7 +352,7 @@ $('toast').addEventListener('click', function(e){
   if (!e.target.closest('#selDesfazer') || !SELL_DESFAZ) return;
   var v = JSON.parse(SELL_DESFAZ); SELL_DESFAZ = null;
   Object.keys(v).forEach(function(k){ estado[k] = estado[k] === undefined ? v[k] : juntaTres(SELL_DEPOIS[k], v[k], copia(estado[k]), k); });
-  if (v.reposicao){ REP_COMP = null; pintaRepComprou(); }  // a pergunta de quanto dura era da compra desfeita
+  if (v.reposicao){ setREP_COMP(null); pintaRepComprou(); }  // a pergunta de quanto dura era da compra desfeita
   if (SELL_JUNTO){ SELL_JUNTO(); SELL_JUNTO = null; }  // O que ficou marcado no Comprar agora volta
   if (PAGO_FEITO){ desfazPago(PAGO_FEITO); PAGO_FEITO = null; }  // e o preço pago sai junto
   SELL_INV.forEach(repDesfazInventario); SELL_INV = [];  // Lá também
@@ -325,11 +362,14 @@ $('toast').addEventListener('click', function(e){
 /* =====: o Quanto pagou?, do aviso do Comprei hoje e do fim do Comprar agora. O preço vai à parte da lista (POST api/pago): entra no Histórico de
    preços do item e no Gasto por mês e por loja dos Gráficos. Sem conexão, fica neste aparelho (KEY_PAGO) e vai quando ela volta, como as mudanças da
    lista. */
-var KEY_PAGO = 'ofertas-bairro:pago-por-salvar', PAGO = null, PAGO_VAI = false, pagoT = null;
-var IC_PAGO = '<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>';
-function compradosTxt(n){ return (n === 1 ? '1 item comprado' : n + ' itens comprados') + ' hoje'; }
+export var KEY_PAGO = 'ofertas-bairro:pago-por-salvar', PAGO = null, PAGO_VAI = false, pagoT = null;
+export function setPAGO_VAI(v) { return (PAGO_VAI = v); }
+export function setPagoT(v) { return (pagoT = v); }
+export function setPAGO(v) { return (PAGO = v); }
+export var IC_PAGO = '<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>';
+export function compradosTxt(n){ return (n === 1 ? '1 item comprado' : n + ' itens comprados') + ' hoje'; }
 // «1.299,90», «12,5» e «12.50» → o número (0 sem um)
-function lerReais(t){
+export function lerReais(t){
   t = String(t || '').replace(/[^\d.,]/g, '');
   if (t.indexOf(',') >= 0 || /^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
   var n = Math.round(Number(t) * 100) / 100;

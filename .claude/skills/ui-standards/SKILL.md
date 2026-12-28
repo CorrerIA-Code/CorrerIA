@@ -12,8 +12,7 @@ referência de cada papel e a régua para o teste de tela estão em `reference/m
 **Primeiro, procure em `shared/web` e `shared/lit`**: o botão, a caixa de seleção, a busca ou o cartão que você ia escrever
 quase sempre já existe. Botões lado a lado têm o mesmo tamanho e ficam alinhados; nada torto.
 
-O dono não aguenta mais apontar o óbvio por print ("toda hora eu te mando para revisar padrões ÓBVIOS"; "é raio de fonte
-que uma hora tá de um tamanho, do nada no botão de baixo de outro"). A regra de ouro: **todo elemento novo tem um papel
+Quase todo erro de tela é o mesmo papel com duas medidas. A regra de ouro: **todo elemento novo tem um papel
 da tabela e usa a classe que o app já tem para esse papel.** Nada de CSS novo, tamanho novo ou vão novo para um papel que
 já existe.
 
@@ -93,7 +92,7 @@ sai da escala.
 1. Cada elemento novo tem um papel da tabela e a classe desse papel no app (`reference/measures.md` › As classes de cada papel).
 2. `python3 tools/check.py` (o GitHub roda e reprova): letra fora da escala, maiúsculas num título, campo de número com as
    setas, a caixinha do navegador e `style="…px"` novos. Ele diz o arquivo, a linha e o conserto. Corrija o caso novo; a
-   base dos antigos só desce, e só sobe com o sim do dono. O que ele não vê, procure no diff:
+   base dos antigos só desce, e só sobe com um motivo escrito no commit. O que ele não vê, procure no diff:
    `git diff -U0 -- apps/<app> | grep -n -E '^\+.*(letter-spacing|flex-direction: *column)'`
 3. No teste de tela do app (o arquivo da tela, nunca a bateria inteira), a **régua** de `reference/measures.md`: o
    elemento novo contra a referência do mesmo papel (letra, peso, altura, padding, borda, cantos, vão, ícone) devolve `[]`.
@@ -106,7 +105,7 @@ sai da escala.
 6. Janela nova: entra na lista do teste do pé de cada app (o `pe.py`, a skill `testing`), que mede em 390, 320 e 1280 px se o **Salvar** fica
    à vista e se nada fica por baixo dele.
 7. No claro e no escuro. Ao lado da tela de referência, com os olhos: se parece diferente, está diferente.
-8. Regra nova que o dono pede para todos: entra no arquivo do assunto em `reference/`, é feita nos 8 apps e, se é uma medida,
+8. Regra nova para todos: entra no arquivo do assunto em `reference/`, é feita nos 8 apps e, se é uma medida,
    na tabela daqui.
 
 ## Qual arquivo ler

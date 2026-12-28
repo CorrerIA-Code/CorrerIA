@@ -1,11 +1,26 @@
 /* Salvar as mudanças: juntar com o que outra pessoa mudou, a fila e o Desfazer. */
+import { BASE, FILA, FORA, FORA_DO_AR, GRAVANDO, IC_SEM_REDE, KEY_PEND, POR_SALVAR, SALVA_ERRO, copia, igual, juntaTres, salvaT, semHA, setBASE, setFILA, setGRAVANDO, setPOR_SALVAR, setSALVA_ERRO, setSalvaT, tem, toast } from "../api/server.js";
+import { norm } from "../helpers/format.js";
+import { raioDe } from "../helpers/offers.js";
+import { dataAs, pintaBackups } from "../screens/backups.js";
+import { FP } from "../screens/benefits.js";
+import { pintaLista } from "../screens/list.js";
+import { regional } from "../screens/offers.js";
+import { chaveLoja, entregaSim, mktDe } from "../screens/stores.js";
+import { administra } from "../shared/home-assistant.js";
+import { daCasa } from "../shared/house.js";
+import { $, NOVO } from "./boot.js";
+import { pedeDaLista, tudo } from "./navigation.js";
+import { novoGravou } from "./new-from-correria.js";
+import { G, GEMEA, KEY, LOJA, MODO, PAGINA, estado, gravarLocal, normaliza, setEstado } from "./state.js";
+
 // cada chave: mudada só por um, fica a dele; tirada por um e intacta no outro, sai; mudada pelos dois, junta (e, no valor, fica o meu)
 function juntaChave(b, m, d, k, onde){
   if (tem(m, k) && tem(d, k)) return juntaTres(b[k], m[k], d[k], onde);
   var o = tem(m, k) ? m : d;
   return tem(b, k) && igual(o[k], b[k]) ? undefined : o[k];
 }
-function juntaChaves(b, m, d, onde){
+export function juntaChaves(b, m, d, onde){
   var o = {};
   Object.keys(d).concat(Object.keys(m)).forEach(function(k){
     if (tem(o, k)) return;
@@ -24,7 +39,7 @@ function chavesLista(l){  // cada coisa da lista pela chave dela: o id, o produt
   });
   return {o:o, ks:ks};
 }
-function juntaLista(base, meu, deles, onde){
+export function juntaLista(base, meu, deles, onde){
   var B = chavesLista(base), M = chavesLista(meu), D3 = chavesLista(deles), v = {}, saida = [];
   M.ks.concat(D3.ks).forEach(function(k){ if (!tem(v, k)) v[k] = juntaChave(B.o, M.o, D3.o, k, onde); });
   var nosTres = function(l){ return l.filter(function(k){ return tem(B.o, k) && tem(M.o, k) && tem(D3.o, k); }).join('\n'); };
@@ -38,12 +53,14 @@ function juntaLista(base, meu, deles, onde){
   return saida.map(function(k){ return v[k]; });
 }
 // o config que o servidor mandou vira a tela: inteiro (abrir, restaurar, Começar do zero) ou com o que mudei desde a BASE
-function adota(cfg){ estado = normaliza(cfg); BASE = copia(estado); POR_SALVAR = 0; SALVA_ERRO = false; guardaPend(); pintaPorSalvar(); }
+export function adota(cfg){ setEstado(normaliza(cfg)); setBASE(copia(estado)); setPOR_SALVAR(0); setSALVA_ERRO(false); guardaPend(); pintaPorSalvar(); }
 /* O arquivo dos dados que estragou. O app voltou sozinho à última versão boa (o aviso fica até alguém da casa tocar em Entendi) ou, sem nenhuma, não
    grava nada por cima até restaurar, importar ou começar do zero; até lá, o Exportar e o Criar backup, que guardariam uma casa vazia, ficam
    apagados. */
-var DADOS = {}, SEM_BANCO = false, IMPORTA = false;  // SEM_BANCO: os dados não passaram para o banco
-function pintaDados(d){
+export var DADOS = {}, SEM_BANCO = false, IMPORTA = false;
+export function setIMPORTA(v) { return (IMPORTA = v); }
+export function setSEM_BANCO(v) { return (SEM_BANCO = v); }  // SEM_BANCO: os dados não passaram para o banco
+export function pintaDados(d){
   DADOS = d || {};
   var nao = !!DADOS.nao_abriu, dono = administra(), como = dono ? 'Restaure um backup ou importe um arquivo.' : 'Quem administra pode restaurar uma versão.';
   ['cfgImportar', 'cfgVersoes', 'cfgZerar', 'comecarImp', 'expVolta', 'bkVer', 'expBancoLi'].forEach(function(id){ $(id).hidden = !dono; });
@@ -64,32 +81,32 @@ function pintaDados(d){
   pintaBackups();
 }
 // o Restaurar: o que a pessoa mudou enquanto os dados não abriam entra por cima do que voltou
-function restaurou(cfg){
+export function restaurou(cfg){
   if (DADOS.nao_abriu && POR_SALVAR){ juntaCom(cfg); salvar(false); } else adota(cfg);
   pintaDados({});
 }
-function juntaCom(cfg){
+export function juntaCom(cfg){
   var deles = copia(normaliza(cfg));
-  estado = normaliza(BASE ? juntaTres(BASE, copia(estado), deles) : deles);
-  estado.rev = deles.rev; BASE = deles;
+  setEstado(normaliza(BASE ? juntaTres(BASE, copia(estado), deles) : deles));
+  estado.rev = deles.rev; setBASE(deles);
 }
 // gravado por outra rota (a cor, a ordem dos Gráficos): a BASE também tem
-function gravadoFora(campos, rev){
+export function gravadoFora(campos, rev){
   if (BASE) Object.keys(campos).forEach(function(k){ BASE[k] = campos[k]; });
   if (rev && rev === estado.rev + 1){ estado.rev = rev; if (BASE) BASE.rev = rev; }
 }
-function guardaPend(){
+export function guardaPend(){
   if (NOVO) return;  // a janela do CorrerIA diz que não salvou, e a pessoa tenta de novo lá
   if (POR_SALVAR || GRAVANDO) gravarLocal(KEY_PEND, {n:POR_SALVAR || 1, base:BASE, estado:estado});
   else { try { localStorage.removeItem(KEY_PEND); } catch { /* sem o armazenamento */ } }
 }
-function pintaPorSalvar(){
+export function pintaPorSalvar(){
   var m = $('porSalvar'), n = POR_SALVAR;
   m.hidden = !n;
   m.innerHTML = n ? '<div class="rot-aviso ra-linha ra-err"><svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">' + (SALVA_ERRO ? '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/>' : IC_SEM_REDE) + '</svg><span class="ra-t">'
     + (SALVA_ERRO ? 'O ' + daCasa().onde + ' não gravou' : FORA === 'app' ? 'O EconomIA não respondeu' : FORA === 'sessao' ? FORA_DO_AR.sessao[0].slice(0, -1) : 'Sem conexão') + ': ' + n + (n === 1 ? ' mudança' : ' mudanças') + ' por salvar.</span></div>' : '';
 }
-function salvar(msg){  // devolve a promessa (o Buscar similares busca depois de gravar)
+export function salvar(msg){  // devolve a promessa (o Buscar similares busca depois de gravar)
   if (MODO === 'addon') return new Promise(function(pronto){ FILA.push({msg:msg, pronto:pronto}); gravaFila(); });
   var gravou = gravarLocal(KEY, estado);
   if (msg !== false) toast(gravou ? (msg || 'Salvo') : 'Salvo só até fechar a página');
@@ -97,20 +114,20 @@ function salvar(msg){  // devolve a promessa (o Buscar similares busca depois de
   return Promise.resolve();
 }
 var DEPOIS = [];  // O aviso que não pode sumir embaixo do «Adicionado à lista» espera o Salvar que está indo
-function depoisDeGravar(fn){ if (GRAVANDO) DEPOIS.push(fn); else fn(); }
+export function depoisDeGravar(fn){ if (GRAVANDO) DEPOIS.push(fn); else fn(); }
 function gravaFila(){
   if (GRAVANDO || !FILA.length) return;
   var lote = FILA, meus = lote.filter(function(x){ return !x.denovo; }).length;
-  FILA = []; GRAVANDO = true; clearTimeout(salvaT);
+  setFILA([]); setGRAVANDO(true); clearTimeout(salvaT);
   mandaConfig(0).then(function(x){
-    GRAVANDO = false;
+    setGRAVANDO(false);
     if (x.como === 'cai' && !NOVO){
       // Por cima do aviso com o Desfazer, não: a linha do alto já diz que a mudança espera
       if (meus && !$('toast').classList.contains('com-acao')) toast(x.erro || (FORA === 'sessao' ? semHA() : FORA === 'app' ? 'O EconomIA não respondeu. A mudança vai sozinha daqui a pouco.' : 'Sem conexão. A mudança vai quando a conexão voltar.'));
-      POR_SALVAR += meus; SALVA_ERRO = !!x.erro;
-      salvaT = setTimeout(tentaSalvar, x.erro ? 20000 : 5000);
+      setPOR_SALVAR(POR_SALVAR + (meus)); setSALVA_ERRO(!!x.erro);
+      setSalvaT(setTimeout(tentaSalvar, x.erro ? 20000 : 5000));
     } else if (x.como === 'ok' || x.como === 'junto'){
-      POR_SALVAR = 0; SALVA_ERRO = false;
+      setPOR_SALVAR(0); setSALVA_ERRO(false);
       var ms = lote.map(function(y){ return y.msg; }).filter(function(m){ return m !== false; });  // false: sem aviso
       if (x.como === 'junto') toast('Salvo, junto com o que chegou do Home Assistant');
       else if (ms.length) toast(ms[ms.length - 1] || 'Salvo');
@@ -133,7 +150,7 @@ function mandaConfig(vez){
       });
       if (r.ok) return r.json().then(function(j){
         var junto = !!(j && j.mesclado && j.config);
-        BASE = foi;
+        setBASE(foi);
         if (junto){ juntaCom(j.config); tudo(); }  // o servidor juntou o que chegou do Home Assistant ou do CorrerIA
         else BASE.rev = estado.rev = Number(j && j.config && j.config.rev) || estado.rev;
         if (IMPORTA){ IMPORTA = false; pintaDados({}); tudo(); }
@@ -147,7 +164,7 @@ function mandaConfig(vez){
     .catch(function(){ return {como:'cai', erro:''}; })
     .then(function(x){ clearTimeout(t); return x; });
 }
-function tentaSalvar(){
+export function tentaSalvar(){
   if (!POR_SALVAR || GRAVANDO || !estado) return;
   FILA.push({msg:'Salvo', denovo:true, pronto:function(){}}); gravaFila();
 }
@@ -156,7 +173,7 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden) 
 window.addEventListener('pagehide', function(){ if (estado && MODO === 'addon' && (GRAVANDO || POR_SALVAR)) guardaPend(); });
 
 // ---------- regras ----------
-function acompanha(id){
+export function acompanha(id){
   if (estado.lojas.ignorar.indexOf(id) >= 0) return false;
   if (G[id] && G[id].cat === 'online'){  // desligados em Online: o marketplace fora da busca e os mercados da região
     if (regional(id) && !estado.online.mercados_entrega) return false;

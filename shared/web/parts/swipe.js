@@ -2,7 +2,7 @@
 /* Não vale começando na borda da tela (é o Voltar do celular), num campo nem numa fileira que rola para o lado.
    pode(): se a tela aceita agora; fora: o que também não arrasta (os gráficos, a barra de baixo); trocar(d): 1, a próxima (o
    dedo para a esquerda), ou -1, a anterior */
-function arrastarTelas({ pode, fora = '', trocar }) {
+export function arrastarTelas({ pode, fora = '', trocar }) {
   let inicio = null;
   const parado = `input, textarea, select, [contenteditable], [data-noswipe]${fora && `, ${fora}`}`;
   document.addEventListener('touchstart', ev => {

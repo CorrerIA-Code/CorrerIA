@@ -1,4 +1,14 @@
 /* O Relatório. */
+import { api } from "../api/server.js";
+import { esc, guardada, guardar, ic } from "../components/icons.js";
+import { FALTOU, cardDeNovo, paraVer, veio } from "../components/news-badge.js";
+import { render } from "../core/render.js";
+import { S, lateral } from "../core/state.js";
+import { cab, setSemDobra, tituloLinha } from "../core/theme.js";
+import { CASA_IC, SEM_CARTOES, botaoOrdem, cardCasaG, carregarCasa, casaErro, ordenarCartoes } from "./charts.js";
+import { ICONE_APP, REL_PERIODOS, diaBR, isoDia, topoTela } from "./more.js";
+import { anel } from "./rounds-ask.js";
+
 /* O mês no desenho da família (o do InventarIA e o do GerencIA), nunca a janela de data do navegador: as setas trocam o
    mês, e o nome dele mostra os meses do ano, para uma data longe. c: o S.rel.cal; valor: o dia escolhido; ate: o último
    dia que dá para escolher */
@@ -33,8 +43,8 @@ function campoRonda(opcoes) {
 }
 /* A chave Mostrar histórico (o Mostrar itens dos outros apps), guardada no aparelho; desligada, a tela e o PDF sem o Histórico */
 const REL_HIST = 'correria.relHistorico';
-const relHist = () => guardada(REL_HIST) === '1';
-const REL_FECHADO = 'correria.relFiltrosFechado', relFechado = () => { const v = guardada(REL_FECHADO); return v === null ? !lateral() : v === '1'; };
+export const relHist = () => guardada(REL_HIST) === '1';
+export const REL_FECHADO = 'correria.relFiltrosFechado', relFechado = () => { const v = guardada(REL_FECHADO); return v === null ? !lateral() : v === '1'; };
 function relatorioQuery() {
   const q = new URLSearchParams();
   q.set('periodo', S.rel.periodo || '30d');
@@ -45,12 +55,12 @@ function relatorioQuery() {
   if (/^#[0-9a-f]{6}$/i.test(hex)) q.set('cor', hex);
   return q.toString();
 }
-function trocarHist() {
+export function trocarHist() {
   guardar(REL_HIST, relHist() ? '0' : '1');
   carregarRelatorio(true);
   render();
 }
-function carregarRelatorio(forcar) {
+export function carregarRelatorio(forcar) {
   const qs = relatorioQuery();
   if (!forcar && S.rel.qs === qs && (S.rel.dados || S.rel.lendo)) return;
   S.rel.qs = qs; S.rel.lendo = true; veio('relatorio');
@@ -64,7 +74,7 @@ function carregarRelatorio(forcar) {
 /* Os cartões do Relatório, na ordem da Ordem dos cartões dele (relatorio.ordem e relatorio.ocultos, para a casa toda); o PDF segue a mesma (o
    em_ordem do relatorio.py). O que não tem nada neste período fica na janela, para dar para pôr no lugar. A chave do Histórico é a do Mostrar
    histórico do Filtros, a mesma deste aparelho: uma chave só para a mesma coisa. */
-function cartoesRelatorio(e, d) {
+export function cartoesRelatorio(e, d) {
   const G = e.relatorio || { ordem: [], ocultos: [] }, oc = new Set(G.ocultos), r = d.resumo;
   const cartao = (id, icone, nome, tem, html, mais) => ({ id, ic: icone, nome, off: oc.has(id), sub: tem ? '' : 'Sem nada neste período', html: tem ? html : null, ...mais });
   const barras = (id, icone, titulo, lista) => cartao(id, icone, titulo, lista.length, () => {
@@ -89,7 +99,7 @@ function cartoesRelatorio(e, d) {
   ], G.ordem);
 }
 // Os cartões do Relatório sem a seta, como na Prévia do quadro (o semDobra)
-function telaRelatorio() { semDobra = true; try { return telaRelatorioCorpo(); } finally { semDobra = false; } }
+export function telaRelatorio() { setSemDobra(true); try { return telaRelatorioCorpo(); } finally { setSemDobra(false); } }
 function telaRelatorioCorpo() {
   if (S.casaG === undefined && S.e && S.e.apps.length) { S.casaG = null; carregarCasa(); }
   const d = S.rel.dados, opcoes = (d && d.opcoes) || [], qs = relatorioQuery();

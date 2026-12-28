@@ -1,4 +1,19 @@
 /* A conta de luz. */
+import { FALTA, faltaCartao, faltou } from "../api/server.js";
+import { ic } from "../components/date-field.js";
+import { iaOn, linhaChave, maisCab, maisLead, rotuloCampo, tituloLinha } from "../components/search.js";
+import { DEMO } from "../core/constants.js";
+import { render } from "../core/render.js";
+import { api } from "../core/save.js";
+import { S, normalizar } from "../core/state.js";
+import { numeroOutro, ymHoje } from "../helpers/cash-math.js";
+import { brl, esc } from "../helpers/format.js";
+import { site } from "../shared/ai-usage.js";
+import { toast } from "../shared/toast.js";
+import { escolhaDias } from "./entry-form-parts.js";
+import { nomeMesH } from "./salary-hours.js";
+import { quemRecebe, subOpcoes } from "./settings.js";
+
 /* Senhas dos PDFs: as faturas com senha (ex.: os dígitos do CPF) abrem sozinhas na leitura por IA. As senhas ficam
    no servidor, fora das exportações; a tela só vê o nome e o fim (••••45). */
 // Cotações da B3 (a brapi): a chave da casa (só o fim volta para a tela), quando atualizou e o Atualizar agora: Conta de luz pelo consumo: os fixos
@@ -9,7 +24,7 @@ function fixosDeLuz(escolhido) {
   return (S.d.recorrencias || []).filter(r => r.id && r.tipo !== 'receita' && (!(r.fim && r.fim < ym) || r.id === escolhido))
     .map(r => ({ id: r.id, nome: r.descricao || 'Fixo' })).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 }
-function cardEnergia() {
+export function cardEnergia() {
   if (S.energia === undefined && !FALTA.has('energia')) carregarEnergia();
   const E = S.energia;
   let corpo;
@@ -83,8 +98,9 @@ function carregarEnergia() {
   S.energiaPedido = api.energia().then(r => { S.energia = r; S.luzFixo = r.ligado ? r.fixo || '' : ''; }, e => faltou('energia', e, carregarEnergia))
     .then(() => { S.energiaPedido = null; if (S.ui.maisTela === 'config') render(); });
 }
-let enT = null, enPedido = null;  // o campo que espera para ser guardado e o pedido a caminho (os testes esperam os dois)
-function energiaAcao(corpo, ok) {
+export let enT = null, enPedido = null;
+export function setEnT(v) { return (enT = v); }  // o campo que espera para ser guardado e o pedido a caminho (os testes esperam os dois)
+export function energiaAcao(corpo, ok) {
   return enPedido = api.energiaMudar(corpo).then(r => { S.energia = r; S.luzFixo = r.ligado ? r.fixo || '' : ''; for (const k of Object.keys(corpo)) delete (S.enRasc || {})[k === 'buscar_preco' ? 'preco' : k]; if (ok) toast(r.erro || ok); if (!DEMO) return api.state().then(d => { S.d = normalizar(d); }); })
     .catch(e => { toast(e.message || 'Não deu certo.'); }).then(() => { S.enBuscando = false; render(); });
 }

@@ -1,8 +1,9 @@
 /* Gravar o microfone para o Falar, e a frase de quando ele não abre. */
+/* global noSite -- de cada app */
 // O microfone grava PCM cru, 16 kHz, 16 bits, mono (o que a fala para texto do Home Assistant recebe, igual ao Assist).
 // O aoNivel recebe o volume (0 a 1), para a tela; o start() falha com o erro do navegador, que o erroMicrofone explica.
-const VOZ_TAXA = 16000, VOZ_MAX_S = 120;
-class Gravador {
+export const VOZ_TAXA = 16000, VOZ_MAX_S = 120;
+export class Gravador {
   constructor(aoNivel) { this.aoNivel = aoNivel; this.pedacos = []; this.total = 0; this.taxa = VOZ_TAXA; }
   async start() {
     const md = navigator.mediaDevices;
@@ -51,7 +52,7 @@ class Gravador {
     this.stream = null; this.no = null; this.src = null;
   }
 }
-function erroMicrofone(err) {
+export function erroMicrofone(err) {
   const n = (err && err.name) || '';
   if (n === 'NotAllowedError' || n === 'SecurityError') return `O microfone está bloqueado para o ${globalThis.appsDoSite?.casa().onde || "Home Assistant"}. Libere no cadeado ao lado do endereço ou, no celular, nas permissões do app.`;
   if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'Não achei um microfone neste aparelho.';

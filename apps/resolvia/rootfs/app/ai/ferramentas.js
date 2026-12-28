@@ -746,7 +746,7 @@ export class Ferramentas {
     const sem = com.filter((i) => !i.t).length;
     const falta = sem ? `\n${sem === 1 ? "1 tarefa não tem" : `${sem} tarefas não têm`} o tempo dito: diga com resolvia_editar_tarefa (minutos).` : "";
     if (!cabem.length) return `Nada cabe em ${min} minutos.${falta}`;
-    return `Cabe em ${min} minutos:\n${cabem.slice(0, 5).map((i) => `- ${i.texto} (${i.lista}; ${i.t.ia ? "cerca de " : ""}${i.t.m} min; id ${i.key.replace("|", ":")})${i.prazo == null ? "" : i.prazo < 0 ? ": atrasada" : i.prazo === 0 ? ": vence hoje" : ""}`).join("\n")}${falta}`;
+    return `Cabe em ${min} minutos:\n${cabem.slice(0, 5).map((i) => `- ${i.texto} (${i.lista}; ${i.t.ia ? "cerca de " : ""}${i.t.m} min; id ${i.key.replace(/^([^|]*)\|/, "$1:")})${i.prazo == null ? "" : i.prazo < 0 ? ": atrasada" : i.prazo === 0 ? ": vence hoje" : ""}`).join("\n")}${falta}`;
   }
 
   /** As pendentes das listas ativas, com o que a IA do Comece por aqui leva (o _askAi do suggest.js). */

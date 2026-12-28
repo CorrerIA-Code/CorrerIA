@@ -1,13 +1,20 @@
 /* Ler o código de barras com a câmera, com uma foto ou digitado. */
+import { buscarTMDB } from "../api/lists.js";
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { decodificaEAN, eanValido } from "../shared/ean-reader.js";
+import { toast } from "../shared/toast.js";
+import { ic } from "./icons.js";
+
 /* ---------- 0.16.0: o código de barras de um livro (o ISBN), pela câmera do app: o número vai para a busca. Sem o leitor do navegador (o iPhone, o
    Firefox, o computador), o leitor de EAN do EconomIA lê os quadros do vídeo; e a foto do código, que abre a câmera do celular também sem https */
-const COD = { aberto: false, fluxo: null, el: null, t: 0 };
-const camPode = () => !!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+export const COD = { aberto: false, fluxo: null, el: null, t: 0 };
+export const camPode = () => !!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 const ehISBN = c => /^97[89]\d{10}$/.test(c || '');
 function leitorDoNavegador() {
   try { return 'BarcodeDetector' in window ? new window.BarcodeDetector({ formats: ['ean_13'] }) : null; } catch { return null; }
 }
-function fecharCodigo() {
+export function fecharCodigo() {
   clearTimeout(COD.t);
   if (COD.fluxo) COD.fluxo.getTracks().forEach(x => x.stop());
   if (COD.el) COD.el.remove();
@@ -19,7 +26,7 @@ function achouCodigo(n) {
   history.back();  // fecha a câmera (o popstate) e a busca começa
   setTimeout(buscarTMDB, 60);
 }
-async function lerCodigo() {  // só com a câmera ao vivo (o camPode): sem ela, o botão nem aparece
+export async function lerCodigo() {  // só com a câmera ao vivo (o camPode): sem ela, o botão nem aparece
   try { COD.fluxo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); } catch {
     toast('Não consegui abrir a câmera. Você pode escolher uma foto ou escrever o número do código.');
     return;
@@ -53,7 +60,7 @@ async function lerCodigo() {  // só com a câmera ao vivo (o camPode): sem ela,
   olhar();
 }
 // a foto do código de barras: o número vai para a busca
-async function lerFoto(arq) {
+export async function lerFoto(arq) {
   const c = await codigoDaFoto(arq);
   if (!c) { toast('Não deu para ler o código na foto: chegue mais perto, com luz, ou escreva o número que fica embaixo dele.'); return; }
   if (!ehISBN(c)) { toast('Esse código não é de um livro: o ISBN começa com 978 ou 979.'); return; }

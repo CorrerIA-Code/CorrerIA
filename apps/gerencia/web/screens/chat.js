@@ -1,11 +1,37 @@
 /* A Conversa. */
+import { FALTA, FORA_DO_AR, SEM_REDE, faltaJanela, faltou, naoDeu } from "../api/server.js";
+import { abrirCamera } from "../components/camera.js";
+import { ic } from "../components/date-field.js";
+import { semAcento } from "../components/photos.js";
+import { BUSCA, CONFIG_ABAS, MAIS_TELAS, iaOn, rotIc } from "../components/search.js";
+import { FOLHA, abrirFolha, fecharFolha, pintarFolha } from "../components/sheet.js";
+import { IAS, setIAS, vozPronta } from "../components/voice.js";
+import { $, DEMO, noCelular } from "../core/constants.js";
+import { irPara } from "../core/render.js";
+import { api, persistir } from "../core/save.js";
+import { S } from "../core/state.js";
+import { acharLanc, addYm, catDe, ehAporte, ehRec, lancamentosEntre, saldoCaixa } from "../helpers/cash-math.js";
+import { brl, clone, esc, fData, fDataC, hoje, iso, pData, parseNum, store } from "../helpers/format.js";
+import { rotuloTaxa, valorHoje } from "../helpers/investments-math.js";
+import { toast } from "../shared/toast.js";
+import { GravadorSimulado } from "../shared/voice-demo.js";
+import { Gravador, VOZ_MAX_S, VOZ_TAXA, erroMicrofone } from "../shared/voice-recorder.js";
+import { arquivoIA, conferirRepetidos, donoDe, iaVistos, montarIA, prepararRevisaoCaixa } from "./ai-reader.js";
+import { aplicarIACaixa, aplicarIAInvest } from "./ai-review.js";
+import { invsDoAporte } from "./entry-form-parts.js";
+import { bensOn } from "./house-goods.js";
+import { abrirPagar, faturaPorChave, mutPagar, mutPagarFatura, pagarFatura } from "./pay.js";
+import { finOn } from "./purchase-simulator.js";
+import { reembOn } from "./refunds.js";
+import { REL_ABAS } from "./report.js";
+
 /* ------------------------------------------------------------------ Conversar com a IA (o balão ao lado do microfone) */
 // A conversa fica guardada no app (as últimas mensagens). A IA vê os dados e o que está na tela aberta. Quando a pessoa pede
 // para lançar, pagar ou atualizar um saldo, a IA propõe e o cartão da ação pede Confirmar; Editar abre a janela de sempre
 // (a conferência da leitura por IA ou a de pagar) por cima da conversa, e volta para ela.
-let CH = null, CHG = null, chTimer = null;
-const chatPronto = () => iaOn() && (DEMO || !S.ia || S.ia.pronta !== false);
-const botaoChat = () => chatPronto() ? `<button class="mic-top" data-a="chat" aria-label="Conversar com a IA" title="Conversar com a IA">${ic('chat')}<span class="top-lbl">Conversar</span></button>` : '';
+export let CH = null, CHG = null, chTimer = null;
+export const chatPronto = () => iaOn() && (DEMO || !S.ia || S.ia.pronta !== false);
+export const botaoChat = () => chatPronto() ? `<button class="mic-top" data-a="chat" aria-label="Conversar com a IA" title="Conversar com a IA">${ic('chat')}<span class="top-lbl">Conversar</span></button>` : '';
 // as primeiras de cada aba (as outras vêm de perguntasDoApp)
 const CH_SUGESTOES = {
   caixa: ['Onde eu mais gastei este mês?', 'Quais contas ainda faltam pagar este mês?'],
@@ -31,16 +57,16 @@ function perguntasDoApp() {
     'Quais contas ainda faltam pagar este mês?', 'Qual foi o maior gasto do mês?', 'Tem alguma assinatura que eu possa cortar?', 'Quanto guardo de outras pessoas?',
   ];
 }
-const perguntasPadrao = () => [...new Set([...(CH_SUGESTOES[S.ui.tab] || []), ...perguntasDoApp()])].slice(0, 6);
+export const perguntasPadrao = () => [...new Set([...(CH_SUGESTOES[S.ui.tab] || []), ...perguntasDoApp()])].slice(0, 6);
 const perguntasModelos = () => { const at = perguntasPadrao(); return perguntasDoApp().filter(t => !at.includes(t)).slice(0, 20); };
-function perguntasChat() {
+export function perguntasChat() {
   try {
     const v = JSON.parse(localStorage.getItem(PERG) || 'null');
     if (Array.isArray(v)) return v.filter(x => typeof x === 'string' && x.trim());
   } catch { /* sem o armazenamento do aparelho: as da aba */ }
   return perguntasPadrao();
 }
-function guardarPerguntas(lista) {
+export function guardarPerguntas(lista) {
   try { if (lista == null) localStorage.removeItem(PERG); else localStorage.setItem(PERG, JSON.stringify(lista)); } catch { /* modo privado */ }
 }
 // Em Editar perguntas, Perguntas prontas e Mais perguntas fecham num toque no título, com a seta no canto (o aparelho lembra, em
@@ -49,7 +75,7 @@ function edFechadas() {
   const v = store.get('perguntas-fechadas', []);
   return new Set(Array.isArray(v) ? v : []);
 }
-function edDobrar(k) {
+export function edDobrar(k) {
   const f = edFechadas();
   if (f.has(k)) f.delete(k); else f.add(k);
   store.set('perguntas-fechadas', [...f]);
@@ -70,7 +96,7 @@ function blocoPerguntas() {
   return `${lista.length ? `<div class="ch-sug">${lista.map(t => `<button class="chip" data-a="ch-sug" data-v="${esc(t)}">${ic('ia', 'ic-s')}${esc(t)}</button>`).join('')}</div>` : ''}
     <button class="ch-ed-abrir" data-a="ch-ed-abrir">${ic('edit', 'ic-s')}Editar perguntas</button>`;
 }
-function perguntaNova() {
+export function perguntaNova() {
   const ed = CH && CH.editando, t = ed && (ed.rascunho || '').trim();
   if (!t) return;
   ed.lista.push(t); ed.rascunho = ''; pintarFolha();
@@ -79,7 +105,7 @@ function perguntaNova() {
 // Tirar foto, Escolher fotos e Escolher arquivo: até 6 fotos e PDFs, que vão junto com a próxima mensagem; vários de uma vez, os PDFs junto com as
 // fotos, e o Adicionar mais traz outro do mesmo jeito
 const CH_MAX_ARQ = 6;
-async function anexarChat(files) {
+export async function anexarChat(files) {
   if (!CH) return;
   for (const f of files) {
     if (CH.anexos.length >= CH_MAX_ARQ) { toast(`Até ${CH_MAX_ARQ} arquivos por mensagem.`); break; }
@@ -96,7 +122,7 @@ function fotosNoChat(fotos) {
   fotos.slice(0, Math.max(0, cabem)).forEach((f, i) => CH.anexos.push({ nome: `Foto ${n0 + i + 1}.jpg`, pdf: false, dataUrl: f }));
   CH.erro = ''; pintarFolha(1e9);
 }
-function anexoDe(fonte) {
+export function anexoDe(fonte) {
   if (!CH) return;
   CH.menu = false; CH.fonte = fonte; pintarFolha();
   if (fonte === 'camera') abrirCamera(fotosNoChat);
@@ -112,7 +138,7 @@ function escolherVarios(accept) {
     document.body.appendChild(inp); inp.click();
   });
 }
-function abrirChat() {
+export function abrirChat() {
   if (CH) return;
   CH = { msgs: null, texto: '', enviando: false, erro: '', rec: 'off', anexos: [], fonte: '', menu: false, rapidas: false, editando: null };
   FALTA.delete('chat');
@@ -128,7 +154,7 @@ function carregarChat() {
 }
 // no celular o teclado só abre quando a pessoa toca no campo (senão cobre a conversa)
 function focarChat() { requestAnimationFrame(() => { const t = $('#ch-txt'); if (t && !matchMedia('(pointer: coarse)').matches) t.focus(); }); }
-function ajustarAlturaChat(t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 132) + 'px'; }
+export function ajustarAlturaChat(t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 132) + 'px'; }
 // o que a IA escreve: **negrito**, listas com "- " e parágrafos; nada de HTML vindo dela
 function fmtIA(t) {
   let html = '', lista = false;
@@ -181,10 +207,10 @@ const mapaTelas = (nomes = []) => ({
   },
   raiz: () => document, fora: '#lado, #nav, #folhas, #toast, .abas-wrap.cfg', cor: 'var(--accent)' });
 window.abreCaminho.mapa = mapaTelas;  // o teste abre cada caminho do manual
-const abrirCaminho = v => { const nomes = v.split('/').map(decodeURIComponent).filter(Boolean).slice(0, 8); window.abreCaminho.ir(nomes, mapaTelas(nomes)); };
+export const abrirCaminho = v => { const nomes = v.split('/').map(decodeURIComponent).filter(Boolean).slice(0, 8); window.abreCaminho.ir(nomes, mapaTelas(nomes)); };
 const telasDaResposta = m => (m.caminhos || []).filter(c => window.abreCaminho.sabe(c, mapaTelas())).map(c => `<div class="ch-tela">${rotIc('map-pin')}
     <span class="ch-tela-t"><b>${esc(c[c.length - 1])}</b><small>${esc(c.slice(0, -1).join(' › '))}</small></span><button class="btn out" data-a="ch-abrir" data-v="${esc(c.map(encodeURIComponent).join('/'))}">${ic('chev')}Abrir</button></div>`).join('');
-function montarChat() {
+export function montarChat() {
   const s = CH, on = s.rec === 'on', ocupado = on || s.rec === 'starting' || s.rec === 'transcrevendo';
   let corpo;
   if (!s.msgs) corpo = faltaJanela('chat') || '<div class="ia-lendo"><span class="giro"></span><p>Abrindo a conversa…</p></div>';
@@ -220,12 +246,12 @@ function montarChat() {
   };
 }
 // com um arquivo e a caixa vazia, o Falar ao lado do Enviar: o que se fala vai junto com os arquivos
-function botaoFalar2() {
+export function botaoFalar2() {
   const s = CH;
   return s && vozPronta() && s.rec === 'off' && s.anexos.length && !s.texto.trim()
     ? `<button class="icbtn ch-mic ch-falar2" data-a="ch-mic" aria-label="Falar: junto com os arquivos" title="Falar"${s.enviando ? ' disabled' : ''}>${ic('mic')}<span class="cb-n">Falar</span></button>` : '';
 }
-function botaoChat1() {
+export function botaoChat1() {
   const s = CH, on = s.rec === 'on', ocupado = on || s.rec === 'starting' || s.rec === 'transcrevendo';
   if (vozPronta() && (ocupado || (!s.texto.trim() && !s.anexos.length)))
     return `<button class="icbtn ch-mic ch-pri${on ? ' on' : ''}" data-a="ch-mic" aria-label="${on ? 'Pronto: enviar o que falei' : 'Falar'}"${s.rec === 'transcrevendo' || s.enviando || s.rec === 'starting' ? ' disabled' : ''}>${ic(on ? 'check' : 'mic')}<span class="cb-n">${on ? 'Pronto' : 'Falar'}</span></button>`;
@@ -256,7 +282,7 @@ async function chatMandar(corpo) {
     }
   }
 }
-async function enviarChat(texto, fala) {
+export async function enviarChat(texto, fala) {
   const s = CH;
   texto = String(texto || '').trim();
   const anexos = s ? s.anexos : [];
@@ -280,7 +306,7 @@ async function enviarChat(texto, fala) {
   s.enviando = false;
   pintarFolha(1e9);
 }
-async function comecarDitado() {
+export async function comecarDitado() {
   if (!CH || CHG || CH.rec !== 'off') return;
   Object.assign(CH, { rec: 'starting', erro: '' });
   pintarFolha();
@@ -303,8 +329,8 @@ async function comecarDitado() {
     if (sec >= VOZ_MAX_S) terminarDitado();
   }, 250);
 }
-function pararDitado() { clearInterval(chTimer); if (CHG) CHG.cancel(); CHG = null; }
-async function terminarDitado() {
+export function pararDitado() { clearInterval(chTimer); if (CHG) CHG.cancel(); CHG = null; }
+export async function terminarDitado() {
   const g = CHG, s = CH;
   if (!g || !s) return;
   clearInterval(chTimer); CHG = null;
@@ -330,48 +356,48 @@ function acaoChat(mid, chave) {
   const lista = i == null ? m.acoes[g] : [m.acoes[g][+i]].filter(Boolean);
   return lista.length ? { m, g, chave, lista } : null;
 }
-function marcarAcaoChat(mid, chave) {
+export function marcarAcaoChat(mid, chave) {
   const marcarAqui = () => { const m = CH && (CH.msgs || []).find(x => x.id === mid); if (m) { m.estado = Object.assign({}, m.estado, { [chave]: 'feito' }); pintarFolha(); } };
   marcarAqui();
   return api.chatAcao(mid, chave, 'feito').then(r => { if (CH && r && r.mensagens) { CH.msgs = r.mensagens; pintarFolha(); } }).catch(() => { /* feito nos dados; o cartão fica marcado aqui */ });
 }
 // os lançamentos e investimentos propostos passam pelo mesmo caminho da leitura por IA (conta, categoria, repetidos, parcelas)
 function iasDoChat(a) {
-  IAS = { dica: a.g === 'investimentos' ? 'invest' : 'caixa', etapa: 'revisao', rec: 'off', arquivo: null, texto: '', erro: '', conta: '', cartao: false,
+  setIAS({ dica: a.g === 'investimentos' ? 'invest' : 'caixa', etapa: 'revisao', rec: 'off', arquivo: null, texto: '', erro: '', conta: '', cartao: false,
     situacao: 'auto', futuras: true, ouvido: '', saldos: false, pessoa: '', soInvest: false, so: '',
     itens: a.g === 'lancamentos' ? clone(a.lista).map(it => Object.assign({ marcado: true }, it)) : [],
     invs: a.g === 'investimentos' ? clone(a.lista).map(it => Object.assign({ marcado: true }, it, { dono: donoDe(it.dono) })) : [],
-    chat: { id: a.m.id, chave: a.chave }, vistos: iaVistos() };
+    chat: { id: a.m.id, chave: a.chave }, vistos: iaVistos() });
   if (IAS.itens.length) prepararRevisaoCaixa();
   return IAS;
 }
-function editarAcaoChat(mid, chave) {
+export function editarAcaoChat(mid, chave) {
   const a = acaoChat(mid, chave);
   if (!a) return;
   if (a.g === 'pagar') { if (!a.lista[0].id.startsWith('f:') && acharLanc(a.lista[0].id)) abrirPagar(a.lista[0].id, { id: mid, chave }, a.lista[0].valor); else pagarDoChat(a, true); return; }
   iasDoChat(a);
-  abrirFolha(montarIA, () => { IAS = null; }, true);
+  abrirFolha(montarIA, () => { setIAS(null); }, true);
 }
-function confirmarAcaoChat(mid, chave) {
+export function confirmarAcaoChat(mid, chave) {
   const a = acaoChat(mid, chave);
   if (!a) return;
   if (a.g === 'pagar') { pagarDoChat(a); return; }
   const s = iasDoChat(a);
   // parece repetido (já tem um igual lançado): mostra a conferência em vez de lançar direto
-  if (s.itens.some(i => i.dup)) { abrirFolha(montarIA, () => { IAS = null; }, true); return; }
+  if (s.itens.some(i => i.dup)) { abrirFolha(montarIA, () => { setIAS(null); }, true); return; }
   const ml = s.itens.filter(i => i.marcado), mi = s.invs.filter(i => i.marcado);
   const msg = ml.length ? (ml.length > 1 ? `${ml.length} lançamentos lançados` : 'Lançado') : mi.length > 1 ? 'Investimentos atualizados' : mi[0]?.aporte > 0 && !(mi[0]?.valor > 0) ? 'Aporte aplicado' : 'Investimento atualizado';
   persistir(d => { conferirRepetidos(d, s, ml, mi); if (ml.length) aplicarIACaixa(d, ml); if (mi.length) aplicarIAInvest(d, mi); }, msg)
     .then(ok => {
       // O outro aparelho já lançou uma parte: a conferência abre com o que falta marcado
-      if (!ok && IAS === s && [...s.itens, ...s.invs].some(i => i.dup)) { abrirFolha(montarIA, () => { IAS = null; }, true); return; }
-      if (IAS === s) IAS = null;
+      if (!ok && IAS === s && [...s.itens, ...s.invs].some(i => i.dup)) { abrirFolha(montarIA, () => { setIAS(null); }, true); return; }
+      if (IAS === s) setIAS(null);
       if (ok) marcarAcaoChat(mid, chave);
     });
 }
 // na prévia, sem IA: respostas de exemplo com os dados da tela (como a IA simulada do servidor, chat.simulado)
-const CHAT_DEMO = [];
-function chatDemo(texto, anexos = 0) {
+export const CHAT_DEMO = [];
+export function chatDemo(texto, anexos = 0) {
   const t = semAcento(texto), hj = iso(hoje()), ym = hj.slice(0, 7);
   // com um arquivo e sem pedido conhecido, a nota de exemplo (como o chat.simulado do servidor)
   if (anexos && !/\b(paguei|apliquei|investi|guardei|gastei|comprei)\b|saldo d/.test(t)) return { texto: 'Li o arquivo: uma compra de **R$ 45,00** no mercado. Confira e confirme.',

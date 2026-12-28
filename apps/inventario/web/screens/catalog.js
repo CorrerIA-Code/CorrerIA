@@ -1,6 +1,23 @@
 /* Catalogar um cômodo por foto. */
+import { API } from "../api/server.js";
+import { needAi } from "../components/ai-card.js";
+import { confirmBox, openDialog, ovSync, requestClose } from "../components/dialog.js";
+import { campoOpcoes, dobrarCampos, iconesCampos } from "../components/fields.js";
+import { dlgT } from "../components/item-row.js";
+import { nav } from "../components/nav.js";
+import { camera, imageFiles, pickFiles, roomPhotoPicker, uploadPhoto, wireDrop } from "../components/photos.js";
+import { fail, toast } from "../components/toast.js";
+import { clock, splitSpoken } from "../components/voice.js";
+import { refreshAll } from "../core/render.js";
+import { D, S, aiOn, derive, setRev, upsertItem, zonesOf, zonesOn } from "../core/state.js";
+import { $, CAMERA, COARSE, PREVIEW, esc, ic, moneyInput, parseMoney, plural, roomPk, src } from "../helpers/format.js";
+import { Gravador, VOZ_MAX_S, VOZ_TAXA, erroMicrofone } from "../shared/voice-recorder.js";
+import { openRoomNew } from "./room-forms.js";
+import { catsCasa } from "./search.js";
+import { aiStatus } from "./settings.js";
+
 // ------------------------------------------------------------------ catalogar foto com IA (vários itens); também a revisão do Falar
-async function openCatalog({ room = null, zone = "", file = null, voice = false } = {}) {
+export async function openCatalog({ room = null, zone = "", file = null, voice = false } = {}) {
   if (!D.rooms.length) { toast("Crie um cômodo antes."); openRoomNew(); return; }
   if (!aiOn()) { toast("A IA está desligada. Para usar, ligue em Mais › Configurações › Integrações."); return; }
   if (!voice && !(await needAi())) return;

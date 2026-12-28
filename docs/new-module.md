@@ -1,7 +1,7 @@
 # Criar um app novo
 
 O app novo nasce parecido com os outros: a pessoa que usa um já sabe usar o outro. O modelo é o **OdisseIA** (Python e JavaScript puro, o menor
-dos 8). Antes de tudo, combine com o dono o nome, a cor, o ícone e quem abre (a casa toda ou só quem administra).
+dos 8). Antes de tudo, combine o nome, a cor, o ícone e quem abre (todos ou só quem administra).
 
 `<app>` é o nome da pasta, em minúsculas e sem acento. Ele e o `slug` **nunca mais mudam**: a casa perderia os dados.
 
@@ -44,5 +44,5 @@ teclado, o Voltar, a régua das telas e o pé das janelas.
 
 ## 5. Antes de publicar
 
-`python3 tools/check.py`, os testes, o `/code-review` e a skill `release`. A imagem nova nasce fechada no GitHub: o dono abre o pacote uma vez
+`python3 tools/check.py`, os testes, o `/code-review` e a skill `release`. A imagem nova nasce fechada no GitHub: quem administra a organização abre o pacote uma vez
 (Packages › o pacote › Package settings › Change visibility › Public).

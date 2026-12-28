@@ -1,4 +1,12 @@
 /* O cartão do Uso da IA. */
+import { S } from "../core/state.js";
+import { cab, tituloLinha } from "../core/theme.js";
+import { juntarE } from "../screens/boards.js";
+import { quandoCurto } from "../screens/settings-house.js";
+import { corpoUso, custoUso, notasIA, site, usoEscolhido, usoSegundos } from "../shared/ai-usage.js";
+import { CH } from "./ai-card.js";
+import { esc, guardada, ic } from "./icons.js";
+
 /* ---------- Configurações › Integrações › Uso da IA: as chamadas da IA do WhatsApp e da conversa da tela (tokens estimados), no padrão dos outros
    apps: Hoje, 7 dias e Este mês; uma barra por dia (tocar mostra o dia); os tipos; Últimas chamadas recolhidas */
 // O WhatsApp é o responder no WhatsApp; o Resumo, o do dia e o da semana no celular 1.195.0: um nome por tipo; quando o pedido foi por uma chave
@@ -8,7 +16,7 @@ const TIPO_USO = { whatsapp: 'Responder no WhatsApp', conversa: 'Conversa por ch
   compromisso: 'Procurar compromisso nos e-mails', email: 'Resumir os e-mails do governo', 'ferramentas:sentido': 'Entender de qual app é cada pergunta (Gemini API)' };
 // Os apps que usam a central daqui (nas palavras de quem usa): «EconomIA: achar parecidos», «InventarIA: pesquisa na internet», «GerencIA: perguntas
 // à IA (Claude)»
-const APP_NOME = { cronologia: 'CronologIA', economia: 'EconomIA', gerencia: 'GerencIA', inventario: 'InventarIA', memoria: 'MemorIA', odisseia: 'OdisseIA', resolvia: 'ResolvIA', correria: 'CorrerIA' };
+export const APP_NOME = { cronologia: 'CronologIA', economia: 'EconomIA', gerencia: 'GerencIA', inventario: 'InventarIA', memoria: 'MemorIA', odisseia: 'OdisseIA', resolvia: 'ResolvIA', correria: 'CorrerIA' };
 // O que é do próprio CorrerIA também com o nome do app na frente, como as linhas dos outros apps
 function nomeUso(k) {
   if (TIPO_USO[k]) return `CorrerIA: ${TIPO_USO[k]}`;
@@ -27,8 +35,8 @@ function nomeUso(k) {
 const AGRUPAR_USO = [['linha', 'App e tipo', 'list-checks'], ['app', 'App', 'package'], ['ia', 'IA', 'sparkles'], ['tipo', 'Tipo', 'tag']];
 const TIPO_GRUPO = { conversa: 'Conversa por chat', whatsapp: 'Responder no WhatsApp', pesquisa: 'Pesquisa na internet', busca: 'Pesquisa na internet', resumo: 'Resumo do dia e da semana',
   arquivo: 'Ler fotos e PDFs', teste: 'Testar o modelo escolhido', ferramentas: 'Entender de qual app é cada pergunta', sentido: 'Reconhecer o mesmo produto', fala: 'Passar a fala para texto', direta: 'Pedidos antigos sem descrição', email: 'Resumir os e-mails do governo', golpe: 'Procurar sinais de golpe numa mensagem', compromisso: 'Procurar compromisso nos e-mails', encomenda: 'Ler e-mail de encomenda' };
-const maiuscula = t => String(t).charAt(0).toUpperCase() + String(t).slice(1);
-function grupoUso(k, por, ia) {
+export const maiuscula = t => String(t).charAt(0).toUpperCase() + String(t).slice(1);
+export function grupoUso(k, por, ia) {
   const s = String(k || ''), m = /^(sentido|busca|direta|fala):([a-z0-9]+)(?::(?:claude|gemini|chatgpt))?(?::(.+))?$/.exec(s);
   if (por === 'app') return m ? (APP_NOME[m[2]] || m[2]) : 'CorrerIA';
   // O pedido do app pelo que ele pediu (a conversa do GerencIA junto da Conversa): o pedido antigo, de antes de o CorrerIA guardar o nome, diz de
@@ -64,13 +72,13 @@ function custoDoMes(c) {
 }
 const RES_USO = { cota: 'recusado pelo limite', formato: 'resposta que não deu para ler', erro: 'erro' };
 const milTokens = n => n >= 1000 ? `${String(Math.round(n / 100) / 10).replace('.', ',')} mil` : String(Math.round(n || 0));
-const USO_APP = { grade: 'uso-ts', quadro: 'uso-t', rotulo: 'k', valor: v => `<b>${v}</b>`, nota: 'uso-nota', mil: milTokens, toque: d => `data-a="uso-dia" data-v="${d}"`,
+export const USO_APP = { grade: 'uso-ts', quadro: 'uso-t', rotulo: 'k', valor: v => `<b>${v}</b>`, nota: 'uso-nota', mil: milTokens, toque: d => `data-a="uso-dia" data-v="${d}"`,
   ic: n => ic({ seta: 'chev', relogio: 'clock', info: 'info' }[n], 'ic-s'),
   openai: () => `ChatGPT: veja o consumo e o custo na ${site('https://platform.openai.com/usage', 'OpenAI Platform')}. O saldo fica em ${site('https://platform.openai.com/settings/organization/billing', 'Billing')}.` };
 // as IAs em uso: a de conversar, a de pesquisar e as dos últimos pedidos (aqui, as chaves são deste app: sem a nota do CorrerIA)
 const notasDoUso = e => { const I = e.ias || {}; return notasIA({ emUso: [I.escolhida, I.pesquisa, (e.ia || {}).nome], usadas: ((e.uso_ia || {}).ultimas || []).map(c => c.ia), entidades: I.lista || [], daCentral: () => false }); };
 
-function cardUso(e) {
+export function cardUso(e) {
   const u = e.uso_ia;
   if (!u || !u.hoje || !(u.dias || []).length) return '';
   S.usoDia = usoEscolhido(u, S.usoDia);

@@ -1,4 +1,10 @@
 /* O código do boleto e do Pix. */
+import { ajustaFds, somaDia } from "../helpers/cash-math.js";
+import { brl, esc, fData, pData } from "../helpers/format.js";
+import { LF, round2 } from "../screens/entry-form-parts.js";
+import { camOk } from "../shared/camera.js";
+import { ic } from "./date-field.js";
+
 /* O código do boleto e do Pix copia e cola, a mesma conta do boleto.py (o tests/test_tela_boleto.py compara os dois): {tipo, codigo, valor, vence}
    ou {erro}. Fica só no lançamento, nunca no fixo (cada mês tem o seu), e nunca vai para a IA. */
 const COD_INCOMPLETO = 'Falta um pedaço do código. Copie de novo, do começo ao fim.', COD_NAO_BATE = 'Os números do código não batem. Confira ou copie de novo.',
@@ -21,7 +27,7 @@ function codPix(s) {
   for (let i = 0; /^\d{4}/.test(s.slice(i, i + 4));) { const n = +s.slice(i + 2, i + 4); if (s.slice(i, i + 2) === '54') v = s.slice(i + 4, i + 4 + n); i += 4 + n; }
   return { tipo: 'pix', codigo: s, valor: (/^\d{1,10}(\.\d{1,2})?$/.test(v) && round2(+v)) || null, vence: null };
 }
-function lerCodigo(texto) {
+export function lerCodigo(texto) {
   const s = String(texto || '').trim().replace(/\s+/g, ' ');
   if (!s || s.length > 700) return { erro: COD_NAO_E };
   if (s.startsWith('0002')) return codPix(s);
@@ -61,7 +67,7 @@ function avisoCodigo(l) {
   return dif.length ? `Confira antes de pagar: o código ${dif.join(' e ')}.` : '';
 }
 // o código que ficou no campo: numa conta nova, o valor e o vencimento que faltam vêm dele
-function porCodigo(texto) {
+export function porCodigo(texto) {
   const f = LF, c = lerCodigo(texto);
   f.codigo = c.erro ? String(texto || '').trim() : c.codigo;
   delete f.erros.codigo;
@@ -71,7 +77,7 @@ function porCodigo(texto) {
   f.pago = false; f.pagoMexido = true;
 }
 const leCodigos = () => typeof window.BarcodeDetector === 'function' && camOk();
-function campoCodigo(f) {
+export function campoCodigo(f) {
   const tem = !!f.codigo, c = tem ? lerCodigo(f.codigo) : null, aberto = f.codAberto ?? tem, aviso = tem && !c.erro ? avisoCodigo(f) : '';
   const cam = leCodigos() ? `<button type="button" class="btn out" data-a="lf-cod-cam">${ic('scan')}Ler com a câmera</button>` : '';
   const cop = tem && !c.erro ? `<button type="button" class="btn out" data-a="cod-copiar" data-v="${esc(f.codigo)}">${ic('copy')}Copiar código</button>` : '';
@@ -80,7 +86,7 @@ function campoCodigo(f) {
       ${tem && c.erro ? `<div class="msg-erro">${c.erro}</div>` : aviso ? `<div class="msg-erro">${esc(aviso)}</div>` : ''}${cam || cop ? `<div class="cod-bts">${cam}${cop}</div>` : ''}` : ''}</div>`;
 }
 // na lista, embaixo da conta que falta pagar
-function linhaCodigo(l) {
+export function linhaCodigo(l) {
   if (l.pago || !l.codigo) return '';
   const aviso = avisoCodigo(l);
   return `<div class="lanc-cod">${aviso ? `<span class="msg-erro">${esc(aviso)}</span>` : ''}<button class="btn out" data-a="cod-copiar" data-v="${esc(l.codigo)}">${ic('copy')}Copiar código</button></div>`;

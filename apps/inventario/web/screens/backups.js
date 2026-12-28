@@ -1,6 +1,20 @@
 /* Os backups, as versões anteriores e o Importar. */
+import { API, deNovo, loadData, naoVeio } from "../api/server.js";
+import { NAO_E_BACKUP, SEM_SHARE } from "../components/ai-usage.js";
+import { confirmBox, openDialog, requestClose } from "../components/dialog.js";
+import { garBr, stack } from "../components/fields.js";
+import { dlgT, oti, semAno } from "../components/item-row.js";
+import { nav } from "../components/nav.js";
+import { fail, toast } from "../components/toast.js";
+import { finalizeThen } from "../components/viewer.js";
+import { refreshAll } from "../core/render.js";
+import { base } from "../core/router.js";
+import { S, setRev } from "../core/state.js";
+import { $, $$, ago, esc, ic, parseDate, plural, shortDateTime } from "../helpers/format.js";
+import { fmtSize, loadDataPanels } from "./settings.js";
+
 // ------------------------------------------------------------------ exportar, backup, histórico, importar
-function download(kind) {
+export function download(kind) {
   if (window.INV_EXPORT) { toast(window.INV_EXPORT(kind)); return; }
   const a = document.createElement("a");
   a.href = `api/export.${kind}`;
@@ -10,7 +24,7 @@ function download(kind) {
   a.remove();
   toast(kind === "zip" ? "Preparando o ZIP com as fotos. O download começa em instantes." : "Download iniciado");
 }
-async function createBackup(btn) {
+export async function createBackup(btn) {
   btn.disabled = true; btn.innerHTML = `<span class="spin"></span>Criando`;
   try { const res = await API.post("api/backups"); toast(`Backup salvo: ${res.backup.name}`); loadDataPanels(); }
   catch (e) { fail(e); btn.disabled = false; btn.innerHTML = `${ic("archive")}Criar backup`; }
@@ -62,7 +76,7 @@ async function janelaLista(o) {
 }
 const RESTAURAR = () => ["history", "Restaurar"];
 // Ver backups: cada um com a data, o tamanho e o Restaurar
-function openBackups() {
+export function openBackups() {
   let fora = false;
   return janelaLista({ titulo: "Backups", icone: "archive", slot: "bks", marca: "bk", botao: RESTAURAR,
     async ler() { const b = await API.get("api/backups"); fora = b.available === false; return fora ? [] : (b.backups || []).slice(0, 10); },
@@ -70,7 +84,7 @@ function openBackups() {
     linha: (x) => [esc(shortDateTime(x.date)), `${fmtSize(x.size)} · ${x.name}`, x.name], faz: (x) => restoreBackup(x.name) });
 }
 // Versões anteriores, como no ResolvIA: o botão abre a lista, e cada versão tem o Restaurar
-function openVersions() {
+export function openVersions() {
   return janelaLista({ titulo: "Versões anteriores", icone: "archive-restore", slot: "versions", classe: " versions", marca: "ver", botao: RESTAURAR,
     ler: async () => (await API.get("api/history")).history || [],
     vazia: () => "Nenhuma versão anterior. A primeira aparece depois que você mudar alguma coisa.",
@@ -80,7 +94,7 @@ function openVersions() {
 // Ver apagados, como no ResolvIA e no MemorIA: o que saiu nos últimos 30 dias, cada um com o Trazer de volta (o servidor devolve como era, com as
 // fotos, os anexos, o gosto e as datas)
 const APAGADO_IC = { vendido: "tag", comodo: "rooms", bens: "home", consumiveis: "drop" };
-function openApagados() {
+export function openApagados() {
   return janelaLista({ titulo: "Apagados", icone: "rotate-ccw", slot: "apagados", classe: " apagados", marca: "volta", botao: (x) => ["rotate-ccw", "Trazer de volta", `Trazer de volta: ${x.nome}`],
     ler: async () => (await API.get("api/apagados")).apagados || [], vazia: () => "Nada apagado nos últimos 30 dias.",
     linha: (x) => [`${oti(APAGADO_IC[x.tipo] || APAGADO_IC[x.area] || "package")}<span>${esc(x.nome)}</span>`,
@@ -206,7 +220,7 @@ async function importFiles(files) {
 }
 // Configurações > Dados > Começar do zero: apaga os cômodos, os bens e os itens, só depois de confirmar; o servidor guarda
 // antes uma versão (Versões anteriores). As categorias e as opções continuam.
-async function eraseAll() {
+export async function eraseAll() {
   // tudo o que está gravado, inclusive os bens com Usar bens desligado
   const bensIds = new Set(S.rooms.filter((r) => r.kind === "bens").map((r) => r.id)), consIds = new Set(S.rooms.filter((r) => r.kind === "consumiveis").map((r) => r.id));
   const nb = S.items.filter((i) => bensIds.has(i.room)).length, nc = S.items.filter((i) => consIds.has(i.room)).length, ni = S.items.length - nb - nc, nr = S.rooms.length - bensIds.size - consIds.size;

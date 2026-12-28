@@ -1,6 +1,20 @@
 /* Mais: os bancos, o Caixa e os índices. */
+import { ic } from "../components/date-field.js";
+import { semAcento } from "../components/photos.js";
+import { maisCab, maisLead } from "../components/search.js";
+import { BANCOS_COMUNS, nomeCatBem, taxaBem } from "../core/constants.js";
+import { S } from "../core/state.js";
+import { brl, corOk, esc, fData, pct } from "../helpers/format.js";
+import { partesHoje, valorHoje } from "../helpers/investments-math.js";
+import { FB } from "./bank-form.js";
+import { cardFixos } from "./cash-categories.js";
+import { bensOn } from "./house-goods.js";
+import { cardOportunidades } from "./opportunities.js";
+import { cardAVista } from "./purchase-simulator.js";
+import { cardDicasMais } from "./saving-tips.js";
+
 /* --------- Bancos */
-function maisBancos() {
+export function maisBancos() {
   const d = S.d;
   // a tela já se chama Bancos: o quadro vai sem título, como as telas de uma coisa só do InventarIA
   let h = `<section class="card" id="bancos">${maisCab('bank', 'Bancos')}${maisLead('Quem tem conta em cada banco e os cartões, com fechamento e vencimento.')}`;
@@ -14,7 +28,7 @@ function maisBancos() {
   return h + `</section>`;
 }
 // os bancos comuns que ainda não estão cadastrados: um toque põe o nome (e o código) no Novo banco
-function sugestoesBanco() {
+export function sugestoesBanco() {
   const tem = n => S.d.bancos.some(b => semAcento(b.nome || '') === semAcento(n));
   const sug = BANCOS_COMUNS.filter(n => !tem(n)).slice(0, 10);
   return sug.length ? `<div class="chips banco-sug" role="group" aria-label="Bancos comuns">${sug.map(n => { const on = semAcento(FB.nome || '') === semAcento(n);
@@ -22,13 +36,13 @@ function sugestoesBanco() {
 }
 
 /* --------- Caixa: fixos, categorias e dicas */
-function maisCaixa() {
+export function maisCaixa() {
   return cardFixos() || `<section class="card" id="fixos">${maisCab('repeat', 'Fixos')}${maisLead('Ao lançar, escolha Repetir: Todo mês, Todo ano ou Outro.')}
     <button class="btn nova larga" data-a="fixo-novo">${ic('plus')}Novo fixo</button></section>`;
 }
 
 /* --------- Invest: índices de mercado */
-function maisInvest() {
+export function maisInvest() {
   const I = S.d.indices;
   const quando = I.atualizado_em ? new Date(I.atualizado_em) : null;
   const st = I.erro ? ['erro', `${esc(I.erro)}. Usando os últimos valores.`]
@@ -44,7 +58,7 @@ function maisInvest() {
 }
 // perda de valor por ano, por categoria: vale para os bens do InventarIA e para os investimentos do tipo Bens (de terceiros, um carro…); em
 // Configurações › Opções, depois de Investimentos
-function cardPerdaBens() {
+export function cardPerdaBens() {
   const catsInv = i => i.partes && i.partes.length ? i.partes.map(p => p.categoria) : [i.categoria_bem || 'outros'];
   const usadas = new Set([...S.d.investimentos.filter(i => i.tipo === 'bens').flatMap(catsInv),
     ...(bensOn() ? S.bens.categorias.map(c => c.id) : [])]);

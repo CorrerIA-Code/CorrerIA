@@ -1,5 +1,20 @@
 /* As rondas: a tela e o editor. */
-function abrirEditor(id) {
+import { alca } from "../api/server.js";
+import { rdAppsFechados } from "../components/fields.js";
+import { esc, ic } from "../components/icons.js";
+import { FALTOU, LIGAR_APPS, cardDeNovo } from "../components/news-badge.js";
+import { bqAttr, campoBusca } from "../components/search.js";
+import { sigEd } from "../components/window.js";
+import { abrirTela } from "../core/navigation.js";
+import { S } from "../core/state.js";
+import { cab, dobrarTudoB, dobrarTudoBt, rotulo, tituloLinha } from "../core/theme.js";
+import { comAddAqui } from "./add-menu.js";
+import { icApp } from "./home.js";
+import { topoTela } from "./more.js";
+import { apagarPe, confirma } from "./settings-data.js";
+import { HORAS, RONDA_DIAS, carregarRondas, digitado, quemRecebe } from "./settings-messages.js";
+
+export function abrirEditor(id) {
   const r = id && S.editor ? S.editor.rondas.find(x => x.id === id) : null;
   S.ed = r ? { id: r.id, nome: r.nome, resumo: r.resumo || '', onde: r.onde, minha: r.minha, mudada: r.mudada, etapas: r.etapas.map(e => ({ ...e })), add: false }
     : { id: '', nome: '', resumo: '', onde: false, minha: true, mudada: false, etapas: [], add: true };
@@ -11,9 +26,9 @@ const nomeEtapa = e => `${e.app} · ${e.grupo && e.grupo !== e.app ? e.grupo + '
 /* O Quando perguntar de cada etapa de uma ronda por cômodo. A mesma regra do rondas.quando_regra (quem decide é o servidor; aqui é só para mostrar,
    embaixo do campo, o que foi entendido): os nomes dos cômodos que estão na frase, o mais comprido primeiro, e se a frase nega (não, nunca, menos…)
    a pergunta não sai neles; senão, só sai neles. */
-const semAcento = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/).filter(Boolean).join(' ');
+export const semAcento = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/).filter(Boolean).join(' ');
 // As palavras em qualquer ordem («chave casa» acha «Chave da casa»), como nos outros apps; txt e q já sem acento nem maiúscula
-const temTudo = (txt, q) => q.split(' ').every(p => txt.includes(p));
+export const temTudo = (txt, q) => q.split(' ').every(p => txt.includes(p));
 const NEGA_RE = /(^|[^a-z0-9])(nao|nunca|menos|exceto|sem|fora|pular|pule|tirar|tire)(?![a-z0-9])/;
 function quandoRegra(texto, comodos) {
   let t = ` ${semAcento(texto)} `;
@@ -26,7 +41,7 @@ function quandoRegra(texto, comodos) {
   const ordem = (comodos || []).filter(c => achados.includes(c));
   return NEGA_RE.test(semAcento(texto)) ? { fora: ordem } : { so: ordem };
 }
-function quandoDiz(texto, comodos) {
+export function quandoDiz(texto, comodos) {
   if (!String(texto || '').trim()) return '';
   const r = quandoRegra(texto, comodos);
   return !r ? 'Nenhum cômodo reconhecido.' : r.fora ? `Não pergunta em: ${r.fora.join(', ')}.` : `Só pergunta em: ${r.so.join(', ')}.`;
@@ -35,12 +50,12 @@ function quandoDiz(texto, comodos) {
    toque: o roteiro inteiro à vista e curto para arrastar. A que o Salvar recusa abre sozinha (erroEtapa: o campo que falta, a pergunta ou o Quando
    perguntar; a pergunta em branco de uma etapa pronta é a da pronta). */
 const perguntaDe = e => String(e.pergunta || '').trim() || (((S.editor || {}).catalogo || []).find(c => c.de === e.de) || {}).pergunta || '';
-function erroEtapa(e, ed) {
+export function erroEtapa(e, ed) {
   const p = perguntaDe(e);
   if (p.length < 5 || !p.endsWith('?') || p.split('?').length !== 2) return 'p';
   return ed.onde && String(e.quando || '').trim() && !quandoRegra(e.quando, S.editor.comodos) ? 'q' : '';
 }
-function telaEditor(naJanela) {
+export function telaEditor(naJanela) {
   const ed = S.ed, E = S.editor;
   if (!ed || !E) return naJanela ? '<p class="vazio">Carregando…</p>' : `${topoTela('Editar ronda', 'Rondas')}<section class="card"><p class="vazio">Carregando…</p></section>`;
   // As etapas de um app desligado ficam guardadas na ronda, sem aparecer; o app ligado de novo, elas voltam
@@ -86,7 +101,7 @@ function telaEditor(naJanela) {
       ${ed.id && ed.mudada ? `<div class="dados-acoes rd-fim"><button class="btn out" data-a="dados-pedir" data-v="rd-fim"${S.confirma === 'rd-fim' ? ' disabled' : ''}>${ic('rotate-ccw', 'ic-s')}Voltar ao original</button></div>` : ''}
       <div class="jn-pe" id="rd-acoes">${fim}</div>`;  // Os botões soltos no fim, como nos outros apps; Presos no fim da janela
 }
-function telaRondas(e) {
+export function telaRondas(e) {
   const R = e.rondas || {}, L = S.rondas;
   // Cada cartão tem a chave do aviso e o prazo dela; o cartão Aviso fica com o que vale para todas (o horário, quem recebe e o Testar)
   const prazos = R.prazos || {};
@@ -121,7 +136,7 @@ function telaRondas(e) {
 // Em Configurações › Opções, o cartão Rondas: o Modo avançado, o aviso (o que vale para todas: o horário, quem recebe e o Testar; a chave e o prazo
 // de cada uma ficam no cartão dela, em Mais › Rondas) e as Últimas rondas, recolhidas
 /* O Resumo do dia e o da semana no celular (a IA lê os apps no horário); desligados de início */
-function cardResumo(e) {
+export function cardResumo(e) {
   if (!e.apps.length) return '';
   if (S.rondas == null && !S.rondasPedidas) { S.rondasPedidas = true; carregarRondas(); }
   const R = e.resumo || {}, on = !!(R.dia || R.semana);

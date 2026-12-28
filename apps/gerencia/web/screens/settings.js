@@ -1,4 +1,33 @@
 /* As Configurações: as abas e os cartões. */
+import { FALTA, faltaCartao, faltou } from "../api/server.js";
+import { cardFalar, cardIA, cardMemoria } from "../components/ai-card.js";
+import { cardUsoIA } from "../components/ai-usage.js";
+import { ic } from "../components/date-field.js";
+import { semAcento } from "../components/photos.js";
+import { corAppAtual, etiquetasCor, iaOn, linhaChave, maisCab, maisLead, rotuloCampo, tituloLinha } from "../components/search.js";
+import { render } from "../core/render.js";
+import { api } from "../core/save.js";
+import { S } from "../core/state.js";
+import { corDiaOn, temaAqui } from "../core/theme.js";
+import { MESES_LONGOS, compHoje, compOn, contas, diaMes, faixaComp, fechaCfg, fimComp, maiuscula, nomeConta, numeroOutro, recebimentosFixos } from "../helpers/cash-math.js";
+import { brl, esc } from "../helpers/format.js";
+import { hexDaCor } from "../helpers/investments-math.js";
+import { administra } from "../shared/home-assistant.js";
+import { daCasa } from "../shared/house.js";
+import { toast } from "../shared/toast.js";
+import { cardCompras, cardEmail, cardOpenFinance, emailOn } from "./bill-emails.js";
+import { dividirOn, mediaVariaveis } from "./cash-flow.js";
+import { cardEnergia } from "./energy.js";
+import { btOutro, escolhaDias } from "./entry-form-parts.js";
+import { cardBens, cardCorreria, cardOutrosApps } from "./house-goods.js";
+import { cardPerdaBens } from "./more-sections.js";
+import { linhaChaveIdx, opcoesBen, opcoesOport } from "./opportunities.js";
+import { finOn } from "./purchase-simulator.js";
+import { cardCotacoes, cardSenhas } from "./quotes-and-passwords.js";
+import { reembOn } from "./refunds.js";
+import { cardSalarioHora } from "./salary-hours.js";
+import { juntarE } from "./saving-tips.js";
+
 // o sensor da fatura de cada cartão (sensor.gerencia_fatura_banco_azul_ana): igual ao _id_cartao do integracao.py
 function sensoresFatura() {
   const usados = new Set();
@@ -10,7 +39,7 @@ function sensoresFatura() {
   });
 }
 /* --------- Integrações: outros apps, IA, uso da IA e sensores */
-function maisIntegracoes() {
+export function maisIntegracoes() {
   const a = S.d.ajustes, sens = a.sensores === true;
   // só os sensores que o servidor cria: o da IA com Usar IA ligado; o dos bens com o InventarIA respondendo. Como no ResolvIA: a chave Criar
   // sensores e, num quadro embaixo dela, cada sensor numa linha com o que mostra
@@ -39,7 +68,7 @@ function maisIntegracoes() {
 }
 
 /* --------- Aparência */
-function maisAparencia() {
+export function maisAparencia() {
   const cor = corAppAtual(), tema = temaAqui();
   return `<section class="card" id="tema">${maisCab('contrast', 'Tema')}
       ${maisLead('Cada aparelho guarda a sua escolha.')}
@@ -54,8 +83,8 @@ function maisAparencia() {
 /* O Avisar no celular da conta que vence (no Fluxo de caixa) e o do investimento que vence. O que avisar e o texto são do vencimentos.py. O horário
    em botões, com o Outro abrindo a caixa dos horários, de meia em meia hora */
 const HORAS_AVISO = ['08:00', '09:00', '12:00', '18:00'];
-const CONTA_DIAS = [[0, 'No dia', 'sun'], [1, '1 dia'], [2, '2 dias'], [3, '3 dias'], [5, '5 dias']], CONTA_DIAS_ATE = 30;
-const antesTxt = n => n ? `${n} dia${n === 1 ? '' : 's'} antes` : 'No dia';
+export const CONTA_DIAS = [[0, 'No dia', 'sun'], [1, '1 dia'], [2, '2 dias'], [3, '3 dias'], [5, '5 dias']], CONTA_DIAS_ATE = 30;
+export const antesTxt = n => n ? `${n} dia${n === 1 ? '' : 's'} antes` : 'No dia';
 function escolhaHora(k, vale) {
   const outro = !HORAS_AVISO.includes(vale), horas = Array.from({ length: 48 }, (_, i) => `${String(i >> 1).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
   if (!horas.includes(vale)) horas.push(vale), horas.sort();
@@ -73,7 +102,7 @@ function avisoContas() {
 const avisoInvest = () => linhaChave('inv_aviso', S.d.ajustes.inv_aviso === true, 'Avisar no celular', 'Os investimentos que vencem: 7 dias antes e no dia, às 9h.')
   + (S.d.ajustes.inv_aviso === true ? subOpcoes(quemRecebe('inv_aviso_para', true, 'investimentos')) : '');
 /* --------- Opções: o jeito de o app funcionar, para a casa toda */
-function maisOpcoes() {
+export function maisOpcoes() {
   const a = S.d.ajustes;
   return `<section class="card" id="op-inicio">${maisCab('clock', 'Agora')}
       ${linhaChave('dicas', a.dicas !== false, 'Dicas de economia', iaOn() ? 'No Agora, os planos anuais mais baratos e as categorias acima da média.'
@@ -142,7 +171,7 @@ function carregarAcesso() {
   if (S.acessoPedido) return;
   S.acessoPedido = api.acesso().then(r => { S.acesso = r; }, e => faltou('acesso', e, carregarAcesso)).then(() => { S.acessoPedido = null; if (S.ui.maisTela === 'config') render(); });
 }
-const gravarAcesso = c => api.acesso(c);
+export const gravarAcesso = c => api.acesso(c);
 // Atalho no celular (igual em todos os apps da família): o caminho do app no Home Assistant, para um ícone na tela inicial
 // que abre o app direto (Atalho fixado do app do Home Assistant no Android). Fora do Home Assistant, não aparece.
 function opcoesAtalho() {
@@ -153,7 +182,7 @@ function opcoesAtalho() {
     <div class="campo"><label class="lbl" for="op-atalho-c">Caminho</label><div class="copiar"><input id="op-atalho-c" class="inp" readonly value="${esc(S.atalho)}"><button class="btn out" data-a="copiar" data-v="op-atalho-c">${ic('copy', 'ic-s')}Copiar</button></div></div></section>`;
 }
 // Copiar um texto que não está num campo: sem a área de transferência (http), vai por um campo escondido
-async function copiarTexto(t, msg) {
+export async function copiarTexto(t, msg) {
   try {
     if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(t);
     else {
@@ -192,15 +221,15 @@ function opcoesEmail() {
     ${aviso ? subOpcoes(quemRecebe('email_para', true, 'email')) : ''}</section>`;
 }
 // 1.71.0 (padrão da família): o que só vale com a chave de cima ligada fica num quadro recuado, logo abaixo dela
-const subOpcoes = corpo => `<div class="sub-op"><div class="sub-box">${corpo}</div></div>`;
+export const subOpcoes = corpo => `<div class="sub-op"><div class="sub-box">${corpo}</div></div>`;
 // Numa janela, a chave que não é de um campo fica no campo Opções, o último antes do pé, no quadro recuado; fechado, ele diz as que estão ligadas
-const campoOpcoes = linhas => `<div class="campo" data-opcoes><div class="lbl">Opções</div>${subOpcoes(linhas)}</div>`;
+export const campoOpcoes = linhas => `<div class="campo" data-opcoes><div class="lbl">Opções</div>${subOpcoes(linhas)}</div>`;
 const DICAS_FREQ = { semana: ['Toda semana', 7], quinzena: ['A cada 15 dias', 15], mes: ['Todo mês', 30] };
 // A frequência das dicas é uma das três ou, no Outro, os dias (os de uma das três voltam a ser ela)
-const freqDicas = v => DICAS_FREQ[v] ? v : Object.keys(DICAS_FREQ).find(k => DICAS_FREQ[k][1] === +v) || +v;
+export const freqDicas = v => DICAS_FREQ[v] ? v : Object.keys(DICAS_FREQ).find(k => DICAS_FREQ[k][1] === +v) || +v;
 // por que quem está usando o app não recebe o aviso; no site, o login já é a pessoa: falta só ligar os avisos em A sua conta
-const semAviso = eu => !eu && daCasa().ha ? 'Sua conta não está ligada a uma pessoa no Home Assistant (Configurações › Pessoas).' : eu && eu.celular ? '' : daCasa().semCelular;
-function quemRecebe(chave = 'dicas_para', testar = true, tipo = '') {
+export const semAviso = eu => !eu && daCasa().ha ? 'Sua conta não está ligada a uma pessoa no Home Assistant (Configurações › Pessoas).' : eu && eu.celular ? '' : daCasa().semCelular;
+export function quemRecebe(chave = 'dicas_para', testar = true, tipo = '') {
   const P = S.avisoPessoas;
   if (P === undefined && !FALTA.has('pessoas')) carregarPessoasAviso();
   const para = new Set(S.d.ajustes[chave] || []);
@@ -219,7 +248,7 @@ function quemRecebe(chave = 'dicas_para', testar = true, tipo = '') {
   // O porquê do Testar desligado numa nota embaixo, com os textos do CorrerIA (no celular o title não aparece)
   return h + '</div>' + (testar ? `<button class="btn out op-testar" data-a="aviso-testar"${tipo ? ` data-v="${tipo}"` : ''}${eu && eu.celular ? '' : ' disabled'}>${ic('send')}Testar no meu celular</button>${porque ? `<p class="nota op-porque">${esc(porque)}</p>` : ''}` : '');
 }
-function carregarPessoasAviso() {
+export function carregarPessoasAviso() {
   if (S.avisoPedido) return S.avisoPedido;
   S.avisoPedido = api.avisoPessoas().then(r => (S.avisoPessoas = r), e => { faltou('pessoas', e, carregarPessoasAviso); return { pessoas: null }; })
     .then(r => { S.avisoPedido = null; if (S.ui.maisTela === 'config') render(); return r; });

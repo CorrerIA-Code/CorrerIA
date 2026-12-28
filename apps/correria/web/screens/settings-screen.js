@@ -1,6 +1,17 @@
 /* Configurações: a Tela cheia, o YouTube e o notebook. */
+import { esc, ic } from "../components/icons.js";
+import { faixaCota } from "../components/quota.js";
+import { S } from "../core/state.js";
+import { SO_ADM, cab, rotulo, soDono, tituloLinha } from "../core/theme.js";
+import { site } from "../shared/ai-usage.js";
+import { administra } from "../shared/home-assistant.js";
+import { quadrosOn } from "./find-things.js";
+import { quandoCurto } from "./settings-house.js";
+import { escolhaTempo } from "./settings-messages.js";
+import { SAIBA } from "./youtube.js";
+
 /* A chave, desligada de início; ligada, o Recolher no quadro embaixo e o Quadro de sensores */
-function cardTelaCheia(e) {
+export function cardTelaCheia(e) {
   if (!e.painel) return '';
   const on = !!e.cheia, yt = !!(e.youtube && e.youtube.ligado), vis = e.visita || {};
   return `<section class="card" id="tela-cheia">${cab('maximize', 'Tela cheia')}
@@ -28,7 +39,7 @@ function opChrome(c) {
 }
 /* Configurações › Integrações › YouTube (com o YouTube da Tela cheia ligado): a chave grátis da YouTube Data API v3, para procurar pelo nome. Só o
    fim dela volta para a tela; Salvar e testar confere com o YouTube antes de guardar. */
-function cardYouTube(e) {
+export function cardYouTube(e) {
   const y = e.youtube || {};
   const c = y.chave && y.cota ? y.cota : null;
   const cota = c ? faixaCota('Usado hoje', c.usadas || 0, c.limite, 'buscas') : '';
@@ -46,14 +57,14 @@ const NB_ESTADO = { enviado: 'Enviado', repetido: 'Já estava', erro: 'Não envi
 const NB_ORIGEM = o => (o === 'resumo' ? 'Resumo do mês' : String(o || '').startsWith('conversa') ? 'Conversa' : String(o || '').split('/')[0]);
 // O Modo pessoal do Google em primeiro (uma página só cria o projeto e o ID, e o acesso não vence); o caminho de quem já tem um projeto, numa frase
 // embaixo. Os mesmos passos no Gemini Notebook e na Conta do Google
-const ativarApi = (api, nome) => site(`https://console.cloud.google.com/flows/enableapi?apiid=${api}.googleapis.com`, nome);
-const passosGoogle = (antes = '') => `<div class="yt-saiba"><p>Uma vez só, com a sua conta pessoal do Google:</p><ol>${antes}
+export const ativarApi = (api, nome) => site(`https://console.cloud.google.com/flows/enableapi?apiid=${api}.googleapis.com`, nome);
+export const passosGoogle = (antes = '') => `<div class="yt-saiba"><p>Uma vez só, com a sua conta pessoal do Google:</p><ol>${antes}
       <li>No ${site('https://console.cloud.google.com/auth/overview/personal', 'Modo pessoal')} do Google Cloud, escolha <b>App para computador</b>, aceite os termos e toque em <b>Continuar</b>.</li>
       <li>Cole aqui o ID e a chave secreta que aparecem.</li></ol>
       <p>Já tem um projeto? Crie nele, em ${site('https://console.cloud.google.com/apis/credentials', 'Credenciais')}, um <b>ID do cliente OAuth</b> do tipo <b>App para computador</b>. Em ${site('https://console.cloud.google.com/auth/audience', 'Público-alvo')}, deixe o app <b>Em produção</b>: em <b>Teste</b>, o acesso vence em 7 dias.</p></div>`;
 const NB_PASSOS = () => passosGoogle(`
       <li>Abra o ${site('https://notebook.google.com', 'notebook.google.com')} uma vez, para a conta passar a ter o Gemini Notebook.</li>`);
-function cardNotebook(e) {
+export function cardNotebook(e) {
   const n = e.notebook || {}, on = !!n.ligado;
   const chave = `<div class="linha-sw" id="nb-chave"><div>${tituloLinha('notebook', 'Usar o Gemini Notebook')}<span>Um notebook seu do Google recebe o resumo do mês e o que você pedir.</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="nb-ligar" role="switch" aria-checked="${on}" aria-label="Usar o Gemini Notebook"></button></div>`;

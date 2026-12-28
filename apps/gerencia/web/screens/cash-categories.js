@@ -1,11 +1,24 @@
 /* Caixa › Categorias, e as categorias e os fixos nas Configurações. */
+import { ic } from "../components/date-field.js";
+import { maisCab, maisLead } from "../components/search.js";
+import { abrirFolha } from "../components/sheet.js";
+import { S } from "../core/state.js";
+import { MESES_LONGOS, addYm, aindaVale, cadaTxt, catDe, compHoje, contaDe, corCat, diaExtenso, ehRec, fdsTxt, lancamentosCompetencia, ligadosDoFixo, liquidoFixo, maiuscula, mesesFixo, nomeConta, nomeMes, proximaVez, temDescontos, ymHoje } from "../helpers/cash-math.js";
+import { MESES, brl, corOk, esc, junta, pct, pct1, plural } from "../helpers/format.js";
+import { recolhido } from "./bank-form.js";
+import { nBeneficios } from "./benefits.js";
+import { cxSec } from "./cash-flow.js";
+import { filtrosHtml } from "./cash.js";
+import { luzDoMes, round2 } from "./entry-form-parts.js";
+import { horasDoFixo } from "./salary-hours.js";
+
 /* --------- categorias */
 // Os Gastos e os Recebimentos por categoria, cada um no seu cartão, os dois sempre à vista (saiu a escolha do tipo), com o Abrir tudo e o Fechar
 // tudo dos dois: o período em botões no Filtros, como o do Fluxo, no lugar do mês do alto (o navMes): o Mês atual (de início), o Mês passado, os 12
 // meses até este (com ele) e o Outro, um mês escolhido na grade dos meses (abrirMesCat). Quatro, como no Fluxo: com cinco, no celular, o «Mês
 // passado» quebrava no meio
-const CAT_PER = [['mes', 'Mês atual'], ['passado', 'Mês passado'], ['12', '12 meses'], ['outro', 'Outro']];
-const ymOk = v => /^\d{4}-(0[1-9]|1[0-2])$/.test(v || '');
+export const CAT_PER = [['mes', 'Mês atual'], ['passado', 'Mês passado'], ['12', '12 meses'], ['outro', 'Outro']];
+export const ymOk = v => /^\d{4}-(0[1-9]|1[0-2])$/.test(v || '');
 function periodoCat() {
   const a = compHoje(), p = S.ui.catPer;
   if (p === 'passado') return [addYm(a, -1), addYm(a, -1)];
@@ -13,7 +26,7 @@ function periodoCat() {
   if (p === 'outro' && ymOk(S.ui.catMes)) return [S.ui.catMes, S.ui.catMes];
   return [a, a];
 }
-function caixaCategorias() {
+export function caixaCategorias() {
   const [de, ate] = periodoCat(), p = CAT_PER.some(([k]) => k === S.ui.catPer) && (S.ui.catPer !== 'outro' || ymOk(S.ui.catMes)) ? S.ui.catPer : 'mes';
   const rot = k => k === 'outro' && p === 'outro' ? maiuscula(nomeMes(de)) : CAT_PER.find(x => x[0] === k)[1];
   const chips = `<div class="chips c4">${CAT_PER.map(([k]) => `<button class="chip${p === k ? ' on' : ''}" data-a="cat-per" data-v="${k}"${k === 'outro' ? ' aria-label="Outro mês"' : ''}>${ic(k === 'outro' ? 'edit' : 'calendar', 'ic-s')}${rot(k)}</button>`).join('')}</div>`;
@@ -22,8 +35,9 @@ function caixaCategorias() {
     + cxCategoriasTipo(de, 'despesa', 'cx-', ate) + cxCategoriasTipo(de, 'receita', 'cx-', ate);
 }
 // o Outro: o ano com os 12 meses (os nomes do campo de data, o .cal-meses); o toque num mês fica com ele
-let CAT_ANO = 0;
-function abrirMesCat() {
+export let CAT_ANO = 0;
+export function setCAT_ANO(v) { return (CAT_ANO = v); }
+export function abrirMesCat() {
   CAT_ANO = +(ymOk(S.ui.catMes) && S.ui.catPer === 'outro' ? S.ui.catMes : compHoje()).slice(0, 4);
   abrirFolha(() => {
     const y = CAT_ANO, on = S.ui.catPer === 'outro' && ymOk(S.ui.catMes) ? S.ui.catMes : '', hj = compHoje();
@@ -48,8 +62,8 @@ function porCategoria(lista, tipo) {
 /* O Limite por mês de uma categoria de gasto (0: sem). No mês, a linha dela diz «de R$ 800» e a barra é a do limite, vermelha ao passar; a partir de
    90%, uma linha nos Avisos do Agora. As contas são as do calc.limites_do_mes */
 const LIMITE_PERTO = .9;
-const limiteCat = c => (c && c.tipo !== 'receita' && +c.limite > 0 ? round2(c.limite) : 0);
-function limitesDoMes() {
+export const limiteCat = c => (c && c.tipo !== 'receita' && +c.limite > 0 ? round2(c.limite) : 0);
+export function limitesDoMes() {
   const cs = S.d.categorias.filter(limiteCat);
   if (!cs.length) return [];
   const g = porCategoria(lancamentosCompetencia(compHoje()), 'despesa');
@@ -98,7 +112,7 @@ function cxCategoriasTipo(ym, tipo, pre = 'cx-', ate = ym) {
     ${gasto ? '<p class="nota">Pela data da compra.</p>' : ''}`, '', false, pre);
 }
 
-function cardCategorias() {
+export function cardCategorias() {
   const grupo = tipo => S.d.categorias.filter(c => c.tipo === tipo).map(c =>
     `<button class="chip" data-a="categoria" data-id="${esc(c.id)}" style="--c:${corOk(c.cor) || '#B5B9C2'}"><span class="bol"></span>${esc(c.nome)}</button>`).join('');
   // A tela Categorias, os gastos e os recebimentos em cartões separados (como os Fixos); a Nova categoria só sem nenhuma
@@ -110,8 +124,8 @@ function cardCategorias() {
   return card('categorias', 'despesa', 'trendDown', 'Gastos', 'Toque numa categoria para mudar o nome ou a cor.') + card('categorias-rec', 'receita', 'trend', 'Recebimentos', '');
 }
 // só os que ainda vão acontecer (um fixo parado some da lista; o que ele já lançou continua no caixa)
-const fixosAtivos = () => S.d.recorrencias.filter(r => aindaVale(r, ymHoje()));
-function cardFixos() {
+export const fixosAtivos = () => S.d.recorrencias.filter(r => aindaVale(r, ymHoje()));
+export function cardFixos() {
   const ativos = fixosAtivos();
   // os que acabaram (o último mês já passou): no fim, recolhidos
   const encerrados = S.d.recorrencias.filter(r => !ativos.includes(r) && r.fim).sort((a, b) => String(b.fim).localeCompare(String(a.fim)));

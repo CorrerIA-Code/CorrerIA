@@ -19,7 +19,7 @@ CABECALHOS = {
 }
 
 # <script> sem src (os de dados, como application/json, não rodam e ficam de fora) e os atributos on...="..."
-_SCRIPT = re.compile(rb"<script\b([^>]*)>(.*?)</script\s*>", re.I | re.S)
+_SCRIPT = re.compile(rb"<script\b([^>]*)>(.*?)</script[^>]*>", re.I | re.S)
 _SRC = re.compile(rb"\bsrc\s*=", re.I)
 _TIPO = re.compile(rb"""\btype\s*=\s*["']?([^"'\s>]+)""", re.I)
 _RODA = (b"text/javascript", b"application/javascript", b"module")

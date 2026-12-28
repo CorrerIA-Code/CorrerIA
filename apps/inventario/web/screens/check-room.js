@@ -1,4 +1,18 @@
 /* Conferir um cômodo. */
+import { API, loadData } from "../api/server.js";
+import { openDialog, requestClose } from "../components/dialog.js";
+import { dlgT, itemRow, secIc } from "../components/item-row.js";
+import { campoBusca } from "../components/search-box.js";
+import { fail, toast } from "../components/toast.js";
+import { refreshAll, renderView } from "../core/render.js";
+import { base, hashOf } from "../core/router.js";
+import { D, S, dataCurta, setRev, zonesOn } from "../core/state.js";
+import { $, $$, LS, esc, ic, int, plural } from "../helpers/format.js";
+import { dobrarGrupos, grupoHtml } from "./goods.js";
+import { emptyMark } from "./home.js";
+import { viewRoom } from "./room.js";
+import { joinE } from "./settings-news.js";
+
 // -- 1.225.0, IN-R44: Conferir um cômodo (#/c/<id>/conferir): em cada item, Está aqui ou Não achei, e o mesmo toque tira. A marca
 // pinta na hora e vai para o servidor (o conferencia.py, em room.conf), para parar aqui e continuar noutro aparelho. Terminada,
 // ficam o dia e, para cada um que não achou, o que fazer com o item.
@@ -13,13 +27,13 @@ function confDe(id) { // o estado do conferencia.py, já com as marcas que falta
   return { fim: c.fim || "", ultima: c.fim || c.antes || "", n: c.n || 0, its, nao, feitos: nao.length + its.filter((it) => m.get(it.id) === "aqui").length, marca: (iid) => m.get(iid) || "" };
 }
 // no alto do cômodo: «Conferindo: 12 de 30» ou «Conferido em 25/12/2026»
-function confQuando(id) {
+export function confQuando(id) {
   const e = confDe(id);
   if (!e.fim && e.feitos) return `<span>Conferindo: <b>${int(e.feitos)}</b> de ${int(e.its.length)}</span>`;
   return e.ultima ? `<span>Conferido em <b>${dataCurta(e.ultima)}</b></span>` : "";
 }
 const confBarra = (e) => `<b>${int(e.feitos)}</b> de ${int(e.its.length)}`;
-function viewConferir(id) {
+export function viewConferir(id) {
   if (!D.roomById.has(id)) return viewRoom(id); // o Cômodo não encontrado
   const e = confDe(id), emp = (D.byRoom.get(id) || []).filter((it) => it.lentTo);
   if (e.fim) return confFim(id, e);
@@ -69,7 +83,7 @@ const confFila = (id) => (CONF[id] ||= { marcas: {}, indo: null, nova: false, ve
 // o que falta mandar fica também no aparelho: recarregar a tela sem conexão não perde a marca, que vai quando o app abre de novo
 const confGuarda = () => LS.set("conferir-fila", Object.fromEntries(Object.entries(CONF)
   .map(([id, f]) => [id, { em: f.em, nova: f.nova, marcas: { ...f.indo, ...f.marcas } }]).filter(([, f]) => Object.keys(f.marcas).length)));
-function confVolta() {
+export function confVolta() {
   const velhas = [];
   for (const [id, f] of Object.entries(LS.get("conferir-fila", {}))) {
     const r = D.roomById.get(id);
@@ -82,7 +96,7 @@ function confVolta() {
   confGuarda();
   toast(`As marcas feitas sem conexão em ${joinE(velhas)} têm mais de um dia e não entraram. Confira de novo.`, { error: true, ms: 9000 });
 }
-function confMarca(id, iid, v) {
+export function confMarca(id, iid, v) {
   const f = confFila(id);
   f.marcas[iid] = confDe(id).marca(iid) === v ? "" : v;
   f.em = Date.now();
@@ -124,7 +138,7 @@ function confChegou(id, res) {
   if (r) r.conf = res.room.conf;
   if (res.rev <= S.rev + 1) setRev(res.rev); // mais que isso, outro aparelho gravou no meio: o checkRev traz o resto
 }
-async function confTerminar(id, b) {
+export async function confTerminar(id, b) {
   const e = confDe(id), falta = e.its.length - e.feitos, resto = falta ? await confResto(falta) : "";
   if (falta && !resto) return; // fechou a janela: continua conferindo
   b.disabled = true;
@@ -148,17 +162,17 @@ function confResto(n) {
     });
   });
 }
-async function confAchei(it) { // depois de terminada, a marca vai direto; com o Desfazer
+export async function confAchei(it) { // depois de terminada, a marca vai direto; com o Desfazer
   const grava = async (v) => { confChegou(it.room, await API.post(`api/rooms/${encodeURIComponent(it.room)}/conferir`, { marcas: { [it.id]: v } })); refreshAll(); };
   try {
     await grava("aqui");
     toast(`${it.name}: está aqui`, { action: "Desfazer", onAction: () => grava("nao").catch(fail) });
   } catch (e) { fail(e); }
 }
-function confNova(id) { // a nova só começa na primeira marca: quem sai sem marcar nada fica com a de antes
+export function confNova(id) { // a nova só começa na primeira marca: quem sai sem marcar nada fica com a de antes
   confFila(id).nova = ((D.roomById.get(id) || {}).conf || {}).fim || false;
   LS.set("conferir-fechados", LS.get("conferir-fechados", []).filter((k) => !k.startsWith(`${id}:`))); // os grupos começam abertos
   renderView(false);
   window.scrollTo(0, 0);
 }
-const confSai = () => { for (const [id, f] of Object.entries(CONF)) if (f.nova && !f.indo && !Object.keys(f.marcas).length && !(base.conferir && base.id === id)) f.nova = false; };
+export const confSai = () => { for (const [id, f] of Object.entries(CONF)) if (f.nova && !f.indo && !Object.keys(f.marcas).length && !(base.conferir && base.id === id)) f.nova = false; };

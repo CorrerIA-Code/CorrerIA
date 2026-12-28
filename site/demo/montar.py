@@ -95,7 +95,7 @@ def em_volta(saida):
              "pessoa": {"id": "u-ana", "nome": "Ana", "admin": True}, "ha": "", "base": "ha", "aparelhos": True, "site": ".", "demo": True, "solta": True}
     alto = f"""<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">{META}<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light dark">
-<title>%s</title><meta name="description" content="Os 8 apps da casa numa demonstração, com uma família inventada."><link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone-180.png">
+<title>%s</title><meta name="description" content="A CorrerIA numa demonstração, com pessoas e dados inventados."><link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone-180.png">
 <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)"><link rel="stylesheet" href="site.css?v={versao}">"""
     gravar_txt(os.path.join(saida, "index.html"), alto % "Demonstração do CorrerIA" + f"""
 <script type="application/json" id="dados">{json.dumps(dados, ensure_ascii=False).replace("<", chr(92) + "u003c")}</script></head>
@@ -103,9 +103,9 @@ def em_volta(saida):
 """)
     gravar_txt(os.path.join(saida, "sobre.html"), alto % "Sobre a demonstração" + """</head>
 <body><main class="caixa"><h1>Demonstração</h1>
-<p>Os 8 apps com uma família inventada. Pode tocar em tudo: nada é guardado e nada sai desta página. O que você muda some ao recarregar.</p>
+<p>Todos os módulos, com pessoas e dados inventados. Pode tocar em tudo: nada é guardado e nada sai desta página. O que você muda some ao recarregar.</p>
 <p>A Conversa do CorrerIA responde só a alguns exemplos. A câmera, os avisos no celular e as contas de fora não funcionam aqui.</p>
-<a class="btn pri" href="./">Abrir os apps</a></main></body></html>
+<a class="btn pri" href="./">Abrir a demonstração</a></main></body></html>
 """)
 
 

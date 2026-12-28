@@ -1,16 +1,44 @@
 /* A reposição. */
+import { toast } from "../api/server.js";
+import { PRAZOS, REP_UN, ligaPrazo, pintaPrazo } from "../components/custom-field.js";
+import { aplicaDobras } from "../components/folds.js";
+import { IC_PICK } from "../components/icons.js";
+import { pintaConta, pintaLado } from "../components/nav.js";
+import { entraSel, mudaLista, pintaSel, tiraDaLista } from "../components/selection.js";
+import { bIc } from "../components/title-icons.js";
+import { JN, abreFotoLb, abreJanela, corpoJanela, depoisDaJanela, fechaJanela } from "../components/window.js";
+import { $, arr, brl, esc } from "../core/boot.js";
+import { acompanha, salvar } from "../core/save.js";
+import { D, G, MODO, NENHUMA, SETORES, estado, gravarLocal, lerLocal, ui } from "../core/state.js";
+import { dataBR, diasAte, hojeSP, norm, utc } from "../helpers/format.js";
+import { setorDe } from "../helpers/price-math.js";
+import { irNoHA } from "../shared/go-to-panel.js";
+import { dobraTxt, temTudo } from "./ai-memory.js";
+import { chipGratis, gratisDe, linhaGratis } from "./benefits.js";
+import { itemDaLista } from "./chat.js";
+import { CMP } from "./compare.js";
+import { entraNaLista, pintaHist, vaiProHistorico } from "./history.js";
+import { CHECK, INV_ANTES, SELL, altoFechado, icAg, pintaLista, setSELL_DESFAZ, toastDesfazer } from "./list.js";
+import { IC_L, comprado, emLista, listaAtual, listaObj, listasOn, nomeLista, podePor, porBloqueado } from "./lists.js";
+import { pintaOfertasTela } from "./offers.js";
+import { abreRep, repApaga } from "./restock-form.js";
+import { ROT, listaDaCompra, pintaRoteiro } from "./route.js";
+import { pedeAlergia, pedeCasa, pedeFotos, pedeGenericos, pedeLimite, pintaAlergiaOp, pintaCasaOp, pintaFotosOp, pintaGenericoOp, pintaLimiteOp } from "./settings-extras.js";
+
 // ===== Reposição ===== O que se compra de tempos em tempos (Mais › Reposição): cada item com o seu "A cada" (dias, semanas ou meses). O tempo conta
 // de `desde`; na hora, o item aparece no cartão Hora de repor, no alto da Minha lista, com Pôr na lista e Já tenho (os dois recomeçam a contagem de
 // hoje). Com a chave ligada em Opções, o item pode ser escolhido entre os remédios do CronologIA e os consumíveis do InventarIA
 // (api/reposicao/fontes): fica guardado só o nome e de qual app veio.
 var REP_APP = {cronologia:'CronologIA', inventario:'InventarIA'}, REP_GRUPO = {cronologia:'Remédios do CronologIA', inventario:'Consumíveis do InventarIA'};
 var REP_EX = {cronologia:[{nome:'Vitamina D', detalhe:'1 cápsula'}, {nome:'Antialérgico', detalhe:'1 comprimido'}], inventario:[{nome:'Pilhas AA', detalhe:'Pilhas e eletrônicos', dias:180, dura_ate:'2020-01-01'}, {nome:'Pasta térmica', detalhe:'Manutenção e reparos'}]};
-var REP_F = null, REP_F_PEDINDO = false, REP_F_T = 0, REP_EDIT = null, REP_ORIGEM = '';
+export var REP_F = null, REP_F_PEDINDO = false, REP_F_T = 0, REP_EDIT = null, REP_ORIGEM = '';
+export function setREP_ORIGEM(v) { return (REP_ORIGEM = v); }
+export function setREP_EDIT(v) { return (REP_EDIT = v); }
 function repCadaTxt(r){ return 'A cada ' + r.cada + ' ' + REP_UN[r.unidade][r.cada > 1 ? 1 : 0]; }
 // O consumível do InventarIA que é o item deste nome: o de nome igual; o que já teve esse nome ou foi juntado com quem tinha (tambem); ou o
 // parecido. A mesma escolha do consumivel_de do servidor
 var CONS_DE = {de:null, m:{}};
-function consDe(nome){
+export function consDe(nome){
   var cs = repFontes().inventario.itens, k = norm(nome), n;
   if (CONS_DE.de !== cs) CONS_DE = {de:cs, m:{}};
   if (k in CONS_DE.m) return CONS_DE.m[k];
@@ -27,7 +55,7 @@ function repDesde(r){
   var conta = new Date(utc(c.dura_ate) - c.dias * 86400000).toISOString().slice(0, 10);
   return conta > r.desde && conta <= hojeSP() ? conta : r.desde;
 }
-function repProxima(r, de){  // de: contando deste dia, no lugar do desde do item
+export function repProxima(r, de){  // de: contando deste dia, no lugar do desde do item
   var a = (de || repDesde(r)).split('-').map(Number), d;
   if (r.unidade === 'mes'){  // o mesmo dia do mês (ou o último dele: 31 de janeiro + 1 mês = 28 de fevereiro)
     d = new Date(Date.UTC(a[0], a[1] - 1 + r.cada, 1));
@@ -42,18 +70,20 @@ function repNoAgora(r){
   var prox = repProxima(r);
   return diasAte(prox) <= Math.min(7, diasAte(prox) - diasAte(repDesde(r)) - 1);
 }
-function repNoAgoraLista(){
+export function repNoAgoraLista(){
   return estado.reposicao.filter(repNoAgora).toSorted(function(a, b){ return repProxima(a).localeCompare(repProxima(b)) || a.nome.localeCompare(b.nome, 'pt-BR'); });
 }
 function repAgoraTxt(r){
   var prox = repProxima(r), n = diasAte(prox);
   return n < 0 ? 'Venceu em ' + dataBR(prox) : n === 0 ? 'Hora de repor' : n === 1 ? 'Repor amanhã' : 'Repor em ' + dataBR(prox);
 }
-function repQuando(r){
+/* A mesma frase, sem o negrito: para os avisos. */
+export function repQuandoTxt(r){ return repQuando(r).split(/<[^>]+>/).join(''); }
+export function repQuando(r){
   var n = diasAte(repProxima(r));
   return n <= 0 ? '<b>Hora de repor</b>' : n === 1 ? 'amanhã' : n <= 60 ? 'em ' + n + ' dias' : 'em ' + dataBR(repProxima(r));
 }
-function repFontes(){  // os itens de cada app com a chave ligada (no exemplo, uma casa inventada)
+export function repFontes(){  // os itens de cada app com a chave ligada (no exemplo, uma casa inventada)
   var f = MODO === 'addon' ? REP_F || {} : {cronologia:{tem:true, itens:REP_EX.cronologia, aviso:''}, inventario:{tem:true, itens:REP_EX.inventario, aviso:''}};
   var out = {};
   ['cronologia', 'inventario'].forEach(function(app){
@@ -62,7 +92,7 @@ function repFontes(){  // os itens de cada app com a chave ligada (no exemplo, u
   });
   return out;
 }
-function carregaRepFontes(){
+export function carregaRepFontes(){
   if (MODO !== 'addon'){ pintaReposicao(); pintaRepOpcoes(); return; }
   REP_F_PEDINDO = true;
   fetch('api/reposicao/fontes', {cache:'no-store', priority:'low'}).then(function(r){ return r.json(); })
@@ -72,7 +102,7 @@ function carregaRepFontes(){
 }
 // ao voltar para o app e a cada 10 minutos: o dia de hoje e, 1.153.6, o que mudou nos outros apps. O consumível comprado no InventarIA ficava no
 // Acabando até a página abrir de novo
-function repVoltou(){
+export function repVoltou(){
   if (document.hidden) return;
   if (estado && estado.repor.limite) pedeLimite();
   if (estado){ pedeCasa(); pedeAlergia(); pedeGenericos(); pedeFotos(); }
@@ -85,7 +115,7 @@ function repVoltou(){
     REP_F = j; pintaReposicao(); pintaRepOpcoes();
   }).catch(function(){ REP_F_PEDINDO = false; });
 }
-function pintaRepOpcoes(){
+export function pintaRepOpcoes(){
   if (!$('opRepCron')) return;
   $('opReceitas').checked = estado.repor.memoria;
   pintaLimiteOp(); pintaCasaOp(); pintaAlergiaOp(); pintaGenericoOp(); pintaFotosOp();
@@ -103,7 +133,7 @@ function duraDias(it, r){
   var c = consDe(it.produto), k = norm(it.produto), rep = estado.reposicao.filter(function(x){ return norm(x.nome) === k; })[0];
   return c && /^\d{4}-\d{2}-\d{2}$/.test(String(c.dura_ate || '')) ? diasAte(c.dura_ate) : rep ? diasAte(repProxima(rep)) : r && r.dias != null ? r.dias : null;
 }
-function abreDepois(){
+export function abreDepois(){
   var l = ROT && ROT.limite; if (!l) return;
   var lista = listaDaCompra(), fora = [], cent = function(v){ return Math.round(v * 100) / 100; };
   var peso = function(x){ return x.d == null ? 0 : x.d > 0 ? 1 : -1; };
@@ -141,7 +171,7 @@ function abreDepois(){
     if (p && p.then) p.then(carregaRepFontes); else carregaRepFontes();  // o servidor só lê o outro app com a chave já gravada
   });
 });
-function pintaReposicao(){
+export function pintaReposicao(){
   if (!estado || !$('repLista')) return;
   var todos = estado.reposicao.toSorted(function(a, b){ return utc(repProxima(a)) - utc(repProxima(b)) || a.nome.localeCompare(b.nome, 'pt-BR'); });
   pintaRepLista(todos);
@@ -184,7 +214,7 @@ function naListaSel(nome){
   return !listasOn() || (emLista(it, a) && !comprado(it, a));
 }
 // está em alguma lista para comprar (o nomes_para_comprar do servidor): o comprado nesta rodada em todas as dele, não
-function vaiComprar(nome){
+export function vaiComprar(nome){
   var it = estado.lista[itemDaLista(nome)], ls = it && listasOn() ? arr(it.listas) : [];
   return !!it && (!ls.length || ls.some(function(l){ return !comprado(it, l); }));
 }
@@ -225,7 +255,7 @@ function porTodos(nomes, aoPor){
 }
 // os consumíveis do InventarIA que acabaram ou acabam em até 7 dias (o dura_ate), o mais perto primeiro; os que já estão no
 // Hora de repor ficam só lá (o consumiveis_acabando do servidor faz a mesma conta, para o agora e o por_acabando do CorrerIA)
-function invAcabando(vez){
+export function invAcabando(vez){
   if (!estado.repor.inventario) return [];
   var ate = new Date(utc(hojeSP()) + 7 * 86400000).toISOString().slice(0, 10), ja = {};
   arr(vez).forEach(function(r){  // Também com outro nome lá
@@ -263,10 +293,11 @@ function repAgoraLinha(ab, ft, nome, txt){
     + '<span class="rep-txt"><b>' + esc(nome) + '</b><small>' + txt + '</small></span>';
   return ab ? '<a class="rep-ln" href="' + esc(ab) + '" target="_top" title="Abrir no InventarIA">' + dentro + '</a>' : '<div class="rep-ln">' + dentro + '</div>';
 }
-function repDe(id){ return estado.reposicao.filter(function(r){ return r.id === id; })[0]; }
+export function repDe(id){ return estado.reposicao.filter(function(r){ return r.id === id; })[0]; }
 // Mais › Reposição com o Procurar e o Abrir tudo no alto, o Agrupar por (Categoria, Quando repor, De onde veio, Nenhum por último; ui.repAgrupar) e
 // cada grupo num cartão que fecha; o toque na linha abre o Editar, e o Apagar fica dentro dele (o X da linha saiu)
-var REP_Q = '';
+export var REP_Q = '';
+export function setREP_Q(v) { return (REP_Q = v); }
 var REP_AGRUPAR = [['categoria', 'Categoria', 'tag'], ['quando', 'Quando repor', 'clock'], ['origem', 'De onde veio', 'layers'], ['nenhum', 'Nenhum', 'list']];
 function repAgrupar(){ var v = ui.repAgrupar; return REP_AGRUPAR.some(function(o){ return o[0] === v; }) ? v : 'categoria'; }
 function repGrupo(r, como){
@@ -330,14 +361,14 @@ function repGravaDias(id, t){
   if (!x || (x.cada === t.cada && x.unidade === t.unidade)) return;
   var v = JSON.parse(JSON.stringify({lista:estado.lista, historico:estado.historico, listas:estado.listas, reposicao:estado.reposicao}));
   v.reposicao.forEach(function(y){ if (y.id === id){ y.cada = t.cada; y.unidade = t.unidade; } });
-  SELL_DESFAZ = JSON.stringify(v);
+  setSELL_DESFAZ(JSON.stringify(v));
   salvar(false);
-  toastDesfazer(x.nome + ': ' + repCadaTxt(x).toLowerCase() + ', ' + repQuando(x).replace(/<[^>]+>/g, '').replace(/^Hora/, 'hora'));
+  toastDesfazer(x.nome + ': ' + repCadaTxt(x).toLowerCase() + ', ' + repQuandoTxt(x).replace(/^Hora/, 'hora'));
 }
 // O consumível do InventarIA com foto (o `foto` da lista é o id dele lá); o servidor pede a miniatura ao InventarIA, guarda e manda (o navegador só
 // fala com o EconomIA). Os remédios do CronologIA e os itens da pessoa não têm foto; a que não carrega sai da linha e não é pedida de novo
-var REP_FOTO_FALHOU = {};
-function repFotos(){
+export var REP_FOTO_FALHOU = {};
+export function repFotos(){
   var m = {};
   arr(estado.reposicao).forEach(function(r){ if (r && r.origem === 'inventario' && r.foto && r.nome && !REP_FOTO_FALHOU[r.foto]) m[norm(r.nome)] = String(r.foto); });
   repFontes().inventario.itens.forEach(function(i){ if (i && i.foto && i.nome && !REP_FOTO_FALHOU[i.foto]) m[norm(i.nome)] = String(i.foto); });
@@ -400,7 +431,8 @@ function pintaRepLista(todos){
 // Reposição e a Duração estimada do consumível.
 var REP_DUR = [[1, 'semana'], [15, 'dia'], [1, 'mes'], [2, 'mes'], [3, 'mes'], [6, 'mes'], [12, 'mes'], [24, 'mes']].map(function(d){ return {id:d[0] + d[1], n:d[0], un:d[1]}; });
 var REP_VAZIAS = ['de', 'da', 'do', 'das', 'dos', 'para', 'com', 'e', 'a', 'o', 'em'];
-var REP_COMP = null;
+export var REP_COMP = null;
+export function setREP_COMP(v) { return (REP_COMP = v); }
 function repChave(n){
   return norm(n).split(' ').filter(function(w){ return w && !/^[0-9]/.test(w) && REP_VAZIAS.indexOf(w) < 0 && !/^(g|kg|ml|l|un|und)$/.test(w); })
     .map(function(w){ return w.length > 3 && /s$/.test(w) ? w.slice(0, -1) : w; });
@@ -419,10 +451,10 @@ function repParecido(nome, nomes){
   });
   return melhor ? melhor[1] : null;
 }
-function repDias(r){ return r.cada * (r.unidade === 'mes' ? 30 : r.unidade === 'semana' ? 7 : 1); }
+export function repDias(r){ return r.cada * (r.unidade === 'mes' ? 30 : r.unidade === 'semana' ? 7 : 1); }
 // e o contrário, com a conta do servidor (_dias_em_cada): a duração de um consumível do InventarIA, em dias, no número e na
 // unidade daqui; mais de um ano, numa conta quebrada (730), os meses mais próximos
-function repDeDias(d){
+export function repDeDias(d){
   var u = d !== 365 && [[30, 'mes'], [7, 'semana'], [1, 'dia']].filter(function(x){ return d % x[0] === 0 && d / x[0] <= 365; })[0];
   return u ? [d / u[0], u[1]] : [Math.round(d / 30), 'mes'];
 }
@@ -468,11 +500,11 @@ function repAvisaInventario(nome, dias, em){
   avisaInv('comprado', dias ? {nome:nome, dias:dias, em:em} : {nome:nome, em:em});
 }
 // O Desfazer da compra: lá, o consumível volta a contar de onde estava. Na fila, vai depois do aviso da compra
-function repDesfazInventario(x){ avisaInv('desfeito', x); }
+export function repDesfazInventario(x){ avisaInv('desfeito', x); }
 // O item da Reposição do que foi comprado: o de nome igual ou o parecido, nunca o de outro consumível do InventarIA (a compra do Shampoo Kids
 // recomeçava a do Shampoo). A mesma escolha do _repor_do_nome do servidor. O que só se parece com o consumível não leva os parecidos dele (o
 // Sabonete Dove recomeçava o Sabonete líquido)
-function repDoNome(produto, con){
+export function repDoNome(produto, con){
   var seus = con ? [produto, con.nome].concat(arr(con.tambem)) : [produto], iguais = seus.map(norm), nomes = estado.reposicao.map(function(r){ return r.nome; });
   var n = nomes.filter(function(x){ return norm(x) === iguais[0]; })[0] || nomes.filter(function(x){ return iguais.indexOf(norm(x)) >= 0; })[0];
   if (!n){
@@ -482,7 +514,7 @@ function repDoNome(produto, con){
   }
   return n ? estado.reposicao.filter(function(r){ return r.nome === n; })[0] : null;
 }
-function repComprou(produto){
+export function repComprou(produto){
   var con = consDe(produto), rep = repDoNome(produto, con);
   if (!rep && !con){ REP_COMP = null; pintaRepComprou(); return; }
   if (rep) rep.desde = hojeSP();
@@ -495,7 +527,7 @@ function repComprou(produto){
   PRAZOS.repComprouOp.aberto = false;
   pintaRepComprou();
 }
-function pintaRepComprou(){
+export function pintaRepComprou(){
   var c = REP_COMP;
   $('repComprou').hidden = !c;
   if (!c) return;
@@ -519,7 +551,7 @@ function repEscolheDur(n, un){
   } else { rep.cada = n; rep.unidade = un; rep.desde = c.em; }
   if (c.con) repAvisaInventario(c.con, dias, c.em);
   REP_COMP = null;
-  salvar('"' + rep.nome + '" volta ' + repQuando(rep).replace(/<[^>]+>/g, ''));
+  salvar('"' + rep.nome + '" volta ' + repQuandoTxt(rep));
   pintaRepComprou(); pintaReposicao();
 }
 ligaPrazo('repComprouOp', {prontos:REP_DUR, un:['dia', 'semana', 'mes'], rot:'Dura quanto tempo', ok:'repComprouOk',
@@ -558,7 +590,7 @@ $('repAgoraLista').addEventListener('click', function(e){
   // O Pôr na lista recomeça a contagem (o item sai do cartão); o Tirar da lista, não
   if (por){ porOuTira(r.nome, function(){ r.desde = hojeSP(); }); return; }
   r.desde = hojeSP();
-  salvar('"' + r.nome + '" volta ' + repQuando(r).replace(/<[^>]+>/g, ''));
+  salvar('"' + r.nome + '" volta ' + repQuandoTxt(r));
   pintaLista(); pintaOfertasTela(); pintaHist(); pintaLado(); pintaReposicao();
 });
 $('repAgoraTodos').addEventListener('click', function(){
@@ -583,7 +615,7 @@ $('invAgoraTodos').addEventListener('click', function(){
 // ===== Lojas =====
 // loja que a busca achou perto, mas sem nenhum preço (nem oferta, nem item da lista)
 // as lojas do raio que a última busca deixou sem preço nenhum
-function semPrecosBusca(c){
+export function semPrecosBusca(c){
   var com = {};
   arr(c.ofertas).forEach(function(o){ com[o.rede] = 1; });
   arr(D.lista).forEach(function(i){ Object.keys(i.precos || {}).forEach(function(r){ com[r] = 1; }); arr(i.tamanhos).forEach(function(t){ com[t.rede] = 1; }); });

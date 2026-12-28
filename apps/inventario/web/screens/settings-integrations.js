@@ -1,7 +1,17 @@
 /* Configurações › Integrações. */
+import { API, naoCarregou } from "../api/server.js";
+import { correriaUsoTxt } from "../components/ai-usage.js";
+import { oti, secIc } from "../components/item-row.js";
+import { fail, toast } from "../components/toast.js";
+import { S, aiOn, anxOn, apOn, consOn, correriaOn, deprecOn, garOn, itensOn, luzOn, memoriaOn, newsOn, sensorsOn } from "../core/state.js";
+import { $, esc, ic, plural } from "../helpers/format.js";
+import { daCasa } from "../shared/house.js";
+import { luzEstado } from "./home.js";
+import { cadaHtml, horaHtml, newsPeople, quemRecebe, setNewsPeople } from "./settings-news.js";
+
 // chave liga/desliga (um checkbox com papel de switch), rotulada pelo título da linha
-const switchHtml = (key, on, labelledby) => `<label class="switch"><input type="checkbox" role="switch" switch data-input="${key}" aria-labelledby="${labelledby}"${on ? " checked" : ""}><span class="track" aria-hidden="true"></span></label>`;
-function moreIntegrations() {
+export const switchHtml = (key, on, labelledby) => `<label class="switch"><input type="checkbox" role="switch" switch data-input="${key}" aria-labelledby="${labelledby}"${on ? " checked" : ""}><span class="track" aria-hidden="true"></span></label>`;
+export function moreIntegrations() {
   const on = aiOn();
   // na ordem da família: os outros apps (o GerencIA) › CorrerIA › IA › Falar › Uso da IA › Sensores. Sem o GerencIA compartilhar a depreciação, o
   // cartão fica, com o porquê no lugar da chave (antes, ele sumia calado)
@@ -128,11 +138,11 @@ function buscaPanel() {
   }
   return `${h}</ul>`;
 }
-function paintBusca() {
+export function paintBusca() {
   const slot = $('#view [data-slot="busca-panel"]');
   if (slot) slot.innerHTML = buscaPanel();
 }
-async function saveBusca(fazer, msg) {
+export async function saveBusca(fazer, msg) {
   try {
     await fazer();
     S.busca = await API.get("api/busca");
@@ -142,16 +152,16 @@ async function saveBusca(fazer, msg) {
   } catch (e) { fail(e); paintBusca(); return false; }
 }
 // O Quem recebe da conferência de recall (as pessoas são as mesmas das Novidades: api/news/people)
-async function loadPeople() {
+export async function loadPeople() {
   if (newsPeople) return;
-  try { newsPeople = (await API.get("api/news/people")).people || []; }
+  try { setNewsPeople((await API.get("api/news/people")).people || []); }
   catch (e) { naoCarregou(e, "news-quem", "recall-quem", "gar-quem"); return; } // Sem resposta não é «Nenhuma pessoa da casa»
   for (const [slot, tipo] of [["news-quem", "news"], ["recall-quem", "recall"], ["gar-quem", "garantia"]]) {
     const el = $(`#view [data-slot="${slot}"]`);
     if (el) el.innerHTML = quemRecebe(tipo);
   }
 }
-function toggleRecallPessoa(id) {
+export function toggleRecallPessoa(id) {
   const para = new Set((S.busca && S.busca.recall_para) || []);
   if (para.has(id)) para.delete(id); else para.add(id);
   const p = (newsPeople || []).find((x) => x.id === id);

@@ -1,4 +1,12 @@
 /* Os blocos de uma lista: ordenar, agrupar e selecionar. */
+import { S, sitN } from "../core/state.js";
+import { estiloCor } from "../core/theme.js";
+import { fechadas, plural } from "../helpers/format.js";
+import { cab } from "./header.js";
+import { dobraFechada, esc, guardada, ic } from "./icons.js";
+import { comLado } from "./nav.js";
+import { ORDENS, cartazTit, grupos, linhaTit, ordOps, ordemAgora } from "./title-row.js";
+
 function ordenarBloco(ts) {
   if (S.sel) return '';
   const { k, inv } = ordemAgora(ts), f = dobraFechada('odisseia-ordenar-fechado'), ops = ordOps(ts), como = ORDENS[k][inv ? 3 : 2];
@@ -8,10 +16,10 @@ function ordenarBloco(ts) {
 }
 // O Abrir tudo e o Fechar tudo dos grupos do Agrupar por; com o Procurar, ao lado dele (o Buscar); sem, na linha da contagem, antes do Selecionar (o
 // Concluídos); já com um grupo
-const DOBRAR_GRUPOS = '<button type="button" class="dobrar-tudo" data-cabecas=".card.gcard > .rot" data-escopo="#app" data-min="1" hidden></button>';
+export const DOBRAR_GRUPOS = '<button type="button" class="dobrar-tudo" data-cabecas=".card.gcard > .rot" data-escopo="#app" data-min="1" hidden></button>';
 // Sem o cartão de fora; cada grupo do Agrupar por é um cartão da tela (o ícone, quantos e a seta, que fecha; o aparelho lembra) e, com o Nenhum, um
 // cartão só com o nome da lista. Em cima, a linha da contagem («7 filmes») com o Selecionar à direita
-function listaSel(ts, opts = {}) {
+export function listaSel(ts, opts = {}) {
   const modo = guardada('odisseia-modo') === 'lista' ? 'lista' : 'capas', sel = S.sel;
   if (sel) { const vis = new Set(ts.map(t => t.id)); for (const id of [...sel]) if (!vis.has(id)) sel.delete(id); }
   const lado = sel && sel.size ? (S.e.titulos.find(t => sel.has(t.id)) || {}).tipo : '';
@@ -55,7 +63,7 @@ function agruparBloco() {
       <div class="modo agrupar-seg" role="group" aria-labelledby="agrupar-l"${agF ? ' hidden' : ''}>${AG.map(([k, n, i]) => `<button class="${ag === k ? 'on' : ''}" data-a="agrupar" data-v="${k}" aria-pressed="${ag === k}">${ic(i, 'ic-s')}<span>${n}</span></button>`).join('')}</div></div>`;
 }
 // Cada um na sua linha, em qualquer largura; na 0.74.0 os dois dividiam a linha no computador
-const altoLinhas = ts => agruparBloco() + ordenarBloco(ts) + verComoBloco();
+export const altoLinhas = ts => agruparBloco() + ordenarBloco(ts) + verComoBloco();
 /* A barra das abas rola com o dedo; quando não cabem todas, a borda daquele lado apaga com uma seta (o marcarAbas diz onde há mais), e a aba
    escolhida fica sempre inteira à vista */
-const barraAbas = (botoes, cls = '', nome = '') => `<div class="abas-wrap${cls ? ' ' + cls : ''}"><div class="abas" role="tablist"${nome ? ` aria-label="${nome}"` : ''}>${botoes}</div><span class="abas-fim esq" aria-hidden="true">${ic('back', 'ic-s')}</span><span class="abas-fim dir" aria-hidden="true">${ic('chev', 'ic-s')}</span></div>`;
+export const barraAbas = (botoes, cls = '', nome = '') => `<div class="abas-wrap${cls ? ' ' + cls : ''}"><div class="abas" role="tablist"${nome ? ` aria-label="${nome}"` : ''}>${botoes}</div><span class="abas-fim esq" aria-hidden="true">${ic('back', 'ic-s')}</span><span class="abas-fim dir" aria-hidden="true">${ic('chev', 'ic-s')}</span></div>`;

@@ -1,12 +1,30 @@
 /* As Vendas: pôr à venda e os aparelhos. */
-function vendaHtml(it) {
+import { API, naoVeio } from "../api/server.js";
+import { diaMais } from "../components/calendar.js";
+import { guardaCampos, guardaPor, openDialog, requestClose } from "../components/dialog.js";
+import { vendaOn } from "../components/fields.js";
+import { dlgT, itemRow, oti } from "../components/item-row.js";
+import { comDesfazer, desmarcaTodos, poeItens } from "../components/save-items.js";
+import { buscaNada, campoBusca, dobra, procurar, temTudo } from "../components/search-box.js";
+import { selBarra } from "../components/selection.js";
+import { fail, toast } from "../components/toast.js";
+import { finalizeThen } from "../components/viewer.js";
+import { CAT, CATS } from "../core/constants.js";
+import { refreshAll } from "../core/render.js";
+import { D, S, aiOn, anxOn, dataCurta, derive, isArea, isBens, isCons, removeItem, serpMercOn, setRev, upsertItem, vl } from "../core/state.js";
+import { $, $$, LS, corCat, corRoom, esc, ic, icTxt, int, money, moneyInput, numTxt, plural, pontoRoom, roomPk } from "../helpers/format.js";
+import { aVenda, agruparHtml, dobrarGrupos, grupoHtml } from "./goods.js";
+import { emptyMark } from "./home.js";
+import { SEL, SEL_TELA } from "./search.js";
+
+export function vendaHtml(it) {
   const s = it.sale, bt = (act, icone, txt, cls = "") => `<button type="button" class="btn${cls}" data-act="${act}" data-id="${esc(it.id)}">${ic(icone)}${txt}</button>`;
   return `<h3 class="inews-h">${ic("tag")}Venda</h3>
       ${s ? `<p class="venda-l" data-slot="venda-l"><b>À venda</b>${s.price ? ` · pedindo ${esc(money(s.price))}` : ""}${s.note ? ` · ${esc(s.note)}` : ""}</p>` : ""}
       <div class="venda-b">${s ? bt("venda-vendido", "check", "Vendido", " primary") + bt("venda-por", "tag", "Alterar venda") + bt("venda-tirar", "close", "Tirar da venda")
       : bt("venda-por", "tag", "Pôr à venda") + bt("venda-vendido", "check", "Vendido")}</div>`;
 }
-function viewVendas() {
+export function viewVendas() {
   const its = aVenda().sort((a, b) => String((b.sale || {}).at || "").localeCompare(String((a.sale || {}).at || "")));
   const vendidos = (S.sold || []).toSorted((a, b) => String(b.soldAt || "").localeCompare(String(a.soldAt || "")) || String(b.soldTs || "").localeCompare(String(a.soldTs || "")));
   if (!its.length && !vendidos.length) {
@@ -47,7 +65,7 @@ function viewVendas() {
 }
 // Pôr à venda por Mais › Vendas (o + da barra e o botão da lista vazia): os itens da casa e os bens que não estão à venda, com a busca no alto; o
 // toque abre o preço pedido e a observação, como na ficha
-function openVendaEscolher() {
+export function openVendaEscolher() {
   const its = D.items.concat(D.bensItems || []).filter((it, i, a) => !it.sale && !isCons(it.room) && a.findIndex((x) => x.id === it.id) === i)
     .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
   if (!its.length) { toast("Nenhum item para pôr à venda."); return; }
@@ -79,7 +97,7 @@ function escolherItem(icone, titulo, its, aoEscolher) {
 }
 /* IN-N01: os aparelhos que o Home Assistant conhece, por cômodo, nenhum marcado. Marcar e Adicionar cria um item de cada; o Associar liga o aparelho
    a um item que já existe; no fim, os que já estão no inventário, com o Desassociar */
-async function openAparelhos() {
+export async function openAparelhos() {
   const titulo = "Aparelhos do Home Assistant", SELA = new Set(), SALA = new Map(); // SALA: o cômodo escolhido para o de um cômodo que o inventário não tem
   let A = null, erro = null, indo = false;
   const entry = openDialog({
@@ -204,16 +222,16 @@ async function openAparelhos() {
 }
 // O Percentual sobre o valor (o de cada item, o de hoje com o Valor de hoje ligado) calcula o preço pedido; com vários itens (Buscar › Selecionar ›
 // Pôr à venda), cada um pelo seu valor
-const PCTS = [-30, -20, -10, 10, 20, 30];
-const pctDe = (t) => {
+export const PCTS = [-30, -20, -10, 10, 20, 30];
+export const pctDe = (t) => {
   const m = /^\s*([+\-−–]?)\s*(\d{1,3}(?:[.,]\d{1,2})?)\s*%?\s*$/.exec(String(t || ""));
   if (!m) return null;
   const p = parseFloat(m[2].replace(",", ".")) * (m[1] && m[1] !== "+" ? -1 : 1);
   return p > -100 && p <= 500 ? p : null;
 };
-const comPct = (v, p) => Math.round(v * (1 + p / 100) * 100) / 100;
-const pctRotulo = (p) => `${p > 0 ? "+" : "−"}${numTxt(Math.abs(p))}%`;
-function openVendaPor(arg) {
+export const comPct = (v, p) => Math.round(v * (1 + p / 100) * 100) / 100;
+export const pctRotulo = (p) => `${p > 0 ? "+" : "−"}${numTxt(Math.abs(p))}%`;
+export function openVendaPor(arg) {
   const its = (Array.isArray(arg) ? arg : [arg]).filter(Boolean);
   if (!its.length) return;
   const um = its.length === 1, it = its[0], s = um ? it.sale || {} : {}, editar = um && !!it.sale;

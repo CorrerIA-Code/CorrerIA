@@ -1,6 +1,27 @@
 /* A Conversa. */
+import { buscaPreco } from "../api/search.js";
+import { erroMsg, lida, semHA, toast } from "../api/server.js";
+import { abreCam, camPode, haAndroid } from "../components/barcode.js";
+import { pintaLado } from "../components/nav.js";
+import { GRAV, vozPronta } from "../components/voice.js";
+import { $, arr, brl, esc } from "../core/boot.js";
+import { abrirMais, histTela, irPara } from "../core/navigation.js";
+import { salvar } from "../core/save.js";
+import { CONFIG_ABAS, G, MAIS_TELAS, MODO, TITULOS, estado, gravarLocal, lerLocal, ui } from "../core/state.js";
+import { corta, dataAno, norm } from "../helpers/format.js";
+import { GravadorSimulado } from "../shared/voice-demo.js";
+import { Gravador, VOZ_TAXA, erroMicrofone } from "../shared/voice-recorder.js";
+import { entraNaLista, pintaHist, vaiProHistorico } from "./history.js";
+import { reduz } from "./list-photo.js";
+import { compraHoje, pintaLista } from "./list.js";
+import { podePor, porBloqueado } from "./lists.js";
+import { pintaOfertasTela } from "./offers.js";
+import { pintaReposicao } from "./restock.js";
+import { iaOn } from "./settings-options.js";
+import { CHAT, CHAT_MAX, CHAT_TURNOS, CHAT_VOZ_MAX_S, KEY_CHAT } from "./speak.js";
+
 // Perguntas prontas: as da tela até a pessoa editar (Editar perguntas, guardadas no aparelho); o ✨ abre a qualquer momento
-var KEY_PERG = 'ofertas-bairro:perguntas', CHAT_MAX_ARQ = 6;  // Até 6, fotos e PDFs juntos
+export var KEY_PERG = 'ofertas-bairro:perguntas', CHAT_MAX_ARQ = 6;  // Até 6, fotos e PDFs juntos
 var SVG_BRILHO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4L2.4 12.5a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0z"/><path d="M20 3v4M22 5h-4"/></svg>';
 var SVG_LAPIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 var SVG_CLIPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6a4 4 0 1 1 5.7 5.7l-8.6 8.6a2 2 0 0 1-2.8-2.8l8-8"/></svg>';
@@ -33,7 +54,7 @@ var SVG_FEITO = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
 var SVG_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 var SVG_MAIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 var SVG_DESFAZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
-var SVG_FEITO_BTN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+export var SVG_FEITO_BTN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function acaoOk(a){ return !!(a && ACAO_CHAT[a.tipo] && (a.tipo === 'abrir' ? TITULOS[a.tela] : typeof a.produto === 'string' && a.produto.trim().length > 1)); }
 (function(){
   var c = lerLocal(KEY_CHAT);
@@ -45,7 +66,7 @@ function guardaChat(){ gravarLocal(KEY_CHAT, {msgs:CHAT.msgs.filter(function(m){
 function textoAcao(a, feito){ return ACAO_CHAT[a.tipo][feito ? 'feito' : 'faz'] + (a.tipo === 'abrir' ? TITULOS[a.tela] : a.produto); }
 function fmtChat(t){ return esc(String(t || '').replace(/^#+\s*/gm, '')).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); }
 // As telas que a resposta diz, cada uma com o Abrir (o abrecaminho.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
-function mapaTelas(){
+export function mapaTelas(){
   return {telas:Object.keys(MAIS_TELAS).map(function(k){ return [k, MAIS_TELAS[k]]; }), config:'config',
     abas:CONFIG_ABAS.map(function(k){ return [k, $('aba-' + k).textContent.trim()]; }),
     abre:function(tela, aba){ return new Promise(function(ok){ var ir = function(){ abrirMais(tela, aba); ok(); }; if (CHAT.aberto) fechaChat(ir); else ir(); }); },
@@ -60,7 +81,7 @@ function telasChat(m){
       + '<button type="button" class="ghost big" data-chat-tela="' + esc(c.map(encodeURIComponent).join('/')) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>Abrir</button></div>';
   }).join('');
 }
-var caminhoDe = function(t){ try { return t.split('/').map(decodeURIComponent).filter(Boolean).slice(0, 8); } catch { return []; } };  // um endereço quebrado
+export var caminhoDe = function(t){ try { return t.split('/').map(decodeURIComponent).filter(Boolean).slice(0, 8); } catch { return []; } };  // um endereço quebrado
 function pintaChat(){
   var h = !CHAT.msgs.length && !CHAT.esperando ? '<p class="chat-vazio">Pergunte sobre a lista, as ofertas ou o que quiser. A IA sugere; você confirma.</p>' : '';
   CHAT.msgs.forEach(function(m, i){
@@ -137,7 +158,7 @@ function pintaArqs(){
 }
 // o botão redondo da direita: com a caixa vazia, o microfone (gravando, o Pronto); com texto ou arquivo, o Enviar: com arquivo e a caixa vazia, o
 // Falar ao lado do Enviar; o que se fala vai para a caixa e segue com os arquivos
-function pintaEnvio(){
+export function pintaEnvio(){
   var vazio = !$('chatTxt').value.trim() && !CHAT.arqs.length, mic = vozPronta() && (vazio || CHAT.voz !== 'off'),
       junto = vozPronta() && CHAT.voz === 'off' && !!CHAT.arqs.length && !$('chatTxt').value.trim();
   $('chatMic').hidden = !(mic || junto); $('chatEnv').hidden = mic && !junto;
@@ -147,7 +168,7 @@ function pintaEnvio(){
 }
 function ajustaTxt(){ var t = $('chatTxt'); t.style.height = '44px'; t.style.height = Math.min(132, Math.max(44, t.scrollHeight + 2)) + 'px'; }
 function marcaBalao(on){ [].forEach.call(document.querySelectorAll('[data-acao="chat"]'), function(b){ b.setAttribute('aria-expanded', String(on)); }); }
-function noComputador(){ return window.matchMedia('(min-width: 1000px)').matches; }
+export function noComputador(){ return window.matchMedia('(min-width: 1000px)').matches; }
 // No celular, a Conversa ocupa uma entrada no histórico (como nos outros apps): o Voltar do celular fecha só ela.
 // Fechada de outro jeito (X, tocar fora, uma ação), a entrada é desfeita; depois (de) roda quando o histórico voltou.
 var CHAT_VOLTA = null;
@@ -163,7 +184,7 @@ function ovChat(){
   if (quer && !tem && histChat() && !histGrav()){ try { history.pushState(Object.assign({}, history.state || {}, {ov:true}), ''); } catch { /* sem histórico */ } }
   else if (!quer && tem && !OV_VOLTA && !histGrav()){ OV_VOLTA = true; try { history.back(); } catch { OV_VOLTA = false; } }
 }
-function abreChat(){
+export function abreChat(){
   if (!iaOn()) return;
   if (!noComputador() && !histChat()){ try { history.pushState({tela:histTela() || undefined, chat:true}, ''); } catch { /* sem histórico */ } }
   CHAT.menu = false; CHAT.rapidas = false; CHAT.ed = null;   // A Conversa abre sempre no chat
@@ -173,7 +194,7 @@ function abreChat(){
   pintaChat(); ajustaTxt();
   if (noComputador()) $('chatTxt').focus();
 }
-function fechaChat(depois){
+export function fechaChat(depois){
   var gravando = histGrav(), ov = histOv();
   CHAT.aberto = false;
   paraVozChat(true);
@@ -218,7 +239,7 @@ document.addEventListener('keydown', function(e){
 });
 $('chatNova').addEventListener('click', function(){ if (CHAT.esperando) return; CHAT.msgs = []; CHAT.rapidas = false; CHAT.menu = false; guardaChat(); pintaChat(); });
 // "Vale a pena?" numa oferta: a conversa abre e a IA avalia o produto com a busca na web (avaliações, reclamações, preço de costume)
-function avaliaOferta(o){
+export function avaliaOferta(o){
   if (!iaOn()) return;
   var t = 'Vale a pena? ' + o.produto + ', ' + brl.format(o.preco_oferta) + (o.preco_normal ? ' (era ' + brl.format(o.preco_normal) + ')' : '')
     + ' no ' + G[o.rede].nome + (typeof o.frete === 'number' ? (o.frete ? ', frete ' + brl.format(o.frete) : ', frete grátis') : '')
@@ -236,7 +257,7 @@ function exemploChat(){
   return {resposta:'No Home Assistant, a sua IA responde aqui, com a sua lista, os preços e as ofertas. Quando ela sugerir uma mudança, só acontece com o seu toque:',
     acoes:(novo ? [{tipo:'por_na_lista', produto:novo}] : []).concat([{tipo:'abrir', tela:'ofertas'}])};
 }
-function enviaChat(texto, web){
+export function enviaChat(texto, web){
   texto = corta(String(texto || '').trim(), 2000);
   var arqs = web ? [] : CHAT.arqs;
   if ((!texto && !arqs.length) || CHAT.esperando) return;
@@ -289,7 +310,7 @@ $('chatMenu').addEventListener('click', function(e){
   if (op === 'camera' && camPode()){ if (OV_VOLTA) OV_DEPOIS = function(){ abreCam('chat'); }; else abreCam('chat'); return; }
   escolheArqChat(op);
 });
-function escolheArqChat(op){
+export function escolheArqChat(op){
   var inp = document.createElement('input');
   inp.type = 'file'; inp.accept = op === 'arquivo' ? 'image/*,application/pdf' : 'image/*'; inp.style.display = 'none';
   if (op === 'camera') inp.setAttribute('capture', 'environment');
@@ -297,7 +318,7 @@ function escolheArqChat(op){
   inp.addEventListener('change', function(){ var l = [].slice.call(inp.files || []); inp.remove(); if (l.length) poeArqs(l); });
   document.body.appendChild(inp); inp.click();
 }
-function poeArqs(l){
+export function poeArqs(l){
   var f = l.shift(); if (!f){ pintaArqs(); pintaEnvio(); pintaSug(); return; }
   var pdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '');
   if (!pdf && f.type && !/^image\//.test(f.type)){ toast('Escolha uma foto ou um PDF.'); return poeArqs(l); }
@@ -337,7 +358,7 @@ $('chatSug').addEventListener('keydown', function(e){
   if (e.target.dataset.edQ != null && e.key === 'Enter' && !e.isComposing){ e.preventDefault(); e.target.blur(); }
 });
 // No celular (o teclado da tela), o Enter da Conversa vai para a próxima linha e quem envia é o botão
-var noCelular = function(){ return window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches; };
+export var noCelular = function(){ return window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches; };
 $('chatTxt').setAttribute('enterkeyhint', noCelular() ? 'enter' : 'send');
 $('chatTxt').addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !noCelular()){ e.preventDefault(); enviaChat(this.value); } });
 $('chatSug').addEventListener('click', function(e){
@@ -358,7 +379,7 @@ $('chatSug').addEventListener('click', function(e){
   }
   pintaSug();
 });
-function itemDaLista(nome){ var k = norm(nome); for (var i = 0; i < estado.lista.length; i++) if (norm(estado.lista[i].produto) === k) return i; return -1; }
+export function itemDaLista(nome){ var k = norm(nome); for (var i = 0; i < estado.lista.length; i++) if (norm(estado.lista[i].produto) === k) return i; return -1; }
 function fazAcaoChat(a){
   if (a.tipo === 'abrir'){
     var ir = function(){ irPara(a.tela); window.scrollTo(0, 0); };
@@ -427,7 +448,7 @@ function comecaVozChat(){
     CHAT.gravT = setInterval(function(){ if (!CHAT.grav) return clearInterval(CHAT.gravT); if (CHAT.grav.segundos() >= CHAT_VOZ_MAX_S) terminaVozChat(); }, 250);
   }, function(err){ CHAT.grav = null; CHAT.voz = 'off'; pintaMicChat(); vozChatMsg(erroMicrofone(err), true); });
 }
-function paraVozChat(semHist){
+export function paraVozChat(semHist){
   clearInterval(CHAT.gravT); if (CHAT.grav) CHAT.grav.cancel(); CHAT.grav = null;
   if (!semHist) gravForaHist();
   if (CHAT.voz !== 'enviando'){ CHAT.voz = 'off'; pintaMicChat(); vozChatMsg(''); }
@@ -451,7 +472,8 @@ function terminaVozChat(){
 $('chatMic').addEventListener('click', function(){ if (CHAT.voz === 'on') terminaVozChat(); else if (CHAT.voz === 'off') comecaVozChat(); });
 $('chatMicX').addEventListener('click', function(){ if (CHAT.voz === 'on'){ paraVozChat(); $('chatTxt').focus(); } });
 // A gravação ocupa uma entrada no histórico; o Voltar do celular só para a gravação (o que foi gravado sai)
-var GRAV_VOLTA = false;
-function histGrav(){ try { return !!(history.state && history.state.gravando); } catch { return false; } }
-function gravNoHist(){ if (!histGrav()){ try { history.pushState(Object.assign({}, history.state || {}, {gravando:true}), ''); } catch { /* sem histórico */ } } }
-function gravForaHist(){ if (histGrav()){ GRAV_VOLTA = true; try { history.back(); } catch { GRAV_VOLTA = false; } } }
+export var GRAV_VOLTA = false;
+export function setGRAV_VOLTA(v) { return (GRAV_VOLTA = v); }
+export function histGrav(){ try { return !!(history.state && history.state.gravando); } catch { return false; } }
+export function gravNoHist(){ if (!histGrav()){ try { history.pushState(Object.assign({}, history.state || {}, {gravando:true}), ''); } catch { /* sem histórico */ } } }
+export function gravForaHist(){ if (histGrav()){ GRAV_VOLTA = true; try { history.back(); } catch { GRAV_VOLTA = false; } } }

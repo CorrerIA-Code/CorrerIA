@@ -1,8 +1,11 @@
 /* Os benefícios, as milhas e as metas da demonstração. */
+import { semAcento } from "../components/photos.js";
+import { numDinheiro } from "../helpers/format.js";
+
 // as milhas na prévia: a IA simulada, como a do servidor (milhas.simulados); o print e a página são exemplos inventados
-const MILHAS_EXEMPLO = 'Programa Voa Mais\nSaldo: 12.300 milhas\nNível: Prata\nMilhas qualificáveis: 3.200\n2.000 milhas vencem em 30/06/2027';
-const MILHAS_PAGINA = 'Ouro: 25.000 milhas qualificáveis\nBagagem extra de 23 kg\nEmbarque com prioridade\nCidade A – Cidade B: 7.500 milhas\nCidade A – Cidade C: 12.500 milhas\nCidade A – Cidade D: 30.000 milhas\nResgate no site ou no app, em Usar milhas';
-function simMilhas(texto) {
+export const MILHAS_EXEMPLO = 'Programa Voa Mais\nSaldo: 12.300 milhas\nNível: Prata\nMilhas qualificáveis: 3.200\n2.000 milhas vencem em 30/06/2027';
+export const MILHAS_PAGINA = 'Ouro: 25.000 milhas qualificáveis\nBagagem extra de 23 kg\nEmbarque com prioridade\nCidade A – Cidade B: 7.500 milhas\nCidade A – Cidade C: 12.500 milhas\nCidade A – Cidade D: 30.000 milhas\nResgate no site ou no app, em Usar milhas';
+export function simMilhas(texto) {
   const out = {}, vant = [], res = [], como = [], venc = [];
   for (let ln of String(texto || '').split(/[\n;•]+/)) {
     ln = ln.trim();
@@ -26,12 +29,12 @@ function simMilhas(texto) {
 }
 // a IA simulada da prévia: uma linha por benefício, como a do servidor (beneficios.simulados)
 // o que a IA simulada "sabe" de um banco (o mesmo exemplo inventado do servidor, beneficios.EXEMPLO_MEMORIA)
-const BEN_MEMORIA = 'Cashback de 1% nas compras no cartão\n2 acessos à sala VIP por ano\nSeguro viagem internacional\nPróximo nível: Ouro, a partir de R$ 250 mil investidos';
-const BEN_EXEMPLO = '6 acessos à sala VIP por ano, com 1 acompanhante\nUS$ 100 em créditos de uso por mês\nSeguro viagem internacional\nAnuidade grátis com R$ 50 mil investidos';
+export const BEN_MEMORIA = 'Cashback de 1% nas compras no cartão\n2 acessos à sala VIP por ano\nSeguro viagem internacional\nPróximo nível: Ouro, a partir de R$ 250 mil investidos';
+export const BEN_EXEMPLO = '6 acessos à sala VIP por ano, com 1 acompanhante\nUS$ 100 em créditos de uso por mês\nSeguro viagem internacional\nAnuidade grátis com R$ 50 mil investidos';
 // a linha que é uma condição para ganhar mais (investindo, gastando no cartão, um plano mais caro): oportunidade, não benefício o próximo nível da
 // conta: "Próximo nível: Ouro, a partir de R$ 250 mil investidos" (beneficios.simulados)
 const PROX_RE = /^pr[oó]ximo n[ií]vel:\s*([^,]+)/i;
-function simProximo(texto) {
+export function simProximo(texto) {
   for (let ln of String(texto || '').split(/[\n;•]+/)) {
     ln = ln.trim();
     const p = ln.match(PROX_RE), din = ln.match(/R\$\s?([\d.,]+)(\s*mil\b)?/);
@@ -40,7 +43,7 @@ function simProximo(texto) {
   return null;
 }
 const ehLinhaMeta = (ln, n) => !PROX_RE.test(ln) && /R\$\s?[\d.,]+/.test(ln) && /\binvestid|\baplicad|\bgastando\b|\bgastar\b|^plano\b/.test(n);
-function simMetas(texto) {
+export function simMetas(texto) {
   const out = [];
   for (let ln of String(texto || '').split(/[\n;•]+/)) {
     ln = ln.trim();
@@ -56,7 +59,7 @@ function simMetas(texto) {
   }
   return out;
 }
-function simBeneficios(texto) {
+export function simBeneficios(texto) {
   const out = [];
   for (let ln of String(texto || '').split(/[\n;•]+/)) {
     ln = ln.trim();

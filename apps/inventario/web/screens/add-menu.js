@@ -1,4 +1,23 @@
 /* O menu Adicionar. */
+import { openDialog, requestClose } from "../components/dialog.js";
+import { dlgT } from "../components/item-row.js";
+import { finalizeThen, finalizeTroca } from "../components/viewer.js";
+import { voiceReady } from "../components/voice.js";
+import { amadosVer } from "../core/constants.js";
+import { base } from "../core/router.js";
+import { D, aiOn, bensId, bensOn, consId, consOn, eBusca, itensOn } from "../core/state.js";
+import { ic } from "../helpers/format.js";
+import { openCatalog } from "./catalog.js";
+import { openCatName } from "./categories.js";
+import { openCupomFiscal } from "./fiscal-receipt.js";
+import { openEditor } from "./item-editor.js";
+import { openOdiar } from "./loved-and-hated.js";
+import { openRoomNew } from "./room-forms.js";
+import { zonaAqui } from "./room.js";
+import { openVendaEscolher } from "./sales.js";
+import { filtrosDe, tipoBens, tipoCons, tipoDaBusca } from "./search.js";
+import { aiStatus, voiceSplit } from "./settings.js";
+
 let addMenuOpening = false;
 // No Buscar, o que os filtros dizem (o tipo, o cômodo e a categoria); a pessoa ainda pode trocar na janela
 function addContexto() {
@@ -9,7 +28,7 @@ function addContexto() {
     cat: F.cats.some(([k]) => k === q.cat) ? q.cat : "",
   };
 }
-async function openAddMenu() {
+export async function openAddMenu() {
   const ctx = eBusca(base.name) ? addContexto() : null;
   if (ctx && tipoCons(ctx.tipo) && consOn()) { openEditor({ room: consId(), cat: ctx.cat }); return; }
   if (ctx && tipoBens(ctx.tipo) && bensOn()) { openEditor({ room: bensId(), cat: ctx.tipo === "outros" ? "" : ctx.tipo }); return; }

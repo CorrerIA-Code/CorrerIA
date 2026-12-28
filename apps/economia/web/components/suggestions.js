@@ -1,8 +1,15 @@
 /* As sugestões embaixo de um campo. */
+import { $, arr, esc } from "../core/boot.js";
+import { MODO, estado } from "../core/state.js";
+import { norm } from "../helpers/format.js";
+import { HIST_ABERTO, ordemHist } from "../screens/history.js";
+import { ICO_MAIS, MAX_FOTOS } from "../screens/list-photo.js";
+import { listaAtual, naListaAtual } from "../screens/lists.js";
+
 // ===== Sugestões no visual do app, no lugar da lista do celular (<datalist>, que no Android abre fora do padrão): o campo
 // com data-sug="<nome>" mostra logo abaixo até 6 sugestões de SUG_FONTES[nome]() que combinam com o que foi digitado
 // (sem acento). Tocar numa preenche o campo (com os eventos input e change de sempre); sair do campo ou escolher fecha.
-var SUG_FONTES = {}, SUG = null;
+export var SUG_FONTES = {}, SUG = null;
 // Cada palavra digitada é o começo de uma palavra da sugestão, na mesma ordem ("sabao omo" em "sabao em po omo")
 function emOrdem(k, q){
   var kw = k.split(' '), qw = q.split(' '), j = 0;
@@ -13,7 +20,7 @@ function emOrdem(k, q){
   }
   return true;
 }
-function sugFechar(){ if (SUG){ if (SUG.box.parentNode) SUG.box.parentNode.removeChild(SUG.box); SUG = null; } }
+export function sugFechar(){ if (SUG){ if (SUG.box.parentNode) SUG.box.parentNode.removeChild(SUG.box); SUG = null; } }
 function sugMostrar(inp){
   var fonte = SUG_FONTES[inp.dataset.sug], q = norm(inp.value), vistos = {};
   var ops = (fonte ? fonte(inp) : []).filter(function(v){
@@ -56,8 +63,10 @@ document.addEventListener('click', function(e){
 });
 
 // ===== Encarte ou print de preços: a IA lê e os preços entram nas ofertas e na lista
-var encSel = [], encT = null;
-function pintaEnc(){
+export var encSel = [], encT = null;
+export function setEncT(v) { return (encT = v); }
+export function setEncSel(v) { return (encSel = v); }
+export function pintaEnc(){
   $('encBox').hidden = !encSel.length;
   $('encPrev').innerHTML = encSel.map(function(u, i){ return '<div class="foto-th"><img src="' + u + '" alt="Foto ' + (i + 1) + '" width="96" height="96" decoding="async"><button type="button" class="foto-rm" data-i="' + i + '" aria-label="Tirar a foto ' + (i + 1) + '">×</button></div>'; }).join('')
     + (encSel.length && encSel.length < MAX_FOTOS ? '<label class="foto-add" for="encArq">' + ICO_MAIS + 'Mais fotos</label>' : '');

@@ -1,6 +1,8 @@
 /* Os ícones. */
-const $ = s => document.querySelector(s);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { comLado } from "./nav.js";
+
+export const $ = s => document.querySelector(s);
+export const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const IC = {
 activity: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
 blocks: '<path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/>',
@@ -99,12 +101,12 @@ relatorio: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4
   alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
   gamepad: '<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.6 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.41.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.55-.6-6.58-.7-7.26A4 4 0 0 0 17.32 5z"/>',
 };
-const ic = (n, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ''}</svg>`;
-const guardada = k => { try { return localStorage.getItem(k); } catch { return null; } };
-const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento: só nesta vez */ } };
+export const ic = (n, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ''}</svg>`;
+export const guardada = k => { try { return localStorage.getItem(k); } catch { return null; } };
+export const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento: só nesta vez */ } };
 // Na primeira vez, o Filtros, o Agrupar por e o Ver como começam abertos no computador e fechados no celular, com o escolhido ao lado do nome (a
 // lista já aparece na primeira tela); depois, vale o que o aparelho lembra os filtros, só de 1200 px para cima: no notebook estreito eles tomam
 // quatro fileiras, e nenhum título aparecia
 const telaLarga = () => matchMedia('(min-width: 1200px)').matches;
-const filtrosAbertos = k => { const v = guardada(k); return v === 'aberto' || (v !== 'fechado' && telaLarga()); };
-const dobraFechada = k => { const v = guardada(k); return v === '1' || (v == null && !(k === 'odisseia-ordenar-fechado' ? telaLarga() : comLado())); };
+export const filtrosAbertos = k => { const v = guardada(k); return v === 'aberto' || (v !== 'fechado' && telaLarga()); };
+export const dobraFechada = k => { const v = guardada(k); return v === '1' || (v == null && !(k === 'odisseia-ordenar-fechado' ? telaLarga() : comLado())); };

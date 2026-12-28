@@ -54,7 +54,7 @@ def scripts_da_pagina():
     # a ordem dos scripts na página montada: o do <head>, os arquivos iguais na ordem dos <script src> da fonte e o da
     # página (pela ordem, e não pelo código: um arquivo igual mudado e ainda não montado continua com o nome dele)
     ordem = ["/cabeca"] + ["/" + n for n in sorted(IGUAIS, key=lambda n: fonte.find('<script src="%s">' % n))] + ["/painel"]
-    corpos = [m.group(2) for m in re.finditer(r"<script([^>]*)>(.*?)</script>", html, re.S) if "src=" not in m.group(1)
+    corpos = [m.group(2) for m in re.finditer(r"<script\b([^>]*)>(.*?)</script[^>]*>", html, re.S | re.I) if "src=" not in m.group(1)
               and "application/json" not in m.group(1)]
     if len(corpos) != len(ordem):
         raise SystemExit("A página montada não tem os scripts esperados: rode python3 tools/montar_pagina.py")

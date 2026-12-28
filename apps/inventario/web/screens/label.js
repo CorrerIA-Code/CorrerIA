@@ -1,10 +1,17 @@
 /* A etiqueta com o código QR. */
+import { API, naoVeio } from "../api/server.js";
+import { openDialog, requestClose } from "../components/dialog.js";
+import { valoresCampos } from "../components/fields.js";
+import { dlgT, oti } from "../components/item-row.js";
+import { D, zonesOf, zonesOn } from "../core/state.js";
+import { $, COARSE, LS, esc, ic, icTxt, int, plural } from "../helpers/format.js";
+
 // ------------------------------------------------------------------ Imprimir etiqueta o nome grande, o código e o QR Code que abre a lista do
 // cômodo ou da zona no Home Assistant (o endereço do Atalho no celular), em folhas A4 (o etiqueta.py). Com as zonas ligadas, uma etiqueta de cada
 // uma das marcadas
 const ETQ = [["pequena", "Pequena", "6 × 4 cm", 21], ["media", "Média", "10 × 7 cm", 8], ["grande", "Grande", "20 × 14 cm", 2]], ETQ_MAX = 200;
 const semProtocolo = (u) => u.replace(/^https?:\/\//, "");
-function openEtiqueta(id, zona = "") {
+export function openEtiqueta(id, zona = "") {
   const r = D.roomById.get(id);
   if (!r) return;
   const zonas = zonesOn() || zona ? zonesOf(id) : [], guardado = LS.get("etiqueta", {});

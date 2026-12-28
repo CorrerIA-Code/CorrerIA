@@ -1,7 +1,15 @@
 /* As listas do Home Assistant. */
+import { GRAVANDO, toastSozinho } from "../api/server.js";
+import { $, arr, esc } from "../core/boot.js";
+import { tudo } from "../core/navigation.js";
+import { juntaCom, pintaDados, salvar, setSEM_BANCO } from "../core/save.js";
+import { MODO, estado } from "../core/state.js";
+import { quando } from "../helpers/format.js";
+import { pintaCorreria, setCORRERIA_ST } from "./settings-options.js";
+
 // lista do Home Assistant
 var LISTAS_HA = null, ultimoSync = null;
-function carregaListas(){
+export function carregaListas(){
   if (MODO !== 'addon'){
     LISTAS_HA = [{id:'todo.shopping_list', nome:'Lista de compras'}, {id:'todo.compras', nome:'Compras (Google Tasks)'}];
     pintaSyncUI(); return;
@@ -18,7 +26,7 @@ function pintaSyncInfo(){
   if (st && st.erro){ el.textContent = st.erro; return; }
   el.textContent = st && st.ultima ? 'Conferida ' + quando(st.ultima) + '.' : '';
 }
-function pintaSyncUI(){
+export function pintaSyncUI(){
   var sel = $('syncEnt'), s = estado.sync, listas = LISTAS_HA || [];
   $('syncDesc').hidden = !s.ativo;  // "o que entrar lá aparece aqui" só sincronizando
   var opts = '<option value="">Não sincronizar</option>' + listas.map(function(l){ return '<option value="' + esc(l.id) + '">' + esc(l.nome) + '</option>'; }).join('');
@@ -29,12 +37,12 @@ function pintaSyncUI(){
   $('syncNovos').disabled = $('syncAcabando').disabled = !s.ativo;
   pintaSyncInfo();
 }
-function puxaEstado(){
+export function puxaEstado(){
   if (MODO !== 'addon') return;
   fetch('api/estado', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(api){
     if (api.sync){ ultimoSync = api.sync; pintaSyncInfo(); }
-    if (api.correria){ CORRERIA_ST = api.correria; pintaCorreria(); }
-    SEM_BANCO = !!api.sem_banco;
+    if (api.correria){ setCORRERIA_ST(api.correria); pintaCorreria(); }
+    setSEM_BANCO(!!api.sem_banco);
     if (api.dados) pintaDados(api.dados);  // o Entendi de outro aparelho
     // Com um Salvar a caminho, a resposta dele já traz (ou junta) o que chegou
     if (GRAVANDO || !api.config || !(Number(api.config.rev) > estado.rev)) return;
@@ -42,7 +50,7 @@ function puxaEstado(){
     toastSozinho('Sua lista foi atualizada ' + ({CorrerIA:'pelo CorrerIA', InventarIA:'pelo InventarIA', CronologIA:'pelo CronologIA', 'Home Assistant':'pelo Home Assistant'}[api.config.mudou_por] || 'em outro aparelho'));
   }).catch(function(){});
 }
-function sincronizaAgora(){
+export function sincronizaAgora(){
   if (MODO !== 'addon') return;
   if (!estado.sync.ativo) return puxaEstado();
   fetch('api/sincronizar-lista', {method:'POST'}).then(function(){ puxaEstado(); }).catch(function(){});

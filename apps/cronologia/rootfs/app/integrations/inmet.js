@@ -40,7 +40,11 @@ export const GRAU_NOME = ["", "Perigo potencial", "Perigo", "Grande perigo"];
 const SEMANA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const pad = (n) => String(n).padStart(2, "0");
 const maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const semHtml = (s) => String(s || "").replace(/<[^>]*>/g, "").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+const semMarcas = (s) => {
+  for (let antes; antes !== s; ) [antes, s] = [s, s.replace(/<[^>]*>/g, "")]; // também as que só aparecem depois de tirar outra
+  return s;
+};
+const semHtml = (s) => semMarcas(String(s || "")).replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 /** «2026-12-30 14:00:00.0», no horário de Brasília. */
 const instante = (s) => {
   const m = /^(\d{4}-\d\d-\d\d) (\d\d:\d\d)/.exec(s || "");

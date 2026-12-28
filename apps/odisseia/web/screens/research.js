@@ -1,6 +1,18 @@
 /* As Pesquisas da IA. */
-const SKEL = '<p class="sr-only">Carregando…</p><div class="skeleton" aria-busy="true" aria-hidden="true"><div class="skel-bar" style="width:52%"></div><div class="skel-bar" style="width:86%"></div></div>';
-function carregarNov(forcar) {
+import { DOBRAR_CARTOES, card, lbl, topo } from "../components/header.js";
+import { esc, ic } from "../components/icons.js";
+import { bq, campoBusca } from "../components/search.js";
+import { linhaTit } from "../components/title-row.js";
+import { render } from "../core/render.js";
+import { S, api } from "../core/state.js";
+import { plural, semAcento, temTudo } from "../helpers/format.js";
+import { site } from "../shared/ai-usage.js";
+import { deNovo } from "./home.js";
+import { NOV_GRANDES, NOV_TIPO, novData, novDe, novNovas, novOn, novTotal, porNov, quandoNov } from "./more.js";
+import { confirma } from "./settings-data.js";
+
+export const SKEL = '<p class="sr-only">Carregando…</p><div class="skeleton" aria-busy="true" aria-hidden="true"><div class="skel-bar" style="width:52%"></div><div class="skel-bar" style="width:86%"></div></div>';
+export function carregarNov(forcar) {
   // deu erro: fica o erro (sem pedir de novo a cada desenho); abrir as Pesquisas da IA de novo tenta outra vez
   if (!novOn() || S.novPedindo || ((S.nov || S.novErro) && !forcar)) return S.novPedindo;
   S.novPedindo = api.get('novidades').then(r => { porNov(r); S.novErro = ''; return true; }, err => { S.novErro = err.message; return false; })
@@ -8,14 +20,14 @@ function carregarNov(forcar) {
   return S.novPedindo;  // Quem espera por ele sabe se veio
 }
 // a conferência de todos roda no servidor: a tela pergunta como vai, de 2 em 2 segundos, até acabar
-function vigiarNov() {
+export function vigiarNov() {
   clearTimeout(S.novTimer);
   if (S.nov && S.nov.job.ativo) S.novTimer = setTimeout(() => carregarNov(true), 2000);
 }
 // abriu um jogo com novidade nova: ela deixa de ser nova (a ficha aberta ainda mostra o Novo desta vez; a lista, ao fechar). A linha do Agora e o
 // número caem na hora; se o que este aparelho tem não é o de agora, ele lê antes de marcar, para a ficha mostrar o que é novo. Não gravou: a próxima
 // conferida da revisão traz a linha de volta
-async function novVisto(id) {
+export async function novVisto(id) {
   const j = novDe(id), n = S.novas[id] || 0, daqui = j ? novNovas(j.res) : 0;
   if (!novOn() || (!n && !daqui)) return;
   S.novLidas.add(id);
@@ -26,7 +38,7 @@ async function novVisto(id) {
 /* A novidade conta como lida quando aparece na tela. Antes, abrir a ficha já contava, também com a seção Novidades fechada ou lá embaixo, e ela saía
    do Agora sem ninguém ver. Pelo Agora e pelas Pesquisas da IA, a ficha abre direto na seção */
 let NOV_OLHO = null;
-function olharNov(f, corpo) {
+export function olharNov(f, corpo) {
   if (NOV_OLHO) NOV_OLHO.disconnect();
   const c = f.tipo === 'titulo' && corpo.querySelector('.nov-campo'), n = c ? S.novas[f.id] || 0 : 0, daqui = c ? novNovas((novDe(f.id) || {}).res) : 0;
   const li = c && c.querySelector('.nov-lista > li');
@@ -52,7 +64,7 @@ function listaNov(r) {
 }
 // na ficha do jogo: o que já foi achado aparece direto; Buscar novidades (ou Buscar de novo) procura ali mesmo, e o
 // Acompanhar ou o Deixar de fora diz se a conferência de todos olha para ele
-function campoNovidades(t) {
+export function campoNovidades(t) {
   if (t.tipo !== 'jogo' || !novOn()) return '';
   carregarNov();
   const j = novDe(t.id), r = j && j.res, busy = S.novBusca === t.id;
@@ -66,7 +78,7 @@ function campoNovidades(t) {
 // Mais › Pesquisas da IA: a aba Novidades (a única por enquanto: sem a barra das abas, como no InventarIA com uma só). Como no InventarIA, o
 // Procurar no alto com o Abrir tudo e o Fechar tudo à direita; no Conferir novidades, o Todos e o Os que faltam, os dois de contorno; e o cartão
 // Limpar. Procurando, só as listas (sem o Conferir e o Limpar)
-function telaPesquisas() {
+export function telaPesquisas() {
   carregarNov();
   const h = topo('Pesquisas da IA', 'Mais') + campoBusca('pesq', 'Procurar nas pesquisas', DOBRAR_CARTOES), N = S.nov;
   if (!N) return h + card('nov-jogos', 'gamepad', 'Novidades dos jogos', S.novErro ? deNovo(S.novErro, 'nov-de-novo') : SKEL);
@@ -95,7 +107,7 @@ function telaPesquisas() {
     + card('nov-limpar', 'trash', 'Limpar', `<p class="lead">Apaga as novidades achadas. Os jogos acompanhados continuam na lista.</p>${limpar}`);
 }
 // Procurando, as linhas dos jogos que casam (o nome ou o «N novidades»); o Deixados de fora sem nenhum sai, e o Conferir novidades e o Limpar saem
-function buscaPesquisas() {
+export function buscaPesquisas() {
   const q = semAcento(bq('pesq'));
   let algum = false;
   document.querySelectorAll('#nov-jogos .titulos > li').forEach(l => { const v = !q || temTudo(semAcento(l.textContent), q); l.hidden = !v; if (v) algum = true; });

@@ -1,7 +1,21 @@
 /* Configurações › Dados: exportar, importar, backups e versões. */
+import { oti, secIc } from "../components/item-row.js";
+import { campoBusca, temBusca } from "../components/search-box.js";
+import { base } from "../core/router.js";
+import { S } from "../core/state.js";
+import { ALL_TABS, moreTab, moreTabs } from "../core/theme.js";
+import { MULTI_PICK, ic } from "../helpers/format.js";
+import { administra } from "../shared/home-assistant.js";
+import { daCasa } from "../shared/house.js";
+import { naoAbriu } from "./home.js";
+import { moreIntegrations, switchHtml } from "./settings-integrations.js";
+import { moreOptions } from "./settings-options.js";
+import { moreLook } from "./settings.js";
+
 const DOBRAR_CONFIG = `<button type="button" class="dobrar-tudo" data-cabecas="section.panel > h2" data-escopo="#mp" data-todas hidden></button>`;
-let CFG_TODAS = false;
-function viewData() {
+export let CFG_TODAS = false;
+export function setCFG_TODAS(v) { return (CFG_TODAS = v); }
+export function viewData() {
   const tab = moreTab(base.tab);
   const label = ALL_TABS.find(([k]) => k === tab)[1];
   const bodies = { dados: () => moreNaoAbriu() + moreExport() + moreData(), integracoes: moreIntegrations, aparencia: moreLook, opcoes: moreOptions };

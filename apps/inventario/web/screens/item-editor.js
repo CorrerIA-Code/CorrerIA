@@ -1,7 +1,35 @@
 /* A janela de editar um item. */
+import { API } from "../api/server.js";
+import { needAi } from "../components/ai-card.js";
+import { ANX_MAX, ANX_MB, anexoEnviar, anexosMiolo, anxTam } from "../components/attachments.js";
+import { lerCodigo } from "../components/barcode.js";
+import { calendario, diaMais, emMeses } from "../components/calendar.js";
+import { botaoTipo, campoEscolha, ligarEscolhas, pintaEscolhas } from "../components/choices.js";
+import { confirmBox, guardaPor, openDialog, requestClose } from "../components/dialog.js";
+import { alternarCampo, cartaoOn, garBr, garIso, iconesCampos, valoresCampos } from "../components/fields.js";
+import { dlgT, oti, semAno } from "../components/item-row.js";
+import { nav } from "../components/nav.js";
+import { camera, imageFiles, pickFiles, roomPhotoPicker, uploadPhoto, wireDrop } from "../components/photos.js";
+import { fail, rolaDaJanela, toast } from "../components/toast.js";
+import { finalizeTroca } from "../components/viewer.js";
+import { siteOf, webFills, webPhotoSearch } from "../components/web-photos.js";
+import { CAT, CCAT, CCATS, DURS, durNum, durPartes } from "../core/constants.js";
+import { refreshAll } from "../core/render.js";
+import { janelaAdicionou } from "../core/start.js";
+import { BENS_GROUPS, BENS_NEW, CONS_NEW, D, PILHAS, S, aiOn, anxOn, apOn, bensGroup, bensId, bensOn, consComodoOn, consId, derive, garOn, isBens, isCons, itensOn, lastRoom, pecasOn, pilTxt, realRoom, roomOptions, serpFotosOn, setRev, upsertItem, usadoIds, zonesOf, zonesOn } from "../core/state.js";
+import { $, $$, CAMERA, COARSE, LS, MULTI_PICK, cursorNo, esc, ic, icTxt, money, moneyInput, norm, parseMoney, plural, qtyClean, qtyNum, roomPk, src } from "../helpers/format.js";
+import { recusar } from "../shared/refuse-field.js";
+import { cartoesDe, medidoresDe, mesesTxt } from "./home.js";
+import { buscaOn } from "./item-research.js";
+import { deleteItem } from "./item-sheet.js";
+import { CHEGOU, GARANTIAS, VALIDADES } from "./item-shopping.js";
+import { openManual } from "./research-manuals.js";
+import { openRoomNew } from "./room-forms.js";
+import { catsCasa } from "./search.js";
+
 // ------------------------------------------------------------------ editor de item lido: o código de barras já lido, {ean, validade, lote}; foco
 // "validade": abre com o campo à vista
-function openEditor({ item = null, dup = null, room = null, zone = null, photos = null, cat = "", lido = null, foco = "" } = {}) {
+export function openEditor({ item = null, dup = null, room = null, zone = null, photos = null, cat = "", lido = null, foco = "" } = {}) {
   const from = item || dup || {};
   // sem os itens da casa, o que se adiciona é um bem (ou um consumível)
   const rid = from.room || (room && (D.roomById.has(room) || room === BENS_NEW || room === CONS_NEW) ? room : itensOn() ? lastRoom() : bensOn() ? bensId() : consId());
@@ -654,7 +682,7 @@ function consDoEan(ean) {
   return usa.find((x) => eansDe(x.details).includes(e)) || usa.find((x) => (x.joined || []).some((j) => (j.ean || []).some((y) => semZeros(y) === e))) || null;
 }
 // o código lido fora do Editar (na Nota fiscal): o consumível que a casa tem ou um novo
-function abrirPeloCodigo(c) {
+export function abrirPeloCodigo(c) {
   const dono = consDoEan(c.ean);
   openEditor(dono ? { item: dono, lido: c } : { room: consId(), lido: c });
 }

@@ -41,3 +41,5 @@ output.txt
 /apps/resolvia/rootfs/app/helpers/version.js
 /apps/memoria/rootfs/app/helpers/version.js
 /apps/economia/app/www/index.html
+CLAUDE.local.md
+.claude/settings.local.json

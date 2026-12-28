@@ -1,4 +1,32 @@
 /* Abrir o app: o endereço de entrada, a primeira carga e a ligação com os arquivos comuns. */
+import { requestClose } from "../components/dialog.js";
+import { stack } from "../components/fields.js";
+import { durTom, valFalta, valTxt } from "../components/item-row.js";
+import { filtraSide, setSIDE_Q } from "../components/nav.js";
+import { splitSpoken, wordsToNumbers } from "../components/voice.js";
+import { siteOf, webFills } from "../components/web-photos.js";
+import { LS, PREVIEW, ago, esc, money, moneyInput, moneyR, norm, numTxt, parseMoney, pct, pctFmt, plural, qtyClean, qtyLabel, qtyNum, qtyShort } from "../helpers/format.js";
+import { openCatalog } from "../screens/catalog.js";
+import { openCatName } from "../screens/categories.js";
+import { moneyK, pctTxt } from "../screens/charts.js";
+import { chatHtml } from "../screens/chat.js";
+import { openCupomFiscal } from "../screens/fiscal-receipt.js";
+import { openEditor } from "../screens/item-editor.js";
+import { newsDate } from "../screens/item-research.js";
+import { openOdiar } from "../screens/loved-and-hated.js";
+import { setPESQ_TODAS } from "../screens/research.js";
+import { openRoomNew, suggestCode } from "../screens/room-forms.js";
+import { openVendaEscolher } from "../screens/sales.js";
+import { setCFG_TODAS } from "../screens/settings-data.js";
+import { CORES_DIA, CORES_ID, corDoDia } from "../shared/palette.js";
+import { JANELA } from "../shared/window-mode.js";
+import { CATS, VENCE, amadosVer, applyCats, pelaValidade, venceGrupo, venceNo } from "./constants.js";
+import { renderView } from "./render.js";
+import { base } from "./router.js";
+import { S, aiOn, bensId, bensOn, consId, consOn, hl, itensOn } from "./state.js";
+import { boot } from "./sync.js";
+import { nearestAccent } from "./theme.js";
+
 // O Adicionar pelo CorrerIA (o contrato no AGENTS.md do CorrerIA). NOVOS_JANELA: cada tipo do correria.json (NOVOS no server.py), com a tela que
 // fica atrás no /novo/<tipo> e o que abre; um tipo desligado não abre.
 const NOVOS_JANELA = {
@@ -20,11 +48,11 @@ const NOVOS_JANELA = {
 };
 // a tela de trás (o /novo/amado sem a janela) na aba certa
 function abaAmados(k) { if (amadosVer() !== k) { LS.set("amados-ver", k); if (base.name === "amados") renderView(false); } }
-const novoDe = (t) => (Object.prototype.hasOwnProperty.call(NOVOS_JANELA, t) && NOVOS_JANELA[t][1]() ? NOVOS_JANELA[t] : null);
-const JAN = { tipo: JANELA ? new URLSearchParams(location.search).get("novo") || "" : "", aberta: false, salvo: null, vistos: new Set() };
+export const novoDe = (t) => (Object.prototype.hasOwnProperty.call(NOVOS_JANELA, t) && NOVOS_JANELA[t][1]() ? NOVOS_JANELA[t] : null);
+export const JAN = { tipo: JANELA ? new URLSearchParams(location.search).get("novo") || "" : "", aberta: false, salvo: null, vistos: new Set() };
 // O Adicionar e abrir outro na janela do CorrerIA: cada um gravado avisa o adicionado (a janela fica); o que já foi avisado não vira o salvo quando
 // ela fecha
-function janelaAdicionou(nome, id) {
+export function janelaAdicionou(nome, id) {
   if (!JANELA || !JAN.aberta) return;
   if (id) JAN.vistos.add(id);
   avisarFora({ novo: "adicionado", tipo: JAN.tipo, ...(nome ? { nome: String(nome).slice(0, 80) } : {}) });
@@ -33,7 +61,7 @@ function avisarFora(msg) {
   if (window.parent === window) return;
   try { window.parent.postMessage(msg, location.origin); } catch { /* outra origem em volta */ }
 }
-async function abrirJanelaNovo() {
+export async function abrirJanelaNovo() {
   const t = JAN.tipo, n = novoDe(t);
   if (!n) { avisarFora({ novo: "fechou", tipo: t, erro: "tipo" }); return; }
   const antes = new Set([...S.items.map((i) => "i" + i.id), ...S.rooms.map((r) => "r" + r.id)]);
@@ -86,10 +114,10 @@ if (window.appsDoSite) window.appsDoSite.ligar(document); // No site do CorrerIA
 if (window.semCorte) window.semCorte.observar(document, { botoes: ".seg > button, .btn, .chip, .pk, .ia-lg" });
 if (window.dobrarTudo) window.dobrarTudo.observar(document, { janelas: [{ janela: ".dlg-b", topo: ".dlg-h", cabecas: ".field.dobravel > [aria-expanded]" }] }); // O botão no .dlg-h, antes do X
 // Por um instante, as Configurações desenham os cartões de todas as abas, e o Abrir tudo e o Fechar tudo tocam em todos
-document.addEventListener("input", (e) => { if (e.target && e.target.id === "side-busca") { SIDE_Q = e.target.value; filtraSide(); } });
+document.addEventListener("input", (e) => { if (e.target && e.target.id === "side-busca") { setSIDE_Q(e.target.value); filtraSide(); } });
 document.addEventListener("dobrartudo-todas", (e) => {
-  if (base.name === "data") { CFG_TODAS = !!e.detail.liga; renderView(false); }
-  else if (base.name === "news") { PESQ_TODAS = !!e.detail.liga; renderView(false); } // As abas das Pesquisas da IA
+  if (base.name === "data") { setCFG_TODAS(!!e.detail.liga); renderView(false); }
+  else if (base.name === "news") { setPESQ_TODAS(!!e.detail.liga); renderView(false); } // As abas das Pesquisas da IA
 });
 if (window.tecladoComputador) window.tecladoComputador({ raiz: () => document, janelas: "dialog[open]:not(.ss-wrap)", grupos: ".pick-grid, .seg, .chips, .swatches, [role=radiogroup], [role=group]", adicionar: ".tabbar .tab-add", abas: "#side a, .tabbar a, [role=tab]" });
 if (!PREVIEW || window.INV_BACKEND) boot();

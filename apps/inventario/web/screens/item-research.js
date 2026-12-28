@@ -1,9 +1,23 @@
 /* A ficha do item: recall, parecer, preço de mercado e novidades. */
+import { API } from "../api/server.js";
+import { whenShort } from "../components/ai-usage.js";
+import { confirmBox, requestClose } from "../components/dialog.js";
+import { IA_DESLIGADA, deItem, janelaPesq, pesqFicha, pintaPesq } from "../components/research.js";
+import { mudaItem } from "../components/save-items.js";
+import { fail, toast } from "../components/toast.js";
+import { siteOf } from "../components/web-photos.js";
+import { sheet } from "../core/router.js";
+import { D, S, aiOn, appsOn, dataCurta, isCons, pcOn, serpMercOn } from "../core/state.js";
+import { $, RS, esc, ic, money, norm, parseMoney } from "../helpers/format.js";
+import { paintAppsDet } from "./phone-apps.js";
+import { newsCount, newsNew, poeNews, renderNews, seenNews, semNova } from "./research-news.js";
+import { newsOv } from "./research.js";
+
 // Novidades do produto: a IA com busca na web traz as 3 mais recentes (atualizações, lançamentos, modelo novo, recalls e
 // fim de suporte), cada uma com a fonte. O resultado fica guardado no servidor: a ficha mostra direto, sem chamar a IA.
 const NEWS_KIND = { atualizacao: "Atualização", lancamento: "Lançamento", sucessor: "Modelo novo", recall: "Recall", suporte: "Fim de suporte", outro: "Novidade" };
 const MES = ["jan.", "fev.", "mar.", "abr.", "maio", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."];
-const newsDate = (d) => {
+export const newsDate = (d) => {
   const [y, m, day] = String(d || "").split("-");
   if (!y) return "";
   return day ? `${+day} ${MES[+m - 1]} ${y}` : m ? `${MES[+m - 1]} ${y}` : y;
@@ -23,23 +37,23 @@ function newsListHtml(r, it) {
 // do Google; Ou o Claude com a busca na web, st.ia) acha o manual oficial e os recalls no Brasil de um item da casa ou de um bem com a marca e o
 // modelo, com as fontes. A resposta fica 30 dias no servidor (por marca e modelo); «Guardar o link do manual» grava na ficha só com o toque (nada é
 // guardado sozinho).
-const buscaOn = () => aiOn() && !!S.busca && S.busca.modo !== "desligado";
-const manualOn = (it) => buscaOn() && !isCons(it.room);
-const IMAN = { id: null, st: null, gen: 0 };
+export const buscaOn = () => aiOn() && !!S.busca && S.busca.modo !== "desligado";
+export const manualOn = (it) => buscaOn() && !isCons(it.room);
+export const IMAN = { id: null, st: null, gen: 0 };
 // as fontes de uma pesquisa da IA, sempre assim: uma lista, no fim da resposta (cada uma {url, titulo ou site})
-const fontesHtml = (fs) => (fs && fs.length ? `<p class="man-fontes-h">${fs.length === 1 ? "Fonte" : "Fontes"}</p><ul class="man-fontes">${fs.map((f) => `<li>${linkFora(f.url, f.titulo || f.site)}</li>`).join("")}</ul>` : "");
-const linkFora = (url, txt, icone = "") => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${icone ? ic(icone, "sm") : ""}${esc(txt || siteOf(url))}</a>`;
-const recBody = (r) => `<ul class="rec-list">${(r.recursos || []).map((x) => `<li><b>${esc(x.nome)}</b>${x.detalhe ? `<span>${esc(x.detalhe)}</span>` : ""}</li>`).join("")}</ul>${fontesHtml(r.fonte ? [{ url: r.fonte, site: r.site }] : [])}`;
-const IREC = pesqFicha({ ato: "item-rec", rota: "api/recursos", titulo: "Recursos", icone: "sliders", vazio: () => "Funções, modos e conexões deste modelo.", botao: () => ["spark", "Ver recursos"],
+export const fontesHtml = (fs) => (fs && fs.length ? `<p class="man-fontes-h">${fs.length === 1 ? "Fonte" : "Fontes"}</p><ul class="man-fontes">${fs.map((f) => `<li>${linkFora(f.url, f.titulo || f.site)}</li>`).join("")}</ul>` : "");
+export const linkFora = (url, txt, icone = "") => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${icone ? ic(icone, "sm") : ""}${esc(txt || siteOf(url))}</a>`;
+export const recBody = (r) => `<ul class="rec-list">${(r.recursos || []).map((x) => `<li><b>${esc(x.nome)}</b>${x.detalhe ? `<span>${esc(x.detalhe)}</span>` : ""}</li>`).join("")}</ul>${fontesHtml(r.fonte ? [{ url: r.fonte, site: r.site }] : [])}`;
+export const IREC = pesqFicha({ ato: "item-rec", rota: "api/recursos", titulo: "Recursos", icone: "sliders", vazio: () => "Funções, modos e conexões deste modelo.", botao: () => ["spark", "Ver recursos"],
   procurando: "Procurando os recursos…", guardado: (r) => r && r.recursos && r.recursos.length, achou: (st) => st.rec, corpo: recBody });
 // Avaliar com IA, na ficha de um consumível: a nota, se vale a pena, os pontos fortes e fracos, como render mais, outras opções e o preço de hoje,
 // pela busca na web; fica guardado até o item mudar, como os Recursos
-const parOn = (it) => aiOn() && isCons(it.room);
-const IPAR = pesqFicha({ ato: "item-par", rota: "api/parecer", titulo: "Parecer da IA", icone: "star", vazio: () => "Qualidade, pontos fortes e fracos, dicas e outras opções, pelas avaliações na internet.", botao: () => ["spark", "Avaliar com IA"],
+export const parOn = (it) => aiOn() && isCons(it.room);
+export const IPAR = pesqFicha({ ato: "item-par", rota: "api/parecer", titulo: "Parecer da IA", icone: "star", vazio: () => "Qualidade, pontos fortes e fracos, dicas e outras opções, pelas avaliações na internet.", botao: () => ["spark", "Avaliar com IA"],
   procurando: "Avaliando…", guardado: (r) => r && (r.resumo || (r.fortes || []).length), achou: (st) => st.parecer, corpo: (p) => parBody(p) });
 const estrelas = (n) => `<span class="par-nota" aria-label="Nota ${String(n).replace(".", ",")} de 5">${[1, 2, 3, 4, 5].map((k) => `<span class="${n >= k ? "on" : n >= k - 0.5 ? "meia" : ""}">${ic("star", "sm")}</span>`).join("")}<b>${String(n).replace(".", ",")}</b></span>`;
 // o parecer (na ficha e na janela das Pesquisas da IA): a nota, o resumo, o preço, os pontos fortes e fracos, as dicas e as fontes
-function parBody(p) {
+export function parBody(p) {
   const lista = (icon, titulo, xs) => xs && xs.length ? `<div class="par-bloco"><b>${ic(icon, "sm")}${titulo}</b><ul>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
   const alts = (p.alternativas || []).length ? `<div class="par-bloco"><b>${ic("layers", "sm")}Outras opções</b><ul>${p.alternativas.map((a) => `<li><span class="par-alt">${esc(a.nome)}</span>${a.porque ? ` · ${esc(a.porque)}` : ""}</li>`).join("")}</ul></div>` : "";
   return `<div class="par">
@@ -52,7 +66,7 @@ function parBody(p) {
 // A Tabela FIPE de um veículo (o valor do mês pela BrasilAPI, guardado no servidor por uma semana): na ficha, o valor e de quando é a tabela, e o
 // Usar este valor (o valor do bem só muda por esse botão, com o Desfazer)
 const IFIPE = {};
-function loadItemFipe(it) {
+export function loadItemFipe(it) {
   const paint = () => {
     const dd = $('[data-slot="fipe"]', sheet ? sheet.dlg : document), r = IFIPE[it.id];
     if (!dd || !r || (sheet && sheet.itemId !== it.id)) return;
@@ -66,21 +80,21 @@ function loadItemFipe(it) {
     .catch((e) => { IFIPE[it.id] = { erro: (e && e.message) || "sem resposta agora", de: "" }; paint(); });
 }
 // o Usar este valor (o da Tabela FIPE e o do preço de mercado: só muda quando a pessoa toca)
-const usarValor = (it, valor) => (it && valor > 0 ? mudaItem(it, { value: valor }, { value: it.value }, `Valor: ${money(valor)}`) : undefined);
-const usarFipe = (it) => usarValor(it, (IFIPE[it.id] || {}).valor);
+export const usarValor = (it, valor) => (it && valor > 0 ? mudaItem(it, { value: valor }, { value: it.value }, `Valor: ${money(valor)}`) : undefined);
+export const usarFipe = (it) => usarValor(it, (IFIPE[it.id] || {}).valor);
 // Preço de mercado (usado no Brasil), na ficha de qualquer item da casa ou bem, só com a IA ligada; fica guardado até o item mudar. Usar este valor
 // muda o valor gravado só quando a pessoa toca, com Desfazer (como a Tabela FIPE).
-const mercOn = (it) => (aiOn() || serpMercOn()) && !isCons(it.room);
-const IMERC = pesqFicha({ ato: "item-merc", rota: "api/mercado", titulo: "Preço de mercado", icone: "wallet", vazio: () => mercDe(), botao: () => [serpMercOn() ? "search" : "spark", "Buscar preço de mercado"],
+export const mercOn = (it) => (aiOn() || serpMercOn()) && !isCons(it.room);
+export const IMERC = pesqFicha({ ato: "item-merc", rota: "api/mercado", titulo: "Preço de mercado", icone: "wallet", vazio: () => mercDe(), botao: () => [serpMercOn() ? "search" : "spark", "Buscar preço de mercado"],
   procurando: "Pesquisando preço de mercado…", desligada: () => (aiOn() || serpMercOn() ? "" : "Ligue a IA ou o SerpApi em Mais › Configurações › Integrações."),
   guardado: (r) => r && r.preco_medio, achou: (st) => st.mercado, corpo: (m, it) => mercBody(m, it) });
 // pelo parseMoney: «1.234» sem a vírgula é mil duzentos e trinta e quatro (virava R$ 1,23)
-const parseMercValor = (raw) => { const v = parseMoney(raw); return v > 0 ? v : NaN; };
+export const parseMercValor = (raw) => { const v = parseMoney(raw); return v > 0 ? v : NaN; };
 // EC-R45: os anúncios do preço, cada um com a condição (Usado ou Novo), o valor e a loja; a fonte da IA, só o nome
 const mercFontes = (fs) => ((fs || []).some((f) => f.cond) ? `<p class="man-fontes-h">Anúncios</p><ul class="man-fontes">${fs.map((f) => `<li>${linkFora(f.url, f.titulo || f.site)}
       <span class="merc-cond"><b>${f.cond === "usado" ? "Usado" : "Novo"}</b>${esc([f.preco ? money(f.preco) : "", f.loja].filter(Boolean).map((x) => ` · ${x}`).join(""))}</span></li>`).join("")}</ul>` : fontesHtml(fs));
-const mercDe = () => (serpMercOn() ? "Preço médio de um usado no Brasil, pelos anúncios do Mercado Livre e do Google Shopping." : "Preço médio de um usado no Brasil, pesquisado pela IA na internet.");
-function mercBody(m, it) {
+export const mercDe = () => (serpMercOn() ? "Preço médio de um usado no Brasil, pelos anúncios do Mercado Livre e do Google Shopping." : "Preço médio de um usado no Brasil, pesquisado pela IA na internet.");
+export function mercBody(m, it) {
   const cur = (it && D.itemById.get(it.id)) || it;
   const faixa = m.preco_min && m.preco_max ? `<p class="par-preco">${ic("tag", "sm")}<span>Faixa encontrada: <b>${esc(money(m.preco_min))} a ${esc(money(m.preco_max))}</b></span></p>` : "";
   const valPadrao = m.preco_medio ? (+m.preco_medio).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
@@ -97,12 +111,12 @@ function mercBody(m, it) {
 }
 const novasDe = (st) => ({ news: st.news, at: new Date().toISOString(), example: !!st.example });
 function poeNovas(it, r) { if (newsOv) { newsOv.itens = { ...(newsOv.itens || {}), [it.id]: r }; renderNews(); } return r; }
-const INEWS = pesqFicha({ ato: "item-news", rota: "api/news", titulo: "Novidades", icone: "spark", vazio: () => "Atualizações, recalls e modelos novos.", botao: () => ["search", "Buscar novidades"],
+export const INEWS = pesqFicha({ ato: "item-news", rota: "api/news", titulo: "Novidades", icone: "spark", vazio: () => "Atualizações, recalls e modelos novos.", botao: () => ["search", "Buscar novidades"],
   procurando: "Procurando novidades…", guardado: (r) => r && r.news, achou: (st, it) => poeNovas(it, novasDe(st)), corpo: (r, it) => newsListHtml(r, it), apagavel: (r) => newsCount(r), pinta: () => paintItemNews() });
 // Apagar as novidades de um equipamento (na ficha e na janela das Novidades): somem dele e dos outros cômodos com o mesmo, e não voltam nas próximas
 // conferências; o que sair de novo aparece
 const APAGA_NOVAS = { title: "Apagar as novidades?", body: "As novidades apagadas não voltam quando a IA conferir de novo.", ok: "Apagar", danger: true };
-async function dismissNews(it) {
+export async function dismissNews(it) {
   if (!await confirmBox(APAGA_NOVAS)) return null;
   try {
     const r = await API.del(`api/news?item=${encodeURIComponent(it.id)}`);
@@ -134,7 +148,7 @@ function paintItemNews() {
 const novasGuardadas = (de) => API.get(`api/news?${de}`).then((r) => { if (!r.news) throw new Error("Estas novidades não estão mais guardadas."); return r; });
 // o que já foi conferido fica guardado no servidor: abre na hora, sem chamar a IA
 function abreGuardadas(j, de) { j.mostra(`<p class="muted">Carregando…</p>`, false); j.abre(novasGuardadas(de), (e) => j.erro(e.message)); }
-function openNews(it, guardada = false) {
+export function openNews(it, guardada = false) {
   if (!aiOn()) { toast(IA_DESLIGADA); return; }
   janelaPesq({ titulo: "Novidades", icone: "spark", slot: "news", nome: it.name, item: it, giro: " lg", procurando: "Procurando novidades…", rota: "api/news", pedido: () => ({ item: it.id }),
     achou: (st) => poeNovas(it, novasDe(st)), corpo(r) { seenNews({ item: it.id }, r); return [newsListHtml(r, it), newsCount(r)]; }, apagar: () => dismissNews(it),
@@ -147,7 +161,7 @@ function openNews(it, guardada = false) {
 }
 // a janela de um app do celular: as novidades guardadas (ou a busca, se ainda não foi conferido), Buscar de novo e Deixar de fora; um deixado de
 // fora mostra só o Acompanhar, que volta a conferir
-function openAppNews(a0, guardada = false) {
+export function openAppNews(a0, guardada = false) {
   if (a0.pc ? !pcOn() : !appsOn()) return;
   let a = a0;
   const update = (fn) => { // o app na lista das Novidades, sem ler tudo de novo

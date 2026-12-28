@@ -1,10 +1,23 @@
 /* Salvar as mudanças: juntar com o que outra pessoa mudou, a fila e o Desfazer. */
-const api = DEMO ? apiDemo() : apiServidor;
+import { apiDemo } from "../api/demo.js";
+import { apiServidor, naoDeu } from "../api/server.js";
+import { pintarLado, pintarNav } from "../components/nav.js";
+import { FOLHA, pintarFolha } from "../components/sheet.js";
+import { clone, uid } from "../helpers/format.js";
+import { aplicarHoras } from "../screens/salary-hours.js";
+import { agendarDicas } from "../screens/saving-tips.js";
+import { toast } from "../shared/toast.js";
+import { DEMO } from "./constants.js";
+import { render } from "./render.js";
+import { JAN } from "./start.js";
+import { S, normalizar } from "./state.js";
 
-let fila = Promise.resolve();
+export const api = DEMO ? apiDemo() : apiServidor;
+
+export let fila = Promise.resolve();
 /* Desfazer um Apagar: o que a ação tirou volta para o mesmo lugar, o que ela mudou volta como era e o que ela criou
    (a linha que pula um mês de um fixo) sai. O que outro aparelho mudou depois fica. */
-const LISTAS_DESFAZER = ['lancamentos', 'recorrencias', 'investimentos', 'bancos', 'beneficios', 'metas', 'categorias', 'horas', 'cofrinhos', 'financiamentos'];
+export const LISTAS_DESFAZER = ['lancamentos', 'recorrencias', 'investimentos', 'bancos', 'beneficios', 'metas', 'categorias', 'horas', 'cofrinhos', 'financiamentos'];
 const fotografia = d => Object.fromEntries(LISTAS_DESFAZER.map(k => [k, clone(d[k] || [])]));
 function desfazerPara(d, antes, depois) {
   const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -75,8 +88,8 @@ let PERDIDO = null;  // {id, antes, depois, folha}
 const MUDOU_LA = 'Os dados mudaram em outro aparelho. Confira e tente de novo.', ANTES_SALVA = 'A mudança de antes foi salva. Confira e tente de novo.';
 // dentro de um mut: a mudança não cabe nos dados de agora (o outro aparelho já fez, ou tirou o que ela mudava). A frase vai no aviso;
 // com fecha, a janela fecha; sem, ela continua, desenhada com os dados de agora
-const INV_SUMIU = 'Esse investimento foi apagado em outro aparelho.';
-const recusar = (frase = MUDOU_LA, fecha = false) => { throw Object.assign(new Error(frase), { recusa: true, fecha }); };
+export const INV_SUMIU = 'Esse investimento foi apagado em outro aparelho.';
+export const recusar = (frase = MUDOU_LA, fecha = false) => { throw Object.assign(new Error(frase), { recusa: true, fecha }); };
 function mesmaMudanca(antes, a, b) {  // os ids novos e a hora do relógio mudam a cada vez: não contam
   const texto = d => JSON.stringify(CAMPOS_DADOS.map(k => d[k] ?? null)), velho = texto(antes);
   const sem = d => {
@@ -90,7 +103,7 @@ function mesmaMudanca(antes, a, b) {  // os ids novos e a hora do relógio mudam
 /* Grava a mudança (mut) e mostra ok. Com desfazer, o aviso ganha o Desfazer (para os Apagar): true volta as listas como estavam; uma função é a
    mudança contrária. calado: o que o app grava sozinho não avisa nada, nem o erro, e só mexe no número do Agora. O mut pode rodar mais de uma vez
    (outro aparelho gravou antes): o que ele soma sai dos dados que recebe, e não de uma conta feita fora dele, e o recusar dele para tudo. */
-function persistir(mut, ok, desfazer, calado = false) {
+export function persistir(mut, ok, desfazer, calado = false) {
   fila = fila.catch(() => {}).then(async () => {
     const mudar = d => { const n = clone(d); mut(n); if (!n._zerar) aplicarHoras(n); return n; };  // As horas no salário (o servidor faz o mesmo ao gravar)
     const parar = (frase, dele, fecha = false) => {

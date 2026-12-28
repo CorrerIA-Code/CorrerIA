@@ -1,4 +1,14 @@
 /* Exportar e importar. */
+import { copia, erroMsg, igual, toast } from "../api/server.js";
+import { $, arr } from "../core/boot.js";
+import { tudo } from "../core/navigation.js";
+import { DADOS, salvar, setIMPORTA } from "../core/save.js";
+import { MODO, estado, normaliza } from "../core/state.js";
+import { corta, norm } from "../helpers/format.js";
+import { guardarVersao } from "./integrations.js";
+import { garanteListaPadrao, idLista, juntaE, listaObj } from "./lists.js";
+import { pintaAjustes } from "./settings-options.js";
+
 // exportar e importar a lista
 ['expXlsx', 'expJson', 'expOf', 'expBanco'].forEach(function(id){
   $(id).addEventListener('click', function(e){
@@ -77,6 +87,6 @@ function importa(dado){
   var jt = juntados ? juntados + (juntados === 1 ? ' data de compra foi juntada' : ' datas de compra foram juntadas') : '';
   msg.textContent = [novos ? (novos === 1 ? '1 item novo entrou' : novos + ' itens novos entraram') + ' na lista' + (jt ? ', e ' + jt : '') + '.' : jt && jt + '.',
     mais.length ? (novos || jt ? 'Vieram também ' : 'Vieram ') + juntaE(mais) + '.' : ''].filter(Boolean).join(' ');
-  IMPORTA = !!DADOS.nao_abriu;
+  setIMPORTA(!!DADOS.nao_abriu);
   salvar('Lista importada'); tudo(); pintaAjustes();
 }

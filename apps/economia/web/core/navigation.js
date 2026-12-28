@@ -1,16 +1,48 @@
 /* Abrir uma tela, o Voltar e o histórico do navegador. */
+import { BASE, erroMsg, lida, toast } from "../api/server.js";
+import { USO, carregaUso } from "../components/ai-usage.js";
+import { fechaPrazos } from "../components/custom-field.js";
+import { marcaAbas } from "../components/folds.js";
+import { pintaLado } from "../components/nav.js";
+import { CFG_Q, aplicaBuscaCfg, setCFG_Q } from "../components/search-box.js";
+import { pintaSel } from "../components/selection.js";
+import { chave, dataAno, pct } from "../helpers/format.js";
+import { idOf } from "../helpers/offers.js";
+import { carregaNovidades } from "../screens/about.js";
+import { carregaAcesso } from "../screens/access.js";
+import { carregaBackups } from "../screens/backups.js";
+import { carregaGraficos } from "../screens/charts.js";
+import { CMP, pintaCmp, setCMP } from "../screens/compare.js";
+import { pintaContas } from "../screens/coupons.js";
+import { carregaComb } from "../screens/fuel.js";
+import { pintaHist } from "../screens/history.js";
+import { pintaHero } from "../screens/home.js";
+import { carregaShopee } from "../screens/integrations.js";
+import { SELL, alinhaMelhorLista, pintaLista, setSELL } from "../screens/list.js";
+import { corDaCasa, pintaOfertasTela } from "../screens/offers.js";
+import { repEditar } from "../screens/restock-form.js";
+import { carregaRepFontes, pintaReposicao } from "../screens/restock.js";
+import { pintaPerfil } from "../screens/settings-look.js";
+import { carregaDiretas, iaOn } from "../screens/settings-options.js";
+import { pintaLojas } from "../screens/stores.js";
+import { arrastarTelas } from "../shared/swipe.js";
+import { $, arr, esc } from "./boot.js";
+import { gravadoFora } from "./save.js";
+import { CONFIG_ABAS, D, KEY, MAIS_IDS, MAIS_TELAS, MODO, PAGINA, ROTULO_TAG, TITULOS, VIEWS, estado, exemplo, gravarLocal, ui } from "./state.js";
+import { salvarUI } from "./theme.js";
+
 /* Quais ofertas são um item da lista, quem diz é o servidor (o ofertas_na_lista: a regra do Buscar item, a mesma do aviso de oferta no celular). A
    conta daqui, que vale até ele responder e no exemplo, só vê o nome que começa pelas mesmas três palavras. Ele conta com o que está gravado (a
    BASE): pergunta de novo só quando muda algo que mexe na resposta. */
 var DA_LISTA = {}, DL_DE = '', DL_D = null, DL_T = null;  // DL_DE: a última pergunta; DL_D: de que ofertas é a última resposta
-function naLista(o){
+export function naLista(o){
   var k = chave(o.produto), dele = arr(DA_LISTA[idOf(o)]), l = estado.lista;
   for (var i = 0; i < l.length; i++) if (chave(l[i].produto) === k || dele.indexOf(l[i].produto) >= 0) return true;
   return false;
 }
-function ofDe(){ return [D.atualizado_em, D.gerado_em].join(); }
-function daListaLendo(){ return MODO === 'addon' && !exemplo && DL_D !== ofDe(); }
-function pedeDaLista(){
+export function ofDe(){ return [D.atualizado_em, D.gerado_em].join(); }
+export function daListaLendo(){ return MODO === 'addon' && !exemplo && DL_D !== ofDe(); }
+export function pedeDaLista(){
   clearTimeout(DL_T);
   if (MODO !== 'addon' || exemplo || !estado.lista.length) return;
   DL_T = setTimeout(function(){
@@ -33,28 +65,28 @@ function pedeDaLista(){
   }, 300);
 }
 function interesse(o){ return arr(o.tags).filter(function(t){ return estado.perfil.interesses.indexOf(t) >= 0; })[0]; }
-function porQue(o){
+export function porQue(o){
   if (naLista(o)) return 'Está na sua lista';
   var i = interesse(o); if (i) return 'Você se interessa por ' + ROTULO_TAG[i];
   if (pct(o) >= 50 && !o.site_novo) return 'Mais de 50% de desconto';
   return '';
 }
 // A oferta de um site com menos de 6 meses fica na lista com a etiqueta, sempre por último, e nunca é o Destaque nem o menor preço
-function chipNovo(desde){ return '<span class="chip deal" title="O site existe desde ' + dataAno(desde) + '">Site novo</span>'; }
-function nota(o){ return (naLista(o) ? 1000 : 0) + (interesse(o) ? 500 : 0) + pct(o) - (o.tipo === 'clube' && estado.clubes.indexOf(o.rede) < 0 ? 300 : 0); }
+export function chipNovo(desde){ return '<span class="chip deal" title="O site existe desde ' + dataAno(desde) + '">Site novo</span>'; }
+export function nota(o){ return (naLista(o) ? 1000 : 0) + (interesse(o) ? 500 : 0) + pct(o) - (o.tipo === 'clube' && estado.clubes.indexOf(o.rede) < 0 ? 300 : 0); }
 
 // ---------- telas ----------
 // Mais é um menu, como no GerencIA e no InventarIA: Casa e Lojas (as funções do app), Configurações (em abas) e, por
 // último, Sobre, cada um na sua tela. tela: uma de MAIS_IDS abre a tela; sem ela, Mais abre no menu, e qualquer outro
 // caminho (abas de baixo, barra lateral, arrastar, ‹ Mais) sai da tela.
-function naReposicao(){ return ui.view === 'mais' && ui.maisTela === 'reposicao'; }
-function naLojas(){ return ui.view === 'mais' && ui.maisTela === 'lojas'; }
-function naOfertas(){ return ui.view === 'ofertas'; }
-var LADO_MAIS = ['reposicao', 'graficos', 'relatorio'];  // as telas do Mais que ficam também na barra lateral
+export function naReposicao(){ return ui.view === 'mais' && ui.maisTela === 'reposicao'; }
+export function naLojas(){ return ui.view === 'mais' && ui.maisTela === 'lojas'; }
+export function naOfertas(){ return ui.view === 'ofertas'; }
+export var LADO_MAIS = ['reposicao', 'graficos', 'relatorio'];  // as telas do Mais que ficam também na barra lateral
 var TELA_DE = null;  // a aba de baixo de onde um atalho abriu a tela (Preencher o perfil, Buscar sem CEP): o Voltar volta para ela
-function irPara(v, tela){
-  if (CMP && v !== 'lista'){ CMP = null; pintaCmp(); }  // o Comparar é só da Minha lista
-  if (SELL && (SELL.rep ? !(v === 'mais' && tela === 'reposicao') : v !== 'lista')){ var rs = SELL.rep; SELL = null; pintaSel(); if (rs) pintaReposicao(); }  // o Selecionar também (o da Reposição acaba ao sair dela)
+export function irPara(v, tela){
+  if (CMP && v !== 'lista'){ setCMP(null); pintaCmp(); }  // o Comparar é só da Minha lista
+  if (SELL && (SELL.rep ? !(v === 'mais' && tela === 'reposicao') : v !== 'lista')){ var rs = SELL.rep; setSELL(null); pintaSel(); if (rs) pintaReposicao(); }  // o Selecionar também (o da Reposição acaba ao sair dela)
   fechaPrazos();
   var de = ui.view, antes = ui.view === 'mais' ? ui.maisTela : '';
   ui.view = v; ui.maisTela = v === 'mais' && MAIS_IDS.indexOf(tela) >= 0 ? tela : ''; salvarUI();
@@ -80,7 +112,7 @@ function irPara(v, tela){
   if (t === 'sobre') carregaNovidades();
   if ((t === 'graficos' || t === 'relatorio') && typeof carregaGraficos === 'function') carregaGraficos();
   $('cfgLinha').hidden = t !== 'config';  // 1.72.1: a busca e, ao lado, o Abrir tudo e o Fechar tudo
-  if (t !== 'config' && CFG_Q){ CFG_Q = ''; $('cfgBuscaIn').value = ''; aplicaBuscaCfg(); }
+  if (t !== 'config' && CFG_Q){ setCFG_Q(''); $('cfgBuscaIn').value = ''; aplicaBuscaCfg(); }
   if (t === 'config') abaConfig(ui.maisAba); else CONFIG_ABAS.forEach(function(x){ $('mp-' + x).hidden = true; });
   if (t === 'config' && CFG_Q) aplicaBuscaCfg();
   // Em Mais › Reposição, o Adicionar do alto (e o F2) é a Nova reposição; o botão do fim fica só no celular, que não tem o Adicionar do alto: o
@@ -93,7 +125,7 @@ function irPara(v, tela){
   pintaLado();
 }
 // Configurações em abas, como nos outros apps: Integrações, Dados, Aparência e Opções (a aba fica guardada)
-function abaConfig(k){
+export function abaConfig(k){
   if (CONFIG_ABAS.indexOf(k) < 0) k = 'integracoes';
   ui.maisAba = k; salvarUI(); fechaPrazos();
   CONFIG_ABAS.forEach(function(x){
@@ -110,7 +142,7 @@ function abaConfig(k){
   if (k === 'integracoes' && typeof carregaShopee === 'function') carregaShopee();
 }
 // abre uma tela de Mais (com a aba, em Configurações), no alto ou no quadro pedido
-function abrirMais(tela, aba, alvo){
+export function abrirMais(tela, aba, alvo){
   if (aba) ui.maisAba = aba;
   irPara('mais', tela);
   if (alvo && $(alvo)) $(alvo).scrollIntoView({block:'start'}); else window.scrollTo(0, 0);
@@ -132,7 +164,7 @@ $('views').addEventListener('click', function(e){ var b = e.target.closest('butt
 // ----- Mais › Sobre: a última linha do menu de Mais. Quem faz os apps (CorrerIA Code), os apps da família, cada um com a sua
 // linha e o link para o GitHub, e Meu GitHub. A mesma página dos outros apps (o about.js do CronologIA): só muda "Este app".
 // a versão fica só no config.yaml: o tools/montar_pagina.py põe aqui, na página do add-on (na fonte, fica o marcador)
-var VERSAO = '__VERSAO__';
+export var VERSAO = '__VERSAO__';
 if (!/^\d/.test(VERSAO)) VERSAO = '';
 $('maisVolta').addEventListener('click', function(){ irPara('mais'); window.scrollTo(0, 0); });
 // Uma tela de Mais (Casa, Lojas, Configurações, Sobre) ocupa uma entrada no histórico ({tela}), como no GerencIA: o
@@ -147,7 +179,7 @@ function poeEsperadas(){
   var l = ESPERA_ENTRADA; ESPERA_ENTRADA = [];
   l.forEach(function(x){ if (x.aberto()){ try { history.pushState(x.estado(), '', x.url); } catch { /* sem histórico */ } } });
 }
-function poeEntrada(estado, aberto, url){
+export function poeEntrada(estado, aberto, url){
   (ESPERA_ENTRADA = ESPERA_ENTRADA || []).push({estado:estado, aberto:aberto, url:url});
   if (comToque()) poeEsperadas();
 }
@@ -155,7 +187,7 @@ function aoToque(){ if (ESPERA_ENTRADA.length && comToque()) poeEsperadas(); }
 document.addEventListener('click', aoToque, true);
 document.addEventListener('keydown', aoToque, true);
 var TELA_VISTA = '';
-function histTela(){ try { return (history.state && history.state.tela) || ''; } catch { return ''; } }
+export function histTela(){ try { return (history.state && history.state.tela) || ''; } catch { return ''; } }
 function marcarTela(){
   var agora = ui.view === 'mais' ? ui.maisTela : '', antes = TELA_VISTA;
   TELA_VISTA = agora;
@@ -187,11 +219,11 @@ arrastarTelas({pode:function(){ return estado && !window.matchMedia('(min-width:
     v.animate([{opacity:0, transform:'translateX(' + (d > 0 ? 40 : -40) + 'px)'}, {opacity:1, transform:'none'}], {duration:280, easing:'cubic-bezier(0.2, 0.8, 0.2, 1)'});
 }});
 
-function tudo(){ corDaCasa(); pintaOfertasTela(); pintaLista(); pintaLojas(); pintaContas(); pintaPerfil(); pintaLado(); pintaHist(); pintaReposicao(); }
+export function tudo(){ corDaCasa(); pintaOfertasTela(); pintaLista(); pintaLojas(); pintaContas(); pintaPerfil(); pintaLado(); pintaHist(); pintaReposicao(); }
 // A cor do app vale para a casa toda, como nos outros apps: fica no config.json (cor, cor_dia). O aparelho guarda uma cópia (ui.cor, ui.corDia) só
 // para o script do <head> pintar sem piscar. Na primeira vez, a casa adota a deste aparelho. só a cor vai para o servidor (api/cor), sem mexer no
 // resto da configuração; fora do add-on, fica no exemplo
-function gravaCor(msg){
+export function gravaCor(msg){
   if (MODO !== 'addon'){ gravarLocal(KEY, estado); if (msg) toast(msg); return; }
   var foi = {cor:estado.cor, cor_dia:estado.cor_dia};
   fetch('api/cor', {method:'POST', headers:{'Content-Type':'application/json', 'X-Pagina':PAGINA}, body:JSON.stringify(foi)})

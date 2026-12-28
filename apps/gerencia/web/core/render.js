@@ -1,5 +1,28 @@
 /* Desenhar a tela inteira e trocar de tela. */
-function render() {
+import { FALTA } from "../api/server.js";
+import { aplicarCampos } from "../components/fields.js";
+import { pintarLado, pintarNav } from "../components/nav.js";
+import { BUSCA, MAIS_TELAS, aplicarBuscas, iaOn, maisAba, maisTela, temBusca } from "../components/search.js";
+import { FOLHA, VOLTA, iconesCampos, pintarFolha, setTELA_PEND } from "../components/sheet.js";
+import { ajustarTextos, aplicarDobras, desenharGraficos } from "../components/tabs-and-folds.js";
+import { carregarIA, carregarUso, usoVelho } from "../components/voice.js";
+import { temCaixa } from "../helpers/cash-math.js";
+import { telaCaixa } from "../screens/cash.js";
+import { DESENHOS } from "../screens/charts.js";
+import { verAvisos } from "../screens/goals.js";
+import { telaInicio } from "../screens/home.js";
+import { focoInvest, telaInvest } from "../screens/investments.js";
+import { telaMais } from "../screens/more.js";
+import { pintarRelatorio } from "../screens/report.js";
+import { pedirBackups } from "../screens/settings-data.js";
+import { CAM } from "../shared/camera.js";
+import { marcarAbas } from "../shared/tab-edges.js";
+import { $, DEMO } from "./constants.js";
+import { entraDe, setEntraDe } from "./events-input.js";
+import { S, salvarUI } from "./state.js";
+import { aplicarTema } from "./theme.js";
+
+export function render() {
   if (!S.d) return;
   aplicarTema();
   const telas = { inicio: telaInicio, caixa: telaCaixa, investimentos: telaInvest, mais: telaMais };
@@ -36,11 +59,13 @@ function render() {
 // Uma tela de Mais ocupa uma entrada no histórico ({ tela }): o Voltar do celular (ou do navegador) volta para onde
 // se estava, o menu (ou a aba do atalho que abriu a tela). Saindo da tela de outro jeito (‹ Mais, a barra de baixo,
 // arrastar), a entrada dela é desfeita, para o Voltar seguinte não cair nela. As janelas (folhas) ficam por cima.
-let TELA_VISTA = '', TELA_DE = null;
-const histTela = () => { try { return (history.state && history.state.tela) || ''; } catch { return ''; } };
-function marcarTela() {
+export let TELA_VISTA = '', TELA_DE = null;
+export function setTELA_VISTA(v) { return (TELA_VISTA = v); }
+export function setTELA_DE(v) { return (TELA_DE = v); }
+export const histTela = () => { try { return (history.state && history.state.tela) || ''; } catch { return ''; } };
+export function marcarTela() {
   if (FOLHA || CAM) return;
-  if (VOLTA !== null) { TELA_PEND = true; return; }  // o pushState antes do Voltar pendente: o Voltar o desfaria
+  if (VOLTA !== null) { setTELA_PEND(true); return; }  // o pushState antes do Voltar pendente: o Voltar o desfaria
   const agora = maisTela(), antes = TELA_VISTA;
   TELA_VISTA = agora;
   if (agora === antes) return;
@@ -50,8 +75,8 @@ function marcarTela() {
   } catch { /* ok */ }
 }
 // um atalho para um quadro de Mais (Índices, Dicas...) abre a tela (e a aba de Configurações) onde ele está
-const MAIS_ANCORA = { indices: ['invest'], oportunidades: ['invest'], 'op-oport': ['config', 'opcoes'], 'op-ben': ['config', 'opcoes'], 'perda-bens': ['config', 'opcoes'], dicas: ['invest'], fixos: ['caixa'], categorias: ['categorias'], ia: ['config', 'integracoes'], bens: ['config', 'integracoes'] };
-function irPara(tab, ancora, tela = '') {
+export const MAIS_ANCORA = { indices: ['invest'], oportunidades: ['invest'], 'op-oport': ['config', 'opcoes'], 'op-ben': ['config', 'opcoes'], 'perda-bens': ['config', 'opcoes'], dicas: ['invest'], fixos: ['caixa'], categorias: ['categorias'], ia: ['config', 'integracoes'], bens: ['config', 'integracoes'] };
+export function irPara(tab, ancora, tela = '') {
   if (tela === 'relob') { S.ui.relAba = 'ob'; tela = 'relatorio'; }  // A aba Benefícios e oportunidades do Relatório
   const de = S.ui.tab, antes = maisTela();
   S.ui.tab = tab;
@@ -63,7 +88,7 @@ function irPara(tab, ancora, tela = '') {
   render();
   if (entraDe) { // arrastou para o lado: a tela nova entra pelo lado para onde o dedo foi
     const d = entraDe;
-    entraDe = 0;
+    setEntraDe(0);
     const app = $('#app');
     if (app.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       app.animate([{ opacity: 0, transform: `translateX(${d > 0 ? 40 : -40}px)` }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });

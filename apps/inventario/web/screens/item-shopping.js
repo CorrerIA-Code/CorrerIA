@@ -1,10 +1,20 @@
 /* A ficha do item: as compras. */
+import { API, naoVeio } from "../api/server.js";
+import { openDialog, requestClose } from "../components/dialog.js";
+import { dlgT, oti } from "../components/item-row.js";
+import { fail, toast } from "../components/toast.js";
+import { durNum, durText } from "../core/constants.js";
+import { sheet } from "../core/router.js";
+import { D, S } from "../core/state.js";
+import { $, $$, esc, ic, icTxt, int } from "../helpers/format.js";
+import { pintaAgora } from "./home.js";
+
 // -- Compras no EconomIA (com Consumíveis do InventarIA ligado lá): na ficha de um consumível, se ele está na lista de compras, as últimas compras e
 // a Reposição, e os botões Pôr na lista e Repor (a cada duração dele).
-const COMPRAS = { id: null, st: null }; // st: {c} | {erro} | null (carregando)
+export const COMPRAS = { id: null, st: null }; // st: {c} | {erro} | null (carregando)
 // O carrinho da linha liga e desliga; a tela lembra os que estão na lista (o que o EconomIA disse por último) e pinta o botão de cada um
-const NA_LISTA = new Set(), LISTA_EM = new Map(); // LISTA_EM: quando a tela soube de cada um por último
-function marcaCompra(id, on, pinta = true) {
+export const NA_LISTA = new Set(), LISTA_EM = new Map(); // LISTA_EM: quando a tela soube de cada um por último
+export function marcaCompra(id, on, pinta = true) {
   const mudou = NA_LISTA.has(id) !== on;
   LISTA_EM.set(id, Date.now());
   if (on) NA_LISTA.add(id); else NA_LISTA.delete(id);
@@ -22,7 +32,7 @@ function marcaCompra(id, on, pinta = true) {
 const diaBr = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || "") ? `${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : "");
 // O Em qual lista? como um campo (o título a 7 px das escolhas) e as listas em botões do padrão (a borda, 50 px, o raio e a cor dos outros botões da
 // ficha), duas por linha
-function comprasHtml(it) {
+export function comprasHtml(it) {
   const st = COMPRAS.id === it.id ? COMPRAS.st : null;
   if (!st) return `<p class="muted">Carregando…</p>`;
   if (st.erro) return naoVeio(st.erro, 'data-act="de-novo" data-de="compras"');
@@ -48,7 +58,7 @@ function paintCompras(it) {
   const el = sheet && sheet.itemId === it.id ? $('[data-slot="compras-lista"]', sheet.dlg) : null;
   if (el) el.innerHTML = comprasHtml(it);
 }
-function loadCompras(it) {
+export function loadCompras(it) {
   if (COMPRAS.id === it.id && COMPRAS.st && COMPRAS.nome === it.name) { paintCompras(it); return; }
   Object.assign(COMPRAS, { id: it.id, nome: it.name, st: null });
   paintCompras(it);
@@ -56,7 +66,7 @@ function loadCompras(it) {
     .then((r) => { marcaCompra(it.id, !!(r.compras && r.compras.na_lista)); if (COMPRAS.id === it.id) { COMPRAS.st = { c: r.compras }; paintCompras(it); } })
     .catch((e) => { if (COMPRAS.id === it.id) { COMPRAS.st = { erro: e }; paintCompras(it); } });
 }
-async function compraFazer(b) {
+export async function compraFazer(b) {
   const it = D.itemById.get(b.dataset.id);
   if (!it || b.disabled) return;
   const st = COMPRAS.id === it.id ? COMPRAS.st : null;
@@ -85,7 +95,7 @@ async function compraFazer(b) {
   } catch (e) { b.disabled = false; fail(e); }
 }
 // Atalho direto na linha do consumível
-async function linhaCompra(it, b) {
+export async function linhaCompra(it, b) {
   if (!it || !(it.id.startsWith("peca:") ? S.lista : S.economia) || (b && b.disabled)) return;
   // O botão desligado perde o foco do teclado; a resposta o devolve antes de pintar (no Agora, a linha sai e o foco passa para a seguinte)
   const noFoco = b && document.activeElement === b;
@@ -149,11 +159,11 @@ async function linhaCompra(it, b) {
     await por("");
   } catch (e) { fail(e); } finally { solta(); }
 }
-const PRAZOS = [["", "Sem prazo"], [0, "Hoje"], [1, "Amanhã"], [7, "Em 7 dias"], [30, "Em 30 dias"], ["outra", "Outra data"]];
+export const PRAZOS = [["", "Sem prazo"], [0, "Hoje"], [1, "Amanhã"], [7, "Em 7 dias"], [30, "Em 30 dias"], ["outra", "Outra data"]];
 // A Garantia até (o valor: os meses a partir de hoje)
-const CHEGOU = [["", "Não", "close"], ["hoje", "Chegou hoje", "sun"], ["ontem", "Chegou ontem", "history"], ["outra", "Outro dia", "calendar"]];
-const GARANTIAS = [["", "Sem garantia", "close"], ["12", "Em 1 ano", "calendar"], ["24", "Em 2 anos", "calendar"], ["outra", "Outra data", "calendar"]];
+export const CHEGOU = [["", "Não", "close"], ["hoje", "Chegou hoje", "sun"], ["ontem", "Chegou ontem", "history"], ["outra", "Outro dia", "calendar"]];
+export const GARANTIAS = [["", "Sem garantia", "close"], ["12", "Em 1 ano", "calendar"], ["24", "Em 2 anos", "calendar"], ["outra", "Outra data", "calendar"]];
 // IN-R46: a Validade de um consumível (o valor: os meses a partir de hoje)
-const VALIDADES = [["", "Sem validade", "close"], ["1", "Em 1 mês", "calendar"], ["6", "Em 6 meses", "calendar"], ["12", "Em 1 ano", "calendar"],
+export const VALIDADES = [["", "Sem validade", "close"], ["1", "Em 1 mês", "calendar"], ["6", "Em 6 meses", "calendar"], ["12", "Em 1 ano", "calendar"],
   ["24", "Em 2 anos", "calendar"], ["outra", "Outra data", "calendar"]];
-const PRAZO_IC = { "": "close", 0: "sun", 1: "clock", 7: "calendar", 30: "calendar" };
+export const PRAZO_IC = { "": "close", 0: "sun", 1: "clock", 7: "calendar", 30: "calendar" };

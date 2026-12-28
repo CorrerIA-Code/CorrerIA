@@ -19,7 +19,7 @@ casa e a criação clara vão na hora; o resto, só depois do «sim» da pessoa.
 - **Quem abre**: nasce só para quem administra, porque aqui ficam o token da Meta, a chave secreta, os números das pessoas e a aprovação das IAs
   conectadas. É conferido em cada pedido do Ingress (`acesso.py`).
 - **Os dados**: `/data/config.json` (as chaves e as escolhas), o banco `/data/correria.db` (as conversas, as rondas, o uso) e `/data/mcp.json` (as conexões,
-  com os tokens só em hash), todos com permissão só do dono.
+  com os tokens só em hash), todos com permissão 600.
 - **O contrato com os outros apps** está nos `contract*.md` da skill `ai-standards`. Mudar um formato exige mudar os outros apps na mesma versão.
 - O programa do site (`site/`) e os aplicativos (`android/`) são da raiz, com as regras na skill `self-hosted`.
 

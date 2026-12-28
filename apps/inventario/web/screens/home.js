@@ -1,9 +1,28 @@
 /* A tela Agora. */
+import { API } from "../api/server.js";
+import { bilhetesFaltam, garDias, prazoDe } from "../components/fields.js";
+import { foldSecs } from "../components/folds.js";
+import { itemRow, roomRow, secIc } from "../components/item-row.js";
+import { procurar } from "../components/search-box.js";
+import { fail, toast } from "../components/toast.js";
+import { faltam, fimData } from "../core/constants.js";
+import { captureFocus, refreshAll, renderView, restoreFocus } from "../core/render.js";
+import { base, sheet } from "../core/router.js";
+import { D, S, TIPO, aiOn, apOn, appsOn, bensId, bensOn, comprasPeca, consId, consOn, deprecOn, garOn, itensOn, luzOn, newsOn, pcOn, pilTxt, tiposOn, vl } from "../core/state.js";
+import { $, MULTI_PICK, PREVIEW, ago, esc, ic, int, money, moneyR, numTxt, parseDate, pct, pctFmt, plural, shortDateTime } from "../helpers/format.js";
+import { cartoesGraf, ordemGraficos } from "../shared/card-order.js";
+import { administra } from "../shared/home-assistant.js";
+import { JANELA } from "../shared/window-mode.js";
+import { AGORA_CARTOES, AGORA_IDS, AGORA_VISTOS, graficosAMostrar, setAGORA_VISTOS } from "./charts.js";
+import { durToques } from "./consumable-duration.js";
+import { openAppNews, openNews } from "./item-research.js";
+import { LISTA_EM, NA_LISTA, marcaCompra } from "./item-shopping.js";
+
 // O arquivo dos dados estragou. O app volta sozinho à versão mais nova que abre (o cartão fica no alto do Agora até alguém da casa tocar em Entendi)
 // ou, sem nenhuma, não grava nada por cima até restaurar, importar ou começar do zero: as telas dos dados mostram só o cartão, e nada abre para
 // cadastrar o que não ficaria guardado
-const naoAbriu = () => `Não consegui abrir os dados guardados. Nada foi apagado. ${administra() ? "Restaure um backup ou importe um arquivo." : "Quem administra pode restaurar uma versão."}`;
-function avisoDados() {
+export const naoAbriu = () => `Não consegui abrir os dados guardados. Nada foi apagado. ${administra() ? "Restaure um backup ou importe um arquivo." : "Quem administra pode restaurar uma versão."}`;
+export function avisoDados() {
   if (!S.naoAbriu && !S.voltou) return "";
   const dono = administra();
   return `<section class="sec" id="home-dados">
@@ -14,13 +33,13 @@ function avisoDados() {
         <button type="button" class="btn" data-act="dados-entendi">${ic("check")}Entendi</button></div>`}
     </section>`;
 }
-async function dadosEntendi() {
+export async function dadosEntendi() {
   try { await API.post("api/dados/entendi"); S.voltou = ""; renderView(false); }
   catch (e) { fail(e); }
 }
 // o fio da etiqueta: vai do alto até o furo (a metade da altura dela), seja qual for a altura
 const FIO = `<svg class="string" viewBox="0 0 120 132" preserveAspectRatio="none" aria-hidden="true"><path d="M36 132 C 35 104, 28 50, 25 0"/></svg>`;
-function viewHome() {
+export function viewHome() {
   if (itensOn() && !D.rooms.length) {
     const dono = administra(); // Importar um backup é de quem administra
     return `${avisoDados()}<section class="hero welcome">
@@ -118,7 +137,7 @@ const acabamAte = (dias) => D.consItems.map((it) => [faltam(fimData({ ...it, ...
   .sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name, "pt-BR")).map((x) => x[1]);
 const acabando = () => acabamAte(ACABA_LOGO).filter((it) => !(S.economia && NA_LISTA.has(it.id)));
 const novasLer = () => (newsOn() ? (S.novas || []).filter((n) => (n.tipo === "app" ? (n.pc ? pcOn() : appsOn()) : D.itemById.has(n.id))) : []);
-const notasLancar = () => (itensOn() || consOn() ? S.notas || [] : []);
+export const notasLancar = () => (itensOn() || consOn() ? S.notas || [] : []);
 /* IN-N02: Pilhas fracas: os itens associados a um aparelho com 20% de bateria ou menos, com a pilha que cada um usa; como nos consumíveis, a pilha
    que já está na lista de compras sai */
 const pilhasFracas = () => (apOn() ? (S.pilhas || []).filter((p) => D.itemById.has(p.id) && !(S.economia && NA_LISTA.has(p.compra.id))) : []);
@@ -139,8 +158,8 @@ function pilhasCard() {
   const ps = pilhasFracas();
   return acaoCard("pilhas", ps.length, `<ul class="ilist">${ps.map((p) => itemRow(D.itemById.get(p.id), { pilha: p })).join("")}</ul>`);
 }
-const notaQtd = (p) => plural(p.qtd_itens, "item", "itens");
-const notaGasto = (p) => (p.gasto_duvida ? "Confira o gasto no GerencIA" : "Falta o gasto no GerencIA"); // O gasto pode ter entrado lá
+export const notaQtd = (p) => plural(p.qtd_itens, "item", "itens");
+export const notaGasto = (p) => (p.gasto_duvida ? "Confira o gasto no GerencIA" : "Falta o gasto no GerencIA"); // O gasto pode ter entrado lá
 function notasCard() {
   const ns = notasLancar();
   return acaoCard("notas", ns.length, `<ul class="nlist">${ns.map((p) => `<li><button type="button" class="nrow" data-act="nota-ver" data-id="${esc(p.chave)}"><span class="nb"><b>${esc(p.emitente)}</b>
@@ -181,8 +200,8 @@ function devolverCard() {
 /* o número, na barra lateral e na aba do celular (o .side-badge e o .badge do ResolvIA), com a frase do CronologIA para quem
    usa o leitor de tela. Um cartão escondido na Ordem dos cartões não conta, nem com o Agora no Vamos começar (sem cartões);
    zero, sem número */
-let contaDia = "";
-function pintaConta() {
+export let contaDia = "";
+export function pintaConta() {
   const oc = cartoesGraf(S.settings.agora_ocultos, AGORA_IDS);
   const n = S.naoAbriu || (itensOn() && !D.rooms.length) ? 0 : Object.keys(AGORA_ACAO).reduce((s, id) => s + (oc.includes(id) ? 0 : AGORA_ACAO[id]().length), 0);
   const txt = `Agora: ${plural(n, "item precisa", "itens precisam")} de atenção`;
@@ -197,7 +216,7 @@ function pintaConta() {
 }
 // os três cartões e o número mudam no lugar: a resposta do EconomIA chega depois da tela, e quem já escreve no Procurar não perde nada (na virada do
 // dia, também as Garantias vencendo)
-function pintaAgora() {
+export function pintaAgora() {
   pintaConta();
   if (base.name !== "home" || !$("#view > .hero")) return;
   const t = document.createElement("template");
@@ -224,8 +243,9 @@ function pintaAgora() {
    consumíveis mudam e, aberta, a cada LISTA_VALE. Sem resposta, ninguém some e nada aparece na tela. De todos, e não só dos que acabam: o carrinho
    dizia Pôr do que já estava na lista, e o toque tirava. */
 const LISTA_VALE = 180000;
-let listaDe = "", listaEm = 0, listaPedida = false;
-function conferirLista() {
+export let listaDe = "", listaEm = 0, listaPedida = false;
+export function setListaDe(v) { return (listaDe = v); }
+export function conferirLista() {
   const de = JANELA ? "" : [...(S.economia ? [...D.consItems, ...comprasPilha()] : []), ...(S.lista ? comprasPeca() : [])].map((it) => `${it.id} ${it.name}`).join("\n");
   if (!de || listaPedida || (de === listaDe && Date.now() - listaEm < LISTA_VALE)) return;
   listaPedida = true; listaDe = de; listaEm = Date.now();
@@ -235,8 +255,8 @@ function conferirLista() {
 /* As baterias fracas, que o servidor lê do Home Assistant: depois de desenhar, quando um item associado muda e, aberta, a cada LISTA_VALE. Sem
    resposta, o cartão fica como estava */
 let pilhasDe = "", pilhasEm = 0;
-const comprasPilha = () => [...new Map((apOn() ? S.pilhas || [] : []).map((p) => [p.compra.id, p.compra])).values()];
-function conferirPilhas() {
+export const comprasPilha = () => [...new Map((apOn() ? S.pilhas || [] : []).map((p) => [p.compra.id, p.compra])).values()];
+export function conferirPilhas() {
   const de = apOn() && !JANELA ? D.pat.filter((it) => (it.ha || []).length).map((it) => `${it.id} ${it.ha} ${pilTxt(it.pilha)}`).join("\n") : "";
   if (!de) { S.pilhas = []; pilhasDe = ""; return; }
   if (de === pilhasDe && Date.now() - pilhasEm < LISTA_VALE) return;
@@ -250,9 +270,9 @@ function conferirPilhas() {
 }
 // os medidores que um item pode ter: os de ninguém e o dele (também o que o Home Assistant não mostrou agora)
 // 1.235.0: os cartões do Comprei no cartão: os do GerencIA e o que o item já tem, que pode ter saído de lá
-const cartoesDe = (it) => { const cs = S.cartoes || [], c = it && it.card; return [...cs, ...(c && !cs.some((x) => x.id === c.id) ? [c] : [])]; };
-const mesesTxt = (n) => (n % 12 ? plural(n, "mês", "meses") : plural(n / 12, "ano", "anos"));
-function medidoresDe(F) {
+export const cartoesDe = (it) => { const cs = S.cartoes || [], c = it && it.card; return [...cs, ...(c && !cs.some((x) => x.id === c.id) ? [c] : [])]; };
+export const mesesTxt = (n) => (n % 12 ? plural(n, "mês", "meses") : plural(n / 12, "ano", "anos"));
+export function medidoresDe(F) {
   if (!luzOn()) return [];
   const ms = (S.luz && S.luz.medidores) || [], outros = new Set(D.pat.filter((x) => x.id !== F.id).map((x) => x.medidor));
   return [...ms.filter((m) => !outros.has(m.id)), ...(F.medidor && !ms.some((m) => m.id === F.medidor) ? [{ id: F.medidor, nome: F.medidor }] : [])];
@@ -260,7 +280,7 @@ function medidoresDe(F) {
 /* IN-S02: o gasto de luz, que o servidor lê do Home Assistant (as estatísticas de 30 dias): depois de desenhar, quando a chave liga ou um item ganha
    ou perde um medidor e, aberta, a cada LISTA_VALE. Sem resposta, fica o que estava */
 let luzPedida = "", luzEm = 0;
-function conferirLuz() {
+export function conferirLuz() {
   const de = luzOn() && !JANELA && !PREVIEW ? `on\n${D.pat.filter((it) => it.medidor || (it.ha || []).length).map((it) => `${it.id} ${it.ha || ""} ${it.medidor || ""}`).join("\n")}` : "";
   if (!de) { S.luz = null; luzPedida = ""; return; }
   if (de === luzPedida && Date.now() - luzEm < LISTA_VALE) return;
@@ -273,7 +293,7 @@ function conferirLuz() {
   }).catch(() => { /* fica como está; pergunta de novo depois */ });
 }
 // a frase da chave Gasto de luz: o que ela faz (desligada) ou o que o app achou
-function luzEstado() {
+export function luzEstado() {
   const r = S.luz, n = r ? r.gastos.length : 0;
   if (!luzOn()) return ["Cada item com um medidor mostra quanto gasta por mês."];
   if (!r) return ["Lendo os medidores…"];
@@ -284,7 +304,7 @@ function luzEstado() {
 }
 // marca os consumíveis com o que o servidor disse (todos ou, com um EconomIA de antes, os que acabam); um toque no carrinho depois
 // da pergunta (desde) vale mais. true: mudou quem aparece no Agora
-function usaLista(ids, desde, todos = false) {
+export function usaLista(ids, desde, todos = false) {
   const na = new Set(Array.isArray(ids) ? ids : []), quais = () => [...acabando(), ...pilhasFracas()].map((it) => it.id).join(), antes = quais();
   for (const it of [...(todos ? [...D.consItems, ...comprasPeca()] : acabamAte(ACABA_LOGO)), ...comprasPilha()]) if ((LISTA_EM.get(it.id) || 0) < desde && NA_LISTA.has(it.id) !== na.has(it.id)) marcaCompra(it.id, na.has(it.id), false);
   return quais() !== antes;
@@ -292,22 +312,23 @@ function usaLista(ids, desde, todos = false) {
 // as novidades por ler (novas) e as notas por lançar (notas) que o servidor mandou; a resposta de um pedido de antes da última
 // mudança daqui (desde) não traz de volta o que saiu. true: mudou
 const PEND_EM = { novas: 0, notas: 0 };
-function usaPend(k, lista, desde = Date.now()) {
+export function usaPend(k, lista, desde = Date.now()) {
   if (!Array.isArray(lista) || desde < PEND_EM[k]) return false;
   const mudou = JSON.stringify(lista) !== JSON.stringify(S[k] || []);
   S[k] = lista;
   return mudou;
 }
 // as notas mudaram: no Agora e, aberta, na janela da Nota fiscal (o notasJanela dela)
-let notasJanela = null;
-function poeNotas(lista, desde) {
+export let notasJanela = null;
+export function setNotasJanela(v) { return (notasJanela = v); }
+export function poeNotas(lista, desde) {
   if (!usaPend("notas", lista, desde)) return;
   PEND_EM.notas = Date.now();
   pintaAgora();
   if (notasJanela) notasJanela();
 }
 // o X da linha, no Agora e na janela: a nota sai das Pendentes de lançamento; o Desfazer a põe de volta
-async function dispensarNota(chave, volta = false) {
+export async function dispensarNota(chave, volta = false) {
   const n = (S.notas || []).find((x) => x.chave === chave);
   try {
     poeNotas((await API.post("api/nfce/dispensar", { chave, dispensada: !volta })).pendentes);
@@ -315,7 +336,7 @@ async function dispensarNota(chave, volta = false) {
   } catch (e) { fail(e); }
 }
 // alguém abriu as novidades daquele equipamento ou app (seenNews): a linha sai
-function novaLida({ item, pacote }) {
+export function novaLida({ item, pacote }) {
   const fica = (S.novas || []).filter((n) => (item ? !(n.itens || []).includes(item) : n.id !== pacote));
   PEND_EM.novas = Date.now();
   if (fica.length === (S.novas || []).length) return;
@@ -323,7 +344,7 @@ function novaLida({ item, pacote }) {
   pintaAgora();
 }
 // a linha abre a mesma janela da tela Pesquisas da IA, com o que está guardado no servidor
-function abrirNova(id) {
+export function abrirNova(id) {
   const n = novasLer().find((x) => x.id === id);
   if (n && n.tipo === "app") openAppNews({ pacote: n.id, nome: n.nome, pc: n.pc === true }, true);
   else if (n) openNews(D.itemById.get(n.id), true);
@@ -331,29 +352,29 @@ function abrirNova(id) {
 // Os cartões do Agora na Ordem dos cartões, sem os escondidos, e no fim o botão dela (o mesmo dos Gráficos)
 function cartoesAgora(C) {
   const st = S.settings || {};
-  AGORA_VISTOS = AGORA_CARTOES.filter(([id]) => C[id]);
-  AGORA_VISTOS = ordemGraficos(st.agora_ordem, AGORA_IDS).map((id) => AGORA_VISTOS.find((x) => x[0] === id)).filter(Boolean);
+  setAGORA_VISTOS(AGORA_CARTOES.filter(([id]) => C[id]));
+  setAGORA_VISTOS(ordemGraficos(st.agora_ordem, AGORA_IDS).map((id) => AGORA_VISTOS.find((x) => x[0] === id)).filter(Boolean));
   const h = graficosAMostrar(st, AGORA_IDS, "agora").map((id) => C[id] || "").join("");
   return (h || (AGORA_VISTOS.length ? `<p class="muted ordem-vazio">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>` : ""))
     + (AGORA_VISTOS.length ? `<button type="button" class="ordem-fim" data-act="agora-ordem">${ic("sliders-horizontal")}Ordem dos cartões</button>` : "");
 }
-const emptyMark = () => '<svg class="empty-mark" viewBox="0 0 74 50" aria-hidden="true"><path d="M18 2h52a2 2 0 0 1 2 2v42a2 2 0 0 1-2 2H18L2 33V17z" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="17" cy="25" r="5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>';
+export const emptyMark = () => '<svg class="empty-mark" viewBox="0 0 74 50" aria-hidden="true"><path d="M18 2h52a2 2 0 0 1 2 2v42a2 2 0 0 1-2 2H18L2 33V17z" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="17" cy="25" r="5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>';
 
 /* O convite para o primeiro, o mesmo no Agora, nos Itens, no Buscar e nos Gráficos: o que cadastrar, e os botões (os itens moram num cômodo: sem
    nenhum, ele vem antes) */
-const catalogarBtn = (rid = "") => (aiOn() ? `<button type="button" class="btn" data-act="catalog"${rid ? ` data-room="${esc(rid)}"` : ""}>${ic("scan")}Catalogar itens com IA</button>` : "");
-const novoBtn = (rot, rid = "") => `<button type="button" class="btn nova" data-act="item-new"${rid ? ` data-room="${esc(rid)}"` : ""}>${ic("plus")}Adicionar ${rot}</button>`;
-const SO_NOME = "Basta o nome: a foto e o valor podem ficar para depois.";
-function primeiroItem() {
+export const catalogarBtn = (rid = "") => (aiOn() ? `<button type="button" class="btn" data-act="catalog"${rid ? ` data-room="${esc(rid)}"` : ""}>${ic("scan")}Catalogar itens com IA</button>` : "");
+export const novoBtn = (rot, rid = "") => `<button type="button" class="btn nova" data-act="item-new"${rid ? ` data-room="${esc(rid)}"` : ""}>${ic("plus")}Adicionar ${rot}</button>`;
+export const SO_NOME = "Basta o nome: a foto e o valor podem ficar para depois.";
+export function primeiroItem() {
   if (itensOn() && !D.rooms.length) return { nome: "item", icone: "package", frase: "Os itens ficam dentro dos cômodos. Comece por um.",
     acts: `<button type="button" class="btn nova" data-act="room-new">${ic("plus")}Criar o primeiro cômodo</button>` };
   if (itensOn()) return { nome: "item", icone: "package", frase: `Sofá, geladeira, furadeira: o que fica dentro de casa. ${SO_NOME}`, acts: novoBtn("item") + catalogarBtn() };
   if (bensOn()) return { nome: "bem", icone: "home", frase: BENS_FRASE, acts: novoBtn("bem", bensId()) };
   return { nome: "consumível", icone: "drop", frase: CONS_FRASE, acts: novoBtn("consumível", consId()) };
 }
-const BENS_FRASE = "Casa, apartamento, terreno, carro, moto: o que tem valor e fica fora de casa.";
-const CONS_FRASE = "Pasta térmica, creme de massagem, pilhas: o que se gasta e se compra de novo.";
-function nadaAinda() {
+export const BENS_FRASE = "Casa, apartamento, terreno, carro, moto: o que tem valor e fica fora de casa.";
+export const CONS_FRASE = "Pasta térmica, creme de massagem, pilhas: o que se gasta e se compra de novo.";
+export function nadaAinda() {
   const c = primeiroItem();
   return `<div class="mscreen"><div class="empty">${emptyMark()}<h2>Nenhum ${c.nome} ainda</h2><p>${c.frase}</p><div class="acts">${c.acts}</div></div></div>`;
 }

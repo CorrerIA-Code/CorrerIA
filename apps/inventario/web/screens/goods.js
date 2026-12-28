@@ -1,6 +1,14 @@
 /* Os Bens. */
+import { garAte } from "../components/fields.js";
+import { itemRow } from "../components/item-row.js";
+import { campoBusca } from "../components/search-box.js";
+import { linhaConta, selBarra, selDaTela } from "../components/selection.js";
+import { BENS_GAR, BENS_GROUPS, BENS_NEW, D, bensGar, bensGroup, garOn, vl } from "../core/state.js";
+import { LS, altoFechado, esc, ic, moneyR, plural } from "../helpers/format.js";
+import { BENS_FRASE, emptyMark } from "./home.js";
+
 // -- Bens (Mais > Bens): Imóveis, Veículos e Outros, cada grupo com o total
-function viewBens() { // com bens, adicionar é o + de baixo (ou o Adicionar do alto, no computador): sem botão repetido
+export function viewBens() { // com bens, adicionar é o + de baixo (ou o Adicionar do alto, no computador): sem botão repetido
   const rid = D.bens ? D.bens.id : BENS_NEW;
   const add = `<button type="button" class="btn nova" data-act="item-new" data-room="${esc(rid)}">${ic("plus")}Adicionar bem</button>`;
   if (!D.bensItems.length) {
@@ -35,7 +43,7 @@ function viewBens() { // com bens, adicionar é o + de baixo (ou o Adicionar do 
 // O padrão da família: o Agrupar por num bloco dele, que fecha pelo título (fechado, o escolhido ao lado; o aparelho lembra), com as escolhas do
 // mesmo tamanho numa linha; e cada grupo com o ícone, o nome, a contagem e a seta, que fecha pelo título (o aparelho lembra). O bloco vem dentro do
 // cartão `.alto-lista`; no Buscar (`solto`), o cartão é um só para o Filtros e o Agrupar por
-function agruparHtml(key, opcoes, atual, act, solto = false) {
+export function agruparHtml(key, opcoes, atual, act, solto = false) {
   if (opcoes.length < 2) return "";  // o PADROES.md: só com duas escolhas ou mais (com uma só, os grupos dela ficam)
   const shut = altoFechado(key);
   const nome = (opcoes.find(([k]) => k === atual) || opcoes.find(([k]) => k === "") || opcoes[0])[1];
@@ -44,8 +52,8 @@ function agruparHtml(key, opcoes, atual, act, solto = false) {
       <div class="seg agrupar-seg" role="group" aria-labelledby="${key}-l" style="--n:${opcoes.length}"${shut ? " hidden" : ""}>${opcoes.map(([k, v, i]) => `<button type="button" data-act="${act}" data-v="${k}" aria-pressed="${atual === k}">${ic(i, "sm")}<span>${v}</span></button>`).join("")}</div></div>${solto ? "" : "</div>"}`;
 }
 // O Abrir tudo e o Fechar tudo dos grupos de uma lista (o grupoHtml), ao lado da busca; com um grupo, já aparece (data-min="1")
-const dobrarGrupos = (escopo) => `<button type="button" class="dobrar-tudo" data-cabecas="section.zone > .zone-h" data-escopo="${escopo}" data-min="1" hidden></button>`;
-function grupoHtml(ls, key, name, icone, conta, corpo, cls = "", cor = "") { // cor: a da categoria do grupo
+export const dobrarGrupos = (escopo) => `<button type="button" class="dobrar-tudo" data-cabecas="section.zone > .zone-h" data-escopo="${escopo}" data-min="1" hidden></button>`;
+export function grupoHtml(ls, key, name, icone, conta, corpo, cls = "", cor = "") { // cor: a da categoria do grupo
   const shut = new Set(LS.get(ls, [])).has(key);
   return `<section class="zone dobra-z${shut ? " fechada" : ""}${cls ? ` ${cls}` : ""}" data-zk="${esc(key)}" data-ls="${ls}" data-resultados>
         <button type="button" class="zone-h" tabindex="-1" data-act="grupo-dobra" aria-expanded="${!shut}"><h3><span class="zone-ic"${cor ? ` data-accent="${esc(cor)}"` : ""} aria-hidden="true">${ic(icone)}</span>${esc(name)}</h3><span class="zs">${conta}</span>${ic("chev", "sm seta")}</button>
@@ -53,4 +61,4 @@ function grupoHtml(ls, key, name, icone, conta, corpo, cls = "", cor = "") { // 
 }
 // --: Mais › Vendas. O que está à venda (agrupado, com o preço pedido) e, no fim, recolhidos, os Vendidos (com o Desfazer, o recebimento no GerencIA
 // e o Apagar).
-const aVenda = () => D.items.concat(D.bensItems || []).filter((it, i, a) => it.sale && a.findIndex((x) => x.id === it.id) === i);
+export const aVenda = () => D.items.concat(D.bensItems || []).filter((it, i, a) => it.sale && a.findIndex((x) => x.id === it.id) === i);

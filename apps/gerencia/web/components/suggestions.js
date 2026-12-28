@@ -1,4 +1,7 @@
 /* As sugestões embaixo de um campo. */
+import { esc } from "../helpers/format.js";
+import { semAcento } from "./photos.js";
+
 /* Sugestões no visual do app, no lugar da lista do celular (<datalist>, que no Android abre fora do padrão): o campo com
    data-sug="<id do datalist>" mostra logo abaixo, dentro da janela, até 6 sugestões que combinam com o que foi digitado.
    Tocar numa preenche o campo (com os eventos input e change de sempre); sair do campo ou escolher fecha. */

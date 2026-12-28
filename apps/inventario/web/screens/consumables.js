@@ -1,4 +1,13 @@
 /* Os Consumíveis. */
+import { itemRow, oti } from "../components/item-row.js";
+import { campoBusca } from "../components/search-box.js";
+import { linhaConta, selBarra, selDaTela } from "../components/selection.js";
+import { CCAT, CCATS, VENCE, consFiltro, consFiltrosHtml, fimData, pelaValidade, venceGrupo, venceNo } from "../core/constants.js";
+import { D, consComodoOn, consId, usadoEm } from "../core/state.js";
+import { LS, corCat, corRoom, esc, ic, int, plural } from "../helpers/format.js";
+import { agruparHtml, dobrarGrupos, grupoHtml } from "./goods.js";
+import { CONS_FRASE, emptyMark } from "./home.js";
+
 // -- Consumíveis (Mais > Consumíveis): o que se gasta e se compra de novo, por categoria, com a quantidade 1.157.0: os consumíveis arquivados, no
 // fim, recolhidos
 function arquivadosHtml() {
@@ -7,7 +16,7 @@ function arquivadosHtml() {
   return `<details class="news-out arquivados"${document.querySelector(".arquivados[open]") ? " open" : ""}><summary>${ic("chev", "sm")}${oti("archive")}Arquivados (${int(its.length)})</summary>
       <ul class="ilist">${its.map((it) => itemRow(it, { mode: "room" })).join("")}</ul></details>`;
 }
-function viewCons() {
+export function viewCons() {
   if (!D.consItems.length) {
     return `<div class="mscreen"><div class="empty">${emptyMark()}<h2>Nenhum consumível ainda</h2>
         <p>${CONS_FRASE}</p>

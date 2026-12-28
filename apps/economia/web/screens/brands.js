@@ -1,5 +1,25 @@
 /* As marcas. */
-function segueMarcas(){
+import { recarrega } from "../api/search.js";
+import { erroMsg, toast } from "../api/server.js";
+import { quandoCurto } from "../components/ai-usage.js";
+import { GOSTO_DESFAZ, ICO_AMAR, ICO_ODIAR, MARCAS_JN, setGOSTO_DESFAZ } from "../components/nav.js";
+import { JN, abreFotoLb, corpoJanela, fechaJanela } from "../components/window.js";
+import { $, arr, brl, esc } from "../core/boot.js";
+import { tudo } from "../core/navigation.js";
+import { salvar } from "../core/save.js";
+import { estado, setToastT, toastT } from "../core/state.js";
+import { norm } from "../helpers/format.js";
+import { doHistorico, marcaDesde, medidaTxt } from "../helpers/price-math.js";
+import { dobraTxt, temTudo } from "./ai-memory.js";
+import { ICO_AMADO } from "./benefits.js";
+import { itemDaLista } from "./chat.js";
+import { pintaHist, vaiProHistorico } from "./history.js";
+import { setSELL_DESFAZ, toastDesfazer } from "./list.js";
+import { nadaAchado } from "./offers.js";
+import { pintaAvaliacao, setGOSTOS_EM, setGOSTOS_PG } from "./review.js";
+import { GEN_RECEITA } from "./settings-extras.js";
+
+export function segueMarcas(){
   var m = MARCAS_JN;
   if (!m) return;
   clearTimeout(m.t);
@@ -24,7 +44,7 @@ function pintaMarcas(){  // o foco fica onde estava: o botão (o Amar e o Odiar 
   if (b) b.focus({preventScroll:true});
 }
 function puMarca(l){ return l.por_unidade ? brl.format(l.por_unidade) + '/' + (l.unidade === 'un' ? 'un.' : l.unidade) : ''; }
-function botaoGosto(l, g){
+export function botaoGosto(l, g){
   var on = g === 'amei' ? !!l.amado : !!l.odiado;
   var lbl = g === 'amei' ? (on ? 'Tirar dos amados' : 'Amar') : (on ? 'Tirar dos odiados' : 'Odiar');
   return '<button type="button" class="gosto-btn ' + (g === 'amei' ? 'amar' : 'odiar') + '" data-gosto="' + g + '" data-chave="' + esc(l.chave) + '" aria-pressed="' + on
@@ -44,7 +64,7 @@ function linhaMarca(l, gostos){
     + '<span class="marca-preco num"><b>' + brl.format(l.preco) + '</b>' + (puMarca(l) ? '<small>' + puMarca(l) + '</small>' : '') + (contra ? '<small class="marca-contra">' + contra + '</small>' : '') + '</span></button>'
     + (gostos ? '<span class="marca-gostos">' + botaoGosto(l, 'amei') + botaoGosto(l, 'odiei') + '</span>' : '') + '</li>';
 }
-function filtraMarcas(){
+export function filtraMarcas(){
   var q = dobraTxt((MARCAS_JN && MARCAS_JN.q) || ''), x = $('marcaBuscaX'), ul = $('marcaList'), nada = $('marcaNada');
   if (x) x.hidden = !q;
   if (!ul) return;
@@ -56,7 +76,7 @@ function filtraMarcas(){
   });
   if (nada) nada.hidden = !q || vis > 0;
 }
-function htmlMarcas(m){
+export function htmlMarcas(m){
   var j = m.dado || {}, nome = m.item, ls = arr(j.linhas), anda = j.estado === 'fila' || j.estado === 'buscando', q = m.q || '', h = '<div class="marca-corpo">';
   if (ls.length){
     h += '<div class="busca-rapida"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
@@ -78,7 +98,7 @@ function htmlMarcas(m){
   return h + '<div class="row-form jn-acoes"><button type="button" class="ghost big" data-marcas="de-novo"' + (anda ? ' disabled' : '') + '>Buscar de novo</button></div></div>';
 }
 function linhaDe(m, chave){ return arr(m.dado.linhas).filter(function(l){ return l.chave === chave; })[0]; }
-function cliqueMarcas(e){
+export function cliqueMarcas(e){
   var m = MARCAS_JN, b;
   if (!m) return;
   if (e.target.closest('[data-marca-bx]')){ m.q = ''; var inp = $('marcaBuscaIn'); if (inp){ inp.value = ''; inp.focus(); } filtraMarcas(); return; }
@@ -106,7 +126,7 @@ function escolheMarca(m, l, b){
       var i = itemDaLista(sai);
       if (i < 0) return;
       var it_ = estado.lista[i], velho = it_.produto;
-      SELL_DESFAZ = JSON.stringify({lista:estado.lista, historico:estado.historico, listas:estado.listas, reposicao:estado.reposicao});
+      setSELL_DESFAZ(JSON.stringify({lista:estado.lista, historico:estado.historico, listas:estado.listas, reposicao:estado.reposicao}));
       vaiProHistorico([{produto:velho, compras:arr(it_.compras).slice(), ean:it_.ean, foto:it_.foto}]);
       doHistorico(it_, j.produto);
       estado.listas.forEach(function(x){ x.comprados = arr(x.comprados).map(function(k){ return k === norm(velho) ? norm(j.produto) : k; }); });
@@ -122,9 +142,9 @@ function escolheMarca(m, l, b){
 function postGosto(corpo){
   return fetch('api/gostos', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(corpo)})
     .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'O InventarIA não respondeu. Tente de novo.'); return j; }); })
-    .then(function(j){ GOSTOS_PG = Object.assign({}, j.gostos, {ligados:true}); GOSTOS_EM = Date.now(); lerMarcas(); pintaAvaliacao(); recarrega(true); return j; });
+    .then(function(j){ setGOSTOS_PG(Object.assign({}, j.gostos, {ligados:true})); setGOSTOS_EM(Date.now()); lerMarcas(); pintaAvaliacao(); recarrega(true); return j; });
 }
-function marcaGosto(l, g, b){
+export function marcaGosto(l, g, b){
   if (!l || b.disabled) return;
   var on = b.getAttribute('aria-pressed') === 'true', atual = g === 'amei' ? l.amado : l.odiado;
   var corpo = on ? {nome:atual.nome, tipo:atual.tipo || 'produto', gosto:''} : {nome:l.nome, tipo:'produto', gosto:g};
@@ -138,12 +158,12 @@ function marcaGosto(l, g, b){
 function toastGosto(msg, desfazer){
   var t = $('toast');
   t.innerHTML = esc(msg) + ' <button type="button" class="link toast-a" id="gostoDesfazer"><svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Desfazer</button>';
-  t.hidden = false; t.classList.add('com-acao'); GOSTO_DESFAZ = desfazer;
-  clearTimeout(toastT); toastT = setTimeout(function(){ t.hidden = true; t.classList.remove('com-acao'); }, 7000);
+  t.hidden = false; t.classList.add('com-acao'); setGOSTO_DESFAZ(desfazer);
+  clearTimeout(toastT); setToastT(setTimeout(function(){ t.hidden = true; t.classList.remove('com-acao'); }, 7000));
 }
 $('toast').addEventListener('click', function(e){
   if (!e.target.closest('#gostoDesfazer') || !GOSTO_DESFAZ) return;
-  var f = GOSTO_DESFAZ; GOSTO_DESFAZ = null;
+  var f = GOSTO_DESFAZ; setGOSTO_DESFAZ(null);
   this.hidden = true; this.classList.remove('com-acao');
   f();
 });

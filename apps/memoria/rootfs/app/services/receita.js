@@ -76,10 +76,10 @@ const inteiro = (v, url) => {
 /** A receita arrumada que a página leva: {titulo, rende, tempo, ingredientes, passos, foto}; null sem uma com ingredientes. */
 export function receitaDaPagina(html, url) {
   const achadas = [];
-  for (const [, corpo] of String(html || "").matchAll(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script\s*>/gi)) {
+  for (const [, corpo] of String(html || "").matchAll(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script[^>]*>/gi)) {
     try {
       // há site que põe a quebra de linha crua dentro do texto, o que o JSON não aceita
-      acha(JSON.parse(corpo.replace(/^\s*<!--|-->\s*$/g, "").replace(/[\u0000-\u001f]+/g, " ")), achadas);
+      acha(JSON.parse(corpo.replace(/^\s*<!--|--!?>\s*$/g, "").replace(/[\u0000-\u001f]+/g, " ")), achadas);
     } catch {
       /* um pedaço que não se lê: vale o próximo */
     }

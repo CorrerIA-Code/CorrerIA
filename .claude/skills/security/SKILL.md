@@ -37,7 +37,7 @@ do que entra, limite o que gasta, e quem decide é o servidor.**
 ## Chaves e senhas
 
 - Só em `/data`, com permissão 600, fora do banco, do Exportar, do Backup e das Versões. Na tela, só o fim (`••••1234`).
-- A exceção é o Exportar do CorrerIA, por decisão do dono: `apps/correria/docs/rules/ui.md`.
+- A exceção é o Exportar do CorrerIA, por decisão do projeto: `apps/correria/docs/rules/ui.md`.
 - Compare com `hmac.compare_digest` ou `timingSafeEqual`. Gere com `secrets` ou `crypto.randomBytes`.
 - Nunca num teste, exemplo, captura, commit ou registro. No GitHub, só em *secrets*.
 
@@ -55,6 +55,6 @@ do que entra, limite o que gasta, e quem decide é o servidor.**
 - Um teste para o caso ruim: o arquivo que cresce, a pessoa comum numa rota de quem administra, o endereço `127.0.0.1`,
   o nome `<img onerror=…>`. Ele falha antes do conserto e passa depois.
 - Nada contra a casa de verdade: só dados inventados, neste computador.
-- Achou uma falha? Diga ao dono a gravidade, quem conseguiria usar e o conserto. O que é grave, conserte na hora.
+- Achou uma falha? Diga a gravidade, quem conseguiria usar e o conserto. O que é grave, conserte na hora.
 
 O que se guarda e onde: a skill `data`. Ao terminar: `testing` e `release`.

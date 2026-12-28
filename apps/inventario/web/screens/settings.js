@@ -1,5 +1,25 @@
 /* As Configurações: as abas e os cartões. */
-function moreLook() {
+import { API, naoCarregou, naoVeio } from "../api/server.js";
+import { renderAiPanel } from "../components/ai-card.js";
+import { SEM_ESPACO, SEM_SHARE, renderUsage, setUsageData, usageExample } from "../components/ai-usage.js";
+import { oti, secIc } from "../components/item-row.js";
+import { aplicarBuscas, campoBusca, temBusca } from "../components/search-box.js";
+import { toast } from "../components/toast.js";
+import { renderVoicePanel } from "../components/voice.js";
+import { renderView } from "../core/render.js";
+import { base, hashOf, setBase } from "../core/router.js";
+import { S } from "../core/state.js";
+import { accentDaily, accentOf, moreTab } from "../core/theme.js";
+import { $, LS, PREVIEW, esc, ic, shortDateTime } from "../helpers/format.js";
+import { administra } from "../shared/home-assistant.js";
+import { PALETA } from "../shared/palette.js";
+import { renderExtApis } from "./external-apis.js";
+import { loadAppsDet, loadNewsTargets } from "./phone-apps.js";
+import { SWATCH } from "./room.js";
+import { loadPeople, switchHtml } from "./settings-integrations.js";
+import { loadAcesso } from "./settings-options.js";
+
+export function moreLook() {
   const theme = LS.get("theme", "auto");
   const accent = accentOf();
   return `
@@ -19,13 +39,13 @@ function moreLook() {
     </section>`;
 }
 // Trocar de aba substitui o endereço (não enche o histórico: Voltar sai de Mais) e mantém as abas no alto.
-function setMoreTab(k) {
+export function setMoreTab(k) {
   k = moreTab(k);
   if (base.name !== "data" || moreTab(base.tab) === k) return;
   const y = window.scrollY;
   const anchor = $("#view .more-anchor"), tabs = $("#view .more-tabs");
   const natural = anchor && tabs ? anchor.getBoundingClientRect().top + window.scrollY + (parseFloat(getComputedStyle(tabs).marginTop) || 0) : 0;
-  base = { ...base, tab: k };
+  setBase({ ...base, tab: k });
   try { history.replaceState(history.state, "", hashOf(base)); } catch { /* ok */ }
   renderView(false);
   window.scrollTo(0, Math.min(y, natural));
@@ -33,7 +53,7 @@ function setMoreTab(k) {
   showMoreTab();
 }
 // a barra de abas rola para o lado no celular estreito: a aba escolhida fica à vista
-function showMoreTab() {
+export function showMoreTab() {
   const bar = $("#view .more-tabs"), on = bar && $('[aria-selected="true"]', bar);
   if (!on) return;
   const l = on.offsetLeft, r = l + on.offsetWidth;
@@ -52,7 +72,7 @@ function renderMemoria(slot, r) {
         <div class="oa"><button class="btn icon" data-act="mem-del" data-mid="${esc(x.id)}" tabindex="-1" aria-label="Apagar">${ic("trash")}</button></div></li>`).join("")}</ul>` : ""}`;
   aplicarBuscas();
 }
-async function memoriaAcao(corpo, ok) {
+export async function memoriaAcao(corpo, ok) {
   const slot = $('#view [data-slot="memoria-ia"]');
   try {
     const r = await API.post("api/memoria-ia", corpo);
@@ -61,7 +81,7 @@ async function memoriaAcao(corpo, ok) {
   } catch (err) { toast(err.message || "Não consegui salvar."); }
 }
 
-async function loadDataPanels() {
+export async function loadDataPanels() {
   // Procurando, todas as abas estão na tela (e os cartões que se carregam depois também)
   const tab = temBusca("config") ? "tudo" : moreTab(base.tab), em = (t) => tab === t || tab === "tudo";
   const mslot = em("integracoes") ? $('#view [data-slot="memoria-ia"]') : null;
@@ -87,15 +107,16 @@ async function loadDataPanels() {
   if (vslot) { renderVoicePanel(vslot); }
   const uslot = em("integracoes") ? $('#view [data-slot="usage"]') : null;
   if (uslot) {
-    try { usageData = PREVIEW ? usageExample() : await API.get("api/ai/usage"); if (document.contains(uslot)) renderUsage(uslot); }
+    try { setUsageData(PREVIEW ? usageExample() : await API.get("api/ai/usage")); if (document.contains(uslot)) renderUsage(uslot); }
     catch (e) { if (document.contains(uslot)) uslot.innerHTML = naoVeio(e); }
   }
   if (em("integracoes")) loadExtApis();
   aplicarBuscas(); // Os cartões que chegaram depois também passam pela busca
 }
-const OCULTO_CHAVE = "••••••••••••••••";
-let extInteg = null;
-async function loadExtApis() {
+export const OCULTO_CHAVE = "••••••••••••••••";
+export let extInteg = null;
+export function setExtInteg(v) { return (extInteg = v); }
+export async function loadExtApis() {
   if (PREVIEW) { renderExtApis({ vision: { tem_chave: false }, serpapi: { tem_chave: false, fotos: true, mercado: true }, si5: { tem_chave: false } }); return; }
   try { renderExtApis(await API.get("api/integracoes")); }
   catch (e) { naoCarregou(e, "vision-panel", "serpapi-panel", "si5-panel"); } // Antes, «Carregando…» para sempre
@@ -131,18 +152,18 @@ document.addEventListener("change", async (e) => {
   const patch = t.dataset.input === "serp-fotos" ? { fotos: !!t.checked } : { mercado: !!t.checked };
   try { renderExtApis(await API.put("api/integracoes", { serpapi: patch })); } catch (err) { toast(err.message); }
 });
-const fmtSize = (n) => (n > 1048576 ? `${(n / 1048576).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+export const fmtSize = (n) => (n > 1048576 ? `${(n / 1048576).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
 // ------------------------------------------------------------------ IA
-let aiCache = { at: 0, data: null };
+export let aiCache = { at: 0, data: null };
 // Quem respondeu a busca com fonte (o Manual e a conferência de recall)
-const BUSCA_POR = { "correria.claude": "Pelo Claude com a busca na web", "correria.chatgpt": "Pelo ChatGPT com a busca na web" };
-async function aiStatus(force = false) {
+export const BUSCA_POR = { "correria.claude": "Pelo Claude com a busca na web", "correria.chatgpt": "Pelo ChatGPT com a busca na web" };
+export async function aiStatus(force = false) {
   if (!force && aiCache.data && Date.now() - aiCache.at < 60000) return aiCache.data;
   try { aiCache = { at: Date.now(), data: await API.get("api/ai/status") }; } catch (e) { aiCache = { at: Date.now(), data: { ready: false, reason: "error", message: e.message, entities: [] } }; }
   return aiCache.data;
 }
 // Falar: quem separa os itens é a IA, se houver uma pronta (como no openCatalog); sem ela, o app, pelas vírgulas
-const voiceSplit = (st) => (st && !st.ready ? "o app separa pelas vírgulas" : "a IA separa os itens");
+export const voiceSplit = (st) => (st && !st.ready ? "o app separa pelas vírgulas" : "a IA separa os itens");
 // O cartão Falar tem o texto dos outros apps; quem separa os itens aparece na linha de quem transcreve
-function paintVoiceLead() { const slot = $('#view [data-slot="voice-panel"]'); if (slot && S.voice) renderVoicePanel(slot); }
+export function paintVoiceLead() { const slot = $('#view [data-slot="voice-panel"]'); if (slot && S.voice) renderVoicePanel(slot); }

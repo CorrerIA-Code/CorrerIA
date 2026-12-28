@@ -1,24 +1,29 @@
 /* O campo de busca e a busca dentro das Configurações. */
+import { renderView } from "../core/render.js";
+import { $, $$, LS, esc, ic } from "../helpers/format.js";
+import { foldKey } from "./folds.js";
+import { cfgPares } from "./mosaic.js";
+
 /* O campo fica sempre no alto da lista e filtra enquanto se escreve, sem acento nem maiúscula; o X limpa. BUSCA: o que está escrito em cada busca. */
-const BUSCA = {};
-const dobra = (t) => String(t == null ? "" : t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+export const BUSCA = {};
+export const dobra = (t) => String(t == null ? "" : t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 // As palavras em qualquer ordem («chave casa» acha «Chave da casa»), como nos outros apps; txt e q já dobrados
-const temTudo = (txt, q) => q.split(" ").every((p) => txt.includes(p));
-const temBusca = (k) => !!dobra(BUSCA[k]);
+export const temTudo = (txt, q) => q.split(" ").every((p) => txt.includes(p));
+export const temBusca = (k) => !!dobra(BUSCA[k]);
 /* Um desenho só para a busca de toda tela e janela (a lupa dentro, só «Procurar» escrito e o X, com algo no campo) e uma frase só quando nada casa,
    com o Limpar embaixo. O X e o Limpar (o busca-x) esvaziam o campo como quem apaga: o input dele refaz a lista */
-const BUSCA_NADA = "Nada com esse nome. Tente outra palavra.";
-const procurar = (campo, rot, v = "") => `<div class="busca-rapida">${ic("search", "sm")}<input class="input" type="search" ${campo} autocomplete="off" enterkeyhint="search" placeholder="Procurar" aria-label="${esc(rot)}" value="${esc(v)}"><kbd aria-hidden="true">/</kbd>
+export const BUSCA_NADA = "Nada com esse nome. Tente outra palavra.";
+export const procurar = (campo, rot, v = "") => `<div class="busca-rapida">${ic("search", "sm")}<input class="input" type="search" ${campo} autocomplete="off" enterkeyhint="search" placeholder="Procurar" aria-label="${esc(rot)}" value="${esc(v)}"><kbd aria-hidden="true">/</kbd>
       <button type="button" class="busca-x" data-act="busca-x" aria-label="Limpar a busca"${v ? "" : " hidden"}>${ic("close", "sm")}</button></div>`;
-const buscaNada = (campo, attr = "", mais = "") => `<div class="busca-nada" role="status"${attr}><p>${BUSCA_NADA}</p><button type="button" class="btn" data-act="busca-x" data-campo="${campo}">${ic("close")}Limpar</button>${mais}</div>`;
+export const buscaNada = (campo, attr = "", mais = "") => `<div class="busca-nada" role="status"${attr}><p>${BUSCA_NADA}</p><button type="button" class="btn" data-act="busca-x" data-campo="${campo}">${ic("close")}Limpar</button>${mais}</div>`;
 /** Lado, o que vai na mesma linha, à direita do campo */
-function campoBusca(k, ph, lado = "") {
+export function campoBusca(k, ph, lado = "") {
   const campo = procurar(`id="busca-${k}" data-input="busca-${k}" data-busca="${k}"`, ph, BUSCA[k]);
   return `${lado ? `<div class="busca-linha">${campo}${lado}</div>` : campo}
       ${buscaNada(`busca-${k}`, ` data-busca-nada="${k}" hidden`)}`;
 }
 /** Esconde o que não casa (sem desenhar de novo: o teclado não fecha). Configurações: os cartões; Memória: as frases. */
-function aplicarBuscas() {
+export function aplicarBuscas() {
   for (const inp of $$("#view input[data-busca]")) {
     const k = inp.dataset.busca, q = dobra(BUSCA[k]);
     // Em Categorias, as linhas das duas listas; procurando, a lista fechada abre e a que não tem nenhuma some (o campo vazio volta como estava)

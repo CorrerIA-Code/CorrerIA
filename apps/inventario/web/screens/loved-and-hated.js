@@ -1,7 +1,23 @@
 /* Amados e odiados. */
+import { API } from "../api/server.js";
+import { guardaCampos, ligaForm, openDialog, requestClose } from "../components/dialog.js";
+import { dlgT, itemRow } from "../components/item-row.js";
+import { campoBusca, dobra } from "../components/search-box.js";
+import { fail, toast } from "../components/toast.js";
+import { finalizeThen } from "../components/viewer.js";
+import { AMADOS_ABAS, CCAT, CCATS, GOSTO_NOME, amadosVer, gostoDe } from "../core/constants.js";
+import { refreshAll } from "../core/render.js";
+import { base } from "../core/router.js";
+import { JAN, janelaAdicionou } from "../core/start.js";
+import { D, S, dataCurta, derive, setRev, upsertItem } from "../core/state.js";
+import { $, $$, LS, corCat, cursorNo, esc, ic, int, plural } from "../helpers/format.js";
+import { recusar } from "../shared/refuse-field.js";
+import { dobrarGrupos, grupoHtml } from "./goods.js";
+import { emptyMark } from "./home.js";
+
 // -- 1.157.0: Substituir e Arquivar (os consumíveis). o antigo vai para os arquivados (o parecer fica guardado) e pode voltar, substituindo o que
 // estiver em uso.
-function arqHtml(it) {
+export function arqHtml(it) {
   const bt = (act, icone, txt, cls = "") => `<button type="button" class="btn${cls}" data-act="${act}" data-id="${esc(it.id)}">${ic(icone)}${txt}</button>`;
   if (it.archived) {
     const nv = it.replacedBy ? D.itemById.get(it.replacedBy) : null;
@@ -14,7 +30,7 @@ function arqHtml(it) {
 }
 // -- 1.178.0: o Amei e o Odiei. Na ficha, Vocês gostaram?, os dois botões (um toque marca e pergunta o porquê; o
 // marcado, outro toque tira) e o porquê, com quem marcou e quando; na linha, o coração. Tudo com o Desfazer.
-function gostoHtml(it) {
+export function gostoHtml(it) {
   const g = gostoDe(it);
   const bt = (v, icone) => `<button type="button" class="btn gosto-b ${v}" data-act="item-gosto" data-v="${v}" data-id="${esc(it.id)}" aria-pressed="${!!(g && g.v === v)}">${ic(icone)}${GOSTO_NOME[v]}</button>`;
   const quem = g ? [g.by, g.at ? dataCurta(g.at) : ""].filter(Boolean).join(", ") : "";
@@ -32,7 +48,7 @@ function desfazGosto(it, antes, msg) {
     } catch (e) { fail(e); }
   } });
 }
-async function mudarGosto(it, v, { perguntar = false, aviso = "" } = {}) {
+export async function mudarGosto(it, v, { perguntar = false, aviso = "" } = {}) {
   const antes = gostoDe(it) ? { ...it.gosto } : null;
   const msg = aviso || (v ? (v === "amei" ? "Amado" : "Odiado: o EconomIA não sugere mais") : antes && antes.v === "amei" ? "Sem o Amei" : "Sem o Odiei");
   try {
@@ -43,7 +59,7 @@ async function mudarGosto(it, v, { perguntar = false, aviso = "" } = {}) {
     else desfazGosto(it, antes, msg);
   } catch (e) { fail(e); }
 }
-function abrirPorque(it, fim = null) {
+export function abrirPorque(it, fim = null) {
   const g = gostoDe(it);
   if (!g) return;
   const antes = { ...g };
@@ -73,7 +89,7 @@ function abrirPorque(it, fim = null) {
 }
 // Mais › Amados e odiados. Os consumíveis amados (ou, no seletor, os odiados), também os arquivados, por categoria, cada um com o porquê; nos
 // Odiados, também as marcas e os produtos odiados (fora do inventário), com o Odiar marca ou produto
-function viewAmados() {
+export function viewAmados() {
   const todos = D.consItems.concat(D.arqItems || []).filter((it) => gostoDe(it));
   const odiados = S.odiados || [];
   const amados = S.amados || []; // As marcas e os produtos amados no Escolher a marca do EconomIA
@@ -150,7 +166,7 @@ async function voltaOdiado(o, lista = "odiados") {
     setRev(r.rev); S[lista] = (S[lista] || []).filter((x) => x.id !== v.id).concat([v]); refreshAll();
   } catch (e) { fail(e); }
 }
-async function tirarOdiado(id, lista = "odiados") {
+export async function tirarOdiado(id, lista = "odiados") {
   const o = (S[lista] || []).find((x) => x.id === id);
   if (!o) return;
   try {
@@ -176,7 +192,7 @@ const OD_TXT = {
   odiados: { titulo: "Odiar marca ou produto", ic: "thumbs-down", help: "O EconomIA nunca sugere uma oferta com ela, e a IA também não.", por: "Ex.: cheiro forte demais, acaba rápido" },
 };
 // Ed, a marca ou o produto do lápis: a mesma janela já preenchida, com o Salvar
-function openOdiar(lista = "odiados", ed = null) {
+export function openOdiar(lista = "odiados", ed = null) {
   const de = lista, exemplo = () => (tipo === "marca" ? "Ex.: Rex" : "Ex.: Sabão Rex 1 kg");
   let amar = lista === "amados";
   let tipo = ed ? ed.tipo : "marca";

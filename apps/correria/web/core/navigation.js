@@ -1,6 +1,25 @@
 /* Abrir uma tela, o Voltar e o histórico do navegador. */
+import { api } from "../api/server.js";
+import { fecharCamera } from "../components/camera.js";
+import { FALTOU, veio } from "../components/news-badge.js";
+import { pararFala } from "../components/voice.js";
+import { descartarEditor, mudouEditor } from "../components/window.js";
+import { mudouMenu, pedirFecharNovo } from "../screens/add-menu.js";
+import { pararAlexa } from "../screens/alexa.js";
+import { carregarAlexa } from "../screens/external-mcps.js";
+import { YT, setVoltouNaCheia } from "../screens/full-screen.js";
+import { carregarEncomendas } from "../screens/gov-emails.js";
+import { carregarProg } from "../screens/program.js";
+import { carregarCelular } from "../screens/settings-house.js";
+import { carregarRondas } from "../screens/settings-messages.js";
+import { ytAmplo } from "../screens/youtube.js";
+import { CAM } from "../shared/camera.js";
+import { toast } from "../shared/toast.js";
+import { render } from "./render.js";
+import { S } from "./state.js";
+
 /* ---------- telas: as Opções e o Sobre ocupam uma entrada no histórico cada (o Voltar do celular volta um passo) */
-function abrirTela(t) {
+export function abrirTela(t) {
   if (S.tela === t) return;
   pararFala(); pararAlexa();
   S.busca = {}; S.convAchadas = null;  // A busca rápida é da tela de onde se saiu
@@ -31,7 +50,7 @@ function fecharPaineis() {
   S.confirma = ''; S.importar = null; S.janela = null; S.qd = null; S.chg = null;
   S.add = null;  // O menu do Adicionar (a janela do app decide sozinha: o popstate manda o fechar)
 }
-function acertarHistorico() {
+export function acertarHistorico() {
   // No meio do history.forward que o próprio app pediu, nada: a entrada de agora ainda é a de baixo, e uma posta sem um toque o Chrome pula no
   // Voltar seguinte. O popstate do forward desenha de novo e acerta
   if (PULAR) return;
@@ -47,7 +66,7 @@ function acertarHistorico() {
     }, 0);
   }
 }
-function voltar() {
+export function voltar() {
   // Com um painel aberto por cima da tela, a entrada dele sai junto
   if (S.tela && history.state && history.state.tela) {
     const n = history.state.painel && history.state.tela === S.tela ? 2 : 1;
@@ -96,7 +115,7 @@ window.addEventListener('popstate', () => {
   if (CAM && !(history.state && history.state.cam)) { fecharCamera(true); return; }  // o Voltar do celular fecha a câmera
   if (YT.amplo && !(history.state && history.state.ytAmplo)) { ytAmplo(false, true); return; }  // E volta do Ampliar
   // O Voltar fica na Tela cheia (a entrada dela volta); sair é pelo Esc e pelo Sair da tela cheia
-  if (S.cheia && !(history.state && history.state.cheia)) { voltouNaCheia = Date.now(); history.pushState({ ...(history.state || {}), cheia: 1 }, ''); return; }
+  if (S.cheia && !(history.state && history.state.cheia)) { setVoltouNaCheia(Date.now()); history.pushState({ ...(history.state || {}), cheia: 1 }, ''); return; }
   const antes = S.tela;
   S.tela = (history.state && history.state.tela) || '';
   // Saindo da escolha da ronda pelo Voltar, a escolha acaba (o botão das Rondas no alto da Conversa ficava aceso)
@@ -112,13 +131,13 @@ window.addEventListener('popstate', () => {
   if (S.tela === 'ronda-escolha' && !S.ch.rondas) { S.tela = ''; render(); }  // a escolha não volta pelo Avançar do navegador
   if (!S.tela) S.rondaDaConversa = false;
 });
-function carregarConversa(como = f => f()) {  // como: o semDescer, na leitura que a tela faz sozinha
+export function carregarConversa(como = f => f()) {  // como: o semDescer, na leitura que a tela faz sozinha
   return api.conversa().then(r => { veio('conversa'); S.ch.msgs = r.mensagens || []; S.ch.pessoa = r.pessoa || ''; S.ch.ola = r.ola || ''; S.ch.conversa = r.conversa || null; S.ch.ronda = (r.ronda && r.ronda.ativa) || null; S.ch.rondaFeitos = (r.ronda && r.ronda.feitos) || []; como(render); })
     .catch(err => { S.ch.msgs = S.ch.msgs || []; FALTOU.conversa = err; if (S.ch.msgs.length) toast(err.message); como(render); });
 }
 /* ---------- Rondas: um roteiro fixo pelos apps, uma etapa de cada vez, dentro da Conversa. O botão no alto abre a escolha (a ronda e o cômodo); em
    andamento, a faixa em cima da caixa diz a etapa e tem Voltar, Próxima e Sair. Cada etapa chega como uma mensagem da IA, que leu o app e faz a
    pergunta; a resposta segue pela Conversa de sempre. */
-const nAtras = e => ((e.rondas || {}).atrasados || []).length;
+export const nAtras = e => ((e.rondas || {}).atrasados || []).length;
 // O número no lugar do ponto, no menu, no botão de cima e no cartão de cada ronda atrasada
-const nAtrasB = n => n ? `<span class="n-atras" aria-hidden="true">${n > 99 ? '99+' : n}</span>` : '';
+export const nAtrasB = n => n ? `<span class="n-atras" aria-hidden="true">${n > 99 ? '99+' : n}</span>` : '';

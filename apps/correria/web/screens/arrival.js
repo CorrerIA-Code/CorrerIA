@@ -1,9 +1,25 @@
 /* O que avisar na chegada e na saída. */
-const sigChg = x => JSON.stringify([x.pessoa, x.lugar, digitado('chg-ate', x.ate), x.dias, x.para, x.descansa]);
-function carregarChegadas() {
+import { api, pedir } from "../api/server.js";
+import { $, esc, ic } from "../components/icons.js";
+import { FALTOU, deNovo, veio } from "../components/news-badge.js";
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { rotulo, tituloLinha } from "../core/theme.js";
+import { administra } from "../shared/home-assistant.js";
+import { daCasa } from "../shared/house.js";
+import { PALETA } from "../shared/palette.js";
+import { recusar } from "../shared/refuse-field.js";
+import { toast } from "../shared/toast.js";
+import { juntarE } from "./boards.js";
+import { DIAS_CHG } from "./program.js";
+import { noCel } from "./settings-apps.js";
+import { digitado } from "./settings-messages.js";
+
+export const sigChg = x => JSON.stringify([x.pessoa, x.lugar, digitado('chg-ate', x.ate), x.dias, x.para, x.descansa]);
+export function carregarChegadas() {
   return pedir('chegadas').then(r => { S.cheg = r; veio('cheg'); render(); }).catch(err => { FALTOU.cheg = err; render(); });
 }
-function chegadaOpcoes() {
+export function chegadaOpcoes() {
   if (!S.chegPedido) { S.chegPedido = true; carregarChegadas(); }
   const C = S.cheg, pode = administra();
   if (FALTOU.cheg) return deNovo('cheg');
@@ -15,7 +31,7 @@ function chegadaOpcoes() {
       ${sem.length ? `<p class="dica">${esc(juntarE(sem))}: o app não vê a localização. ${daCasa().ha ? 'Ligue-a no app do Home Assistant, no celular de cada um.' : noCel('Localização')}</p>` : ''}
       <div class="dados-acoes${C.lista.length && pode ? ' dois' : ''}">${C.lista.length ? `<button class="btn out" data-a="chegada-testar">${ic('bell', 'ic-s')}Testar no meu celular</button>` : ''}${pode ? `<button class="btn nova" data-a="chegada-nova">${ic('plus', 'ic-s')}Nova chegada</button>` : ''}</div>`;
 }
-function abrirChegada(x) {
+export function abrirChegada(x) {
   delete S.num['chg-ate'];
   S.chg = x ? { id: x.id, pessoa: x.pessoa, lugar: x.lugar, ate: x.ate, dias: [...x.dias], para: [...x.para], descansa: x.descansa }
     : { id: '', pessoa: '', lugar: 'zone.home', ate: '', dias: [0, 1, 2, 3, 4], para: ((S.avisoPessoas || {}).pessoas || []).filter(p => p.eu).map(p => p.id), descansa: true };
@@ -23,7 +39,7 @@ function abrirChegada(x) {
   S.janela = 'chegada';
   render();
 }
-function chegadaCorpo() {
+export function chegadaCorpo() {
   const X = S.chg, C = S.cheg || { pessoas: [], lugares: [] }, da = id => ((S.avisoPessoas || {}).pessoas || []).find(p => p.id === id) || {};
   const pessoa = (p, a, on, papel) => {
     const c = PALETA.find(k => k.id === da(p.id).cor);
@@ -47,7 +63,7 @@ function chegadaCorpo() {
       <div class="jn-pe"><div class="dados-acoes${X.id ? ' pe-apagar' : ' dois outro-pe'}">${X.id ? `<button class="btn perigo so-ic" data-a="chegada-apagar" aria-label="Apagar chegada" title="Apagar chegada">${ic('trash', 'ic-s')}</button>` : `<button class="btn out outro" data-a="chegada-outro">${ic('plus', 'ic-s')}Adicionar e abrir outro</button>`}
         <button class="btn pri" data-a="chegada-salvar">${ic(X.id ? 'check' : 'plus', 'ic-s')}${X.id ? 'Salvar' : 'Adicionar'}</button></div></div>`;
 }
-async function chegadaMudar(rota, corpo, dito, volta) {
+export async function chegadaMudar(rota, corpo, dito, volta) {
   try {
     S.cheg = await api.post(`chegadas/${rota}`, corpo);
     if (S.e.avisos) S.e.avisos.chegada = { on: S.cheg.on };
@@ -56,7 +72,7 @@ async function chegadaMudar(rota, corpo, dito, volta) {
     return true;
   } catch (err) { toast(err.message); return false; }
 }
-async function salvarChegada(outro) {
+export async function salvarChegada(outro) {
   const X = S.chg, ate = String(S.num['chg-ate'] == null ? X.ate : S.num['chg-ate']).trim(), hora = /^(\d{1,2}):?(\d{2})$/.exec(ate);
   if (!X.pessoa) { toast('Escolha a pessoa.'); return; }
   if (!hora || Number(hora[1]) > 23 || Number(hora[2]) > 59) { toast('Escreva até que horas, como 12:40.'); recusar($('#chg-ate')); return; }

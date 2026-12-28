@@ -1,25 +1,28 @@
 /* Escrever dinheiro, datas, nomes e plurais. */
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
-const clone = o => structuredClone(o);
-const corOk = c => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : null);
-const store = {
+import { S } from "../core/state.js";
+import { feriadosDoAno } from "./cash-math.js";
+
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+export const clone = o => structuredClone(o);
+export const corOk = c => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : null);
+export const store = {
   get(k, d) { try { const v = localStorage.getItem('gerencia.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('gerencia.' + k, JSON.stringify(v)); } catch { /* sem armazenamento */ } },
 };
 
-const hoje = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
-const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const pData = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
-const diasEntre = (a, b) => Math.round((b - a) / 86400000);
-const addMeses = (d, m) => { const x = new Date(d); x.setMonth(x.getMonth() + m); return x; };
-const fData = d => d ? d.toLocaleDateString('pt-BR') : '';
-const fDataC = d => d ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}` : '';
-const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-const fMesAno = d => `${MESES[d.getMonth()]}/${String(d.getFullYear()).slice(2)}`;
+export const hoje = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+export const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const pData = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+export const diasEntre = (a, b) => Math.round((b - a) / 86400000);
+export const addMeses = (d, m) => { const x = new Date(d); x.setMonth(x.getMonth() + m); return x; };
+export const fData = d => d ? d.toLocaleDateString('pt-BR') : '';
+export const fDataC = d => d ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}` : '';
+export const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+export const fMesAno = d => `${MESES[d.getMonth()]}/${String(d.getFullYear()).slice(2)}`;
 
 // de segunda a sexta, sem os feriados nacionais (os do feriado); a mesma conta do calc.dias_uteis
-function diasUteis(d0, d1) {
+export function diasUteis(d0, d1) {
   if (!d0 || !d1 || d1 <= d0) return 0;
   const total = diasEntre(d0, d1);
   let n = Math.floor(total / 7) * 5;
@@ -30,34 +33,34 @@ function diasUteis(d0, d1) {
   return n;
 }
 
-const NF2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const NF0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+export const NF2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const NF0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 const NFP = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
 const NFC = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 });
-const OC = '•••••';
+export const OC = '•••••';
 // O que arredonda para zero sai sem o sinal (o «R$ -0 por mês» dos Fixos)
 const semMenosZero = (v, c) => Math.abs(v) < (c ? 0.005 : 0.5) ? 0 : v;
 // O «R$» preso ao número (o espaço que não quebra: ele não fica sozinho no fim da linha) e o negativo sempre com o sinal na frente, «−R$ 5» (o Caixa
 // escrevia «R$ -5»), como o fmt_brl do calc.py
-const RS = 'R$\u00a0';
+export const RS = 'R$\u00a0';
 // o brlFora não esconde: o preço de uma loja ou de um plano (não é da casa) e o que vai para os dados
-const brlFora = (v, c = 2) => { const x = semMenosZero(v, c); return (x < 0 ? '−' : '') + RS + (c ? NF2 : NF0).format(Math.abs(x)); };
-const brl = (v, c = 2) => S.oculto ? RS + OC : brlFora(v, c);
-const numf = (v, c = 2) => S.oculto ? OC : (c ? NF2 : NF0).format(v);
-const pct = v => NFP.format(v);
+export const brlFora = (v, c = 2) => { const x = semMenosZero(v, c); return (x < 0 ? '−' : '') + RS + (c ? NF2 : NF0).format(Math.abs(x)); };
+export const brl = (v, c = 2) => S.oculto ? RS + OC : brlFora(v, c);
+export const numf = (v, c = 2) => S.oculto ? OC : (c ? NF2 : NF0).format(v);
+export const pct = v => NFP.format(v);
 // fatias (categorias, divisão da carteira): sempre uma casa, para os números ficarem do mesmo tamanho
 const NF1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const pct1 = v => NF1.format(v);
+export const pct1 = v => NF1.format(v);
 // «Sobrou R$ 2.281» ou, no vermelho, «Faltou R$ 49.081»: a palavra diz o sinal, como no Fim do mês («Vai faltar»)
-const sobrou = v => [semMenosZero(v, 0) < 0 ? 'Faltou' : 'Sobrou', brl(Math.abs(v), 0)];
+export const sobrou = v => [semMenosZero(v, 0) < 0 ? 'Faltou' : 'Sobrou', brl(Math.abs(v), 0)];
 // Os pedaços de uma linha com « · » no meio; na quebra, o ponto fica no fim da linha de cima
-const junta = l => l.filter(Boolean).join('\u00a0· ').replace(/ · /g, '\u00a0· ');
+export const junta = l => l.filter(Boolean).join('\u00a0· ').replace(/ · /g, '\u00a0· ');
 // «712» (sem centavos), «1,5 mil», «2,3 mi»: o compacto do graficos.py
 const curto = v => { const a = Math.abs(v), t = NFC.format(a < 1000 ? Math.round(a) : a); return (v < 0 && t !== '0' ? '−' : '') + t; };
-const compacto = v => S.oculto ? '•••' : curto(v);
+export const compacto = v => S.oculto ? '•••' : curto(v);
 // O dinheiro curto com o R$
-const brlLado = v => S.oculto ? '•••' : RS + curto(v);
+export const brlLado = v => S.oculto ? '•••' : RS + curto(v);
 // dinheiro digitado: "100.000", "100000", "1.234,56" ou "1234,5"
-const numDinheiro = t => { const s = String(t ?? '').trim().replace(/[\sR$]/g, '').replace('−', '-'); if (!s) return NaN; return parseFloat(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : /^\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g, '') : s); };
-const parseNum = t => { const s = String(t ?? '').trim().replace(/\s/g, ''); if (!s) return NaN; return parseFloat(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s); };
-const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
+export const numDinheiro = t => { const s = String(t ?? '').trim().replace(/[\sR$]/g, '').replace('−', '-'); if (!s) return NaN; return parseFloat(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : /^\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g, '') : s); };
+export const parseNum = t => { const s = String(t ?? '').trim().replace(/\s/g, ''); if (!s) return NaN; return parseFloat(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s); };
+export const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;

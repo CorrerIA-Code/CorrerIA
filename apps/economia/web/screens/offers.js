@@ -1,5 +1,32 @@
 /* As Ofertas. */
-function corDaCasa(){
+import { acompanhaBusca, mostraBusca, recarrega } from "../api/search.js";
+import { semHA, toast } from "../api/server.js";
+import { fmtDiaSP } from "../components/ai-usage.js";
+import { marcaAbas } from "../components/folds.js";
+import { IC_PICK, icPick } from "../components/icons.js";
+import { aoAbrir, bIc, iconesGrupos, svgT } from "../components/title-icons.js";
+import { JN, abreJanela, corpoJanela } from "../components/window.js";
+import { $, arr, brl, esc, tira } from "../core/boot.js";
+import { abrirMais, chipNovo, daListaLendo, gravaCor, naLista, nota, pedeDaLista, porQue } from "../core/navigation.js";
+import { acompanha, salvar } from "../core/save.js";
+import { CAT, D, G, LOJA, MODO, NUNCA, ROTULO_TAG, estado, exemplo, filtro, fonteLink, menuAberto, petsTotal, setCAT, setFiltro, setMenuAberto, setTermoAberto, termoAberto, ui } from "../core/state.js";
+import { aplicaCor, corAtual, corDaPaleta, salvarUI } from "../core/theme.js";
+import { dataAno, dataBR, diasAte, hojeSP, km, linkOferta, norm, pct, validade } from "../helpers/format.js";
+import { SEM_ONLINE, escondida, idOf, nuncaProduto, palavraDe, tiraNunca } from "../helpers/offers.js";
+import { ICO_ABRIR, abreLink, medidaTxt, porUn } from "../helpers/price-math.js";
+import { blocoPrecoBom } from "./ai-settings.js";
+import { linhaGratis } from "./benefits.js";
+import { avaliaOferta } from "./chat.js";
+import { pintaCupons } from "./coupons.js";
+import { INTEG, PB_ON, PB_PEDE, precoBom } from "./integrations.js";
+import { altoFechado, icAg } from "./list.js";
+import { ICO_ESTRELA, notaBR, qtdBR } from "./review.js";
+import { ROTAS } from "./route.js";
+import { pintaCores, pintaPerfil } from "./settings-look.js";
+import { iaOn } from "./settings-options.js";
+import { semPrecos } from "./stores.js";
+
+export function corDaCasa(){
   if (!estado) return;
   if (estado.cor === null && estado.cor_dia === null){
     estado.cor = corDaPaleta(ui.cor) || null; estado.cor_dia = ui.corDia !== false;
@@ -12,10 +39,10 @@ function corDaCasa(){
 }
 
 // ===== Ofertas =====
-function pintaOfertasTela(){
+export function pintaOfertasTela(){
   var ativas = D.categorias.filter(function(c){ return estado.categorias.indexOf(c.id) >= 0; });
   if (!ativas.some(function(c){ return c.id === ui.aba; })) ui.aba = ativas[0].id;
-  CAT = ativas.filter(function(c){ return c.id === ui.aba; })[0];
+  setCAT(ativas.filter(function(c){ return c.id === ui.aba; })[0]);
   $('cats').innerHTML = ativas.map(function(c){ var p = IC_PICK[c.id]; return '<button type="button" role="tab" data-cat="' + c.id + '" aria-selected="' + (c.id === CAT.id) + '">' + (p ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>' : '') + '<span>' + esc(c.nome) + '</span></button>'; }).join('');
   $('cats').hidden = ativas.length < 2; marcaAbas();
   var sp = semPrecos(CAT);
@@ -39,12 +66,12 @@ function pintaOfertasTela(){
     : CAT.id === 'petshops'
     ? 'Só para os pets do seu perfil.'
     : '';
-  if (filtro !== 'todas' && (!acompanha(filtro) || !comOferta()[filtro])) filtro = 'todas';
+  if (filtro !== 'todas' && (!acompanha(filtro) || !comOferta()[filtro])) setFiltro('todas');
   pintaResumo(); pintaFiltros(); pintaDeals(); pintaCupons(); pedeDaLista();
 }
 $('cats').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
-  ui.aba = b.dataset.cat; salvarUI(); filtro = 'todas'; menuAberto = null;
+  ui.aba = b.dataset.cat; salvarUI(); setFiltro('todas'); setMenuAberto(null);
   pintaOfertasTela();
 });
 
@@ -70,8 +97,8 @@ var TOP_ID = null;
 $('factTop').addEventListener('click', function(){
   if (!TOP_ID) return;
   if (ui.ofSoLista && !ofertasDaAba().some(function(o){ return idOf(o) === TOP_ID && naLista(o); })) soLista(false);
-  if (filtro !== 'todas' || OF_BUSCA){ filtro = 'todas'; OF_BUSCA = ''; $('ofBusca').value = ''; mostraResumo(); pintaFiltros(); pintaCupons(); }
-  menuAberto = null; pintaDeals();
+  if (filtro !== 'todas' || OF_BUSCA){ setFiltro('todas'); OF_BUSCA = ''; $('ofBusca').value = ''; mostraResumo(); pintaFiltros(); pintaCupons(); }
+  setMenuAberto(null); pintaDeals();
   var li = [].filter.call($('deals').children, function(x){ return x.dataset.oferta === TOP_ID; })[0];
   if (!li) return;
   var calmo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -80,7 +107,7 @@ $('factTop').addEventListener('click', function(){
   setTimeout(function(){ li.classList.remove('achada'); }, 2600);
 });
 
-function regional(id){ return !!(LOJA[id] && LOJA[id].regional); }
+export function regional(id){ return !!(LOJA[id] && LOJA[id].regional); }
 function comOferta(){  // as lojas que têm oferta para mostrar (as escondidas não contam)
   var tem = {};
   ofertasDaAba().forEach(function(o){ if (!escondida(o)) tem[o.rede] = true; });
@@ -91,7 +118,7 @@ function pintaFiltros(){
   // A loja em botões, todas à vista, no Filtros (era uma caixa de seleção desde a 1.36.0). Com uma loja só, o Filtros fica com o Só o que está na
   // lista
   $('ofAlto').hidden = $('ofFiltros').hidden = !redes.length;
-  if (filtro !== 'todas' && !redes.some(function(r){ return r.id === filtro; })) filtro = 'todas';
+  if (filtro !== 'todas' && !redes.some(function(r){ return r.id === filtro; })) setFiltro('todas');
   var bt = function(r){ return '<button type="button" class="pick" data-loja="' + esc(r.id) + '" aria-pressed="' + (r.id === filtro) + '">'
     + (r.id === 'todas' ? svgT('store').replace('t-ic', 'pick-ic') : icPick(IC_PICK[CAT.id])) + '<span>' + esc(r.nome) + '</span></button>'; };
   var grupo = function(titulo, l){ return '<div class="group"><h3>' + titulo + '</h3><div class="picks" role="group" aria-label="' + titulo + '">' + l.map(bt).join('') + '</div></div>'; };
@@ -117,9 +144,9 @@ $('ofFiltrosL').addEventListener('click', function(){ ui.ofFiltrosFechado = !alt
 $('filters').addEventListener('click', function(ev){
   var b = ev.target.closest('.pick');
   if (!b) return;
-  filtro = b.dataset.loja; menuAberto = null; marcaFiltro(); pintaDeals();
+  setFiltro(b.dataset.loja); setMenuAberto(null); marcaFiltro(); pintaDeals();
 });
-function soLista(on){ ui.ofSoLista = on || undefined; salvarUI(); menuAberto = null; marcaFiltro(); pintaDeals(); }
+function soLista(on){ ui.ofSoLista = on || undefined; salvarUI(); setMenuAberto(null); marcaFiltro(); pintaDeals(); }
 $('filters').addEventListener('change', function(ev){ if (ev.target.id === 'ofSoLista') soLista(ev.target.checked); });
 // O Ordenar por. O Para você é a ordem de sempre (o que está na lista, os interesses, o desconto)
 var OF_ORDENS = [['voce', 'Para você', '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1L3.2 9.4l6.1-.9z"/>'],
@@ -142,23 +169,23 @@ $('ofOrdem').addEventListener('click', function(ev){
   if (v) ui.ofOrdem = v; else ui.ofOrdemFechado = !altoFechado('ofOrdemFechado');
   salvarUI(); pintaOfOrdem();
   var f = $('ofOrdem').querySelector(v ? '[data-ord="' + v + '"]' : '#ofOrdemL'); if (f) f.focus({preventScroll:true});
-  if (v){ menuAberto = null; pintaDeals(); }
+  if (v){ setMenuAberto(null); pintaDeals(); }
 });
 // A busca que não acha nada: a mesma frase em toda tela e o Limpar, que é o X do campo (o nosso ou o do navegador). Onde o campo está logo em cima
 // (a barra lateral), só a frase
-var NADA_ACHADO = 'Nada com esse nome. Tente outra palavra.';
-function nadaAchado(campo){ return '<p>' + NADA_ACHADO + '</p><button type="button" class="ghost big" data-limpa-busca="' + campo + '">' + bIc('x') + 'Limpar</button>'; }
+export var NADA_ACHADO = 'Nada com esse nome. Tente outra palavra.';
+export function nadaAchado(campo){ return '<p>' + NADA_ACHADO + '</p><button type="button" class="ghost big" data-limpa-busca="' + campo + '">' + bIc('x') + 'Limpar</button>'; }
 document.addEventListener('click', function(e){
   var b = e.target.closest && e.target.closest('[data-limpa-busca]'), i = b && $(b.dataset.limpaBusca), x = i && i.parentNode.querySelector('.busca-x');
   if (!i) return;
   if (x) x.click(); else { i.value = ''; i.dispatchEvent(new Event('input', {bubbles:true})); }
   i.focus({preventScroll:true});
 });
-var OF_BUSCA = '';
-$('ofBusca').addEventListener('input', function(){ OF_BUSCA = norm(this.value); menuAberto = null; mostraResumo(); pintaDeals(); pintaCupons(); });
+export var OF_BUSCA = '';
+$('ofBusca').addEventListener('input', function(){ OF_BUSCA = norm(this.value); setMenuAberto(null); mostraResumo(); pintaDeals(); pintaCupons(); });
 function casaBusca(t){ return OF_BUSCA.split(' ').every(function(w){ return !w || t.indexOf(w) >= 0; }); }
 // O Procurar do alto vale também para os cupons (a loja, o benefício, a condição e o código)
-function achaCupom(c){ return !OF_BUSCA || casaBusca(norm([(G[c.rede] || {}).nome, c.beneficio, c.condicao, c.codigo].join(' '))); }
+export function achaCupom(c){ return !OF_BUSCA || casaBusca(norm([(G[c.rede] || {}).nome, c.beneficio, c.condicao, c.codigo].join(' '))); }
 function achaOferta(o){
   if (!OF_BUSCA) return true;
   return casaBusca(norm(o.produto + ' ' + ((G[o.rede] || {}).nome || '')));
@@ -166,7 +193,7 @@ function achaOferta(o){
 
 var ROT_PRECO = {promo:'De', clube:'Sem clube', atacado:'Unitário'};
 function tagPrincipal(o){ return arr(o.tags).filter(function(t){ return NUNCA.indexOf(t) >= 0; })[0] || arr(o.tags).filter(function(t){ return ROTULO_TAG[t] && t !== 'alimentos'; })[0]; }
-function pintaDeals(){
+export function pintaDeals(){
   var todas = ofertasDaAba().filter(function(o){ return (filtro === 'todas' || o.rede === filtro) && achaOferta(o); }), base = ui.ofSoLista ? todas.filter(naLista) : todas;
   var vis = ordenaOf(base.filter(function(o){ return !escondida(o); }));
   $('ofOrdem').hidden = vis.length < 2;  // sem o que ordenar, sai: procurando o que não há, a resposta fica à vista
@@ -190,10 +217,11 @@ function pintaDeals(){
   }
   $('deals').innerHTML = vis.map(function(o){ return linhaOferta(o, null); }).join('');
 }
-var OCULTAS_ABERTO = false, VENCIDOS_ABERTO = false, OF_ACOES = {};  // abertas só até sair do app
-var IC_ACOES = '<svg class="det-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--surface)"/><circle cx="15" cy="12" r="2" fill="var(--surface)"/><circle cx="11" cy="18" r="2" fill="var(--surface)"/></svg>';  // o das Ações, no item do Agora e na oferta
+export var OCULTAS_ABERTO = false, VENCIDOS_ABERTO = false, OF_ACOES = {};
+export function setVENCIDOS_ABERTO(v) { return (VENCIDOS_ABERTO = v); }  // abertas só até sair do app
+export var IC_ACOES = '<svg class="det-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--surface)"/><circle cx="15" cy="12" r="2" fill="var(--surface)"/><circle cx="11" cy="18" r="2" fill="var(--surface)"/></svg>';  // o das Ações, no item do Agora e na oferta
 // As Ações da oferta e da loja: um botão que mostra o resto embaixo (no item do Agora, a linha que dobra)
-function botaoAcoes(cls, id, aberta){
+export function botaoAcoes(cls, id, aberta){
   return '<button type="button" class="ghost big ic-btn ' + cls + ' abre-acoes" data-acoes="' + esc(id) + '" aria-expanded="' + !!aberta + '">' + IC_ACOES + 'Ações</button>';
 }
 function linhaOferta(o, oc){
@@ -250,7 +278,9 @@ function linhaOferta(o, oc){
 // Comparar preço: o mesmo produto nas outras lojas (o servidor procura como no Buscar item, sem pôr na lista). O preço de cada loja vale no tamanho
 // da oferta ("equivale"); outro tamanho aparece com o tamanho dela. O Comparar de cada oferta tem o seu estado (id -> 'fila' ou 'buscando'), do
 // /api/busca; antes, um comparando só
-var COMP = {}, COMPARANDO = {};
+export var COMP = {}, COMPARANDO = {};
+export function setCOMPARANDO(v) { return (COMPARANDO = v); }
+export function setCOMP(v) { return (COMP = v); }
 function precoDaOferta(o){ return Number(o.preco_oferta) + (typeof o.frete === 'number' ? o.frete : 0); }
 function blocoComparar(o, id){
   var c = COMP[id];
@@ -286,7 +316,7 @@ function comparar(id){
   if (!estado.cep){ abrirMais('config', 'casa'); toast('Salve o CEP antes de buscar.'); return; }
   if (COMPARANDO[id]){ toast(COMPARANDO[id] === 'fila' ? 'Na fila: começa quando a busca de agora terminar.' : 'Procurando nas outras lojas…'); return; }
   COMPARANDO[id] = 'pede'; CMP_ABERTO[id] = true;  // pede: o servidor ainda não respondeu
-  menuAberto = null; pintaDeals();  // O Buscar ofertas não gira com o Comparar de uma oferta (o botão dela diz)
+  setMenuAberto(null); pintaDeals();  // O Buscar ofertas não gira com o Comparar de uma oferta (o botão dela diz)
   var solta = function(){ delete COMPARANDO[id]; pintaDeals(); };
   fetch('api/comparar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:id})})
     .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
@@ -299,7 +329,8 @@ function comparar(id){
 }
 // A loja da internet do Comparar preço abre a janela dela: o preço, a nota no Reclame Aqui (o servidor pergunta ao SerpApi e guarda por 30 dias) e o
 // Abrir na loja. E, primeiro, desde quando o site existe, que não pede chave: sem a do SerpApi, só ele
-var RECLAME_ON = false, RA = null, RA_COR = {RA1000:'selo', 'Ótima':'selo', Boa:'selo', Ruim:'warn', 'Não recomendada':'warn', Suspensa:'warn'};
+export var RECLAME_ON = false, RA = null, RA_COR = {RA1000:'selo', 'Ótima':'selo', Boa:'selo', Ruim:'warn', 'Não recomendada':'warn', Suspensa:'warn'};
+export function setRECLAME_ON(v) { return (RECLAME_ON = v); }
 var ICO_ESCUDO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>';
 function reclameOn(){ return INTEG && INTEG.serpapi ? !!INTEG.serpapi.tem_chave : RECLAME_ON; }  // a chave que entrou ou saiu agora já vale
 function abreReclame(id, loja){
@@ -365,21 +396,21 @@ function acaoOferta(e){
   if (ac){
     var qual = ac.dataset.acoes;
     OF_ACOES[qual] = !OF_ACOES[qual];
-    if (menuAberto === qual) menuAberto = termoAberto = null;  // o Não mostrar fecha junto
+    if (menuAberto === qual) setMenuAberto(setTermoAberto(null));  // o Não mostrar fecha junto
     pintaDeals(); return;
   }
   var b = e.target.closest('button[data-act]'); if (!b) return;
   var act = b.dataset.act;
   if (act === 'comparar'){ comparar(b.dataset.id); return; }
   if (act === 'reclame'){ abreReclame(b.dataset.id, b.dataset.loja); return; }
-  if (act === 'menu'){ menuAberto = menuAberto === b.dataset.id ? null : b.dataset.id; termoAberto = null; pintaDeals(); return; }
-  if (act === 'fechar'){ menuAberto = termoAberto = null; pintaDeals(); return; }
-  if (act === 'termo'){ termoAberto = b.dataset.id; pintaDeals(); var ti = $('termoIn'); if (ti){ ti.focus(); ti.select(); } return; }
+  if (act === 'menu'){ setMenuAberto(menuAberto === b.dataset.id ? null : b.dataset.id); setTermoAberto(null); pintaDeals(); return; }
+  if (act === 'fechar'){ setMenuAberto(setTermoAberto(null)); pintaDeals(); return; }
+  if (act === 'termo'){ setTermoAberto(b.dataset.id); pintaDeals(); var ti = $('termoIn'); if (ti){ ti.focus(); ti.select(); } return; }
   if (act === 'perfil'){ abrirMais('config', 'casa'); return; }
   if (act === 'precobom'){ precoBom(b.dataset.id); return; }
   if (act === 'avaliar'){ var oa = ofertasDaAba().filter(function(o){ return idOf(o) === b.dataset.id; })[0]; if (oa) avaliaOferta(oa); return; }
-  if (act === 'esconder'){ estado.ocultas.push(b.dataset.id); menuAberto = null; salvar('Oferta escondida'); }
-  if (act === 'nunca'){ if (estado.perfil.nunca.indexOf(b.dataset.tag) < 0) estado.perfil.nunca.push(b.dataset.tag); menuAberto = null; salvar('Você não vai mais ver ' + ROTULO_TAG[b.dataset.tag]); }
+  if (act === 'esconder'){ estado.ocultas.push(b.dataset.id); setMenuAberto(null); salvar('Oferta escondida'); }
+  if (act === 'nunca'){ if (estado.perfil.nunca.indexOf(b.dataset.tag) < 0) estado.perfil.nunca.push(b.dataset.tag); setMenuAberto(null); salvar('Você não vai mais ver ' + ROTULO_TAG[b.dataset.tag]); }
   if (act === 'mostrar'){ if (b.dataset.termo) tiraNunca(b.dataset.termo); else if (b.dataset.tag) tira(estado.perfil.nunca, b.dataset.tag); else tira(estado.ocultas, b.dataset.id); salvar('Volta a aparecer'); }
   pintaOfertasTela(); pintaPerfil();
 }
@@ -391,7 +422,7 @@ $('deals').addEventListener('submit', function(e){
   e.preventDefault();
   var t = $('termoIn').value.trim();
   if (!nuncaProduto(t)){ toast('Escreva uma palavra do produto.'); return; }
-  menuAberto = termoAberto = null;
+  setMenuAberto(setTermoAberto(null));
   salvar('Você não vai mais ver ofertas com “' + t + '”');
   pintaOfertasTela(); pintaPerfil();
 });

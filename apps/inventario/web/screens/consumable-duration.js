@@ -1,8 +1,22 @@
 /* Quanto dura um consumível. */
+import { API, loadData } from "../api/server.js";
+import { calendario } from "../components/calendar.js";
+import { guardaPor, openDialog, requestClose } from "../components/dialog.js";
+import { valoresCampos } from "../components/fields.js";
+import { ateCurto, dlgT, durIv, oti } from "../components/item-row.js";
+import { comDesfazer, poeItens, voltaItens } from "../components/save-items.js";
+import { fail, toast } from "../components/toast.js";
+import { finalizeThen } from "../components/viewer.js";
+import { DURS, durAte, durNum, durPartes, durText } from "../core/constants.js";
+import { refreshAll } from "../core/render.js";
+import { D, derive, diaLocal, setRev, upsertItem } from "../core/state.js";
+import { $, $$, esc, ic, icTxt } from "../helpers/format.js";
+import { recusar } from "../shared/refuse-field.js";
+
 // 1.165.0 / 1.166.0: tocar no período (ou no ⋯ no celular estreito) abre a janela de duração flexível com 3 modos:
 // Duração total, Ainda dura… («Ainda dura quanto tempo?») e Acaba em… (calendário padrão do app, calculando a duração
 // exata pela data final); só grava ao tocar em Salvar no rodapé (com Desfazer)
-function openLinhaDur(id) {
+export function openLinhaDur(id) {
   const it0 = D.itemById.get(id);
   if (!it0) return;
   const orig = durNum(it0.dur);
@@ -165,8 +179,8 @@ function openLinhaDur(id) {
 }
 // o − e o + da linha de um consumível: um dia a menos ou a mais na duração (o Dura até anda junto); a linha muda na hora e
 // o app grava um pouco depois do último toque, uma vez só, com o Desfazer
-const durToques = new Map();
-function durPasso(it, n) {
+export const durToques = new Map();
+export function durPasso(it, n) {
   const t = durToques.get(it.id) || { soma: 0, antes: { id: it.id, dur: durNum(it.dur), durAt: it.durAt || "" }, timer: 0 };
   const novo = Math.min(3650, Math.max(1, durNum(it.dur) + n));
   if (novo === durNum(it.dur)) return;
@@ -188,11 +202,11 @@ function durPasso(it, n) {
   t.timer = setTimeout(t.grava, 900);
 }
 // Um consumível como está antes do Comprei hoje ou do Substituir, para o Desfazer: a duração e a embalagem
-const comoEsta = (x) => ({ id: x.id, dur: durNum(x.dur), durAt: x.durAt || "", ...(x.validade || x.lote ? { validade: x.validade || "", lote: x.lote || "", valAt: x.valAt || "" } : {}) });
+export const comoEsta = (x) => ({ id: x.id, dur: durNum(x.dur), durAt: x.durAt || "", ...(x.validade || x.lote ? { validade: x.validade || "", lote: x.lote || "", valAt: x.valAt || "" } : {}) });
 const voltaDur = (antes) => voltaItens([antes]);
 // IN-R02: o Comprei hoje da linha: a mesma duração, contada de hoje (o comprei do CorrerIA faz igual), com o Desfazer
 const COMPREI = new Set(); // as que estão gravando: dois toques seguidos valem um (o botão desligado perderia o foco do teclado)
-async function compreiHoje(it) {
+export async function compreiHoje(it) {
   if (COMPREI.has(it.id)) return;
   COMPREI.add(it.id);
   try {

@@ -1,4 +1,19 @@
 /* O salário por hora. */
+import { campoData, ic } from "../components/date-field.js";
+import { linhaChave, maisCab, maisLead, rotIc, rotuloCampo } from "../components/search.js";
+import { FOLHA, PILHA, abrirFolha, fecharFolha, pintarFolha } from "../components/sheet.js";
+import { $ } from "../core/constants.js";
+import { render } from "../core/render.js";
+import { persistir } from "../core/save.js";
+import { S, limparFolgas } from "../core/state.js";
+import { DIAS_SEMANA, MESES_LONGOS, addYm, ativaEm, dataFixo, dataNoMes, diaMes, diaUtil, maiuscula, materializar, nomeMes, ocorrencia, recebimentosFixos, somaDia, ymDe, ymHoje } from "../helpers/cash-math.js";
+import { MESES, NF2, brl, esc, hoje, iso, junta, pData, parseNum, plural, uid } from "../helpers/format.js";
+import { toast } from "../shared/toast.js";
+import { ADICIONADO, botaoOutro, depoisDoOutro, lixeiraPe } from "./benefit-form.js";
+import { btOutro, cadaForm, naUnidade, outroForm, round2 } from "./entry-form-parts.js";
+import { aviso } from "./home.js";
+import { quemRecebe, subOpcoes } from "./settings.js";
+
 /* ------------------------------------------------------------------ Salário por hora */
 // As mesmas contas do horas.py (estado, aplicar), que o servidor também faz ao gravar. As horas de um mês viram o salário do mês seguinte (as de
 // dezembro, o que entra em 10/1); no mês de agora, a previsão é a média por dia útil já passado vezes os dias úteis do mês (sábado, domingo e
@@ -17,24 +32,24 @@ function horasDe(v) {
   return n > 0 && n <= HORAS_MAX ? n : null;
 }
 // «7,5», «172» (uma casa, sem o «,0»): o mesmo do fmt_h do horas.py
-const fmtH = h => { const t = (Math.floor(round2(h) * 10 + 0.5) / 10).toFixed(1).replace('.', ','); return t.endsWith(',0') ? t.slice(0, -2) : t; };
+export const fmtH = h => { const t = (Math.floor(round2(h) * 10 + 0.5) / 10).toFixed(1).replace('.', ','); return t.endsWith(',0') ? t.slice(0, -2) : t; };
 // As horas de uma linha como foram lançadas («9,25»: 7:30 às 17:30 com 45 min de pausa); o mesmo do fmt_lance do horas.py
-const horasTxt = h => String(round2(h)).replace('.', ',');
-const nomeMesH = ym => MESES_LONGOS[+ym.slice(5, 7) - 1];
+export const horasTxt = h => String(round2(h)).replace('.', ',');
+export const nomeMesH = ym => MESES_LONGOS[+ym.slice(5, 7) - 1];
 const diasUteisTxt = n => `${n} ${n === 1 ? 'dia útil' : 'dias úteis'}`;
-function horasCfg(d = S.d) {
+export function horasCfg(d = S.d) {
   const a = d.ajustes, e = a.hora_mes;
   return { ligado: a.hora_on === true, fixo: String(a.hora_fixo || ''), valor: +a.hora_valor || 0, estimativa: e == null || e === '' || !Number.isFinite(+e) ? HORAS_EST : +e };
 }
 const listaHoras = (d = S.d) => (d.horas || []).filter(x => x && typeof x === 'object');
-function horasDoMes(ym, d = S.d) { let s = 0; for (const x of listaHoras(d)) if (String(x.data || '').slice(0, 7) === ym) s += +x.horas || 0; return round2(s); }
+export function horasDoMes(ym, d = S.d) { let s = 0; for (const x of listaHoras(d)) if (String(x.data || '').slice(0, 7) === ym) s += +x.horas || 0; return round2(s); }
 function uteisAte(a, m, ate) { let n = 0; for (let dia = 1; dia <= ate; dia++) if (diaUtil(iso(new Date(a, m - 1, dia)))) n++; return n; }
 function fixoHoras(d, c) { return d.recorrencias.find(r => r.id === c.fixo && r.tipo === 'receita') || null; }
 function entraHoras(d, r, ym) {
   const x = d.lancamentos.find(l => l.recorrencia === r.id && l.competencia === ym && !l.pulado);
   return x && pData(x.data) ? String(x.data).slice(0, 10) : dataFixo(r, ym);
 }
-function estadoHoras(d = S.d, h = hoje()) {
+export function estadoHoras(d = S.d, h = hoje()) {
   const c = horasCfg(d), r = fixoHoras(d, c), ym = iso(h).slice(0, 7), a = h.getFullYear(), m = h.getMonth() + 1;
   const total = uteisAte(a, m, new Date(a, m, 0).getDate()), feitas = horasDoMes(ym, d);
   const hojeTem = listaHoras(d).some(x => String(x.data || '') === iso(h));
@@ -56,7 +71,7 @@ function obsPrevisaoHoras(e) {
 const obsFinalHoras = (ym, h) => `Horas: ${nomeMesH(ym)}, ${fmtH(h)} h`;
 // põe as horas no salário: o deste mês (as do mês passado) e o do mês seguinte (a previsão), enquanto não forem recebidos;
 // e o valor padrão do fixo, a estimativa vezes a hora (os meses mais à frente). true se mudou.
-function aplicarHoras(d, h = hoje()) {
+export function aplicarHoras(d, h = hoje()) {
   const e = estadoHoras(d, h);
   if (!e.pronto) return false;
   const r = fixoHoras(d, e), alvos = [];
@@ -78,17 +93,17 @@ function aplicarHoras(d, h = hoje()) {
 }
 // o mês ainda não recebido do fixo do salário por hora: o valor vem das horas (como a conta de luz, luzTravada)
 // (deste mês em diante: um mês passado ainda não recebido fica livre)
-function horaTravada(f) {
+export function horaTravada(f) {
   const c = horasCfg();
   return c.ligado && !!c.fixo && !!f.id && f.tipo === 'receita' && f.recorrencia === c.fixo && !f.pago && (f.competencia || ymDe(f.data)) >= ymHoje();
 }
-function ajudaHora(f) {
+export function ajudaHora(f) {
   const mh = addYm(f.competencia || ymDe(f.data), -1), e = estadoHoras();
   const de = mh <= e.mes ? `Vem das horas de ${nomeMesH(mh)} e muda sozinho.` : `Pela estimativa de ${fmtH(e.estimativa)} h.`;
   return `${de} Para pôr o valor que entrou, marque como recebido.`;
 }
 // o salário deste mês do fixo, com as horas do mês passado (o cardFixos mostra ele no lugar do valor padrão)
-const horasDoFixo = rid => horasCfg().ligado && rid === horasCfg().fixo ? S.d.lancamentos.find(l => l.recorrencia === rid && l.competencia === ymHoje() && !l.pulado && /(?:^| · )Horas: /.test(l.obs || '')) : null;
+export const horasDoFixo = rid => horasCfg().ligado && rid === horasCfg().fixo ? S.d.lancamentos.find(l => l.recorrencia === rid && l.competencia === ymHoje() && !l.pulado && /(?:^| · )Horas: /.test(l.obs || '')) : null;
 
 // Os dias úteis sem nenhuma hora lançada, a mesma conta do dias_sem_horas do horas.py, com o de hoje depois do Horário do aviso das horas
 function horaDeAvisar(a, agora) {
@@ -96,7 +111,7 @@ function horaDeAvisar(a, agora) {
   const [h, m] = String(a.hora_aviso_hora || '18:00').split(':').map(Number);
   return agora.getHours() * 60 + agora.getMinutes() >= h * 60 + m;
 }
-function diasSemHoras(agora = new Date()) {
+export function diasSemHoras(agora = new Date()) {
   const d = S.d, c = horasCfg(d), r = fixoHoras(d, c), ls = listaHoras(d).filter(x => x.data), com = new Set(ls.map(x => String(x.data).slice(0, 10)));
   if (!(c.ligado && r && c.valor > 0 && com.size)) return [];
   const hj = iso(agora), ym = hj.slice(0, 7), x = d.lancamentos.find(l => l.recorrencia === r.id && l.competencia === ym);
@@ -109,20 +124,20 @@ function diasSemHoras(agora = new Date()) {
 }
 const diaCurtoH = s => `${DIAS_SEMANA[pData(s).getDay()]}., ${diaMes(s)}`;
 const diaLongoH = s => { const dt = pData(s); return `${maiuscula(DIAS_SEMANA[dt.getDay()])}, ${dt.getDate()} de ${MESES[dt.getMonth()]}`; };
-function avisosHoras() {
+export function avisosHoras() {
   const l = diasSemHoras(), n = l.length;
   return n ? [aviso(n, 'data-a="horas-dias"', 'alerta', 'clock', plural(n, 'dia sem horas', 'dias sem horas'), junta([...l.slice(0, 5).map(diaCurtoH), n > 5 ? `mais ${n - 5}` : '']))] : [];
 }
 // a janela do aviso: um dia por linha. Lançar abre o Lançar horas naquele dia, por cima; Não trabalhei tira o dia da conta (a
 // folga, em hora_folgas), sem mudar a previsão nem o salário. Sem mais nenhum dia, a janela fecha
-function montarDiasSemHoras() {
+export function montarDiasSemHoras() {
   const l = diasSemHoras(), bt = (a, s, i, t) => `<button class="btn out" data-a="${a}" data-v="${s}" aria-label="${t}: ${diaCurtoH(s)}">${ic(i)}${t}</button>`;
   return { titulo: 'Dias sem horas', icone: 'clock',
     corpo: l.map(s => `<div class="hd-dia"><b>${diaLongoH(s)}</b><div class="btns-2">${bt('horas-nova', s, 'plus', 'Lançar')}${bt('horas-folga', s, 'coffee', 'Não trabalhei')}</div></div>`).join('') || '<p class="nota">Nenhum dia sem horas.</p>',
     pe: l.length > 1 ? `<button class="btn out larga" data-a="horas-folga">${ic('coffee')}Não trabalhei nos ${l.length} dias</button>` : '' };
 }
-const tirarFolgas = (d, dias) => { d.ajustes.hora_folgas = limparFolgas(d.ajustes.hora_folgas).filter(s => !dias.includes(s)); };
-function naoTrabalhei(dias) {
+export const tirarFolgas = (d, dias) => { d.ajustes.hora_folgas = limparFolgas(d.ajustes.hora_folgas).filter(s => !dias.includes(s)); };
+export function naoTrabalhei(dias) {
   if (!dias.length) return;
   persistir(d => { d.ajustes.hora_folgas = limparFolgas([...(d.ajustes.hora_folgas || []), ...dias]); },
     dias.length === 1 ? `Não trabalhei em ${diaMes(dias[0])}` : `Não trabalhei em ${dias.length} dias`, d => tirarFolgas(d, dias))
@@ -130,7 +145,7 @@ function naoTrabalhei(dias) {
 }
 
 // o cartão do Agora: a previsão do mês, quanto dá no salário, o que já foi lançado e os botões
-function cardHoras() {
+export function cardHoras() {
   const e = estadoHoras();
   if (!e.pronto) return '';
   const nm = nomeMesH(e.mes), falta = Math.max(0, round2(e.previsao - e.horas)), w = e.previsao > 0 ? Math.min(100, e.horas / e.previsao * 100) : 0;
@@ -146,8 +161,8 @@ function cardHoras() {
 }
 
 // Lançar horas: as horas, o dia (até hoje) e a observação; embaixo, como o mês fica com elas
-let HF = null;
-function abrirHoras(id, ym, sobre) {
+export let HF = null;
+export function abrirHoras(id, ym, sobre) {
   const x = id ? listaHoras().find(y => y.id === id) : null;
   if (id && !x) { toast('Essa linha de horas não existe mais.'); return; }
   const hj = iso(hoje()), data = x ? x.data : pData(ym) ? ym : ym && ym < hj.slice(0, 7) ? dataNoMes(ym, 31) : hj;  // Ou o dia
@@ -158,16 +173,16 @@ function abrirHoras(id, ym, sobre) {
 }
 /* Com o Início e o Fim, as Horas saem do horário menos a pausa (o Fim antes do Início passa da meia-noite). «7:30», «7h30», «0730» e «7» valem. */
 const PAUSAS = [[0, 'Sem pausa', 'x'], [30, '30 min', 'coffee'], [60, '1 h', 'coffee'], [90, '1h30', 'coffee']];
-const pausaTxt = n => n < 60 ? `${n} min` : `${Math.floor(n / 60)}${n % 60 ? 'h' + String(n % 60).padStart(2, '0') : ' h'}`;
+export const pausaTxt = n => n < 60 ? `${n} min` : `${Math.floor(n / 60)}${n % 60 ? 'h' + String(n % 60).padStart(2, '0') : ' h'}`;
 // A pausa em minutos: a pronta ou a do Outro (f.outro); com o número fora da faixa, null, e as horas não mudam
-const pausaDe = f => f.outro ? cadaForm(f) || null : +f.pausa || 0;
-function minDe(v) {
+export const pausaDe = f => f.outro ? cadaForm(f) || null : +f.pausa || 0;
+export function minDe(v) {
   const m = /^(\d{1,2})(?:[:h]?(\d{2}))?h?$/.exec(String(v || '').trim().toLowerCase().replace(/\s/g, ''));
   if (!m) return null;
   const h = +m[1], mi = +(m[2] || 0);
   return h < 24 && mi < 60 ? h * 60 + mi : null;
 }
-const hhmm = n => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
+export const hhmm = n => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
 function horasDoHorario(f) {
   const a = minDe(f.ini), b = minDe(f.fim), p = pausaDe(f);
   if (a == null || b == null || p == null) return null;
@@ -175,14 +190,14 @@ function horasDoHorario(f) {
   return d > 0 ? round2(d / 60) : null;
 }
 // o Horas segue o horário, sem desenhar a folha de novo (o cursor fica no campo)
-function seguirHorario() {
+export function seguirHorario() {
   const n = horasDoHorario(HF);
   if (n == null) return;
   HF.horas = horasTxt(n);
   const el = $('#hf-horas');
   if (el && document.activeElement !== el) el.value = HF.horas;
 }
-function previaHoras() {
+export function previaHoras() {
   const f = HF, n = horasDe(f.horas), ym = ymDe(f.data);
   if (!n || !pData(f.data)) return '';
   const d2 = Object.assign({}, S.d, { horas: listaHoras().filter(y => y.id !== f.id).concat([{ id: '_', data: f.data, horas: n }]) }), c = horasCfg();
@@ -211,7 +226,7 @@ function montarHoras() {
   return { titulo: f.id ? 'Editar horas' : 'Lançar horas', icone: 'clock', corpo,
     pe: `${f.id ? lixeiraPe('horas-apagar') : botaoOutro('horas-salvar')}<button class="btn pri larga" data-a="horas-salvar">${ic(f.id ? 'check' : 'plus')}${f.id ? 'Salvar' : 'Adicionar'}</button>` };
 }
-function salvarHoras(eOutro) {
+export function salvarHoras(eOutro) {
   const f = HF, n = horasDe(f.horas), outro = !f.id && !!eOutro;
   if (n == null) { f.erro = 'Coloque as horas, como 8, 7,5 ou 7:30.'; pintarFolha(); return; }
   if (!pData(f.data) || f.data > iso(hoje())) { f.erro = 'Escolha um dia até hoje.'; pintarFolha(); return; }
@@ -231,16 +246,16 @@ function salvarHoras(eOutro) {
     depoisDoOutro('#hf-horas');
   });
 }
-function apagarHoras() {
+export function apagarHoras() {
   const id = HF && HF.id;
   if (!id) return;
   persistir(d => { d.horas = listaHoras(d).filter(y => y.id !== id); }, 'Horas apagadas', true).then(ok => { if (ok) fecharFolha(false, true); });
 }
 
 // Ver horas: as linhas de um mês, com o total, a média por dia útil e o salário
-let HV = null;
-function abrirVerHoras() { HV = { ym: ymHoje() }; abrirFolha(montarVerHoras, () => { HV = null; }); }
-function montarVerHoras() {
+export let HV = null;
+export function abrirVerHoras() { HV = { ym: ymHoje() }; abrirFolha(montarVerHoras, () => { HV = null; }); }
+export function montarVerHoras() {
   const ym = HV.ym, atual = ym === ymHoje(), c = horasCfg(), tot = horasDoMes(ym), [a, m] = ym.split('-').map(Number);
   const e = atual ? estadoHoras() : null, uteis = uteisAte(a, m, new Date(a, m, 0).getDate());
   const r = fixoHoras(S.d, c), entra = r ? entraHoras(S.d, r, addYm(ym, 1)) : '';
@@ -267,7 +282,7 @@ function montarVerHoras() {
 
 // Configurações › Integrações › Salário por hora, logo depois da Conta de luz e do mesmo jeito: a chave, o fixo (o salário), o valor da hora e a
 // estimativa
-function cardSalarioHora() {
+export function cardSalarioHora() {
   const c = horasCfg(), recs = recebimentosFixos();
   let corpo = linhaChave('hora_on', c.ligado, 'Atualizar o fixo pelas horas', 'O salário de cada mês fica com o valor das horas até ser recebido.');
   if (c.ligado) {
@@ -300,7 +315,7 @@ function avisoHoras() {
       `<button type="button" class="wdp${dias.has(i) ? ' on' : ''}" data-a="hora-aviso-dia" data-v="${i}" aria-pressed="${dias.has(i)}" aria-label="${n}"><span class="wdp-l" aria-hidden="true">${'DSTQQSS'[i]}</span><span class="wdp-n">${n.slice(0, 3)}</span></button>`).join('')}</div></div>
     ${quemRecebe('hora_aviso_para', true, 'horas')}`;
 }
-function salvarCampoHora(el) {
+export function salvarCampoHora(el) {
   const k = el.dataset.hora;
   if (k === 'fixo') { persistir(d => { d.ajustes.hora_fixo = el.value; }, el.value ? 'Fixo do salário escolhido' : 'Sem fixo'); return; }
   const txt = String(el.value || '').trim(), n = txt ? parseNum(txt.replace(/^R\$\s*/i, '')) : 0;

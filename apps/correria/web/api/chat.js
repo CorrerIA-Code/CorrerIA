@@ -1,16 +1,26 @@
 /* Mandar a pergunta e os arquivos à Conversa. */
+import { $ } from "../components/icons.js";
+import { lerNovas } from "../components/news-badge.js";
+import { VOZ, chaveDaVoz, vozAlta } from "../components/voice.js";
+import { abrirCupomNfce, ehCupomNfce } from "../core/panel-messages.js";
+import { render } from "../core/render.js";
+import { S, SEM_SESSAO } from "../core/state.js";
+import { armarRecolher, ytPedido } from "../screens/full-screen.js";
+import { toast } from "../shared/toast.js";
+import { api, pedir } from "./server.js";
+
 // No app do Home Assistant no Android, o Escolher fotos é de uma em uma (escolhendo várias, ele não entrega nenhuma) 1.100.0: o Escolher arquivo
 // também escolhe vários; no app do Android, os dois de um em um, com o Adicionar mais embaixo
 if (/Home Assistant\//.test(navigator.userAgent) && /Android/.test(navigator.userAgent)) ['ch-galeria', 'ch-arquivo'].forEach(id => { const g = document.getElementById(id); if (g) g.multiple = false; });
 // Até 6 fotos (ou arquivos) por mensagem
-const MAX_ANEXOS = 6;
-function poeAnexo(a) {
+export const MAX_ANEXOS = 6;
+export function poeAnexo(a) {
   if (S.ch.anexos.length >= MAX_ANEXOS) { toast(`Até ${MAX_ANEXOS} arquivos por mensagem.`); return false; }
   S.ch.anexos.push(a);
   return true;
 }
 // a foto com até 1600 px, em JPEG (como a da câmera); a que não abre fica como veio
-function encolher(b64) {
+export function encolher(b64) {
   return new Promise(ok2 => {
     const im = new Image();
     im.onload = () => {
@@ -63,7 +73,7 @@ function seguirPasso(liga) {
 
 // A revisão: a conversa da tela mudou (Nova conversa, abrir, apagar) com uma resposta a caminho: o servidor grava a resposta na
 // conversa em que a pergunta foi feita, e a tela não a desenha por cima da que está aberta agora
-function trocou() { S.ch.troca = (S.ch.troca || 0) + 1; }
+export function trocou() { S.ch.troca = (S.ch.troca || 0) + 1; }
 
 /* A resposta que se perde no caminho (o celular bloqueou com a IA pensando, a rede trocou, o túnel cortou a espera): o servidor já fez o que foi
    pedido e guardou. A tela manda de novo, com o mesmo número, e ele faz uma vez só (o uma_vez.py): a mensagem não entra em dobro, e a ronda não pula
@@ -71,7 +81,7 @@ function trocou() { S.ch.troca = (S.ch.troca || 0) + 1; }
    conversa nova) */
 const CH_ESPERAS = [600, 1800, 4000];
 let chPerdida = null;  // {oQue, pedido}: o que ficou sem resposta
-async function chMandar(rota, corpo) {
+export async function chMandar(rota, corpo) {
   const c = S.ch, troca = c.troca;
   const oQue = JSON.stringify([rota, c.conversa, corpo], (k, v) => (typeof v === 'string' && v.length > 4000 ? v.length + v.slice(-80) : v));  // um arquivo, pelo tamanho e o fim
   const pedido = chPerdida && chPerdida.oQue === oQue ? chPerdida.pedido : Date.now().toString(36) + Math.random().toString(36).slice(2);
@@ -88,7 +98,7 @@ async function chMandar(rota, corpo) {
   }
 }
 
-async function enviarConversa(texto, para, desfazer, falada) {
+export async function enviarConversa(texto, para, desfazer, falada) {
   const c = S.ch;
   texto = String(texto == null ? c.texto : texto).trim();
   if ((!texto && !c.anexos.length) || c.enviando) return;

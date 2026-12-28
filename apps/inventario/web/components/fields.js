@@ -1,6 +1,11 @@
 /* Os campos das janelas: fechar pelo título, dizer o escolhido e recusar o vazio. */
+import { D, S, anxOn, correriaOn, garOn, isCons } from "../core/state.js";
+import { $, LS, RS, ic } from "../helpers/format.js";
+import { linhasEntre } from "../shared/fixed-lines.js";
+import { oti } from "./item-row.js";
+
 // ------------------------------------------------------------------ janelas (dialog) com botão voltar do celular
-const stack = [];
+export const stack = [];
 // 1.61.2 (padrão da família): numa janela, cada campo de escolhas (.field.dobravel) fecha e abre num toque no título,
 // com a seta; fechado, só o título. O aparelho lembra os fechados (inv:campos), pelo título.
 const camposFechados = () => new Set(LS.get("campos", []));
@@ -16,10 +21,10 @@ const iconeCampo = (t) => (ICONE_CAMPO.find(([re]) => re.test(t)) || [0, "edit"]
 // O nome do que se cria ou se edita fica fora das três regras de baixo, mesmo com escolhas ou um texto longo no campo
 const nomePrincipal = (l, campo) => /^(nome|item|t[ií]tulo|tarefa|o que foi|descri[cç][aã]o)\b/i.test(l.textContent.trim()) || /-(name|nome)$/.test((campo && campo.id) || "");
 // As chaves de uma janela que não são de um campo ficam no campo Opções, o último antes dos botões do pé; fechado, o nome das ligadas
-const campoOpcoes = (...chaves) => { const l = chaves.filter(Boolean); return l.length ? `<div class="field dobravel" data-f="opcoes" data-vazio="Nenhuma"><span class="lbl">Opções</span>${l.join("")}</div>` : ""; };
+export const campoOpcoes = (...chaves) => { const l = chaves.filter(Boolean); return l.length ? `<div class="field dobravel" data-f="opcoes" data-vazio="Nenhuma"><span class="lbl">Opções</span>${l.join("")}</div>` : ""; };
 // O círculo de marcar na ponta esquerda de uma linha (a sugestão do anexo e a lista de compras da nota)
-const circulo = (attrs) => `<span class="nfce-ck"><input type="checkbox" class="fcheck nfce-chk" ${attrs}><span class="pk" aria-hidden="true">${ic("check", "sm")}</span></span>`;
-function iconesCampos(root) {
+export const circulo = (attrs) => `<span class="nfce-ck"><input type="checkbox" class="fcheck nfce-chk" ${attrs}><span class="pk" aria-hidden="true">${ic("check", "sm")}</span></span>`;
+export function iconesCampos(root) {
   for (const l of root.querySelectorAll(".field > label:not(.sr):not(.switch):not(.chip), .field > .lbl")) {
     if (l.querySelector("svg, input") || !l.textContent.trim()) continue; // Uma chave dentro do campo não é o título dele
     l.insertAdjacentHTML("afterbegin", oti(iconeCampo(l.textContent.trim())));
@@ -49,7 +54,7 @@ function iconesCampos(root) {
   }
 
 }
-function dobrarCampos(root) {
+export function dobrarCampos(root) {
   const shut = camposFechados();
   for (const f of root.querySelectorAll(".field.dobravel")) {
     const l = f.querySelector(":scope > .lbl, :scope > label");
@@ -101,9 +106,9 @@ function valorCampo(f) {
 }
 const CAMPO_FEM = /^(fotos?|categoria|observaç|zona|dica|nota|cor\b|duraç|marca|loja|data|garantia)/i;
 // A Garantia até (os itens da casa e os bens): guardada AAAA-MM-DD, escrita DD/MM/AAAA
-const garBr = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || "")); return m ? `${m[3]}/${m[2]}/${m[1]}` : ""; };
+export const garBr = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || "")); return m ? `${m[3]}/${m[2]}/${m[1]}` : ""; };
 // "" sem nada; null numa data que não existe
-function garIso(br) {
+export function garIso(br) {
   const t = String(br || "").trim();
   if (!t) return "";
   const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t);
@@ -111,7 +116,7 @@ function garIso(br) {
   const d = new Date(+m[3], +m[2] - 1, +m[1]);
   return d.getFullYear() === +m[3] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[1] && +m[3] >= 2000 && +m[3] <= 2100 ? `${m[3]}-${m[2]}-${m[1]}` : null;
 }
-function diasAte(v) {
+export function diasAte(v) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || ""));
   if (!m) return null;
   const h = new Date();
@@ -119,20 +124,20 @@ function diasAte(v) {
 }
 /* IN-P01: a garantia que o cartão dá a mais (Integrações › GerencIA; vem desligada). O ate é a conta do cartao.py, gravada no item. Só com o bilhete
    emitido a garantia do item vai até a do cartão (o garantia_ate do server.py) */
-const cartaoOn = () => S.settings.garantia_cartao === true && garOn();
-const vendaOn = () => S.settings.venda_apps === true && correriaOn() && S.venda === true; // IN-Q03: Vendeu? O resto vai junto
-const notaOn = () => S.settings.nota_email === true && correriaOn() && anxOn() && (S.nota || {}).meu === true; // IN-Q02: a nota no e-mail
-const cartaoDe = (it) => (cartaoOn() && it && it.card && it.card.ate && !isCons(it.room) ? it.card : null);
-const garAte = (it) => { const c = cartaoDe(it); return String((c && c.bilhete ? c.ate : it && it.warranty) || ""); };
-const bilhetesFaltam = () => D.pat.map((it) => [cartaoDe(it) && !it.card.bilhete ? diasAte(it.warranty) : null, it]).filter(([n]) => n !== null && n >= 0)
+export const cartaoOn = () => S.settings.garantia_cartao === true && garOn();
+export const vendaOn = () => S.settings.venda_apps === true && correriaOn() && S.venda === true; // IN-Q03: Vendeu? O resto vai junto
+export const notaOn = () => S.settings.nota_email === true && correriaOn() && anxOn() && (S.nota || {}).meu === true; // IN-Q02: a nota no e-mail
+export const cartaoDe = (it) => (cartaoOn() && it && it.card && it.card.ate && !isCons(it.room) ? it.card : null);
+export const garAte = (it) => { const c = cartaoDe(it); return String((c && c.bilhete ? c.ate : it && it.warranty) || ""); };
+export const bilhetesFaltam = () => D.pat.map((it) => [cartaoDe(it) && !it.card.bilhete ? diasAte(it.warranty) : null, it]).filter(([n]) => n !== null && n >= 0)
   .sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name, "pt-BR")).map((x) => x[1]);
 // quantos dias faltam para a garantia acabar (negativo: acabou); null sem garantia
-const garDias = (it) => (garOn() ? diasAte(garAte(it)) : null);
-const garTxt = (it) => { const n = garDias(it); return n == null ? "" : garBr(garAte(it)) + (n < 0 ? " · acabou" : n === 0 ? " · acaba hoje" : n <= 60 ? ` · ${n === 1 ? "falta 1 dia" : `faltam ${n} dias`}` : ""); };
+export const garDias = (it) => (garOn() ? diasAte(garAte(it)) : null);
+export const garTxt = (it) => { const n = garDias(it); return n == null ? "" : garBr(garAte(it)) + (n < 0 ? " · acabou" : n === 0 ? " · acaba hoje" : n <= 60 ? ` · ${n === 1 ? "falta 1 dia" : `faltam ${n} dias`}` : ""); };
 // IN-S01: o prazo que vale agora no que veio pela internet (a conta do devolucao.py): 7 dias para devolver, contados do dia em que chegou; depois,
 // 90 para reclamar de defeito, contados da chegada ou do fim da garantia. null sem prazo
 const DESISTIR = 7, DEFEITO = 90;
-function prazoDe(it) {
+export function prazoDe(it) {
   const dia = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || "")); return m && new Date(+m[1], +m[2] - 1, +m[3]); };
   const c = garOn() && it ? dia(it.arrived) : null;
   if (!c) return null;
@@ -143,8 +148,8 @@ function prazoDe(it) {
   }
   return null;
 }
-const prazoTxt = (p) => garBr(p.ate) + (p.n === 0 ? " · acaba hoje" : p.n <= 60 ? ` · ${p.n === 1 ? "falta 1 dia" : `faltam ${p.n} dias`}` : "");
-function valoresCampos(root) {
+export const prazoTxt = (p) => garBr(p.ate) + (p.n === 0 ? " · acaba hoje" : p.n <= 60 ? ` · ${p.n === 1 ? "falta 1 dia" : `faltam ${p.n} dias`}` : "");
+export function valoresCampos(root) {
   for (const f of root.querySelectorAll(".field.dobravel")) {
     const l = f.querySelector(":scope > .lbl");
     if (!l) continue;
@@ -155,7 +160,7 @@ function valoresCampos(root) {
     if (l.getAttribute("data-val") !== v) l.setAttribute("data-val", v);
   }
 }
-function alternarCampo(l) {
+export function alternarCampo(l) {
   const f = l.closest(".field");
   if (f && f.dataset.lembra === "nao") {
     f.classList.toggle("shut");

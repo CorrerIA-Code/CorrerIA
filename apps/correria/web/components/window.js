@@ -1,4 +1,25 @@
 /* As janelas: abrir, desenhar, fechar e perguntar se salva. */
+import { voltar } from "../core/navigation.js";
+import { render } from "../core/render.js";
+import { S } from "../core/state.js";
+import { dobrarTudoB, fecharCartoes } from "../core/theme.js";
+import { alarmeCorpo, sigAl } from "../screens/alexa.js";
+import { chegadaCorpo, sigChg } from "../screens/arrival.js";
+import { editorQuadro, previaJanela } from "../screens/board-editor.js";
+import { icLista } from "../screens/boards.js";
+import { ordemCorpo } from "../screens/charts.js";
+import { mcpCorpo, sigMc } from "../screens/external-mcps.js";
+import { guardarCorpo } from "../screens/find-things.js";
+import { progDifCorpo, progMaisCorpo } from "../screens/program.js";
+import { telaEditor } from "../screens/rounds.js";
+import { listaZips } from "../screens/settings-data.js";
+import { celularCorpo } from "../screens/settings-house.js";
+import { focoDe, teclado, voltarFoco } from "../shared/keep-focus.js";
+import { dobrarCampos } from "./fields.js";
+import { esc, ic } from "./icons.js";
+import { FALTOU, deNovo } from "./news-badge.js";
+import { passosBackup } from "./quota.js";
+
 /* A janela da família, por cima da tela (embaixo no celular, no meio no computador): os backups, as versões anteriores, uma lista do Quadro e o
    editor de uma ronda. O Voltar do celular, o X e o fundo fecham. */
 function janelaConteudo(e) {
@@ -30,25 +51,25 @@ function janelaConteudo(e) {
 /* O editor da ronda e o do quadro guardam o que era (orig); mudou, o X, o fundo e o Voltar perguntam «Salvar as mudanças?». O Voltar do celular já
    saiu da entrada do editor quando o app fica sabendo: o app volta para ela com o history.forward (nenhuma entrada nova, que o Chrome pularia) e
    mostra a pergunta; o Voltar com a pergunta aberta fecha o editor sem salvar. */
-const sigEd = ed => JSON.stringify([ed.nome || '', ed.resumo || '', !!ed.onde, ed.etapas.map(x => [x.de || x.ferramenta || x.id || '', x.pergunta || '', x.quando || '', x.pedido || ''])]);
-const sigQd = qd => JSON.stringify([qd.nome || '', qd.album || '', qd.bloco || '', qd.modo || '', qd.sensores.map(x => [x.id, x.nome || '']), qd.estilo || '', qd.colunas || 0, qd.tamanho || '', !!qd.visita]);
+export const sigEd = ed => JSON.stringify([ed.nome || '', ed.resumo || '', !!ed.onde, ed.etapas.map(x => [x.de || x.ferramenta || x.id || '', x.pergunta || '', x.quando || '', x.pedido || ''])]);
+export const sigQd = qd => JSON.stringify([qd.nome || '', qd.album || '', qd.bloco || '', qd.modo || '', qd.sensores.map(x => [x.id, x.nome || '']), qd.estilo || '', qd.colunas || 0, qd.tamanho || '', !!qd.visita]);
 // O estilo e as colunas de cada lista (os de início, como o quadro.estilo_de do servidor)
 const ESTILO_INICIO = {};  // Os prontos começam no desenho próprio (o do Ar-condicionado são os cartões)
-const proprios = () => (S.e && S.e.quadro && S.e.quadro.proprios) || [];  // Os quadros com desenho próprio (quadro.VIS)
+export const proprios = () => (S.e && S.e.quadro && S.e.quadro.proprios) || [];  // Os quadros com desenho próprio (quadro.VIS)
 // O que era fixo no painel da CronologIA (ela desenha; aqui só o bloco): A seguir, Depois, Tarefas do dia e a folha; o Acontecendo agora
-const FIXOS_CR = ['aseguir', 'depois', 'tarefasdia', 'folha', 'agora'];
-const SEM_ESTILO = ['placar', 'tempo', 'energia', 'fotos', ...FIXOS_CR];
-const estiloDe = l => {
+export const FIXOS_CR = ['aseguir', 'depois', 'tarefasdia', 'folha', 'agora'];
+export const SEM_ESTILO = ['placar', 'tempo', 'energia', 'fotos', ...FIXOS_CR];
+export const estiloDe = l => {
   const tem = proprios().includes(l.pronta);
   const e = l.estilo === 'linhas' || l.estilo === 'cartoes' || (l.estilo === 'proprio' && tem) ? l.estilo : ESTILO_INICIO[l.pronta] || (tem ? 'proprio' : 'linhas');
   return [e, [1, 2, 3].includes(l.colunas) ? l.colunas : e === 'linhas' ? 1 : 2];
 };
-const mudouEditor = () => !!((S.tela === 'ronda-editor' && S.ed && S.ed.orig !== sigEd(S.ed)) || (S.tela === 'quadros' && S.qd && S.qd.orig !== sigQd(S.qd)) || (S.janela === 'chegada' && S.chg && S.chg.orig !== sigChg(S.chg)) || (S.janela === 'mcp-fora' && S.mc && S.mc.orig !== sigMc(S.mc)) || (S.janela === 'alexa-alarme' && S.al && S.al.orig !== sigAl(S.al)) || (S.janela === 'prog-mais' && String(S.num['prog-mais'] || '').trim()));
+export const mudouEditor = () => !!((S.tela === 'ronda-editor' && S.ed && S.ed.orig !== sigEd(S.ed)) || (S.tela === 'quadros' && S.qd && S.qd.orig !== sigQd(S.qd)) || (S.janela === 'chegada' && S.chg && S.chg.orig !== sigChg(S.chg)) || (S.janela === 'mcp-fora' && S.mc && S.mc.orig !== sigMc(S.mc)) || (S.janela === 'alexa-alarme' && S.al && S.al.orig !== sigAl(S.al)) || (S.janela === 'prog-mais' && String(S.num['prog-mais'] || '').trim()));
 const perguntaSair = () => `<div class="sair-fundo" id="sair" data-a="sair-ficar"><div class="sair-caixa" role="alertdialog" aria-modal="true" aria-labelledby="sair-t">
       <div class="jn-cab"><span class="rot-ic">${ic('alert')}</span><h2 id="sair-t">Salvar as mudanças?</h2></div>
       <p>Você mudou e não salvou.</p>
       <div class="dados-acoes dois"><button class="btn perigo" data-a="sair-descartar">${ic('x', 'ic-s')}Descartar</button><button class="btn pri" data-a="sair-salvar">${ic('check', 'ic-s')}Salvar</button></div></div></div>`;
-function descartarEditor() {
+export function descartarEditor() {
   S.sair = false;
   if (S.janela === 'chegada') { S.chg = S.janela = null; render(); return; }
   if (S.janela === 'mcp-fora') { S.mc = S.janela = null; render(); return; }
@@ -60,13 +81,13 @@ function descartarEditor() {
     else { S.tela = (history.state || {}).tela || 'rondas'; render(); }
   } else { S.qd = null; S.confirma = null; render(); }
 }
-function fecharJanela() {
+export function fecharJanela() {
   if (mudouEditor()) { S.sair = true; render(); return; }
   if (S.tela === 'ronda-editor') { voltar(); return; }
   S.janela = null; S.qd = null; S.chg = null; S.mc = null; S.confirma = '';
   render();
 }
-function pintarJanela(e) {
+export function pintarJanela(e) {
   let el = document.getElementById('janela');
   const j = S.e ? janelaConteudo(e) : null;
   document.body.classList.toggle('com-janela', !!j);

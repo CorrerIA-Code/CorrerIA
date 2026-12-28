@@ -1,6 +1,20 @@
 /* O cartão da IA, a Memória da IA e o Falar nas Configurações. */
+import { FALTA, faltaCartao, faltou } from "../api/server.js";
+import { DEMO } from "../core/constants.js";
+import { render } from "../core/render.js";
+import { api } from "../core/save.js";
+import { S } from "../core/state.js";
+import { esc } from "../helpers/format.js";
+import { subOpcoes } from "../screens/settings.js";
+import { site } from "../shared/ai-usage.js";
+import { daCasa } from "../shared/house.js";
+import { nomeIA } from "./ai-usage.js";
+import { ic } from "./date-field.js";
+import { campoBusca, iaOn, linhaChave, maisCab, maisLead } from "./search.js";
+import { FOLHA } from "./sheet.js";
+
 const passosDe = l => l.map(p => `<li>${p}</li>`).join('');
-function cardIA() {
+export function cardIA() {
   const on = iaOn();
   const chaveIA = linhaChave('ia', on, 'Usar IA', 'A IA lê as faturas e os recibos, ouve você, conversa e atualiza os saldos e os preços das dicas.');
   const cab = `<section class="card" id="ia">${maisCab('ia', 'IA')}
@@ -46,7 +60,7 @@ function cardIA() {
 function carregarMemoria() {
   api.memoria().then(r => { S.mem = r; }, e => faltou('mem', e, carregarMemoria)).then(() => { if (!FOLHA) render(); });
 }
-function cardMemoria() {
+export function cardMemoria() {
   if (!S.mem && !S.memPedida) { S.memPedida = true; carregarMemoria(); }
   const m = S.mem, lista = (m && m.lista) || [];
   const quando = x => { const t = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(x.em || ''); return [t ? `${t[3]}/${t[2]}/${t[1]} ${t[4]}:${t[5]}` : '', x.app, x.quem].filter(Boolean).join(' · '); };
@@ -62,7 +76,7 @@ function cardMemoria() {
 }
 // O Gemini do CorrerIA na Fala para texto (e o ChatGPT); a tela diz para onde o áudio vai
 const FALA_FORA = { 'correria.gemini': 'O áudio vai para o Google. No nível grátis, o Google usa o áudio para melhorar os produtos dele.', 'correria.chatgpt': 'O áudio vai para a OpenAI.' };
-function cardFalar() {
+export function cardFalar() {
   const v = S.voz, s = S.ia, falas = (v && v.opcoes) || [], motor = S.d.ajustes.voz_motor || '';
   // o microfone só aparece com a IA pronta (vozPronta): com ela fora do ar, não diz que está pronto
   const st = DEMO ? ['', 'Pronto para ouvir', 'Na prévia, a fala é simulada.'] : !v ? (FALTA.has('voz') ? ['erro', esc(FALTA.get('voz').texto), ''] : ['manual', 'Verificando…', ''])

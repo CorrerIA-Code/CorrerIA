@@ -1,17 +1,35 @@
 /* Investimentos › Evolução e Divisão. */
+import { ic } from "../components/date-field.js";
+import { rotIc, tituloLinha } from "../components/search.js";
+import { abrirFolha, fecharFolha } from "../components/sheet.js";
+import { $, $$, TIPOS } from "../core/constants.js";
+import { render } from "../core/render.js";
+import { S, salvarUI } from "../core/state.js";
+import { addYm, aporteMensal, aportesFixos, compHoje, contaDe, ehAporte, ehRec, lancamentosEntre, maiuscula, mesesFixo, nomeConta, nomeMes, quandoFixo } from "../helpers/cash-math.js";
+import { MESES, addMeses, brl, compacto, corOk, esc, fData, fMesAno, hoje, iso, pData, pct, pct1, plural } from "../helpers/format.js";
+import { bancoDe, corDaPessoa, dono, partesHoje, perdeMesInv, pessoas, porEscopo, projetar, rendeMes, taxaAnual, tipoDe, valorHoje } from "../helpers/investments-math.js";
+import { toast } from "../shared/toast.js";
+import { bancoDoInvest } from "./bank-form.js";
+import { agruparHtml, filtrosHtml } from "./cash.js";
+import { GF, barrasG, legG, marcasG, margemG, mesCurto, svgG, vazioG } from "./charts.js";
+import { round2 } from "./entry-form-parts.js";
+import { bensOn } from "./house-goods.js";
+import { varAno } from "./investment-form.js";
+import { escopoFiltro } from "./investments.js";
+
 /* ------------------------------------------------------------------ Invest: gráficos */
 // os bens da casa (InventarIA) entram na Divisão e na Evolução em Tudo e em Só o meu; perdem valor por categoria
-const comBensG = () => bensOn() && escopoFiltro() !== 'terc' && !S.ui.gSemBens && !S.ui.banco;
+export const comBensG = () => bensOn() && escopoFiltro() !== 'terc' && !S.ui.gSemBens && !S.ui.banco;
 // a chave só aparece quando há bens (do InventarIA ou do tipo Bens) no que está na tela
 const temBensG = () => (bensOn() && escopoFiltro() !== 'terc') || porEscopo(escopoFiltro()).some(i => i.tipo === 'bens');
-const chaveSemBens = () => temBensG() ? `<div class="linha-sw sem-bens"><div>${tituloLinha('eye', 'Ocultar bens e imóveis')}<span>Mostra só os investimentos, sem os bens do InventarIA nem os do tipo Bens.</span></div>
+export const chaveSemBens = () => temBensG() ? `<div class="linha-sw sem-bens"><div>${tituloLinha('eye', 'Ocultar bens e imóveis')}<span>Mostra só os investimentos, sem os bens do InventarIA nem os do tipo Bens.</span></div>
       <button class="sw${S.ui.gSemBens ? ' on' : ''}" data-a="g" data-k="gSemBens" data-v="${S.ui.gSemBens ? '' : '1'}" role="switch" aria-checked="${!!S.ui.gSemBens}" aria-label="Ocultar bens e imóveis"></button></div>` : '';
-const chaveIR = () => `<div class="linha-sw com-ir"><div>${tituloLinha('percent', 'Descontar imposto de renda')}<span>Tabela regressiva na renda fixa e 15% em ações. LCI, LCA e poupança são isentas.</span></div>
+export const chaveIR = () => `<div class="linha-sw com-ir"><div>${tituloLinha('percent', 'Descontar imposto de renda')}<span>Tabela regressiva na renda fixa e 15% em ações. LCI, LCA e poupança são isentas.</span></div>
       <button class="sw${S.ui.gIR ? ' on' : ''}" data-a="g" data-k="gIR" data-v="${S.ui.gIR ? '' : '1'}" role="switch" aria-checked="${!!S.ui.gIR}" aria-label="Descontar imposto de renda"></button></div>`;
-const bensEm = m => (S.bens.categorias || []).reduce((a, c) => a + c.hoje * Math.pow(1 - (c.taxa || 0) / 100, m / 12), 0);
+export const bensEm = m => (S.bens.categorias || []).reduce((a, c) => a + c.hoje * Math.pow(1 - (c.taxa || 0) / 100, m / 12), 0);
 
-let CACHE = {};
-function grafEvolucao(lista) {
+export let CACHE = {};
+export function grafEvolucao(lista) {
   const u = S.ui;
   const escopo = escopoFiltro();
   const ap = escopo === 'terc' ? 0 : aporteMensal();
@@ -57,7 +75,7 @@ function grafEvolucao(lista) {
 }
 
 const HZ_FIXOS = [1, 2, 5, 10], HZ_MAX = 50;
-function abrirHorizonte() {
+export function abrirHorizonte() {
   const pre = [3, 15, 20, 25, 30, 40];
   abrirFolha(() => ({
     titulo: 'Horizonte da projeção',
@@ -66,7 +84,7 @@ function abrirHorizonte() {
     pe: `<button class="btn pri larga" data-a="g-anos-ok">${ic('trend')}Ver a projeção</button>`,
   }));
 }
-function aplicarHorizonte(v) {
+export function aplicarHorizonte(v) {
   const a = Math.round(+v);
   if (!Number.isFinite(a) || a < 1 || a > HZ_MAX) return toast(`Escolha de 1 a ${HZ_MAX} anos.`);
   S.ui.gAnos = a; salvarUI(); fecharFolha(); render();
@@ -74,7 +92,7 @@ function aplicarHorizonte(v) {
 
 // O aporte por mês não se digita aqui: vem das contas a pagar do tipo Aporte (o compromisso de aplicar). A seção Aporte por mês, logo embaixo da
 // Evolução
-function aporteInfo(ap) {
+export function aporteInfo(ap) {
   if (escopoFiltro() === 'terc') return '<p class="ajuda aporte-terc">Aportes contam só nos seus investimentos.</p>';
   const fx = aportesFixos(), ms = aportesMeses();
   if (!fx.length) {
@@ -112,14 +130,14 @@ function grafAporte(ms, ap) {
     + legG([['a', 'Aplicado'], ['a~', 'A aplicar']].concat(ap > 0 ? [['mut', 'Aporte fixo']] : []))}</div>`;
 }
 
-function niceStep(x) {
+export function niceStep(x) {
   const p = Math.pow(10, Math.floor(Math.log10(x)));
   const f = x / p;
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
 }
 
 // A largura do gráfico é a que o cartão tem, com 200 px no mínimo (antes, 280: a 320 px de tela, o cartão tem uns 262 e o desenho passava da borda)
-function desenharEvolucao() {
+export function desenharEvolucao() {
   const el = $('#ch-evo');
   if (!el || !CACHE.proj) return;
   const W = Math.max(200, el.clientWidth), H = 236, pr = 10, pt = 22, pb = 26;
@@ -248,7 +266,7 @@ function grupos(lista, agrup) {
   return [...m.values()].sort((a, b) => b.v - a.v);
 }
 
-function grafComposicao(lista) {
+export function grafComposicao(lista) {
   const u = S.ui;
   const gs = grupos(lista, u.gAgrup);
   if (comBensG()) { gs.push({ k: '_bens', nome: 'Bens da casa', cor: 'var(--c4)', v: S.bens.hoje, n: S.bens.n, mes: 0, bens: true }); gs.sort((a, b) => b.v - a.v); }

@@ -1,7 +1,9 @@
 /* Os cartões em duas colunas, em mosaico. */
+import { MOSAICO_LINHA } from "../screens/charts.js";
+
 // O ingresso do Agora sozinho na coluna dele cresce até o fim da coluna do lado; se fosse deixar de parecer um ingresso, vai para a largura toda (o
 // inteiro), com os cartões embaixo
-function mosaicoGrade(g, inteiro) {
+export function mosaicoGrade(g, inteiro) {
   const cards = [...g.children].filter(c => !c.hidden), ing = cards.find(c => c.classList.contains('ingresso'));
   // Um .largo (os três Quero) corta o mosaico em trechos, e as duas colunas de cada um terminam juntas; o cartão sozinho no trecho dele e o ingresso
   // sem ninguém ao lado ocupam a largura toda: nada solto no vazio
@@ -58,7 +60,7 @@ function mosaicoGrade(g, inteiro) {
 /* No computador, os cartões de cada aba das Configurações em duas colunas. Sem o mosaico, em linhas de dois (o CSS: os dois de uma linha com a
    altura do maior); aqui só o .mos-um: o cartão que a busca deixou sozinho usa a largura toda. No celular, um embaixo do outro. */
 // Também o que sobra sozinho na última linha (ou antes do Uso da IA, que já usa a largura toda): o .cfg-so
-function mosaico() {
+export function mosaico() {
   document.querySelectorAll('#app .cfg-grade').forEach(g => {
     const v = [...g.children].filter(c => !c.hidden);
     g.classList.toggle('mos-um', v.length < 2);

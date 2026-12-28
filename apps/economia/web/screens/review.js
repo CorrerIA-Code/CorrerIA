@@ -1,17 +1,28 @@
 /* A avaliação do produto e a dica do amado. */
+import { erroMsg, toast } from "../api/server.js";
+import { quandoCurto } from "../components/ai-usage.js";
+import { ICO_AVISO } from "../components/nav.js";
+import { JN, abreJanela, corpoJanela } from "../components/window.js";
+import { $, arr, esc } from "../core/boot.js";
+import { MODO } from "../core/state.js";
+import { norm } from "../helpers/format.js";
+import { ICO_AMADO } from "./benefits.js";
+import { botaoGosto, marcaGosto } from "./brands.js";
+import { iaOn } from "./settings-options.js";
+
 /* A janela Avaliação. A IA (com a busca na web, no servidor) procura as avaliações do produto exato; a janela acompanha sozinha (o girando da
    família), mostra a média e quantas avaliações em cada fonte, 3 prós, 3 contras, os problemas que se repetem e uma linha contra o item de agora,
    tudo com o link de onde veio. Guardada 30 dias (Avaliar de novo pergunta outra vez); o Amar e o Odiar marcam no InventarIA, como no Escolher a
    marca. */
 var AV_JN = null;
-var ICO_ESTRELA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"/></svg>';
+export var ICO_ESTRELA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"/></svg>';
 var AV_COMP = {melhor:'Melhor que o de agora', igual:'Igual ao de agora', pior:'Pior que o de agora'};
-function botaoAvaliar(nome, atual){
+export function botaoAvaliar(nome, atual){
   if (!iaOn() || !nome) return '';
   return '<button type="button" class="av-btn so-ia" data-avaliar="' + esc(nome) + '"' + (atual && norm(atual) !== norm(nome) ? ' data-avaliar-atual="' + esc(atual) + '"' : '')
     + ' aria-label="' + esc('Avaliar: ' + nome) + '" title="Avaliar">' + ICO_ESTRELA + '</button>';
 }
-function abreAvaliacao(nome, atual){
+export function abreAvaliacao(nome, atual){
   if (MODO !== 'addon'){ toast('Só no Home Assistant'); return; }
   if (!iaOn()) return;
   AV_JN = {produto:nome, atual:atual && norm(atual) !== norm(nome) ? atual : '', dado:{estado:'buscando'}, t:null};
@@ -45,7 +56,7 @@ function lerAvaliacao(){
     a.dado = j; pintaAvaliacao(); segueAvaliacao();
   }).catch(function(){ segueAvaliacao(); });
 }
-function pintaAvaliacao(){
+export function pintaAvaliacao(){
   var a = AV_JN;
   if (!a || !JN || JN.avaliacao !== a) return;
   var f = document.activeElement, de = f && f.closest && f.closest('#jnCorpo') ? (f.dataset.av ? '[data-av="' + f.dataset.av + '"]' : '') : '';
@@ -53,8 +64,8 @@ function pintaAvaliacao(){
   var b = de && document.querySelector('#jnCorpo ' + de);
   if (b) b.focus({preventScroll:true});
 }
-function notaBR(n){ return String(Math.round(n * 10) / 10).replace('.', ','); }
-function qtdBR(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+export function notaBR(n){ return String(Math.round(n * 10) / 10).replace('.', ','); }
+export function qtdBR(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
 function siteAv(u){ var m = /^https?:\/\/(?:www\.)?([^\/:?#]+)/i.exec(u || ''); return m ? m[1] : 'fonte'; }
 function linkAv(x){ return ' <a class="av-fonte" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(siteAv(x.link)) + '</a>'; }
 function blocoAv(cls, tit, xs){
@@ -93,8 +104,10 @@ function cliqueAvaliacao(e){
 }
 /* No Novo item, embaixo do campo, o amado que bate com o que se escreve (tocar usa o nome) e o aviso do odiado, em laranja. Os gostos vêm do
    /api/gostos (lidos de novo depois de 1 minuto, e na hora depois do Amar e do Odiar); nunca impedem de pôr. */
-var GOSTOS_PG = null, GOSTOS_EM = 0, gostoT = null;
-function lerGostosPg(){
+export var GOSTOS_PG = null, GOSTOS_EM = 0, gostoT = null;
+export function setGOSTOS_EM(v) { return (GOSTOS_EM = v); }
+export function setGOSTOS_PG(v) { return (GOSTOS_PG = v); }
+export function lerGostosPg(){
   if (MODO !== 'addon' || Date.now() - GOSTOS_EM < 60000) return;
   GOSTOS_EM = Date.now();
   fetch('api/gostos', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(g){ GOSTOS_PG = g; dicaGosto(); pintaAvaliacao(); }).catch(function(){ GOSTOS_EM = 0; });
@@ -105,7 +118,7 @@ function gostoBate(digitado, nome){  // o que se escreve está no nome (a últim
   var dentro = function(a, b, meio){ return a.length && a.every(function(w, i){ return b.some(function(x){ return x === w || (meio && i === a.length - 1 && w.length >= 3 && x.indexOf(w) === 0); }); }); };
   return dentro(d, n, true) || dentro(n, d, false);
 }
-function dicaGosto(){
+export function dicaGosto(){
   var p = $('addGosto'), t = $('novoItem').value.trim(), g = GOSTOS_PG;
   var am = g && g.ligados && t.length >= 3 ? arr(g.amados).filter(function(a){ return norm(a.nome) !== norm(t) && gostoBate(t, a.nome); }).slice(0, 2) : [];
   var od = g && g.ligados && t.length >= 3 ? arr(g.odiados).filter(function(o){ return gostoBate(t, o.nome); })[0] : null;

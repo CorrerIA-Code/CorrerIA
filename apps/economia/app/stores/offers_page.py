@@ -59,7 +59,7 @@ def _ld_produtos(d, out, fundo=0):
 def ofertas_json_embutido(html_txt):
     """Produtos nos dados que a página traz em <script> (Next, Nuxt, lojas próprias): nome e preço vizinhos."""
     out = []
-    for sc in re.findall(r"(?is)<script\b(?![^>]*ld\+json)[^>]*>(.*?)</script>", html_txt):
+    for sc in re.findall(r"(?is)<script\b(?![^>]*ld\+json)[^>]*>(.*?)</script[^>]*>", html_txt):
         if len(sc) < 50 or '"' not in sc:
             continue
         nomes = []

@@ -1,4 +1,27 @@
 /* O clique, escrever, escolher e as teclas. */
+import { buscarTMDB } from "../api/lists.js";
+import { lerFoto } from "../components/barcode.js";
+import { $, guardar } from "../components/icons.js";
+import { filtrarLado, setLADO_Q } from "../components/nav.js";
+import { encolher, lerFotos } from "../components/photos.js";
+import { aplicarBuscas, bq } from "../components/search.js";
+import { nomeDe } from "../components/title-row.js";
+import { pintarJanela } from "../components/window.js";
+import { ep, fechadas, parou, semAcento } from "../helpers/format.js";
+import { lerComIA } from "../screens/add-title.js";
+import { carregarIA, enviarConversa, noCelular } from "../screens/chat.js";
+import { sorteMudou, sorteVale } from "../screens/draw-title.js";
+import { lerAss } from "../screens/settings-data.js";
+import { cadaEscreveu, cadaGravar } from "../screens/settings-options.js";
+import { deQuem, escreverNota, salvarNota } from "../screens/title-sheet.js";
+import { semPular } from "../shared/keep-scroll.js";
+import { toast } from "../shared/toast.js";
+import { ACOES } from "./actions.js";
+import { mudar } from "./changes.js";
+import { guardaFechar } from "./navigation.js";
+import { render } from "./render.js";
+import { S, api, lerJSON } from "./state.js";
+
 // Os Últimos pedidos abertos continuam abertos quando a tela se desenha de novo (como o S.usoAberto do CorrerIA): os Deixados de fora, uma lista
 // dentro do cartão, também: a seta, o ícone, o número, e aberto continua aberto 0.74.0: no toque, e não no toggle: a lista que já nasce aberta no
 // computador também dispara o toggle, e ficava aberta no celular sem ninguém ter tocado nela
@@ -79,7 +102,7 @@ document.addEventListener('input', ev => {
     sorteMudou();
     return;
   }
-  if (id === 'lado-q') { LADO_Q = ev.target.value; filtrarLado(); }  // O Procurar das Categorias, na barra do lado
+  if (id === 'lado-q') { setLADO_Q(ev.target.value); filtrarLado(); }  // O Procurar das Categorias, na barra do lado
   if (id === 'b-texto') { S.busca.texto = ev.target.value; render(); }
   if (id === 'v-texto') { S.vtexto = ev.target.value; render(); }
   if (id === 'f-notas') { const t = S.folha && S.e.titulos.find(x => x.id === S.folha.id); if (t) escreverNota(t, ev.target.value); }
@@ -104,7 +127,7 @@ document.addEventListener('focusout', ev => {
 });
 /* A tela desenhada de novo enquanto a pessoa escolhe o arquivo (a lista acabou de abrir, outro aparelho mudou algo) troca o <input>, e o «change» do
    antigo não chegava ao documento: a foto escolhida se perdia. O próprio <input> avisa */
-const escolherArquivo = i => { if (!i) return; i.onchange = () => { if (!i.isConnected) mudouCampo({ target: i }); }; i.click(); };
+export const escolherArquivo = i => { if (!i) return; i.onchange = () => { if (!i.isConnected) mudouCampo({ target: i }); }; i.click(); };
 document.addEventListener('change', mudouCampo);
 function mudouCampo(ev) {
   const id = ev.target.id, t = S.folha && S.e.titulos.find(x => x.id === S.folha.id);

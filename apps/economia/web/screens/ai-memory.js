@@ -1,8 +1,15 @@
 /* A Memória da IA. */
+import { semHA, toast } from "../api/server.js";
+import { $, esc } from "../core/boot.js";
+import { MODO } from "../core/state.js";
+import { corta } from "../helpers/format.js";
+import { IC_L } from "./lists.js";
+
 // A Memória da IA (Integrações, antes do Falar): uma lista só, da casa, compartilhada por todos os apps (fica na pasta share do Home Assistant);
 // escrever uma frase, ver a lista, apagar
-var MEM = null;
-function pintaMemoria(){
+export var MEM = null;
+export function setMEM(v) { return (MEM = v); }
+export function pintaMemoria(){
   var ul = $('memLista');
   if (!ul) return;
   ul.innerHTML = ((MEM && MEM.lista) || []).map(function(x){
@@ -16,9 +23,9 @@ function pintaMemoria(){
 }
 /* O campo fica sempre no alto e filtra enquanto se escreve, sem acento nem maiúscula; o X limpa. Nas Configurações, com algo escrito, os cartões de
    todas as abas, sem as abas. Esconde pela classe busca-fora (o hidden de cada cartão é das opções). */
-function dobraTxt(t){ return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+export function dobraTxt(t){ return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
 // As palavras em qualquer ordem («chave casa» acha «Chave da casa»), como nos outros apps; txt e q já sem acento nem maiúscula
-function temTudo(txt, q){ return q.split(' ').every(function(p){ return txt.indexOf(p) >= 0; }); }
+export function temTudo(txt, q){ return q.split(' ').every(function(p){ return txt.indexOf(p) >= 0; }); }
 function aplicaBuscaMem(){
   var q = dobraTxt($('memBuscaIn').value), algum = false;
   $('memBuscaX').hidden = !$('memBuscaIn').value;
@@ -27,7 +34,7 @@ function aplicaBuscaMem(){
 }
 $('memBuscaIn').addEventListener('input', aplicaBuscaMem);
 $('memBuscaX').addEventListener('click', function(){ $('memBuscaIn').value = ''; aplicaBuscaMem(); });
-function mudaMemoria(corpo, ok){
+export function mudaMemoria(corpo, ok){
   if (MODO !== 'addon'){
     if (corpo.acao === 'apagar') MEM.lista = MEM.lista.filter(function(x){ return x.id !== corpo.id; });
     else {

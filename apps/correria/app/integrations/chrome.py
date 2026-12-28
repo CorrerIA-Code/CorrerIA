@@ -81,7 +81,7 @@ def _escolher_aba(abas, url_preferida="", escolher=None):
     if candidatas:
         det = next((a for a in reversed(candidatas) if _DETALHE_NOTA_RE.search(str(a.get("url") or ""))), None)
         return det or candidatas[-1]
-    return next((a for a in reversed(abas) if not str(a.get("url") or "").startswith("https://www.youtube.com")), abas[-1])
+    return next((a for a in reversed(abas) if not str(a.get("url") or "").startswith("https://www.youtube.com/")), abas[-1])
 
 
 def _tem_prod_detalhado(html):

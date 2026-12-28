@@ -1,4 +1,29 @@
 /* Abrir o app: o endereço de entrada, a primeira carga e a ligação com os arquivos comuns. */
+import { acompanhaBusca, recarrega } from "../api/search.js";
+import { BASE, KEY_PEND, copia, igual, juntaTres, semHA, setBASE, setPOR_SALVAR } from "../api/server.js";
+import { carregaIAs, carregaUso } from "../components/ai-usage.js";
+import { haAndroid } from "../components/barcode.js";
+import { aplicaDobras, cfgParesObservar, marcaAbas } from "../components/folds.js";
+import { ICONE_APP, setPARECIDOS, setPROCURADOS } from "../components/nav.js";
+import { iconesBotoes, iconesGrupos, iconesTitulos } from "../components/title-icons.js";
+import { testaIA } from "../screens/ai-settings.js";
+import { guardaGratis, setAMADOS, setBUSCAS_SITE, setCLUBES_BEN, setSIM_SALVOS } from "../screens/benefits.js";
+import { carregaListas, puxaEstado, sincronizaAgora } from "../screens/home-assistant-lists.js";
+import { setBAIXAS, setPRECOS_DIA } from "../screens/list-item.js";
+import { setCOMP, setRECLAME_ON } from "../screens/offers.js";
+import { mandaPagos } from "../screens/paid-price.js";
+import { repVoltou } from "../screens/restock.js";
+import { carregaRotas, setLOJAS_CARRINHO } from "../screens/route.js";
+import { pintaSync } from "../screens/settings-house.js";
+import { carregaMemoria, setCORRERIA_ST } from "../screens/settings-options.js";
+import { carregaVoz } from "../screens/speak.js";
+import { setPELA_API, setSEM_RESPOSTA } from "../screens/stores.js";
+import { $, EX, NOVO, arr, esc } from "./boot.js";
+import { irPara, tudo } from "./navigation.js";
+import { abreNovo } from "./new-from-correria.js";
+import { guardaPend, pintaDados, pintaPorSalvar, setSEM_BANCO, tentaSalvar } from "./save.js";
+import { D, KEY, MODO, estado, indexa, lerLocal, normaliza, pintaAtalho, setD, setEstado, setExemplo, setMODO, setUsuario, ui, usuario } from "./state.js";
+
 function iniciar(){
   telaCarga('');
   cfgParesObservar();
@@ -29,12 +54,13 @@ function iniciar(){
   if (TOQUE_CEDO){ var cedo = TOQUE_CEDO; TOQUE_CEDO = null; if (cedo.isConnected && !cedo.disabled) cedo.click(); }
 }
 function usarExemplo(){
-  MODO = 'exemplo'; D = EX; exemplo = true; indexa();
-  estado = normaliza(lerLocal(KEY) || EX.config_exemplo); iniciar();
+  setMODO('exemplo'); setD(EX); setExemplo(true); indexa();
+  setEstado(normaliza(lerLocal(KEY) || EX.config_exemplo)); iniciar();
 }
 /* Dentro do Home Assistant, o Exemplo nunca. Sem resposta, a tela diz «Sem conexão com o Home Assistant.», sem nada que grave, e tenta de novo
    sozinha. Só a página solta (um arquivo, ou um endereço sem servidor do app: a 1ª resposta é um 404 ou outra página) usa o Exemplo. */
-var NO_HA = location.pathname.indexOf('/hassio_ingress/') >= 0, CARGA_VEZ = 0, CARGA_T = null, TOQUE_CEDO = null;
+export var NO_HA = location.pathname.indexOf('/hassio_ingress/') >= 0, CARGA_VEZ = 0, CARGA_T = null, TOQUE_CEDO = null;
+export function setTOQUE_CEDO(v) { return (TOQUE_CEDO = v); }
 function telaCarga(qual){  // '': os dados chegaram; 'caiu': sem conexão
   var cls = document.documentElement.classList;
   cls.toggle('sem-dados', !!qual); cls.toggle('caiu', qual === 'caiu');
@@ -66,16 +92,16 @@ function carrega(){
       function(){ clearTimeout(limite); if (estado || vez !== CARGA_VEZ) return; telaCarga('caiu'); CARGA_T = setTimeout(carrega, 5000); });
 }
 function chegou(api){
-    MODO = 'addon'; usuario = api.usuario || null; COMP = api.comparacoes || {}; LOJAS_CARRINHO = arr(api.carrinho); CLUBES_BEN = api.clubes || {}; BUSCAS_SITE = api.buscas || {}; SIM_SALVOS = api.similares || {}; PARECIDOS = api.parecidos || {}; PROCURADOS = api.procurados || {}; PRECOS_DIA = api.precos_dia || {}; BAIXAS = api.baixas || {}; AMADOS = api.amados || {}; guardaGratis(api.farmacia_popular); CORRERIA_ST = api.correria || null; RECLAME_ON = !!api.reclame_aqui; SEM_RESPOSTA = api.sem_resposta || {}; PELA_API = arr(api.pela_api);
+    setMODO('addon'); setUsuario(api.usuario || null); setCOMP(api.comparacoes || {}); setLOJAS_CARRINHO(arr(api.carrinho)); setCLUBES_BEN(api.clubes || {}); setBUSCAS_SITE(api.buscas || {}); setSIM_SALVOS(api.similares || {}); setPARECIDOS(api.parecidos || {}); setPROCURADOS(api.procurados || {}); setPRECOS_DIA(api.precos_dia || {}); setBAIXAS(api.baixas || {}); setAMADOS(api.amados || {}); guardaGratis(api.farmacia_popular); setCORRERIA_ST(api.correria || null); setRECLAME_ON(!!api.reclame_aqui); setSEM_RESPOSTA(api.sem_resposta || {}); setPELA_API(arr(api.pela_api));
     pintaAtalho(api.atalho);
     // Sem uma busca ainda, as ofertas do Exemplo são só para ver; a casa nova começa vazia (o Exemplo virava a lista dela no 1º Salvar)
-    D = api.ofertas && api.ofertas.categorias ? api.ofertas : EX; exemplo = D === EX; indexa();
-    SEM_BANCO = !!api.sem_banco; pintaDados(api.dados);
-    estado = normaliza(api.config); BASE = copia(estado);
+    setD(api.ofertas && api.ofertas.categorias ? api.ofertas : EX); setExemplo(D === EX); indexa();
+    setSEM_BANCO(!!api.sem_banco); pintaDados(api.dados);
+    setEstado(normaliza(api.config)); setBASE(copia(estado));
     var pend = NOVO ? null : lerLocal(KEY_PEND);
     if (pend && pend.base && pend.estado){  // o app fechou com uma mudança por salvar: ela entra por cima do que o servidor tem
-      estado = normaliza(juntaTres(pend.base, pend.estado, BASE)); estado.rev = BASE.rev;
-      POR_SALVAR = igual(copia(estado), BASE) ? 0 : Number(pend.n) || 1;
+      setEstado(normaliza(juntaTres(pend.base, pend.estado, BASE))); estado.rev = BASE.rev;
+      setPOR_SALVAR(igual(copia(estado), BASE) ? 0 : Number(pend.n) || 1);
     }
     iniciar(); carregaRotas(); mandaPagos();
     if (pend){ guardaPend(); pintaPorSalvar(); tentaSalvar(); }

@@ -1,10 +1,12 @@
 /* Os cartões em duas colunas, em mosaico. */
+import { DESK } from "../core/state.js";
+
 /* No computador, a .ag-grade é um mosaico. As linhas da grade têm 2 px e cada cartão ocupa as linhas da altura dele (com o vão), então o seguinte
    entra na coluna mais curta, logo embaixo do que acabou. No fim de cada trecho (até um cartão na largura toda, como o Hoje nos apps), o último de
    cada coluna estica até o fim do mais comprido: a borda de baixo continua alinhada; o fechado não estica. As Configurações (a .cfg-grade de cada
    aba) em duas colunas; sem o mosaico, em linhas de dois (o CSS), e aqui só o .mos-um: o cartão que a busca deixou sozinho usa a largura toda. */
 const MOSAICO_LINHA = 2, MOSAICO_VAO = 18;
-function mosaico() {
+export function mosaico() {
   document.querySelectorAll('#app .ag-grade').forEach(mosaicoGrade);
   document.querySelectorAll('#app .cfg-grade').forEach(g => {
     g.classList.toggle('mos-um', [...g.children].filter(c => !c.hidden).length < 2);
@@ -41,7 +43,7 @@ function mosaicoGrade(g) {
   if (trecho.length) fim(trecho);
 }
 let mosaicoAgendado = false;
-const mosaicoDepois = () => {
+export const mosaicoDepois = () => {
   if (mosaicoAgendado) return;
   mosaicoAgendado = true;
   requestAnimationFrame(() => { mosaicoAgendado = false; mosaico(); });

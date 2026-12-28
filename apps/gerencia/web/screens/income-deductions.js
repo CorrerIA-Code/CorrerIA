@@ -1,4 +1,16 @@
 /* Os descontos do recebimento. */
+import { naoDeu } from "../api/server.js";
+import { ic } from "../components/date-field.js";
+import { escolherArquivo, imagemJPG, lerArquivo, semAcento } from "../components/photos.js";
+import { pintarFolha } from "../components/sheet.js";
+import { $ } from "../core/constants.js";
+import { api } from "../core/save.js";
+import { S, SALARIO } from "../core/state.js";
+import { NA_FONTE, ativaEm, catDe, corCat, descontosDe, liquidoDe, materializar, mesesFixo, recMat, regraDesc, repeticao, somaPartes, totalDescontos, valorDesc, ymDe } from "../helpers/cash-math.js";
+import { NF2, brl, esc, junta, uid } from "../helpers/format.js";
+import { toast } from "../shared/toast.js";
+import { LF, repeteFixo, round2 } from "./entry-form-parts.js";
+
 /* --------- formulário: créditos e descontos do recebimento */
 const DESC_RAPIDOS = [
   ['INSS', 'pct', 'c-impostos'], ['Imposto de renda', 'pct', 'c-impostos'], ['Taxa administrativa', 'pct', 'c-impostos'], ['Outro imposto', 'pct', 'c-impostos'],
@@ -40,7 +52,7 @@ function descValTxt(f) {
   const desc = round2(totalDescontos(lfComo(f)) + lig.reduce((s2, o) => s2 + o.valor, 0));
   return `${nomes.join(', ')} · − ${brl(desc)}`;
 }
-function secaoDescontos(f) {
+export function secaoDescontos(f) {
   if (f.tipo !== 'receita' || f.repete === 'parcelado' || f.ajuste) return '';
   // Os de antes, em outra, continuam à vista
   if (f.categoria !== SALARIO && !f.descontos.length) return '';
@@ -72,20 +84,20 @@ function secaoDescontos(f) {
   return h + '</div></div>';
 }
 
-function atualizarDescontosVivo() {
+export function atualizarDescontosVivo() {
   const f = LF, l = lfComo(f);
   if (f.partes.length) { f.valor = somaPartes(f.partes); const b = $('#lf-bruto'); if (b) b.textContent = NF2.format(f.valor); }
   f.descontos.forEach((x, i) => { const e = $('#lfd-v-' + i); if (e) e.textContent = '− ' + brl(valorDesc(l, x)); });
   const r = $('#lf-desc-res'); if (r) r.innerHTML = resumoDescHTML(f);
   const v = $('#lf-desc-val'); if (v) v.textContent = '· ' + descValTxt(f);
 }
-function addDesconto(k) {
+export function addDesconto(k) {
   const [n, modo, cat] = DESC_RAPIDOS[k] || DESC_RAPIDOS[DESC_RAPIDOS.length - 1];
   LF.descontos.push({ id: 'd-' + uid(), descricao: n === 'Outro imposto' ? '' : n, modo, valor: 0, base: '', categoria: cat });
   LF.descAberto = true;
   pintarFolha();
 }
-function trocarModoDesc(i, modo) {
+export function trocarModoDesc(i, modo) {
   const x = LF.descontos[i];
   if (!x || x.modo === modo) return;
   const l = lfComo(LF), v = valorDesc(l, x);
@@ -112,7 +124,7 @@ function aplicarRecibo(h) {
   if (!LF.descricao) LF.descricao = 'Salário';
   if (!LF.categoria) LF.categoria = 'c-salario';
 }
-async function lerRecibo() {
+export async function lerRecibo() {
   const file = await escolherArquivo('application/pdf,image/*');
   if (!file) return;
   const pdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
@@ -128,7 +140,7 @@ async function lerRecibo() {
   } catch (e) { toast(naoDeu('Não consegui ler o recibo.', e)); }
   finally { if (LF) { LF.lendoRecibo = false; pintarFolha(); } }
 }
-function criarLigados(d, f, rid, rec) {
+export function criarLigados(d, f, rid, rec) {
   const ym = rec.competencia || ymDe(rec.data);
   for (const n of (f.ligadosNovos || []).filter(x => x.sel && x.valor > 0)) {
     const r = d.recorrencias.find(x => x.tipo !== 'receita' && x.vinculo === rid && !x.fim && semAcento(x.descricao) === semAcento(n.descricao));
@@ -145,7 +157,7 @@ function criarLigados(d, f, rid, rec) {
     }
   }
 }
-function limparDescontos(f) {
+export function limparDescontos(f) {
   const partes = [], ids = new Set();
   const descontos = f.descontos.filter(x => +x.valor > 0).map(x => ({ id: x.id, descricao: (x.descricao || '').trim() || 'Desconto', modo: x.modo === 'pct' ? 'pct' : 'fixo',
     valor: x.modo === 'pct' ? Math.round(+x.valor * 1e4) / 1e4 : round2(x.valor), base: x.modo === 'pct' && ids.has(x.base) ? x.base : '', categoria: x.categoria || '' }));
@@ -165,7 +177,7 @@ function linhaLigada(x) {
     <span class="lanc-m"><span class="lanc-t"><b>${esc(x.descricao)}</b><span>${esc(junta([cat?.nome || 'Sem categoria', x.recorrencia ? 'fixo' : '', x.pago ? 'já pago, descontado' : 'baixa junto']))}</span></span>
     <span class="lanc-d"><b class="sai">− ${brl(+x.valor || 0)}</b></span></span></div>`;
 }
-function blocoDescontos(l, ligados = []) {
+export function blocoDescontos(l, ligados = []) {
   const ds = descontosDe(l);
   const n = ds.length + ligados.length;
   if (!n) return '';

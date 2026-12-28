@@ -1,16 +1,29 @@
 /* Os benefícios. */
+import { ic } from "../components/date-field.js";
+import { semAcento } from "../components/photos.js";
+import { dobrarRot, maisCab, maisLead } from "../components/search.js";
+import { S } from "../core/state.js";
+import { addYm, aindaVale, cadaTxt, compYm, contaDe, diasTxt, ehAporte, ehRec, lancamentosEntre, mesesFixo, numeroOutro, porTempo, ymHoje } from "../helpers/cash-math.js";
+import { NF0, NF2, OC, diasEntre, esc, fData, hoje, iso, pData } from "../helpers/format.js";
+import { RE_PAG_FATURA, ehPagamentoFatura } from "./ai-reader.js";
+import { investidoNaConta, recolhido } from "./bank-form.js";
+import { blocoLote, cardCartoesBen, ehDeCartao, pedirLoteBen, porOrigemBen } from "./benefit-cards.js";
+import { comGarantia, fixosBen, garantiaMeses, mesesTempo } from "./benefit-form.js";
+import { cardMetas } from "./goals.js";
+import { r2 } from "./opportunities.js";
+
 /* --------- Benefícios: o que você ganha por pagar um plano (um fixo) ou ter uma conta ou um cartão (Mais › Bancos): salas VIP (quantidade),
    créditos (saldo) ou vantagens. Cada um renova todo mês, todo ano, de tantos em tantos dias ou meses ou não renova; Usei desconta. As contas são as
    do calc.py (passo_beneficio, renova_txt, ciclo_beneficio e origem_beneficio). */
-function passoBeneficio(b) {  // ['meses', 1], ['dias', 15]…; vazio, no que não renova
+export function passoBeneficio(b) {  // ['meses', 1], ['dias', 15]…; vazio, no que não renova
   if (b.renova === 'mes' || b.renova === 'ano') return ['meses', b.renova === 'mes' ? 1 : 12];
   const n = ['dias', 'meses'].includes(b.renova) && numeroOutro(b.cada, b.renova);
   return n ? [b.renova, n] : [];
 }
-const renovaTxt = b => { const [un, n] = passoBeneficio(b); return !n ? '' : un === 'dias' ? diasTxt(n) : cadaTxt(n); };
+export const renovaTxt = b => { const [un, n] = passoBeneficio(b); return !n ? '' : un === 'dias' ? diasTxt(n) : cadaTxt(n); };
 const somaDias = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-function maisMesesD(d, n) { const m = d.getMonth() + n, a = d.getFullYear() + Math.floor(m / 12), mm = ((m % 12) + 12) % 12; const ult = new Date(a, mm + 1, 0).getDate(); return new Date(a, mm, Math.min(d.getDate(), ult)); }
-function cicloBeneficio(b, h = hoje()) {
+export function maisMesesD(d, n) { const m = d.getMonth() + n, a = d.getFullYear() + Math.floor(m / 12), mm = ((m % 12) + 12) % 12; const ult = new Date(a, mm + 1, 0).getDate(); return new Date(a, mm, Math.min(d.getDate(), ult)); }
+export function cicloBeneficio(b, h = hoje()) {
   const ancora = pData(b.desde) || h, [un, passo] = passoBeneficio(b);
   let inicio = ancora, fim = null;
   if (un === 'dias') { inicio = somaDias(ancora, Math.max(0, Math.floor(diasEntre(ancora, h) / passo)) * passo); fim = somaDias(inicio, passo); }
@@ -24,7 +37,7 @@ function cicloBeneficio(b, h = hoje()) {
 }
 // a origem pelo nome escrito, na prévia (a regra do beneficios.origem_pelo_nome do servidor): o fixo mais comprido; senão o
 // banco, com a conta da pessoa citada ou a primeira
-function simOrigem(texto) {
+export function simOrigem(texto) {
   const nrm = x => ' ' + semAcento(x).replace(/[^a-z0-9]+/g, ' ').trim() + ' ', t = nrm(texto);
   const fx = fixosBen('').filter(([, n]) => nrm(n).length >= 6 && t.includes(nrm(n))).sort((a, b) => b[1].length - a[1].length)[0];
   if (fx) return fx[0];
@@ -36,7 +49,7 @@ function simOrigem(texto) {
   if (!ach) return '';
   return 'conta:' + (ach[1].find(k => k.pessoa && t.includes(nrm(k.pessoa))) || ach[1][0]).id;
 }
-function origemBeneficio(b, d = S.d) {
+export function origemBeneficio(b, d = S.d) {
   const o = String(b.origem || '');
   if (o.startsWith('fixo:')) {
     const r = d.recorrencias.find(x => x.id === o.slice(5));
@@ -54,7 +67,7 @@ function origemBeneficio(b, d = S.d) {
 /* Milhas: um benefício do tipo milhas é um programa de milhas ou pontos de uma pessoa: o saldo (do print ou digitado, em saldo_em; os resgates
    depois dele descontam), as que vencem, o nível e o próximo (quanto pede, quanto tem), o cartão que acumula (origem) e, lidos da página oficial, as
    vantagens do nível, a tabela de resgate e como trocar. A mesma conta do calc.py (milhas_de, metas_milhas). */
-function milhasDe(b, h = hoje()) {
+export function milhasDe(b, h = hoje()) {
   const desde = pData(b.saldo_em);
   let resgatado = 0;
   for (const u of b.usos || []) { const d = pData(u && u.data); if (d && (!desde || d >= desde)) resgatado += +u.qtd || 0; }
@@ -68,10 +81,10 @@ function milhasDe(b, h = hoje()) {
     .sort((a, c) => a.milhas - c.milhas);
   return { saldo, vence: lotes[0] || null, proximo, da: trocas.filter(r => r.milhas <= saldo), falta: trocas.find(r => r.milhas > saldo) || null };
 }
-const ehMilhas = b => b && b.tipo === 'milhas';
-const nomeMilhas = b => (b.nome || 'Milhas') + (b.pessoa ? ' · ' + b.pessoa : '');
+export const ehMilhas = b => b && b.tipo === 'milhas';
+export const nomeMilhas = b => (b.nome || 'Milhas') + (b.pessoa ? ' · ' + b.pessoa : '');
 // o próximo nível de cada programa também é uma oportunidade (como o próximo nível de uma conta)
-function metasMilhas(d = S.d) {
+export function metasMilhas(d = S.d) {
   return (d.beneficios || []).filter(b => ehMilhas(b) && b.id).map(b => ({ b, p: milhasDe(b).proximo })).filter(x => x.p)
     .map(({ b, p }) => ({ id: 'milhas:' + b.id, origem: b.origem || '', tipo: 'milhas', valor: p.pede, ganha: p.nivel, nivel: true, milhas: b.id }));
 }
@@ -98,25 +111,25 @@ function gastoNaConta(contaId, cartoes, h = hoje(), meses = 3) {
 }
 // os cartões de uma oportunidade, só os que a conta tem; uma de gasto de antes da 1.135.0 (sem a lista), o crédito; a lista vazia é o Nenhum: no
 // gasto, todo gasto da conta
-const CARTOES_META = ['debito', 'credito'];
-const cartoesDaConta = c => CARTOES_META.filter(x => x === 'credito' ? !!(c && c.cartao) : !!c && c.debito !== false);
-const listaCartoes = m => Array.isArray(m.cartoes) ? m.cartoes : m.tipo === 'gasto' ? ['credito'] : [];
-function cartoesMeta(m, c) {
+export const CARTOES_META = ['debito', 'credito'];
+export const cartoesDaConta = c => CARTOES_META.filter(x => x === 'credito' ? !!(c && c.cartao) : !!c && c.debito !== false);
+export const listaCartoes = m => Array.isArray(m.cartoes) ? m.cartoes : m.tipo === 'gasto' ? ['credito'] : [];
+export function cartoesMeta(m, c) {
   const q = listaCartoes(m);
   return CARTOES_META.filter(x => q.includes(x) && cartoesDaConta(c).includes(x));
 }
-const noCartoes = q => { q = q || ['credito']; return !q.length ? 'na conta' : q.includes('debito') ? (q.includes('credito') ? 'no débito e no crédito' : 'no débito') : 'no crédito'; };
+export const noCartoes = q => { q = q || ['credito']; return !q.length ? 'na conta' : q.includes('debito') ? (q.includes('credito') ? 'no débito e no crédito' : 'no débito') : 'no crédito'; };
 // Os cartões de uma oportunidade de investido (só para lembrar a qual cartão ela vale)
-const nomeCartoes = q => !(q || []).length ? '' : q.length > 1 ? 'cartões de débito e crédito' : q[0] === 'debito' ? 'cartão de débito' : 'cartão de crédito';
-const mensalRec = r => (+r.valor || 0) / mesesFixo(r);
+export const nomeCartoes = q => !(q || []).length ? '' : q.length > 1 ? 'cartões de débito e crédito' : q[0] === 'debito' ? 'cartão de débito' : 'cartão de crédito';
+export const mensalRec = r => (+r.valor || 0) / mesesFixo(r);
 // o próximo nível de cada conta (Próximo nível e Investimento pedido, em Editar banco) também é uma oportunidade de investir
-function metasConta(d = S.d) {
+export function metasConta(d = S.d) {
   return d.bancos.flatMap(b => (b.contas || []).filter(c => c && c.id && c.meta_nivel && +c.meta_valor > 0)
     .map(c => ({ id: 'nivel:' + c.id, origem: 'conta:' + c.id, tipo: 'investido', valor: +c.meta_valor, ganha: String(c.meta_nivel), nivel: true })));
 }
 // {tem, pede, falta, pct, ja (já dá), sem (sem como saber: origem, cartao ou faturas)}
-const mesesMeta = m => mesesFixo({ freq: m.periodo === 'ano' ? 'anual' : m.periodo, cada: m.cada });  // de quantos meses é o valor
-function progressoMeta(m, d = S.d, h = hoje()) {
+export const mesesMeta = m => mesesFixo({ freq: m.periodo === 'ano' ? 'anual' : m.periodo, cada: m.cada });  // de quantos meses é o valor
+export function progressoMeta(m, d = S.d, h = hoje()) {
   const o = String(m.origem || ''), pede = (+m.valor || 0) / (m.tipo === 'gasto' || m.tipo === 'plano' ? mesesMeta(m) : 1);
   const out = { tem: null, pede: r2(pede), falta: r2(pede), pct: 0, ja: false, sem: '' };
   if (m.tipo === 'investido' || m.tipo === 'gasto') {
@@ -145,19 +158,19 @@ function progressoMeta(m, d = S.d, h = hoje()) {
   }
   return Object.assign(out, { sem: 'origem' });
 }
-const MOEDA_BEN = { BRL: 'R$', USD: 'US$' };
+export const MOEDA_BEN = { BRL: 'R$', USD: 'US$' };
 // O saldo em dinheiro de um benefício também some com o olho fechado
-const qtdBen = (b, v) => b.tipo === 'saldo' ? `${MOEDA_BEN[b.moeda] || 'R$'}\u00a0${S.oculto ? OC : NF2.format(v).replace(/,00$/, '')}` : NF0.format(v);
-const nBeneficios = origem => S.d.beneficios.filter(b => b.origem === origem).length;
+export const qtdBen = (b, v) => b.tipo === 'saldo' ? `${MOEDA_BEN[b.moeda] || 'R$'}\u00a0${S.oculto ? OC : NF2.format(v).replace(/,00$/, '')}` : NF0.format(v);
+export const nBeneficios = origem => S.d.beneficios.filter(b => b.origem === origem).length;
 // O cartão de que o benefício vem (Crédito Black, Débito), na linha dele
 function cartoesBen(b) {
   const c = String(b.origem || '').startsWith('conta:') ? contaDe(b.origem.slice(6)) : null, q = c && Array.isArray(b.cartoes) ? cartoesMeta(b, c) : [];
   return q.map(x => x === 'debito' ? 'Débito' : 'Crédito' + (c.cartao_nivel ? ' ' + c.cartao_nivel : '')).join(' e ');
 }
 // O botão da linha redondo, só com o ícone (o .ia-b.so-ic do InventarIA); o nome no aria-label e no title
-const botaoRedondo = (a, icone, nome, attrs = '', cls = '') =>
+export const botaoRedondo = (a, icone, nome, attrs = '', cls = '') =>
   `<button type="button" class="btn peq out redondo${cls}" data-a="${a}" ${attrs} aria-label="${nome}" title="${nome}">${ic(icone)}<span class="bt-t">${nome}</span></button>`;
-function linhaBeneficio(b) {
+export function linhaBeneficio(b) {
   const c = cicloBeneficio(b), conta = c.restante != null;
   const sub = [conta ? `${qtdBen(b, +b.total || 0)} ${porTempo(renovaTxt(b))}`.trim() : 'Vantagem', comGarantia(b) ? `até ${mesesTempo(garantiaMeses(b))} a mais` : '', cartoesBen(b),
     c.vencido ? `venceu em ${fData(pData(b.validade))}` : c.fim ? `renova em ${fData(pData(c.fim))}` : c.ate ? `vale até ${fData(pData(c.ate))}` : '', b.obs || ''].filter(Boolean).join(' · ');
@@ -168,7 +181,7 @@ function linhaBeneficio(b) {
       ${botaoRedondo('ben-usar', 'check', b.tipo === 'saldo' ? 'Usei' : 'Usei 1', `data-id="${esc(b.id)}"${c.restante > 0 && !c.vencido ? '' : ' disabled'}`, ' ben-usar')}` : ''}</div>`;
 }
 // uma linha de Milhas: o programa e a pessoa, o nível, o que vence e quantas trocas já dão; o saldo e o Resgatei
-function linhaMilhas(b) {
+export function linhaMilhas(b) {
   const m = milhasDe(b);
   const sub = [b.nivel || '', m.vence ? `vencem ${NF0.format(m.vence.qtd)} em ${fData(pData(m.vence.data))}` : '',
     m.da.length ? (m.da.length === 1 ? 'dá para 1 troca' : `dá para ${m.da.length} trocas`) : ''].filter(Boolean).join(' · ');
@@ -177,9 +190,9 @@ function linhaMilhas(b) {
     <button class="btn peq out ben-usar" data-a="ben-usar" data-id="${esc(b.id)}"${m.saldo > 0 ? '' : ' disabled'}>${ic('check', 'ic-s')}Resgatei</button></div>`;
 }
 // As linhas de cada grupo no quadro recuado
-const caixaBen = linhas => `<div class="sub-op ben-sub"><div class="sub-box ben-box">${linhas}</div></div>`;
-const semBeneficio = fora => `<p class="vazio">Nenhum benefício${fora.length ? ' valendo' : ''}. Toque em Adicionar.</p>`;
-function maisBeneficios() {
+export const caixaBen = linhas => `<div class="sub-op ben-sub"><div class="sub-box ben-box">${linhas}</div></div>`;
+export const semBeneficio = fora => `<p class="vazio">Nenhum benefício${fora.length ? ' valendo' : ''}. Toque em Adicionar.</p>`;
+export function maisBeneficios() {
   pedirLoteBen();
   // os vencidos e os de um fixo que acabou ou de uma conta que saiu: no fim, recolhidos (as milhas ficam sempre em cima)
   const encerrado = b => !ehMilhas(b) && (cicloBeneficio(b).vencido || (!!b.origem && !origemBeneficio(b).ativa));

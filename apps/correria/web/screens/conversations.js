@@ -1,6 +1,19 @@
 /* A lista das conversas. */
+import { api, pedir } from "../api/server.js";
+import { esc, ic } from "../components/icons.js";
+import { ladoLista } from "../components/nav.js";
+import { FALTOU, cardDeNovo, novasB, veio } from "../components/news-badge.js";
+import { aplicarBuscas, buscaTxt, campoBusca, nadaAchado } from "../components/search.js";
+import { render } from "../core/render.js";
+import { S, lateral, setCarregandoLista } from "../core/state.js";
+import { toast } from "../shared/toast.js";
+import { procurarNaCasa } from "./find-things.js";
+import { topoTela } from "./more.js";
+import { semAcento } from "./rounds.js";
+import { confirma } from "./settings-data.js";
+
 /* ---------- Conversas: a lista das conversas com a IA, como nos chats de sempre (a mais recente primeiro) */
-function quando(iso) {
+export function quando(iso) {
   const d = new Date(iso);
   if (isNaN(d)) return '';
   const hoje = new Date(), ontem = new Date(Date.now() - 864e5), hm = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -23,14 +36,14 @@ function listaConversas() {
         : `<div class="dados-acoes conv-todas"><button class="btn perigo" data-a="dados-pedir" data-v="conv-todas">${ic('trash', 'ic-s')}Apagar todas</button></div>`}`;
 }
 // O Procurar das conversas fica à vista com qualquer número delas, aqui e na barra lateral
-function telaConversas() {
+export function telaConversas() {
   const L = S.ch.lista, q = semAcento(buscaTxt('conv'));
   if (q && !(S.convAchadas && S.convAchadas.q === q)) setTimeout(procurarConversas, 0);  // voltou à tela com algo escrito
   return `${topoTela('Conversas', 'Conversa')}<div class="conv-pag">
       ${L && !lateral() ? campoBusca('conv', 'Procurar nas conversas') : ''}<div id="conv-corpo">${listaConversas()}</div></div>`;
 }
 // Só a lista é desenhada de novo (o campo da busca fica, com o teclado aberto)
-function pintarConversas() {
+export function pintarConversas() {
   const c = document.getElementById('conv-corpo');
   if (c) c.innerHTML = listaConversas();
   const l = document.getElementById('lado-corpo');  // A lista da barra lateral também
@@ -50,7 +63,7 @@ function procurarConversas() {
 }
 // O que se escreve num campo de busca rápida. Nas Configurações, o primeiro caractere (e o campo vazio de novo) troca a aba pelos cartões de todas:
 // a tela é desenhada de novo e o campo volta com o cursor onde estava
-function buscaMudou(el) {
+export function buscaMudou(el) {
   const k = el.dataset.busca, antes = !!semAcento(buscaTxt(k));
   S.busca[k] = el.value;
   if (k === 'conv') { aplicarBuscas(); procurarConversas(); return; }
@@ -64,9 +77,9 @@ function buscaMudou(el) {
   }
   aplicarBuscas();
 }
-function carregarLista() {
-  carregandoLista = true;
-  const pinta = () => { carregandoLista = false; if (S.tela === 'conversas' || lateral()) render(); };
+export function carregarLista() {
+  setCarregandoLista(true);
+  const pinta = () => { setCarregandoLista(false); if (S.tela === 'conversas' || lateral()) render(); };
   return api.conversas().then(r => { S.ch.lista = r.conversas || []; veio('conversas'); pinta(); })
     .catch(err => { S.ch.lista = S.ch.lista || []; FALTOU.conversas = err; if (S.ch.lista.length) toast(err.message); pinta(); });
 }
