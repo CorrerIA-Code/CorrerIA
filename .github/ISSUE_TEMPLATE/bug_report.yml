@@ -19,7 +19,6 @@ body:
         - "🧾 EconomIA"
         - "📓 MemorIA"
         - "▶️ OdisseIA"
-        - "🌐 Site próprio"
         - "📱 Aplicativo do celular"
         - "⌚ Aplicativo do relógio"
         - "❔ Não sei"
@@ -31,8 +30,8 @@ body:
       label: Onde roda
       options:
         - "🏠 No Home Assistant"
-        - "🌐 No site próprio, sem o Home Assistant"
-        - "🔗 No site próprio, com o Home Assistant"
+        - "🐳 No Docker, sem o Home Assistant"
+        - "🔗 No Docker, ligado ao Home Assistant"
     validations:
       required: true
   - type: input
@@ -72,5 +71,5 @@ body:
     id: logs
     attributes:
       label: Registro
-      description: "Pode deixar em branco. No Home Assistant, é a aba **Registro** do módulo; no site próprio, o que aparece com `docker compose logs --tail 60`"
+      description: "Pode deixar em branco. No Home Assistant, é a aba **Registro** do módulo; no Docker, o que aparece com `docker compose logs --tail 60`"
       placeholder: Cole aqui as linhas com o erro
