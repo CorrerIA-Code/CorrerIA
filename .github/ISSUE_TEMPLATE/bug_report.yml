@@ -57,5 +57,5 @@ body:
     id: logs
     attributes:
       label: Registro
-      description: Só se houver. No Home Assistant, fica na aba **Registro** do módulo
+      description: "Pode deixar em branco. No Home Assistant, é a aba **Registro** do módulo; no site próprio, o que aparece com `docker compose logs --tail 60`"
       placeholder: Cole aqui as linhas com o erro
