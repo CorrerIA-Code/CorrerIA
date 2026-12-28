@@ -83,4 +83,4 @@ mede (`COBERTURA_TELA`) e o `--juntar` só junta.
 
 Ajuda em `base.py`: `importar_servidor()` (o `server.py` com pastas temporárias), `ServidorFalso` (um servidor HTTP que guarda os pedidos), `MetaFalsa` (a Graph API), `AppFalso` (um app da família com as ferramentas) e `certificado()` (um certificado próprio, como o do Duck DNS). Pessoas e números inventados (Ana, Beto).
 
-O site próprio tem os testes dele, em `site/tests/` (`site/README.md` diz como rodar); no GitHub, a ação **CorrerIA-Site**, só quando a pasta `site` muda.
+O site próprio tem os testes dele, em `site/tests/` (`site/README.md` diz como rodar); no GitHub, a ação **CorrerIA - Site**, só quando a pasta `site` muda.

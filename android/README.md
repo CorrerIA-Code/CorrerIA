@@ -9,7 +9,7 @@ mais novo; as medidas de saúde, do Android 14 em diante. O endereço do site é
 
 ### Instalar
 
-1. No GitHub, abra **Actions › CorrerIA-Android**, a execução mais nova, e baixe o **CorrerIA-apk** em **Artifacts** (precisa estar com a sua conta).
+1. No GitHub, abra **Actions › CorrerIA - Android**, a execução mais nova, e baixe o **CorrerIA-apk** em **Artifacts** (precisa estar com a sua conta).
 2. Descompacte e abra o `CorrerIA.apk` no celular. O Android pede para permitir a instalação por aquele aplicativo (o navegador ou o de arquivos).
 3. Abra o CorrerIA, escreva o endereço do site e entre com o seu nome e a sua senha.
 4. Em **A sua conta**, ligue **Receber avisos** e toque em **Escolher o que os apps usam**.
@@ -20,7 +20,7 @@ pontos e em **Permitir configurações restritas**. Isso só acontece com um apl
 Para trocar o endereço: segure o ícone do CorrerIA e toque em **Trocar o endereço**, ou use o botão em **A sua conta**.
 
 Antes de escrever o endereço, **Ver a demonstração** abre uma casa inventada, que vai dentro do aplicativo e funciona sem internet. A página
-vem da release `demo` (a ação **CorrerIA-Demo** a refaz); sem ela, o APK sai com um recado no lugar.
+vem da release `demo` (a ação **CorrerIA - Demo** a refaz); sem ela, o APK sai com um recado no lugar.
 
 ## O do relógio
 
@@ -84,7 +84,7 @@ O registro do Android nunca diz o endereço, a sessão, a posição, uma medida 
 
 ## Testes
 
-A ação **CorrerIA-Android** (`.github/workflows/android.yml`) monta os dois APKs, roda os testes e prova o aplicativo num Android 12 e num Android 15, contra o site
+A ação **CorrerIA - Android** (`.github/workflows/android.yml`) monta os dois APKs, roda os testes e prova o aplicativo num Android 12 e num Android 15, contra o site
 de verdade com uma casa inventada (`tests/casa.mjs`), nos três jeitos dele: sem o Home Assistant, com a base nele e com ele só para os aparelhos. As fotos da tela ficam na execução. Um push num ramo `test-android…` roda tudo sem publicar nada.
 
 O do relógio passa por um relógio redondo (Android 14) e um quadrado (Android 11), com o site e o CorrerIA de verdade (`tests/correria.py`) e os apps de

@@ -98,7 +98,7 @@ O aviso passa pelo serviço do navegador, cifrado: só o seu aparelho lê.
 
 O site em tela cheia, com um ícone no celular. Precisa do Android 12 ou mais novo e do endereço seguro do site.
 
-1. No GitHub, com a sua conta aberta, vá em **Actions**, escolha **CorrerIA-Android** e abra a execução mais nova do `main`.
+1. No GitHub, com a sua conta aberta, vá em **Actions**, escolha **CorrerIA - Android** e abra a execução mais nova do `main`.
 2. Em **Artifacts**, baixe o **CorrerIA-apk**. Abra o arquivo baixado e toque em `CorrerIA.apk`.
 3. O Android pede para permitir a instalação por aquele aplicativo. Permita e instale.
 4. Abra o CorrerIA, escreva o endereço do site e entre com o seu nome.
