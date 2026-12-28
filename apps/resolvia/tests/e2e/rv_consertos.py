@@ -1,6 +1,7 @@
 # Quem consertou, com o navegador, no celular (390 e 320 px) e no computador: a chave, a janela ao concluir um serviço externo, o gasto num GerencIA
 # de mentira, quem chamar de novo e Mais › Consertos. Gente e valores inventados.
-import json, os, re, shutil, subprocess, threading, time
+import json, os, shutil, subprocess, threading, time
+from pathlib import Path
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from zoneinfo import ZoneInfo
@@ -30,10 +31,12 @@ class Gerencia(BaseHTTPRequestHandler):
 
 ge = ThreadingHTTPServer(("127.0.0.1", 0), Gerencia)
 threading.Thread(target=ge.serve_forever, daemon=True).start()
-json.dump({"app": "GerencIA", "url": f"http://127.0.0.1:{ge.server_port}", "chave": "inventada", "recebimentos": "/api/integracao/nova"}, open(f"{SHARE}/gerencia/integracao.json", "w"))
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ=TZ), stdout=open(f"{SP}/rvcon_fake.log", "w"), stderr=subprocess.STDOUT)
+Path(f"{SHARE}/gerencia/integracao.json").write_text(json.dumps({"app": "GerencIA", "url": f"http://127.0.0.1:{ge.server_port}", "chave": "inventada", "recebimentos": "/api/integracao/nova"}))
+with open(f"{SP}/rvcon_fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ=TZ), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", RESOLVIA_DEV_USER_NAME="Ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT, FRONTEND_DIR=f"{REPO}/rootfs/app/public"), stdout=open(f"{SP}/rvcon_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvcon_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", RESOLVIA_DEV_USER_NAME="Ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT, FRONTEND_DIR=f"{REPO}/rootfs/app/public"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.0)
 URL = f"http://127.0.0.1:{APP_PORT}/"
 CASA = "todo.casa"
@@ -52,6 +55,7 @@ def espera(fn, label, vezes=60):
         except Exception: pass
         time.sleep(0.25)
     check(False, label)
+    return None
 dia = lambda n: (datetime.now(ZoneInfo(TZ)) + timedelta(days=n)).strftime("%Y-%m-%d")
 br = lambda d: f"{d[8:]}/{d[5:7]}" + ("" if d[:4] == dia(0)[:4] else f"/{d[:4]}")
 PASSA = """(el) => { const r = el.shadowRoot; const w = document.documentElement.clientWidth; const fora = [...r.querySelectorAll('.sheet *, .page *')].filter((x) => { const b = x.getBoundingClientRect(); return b.width && (b.right > w + 1 || b.left < -1) && !x.closest('.time-box, [hidden]') && getComputedStyle(x).position !== 'absolute'; }); return fora.slice(0, 3).map((x) => x.className || x.tagName); }"""
@@ -153,7 +157,7 @@ try:
         b = p.chromium.launch()
         for n, (w, h, tema) in enumerate([(390, 844, "light"), (320, 640, "dark"), (1280, 860, "light")]): tela(b, w, h, tema, n)
         b.close()
-    integ = json.load(open(f"{SHARE}/resolvia/integracao.json", encoding="utf-8"))
+    integ = json.loads(Path(f"{SHARE}/resolvia/integracao.json").read_text(encoding="utf-8"))
     check(integ.get("consertos") == [], f"para os outros apps, só os consertos de um item do InventarIA ({integ.get('consertos')})")
 finally:
     app.terminate(); fake.terminate(); ge.shutdown()

@@ -4,7 +4,7 @@ import json
 import os
 import threading
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.test_quadro import Base, S, pedir
 from tests.base import AppFalso, pasta_temp
@@ -73,7 +73,7 @@ class QuemAbre(Base):
         self.assertTrue(S.ler_config()["ia_on"], "nada gravado")
 
     def test_quem_administra_escolhe(self):
-        st, r = self.com("u-ana", "/api/acesso")
+        _st, r = self.com("u-ana", "/api/acesso")
         self.assertEqual([(u["nome"], u["admin"], u["pode"]) for u in r["logins"]], [("Ana", True, True), ("Beto", False, True), ("Tablet da sala", False, False)])
         self.assertEqual(self.com("u-beto", "/api/acesso"), (200, {"administra": False}))
         self.assertEqual(self.com("u-beto", "/api/acesso", "POST", {"todos": True})[0], 403)
@@ -99,7 +99,7 @@ class QuemAbre(Base):
     def test_a_conversa_nao_tem_as_ferramentas_dele(self):
         self.dois_apps()
         ids = lambda: {f["app"]["app"] for f in S.FERR.todas()}  # noqa: E731
-        self.assertTrue({"gerencia", "resolvia"} <= ids())
+        self.assertLessEqual({"gerencia", "resolvia"}, ids())
         P.sem_abrir({"gerencia"})
         self.assertTrue("resolvia" in ids() and "gerencia" not in ids())
         self.assertIsNone(S.FERR.achar("gerencia_resumo"))

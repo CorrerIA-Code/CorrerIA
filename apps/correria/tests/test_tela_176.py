@@ -1,7 +1,7 @@
 """CorrerIA na tela: os Compromissos por e-mail no quadro dos E-mails do governo (a chave, os remetentes, o que falta) e a mensagem da Conversa com o
 Pôr na agenda. Com o Google de mentira e a casa inventada; CORRERIA_PRINTS=<pasta> guarda as fotos."""
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.test_agenda_email import CLINICA, DIZ, TEXTO
 from tests.test_tela_170 import DaTela as Da170

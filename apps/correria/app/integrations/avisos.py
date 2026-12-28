@@ -4,7 +4,6 @@ import json
 import re
 
 from shared import aviso_celular
-from shared.aviso_celular import celulares, slug  # noqa: F401
 
 RASTREADOR_RE = re.compile(r"^device_tracker\.[a-z0-9_]+$")
 APP_AVISO, ICONE_AVISO = "CorrerIA", "mdi:lightning-bolt"

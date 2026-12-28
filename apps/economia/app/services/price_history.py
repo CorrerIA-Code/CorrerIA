@@ -9,9 +9,8 @@ from services import price_drop, restock, shopping_list
 import settings
 from shared import arquivos
 
-# ---------- histórico de preços ----------. A cada busca gravada, o menor preço de cada item da lista fica guardado, um por dia
-# (/data/precos_dia.json: {produto sem acento: {nome, dias: {AAAA-MM-DD: [preço, loja]}}}), para saber se o preço de hoje é bom de verdade.
-# Começa a contar da. Antes não havia preço guardado.
+# O histórico de preços: a cada busca gravada, o menor preço de cada item da lista fica guardado, um por dia ({produto sem acento: {nome,
+# dias: {AAAA-MM-DD: [preço, loja]}}}), para saber se o preço de hoje é bom de verdade.
 PRECOS_DIA = os.path.join(settings.DATA, "precos_dia.json")
 PRECOS_DIAS_MAX = 400
 PRECOS_ITENS_MAX = 600
@@ -85,10 +84,9 @@ def _resumo_precos(h):
     return dias, min(dias, key=lambda x: x[1]), max(dias, key=lambda x: x[1]), round(sum(ps) / len(ps), 2)
 
 
-# ---------- Espere: costuma baixar ----------
-# De quanto em quanto tempo o preço de cada item da lista cai (a conta, no baixas.py), do histórico de preços daqui: sem rede, sem IA e
-# sem chave, porque só aparece com três baixas ou mais guardadas. O Dá para esperar só com a prova de que há em casa: a última compra
-# anotada ou o Dura até do InventarIA. O desde da Reposição não serve: o Pôr na lista do que acabou também recomeça de hoje.
+# Espere: costuma baixar. De quanto em quanto tempo o preço de cada item cai (a conta, no baixas.py), só do histórico daqui, com três baixas
+# ou mais guardadas. O Dá para esperar só com a prova de que há em casa: a última compra anotada ou o Dura até do InventarIA. O desde da
+# Reposição não serve: o Pôr na lista do que acabou também recomeça de hoje.
 _BAIXAS = {"m": None, "de": {}}  # o que já foi contado, até o precos_dia.json mudar ou o dia virar
 
 

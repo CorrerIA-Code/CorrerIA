@@ -35,9 +35,8 @@ def memoria_painel() -> str | None:
 
 
 def memoria_tela() -> str | None:
-    """O endereço da tela do MemorIA no
-     navegador (a tela do integracao.json de lá, MemorIA), para a ficha abrir a janela Nova folha de lá
-     (<tela>/?novo=folha&janela=1&equipamento=<id>&nome=<nome>). Sem ela (um MemorIA de antes, ou que nunca foi aberto), None."""
+    """O endereço da tela do MemorIA no navegador (a tela do integracao.json de lá), para a ficha abrir a janela Nova folha dele
+    (<tela>/?novo=folha&janela=1&equipamento=<id>&nome=<nome>). None quando ele não diz ou nunca foi aberto."""
     if not memoria_on():
         return None
     t = (memoria_info() or {}).get("tela")

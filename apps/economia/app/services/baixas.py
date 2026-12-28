@@ -1,10 +1,7 @@
-"""De quanto em quanto tempo o preço de um item cai, pelo histórico de preços daqui.
+"""De quanto em quanto tempo o preço de um item cai, pelo histórico de preços daqui. O passado não garante: a frase diz sempre «costuma».
 
-conta(dias, hoje): o ritmo das baixas de um item, ou None; frase(b, hoje): a linha da ficha do item; da_para_esperar(b, tem_ate, hoje): o que há em
-casa dura até a próxima baixa provável. O passado não garante: a frase diz sempre «costuma».
-
-Uma baixa é o preço cair até BAIXO vezes o normal dele e depois voltar. O normal de cada dia é a mediana dos preços de JANELA dias antes e depois
-(180 dias, como no Esse preço está bom?), para o preço que sobe ao longo do ano não virar baixa no começo nem alta no fim."""
+Uma baixa é o preço cair até BAIXO vezes o normal dele e depois voltar. O normal de cada dia é a mediana dos preços de JANELA dias antes
+e depois, para o preço que sobe ao longo do ano não virar baixa no começo nem alta no fim."""
 from bisect import bisect_left, bisect_right, insort
 from datetime import date, timedelta
 
@@ -56,8 +53,8 @@ def _normais(ps):
 
 
 def conta(dias, hoje):
-    """{cada (dias), ultima, proxima (AAAA-MM-DD), agora, vezes} ou None. dias: {AAAA-MM-DD: [preço, loja...]}, o do precos_dia.json;
-    cada: a mediana dos dias entre o começo de uma baixa e o da outra; agora: o preço de hoje está numa baixa."""
+    """{cada (dias), ultima, proxima (AAAA-MM-DD), agora, vezes} ou None. dias: {AAAA-MM-DD: [preço, loja...]}; cada: a mediana dos dias
+    entre o começo de uma baixa e o da outra; agora: o preço de hoje está numa baixa."""
     hoje = _dia(hoje)
     ps = _precos(dias, hoje) if hoje else []
     if len(ps) < 2 * MINIMO or (hoje - ps[-1][0]).days > VELHO:

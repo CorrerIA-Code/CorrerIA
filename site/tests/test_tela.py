@@ -261,7 +261,7 @@ class Site(Casa):
 
     def test_a_casa_demo(self):
         self.erros = []
-        cx, pg = self.aparelho()
+        _cx, pg = self.aparelho()
         pg.goto(self.base + "/correria/resolvia")
         pg.wait_for_url("**/entrar?**")
         self.assertIn("nome demo e a senha 1234", pg.inner_text("#tela"))
@@ -425,6 +425,7 @@ class Avisos(Casa):
                 return self.linhas(qual)[n - 1]
             time.sleep(0.05)
         self.fail(f"não chegou: {qual} {n}\n{self.ler()}")
+        return None
 
     def na_tela(self, pg):
         return pg.evaluate("async () => (await (await navigator.serviceWorker.getRegistration('/correria/-/')).getNotifications()).map((n) => [n.title, n.body, n.tag, n.requireInteraction, n.actions.map((a) => a.title)])")
@@ -535,7 +536,7 @@ class Avisos(Casa):
         pg.click("#receber")
         pg.wait_for_selector(".toast:has-text('Avisos ligados')")
         # no computador e no escuro
-        cx2, pc = self.aparelho(1280, "dark", cx.storage_state())
+        _cx2, pc = self.aparelho(1280, "dark", cx.storage_state())
         pc.goto(self.base + "/correria/-/conta")
         self.assertIn("O navegador precisa estar aberto.", pc.inner_text("#avisos"))
         self.foto(pc, "avisos-1280")
@@ -638,7 +639,7 @@ class Aplicativo(Casa):
 
         # ao abrir, o aplicativo confere os avisos; o toque num aviso abre o lugar na janela que já está aberta
         pg.goto(self.base + "/correria")
-        q = self.app(pg, "CorrerIA")
+        self.app(pg, "CorrerIA")
         pg.wait_for_function("() => window.pedidos.some((p) => p.fazer === 'conferir' && p.chave && p.pessoa && p.ha === false && p.baseHA === false)")
         diz = lambda d: pg.evaluate("(d) => window.correriaCanal.onmessage({ data: JSON.stringify(d) })", d)
         diz({"avisa": "nada"})

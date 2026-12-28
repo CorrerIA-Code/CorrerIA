@@ -1,8 +1,7 @@
 """O texto da casa em HTML, para virar um documento do Google (planilhas.py): o Resumo do mês e um bloco do MemorIA.
 
-O Google transforma o HTML num documento dele: os títulos viram títulos (e o índice ao lado), as listas viram listas. Todo o texto passa pelo escape:
-um nome com < ou & aparece como foi escrito, nunca vira uma marca. As marcas das folhas do MemorIA (**negrito**, ++maior++, {cor:texto}, as caixas e
-os links [Nome](https://…)) saem como negrito, letra maior, cor, caixa e link. Só biblioteca padrão."""
+Todo o texto passa pelo escape: um nome com < ou & aparece como foi escrito, nunca vira uma marca. As marcas das folhas do MemorIA
+(**negrito**, ++maior++, {cor:texto}, as caixas e os links [Nome](https://…)) saem como negrito, letra maior, cor, caixa e link."""
 import re
 from html import escape
 

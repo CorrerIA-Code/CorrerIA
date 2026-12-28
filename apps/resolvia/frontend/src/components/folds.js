@@ -1,7 +1,7 @@
 // Os cartões e os campos que abrem e fecham, e o que cada aparelho lembra deles. Mixed into <resolvia-panel>.
 import { html } from "../../vendor/lit-all.min.js";
 import { FoldsBase } from "../shared/folds.js";
-import { fieldKeyOf } from "../core/resolvia-panel.js";
+import { fieldKeyOf } from "../core/labels.js";
 
 /**
  * In a window, each field of choices (Trazer de mensagem ou foto, Prazo, Horário, Cômodo, Equipamento, Quem faz, Pontos, Repete, Lista…) folds with

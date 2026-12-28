@@ -1,7 +1,7 @@
 """Na tela: Despertador de amanhã, em Configurações › Opções › Avisos: o horário, quanto antes do compromisso (com o Outro), quem recebe e o celular
 que não conta o despertador. Casa inventada (Ana, Beto); CORRERIA_PRINTS=<pasta> guarda as fotos."""
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import AppFalso, no_site
 from tests.test_tela_172 import TELAS, CasaEmDia, S

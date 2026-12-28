@@ -89,10 +89,11 @@ async def main():
                         if rede["como"] == "caiu":
                             return await route.abort()
                         if rede["como"] == "lenta":
-                            return
+                            return None
                     await route.fulfill(response=await route.fetch(url=base + "/" + url[len(HA + TOKEN + "/"):], headers=cab))
                 else:
                     await route.fulfill(status=404, body="")
+                return None
 
             await pg.context.route(HA + "/**", servir)
             await pg.goto(HA + "/")

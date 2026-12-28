@@ -119,9 +119,8 @@ def sinais_graficos(d, hoje=None):
 
 
 def chat_extras(d):
-    """O que a tela mostra além dos dados, para a Conversa, o WhatsApp e o CorrerIA: as dicas de economia (com
-    as dicas ligadas), as oportunidades de investimento (o Tesouro e, com a IA, as ofertas dos bancos) e as assinaturas
-    em promoção (com elas ligadas). Antes a IA não via nada disso. Sem buscar nada: só o que já foi conferido."""
+    """O que a tela mostra além dos dados, para a Conversa, o WhatsApp e o CorrerIA: as dicas de economia, as oportunidades de investimento
+    e as assinaturas em promoção, cada uma só com a opção dela ligada. Sem buscar nada: só o que já foi conferido."""
     L = []
     try:
         if d["ajustes"].get("dicas") is not False:

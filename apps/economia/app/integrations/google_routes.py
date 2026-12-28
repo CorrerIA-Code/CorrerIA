@@ -15,10 +15,9 @@ import settings
 from stores import map as map_mod, names
 from assistant import schema
 
-# ---------- De carro, pelo Routes do Google (a mesma chave do Google Places) ----------
-# O dono, na rodada de melhorias: a distância e o tempo de carro da casa a cada loja (computeRouteMatrix) e a ordem das
-# lojas do Roteiro (computeRoutes com optimizeWaypointOrder). Cada loja é pedida uma vez a cada 30 dias; a casa entra só
-# como um resumo (sha256) no arquivo, nunca no registro. Sem a chave ou com o Routes desligado: a linha reta de sempre.
+# De carro, pelo Routes do Google (a mesma chave do Google Places): a distância e o tempo da casa a cada loja (computeRouteMatrix) e a ordem
+# das lojas do Roteiro (computeRoutes com optimizeWaypointOrder). Cada loja é pedida uma vez a cada 30 dias; a casa entra só como um resumo
+# (sha256) no arquivo, nunca no registro. Sem a chave ou com o Routes desligado, a linha reta.
 ROTAS_MATRIZ = os.environ.get("OFERTAS_ROTAS_MATRIZ", "https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix")
 ROTAS_ROTA = os.environ.get("OFERTAS_ROTAS_ROTA", "https://routes.googleapis.com/directions/v2:computeRoutes")
 ROTAS_ARQ = os.path.join(settings.DATA, "rotas.json")  # {"casa": resumo, "lojas": {rede: {m, s, em}}, "roteiros": {chave: {...}}} (600)
@@ -162,9 +161,9 @@ def rota_roteiro(cfg, of, ids):
     return {"ordem": x["ordem"], "km": round(x["m"] / 1000, 1), "min": max(1, round(x["s"] / 60))}
 
 
-# ---------- A Hora de sair do CronologIA (a mesma chave do Google Places) ----------
-# O CronologIA manda só o Local de um compromisso; daqui sai o lugar achado (Text Search) e o tempo de carro da casa até ele, com o
-# trânsito (computeRoutes, TRAFFIC_AWARE). O Google dá 5.000 por mês de cada um sem cobrar: o app conta à parte e para nas 4.500.
+# A Hora de sair do CronologIA. Ele manda só o Local de um compromisso; daqui sai o lugar achado (Text Search) e o tempo de carro da casa
+# até ele, com o trânsito (computeRoutes, TRAFFIC_AWARE). O Google dá 5.000 por mês de cada um sem cobrar: o app conta à parte e para nas
+# 4.500.
 LUGARES_ARQ = os.path.join(settings.DATA, "lugares.json")  # {local: {nome, endereco, lat, lon, em}}, por 30 dias (600)
 LUGARES_MAX = 200
 SAIR_LIMITE = 4500

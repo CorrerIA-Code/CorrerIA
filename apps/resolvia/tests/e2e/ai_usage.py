@@ -1,5 +1,6 @@
 # CronologIA 1.14.0 / ResolvIA 2.12.0: Mais › Integrações › Uso da IA (like the EconomIA).
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -15,7 +16,7 @@ def check(c, label):
     print(("PASS " if c else "FAIL ") + label, flush=True)
     if c: n_ok += 1
     else: failed.append(label)
-IMG = base64.b64encode(open(f"{FIX}/lista.jpg", "rb").read()).decode()
+IMG = base64.b64encode(Path(f"{FIX}/lista.jpg").read_bytes()).decode()
 def extract(body):
     req = urllib.request.Request("http://127.0.0.1:8099/api/extract", data=json.dumps(body).encode(), method="POST", headers={"content-type": "application/json"})
     return json.loads(urllib.request.urlopen(req, timeout=60).read())
@@ -27,14 +28,16 @@ async def run(app):
     repo = _os.environ["E2E_" + app.upper()]
     data = f"{SP}/use-{app}"; shutil.rmtree(data, ignore_errors=True); os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
     # the sensor only with Mais › Integrações › Sensores no Home Assistant on (off by default since CronologIA 1.25 / ResolvIA 2.20)
-    json.dump({"app": {"sensors_on": True}} if app == "cronologia" else {"prefs": {"app": {"sensors_on": True}}}, open(f"{data}/{app}.json", "w"))
+    Path(f"{data}/{app}.json").write_text(json.dumps({"app": {"sensors_on": True}} if app == "cronologia" else {"prefs": {"app": {"sensors_on": True}}}))
     token = "dev" if app == "cronologia" else "test"
     fenv = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media", FAKE_HA_TOKEN=token, FAKE_HA_PORT="8123")
-    fake = subprocess.Popen(["node", f"{repo}/dev/fake-ha.mjs"], env=fenv, stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT)
+    with open(f"{data}/fake.log", "w") as saida:
+        fake = subprocess.Popen(["node", f"{repo}/dev/fake-ha.mjs"], env=fenv, stdout=saida, stderr=subprocess.STDOUT)
     time.sleep(0.6)
     aenv = dict(os.environ, TZ="America/Sao_Paulo", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN=token, DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share", PORT="8099")
     aenv["CRONOLOGIA_DEV" if app == "cronologia" else "RESOLVIA_DEV"] = "1"
-    srv = subprocess.Popen(["node", f"{repo}/{app}/rootfs/app/server.js"], env=aenv, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT)
+    with open(f"{data}/app.log", "w") as saida:
+        srv = subprocess.Popen(["node", f"{repo}/{app}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
     time.sleep(1.2)
     name = "CronologIA" if app == "cronologia" else "ResolvIA"
     try:

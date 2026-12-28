@@ -326,8 +326,8 @@ def dicas_que_valem(d, est=None):
 
 
 def avisar_dicas(d, silencioso=False):
-    """Uma dica nova (que ainda não foi avisada) vai para os celulares de quem foi escolhido; cada dica, uma vez. Uma
-    dica que some é esquecida (volta a ser avisada se aparecer de novo). silencioso: só anota (o Conferir agora)."""
+    """Uma dica nova vai para os celulares de quem foi escolhido, uma vez cada. A que some é esquecida: volta a ser avisada se aparecer de
+    novo. silencioso: só anota (o Conferir agora)."""
     aj = d["ajustes"]
     if aj.get("dicas") is False or not usage.ia_ligada(d) or _conferindo.is_set():
         return 0

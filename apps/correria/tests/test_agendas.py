@@ -6,7 +6,7 @@ import os
 import unittest
 import urllib.error
 import zipfile
-from unittest import mock
+import unittest.mock as mock
 
 from tests import google_falso
 from tests.google_falso import CID, EMAIL, SEGREDO, GoogleFalso, MicrosoftFalsa, NoServidor, SiteFalso

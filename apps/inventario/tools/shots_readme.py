@@ -11,6 +11,7 @@ import json
 import os
 import sys
 import urllib.request
+from pathlib import Path
 
 from playwright.async_api import async_playwright
 
@@ -19,7 +20,7 @@ BASE, IA, OUT = sys.argv[1].rstrip("/") + "/", sys.argv[2], sys.argv[3]
 
 async def main():
     os.makedirs(OUT, exist_ok=True)
-    ia = json.load(open(IA, encoding="utf-8"))
+    ia = json.loads(Path(IA).read_text(encoding="utf-8"))
     # zonas ligadas: a sala aparece separada por zona, com o subtotal de cada uma
     req = urllib.request.Request(BASE + "api/settings", data=json.dumps({"ai": True, "zones": True}).encode(), method="PUT",
                                  headers={"Content-Type": "application/json"})

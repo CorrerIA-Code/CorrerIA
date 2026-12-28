@@ -4,7 +4,7 @@ import json
 import threading
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 from assistant import definitions  # noqa: E402

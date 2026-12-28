@@ -1,9 +1,7 @@
-"""Os streamings que a casa assina.
-
-O GerencIA diz os nomes das assinaturas de agora (share/gerencia/integracao.json e a rota /api/integracao/assinaturas: só os nomes, nunca valor,
-data, cartão ou quem paga), e daqui sai qual streaming é cada uma. O que a pessoa marca ou desmarca nas Opções manda sobre o que veio de lá: os
-ajustes guardam a decisão dela (`servicos`) e, à parte, a última leitura (`servicos_gerencia`), e uma assinatura nova entra marcada sozinha. Só
-biblioteca padrão; quem grava é o server.py."""
+"""Os streamings que a casa assina. O GerencIA diz os nomes das assinaturas de agora (a rota /api/integracao/assinaturas: só os nomes, nunca
+valor, data, cartão ou quem paga), e daqui sai qual streaming é cada uma. O que a pessoa marca ou desmarca nas Opções manda sobre o que
+veio de lá: os ajustes guardam a decisão dela (`servicos`) e, à parte, a última leitura (`servicos_gerencia`), e uma assinatura nova
+entra marcada sozinha."""
 import http.client
 import json
 import re

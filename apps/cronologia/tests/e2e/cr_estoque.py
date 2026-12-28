@@ -18,7 +18,8 @@ os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share/economia"); os.makedirs
 
 # ---- o EconomIA de mentira: a lista dele e os pedidos que chegaram
 CHAVE = "k" * 40
-lista, pedidos = set(), []
+lista = set()
+pedidos = []
 class Economia(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def _manda(self, st, corpo):
@@ -40,9 +41,11 @@ def integracao(de):
         json.dump({"app": "economia", "url": f"http://127.0.0.1:{eco.server_port}", "ip_url": "", "chave": CHAVE, "compras": "/api/integracao/compras", "compras_de": de}, f)
 
 def liga():
-    ps = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=open(f"{data}/ha.log", "w"), stderr=subprocess.STDOUT)]
+    with open(f"{data}/ha.log", "w") as saida:
+        ps = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT)]
     time.sleep(0.8)
-    ps.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT))
+    with open(f"{data}/app.log", "w") as saida:
+        ps.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=saida, stderr=subprocess.STDOUT))
     time.sleep(1.2)
     return ps
 LARGO = "() => { const d = document.querySelector('cronologia-app').shadowRoot.querySelector('main'); return document.documentElement.scrollWidth <= innerWidth && d.scrollWidth <= d.clientWidth + 1; }"

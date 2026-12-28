@@ -1,7 +1,5 @@
-"""O Limite por mês da categoria do mercado, que o GerencIA responde.
-
-limpa(resposta): as categorias com limite, só o nome, o gasto do mês e o limite; escolhe(limites, nome): a que a pessoa escolheu nas
-Opções ou, sem escolha, a que tem nome de mercado; texto(lim, ate): a frase do Roteiro pelo CorrerIA."""
+"""O Limite por mês da categoria do mercado, que o GerencIA responde: as categorias com limite, só com o nome, o gasto do mês e o limite; a
+que vale é a escolhida nas Opções ou, sem escolha, a que tem nome de mercado; e a frase do Roteiro pelo CorrerIA."""
 import re
 import unicodedata
 

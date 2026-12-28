@@ -3,7 +3,7 @@ pessoa de Quem com o episódio em que parou. Tudo inventado (Ana e Beto); o hoje
 import json
 import os
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio, test_saem as SA
 from tests.apoio import S

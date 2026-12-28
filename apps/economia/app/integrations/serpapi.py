@@ -17,9 +17,9 @@ import state
 from stores import names
 from shared import arquivos
 
-# ---------- SerpApi (Amazon Brasil, Google Shopping Brasil e Mercado Livre): preços pela API, sem IA ----------
-# A chave fica em /data/segredos.json, com as opções amazon (padrão True), shopping (padrão True) e ml (serpapi_ml_opcao).
-# Os resultados ficam guardados em /data/serpapi_cache.json por 12 h para economizar buscas do plano grátis (250/mês).
+# O SerpApi (Amazon Brasil, Google Shopping Brasil e Mercado Livre): preços pela API, sem IA. A chave fica em /data/segredos.json, com as
+# opções amazon, shopping (padrão True) e ml (serpapi_ml_opcao). Os resultados ficam guardados por 12 h, para economizar buscas do plano
+# grátis (250 por mês).
 SERPAPI_CACHE = os.path.join(settings.DATA, "serpapi_cache.json")
 SERPAPI_TTL = 12 * 3600
 SERPAPI_MAX_CACHE = 300
@@ -148,7 +148,7 @@ def serpapi_busca(params, cache_key=None):
     if cache_key and isinstance(cache.get(cache_key), dict) and agora_ts - float(cache[cache_key].get("em") or 0) < SERPAPI_TTL:
         return cache[cache_key].get("dados") or {}
     d = serpapi_pede(settings.SERPAPI_API, dict(params, api_key=chave))
-    # A nota da loja e o Testar agora perguntam no meio de uma busca: o que a outra guardou enquanto esta esperava fica
+    # A nota da loja e o Testar agora perguntam no meio de uma busca: relê, para não apagar o que a outra guardou enquanto esta esperava
     with arquivos.trava(SERPAPI_CACHE):
         _serpapi_guarda(cache_key, d)
     return d
@@ -204,9 +204,8 @@ def serpapi_amazon_produtos(termo, cep=None):
 
 
 def _api_parou(e, nomes, i, fonte, serv="serpapi"):
-    """O erro na consulta do item i: anota que a fonte não respondeu por ele e diz se a busca para aqui (a chave recusada, o limite acabado, sem
-    resposta). Parando, os itens que faltavam também ficam sem resposta: o preço de antes deles continua (a busca com a IA apagava, como se a loja
-    tivesse respondido que não tem)."""
+    """O erro na consulta do item i: anota que a fonte não respondeu por ele e diz se a busca para aqui (a chave recusada, o limite acabado,
+    sem resposta). Parando, os itens que faltavam também ficam sem resposta, e o preço de antes deles continua."""
     settings.log(f"{serv} {'' if fonte == keys.SERVICOS[serv][2:] else fonte + ' '}'{nomes[i]}': {e}")
     keys.anota_recusa(serv, {"ok": False, "msg": str(e)})
     para = not str(e).startswith(keys.SERVICOS[serv] + " recusou a consulta")
@@ -314,8 +313,8 @@ SERPAPI_LOJAS = {"amazon": ("da Amazon", serpapi_amazon_ligada, _achados_amazon)
 
 
 def pela_api():
-    """Os marketplaces com o preço pela API de afiliados ou pelo SerpApi, pela chave e pela opção guardadas. A tela Lojas diz
-    de onde vem o preço também antes da primeira busca e quando a última não achou nada: até a 1.151.0, mandava ligar a IA."""
+    """Os marketplaces com o preço pela API de afiliados ou pelo SerpApi, pela chave e pela opção guardadas: a tela Lojas diz de onde vem o
+    preço também antes da primeira busca e quando a última não achou nada."""
     serp = bool(serpapi_chave())
     return [m for m, on in (("shopee", shopee.shopee_pronta()), ("aliexpress", aliexpress.aliexpress_pronta()), ("amazon", serp and serpapi_conf().get("amazon") is not False),
                             ("mercadolivre", serp and serpapi_ml_opcao())) if on]

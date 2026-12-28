@@ -2,9 +2,8 @@
 para /app) e a tela recebe pelo /api/estado. O CHANGELOG tem a seção dela."""
 import os
 import re
-import tempfile
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import importar_servidor
 S = importar_servidor()

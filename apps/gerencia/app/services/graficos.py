@@ -1,6 +1,6 @@
-"""Os gráficos que levam a uma ação: Renda comprometida, O que mais subiu, Quanto sobrou, Horas × previsão e Cartões, cada um com o seu sinal (ruim,
-bom ou neutro). As contas são as mesmas da tela (o dadosGraficos do charts.js, conferido nos testes) e servem aos Gráficos, ao Relatório (a página e
-o PDF, que desenham daqui), à ferramenta indicadores do CorrerIA e aos avisos do agora e do resumo. Só biblioteca padrão."""
+"""Os gráficos que levam a uma ação (Renda comprometida, O que mais subiu, Quanto sobrou, Horas × previsão, Cartões…), cada um com o seu
+sinal: ruim, bom ou neutro. As contas são as mesmas da tela (o dadosGraficos, conferido nos testes) e servem aos Gráficos, ao Relatório
+(a página e o PDF desenham daqui), à ferramenta indicadores do CorrerIA e aos avisos do agora e do resumo."""
 import html
 import math
 import re
@@ -38,7 +38,7 @@ PADROES_IND = {
 
 
 def r1(v):
-    """Uma casa, como o Math.round(v * 10) / 10 do app.js."""
+    """Uma casa, como o Math.round(v * 10) / 10 da tela."""
     return math.floor(v * 10 + 0.5) / 10
 
 
@@ -52,7 +52,7 @@ def _cat(d, cid):
 
 
 def e_assinatura(d, cid):
-    """A categoria Assinaturas (a c-assinaturas ou uma com esse nome): o ehAssinatura do benefits-reader.js."""
+    """A categoria Assinaturas (a c-assinaturas ou uma com esse nome): o ehAssinatura da tela."""
     return cid == "c-assinaturas" or calc._sem_acento((_cat(d, cid) or {}).get("nome")) == "assinaturas"
 
 
@@ -64,7 +64,7 @@ def _cor(c):
 
 def _movs(d, meses, cfg, contas):
     """O que entrou e saiu em cada mês do caixa (pela data do caixa: no cartão, o vencimento da fatura), como o
-    lancamentosEntre do cash-math.js: a renda, os descontos na fonte, os aportes e os gastos (fixos, parcelas e assinaturas)."""
+    lancamentosEntre da tela: a renda, os descontos na fonte, os aportes e os gastos (fixos, parcelas e assinaturas)."""
     lim = {y: (calc.ini_comp(d, y, cfg), calc.fim_comp(d, y, cfg)) for y in meses}
     out = {y: dict.fromkeys(CAMPOS, 0.0) for y in meses}
     aportes = {r.get("id") for r in d.get("recorrencias") or [] if isinstance(r, dict) and r.get("aporte") and r.get("id")}
@@ -219,7 +219,7 @@ def _cartoes(d, hoje, contas):
 
 
 def dados(d, hoje=None):
-    """Tudo o que os Gráficos mostram (os 5 novos): a mesma estrutura do dadosGraficos do charts.js."""
+    """Tudo o que os Gráficos mostram (os 5 novos): a mesma estrutura do dadosGraficos da tela."""
     hoje = hoje or date.today()
     cfg, contas = calc.fecha_cfg(d), calc.mapa_contas(d)
     ym = calc.comp_ym(d, hoje, cfg)
@@ -357,7 +357,7 @@ def gastos_indicadores(d, ym, ate_dia=31):
 
 def saldo_previsto(d, hoje=None, dias=DIAS_SALDO):
     """O saldo em caixa de hoje e dos próximos dias, com o que entra e sai em cada um (pela data do caixa). O que venceu e não foi pago (dos dois
-    meses do caixa antes deste para cá, os recebimentos também) conta hoje, como no saldo previsto do fim do mês (o saldoPrevisto do cash-math.js)."""
+    meses do caixa antes deste para cá, os recebimentos também) conta hoje, como no saldo previsto do fim do mês (o saldoPrevisto da tela)."""
     hoje = hoje or date.today()
     cfg = calc.fecha_cfg(d)
     contas, fim = calc.mapa_contas(d), hoje + timedelta(days=dias)
@@ -385,15 +385,14 @@ def _dd_mm(dia):
 
 
 def tem_caixa(d):
-    """O temCaixa do cash-math.js: algum lançamento ou fixo."""
+    """O temCaixa da tela: algum lançamento ou fixo."""
     return bool(d.get("lancamentos") or d.get("recorrencias"))
 
 
 def caixa_do_mes(d, hoje=None):
-    """O sinal
-    do Saldo em caixa. O saldo de cada dia, de hoje ao fim do mês do caixa (o saldo_previsto: o que está lançado e os fixos;
-    o que venceu e não foi pago conta hoje): o primeiro dia negativo é ruim, «O caixa fica negativo em 20/12»; senão, bom, «O
-    caixa fecha o mês positivo». fim: o saldo no último dia (o saldoPrevisto do cash-math.js). O caixaDoMes do cash-flow.js."""
+    """O sinal do Saldo em caixa, pelo saldo de cada dia, de hoje ao fim do mês do caixa (o que está lançado e os fixos; o que venceu e não
+    foi pago conta hoje): o primeiro dia negativo é ruim, «O caixa fica negativo em 20/12»; senão, bom. fim: o saldo no último dia. Igual
+    ao caixaDoMes da tela."""
     hoje = hoje or date.today()
     cfg = calc.fecha_cfg(d)
     ym = calc.comp_ym(d, hoje, cfg)
@@ -413,9 +412,8 @@ DATA_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 def variacao_patrimonio(d, campo="meu"):
-    """Quanto o patrimônio subiu ou caiu em 12 meses, pelo histórico (os investimentos; campo: meu, total ou
-    terceiros): o último ponto contra o último de um ano antes; com menos de um ano, contra o primeiro (de outro mês). Subiu é
-    bom, caiu é ruim. None sem base. O variacaoPatrimonio do cash-flow.js."""
+    """Quanto o patrimônio subiu ou caiu em 12 meses, pelo histórico (campo: meu, total ou terceiros): o último ponto contra o último de um
+    ano antes; com menos de um ano, contra o primeiro (de outro mês). None sem base. Igual ao variacaoPatrimonio da tela."""
     pts = sorted((p["d"][:10], calc.num(p.get(campo, p.get("total") if campo == "meu" else 0))) for p in d.get("historico") or []
                  if isinstance(p, dict) and isinstance(p.get("d"), str) and DATA_RE.match(p["d"]))
     if len(pts) < 2:
@@ -436,8 +434,7 @@ def variacao_patrimonio(d, campo="meu"):
 
 
 def contas_14_dias(d, hoje, sp):
-    """O item contas_14_dias dos indicadores: as contas a pagar até daqui a 14 dias (as do Contas a pagar do
-    CronologIA: os fixos, as contas e as faturas; integracao.listar), as atrasadas também, o total e as próximas. Ruim com
+    """As contas a pagar até daqui a 14 dias (as do CronologIA: integracao.listar), as atrasadas também, o total e as próximas. Ruim com
     alguma atrasada ou se o caixa não cobre (o saldo_previsto sp fica negativo); senão, bom."""
     lista = integracao.listar(d, hoje, hoje + timedelta(days=DIAS_SALDO), hoje)["contas"]
     abertas = [c for c in lista if not c["pago"] and c["valor"] > 0]
@@ -629,18 +626,17 @@ def uso_da_tela(uso, contas_ids=None):
     return out
 
 
-# ---------------------------------------------------------------- o desenho (o mesmo da tela: o barrasG, o linhaG e o divergenteG do
-# charts.js) Cada gráfico vira uma lista de formas; a página do relatório as escreve em SVG (com as cores do tema) e o PDF, com o pdf.py. As
-# cores pelo nome: a (a do app), ruim, bom, mut, linha, txt e as fixas das pilhas. Na página, o desenho tem a largura do cartão (o larg do
-# pedido), com a letra sempre de 12 px; no PDF, 360 e a letra de 11. A margem da escala é a do número mais largo, e o mês e o número que não
-# cabem são pulados.
+# ---------------------------------------------------------------- o desenho (o barrasG, o linhaG e o divergenteG da tela)
+# Cada gráfico vira uma lista de formas; a página do relatório as escreve em SVG, e o PDF, com o pdf.py. As cores pelo nome: a (a do app),
+# ruim, bom, mut, linha, txt e as fixas das pilhas. Na página, o desenho tem a largura do cartão, com a letra sempre de 12 px; no PDF, 360 e
+# a letra de 11. A margem da escala é a do número mais largo, e o mês e o número que não cabem são pulados.
 W, LETRA, LETRA_PDF = 360, 12, 11
 CORES_FIXAS = {"fixos": "#62B5FF", "parcelas": "#FFA23E", "assinaturas": "#B99BFF"}
 UNIDADES = ((1e9, " bi"), (1e6, " mi"), (1e3, " mil"))
 
 
 def passo(x):
-    """O niceStep do investments-charts.js: 1, 2, 2,5, 5 ou 10 vezes uma potência de 10."""
+    """O niceStep da tela: 1, 2, 2,5, 5 ou 10 vezes uma potência de 10."""
     if x <= 0:
         return 1
     p = 10 ** math.floor(math.log10(x))
@@ -654,7 +650,7 @@ def _sem_zeros(v, casas):
 
 
 def compacto(v):
-    """«845», «1,5 mil», «2,3 mi»: o compacto do app.js."""
+    """«845», «1,5 mil», «2,3 mi»: o compacto da tela."""
     a = abs(v)
     u, nome = (1, "") if a < 999.5 else next((x for x in UNIDADES if a >= x[0] * 0.99995), UNIDADES[-1])
     t = _sem_zeros(a / u, 1 if nome else 0)
@@ -731,8 +727,8 @@ def barras(rotulos, pilhas, H=170, eixo=eixo, ref=None, topo=None, destaque=None
 
 
 def divergente(itens, campo="anterior", W=W, letra=LETRA_PDF):
-    """O que mais subiu: uma linha por categoria, a barra para a direita quando subiu (vermelha, a que conta no sinal; cinza, a
-    que subiu pouco) e para a esquerda (verde) quando caiu, o tanto ao lado. itens: os do _subiu, já na ordem."""
+    """O que mais subiu: uma linha por categoria, a barra para a direita quando subiu (vermelha, a que conta no sinal; cinza, a que subiu
+    pouco) e para a esquerda, verde, quando caiu. itens: os do _subiu, já na ordem."""
     lh, pt = 24, 4
     H = pt + lh * max(1, len(itens)) + 4
     difs = [i["atual"] - i[campo] for i in itens]

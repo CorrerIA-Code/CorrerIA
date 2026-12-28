@@ -1,7 +1,7 @@
 """Na tela: o «Atualize hoje» do Casa em dia, a linha no alto dos Gráficos e a chave em Opções › Avisos. Casa inventada (Ana, Beto);
 CORRERIA_PRINTS=<pasta> guarda as fotos."""
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.test_tela_172 import TELAS, CasaEmDia, S
 

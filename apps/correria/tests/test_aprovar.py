@@ -11,7 +11,7 @@ import threading
 import time
 import unittest
 from datetime import datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests import test_servidor as TS
 from tests.base import AppFalso, ServidorFalso, diz_quem_administra

@@ -97,7 +97,7 @@ O cartão, o cabeçalho, os espaços, os ícones, as abas e os números do resum
 - **Os números do resumo**: cada número do alto dos Gráficos e do Relatório é um cartão só dele: em
   cima, o ícone num quadrado de 30 px na cor do app (em vermelho no que está atrasado) e o nome; embaixo, o número grande;
   por último, a linha pequena em cinza, quando há. No PDF, o mesmo: cada número, cada gráfico e cada seção com o ícone da tela num
-  quadrado, na cor do app (o atrasado em vermelho), pelo `pdf.py` ou pelo `lib/pdf.js`, iguais em cada grupo.
+  quadrado, na cor do app (o atrasado em vermelho), pelo `pdf.py` ou pelo `shared/pdf.js`, iguais em cada grupo.
 - **Quantos de quantos**: onde
   um cartão conta quantos de um total (os remédios e as rotinas de hoje, a etapa da ronda, as concluídas, os itens com
   foto, as rondas em dia), ele mostra o anel dos **Remédios de hoje** do CronologIA: um círculo de 44 px, o traço de

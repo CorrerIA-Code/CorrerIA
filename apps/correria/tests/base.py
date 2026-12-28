@@ -98,9 +98,9 @@ def remover(arquivo, prazo=5.0):
     while True:
         try:
             os.remove(arquivo)
-            return
+            return None
         except FileNotFoundError:
-            return
+            return None
         except PermissionError:
             if time.monotonic() > fim:
                 raise

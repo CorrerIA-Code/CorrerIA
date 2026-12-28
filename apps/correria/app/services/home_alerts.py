@@ -47,7 +47,7 @@ def vigiar_apps():
     """A cada 5 minutos (e quando a chave muda): quem respondeu agora. Com um app travado, a resposta demora: a chave é lida de
     novo depois dela."""
     if not settings.TOKEN:
-        return
+        return None
     tirar = lambda app: _sino("dismiss", notification_id=f"correria_parado_{app}")  # noqa: E731
     try:
         if config.ler_config()["avisa_parado"]:

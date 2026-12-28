@@ -8,7 +8,7 @@ import { PALETTE, colorById, colorVars, local, plural, clip, enterKey, naoDeu } 
 import { freeColor } from "../../../rootfs/app/helpers/writing.js";
 import { PERIODS, PAPERS, periodTimes, normTime, sameName, ownerName } from "../../../rootfs/app/services/schedule.js";
 import { SHELF_KEY, icon } from "../core/keys.js";
-import { typedTime } from "../core/memoria-app.js";
+import { typedTime } from "../core/labels.js";
 
 const PAPER_LABEL = { pautado: "Pautado", quadriculado: "Quadriculado", pontilhado: "Pontilhado", liso: "Liso" };
 const pad2 = (n) => String(n).padStart(2, "0");

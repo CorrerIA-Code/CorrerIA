@@ -1,10 +1,8 @@
-"""Milhas lidas pela IA (Mais › Benefícios › um benefício do tipo Milhas › Ler com IA),. De um print ou uma foto da conta do programa (o
-saldo, o nível, as qualificáveis e as que vencem), de um texto colado ou da página oficial (os benefícios do nível, o que o próximo nível
-pede, como trocar e a tabela de resgate).
+"""As milhas lidas pela IA, de um print ou uma foto da conta do programa (o saldo, o nível, as qualificáveis e as que vencem), de um texto
+colado ou da página oficial (os benefícios do nível, o que o próximo pede, como trocar e a tabela de resgate).
 
-Da página e do texto, cada coisa só vale se o trecho citado estiver escrito lá, com o número no trecho (a IA não inventa a tabela); do
-print e da foto não há texto para conferir. A conta (o saldo de hoje, quanto falta para o próximo nível, o que dá para trocar) fica no
-calc.py (milhas_de). Só biblioteca padrão do Python."""
+Da página e do texto, cada coisa só vale se o trecho citado estiver escrito lá, com o número no trecho; do print e da foto não há texto
+para conferir. A conta (o saldo de hoje, quanto falta para o próximo nível, o que dá para trocar) é a milhas_de, do calc.py."""
 import re
 
 from services import assinaturas

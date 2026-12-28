@@ -11,7 +11,7 @@ import unittest
 import urllib.error
 import urllib.request
 import zipfile
-from unittest import mock
+import unittest.mock as mock
 
 from tests import base as T
 from tests import test_dados as TD

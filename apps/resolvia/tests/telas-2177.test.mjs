@@ -2,7 +2,7 @@
 // em toda tela, e o mesmo nome para a mesma coisa (Observações e Repete).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "./_source.mjs";
 import { telaDe } from "./_painel.mjs";
 import { render, text, fakeHass, hostOf } from "./_lit.mjs";
 import { html, nothing } from "../frontend/vendor/lit-all.min.js";

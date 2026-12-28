@@ -1,6 +1,7 @@
 {
- "resolvia-panel.js": [
+ "frontend/src/core/resolvia-panel.js": [
   "frontend/src/core/resolvia-panel.js",
+  "frontend/src/core/labels.js",
   "frontend/src/components/folds.js",
   "frontend/src/core/lists.js",
   "frontend/src/core/navigation.js",
@@ -16,9 +17,28 @@
   "frontend/src/screens/search.js",
   "frontend/src/screens/settings.js",
   "frontend/src/screens/settings-ai.js",
-  "frontend/src/core/keys.js"
+  "frontend/src/core/keys.js",
+  "frontend/src/styles/index.js",
+  "frontend/src/shared/shell.js",
+  "frontend/src/shared/navigation.js",
+  "frontend/src/shared/camera.js",
+  "frontend/src/shared/speak.js",
+  "frontend/src/shared/ai-panels.js",
+  "frontend/src/shared/conversation.js",
+  "frontend/src/shared/data-panel.js",
+  "frontend/src/shared/folds.js",
+  "frontend/src/shared/now-order.js",
+  "frontend/src/shared/deep-links.js",
+  "frontend/src/shared/memory-history.js"
  ],
- "styles.js": [
+ "frontend/src/styles/styles.js": [
+  "frontend/src/shared/styles/base.js",
+  "frontend/src/shared/styles/shell.js",
+  "frontend/src/shared/styles/cards.js",
+  "frontend/src/shared/styles/sheets.js",
+  "frontend/src/shared/styles/camera-voice.js",
+  "frontend/src/shared/styles/tasks-calendar.js",
+  "frontend/src/shared/styles/tasks-notes.js",
   "frontend/src/styles/theme.js",
   "frontend/src/styles/lists.js",
   "frontend/src/styles/list-detail.js",
@@ -29,8 +49,9 @@
   "frontend/src/styles/wide-screens.js",
   "frontend/src/styles/details.js"
  ],
- "server.js": [
+ "rootfs/app/server.js": [
   "rootfs/app/server.js",
+  "rootfs/app/receive.js",
   "rootfs/app/services/lists.js",
   "rootfs/app/services/suggest-run.js",
   "rootfs/app/services/points.js",
@@ -49,10 +70,58 @@
   "rootfs/app/routes/report.js",
   "rootfs/app/routes/tools.js",
   "rootfs/app/routes/http.js",
-  "rootfs/app/services/context.js"
- ],
- "context.js": [
   "rootfs/app/services/context.js",
-  "rootfs/app/services/wiring.js"
+  "rootfs/app/services/wiring.js",
+  "rootfs/app/shared/http.js",
+  "rootfs/app/shared/session.js"
+ ],
+ "frontend/src/screens/chat-panel.js": [
+  "frontend/src/screens/chat-panel.js",
+  "frontend/src/shared/conversation.js"
+ ],
+ "frontend/src/api/app-hass.js": [
+  "frontend/src/api/app-hass.js",
+  "frontend/src/shared/connection.js"
+ ],
+ "frontend/src/helpers/util.js": [
+  "frontend/src/helpers/util.js",
+  "frontend/src/shared/basics.js",
+  "frontend/src/shared/phrases.js"
+ ],
+ "frontend/src/helpers/icons.js": [
+  "frontend/src/helpers/icons.js",
+  "frontend/src/shared/icons.js"
+ ],
+ "frontend/src/core/fonts.js": [
+  "frontend/src/core/fonts.js",
+  "frontend/src/shared/fonts.js"
+ ],
+ "frontend/src/screens/datapanel.js": [
+  "frontend/src/screens/datapanel.js",
+  "frontend/src/shared/data-panel.js"
+ ],
+ "rootfs/app/ai/ai.js": [
+  "rootfs/app/ai/ai.js",
+  "rootfs/app/shared/ai-base.js"
+ ],
+ "rootfs/app/data/data.js": [
+  "rootfs/app/data/data.js",
+  "rootfs/app/shared/backup-files.js"
+ ],
+ "rootfs/app/data/store.js": [
+  "rootfs/app/data/store.js",
+  "rootfs/app/shared/store-base.js"
+ ],
+ "rootfs/app/integrations/inventario.js": [
+  "rootfs/app/integrations/inventario.js",
+  "rootfs/app/shared/inventory-link.js"
+ ],
+ "frontend/src/screens/suggest.js": [
+  "frontend/src/screens/suggest.js",
+  "frontend/src/shared/now-order.js"
+ ],
+ "frontend/src/core/deeplink.js": [
+  "frontend/src/core/deeplink.js",
+  "frontend/src/shared/deep-links.js"
  ]
 }

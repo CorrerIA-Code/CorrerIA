@@ -10,7 +10,7 @@ import subprocess
 import unittest
 import zipfile
 import zlib
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import importar_servidor, pasta_temp, Servidor
 S = importar_servidor()
@@ -411,7 +411,7 @@ class TestSenhasNoServidor(unittest.TestCase):
     def test_so_o_app_le_o_arquivo_das_senhas(self):
         """As senhas (quase sempre pedaços do CPF) ficam num arquivo 0o600, como as chaves; a proteção entra com o arquivo ainda vazio, e não depois
         de escrito."""
-        from unittest import mock
+        import unittest.mock as mock
         vistos = []
         de_verdade = os.chmod
 
@@ -427,7 +427,7 @@ class TestSenhasNoServidor(unittest.TestCase):
             self.assertEqual(os.stat(S.SENHAS_ARQ).st_mode & 0o777, 0o600)
 
     def test_o_arquivo_de_antes_ganha_a_protecao_ao_abrir_o_app(self):
-        from unittest import mock
+        import unittest.mock as mock
         arquivos.gravar(S.SENHAS_ARQ, "{}")  # como a 1.191.0 gravava
         vistos = []
         with mock.patch.object(S.os, "chmod", lambda arq, modo: vistos.append((arq, modo))), \

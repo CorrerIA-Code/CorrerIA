@@ -16,7 +16,7 @@ _CASA = {"t": 0.0, "d": None, "falhou": 0.0}  # a última resposta do InventarIA
 
 
 def _casa_de_la():
-    """GET /api/integracao/itens e /comodos do InventarIA: {"itens": [{nome, onde, q?}], "aviso"}. A quantidade vem desde o 1.231.0."""
+    """GET /api/integracao/itens e /comodos do InventarIA: {"itens": [{nome, onde, q?}], "aviso"}."""
     if _CASA["d"] and time.time() - _CASA["t"] < 300:
         return dict(_CASA["d"], aviso="")
     if time.time() - _CASA["falhou"] < 30:

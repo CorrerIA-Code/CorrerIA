@@ -1,6 +1,7 @@
 # As ideias novas de 26/12/2026 no CronologIA, no celular (390 e 320 px) e no computador: a data escrita no nome, no Evento, na Tarefa e na Conta, e
 # Lembrar alguém, na ficha de uma rotina.
 import json, os, shutil, subprocess, time, urllib.request
+from pathlib import Path
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright
@@ -16,11 +17,13 @@ def check(c, label):
     else: failed.append(label)
 data = f"{SP}/crid33-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share/resolvia"); os.makedirs(f"{SP}/shots", exist_ok=True)
-json.dump({"app": "ResolvIA", "versao": "2.186.0", "gravado_em": datetime.now(ZoneInfo("UTC")).isoformat(), "prazos": True, "sem_prazo": [], "pontos": {}, "repete": {}}, open(f"{data}/share/resolvia/integracao.json", "w"))
-procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ=TZ, FAKE_MEDIA_DIR=f"{data}/media"), stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT)]
+Path(f"{data}/share/resolvia/integracao.json").write_text(json.dumps({"app": "ResolvIA", "versao": "2.186.0", "gravado_em": datetime.now(ZoneInfo("UTC")).isoformat(), "prazos": True, "sem_prazo": [], "pontos": {}, "repete": {}}))
+with open(f"{data}/fake.log", "w") as saida:
+    procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ=TZ, FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 aenv = dict(os.environ, TZ=TZ, CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", CRONOLOGIA_DEV_USER_ID="u-aurora", CRONOLOGIA_DEV_USER_NAME="Aurora", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT))
+with open(f"{data}/app.log", "w") as saida:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT))
 time.sleep(1.2)
 day = lambda n: (datetime.now(ZoneInfo(TZ)) + timedelta(days=n)).strftime("%Y-%m-%d")
 todos = lambda e="todo.casa": json.loads(urllib.request.urlopen(f"http://127.0.0.1:8123/dev/todo?entity_id={e}").read())
@@ -75,7 +78,7 @@ def tela(b, w, h, tema):
     sheet.locator(".sheet-actions .btn.outline.outro").click(); pg.wait_for_timeout(900)
     check(sheet.count() == 1 and campo.input_value() == "" and form("date") == day(0), f"{tag}: Adicionar e abrir outro volta ao dia de antes ({form('date')})")
     fecha()
-    log = open(f"{data}/fake.log").read()
+    log = Path(f"{data}/fake.log").read_text()
     check(f"Dentista {w}" in log and f"Dentista {w} amanhã" not in log, f"{tag}: o evento salvo sem a data no nome")
 
     # ---- Tarefa

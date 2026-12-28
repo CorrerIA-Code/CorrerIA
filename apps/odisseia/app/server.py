@@ -1,9 +1,7 @@
-"""OdisseIA: os filmes, as séries e os jogos da casa, no Home Assistant ou no site próprio. Só biblioteca padrão do Python.
+"""OdisseIA: os filmes, as séries, os livros e os jogos da casa, no Home Assistant ou no site próprio, só com a biblioteca padrão do Python.
 
-Os dados ficam no /data/odisseia.db (banco.py; com rev: cada gravação soma 1 e a tela vê pelo /api/rev), as capas em /data/capas, a chave do TMDB e a
-conta do IGDB em /data/segredos.json (600; nunca voltam para a tela, só o fim) e as versões automáticas em /data/versoes. Os filmes e as séries vêm
-do TMDB (tmdb.py), os jogos do IGDB (igdb.py), as regras dos títulos são as do regras.py e as ferramentas do CorrerIA, as do ferramentas.py. A IA: a
-Conversa (ia.py), o Falar (fala.py), o Uso da IA (uso.py) e a Memória da IA de todos os apps (memoria_ia.py)."""
+Os dados ficam no /data/odisseia.db (banco.py; com rev: cada gravação soma 1, e a tela vê pelo /api/rev), as capas em /data/capas, as
+versões automáticas em /data/versoes, e a chave do TMDB e a conta do IGDB em /data/segredos.json (600; para a tela só volta o fim)."""
 import settings
 from shared import mudanca
 
@@ -51,7 +49,6 @@ from services import streaming
 from services import titles
 from services import together
 from services import watched
-from data import progress  # noqa: F401  (liga na carga)
 
 
 SO_ADMIN = {"/api/dados/importar": "importar", "/api/dados/restaurar": "restaurar", "/api/dados/zerar": "zerar", "/api/dados/banco": "banco",
@@ -66,7 +63,7 @@ def recusa_dados(caminho, user_id):
     return administra.recusa(lambda comando: ws_ha.perguntar(settings.HA_WS, settings.TOKEN, comando), user_id, acao, settings.DEV) if acao else None
 
 
-# Quem abre este app. Nasce para a casa toda, como era
+# Quem abre este app. Nasce para a casa toda
 ACESSO = acesso.Acesso(settings.DATA_DIR, os.path.dirname(settings.SHARE_DIR), os.path.basename(settings.SHARE_DIR), lambda comando: ws_ha.perguntar(settings.HA_WS, settings.TOKEN, comando), dev=settings.DEV)
 
 
@@ -94,7 +91,7 @@ class Handler(Pedido):
 
     def do_GET(self):
         if not self.permitido():
-            return
+            return None
         c = self.caminho()
         q = parse_qs(urlparse(self.path).query)
         try:
@@ -201,8 +198,8 @@ class Handler(Pedido):
             return self.erro_interno(c, e)
 
     def erro_interno(self, c, e):
-        """um erro inesperado (um TypeError, o cartão cheio) responde 500 com o aviso; antes, a conexão caía sem
-         resposta. O detalhe fica no Registro do app. Quem pediu e já fechou a conexão não tem a quem responder."""
+        """Um erro inesperado (um TypeError, o cartão cheio) responde 500 com o aviso, em vez de a conexão cair; o detalhe fica no Registro
+        do app. Quem pediu e já fechou a conexão não tem a quem responder."""
         if isinstance(e, ConnectionError):
             self.close_connection = True
             return None
@@ -211,7 +208,7 @@ class Handler(Pedido):
 
     def do_POST(self):
         if not self.permitido():
-            return
+            return None
         c = self.caminho()
         nao = recusa_dados(c, str(self.headers.get("X-Remote-User-Id") or ""))
         if nao:  # antes de olhar o que veio: o arquivo é lido e jogado fora, para quem ainda manda receber a resposta

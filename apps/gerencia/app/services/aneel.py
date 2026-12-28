@@ -1,14 +1,12 @@
-"""A luz por horário compensa?: os últimos meses do medidor refeitos com os preços oficiais da distribuidora, na tarifa de hoje (um preço só) e na
-branca (três preços, conforme a hora). E a bandeira do mês, sem IA.
+"""A luz por horário compensa? Os últimos meses do medidor refeitos com os preços oficiais da distribuidora, na tarifa convencional (um
+preço só) e na branca (três preços, conforme a hora). E a bandeira do mês, sem IA.
 
-De onde vem: os dados abertos da ANEEL (dadosabertos.aneel.gov.br), sem chave. O pedido leva só o nome da distribuidora, nada da casa. As horas de
-cada uma (HORAS) não estão nos dados abertos: vêm do painel «Postos tarifários das distribuidoras» da ANEEL, e a pessoa pode mudar.
+De onde vem: os dados abertos da ANEEL (dadosabertos.aneel.gov.br), sem chave; o pedido leva só o nome da distribuidora. As horas de cada
+uma (HORAS) não estão lá: vêm do painel «Postos tarifários das distribuidoras» da ANEEL, e a pessoa pode mudar.
 
-A conta: o preço oficial vem sem os impostos. O preço do kWh que a casa paga (com impostos e bandeira) dividido pelo oficial diz quanto somar, e a
-mesma proporção vale para os três da branca. Sábado, domingo e feriado nacional são sempre o mais barato. O A mais (%) da Conta de luz fica fora: a
-iluminação pública não muda com a hora.
-
-Só biblioteca padrão. Quem fala com o Home Assistant e guarda a escolha é o server.py."""
+A conta: o preço oficial vem sem os impostos. O preço do kWh que a casa paga dividido pelo oficial diz quanto somar, e a mesma proporção
+vale para os três da branca. Sábado, domingo e feriado nacional são sempre o mais barato. O A mais (%) da Conta de luz fica fora: a
+iluminação pública não muda com a hora."""
 import http.client
 import json
 import os

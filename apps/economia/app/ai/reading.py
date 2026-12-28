@@ -181,9 +181,9 @@ def comeca_encarte(dado):
     return job
 
 
-# A foto de uma nota ou cupom de compra, lida pela IA daqui: a loja, o dia, o total e o preço de cada item. A foto não fica guardada; o total, a loja
-# e o dia entram no registro de gastos (os Gráficos); a CorrerIA lança o gasto no GerencIA e anota os itens da lista com o comprei (preco_pago e, na
-# 1.153.0, quantidade). Sem CPF, nome ou endereço: o pedido manda deixar de fora e a saída não tem campo.
+# A foto de uma nota ou cupom de compra, lida pela IA daqui: a loja, o dia, o total e o preço de cada item. A foto não fica guardada; o
+# total, a loja e o dia entram no registro de gastos; a CorrerIA lança o gasto no GerencIA e anota os itens da lista com o comprei. Sem CPF,
+# nome ou endereço: o pedido manda deixar de fora, e a saída não tem campo.
 def instrucoes_nota(dica="", n=1):
     return (("A imagem em anexo é uma nota ou cupom de compra (NFC-e, cupom fiscal ou recibo de loja). Leia só o que está escrito nela, "
              if n == 1 else

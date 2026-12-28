@@ -2,7 +2,7 @@
 // da folha que quase somem, o contraste do texto pequeno, a letra e o relógio das caixas de Hora, o papel e a capa.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { emColunas, ESCOLHAS_CSS, PALETTE } from "../frontend/src/helpers/util.js";
 import { codigosDoCursor, markRuns } from "../rootfs/app/helpers/format.js";
 import { anotacoes, tintaDe, reportHtml } from "../rootfs/app/reports/report.js";

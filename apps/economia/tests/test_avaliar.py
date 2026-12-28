@@ -88,7 +88,7 @@ class Avaliar(Cenario):
         self.assertIn("compare com o item de agora da lista, «" + LEITE + "»", ha.chamadas_ia[0]["instructions"])
         self.assertEqual(S.estado_avaliacao(SERRA)["estado"], "novo", "sem o item de agora é outra avaliação")
         # o item igual ao produto: sem comparação
-        st, d = S.pedir_avaliacao(LEITE, " leite vaca  feliz 1 l ")
+        _st, d = S.pedir_avaliacao(LEITE, " leite vaca  feliz 1 l ")
         self.assertNotIn("atual", d)
         self.pronta(LEITE)
         self.assertEqual(S.chave_avaliacao(LEITE, LEITE), S.chave_avaliacao(LEITE))

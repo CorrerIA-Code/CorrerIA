@@ -1,8 +1,8 @@
-"""Preço dos combustíveis pela ANP: o levantamento semanal de preços dos postos, dos dados abertos da ANP (as quatro últimas semanas, um CSV com o
-país todo). Só biblioteca padrão. Daqui só se guarda o que é da cidade da casa.
+"""O preço dos combustíveis pela ANP: o levantamento semanal dos postos, dos dados abertos (as quatro últimas semanas, um CSV com o país
+todo). Daqui só se guarda o que é da cidade da casa. A pesquisa é por amostra: nem todo posto aparece toda semana.
 
-O arquivo: separado por ponto e vírgula, com «Estado - Sigla», «Municipio», «Revenda», «Bairro», «Produto», «Data da Coleta» (DD/MM/AAAA), «Valor de
-Venda» (vírgula decimal) e «Bandeira». A pesquisa é por amostra: nem todo posto aparece toda semana."""
+O arquivo: separado por ponto e vírgula, com «Estado - Sigla», «Municipio», «Revenda», «Bairro», «Produto», «Data da Coleta»
+(DD/MM/AAAA), «Valor de Venda» (vírgula decimal) e «Bandeira»."""
 import re
 import unicodedata
 import urllib.request

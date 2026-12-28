@@ -2,6 +2,7 @@
 # estado.json do CorrerIA conectado (o arquivo na pasta de entrada), Apagar com a confirmação; o comprovante do Paguei; a manutenção no computador.
 # Em 390 e em 1280 px, nada passa da largura. Arquivos inventados, feitos aqui.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 import asyncio, json, os, subprocess, time, shutil
 from playwright.async_api import async_playwright
@@ -16,15 +17,17 @@ def check(c, label):
 data = f"{SP}/cranx-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share"); os.makedirs(f"{SP}/shots", exist_ok=True)
 PDF = f"{data}/boleto teste.pdf"
-open(PDF, "wb").write(b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n")
+Path(PDF).write_bytes(b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n")
 JPG = f"{data}/comprovante.jpg"
-open(JPG, "wb").write(bytes([0xFF, 0xD8, 0xFF, 0xE0]) + bytes(64))
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT)
+Path(JPG).write_bytes(bytes([0xFF, 0xD8, 0xFF, 0xE0]) + bytes(64))
+with open(f"{data}/fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 def indice():
-    try: return json.load(open(f"{data}/anexos/indice.json"))["itens"]
+    try: return json.loads(Path(f"{data}/anexos/indice.json").read_text())["itens"]
     except Exception: return {}
 async def wait_for(fn, label, tries=40):
     # fn pode devolver o valor ou a corrotina (o count do Playwright): espera a corrotina antes de olhar
@@ -36,6 +39,7 @@ async def wait_for(fn, label, tries=40):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 async def sem_sobra(A, label):
     w = await A.evaluate("""() => { const app = document.querySelector('cronologia-app'); const s = app.shadowRoot.querySelector('.sheet');
       return s ? [s.scrollWidth, s.clientWidth] : [0, 0]; }""")
@@ -88,6 +92,7 @@ async def linha_anexo(A, a, larg, faixa, nome_print, confirma=False):
         check(g["txt"]["h"] <= (28 if L >= 480 else 50), f"{tag}: «Apagar …? Não volta.» numa linha de texto, não uma palavra embaixo da outra ({g['txt']['h']:.0f})")
     await a.locator(".sheet .anexos").screenshot(path=f"{SP}/shots/{nome_print}")
     if PRINTS: await a.locator(".sheet .anexos").screenshot(path=f"{PRINTS}/{nome_print}")
+    return None
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
@@ -116,7 +121,7 @@ async def main():
             await a.locator(".sheet .anx a", has_text="Baixar").first.click()
         d = await dl.value
         caminho = f"{data}/baixado.pdf"; await d.save_as(caminho)
-        check(open(caminho, "rb").read() == open(PDF, "rb").read() and d.suggested_filename == "boleto teste.pdf", f"Baixar: o mesmo arquivo ({d.suggested_filename})")
+        check(Path(caminho).read_bytes() == Path(PDF).read_bytes() and d.suggested_filename == "boleto teste.pdf", f"Baixar: o mesmo arquivo ({d.suggested_filename})")
         # Ler com a IA: só sugestões, nada marcado
         await a.locator(".sheet .anx button", has_text="Ler com a IA").first.click()
         await a.locator(".sheet .anx-sug").wait_for(timeout=8000)
@@ -135,14 +140,14 @@ async def main():
         check(await a.locator(".sheet .anx button", has_text="Mandar ao Gemini Notebook").count() == 0, "sem o estado.json do CorrerIA: sem o Mandar")
         await fechar(A, a)
         os.makedirs(f"{data}/share/correria/notebook", exist_ok=True)
-        json.dump({"conectado": True, "ultimo": {}}, open(f"{data}/share/correria/notebook/estado.json", "w"))
+        Path(f"{data}/share/correria/notebook/estado.json").write_text(json.dumps({"conectado": True, "ultimo": {}}))
         await a.locator(".bill", has_text="Conta de luz").locator(".bill-main").click(); await A.wait_for_timeout(600)
         await editar(A, a)
         await a.locator(".sheet .anx button", has_text="Mandar ao Gemini Notebook").click()
         await wait_for(lambda: a.locator(".sheet .anx-nb", has_text="Na fila do Gemini Notebook").count(), "Mandar: na fila")
         entrada = f"{data}/share/cronologia/notebook/entrada"
         fs = sorted(os.listdir(entrada)) if os.path.isdir(entrada) else []
-        meta = json.load(open(f"{entrada}/{[f for f in fs if f.endswith('.json')][0]}")) if fs else {}
+        meta = json.loads(Path(f"{entrada}/{[f for f in fs if f.endswith('.json')][0]}").read_text()) if fs else {}
         check(len(fs) == 2 and meta.get("app") == "cronologia" and meta.get("titulo") == "Conta de luz · boleto teste.pdf", f"a pasta de entrada: o PDF e o .json ({fs}, {meta})")
         await linha_anexo(A, a, "390 px", "estreita", "cronologia-anexos-390.png")
         # Apagar: pergunta antes

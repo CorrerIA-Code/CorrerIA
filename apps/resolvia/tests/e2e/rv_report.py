@@ -8,6 +8,7 @@
 # ones, created × done per week, the age, who did them and the repeated ones; in the PDF too. Ordem dos cartões at the end of the report, the sheet
 # of Agora and of the Gráficos: dragging and Mostrar change the screen and the PDF, for everyone at home.
 import os as _os
+from pathlib import Path
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 import asyncio, os, subprocess, time, shutil, re
 from playwright.async_api import async_playwright
@@ -29,7 +30,8 @@ def check(c, label):
     else: failed.append(label)
 fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ="America/Sao_Paulo"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=open(f"{SP}/rvrp_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvrp_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 
 
@@ -233,7 +235,7 @@ async def main():
         await pg.screenshot(path=f"{SP}/shots/rvrp-ordem-tela-390.png", full_page=True)
         async with pg.expect_download(timeout=30000) as dl:
             await a.locator(".rep-tools a.btn").click()
-        pdf = open(await (await dl.value).path(), "rb").read()
+        pdf = Path(await (await dl.value).path()).read_bytes()
         onde = [pdf.find(b"(%s) Tj" % x) for x in (b"Shopping list", b"Por lista", b"Pendentes", b"Por prazo")]
         check(all(i > 0 for i in onde) and onde == sorted(onde) and b"(Idade dos itens pendentes) Tj" not in pdf, f"the PDF in the same order, without the hidden one ({onde})")
         # another device, opened before: the change of this one gets there by itself

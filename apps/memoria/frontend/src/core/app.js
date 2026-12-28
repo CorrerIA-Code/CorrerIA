@@ -3,6 +3,8 @@ export const APP = {
   nome: "MemorIA",
   chave: "memoria",
   letra: "MM",
+  prefixo: "mm", // o começo do id de cada campo escondido
+  janelaIa: "new", // a janela em que a IA lê uma mensagem ou uma foto
   lema: "Cadernos de anotação que abrem na hora certa.",
   icAviso: ["rotate-ccw", "chevron-right"],
 };

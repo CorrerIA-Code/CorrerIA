@@ -1,8 +1,7 @@
-"""Um pedido que demora acontece uma vez só. Igual no GerencIA, no OdisseIA e no CorrerIA.
-
-A IA leva segundos ou minutos. Nesse meio tempo o celular bloqueia, a rede troca ou o endereço de fora da casa corta a espera: a
-resposta se perde no caminho, mas o servidor fez o que foi pedido e guardou. A tela manda de novo, com o mesmo número (`pedido`), e
-aqui o que está em andamento responde aos dois, o que já acabou não se refaz, e o que deu erro pode ser tentado outra vez."""
+"""Um pedido que demora acontece uma vez só. A IA leva segundos ou minutos; nesse meio tempo o celular bloqueia, a rede troca ou o endereço
+de fora da casa corta a espera: a resposta se perde no caminho, mas o servidor fez o que foi pedido e guardou. A tela manda de novo, com
+o mesmo número (`pedido`), e aqui o que está em andamento responde aos dois, o que já acabou não se refaz, e o que deu erro pode ser
+tentado outra vez."""
 import threading
 import time
 

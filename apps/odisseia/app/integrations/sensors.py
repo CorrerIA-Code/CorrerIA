@@ -98,8 +98,7 @@ def promocoes(d):
 
 
 def sensores_fora(d):
-    """Os sensores do que está desligado, que saem do Home
-    Assistant (antes ficavam «unknown»): os das séries, o dos jogos e, sem guardar o que foi concluído, o dos
+    """Os sensores do que está desligado, que saem do Home Assistant: os das séries, o dos jogos e, sem guardar o que foi concluído, o dos
     concluídos. O Quero ver fica: sempre há um tipo ligado."""
     lig = R.tipos_ligados(d)
     return ([] if "serie" in lig else ["sensor.odisseia_em_andamento", "sensor.odisseia_proximo_episodio"]) + \

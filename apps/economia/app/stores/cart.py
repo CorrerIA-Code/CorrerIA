@@ -8,9 +8,9 @@ from integrations import web
 import settings
 from stores import direct as stores_direct
 
-# ---------- O carrinho de verdade no site da loja (VTEX) ----------: os itens de uma parada do roteiro no carrinho do site, pelo CEP: o preço de
-# agora, o que tem no estoque, o frete (entregar ou retirar), o frete grátis e as promoções do carrinho. O produto de cada item é o que a busca achou
-# (o link guardado na última busca); pelo link, a VTEX diz o SKU. Nada fica guardado.
+# O carrinho de verdade no site da loja (VTEX): os itens de uma parada do roteiro, pelo CEP, com o preço de agora, o que tem no estoque, o
+# frete (entregar ou retirar) e as promoções. O produto de cada item é o que a busca achou; pelo link dele, a VTEX diz o SKU. Nada fica
+# guardado.
 CARRINHO_MAX = 40
 
 

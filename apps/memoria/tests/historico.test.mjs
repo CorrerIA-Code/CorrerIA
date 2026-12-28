@@ -3,7 +3,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { Historico, EDICOES, CHECKS, GUARDA_DIAS } from "../rootfs/app/data/historico.js";
 import { chaveItem } from "../rootfs/app/services/graficos.js";

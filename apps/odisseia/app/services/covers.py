@@ -10,6 +10,7 @@ from integrations import tmdb as T
 from integrations import catalogs
 import settings
 from shared import arquivos
+import contextlib
 
 ERROS = (T.ErroTMDB, G.ErroIGDB, L.ErroLivros, SD.ErroSaidas)
 CAPA_DE = {"jogo": "capa_igdb", "livro": "capa_ol"}  # onde cada tipo guarda a capa da fonte (os outros, capa_tmdb)
@@ -34,14 +35,12 @@ def gravar_capa(t, dado):
 
 def apagar_capa(nome):
     if nome and re.match(r"^t[0-9a-f]{8}\.(jpg|png)$", nome):
-        try:
+        with contextlib.suppress(OSError):
             os.remove(caminho_capa(nome))
-        except OSError:
-            pass
 
 
 IMGS = {}  # as capas da busca (o Adicionar), na memória: {tamanho+caminho: bytes}, até 300
-IMGS_TRAVA = threading.Lock()  # a tela pede as capas ao mesmo tempo; sem ela, tirar a mais velha dava KeyError
+IMGS_TRAVA = threading.Lock()  # a tela pede as capas ao mesmo tempo, e duas podem tirar a mais velha
 
 
 def baixar_capa(tipo, capa):

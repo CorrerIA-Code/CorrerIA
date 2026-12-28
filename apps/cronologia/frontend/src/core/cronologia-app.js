@@ -53,7 +53,7 @@ import { canonPath, openTab, openRoom, watchHaPath, haLink, janelaDe, novoDoCami
 import { renderCronologiaGraficos } from "../screens/reports/charts.js";
 import { renderCronologiaRelatorio, relFiltroInicial } from "../screens/reports/graficos-relatorio.js";
 import { hexToRgba, plural, startOfDay, sameDay } from "../helpers/util.js";
-import { ligarFeriados, THEME_KEY, MODE_KEY, HOUR_H, EMBED, EMBED_CHAT, icon, LADO_CURTO, HEAD, local } from "./keys.js";
+import { ligarFeriados, THEME_KEY, MODE_KEY, HOUR_H, EMBED, EMBED_CHAT, icon, LADO_CURTO, local } from "./keys.js";
 import { FoldsMixin } from "../components/folds.js";
 import { MosaicMixin } from "../components/mosaic.js";
 import { BarcodeMixin } from "./barcode.js";
@@ -77,7 +77,6 @@ import { SettingsScreen } from "../screens/settings/settings.js";
 import { SettingsAi } from "../screens/settings/settings-ai.js";
 import { appStyles } from "../styles/index.js";
 import { temHA } from "../shared/basics.js";
-export { temHA } from "../shared/basics.js";
 // The Tela cheia only from this width on (the same as the MemorIA, and where the sheet goes beside the cards)
 const FULL_MIN = 1100;
 // ?novo=<tipo>&janela=1 ({tipo}), a página só com a janela de cadastro do tipo, dentro de um quadro do CorrerIA: sem a barra de baixo, a lateral e o
@@ -85,25 +84,6 @@ const FULL_MIN = 1100;
 const JANELA = typeof location !== "undefined" ? janelaDe(location.search) : null;
 // O histórico da janela na memória (a caixa de seleção e a de horário também não tocam no do navegador)
 if (JANELA && typeof window !== "undefined") historicoNaMemoria(window);
-/* As janelas de adicionar e de editar (.sheet.larga, até 1280 px a partir de 1000 px); a ficha, as confirmações, as listas curtas e a Conversa ficam
-   como estão */
-export const JANELAS_LARGAS = new Set(["form", "todo", "pessoa", "demerit", "calendar", "catbulk", "extra", "prize", "import", "rvtodo"]);
-/** The icon of a window, by its title. */
-export const sheetIc = (t = "") =>
-  /^Apagar/.test(t) ? "trash" : /^Comprei/.test(t) ? "package" : /^Mudar|^Editar/.test(t) ? "pencil" : /^Adicionar|^Novo|^Nova/.test(t) ? "plus" : /^Prêmio/.test(t) ? "gift" : /^Extrato|^Pontos/.test(t) ? "trophy" :
-  /^Versões/.test(t) ? "archive-restore" : /^Backups/.test(t) ? "archive" : /^Trazer|^Revisar/.test(t) ? "list-checks" : /^Quem fez/.test(t) ? "users" : /^Feito em parte/.test(t) ? "circle-pause" : /^Qualquer hora/.test(t) ? "clock" : /^Personalizar/.test(t) ? "sliders-horizontal" :
-  /Outlook|^Exportar/.test(t) ? "external-link" : /^Ordem/.test(t) ? "grip-vertical" : /calendário/i.test(t) ? "calendar-days" : /^Manutenção/.test(t) ? "wrench" : /^Lendo/.test(t) ? "scan-text" :
-  /^Levar para o médico/.test(t) ? "stethoscope" : /^Falar|disse/.test(t) ? "mic" : /^Colar/.test(t) ? "clipboard-paste" : /^Tarefa/.test(t) ? "list-checks" : /^Conversa/.test(t) ? "message-circle" : "calendar";
-export const foldKeyOf = (card) => {
-  if (!card) return "";
-  const head = card.firstElementChild && card.firstElementChild.matches(HEAD) ? card.firstElementChild : null;
-  const t = head && (head.querySelector("h2, .overline") || head);
-  return card.id || (card.dataset && card.dataset.card) || (t ? t.textContent.trim() : "");
-};
-export const fieldKeyOf = (field) => {
-  const l = field && field.querySelector(":scope > .flabel, :scope > .flabel-row > .flabel");
-  return l ? l.textContent.trim().replace(/\s*[(·].*$/, "").replace(/s$/, "") : "";
-};
 
 class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(NavigationMixin(EmbeddedMixin(AwayMixin(EditEvent(EventSheet(ImportScreen(CameraMixin(ShellMixin(SheetsMixin(ExportScreen(FullScreen(DayRows(NowScreen(CalendarScreen(CalendarsScreen(SettingsScreen(SettingsAi(MalaMixin(ComoMixin(CarroMixin(ContagemMixin(CombinarMixin(PreparosMixin(AparelhoMixin(DocumentosMixin(MedidasMixin(VacinasMixin(DiaristaMixin(SairMixin(TempoMixin(FolhaMixin(EtiquetaMixin(AvisarMixin(LembrarMixin(TituloDataMixin(EstoqueMixin(SonoMixin(MudouMixin(MedInfoMixin(AnexosMixin(AgoraResumoMixin(AcessoMixin(DadosAvisoMixin(GuardaMixin(BuscaMixin(MemoriaIaMixin(PainelMixin(ChatMixin(CopiasMixin(ApagadosMixin(DataMixin(MemoriaMixin(TasksMixin(RewardsMixin(ModelsMixin(LitElement))))))))))))), "CronologIA")))))))))))))))))))))))))))))))))))))))))))))) {
   static properties = {

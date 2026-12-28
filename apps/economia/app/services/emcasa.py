@@ -1,7 +1,5 @@
-"""O que a lista pede e a casa já tem, pelos itens do InventarIA; e o que a escola não pode pedir.
-
-bate(pedido, nome): o item da casa é o que a lista pede; acha(pedido, itens, consumiveis, hoje): {"txt", "quais"} ou None; escola(produto): material
-de uso coletivo, que a Lei 12.886/2013 deixa por conta da escola."""
+"""O que a lista pede e a casa já tem, pelos itens do InventarIA; e o que a escola não pode pedir. acha(pedido, itens, consumiveis, hoje):
+{"txt", "quais"} ou None; escola(produto): material de uso coletivo, que a Lei 12.886/2013 deixa por conta da escola."""
 import re
 import unicodedata
 

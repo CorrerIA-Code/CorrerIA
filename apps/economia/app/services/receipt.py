@@ -11,9 +11,9 @@ import settings
 import state
 from assistant import schema
 
-# ---------- O InventarIA manda as linhas da Nota fiscal que ele leu. nota_ver só lê: diz o que da lista está na nota com certeza e o que a pessoa
-# precisa escolher. nota_comprei anota a compra, o preço de cada um e o total da nota, e recomeça a Reposição. nota_desfazer volta tudo. Nada volta
-# para o InventarIA: a nota já cuidou dos consumíveis de lá ----------
+# O InventarIA manda as linhas da Nota fiscal que ele leu. nota_ver só lê: diz o que da lista está na nota com certeza e o que a pessoa
+# precisa escolher. nota_comprei anota a compra, o preço de cada um e o total da nota, e recomeça a Reposição. nota_desfazer volta tudo.
+# Nada volta para o InventarIA: a nota já cuidou dos consumíveis de lá
 NOTA_ITENS = 200
 NOTA_OPCOES = 4  # os itens da lista oferecidos em cada linha em dúvida
 NOTA_FEITAS = {}  # {id: o que cada nota mudou}, as 30 últimas, até o app reiniciar
@@ -161,7 +161,7 @@ def nota_comprei(dado, app="InventarIA"):
             j[0] += spending._valor_pago(x.get("valor")) or 0
             j[1] += spending._quantidade_paga(x.get("qtd")) or 1
     feitos, mudancas, pagos = [], [], []
-    with state._cfg_trava:
+    with state.cfg_trava:
         cfg = config.ler_config()
         for i, it in enumerate(cfg.get("lista") or []):
             j = juntos.pop(text.norm(config.nome_item(it)), None)
@@ -197,7 +197,7 @@ def nota_desfazer(dado, app="InventarIA"):
         f = NOTA_FEITAS.pop(str(dado.get("id") or ""), None)
     if not f:
         raise schema.ErroFerramenta("Esta compra não dá mais para desfazer aqui. Desfaça na lista do EconomIA.")
-    with state._cfg_trava:
+    with state.cfg_trava:
         cfg, mudancas = config.ler_config(), []
         for x in f["itens"]:
             dia = f["data"] if x["nova"] else None

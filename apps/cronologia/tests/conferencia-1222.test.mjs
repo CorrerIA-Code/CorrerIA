@@ -1,7 +1,7 @@
 // A semana que passou fecha sem aviso ao restaurar, o código que a IA manda não aparece e o PDF tem o nome do app nas outras páginas.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import { Home } from "../rootfs/app/services/home.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { tmpDir, makeLog } from "./helpers.mjs";

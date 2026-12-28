@@ -2,7 +2,7 @@
 // na mesma lista, no mesmo cômodo e com os mesmos equipamentos; sem fechar, o Voltar continua certo. Na janela aberta por outro app (o Adicionar do
 // CorrerIA), não aparece: ela fecha ao salvar. Tarefas inventadas.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { describe, it } from "node:test";
 import { painel, doPainel } from "./_painel.mjs"; // As funções de verdade (salvar.js), e não o código tirado do painel
 

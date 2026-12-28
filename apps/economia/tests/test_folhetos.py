@@ -200,7 +200,7 @@ class RobotsERobos(Base):
         S, b, lj = self.S, self.lojas.base, self.lojas
         self.kimbino("solaris-sc", [(1111111, 0, 3)])
         lj.paginas["/kimbino/solaris/"] = (200, '<meta http-equiv="refresh" content="0;url=/kimbino/solaris-sc/">', "text/html")
-        a, url, fs = S.achar_folhetos({"nome": "Solaris"}, {})
+        _a, url, fs = S.achar_folhetos({"nome": "Solaris"}, {})
         self.assertEqual((url, [f["id"] for f in fs]), (b + "/kimbino/solaris-sc/", ["kimbino:1111111"]))
 
 
@@ -267,7 +267,7 @@ class LerFolhetos(Base):
         cfg = self.config(lista=[{"produto": "Café"}])
         ha.responde_ia(("Ler os encartes", "primeira página de", "Rede Grande"), {"encartes": [{"n": 1, "vale": "nao", "onde": "Curitiba"}, {"n": 2, "vale": "sim"}, {"n": 3, "vale": "talvez"}]})
         ha.responde_ia(("Ler os encartes", "Rede Grande", "Extraia as ofertas"), {"ofertas": [{"produto": "Café Pilão 500 g", "preco": 15.98}]})
-        res, st = S.busca_folhetos(cfg, [{"nome": "Rede Grande", "categoria": "mercados"}])
+        _res, st = S.busca_folhetos(cfg, [{"nome": "Rede Grande", "categoria": "mercados"}])
         capas = ha.chamadas_ia[0]
         self.assertEqual(capas["task_name"], "EconomIA: Ler os encartes das lojas")
         self.assertEqual(len(capas["attachments"]), 3)
@@ -413,13 +413,13 @@ class Bordas(Base):
         S, ha = self.S, self.ha
         self.kimbino("rede", [(3000001, -1, 5), (3000002, -2, 5), (3000003, -3, 5)])
         ha.responde_ia(("Ler os encartes", "primeira página de", "Rede"), {"encartes": [{"n": 1, "vale": "nao"}, {"n": 2, "vale": "nao"}, {"n": 3, "vale": "nao"}]})
-        res, st = S.busca_folhetos(self.config(lista=[{"produto": "Café"}]), [{"nome": "Rede", "categoria": "mercados"}])
+        _res, st = S.busca_folhetos(self.config(lista=[{"produto": "Café"}]), [{"nome": "Rede", "categoria": "mercados"}])
         self.assertEqual(st["rede"]["erro"], "Os folhetos desta semana não valem para a sua cidade.")
 
     def test_lojas_novas_demais_numa_busca(self):
         S = self.S
         lojas = [{"nome": f"Loja Nova {i}", "categoria": "mercados"} for i in range(10)]
-        res, st = S.busca_folhetos(self.config(), lojas)
+        _res, st = S.busca_folhetos(self.config(), lojas)
         self.assertEqual(len(st), 8, "até 8 lojas novas nos sites de encartes por busca")
         self.assertNotIn("loja nova 9", st)
 
@@ -447,7 +447,7 @@ class Bordas(Base):
     def test_capa_vencida_sai_e_limite_de_folhetos_novos(self):
         S, lj = self.S, self.lojas
         S.gravar_json(S.FOLHETOS, dict(S.ler_json(S.FOLHETOS), _vale={"kimbino:1": {"v": "sim", "ate": "2020-01-01"}, "kimbino:2": {"v": "sim", "ate": "2099-01-01"}}))
-        res, st = S.busca_folhetos(self.config(), [{"nome": "Zeta", "categoria": "mercados"}], max_novas=0)
+        _res, st = S.busca_folhetos(self.config(), [{"nome": "Zeta", "categoria": "mercados"}], max_novas=0)
         self.assertEqual(st, {}, "sem folheto guardado e no limite de folhetos novos: fica para a próxima busca")
         self.assertFalse(lj.pedidos_de("/kimbino/zeta"))
         self.assertEqual(list(S.ler_json(S.FOLHETOS)["_vale"]), ["kimbino:2"], "a escolha da capa vencida sai")

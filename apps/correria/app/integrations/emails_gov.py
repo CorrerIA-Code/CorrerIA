@@ -25,6 +25,7 @@ from services import gov
 from services import nota
 from integrations import notebook
 from integrations.google_conta import ErroGoogle
+import contextlib
 
 GMAIL = "https://gmail.googleapis.com/gmail/v1/users/me/messages"
 LER = "https://www.googleapis.com/auth/gmail.readonly"
@@ -236,10 +237,8 @@ class Emails:
     def esquecer(self):
         """O Começar do zero: o que chegou e desde quando."""
         with self.trava:
-            try:
+            with contextlib.suppress(OSError):
                 os.remove(self.estado_arq)
-            except OSError:
-                pass
 
     def itens(self, falsos=False):
         """Os dos últimos 30 dias, do mais novo para o mais velho; sem os dispensados e, sem o falsos, sem o que não passou."""

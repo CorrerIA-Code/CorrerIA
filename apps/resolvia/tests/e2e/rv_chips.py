@@ -14,9 +14,11 @@ REPO = RESOLVIA
 DATA, SHARE = f"{SP}/rvc-data", f"{SP}/rvc-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
 os.makedirs(SHARE)
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123"), stdout=open(f"{SP}/rvc_fake.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvc_fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=open(f"{SP}/rvc_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvc_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 passed, failed = 0, []
 def check(c, label):
@@ -38,6 +40,7 @@ async def wait_for(fn, label, tries=40):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 async def lines(row, sel):
     """The widths of the buttons of each line, and the ones that end far from the edge of the row."""
     return await row.evaluate("""(g, sel) => { const dir = g.getBoundingClientRect().right, ls = new Map(); for (const e of g.querySelectorAll(sel)) { const r = e.getBoundingClientRect(), k = Math.round(r.top); ls.set(k, [...(ls.get(k) || []), r]); }

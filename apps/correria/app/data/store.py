@@ -319,7 +319,8 @@ def abrir_dados():
     try:
         ruim = BANCO.conferir()
     except OSError as e:  # não deu para olhar agora
-        return settings.log(f"Banco: sem a conferência ({e}).")
+        settings.log(f"Banco: sem a conferência ({e}).")
+        return
     if ruim and not NAO_ABRIU:
         _refazer_banco(ruim)
     return None

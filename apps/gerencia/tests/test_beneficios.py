@@ -8,7 +8,7 @@ import json
 import unittest
 from pathlib import Path
 from datetime import date
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import ServidorFalso, Servidor, casa_que_ja_usava, importar_servidor, pasta_temp
 from tests.test_avisos import Trocar
@@ -510,7 +510,7 @@ class TestIaDeVerdade(unittest.TestCase):
         self.ia({"beneficios": [{"nome": "Sala VIP", "tipo": "contagem", "total": 4, "renova": "ano", "trecho": ""}]})
         r = S.beneficios_ler({"origem": "conta:k1"})
         self.assertEqual([(b["nome"], b["total"]) for b in r["beneficios"]], [("Sala VIP", 4)], "sem trecho para conferir, o número fica")
-        tipo, payload, n, _ = self.pedidos[0]
+        _tipo, payload, n, _ = self.pedidos[0]
         self.assertIn("Use o que o site oficial de Banco Azul, nível Prime, cartão Black diz hoje", payload["instructions"])
         self.assertEqual(n, 0)
         self.assertNotIn("attachments", payload)

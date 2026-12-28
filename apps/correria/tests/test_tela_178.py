@@ -2,7 +2,7 @@
 dos sites são falsos. Marcas, sites e pessoas inventados; CORRERIA_PRINTS=<pasta> guarda as fotos."""
 import unittest
 from datetime import date
-from unittest import mock
+import unittest.mock as mock
 
 from tests.test_golpe import CPF, G, HOJE, MARCAS, TAXADA, criado, pix
 from tests.test_tela_166 import Tela166

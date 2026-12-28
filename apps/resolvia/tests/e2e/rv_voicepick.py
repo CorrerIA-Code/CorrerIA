@@ -1,11 +1,12 @@
 # ResolvIA 2.24.0: Falar › choose the speech-to-text in Mais › Integrações, without touching the voice assistant of Home Assistant.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
 INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
-import asyncio, subprocess, os, json, time, shutil, re
+import asyncio, subprocess, os, time, shutil, re
 from playwright.async_api import async_playwright
 from banco_lib import guardado
 SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA
@@ -13,13 +14,15 @@ DATA, SHARE = f"{SP}/rvf-data", f"{SP}/rvf-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
 os.makedirs(SHARE); os.makedirs(DATA)
 def start(extra=None):
-    f = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo", **(extra or {})), stdout=open(f"{SP}/rvf_fake.log", "w"), stderr=subprocess.STDOUT)
+    with open(f"{SP}/rvf_fake.log", "w") as saida:
+        f = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo", **(extra or {})), stdout=saida, stderr=subprocess.STDOUT)
     time.sleep(0.6)
-    a = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=open(f"{SP}/rvf_app.log", "w"), stderr=subprocess.STDOUT)
+    with open(f"{SP}/rvf_app.log", "w") as saida:
+        a = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
     time.sleep(1.2)
     return [f, a]
 procs = start()
-def fake_log(): return open(f"{SP}/rvf_fake.log").read()
+def fake_log(): return Path(f"{SP}/rvf_fake.log").read_text()
 n_ok, failed = 0, []
 def check(c, label):
     global n_ok
@@ -33,6 +36,7 @@ async def wait_for(fn, label, tries=40):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 def prefs(): return guardado(DATA)["prefs"]["app"]
 async def speak(pg, a, sheet):
     await a.locator(".mic-top:not(.chat-top):visible").click(); await pg.wait_for_timeout(2200)

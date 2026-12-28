@@ -3,7 +3,7 @@
 import { makeLog, tmpDir } from "./helpers.mjs";
 import { describe, it, beforeEach, afterEach, mock } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { Recados, VALE_MS, MAX_RECADOS } from "../rootfs/app/shared/recados.js";
 

@@ -1,7 +1,7 @@
 """Itens e cômodos: criar, editar, mover, conflitos entre aparelhos, códigos e ordem."""
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 

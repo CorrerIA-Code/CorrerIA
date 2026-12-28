@@ -2,7 +2,7 @@
 // salvar.js). Concluir usa os pontos de agora; apagar uma tarefa tira a repetição dela.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import "./_lit.mjs";
 import { F, has, clip, parseDue } from "../frontend/src/helpers/util.js";
 import { SalvarMixin } from "../frontend/src/core/salvar.js";

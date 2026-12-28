@@ -11,7 +11,7 @@ import time
 import unittest
 import zipfile
 
-from _boot import ServerCase, b64, helpers
+from _boot import ServerCase, helpers
 
 
 def send_in_parts(app, data: bytes, name="backup.zip", chunk=None):
@@ -76,7 +76,7 @@ class Backups(ServerCase):
 class Importar(ServerCase):
     def test_json_direto(self):
         data = {"rooms": [{"id": "r", "name": "Só um"}], "items": [{"id": "i", "room": "r", "name": "Item"}]}
-        out = self.app.ok("POST", "api/import", {"data": data})
+        self.app.ok("POST", "api/import", {"data": data})
         self.assertEqual([r["name"] for r in self.app.data()["rooms"]], ["Só um"])
         self.assertEqual(self.app.ok("GET", "api/history")["history"][0]["reason"], "import")
         self.assertEqual(self.app.post("api/import", {"data": {"rooms": "x"}})[0], 400)
@@ -138,7 +138,7 @@ class Versoes(ServerCase):
         hist = self.app.ok("GET", "api/history")["history"]
         self.assertGreaterEqual(len(hist), 1)
         v = hist[0]
-        self.assertTrue({"name", "date", "items", "rooms", "reason"} <= set(v))
+        self.assertLessEqual({"name", "date", "items", "rooms", "reason"}, set(v))
         self.app.ok("POST", "api/history/restore", {"name": v["name"]})
         self.assertFalse(any(i["name"] == "Marca" for i in self.app.data()["items"]))
         self.assertLessEqual(len(self.app.ok("GET", "api/history")["history"]), 3)

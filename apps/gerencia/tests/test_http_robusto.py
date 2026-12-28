@@ -11,9 +11,9 @@ import time
 import unittest
 import zipfile
 from http.server import ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
-from tests.base import importar_servidor, pasta_temp
+from tests.base import importar_servidor
 
 S = importar_servidor()
 

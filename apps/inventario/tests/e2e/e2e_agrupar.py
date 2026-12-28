@@ -15,7 +15,7 @@ GRUPOS = "() => [...document.querySelectorAll('#results .zone .zone-h')].map(h =
 
 async def body(r, p):
     r.start(search=False)
-    st, _, area = r.app.request("POST", "api/rooms", {"kind": "bens"})
+    _st, _, area = r.app.request("POST", "api/rooms", {"kind": "bens"})
     rid = area["room"]["id"]
     r.app.request("POST", "api/items", {"room": rid, "name": "Apartamento Exemplo", "cat": "imoveis", "value": 300000})
     r.app.request("POST", "api/items", {"room": rid, "name": "Carro Exemplo", "cat": "veiculos", "value": 50000})

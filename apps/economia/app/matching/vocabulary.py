@@ -23,13 +23,11 @@ def alternativas(item):
     return partes if len(partes) > 1 else [str(item or "")]
 
 
-# ---------- casamento do item com o produto, pelo padrão de nome do varejo ----------
-# Nome de produto no varejo: tipo + marca + variante + tamanho ("Álcool Araras Bactericida Eucalipto 1L"). O item da lista
-# segue o mesmo padrão ("álcool perfumado"): o tipo (a primeira palavra) e a marca precisam estar no nome; cada outra
-# palavra vale se estiver no nome ou nas categorias, ou se o nome tiver uma palavra que, nos produtos que as lojas já
-# mostraram (catálogos, buscas), anda junto com ela ("perfumado" anda com "lavanda", "eucalipto"…). O vocabulário é
-# aprendido sozinho e fica em vocabulario.json; o produto achado com certeza guarda o EAN (código de barras), que acha o
-# mesmo produto em outra loja mesmo com outro nome.
+# O casamento do item com o produto, pelo padrão de nome do varejo: tipo + marca + variante + tamanho ("Álcool Araras Bactericida Eucalipto
+# 1L"). O tipo (a primeira palavra) e a marca do item precisam estar no nome; cada outra palavra vale se estiver no nome ou nas categorias,
+# ou se o nome tiver uma palavra que, nos produtos que as lojas já mostraram, anda junto com ela ("perfumado" anda com "lavanda",
+# "eucalipto"…). O vocabulário é aprendido sozinho; o produto achado com certeza guarda o EAN, que acha o mesmo produto em outra loja mesmo
+# com outro nome.
 VOCAB = os.path.join(settings.DATA, "vocabulario.json")
 CASADOS = os.path.join(settings.DATA, "casados.json")
 MAX_NOMES_VOCAB = 80000
@@ -62,7 +60,7 @@ def aprende_nomes(nomes, marcas=()):
                 v["set"].add(t)
                 v["nomes"].append(t)
                 v["mudou"] = novos = True
-        for m in marcas:  # "omo" e, desde a 1.12.0, as de mais palavras ("tio joao"), que as sugestões ao digitar deixam de fora
+        for m in marcas:  # "omo" e também as de mais palavras ("tio joao"), que as sugestões ao digitar deixam de fora
             m = " ".join(text.norm(m).split())
             if len(m) >= 2 and len(m.split()) <= 3 and m not in v["marcas"]:
                 v["marcas"].add(m)

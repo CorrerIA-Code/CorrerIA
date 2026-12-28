@@ -15,6 +15,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import contextlib
 
 VERSAO = "2"
 ENDERECO = ""  # o CorrerIA escreve estes dois ao baixar; o código vale uma vez, por 15 minutos
@@ -525,10 +526,8 @@ class Corrida(threading.Thread):
             elif t == "result":
                 texto = str(m.get("result") or "")
                 erro = self._erro(texto) if m.get("is_error") or m.get("subtype") != "success" else ""
-                try:
+                with contextlib.suppress(OSError):
                     self.proc.stdin.close()
-                except OSError:
-                    pass
         return (texto if not erro else ""), (erro if erro is not None else "" if self.parou else self._erro(""))
 
     def pode(self, r):

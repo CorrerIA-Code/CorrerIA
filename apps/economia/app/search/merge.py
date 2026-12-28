@@ -73,9 +73,9 @@ def mesclar_resultado(resultado, cfg, extra=None, mapa=None, completa=False, nov
         anterior = data_files.ler_json(settings.OFERTAS, {}) or {}
         novas = [c for c in (anterior.get("categorias") or []) if isinstance(c, dict)]
         base = _precos_de(anterior)
-        # a loja que acabou de ser consultada pelo site manda: o preço antigo dela para o item sai (mesmo se agora não achou nada). Assim um produto
-        # casado errado numa busca antiga ("Limpador … e Álcool" no álcool perfumado) não fica para sempre. A que não respondeu pelo item não manda:
-        # o preço de antes dela continua
+        # A loja que acabou de ser consultada pelo site manda: o preço antigo dela para o item sai, mesmo se agora não achou nada. Assim um
+        # produto casado errado numa busca antiga não fica para sempre. A que não respondeu pelo item não manda: o preço de antes dela
+        # continua
         for cat, _ in resultado:
             buscados, redes_b = set(cat.get("_buscados") or []), set(cat.get("_redes_buscadas") or [])
             if not buscados or not redes_b:
@@ -100,7 +100,7 @@ def mesclar_resultado(resultado, cfg, extra=None, mapa=None, completa=False, nov
         relatorio = anterior.get("relatorio") if isinstance(anterior.get("relatorio"), dict) else {}
         relatorio["sem_preco"] = [n for n in shopping_list.nomes_da_lista(cfg) if n not in lista]
         relatorio["sugestoes"] = vocabulary.sugestoes_para(relatorio["sem_preco"])
-        # O do SerpApi não ficava guardado, e com a IA desligada as Lojas diziam que a Amazon não tinha de onde tirar o preço
+        # O relatório de cada fonte, também a do SerpApi: com a IA desligada, é ele que diz na tela Lojas de onde vem o preço
         for k in ("diretas", "shopee", "aliexpress", "folhetos", "google_shopping", "amazon", "mercadolivre"):
             if k in (extra or {}):
                 relatorio[k] = extra[k]

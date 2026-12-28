@@ -14,7 +14,7 @@ import time
 import unittest
 from datetime import date, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio
 from tests.apoio import S
@@ -353,7 +353,7 @@ class TestNoServidor(ComCorreria):
         a = S.ler()["ajustes"]
         self.assertEqual((a["ia_conversa"], a["ia_fotos"], a["ia_pesquisa"]), ("correria.claude", "correria.gemini", "correria.claude"))
         for k, v in (("ia_pesquisa", "correria.outro"), ("ia_conversa", "correria.outro"), ("ia_fotos", "correria.")):
-            st, r = self.pedir("POST", "/api/ajustes", {k: v})
+            st, _r = self.pedir("POST", "/api/ajustes", {k: v})
             self.assertEqual(st, 400, (k, v))
         for k in ("ia_conversa", "ia_pesquisa"):
             self.assertIn("o Claude, o Gemini ou o ChatGPT pelo CorrerIA", self.pedir("POST", "/api/ajustes", {k: "x"})[1]["erro"])
@@ -470,7 +470,7 @@ class TestNoServidor(ComCorreria):
         self.assertEqual(S.ia_ent(S.ler(), "pesquisa"), "correria.claude", "a vazia é a de conversar, que agora pesquisa")
         self.cr.responder = lambda c: (200, {"data": "Saiu a temporada nova.", "ia": c["ia"], "modelo": "m", "uso": USO}, {})
         self.assertEqual(S.pesquisar_internet("a série da Ana"), "Saiu a temporada nova.")
-        caminho, cab, corpo = self.cr.pedidos[-1]
+        _caminho, _cab, corpo = self.cr.pedidos[-1]
         self.assertEqual((corpo["ia"], corpo.get("pesquisar"), corpo.get("arquivos", [])), ("correria.claude", True, []), "com o pesquisar, sem anexos")
         self.assertIn("Pesquisa: a série da Ana", corpo["instructions"])
         # a conversa não vai com o pesquisar

@@ -4,7 +4,7 @@ CorrerIA. O Home Assistant é de mentira; pessoas, contas e investimentos invent
 import os
 import unittest
 from datetime import date, datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests.test_avisos import S, A, Trocar, ha_falso, ws_falso
 from services import calc  # noqa: E402

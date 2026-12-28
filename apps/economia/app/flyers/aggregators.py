@@ -12,10 +12,8 @@ from helpers import dates, text
 from integrations import web
 import settings
 
-# ---------- folhetos dos sites de encartes (Kimbino, Seus Folhetos) ----------
-# O folheto da semana de cada loja escolhida em Mais › Lojas é lido uma vez pela IA de fotos e guardado até vencer.
-# Nas buscas seguintes os preços vêm do que foi guardado, e os itens novos da lista são casados com as ofertas
-# do folheto pelo nome, sem IA.
+# Os folhetos dos sites de encartes (Kimbino, Seus Folhetos). O da semana de cada loja escolhida é lido uma vez pela IA de fotos e guardado
+# até vencer. Nas buscas seguintes os preços vêm do guardado, e os itens novos da lista são casados com as ofertas dele pelo nome, sem IA.
 AGREGADORES = [
     {"id": "kimbino", "nome": "Kimbino", "base": "https://www.kimbino.com.br", "loja": "/{}/",
      "variantes": ["{}", "{}-atacadista", "{}-supermercados", "supermercados-{}", "{}-supermercado"]},
@@ -120,7 +118,7 @@ DATA_BR = re.compile(r"(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?")
 PERIODO = re.compile(r"(\d{1,2}/\d{1,2}(?:/\d{2,4})?)\s*(?:-|–|a|até)\s*(\d{1,2}/\d{1,2}/\d{2,4})", re.I)
 KIMBI_IMG = re.compile(r"https?://[^\"'\s<>]*(?:kimbicdn|leafletscdn)\.com/[^\"'\s<>]*?/data/(\d+/\d+)/(\d+)\.(?:jpe?g|png|webp)[^\"'\s<>,]*", re.I)
 SF_IMG = re.compile(r"(?:https?://[^\"'\s<>/]+)?/public/gimg/(?:\d+/)+(\d+)-(\d+)-(\d+)\.(?:jpe?g|png|webp)", re.I)
-_folhetos_trava = threading.Lock()
+folhetos_trava = threading.Lock()
 
 
 def agreg_base(a):
@@ -166,8 +164,8 @@ def folhetos_da_pagina(a, url_loja, html_txt):
         if u in vistos:
             continue
         vistos.add(u)
-        # o texto do folheto fica entre o link dele e o link do próximo folheto (ou, antes, desde o anterior). O que já
-        # foi lido como texto do folheto anterior é dele: sem data própria, fica sem data (a página do folheto diz depois)
+        # O texto do folheto fica entre o link dele e o do próximo (ou, antes, desde o anterior). O que já foi lido como texto do anterior é
+        # dele: sem data própria, fica sem data (a página do folheto diz depois)
         ultimo = max(k for k, (x, _) in enumerate(achados) if x == u)
         prox = next((mm.start() for x, mm in achados[ultimo + 1:] if x != u), len(html_txt))
         ant = max([mm.end() for x, mm in achados[:i] if x != u] + [lido])

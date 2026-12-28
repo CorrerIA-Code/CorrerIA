@@ -1,5 +1,5 @@
 """Bens da casa (InventarIA): somados no patrimônio, janela, quadro em Mais, perda por categoria e desligar."""
-import sys, json, re, urllib.request
+import sys, json, urllib.request
 from playwright.sync_api import sync_playwright
 from _confere import igual, tem, sim, valores, ir_mais, foto
 SP = sys.argv[1]; erros = []

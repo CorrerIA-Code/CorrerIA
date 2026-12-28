@@ -6,7 +6,7 @@ import os
 import unittest
 import urllib.parse
 import urllib.request
-from unittest import mock
+import unittest.mock as mock
 
 from apoio import Cenario
 from test_api_fluxos import Servidor

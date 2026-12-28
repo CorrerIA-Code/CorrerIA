@@ -78,7 +78,7 @@ function celular(casa = new Casa(), quem = "Ana") {
     (p.hass = { states, user: { name: quem, is_admin: true }, connected: true, ha: true, resolvia: {}, callWS: async (m) => casa.ws(m), callService: async (dom, s, d, alvo, mais) => casa.servico(s, d, alvo, mais), ...mais });
   p.poeHass();
   Object.assign(p, { _prefs: { lists: {}, app: { points_on: true } }, _pts: casa.ws({ type: "resolvia/points/get" }), casa });
-  Object.defineProperty(p, "rede", { set: (v) => p.poeHass({ connected: v }) });
+  Object.defineProperty(p, "rede", { set(v) { p.poeHass({ connected: v }); } });
   p.chega = () => Object.keys(casa.itens).forEach((id) => p._setItems(id, structuredClone(casa.itens[id])));
   p.chega();
   p.cartao = (lista) => text(p._renderFila(lista));

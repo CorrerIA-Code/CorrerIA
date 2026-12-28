@@ -5,7 +5,7 @@ RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
 INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
-import asyncio, json, os, subprocess, time, shutil
+import asyncio, os, subprocess, time, shutil
 from playwright.async_api import async_playwright
 from mais_lib import open_more
 SP = _os.environ["E2E_TMP"]; REPO = CRONOLOGIA

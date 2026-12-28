@@ -393,7 +393,7 @@ class TestResumoEDescoberta(Base):
 
 
 # ---------------------------------------------------------------- no servidor (o cartão, a ferramenta, o Resumo do mês, a pasta)
-from unittest import mock  # noqa: E402
+import unittest.mock as mock  # noqa: E402
 
 from tests.test_rondas import Base as RBase, S, ferr  # noqa: E402
 from services import rondas  # noqa: E402

@@ -1,5 +1,5 @@
 """Colar ou soltar uma imagem na Nova despesa e no Novo investimento abre a leitura com a imagem; X volta."""
-from _confere import igual, tem, sim
+from _confere import igual
 import sys, base64
 from pathlib import Path
 from playwright.sync_api import sync_playwright

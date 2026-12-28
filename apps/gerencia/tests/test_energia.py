@@ -6,7 +6,7 @@ import os
 import unittest
 from pathlib import Path
 from datetime import datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import importar_servidor
 from tests.fakes import WSFalso

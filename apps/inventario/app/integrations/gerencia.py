@@ -10,11 +10,10 @@ from integrations import correria_browser
 from services import sale
 import settings
 
-# ---- Valor de hoje: a depreciação do GerencIA (Mais > Configurações > Integrações > GerencIA, desligado de início).
-# O GerencIA publica em share/gerencia/integracao.json a perda de valor por ano, em %, de cada categoria daqui
-# ("depreciacao": {id: %}; negativa: valoriza). Ligado, a tela, o relatório e o PDF mostram o valor de hoje: o valor
-# perde a taxa por ano, composta, desde a data do valor (valueAt), a mesma conta do bens.valor_hoje do GerencIA (e do
-# valorHoje do state.js). O valor gravado não muda, e os outros apps continuam recebendo o valor gravado.
+# O Valor de hoje: a depreciação do GerencIA (Integrações > GerencIA, desligado de início). Ele publica em share/gerencia/integracao.json a
+# perda de valor por ano, em %, de cada categoria daqui ("depreciacao": {id: %}; negativa: valoriza). Ligado, a tela, o relatório e o PDF
+# mostram o valor com essa taxa, composta, desde a data do valor (valueAt): a mesma conta do bens.valor_hoje de lá e do valorHoje da tela. O
+# valor gravado não muda, e é ele que os outros apps recebem.
 _ger = {"mtime": None, "taxas": None, "cartoes": None, "partes": False}
 
 

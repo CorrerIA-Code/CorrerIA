@@ -45,7 +45,7 @@ def _novo_fixo(d, a, hoje):
     repete, cada = a.get("repete") or "mensal", a.get("cada")
     if repete not in ("mensal", "anual", "meses"):
         raise definitions.ErroFerramenta("repete: mensal, anual ou meses (de tantos em tantos meses, com o cada).")
-    if repete == "mensal" and cada not in (None, "", 1):  # O cada sem o meses: o fixo ficava de todo mês, calado
+    if repete == "mensal" and cada not in (None, "", 1):  # o cada sem o meses: sem este erro, o fixo ficaria de todo mês, calado
         repete = "meses"
     if repete == "anual" and cada not in (None, "", 1, 12):
         raise definitions.ErroFerramenta("repete anual é todo ano, sem o cada: a cada 2 anos é repete meses com cada 24.")

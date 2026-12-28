@@ -717,6 +717,11 @@
     "cronologia",
     "memoria"
    ],
+   "_source.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
    "abanova.test.mjs": [
     "resolvia",
     "cronologia",

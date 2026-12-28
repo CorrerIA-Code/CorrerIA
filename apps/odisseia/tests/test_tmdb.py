@@ -1,6 +1,6 @@
 """tmdb.py com o TMDB de mentira: a chave nas duas formas, a busca, os detalhes em português, onde assistir no Brasil e as capas."""
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio
 from integrations import tmdb as T

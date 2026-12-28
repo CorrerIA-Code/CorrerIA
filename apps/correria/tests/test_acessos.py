@@ -6,7 +6,7 @@ import time
 import unittest
 import urllib.request
 from datetime import datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests import test_servidor as TS
 from tests.base import pasta_temp

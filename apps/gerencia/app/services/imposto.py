@@ -1,11 +1,10 @@
-"""Os gastos que abatem no Imposto de renda, por pessoa.
+"""Os gastos que abatem no Imposto de renda, por pessoa. A despesa de Saúde ou de Educação guarda o `ir`: {"quem": de quem é o gasto, "doc":
+o CPF ou CNPJ de quem recebeu, só os caracteres, "volta": o que o plano devolveu}. Num fixo (a escola, o plano), fica no fixo e vale para
+todos os meses dele; o mês que tem o seu `ir` (ou None, que é não abater) vale por si. As mesmas contas do tipoIR, do irDe e do lerDoc da
+tela.
 
-A despesa de Saúde ou de Educação guarda o `ir`: {"quem": de quem é o gasto, "doc": o CPF ou CNPJ de quem recebeu, só os caracteres, "volta": o que o
-plano devolveu}. Num fixo (a escola, o plano), fica no fixo e vale para todos os meses dele; o mês que tem o seu `ir` (ou None, que é não abater)
-vale por si. As mesmas contas do tipoIR, do irDe e do lerDoc do entry-form-parts.js.
-
-As regras são do Perguntas e Respostas do IRPF 2026 da Receita (perguntas 368, 389, 392 e 401): a saúde não tem limite, menos o que o plano devolveu
-no ano; a educação vai até o LIMITE por pessoa, e o que passa não serve para outra."""
+As regras são do Perguntas e Respostas do IRPF 2026 da Receita (perguntas 368, 389, 392 e 401): a saúde não tem limite, menos o que o
+plano devolveu no ano; a educação vai até o LIMITE por pessoa, e o que passa não serve para outra."""
 import re
 
 from services import calc

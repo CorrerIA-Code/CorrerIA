@@ -2,6 +2,7 @@
 # alguns, quem administra marcado e com o cadeado, o Desfazer, e a página de quem não pode. No Agora, as contas e os avisos do GerencIA (de mentira)
 # somem na hora para quem deixou de abrir o GerencIA. E o caminho /evento/<id> (o Procurar do CorrerIA), que abre a ficha. Tudo inventado.
 import os, sys, json, asyncio, datetime, hashlib, threading
+from pathlib import Path
 from urllib.parse import quote
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -27,13 +28,13 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 CASA = "calendar.casa"
 st = Stack("cracesso", data={"app": {"gerencia_on": True}}, app_env={"CRONOLOGIA_DEV_USER_ID": "u-davi", "CRONOLOGIA_DEV_USER_NAME": "Davi", "CRONOLOGIA_HOST": "a1b2c3d4-cronologia", "CRONOLOGIA_ACESSO_MS": "700"})
 os.makedirs(f"{st.dir}/share/gerencia", exist_ok=True)
-json.dump({"url": f"http://127.0.0.1:{srv.server_port}", "chave": "segredo", "painel": "/app/a1b2c3d4_gerencia"}, open(f"{st.dir}/share/gerencia/integracao.json", "w"))
+Path(f"{st.dir}/share/gerencia/integracao.json").write_text(json.dumps({"url": f"http://127.0.0.1:{srv.server_port}", "chave": "segredo", "painel": "/app/a1b2c3d4_gerencia"}))
 st.create(CASA, {"summary": "Dentista do Davi", "dtstart": f"{dia(3)}T15:00:00", "dtend": f"{dia(3)}T16:00:00", "description": "Levar os exames."})
 
 
 def gerencia_abre(*logins):
     """Quem abre o GerencIA: nenhum, a casa toda."""
-    json.dump({"versao": 1, "todos": not logins, "quem": [hashlib.sha256(x.encode()).hexdigest()[:16] for x in logins]}, open(f"{st.dir}/share/gerencia/acesso.json", "w"))
+    Path(f"{st.dir}/share/gerencia/acesso.json").write_text(json.dumps({"versao": 1, "todos": not logins, "quem": [hashlib.sha256(x.encode()).hexdigest()[:16] for x in logins]}))
 
 
 MEDE = """(el) => { const c = el.renderRoot.querySelector('#quem-abre'), r = (x) => x.getBoundingClientRect(), box = r(c), bs = [...c.querySelectorAll('.seg button, .pick')];
@@ -92,7 +93,7 @@ async def tela(b, w, h, tema):
     await card.scroll_into_view_if_needed(); await A.wait_for_timeout(250); await foto("tela")
     await toast.locator("button", has_text="Desfazer").click(); await A.wait_for_timeout(400)
     check(await marcados() == ["Só alguns", "Ana", "Davi"], f"{tag}: Desfazer {await marcados()}")
-    d = json.load(open(f"{st.dir}/share/cronologia/acesso.json", encoding="utf-8"))
+    d = json.loads(Path(f"{st.dir}/share/cronologia/acesso.json").read_text(encoding="utf-8"))
     check(d["todos"] is False and len(d["quem"]) == 2, f"{tag}: os outros apps leem {d}")
     # o tablet da sala, que não foi escolhido
     nao = await b.new_context(**mais, extra_http_headers={"x-remote-user-id": "u-tablet"})

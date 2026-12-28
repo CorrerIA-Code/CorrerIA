@@ -15,6 +15,7 @@ from ai import escopo as E
 from ai import ferramentas as F
 from shared import manual
 from integrations import mcp_fora
+import contextlib
 
 RODADAS = 4
 MAX_CHAMADAS = 4          # de leitura, por rodada
@@ -163,8 +164,8 @@ def _agora_txt(agora):
 
 
 def cortado(res, limite=MAX_RESULTADO):
-    """Um resultado grande demais vai cortado, e a IA sabe (antes ela respondia como se tivesse visto tudo). A
-    ferramenta pode dizer o limite dela (max_resultado: os 20 KB dos indicadores da casa)."""
+    """Um resultado grande demais vai cortado, e a IA sabe disso: senão, responderia como se tivesse visto tudo. A ferramenta pode dizer o
+    limite dela (max_resultado: os 20 KB dos indicadores da casa)."""
     if len(res) <= limite:
         return res
     return (res[:limite] + f"\n… (cortado aqui: o resultado tinha {len(res)} letras e só as primeiras {limite} "
@@ -229,10 +230,8 @@ def _numeros(t):
     out = []
     for n in re.findall(r"\d[\d.]*(?:,\d+)?", str(t or "")):
         n = n.replace(".", "").replace(",", ".") if "," in n else (n if n.count(".") <= 1 else n.replace(".", ""))
-        try:
+        with contextlib.suppress(ValueError):
             out.append(float(n))
-        except ValueError:
-            pass
     return out
 
 
@@ -757,7 +756,7 @@ class Agente:
                     passo("Pesquisando na internet…" if f is PESQUISA else f"Lendo o arquivo no {f['app']['nome']}…" if f.get("anexo") and anexo
                           else f"Consultando o {f['app']['nome']}…")
                     leu_de_fora = leu_de_fora or f is PESQUISA or bool(f.get("anexo") and anexo) or bool(f.get("de_fora"))
-                    # A opção que não existe era ignorada calada pelo app, e a resposta falava de tudo como se fosse só dela
+                    # O app ignora calado a opção que não existe, e a resposta falaria de tudo como se fosse só dela
                     args, nao_serve, avisos = F.conferir(f, args, False)
                     if nao_serve:
                         anotar(f"{f['id']}({json.dumps(args, ensure_ascii=False)}) → ERRO: não foi chamada: {'; '.join(nao_serve[:8])}. Corrija e chame de novo.", c, erro=True)
@@ -913,7 +912,7 @@ def simulado(texto, lista, resultados):
     """Previsível, para testar o caminho todo sem IA: lançar (gerencia_lancar), o resumo de um app e responder."""
     t = (texto or "").lower()
     ids = {f["id"] for f in lista}
-    ronda = re.search(r"etapa \d+ de \d+", t) and re.search(r"\bUse (\w+)", texto or "")  # Uma etapa de uma ronda
+    ronda = re.search(r"etapa \d+ de \d+", t) and re.search(r"\bUse (\w+)", texto or "")
     if resultados:
         primeiras = "\n".join(resultados[-1].split("→", 1)[-1].strip().splitlines()[:6])
         if ronda:  # A etapa que lê diz quantos achou: o número do começo do que o app respondeu; "Nada…"/"Nenhum…" é 0

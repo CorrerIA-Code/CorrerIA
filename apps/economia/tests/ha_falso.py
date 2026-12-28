@@ -62,7 +62,7 @@ class HAFalso:
         self.chamadas_ia = []        # corpos de ai_task/generate_data
         self.ws_comandos = []
         self._uid = 0
-        self._trava = threading.Lock()
+        self.trava = threading.Lock()
         self.estados["zone.home"] = estado("zone.home", "0", latitude=-23.50, longitude=-46.65, friendly_name="Casa")
 
     # ----- atalhos para montar o cenário -----
@@ -134,6 +134,7 @@ class HAFalso:
                 dono.pedidos.append(("GET", self.path, dict(self.headers), ""))
                 if self._ok():
                     dono._get(self)
+                return None
 
             def do_POST(self):
                 bruto = self._corpo()
@@ -177,9 +178,10 @@ class HAFalso:
             e = self.estados.get(caminho.split("/api/states/", 1)[1])
             return h._out(e) if e else h._out({"message": "Entity not found."}, 404)
         h._out({"message": "not found"}, 404)
+        return None
 
     def _regra(self, regras, corpo, chave):
-        with self._trava:
+        with self.trava:
             for r in regras:
                 q = r["quando"]
                 if callable(q):
@@ -251,6 +253,7 @@ class HAFalso:
             st, d = self.stt
             return h._out(d, st)
         h._out({"message": "not found"}, 404)
+        return None
 
     # ----- WebSocket (só o que o Falar precisa) -----
     def _websocket(self, h):

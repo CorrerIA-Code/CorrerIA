@@ -2,7 +2,7 @@
 Grafite, o Novo cômodo e o Editar cômodo aceitam uma das 12, e o backup, a restauração e a importação guardam a cor."""
 import copy
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 

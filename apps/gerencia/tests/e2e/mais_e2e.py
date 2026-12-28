@@ -4,7 +4,7 @@ Configurações em abas (as seções de cada uma, o backup na pasta share); a ch
 usa IA e o servidor recusa a leitura); nada passa da largura em 320 px; e o Buscar sempre à mostra na Carteira."""
 import sys, json, urllib.request
 from playwright.sync_api import sync_playwright
-from _confere import igual, tem, sim
+from _confere import igual, sim
 SP=sys.argv[1]; erros=[]
 B='http://localhost:8099/'
 def st(): return json.loads(urllib.request.urlopen(B+'api/state').read())

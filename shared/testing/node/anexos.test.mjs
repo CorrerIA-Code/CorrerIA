@@ -2,8 +2,7 @@
 // the MemorIA): what the screen sends, checked, and the files in the media folder, removed after.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import os from "node:os";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { cleanFiles, writeAttachments, filesNote, fileNames, withFiles, MAX_FILES } from "../rootfs/app/shared/anexos.js";
 import { tmpDir } from "./_helpers.mjs";

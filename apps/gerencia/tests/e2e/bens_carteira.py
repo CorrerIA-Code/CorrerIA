@@ -2,7 +2,7 @@
 os itens e a perda por mês; ele abre Bens da casa, com quanto valem em 1, 5 e 10 anos."""
 import sys, json, urllib.request
 from playwright.sync_api import sync_playwright
-from _confere import igual, tem, sim, perto, valores, foto
+from _confere import igual, tem, perto, valores, foto
 SP = sys.argv[1]; erros = []
 B = 'http://localhost:8099/'; INV = 'http://127.0.0.1:8098/'
 def req(base, p, c=None, m='GET'):

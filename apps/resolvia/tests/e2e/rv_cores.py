@@ -1,6 +1,7 @@
 # ResolvIA: a cor do cômodo (a do InventarIA, aqui um InventarIA simulado) e a da pessoa (a do pessoas do integracao.json da CronologIA) nos botões,
 # no pontinho e na etiqueta; marcado, o fundo tingido e a borda; o tema igual. 390 px claro e 1280 px escuro.
 import os as _os
+from pathlib import Path
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 import asyncio, json, os, shutil, subprocess, threading, time
 from datetime import datetime, timezone
@@ -43,17 +44,18 @@ class Inv(BaseHTTPRequestHandler):
         self.send_response(200); self.send_header("content-type", "application/json"); self.send_header("content-length", str(len(raw))); self.end_headers(); self.wfile.write(raw)
 inv = ThreadingHTTPServer(("127.0.0.1", 8097), Inv)
 threading.Thread(target=inv.serve_forever, daemon=True).start()
-json.dump({"app": "inventario", "url": "http://127.0.0.1:8097", "chave": "chave-teste"}, open(f"{SHARE}/inventario/integracao.json", "w"))
+Path(f"{SHARE}/inventario/integracao.json").write_text(json.dumps({"app": "inventario", "url": "http://127.0.0.1:8097", "chave": "chave-teste"}))
 # a CronologIA 1.213.0: as pessoas e os pets com a cor de cada um (Mais › Família de lá)
-json.dump({"app": "cronologia", "versao": "1.213.0", "gravado_em": datetime.now(timezone.utc).isoformat(), "placar": {"ativo": False, "participantes": []},
-           "pessoas": [{"nome": "Ana", "pet": False, "cor": "rosa"}, {"nome": "Beto", "pet": False, "cor": "menta"}, {"nome": "Rex", "pet": True, "cor": "ouro"}]},
-          open(f"{SHARE}/cronologia/integracao.json", "w"))
+Path(f"{SHARE}/cronologia/integracao.json").write_text(json.dumps({"app": "cronologia", "versao": "1.213.0", "gravado_em": datetime.now(timezone.utc).isoformat(), "placar": {"ativo": False, "participantes": []},
+           "pessoas": [{"nome": "Ana", "pet": False, "cor": "rosa"}, {"nome": "Beto", "pet": False, "cor": "menta"}, {"nome": "Rex", "pet": True, "cor": "ouro"}]}))
 
 env = dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo")
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=open(f"{SP}/rvc_fake.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvc_fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 appenv = dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099")
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=appenv, stdout=open(f"{SP}/rvc_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvc_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=appenv, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 passed, failed = 0, []
 def check(c, label):
@@ -62,7 +64,7 @@ def check(c, label):
     if c: passed += 1
     else: failed.append(label)
 def stored(): return guardado(DATA)
-def presence(): return json.load(open(f"{SHARE}/resolvia/integracao.json"))
+def presence(): return json.loads(Path(f"{SHARE}/resolvia/integracao.json").read_text())
 
 LARANJA, AZUL, ROSA, MENTA = (255, 162, 62), (98, 181, 255), (255, 119, 169), (78, 211, 166)
 INK_LARANJA = (163, 74, 7)

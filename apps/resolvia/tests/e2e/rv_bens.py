@@ -3,6 +3,7 @@
 # the area Bens. With the real InventarIA (its area Bens). Nenhum comes first (where a new item starts: no rooms and no equipment), and Integrações ›
 # InventarIA › Usar bens (on while the InventarIA uses bens; off, no area here; locked, saying why, when the InventarIA does not use bens).
 import os as _os
+from pathlib import Path
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 import asyncio, json, os, subprocess, time, tempfile
@@ -12,13 +13,13 @@ SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA; INV = INVENTARIA + "/inventario"
 T = tempfile.mkdtemp(prefix="rvb-", dir=SP)
 DATA, SHARE, INVDATA = f"{T}/data", f"{T}/share", f"{T}/invdata"
 for d in (DATA, SHARE, INVDATA): os.makedirs(d)
-json.dump({"format": "inventario-casa", "schema": 1, "rev": 1, "items": [
+Path(f"{INVDATA}/inventario.json").write_text(json.dumps({"format": "inventario-casa", "schema": 1, "rev": 1, "items": [
     {"id": "coz-001", "room": "cozinha", "seq": 1, "zone": "", "name": "Geladeira", "details": "", "cat": "eletronicos", "qty": "1", "value": None, "photos": []},
     {"id": "sal-001", "room": "sala", "seq": 1, "zone": "", "name": "Televisão", "details": "", "cat": "eletronicos", "qty": "1", "value": None, "photos": []},
     {"id": "ben-001", "room": "bens", "seq": 1, "zone": "", "name": "Carro", "details": "", "cat": "veiculos", "qty": "1", "value": None, "photos": []}], "rooms": [
     {"id": "cozinha", "code": "COZ", "name": "Cozinha", "order": 1, "cover": 0, "photos": []},
     {"id": "sala", "code": "SAL", "name": "Sala", "order": 2, "cover": 0, "photos": []},
-    {"id": "bens", "code": "BEN", "name": "Bens", "order": 99, "cover": 0, "photos": [], "kind": "bens"}]}, open(f"{INVDATA}/inventario.json", "w"))
+    {"id": "bens", "code": "BEN", "name": "Bens", "order": 99, "cover": 0, "photos": [], "kind": "bens"}]}))
 n_ok, failed = 0, []
 def check(c, label):
     global n_ok
@@ -26,13 +27,16 @@ def check(c, label):
     if c: n_ok += 1
     else: failed.append(label)
 procs = []
-procs.append(subprocess.Popen(["python3", f"{INV}/app/server.py"], env=dict(os.environ, INV_DATA=INVDATA, INV_SHARE=f"{SHARE}/inventario", INV_SEED=f"{INV}/seed", INV_WEB=f"{INV}/app/web", INV_PORT="8097", INV_ALLOW="10.9.9.9,127.0.0.1", INV_URL_INTERNA="http://127.0.0.1:8097"), stdout=open(f"{T}/inv.log", "w"), stderr=subprocess.STDOUT))
-procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo"), stdout=open(f"{T}/fake.log", "w"), stderr=subprocess.STDOUT))
+with open(f"{T}/inv.log", "w") as saida:
+    procs.append(subprocess.Popen(["python3", f"{INV}/app/server.py"], env=dict(os.environ, INV_DATA=INVDATA, INV_SHARE=f"{SHARE}/inventario", INV_SEED=f"{INV}/seed", INV_WEB=f"{INV}/app/web", INV_PORT="8097", INV_ALLOW="10.9.9.9,127.0.0.1", INV_URL_INTERNA="http://127.0.0.1:8097"), stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{T}/fake.log", "w") as saida:
+    procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo"), stdout=saida, stderr=subprocess.STDOUT))
 time.sleep(1)
-procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=open(f"{T}/app.log", "w"), stderr=subprocess.STDOUT))
+with open(f"{T}/app.log", "w") as saida:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT))
 time.sleep(1.5)
 def stored(): return guardado(DATA)
-def presence(): return json.load(open(f"{SHARE}/resolvia/integracao.json"))
+def presence(): return json.loads(Path(f"{SHARE}/resolvia/integracao.json").read_text())
 PICKS = "(el) => [...el.shadowRoot.querySelectorAll('.sheet .pick.room')].map((b) => b.textContent.trim())"
 
 

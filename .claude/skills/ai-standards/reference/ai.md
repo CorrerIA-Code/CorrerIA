@@ -30,7 +30,7 @@ O Usar IA, a Conversa, o Falar, a Memória da IA e o Uso da IA.
   estreita (o celular, a Conversa na lateral do computador), só o ícone. Quem decide é a largura da barra (`@container`).
 - **«Como faço para…?»** (27/12): a Conversa responde como usar o app com o que o manual dele (o `DOCS.md`) diz e com o que está
   ligado na casa, em até 5 frases, e o **Abrir** leva à tela, abre o cartão e marca o lugar, sem ligar nada. Só a pergunta de como
-  usar leva o manual (`manual.py` e `lib/manual.js`); sem resposta nele, «Não achei isso no manual». Por isso o manual fica em dia a
+  usar leva o manual (`manual.py` e `shared/manual.js`); sem resposta nele, «Não achei isso no manual». Por isso o manual fica em dia a
   cada versão, com cada caminho por inteiro, em negrito e com os nomes da tela (**Mais › Configurações › Opções › Avisos**): um
   teste de tela abre todos. O caminho que é de outro app diz de quem é antes dele («No EconomIA, em **Mais › Lojas**»).
 - **Falar**: o microfone grava em PCM de 16 kHz (como o Assist) e a fala para texto do Home Assistant transcreve. O

@@ -37,12 +37,10 @@ def lista_padrao(cfg):
     return next((x for x in listas if x.get("padrao") is True), None) or listas[0]
 
 
-# ---------- o arquivo dos dados que não abre ----------
-# O config.json cortado (a luz que caiu, o cartão com defeito) era lido como uma casa vazia, e a gravação seguinte punha o vazio
-# por cima: sumiam a lista, a Reposição, os cupons e o CEP. Agora a cópia dele fica ao lado (config.json.ruim-AAAAMMDD-HHMMSS,
-# que nada apaga), a versão anterior mais nova que abre vira o arquivo de agora e a tela conta (o voltou.json, até alguém tocar
-# em Entendi). Sem nenhuma versão boa, NAO_ABRIU fica marcado: nada é gravado por cima até restaurar, importar ou começar do
-# zero, e os outros apps recebem o erro, não uma lista vazia.
+# Os dados que existem e não abrem (a luz que caiu, o cartão com defeito) não podem ser lidos como uma casa vazia: a gravação seguinte
+# apagaria a lista, a Reposição, os cupons e o CEP. A cópia deles fica ao lado (.ruim-AAAAMMDD-HHMMSS, que nada apaga), a versão anterior
+# mais nova que abre vira a de agora, e a tela conta (o voltou.json, até alguém tocar em Entendi). Sem nenhuma versão boa, NAO_ABRIU fica
+# marcado: nada é gravado por cima até restaurar, importar ou começar do zero, e os outros apps recebem o erro, não uma lista vazia.
 VOLTOU_ARQ = os.path.join(settings.DATA, "voltou.json")
 NAO_ABRIU = {}  # {"visto": (data, tamanho)} do config.json que não abriu e já foi procurado nas versões
 NAO_ABRIU_TXT = "Não consegui abrir os dados guardados, e nada foi gravado. Restaure um backup em Mais › Configurações › Dados."
@@ -169,13 +167,14 @@ def _refazer_banco(erro):
             except FileNotFoundError:
                 bons[n] = {}
             except OSError as e:  # o cartão não leu desta vez
-                return settings.log(f"dados: não consegui ler o banco ({e})")
+                settings.log(f"dados: não consegui ler o banco ({e})")
+                return
             except ValueError:
                 ruins.append(n)
         if "config" in ruins:
             NAO_ABRIU["visto"] = "banco"
         if not _guardar_ruim(documents.BANCO.arquivo, f"não abriu ({erro})"):
-            return
+            return None
         if "config" in ruins:
             for em, v in documents.BANCO.ordem_da_volta([(x["quando"], x["nome"], x["motivo"] == versions.MOTIVOS_VERSAO["antiga"]) for x in versions.listar_versoes()]):
                 try:
@@ -189,7 +188,8 @@ def _refazer_banco(erro):
                     bons["config"], volta = d, {"em": em, "versao": v or "a cópia do dia"}
                     break
             if not volta:
-                return settings.log("dados: nenhuma versão anterior abre; nada é gravado por cima até restaurar, importar ou começar do zero")
+                settings.log("dados: nenhuma versão anterior abre; nada é gravado por cima até restaurar, importar ou começar do zero")
+                return
         try:
             if volta:
                 data_files.gravar_json(VOLTOU_ARQ, volta)  # antes de refazer: desligar no meio não tira o aviso
@@ -197,7 +197,8 @@ def _refazer_banco(erro):
         except (OSError, ValueError) as e:
             if volta:
                 esquecer_volta()
-            return settings.log(f"dados: não consegui refazer o banco ({e})")
+            settings.log(f"dados: não consegui refazer o banco ({e})")
+            return
         if volta:
             NAO_ABRIU.clear()
             arquivos.apagar(settings.SYNC_FILE)  # como no _voltar_versao
@@ -208,11 +209,12 @@ def _refazer_banco(erro):
 def abrir_dados():
     """Ao ligar, os arquivos de antes passam para o banco (na primeira vez), e um banco com um defeito que ainda deixa ler é refeito."""
     if dados_nao_abriram():
-        return
+        return None
     try:
         ruim = documents.BANCO.conferir()
     except OSError as e:  # não deu para olhar agora
-        return settings.log(f"Banco: sem a conferência ({e})")
+        settings.log(f"Banco: sem a conferência ({e})")
+        return
     if ruim:
         _refazer_banco(ruim)
     return None

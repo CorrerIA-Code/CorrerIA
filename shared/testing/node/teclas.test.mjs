@@ -785,7 +785,7 @@ describe("teclas: fora da tela, o realce da busca e o toque fora da janela", () 
   });
 
   it("realcarBusca marca o termo sem acento nem maiúscula, fora dos campos, da barra lateral e do alto", () => {
-    const { p, raiz, $ } = app('<div id="res"><input id="q" type="search"><p id="t">Ação e outra ação</p><nav id="n">ação</nav><p id="v">  </p></div>');
+    const { p, $ } = app('<div id="res"><input id="q" type="search"><p id="t">Ação e outra ação</p><nav id="n">ação</nav><p id="v">  </p></div>');
     const box = $("#res");
     assert.equal(realcarBusca(box, "acao"), 0, "sem o CSS Custom Highlight, nada");
     const sv = { CSS: globalThis.CSS, Highlight: globalThis.Highlight, Range: globalThis.Range };

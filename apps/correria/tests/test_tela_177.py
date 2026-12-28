@@ -1,7 +1,7 @@
 """CorrerIA na tela: em Conectados, o que cada IA leu nos últimos 7 dias, por app, e a chave do aviso de acesso estranho. Pessoas, IAs e números
 inventados; CORRERIA_PRINTS=<pasta> guarda as fotos."""
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.test_tela_166 import Tela166
 from tests.test_tela_172 import TELAS, CasaEmDia

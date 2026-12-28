@@ -20,11 +20,11 @@ from services import shopping_list
 import settings
 import state
 from stores import direct as stores_direct, names, offers_page
+import contextlib
 
-# ---------- lista de produtos do site (sitemap) e preço na página do produto ----------
-# Para lojas cujo site não deixa programas usarem a busca (/api/), mas deixa abrir as páginas de produto: a lista de
-# produtos que a própria loja publica no sitemap é baixada uma vez por dia, os itens da lista são achados pelo nome
-# e o preço é lido na página de cada produto (dados schema.org). Sem IA. É o preço padrão do site.
+# Para as lojas cujo site não deixa programas usarem a busca (/api/), mas deixa abrir as páginas de produto: a lista de produtos do sitemap
+# é baixada uma vez por dia, os itens da lista são achados pelo nome, e o preço é lido na página de cada um (dados schema.org), sem IA. É o
+# preço padrão do site.
 CATALOGOS = os.path.join(settings.DATA, "catalogos")
 MAX_CATALOGOS = 6
 PAGINAS_ITEM = 2
@@ -257,10 +257,8 @@ def busca_catalogos(cfg, itens=None, cats=None):
                 lista_bruta.append(ent)
         if erros >= silent_stores.DESISTE:
             silent_stores._emudeceu(m["nome"])
-        try:
+        with contextlib.suppress(OSError):
             data_files.gravar_json(arquivo_catalogo(origem), cat)
-        except OSError:
-            pass
         settings.log(f"site de {m['nome']}: {n} de {len(nomes)} item(ns) com preço pelas páginas de produto")
         if lista_bruta:
             lojas_b = [] if cat_id == "online" else [{"rede": m["nome"], "site": origem, "fontes": ["Site"]}]

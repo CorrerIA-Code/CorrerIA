@@ -119,7 +119,6 @@ class App:
 
     def api(self, metodo, caminho, corpo=None):
         """Um pedido direto à API do servidor (para preparar o cenário ou conferir)."""
-        import json
         import urllib.request
         req = urllib.request.Request(self.url + caminho.lstrip("/"), method=metodo, data=json.dumps(corpo).encode() if corpo is not None else None,
                                      headers={"Content-Type": "application/json"})
@@ -250,15 +249,14 @@ async def fecha_janela(pg):
 
 # O mesmo toque antes do fill de um Locator (o pg.fill, no pagina)
 from playwright.async_api import Locator as _Locator  # noqa: E402
+import contextlib
 
 _loc_fill = _Locator.fill
 
 
 async def _fill_com_toque(self, valor, **kw):
-    try:
+    with contextlib.suppress(Exception):
         await self.dispatch_event("pointerdown", {"pointerType": "touch"}, timeout=kw.get("timeout"))
-    except Exception:
-        pass
     return await _loc_fill(self, valor, **kw)
 
 

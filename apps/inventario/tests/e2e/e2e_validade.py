@@ -46,10 +46,10 @@ async def body(r, p):
 
     def item(k):
         return next(i for i in r.data()["items"] if i["id"] == k)
-    filtro = cons("Filtro de água", 30, 40)
+    cons("Filtro de água", 30, 40)
     protetor = cons("Protetor solar", validade=iso(-5), lote="P91")
     iogurte = cons("Iogurte natural", 30, validade=iso(1))
-    arroz = cons("Arroz", 3, validade=iso(200))
+    cons("Arroz", 3, validade=iso(200))
     leite = cons("Leite em pó", 60, validade=iso(5), lote="L20")
     cons("Azeite", validade=iso(300))
     cons("Desengordurante", validade=iso(800))

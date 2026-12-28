@@ -21,10 +21,9 @@ from services import titles
 import settings
 from shared import arquivos
 
-# ---------------------------------------------------------------- As bibliotecas das lojas, o menor preço e o Grátis na Epic. Cada loja tem a sua
-# chave em Integrações, desligada de início: desligada, nada dela sai daqui (nem a volta do laço, nem a ferramenta). A senha nunca fica: só a sessão
-# (ou a chave), em /data/lojas.json (600), e a tela só vê o fim (••••1234). Os jogos ficam na Biblioteca (no banco): nada entra sozinho na lista da
-# casa.
+# As bibliotecas das lojas, o menor preço e o Grátis na Epic. Cada loja tem a sua chave em Integrações, desligada de início: desligada, nada
+# dela sai daqui. A senha nunca fica: só a sessão (ou a chave), em /data/lojas.json (600), e a tela só vê o fim (••••1234). Os jogos ficam
+# na Biblioteca (no banco): nada entra sozinho na lista da casa.
 LOJAS_ARQ = os.path.join(settings.DATA_DIR, "lojas.json")
 PRECOS_ARQ = os.path.join(settings.DATA_DIR, "precos.json")
 LOJAS_TRAVA = threading.RLock()
@@ -129,7 +128,7 @@ def loja_conectar(corpo):
         b = bib_ler()
         b["lojas"][loja] = dict(b["lojas"].get(loja) or {}, erro="", tipo="")
         store.BANCO.gravar("biblioteca", b)
-        if LOJAS_JOB.get(loja):  # Ela estava sendo lida com a entrada de antes: o que vier não vale, e lê de novo
+        if LOJAS_JOB.get(loja):  # ela estava sendo lida com a entrada anterior: o que vier não vale, e lê de novo
             LOJAS_JOB[loja] = "de novo"
     settings.log(f"{LJ.NOMES[loja]}: conectada.")
     loja_atualizar(loja)

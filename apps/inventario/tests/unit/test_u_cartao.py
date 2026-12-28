@@ -4,7 +4,7 @@ import os
 import tempfile
 import unittest
 from datetime import date, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 
@@ -86,7 +86,7 @@ class NoServidor(UnitBase):
             json.dump({"app": "GerencIA", **({"cartoes_garantia": cartoes} if cartoes is not None else {}), **k}, f)
         S._ger["mtime"] = None
 
-    def item(self, **k):
+    def novo_item(self, **k):
         return self.store.create_items([{"name": "Cafeteira Aurora", "room": "sala", "cat": "utilidades", "qty": "1", **k}], "Ana")[0]
 
     def usa(self, nome, **a):
@@ -102,7 +102,7 @@ class NoServidor(UnitBase):
         self.assertIsNone(S.gerencia_cartoes())
 
     def test_so_com_o_bilhete_a_garantia_vai_ate_a_do_cartao(self):
-        it = self.item(warranty="2027-03-10", card={"id": "k-azul", "em": "2026-03-10"})
+        it = self.novo_item(warranty="2027-03-10", card={"id": "k-azul", "em": "2026-03-10"})
         self.assertEqual(it["card"], {**A, "em": "2026-03-10", "ate": "2028-03-10"})
         self.assertEqual((S.garantia_ate(it), S.bilhete_falta(it), S.warranty_days(it, HOJE)), ("2027-03-10", True, 73))
         it = self.store.update_item(it["id"], {"card": {"id": "k-azul", "bilhete": True}}, "Ana")
@@ -115,7 +115,7 @@ class NoServidor(UnitBase):
         self.assertEqual(S.cartao_de(it), {})
 
     def test_a_conta_segue_a_garantia(self):
-        it = self.item(card="k-azul")
+        it = self.novo_item(card="k-azul")
         self.assertNotIn("ate", it["card"])  # sem a do fabricante, nada a somar
         self.assertFalse(S.bilhete_falta(it))
         it = self.store.update_item(it["id"], {"warranty": "2027-06-27"}, "Ana")
@@ -135,11 +135,11 @@ class NoServidor(UnitBase):
         self.store.settings["consumiveis"] = True
         cons = self.store.create_room({"kind": "consumiveis"})["id"]
         self.assertNotIn("card", self.store.create_items([{"name": "Detergente", "room": cons, "card": "k-azul"}], "Ana")[0])
-        it = self.item(warranty="2027-03-10", card="k-azul")
+        it = self.novo_item(warranty="2027-03-10", card="k-azul")
         self.assertNotIn("card", self.store.update_item(it["id"], {"room": cons}, "Ana"))
 
     def test_o_sensor_e_o_aviso_usam_a_data_que_vale(self):
-        sem, com = self.item(warranty=iso(10), card="k-azul"), self.item(name="TV Boreal", warranty=iso(12), card="k-azul")
+        sem, com = self.novo_item(warranty=iso(10), card="k-azul"), self.novo_item(name="TV Boreal", warranty=iso(12), card="k-azul")
         self.store.update_item(com["id"], {"card": {"id": "k-azul", "bilhete": True}}, "Ana")
         self.assertEqual([(i["id"], i["warranty"]) for _, i in S.garantias_logo(HOJE)], [(sem["id"], iso(10))])
         self.assertEqual(self.store.item(com["id"])["warranty"], iso(12))
@@ -148,14 +148,14 @@ class NoServidor(UnitBase):
         self.assertEqual(S.prazo_devolver({"arrived": iso(-100), "warranty": iso(12)}, HOJE)[0], "defeito")  # o prazo da lei segue a do fabricante
 
     def test_o_conserto_pela_garantia_do_cartao(self):
-        it = self.item(warranty=iso(-30), card={"id": "k-azul", "em": iso(-395)})
+        it = self.novo_item(warranty=iso(-30), card={"id": "k-azul", "em": iso(-395)})
         self.assertIsNone(S.conserto_de(it["id"], 100)["palpite"])
         self.store.update_item(it["id"], {"card": {"id": "k-azul", "bilhete": iso(-60)}}, "Ana")
         r = S.conserto_de(it["id"], 100)
         self.assertEqual((r["garantia"]["cartao"], r["palpite"]["titulo"]), (True, "acionar a garantia do cartão"))
 
     def test_juntar_importar_e_apagar(self):
-        a, b = self.item(warranty="2027-03-10"), self.item(card={"id": "k-verde", "em": "2025-03-10"})
+        a, b = self.novo_item(warranty="2027-03-10"), self.novo_item(card={"id": "k-verde", "em": "2025-03-10"})
         r = self.store.join_items(a["id"], [a["id"], b["id"]], "Ana")
         self.assertEqual((r["item"]["card"]["id"], r["item"]["card"]["ate"]), ("k-verde", "2029-03-10"))
         self.assertIn("o cartão da compra", S.juntar_frase(r["veio"], False))
@@ -170,7 +170,7 @@ class NoServidor(UnitBase):
             self.assertNotIn("card", i)
 
     def test_apagar_e_desfazer(self):
-        it = self.item(warranty="2027-03-10", card={"id": "k-azul", "em": "2026-03-10"})
+        it = self.novo_item(warranty="2027-03-10", card={"id": "k-azul", "em": "2026-03-10"})
         it = json.loads(json.dumps(self.store.update_item(it["id"], {"card": {"id": "k-azul", "bilhete": True}}, "Ana")))
         self.store.delete_item(it["id"])
         self.publica([])  # o benefício saiu do GerencIA nesse meio tempo: o que estava gravado volta igual

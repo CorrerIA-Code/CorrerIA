@@ -4,7 +4,7 @@ import copy
 import os
 import unittest
 from datetime import date, datetime
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import importar_servidor
 S = importar_servidor()

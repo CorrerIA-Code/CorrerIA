@@ -33,8 +33,8 @@ HA_API = os.environ.get("CORRERIA_HA_API", "http://supervisor/core/api")
 HA_WS = os.environ.get("CORRERIA_HA_WS", "ws://supervisor/core/websocket")  # A Energia (energy/get_prefs)
 SUPERVISOR = os.environ.get("CORRERIA_SUPERVISOR", "http://supervisor")  # O endereço da tela de cada app (addons/<slug>/info)
 GRAPH = os.environ.get("CORRERIA_GRAPH", whatsapp.GRAPH)
-# Só o painel do Home Assistant (ingress). A própria máquina saiu: o Chrome virtual roda nela, e um site aberto nele mandava pedidos ao CorrerIA como
-# se fosse o painel (até «destranque a porta» na Conversa)
+# Só o painel do Home Assistant (ingress). A própria máquina fica de fora: o Chrome virtual roda nela, e um site aberto nele poderia mandar
+# pedidos como se fosse o painel (até «destranque a porta» na Conversa)
 PERMITIDOS = {"172.30.32.2"}
 CONFIG_ARQ = os.path.join(DATA_DIR, "config.json")
 CANAL = threading.local()  # o canal da pergunta que está na IA agora (whatsapp ou conversa), para o Uso da IA
@@ -52,7 +52,7 @@ PESSOA_RE = re.compile(r"^person\.[a-z0-9_]+$")
 
 TRAVA = threading.Lock()
 # uma pergunta de cada vez por pessoa (a conversa fica na ordem); RLock: o álbum fecha dentro do tratar quando ALBUM_SEG é 0
-_travas_numero = defaultdict(threading.RLock)
+travas_numero = defaultdict(threading.RLock)
 ESTADO = {"ultimo_webhook": None, "assinatura_errada": None, "verificado_em": None, "conta": None, "conta_em": None, "conta_erro": "", "ia": None}
 
 
@@ -66,7 +66,7 @@ def agora_iso():
 
 IA_RE = re.compile(r"^(ai_task\.[a-z0-9_]+)?$")
 IA_ESCOLHA_RE = re.compile(r"^(ai_task\.[a-z0-9_]+|claude|gemini|chatgpt)?$")  # A de ler fotos e a de pesquisar
-QUEM_RESPONDE = {"ha": "IA do Home Assistant", "claude": "Claude API", "gemini": "Gemini API", "chatgpt": "ChatGPT API"}  # «Quem responde na Conversa»; O ChatGPT
+QUEM_RESPONDE = {"ha": "IA do Home Assistant", "claude": "Claude API", "gemini": "Gemini API", "chatgpt": "ChatGPT API"}  # os nomes em Quem responde na Conversa
 GEMINI_CHAVE_RE = re.compile(r"^[A-Za-z0-9._-]{30,200}$")  # A do Google AI Studio (AIza…, 39 letras)
 CLAUDE_CHAVE_RE = re.compile(r"^sk-ant-[A-Za-z0-9_-]{20,250}$")  # e a do Claude Console (sk-ant-api03-…)
 CHATGPT_CHAVE_RE = re.compile(r"^sk-(?!ant-)[A-Za-z0-9_-]{20,300}$")  # A da OpenAI (sk-proj-…)

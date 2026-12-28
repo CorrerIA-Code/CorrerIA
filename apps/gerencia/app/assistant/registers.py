@@ -71,9 +71,9 @@ SEM_COMO = {"origem": "a conta ou o fixo de onde vem saiu", "cartao": "a conta n
 
 
 def _metas(d, hoje):
-    """As oportunidades de Mais › Benefícios (as cadastradas, o próximo nível das contas e o das milhas) com o
-    andamento de cada uma: o calc.progresso_meta, o mesmo da tela. {metas: [{id, ganha, tipo, pede, tem, falta, pct, ja,
-    periodo?, plano?, programa?, sem_como_saber?}]}; o gasto e o plano por ano (ou a cada 3 meses) viram por mês, como na tela."""
+    """As oportunidades de Mais › Benefícios (as cadastradas, o próximo nível das contas e o das milhas) com o andamento de cada uma, pelo
+    calc.progresso_meta: {metas: [{id, ganha, tipo, pede, tem, falta, pct, ja, periodo?, plano?, programa?, sem_como_saber?}]}; o gasto e
+    o plano por ano (ou a cada 3 meses) viram por mês, como na tela."""
     ms = [m for m in d.get("metas", []) if isinstance(m, dict)] + calc.metas_conta(d) + calc.metas_milhas(d, hoje)
     mil = {b.get("id"): b for b in d.get("beneficios", []) if isinstance(b, dict) and b.get("id")}
     out = []
@@ -97,12 +97,10 @@ _COR = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
 def _gastos_mes(d, a, hoje):
-    """Os gastos de um mês por categoria, como o gráfico Por categoria do Caixa (o caixaCategorias do cash-categories.js): as
-    ocorrências da competência (o calc.gastos_comp, igual ao lancamentosCompetencia: a compra no cartão pela data dela,
-    os fixos que faltam lançar e os descontos dos recebimentos), só as despesas e sem os ajustes de saldo. A categoria que
-    não existe mais conta como Sem categoria. {mes, total, categorias: [{nome, cor, valor, limite?}]}: da maior para a menor, até 12
-    (o total é o do mês todo); cor é a da categoria (#RRGGBB, o corOk), ou "" sem categoria. O Limite por mês de cada
-    uma e, com O mês fecha noutro dia, o mês do caixa, como na tela (era o do calendário)."""
+    """Os gastos de um mês do caixa por categoria, como o gráfico Por categoria (o caixaCategorias da tela): só as despesas da competência
+    (a compra no cartão pela data dela, os fixos que faltam lançar e os descontos dos recebimentos), sem os ajustes de saldo. {mes,
+    total, categorias: [{nome, cor, valor, limite?}]}: da maior para a menor, até 12 (o total é o do mês todo). A categoria que não
+    existe mais conta como Sem categoria, com a cor ""."""
     ym = str(a.get("mes") or "").strip() or calc.comp_ym(d, hoje)
     if not re.match(r"^\d{4}-(0[1-9]|1[0-2])$", ym):
         raise definitions.ErroFerramenta("mes: um mês, AAAA-MM.")
@@ -155,10 +153,9 @@ def nomes_assinaturas(d, hoje):
 
 
 def texto_assinaturas(d, hoje, planos=None):
-    """As assinaturas nos fixos de despesa que valem agora (começou e não acabou, como o promocoes.de_quem_paga;
-    sem os aportes), em JSON: {total_mes, assinaturas: [{nome, valor_mes, dia?, plano?}]}, da mais cara para a mais barata.
-    valor_mes: o calc.mensal_recorrencia (a anual dividida por 12); dia: o da cobrança, só nas de todo mês; plano: o que as dicas
-    acharam na página oficial (planos: {id do fixo: plano}, do dicas_estado do savings_tips.py)."""
+    """As assinaturas nos fixos de despesa que valem agora (sem os aportes), em JSON: {total_mes, assinaturas: [{nome, valor_mes, dia?,
+    plano?}]}, da mais cara para a mais barata. valor_mes: a anual dividida por 12; dia: o da cobrança, só nas de todo mês; plano: o que
+    as dicas acharam na página oficial (planos: {id do fixo: plano})."""
     planos = planos or {}
     out = []
     for r in assinaturas_de_agora(d, hoje):
@@ -224,7 +221,7 @@ def _texto_meta(m):
 
 
 def _nova_meta(d, a, hoje):
-    """O salvarMeta do goals.js: o que se ganha chegando a um valor (investido na conta, gasto na conta, o plano acima do fixo)."""
+    """O salvarMeta da tela: o que se ganha chegando a um valor (investido na conta, gasto na conta, o plano acima do fixo)."""
     tipo = a.get("tipo")
     if tipo not in ("investido", "gasto", "plano"):
         raise definitions.ErroFerramenta("tipo: investido, gasto ou plano.")
@@ -379,7 +376,7 @@ MOEDAS_GLOBAL = {"USD": "dólar", "EUR": "euro", "GBP": "libra"}
 
 
 def _cartoes_da_conta(c, a):
-    """Os cartões adicionais e o cartão global de uma conta, como o salvarBanco do bank-form.js."""
+    """Os cartões adicionais e o cartão global de uma conta, como o salvarBanco da tela."""
     mudou = []
     if a.get("adicionais") is not None:
         if not isinstance(a["adicionais"], list):

@@ -174,7 +174,7 @@ export const DataPanelBase = (Base) =>
     // ------------------------------------------------------------ a aba
 
     _pickDataImport() {
-      const input = this.renderRoot.querySelector(`#${this._idArquivo}-data-import`);
+      const input = this.renderRoot.querySelector(`#${APP.prefixo}-data-import`);
       if (!input) return;
       input.value = "";
       input.click();
@@ -243,7 +243,7 @@ export const DataPanelBase = (Base) =>
         ${this._cartaoDados({ id: t.onde.id, ic: "database", titulo: "Onde ficam os dados", lead: window.appsDoSite.casa().dados(APP.chave, t.onde.lead) })}
         ${pode
           ? html`${this._cartaoDados({ id: "zerar", ic: "trash", titulo: "Começar do zero", lead: t.zerar, botoes: html`<button class="btn danger sm" @click=${() => this._confirmErase()}>${icon("trash")}Apagar tudo</button>` })}
-              ${t.arquivo ? html`<input id="${this._idArquivo}-data-import" class="sr" type="file" accept=${t.arquivo} tabindex="-1" aria-hidden="true" @change=${(e) => this._onDataImport(e)} />` : nothing}`
+              ${t.arquivo ? html`<input id="${APP.prefixo}-data-import" class="sr" type="file" accept=${t.arquivo} tabindex="-1" aria-hidden="true" @change=${(e) => this._onDataImport(e)} />` : nothing}`
           : nothing}
       </div>`;
     }

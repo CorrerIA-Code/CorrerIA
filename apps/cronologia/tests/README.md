@@ -4,7 +4,7 @@ Quatro camadas, todas rodando a cada push no GitHub (aba Actions):
 
 | Camada | Onde | Como rodar | O que confere |
 |---|---|---|---|
-| Unitários | `tests/*.test.mjs` | `npm run test:unit` | cada parte do servidor (`rootfs/app/lib`) e as partes puras da tela, sem Home Assistant |
+| Unitários | `tests/*.test.mjs` | `npm run test:unit` | cada parte do servidor (`rootfs/app`) e as partes puras da tela, sem Home Assistant |
 | Telas montadas | `tests/ui/*.test.mjs` | `npm run test:ui` | o que uma tela mostra em cada estado, com os mixins da tela montados num app de mentira (`hostOf`): o que cada botão faz, o que é salvo e o que é dito quando algo falha |
 | Integração | `tests/integration/*.test.mjs` | `npm run test:integration` | o servidor de verdade contra o Home Assistant simulado (`dev/fake-ha.mjs`), pelo WebSocket e pelo HTTP: eventos (repetições com só este, este e os próximos e toda a série) e os modelos (remédio, conta, rotina, manutenção), Feito, Pular e Desfazer, avisos no celular (quem cuida, Adiar, Tomei), placar, fechamento e Extrato, cômodos e equipamentos, Levar e Trazer do ResolvIA, GerencIA, os trechos do MemorIA (um MemorIA de mentira), Falar, Ler com IA, exportar e importar, o que cada calendário permite (Google, CalDAV, Outlook só leitura), Home Assistant antigo, sem calendários ou com falhas |
 | Visuais | `tests/e2e/*.py` | `tests/e2e/run.sh` | as telas no Chromium (Playwright): clica, digita, confere o que aparece e grava capturas de tela |
@@ -31,3 +31,5 @@ O banco SQLite (1.262.0): `tests/banco.test.mjs` (o `shared/banco.js`, o mesmo n
 - `tests/appsdosite.test.mjs` (1.258.0, igual nos três apps em Node): a lista de apps do site próprio, com a página do site em volta e sem ela.
 - `tests/e2e/pick_lib.py`: os horários e as datas são a janela do app (`frontend/src/components/whenpick.js`), não o `<input type=time|date>`: `await pick_time(campo, "10:30")` toca no campo, na hora e nos minutos (de 5 em 5); `await pick_date(campo, "2026-12-09")` vai até o mês e toca no dia; `value(campo)` lê o `data-value`; `field_of(janela, "Começa")` acha o campo pelo nome.
 - `tests/e2e/mais_lib.py`: `await open_more(a, "Dados")` abre, de qualquer tela, uma linha do menu Mais (Calendários, Rotinas, Recompensas, Avisos, Férias) ou uma aba de Mais › Configurações (Integrações, Dados, Aparência, Opções), como a pessoa faria.
+
+Um teste que lê o código como texto importa o `readFileSync` (e o `readdirSync`) do `tests/_source.mjs`, e não do `node:fs`: ele junta, pela lista do `tests/_source.json`, os arquivos de uma tela ou de um servidor dividido por assunto. Ao dividir um arquivo ou levar uma parte para o `shared/`, atualize essa lista.

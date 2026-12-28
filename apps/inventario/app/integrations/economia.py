@@ -14,10 +14,9 @@ from integrations import apps as integrations_apps, gerencia, memoria
 from services import devices, enabled, news
 import settings
 
-# --------------------------------------------------------------------------- Compras no EconomIA: na ficha de um consumível, o que o
-# EconomIA sabe dele (se está na lista de compras, as últimas compras e a Reposição) e os botões Pôr na lista e Repor. O EconomIA grava
-# share/economia/integracao.json (url, ip_url, chave, compras) só com Consumíveis do InventarIA ligado em Opções › Reposição de lá, e
-# responde pelo nome do consumível. Daqui só vai o nome (e, no Repor, a duração); nada fica guardado aqui.
+# As compras no EconomIA: na ficha de um consumível, o que ele sabe dele (se está na lista de compras, as últimas compras e a Reposição) e
+# os botões Pôr na lista e Repor. O EconomIA grava share/economia/integracao.json (url, ip_url, chave, compras) só com Consumíveis do
+# InventarIA ligado lá, e responde pelo nome. Daqui só vai o nome (e, no Repor, a duração); nada fica guardado.
 
 def economia_info() -> dict | None:
     try:
@@ -26,8 +25,7 @@ def economia_info() -> dict | None:
     except (OSError, ValueError):
         return None
     ok = isinstance(info, dict) and info.get("chave") and (info.get("url") or info.get("ip_url")) and str(info.get("compras") or "").startswith("/api/")
-    # O EconomIA diz de quais apps aceita compras (compras_de); um mais velho não diz, e só gravava o arquivo com a chave dos consumíveis
-    # ligada
+    # O EconomIA diz de quais apps aceita compras (compras_de); o que não diz só grava o arquivo com a chave dos consumíveis ligada
     de = info.get("compras_de") if ok else None
     if de is not None and not (isinstance(de, list) and "InventarIA" in de):
         return None
@@ -48,9 +46,8 @@ def economia_nota_on() -> bool:
     return economia_on() and (economia_info() or {}).get("nota") is True
 
 
-# O que depende de outro app que não está compartilhando diz por quê, no lugar de sumir calado, como o EconomIA faz. A tela mostra no cartão GerencIA
-# das Integrações (o Valor de hoje), no Vendido (o recebimento) e na ficha de um consumível (as Compras no EconomIA); as ferramentas e as rotas dizem
-# o mesmo.
+# O que depende de outro app que não está compartilhando diz por quê, em vez de sumir calado: no cartão GerencIA das Integrações, no Vendido
+# e na ficha de um consumível; as ferramentas e as rotas dizem o mesmo.
 GERENCIA_DESFAZER = "/api/integracao/desfazer"
 GERENCIA_SEM_DEPRECIACAO = "O GerencIA não está compartilhando a depreciação: ligue Somar os bens no GerencIA."
 ECONOMIA_NAO_COMPARTILHA = "O EconomIA não está compartilhando: ligue em EconomIA › Opções › Reposição › Consumíveis do InventarIA."
@@ -135,9 +132,9 @@ def economia_consumivel(iid: str) -> dict:
     return it
 
 
-# Quem, dos que acabaram ou acabam logo, já está na lista de compras de lá. A pergunta é a de sempre (as compras de um nome), fora da trava do Store,
-# com prazo curto, e a resposta vale LISTA_VALE segundos; o Pôr na lista e o Tirar da lista daqui mudam na hora. Sem resposta (o EconomIA fora do ar
-# ou sem compartilhar), ninguém está na lista: a tela mostra todos.
+# Quem, dos que acabaram ou acabam logo, já está na lista de compras do EconomIA. A pergunta vai fora da trava do Store, com prazo curto, e
+# a resposta vale LISTA_VALE segundos; o Pôr na lista e o Tirar da lista daqui mudam na hora. Sem resposta, ninguém está na lista: a tela
+# mostra todos.
 LISTA_VALE = 180  # por quanto tempo vale a resposta de um nome, em segundos
 LISTA_PRAZO = 3  # o prazo de cada pergunta
 LISTA_PAUSA = 60  # sem resposta, quanto esperar para perguntar de novo
@@ -221,7 +218,7 @@ def _lista_perguntar(it: dict):
 
 
 def _lista_perguntar_todos(itens: list) -> bool:
-    """Pergunta por todos de uma vez. False num de antes, que só responde por um nome."""
+    """Pergunta por todos de uma vez. False no EconomIA que só responde por um nome."""
     desde = time.monotonic()
     try:
         na = economia_pedir("POST", body={"acao": "na_lista", "nomes": [it["name"] for it in itens[:500]]}, prazo=LISTA_PRAZO).get("na_lista")
@@ -237,9 +234,9 @@ def _lista_perguntar_todos(itens: list) -> bool:
 
 
 def lista_conferir(itens: list, todos: list | None = None) -> set:
-    """Pergunta ao EconomIA pelos que faltam e devolve os ids dos que estão na lista de compras. O primeiro vai sozinho: sem
-    resposta, para ali, esquece as de antes (ninguém some da tela) e só pergunta de novo depois de LISTA_PAUSA segundos.
-    Todos, os outros consumíveis em uso, entram quando ele responde por todos de uma vez."""
+    """Pergunta ao EconomIA pelos que faltam e devolve os ids dos que estão na lista de compras. O primeiro vai sozinho: sem resposta, para
+    ali, esquece as anteriores (ninguém some da tela) e só pergunta de novo depois de LISTA_PAUSA segundos. todos: os outros consumíveis
+    em uso, que entram quando ele responde por todos de uma vez."""
     with _LISTA_PEDINDO:
         falta, mais = _lista_falta(itens), _lista_falta(todos or itens)
         if falta or mais:

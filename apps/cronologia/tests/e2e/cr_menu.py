@@ -2,8 +2,8 @@
 # with the tabs Integrações, Placar, Dados, Aparência and Opções (Placar went to Configurações, Férias came to the menu; Sobre last). "‹ Mais", Back
 # and a swipe to the right go back to the menu; the old addresses (/mais/dados…) land on the new place; Mais stays lit in the bottom bar and the
 # sidebar; every screen of Mais fits from 320 px to the computer, light and dark.
-import os, sys, asyncio
-from stack_lib import Stack, URL, SP, check, wait_for, summary
+import asyncio
+from stack_lib import Stack, URL, SP, check, summary
 from mais_lib import open_more
 from playwright.async_api import async_playwright
 

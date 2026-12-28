@@ -5,7 +5,7 @@ from integrations import inventory
 
 
 def remedios_cronologia():
-    """Os remédios cadastrados no CronologIA (1.106.0 grava `remedios` no integracao.json dele): o nome e a dose."""
+    """Os remédios cadastrados no CronologIA (o `remedios` do integracao.json dele): o nome e a dose."""
     j = inventory._integracao_de("cronologia") or {}
     if not isinstance(j.get("remedios"), list):
         return {"itens": [], "aviso": "Atualize o CronologIA (1.106.0 ou mais novo)."}

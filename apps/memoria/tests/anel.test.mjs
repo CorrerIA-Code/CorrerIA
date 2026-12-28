@@ -1,7 +1,7 @@
 // O anel e os ícones do Resumo dos Gráficos.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { render } from "./_lit.mjs";
 
 const { anelDe } = await import("../frontend/src/components/anel.js");

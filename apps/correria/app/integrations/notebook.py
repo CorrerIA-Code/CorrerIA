@@ -24,6 +24,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime
+import contextlib
 
 API = "https://notebook.googleapis.com/v1"
 UPLOAD = "https://notebook.googleapis.com/upload/v1"
@@ -202,7 +203,7 @@ class Notebook:
                 "fontes": usadas, "cheio": bool(cheio_em), "cheio_em": cheio_em,
                 "enviar": {k: self.enviar_on(k, d) for k in ("resumo", "guardar", "pasta")},
                 "ultimos": (d.get("ultimos") or [])[:10], "erro": d.get("erro") or "",
-                "novidades": sorted(d.get("novidades") or [])}  # Os métodos novos só no registro (era um recado para quem programa)
+                "novidades": sorted(d.get("novidades") or [])}  # os métodos novos, só no registro
 
     # ---- o login
     def salvar_cliente(self, client_id, client_secret):
@@ -531,10 +532,8 @@ class Notebook:
                 except OSError as e:
                     self._ultimo(chave, "erro", "", f"Não consegui ler o arquivo ({e.__class__.__name__}).")
                 for x in (arq, os.path.join(pasta, base + ".json")):
-                    try:
+                    with contextlib.suppress(OSError):
                         os.remove(x)
-                    except OSError:
-                        pass
         return n
 
     def _ultimo(self, chave, estado, fonte_id, motivo):

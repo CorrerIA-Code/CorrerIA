@@ -1,7 +1,7 @@
 // tests: MemorIA 1.75.0, do PADROES.md: as escolhas em botões e o ícone do app que leva ao início.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 
 const ler = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const css = ler("frontend/src/styles/styles.js");

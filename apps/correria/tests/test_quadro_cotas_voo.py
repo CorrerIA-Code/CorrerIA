@@ -135,7 +135,7 @@ class TestQuadroCotasEVoo(unittest.TestCase):
         self.assertEqual(pags["voo"]["ic"], "voo")
 
     def test_cotas_direto_nos_graficos_e_ordem_dos_cartoes(self):
-        from unittest import mock
+        import unittest.mock as mock
         import server as S  # noqa: E402
         self.assertIsNotNone(S.CARTAO_RE.match("cotas"))
         fake_cotas = [{"app": "CorrerIA", "apis": [{"nome": "YouTube", "periodo": "dia", "usadas": 12, "limite": 100, "restam": 88}]}]
@@ -151,7 +151,7 @@ class TestQuadroCotasEVoo(unittest.TestCase):
         self.assertEqual(ag["cotas"]["linhas"][1]["nome"], "YouTube · CorrerIA")
 
     def test_1_150_1_o_cartao_aparece_sem_cota_e_tenta_de_novo_em_1_minuto(self):
-        from unittest import mock
+        import unittest.mock as mock
         import server as S  # noqa: E402
         app = {"app": "odisseia", "nome": "OdisseIA", "ferramentas": "/api/integracao/ferramentas"}
         with mock.patch.object(S, "quadro_cotas", return_value=[]), \
@@ -181,7 +181,7 @@ class TestQuadroCotasEVoo(unittest.TestCase):
             self.assertEqual(len(chamadas), 1, "com cotas, espera os 10 minutos")
 
     def test_1_150_1_o_registro_diz_qual_app_nao_mandou(self):
-        from unittest import mock
+        import unittest.mock as mock
         import server as S  # noqa: E402
         from integrations import apps as A  # noqa: E402
         app = {"app": "odisseia", "nome": "OdisseIA", "ferramentas": "/api/integracao/ferramentas"}
@@ -200,7 +200,7 @@ class TestQuadroCotasEVoo(unittest.TestCase):
         self.assertEqual(ditos, ["Cotas: o OdisseIA não mandou as cotas (demorou)"])
 
     def test_texto_cotas_real_com_youtube_notebook_e_chaves(self):
-        from unittest import mock
+        import unittest.mock as mock
         import server as S  # noqa: E402
         cfg = {
             "youtube_chave": "AIzaSyExemploChaveYoutube1234567890",
@@ -223,7 +223,7 @@ class TestQuadroCotasEVoo(unittest.TestCase):
         self.assertTrue(any("Pesquisas (EconomIA)" in n for n in nomes))
 
     def test_texto_cotas_inclui_airlabs_da_cronologia(self):
-        from unittest import mock
+        import unittest.mock as mock
         import server as S  # noqa: E402
         self.assertIn("AirLabs", S.COTAS_F["descricao"])
         self.assertIn("CronologIA", S.COTAS_F["descricao"])

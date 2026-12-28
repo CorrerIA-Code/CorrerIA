@@ -15,7 +15,7 @@ const { installDom } = await import("../_dom.mjs");
 installDom();
 for (const [nome, fn] of Object.entries({ pushState: (s) => (history.state = s), replaceState: (s) => (history.state = s), back() {}, forward() {}, go() {} }))
   if (typeof history[nome] !== "function") history[nome] = fn;
-const { click, controls, text: comNbsp } = await import("../_lit.mjs");
+const { click, text: comNbsp } = await import("../_lit.mjs");
 await import("../../frontend/src/core/cronologia-app.js");
 const { MockApi } = await import("../../frontend/preview/mock-api.js");
 const { parseKind } = await import("../../rootfs/app/services/kinds.js");

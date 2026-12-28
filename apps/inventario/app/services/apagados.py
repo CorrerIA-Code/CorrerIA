@@ -1,10 +1,9 @@
-"""Os Apagados de Mais › Configurações › Dados: o que a pessoa apagou nos últimos 30 dias, inteiro, para o
-Trazer de volta: os itens da casa, os bens, os consumíveis, os vendidos e os cômodos. Como o guardados.js do ResolvIA: em
-o documento apagados do banco, no máximo 300; não vai no Exportar nem no backup da pasta share (o do Home Assistant
-leva). Um erro ao ler ou gravar só vai para o registro: nunca segura nem derruba o pedido de apagar.
+"""Os Apagados (Configurações › Dados): o que a pessoa apagou nos últimos 30 dias, inteiro, para o Trazer de volta. No documento apagados do
+banco, no máximo 300; não vai no Exportar nem no backup da pasta share (o do Home Assistant leva). Um erro ao ler ou gravar só vai para o
+registro: nunca segura nem derruba o pedido de apagar.
 
-Cada um: {id, em (segundos), tipo, comodo (o nome de onde saiu), area (bens, consumiveis ou nada), dado (o registro do inventario.json como estava)}
-e, no que saiu pelo Juntar, junto: true. As fotos e os anexos dele esperam no disco o mesmo tempo (fotos_varrer e anexos_varrer, no server.py)."""
+Cada um: {id, em (segundos), tipo, comodo (o nome de onde saiu), area (bens, consumiveis ou nada), dado (o registro como estava)} e, no
+que saiu pelo Juntar, junto: true. As fotos e os anexos dele esperam no disco o mesmo tempo."""
 from __future__ import annotations
 
 import copy

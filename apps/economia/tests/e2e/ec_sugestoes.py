@@ -6,7 +6,7 @@ import asyncio
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, App, check, espera, fecha_janela, novo_item, pagina, resumo, shot
+from base_e2e import CEP, App, check, espera, novo_item, pagina, resumo, shot
 
 MARCAS = ["Pratinho", "Brilhux", "Tio Zeca"]
 NOMES = ([f"Arroz Branco {m} Tipo 1 5kg" for m in MARCAS] + [f"Arroz Integral {m} 1kg" for m in MARCAS[:2]]

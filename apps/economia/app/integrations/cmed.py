@@ -1,11 +1,11 @@
 """O mesmo remédio, mais barato: a tabela de preços da CMED, que a Anvisa publica.
 
-A planilha (xlsx, uns 13 MB, 80 MB aberta) tem uma linha por apresentação: a substância, o laboratório, os códigos de barras, a dose com a embalagem,
-o tipo (genérico, similar, novo…) e o preço máximo ao consumidor (PMC) por alíquota do ICMS. Ela é lida aos pedaços, num processo à parte (`python3
--I cmed.py planilha base`), e só as colunas usadas ficam, num banco pequeno (`monta`). Só biblioteca padrão.
+A planilha (xlsx, uns 13 MB, 80 MB aberta) tem uma linha por apresentação: a substância, o laboratório, os códigos de barras, a dose com
+a embalagem, o tipo (genérico, similar, novo…) e o preço máximo ao consumidor (PMC) por alíquota do ICMS. Ela é lida aos pedaços, num
+processo à parte (`python3 -I cmed.py planilha base`), e só as colunas usadas ficam, num banco pequeno (`monta`).
 
-`consulta` acha o remédio pelo código de barras ou, sem ele, pelo nome com a dose, e só com certeza: a mesma substância, a mesma dose, a mesma forma
-e a mesma quantidade. Na dúvida, nada: um preço máximo errado é pior que nenhum."""
+`consulta` acha o remédio pelo código de barras ou, sem ele, pelo nome com a dose, e só com certeza: a mesma substância, a mesma dose, a
+mesma forma e a mesma quantidade. Na dúvida, nada: um preço máximo errado é pior que nenhum."""
 import codecs
 import html
 import json

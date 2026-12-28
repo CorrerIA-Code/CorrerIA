@@ -32,9 +32,9 @@ CENTRAL_ARQ = os.environ.get("INV_CENTRAL") or os.path.join(os.path.dirname(SHAR
 CHROME_CORRERIA_ARQ = os.environ.get("INV_CHROME_CORRERIA") or os.path.join(os.path.dirname(SHARE_DIR.rstrip("/")), "correria", "chrome.json")
 EAN_CACHE_FILE = os.path.join(DATA_DIR, "ean_cache.json")
 NFCE_CACHE_FILE = os.path.join(DATA_DIR, "nfce_cache.json")
-_NFCE_CACHE_LOCK = threading.Lock()
+NFCE_CACHE_LOCK = threading.Lock()
 NOTA_PRAZO = 20  # O EconomIA compara cada linha da nota com a lista inteira
-_NFCE_SALVANDO = threading.Lock()  # Uma nota de cada vez (r_nfce_salvar)
+NFCE_SALVANDO = threading.Lock()  # Uma nota de cada vez (r_nfce_salvar)
 MEDIA_ROOT = os.environ.get("INV_MEDIA", "/media")
 PORT = int(os.environ.get("INV_PORT", "8099"))
 ALLOWED_IPS = {ip.strip() for ip in os.environ.get("INV_ALLOW", "172.30.32.2").split(",") if ip.strip()}
@@ -90,15 +90,15 @@ CONS_CATS = {
 CONS_OUTROS = "c-outros"
 # A paleta da família (as 12 cores, a mesma ordem da tela); cada categoria tem uma (cor)
 CORES = ("vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite")
-# a cor de cada uma (o --a do style.css): a barra de cada categoria nos gráficos do relatório em PDF
+# a cor de cada uma (o --a da folha de estilo): a barra de cada categoria nos gráficos do relatório em PDF
 CORES_HEX = {"vermelho": "#ff5a4f", "coral": "#ff8a65", "laranja": "#ffa23e", "ouro": "#f2c14e", "verde": "#8bd45f", "menta": "#4ed3a6",
              "turquesa": "#3ccbda", "azul": "#62b5ff", "indigo": "#8f9bff", "lilas": "#b99bff", "rosa": "#ff77a9", "grafite": "#b5b9c2"}
 # a duração estimada de um consumível, em dias: os atalhos da tela (qualquer número de 1 a 3650 vale)
 DURACOES = ((7, "1 semana"), (15, "15 dias"), (30, "1 mês"), (90, "3 meses"), (180, "6 meses"), (365, "1 ano"))
 AREAS = ("bens", "consumiveis")  # as áreas do sistema, fora da lista de cômodos e sempre depois deles, nesta ordem
 BENS_CATS = ("imoveis", "veiculos")  # os bens fora de casa (casa, terreno, carro); o resto vai em Outros
-# as categorias fixas (sem Renomear nem Apagar): Eletrônicos (as novidades) e, desde a 1.54.0, Utilidades e Veículos
-# (os Recursos de cada equipamento, que a IA diz)
+# as categorias fixas (sem Renomear nem Apagar): Eletrônicos (as novidades), Utilidades e Veículos (os Recursos de cada equipamento, que a
+# IA diz)
 FIXED_CATS = ("eletronicos", "utilidades", "veiculos")
 REC_CATS = ("eletronicos", "utilidades", "veiculos")
 MERC_CATS = FIXED_CATS  # Categorias fixas da lista em lote de Pesquisas da IA › Preços de mercado
@@ -113,16 +113,15 @@ ANEXO_SOLTO_DIAS = 30  # um anexo sem item (o item foi apagado ou vendido e apag
 SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,80}")
 ID_SEQ = re.compile(r"([a-z0-9]{1,8})-(\d{1,6})")  # o id de um item: o código do cômodo de quando nasceu e o número (sal-003)
 BACKUP_NAME = re.compile(r"[^/\\\x00-\x1f.][^/\\\x00-\x1f]{0,150}\.zip", re.I)  # "inventario (1).zip", "- Cópia.zip"; sem barra nem ponto no começo
-HISTORY_NAME = re.compile(r"inventario-(\d{8}-\d{6})(?:-(\d{1,3}))?\.json")  # -2, -3... outra cópia no mesmo segundo
+HISTORY_NAME = re.compile(r"inventario-(\d{8}-\d{6})(?:-(\d{1,3}))?\.json")  # -2, -3…: outra cópia no mesmo segundo
 HISTORY_REASONS = "motivos.json"  # dentro de history/: por que cada cópia foi feita (antes de importar, antes de restaurar)
 
 log = logging.getLogger("inventario")
 
 
 class ApiError(Exception):
-    """msg: a frase para a pessoa. tecnico: o texto do Home Assistant ou da IA como veio, em inglês e com códigos, só para o Registro e o Uso da IA,
-    nunca para a tela. demorou: passou do tempo de esperar a resposta. recusou: o Home Assistant respondeu que não (um pedido que ele não
-    conhece), o que não é falta de resposta."""
+    """msg: a frase para a pessoa. tecnico: o texto do Home Assistant ou da IA como veio, só para o Registro e o Uso da IA, nunca para a
+    tela. demorou: passou do tempo de esperar a resposta. recusou: o Home Assistant respondeu que não, o que não é falta de resposta."""
     tecnico, demorou, recusou = "", False, False
 
     def __init__(self, status: int, msg: str, **extra):

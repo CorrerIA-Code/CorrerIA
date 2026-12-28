@@ -25,7 +25,8 @@ def secao_afim(item, sec):
     return False
 
 
-# a seção de bicho só vale para o item de pet shop; a de saúde, numa loja de outra categoria, só para o item de farmácia
+# A seção de bicho só vale para o item de pet shop (a ração «… Arroz Integral» não é «Arroz integral»); a de saúde, numa loja de outra
+# categoria, só para o item de farmácia (o «Extrato de Própolis»)
 SECOES_PET = {"pet", "pets", "petshop", "cachorro", "cachorros", "cao", "caes", "gato", "gatos", "aquario", "aquarismo", "racao",
               "racoes", "roedores", "passaros", "filhotes"}
 SECOES_SAUDE = {"saude", "saudaveis", "saudavel", "medicamento", "medicamentos", "remedio", "remedios", "suplemento", "suplementos",
@@ -49,9 +50,9 @@ def sem_secao_de_fora(item, cand, eans, cat_item, cat_loja):
 
 
 def categoria_do_item(nome, setores, achou, secoes=()):
-    """A categoria do item: a do setor escolhido na lista; sem ele, a de pet shop ou de farmácia quando metade ou
-    mais dos achados pelo nome estão numa seção de bicho ou de saúde (a ração no corredor de pet do mercado), e então a das
-    lojas que mais o acharam pelo nome (no empate, mercados); None se nenhuma achou. achou: {categoria: lojas}."""
+    """A categoria do item: a do setor escolhido na lista; sem ele, a de pet shop ou de farmácia quando metade ou mais dos achados estão
+    numa seção de bicho ou de saúde (a ração no corredor de pet do mercado), e então a das lojas que mais o acharam (no empate,
+    mercados); None se nenhuma achou. achou: {categoria: lojas}."""
     s = (setores or {}).get(text.norm(nome))
     if s:
         return s
@@ -64,9 +65,8 @@ def categoria_do_item(nome, setores, achou, secoes=()):
 
 
 def filtra_secao(item, loja, cand, eans, cat_item=None, cat_loja=None):
-    """Produto de outra seção da loja não é o item, mesmo com nome parecido: "Carne moída" fica em Açougue › Bovinos e
-    o hambúrguer em Congelados. É o mesmo sinal que o app da loja usa. Sem seção conhecida, não filtra. cat_item e cat_loja:
-    a categoria do item e a da loja (secao_de_fora)."""
+    """Produto de outra seção da loja não é o item, mesmo com nome parecido: "Carne moída" fica em Açougue › Bovinos, e o hambúrguer, em
+    Congelados. Sem seção conhecida, não filtra. cat_item e cat_loja: a categoria do item e a da loja (secao_de_fora)."""
     if cat_item:
         cand = sem_secao_de_fora(item, cand, eans, cat_item, cat_loja)
     firmes = [c for c in cand if item_name.combina(item, c["nome"])]

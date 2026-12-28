@@ -1,6 +1,5 @@
-"""Os Gráficos e o Relatório da jornada: a mesma conta para a tela Gráficos, a tela Relatório, o PDF (o Baixar PDF: o app do Home Assistant no
-Android não imprime) e a ferramenta graficos do CorrerIA. Só os títulos à vista (os tipos ligados e, sem o Guardar o que foi concluído, nada do
-que foi concluído). O PDF é o do pdf.py, o mesmo dos outros apps em Python (tools/iguais.py)."""
+"""Os Gráficos e o Relatório da jornada: a mesma conta para as duas telas, o PDF (o app do Home Assistant no Android não imprime) e a
+ferramenta graficos do CorrerIA. Só os títulos à vista: os tipos ligados e, sem o Guardar o que foi concluído, nada do que foi concluído."""
 from shared import pdf_partes
 import math
 import re
@@ -68,7 +67,7 @@ def limites(periodo, hoje, de="", ate=""):
 
 
 def datas_texto(de, ate, hoje):
-    """O Outro pelo nome das datas, como na tela (o datasTexto do charts.js): «1 a 15 de dez», «23 dez a 5 jan»; um dia só,
+    """O Outro pelo nome das datas, como na tela (o datasTexto da tela): «1 a 15 de dez», «23 dez a 5 jan»; um dia só,
     «15 de dez»; com o ano quando não é o de agora."""
     a, b = date.fromisoformat(de), date.fromisoformat(ate)
     ano = lambda x, antes: "" if x.year == hoje.year else f"{antes}{x.year}"  # noqa: E731
@@ -105,9 +104,9 @@ def _meses(ini, ate):
     return [f"{k // 12:04d}-{k % 12 + 1:02d}" for k in range(primeiro, fim + 1)]
 
 
-# Os Gráficos dizem o que pede atenção, cada um com a frase do bom ou do ruim: a fila cresce ou diminui, o que está parado, há quanto tempo a lista
-# Quero espera e o aviso dos jogos sem plataforma. As plataformas e as categorias ficam só no Relatório da jornada (o rel de cada gráfico; Os
-# gêneros, nos dois). O andamento de cada dia vem do log do server.py (/data/andamento.json)
+# Os Gráficos dizem o que pede atenção, cada um com a frase do bom ou do ruim: a fila cresce ou diminui, o que está parado, há quanto tempo
+# a lista Quero espera e os jogos sem plataforma. As plataformas e as categorias ficam só no Relatório da jornada (o rel de cada gráfico);
+# os gêneros, nos dois. O andamento de cada dia vem do log (/data/andamento.json)
 PARADO = 30  # sem andar há 30 dias: parado
 VELHO = 183  # na lista há mais de 6 meses
 FAIXAS = [(30, "Até 1 mês"), (91, "1 a 3 meses"), (183, "3 a 6 meses"), (365, "6 meses a 1 ano"), (None, "Mais de 1 ano")]
@@ -193,9 +192,9 @@ def ainda(k, icone, titulo, texto):
 
 
 def mes_a_mes(k, icone, titulo, por_mes, meses, unidade, ainda_txt, abertos):
-    """As colunas de um mês a mês (os episódios, as páginas) com o sinal de subir ou cair: o último mês fechado
-    contra o de antes (subiu: bom; caiu: ruim). Sem nada no período, a frase de quando aparece. abertos: os meses que
-    ainda não fecharam (o de agora) ou que as datas do Outro cortam: ficam fora da comparação."""
+    """As colunas de um mês a mês (os episódios, as páginas) com o sinal de subir ou cair: o último mês fechado contra o de antes. Sem nada
+    no período, a frase de quando aparece. abertos: os meses que ainda não fecharam (o de agora) ou que as datas do Outro cortam: ficam
+    fora da comparação."""
     cols = [{"mes": m, "rotulo": MESES[int(m[5:7]) - 1], "ano": m[:4], "n": por_mes.get(m, 0)} for m in meses]
     if not any(c["n"] for c in cols):
         return ainda(k, icone, titulo, ainda_txt)
@@ -213,7 +212,7 @@ def mes_a_mes(k, icone, titulo, por_mes, meses, unidade, ainda_txt, abertos):
 
 def cores_pessoas(pessoas):
     """{id: a cor}: a da pessoa na CronologIA (a mesma da bolinha dela na lista) ou, sem ela, a da ordem da casa entre
-    as que ninguém de lá tem (a conta do corPessoa do format.js)."""
+    as que ninguém de lá tem (a conta do corPessoa da tela)."""
     usadas = {p["cor"] for p in pessoas if p.get("cor") in CORES}
     livres = [c for c in COR_PESSOA if c not in usadas] or COR_PESSOA
     sem = [p["id"] for p in pessoas if p.get("cor") not in CORES]
@@ -559,7 +558,7 @@ def nome_arquivo(r):
     return f"relatorio-da-jornada-{r['dia']}.pdf"
 
 
-# os ícones da tela (os do IC do app.js), para o PDF ficar igual
+# os ícones da tela (os do IC da tela), para o PDF ficar igual
 ICONES = {
     "list": '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
     "bookmark": '<path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
@@ -603,7 +602,7 @@ def altura(g, iw=203.5):
 
 
 def ordenar_cartoes(ids, salvo):
-    """Os cartões na ordem guardada, como o ordenarCartoes do charts.js: um que ela não tem entra no lugar de sempre."""
+    """Os cartões na ordem guardada, como o ordenarCartoes da tela: um que ela não tem entra no lugar de sempre."""
     pos = {k: i for i, k in enumerate(salvo)}
     out = sorted((k for k in ids if k in pos), key=pos.get)
     for i, k in enumerate(ids):
@@ -613,8 +612,8 @@ def ordenar_cartoes(ids, salvo):
 
 
 def gerar_pdf(r, cor="#B99BFF", tinta=None, ordem=(), ocultos=()):
-    """O PDF do relatório (o mesmo da tela): o cabeçalho e os cartões, os números, os avisos, os gráficos e, com o Mostrar itens, os títulos de cada
-    tipo. cor: a cor do app (#rrggbb); tinta: a cor do app que se lê no branco. Ordem e ocultos, os da Ordem dos cartões do Relatório."""
+    """O PDF do relatório, com os mesmos cartões da tela. cor: a cor do app (#rrggbb); tinta: a cor do app que se lê no branco; ordem e
+    ocultos: os da Ordem dos cartões do Relatório."""
     A = pdf.cor_rgb(cor if re.fullmatch(r"#[0-9a-fA-F]{6}", cor or "") else "#B99BFF")
     T = pdf.cor_rgb(tinta) if re.fullmatch(r"#[0-9a-fA-F]{6}", tinta or "") else tuple(c * 0.55 for c in A)
     FG, MUT, LIN, LIN2 = pdf.cor_rgb("#141a22"), pdf.cor_rgb("#5b6573"), pdf.cor_rgb("#e3e7ec"), pdf.cor_rgb("#eef1f4")

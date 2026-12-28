@@ -2,6 +2,7 @@
 # the queue shrinking) and of completions (Ana, Beto, Carla; two repeated tasks), as the server writes them in DATA_DIR (historico_dias.json,
 # historico_itens.json). Invented data only.
 import json
+from pathlib import Path
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -32,5 +33,5 @@ def semear(data, casa="todo.casa", outra="todo.shopping_list", dias=35, lugares7
             feitas.append({"em": em + 60000, "l": casa, "u": "rega", "r": "rega", "n": "Regar as plantas", "ok": k != 9})
         if k % 7 == 0:  # Tirar o lixo: late twice
             feitas.append({"em": em + 120000, "l": casa, "u": "lixo", "r": "lixo", "n": "Tirar o lixo", "ok": k > 14})
-    json.dump({"versao": 1, "inicio": ymd(dias), "dias": d}, open(f"{data}/historico_dias.json", "w", encoding="utf-8"))
-    json.dump({"versao": 1, "vistos": {}, "feitas": feitas}, open(f"{data}/historico_itens.json", "w", encoding="utf-8"))
+    Path(f"{data}/historico_dias.json").write_text(json.dumps({"versao": 1, "inicio": ymd(dias), "dias": d}), encoding="utf-8")
+    Path(f"{data}/historico_itens.json").write_text(json.dumps({"versao": 1, "vistos": {}, "feitas": feitas}), encoding="utf-8")

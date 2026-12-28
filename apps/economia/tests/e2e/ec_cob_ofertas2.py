@@ -61,7 +61,7 @@ async def main():
               document.getElementById('factTop').click(); await dorme(50);
               return [s, T.filtro, T.OF_BUSCA, document.getElementById('ofBusca').value]; }""")
             check(r[0].startswith("Mercado Azul · R$ 10 de desconto · vence em") and r[1:] == ["todas", "", ""], f"o resumo e o Destaque ({r})")
-            r = await pg.evaluate("""() => { const T = ECO_T, t0 = T.TOP_ID; T.TOP_ID = null; document.getElementById('factTop').click(); T.TOP_ID = 'nao-existe';
+            await pg.evaluate("""() => { const T = ECO_T, t0 = T.TOP_ID; T.TOP_ID = null; document.getElementById('factTop').click(); T.TOP_ID = 'nao-existe';
               document.getElementById('factTop').click(); T.TOP_ID = t0; return true; }""")
 
             # -- as ofertas vazias

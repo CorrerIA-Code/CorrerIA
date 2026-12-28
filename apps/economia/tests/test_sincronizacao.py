@@ -551,11 +551,11 @@ class SincronizarAReposicao(BaseSincronizar):
         self.assertEqual((self.compras(), self.desde(), self.ao_inventario()[2:]), ([self.HOJE], comprou, [aviso]), "concluído outra vez: conta")
 
     def test_o_inventario_so_quando_ha_uma_compra_nova(self):
-        """Ele responde em até 6 s por endereço: só é chamado quando há o que dizer, e fora da _cfg_trava (o Salvar da tela esperava)."""
+        """Ele responde em até 6 s por endereço: só é chamado quando há o que dizer, e fora da cfg_trava (o Salvar da tela esperava)."""
         S, vezes = self.S, []
         for nome in ("consumiveis_inventario", "inventario_comprado", "inventario_desfazer"):
             def faz(*a, _nome=nome, _de=getattr(S, nome)):
-                vezes.append((_nome, S._cfg_trava.locked()))
+                vezes.append((_nome, S.cfg_trava.locked()))
                 return _de(*a)
             setattr(S, nome, faz)
         self.passa()

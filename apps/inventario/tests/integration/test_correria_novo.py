@@ -24,7 +24,7 @@ class TelaPeloIngress(ServerCase):
             return json.load(f)
 
     def test_abrir_a_tela_grava_o_endereco(self):
-        st, _, html = self.app.get("", headers={"X-Ingress-Path": TELA})
+        st, _, _html = self.app.get("", headers={"X-Ingress-Path": TELA})
         self.assertEqual(st, 200)
         self.assertEqual(self.info()["tela"], TELA)
         with open(self.app.path("data", "tela.txt"), encoding="utf-8") as f:
@@ -65,7 +65,7 @@ class TelaPeloIngress(ServerCase):
     def test_a_pagina_abre_num_quadro(self):
         for caminho in ("", "?novo=bem&janela=1", "app.js", "style.css"):
             with self.subTest(caminho=caminho):
-                st, h, out = self.app.get(caminho)
+                st, h, _out = self.app.get(caminho)
                 self.assertEqual(st, 200)
                 self.assertNotIn("X-Frame-Options", h)
                 csp = h.get("Content-Security-Policy", "")

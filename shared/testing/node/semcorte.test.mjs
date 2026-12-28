@@ -369,7 +369,7 @@ describe("semcorte: longe da tela", () => {
     const item = (id) => `<div class="item" cv id="${id}">${fileira(["Lançamentos", "Fluxo"], { w: 120 })}</div>`;
     p.html(`<div>${["perto", "meio", "longe", "acima"].map(item).join("")}</div><div style="display: none">${item("escondido")}</div>`, raiz);
     const y = { perto: 100, meio: 1500, longe: 5000, acima: -3000 };
-    for (const [id, top] of Object.entries(y)) raiz.querySelector("#" + id).getBoundingClientRect = () => ({ top: y[id], bottom: y[id] + 80, left: 0, right: 300, width: 300, height: 80 });
+    for (const [id] of Object.entries(y)) raiz.querySelector("#" + id).getBoundingClientRect = () => ({ top: y[id], bottom: y[id] + 80, left: 0, right: 300, width: 300, height: 80 });
     const lidos = new Set();
     const mede = Object.getOwnPropertyDescriptor(Elemento.prototype, "scrollWidth");
     Object.defineProperty(Elemento.prototype, "scrollWidth", { configurable: true, get() { lidos.add(this.closest(".item").id); return mede.get.call(this); } });

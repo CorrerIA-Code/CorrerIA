@@ -140,6 +140,7 @@ async def main():
                         return await r.continue_()
                     perdidas.append((await r.fetch()).status)
                     await r.abort()
+                    return None
                 await pg.route("**/api/reposicao/comprado", perde)
                 await pg.goto(app.url)
                 quer = [("comprado", {"nome": "Sabonete", "em": dia(-1)}), ("desfazer", {"nome": "Sabonete", "dura_ate": dia(40), "em": dia(-1)}),

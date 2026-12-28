@@ -6,6 +6,7 @@ import shutil
 import threading
 import time
 from datetime import datetime
+import contextlib
 
 _TRAVAS = {}
 _GUARDA = threading.Lock()
@@ -18,10 +19,8 @@ def trava(caminho):
 
 
 def apagar(caminho):
-    try:
+    with contextlib.suppress(OSError):
         os.remove(caminho)
-    except OSError:
-        pass
 
 
 def firmar_pasta(pasta):
@@ -86,10 +85,8 @@ def gravar(caminho, conteudo, modo=None):
 
 
 def so_o_app_le(caminho):
-    try:
+    with contextlib.suppress(OSError):
         os.chmod(caminho, 0o600)
-    except OSError:
-        pass
 
 
 def guardar_ruim(caminho, porque="não abriu", log=print, marca=".ruim-"):

@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { Ages } from "../rootfs/app/data/ages.js";
 import { bancoDoApp } from "../rootfs/app/data/tabelas.js";

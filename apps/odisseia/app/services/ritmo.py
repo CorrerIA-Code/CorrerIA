@@ -1,8 +1,6 @@
-"""No seu ritmo, acaba em 9 dias.
-
-O log do andamento (/data/andamento.json, do server.py) diz quantas páginas e quantos episódios cada título andou em cada dia. Daqui sai quanto ele
-anda por dia, no último mês, e, com o que falta, em quantos dias acaba. Com um dia para terminar, quanto por dia. A tela faz a mesma conta com o
-`ritmo` do estado. Só biblioteca padrão."""
+"""No seu ritmo, acaba em 9 dias. O log do andamento diz quantas páginas e quantos episódios cada título andou em cada dia. Daqui sai quanto
+ele anda por dia, no último mês, e, com o que falta, em quantos dias acaba; com um dia para terminar, quanto por dia. A tela faz a mesma
+conta com o `ritmo` do estado."""
 import math
 from datetime import date, timedelta
 

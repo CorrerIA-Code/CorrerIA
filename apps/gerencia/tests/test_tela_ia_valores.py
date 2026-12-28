@@ -66,7 +66,7 @@ class ValoresDaIA(Tela):
         self.assertAlmostEqual(p["bens"] - CASA["hoje"], sum(i["valor_hoje"] for i in ia["investimentos"] if i["tipo"] == "bens"), delta=0.02)
 
     def test_somar_os_bens_desligado(self):
-        ia, p = self.conferir(dados(corrigir=True, bens=False), CASA)
+        ia, _p = self.conferir(dados(corrigir=True, bens=False), CASA)
         self.assertNotIn("bens_da_casa", ia["patrimonio"])
 
     def test_sem_corrigir(self):

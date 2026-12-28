@@ -5,6 +5,7 @@
 # at the person, never at a device: Quem recebe shows only the people (no device names), "sem celular" for one with no phone tied to them in Home
 # Assistant, and never the Avisos of the CronologIA.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -27,7 +28,8 @@ def check(c, label):
     else: failed.append(label)
 fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ="America/Sao_Paulo"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=open(f"{SP}/rvda_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvda_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 
 import json, urllib.request
@@ -183,7 +185,7 @@ async def main():
         check(guardado(DATA)["prefs"]["lists"].get("todo.casa", {}).get("owner") == "Beto", "saving Personalizar while off keeps Beto")
         await a.evaluate("(el) => el._saveAppPrefs({ owners_on: true })"); await pg.wait_for_timeout(700)
         check(await a.evaluate("(el) => el._list('todo.casa').owner") == "Beto", "on again: Beto's, as it was")
-        pres = json.load(open(f"{SHARE}/resolvia/integracao.json"))
+        pres = json.loads(Path(f"{SHARE}/resolvia/integracao.json").read_text())
         check(pres.get("donos") == {"todo.casa": "Beto"}, f"the CronologIA gets it ({pres.get('donos')})")
         await a.evaluate("(el) => el._go('/config/opcoes')"); await pg.wait_for_timeout(700)
         prazos = a.locator(".panel").filter(has_text="Controlar prazos")

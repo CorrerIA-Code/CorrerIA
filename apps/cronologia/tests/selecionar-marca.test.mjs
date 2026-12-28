@@ -2,7 +2,7 @@
 // fora do botão, só fora da seleção.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 
 const src = readFileSync(new URL("../frontend/src/screens/routines/models.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 

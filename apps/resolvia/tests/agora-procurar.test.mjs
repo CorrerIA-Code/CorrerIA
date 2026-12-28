@@ -2,7 +2,7 @@
 // Abrir/Fechar tudo numa linha inteira no alto, e a folha da altura do Resumo ao lado
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 
 const sug = readFileSync(new URL("../frontend/src/screens/suggest.js", import.meta.url), "utf8");
 const css = readFileSync(new URL("../frontend/src/styles/styles.js", import.meta.url), "utf8");

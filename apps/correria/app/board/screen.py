@@ -42,7 +42,7 @@ def _leituras_do_quadro(usa):
     if usa(*board_apps.CASA_Q):  # Os quadros dos números dos apps, da mesma leitura guardada
         apps_ = {**(apps_ or {}), "correria:casa": feeds.quadro_casa()}
     if usa("casa_em_dia"):  # Onde está o último backup
-        apps_ = {**(apps_ or {}), "casa:backup": energy.quadro_backup(), "casa:urgente": home_alerts.correcao_urgente()}  # E a correção urgente
+        apps_ = {**(apps_ or {}), "casa:backup": energy.quadro_backup(), "casa:urgente": home_alerts.correcao_urgente()}
     return apps_
 
 

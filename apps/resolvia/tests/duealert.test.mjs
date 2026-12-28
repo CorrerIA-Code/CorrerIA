@@ -4,8 +4,6 @@ import assert from "node:assert/strict";
 import { dueParts, dueToday, dueText, alertSettings, ingressUrl, DueAlert, ymd } from "../rootfs/app/services/duealert.js";
 import { Store, normalize } from "../rootfs/app/data/store.js";
 import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { tmpDir } from "./_helpers.mjs";
 
 const NOW = new Date(2026, 10, 6, 8, 30); // Fri 6/11/2026 08:30, local

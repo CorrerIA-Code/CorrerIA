@@ -1,7 +1,5 @@
-"""A parte nova de uma saga.
-
-O app já guarda de que coleção é cada filme (TMDB) e cada jogo (IGDB). Uma vez por semana ele lê de novo as coleções do que a casa já viu; a parte
-que sai depois da última vista, e que não está na lista, é a continuação. Só biblioteca padrão; quem lê e grava é o server.py."""
+"""A parte nova de uma saga. O app guarda de que coleção é cada filme (TMDB) e cada jogo (IGDB). Uma vez por semana ele lê de novo as
+coleções do que a casa já viu; a parte que sai depois da última vista, e que não está na lista, é a continuação."""
 from datetime import date, timedelta
 
 from services import regras as R

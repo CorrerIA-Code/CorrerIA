@@ -1,9 +1,6 @@
-"""O YouTube da Tela cheia.
-
-O link colado (watch, youtu.be, shorts, embed, live, playlist) vira o vídeo (ler_link); os Recentes (os últimos vídeos abertos aqui) ficam em
-/data/youtube.json; o título vem do oEmbed do YouTube, sem chave. A busca pelo nome usa a YouTube Data API v3 (search.list) com a chave grátis da
-pessoa (Configurações › Integrações › YouTube), que fica só no config.json (600) e nunca volta para a tela. O youtube_tocar (a IA, pela voz ou pelo
-Pedir algo) deixa o vídeo no `pedido`, que a Tela cheia lê e abre. Só biblioteca padrão."""
+"""O YouTube da Tela cheia. O link colado (watch, youtu.be, shorts, embed, live, playlist) vira o vídeo (ler_link), e o título vem do
+oEmbed, sem chave; os Recentes ficam em /data/youtube.json. A busca pelo nome usa a YouTube Data API v3 com a chave grátis da pessoa, que
+fica só no config.json (600) e nunca volta para a tela. O youtube_tocar (a IA) deixa o vídeo no `pedido`, que a Tela cheia lê e abre."""
 import html
 import http.client
 import json
@@ -14,6 +11,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import contextlib
 
 API = os.environ.get("CORRERIA_YOUTUBE_API", "https://www.googleapis.com/youtube/v3")
 OEMBED = os.environ.get("CORRERIA_YOUTUBE_OEMBED", "https://www.youtube.com/oembed")
@@ -112,10 +110,8 @@ def _pegar(url, timeout=8):
 def _motivo(e):
     """O erro da API do YouTube em palavras de gente."""
     corpo = {}
-    try:
+    with contextlib.suppress(ValueError, http.client.HTTPException, OSError):
         corpo = json.loads(e.read(64 * 1024) or b"{}")
-    except (ValueError, http.client.HTTPException, OSError):
-        pass
     erros = ((corpo.get("error") or {}).get("errors") or [{}]) if isinstance(corpo, dict) else [{}]
     razao = str((erros[0] or {}).get("reason") or "")
     if razao in ("quotaExceeded", "dailyLimitExceeded", "rateLimitExceeded"):

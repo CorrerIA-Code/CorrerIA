@@ -2,7 +2,7 @@
 // existe, Salvar. O código lido como texto.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 
 const ler = (p) => readFileSync(new URL(`../frontend/src/${p}`, import.meta.url), "utf8");
 const arquivos = ["cronologia-app.js", "models.js", "tasks.js", "rewards.js"].map((p) => [p, ler(p)]);

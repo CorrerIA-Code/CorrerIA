@@ -149,8 +149,8 @@ class ErroFormato(ErroBusca):
         super().__init__(msg)
 
 
-def log(msg):
-    print(f"[ofertas] {datetime.now().strftime('%H:%M:%S')} {msg}", flush=True)
+def log(*partes):
+    print("[ofertas]", datetime.now().strftime("%H:%M:%S"), *partes, flush=True)
 
 
 def com_motivo(frase, motivo):

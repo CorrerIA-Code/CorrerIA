@@ -8,7 +8,7 @@ import tempfile
 import unittest
 import urllib.error
 from collections import namedtuple
-from unittest import mock
+import unittest.mock as mock
 
 from tests.test_quadro import Base, Q, S, pedir
 from tests.test_tela_166 import Tela166

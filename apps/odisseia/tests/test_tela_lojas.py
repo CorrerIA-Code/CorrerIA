@@ -5,7 +5,7 @@ import os
 import threading
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests import lojas_falsas as F
 from tests import test_tela as T

@@ -8,7 +8,7 @@ import sys
 import tempfile
 import threading
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests import test_emails as T
 from tests.imap_falso import ImapFalso, mensagem

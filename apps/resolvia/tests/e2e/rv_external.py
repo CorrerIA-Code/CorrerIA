@@ -6,7 +6,7 @@ RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
 INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
-import asyncio, json, os, subprocess, time, shutil
+import asyncio, os, subprocess, time, shutil
 from playwright.async_api import async_playwright
 from banco_lib import guardado
 SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA
@@ -19,9 +19,11 @@ def check(c, label):
     print(("PASS " if c else "FAIL ") + label, flush=True)
     if c: n_ok += 1
     else: failed.append(label)
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo"), stdout=open(f"{SP}/rvx_fake.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvx_fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, MEDIA_DIR=f"{SP}/rvx-media", PORT="8099"), stdout=open(f"{SP}/rvx_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvx_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, MEDIA_DIR=f"{SP}/rvx-media", PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 def stored(): return guardado(DATA)
 async def wait_for(fn, label, tries=40):
@@ -33,6 +35,7 @@ async def wait_for(fn, label, tries=40):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()

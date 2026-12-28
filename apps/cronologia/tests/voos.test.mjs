@@ -205,7 +205,7 @@ describe("integrations/voos.js — Voos (chaves, CRUD, AirLabs e alertas)", () =
 
     v.salvarChave("k-voo");
     const f1 = v.adicionar({ codigo: "LA3021", data: "2026-12-20", nota: "Ida" });
-    const f2 = v.adicionar({ codigo: "G31234", data: "2026-12-20", nota: "Conexão" });
+    v.adicionar({ codigo: "G31234", data: "2026-12-20", nota: "Conexão" });
     const f3 = v.adicionar({ codigo: "TP88", data: "2026-12-30", nota: "Distante" });
 
     // soAtivos atualiza só f1 e f2 (dentro de ontem..amanhã), pula f3

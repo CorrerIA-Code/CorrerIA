@@ -32,7 +32,7 @@ async def anda(pg, quando):
 
 
 async def main():
-    async with tela(config={"usar_ia": True}, init=CAMERA) as (pg, api):
+    async with tela(config={"usar_ia": True}, init=CAMERA) as (pg, _api):
         await anda(pg, "com o histórico")
         await pg.evaluate(QUEBRA, False)
         await anda(pg, "sem a volta")

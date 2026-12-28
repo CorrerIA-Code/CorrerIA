@@ -52,9 +52,9 @@ def quadro_estados():
     return _quadro_cache["estados"] or [], _quadro_cache["areas"] or {}
 
 
-# O que está exposto ao Assist (Configurações › Assistentes de voz › Expor), pelo WebSocket (homeassistant/expose_entity/list: {exposed_entities:
-# {id: {conversation: true|false, …}}}); guardado 60 s. É o que a IA pode ler da casa (casa.Casa e o texto do Quadro). Sem a resposta do Home
-# Assistant, erro: a leitura não sai.
+# O que está exposto ao Assist (Configurações › Assistentes de voz › Expor), pelo WebSocket: homeassistant/expose_entity/list →
+# {exposed_entities: {id: {conversation: true|false, …}}}; guardado 60 s. É o que a IA pode ler da casa (casa.Casa e o texto do Quadro). Sem
+# a resposta do Home Assistant, erro: a leitura não sai.
 _expostos_cache = {"t": 0.0, "v": None}
 EXPOSTOS_SEG = 60
 

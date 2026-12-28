@@ -59,10 +59,9 @@ def beneficios_clube(dado):
     return todos[names.chave_loja(nome)]
 
 
-# ---------- As lojas e os benefícios a cada X, com o aviso no celular ----------
-# Em Configurações › Opções › Lojas: o lojas_cada (dias) e o
-# ben_cada (dias, só com a IA), cada um com o Avisar no celular (lojas_aviso, ben_aviso) e o Quem recebe (lojas_para,
-# ben_para: os person.* do Home Assistant). O laco_sincronizacao chama o lojas_na_hora e o ben_na_hora.
+# As lojas e os benefícios de tempos em tempos, com o aviso no celular: o lojas_cada e o ben_cada (dias; o segundo, só com a IA), cada um
+# com o Avisar no celular (lojas_aviso, ben_aviso) e o Quem recebe (lojas_para, ben_para: os person.* do Home Assistant). O
+# laco_sincronizacao chama o lojas_na_hora e o ben_na_hora.
 BEN_LOTE = 20                  # as lojas de uma vez (a IA é chamada uma vez por loja)
 BEN_CATS = ("farmacias", "mercados", "petshops", "online")
 

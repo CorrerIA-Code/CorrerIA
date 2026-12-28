@@ -2,7 +2,7 @@
 // verdade: tests/integration/dois-celulares.test.mjs e tests/integration/sem-conexao.test.mjs. Tarefas inventadas.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { painel } from "./_painel.mjs";
 import { render, text } from "./_lit.mjs";
 import { F, SEM_CONEXAO, SEM_RESPOSTA, porque, semConexao, naoSalvou } from "../frontend/src/helpers/util.js";

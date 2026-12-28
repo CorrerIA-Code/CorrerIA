@@ -43,10 +43,10 @@ def cartoes_rel(d, aba, tem):
 
 
 def dados_relatorio(d, agora=None, inventario=None, detalhar=False, usuario=""):
-    """O que vai no Relatório de patrimônio (na página e no PDF): a casa toda. inventario: os itens do InventarIA (bens_relatorio), que entram em
-    Bens junto com os bens cadastrados aqui. Patrimônio é o mesmo do Início: os seus investimentos e os bens; o dinheiro de terceiros fica à
-    parte. detalhar: os bens um por um; sem ele, uma linha para os imóveis e outra para os outros bens (Detalhar bens e imóveis). usuario: o nome
-    de quem abriu (do Home Assistant), para a conta dos investimentos de antes num banco com várias pessoas."""
+    """O que vai no Relatório de patrimônio, na página e no PDF: a casa toda. O patrimônio é o mesmo do Início; o dinheiro de terceiros fica
+    à parte. inventario: os itens do InventarIA, que entram em Bens junto com os daqui. detalhar: os bens um por um; sem ele, uma linha
+    para os imóveis e outra para os outros bens. usuario: o nome de quem abriu, para os investimentos sem conta num banco com várias
+    pessoas."""
     ind = d["indices"]
     corrigir = calc.corrige_valores(d)
     bancos = {b.get("id"): b for b in d["bancos"]}
@@ -245,9 +245,8 @@ section{container-type:inline-size}
 @container (max-width:340px){table{font-size:13px}th{font-size:12px}th,td{padding-left:4px;padding-right:4px}th:first-child,td:first-child{padding-left:0}th:last-child,td:last-child{padding-right:0}.rs{display:none}}
 @container (max-width:600px){.inv th:nth-child(2),.inv td:nth-child(2),.inv th:nth-child(4),.inv td:nth-child(4){display:none} .bm{display:inline}}
 @container (min-width:900px){.secoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px;align-items:stretch}.secoes>section{margin-top:0}.cab + .secoes{margin-top:0}}"""
-# As seções do Patrimônio e do Financeiro numa grade (.secoes) que, com 900 px ou mais de relatório (a tela do app no computador), fica com duas
-# colunas, os dois de uma linha com a altura do maior, como os Gráficos do ResolvIA; a página solta (860 px), o celular e o Benefícios e
-# oportunidades ficam com uma. Numa coluna estreita, a tabela esconde o Banco e o Vencimento como no celular (o @container de cada seção).
+# A grade (.secoes) só fica com duas colunas a partir de 900 px de relatório (a tela do app no computador); a página solta (860 px), o
+# celular e o Benefícios e oportunidades ficam com uma. Numa coluna estreita, a tabela esconde o Banco e o Vencimento, como no celular.
 
 
 def cartoes_html(r, por, grade=True, aviso=""):
@@ -276,13 +275,9 @@ def cartoes_html(r, por, grade=True, aviso=""):
 
 @common.valor_junto
 def gerar_relatorio(d, tema=None, inventario=None, detalhar=False, usuario="", parte=False):
-    """O relatório de patrimônio em HTML, para ver; Baixar PDF leva ao mesmo relatório em PDF (o app do Home Assistant no
-    Android não imprime a página). tema: "claro" ou "escuro" (o app manda o que está usando); sem ele, vale o de
-    Mais › Aparência e, no automático, o do Home Assistant ou do aparelho. No papel é sempre claro. inventario: os itens do
-    InventarIA (bens_relatorio). detalhar: os bens um por um (senão, imóveis e bens em duas linhas); o interruptor da página
-    começa desligado e vai junto no Baixar PDF.
-    O cabeçalho é o dos relatórios dos outros apps (o do ResolvIA): o ícone, o app, o título, a contagem e quando;
-    no pé, só quem faz o app."""
+    """O relatório de patrimônio em HTML, para ver; o Baixar PDF leva ao mesmo em PDF, porque o app do Home Assistant no Android não imprime
+    a página. tema: "claro" ou "escuro"; sem ele, o de Mais › Aparência e, no automático, o do Home Assistant ou do aparelho. No papel é
+    sempre claro. detalhar: os bens um por um; o interruptor da página começa desligado e vai junto no Baixar PDF."""
     tema = tema if tema in ("claro", "escuro") else d["ajustes"].get("tema") if d["ajustes"].get("tema") in ("claro", "escuro") else None
     attr_tema = {"claro": ' data-theme="light"', "escuro": ' data-theme="dark"'}.get(tema, "")
     r = dados_relatorio(d, inventario=inventario, detalhar=detalhar, usuario=usuario)
@@ -372,9 +367,8 @@ main{{max-width:860px;margin:0 auto}}
 
 
 def gerar_relatorio_pdf(d, inventario=None, detalhar=False, usuario=""):
-    """O mesmo relatório em PDF (A4 deitada, sempre claro), para baixar e compartilhar: o cabeçalho dos relatórios dos
-    apps (o ícone, GerencIA, o título, a contagem e quando, como no ResolvIA), o resumo, os investimentos e os bens (com
-    quanto mudam por mês e o valor em 1 e em 5 anos), a divisão por banco e, no pé de cada página, quem faz o app e a página."""
+    """O mesmo relatório em PDF (A4 deitada, sempre claro): o resumo, os investimentos e os bens (com quanto mudam por mês e o valor em 1 e
+    em 5 anos) e a divisão por banco."""
     r = dados_relatorio(d, inventario=inventario, detalhar=detalhar, usuario=usuario)
     doc = pdf.Documento("Relatório · GerencIA", deitada=True)
     TXT, MUT, LIN, LIN2 = (0.08, 0.10, 0.13), (0.36, 0.40, 0.45), (0.85, 0.87, 0.90), (0.92, 0.93, 0.95)

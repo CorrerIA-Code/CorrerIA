@@ -1,5 +1,5 @@
 # CronologIA: only the buttons each calendar allows (local, Outlook with and without editing, Google, CalDAV, .ics, holidays); moving an event to another calendar (a copy, then the original deleted).
-import os, sys, asyncio, datetime, re
+import os, sys, asyncio, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
 from playwright.async_api import async_playwright

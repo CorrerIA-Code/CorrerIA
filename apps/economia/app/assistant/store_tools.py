@@ -64,7 +64,7 @@ def _ferr_mudar_loja(a, cfg, of):
         return [r for r, i in info.items() if text.norm(i["nome"]) == n] or [r for r, i in info.items() if n in text.norm(i["nome"])]
     achadas = acha()
     if not achadas and "online" in (cfg.get("categorias") or settings.CATEGORIAS):
-        # A loja online que a última busca não trouxe. A desmarcada sai da busca, e a CorrerIA não achava mais a loja para voltar
+        # A loja online que a última busca não trouxe: a desmarcada sai da busca, e a CorrerIA precisa achá-la para voltar
         fora = {"onli-" + text.slug(m, 30): {"nome": m, "tipo": "Online", "cat": "online", "dist": None, "loja": False, "regional": False} for m in settings.MARKETPLACES.values()}
         info.update(fora)
         achadas = acha()
@@ -95,8 +95,7 @@ def _ferr_cupons(a, cfg, of):
 
 
 def _ferr_roteiro(a, cfg, of):
-    """O Roteiro: as lojas acompanhadas e o total da lista em cada uma (a conta da melhor loja). Só o que falta
-    comprar, como na tela: antes, o que já tinha vindo hoje continuava na soma."""
+    """O Roteiro: as lojas acompanhadas e o total da lista em cada uma (a conta da melhor loja). Só o que falta comprar, como na tela."""
     ordem, n, info = offers.totais_por_loja(cfg, of, so_falta=True)
     _, acompanha = export.redes_acompanhadas(cfg, of)
     lojas = [r for r in info if acompanha(r)]

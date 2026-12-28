@@ -9,7 +9,7 @@ categorias, de quem é cada bloco, arquivar, Relatório em PDF, leitura por IA, 
 
 ## Como é feito
 
-- **O servidor** é Node, só com os módulos dele: `rootfs/app/server.js` e as regras em `rootfs/app/lib/`.
+- **O servidor** é Node, só com os módulos dele: `rootfs/app/server.js` só liga as peças; as rotas estão em `rootfs/app/routes/` e as regras em `rootfs/app/services/`.
 - **A tela** é Lit, em `frontend/src/`. O `rootfs/app/www/` e o `preview/` são gerados pelo `tools/build.py memoria`: não se editam.
 - **A prévia usa a mesma tela**, com o servidor imitado em `frontend/preview/mock-api.js`: se a mudança depende do servidor, imite lá também, porque
   os testes da tela rodam nela.

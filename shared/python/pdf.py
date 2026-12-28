@@ -1,10 +1,9 @@
-"""Um PDF simples, feito à mão (só biblioteca padrão): páginas A4 com texto (Helvetica e Helvetica-Bold, que todo leitor
-de PDF tem), linhas, retângulos, figuras e fotos JPG. Serve para os relatórios (o de patrimônio do GerencIA, o para
-seguro do InventarIA), que precisam ser um arquivo para baixar: o app do Home Assistant no Android não imprime nem salva
-PDF pela página. O mesmo arquivo nos cinco apps em Python (tools/iguais.py): ao mudar um, copie para os outros.
+"""Um PDF simples, feito à mão: páginas A4 com texto (Helvetica e Helvetica-Bold, que todo leitor de PDF tem), linhas, retângulos, figuras e
+fotos JPG. Para os relatórios, que precisam ser um arquivo para baixar: o app do Home Assistant no Android não imprime nem salva PDF pela
+página.
 
-Acentos do português entram pela codificação WinAnsi (cp1252). As setas e os sinais de conta que a Helvetica não tem saem
-com a Symbol, e o emoji, que nenhuma das duas tem, sai do texto (legivel)."""
+Os acentos do português entram pela codificação WinAnsi (cp1252). As setas e os sinais de conta que a Helvetica não tem saem com a
+Symbol, e o emoji, que nenhuma das duas tem, sai do texto (legivel)."""
 import hashlib
 import itertools
 import math

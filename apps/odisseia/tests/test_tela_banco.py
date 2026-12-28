@@ -2,7 +2,7 @@
 passaram para o banco. A casa é inventada e o hoje é 24/11/2026."""
 import os
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests import test_tela as T, test_tela_ingresso as I, test_tela_mais as M
 from tests.apoio import S

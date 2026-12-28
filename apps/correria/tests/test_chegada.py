@@ -5,7 +5,7 @@ import os
 import unittest
 import urllib.error
 from datetime import datetime, timedelta, timezone
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import AppFalso, diz_quem_administra
 from tests.test_rondas import Base, S

@@ -12,6 +12,7 @@ from integrations import cotacoes
 from data import store
 import settings
 from shared import arquivos
+import contextlib
 
 # ---------------------------------------------------------------- senhas dos PDFs (faturas com senha)
 
@@ -57,10 +58,8 @@ def cambio_estado(buscar=True):
         c = c if isinstance(c, dict) else {}
         moedas = {k: v for k, v in (c.get("moedas") or {}).items() if k in cambio.MOEDAS and isinstance(v, dict) and v.get("valor")}
         velho = True
-        try:
+        with contextlib.suppress(ValueError):
             velho = datetime.now() - datetime.fromisoformat(c.get("buscado_em") or "") > timedelta(hours=CAMBIO_HORAS)
-        except ValueError:
-            pass
         if buscar and velho:
             moedas.update(cambio.todas())
             c = {"moedas": moedas, "buscado_em": settings.agora_iso()[:19]}

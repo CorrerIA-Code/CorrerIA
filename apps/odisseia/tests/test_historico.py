@@ -102,7 +102,7 @@ class TestGuardarConcluidos(unittest.TestCase):
         # sensores_fora; o test_configuracoes confere)
         self.assertEqual(S.sensores_fora(d), [S.SENSOR_CONCLUIDOS, S.SENSOR_PROMOCAO], "0.63.0: e o da promoção, sem o Menor preço")
         corridas = []
-        from unittest import mock
+        import unittest.mock as mock
         with mock.patch.object(S.threading, "Thread", lambda target, **k: mock.Mock(start=lambda: corridas.append((target, k.get("kwargs"))))):
             S.mudar_ajustes({"sensores": True})
             S.mudar_ajustes({"historico": False})

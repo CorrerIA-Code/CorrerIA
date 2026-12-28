@@ -1,5 +1,6 @@
 # CronologIA 1.17.0: Semana / Dia: "dia todo" only for events; routines and tasks without a time become a counter (Qualquer hora).
 import os as _os
+from pathlib import Path
 from banco_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
@@ -18,11 +19,12 @@ def check(c, label):
     else: failed.append(label)
 data = f"{SP}/crq-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share"); os.makedirs(f"{SP}/shots", exist_ok=True)
-json.dump({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}, "who_pick": True}}, open(f"{data}/cronologia.json", "w"))
+Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}, "who_pick": True}}))
 procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", CRONOLOGIA_DEV_USER_ID="u-davi", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT))
+with open(f"{data}/app.log", "w") as saida:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT))
 time.sleep(1.2)
 def stored(): return guardado(data)
 ROUTINES = ["Regar as plantas", "Lavar a louça", "Limpar o aquário"]
@@ -33,6 +35,7 @@ async def wait_for(fn, label, tries=40):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 
 async def main():
     async with async_playwright() as p:
@@ -54,7 +57,6 @@ async def main():
         check(counters and all("/" in c for c in counters), f"a counter per day ({counters})")
         await pg.screenshot(path=f"{SP}/shots/crq-semana.png")
         today = a.locator(".tgrid-any .tg-any").first
-        before = (await today.inner_text()).strip()
         # the counter of today: aria says which day
         today = a.locator(".tgrid-any .tg-any[aria-label*='Hoje']")
         if not await today.count(): today = a.locator(".tgrid-any .tg-any").first
@@ -84,7 +86,7 @@ async def main():
         await sheet.locator(".icon-btn[aria-label='Fechar']").first.click(); await pg.wait_for_timeout(300)
         # Lista: the initials on the right of each routine of today (not on the days ahead)
         await a.locator(".seg button", has_text="Lista").click(); await pg.wait_for_timeout(1000)
-        heads = a.locator(".panel.agenda .day-head")
+        a.locator(".panel.agenda .day-head")
         lines = a.locator(".panel.agenda .ev-line")
         n_lines = await lines.count()
         check(n_lines >= 1, f"Lista: rows with initials ({n_lines})")

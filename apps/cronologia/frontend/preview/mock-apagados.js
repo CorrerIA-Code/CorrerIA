@@ -50,7 +50,7 @@ export class MockApagados {
 
   voltar(ids, para) {
     const quais = this.itens.filter((x) => ids.includes(x.id));
-    for (const x of quais) for (const { uid, ...s } of x.series) this.model.create(para || x.cal, s);
+    for (const x of quais) for (const { uid: _uid, ...s } of x.series) this.model.create(para || x.cal, s);
     this.itens = this.itens.filter((x) => !quais.includes(x));
     const cals = [...new Set(quais.map((x) => para || x.cal))];
     return { voltaram: quais.length, haviam: 0, calendario: this.model.calendars[cals[0]].name, cals, falhas: [], faltou: [] };

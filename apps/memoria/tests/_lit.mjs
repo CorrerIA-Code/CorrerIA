@@ -147,9 +147,12 @@ export function fakeHass(answers = {}) {
   };
 }
 
+const { ShellBase } = await import("../frontend/src/shared/shell.js");
+
 /** What the panel gives its mixins, remembering toasts, sheets, haptics and saved prefs. */
-export class Host {
+export class Host extends ShellBase(class {}) {
   constructor(hass = fakeHass()) {
+    super();
     this.hass = hass;
     this.toasts = [];
     this.undos = [];

@@ -3,7 +3,7 @@ import json
 import os
 import unittest
 from datetime import date, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 
@@ -62,11 +62,11 @@ class NoServidor(UnitBase):
         self.addCleanup(p.stop)
         self.store.settings["garantia"] = True
 
-    def item(self, **k):
+    def novo_item(self, **k):
         return self.store.create_items([{"name": "Lava e seca", "room": "sala", "cat": "utilidades", "qty": "1", **k}], "Ana")[0]
 
     def test_junta_so_o_que_sabe(self):
-        it = self.item(value=1200, details="Nota fiscal · Loja Aurora · 10/03/2018")
+        it = self.novo_item(value=1200, details="Nota fiscal · Loja Aurora · 10/03/2018")
         with mock.patch.object(S, "resolvia_consertos", lambda i: [{"nome": "Carla", "valor": 180, "data": iso(-30), "garantia": iso(-1)}, {"nome": "Beto", "valor": None, "data": iso(-60), "garantia": ""}]):
             r = S.conserto_de(it["id"], 600)
         self.assertEqual((r["usado"], r["novo"], r["garantia"], r["prazo"], r["servico"]), ({"valor": 1200.0, "de": "item", "em": ""}, None, None, None, None))
@@ -75,14 +75,14 @@ class NoServidor(UnitBase):
         self.assertIsNone(S.conserto_de(it["id"])["palpite"])  # sem o preço do conserto, só os números
 
     def test_o_valor_de_uma_unidade_e_a_garantia(self):
-        it = self.item(value=900, qty="3", warranty=iso(10))
+        it = self.novo_item(value=900, qty="3", warranty=iso(10))
         r = S.conserto_de(it["id"], 100)
         self.assertEqual((r["usado"]["valor"], r["garantia"], r["palpite"]["acao"]), (300.0, {"ate": iso(10), "dias": 10}, "garantia"))
         self.store.settings["garantia"] = False
         self.assertEqual(S.conserto_de(it["id"], 100)["garantia"], None)
 
     def test_o_preco_de_um_novo_da_pesquisa(self):
-        it = self.item(value=1200)
+        it = self.novo_item(value=1200)
         with mock.patch.object(S, "mercado_ligado", lambda: True):
             self.assertTrue(S.conserto_de(it["id"])["pesquisar"])
             for em, novo in ((iso(-10), {"valor": 2500.0, "em": iso(-10)}), (iso(-120), None)):  # um preço de quatro meses atrás não vale mais
@@ -102,19 +102,19 @@ class NoServidor(UnitBase):
         self.store.settings.update(bens=True, consumiveis=True)
         cons = self.store.create_room({"kind": "consumiveis"})
         c = self.store.create_items([{"name": "Detergente", "room": cons["id"]}], "Ana")[0]
-        for iid, st in ((c["id"], 400), (self.item(name="Apartamento", cat="imoveis")["id"], 400), ("nada-001", 404)):
+        for iid, st in ((c["id"], 400), (self.novo_item(name="Apartamento", cat="imoveis")["id"], 400), ("nada-001", 404)):
             with self.assertRaises(S.ApiError) as e:
                 S.conserto_de(iid, 10)
             self.assertEqual(e.exception.status, st)
 
     def test_a_ferramenta_diz_o_mesmo(self):
-        it = self.item(value=1200, warranty=iso(-5), details="Nota fiscal · Loja Aurora · 10/03/2018")
+        it = self.novo_item(value=1200, warranty=iso(-5), details="Nota fiscal · Loja Aurora · 10/03/2018")
         r = json.loads(F.chamar("consertar_ou_trocar", {"id": it["id"], "preco_conserto": 300}, "Ana"))
         self.assertEqual((r["vale_usado"], r["idade"], r["garantia_ate"], r["palpite"]), (1200.0, "8 anos e 9 meses", iso(-5), {"o_que": "consertar", "motivo": "O conserto custa 25% do que o item vale usado."}))
         for v in (0, "300", True, None):
             with self.assertRaises(values.ErroFerramenta):
                 F.chamar("consertar_ou_trocar", {"id": it["id"], "preco_conserto": v}, "Ana")
-        nada = self.item(name="Quadro")
+        nada = self.novo_item(name="Quadro")
         self.assertIn("não há com o que comparar", json.loads(F.chamar("consertar_ou_trocar", {"id": nada["id"], "preco_conserto": 5}, "Ana"))["palpite"])
 
 

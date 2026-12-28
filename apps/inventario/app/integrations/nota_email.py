@@ -9,7 +9,7 @@ import unicodedata
 from shared import nfce
 
 MAX_EMAILS = 12
-E_NOTA = re.compile(r"\b(nota[a-z]*|nf[ce]{0,2}\d*|danfe\d*|cupo[mn]s?|recibos?|faturas?|comprovantes?|invoice)\b")  # igual ao do app.js
+E_NOTA = re.compile(r"\b(nota[a-z]*|nf[ce]{0,2}\d*|danfe\d*|cupo[mn]s?|recibos?|faturas?|comprovantes?|invoice)\b")  # igual ao da tela
 
 
 def _liso(t):

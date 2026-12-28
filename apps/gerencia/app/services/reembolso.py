@@ -1,13 +1,13 @@
-"""O reembolso que falta cair.
+"""O reembolso que falta cair. A despesa guarda o `reembolso`: {"a": quem devolve (plano, empresa, pessoa ou outro), "nome": de quem, na
+pessoa e no outro, "espera": quanto deve voltar, quando não é tudo, "prazo": em quantos dias (0: sem prazo), "pedido": o dia do Já pedi,
+"entrada": o id do recebimento que fechou, "voltou": quanto dele, quando não é todo, "ok": o dia em que fechou, "desistiu": o dia do Não
+vai voltar}.
 
-A despesa guarda o `reembolso`: {"a": quem devolve (plano, empresa, pessoa ou outro), "nome": de quem, na pessoa e no outro, "espera": quanto deve
-voltar, quando não é tudo, "prazo": em quantos dias (o do plano é o da ANS; 0: sem prazo), "pedido": o dia do Já pedi, "entrada": o id do recebimento
-que fechou, "voltou": quanto dele, quando não é todo, "ok": o dia em que fechou, "desistiu": o dia do Não vai voltar}. No fixo, só o começo (a, nome,
-espera, prazo) e o "desde" (AAAA-MM): cada mês pago, ou comprado no cartão, é um reembolso; o mês que tem o seu (ou None, que é não pedir) vale por
-si. Nas parcelas de uma compra, o mesmo em todas: o reembolso é do gasto inteiro. As mesmas contas do app.js (reembolsoDe, reembolsos,
-entradasReembolso e avisosReembolso).
+No fixo, só o começo (a, nome, espera, prazo) e o "desde" (AAAA-MM): cada mês pago, ou comprado no cartão, é um reembolso; o mês que tem
+o seu (ou None, que é não pedir) vale por si. Nas parcelas de uma compra, o mesmo em todas: o reembolso é do gasto inteiro. As mesmas
+contas da tela (reembolsoDe, reembolsos, entradasReembolso e avisosReembolso).
 
-O prazo do plano de saúde: 30 dias, contados do pedido (gov.br/ans/pt-br/assuntos/consumidor/reembolso)."""
+O prazo do plano de saúde é o da ANS: 30 dias, contados do pedido (gov.br/ans/pt-br/assuntos/consumidor/reembolso)."""
 import math
 import re
 
@@ -131,10 +131,9 @@ def _candidatos(d, hoje):
 
 
 def itens(d, hoje):
-    """[{id, ids, data, nome, valor, espera, quem, estado, dias, prazo, passou,...}], um por gasto (as parcelas juntas).
-
-    estado: pagar (o gasto ainda vai ser pago), pedir, pedido, caiu ou desistiu. Primeiro o que passou do prazo, depois o que falta pedir, o pedido e
-    o que falta pagar, do mais antigo ao mais novo; no fim os fechados, do mais novo ao mais antigo."""
+    """[{id, ids, data, nome, valor, espera, quem, estado, dias, prazo, passou, ...}], um por gasto (as parcelas juntas). estado: pagar (o
+    gasto ainda vai ser pago), pedir, pedido, caiu ou desistiu. Primeiro o que passou do prazo, depois o que falta pedir, o pedido e o
+    que falta pagar, do mais antigo ao mais novo; no fim os fechados, do mais novo ao mais antigo."""
     recs, ls = _candidatos(d, hoje)
     entram, dia, juntos = {l.get("id"): l for l in d.get("lancamentos", []) if l.get("tipo") == "receita"}, hoje.isoformat(), {}
     for l in ls:

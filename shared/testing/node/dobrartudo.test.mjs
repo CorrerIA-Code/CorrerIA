@@ -135,7 +135,7 @@ describe("dobrartudo: o toque", () => {
   });
 
   it("data-todas: o app desenha as outras abas antes (detail.espera) e volta depois; fecha os cartões de todas", async () => {
-    const { p, raiz, $, abertos } = app(`
+    const { raiz, $, abertos } = app(`
       <div class="page"><div class="busca-linha"><button class="dobrar-tudo" data-todas data-cabecas=".panel > .fold-head" data-escopo=".page"></button></div>
         <section class="panel"><div class="fold-head" aria-expanded="true">IA</div></section>
         <section class="panel"><div class="fold-head" aria-expanded="true">Falar</div></section>
@@ -155,7 +155,7 @@ describe("dobrartudo: o toque", () => {
   });
 
   it("data-todas num app que não responde: só o que está à vista", async () => {
-    const { p, $, abertos } = app(`<div class="page"><button class="dobrar-tudo" data-todas data-escopo=".page"></button>
+    const { $, abertos } = app(`<div class="page"><button class="dobrar-tudo" data-todas data-escopo=".page"></button>
       <div aria-expanded="true">Um</div><div aria-expanded="true">Dois</div><div aria-expanded="true" hidden>Três</div></div>`);
     await dobrarTudo.alternar($(".dobrar-tudo"));
     assert.deepEqual(abertos(), ["Três"]);

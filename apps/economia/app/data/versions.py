@@ -8,6 +8,7 @@ from datetime import datetime
 from data import config, documents, files as data_files
 import settings
 import state
+import contextlib
 
 # ---------- versões anteriores do config.json ----------
 _versao = {"ultima": 0.0}
@@ -38,16 +39,14 @@ def guardar_versao(motivo="auto", forcar=False):
         cfg["_dados"] = {arq: data_files.ler_json(os.path.join(settings.DATA, arq)) for arq in DADOS_COPIA}
     data_files.gravar_json(os.path.join(settings.VERSOES, nome), cfg)
     _versao["ultima"] = time.time()
-    # as automáticas e as de antes de uma mudança contam à parte, MAX_VERSOES de cada; uma automática nunca tira a de antes de importar,
-    # restaurar ou começar do zero. E as de antes de limpar a lista também à parte. Limpar a lista não pede quem administra, e três seguidas
-    # tiravam as de antes de importar, restaurar ou começar do zero
+    # As automáticas, as de antes de uma mudança e as de antes de limpar a lista contam à parte, MAX_VERSOES de cada: uma automática nunca
+    # tira a de antes de importar, restaurar ou começar do zero. Limpar a lista não pede quem administra: junto, três seguidas tirariam
+    # essas
     grupo = next((g for g in ("-auto.json", "-limpar.json") if nome.endswith(g)), "")
     for velho in sorted(f for f in os.listdir(settings.VERSOES) if f.endswith(".json")
                         and (f.endswith(grupo) if grupo else not f.endswith(("-auto.json", "-limpar.json"))))[:-settings.MAX_VERSOES]:
-        try:
+        with contextlib.suppress(OSError):
             os.remove(os.path.join(settings.VERSOES, velho))
-        except OSError:
-            pass
     return nome
 
 
@@ -73,7 +72,7 @@ def restaurar_versao(nome):
     if not isinstance(d, dict):
         raise settings.ErroBusca("Versão não encontrada.")
     dados = d.pop("_dados", None)  # a versão de antes do Começar do zero ou de restaurar: os outros dados voltam como eram
-    with state._cfg_trava:
+    with state.cfg_trava:
         guardar_versao("restaurar", forcar=True)
         d["rev"] = config._rev_atual()
         novo = _restaurar(d, {arq: dados.get(arq) for arq in DADOS_COPIA} if isinstance(dados, dict) else None)

@@ -1,5 +1,6 @@
 # 1.262.0 (the banco SQLite): Mais › Configurações › Dados › Exportar with the line «Banco de dados (SQLite)» and its Baixar banco (only for who administers), the file that comes, and the card of when the data did not go into the banco.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 import json, os, shutil, sqlite3, subprocess, sys, time
 from playwright.sync_api import sync_playwright
@@ -13,14 +14,16 @@ DATA, SHARE = f"{SP}/crbc-data", f"{SP}/crbc-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 os.makedirs(f"{DATA}/media")
 os.makedirs(f"{SP}/shots", exist_ok=True)
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, FAKE_MEDIA_DIR=f"{DATA}/media", TZ=TZ), stdout=open(f"{SP}/crbc_fake.log", "a"), stderr=subprocess.STDOUT)
+with open(f"{SP}/crbc_fake.log", "a") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, FAKE_MEDIA_DIR=f"{DATA}/media", TZ=TZ), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 def abre_app():
     global app
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", CRONOLOGIA_DEV_USER_ID="u-davi", CRONOLOGIA_DEV_USER_NAME="Davi", MEDIA_DIR=f"{DATA}/media", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"http://127.0.0.1:{HA_PORT}/api", HA_TOKEN="test", BRASILAPI_URL="http://127.0.0.1:9/api", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=open(f"{SP}/crbc_app.log", "a"), stderr=subprocess.STDOUT)
+    with open(f"{SP}/crbc_app.log", "a") as saida:
+        app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", CRONOLOGIA_DEV_USER_ID="u-davi", CRONOLOGIA_DEV_USER_NAME="Davi", MEDIA_DIR=f"{DATA}/media", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"http://127.0.0.1:{HA_PORT}/api", HA_TOKEN="test", BRASILAPI_URL="http://127.0.0.1:9/api", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
     time.sleep(1.2)
 # a house of before the banco
-json.dump({"version": 1, "calendars": {"calendar.pessoal": {"name": "Agenda da Ana", "color": "menta"}}, "app": {}}, open(f"{DATA}/cronologia.json", "w"))
+Path(f"{DATA}/cronologia.json").write_text(json.dumps({"version": 1, "calendars": {"calendar.pessoal": {"name": "Agenda da Ana", "color": "menta"}}, "app": {}}))
 abre_app()
 URL = f"http://127.0.0.1:{APP_PORT}/"
 passed, failed = 0, []

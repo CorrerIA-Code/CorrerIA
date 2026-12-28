@@ -11,13 +11,12 @@ import urllib.parse
 import threading
 import unittest
 from http.server import ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
 from playwright.sync_api import sync_playwright
 
 from tests.base import importar_servidor, AppFalso, MetaFalsa, ServidorFalso, ANA, apagar_pasta, remover, esperar_quadro
 S = importar_servidor()
-from services import rondas  # noqa: E402
 from integrations import apps  # noqa: E402
 
 TOKEN = "EAAtoken-de-teste-0000-1234"
@@ -105,6 +104,7 @@ class Tela(unittest.TestCase):
                 if "ERR_ABORTED" not in str(e) or vez == 2:
                     raise
                 self.pg.wait_for_timeout(150)
+        return None
 
     def opcoes(self, aba=None):
         """O Mais (os três pontos no alto da conversa) e, nele, Configurações; aba: apps, whatsapp, mcp, dados ou aparencia."""
@@ -5667,7 +5667,7 @@ for _n, _f in (("test_1_124_graficos_da_casa", _casa_graficos), ("test_1_124_gra
 def _quadros_125(self):
     """Os quadros novos nos Gráficos, a 390 px e numa TV (1920 x 1080), cada um com as linhas da casa inventada (os exemplos do servidor: Regar as
     plantas, Jogo Exemplo…)."""
-    from unittest import mock
+    import unittest.mock as mock
     novos = ("saude", "piorou", "acaba", "orcamento", "pendencias", "paradas_mem", "puladas", "novidades_jogos")
     for alvo, v in (("quadro_casa", S.QUADRO_CASA_EXEMPLO), ("quadro_extras", S.QUADRO_EXTRAS_EXEMPLO), ("quadro_saude", S.QUADRO_SAUDE_EXEMPLO)):
         p = mock.patch.object(S, alvo, return_value=v)
@@ -5740,7 +5740,7 @@ Tela.test_1_127_relatorio_com_os_graficos_da_casa = _relatorio_casa
 
 def _quadros_128(self):
     """Os quatro quadros novos nos Gráficos, com as linhas dos exemplos do servidor; o que caiu e o feriado longo em verde, o que subiu em vermelho."""
-    from unittest import mock
+    import unittest.mock as mock
     novos = ("subiram", "precos", "compras_semana", "feriados")
     p = mock.patch.object(S, "quadro_extras", return_value=S.QUADRO_EXTRAS_EXEMPLO)
     p.start()

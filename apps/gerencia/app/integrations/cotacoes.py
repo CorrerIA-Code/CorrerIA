@@ -1,7 +1,6 @@
-"""Cotações da B3 pela brapi: o preço de uma ação, fundo imobiliário, ETF ou BDR pelo código (PETR4, MXRF11).
-
-Só biblioteca padrão. A chave é a de cada casa (o plano grátis da brapi dá 15 mil consultas por mês, um ativo por consulta); vai no cabeçalho
-Authorization, nunca no endereço. Quem guarda a chave e decide quando atualizar é o server.py."""
+"""As cotações da B3 pela brapi: o preço de uma ação, fundo imobiliário, ETF ou BDR pelo código (PETR4, MXRF11). A chave é a de cada casa (o
+plano grátis dá 15 mil consultas por mês, um ativo por consulta) e vai no cabeçalho Authorization, nunca no endereço. Quem a guarda e
+decide quando atualizar é o quotes.py."""
 import http.client
 import json
 import os

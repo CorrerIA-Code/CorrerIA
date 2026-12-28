@@ -1,11 +1,10 @@
-"""A busca com fonte, pelo Gemini com a busca do Google, para as respostas de hoje virem com as fontes. A chave do Gemini fica no CorrerIA
-(a central: share/correria/central.json, sem segredo; o pedido vai a ele com a chave do correria.json daqui). Saiu a chave própria (o
-/data/gemini.key e o pedido direto ao Google). com o CorrerIA, o central.json lista em buscar.ia as IAs que buscam (o Claude com a busca
-na web, o Gemini com a Busca do Google) e o pedido pode levar "ia"; sem a lista (o CorrerIA antigo), só o Gemini, sem o "ia".
+"""A busca com fonte: as respostas de hoje, com as páginas de onde vieram. A chave fica no CorrerIA (share/correria/central.json, sem
+segredo; o pedido vai a ele com a chave do correria.json daqui). O central.json lista em buscar.ia as IAs que buscam, e o pedido pode
+levar "ia"; sem a lista (um CorrerIA antigo), só o Gemini, sem o "ia".
 
 Daqui só saem a marca, o modelo e a categoria do item: nunca o nome, os detalhes, o cômodo, o valor, quem cadastrou, o número de série, o
-IMEI ou o telefone (pergunta recebe só os três; limpo tira o que parece um deles). A resposta fica guardada por marca e modelo 30 dias (o
-cache em /data/busca.json, junto das conferências de recall: as de cada mês e os recalls já vistos, recall_novo)."""
+IMEI ou o telefone (pergunta recebe só os três; limpo tira o que parece um deles). A resposta fica 30 dias por marca e modelo em
+/data/busca.json, junto das conferências de recall (recall_novo)."""
 from __future__ import annotations
 
 import http.client
@@ -66,16 +65,16 @@ def pergunta(marca, modelo, categoria, guarda: str = "") -> tuple[str, str]:
     instr = "\n".join(x for x in [
         guarda,
         "Procure na web, com a busca do Google, o manual oficial deste produto e se há recall dele no Brasil.",
-        "- Manual: prefira o PDF no site do fabricante; senão, a página oficial de suporte ou de downloads do modelo. "
-        "Nunca um site de terceiros que cobra ou pede cadastro.",
-        "- Recall: os avisos de recall da Senacon (Ministério da Justiça, consumidor.gov.br e o portal de recalls), dos "
-        "Procons e do site do fabricante no Brasil. Só conta o recall deste modelo (ou de um lote dele).",
+        ("- Manual: prefira o PDF no site do fabricante; senão, a página oficial de suporte ou de downloads do modelo. "
+        "Nunca um site de terceiros que cobra ou pede cadastro."),
+        ("- Recall: os avisos de recall da Senacon (Ministério da Justiça, consumidor.gov.br e o portal de recalls), dos "
+        "Procons e do site do fabricante no Brasil. Só conta o recall deste modelo (ou de um lote dele)."),
         "Responda só com um JSON, sem texto antes ou depois:",
         '{"resumo": "", "manual": {"url": "", "titulo": ""}, "recall": {"ha": false, "resumo": "", "url": ""}}',
         "- resumo: até 3 frases curtas em português do Brasil, para quem tem o produto em casa.",
         "- manual.url: o endereço do manual que você abriu na busca (vazio se não achou). manual.titulo: o nome do arquivo ou da página.",
-        "- recall.ha: true só com um aviso de recall deste modelo no Brasil; recall.resumo: o defeito e o que fazer; "
-        "recall.url: o aviso.",
+        ("- recall.ha: true só com um aviso de recall deste modelo no Brasil; recall.resumo: o defeito e o que fazer; "
+        "recall.url: o aviso."),
         "Não invente endereços: só os que apareceram na busca.",
     ] if x)
     return p, instr
@@ -147,8 +146,8 @@ def links(r: dict) -> set[str]:
 
 # ---------------------------------------------------------------- a central do CorrerIA
 def central(arq: str) -> dict | None:
-    """O central.json do CorrerIA, quando ele oferece a busca ({urls, rota, modelo, ia?}); senão None. ia: as IAs que podem buscar (buscar.ia, só os
-    ids de IAS, sem repetir); sem ela, o CorrerIA antigo (só o Gemini)."""
+    """O central.json do CorrerIA, quando ele oferece a busca ({urls, rota, modelo, ia?}); senão None. ia: as IAs que podem buscar (só os
+    ids de IAS, sem repetir); sem ela, só o Gemini."""
     try:
         with open(arq, encoding="utf-8") as f:
             info = json.load(f)
@@ -198,8 +197,8 @@ def _erro_central(e: urllib.error.HTTPError, ia: str = "correria.gemini") -> Err
 
 
 def pela_central(info: dict, chave: str, perg: str, instr: str, timeout: float = 90, ia: str | None = None) -> dict:
-    """POST <url><rota> (depois o ip_url), com a chave do correria.json: {texto, dados?, fontes, modelo}. ia: o Claude ou o Gemini escolhido, só com
-    o buscar.ia do central.json (sem ela, a central usa o ia_padrao)."""
+    """POST <url><rota> (depois o ip_url), com a chave do correria.json: {texto, dados?, fontes, modelo}. ia: a escolhida, só com o
+    buscar.ia do central.json (sem ela, a central usa o ia_padrao)."""
     corpo = json.dumps({"pergunta": perg, "instrucoes": instr, "formato": "json", **({"ia": ia} if ia else {})}, ensure_ascii=False).encode()
     for base in info["urls"]:
         req = urllib.request.Request(base + info["rota"], data=corpo, method="POST", headers={

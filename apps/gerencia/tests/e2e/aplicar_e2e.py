@@ -82,7 +82,7 @@ with sync_playwright() as p:
     tem(' '.join(pg.locator('.ia-atualiza').all_inner_texts()), 'Aplica R$ 3.000,00 em ' + cdb['nome'], 'IA: entende que é um aporte no CDB')
     v0 = inv(cdb['id'])['valor']; n1 = len(get('api/state')['lancamentos'])
     pg.click('[data-a="ia-salvar"]'); pg.wait_for_timeout(900)
-    d = get('api/state'); x = inv(cdb['id'])
+    x = inv(cdb['id'])
     perto(x['valor'], v0 + 3000, 'IA: soma no CDB')
     # Novo aporte: a aplicar não pede investimento; aplicado pede e soma
     pg.click('#nav [data-v="caixa"]'); pg.wait_for_timeout(300)

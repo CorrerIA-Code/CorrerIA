@@ -1,8 +1,7 @@
-"""Guardar para as contas do ano: quanto separar por mês para o que não vence todo mês (IPVA, IPTU, seguro).
-
-Entram os fixos de despesa de Todo ano ou de tantos em tantos meses. Ficam de fora os aportes e o que já sai descontado de um recebimento. O que
-entra uma vez por ano (o 13º) desconta da conta quando a pessoa marca, em ajustes.ano_conta; onde o dinheiro fica guardado é um investimento, em
-ajustes.ano_inv. As mesmas contas do contasDoAno do cash-flow.js."""
+"""Guardar para as contas do ano: quanto separar por mês para o que não vence todo mês (IPVA, IPTU, seguro). Entram os fixos de despesa de
+Todo ano ou de tantos em tantos meses, sem os aportes e o que já sai descontado de um recebimento. O que entra uma vez por ano (o 13º)
+desconta da conta quando a pessoa marca, em ajustes.ano_conta; onde o dinheiro fica guardado é um investimento, em ajustes.ano_inv. As
+mesmas contas do contasDoAno da tela."""
 import math
 from datetime import date
 

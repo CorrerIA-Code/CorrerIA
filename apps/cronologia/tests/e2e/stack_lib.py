@@ -2,6 +2,7 @@
 # app on the ports of E2E_HA_PORT / E2E_APP_PORT (8123 / 8099 by default, so two runs can live
 # side by side), reads the fake's calendars and phone notifications, and the PASS/FAIL checks.
 import asyncio, json, os, shutil, subprocess, time, urllib.request
+from pathlib import Path
 from banco_lib import guardado
 
 REPO = os.environ.get("E2E_CRONOLOGIA", "")
@@ -38,19 +39,21 @@ class Stack:
         self.dir = f"{SP}/{name}-data"
         shutil.rmtree(self.dir, ignore_errors=True)
         os.makedirs(f"{self.dir}/media"); os.makedirs(f"{self.dir}/share")
-        if data is not None: json.dump(data, open(f"{self.dir}/cronologia.json", "w"))
+        if data is not None: Path(f"{self.dir}/cronologia.json").write_text(json.dumps(data))
         env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{self.dir}/media", FAKE_HA_PORT=HA_PORT, **(fake_env or {}))
-        self.fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=open(f"{self.dir}/fake.log", "w"), stderr=subprocess.STDOUT)
+        with open(f"{self.dir}/fake.log", "w") as saida:
+            self.fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
         time.sleep(0.6)
         aenv = dict(os.environ, TZ="America/Sao_Paulo", PORT=APP_PORT, CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"{HA}/api", HA_TOKEN="dev", DATA_DIR=self.dir, MEDIA_DIR=f"{self.dir}/media", SHARE_DIR=f"{self.dir}/share", **(app_env or {}))
-        self.app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=open(f"{self.dir}/app.log", "w"), stderr=subprocess.STDOUT)
+        with open(f"{self.dir}/app.log", "w") as saida:
+            self.app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
         for _ in range(60):
             if "calendários encontrados" in self.app_log(): break
             time.sleep(0.1)
     def stop(self):
         for p in (self.app, self.fake): p.kill()
-    def fake_log(self): return open(f"{self.dir}/fake.log").read()
-    def app_log(self): return open(f"{self.dir}/app.log").read()
+    def fake_log(self): return Path(f"{self.dir}/fake.log").read_text()
+    def app_log(self): return Path(f"{self.dir}/app.log").read_text()
     def stored(self): return guardado(self.dir)
     def notifications(self): return json.loads(urllib.request.urlopen(f"{HA}/dev/notifications").read())
     def fire(self, event_type, data):

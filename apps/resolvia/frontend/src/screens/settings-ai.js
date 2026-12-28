@@ -1,6 +1,6 @@
 // Configurações › Integrações: Usar IA, Falar, Uso da IA, Memória da IA e os sensores. Mixed into <resolvia-panel>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
-import { temHA } from "../core/resolvia-panel.js";
+import { temHA } from "../shared/basics.js";
 import { icon } from "../core/keys.js";
 import { AiPanels } from "../shared/ai-panels.js";
 

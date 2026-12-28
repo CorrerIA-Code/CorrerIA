@@ -45,7 +45,7 @@ async def body(r, p):
         await pg.wait_for_timeout(300)
 
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "cel", "light")
+    _ctx, pg = await r.page(b, "cel", "light")
     await pg.set_viewport_size({"width": 390, "height": 844})
     await r.open(pg, "#/", ".tag")
     tela = await pg.evaluate(TELA)

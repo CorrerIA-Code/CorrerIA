@@ -14,11 +14,9 @@ from services import fuel, numbers, offers, options, restock
 import settings
 from stores import site_age
 
-# A loja onde a lista toda sai mais barata e as ofertas dos itens da lista, publicados com os Sensores ligados quando mudam (a lista ou a
-# busca; o laço olha a cada minuto) e a cada 15 minutos (o Home Assistant pode ter reiniciado): SE-EC1, o sensor.economia_hora_de_repor (a
-# Reposição), e SE-EC2, o sensor.economia_gasolina (só com os Postos de combustível); o nome de cada um é o id do indicadores
-# (graficos.indicadores). pub: os que foram ao Home Assistant na última vez (o que sai da lista é tirado de lá); visto: quando o laço
-# conferiu se ainda estão lá.
+# Os sensores: a melhor loja e as ofertas da lista, a hora de repor e a gasolina (só com os Postos). Publicados quando mudam (o laço olha a
+# cada minuto) e a cada 15 minutos (o Home Assistant pode ter reiniciado). O nome de cada um é o id do indicadores. pub: os que foram ao
+# Home Assistant na última vez (o que sai da lista é tirado de lá); visto: quando o laço conferiu se ainda estão lá.
 SENSOR_REPOR = "sensor.economia_hora_de_repor"
 SENSOR_GASOLINA = "sensor.economia_gasolina"
 SENSORES_LISTA = ("sensor.economia_melhor_loja", "binary_sensor.economia_oferta", SENSOR_REPOR, SENSOR_GASOLINA)
@@ -29,10 +27,9 @@ _sensores_trava = threading.Lock()
 
 
 def estados_lista(cfg=None, of=None):
-    """{entidade: corpo} dos dois sensores. A melhor loja é a loja física acompanhada que tem preço de mais itens da lista
-    e, entre elas, a de menor total (com a quantidade de cada item; o clube só nas lojas em que a pessoa é sócia); a
-    economia é contra a média das lojas em cada item. A oferta liga com uma oferta das lojas acompanhadas (sem as
-    escondidas) que bate com um item da lista (todas as palavras do item no nome da oferta, como no economia_preco)."""
+    """{entidade: corpo} dos dois sensores da lista. A melhor loja é a loja física acompanhada que tem preço de mais itens da lista e, entre
+    elas, a de menor total; a economia é contra a média das lojas em cada item. A oferta liga com uma oferta das lojas acompanhadas que é
+    um item da lista (ofertas_da_lista)."""
     cfg = config.ler_config() if cfg is None else cfg
     of = site_age.marca_sites_novos((data_files.ler_json(settings.OFERTAS, {}) or {}) if of is None else of)
     ordem, n_itens, info = offers.totais_por_loja(cfg, of)
@@ -57,10 +54,9 @@ def estados_lista(cfg=None, of=None):
 
 
 def estado_hora_de_repor(cfg, hoje=None):
-    """os itens da Reposição na hora de repor que não estão na lista (o Para repor do Agora entra também com os que vencem em até 7
-     dias; aqui, esses ficam em proximos_7_dias), a mesma conta do hora_de_repor do indicadores: o número no estado; itens (nome e desde
-     quando), o
-     mais antigo primeiro; proximos_7_dias (nome e quando), os que voltam na semana."""
+    """Os itens da Reposição na hora de repor que não estão na lista, a mesma conta do hora_de_repor do indicadores: o número no estado;
+    itens (nome e desde quando), o mais antigo primeiro; proximos_7_dias (nome e quando), os que voltam na semana (no Agora da tela, eles
+    entram no Para repor)."""
     hoje = hoje or dates.hoje_br()
     ate = (datetime.strptime(hoje, "%Y-%m-%d") + timedelta(days=7)).date().isoformat()
     na_lista = {text.norm(config.nome_item(i)) for i in cfg.get("lista") or [] if config.nome_item(i)}
@@ -79,10 +75,9 @@ def estado_hora_de_repor(cfg, hoje=None):
 
 
 def estado_gasolina(hoje=None):
-    """o preço médio da gasolina do mês na cidade da casa, o mesmo do gráfico Combustível e do gasolina do
-     indicadores (graficos.combustivel, de /data/combustivel_mes.json); sem preço, unknown. R$/L sem device_class (o monetary do
-     Home Assistant não aceita por litro). etanol, abasteca_com (etanol até 70% da gasolina, graficos.ETANOL_VALE) e
-     variacao_mes (em %, contra o mês de antes; vazio sem ele)."""
+    """O preço médio da gasolina do mês na cidade da casa, o mesmo do gráfico Combustível; sem preço, unknown. R$/L sem device_class: o
+    monetary do Home Assistant não aceita por litro. etanol, abasteca_com (etanol até 70% da gasolina, graficos.ETANOL_VALE) e
+    variacao_mes (em %, contra o mês de antes; vazio sem ele)."""
     hoje = hoje or dates.hoje_br()
     serie = data_files.ler_json(numbers.COMB_MES, {}) or {}
     c = graficos.combustivel(serie if isinstance(serie, dict) else {}, hoje)

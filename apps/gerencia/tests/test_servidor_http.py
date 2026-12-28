@@ -286,7 +286,7 @@ class TestHTTP(unittest.TestCase):
         with open(arq, "w", encoding="utf-8") as f:
             f.write('{"lancamentos": [')
         d = self.s.get("/api/state")[2]
-        st, _, r = self.s.put("/api/state", {**d, "categorias": []})
+        st, _, _r = self.s.put("/api/state", {**d, "categorias": []})
         self.assertEqual(st, 400, "uma gravação comum continua recusada")
         st, _, d2 = self.s.put("/api/state", {**d, "lancamentos": [], "zerar": True})
         self.assertEqual(st, 200, d2)
@@ -661,10 +661,9 @@ class TestConexaoComOCronologIA(unittest.TestCase):
     def test_os_avisos_do_inicio_vao_junto(self):
         # Os avisos do Início (aqui, uma foto pelo WhatsApp para conferir) e o endereço do app, para o Agora do CronologIA
         no_banco = banco_de(self.s.dirs["data"])
-        if True:
-            no_banco.gravar("faturas", {"itens": [{"id": "0123456789ab", "estado": "conferir", "origem": "whatsapp", "de": "Ana",
-                                  "resultado": {"lancamentos": [{"tipo": "despesa", "valor": 42, "descricao": "Padaria"}]}},
-                                 {"id": "0123456789ac", "estado": "feito", "origem": "whatsapp", "de": "Ana"}]})
+        no_banco.gravar("faturas", {"itens": [{"id": "0123456789ab", "estado": "conferir", "origem": "whatsapp", "de": "Ana",
+                              "resultado": {"lancamentos": [{"tipo": "despesa", "valor": 42, "descricao": "Padaria"}]}},
+                             {"id": "0123456789ac", "estado": "feito", "origem": "whatsapp", "de": "Ana"}]})
         try:
             _, _, r = self.s.get("/api/integracao/contas", cabecalhos=self.auth)
             self.assertEqual((r["avisos"], r["painel"]), ([], None), "sem a opção CorrerIA (nem e-mail), nada; fora do Home Assistant, sem endereço")

@@ -7,9 +7,9 @@ from stores import direct as stores_direct
 
 
 def casa_lista(item, textos, traduzir=True, nomes=None, segunda=False):
-    """combina para os produtos de uma busca de uma vez. Palavra do item que nenhum produto do mesmo tipo usa ("perfumado" entre os "álcool …") é
-    escrita de outro jeito pela loja: vale uma palavra que anda junto com ela nos produtos vistos ("eucalipto", "lavanda"). Palavra que a loja usa
-    ("integral" entre os "leite …") tem de estar no nome."""
+    """O combina para os produtos de uma busca de uma vez. Palavra do item que nenhum produto do mesmo tipo usa ("perfumado" entre os
+    "álcool …") é escrita de outro jeito pela loja: vale uma palavra que anda junto com ela nos produtos vistos ("eucalipto", "lavanda").
+    Palavra que a loja usa ("integral" entre os "leite …") tem de estar no nome."""
     alts = vocabulary.alternativas(item)
     if len(alts) > 1:  # "coxinha da asa ou asinha": casa com qualquer um dos lados
         res = [casa_lista(a, textos, traduzir, nomes, segunda) for a in alts]
@@ -33,8 +33,8 @@ def casa_lista(item, textos, traduzir=True, nomes=None, segunda=False):
            and item_name.antes_de(it_ws[1]).get(it_ws[0], 0) >= 5)
     out = []
     for c, pp in zip(cab, toks):
-        # a outra variedade logo depois do tipo, que quase nunca vem com a do item (_variedade_outra), é outro produto mesmo com a palavra
-        # do item depois
+        # A outra variedade logo depois do tipo, que quase nunca vem com a do item (_variedade_outra), é outro produto, mesmo com a palavra
+        # do item depois: «Macarrão Instantâneo Espaguete» não é «Macarrão espaguete»
         if not c or _so_negada(pi, pp, it_neg) or (sub and len(it_ws[1]) >= 4 and loose._outro_subtipo(it_ws, pp) and loose._variedade_outra(it_ws, pp)):
             out.append(False)
             continue
@@ -82,10 +82,10 @@ def _so_negada(pi, pp, it_neg):
     return any(w not in it_neg and item_name.palavra_bate(w, list(neg)) and not item_name.palavra_bate(w, livres) for w in pi)
 
 
-# O nome do item dentro do nome de outro produto não é o item. COMPOSTOS: para os itens comuns, os produtos que levam o nome dele e são outra coisa;
-# só casam quando a pessoa escreve isso ("Leite condensado"). A regra geral vale para os outros: "<item> de <x>" e "<x> de <item>" ficam de fora
-# quando a maioria dos achados é o item sozinho ("Leite de cabra" entre os "Leite integral"); quando a maioria é assim ("Óleo de soja", "Farinha de
-# trigo", "Peito de frango"), é o jeito de vender o item e fica.
+# O nome do item dentro do nome de outro produto não é o item. COMPOSTOS: para os itens comuns, os produtos que levam o nome dele e são
+# outra coisa; só casam quando a pessoa escreve isso ("Leite condensado"). Para os outros, a regra geral: "<item> de <x>" e "<x> de <item>"
+# ficam de fora quando a maioria dos achados é o item sozinho ("Leite de cabra" entre os "Leite integral"); quando a maioria é assim ("Óleo
+# de soja", "Peito de frango"), é o jeito de vender o item, e fica.
 COMPOSTOS = {
     "leite": ("leite condensado", "leite fermentado", "leite de coco", "leite de colonia", "leite de rosas", "leite de aveia",
               "leite de soja", "leite de amendoas", "leite de castanha", "leite de arroz", "leite de magnesia", "doce de leite",
@@ -156,10 +156,9 @@ def _composto(itn, cab, pp):
 
 
 def _outra_coisa(itn, pi, pp, bruto=""):
-    """o produto leva a palavra do item, mas é outra coisa: a palavra
-     derivada («Cafeteira» no «Café», «Pimenta» no «Pimentão»), o composto com hífen que o item não cita («Alho-poró» no
-     «Alho»), "<tipo> para <uso>" («Shampoo para cães») e, no item de uma palavra, "<tipo> de|em <x>" («Abacaxi em calda», «Sal
-     de banho»), quando os nomes vistos mostram que esse é o jeito menos comum de vender o tipo (_formas_do_tipo)."""
+    """O produto leva a palavra do item, mas é outra coisa: a palavra derivada («Cafeteira» no «Café»), o composto com hífen que o item não
+    cita («Alho-poró» no «Alho»), "<tipo> para <uso>" («Shampoo para cães») e, no item de uma palavra, "<tipo> de|em <x>" («Abacaxi em
+    calda», «Sal de banho»), quando os nomes vistos mostram que esse é o jeito menos comum de vender o tipo (_formas_do_tipo)."""
     its, cab = itn.split(), pi[0]
     i = next((k for k, w in enumerate(pp) if item_name.palavra_bate(cab, [w])), None)
     if i is None:
@@ -267,7 +266,8 @@ def _sem_outros(item, pi, toks, out, nomes=None):
             out[j] = False
             continue
         da_lista, geral = _composto(itn, pi[0], pp)
-        # o "<x> de <item>" sai sempre, não só quando a maioria dos achados é o item sozinho
+        # O "<x> de <item>" sai sempre, não só quando a maioria dos achados é o item sozinho: o «Bolo de cenoura» pode ser o único achado da
+        # loja para «Cenoura»
         if da_lista or geral or _outra_coisa(itn, pi, ntoks[j], brutos[j]):
             out[j] = False
     return out

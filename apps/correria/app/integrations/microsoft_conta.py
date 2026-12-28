@@ -22,6 +22,7 @@ import urllib.request
 
 from integrations import notebook
 from integrations.google_conta import SEM_RESPOSTA, ErroGoogle, _miolo, mascarar
+import contextlib
 
 LOGIN = "https://login.microsoftonline.com"
 GRAPH = "https://graph.microsoft.com/v1.0"
@@ -199,10 +200,8 @@ class Conta:
         """Tudo, com o ID do aplicativo (o Começar do zero)."""
         with self.trava:
             self.pedido, self.erro = None, ""
-            try:
+            with contextlib.suppress(OSError):
                 os.remove(self.arquivo)
-            except OSError:
-                pass
 
     def _venceu(self, texto=VENCEU):
         with self.trava:

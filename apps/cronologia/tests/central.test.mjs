@@ -5,7 +5,7 @@
 import "./_lit.mjs";
 import { describe, it, after } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import os from "node:os";
 import path from "node:path";
 import http from "node:http";

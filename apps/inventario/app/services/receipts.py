@@ -19,7 +19,7 @@ def _nfce_cache_ler(chave):
     ch = re.sub(r"\D", "", str(chave or ""))
     if len(ch) != 44:
         return None
-    with settings._NFCE_CACHE_LOCK:
+    with settings.NFCE_CACHE_LOCK:
         try:
             with open(settings.NFCE_CACHE_FILE, encoding="utf-8") as f:
                 dados = json.load(f)
@@ -62,7 +62,7 @@ def _nfce_cache_gravar(nota) -> dict:
     copia = json.loads(json.dumps({**nota, "ean_achados": 0}, ensure_ascii=False))
     copia.pop("lancado_gerencia", None), copia.pop("lancado_inventario", None)
     eans_novo = sum(1 for i in copia.get("itens") or [] if isinstance(i, dict) and i.get("ean"))
-    with settings._NFCE_CACHE_LOCK:
+    with settings.NFCE_CACHE_LOCK:
         try:
             with open(settings.NFCE_CACHE_FILE, encoding="utf-8") as f:
                 dados = json.load(f)
@@ -101,7 +101,7 @@ def _nfce_cache_atualizar(chave, campos):
     ch = re.sub(r"\D", "", str(chave or ""))
     if len(ch) != 44:
         return
-    with settings._NFCE_CACHE_LOCK:
+    with settings.NFCE_CACHE_LOCK:
         try:
             with open(settings.NFCE_CACHE_FILE, encoding="utf-8") as f:
                 dados = json.load(f)
@@ -127,7 +127,7 @@ def _nfce_cache_mesclar_itens(chave, indices, itens_novos):
     ch = re.sub(r"\D", "", str(chave or ""))
     if len(ch) != 44 or not isinstance(itens_novos, list) or not itens_novos:
         return
-    with settings._NFCE_CACHE_LOCK:
+    with settings.NFCE_CACHE_LOCK:
         try:
             with open(settings.NFCE_CACHE_FILE, encoding="utf-8") as f:
                 dados = json.load(f)
@@ -185,7 +185,7 @@ _NFCE_PEND = [None, []]  # o arquivo lido por último e as pendentes dele: o /ap
 def _nfce_pendentes():
     """As notas guardadas que ainda não foram lançadas no InventarIA nem dispensadas, da lida por último à mais antiga. Também a que já entrou aqui,
     mas cujo gasto não entrou no GerencIA (falta_gasto)."""
-    with settings._NFCE_CACHE_LOCK:
+    with settings.NFCE_CACHE_LOCK:
         try:
             s = os.stat(settings.NFCE_CACHE_FILE)
             arq = (settings.NFCE_CACHE_FILE, s.st_ino, s.st_mtime_ns, s.st_size)
@@ -271,9 +271,9 @@ def _nfce_gasto_separado(ger, payload, total, parcelas, antes, chave_n) -> dict:
 
 
 def _nfce_lancar_gasto(ger, emitente, data_n, modelo, chave_n, duvida=False) -> dict:
-    """Lança no GerencIA, pelo CorrerIA, o gasto que a pessoa conferiu (ger). Devolve gerencia_ok com o resumo, ou gerencia_erro com o motivo. O que
-    não entrou fica marcado na nota guardada (falta_gasto): ela continua nas Pendentes de lançamento até o gasto entrar ou a pessoa dispensar. Com
-    gasto_duvida, quando ele pode ter entrado (agora ou, com duvida, da vez de antes)."""
+    """Lança no GerencIA, pelo CorrerIA, o gasto que a pessoa conferiu (ger). Devolve gerencia_ok com o resumo, ou gerencia_erro com o
+    motivo. O que não entrou fica marcado na nota (falta_gasto): ela continua nas Pendentes de lançamento até o gasto entrar ou a pessoa
+    dispensar. gasto_duvida: ele pode ter entrado (agora ou, com duvida, na tentativa anterior)."""
     try:
         desc_g = " ".join(str(ger.get("descricao") or emitente or "Compra").split())[:120]
         val_tot = round(float(ger.get("valor") or 0), 2)
@@ -327,4 +327,4 @@ def _nfce_lancar_gasto(ger, emitente, data_n, modelo, chave_n, duvida=False) -> 
         return {"gerencia_ok": False, "gerencia_erro": msg}
 
 
-_GASTO_TRAVA = threading.Lock()
+GASTO_TRAVA = threading.Lock()

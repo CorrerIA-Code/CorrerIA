@@ -83,6 +83,7 @@ class InventarioGostos:
                         {"tipo": corpo["tipo"], "nome": corpo["nome"], "by": "EconomIA", **({"porque": corpo["porque"]} if corpo.get("porque") else {})})
                 self._manda(200, {"nome": corpo["nome"], "tipo": corpo["tipo"], "gosto": corpo["gosto"], "antes": antes,
                                   "mudou": antes["gosto"] != corpo["gosto"], "versao": "1.179.3"})
+                return None
 
         self.http = ThreadingHTTPServer(("127.0.0.1", 0), H)
         threading.Thread(target=self.http.serve_forever, daemon=True).start()

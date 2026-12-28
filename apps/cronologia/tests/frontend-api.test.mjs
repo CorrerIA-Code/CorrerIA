@@ -3,7 +3,7 @@
 import "./_lit.mjs"; // O api.js traz o acesso.js, que é tela
 import { describe, it, beforeEach, afterEach, mock } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 
 class FakeWS {
   static all = [];

@@ -12,7 +12,6 @@ if APP not in sys.path:
     sys.path.insert(0, APP)
 
 from integrations import apps as A  # noqa: E402
-from integrations import casa as C  # noqa: E402
 from ai import ferramentas as F  # noqa: E402
 from ai import ia  # noqa: E402
 from services import rondas  # noqa: E402

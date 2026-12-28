@@ -11,6 +11,7 @@ from services import options
 import settings
 import state
 from stores import site_age
+import contextlib
 
 
 def comparacoes_da_tela():
@@ -85,9 +86,9 @@ def _qtd(v):
 
 
 def oferta_escondida(cfg, o):
-    """A oferta que a tela esconde (em Escondidas, nas Ofertas): a que a pessoa escondeu, a do Nunca mostrar, a de uma etiqueta que ela não quer, a
-    de bebê numa casa sem crianças, a de pet sem pets (ou de outro bicho) e a que bate com uma restrição. A mesma regra do escondida da página,
-    para a Conversa e as ferramentas não falarem de oferta que a tela não mostra."""
+    """A oferta que a tela esconde: a que a pessoa escondeu, a do Nunca mostrar, a de uma etiqueta que ela não quer, a de bebê numa casa sem
+    crianças, a de pet sem pets (ou de outro bicho) e a que bate com uma restrição. A mesma regra do escondida da tela, para a Conversa e
+    as ferramentas não falarem de oferta que ela não mostra."""
     cfg = cfg if isinstance(cfg, dict) else {}
     p = cfg.get("perfil") if isinstance(cfg.get("perfil"), dict) else {}
     if (o.get("id") or f'{o.get("rede")}|{o.get("produto")}') in set(cfg.get("ocultas") or []):
@@ -111,10 +112,9 @@ def oferta_escondida(cfg, o):
 
 
 def outro_produto(oferta, nome):
-    """O produto achado numa loja é outro, não o da oferta? Comparar preço só junta o mesmo produto (o "Creme Nivea Men 4 em 1" não é o "Creme de
-    Barbear Nivea Men Sensitive"). É outro quando o "N em 1" não bate (a oferta tem e o produto não, ou é outro número), ou quando o nome tem 2
-    palavras ou mais que a oferta não tem e falta nele alguma palavra da oferta. Palavras a mais sozinhas (o "de Oliva" do azeite, "Rosto Barba
-    Mãos") não bastam."""
+    """O produto achado numa loja é outro, não o da oferta? É outro quando o "N em 1" não bate, ou quando o nome tem 2 palavras ou mais que
+    a oferta não tem e falta nele alguma palavra da oferta (o "Creme Nivea Men 4 em 1" não é o "Creme de Barbear Nivea Men Sensitive").
+    Palavras a mais sozinhas (o "de Oliva" do azeite) não bastam."""
     po, pn = palavras_produto(oferta), palavras_produto(nome)
     if not po or not pn:
         return False
@@ -238,8 +238,6 @@ def comparar_oferta(oid):
     except Exception as e:  # noqa: BLE001
         state.BUSCA["erro"] = settings.com_motivo(settings.BUSCA_FALHOU, e)
     finally:
-        try:
+        with contextlib.suppress(OSError):
             vocabulary.grava_vocab()
-        except OSError:
-            pass
         queue._solta(minha)

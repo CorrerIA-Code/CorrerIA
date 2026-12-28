@@ -5,7 +5,7 @@ da Conversa. Dados inventados (Voa Mais, Ana)."""
 import base64
 import unittest
 from datetime import date
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import ServidorFalso, Servidor, casa_que_ja_usava, importar_servidor
 from tests.test_avisos import Trocar

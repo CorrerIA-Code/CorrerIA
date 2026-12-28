@@ -1,15 +1,12 @@
-"""Assinaturas em promoção (Mais › Benefícios › Oportunidades), 1.64.0.
+"""As assinaturas em promoção (Mais › Benefícios › Oportunidades).
 
-1. O catálogo: as assinaturas de vídeo, música e jogos usadas na TV, no celular e no videogame, cada uma com a página
-   oficial e onde ela funciona.
-2. Os aparelhos da casa vêm do InventarIA (TV Samsung, Xbox, celular Android...): ficam as assinaturas que funcionam
-   em algum deles (sem o InventarIA, todas). Todo celular roda o que tem app no Android e no iPhone.
-3. Uma vez por dia o app abre a página oficial e, só quando os preços dela mudaram, a IA do Home Assistant lista os
-   planos e as promoções. Cada preço só vale se o trecho citado estiver escrito na página, com aquele número (como as
-   dicas de economia, em assinaturas.py), e uma promoção só vale se for por tempo limitado (escrito perto do preço) e,
-   quando o app sabe o preço de sempre, mais barata que ele.
-Só biblioteca padrão do Python.
-"""
+1. O catálogo: as assinaturas de vídeo, música e jogos usadas na TV, no celular e no videogame, cada uma com a página oficial e onde ela
+funciona.
+2. Os aparelhos da casa vêm do InventarIA: ficam as assinaturas que funcionam em algum deles (sem o InventarIA, todas). Todo celular roda
+o que tem app no Android e no iPhone.
+3. Uma vez por dia o app abre a página oficial e, só quando os preços dela mudaram, a IA lista os planos e as promoções. Cada preço só
+vale se o trecho citado estiver escrito na página, com aquele número; uma promoção só vale se for por tempo limitado (escrito perto do
+preço) e, quando o app sabe o preço normal, mais barata que ele."""
 import hashlib
 import json
 import re
@@ -222,9 +219,9 @@ def _rs_valores(t):
 
 
 def texto_pagina(raw, max_extras=80):
-    """O texto da página e, das páginas feitas em JavaScript (o preço vem num JSON dentro de um <script>), os textos com R$ escritos lá, uma linha
-    cada. O preço partido no HTML junto (R$ 14<sup>,90</sup>); e os objetos de preço do JSON sem o R$ ("currencyCode": "BRL", "amount": "19,90"),
-    uma linha «<plano> R$ 19,90/mês» cada, quando a página ainda não escreve esse preço daquele plano."""
+    """O texto da página e, das feitas em JavaScript (o preço vem num JSON dentro de um <script>), os textos com R$ escritos lá, uma linha
+    cada. O preço partido no HTML vai junto (R$ 14<sup>,90</sup>); os objetos de preço do JSON sem o R$ ("currencyCode": "BRL", "amount":
+    "19,90") viram uma linha «<plano> R$ 19,90/mês», quando a página ainda não escreve esse preço daquele plano."""
     texto = _RS_PARTIDO.sub(r"\1\2", assinaturas.html_texto(raw))
     vistos, extras, objetos = set(), [], []
     for bloco in _SCRIPT.findall(raw or ""):
@@ -297,9 +294,9 @@ def prompt(serv, t):
     return PROMPT.format(nome=serv["nome"], url=serv["url"], trechos=t)
 
 
-# A página não abriu (o site recusa o app) ou não trouxe o preço em reais (só aparece no navegador, depois dos scripts): a IA busca na web. Primeiro
-# o site oficial e, sem o preço lá (o site que só mostra no navegador), as outras páginas de hoje (notícias, lojas, operadoras); cada preço com a
-# página dele, que o app abre para conferir (o servidor, promo_busca).
+# Quando a página não abre (o site recusa o app) ou não traz o preço em reais (só aparece no navegador), a IA busca na web: primeiro o site
+# oficial e, sem o preço lá, as outras páginas de hoje (notícias, lojas, operadoras). Cada preço vem com a página dele, que o app abre para
+# conferir.
 PROMPT_BUSCA = """Use a busca na web agora. Procure os preços em reais das assinaturas de {nome} no Brasil, como estão hoje:
 primeiro no site oficial ({url} ou outra página do mesmo site); se lá o preço não aparecer, em outras páginas atuais
 (notícias desta semana, lojas, operadoras, comparadores).
@@ -344,10 +341,9 @@ def fonte_oficial(serv, fonte):
 
 
 def limpar_busca(parsed, serv, hoje=None, antes=None, so_https=True):
-    """O que a busca da IA achou. Cada plano e cada promoção com a página dele (a "fonte" de cada um, ou a de cima): os trechos sem R$ ou sem uma
-    página https ficam fora; o resto com as mesmas regras da página (o número no trecho, por tempo limitado, mais barata), com os trechos de cada
-    página fazendo as vezes dela. O que veio de fora do site do serviço (uma notícia, uma loja) fica, com "onde" (o site) e "fonte" (a página, que
-    o servidor abre para conferir o preço). Devolve ({planos, promocoes}, recusados, fonte): a fonte do site oficial, se houver, senão a primeira."""
+    """O que a busca da IA achou: ({planos, promocoes}, recusados, fonte). Os trechos sem R$ ou sem uma página https ficam fora; o resto
+    passa pelas mesmas regras da página, com os trechos fazendo as vezes dela. O que veio de fora do site do serviço fica, com "onde" (o
+    site) e "fonte" (a página, que o servidor abre para conferir). fonte: a do site oficial, se houver, senão a primeira."""
     p = parsed if isinstance(parsed, dict) else {}
     topo = str(p.get("fonte") or "").strip()[:300]
     por, recusados = {}, 0
@@ -380,12 +376,10 @@ def limpar_busca(parsed, serv, hoje=None, antes=None, so_https=True):
 
 
 def conferir_de_fora(lido, paginas, serv):
-    """O que a busca achou fora do site oficial, conferido nas páginas abertas (paginas: {fonte: (endereço final,
-    texto) ou None, quando não abriu}). A página que abre com preços em reais e sem o preço da IA sai; a que tem o preço
-    e redireciona para o site do serviço vira dele (sem o onde); a que não abre fica, com o trecho que a IA copiou.
-    A que abre sem
-    nenhum preço em reais (feita em JavaScript, a do login) não dá para conferir e fica também, com a página dela.
-    Devolve (lido, quantos saíram)."""
+    """O que a busca achou fora do site oficial, conferido nas páginas abertas (paginas: {fonte: (endereço final, texto) ou None, quando não
+    abriu}). A página com preços em reais e sem o da IA sai; a que tem o preço e redireciona para o site do serviço vira dele (sem o
+    onde); a que não abre, ou abre sem nenhum preço, não dá para conferir e fica, com o trecho que a IA copiou. Devolve (lido, quantos
+    saíram)."""
     fora = 0
 
     def vale(x, *valores):
@@ -434,9 +428,9 @@ def prompt_parceiros(servs):
 
 
 def limpar_parceiros(parsed, servs, hoje=None, refs=None):
-    """As promoções de parceiros que a busca achou: a assinatura pelo nome (das que funcionam nos aparelhos), a fonte em
-    https, o trecho com o preço em reais conferido como uma página (limpar). refs: {id: {plano normalizado: preço de
-    sempre}} das páginas oficiais. Cada uma com servico, fonte e onde (quem vende; vazio no site oficial)."""
+    """As promoções de parceiros que a busca achou: a assinatura pelo nome (das que funcionam nos aparelhos), a fonte em https e o trecho
+    com o preço conferido como uma página (limpar). refs: {id: {plano normalizado: preço normal}} das páginas oficiais. Cada uma com
+    servico, fonte e onde (quem vende; vazio no site oficial)."""
     p = parsed if isinstance(parsed, dict) else {}
     out, vistos = [], set()
     for x in (p.get("promocoes") if isinstance(p.get("promocoes"), list) else [])[:40]:
@@ -617,8 +611,8 @@ def _plano_periodo(mensal, total, meses, pers):
 
 
 def limpar(parsed, texto, hoje=None, antes=None):
-    """Fica só com o que a página confirma. antes: {plano normalizado: preço de sempre} de uma leitura anterior (a
-    página da promoção às vezes não mostra o preço de sempre). Devolve ({planos, promocoes}, recusados)."""
+    """Fica só com o que a página confirma: ({planos, promocoes}, recusados). antes: {plano normalizado: preço normal} de uma leitura
+    anterior (a página da promoção às vezes não mostra o preço normal)."""
     hoje = hoje or date.today()
     p = parsed if isinstance(parsed, dict) else {}
     cmp = assinaturas.para_comparar(texto)
@@ -692,9 +686,9 @@ def limpar(parsed, texto, hoje=None, antes=None):
         vistos.add(chave)
         promos.append({"plano": plano, "preco": preco, "meses": meses, "normal": round(normal, 2), "ate": ate.isoformat() if ate else "",
                        "quem": quem, "trecho": trecho[:160], **({"total": por_total} if por_total else {})})
-    # O plano de vários meses com o desconto escrito na página (economize 44%) também entra, com o preço por mês, o total e o desconto; o de sempre
-    # dele é o do plano mais curto. Sem o desconto escrito, fica só nos planos. O de sempre é o mais curto do mesmo nome (o Standard mensal para o
-    # Standard anual parcelado em 12x); sem um plano mais curto para comparar, vale o desconto escrito (de pelo menos 8%)
+    # O plano de vários meses com o desconto escrito na página (economize 44%) também entra, com o preço por mês, o total e o desconto; sem
+    # o desconto escrito, fica só nos planos. O preço normal dele é o do plano mais curto do mesmo nome (o Standard mensal para o Standard
+    # anual em 12x); sem um para comparar, vale o desconto escrito (de pelo menos 8%)
     for y in planos:
         if not y.get("pct") or (y.get("meses") or 1) < 2:
             continue

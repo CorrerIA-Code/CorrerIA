@@ -142,7 +142,7 @@ class Ferramentas(Cenario):
         S = self.S
         itens = json.loads(self.usa("promocoes"))["itens"]
         self.assertEqual([x["produto"] for x in itens], ["Arroz Bemtal 5 kg"], "só o item da lista, no tamanho dele")
-        achadas, com = S.ofertas_da_lista(S.ler_config(), S.ler_json(S.OFERTAS))
+        _achadas, com = S.ofertas_da_lista(S.ler_config(), S.ler_json(S.OFERTAS))
         self.assertEqual(com, {"Arroz 5 kg"})
 
 

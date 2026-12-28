@@ -85,7 +85,7 @@ class TestPerguntas(unittest.TestCase):
         todas = familia.todas_do_agente(self.ferr())
         esc = E.escolher(todas, [{"papel": "eu", "texto": "oi, tudo bem?"}])
         self.assertIn("o resumo de cada app", esc["motivo"])
-        self.assertTrue({"gerencia_resumo", "economia_lista", "inventario_resumo", "odisseia_resumo", "memoria_resumo"} <= esc["ids"])
+        self.assertLessEqual({"gerencia_resumo", "economia_lista", "inventario_resumo", "odisseia_resumo", "memoria_resumo"}, esc["ids"])
         self.assertNotIn("gerencia_lancar", esc["ids"], "nunca tudo")
         self.assertEqual(esc["apps"], set())
 
@@ -103,7 +103,7 @@ class TestPerguntas(unittest.TestCase):
         """O núcleo leva as de ler do CorrerIA e a de lembrar; as de mudar o quadro, as rondas e as opções, só quando a pergunta fala delas."""
         todas = familia.todas_do_agente(self.ferr())
         esc = E.escolher(todas, [{"papel": "eu", "texto": "Quanto tenho de saldo?"}])
-        self.assertTrue({"correria_quadro", "correria_rondas", "correria_lembrar", "correria_indicadores_da_casa"} <= esc["ids"])
+        self.assertLessEqual({"correria_quadro", "correria_rondas", "correria_lembrar", "correria_indicadores_da_casa"}, esc["ids"])
         self.assertFalse({"correria_mudar_quadro", "correria_editar_ronda", "correria_mudar_opcoes"} & esc["ids"])
         esc = E.escolher(todas, [{"papel": "eu", "texto": "Põe o quadro da energia no bloco de cima"}])
         self.assertIn("correria_mudar_quadro", esc["ids"])
@@ -140,7 +140,7 @@ class TestAgenteComFiltro(unittest.TestCase):
         info = {}
         r = ag.responder([{"papel": "eu", "texto": "Quanto tenho de saldo? E aquela outra coisa da Ana?"}], ANA, "correria", "CorrerIA", AGORA, info=info)
         self.assertEqual(r["resposta"], "A Ana quer ver Rio Lua.")
-        p1, p2, p3, p4, p5 = self.ia.pedidos
+        p1, _p2, p3, p4, _p5 = self.ia.pedidos
         self.assertNotIn("odisseia_buscar |", p1, "a OdisseIA não veio na primeira")
         self.assertIn(f"{I.MAIS_ID} | lê | CorrerIA: Traz todas as ferramentas de um app", p1)
         self.assertIn("chame correria_mais_ferramentas com o app", p1)

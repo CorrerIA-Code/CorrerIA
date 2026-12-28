@@ -8,7 +8,7 @@ import sqlite3
 import tempfile
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from shared import banco
 
@@ -181,7 +181,7 @@ class Modulo(unittest.TestCase):
         b.gravar("dados", d)
         sem = os.path.join(self.pasta, "nao-existe")
         with mock.patch.dict(os.environ, {"TMP": sem, "TEMP": sem, "SQLITE_TMPDIR": sem, "TMPDIR": sem}):
-            self.assertTrue(b.ler("dados") == d)
+            self.assertEqual(b.ler("dados"), d)
         with b._abrir() as c:
             self.assertEqual(c.execute("PRAGMA temp_store").fetchone()[0], 2)
 

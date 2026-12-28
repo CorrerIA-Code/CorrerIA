@@ -3,7 +3,7 @@
 // aparelhos, a folha ou o bloco apagado no outro, a conexão que cai, o app que fecha, o texto maior que uma folha.
 import { describe, it, beforeEach, afterEach, mock } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import "./_lit.mjs"; // antes da tela: o wifi.js usa o Lit
 import { tmpDir, fakeLog } from "./_helpers.mjs";
 import { Store } from "../rootfs/app/data/store.js";
@@ -316,7 +316,7 @@ describe("a mesma folha em dois aparelhos (ME-F02)", () => {
   });
 
   it("os dois escrevem em linhas diferentes: as duas ficam, e o cursor de cada um não sai do lugar", async () => {
-    const { casa, bloco, folha, ana, beto } = await dupla("Compras\n☐ Pão\n☐ Leite");
+    const { casa, bloco, ana, beto } = await dupla("Compras\n☐ Pão\n☐ Leite");
     await ana.escreve(" francês", 13);
     await beto.escreve(" integral");
     await assenta();

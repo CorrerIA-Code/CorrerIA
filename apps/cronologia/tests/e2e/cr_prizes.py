@@ -1,5 +1,5 @@
 # CronologIA: Recompensas when a period closes (the result card, the phones, Entregue, the Histórico and a closed period's Extrato), the prize Definir (the same for all, one for each, removed, the next period's) and the period length and week start.
-import os, sys, asyncio, datetime, re
+import os, sys, asyncio, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
 from playwright.async_api import async_playwright

@@ -144,8 +144,7 @@ def _lancar(d, a, hoje):
         raise definitions.ErroFerramenta("parcelas: de 2 a 120.")
     if total and not 1 <= atual <= total:
         raise definitions.ErroFerramenta("parcela_atual: de 1 até o total de parcelas.")
-    # Com o total da compra (a nota do InventarIA manda), as parcelas somam o total, como na tela: R$ 100,00 em 3 vezes entrava como 3 de R$ 33,33.
-    # Os centavos da diferença ficam na última
+    # Com o total da compra (a nota do InventarIA manda), as parcelas somam o total, como na tela: os centavos da diferença ficam na última
     ultima = valor
     if a.get("valor_total") is not None:
         if not total:
@@ -304,7 +303,7 @@ def _divide(d, a, l, fixo, ym=""):
 
 
 def _acertar(d, a, hoje):
-    """O Acertado do cartão Acerto (o acertar do app.js)."""
+    """O Acertado do cartão Acerto (o acertar da tela)."""
     quem = {values._norm(a.get("quem_deve")), values._norm(a.get("quem_recebe"))}
     p = next((x for x in acerto.acertos(d, hoje) if {values._norm(x["deve"]), values._norm(x["recebe"])} == quem), None)
     if not p:
@@ -485,7 +484,7 @@ def texto_dicas(valem, assinaturas, desligadas=False):
 
 
 def _baixa_vinculados(d, rec):
-    """baixaVinculados do cash-math.js: a receita fixa recebida (ou desfeita) leva junto as despesas fixas e avulsas vinculadas a ela
+    """baixaVinculados da tela: a receita fixa recebida (ou desfeita) leva junto as despesas fixas e avulsas vinculadas a ela
     no mesmo mês (o mesmo dia, a mesma conta, fora do cartão)."""
     if not rec or not rec.get("recorrencia") or rec.get("tipo") != "receita":
         return
@@ -507,7 +506,7 @@ def _baixa_vinculados(d, rec):
 
 
 def _alterar_lote(d, a, hoje):
-    """O Alterar do Caixa › Selecionar (lselAlterar e mutLote do cash.js): a categoria e a situação de vários, de um tipo só."""
+    """O Alterar do Caixa › Selecionar (lselAlterar e mutLote da tela): a categoria e a situação de vários, de um tipo só."""
     ids = a.get("ids")
     if not isinstance(ids, list) or not ids:
         raise definitions.ErroFerramenta("ids: a lista dos ids (de gerencia_lancamentos).")

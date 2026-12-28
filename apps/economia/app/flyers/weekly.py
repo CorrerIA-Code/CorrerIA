@@ -258,7 +258,7 @@ def busca_folhetos(cfg, lojas, so_guardados=False, max_novas=MAX_FOLHETOS_NOVOS)
         return [], {}
     novas = 0
     resultado, status = [], {}
-    with aggregators._folhetos_trava:
+    with aggregators.folhetos_trava:
         cache = data_files.ler_json(settings.FOLHETOS, {}) or {}
         itens = cache.setdefault("itens", {})
         hoje = dates.hoje_br()

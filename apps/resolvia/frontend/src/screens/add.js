@@ -266,7 +266,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
     }
 
     if (f.step === "review") {
-      const target = this._list(f.target);
+      this._list(f.target);
       const chosen = f.items.filter((i) => i.on && i.text.trim()).length;
       const targets = this._importTargets();
       const many = targets.length > 1;

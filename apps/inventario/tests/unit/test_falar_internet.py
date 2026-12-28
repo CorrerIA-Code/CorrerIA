@@ -4,7 +4,7 @@ import os
 import socket
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, helpers, server as S
 
@@ -190,7 +190,7 @@ class BuscaNaInternet(UnitBase):
         self.assertEqual(S.page_images(self.site.base + "img/e.jpg")[1], [self.site.base + "img/e.jpg"], "um endereço que já é foto")
         with self.assertRaises(S.WebError):
             S.page_images(self.site.base + "nao-existe.html")
-        final, kind, size, body = S.fetch_image(self.site.base + "img/b.webp")
+        final, kind, size, _body = S.fetch_image(self.site.base + "img/b.webp")
         self.assertEqual((kind, size), ("webp", (700, 700)))
         for ruim in ("img/tiny.png", "img/not-image.txt"):
             with self.assertRaises(S.WebError):

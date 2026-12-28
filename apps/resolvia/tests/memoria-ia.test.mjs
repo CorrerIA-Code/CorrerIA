@@ -2,7 +2,7 @@
 // shared/memoria-ia.js lê, guarda e apaga as frases; a IA daqui as recebe logo depois da guarda, com ou sem o CorrerIA.
 import { describe, it, after } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";

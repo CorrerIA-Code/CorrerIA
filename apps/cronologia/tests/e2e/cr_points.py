@@ -1,5 +1,6 @@
 # CronologIA 1.6.0: points from the ResolvIA tasks.
 import os as _os
+from pathlib import Path
 from banco_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
@@ -18,13 +19,15 @@ def check(c, label):
     else: failed.append(label)
 data = f"{SP}/crpt-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share/resolvia")
-json.dump({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana", "manual": True}}}, open(f"{data}/cronologia.json", "w"))
-json.dump({"app": "ResolvIA", "versao": "2.8.0", "gravado_em": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"), "sem_prazo": [], "pontos": {"todo.casa": {"levar o carro na revisao": 20}}}, open(f"{data}/share/resolvia/integracao.json", "w"))
+Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana", "manual": True}}}))
+Path(f"{data}/share/resolvia/integracao.json").write_text(json.dumps({"app": "ResolvIA", "versao": "2.8.0", "gravado_em": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"), "sem_prazo": [], "pontos": {"todo.casa": {"levar o carro na revisao": 20}}}))
 env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 def fire(t, d):
     urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8123/dev/fire", data=json.dumps({"event_type": t, "data": d}).encode(), method="POST")).read()
@@ -39,9 +42,10 @@ async def wait_for(fn, label, tries=40):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 async def main():
-    await wait_for(lambda: json.load(open(f"{data}/share/cronologia/integracao.json"))["placar"]["usuarios"] == {"u-davi": "Davi", "u-aurora": "Aurora"}, "presence file with the scoreboard and who is who")
-    pres = json.load(open(f"{data}/share/cronologia/integracao.json"))
+    await wait_for(lambda: json.loads(Path(f"{data}/share/cronologia/integracao.json").read_text())["placar"]["usuarios"] == {"u-davi": "Davi", "u-aurora": "Aurora"}, "presence file with the scoreboard and who is who")
+    pres = json.loads(Path(f"{data}/share/cronologia/integracao.json").read_text())
     check(pres["app"] == "CronologIA" and pres["placar"]["ativo"] and pres["placar"]["participantes"] == ["Davi", "Aurora"] and pres["placar"]["periodo"] == "semana", "placar ativo, participants and period")
     fire("cronologia_pontos", {"acao": "somar", "chave": KEY, "quem": "Aurora", "pontos": 15, "titulo": "Lavar a louça"})
     await wait_for(lambda: any(e["key"] == KEY and e["who"] == "Aurora" and e["points"] == 15 and e["kind"] == "tarefa" for e in entries()), "points from the ResolvIA counted")
@@ -75,7 +79,7 @@ async def main():
         check("Quem fez" in await a.locator(".sheet").inner_text(), "unknown device asks who did it")
         await a.locator(".sheet .who-btn", has_text="Aurora").click()
         await wait_for(lambda: any(e["who"] == "Aurora" and e["points"] == 20 and e["kind"] == "tarefa" and e["title"] == "Levar o carro na revisão" for e in entries()), "concluding here gives the ResolvIA points")
-        await wait_for(lambda: '"status":"completed"' in open(f"{data}/fake.log").read(), "and completes it in Home Assistant")
+        await wait_for(lambda: '"status":"completed"' in Path(f"{data}/fake.log").read_text(), "and completes it in Home Assistant")
         toast = await a.locator(".toast").inner_text()
         check("Feito por Aurora · +20" in toast and "Foi Davi" in toast, f"toast with who and Foi Davi ({toast.strip()})")
         await a.locator(".tab", has_text="Recompensas").click(); await A.wait_for_timeout(600)
@@ -97,7 +101,7 @@ async def main():
         check(await a.locator(".sheet").count() == 0, "no Quem fez? sheet")
         toast = await a.locator(".toast").inner_text()
         check("Feito por Davi · +20" in toast and "Foi Aurora" in toast, f"toast ({toast.strip()})")
-        await wait_for(lambda: open(f"{data}/fake.log").read().count('"status":"completed"') >= 2, "and it is completed in Home Assistant")
+        await wait_for(lambda: Path(f"{data}/fake.log").read_text().count('"status":"completed"') >= 2, "and it is completed in Home Assistant")
         check(not errs, f"no page errors {errs}")
         await b.close()
 try:

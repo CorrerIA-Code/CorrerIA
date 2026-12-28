@@ -140,10 +140,9 @@ def beneficios_explicar(corpo):
     return r
 
 
-# ---------- Procurar de todos (Benefícios de Cartões e Benefícios Gerais) ----------
-# Um lote por vez, em segundo plano: o
-# beneficios_ler({"origem"}) de cada conta ou fixo, o mesmo do Identificar (o que a IA sabe dele). O que ela acha fica para
-# conferir no banco (o `achados`, fora do Exportar e dos backups da pasta share) até a pessoa cadastrar ou descartar.
+# Procurar de todos (Benefícios de Cartões e Benefícios Gerais): um lote por vez, em segundo plano, o mesmo beneficios_ler do Identificar em
+# cada conta ou fixo. O que a IA acha fica para conferir no banco (o `achados`, fora do Exportar e dos backups da pasta share) até a pessoa
+# cadastrar ou descartar.
 LOTE_BEN_GRUPOS = ("cartoes", "gerais", "metas")  # metas: o Para ganhar mais (todas as contas e os fixos)
 LOTE_BEN_SEGUIDAS = 3  # três falhas da IA seguidas param o lote (a IA fora do ar)
 RE_ORIGEM_BEN = re.compile(r"^(conta|fixo):\S{1,60}$")
@@ -271,12 +270,9 @@ def _lote_ben_rodar(lista, auto=False):
             LOTE_BEN.update(andando=False, atual="", fim=settings.agora_iso(), erro=erro)
 
 
-# ---------- O Procurar sozinho dos benefícios ----------
-# Com a
-# chave em Configurações › Opções › Benefícios e a IA ligada, no Horário (ben_hora), a cada tantos dias (ben_dias,
-# contando da última vez), o Procurar de todos dos dois grupos roda sozinho. Só fica para conferir a conta ou o fixo com
-# algo que ainda não está cadastrado; o que é novo de verdade (nem cadastrado, nem no achado de antes, ainda por conferir)
-# vai para os celulares de Quem recebe (ben_para). O dia da última vez fica em BEN_AUTO_ARQ, marcado antes de começar.
+# O Procurar sozinho dos benefícios. Com a chave dele e a IA ligadas, no Horário (ben_hora), a cada tantos dias (ben_dias), o Procurar de
+# todos roda sozinho. Só fica para conferir a conta ou o fixo com algo ainda não cadastrado; o que é novo de verdade (nem cadastrado, nem no
+# achado anterior) vai para os celulares de Quem recebe (ben_para). O dia da última vez fica em BEN_AUTO_ARQ, marcado antes de começar.
 BEN_AUTO_ARQ = os.path.join(settings.DATA_DIR, "beneficios_auto.json")
 
 
@@ -298,9 +294,8 @@ def _nome_ben(t):
 
 
 def ben_novos(d, cod, r, antes=None):
-    """Os nomes do que a IA achou numa conta ou num fixo que ainda não está cadastrado nele: os benefícios (o mesmo nome,
-    sem acento nem maiúsculas, como o blerResposta da tela) e as oportunidades (o mesmo tipo e o mesmo valor). Com antes
-    (o achado ainda por conferir), também sem o que já estava nele."""
+    """Os nomes do que a IA achou numa conta ou num fixo e ainda não está cadastrado nele: os benefícios (o mesmo nome, sem acento nem
+    maiúsculas) e as oportunidades (o mesmo tipo e o mesmo valor). antes: o achado ainda por conferir, que também não conta como novo."""
     tem = {_nome_ben(b.get("nome")) for b in d.get("beneficios") or [] if isinstance(b, dict) and str(b.get("origem") or "") == cod}
     metas = {(m.get("tipo"), round(calc.num(m.get("valor")), 2)) for m in d.get("metas") or []
              if isinstance(m, dict) and str(m.get("origem") or "") == cod}
@@ -374,9 +369,9 @@ def achado_tirar(corpo):
 
 
 def milhas_ler(corpo):
-    """Milhas: um print ou uma foto da conta do programa (saldo, nível, qualificáveis, o que vence), um texto ou a página oficial (benefícios do
-    nível, o próximo nível, como trocar, a tabela de resgate). Da página e do texto, só fica o que está escrito lá (milhas.limpar); a tela põe o
-    que veio no formulário para a pessoa conferir e salvar."""
+    """Milhas: um print ou uma foto da conta do programa (saldo, nível, qualificáveis, o que vence), um texto ou a página oficial
+    (benefícios do nível, como trocar, a tabela de resgate). Da página e do texto, só fica o que está escrito lá (milhas.limpar); a
+    pessoa confere e salva na tela."""
     d, texto, arquivos, url = reading._fonte_ia(corpo, "Milhas")
     programa, nivel = str(corpo.get("programa") or "")[:40], str(corpo.get("nivel") or "")[:30]
     conferir = texto if not arquivos else ""

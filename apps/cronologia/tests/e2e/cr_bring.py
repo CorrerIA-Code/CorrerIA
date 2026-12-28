@@ -1,5 +1,6 @@
 # CronologIA 1.13.0: Mais › Integrações › Trazer uma lista para o CronologIA.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -18,8 +19,9 @@ def check(c, label):
     else: failed.append(label)
 data = f"{SP}/crb-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share/resolvia")
-json.dump({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}}}, open(f"{data}/cronologia.json", "w"))
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT)
+Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}}}))
+with open(f"{data}/fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 def post(path, body): urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:8123{path}", data=json.dumps(body).encode(), method="POST")).read()
 def items(eid="todo.casa"): return json.loads(urllib.request.urlopen(f"http://127.0.0.1:8123/dev/todo?entity_id={eid}").read())
@@ -27,11 +29,12 @@ uid = lambda s: next(i["uid"] for i in items() if i["summary"] == s)
 post("/dev/todo", {"entity_id": "todo.casa", "service": "add_item", "data": {"item": "Regar as plantas"}})
 post("/dev/todo", {"entity_id": "todo.casa", "service": "update_item", "data": {"item": uid("Comprar presente da Ana"), "status": "completed"}})
 now_z = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
-json.dump({"app": "ResolvIA", "versao": "2.11.0", "gravado_em": now_z, "sem_prazo": [], "pontos": {"todo.casa": {"passar pano na casa": 10}},
+Path(f"{data}/share/resolvia/integracao.json").write_text(json.dumps({"app": "ResolvIA", "versao": "2.11.0", "gravado_em": now_z, "sem_prazo": [], "pontos": {"todo.casa": {"passar pano na casa": 10}},
            "repete": {"todo.casa": {uid("Passar pano na casa"): 2, uid("Pagar o IPVA"): 7, uid("Comprar presente da Ana"): 3}},
            # 1.232.5 (ResolvIA 2.185.6): os anexos ficam lá
-           "anexos": {"todo.casa": {"trocar a lampada da varanda": 1}}}, open(f"{data}/share/resolvia/integracao.json", "w"))
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT)
+           "anexos": {"todo.casa": {"trocar a lampada da varanda": 1}}}))
+with open(f"{data}/app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 today = datetime.date.today()
 D = lambda n: (today + datetime.timedelta(days=n)).isoformat()
@@ -49,6 +52,7 @@ async def wait_for(fn, label, tries=48):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
@@ -98,7 +102,7 @@ async def main():
         check(not events("Regar as plantas") or all("Volta" not in x.get("description", "") for x in events("Regar as plantas")), "unmarked ones are not created")
         left = sorted(i["summary"] for i in items())
         check(left == ["Regar as plantas", "Trocar a lâmpada da varanda"], f"brought ones left the list ({left})")
-        log = open(f"{data}/fake.log").read()
+        log = Path(f"{data}/fake.log").read_text()
         check("fired resolvia_esquecer" in log and uid_present(log), "the ResolvIA is told to forget them")
         check('"status":"needs_action"' in log, "the done repeating one was reopened before deleting (old ResolvIA)")
         toast = visto.get("t", "")

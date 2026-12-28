@@ -16,10 +16,9 @@ from integrations import home_assistant, notify, web_pages
 from services import computer_apps, news, news_batch, news_settings
 import settings
 
-# ---------- Apps do celular: as novidades dos apps que a casa usa, pelo sensor Último app usado do app Home
-# Assistant no Android (o pacote do app aberto; ligado em Configurações › Aplicativo complementar › Gerenciar sensores).
-# O app junta, pelo histórico do Home Assistant, os apps que apareceram em cada celular; a IA escolhe os que vale
-# acompanhar (fora a tela inicial, as configurações, o teclado...) e as Novidades conferem como os eletrônicos.
+# Os apps do celular nas Novidades, pelo sensor Último app usado do app Home Assistant no Android (o pacote do app aberto). O app junta,
+# pelo histórico do Home Assistant, os que apareceram em cada celular; a IA escolhe os que vale acompanhar (fora a tela inicial, as
+# configurações, o teclado…), e as Novidades conferem como os eletrônicos.
 APPS_LOCK = threading.Lock()
 PKG_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+")  # com.amazon.dee.app
 APPS_SENSOR_RE = re.compile(r"sensor\.[a-z0-9_]+_(last_used_app|ultimo_app_usado|ultimo_aplicativo_usado)")
@@ -60,10 +59,9 @@ def _ts(v) -> float:
 
 
 def apps_sensors() -> tuple[list[dict], dict]:
-    """Os sensores Último app usado dos celulares e as pessoas de cada um, [{entity, pessoas}], e os estados de agora
-    ({entity_id: estado}). Pelo registro do Home
-    Assistant (do mobile_app, com o unique_id terminado em last_used_app: o nome da entidade muda com a língua do celular)
-    e, sem o registro, pelo nome da entidade. A pessoa é a dona do rastreador do mesmo aparelho."""
+    """Os sensores Último app usado dos celulares e as pessoas de cada um, [{entity, pessoas}], e os estados de agora ({entity_id: estado}).
+    Pelo registro do Home Assistant (o unique_id terminado em last_used_app: o nome da entidade muda com a língua do celular) e, sem o
+    registro, pelo nome. A pessoa é a dona do rastreador do mesmo aparelho."""
     states = home_assistant.ha_request("GET", "/states", timeout=15) or []
     states = [s for s in states if isinstance(s, dict)] if isinstance(states, list) else []
     try:
@@ -175,16 +173,16 @@ def apps_collect(force: bool = False) -> dict:
 def apps_triage_prompt(apps: list[tuple[str, str]]) -> str:
     return "\n".join([
         "Você ajuda a acompanhar as novidades dos aplicativos que uma família usa no celular (Android, no Brasil).",
-        "Para cada pacote abaixo, diga o nome do app como aparece na loja e se vale acompanhar as novidades dele "
-        "(recursos novos, mudanças, planos e preços, fim de recurso).",
-        "Não vale para as partes do sistema do celular: tela inicial, configurações, teclado, interface do sistema, instalador "
-        "de apps, permissões, serviços do Google ou do fabricante que a pessoa não abre.",
+        ("Para cada pacote abaixo, diga o nome do app como aparece na loja e se vale acompanhar as novidades dele "
+        "(recursos novos, mudanças, planos e preços, fim de recurso)."),
+        ("Não vale para as partes do sistema do celular: tela inicial, configurações, teclado, interface do sistema, instalador "
+        "de apps, permissões, serviços do Google ou do fabricante que a pessoa não abre."),
         "",
         "Apps (pacote: nome, quando se sabe):",
         *[f"{p}" + (f": {n}" if n else "") for p, n in apps],
         "",
-        'Responda somente com um objeto JSON, sem texto antes ou depois: {"apps": [{"pacote": "com.exemplo.app", "nome": "Nome do app", '
-        '"conferir": true}]}, com todos os pacotes da lista.',
+        ('Responda somente com um objeto JSON, sem texto antes ou depois: {"apps": [{"pacote": "com.exemplo.app", "nome": "Nome do app", '
+        '"conferir": true}]}, com todos os pacotes da lista.'),
     ])
 
 
@@ -224,20 +222,20 @@ def ai_apps_triage(apps: list[tuple[str, str]]) -> dict:
 def app_news_prompt(nome: str, pacote: str) -> str:
     if pacote.startswith(computer_apps.APP_PC):
         return pc_news_prompt(nome)
-    return "\n".join(["Você acompanha os aplicativos de celular de uma família no Brasil.", f"Aplicativo: {nome} (Android{'' if pacote.startswith(APP_IA) else f', pacote {pacote}'})", f"Hoje é {news.news_today().isoformat()}.", "", "Use a busca na web agora.", "Procure no site e no blog oficial do app ou da empresa, na página dele na Google Play e em sites de tecnologia e de " "notícias confiáveis o que mudou nos últimos 12 meses e o que já foi anunciado para os próximos meses:", "- recursos novos e mudanças que a pessoa vai ver no app;", "- novidades do serviço do app (planos, preços, o que entra ou sai), mesmo que saiam em outro app ou no site da mesma empresa;", "- fim de um recurso, do app ou do suporte a versões antigas do Android.", *_app_news_fim("app")])
+    return "\n".join(["Você acompanha os aplicativos de celular de uma família no Brasil.", f"Aplicativo: {nome} (Android{'' if pacote.startswith(APP_IA) else f', pacote {pacote}'})", f"Hoje é {news.news_today().isoformat()}.", "", "Use a busca na web agora.", ("Procure no site e no blog oficial do app ou da empresa, na página dele na Google Play e em sites de tecnologia e de " "notícias confiáveis o que mudou nos últimos 12 meses e o que já foi anunciado para os próximos meses:"), "- recursos novos e mudanças que a pessoa vai ver no app;", "- novidades do serviço do app (planos, preços, o que entra ou sai), mesmo que saiam em outro app ou no site da mesma empresa;", "- fim de um recurso, do app ou do suporte a versões antigas do Android.", *_app_news_fim("app")])
 
 
 def _app_news_fim(o_que: str) -> list[str]:
     """O fim do pedido das novidades de um app, o mesmo para o celular e para o computador."""
     return [
-        "Só o que vale no Brasil: deixe de fora o que é só de outro país ou só de teste fechado (beta, acesso antecipado), a não "
-        "ser que diga quando chega aqui. Deixe de fora o texto genérico de atualização da loja (correções de erros e melhorias).",
-        "Cada novidade precisa de uma fonte que apareceu na busca. Não invente: sem fonte, deixe de fora. "
-        "Rumor ou vazamento só entra marcado como boato.",
+        ("Só o que vale no Brasil: deixe de fora o que é só de outro país ou só de teste fechado (beta, acesso antecipado), a não "
+        "ser que diga quando chega aqui. Deixe de fora o texto genérico de atualização da loja (correções de erros e melhorias)."),
+        ("Cada novidade precisa de uma fonte que apareceu na busca. Não invente: sem fonte, deixe de fora. "
+        "Rumor ou vazamento só entra marcado como boato."),
         "Responda somente com um objeto JSON, sem texto antes ou depois:",
-        f'{{"produto": "nome do {o_que}", "novidades": [{{"tipo": "atualizacao, lancamento, suporte ou outro", '
+        (f'{{"produto": "nome do {o_que}", "novidades": [{{"tipo": "atualizacao, lancamento, suporte ou outro", '
         '"titulo": "frase curta em português", "resumo": "uma ou duas frases em português", "data": "AAAA-MM-DD, AAAA-MM ou vazio", '
-        '"fonte": "endereço da página", "boato": false}]}',
+        '"fonte": "endereço da página", "boato": false}]}'),
         f"Só as {news.NEWS_MAX} novidades mais recentes, da mais nova para a mais antiga.",
         'Se não achar nada, responda {"produto": "...", "novidades": []}.',
         'Se não conseguir usar a busca na web, responda apenas {"erro": "sem_busca"}.',
@@ -246,7 +244,7 @@ def _app_news_fim(o_que: str) -> list[str]:
 
 def pc_news_prompt(nome: str) -> str:
     """As novidades de um app do computador (o site e as notas de versão, não a Google Play)."""
-    return "\n".join(["Você acompanha os programas de computador de uma família no Brasil.", f"Programa: {nome} (no computador: Windows, Mac ou Linux)", f"Hoje é {news.news_today().isoformat()}.", "", "Use a busca na web agora.", "Procure no site e no blog oficial do programa ou da empresa, nas notas de versão, na loja de apps do sistema e em " "sites de tecnologia e de notícias confiáveis o que mudou nos últimos 12 meses e o que já foi anunciado para os próximos meses:", "- versões novas, recursos novos e mudanças que a pessoa vai ver no programa;", "- novidades do serviço do programa (planos, preços, o que entra ou sai), mesmo que saiam no site ou no app de celular da mesma empresa;", "- fim de um recurso, do programa ou do suporte a uma versão do Windows, do Mac ou do Linux;", "- falhas de segurança corrigidas que pedem atualizar o programa.", *_app_news_fim("programa")])
+    return "\n".join(["Você acompanha os programas de computador de uma família no Brasil.", f"Programa: {nome} (no computador: Windows, Mac ou Linux)", f"Hoje é {news.news_today().isoformat()}.", "", "Use a busca na web agora.", ("Procure no site e no blog oficial do programa ou da empresa, nas notas de versão, na loja de apps do sistema e em " "sites de tecnologia e de notícias confiáveis o que mudou nos últimos 12 meses e o que já foi anunciado para os próximos meses:"), "- versões novas, recursos novos e mudanças que a pessoa vai ver no programa;", "- novidades do serviço do programa (planos, preços, o que entra ou sai), mesmo que saiam no site ou no app de celular da mesma empresa;", "- fim de um recurso, do programa ou do suporte a uma versão do Windows, do Mac ou do Linux;", "- falhas de segurança corrigidas que pedem atualizar o programa.", *_app_news_fim("programa")])
 
 
 def ai_find_app_news(nome: str, pacote: str, entity: str) -> dict:
@@ -323,10 +321,9 @@ def app_rename(body: dict) -> dict:
 
 
 def apps_dedupe() -> bool:
-    """Um app só por nome. Dois pacotes com o mesmo nome (o que a IA achou num print e o que o celular usa de
-    verdade, ou duas versões do mesmo app) viram um: fica o visto no celular e, entre eles, o usado por último; ele leva os
-    usos, as pessoas, o nome dado, a escolha e as novidades do outro. O pacote que saiu fica em `iguais`, e um uso dele
-    depois conta no que ficou (não volta repetido)."""
+    """Um app só por nome. Dois pacotes com o mesmo nome (o que a IA achou num print e o que o celular usa, ou duas versões do mesmo app)
+    viram um: fica o visto no celular e, entre eles, o usado por último, com os usos, as pessoas, o nome dado, a escolha e as novidades
+    do outro. O pacote que saiu fica em `iguais`: um uso dele depois conta no que ficou."""
     n = news.news_read()
     with APPS_LOCK:
         a = apps_read()
@@ -491,8 +488,8 @@ def apps_find_prompt(texto: str, fotos: int) -> str:
          + (" e no texto abaixo" if texto else "") if fotos else "No texto abaixo") + ", liste cada aplicativo que aparece.",
         "- nome: como aparece na loja (ex.: \"Amazon Alexa\", não \"Alexa\" se a loja chama de outro jeito); sem repetir.",
         "- pacote: o nome do pacote na Google Play (ex.: com.amazon.dee.app) só se tiver certeza; senão, vazio.",
-        "- sistema: true para as partes do sistema do celular (tela inicial, configurações, câmera, galeria, relógio, telefone, "
-        "mensagens do sistema, teclado, loja de apps); false para o resto.",
+        ("- sistema: true para as partes do sistema do celular (tela inicial, configurações, câmera, galeria, relógio, telefone, "
+        "mensagens do sistema, teclado, loja de apps); false para o resto."),
         f"No máximo {APPS_LER_MAX} apps. Não invente: só o que está escrito.",
         'Responda somente com um objeto JSON, sem texto antes ou depois: {"apps": [{"nome": "...", "pacote": "", "sistema": false}]}',
     ] + (["", "Texto:", "<<<", texto, ">>>"] if texto else []))

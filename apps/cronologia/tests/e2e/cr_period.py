@@ -1,5 +1,6 @@
 # CronologIA 1.37.0: Período (manhã, tarde, noite) for a routine without a time; today's lists follow the part of the day.
 import os as _os
+from pathlib import Path
 from banco_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
@@ -19,12 +20,14 @@ def check(c, label):
     else: failed.append(label)
 data = f"{SP}/crq-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
-json.dump({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana", "manual": True}}}, open(f"{data}/cronologia.json", "w"))
+Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana", "manual": True}}}))
 env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 today = datetime.date.today()
 D = lambda n: (today + datetime.timedelta(days=n)).isoformat()
@@ -46,6 +49,7 @@ async def wait_for(fn, label, tries=48):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 
 CREATE = """const [cal, ev] = process.argv.slice(1); const ws = new WebSocket('ws://127.0.0.1:8123/api/websocket'); ws.onmessage = (e) => { const m = JSON.parse(e.data);
  if (m.type === 'auth_required') ws.send(JSON.stringify({type:'auth', access_token:'dev'}));
@@ -165,7 +169,7 @@ async def main():
         await P.goto("http://127.0.0.1:8099/"); await P.wait_for_timeout(2500)
         c = P.locator("cronologia-app")
         names = [t.strip() for t in await c.locator(".panel.chores#casa .chore:not(.done) .chore-tx b").all_inner_texts()]
-        exp = [n for n in ["Zelar manhã", "Waffle qualquer", "Xícaras noite", "Abrir janelas"] if n in names]
+        [n for n in ["Zelar manhã", "Waffle qualquer", "Xícaras noite", "Abrir janelas"] if n in names]
         print("15h:", mine(names), names)
         check([n for n in names if n in ("Zelar manhã", "Waffle qualquer", "Xícaras noite", "Abrir janelas")] == ["Zelar manhã", "Abrir janelas", "Waffle qualquer", "Xícaras noite"], "15h: the morning ones (late), any time, noite")
         late = "late" in (await c.locator(".panel.chores#casa .chore", has_text="Zelar manhã").locator("small").get_attribute("class") or "")

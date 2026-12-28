@@ -11,7 +11,6 @@ import { Store } from "../rootfs/app/data/store.js";
 import { HoraDeSair, Rotas, NAO_SAIR, duracao } from "../rootfs/app/services/hora-de-sair.js";
 import { chegarPedido, chegarTexto, cleanChegar, podeSair } from "../rootfs/app/services/sair.js";
 
-const MIN = 60000;
 const NOW = at(2026, 11, 2, 8, 0).getTime();
 const [ANA, GOOGLE] = ["calendar.ana", "calendar.google_ana"];
 let dir;

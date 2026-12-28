@@ -64,9 +64,8 @@ def remove_recall_sensor():
         pass  # já não existia
 
 
-# --: SE-IN1, os consumíveis que já acabaram (com Usar consumíveis), e SE-IN2, as garantias que acabam em 30 dias (com Controlar garantia e os itens
-# da casa ou os bens). O nome de cada um é o id do indicadores (graficos.itens) e a conta é a dos Gráficos (o grupo «Já acabou» do vence_grupo; as
-# garantias de 0 a 30 dias). Não dependem da IA. Mandados quando mudam e a cada 15 minutos, como o do recall.
+# Os sensores dos consumíveis que já acabaram (com Usar consumíveis) e das garantias que acabam em 30 dias (com Controlar garantia). O nome
+# de cada um é o id do indicadores, e a conta é a dos Gráficos. Não dependem da IA. Mandados quando mudam e a cada 15 minutos.
 CONS_SENSOR = "sensor.inventaria_consumiveis_acabaram"
 GAR_SENSOR = "sensor.inventaria_garantias_30_dias"
 SENSOR_ITENS = 30  # até 30 em cada sensor, o formato da família
@@ -74,10 +73,9 @@ _mais_sensores = {CONS_SENSOR: {"sig": None, "at": 0.0}, GAR_SENSOR: {"sig": Non
 
 
 def consumiveis_state(hoje=None) -> dict | None:
-    """O sensor dos consumíveis que já acabaram ou venceram (os arquivados ficam de fora): o número no estado; itens
-     (nome, cômodo onde se usa, com Consumíveis por cômodo, desde quando e, no que passou da validade, venceu), o que acabou há mais
-     tempo primeiro; esta_semana, os nomes dos que acabam ou vencem até o domingo; proximo e proximo_em, o próximo. None com Usar
-     consumíveis desligado."""
+    """O sensor dos consumíveis que já acabaram ou venceram (sem os arquivados): o número no estado; itens (nome, cômodo onde se usa, com
+    Consumíveis por cômodo, desde quando e, no que passou da validade, venceu), o que acabou há mais tempo primeiro; esta_semana: os que
+    acabam ou vencem até o domingo; proximo e proximo_em. None com Usar consumíveis desligado."""
     if not enabled.consumiveis_enabled():
         return None
     hoje = hoje or news_mod.news_today()
@@ -98,8 +96,8 @@ def consumiveis_state(hoje=None) -> dict | None:
 
 
 def garantias_logo(hoje) -> list[tuple[int, dict]]:
-    """[(quantos dias faltam, o item)] das garantias que acabam de hoje (0) a graficos.GAR_LOGO dias, dos itens da casa e dos bens que aparecem, a
-    que acaba primeiro antes: o sensor e o aviso no celular (o Agora da tela faz a mesma conta). O warranty de cada um é até quando a garantia vai
+    """[(quantos dias faltam, o item)] das garantias que acabam de hoje a graficos.GAR_LOGO dias, dos itens da casa e dos bens, a que acaba
+    primeiro antes: o sensor e o aviso no celular (o Agora da tela faz a mesma conta). O warranty de cada um é até quando a garantia vai
     mesmo (com a do cartão)."""
     with store.STORE.lock:
         com = [(n, it) for it in enabled.visible_data(consumiveis=False)[1] for n in [warranty.warranty_days(it, hoje)] if n is not None and 0 <= n <= graficos.GAR_LOGO]
@@ -107,9 +105,8 @@ def garantias_logo(hoje) -> list[tuple[int, dict]]:
 
 
 def garantias_state(hoje=None) -> dict | None:
-    """O sensor das garantias que acabam nos próximos 30 dias (de hoje, 0, a 30 dias; graficos.GAR_LOGO), dos itens da casa e
-    dos bens que aparecem: o número no estado; itens (nome, cômodo, até quando e quantos dias faltam), a que acaba primeiro
-    antes. None com Controlar garantia desligado ou sem os itens da casa e os bens."""
+    """O sensor das garantias do garantias_logo: o número no estado; itens (nome, cômodo, até quando e quantos dias faltam). None com
+    Controlar garantia desligado ou sem os itens da casa e os bens."""
     if not warranty.garantia_enabled() or not (enabled.itens_enabled() or enabled.bens_enabled()):
         return None
     with store.STORE.lock:
@@ -210,9 +207,8 @@ def sumiu_do_home_assistant(ent: str) -> bool:
 
 
 def sensores_volta(agora=None):
-    """Uma volta do laço (a cada minuto): sem a opção, tira os sensores uma vez (os que ficaram de quando estava ligada, e
-    os que as versões 1.9 e 1.10 criavam sem perguntar); sem a IA, tira uma vez os dois dela; com a opção, confere se o
-    Home Assistant reiniciou, manda o que mudou e zera o de IA na virada do dia."""
+    """Uma volta do laço (a cada minuto): sem a opção, tira os sensores uma vez (os que ficaram de quando estava ligada); sem a IA, tira uma
+    vez os dois dela; com a opção, confere se o Home Assistant reiniciou, manda o que mudou e zera o de IA na virada do dia."""
     if not settings.SUPERVISOR_TOKEN or settings.AI_MOCK:
         return
     if not enabled.sensors_enabled():

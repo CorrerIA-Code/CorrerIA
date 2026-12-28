@@ -35,8 +35,7 @@ def itens_reposicao(cfg):
 
 
 def repor_desde(r):
-    """De onde o item conta: o desde dele ou, no que veio do InventarIA, a compra anotada lá depois (o Dura até menos a duração).
-    Antes, o Comprei de lá não chegava aqui, e o que a casa já tinha comprado seguia como «Hora de repor»."""
+    """De onde o item conta: o desde dele ou, no que veio do InventarIA, a compra anotada lá depois (o Dura até menos a duração)."""
     lido = inventory._inv_lido() if r.get("origem") == "inventario" else None
     if lido is None:
         return r["desde"]
@@ -81,11 +80,9 @@ _CONS_GUARDADOS = {"t": 0.0, "itens": None}
 
 
 def repor_no_agora(r, hoje):
-    """(; "Sim, 7 dias
-    antes"; "e também mostra as que já venceram na reposição"): o item da Reposição entra no Para repor do Agora vencido (de
-    qualquer data), no dia ou até ACABANDO_DIAS dias antes, como o Acabando no InventarIA. Nunca antes de um dia da contagem
-    (o de 1 semana entra 6 dias antes; o de 1 dia, só no dia): o Já tenho e o Pôr na lista, que recomeçam de hoje, tiram o
-    item do cartão. A mesma conta da página (repNoAgora)."""
+    """O item da Reposição entra no Para repor do Agora vencido (de qualquer data), no dia ou até ACABANDO_DIAS dias antes, como o Acabando
+    no InventarIA. Nunca antes de um dia da contagem (o de 1 semana entra 6 dias antes; o de 1 dia, só no dia): assim o Já tenho e o Pôr
+    na lista, que recomeçam de hoje, tiram o item do cartão. Igual ao repNoAgora da tela."""
     prox = repor_proxima(r)
     dia = lambda s: datetime.strptime(s, "%Y-%m-%d").date()
     folga = min(ACABANDO_DIAS, (dia(prox) - dia(repor_desde(r))).days - 1)
@@ -146,8 +143,8 @@ def _consumiveis_guardados():
 
 
 def _nomes_das_vezes(vez):
-    """Os nomes do que está no Para repor, também o do consumível do InventarIA que é cada um (com outro nome lá, o mesmo item aparecia nos dois
-    cartões)."""
+    """Os nomes do que está no Para repor, também o do consumível do InventarIA que é cada um: com outro nome lá, o mesmo item apareceria
+    nos dois cartões."""
     cons = (inventory._inv_lido() or {}).get("itens") or []
     delas = [purchases.consumivel_de(r["nome"], cons) for r in vez if r.get("origem") == "inventario"]
     return {text.norm(r["nome"]) for r in vez} | {text.norm(c["nome"]) for c in delas if c}

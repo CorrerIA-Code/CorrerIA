@@ -5,7 +5,7 @@ import { rotulo } from "../../../rootfs/app/services/repete.js";
 import { stripMark } from "./points.js";
 import { DUE_GROUPS } from "./suggest.js";
 import { F, has, colorVars, fold, plural, clip, dueInfo, splitLinks, keyOf, isDone, haOrdem, marcas, deRede } from "../helpers/util.js";
-import { temHA } from "../core/resolvia-panel.js";
+import { temHA } from "../shared/basics.js";
 import { icon, store } from "../core/keys.js";
 
 // Agrupar por dentro de uma lista (a escolha vale para todas as listas; o bloco e os grupos fechados também ficam)

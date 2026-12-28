@@ -31,8 +31,8 @@ FERR_IMPL = {"cep": store_tools._ferr_cep, "carrinho": price_tools._ferr_carrinh
 
 
 def conferir_argumentos(nome, a):
-    """Um campo que a ferramenta não tem é recusado, com os que valem, para a IA corrigir na hora (a frase do
-    InventarIA e do OdisseIA). Antes a ferramenta dizia que fez e o campo se perdia: «quantidade» no por_na_lista."""
+    """Um campo que a ferramenta não tem é recusado, com os que valem, para a IA corrigir na hora: ignorado, ela diria que fez, e o campo se
+    perderia."""
     campos = next(f["entrada"]["properties"] for f in definitions.FERRAMENTAS_CORRERIA if f["nome"] == nome)
     sobra = sorted(str(k) for k in a if k not in campos)
     if sobra:
@@ -40,8 +40,8 @@ def conferir_argumentos(nome, a):
 
 
 def usar_ferramenta(nome, argumentos, cliente="CorrerIA", anexo=None, anexos=None):
-    """Uma ferramenta chamada pelo CorrerIA. As de gravar mudam a lista com a revisão nova e entram no diário, para a
-    página que estava aberta com a revisão velha juntar ao gravar (como a lista do Home Assistant)."""
+    """Uma ferramenta chamada pelo CorrerIA. As de gravar mudam a lista com a revisão nova e entram no diário, para a página aberta com a
+    revisão anterior juntar ao gravar."""
     a = argumentos if isinstance(argumentos, dict) else {}
     conferir_argumentos(nome, a)
     if nome == "ler_arquivo":
@@ -63,13 +63,13 @@ def usar_ferramenta(nome, argumentos, cliente="CorrerIA", anexo=None, anexos=Non
     if not gravar:
         return FERR_IMPL[nome](a, config.ler_config(), of)
     fora = {}
-    if nome == "por_na_lista":  # Os itens do InventarIA lidos antes, fora da _cfg_trava
+    if nome == "por_na_lista":  # os itens do InventarIA lidos fora da cfg_trava
         at_home.em_casa()
-    if nome == "comprei":  # o InventarIA (até 6 s por endereço) fora da _cfg_trava, antes e depois
+    if nome == "comprei":  # o InventarIA (até 6 s por endereço) fora da cfg_trava, antes e depois
         fora = {"cons": list_sync._consumiveis_fora(a), "avisar": []}
-    if nome == "por_acabando":  # Os consumíveis do InventarIA lidos antes, fora da _cfg_trava
+    if nome == "por_acabando":  # os consumíveis do InventarIA lidos fora da cfg_trava
         fora = {"cons": inventory.consumiveis_inventario()["itens"] if restock.repor_ligado(config.ler_config(), "inventario") and a.get("de") not in ("reposicao",) else []}
-    with state._cfg_trava:
+    with state.cfg_trava:
         cfg = config.ler_config()
         lista_antes = list_sync._lista_que_o_ha_ve(cfg)
         texto, mudanca = FERR_IMPL[nome](a, cfg, of, **fora)
@@ -91,8 +91,8 @@ def usar_ferramenta(nome, argumentos, cliente="CorrerIA", anexo=None, anexos=Non
     if mudanca and nome == "mudar_opcoes" and ("mercados_que_entregam" in a or "distancia_entrega_km" in a):
         threading.Thread(target=find._regiao_logo, daemon=True).start()  # Lê os mercados da distância nova, como a tela
     if gravar and mudanca and list_sync.sync_ligado(cfg) and list_sync._lista_que_o_ha_ve(cfg) != lista_antes:
-        # Com a Lista do Home Assistant ligada, vai para lá na hora (sem esperar a volta de cada minuto). Só quando a lista mudou (a frase vinha
-        # também ao guardar um cupom, deixar uma loja ou mudar uma opção)
+        # Com a Lista do Home Assistant ligada, vai para lá na hora, sem esperar a volta de cada minuto. Só quando a lista mudou (guardar um
+        # cupom ou deixar uma loja não conta)
         list_sync._sincronizar_logo()
         texto += " A lista do Home Assistant acompanha."
     return texto

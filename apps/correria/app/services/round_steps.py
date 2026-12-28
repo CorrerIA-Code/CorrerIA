@@ -320,7 +320,7 @@ def rondas_estado(chave, pessoa=None, listar=False):
     ult = ultimas_rondas()
     c = config.ler_config()
     out = {"ativa": ativa, "feitos": [c_ for c_, d in ult.items() if d == 0], "ultimas": ult, "avisar_dias": c["ronda_dias"],
-           "ultimas_de": ultimas_de_todas(), "prazos": c["ronda_prazos"], "pulos": pulos_rondas()}  # De cada ronda; Os pulos
+           "ultimas_de": ultimas_de_todas(), "prazos": c["ronda_prazos"], "pulos": pulos_rondas()}
     if listar:
         out["rondas"] = rondas_disponiveis(pessoa) if context.FERR.tem() else []
         out["sem_resposta"] = apps_sem_resposta()

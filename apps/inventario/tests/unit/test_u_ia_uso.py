@@ -6,7 +6,7 @@ import os
 import time
 import unittest
 from datetime import datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, helpers, server as S
 from fake_ha import DEFAULT_STATES, TOKEN
@@ -26,6 +26,10 @@ def grava_uso(days: dict, recent: list | None = None):
 
 def uso_salvo() -> dict:
     return S.read_json(S.USAGE_FILE, {}) or {}
+
+
+def falha(erro):
+    raise erro
 
 
 class ComHA(UnitBase):
@@ -165,21 +169,21 @@ class ChamadaMedida(UnitBase):
         erro = S.ApiError(504, "Sem resposta do Home Assistant (timed out).")
         with self.assertRaises(S.ApiError) as cm:
             with S.AiCall("catalogo", "", "p"):
-                raise erro
+                falha(erro)
         self.assertIs(cm.exception, erro)
         self.assertEqual(self.ultima()["result"], "erro")
 
     def test_cota_reconhecida_em_erro_que_nao_e_do_app(self):
         with self.assertRaises(RuntimeError):
             with S.AiCall("fala", "", "p"):
-                raise RuntimeError("Quota exceeded for model")
+                falha(RuntimeError("Quota exceeded for model"))
         self.assertEqual(self.ultima()["result"], "cota")
 
     def test_resultado_marcado_vale_mais_que_o_erro(self):
         with self.assertRaises(S.ApiError):
             with S.AiCall("busca", "", "p") as c:
                 c.result = "sem_busca"
-                raise S.ApiError(502, "429 Too Many Requests")
+                falha(S.ApiError(502, "429 Too Many Requests"))
         self.assertEqual(self.ultima()["result"], "sem_busca", "não conta como cota quando já se sabe o motivo")
 
     def test_tempo_da_chamada_medido(self):
@@ -207,7 +211,7 @@ class ChamadaMedida(UnitBase):
     def test_sem_resposta_conta_so_as_instrucoes(self):
         with self.assertRaises(S.ApiError):
             with S.AiCall("foto", "", "a" * 80):
-                raise S.ApiError(502, "falhou")
+                falha(S.ApiError(502, "falhou"))
         self.assertEqual(self.ultima()["tokens"], 20)
 
     def test_instrucoes_vazias_nao_quebram(self):
@@ -478,7 +482,7 @@ class PerguntaEmTexto(ComHA):
         """A Memória da IA (uma só, da casa, em share/familia/memoria_ia.json) vai logo depois da guarda, em toda instrução, com ou sem o CorrerIA
         ligado aqui."""
         import os, tempfile
-        from unittest import mock
+        import unittest.mock as mock
         M = S.memoria_ia
         arq = os.path.join(tempfile.mkdtemp(), "familia", "memoria_ia.json")
         M._GUARDADO.clear()

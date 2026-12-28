@@ -1,7 +1,7 @@
 // O Ctrl+V na Conversa (frontend/src/shared/chat.js, igual nos três apps em Lit). A foto e o PDF colados vão como os do clipe; o texto colado vai para a caixa.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { chatColados } from "../frontend/src/shared/chat.js";
 
 const ev = (files) => ({ prevented: 0, clipboardData: { files }, preventDefault() { this.prevented++; } });

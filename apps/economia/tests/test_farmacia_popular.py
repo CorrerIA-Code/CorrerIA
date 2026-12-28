@@ -8,7 +8,7 @@ import os
 import sys
 import tempfile
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from apoio import Cenario
 from test_api_rotas import Rotas

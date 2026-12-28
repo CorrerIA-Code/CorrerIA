@@ -94,7 +94,6 @@ with sync_playwright() as p:
         n = a.evaluate("(el) => el._openNow()")
         side = w >= 1000
         link = a.locator(".side-link" if side else TAB, has_text="Agora").first
-        badge = link.locator(".side-badge" if side else ".badge")
         geo = link.evaluate("""(l, s) => { const b = l.querySelector(s); if (!b) return null; const r = l.getBoundingClientRect(), x = b.getBoundingClientRect(), cs = getComputedStyle(b);
             return { text: b.textContent.trim(), label: l.getAttribute('aria-label'), right: Math.round(r.right - parseFloat(getComputedStyle(l).paddingRight) - x.right),
               mid: Math.round((x.top + x.bottom) / 2 - (r.top + r.bottom) / 2), h: Math.round(x.height), bg: cs.backgroundColor, color: cs.color }; }""", ".side-badge" if side else ".badge")

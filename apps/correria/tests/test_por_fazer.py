@@ -3,7 +3,7 @@ manda desde a 1.215.0 dele). Sem eles, o quadro não aparece para escolher. Tudo
 import json
 import os
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests import base
 

@@ -2,7 +2,7 @@
 // menos numa linha só do computador (o .sc-linha). E, no mesmo print, o Fechar tudo da ficha do evento no cabeçalho dela (o .ev-head), antes do X, e
 // não numa linha acima da alça.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { describe, it } from "node:test";
 
 const ler = (f) => readFileSync(new URL(`../frontend/src/${f}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");

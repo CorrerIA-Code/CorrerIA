@@ -2,7 +2,6 @@
 # in the field of the family (datepick.js: the shortcuts and the month under them). A field (button.pickf, or the Outra data chip) opens a window at
 # the bottom: the 24 hours and the minutes (5 by 5), or a month with ‹ and ›. These choose in it as a person would; the value of a field is in its
 # data-value.
-import re
 
 async def pick_time(field, hm):
     """Taps the field, the hour and the minute (the minute chooses and closes)."""

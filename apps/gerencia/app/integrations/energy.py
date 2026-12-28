@@ -17,6 +17,7 @@ from services import investment_offers, savings_tips
 import settings
 from shared import ws_ha
 from shared import arquivos
+import contextlib
 
 # A conta de luz pelo consumo. A escolha fica em /data/energia.json (o fixo, o medidor do Home Assistant, o preço do kWh, o percentual a mais e a
 # última conta).
@@ -24,8 +25,8 @@ ENERGIA_ARQ = os.path.join(settings.DATA_DIR, "energia.json")
 ENERGIA_HORAS = 6
 ENERGIA_MOCK = os.environ.get("GERENCIA_ENERGIA_MOCK")  # só para testes: {"medidores": [...], "kwh": 120}
 SENSOR_RE = re.compile(r"^sensor\.[a-z0-9_]{1,80}$")
-# uma trava só para o energia.json: quem muda lê de novo, muda o seu e grava com ela (a leitura do medidor, que pode
-# demorar, fica fora). Antes eram duas, e desligar a Conta de luz enquanto a rotina lia o medidor voltava ligada.
+# Uma trava só para o energia.json: quem muda lê de novo, muda o seu e grava com ela. A leitura do medidor, que pode demorar, fica fora:
+# senão, desligar a Conta de luz durante a leitura voltaria ligada.
 _energia_trava = threading.RLock()
 ENERGIA_ESCOLHA = ("ligado", "fixo", "sensor", "preco", "extra")  # o que a pessoa escolhe; a leitura do medidor não mexe
 # A luz por horário compensa? O que veio da ANEEL fica no aneel.json; a escolha e a conta, no «hora» do energia.json
@@ -379,10 +380,8 @@ def energia_preco_na_hora(agora=None):
         return False
     quando = []
     for v in (c.get("preco_auto_em"), (c.get("tarifa") or {}).get("em")):
-        try:
+        with contextlib.suppress(ValueError):
             quando.append(datetime.fromisoformat(str(v)))
-        except ValueError:
-            pass
     return not quando or (agora or datetime.now()) - max(quando) >= timedelta(days=cada)
 
 

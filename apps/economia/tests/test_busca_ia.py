@@ -234,6 +234,7 @@ class LojasForaDoAr(Cenario):
             if como:
                 return h._out({"erro": 1}, como)
             h.close_connection = True
+            return None
         self.lojas._get = get
 
     def precos(self):

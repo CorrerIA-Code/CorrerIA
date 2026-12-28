@@ -3,7 +3,7 @@
 // apagada e o Desfazer: salvar.test.mjs. Uma casa inventada.
 import { after, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { controls, click, fire, render, text } from "./_lit.mjs";
 import { html, nothing } from "../frontend/vendor/lit-all.min.js";
@@ -206,7 +206,7 @@ describe("a senha não sai por mais lugar nenhum", () => {
 
   it("nenhum arquivo além destes toca em data.wifi", () => {
     const raiz = new URL("../rootfs/app/", import.meta.url);
-    const quem = [...fs.readdirSync(new URL("lib/", raiz)).filter((f) => f.endsWith(".js")).map((f) => `lib/${f}`), "server.js"].filter((f) => /\bwifi\b/i.test(fs.readFileSync(new URL(f, raiz), "utf8")));
+    const quem = fs.readdirSync(raiz).filter((f) => /\bwifi\b/i.test(fs.readFileSync(new URL(f, raiz), "utf8")));
     assert.deepEqual(quem.sort(), ["services/privado.js", "data/store.js", "reports/wifi-pdf.js", "services/wifi.js", "server.js"]);
   });
 });

@@ -1,5 +1,6 @@
 # ResolvIA 2.9.0: tasks kept by the CronologIA (Levar para o ResolvIA).
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -14,7 +15,8 @@ for d in (DATA, SHARE):
     shutil.rmtree(d, ignore_errors=True)
 os.makedirs(f"{SHARE}/cronologia")
 env = dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo")
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=open(f"{SP}/rvm_fake.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvm_fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 # the uid of "Passar pano na casa" straight from the fake Home Assistant
 js = """const ws = new WebSocket('ws://127.0.0.1:8123/api/websocket'); ws.onmessage = (e) => { const m = JSON.parse(e.data);
@@ -24,9 +26,10 @@ js = """const ws = new WebSocket('ws://127.0.0.1:8123/api/websocket'); ws.onmess
 items = json.loads(subprocess.check_output(["node", "-e", js]).decode())
 pano = next(i for i in items if i["summary"] == "Passar pano na casa")
 now_z = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
-json.dump({"app": "CronologIA", "versao": "1.10.0", "gravado_em": now_z, "placar": {"ativo": True, "periodo": "semana", "participantes": ["Davi", "Aurora"], "usuarios": {"u-davi": "Davi"}}, "espelho": {"todo.casa": {pano["uid"]: {"pontos": 10, "tipo": "rotina"}}}}, open(f"{SHARE}/cronologia/integracao.json", "w"))
+Path(f"{SHARE}/cronologia/integracao.json").write_text(json.dumps({"app": "CronologIA", "versao": "1.10.0", "gravado_em": now_z, "placar": {"ativo": True, "periodo": "semana", "participantes": ["Davi", "Aurora"], "usuarios": {"u-davi": "Davi"}}, "espelho": {"todo.casa": {pano["uid"]: {"pontos": 10, "tipo": "rotina"}}}}))
 appenv = dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-davi", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099")
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=appenv, stdout=open(f"{SP}/rvm_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvm_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=appenv, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.0)
 URL = "http://127.0.0.1:8099/"
 LISTAS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
@@ -44,6 +47,7 @@ async def wait_for(fn, label, tries=40):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 KEY = f"espelho|todo.casa|{pano['uid']}"
 async def main():
     async with async_playwright() as p:

@@ -24,9 +24,8 @@ def nao_respondeu(nomes):
 
 
 def _cortou(v, atrasadas=False):
-    """O app diz que tem mais linhas do que mandou (um de antes manda só as 8 primeiras). As notas por lançar e as
-    novidades do InventarIA não contam: vão no outros. atrasadas: só se pode haver uma atrasada entre as que não vieram; elas
-    vêm na frente, então a última que veio é uma."""
+    """O app diz que tem mais linhas do que mandou. As notas por lançar e as novidades do InventarIA não contam: vão no outros. atrasadas:
+    só se pode haver uma atrasada entre as que não vieram; elas vêm na frente, então a última que veio é uma."""
     ls = [l for l in v.get("linhas") or [] if isinstance(l, dict) and not (v.get("outros") and l.get("tipo") in ("nota", "novidade", "recall"))]
     falta = (v.get("total") or 0) - (v.get("outros") or 0) - len(ls)
     return falta > 0 and (not atrasadas or bool(ls) and ls[-1].get("tom") == "atrasado")
@@ -69,7 +68,7 @@ def _casa_apps(t):
 
 # ---------- Os quatro novos (os textos das ferramentas como cada app devolve; o bom com o tom «hoje», o verde do
 # desenho estado, e o ruim com «atrasado»)
-_BRL = r"R\$ ?[\d.]+,\d{2}"
+BRL = r"R\$ ?[\d.]+,\d{2}"
 
 
 def _brl_n(s):

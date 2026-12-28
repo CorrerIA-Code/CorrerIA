@@ -115,7 +115,7 @@ class Pagina(Servidor):
             self.assertNotIn(velho, servidor_txt, velho)
 
     def test_rota_que_nao_existe(self):
-        st, d = self.pede("GET", "/api/nao-existe")
+        st, _d = self.pede("GET", "/api/nao-existe")
         self.assertEqual(st, 404)
 
     def test_estado_inicial(self):
@@ -156,14 +156,14 @@ class Integracoes(Servidor):
         self.assertTrue(d["shopee"]["tem_senha"])
         self.assertTrue(d["brave"]["tem_chave"])
         self.assertTrue(d["ml"]["tem_senha"])
-        st, e = self.pede("GET", "/api/estado")
+        _st, e = self.pede("GET", "/api/estado")
         self.assertNotIn("senha-shopee-secreta", json.dumps(e))
         modo = os.stat(os.path.join(self.pasta, "segredos.json")).st_mode & 0o777
         if os.name != "nt":  # o Windows não guarda o 600
             self.assertEqual(modo, 0o600, "segredos.json só para o dono")
 
     def test_shopee_sem_app_id(self):
-        st, d = self.pede("PUT", "/api/integracoes", {"shopee": {"app_id": "", "secret": "x"}})
+        st, _d = self.pede("PUT", "/api/integracoes", {"shopee": {"app_id": "", "secret": "x"}})
         self.assertEqual(st, 400)
 
     def test_mercado_livre_do_comeco_ao_fim(self):
@@ -203,7 +203,7 @@ class CodigoECorrecao(Servidor):
         self.assertEqual((d["ok"], d["fonte"], d["preco"]), (True, "Giassi", 21.9))
         st, d = self.pede("GET", "/api/produto-por-codigo?ean=7896004000855")
         self.assertEqual((d["ok"], d["fonte"]), (True, "Open Food Facts"))
-        st, d = self.pede("GET", "/api/produto-por-codigo?ean=123")
+        _st, d = self.pede("GET", "/api/produto-por-codigo?ean=123")
         self.assertFalse(d["ok"])
 
     def test_corrigir(self):
@@ -211,7 +211,7 @@ class CodigoECorrecao(Servidor):
         self.assertEqual(d["texto"], "Álcool de limpeza")
         st, d = self.pede("GET", "/api/corrigir?texto=Leite")
         self.assertIsNone(d["texto"])
-        st, d = self.pede("GET", "/api/corrigir")
+        _st, d = self.pede("GET", "/api/corrigir")
         self.assertIsNone(d["texto"])
 
 

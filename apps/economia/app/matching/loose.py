@@ -9,18 +9,16 @@ from matching import item_name, match, vocabulary
 import settings
 from stores import direct as stores_direct
 
-# ----------
-# O diagnóstico, com um lava-louças em pó comum nas lojas com busca no site: os sites responderam (200) e acharam o produto;
-# o que caía era o casamento, quando a pessoa escreve o tipo de outro jeito que a loja ("sabão em pó para lava-louças" contra
-# "Detergente em Pó para Lava-Louças"): a loja devolvia o produto certo e o tipo (a primeira palavra) não batia. O item que
-# não acha nada pelo nome inteiro é procurado de novo, cada vez mais solto (termos_relaxados): sem o tamanho e a embalagem
-# ("1 kg", "3 em 1", "pote", "refil"); a marca e o tipo (sem o que vem depois da marca ou de um "com"); só o tipo. O casamento
-# solto (casa_solto) pede a marca (quando o item tem) e as palavras do termo menos a primeira, o tipo, que é o que a loja escreve
-# de outro jeito (de 3 palavras para cima; com menos, todas), com a palavra parecida só até 2 letras de diferença ("louça" e
-# "louças", não "lavagem"); "lava-roupas em pó" não é "lava-louças em pó". Nunca deixa de fora uma
-# restrição ("sem lactose"). O achado assim é «parecido» (PARECIDOS, por loja; não ensina o código de barras nem a seção) e
-# a tela diz. Só no Buscar item (até MAX_FOCADA itens): na busca de tudo, dezenas de itens, seriam centenas de pedidos a
-# mais (o item que ficou sem preço tem o Buscar item), e o Comparar procura o mesmo produto, não um parecido.
+# A busca solta. Quem escreve o tipo de outro jeito que a loja ("sabão em pó para lava-louças" contra "Detergente em Pó para Lava-Louças")
+# não acha nada: a loja devolve o produto certo, mas a primeira palavra não bate.
+#
+# O item que não acha nada pelo nome inteiro é procurado de novo, cada vez mais solto (termos_relaxados): sem o tamanho e a embalagem; a
+# marca e o tipo; só o tipo. O casamento solto (casa_solto) pede a marca (quando o item tem) e as palavras do termo menos a primeira (de 3
+# palavras para cima; com menos, todas), com até 2 letras de diferença ("louça" e "louças", não "lavagem"); "lava-roupas em pó" não é
+# "lava-louças em pó". Nunca deixa de fora uma restrição ("sem lactose").
+#
+# O achado assim é «parecido» (PARECIDOS, por loja; não ensina o código de barras nem a seção), e a tela diz. Só no Buscar item (até
+# MAX_FOCADA itens): na busca de tudo seriam centenas de pedidos a mais, e o Comparar procura o mesmo produto, não um parecido.
 PARECIDOS = os.path.join(settings.DATA, "parecidos.json")
 GRANEL_SECOES = ("limpeza", "higiene", "pet", "bebida", "mercearia")
 
@@ -42,8 +40,9 @@ def _maiores(chave, nome, reg, cand):
 EMBALAGEM = re.compile(r"\b(?:\d+\s*em\s*\d+|potes?|refil|pacotes?|caixas?|embalage(?:m|ns)|sach[eê]s?|frascos?|latas?|garrafas?|pack|econ[oô]mica|unidades?|unid|und)\b", re.I)
 
 
-# a busca solta pode tirar a marca, as variantes ("3 em 1", "com secante") e o tamanho, nunca o tipo do produto: o nome até a forma
-# ("Lava-louças em pó", "Sabão líquido", "Detergente em gel") ou, sem forma, a primeira palavra inteira ("Amaciante", "Lava-louças")
+# A busca solta pode tirar a marca, as variantes ("3 em 1", "com secante") e o tamanho, nunca o tipo do produto: o nome até a forma
+# ("Lava-louças em pó", "Detergente em gel") ou, sem forma, a primeira palavra inteira ("Amaciante"). «Lava-louças em pó» não pode virar um
+# limpador cremoso
 FORMA_TIPO = re.compile(r"\b(?:em\s+p[oó]|em\s+gel|em\s+c[aá]psulas?|em\s+barras?|em\s+tabletes?|em\s+pastilhas?|em\s+creme|em\s+spray|"
                         r"l[ií]quid[oa]s?|cremos[oa]s?)\b", re.I)
 
@@ -55,7 +54,7 @@ def tipo_nucleo(item):
     if m and 1 <= len(vocabulary.palavras_busca(base[:m.start()])) <= 3:
         return base[:m.end()].strip()
     ws = base.split()
-    # "<tipo> de <x>" fica inteiro
+    # "<tipo> de <x>" fica inteiro: o «Extrato de tomate» não vira "Extrato", que acharia o «Extrato de Própolis»
     if len(ws) >= 3 and text.norm(ws[1]) in match.DE_LIGA and vocabulary.palavras_busca(ws[2]) and text.norm(ws[2]) not in vocabulary.vocab()["marcas"]:
         return " ".join(ws[:3])
     return ws[0] if ws else ""
@@ -122,11 +121,9 @@ def _outro_de(pp, ql):
 
 
 def _outro_especifico(it_ws, pp):
-    """na busca solta,
-     o item diz qual é e o produto, sem nenhuma dessas palavras, diz outra logo depois do tipo: depois de "de" ("Fralda de
-     pano"), ou outra palavra ("Escova dental", "Água mineral"). É outro produto, nem parecido. Só quando os nomes vistos conhecem
-     as duas formas (3 vezes ou mais): a do item e a do produto; a loja que escreve o item de outro jeito («Tábua de corte» na
-     «Tábua de carne», «Esponja dupla face» na «Esponja de louça») ainda acha."""
+    """Na busca solta, o item diz qual é, e o produto, sem nenhuma dessas palavras, diz outra logo depois do tipo ("Fralda de pano", "Escova
+    dental"): é outro produto, nem parecido. Só quando os nomes vistos conhecem as duas formas (3 vezes ou mais); a loja que escreve o
+    item de outro jeito («Tábua de corte» na «Tábua de carne») ainda acha."""
     esp = [w for w in it_ws[1:] if w not in stores_direct.VAZIAS_BUSCA and not any(ch.isdigit() for ch in w)]
     if not it_ws or not esp or any(_bate_perto(w, pp) for w in esp):
         return False
@@ -160,9 +157,9 @@ def _visto(frase):
 
 
 def _outro_subtipo(it_ws, pp):
-    """na busca solta do item "<tipo> <variedade>" ("Macarrão espaguete"), o produto "<tipo> <outra
-     variedade>" que os nomes vistos conhecem bem ("Macarrão instantâneo", 5 vezes ou mais) é outro produto. Só quando a variedade
-     do item também é conhecida assim (não "Leite LV" nem "Queijo mussarela", escritos de outro jeito)."""
+    """Na busca solta do item "<tipo> <variedade>" ("Macarrão espaguete"), o produto "<tipo> <outra variedade>" que os nomes vistos conhecem
+    bem ("Macarrão instantâneo", 5 vezes ou mais) é outro produto. Só quando a variedade do item também é conhecida assim (não "Leite LV"
+    nem "Queijo mussarela", escritos de outro jeito)."""
     marcas = vocabulary.vocab()["marcas"]
     for i, w in enumerate(pp[:-1]):
         if item_name.palavra_bate(it_ws[0], [w]):
@@ -233,8 +230,8 @@ def guarda_parecidos(marcados):
 
 
 def _casa_busca(nome, res, vet=None, rivais=(), segunda=False):
-    """Os produtos de uma busca que são o item: as letras (casa_lista) e, com Comparar pelo sentido ligado (vet:
-    _sentido_de), o sentido quando tem certeza (_pelo_sentido; 1.120.0). Sem nada ligado, nenhum pedido sai."""
+    """Os produtos de uma busca que são o item: as letras (casa_lista) e, com Comparar pelo sentido ligado (vet: _sentido_de), o sentido
+    quando tem certeza (_pelo_sentido)."""
     bate = match.casa_lista(nome, [c["busca_em"] for c in res], nomes=[c["nome"] for c in res], segunda=segunda)
     if vet and res:
         bate = meaning._pelo_sentido(nome, [c["nome"] for c in res], bate, vet, rivais)

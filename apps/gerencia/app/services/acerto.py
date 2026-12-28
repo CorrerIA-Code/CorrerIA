@@ -1,8 +1,7 @@
-"""Quem pagou e quem deve.
-
-A despesa guarda o `racha`: {"com": quem divide, "quanto": metade | tudo | valor, "valor": a parte dele em reais (no valor), "pagou": quem pagou,
-quando não é a pessoa da conta, "ok": o dia do Acertado}. No fixo, o racha tem também o "desde" (AAAA-MM), o mês em que a divisão começou, e vale daí
-para a frente; o mês que tem o seu (ou None, que é não dividir) vale por si. As mesmas contas do rachaDe, do parteRacha e do acertos do app.js.
+"""Quem pagou e quem deve. A despesa guarda o `racha`: {"com": quem divide, "quanto": metade | tudo | valor, "valor": a parte dele em reais
+(no valor), "pagou": quem pagou, quando não é a pessoa da conta, "ok": o dia do Acertado}. No fixo, o racha tem também o "desde"
+(AAAA-MM), o mês em que a divisão começou, e vale daí para a frente; o mês que tem o seu (ou None, que é não dividir) vale por si. As
+mesmas contas do rachaDe, do parteRacha e do acertos da tela.
 
 A chave Pix de cada pessoa fica nos ajustes (`pix`: {nome: chave}) e só sai no QR Code: nenhuma IA a recebe."""
 import re

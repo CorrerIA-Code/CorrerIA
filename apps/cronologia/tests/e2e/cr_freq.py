@@ -1,5 +1,6 @@
 # CronologIA 1.10.1: Tarefas ordered by how often they repeat (todo dia first), with the repetition shown.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -17,21 +18,23 @@ def check(c, label):
     else: failed.append(label)
 data = f"{SP}/crf-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share/resolvia")
-json.dump({"app": {"todo_undated": True}}, open(f"{data}/cronologia.json", "w"))
+Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"todo_undated": True}}))
 env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 def items(eid): return json.loads(urllib.request.urlopen(f"http://127.0.0.1:8123/dev/todo?entity_id={eid}").read())
 uid = lambda eid, s: next(i["uid"] for i in items(eid) if i["summary"] == s)
 now_z = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
 def presence(repete):
-    json.dump({"app": "ResolvIA", "versao": "2.9.1", "gravado_em": now_z, "sem_prazo": [], "pontos": {}, **({"repete": repete} if repete is not None else {})}, open(f"{data}/share/resolvia/integracao.json", "w"))
+    Path(f"{data}/share/resolvia/integracao.json").write_text(json.dumps({"app": "ResolvIA", "versao": "2.9.1", "gravado_em": now_z, "sem_prazo": [], "pontos": {}, **({"repete": repete} if repete is not None else {})}))
 presence(None)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 async def undated(a):
-    head = a.locator(".panel.todos .chores-head.sub")
+    a.locator(".panel.todos .chores-head.sub")
     rows = a.locator(".panel.todos .chores-head.sub ~ .chore .chore-tx")
     return [await rows.nth(k).inner_text() for k in range(await rows.count())]
 async def main():

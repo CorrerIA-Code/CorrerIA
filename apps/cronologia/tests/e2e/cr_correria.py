@@ -3,6 +3,7 @@
 # used with that key (the WhatsApp marks a chore done) shows on Agora and as "WhatsApp usou hoje às HH:MM" under the
 # switch, at once; off: the file goes and the key stops working. Phone (390 px, light and dark) and computer.
 import os, sys, asyncio, json, stat, urllib.request, urllib.error
+from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
 from mais_lib import open_more
@@ -49,7 +50,7 @@ async def main():
             print("SKIP the file is only the owner's (600): Windows does not keep the 600; checked on Linux (GitHub)", flush=True)
         else:
             check(stat.S_IMODE(os.stat(FILE).st_mode) == 0o600, "the file is only the owner's (600)")
-        j = json.load(open(FILE))
+        j = json.loads(Path(FILE).read_text())
         check(j["app"] == "cronologia" and j["ferramentas"] == "/api/integracao/ferramentas" and j["url"] == URL.rstrip("/"), f"the file of the contract ({ {k: v for k, v in j.items() if k != 'chave'} })")
         async def not_used():
             t = " ".join((await card.inner_text()).split())

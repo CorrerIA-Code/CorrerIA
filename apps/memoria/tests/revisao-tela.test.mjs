@@ -4,7 +4,7 @@
 // Uma casa inventada (Ana e Beto). O api.js roda com uma WebSocket, um fetch e uma janela de mentira.
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import "./_lit.mjs"; // o api.js traz o acesso.js, que é da tela
 import { fold, enterKey, naoDeu } from "../frontend/src/helpers/util.js";
 import { checkOf } from "../rootfs/app/helpers/writing.js";

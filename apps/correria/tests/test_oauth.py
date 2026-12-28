@@ -7,7 +7,7 @@ import os
 import secrets
 import unittest
 import urllib.parse
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import pasta_temp
 from ai import oauth as O
@@ -340,7 +340,7 @@ class TestOAuth(unittest.TestCase):
         self.assertEqual(self.a.codigos, {}, "e o código vencido também")
 
     def test_limite_de_clientes_e_de_conexoes(self):
-        from unittest import mock
+        import unittest.mock as mock
         with mock.patch.object(O, "MAX_CLIENTES", 2):
             self.conectar()
             self.conectar()

@@ -47,6 +47,7 @@ class Telas(unittest.TestCase):
             x(j)
             return rota.fulfill(json=j)
         rota.fulfill(json=x)
+        return None
 
     def setUp(self):
         self.pg.goto("about:blank")  # nada do teste de antes pede mais nada

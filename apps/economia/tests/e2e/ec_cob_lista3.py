@@ -134,7 +134,7 @@ async def um_so():
         check("Você compra a cada ~1 dia ·" in await pg.evaluate("() => { T.irPara('lista'); T.tudo(); return txt('#wish'); }"), "compra todo dia")
         r = await pg.evaluate("async () => { T.entraSel('vela'); await dorme(40); T.abreAlt(); await dorme(40); const t = txt('#jnTitTxt'); return [t, await aviso(() => el('selRemover').click()), T.estado.lista.map((i) => i.produto)]; }")
         check(r == ["Alterar 1 item", "1 item saiu da lista e ficou no histórico", ["Arroz"]], f"tirar um ({r})")
-        r = await pg.evaluate("async () => { T.saiSel(); await dorme(60); T.DIRETAS = [{nome: 'Mercado Azul', atende: false}]; return true; }")
+        await pg.evaluate("async () => { T.saiSel(); await dorme(60); T.DIRETAS = [{nome: 'Mercado Azul', atende: false}]; return true; }")
         api.respostas["GET api/lojas-diretas"] = (200, {"lojas": [{"nome": "Mercado Azul", "atende": False}]})
         r = await pg.evaluate("async () => { T.irPara('mais', 'config'); T.carregaDiretas(); await ate(() => !el('opDiretasSt').textContent.startsWith('Verificando')); return el('opDiretasSt').textContent; }")
         check(r == "0 de 1 loja com preço direto.", f"de uma loja só ({r})")

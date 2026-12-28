@@ -8,7 +8,7 @@ import time
 import unittest
 import urllib.parse
 from http.server import ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import importar_servidor, ServidorFalso, apagar_pasta, remover
 from tests.test_servidor import pedir
@@ -274,7 +274,7 @@ class TestServidor(unittest.TestCase):
         S.YT.tela_em = time.time()
         texto, erro = S.FERR.usar(f, {"busca": "receita de pão"}, {"id": "person.ana", "nome": "Ana"}, "CorrerIA")
         self.assertEqual((texto, erro), ("Abri «Pão caseiro & fácil», de Cozinha da Ana no YouTube da Tela cheia.", False))
-        st, p = self.get("/api/youtube/pedido")
+        _st, p = self.get("/api/youtube/pedido")
         self.assertEqual((p["n"], p["video"]["id"]), (1, V1))
         texto, erro = S.FERR.usar(f, {"link": "https://vimeo.com/1"}, None, "CorrerIA")
         self.assertEqual((texto, erro), ("Esse link não é de um vídeo do YouTube.", True))

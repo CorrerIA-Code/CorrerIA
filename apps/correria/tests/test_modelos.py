@@ -7,7 +7,7 @@ import threading
 import time
 import unittest
 from datetime import date, datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests import test_central as TC
 from tests.base import importar_servidor, pasta_temp, troca_insistente
@@ -489,7 +489,7 @@ class TestCasa(Casa):
         self.f.modo["lista"] = 500
         g = self.salvar("gemini")  # o vetor provou a chave; a lista não veio
         self.assertEqual((g["chave"][-4:], g["modelo"], len(g["modelos"])), (GEMINI[-4:], "gemini-helium", 5))
-        st, r = self.post("central/chave", {"provedor": "claude", "chave": CLAUDE})
+        st, _r = self.post("central/chave", {"provedor": "claude", "chave": CLAUDE})
         self.assertEqual((st, S.ler_config()["claude_chave"]), (400, ""), "no Claude, a lista é o teste da chave")
 
     def test_a_chave_apagada_leva_a_lista(self):
@@ -670,7 +670,7 @@ class TestCampoModelo(Casa):
         self.da_1_158()
         st, r = self.post("central/modelo", {"provedor": "claude", "modelo": "claude-fable-5-2"})
         self.assertEqual((st, r["central"]["claude"]["modelo"], S.ler_config()["claude_modelo"]), (200, "claude-fable-5-2", "claude-fable-5-2"))
-        _, _, cab, corpo = self.f.pedidos("claude", "/v1/messages")[-1]
+        _, _, _cab, corpo = self.f.pedidos("claude", "/v1/messages")[-1]
         self.assertEqual((corpo["model"], corpo["fallbacks"], corpo["output_config"]["effort"], corpo["output_config"]["format"]["type"]), ("claude-fable-5-2", "default", "medium", "json_schema"),
                          "com o que os apps pedem")
         self.assertLess(len(json.dumps(corpo)), 700, "bem pequeno")
@@ -740,7 +740,7 @@ class TestCusto(Casa):
         self.f.modelos_google.append(modelo_gemini("gemini-xenon"))
         self.salvar("gemini")
         self.assertEqual(self.post("central/modelo", {"provedor": "gemini", "modelo": "gemini-xenon"})[0], 200)
-        st, r = self.central("gerar", {"ia": "correria.gemini", "instructions": "Leia.", "structure": {"nome": {"selector": {"text": {}}}}})
+        _st, r = self.central("gerar", {"ia": "correria.gemini", "instructions": "Leia.", "structure": {"nome": {"selector": {"text": {}}}}})
         self.assertEqual((r["modelo"], r["uso"]), ("gemini-xenon", {"entrada": 50, "saida": 10, "custo_usd": 0.0, "precos_de": "2026-12", "sem_preco": True}))
         e = S.estado()["custo_ia"]
         self.assertEqual((e["sem_preco"], e["mes"]), (["Gemini Xenon"], 0))

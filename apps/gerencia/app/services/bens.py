@@ -1,15 +1,13 @@
-"""Bens da casa, do InventarIA: o valor de cada item, depreciado por categoria desde a data do valor.
-
-O InventarIA grava share/inventario/integracao.json com o endereço dele na rede interna dos apps e uma chave
-(o mesmo que o ResolvIA usa). Daqui só se lê /api/integracao/itens e /api/integracao/comodos; nada muda lá.
-Só biblioteca padrão do Python.
-"""
+"""Os bens da casa, do InventarIA: o valor de cada item, depreciado por categoria desde a data do valor. O InventarIA grava
+share/inventario/integracao.json com o endereço dele na rede interna e uma chave. Daqui só se lê /api/integracao/itens e
+/api/integracao/comodos; nada muda lá."""
 import json
 import os
 import threading
 import time
 import urllib.request
 from datetime import date
+import contextlib
 
 ARQ = os.environ.get("GERENCIA_INVENTARIO", "/share/inventario/integracao.json")
 CACHE_S = 10 * 60
@@ -59,10 +57,9 @@ class Bens:
         raise ErroBens("O InventarIA não respondeu.")
 
     def ler(self, forcar=False, guardar=True):
-        """{"itens": [...], "comodos": {id: nome}, "categorias": {id: nome}, "versao", "lido_em"}; erro vira ErroBens.
-         guardar=False (os aparelhos das promoções): lê sem trocar o que os Bens da casa guardaram.
-         Sem resposta (fechado, ou o Home Assistant subindo), valem os da última leitura, com o "aviso"; antes, os bens
-         saíam do Patrimônio, e a tela, a Conversa e os sensores davam só os investimentos, sem dizer nada."""
+        """{"itens": [...], "comodos": {id: nome}, "categorias": {id: nome}, "versao", "lido_em"}; erro vira ErroBens. guardar=False (os
+        aparelhos das promoções): lê sem trocar o que os Bens da casa guardaram. Sem resposta, valem os da última leitura, com o "aviso":
+        senão, os bens sairiam do patrimônio sem ninguém saber."""
         with self.trava:
             if not forcar and self.cache and time.time() - self.cache[0] < CACHE_S:
                 return self.cache[1]
@@ -118,10 +115,8 @@ class Bens:
         """O Começar do zero."""
         with self.trava:
             self.cache = self.no_disco = None
-            try:
+            with contextlib.suppress(OSError):
                 os.remove(self.guardado)
-            except OSError:
-                pass
 
 
 def frase_aviso(b):

@@ -10,7 +10,7 @@ import tempfile
 import time
 import unittest
 import urllib.error
-from unittest import mock
+import unittest.mock as mock
 
 from integrations import ajudante as A
 

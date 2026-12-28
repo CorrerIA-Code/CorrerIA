@@ -5,7 +5,7 @@ RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
 INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
-import asyncio, json, os, subprocess, time, shutil
+import asyncio, os, subprocess, time, shutil
 from playwright.async_api import async_playwright
 SP = _os.environ["E2E_TMP"]; REPO = CRONOLOGIA
 n_ok, failed = 0, []
@@ -18,7 +18,8 @@ data = f"{SP}/crg-data"; shutil.rmtree(data, ignore_errors=True); os.makedirs(f"
 procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT)); time.sleep(1.3)
+with open(f"{data}/app.log", "w") as saida:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)); time.sleep(1.3)
 GREEN = "rgb(79, 209, 143)"
 async def main():
     async with async_playwright() as p:
@@ -43,7 +44,7 @@ async def main():
         # everything of today without a time, done from the counter's list
         await today.click(); await A.wait_for_timeout(700)
         for _ in range(60):
-            left = a.locator(".sheet .chk:not(.ro)").filter(has_not=a.locator(".i-check"))
+            a.locator(".sheet .chk:not(.ro)").filter(has_not=a.locator(".i-check"))
             rows = a.locator(".sheet .chore:not(.done) .chk:not(.ro)")
             if not await rows.count(): break
             await rows.first.click(); await A.wait_for_timeout(700); await who()

@@ -30,7 +30,7 @@ MAX_FERRAMENTAS = 100  # de cada app; o GerencIA tem mais de 60, e o que passa d
 RECURSO_RE = re.compile(r"^[a-z][a-z0-9_]{0,30}$")
 MAX_RECURSOS = 40
 MAX_TEXTO = 60000      # o resultado de uma ferramenta
-ESPERA_LISTA = 4  # Os segundos para o app dizer as ferramentas dele (eram 15: um app travado segurava a tela toda)
+ESPERA_LISTA = 4  # quanto esperar o app dizer as ferramentas dele: um travado seguraria a tela toda
 
 # As palavras de cada app, para escolher quando há mais de um (o "assunto" do arquivo também conta) e para achar as ferramentas que vão para
 # a IA (escopo.py). A que termina em * vale como começo (gast*: gasto, gastei, gastando), e as FRASES valem FRASE_VALE

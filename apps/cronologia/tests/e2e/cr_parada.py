@@ -2,8 +2,9 @@
 # e uma cópia dela que o calendário deixou hoje (com hoje no Feito em): no Calendário ela aparece feita (sem os botões de
 # quem fez e sem outra linha igual), a janela diz Feito, e o app tira a cópia do calendário.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
-import asyncio, json, os, subprocess, time, shutil, urllib.request, datetime, sys
+import asyncio, json, os, subprocess, time, shutil, datetime
 from playwright.async_api import async_playwright
 REPO = CRONOLOGIA
 SP = _os.environ["E2E_TMP"]
@@ -15,12 +16,14 @@ def check(c, label):
     else: failed.append(label)
 data = f"{SP}/crparada-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share"); os.makedirs(f"{SP}/shots", exist_ok=True)
-json.dump({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}, "who_pick": True}}, open(f"{data}/cronologia.json", "w"))
+Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}, "who_pick": True}}))
 env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media", FAKE_NO_UPDATE="calendar.casa")
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.3)
 today = datetime.date.today()
 D = lambda n: (today + datetime.timedelta(days=n)).isoformat()
@@ -44,6 +47,7 @@ async def wait_for(fn, label, tries=48):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 
 async def main():
     async with async_playwright() as p:
@@ -83,7 +87,7 @@ async def main():
         check("Esvaziar lixos" not in txt.split("Concluídas")[0] if "Concluídas" in txt else True, "Agora: not to do")
         # the app takes the copy away (not right after its own move: 30 s)
         await wait_for(lambda: [e["start"] for e in events("Esvaziar lixos")] == [D(1)], "the copy left on today leaves the calendar", tries=200)
-        check("cópia de Esvaziar lixos" in open(f"{data}/app.log").read(), "said in the log")
+        check("cópia de Esvaziar lixos" in Path(f"{data}/app.log").read_text(), "said in the log")
         check(not errs, f"no page errors {errs[:3]}")
         await b.close()
 

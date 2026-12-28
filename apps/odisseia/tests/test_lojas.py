@@ -8,7 +8,7 @@ import threading
 import time
 import unittest
 from datetime import datetime, timedelta, timezone
-from unittest import mock
+import unittest.mock as mock
 from urllib.parse import parse_qs, urlparse
 
 from tests import apoio, lojas_falsas as F
@@ -400,7 +400,7 @@ class TestPrecos(Base):
         self.ajustar(pre_aviso=True, pre_para=["person.ana", "person.beto"])
         S.precos_conferir(auto=True)
         self.assertEqual(len(S.AVISOS.enviados), 1, ("só a Ana tem celular", self.logs, S.precos_ler()))
-        alvo, titulo, msg, dados = S.AVISOS.enviados[0]
+        alvo, titulo, msg, _dados = S.AVISOS.enviados[0]
         self.assertEqual(alvo, "mobile_app_celular_da_ana")
         self.assertIn("Jogo em promoção", titulo)
         self.assertIn("Ilha dos Ventos: US$ 3,99 na GOG (−80%)", msg)
@@ -434,7 +434,7 @@ class TestPrecos(Base):
         self.assertEqual(len(self.f.chamadas), n, "Só quando eu pedir")
 
     def test_conferir_agora_pela_tela(self):
-        st, r = self.pedir("POST", "/api/precos", {"acao": "conferir"})
+        st, _r = self.pedir("POST", "/api/precos", {"acao": "conferir"})
         self.assertEqual(st, 200)
         self.esperar()
         self.assertEqual(self.pedir("GET", "/api/precos")[1]["ultima"]["promo"], 1)

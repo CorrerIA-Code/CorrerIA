@@ -1,8 +1,8 @@
-"""O que cada pessoa não pode comer (vem do CronologIA) contra o que o item da lista é.
+"""O que cada pessoa não pode comer (vem do CronologIA) contra o que o item da lista é. avisa(nome, produto, pessoas): {"txt", "curto",
+"tipo"} ou None; tipo: tem, tracos, costuma ou rotulo. produto: o que o Open Food Facts diz do código de barras, ou None sem código. O
+nome do item vale sozinho só para o que ele já diz («Leite», «Pão»).
 
-avisa(nome, produto, pessoas): {"txt", "curto", "tipo"} ou None; tipo: tem, tracos, costuma ou rotulo. produto: o que o Open Food Facts
-diz do código de barras (veja a ficha), ou None sem código. O nome do item vale sozinho só para o que ele já diz («Leite», «Pão»). Nunca
-se diz que um produto está liberado: a base é feita por voluntários, e sem a informação o aviso é «Leia o rótulo». Os ids são os do
+Nunca se diz que um produto está liberado: a base é feita por voluntários, e sem a informação o aviso é «Leia o rótulo». Os ids são os do
 alergias.js do CronologIA."""
 import re
 

@@ -64,7 +64,6 @@ export const RewardsMixin = (Base) =>
       const cur = s.current;
       const left = dayDiff(fromYmd(cur.end), now);
       const closes = left <= 1 ? "fecha hoje à meia-noite" : `fecha em ${plural(left, "dia", "dias")}`;
-      const lead = s.leader;
       const total = s.rows.reduce((a, r) => a + r.points, 0);
       // O Procurar no alto, com o Abrir tudo na mesma linha (como em Mais › Calendários); o _buscaRecompensas, no updated, esconde as linhas e os
       // cartões que não casam

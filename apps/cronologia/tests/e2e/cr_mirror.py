@@ -1,5 +1,6 @@
 # CronologIA 1.10.0: Levar para o ResolvIA (maintenance and routines as tasks in a to-do list).
 import os as _os
+from pathlib import Path
 from banco_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
@@ -19,12 +20,14 @@ def check(c, label):
     else: failed.append(label)
 data = f"{SP}/crm-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
-json.dump({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}}}, open(f"{data}/cronologia.json", "w"))
+Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}}}))
 env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 def post(path, body):
     urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:8123{path}", data=json.dumps(body).encode(), method="POST")).read()
@@ -43,6 +46,7 @@ async def wait_for(fn, label, tries=48):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 
 async def main():
     async with async_playwright() as p:
@@ -82,7 +86,7 @@ async def main():
         card = await a.locator(".panel.todos").inner_text() if await a.locator(".panel.todos").count() else ""
         check("Trocar o filtro de água" not in card and "Regar as plantas" not in card.split("TAREFAS")[-1], "mirrored tasks are not repeated in the Tarefas card")
         # the ResolvIA learns which tasks they are
-        def esp(): return json.load(open(f"{data}/share/cronologia/integracao.json")).get("espelho", {}).get("todo.casa", {})
+        def esp(): return json.loads(Path(f"{data}/share/cronologia/integracao.json").read_text()).get("espelho", {}).get("todo.casa", {})
         # Cada uma leva também o calendário e o evento daqui (o cal e o ev, para o InventarIA abrir a janela)
         def de(uid): e = esp().get(uid) or {}; return {"pontos": e.get("pontos"), "tipo": e.get("tipo"), "ev": bool(e.get("ev")), "cal": bool(e.get("cal"))}
         await wait_for(lambda: de(regar["uid"]) == {"pontos": 5, "tipo": "rotina", "ev": True, "cal": True} and esp().get(f["uid"], {}).get("tipo") == "manutencao", "presence file lists them for the ResolvIA (points, type)", tries=200)
@@ -97,7 +101,7 @@ async def main():
         # 2) maintenance concluded with no name (Alexa, HA screen): done, no points, next date
         ar = item("todo.casa", "Limpar o ar-condicionado")
         todo("todo.casa", "update_item", {"item": ar["uid"], "status": "completed"})
-        await wait_for(lambda: "event updated calendar.casa" in open(f"{data}/fake.log").read(), "maintenance done here (event moved)", tries=60)
+        await wait_for(lambda: "event updated calendar.casa" in Path(f"{data}/fake.log").read_text(), "maintenance done here (event moved)", tries=60)
         await wait_for(lambda: item("todo.casa", "Limpar o ar-condicionado")["status"] == "needs_action" and item("todo.casa", "Limpar o ar-condicionado")["due"] > today.isoformat(), "and back in the list with the next date")
         check(not any(e["title"] == "Limpar o ar-condicionado" for e in entries()), "no name: no points")
 

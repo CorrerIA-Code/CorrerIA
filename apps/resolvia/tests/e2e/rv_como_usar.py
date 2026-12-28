@@ -1,5 +1,6 @@
 # ResolvIA: a Conversa responde com o que o manual diz e o Abrir leva à tela certa; todo caminho do manual existe na tela.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -18,11 +19,13 @@ def check(c, label):
     print(("PASS " if c else "FAIL ") + label, flush=True)
     if c: n_ok += 1
     else: failed.append(label)
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{SP}/rvcu-media"), stdout=open(f"{SP}/rvcu_fake.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvcu_fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{SP}/rvcu-media"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, MEDIA_DIR=f"{SP}/rvcu-media", PORT="8099"), stdout=open(f"{SP}/rvcu_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvcu_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, MEDIA_DIR=f"{SP}/rvcu-media", PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
-def fake_log(): return open(f"{SP}/rvcu_fake.log").read()
+def fake_log(): return Path(f"{SP}/rvcu_fake.log").read_text()
 def stored(): return guardado(DATA)
 WS = """(msgs) => new Promise((res) => { const ws = new WebSocket(location.origin.replace('http','ws') + '/ws'); let n = 0; ws.onopen = () => msgs.forEach((m, k) => ws.send(JSON.stringify({id: k + 1, ...m}))); ws.onmessage = (e) => { if (JSON.parse(e.data).type === 'result' && ++n === msgs.length) { ws.close(); res(); } }; })"""
 async def wait_for(fn, label, tries=40):
@@ -34,6 +37,7 @@ async def wait_for(fn, label, tries=40):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 HA_TELAS = {"Pessoas", "Aplicativo complementar", "Dispositivos e serviços", "Sistema", "Assistentes de voz", "Áreas, etiquetas e zonas", "Aplicativos", "Tags"}
 TUDO = {"points_on": True, "repeat_on": True, "owners_on": True, "consertos_on": True, "tempo_on": True, "rever_on": True, "dividir_on": True, "correria_on": True}
 def do_manual():

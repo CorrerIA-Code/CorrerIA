@@ -5,7 +5,7 @@ import threading
 import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
 from tests.test_quadro import Base, S, pedir
 from tests.test_tela_166 import Tela166

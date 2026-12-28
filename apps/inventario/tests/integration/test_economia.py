@@ -57,6 +57,7 @@ class EconomiaFalso(BaseHTTPRequestHandler):
                 type(self).nomes.discard(nome)
             out["na_lista"] = nome in type(self).nomes
         self._manda(st, out)
+        return None
 
     def _manda(self, st, out):
         dados = json.dumps(out).encode()
@@ -159,7 +160,7 @@ class ComprasNoEconomia(unittest.TestCase):
         EconomiaFalso.estado = dict(EconomiaFalso.estado, lista_padrao=7)
         self.assertEqual(self.app.ok("GET", f"api/economia/compras?item={self.creme['id']}")["compras"]["lista_padrao"], "")
         EconomiaFalso.estado = {k: v for k, v in EconomiaFalso.estado.items() if k != "lista_padrao"}
-        st, _, out = self.app.post("api/economia/compras", {"item": self.creme["id"], "acao": "lista"})
+        st, _, _out = self.app.post("api/economia/compras", {"item": self.creme["id"], "acao": "lista"})
         self.assertEqual(st, 400, "sem a lista, o EconomIA pede")
         c = self.app.ok("POST", "api/economia/compras", {"item": self.creme["id"], "acao": "lista", "lista": "  Farmácia "})["compras"]
         self.assertIs(c["na_lista"], True)

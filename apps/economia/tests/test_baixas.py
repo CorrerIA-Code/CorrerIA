@@ -3,7 +3,7 @@ InventarIA), no estado da página e nas ferramentas. Preços inventados."""
 import sys
 import unittest
 from datetime import date, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from apoio import APP, categoria, tira
 from test_api_rotas import Rotas

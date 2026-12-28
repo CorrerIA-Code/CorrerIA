@@ -6,9 +6,9 @@ from helpers import text
 from integrations import apps as integrations_apps, correria_browser, cronologia
 import settings
 
-# ---- o que era do item vendido nos outros apps (a manutenção e o carro no CronologIA, os fixos no GerencIA, as tarefas no ResolvIA). Quem
-# procura, para e traz de volta é o CorrerIA (o vendido.py de lá), com as ferramentas de cada app; aqui, a escolha da pessoa e o soldParou
-# do vendido, com que o Desfazer traz tudo de volta.
+# O que era do item vendido nos outros apps (a manutenção e o carro no CronologIA, os fixos no GerencIA, as tarefas no ResolvIA). Quem
+# procura, para e traz de volta é o CorrerIA (o vendido.py de lá); aqui, a escolha da pessoa e o soldParou do vendido, com que o Desfazer
+# traz tudo de volta.
 VENDA_ESPERA = 90  # o CorrerIA leva até uns 65 s com os três apps devagar
 
 

@@ -5,7 +5,7 @@ import json
 import os
 import unittest
 from datetime import datetime
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import AppFalso, ServidorFalso, pasta_temp, importar_servidor, FERRAMENTAS_FALSAS
 from integrations import apps as A

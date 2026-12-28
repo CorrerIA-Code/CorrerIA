@@ -19,7 +19,7 @@ import { CardapioMixin } from "../screens/cardapio.js";
 import { GravarMixin } from "../screens/gravar.js";
 import { OutroAppMixin } from "../screens/outro-app.js";
 import { FotosMixin } from "../components/fotos.js";
-import { RECEITA_DA_INTERNET, ReceitaMixin } from "../screens/receita.js"; // O link de uma receita vira folha
+import { ReceitaMixin } from "../screens/receita.js";
 import { WifiMixin } from "../screens/wifi.js";
 import { DadosAvisoMixin } from "../shared/dados-aviso.js";
 import { paintFieldVals } from "../shared/campovalor.js";
@@ -49,40 +49,18 @@ import { SettingsScreen } from "../screens/settings.js";
 import { SettingsAi } from "../screens/settings-ai.js";
 import { appStyles } from "../styles/index.js";
 export { foldKeyOf } from "../shared/folds.js";
-export { temHA } from "../shared/basics.js";
 
 // A caixa de escolher um horário fora de um campo (os Períodos do dia) abre com o relógio; a de dentro de um campo já vem com o ícone dele (sem
 // isso, o selectsheet.js punha o de uma lista)
 if (window.__selectSheet)
   window.__selectSheet.icon = (sel) =>
     sel.matches(".time-select") ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS.clock}</svg>` : null;
-
-/** The icon of each screen (the family: every title with its icon). */
-/* As janelas de adicionar e de editar (.sheet.larga, até 1280 px a partir de 1000 px); as confirmações, os menus, o link e a Conversa ficam como
-   estão. A da folha (pagemenu: o horário, o Fica no Agora, o bloco e as opções) também */
-export const JANELAS_LARGAS = new Set(["new", "block", "category", "bulk", "pagemenu", "compras", "cardapio", "cardapiodia", "fazer", "outro", "wifi"]);
-/** The icon of each window, by its title. */
-export const sheetIc = (title = "") =>
-  /^Novo|^Nova/.test(title) ? "plus" : /^Folha/.test(title) ? "notebook-text" : /^Alterar/.test(title) ? "pencil" : /^Ajustes/.test(title) ? "sliders-horizontal" :
-  { "Adicionar link": "link", [RECEITA_DA_INTERNET]: "chef-hat", Categoria: "tag", "Colar mensagem": "clipboard-paste", Falar: "mic", "Lendo…": "scan-text", "Organizando…": "sparkles", "Transcrevendo…": "mic", "Revisar folha": "list-checks", "Versões anteriores": "archive-restore", Backups: "archive" }[title] || "notebook";
 const ladoLido = () => {
   try {
     return localStorage.getItem(LADO_CURTO) === "1";
   } catch {
     return false;
   }
-};
-export const fieldKeyOf = (field) => {
-  const l = field && field.querySelector(":scope > .flabel");
-  // Um título que muda com a escolha (Cômodo/Cômodos, Equipamento/Equipamentos) guarda pelo data-chave
-  if (l && field.dataset && field.dataset.chave) return field.dataset.chave;
-  return l ? l.textContent.trim().replace(/\s*\(.*\)$/, "") : "";
-};
-
-/** O horário digitado: só os números, com os dois pontos antes dos minutos (0710 → 07:10, 7h10 → 7:10). */
-export const typedTime = (v) => {
-  const d = String(v || "").replace(/\D/g, "").slice(0, 4);
-  return d.length > 2 ? `${d.slice(0, d.length - 2)}:${d.slice(-2)}` : d;
 };
 // From this width (the app's, without the sidebar of the Home Assistant), two sheets side by side
 const WIDE_MIN = 1100;

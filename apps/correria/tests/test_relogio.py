@@ -6,7 +6,7 @@ import threading
 import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import AppFalso, pasta_temp
 from tests.test_servidor import LANCAR, IAFalsa, S

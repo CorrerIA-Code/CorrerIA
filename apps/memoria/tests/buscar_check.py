@@ -437,7 +437,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(400)
     onde = pg.evaluate(ONDE)
     check(onde == ["folha", "Folha 224"], f"a seta para baixo segue além das 200 primeiras ({onde})")
-    onde = aperta("End")
+    aperta("End")
     pg.wait_for_timeout(500)
     onde = pg.evaluate(ONDE)
     check(onde == ["folha", "Folha 1233"], f"o End vai à última de todas ({onde})")

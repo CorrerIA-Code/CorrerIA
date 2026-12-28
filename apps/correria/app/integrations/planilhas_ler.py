@@ -86,7 +86,7 @@ def _imei(s):
 
 def sem_numeros(texto):
     """O texto sem telefone, IMEI nem número de série: só o número sai. A metade de um emoji, que o corte de um app deixa no fim de uma
-    nota, também: o Google recusava a planilha inteira por ela."""
+    nota, também: por ela, o Google recusa a planilha inteira."""
     t = str(texto or "").encode("utf-8", "ignore").decode("utf-8")
     t = _QUINZE.sub(lambda m: SEM_NUMERO if _imei(m.group()) else m.group(), t)
     t = _SERIE_SO.sub(lambda m: m.group(1) + SEM_NUMERO, _SERIE_ROTULO.sub(lambda m: m.group(1) + SEM_NUMERO, t))

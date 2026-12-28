@@ -23,6 +23,7 @@ def ir(pg, tela):
         return no_lado.click()
     pg.locator('#lado [data-a="lado-ir"][data-v="mais"], .cab-bts [data-a="mais"]').locator("visible=true").first.click()
     pg.click(f'.mais-menu [data-a="tela-{tela}"]')
+    return None
 
 
 def nova_ronda(pg):

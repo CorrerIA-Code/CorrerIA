@@ -8,6 +8,7 @@ FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, json, os, subprocess, time, shutil, urllib.request, urllib.error
 from playwright.async_api import async_playwright
 from banco_lib import guardado
+import contextlib
 SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA
 DATA, SHARE = f"{SP}/rvs-data", f"{SP}/rvs-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
@@ -27,7 +28,8 @@ fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ
 time.sleep(0.6)
 req("POST", "sensor.resolvia_ia_hoje", {"state": "2", "attributes": {}})
 check(has("sensor.resolvia_ia_hoje"), "an old sensor is there before the app starts")
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", RESOLVIA_SENSORES_MS="1500", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=open(f"{SP}/rvs_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvs_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", RESOLVIA_SENSORES_MS="1500", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
@@ -36,10 +38,10 @@ async def wait_for(fn, label, tries=40):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 def extract():
     r = urllib.request.Request("http://127.0.0.1:8099/api/extract", data=json.dumps({"text": "leite, ovos"}).encode(), method="POST", headers={"content-type": "application/json"})
-    try: urllib.request.urlopen(r).read()
-    except Exception: pass
+    with contextlib.suppress(Exception): urllib.request.urlopen(r).read()
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()

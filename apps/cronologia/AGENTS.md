@@ -9,7 +9,7 @@ por IA.
 
 ## Como é feito
 
-- **O servidor** é Node, só com os módulos dele: `rootfs/app/server.js` e as regras em `rootfs/app/lib/` (o WebSocket é o `shared/ws.js` próprio).
+- **O servidor** é Node, só com os módulos dele: `rootfs/app/server.js` só liga as peças; as rotas estão em `rootfs/app/routes/` e as regras em `rootfs/app/services/` (o WebSocket é o `shared/ws.js` próprio).
 - **A tela** é Lit, em componentes e mixins de `frontend/src/`. O `rootfs/app/www/` e o `preview/` são gerados pelo
   `tools/build.py cronologia`: não se editam.
 - **Os eventos** moram no calendário (do Home Assistant, do site ou do Google), com a marca do app na descrição (`parseKind`,

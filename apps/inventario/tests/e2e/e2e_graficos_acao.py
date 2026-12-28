@@ -9,7 +9,7 @@ import json
 import os
 import re
 import zlib
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from e2e_lib import OVERFLOW, TMP, main
@@ -52,7 +52,7 @@ async def body(r, p):
     r.api("PUT", "api/items/sal-002", {"warranty": (hoje + timedelta(days=200)).isoformat(), "_base": tv2["updatedAt"]})
     st, _, out = r.app.request("POST", "api/items/sal-001/anexos?nome=Nota%20do%20sof%C3%A1.pdf", raw=PDF, headers={"Content-Type": "application/octet-stream"})
     r.eq(st, 201, "o anexo da garantia")
-    anexo = out["item"]["anexos"][0]
+    out["item"]["anexos"][0]
 
     with open(r.app.path("share", "correria.json"), encoding="utf-8") as f:
         chave = {"Authorization": "Bearer " + json.load(f)["chave"], "X-App": "CorrerIA"}

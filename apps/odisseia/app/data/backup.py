@@ -26,6 +26,7 @@ from services import titles
 from services import watched
 import settings
 from shared import arquivos
+import contextlib
 
 # ---------------------------------------------------------------- Dados: exportar, backup, importar, versões, começar do zero
 
@@ -95,10 +96,8 @@ def fazer_backup():
             settings.log("Backup: não gravou na pasta share", e)
             raise ValueError(settings.SEM_SHARE) from e
         for b in backups()[10:]:
-            try:
+            with contextlib.suppress(OSError):
                 os.remove(os.path.join(settings.BACKUPS, b["nome"]))
-            except OSError:
-                pass
         return nome
 
 
@@ -168,9 +167,9 @@ def laco_backup():
 
 
 def ler_pacote(dado):
-    """O que vem num arquivo do Exportar (um .zip com o odisseia.json e as capas) ou só o odisseia.json: (dados, capas).
-    Os erros da família: sem o fim do .zip, INCOMPLETO; o que abre e não lê (o CRC, o deflate, o JSON), DANIFICADO;
-    sem o odisseia.json ou sem os títulos, NAO_E_BACKUP; a senha e a compressão que o zipfile não lê, os delas."""
+    """O que vem num arquivo do Exportar (um .zip com o odisseia.json e as capas) ou só o odisseia.json: (dados, capas). Os erros são os da
+    família: sem o fim do .zip, INCOMPLETO; o que abre e não lê (o CRC, o deflate, o JSON), DANIFICADO; sem o odisseia.json ou sem os
+    títulos, NAO_E_BACKUP; a senha e a compressão que o zipfile não lê, os delas."""
     capas, soma = {}, 0
     if dado[:2] == b"PK":
         try:

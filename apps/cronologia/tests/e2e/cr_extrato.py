@@ -1,4 +1,5 @@
 import pathlib
+from pathlib import Path
 from banco_lib import guardado
 # CronologIA 1.19.0: Recompensas › Extrato: every change to the points, with who did it.
 import os as _os
@@ -31,12 +32,11 @@ week_ago = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(da
 d = lambda n: (now_l - datetime.timedelta(days=n)).strftime("%Y-%m-%d")
 prev = {"key": d(8), "start": d(8), "end": d(1)}
 old_hist = [{"key": d(15 + 7 * i), "start": d(15 + 7 * i), "end": d(8 + 7 * i), "totals": {"Davi": i, "Aurora": 0}, "winner": "Davi" if i else None, "reward": "", "delivered": False} for i in range(12)]
-json.dump({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana", "notify": False}, "who_pick": True,
+Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana", "notify": False}, "who_pick": True,
                    "demerits": [{"id": "toalha01", "title": "Toalha molhada", "points": 5}]},
            "score": {"entries": [{"key": "extra|old1", "at": old_at, "who": "Davi", "points": 20, "title": "Lavou o carro", "kind": "extra"},
                                  {"key": "extra|old0", "at": week_ago, "who": "Aurora", "points": 30, "title": "Faxina", "kind": "extra"}],
-                     "current": prev, "history": old_hist}},
-          open(f"{data}/cronologia.json", "w"))
+                     "current": prev, "history": old_hist}}))
 procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", CRONOLOGIA_DEV_USER_ID="u-davi", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
@@ -53,6 +53,7 @@ async def wait_for(fn, label, tries=40):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 
 async def main():
     async with async_playwright() as p:
@@ -117,7 +118,7 @@ async def main():
                          ("Aurora ganhou 10 pontos, marcado por Davi", "X ganhou, marcado por Y"),
                          ("10 pontos passaram de Aurora para Davi", "passaram de A para D"),
                          ("Davi tirou os próprios 10 pontos", "tirou os próprios"),
-                         ("Davi desfez", "Desfazer shows") if False else ("10 pontos voltaram para Davi", "voltaram"),
+                         ("10 pontos voltaram para Davi", "voltaram"),
                          ("Davi tirou 5 pontos de Aurora", "X tirou pontos de Y (demérito)"),
                          ("Demérito: Toalha molhada", "the demérito's name"),
                          ("Davi perdeu 10 pontos ao desmarcar", "desmarcou"),

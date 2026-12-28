@@ -102,7 +102,7 @@ async def body(r, p):
     r.eq([(c.get("comodo"), c.get("comodos")) for c in d["consumiveis"]], [("Cozinha", ["Cozinha", "Quarto"])], "o /api/integracao/consumiveis leva o comodo (o primeiro) e os comodos")
 
     # -- 1.89.0: Buscar › Selecionar com consumíveis: vários de uma vez, a categoria e o cômodo onde são usados
-    st, _, n2 = r.app.request("POST", "api/items", {"room": area["id"], "name": "Sabão em pó", "dur": 30})
+    _st, _, n2 = r.app.request("POST", "api/items", {"room": area["id"], "name": "Sabão em pó", "dur": 30})
     i2 = (n2.get("item") or n2)["id"]
     await r.open(pg, "#/buscar?tipo=consumiveis", ".ssum")
     r.eq(await pg.locator(".ssum > b").count(), 0, "só consumíveis: sem a soma em reais")

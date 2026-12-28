@@ -14,6 +14,7 @@ def daqui():
             try:
                 with open(os.path.join(raiz, "integracao.json"), encoding="utf-8") as f: return json.load(f).get("alergias")
             except (OSError, ValueError): return None
+    return None
 
 async def main():
     async with async_playwright() as p:

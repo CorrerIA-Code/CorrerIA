@@ -130,7 +130,7 @@ As duas revisões de 2026-12-15 confirmaram o jeito da família; nenhuma regra a
 ## Antes de mexer
 
 - Ache o texto em todos os lugares: `grep -rn "o texto de hoje"` na fonte da tela (CorrerIA, OdisseIA,
-  GerencIA, InventarIA e EconomIA `apps/<app>/web/`, em partes por assunto; CronologIA, MemorIA e ResolvIA `apps/<app>/frontend/src/*.js`), em `shared/`, no servidor, no
+  GerencIA, InventarIA e EconomIA `apps/<app>/web/`, em partes por assunto; CronologIA, MemorIA e ResolvIA `apps/<app>/frontend/src/`), em `shared/`, no servidor, no
   `DOCS.md` e nos `tests/`: os testes da tela conferem muitos textos.
 - Memória da IA, Falar, Uso da IA, Sensores, o cartão do CorrerIA, Dados (Versões anteriores, Começar do zero) e Atalho
   no celular dizem a mesma coisa nos 8 apps. Mudou num, mude nos outros, como pede **Os mesmos nomes em todos os apps**.

@@ -12,12 +12,9 @@ from services import options
 import settings
 from shared import arquivos
 
-# ----------
-# A IA com a busca na web procura as avaliações de verdade do produto exato (o nome, a marca e o tamanho): a nota e quantas
-# avaliações em cada fonte (as páginas das lojas, o Mercado Livre, a Amazon e o Reclame Aqui da marca), 3 prós e 3 contras,
-# os problemas que se repetem e uma linha comparando com o item de agora da lista. Toda afirmação vem com o link de onde
-# saiu (sem link, sai); sem nada, «Não achei avaliações desse produto». Guardada 30 dias por produto (e pelo item de
-# agora, que muda a comparação); o Avaliar de novo pergunta outra vez. Conta no Uso da IA (Avaliação).
+# As avaliações do produto exato (o nome, a marca e o tamanho), pela IA com a busca na web: a nota e quantas avaliações em cada fonte, 3
+# prós e 3 contras, os problemas que se repetem e uma linha comparando com o item de agora da lista. Toda afirmação vem com o link de onde
+# saiu (sem link, sai). Guardada 30 dias por produto e pelo item de agora, que muda a comparação; o Avaliar de novo pergunta outra vez.
 AVALIACOES = os.path.join(settings.DATA, "avaliacoes.json")
 AVALIA_DIAS = 30
 AVALIA_MAX = 300  # as mais novas

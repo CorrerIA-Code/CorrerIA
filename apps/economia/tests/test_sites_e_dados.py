@@ -428,7 +428,7 @@ class Exportar(Base):
 
     def test_json(self):
         self.prepara()
-        corpo, tipo = self.S.exportar("json")
+        corpo, _tipo = self.S.exportar("json")
         d = json.loads(corpo)
         self.assertEqual(d["app"], "EconomIA")
         leite = next(i for i in d["lista"] if i["produto"] == "Leite integral")
@@ -493,20 +493,20 @@ class EnderecosDaInternet(Base):
         super().setUp()
 
         class Loja(http.server.BaseHTTPRequestHandler):
-            def do_GET(h):
-                if h.path.startswith("/ir?"):
-                    h.send_response(302)
-                    h.send_header("Location", urllib.parse.unquote(h.path[4:]))
-                    h.end_headers()
+            def do_GET(self):
+                if self.path.startswith("/ir?"):
+                    self.send_response(302)
+                    self.send_header("Location", urllib.parse.unquote(self.path[4:]))
+                    self.end_headers()
                     return
-                corpo = ("oi " + (h.headers.get("Host") or "")).encode()
-                h.send_response(200)
-                h.send_header("Content-Type", "text/plain")
-                h.send_header("Content-Length", str(len(corpo)))
-                h.end_headers()
-                h.wfile.write(corpo)
+                corpo = ("oi " + (self.headers.get("Host") or "")).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain")
+                self.send_header("Content-Length", str(len(corpo)))
+                self.end_headers()
+                self.wfile.write(corpo)
 
-            def log_message(h, *a):
+            def log_message(self, *a):
                 pass
         self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Loja)
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()

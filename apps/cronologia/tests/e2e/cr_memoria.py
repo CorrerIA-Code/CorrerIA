@@ -5,6 +5,7 @@
 # clock of the phone (hora, dia). Nothing now: no card. A refused key: no card, the reason in Configurações. Phone 390 px (light and dark) and 320
 # px: nothing past the width, nothing cut. Computer: in the column of the day.
 import os, sys, asyncio, json, threading
+from pathlib import Path
 from datetime import datetime
 from urllib.parse import urlsplit, parse_qs
 from zoneinfo import ZoneInfo
@@ -38,7 +39,7 @@ srv = ThreadingHTTPServer(("127.0.0.1", 0), Fake)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 st = Stack("crmemoria")
 os.makedirs(f"{st.dir}/share/memoria", exist_ok=True)
-json.dump({"app": "memoria", "nome": "MemorIA", "url": f"http://127.0.0.1:{srv.server_port}", "ip_url": None, "chave": "segredo", "versao": "1.13.0", "agora": "/api/integracao/agora", "painel": "/app/a1b2c3d4_memoria"}, open(f"{st.dir}/share/memoria/integracao.json", "w"))
+Path(f"{st.dir}/share/memoria/integracao.json").write_text(json.dumps({"app": "memoria", "nome": "MemorIA", "url": f"http://127.0.0.1:{srv.server_port}", "ip_url": None, "chave": "segredo", "versao": "1.13.0", "agora": "/api/integracao/agora", "painel": "/app/a1b2c3d4_memoria"}))
 
 OVERFLOW = "(el) => document.documentElement.scrollWidth > innerWidth + 1 || [...el.renderRoot.querySelectorAll('.panel.memo *')].some((x) => { const r = x.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); })"
 CUT = "(el) => [...el.renderRoot.querySelectorAll('.memo-name, .memo-pin, .panel.memo .sec-head small')].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).textOverflow !== 'ellipsis').map((x) => x.textContent)"

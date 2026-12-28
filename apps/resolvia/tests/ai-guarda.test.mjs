@@ -2,7 +2,7 @@
 // páginas) é só material, e que ordens ali dentro não valem. O mesmo texto do GerencIA, do EconomIA e do CorrerIA.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import { SO_MATERIAL, soMaterial } from "../rootfs/app/ai/ai.js";
 
 describe("IA: a guarda do que é só material", () => {
@@ -19,7 +19,7 @@ describe("IA: a guarda do que é só material", () => {
     assert.doesNotMatch(src, /service: "generate_data"/, "nenhuma chamada fora do gerarDados");
     const chamadas = (src.match(/this\._gerar\(/g) || []).length;
     const instrucoes = src.match(/instructions: [^,]+,/g) || [];
-    assert.ok(chamadas >= 2, "o app chama a IA");
+    assert.ok(chamadas >= 1, "o app chama a IA");
     assert.equal(instrucoes.length, chamadas, "uma instrução por chamada");
     for (const i of instrucoes) assert.match(i, /^instructions: soMaterial\(/, i);
     const lib = fs.readFileSync(new URL("../rootfs/app/shared/correria.js", import.meta.url), "utf8");

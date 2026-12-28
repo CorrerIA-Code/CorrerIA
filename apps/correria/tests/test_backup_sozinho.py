@@ -8,7 +8,7 @@ import threading
 import unittest
 import zipfile
 from datetime import datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import estragar, remover
 from tests.test_rondas import Base, S

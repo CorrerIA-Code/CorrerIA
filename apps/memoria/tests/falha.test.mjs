@@ -1,7 +1,7 @@
 // Quando é o programa que falha, a tela diz a frase do app, e não a mensagem dele, em inglês (shared/falha.js, igual no CronologIA e no MemorIA).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import { falhaDoPrograma, NAO_DEU, DISCO_CHEIO } from "../rootfs/app/shared/falha.js";
 
 const erroDe = (fn) => {

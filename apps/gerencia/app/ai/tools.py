@@ -267,14 +267,13 @@ def usar_ferramenta(corpo):
     return {"texto": texto}
 
 
-# As faturas do e-mail (e as fotos e PDFs pelo WhatsApp) que esperam a conferência, pelo CorrerIA: as mesmas do aviso da Agora (emails_pendentes);
-# lançar segue o Conferir lançamentos da tela (ferramentas.lancar_email) e a fatura fica para conferir só com o que sobrou (email_resto), ou sai
-# (feito); ignorar é o Ignorar da tela
+# As faturas do e-mail (e as fotos e PDFs pelo WhatsApp) que esperam a conferência. Lançar segue o Conferir lançamentos da tela, e a fatura
+# fica para conferir só com o que sobrou, ou sai; ignorar é o Ignorar da tela
 EMAIL_FERRAMENTAS = ("faturas_do_email", "lancar_fatura_do_email", "ignorar_fatura_do_email")
 
 
 def _fixo_do_email(it, d):
-    """O fixo do remetente (Sempre é um fixo), se ele ainda acontece (o fixoDoEmail do bill-emails.js), ou ""."""
+    """O fixo do remetente (Sempre é um fixo), se ele ainda acontece (o fixoDoEmail da tela), ou ""."""
     rg = emails.regra(it.get("endereco"), d["ajustes"].get("email_remetentes")) if it.get("endereco") else None
     if not rg or rg.get("acao") != "fixo":
         return ""

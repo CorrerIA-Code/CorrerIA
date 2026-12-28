@@ -2,7 +2,7 @@
 import json
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, server
 
@@ -296,6 +296,7 @@ class Trabalho(UnitBase):
                 return server.WEB_JOBS[jid]
             time.sleep(0.05)
         self.fail("a busca não terminou")
+        return None
 
     def test_item_que_nao_existe(self):
         with mock.patch.object(server, "AI_MOCK", True):

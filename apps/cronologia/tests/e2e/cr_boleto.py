@@ -1,6 +1,7 @@
 # CronologIA 1.239.0: o Copiar código do boleto e do Pix nas Contas a pagar e na ficha da conta, com um GerencIA de mentira (como
 # o MemorIA do cr_cheia_memo). Em 390, 320 e 1280 px, no claro e no escuro. Contas e códigos inventados.
 import os, sys, asyncio, json, threading
+from pathlib import Path
 from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -25,7 +26,7 @@ srv = ThreadingHTTPServer(("127.0.0.1", 0), Fake)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 st = Stack("crboleto", data={"app": {"gerencia_on": True}})
 os.makedirs(f"{st.dir}/share/gerencia", exist_ok=True)
-json.dump({"app": "gerencia", "nome": "GerencIA", "url": f"http://127.0.0.1:{srv.server_port}", "ip_url": None, "chave": "segredo", "versao": "1.204.0", "painel": "/app/a1b2c3d4_gerencia"}, open(f"{st.dir}/share/gerencia/integracao.json", "w"))
+Path(f"{st.dir}/share/gerencia/integracao.json").write_text(json.dumps({"app": "gerencia", "nome": "GerencIA", "url": f"http://127.0.0.1:{srv.server_port}", "ip_url": None, "chave": "segredo", "versao": "1.204.0", "painel": "/app/a1b2c3d4_gerencia"}))
 LARGA = "() => document.documentElement.scrollWidth > innerWidth + 1"
 
 async def main():

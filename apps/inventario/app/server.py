@@ -1,15 +1,8 @@
 #!/usr/bin/env python3
-"""InventarIA: servidor do app de inventário da casa, no Home Assistant ou no site próprio.
+"""InventarIA: o servidor do inventário da casa, no Home Assistant ou no site próprio, só com a biblioteca padrão do Python.
 
-Só usa a biblioteca padrão do Python. Os dados ficam em arquivos abertos:
-  /data/inventario.json cômodos e itens (JSON legível, dá pra abrir em qualquer editor)
-  /data/photos/*.jpg fotos em tamanho cheio
-  /data/thumbs/*.jpg miniaturas
-  /data/history/*.json cópias automáticas do inventário (para desfazer erros)
-A leitura de fotos por IA usa a ação ai_task.generate_data do Home Assistant, então
-funciona com a integração de IA que estiver configurada lá (Anthropic, OpenAI,
-Google Gemini, Ollama local...). Sem IA, o app funciona normalmente.
-"""
+Em /data: o banco com os cômodos e os itens, photos/ (as fotos em tamanho cheio), thumbs/ (as miniaturas) e history/ (as cópias
+automáticas do inventário, em JSON, para desfazer erros). A IA é opcional: sem ela, o app funciona normalmente."""
 import settings
 from shared import mudanca
 
@@ -33,6 +26,7 @@ from data import backup, restore, store
 from integrations import apps as integrations_apps, home_assistant, resolvia, web_pages
 from routes import table
 from services import access, attachments as services_attachments, manual_recall, news_batch, recall_alerts, warranty
+import contextlib
 
 
 class Handler(Pedido):
@@ -122,7 +116,7 @@ class Handler(Pedido):
 
     def send_error(self, code, message=None, explain=None):
         if getattr(self, "request_version", "") == "HTTP/0.9":
-            self.request_version = "HTTP/1.0"  # pedido torto: no Python 3.12 a resposta saía sem a linha de status
+            self.request_version = "HTTP/1.0"  # pedido torto: no Python 3.12, sem isto, a resposta sai sem a linha de status
         if code != 501:
             return super().send_error(code, message, explain)
         body = json.dumps({"error": "Método não aceito."}, ensure_ascii=False).encode("utf-8")  # PATCH, OPTIONS…: em JSON, como os outros erros
@@ -274,10 +268,8 @@ def main():
     threading.Thread(target=services_attachments.faxina_loop, daemon=True).start()  # O que fez 30 dias sai do disco
     srv = Servidor(("0.0.0.0", settings.PORT), Handler)
     settings.log.info("InventarIA %s ouvindo na porta %d%s", settings.VERSION, settings.PORT, " (modo dev)" if settings.DEV else "")
-    try:
+    with contextlib.suppress(KeyboardInterrupt):
         srv.serve_forever()
-    except KeyboardInterrupt:
-        pass
 
 
 if __name__ == "__main__":

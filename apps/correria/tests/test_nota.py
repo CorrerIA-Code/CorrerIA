@@ -6,7 +6,7 @@ import json
 import os
 import unittest
 from datetime import datetime
-from unittest import mock
+import unittest.mock as mock
 
 from tests.test_encomendas import loja
 from tests.test_emails_servidor import Base as EBase, S

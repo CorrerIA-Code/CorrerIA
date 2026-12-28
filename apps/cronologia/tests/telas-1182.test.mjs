@@ -6,7 +6,7 @@
 // - o span inline de uma escolha não quebra a .sc-linha: os três botões cabem numa linha só.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 
 const ler = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 /** O bloco que começa no último `@media (min-width: 1000px)` antes do seletor. */

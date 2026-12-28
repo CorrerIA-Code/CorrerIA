@@ -18,9 +18,9 @@ from services import devices, enabled, news, news_settings
 import settings
 from services import jobs
 
-# ---- a busca com fonte (busca.py). A chave vem do CorrerIA (a central dele, share/correria/central.json, com o Usar com o CorrerIA ligado aqui).
-# Saiu a chave própria (/data/gemini.key); quem a usava passa ao CorrerIA (com a central) ou fica desligado (busca_migrar). Daqui só saem a marca, o
-# modelo e a categoria. A resposta fica 30 dias por marca e modelo em /data/busca.json, com as conferências de recall.
+# A busca com fonte (busca.py). A chave é a do CorrerIA (a central dele, share/correria/central.json, com o Usar com o CorrerIA ligado
+# aqui). O gemini.key é a chave própria de antigamente: quem a usava passa ao CorrerIA ou fica desligado (busca_migrar). Daqui só saem a
+# marca, o modelo e a categoria. A resposta fica 30 dias por marca e modelo em /data/busca.json, com as conferências de recall.
 GEMINI_KEY_VELHA = os.path.join(settings.DATA_DIR, "gemini.key")  # só para apagar a de antes
 BUSCA_ARQ = os.path.join(settings.DATA_DIR, "busca.json")
 BUSCA_MODOS = ("correria", "desligado")
@@ -87,14 +87,12 @@ def busca_migrar():
         pass
 
 
-# Com o buscar.ia do central.json, a IA da busca é escolhida no cartão (busca_ia nos ajustes: o Claude ou o Gemini pelo CorrerIA; vazia, o
-# padrão da central, o busca.ia_padrao) e o pedido leva o "ia" só com a escolha. A escolhida que sai da lista segue a regra das caixas da
-# IA: fica escolhida, o cartão diz por quê e a busca responde 409, nunca com outra no lugar. Com o CorrerIA antigo (sem a lista), como
-# antes: só o Gemini, sem o "ia" e sem a escolha (a guardada fica para quando o CorrerIA voltar a ter a lista).
+# A IA que busca com fonte: a de pesquisar na internet, pelo CorrerIA; o pedido leva o "ia" só com a escolha. A escolhida que sai da lista
+# (buscar.ia do central.json) continua escolhida, o cartão diz por quê e a busca responde 409, nunca com outra no lugar. Sem a lista (um
+# CorrerIA antigo), só o Gemini, sem o "ia"; a escolha guardada fica para quando ela voltar.
 def busca_ia() -> str:
-    """A IA da busca com fonte (correria.claude ou correria.gemini); vazia, o padrão da central. A IA Para pesquisar na internet (vazia, a de
-    conversar), como pede o PADROES.md (a IA de cada uso); a caixa do cartão saiu. Uma do Home Assistant não busca pelo CorrerIA: aí vale o padrão
-    da central."""
+    """A IA da busca com fonte (correria.claude ou correria.gemini); vazia, o padrão da central. É a Para pesquisar na internet (vazia, a de
+    conversar); uma do Home Assistant não busca pelo CorrerIA: aí vale o padrão da central."""
     v = store.STORE.settings.get("ai_search") or store.STORE.settings.get("ai_chat") or ""
     return v if v in busca.IAS else ""
 
@@ -142,9 +140,8 @@ def busca_estado() -> dict:
 
 
 def busca_info() -> dict:
-    """Para a tela: o que vale, a escolha, se a central oferece (sem ela, o que fazer) e a conferência de recall. Ias (as IAs da lista buscar.ia, com
-    o nome das caixas da IA; vazia no CorrerIA antigo), ia (a que busca: a escolhida ou o padrão da central) e ia_saiu (o porquê, quando a
-    escolhida saiu da lista)."""
+    """Para a tela: o que vale, a escolha, se a central oferece (sem ela, o que fazer) e a conferência de recall. ias: as IAs da lista
+    buscar.ia (vazia num CorrerIA antigo); ia: a que busca; ia_saiu: o porquê, quando a escolhida saiu da lista."""
     mes = news.news_today().isoformat()[:7]
     info = busca_central()
     lista, esc = (info or {}).get("ia") or [], busca_ia()
@@ -325,10 +322,9 @@ def busca_item(iid) -> dict:
         return json.loads(json.dumps(it))
 
 
-# --: Pesquisas da IA › Recalls e Manuais, como os Preços de mercado. Os itens da casa e os bens com marca e modelo, um por marca e modelo (a busca
-# com fonte guarda a resposta por marca e modelo, 30 dias); a mesma busca acha o manual e o recall, então as duas abas mostram a mesma lista, o mesmo
-# lote (manual-lote) e o mesmo Limpar. Limpar e Apagar tiram só as respostas guardadas (o cache do busca.json): o link guardado na ficha e os recalls
-# já avisados ficam.
+# Pesquisas da IA › Recalls e Manuais: os itens da casa e os bens com marca e modelo, um por marca e modelo. A mesma busca acha o manual e o
+# recall: as duas abas mostram a mesma lista, o mesmo lote (manual-lote) e o mesmo Limpar. Limpar e Apagar tiram só as respostas guardadas
+# (o cache do busca.json): o link guardado na ficha e os recalls já avisados ficam.
 MAN_LOTE_MAX = 200
 
 

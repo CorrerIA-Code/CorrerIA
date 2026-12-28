@@ -12,6 +12,7 @@ from search import direct as search_direct, results, silent_stores
 from services import shopping_list
 import settings
 import state
+import contextlib
 
 # ---------- Shopee Afiliados: a Open API devolve produto, preço e link, sem IA ----------
 # App ID e senha ficam em /data/segredos.json, que não vai para o painel, para o HA nem para as versões.
@@ -74,10 +75,8 @@ def shopee_consulta(query):
     if erros:
         e0 = erros[0] if isinstance(erros[0], dict) else {}
         cod = (e0.get("extensions") or {}).get("code")
-        try:
+        with contextlib.suppress(TypeError, ValueError):
             cod = int(cod)
-        except (TypeError, ValueError):
-            pass
         raise ErroShopee(SHOPEE_ERROS.get(cod) or settings.com_motivo("A Shopee recusou a consulta. Veja o motivo no Registro do app.", e0.get("message") or cod))
     return (d.get("data") if isinstance(d, dict) else None) or {}
 

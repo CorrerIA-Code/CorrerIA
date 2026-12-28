@@ -5,7 +5,7 @@ RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
 INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
-import asyncio, json, os, subprocess, time, shutil
+import asyncio, os, subprocess, time, shutil
 from playwright.async_api import async_playwright
 SP = _os.environ["E2E_TMP"]
 REPO = CRONOLOGIA
@@ -20,7 +20,8 @@ os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share"); os.makedirs(f"{SP}/s
 procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT))
+with open(f"{data}/app.log", "w") as saida:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT))
 time.sleep(1.2)
 ORDER = """(sel) => [...document.querySelector('cronologia-app').shadowRoot.querySelector(sel).children]
   .map((el) => el.classList.contains('day-sep') ? '|' : el.classList.contains('day-head') ? '#' : el.classList.contains('ev-row') ? (el.classList.contains('done') ? '✓' : '') + (el.querySelector('.ev-title') || el).textContent.trim() : null).filter(Boolean)"""
@@ -37,7 +38,7 @@ async def main():
         await a.locator(".tab", has_text="Calendário").click(); await pg.wait_for_timeout(400)
         await a.locator(".seg button", has_text="Mês").click(); await pg.wait_for_timeout(1000)
         await a.locator(".cell[aria-label^='Ontem']").first.click(); await pg.wait_for_timeout(1200)
-        meds = a.locator(".day-panel .ev-row:has(.ev-title .kind-ic)")
+        a.locator(".day-panel .ev-row:has(.ev-title .kind-ic)")
         info = await pg.evaluate("""() => [...document.querySelector('cronologia-app').shadowRoot.querySelectorAll('.day-panel .ev-row')].map((r) => [r.querySelector('.ev-title').textContent.trim(), !!r.querySelector('.ev-done.missed'), !!r.querySelector('.ev-done:not(.missed)')])""")
         print("ontem:", info)
         doses = [r for r in info if any(m in r[0] for m in ("Cálcio", "Vitamina C", "Suplemento"))]

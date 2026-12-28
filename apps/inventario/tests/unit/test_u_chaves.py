@@ -5,7 +5,7 @@ sensores. Casa inventada."""
 import json
 import os
 import tempfile
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 
@@ -60,7 +60,7 @@ class Lista(Base):
         for f in definitions.lista(so_ligadas=True):
             with self.subTest(f=f["nome"]):
                 e = f["entrada"]
-                self.assertTrue(set(e["required"]) <= set(e["properties"]))
+                self.assertLessEqual(set(e["required"]), set(e["properties"]))
                 self.assertGreater(len(f["descricao"]), 30)
                 self.assertLessEqual(len(f["descricao"]), 1500, "o CorrerIA corta em 1500")
                 self.assertNotIn("  ", f["descricao"])
@@ -79,7 +79,7 @@ class Lista(Base):
         self.assertIn("consumiveis", ls["mudar_opcoes"]["entrada"]["properties"], "o mudar_opcoes fica inteiro: é ele que liga")
         self.liga(consumiveis=True)
         ls = self.lista()
-        self.assertTrue(so_cons - {"avaliar", "pareceres", "avaliar_varios"} <= set(ls))
+        self.assertLessEqual(so_cons - {"avaliar", "pareceres", "avaliar_varios"}, set(ls))
         self.assertIn("acaba", ls["buscar_itens"]["entrada"]["properties"]["ordem"]["enum"])
         self.assertIn("itens.duracao_dias", props(ls["cadastrar_itens"]["entrada"]))
 
@@ -89,13 +89,13 @@ class Lista(Base):
         for n in ("ler_arquivo", "avaliar", "pareceres", "avaliar_varios", "recursos", "buscar_recursos", "apagar_pesquisa", "novidades", "conferir_novidades"):
             self.assertNotIn(n, ls)
         self.liga(ai=True)
-        self.assertTrue({"ler_arquivo", "avaliar", "recursos", "novidades"} <= set(self.lista()))
+        self.assertLessEqual({"ler_arquivo", "avaliar", "recursos", "novidades"}, set(self.lista()))
 
     def test_novidades_desligadas(self):
         self.liga(news=False, news_apps=True, news_pc=True)
         self.assertFalse({"novidades", "conferir_novidades", "apps_novidades", "apps_computador"} & set(self.lista()))
         self.liga(news=True)
-        self.assertTrue({"novidades", "conferir_novidades", "apps_novidades", "apps_computador"} <= set(self.lista()))
+        self.assertLessEqual({"novidades", "conferir_novidades", "apps_novidades", "apps_computador"}, set(self.lista()))
 
     def test_bens_desligados(self):
         self.liga(bens=False, consumiveis=True)

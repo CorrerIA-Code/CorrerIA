@@ -111,9 +111,9 @@ def _ferr_tirar(a, cfg, of):
 
 
 def _ferr_comprei(a, cfg, of, cons=None, avisar=None):
-    """cons: os consumíveis do InventarIA, lidos antes; avisar: a lista onde vai o aviso ao InventarIA, mandado depois. O usar_ferramenta passa os
-    dois, para não falar com o InventarIA (até 6 s) segurando a _cfg_trava; sem eles, tudo é feito aqui. Com outros, a compra de vários itens (o
-    Comprar agora da tela) e o total dela."""
+    """cons: os consumíveis do InventarIA, lidos antes; avisar: a lista onde vai o aviso ao InventarIA, mandado depois. O usar_ferramenta
+    passa os dois, para não falar com o InventarIA (até 6 s) segurando a cfg_trava; sem eles, tudo é feito aqui. outros: a compra de
+    vários itens (o Comprar agora da tela) e o total dela."""
     if a.get("desfazer") is True:
         return _ferr_desfaz_compra(a, cfg, cons, avisar)
     outros = [" ".join(x.split()) for x in a["outros"] if isinstance(x, str) and x.strip()] if isinstance(a.get("outros"), list) else []
@@ -151,8 +151,8 @@ COMPREI_ANTES = {}
 
 
 def _ferr_desfaz_compra(a, cfg, cons, avisar):
-    """A compra de hoje marcada por engano. O item volta a faltar, e a Reposição e o consumível do InventarIA, a contar
-    de antes, como o Desfazer da tela e o reabrir na lista do Home Assistant."""
+    """A compra de hoje marcada por engano: o item volta a faltar, e a Reposição e o consumível do InventarIA, a contar de antes, como o
+    Desfazer da tela."""
     if any(a.get(k) is not None for k in ("data", "dura_dias", "preco_pago", "preco_cada", "quantidade", "loja", "outros", "total_pago")):
         raise schema.ErroFerramenta("desfazer vai só com o produto, e vale para a compra de hoje.")
     nome, hoje = config.nome_item(cfg["lista"][shopping_list._indice_na_lista(cfg, common._texto_arg(a, "produto"))]), dates.hoje_br()
@@ -240,15 +240,14 @@ def _comprei_um(a, cfg, cons, avisar):
 
 
 def _ferr_por_acabando(a, cfg, of, cons=None):
-    """O Pôr todos na lista dos cartões Para repor e Acabando no InventarIA do Agora, de uma vez: o que está para repor
-    (repor_no_agora) e ainda não está na lista (a contagem recomeça de hoje, como no Pôr na lista da tela) e os consumíveis do InventarIA
-    que acabaram ou acabam em até 7 dias, na lista dita ou na padrão (o _ferr_por de cada um). `cons`: os consumíveis lidos
-    fora da _cfg_trava; o diário guarda os nomes (`_nomes`, `_repor`), para refazer sem ler o InventarIA de novo."""
+    """O Pôr todos na lista dos cartões Para repor e Acabando no InventarIA, de uma vez: o que está para repor (repor_no_agora) e ainda não
+    está na lista e os consumíveis que acabaram ou acabam em até 7 dias, na lista dita ou na padrão (o _ferr_por de cada um). `cons`: os
+    consumíveis lidos fora da cfg_trava; o diário guarda os nomes (`_nomes`, `_repor`), para refazer sem ler o InventarIA de novo."""
     de = text.norm(str(a.get("de") or "tudo"))
     if de not in ("tudo", "reposicao", "inventario"):
         raise schema.ErroFerramenta("de vale tudo, reposicao ou inventario.")
     alvo, hoje = shopping_list._lista_pronta(a, cfg), dates.hoje_br()
-    if isinstance(a.get("_nomes"), list):  # refeito pelo diário, na configuração de uma página com a revisão de antes
+    if isinstance(a.get("_nomes"), list):  # refeito pelo diário, na configuração de uma página com a revisão anterior
         nomes, repor = [str(x) for x in a["_nomes"]], {str(x) for x in a.get("_repor") or []}
     else:
         na = restock._nomes_na_lista(cfg, alvo)

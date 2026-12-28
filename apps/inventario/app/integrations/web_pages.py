@@ -17,10 +17,8 @@ from html.parser import HTMLParser
 
 import settings
 
-# ---------------------------------------------------------------------------
-# Fotos da internet: a IA, com a busca na web, acha páginas do produto (fabricante e lojas); o app lê a
-# foto principal de cada página (JSON-LD de produto, og:image), confere se é uma imagem de verdade e de
-# bom tamanho e mostra as opções. Só busca em endereços públicos da internet (nada da rede de casa).
+# As fotos da internet: a IA, com a busca na web, acha páginas do produto; o app lê a foto principal de cada uma (JSON-LD de produto,
+# og:image) e confere se é uma imagem de verdade e de bom tamanho. Só endereços públicos da internet, nada da rede de casa.
 
 WEB_UA = f"Mozilla/5.0 (compatible; InventarIA/{settings.VERSION}; +https://github.com/CorrerIA-Code/CorrerIA)"
 WEB_ALLOW_LOCAL = settings.DEV and os.environ.get("INV_WEB_ALLOW_LOCAL") == "1"  # só nos testes locais
@@ -129,7 +127,7 @@ def web_get(url: str, max_bytes: int, accept: str, timeout=12, hops=5):
             body = r.read(max_bytes + 1)
             if len(body) > max_bytes:
                 raise WebError("arquivo grande demais")
-            if r.length:  # a conexão caiu no meio: o read com limite não reclama, e a foto entrava pela metade
+            if r.length:  # a conexão caiu no meio: o read com limite não reclama, e a foto entraria pela metade
                 raise http.client.IncompleteRead(body, r.length)
             if (r.getheader("Content-Encoding") or "").lower() == "gzip":
                 d = zlib.decompressobj(16 + zlib.MAX_WBITS)

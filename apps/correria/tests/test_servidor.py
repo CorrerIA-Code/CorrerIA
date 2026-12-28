@@ -22,7 +22,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import importar_servidor, AppFalso, MetaFalsa, ServidorFalso, certificado, diz_quem_administra, pasta_temp, ANA, ANA_WA, BETO, apagar_pasta, pelo_painel, remover
 S = importar_servidor()
@@ -158,7 +158,7 @@ class TestConfig(Base):
             with mock.patch.object(S, "assist_expostos", lambda: frozenset({"light.entrada"})):
                 texto, _ = S.FERR.usar(S.FERR.achar("casa_estado"), {"busca": "entrada"}, {}, "Claude")
             self.assertEqual(texto, "- Luz da entrada: desligado (light.entrada)")
-            with mock.patch.object(S, "assist_expostos", lambda: frozenset()):
+            with mock.patch.object(S, "assist_expostos", frozenset):
                 texto, _ = S.FERR.usar(S.FERR.achar("casa_estado"), {"busca": "entrada"}, {}, "Claude")
             self.assertTrue(texto.startswith("Nada com “entrada”") and "exposto ao Assist" in texto, texto)
             S.salvar_config({"casa": False})
@@ -310,7 +310,7 @@ class TestResponder(Base):
         self.mandar(texto("Quanto gastei?"))
         self.assertEqual(self.meta.lidas()[0]["message_id"], "wamid.1", "marca como lida e mostra digitando")
         self.assertEqual(self.meta.textos(), [(ANA_WA, "Resposta para *Ana*: Quanto gastei?")], "no jeito do WhatsApp")
-        _, _, h, c = self.gerencia.pedidos[0]
+        _, _, _h, c = self.gerencia.pedidos[0]
         self.assertEqual((c["texto"], c["historico"], c["pessoa"]), ("Quanto gastei?", [], {"id": "person.ana", "nome": "Ana"}))
         self.assertEqual(self.registro(), [("recebida", "Ana", "Quanto gastei?"), ("enviada", "Ana", "Resposta para *Ana*: Quanto gastei?")])
         self.assertEqual(S.ler_conversas()["registro"][0]["app"], "GerencIA")
@@ -1304,7 +1304,7 @@ class TestComFerramentas(Base):
         k = "wa:" + S.whatsapp.canonico(ANA_WA)
         self.ia({"resposta": "Guardei."})
         S.ALBUM[k] = {"fotos": [self.foto(1)], "legendas": ["depois"], "wa": S.conta(S.ler_config()), "pessoa": {"id": "person.ana", "nome": "Ana"}}
-        with S._travas_numero[S.whatsapp.canonico(ANA_WA)]:
+        with S.travas_numero[S.whatsapp.canonico(ANA_WA)]:
             t = threading.Thread(target=S.album_fechar, args=(k, ANA_WA), daemon=True)
             t.start()
             t.join(0.3)
@@ -1418,9 +1418,9 @@ class TestComFerramentas(Base):
         vistos = []
 
         class Espia(IAFalsa):
-            def __call__(s, instrucoes):
+            def __call__(self, instrucoes):
                 vistos.append(S.PASSOS.get("tela:" + chave))
-                return IAFalsa.__call__(s, instrucoes)
+                return super().__call__(instrucoes)
         self.falsa = Espia(LANCAR)
         p = mock.patch.object(S, "AGENTE", S.ia.Agente(S.FERR, self.falsa, S.log))
         p.start()
@@ -1884,7 +1884,7 @@ class TestComFerramentas(Base):
         self.addCleanup(ha.fechar)
         with mock.patch.object(S, "TOKEN", "t"), mock.patch.object(S, "HA_API", ha.url + "/api"):
             self.assertEqual(S.chamar_ia("Pergunta"), {"resposta": "ok"})
-            m, p, h, c = ha.pedidos[-1]
+            _m, p, h, c = ha.pedidos[-1]
             self.assertEqual((p, h["Authorization"], c), ("/api/services/ai_task/generate_data?return_response", "Bearer t", {"task_name": "CorrerIA", "instructions": "Pergunta", "structure": S.ESTRUTURA}))
             self.assertTrue(S.estado()["ia"]["ok"])
             # O disco cheio não guarda a conta, e a resposta, que já veio, segue (a da pesquisa e a do arquivo também)
@@ -2218,7 +2218,7 @@ class TestWebhook(Base):
         self.assertEqual(pedir(self.url + "/webhook", "PUT", b"{}")[0], 404)
         self.configurar(pessoas=False, app=False)
         self.assertEqual(pedir(self.url + "/webhook", "POST", b"")[0], 400)
-        corpo, cab = self.assinado("nada")
+        _corpo, _cab = self.assinado("nada")
         self.assertEqual(pedir(self.url + "/webhook", "POST", b"{x", {"X-Hub-Signature-256": "sha256=" + hmac.new(SEGREDO.encode(), b"{x", hashlib.sha256).hexdigest()})[0], 400)
 
     def test_corpo_grande_demais(self):
@@ -2345,7 +2345,7 @@ class TestTela(Base):
         self.assertEqual([r["texto"] for r in e["registro_mcp"]], ["Feito.", "Lançado: Feira"], "a aba MCP com o que as IAs mudaram; 1.170.1: sem o id, também na linha gravada antes")
         st, e = self.json("/api/registro/limpar", {"canal": "mcp"})
         self.assertEqual((e["registro_mcp"], [r["texto"] for r in e["registro"]]), ([], ["oi"]), "Limpar na aba MCP só apaga as mudanças")
-        st, e = self.json("/api/registro/limpar", {})
+        _st, e = self.json("/api/registro/limpar", {})
         self.assertEqual(e["registro"], [])
         self.assertEqual([r["texto"] for r in S.ler_conversas()["registro"]], ["Não deu"], "o da conversa da tela fica só no arquivo")
         self.assertEqual(self.json("/api/nada", {})[0], 404)
@@ -2655,7 +2655,7 @@ class TestCasosRaros(Base):
             # Com o endereço de quem pede, o mesmo do painel
             self.assertEqual(criado["message"], f"Claude (claude.ai) quer se conectar aos apps. Código {p['codigo']}. "
                                                 "Abra o CorrerIA para aprovar ou recusar.")
-            st, e = pedir(self.url + "/api/mcp/decidir", "POST", {"id": p["id"], "aprovar": False})
+            st, _e = pedir(self.url + "/api/mcp/decidir", "POST", {"id": p["id"], "aprovar": False})
             self.assertEqual(st, 200)
             self.assertTrue(esperar(lambda: any(x[1].endswith("/dismiss") for x in ha.pedidos)), "o aviso some do sino")
         with mock.patch.object(S, "log") as log:

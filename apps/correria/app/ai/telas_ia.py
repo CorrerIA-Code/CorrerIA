@@ -1,7 +1,9 @@
-"""As telas que aparecem dentro da conversa do Claude (MCP Apps, a extensão io.modelcontextprotocol/ui): a lista de
-compras, o dia e as contas, com o círculo de marcar ali mesmo. Aqui só o que a tela mostra: os dados vêm das ferramentas de leitura dos
-apps, e o toque chama a ferramenta de sempre (economia_comprei, cronologia_marcar_feito…) pelo mesmo conector, com o mesmo Só ver, o
-mesmo registro e a mesma recusa. A página é a tela_ia.html, uma só para as três: ela desenha o que vier em structuredContent."""
+"""As telas que aparecem dentro da conversa do Claude (MCP Apps, a extensão io.modelcontextprotocol/ui): a lista de compras, o dia e as
+contas, com o círculo de marcar ali mesmo.
+
+Os dados vêm das ferramentas de leitura dos apps, e o toque chama a ferramenta de sempre (economia_comprei, cronologia_marcar_feito…)
+pelo mesmo conector, com o mesmo Só ver e a mesma recusa. A página é a tela_ia.html, uma só para as três: ela desenha o que vier em
+structuredContent."""
 import datetime
 import os
 import time

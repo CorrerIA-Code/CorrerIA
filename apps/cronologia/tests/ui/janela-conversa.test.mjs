@@ -3,7 +3,7 @@
 import "../_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "../_source.mjs";
 import { PainelMixin, CHAT_FOLGA } from "../../frontend/src/screens/now/painel.js";
 
 const ler = (f) => readFileSync(new URL(`../../frontend/src/${f}`, import.meta.url), "utf8").replace(/\s+/g, " ");

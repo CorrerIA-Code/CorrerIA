@@ -1,7 +1,7 @@
 """Na tela: Saiu e esqueceu ligado, em Configurações › Opções › Avisos: o que conta, o que pode ficar ligado, quem recebe e quem está sem
 localização. Casa inventada (Ana, Beto, Davi); CORRERIA_PRINTS=<pasta> guarda as fotos."""
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import no_site
 from tests.test_saiu import CASA

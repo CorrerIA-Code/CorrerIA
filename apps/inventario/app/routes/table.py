@@ -61,8 +61,8 @@ ROUTES = [(m, re.compile(p), fn) for m, p, fn in [
     ("POST", r"/api/items/juntar/desfazer", routes_merge.r_juntar_desfazer),
     ("POST", r"/api/items/([A-Za-z0-9_-]+)/sell", sold.r_item_sell),
     ("POST", r"/api/items/([A-Za-z0-9_-]+)/archive", sold.r_item_archive),  # Arquivar e Substituir
-    ("POST", r"/api/items/([A-Za-z0-9_-]+)/gosto", sold.r_item_gosto),  # O Amei e o Odiei
-    ("POST", r"/api/odiados", sold.r_odiado_add),  # As marcas e os produtos odiados
+    ("POST", r"/api/items/([A-Za-z0-9_-]+)/gosto", sold.r_item_gosto),
+    ("POST", r"/api/odiados", sold.r_odiado_add),
     ("DELETE", r"/api/odiados/([A-Za-z0-9_-]+)", sold.r_odiado_del),
     ("POST", r"/api/amados", sold.r_amado_add),  # Os amados de fora do inventário (o Desfazer)
     ("DELETE", r"/api/amados/([A-Za-z0-9_-]+)", sold.r_amado_del),
@@ -96,7 +96,7 @@ ROUTES = [(m, re.compile(p), fn) for m, p, fn in [
     ("PUT", r"/api/rooms/([A-Za-z0-9_-]+)", items.r_room_update),
     ("DELETE", r"/api/rooms/([A-Za-z0-9_-]+)", items.r_room_delete),
     ("POST", r"/api/rooms/([A-Za-z0-9_-]+)/photos", items.r_room_photo),
-    ("POST", r"/api/rooms/([A-Za-z0-9_-]+)/conferir", items.r_room_conferir),  # IN-R44
+    ("POST", r"/api/rooms/([A-Za-z0-9_-]+)/conferir", items.r_room_conferir),
     ("POST", r"/api/photos", items.r_photo),
     ("GET", r"/api/integracoes", ai.r_integracoes_get),
     ("PUT", r"/api/integracoes", ai.r_integracoes_put),
@@ -127,12 +127,12 @@ ROUTES = [(m, re.compile(p), fn) for m, p, fn in [
     ("POST", r"/api/news/visto", research.r_news_seen),  # Abriu as novidades: deixam de ser novas
     ("POST", r"/api/news/apps/ler", research.r_news_apps_ler),
     ("POST", r"/api/news/apps/adicionar", research.r_news_apps_add),
-    ("POST", r"/api/news/pc", research.r_news_pc_add),  # Os apps do computador
+    ("POST", r"/api/news/pc", research.r_news_pc_add),
     ("POST", r"/api/news/pc/ler", research.r_news_pc_ler),
     ("POST", r"/api/news/pc/adicionar", research.r_news_pc_adicionar),
     ("GET", r"/api/news/people", research.r_news_people),
     ("POST", r"/api/news/notify-test", research.r_news_notify_test),
-    ("GET", r"/api/fipe", vehicle_prices.r_fipe),  # A Tabela FIPE de um veículo
+    ("GET", r"/api/fipe", vehicle_prices.r_fipe),
     ("GET", r"/api/parecer/todos", research.r_par_todos),  # Pesquisas da IA › Consumíveis e Avaliar consumíveis
     ("POST", r"/api/parecer/lote", research.r_par_lote),
     ("GET", r"/api/parecer", research.r_par_get),  # Avaliar com IA (os consumíveis)
@@ -151,7 +151,7 @@ ROUTES = [(m, re.compile(p), fn) for m, p, fn in [
     ("GET", r"/api/manual/([a-f0-9]{16})", manual_mod.r_manual_status),
     ("DELETE", r"/api/manual/([a-f0-9]{16})", research.r_news_cancel),
     ("DELETE", r"/api/manual", manual_mod.r_manual_del),
-    ("GET", r"/api/manual", manual_mod.r_manual_get),  # O Manual e recall
+    ("GET", r"/api/manual", manual_mod.r_manual_get),
     ("POST", r"/api/manual", manual_mod.r_manual_post),
     ("POST", r"/api/manual/guardar", manual_mod.r_manual_guardar),
     ("GET", r"/api/busca", manual_mod.r_busca_get),
@@ -187,7 +187,7 @@ ROUTES = [(m, re.compile(p), fn) for m, p, fn in [
     ("POST", r"/api/history/restore", data.r_history_restore),
     ("POST", r"/api/erase", data.r_erase),
     ("GET", r"/api/ean/([0-9]{8,14})", family.r_ean),  # o produto de um código de barras lido na tela
-    ("GET", r"/api/etiqueta", reports.r_etiqueta),  # IN-R05
+    ("GET", r"/api/etiqueta", reports.r_etiqueta),
     ("GET", r"/api/etiqueta\.pdf", reports.r_etiqueta_pdf),
 ]]
 # O que só quem administra o Home Assistant faz (Handler.so_quem_administra)

@@ -1,7 +1,7 @@
 """binary_sensor.inventaria_recall: ligado quando as Novidades acharam um recall de um item (recall_state, publish_recall_sensor,
 remove_recall_sensor, publish_sensors e remove_sensors), com o Home Assistant simulado."""
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, helpers, server as S
 

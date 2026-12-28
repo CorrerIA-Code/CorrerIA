@@ -2,7 +2,7 @@
 (investimento ou gasto); Esc volta para a janela de baixo; no caixa, a IA lê os lançamentos."""
 import sys
 from playwright.sync_api import sync_playwright
-from _confere import igual, tem, sem, sim
+from _confere import igual, tem, sem
 SP = sys.argv[1]; erros = []
 with sync_playwright() as p:
     b = p.chromium.launch()

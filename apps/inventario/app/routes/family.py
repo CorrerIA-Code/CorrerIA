@@ -98,7 +98,7 @@ def r_integracao_consumiveis(h, query):
         # Sem quantidade (um consumível não tem mais); a duração estimada, em dias (0: sem), para o A cada do EconomIA
         out = [{"id": it["id"], "nome": text.sem_ids(it.get("name"))[:120], "categoria": store.STORE.cat_of(it),
                 "duracao_dias": clean.clean_dur(it.get("dur")), "duracao": dates.dur_text(it.get("dur")), "dura_ate": dates.dur_until(it), "para_que_serve": " ".join(text.sem_ids(it.get("details")).split())[:240],
-                **({"validade": dates.validade_de(it)} if dates.validade_de(it) else {}),  # IN-R46
+                **({"validade": dates.validade_de(it)} if dates.validade_de(it) else {}),
                 **({"tambem": [n[:120] for n in tambem[it["id"]]]} if tambem[it["id"]] else {}),
                 **({"comodo": enabled.used_in(it)[0]["name"], "comodos": [r["name"] for r in enabled.used_in(it)]} if enabled.used_in(it) else {}),
                 **({"foto": True} if capa_miniatura(it) else {})} for it in items]  # O cômodo onde se usa; Tem foto
@@ -119,11 +119,9 @@ def r_integracao_consumiveis(h, query):
 
 
 def r_integracao_gostos(h, query):
-    """POST
-    {nome, tipo?, gosto: amei | odiei | "", porque?, at?, by?} → {versao, nome, tipo, gosto, antes, mudou}. O consumível com
-    esse nome recebe o Amei ou o Odiei; senão, a marca ou o produto entra nos amados ou nos odiados (Store.gosto_de_fora).
-    Daqui só chega o nome e a marca (o Desfazer manda de volta o porquê, o quando e o quem de antes); quem marcou é o
-    EconomIA. A segunda rota de /api/integracao que grava; só com Usar consumíveis ligado (409)."""
+    """POST {nome, tipo?, gosto: amei | odiei | "", porque?, at?, by?} → {versao, nome, tipo, gosto, antes, mudou}: o Escolher a marca do
+    EconomIA. O consumível com esse nome recebe o Amei ou o Odiei; senão, a marca ou o produto entra nos amados ou nos odiados
+    (Store.gosto_de_fora). Só com Usar consumíveis ligado (409)."""
     body = h.read_body() or {}
     if not enabled.consumiveis_enabled():
         raise settings.ApiError(409, "Ligue Usar consumíveis no InventarIA.")
@@ -187,10 +185,9 @@ def r_integracao_ean(h, cod, query):
 
 
 def r_integracao_comprado(h, query):
-    """O Comprei hoje do EconomIA num item que é um consumível daqui: o Dura até volta a contar de hoje e, se a
-    pessoa disse lá por quanto tempo vai ter, a Duração estimada muda. Pelo nome (o que o EconomIA leu em
-    /api/integracao/consumiveis); só com Usar consumíveis ligado. Com o /api/integracao/gostos, as que gravam.
-    Em, o dia da compra que chegou depois: conta dele, e a anotada aqui depois desse dia vale mais."""
+    """O Comprei hoje do EconomIA num item que é um consumível daqui, pelo nome: o Dura até volta a contar de hoje e, se a pessoa disse por
+    quanto tempo vai ter, a Duração estimada muda. Só com Usar consumíveis ligado. em: o dia da compra que chegou depois; conta dele, e a
+    anotada aqui depois desse dia vale mais."""
     body = h.read_body() or {}
     it, em = economia._consumivel_pelo_nome(body.get("nome")), economia._dia_do_aviso(body)
     mud = {"_comprado": True, **({"_em": em, "_compra": em} if em else {})}
@@ -213,11 +210,10 @@ def r_integracao_comprado(h, query):
 
 
 def r_integracao_desfazer(h, query):
-    """A compra de hoje desfeita no EconomIA (o item reaberto na lista do Home Assistant): {nome, dura_ate}, o
-    Dura até de antes. Só o que conta de hoje volta; senão, nada muda e o aviso diz por quê. Devolve {ok, dura_ate ou aviso}.
-    A validade e o lote da embalagem antiga voltam junto. dura_ate vazio: o consumível não tinha duração.
-    Quando a compra foi a última mudança, tudo volta como era um instante antes dela; em, o dia dela, se o aviso chegou depois.
-    Se_chegou, o EconomIA não sabe se a compra chegou aqui: sem ela, nada muda (a que alguém anotou aqui fica)."""
+    """A compra de hoje desfeita no EconomIA: {nome, dura_ate} → {ok, dura_ate ou aviso}. Quando ela foi a última mudança, tudo volta como
+    era um instante antes, com a validade e o lote da embalagem antiga; senão, só o Dura até do que conta de hoje, ou nada muda e o aviso
+    diz por quê. dura_ate vazio: o consumível não tinha duração. em: o dia dela, se o aviso chegou depois. se_chegou: o EconomIA não sabe
+    se a compra chegou aqui; sem ela, nada muda."""
     body = h.read_body() or {}
     ate, dia = body.get("dura_ate"), economia._dia_do_aviso(body) or dates.now_iso()[:10]
     if ate != "" and not dates.dur_desde(1, ate):

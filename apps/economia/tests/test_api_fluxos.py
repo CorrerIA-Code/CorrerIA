@@ -89,11 +89,12 @@ class Servidor(unittest.TestCase):
     def espera(self, caminho, cond, segundos=20):
         fim = time.time() + segundos
         while time.time() < fim:
-            st, d = self.pede("GET", caminho)
+            _st, d = self.pede("GET", caminho)
             if cond(d):
                 return d
             time.sleep(0.05)
         self.fail(f"{caminho} não chegou lá: {d}")
+        return None
 
     def so_tamanho(self, metodo, caminho, tamanho):
         """Manda só o cabeçalho com o tamanho (sem o corpo): o servidor recusa antes de ler."""
@@ -111,7 +112,7 @@ class Servidor(unittest.TestCase):
 class Buscar(Servidor):
     def test_buscar_e_o_andamento(self):
         ha = self.ha
-        st, d = self.pede("PUT", "/api/config", {"rev": 0, "categorias": ["mercados"], "lista": []})
+        self.pede("PUT", "/api/config", {"rev": 0, "categorias": ["mercados"], "lista": []})
         st, d = self.pede("POST", "/api/buscar")
         self.assertEqual((st, d), (400, {"erro": "Salve o CEP em Configurações › Casa antes de buscar."}))
         self.config(lista=[{"produto": "Coxinha da asa"}, {"produto": "Abacaxi"}], opcoes={"itens_sem_preco": False})
@@ -275,11 +276,11 @@ class IasEListas(Servidor):
                                                  "sync": {"ativo": True, "entidade": "todo.compras"}})
         self.assertTrue(d["mesclado"])
         self.assertEqual([i["produto"] for i in d["config"]["lista"]], ["Leite", "Ovos", "Pão francês"])
-        st, d = self.pede("POST", "/api/sincronizar-lista")
+        self.pede("POST", "/api/sincronizar-lista")
         self.assertIn("Ovos", [i["summary"] for i in self.ha.todos["todo.compras"]], "o item novo do painel vai para o HA")
         self.ha.token, antes = "outra", self.ha.token
         try:
-            st, d = self.pede("POST", "/api/sincronizar-lista")
+            _st, d = self.pede("POST", "/api/sincronizar-lista")
             self.assertEqual(d["sync"]["erro"], "O Home Assistant recusou o pedido. Tente de novo.")
         finally:
             self.ha.token = antes
@@ -287,7 +288,7 @@ class IasEListas(Servidor):
     def test_usuario_do_ingress_nao_sai_do_add_on(self):
         st, e = self.pede("GET", "/api/estado", cab={"X-Remote-User-Display-Name": "Davi", "X-Remote-User-Name": "davi.souza@exemplo.com.br"})
         self.assertEqual(e["usuario"], "Davi")
-        st, e = self.pede("GET", "/api/estado", cab={"X-Remote-User-Name": "davi"})
+        _st, e = self.pede("GET", "/api/estado", cab={"X-Remote-User-Name": "davi"})
         self.assertEqual(e["usuario"], "davi")
         self.pede("POST", "/api/sincronizar-lista", cab={"X-Remote-User-Name": "davi.souza@exemplo.com.br"})
         self.assertNotIn("@exemplo.com.br", self.ha.tudo_que_chegou())
@@ -322,7 +323,7 @@ class Dados(Servidor):
         folha = zipfile.ZipFile(io.BytesIO(x)).read("xl/worksheets/sheet1.xml").decode()
         self.assertIn("Leite", folha)
         self.assertIn("11/10/2026", folha)
-        st, o = self.pede("GET", "/api/exportar/ofertas.json")
+        _st, o = self.pede("GET", "/api/exportar/ofertas.json")
         self.assertEqual(o["lista"][0]["precos"], {"merc-mercado-sol": 4.89})
         self.assertIn("economia-ofertas-", self.cab["Content-Disposition"])
 
@@ -386,7 +387,7 @@ class MapaEFontes(Servidor):
         st, d = self.pede("GET", "/api/lojas-diretas")
         ids = {x["id"]: x for x in d["lojas"]}
         self.assertEqual((ids["giassi"]["atende"], ids["angeloni"]["atende"]), (True, True))
-        st, d = self.pede("GET", "/api/folhetos")
+        _st, d = self.pede("GET", "/api/folhetos")
         self.assertEqual(d["lojas"][0], {"nome": "Mercado Solaris", "categoria": "mercados", "status": None}, "a cadastrada primeiro, ainda sem leitura")
 
 

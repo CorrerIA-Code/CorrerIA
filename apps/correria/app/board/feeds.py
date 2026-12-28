@@ -28,7 +28,7 @@ QUADRO_APPS_EXEMPLO = {
 
 
 def _guardar_apps(lista, mudos):
-    # Também o outros (sem ele, o «E mais» do Consumíveis e garantias contava as notas e as novidades) e o por_fazer. O nome, e os que não
+    # Também o outros (sem ele, o «E mais» do Consumíveis e garantias contaria as notas e as novidades), o por_fazer, o nome e os que não
     # responderam (correria:mudos), para o Atenção agora não dizer que está tudo em dia sem eles
     _apps_cache.update(t=time.time(), v={**{a["app"]: {k: a[k] for k in ("nome", "linhas", "total", "outros", "por_fazer") if k in a} for a in lista},
                                          **({"correria:mudos": mudos} if mudos else {})})
@@ -155,7 +155,7 @@ def _buscar_extra(c, a, nome, args):
     except Exception as e:  # noqa: BLE001 (o app fora do ar, ou sem a ferramenta)
         settings.log(f"Quadro: {a['nome']} não respondeu ao {nome} ({e})")
         c["v"] = c["v"] if c["v"] is not None else ""
-        vale = QUADRO_MUDO_SEG  # Com 10 minutos, o quadro seguia fora depois de o app voltar
+        vale = QUADRO_MUDO_SEG  # curto, para o quadro voltar logo que o app volte
     finally:
         c["t"], c["indo"] = time.time() - QUADRO_EXTRAS_SEG + vale, False
 
@@ -216,7 +216,7 @@ def _quadro_cotas(forcar=False):
     return c["v"] or []
 
 
-INVENTARIA_CONTA = (1, 215, 0)  # a versão em que o agora do InventarIA passou a mandar as notas por lançar e as novidades para ler
+INVENTARIA_CONTA = (1, 215, 0)  # a versão do InventarIA a partir da qual o agora manda as notas por lançar e as novidades para ler
 
 
 def sem_por_fazer(lista):

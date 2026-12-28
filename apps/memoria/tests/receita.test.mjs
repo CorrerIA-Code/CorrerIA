@@ -2,7 +2,7 @@
 // que não a leva. Os sites daqui são inventados.
 import { after, afterEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import http from "node:http";
 import path from "node:path";
 import zlib from "node:zlib";

@@ -27,7 +27,7 @@ def _novo_comodo(a, quem) -> str:
         codigo = values._texto(codigo, 4, "código")
         if not text.room_code(codigo):
             raise values.ErroFerramenta("O código precisa ter de 1 a 4 letras ou números.")
-    else:  # como a tela sugere (suggestCode no room-forms.js): as 3 primeiras letras do nome
+    else:  # como a tela sugere (suggestCode na tela): as 3 primeiras letras do nome
         codigo = re.sub(r"[^a-z0-9]", "", text.fold(nome))[:3].upper()
     r = store.STORE.create_room({"name": nome, "code": codigo})
     pedido = text.room_code(codigo)

@@ -1,8 +1,6 @@
-"""Abrir uma página da internet sem deixar o pedido entrar na rede da casa.
-
-O endereço vem da pessoa, da IA, de uma loja ou de um redirecionamento: só abre o que é da internet (nada do roteador, do Home
-Assistant, de 127.0.0.1 ou de 169.254…), cada redirecionamento é conferido de novo e a conexão vai nos IPs conferidos (um DNS que muda
-de resposta não leva o pedido para a casa). Só http e https. Só biblioteca padrão."""
+"""Abrir uma página da internet sem deixar o pedido entrar na rede da casa. O endereço vem da pessoa, da IA, de uma loja ou de um
+redirecionamento: só abre o que é da internet (nada do roteador, do Home Assistant, de 127.0.0.1 ou de 169.254…), cada redirecionamento é
+conferido de novo, e a conexão vai nos IPs conferidos (um DNS que muda de resposta não leva o pedido para a casa). Só http e https."""
 import http.client
 import ipaddress
 import socket

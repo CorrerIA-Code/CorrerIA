@@ -475,7 +475,6 @@ export const InkMixin = (Base) => class extends Base {
 
   _renderLeafTop(s, menu, tools = false, editing = false, pageId = null) {
     // the box is a shortcut to start a list; while writing, it and the rest are in the bar at the bottom
-    const keep = (e) => e.preventDefault();
     return html`<div class="leaf-top">
       <span class="when">${s.created ? writtenAt(s.created, new Date(this._now)) : "folha nova"}</span>
       ${(s.times || []).length ? html`<span class="pin">${icon("clock")}${s.times.join(" · ")}</span>` : nothing}

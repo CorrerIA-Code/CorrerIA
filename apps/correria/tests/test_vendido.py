@@ -6,7 +6,7 @@ import threading
 import unittest
 from datetime import date
 from http.server import ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import AppFalso
 from tests.test_servidor import S, pedir  # antes: põe a pasta do app no caminho dos imports

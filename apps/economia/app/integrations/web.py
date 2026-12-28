@@ -20,8 +20,8 @@ _abridor_dados = internet.abridor()
 
 
 def _le(r, limite=None):
-    """O corpo de uma resposta da rede. A que chega cortada no meio (o http.client.IncompleteRead, que não é um OSError) conta como a conexão que
-    caiu. Uma do SerpApi, assim, parava a busca inteira e tirava os preços de antes."""
+    """O corpo de uma resposta da rede. A que chega cortada no meio (o http.client.IncompleteRead, que não é um OSError) conta como a
+    conexão que caiu: senão, uma só pararia a busca inteira."""
     try:
         dado = r.read() if limite is None else r.read(limite)
     except http.client.HTTPException as e:

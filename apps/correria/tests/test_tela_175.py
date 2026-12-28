@@ -1,7 +1,7 @@
 """Na tela: Caixas de som, em Configurações › Integrações: onde falar, como a Alexa avisa, o que falar, o horário de silêncio (com o Outro) e o
 Testar. Casa inventada; CORRERIA_PRINTS=<pasta> guarda as fotos."""
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.test_tela_172 import TELAS, CasaEmDia, S
 

@@ -1,10 +1,7 @@
-"""A Memória da IA: o que a casa pediu para a IA lembrar em toda conversa. Uma lista só, da casa, compartilhada por todos os apps da família: fica na
-pasta share do Home Assistant (share/familia/memoria_ia.json), e não dentro de um app. Cada app tem o cartão Memória da IA (Configurações ›
-Integrações), que lê e escreve aqui, e põe as frases na frente das instruções da IA dele. Funciona com um app só instalado.
-
-Arquivo igual nos apps em Python (tools/iguais.py); nos apps em Node, lib/memoria-ia.js faz o mesmo. Só biblioteca padrão.
-
-O arquivo: {versao: 1, gravado_em, lista: [{id, texto, em, app, quem?}]}."""
+"""A Memória da IA: o que a casa pediu para a IA lembrar em toda conversa. Uma lista só, de todos os apps da família, na pasta share do Home
+Assistant (share/familia/memoria_ia.json), e não dentro de um app: {versao: 1, gravado_em, lista: [{id, texto, em, app, quem?}]}. Cada
+app tem o cartão Memória da IA, que lê e escreve aqui, e põe as frases na frente das instruções da IA dele. Funciona com um app só
+instalado. Nos apps em Node, o memoria-ia.js faz o mesmo."""
 import contextlib
 import errno
 import json
@@ -38,12 +35,12 @@ def _ocupada(e):
 
 @contextlib.contextmanager
 def _vez(arquivo):
-    """A vez de gravar entre os apps: uma pasta ao lado do arquivo (criar a pasta é um passo só, também entre os apps que
-    dividem a pasta share). Sem ela, dois apps gravando no mesmo instante liam a mesma lista e um apagava a frase do outro.
-    Se a vez não vem (a pasta share não deixa criar, ou outro app demora), grava assim mesmo: melhor que não guardar.
-    A espera de ESPERA_SEG conta para a mesma trava: com vários apps gravando em fila, cada um põe e tira a sua, e quem
-    espera recomeça a conta a cada trava nova, até LIMITE_SEG (antes, no Windows, a trava que saía dava «acesso negado»,
-    o app gravava sem a vez e uma frase se perdia)."""
+    """A vez de gravar entre os apps: uma pasta ao lado do arquivo (criar a pasta é um passo só, também entre os apps que dividem a pasta
+    share). Sem ela, dois apps gravando no mesmo instante leriam a mesma lista, e um apagaria a frase do outro. Se a vez não vem, grava
+    assim mesmo: melhor que não guardar.
+
+    A espera de ESPERA_SEG conta para a mesma trava: com vários apps em fila, quem espera recomeça a conta a cada trava nova, até
+    LIMITE_SEG. No Windows, a trava que está saindo dá «acesso negado»: também é esperar."""
     trava, tenho, vista = arquivo + ".trava", False, None
     limite = time.monotonic() + LIMITE_SEG
     fim = min(time.monotonic() + ESPERA_SEG, limite)

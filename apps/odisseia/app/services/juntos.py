@@ -1,8 +1,8 @@
-"""O Escolher juntos: os mesmos títulos do Quero ver passam em cada celular, na mesma ordem. O primeiro que todos querem é a resposta; se ninguém
-concordar em nenhum, a do título com mais sim. Uma escolha de cada vez, só na memória: ela dura a noite, não a lista.
+"""O Escolher juntos: os mesmos títulos do Quero ver passam em cada celular, na mesma ordem. O primeiro que todos querem é a resposta; se
+ninguém concordar em nenhum, a do título com mais sim. Uma escolha de cada vez, só na memória: ela dura a noite, não a lista.
 
-Uma escolha: {id, de, quem: [person.*], ids: [títulos, na ordem], votos: {person: {título: bool}}, em, achou, viram}. O achou é None ou {id, todos,
-sims} (id "": ninguém quis nenhum); viram, quem já fechou o resultado."""
+Uma escolha: {id, de, quem: [person.*], ids: [títulos, na ordem], votos: {person: {título: bool}}, em, achou, viram}. achou: None ou {id,
+todos, sims} (id "": ninguém quis nenhum); viram: quem já fechou o resultado."""
 import secrets
 import threading
 import time

@@ -3,7 +3,7 @@
 // the settings in Mais. Mixed into <cronologia-app>.
 import { html, nothing, unsafeSVG, repeat, live } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
-import { colorById, colorVars, nearestColor, plural, clip, cap, hm, ymd, fromYmd, startOfDay, addDays, dayDiff, dayLabel, dateShort, splitLinks, shortNames, alturaDentro, naoDeu } from "../../helpers/util.js";
+import { colorById, colorVars, nearestColor, plural, clip, cap, hm, ymd, fromYmd, startOfDay, addDays, dayDiff, dayLabel, splitLinks, shortNames, alturaDentro, naoDeu } from "../../helpers/util.js";
 import { foldText, mirrorLists } from "../../../../rootfs/app/services/kinds.js";
 import { renderEquipPicker } from "../../shared/equip-picker.js";
 import { placeTags, roomsShown } from "../../components/place-tags.js";
@@ -11,7 +11,7 @@ import { timeField } from "../../components/whenpick.js";
 import { offFold } from "../../components/offfold.js";
 import { diaSemFrase } from "../calendar/titulo-data.js";
 
-import { calLabel, emCal, calOpcoes, corCal, corPessoa } from "../family/donos.js";
+import { emCal, calOpcoes, corCal, corPessoa } from "../family/donos.js";
 
 const TF = { CREATE: 1, UPDATE: 4, DUE_DATE: 16, DUE_DATETIME: 32, DESCRIPTION: 64 };
 export const LAST_LIST = "cronologia.todo_list";

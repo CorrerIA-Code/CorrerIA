@@ -14,10 +14,9 @@ from services import fair_price, fuel, options, restock
 import settings
 from shared import ligacao
 
-# ---------- CorrerIA: o WhatsApp, o Claude e o Gemini usam a lista e as ofertas daqui pelas ferramentas ----------
-# Com Mais › Configurações › Integrações › CorrerIA ligado, o arquivo share/economia/correria.json diz onde estão as
-# ferramentas e a chave (o contrato é o mesmo de todos os apps da família: ver o AGENTS.md do CorrerIA). Sem a IA daqui:
-# as ferramentas só leem e gravam, com as regras da tela.
+# O CorrerIA usa a lista e as ofertas pelas ferramentas daqui, que só leem e gravam, com as regras da tela e sem a IA. Com Mais ›
+# Configurações › Integrações › CorrerIA ligado, o share/economia/correria.json diz onde elas estão e a chave (o contrato, igual em todos os
+# apps, está no contract.md, na skill ai-standards).
 CORRERIA_USO = {"ultimo": None}  # a última ferramenta usada: {"app": "Claude", "em", "nome"}
 CORRERIA_ASSUNTO = ("compras da casa: a lista de compras, o preço de cada item nos mercados, farmácias e pet shops do bairro "
                     "e online, ofertas e cupons")
@@ -37,17 +36,15 @@ def correria_chave():
 
 
 def atalho(host=None):
-    """Mais › Configurações › Opções › Atalho no celular: o caminho do painel do app no Home Assistant (/app/<slug>, desde
-    o 2026.2), pelo nome do contêiner: a1b2c3d4-ofertas-do-bairro -> /app/a1b2c3d4_ofertas_do_bairro. OFERTAS_HOST faz o
-    papel do nome nos testes; fora do Home Assistant, None (o cartão não aparece)."""
+    """O Atalho no celular: o caminho do painel do app no Home Assistant (/app/<slug>), pelo nome do contêiner: a1b2c3d4-ofertas-do-bairro
+    -> /app/a1b2c3d4_ofertas_do_bairro. OFERTAS_HOST faz o papel do nome nos testes; fora do Home Assistant, None (o cartão não aparece)."""
     h = host or os.environ.get("OFERTAS_HOST") or socket.gethostname()
     return "/app/" + h.replace("-", "_") if re.fullmatch(r"[a-z0-9]+-ofertas-do-bairro", h or "") else None
 
 
-# ---------- O Adicionar do CorrerIA ----------
-# O correria.json diz o endereço da tela no navegador (`tela`: o X-Ingress-Path que o ingress manda a cada pedido da tela,
-# guardado em /data/tela.txt) e o que dá para criar aqui (`novos`); o CorrerIA abre <tela>/?novo=<tipo>&janela=1 num
-# quadro, e a página mostra só a janela de cadastro daquele tipo (veja "1.79.0, o Adicionar do CorrerIA" em docs/tecnico.md).
+# O Adicionar do CorrerIA. O correria.json diz o endereço da tela no navegador (`tela`: o X-Ingress-Path de cada pedido, guardado em
+# /data/tela.txt) e o que dá para criar aqui (`novos`); o CorrerIA abre <tela>/?novo=<tipo>&janela=1 num quadro, e a página mostra só a
+# janela de cadastro daquele tipo.
 INGRESS_CAMINHO = re.compile(r"/api/hassio_ingress/[A-Za-z0-9_-]{8,128}")
 _TELA_TRAVA = threading.Lock()
 
@@ -97,9 +94,9 @@ def correria_novos(cfg):
 
 
 CORRERIA_VISTO = {"como": None}  # o que o último correria.json gravado disse: (ligado, novos, recursos)
-# O que está ligado, com os nomes da família (o CONTRATO.md do CorrerIA): online (a aba Online de Mais › Lojas), shopee (a Shopee marcada no Online,
-# com as chaves), postos (os Postos de combustível), repor (a Reposição de algum app: os remédios do CronologIA ou os consumíveis do InventarIA),
-# folhetos (os Folhetos de Mais › Configurações › Opções) e ia (Usar IA). Vai no correria.json e decide a lista de ferramentas.
+# O que está ligado, com os nomes da família: online (a aba Online de Mais › Lojas), shopee (a Shopee marcada no Online, com as chaves),
+# postos (os Postos de combustível), repor (a Reposição de algum app), folhetos e ia (Usar IA). Vai no correria.json e decide a lista de
+# ferramentas.
 FERR_DA_CHAVE = {"combustivel": "postos", "ler_arquivo": "ia", "avaliar_produto": "ia", "preco_bom": "preco_bom", "reclame_aqui": "reclame_aqui"}
 
 

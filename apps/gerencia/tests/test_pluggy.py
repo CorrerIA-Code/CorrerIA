@@ -6,14 +6,13 @@ import stat
 import tempfile
 import unittest
 from datetime import date, datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 from urllib.parse import parse_qs, urlsplit
 
 from tests.base import ServidorFalso, importar_servidor
 S = importar_servidor()
 from shared import arquivos  # noqa: E402
 from tests.test_integracao import dados as dados_base  # noqa: E402
-from ai import ferramentas as F  # noqa: E402
 from integrations import pluggy as P  # noqa: E402
 from assistant import definitions  # noqa: E402
 

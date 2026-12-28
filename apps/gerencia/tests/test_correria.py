@@ -5,12 +5,11 @@ import json
 import os
 import unittest
 from datetime import date
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import importar_servidor, pasta_temp, Servidor
 S = importar_servidor()
 from ai import chat  # noqa: E402
-from integrations import integracao as I  # noqa: E402
 from shared import ligacao  # noqa: E402
 
 HOJE = date(2026, 11, 15)

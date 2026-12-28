@@ -2,7 +2,7 @@
 no celular ("Novidades em 3 itens. Toque para abrir.", que abre o app em Novidades)."""
 import unittest
 from datetime import datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, server
 

@@ -56,7 +56,7 @@ html, body {{ margin: 0; background: transparent; }}
 
 async def main():
     html = PAGE.format(font=FONT, ouro=OURO, amarelo=AMARELO, icon256=icon_svg(256), icon430=icon_svg(430))
-    path = os.path.join(os.path.dirname(os.path.abspath(OUT + "/x")), ".logo.html")
+    os.path.join(os.path.dirname(os.path.abspath(OUT + "/x")), ".logo.html")
     tmp = "/tmp/inventaria-logo.html"
     with open(tmp, "w", encoding="utf-8") as f:
         f.write(html)

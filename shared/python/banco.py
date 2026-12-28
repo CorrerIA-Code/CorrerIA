@@ -1,12 +1,11 @@
-"""O banco SQLite do app: os dados que antes ficavam em arquivos JSON no /data. Igual nos apps em Python (tools/iguais.py); o
-banco.js é o mesmo combinado, nos apps em Node.
+"""O banco SQLite do app (o banco.js é o mesmo combinado, nos apps em Node).
 
-Cada arquivo de antes é um «documento» com nome. As listas e os mapas dele que o app indica viram tabelas (uma linha por
-registro, com o registro inteiro em JSON na coluna dados); o resto fica na tabela geral. Ler devolve o mesmo objeto que foi
-gravado, e gravar só mexe nas linhas que mudaram. As visões (v_...) abrem os campos em colunas, para o Excel e o Power BI.
+Cada arquivo JSON de antigamente é um «documento» com nome. As listas e os mapas dele que o app indica viram tabelas (uma linha por
+registro, com o registro inteiro em JSON na coluna dados); o resto fica na tabela geral. Ler devolve o mesmo objeto que foi gravado, e
+gravar só mexe nas linhas que mudaram. As visões (v_...) abrem os campos em colunas, para o Excel e o Power BI.
 
-Na primeira abertura, os arquivos de antes passam para o banco: monta ao lado, relê, compara e só então vale. Os arquivos vão
-para antes-do-sqlite/, e o app nunca os apaga. Se algo não bate, o app continua nos arquivos e tenta de novo ao reiniciar.
+Na primeira abertura, os arquivos passam para o banco: monta ao lado, relê, compara e só então vale. Os arquivos vão para
+antes-do-sqlite/, e o app nunca os apaga. Se algo não bate, o app continua nos arquivos e tenta de novo ao reiniciar.
 
 O arquivo abre e fecha a cada vez, sem WAL: é um arquivo só, e o backup do Home Assistant copia a pasta com o app ligado."""
 import contextlib
@@ -41,8 +40,8 @@ def _texto(v):
 
 
 def _sem_corte(d):
-    """O que o app grava não pode ter meio emoji: a tela e o Exportar escrevem em UTF-8, e a casa inteira não abriria mais. Como nos arquivos
-    de antes, quem grava recebe o UnicodeEncodeError, e nada muda."""
+    """O que o app grava não pode ter meio emoji: a tela e o Exportar escrevem em UTF-8, e a casa inteira não abriria mais. Quem grava
+    recebe o UnicodeEncodeError, e nada muda."""
     json.dumps(d, ensure_ascii=False).encode("utf-8")
 
 
@@ -301,9 +300,10 @@ class Banco:
         return sum(len(d[k]) for k in self._tabelas(self.docs[self.principal]) if isinstance(d.get(k), (list, dict)))
 
     def _sobras(self):
-        """O banco e um arquivo de antes ao mesmo tempo. O mesmo que já passou: faltou só tirar dali (faltou luz). Um documento que o banco não
-        tem: entra. Outro: a pessoa usou uma versão antiga do app depois; vale o mais novo, se alguém mexeu nele e ele tem ao menos metade
-        dos registros (uma casa vazia não toma o lugar da cheia). O que perde fica em antes-do-sqlite/, e o app o põe nas Versões anteriores."""
+        """O banco e um arquivo antigo ao mesmo tempo. O mesmo que já passou: faltou só tirar dali (faltou luz). Um documento que o banco
+        não tem: entra. Outro: a pessoa usou uma versão antiga do app depois; vale o mais novo, se alguém mexeu nele e ele tem ao menos
+        metade dos registros (uma casa vazia não toma o lugar da cheia). O que perde fica em antes-do-sqlite/, e o app o põe nas Versões
+        anteriores."""
         antigos = self._antigos()
         if not antigos:
             return
@@ -515,7 +515,7 @@ class Banco:
                     c.execute("COMMIT")
 
     def texto(self, doc):
-        """O documento em JSON, como o arquivo de antes: para as Versões anteriores e o Exportar."""
+        """O documento em JSON: para as Versões anteriores e o Exportar."""
         d = self.ler(doc)
         try:
             _sem_corte(d)

@@ -1,6 +1,7 @@
 # «Quanto tempo você tem?» e «Ainda vale?», com o navegador, no celular (390 e 320 px) e no computador: as duas chaves, o palpite da IA de mentira, o
 # campo na tarefa e a revisão das paradas, uma por uma. Tarefas inventadas.
 import json, os, shutil, subprocess, time
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 from banco_lib import guardado as do_banco
 REPO = os.environ.get("E2E_RESOLVIA", "")
@@ -14,10 +15,12 @@ os.makedirs(f"{SP}/shots", exist_ok=True)
 # as tarefas do Home Assistant de mentira (u1 a u10), na lista há 40 dias ou mais
 os.makedirs(DATA)
 agora = int(time.time() * 1000)
-json.dump({"inicio": agora - 200 * 86400000, "itens": {l: {f"u{k}": agora - (40 + k * 9) * 86400000 for k in range(1, 11)} for l in ("todo.casa", "todo.listas_do_assistente_shopping_list", "todo.listas_do_assistente_to_do_list")}}, open(f"{DATA}/idades.json", "w"))
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ=TZ), stdout=open(f"{SP}/rvago_fake.log", "w"), stderr=subprocess.STDOUT)
+Path(f"{DATA}/idades.json").write_text(json.dumps({"inicio": agora - 200 * 86400000, "itens": {l: {f"u{k}": agora - (40 + k * 9) * 86400000 for k in range(1, 11)} for l in ("todo.casa", "todo.notas_da_assistente_shopping_list", "todo.notas_da_assistente_to_do_list")}}))
+with open(f"{SP}/rvago_fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ=TZ), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", RESOLVIA_DEV_USER_NAME="Ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT, FRONTEND_DIR=f"{REPO}/rootfs/app/public"), stdout=open(f"{SP}/rvago_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvago_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", RESOLVIA_DEV_USER_NAME="Ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT, FRONTEND_DIR=f"{REPO}/rootfs/app/public"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.0)
 URL = f"http://127.0.0.1:{APP_PORT}/"
 CASA = "todo.casa"
@@ -36,6 +39,7 @@ def espera(fn, label, vezes=60):
         except Exception: pass
         time.sleep(0.25)
     check(False, label)
+    return None
 PASSA = """(el) => { const r = el.shadowRoot; const w = document.documentElement.clientWidth; const fora = [...r.querySelectorAll('.sheet *, .page *')].filter((x) => { const b = x.getBoundingClientRect(); return b.width && (b.right > w + 1 || b.left < -1) && !x.closest('.time-box, [hidden]') && getComputedStyle(x).position !== 'absolute'; }); return fora.slice(0, 3).map((x) => x.className || x.tagName); }"""
 
 

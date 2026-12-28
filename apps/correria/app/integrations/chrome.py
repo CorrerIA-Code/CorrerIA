@@ -27,6 +27,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import contextlib
 
 NEKO = ("127.0.0.1", 48080)
 CDP_PORTA = 9222  # CDP só em 127.0.0.1, para abrir link do cupom e ler a página aberta pelo usuário
@@ -293,10 +294,8 @@ class Chrome:
         os.makedirs(perfil, mode=0o700, exist_ok=True)
         os.chmod(perfil, 0o700)
         for x in ("SingletonLock", "SingletonSocket", "SingletonCookie"):
-            try:
+            with contextlib.suppress(OSError):
                 os.remove(os.path.join(perfil, x))
-            except OSError:
-                pass
         perfil_limpo(perfil)
         subprocess.run(["chown", "-R", "neko:neko", perfil], check=False, timeout=120)
         if vaapi_dev:  # o usuário do neko entra no grupo da placa (o número do /dev/dri/renderD* do servidor)
@@ -533,10 +532,8 @@ class Chrome:
                 return False
             estado = "fullscreen" if ativa else "maximized"
             if not ativa:
-                try:
+                with contextlib.suppress(OSError, ValueError):
                     _cdp_comando(ws_b, "Browser.setWindowBounds", {"windowId": wid, "bounds": {"windowState": "normal"}})
-                except (OSError, ValueError):
-                    pass
             _cdp_comando(ws_b, "Browser.setWindowBounds", {"windowId": wid, "bounds": {"windowState": estado}})
             return True
         except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
@@ -565,10 +562,8 @@ class Chrome:
                         fechadas += 1
                     except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
                         pass
-                try:
+                with contextlib.suppress(OSError, ValueError):
                     _cdp_comando(outras[0]["webSocketDebuggerUrl"], "Page.bringToFront")
-                except (OSError, ValueError):
-                    pass
         return {"ok": True, "fechadas": fechadas}
 
     def abrir_url(self, url, tela_cheia=False):
@@ -581,10 +576,8 @@ class Chrome:
         # se já houver uma aba aberta exatamente com a mesma URL, só traz para frente
         for a in abas:
             if str(a.get("url") or "") == u:
-                try:
+                with contextlib.suppress(OSError):
                     _cdp_comando(a["webSocketDebuggerUrl"], "Page.bringToFront")
-                except OSError:
-                    pass
                 aid = a.get("id") or ""
                 if tela_cheia:
                     self.definir_tela_cheia(True, target_id=aid)
@@ -593,10 +586,8 @@ class Chrome:
         try:
             nova = self._cdp_http("PUT", "/json/new?" + urllib.parse.quote(u, safe=""))
             if isinstance(nova, dict) and nova.get("webSocketDebuggerUrl"):
-                try:
+                with contextlib.suppress(OSError):
                     _cdp_comando(nova["webSocketDebuggerUrl"], "Page.bringToFront")
-                except OSError:
-                    pass
                 aid = nova.get("id") or ""
                 if tela_cheia:
                     self.definir_tela_cheia(True, target_id=aid)
@@ -676,7 +667,8 @@ class Chrome:
         caminho, _, busca = alvo.partition("?")
         self.tocar()
         if not self.rodando():
-            return _resposta(h, 503, ESPERA, ("Content-Type: text/html; charset=utf-8",))
+            _resposta(h, 503, ESPERA, ("Content-Type: text/html; charset=utf-8",))
+            return
         if h.command == "GET" and caminho in ("/", "/index.html") and not re.search(r"(^|&)token=", busca):
             try:
                 token = self.entrar()
@@ -684,9 +676,11 @@ class Chrome:
                 self.log("Chrome virtual: o neko ainda não aceitou o login:", e)
                 token = ""
             if not token:
-                return _resposta(h, 503, ESPERA, ("Content-Type: text/html; charset=utf-8",))
+                _resposta(h, 503, ESPERA, ("Content-Type: text/html; charset=utf-8",))
+                return
             embed = "embed=1&" if re.search(r"(^|&)embed=1(&|$)", busca) else ""  # O neko sem a barra dele
-            return _resposta(h, 302, b"", (f"Location: ./?{embed}token={token}",))
+            _resposta(h, 302, b"", (f"Location: ./?{embed}token={token}",))
+            return
         ws = "websocket" in str(h.headers.get("Upgrade") or "").lower()
         cab = [f"{k}: {v}" for k, v in h.headers.items() if k.lower() not in SALTO]
         if ws:
@@ -698,7 +692,8 @@ class Chrome:
         try:
             destino = socket.create_connection(self.neko, timeout=10)
         except OSError:
-            return _resposta(h, 503, ESPERA, ("Content-Type: text/html; charset=utf-8",))
+            _resposta(h, 503, ESPERA, ("Content-Type: text/html; charset=utf-8",))
+            return
         vendo = ws and caminho.endswith("/api/ws")
         if vendo:
             with self.trava:
@@ -721,10 +716,8 @@ class Chrome:
 def _resposta(h, status, corpo=b"", extra=()):
     motivo = {200: "OK", 302: "Found", 404: "Not Found", 503: "Service Unavailable"}.get(status, "OK")
     linhas = [f"HTTP/1.1 {status} {motivo}", f"Content-Length: {len(corpo)}", "Cache-Control: no-store", "Connection: close", *extra]
-    try:
+    with contextlib.suppress(OSError):
         h.connection.sendall(("\r\n".join(linhas) + "\r\n\r\n").encode("latin-1") + corpo)
-    except OSError:
-        pass
 
 
 def _canos(h, neko):
@@ -739,10 +732,8 @@ def _canos(h, neko):
                 h.connection.sendall(d)
         except OSError:
             pass
-        try:
+        with contextlib.suppress(OSError):
             h.connection.shutdown(socket.SHUT_RDWR)
-        except OSError:
-            pass
     t = threading.Thread(target=do_neko, daemon=True)
     t.start()
     try:
@@ -753,16 +744,12 @@ def _canos(h, neko):
             neko.sendall(d)
     except (OSError, ValueError):
         pass
-    try:
+    with contextlib.suppress(OSError):
         neko.shutdown(socket.SHUT_WR)
-    except OSError:
-        pass
     t.join(10)
     if t.is_alive():  # o neko não fechou do lado dele: fecha os dois sentidos
-        try:
+        with contextlib.suppress(OSError):
             neko.shutdown(socket.SHUT_RDWR)
-        except OSError:
-            pass
         t.join()
 
 

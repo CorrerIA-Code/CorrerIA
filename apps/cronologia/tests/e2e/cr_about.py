@@ -2,6 +2,7 @@
 # why the name (a programmer with no time, so the AI runs it all), the eight apps of the family, each with a line
 # and its GitHub (this one marked with its version), and Meu GitHub. From 320 px to the computer, light and dark.
 import os, sys, asyncio, re
+from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, summary
 from mais_lib import open_more
@@ -10,7 +11,7 @@ from playwright.async_api import async_playwright
 GH = "https://github.com/CorrerIA-Code"
 APPS = [("CronologIA", "cronologia"), ("ResolvIA", "resolvia"), ("GerencIA", "gerencia"), ("InventarIA", "inventario"), ("EconomIA", "economia"), ("MemorIA", "memoria"), ("OdisseIA", "odisseia"), ("CorrerIA", "correria")]
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-VERSION = re.search(r'^version:\s*"?([\d.]+)', open(f"{ROOT}/config.yaml").read(), re.M).group(1)
+VERSION = re.search(r'^version:\s*"?([\d.]+)', Path(f"{ROOT}/config.yaml").read_text(), re.M).group(1)
 st = Stack("crabout")
 
 async def main():

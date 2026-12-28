@@ -1,6 +1,7 @@
 """O que a IA manda, conferido: datas, valores, categorias, contas e como escrever cada um."""
 
 import json
+import math
 import re
 import unicodedata
 from datetime import date
@@ -29,7 +30,7 @@ def _json(v):
 
 def _data(v, hoje, campo="data", padrao=True):
     s = str(v or "").strip().lower()
-    if s == "hoje" or (not s and padrao):  # O «hoje» vale também onde a data é obrigatória (dizia «Falta data.»)
+    if s == "hoje" or (not s and padrao):  # o «hoje» vale também onde a data é obrigatória
         return hoje
     if not s:
         raise definitions.ErroFerramenta(f"Falta {campo}.")
@@ -45,9 +46,9 @@ def _data(v, hoje, campo="data", padrao=True):
 
 
 def _valor(v, campo="valor", zero=False):
-    # Um texto que não é número é inválido também onde o zero vale (virava 0)
+    # um texto que não é número é inválido também onde o zero vale
     x = calc.num_br(v, None) if isinstance(v, str) else calc.num(v, None) if v is not None else None
-    if x is None or x != x or (x < 0 if zero else x <= 0):
+    if x is None or math.isnan(x) or (x < 0 if zero else x <= 0):
         raise definitions.ErroFerramenta(f"{campo.capitalize()} inválido: {v}.")
     if x > 1e10:
         raise definitions.ErroFerramenta(f"{campo.capitalize()} grande demais.")

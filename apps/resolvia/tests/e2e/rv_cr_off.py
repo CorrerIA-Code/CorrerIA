@@ -1,5 +1,6 @@
 # ResolvIA 2.15.0: the CronologIA turned its ResolvIA integration off; prazos published for the CronologIA.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -13,12 +14,13 @@ DATA, SHARE = f"{SP}/rvo-data", f"{SP}/rvo-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
 os.makedirs(f"{SHARE}/cronologia")
 now_z = datetime.datetime.now(datetime.timezone.utc).isoformat()
-json.dump({"app": "CronologIA", "versao": "1.16.0", "gravado_em": now_z, "resolvia": False,
+Path(f"{SHARE}/cronologia/integracao.json").write_text(json.dumps({"app": "CronologIA", "versao": "1.16.0", "gravado_em": now_z, "resolvia": False,
            "placar": {"ativo": True, "periodo": "semana", "participantes": ["Davi", "Aurora"], "usuarios": {"u-davi": "Davi"}},
-           "espelho": {"todo.casa": {"u8": {"pontos": 10, "tipo": "rotina"}}}}, open(f"{SHARE}/cronologia/integracao.json", "w"))
+           "espelho": {"todo.casa": {"u8": {"pontos": 10, "tipo": "rotina"}}}}))
 fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-davi", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=open(f"{SP}/rvo_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvo_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-davi", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 passed, failed = 0, []
 def check(c, label):
@@ -26,7 +28,7 @@ def check(c, label):
     print(("PASS " if c else "FAIL ") + label, flush=True)
     if c: passed += 1
     else: failed.append(label)
-def presence(): return json.load(open(f"{SHARE}/resolvia/integracao.json"))
+def presence(): return json.loads(Path(f"{SHARE}/resolvia/integracao.json").read_text())
 WS1 = """(m) => new Promise((res) => { const ws = new WebSocket(location.origin.replace('http','ws') + '/ws'); ws.onopen = () => ws.send(JSON.stringify({id: 1, ...m})); ws.onmessage = (e) => { const r = JSON.parse(e.data); if (r.type === 'result') { ws.close(); res(r); } }; })"""
 async def main():
     async with async_playwright() as p:

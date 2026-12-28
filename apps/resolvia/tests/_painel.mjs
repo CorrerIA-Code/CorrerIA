@@ -3,7 +3,7 @@
 // (o salvar, os pontos, os cômodos, quem faz e os anexos), como na tela.
 import { Host } from "./_lit.mjs";
 import { html, nothing, repeat, live } from "../frontend/vendor/lit-all.min.js";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import * as util from "../frontend/src/helpers/util.js";
 import * as repete from "../rootfs/app/services/repete.js";
 import { PointsMixin, stripMark, markOf } from "../frontend/src/screens/points.js";
@@ -23,12 +23,16 @@ import { SuggestMixin, DUE_GROUPS } from "../frontend/src/screens/suggest.js";
 import { BuscaMixin, altoFechado, temTudo } from "../frontend/src/shared/busca.js";
 import { achaData, fundoMarcado, rolaFundo } from "../frontend/src/shared/data-no-nome.js";
 import { FALA_CENTRAL } from "../frontend/src/shared/voice.js";
+import { CameraMixin } from "../frontend/src/components/camera.js";
+import { FoldsMixin } from "../frontend/src/components/folds.js";
+import { AiPanels } from "../frontend/src/shared/ai-panels.js";
 
 const src = readFileSync(new URL("../frontend/src/core/resolvia-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 
 /** O código de um método do painel. */
 export function doPainel(nome) {
-  const m = new RegExp(String.raw`\n(  (?:async )?${nome}\((?:[^\n]*\{\n[\s\S]*?\n  \}|[^\n]*\}))\n`).exec(src);
+  // no shared/, os mixins ficam dois espaços mais para dentro
+  const m = new RegExp(String.raw`\n(( {2}| {4})(?:async )?${nome}\((?:[^\n]*\{\n[\s\S]*?\n\2\}|[^\n]*\}))\n`).exec(src);
   if (!m) throw new Error(`o painel não tem mais o ${nome}`);
   return m[1];
 }
@@ -39,7 +43,7 @@ const METODOS = `_list _setForm _openAdd _openEdit _listaPraNovo _ultimaLista _s
 /** O que o painel guarda fora dos métodos e eles usam, tirado do código como eles. */
 const SOLTAS = "REPEAT_PICKS REPEAT_MODOS SEMANA_LETRA CAMPO_ERA DEFAULT_TIME quickIc"
   .split(" ")
-  .map((nome) => (new RegExp(String.raw`\nconst ${nome} = (?:[^\n]*;|[[{]\n[\s\S]*?\n[\]}];)`).exec(src) || [""])[0])
+  .map((nome) => (new RegExp(String.raw`\n(?:export )?const ${nome} = (?:[^\n]*;|[[{]\n[\s\S]*?\n[\]}];)`).exec(src) || [""])[0].replace("export ", ""))
   .join("");
 // As telas (o Catálogo, Tarefas e uma lista), para o teste que as desenha
 const TELAS = `_renderList _renderListCard _listCardLabel _renderItem _renderText _highlight _voltaDe _listGroupNow _listGroupOps _renderListAgrupar _listGroups
@@ -49,7 +53,7 @@ const TELAS = `_renderList _renderListCard _listCardLabel _renderItem _renderTex
 const CHAVES = Object.fromEntries([...src.matchAll(/^const ([A-Z_]+_KEY) = "([^"]+)";/gm)].map((m) => [m[1], m[2]]));
 
 /** O que o painel dá aos métodos dele, com o registro do que a pessoa viu. */
-class Base extends Host {
+class Base extends CameraMixin(FoldsMixin(AiPanels(Host))) {
   constructor() {
     super(null);
     Object.assign(this, { _form: null, _items: new Map(), _prefs: { lists: {}, app: {} }, _rules: [], _rulesOk: true, _recent: new Map() });
@@ -144,7 +148,7 @@ export function painel(store = new Map(), { telas = [] } = {}) {
     store: { get: (k, d) => (store.has(k) ? store.get(k) : d), set: (k, v) => store.set(k, v) },
   };
   const Mixins = FilaMixin(SalvarMixin(ComoSeFazMixin(LembrarMixin(ChegarMixin(PassosMixin(ConsertosMixin(DividirMixin(NoAgoraMixin(PhotosMixin(ExternalMixin(RoomsMixin(PointsMixin(SuggestMixin(BuscaMixin(Base)))))))))))))));
-  const Classe = new Function("Mixins", ...Object.keys(fora), `${SOLTAS}\nreturn class extends Mixins {\n${[...METODOS, ...telas].map(doPainel).join("\n\n")}\n};`)(Mixins, ...Object.values(fora));
+  const Classe = new Function("Mixins", ...Object.keys(fora), `${SOLTAS}\nreturn class extends Mixins {\n${[...METODOS, ...telas.filter((nome) => !(nome in Base.prototype))].map(doPainel).join("\n\n")}\n};`)(Mixins, ...Object.values(fora));
   return new Classe();
 }
 

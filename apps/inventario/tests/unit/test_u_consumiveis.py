@@ -4,7 +4,7 @@ Store, a leitura por IA de um consumível, o que a Conversa recebe e as ferramen
 import re
 import json
 import os
-from unittest import mock
+import unittest.mock as mock
 import unittest
 
 from _boot import UnitBase, server as S

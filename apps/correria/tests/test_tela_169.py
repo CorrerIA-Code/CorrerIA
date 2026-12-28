@@ -6,7 +6,7 @@ import os
 import unittest
 import urllib.parse
 from datetime import datetime
-from unittest import mock
+import unittest.mock as mock
 
 from tests import test_tela
 from tests.google_falso import CID, DESLIGADA, EMAIL, ESCOPOS, HOJE, SEGREDO, NoServidor

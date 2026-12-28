@@ -2,7 +2,7 @@
 
 O estado que o servidor mandou fica guardado (a base), e cada caso começa dela: o que muda, o desenho e a leitura vão numa ida só à
 página. Assim uma tabela de estados custa milissegundos, sem esperar o relógio. Pessoas, números e valores inventados (Ana, Beto)."""
-from tests.test_tela_estados import Base, S  # noqa: F401 (o S é dos testes que gravam no servidor)
+from tests.test_tela_estados import Base  # noqa: F401 (o S é dos testes que gravam no servidor)
 
 # depois do primeiro desenho, a leitura de poucos em poucos segundos traz o mesmo estado, e a dos Gráficos espera: o que o teste pôs na
 # tela fica até o caso seguinte
@@ -81,6 +81,7 @@ class Telas(Base):
             if isinstance(x, str):
                 return route.fulfill(status=500, json={"erro": x})
             route.fulfill(json=x)
+            return None
         self.pg.route(padrao, rota)
         return lista
 
@@ -122,6 +123,7 @@ class Toques(Telas):
             if erro.get("x"):
                 return r.fulfill(status=500, json={"erro": erro["x"]})
             r.fulfill(json=erro.get("ok") or {})
+            return None
         self.pg.route("**/api/**", rota)
         for js, a, ds, manda, aviso, *resposta in casos:
             with self.subTest(f"{a} {ds}"):

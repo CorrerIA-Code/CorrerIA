@@ -1,4 +1,5 @@
 import json, sys
+from pathlib import Path
 from datetime import date, timedelta
 h = date.today()
 ym = h.isoformat()[:7]
@@ -29,4 +30,4 @@ d = {
  ],
  "indices": {}, "ajustes": {},
 }
-json.dump(d, open(sys.argv[1], "w"), ensure_ascii=False, indent=1)
+Path(sys.argv[1]).write_text(json.dumps(d, ensure_ascii=False, indent=1))

@@ -106,9 +106,9 @@ def antes_de(w):
 
 
 def _familia(f, cab, resto):
-    """"<f> <cab>" é o item com a palavra da família na frente ("Pão Bisnaguinha", "Limpador Desengordurante"), não
-    outro produto ("Lenço desinfetante"): a seção da loja fala do item (resto: as palavras da marca e da seção), ou o item
-    costuma vir assim nos nomes vistos (metade ou mais das vezes, e 3 ou mais)."""
+    """"<f> <cab>" é o item com a palavra da família na frente ("Pão Bisnaguinha", "Limpador Desengordurante"), não outro produto ("Lenço
+    desinfetante"): a seção da loja fala do item (resto: as palavras da marca e da seção), ou o item costuma vir assim nos nomes vistos
+    (metade ou mais das vezes, e 3 ou mais)."""
     if resto and palavra_bate(cab, resto):
         return True
     n = antes_de(cab).get(f, 0)
@@ -116,10 +116,9 @@ def _familia(f, cab, resto):
 
 
 def cabeca_bate(cab, pp, itens_do_tipo=None, resto=(), segunda=False):
-    """O tipo do item está entre as 3 primeiras palavras do nome do produto (a marca pode vir antes: "JIMO Secante"),
-    sem outro tipo antes dele: "Limpador … Lavanda e Álcool" não é álcool e "Pão … Leite" não é leite; a não ser logo depois
-    dele, quando é a palavra da família (_familia) ou, com segunda, sempre (a busca direta confere entre as lojas); com
-    segunda=None, nunca."""
+    """O tipo do item está entre as 3 primeiras palavras do nome do produto (a marca pode vir antes: "JIMO Secante"), sem outro tipo antes
+    dele: "Pão … Leite" não é leite. Outro tipo antes só vale quando é a palavra da família (_familia) ou, com segunda, sempre (a busca
+    direta confere entre as lojas); com segunda=None, nunca."""
     ws = [w for w in pp if len(w) >= 2 and not any(ch.isdigit() for ch in w) and w not in stores_direct.VAZIAS_BUSCA]
 
     def logo_depois(w):

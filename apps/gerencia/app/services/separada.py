@@ -1,6 +1,6 @@
 """A compra separada por categoria. O InventarIA manda a nota do mercado já dividida (Mercado, Pets, Casa) e cada parte
 vira um lançamento, todos com a mesma `compra`. No banco ela é uma linha só: quem junta as partes para comparar é o juntar_compra
-do calc.py (o juntarCompra do cash-math.js)."""
+do calc.py (o juntarCompra da tela)."""
 
 import math
 from datetime import date

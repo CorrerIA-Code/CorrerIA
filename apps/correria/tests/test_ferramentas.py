@@ -5,7 +5,7 @@ import os
 import socket
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import AppFalso, ServidorFalso, pasta_temp
 from integrations import apps as A
@@ -73,7 +73,6 @@ class TestFerramentas(unittest.TestCase):
     def test_app_so_com_a_ia_dele_vira_perguntar(self):
         g = ServidorFalso({"/api/integracao/conversa": lambda h, c: (200, {"resposta": f"Resposta: {c['texto']} ({c['canal']})"})})
         self.addCleanup(g.fechar)
-        import json, os
         os.makedirs(os.path.join(self.share, "gerencia"))
         with open(os.path.join(self.share, "gerencia", "correria.json"), "w") as fh:
             json.dump({"app": "gerencia", "nome": "GerencIA", "assunto": "finanças", "rota": "/api/integracao/conversa", "url": g.url, "chave": "k" * 30}, fh)
@@ -86,7 +85,7 @@ class TestFerramentas(unittest.TestCase):
     def test_usar_e_erros(self):
         lancar = self.f.achar("cronologia_lancar")
         self.assertEqual(self.f.usar(lancar, {"descricao": "X"}, {}, "Claude"), ("Falta o valor.", True))
-        texto, erro = self.f.usar(lancar, {"descricao": "X", "valor": 2}, {}, "Claude")
+        _texto, erro = self.f.usar(lancar, {"descricao": "X", "valor": 2}, {}, "Claude")
         self.assertFalse(erro)
         self.assertIsNone(self.f.achar("cronologia_sacar"))
         self.cron.fechar()

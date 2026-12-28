@@ -1,11 +1,8 @@
-"""Os Gráficos e o Relatório do
-EconomIA. Cada gráfico diz se a notícia é boa ou ruim, numa frase, e leva a uma ação: o que você pagou acima do menor preço
-achado, a Reposição real × a planejada, o gasto por mês e por loja, a economia de verdade, a inflação da casa e o preço do
-combustível.
+"""Os Gráficos e o Relatório do EconomIA. Cada gráfico diz se a notícia é boa ou ruim, numa frase, e leva a uma ação. Tudo sai daqui: a tela
+(`/api/graficos`, o SVG pronto), o PDF (`gerar_pdf`, com o pdf.py) e a ferramenta `indicadores` do CorrerIA.
 
-Tudo sai daqui: a tela (`/api/graficos`, o SVG pronto), o PDF (`gerar_pdf`, com o pdf.py) e a ferramenta `indicadores` do CorrerIA. As funções
-recebem o que o server.py leu de /data (nada é lido aqui) e o dia de hoje; os desenhos são listas de formas na largura do cartão ou da folha (o
-modelo do GerencIA): `svg` as escreve para a página e `no_pdf`, para o PDF."""
+As funções recebem os dados já lidos e o dia de hoje (nada é lido aqui); os desenhos são listas de formas na largura do cartão ou da
+folha: `svg` as escreve para a página e `no_pdf`, para o PDF."""
 from shared import pdf_partes
 import bisect
 import html
@@ -42,7 +39,7 @@ def num(v):
         v = float(v)
     except (TypeError, ValueError):
         return None
-    return v if v == v and abs(v) != float("inf") else None
+    return v if math.isfinite(v) else None
 
 
 def fmt_num(x, casas=2):
@@ -119,10 +116,9 @@ TIPOS_GASTO = ("mercado", "farmacia", "petshop")
 
 
 def gasto(gastos, hoje, tipo_da_loja=None):
-    """O gasto por mês e por loja, do registro de gastos (`/data/gastos.json`): {dias: {AAAA-MM-DD: [{loja, total, fonte,
-    produto?}]}}. No mesmo dia e loja, a nota lida vale pelo todo e os itens dela não somam de novo (fonte «nota» × «item»).
-    Tipo_da_loja(nome) → «mercado», «farmacia», «petshop» ou None; cada mês ganha `tipos` com o gasto de cada tipo
-    (a loja sem tipo fica só no total)."""
+    """O gasto por mês e por loja, do registro de gastos: {dias: {AAAA-MM-DD: [{loja, total, fonte, produto?}]}}. No mesmo dia e loja, a
+    nota lida vale pelo todo, e os itens dela não somam de novo (fonte «nota» × «item»). tipo_da_loja(nome) → «mercado», «farmacia»,
+    «petshop» ou None; cada mês ganha `tipos` com o gasto de cada tipo (a loja sem tipo fica só no total)."""
     meses = meses_ate(hoje)
     por_mes = {m: {} for m in meses}
     por_tipo = {m: {} for m in meses}
@@ -173,9 +169,8 @@ def texto_gasto(g):
 
 
 def comparacoes(pagos, precos_dia):
-    """O que você pagou × o preço das lojas: para cada preço pago (`/data/pagos.json`: {item: [[data, preço, loja]]}), o
-    menor (e a média, quando há) do histórico de preços (`/data/precos_dia.json`) no dia ou até 7 dias antes. Só o do mesmo
-    tamanho: o pago entre 0,6 e 1,6 vezes o menor (os preços das lojas já são do mesmo tamanho, sem os à parte)."""
+    """O que você pagou × o preço das lojas: para cada preço pago ({item: [[data, preço, loja]]}), o menor (e a média, quando há) do
+    histórico de preços no dia ou até 7 dias antes. Só o do mesmo tamanho: o pago entre 0,6 e 1,6 vezes o menor."""
     out = []
     for k, ls in (pagos or {}).items():
         h = (precos_dia or {}).get(k)
@@ -310,12 +305,12 @@ def _por_mes(datas, hoje):
 
 
 def cesta(precos_dia, rep_itens, compras, hoje):
-    """O preço da mesma cesta, mês a mês, do mês de um ano atrás ao de hoje, pelo histórico
-    de preços (`/data/precos_dia.json`; o preço do mês é a mediana dos dias). Índice encadeado: cada mês compara, com o último mês
-    com preços, só os itens que têm preço nos dois; o que mudou de tamanho no meio (fora do MESMO_TAMANHO) fica fora daquela conta.
-    A quantidade de cada item é a que a casa compra num mês (o _por_mes ou, sem as compras, o A cada da Reposição); o item que
-    não se sabe pesa o mesmo que o do meio dos conhecidos e, sem nenhum conhecido, todos pesam igual.
-    None com menos de 2 meses ou de CESTA_ITENS itens; de trás para a frente, a série para no mês em que eles faltam."""
+    """O preço da mesma cesta, mês a mês, do mês de um ano atrás ao de hoje, pelo histórico de preços (o do mês é a mediana dos dias).
+
+    Índice encadeado: cada mês compara, com o último mês com preços, só os itens que têm preço nos dois; o que mudou de tamanho no meio
+    (fora do MESMO_TAMANHO) fica fora daquela conta. A quantidade de cada item é a que a casa compra num mês (o _por_mes ou, sem as
+    compras, o A cada da Reposição); o que não se sabe pesa o mesmo que o do meio dos conhecidos e, sem nenhum conhecido, todos pesam
+    igual. None com menos de 2 meses ou de CESTA_ITENS itens; de trás para a frente, a série para no mês em que eles faltam."""
     meses = meses_ate(hoje, MESES + 1)
     ps = {}
     for k, h in (precos_dia or {}).items():
@@ -405,10 +400,9 @@ def texto_combustivel(c):
     return t
 
 
-# ---------------------------------------------------------------- o desenho (o modelo do GerencIA) Cada gráfico vira uma lista de formas; a
-# página as escreve em SVG (com as cores do tema) e o PDF, com o pdf.py. As cores pelo nome: a (a do app, nas barras), traco (a da letra,
-# nas linhas finas), ruim, bom, mut, linha, txt e as fixas das lojas. Na página, o desenho tem a largura do cartão (o larg do pedido) e a
-# letra é sempre de 12 px (a LETRA); no PDF, a largura da folha e as medidas do papel (letra=0). A margem é a do número mais largo da
+# O desenho. Cada gráfico vira uma lista de formas; a página as escreve em SVG, e o PDF, com o pdf.py. As cores pelo nome: a (a do app, nas
+# barras), traco (a da letra, nas linhas finas), ruim, bom, mut, linha, txt e as fixas das lojas. Na página, o desenho tem a largura do
+# cartão, e a letra é sempre de 12 px; no PDF, a largura da folha e as medidas do papel (letra=0). A margem é a do número mais largo da
 # escala, e o mês e o número que não cabem são pulados.
 W, LETRA = 360, 12
 CORES_FIXAS = {"l0": "#3B8FD9", "l1": "#E8892B", "l2": "#8E6FD8", "outras": "#9AA5B1", "etanol": "#E8892B"}
@@ -534,8 +528,8 @@ def _cortar(t, n):
 
 
 def pares(itens, larg=W, letra=0):
-    """A Reposição real × a planejada: uma linha por item, a barra do intervalo real (vermelha quando acaba antes) e a marca
-    do planejado; à direita, os dias. A barra ocupa o que o nome e os dias mais largos deixam. letra: a da tela (0: as do papel)."""
+    """A Reposição real × a planejada: uma linha por item, a barra do intervalo real (vermelha quando acaba antes) e a marca do planejado; à
+    direita, os dias. A barra ocupa o que o nome e os dias mais largos deixam."""
     lh, pt = 26, 4
     l_nome, l_dias = letra or 12, letra or 11
     H = pt + lh * max(1, len(itens)) + 4
@@ -718,10 +712,9 @@ def blocos(d, larg=W, letra=0):
 
 
 def dados(pagos, precos_dia, gastos, rep_itens, compras, hoje, comb=None, lista=None, hora_de_repor=0, tipo_da_loja=None, para_repor=0):
-    """Tudo o que a tela, o relatório, o PDF e o CorrerIA mostram. comb: None com os Postos desligados (o gráfico some);
-    lista: os itens da lista com o mais barato (o Mostrar itens); tipo_da_loja: o tipo de cada loja dos gastos (gasto);
-    para_repor: quantos o Para repor do Agora mostra; hora_de_repor: os que já estão na hora e fora da lista (o sensor e o
-    indicador do CorrerIA)."""
+    """Tudo o que a tela, o relatório, o PDF e o CorrerIA mostram. comb: None com os Postos desligados (o gráfico some); lista: os itens da
+    lista com o mais barato (o Mostrar itens); tipo_da_loja: o tipo de cada loja dos gastos; para_repor: quantos o Para repor do Agora
+    mostra; hora_de_repor: os que já estão na hora e fora da lista (o sensor e o indicador do CorrerIA)."""
     comps = comparacoes(pagos, precos_dia)
     d = {"em": hoje, "pago": pago_acima(comps, hoje), "economia": economia(comps, hoje), "gasto": gasto(gastos, hoje, tipo_da_loja),
          "cesta": cesta(precos_dia, rep_itens, compras, hoje),
@@ -767,9 +760,9 @@ def para_tela(d, larg=None, cheia=None):
 
 # ---------------------------------------------------------------- a Ordem dos cartões da tela Gráficos
 
-# Os cartões da tela Gráficos, na ordem de sempre (a do blocos; o CARTOES do painel.html). A Ordem dos cartões guarda no config.json a ordem
-# (graficos_ordem; vazia, a de sempre) e os escondidos (graficos_ocultos), os mesmos no celular e no computador. O Relatório tem a dele
-# (relatorio_ordem e relatorio_ocultos), com os números e os itens, e o PDF sai nela. Um cartão novo entra aqui e no painel.html.
+# Os cartões da tela Gráficos, na ordem de fábrica (a do blocos; o CARTOES da tela). A configuração guarda a ordem da casa (graficos_ordem;
+# vazia, esta) e os escondidos (graficos_ocultos), os mesmos em todo aparelho. O Relatório tem a dele (relatorio_ordem e relatorio_ocultos),
+# com os números e os itens, e o PDF sai nela. Um cartão novo entra aqui e na tela.
 GRAF_CARTOES = ("pago_acima", "economia", "gasto", "inflacao", "reposicao", "combustivel")
 REL_CARTOES = ("numeros", *GRAF_CARTOES, "itens")
 CARTOES = {"graficos": GRAF_CARTOES, "relatorio": REL_CARTOES}
@@ -781,7 +774,7 @@ def cartoes_graficos(lista, todos=GRAF_CARTOES):
 
 
 def ordem_graficos(salva, todos=GRAF_CARTOES):
-    """A ordem guardada primeiro; um cartão que ela não tem (um novo) vai para o fim (o ordemCartoes do painel.html)."""
+    """A ordem guardada primeiro; um cartão que ela não tem (um novo) vai para o fim. Igual ao ordemCartoes da tela."""
     fica = cartoes_graficos(salva, todos)
     return fica + [x for x in todos if x not in fica]
 
@@ -889,9 +882,9 @@ def _icone_app(doc, x, y, tam, cor):
 
 
 def gerar_pdf(d, cor="#8BD45F", itens=False, quando="", tinta=None, cartoes=REL_CARTOES):
-    """O Relatório em PDF (A4 em pé, sempre claro): o cartão do alto e, na ordem de cartoes (o cartoes_a_mostrar), os números, os gráficos e, com o
-    Mostrar itens, a lista com o mais barato. Cor é a cheia, das faixas e das barras, e tinta, a da letra (a que se lê no branco; sem ela, a cheia
-    escurecida); os gráficos na largura da folha (paravam em dois terços) e, da segunda folha em diante, o Relatório · EconomIA no alto."""
+    """O Relatório em PDF (A4 em pé, sempre claro): o cartão do alto e, na ordem de cartoes (o cartoes_a_mostrar), os números, os gráficos
+    e, com o Mostrar itens, a lista com o mais barato. cor: a cheia, das faixas e das barras; tinta: a da letra, que se lê no branco (sem
+    ela, a cheia escurecida)."""
     doc = pdf.Documento("Relatório · EconomIA", autor="EconomIA")
     COR = pdf.cor_rgb(cor)
     TINTA = pdf.cor_rgb(tinta) if tinta else tuple(c * 0.55 for c in COR)

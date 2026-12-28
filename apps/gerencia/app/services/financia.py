@@ -1,11 +1,10 @@
-"""O financiamento da casa, do carro ou o empréstimo.
+"""O financiamento da casa, do carro ou o empréstimo. `financiamentos` nos dados: [{"id", "nome", "tipo": casa | carro | emprestimo | outro,
+"valor", "juros" (em %), "juros_em": mes | ano (a taxa efetiva), "vezes", "primeira" (o dia da primeira parcela), "sac": as parcelas vão
+diminuindo, "banco"?: {"valor", "faltam", "data"} (o que o banco disse que falta: dali para a frente a conta parte dele), "extras":
+[{"id", "data", "valor", "corta": parcelas | valor}]}].
 
-`financiamentos` nos dados: [{"id", "nome", "tipo": casa | carro | emprestimo | outro, "valor", "juros" (em %), "juros_em": mes | ano (a taxa
-efetiva), "vezes", "primeira" (o dia da primeira parcela), "sac": as parcelas vão diminuindo, "banco"?: {"valor", "faltam", "data"} (o que o banco
-disse que falta: dali para a frente a conta parte dele), "extras": [{"id", "data", "valor", "corta": parcelas | valor}]}].
-
-As parcelas iguais são a tabela Price, e as que diminuem, a SAC. Cada parcela com vencimento antes de hoje conta como paga. As mesmas contas do
-`parcelasFin`, `resumoFin` e `simularFin` do app.js, centavo a centavo. Só biblioteca padrão do Python."""
+As parcelas iguais são a tabela Price, e as que diminuem, a SAC. Cada parcela com vencimento antes de hoje conta como paga. As mesmas
+contas do parcelasFin, do resumoFin e do simularFin da tela, centavo a centavo."""
 import math
 import re
 from datetime import date

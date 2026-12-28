@@ -4,7 +4,7 @@
 import { registerHooks } from "node:module";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "../_source.mjs";
 
 registerHooks({ load: (url, ctx, next) => (url.endsWith(".woff2") ? { format: "module", source: `export default ${JSON.stringify(url)};`, shortCircuit: true } : next(url, ctx)) });
 globalThis.__APP_VERSION__ = "0.0.0";
@@ -162,7 +162,7 @@ describe("1.201.0: o ícone em todo botão e escolha", () => {
     // o mesmo do ResolvIA (o quickIc de lá)
     const rv = (() => {
       try {
-        return readFileSync(new URL("../../../resolvia/frontend/src/resolvia-panel.js", import.meta.url), "utf8");
+        return readFileSync(new URL("../../../resolvia/frontend/src/core/keys.js", import.meta.url), "utf8");
       } catch {
         return "";
       }

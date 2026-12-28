@@ -1,20 +1,17 @@
-"""Conexão com outros apps do mesmo Home Assistant (hoje, o CronologIA).
+"""O que o GerencIA oferece aos outros apps da casa (hoje, o CronologIA). Ele grava em /share/gerencia/integracao.json o endereço na rede
+interna e uma chave; quem tem a pasta share chama /api/integracao/* com Authorization: Bearer <chave>. Quem já lê a pasta share também lê
+os backups do GerencIA que ficam lá: a chave não abre nada que já não estivesse aberto.
 
-O GerencIA grava em /share/gerencia/integracao.json o endereço dele na rede interna dos apps e uma chave. Outro app com a pasta share lê o arquivo e
-chama /api/integracao/* com o cabeçalho Authorization: Bearer <chave>. Quem já lê a pasta share também lê os backups do GerencIA que ficam lá, então
-a chave não abre nada que já não estivesse aberto.
-
-Rotas:
-  GET /api/integracao/contas?de=AAAA-MM-DD&ate=AAAA-MM-DD contas a pagar (e pagas) no período, os avisos do Início
-                                                             (avisos), o endereço do app no Home Assistant (painel) e o
-                                                             que o repete da nova aceita (repete)
-  POST /api/integracao/pagar {id, valor?, data?} dá baixa, como o "Paguei" do app; um aporte soma no investimento.
-                                                             data: o dia em que a conta foi paga (AAAA-MM-DD, de hoje até 60
-                                                             dias atrás; sem ela, hoje); o integracao.json diz paga_com_data
-  POST /api/integracao/desfazer {id} volta para "a pagar" e tira do investimento o que o aporte somou
-  POST /api/integracao/nova {descricao, valor, vencimento, repete: nao|mensal|anual|meses, cada?, categoria?}
-                                 cada: com o repete meses, de quantos em quantos meses (2 a 120; 24 = a cada 2 anos)
-"""
+GET /api/integracao/contas?de=AAAA-MM-DD&ate=AAAA-MM-DD
+    as contas a pagar (e pagas) no período, os avisos do Início, o endereço do app no Home Assistant (painel) e o que o repete da nova
+    aceita
+POST /api/integracao/pagar {id, valor?, data?}
+    dá baixa, como o «Paguei» do app; um aporte soma no investimento. data: o dia em que foi paga (de hoje até 60 dias atrás; sem ela,
+    hoje)
+POST /api/integracao/desfazer {id}
+    volta para «a pagar» e tira do investimento o que o aporte somou
+POST /api/integracao/nova {descricao, valor, vencimento, repete: nao|mensal|anual|meses, cada?, categoria?}
+    cada: com o repete meses, de quantos em quantos meses (2 a 120; 24 = a cada 2 anos)"""
 import json
 import math
 import re
@@ -152,7 +149,7 @@ def listar(d, de, ate, hoje=None):
 
 
 # ---------------------------------------------------------------- avisos
-# Os avisos do Início (avisosEmail, os dos investimentos, avisoIndices e avisosBeneficios no goals.js), para o Agora do
+# Os avisos do Início (avisosEmail, os dos investimentos, avisoIndices e avisosBeneficios na tela), para o Agora do
 # CronologIA. As contas atrasadas e as que vencem logo ficam de fora: lá elas já estão em Contas a pagar.
 def _plural(n, um, varios):
     return f"{n} {um if n == 1 else varios}"
@@ -198,10 +195,9 @@ def _aviso_email(it):
 
 
 def avisos(d, emails_itens=(), hoje=None, promos=()):
-    """[{id, tipo, titulo, texto, valor?, dias?, n?, caminho}]: tipo diz o ícone (email, whatsapp, senha, erro, venceu,
-    vence, valores, indices, beneficio, beneficio_para) e caminho, onde o toque abre o GerencIA (/agora ou /beneficios).
-    emails_itens: os e-mails e fotos pendentes que a tela mostra (o server.py filtra pelas opções); promos: as
-    assinaturas em promoção dos últimos 7 dias (server.promos_recentes)."""
+    """[{id, tipo, titulo, texto, valor?, dias?, n?, caminho}]: tipo diz o ícone (email, whatsapp, senha, erro, venceu, vence, valores,
+    indices, beneficio, beneficio_para) e caminho, onde o toque abre o GerencIA. emails_itens: os e-mails e fotos pendentes que a tela
+    mostra; promos: as assinaturas em promoção dos últimos 7 dias."""
     hoje = hoje or date.today()
     out = [_aviso_email(it) for it in emails_itens]
     for x in gratis.abertos(d, hoje):  # O teste grátis que acaba, igual ao Agora daqui
@@ -299,7 +295,7 @@ def dia_do_pagamento(v, hoje=None):
     return dia
 
 
-# ---------------------------------------------------------------- o aporte pago. A mesma conta da tela (o somarAporte do entry-form-parts.js). O
+# ---------------------------------------------------------------- o aporte pago. A mesma conta da tela (o somarAporte da tela). O
 # lançamento guarda em qual investimento entrou (investimento) e quanto somou (aplicado): pagar de novo não soma outra vez, e o Desfazer
 # tira só isso
 def _fixo_de(d, l):
@@ -312,7 +308,7 @@ def e_aporte(d, l):
 
 
 def aplicado(l):
-    """Quanto o aporte já somou no investimento: o que ficou guardado ao pagar ou, no que a tela pagou antes, o valor."""
+    """Quanto o aporte já somou no investimento: o que ficou guardado ao pagar ou, nos pagos sem isso, o valor."""
     if l.get("aplicado") is not None:
         return max(0.0, calc.num(l["aplicado"]))
     return calc.num(l.get("valor")) if l.get("pago") and l.get("investimento") else 0.0
@@ -331,8 +327,8 @@ def investimento_do_aporte(d, l):
 
 
 def somar_aporte(d, x, estava_pago, tinha, hoje=None):
-    """Depois de marcar: o aporte pago soma no investimento, e o que voltou para a pagar tira o que somou. estava_pago e tinha (o
-    aplicado): como ele estava antes. Devolve (o investimento, quanto mudou), ou None quando nada mudou."""
+    """Depois de marcar: o aporte pago soma no investimento, e o que voltou para a pagar tira o que somou. estava_pago e tinha (o aplicado):
+    como ele estava. Devolve (o investimento, quanto mudou), ou None quando nada mudou."""
     quanto = calc.num(x.get("valor")) if x.get("pago") else 0.0
     if not x.get("pago"):
         x.pop("aplicado", None)
@@ -411,7 +407,7 @@ def _achar(d, cid):
 
 def dif_da_fatura(d, f, banco, hoje=None):
     """O total da fatura no banco é outro: a diferença entra nela como um lançamento já pago (dif_fatura), para o app
-    e o banco baterem. Devolve quanto (positivo: faltava aqui). O mutPagarFatura do pay.js."""
+    e o banco baterem. Devolve quanto (positivo: faltava aqui). O mutPagarFatura da tela."""
     dif = round(banco - f["valor"], 2)
     if not dif:
         return 0.0
@@ -443,7 +439,7 @@ def pagar(d, cid, valor=None, pago=True, dia=None, hoje=None):
     if l.get("pulado"):  # apagado só deste mês: pagar não mudaria nada (e o CronologIA mostraria paga)
         raise LookupError("Essa conta foi apagada deste mês.")
     vai = valor if valor and math.isfinite(valor) and valor > 0 else l.get("valor") or 0
-    if pago and not vai > 0:  # Como na tela (o confirmarPagar); entrava paga com R$ 0,00
+    if pago and not vai > 0:  # como na tela (o confirmarPagar): nada entra pago com R$ 0,00
         raise ValueError("Esta conta está sem valor. Coloque o valor no GerencIA antes de pagar.")
     x = _marcar(d, l, pago, valor if pago else None, dia, hoje)
     if x:
@@ -463,7 +459,7 @@ def nova(d, corpo):
         valor = round(float(corpo.get("valor")), 2)
     except (TypeError, ValueError, OverflowError):
         raise ValueError("Coloque o valor.") from None
-    if not math.isfinite(valor) or valor <= 0:  # «inf» e «nan» viravam Infinity e NaN no arquivo, e a tela não abria mais
+    if not math.isfinite(valor) or valor <= 0:  # «inf» e «nan» viram Infinity e NaN no arquivo, e a tela não abre mais
         raise ValueError("Coloque o valor.")
     try:
         venc = date.fromisoformat(str(corpo.get("vencimento")))
@@ -504,12 +500,10 @@ def _id_cartao(c, usados):
 
 def sensores_contas(d, hoje=None):
     """Os sensores das contas a pagar e dos cartões, {entidade: (estado, atributos)}:
-    - sensor.gerencia_proxima_conta: o valor da próxima conta que vence (hoje ou depois), com o que é, quando vence e as
-      próximas de 30 dias;
-    - binary_sensor.gerencia_conta_vencida: ligado com alguma conta vencida e não paga (as dos últimos 2 meses, como no
-      CronologIA);
-    - sensor.gerencia_fatura_<cartão>: a fatura aberta de cada cartão (a que pega uma compra de hoje), quando fecha e
-      vence, a fechada que falta pagar e quanto do limite está usado (as compras não pagas, como no Bancos)."""
+    - sensor.gerencia_proxima_conta: o valor da próxima conta que vence, com o que é, quando e as próximas de 30 dias;
+    - binary_sensor.gerencia_conta_vencida: ligado com alguma conta vencida e não paga dos últimos 2 meses, como no CronologIA;
+    - sensor.gerencia_fatura_<cartão>: a fatura aberta (a que pega uma compra de hoje), quando fecha e vence, a fechada que falta pagar e
+    quanto do limite está usado (as compras não pagas)."""
     hoje = hoje or date.today()
     contas = listar(d, hoje, hoje + timedelta(days=60), hoje)["contas"]
     abertas = [c for c in contas if not c["pago"]]

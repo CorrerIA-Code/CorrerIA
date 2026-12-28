@@ -13,6 +13,7 @@ from helpers import dates, text
 from integrations import cronologia, web
 from services import restock, spending, tastes
 import settings
+import contextlib
 
 INVENTARIO_NAO_COMPARTILHA = "O InventarIA não está compartilhando: ligue em InventarIA › Opções."
 
@@ -26,8 +27,8 @@ def _integracao_de(app):
     return j if isinstance(j, dict) else None
 
 
-# com o InventarIA fechado (uma atualização, o Home Assistant subindo), vale o que ele disse por último. A compra e o Desfazer dessa hora
-# esperam na INV_FILA e vão, na ordem, quando ele voltar: antes, ele seguia dizendo que acabou o que a casa comprou
+# Com o InventarIA fechado (uma atualização, o Home Assistant subindo), vale o que ele disse por último. A compra e o Desfazer dessa hora
+# esperam na INV_FILA e vão, na ordem, quando ele voltar: sem isso, ele seguiria dizendo que acabou o que a casa comprou
 INV_LIDO, INV_FILA = os.path.join(settings.DATA, "inventario-lido.json"), os.path.join(settings.DATA, "inventario-fila.json")
 # Os avisos da página já atendidos, com o que ela ouviu: {k: a resposta}. Sem conexão, a página guarda o aviso e o manda depois (mandaInv); o que
 # chegou e ficou sem resposta vem de novo, com o mesmo k, e não vai duas vezes ao InventarIA
@@ -35,7 +36,7 @@ INV_FEITOS, INV_FEITOS_MAX = os.path.join(settings.DATA, "inventario-feitos.json
 INV_DIAS, INV_FILA_MAX, INV_PAUSA = 7, 100, 20  # os dias que valem o lido e a fila; os segundos sem insistir depois de um silêncio
 INV_FORA = "O InventarIA não respondeu."
 INV_DEPOIS = "O InventarIA não respondeu: a compra fica guardada e vai para lá depois."
-_INV_TRAVA = threading.Lock()  # a fila; nunca dentro da _cfg_trava
+_INV_TRAVA = threading.Lock()  # a fila; nunca dentro da cfg_trava
 _INV_MUDO = {"t": None}
 _INV_MEM = {"m": None, "lido": None}
 
@@ -86,10 +87,8 @@ def consumiveis_inventario():
 def _inv_esquece():
     """Desligado em Opções › Reposição, nada do InventarIA vale aqui, nem o que esperava por ele."""
     for arq in (INV_LIDO, INV_FILA, INV_FEITOS):
-        try:
+        with contextlib.suppress(OSError):
             os.remove(arq)
-        except OSError:
-            pass
 
 
 def _inv_guarda(lido):
@@ -160,10 +159,9 @@ def _consumiveis_de_la():
 
 
 def inventario_comprado(nome, dias=None, em="", k=""):
-    """O Comprei hoje de um item que é um consumível do InventarIA: lá, o Dura até volta a contar de hoje
-    e, se a pessoa disse por quanto tempo vai ter, a Duração estimada muda. Só com a chave de Opções › Reposição ligada.
-    Devolve {ok, dura_ate?, aviso?}; nada daqui fica guardado lá além disso. Com ele fechado, espera na fila. Em, o
-    dia da compra, no aviso da página que chega depois; k, o nome do aviso dela (INV_FEITOS)."""
+    """O Comprei hoje de um item que é um consumível do InventarIA: lá, o Dura até volta a contar de hoje e, se a pessoa disse por quanto
+    tempo vai ter, a Duração estimada muda. Só com a chave de Opções › Reposição ligada. Devolve {ok, dura_ate?, aviso?}. Com ele
+    fechado, espera na fila. em: o dia da compra, no aviso da página que chega depois; k: o nome do aviso dela (INV_FEITOS)."""
     corpo = {"nome": " ".join(str(nome or "").split())[:120]}
     if dias is not None:
         corpo["dias"] = dias
@@ -172,9 +170,8 @@ def inventario_comprado(nome, dias=None, em="", k=""):
 
 def inventario_desfazer(nome, dura_ate, em="", k=""):
     """A compra desfeita no mesmo dia (o Desfazer da tela ou o item reaberto na lista do Home Assistant): POST
-    /api/integracao/consumiveis/desfazer
-     {nome, dura_ate}, o Dura até de antes da compra (vazio, se não tinha; o InventarIA de antes recusa esse). O InventarIA sem essa
-     rota responde 404, e lá o Dura até segue contando de hoje."""
+    /api/integracao/consumiveis/desfazer {nome, dura_ate}, o Dura até de antes da compra (vazio, se não tinha). Um InventarIA sem essa
+    rota responde 404, e lá o Dura até segue contando de hoje."""
     return _inventario_compra("desfazer", {"nome": nome, "dura_ate": dura_ate}, em, k)
 
 
@@ -233,7 +230,7 @@ def _inventario_vai(acao, corpo):
     fila = _inv_fila()
     if acao == "desfazer":
         dela = [n for n, x in enumerate(fila) if (x["acao"], text.norm(x["corpo"]["nome"]), x["corpo"]["em"]) == ("comprado", text.norm(corpo["nome"]), corpo["em"])]
-        if dela:  # a compra nem chegou lá: sai ela, com a duração dita depois; outra do mesmo dia, de antes, fica
+        if dela:  # a compra nem chegou lá: sai ela, com a duração dita depois; outra anterior do mesmo dia fica
             ini = max((n for n in dela if fila[n].get("antes") == corpo["dura_ate"]), default=dela[0])
             # A que talvez chegou (o InventarIA parou de responder no meio) leva o Desfazer atrás, que só vale com ela lá
             talvez = [{"acao": acao, "corpo": dict(corpo, se_chegou=True)}] if any(fila[n].get("saiu") for n in dela if n >= ini) else []
@@ -280,11 +277,9 @@ def _inventario_pede(acao, corpo):
     return {"ok": False, "aviso": INV_FORA, **({"saiu": True} if saiu else {})}
 
 
-# ----------
-# A miniatura da capa de um consumível do InventarIA (1.179.2: `foto: true` na lista e GET /api/integracao/consumiveis/<id>/foto,
-# com a chave). O EconomIA pede, guarda em /data/fotos-rep/<id>.jpg por um dia e mostra pela rota dele (/api/reposicao/foto?id=):
-# o navegador nunca fala com o InventarIA. Sem resposta, a guardada (mesmo velha); o 404 (a foto saiu) apaga a guardada.
-# Os remédios do CronologIA não têm foto; e o EconomIA não guarda foto de produto (nem da lista, nem do código, nem das ofertas).
+# A miniatura da capa de um consumível do InventarIA (`foto: true` na lista e GET /api/integracao/consumiveis/<id>/foto, com a chave). O
+# EconomIA pede, guarda em /data/fotos-rep/<id>.jpg por um dia e mostra pela rota dele: o navegador nunca fala com o InventarIA. Sem
+# resposta, a guardada (mesmo velha); o 404 (a foto saiu) apaga a guardada.
 FOTOS_REP = os.path.join(settings.DATA, "fotos-rep")
 FOTO_REP_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
 FOTO_REP_HORAS, FOTO_REP_DIAS_FORA, FOTO_REP_MAX = 24, 30, 600_000
@@ -373,9 +368,8 @@ def fotos_da_lista(nomes=(), cfg=None):
 
 
 def painel_inventario():
-    """O painel do InventarIA no Home Assistant (/app/<slug>, desde o 2026.2), pelo nome do contêiner no `url` do
-     integracao.json dele (http://a1b2c3d4-inventario:8099 -> /app/a1b2c3d4_inventario), como o painel_de do CorrerIA para
-     os links das Rondas. A página abre a ficha de um consumível em <painel>/i/<id> (o InventarIA abre /i/<id>).
-     Fora do Home Assistant (um IP, localhost), None: o Acabando no InventarIA fica sem o toque."""
+    """O painel do InventarIA no Home Assistant (/app/<slug>), pelo nome do contêiner no `url` do integracao.json dele
+    (http://a1b2c3d4-inventario:8099 -> /app/a1b2c3d4_inventario). A página abre a ficha de um consumível em <painel>/i/<id>. Fora do
+    Home Assistant (um IP, localhost), None: o Acabando no InventarIA fica sem o toque."""
     m = re.fullmatch(r"https?://([a-z0-9]+-inventario)(:\d+)?/?", str((_integracao_de("inventario") or {}).get("url") or ""))
     return "/app/" + m.group(1).replace("-", "_") if m else None

@@ -17,15 +17,15 @@ import settings
 import state
 from stores import direct as stores_direct
 from shared import arquivos
+import contextlib
 
-# ---------- Escolher a marca ---------- O item sem marca (item_generico: "Leite", "Sabão em pó") abre, no Buscar item, a janela Escolher a
-# marca: a busca entra na mesma fila (tipo "marcas"), pergunta às lojas com busca no site (as mesmas do Buscar item: Giassi, Angeloni e as
-# VTEX achadas) e guarda TODOS os produtos que casam com o item, não só o mais barato de cada loja; o mesmo produto em várias lojas é uma
-# linha (o código de barras ou o nome), com o menor preço, a loja, o preço por litro, quilo ou unidade e a foto da loja (pedida pela rota
-# daqui, só na memória: o EconomIA não guarda foto de produto). Os amados do InventarIA vêm primeiro (o coração e «Vocês amam»), os odiados
-# por último (cinza, «Vocês não gostam»; só aqui eles aparecem, para a pessoa ver e poder escolher), o resto do mais barato por unidade para
-# o mais caro. Escolher uma linha põe os preços dela no ofertas.json com o nome do produto (a página troca o nome do item, com o Desfazer).
-# O amar e o odiar da linha gravam no InventarIA (/api/integracao/gostos).
+# Escolher a marca. O item sem marca (item_generico: "Leite", "Sabão em pó") abre a janela: a busca entra na mesma fila (tipo "marcas"),
+# pergunta às lojas com busca no site e guarda TODOS os produtos que casam com o item, não só o mais barato de cada loja. O mesmo produto em
+# várias lojas é uma linha (o código de barras ou o nome), com o menor preço, a loja, o preço por litro, quilo ou unidade e a foto da loja
+# (só na memória). Os amados do InventarIA vêm primeiro, os odiados por último (só aqui eles aparecem, para a pessoa poder escolher), e o
+# resto, do mais barato por unidade para o mais caro.
+# Escolher uma linha põe os preços dela nas ofertas com o nome do produto (a página troca o nome do item). O amar e o odiar da linha gravam
+# no InventarIA (/api/integracao/gostos).
 MARCAS = os.path.join(settings.DATA, "marcas.json")
 MARCAS_GUARDADAS = 20  # os itens mais recentes
 MARCAS_POR_LOJA = 40  # os produtos pedidos a cada loja
@@ -68,11 +68,13 @@ def _lista_pronta_marcas():
 
 
 def item_generico(nome, cfg=None):
-    """O item é sem marca? A regra: de 1 a 3 palavras (sem o tamanho, "de" e "em"); nenhuma é marca, nem as de duas ou três palavras juntas, pelas
-    marcas que as lojas mostraram nas buscas (o vocabulário; a palavra que também nomeia um item comum da lista pronta não conta) e pelas palavras
-    das linhas de marca da lista pronta; sem código de barras; e não é do que se compra a granel (uma linha do Hortifrúti, do Açougue ou das
-    Frutas e verduras da lista pronta, ou o começo de duas ou mais: "Tomate", "Banana", mesmo com o protetor "Banana Boat" nas marcas; o
-    "Feijão-verde" sozinho não tira o "Feijão"), nem da Padaria sem uma linha de marca começando por ele ("Pão francês"; o "Pão de forma" tem)."""
+    """O item é sem marca? A regra:
+    - de 1 a 3 palavras (sem o tamanho, "de" e "em"), sem código de barras;
+    - nenhuma é marca, nem as de duas ou três palavras juntas, pelas marcas que as lojas mostraram (o vocabulário; a palavra que também
+    nomeia um item comum da lista pronta não conta) e pelas linhas de marca da lista pronta;
+    - não é do que se compra a granel: uma linha do Hortifrúti, do Açougue ou das Frutas e verduras da lista pronta, ou o começo de duas
+    ou mais ("Tomate", "Banana", mesmo com "Banana Boat" nas marcas; o "Feijão-verde" sozinho não tira o "Feijão");
+    - nem da Padaria sem uma linha de marca começando por ele ("Pão francês"; o "Pão de forma" tem)."""
     pi = vocabulary.palavras_busca(nome)
     if not 1 <= len(pi) <= 3:
         return False
@@ -120,9 +122,9 @@ def _foto_id(u):
 
 
 def marcas_nas_lojas(cfg, nome, cats):
-    """Os produtos de cada loja com busca no site que casam com o item (o mesmo casamento do Buscar item; sem nenhum pelo nome,
-    a busca mais solta, e aí `parecido`). Devolve (linhas, parecido, lojas que responderam, fotos {id: endereço}, quantas
-    lojas atendem o CEP). O pacote ("6x1L", "Kit") fica sem o preço por litro (o preço é dos 6)."""
+    """Os produtos de cada loja com busca no site que casam com o item (o mesmo casamento do Buscar item; sem nenhum, a busca mais solta, e
+    aí `parecido`): (linhas, parecido, lojas que responderam, fotos {id: endereço}, quantas lojas atendem o CEP). O pacote ("6x1L",
+    "Kit") fica sem o preço por litro: o preço é dos 6."""
     todas = {k: v for k, v in stores_direct.todas_diretas().items() if (v.get("categoria") or "mercados") in cats or not v.get("fixa")}
     achados, parecido, lojas, tentadas = [], False, [], 0
     for k, loja, cat_id, reg, _ in _diretas_do_cep(cfg, cats, todas):
@@ -217,17 +219,15 @@ def buscar_marcas(nome):
         MARCAS_ERRO[text.norm(nome)] = {"msg": settings.BUSCA_FALHOU, "em": time.time()}
         settings.log(f"marcas de {nome}: {e}")
     finally:
-        try:
+        with contextlib.suppress(OSError):
             vocabulary.grava_vocab()
-        except OSError:
-            pass
         queue._solta(minha)
 
 
 def _estado_marcas(nome):
     """(estado, mensagem) da busca das marcas do item: buscando, fila, erro, pronto (guardada) ou ""."""
     k = text.norm(nome)
-    with state._trava:
+    with state.trava:
         queue.busca_ocupada()
         if state.BUSCA["rodando"] and state.BUSCA.get("tipo") == "marcas" and text.norm(state.BUSCA.get("oferta") or "") == k:
             return "buscando", ""
@@ -240,9 +240,9 @@ def _estado_marcas(nome):
 
 
 def marcas_do_item(nome, cfg=None, gostos=None):
-    """O que a janela Escolher a marca (e a ferramenta escolher_marca) mostra: {item, estado, msg, gostos (o amar e o odiar
-    ligados), em?, parecido?, lojas?, linhas: [{chave, nome, marca, preco, loja, lojas (quantas), quantidade?, unidade?,
-    por_unidade?, foto?, amado?, odiado?}]}, os amados primeiro e os odiados por último."""
+    """O que a janela Escolher a marca (e a ferramenta escolher_marca) mostra: {item, estado, msg, gostos (o amar e o odiar ligados), em?,
+    parecido?, lojas?, linhas: [{chave, nome, marca, preco, loja, lojas (quantas), quantidade?, unidade?, por_unidade?, foto?, amado?,
+    odiado?}]}."""
     cfg = config.ler_config() if cfg is None else cfg
     g = tastes.gostos_casa(cfg) if gostos is None else gostos
     est, msg = _estado_marcas(nome)

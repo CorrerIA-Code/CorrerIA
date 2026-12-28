@@ -2,7 +2,7 @@
 // resposta, o Ver backups dizia que a pasta não deixa gravar, e as outras três mostravam a mensagem crua, sem saída.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { click, text } from "./_lit.mjs";
 
 const { deNovo, naoVeio } = await import("../frontend/src/shared/busca.js");

@@ -32,14 +32,14 @@ def rec_prompt(name: str, details: str) -> str:
         # Pela busca na web, como as novidades (de memória, a IA trazia o que lembrava, às vezes de outro modelo)
         "Use a busca na web agora: a página do fabricante, o manual ou a ficha técnica deste modelo"
         + (f" (comece por {', '.join(links[:2])})" if links else "") + ", como estão hoje. Não use o que você lembra de antes.",
-        f"Liste os recursos que este modelo tem e que a pessoa pode usar no dia a dia (funções, modos, conexões, ajustes, "
+        (f"Liste os recursos que este modelo tem e que a pessoa pode usar no dia a dia (funções, modos, conexões, ajustes, "
         f"atalhos, o que ele faz sozinho), do mais útil para o menos: no máximo {REC_MAX}, cada um com um nome curto e uma "
-        "frase em português que diz para que serve ou como usar.",
-        "Não invente: só o que este modelo tem. Sem saber o modelo exato, liste os recursos comuns dessa linha e diga isso no "
-        "primeiro detalhe.",
+        "frase em português que diz para que serve ou como usar."),
+        ("Não invente: só o que este modelo tem. Sem saber o modelo exato, liste os recursos comuns dessa linha e diga isso no "
+        "primeiro detalhe."),
         "Responda somente com um objeto JSON, sem texto antes ou depois:",
-        '{"produto": "nome do produto que você identificou", "recursos": [{"nome": "nome curto", "detalhe": "uma frase"}], '
-        '"fonte": "endereço da página usada"}',
+        ('{"produto": "nome do produto que você identificou", "recursos": [{"nome": "nome curto", "detalhe": "uma frase"}], '
+        '"fonte": "endereço da página usada"}'),
         'Se não conseguir usar a busca na web, responda apenas {"erro": "sem_busca"}.',
     ]))
 

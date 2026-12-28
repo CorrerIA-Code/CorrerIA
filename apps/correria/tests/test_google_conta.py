@@ -9,7 +9,7 @@ import stat
 import unittest
 import urllib.error
 import urllib.parse
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import pasta_temp
 from tests.google_falso import CID, DESLIGADA, EMAIL, GMAIL, LER_GMAIL, SEGREDO, GoogleFalso, erro

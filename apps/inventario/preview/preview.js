@@ -817,7 +817,7 @@
         if (APPS.some((a) => a[0] === id || a[1] === x.nome)) continue;
         APPS.push([id, x.nome, ["Ana"]]); ST.news.apps_triagem[id] = { conferir: true, manual: true }; n++;
       }
-      return { ...handle("GET", "api/news", {}), adicionados: n };
+      return { ...(await handle("GET", "api/news", {})), adicionados: n };
     }
     if (method === "POST" && path === "api/news/app") {
       aiOff();

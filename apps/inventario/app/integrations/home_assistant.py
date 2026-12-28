@@ -9,6 +9,7 @@ from reports import etiqueta
 from data import restore
 import settings
 from shared import ws_ha
+import contextlib
 
 
 def ha_request(method: str, path: str, body=None, timeout=20):
@@ -23,10 +24,8 @@ def ha_request(method: str, path: str, body=None, timeout=20):
             return json.loads(raw) if raw else None
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", "replace")[:600]
-        try:
+        with contextlib.suppress(ValueError, AttributeError):
             detail = json.loads(detail).get("message", detail)
-        except (ValueError, AttributeError):
-            pass
         err = settings.erro_tecnico(502, settings.HA_RECUSOU, f"{e.code}: {detail}")
         if not (method == "GET" and e.code == 404):  # o sensor que ainda não existe: a conferência pergunta à toa
             settings.log.info("Home Assistant: %s %s: %s", method, path.split("?")[0], err.tecnico)

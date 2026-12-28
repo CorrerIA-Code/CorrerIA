@@ -3,11 +3,12 @@ app)."""
 import json
 import unittest
 import zlib
-from unittest import mock
+import unittest.mock as mock
 from datetime import date, datetime
 
 from tests import apoio
 from tests.apoio import S, pedir
+import contextlib
 
 R, REL = S.R, S.relatorio
 HOJE = date(2026, 11, 24)
@@ -178,10 +179,8 @@ def texto_pdf(b):
     """O texto das páginas de um PDF (os fluxos comprimidos)."""
     out = []
     for parte in b.split(b"stream\n")[1:]:
-        try:
+        with contextlib.suppress(zlib.error):
             out.append(zlib.decompress(parte.split(b"\nendstream")[0]).decode("latin-1"))
-        except zlib.error:
-            pass
     return "\n".join(out)
 
 

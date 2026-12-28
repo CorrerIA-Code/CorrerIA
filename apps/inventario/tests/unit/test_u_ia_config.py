@@ -5,7 +5,7 @@ Complementa o test_ia.py e o integration/test_api.py, sem repetir o que eles já
 import json
 import os
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, helpers, server as S
 from fake_ha import DEFAULT_STATES, TOKEN

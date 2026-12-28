@@ -6,7 +6,7 @@ import sys
 import time
 import unittest
 import zipfile
-from unittest import mock
+import unittest.mock as mock
 
 import cmed_falsa
 from apoio import APP
@@ -168,7 +168,7 @@ class AConsulta(unittest.TestCase):
             self.assertEqual(self.ve("Cozalume 50 mg 30 comprimidos", "", uf)[1], v, uf)
         self.assertEqual(self.ve("Losartana 50 mg Lume 30 comprimidos", "", "SP")[1], 33.2, "o genérico tem 12% em São Paulo")
         self.assertEqual(len(cmed.ICMS), 27)
-        self.assertTrue(set(cmed.ICMS.values()) | set(cmed.ICMS_GENERICO.values()) <= set(self.b.aliquotas))
+        self.assertLessEqual(set(cmed.ICMS.values()) | set(cmed.ICMS_GENERICO.values()), set(self.b.aliquotas))
 
     def test_liberado_e_isento_sem_o_maximo(self):
         self.assertEqual(self.ve("Dipirona gotas 500 mg/ml 20 ml"), (2, None, False))

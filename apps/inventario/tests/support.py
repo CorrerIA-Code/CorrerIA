@@ -304,7 +304,7 @@ class FakeSite:
                     self.send_header("Location", "/produto-c2.html")
                     self.send_header("Content-Length", "0")
                     self.end_headers()
-                    return
+                    return None
                 if self.path == "/produto-d.html":
                     with open(os.path.join(SITE, "produto-d.html"), "rb") as f:
                         body = gzip.compress(f.read())
@@ -314,7 +314,7 @@ class FakeSite:
                     self.send_header("Content-Length", str(len(body)))
                     self.end_headers()
                     self.wfile.write(body)
-                    return
+                    return None
                 return super().do_GET()
 
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), H)

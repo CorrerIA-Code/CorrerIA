@@ -20,7 +20,7 @@ def apagados_lista() -> list[dict]:
 
 
 def trazer_de_volta(aid) -> dict:
-    """O Trazer de volta da tela e do CorrerIA. A área dele desligada nas Opções liga junto (sem ela, ele não aparecia)."""
+    """O Trazer de volta da tela e do CorrerIA. A área dele desligada nas Opções liga junto: sem ela, ele não apareceria."""
     with store.STORE.lock:
         out = store.STORE.trazer_de_volta(aid)
         out["rev"] = store.STORE.data["rev"]

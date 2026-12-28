@@ -15,7 +15,7 @@ async def pergunta(pg):
 async def body(r, p):
     r.start(search=False)
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "cel390", "light", user="Ana")
+    _ctx, pg = await r.page(b, "cel390", "light", user="Ana")
 
     # -- Editar item: mudou o nome, Esc, «Salvar as mudanças?» › Salvar
     await r.open(pg, "#/i/sal-005", "dialog.sheet h1")

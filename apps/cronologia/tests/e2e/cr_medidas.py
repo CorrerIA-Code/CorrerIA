@@ -1,6 +1,7 @@
 # CronologIA: peso, pressão e febre: a opção, o cartão do Agora, o Anotar medida (com Editar, Apagar e Desfazer), a janela com o gráfico, a lista em
 # Mais › Família e a folha do médico. Tudo inventado.
 import os, sys, asyncio, datetime
+from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
 from playwright.async_api import async_playwright
@@ -94,7 +95,7 @@ async def main():
         href = await janela.locator("a.btn.primary").get_attribute("href")
         r = await A.request.get(href); pdf = await r.body()
         check(r.status == 200 and pdf[:4] == b"%PDF", f"o PDF ({r.status})")
-        open(f"{SP}/shots/crmedidas-folha.pdf", "wb").write(pdf)
+        Path(f"{SP}/shots/crmedidas-folha.pdf").write_bytes(pdf)
 
         # Mais › Família
         await a.evaluate("e => e._closeSheet()"); await A.wait_for_timeout(400)

@@ -12,10 +12,10 @@ async def body(r, p):
     r.app.request("PUT", "api/settings", {"consumiveis": True, "cons_comodo": True, "zones": True, "garantia": True})
     st, _, area = r.app.request("POST", "api/rooms", {"kind": "bens"})
     r.app.request("POST", "api/items", {"room": area["room"]["id"], "name": "Carro Exemplo", "cat": "veiculos", "value": 50000})
-    st, _, cons = r.app.request("POST", "api/rooms", {"kind": "consumiveis"})
+    _st, _, cons = r.app.request("POST", "api/rooms", {"kind": "consumiveis"})
     r.app.request("POST", "api/items", {"room": cons["room"]["id"], "name": "Detergente Exemplo", "dur": 30})
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "cel", "dark", sem_csp=True)
+    _ctx, pg = await r.page(b, "cel", "dark", sem_csp=True)
     await r.por_dentro(pg, "#/", "#view")
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
 

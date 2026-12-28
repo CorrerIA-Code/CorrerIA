@@ -2,7 +2,7 @@
 Situação no Alterar vários, a data em que viu, a foto do Escrever à mão e a planilha. A casa é inventada e o hoje é 24/11/2026."""
 import unittest
 
-from tests import apoio, test_tela as T, test_tela_ingresso as I, test_tela_mais as M
+from tests import test_tela as T, test_tela_ingresso as I, test_tela_mais as M
 from tests.apoio import S
 from tests.test_listas import PNG
 

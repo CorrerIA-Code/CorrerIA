@@ -44,8 +44,8 @@ def alergenos(eans, vez=ALERG_VEZ):
 
 
 def alergias(itens=(), cfg=None, vez=ALERG_VEZ):
-    """O que a página, a foto e as ferramentas usam: {tem, ligado, aviso, pessoas, itens: {nome: {txt, curto, tipo}}, falta}. itens:
-    [(nome, ean, setor)]. Desligado, nada é pedido à base; com vez 0, vale só o que já foi lido."""
+    """O que a página, a foto e as ferramentas usam: {tem, ligado, aviso, pessoas, itens: {nome: {txt, curto, tipo}}, falta}. itens: [(nome,
+    ean, setor)]. Desligado, nada é pedido à base; com vez 0, vale só o que já foi lido."""
     cfg = cfg if cfg is not None else config.ler_config()
     out = {"tem": inventory._integracao_de("cronologia") is not None, "ligado": restock.repor_ligado(cfg, "alergia"), "aviso": "", "pessoas": [], "itens": {}, "falta": 0}
     if not out["ligado"]:

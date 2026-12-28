@@ -4,7 +4,7 @@ grava o novo com o que foi revisado e o saldo novo no que existia."""
 import sys, json, urllib.request
 from datetime import date
 from playwright.sync_api import sync_playwright
-from _confere import igual, tem, sim, data
+from _confere import igual, data
 SP = sys.argv[1]; erros = []
 B = 'http://localhost:8099/'
 def get(p): return json.loads(urllib.request.urlopen(B + p).read())

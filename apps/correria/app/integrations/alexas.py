@@ -1,12 +1,10 @@
-"""As Alexas da
-casa, sem o Home Assistant. A conta e os pedidos à Amazon são do alexa.py; aqui ficam o áudio gravado, as listas iguais dos dois lados e
-o que a tela e a Conversa mostram.
+"""As Alexas da casa, sem o Home Assistant. A conta e os pedidos à Amazon são do alexa.py; aqui ficam o áudio, as listas iguais dos dois
+lados e o que a tela e a Conversa mostram.
 
-O áudio: a Amazon busca o arquivo num endereço da internet. Ele fica só na memória, por 10 minutos, com um nome sorteado (/alexa/<nome>.mp3, na porta
-pública), e o lame passa a gravação para o formato que a Alexa toca.
-
-As listas: a de compras anda com a do EconomIA e a de tarefas com uma lista do ResolvIA. O comparar olha o que mudou de cada lado desde a volta
-anterior; na primeira, o que falta num lado entra no outro."""
+O áudio: a Amazon busca o arquivo num endereço da internet. Ele fica só na memória, por 10 minutos, com um nome sorteado
+(/alexa/<nome>.mp3, na porta pública), no formato que a Alexa toca (o lame converte).
+As listas: a de compras anda com a do EconomIA e a de tarefas com uma lista do ResolvIA. O comparar olha o que mudou de cada lado desde a
+volta anterior; na primeira, o que falta num lado entra no outro."""
 import io
 import json
 import os

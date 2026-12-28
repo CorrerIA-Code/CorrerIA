@@ -3,7 +3,7 @@
 import "./_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "./_source.mjs";
 import { text, render, click } from "./_lit.mjs";
 import { normTime, dateText, monthDays, timeField, dateField } from "../frontend/src/components/whenpick.js";
 import { offFold } from "../frontend/src/components/offfold.js";

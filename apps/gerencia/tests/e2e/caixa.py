@@ -3,7 +3,7 @@ dedo no gráfico e categorias) e a Evolução do Invest; confere que os números
 import sys
 from datetime import date
 from playwright.sync_api import sync_playwright
-from _confere import igual, tem, sim, perto, valores, valores_s
+from _confere import igual, tem, sim, valores, valores_s
 MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 SP=sys.argv[1]; erros=[]
 with sync_playwright() as p:

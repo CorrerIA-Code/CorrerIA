@@ -15,10 +15,11 @@ from data import house
 from integrations import sensors
 import settings
 from shared import arquivos
+import contextlib
 
 TRAVA = threading.RLock()
-_ultima_versao = 0.0
-NOVIDADES = novidades.ler()  # O que o CHANGELOG.md diz da versão que está rodando e das cinco de antes, para o Sobre
+ultima_versao = 0.0
+NOVIDADES = novidades.ler()  # as novidades da versão que está rodando e das cinco anteriores, para o Sobre
 
 
 # Um banco só, o /data/gerencia.db (banco.py). As senhas dos PDFs, as chaves, a ligação com os bancos e o que vem da internet e se refaz sozinho
@@ -84,10 +85,10 @@ def _ficou_de_fora(texto):
 BANCO = banco.Banco(settings.DATA_DIR, "gerencia", DOCS, VISOES, settings.VERSAO, settings.log, _ficou_de_fora)
 
 
-# Os dados que existem e não abrem (o cartão com defeito, a luz que caiu). A cópia deles fica ao lado (gerencia.db.ruim-<quando>, que nada apaga) e a
-# versão anterior mais nova que abre vira os dados de agora; o VOLTOU_ARQ guarda de quando ela é, para o cartão do Agora, até alguém da casa tocar em
-# Entendi. Sem nenhuma que abra, ler dá a casa vazia, nada é gravado por cima até importar, restaurar ou começar do zero, os outros apps recebem o
-# erro (e não «nenhuma conta»), e o integracao.json, o correria.json e os sensores ficam como estavam.
+# Os dados que existem e não abrem (o cartão com defeito, a luz que caiu). A cópia deles fica ao lado (gerencia.db.ruim-<quando>, que nada
+# apaga), a versão anterior mais nova que abre vira os dados de agora, e o VOLTOU_ARQ guarda de quando ela é, para o cartão do Agora, até
+# alguém tocar em Entendi. Sem nenhuma que abra, ler dá a casa vazia, nada é gravado por cima até importar, restaurar ou começar do zero, os
+# outros apps recebem o erro (e não «nenhuma conta»), e o integracao.json, o correria.json e os sensores ficam como estavam.
 VOLTOU_ARQ = os.path.join(settings.DATA_DIR, "voltou.json")
 NAO_ABRIU = ("Não consegui abrir os dados guardados, e nada foi gravado. Restaure um backup ou importe um arquivo em "
              "Mais › Configurações › Dados.")
@@ -146,7 +147,8 @@ def _abrir_versao(caminho):
 
 def _voltar_versao():
     """Com os dados que não abrem: o que há de mais novo que abre, uma versão anterior ou a cópia do dia do banco, já gravado no lugar
-    deles; ou None. A revisão nova é maior que a de qualquer página aberta (os segundos de agora): a dos dados ruins não se sabe."""
+    deles; ou None. A revisão nova usa os segundos de agora, para ser maior que a de qualquer página aberta: a dos dados ruins não se
+    sabe."""
     st = os.stat(BANCO.caminho())
     marca = (st.st_mtime_ns, st.st_size)
     if _ARQ_RUIM["procurado"] == marca:
@@ -210,9 +212,10 @@ def abrir_banco():
         try:
             ruim = BANCO.conferir()
         except OSError as e:  # não deu para olhar agora
-            return settings.log("Banco: sem a conferência:", e)
-        if not ruim or _ARQ_RUIM["erro"]:
+            settings.log("Banco: sem a conferência:", e)
             return
+        if not ruim or _ARQ_RUIM["erro"]:
+            return None
         bruto = BANCO.ler("dados")
         if _arquivo_ruim(ruim):
             BANCO.repor("dados", bruto)
@@ -244,13 +247,13 @@ def ler():
 
 
 def guardar_versao(motivo="auto", forcar=False):
-    """Copia os dados de agora, em JSON, para /data/versoes (no máximo a cada 10 min, salvo se forçado). Ficam as MAX_VERSOES últimas automáticas e,
-    à parte, as MAX_VERSOES últimas de antes de uma mudança: uma automática nunca tira a de antes. O que não abre não vira versão: já tem a cópia
-    ao lado, e tiraria uma boa."""
-    global _ultima_versao
+    """Copia os dados de agora, em JSON, para /data/versoes (no máximo a cada 10 min, salvo se forçado). As automáticas e as de antes de uma
+    mudança contam à parte, MAX_VERSOES de cada: uma automática nunca tira a de antes de uma mudança. O que não abre não vira versão: já
+    tem a cópia ao lado, e tiraria uma boa."""
+    global ultima_versao
     if _ARQ_RUIM["erro"] or not BANCO.existe("dados"):
         return None
-    if not forcar and time.time() - _ultima_versao < settings.INTERVALO_VERSAO:
+    if not forcar and time.time() - ultima_versao < settings.INTERVALO_VERSAO:
         return None
     os.makedirs(settings.VERSOES, exist_ok=True)
     nome = f"gerencia-{datetime.now().strftime('%Y%m%d-%H%M%S')}-{motivo}.json"
@@ -258,14 +261,12 @@ def guardar_versao(motivo="auto", forcar=False):
         arquivos.gravar(os.path.join(settings.VERSOES, nome), BANCO.texto("dados"), 0o600)
     except ValueError:  # o que não abre não vira versão
         return None
-    _ultima_versao = time.time()
+    ultima_versao = time.time()
     auto = motivo == "auto"
     guardadas = sorted(f for f in os.listdir(settings.VERSOES) if f.endswith(".json") and f.endswith("-auto.json") == auto)
     for velho in guardadas[:-settings.MAX_VERSOES]:
-        try:
+        with contextlib.suppress(OSError):
             os.remove(os.path.join(settings.VERSOES, velho))
-        except OSError:
-            pass
     return nome
 
 

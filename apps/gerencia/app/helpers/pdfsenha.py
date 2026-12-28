@@ -1,16 +1,17 @@
 """Abrir PDF com senha (as faturas dos bancos) só com a biblioteca padrão do Python, para a leitura por IA.
 
-O PDF com senha tem o conteúdo cifrado (o "Standard Security Handler" do formato PDF): RC4 de 40 ou 128 bits, AES de 128 bits ou AES de 256 bits (o
-mais comum nas faturas de hoje). Com a senha certa, este módulo decifra cada texto e cada fluxo e grava um PDF novo, sem senha, que a IA consegue
-ler. Os objetos guardados dentro de "object streams" viram objetos comuns e a tabela de posições (xref) é refeita.
+O conteúdo vem cifrado (o "Standard Security Handler" do formato PDF): RC4 de 40 ou 128 bits, AES de 128 ou de 256 bits (o mais comum nas
+faturas de hoje). Com a senha certa, este módulo decifra cada texto e cada fluxo e grava um PDF novo, sem senha. Os objetos guardados
+dentro de "object streams" viram objetos comuns, e a tabela de posições (xref) é refeita.
 
-Como o Python não traz AES, a cifra está aqui, feita à mão (a mesma do padrão FIPS-197, conferida com os vetores dele nos testes). É lenta para
-arquivos grandes, mas uma fatura de algumas centenas de KB abre em poucos segundos."""
+O Python não traz AES: a cifra está aqui, feita à mão (FIPS-197, conferida com os vetores dele nos testes). É lenta para arquivos
+grandes, mas uma fatura de algumas centenas de KB abre em poucos segundos."""
 import hashlib
 import re
 import struct
 import time
 import zlib
+import contextlib
 
 
 class SenhaErrada(Exception):
@@ -386,10 +387,8 @@ class _Leitor:
             self._gastar(1)
             self.xref[int(m.group(1))] = ("n", m.start(1), int(m.group(2)))
         for m in re.finditer(rb"trailer\s*(<<)", self.d):
-            try:
+            with contextlib.suppress(PdfInvalido):
                 self.trailer.update(_valor(self.d, m.start(1))[0])
-            except PdfInvalido:
-                pass
         if "Root" not in self.trailer:  # só fluxos xref: o dicionário deles é o trailer
             for _num, ent in self.xref.items():
                 try:

@@ -16,6 +16,7 @@ import urllib.parse
 import urllib.request
 
 from shared import internet
+import contextlib
 
 MAX_FOTOS = 1000                 # as cópias guardadas de um álbum
 NOVAS = 300                      # num álbum maior, as que chegaram por último entram sempre; o resto, um sorteio que não muda
@@ -220,10 +221,8 @@ class Fotos:
 
     def _tirar(self, ids):
         for i in ids:
-            try:
+            with contextlib.suppress(OSError):
                 os.remove(self._arq(i))
-            except OSError:
-                pass
         with self._trava:
             self._ids = (self._ids or set()) - set(ids)
 

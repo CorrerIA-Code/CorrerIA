@@ -1,7 +1,7 @@
 """Atualizar saldos com IA (de uma pessoa de fora): conferir, aporte no existente e investimento novo dela."""
 import sys, json, urllib.request
 from playwright.sync_api import sync_playwright
-from _confere import igual, tem, sim
+from _confere import igual, tem
 SP = sys.argv[1]; erros = []
 B = 'http://localhost:8099/'
 def get(p): return json.loads(urllib.request.urlopen(B + p).read())

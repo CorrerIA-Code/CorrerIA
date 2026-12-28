@@ -2,7 +2,7 @@
 // nenhuma; e os cartões do Sobre dobram.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { text, noSite } from "./_lit.mjs";
 
 const { html, nothing } = await import("../frontend/vendor/lit-all.min.js");

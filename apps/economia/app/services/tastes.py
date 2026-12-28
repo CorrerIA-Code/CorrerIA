@@ -83,9 +83,9 @@ def marcar_gosto(body, cfg=None):
     return 502, {"erro": "O InventarIA não respondeu. Tente de novo."}
 
 
-# ---------- O que a casa ama e o que odeia, do /api/integracao/consumiveis do InventarIA (`gostos` e `odiados`). Os amados ganham o coração e a
-# conta do preço na lista; os odiados (os consumíveis com o Odiei, as marcas e os produtos) nunca são sugeridos: saem dos preços, dos similares e das
-# sugestões, e vão no «Não traga» da busca. Com o InventarIA fechado, valem os da última leitura (INV_LIDO). ----------
+# O que a casa ama e o que odeia, do InventarIA (`gostos` e `odiados` do /api/integracao/consumiveis). Os amados ganham o coração e a conta
+# do preço na lista; os odiados nunca são sugeridos: saem dos preços, dos similares e das sugestões, e vão no «Não traga» da busca. Com o
+# InventarIA fechado, valem os da última leitura (INV_LIDO).
 SEM_GOSTOS = {"amados": [], "odiados": []}
 GOSTOS = {"em": 0.0, "dados": None, "lendo": False}
 GOSTOS_SEG = 60
@@ -130,11 +130,9 @@ def _ler_gostos():
 
 
 def gostos_casa(cfg=None, esperar=False, ja=False):
-    """Os amados e os odiados da casa, só com os Consumíveis do InventarIA ligados (Opções › Reposição) e o InventarIA na
-    casa. Lidos de novo depois de GOSTOS_SEG: com `esperar` (a rota da página) ou na primeira vez, na hora; senão, o que já
-    veio, e a leitura nova em segundo plano (as buscas, os sensores e as ferramentas não esperam o InventarIA).
-    Com `ja` (o api/estado), nem na primeira vez: devolve None, e a leitura fica em segundo plano. A página abria
-    só depois de o InventarIA responder, até 12 segundos, e desistia antes."""
+    """Os amados e os odiados da casa, só com os Consumíveis do InventarIA ligados. Lidos de novo depois de GOSTOS_SEG: com `esperar` (a
+    rota da página) ou na primeira vez, na hora; senão, vale o que já veio, e a leitura nova fica em segundo plano. Com `ja` (o
+    api/estado), nem na primeira vez: devolve None, para a página abrir sem esperar o InventarIA, que pode levar até 12 segundos."""
     cfg = config.ler_config() if cfg is None else cfg
     if not restock.repor_ligado(cfg, "inventario") or inventory._integracao_de("inventario") is None:
         return SEM_GOSTOS
@@ -187,9 +185,9 @@ def oferta_amada(amado, obs, produto):
 
 
 def sem_odiados(of, cfg=None, gostos=None):
-    """As ofertas sem o que a casa odeia: os preços, os outros tamanhos, os similares e as promoções com uma marca ou um produto odiado no nome; fica
-    o que a pessoa escreveu no próprio item. Uma cópia: o ofertas.json não muda (tirado o Odiei lá, tudo volta). Já com as de um site novo
-    marcadas (a tela, a Conversa e as ferramentas leem as ofertas por aqui)."""
+    """As ofertas sem o que a casa odeia: os preços, os outros tamanhos, os similares e as promoções com uma marca ou um produto odiado no
+    nome; fica o que a pessoa escreveu no próprio item. É uma cópia: as ofertas guardadas não mudam (tirado o Odiei lá, tudo volta). Já
+    com as de um site novo marcadas."""
     of = site_age.marca_sites_novos(of)
     g = gostos_casa(cfg) if gostos is None else gostos
     od = g.get("odiados") or []

@@ -1,86 +1,61 @@
 #!/usr/bin/env python3
-"""EconomIA: serve o painel pelo ingress do Home Assistant.
+"""EconomIA: o servidor, só com a biblioteca padrão do Python. Tudo fica em /data, no Home Assistant ou no site próprio: o economia.db
+(banco.py) tem o perfil, a lista, as lojas, a rotina, as ofertas, os preços, os gastos e o Uso da IA. A IA é a do Home Assistant
+(ai_task.generate_data) ou a do CorrerIA.
 
-Tudo fica na pasta /data do app, no Home Assistant ou no site próprio:
-- economia.db o banco (banco.py): perfil, lista, lojas e rotina (o config.json de antes, gravado pelo painel), as
- ofertas das lojas perto de casa (o ofertas.json, gravado pela busca), as comparações, os preços, os gastos e o Uso da IA
+A página, a configuração e os dados
+- GET / a página; GET /api/estado a configuração, as ofertas e quem abriu a página
+- PUT /api/config grava a configuração; PUT /api/ofertas grava um ofertas.json pronto
+- POST /api/cor {"cor", "cor_dia"}: a cor do app, da casa toda
+- GET /api/versoes, POST /api/versoes/guardar {"motivo"} e /api/versoes/restaurar {"nome"}: as versões anteriores
+- GET /api/backups, POST /api/backup e /api/backup/restaurar {"nome"}: os backups em share/economia
+- GET /api/dados/banco: uma cópia do economia.db (só quem administra)
+- POST /api/dados/entendi tira o aviso «Os dados não abriram»; POST /api/zerar: o Começar do zero
+- GET /api/exportar/lista.xlsx e lista.json; POST /api/importar/planilha {"xlsx": base64} → {"lista": [{"produto", "compras"}]}
+- GET /api/novidades: as novidades da versão, para o Sobre
 
-A busca usa a IA configurada no próprio Home Assistant (ação ai_task.generate_data, por exemplo com a integração Anthropic e a busca na
-web ligada).
+A busca
+- POST /api/buscar busca tudo agora; POST /api/buscar-itens {"itens": [...]}, só esses. Com outra rodando, entram na fila
+- GET /api/busca: o andamento, a fila e o estado de cada item pedido
+- POST /api/ofertas/da-lista {"itens"}: quais ofertas são um item da lista
+- POST /api/preco-bom {"id"} ou {"produto", "preco", "tamanho"?} → {ok, veredito, texto, fontes} ou {ok: false, msg}
+- POST /api/genericos {"itens", "de_novo"}: os genéricos e o preço máximo por lei dos remédios da lista
 
-Rotas:
-- GET / página do painel
-- GET /api/estado configuração, ofertas e usuário do HA que abriu a página
-- PUT /api/config grava a configuração
-- PUT /api/ofertas grava um ofertas.json pronto
-- POST /api/buscar começa a busca agora (com outra rodando, entra na fila: {"ok", "fila"})
-- POST /api/buscar-itens {"itens": [...]} busca só esses itens da lista e junta ao resultado (nunca recusa: {"itens": {nome: {estado,
-msg}}})
-- GET /api/reposicao/fontes Reposição: os remédios do CronologIA e os consumíveis do InventarIA, com a chave de cada um ligada
-- GET /api/limite. O Limite por mês da categoria do mercado, do GerencIA, com a chave ligada
-- GET /api/reposicao/foto?id=. A miniatura do consumível do InventarIA (pedida a ele e guardada um dia)
-- GET /api/cep?cep=. O endereço do CEP pela BrasilAPI (guardado)
-- GET /api/gostos. Os amados e os odiados do InventarIA (o coração na lista, o que nunca é sugerido)
-- POST /api/gostos {"nome", "tipo", "gosto"}. O amar e o odiar do Escolher a marca, gravados no InventarIA
-- GET /api/marcas?item=&genericos_de=. Com genericos_de (o remédio da lista), só os genéricos iguais a ele. O Escolher a marca: o
-andamento e as marcas que as lojas têm (os amados primeiro, os odiados por último)
-- POST /api/marcas {"item", "so_generico"?, "de_novo"?, "genericos_de"?} começa a busca das marcas (na fila); o item com marca:
-{"generico": false}
-- POST /api/marcas/escolher {"item", "chave"} os preços da linha escolhida no ofertas.json (a página troca o nome do item)
-- GET /api/marcas/foto?id= a foto do produto, pedida à loja e guardada só na memória
-- GET /api/uso-ia chamadas de IA por dia, tipo e resultado (e sensor.economia_ia_hoje, se ligado)
-- GET /api/voz/status se o Falar está pronto e com qual fala para texto
-- POST /api/voz áudio PCM 16 kHz, 16 bits, mono → {"texto"} pela fala para texto do Home Assistant
-- GET /api/versoes cópias anteriores do config.json (as 3 automáticas e as 3 de antes mais recentes)
-- GET /api/lojas-diretas lojas com busca direta no site (Giassi, Angeloni) e se atendem o CEP
-- GET /api/rotas. De carro, pelo Routes do Google: {ligado, lojas: {rede: {km, min}}, erro} (a ida de cada loja)
-- POST /api/preco-bom 1.118.0: {"id"} de uma oferta ou {"produto", "preco", "tamanho"?}: {ok, veredito, texto, fontes} ou {ok: false,
-msg}
-- POST /api/rotas/roteiro {"ids"}: a melhor ordem das lojas, ida e volta: {ordem, km, min} ou {erro}
-- GET /api/integracoes Shopee Afiliados: App ID e se a senha está guardada (a senha nunca sai daqui)
-- PUT /api/integracoes {"shopee": {"app_id", "secret"}}, {"aliexpress": {"app_key", "secret"}}, {"serpapi": {"key", "amazon", "shopping",
-"ml"}}, {"google": {"key"}}, {"instagram": {"token"}} guardam em segredos.json; null apaga (só quem administra)
-- POST /api/integracoes/testar {"servico": "shopee" | "aliexpress" | "serpapi" | "google" | "instagram" | "brave" | "ml"} faz uma
-consulta de teste
-- POST /api/integracoes/ml/conectar {"codigo"}: o endereço que abriu depois de autorizar no Mercado Livre (ou só o code=TG-…)
-- GET /api/folhetos lojas com folheto lido no Kimbino ou no Seus Folhetos e como foi a última leitura
-- GET /api/lojas-mapa lojas do raio pelo mapa (OpenStreetMap e, com chave, Google Places)
-- POST /api/lojas-mapa/atualizar {"raio_km", "categorias"}: lê o mapa agora, registra as lojas e começa o teste de preço de cada uma
-- POST /api/regiao/atualizar {"entrega_km", "mercados_entrega"}: os mercados da região até a distância, e se entregam no CEP
-- POST /api/clube/beneficios {"nome", "clube"}: a IA procura os benefícios do clube da loja (guardados em clubes.json)
-- GET /api/lojas-mapa/teste andamento do teste de preço das lojas
-- POST /api/ler-encarte {"imagens": [...], "loja", "categoria"}: a IA lê o encarte ou o print de preços e junta ao resultado
-- POST /api/versoes/guardar {"motivo"} | /api/versoes/restaurar {"nome"}
-- GET /api/novidades. O que o CHANGELOG.md diz da versão que está rodando e das cinco de antes (o Sobre)
-- POST /api/ofertas/da-lista {"itens"}. Quais ofertas são um item da lista: {"da_lista": {id da oferta: [itens]}}
-- GET /api/backups backups em share/economia (os 10 mais recentes), se a pasta está disponível e se falta espaço
-- POST /api/backup | /api/backup/restaurar {"nome"} cria um backup (config.json e a busca) | volta a um deles
-- POST /api/dados/entendi o aviso «Os dados não abriram» sai (o estado traz `dados`: {"voltou": quando} ou {"nao_abriu": true})
-- POST /api/zerar Começar do zero: guarda uma versão e deixa só os ajustes (o que o app pôs na lista do HA sai de lá)
-- POST /api/cor {"cor", "cor_dia"} a cor do app, da casa toda (só esses dois campos)
-- POST /api/importar/planilha {"xlsx": base64} lê a planilha do Exportar → {"lista": [{"produto", "compras"}]}
-- GET /api/busca andamento da busca, a fila e o estado de cada item pedido
-- GET /api/dados/banco. Uma cópia do economia.db (só quem administra)
-- GET /api/exportar/lista.xlsx | lista.json exporta a lista
-- GET /api/todos listas de tarefas do Home Assistant
-- POST /api/sincronizar-lista sincroniza agora com a lista do Home Assistant
-- POST /api/genericos {"itens", "de_novo"}. Os genéricos e o preço máximo por lei dos remédios da lista: {"itens": {nome: {...}},
-"buscando"}
-- POST /api/alergias {"itens"}. O que da lista alguém da casa não pode comer: {"itens": {nome: {"txt", "curto", "tipo"}}, "falta"}
-- POST /api/em-casa {"nomes"}. O que da lista a casa já tem, pelo InventarIA: {"itens": {nome: {"txt", "quais"}}}
-- POST /api/fotos-da-lista {"nomes"}. A foto e o preço da última compra de cada item: {"itens": {nome: {"foto"?, "nome"?, "preco"?,
-"loja"?, "dia"?}}}
-- POST /api/foto-item {"foto": base64}. A foto que a pessoa põe num item: {"id"}. GET /api/foto-item?id= a foto
-- POST /api/ler-lista lê fotos ou texto (do WhatsApp, por exemplo) e sugere itens
-- GET /api/ler-lista?id=... resultado da leitura
-- GET /api/ias tarefas de IA e assistentes de conversa do Home Assistant
-- POST /api/testar-ia testa a IA escolhida para buscar ofertas ou ler fotos
-- POST /api/reclame-aqui {"loja", "link"?}. A nota da loja no Reclame Aqui, pelo SerpApi: {"ok", "empresa": {...} ou null, "em"} ou
-{"ok": false, "msg"}
-- POST /api/site-da-loja {"loja", "link"?}. Desde quando o site da loja existe: {"ok", "site", "desde": AAAA-MM-DD ou null, "novo"} ou
-{"ok": false, "msg"}
+A marca
+- GET /api/marcas?item=&genericos_de=: o andamento e as marcas que as lojas têm (com genericos_de, só os genéricos iguais ao remédio)
+- POST /api/marcas {"item", "so_generico"?, "de_novo"?, "genericos_de"?} começa a busca; o item com marca responde {"generico": false}
+- POST /api/marcas/escolher {"item", "chave"}: os preços da linha escolhida entram nas ofertas
+- GET /api/marcas/foto?id=: a foto do produto, pedida à loja e guardada só na memória
+- GET e POST /api/gostos {"nome", "tipo", "gosto"}: os amados e os odiados, que ficam no InventarIA
 
-Só usa a biblioteca padrão do Python."""
+As lojas
+- GET /api/lojas-diretas: as lojas com busca direta no site e se atendem o CEP
+- GET /api/lojas-mapa e POST /api/lojas-mapa/atualizar {"raio_km", "categorias"}: as lojas do raio, pelo mapa; GET /api/lojas-mapa/teste:
+o teste de preço delas
+- POST /api/regiao/atualizar {"entrega_km", "mercados_entrega"}: os mercados da região e se entregam no CEP
+- GET /api/rotas → {ligado, lojas: {rede: {km, min}}, erro}; POST /api/rotas/roteiro {"ids"} → {ordem, km, min} ou {erro}
+- GET /api/folhetos: as lojas com folheto lido e a última leitura; POST /api/ler-encarte {"imagens", "loja", "categoria"}: a IA lê o
+encarte
+- POST /api/clube/beneficios {"nome", "clube"}: a IA procura os benefícios do clube da loja
+- POST /api/reclame-aqui {"loja", "link"?}: a nota da loja; POST /api/site-da-loja {"loja", "link"?}: desde quando o site existe
+- GET /api/cep?cep=: o endereço do CEP
+
+A lista e os outros apps
+- GET /api/todos: as listas de tarefas do Home Assistant; POST /api/sincronizar-lista
+- POST /api/ler-lista lê fotos ou texto e sugere itens; GET /api/ler-lista?id= o resultado
+- POST /api/alergias {"itens"}, /api/em-casa {"nomes"} e /api/fotos-da-lista {"nomes"}: o que cada item ganha na lista
+- POST /api/foto-item {"foto": base64} → {"id"}; GET /api/foto-item?id=
+- GET /api/reposicao/fontes: os remédios do CronologIA e os consumíveis do InventarIA; GET /api/reposicao/foto?id=: a miniatura de um
+deles
+- GET /api/limite: o Limite por mês da categoria do mercado, do GerencIA
+
+A IA e as integrações
+- GET /api/ias, POST /api/testar-ia e GET /api/uso-ia
+- GET /api/voz/status e POST /api/voz (PCM 16 kHz, 16 bits, mono) → {"texto"}
+- GET e PUT /api/integracoes: as chaves dos serviços, guardadas em segredos.json (null apaga; só quem administra); as senhas nunca saem
+daqui
+- POST /api/integracoes/testar {"servico"}; POST /api/integracoes/ml/conectar {"codigo"}: o endereço que abriu depois de autorizar no
+Mercado Livre"""
 import settings
 from shared import mudanca
 
@@ -120,10 +95,10 @@ import state
 from stores import benefits, cart, direct as stores_direct, find, map as map_mod, offers_page, price_test, site_age, sites
 from assistant import schema
 from shared import ws_ha
+import contextlib
 
 
-# ---------- Quem abre este app ----------
-# o menu do Home Assistant deixou de decidir (panel_admin: false): nasce só para quem administra, como era
+# Quem abre este app: quem decide é o app, não o menu do Home Assistant (panel_admin: false). Nasce só para quem administra
 ACESSO = acesso.Acesso(settings.DATA, settings.SHARE_CASA, os.path.basename(settings.SHARE.rstrip("/")), lambda comando: ws_ha.perguntar(settings.HA_WS, home_assistant.token_ha(), comando), todos=False, dev=settings.ALLOW_ALL)
 
 
@@ -142,14 +117,14 @@ class Painel(Pedido):
             # sempre (um Home Assistant mais velho deixa passar o do navegador)
             correria.anotar_tela(self.headers.get("X-Ingress-Path") or self.headers.get("X-Forwarded-Prefix"))
             return self.liberado()
-        # O corpo (até 1 MB) é lido antes do 403; deixado na conexão, no Windows ela caía antes da resposta
+        # O corpo (até 1 MB) é lido antes do 403: deixado na conexão, no Windows ela cai antes da resposta
         self.descartar(teto=1024 * 1024)
         self.enviar(403, {"erro": "Acesso só pelo Home Assistant."})
         return False
 
     def _corpo_pequeno(self, limite):
-        """O corpo de uma rota que aceita o pedido vazio ou estragado como {}: lido (ou jogado fora, se passa do limite)
-        sempre antes da resposta. Responder sem ler deixava o corpo na conexão, e no Windows ela caía (RST)."""
+        """O corpo de uma rota que aceita o pedido vazio ou estragado como {}: lido (ou jogado fora, se passa do limite) sempre antes da
+        resposta. Deixado na conexão, no Windows ela cai (RST)."""
         try:
             n = int(self.headers.get("Content-Length") or 0)
         except ValueError:  # o tamanho não diz onde o corpo acaba: a conexão fecha depois da resposta
@@ -235,8 +210,8 @@ class Painel(Pedido):
             self._corpo_pequeno(1)
             opcoes = " ou ".join([purchases.COMPRAS_APPS[app][1]] if app else [o for _, o in purchases.COMPRAS_APPS.values()])
             return self.enviar(401, {"erro": f"O EconomIA recusou. Lá, ligue Mais › Configurações › Opções › {opcoes}."})
-        if app == "InventarIA":  # Os consumíveis podem ter mudado agora mesmo (um criado, com outro nome ou, no Juntar, com os
-            inventory.consumiveis_inventario()  # nomes de dois): lidos antes de responder. Até a 1.153.8, só com um nome desconhecido
+        if app == "InventarIA":  # Os consumíveis podem ter mudado agora mesmo (um criado, um com outro nome ou, no Juntar, com os
+            inventory.consumiveis_inventario()  # nomes de dois): lidos antes de responder
         if self.command == "GET":
             nome = " ".join((urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("nome") or [""])[0].split())[:120]
             if len(text.norm(nome)) < 2:
@@ -284,7 +259,7 @@ class Painel(Pedido):
         if urllib.parse.urlsplit(self.path).path == "/api/integracao/limpeza":
             return self._limpeza()
         if not self._permitido():
-            return
+            return None
         rota = urllib.parse.urlsplit(self.path).path
         if rota in ("/", "/index.html") or rota.startswith("/fonts/"):
             self.arquivo(settings.WWW, rota)
@@ -450,7 +425,7 @@ class Painel(Pedido):
             self.enviar(200, {"versoes": versions.listar_versoes()})
         elif rota == "/api/dados/banco":
             if self.recusado("banco", corpo_lido=True):
-                return
+                return None
             try:
                 corpo = config.baixar_banco()
             except (settings.ErroBusca, ValueError) as e:
@@ -486,7 +461,7 @@ class Painel(Pedido):
 
     @staticmethod
     def _gravar_da_pagina(cfg, atual, base, cur, pagina, troca=False):
-        """Com a _cfg_trava: junta o que o diário tem depois da revisão da página e grava. Devolve (novo, mesclado). troca: o Importar com o arquivo
+        """Com a cfg_trava: junta o que o diário tem depois da revisão da página e grava. Devolve (novo, mesclado). troca: o Importar com o arquivo
         dos dados que não abriu."""
         mesclado = False
         if cur > base:
@@ -505,12 +480,12 @@ class Painel(Pedido):
 
     def do_PUT(self):
         if not self._permitido():
-            return
+            return None
         rota = urllib.parse.urlsplit(self.path).path
         if rota == "/api/config":
             cfg = self._corpo()
             if cfg is None:
-                return
+                return None
             try:
                 base = int(cfg.get("rev") or 0)
             except (TypeError, ValueError):
@@ -519,7 +494,7 @@ class Painel(Pedido):
             if importa and self.recusado("importar", corpo_lido=True):
                 return None
             try:
-                with state._cfg_trava:
+                with state.cfg_trava:
                     atual = config.ler_config()
                     cur = int(atual.get("rev") or 0)
                     if config.NAO_ABRIU and not importa:
@@ -533,7 +508,7 @@ class Painel(Pedido):
             except Exception as e:  # noqa: BLE001 (1.144.0: a conexão fechava, e a página dizia «Sem conexão» para o disco cheio)
                 settings.log(f"gravar o config.json: {type(e).__name__}: {e}")
                 return self.enviar(500, {"erro": "Não consegui salvar. Veja se há espaço livre no Home Assistant e tente de novo."})
-            if novo is None:  # antes, gravava por cima e o que o outro aparelho fez sumia
+            if novo is None:  # o outro aparelho gravou no meio, e não dá para juntar: recusa, em vez de gravar por cima
                 return self.enviar(409, {"erro": "A lista mudou em outro aparelho. Confira e tente de novo.", "config": atual})
             ligados = options.sensores_ligados(atual), options.ia_ligada(atual)
             if correria.correria_ligada(novo) != correria.correria_ligada(atual):
@@ -546,9 +521,9 @@ class Painel(Pedido):
         elif rota == "/api/integracoes":
             dado = self._corpo()
             if dado is None:
-                return
+                return None
             if keys.mexe_nas_chaves(dado) and self.recusado("chaves", corpo_lido=True):
-                return
+                return None
             seg = keys.segredos()
             if "shopee" in dado:
                 novo = dado.get("shopee")
@@ -577,10 +552,8 @@ class Painel(Pedido):
                 if not novo:
                     seg.pop("serpapi", None)
                     for arq in (serpapi.SERPAPI_CACHE, reclame_aqui.RECLAME_AQUI):
-                        try:
+                        with contextlib.suppress(OSError):
                             os.remove(arq)
-                        except OSError:
-                            pass
                 else:
                     atual = seg.get("serpapi") if isinstance(seg.get("serpapi"), dict) else {}
                     chave = re.sub(r"\s", "", str(novo.get("key") or ""))[:160] or str(atual.get("key") or "")
@@ -635,7 +608,7 @@ class Painel(Pedido):
                                                            "url_retorno": str(ml.get("url_retorno") or ""), "conectado": mercado_livre.ml_ligado(),
                                                            "autorizar": mercado_livre.ml_autorizar_url(ml)}})
             if dado.get("sentido") in meaning.MODOS_GEMINI:  # Sem a chave própria (o «gemini» e o «chave» não valem mais)
-                with state._cfg_trava:  # No diário, para a página que gravar com a revisão de antes não dar conflito
+                with state.cfg_trava:  # no diário, para a página que gravar com a revisão anterior não dar conflito
                     c = config.ler_config()
                     c["sentido"] = dado["sentido"]
                     try:
@@ -661,7 +634,7 @@ class Painel(Pedido):
         elif rota == "/api/ofertas":
             dado = self._corpo()
             if dado is None:
-                return
+                return None
             if not isinstance(dado.get("categorias"), list):
                 return self.enviar(400, {"erro": "Faltou a lista de categorias."})
             data_files.gravar_json(settings.OFERTAS, dado)
@@ -679,10 +652,10 @@ class Painel(Pedido):
         if urllib.parse.urlsplit(self.path).path == "/api/integracao/compras":
             return self._compras()
         if not self._permitido():
-            return
+            return None
         if self.recusado({"/api/importar/planilha": "importar", "/api/versoes/restaurar": "restaurar", "/api/backup/restaurar": "restaurar",
                            "/api/zerar": "zerar", "/api/integracoes/ml/conectar": "chaves"}.get(urllib.parse.urlsplit(self.path).path)):
-            return
+            return None
         if urllib.parse.urlsplit(self.path).path == "/api/acesso":
             dado = self._corpo(20000)
             return None if dado is None else self.sobre_acesso(lambda: ACESSO.mudar(self.headers.get("X-Remote-User-Id"), dado))
@@ -707,7 +680,7 @@ class Painel(Pedido):
         if urllib.parse.urlsplit(self.path).path == "/api/voz":
             try:
                 tamanho = int(self.headers.get("Content-Length") or 0)
-            except ValueError:  # antes, a conexão fechava sem resposta
+            except ValueError:
                 return self.enviar(400, {"erro": "Tamanho do pedido inválido."})
             if tamanho <= 0 or tamanho > voz.MAX_BYTES + 4096:
                 return self.enviar(413, {"erro": "Fale até 2 minutos de cada vez."})
@@ -786,7 +759,7 @@ class Painel(Pedido):
         if urllib.parse.urlsplit(self.path).path == "/api/integracoes/ml/conectar":
             dado = self._corpo()
             if dado is None:
-                return
+                return None
             try:
                 mercado_livre.ml_conectar((dado or {}).get("codigo"))
             except settings.ErroBusca as e:
@@ -797,7 +770,7 @@ class Painel(Pedido):
         if urllib.parse.urlsplit(self.path).path == "/api/ler-encarte":
             dado = self._corpo(settings.MAX_FOTOS_BODY)
             if dado is None:
-                return
+                return None
             if not options.ia_ligada():
                 return self.enviar(400, {"erro": options.IA_DESLIGADA})
             job = reading.comeca_encarte(dado)
@@ -807,10 +780,10 @@ class Painel(Pedido):
         if urllib.parse.urlsplit(self.path).path == "/api/versoes/guardar":
             dado = self._corpo(opcional=True)
             if dado is None:
-                return
-            # o Importar junta o arquivo à lista na tela: é aqui, na cópia de antes, que o servidor diz se a pessoa pode
+                return None
+            # o Importar junta o arquivo à lista na tela: é aqui, na cópia feita antes, que o servidor diz se a pessoa pode
             if dado.get("motivo") == "importar" and self.recusado("importar", corpo_lido=True):
-                return
+                return None
             motivo = dado.get("motivo") if dado.get("motivo") in ("importar", "limpar") else "auto"  # os que a tela pede; os outros são do servidor
             try:
                 return self.enviar(200, {"nome": versions.guardar_versao(motivo, forcar=True)})
@@ -825,7 +798,7 @@ class Painel(Pedido):
         if urllib.parse.urlsplit(self.path).path == "/api/backup/restaurar":
             dado = self._corpo()
             if dado is None:
-                return
+                return None
             try:
                 novo = backup.restaurar_backup(dado.get("nome"))
                 if list_sync.sync_ligado(novo):
@@ -836,7 +809,7 @@ class Painel(Pedido):
         if urllib.parse.urlsplit(self.path).path == "/api/cor":
             dado = self._corpo()
             if dado is None:
-                return
+                return None
             try:
                 rev = options.gravar_cor(dado.get("cor"), dado.get("cor_dia"))
             except config.DadosNaoAbriram as e:
@@ -846,7 +819,7 @@ class Painel(Pedido):
         if urllib.parse.urlsplit(self.path).path == "/api/graficos/ordem":  # a Ordem dos cartões: A dos Gráficos; A do Relatório
             dado = self._corpo()
             if dado is None:
-                return
+                return None
             try:
                 rev, novo = options.gravar_ordem_cartoes(dado)
             except ValueError:
@@ -867,7 +840,7 @@ class Painel(Pedido):
         if urllib.parse.urlsplit(self.path).path == "/api/importar/planilha":
             dado = self._corpo(limite=settings.MAX_BODY * 4)
             if dado is None:
-                return
+                return None
             try:
                 return self.enviar(200, export.ler_planilha(base64.b64decode(str(dado.get("xlsx") or ""), validate=False)))
             except settings.ErroBusca as e:
@@ -877,7 +850,7 @@ class Painel(Pedido):
         if urllib.parse.urlsplit(self.path).path == "/api/versoes/restaurar":
             dado = self._corpo()
             if dado is None:
-                return
+                return None
             try:
                 novo = versions.restaurar_versao(dado.get("nome"))
                 if list_sync.sync_ligado(novo):  # a lista volta também para a do Home Assistant
@@ -888,7 +861,7 @@ class Painel(Pedido):
         if urllib.parse.urlsplit(self.path).path == "/api/testar-ia":
             dado = self._corpo(opcional=True)
             if dado is None:
-                return
+                return None
             try:
                 return self.enviar(200, requests.testar_ia("fotos" if dado.get("uso") == "fotos" else "busca"))
             except settings.ErroBusca as e:
@@ -896,7 +869,7 @@ class Painel(Pedido):
         if urllib.parse.urlsplit(self.path).path == "/api/chat":
             dado = self._corpo(settings.MAX_CHAT_BODY)  # Com o clipe, as fotos ou o PDF vêm junto
             if dado is None:
-                return
+                return None
             try:
                 return self.enviar(200, conversation.conversar(dado))
             except settings.ErroBusca as e:
@@ -904,7 +877,7 @@ class Painel(Pedido):
         if urllib.parse.urlsplit(self.path).path == "/api/ler-lista":
             dado = self._corpo(settings.MAX_FOTOS_BODY)
             if dado is None:
-                return
+                return None
             if not options.ia_ligada():
                 return self.enviar(400, {"erro": options.IA_DESLIGADA})
             job = reading.comeca_leitura(dado)
@@ -993,7 +966,7 @@ class Painel(Pedido):
                 return None
             itens = dado.get("itens") if isinstance(dado.get("itens"), list) else []
             return self.enviar(200, {"da_lista": offers.ofertas_na_lista(config.ler_config(), data_files.ler_json(settings.OFERTAS, {}) or {}, [x for x in itens if isinstance(x, str)][:500])})
-        if rota in ("/api/marcas", "/api/marcas/escolher", "/api/gostos"):  # O Escolher a marca
+        if rota in ("/api/marcas", "/api/marcas/escolher", "/api/gostos"):
             dado = self._corpo()
             if dado is None:
                 return None
@@ -1046,7 +1019,7 @@ class Painel(Pedido):
             except site_age.SiteMudo as e:
                 return self.enviar(200, {"ok": False, "msg": settings.com_motivo(site_age.SITE_MUDO, e)})
         if rota not in ("/api/buscar", "/api/buscar-itens", "/api/comparar"):
-            self._corpo_pequeno(1)  # O corpo jogado fora antes do 404 (no Windows, a conexão caía antes da resposta)
+            self._corpo_pequeno(1)  # o corpo jogado fora antes do 404: no Windows, a conexão cairia antes da resposta
             return self.enviar(404, {"erro": "Não encontrado"})
         alvo, args = search_run.buscar, ()
         if rota == "/api/comparar":

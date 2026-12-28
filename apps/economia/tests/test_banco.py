@@ -69,7 +69,7 @@ class PrimeiraAbertura(Base):
         self.assertEqual(self.lidos(), ANTES)
         self.assertEqual(sorted(os.listdir(S.BANCO.antes)), sorted(ANTES), "guardados, e fora do caminho")
         self.assertEqual([n for n in ANTES if os.path.exists(os.path.join(S.DATA, n))], [])
-        st, e = self.pede("GET", "/api/estado")
+        _st, e = self.pede("GET", "/api/estado")
         self.assertEqual((e["config"]["cep"], e["dados"], e["sem_banco"]), (CEP, {}, False))
         S.gravar_config(dict(S.ler_config(), cep="13000000"))
         self.assertEqual((S.ler_config()["cep"], S.ler_config()["rev"]), ("13000000", 8))

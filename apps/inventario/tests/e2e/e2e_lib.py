@@ -42,6 +42,7 @@ SIZES = {  # nome: (largura, altura, celular?)
 # No celular, o tecladoCalmo só deixa o app pôr o foco num campo depois do toque nele (nada abre o teclado sozinho); o fill dos testes punha o foco
 # sem tocar, e o texto se perdia. Antes do fill, o toque no campo, como a pessoa faz.
 from playwright.async_api import Locator as _Locator, Page as _Page  # noqa: E402
+import contextlib
 
 _loc_fill, _pg_fill = _Locator.fill, _Page.fill
 
@@ -55,10 +56,8 @@ async def _loc_fill_toque(self, valor, **kw):
 
 
 async def _pg_fill_toque(self, seletor, valor, **kw):
-    try:
+    with contextlib.suppress(Exception):
         await self.dispatch_event(seletor, "pointerdown", {"pointerType": "touch"}, timeout=kw.get("timeout"))
-    except Exception:
-        pass
     return await _pg_fill(self, seletor, valor, **kw)
 
 

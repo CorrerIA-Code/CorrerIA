@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { memoriaGraficosStats, cartoesMemoria, numerosMemoria, indicadoresMemoria, lembretes7Dias, itensDe, chaveItem, histOk, diaDe, diasEntre, nivelDia, ultimoDiaEscrito, SEMANAS } from "../rootfs/app/services/graficos.js";
 import { clockOf, panelOf, cutMarked, nextOf } from "../rootfs/app/integrations/integracao.js";

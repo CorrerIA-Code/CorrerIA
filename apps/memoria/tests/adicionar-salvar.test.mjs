@@ -2,7 +2,7 @@
 // que já existe, Salvar. O código lido como texto.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 
 const app = readFileSync(new URL("../frontend/src/core/memoria-app.js", import.meta.url), "utf8");
 

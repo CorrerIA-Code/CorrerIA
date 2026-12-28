@@ -8,7 +8,6 @@ from unittest import mock
 from _boot import server as S
 from test_u_vendas import Base
 
-from ai import ferramentas as F
 
 
 class AppsComputador(Base):

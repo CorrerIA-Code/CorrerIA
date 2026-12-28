@@ -66,7 +66,7 @@ class Correria(ServerCase):
         self.assertEqual(self.app.get("api/integracao/ferramentas", headers=h)[0], 200)
 
     def test_opcao_so_verdadeiro_ou_falso(self):
-        st, _, out = self.app.put("api/settings", {"correria": "sim"})
+        st, _, _out = self.app.put("api/settings", {"correria": "sim"})
         self.assertEqual(st, 400)
 
     def test_chave_errada_ou_a_dos_outros_apps(self):
@@ -103,7 +103,7 @@ class Correria(ServerCase):
         nomes = [f["nome"] for f in out["ferramentas"]]
         # Só as que as chaves daqui deixam, na mesma ordem (as outras saem: sem consumíveis, sem ResolvIA...)
         self.assertEqual(nomes, [n for n in TODAS if n in nomes])
-        self.assertTrue({"resumo", "buscar_itens", "ver_item", "cadastrar_itens", "opcoes", "mudar_opcoes", "fazer_backup"} <= set(nomes))
+        self.assertLessEqual({"resumo", "buscar_itens", "ver_item", "cadastrar_itens", "opcoes", "mudar_opcoes", "fazer_backup"}, set(nomes))
         self.assertFalse({"avaliar", "comprei", "tarefas_do_item"} & set(nomes), "os consumíveis e o ResolvIA estão desligados")
         for f in out["ferramentas"]:
             self.assertTrue(re.fullmatch(r"[a-z0-9_]{1,40}", f["nome"]))

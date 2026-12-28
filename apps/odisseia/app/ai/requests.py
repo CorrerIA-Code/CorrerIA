@@ -22,10 +22,10 @@ from integrations import correria
 from integrations import home_assistant
 from services import covers
 import settings
+import contextlib
 
-# ---------------------------------------------------------------- A Conversa (a IA do Home Assistant com as ferramentas daqui: lê na hora, muda
-# depois do Sim), o Falar (a fala para texto do Home Assistant: o que se fala vai para a Conversa), uma foto na Conversa (a IA vê), a pesquisa na
-# internet, a Memória da IA (a mesma de todos os apps, em share/familia/memoria_ia.json) e o Uso da IA.
+# Os pedidos à IA (a Conversa, uma foto nela, a pesquisa na internet), o Falar, a Memória da IA (a mesma de todos os apps, em
+# share/familia/memoria_ia.json) e o Uso da IA.
 
 MEDIA_ROOT = os.environ.get("ODISSEIA_MEDIA", "/media")
 IA_TMP_REL = "odisseia/ia-temp"  # relativo a /media (a fonte de mídia "local" do Home Assistant)
@@ -39,9 +39,9 @@ MAX_FOTOS_CONVERSA = 6  # Até 6 numa mensagem
 
 
 class UsoIA(USO_M.Uso):
-    """O Uso da IA do uso.py (igual no CorrerIA: tools/iguais.py) com o que vem da central do CorrerIA: os tokens de verdade e o custo estimado lá
-    (uso: {entrada, saida, custo_usd}, no lugar da estimativa pelo tamanho do texto) e o limite do dia de lá (cota) contado como sem cota. O
-    resumo ganha o custo_usd de hoje, dos 7 dias e do mês."""
+    """O Uso da IA do uso.py com o que vem da central do CorrerIA: os tokens de verdade e o custo estimado lá (uso: {entrada, saida,
+    custo_usd}, no lugar da estimativa pelo tamanho do texto) e o limite do dia de lá (cota) contado como sem cota. O resumo ganha o
+    custo_usd de hoje, dos 7 dias e do mês."""
 
     def __init__(self, arquivo, no_banco=False):
         super().__init__(arquivo)
@@ -141,9 +141,7 @@ IA_FORA = "A IA não respondeu. Tente de novo."
 IA_COTA = "A IA chegou ao limite de uso por agora. Tente de novo mais tarde."
 _IA_FORA_RE = re.compile(r'"code"\s*:\s*5\d\d\b|\b(?:UNAVAILABLE|overloaded|Service Unavailable)\b', re.I)
 # Com Usar com o CorrerIA ligado e o share/correria/central.json de lá, o Claude e o Gemini do CorrerIA entram nas caixas Para conversar e
-# Para ler fotos; as chaves ficam só lá (central_ia.py, igual nos apps em Python). A de pesquisar não: pelo CorrerIA, a IA não busca na web.
-# Com o CorrerIA que pesquisa (o pesquisar do central.json, o central_ia do GerencIA), também na de pesquisar, com a busca na web do Claude
-# ou a Busca do Google do Gemini.
+# Para ler fotos; as chaves ficam só lá (central_ia.py). Na de pesquisar, só quando o CorrerIA pesquisa (o pesquisar do central.json).
 CENTRAL_ARQ = central_ia.arquivo(settings.SHARE_DIR)
 SEM_BUSCA_CENTRAL = "O {nome} não pesquisa na internet: escolha a IA Para pesquisar na internet em Configurações › Integrações › IA."
 STATUS_CENTRAL = {"gone": 409, "cota": 429, "invalid_format": 400}  # o status de cada erro da central (o texto é o do central_ia)
@@ -168,10 +166,10 @@ def precisa_ia():
 
 
 def ia_ent(d, uso="conversa"):
-    """A IA de cada uso, como nos outros apps: Para conversar (vazia, a padrão do Home Assistant), Para ler fotos e Para pesquisar na internet
-    (vazias, a de conversar). A de conversar pelo CorrerIA não busca na web: a pesquisa para, com o texto que diz para escolher a de pesquisar
-    (nunca outra no lugar). A de pesquisar escolhida pelo CorrerIA sempre vai (sem o pesquisar no central.json, é a que saiu: o erro do
-    central_ia); a vazia, com a de conversar pelo CorrerIA, só quando o CorrerIA pesquisa."""
+    """A IA de cada uso: Para conversar (vazia, a padrão do Home Assistant), Para ler fotos e Para pesquisar na internet (vazias, a de
+    conversar). A de pesquisar escolhida pelo CorrerIA sempre vai: se ela saiu do central.json, o erro diz. A de conversar pelo CorrerIA
+    só pesquisa quando ele oferece a busca; senão, a pesquisa para, com o texto que diz para escolher a de pesquisar (nunca outra no
+    lugar)."""
     a = d["ajustes"]
     ent = (a.get("ia_fotos") if uso == "fotos" else a.get("ia_pesquisa") if uso == "pesquisa" else "") or a.get("ia_conversa") or ""
     if uso == "pesquisa" and central_ia.eh_central(ent) and not a.get("ia_pesquisa") \
@@ -188,18 +186,17 @@ def ia_centrais(d=None):
     return [dict(c, nome=central_ia.IAS[c["id"]]) for c in central_ia.opcoes(CENTRAL_ARQ)]
 
 
-# O task_name que vai ao Home Assistant e ao CorrerIA é «OdisseIA: » e o nome do tipo no Uso da IA, o mesmo USO_TIPO do www/app.js (o teste confere).
-# Só «OdisseIA», o CorrerIA não sabia o que era. Até 40 letras: ele corta o resto. A tela Conversa é a «Conversa por chat»; com foto e com a
-# pesquisa, o mesmo começo (40 letras, no limite)
+# O task_name que vai ao Home Assistant e ao CorrerIA é «OdisseIA: » e o nome do tipo no Uso da IA, o mesmo USO_TIPO da tela (o teste
+# confere). Até 40 letras: o CorrerIA corta o resto. A tela Conversa é a «Conversa por chat»; com foto e com a pesquisa, o mesmo começo
 TAREFAS_IA = {"conversa": "Conversa por chat", "foto": "Conversa por chat com foto", "pesquisa": "Conversa por chat e pesquisa na internet",
               "novidades": "Novidades dos jogos", "mensagem": "Títulos da mensagem colada", "foto_titulos": "Títulos da foto",
               "voz": "Passar a fala para texto"}
 
 
 def ia_chamar(tipo, instrucoes, uso="conversa", foto=None):
-    """O caminho único da IA: toda chamada passa por aqui (a Conversa, a foto na Conversa, a pesquisa na internet, as Novidades dos jogos), com a
-    guarda na frente e logo depois a Memória da IA, e fica no Uso da IA (pelo CorrerIA, com os tokens de verdade e o custo). Nunca outra IA no
-    lugar da escolhida: o Claude ou o Gemini que saiu do CorrerIA é um erro, com o texto para a pessoa. foto: (bytes, tipo) ou uma lista delas."""
+    """O caminho único da IA: toda chamada passa por aqui, com a guarda na frente e logo depois a Memória da IA, e fica no Uso da IA (pelo
+    CorrerIA, com os tokens de verdade e o custo). Nunca outra IA no lugar da escolhida: a que saiu do CorrerIA é um erro, com o texto
+    para a pessoa. foto: (bytes, tipo) ou uma lista delas."""
     d = store.ler()
     ent = ia_ent(d, uso)
     lemb = memoria_ia.para_a_ia(MEMORIA_ARQ)
@@ -235,9 +232,9 @@ def ia_chamar(tipo, instrucoes, uso="conversa", foto=None):
 
 
 def _ia_pedir(d, ent, payload, fotos, pesquisar=False):
-    """Um pedido à IA -> (data, uso). Com correria.claude e correria.gemini, a central do CorrerIA (as fotos em base64, a chave do correria.json
-    daqui; uso: os tokens e o custo de lá; Pesquisar: a busca na web de lá); senão, a tarefa de IA do Home Assistant (ai_task.generate_data; as
-    fotos vão pela pasta media e são apagadas depois; uso: None)."""
+    """Um pedido à IA -> (data, uso). Com uma IA do CorrerIA, a central dele (as fotos em base64, a chave do correria.json daqui; uso: os
+    tokens e o custo de lá; pesquisar: a busca na web de lá); senão, a tarefa de IA do Home Assistant (ai_task.generate_data; as fotos
+    vão pela pasta media e são apagadas depois; uso: None)."""
     if central_ia.eh_central(ent):
         r = central_ia.gerar(CENTRAL_ARQ if d["ajustes"]["correria"] else None, ent, correria.CORRERIA.chave(), "odisseia", payload, fotos, log=settings.log,
                              pesquisar=pesquisar)
@@ -262,10 +259,8 @@ def _ia_pedir(d, ent, payload, fotos, pesquisar=False):
         return ((res or {}).get("service_response") or {}).get("data"), None
     finally:
         for tmp in tmps:
-            try:
+            with contextlib.suppress(OSError):
                 os.unlink(tmp)
-            except OSError:
-                pass
 
 
 _ia_ents = {"v": None, "t": 0}

@@ -28,16 +28,15 @@ class Conexao(ligacao.Conexao):
 CONEXAO = Conexao()
 
 
-# O CorrerIA (o WhatsApp e qualquer IA com MCP) usa as ferramentas daqui (ferramentas.py): lê e
-# grava o inventário. Só com Mais > Configurações > Integrações > CorrerIA ligado (desligado de início; não depende da IA,
-# porque quem pensa é a IA do CorrerIA, o Claude ou o Gemini): grava share/inventario/correria.json com uma chave própria
-# (/data/correria.key); desligado, o arquivo some e a rota responde 401.
+# O CorrerIA usa as ferramentas daqui: lê e grava o inventário. Só com Mais > Configurações > Integrações > CorrerIA ligado (desligado de
+# início; não depende da IA, porque quem pensa é a de lá): grava share/inventario/correria.json com uma chave própria (/data/correria.key);
+# desligado, o arquivo some e a rota responde 401.
 CORRERIA_ASSUNTO = "inventário da casa: cômodos, itens com valor, categorias e os bens (casa, terreno, carro)"
 
 
-# O correria.json também diz `tela`, o endereço desta tela no navegador, dentro do Home Assistant (o X-Ingress-Path que o ingress manda a cada
-# pedido; guardado em /data/tela.txt), e `novos`, o que o + daqui cria, na ordem do menu e só o que está ligado. O CorrerIA abre
-# <tela>/?novo=<tipo>&janela=1 num quadro (o app.js).
+# O correria.json também diz `tela`, o endereço desta tela no navegador, dentro do Home Assistant (o X-Ingress-Path de cada pedido; guardado
+# em /data/tela.txt), e `novos`, o que o + daqui cria, na ordem do menu e só o que está ligado. O CorrerIA abre <tela>/?novo=<tipo>&janela=1
+# num quadro.
 INGRESS_PATH = re.compile(r"/api/hassio_ingress/[A-Za-z0-9_-]{8,128}")
 NOVOS = (("item", "Item", "package", lambda: enabled.itens_enabled()),
          ("catalog", "Catalogar itens com IA", "sparkles", lambda: enabled.itens_enabled() and requests.ai_enabled()),  # Como no menu do +
@@ -45,14 +44,12 @@ NOVOS = (("item", "Item", "package", lambda: enabled.itens_enabled()),
          ("consumivel", "Consumível", "droplet", lambda: enabled.consumiveis_enabled()), ("comodo", "Cômodo", "door-open", lambda: enabled.itens_enabled()),
          # A Nova categoria e o Catalogar itens com IA
          ("categoria", "Categoria", "layers", lambda: enabled.itens_enabled() or enabled.bens_enabled() or enabled.consumiveis_enabled()),
-         # O Pôr à venda
          ("venda", "Item à venda", "tag", lambda: enabled.itens_enabled() or enabled.bens_enabled()),
          # O Amar e o Odiar marca ou produto, com a condição da tela Amados e odiados (os consumíveis ligados); Item amado e Item odiado: um só, a
          # janela escolhe Amei ou Odiei
          ("gosto", "Gostos", "heart", lambda: enabled.consumiveis_enabled()),
-         # Nota / Cupom fiscal (NF-e / NFC-e) movido do CorrerIA para o InventarIA
          ("cupom", "Nota fiscal", "receipt", lambda: enabled.itens_enabled() or enabled.consumiveis_enabled()))
-# O Novo app dos apps do computador saiu do menu (era da 1.176.0); pelo chat, a ferramenta continua
+# O app do computador não está no menu: só se cria pela ferramenta
 
 
 def correria_novos() -> list:
@@ -145,8 +142,7 @@ def conexao_loop():
         time.sleep(15 * 60)
 
 
-# Como o consumível era antes da compra vinda do EconomIA, para o desfazer dela (inteiro, também com a duração e o dia de onde ela conta: a compra
-# que alguém anotou aqui logo antes sumia): {id: {dia: o da compra, antes: o que ele era, dela: a duração e o durAt que ela gravou}}. No disco, por
-# COMPRAS_ECO_DIAS dias: o Desfazer que esperava este app abrir chegava depois de ele reiniciar, e a validade e o lote da embalagem antiga não
-# voltavam.
+# Como o consumível era antes da compra vinda do EconomIA, para o desfazer dela (inteiro, com a duração e o dia de onde ela conta): {id:
+# {dia: o da compra, antes: o que ele era, dela: a duração e o durAt que ela gravou}}. No disco, por COMPRAS_ECO_DIAS dias: o Desfazer pode
+# chegar depois de este app reiniciar.
 COMPRAS_ECO_ARQ, COMPRAS_ECO_DIAS = os.path.join(settings.DATA_DIR, "compras-do-economia.json"), 7

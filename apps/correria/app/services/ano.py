@@ -17,7 +17,7 @@ from reports import relatorio
 
 CACHE = 600
 TITULO = "O ano da casa"
-# os ícones dos apps (os do app.js), para o PDF ficar igual à tela
+# os ícones dos apps (os da tela), para o PDF ficar igual à tela
 ICONES = {
     "cronologia": '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
     "resolvia": '<path d="M13 5h8M13 12h8M13 19h8"/><path d="m3 17 2 2 4-4M3 7l2 2 4-4"/>',

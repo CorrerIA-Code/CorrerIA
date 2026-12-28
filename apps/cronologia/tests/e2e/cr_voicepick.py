@@ -1,12 +1,13 @@
 # CronologIA 1.30.0: Falar › choose the speech-to-text in Mais › Integrações, without touching the voice assistant of Home Assistant.
 import os as _os
+from pathlib import Path
 from banco_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
 INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
-import asyncio, json, os, subprocess, time, shutil, re
+import asyncio, os, subprocess, time, shutil, re
 from playwright.async_api import async_playwright
 SP = _os.environ["E2E_TMP"]; REPO = CRONOLOGIA
 n_ok, failed = 0, []
@@ -17,13 +18,15 @@ def check(c, label):
     else: failed.append(label)
 data = f"{SP}/crf-data"; shutil.rmtree(data, ignore_errors=True); os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share"); os.makedirs(f"{SP}/shots", exist_ok=True)
 def start(extra=None):
-    f = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media", FAKE_STT_TEXT="Dentista quinta às 15 horas na Clínica Sorriso", **(extra or {})), stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT)
+    with open(f"{data}/fake.log", "w") as saida:
+        f = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media", FAKE_STT_TEXT="Dentista quinta às 15 horas na Clínica Sorriso", **(extra or {})), stdout=saida, stderr=subprocess.STDOUT)
     time.sleep(0.6)
     env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-    a = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT)
+    with open(f"{data}/app.log", "w") as saida:
+        a = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)
     time.sleep(1.3)
     return [f, a]
-def fake_log(): return open(f"{data}/fake.log").read()
+def fake_log(): return Path(f"{data}/fake.log").read_text()
 procs = start()
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
@@ -32,6 +35,7 @@ async def wait_for(fn, label, tries=40):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 def prefs(): return guardado(data)["app"]
 async def speak(A, a, sheet):
     await a.locator(".mic-top:not(.chat-top):visible").click(); await A.wait_for_timeout(2200)

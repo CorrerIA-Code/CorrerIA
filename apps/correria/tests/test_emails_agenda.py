@@ -225,7 +225,7 @@ class AIa(EBase):
         self.assertIn("com os campos tipo, titulo, data, hora, local e outra, sem nada", pedidos[-1]["instructions"])
         S.salvar_config({"claude_chave": "sk-ant-inventada-0000000000", "conversa_ia": "claude"})
         self.addCleanup(S.salvar_config, {"claude_chave": "", "conversa_ia": "ha"})
-        from unittest import mock
+        import unittest.mock as mock
         with mock.patch.object(provedores, "gerar_claude", side_effect=lambda ch, mo, p, estrutura, **_: (pedidos.append(estrutura) or DIZ, {"modelo": "claude-x"}, "claude-x")):
             self.assertEqual(ia("o pedido"), DIZ)
         self.assertIs(pedidos[-1], agenda_email.ESTRUTURA)

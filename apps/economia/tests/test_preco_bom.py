@@ -128,7 +128,7 @@ class PeloCorreria(Base):
         S = self.S
         r = self.pb()
         self.assertEqual((r["veredito"], [f["titulo"] for f in r["fontes"]]), ("bom", ["Loja Um", "Loja Dois"]))
-        caminho, cab, corpo = self.cr.pedidos[0]
+        _caminho, cab, corpo = self.cr.pedidos[0]
         self.assertEqual((corpo["ia"], corpo.get("pesquisar"), corpo["task_name"]), ("correria.gemini", True, "EconomIA: Conferir se o preço está bom"))
         self.assertEqual(cab["Authorization"], "Bearer " + S.correria_chave())
         self.assertNotIn(CEP[:5], json.dumps(corpo))

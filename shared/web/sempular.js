@@ -22,9 +22,8 @@
   const ehPagina = (p) => p === document.scrollingElement || p === document.documentElement || p === document.body;
   /** A caixa que rola em volta do título, atravessando o Shadow DOM dos apps em Lit; sem nenhuma, a página. */
   function caixaDe(el) {
-    for (let n = el; n; ) {
-      n = n.parentElement || (n.parentNode && n.parentNode.host) || null;
-      if (!n || ehPagina(n)) break;
+    const acima = (n) => n.parentElement || (n.parentNode && n.parentNode.host) || null;
+    for (let n = acima(el); n && !ehPagina(n); n = acima(n)) {
       const o = getComputedStyle(n).overflowY;
       if ((o === "auto" || o === "scroll") && n.scrollHeight > n.clientHeight) return n;
     }

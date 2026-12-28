@@ -2,7 +2,7 @@
 // @container); estreita, o ícone sozinho, como antes.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 
 const chat = readFileSync(new URL("../frontend/src/shared/chat.js", import.meta.url), "utf8");
 

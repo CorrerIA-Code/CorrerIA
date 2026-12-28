@@ -1,6 +1,6 @@
-"""A nota que falta num item do InventarIA, procurada no Gmail de quem pediu. Aqui, sem rede: as palavras do nome, as
-procuras (da mais certa para a mais larga), o que serve de cada e-mail e a ordem dos achados. Quem lê o Gmail é o emails_gov.py, e só
-quando a pessoa toca em Procurar no e-mail. Nenhuma IA lê a lista: ela mostra só quem mandou, o assunto, o dia e os arquivos."""
+"""A nota que falta num item do InventarIA, procurada no Gmail de quem pediu. Aqui, sem rede: as procuras (da mais certa para a mais larga),
+o que serve de cada e-mail e a ordem dos achados. Quem lê o Gmail é o emails_gov.py, e só quando a pessoa toca em Procurar no e-mail.
+Nenhuma IA lê a lista: ela mostra só quem mandou, o assunto, o dia e os arquivos."""
 import base64
 import re
 import unicodedata

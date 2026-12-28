@@ -24,11 +24,11 @@ class Tela(ServerCase):
         for path in ("../server.py", "..%2fserver.py", "%2e%2e/server.py", "/etc/passwd", "photos/../inventario.json", "photos/..%2finventario.json",
                      "thumbs/nao-existe.jpg", "nao-existe.js"):
             with self.subTest(path=path):
-                st, _, out = self.app.get(path)
+                st, _, _out = self.app.get(path)
                 self.assertEqual(st, 404)
         st, _, _ = self.app.request("GET", "api/nao-existe")
         self.assertEqual(st, 404)
-        st, _, _ = self.app.request("PATCH" if False else "DELETE", "api/data")
+        st, _, _ = self.app.request("DELETE", "api/data")
         self.assertEqual(st, 404)
 
     def test_fotos_e_miniaturas(self):
@@ -98,7 +98,7 @@ class Itens(ServerCase):
         self.assertEqual(st, 409, "editado em outro aparelho")
         self.assertEqual(out["item"]["value"], 900, "o conflito traz a versão atual")
         st, _, out = self.app.put(f"api/items/{it['id']}", {"room": "escritorio"})
-        self.assertTrue(out["item"]["room"] == "escritorio")
+        self.assertEqual(out["item"]["room"], "escritorio")
         self.assertEqual(self.app.delete(f"api/items/{it['id']}")[0], 200)
         self.assertEqual(self.app.delete(f"api/items/{it['id']}")[0], 404)
         self.assertEqual(self.app.put(f"api/items/{it['id']}", {"name": "x"})[0], 404)
@@ -188,7 +188,7 @@ class Fotos(ServerCase):
         self.assertEqual((st, h["Cache-Control"]), (200, "no-cache"), "a miniatura serve, sem guardar no cache")
 
     def test_pedido_grande_demais(self):
-        st, _, out = self.app.request("POST", "api/photos", raw=b"{}", headers={"Content-Type": "application/json", "Content-Length": str(31 * 1024 * 1024)})
+        st, _, _out = self.app.request("POST", "api/photos", raw=b"{}", headers={"Content-Type": "application/json", "Content-Length": str(31 * 1024 * 1024)})
         self.assertEqual(st, 413)
 
 

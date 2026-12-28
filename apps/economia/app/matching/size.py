@@ -28,9 +28,9 @@ def _un_nome(u):
 def tamanho_nome(nome):
     """Quantidade total do produto pelo nome: "Leite 1L" → 1 L; "Leite 1L Caixa com 12" → 12 L."""
     s = str(nome or "")
-    # O Leve sem "Unidades" é quantos de cada vêm ("1kg Leve 3 Pague 2"); com "Unidades", a loja conta as unidades e o peso já é o do pacote
-    # ("Envoltório 510g Leve 6 Pague 5 Unidades"), a não ser com "cada" ("Caixa 70g Cada Leve 6 Pague 5 Unidades"); sem tamanho, as unidades do Leve
-    # ("Escova Leve 3 Pague 2 Unidades"). Quem já foi contado não conta de novo.
+    # O Leve sem "Unidades" é quantos de cada vêm ("1kg Leve 3 Pague 2"). Com "Unidades", a loja conta as unidades, e o peso já é o do
+    # pacote ("Envoltório 510g Leve 6 Pague 5 Unidades"), a não ser com "cada" ("Caixa 70g Cada Leve 6 Pague 5 Unidades"). Sem tamanho, as
+    # unidades do Leve ("Escova Leve 3 Pague 2 Unidades"). Quem já foi contado não conta de novo.
     lp = LEVE_PAGUE.search(s)
     leve = 1
     if lp:

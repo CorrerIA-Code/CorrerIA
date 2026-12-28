@@ -2,7 +2,7 @@
 import "../_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "../_source.mjs";
 import { text, render, controls, fakeApi } from "../_lit.mjs";
 import { App, CASA, LEITURA, tick } from "./_h_models.mjs";
 

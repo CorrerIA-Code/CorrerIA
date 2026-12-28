@@ -1,7 +1,7 @@
 // CronologIA: o task_name de cada pedido à IA é «CronologIA: » e o nome do tipo no Uso da IA (TAREFAS, no ai/ai.js), o mesmo do
 // frontend/src/helpers/uso-nomes.js, que a tela mostra.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { describe, it } from "node:test";
 import { TAREFAS, tarefa } from "../rootfs/app/ai/ai.js";
 import { USO_NOMES } from "../frontend/src/helpers/uso-nomes.js";

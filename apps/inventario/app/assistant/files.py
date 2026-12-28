@@ -19,6 +19,7 @@ import settings
 from services import pecas as pecas_m
 from assistant import values
 from assistant import items as assistant_items
+import contextlib
 
 
 _CAMPOS_FOTO = ("nome", "valor", "categoria", "duracao_dias", "usado_em", "detalhes", "zona")
@@ -77,16 +78,14 @@ def _sem_arquivos(arquivos):
         if not isinstance(arquivo, str):  # um PNG ou um PDF: não foi guardado
             continue
         for pasta in (settings.PHOTOS_DIR, settings.THUMBS_DIR):
-            try:
+            with contextlib.suppress(OSError):
                 os.unlink(os.path.join(pasta, arquivo))
-            except OSError:
-                pass
 
 
 def _por_foto(a, quem, anexo, anexos=None) -> str:
-    """As fotos da conversa viram itens: guarda as fotos, lê com a IA daqui o que falta (fora da trava do Store: a leitura demora) e cadastra pelas
-    regras do cadastrar_itens, com as fotos nos itens. Todas as fotos da mensagem. Itens, cada um com as fotos dele (fotos: os números); sem itens
-    nem nome e com várias fotos, a IA lê cada uma e as fotos da mesma coisa ficam juntas, num item; coisas diferentes viram itens diferentes."""
+    """As fotos da conversa viram itens: guarda as fotos, lê com a IA daqui o que falta (fora da trava do Store: a leitura demora) e
+    cadastra pelas regras do cadastrar_itens. itens: cada um com as fotos dele (fotos: os números); sem itens nem nome e com várias
+    fotos, a IA lê cada uma, e as da mesma coisa ficam juntas, num item."""
     cons = a.get("duracao_dias") not in (None, 0) or a.get("usado_em") not in (None, "") or text.fold(str(a.get("comodo") or "")) in ("consumiveis", "consumivel")
     vieram = _vieram(anexo, anexos)
     if not vieram:

@@ -3,7 +3,7 @@
 // falta algo. Um Home Assistant de mentira, duas IAs (uma lê fotos). Uma casa inventada (Ana e Beto).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { AI, cleanText, SO_MATERIAL } from "../rootfs/app/ai/ai.js";
 import { tmpDir, fakeLog } from "./_helpers.mjs";

@@ -1,10 +1,9 @@
-"""Os livros, pela Open Library (openlibrary.org, do Internet Archive): a busca pelo nome ou pelo ISBN (o número do código de barras), os detalhes de
-uma obra e as capas. Só biblioteca padrão, sem conta nem chave. Também pelo Google Books (a busca pelo nome, em português na frente; a chave é
-opcional) e pela BrasilAPI (o ISBN, pelas editoras do Brasil).
+"""Os livros: a busca pelo nome ou pelo ISBN (o código de barras), os detalhes de uma obra e as capas, pela Open Library (openlibrary.org,
+sem conta), pelo Google Books (a busca pelo nome, em português na frente; a chave é opcional) e pela BrasilAPI (o ISBN, pelas editoras do
+Brasil).
 
-A Open Library pede que os apps se identifiquem no User-Agent e não passem de um pedido por segundo (a página dos desenvolvedores dela): o app se
-identifica pelo nome e pelo repositório, e os pedidos saem um de cada vez, com um intervalo. Uma obra é a OL<número>W: o número é o que o app guarda
-(ol). Nada aqui grava: o server.py guarda o que vier."""
+A Open Library pede que os apps se identifiquem no User-Agent e não passem de um pedido por segundo: os pedidos saem um de cada vez, com
+um intervalo. Uma obra é a OL<número>W: o número é o que o app guarda (ol). Nada aqui grava."""
 import html
 import http.client
 import json

@@ -1,7 +1,6 @@
-"""As ferramentas do CorrerIA (o WhatsApp, qualquer IA com MCP e a conversa do CorrerIA): ler e mudar os títulos com as
-mesmas regras da tela (regras.py). O contrato é o mesmo de todos os apps da família: GET /api/integracao/ferramentas dá a
-lista e POST {nome, argumentos, pessoa, cliente} chama uma; um argumento que não vale volta como erro (400) com a frase
-do que vale, para a IA tentar de novo."""
+"""As ferramentas do CorrerIA: ler e mudar os títulos com as mesmas regras da tela (regras.py). O contrato é o de todos os apps da família:
+GET /api/integracao/ferramentas dá a lista, e POST {nome, argumentos, pessoa, cliente} chama uma; um argumento que não vale volta como
+erro (400) com a frase do que vale, para a IA tentar de novo."""
 import json
 from datetime import date, datetime, timedelta
 
@@ -133,7 +132,6 @@ FERRAMENTAS = [
        "nomes). A categoria vale para os títulos do tipo dela.",
        {"titulos": {"type": "array", "items": {"type": "string"}, "description": "Os ids (t…) ou os nomes."}, "situacao": _SIT, "data": _DATA,
         "categoria": _CAT, "quem": _QUEM}, ["titulos"], grava=True),
-    # Os livros
     _f("lendo", "O que estou lendo", "Os livros que a casa está lendo (Lendo: em Quero ler, com a página), com a página em que "
        "parou, de quantas, quem lê e em quantos dias acaba no ritmo da casa."),
     _f("buscar_livro", "Buscar um livro", "Procura um livro pelo nome ou pelo autor (no Google Books, os em português primeiro) "
@@ -155,7 +153,6 @@ FERRAMENTAS = [
        {"titulos": {"type": "array", "items": {"type": "string"}, "description": "Os ids (t…) ou os nomes."}}, ["titulos"],
        grava=True, apaga=True),
     _f("apagar", "Apagar", "Tira um título da lista da casa.", {"titulo": _TIT}, ["titulo"], grava=True, apaga=True),
-    # O que só a tela fazia
     _f("opcoes", "Opções do app", "As opções de agora do OdisseIA: o que a casa controla (filmes, séries, jogos e livros), as "
        "Categorias únicas, o Marcar quem vê, os sensores, o Guardar o que foi concluído, as Novidades dos jogos e se o TMDB e o "
        "IGDB estão ligados, as lojas das bibliotecas de jogos (ligada e conectada), o Menor preço e o Grátis na Epic; "
@@ -537,14 +534,13 @@ def resumo(d, pessoas, hoje=None):
     return "\n".join(out)
 
 
-AGORA_MAX = 40  # As linhas do agora (eram 8, e um quadro do CorrerIA dizia que não havia nada do que ficou de fora)
+AGORA_MAX = 40  # as linhas do agora: cada quadro do CorrerIA mostra só um tipo, e poucas esconderiam as dele
 AGORA_DIAS = 7
 
 
 def texto_agora(d, hoje, novas=None, saem=None, sagas=None):
-    """O que vale agora, em linhas curtas, para o Agora do CorrerIA: {linhas: [{texto, detalhe?, tom?: hoje}], total}. Primeiro o que sai hoje (o
-    episódio de uma série da lista, o filme e o jogo que a casa quer), depois as séries com episódio para ver (o Continuar vendo do Agora daqui),
-    as novidades dos jogos que ninguém leu ainda (novas: {id: quantas}, o cartão Novidades para ler) e, por último, os episódios dos próximos
+    """O que vale agora, para o Agora do CorrerIA: {linhas: [{texto, detalhe?, tom?: hoje}], total}. Primeiro o que sai hoje, depois as
+    séries com episódio para ver, as novidades dos jogos que ninguém leu (novas: {id: quantas}) e, por último, os episódios dos próximos
     dias."""
     h, ate = hoje.isoformat(), (hoje + timedelta(days=AGORA_DIAS)).isoformat()
     itens = []
@@ -575,10 +571,9 @@ def texto_agora(d, hoje, novas=None, saem=None, sagas=None):
 
 
 def chamar(nome, args, d, pessoas, pessoa=None, det=None, agora=None, novas=None, ritmo=None, saem=None, sagas=None):
-    """(texto, mudou). det: os detalhes do TMDB que o server.py já procurou (só no adicionar); novas: as novidades por ler de
-    cada jogo (só no agora); ritmo: quanto cada título anda por dia (só no ver e no lendo; 0.95.0);
-    saem: {id: {"dia", "onde"}} do que vai sair dos streamings da casa (só no ver, no sugerir e no agora; 0.96.0);
-    sagas: as continuações (só no agora; 0.97.0)."""
+    """(texto, mudou). det: os detalhes do TMDB já procurados (só no adicionar); novas: as novidades por ler de cada jogo (só no agora);
+    ritmo: quanto cada título anda por dia (só no ver e no lendo); saem: {id: {"dia", "onde"}} do que vai sair dos streamings da casa (só
+    no ver, no sugerir e no agora); sagas: as continuações (só no agora)."""
     if nome not in POR_NOME:
         raise KeyError(nome)
     a = conferir(nome, args)
@@ -701,7 +696,7 @@ def chamar(nome, args, d, pessoas, pessoa=None, det=None, agora=None, novas=None
             if "categoria" in a:
                 campos["categoria"] = R.achar_categoria(d, t["tipo"], a["categoria"])
             if "temporada" in a or "episodio" in a:
-                # outra temporada sem o episódio ficava com o episódio da temporada de antes (T3 E7 de quem viu T2 E7)
+                # outra temporada sem o episódio não herda o episódio da anterior (T3 E7 de quem viu T2 E7)
                 de = _de_quem(t, a, d, pessoas, pessoa)
                 era = R.onde_parou(t, de)
                 if t["tipo"] == "serie" and "episodio" not in a and a["temporada"] and a["temporada"] != era[0]:

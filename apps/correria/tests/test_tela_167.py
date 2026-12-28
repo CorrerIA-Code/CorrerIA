@@ -3,7 +3,7 @@ que parou, o modelo novo de IA, o mais novo e o melhor custo-benefício. Pessoas
 import json
 import os
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests import test_central as TC
 from tests import test_rondas as R
@@ -404,6 +404,7 @@ class ModeloNovo(ComIAs):
             if segura:
                 return route.continue_()
             segura.append((route, route.fetch()))
+            return None
 
         def com_a_leitura_no_caminho(mudar):
             """A leitura sai, a pessoa muda algo, e só então a resposta de antes chega."""

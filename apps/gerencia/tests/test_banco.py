@@ -5,7 +5,7 @@ import os
 import shutil
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import Servidor, banco_de, casa_que_ja_usava, esvaziar, importar_servidor
 

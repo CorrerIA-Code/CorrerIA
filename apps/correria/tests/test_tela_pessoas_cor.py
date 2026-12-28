@@ -3,7 +3,7 @@ pontinho no lugar do ícone e, marcada, o fundo com 18% da cor e a borda na cor;
 mesmo papel); a cor do app não muda; 390 e 1280 px, escuro e claro. Pessoas inventadas (Ana, Beto)."""
 import os
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests import test_tela as T
 from tests.test_tela_estados import Base

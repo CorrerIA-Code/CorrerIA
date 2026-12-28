@@ -3,7 +3,7 @@
 // dev/fake-ha.mjs, a Ana administra e o Beto não.
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "../_source.mjs";
 import path from "node:path";
 import { Stack, items, rawPost } from "./_harness.mjs";
 import { NAO_SEI } from "../../rootfs/app/shared/administra.js";

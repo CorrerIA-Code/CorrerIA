@@ -2,7 +2,7 @@
 // rotas do servidor. Uma casa inventada (Ana e Beto) e fotos de mentira.
 import { after, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { Fotos, MAX_FOTO, medidaDoJpeg } from "../rootfs/app/data/fotos.js";
 import { fotosDe, hasLinks, linksToText, marcaDaFoto, parseLinks, semFotos } from "../rootfs/app/helpers/links.js";

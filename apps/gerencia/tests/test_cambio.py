@@ -5,7 +5,7 @@ import os
 import unittest
 import urllib.parse
 from datetime import date, datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import ServidorFalso, importar_servidor
 S = importar_servidor()
@@ -151,7 +151,7 @@ class TestFerramentas(unittest.TestCase):
     def test_lancar_em_outra_moeda(self):
         d = dados_base()
         hoje = date(2026, 11, 28)
-        t, mudou = F.chamar("lancar", {"tipo": "despesa", "descricao": "Livro", "valor": 20, "moeda": "dólar", "obs": "presente"}, d, hoje, moedas=MOEDAS)
+        _t, mudou = F.chamar("lancar", {"tipo": "despesa", "descricao": "Livro", "valor": 20, "moeda": "dólar", "obs": "presente"}, d, hoje, moedas=MOEDAS)
         self.assertTrue(mudou)
         l = d["lancamentos"][-1]
         self.assertEqual((l["valor"], l["obs"]), (108.64, "presente · US$ 20,00 a R$ 5,4321 (Banco Central, 27/11)"))

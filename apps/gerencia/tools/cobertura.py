@@ -13,6 +13,7 @@ import tempfile
 import threading
 import types
 import unittest
+from pathlib import Path
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(RAIZ, "app")
@@ -29,7 +30,7 @@ def rastro(frame, evento, arg):
 
 
 def linhas_executaveis(caminho):
-    codigo = compile(open(caminho, encoding="utf-8").read(), caminho, "exec")
+    codigo = compile(Path(caminho).read_text(encoding="utf-8"), caminho, "exec")
     linhas, pilha = set(), [codigo]
     while pilha:
         c = pilha.pop()
@@ -74,7 +75,7 @@ r = unittest.TextTestRunner(verbosity=0, stream=open(os.devnull, "w")).run(suite
 sys.settrace(None)
 threading.settrace(None)
 for nome in os.listdir(pasta):
-    for k, v in json.load(open(os.path.join(pasta, nome))).items():
+    for k, v in json.loads(Path(os.path.join(pasta, nome)).read_text()).items():
         vistos.setdefault(k, set()).update(v)
 print(f"{r.testsRun} testes, {len(r.failures) + len(r.errors)} com problema")
 for teste, _ in r.failures + r.errors:

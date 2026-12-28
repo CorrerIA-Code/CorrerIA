@@ -39,10 +39,9 @@ def precos_da_lista(cfg, of):
 
 
 def totais_por_loja(cfg, of, so_falta=False):
-    """A conta da melhor loja (a do sensor e do Roteiro): para cada loja física acompanhada, quantos itens da
-    lista têm preço nela e quanto dá (com a quantidade; o clube só onde a pessoa é sócia), e a economia contra a média.
-    Da que tem mais itens e, entre elas, a de menor total. [(rede, {itens, total, economia})]. so_falta: só o que
-    falta comprar, como no Roteiro da tela; o sensor da melhor loja segue com a lista toda."""
+    """A conta da melhor loja (a do sensor e do Roteiro): [(rede, {itens, total, economia})], para cada loja física acompanhada, quantos
+    itens da lista têm preço nela, quanto dá (com a quantidade; o clube só onde a pessoa é sócia) e a economia contra a média. Da que tem
+    mais itens e, entre elas, a de menor total. so_falta: só o que falta comprar, como no Roteiro; o sensor segue com a lista toda."""
     info, acompanha = export.redes_acompanhadas(cfg, of)
     socios = set(cfg.get("clubes") or [])
     precos = precos_da_lista(cfg, of)
@@ -64,10 +63,9 @@ def totais_por_loja(cfg, of, so_falta=False):
 
 
 def ofertas_da_lista(cfg, of):
-    """As ofertas vivas (_ofertas_vivas: as lojas acompanhadas, sem as escondidas e, desde a 1.114.0, sem as vencidas) que são um item da lista
-    (ofertas_do_item: a regra do Buscar item e, com tamanho no nome do item, o mesmo tamanho), como no economia_preco. ([{item, produto, loja,
-    preco, preco_normal, desconto, valido_ate}], {itens com oferta}), o maior desconto primeiro. O binary_sensor.economia_oferta e o
-    economia_promocoes. Sem as de um site novo, que no sensor e no quadro do CorrerIA ficariam sem a etiqueta."""
+    """As ofertas vivas (as lojas acompanhadas, sem as escondidas e as vencidas) que são um item da lista (ofertas_do_item): ([{item,
+    produto, loja, preco, preco_normal, desconto, valido_ate}], {itens com oferta}), o maior desconto primeiro. Para o
+    binary_sensor.economia_oferta e o economia_promocoes. Sem as de um site novo, que ali ficariam sem a etiqueta."""
     achadas, com = [], set()
     for prod, o in _pares_da_lista(cfg, [o for o in _ofertas_vivas(cfg, of)[0] if not o.get("site_novo")], shopping_list.nomes_da_lista(cfg)):
         com.add(prod)
@@ -93,9 +91,8 @@ _na_lista_trava = threading.Lock()
 
 
 def ofertas_na_lista(cfg, of, nomes):
-    """{o id da oferta: [os itens da lista que ela é]}, das ofertas vivas, para a página. A regra é a do
-    ofertas_da_lista (o binary_sensor.economia_oferta e o economia_promocoes): antes, o «Está na sua lista» da tela só via o nome
-    que começava pelas mesmas três palavras. nomes: os itens da página, que podem não ter chegado aqui."""
+    """{o id da oferta: [os itens da lista que ela é]}, das ofertas vivas, para o «Está na sua lista» da página, com a mesma regra do
+    ofertas_da_lista. nomes: os itens da página, que podem não ter chegado aqui."""
     nomes = list(dict.fromkeys(x for x in (" ".join(str(n).split())[:120] for n in nomes) if x))
     vivas = _ofertas_vivas(cfg, of)[0]
     modo = meaning.sentido_modo(cfg)  # pelo sentido, os itens disputam a mesma oferta: a conta é da lista toda
@@ -155,10 +152,9 @@ def _linha_oferta(o):
     return t + site_age.site_novo_txt(o) + (f", {g}" if g else "") + f' [{schema.CATS_CORRERIA.get(o["_cat"], o["_cat"])}]'
 
 
-# ----------
-# A oferta é o item? Antes, as letras do item dentro do nome da oferta («ovo» no «Ovomaltine», «leite» no «Leite condensado»,
-# «arroz» na «Farinha de arroz»), sem o número («Arroz 5 kg» no de 1 kg). Agora, a regra do Buscar item (casa_lista: o tipo
-# na frente, a palavra inteira, os COMPOSTOS e o «<x> de <item>»), o plural das palavras curtas («ovo» e «Ovos») e o tamanho.
+# A oferta é o item? A regra é a do Buscar item (casa_lista: o tipo na frente, a palavra inteira, os COMPOSTOS e o «<x> de <item>»), com o
+# plural das palavras curtas («ovo» e «Ovos») e o tamanho. Só as letras não bastam: «ovo» está em «Ovomaltine», e «leite», em «Leite
+# condensado».
 UN_TXT = {"L": "litro", "kg": "kg", "un": "unidade", "m": "metro"}
 
 
@@ -203,11 +199,10 @@ def _tamanho_de_cada(ti, o):
 
 
 def ofertas_do_item(item, ofertas, vetores_de=None, outros=()):
-    """(mesmas, outras): as ofertas que são o item, pela regra do Buscar item (casa_lista, com o plural das palavras curtas
-    pelo _no_numero_do_item). Com tamanho no nome do item («Arroz 5 kg»), a oferta de outro tamanho ou de outra medida vai
-    para outras (para comparar pelo preço por quilo, litro ou unidade); a sem tamanho e a vendida por quilo contam.
-    Com Comparar pelo sentido (vetores_de: _sentido_de), o sentido decide quando tem certeza (_pelo_sentido);
-    outros: os outros itens da lista, que disputam a mesma oferta."""
+    """(mesmas, outras): as ofertas que são o item, pela regra do Buscar item. Com tamanho no nome do item («Arroz 5 kg»), a de outro
+    tamanho ou de outra medida vai para outras, para comparar pelo preço por quilo, litro ou unidade; a sem tamanho e a vendida por quilo
+    contam. Com Comparar pelo sentido (vetores_de), o sentido decide quando tem certeza; outros: os outros itens da lista, que disputam a
+    mesma oferta."""
     if not ofertas or not vocabulary.palavras_busca(item):
         return [], []
     termos = [_no_numero_do_item(item, compare.termo_da_oferta(o.get("produto"))) for o in ofertas]

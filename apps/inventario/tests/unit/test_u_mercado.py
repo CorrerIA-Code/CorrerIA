@@ -4,7 +4,7 @@ limpar."""
 import os
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 

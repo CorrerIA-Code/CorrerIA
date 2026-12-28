@@ -15,7 +15,7 @@ def hoje_br():
 
 
 def data_ok(v):
-    """A data AAAA-MM-DD, se ela existe (2027-02-31 passava), ou None."""
+    """A data AAAA-MM-DD, se ela existe (2027-02-31, não), ou None."""
     return v if isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) and _data_existe(v) else None
 
 

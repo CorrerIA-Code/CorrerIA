@@ -1,6 +1,6 @@
 """A ferramenta identificar_beneficios do CorrerIA (o cartão da tela, no test_tela_beneficios). Bancos e pessoas inventados."""
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import importar_servidor
 

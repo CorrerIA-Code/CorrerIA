@@ -20,7 +20,8 @@ def start(host):
     env = dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099")
     env.pop("RESOLVIA_HOST", None)
     if host: env["RESOLVIA_HOST"] = host
-    pr = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=open(f"{SP}/rva_app.log", "w"), stderr=subprocess.STDOUT)
+    with open(f"{SP}/rva_app.log", "w") as saida:
+        pr = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)
     time.sleep(1.2)
     return pr
 async def opcoes(pg):

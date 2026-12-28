@@ -1,6 +1,7 @@
 # The Catálogo, a list and Tarefas: the app keeps its color inside a list, one Selecionar for both, of which list each row is, the card of a list,
 # Concluídos as the last group, each person in their color in Gráficos and the house without lists.
 import os as _os
+from pathlib import Path
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 import asyncio, datetime, json, os, shutil, subprocess, time, urllib.request
 from playwright.async_api import async_playwright
@@ -12,7 +13,8 @@ TZ = "America/Sao_Paulo"
 DATA, SHARE = f"{SP}/rvt-data", f"{SP}/rvt-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
 os.makedirs(f"{SHARE}/cronologia"); os.makedirs(f"{SP}/shots", exist_ok=True)
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, FAKE_HA_EXTRA="1", TZ=TZ), stdout=open(f"{SP}/rvt_fake.log", "a"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvt_fake.log", "a") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, FAKE_HA_EXTRA="1", TZ=TZ), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 # a routine of the CronologIA in Casa (the row with the lock) and the people with their colors
 js = """const ws = new WebSocket('ws://127.0.0.1:%s/api/websocket'); ws.onmessage = (e) => { const m = JSON.parse(e.data);
@@ -21,9 +23,10 @@ js = """const ws = new WebSocket('ws://127.0.0.1:%s/api/websocket'); ws.onmessag
  else if (m.id === 1) { console.log(JSON.stringify(m.result.items)); ws.close(); } };""" % HA_PORT
 CASA = json.loads(subprocess.check_output(["node", "-e", js]).decode())
 uid = lambda nome: next(i["uid"] for i in CASA if i["summary"] == nome)
-json.dump({"app": "CronologIA", "versao": "1.221.0", "gravado_em": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"), "placar": {"ativo": True, "periodo": "semana", "participantes": ["Ana", "Beto"], "usuarios": {"u-ana": "Ana", "u-beto": "Beto"}},
-           "espelho": {"todo.casa": {uid("Passar pano na casa"): {"pontos": 10, "tipo": "rotina"}}}, "pessoas": [{"nome": "Ana", "pet": False, "cor": "menta"}, {"nome": "Beto", "pet": False, "cor": "lilas"}]}, open(f"{SHARE}/cronologia/integracao.json", "w"))
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"http://127.0.0.1:{HA_PORT}/api", HA_TOKEN="test", BRASILAPI_URL="http://127.0.0.1:9", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=open(f"{SP}/rvt_app.log", "a"), stderr=subprocess.STDOUT)
+Path(f"{SHARE}/cronologia/integracao.json").write_text(json.dumps({"app": "CronologIA", "versao": "1.221.0", "gravado_em": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"), "placar": {"ativo": True, "periodo": "semana", "participantes": ["Ana", "Beto"], "usuarios": {"u-ana": "Ana", "u-beto": "Beto"}},
+           "espelho": {"todo.casa": {uid("Passar pano na casa"): {"pontos": 10, "tipo": "rotina"}}}, "pessoas": [{"nome": "Ana", "pet": False, "cor": "menta"}, {"nome": "Beto", "pet": False, "cor": "lilas"}]}))
+with open(f"{SP}/rvt_app.log", "a") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"http://127.0.0.1:{HA_PORT}/api", HA_TOKEN="test", BRASILAPI_URL="http://127.0.0.1:9", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.0)
 URL = f"http://127.0.0.1:{APP_PORT}/"
 def dev(method, path, body=None):

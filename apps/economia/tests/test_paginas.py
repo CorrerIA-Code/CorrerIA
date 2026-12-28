@@ -216,7 +216,7 @@ class BuscaDoSite(Cenario):
         S.grava_vocab()
         lj.paginas["/s/busca"] = (200, LD.format(json.dumps({"@type": "Product", "name": "Detergente Líquido Neutro Ypê 500ml", "offers": {"price": 2.39}})), "text/html")
         S.gravar_json(S.LOJAS_SITE, {self.o: {"nome": "Mercado S", "regras": [], "busca": "/busca?q={}"}})
-        cat, parcial = S.busca_sites(self.config(lista=[{"produto": "Detergemte Ypê"}]))[0]
+        _cat, parcial = S.busca_sites(self.config(lista=[{"produto": "Detergemte Ypê"}]))[0]
         self.assertEqual(S.valor_total(parcial["Detergemte Ypê"]["precos"]["onli-mercado-s"]), 2.39)
         self.assertIn("Detergente%20Yp%C3%AA", parcial["Detergemte Ypê"]["links"]["onli-mercado-s"], "o link é da busca corrigida")
 
@@ -285,7 +285,7 @@ class PaginasDeOfertas(Cenario):
     def test_validade_na_pagina_e_robots(self):
         S, b = self.S, self.lojas.base
         self.lojas.paginas["/promo/"] = (200, "<p>Ofertas válidas até 30/12/2099</p><div><h3>Arroz Tio João 5 kg</h3><b>R$ 24,90</b></div>", "text/html")
-        ofs, links = S.le_pagina_ofertas(b + "/promo/", [])
+        ofs, _links = S.le_pagina_ofertas(b + "/promo/", [])
         self.assertEqual([o["produto"] for o in ofs], ["Arroz Tio João 5 kg"], "ainda vale")
         self.assertIsNone(S.le_pagina_ofertas(b + "/promo/?x=1", S.robots_regras("User-agent: *\nDisallow: /promo/?x\n")))
         self.ofertas({"categorias": [categoria("farmacias", [("farm-a", "A", 1.0)])]})

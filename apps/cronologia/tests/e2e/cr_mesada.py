@@ -2,6 +2,7 @@
 # Recompensas, o que falta na Tela cheia e o placar que fecha e manda para o cofrinho, com um GerencIA de mentira. Em 390, 320
 # e 1280 px, no claro e no escuro. Pessoas e valores inventados.
 import os, sys, asyncio, json, threading, datetime
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
@@ -40,7 +41,7 @@ st = Stack("crmes", data={
     "score": {"current": {"key": p0.isoformat(), "start": p0.isoformat(), "end": seg.isoformat()},
               "entries": [extra("a", p0, "Davi", 30), extra("b", p0, "Aurora", 1)]}})
 os.makedirs(f"{st.dir}/share/gerencia", exist_ok=True)
-json.dump({"app": "gerencia", "nome": "GerencIA", "url": f"http://127.0.0.1:{srv.server_port}", "ip_url": None, "chave": "segredo", "versao": "1.209.0"}, open(f"{st.dir}/share/gerencia/integracao.json", "w"))
+Path(f"{st.dir}/share/gerencia/integracao.json").write_text(json.dumps({"app": "gerencia", "nome": "GerencIA", "url": f"http://127.0.0.1:{srv.server_port}", "ip_url": None, "chave": "segredo", "versao": "1.209.0"}))
 LARGA = "() => document.documentElement.scrollWidth > innerWidth + 1"
 liso = lambda t: " ".join(t.split())
 

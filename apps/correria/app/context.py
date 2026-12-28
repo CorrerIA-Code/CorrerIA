@@ -50,7 +50,7 @@ EMAILS_ARQ = os.path.join(settings.DATA_DIR, "emails_gov.json")
 EMAILS = emails_gov.Emails(GOOGLE, os.path.join(settings.DATA_DIR, "emails_gov_estado.json"), lambda: store.ler_json(EMAILS_ARQ),
                            lambda d: store.gravar_arquivo(EMAILS_ARQ, json.dumps(d, ensure_ascii=False)), lambda pedido: government_emails.ia_dos_emails(pedido),
                            lambda it: government_emails.chegou_email(it), settings.log, ia_agenda=lambda pedido: government_emails.ia_do_compromisso(pedido), agenda_falta=lambda: government_emails.agenda_falta(),
-                           ia_entrega=lambda pedido: parcels.ia_da_encomenda(pedido), entrega_falta=lambda: parcels.entrega_falta())  # As encomendas
+                           ia_entrega=lambda pedido: parcels.ia_da_encomenda(pedido), entrega_falta=lambda: parcels.entrega_falta())
 # As agendas do Google e do Outlook e as listas do Google Tasks, só no site próprio com a base nele (site/app/lib/fora.js)
 AGENDAS_ARQ = os.path.join(settings.DATA_DIR, "agendas.json")
 MICROSOFT = microsoft_conta.Conta(os.path.join(settings.DATA_DIR, "microsoft.json"), settings.log)

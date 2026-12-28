@@ -4,7 +4,7 @@ import json
 import os
 import sys
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from apoio import APP
 from test_api_rotas import Rotas

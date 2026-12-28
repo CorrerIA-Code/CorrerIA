@@ -1,8 +1,6 @@
-"""O que vai sair do streaming, e em que dia.
-
-O TMDB diz onde o título está, e não até quando. Quem diz é a Streaming Availability, do Movie of the Night, com uma chave grátis (1.000 consultas
-por mês): uma consulta traz, de 25 em 25, tudo o que sai dos streamings do Brasil no próximo mês. O app pergunta de 2 em 2 dias só pelos que a casa
-assina, guarda o dia de cada título e olha a lista daqui; nada da lista vai para lá. Só biblioteca padrão; quem grava é o server.py."""
+"""O que vai sair do streaming, e em que dia. O TMDB diz onde o título está, e não até quando. Quem diz é a Streaming Availability, do Movie
+of the Night, com uma chave grátis (1.000 consultas por mês): uma consulta traz, de 25 em 25, tudo o que sai dos streamings do Brasil no
+próximo mês. O app pergunta de 2 em 2 dias só pelos que a casa assina e olha a lista daqui; nada da lista vai para lá."""
 import http.client
 import json
 import re

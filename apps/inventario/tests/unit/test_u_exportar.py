@@ -13,7 +13,7 @@ import tempfile
 import unittest
 import zipfile
 from datetime import datetime
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, helpers, server as S
 
@@ -221,7 +221,7 @@ class ZipCompleto(UnitBase):
         helpers.write_file(os.path.join(S.THUMBS_DIR, "sala-parede.jpg"), helpers.jpeg())
         self.store.room("sala")["photos"].append({"file": "sala-parede.jpg", "label": "Parede"})
         names = set(self.abrir().namelist())
-        self.assertTrue({"photos/sala-parede.jpg", "thumbs/sala-parede.jpg"} <= names)
+        self.assertLessEqual({"photos/sala-parede.jpg", "thumbs/sala-parede.jpg"}, names)
 
     def test_foto_citada_sem_arquivo_fica_de_fora_sem_erro(self):
         self.item("sal-001")["photos"] = ["sala-1.jpg", "sumiu.jpg"]

@@ -2,7 +2,7 @@
 do Filtros das Mídias e O que ver hoje só com o que está neles. A casa é inventada (Ana e Beto)."""
 import unittest
 
-from tests import apoio, test_tela as T, test_tela_ingresso as I, test_tela_mais as M
+from tests import test_tela as T, test_tela_ingresso as I, test_tela_mais as M
 from tests.apoio import S
 
 ANA, BETO = "person.ana", "person.beto"

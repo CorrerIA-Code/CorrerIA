@@ -1,17 +1,16 @@
-"""Dicas de economia em assinaturas.
+"""As dicas de economia em assinaturas. Só entra o que dá para conferir na origem:
 
-Só entra o que dá para conferir na origem:
-1. a assinatura é reconhecida pelo nome (catálogo abaixo, cada uma com a página oficial de preços);
-2. o app abre a página oficial e a IA do Home Assistant lista os planos que aparecem lá;
+1. a assinatura é reconhecida pelo nome (o catálogo abaixo, cada uma com a página oficial de preços);
+2. o app abre a página oficial, e a IA lista os planos que aparecem lá;
 3. cada preço só vale se o trecho citado pela IA estiver escrito na página, com aquele número;
-4. o valor que a pessoa paga precisa bater com o preço mensal de um único plano.
-"""
+4. o valor que a pessoa paga precisa bater com o preço mensal de um único plano."""
 import html
 import re
 import unicodedata
+import contextlib
 
 CATALOGO = [
-    # Na tela, Home Assistant Cloud (o padrão da família); o nome de antes fica para a IA achar os preços
+    # O nome na tela é Home Assistant Cloud; o Nabu Casa fica para a IA achar os preços
     {"id": "nabucasa", "nome": "Nabu Casa (Home Assistant Cloud)", "curto": "Home Assistant Cloud",
      "padrao": r"\bnabu ?casa\b|\bhome assistant cloud\b|\bha cloud\b",
      "url": "https://www.nabucasa.com/pricing/"},
@@ -115,10 +114,8 @@ def numeros(t):
             v = tok if len(tok) - tok.rfind(".") - 1 in (1, 2) and tok.count(".") == 1 else tok.replace(".", "")
         else:
             v = tok
-        try:
+        with contextlib.suppress(ValueError):
             out.add(round(float(v), 2))
-        except ValueError:
-            pass
     return out
 
 

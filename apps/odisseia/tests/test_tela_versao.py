@@ -2,7 +2,7 @@
 Dados. O mesmo servidor de mentira do tests/test_tela.py; títulos inventados."""
 import json
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio
 from tests import test_tela as T

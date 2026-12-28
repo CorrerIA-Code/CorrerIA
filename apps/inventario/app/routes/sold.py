@@ -72,9 +72,8 @@ def r_odiado_edit(h, lista, oid, query):
 
 
 def r_amado_add(h, query):
-    """POST /api/amados {tipo, nome, porque?, id?, at?, by?}: o Desfazer do Tirar dos amados (a marca ou o produto
-    amado no EconomIA). Também o Amar marca ou produto da tela, sem id, at nem by (o quando é agora e o quem, a pessoa
-    da tela); as mesmas regras dos odiados (o nome é obrigatório; o mesmo tipo e nome não repete)."""
+    """POST /api/amados {tipo, nome, porque?, id?, at?, by?}: o Amar marca ou produto da tela (sem id, at nem by) e o Desfazer do Tirar dos
+    amados. As mesmas regras dos odiados: o nome é obrigatório; o mesmo tipo e nome não repete."""
     body = h.read_body() or {}
     with store.STORE.lock:
         out = {"amado": store.STORE.add_odiado(body, h.user(), "amados"), "rev": store.STORE.data["rev"]}

@@ -3,7 +3,7 @@ detalhes, as capas e os erros, sempre em português."""
 import re
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio
 from tests.apoio import S

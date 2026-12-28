@@ -5,7 +5,7 @@ inventada: nenhum e-mail, conta ou órgão de verdade."""
 import threading
 import unittest
 import urllib.parse
-from unittest import mock
+import unittest.mock as mock
 
 from tests.google_falso import CID, DESLIGADA, LER_GMAIL, SEGREDO, erro
 from tests.regua import Regua

@@ -3,7 +3,7 @@ outro valor recalcula os impostos e dá baixa no plano de saúde junto; o formul
 com IA preenche o bruto, os impostos em % e as despesas ligadas e confere com o líquido; o CSV traz os descontos."""
 import os, sys, json, urllib.request
 from playwright.sync_api import sync_playwright
-from _confere import igual, tem, sim, perto, valores, valores_s, mes, foto
+from _confere import igual, tem, perto, valores, mes, foto
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'app'))
 from services import calc
 SP=sys.argv[1]; erros=[]

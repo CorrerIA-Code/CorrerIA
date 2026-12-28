@@ -13,10 +13,9 @@ _uso_local = threading.local()  # quantas chamadas a busca desta thread fez
 SENSOR_USO = "sensor.economia_ia_hoje"
 
 
-# O nome de cada pedido à IA. É o task_name que vai para o Home Assistant e para o CorrerIA (o Uso da IA de lá agrupa por ele) e o nome do tipo no
-# Uso da IA daqui (o USO_TIPO do painel é igual). Um nome por tipo, sem loja, clube nem categoria dentro: o folheto, as capas e o post do Instagram
-# também são «Ler os encartes das lojas». Até 40 letras, que o CorrerIA corta o resto; o sentido (os vetores) não vai como task_name: o nome é o que
-# o CorrerIA dá a esse uso.
+# O nome de cada pedido à IA: o task_name que vai para o Home Assistant e para o CorrerIA (o Uso da IA de lá agrupa por ele) e o nome do
+# tipo no Uso da IA daqui (igual ao USO_TIPO da tela). Um nome por tipo, sem loja, clube nem categoria dentro. Até 40 letras: o CorrerIA
+# corta o resto. O sentido (os vetores) não vai como task_name: o nome é o que o CorrerIA dá a esse uso.
 TAREFAS_IA = {
     "busca": "Pesquisar preços da lista na internet",
     "itens": "Pesquisar de novo os itens sem preço",

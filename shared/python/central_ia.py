@@ -1,27 +1,19 @@
 """A central do CorrerIA nos apps em Python: o Claude, o Gemini e o ChatGPT de lá nas caixas de seleção das IAs, sem a chave sair do
-CorrerIA. O contrato é a «Central do CorrerIA (v1)» do CONTRATO.md do CorrerIA; os ids, os textos e os erros são os do lib/correria.js
-dos apps em Node.
+CorrerIA. O contrato está no contract-central.md, na skill ai-standards; os ids, os textos e os erros são os do correria.js dos apps em
+Node.
 
-Igual nos apps em Python (tools/iguais.py): nada aqui é de um app só. O app diz onde está o arquivo (arquivo(share do app)), se a opção
-CorrerIA está ligada nele, a chave do correria.json dele e o id dele. Só biblioteca padrão.
+O app diz onde está o arquivo (arquivo(share do app)), se a opção CorrerIA está ligada nele, a chave do correria.json dele e o id dele.
+Qual pedido é uma pesquisa e quais caixas mostram o quê ficam no app.
 
-GerencIA: o pesquisar do CorrerIA. Com o central.json dizendo "gerar": {"pesquisar": true}, o ler e cada entrada do opcoes levam
-pesquisar: True (sem ele, o CorrerIA antigo, nada muda); gerar(... pesquisar=True) pede a IA de pesquisar na internet (o Claude com a
-busca na web, o Gemini com a Busca do Google) e vai sem anexos (com eles, a central devolve 400); sem o pesquisar no central.json, é a
-escolhida que saiu (Erro gone). Qual pedido é uma pesquisa e quais caixas mostram o quê ficam no app.
+- "gerar": {"pesquisar": true} no central.json: gerar(... pesquisar=True) pede a busca na web e vai sem anexos (com eles, a central
+devolve 400). Sem isso, a IA de pesquisar é uma escolhida que saiu (Erro gone).
+- "falas": {"rota", "ia": [{"id", "nome"}]}: quais passam a fala para texto; só então o pedido leva a ia escolhida. Sem o falas (um
+CorrerIA antigo), só o Gemini, pelo "transcrever": {"rota", "nome"}.
 
-CorrerIA: Falar pelo Gemini. Com o central.json dizendo "transcrever": {"rota", "nome"} (a chave do Gemini está lá), o fala é o nome dele
-para a lista da Fala para texto e o transcrever passa o áudio para texto.
-
-CorrerIA: o ChatGPT de lá, nas mesmas caixas. O central.json diz em "falas": {"rota", "ia": [{"id", "nome"}]} quais passam a fala para
-texto; só então o pedido leva a ia escolhida. Sem o falas (o CorrerIA de antes), só o Gemini, pelo "transcrever".
-
-opcoes(arq) as entradas das caixas de seleção: [{id, nome, imagens, central, modelo,
- pesquisar?}]
- gerar(arq, ia, chave, app, pedido, arquivos, pesquisar=False)
- o pedido do ai_task.generate_data -> {data, ia, modelo, uso}
- fala(arq, ia) o nome do Gemini ou do ChatGPT na Fala para texto ("" sem ele)
- transcrever(arq, chave, app, pcm, ia) o áudio (PCM de 16 kHz, 16 bits, mono) -> {texto, modelo, uso}"""
+opcoes(arq): as entradas das caixas de seleção, [{id, nome, imagens, central, modelo, pesquisar?}]
+gerar(arq, ia, chave, app, pedido, arquivos, pesquisar=False): o pedido do ai_task.generate_data -> {data, ia, modelo, uso}
+fala(arq, ia): o nome do Gemini ou do ChatGPT na Fala para texto ("" sem ele)
+transcrever(arq, chave, app, pcm, ia): o áudio (PCM de 16 kHz, 16 bits, mono) -> {texto, modelo, uso}"""
 import base64
 import http.client
 import json
@@ -102,10 +94,9 @@ def _nome(x, ident):
 
 
 def ler(arq):
-    """O central.json conferido: {url, ip_url, rota, ia: [{id, nome, modelo}], pesquisar?: True, falas: {id: {rota, nome,
-     escolhe}}} (ia vazia sem gerar ou sem endereço; pesquisar, GerencIA: o gerar aceita o pesquisar; falas: as que
-     passam a fala para texto; escolhe: o pedido diz qual), ou None (sem o arquivo: o CorrerIA sem chave nenhuma, ou não
-     instalado)."""
+    """O central.json conferido: {url, ip_url, rota, ia: [{id, nome, modelo}], pesquisar?: True, falas: {id: {rota, nome, escolhe}}}, ou
+    None sem o arquivo (o CorrerIA sem chave nenhuma, ou não instalado). ia: vazia sem gerar ou sem endereço; falas: as que passam a fala
+    para texto; escolhe: o pedido diz qual."""
     try:
         with open(arq, encoding="utf-8") as f:
             c = json.load(f)
@@ -132,17 +123,17 @@ def ler(arq):
 
 
 def opcoes(arq):
-    """O Claude, o Gemini e o ChatGPT do CorrerIA para as caixas de seleção, ao lado das tarefas de IA do Home Assistant: só o que o
-     central.json lista. Quem chama confere antes a opção CorrerIA do app (desligada: arq None, nada). pesquisar: True
-     quando o CorrerIA pesquisa na internet: a caixa de pesquisar do app também as mostra."""
+    """As IAs do CorrerIA para as caixas de seleção, ao lado das tarefas de IA do Home Assistant: só o que o central.json lista. Quem chama
+    confere antes a opção CorrerIA do app (desligada: arq None, nada). pesquisar: True quando a caixa de pesquisar do app também as
+    mostra."""
     c = ler(arq) if arq else None
     p = {"pesquisar": True} if (c or {}).get("pesquisar") else {}
     return [{"id": x["id"], "nome": x["nome"], "imagens": True, "central": True, "modelo": x["modelo"], **p} for x in (c or {}).get("ia", [])]
 
 
 def anexos(arquivos):
-    """Os arquivos de um pedido, [(conteúdo, mime)] ou [(conteúdo, mime, nome)] (o conteúdo em bytes ou em base64, com ou
-    sem o começo data:…;base64,), como a central recebe: [{nome, tipo, base64}], conferidos."""
+    """Os arquivos de um pedido, [(conteúdo, mime)] ou [(conteúdo, mime, nome)] (o conteúdo em bytes ou em base64, com ou sem o começo
+    data:…;base64,), como a central recebe: [{nome, tipo, base64}], conferidos."""
     lista = list(arquivos or [])
     if len(lista) > MAX_ANEXOS:
         raise Erro("invalid_format", LIMITE)
@@ -190,10 +181,8 @@ def _tempo_esgotado(e):
 
 def gerar(arq, ia, chave, app, pedido, arquivos=(), timeout=TEMPO, log=None, pesquisar=False):
     """Um pedido à central -> {data, ia, modelo, uso: {entrada, saida, custo_usd}}. pedido: o mesmo do ai_task.generate_data ({task_name,
-     instructions, structure?}); arquivos: os de anexos. arq None: a opção CorrerIA desligada no app. pesquisar: a IA de
-     pesquisar na internet, sem os arquivos; só com o pesquisar no central.json. Nunca outra IA no lugar da escolhida: o que falha é um
-     Erro, com o
-     texto para a pessoa."""
+    instructions, structure?}); arquivos: os de anexos. arq None: a opção CorrerIA desligada no app. pesquisar: com a busca na web, sem
+    os arquivos. Nunca outra IA no lugar da escolhida: o que falha é um Erro, com o texto para a pessoa."""
     c = ler(arq) if arq else None
     if not c or not any(x["id"] == ia for x in c["ia"]) or (pesquisar and not c.get("pesquisar")):
         raise Erro("gone", saiu(ia))

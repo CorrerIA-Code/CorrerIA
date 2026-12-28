@@ -34,11 +34,11 @@ def triage_prompt(items: list[dict]) -> str:
              + f" [{cats.get(i.get('cat'), 'Outros')}]" for i in items]
     return "\n".join([
         "Você ajuda a acompanhar as novidades dos equipamentos de uma casa no Brasil.",
-        "Para cada item abaixo, diga se vale procurar novidades na internet: atualizações de firmware ou software, modelo novo, "
-        "lançamentos, recalls ou fim de suporte.",
+        ("Para cada item abaixo, diga se vale procurar novidades na internet: atualizações de firmware ou software, modelo novo, "
+        "lançamentos, recalls ou fim de suporte."),
         "Vale para eletrônicos, eletrodomésticos, aparelhos conectados, ferramentas elétricas, veículos e equipamentos com marca ou modelo.",
-        "Não vale para móveis (cama, mesa, cadeira, sofá, armário, estante), decoração, quadros, tapetes, roupa de cama, toalhas, "
-        "utensílios simples (panelas, pratos, talheres), plantas, livros, roupas e coisas sem marca nem modelo.",
+        ("Não vale para móveis (cama, mesa, cadeira, sofá, armário, estante), decoração, quadros, tapetes, roupa de cama, toalhas, "
+        "utensílios simples (panelas, pratos, talheres), plantas, livros, roupas e coisas sem marca nem modelo."),
         "",
         "Itens (id: nome — detalhes [categoria]):",
         *lines,

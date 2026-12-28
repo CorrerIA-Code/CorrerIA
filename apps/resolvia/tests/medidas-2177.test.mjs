@@ -2,7 +2,7 @@
 // letra clara demais, o cursor que chega atrasado e as medidas.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "./_source.mjs";
 import { PALETTE, colorVars } from "../frontend/src/helpers/util.js";
 
 const ler = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
@@ -10,6 +10,8 @@ const semNotas = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "");
 const FONTES = readdirSync(new URL("../frontend/src/", import.meta.url)).filter((f) => f.endsWith(".js"));
 /** As regras de um CSS: [seletor, corpo], sem os comentários. */
 const regras = (s) => [...semNotas(s).matchAll(/([^{}]*)\{([^{}]*)\}/g)].map((m) => [m[1].replace(/\s+/g, " ").trim(), m[2].replace(/\s+/g, " ").trim()]);
+/** O nome de quem diz: o CSS do app, em partes, é um só. */
+const nomeDe = (f) => (f.includes("/styles/") ? "styles.js" : f.split("/").at(-1));
 const CSS = ler("frontend/src/styles/styles.js");
 const REGRAS = regras(CSS);
 /** O valor de uma propriedade num seletor (a última regra que diz é a que vale). */
@@ -65,7 +67,7 @@ describe("2.177.0: o cursor não chega atrasado", () => {
         relogios++;
         const corpo = dentro(s, m.index + m[0].length - 1);
         // a janela das opções de uma caixa: o cursor vai para a opção escolhida, e escrever já procura
-        if (/\.focus\(/.test(corpo)) assert.equal(f, "selectsheet.js", `${f}: ${corpo.slice(0, 120)}`);
+        if (/\.focus\(/.test(corpo)) assert.equal(f, "shared/selectsheet.js", `${f}: ${corpo.slice(0, 120)}`);
       }
     }
     assert.ok(relogios > 20, `${relogios}`);
@@ -127,7 +129,7 @@ describe("2.177.0 (RE-T32, RE-T33, RE-T34 e RE-T38): o que estava fora do lugar"
     const pagina = semNotas(ler("rootfs/app/www/index.html"));
     const m = /@media \(min-width: 1000px\) \{\s*html:not\(\[data-janela\]\) \.ss-wrap \{ padding-left: (\d+px); \}/.exec(pagina);
     assert.ok(m, "as caixas de escolha abrem fora do app: o estilo é o da página");
-    assert.equal(m[1], /--rv-side-w: (\d+px);/.exec(CSS)[1], "a mesma largura da barra");
+    assert.equal(m[1], /:host \{[\s\S]*?--rv-side-w: (\d+px);/.exec(CSS)[1], "a mesma largura da barra");
   });
 
   it("a foto grande cabe inteira, em pé também, e o aviso do lugar dela se lê no escuro", () => {
@@ -151,7 +153,7 @@ describe("2.177.0: o nome principal de uma linha sai inteiro", () => {
   it("«…» e limite de linhas só no texto de apoio, nas etiquetas, no valor de um campo e nos botões (o semcorte.js cuida deles)", () => {
     const corta = [];
     for (const f of [...FONTES.map((x) => `frontend/src/${x}`), "rootfs/app/reports/report.js"])
-      for (const [sel, corpo] of regras(ler(f))) if (/text-overflow: ?ellipsis|line-clamp: ?\d/.test(corpo)) corta.push(`${f.split("/").at(-1)} ${sel.split(" ").slice(-2).join(" ")}`);
+      for (const [sel, corpo] of regras(ler(f))) if (/text-overflow: ?ellipsis|line-clamp: ?\d/.test(corpo)) corta.push(`${nomeDe(f)} ${sel.split(" ").slice(-2).join(" ")}`);
     assert.deepEqual(corta.sort(), [
       "busca.js .busca-linha input",
       "chat.js .chat-file-n",
@@ -187,9 +189,9 @@ describe("2.177.0: o nome principal de uma linha sai inteiro", () => {
 describe("2.177.0 (FA-V06): nenhuma letra com menos de 12 px", () => {
   it("fora a marca do rodapé (Sobre e Relatório) e as datas embaixo das colunas do Relatório", () => {
     const miudas = [];
-    for (const f of [...FONTES.map((x) => `frontend/src/${x}`), ...["report", "pdf"].map((x) => `rootfs/app/lib/${x}.js`), "rootfs/app/www/index.html"])
+    for (const f of [...FONTES.map((x) => `frontend/src/${x}`), "rootfs/app/reports/report.js", "rootfs/app/shared/pdf.js", "rootfs/app/www/index.html"])
       for (const [sel, corpo] of regras(ler(f)))
-        for (const m of corpo.matchAll(/(?:font-size: ?|font: ?(?:\d+ )?)([\d.]+)px/g)) if (+m[1] < 12) miudas.push(`${f.split("/").at(-1)} ${sel.split(" ").slice(-2).join(" ")}`);
+        for (const m of corpo.matchAll(/(?:font-size: ?|font: ?(?:\d+ )?)([\d.]+)px/g)) if (+m[1] < 12) miudas.push(`${nomeDe(f)} ${sel.split(" ").slice(-2).join(" ")}`);
     assert.deepEqual(miudas.sort(), ["about.js .ab-what", "report.js .col small", "report.js .marca small"]);
   });
 });

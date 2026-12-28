@@ -2,7 +2,7 @@
 salvar, o apagar com o Desfazer e quem não administra. Casa inventada (Ana, Beto, Davi, Carla e a Escola); CORRERIA_PRINTS=<pasta> guarda as
 fotos."""
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import AppFalso, no_site
 from tests.test_tela_172 import TELAS, CasaEmDia, S

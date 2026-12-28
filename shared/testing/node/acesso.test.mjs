@@ -4,13 +4,12 @@
 import { beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import os from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
 
-const app = ["memoria", "resolvia", "cronologia"].find((a) => fs.existsSync(new URL(`../${a}/rootfs/app/server.js`, import.meta.url)));
-const A = await import(new URL(`../${app}/rootfs/app/shared/acesso.js`, import.meta.url));
+const A = await import(new URL("../rootfs/app/shared/acesso.js", import.meta.url));
 
 const LOGINS = () => [
   { id: "u-ana", name: "ana", is_owner: true, is_active: true, group_ids: [] },
@@ -276,7 +275,7 @@ describe("Fora daqui", () => {
   });
 
   it("a proteção do app deixa ler o dos outros: o Home Assistant barra o que não está no apparmor.txt", () => {
-    const perfil = fs.readFileSync(new URL(`../${app}/apparmor.txt`, import.meta.url), "utf8");
+    const perfil = fs.readFileSync(new URL("../apparmor.txt", import.meta.url), "utf8");
     assert.match(perfil, /\/share\/\*\/\{acesso,integracao\}\.json r,/);
   });
 });

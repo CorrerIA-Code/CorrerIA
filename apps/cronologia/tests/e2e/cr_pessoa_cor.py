@@ -2,6 +2,7 @@
 # tingido e a borda na cor), no `pessoas` do share/cronologia/integracao.json, e o tema que não muda. A régua contra o outro botão de escolha da
 # mesma janela, em 390 e 1280 px.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 import asyncio, json, os, subprocess, time, shutil
 from playwright.async_api import async_playwright
@@ -16,12 +17,13 @@ def check(c, label):
 data = f"{SP}/crpc-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share"); os.makedirs(f"{SP}/shots", exist_ok=True)
 # a Aurora tem o calendário dela (lilás); o Davi não; o Rex é um pet (inventados)
-json.dump({"app": {"people": {"Rex": {"pet": True}}, "score": {"enabled": True, "participants": ["Aurora", "Davi"], "period": "semana"}},
-           "calendars": {"calendar.pessoal": {"name": "Pessoal (Aurora)", "color": "lilas"}}}, open(f"{data}/cronologia.json", "w"))
+Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"people": {"Rex": {"pet": True}}, "score": {"enabled": True, "participants": ["Aurora", "Davi"], "period": "semana"}},
+           "calendars": {"calendar.pessoal": {"name": "Pessoal (Aurora)", "color": "lilas"}}}))
 procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT))
+with open(f"{data}/app.log", "w") as saida:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT))
 time.sleep(1.3)
 
 REGUA = """((novo, ref) => {
@@ -56,7 +58,7 @@ TEMA = """(el) => { const r = el.renderRoot, c = getComputedStyle(el), s = r.que
 INTEGRACAO = f"{data}/share/cronologia/integracao.json"
 def pessoas():
     try:
-        return {p["nome"]: p for p in json.load(open(INTEGRACAO, encoding="utf-8")).get("pessoas", [])}
+        return {p["nome"]: p for p in json.loads(Path(INTEGRACAO).read_text(encoding="utf-8")).get("pessoas", [])}
     except Exception:
         return {}
 

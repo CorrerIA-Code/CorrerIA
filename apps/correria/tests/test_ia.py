@@ -137,7 +137,7 @@ class TestAgente(unittest.TestCase):
 
     def test_a_ia_nao_diz_que_fez_nem_que_viu_a_foto(self):
         """Antes do sim nada foi feito, e a IA só fala da foto depois de uma ferramenta que a lê."""
-        from unittest import mock
+        import unittest.mock as mock
         prop = {"chamar": [{"ferramenta": "gerencia_lancar", "argumentos": {"descricao": "Feira", "valor": 3}, "resumo": "Lançar R$ 3,00 de Feira"}]}
         r = self.agente(dict(prop, resposta="Feito! Cadastrei os itens como consumíveis. Se não houver mais nada, toque em Próxima.")).responder(self.hist("lança"), ANA, "correria", "CorrerIA", AGORA)
         self.assertEqual(r["resposta"], "Vou fazer isto:\n- Lançar R$ 3,00 de Feira\n\nToque em *Sim* para confirmar.", "o «Feito!» da IA sai: nada foi feito ainda")
@@ -198,7 +198,7 @@ class TestAgente(unittest.TestCase):
 
     def test_o_nome_de_outra_foto_nao_vale(self):
         """Sem ler o arquivo novo, o nome que a pessoa não disse volta para a IA; insistindo, sai e o app lê a foto."""
-        from unittest import mock
+        import unittest.mock as mock
         base = next(f for f in self.ferr.todas() if f["grava"])
         guarda = dict(base, id="gerencia_cadastrar_por_foto", nome="cadastrar_por_foto", titulo="Cadastrar pela foto", anexo=["image/jpeg"],
                       entrada={"type": "object", "properties": {"comodo": {"type": "string"}, "nome": {"type": "string"}}, "required": ["comodo"]})
@@ -227,7 +227,7 @@ class TestAgente(unittest.TestCase):
 
     def test_1_101_varias_fotos_e_os_nomes_dos_itens(self):
         """Com várias fotos, a IA lê antes e faz um cadastro por coisa; o nome de um item que ninguém leu nem a pessoa disse também volta para a IA."""
-        from unittest import mock
+        import unittest.mock as mock
         self.assertTrue(I.nome_de_fora({"itens": [{"nome": "Ventilador"}, {"nome": "Hub USB"}]}, "põe o ventilador na sala"))
         self.assertFalse(I.nome_de_fora({"itens": [{"nome": "Ventilador"}, {"fotos": [2]}]}, "põe o ventilador na sala"))
         self.assertEqual(I.nomes_de({"itens": "x"}), [])
@@ -255,7 +255,7 @@ class TestAgente(unittest.TestCase):
 
     def test_o_arquivo_e_lido_uma_vez_por_conversa(self):
         """A leitura do arquivo fica guardada; a mesma leitura não chama o app de novo e as respostas seguintes falam dela."""
-        from unittest import mock
+        import unittest.mock as mock
         base = next(f for f in self.ferr.todas() if not f["grava"])
         leitora = dict(base, id="gerencia_ler_arquivo", nome="ler_arquivo", anexo=["image/jpeg"])
         foto, lido = {"tipo": "image/jpeg", "nome": "f", "b64": "x"}, {}
@@ -282,7 +282,7 @@ class TestAgente(unittest.TestCase):
     def test_lembrancas_passos_e_ordem_escondida(self):
         """As lembranças da casa vão em toda conversa e a IA guarda uma nova pelo sim; a tela sabe o passo de agora; uma ordem de apagar que veio do
         material lido (um arquivo, a internet) volta para a IA; os argumentos em texto viram objeto."""
-        from unittest import mock
+        import unittest.mock as mock
         self.ia = IAFalsa({"chamar": [{"ferramenta": "correria_lembrar", "argumentos": '{"fato": "A feira é no sábado"}', "resumo": "Lembrar que a feira é no sábado"}]})
         ag = I.Agente(self.ferr, self.ia, print, lembrancas=lambda: ["Creme é sempre Higiene", " "])
         r = ag.responder(self.hist("lembra que a feira é no sábado"), ANA, "correria", "CorrerIA", AGORA)

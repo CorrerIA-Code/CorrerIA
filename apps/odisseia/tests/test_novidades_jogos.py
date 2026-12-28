@@ -4,7 +4,7 @@ import json
 import os
 import unittest
 from datetime import datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests import apoio
 from tests.apoio import S
@@ -144,7 +144,7 @@ class TestBuscar(Base):
         self.assertEqual(st, 200)
         self.assertNotIn("nova", next(j for j in r["jogos"] if j["id"] == self.torre)["res"]["novidades"][0], "abriu: deixa de ser nova")
         # buscar de novo (sem forcar, há menos de 3 dias): o guardado, sem a IA
-        r = self.pedir("POST", "/api/novidades", {"acao": "buscar", "id": self.torre, "forcar": False})[1]
+        self.pedir("POST", "/api/novidades", {"acao": "buscar", "id": self.torre, "forcar": False})[1]
         self.assertEqual(len(self.pedidos), 1, "o guardado: sem chamar a IA")
         # forçado (o Buscar de novo): a mesma temporada, escrita de outro jeito, não é nova; a atualização é
         r = self.pedir("POST", "/api/novidades", {"acao": "buscar", "id": self.torre, "forcar": True})[1]
@@ -599,7 +599,7 @@ class TestFerramenta(Base):
         with mock.patch.object(S.AVISOS, "pessoas", return_value=[{"id": "person.ana", "nome": "Ana", "user_id": "u-ana", "celulares": []}]):
             self.assertEqual(S.nov_avisar([("Torre do Relógio", [{"tipo": "temporada", "titulo": "T"}])]), 0, "sem celular")
         with mock.patch.object(S.AVISOS, "enviar", return_value=0):
-            st, r = self.pedir("POST", "/api/novidades", {"acao": "testar"})
+            _st, r = self.pedir("POST", "/api/novidades", {"acao": "testar"})
         self.assertIn("não aceitou o aviso", r["erro"])
         # a conferência numa thread que cai diz o erro
         with mock.patch.object(S, "nov_conferir", side_effect=RuntimeError("quebrou")):

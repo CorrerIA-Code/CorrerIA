@@ -1,7 +1,7 @@
 """OdisseIA 0.86.0, no navegador: o Cada um no seu da ficha e o Continuar vendo de quem está na tela. A casa é inventada (Ana e Beto) e o hoje é
 24/11/2026."""
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests import test_tela as T, test_tela_ingresso as I, test_tela_mais as M
 from tests.apoio import S

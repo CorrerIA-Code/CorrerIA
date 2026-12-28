@@ -2,7 +2,7 @@
 // da tarefa num quadro, e o InventarIA recebe o salvo depois de gravar (ou de apagar) e o fechou sem mudança.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { painel, telaDe } from "./_painel.mjs";
 import { novoPedido, JanelaMixin } from "../frontend/src/core/janela.js";
 

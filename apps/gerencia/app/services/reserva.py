@@ -1,8 +1,7 @@
-"""Quantos meses a casa vive com o que dá para sacar na hora.
-
-O que conta: os seus investimentos com liquidez diária, sem ações, ouro e bens, que podem valer menos no dia de vender. O gasto de um mês é o do meio
-dos últimos 6 meses fechados (um mês com uma compra grande não puxa a conta), sem os aportes, mais a parte por mês do que vence de vez em quando (o
-IPVA, o seguro). A meta, em meses, fica em ajustes.reserva_meta. As mesmas contas do reservaDaCasa do investments.js. Só biblioteca padrão do Python."""
+"""Quantos meses a casa vive com o que dá para sacar na hora: os investimentos da pessoa com liquidez diária, sem ações, ouro e bens, que
+podem valer menos no dia de vender. O gasto de um mês é o do meio dos últimos 6 meses fechados (um mês com uma compra grande não puxa a
+conta), sem os aportes, mais a parte por mês do que vence de vez em quando (o IPVA, o seguro). A meta, em meses, fica em
+ajustes.reserva_meta. As mesmas contas do reservaDaCasa da tela."""
 import math
 from datetime import date
 
@@ -15,7 +14,7 @@ MESES, META, META_ATE = 6, 6, 60
 
 def limpar_ajustes(aj):
     m = aj.get("reserva_meta")
-    aj["reserva_meta"] = int(m) if isinstance(m, (int, float)) and not isinstance(m, bool) and m == m and 1 <= m <= META_ATE else META
+    aj["reserva_meta"] = int(m) if isinstance(m, (int, float)) and not isinstance(m, bool) and not math.isnan(m) and 1 <= m <= META_ATE else META
 
 
 def investimentos(d):

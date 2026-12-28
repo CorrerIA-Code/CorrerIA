@@ -3,7 +3,7 @@
 (SE-VA2: sensores_mandados, sumiu_do_home_assistant, sensores_volta, usage_sensor_loop), com o Home Assistant simulado. Hoje é 2026-11-04, uma
 quarta (INV_HOJE)."""
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, helpers, server as S
 

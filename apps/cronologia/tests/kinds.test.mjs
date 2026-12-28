@@ -3,7 +3,7 @@
 import { at, ymd, isoLocal } from "./helpers.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import {
   personCalendar,
   NOW_CARDS,
@@ -124,7 +124,7 @@ describe("formatMoney", () => {
   });
   it("nothing on the server asks the language of Node", () => {
     const app = new URL("../rootfs/app/", import.meta.url);
-    const arqs = ["server.js", ...fs.readdirSync(new URL("lib/", app)).filter((f) => f.endsWith(".js")).map((f) => `lib/${f}`)];
+    const arqs = fs.readdirSync(app);
     assert.ok(arqs.length > 20);
     for (const f of arqs) assert.doesNotMatch(fs.readFileSync(new URL(f, app), "utf8"), /\.toLocale\w*\(|\bIntl\./, f);
   });

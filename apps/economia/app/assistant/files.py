@@ -25,7 +25,7 @@ def ler_nota_correria(fotos, dica=""):
     itens = []
     for it in r.get("itens") if isinstance(r.get("itens"), list) else []:
         prod = text.texto(it.get("produto"), 80) if isinstance(it, dict) else ""
-        if prod and spending._valor_pago(it.get("preco")):  # O número que veio como texto («43,00») parava a leitura inteira
+        if prod and spending._valor_pago(it.get("preco")):  # o número pode vir como texto («43,00»)
             itens.append((prod, spending._valor_pago(it["preco"]), spending._quantidade_paga(it.get("quantidade"))))
     if not itens:
         return "A IA do EconomIA leu a foto e não achou uma nota de compra com itens e preços. Diga isso à pessoa e pergunte o que ela quer fazer."
@@ -78,8 +78,8 @@ def fotos_correria(anexo, anexos=None):
 
 
 def _nova_leitura():
-    """Uma leitura nova em LEITURAS; ficam as 20 de antes. A revisão completa: saem as que chegaram primeiro (o dicionário
-    guarda a ordem); antes, pelo id em ordem, e o id começa pela hora: depois da meia-noite, saía a que acabou de começar."""
+    """Uma leitura nova em LEITURAS; ficam as 20 anteriores. Saem as que chegaram primeiro (o dicionário guarda a ordem), não as de id
+    menor: o id começa pela hora, e depois da meia-noite sairia a que acabou de começar."""
     job = datetime.now().strftime("%H%M%S") + "-" + os.urandom(3).hex()
     for antigo in list(state.LEITURAS)[:-20]:
         state.LEITURAS.pop(antigo, None)

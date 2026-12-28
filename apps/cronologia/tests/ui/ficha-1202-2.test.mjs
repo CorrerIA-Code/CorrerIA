@@ -4,7 +4,7 @@
 // Na fonte (o CSS) e no que o _durField desenha; o resto, no cr_details e no cr_models.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "../_source.mjs";
 
 const ler = (f) => readFileSync(new URL(`../../frontend/src/${f}`, import.meta.url), "utf8").replace(/\s+/g, " ");
 

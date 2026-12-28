@@ -80,9 +80,9 @@ ESQUECER_F = {"nome": "esquecer", "titulo": "Apagar da Memória da IA", "grava":
               "descricao": "Apaga uma frase da Memória da IA da casa: pelo número de correria_lembrancas ou por um trecho dela.",
               "entrada": {"type": "object", "properties": {"frase": {"type": "string", "description": "O número da frase, ou um trecho dela."}},
                           "required": ["frase"], "additionalProperties": False}}
-# O que só a tela daqui fazia. Ficam só na tela, de propósito: o token da Meta, a chave secreta, os números das pessoas, o WhatsApp, o conector MCP e
-# o túnel ligados ou não, aprovar ou tirar uma IA conectada (e o Só ver dela), o registro, a IA de cada uso, o Testar no meu celular, restaurar,
-# importar e começar do zero.
+# Ficam só na tela, de propósito, sem ferramenta: o token da Meta, a chave secreta, os números das pessoas, ligar o WhatsApp, o conector MCP
+# e o túnel, aprovar ou tirar uma IA conectada (e o Só ver dela), o registro, a IA de cada uso, o Testar no meu celular, restaurar, importar
+# e começar do zero.
 _SEM_ARGS = {"type": "object", "properties": {}, "additionalProperties": False}
 _HORA = {"type": "string", "pattern": r"^([01]\d|2[0-3]):(00|30)$", "description": "HH:MM, de meia em meia hora."}
 _QUEM = {"type": "array", "items": {"type": "string"}, "description": "Os nomes das pessoas da casa (ou «todos»); lista vazia: ninguém."}

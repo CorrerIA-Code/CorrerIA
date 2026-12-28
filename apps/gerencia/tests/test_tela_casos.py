@@ -4,6 +4,7 @@ a tela faz nesse caso. Dados inventados (Ana, Beto, Banco Azul, Nuvem Sol)."""
 import unittest
 
 from tests.tela_base import Tela, base, BANCOS
+import contextlib
 
 SEM_ANIMACAO = "*, *::before, *::after { transition: none !important; animation: none !important; }"
 
@@ -17,11 +18,9 @@ class Casos(Tela):
 
     def espera_aviso(self, msg, nota=None):
         """Espera o aviso chegar (a resposta do servidor é uma promessa) e confere."""
-        try:
+        with contextlib.suppress(Exception):
             self.pg.wait_for_function("m => { const e = document.getElementById('toast'); return !!e && e.classList.contains('on') && (e.querySelector('.toast-t') || e).textContent === m; }",
                                       arg=msg, timeout=3000)
-        except Exception:
-            pass
         self.assertEqual(self.aviso(), msg, nota)
 
     def html(self, expr, arg=None):

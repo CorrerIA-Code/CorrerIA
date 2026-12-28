@@ -12,7 +12,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 TESTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if TESTS not in sys.path:

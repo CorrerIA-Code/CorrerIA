@@ -18,6 +18,7 @@ from services import search
 from services import titles
 import settings
 from shared import arquivos
+import contextlib
 
 # ---------------------------------------------------------------- Importar o que já vi (o histórico dos streamings)
 IMPORTOU_ARQ = os.path.join(settings.DATA_DIR, "importou.json")  # o que o Desfazer da última importação precisa
@@ -37,10 +38,8 @@ def importou():
 
 def esquecer_importacao():
     """A lista virou outra (o Importar, o Restaurar, o Começar do zero): o Desfazer de antes não serve mais."""
-    try:
+    with contextlib.suppress(OSError):
         os.remove(IMPORTOU_ARQ)
-    except OSError:
-        pass
 
 
 def procura():

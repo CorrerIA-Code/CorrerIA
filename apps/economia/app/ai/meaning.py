@@ -14,10 +14,8 @@ from services import options
 import settings
 import state
 
-# ---------- Comparar pelo sentido (os vetores do Gemini, pelo CorrerIA) ----------. O transporte fica no sentido.py (igual para os apps que
-# quiserem); aqui, a escolha, o cache, o Uso da IA e a regra. Sem nada ligado (ou com erro), a comparação é a das letras, como antes. Saiu a chave
-# própria do Gemini (a «chave» do Comparar pelo sentido e do Esse preço está bom?): é Pelo CorrerIA ou desligado; gemini_migrar, ao iniciar, troca a
-# escolha antiga.
+# Comparar pelo sentido (os vetores do Gemini, pelo CorrerIA). O transporte fica no sentido.py; aqui, a escolha, o cache, o Uso da IA e a
+# regra. Sem nada ligado (ou com erro), a comparação é a das letras.
 CENTRAL_ARQ = os.path.join(settings.SHARE_CASA, "correria", "central.json")  # «Embeddings pelo CorrerIA v1»: sem segredo
 SENTIDO_ARQ = os.path.join(settings.DATA, "sentido.json")  # os vetores já pedidos (600)
 SENTIDO_ACEITA = 0.86  # o sentido diz «é o item»: daqui para cima, com a folga sobre o outro item da lista
@@ -55,12 +53,11 @@ def erro_gemini_tela(e):
 
 
 def gemini_migrar():
-    """Ao iniciar: a chave própria do Gemini saiu. Quem a escolheu no Comparar pelo sentido ou no Esse preço está
-    bom? passa ao Pelo CorrerIA, quando a central dele oferece o uso; senão, Desligado. A chave em /data/segredos.json é
-    apagada."""
-    with state._cfg_trava:
+    """Ao iniciar: quem escolheu a antiga chave própria do Gemini passa ao Pelo CorrerIA, quando a central dele oferece o uso; senão,
+    Desligado. A chave em /data/segredos.json é apagada."""
+    with state.cfg_trava:
         c, mudou = config.ler_config(), []
-        if c.get("sentido") == "chave":  # O Esse preço está bom? não tem mais escolha (usa a IA de pesquisar)
+        if c.get("sentido") == "chave":  # o Esse preço está bom? não tem escolha: usa a IA de pesquisar
             c["sentido"] = "desligado" if _motivo_central(c, central_sentido()) else "correria"
             mudou.append({"tipo": "cfg", "chave": "sentido", "valor": c["sentido"]})
         if mudou:
@@ -132,10 +129,9 @@ def _sentido_de(cfg):
 
 
 def _pelo_sentido(item, termos, bate, vetores_de, outros):
-    """Os candidatos passam primeiro pelo barato: a palavra do tipo do item inteira no nome (ou as letras já batendo). O
-    sentido decide quando tem certeza: SENTIDO_ACEITA ou mais, com SENTIDO_MARGEM sobre o outro item da lista mais
-    parecido, é o item; abaixo de SENTIDO_RECUSA, não é. Entre os dois, ou sem os vetores, fica o das letras.
-    Também nos preços das lojas (_casa_busca), nas ofertas do CorrerIA e no histórico do Esse preço está bom?."""
+    """Os candidatos passam primeiro pelo barato: a palavra do tipo do item inteira no nome (ou as letras já batendo). O sentido decide
+    quando tem certeza: SENTIDO_ACEITA ou mais, com SENTIDO_MARGEM sobre o outro item da lista mais parecido, é o item; abaixo de
+    SENTIDO_RECUSA, não é. Entre os dois, ou sem os vetores, fica o das letras."""
     tipo = loose.palavras_tipo(item) or vocabulary.palavras_busca(item)[:1]
     cand = [i for i, (t, b) in enumerate(zip(termos, bate))
             if b is True or b == "parecido" or (tipo and all(item_name.palavra_bate(w, text.norm(t).split()) for w in tipo))]

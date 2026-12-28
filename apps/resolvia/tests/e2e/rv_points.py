@@ -1,5 +1,6 @@
 # ResolvIA 2.8.0: tasks worth points in the CronologIA scoreboard.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -15,9 +16,10 @@ for d in (DATA, SHARE):
     shutil.rmtree(d, ignore_errors=True)
 os.makedirs(f"{SHARE}/cronologia")
 now_z = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
-json.dump({"app": "CronologIA", "versao": "1.6.0", "gravado_em": now_z, "placar": {"ativo": True, "periodo": "semana", "participantes": ["Davi", "Aurora"], "usuarios": {"u-davi": "Davi", "u-aurora": "Aurora"}}}, open(f"{SHARE}/cronologia/integracao.json", "w"))
+Path(f"{SHARE}/cronologia/integracao.json").write_text(json.dumps({"app": "CronologIA", "versao": "1.6.0", "gravado_em": now_z, "placar": {"ativo": True, "periodo": "semana", "participantes": ["Davi", "Aurora"], "usuarios": {"u-davi": "Davi", "u-aurora": "Aurora"}}}))
 env = dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo")
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=open(f"{SP}/rvp_fake.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvp_fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 appenv = dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099")
 procs = {}
@@ -25,7 +27,8 @@ def start_app(user=None):
     if "app" in procs:
         procs["app"].terminate(); procs["app"].wait()
     e = dict(appenv, **({"RESOLVIA_DEV_USER_ID": user} if user else {}))
-    procs["app"] = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=e, stdout=open(f"{SP}/rvp_app.log", "a"), stderr=subprocess.STDOUT)
+    with open(f"{SP}/rvp_app.log", "a") as saida:
+        procs["app"] = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=e, stdout=saida, stderr=subprocess.STDOUT)
     time.sleep(1.0)
 start_app("u-davi")
 URL = "http://127.0.0.1:8099/"
@@ -38,7 +41,7 @@ def check(c, label):
     else: failed.append(label)
 def events(): return [e for e in json.loads(urllib.request.urlopen("http://127.0.0.1:8123/dev/events").read()) if e["event_type"] == "cronologia_pontos"]
 def stored(): return guardado(DATA)
-def presence(): return json.load(open(f"{SHARE}/resolvia/integracao.json"))
+def presence(): return json.loads(Path(f"{SHARE}/resolvia/integracao.json").read_text())
 today = datetime.date.today().isoformat()
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
@@ -47,6 +50,7 @@ async def wait_for(fn, label, tries=40):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 
 async def main():
     async with async_playwright() as p:

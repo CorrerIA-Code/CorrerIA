@@ -57,9 +57,9 @@ def r_relatorio_seguro(h, query):
 
 
 def r_relatorio_pdf(h, query):
-    """Mais > Relatório > Baixar PDF: o relatório do inventário como arquivo (o app do Home Assistant no Android não imprime a página). fotos=0 sem
-    as fotos (o Mostrar fotos da tela); itens=0 sem as tabelas de cada cômodo (o Mostrar itens); consumiveis=1 inclui os consumíveis (contagem e
-    tabela); cor e tinta: a cor do app e a do texto em destaque. Os cartões na Ordem dos cartões do Relatório, sem os escondidos."""
+    """O relatório do inventário como arquivo (o app do Home Assistant no Android não imprime a página). fotos=0: sem as fotos; itens=0: sem
+    as tabelas de cada cômodo; consumiveis=1: com os consumíveis; cor e tinta: a cor do app e a do texto em destaque. Os cartões na Ordem
+    dos cartões do Relatório, sem os escondidos."""
     backup.exigir_dados()
     um = lambda k, padrao="": (query.get(k) or [padrao])[0]  # noqa: E731
     fotos, itens = um("fotos", "1") != "0", um("itens", "1") != "0"
@@ -97,13 +97,13 @@ def r_relatorio_pdf(h, query):
 
 
 def r_etiqueta(h, query):
-    """IN-R05, a janela Imprimir etiqueta: os endereços para o QR Code; fora do Home Assistant, nenhum."""
+    """A janela Imprimir etiqueta: os endereços para o QR Code; fora do Home Assistant, nenhum."""
     h.send_json({"enderecos": home_assistant.enderecos_do_ha((query.get("aqui") or [""])[0]) if notify.ingress_path() else []})
 
 
 def r_etiqueta_pdf(h, query):
-    """as etiquetas em PDF. comodo: o id; zona: uma ou mais (sem nenhuma, ou com inteiro=1, a do cômodo todo);
-     tamanho: pequena, media ou grande; quantas: de cada uma; endereco: o do Home Assistant (um dos da r_etiqueta)."""
+    """As etiquetas em PDF. comodo: o id; zona: uma ou mais (sem nenhuma, ou com inteiro=1, a do cômodo todo); tamanho: pequena, media ou
+    grande; quantas: de cada uma; endereco: o do Home Assistant (um dos da r_etiqueta)."""
     backup.exigir_dados()
     um = lambda k, padrao="": (query.get(k) or [padrao])[0]  # noqa: E731
     tamanho, base = um("tamanho", "media"), etiqueta.endereco_limpo(um("endereco"))

@@ -9,6 +9,7 @@ No add-on, as fontes vão embutidas (fonts/*.woff, funciona sem internet) e o ca
 """
 import os
 import sys
+from pathlib import Path
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTE = os.path.join(RAIZ, "page", "painel.html")
@@ -38,7 +39,7 @@ CONFIG = os.path.join(RAIZ, "config.yaml")
 def versao():
     """A versão fica num lugar só, o config.yaml; a página do add-on recebe no lugar do __VERSAO__."""
     import re
-    return re.search(r'^version:\s*"?([\d.]+)', open(CONFIG, encoding="utf-8").read(), re.M).group(1)
+    return re.search(r'^version:\s*"?([\d.]+)', Path(CONFIG).read_text(encoding="utf-8"), re.M).group(1)
 
 
 def montar(fonte_txt):
@@ -53,7 +54,7 @@ def montar(fonte_txt):
         raise SystemExit("Sobrou link do Google Fonts na página.")
     for nome in IGUAIS:
         tag = '<script src="%s"></script>' % nome
-        js = open(os.path.join(RAIZ, "page", nome), encoding="utf-8").read()
+        js = Path(os.path.join(RAIZ, "page", nome)).read_text(encoding="utf-8")
         if s.count(tag) != 1 or "</script" in js:
             raise SystemExit("A fonte precisa carregar o %s uma vez, antes do script da página." % nome)
         s = s.replace(tag, "<script>\n" + js.rstrip("\n") + "\n</script>")
@@ -64,9 +65,9 @@ def montar(fonte_txt):
 
 
 def main():
-    novo = montar(open(FONTE, encoding="utf-8").read())
+    novo = montar(Path(FONTE).read_text(encoding="utf-8"))
     if "--conferir" in sys.argv:
-        atual = open(DESTINO, encoding="utf-8").read() if os.path.exists(DESTINO) else ""
+        atual = Path(DESTINO).read_text(encoding="utf-8") if os.path.exists(DESTINO) else ""
         if atual != novo:
             raise SystemExit("app/www/index.html está diferente da fonte: rode python3 tools/montar_pagina.py")
         print("index.html em dia com a fonte")

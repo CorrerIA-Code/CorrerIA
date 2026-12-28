@@ -11,6 +11,7 @@ from services import options, price_drop, shopping_list
 import settings
 import state
 from stores import find, map as map_mod, names, region, site_age, sites as sites_mod
+import contextlib
 
 
 def buscar():
@@ -203,8 +204,8 @@ def buscar():
             except settings.ErroBusca as e:
                 settings.log(f"busca dos itens sem preço: {e}")
         with merge._mescla_trava:
-            # o encarte por foto lido enquanto a busca rodava (já gravado pelo mesclar_resultado) entra também; antes, a busca gravava o
-            # resultado dela por cima, sem ele
+            # o encarte por foto lido enquanto a busca rodava (já gravado pelo mesclar_resultado) entra também: senão, o resultado dela
+            # apagaria o dele
             if merge._MESCLAS_NA_BUSCA:
                 focused.juntar_focada(novas, parciais, merge._MESCLAS_NA_BUSCA)
                 merge._MESCLAS_NA_BUSCA.clear()
@@ -235,10 +236,8 @@ def buscar():
     finally:
         with merge._mescla_trava:
             merge._MESCLAS_NA_BUSCA.clear()
-        try:
+        with contextlib.suppress(OSError):
             vocabulary.grava_vocab()
-        except OSError:
-            pass
         if certa:
             _sites_da_busca()
         queue._solta(minha)

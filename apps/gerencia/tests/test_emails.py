@@ -10,7 +10,7 @@ import threading
 import time
 import unittest
 import zipfile
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import importar_servidor, Servidor
 from tests.fakes import WSFalso
@@ -759,7 +759,7 @@ class TestRotas(unittest.TestCase):
         cls.s.parar()
 
     def ligar(self):
-        st, _, d = self.s.get("/api/state")
+        _st, _, d = self.s.get("/api/state")
         d["ajustes"].update(email=True, email_de=["bancoazul.com.br"])
         self.s.put("/api/state", d)
 
@@ -835,7 +835,7 @@ class TestRotas(unittest.TestCase):
         self.ligar()
         self.chegar(assunto="Fatura C")
         self.assertTrue(esperar(lambda: any(x["assunto"] == "Fatura C" and x["estado"] == "conferir" for x in self.itens()), 15))
-        st, _, corpo = self.s.get("/api/export/zip", cru=True)
+        _st, _, corpo = self.s.get("/api/export/zip", cru=True)
         with zipfile.ZipFile(io.BytesIO(corpo)) as z:
             self.assertFalse(any("Fatura C" in z.read(n).decode("utf-8", "replace") for n in z.namelist()))
 

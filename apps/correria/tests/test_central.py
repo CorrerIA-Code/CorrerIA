@@ -12,7 +12,7 @@ import unittest
 import urllib.parse
 import wave
 from http.server import ThreadingHTTPServer
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import importar_servidor, ServidorFalso, apagar_pasta, remover
 from tests.test_servidor import pedir

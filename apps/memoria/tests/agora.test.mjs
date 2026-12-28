@@ -126,8 +126,6 @@ test("the address of the app in Home Assistant", () => {
 import { currentAt, nextAfter, occurrence } from "../rootfs/app/services/schedule.js";
 import { Store } from "../rootfs/app/data/store.js";
 import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { tmpDir } from "./_helpers.mjs";
 
 test("Fica no Agora: past its time, nothing holds until the next start", () => {

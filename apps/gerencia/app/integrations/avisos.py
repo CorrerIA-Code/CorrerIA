@@ -1,6 +1,6 @@
 """Os avisos no celular do GerencIA: as dicas, as faturas do e-mail, as oportunidades, as promoções, a luz e as horas."""
 from shared import aviso_celular
-from shared.aviso_celular import aparelhos, celulares, lista, PESSOA_RE, slug  # noqa: F401
+from shared.aviso_celular import lista  # noqa: F401
 
 
 class Avisos(aviso_celular.Avisos):

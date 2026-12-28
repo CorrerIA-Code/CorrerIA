@@ -4,7 +4,7 @@ casos de lá."""
 import re
 import unittest
 from datetime import datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 

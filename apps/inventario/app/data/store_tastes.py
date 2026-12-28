@@ -7,8 +7,8 @@ import settings
 
 
 class Gostos:
-    # dizer que a que tinha nunca mais vai ser comprada": o antigo vai para os arquivados (fora da lista, do Agora, dos outros
-    # apps; o parecer fica guardado) e pode voltar a ser usado, substituindo outro.
+    # Substituir um consumível por outro: o antigo vai para os arquivados (fora da lista, do Agora e dos outros apps; o parecer fica
+    # guardado) e pode voltar a ser usado, substituindo outro.
     def _cons_item(self, iid) -> dict:
         it = self.item(iid)
         if not it:
@@ -76,8 +76,8 @@ class Gostos:
             raise settings.ApiError(409, f"Já são {clean.MAX_ODIADOS} marcas e produtos {chave}: tire algum antes.")
 
     def add_odiado(self, body: dict, user, chave="odiados") -> dict:
-        """body {tipo: marca ou produto, nome, porque?; id, at e by no Desfazer}. O mesmo tipo e nome (sem acento nem
-        maiúscula) não repete: o porquê novo, se veio, troca o de antes. Devolve o odiado. chave "amados": a lista dos amados."""
+        """body {tipo: marca ou produto, nome, porque?; id, at e by no Desfazer}. O mesmo tipo e nome (sem acento nem maiúscula) não repete:
+        o porquê novo, se veio, troca o de antes. chave "amados": a lista dos amados."""
         if not isinstance(body, dict) or body.get("tipo") not in clean.TIPOS_ODIADO:
             raise settings.ApiError(400, 'tipo vale "marca" ou "produto".')
         nome = " ".join(clean.text(body.get("nome"), clean.MAX_NOME_ODIADO, "nome", required=True).split())
@@ -107,10 +107,9 @@ class Gostos:
             return dict(o)
 
     def edit_odiado(self, oid: str, body: dict, chave="odiados") -> dict:
-        """
-        o lápis de Mais › Gostos. body {lista: "amados" ou "odiados", tipo, nome, porque}; o que não veio fica. É o mesmo
-        registro: o id, o quando e o quem (o «pelo EconomIA») não mudam, e com a outra lista ele passa para ela. Um nome que já
-        está lá (o mesmo tipo, sem acento nem maiúscula) é recusado: nem dois iguais, nem o porquê do outro perdido."""
+        """O lápis de Mais › Gostos. body {lista: "amados" ou "odiados", tipo, nome, porque}; o que não veio fica. É o mesmo registro: o id,
+        o quando e o quem (o «pelo EconomIA») não mudam, e com a outra lista ele passa para ela. Um nome que já está lá é recusado: nem
+        dois iguais, nem o porquê do outro perdido."""
         if not isinstance(body, dict):
             raise settings.ApiError(400, "Mande {nome, tipo, porque, lista}.")
         para = body.get("lista") or chave
@@ -157,11 +156,10 @@ class Gostos:
             return o
 
     def gosto_de_fora(self, body: dict, user) -> dict:
-        """O Amar e o Odiar do Escolher a marca do EconomIA (POST /api/integracao/gostos): body {nome, tipo: produto
-        (de início) ou marca, gosto: "amei", "odiei" ou "" (tira), porque?, at?, by? (o Desfazer)}. Um consumível daqui com
-        esse nome (sem acento nem maiúscula; o em uso primeiro) recebe o Amei ou o Odiei dele (set_gosto); senão, a marca ou
-        o produto vai para os amados ou os odiados (add_odiado), e sai da outra lista. O mesmo gosto de novo não muda nada.
-        Devolve {nome, tipo, gosto, antes: {gosto, porque?, at?, by?}, mudou}."""
+        """O Amar e o Odiar do Escolher a marca do EconomIA (POST /api/integracao/gostos): body {nome, tipo: produto (de início) ou marca,
+        gosto: "amei", "odiei" ou "" (tira), porque?, at?, by? (o Desfazer)}. Um consumível daqui com esse nome (o em uso primeiro)
+        recebe o gosto (set_gosto); senão, a marca ou o produto vai para os amados ou os odiados e sai da outra lista. O mesmo gosto de
+        novo não muda nada. Devolve {nome, tipo, gosto, antes: {gosto, porque?, at?, by?}, mudou}."""
         if not isinstance(body, dict):
             raise settings.ApiError(400, "Mande {nome, gosto}.")
         tipo = body.get("tipo") or "produto"
@@ -197,10 +195,10 @@ class Gostos:
             return {"nome": nome, "tipo": tipo, "gosto": v, "antes": antes, "mudou": True}
 
     def substitute(self, old_id: str, body: dict, user) -> dict:
-        """Substituir um consumível em uso: body {id} (outro consumível; um arquivado volta a ser usado) ou {name, details?, cat?, photos?, source?}
-        (um novo, com a categoria e os cômodos onde se usa do antigo); dur? (dias; sem ela, o novo fica com a do antigo e o que já existia, com a
-        dele). O que entra no lugar conta a duração de hoje (foi comprado agora; E perde a validade e o lote da embalagem antiga, como no Comprei
-        hoje); o antigo vai para os arquivados, com o replacedBy. Devolve {antigo, novo, criado, reativado}."""
+        """Substituir um consumível em uso: body {id} (outro consumível; um arquivado volta a ser usado) ou {name, details?, cat?, photos?,
+        source?} (um novo, com a categoria e os cômodos do antigo); dur? (dias; sem ela, o novo fica com a do antigo, e o que já existia,
+        com a dele). O que entra no lugar conta a duração de hoje e perde a validade e o lote da embalagem antiga; o antigo vai para os
+        arquivados, com o replacedBy. Devolve {antigo, novo, criado, reativado}."""
         text.cat_pedida(body)
         with self.lock:
             old = self._cons_item(old_id)

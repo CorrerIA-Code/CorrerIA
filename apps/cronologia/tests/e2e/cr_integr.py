@@ -1,5 +1,6 @@
 # CronologIA 1.16.0: Mais › Integrações › Usar a integração (ResolvIA and GerencIA), off by default.
 import os as _os
+from pathlib import Path
 from banco_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
@@ -21,7 +22,7 @@ def check(c, label):
 data = f"{SP}/cri-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share"); os.makedirs(f"{data}/gdata"); os.makedirs(f"{SP}/shots", exist_ok=True)
 # an install from before 1.16.0: scoreboard on, Levar para o ResolvIA set up
-json.dump({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}, "mirror": {"list": "todo.casa", "maint": True, "routine": False}}}, open(f"{data}/cronologia.json", "w"))
+Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}, "mirror": {"list": "todo.casa", "maint": True, "routine": False}}}))
 subprocess.run(["python3", f"{FIX}/gerencia_dados.py", f"{data}/gdata/gerencia.json"], check=True)
 procs = []
 genv = dict(os.environ, TZ="America/Sao_Paulo", GERENCIA_DEV="1", GERENCIA_PORTA="8191", GERENCIA_DATA=f"{data}/gdata", GERENCIA_SHARE=f"{data}/share/gerencia", GERENCIA_URL_INTERNA="http://127.0.0.1:8191", GERENCIA_HA_API="http://127.0.0.1:1/api", GERENCIA_HOST="a1b2c3d4-gerencia")
@@ -29,18 +30,21 @@ genv = dict(os.environ, TZ="America/Sao_Paulo", GERENCIA_DEV="1", GERENCIA_PORTA
 # estaria no dia seguinte, e o «Vence amanhã» do CDB (o gerencia_dados.py, na hora daqui) virava «Vence hoje». Lá, o
 # fuso da máquina
 if os.name == "nt": genv.pop("TZ", None)
-procs.append(subprocess.Popen(["python3", f"{GREPO}/gerencia/app/server.py"], env=genv, stdout=open(f"{data}/g.log", "w"), stderr=subprocess.STDOUT))
-procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=open(f"{data}/fake.log", "w"), stderr=subprocess.STDOUT))
+with open(f"{data}/g.log", "w") as saida:
+    procs.append(subprocess.Popen(["python3", f"{GREPO}/gerencia/app/server.py"], env=genv, stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{data}/fake.log", "w") as saida:
+    procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT))
 time.sleep(0.8)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT))
+with open(f"{data}/app.log", "w") as saida:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT))
 time.sleep(1.2)
 def post(path, body): urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:8123{path}", data=json.dumps(body).encode(), method="POST")).read()
 def fire(t, d): post("/dev/fire", {"event_type": t, "data": d})
 def items(eid): return json.loads(urllib.request.urlopen(f"http://127.0.0.1:8123/dev/todo?entity_id={eid}").read())
 def mirrored(eid): return [i for i in items(eid) if "[cr:" in (i.get("description") or "")]
 def stored(): return guardado(data)
-def presence(): return json.load(open(f"{data}/share/cronologia/integracao.json"))
+def presence(): return json.loads(Path(f"{data}/share/cronologia/integracao.json").read_text())
 def entries(): return (stored().get("score") or {}).get("entries") or []
 today = datetime.date.today().isoformat()
 CALL = """async ([type, payload]) => { try { await document.querySelector('cronologia-app').api.call(type, payload); return 'ok'; } catch (e) { return (e && (e.code || e.message)) || String(e); } }"""
@@ -51,6 +55,7 @@ async def wait_for(fn, label, tries=48):
         except Exception: pass
         await asyncio.sleep(0.25)
     check(False, label)
+    return None
 
 async def main():
     async with async_playwright() as p:

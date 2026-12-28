@@ -1,7 +1,7 @@
 // MemorIA: na janela Nova folha, o botão Escrever (.new-strip) entra no campo dobrável «No bloco», para retrair junto com a escolha do bloco sem
 // entrar no valor mostrado ao lado do título fechado.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { describe, it } from "node:test";
 import { fieldValOf } from "../frontend/src/shared/campovalor.js";
 import { novaPagina } from "./_pagina.mjs";

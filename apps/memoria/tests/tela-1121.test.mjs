@@ -1,7 +1,7 @@
 // Na tela e nos textos (frontend/src, a página de abertura e as contas), sem navegador. Uma casa inventada.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "./_source.mjs";
 import "./_lit.mjs"; // o window e o appsDoSite.casa, que a página do app sempre tem
 import { memoriaGraficosStats, cartoesMemoria } from "../rootfs/app/services/graficos.js";
 
@@ -109,7 +109,7 @@ describe("1.121.0: os números com a vírgula, também no Node só com o inglês
   });
   it("nada no servidor depende do idioma do Node", () => {
     const pasta = "rootfs/app";
-    for (const f of ["server.js", ...readdirSync(new URL(`../${pasta}/lib/`, import.meta.url)).map((n) => `lib/${n}`)])
+    for (const f of readdirSync(new URL(`../${pasta}/`, import.meta.url)))
       assert.doesNotMatch(ler(`${pasta}/${f}`).replace(/^\s*(\/\/|\/?\*).*$/gm, ""), /\.toLocale|\bIntl\./, f);
   });
 });

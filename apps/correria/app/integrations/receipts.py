@@ -7,7 +7,7 @@ from services import rondas
 from ai import answer
 import context
 
-# ---------- Cupom fiscal (NFC-e / NF-e) pelo Chrome virtual ou XML/HTML ----------
+# O cupom fiscal (NFC-e / NF-e) pelo Chrome virtual ou por XML/HTML
 def nfce_destinos(pessoa=None):
     """Estado do Chrome virtual e destinos disponíveis no InventarIA (Consumíveis e cômodos)."""
     inv_f = context.FERR.achar("inventario_cadastrar_itens")

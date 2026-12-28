@@ -12,6 +12,7 @@ from data import progress
 from integrations import sensors
 import settings
 from shared import arquivos
+import contextlib
 
 # ---------------------------------------------------------------- os dados
 
@@ -98,9 +99,9 @@ def _abrir_dados():
 
 
 def _voltar(e):
-    """Os dados estragaram (o arquivo cortado, vazio, outra coisa). A cópia dele fica ao lado, o que
-    há de mais novo que abre (uma versão anterior ou a cópia do dia do banco) vira os dados de agora, e a tela conta a que dia voltou. Sem
-    nada disso (ou sem a cópia do ruim), a casa vazia que o salvar não grava por cima."""
+    """Os dados estragaram (o arquivo cortado, vazio, outra coisa). A cópia deles fica ao lado, o que há de mais novo que abre (uma versão
+    anterior ou a cópia do dia do banco) vira os dados de agora, e a tela conta a que dia voltou. Sem nada disso (ou sem a cópia do
+    ruim), a casa vazia que o salvar não grava por cima."""
     with settings.TRAVA:
         try:
             return _abrir_dados()  # outro pedido, ao mesmo tempo, já voltou
@@ -128,7 +129,8 @@ def abrir_banco():
         try:
             ruim = BANCO.conferir()
         except OSError as e:  # não deu para olhar agora
-            return settings.log("Banco: sem a conferência:", e)
+            settings.log("Banco: sem a conferência:", e)
+            return
         if ruim and not isinstance(d, _NaoAbriu) and _guardar_ruim(ruim):
             BANCO.repor("dados", d)
             settings.log("Banco: refeito,", ruim)
@@ -151,10 +153,8 @@ def voltou_a():
 
 def esquecer_volta():
     """O Entendi do aviso, ou os dados trocados por outros (Importar, Restaurar, Começar do zero)."""
-    try:
+    with contextlib.suppress(OSError):
         os.remove(VOLTOU_ARQ)
-    except OSError:
-        pass
 
 
 def ler():
@@ -230,7 +230,5 @@ def guardar_versao(motivo):
     arquivos.gravar(os.path.join(settings.VERSOES, nome), dado, 0o600)
     automatica = MOTIVOS.get(motivo) == "automática"
     for v in [v for v in versoes() if (v["motivo"] == "automática") == automatica][MAX_VERSOES:]:
-        try:
+        with contextlib.suppress(OSError):
             os.remove(os.path.join(settings.VERSOES, v["nome"]))
-        except OSError:
-            pass

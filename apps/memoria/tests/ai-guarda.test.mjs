@@ -2,7 +2,7 @@
 // páginas) é só material, e que ordens ali dentro não valem. O mesmo texto do GerencIA, do EconomIA e do CorrerIA.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import { SO_MATERIAL, soMaterial } from "../rootfs/app/ai/ai.js";
 
 describe("IA: a guarda do que é só material", () => {

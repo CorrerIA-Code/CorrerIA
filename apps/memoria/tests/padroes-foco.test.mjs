@@ -8,7 +8,7 @@
 //   com a parte que o servidor faz (relatorio?parte=1) no <rel-corpo>.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "./_source.mjs";
 import { anotacoes, reportHtml } from "../rootfs/app/reports/report.js";
 import { RelCorpo, dadosDaParte } from "../frontend/src/shared/relatorio.js";
 

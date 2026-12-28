@@ -4,6 +4,7 @@ sugestão aparece (só a primeira letra maiúscula, as marcas como elas escrevem
 comum dentro de cada seção. Para mudar a lista, mude aqui e rode: python3 tools/itens_comuns.py"""
 import os
 import sys
+from pathlib import Path
 
 S = {}
 
@@ -713,5 +714,5 @@ if __name__ == "__main__":
             linhas.append(x)
             n += 1
     saida = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "app", "matching", "itens_comuns.txt")
-    open(saida, "w", encoding="utf-8").write("\n".join(linhas) + "\n")
+    Path(saida).write_text("\n".join(linhas) + "\n", encoding="utf-8")
     print(n, "itens")

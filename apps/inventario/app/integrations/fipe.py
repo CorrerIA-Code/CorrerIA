@@ -1,7 +1,6 @@
-"""Tabela FIPE pela BrasilAPI: o preço médio de um veículo pelo código FIPE (001234-5), um valor por ano-modelo.
-
-Só biblioteca padrão, sem chave. A BrasilAPI é um serviço grátis mantido pela comunidade (sem garantia de estar no ar): quem guarda o último valor é
-o server.py. A tabela muda uma vez por mês. O valor é uma referência: nada aqui muda o valor de um bem."""
+"""A Tabela FIPE pela BrasilAPI (grátis, sem chave): o preço médio de um veículo pelo código FIPE (001234-5), um valor por ano-modelo. O
+serviço é mantido pela comunidade, sem garantia de estar no ar: por isso o último valor fica guardado. A tabela muda uma vez por mês. O
+valor é uma referência: nada aqui muda o valor de um bem."""
 import http.client
 import json
 import os

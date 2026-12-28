@@ -9,11 +9,10 @@ import socket
 import time
 import unittest
 import urllib.error
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 
-from ai import busca
 from ai import ferramentas as F
 from shared import nfce
 from shared import sem_ids  # noqa: E402

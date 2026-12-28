@@ -1,6 +1,6 @@
 """Os avisos no celular do EconomIA: as lojas e os benefícios novos, e o item da lista que baixou de preço."""
 from shared import aviso_celular
-from shared.aviso_celular import aparelhos, celulares, lista, PESSOA_RE, slug  # noqa: F401
+from shared.aviso_celular import lista  # noqa: F401
 
 
 class Avisos(aviso_celular.Avisos):

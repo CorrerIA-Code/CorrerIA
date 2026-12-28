@@ -1,14 +1,13 @@
 // As novidades da versão no Sobre (shared/novidades.js): o que sai do CHANGELOG.md. Igual nos três em Node (tools/iguais.py).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const APP = ["resolvia", "cronologia", "memoria"].find((n) => fs.existsSync(path.join(RAIZ, n, "config.yaml")));
-const { separar, ler } = await import(new URL(`../${APP}/rootfs/app/shared/novidades.js`, import.meta.url));
+const { separar, ler } = await import(new URL("../rootfs/app/shared/novidades.js", import.meta.url));
 
 const TEXTO = `# Mudanças
 
@@ -51,7 +50,7 @@ describe("as novidades da versão", () => {
     assert.equal(ler([path.join(dir, "nada.md"), path.join(dir, "CHANGELOG.md")])[0].versao, "1.2.0");
   });
   it("o deste app começa pela versão que está rodando", () => {
-    const versao = /^version:\s*"?([\d.]+)/m.exec(fs.readFileSync(path.join(RAIZ, APP, "config.yaml"), "utf8"))[1];
+    const versao = /^version:\s*"?([\d.]+)/m.exec(fs.readFileSync(path.join(RAIZ, "config.yaml"), "utf8"))[1];
     assert.equal(ler()[0].versao, versao);
   });
 });

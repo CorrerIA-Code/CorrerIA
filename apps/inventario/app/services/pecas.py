@@ -1,9 +1,7 @@
-"""O que cada item da casa usa e se troca de tempos em tempos (o refil, o
-filtro, o saco, a lâmpada): o nome da peça, o código dela e de quanto em quanto tempo se troca.
-
-A pessoa escreve ou manda procurar pela marca e pelo modelo (a busca com fonte do Manual e recall, busca.py). A internet erra código de peça: o que
-veio de lá só aparece com a página de onde saiu, só fica guardado com um toque em cada uma, e o que a IA escreve é dado, nunca ordem. Aqui ficam as
-contas, sem rede: o server.py procura, guarda e responde."""
+"""O que cada item da casa usa e se troca de tempos em tempos (o refil, o filtro, o saco, a lâmpada): o nome da peça, o código dela e de
+quanto em quanto tempo se troca. A pessoa escreve ou manda procurar pela marca e pelo modelo (busca.py). A internet erra código de peça:
+o que veio de lá só aparece com a página de onde saiu, só fica guardado com um toque em cada uma, e o que a IA escreve é dado, nunca
+ordem. Aqui, só as contas, sem rede."""
 from __future__ import annotations
 
 import hashlib

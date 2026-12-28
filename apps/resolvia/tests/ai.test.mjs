@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { AI, matchExact, matchList, cleanItems, cleanItemsWithLists, cleanSuggestItems, suggestInstructions, parseSuggestions, semNumeros, sugestoesDoAnexo } from "../rootfs/app/ai/ai.js";
 import { tmpDir, fakeLog, local, flushPromises } from "./_helpers.mjs";

@@ -11,9 +11,8 @@ import settings
 from assistant import schema
 from shared import arquivos
 
-# O preço pago de cada compra, quando a pessoa diz ou a nota traz (/data/pagos.json: {produto sem acento: [[AAAA-MM-DD, preço, loja],...]}, as
-# últimas 40 de cada, até 600 itens; fica no servidor, fora do config.json que a página regrava; vai no backup). O histórico de preços diz o que foi
-# pago.
+# O preço pago de cada compra, quando a pessoa diz ou a nota traz: {produto sem acento: [[AAAA-MM-DD, preço, loja],...]}, as últimas 40 de
+# cada, até 600 itens. Fica no servidor, fora da configuração que a página regrava, e vai no backup.
 PAGOS = os.path.join(settings.DATA, "pagos.json")
 
 
@@ -37,10 +36,9 @@ def _anotar_pago(produto, data, preco, loja):
     return novo, [x for x in ls if x[0] == data]
 
 
-# O registro de gastos, para o Gasto por mês e por loja dos Gráficos (/data/gastos.json, só para quem mora: 600): {versao, dias: {AAAA-MM-DD: [{loja,
-# total, fonte, produto?}]}}, 400 dias. A fonte «nota» é o total de uma nota lida (ler_nota_correria); «item», um preço pago (o comprei); «compra», o
-# total de uma compra de vários itens (o Comprar agora). No mesmo dia e loja, a nota vale pelo todo (graficos.gasto). Sem o arquivo, ele começa dos
-# preços pagos de antes (pagos.json). Nunca segura o pedido.
+# O registro de gastos, para o Gasto por mês e por loja: {versao, dias: {AAAA-MM-DD: [{loja, total, fonte, produto?}]}}, 400 dias. A fonte
+# «nota» é o total de uma nota lida; «item», um preço pago (o comprei); «compra», o total de uma compra de vários itens (o Comprar agora).
+# No mesmo dia e loja, a nota vale pelo todo (graficos.gasto). Sem o registro, ele começa dos preços pagos. Nunca segura o pedido.
 GASTOS = os.path.join(settings.DATA, "gastos.json")
 GASTOS_DIAS = 400
 
@@ -91,9 +89,9 @@ def _gastos_gravar(g, hoje):
     data_files.gravar_json(GASTOS, {"versao": 1, "dias": {d: g["dias"][d] for d in sorted(g["dias"]) if d >= corte}}, modo=0o600)
 
 
-# O «Quanto pagou?» do aviso do Comprei hoje e do Comprar agora (POST /api/pago). De um item, o preço de cada um (o que se compara com o das lojas) e
-# o gasto, vezes a quantidade; de uma compra de vários, o total dela (a fonte «compra») e, quando ele é o da lista, o preço de cada item. O Desfazer
-# do aviso desfaz a compra e o preço: o que entrou e o que havia antes ficam aqui, as últimas 30 vezes, até o app reiniciar.
+# O «Quanto pagou?» do Comprei hoje e do Comprar agora (POST /api/pago). De um item, o preço de cada um e o gasto, vezes a quantidade; de
+# uma compra de vários, o total dela (a fonte «compra») e, quando ele é o da lista, o preço de cada item. O Desfazer do aviso desfaz a
+# compra e o preço: o que entrou e o que havia antes ficam aqui, as últimas 30 vezes, até o app reiniciar.
 PAGO_FEITOS = {}
 PAGO_ITENS = 200
 _pago_trava = threading.Lock()
@@ -197,7 +195,7 @@ def _preco_do_comprei(a, item):
         if not n:
             raise schema.ErroFerramenta("quantidade: quantas unidades vieram, um número maior que zero, até 999.")
     total, cada = a.get("preco_pago"), a.get("preco_cada")
-    if total is not None:  # "12,50" (como se escreve) quebrava no 0 < "12,50"
+    if total is not None:  # pode vir como se escreve («12,50»)
         total = _valor_pago(total)
         if not total:
             raise schema.ErroFerramenta("preco_pago: quanto custou, um número maior que zero.")

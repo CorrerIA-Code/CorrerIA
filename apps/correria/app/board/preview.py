@@ -17,9 +17,8 @@ from board import now
 from board import screen
 
 
-# A página de uma lista só, sem gravar, com o que está escolhido agora na janela do quadro (o Como mostrar, as Colunas, o Tamanho, os sensores). A
-# lista passa pelo quadro.conferir (o que não vale volta como erro) e é calculada como nos Gráficos: o _quadro_de, com os mesmos estados, áreas, apps
-# e extras, e o Placar pela CronologIA, como no Agora. As outras listas do quadro ficam de fora (desligadas na conta).
+# A prévia de uma lista só, sem gravar, com o que está escolhido agora na janela do quadro. Passa pelo mesmo conferir (o que não vale volta
+# como erro) e pela mesma conta dos Gráficos (o _quadro_de); as outras listas do quadro ficam desligadas na conta.
 NADA_AGORA = "Nada para mostrar agora."
 # Sem nada na casa para um quadro, a prévia mostra como ele fica com uma casa inventada (Ana, Beto, os aparelhos e os apps de exemplo), com o aviso
 # «exemplo». Nada disso é gravado.

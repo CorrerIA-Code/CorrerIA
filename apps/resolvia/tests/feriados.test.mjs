@@ -2,8 +2,7 @@
 import { describe, it, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
-import fs from "node:fs";
-import os from "node:os";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { pascoa, calculados, definir, daApiAgora, doAno, feriado, diaUtil, entre, proximos } from "../rootfs/app/shared/feriados.js";
 import { FeriadosApi, daApi, anosPrecisa, TENTAR_HORAS } from "../rootfs/app/shared/feriados-api.js";

@@ -13,6 +13,7 @@ import support as helpers
 
 sys.path.insert(0, helpers.APP)
 from services import graficos as G  # noqa: E402
+import contextlib
 
 IDS = list(G.REL_CARTOES)
 NOMES = {"kpis": "Resumo", "acaba": "O que acaba e quando", "garantias": "Garantias vencendo", "valiosos": "Valiosos sem foto",
@@ -133,10 +134,8 @@ async def body(r, p):
     raw = raw if isinstance(raw, bytes) else str(raw).encode("latin-1")
     texto = ""
     for m in re.finditer(rb"stream\n(.*?)\nendstream", raw, re.S):
-        try:
+        with contextlib.suppress(zlib.error):
             texto += zlib.decompress(m.group(1)).decode("latin-1")
-        except zlib.error:
-            pass
     r.check(0 < texto.find("(SAL-001) Tj") < texto.find("(Patrim\xf4nio) Tj" if "(Patrim\xf4nio) Tj" in texto else "(Na casa) Tj"), "o PDF na mesma ordem: os itens antes dos números")
     r.check("(Onde est\xe1 o valor) Tj" not in texto, "e sem o escondido")
 

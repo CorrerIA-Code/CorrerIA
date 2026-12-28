@@ -1,6 +1,6 @@
 """A ligação com os outros apps da casa: a chave deste app (em /data) e o arquivo na pasta share que os outros leem, com o endereço na rede
-interna e a chave. Eles chamam /api/integracao/* com «Authorization: Bearer <chave>». Quem lê a pasta share já lê os backups que ficam nela:
-a chave não abre nada que já não estivesse aberto. Só biblioteca padrão."""
+interna e a chave. Eles chamam /api/integracao/* com «Authorization: Bearer <chave>». Quem lê a pasta share já lê os backups que ficam
+nela: a chave não abre nada que já não estivesse aberto."""
 import hmac
 import json
 import os

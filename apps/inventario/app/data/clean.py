@@ -13,6 +13,7 @@ from data import store
 from helpers import dates, text as text_mod
 from services import news
 import settings
+import contextlib
 
 
 def limpa_marcas(v) -> dict:
@@ -153,9 +154,8 @@ def clean_odiados(v) -> list:
     return out[:MAX_ODIADOS]
 
 
-# As marcas e os produtos amados que não são um consumível daqui (data["amados"], o mesmo formato e as mesmas regras dos odiados). Chegam pelo POST
-# /api/integracao/gostos do EconomIA; aparecem em Mais › Amados e odiados › Amados, nos cartões Marcas e Produtos (também o Amar marca ou produto da
-# tela, pelo POST /api/amados).
+# As marcas e os produtos amados que não são um consumível daqui (data["amados"], o mesmo formato e as mesmas regras dos odiados). Chegam
+# pelo POST /api/integracao/gostos do EconomIA ou pelo Amar marca ou produto da tela
 GOSTO_LISTA = {"amei": "amados", "odiei": "odiados"}
 
 
@@ -184,7 +184,7 @@ def clean_sale(v, antes=None):
         return None
     d = v if isinstance(v, dict) else {}
     antes = antes if isinstance(antes, dict) else {}
-    # O Desfazer do Tirar da venda (um ou vários) manda o at de antes: o À venda volta com o mesmo desde quando
+    # O Desfazer do Tirar da venda manda o at anterior: o À venda volta com o mesmo desde quando
     volta = d.get("at") if isinstance(d.get("at"), str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}T[0-9:.+\-Z]{5,40}", d["at"]) else ""
     out = {"at": str(antes.get("at") or volta or dates.now_iso())}
     preco = text_mod.parse_value(d.get("price")) if "price" in d else antes.get("price") or 0
@@ -390,7 +390,7 @@ def tipo_do_arquivo(dado: bytes) -> str:
 
 def anexo_nome(v, tipo="") -> str:
     """O nome que a pessoa vê (o do arquivo dela): uma linha, sem barras nem caracteres de controle, até 80."""
-    s = re.sub(r"[\x00-\x1f\x7f/\\\\]+", " ", str(v or ""))
+    s = re.sub(r"[\x00-\x1f\x7f/\\]+", " ", str(v or ""))
     s = " ".join(s.split())[:80].strip(" .")
     return s or ("documento.pdf" if tipo == "application/pdf" else "foto." + settings.ANEXO_EXT.get(tipo, "jpg"))
 
@@ -417,10 +417,8 @@ def clean_anexos(v) -> list:
 
 def _cartao_do_arquivo(i: dict) -> None:
     """O Comprei no cartão, num .json importado: um que não se lê sai."""
-    try:
+    with contextlib.suppress(settings.ApiError):
         store.Store._cartao(i, i.pop("card", None) or "", livre=True)
-    except settings.ApiError:
-        pass
 
 
 def _junto_do_arquivo(i: dict) -> None:

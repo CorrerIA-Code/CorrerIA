@@ -2,7 +2,7 @@
 explica e oferece tirar ou escolher a foto pelo celular (com a câmera de trás), e a foto escolhida já vai para a IA."""
 import sys
 from playwright.sync_api import sync_playwright
-from _confere import igual, tem, sim
+from _confere import igual, sim
 SP = sys.argv[1]; erros = []
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 412, 'height': 900}, color_scheme='dark'); pg.set_default_timeout(8000)

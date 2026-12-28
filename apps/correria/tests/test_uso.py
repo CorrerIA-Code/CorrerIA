@@ -61,7 +61,7 @@ class Uso(unittest.TestCase):
 
     def test_a_ia_conta_o_canal(self):
         """chamar_ia conta cada chamada com o canal da pergunta (o WhatsApp ou a conversa da tela), também as que falham."""
-        from unittest import mock
+        import unittest.mock as mock
         u = uso.Uso(os.path.join(self.pasta, "s.json"))
         with mock.patch.object(S, "USO", u), mock.patch.object(S, "TOKEN", "x"), \
                 mock.patch.object(S, "ha_post", return_value={"service_response": {"data": {"resposta": "oi"}}}):

@@ -1,7 +1,7 @@
 // The version lives only in config.yaml; the build (npm run build) writes it to helpers/version.js and the preview.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import { VERSION } from "../rootfs/app/helpers/version.js";
 
 test("the version of config.yaml is the one of the server and of the preview (run the build after changing it)", () => {

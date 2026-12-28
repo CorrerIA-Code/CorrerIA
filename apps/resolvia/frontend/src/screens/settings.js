@@ -3,7 +3,7 @@ import { html, nothing, repeat, live } from "../../vendor/lit-all.min.js";
 import { rotulo } from "../../../rootfs/app/services/repete.js";
 import { themePicker, colorPicker } from "../shared/look.js";
 import { PALETTE, colorById, colorVars, plural, timeSlots, soNumero, naoDeu } from "../helpers/util.js";
-import { temHA } from "../core/resolvia-panel.js";
+import { temHA } from "../shared/basics.js";
 import { THEME_KEY, icon, store } from "../core/keys.js";
 
 // As linhas do Mais que são também uma linha da barra lateral; com ela à vista (o styles.js, 1000 px), ficam só lá

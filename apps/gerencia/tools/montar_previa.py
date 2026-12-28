@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, "app"))
@@ -12,29 +13,29 @@ from shared import novidades  # noqa: E402  (o Sobre › Novidades da versão, d
 W = os.path.join(RAIZ, "app", "www")
 SAIDA = sys.argv[1] if len(sys.argv) > 1 else os.path.join(RAIZ, "preview", "gerencia-previa.html")
 
-css = open(os.path.join(W, "styles.css"), encoding="utf-8").read()
-js = open(os.path.join(W, "app.js"), encoding="utf-8").read()
+css = Path(os.path.join(W, "styles.css")).read_text(encoding="utf-8")
+js = Path(os.path.join(W, "app.js")).read_text(encoding="utf-8")
 # as caixas de seleção no visual do app (o mesmo arquivo dos outros apps), antes do app: o Voltar dela vem primeiro
-caixas = open(os.path.join(W, "selectsheet.js"), encoding="utf-8").read()
+caixas = Path(os.path.join(W, "selectsheet.js")).read_text(encoding="utf-8")
 # os campos de texto que a pessoa aumenta (o mesmo arquivo dos outros apps)
-campos = open(os.path.join(W, "textareas.js"), encoding="utf-8").read()
+campos = Path(os.path.join(W, "textareas.js")).read_text(encoding="utf-8")
 # o Abrir tudo e o Fechar tudo (o mesmo arquivo dos outros apps)
-dobrar = open(os.path.join(W, "dobrartudo.js"), encoding="utf-8").read()
+dobrar = Path(os.path.join(W, "dobrartudo.js")).read_text(encoding="utf-8")
 # a tela numa aba nova pelo botão do meio (o mesmo arquivo dos outros apps)
-abanova = open(os.path.join(W, "abanova.js"), encoding="utf-8").read()
+abanova = Path(os.path.join(W, "abanova.js")).read_text(encoding="utf-8")
 # o que a casa tem, com ou sem o Home Assistant (o mesmo arquivo dos outros apps)
-appsdosite = open(os.path.join(W, "appsdosite.js"), encoding="utf-8").read()
+appsdosite = Path(os.path.join(W, "appsdosite.js")).read_text(encoding="utf-8")
 # o Abrir do «Como faço para…?» (o mesmo arquivo dos outros apps)
-abrecaminho = open(os.path.join(W, "abrecaminho.js"), encoding="utf-8").read()
+abrecaminho = Path(os.path.join(W, "abrecaminho.js")).read_text(encoding="utf-8")
 # o texto dos botões que nunca corta (o mesmo arquivo dos outros apps)
-semcorte = open(os.path.join(W, "semcorte.js"), encoding="utf-8").read()
+semcorte = Path(os.path.join(W, "semcorte.js")).read_text(encoding="utf-8")
 # o fundo e os cartões do tema do Home Assistant (o mesmo arquivo dos outros apps)
-tema = open(os.path.join(W, "hatema.js"), encoding="utf-8").read()
+tema = Path(os.path.join(W, "hatema.js")).read_text(encoding="utf-8")
 assert "</script" not in js and "</script" not in caixas and "</script" not in campos and "</script" not in tema and "</script" not in semcorte
 
 
 def embute(m):
-    b64 = base64.b64encode(open(os.path.join(W, "fonts", m.group(1) + ".woff2"), "rb").read()).decode()
+    b64 = base64.b64encode(Path(os.path.join(W, "fonts", m.group(1) + ".woff2")).read_bytes()).decode()
     return f'url("data:font/woff2;base64,{b64}") format("woff2")'
 
 
@@ -85,5 +86,5 @@ html = f'''<!doctype html>
 </script>
 '''
 os.makedirs(os.path.dirname(SAIDA), exist_ok=True)
-open(SAIDA, "w", encoding="utf-8").write(html)
+Path(SAIDA).write_text(html, encoding="utf-8")
 print(SAIDA, len(html), "bytes")

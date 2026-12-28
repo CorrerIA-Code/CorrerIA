@@ -2,7 +2,7 @@
 inventada (Ana); CORRERIA_PRINTS=<pasta> guarda as fotos."""
 import os
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.test_backup_ha import AGORA, B, CASA, DRIVE, copia, info
 from tests.test_tela_estados import Base, S

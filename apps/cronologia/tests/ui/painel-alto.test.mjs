@@ -2,7 +2,7 @@
 // temperatura do weather.* do Home Assistant. O Procurar logo depois do relógio, e os botões com o nome só acima de 1280 px.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "../_source.mjs";
 
 const painel = readFileSync(new URL("../../frontend/src/screens/now/painel.js", import.meta.url), "utf8");
 const app = readFileSync(new URL("../../frontend/src/core/cronologia-app.js", import.meta.url), "utf8");

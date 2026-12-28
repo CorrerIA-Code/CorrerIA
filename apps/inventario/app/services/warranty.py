@@ -61,11 +61,10 @@ def prazo_devolver(it, hoje=None):
     return devolucao.prazo((it or {}).get("arrived"), it.get("warranty"), hoje or news.news_today()) if it and garantia_enabled() else None
 
 
-# ---- Avisar a garantia que vence (Opções › Garantia), no componente dos outros avisos (a chave, desligada de início, o horário e quem
-# recebe) e sem a IA. Uma conferência por dia, a partir do horário, e uma mensagem só com todas as que entraram nos últimos GAR_LOGO dias.
-# /data/garantias.json guarda o dia da última conferência e a data de cada garantia já avisada: a mesma não avisa duas vezes, nem depois de
-# reiniciar (com outra data na ficha, avisa de novo). O Começar do zero não mexe nele: na volta da versão de antes, os mesmos itens não
-# avisam outra vez.
+# Avisar a garantia que vence (Opções › Garantia), sem a IA. Uma conferência por dia, a partir do horário, e uma mensagem só com todas as
+# que entraram nos últimos GAR_LOGO dias. /data/garantias.json guarda o dia da última conferência e a data de cada garantia já avisada: a
+# mesma não avisa duas vezes, nem depois de reiniciar (com outra data na ficha, avisa de novo). O Começar do zero não mexe nele: se a versão
+# anterior voltar, os mesmos itens não avisam outra vez.
 GARANTIAS_ARQ = os.path.join(settings.DATA_DIR, "garantias.json")
 DEVOLVER_ARQ = os.path.join(settings.DATA_DIR, "devolver.json")  # O mesmo, do Avisar o prazo de devolver (a data é o último dia)
 GARANTIAS_NOMES = 6  # os nomes que cabem na mensagem; o resto vira «mais N»

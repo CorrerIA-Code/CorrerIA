@@ -1,6 +1,7 @@
 # CronologIA: o carro pelos quilômetros, com o navegador, no celular (390 e 320 px) e no computador: a chave, o carro novo, a manutenção que vence
 # pelo que vier primeiro, a leitura que muda o dia, o Feito que pergunta o painel e o Agora. Tudo inventado.
 import os, sys, json, asyncio, datetime
+from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
 from playwright.async_api import async_playwright
@@ -101,7 +102,7 @@ async def main():
                 check(dia(60) < e["start"][:10] < dia(330), f"a próxima vem pelos quilômetros, antes de um ano ({e['start']})")
                 await a.get_by_role("button", name="Desfazer").click()
                 await wait_for(lambda: "Feita com: 40.000 km" in evs("Troca de óleo")[0].get("description", ""), "o Desfazer devolve")
-                pub = json.load(open(f"{st.dir}/share/cronologia/integracao.json"))
+                pub = json.loads(Path(f"{st.dir}/share/cronologia/integracao.json").read_text())
                 check(any(c["nome"] == "Carro da Ana" and c["km"] == 49900 for c in pub.get("carros", [])), "o InventarIA lê os quilômetros do carro")
             elif w == 390:
                 await cartao.get_by_role("button", name="Feito").click(); await janela.locator("#kmfeito-km").wait_for(); await foto("feito")

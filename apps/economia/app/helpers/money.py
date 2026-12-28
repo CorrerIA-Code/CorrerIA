@@ -99,10 +99,8 @@ def valor_loja(cfg, rede, v, socio=False, nome=None):
     return round((total - frete) * (1 - pct / 100) + frete, 2)
 
 
-# O carro do Roteiro (o combustível da ida e volta) saiu da conta, da tela e do CorrerIA. O guardado (roteiro.carro: {ligado, km_l, combustivel,
-# litro}) fica no config.json, para voltar; o código está no 1.108.0 (carro_cfg, preco_litro, RUAS). O Buscar o preço a cada, o Encontrar lojas a
-# cada e o Procurar os benefícios a cada (comb_cada, lojas_cada e ben_cada), em dias; 0 é Nunca. Qualquer número até este; as opções prontas ficam na
-# tela
+# O Buscar o preço a cada, o Encontrar lojas a cada e o Procurar os benefícios a cada (comb_cada, lojas_cada e ben_cada), em dias; 0 é
+# Nunca. Qualquer número até este; as opções prontas ficam na tela
 CADA_MAX = 365
 
 

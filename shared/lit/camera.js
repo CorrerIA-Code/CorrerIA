@@ -2,6 +2,7 @@
 // Cada app diz, no components/camera.js dele: _camOutra (as fotos que não são para a IA), _camDaqui e _camDoNovo (de onde a
 // câmera abriu), _abreIA (a janela que lê as fotos) e _camTexto.
 import { html, nothing } from "../../vendor/lit-all.min.js";
+import { APP } from "../core/app.js";
 import { prepareImage } from "./basics.js";
 import { chatFiles } from "./chat.js";
 import { icon } from "../core/keys.js";
@@ -142,7 +143,7 @@ export const CameraBase = (Base) =>
       }
       // na janela da IA, a entrada da câmera vira a do passo, e o Voltar volta para as opções
       const st = history.state || {};
-      if (daIA && !appending && this._sheet === this._sheetIA && !this._parentSheet && st.rvCam && !st.rvStep) {
+      if (daIA && !appending && this._sheet === APP.janelaIa && !this._parentSheet && st.rvCam && !st.rvStep) {
         this._closeCamera(true);
         this._passoEntra(true);
         return this._readImages(shots, false);
@@ -151,7 +152,7 @@ export const CameraBase = (Base) =>
       if (this._popping) await this._popping;
       if (chat) return this._chatAddShots(shots);
       if (outra) return outra.usa(shots);
-      const abre = this._sheet !== this._sheetIA && this._abreIA("pick");
+      const abre = this._sheet !== APP.janelaIa && this._abreIA("pick");
       if (abre) await abre;
       this._readImages(shots, appending && this._form.step === "review");
     }
@@ -223,7 +224,7 @@ export const CameraBase = (Base) =>
       ev.target.value = "";
       if (files.some(isPdf)) files = [files.find(isPdf)];
       if (!files.length) return this._sobraSai();
-      const abre = this._sheet !== this._sheetIA && this._abreIA("daqui");
+      const abre = this._sheet !== APP.janelaIa && this._abreIA("daqui");
       if (abre) await abre;
       const appending = this._form.step === "review";
       this._setForm({ step: "loading", error: null, loadingText: "Preparando as fotos…", prevStep: appending ? "review" : "pick" });
@@ -239,7 +240,7 @@ export const CameraBase = (Base) =>
 
     /** Send photos to the AI. With `appending`, what is found is added to what is under review. */
     _readImages(images, appending) {
-      if (this._sheet !== this._sheetIA || !images.length) return;
+      if (this._sheet !== APP.janelaIa || !images.length) return;
       if (!appending) this._passoEntra(); // o Voltar volta para as opções
       const all = appending ? [...(this._form.images || []), ...images] : (this._releaseImages(), images);
       this._setForm({
@@ -258,7 +259,7 @@ export const CameraBase = (Base) =>
 
     /** O campo escondido de cada escolha: <início>-scan, <início>-photos… */
     _pickFiles(kind) {
-      const input = this.renderRoot.querySelector(`#${this._idArquivo}-${kind === "scan" || kind === "ics" ? kind : "photos"}`);
+      const input = this.renderRoot.querySelector(`#${APP.prefixo}-${kind === "scan" || kind === "ics" ? kind : "photos"}`);
       if (!input) return;
       input.value = "";
       input.click();

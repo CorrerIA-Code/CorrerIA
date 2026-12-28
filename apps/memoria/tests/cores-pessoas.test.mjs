@@ -3,7 +3,7 @@
 // ícone do grupo de Agrupar por na cor; o resto da tela na cor do app. O tests/cores_check.py confere na prévia.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { PessoasCronologia } from "../rootfs/app/integrations/pessoas-cronologia.js";
 import { CORES_PESSOAS, pessoasDaCronologia, pessoaPorNome, corDaPessoa } from "../rootfs/app/shared/cor-pessoas.js";

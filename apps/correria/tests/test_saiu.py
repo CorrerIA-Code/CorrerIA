@@ -4,7 +4,7 @@ import os
 import threading
 import unittest
 from datetime import datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import pasta_temp, QUADRO
 from tests.test_rondas import Base, S

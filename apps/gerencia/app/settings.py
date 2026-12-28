@@ -44,7 +44,7 @@ SEM_MIDIA = ("O app não consegue gravar na pasta de mídia do Home Assistant, p
              "espaço livre e reinicie o GerencIA em Configurações › Aplicativos do Home Assistant.")
 SEM_SHARE = ("O app não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
              "reinicie o GerencIA em Configurações › Aplicativos do Home Assistant.")
-# o voz.py (igual ao do EconomIA) tem o texto de antes: o app troca aqui, sem mexer no arquivo de todos
+# o voz.py é igual em vários apps: o texto daqui se troca aqui, sem mexer no de todos
 VOZ_COMO = ("Para falar em vez de digitar, o Home Assistant precisa de um assistente de voz com fala para texto. Crie um no "
             "Home Assistant, em Configurações › Assistentes de voz. Com o Home Assistant Cloud, ele já vem pronto.")
 VOZ_SEM_MOTOR = "Para falar, o Home Assistant precisa de um assistente de voz"
@@ -78,7 +78,7 @@ AJUSTES_PADRAO = {"tema": "auto", "cor": "#62B5FF", "cor_dia": True, "corrigir":
                   # (calc.fecha_cfg); e o Salário por hora (horas.py)
                   "mes_fecha": "ultimo", "mes_dia": calc.FECHA_DIA_PADRAO, "mes_fixo": "",
                   "dividir": False, "pix": {},  # O Dividir gastos e a chave Pix de cada pessoa (acerto.py)
-                  "financia": False,  # Os Financiamentos (financia.py)
+                  "financia": False,
                   "reembolsos": False,  # O que volta do plano, da empresa ou de alguém (reembolso.py)
                   "reserva_meta": reserva.META,  # A meta da Reserva, em meses de gasto (reserva.py)
                   "ano_inv": "", "ano_conta": [],  # As Contas do ano: onde o dinheiro fica e o que entra uma vez por ano (contasano.py)

@@ -1,7 +1,7 @@
 // Lembrar alguém (shared/lembrar.js): o aviso no celular da pessoa, os botões dele e o limite de um por hora.
 import "./_lit.mjs";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { Lembrar, UMA_HORA, marcaDe } from "../rootfs/app/shared/lembrar.js";

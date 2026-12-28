@@ -14,11 +14,9 @@ from integrations import cronologia, home_assistant
 from services import news
 import settings
 
-# ---- Tarefas no ResolvIA: com Usar equipamentos ligado no ResolvIA (Mais › Configurações › Integrações ›
-# InventarIA de lá, que publica "equipamentos" em share/resolvia/integracao.json), a ficha de cada item mostra as tarefas
-# abertas ligadas a ele e cria uma nova. A tarefa entra na lista do Home Assistant (todo.add_item, como o Novo › Tarefa
-# do CronologIA) e o evento resolvia_comodo liga a tarefa ao item e ao cômodo no ResolvIA, pelo nome da tarefa (a
-# taskKey de lá). Nada muda no ResolvIA nem aqui.
+# As tarefas no ResolvIA. Com Usar equipamentos ligado lá (que publica "equipamentos" em share/resolvia/integracao.json), a ficha de cada
+# item mostra as tarefas abertas ligadas a ele e cria uma nova: ela entra na lista do Home Assistant (todo.add_item), e o evento
+# resolvia_comodo liga a tarefa ao item e ao cômodo no ResolvIA, pelo nome dela (a taskKey de lá).
 _rv = {"mtime": None, "info": None}
 TODO_CREATE, TODO_DUE_DATE = 1, 16
 
@@ -44,9 +42,8 @@ def resolvia_on() -> bool:
 
 
 def resolvia_tela() -> str | None:
-    """O endereço da
-     tela do ResolvIA no navegador (a tela do integracao.json de lá, ResolvIA), para a ficha abrir a janela Novo
-     item de lá (<tela>/?novo=item&janela=1&equipamento=<id>). Sem ela (um ResolvIA de antes, ou que nunca foi aberto), None."""
+    """O endereço da tela do ResolvIA no navegador (a tela do integracao.json de lá), para a ficha abrir a janela Novo item dele
+    (<tela>/?novo=item&janela=1&equipamento=<id>). None quando ele não diz ou nunca foi aberto."""
     if not resolvia_on():
         return None
     t = (resolvia_info() or {}).get("tela")
@@ -71,9 +68,9 @@ def listas_do_ha(states=None) -> list:
 
 
 def resolvia_listas(states=None) -> list:
-    """As listas do Nova tarefa como o ResolvIA mostra: as que ele publica em "listas" (2.57.0 ou mais novo: os nomes e as cores de lá, na ordem de
-    lá, sem as desmarcadas em Mais › Listas). Prazo só com Controlar prazos ligado lá e numa lista com prazo. Um ResolvIA de antes: as listas do
-    Home Assistant que aceitam tarefa nova."""
+    """As listas do Nova tarefa como o ResolvIA mostra: as que ele publica em "listas" (os nomes, as cores e a ordem de lá, sem as
+    desmarcadas em Mais › Listas). Prazo só com Controlar prazos ligado lá e numa lista com prazo. Sem "listas": as do Home Assistant que
+    aceitam tarefa nova."""
     info = resolvia_info() or {}
     prazos = info.get("prazos") is not False
     pub = info.get("listas")
@@ -99,8 +96,8 @@ def _abertas(eid: str) -> list:
     return [t for t in ((r.get("service_response") or {}).get(eid) or {}).get("items") or [] if isinstance(t, dict)]
 
 
-# O item de uma tarefa (e o prazo dela, numa lista sem datas) vai ao ResolvIA num evento do Home Assistant, que se perdia com o ResolvIA fechado. O
-# que ele não confirmou no integracao.json dele fica aqui, vale na ficha e vai de novo quando ele voltar.
+# O item de uma tarefa (e o prazo dela, numa lista sem datas) vai ao ResolvIA num evento do Home Assistant, que se perde com o ResolvIA
+# fechado. O que ele não confirmou no integracao.json dele fica aqui, vale na ficha e vai de novo quando ele voltar.
 LIGAR_ARQ = os.path.join(settings.DATA_DIR, "resolvia-ligar.json")
 LIGAR_ESPERA = 4  # ao criar uma tarefa, quanto esperar o ResolvIA confirmar, em segundos
 LIGAR_CADA, LIGAR_VEZES = 15, 5  # de quantos em quantos segundos mandar de novo, e quantas vezes enquanto o arquivo dele não muda
@@ -129,13 +126,13 @@ def _do_resolvia(eid: str, chave: str) -> tuple[list, str]:
 
 
 def _falta(x: dict) -> dict:
-    """O que ainda vai ao ResolvIA de uma ligação da fila: o evento sem o que ele já tem e sem o que alguém mudou lá depois
-     (nem o de antes, o tinha, nem o daqui): a volta seguinte punha o daqui de novo por cima. {} quando não falta nada."""
+    """O que ainda vai ao ResolvIA de uma ligação da fila: o evento sem o que ele já tem e sem o que alguém mudou lá depois (o que não é o
+    de antes, o tinha, nem o daqui), para não pôr o daqui por cima. {} quando não falta nada."""
     ev, info = x["ev"], resolvia_info() or {}
     if not isinstance(info.get("equipamentos"), dict):  # fechado, ou abrindo agora: nada a conferir
         return ev
     itens, prazo = _do_resolvia(ev["entity_id"], x["chave"])
-    tinha = x["tinha"] if isinstance(x.get("tinha"), dict) else {"itens": [itens], "prazo": [prazo]}  # sem ele: da 1.226.1
+    tinha = x["tinha"] if isinstance(x.get("tinha"), dict) else {"itens": [itens], "prazo": [prazo]}  # sem o tinha: uma ligação guardada no formato antigo
     sai = set()
     if set(itens) == set(_ids_da_tarefa(ev.get("equipamento"))) or set(itens) not in [set(_ids_da_tarefa(v)) for v in tinha.get("itens") or []]:
         sai |= {"equipamento", "comodo"}
@@ -165,8 +162,9 @@ def _ligados(eid: str, chave: str) -> list:
 
 
 def _ligar(eventos: list, espera: float = 0, nova: bool = False) -> bool:
-    """Manda ao ResolvIA os itens de cada tarefa, [(lista, a taskKey, o evento)], e guarda até ele confirmar. espera: quantos segundos esperar por
-    isso. nova: a tarefa acabou de nascer, e nada da de mesmo nome que esperava vale para ela (ela herdava o prazo). True: confirmou todas."""
+    """Manda ao ResolvIA os itens de cada tarefa, [(lista, a taskKey, o evento)], e guarda até ele confirmar. espera: quantos segundos
+    esperar por isso. nova: a tarefa acabou de nascer, e o que esperava por uma de mesmo nome (o prazo) não vale para ela. True:
+    confirmou todas."""
     if not eventos:
         return True
     meus = []
@@ -224,10 +222,9 @@ def _na_fila(x: dict, novo: dict | None) -> None:
 
 
 def ligar_de_novo() -> int:
-    """Uma volta do ligar_loop: o que falta vai de novo quando o arquivo do ResolvIA muda (ele voltou), até LIGAR_VEZES vezes. O prazo de uma tarefa
-    que não está mais aberta não vai. Devolve quantas faltam. A ligação que ele não aceita (o arquivo dele mudou LIGAR_VEZES vezes depois do
-    envio, sem ela) sai, em vez de ir a cada volta por 30 dias; e uma lista que não responde só segura as ligações dela (as de uma lista apagada
-    saem)."""
+    """Uma volta do ligar_loop: o que falta vai de novo quando o arquivo do ResolvIA muda (ele voltou), até LIGAR_VEZES vezes; depois disso,
+    a ligação que ele não aceita sai. O prazo de uma tarefa que não está mais aberta não vai. Uma lista que não responde só segura as
+    ligações dela; as de uma lista apagada saem. Devolve quantas faltam."""
     if not _ligar_fila() or not _ligar_tira() or not resolvia_on():
         return len(_ligar_fila())
     arq, abertas = _rv["mtime"], {}
@@ -270,10 +267,9 @@ def ligar_loop() -> None:
 
 
 def resolvia_tarefas(item_id: str) -> list:
-    """As tarefas abertas ligadas ao item no ResolvIA: {lista, nome_lista, tarefa, prazo, uid?, iguais?, cal?, ev?}, as com
-     prazo primeiro (cal e ev: uma tarefa que o CronologIA leva ao ResolvIA).
-     No ResolvIA, as tarefas de mesmo nome numa lista são uma só (a taskKey guarda os pontos, o cômodo e os equipamentos):
-     aparecem uma vez, com quantas há (iguais) quando há mais de uma, e o prazo mais perto."""
+    """As tarefas abertas ligadas ao item no ResolvIA: {lista, nome_lista, tarefa, prazo, uid?, iguais?, cal?, ev?}, as com prazo primeiro
+    (cal e ev: uma tarefa que o CronologIA leva ao ResolvIA). Lá, as tarefas de mesmo nome numa lista são uma só (a taskKey): aparecem
+    uma vez, com quantas há (iguais) e o prazo mais perto."""
     links = _links()
     ids = {item_id, *(j["id"] for j in juntar.clean_joined((store.STORE.item(item_id) or {}).get("joined")))}  # E os de quem o Juntar pôs nele
     nomes, out, espelho = None, [], None
@@ -288,7 +284,7 @@ def resolvia_tarefas(item_id: str) -> list:
         try:
             tarefas = _abertas(eid)
         except settings.ApiError:
-            if _sem_a_lista(eid):  # A ficha inteira dava erro com uma lista apagada
+            if _sem_a_lista(eid):  # uma lista apagada não pode derrubar a ficha inteira
                 continue
             raise
         for t in tarefas:

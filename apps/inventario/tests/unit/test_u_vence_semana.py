@@ -5,9 +5,9 @@ import json
 import os
 import unittest
 from datetime import date
-from unittest import mock
+import unittest.mock as mock
 
-from _boot import UnitBase, server as S
+from _boot import UnitBase
 
 from ai import ferramentas as F
 from assistant import definitions  # noqa: E402

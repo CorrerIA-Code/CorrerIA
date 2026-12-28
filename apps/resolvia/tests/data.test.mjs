@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { snapshot, toCSV, backupFiles, parseImport, receberArquivo, erroDoDisco, Backups, MAX_BACKUPS, MAX_ANEXO, listVersions, readVersion, fileStamp, VERSION_RE, tipoDoArquivo } from "../rootfs/app/data/data.js";
 import { makeZip, readZip, zipStream } from "../rootfs/app/shared/zip.js";

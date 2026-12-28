@@ -1,11 +1,10 @@
-"""As bibliotecas de jogos das lojas.
+"""As bibliotecas de jogos das lojas. Só lê: nunca compra, muda ou instala nada. Cada loja devolve os jogos no mesmo formato: {"id", "nome",
+"min" (os minutos jogados), "ult" (o dia em que jogou por último), "conq" (as conquistas: [feitas, total]), "appid" (o número da Steam,
+quando a loja sabe)}.
 
-Só lê: nunca compra, muda ou instala nada. Cada loja devolve os jogos no mesmo formato ({"id", "nome", "min", "ult", "conq", "appid"}: os minutos
-jogados, o dia em que jogou por último, as conquistas [feitas, total] e o número da Steam, quando a loja sabe). A senha nunca fica: onde dá, a pessoa
-entra na página da própria loja e cola de volta o código ou o endereço final; daqui só sai a sessão (a chave de renovar), que o server.py guarda em
-/data (600). O acesso que não é oficial pode quebrar: a loja que muda responde «mudou» e o resto continua.
-
-Todo pedido passa por PEDIR (os testes trocam por uma loja de mentira). Só biblioteca padrão."""
+A senha nunca fica: onde dá, a pessoa entra na página da própria loja e cola de volta o código ou o endereço final; daqui só sai a sessão
+(a chave de renovar), guardada em /data (600). O acesso que não é oficial pode quebrar: a loja que muda responde «mudou», e o resto
+continua. Todo pedido passa por PEDIR (os testes trocam por uma loja de mentira)."""
 import base64
 import hashlib
 import http.client
@@ -872,11 +871,10 @@ def battlenet_sinc(sessao_, cache):
     return [jogo(f"battlenet:{i}", n) for i, n in sessao_["lista"]], [], dict(sessao_), {}
 
 
-# ----------------------------------------------------------------
 
-# A Sony não tem acesso oficial para isto. É o caminho do app PlayStation do celular, o mesmo do psn-api, do psnawp e da
-# integração do Home Assistant: o texto que a pessoa copia (o npsso, que vale como a senha) vira a sessão na hora e não fica
-# guardado. A sessão dura uns 2 meses; depois, a pessoa conecta de novo.
+# A Sony não tem acesso oficial para isto. É o caminho do app PlayStation do celular, o mesmo do psn-api, do psnawp e da integração do Home
+# Assistant: o texto que a pessoa copia (o npsso, que vale como a senha) vira a sessão na hora e não fica guardado. A sessão dura uns 2
+# meses; depois, a pessoa conecta de novo.
 PSN_ENTRAR = "https://ca.account.sony.com/api/v1/ssocookie"
 PSN_CONTA = "https://ca.account.sony.com/api/authz/v3/oauth"
 PSN_API = "https://m.np.playstation.com/api"

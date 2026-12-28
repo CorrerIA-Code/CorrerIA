@@ -3,7 +3,7 @@
 // e um título comprido quebra em vez de ficar embaixo deles.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 
 const css = readFileSync(new URL("../frontend/src/styles/styles.js", import.meta.url), "utf8").replace(/\s+/g, " ");
 const app = readFileSync(new URL("../frontend/src/core/memoria-app.js", import.meta.url), "utf8");

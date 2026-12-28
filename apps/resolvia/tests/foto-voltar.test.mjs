@@ -4,7 +4,7 @@
 import "./_lit.mjs";
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { fire, click, controls, render, text, fakeHass, hostOf } from "./_lit.mjs";
 import { PhotosMixin } from "../frontend/src/components/photos.js";
 

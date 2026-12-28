@@ -3,7 +3,7 @@
 // relógio: conta-se quantas linhas a tela desenha, mede e copia. Uma casa inventada.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { novaPagina } from "./_pagina.mjs";
 
 novaPagina(); // o Lit procura o document quando carrega

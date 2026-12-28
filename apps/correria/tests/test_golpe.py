@@ -4,7 +4,7 @@ import json
 import re
 import unittest
 from datetime import date
-from unittest import mock
+import unittest.mock as mock
 
 from tests import test_servidor as TS
 from tests.base import ServidorFalso

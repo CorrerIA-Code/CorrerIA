@@ -3,21 +3,20 @@ lido de volta do próprio PDF; e as rotas, com o endereço do Home Assistant de 
 import re
 import unittest
 import zlib
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 from reports import etiqueta as E
 from shared import qr
+import contextlib
 
 
 def desenho(raw):
     """O texto e os desenhos de cada página do PDF."""
     out = []
     for m in re.finditer(rb"stream\n(.*?)\nendstream", raw, re.S):
-        try:
+        with contextlib.suppress(zlib.error):
             out.append(zlib.decompress(m.group(1)).decode("latin-1"))
-        except zlib.error:
-            pass
     return out
 
 

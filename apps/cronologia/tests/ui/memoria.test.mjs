@@ -5,7 +5,7 @@ import { at } from "../helpers.mjs";
 import "../_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "../_source.mjs";
 import { text, render, fire, click, fakeApi, hostOf } from "../_lit.mjs";
 import { MemoriaMixin, memoLong, memoNextChange, memoParts, memoKey, MEMO_BACK_MS } from "../../frontend/src/screens/now/memoria-card.js";
 import { ComoMixin } from "../../frontend/src/screens/routines/como-ui.js";

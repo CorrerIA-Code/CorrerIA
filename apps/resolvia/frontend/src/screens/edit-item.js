@@ -437,8 +437,7 @@ export const EditItem = (Base) => class extends Base {
                 ${f.rdia > 28 ? html`<div class="field-hint">${icon("info")}<span>Num mês mais curto, no último dia.</span></div>` : nothing}`
             : nothing}
           ${f.rmodo && f.rmodo !== "nao"
-            ?
-              html`<div class="row switch-row rep-uteis">
+            ? html`<div class="row switch-row rep-uteis">
                 <div class="grow"><div class="label">Somente dias úteis</div><div class="hint" style="white-space:normal">No fim de semana ou feriado, volta no dia útil seguinte.</div></div>
                 <label class="switch"><input type="checkbox" switch role="switch" .checked=${!!f.ruteis} @change=${(e) => this._setRepUteis(e.target.checked, feat)} aria-label="Somente dias úteis" /><span class="track"></span></label>
               </div>`

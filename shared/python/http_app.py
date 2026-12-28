@@ -22,7 +22,7 @@ _gzip = lru_cache(maxsize=64)(lambda corpo: gzip.compress(corpo, compresslevel=6
 
 
 class Servidor(ThreadingHTTPServer):
-    """A fila de 5 conexões do padrão recusava pedidos quando chegavam muitos juntos (as fotos de uma lista, vários aparelhos)."""
+    """A fila de 5 conexões do padrão recusa pedidos quando chegam muitos juntos (as fotos de uma lista, vários aparelhos)."""
     daemon_threads = True
     request_queue_size = 128
 
@@ -113,7 +113,7 @@ class Pedido(BaseHTTPRequestHandler):
         elif isinstance(corpo, str):
             corpo = corpo.encode("utf-8")
         cab = {"Cache-Control": "no-store", **seguranca.CABECALHOS, **(extra or {})}
-        # o 304 vem sem corpo: a CSP dele seria sem os hashes, e o navegador troca a guardada por ela (os scripts da página paravam)
+        # o 304 vem sem corpo: a CSP dele seria sem os hashes, e o navegador trocaria a guardada por ela, parando os scripts da página
         if tipo.startswith("text/html") and status != 304 and "Content-Security-Policy" not in cab:
             cab["Content-Security-Policy"] = self.csp(corpo)
         if tipo.startswith(("text/", "application/javascript", "application/json", "image/svg+xml")):

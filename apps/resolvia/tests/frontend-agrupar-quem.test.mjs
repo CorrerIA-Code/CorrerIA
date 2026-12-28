@@ -1,7 +1,7 @@
 // O Agrupar por de Minhas listas e o De quem é do Buscar (util.js: listasGrupos, gruposDeQuem) e a linha em pé entre as duas colunas (styles.js).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { listasGrupos, gruposDeQuem } from "../frontend/src/helpers/util.js";
 
 const L = (id, over = {}) => ({ id: `todo.${id}`, name: id, pending: 0, ...over });

@@ -6,7 +6,7 @@ import os
 import re
 import stat
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 
@@ -108,7 +108,7 @@ class Lista(Base):
                 self.assertGreater(len(f["descricao"]), 30)
                 e = f["entrada"]
                 self.assertEqual((e["type"], e["additionalProperties"]), ("object", False))
-                self.assertTrue(set(e["required"]) <= set(e["properties"]))
+                self.assertLessEqual(set(e["required"]), set(e["properties"]))
                 self.assertIsInstance(f["grava"], bool)
                 self.assertIsInstance(f["apaga"], bool)
                 json.dumps(e)
@@ -530,7 +530,7 @@ class ConexaoCorreria(UnitBase):
 
     def test_ligado_grava_o_arquivo_do_contrato(self):
         c = S.correria_conexao()
-        with mock.patch.object(c, "endereco", return_value=("http://inventaria-teste:8099", "172.30.33.5")):
+        with mock.patch.object(c, "endereco", return_value=("http://inventaria-teste:8099", f"http://172.30.33.5:{S.PORT}")):
             c.publicar(True)
         info = self.ler(c)
         # Os novos (o Adicionar pelo CorrerIA); o tela só depois de a tela ser aberta pelo Home Assistant

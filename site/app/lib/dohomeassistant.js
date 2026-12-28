@@ -44,7 +44,7 @@ function serie(l, ate) {
   for (const v of vezes(primeira, regra, ate)) espera.add(chaveDe(escrever(v, dia)));
   if (todas.some((x) => !espera.has(x.chave))) return null; // uma vez que a regra não dá
   const fora = [...espera].filter((c) => !tem.has(c)), mudadas = {};
-  for (const [c, { chave, ...x }] of tem) if (chaveDe(x.inicio) !== c || igual(x) !== igual(base)) mudadas[c] = x;
+  for (const [c, { chave: _chave, ...x }] of tem) if (chaveDe(x.inicio) !== c || igual(x) !== igual(base)) mudadas[c] = x;
   return { ...e, ...(fora.length ? { fora } : {}), ...(Object.keys(mudadas).length ? { mudadas } : {}) };
 }
 

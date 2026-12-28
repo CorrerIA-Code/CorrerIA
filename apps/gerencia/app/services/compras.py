@@ -1,8 +1,6 @@
-"""A compra do cartão pelo aviso do banco no celular.
-
-O app Home Assistant do Android conta à casa o último aviso de cada aplicativo escolhido (o sensor Última notificação); o server.py fica escutando
-esses sensores (a emails.Escuta) e a compra aprovada entra em Conferir lançamentos. Daqui sai só o que se lança (a loja, o valor, o banco, as
-parcelas): o texto do aviso não se guarda. Nada passa pela IA. Só biblioteca padrão."""
+"""A compra do cartão pelo aviso do banco no celular. O app Home Assistant do Android conta à casa o último aviso de cada aplicativo
+escolhido (o sensor Última notificação), e a compra aprovada entra em Conferir lançamentos. Daqui sai só o que se lança (a loja, o valor,
+o banco, as parcelas): o texto do aviso não se guarda, e nada passa pela IA."""
 import re
 import unicodedata
 from datetime import datetime

@@ -1,7 +1,7 @@
 """IN-N01 e IN-N02: os aparelhos do Home Assistant (escolher, associar a um item) e a pilha de cada item. A casa é a de teste e os aparelhos são
 inventados; o Home Assistant é o de mentira."""
 import json
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 

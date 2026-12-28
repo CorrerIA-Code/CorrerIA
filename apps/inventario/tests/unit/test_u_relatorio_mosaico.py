@@ -10,10 +10,10 @@ import re
 import unittest
 import zlib
 
-from _boot import helpers  # noqa: F401  (põe o app no caminho)
 from shared import pdf
 from reports import relatorio
 from test_u_relatorio import AGORA, CASA, CATS, textos, thumb
+import contextlib
 
 M, ALTO = 40, pdf.A4[1]
 FIM, INICIO = ALTO - 64, M + 26  # o pé e o começo de uma página nova, como no gerar_pdf
@@ -25,10 +25,8 @@ def paginas(raw):
     """O conteúdo de cada página, na ordem (as fotos não abrem com o zlib)."""
     out = []
     for m in re.finditer(rb"stream\n(.*?)\nendstream", raw, re.S):
-        try:
+        with contextlib.suppress(zlib.error):
             out.append(zlib.decompress(m.group(1)).decode("latin-1"))
-        except zlib.error:
-            pass
     return out
 
 

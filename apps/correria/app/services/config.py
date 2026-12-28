@@ -31,6 +31,7 @@ from board import catalog
 from board import settings as board_settings
 from board import now
 from board import screen
+import contextlib
 
 # ---------------------------------------------------------------- configuração
 
@@ -218,7 +219,7 @@ def inteiro(v, de, ate):
 
 
 # A Ordem dos cartões dos Gráficos, para a casa toda. Os cartões: hoje (Hoje nos apps), q:<id> (um quadro) e casa:<id> (um gráfico da casa)
-CARTAO_RE = re.compile(r"^(hoje|cotas|uso_ia|q:[A-Za-z0-9_-]{1,80}|casa:[a-z0-9_]{1,60})$")  # E o Uso da IA
+CARTAO_RE = re.compile(r"^(hoje|cotas|uso_ia|q:[A-Za-z0-9_-]{1,80}|casa:[a-z0-9_]{1,60})$")  # o hoje, as cotas, o Uso da IA, um quadro ou um gráfico da casa
 # Os do Relatório: os números, as atrasadas, os gráficos (os das rondas e os da casa) e o histórico
 RELATORIO_RE = re.compile(r"^(resumo|atrasadas|rondas|comodos|pessoas|historico|casa:[a-z0-9_]{1,60})$")
 MAX_CARTOES = 200
@@ -289,7 +290,7 @@ def salvar_config(corpo):
             c["ligado"] = corpo.get("ligado") is not False
         if "mcp" in corpo:
             c["mcp"] = corpo.get("mcp") is True
-        if "tunel" in corpo:  # O túnel da Cloudflare
+        if "tunel" in corpo:
             c["tunel"] = corpo.get("tunel") is True
         if "whatsapp" in corpo:
             c["whatsapp"] = corpo.get("whatsapp") is True
@@ -301,7 +302,7 @@ def salvar_config(corpo):
             if not isinstance(corpo.get("fala"), str) or not settings.STT_RE.match(corpo["fala"]):
                 raise ValueError("Essa fala para texto não existe.")
             c["fala"] = corpo["fala"]
-        if "quadro" in corpo:  # O Quadro da Tela cheia inteiro
+        if "quadro" in corpo:
             c["quadro"] = board_settings.conferir(corpo.get("quadro"))
         if "quadro_mudar" in corpo:  # Só o que mudou (a tela manda assim), na lista de agora
             c["quadro"] = board_settings.aplicar(c["quadro"], corpo["quadro_mudar"])
@@ -336,7 +337,7 @@ def salvar_config(corpo):
             if not inteiro(corpo.get("apagar_dias"), 0, settings.APAGAR_MAX):
                 raise ValueError(f"De 1 a {settings.APAGAR_MAX} dias, ou 0 para guardar sempre.")
             c["apagar_dias"] = corpo.get("apagar_dias")
-        # A Ordem dos cartões dos Gráficos; E a do Relatório
+        # A Ordem dos cartões dos Gráficos e a do Relatório
         for k, rx in (("graficos_ordem", CARTAO_RE), ("graficos_ocultos", CARTAO_RE), ("relatorio_ordem", RELATORIO_RE), ("relatorio_ocultos", RELATORIO_RE)):
             if k in corpo:
                 if not isinstance(corpo[k], list) or len(corpo[k]) > MAX_CARTOES or cartoes(corpo[k], rx) != corpo[k]:
@@ -411,7 +412,7 @@ def salvar_config(corpo):
             if not isinstance(n, int) or isinstance(n, bool) or not 0 <= n <= 365:
                 raise ValueError("Escolha de 1 a 365 dias.")
             c["ronda_prazos"] = dict(c["ronda_prazos"], **{rid: n})
-        if "ia_entidade" in corpo:  # A IA para conversar
+        if "ia_entidade" in corpo:
             e = str(corpo.get("ia_entidade") or "")
             if not settings.IA_RE.match(e):
                 raise ValueError("IA desconhecida.")
@@ -546,10 +547,9 @@ def migrar_lembrancas():
             n = memoria_ia.juntar(v, "CorrerIA", memory.MEMORIA_ARQ)
             settings.log(f"Memória da IA: {n} {'frase foi' if n == 1 else 'frases foram'} para a memória compartilhada.")
         except memoria_ia.ErroMemoria as e:
-            return settings.log("Memória da IA:", e)   # fica onde está; tenta de novo no próximo início
+            settings.log("Memória da IA:", e)   # fica onde está; tenta de novo no próximo início
+            return
     for arq in (memory.LEMBRANCAS_ARQ, memory.LEMBRANCAS_SHARE):
-        try:
+        with contextlib.suppress(OSError):
             os.remove(arq)
-        except OSError:
-            pass
     return None

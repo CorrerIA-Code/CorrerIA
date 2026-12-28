@@ -1,17 +1,14 @@
 // ResolvIA. Listas inventadas.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import "./_lit.mjs";
+import { readFileSync } from "./_source.mjs";
+const { FoldsMixin } = await import("../frontend/src/components/folds.js");
 
 const src = readFileSync(new URL("../frontend/src/core/resolvia-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const css = readFileSync(new URL("../frontend/src/styles/styles.js", import.meta.url), "utf8").replace(/\s+/g, " ");
 
-/** O _applyFolds do painel, com o foldKeyOf do módulo. */
-const corpo = src.slice(src.indexOf("{", src.indexOf("  _applyFolds() {")) + 1, src.indexOf("\n  }\n", src.indexOf("  _applyFolds() {")));
-const applyFolds = new Function("foldKeyOf", corpo);
-// o foldKeyOf do módulo (o painel não abre no Node: as fontes)
-const fk = src.slice(src.indexOf("export const foldKeyOf = "), src.indexOf("\n};\n", src.indexOf("export const foldKeyOf = ")) + 3);
-const foldKeyOf = new Function(`${fk.replace("export const ", "const ")}; return foldKeyOf;`)();
+const applyFolds = FoldsMixin(class {}).prototype._applyFolds;
 
 /** Um cartão de mentira, com o id, o título e as classes. */
 function cartao(id, { inicio = false, buscando = false, sobre = false } = {}) {
@@ -30,7 +27,7 @@ function cartao(id, { inicio = false, buscando = false, sobre = false } = {}) {
   head.parentElement = card;
   return card;
 }
-const rodar = (cards, fechadas) => applyFolds.call({ renderRoot: { querySelectorAll: () => cards.map((c) => c.head) }, _closedCards: () => new Set(fechadas) }, foldKeyOf);
+const rodar = (cards, fechadas) => applyFolds.call({ renderRoot: { querySelectorAll: () => cards.map((c) => c.head) }, _closedCards: () => new Set(fechadas) });
 
 describe("2.153.0: Mais › Listas, os cartões Ativas e Inativas", () => {
   it("o Inativas começa fechado; guardado, abre; procurando, fica aberto; o Ativas, como os outros cartões", () => {

@@ -44,8 +44,8 @@ class Escolhas(unittest.TestCase):
             self.assertIn("background:var(--accent)", r, sel)
             self.assertIn("color:var(--on-accent)", r, sel)
             self.assertNotIn("box-shadow", r, sel)
-        self.assertFalse('.seg.vis-lista button[aria-pressed="true"]{background:var(--surface)' in P)
-        self.assertFalse('.seg.temas button[aria-checked="true"]{background:color-mix' in P)
+        self.assertNotIn('.seg.vis-lista button[aria-pressed="true"]{background:var(--surface)', P)
+        self.assertNotIn('.seg.temas button[aria-checked="true"]{background:color-mix', P)
 
     def test_as_grades_esticam_ate_a_borda(self):
         self.assertIn("repeat(auto-fit,", regra(".picks"))
@@ -59,8 +59,8 @@ class Marca(unittest.TestCase):
         self.assertEqual(P.count('<button type="button" class="brand marca" data-acao="agora" ' + attrs + '>'), 2, "no alto da página e no nome desenhado de novo (o #hello)")
         self.assertIn("'<div class=\"side-alto\"><button type=\"button\" class=\"side-brand marca\" data-lado=\"lista\" " + attrs + ">'", P)
         self.assertIn("else if (a === 'agora'){ irPara('lista');", P)
-        self.assertFalse('<span class="brand">' in P)
-        self.assertFalse('<div class="side-brand">' in P)
+        self.assertNotIn('<span class="brand">', P)
+        self.assertNotIn('<div class="side-brand">', P)
 
     def test_o_botao_nao_muda_o_desenho(self):
         # Só na marca (.brand e .side-brand), para não tirar a borda do .loja-btn.marca (Entrega aqui)

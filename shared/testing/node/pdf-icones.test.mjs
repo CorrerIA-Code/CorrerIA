@@ -2,10 +2,8 @@
 // circle, ellipse, rect, line, polyline, polygon) em curvas do PDF. O mesmo teste nos três (e o test_pdf_icones.py nos apps em Python).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 
-const app = ["resolvia", "cronologia", "memoria"].find((a) => existsSync(new URL(`../${a}/rootfs/app/shared/pdf.js`, import.meta.url)));
-const { Pdf, formasSvg, caminhoSvg, plain, winAnsi, textWidth, glyphChar } = await import(new URL(`../${app}/rootfs/app/shared/pdf.js`, import.meta.url));
+const { Pdf, formasSvg, caminhoSvg, plain, winAnsi, textWidth, glyphChar } = await import(new URL("../rootfs/app/shared/pdf.js", import.meta.url));
 
 // arredondados, sem o -0 de uma conta que chega no zero por baixo
 const pontos = (ops) => ops.filter(([op]) => op !== "h").map(([, v]) => [+v.at(-2).toFixed(3) + 0, +v.at(-1).toFixed(3) + 0]);

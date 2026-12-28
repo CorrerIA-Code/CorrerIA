@@ -1,10 +1,5 @@
-"""Faturas por e-mail: a integração IMAP do Home Assistant (o Gmail, com uma senha de app) avisa cada e-mail novo com o
-evento imap_content. O app fica escutando esse evento pela API WebSocket; quando o e-mail é de uma fatura, pega o PDF
-anexado (ação imap.fetch_part), abre com as senhas cadastradas e lê com a IA (server.py). Nada é lançado sozinho:
-a fatura lida espera a conferência na tela.
-
-Só biblioteca padrão: a conexão é a do voz.py (ConexaoWS), que fica aberta e reconecta sozinha.
-"""
+"""Faturas por e-mail: a escuta do evento imap_content, que a integração IMAP do Home Assistant manda a cada e-mail novo, e as regras de
+quem é fatura. O PDF, as senhas e a IA ficam no bill_emails.py. A conexão é a do voz.py (ConexaoWS), que fica aberta e reconecta sozinha."""
 import base64
 import binascii
 import email.utils
@@ -132,20 +127,18 @@ def _data_chave(d):
 
 
 def chave_conteudo(entry, remetente, data, assunto, arquivo=""):
-    """O mesmo e-mail mesmo com outro número: o aviso do Home Assistant e o Procurar faturas agora não numeram igual, e o
-    número muda quando a pasta muda (um e-mail apagado ou movido). Pela conta, o remetente, a data e o assunto (sem a
-    data, o nome do anexo). Vazio quando não há como saber (sem a conta)."""
+    """O mesmo e-mail mesmo com outro número: o aviso do Home Assistant e o Procurar faturas agora não numeram igual, e o número muda quando
+    um e-mail da pasta é apagado ou movido. Pela conta, o remetente, a data e o assunto (sem a data, o nome do anexo); vazio sem a conta."""
     if not entry:
         return ""
     return "|".join(("c", str(entry), endereco(remetente), _data_chave(data) or "a:" + str(arquivo or "")[:80], _sem_acento(assunto)[:60]))
 
 
 class Escuta:
-    """Fica escutando o evento imap_content no WebSocket do Home Assistant enquanto ligada disser que sim. Cada
-    evento vai para ao_receber(dados do evento), numa linha de execução própria. Caiu, reconecta sozinha
-    (5 s, 10 s, 20 s... até 5 min). conectada diz se está escutando agora.
-    Pedido diz o que escutar (None: nada, por enquanto; mudou, conecta de novo), dados(evento) tira o que interessa dele e
-    ao_ligar roda a cada conexão; sem eles, é o evento imap_content."""
+    """Fica escutando o evento imap_content no WebSocket do Home Assistant enquanto ligada() disser que sim; cada um vai para
+    ao_receber(dados do evento), numa linha de execução própria. Caiu, reconecta sozinha (de 5 s até 5 min). conectada diz se está
+    escutando agora. Para outro evento: pedido diz o que escutar (None: nada; mudou, conecta de novo), dados(evento) tira o que interessa
+    dele, e ao_ligar roda a cada conexão."""
 
     def __init__(self, url, token, ao_receber, ligada, log, espera=60, abrir=None, atraso=5, nome="E-mail", pedido=None, dados=None, ao_ligar=None):
         self.url, self.token, self.ao_receber, self.ligada, self.log, self.espera = url, token, ao_receber, ligada, log, espera

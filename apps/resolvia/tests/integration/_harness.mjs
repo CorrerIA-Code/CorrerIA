@@ -3,7 +3,7 @@
 // their own temp folders. Not a test file (the runner only picks *.test.mjs).
 import { spawn } from "node:child_process";
 import http from "node:http";
-import fs from "node:fs";
+import fs from "../_source.mjs";
 import os from "node:os";
 import path from "node:path";
 import net from "node:net";

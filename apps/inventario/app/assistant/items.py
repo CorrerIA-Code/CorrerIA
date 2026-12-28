@@ -171,7 +171,7 @@ def _ver(a) -> str:
             out["usado_em"] = enabled.used_in_text(it)
         if dates.dur_until(it):
             out["dura_ate"] = dates.dur_until(it)
-        out.update({k: v for k, v in (("validade", dates.validade_de(it)), ("lote", it.get("lote"))) if v})  # IN-R46
+        out.update({k: v for k, v in (("validade", dates.validade_de(it)), ("lote", it.get("lote"))) if v})
         out["vencimento"] = dict(definitions.VENCE)[definitions.vence_grupo(dates.fim_de(it), news_mod.news_today())]  # o grupo do Vencimento da tela
         p = opinion.par_of(it["id"])
         if p:  # O parecer guardado do Avaliar com IA
@@ -567,7 +567,7 @@ TIPOS_BEM = {"imovel": ("imoveis", "Imóvel"), "veiculo": ("veiculos", "Veículo
 
 
 def _duplicar_item(a, quem) -> str:
-    """O Duplicar da ficha (o openEditor com dup do app.js): os mesmos campos, num item novo."""
+    """O Duplicar da ficha (o openEditor com dup da tela): os mesmos campos, num item novo."""
     it = values._achar_item(a.get("id"))
     room = store.STORE.room(it["room"])
     if a.get("comodo") not in (None, ""):

@@ -9,7 +9,6 @@ from tests import casa_graficos
 from tests.base import importar_servidor
 S = importar_servidor()
 from services import calc  # noqa: E402
-from ai import ferramentas  # noqa: E402
 from assistant import definitions  # noqa: E402
 
 A = S.ano_da_casa

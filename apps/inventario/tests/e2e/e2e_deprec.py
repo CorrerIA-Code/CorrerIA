@@ -33,7 +33,7 @@ async def body(r, p):
     tv = next(i for i in d["items"] if float(i.get("value") or 0) > 0)
     r.api("PUT", f"api/items/{tv['id']}", {"cat": "eletronicos", "_base": tv["updatedAt"]})
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "cel390", "dark")
+    _ctx, pg = await r.page(b, "cel390", "dark")
     await r.open(pg, "#/")
     gravado = num(await pg.locator(".tag-value").text_content())
     r.eq((await pg.locator(".tag-label").text_content()).strip(), "Patrimônio", "desligado: o patrimônio gravado")

@@ -44,8 +44,8 @@ def nota_procurar(iid: str, quem: str, termos: str = "") -> dict:
 
 
 def nota_pegar(iid: str, quem: str, email: str) -> dict:
-    """POST /api/items/<id>/nota/pegar {email}: o PDF do e-mail escolhido vai para os Anexos, e as sugestões (o valor, a data e a loja) a pessoa
-    confere. ler: o arquivo que falta a IA ler (o POST …/ler de sempre)."""
+    """POST /api/items/<id>/nota/pegar {email}: o PDF do e-mail escolhido vai para os Anexos, e a pessoa confere as sugestões (o valor, a
+    data e a loja). ler: o arquivo que falta a IA ler."""
     it = _nota_item(iid)
     r = correria_browser.correria_chrome_chamar("POST", "/api/central/nota/pegar", {"quem": quem, "email": str(email or "")}, NOTA_ESPERA)
     sug, pdfs, guardado = {}, [x for x in nota_email.arquivos(r, "pdf") if clean.tipo_do_arquivo(x[1]) == "application/pdf"], ""

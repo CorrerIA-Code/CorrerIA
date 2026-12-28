@@ -16,13 +16,13 @@ from services import generics, offers, tastes
 import settings
 import state
 from stores import names, region
+import contextlib
 
 
 def zerar():
-    """Começar do zero: guarda uma versão e apaga a lista, o histórico, o perfil, as lojas, os cupons e as ofertas da busca.
-    Com a lista do Home Assistant ligada, a sincronização seguinte tira de lá o que o app tinha posto (o `enviados` do
-    sync_ha.json, que sai da Minha lista); restaurar a versão põe de volta."""
-    with state._cfg_trava:
+    """Começar do zero: guarda uma versão e apaga a lista, o histórico, o perfil, as lojas, os cupons e as ofertas da busca. Com a lista do
+    Home Assistant ligada, a sincronização seguinte tira de lá o que o app tinha posto; restaurar a versão põe de volta."""
+    with state.cfg_trava:
         versions.guardar_versao("zerar", forcar=True)
         atual = config.ler_config()
         novo = {k: atual[k] for k in backup.FICA_NO_ZERO if k in atual}
@@ -31,10 +31,8 @@ def zerar():
         with generics._CMED_TRAVA:  # A base dos remédios fecha antes de sair
             generics._cmed_fecha()
             for arq in versions.SAI_NO_ZERO:
-                try:
+                with contextlib.suppress(OSError):
                     os.remove(os.path.join(settings.DATA, arq))
-                except OSError:
-                    pass
     shutil.rmtree(backup.FOTOS_ITEM, ignore_errors=True)
     settings.log("começar do zero: a lista, o perfil e as ofertas saíram")
     return novo

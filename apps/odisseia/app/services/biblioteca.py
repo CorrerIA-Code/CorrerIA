@@ -1,8 +1,6 @@
-"""Os jogos das lojas não entram direto na lista da casa: ficam na Biblioteca, juntos (o mesmo jogo em duas lojas é um só, pelo nome sem a edição e,
-na Steam, pelo número), com as lojas, as horas e o dia em que jogou por último. A pessoa escolhe o que vai para o Quero jogar ou o Jogando; o que
-já está na lista mostra isso, no lugar de oferecer de novo.
-
-Aqui, só as regras (sem ler nem gravar nada). Só biblioteca padrão."""
+"""Os jogos das lojas não entram direto na lista da casa: ficam na Biblioteca, juntos (o mesmo jogo em duas lojas é um só, pelo nome sem a
+edição e, na Steam, pelo número), com as lojas, as horas e o dia em que jogou por último. A pessoa escolhe o que vai para o Quero jogar
+ou o Jogando; o que já está na lista mostra isso. Aqui, só as regras."""
 from integrations.precos import norm
 
 NOMES = {"steam": "Steam", "epic": "Epic", "gog": "GOG", "xbox": "Xbox", "amazon": "Amazon", "ea": "EA", "ubisoft": "Ubisoft", "battlenet": "Battle.net", "psn": "PlayStation"}

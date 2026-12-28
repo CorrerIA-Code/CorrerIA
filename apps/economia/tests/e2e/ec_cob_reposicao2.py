@@ -102,7 +102,7 @@ async def a_janela():
 async def o_agora():
     """O cartão do Agora com o que acaba no InventarIA: a ordem, a foto que falha, o abrir lá e o Pôr todos."""
     listas = {"opcoes": {"listas": True}, "listas": [{"id": "feira", "nome": "Feira", "padrao": True, "comprados": []}, {"id": "casa", "nome": "Casa", "comprados": []}]}
-    async with tela(config=dict(CFG, reposicao=[], **listas), respostas={"GET api/reposicao/fontes": (200, FONTES)}) as (pg, api):
+    async with tela(config=dict(CFG, reposicao=[], **listas), respostas={"GET api/reposicao/fontes": (200, FONTES)}) as (pg, _api):
         await com_fotos(pg)
         await pg.evaluate("async () => { T.irPara('lista'); await ate(() => T.REP_F); T.pintaReposicao(); await ate(() => !el('invAgora').hidden); }")
         r = await pg.evaluate("() => [txt('#invAgoraN'), [...document.querySelectorAll('#invAgoraLista .rep-txt')].map((x) => x.textContent), document.querySelectorAll('#invAgoraLista a.rep-ln').length]")
@@ -119,7 +119,7 @@ async def o_agora():
 
 async def o_aviso():
     """O InventarIA avisado da compra: sem conexão, espera e vai de novo; com o motivo de lá, a frase diz."""
-    async with tela(config=dict(CFG, reposicao=[]), respostas={"GET api/reposicao/fontes": (200, FONTES), "POST api/reposicao/comprado": em_ordem((502, {}), (200, {"aviso": "O InventarIA está desligado."}))}) as (pg, api):
+    async with tela(config=dict(CFG, reposicao=[]), respostas={"GET api/reposicao/fontes": (200, FONTES), "POST api/reposicao/comprado": em_ordem((502, {}), (200, {"aviso": "O InventarIA está desligado."}))}) as (pg, _api):
         await pg.evaluate("async () => { await ate(() => T.REP_F); T.pintaReposicao(); }")
         r = await pg.evaluate("async () => { T.repComprou('Esponja'); await quieto(); await ate(() => !T.INV_VAI); const a = [T.invNaFila().length, txt('#repComprouTxt')]; clearTimeout(T.invT); T.mandaInv(); await ate(() => !T.invNaFila().length); return a.concat([T.invNaFila().length, txt('#repComprouTxt')]); }")
         check(r[0] == 1 and "o InventarIA mostra até quando dura" in r[1] and r[2] == 0 and "O InventarIA está desligado." in r[3], f"o aviso que esperou ({r})")

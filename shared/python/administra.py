@@ -1,5 +1,5 @@
-"""Só quem administra o Home Assistant importa, restaura, apaga tudo, baixa o banco de dados e muda as chaves e as contas da casa (o combinado dos 8 apps; igual nos cinco em Python, e o
-lib/administra.js é o mesmo nos três em Node). A tela esconde os botões de quem não administra; quem decide é o servidor."""
+"""Só quem administra o Home Assistant importa, restaura, apaga tudo, baixa o banco de dados e muda as chaves e as contas da casa, nos 8
+apps (o administra.js é o mesmo nos três em Node). A tela esconde os botões de quem não administra; quem decide é o servidor."""
 
 SO = "Só quem administra"
 SO_QUEM = {

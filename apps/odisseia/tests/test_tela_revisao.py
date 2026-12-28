@@ -411,7 +411,7 @@ class Revisao(unittest.TestCase):
         manda de novo sozinha, com o mesmo número, e o servidor responde uma vez só; o Sim também."""
         self.casa()
         S.mudar_ajustes({"ia": True})
-        self.addCleanup(lambda: S.nova_conversa())
+        self.addCleanup(S.nova_conversa)
         foram, perde = [], [1]
 
         def caminho(r):
@@ -423,6 +423,7 @@ class Revisao(unittest.TestCase):
                 r.fetch()
                 return r.abort()
             r.continue_()
+            return None
         pg = self.abrir(antes=lambda p: (p.route("**/api/conversa", caminho), p.route("**/api/conversa/sim", caminho)))
         pg.click("#app .chat-top")
         pg.fill("#conv-texto", "quero ver Farol Distante")

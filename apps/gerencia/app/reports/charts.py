@@ -12,9 +12,7 @@ from services import horas
 from services import imposto
 from reports import common, wealth
 
-# ---------------------------------------------------------------- relatório dos gráficos: a aba Gráficos do Relatório, a mesma dos Gráficos da tela
-# (o graficos.py): a Renda comprometida, O que mais subiu, Quanto sobrou, as Horas × previsão, os Cartões, o Fluxo de caixa e a Evolução do
-# patrimônio, na página e no PDF.
+# A aba Gráficos do Relatório, na página e no PDF: os mesmos gráficos da tela, do graficos.py.
 common.ICONES_REL.update({
     "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     "card": '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/>',
@@ -53,8 +51,8 @@ def _cor_leg(c):
 
 
 def dados_relatorio_graficos(d, hoje=None, uso=None, agora=None, com_horas=False, ano_ir=None, **tam):
-    """O que vai no Relatório › Gráficos (na página e no PDF): o resumo e os blocos do graficos.py; com_horas, o apontamento das horas. tam: a
-    largura e a letra dos desenhos (W e letra); sem elas, as do PDF."""
+    """O que vai no Relatório › Gráficos: o resumo e os blocos do graficos.py; com_horas, o apontamento das horas. tam: a largura e a letra
+    dos desenhos; sem elas, as do PDF."""
     hoje = hoje or date.today()
     g = graficos.dados(d, hoje)
     cx = calc.caixa(d, hoje)
@@ -155,8 +153,8 @@ def _parte_graficos(r, e):
 
 @common.valor_junto
 def gerar_relatorio_graficos(d, tema=None, parte=False, uso=None, com_horas=False, larg=None, ano_ir=None):
-    """O Relatório › Gráficos em HTML (como o gerar_relatorio_ob): a página para ver, ou a parte que vai na tela do app. larg: a largura que um
-    gráfico tem na tela (o app diz, e a letra sai sempre com 12 px)."""
+    """O Relatório › Gráficos em HTML: a página para ver, ou a parte que vai na tela do app. larg: a largura que um gráfico tem na tela (a
+    letra sai sempre com 12 px)."""
     tema = tema if tema in ("claro", "escuro") else d["ajustes"].get("tema") if d["ajustes"].get("tema") in ("claro", "escuro") else None
     try:
         larg = max(200, min(1600, int(larg)))

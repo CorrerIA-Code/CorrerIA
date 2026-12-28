@@ -7,7 +7,7 @@ import threading
 import time
 import unittest
 from datetime import date
-from unittest import mock
+import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 
@@ -177,7 +177,7 @@ class NaLista(Base):
         self.assertEqual(S.consumiveis_em_uso(), [])
         self.store.settings["consumiveis"] = True
         area = self.store.consumiveis_room() or self.store.create_room({"kind": "consumiveis"})
-        um, dois = self.store.create_items([{"room": area["id"], "name": n} for n in ("Mel", "Sal")], "Ana")
+        _um, dois = self.store.create_items([{"room": area["id"], "name": n} for n in ("Mel", "Sal")], "Ana")
         self.store.archive_item(dois["id"], True, "Ana")
         nomes = [i["name"] for i in S.consumiveis_em_uso()]
         self.assertEqual(("Mel" in nomes, "Sal" in nomes), (True, False))

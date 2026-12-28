@@ -2,7 +2,7 @@
 // resolvia-panel.js não abre no node: os métodos saem do código, como no tests/revisao-tela.test.mjs.
 import { describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync } from "./_source.mjs";
 import { proxima, seguinte, primeira, voltaDepois, diasEntre } from "../rootfs/app/services/repete.js";
 import { ymd, dueInfo } from "../frontend/src/helpers/util.js";
 
@@ -62,7 +62,7 @@ describe("Somente dias úteis na janela do item", () => {
     }
   });
   it("a chave fica embaixo da repetição, só com uma repetição escolhida", () => {
-    assert.match(src, /f\.rmodo && f\.rmodo !== "nao"\s*\? \/\/ 2\.158\.0[^\n]*\n\s*html`<div class="row switch-row rep-uteis">/);
+    assert.match(src, /f\.rmodo && f\.rmodo !== "nao"\s*\?\s*(?:\/\/[^\n]*\n\s*)?html`<div class="row switch-row rep-uteis">/);
     assert.match(src, /<div class="label">Somente dias úteis<\/div><div class="hint" style="white-space:normal">No fim de semana ou feriado, volta no dia útil seguinte\.<\/div>/);
     assert.match(src, /aria-label="Somente dias úteis"/);
   });

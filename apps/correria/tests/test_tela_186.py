@@ -3,7 +3,7 @@ Encomendas, o Chegou com o Desfazer e a janela que guarda no InventarIA. Com o G
 guarda as fotos."""
 import unittest
 from datetime import timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests.test_encomendas import diz, loja
 from tests.test_tela_172 import TELAS

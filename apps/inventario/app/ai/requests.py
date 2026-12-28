@@ -11,6 +11,7 @@ from data import restore, store
 from integrations import apps as integrations_apps, home_assistant
 import settings
 from shared import uso_dias
+import contextlib
 
 # ---------------------------------------------------------------------------
 # IA (ação ai_task.generate_data do Home Assistant)
@@ -76,8 +77,8 @@ def ai_entities():
 
 
 # Com a opção CorrerIA ligada e o share/correria/central.json de lá, o Claude e o Gemini do CorrerIA entram nas caixas Para conversar e Para
-# ler fotos e PDFs; as chaves ficam só lá (central_ia.py, igual nos apps em Python). Na de pesquisar também, quando o CorrerIA pesquisa (o
-# gerar.pesquisar do central.json, CorrerIA: o pedido vai com o pesquisar); com o CorrerIA antigo, a de pesquisar não (o SEM_BUSCA_CENTRAL).
+# ler fotos e PDFs; as chaves ficam só lá (central_ia.py). Na de pesquisar, só quando o CorrerIA pesquisa (o gerar.pesquisar do
+# central.json).
 SEM_BUSCA_CENTRAL = ("Para o {nome} pesquisar na internet, atualize o CorrerIA. Ou escolha a IA Para pesquisar na internet em "
                      "Mais › Configurações › Integrações.")
 # o status de cada erro da central (o texto é o do central_ia, o mesmo dos apps em Node)
@@ -85,9 +86,9 @@ STATUS_CENTRAL = {"gone": 409, "cota": 429, "invalid_format": 400}
 
 
 def ai_centrais() -> list[dict]:
-    """O Claude e o Gemini do CorrerIA para as caixas de seleção: só com a opção CorrerIA ligada aqui e o que o central.json lista. O nome é o de
-    todos os apps (Claude pelo CorrerIA), curto para caber na caixa do celular. Pesquisar: True quando o CorrerIA pesquisa na internet (a caixa
-    Para pesquisar na internet também as mostra)."""
+    """As IAs do CorrerIA para as caixas de seleção: só com a opção CorrerIA ligada aqui e o que o central.json lista. O nome é o de todos
+    os apps (Claude pelo CorrerIA), curto para caber na caixa do celular. pesquisar: True quando o CorrerIA pesquisa na internet, e a
+    caixa Para pesquisar na internet também as mostra."""
     if not integrations_apps.correria_enabled():
         return []
     return [{"id": c["id"], "name": central_ia.IAS[c["id"]], "attachments": True, "central": True, "modelo": c["modelo"],
@@ -101,12 +102,10 @@ def simulado(entity: str) -> bool:
 
 
 def ia_gerar(tarefa: str, instrucoes: str, entity: str, arquivos=(), timeout=240, pesquisar=False):
-    """O caminho único da IA: toda chamada que gera (ler fotos e PDFs, a Conversa, o Falar, as triagens, as buscas) passa por aqui. Uma tarefa de IA
-    do Home Assistant (ai_task.generate_data; os arquivos [(bytes, mime)] vão pela pasta media e são apagados depois) ou, com correria.claude e
-    correria.gemini, a central do CorrerIA (os arquivos em base64, a chave do correria.json daqui). Nunca outra IA no lugar da escolhida: o Claude
-    ou o Gemini que saiu do CorrerIA é um erro, com o texto para a pessoa. Devolve o data da resposta (None sem ele). pesquisar (as buscas na
-    internet pela IA Para pesquisar na internet): pelo CorrerIA, o Claude com a busca na web e o Gemini com a Busca do Google (sem o pesquisar no
-    central.json, é a escolhida que saiu); pelo Home Assistant, nada muda."""
+    """O caminho único da IA: toda chamada que gera passa por aqui. Uma tarefa de IA do Home Assistant (ai_task.generate_data; os arquivos
+    [(bytes, mime)] vão pela pasta media e são apagados depois) ou, com uma IA do CorrerIA escolhida, a central dele (os arquivos em
+    base64). Nunca outra IA no lugar da escolhida: a que saiu do CorrerIA é um erro, com o texto para a pessoa. Devolve o data da
+    resposta (None sem ele). pesquisar: pelo CorrerIA, com a busca na web; pelo Home Assistant, nada muda."""
     payload = {"task_name": tarefa, "instructions": so_material(instrucoes)}
     call = getattr(usage._IA_AGORA, "call", None)
     if central_ia.eh_central(entity):
@@ -141,10 +140,8 @@ def ia_gerar(tarefa: str, instrucoes: str, entity: str, arquivos=(), timeout=240
         res = ia_do_ha("/services/ai_task/generate_data?return_response", payload, timeout)
     finally:
         for tmp in tmps:
-            try:
+            with contextlib.suppress(OSError):
                 os.unlink(tmp)
-            except OSError:
-                pass
     return ((res or {}).get("service_response") or {}).get("data")
 
 

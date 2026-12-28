@@ -1,6 +1,6 @@
 // Os cartões e os campos que abrem e fecham, e o que cada aparelho lembra deles. Mixed into <memoria-app>.
 import { FoldsBase } from "../shared/folds.js";
-import { fieldKeyOf } from "../core/memoria-app.js";
+import { fieldKeyOf } from "../core/labels.js";
 
 export const FoldsMixin = (Base) => class extends FoldsBase(Base) {
   _chaveDoCampo(field) {

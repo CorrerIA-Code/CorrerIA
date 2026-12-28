@@ -70,7 +70,7 @@ def curta(t, teto=DESCRICAO_MAX):
 
 
 def esquema(e):
-    """A entrada só com o que o conversor do Home Assistant lê: um campo que ele não conhece fazia a lista toda falhar."""
+    """A entrada só com o que o conversor do Home Assistant lê: um campo que ele não conhece faz a lista toda falhar."""
     e = e if isinstance(e, dict) else {}
     tipo = e.get("type")
     tipo = next((t for t in tipo if t != "null"), "string") if isinstance(tipo, list) else tipo if isinstance(tipo, str) else ("object" if "properties" in e else "string")

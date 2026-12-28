@@ -39,7 +39,7 @@ async def body(r, p):
         if detalhes:
             r.api("PUT", f"api/items/{i}", {"details": detalhes})
         if anexo:
-            st, _, out = r.app.request("POST", f"api/items/{i}/anexos?nome={anexo}", raw=PDF, headers={"Content-Type": "application/octet-stream"})
+            st, _, _out = r.app.request("POST", f"api/items/{i}/anexos?nome={anexo}", raw=PDF, headers={"Content-Type": "application/octet-stream"})
             r.check(st in (200, 201), f"o anexo de {i} ({st})")
     for i in ("sal-002", "sal-012"):
         r.api("PUT", f"api/items/{i}", {"value": 0})

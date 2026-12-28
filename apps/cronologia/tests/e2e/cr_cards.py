@@ -5,7 +5,7 @@
 import os as _os
 from banco_lib import guardado, se_ha
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
-import asyncio, json, os, subprocess, time, shutil, datetime
+import asyncio, os, subprocess, time, shutil, datetime
 from zoneinfo import ZoneInfo
 from playwright.async_api import async_playwright
 SP = _os.environ["E2E_TMP"]; REPO = CRONOLOGIA
@@ -19,7 +19,8 @@ data = f"{SP}/cro-data"; shutil.rmtree(data, ignore_errors=True); os.makedirs(f"
 procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=open(f"{data}/app.log", "w"), stderr=subprocess.STDOUT)); time.sleep(1.3)
+with open(f"{data}/app.log", "w") as saida:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)); time.sleep(1.3)
 SPZ = ZoneInfo("America/Sao_Paulo")
 today = datetime.datetime.now(SPZ).date()
 at = lambda h, m=0: datetime.datetime(today.year, today.month, today.day, h, m, tzinfo=SPZ)
@@ -57,7 +58,7 @@ async def main():
         await btn.click()
         await pg.wait_for_timeout(400)
         rows = await sheet_rows(a)
-        names = [r.split(" ")[0] for r in rows]
+        [r.split(" ")[0] for r in rows]
         check([r.split(" Sem")[0].split(" Integração")[0].split(" Só")[0].split(" Nada")[0] for r in rows] == ["Ninguém em casa", "Busca", "Remédios de hoje", "Contas do GerencIA", "Avisos do GerencIA", "Agora ou a seguir", "Hoje", "MemorIA", "Rotina da casa", "Tarefas do ResolvIA"],
               f"every card, also the ones not on Agora now ({rows})")
         por = dict(zip(["away", "search", "meds", "bills", "gavisos", "now", "day", "memoria", "home", "todos"], rows))

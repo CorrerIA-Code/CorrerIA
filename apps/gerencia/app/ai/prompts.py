@@ -324,7 +324,7 @@ def ia_simulada_saldos(texto, d, pessoa=None):
     bancos = {b.get("id"): b.get("nome", "") for b in d.get("bancos", [])}
     linhas = [x.strip() for x in re.split(r"[\n;]+", texto or "") if x.strip()]
     dono = pessoa
-    for linha in linhas:  # "Tudo dinheiro da mãe": o dono de todos
+    for linha in linhas:  # "Tudo dinheiro da Carla": a pessoa que vale para todos
         m = re.search(r"\b(?:da|do|de)\s+([a-zà-ú]+)\s*$", linha, re.I)
         if m and not re.search(r"\d", linha):
             dono = dono or m.group(1).capitalize()

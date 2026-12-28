@@ -2,8 +2,7 @@
 // aqui, para a cobertura do que a revisão pôs neles (o zip bomb e o arquivo da memória que não abre).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import os from "node:os";
+import fs from "./_source.mjs";
 import path from "node:path";
 import { makeZip, readZip } from "../rootfs/app/shared/zip.js";
 import * as M from "../rootfs/app/shared/memoria-ia.js";

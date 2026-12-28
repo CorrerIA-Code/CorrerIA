@@ -6,9 +6,9 @@ from helpers import text
 from matching import vocabulary
 from stores import direct as stores_direct
 
-# Sugestões ao digitar o nome de um item: os nomes genéricos (sem marca e sem tamanho) que abrem os nomes de produto vistos
-# nas lojas. "arroz" → arroz branco, arroz integral, arroz parboilizado…, do mais comum para o menos comum. Uma palavra de
-# ligação ("sabão em", "arroz tipo") não fecha o nome; a marca e a embalagem cortam.
+# Sugestões ao digitar o nome de um item: os nomes genéricos (sem marca e sem tamanho) que abrem os nomes de produto vistos nas lojas, do
+# mais comum para o menos ("arroz" → arroz branco, arroz integral…). Uma palavra de ligação ("sabão em", "arroz tipo") não fecha o nome; a
+# marca e a embalagem cortam.
 LIGA_SUG = {"de", "da", "do", "das", "dos", "em", "com", "para", "pra", "sem", "e", "a", "o", "ao", "na", "no", "tipo"}
 EMBALAGEM_SUG = {"pacote", "pct", "pc", "un", "und", "unid", "unidade", "unidades", "cx", "caixa", "lata", "garrafa", "pet", "sache",
                  "embalagem", "frasco", "pote", "bandeja", "fardo", "kit", "leve", "pague", "gratis", "promocao", "oferta", "cada",

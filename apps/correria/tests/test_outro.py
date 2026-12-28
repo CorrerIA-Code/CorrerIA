@@ -6,7 +6,7 @@ import os
 import unittest
 import urllib.parse
 from datetime import datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests import test_tela as T
 from tests import test_tela_estados as E

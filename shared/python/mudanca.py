@@ -1,11 +1,11 @@
-"""A mudança de um app para o repositório novo. No Home Assistant, o app de outro repositório é outro app, com a pasta de dados vazia. O antigo
-guarda uma cópia completa da pasta dele (os dados, as fotos, as chaves, as senhas e as contas ligadas) na pasta share; o novo a recebe ao ligar,
-confere cada arquivo e só então apaga a cópia. Nada do que já estava no app novo se perde: vai para uma pasta ao lado.
+"""A mudança de um app para o repositório novo. No Home Assistant, o app de outro repositório é outro app, com a pasta de dados vazia. O
+antigo guarda uma cópia completa da pasta dele (os dados, as fotos, as chaves, as senhas e as contas ligadas) na pasta share; o novo a
+recebe ao ligar, confere cada arquivo e só então apaga a cópia. Nada do que já estava no app novo se perde: vai para uma pasta ao lado.
 
-share/<app>/mudanca/dados/… os arquivos, como estavam na pasta de dados
-share/<app>/mudanca/mudanca.json o app, a versão, quando e, de cada arquivo, o tamanho e o sha256
+share/<app>/mudanca/dados/…: os arquivos, como estavam na pasta de dados
+share/<app>/mudanca/mudanca.json: o app, a versão, quando e, de cada arquivo, o tamanho e o sha256
 
-O mesmo formato no shared/node/mudanca.js. Só biblioteca padrão."""
+O mesmo formato no shared/node/mudanca.js."""
 import contextlib
 import hashlib
 import json

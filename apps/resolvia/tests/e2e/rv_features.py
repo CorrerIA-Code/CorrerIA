@@ -1,5 +1,6 @@
 # ResolvIA shows only what each list supports: all (local), reorder without dates (Lista de compras), date without time (Google Tasks), add/edit/delete (Alexa), read only, no new items, unavailable; importing into such lists and a missing list.
 import os as _os
+from pathlib import Path
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -17,9 +18,11 @@ TZ = "America/Sao_Paulo"
 DATA, SHARE = f"{SP}/rvf-data", f"{SP}/rvf-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
 # FAKE_HA_EXTRA=1: five more lists, each allowing less (dev/fake-ha.mjs)
-fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, FAKE_HA_EXTRA="1", TZ=TZ), stdout=open(f"{SP}/rvf_fake.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvf_fake.log", "w") as saida:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, FAKE_HA_EXTRA="1", TZ=TZ), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=open(f"{SP}/rvf_app.log", "w"), stderr=subprocess.STDOUT)
+with open(f"{SP}/rvf_app.log", "w") as saida:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
 time.sleep(1.0)
 URL = f"http://127.0.0.1:{APP_PORT}/"
 LISTAS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
@@ -131,7 +134,7 @@ async def main():
         it = await item(COMPRAS, "Manteiga")
         notas = guardado(DATA).get("notas", {})
         check(it.get("description") == "A sem sal, 200 g" and notas.get(COMPRAS) == {"manteiga": "A sem sal, 200 g"}, f"Lista de compras: the notes kept by the app ({it}, {notas})")
-        s = await sheet_of("Manteiga")
+        await sheet_of("Manteiga")
         check(await pg.locator(".sheet .notes-field textarea").input_value() == "A sem sal, 200 g", "Lista de compras: reopened, with the notes")
         await close(); await pg.wait_for_timeout(300)
         keys0 = await pg.locator(".panel.items .item[data-drag]").evaluate_all("(els) => els.map((e) => e.dataset.key)")
@@ -256,7 +259,7 @@ async def main():
                 {"entity_id": "todo.mercado", "name": "Mercado", "items": [{"uid": "m", "summary": "Pão", "status": "needs_action"}]},
             ],
         }
-        open(f"{SP}/rvf-outro.json", "w").write(json.dumps(backup))
+        Path(f"{SP}/rvf-outro.json").write_text(json.dumps(backup))
         await pg.reload(); await pg.wait_for_timeout(1300)
         await pg.locator(".tab", has_text="Mais").click(); await pg.wait_for_timeout(300)
         await pg.locator(".more-row", has_text="Configurações").click(); await pg.wait_for_timeout(400)
@@ -272,7 +275,7 @@ async def main():
         check(it and it.get("due") == tomorrow, f"a deadline with a time goes in as a date where the list takes no time ({it})")
         check(await item(AVISOS, "Pintar a garagem") is None, "nothing added to the read-only list")
         await pg.screenshot(path=f"{SP}/shots/rvf-import.png")
-        open(f"{SP}/rvf-alheio.json", "w").write(json.dumps({"foo": 1}))
+        Path(f"{SP}/rvf-alheio.json").write_text(json.dumps({"foo": 1}))
         await pg.locator("#rv-data-import").set_input_files(f"{SP}/rvf-alheio.json"); await pg.wait_for_timeout(300)
         await pg.locator(".sheet .btn.primary", has_text="Importar").click(); await pg.wait_for_timeout(1000)
         toast = await pg.locator(".toast span").inner_text()
