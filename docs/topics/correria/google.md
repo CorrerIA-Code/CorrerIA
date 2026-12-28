@@ -1,5 +1,7 @@
 ## Conta do Google
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/google.webp" width="260" alt="A Conta do Google"></p>
+
 Em **Configurações › Integrações › Conta do Google** (desligada de início). Você entra uma vez e liga o que quiser: as listas em planilhas, os e-mails e, no site próprio, a agenda e as tarefas.
 
 1. Ligue a chave do que você quer usar.
@@ -36,6 +38,8 @@ O **Resumo do mês** (um por mês) e os **Blocos do MemorIA** que você escolher
 
 ### Os e-mails do governo
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/emails-governo.webp" width="260" alt="Os E-mails do governo"></p>
+
 **E-mails do governo** (desligada de início) traz os avisos que os órgãos mandam para o seu Gmail. Cada um vira uma mensagem na Conversa e um aviso no celular, com o resumo, o valor e o vencimento. Vale o que chegar depois de ligar. O CorrerIA só lê: no Gmail nada muda.
 
 Chegam por e-mail o do pedágio eletrônico e os avisos de muitos órgãos. A multa e a Carteira de Trabalho avisam pelos aplicativos **CNH do Brasil** e **Carteira de Trabalho Digital**, e não aparecem aqui.
@@ -59,6 +63,8 @@ Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-m
 
 ### Encomendas por e-mail
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/encomendas.webp" width="260" alt="As Encomendas"></p>
+
 Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-mails das lojas e das transportadoras que você escolher, até 12.
 
 - **Procurar lojas no meu e-mail** olha só o cabeçalho dos últimos 3 meses. A loja escolhida é lida desde 15 dias antes.
@@ -71,6 +77,8 @@ Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-m
 A chave fica no InventarIA. O CorrerIA só procura quando a pessoa toca em **Procurar no e-mail**, e só para quem está em **Quem recebe**. Vão os e-mails que o Gmail conferiu; do escolhido, o texto sem links e os arquivos em PDF e XML.
 
 ## Gemini Notebook
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/notebook.webp" width="260" alt="O Gemini Notebook"></p>
 
 Em **Configurações › Integrações › Gemini Notebook** (desligado de início), o CorrerIA manda para um notebook seu do [Gemini Notebook](https://notebook.google.com). A API do Google só deixa **mandar**: cada envio é uma fonte nova, e nada se troca nem se apaga por ela. O que vai fica nos servidores do Google.
 

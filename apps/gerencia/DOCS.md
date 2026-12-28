@@ -22,12 +22,16 @@ Na primeira vez, o Agora mostra **Vamos começar**: cadastrar o salário e os ga
 
 ### As telas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/mais.webp" width="260" alt="O Mais"></p>
+
 A barra de baixo tem **Agora**, **Caixa**, **Adicionar**, **Invest** e **Mais**. No celular, arrastar para o lado troca de aba. O **Mais** tem os **Bancos**, os **Fixos**, as **Categorias**, os **Índices e oportunidades**, os **Benefícios**, os **Gráficos**, o **Relatório** e as **Configurações**, com as abas **Integrações**, **Dados**, **Aparência** e **Opções**.
 
 - O **olho** no alto esconde os valores; cada aparelho lembra.
 - O que está encerrado, vencido ou ignorado fica numa seção fechada no fim da lista, com quantos são: **Nunca considerar**, **Ignorados**, **Pagamentos desconsiderados**, **Encerrados**.
 
 ### No computador
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/computador.webp" width="520" alt="No computador"></p>
 
 Com a tela larga (1000 pixels ou mais), as abas de baixo viram uma **barra lateral**, com as telas, os **bancos** e as **pessoas** com dinheiro aqui; cada um abre a Carteira já filtrada. No alto, à direita, ficam a **Conversa**, o **Falar**, o olho e o **Adicionar**. Os cartões e as listas ficam em duas colunas; num monitor grande, a Carteira fica em três.
 
@@ -47,6 +51,8 @@ O **número em vermelho** ao lado do Agora é quanto espera uma ação sua: cada
 
 ### Ordem dos cartões
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/ordem.webp" width="260" alt="A Ordem dos cartões"></p>
+
 No fim do Agora, dos Gráficos e do Relatório, **Ordem dos cartões** abre a lista dos cartões daquela tela. Segure a alça e arraste para mudar a ordem; perto da borda, a janela rola sozinha. A chave **Mostrar** tira o cartão da tela: ele fica na lista, apagado, até você ligar de novo. **Voltar à ordem de sempre** volta só a ordem; os escondidos continuam escondidos.
 
 - Um cartão sem nada para mostrar, ou de uma opção desligada, não aparece e guarda o lugar.
@@ -55,7 +61,7 @@ No fim do Agora, dos Gráficos e do Relatório, **Ordem dos cartões** abre a li
 
 ## Caixa
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/caixa.png" width="260" alt="O caixa"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/fluxo.webp" width="260" alt="O fluxo"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/categorias.webp" width="260" alt="As categorias"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/caixa.png" width="260" alt="O caixa"></p>
 
 O seu próprio dinheiro, mês a mês, em três abas:
 
@@ -67,6 +73,8 @@ No mês de hoje, uma linha compara os gastos com os do mês passado até o mesmo
 
 ### Adicionar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/nova-despesa.webp" width="260" alt="A Nova despesa"></p>
+
 No Agora, escolha despesa, recebimento, aporte, ler com IA, investimento ou atualizar saldos. No Caixa, abre a Nova despesa; no Invest, o Novo investimento.
 
 - **Adicionar e abrir outro** grava e deixa a janela aberta, com o que costuma se repetir. **Duplicar**, num lançamento avulso ou num investimento, abre uma cópia.
@@ -77,12 +85,16 @@ No Agora, escolha despesa, recebimento, aporte, ler com IA, investimento ou atua
 
 ### Selecionar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/selecionar.webp" width="260" alt="Selecionar"></p>
+
 Em **Lançamentos**, toque em **Selecionar** (ou segure o dedo num) e marque vários; **Todos** marca os que estão na tela.
 
 - **Alterar** muda a **Categoria** e a **Situação**; tudo começa em **Manter**. **Apagar** tira todos: de um fixo, só o daquele mês; de uma compra parcelada, só a parcela. O **Desfazer** volta tudo.
 - Uma seleção é de um tipo só, despesas ou recebimentos. As compras no cartão aparecem com a fatura aberta e mudam só a categoria. Os descontos na fonte, os ajustes de saldo e os aportes ficam de fora.
 
 ### Fixos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/fixos.webp" width="260" alt="Os Fixos"></p>
 
 Em **Repetir**, escolha **Todo mês**, **Todo ano** (IPVA, seguro) ou **Outro**, de tantos em tantos meses ou anos. O fixo aparece em todos os meses à frente, com o valor padrão. Todos ficam em **Mais › Fixos**.
 
@@ -99,6 +111,8 @@ Em **Repetir**, escolha **Todo mês**, **Todo ano** (IPVA, seguro) ou **Outro**,
 
 ### Salário bruto, impostos e descontos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/descontos.webp" width="260" alt="Os descontos na fonte"></p>
+
 Cadastre o salário pelo **valor bruto**, na categoria **Salário**, como fixo, e abra **Descontos na fonte**:
 
 - **Impostos na fonte**: cada um é uma porcentagem do bruto. Quando o salário entra, o imposto sai no mesmo dia, já pago.
@@ -107,9 +121,13 @@ Cadastre o salário pelo **valor bruto**, na categoria **Salário**, como fixo, 
 
 ### Parcelas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/parcelas.webp" width="260" alt="Parcelado"></p>
+
 Escolha **Repetir: Parcelado** e o número de parcelas. Cada uma entra no mês certo, também nas faturas.
 
 ### À vista ou parcelado?
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/a-vista.webp" width="260" alt="À vista ou parcelado?"></p>
 
 Em **Mais › Índices e oportunidades › À vista ou parcelado?**, ou na **Nova despesa** com **Parcelado** marcado. Diga o preço à vista, quantas parcelas e o valor de cada uma. A resposta diz o que compensa e quanto um custa a mais.
 
@@ -125,6 +143,8 @@ Com o **Separar por categoria** ligado no InventarIA, o gasto de uma nota chega 
 
 ### Código do boleto e do Pix
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/codigo.webp" width="260" alt="O código do boleto"></p>
+
 Na despesa a pagar, abra **Código do boleto ou do Pix** e cole o código, ou, no Android com https, use **Ler com a câmera**. Servem o boleto do banco, as contas de água, luz e impostos e o Pix copia e cola.
 
 - Numa despesa nova, o valor e o vencimento do boleto entram sozinhos.
@@ -135,6 +155,8 @@ Na despesa a pagar, abra **Código do boleto ou do Pix** e cole o código, ou, n
 
 ### Dividir gastos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/dividir.webp" width="260" alt="Dividir este gasto"></p>
+
 **Dividir gastos**: vem desligado. Ligue em **Mais › Configurações › Opções › Fluxo de caixa**. Toda despesa ganha a chave **Dividir este gasto**, em **Opções**. Diga **Quem pagou**, **Dividir com** quem e **Quanto é** dessa pessoa: metade, tudo ou outro valor. Numa compra parcelada, cada parcela leva o seu pedaço; num fixo, vale do mês em diante.
 
 - O **Acerto**, no **Caixa › Fluxo**, diz só o que falta: se o Beto deve R$ 60 à Ana e ela deve R$ 40 a ele, o Beto deve R$ 20. Uma conta a pagar entra quando for paga.
@@ -142,6 +164,8 @@ Na despesa a pagar, abra **Código do boleto ou do Pix** e cole o código, ou, n
 - **Cobrar pelo Pix** pede uma vez a chave de quem recebe e mostra o QR Code e o **Copiar código**. O GerencIA só monta o código: não vê o dinheiro cair. A chave não vai para a IA nem para o CorrerIA.
 
 ### Reembolsos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/reembolsos.webp" width="260" alt="Os Reembolsos"></p>
 
 Ligue em **Mais › Configurações › Opções › Fluxo de caixa › Reembolsos**. Toda despesa ganha a chave **Vou pedir de volta**, em **Opções**, e a tela **Mais › Reembolsos** junta o que falta pedir e o que falta cair.
 
@@ -153,6 +177,8 @@ Ligue em **Mais › Configurações › Opções › Fluxo de caixa › Reembols
 
 ### Gastos que abatem no imposto
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/imposto.webp" width="260" alt="Abate no imposto"></p>
+
 Na despesa da categoria **Saúde** ou **Educação** (ou de uma sua com um desses nomes, como Dentista ou Escola), abra **Opções** e ligue **Abate no imposto**. Diga **De quem é o gasto** e o **CPF ou CNPJ de quem recebeu**. Na saúde, escreva também o que **o plano devolveu**; com os Reembolsos, o que caiu já sai da conta.
 
 - O cartão **Imposto de renda** fica em **Relatório › Financeiro** e no PDF: por pessoa, o total que abate, quanto falta para o limite da educação e o que está sem o CPF ou CNPJ. Entra só o que já foi pago.
@@ -163,21 +189,31 @@ Na despesa da categoria **Saúde** ou **Educação** (ou de uma sua com um desse
 
 ### Cofrinhos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/cofrinhos.webp" width="260" alt="Os Cofrinhos"></p>
+
 O cartão aparece no **Caixa › Fluxo** com a mesada pelos pontos do CronologIA ligada, ou quando você pede pelo CorrerIA para pôr dinheiro no cofrinho de alguém. Quando o placar fecha, a mesada de cada criança entra sozinha, uma vez por período. Toque no nome para **Pôr dinheiro**, marcar o que ela **Gastou** e dizer **O que quer comprar**. O app só faz a conta: o dinheiro continua com você, e nada entra no Caixa nem no patrimônio.
 
 ### Acertar o saldo
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/ajustar-saldo.webp" width="260" alt="Ajustar saldo"></p>
 
 O que você marca como pago ou recebido antes do vencimento muda o saldo no mesmo dia; o mês e a categoria continuam na data do vencimento. Se o saldo não bater com o do banco, use **Ajustar saldo**: o app lança a diferença. **Positivo** e **Negativo** trocam o sinal.
 
 ### Dia a dia
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/dia-a-dia.webp" width="260" alt="O saldo previsto"></p>
+
 Com **Prever o dia a dia** ligado, os meses à frente somam também a média dos gastos variáveis dos últimos 3 meses, como o mercado e o combustível. Assim a previsão não fica otimista demais.
 
 ### O mês fecha
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/fluxo-ajustes.webp" width="260" alt="O cartão Fluxo de caixa"></p>
+
 Em **Mais › Configurações › Opções › Fluxo de caixa**, **O mês fecha** diz até que dia vai o mês do Caixa: **No último dia**, **Num dia fixo** (de 1 a 28) ou **No salário**. Se o salário de novembro cai em 10 de dezembro, com o dia 10 novembro vai de 11/11 a 10/12. Do dia 16 em diante, o mês termina no próprio mês: com o dia 20, novembro vai de 21/10 a 20/11. O **Caixa**, o **Fim do mês** e o **Limite por mês** contam assim.
 
 ### Avisar no celular da conta que vence
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/aviso-contas.webp" width="260" alt="Avisar no celular"></p>
 
 Em **Mais › Configurações › Opções › Fluxo de caixa**, ligue **Avisar no celular** (vem desligado). Escolha o **Horário**, **Quantos dias antes** (**No dia**, 1, 2, 3, 5 ou, no **Outro**, até 30) e **Quem recebe**. Chega uma mensagem por dia, com todas as contas juntas e, no fim, as atrasadas: **Amanhã: Aluguel, R$ 1.500,00** e **Atrasada desde 20/12: Luz, R$ 180,00**.
 
@@ -194,6 +230,8 @@ Sem gastar a IA:
 
 ## Bancos e cartões
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/bancos.webp" width="260" alt="Os Bancos"></p>
+
 Em **Mais › Bancos**, diga quem tem conta em cada banco. No **Novo banco**, o nome sugere da lista oficial, com o código, que serve para a IA achar o banco num extrato ou num Pix. Um banco com conta de mais de uma pessoa aparece uma vez para cada: **Banco Azul · Ana** e **Banco Azul · Beto**. Cada pessoa tem três abas:
 
 - **Conta**: o **Nível da conta** e o **Próximo nível**, com quanto ele pede investido. O app soma o que a pessoa tem investido ali e diz quanto falta: «Você tem R$ 60.000 aqui; o Black pede R$ 100.000.»
@@ -202,12 +240,16 @@ Em **Mais › Bancos**, diga quem tem conta em cada banco. No **Novo banco**, o 
 
 ### Cartão de crédito
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/cartao.webp" width="260" alt="Os cartões de um banco"></p>
+
 - Uma compra entra no mês em que a fatura vence. A do dia do fechamento ou depois vai para a fatura seguinte. Num mês mais curto que o dia do fechamento, a fatura fecha no último dia.
 - **Pagar fatura** (toque nela na lista) pergunta o **Total no banco**. Se for outro, o app diz quanto falta ou sobra, e **Ver as compras** mostra **Pode ser esta** na repetida. A diferença entra como **Diferença da fatura**. O **Desfazer** tira os dois.
 - Mudar o dia de fechar ou de vencer vale para as compras em aberto; o que já foi pago fica onde está.
 - **Estorno**: use **Adicionar › Recebimento**, escolha a conta e marque **Estorno na fatura**. Ele desconta da fatura e não entra no saldo.
 
 ### Câmbio do Banco Central
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/cambio.webp" width="260" alt="O cartão global"></p>
 
 Num banco com cartão global aparece a cotação de venda de hoje do dólar, do euro ou da libra. Pelo CorrerIA, dá para perguntar, converter e lançar um gasto em outra moeda: ele entra em reais, e a observação guarda o valor de lá. Na fatura, o valor sai um pouco diferente, pela cotação do banco e o IOF.
 
@@ -229,6 +271,8 @@ Num investimento aberto:
 
 ### Rendimento no padrão de mercado
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/indices.webp" width="260" alt="Os Índices de mercado"></p>
+
 | Escolha | Exemplo | Como calcula |
 |---|---|---|
 | % do CDI | 110% do CDI | CDI × 110% |
@@ -247,6 +291,8 @@ Num investimento aberto:
 
 ### Aporte
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/aporte.webp" width="260" alt="O Aporte por mês"></p>
+
 Um aporte é uma conta a pagar: o compromisso de aplicar. Em **Adicionar › Aporte**, diga o valor, o dia, de onde sai e se é **Todo mês**.
 
 - No **Apliquei**, diga **em qual investimento** foi: o valor soma nele, e o app lembra. Passou do dia sem aplicar, ele aparece como atrasado. Voltar para **A aplicar** tira o que somou.
@@ -256,6 +302,8 @@ Um aporte é uma conta a pagar: o compromisso de aplicar. Em **Adicionar › Apo
 
 ### Reserva
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/reserva.webp" width="260" alt="A Reserva"></p>
+
 Em **Invest › Reserva**, quantos meses você vive com o que dá para sacar na hora, se a renda parar. Aparece quando há um investimento seu e os gastos de um mês inteiro.
 
 - **O que conta**: os seus investimentos com liquidez diária. Ações, ouro, bens e o que é de outra pessoa ficam de fora.
@@ -263,6 +311,8 @@ Em **Invest › Reserva**, quantos meses você vive com o que dá para sacar na 
 - **Mudar a meta**: 3, 6 ou 12 meses, ou outro número, até 60.
 
 ### Financiamentos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/financiamentos.webp" width="260" alt="Os Financiamentos"></p>
 
 Ligue em **Mais › Configurações › Opções › Investimentos › Financiamentos**. A tela **Mais › Financiamentos** mostra quanto falta para quitar a casa, o carro ou o empréstimo, e o **Patrimônio** desconta esse valor.
 
@@ -273,11 +323,15 @@ Ligue em **Mais › Configurações › Opções › Investimentos › Financiam
 
 ### Cotações da B3
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/b3.webp" width="260" alt="O cartão Cotações da B3"></p>
+
 Para ações, fundos imobiliários, ETFs e BDRs. No investimento do tipo **Ações/FII**, preencha o **Código na bolsa** (como PETR4) e a **Quantidade**: o valor passa a ser a quantidade vezes a cotação. Cada papel é um investimento.
 
 Crie uma conta grátis na [brapi](https://brapi.dev), copie a chave e cole em **Mais › Configurações › Integrações › Cotações da B3 › Salvar e testar**. O app busca de 6 em 6 horas nos dias de semana, até 40 códigos; o plano grátis dá 15 mil consultas por mês. **Atualizar agora** busca na hora. A chave fica só no seu Home Assistant. As cotações têm atraso: servem para acompanhar, não para negociar.
 
 ### Bens no InventarIA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/bens.webp" width="260" alt="O cartão Bens no InventarIA"></p>
 
 Os itens e os bens do InventarIA entram no patrimônio. **Somar os bens** se desliga em **Mais › Configurações › Integrações › Bens no InventarIA**. O valor muda só lá.
 
@@ -287,6 +341,8 @@ Os itens e os bens do InventarIA entram no patrimônio. **Somar os bens** se des
 - **Com o InventarIA fechado**, valem os da última leitura, e a tela diz de que dia são. Eles são lidos a cada 10 minutos ou no **Atualizar do InventarIA**.
 
 ## Ler com IA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/ler-com-ia.webp" width="260" alt="Ler com IA"></p>
 
 A IA lê a fatura do cartão em PDF, uma nota, um recibo, um extrato, uma mensagem ou o print do banco e da corretora. Em **Adicionar › Ler com IA**, ou nos quadrinhos **Colar mensagem**, **Escolher fotos ou PDF**, **Digitalizar com IA** e **Falar** da Nova despesa e do Novo investimento. No computador, dá também para colar ou arrastar o arquivo. O **Digitalizar com IA** fotografa até 4 páginas.
 
@@ -303,6 +359,8 @@ Uma fatura muito grande pode passar do limite da resposta da IA. O app tenta uma
 
 ### Trazer o extrato
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/extrato.webp" width="260" alt="Trazer o extrato"></p>
+
 Quase todo banco deixa baixar o extrato e a fatura num arquivo **OFX** ou **CSV**. O GerencIA lê esse arquivo sem IA e não guarda.
 
 1. Toque em **Adicionar › Trazer o extrato** e escolha o arquivo, de até 3 MB e 1.000 lançamentos.
@@ -315,6 +373,8 @@ Quase todo banco deixa baixar o extrato e a fatura num arquivo **OFX** ou **CSV*
 
 ### Faturas com senha
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/senhas.webp" width="260" alt="Uma senha nova"></p>
+
 Em **Mais › Configurações › Integrações › Senhas dos PDFs**, cadastre as senhas de sempre, até 20, com um nome para lembrar. Cada fatura tenta todas sozinha, e a IA recebe o arquivo já aberto.
 
 - Se nenhuma servir, a janela pede a **Senha do PDF**. **Guardar para as próximas faturas** vem ligado.
@@ -322,6 +382,8 @@ Em **Mais › Configurações › Integrações › Senhas dos PDFs**, cadastre 
 - O app abre as proteções comuns de PDF (RC4 e AES de 128 e 256 bits). Se mesmo com a senha certa ele não abrir, mande um print da fatura.
 
 ### Faturas por e-mail
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/faturas-email.webp" width="260" alt="As Faturas por e-mail"></p>
 
 O app lê sozinho as faturas que chegam no seu e-mail. Nada é lançado sem você conferir.
 
@@ -349,6 +411,8 @@ A fatura lida aparece nos **Avisos** do Agora. **Adicionar** grava o que está m
 
 ### Compras do cartão pelo aviso do banco
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/compras-cartao.webp" width="260" alt="As Compras do cartão"></p>
+
 O banco avisou no celular, e a compra aparece no **Agora** para conferir. Não usa IA. Vem desligado.
 
 1. Em **Mais › Configurações › Integrações › Compras do cartão**, ligue **Trazer as compras do aviso do banco**.
@@ -366,6 +430,8 @@ O banco avisou no celular, e a compra aparece no **Agora** para conferir. Não u
 
 ### Bancos pelo Open Finance
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/open-finance.webp" width="260" alt="Os Bancos pelo Open Finance"></p>
+
 O extrato das contas e as compras dos cartões chegam sozinhos ao **Agora**, para conferir. Não usa IA. Vem desligado. Quem lê os bancos é a [Pluggy](https://meu.pluggy.ai), uma empresa de fora, com a sua autorização: **o extrato passa por ela**. O Meu Pluggy, para uso pessoal, hoje é de graça.
 
 1. Abra o [Meu Pluggy](https://meu.pluggy.ai), crie a sua conta e ligue os seus bancos.
@@ -381,9 +447,13 @@ O extrato das contas e as compras dos cartões chegam sozinhos ao **Agora**, par
 
 ### Atualizar saldos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/saldos.webp" width="260" alt="Atualizar investimentos"></p>
+
 Para uma lista com o valor de agora de cada investimento, como a que um terceiro manda no WhatsApp. Em **Adicionar › Atualizar saldos**, no **Novo investimento** ou na Carteira, diga de quem são e cole a lista ou mande o print. A conferência mostra o **aporte** (ou o resgate) de cada um. Dá para trocar o investimento da linha; o que não tiver correspondente vira um novo. **Atualizar** grava tudo de uma vez.
 
 ## Benefícios
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/beneficios.webp" width="260" alt="Os Benefícios"></p>
 
 Em **Mais › Benefícios**, o que você ganha por pagar um plano ou ter um cartão: salas VIP, créditos, seguro viagem. Cada um fica ligado ao que o sustenta, em **De onde vem**: um **Fixo** ou uma **Conta**, com **Quais cartões**.
 
@@ -395,12 +465,16 @@ Em **Mais › Benefícios**, o que você ganha por pagar um plano ou ter um cart
 
 ### Ler e identificar com IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/procurar-beneficios.webp" width="260" alt="O cartão Benefícios"></p>
+
 - **Ler com IA**, no Novo benefício e no Editar: um print, uma foto, o PDF do regulamento, um texto ou o endereço da página oficial. Só entra o que está escrito lá. Preço e anuidade não contam. Páginas que só mostram depois do login não dão: mande um print.
 - **Identificar benefícios**, em cada conta de um banco e nas assinaturas: a IA procura o que o site oficial diz hoje. O que ela acha fica **no lugar** do que a conta já tinha, e os usos continuam. Use uma IA com a busca na web: sem ela, a resposta vem de memória e pode estar velha.
 - **Explicar com IA** diz o que é o benefício e para que serve.
 - **Vários de uma vez**: **Todos** ou **Os que faltam**, em segundo plano. Nada é cadastrado sozinho: fica em **Para conferir**. **Procurar sozinho**, em **Mais › Configurações › Opções › Benefícios**, faz isso no **Horário** e **A cada** 7, 15 ou 30 dias, ou **Outro**, de 1 a 365, e avisa **Quem recebe**. Três falhas seguidas da IA param a procura, com o porquê.
 
 ### Milhas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/milhas.webp" width="260" alt="Um programa de milhas"></p>
 
 No **Tipo**, **Milhas** é um programa de uma pessoa: o saldo, o nível, o **Próximo nível**, as **Milhas que vencem** e o **Cartão que acumula**.
 
@@ -409,6 +483,8 @@ No **Tipo**, **Milhas** é um programa de uma pessoa: o saldo, o nível, o **Pr�
 - No Agora e no CronologIA: «Milhas que vencem», quando um lote vence em até 60 dias.
 
 ### Oportunidades (nos Benefícios)
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/ganhar-mais.webp" width="260" alt="Para ganhar mais"></p>
 
 O que falta para ganhar mais, do mais perto para o mais longe. A **Nova oportunidade** fica no **Adicionar**:
 
@@ -420,6 +496,8 @@ No crédito com o débito, a média é a soma: «faltam R$ 500 · média R$ 2.50
 
 ## Dicas de economia
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/dicas.webp" width="260" alt="As Dicas de economia"></p>
+
 O app acha as assinaturas nos seus fixos e nas faturas e confere se o plano anual sai mais barato. Hoje ele reconhece Home Assistant Cloud, Claude, Spotify, Microsoft 365 e Deezer. Também avisa quando uma categoria fica bem acima da média dos 3 meses anteriores.
 
 - O preço vem da página oficial, lida pela IA, e só vale se estiver escrito lá e bater com o que você paga. Em dólar, há uma folga para o IOF e o câmbio.
@@ -429,6 +507,8 @@ O app acha as assinaturas nos seus fixos e nas faturas e confere se o plano anua
 - **Avisar no celular** (desligado de início): só as dicas de R$ 10 por ano ou mais, uma vez cada.
 
 ## Oportunidades de investimento
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/oportunidades.webp" width="260" alt="As Oportunidades"></p>
 
 Em **Mais › Índices e oportunidades › Oportunidades**, as taxas de hoje do **Tesouro Direto** e dos seus bancos, em três famílias: **Pós-fixado**, **Prefixado** e **IPCA+**. **Buscar as oportunidades**, em **Mais › Configurações › Opções › Oportunidades**, liga tudo (numa instalação nova, desligado).
 
@@ -443,6 +523,8 @@ Em **Mais › Índices e oportunidades › Oportunidades**, as taxas de hoje do 
 
 ### Assinaturas em promoção
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/promocoes.webp" width="260" alt="As Assinaturas em promoção"></p>
+
 Com a IA ligada, as Oportunidades começam pelas assinaturas com preço promocional: Netflix, Prime Video, Disney+, HBO Max, Globoplay, Paramount+, Apple TV, YouTube Premium, Crunchyroll, Rakuten Viki, MUBI, Spotify, Deezer, Apple Music, Amazon Music, Xbox Game Pass, PlayStation Plus, Nintendo Switch Online, GeForce NOW, Boosteroid, Blacknut, EA Play, Ubisoft+, Apple Arcade e Google Play Pass.
 
 O app confere no **Horário** e **a cada** quantos dias você escolher em **Mais › Configurações › Opções › Oportunidades**, ou no **Conferir agora**.
@@ -455,6 +537,8 @@ O app confere no **Horário** e **a cada** quantos dias você escolher em **Mais
 
 ## Conta de luz pelo consumo
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/luz.webp" width="260" alt="A Conta de luz"></p>
+
 Em **Mais › Configurações › Integrações › Conta de luz**, o app liga um fixo, a sua conta de luz, a um medidor de energia do Home Assistant, em kWh. Escolha o fixo, o medidor, o **Preço do kWh** e, se quiser, o **A mais (%)**, para o que o medidor não vê. A conta: kWh do mês × preço × (1 + o percentual).
 
 - O cartão mostra **Até hoje** e a **Projeção do mês**. O fixo fica com a projeção até ser pago. O valor fica travado, com o cadeado: marque como **Pago** para pôr o que veio na conta.
@@ -463,6 +547,8 @@ Em **Mais › Configurações › Integrações › Conta de luz**, o app liga u
 - O InventarIA usa esse preço no **Gasto de luz**, e o CorrerIA, para mostrar a energia em reais.
 
 ### A luz por horário compensa?
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/luz-horario.webp" width="260" alt="A luz por horário"></p>
 
 Na **tarifa branca**, a luz custa mais em 3 horas seguidas dos dias úteis, no começo da noite, tem um preço do meio pouco antes e pouco depois, e é mais barata no resto, no fim de semana e no feriado.
 
@@ -475,6 +561,8 @@ Ligue **Comparar com a luz por horário** no cartão e escolha a **Distribuidora
 
 ## Salário por hora
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/salario-hora.webp" width="260" alt="O Salário por hora"></p>
+
 Para quem recebe pelas horas trabalhadas. Em **Mais › Configurações › Integrações › Salário por hora**, ligue **Atualizar o fixo pelas horas** e escolha o **Fixo (o salário)**, o **Valor da hora** e a **Estimativa** de horas do mês (160 de início). As horas de um mês viram o salário do mês seguinte.
 
 - **Lançar horas**, no cartão **Horas** do Agora: as horas do dia (8, 7,5 ou 7:30) ou o **Início**, o **Fim** e a **Pausa** (30 min, 1 h, 1h30 ou **Outro**). **Ver horas** lista cada mês; um toque muda ou apaga.
@@ -486,6 +574,8 @@ Para quem recebe pelas horas trabalhadas. Em **Mais › Configurações › Inte
 - Pelo CorrerIA: «lança 8 horas hoje».
 
 ## Gráficos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
 
 Em **Mais › Gráficos**. O **Filtros** tem o período do caixa e o **De quem** do patrimônio. A frase de cada gráfico fica vermelha quando pede atenção e verde quando vai bem.
 
@@ -500,6 +590,8 @@ Em **Mais › Gráficos**. O **Filtros** tem o período do caixa e o **De quem**
 
 ## Relatório
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/relatorio.webp" width="260" alt="O Relatório"></p>
+
 Em **Mais › Relatório**, em três abas, cada uma com o **Baixar PDF**, sempre branco:
 
 - **Patrimônio**: os investimentos e os bens, por dono e por banco. **Detalhar bens e imóveis**, no **Filtros**, mostra item por item. O PDF traz o valor **Por mês**, **Em 1 ano** e **Em 5 anos**, com as taxas de hoje, sem novos aportes e antes do IR.
@@ -507,6 +599,8 @@ Em **Mais › Relatório**, em três abas, cada uma com o **Baixar PDF**, sempre
 - **Benefícios e oportunidades**: os benefícios com o que resta, as milhas, o que falta para ganhar mais, as ofertas, as promoções e as dicas, com **Tudo**, **Benefícios** ou **Oportunidades**.
 
 ## Contas no CronologIA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/outros-apps.webp" width="260" alt="As Integrações com outros apps"></p>
 
 As contas a pagar, os fixos, as faturas e os aportes aparecem no calendário e no **Contas a pagar** do CronologIA, no dia do vencimento. Os **Avisos** do Agora aparecem lá também.
 
@@ -524,6 +618,8 @@ Para cortar tudo, desligue **Compartilhar com os outros apps** em **Mais › Con
 
 ## Falar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/falar.webp" width="260" alt="O Falar"></p>
+
 O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
 
 Fale os gastos: «gastei 45 no mercado hoje no cartão do Banco Lua e recebi 300 do Beto pelo Pix». A IA separa os gastos, os recebimentos, as contas a pagar e a receber e os investimentos, como numa mensagem colada.
@@ -531,6 +627,8 @@ Fale os gastos: «gastei 45 no mercado hoje no cartão do Banco Lua e recebi 300
 O X fecha sem mandar nada.
 
 ### Quem transforma a fala em texto
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/falar-ajustes.webp" width="260" alt="O cartão Falar"></p>
 
 São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é a IA. Em **Mais › Configurações › Integrações › Falar**, o cartão diz se está pronto e com quem. Em **Fala para texto**, escolha:
 
@@ -549,6 +647,8 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 
 ## Conversa com a IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/conversar.webp" width="260" alt="A Conversa"></p>
+
 O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em que está ou sobre qualquer outro assunto, escrevendo ou falando. Com **Usar IA** desligado, o balão some. Cada mensagem conta no **Uso da IA**.
 
 **O que ela vê**: os mesmos números da tela. O caixa, os gastos até hoje contra os do mês passado, as contas a pagar, os fixos, os lançamentos recentes, os últimos 12 meses, o patrimônio e o valor de hoje de cada investimento. Vê também a Evolução sem aportes, os benefícios, as dicas de economia, as oportunidades de investimento e as assinaturas em promoção. Pergunte «quanto gastei com mercado este mês?», «o que vence esta semana?» ou «quanto rende a minha carteira?».
@@ -565,6 +665,8 @@ A conversa fica guardada no app, com as últimas 60 mensagens. **Nova conversa**
 
 ### Mandar fotos e arquivos na Conversa
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/clipe.webp" width="260" alt="O clipe da Conversa"></p>
+
 O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem:
 
 - **Tirar foto**: a câmera do app, várias fotos seguidas. **Pronto** volta com todas.
@@ -579,6 +681,8 @@ A IA lê o arquivo para responder («quanto deu essa nota?») e pode propor lan�
 
 ### Perguntas prontas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/perguntas.webp" width="260" alt="Editar perguntas"></p>
+
 Com a conversa vazia, aparecem perguntas da tela aberta: é só tocar. Depois, o ✨ ao lado da caixa abre as mesmas.
 
 Em **Editar perguntas**, toque numa para mudar o texto; o ✕ tira, e **Adicionar** põe outra. **Mais perguntas** traz até 20 modelos: um toque põe na lista. **Padrão** volta às de início. Tudo fica guardado no aparelho.
@@ -591,6 +695,8 @@ Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um c
 Se o manual não fala do assunto, a resposta diz que não achou.
 
 ## IA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/ia-ajustes.webp" width="260" alt="O cartão IA"></p>
 
 O GerencIA não tem IA própria e não guarda chave de API. Ele usa a IA que você configurou no Home Assistant ou, pelo CorrerIA, o Claude, o Gemini e o ChatGPT. Dá para trocar quando quiser.
 
@@ -637,6 +743,8 @@ A IA precisa aceitar anexos para ler imagem e PDF. Se ela não aceitar o PDF, o 
 
 ## Memória da IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/memoria-ia.webp" width="260" alt="A Memória da IA"></p>
+
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
 - É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
@@ -645,6 +753,8 @@ Em **Mais › Configurações › Integrações › Memória da IA**, com o **Us
 - O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
 
 ## Uso da IA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/uso-ia.webp" width="260" alt="O Uso da IA"></p>
 
 Em **Mais › Configurações › Integrações › Uso da IA** você vê quantas vezes o app usou a IA e quanto custou. De cima para baixo:
 
@@ -661,6 +771,8 @@ Pelo CorrerIA, vêm os tokens de verdade e o custo estimado, em dólar.
 Embaixo do custo, uma nota diz de que mês são os preços usados na conta.
 
 ## CorrerIA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/ligar-correria.webp" width="260" alt="O cartão CorrerIA"></p>
 
 O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o GerencIA sem abrir o GerencIA: «quanto gastei com mercado em outubro?», «o que vence esta semana?», «paguei a internet».
 
@@ -696,6 +808,8 @@ O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA 
 
 ### Adicionar pelo CorrerIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/adicionar.webp" width="260" alt="O Adicionar do CorrerIA"></p>
+
 No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os outros módulos. No GerencIA, ele cria uma **Despesa**, um **Recebimento**, um **Aporte**, um **Investimento**, um **Fixo**, um **Banco**, um **Benefício**, uma **Oportunidade** ou uma **Categoria**. A janela que abre é a do próprio GerencIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
 
 O CorrerIA aprende o endereço dessa janela quando você abre o GerencIA uma vez. Antes disso, ele leva você ao GerencIA, já com a janela aberta.
@@ -704,6 +818,8 @@ O CorrerIA aprende o endereço dessa janela quando você abre o GerencIA uma vez
 O **‹** antes do título volta para o menu do Adicionar.
 
 ### Análises e O ano da casa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/ano-da-casa.webp" width="260" alt="O ano da casa"></p>
 
 Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números dos **Gráficos** daqui, cada um com o sinal de bom ou ruim. A página **O ano da casa** do CorrerIA usa os mesmos números, ano a ano. Ele só lê.
 
@@ -776,6 +892,8 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 ### Exportar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/exportar.webp" width="260" alt="O cartão Exportar"></p>
+
 - **Lançamentos (CSV)**: um por linha, com os fixos e os descontos do salário.
 - **Investimentos (CSV)**: um por linha.
 - **Dados completos (JSON)**.
@@ -787,6 +905,8 @@ Os CSV abrem no Excel e no Google Planilhas. As senhas dos PDFs não vão.
 
 ### Backup na pasta share
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/backup.webp" width="260" alt="O cartão Backup"></p>
+
 **Criar backup** grava um `.zip` em `share/gerencia`, que você acessa pela rede (por exemplo `\\homeassistant.local\share\gerencia`, com o app Samba) ou pelo File editor. **Ver backups** abre a lista dos últimos, cada um com **Restaurar**.
 
 **Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão conta como o da semana. Ficam os 10 últimos. Com menos de 2 GB livres no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
@@ -796,9 +916,13 @@ Os CSV abrem no Excel e no Google Planilhas. As senhas dos PDFs não vão.
 
 ### Importar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/importar-dados.webp" width="260" alt="O cartão Importar"></p>
+
 Traz de volta um `.zip` ou `.json` exportado pelo GerencIA.
 
 ### Versões anteriores
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/versoes.webp" width="260" alt="As Versões anteriores"></p>
 
 O app guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
 
@@ -813,6 +937,8 @@ O Começar do zero funciona também com o arquivo estragado: o antigo fica numa 
 
 ### O banco de dados
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
+
 Tudo fica num banco SQLite, o `/data/gerencia.db`, que entra no backup do Home Assistant. As imagens dos investimentos ficam em `/data/fotos`, e as senhas dos PDFs, em `/data/senhas_pdf.json`, fora das exportações e dos backups da pasta share.
 
 - **A cópia do dia**: uma vez por dia, o app guarda uma cópia do banco ao lado (`/data/gerencia-copia.db`). Se o banco estragar, o que não abrir volta dela.
@@ -823,12 +949,16 @@ Tudo fica num banco SQLite, o `/data/gerencia.db`, que entra no backup do Home A
 
 ### Começar do zero
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/zero.webp" width="260" alt="O Começar do zero"></p>
+
 **Apagar tudo**, depois de confirmar, apaga tudo, menos as configurações. Antes, uma cópia vai para **Versões anteriores**.
 
 - **Saem** os lançamentos, os fixos, os investimentos, os bancos, os benefícios (com as oportunidades deles), a conversa com a IA e as faturas do e-mail que esperavam conferência.
 - **Ficam** os índices, as categorias e as preferências.
 
 ## Quem abre este app
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/quem-abre.webp" width="260" alt="Quem abre este app"></p>
 
 Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem abre o GerencIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
 
@@ -867,6 +997,8 @@ Clicar numa aba já põe o cursor no **Procurar** dela. O contorno do foco só a
 
 ### Procurar, Abrir tudo e Fechar tudo
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/procurar-ajustes.webp" width="260" alt="O Procurar das Configurações"></p>
+
 No alto de **Mais › Configurações**, o campo **Procurar** filtra os cartões de todas as abas enquanto você escreve. Acento e maiúscula não contam. O X limpa, e tudo volta. A **Memória da IA** tem o mesmo campo, com duas frases ou mais.
 
 **Abrir tudo** e **Fechar tudo**, à direita do Procurar das Configurações, abrem ou fecham os cartões de todas as abas de uma vez. O aparelho lembra, como no toque em cada um. Numa janela com dois campos que fecham ou mais, o botão fica logo abaixo do título, à direita.
@@ -882,11 +1014,15 @@ O que não pode ficar vazio tem a borda na cor do app: o valor e o nome. Salvar 
 
 ### Mudanças sem salvar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/mudancas.webp" width="260" alt="Salvar as mudanças?"></p>
+
 Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, pelo Esc, pelo Voltar ou tocando fora, o app pergunta **Salvar as mudanças?**. **Descartar** fecha sem salvar e **Salvar** salva. Tocar fora da pergunta continua editando; o Voltar de novo fecha sem salvar.
 
 Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos no fim dela: numa janela comprida, não precisa rolar até eles.
 
 ## Aparência
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/aparencia.webp" width="260" alt="A aba Aparência"></p>
 
 Em **Mais › Configurações › Aparência**:
 
@@ -895,6 +1031,8 @@ Em **Mais › Configurações › Aparência**:
 - **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o app aberto, e é a mesma em todos os apps (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
 
 ## Atalho no celular
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/atalho.webp" width="260" alt="O Atalho no celular"></p>
 
 Para abrir o GerencIA direto da tela inicial do celular Android, sem passar pelo menu do Home Assistant:
 
@@ -916,6 +1054,8 @@ O CorrerIA também abre num site próprio, hospedado por você, com o Home Assis
 O passo a passo do site está no manual do CorrerIA.
 
 ## Sobre
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/sobre.webp" width="260" alt="O Sobre"></p>
 
 **Mais › Sobre**, a última linha do Mais, mostra:
 

@@ -1,5 +1,7 @@
 ## Os livros
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/livro.webp" width="260" alt="Um livro"></p>
+
 Ligue em **Configurações › Opções › O que controlar › Livros**. Os livros vêm do [Google Books](https://books.google.com) (pelo nome e pelo autor, com os em português na frente) e da [BrasilAPI](https://brasilapi.com.br) (pelo código de barras, nas editoras do Brasil), com a [Open Library](https://openlibrary.org) de reserva. Tudo de graça e sem conta.
 
 No **+**, em **Livros**, escreva o nome, o autor ou o ISBN (o número embaixo do código de barras). Ou toque em **Ler código de barras** e aponte a câmera, ou em **Foto do código** e tire ou escolha uma foto dele.
@@ -11,6 +13,8 @@ No **+**, em **Livros**, escreva o nome, o autor ou o ISBN (o número embaixo do
 **A chave do Google Books** é opcional, em **Configurações › Integrações › Livros (Google Books)**. Sem ela, vale a cota grátis dividida com todo mundo, que costuma acabar cedo; aí a busca vai à Open Library. Com a sua chave, a cota é só sua: crie um projeto no [Google Cloud](https://console.cloud.google.com/apis/library/books.googleapis.com), ligue a Books API e crie uma chave de API.
 
 ### O Kindle
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/kindle.webp" width="260" alt="O cartão Kindle"></p>
 
 Em **Configurações › Integrações › Kindle**: a página dos livros em **Lendo** acompanha o Kindle de cada pessoa.
 

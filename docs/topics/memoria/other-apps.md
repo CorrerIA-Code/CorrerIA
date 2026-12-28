@@ -1,5 +1,7 @@
 ## InventarIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/inventario.webp" width="260" alt="O cartão InventarIA"></p>
+
 Em **Mais › Configurações › Integrações › InventarIA**, três chaves, desligadas de início. Elas acrescentam campos nos ajustes do bloco e opções no **Agrupar por** de Blocos e de Folhas:
 
 - **Integrações › InventarIA › Cômodos do InventarIA**: o **Cômodo** do bloco (Nenhum, Todos, um ou mais), na cor escolhida lá.

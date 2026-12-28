@@ -11,12 +11,16 @@ Pergunte, peça uma mudança ou mande uma foto ou um PDF. Embaixo de cada respos
 
 ### As conversas guardadas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/conversas.webp" width="260" alt="As conversas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/conversas-ajustes.webp" width="260" alt="O cartão Conversas"></p>
+
 As conversas são de quem está usando a tela. **Nova conversa** começa outra. **Conversas** abre a lista, com a mais recente primeiro; a lixeira apaga, com **Desfazer**, e **Apagar todas** pergunta antes. Na conversa, arrastar o dedo para o lado passa para as outras. Ficam as últimas 30, cada uma com as últimas 40 mensagens.
 
 - Um número em vermelho diz quantas respostas você não leu: o Resumo do dia ou uma que chegou com você em outra tela.
 - Em **Configurações › Opções › Conversas**, escolha por quanto tempo sem uso uma conversa fica: **7**, **30** (de início) ou **90 dias**, **Sempre** ou **Outro**, de 1 a 3650 dias. Vale também para as mensagens do WhatsApp guardadas aqui.
 
 ### A casa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/casa.webp" width="260" alt="O cartão Casa"></p>
 
 «Liga a luz da entrada» e «põe o ar em 23 graus» vão para o Assist do Home Assistant. Dá também para perguntar «o que ficou ligado?» ou «qual a temperatura da sala?». A IA só vê e só mexe no que está exposto ao Assist, em **Configurações > Assistentes de voz > Expor**, lá.
 

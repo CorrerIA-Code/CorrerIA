@@ -1,5 +1,7 @@
 ## Gráficos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
+
 Em **Mais › Gráficos**. Uma frase no alto de cada um fica verde quando melhora e vermelha quando piora. Os gráficos só mostram: nada dentro deles abre outra tela.
 
 - **Resumo**: os pendentes, os concluídos nos últimos 7 dias com os criados ao lado e, com prazos, os atrasados e os de hoje.
@@ -23,6 +25,8 @@ O app guarda por 400 dias o que alimenta os gráficos de tendência, o Relatóri
 - O histórico guarda os nomes das pessoas e o nome das tarefas que se repetem. O texto das outras tarefas, não.
 
 ## Relatório
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 
 Em **Mais › Relatório** e, no computador, na barra lateral: as tarefas abertas das listas marcadas, com os números, os gráficos e quando foi gerado. As listas ocultas não entram.
 

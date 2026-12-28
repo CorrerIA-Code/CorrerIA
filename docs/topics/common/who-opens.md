@@ -2,6 +2,10 @@
 
 ## Quem abre este app
 
+###### Menos: EconomIA
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/quem-abre.webp" width="260" alt="Quem abre este app"></p>
+###### Em todos
+
 Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem abre o {{nome}}: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
 
 - Quem administra sempre abre.

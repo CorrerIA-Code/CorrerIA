@@ -1,5 +1,7 @@
 ## Avisos da agenda no celular
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/avisar-antes.webp" width="260" alt="Avisar antes"></p>
+
 - **Avisar antes**: na janela de um compromisso, escolha **10 minutos**, **1 hora**, **1 dia** ou, em **Outro**, até 600 minutos, 72 horas ou 30 dias. O aviso traz o nome, a hora e o local. O compromisso de dia todo avisa às 9h: **No dia**, **1 dia** antes ou os dias que você escrever em **Outro**.
 - **Quem recebe**: a pessoa do calendário (em **Mais › Família**). Num calendário sem pessoa, todos que têm celular ligado no Home Assistant. Quem não tem celular avisa no de quem cuida.
 - Num compromisso que se repete, o aviso vale para todos os dias. Ao editar **Só este**, muda só o daquele dia. Mover ou trocar de calendário leva o aviso junto. Nada é escrito no compromisso.
@@ -9,6 +11,8 @@
 - Os calendários do Google e do Outlook já avisam sozinhos: neles, o **Avisar antes** não aparece.
 
 ### A hora de sair
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/hora-de-sair.webp" width="260" alt="A Hora de sair"></p>
 
 O celular avisa a hora de sair de casa para um compromisso com **Local**, com o trânsito daquele momento. Começa desligado.
 
@@ -26,6 +30,8 @@ O celular avisa a hora de sair de casa para um compromisso com **Local**, com o 
 **O que vai para o Google**: só o texto do **Local** e o endereço da casa, pelo EconomIA. O nome do compromisso e de quem ele é não saem daqui. Cada compromisso usa até 10 consultas, e o EconomIA para antes do limite grátis do mês.
 
 ### O tempo na agenda
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/tempo.webp" width="260" alt="O cartão Tempo"></p>
 
 Em **Mais › Configurações › Integrações › Tempo**. Tudo começa desligado.
 

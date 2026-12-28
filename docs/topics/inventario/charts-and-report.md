@@ -17,9 +17,13 @@ Em **Mais › Gráficos**. A frase de cada um fica verde na notícia boa e verme
 
 ## Relatório
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/relatorio.webp" width="260" alt="O Relatório"></p>
+
 Em **Mais › Relatório**: o patrimônio, os gráficos e os itens de cada cômodo, com código, foto, quantidade e valor. Os bens vêm numa seção à parte. No **Filtros**, ligue ou desligue o **Mostrar itens**, o **Mostrar consumíveis** e o **Mostrar fotos**. O **Baixar PDF** baixa o mesmo relatório, para imprimir ou mandar.
 
 ### Para o seguro
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/seguro.webp" width="260" alt="O Relatório para o seguro"></p>
 
 Em **Filtros › Tipo**: a lista que a seguradora pede depois de um roubo ou de um incêndio.
 

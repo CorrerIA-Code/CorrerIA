@@ -1,6 +1,6 @@
 ## O título
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/titulo.png" width="260" alt="Um título"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/quem-ve.webp" width="260" alt="O cartão Quem vê"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/titulo.png" width="260" alt="Um título"></p>
 
 Cada campo da ficha fecha pelo título e mostra ao lado o escolhido (**Situação · Quero ver**). O aparelho lembra.
 

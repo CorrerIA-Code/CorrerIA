@@ -1,5 +1,7 @@
 ## Gráficos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
+
 Em **Mais › Gráficos**. O **Filtros** tem o período do caixa e o **De quem** do patrimônio. A frase de cada gráfico fica vermelha quando pede atenção e verde quando vai bem.
 
 - **Resumo**: o saldo em caixa, o que saiu no mês, o que sobrou por mês em média e o patrimônio.
@@ -12,6 +14,8 @@ Em **Mais › Gráficos**. O **Filtros** tem o período do caixa e o **De quem**
 - **Uso da IA**, com custo neste mês pelo CorrerIA: o custo e os tokens do mês, com a previsão, e o custo por tipo e por IA.
 
 ## Relatório
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 
 Em **Mais › Relatório**, em três abas, cada uma com o **Baixar PDF**, sempre branco:
 

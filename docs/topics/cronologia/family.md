@@ -1,5 +1,7 @@
 ## Família
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/familia.webp" width="260" alt="A Família"></p>
+
 **Mais › Família** traz as **Pessoas e pets**. O **+** abre a **Nova pessoa ou pet**, e um toque na linha abre a janela da pessoa:
 
 - **Tipo** e **Perfil**: mulher, homem, criança, cachorro, gato ou outro pet.
@@ -12,6 +14,8 @@
 
 ### Modo férias
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/ferias.webp" width="260" alt="Os Dias fora"></p>
+
 Em **Mais › Família**, no cartão **Dias fora**, ligue **Ninguém em casa** e escolha de quando até quando. A chave **De férias** só troca o nome que aparece no Agora. Nesses dias:
 
 - As **rotinas**, as **tarefas do ResolvIA**, a **manutenção da casa** e os **deméritos** ficam pausados: saem do Agora, das listas do dia e do calendário. Em **Rotinas**, ficam em **Pausadas (n)**. Os **Pontos avulsos** somem até as férias acabarem.
@@ -22,6 +26,8 @@ Em **Mais › Família**, no cartão **Dias fora**, ligue **Ninguém em casa** e
 **No Google** e em outros calendários de fora, que avisam sozinhos, as férias mudam os eventos de verdade. Cada rotina ou manutenção que se repete termina no dia antes e recomeça no primeiro dia dela depois da volta; o que vence nas férias vai para o dia da volta. Ao encerrar, cancelar ou mudar as datas, o app traz de volta os dias que deixaram de ser de férias. Fica de fora a rotina que se repete um número de vezes («10 vezes»), e o calendário local do Home Assistant não muda. A série nova é outro evento: uma mudança feita à mão num dia só da antiga não passa para ela.
 
 ### Voos nas férias
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/voos.webp" width="260" alt="O cartão Voos"></p>
 
 No cartão **Dias fora**, cadastre os códigos dos voos (por exemplo, `LA3021` ou `G31234`), com a data e, se quiser, uma observação. Precisa de uma chave grátis da **AirLabs** (1.000 consultas por mês), em **Mais › Configurações › Integrações › Voos (AirLabs)**. Só quem administra põe, troca ou apaga a chave, que fica só no Home Assistant.
 

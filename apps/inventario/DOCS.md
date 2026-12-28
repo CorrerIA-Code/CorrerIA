@@ -20,15 +20,21 @@ Na primeira vez, o **Agora** mostra **Vamos começar**:
 
 ### As telas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/mais.webp" width="260" alt="O Mais"></p>
+
 A barra de baixo tem **Agora**, **Buscar**, **Adicionar**, a aba do tipo (**Itens**, **Bens** ou **Consumíveis**) e **Mais**. No celular, arrastar para o lado troca de aba; dentro de um cômodo, arrastar para a direita volta para Cômodos.
 
 O **Mais** tem os itens, os bens, os cômodos, as **Vendas**, os **Gostos**, as **Categorias**, as **Pesquisas da IA**, os **Gráficos**, o **Relatório**, as **Configurações** e o **Sobre**, conforme o que está ligado. Um toque no título de uma seção fecha ou abre; o aparelho lembra.
 
 ### No computador
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/computador.webp" width="520" alt="No computador"></p>
+
 Com 1000 pixels ou mais, a barra de baixo vira uma **barra lateral**, com as telas e os cômodos, com o valor de cada um. O **Procurar** acima deles acha o cômodo pelo nome, pelo código ou por um item que está nele. O **Adicionar**, no alto, cria o que a tela pede: um cômodo em Cômodos, uma categoria em Categorias. Nas outras telas, abre o menu Adicionar.
 
 ### Os três tipos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/tipos.webp" width="260" alt="O cartão Inventário"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/zonas.webp" width="260" alt="O cartão Zonas"></p>
 
 Em **Mais › Configurações › Opções › Inventário**. Pelo menos um fica ligado, e desligar não apaga nada:
 
@@ -60,6 +66,8 @@ Se um cartão não carregou, ele traz o **Tentar de novo**. Quando a conexão vo
 
 ### Ordem dos cartões
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/ordem.webp" width="260" alt="A Ordem dos cartões"></p>
+
 No fim do Agora, dos Gráficos e do Relatório, **Ordem dos cartões** abre a lista dos cartões daquela tela. Segure a alça e arraste para mudar a ordem; perto da borda, a janela rola sozinha. A chave **Mostrar** tira o cartão da tela: ele fica na lista, apagado, até você ligar de novo. **Voltar à ordem de sempre** volta só a ordem; os escondidos continuam escondidos.
 
 - Um cartão sem nada para mostrar, ou de uma opção desligada, não aparece e guarda o lugar.
@@ -68,9 +76,11 @@ No fim do Agora, dos Gráficos e do Relatório, **Ordem dos cartões** abre a li
 
 ## Itens e cômodos
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/comodo.png" width="260" alt="Um cômodo"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/ia.png" width="260" alt="Itens de uma foto"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/adicionar.webp" width="260" alt="O Adicionar"></p>
 
 ### Adicionar item
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/novo-item.webp" width="260" alt="O Novo item"></p>
 
 O **Nome** vem primeiro. Os outros campos fecham num toque no título e mostram ao lado o que está escrito. O valor é o que você quiser registrar, somando todas as unidades.
 
@@ -82,15 +92,21 @@ O **Nome** vem primeiro. Os outros campos fecham num toque no título e mostram 
 
 ### Catalogar itens com IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/catalogar.webp" width="260" alt="Catalogar itens com IA"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/ia.png" width="260" alt="Itens de uma foto"></p>
+
 Tire uma foto de uma prateleira ou de um canto e toque em **Catalogar**: a IA lista os objetos com nome, categoria, quantidade e uma sugestão de valor. Você confere, ajusta e escolhe o que entra. O que parece já cadastrado e o que a IA não tem certeza vêm marcados.
 
 Dentro de um cômodo, os itens vão para ele. Fora, a IA reconhece o cômodo da foto; se não souber, você escolhe. **Guardar esta foto**, em **Opções**, põe a foto nas do cômodo.
 
 ### Ficha do item
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/ficha.webp" width="260" alt="A ficha de um item"></p>
+
 Tocar num item mostra as fotos, o valor (e o de cada unidade), os detalhes, a origem, quem cadastrou e quando. Embaixo ficam **Editar**, **Duplicar**, **Mover** e **Apagar**. Em outro cômodo, o item ganha um código novo. Mover e Apagar têm **Desfazer**; o apagado também fica 30 dias nos **Apagados**.
 
 ### Cômodos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/comodos.webp" width="260" alt="Os cômodos"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/comodo.png" width="260" alt="Um cômodo"></p>
 
 Em **Mais › Cômodos**, todos com foto, número de itens e valor. Segure a alça e arraste para mudar a ordem, que vale para o app todo. O lápis edita o nome, o código, a **Cor** e as fotos. A cor aparece ao lado do nome do cômodo, também nos outros apps. Se o cômodo mudou em outro aparelho, o app avisa ao salvar: **Carregar a versão atual** ou **Salvar a minha mesmo assim**.
 
@@ -102,11 +118,15 @@ Dentro de um cômodo:
 
 ### Conferir um cômodo
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/conferir.webp" width="260" alt="Conferir"></p>
+
 **Conferir**, no alto do cômodo, serve para ver se cada item continua no lugar. Em cada linha, toque em **Está aqui** ou em **Não achei**. As marcas ficam guardadas: dá para parar no celular e continuar no computador, e duas pessoas podem conferir ao mesmo tempo. Sem conexão, elas esperam no aparelho. Os emprestados ficam fora da conta.
 
 Se sobrar item sem marca, o **Terminar** pergunta o que vale para eles. No fim, o cômodo mostra **Conferido em** e a data, e cada item não achado tem **Achei**, **Mudar de lugar**, **Vendido** e **Apagar**.
 
 ### Imprimir etiqueta
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/etiqueta.webp" width="260" alt="Imprimir etiqueta"></p>
 
 Embaixo do nome do cômodo: um PDF com etiquetas para a porta, a estante ou a caixa do depósito, com o nome, o código e um QR Code. A câmera do celular abre o InventarIA com a lista do que há ali.
 
@@ -115,6 +135,8 @@ Embaixo do nome do cômodo: um PDF com etiquetas para a porta, a estante ou a ca
 - Mudou o nome da zona, imprima de novo: a etiqueta antiga passa a abrir o cômodo todo.
 
 ### Buscar
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/buscar.webp" width="260" alt="A Buscar"></p>
 
 Por nome, marca, detalhe, código ou por quem está com o item, sem se preocupar com acentos. O aparelho lembra as escolhas.
 
@@ -125,6 +147,8 @@ Por nome, marca, detalhe, código ou por quem está com o item, sem se preocupar
 
 ### Juntar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/juntar.webp" width="260" alt="Juntar"></p>
+
 Com 2 a 6 itens do mesmo tipo marcados no **Selecionar**, para o que foi cadastrado duas vezes e para unidades iguais. Em **Qual fica?**, o que tem mais informação já vem marcado. Ele recebe as fotos (até 12), os anexos (até 6) e o que tinha vazio. Em **Quantidade**:
 
 - **Somar**: a quantidade e o valor somam (duas cadeiras iguais).
@@ -134,15 +158,21 @@ O que fica passa a responder pelos nomes dos outros: na busca, na **Nota fiscal*
 
 ### Categorias
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/categorias.webp" width="260" alt="As Categorias"></p>
+
 Em **Mais › Categorias**: toque numa para mudar o **Nome** e a **Cor** ou apagar. Os itens de uma categoria apagada vão para Outros, que não pode ser apagada. **Eletrônicos**, **Utilidades** e **Veículos** são fixas, porque as pesquisas da IA usam: só a cor muda. Os consumíveis têm as categorias deles.
 
 ## Bens
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/bens.webp" width="260" alt="Os Bens"></p>
 
 **Mais › Bens** guarda o que tem valor e fica fora de casa: casa, apartamento, terreno, carro, moto. O cadastro não tem cômodo nem categoria, só o **Tipo** (Imóvel, Veículo ou Outro), e o código é BEN. Um item da casa vira bem pelo **Mover**, e o contrário também.
 
 Os bens contam no patrimônio, na busca e na Conversa, mas ficam fora dos cômodos. **Agrupar por** junta pelo **Tipo**, pela **Garantia** ou em **Nenhum**. **Selecionar › Alterar** muda o tipo e a garantia de vários.
 
 ### Tabela FIPE
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/fipe.webp" width="260" alt="A Tabela FIPE"></p>
 
 Num **Veículo**, o editor tem o campo **Tabela FIPE**: escreva o código e o ano-modelo, como `001234-5 2020` (o código está no site da FIPE e em muitos documentos do seguro). A ficha mostra o valor do mês. **Usar este valor** troca o valor do bem, com **Desfazer**; sem esse toque, o seu continua. A consulta usa a BrasilAPI, grátis: se ela estiver fora do ar, aparece o último valor guardado. A FIPE é um preço médio, não uma avaliação do seu veículo.
 
@@ -164,6 +194,8 @@ Um consumível não tem quantidade nem valor: tem a duração. Ele não conta no
 
 ### A lista
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/consumiveis.webp" width="260" alt="Os Consumíveis"></p>
+
 - **Agrupar por**: **Categoria**, **Vencimento** (de **Já acabou** a **Depois** e **Sem duração**) ou, se ligado, Cômodo.
 - **Filtros**: **Vence esta semana**, **Vence este mês**, **Vence mês que vem** ou **Outro período**, com o **De** e o **Até**; também **Amados** e **Odiados**. O que não tem duração só aparece em **Todos**.
 - As cores: vermelho, já acabou; amarelo, acaba esta semana; azul, este mês.
@@ -174,12 +206,16 @@ Um consumível não tem quantidade nem valor: tem a duração. Ele não conta no
 
 ### Substituir e Arquivar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/consumivel.webp" width="260" alt="A ficha de um consumível"></p>
+
 Na ficha, em **Trocar de produto**:
 
 - **Substituir**: quando você comprou outra marca. Escreva o nome do novo ou escolha um arquivado, e a duração. Com a IA ligada, **Trazer de mensagem ou foto** preenche por você. O antigo vai para os arquivados, e o Dura até do novo conta de hoje.
 - **Arquivar**: tira de uso sem outro no lugar. O arquivado não é apagado: fica em **Arquivados (N)**, no fim da lista, e na busca. **Voltar a usar** traz de volta.
 
 ### Amei e Odiei
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/gostos.webp" width="260" alt="Por que vocês amam?"></p>
 
 O coração na linha marca o que vocês amam. Na ficha, em **Vocês gostaram?**, o **Amei** e o **Odiei** perguntam o porquê. **Mais › Gostos** mostra todos, também os arquivados.
 
@@ -197,11 +233,15 @@ Ligue lá os **Consumíveis do InventarIA**, nas Opções, em Reposição. A fic
 
 ## Garantia
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/garantia.webp" width="260" alt="O cartão Garantia"></p>
+
 Ligue **Controlar garantia** em **Mais › Configurações › Opções › Garantia** (numa instalação nova, começa desligado). Cada item da casa e cada bem ganha a **Garantia até**: **Sem garantia**, **Em 1 ano**, **Em 2 anos** ou **Outra data**. Desligado, a garantia some, e a data gravada fica.
 
 **Avisar a garantia que vence** (desligado de início): uma mensagem no celular quando faltam 30 dias, no **Horário** escolhido (10:00 de início), para quem está em **Quem recebe**. As do dia vão numa mensagem só, e a mesma garantia não avisa duas vezes, a não ser que a data mude.
 
 ### Devolver
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/devolver.webp" width="260" alt="Comprei pela internet"></p>
 
 O que foi comprado pela internet ou pelo telefone pode ser devolvido sem motivo em **7 dias**, contados do dia em que chegou, com o dinheiro de volta (Código de Defesa do Consumidor, art. 49). O dia da chegada não conta: chegou em 26/12, dá para devolver até 02/01.
 
@@ -213,6 +253,8 @@ O que foi comprado pela internet ou pelo telefone pode ser devolvido sem motivo 
 - Na loja física, a troca de um produto sem defeito depende da regra da loja.
 
 ### Garantia do cartão
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/garantia-cartao.webp" width="260" alt="O cartão GerencIA"></p>
 
 Alguns cartões de crédito aumentam a garantia do que você compra neles, de graça. O comum é dobrar a do fabricante, com até 1 ano a mais. Para valer, a compra é paga com o cartão, e você emite o **bilhete** do seguro no site do cartão, antes do defeito e enquanto a garantia do fabricante vale. As regras mudam com o banco e o cartão: o app só lembra, quem confirma é o banco.
 
@@ -229,6 +271,8 @@ A ficha mostra a data que soma as duas garantias. O app conta quanto tempo o fab
 - Pelo CorrerIA: «comprei a cafeteira no Banco Azul» ou «já emiti o bilhete da cafeteira».
 
 ### Consertar ou trocar?
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/consertar.webp" width="260" alt="Consertar ou trocar?"></p>
 
 Na ficha de um item da casa ou de um veículo, em **Consertos**. Digite o **Preço do conserto**, e o palpite aparece, com o motivo e o que o app sabe:
 
@@ -248,6 +292,8 @@ A ordem do palpite:
 
 ## Nota fiscal
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/nota-fiscal.webp" width="260" alt="A Nota fiscal"></p>
+
 Em **Adicionar**, a **Nota fiscal** lê a nota da compra pelo QR Code ou pelo XML, e os itens entram no inventário. Cada item mostra **Consumível** e **Item** lado a lado; **Todos consumíveis** e **Todos itens** trocam todos. Tocar no círculo desmarca.
 
 - **Você já tem: renovar**: o que você já tem não entra repetido. O **Adicionar** faz nele o mesmo que o **Comprei hoje**. Desligue para criar outro.
@@ -257,6 +303,8 @@ Em **Adicionar**, a **Nota fiscal** lê a nota da compra pelo QR Code ou pelo XM
 - Se a câmera ler o código de barras de um produto, em vez do QR Code da nota, o app abre o consumível dele.
 
 ### Nunca controlar
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/nunca-controlar.webp" width="260" alt="O cartão Nota fiscal"></p>
 
 Em **Mais › Configurações › Opções › Nota fiscal**: o que você nunca vai controlar, como alface ou pão. Escreva um pedaço do nome, o código de barras inteiro (de 12 a 14 números) ou o NCM, de 2 a 8 números. O NCM é o código do tipo de produto, igual em todas as marcas. O que casar vem desmarcado no grupo **Ignorados**, no fim da nota.
 
@@ -283,6 +331,8 @@ O EconomIA recebe o nome, a quantidade e o valor de cada item, a loja, o dia e o
 
 ## Anexos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/anexos.webp" width="260" alt="Os Anexos"></p>
+
 Ligue **Usar anexos** em **Mais › Configurações › Opções › Anexos** (desligado de início). A ficha de um item da casa ou de um bem ganha a seção **Anexos**: a nota fiscal, o certificado de garantia, o manual, a escritura, o IPVA, o seguro. São até 6 por item, de 15 MB cada: PDF, JPG, PNG ou WebP. Cada vendido, em **Mais › Vendas**, também tem. Cômodos, consumíveis e categorias, não.
 
 - **Baixar**: o arquivo, com o nome que ele tinha.
@@ -293,6 +343,8 @@ Ligue **Usar anexos** em **Mais › Configurações › Opções › Anexos** (d
 Os anexos de um item apagado ficam 30 dias e depois saem. Eles vão no ZIP do Exportar e no backup. O CSV, os sensores, a Conversa e os outros apps nunca recebem o conteúdo: o CorrerIA vê só os nomes.
 
 ### A nota no e-mail
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/ligar-correria.webp" width="260" alt="O cartão CorrerIA"></p>
 
 Num item sem nota, **Procurar no e-mail** acha a nota no Gmail de quem está na tela.
 
@@ -305,6 +357,8 @@ Os dados saem do XML da nota, quando ele vem no e-mail. Sem o XML, a IA lê o PD
 
 ## Vendas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/vendas.webp" width="260" alt="As Vendas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/vender.webp" width="260" alt="Pôr à venda"></p>
+
 Na ficha ou na linha de um item da casa ou de um bem, **Pôr à venda** pede o **Preço de venda** e uma **Observação**, os dois opcionais. O item ganha a etiqueta **À venda** e aparece em **Mais › Vendas**, com a soma dos preços. Um consumível não vai à venda.
 
 - O preço já vem com o valor do item. O **Percentual sobre o valor** (−30% a +30%, ou outro) calcula a partir dele. O **Preço de mercado**, com o **SerpApi** ou a **IA**, tem **Buscar preço de mercado** e **Usar este preço**.
@@ -313,6 +367,8 @@ Na ficha ou na linha de um item da casa ou de um bem, **Pôr à venda** pede o *
 **Vendido** pede o valor e o dia. O item sai do inventário, do patrimônio e dos outros apps e vai para **Vendidos**, no fim das Vendas. Ali, **Desfazer** traz de volta ao cômodo, e **Apagar** tira de vez. Com o GerencIA, a janela pergunta **Lançar o recebimento no GerencIA?**: o valor entra lá no dia da venda. Com **Não lançar**, o botão continua na linha. Desfazer a venda não apaga o recebimento.
 
 ### Vendeu? O resto vai junto
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/ligar-correria.webp" width="260" alt="O cartão CorrerIA"></p>
 
 Ligue em **Mais › Configurações › Integrações › CorrerIA** (começa desligado). A janela **Vendido** mostra também o que era do item nos outros apps, para você escolher o que parar:
 
@@ -324,6 +380,8 @@ Nada vem marcado. O **Desfazer** da venda traz tudo de volta, por até 30 dias. 
 
 ## Emprestado
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/emprestado.webp" width="260" alt="Emprestado para"></p>
+
 Na ficha de um item da casa ou de um bem, toque em **Editar** e abra **Emprestado para**: escreva o nome, ou toque num dos últimos usados, e escolha **Desde**. Não escreva telefone: ele não fica guardado.
 
 - Na lista, a linha ganha a etiqueta **com Beto**. Na ficha, **Com Beto desde 20/12** e o botão **Devolvido**, com **Desfazer**.
@@ -331,6 +389,8 @@ Na ficha de um item da casa ou de um bem, toque em **Editar** e abra **Emprestad
 - A busca acha pelo nome da pessoa, e a Conversa e o CorrerIA também sabem: «o que está com o vizinho?».
 
 ## Pesquisas da IA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/pesquisas.webp" width="260" alt="As Pesquisas da IA"></p>
 
 **Mais › Pesquisas da IA** junta o que a IA procura na internet: **Novidades**, **Recursos**, **Pareceres**, **Preços de mercado**, **Recalls** e **Manuais**. O **Procurar** do alto olha todas as abas. Em cada uma, **Os que faltam** busca só o que não tem, **Todos** busca de novo, **Parar** guarda o que já veio, e **Apagar pesquisas** limpa.
 
@@ -347,9 +407,13 @@ A IA traz também o nome, os detalhes, a categoria e um valor, em **Preencher ta
 
 ### Parecer da IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/parecer.webp" width="260" alt="O Parecer da IA"></p>
+
 Na ficha de um consumível, **Avaliar com IA** pesquisa as avaliações de quem comprou, os testes e a página do fabricante. Traz a nota de 1 a 5, um resumo, o preço de hoje, os pontos fortes e fracos, dicas e até 3 outras opções, com as fontes. O parecer fica guardado até o consumível mudar de nome ou de detalhes. Todos ficam em **Mais › Pesquisas da IA › Pareceres**, e **Avaliar consumíveis** avalia vários de uma vez.
 
 ### Recursos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/recursos.webp" width="260" alt="Os Recursos"></p>
 
 Na ficha de um eletrônico, de uma utilidade ou de um veículo, **Ver recursos** diz o que o equipamento tem: funções, modos, conexões e ajustes, com a fonte. O mesmo equipamento em outro cômodo ganha os mesmos, sem perguntar de novo. Todos ficam em **Mais › Pesquisas da IA › Recursos**.
 
@@ -369,6 +433,8 @@ Em **Mais › Configurações › Opções › Novidades**:
 
 ### Apps do celular
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/apps-celular.webp" width="260" alt="O cartão Apps do celular"></p>
+
 Ligue em **Mais › Configurações › Opções › Novidades** (desligado de início): as Novidades acompanham também os apps que vocês usam no Android.
 
 1. No app Home Assistant de cada celular, abra **Configurações > Aplicativo complementar > Gerenciar sensores** e ligue **Último app usado**. No site próprio, sem o Home Assistant, use o aplicativo CorrerIA: **A sua conta › Este celular › Escolher o que os apps usam**, e ligue **Aplicativos usados**.
@@ -382,9 +448,13 @@ Ligue em **Mais › Configurações › Opções › Novidades** (desligado de i
 
 ### Apps do computador
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/apps-computador.webp" width="260" alt="O cartão Apps do computador"></p>
+
 Ligue **Usar os apps do computador** no mesmo lugar (desligado de início). **Novo app** adiciona pelo nome, e **Encontrar com IA** lê prints ou nomes colados. Eles ficam em **Seus apps (n)**, com as mesmas regras dos apps do celular. O CorrerIA também lista, adiciona, renomeia, apaga e confere.
 
 ### Manual e recall
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/manual-recall.webp" width="260" alt="O cartão Manual e recall"></p>
 
 Num item da casa ou bem com **Marca e modelo** no Editar, **Manual e recall** procura o manual oficial e os recalls no Brasil (a Senacon, os Procons, o fabricante), com as fontes. **Guardar o link do manual** grava o link na ficha, só com esse toque. Trocar a marca ou o modelo tira o link.
 
@@ -397,6 +467,8 @@ Ligue **Usar a busca com fonte** em **Mais › Configurações › Integrações
 
 ### O que ele usa
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/o-que-usa.webp" width="260" alt="O que ele usa"></p>
+
 As peças que se trocam num item da casa: o filtro, o refil, o saco, a lâmpada. Ligue em **Mais › Configurações › Opções › O que ele usa**. Cabem 12 por item.
 
 - **Procurar**: a IA pesquisa pela marca e pelo modelo e mostra cada peça com o código, de quanto em quanto tempo se troca e a página de onde saiu. Compare o código com o da peça velha e toque em **Guardar**. Precisa do **Manual e recall** ligado. A resposta vale 30 dias.
@@ -405,6 +477,8 @@ As peças que se trocam num item da casa: o filtro, o refil, o saco, a lâmpada.
 - A busca do app acha o item pelo nome ou pelo código da peça. Um item que vira consumível perde as peças.
 
 ### Google Cloud Vision e SerpApi
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/precos.webp" width="260" alt="Os Preços de mercado"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/fotos-internet.webp" width="260" alt="O cartão SerpApi"></p>
 
 Duas chaves opcionais, com cota grátis, em **Mais › Configurações › Integrações**. Funcionam também com **Usar IA** desligado. Só quem administra põe, troca e apaga as chaves; elas ficam só no Home Assistant. O quadro no topo mostra quanto da cota do mês foi usado.
 
@@ -425,6 +499,8 @@ A ligação é automática: os outros apps só leem os cômodos e os itens (nome
 
 ### Valor de hoje (GerencIA)
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/garantia-cartao.webp" width="260" alt="O cartão GerencIA"></p>
+
 Em **Mais › Configurações › Integrações › GerencIA**, o **Valor de hoje** (vem desligado) usa as taxas de lá. Se o GerencIA não compartilha a depreciação, o cartão diz o que ligar.
 
 - Cada valor perde, por ano, a taxa da categoria dele, desde a data em que mudou aqui. Uma taxa negativa valoriza, como um imóvel. Uma categoria que o GerencIA não tem perde 10%.
@@ -432,6 +508,8 @@ Em **Mais › Configurações › Integrações › GerencIA**, o **Valor de hoj
 - O valor gravado não muda, e os outros apps continuam recebendo ele. Desligar volta tudo.
 
 ### Aparelhos do Home Assistant
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/aparelhos.webp" width="260" alt="Os Aparelhos do Home Assistant"></p>
 
 As TVs, as lâmpadas e os sensores que o Home Assistant já conhece podem entrar no inventário. Nada entra sozinho.
 
@@ -471,9 +549,13 @@ Em **Mais › Gráficos**. A frase de cada um fica verde na notícia boa e verme
 
 ## Relatório
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/relatorio.webp" width="260" alt="O Relatório"></p>
+
 Em **Mais › Relatório**: o patrimônio, os gráficos e os itens de cada cômodo, com código, foto, quantidade e valor. Os bens vêm numa seção à parte. No **Filtros**, ligue ou desligue o **Mostrar itens**, o **Mostrar consumíveis** e o **Mostrar fotos**. O **Baixar PDF** baixa o mesmo relatório, para imprimir ou mandar.
 
 ### Para o seguro
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/seguro.webp" width="260" alt="O Relatório para o seguro"></p>
 
 Em **Filtros › Tipo**: a lista que a seguradora pede depois de um roubo ou de um incêndio.
 
@@ -485,6 +567,8 @@ Em **Filtros › Tipo**: a lista que a seguradora pede depois de um roubo ou de 
 
 ## Falar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/falar.webp" width="260" alt="O Falar"></p>
+
 O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
 
 Fale os itens: «sofá cinza de três lugares, 2 mil reais; televisão preta de 55 polegadas, 3 mil». Fica também em **Adicionar › Falar os itens**. A IA separa o nome, a categoria, a quantidade e o valor. O valor que você falar vale mais que a estimativa dela.
@@ -495,6 +579,8 @@ Fale os itens: «sofá cinza de três lugares, 2 mil reais; televisão preta de 
 O X fecha sem mandar nada.
 
 ### Quem transforma a fala em texto
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/falar-ajustes.webp" width="260" alt="O cartão Falar"></p>
 
 São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é a IA. Em **Mais › Configurações › Integrações › Falar**, o cartão diz se está pronto e com quem. Em **Fala para texto**, escolha:
 
@@ -514,6 +600,8 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 
 ## Conversa com a IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/conversar.webp" width="260" alt="A Conversa"></p>
+
 O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em que está ou sobre qualquer outro assunto, escrevendo ou falando. Com **Usar IA** desligado, o balão some. Cada mensagem conta no **Uso da IA**.
 
 **O que ela vê**: todos os itens (o cômodo, a categoria, o valor, a observação e quem cadastrou), o total de cada categoria e o que está na tela. Os valores são os da tela: com o **Valor de hoje** ligado, o de hoje. Os **Bens** vão à parte, não como um cômodo. Pergunte «qual o item mais caro daqui?» ou «vale pôr no seguro?».
@@ -521,6 +609,8 @@ O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em qu
 Ela responde, mas não muda o inventário. A conversa fica até fechar o app; **Nova conversa** começa outra.
 
 ### Mandar fotos e arquivos na Conversa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/clipe.webp" width="260" alt="O clipe da Conversa"></p>
 
 O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem:
 
@@ -534,6 +624,8 @@ O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem
 
 ### Perguntas prontas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/perguntas.webp" width="260" alt="Editar perguntas"></p>
+
 Com a conversa vazia, aparecem perguntas da tela aberta: é só tocar. Depois, o ✨ ao lado da caixa abre as mesmas.
 
 Em **Editar perguntas**, toque numa para mudar o texto; o ✕ tira, e **Adicionar** põe outra. **Mais perguntas** traz até 20 modelos: um toque põe na lista. **Padrão** volta às de início. Tudo fica guardado no aparelho.
@@ -546,6 +638,8 @@ Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um c
 Se o manual não fala do assunto, a resposta diz que não achou.
 
 ## IA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/ia-ajustes.webp" width="260" alt="O cartão IA"></p>
 
 O InventarIA não tem IA própria e não guarda chave de API. Ele usa a IA que você configurou no Home Assistant ou, pelo CorrerIA, o Claude, o Gemini e o ChatGPT. Dá para trocar quando quiser.
 
@@ -593,6 +687,8 @@ Sem IA configurada, todo o resto funciona.
 
 ## Memória da IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/memoria-ia.webp" width="260" alt="A Memória da IA"></p>
+
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
 - É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
@@ -601,6 +697,8 @@ Em **Mais › Configurações › Integrações › Memória da IA**, com o **Us
 - O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
 
 ## Uso da IA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/uso-ia.webp" width="260" alt="O Uso da IA"></p>
 
 Em **Mais › Configurações › Integrações › Uso da IA** você vê quantas vezes o app usou a IA e quanto custou. De cima para baixo:
 
@@ -616,6 +714,8 @@ O Home Assistant não informa tokens nem custo: o app conta os pedidos e estima 
 Pelo CorrerIA, vêm os tokens de verdade e o custo estimado, em dólar.
 
 ## CorrerIA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/ligar-correria.webp" width="260" alt="O cartão CorrerIA"></p>
 
 O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o InventarIA sem abrir o InventarIA: «quanto vale o que tem na sala?», «onde está a bicicleta?», «cadastra uma rede de R$ 150 na varanda».
 
@@ -646,6 +746,8 @@ O item cadastrado assim mostra na ficha a origem **Pelo CorrerIA** e quem cadast
 
 ### Adicionar pelo CorrerIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/adicionar.webp" width="260" alt="O Adicionar do CorrerIA"></p>
+
 No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os outros módulos. No InventarIA, ele cria um **Item**, um **Bem**, um **Consumível**, um **Cômodo**, uma **Categoria**, um **Item à venda** ou os **Gostos**, ou cataloga itens com a IA. A janela que abre é a do próprio InventarIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
 
 O CorrerIA aprende o endereço dessa janela quando você abre o InventarIA uma vez. Antes disso, ele leva você ao InventarIA, já com a janela aberta.
@@ -653,6 +755,8 @@ O CorrerIA aprende o endereço dessa janela quando você abre o InventarIA uma v
 Só aparece o que está ligado: o **Catalogar itens com IA**, com a IA, e os **Gostos**, com os consumíveis. O **Item à venda** é o **Pôr à venda** de **Mais › Vendas**: escolha o item e depois o preço. Nos **Gostos**, escolha **Amei** ou **Odiei** antes do tipo.
 
 ### Análises e O ano da casa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/ano-da-casa.webp" width="260" alt="O ano da casa"></p>
 
 Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números dos **Gráficos** daqui, cada um com o sinal de bom ou ruim. A página **O ano da casa** do CorrerIA usa os mesmos números, ano a ano. Ele só lê.
 
@@ -707,6 +811,8 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 ### Exportar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/exportar.webp" width="260" alt="O cartão Exportar"></p>
+
 - **CSV**: abre no Excel. Traz o código, o cômodo, a zona, o item, a marca e o modelo, os detalhes, a categoria, a quantidade, o valor, as fotos, as datas e, nos consumíveis, a validade e o lote.
 - **JSON**.
 - **ZIP** com fotos.
@@ -717,6 +823,8 @@ As chaves das Integrações não vão junto: em outro Home Assistant, cole cada 
 
 ### Backup na pasta share
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/backup.webp" width="260" alt="O cartão Backup"></p>
+
 **Criar backup** grava um `.zip` em `share/inventario`, que você acessa pela rede (por exemplo `\\homeassistant.local\share\inventario`, com o app Samba) ou pelo File editor. **Ver backups** abre a lista dos últimos, cada um com **Restaurar**.
 
 **Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão conta como o da semana. Ficam os 10 últimos. Com menos de 2 GB livres no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
@@ -725,13 +833,19 @@ As cópias de antes de importar ou restaurar e os `.zip` que você pôs na pasta
 
 ### Apagados
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/apagados.webp" width="260" alt="Os Apagados"></p>
+
 Em **Mais › Configurações › Dados › Apagados**: os itens, os bens, os consumíveis, os vendidos e os cômodos apagados nos últimos 30 dias, na tela ou pelo CorrerIA. **Trazer de volta** devolve cada um como era, com as fotos, os anexos, a garantia e o gosto. Se o cômodo não existe mais, o item volta para o cômodo **Sem cômodo**. Passados os 30 dias, as fotos e os anexos saem do disco. A lista não vai no Exportar nem no backup, e o **Começar do zero** esvazia.
 
 ### Importar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/importar-dados.webp" width="260" alt="O cartão Importar"></p>
+
 Traz de volta um `.zip` de backup ou um `.json`, do computador ou do celular. O que veio no arquivo e estava desligado aqui, como os consumíveis ou os anexos, o app liga e avisa.
 
 ### Versões anteriores
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/versoes.webp" width="260" alt="As Versões anteriores"></p>
 
 O app guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
 
@@ -745,6 +859,8 @@ Os outros apps ficam com o que já tinham lido.
 **Com o disco cheio**, o app avisa na hora de salvar: «O disco do Home Assistant está cheio. Nada foi salvo.» O que já estava guardado continua inteiro. Libere espaço e salve de novo.
 
 ### O banco de dados
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
 
 Tudo fica na pasta de dados do app, que entra no backup do Home Assistant:
 
@@ -763,12 +879,16 @@ Tudo fica na pasta de dados do app, que entra no backup do Home Assistant:
 
 ### Começar do zero
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/zero.webp" width="260" alt="O Começar do zero"></p>
+
 **Apagar tudo**, depois de confirmar, apaga tudo, menos as configurações. Antes, uma cópia vai para **Versões anteriores**.
 
 - **Saem** os cômodos, os itens, os bens, os consumíveis, os vendidos e os **Apagados**.
 - **Ficam** as categorias e as opções.
 
 ## Quem abre este app
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/quem-abre.webp" width="260" alt="Quem abre este app"></p>
 
 Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem abre o InventarIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
 
@@ -808,6 +928,8 @@ Clicar numa aba já põe o cursor no **Procurar** dela. O contorno do foco só a
 
 ### Procurar, Abrir tudo e Fechar tudo
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/procurar-ajustes.webp" width="260" alt="O Procurar das Configurações"></p>
+
 No alto de **Mais › Configurações**, o campo **Procurar** filtra os cartões de todas as abas enquanto você escreve. Acento e maiúscula não contam. O X limpa, e tudo volta. A **Memória da IA** tem o mesmo campo, com duas frases ou mais.
 
 **Abrir tudo** e **Fechar tudo**, à direita do Procurar das Configurações, abrem ou fecham os cartões de todas as abas de uma vez. O aparelho lembra, como no toque em cada um. Numa janela com dois campos que fecham ou mais, o botão fica logo abaixo do título, à direita.
@@ -823,11 +945,15 @@ O que não pode ficar vazio tem a borda na cor do app: o nome (de um item, de um
 
 ### Mudanças sem salvar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/mudancas.webp" width="260" alt="Salvar as mudanças?"></p>
+
 Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, pelo Esc, pelo Voltar ou tocando fora, o app pergunta **Salvar as mudanças?**. **Descartar** fecha sem salvar e **Salvar** salva. Tocar fora da pergunta continua editando; o Voltar de novo fecha sem salvar.
 
 Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos no fim dela: numa janela comprida, não precisa rolar até eles.
 
 ## Aparência
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/aparencia.webp" width="260" alt="A aba Aparência"></p>
 
 Em **Mais › Configurações › Aparência**:
 
@@ -836,6 +962,8 @@ Em **Mais › Configurações › Aparência**:
 - **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o app aberto, e é a mesma em todos os apps (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
 
 ## Atalho no celular
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/atalho.webp" width="260" alt="O Atalho no celular"></p>
 
 Para abrir o InventarIA direto da tela inicial do celular Android, sem passar pelo menu do Home Assistant:
 
@@ -868,6 +996,8 @@ O CorrerIA também abre num site próprio, hospedado por você, com o Home Assis
 O passo a passo do site está no manual do CorrerIA.
 
 ## Sobre
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/sobre.webp" width="260" alt="O Sobre"></p>
 
 **Mais › Sobre**, a última linha do Mais, mostra:
 

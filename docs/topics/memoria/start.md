@@ -19,8 +19,12 @@ Na primeira vez já existem dois blocos de exemplo, **Diário** (abre à noite) 
 
 ### As telas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/mais.webp" width="260" alt="O Mais"></p>
+
 A barra de baixo tem **Agora**, **Folhas**, **Adicionar**, **Blocos** e **Mais**. Arrastar o dedo para os lados, fora da folha, troca de aba. O **Mais** tem **Categorias**, **Gráficos**, **Relatório**, **Configurações** (com as abas **Integrações**, **Dados**, **Aparência** e **Opções**) e **Sobre**. O Voltar do celular, o **‹ Mais** no alto e arrastar para a direita voltam ao menu.
 
 ### No computador
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/computador.webp" width="520" alt="No computador"></p>
 
 A partir de 1000 pixels de largura, a barra de baixo vira a barra lateral, com as telas e os seus blocos. O **Procurar** acima deles acha um bloco pelo nome ou pelo que está escrito nas folhas. As janelas abrem no meio da tela.

@@ -1,5 +1,7 @@
 ## O que sai: o aviso no celular
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/o-que-sai.webp" width="260" alt="O cartão O que sai"></p>
+
 Em **Configurações › Opções › O que sai**, o **Avisar no celular** (desligado de início) manda um aviso no dia em que sai um episódio, um filme ou um jogo da lista, com uma linha para cada um. É um por dia, a partir do **Horário** escolhido; no dia em que nada sai, nenhum.
 
 - **Quem recebe**: as pessoas, nos celulares ligados a elas no Home Assistant, em **Configurações > Pessoas**. Com o **Marcar quem vê** ligado, cada pessoa recebe o que está marcado para ela e o que não tem ninguém marcado.
@@ -7,6 +9,8 @@ Em **Configurações › Opções › O que sai**, o **Avisar no celular** (desl
 - Se o Home Assistant não aceitar o aviso, o OdisseIA tenta de novo a cada meia hora, no mesmo dia.
 
 ### Continuações
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/o-que-sai.webp" width="260" alt="O cartão O que sai"></p>
 
 Em **Mais › Configurações › Opções › O que sai**, a chave **Continuações** (desligada de início) acompanha as coleções de filmes e as séries de jogos do que você já viu. A parte nova aparece no Agora, com o dia em que sai, e o botão **Quero** põe na lista. O que já saiu fica à mostra por um ano.
 

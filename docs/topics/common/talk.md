@@ -2,6 +2,10 @@
 
 ## Falar
 
+###### Menos: ResolvIA
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/falar.webp" width="260" alt="O Falar"></p>
+###### Em todos
+
 O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
 
 ###### Só: ResolvIA
@@ -31,6 +35,10 @@ O X fecha sem mandar nada.
 ###### Em todos
 
 ### Quem transforma a fala em texto
+
+###### Menos: ResolvIA
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/falar-ajustes.webp" width="260" alt="O cartão Falar"></p>
+###### Em todos
 
 São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é a IA. Em **Mais › Configurações › Integrações › Falar**, o cartão diz se está pronto e com quem. Em **Fala para texto**, escolha:
 

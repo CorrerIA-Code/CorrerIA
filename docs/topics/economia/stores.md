@@ -1,6 +1,6 @@
 ## Lojas
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas.png" width="260" alt="As ofertas"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/lojas.webp" width="260" alt="As Lojas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/loja-acoes.webp" width="260" alt="As ações de uma loja"></p>
 
 Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **Online**. Cada loja mostra o horário, o endereço, os links, de onde vem o preço (**Como foi testado**) e as **Ações**. **Só sem fonte de preço**, no Filtros, mostra as que faltam.
 
@@ -12,12 +12,16 @@ Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **
 
 ### Clubes e cupons
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/cupons.webp" width="260" alt="Os cupons e clubes"></p>
+
 - **Sou do clube**: marque nas lojas em que você é cadastrado. O preço de clube passa a valer na lista, no roteiro e nas ofertas. Nas online, marca a assinatura com frete grátis (Prime, Meli+, Clube iFood). Clube só de pontos não muda o preço. O preço de clube chega pela IA.
 - **Benefícios** (com a IA): o que o clube dá, quanto custa e como entrar, com a fonte. **Benefícios de todas** procura em todas, menos as vistas nos últimos 60 dias.
 - **Desconto**, nas Ações: o que vale sempre naquela loja, como o do cartão ou um cashback, de 0,5% a 50%. Nas online, vale no produto, não no frete.
 - **Cupons do app**: tire ou escolha prints da carteira de cupons da loja e toque em **Digitalizar com IA**. Eles aparecem nas Ofertas como **Seu cupom**. O EconomIA não entra na sua conta das lojas.
 
 ### Mercadinhos e encartes
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/encarte.webp" width="260" alt="Os mercados"></p>
 
 Muitos mercados do bairro publicam as ofertas como imagem. O app acha o encarte no site, e a IA de fotos lê, até 2 lojas por busca.
 
@@ -26,6 +30,8 @@ Muitos mercados do bairro publicam as ofertas como imagem. O app acha o encarte 
 - **Folhetos**: as lojas sem preço no site têm o folheto da semana procurado sozinho no Kimbino, no Portafolhetos, no Seus Folhetos e no Catálogos Ofertas, até 3 lojas novas por busca. A IA lê cada um uma vez, e as ofertas valem até ele vencer. Desligue em Mais › Configurações › Opções.
 
 ### Compras online
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/online.webp" width="260" alt="A aba Online"></p>
 
 A aba **Online** compara iFood, Rappi, Mercado Livre, Amazon e os outros que você marcar. Ela aparece com **Online** marcado em **Mais › Configurações › Casa**. Vale o preço **mais o frete** para o seu CEP; quando ele só aparece no carrinho, vem «+ frete».
 
@@ -44,6 +50,8 @@ Loja falsa costuma ter site novo. O app vê desde quando existe o site de cada l
 - Quando não dá para saber (o Google Shopping sem o site, uma loja dentro de uma plataforma, outro final de endereço), a janela diz. Um site antigo não é garantia.
 
 ### Primeiro o que não gasta IA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/busca-precos.webp" width="260" alt="O cartão Busca de preços"></p>
 
 A busca só chama a IA para o que faltar. A ordem:
 

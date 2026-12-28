@@ -18,6 +18,8 @@ Dentro de uma lista:
 
 ### Novo item e Editar item
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/novo-item.webp" width="260" alt="O Novo item"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/item.png" width="260" alt="Um item"></p>
+
 O **Novo item** abre com o **Item**, a **Lista** e o **Prazo**. Os outros campos ficam em **Mais detalhes**: fechado, ele diz o que já foi escolhido, e o aparelho lembra se fica aberto. Tocar num item abre o **Editar item**. Só aparece o que a lista e as opções ligadas permitem:
 
 - **Repete** (veja **Tarefas que voltam sozinhas**).
@@ -34,6 +36,8 @@ Os campos de texto aumentam puxando o canto de baixo, e o aparelho lembra o tama
 
 ### A data escrita no nome
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/data-no-nome.webp" width="260" alt="A data escrita no nome"></p>
+
 No Novo item, «ligar para o dentista sexta às 10h» já vem com o prazo. O trecho fica pintado no campo, o prazo aparece embaixo e, ao adicionar, o trecho sai do nome. Um toque nesse prazo desfaz: a data fica no nome, e o item, sem prazo.
 
 - Valem hoje, amanhã, depois de amanhã, os dias da semana, «dia 15», «15/01», «15 de janeiro», «daqui a 3 dias», «semana que vem», «fim de semana», «mês que vem», «fim do mês» e a hora («às 10h», «às 3 da tarde», «ao meio-dia»).
@@ -42,9 +46,13 @@ No Novo item, «ligar para o dentista sexta às 10h» já vem com o prazo. O tre
 
 ### Lembrar alguém
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/lembrar.webp" width="260" alt="Lembrar alguém"></p>
+
 Em **Editar item**, o botão abre as pessoas que têm o celular ligado no Home Assistant. A escolhida recebe «Ana lembrou», com o nome da tarefa e os botões **Concluir** e **Mais tarde (1 h)**. É um lembrete por tarefa a cada hora. O aviso sai do celular quando a tarefa é feita em qualquer lugar.
 
 ### Passos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/passos.webp" width="260" alt="Os passos"></p>
 
 No **Novo item** (em **Mais detalhes**) e no **Editar item**, escreva um passo por linha ou cole a lista inteira. Na lista, a tarefa mostra quantos já foram («3 de 7»). Um toque nela abre a janela **Passos**, com cada um para riscar, o **Editar item** e o **Concluir**.
 
@@ -60,6 +68,8 @@ No **Novo item** (em **Mais detalhes**) e no **Editar item**, escolha um ou mais
 - No **Trazer** do CronologIA, o lugar não vai.
 
 ### Personalizar uma lista
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/personalizar.webp" width="260" alt="Personalizar"></p>
 
 Em **Mais › Listas**, toque na lista. A janela **Personalizar** tem o nome, a **Cor**, o **Ícone**, o **De quem é** e, em **Opções**, o **Mostrar a lista** e os **Prazos**.
 

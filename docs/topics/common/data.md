@@ -6,6 +6,8 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 ### Exportar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/exportar.webp" width="260" alt="O cartão Exportar"></p>
+
 ###### Só: CorrerIA
 Baixa um `.zip` com o que o CorrerIA guarda: as configurações, as suas chaves (as do WhatsApp, do Gemini, do Claude e do YouTube), as IAs conectadas, as conversas, as rondas (as feitas, as que você pulou e as que você criou) e o Uso da IA. **Quem tem esse arquivo usa as suas contas: guarde como uma senha.**
 
@@ -54,6 +56,8 @@ As chaves do TMDB e do IGDB, as sessões das lojas, a Biblioteca e os preços n�
 
 ### Backup na pasta share
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/backup.webp" width="260" alt="O cartão Backup"></p>
+
 ###### Menos: CorrerIA, OdisseIA
 **Criar backup** grava um `.zip` em `share/{{app}}`, que você acessa pela rede (por exemplo `\\homeassistant.local\share\{{app}}`, com o app Samba) ou pelo File editor. **Ver backups** abre a lista dos últimos, cada um com **Restaurar**.
 ###### Só: CorrerIA, OdisseIA
@@ -86,6 +90,8 @@ Dá também para pedir na Conversa: «faz um backup do CorrerIA».
 ###### Só: ResolvIA, CronologIA, MemorIA, InventarIA
 ### Apagados
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/apagados.webp" width="260" alt="Os Apagados"></p>
+
 ###### Só: ResolvIA
 Os itens apagados pelo app ficam guardados por 30 dias (os 300 mais novos). **Ver apagados** mostra cada um, com a lista e o dia. **Trazer de volta** põe o item na lista dele com tudo o que tinha: o prazo, as observações, os anexos, a repetição, os pontos, os cômodos, os equipamentos e quem faz. O que foi apagado fora do app e os concluídos que o **Limpar** tira não entram.
 ###### Só: CronologIA
@@ -104,6 +110,8 @@ Em **Mais › Configurações › Dados › Apagados**: os itens, os bens, os co
 ###### Em todos
 
 ### Importar
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/importar-dados.webp" width="260" alt="O cartão Importar"></p>
 
 ###### Só: CorrerIA
 **Escolher arquivo** troca tudo o que há agora pelo arquivo escolhido.
@@ -140,6 +148,8 @@ Para trazer o que você já viu nos streamings, use **Importar o que já vi**.
 ###### Em todos
 
 ### Versões anteriores
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/versoes.webp" width="260" alt="As Versões anteriores"></p>
 
 O app guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
 ###### Só: EconomIA
@@ -178,6 +188,8 @@ O Começar do zero funciona também com o arquivo estragado: o antigo fica numa 
 ###### Em todos
 
 ### O banco de dados
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
 
 ###### Só: CorrerIA
 As conversas, as rondas e o Uso da IA ficam num banco SQLite, o `/data/correria.db`. As configurações ficam em `/data/config.json`. Tudo entra no backup do Home Assistant.
@@ -249,6 +261,8 @@ Tudo fica num banco SQLite, o `/data/odisseia.db`, que entra no backup do Home A
 ###### Em todos
 
 ### Começar do zero
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/zero.webp" width="260" alt="O Começar do zero"></p>
 
 **Apagar tudo**, depois de confirmar, apaga tudo, menos as configurações. Antes, uma cópia vai para **Versões anteriores**.
 

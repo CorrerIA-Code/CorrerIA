@@ -1,5 +1,7 @@
 ## Anexos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/anexos.webp" width="260" alt="Os Anexos"></p>
+
 No **Adicionar** e no **Editar** de uma **conta**, de uma **manutenção** ou de um **remédio**, a seção **Anexos** guarda arquivos:
 
 - na conta, o **Boleto**, a **Fatura** e o **Comprovante**;

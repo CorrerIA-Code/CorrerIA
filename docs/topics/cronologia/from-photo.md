@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/importar.png" width="260" alt="Eventos de uma mensagem"></p>
+
 - **Arquivo .ics**: um convite de e-mail ou a exportação de outra agenda. Fica também em **Mais › Configurações › Dados**.
 
 Você revisa o título, a data e o horário de cada evento e escolhe o calendário. Se o calendário recusar algum, ele fica na janela, com o motivo.

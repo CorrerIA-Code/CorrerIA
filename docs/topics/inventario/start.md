@@ -16,15 +16,21 @@ Na primeira vez, o **Agora** mostra **Vamos começar**:
 
 ### As telas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/mais.webp" width="260" alt="O Mais"></p>
+
 A barra de baixo tem **Agora**, **Buscar**, **Adicionar**, a aba do tipo (**Itens**, **Bens** ou **Consumíveis**) e **Mais**. No celular, arrastar para o lado troca de aba; dentro de um cômodo, arrastar para a direita volta para Cômodos.
 
 O **Mais** tem os itens, os bens, os cômodos, as **Vendas**, os **Gostos**, as **Categorias**, as **Pesquisas da IA**, os **Gráficos**, o **Relatório**, as **Configurações** e o **Sobre**, conforme o que está ligado. Um toque no título de uma seção fecha ou abre; o aparelho lembra.
 
 ### No computador
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/computador.webp" width="520" alt="No computador"></p>
+
 Com 1000 pixels ou mais, a barra de baixo vira uma **barra lateral**, com as telas e os cômodos, com o valor de cada um. O **Procurar** acima deles acha o cômodo pelo nome, pelo código ou por um item que está nele. O **Adicionar**, no alto, cria o que a tela pede: um cômodo em Cômodos, uma categoria em Categorias. Nas outras telas, abre o menu Adicionar.
 
 ### Os três tipos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/tipos.webp" width="260" alt="O cartão Inventário"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/zonas.webp" width="260" alt="O cartão Zonas"></p>
 
 Em **Mais › Configurações › Opções › Inventário**. Pelo menos um fica ligado, e desligar não apaga nada:
 

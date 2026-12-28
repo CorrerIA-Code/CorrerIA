@@ -1,5 +1,7 @@
 ### Tela cheia
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/tela-cheia.webp" width="520" alt="A Tela cheia"></p>
+
 O painel para um tablet na parede ou a TV. O botão fica à direita do **Hoje** e só aparece numa tela grande (1100 pixels ou mais). Somem a barra do app, a busca, as tarefas sem prazo e os **Avisos do GerencIA**; quando o navegador deixa, some também a barra do Home Assistant.
 
 - **Primeira coluna**: **Acontecendo agora**, em destaque; o **A seguir**, a próxima coisa com horário de qualquer pessoa; e **Depois**, o resto do dia, o **Amanhã cedo** e os compromissos do dia todo. Com o placar ligado, ele fica embaixo (desliga em **Configurações › Opções › Placar › Na tela cheia do Agora**).

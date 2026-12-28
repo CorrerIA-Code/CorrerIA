@@ -2,6 +2,8 @@
 
 ### Adicionar pelo CorrerIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/adicionar.webp" width="260" alt="O Adicionar do CorrerIA"></p>
+
 No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os outros módulos. No {{nome}}, ele cria {{cria}}. A janela que abre é a do próprio {{nome}}, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
 
 O CorrerIA aprende o endereço dessa janela quando você abre o {{nome}} uma vez. Antes disso, ele leva você ao {{nome}}, já com a janela aberta.
@@ -32,5 +34,7 @@ Várias fotos na mesma mensagem (até 6) são lidas juntas, também as partes de
 ###### Em todos
 
 ### Análises e O ano da casa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/ano-da-casa.webp" width="260" alt="O ano da casa"></p>
 
 Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números dos **Gráficos** daqui, cada um com o sinal de bom ou ruim. A página **O ano da casa** do CorrerIA usa os mesmos números, ano a ano. Ele só lê.

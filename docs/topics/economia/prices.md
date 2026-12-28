@@ -1,5 +1,7 @@
 ## Ofertas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas.png" width="260" alt="As ofertas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas-lista.webp" width="260" alt="A lista de ofertas"></p>
+
 A aba **Ofertas** traz as promoções e os cupons das lojas que você acompanha. O **Resumo** tem o Melhor cupom agora e o Destaque para você. **Filtros** escolhe a loja e tem o **Só o que está na lista**. **Ordenar por**: **Para você**, **Maior desconto** ou **Menor preço**. Em cada oferta, **Abrir na loja** e as **Ações**:
 
 - **Comparar preço**: o mesmo produto nas outras lojas, primeiro sem IA. Outro tamanho conta pelo preço por quilo, litro ou unidade.
@@ -19,9 +21,13 @@ Para o item sem marca, como «Leite», o **Buscar item** abre a janela **Escolhe
 
 ### Avaliar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/acoes.webp" width="260" alt="As ações de um item"></p>
+
 Com a IA ligada, a estrela no cartão do item, nos **Similares** e no **Comparar tamanhos** procura as avaliações de quem comprou aquele produto: a nota em cada lugar e a média, até 3 prós e 3 contras, os problemas que se repetem e o veredito. Cada afirmação vem com o link. Fica guardada por 30 dias; **Avaliar de novo** procura outra vez. **Amar** e **Odiar** marcam no InventarIA.
 
 ### Melhor tamanho
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/tamanhos.webp" width="260" alt="Comparar tamanhos"></p>
 
 Pode escrever só o produto. O app compara as embalagens pelo **preço por litro, quilo ou unidade**:
 
@@ -32,9 +38,13 @@ Quanto dura vem do seu ritmo ou, antes disso, de quem mora na casa. O que passa 
 
 ### Similares
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/similares.webp" width="260" alt="Outras opções"></p>
+
 Marque **Similares** num item: o app procura parecidos da mesma seção da loja, do mais barato para o mais caro, pelo quilo ou litro. O ✓ faz dele a sua escolha. **Pôr na lista** cria um item novo; **Trocar por este** troca o item. Precisa da **Busca direta nas lojas**. O que a busca acha vale por 7 dias.
 
 ### Comparar com IA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/comparar.webp" width="260" alt="Comparar"></p>
 
 **Comparar**, na linha da contagem, deixa marcar de 2 a 6 opções. A IA diz qual levar, se cada marca é boa, quanto custa o que se aproveita de verdade (o osso do frango, a água do congelado) e se o mais barato compensa.
 
@@ -54,6 +64,8 @@ O que você pagou entra pelo **Quanto pagou?** ou pelo CorrerIA. A foto da nota,
 - **Está na baixa**: o preço de hoje já caiu.
 
 ### Item da lista baixou de preço
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/baixou.webp" width="260" alt="O cartão Lojas"></p>
 
 Em **Configurações › Opções › Lojas** (desligado de início): depois de cada busca, uma mensagem no celular de **Quem recebe**, com até 3 itens. Entra o que está 5% ou mais abaixo da média, com pelo menos 3 dias de preços. O mesmo preço não avisa de novo.
 

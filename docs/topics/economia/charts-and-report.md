@@ -1,5 +1,7 @@
 ## Gráficos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
+
 Em **Mais › Gráficos**. Cada um responde uma pergunta, com uma frase em verde no que está bom e em vermelho no que pede atenção.
 
 - **Pago acima do menor preço**: as compras dos últimos 12 meses que saíram no menor preço do dia (até 2% acima) e as outras, quanto você pagou a mais e em quais itens.
@@ -12,5 +14,7 @@ Em **Mais › Gráficos**. Cada um responde uma pergunta, com uma frase em verde
 Sem histórico, o cartão diz o que falta. O app guarda o total das compras por 400 dias e o preço da ANP por 36 meses. A nota lida pelo CorrerIA vale pelo dia na loja. Tudo sai no **Começar do zero**.
 
 ## Relatório
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 
 Em **Mais › Relatório**: os números do mês, os mesmos gráficos e o **Baixar PDF**. **Mostrar itens**, no **Filtros** (desligado de início), põe a lista com a loja e o preço mais barato de cada um.

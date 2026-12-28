@@ -31,11 +31,15 @@ O que você desliga num app some do CorrerIA também: a IA não usa, a ronda pul
 
 ### As telas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/mais.webp" width="260" alt="O Mais"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/computador.webp" width="520" alt="No computador"></p>
+
 O CorrerIA abre na **Conversa**. O **Mais** tem os **Gráficos**, as **Rondas**, os **Quadros**, o **Relatório**, o **O ano da casa**, as **Encomendas**, a **Alexa**, o **Programar**, o **Do celular**, as **Configurações** e o **Sobre**, conforme o que está ligado. As Configurações têm as abas **Integrações**, **WhatsApp**, **MCP**, **Dados**, **Aparência** e **Opções**.
 
 De início, a **Tela cheia**, o **YouTube** dela e as **Rondas** vêm desligados: cada um liga em **Configurações › Opções**. A chave **Usar IA**, em **Configurações › Integrações › IA**, vem ligada. Desligada, a Conversa mostra só o que já houve, o WhatsApp responde que a IA está desligada, o Resumo e as Rondas param, e somem a Memória da IA, o Falar e o Uso da IA. O conector MCP e a Tela cheia continuam.
 
 ### Adicionar
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/adicionar.webp" width="260" alt="O Adicionar"></p>
 
 O **Adicionar**, no alto, abre a lista dos módulos. Passe o mouse num deles, ou toque nele no celular, e aparece o que dá para criar: um item, um compromisso, uma despesa, uma tarefa… O do próprio CorrerIA cria um **Quadro** ou uma **Ronda**. A janela que abre é a do app. Salvou, ela fecha e aparece «Salvo no InventarIA»; no **Adicionar e abrir outro**, fica aberta para o próximo.
 
@@ -56,12 +60,16 @@ Pergunte, peça uma mudança ou mande uma foto ou um PDF. Embaixo de cada respos
 
 ### As conversas guardadas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/conversas.webp" width="260" alt="As conversas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/conversas-ajustes.webp" width="260" alt="O cartão Conversas"></p>
+
 As conversas são de quem está usando a tela. **Nova conversa** começa outra. **Conversas** abre a lista, com a mais recente primeiro; a lixeira apaga, com **Desfazer**, e **Apagar todas** pergunta antes. Na conversa, arrastar o dedo para o lado passa para as outras. Ficam as últimas 30, cada uma com as últimas 40 mensagens.
 
 - Um número em vermelho diz quantas respostas você não leu: o Resumo do dia ou uma que chegou com você em outra tela.
 - Em **Configurações › Opções › Conversas**, escolha por quanto tempo sem uso uma conversa fica: **7**, **30** (de início) ou **90 dias**, **Sempre** ou **Outro**, de 1 a 3650 dias. Vale também para as mensagens do WhatsApp guardadas aqui.
 
 ### A casa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/casa.webp" width="260" alt="O cartão Casa"></p>
 
 «Liga a luz da entrada» e «põe o ar em 23 graus» vão para o Assist do Home Assistant. Dá também para perguntar «o que ficou ligado?» ou «qual a temperatura da sala?». A IA só vê e só mexe no que está exposto ao Assist, em **Configurações > Assistentes de voz > Expor**, lá.
 
@@ -102,6 +110,8 @@ Vão as ferramentas dos apps que a pergunta cita, as da resposta anterior quando
 
 ### Mandar fotos e arquivos na Conversa
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/clipe.webp" width="260" alt="O clipe da Conversa"></p>
+
 O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem:
 
 - **Tirar foto**: a câmera do app, várias fotos seguidas. **Pronto** volta com todas.
@@ -113,6 +123,8 @@ O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem
 **Falar na Conversa**: com a caixa vazia, o botão redondo da direita é o microfone; quando você escreve, ele vira o Enviar. Ouvindo, ele vira o **Pronto**, e o clipe dá lugar ao **Cancelar**, que para sem mandar nada. Com um arquivo anexado, o **Falar** fica ao lado do **Enviar**, e o que você fala vai junto.
 
 ### Perguntas prontas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/perguntas.webp" width="260" alt="Editar perguntas"></p>
 
 Com a conversa vazia, aparecem 6 perguntas, uma de cada app ligado: é só tocar. Depois, o ✨ ao lado da caixa abre as mesmas.
 
@@ -127,6 +139,8 @@ Se o manual não fala do assunto, a resposta diz que não achou.
 
 ## Falar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/falar.webp" width="260" alt="O Falar"></p>
+
 O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
 
 Na Conversa, o microfone é o botão redondo, com a caixa vazia. O que você disse vai como a pergunta.
@@ -134,6 +148,8 @@ Na Conversa, o microfone é o botão redondo, com a caixa vazia. O que você dis
 **Resposta em voz alta**: quem pergunta falando ouve a resposta, na voz do próprio aparelho. Embaixo da última resposta, o **Ouvir** lê de novo e o **Parar** para na hora. Para desligar neste aparelho: **Configurações › Integrações › Falar › Responder em voz alta**.
 
 ### Quem transforma a fala em texto
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/falar-ajustes.webp" width="260" alt="O cartão Falar"></p>
 
 São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é a IA. Em **Mais › Configurações › Integrações › Falar**, o cartão diz se está pronto e com quem. Em **Fala para texto**, escolha:
 
@@ -152,6 +168,8 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 
 ## Procurar na casa toda
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/procurar.webp" width="260" alt="O Procurar"></p>
+
 Um campo só acha o item, a conta, o compromisso, a tarefa, a folha, o que está na lista de compras e o título. Ligue em **Mais › Configurações › Opções › Procurar** (desligado de início). No computador, fica na barra lateral; no celular, é a lupa no alto. O toque numa linha abre no lugar certo do app.
 
 - Com mais de uma palavra, todas têm de aparecer, em qualquer ordem. Acento e maiúscula não contam.
@@ -160,6 +178,8 @@ Um campo só acha o item, a conta, o compromisso, a tarefa, a folha, o que está
 - Só respondem os apps que a pessoa abre. Não usa a IA nem a internet.
 
 ## Claude API, Gemini API e ChatGPT API
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/gemini.webp" width="260" alt="O cartão Gemini"></p>
 
 Em **Configurações › Integrações**, os cartões **Gemini**, **Claude** e **ChatGPT**: a chave de cada um fica só no CorrerIA e serve também para os outros apps. Dá para usar um, dois ou os três. Só quem administra põe, troca e apaga as chaves e entra nas contas.
 
@@ -170,6 +190,8 @@ Em **Configurações › Integrações**, os cartões **Gemini**, **Claude** e *
 Cole e toque em **Salvar e testar**. Só o fim da chave aparece depois. **Apagar** tira.
 
 ### A IA de cada uso
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/ia-ajustes.webp" width="260" alt="O cartão IA"></p>
 
 No cartão **IA**:
 
@@ -208,6 +230,8 @@ O IMEI, o número de série e o telefone saem de todo texto antes de ir para o G
 
 ## Memória da IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/memoria-ia.webp" width="260" alt="A Memória da IA"></p>
+
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
 - É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
@@ -217,6 +241,8 @@ Em **Mais › Configurações › Integrações › Memória da IA**, com o **Us
 - O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
 
 ## Uso da IA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/uso-ia.webp" width="260" alt="O Uso da IA"></p>
 
 Em **Mais › Configurações › Integrações › Uso da IA** você vê quantas vezes o app usou a IA e quanto custou. De cima para baixo:
 
@@ -293,6 +319,8 @@ As IAs só conectam na porta **443**, a do https, sem porta no fim do endereço.
 
 ### As IAs conectadas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/conector.webp" width="260" alt="As IAs conectadas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/ias-conectadas.webp" width="260" alt="Aprovar no celular"></p>
+
 - Em **Ver e mudar**, a IA lê e faz o que você pedir. Em **Só ver**, só lê. Troque em **Conectados**; algumas IAs só percebem numa conversa nova.
 - Só quem administra aprova, recusa e escolhe. As mudanças ficam no nome de quem aprovou. Se essa pessoa sai do Home Assistant, a IA dela não entra mais.
 - **Desconectar** tira na hora, e **Desconectar todas**, todas de uma vez.
@@ -333,6 +361,8 @@ O WhatsApp pode usar o mesmo endereço. Com o túnel funcionando, a porta do rot
 
 ## Outros MCPs na Conversa
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/outros-mcps.webp" width="260" alt="Os Outros MCPs"></p>
+
 O contrário do conector: traz para a **Conversa** e o WhatsApp as ferramentas de outro serviço. Fica em **Configurações › MCP**, para quem administra, com a IA ligada.
 
 1. Toque em **Novo MCP** e escreva o **Nome**. É por ele que você fala com a IA.
@@ -347,6 +377,8 @@ O contrário do conector: traz para a **Conversa** e o WhatsApp as ferramentas d
 - São até 10 MCPs, com 200 ferramentas cada.
 
 ## Conta do Google
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/google.webp" width="260" alt="A Conta do Google"></p>
 
 Em **Configurações › Integrações › Conta do Google** (desligada de início). Você entra uma vez e liga o que quiser: as listas em planilhas, os e-mails e, no site próprio, a agenda e as tarefas.
 
@@ -384,6 +416,8 @@ O **Resumo do mês** (um por mês) e os **Blocos do MemorIA** que você escolher
 
 ### Os e-mails do governo
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/emails-governo.webp" width="260" alt="Os E-mails do governo"></p>
+
 **E-mails do governo** (desligada de início) traz os avisos que os órgãos mandam para o seu Gmail. Cada um vira uma mensagem na Conversa e um aviso no celular, com o resumo, o valor e o vencimento. Vale o que chegar depois de ligar. O CorrerIA só lê: no Gmail nada muda.
 
 Chegam por e-mail o do pedágio eletrônico e os avisos de muitos órgãos. A multa e a Carteira de Trabalho avisam pelos aplicativos **CNH do Brasil** e **Carteira de Trabalho Digital**, e não aparecem aqui.
@@ -407,6 +441,8 @@ Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-m
 
 ### Encomendas por e-mail
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/encomendas.webp" width="260" alt="As Encomendas"></p>
+
 Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-mails das lojas e das transportadoras que você escolher, até 12.
 
 - **Procurar lojas no meu e-mail** olha só o cabeçalho dos últimos 3 meses. A loja escolhida é lida desde 15 dias antes.
@@ -419,6 +455,8 @@ Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-m
 A chave fica no InventarIA. O CorrerIA só procura quando a pessoa toca em **Procurar no e-mail**, e só para quem está em **Quem recebe**. Vão os e-mails que o Gmail conferiu; do escolhido, o texto sem links e os arquivos em PDF e XML.
 
 ## Gemini Notebook
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/notebook.webp" width="260" alt="O Gemini Notebook"></p>
 
 Em **Configurações › Integrações › Gemini Notebook** (desligado de início), o CorrerIA manda para um notebook seu do [Gemini Notebook](https://notebook.google.com). A API do Google só deixa **mandar**: cada envio é uma fonte nova, e nada se troca nem se apaga por ela. O que vai fica nos servidores do Google.
 
@@ -438,6 +476,8 @@ O mesmo texto com o mesmo título nunca vai duas vezes. Com o notebook cheio, o 
 
 ## Resumo do dia e da semana
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/resumo.webp" width="260" alt="O cartão Resumo"></p>
+
 Em **Mais › Configurações › Opções › Resumo**, duas chaves, desligadas de início:
 
 - **Resumo do dia**: no **Horário** escolhido (07:30 de início), um aviso curto no celular de **Quem recebe**: os compromissos e os remédios de hoje, as tarefas, as contas de hoje e dos próximos 3 dias, o tempo, os consumíveis que acabam na semana e os gastos fora do padrão. O que não tem nada fica de fora.
@@ -447,6 +487,8 @@ O texto inteiro fica na Conversa de cada pessoa. É uma chamada à IA por dia (d
 
 ## Avisos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/avisos.webp" width="260" alt="O cartão Avisos"></p>
+
 Em **Mais › Configurações › Opções › Avisos**. Cada um tem o **Quem recebe** e o **Testar no meu celular**. Os celulares são os ligados a cada pessoa no Home Assistant, em **Configurações > Pessoas**. Pela Conversa dá para ver e mudar as opções.
 
 - **App parado** (ligado de início): depois de 30 minutos sem resposta de um app, um aviso no sino do Home Assistant (no site, no aparelho de quem administra). Some sozinho quando o app volta.
@@ -454,6 +496,8 @@ Em **Mais › Configurações › Opções › Avisos**. Cada um tem o **Quem re
 - **Modelo novo de IA** (desligado de início; com a chave de uma das IAs): só os modelos que a lista oferece.
 
 ### Saiu e esqueceu ligado
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/saiu.webp" width="260" alt="Saiu e esqueceu ligado"></p>
 
 Desligado de início. Cinco minutos depois que o último sai de casa, um aviso com o que ficou ligado ou aberto. Ele só avisa: nada apaga sozinho.
 
@@ -463,6 +507,8 @@ Desligado de início. Cinco minutos depois que o último sai de casa, um aviso c
 - Cada celular precisa da localização ligada. Enquanto uma pessoa está sem notícia, o aviso não sai. Uma visita ou uma criança sem celular não aparece: para o app, a casa está vazia.
 
 ### Chegou em casa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/chegou.webp" width="260" alt="Chegou em casa"></p>
 
 Desligado de início. Avisa quando a pessoa chega e, na hora marcada, se ela ainda não chegou. Em **Nova chegada**:
 
@@ -474,6 +520,8 @@ Desligado de início. Avisa quando a pessoa chega e, na hora marcada, se ela ain
 
 ### Despertador de amanhã
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/despertador.webp" width="260" alt="O Despertador de amanhã"></p>
+
 Desligado de início; precisa do CronologIA. Na véspera (21:00 de início), compara o despertador do celular com o primeiro compromisso da manhã. O aviso sai se ele toca depois, menos de 30 minutos antes ou não existe: «Dentista às 07:30, e o despertador está para as 08:00.»
 
 - **Quanto antes do compromisso**: 30 minutos, 1 hora, 1 hora e meia ou **Outro**, até 240 minutos.
@@ -481,6 +529,8 @@ Desligado de início; precisa do CronologIA. Na véspera (21:00 de início), com
 - **No Android**, ligue o sensor do próximo alarme no app do Home Assistant, ou **Despertador** no aplicativo CorrerIA. Se outro alarme toca antes da meia-noite, o de amanhã não aparece. **No iPhone**, o aviso é só da bateria.
 
 ## Perguntar por voz
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/voz.webp" width="260" alt="Perguntar por voz"></p>
 
 Em **Mais › Configurações › Integrações › Perguntar por voz** (desligado de início), a voz do Home Assistant responde com os dados dos apps: «o que falta comprar?». Vale para a caixa de voz e para o Assist do celular. Só quem administra vê o cartão. Precisa do Home Assistant 2026.12 ou mais novo e de uma IA que responda por voz nele.
 
@@ -495,6 +545,8 @@ Em **Mais › Configurações › Integrações › Perguntar por voz** (desliga
 
 ## Caixas de som
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/caixas.webp" width="260" alt="As Caixas de som"></p>
+
 Em **Mais › Configurações › Integrações › Caixas de som › Falar nas caixas da casa** (desligado de início), a caixa do cômodo fala o recado. Precisa do Home Assistant.
 
 - **Onde falar**: os **Echo** vêm da integração [Alexa Devices](https://www.home-assistant.io/integrations/alexa_devices/). As outras caixas precisam também de uma de [texto para fala](https://www.home-assistant.io/integrations/tts/) em português. A TV e os grupos da Alexa não entram.
@@ -503,6 +555,8 @@ Em **Mais › Configurações › Integrações › Caixas de som › Falar nas 
 - **Horário de silêncio**: das 22:00 às 07:00 de início. **Testar na caixa** fala na hora.
 
 ## Alexa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/alexa.webp" width="260" alt="A Alexa"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/alexa-ajustes.webp" width="260" alt="O cartão Alexa"></p>
 
 As Alexas falam os seus recados e guardam as mesmas listas dos apps, com o Home Assistant ou sem ele. Quem administra liga em **Configurações › Integrações › Alexa**:
 
@@ -520,6 +574,8 @@ Este não é um caminho oficial da Amazon. Se ela mudar alguma coisa, a Alexa pa
 
 ## Mandar do celular
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/do-celular.webp" width="260" alt="Mandar do celular"></p>
+
 Em **Mais › Configurações › Integrações › Mandar do celular** (desligado de início), o que você acha no celular vai para o app certo: o produto para a lista de compras, a receita para o MemorIA, o filme para o Quero ver. Não usa a IA.
 
 1. No celular, na página ou no app onde você está, toque em **Compartilhar**.
@@ -533,6 +589,8 @@ Em **Mais › Configurações › Integrações › Mandar do celular** (desliga
 - O login precisa ser de uma **Pessoa** do Home Assistant. No site sem ele, basta entrar no aplicativo.
 
 ## Programar
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/programar.webp" width="260" alt="O Programar"></p>
 
 Os pedidos de programação vão para o Claude Code, o Antigravity ou o Codex do seu computador, com a conta que já está neles. Só quem administra usa. O computador precisa estar ligado.
 
@@ -564,7 +622,7 @@ A lixeira ao lado do computador, no CorrerIA, tira a autorização dele. O códi
 
 ## Rondas
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rondas.png" width="260" alt="Uma ronda"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rondas-ajustes.webp" width="260" alt="O cartão Rondas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rondas.png" width="260" alt="Uma ronda"></p>
 
 Uma ronda é um roteiro pronto que passa pelos apps, **uma pergunta de cada vez**, na Conversa e no **WhatsApp**. Ligue em **Configurações › Opções**. Comece por **Roteiros**, no alto da Conversa. **Mais › Rondas** tem todas, para editar.
 
@@ -577,6 +635,8 @@ Uma ronda é um roteiro pronto que passa pelos apps, **uma pergunta de cada vez*
 **Pelo WhatsApp**: mande **ronda** e responda com o número ou o nome, ou mande direto **ronda da casa cozinha**. Cada etapa chega com os botões **Próxima** e **Sair da ronda**; **voltar** volta uma. Parada por duas horas, ela acaba. As feitas, aqui e lá, ficam em **Últimas rondas**, em **Mais › Configurações › Opções › Rondas**.
 
 ### As rondas prontas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/escolher-ronda.webp" width="260" alt="A escolha da ronda"></p>
 
 Cada uma lê o que há nos apps e só pergunta o que dá para fazer: com nada para fazer, a pergunta não aparece.
 
@@ -611,6 +671,8 @@ Cada uma lê o que há nos apps e só pergunta o que dá para fazer: com nada pa
 
 ### Criar e mudar rondas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/lista-rondas.webp" width="260" alt="As rondas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/nova-ronda.webp" width="260" alt="A Nova ronda"></p>
+
 Em **Mais › Rondas**, cada uma tem o **Editar**, e o **Adicionar** cria a **Nova ronda**:
 
 - **Nome** e **Objetivo**: para que serve, numa frase.
@@ -632,6 +694,8 @@ Cada ronda tem o **Lembrar desta ronda** (na da casa, **Lembrar de cada cômodo*
 
 ## Gráficos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
+
 Em **Mais › Gráficos**, o que vale agora. Sem a IA, é onde o app abre. Tudo se atualiza a cada 30 segundos; os gráficos gerais, a cada 5 minutos. Os Gráficos só mostram: para lançar, use o **Adicionar**.
 
 - **Hoje nos apps**: o que cada app diz que vale hoje, até 8 linhas de cada, com o atrasado em vermelho.
@@ -647,13 +711,19 @@ O app que não respondeu, ou que ainda não manda os números, aparece pelo nome
 
 ### O ano da casa
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/ano-da-casa.webp" width="260" alt="O ano da casa"></p>
+
 Em **Mais › O ano da casa**, um cartão por app com o que foi feito no ano: o número, os 12 meses, quem fez mais e o destaque. Nos **Filtros**, escolha o **Ano** e ligue **Mostrar valores em dinheiro** (desligado de início). **Baixar PDF** leva a mesma página. Cada app conta com o histórico que tem: «Contado desde 10/03/2026.»
 
 ## Relatório
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/relatorio.webp" width="260" alt="O Relatório"></p>
+
 Em **Mais › Relatório**: as rondas feitas, por ronda, cômodo e pessoa, as atrasadas e os gráficos gerais. O **Filtros** tem o **Período**, a **Ronda** e o **Mostrar histórico** (desligado de início). O **Baixar PDF** sai igual à tela. O **Em dia** conta só o que tem prazo.
 
 ### Ordem dos cartões
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/ordem.webp" width="260" alt="A Ordem dos cartões"></p>
 
 No fim dos Gráficos e do Relatório, **Ordem dos cartões** abre a lista dos cartões daquela tela. Segure a alça e arraste para mudar a ordem; perto da borda, a janela rola sozinha. A chave **Mostrar** tira o cartão da tela: ele fica na lista, apagado, até você ligar de novo. **Voltar à ordem de sempre** volta só a ordem; os escondidos continuam escondidos.
 
@@ -662,6 +732,8 @@ No fim dos Gráficos e do Relatório, **Ordem dos cartões** abre a lista dos ca
 - Nos **Gráficos** e no **Relatório**, vale para todos, no celular e no computador. O **Resumo** e o PDF seguem a tela.
 
 ## Tela cheia
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/tela-cheia.webp" width="520" alt="A Tela cheia"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/tela-cheia-ajustes.webp" width="260" alt="O cartão Tela cheia"></p>
 
 Para a TV ou o tablet na parede: o painel do CronologIA à esquerda e a Conversa à direita. Ligue em **Configurações › Opções › Tela cheia**. O botão aparece no alto da Conversa, numa tela de 1100 pixels ou mais. Se não aparecer, abra o CronologIA uma vez.
 
@@ -672,6 +744,8 @@ Para a TV ou o tablet na parede: o painel do CronologIA à esquerda e a Conversa
 **Visita em casa**: ligue em **Mais › Configurações › Opções › Tela cheia**. O botão **Visita** tira os quadros de dinheiro, saúde e contas, os remédios e as contas da agenda, e recolhe a Conversa, em todas as telas, até a meia-noite ou outro toque. «Chegou visita» e «a visita foi embora» fazem o mesmo. A agenda, as rotinas, as tarefas e o relógio ficam. Para mudar o que sai, use **Esconder com visita**, em cada quadro. A Visita só esconde: quem abrir a Conversa ou outro app vê tudo.
 
 ### Quadros
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/quadros.webp" width="260" alt="Os Quadros"></p>
 
 Em **Mais › Quadros**, com **Usar os Quadros** ligado em **Configurações › Opções** (numa instalação nova, desligado): as listas que aparecem nos Gráficos e na Tela cheia. Cada uma tem a chave que mostra ou esconde.
 
@@ -704,6 +778,8 @@ O quadro **Fotos** passa as fotos de um álbum do Google Fotos.
 - Não é um caminho oficial do Google e pode parar. O jeito de ler veio do projeto [Album Slideshow](https://github.com/eyalgal/album_slideshow), licença MIT.
 
 ### YouTube na Tela cheia
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/youtube.webp" width="260" alt="O cartão YouTube"></p>
 
 Ligue em **Configurações › Opções › Tela cheia › YouTube**. O botão abre o YouTube no lugar da Conversa. Cole o link de um vídeo, um Shorts ou uma playlist, ou escolha um dos **Recentes**. **Próxima** passa para o seguinte, **Ampliar** põe na tela toda, e **Fixar** deixa aberto. Pela IA: «põe receita de pão no YouTube».
 
@@ -783,6 +859,8 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 ### Exportar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/exportar.webp" width="260" alt="O cartão Exportar"></p>
+
 Baixa um `.zip` com o que o CorrerIA guarda: as configurações, as suas chaves (as do WhatsApp, do Gemini, do Claude e do YouTube), as IAs conectadas, as conversas, as rondas (as feitas, as que você pulou e as que você criou) e o Uso da IA. **Quem tem esse arquivo usa as suas contas: guarde como uma senha.**
 
 Não vão a Memória da IA, que é de todos os apps, nem a ronda que está no meio, nem o login do Gemini Notebook, da Conta do Google e da Conta do Outlook: entre de novo.
@@ -790,6 +868,8 @@ Não vão a Memória da IA, que é de todos os apps, nem a ronda que está no me
 **Baixar banco**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
 
 ### Backup na pasta share
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/backup.webp" width="260" alt="O cartão Backup"></p>
 
 **Criar backup** grava o mesmo arquivo do Exportar em `share/correria/backups`, que você acessa pela rede, com o app Samba. **Ver backups** abre a lista dos últimos, cada um com **Restaurar**.
 
@@ -800,9 +880,13 @@ Dá também para pedir na Conversa: «faz um backup do CorrerIA».
 
 ### Importar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/importar-dados.webp" width="260" alt="O cartão Importar"></p>
+
 **Escolher arquivo** troca tudo o que há agora pelo arquivo escolhido.
 
 ### Versões anteriores
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/versoes.webp" width="260" alt="As Versões anteriores"></p>
 
 O app guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
 
@@ -818,6 +902,8 @@ Um cartão onde o app começa diz **Os dados não abriram** e de quando é a có
 
 ### O banco de dados
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
+
 As conversas, as rondas e o Uso da IA ficam num banco SQLite, o `/data/correria.db`. As configurações ficam em `/data/config.json`. Tudo entra no backup do Home Assistant.
 
 - **A cópia do dia**: uma vez por dia, o app guarda uma cópia do banco ao lado (`/data/correria-copia.db`). Se o banco estragar, o que não abrir volta dela.
@@ -827,12 +913,16 @@ As conversas, as rondas e o Uso da IA ficam num banco SQLite, o `/data/correria.
 
 ### Começar do zero
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/zero.webp" width="260" alt="O Começar do zero"></p>
+
 **Apagar tudo**, depois de confirmar, apaga tudo, menos as configurações. Antes, uma cópia vai para **Versões anteriores**.
 
 - **Saem** as conversas, as rondas (as feitas, as que você pulou e as que você criou) e o Uso da IA. A Conta do Google sai, com as listas escolhidas; as planilhas continuam no seu Drive. Os E-mails do governo desligam. No site, as agendas e as listas do Google e do Outlook saem daqui e continuam lá.
 - **Ficam** as configurações (o WhatsApp, os números, a aparência), as IAs conectadas e a Memória da IA.
 
 ## Quem abre este app
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/quem-abre.webp" width="260" alt="Quem abre este app"></p>
 
 Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem abre o CorrerIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
 
@@ -876,6 +966,8 @@ Recolhido, o **Nova conversa** continua à mão; as conversas voltam com o menu 
 
 ### Procurar, Abrir tudo e Fechar tudo
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/procurar-ajustes.webp" width="260" alt="O Procurar das Configurações"></p>
+
 No alto de **Mais › Configurações**, o campo **Procurar** filtra os cartões de todas as abas enquanto você escreve. Acento e maiúscula não contam. O X limpa, e tudo volta. A **Memória da IA** tem o mesmo campo, com duas frases ou mais.
 
 O campo está também nas **Rondas** e na escolha da ronda (pelo nome da ronda ou do cômodo), nas **Conversas** (também dentro das mensagens, com o trecho achado) e, no editor da ronda, nas **Etapas** e no **Adicionar etapa**.
@@ -893,11 +985,15 @@ O que não pode ficar vazio tem a borda na cor do app: o nome de uma ronda e o d
 
 ### Mudanças sem salvar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/mudancas.webp" width="260" alt="Salvar as mudanças?"></p>
+
 Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, pelo Esc, pelo Voltar ou tocando fora, o app pergunta **Salvar as mudanças?**. **Descartar** fecha sem salvar e **Salvar** salva. Tocar fora da pergunta continua editando; o Voltar de novo fecha sem salvar.
 
 Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos no fim dela: numa janela comprida, não precisa rolar até eles.
 
 ## Aparência
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/aparencia.webp" width="260" alt="A aba Aparência"></p>
 
 Em **Mais › Configurações › Aparência**:
 
@@ -906,6 +1002,8 @@ Em **Mais › Configurações › Aparência**:
 - **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o app aberto, e é a mesma em todos os apps (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
 
 ## Atalho no celular
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/atalho.webp" width="260" alt="O Atalho no celular"></p>
 
 Para abrir o CorrerIA direto da tela inicial do celular Android, sem passar pelo menu do Home Assistant:
 
@@ -917,6 +1015,8 @@ O ícone abre o CorrerIA na Conversa.
 Fora do Home Assistant, o cartão não aparece. No site próprio, use o aplicativo CorrerIA do Android.
 
 ## Sobre
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/sobre.webp" width="260" alt="O Sobre"></p>
 
 **Mais › Sobre**, a última linha do Mais, mostra:
 

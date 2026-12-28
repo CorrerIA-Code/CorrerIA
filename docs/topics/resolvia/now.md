@@ -10,6 +10,8 @@ O número em vermelho ao lado do **Agora** é o que está atrasado ou vence hoje
 
 ### Comece por aqui
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/comece.webp" width="260" alt="O Comece por aqui"></p>
+
 São 5 itens, ou todos, se houver menos, cada um com o motivo. Os de motivo mais forte vêm primeiro, no máximo 2 da mesma lista enquanto outras têm o que sugerir. Os que já estão num grupo de prazo ficam fora.
 
 - Os motivos: há quanto tempo está na lista, se faltam 1 ou 2 para zerar a lista, se vale pontos, se é uma repetição que voltou, se o CronologIA pôs data para hoje ou a data já passou. Sem motivo, vem a ordem da lista: «Primeiro da lista», «2º da lista»…
@@ -19,6 +21,8 @@ São 5 itens, ou todos, se houver menos, cada um com o motivo. Os de motivo mais
 
 ### Quanto tempo você tem?
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/tempinho.webp" width="260" alt="Quanto tempo você tem?"></p>
+
 Ligue **Tenho um tempinho** em **Mais › Configurações › Opções › No Agora**. O Agora ganha um cartão com **10 min**, **20 min**, **1 hora** e **Outro**. Toque num deles e veja até três tarefas que cabem, das mais urgentes para as outras; **Mostrar outras** traz as seguintes. O que é de um serviço externo não entra.
 
 Cada tarefa ganha o campo **Quanto tempo leva**, no Editar item e no Novo item. Com o **Usar IA** ligado, a IA dá um palpite para as que não têm o tempo dito, todas num pedido só, quando você toca num dos botões do cartão. O palpite aparece como **Cerca de 10 min**; o que você escolhe fica no lugar dele. Sem a IA, o cartão mostra só as tarefas com o tempo dito por você.
@@ -26,6 +30,8 @@ Cada tarefa ganha o campo **Quanto tempo leva**, no Editar item e no Novo item. 
 Pelo CorrerIA, peça «tenho 20 minutos, o que dá para fazer?».
 
 ### Ainda vale?
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/paradas.webp" width="260" alt="Ainda vale?"></p>
 
 Ligue **Rever as paradas** em **Mais › Configurações › Opções › No Agora**. Uma vez por mês, o Agora diz quantas tarefas estão paradas há mais de 30 dias. **Rever** mostra uma por vez, da mais velha para a mais nova:
 

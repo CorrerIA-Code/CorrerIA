@@ -1,5 +1,7 @@
 ## Tela cheia
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/tela-cheia.webp" width="520" alt="A Tela cheia"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/tela-cheia-ajustes.webp" width="260" alt="O cartão Tela cheia"></p>
+
 Para a TV ou o tablet na parede: o painel do CronologIA à esquerda e a Conversa à direita. Ligue em **Configurações › Opções › Tela cheia**. O botão aparece no alto da Conversa, numa tela de 1100 pixels ou mais. Se não aparecer, abra o CronologIA uma vez.
 
 - A Conversa abre pelo botão ou com **Ctrl+Espaço** e recolhe sozinha depois de 3 minutos sem uso (1, 3, 5, 10 ou **Outro**, até 120). O **Fixar** deixa aberta.
@@ -9,6 +11,8 @@ Para a TV ou o tablet na parede: o painel do CronologIA à esquerda e a Conversa
 **Visita em casa**: ligue em **Mais › Configurações › Opções › Tela cheia**. O botão **Visita** tira os quadros de dinheiro, saúde e contas, os remédios e as contas da agenda, e recolhe a Conversa, em todas as telas, até a meia-noite ou outro toque. «Chegou visita» e «a visita foi embora» fazem o mesmo. A agenda, as rotinas, as tarefas e o relógio ficam. Para mudar o que sai, use **Esconder com visita**, em cada quadro. A Visita só esconde: quem abrir a Conversa ou outro app vê tudo.
 
 ### Quadros
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/quadros.webp" width="260" alt="Os Quadros"></p>
 
 Em **Mais › Quadros**, com **Usar os Quadros** ligado em **Configurações › Opções** (numa instalação nova, desligado): as listas que aparecem nos Gráficos e na Tela cheia. Cada uma tem a chave que mostra ou esconde.
 
@@ -41,6 +45,8 @@ O quadro **Fotos** passa as fotos de um álbum do Google Fotos.
 - Não é um caminho oficial do Google e pode parar. O jeito de ler veio do projeto [Album Slideshow](https://github.com/eyalgal/album_slideshow), licença MIT.
 
 ### YouTube na Tela cheia
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/youtube.webp" width="260" alt="O cartão YouTube"></p>
 
 Ligue em **Configurações › Opções › Tela cheia › YouTube**. O botão abre o YouTube no lugar da Conversa. Cole o link de um vídeo, um Shorts ou uma playlist, ou escolha um dos **Recentes**. **Próxima** passa para o seguinte, **Ampliar** põe na tela toda, e **Fixar** deixa aberto. Pela IA: «põe receita de pão no YouTube».
 

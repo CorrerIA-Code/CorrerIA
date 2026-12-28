@@ -1,5 +1,7 @@
 ## Gráficos e Relatório
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/graficos.webp" width="260" alt="Os Gráficos"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/relatorio.webp" width="260" alt="O Relatório"></p>
+
 **Mais › Gráficos** mostra o que pede atenção. Cada gráfico tem uma frase que diz se está bom ou ruim. O **Filtros** tem o **Período** (Este mês, Mês passado, Últimos 3 meses, Este ano, Último ano, Tudo ou **Outro**) e o **Tipo**. Um título entra pela data em que foi concluído; no Quero ver, pela data em que entrou na lista.
 
 - **Resumo**: na lista, em Quero ver, concluídos e em andamento.

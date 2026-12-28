@@ -10,6 +10,8 @@ A ligação é automática: os outros apps só leem os cômodos e os itens (nome
 
 ### Valor de hoje (GerencIA)
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/garantia-cartao.webp" width="260" alt="O cartão GerencIA"></p>
+
 Em **Mais › Configurações › Integrações › GerencIA**, o **Valor de hoje** (vem desligado) usa as taxas de lá. Se o GerencIA não compartilha a depreciação, o cartão diz o que ligar.
 
 - Cada valor perde, por ano, a taxa da categoria dele, desde a data em que mudou aqui. Uma taxa negativa valoriza, como um imóvel. Uma categoria que o GerencIA não tem perde 10%.
@@ -17,6 +19,8 @@ Em **Mais › Configurações › Integrações › GerencIA**, o **Valor de hoj
 - O valor gravado não muda, e os outros apps continuam recebendo ele. Desligar volta tudo.
 
 ### Aparelhos do Home Assistant
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/aparelhos.webp" width="260" alt="Os Aparelhos do Home Assistant"></p>
 
 As TVs, as lâmpadas e os sensores que o Home Assistant já conhece podem entrar no inventário. Nada entra sozinho.
 

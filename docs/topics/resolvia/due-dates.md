@@ -1,5 +1,7 @@
 ## Prazos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/outra-data.webp" width="260" alt="Outra data"></p>
+
 O que tem prazo aparece no **Agora**, junto por dia. Prazo é só o que você define. Algumas integrações preenchem sozinhas a data dos itens: a Problem List, por exemplo, põe ali desde quando o aparelho está fora do ar. Essa data aparece só como informação, em cinza: não atrasa, não entra no **Agora** nem no número da aba, e o CronologIA também não a trata como prazo.
 
 As tarefas com prazo aparecem também no CronologIA, no **Agora** e no calendário, com a integração com o ResolvIA ligada lá. O aviso de prazos vem só daqui.
@@ -18,6 +20,8 @@ Nas listas que não aceitam data (as da Alexa, a Shopping list), o prazo fica gu
 - Entra no exportar e no backup.
 
 ### Avisar o que vence hoje
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/aviso-prazos.webp" width="260" alt="O cartão Prazos"></p>
 
 Em **Mais › Configurações › Opções › Prazos**, desligado de início. Uma vez por dia, no horário escolhido (08:00 de início, de meia em meia hora), cada pessoa recebe no celular o que vence hoje nas listas dela e nas de todos: um por linha, com o horário quando tem, e quantos estão atrasados. Tocar no aviso abre o **Agora**.
 

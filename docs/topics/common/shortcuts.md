@@ -41,6 +41,8 @@ Recolhido, o **Nova conversa** continua à mão; as conversas voltam com o menu 
 
 ### Procurar, Abrir tudo e Fechar tudo
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/procurar-ajustes.webp" width="260" alt="O Procurar das Configurações"></p>
+
 No alto de **Mais › Configurações**, o campo **Procurar** filtra os cartões de todas as abas enquanto você escreve. Acento e maiúscula não contam. O X limpa, e tudo volta. A **Memória da IA** tem o mesmo campo, com duas frases ou mais.
 
 ###### Só: ResolvIA
@@ -78,6 +80,10 @@ A data (**Outra data**) abre um mês no visual do app, e os horários vêm de me
 O que não pode ficar vazio tem a borda na cor do app: {{obrigatorio}}. Salvar com ele vazio deixa a borda vermelha até você escrever. No computador, o cursor vai para ele; no celular, o teclado não abre sozinho.
 
 ### Mudanças sem salvar
+
+###### Menos: EconomIA
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/mudancas.webp" width="260" alt="Salvar as mudanças?"></p>
+###### Em todos
 
 Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, pelo Esc, pelo Voltar ou tocando fora, o app pergunta **Salvar as mudanças?**. **Descartar** fecha sem salvar e **Salvar** salva. Tocar fora da pergunta continua editando; o Voltar de novo fecha sem salvar.
 ###### Só: ResolvIA

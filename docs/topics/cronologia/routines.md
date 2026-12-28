@@ -1,6 +1,6 @@
 ## Modelos
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/casa.png" width="260" alt="As rotinas"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/modelos.webp" width="260" alt="Uma rotina nova"></p>
 
 Em **Adicionar**, escolha o modelo no alto, e o formulário muda:
 
@@ -29,6 +29,8 @@ Tomar em jejum
 
 ### Mais › Rotinas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/casa.png" width="260" alt="As rotinas"></p>
+
 Tudo o que está cadastrado: rotinas, remédios, manutenções e contas. O **+** cria uma rotina (o **Tipo** troca), e o lápis de cada linha abre o **Editar**.
 
 - **Agrupar por**: **Tipo**, **Quem faz**, **Cômodo** (com os cômodos ligados) ou **Repete** (Todo dia, Até uma semana, Até um mês, Mais de um mês, Uma vez). O aparelho lembra.
@@ -36,9 +38,13 @@ Tudo o que está cadastrado: rotinas, remédios, manutenções e contas. O **+**
 
 ### Período da rotina
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/periodo.webp" width="260" alt="O período"></p>
+
 Uma rotina sem horário pode ter um período: **Manhã** (das 5h ao meio-dia), **Tarde** (até as 18h) ou **Noite** (até as 5h). As listas de hoje seguem o dia: primeiro o período de agora, depois o que ficou de um que já passou, as de qualquer hora e, por fim, os que vão chegar. Uma rotina num horário entra no período dele.
 
 ### Rotina que volta depois de feita
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/depois-de-feita.webp" width="260" alt="Depois de feita"></p>
 
 O **Depois de feita**, em **Repete**, serve para o que conta a partir da última vez: «limpar o aquário 3 dias depois de limpo». Escolha em quantos dias volta e a **Primeira vez**.
 
@@ -54,6 +60,8 @@ No evento ficam `Volta: 2 dias depois de feita` e `Feito em: 25/10/2026`.
 
 ### Revezar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/revezar.webp" width="260" alt="Revezar"></p>
+
 Para a rotina que é cada vez de uma pessoa, como lavar a louça: em **Quem faz**, toque em **Revezar** e depois nas pessoas, na ordem da vez. São duas ou mais, numa rotina que se repete.
 
 - A vez passa quando a rotina fica **feita**, faça quem fizer. Os pontos são de quem fez.
@@ -63,6 +71,8 @@ Para a rotina que é cada vez de uma pessoa, como lavar a louça: em **Quem faz*
 
 ### Pular uma rotina
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/pular.webp" width="260" alt="A janela da rotina"></p>
+
 Toque na rotina e escolha **Pular**, ao lado do Feito. Ela sai da lista sem pontos e sem contar como feita. A que se repete pelo calendário fica como **pulada**; a que volta depois de feita vai para a próxima data, contando de quando vencia, nunca antes de hoje. A **manutenção** também tem **Pular**, na tela dela: vai para a próxima vez, sem entrar no «Feito em». Dá para desfazer pelo aviso ou pela tela.
 
 ### Deixar para amanhã
@@ -70,6 +80,8 @@ Toque na rotina e escolha **Pular**, ao lado do Feito. Ela sai da lista sem pont
 **Amanhã**, ao lado do **Pular**, deixa só esta vez para amanhã, no mesmo horário, sem pontos e sem entrar no «Feito em». A rotina que se repete pelo calendário não tem o **Amanhã**: a próxima já está na agenda, então é **Pular**. Numa atrasada aparece também o **Hoje**, que traz essa vez para hoje. Dá para desfazer pelo aviso.
 
 ### Feito em parte
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/rotinas-hoje.webp" width="260" alt="As rotinas de hoje"></p>
 
 A faixa **25% · 50% · 75% · Tudo** fica acima das rotinas e começa em **Tudo**. Para uma rotina feita só em parte, escolha a porcentagem e toque em quem fez. O app pergunta o que fazer com o resto:
 
@@ -85,6 +97,8 @@ O que mais saber:
 
 ### Pular feriados
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/feriados.webp" width="260" alt="O cartão Feriados"></p>
+
 A chave **Mais › Configurações › Opções › Feriados** vem ligada. Os feriados nacionais aparecem no **Agora** (o de hoje ou o próximo, em até 7 dias) e no **Calendário**, sem ir para os calendários do Home Assistant.
 
 Na janela da rotina, em **Opções**, a chave **Pular feriados** faz o feriado não contar: nesse dia a rotina não aparece para fazer nem fica atrasada depois. Feita mesmo assim, aparece como feita e ganha os pontos.
@@ -92,6 +106,8 @@ Na janela da rotina, em **Opções**, a chave **Pular feriados** faz o feriado n
 Os feriados vêm da internet (a BrasilAPI) uma vez por ano. Sem internet, o app calcula as datas fixas, o Carnaval, a Sexta-feira Santa e o Corpus Christi. Com a chave **Feriados** desligada, o app não busca nada, os feriados somem, e o **Pular feriados** some da rotina; o que estava marcado volta quando você ligar de novo.
 
 ### Etiqueta de encostar
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/etiqueta.webp" width="260" alt="As opções da rotina"></p>
 
 Uma etiqueta NFC no pote do remédio ou na porta da área de serviço marca **Feito** com um toque do celular:
 
@@ -117,6 +133,8 @@ Na tomada que mede, o aparelho está trabalhando a partir de 10 W e terminou dep
 
 ### Mais puladas e Esquecidas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/esquecidas.webp" width="260" alt="As Esquecidas"></p>
+
 Dois cartões no fim de **Mais › Rotinas**, quando há alguma:
 
 - **Mais puladas**: as rotinas puladas em 80% ou mais das vezes nos últimos 90 dias, e pelo menos 2 vezes. Só o **Pular** conta; o **Amanhã** não.
@@ -125,6 +143,8 @@ Dois cartões no fim de **Mais › Rotinas**, quando há alguma:
 Os feriados pulados e os dias de férias não contam. Em cada linha, **Fazer hoje** traz a próxima para hoje, e **Mudar a repetição** abre o Editar.
 
 ### Manutenção da casa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/manutencao.webp" width="260" alt="Uma manutenção nova"></p>
 
 Para o que se faz de tempos em tempos e conta **a partir da última vez**: trocar o filtro de água a cada 6 meses, limpar o ar-condicionado a cada 3. No calendário fica só a próxima data. **Feito** leva para hoje mais o intervalo e guarda o dia no histórico do evento; **Desfazer** volta.
 

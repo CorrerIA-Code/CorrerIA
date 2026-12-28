@@ -2,7 +2,9 @@
 
 ### Receita da internet
 
-Cole o link de uma receita, e a folha sai pronta. Ligue antes em **Mais › Configurações › Opções › Nova folha › Receita da internet**.
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/receita.webp" width="260" alt="Receita da internet"></p>
+
+Cole o link de uma receita, e a folha sai pronta. Ligue antes a chave **Mais › Configurações › Opções › Nova folha › Receita da internet**.
 
 1. Em **Adicionar › Receita da internet**, cole o link e toque em **Buscar**.
 2. Confira o texto em **Revisar folha** e escolha o bloco.
@@ -25,6 +27,8 @@ No **⋯** da folha: leva os ingredientes de uma receita para a lista do EconomI
 - O item entra na lista padrão do EconomIA, e o **Desfazer** tira os que entraram. A folha não muda. Só os nomes vão.
 
 ### Cardápio da semana
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/cardapio.webp" width="260" alt="O Cardápio da semana"></p>
 
 Para um bloco de receitas: ligue em **Ajustes do bloco › Opções**. No alto do bloco aparece o botão com os próximos 7 dias.
 

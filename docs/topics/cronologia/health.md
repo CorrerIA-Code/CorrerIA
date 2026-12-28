@@ -1,5 +1,7 @@
 ## Vacinas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/vacinas.webp" width="260" alt="As vacinas"></p>
+
 A lista de vacinas de cada pessoa e de cada pet, com o que falta e as próximas. Começa desligada.
 
 1. Ligue **Mais › Configurações › Opções › Família › Vacinas**.
@@ -18,6 +20,8 @@ A lista de vacinas de cada pessoa e de cada pet, com o que falta e as próximas.
 As idades e os intervalos são os do [calendário nacional de vacinação de 2026](https://www.gov.br/saude/pt-br/vacinacao/publicacoes/instrucao-normativa-que-instrui-o-calendario-nacional-de-vacinacao-2026.pdf), do Ministério da Saúde. O calendário pode mudar a cada ano. A lista não vale para gestante, povos indígenas nem quem tem doença crônica, que têm outras vacinas. A da raiva, para cão e gato, é uma por ano. O posto, o médico ou o veterinário decide a dose e a data.
 
 ## Peso, pressão e febre
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/medidas.webp" width="260" alt="As medidas"></p>
 
 As medidas de cada pessoa e de cada pet, com o gráfico. Começa desligado, em **Mais › Configurações › Opções › Família**.
 
@@ -40,6 +44,8 @@ A medida vai para a pessoa dona do celular em **Configurações > Pessoas** do H
 
 ## A noite
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/noite.webp" width="260" alt="O cartão Google Health"></p>
+
 Com a integração **Google Health** do Home Assistant, o **Agora** mostra quanto cada pessoa dormiu e de que horas a que horas. O toque abre a ficha com o que o aparelho mediu: o sono profundo, leve e REM, o tempo acordado, os batimentos em repouso, a oxigenação e a respiração. Só a noite que acabou hoje aparece.
 
 1. No Home Assistant, configure a integração **Google Health** com a conta do Google de cada pessoa.
@@ -49,6 +55,8 @@ Com a integração **Google Health** do Home Assistant, o **Agora** mostra quant
 O sono de cada pessoa só aparece no CronologIA: não vai para a IA, para o CorrerIA nem para os outros apps.
 
 ## Documentos que vencem
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/documentos.webp" width="260" alt="Os documentos"></p>
 
 A validade dos documentos de cada pessoa e de cada pet. Começa desligado.
 

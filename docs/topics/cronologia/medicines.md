@@ -1,6 +1,6 @@
 ## Remédios de hoje
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/remedio.png" width="260" alt="Um remédio novo"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/remedios-hoje.webp" width="260" alt="Os remédios de hoje"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/remedio.png" width="260" alt="Um remédio novo"></p>
 
 Fica no topo do Agora, por pessoa: o horário, o remédio, a dose e o botão **Tomei** (para outra pessoa ou um pet, **Tomado**). A dose da hora fica destacada, e a que passou do tempo, vermelha.
 
@@ -10,6 +10,8 @@ Fica no topo do Agora, por pessoa: o horário, o remédio, a dose e o botão **T
 - **Informações médicas**, na ficha e no cadastro: a IA diz para que serve, como tomar ou dar, os efeitos colaterais, os cuidados e o que não misturar, com o perfil, a dose e os horários.
 
 ### Quanto resta do remédio
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/quanto-resta.webp" width="260" alt="Tenho em casa"></p>
 
 No remédio, em **Opções**, escreva em **Tenho em casa** quantos comprimidos, cápsulas, gotas ou ml há na caixa. Cada dose tomada desconta o que a **Dose** diz («2 cápsulas», «meio comprimido»). Se a dose só diz a força («50 mg»), preencha também **Sai a cada dose**.
 
@@ -21,6 +23,8 @@ No remédio, em **Opções**, escreva em **Tenho em casa** quantos comprimidos, 
 **Remédios no EconomIA**: com a mesma chave, o EconomIA escolhe um remédio daqui para a **Reposição** dele. Vão só o nome, a dose e quantas vezes ele aparece; quem toma, não.
 
 ### Remédios da viagem
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/remedios-viagem.webp" width="260" alt="O cartão Família"></p>
 
 Ligue em **Mais › Configurações › Opções › Família**. Num compromisso de dois dias ou mais, ou nos **Dias fora** de **Mais › Família**, **Remédios da viagem** mostra o que levar:
 
@@ -36,6 +40,8 @@ Tudo fica guardado com a viagem para todos, até uma semana depois da volta. Com
 
 ### Levar para o médico
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/medico.webp" width="260" alt="Levar para o médico"></p>
+
 Em **Rotinas › Remédios**, no fim da lista, **Levar para o médico** monta uma folha em PDF de uma pessoa ou de um pet:
 
 - **Em uso**: cada remédio com a dose, os horários, a repetição, as observações e, quando o app viu começar, desde quando.
@@ -47,6 +53,8 @@ Em **Rotinas › Remédios**, no fim da lista, **Levar para o médico** monta um
 A folha só sai quando alguém baixa: ela não vai para a IA nem para o CorrerIA. Se um calendário não responder, a janela e a folha dizem qual faltou.
 
 ### Avisos de remédio no celular
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/avisos-remedio.webp" width="260" alt="Os avisos de remédio"></p>
 
 Em **Configurações › Opções**, no cartão **Avisos de remédio no celular**, ligue **Avisar no celular** (numa instalação nova, começa desligado):
 

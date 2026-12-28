@@ -13,11 +13,15 @@ Um placar para quem faz mais em casa, na aba **Recompensas**. Ligue **Configura�
 
 ### Fechamento e Histórico
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/historico.webp" width="260" alt="O Histórico"></p>
+
 O período fecha **toda semana** (no dia em que a semana começa), **a cada 15 dias**, **todo mês** ou **Outro**: até 365 dias, 52 semanas, 24 meses ou 2 anos. O resultado vai para o **Histórico** e, com a opção ligada, para o celular de quem participa. Trocar o período recomeça a contagem no de agora, sem apagar os pontos.
 
 O **Histórico** traz os últimos 10 períodos, com quem venceu, o placar e o prêmio. O presente, à direita, marca o prêmio como entregue; de novo, desfaz. Toque num período para ver o extrato dele.
 
 ### Extrato
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/extrato.webp" width="260" alt="O Extrato"></p>
 
 Tudo o que mexeu nos pontos no período de agora, do mais novo para o mais antigo, por dia: quem ganhou, quem marcou, os deméritos, o que foi desmarcado e o que veio do ResolvIA, do CorrerIA ou de uma automação.
 
@@ -25,11 +29,15 @@ O **×** (**Tirar do placar**) tira aqueles pontos; num demérito, os pontos vol
 
 ### Deméritos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/demeritos.webp" width="260" alt="A Pontuação"></p>
+
 A lista do que tira pontos, como «Toalha molhada na cama −5». Ela se monta em **Mais › Pontuação**: o **+** abre o **Novo demérito**, e um toque num deles muda os pontos ou apaga. A mesma tela mostra em **Valem pontos** as rotinas, as manutenções e os remédios que dão pontos.
 
 Quando acontecer, na aba Recompensas, toque na inicial de quem foi, ou em **Todos**: desconta na hora, com **Desfazer**. O placar pode ficar negativo.
 
 ### As opções do placar
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/placar.webp" width="260" alt="O cartão Placar"></p>
 
 No mesmo cartão **Placar**:
 

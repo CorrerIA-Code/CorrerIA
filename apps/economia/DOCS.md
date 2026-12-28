@@ -13,6 +13,8 @@ A sua lista de compras com o melhor preço nas farmácias, mercados e pet shops 
 
 ## Primeiros passos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/casa.webp" width="260" alt="A aba Casa"></p>
+
 1. Abra o **EconomIA**. No começo, o **Agora** mostra **Vamos começar**, com o primeiro passo em destaque.
 2. Em **Mais › Configurações › Casa**, preencha o CEP e a distância (1, 2, 5 km ou **Outro**, até 30) e toque em **Encontrar lojas**. O app acha as lojas perto de casa pelo mapa e testa de onde sai o preço de cada uma. Preencha também quem mora na casa, quantos pets, as restrições, os interesses e os dias em que você compra.
 3. No **Agora**, toque no **+** e adicione o que você compra sempre.
@@ -22,11 +24,15 @@ A sua lista de compras com o melhor preço nas farmácias, mercados e pet shops 
 
 ### As telas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/mais.webp" width="260" alt="O Mais"></p>
+
 A barra de baixo tem **Agora**, **Roteiro**, o **+**, **Ofertas** e **Mais**. No celular, arrastar para o lado troca de aba. O **Mais** tem **Lojas**, **Reposição**, **Combustíveis**, **Gráficos**, **Relatório**, **Configurações** e **Sobre**. As Configurações têm as abas **Integrações**, **Casa**, **Dados**, **Aparência** e **Opções**.
 
 O **número vermelho** do Agora conta o que está no **Para repor** e no **Acabando no InventarIA** e não está em nenhuma lista.
 
 ### No computador
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/computador.webp" width="520" alt="No computador"></p>
 
 Com a tela de 1000 pixels ou mais, as abas viram uma **barra lateral**, com a Reposição, os Gráficos e o Relatório. No alto ficam **Falar**, **Buscar ofertas** e **Adicionar**. No celular e no tablet nada muda.
 
@@ -49,6 +55,8 @@ Em cada item da lista:
 
 ### Ver como, Agrupar por e Selecionar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ver-como.webp" width="260" alt="Os itens da lista"></p>
+
 O aparelho lembra:
 
 - **Ver como**: **Completa** (o cartão inteiro) ou **Resumida** (uma linha por item; um toque abre).
@@ -57,11 +65,15 @@ O aparelho lembra:
 
 ### Itens por foto ou mensagem
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/colar.webp" width="260" alt="Colar mensagem"></p>
+
 No **+**, em **Escolher fotos**, até 8: um print de conversa, uma lista à mão ou a embalagem que acabou. Toque em **Digitalizar com IA**, confira e adicione. Se a lista veio em texto, use **Colar mensagem**. A IA precisa aceitar imagens. A foto é apagada depois da leitura.
 
 **A lista da escola**: o que você já tem vem desmarcado (com o **Já tem em casa** ligado). O material de uso coletivo vem com «A escola não pode pedir», como papel higiênico, álcool, material de limpeza, copos descartáveis, cartucho e toner (Lei 12.886/2013; os exemplos são os do Procon).
 
 ### Código de barras
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/codigo-barras.webp" width="260" alt="O código de barras"></p>
 
 No Novo item, toque em **Código de barras** e em **Tirar foto**: a câmera lê sozinha. Dá também para digitar os números. A câmera precisa de https ou do app do celular. No Android, vale também o QR Code e o DataMatrix das embalagens novas; no iPhone, use o código de barras.
 
@@ -69,11 +81,15 @@ O app procura o produto nas lojas e, depois, no Open Food Facts. O código ajuda
 
 ### Sugestões ao digitar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/novo-item.webp" width="260" alt="O Novo item"></p>
+
 A partir de 2 letras: primeiro o que já esteve na sua lista, depois os nomes que as lojas usam e uma lista pronta com quase 6.000 itens. A marca também vale: «vanish» sugere *Tira manchas Vanish*. «Sem» e «zero» são o mesmo.
 
 **Quis dizer…?** aparece quando uma palavra não existe nas lojas: «Álcool de lompeza» vira *Álcool de limpeza*. Toque no nome para trocar. Sem trocar, a busca tenta o corrigido sozinha.
 
 ### Listas prontas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/listas.webp" width="260" alt="As listas prontas"></p>
 
 Ligue em **Mais › Configurações › Opções › Listas** (vem desligado). No alto do Agora aparece uma barra com cada lista e **+ Nova**: por exemplo, **Compra semanal** e **Compra mensal**. A tela segue a lista aberta, que fica no aparelho. Um item pode estar em mais de uma.
 
@@ -86,6 +102,8 @@ Ligue em **Mais › Configurações › Opções › Listas** (vem desligado). N
 
 ### Lista por voz
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/lista-voz.webp" width="260" alt="A Lista do Home Assistant"></p>
+
 Em **Mais › Configurações › Integrações › Lista do Home Assistant**, escolha a lista de tarefas que o EconomIA acompanha, como a **Lista de compras**:
 
 - O que você pedir ao Assist aparece no Agora em até um minuto. O que você adiciona aqui, ou pelo CorrerIA, vai para lá, e os itens que estão acabando entram sozinhos (dá para desligar as duas coisas).
@@ -95,6 +113,8 @@ Em **Mais › Configurações › Integrações › Lista do Home Assistant**, e
 - O **Google Tasks** também serve, pela integração do Home Assistant, atualizada a cada 30 minutos.
 
 ### Já tem em casa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/lista-opcoes.webp" width="260" alt="As opções da lista"></p>
 
 Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O item que já existe no InventarIA diz quantos há e em que cômodo («Tem 2, no Escritório»), com o **Tirar da lista** ao lado. O nome tem de começar pela mesma palavra: «Café» não acha o «Moedor de café». Dos consumíveis, contam os que duram mais de uma semana. Se acabou e ninguém tirou do InventarIA, a linha aparece do mesmo jeito.
 
@@ -127,6 +147,8 @@ O EconomIA lê o que vocês marcaram no InventarIA com **Amei** e **Odiei**. Lig
 
 ## Reposição
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/reposicao.webp" width="260" alt="Uma reposição nova"></p>
+
 Em **Mais › Reposição** fica o que você compra de tempos em tempos: o filtro de água, a ração, o remédio de todo mês. O **+** abre a janela: escreva o item e escolha **A cada** quantos dias, semanas ou meses (de 1 a 365). O tempo conta do dia em que o item entrou.
 
 - **Para repor**, no alto do Agora: o que já venceu e o que vence nos próximos 7 dias. **Pôr na lista** e **Já tenho** contam de novo a partir de hoje. **Pôr todos na lista** põe os que faltam. Um item que volta a cada semana ou menos só aparece depois de um dia.
@@ -134,6 +156,8 @@ Em **Mais › Reposição** fica o que você compra de tempos em tempos: o filtr
 - **Comprei hoje** de um item que está aqui recomeça a contagem e pergunta **Dura quanto tempo?**. A resposta vira o **A cada**.
 
 ### Com os outros apps
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/reposicao-opcoes.webp" width="260" alt="O cartão Reposição"></p>
 
 Em **Mais › Configurações › Opções › Reposição** (desligadas de início):
 
@@ -150,6 +174,8 @@ Com os **Consumíveis do InventarIA**:
 **Receitas do MemorIA**, em **Mais › Configurações › Opções › Lista de compras** (desligado de início): o MemorIA põe na lista os ingredientes de uma folha.
 
 ## Ofertas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas.png" width="260" alt="As ofertas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas-lista.webp" width="260" alt="A lista de ofertas"></p>
 
 A aba **Ofertas** traz as promoções e os cupons das lojas que você acompanha. O **Resumo** tem o Melhor cupom agora e o Destaque para você. **Filtros** escolhe a loja e tem o **Só o que está na lista**. **Ordenar por**: **Para você**, **Maior desconto** ou **Menor preço**. Em cada oferta, **Abrir na loja** e as **Ações**:
 
@@ -170,9 +196,13 @@ Para o item sem marca, como «Leite», o **Buscar item** abre a janela **Escolhe
 
 ### Avaliar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/acoes.webp" width="260" alt="As ações de um item"></p>
+
 Com a IA ligada, a estrela no cartão do item, nos **Similares** e no **Comparar tamanhos** procura as avaliações de quem comprou aquele produto: a nota em cada lugar e a média, até 3 prós e 3 contras, os problemas que se repetem e o veredito. Cada afirmação vem com o link. Fica guardada por 30 dias; **Avaliar de novo** procura outra vez. **Amar** e **Odiar** marcam no InventarIA.
 
 ### Melhor tamanho
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/tamanhos.webp" width="260" alt="Comparar tamanhos"></p>
 
 Pode escrever só o produto. O app compara as embalagens pelo **preço por litro, quilo ou unidade**:
 
@@ -183,9 +213,13 @@ Quanto dura vem do seu ritmo ou, antes disso, de quem mora na casa. O que passa 
 
 ### Similares
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/similares.webp" width="260" alt="Outras opções"></p>
+
 Marque **Similares** num item: o app procura parecidos da mesma seção da loja, do mais barato para o mais caro, pelo quilo ou litro. O ✓ faz dele a sua escolha. **Pôr na lista** cria um item novo; **Trocar por este** troca o item. Precisa da **Busca direta nas lojas**. O que a busca acha vale por 7 dias.
 
 ### Comparar com IA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/comparar.webp" width="260" alt="Comparar"></p>
 
 **Comparar**, na linha da contagem, deixa marcar de 2 a 6 opções. A IA diz qual levar, se cada marca é boa, quanto custa o que se aproveita de verdade (o osso do frango, a água do congelado) e se o mais barato compensa.
 
@@ -205,6 +239,8 @@ O que você pagou entra pelo **Quanto pagou?** ou pelo CorrerIA. A foto da nota,
 - **Está na baixa**: o preço de hoje já caiu.
 
 ### Item da lista baixou de preço
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/baixou.webp" width="260" alt="O cartão Lojas"></p>
 
 Em **Configurações › Opções › Lojas** (desligado de início): depois de cada busca, uma mensagem no celular de **Quem recebe**, com até 3 itens. Entra o que está 5% ou mais abaixo da média, com pelo menos 3 dias de preços. O mesmo preço não avisa de novo.
 
@@ -243,7 +279,7 @@ Escreva como na embalagem: tipo, marca e tamanho. O tipo e a marca precisam esta
 
 ## Roteiro de compras
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/roteiro.png" width="260" alt="O roteiro"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/preparacao.webp" width="260" alt="A Preparação"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/roteiro.png" width="260" alt="O roteiro"></p>
 
 Na aba **Roteiro**, em **Preparação**, diga em até quantas lojas você topa parar (1 a 4) e se é a lista toda ou só o que está acabando. O app testa as combinações e mostra:
 
@@ -256,6 +292,8 @@ O total é o dos produtos, sem o combustível.
 
 ### Comprar agora
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/comprar.webp" width="260" alt="Comprar agora"></p>
+
 Em cada parada, abre a lista daquela loja numa tela só, para marcar com uma mão. O pé mostra quanto já está no carrinho e quantos faltam. A tela não apaga. **Terminar** faz o **Comprei hoje** dos marcados, com **Desfazer** e **Quanto pagou?**.
 
 O que você marcou fica no aparelho por 12 horas, também se o app fechar ou a internet cair: o botão vira **Continuar a compra**.
@@ -266,13 +304,15 @@ Numa parada no Giassi, no Angeloni ou em outra loja com o mesmo tipo de site: o 
 
 ### A lista cabe no mês?
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/limite.webp" width="260" alt="O Limite do mercado"></p>
+
 Ligue **Limite do mercado** em **Mais › Configurações › Opções › Lista de compras** (desligado de início). Embaixo do total aparece quanto sobra do **Limite por mês** da categoria no GerencIA e quanto esta lista dá. A categoria com nome de mercado já vem marcada; troque em **Categoria do GerencIA**.
 
 Contam os itens das paradas em mercado e os do online que não são de farmácia nem de pet shop. Se passa do limite, **Deixar para depois** mostra primeiro o que dura mais: marque e toque em **Tirar da lista**. A compra entra na conta quando o gasto for lançado no GerencIA.
 
 ## Lojas
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas.png" width="260" alt="As ofertas"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/lojas.webp" width="260" alt="As Lojas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/loja-acoes.webp" width="260" alt="As ações de uma loja"></p>
 
 Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **Online**. Cada loja mostra o horário, o endereço, os links, de onde vem o preço (**Como foi testado**) e as **Ações**. **Só sem fonte de preço**, no Filtros, mostra as que faltam.
 
@@ -284,12 +324,16 @@ Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **
 
 ### Clubes e cupons
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/cupons.webp" width="260" alt="Os cupons e clubes"></p>
+
 - **Sou do clube**: marque nas lojas em que você é cadastrado. O preço de clube passa a valer na lista, no roteiro e nas ofertas. Nas online, marca a assinatura com frete grátis (Prime, Meli+, Clube iFood). Clube só de pontos não muda o preço. O preço de clube chega pela IA.
 - **Benefícios** (com a IA): o que o clube dá, quanto custa e como entrar, com a fonte. **Benefícios de todas** procura em todas, menos as vistas nos últimos 60 dias.
 - **Desconto**, nas Ações: o que vale sempre naquela loja, como o do cartão ou um cashback, de 0,5% a 50%. Nas online, vale no produto, não no frete.
 - **Cupons do app**: tire ou escolha prints da carteira de cupons da loja e toque em **Digitalizar com IA**. Eles aparecem nas Ofertas como **Seu cupom**. O EconomIA não entra na sua conta das lojas.
 
 ### Mercadinhos e encartes
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/encarte.webp" width="260" alt="Os mercados"></p>
 
 Muitos mercados do bairro publicam as ofertas como imagem. O app acha o encarte no site, e a IA de fotos lê, até 2 lojas por busca.
 
@@ -298,6 +342,8 @@ Muitos mercados do bairro publicam as ofertas como imagem. O app acha o encarte 
 - **Folhetos**: as lojas sem preço no site têm o folheto da semana procurado sozinho no Kimbino, no Portafolhetos, no Seus Folhetos e no Catálogos Ofertas, até 3 lojas novas por busca. A IA lê cada um uma vez, e as ofertas valem até ele vencer. Desligue em Mais › Configurações › Opções.
 
 ### Compras online
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/online.webp" width="260" alt="A aba Online"></p>
 
 A aba **Online** compara iFood, Rappi, Mercado Livre, Amazon e os outros que você marcar. Ela aparece com **Online** marcado em **Mais › Configurações › Casa**. Vale o preço **mais o frete** para o seu CEP; quando ele só aparece no carrinho, vem «+ frete».
 
@@ -317,6 +363,8 @@ Loja falsa costuma ter site novo. O app vê desde quando existe o site de cada l
 
 ### Primeiro o que não gasta IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/busca-precos.webp" width="260" alt="O cartão Busca de preços"></p>
+
 A busca só chama a IA para o que faltar. A ordem:
 
 1. As lojas perto de casa, pelo OpenStreetMap e, com a chave, pelo Google. Uma vez por semana.
@@ -329,6 +377,8 @@ A busca só chama a IA para o que faltar. A ordem:
 O app respeita o robots.txt de cada site e não dribla bloqueio. Um endereço que leva à rede da casa não abre.
 
 ## Mais fontes de preço (opcional)
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/fontes.webp" width="260" alt="As Mais fontes de preço"></p>
 
 O EconomIA já procura os preços sem nada disto. Quem quer mais liga um destes serviços em **Mais › Configurações › Integrações › Mais fontes de preço**, cada um com uma chave sua. Cada linha diz **Ligado**, **Desligado** ou **Com erro** (a chave foi recusada ou falta autorizar). Só quem administra troca as chaves, que ficam só no app; as outras pessoas veem, testam e mudam as opções.
 
@@ -380,6 +430,8 @@ Só para quem já tem a chave de desenvolvedor: o Mercado Livre recusa os cadast
 
 ## Combustível
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/combustiveis.webp" width="260" alt="Os Combustíveis"></p>
+
 **Mais › Combustíveis** mostra a média e os postos mais baratos perto de casa, na distância da **Casa**. O **Mapa** abre o endereço no Google Maps. **Procurar** acha um posto ou um bairro.
 
 - Os preços vêm da pesquisa semanal da ANP, que visita uma amostra: nem todo posto aparece, e o preço pode ter mudado. O cartão diz de quando é.
@@ -388,6 +440,8 @@ Só para quem já tem a chave de desenvolvedor: o Mercado Livre recusa os cadast
 - **Postos de combustível**, em **Configurações › Casa › Onde** (ligados de início): desligados, o Combustíveis some.
 
 ## Gráficos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
 
 Em **Mais › Gráficos**. Cada um responde uma pergunta, com uma frase em verde no que está bom e em vermelho no que pede atenção.
 
@@ -402,9 +456,13 @@ Sem histórico, o cartão diz o que falta. O app guarda o total das compras por 
 
 ## Relatório
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/relatorio.webp" width="260" alt="O Relatório"></p>
+
 Em **Mais › Relatório**: os números do mês, os mesmos gráficos e o **Baixar PDF**. **Mostrar itens**, no **Filtros** (desligado de início), põe a lista com a loja e o preço mais barato de cada um.
 
 ### Ordem dos cartões
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ordem.webp" width="260" alt="A Ordem dos cartões"></p>
 
 No fim dos Gráficos e do Relatório, **Ordem dos cartões** abre a lista dos cartões daquela tela. Segure a alça e arraste para mudar a ordem; perto da borda, a janela rola sozinha. A chave **Mostrar** tira o cartão da tela: ele fica na lista, apagado, até você ligar de novo. **Voltar à ordem de sempre** volta só a ordem; os escondidos continuam escondidos.
 
@@ -414,6 +472,8 @@ No fim dos Gráficos e do Relatório, **Ordem dos cartões** abre a lista dos ca
 
 ## Falar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/falar.webp" width="260" alt="O Falar"></p>
+
 O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
 
 Fale os itens: «leite integral, 2 pacotes de café 500 g e detergente». A IA de **Para ler fotos e PDFs** separa os itens, que aparecem na janela **Novo item**. O botão **Falar** está também nessa janela.
@@ -421,6 +481,8 @@ Fale os itens: «leite integral, 2 pacotes de café 500 g e detergente». A IA d
 O X fecha sem mandar nada.
 
 ### Quem transforma a fala em texto
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/falar-ajustes.webp" width="260" alt="O cartão Falar"></p>
 
 São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é a IA. Em **Mais › Configurações › Integrações › Falar**, o cartão diz se está pronto e com quem. Em **Fala para texto**, escolha:
 
@@ -439,6 +501,8 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 
 ## Conversa com a IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/conversar.webp" width="260" alt="A Conversa"></p>
+
 O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em que está ou sobre qualquer outro assunto, escrevendo ou falando. Com **Usar IA** desligado, o balão some. Cada mensagem conta no **Uso da IA**.
 
 **O que ela vê**: a data, a tela, quem mora na casa, a sua lista com os preços da última busca, o que você mais compra, as ofertas e os cupons das lojas que você acompanha. Pergunte «onde a compra fica mais barata?» ou «tem cupom bom agora?».
@@ -450,6 +514,8 @@ O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em qu
 A Conversa usa sempre uma tarefa de IA, nunca um assistente de conversa, que poderia mexer na casa. Ela fica guardada neste aparelho até você tocar em **Nova conversa**.
 
 ### Mandar fotos e arquivos na Conversa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/clipe.webp" width="260" alt="O clipe da Conversa"></p>
 
 O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem:
 
@@ -466,6 +532,8 @@ Aqui, o que você falou vai para a caixa, para conferir antes de enviar.
 
 ### Perguntas prontas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/perguntas.webp" width="260" alt="Editar perguntas"></p>
+
 Com a conversa vazia, aparecem perguntas da tela aberta: é só tocar. Depois, o ✨ ao lado da caixa abre as mesmas.
 
 Em **Editar perguntas**, toque numa para mudar o texto; o ✕ tira, e **Adicionar** põe outra. **Mais perguntas** traz até 20 modelos: um toque põe na lista. **Padrão** volta às de início. Tudo fica guardado no aparelho.
@@ -478,6 +546,8 @@ Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um c
 Se o manual não fala do assunto, a resposta diz que não achou.
 
 ## IA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ia-ajustes.webp" width="260" alt="O cartão IA"></p>
 
 O EconomIA não tem IA própria e não guarda chave de API. Ele usa a IA que você configurou no Home Assistant ou, pelo CorrerIA, o Claude, o Gemini e o ChatGPT. Dá para trocar quando quiser.
 
@@ -527,6 +597,8 @@ Para a **busca na web** da IA de pesquisar:
 
 ## Memória da IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/memoria-ia.webp" width="260" alt="A Memória da IA"></p>
+
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
 - É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
@@ -535,6 +607,8 @@ Em **Mais › Configurações › Integrações › Memória da IA**, com o **Us
 - O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
 
 ## Uso da IA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/uso-ia.webp" width="260" alt="O Uso da IA"></p>
 
 Em **Mais › Configurações › Integrações › Uso da IA** você vê quantas vezes o app usou a IA e quanto custou. De cima para baixo:
 
@@ -553,6 +627,8 @@ Os tipos: Pesquisar preços da lista na internet, Pesquisar de novo os itens sem
 Para gastar menos do limite, desligue em **Mais › Configurações › Opções** a busca extra dos itens sem preço e a leitura automática de encartes.
 
 ## CorrerIA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ligar-correria.webp" width="260" alt="O cartão CorrerIA"></p>
 
 O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o EconomIA sem abrir o EconomIA: «onde o café está mais barato?», «põe leite na lista», «comprei o arroz, deu 30 reais».
 
@@ -581,6 +657,8 @@ Os preços são os da última busca. O preço de um site com menos de 6 meses ve
 
 ### Adicionar pelo CorrerIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/adicionar.webp" width="260" alt="O Adicionar do CorrerIA"></p>
+
 No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os outros módulos. No EconomIA, ele cria um **item** da lista de compras ou uma **reposição**. A janela que abre é a do próprio EconomIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
 
 O CorrerIA aprende o endereço dessa janela quando você abre o EconomIA uma vez. Antes disso, ele leva você ao EconomIA, já com a janela aberta.
@@ -594,6 +672,8 @@ Mande no CorrerIA a foto de uma lista de compras, de um bilhete ou um print e pe
 Várias fotos na mesma mensagem (até 6) são lidas juntas, também as partes de uma nota comprida.
 
 ### Análises e O ano da casa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/ano-da-casa.webp" width="260" alt="O ano da casa"></p>
 
 Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números dos **Gráficos** daqui, cada um com o sinal de bom ou ruim. A página **O ano da casa** do CorrerIA usa os mesmos números, ano a ano. Ele só lê.
 
@@ -650,6 +730,8 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 ### Exportar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/exportar.webp" width="260" alt="O cartão Exportar"></p>
+
 - **Planilha (Excel)**: a lista e o preço em cada loja.
 - **Lista e perfil (JSON)**: leva também as listas prontas, a Reposição, os cupons e o Histórico.
 - **Ofertas da última busca (JSON)**.
@@ -659,6 +741,8 @@ As chaves das Integrações não vão junto.
 **Baixar banco**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
 
 ### Backup na pasta share
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/backup.webp" width="260" alt="O cartão Backup"></p>
 
 **Criar backup** grava um `.zip` em `share/economia`, que você acessa pela rede (por exemplo `\\homeassistant.local\share\economia`, com o app Samba) ou pelo File editor. **Ver backups** abre a lista dos últimos, cada um com **Restaurar**.
 
@@ -670,9 +754,13 @@ Quem não preencheu nada não ganha backup sozinho.
 
 ### Importar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/importar-dados.webp" width="260" alt="O cartão Importar"></p>
+
 Escolha o `.json` ou a planilha (Excel) do Exportar. O `.json` traz tudo de volta: itens repetidos não duplicam, as datas de compra novas entram, e o perfil só entra para quem ainda não tem um. Para levar também os ajustes e os preços, use o **Backup**.
 
 ### Versões anteriores
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/versoes.webp" width="260" alt="As Versões anteriores"></p>
 
 O app guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
 Antes de limpar a lista, o app também guarda uma cópia.
@@ -685,6 +773,8 @@ Um cartão onde o app começa diz **Os dados não abriram** e de quando é a có
 
 ### O banco de dados
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
+
 Tudo fica num banco SQLite, o `/data/economia.db`, que entra no backup do Home Assistant. As chaves, as fotos e o que o app guarda por uns dias para não buscar de novo ficam em arquivos à parte.
 
 - **A cópia do dia**: uma vez por dia, o app guarda uma cópia do banco ao lado (`/data/economia-copia.db`). Se o banco estragar, o que não abrir volta dela.
@@ -694,6 +784,8 @@ Tudo fica num banco SQLite, o `/data/economia.db`, que entra no backup do Home A
 - **Voltar a uma versão do app sem o banco**: antes, toque em **Criar backup**. Na versão antiga, abra **Ver backups** e toque em **Restaurar**. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.
 
 ### Começar do zero
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/zero.webp" width="260" alt="O Começar do zero"></p>
 
 **Apagar tudo**, depois de confirmar, apaga tudo, menos as configurações. Antes, uma cópia vai para **Versões anteriores**.
 
@@ -740,6 +832,8 @@ Clicar numa aba já põe o cursor no **Procurar** dela. O contorno do foco só a
 
 ### Procurar, Abrir tudo e Fechar tudo
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/procurar-ajustes.webp" width="260" alt="O Procurar das Configurações"></p>
+
 No alto de **Mais › Configurações**, o campo **Procurar** filtra os cartões de todas as abas enquanto você escreve. Acento e maiúscula não contam. O X limpa, e tudo volta. A **Memória da IA** tem o mesmo campo, com duas frases ou mais.
 
 **Abrir tudo** e **Fechar tudo**, à direita do Procurar das Configurações, abrem ou fecham os cartões de todas as abas de uma vez. O aparelho lembra, como no toque em cada um. Numa janela com dois campos que fecham ou mais, o botão fica logo abaixo do título, à direita.
@@ -761,6 +855,8 @@ Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos
 
 ## Aparência
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/aparencia.webp" width="260" alt="A aba Aparência"></p>
+
 Em **Mais › Configurações › Aparência**:
 
 - **Tema**: vale só para o aparelho. **Sistema**, o de início, segue o claro ou escuro do Home Assistant (fora dele, o do aparelho) e troca na hora. **Claro** e **Escuro** ficam fixos. O fundo e os cartões são os do tema do Home Assistant, os mesmos em todos os apps.
@@ -768,6 +864,8 @@ Em **Mais › Configurações › Aparência**:
 - **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o app aberto, e é a mesma em todos os apps (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
 
 ## Atalho no celular
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/atalho.webp" width="260" alt="O Atalho no celular"></p>
 
 Para abrir o EconomIA direto da tela inicial do celular Android, sem passar pelo menu do Home Assistant:
 
@@ -789,6 +887,8 @@ O CorrerIA também abre num site próprio, hospedado por você, com o Home Assis
 O passo a passo do site está no manual do CorrerIA.
 
 ## Sobre
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/sobre.webp" width="260" alt="O Sobre"></p>
 
 **Mais › Sobre**, a última linha do Mais, mostra:
 

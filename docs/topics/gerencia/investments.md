@@ -16,6 +16,8 @@ Num investimento aberto:
 
 ### Rendimento no padrão de mercado
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/indices.webp" width="260" alt="Os Índices de mercado"></p>
+
 | Escolha | Exemplo | Como calcula |
 |---|---|---|
 | % do CDI | 110% do CDI | CDI × 110% |
@@ -34,6 +36,8 @@ Num investimento aberto:
 
 ### Aporte
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/aporte.webp" width="260" alt="O Aporte por mês"></p>
+
 Um aporte é uma conta a pagar: o compromisso de aplicar. Em **Adicionar › Aporte**, diga o valor, o dia, de onde sai e se é **Todo mês**.
 
 - No **Apliquei**, diga **em qual investimento** foi: o valor soma nele, e o app lembra. Passou do dia sem aplicar, ele aparece como atrasado. Voltar para **A aplicar** tira o que somou.
@@ -43,6 +47,8 @@ Um aporte é uma conta a pagar: o compromisso de aplicar. Em **Adicionar › Apo
 
 ### Reserva
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/reserva.webp" width="260" alt="A Reserva"></p>
+
 Em **Invest › Reserva**, quantos meses você vive com o que dá para sacar na hora, se a renda parar. Aparece quando há um investimento seu e os gastos de um mês inteiro.
 
 - **O que conta**: os seus investimentos com liquidez diária. Ações, ouro, bens e o que é de outra pessoa ficam de fora.
@@ -50,6 +56,8 @@ Em **Invest › Reserva**, quantos meses você vive com o que dá para sacar na 
 - **Mudar a meta**: 3, 6 ou 12 meses, ou outro número, até 60.
 
 ### Financiamentos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/financiamentos.webp" width="260" alt="Os Financiamentos"></p>
 
 Ligue em **Mais › Configurações › Opções › Investimentos › Financiamentos**. A tela **Mais › Financiamentos** mostra quanto falta para quitar a casa, o carro ou o empréstimo, e o **Patrimônio** desconta esse valor.
 
@@ -60,11 +68,15 @@ Ligue em **Mais › Configurações › Opções › Investimentos › Financiam
 
 ### Cotações da B3
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/b3.webp" width="260" alt="O cartão Cotações da B3"></p>
+
 Para ações, fundos imobiliários, ETFs e BDRs. No investimento do tipo **Ações/FII**, preencha o **Código na bolsa** (como PETR4) e a **Quantidade**: o valor passa a ser a quantidade vezes a cotação. Cada papel é um investimento.
 
 Crie uma conta grátis na [brapi](https://brapi.dev), copie a chave e cole em **Mais › Configurações › Integrações › Cotações da B3 › Salvar e testar**. O app busca de 6 em 6 horas nos dias de semana, até 40 códigos; o plano grátis dá 15 mil consultas por mês. **Atualizar agora** busca na hora. A chave fica só no seu Home Assistant. As cotações têm atraso: servem para acompanhar, não para negociar.
 
 ### Bens no InventarIA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/bens.webp" width="260" alt="O cartão Bens no InventarIA"></p>
 
 Os itens e os bens do InventarIA entram no patrimônio. **Somar os bens** se desliga em **Mais › Configurações › Integrações › Bens no InventarIA**. O valor muda só lá.
 

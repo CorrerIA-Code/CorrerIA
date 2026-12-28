@@ -2,6 +2,8 @@
 
 ## Aparência
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/aparencia.webp" width="260" alt="A aba Aparência"></p>
+
 Em **Mais › Configurações › Aparência**:
 
 - **Tema**: vale só para o aparelho. **Sistema**, o de início, segue o claro ou escuro do Home Assistant (fora dele, o do aparelho) e troca na hora. **Claro** e **Escuro** ficam fixos. O fundo e os cartões são os do tema do Home Assistant, os mesmos em todos os apps.

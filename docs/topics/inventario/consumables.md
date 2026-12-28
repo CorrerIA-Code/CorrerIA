@@ -12,6 +12,8 @@ Um consumível não tem quantidade nem valor: tem a duração. Ele não conta no
 
 ### A lista
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/consumiveis.webp" width="260" alt="Os Consumíveis"></p>
+
 - **Agrupar por**: **Categoria**, **Vencimento** (de **Já acabou** a **Depois** e **Sem duração**) ou, se ligado, Cômodo.
 - **Filtros**: **Vence esta semana**, **Vence este mês**, **Vence mês que vem** ou **Outro período**, com o **De** e o **Até**; também **Amados** e **Odiados**. O que não tem duração só aparece em **Todos**.
 - As cores: vermelho, já acabou; amarelo, acaba esta semana; azul, este mês.
@@ -22,12 +24,16 @@ Um consumível não tem quantidade nem valor: tem a duração. Ele não conta no
 
 ### Substituir e Arquivar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/consumivel.webp" width="260" alt="A ficha de um consumível"></p>
+
 Na ficha, em **Trocar de produto**:
 
 - **Substituir**: quando você comprou outra marca. Escreva o nome do novo ou escolha um arquivado, e a duração. Com a IA ligada, **Trazer de mensagem ou foto** preenche por você. O antigo vai para os arquivados, e o Dura até do novo conta de hoje.
 - **Arquivar**: tira de uso sem outro no lugar. O arquivado não é apagado: fica em **Arquivados (N)**, no fim da lista, e na busca. **Voltar a usar** traz de volta.
 
 ### Amei e Odiei
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/gostos.webp" width="260" alt="Por que vocês amam?"></p>
 
 O coração na linha marca o que vocês amam. Na ficha, em **Vocês gostaram?**, o **Amei** e o **Odiei** perguntam o porquê. **Mais › Gostos** mostra todos, também os arquivados.
 

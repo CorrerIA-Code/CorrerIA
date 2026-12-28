@@ -2,6 +2,8 @@
 
 ## Uso da IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/uso-ia.webp" width="260" alt="O Uso da IA"></p>
+
 Em **Mais › Configurações › Integrações › Uso da IA** você vê quantas vezes o app usou a IA e quanto custou. De cima para baixo:
 
 - **Os pedidos** de hoje, dos últimos 7 dias e do mês, com os recusados pelo limite.

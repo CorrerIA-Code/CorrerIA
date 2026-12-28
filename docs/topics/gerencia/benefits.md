@@ -1,5 +1,7 @@
 ## Benefícios
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/beneficios.webp" width="260" alt="Os Benefícios"></p>
+
 Em **Mais › Benefícios**, o que você ganha por pagar um plano ou ter um cartão: salas VIP, créditos, seguro viagem. Cada um fica ligado ao que o sustenta, em **De onde vem**: um **Fixo** ou uma **Conta**, com **Quais cartões**.
 
 - **Tipo**: **Quantidade** (o **✓** desconta um: «restam 5»), **Saldo** (o ✓ pergunta quanto) ou **Vantagem**, sem contagem.
@@ -10,12 +12,16 @@ Em **Mais › Benefícios**, o que você ganha por pagar um plano ou ter um cart
 
 ### Ler e identificar com IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/procurar-beneficios.webp" width="260" alt="O cartão Benefícios"></p>
+
 - **Ler com IA**, no Novo benefício e no Editar: um print, uma foto, o PDF do regulamento, um texto ou o endereço da página oficial. Só entra o que está escrito lá. Preço e anuidade não contam. Páginas que só mostram depois do login não dão: mande um print.
 - **Identificar benefícios**, em cada conta de um banco e nas assinaturas: a IA procura o que o site oficial diz hoje. O que ela acha fica **no lugar** do que a conta já tinha, e os usos continuam. Use uma IA com a busca na web: sem ela, a resposta vem de memória e pode estar velha.
 - **Explicar com IA** diz o que é o benefício e para que serve.
 - **Vários de uma vez**: **Todos** ou **Os que faltam**, em segundo plano. Nada é cadastrado sozinho: fica em **Para conferir**. **Procurar sozinho**, em **Mais › Configurações › Opções › Benefícios**, faz isso no **Horário** e **A cada** 7, 15 ou 30 dias, ou **Outro**, de 1 a 365, e avisa **Quem recebe**. Três falhas seguidas da IA param a procura, com o porquê.
 
 ### Milhas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/milhas.webp" width="260" alt="Um programa de milhas"></p>
 
 No **Tipo**, **Milhas** é um programa de uma pessoa: o saldo, o nível, o **Próximo nível**, as **Milhas que vencem** e o **Cartão que acumula**.
 
@@ -24,6 +30,8 @@ No **Tipo**, **Milhas** é um programa de uma pessoa: o saldo, o nível, o **Pr�
 - No Agora e no CronologIA: «Milhas que vencem», quando um lote vence em até 60 dias.
 
 ### Oportunidades (nos Benefícios)
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/ganhar-mais.webp" width="260" alt="Para ganhar mais"></p>
 
 O que falta para ganhar mais, do mais perto para o mais longe. A **Nova oportunidade** fica no **Adicionar**:
 

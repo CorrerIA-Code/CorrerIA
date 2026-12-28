@@ -53,6 +53,8 @@ O que vale para mais de um app está escrito uma vez só. O manual de cada app (
 
 O [index.json](topics/index.json) diz a ordem dos assuntos de cada app e o valor das palavras que mudam. Um arquivo sem título continua a seção do anterior.
 
+Cada tela, aba, janela ou cartão que o manual explica tem a sua imagem, `apps/<app>/docs/<nome>.webp`, numa linha que começa com `<p `, logo depois do título. Quem fotografa é o [manual_shots.py](../tools/manual_shots.py), na demonstração, com a casa inventada: mudou a tela, rode de novo; tela nova, ponha os passos na tabela dele. As `.png` são as do `README.md` de cada app, de outro programa (`tools/prints_readme.py`, nos apps que o têm).
+
 - `{{nome}}`, `{{app}}` e as outras palavras vêm do `index.json`.
 - `###### Só: GerencIA, EconomIA` começa um trecho que só entra no manual desses módulos; `###### Menos: CorrerIA`, em todos menos nesse; `###### Em todos` volta ao
   normal. Esses títulos aparecem aqui no GitHub e não vão para o manual.

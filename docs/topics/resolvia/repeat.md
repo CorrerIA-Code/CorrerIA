@@ -1,5 +1,7 @@
 ## Tarefas que voltam sozinhas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/repetir.webp" width="260" alt="O Repete"></p>
+
 Ligue **Mais › Configurações › Opções › Repetição › Repetir tarefas** (numa instalação nova, começa desligado). Depois, abra um item e escolha em **Repete**:
 
 - **Depois de concluir**: volta N dias depois de feita (todo dia, 2 ou 3 dias, 1 ou 2 semanas, 1 mês ou outro número de dias).

@@ -1,5 +1,7 @@
 ## O carro pelos quilômetros
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/carro.webp" width="260" alt="Um carro novo"></p>
+
 A troca de óleo, os pneus e a revisão vencem pelo tempo ou pelos quilômetros, o que vier primeiro. Começa desligado.
 
 1. Ligue **Carro pelos quilômetros** em **Mais › Configurações › Opções › Família**.
@@ -19,6 +21,8 @@ A troca de óleo, os pneus e a revisão vencem pelo tempo ou pelos quilômetros,
 A ideia de contar os dois veio do [LubeLogger](https://docs.lubelogger.com/Records/Reminders).
 
 ## O dia da diarista
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/diarista.webp" width="260" alt="O Dia da diarista"></p>
 
 Na véspera e no dia em que a diarista vem, um cartão no **Agora** traz a mensagem pronta. Começa desligado.
 

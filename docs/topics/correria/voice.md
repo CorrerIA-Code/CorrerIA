@@ -1,5 +1,7 @@
 ## Perguntar por voz
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/voz.webp" width="260" alt="Perguntar por voz"></p>
+
 Em **Mais › Configurações › Integrações › Perguntar por voz** (desligado de início), a voz do Home Assistant responde com os dados dos apps: «o que falta comprar?». Vale para a caixa de voz e para o Assist do celular. Só quem administra vê o cartão. Precisa do Home Assistant 2026.12 ou mais novo e de uma IA que responda por voz nele.
 
 1. Ligue **Perguntar aos apps por voz**.
@@ -13,6 +15,8 @@ Em **Mais › Configurações › Integrações › Perguntar por voz** (desliga
 
 ## Caixas de som
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/caixas.webp" width="260" alt="As Caixas de som"></p>
+
 Em **Mais › Configurações › Integrações › Caixas de som › Falar nas caixas da casa** (desligado de início), a caixa do cômodo fala o recado. Precisa do Home Assistant.
 
 - **Onde falar**: os **Echo** vêm da integração [Alexa Devices](https://www.home-assistant.io/integrations/alexa_devices/). As outras caixas precisam também de uma de [texto para fala](https://www.home-assistant.io/integrations/tts/) em português. A TV e os grupos da Alexa não entram.
@@ -21,6 +25,8 @@ Em **Mais › Configurações › Integrações › Caixas de som › Falar nas 
 - **Horário de silêncio**: das 22:00 às 07:00 de início. **Testar na caixa** fala na hora.
 
 ## Alexa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/alexa.webp" width="260" alt="A Alexa"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/alexa-ajustes.webp" width="260" alt="O cartão Alexa"></p>
 
 As Alexas falam os seus recados e guardam as mesmas listas dos apps, com o Home Assistant ou sem ele. Quem administra liga em **Configurações › Integrações › Alexa**:
 
@@ -37,6 +43,8 @@ A senha fica só no site da Amazon. **Sair da conta** tira a autorização e o C
 Este não é um caminho oficial da Amazon. Se ela mudar alguma coisa, a Alexa para de responder aqui até o app ser atualizado.
 
 ## Mandar do celular
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/do-celular.webp" width="260" alt="Mandar do celular"></p>
 
 Em **Mais › Configurações › Integrações › Mandar do celular** (desligado de início), o que você acha no celular vai para o app certo: o produto para a lista de compras, a receita para o MemorIA, o filme para o Quero ver. Não usa a IA.
 

@@ -14,6 +14,8 @@ O aparelho lembra todas as escolhas.
 
 ### Abrir sozinho: períodos e horários
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/abrir-sozinho.webp" width="260" alt="Quando abrir sozinho"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/periodos.webp" width="260" alt="Os Períodos do dia"></p>
+
 Nos ajustes do bloco, em **Quando abrir sozinho**:
 
 - **Períodos**: Manhã, Tarde e Noite. O começo de cada um fica em **Mais › Configurações › Opções** (de início, 05:00, 12:00 e 18:00).
@@ -24,6 +26,8 @@ Uma folha também pode ter horário: no **⋯** dela, **Mostrar esta folha às�
 
 ### O Agora
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/seu-dia.webp" width="260" alt="O Seu dia"></p>
+
 A tela **Agora** mostra o que vale no momento: o último horário que já começou, até chegar o próximo. No alto ficam o de agora e os dois próximos. Um toque espia outro horário, e **Voltar para agora** volta.
 
 - Quando dois coincidem, a folha com horário vem antes do horário do bloco, que vem antes do período. A folha com horário abre o bloco dela, mesmo que ele não tenha horário.
@@ -31,6 +35,8 @@ A tela **Agora** mostra o que vale no momento: o último horário que já começ
 - Se você estiver escrevendo quando chega a hora de outro bloco, a troca espera você terminar.
 
 ### De quem é
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/de-quem.webp" width="260" alt="De quem é"></p>
 
 Nos ajustes do bloco, **De quem é**: **Todos** (de início) ou uma pessoa. O bloco de uma pessoa só abre sozinho no **Agora** dela e só aparece no **Seu dia** dela. Com o CronologIA, cada pessoa aparece na cor escolhida lá, em **Mais › Família**.
 
@@ -51,11 +57,15 @@ Numa instalação nova, isso começa desligado: ligue **Controle por pessoa** em
 
 ### Arquivar um bloco
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/arquivar.webp" width="260" alt="Arquivar"></p>
+
 Para um bloco que não se usa mais, mas que vale guardar: nos ajustes dele, em **Opções**, ligue **Arquivar** e toque em **Salvar**. Nada é apagado. O bloco sai da estante, do **Agora**, do **Adicionar** e de **Folhas** (o **Incluir arquivados** mostra as folhas dele). Na Conversa, a IA lê, mas não escreve.
 
 Os arquivados ficam em **Arquivados**, fechado no fim da tela **Blocos**. Abra um e toque em **Desarquivar** para devolver o bloco com tudo como era, inclusive os horários.
 
 ### Categorias
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/categorias.webp" width="260" alt="As Categorias"></p>
 
 Em **Mais › Categorias**, crie categorias para agrupar os blocos, como Trabalho, Casa e Estudos. Toque numa para mudar o nome ou a cor, ou para apagar. Não dá para ter duas com o mesmo nome. Para não usar, desligue **Mais › Configurações › Opções › Usar categorias**.
 

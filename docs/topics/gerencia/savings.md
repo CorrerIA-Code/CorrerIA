@@ -1,5 +1,7 @@
 ## Dicas de economia
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/dicas.webp" width="260" alt="As Dicas de economia"></p>
+
 O app acha as assinaturas nos seus fixos e nas faturas e confere se o plano anual sai mais barato. Hoje ele reconhece Home Assistant Cloud, Claude, Spotify, Microsoft 365 e Deezer. Também avisa quando uma categoria fica bem acima da média dos 3 meses anteriores.
 
 - O preço vem da página oficial, lida pela IA, e só vale se estiver escrito lá e bater com o que você paga. Em dólar, há uma folga para o IOF e o câmbio.
@@ -9,6 +11,8 @@ O app acha as assinaturas nos seus fixos e nas faturas e confere se o plano anua
 - **Avisar no celular** (desligado de início): só as dicas de R$ 10 por ano ou mais, uma vez cada.
 
 ## Oportunidades de investimento
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/oportunidades.webp" width="260" alt="As Oportunidades"></p>
 
 Em **Mais › Índices e oportunidades › Oportunidades**, as taxas de hoje do **Tesouro Direto** e dos seus bancos, em três famílias: **Pós-fixado**, **Prefixado** e **IPCA+**. **Buscar as oportunidades**, em **Mais › Configurações › Opções › Oportunidades**, liga tudo (numa instalação nova, desligado).
 
@@ -22,6 +26,8 @@ Em **Mais › Índices e oportunidades › Oportunidades**, as taxas de hoje do 
 - **Avisar no celular** (vem desligado): no **Horário** (10:00 de início), todo dia ou **a cada** até 30 dias. Cada oportunidade avisa uma vez; de novo, só se a taxa subir (0,10 no prefixado e no IPCA+, 1 ponto no % do CDI) ou se ela sair e voltar ao alvo.
 
 ### Assinaturas em promoção
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/promocoes.webp" width="260" alt="As Assinaturas em promoção"></p>
 
 Com a IA ligada, as Oportunidades começam pelas assinaturas com preço promocional: Netflix, Prime Video, Disney+, HBO Max, Globoplay, Paramount+, Apple TV, YouTube Premium, Crunchyroll, Rakuten Viki, MUBI, Spotify, Deezer, Apple Music, Amazon Music, Xbox Game Pass, PlayStation Plus, Nintendo Switch Online, GeForce NOW, Boosteroid, Blacknut, EA Play, Ubisoft+, Apple Arcade e Google Play Pass.
 

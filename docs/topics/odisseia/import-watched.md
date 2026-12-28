@@ -1,5 +1,7 @@
 ### Importar o que já vi
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/importar-vistos.webp" width="260" alt="Importar o que já vi"></p>
+
 Em **Configurações › Dados**: o que você já viu nos streamings, com o dia. Precisa da chave do TMDB e do **Guardar o que foi concluído** ligado.
 
 - **Netflix**: em [netflix.com/settings/viewed](https://www.netflix.com/settings/viewed), no perfil certo, toque em **Baixar tudo**. É um arquivo por perfil.

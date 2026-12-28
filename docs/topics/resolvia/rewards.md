@@ -1,5 +1,7 @@
 ## Recompensas (pontos)
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/pontos.webp" width="260" alt="O cartão CronologIA"></p>
+
 As tarefas daqui podem valer pontos no placar do CronologIA. Precisa do CronologIA, com a integração com o ResolvIA e o placar ligados lá.
 
 1. Em **Mais › Configurações › Integrações › CronologIA**, ligue **Usar recompensas** (começa desligado). O cartão mostra se achou o placar, quem participa e para quem vão os seus pontos.

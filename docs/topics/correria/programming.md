@@ -1,5 +1,7 @@
 ## Programar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/programar.webp" width="260" alt="O Programar"></p>
+
 Os pedidos de programação vão para o Claude Code, o Antigravity ou o Codex do seu computador, com a conta que já está neles. Só quem administra usa. O computador precisa estar ligado.
 
 1. No computador dos projetos, instale o [Python](https://www.python.org/downloads/), versão 3.10 ou mais nova, e o git.

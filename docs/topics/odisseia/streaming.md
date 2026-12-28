@@ -1,5 +1,7 @@
 ## Streamings da casa
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/streamings.webp" width="260" alt="Os Streamings da casa"></p>
+
 Em **Configurações › Opções › Streamings da casa**, marque os que você assina. Com pelo menos um marcado:
 
 - **O que ver hoje** sorteia só o que está neles, por assinatura ou de graça. O que é só para alugar ou comprar fica de fora.
@@ -14,6 +16,8 @@ A ficha de cada título continua mostrando todos os lugares.
 **Com o GerencIA**, as assinaturas ativas de lá já vêm marcadas. Ele manda só os nomes, nunca valores, datas nem cartões. O que você marcar ou desmarcar aqui vale mais. Uma assinatura nova entra marcada sozinha, e uma cancelada sai. O OdisseIA confere a cada dez minutos.
 
 ### A chave do Movie of the Night
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/movie-night.webp" width="260" alt="O que vai sair do streaming"></p>
 
 O TMDB diz onde o título está, e não até quando. O dia de saída vem do [Movie of the Night](https://www.movieofthenight.com), de graça:
 

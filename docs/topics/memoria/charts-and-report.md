@@ -1,5 +1,7 @@
 ## Gráficos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
+
 Em **Mais › Gráficos**: só os que dizem se algo vai bem ou mal. O que precisa de atenção fica em vermelho. O **Filtros** tem o **De quem é** (uma pessoa, **Da casa** ou **Todos**) e o **Incluir arquivados**.
 
 - Três números: **Parados** (blocos sem escrita há mais de 60 dias), **Sem escrever** (dias desde a última folha escrita ou mudada) e **Itens abertos** (caixas sem marcar há 30 dias ou mais).
@@ -12,6 +14,8 @@ Em **Mais › Gráficos**: só os que dizem se algo vai bem ou mal. O que precis
 O app guarda por 400 dias quem escreveu, em que bloco e em que dia, e desde quando cada item com caixa está aberto, sem o texto dele. O histórico entra no backup, e o **Começar do zero** apaga.
 
 ## Relatório
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 
 Em **Mais › Relatório**: os blocos e as folhas escritas, com os números e os gráficos.
 

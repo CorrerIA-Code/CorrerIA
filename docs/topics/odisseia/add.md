@@ -19,6 +19,8 @@ O que já está na lista mostra a situação no canto da capa.
 
 ### Coleções
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/colecoes.webp" width="260" alt="As coleções"></p>
+
 As sagas de filmes e as séries de jogos aparecem na busca com a etiqueta **Coleção** e na lista pronta **Coleções**. A coleção abre com todos, na ordem em que saíram.
 
 - **Quero ver todos** põe os que faltam na lista. **Já vi todos** põe os que já saíram como Visto. Na capa da coleção, o marcador e o ✓ fazem o mesmo, sem abrir.

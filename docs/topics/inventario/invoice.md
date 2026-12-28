@@ -1,5 +1,7 @@
 ## Nota fiscal
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/nota-fiscal.webp" width="260" alt="A Nota fiscal"></p>
+
 Em **Adicionar**, a **Nota fiscal** lê a nota da compra pelo QR Code ou pelo XML, e os itens entram no inventário. Cada item mostra **Consumível** e **Item** lado a lado; **Todos consumíveis** e **Todos itens** trocam todos. Tocar no círculo desmarca.
 
 - **Você já tem: renovar**: o que você já tem não entra repetido. O **Adicionar** faz nele o mesmo que o **Comprei hoje**. Desligue para criar outro.
@@ -9,6 +11,8 @@ Em **Adicionar**, a **Nota fiscal** lê a nota da compra pelo QR Code ou pelo XM
 - Se a câmera ler o código de barras de um produto, em vez do QR Code da nota, o app abre o consumível dele.
 
 ### Nunca controlar
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/nunca-controlar.webp" width="260" alt="O cartão Nota fiscal"></p>
 
 Em **Mais › Configurações › Opções › Nota fiscal**: o que você nunca vai controlar, como alface ou pão. Escreva um pedaço do nome, o código de barras inteiro (de 12 a 14 números) ou o NCM, de 2 a 8 números. O NCM é o código do tipo de produto, igual em todas as marcas. O que casar vem desmarcado no grupo **Ignorados**, no fim da nota.
 

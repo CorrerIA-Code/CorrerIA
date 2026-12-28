@@ -23,15 +23,19 @@ Na primeira vez já existem dois blocos de exemplo, **Diário** (abre à noite) 
 
 ### As telas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/mais.webp" width="260" alt="O Mais"></p>
+
 A barra de baixo tem **Agora**, **Folhas**, **Adicionar**, **Blocos** e **Mais**. Arrastar o dedo para os lados, fora da folha, troca de aba. O **Mais** tem **Categorias**, **Gráficos**, **Relatório**, **Configurações** (com as abas **Integrações**, **Dados**, **Aparência** e **Opções**) e **Sobre**. O Voltar do celular, o **‹ Mais** no alto e arrastar para a direita voltam ao menu.
 
 ### No computador
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/computador.webp" width="520" alt="No computador"></p>
 
 A partir de 1000 pixels de largura, a barra de baixo vira a barra lateral, com as telas e os seus blocos. O **Procurar** acima deles acha um bloco pelo nome ou pelo que está escrito nas folhas. As janelas abrem no meio da tela.
 
 ## Escrever e virar a página
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/trecho.png" width="260" alt="Uma folha"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/virar.png" width="260" alt="Virar a página"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/trecho.png" width="260" alt="Uma folha"></p>
 
 - Toque na folha e escreva. Tudo é salvo sozinho. Um texto maior que uma folha (50 mil letras) segue em folhas novas.
 - **Borda direita** da folha: vira para a próxima; na última, para uma folha nova. **Borda esquerda**: volta. Arrastar o dedo na folha também vira.
@@ -44,6 +48,8 @@ O **⋯** da folha tem o horário próprio, mover para outro bloco, **Adicionar 
 **Versões desta folha** mostra como ela era antes, com a data e o texto. **Voltar a esta** traz o texto de volta. O app guarda uma versão quando a folha muda depois de uma hora parada; ficam as 5 últimas.
 
 ### Caixas de marcar e Pronto
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/escrever.webp" width="260" alt="A barra da escrita"></p>
 
 Escrevendo, a barra logo acima do teclado tem **Caixa de marcar**, **Negrito**, **Maior**, **Cor**, **Emoji**, **Foto** e **Pronto**, que sai da escrita. Tocar de novo num deles tira. Fora da escrita, a **Caixa de marcar** fica no alto da folha.
 
@@ -65,6 +71,8 @@ Fora da escrita, um toque na caixa marca como feito, e outro desmarca. No **Agor
 
 ### Procurar nas fotos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/procurar-fotos.webp" width="260" alt="O cartão Procurar"></p>
+
 Com a chave ligada, **Folhas** acha também pelo que há nas fotos: quem procura «chuveiro» acha a foto do quadro de luz com os nomes dos disjuntores. Ligue em **Mais › Configurações › Opções › Procurar**. A chave só aparece com o **Usar IA** ligado, e a IA escolhida precisa ler fotos.
 
 - A IA lê cada foto nova uma vez, cerca de 20 segundos depois da última mudança na folha, e escreve em poucas palavras o que há nela e o texto que aparece. No **Uso da IA**, é «Descrever foto da folha».
@@ -75,6 +83,8 @@ Com a chave ligada, **Folhas** acha também pelo que há nas fotos: quem procura
 - A foto levada para outra folha aproveita a descrição. Desligando a chave, as descrições já escritas continuam valendo na busca.
 
 ### Links
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/links.webp" width="260" alt="Links numa folha"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/adicionar-link.webp" width="260" alt="Adicionar link"></p>
 
 Um endereço escrito ou colado na folha (`https://…` ou `www.…`) aparece como uma etiqueta curta: o nome que você deu ou, sem nome, o site e o que foi buscado. Tocar abre o link fora do app. Só abrem endereços `http` e `https`. Escrevendo, os endereços aparecem inteiros.
 
@@ -90,6 +100,8 @@ Um telefone com DDD escrito na folha ganha o **Ligar** ao lado dele e, no celula
 
 ### Wi-Fi da visita
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/wifi.webp" width="260" alt="O Wi-Fi da visita"></p>
+
 Em **⋯ › Wi-Fi da visita**, escreva o **Nome da rede** e a **Senha**, como estão no roteador. A folha passa a mostrar, no alto, um QR Code grande: a visita aponta a câmera do celular e entra na internet, sem ninguém ditar a senha.
 
 - **Mostrar a senha**: ela fica escondida até o toque, e se esconde de novo quando você sai da folha.
@@ -103,9 +115,13 @@ Em **⋯ › Wi-Fi da visita**, escreva o **Nome da rede** e a **Senha**, como e
 
 ### Caderno aberto na tela grande
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/caderno-aberto.webp" width="520" alt="O caderno aberto"></p>
+
 Numa tela larga (a partir de 1200 pixels ao lado da barra lateral, ou de 1100 na Tela cheia), o bloco aberto e o Agora mostram o caderno aberto, com a folha atual nas duas páginas. As linhas que não cabem na esquerda vão para a direita, que rola. Dá para escrever nas duas, e as setas do teclado atravessam a espiral.
 
 ### Modo de ver: Caderno ou Rolar
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/modo-de-ver.webp" width="260" alt="O Modo de ver"></p>
 
 Em **Mais › Configurações › Opções › Modo de ver**, para todos:
 
@@ -115,6 +131,8 @@ Em **Mais › Configurações › Opções › Modo de ver**, para todos:
 A Tela cheia continua um caderno.
 
 ### Tela cheia
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/caderno-aberto.webp" width="520" alt="A Tela cheia"></p>
 
 Numa tela larga, o botão **Tela cheia**, no Agora, deixa só o caderno, na largura toda. Um bloco aberto também fica na tela cheia, e o navegador ocupa o monitor todo, quando deixa.
 
@@ -138,6 +156,8 @@ O aparelho lembra todas as escolhas.
 
 ### Abrir sozinho: períodos e horários
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/abrir-sozinho.webp" width="260" alt="Quando abrir sozinho"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/periodos.webp" width="260" alt="Os Períodos do dia"></p>
+
 Nos ajustes do bloco, em **Quando abrir sozinho**:
 
 - **Períodos**: Manhã, Tarde e Noite. O começo de cada um fica em **Mais › Configurações › Opções** (de início, 05:00, 12:00 e 18:00).
@@ -148,6 +168,8 @@ Uma folha também pode ter horário: no **⋯** dela, **Mostrar esta folha às�
 
 ### O Agora
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/seu-dia.webp" width="260" alt="O Seu dia"></p>
+
 A tela **Agora** mostra o que vale no momento: o último horário que já começou, até chegar o próximo. No alto ficam o de agora e os dois próximos. Um toque espia outro horário, e **Voltar para agora** volta.
 
 - Quando dois coincidem, a folha com horário vem antes do horário do bloco, que vem antes do período. A folha com horário abre o bloco dela, mesmo que ele não tenha horário.
@@ -155,6 +177,8 @@ A tela **Agora** mostra o que vale no momento: o último horário que já começ
 - Se você estiver escrevendo quando chega a hora de outro bloco, a troca espera você terminar.
 
 ### De quem é
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/de-quem.webp" width="260" alt="De quem é"></p>
 
 Nos ajustes do bloco, **De quem é**: **Todos** (de início) ou uma pessoa. O bloco de uma pessoa só abre sozinho no **Agora** dela e só aparece no **Seu dia** dela. Com o CronologIA, cada pessoa aparece na cor escolhida lá, em **Mais › Família**.
 
@@ -175,11 +199,15 @@ Numa instalação nova, isso começa desligado: ligue **Controle por pessoa** em
 
 ### Arquivar um bloco
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/arquivar.webp" width="260" alt="Arquivar"></p>
+
 Para um bloco que não se usa mais, mas que vale guardar: nos ajustes dele, em **Opções**, ligue **Arquivar** e toque em **Salvar**. Nada é apagado. O bloco sai da estante, do **Agora**, do **Adicionar** e de **Folhas** (o **Incluir arquivados** mostra as folhas dele). Na Conversa, a IA lê, mas não escreve.
 
 Os arquivados ficam em **Arquivados**, fechado no fim da tela **Blocos**. Abra um e toque em **Desarquivar** para devolver o bloco com tudo como era, inclusive os horários.
 
 ### Categorias
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/categorias.webp" width="260" alt="As Categorias"></p>
 
 Em **Mais › Categorias**, crie categorias para agrupar os blocos, como Trabalho, Casa e Estudos. Toque numa para mudar o nome ou a cor, ou para apagar. Não dá para ter duas com o mesmo nome. Para não usar, desligue **Mais › Configurações › Opções › Usar categorias**.
 
@@ -189,7 +217,7 @@ Em **Mais › Categorias**, crie categorias para agrupar os blocos, como Trabalh
 
 ## Folhas
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/virar.png" width="260" alt="Virar a página"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/folhas.webp" width="260" alt="As Folhas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/nova-folha.webp" width="260" alt="A Nova folha"></p>
 
 A tela **Folhas** mostra as folhas dos blocos, da mais nova para a mais antiga: a primeira linha do texto, o bloco e quando mudou. Toque numa para abrir; o Voltar traz a lista no mesmo lugar.
 
@@ -198,6 +226,8 @@ A tela **Folhas** mostra as folhas dos blocos, da mais nova para a mais antiga: 
 - **Agrupar por**: **Categoria**, **De quem é** ou **Nenhum** (de início). O aparelho lembra.
 
 ## Trazer de mensagem ou foto
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/colar.webp" width="260" alt="Colar mensagem"></p>
 
 A IA lê uma mensagem, uma foto ou um PDF e passa o texto para uma folha. Você confere e corrige antes de guardar. No **Adicionar**:
 
@@ -211,7 +241,9 @@ A mensagem colada vira uma anotação limpa, sem horários, nomes e saudações.
 
 ### Receita da internet
 
-Cole o link de uma receita, e a folha sai pronta. Ligue antes em **Mais › Configurações › Opções › Nova folha › Receita da internet**.
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/receita.webp" width="260" alt="Receita da internet"></p>
+
+Cole o link de uma receita, e a folha sai pronta. Ligue antes a chave **Mais › Configurações › Opções › Nova folha › Receita da internet**.
 
 1. Em **Adicionar › Receita da internet**, cole o link e toque em **Buscar**.
 2. Confira o texto em **Revisar folha** e escolha o bloco.
@@ -235,6 +267,8 @@ No **⋯** da folha: leva os ingredientes de uma receita para a lista do EconomI
 
 ### Cardápio da semana
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/cardapio.webp" width="260" alt="O Cardápio da semana"></p>
+
 Para um bloco de receitas: ligue em **Ajustes do bloco › Opções**. No alto do bloco aparece o botão com os próximos 7 dias.
 
 - Toque num dia e escolha uma folha do bloco. Em **Outro**, escreva outra coisa, como «Pizza» (até 60 letras). Tocar na folha já escolhida tira.
@@ -249,6 +283,8 @@ Para um bloco de receitas: ligue em **Ajustes do bloco › Opções**. No alto d
 
 ## Gráficos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
+
 Em **Mais › Gráficos**: só os que dizem se algo vai bem ou mal. O que precisa de atenção fica em vermelho. O **Filtros** tem o **De quem é** (uma pessoa, **Da casa** ou **Todos**) e o **Incluir arquivados**.
 
 - Três números: **Parados** (blocos sem escrita há mais de 60 dias), **Sem escrever** (dias desde a última folha escrita ou mudada) e **Itens abertos** (caixas sem marcar há 30 dias ou mais).
@@ -262,6 +298,8 @@ O app guarda por 400 dias quem escreveu, em que bloco e em que dia, e desde quan
 
 ## Relatório
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/relatorio.webp" width="260" alt="O Relatório"></p>
+
 Em **Mais › Relatório**: os blocos e as folhas escritas, com os números e os gráficos.
 
 - **Filtros**: a **Categoria** e o **Bloco**. Os arquivados ficam fora do **Todos**, mas aparecem no fim dos botões, para escolher um deles.
@@ -270,6 +308,8 @@ Em **Mais › Relatório**: os blocos e as folhas escritas, com os números e os
 
 ### Ordem dos cartões
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/ordem.webp" width="260" alt="A Ordem dos cartões"></p>
+
 No fim dos Gráficos e do Relatório, **Ordem dos cartões** abre a lista dos cartões daquela tela. Segure a alça e arraste para mudar a ordem; perto da borda, a janela rola sozinha. A chave **Mostrar** tira o cartão da tela: ele fica na lista, apagado, até você ligar de novo. **Voltar à ordem de sempre** volta só a ordem; os escondidos continuam escondidos.
 
 - Um cartão sem nada para mostrar, ou de uma opção desligada, não aparece e guarda o lugar.
@@ -277,6 +317,8 @@ No fim dos Gráficos e do Relatório, **Ordem dos cartões** abre a lista dos ca
 - Nos **Gráficos** e no **Relatório**, vale para todos, no celular e no computador. O **Resumo** e o PDF seguem a tela.
 
 ## InventarIA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/inventario.webp" width="260" alt="O cartão InventarIA"></p>
 
 Em **Mais › Configurações › Integrações › InventarIA**, três chaves, desligadas de início. Elas acrescentam campos nos ajustes do bloco e opções no **Agrupar por** de Blocos e de Folhas:
 
@@ -298,6 +340,8 @@ Uma rotina do CronologIA ou uma tarefa do ResolvIA pode levar a folha que explic
 
 ## Falar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/falar.webp" width="260" alt="O Falar"></p>
+
 O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
 
 Fale a anotação: «reunião de sexta: levar o orçamento e confirmar o horário com a Ana». A IA organiza o texto, e você revisa antes de criar a folha. Fica também em **Adicionar › Falar**.
@@ -305,6 +349,8 @@ Fale a anotação: «reunião de sexta: levar o orçamento e confirmar o horári
 O X fecha sem mandar nada.
 
 ### Quem transforma a fala em texto
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/falar-ajustes.webp" width="260" alt="O cartão Falar"></p>
 
 São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é a IA. Em **Mais › Configurações › Integrações › Falar**, o cartão diz se está pronto e com quem. Em **Fala para texto**, escolha:
 
@@ -323,6 +369,8 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 
 ### Gravar conversa
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/gravar.webp" width="260" alt="Gravar conversa"></p>
+
 Para uma consulta, uma reunião da escola ou uma visita técnica, de até 2 horas.
 
 1. No CorrerIA, ponha a chave do Gemini e ligue **Dividir com os outros apps**, em **Chaves para os apps**. No MemorIA, ligue **Usar com o CorrerIA**.
@@ -339,6 +387,8 @@ A folha traz o **Resumo**, **O que fazer** e **Quem falou o quê**. Quem não di
 
 ## Conversa com a IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/conversar.webp" width="260" alt="A Conversa"></p>
+
 O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em que está ou sobre qualquer outro assunto, escrevendo ou falando. Com **Usar IA** desligado, o balão some. Cada mensagem conta no **Uso da IA**.
 
 **O que ela vê**: quem está usando o app, os blocos e de quem é cada um, as folhas e o que abre agora. Ela lê também os blocos arquivados, mas não escreve neles.
@@ -348,6 +398,8 @@ O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em qu
 A conversa fica guardada enquanto o app está aberto. **Nova conversa** começa outra.
 
 ### Mandar fotos e arquivos na Conversa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/clipe.webp" width="260" alt="O clipe da Conversa"></p>
 
 O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem:
 
@@ -363,6 +415,8 @@ A IA olha o arquivo para responder e pode propor criar a folha com o que leu.
 
 ### Perguntas prontas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/perguntas.webp" width="260" alt="Editar perguntas"></p>
+
 Com a conversa vazia, aparecem 6 perguntas: é só tocar. Depois, o ✨ ao lado da caixa abre as mesmas.
 
 Em **Editar perguntas**, toque numa para mudar o texto; o ✕ tira, e **Adicionar** põe outra. **Mais perguntas** traz até 20 modelos: um toque põe na lista. **Padrão** volta às de início. Tudo fica guardado no aparelho.
@@ -374,6 +428,8 @@ Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um c
 Se o manual não fala do assunto, a resposta diz que não achou.
 
 ## IA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/ia-ajustes.webp" width="260" alt="O cartão IA"></p>
 
 O MemorIA não tem IA própria e não guarda chave de API. Ele usa a IA que você configurou no Home Assistant ou, pelo CorrerIA, o Claude, o Gemini e o ChatGPT. Dá para trocar quando quiser.
 
@@ -417,6 +473,8 @@ Sem IA configurada, todo o resto funciona. A mensagem colada vira uma folha do j
 
 ## Memória da IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/memoria-ia.webp" width="260" alt="A Memória da IA"></p>
+
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
 - É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
@@ -425,6 +483,8 @@ Em **Mais › Configurações › Integrações › Memória da IA**, com o **Us
 - O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
 
 ## Uso da IA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/uso-ia.webp" width="260" alt="O Uso da IA"></p>
 
 Em **Mais › Configurações › Integrações › Uso da IA** você vê quantas vezes o app usou a IA e quanto custou. De cima para baixo:
 
@@ -441,6 +501,8 @@ Pelo CorrerIA, vêm os tokens de verdade e o custo estimado, em dólar.
 Os tipos: Ler mensagem colada, Ler fotos e PDF, Escrever a conversa gravada, Resumir a conversa gravada e Conversa por chat.
 
 ## CorrerIA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/ligar-correria.webp" width="260" alt="O cartão CorrerIA"></p>
 
 O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o MemorIA sem abrir o MemorIA: «o que eu anotei sobre a reforma?», «acrescenta café na lista do Mercado», «cria um bloco Receitas na categoria Casa».
 
@@ -476,6 +538,8 @@ Com o CorrerIA conectado ao Gemini Notebook, um bloco pode ir para um notebook s
 
 ### Adicionar pelo CorrerIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/adicionar.webp" width="260" alt="O Adicionar do CorrerIA"></p>
+
 No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os outros módulos. No MemorIA, ele cria uma **Folha**, um **Bloco** ou uma **Categoria**. A janela que abre é a do próprio MemorIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
 
 O CorrerIA aprende o endereço dessa janela quando você abre o MemorIA uma vez. Antes disso, ele leva você ao MemorIA, já com a janela aberta.
@@ -487,6 +551,8 @@ A **Categoria** só aparece com as categorias ligadas. Na folha nova, o **Escrev
 Mande no CorrerIA a foto de uma página ou um PDF e peça para guardar num bloco. A IA do MemorIA lê, com o **Usar IA** ligado, e o CorrerIA mostra o que achou antes de guardar.
 
 ### Análises e O ano da casa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/ano-da-casa.webp" width="260" alt="O ano da casa"></p>
 
 Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números dos **Gráficos** daqui, cada um com o sinal de bom ou ruim. A página **O ano da casa** do CorrerIA usa os mesmos números, ano a ano. Ele só lê.
 
@@ -533,6 +599,8 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 ### Exportar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/exportar.webp" width="260" alt="O cartão Exportar"></p>
+
 - **Tudo (ZIP)**: o `memoria.json`, uma planilha e um arquivo de texto (Markdown) por bloco.
 - **Planilha (CSV)**: abre no Excel, com a categoria, de quem é e quando foi arquivado cada bloco.
 - **Dados completos (JSON)**.
@@ -540,6 +608,8 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 **Baixar banco**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
 
 ### Backup na pasta share
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/backup.webp" width="260" alt="O cartão Backup"></p>
 
 **Criar backup** grava um `.zip` em `share/memoria`, que você acessa pela rede (por exemplo `\\homeassistant.local\share\memoria`, com o app Samba) ou pelo File editor. **Ver backups** abre a lista dos últimos, cada um com **Restaurar**.
 
@@ -549,14 +619,20 @@ Quem não preencheu nada não ganha backup sozinho.
 
 ### Apagados
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/apagados.webp" width="260" alt="Os Apagados"></p>
+
 As folhas e os blocos apagados nos últimos 30 dias. **Trazer de volta** põe cada um no lugar, com os horários e o que estava marcado no Agora. A folha de um bloco também apagado volta depois do bloco. O **Começar do zero** esvazia a lista.
 
 ### Importar
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/importar-dados.webp" width="260" alt="O cartão Importar"></p>
 
 - Um `.zip` ou `.json` do MemorIA, até 500 MB, troca tudo o que existe hoje: os blocos (com de quem é cada um e os arquivados), as categorias, as folhas e os períodos do dia. A IA escolhida e o CorrerIA continuam os daqui. Um arquivo maior: copie o `.zip` para `share/memoria` e use **Ver backups**.
 - Arquivos `.txt` e `.md`, um ou vários de uma vez, entram ao lado do que já existe. Cada arquivo vira um bloco novo, com o nome do título `#` ou do arquivo, e cada título `##`, uma folha. A janela mostra os blocos e as folhas antes. O arquivo de texto que o app exporta volta com a categoria, de quem é, os horários e a data de cada folha.
 
 ### Versões anteriores
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/versoes.webp" width="260" alt="As Versões anteriores"></p>
 
 O app guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
 
@@ -570,6 +646,8 @@ Um cartão onde o app começa diz **Os dados não abriram** e de quando é a có
 **Com o disco cheio**, uma faixa no alto de toda tela avisa que o que você mudar não fica guardado. O app tenta guardar de novo sozinho, a cada 30 segundos.
 
 ### O banco de dados
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
 
 Os blocos, as folhas, os ajustes, os apagados, as versões de cada folha, o histórico dos Gráficos e o Uso da IA ficam num banco SQLite, o `/data/memoria.db`, que entra no backup do Home Assistant. As fotos (`/data/fotos`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram.
 
@@ -587,11 +665,15 @@ Os blocos, as folhas, os ajustes, os apagados, as versões de cada folha, o hist
 
 ### Começar do zero
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/zero.webp" width="260" alt="O Começar do zero"></p>
+
 **Apagar tudo**, depois de confirmar, apaga tudo, menos as configurações. Antes, uma cópia vai para **Versões anteriores**.
 
 - **Saem** os blocos e as folhas. **Ficam** as categorias, os horários e os ajustes.
 
 ## Quem abre este app
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/quem-abre.webp" width="260" alt="Quem abre este app"></p>
 
 Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem abre o MemorIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
 
@@ -631,6 +713,8 @@ Clicar numa aba já põe o cursor no **Procurar** dela. O contorno do foco só a
 
 ### Procurar, Abrir tudo e Fechar tudo
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/procurar-ajustes.webp" width="260" alt="O Procurar das Configurações"></p>
+
 No alto de **Mais › Configurações**, o campo **Procurar** filtra os cartões de todas as abas enquanto você escreve. Acento e maiúscula não contam. O X limpa, e tudo volta. A **Memória da IA** tem o mesmo campo, com duas frases ou mais.
 
 Em **Blocos**, o **Procurar** fica sempre à vista, também com um bloco só. Ele acha pelo nome, pela categoria ou por de quem é, com as palavras em qualquer ordem. A tela **Folhas** procura nas folhas.
@@ -648,11 +732,15 @@ O que não pode ficar vazio tem a borda na cor do app: o nome de uma categoria e
 
 ### Mudanças sem salvar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/mudancas.webp" width="260" alt="Salvar as mudanças?"></p>
+
 Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, pelo Esc, pelo Voltar ou tocando fora, o app pergunta **Salvar as mudanças?**. **Descartar** fecha sem salvar e **Salvar** salva. Tocar fora da pergunta continua editando; o Voltar de novo fecha sem salvar.
 
 Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos no fim dela: numa janela comprida, não precisa rolar até eles.
 
 ## Aparência
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/aparencia.webp" width="260" alt="A aba Aparência"></p>
 
 Em **Mais › Configurações › Aparência**:
 
@@ -664,6 +752,8 @@ Em **Mais › Configurações › Aparência**:
 As capas e as categorias usam as mesmas 12 cores. Dentro de um bloco, vale a cor da capa dele. O Relatório segue o tema.
 
 ## Atalho no celular
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/atalho.webp" width="260" alt="O Atalho no celular"></p>
 
 Para abrir o MemorIA direto da tela inicial do celular Android, sem passar pelo menu do Home Assistant:
 
@@ -685,6 +775,8 @@ O CorrerIA também abre num site próprio, hospedado por você, com o Home Assis
 O passo a passo do site está no manual do CorrerIA.
 
 ## Sobre
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/sobre.webp" width="260" alt="O Sobre"></p>
 
 **Mais › Sobre**, a última linha do Mais, mostra:
 

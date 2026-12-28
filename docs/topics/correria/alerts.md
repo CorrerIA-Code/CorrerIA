@@ -1,5 +1,7 @@
 ## Resumo do dia e da semana
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/resumo.webp" width="260" alt="O cartão Resumo"></p>
+
 Em **Mais › Configurações › Opções › Resumo**, duas chaves, desligadas de início:
 
 - **Resumo do dia**: no **Horário** escolhido (07:30 de início), um aviso curto no celular de **Quem recebe**: os compromissos e os remédios de hoje, as tarefas, as contas de hoje e dos próximos 3 dias, o tempo, os consumíveis que acabam na semana e os gastos fora do padrão. O que não tem nada fica de fora.
@@ -9,6 +11,8 @@ O texto inteiro fica na Conversa de cada pessoa. É uma chamada à IA por dia (d
 
 ## Avisos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/avisos.webp" width="260" alt="O cartão Avisos"></p>
+
 Em **Mais › Configurações › Opções › Avisos**. Cada um tem o **Quem recebe** e o **Testar no meu celular**. Os celulares são os ligados a cada pessoa no Home Assistant, em **Configurações > Pessoas**. Pela Conversa dá para ver e mudar as opções.
 
 - **App parado** (ligado de início): depois de 30 minutos sem resposta de um app, um aviso no sino do Home Assistant (no site, no aparelho de quem administra). Some sozinho quando o app volta.
@@ -16,6 +20,8 @@ Em **Mais › Configurações › Opções › Avisos**. Cada um tem o **Quem re
 - **Modelo novo de IA** (desligado de início; com a chave de uma das IAs): só os modelos que a lista oferece.
 
 ### Saiu e esqueceu ligado
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/saiu.webp" width="260" alt="Saiu e esqueceu ligado"></p>
 
 Desligado de início. Cinco minutos depois que o último sai de casa, um aviso com o que ficou ligado ou aberto. Ele só avisa: nada apaga sozinho.
 
@@ -26,6 +32,8 @@ Desligado de início. Cinco minutos depois que o último sai de casa, um aviso c
 
 ### Chegou em casa
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/chegou.webp" width="260" alt="Chegou em casa"></p>
+
 Desligado de início. Avisa quando a pessoa chega e, na hora marcada, se ela ainda não chegou. Em **Nova chegada**:
 
 - **Pessoa** e **Lugar**: a casa ou uma zona do Home Assistant, criada em **Configurações > Áreas, etiquetas e zonas**. No site sem ele, em **Administrar o site**, em **Lugares e tempo**.
@@ -35,6 +43,8 @@ Desligado de início. Avisa quando a pessoa chega e, na hora marcada, se ela ain
 - Quem é acompanhado recebe um aviso quando a chegada é criada ou muda, e a lista aparece para todos. Só quem administra cria e muda. São até 20. A localização chega com alguns minutos de diferença.
 
 ### Despertador de amanhã
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/despertador.webp" width="260" alt="O Despertador de amanhã"></p>
 
 Desligado de início; precisa do CronologIA. Na véspera (21:00 de início), compara o despertador do celular com o primeiro compromisso da manhã. O aviso sai se ele toca depois, menos de 30 minutos antes ou não existe: «Dentista às 07:30, e o despertador está para as 08:00.»
 

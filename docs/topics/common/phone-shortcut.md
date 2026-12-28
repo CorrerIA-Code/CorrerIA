@@ -2,6 +2,8 @@
 
 ## Atalho no celular
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/atalho.webp" width="260" alt="O Atalho no celular"></p>
+
 Para abrir o {{nome}} direto da tela inicial do celular Android, sem passar pelo menu do Home Assistant:
 
 1. Em **Mais › Configurações › Opções › Atalho no celular**, toque em **Copiar**, junto do **Caminho** (algo como `/app/a1b2c3d4_{{atalho}}`).

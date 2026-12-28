@@ -5,9 +5,9 @@
 
 Os filmes, as séries, os jogos e os livros: o que cada pessoa quer ver, jogar ou ler, o que já terminou, onde parou, o que vai sair, onde assistir no Brasil e em que plataformas jogar.
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/concluidos.png" width="260" alt="Os Concluídos"></p>
-
 ## Primeiro passo: a chave do TMDB
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/tmdb.webp" width="260" alt="O cartão do TMDB"></p>
 
 No começo, o **Agora** mostra **Vamos começar**: conectar as contas, adicionar o primeiro título, ligar os livros ou importar um backup. O cartão some com o primeiro título.
 
@@ -21,6 +21,8 @@ As chaves ficam só no app, e a tela mostra só o fim delas. Elas não vão no E
 
 ### Os jogos: a conta do IGDB
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/igdb.webp" width="260" alt="O cartão do IGDB"></p>
+
 Os jogos e as capas deles vêm do [IGDB](https://www.igdb.com/), da Twitch, de graça:
 
 1. Entre no [Twitch Developers](https://dev.twitch.tv/console) com uma conta da Twitch (ela precisa da verificação em duas etapas ligada).
@@ -32,9 +34,13 @@ Os nomes e as sinopses dos jogos vêm em inglês: o IGDB não tem português.
 
 ### O que controlar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/controlar.webp" width="260" alt="O que controlar"></p>
+
 Em **Configurações › Opções › O que controlar**, ligue as séries, os filmes, os jogos e os livros: pelo menos um. Os livros começam desligados. O que fica desligado some da tela, do CorrerIA e dos sensores. Nada é apagado, e tudo volta ao ligar de novo.
 
 ### Guardar o que foi concluído
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/guardar.webp" width="260" alt="O cartão Concluídos"></p>
 
 Em **Configurações › Opções › Concluídos** (ligado de início), o que você já viu, jogou ou leu fica nos **Concluídos**, nos gráficos e no relatório.
 

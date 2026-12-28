@@ -3,6 +3,9 @@
 ### Mandar fotos e arquivos na Conversa
 
 ###### Menos: OdisseIA
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/clipe.webp" width="260" alt="O clipe da Conversa"></p>
+
+###### Menos: OdisseIA
 O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem:
 
 - **Tirar foto**: a câmera do app, várias fotos seguidas. **Pronto** volta com todas.
@@ -32,6 +35,8 @@ Aqui, o que você falou vai para a caixa, para conferir antes de enviar.
 ###### Em todos
 
 ### Perguntas prontas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/perguntas.webp" width="260" alt="Editar perguntas"></p>
 
 ###### Só: ResolvIA, CronologIA, MemorIA, OdisseIA
 Com a conversa vazia, aparecem 6 perguntas: é só tocar. Depois, o ✨ ao lado da caixa abre as mesmas.

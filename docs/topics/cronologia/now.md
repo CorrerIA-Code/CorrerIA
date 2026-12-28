@@ -15,4 +15,6 @@ O número vermelho ao lado de **Agora** conta o que precisa de atenção: reméd
 
 ### Lembrar alguém
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/lembrar.webp" width="260" alt="Lembrar alguém"></p>
+
 Na ficha de uma **rotina** ou **manutenção** que falta, o botão abre as pessoas que têm o celular ligado no Home Assistant. A escolhida recebe «Ana lembrou», com o nome da rotina e os botões **Concluir** e **Mais tarde (1 h)**. É um lembrete por rotina a cada hora. O aviso sai do celular quando ela é feita em qualquer lugar.

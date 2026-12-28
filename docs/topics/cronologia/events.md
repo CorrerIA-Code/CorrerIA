@@ -1,6 +1,6 @@
 ## Criar, editar e apagar
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/importar.png" width="260" alt="Eventos de uma mensagem"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/novo-evento.webp" width="260" alt="Um evento novo"></p>
 
 O **Adicionar** cria um evento, uma **tarefa do ResolvIA** ou um **modelo** (remédio, conta, rotina, manutenção), ou traz eventos de uma mensagem, de uma foto ou de um arquivo .ics. Num evento, **De quem** escolhe a pessoa, e ele vai para o calendário dela, ou um calendário que não é de ninguém, como Casa.
 
@@ -23,6 +23,8 @@ O que dá para fazer depende do calendário, e o CronologIA só mostra os botõe
 
 ### Os campos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/campos.webp" width="260" alt="Os campos de um evento"></p>
+
 O nome vem primeiro e fica sempre aberto. Os outros campos fecham num toque no título e mostram ao lado o escolhido (**Começa · Hoje**); o aparelho lembra. As chaves da janela, como o **Pular feriados**, ficam em **Opções**, no fim.
 
 - **Começa** é o dia: **Hoje**, **Amanhã**, **Sábado**, **Próx. semana** ou **Outra data**, que abre o mês. ‹ e › trocam o mês, e tocar no nome dele mostra os meses do ano. Numa data que já passou, os atalhos são **Hoje** e **Ontem**.
@@ -33,6 +35,8 @@ O nome vem primeiro e fica sempre aberto. Os outros campos fecham num toque no t
 
 ### A data escrita no nome
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/data-no-nome.webp" width="260" alt="A data escrita no nome"></p>
+
 No evento, na tarefa e na conta, «Dentista sexta às 15h» já marca o dia e a hora. O trecho fica pintado no campo e, ao adicionar, sai do nome. Um toque na data que aparece embaixo desfaz: ela fica no nome, e o dia volta ao de antes. O evento mantém a duração que tinha.
 
 - Valem hoje, amanhã, depois de amanhã, os dias da semana, «dia 15», «15/01», «15 de janeiro», «daqui a 3 dias», «semana que vem», «fim de semana», «mês que vem», «fim do mês» e a hora («às 10h», «às 3 da tarde», «ao meio-dia»); na conta, só o dia. Com a janela aberta num dia do calendário, «às 15h» vale nesse dia.
@@ -40,6 +44,8 @@ No evento, na tarefa e na conta, «Dentista sexta às 15h» já marca o dia e a 
 - Com o dia já escolhido nos botões, o app não mexe em nada. Na rotina, no remédio e na manutenção, a data continua nos botões. Funciona sem IA e sem internet.
 
 ### Achar um horário livre
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/horario-livre.webp" width="260" alt="Achar um horário livre"></p>
 
 Ligue em **Mais › Configurações › Opções › Adicionar**. No **Horário** do evento aparece o botão **Achar um horário livre**. Escolha **Quem vai**, a **Duração**, a semana e a parte do dia: a janela mostra três horários em que ninguém tem nada, um por dia, e **Mostrar outros** traz os seguintes. Toque num deles, e o evento volta com o dia e a hora preenchidos.
 
@@ -51,11 +57,15 @@ Com a chave ligada, a **Conversa** e o CorrerIA respondem a «quando dá para ja
 
 ### Mandar para quem é de fora
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/mandar.webp" width="260" alt="Mandar"></p>
+
 Ligue em **Mais › Configurações › Opções › Adicionar**. Num evento que não acabou, **Mandar** mostra a mensagem pronta: o nome, o dia, a hora, o endereço, o mapa e um link que abre o Google Agenda de quem recebe com o evento preenchido. **WhatsApp** abre a lista de conversas para você escolher e enviar; **Copiar** serve para outro lugar, como o e-mail.
 
 As observações só vão com **Com as observações** marcado. Se o evento mudar depois, quem recebeu não fica sabendo: mande de novo.
 
 ### Contar os dias
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/contar-dias.webp" width="260" alt="Contar os dias"></p>
 
 Ligue em **Mais › Configurações › Opções › Adicionar**. Num evento de hoje em diante, **Contar os dias** mostra 12 figuras, com a do nome do evento já escolhida. Daí em diante, o cartão **Contando os dias** aparece no Agora, e uma faixa, no alto da **Tela cheia**.
 

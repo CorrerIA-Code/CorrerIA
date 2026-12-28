@@ -1,5 +1,7 @@
 ## Reposição
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/reposicao.webp" width="260" alt="Uma reposição nova"></p>
+
 Em **Mais › Reposição** fica o que você compra de tempos em tempos: o filtro de água, a ração, o remédio de todo mês. O **+** abre a janela: escreva o item e escolha **A cada** quantos dias, semanas ou meses (de 1 a 365). O tempo conta do dia em que o item entrou.
 
 - **Para repor**, no alto do Agora: o que já venceu e o que vence nos próximos 7 dias. **Pôr na lista** e **Já tenho** contam de novo a partir de hoje. **Pôr todos na lista** põe os que faltam. Um item que volta a cada semana ou menos só aparece depois de um dia.
@@ -7,6 +9,8 @@ Em **Mais › Reposição** fica o que você compra de tempos em tempos: o filtr
 - **Comprei hoje** de um item que está aqui recomeça a contagem e pergunta **Dura quanto tempo?**. A resposta vira o **A cada**.
 
 ### Com os outros apps
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/reposicao-opcoes.webp" width="260" alt="O cartão Reposição"></p>
 
 Em **Mais › Configurações › Opções › Reposição** (desligadas de início):
 

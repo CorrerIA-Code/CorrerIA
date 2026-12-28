@@ -1,5 +1,7 @@
 ## Tarefas do ResolvIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/resolvia.webp" width="260" alt="O cartão Tarefas do ResolvIA"></p>
+
 O **ResolvIA** guarda as tarefas nas listas do Home Assistant (`todo.*`), e o CronologIA mostra essas mesmas tarefas na agenda. Vem desligado: ligue em **Mais › Configurações › Integrações › Tarefas do ResolvIA › Usar a integração**. No mesmo cartão, escolha quais listas entram e se elas aparecem no calendário.
 
 As tarefas **com prazo** aparecem:
@@ -18,6 +20,8 @@ Com **Mais › Configurações › Integrações › Tarefas do ResolvIA › Tar
 
 ### Levar para o ResolvIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/levar-resolvia.webp" width="260" alt="Levar para o ResolvIA"></p>
+
 As **manutenções** e as **rotinas da casa** podem aparecer também como tarefas numa lista do ResolvIA. Em **Mais › Configurações › Integrações › Tarefas do ResolvIA › Levar para o ResolvIA**, escolha a lista das **Manutenções** e a da **Rotina da casa**. Podem ser a mesma; **Nenhuma** não leva. A lista precisa aceitar criar e editar tarefas: a **Lista de tarefas local** serve, as da Alexa, não.
 
 - Cada uma vira **uma** tarefa, com a próxima data, o horário e os pontos. A de só uma vez que ficou por fazer continua na lista, atrasada.
@@ -28,6 +32,8 @@ As **manutenções** e as **rotinas da casa** podem aparecer também como tarefa
 
 ### Trazer uma lista para o CronologIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/trazer-lista.webp" width="260" alt="Trazer uma lista"></p>
+
 O caminho contrário. Em **Mais › Configurações › Integrações › Tarefas do ResolvIA › Trazer uma lista para o CronologIA**, escolha uma lista. Cada tarefa vai virar uma **Rotina da casa**:
 
 - a que se repete vira **Depois de feita**, com os mesmos dias; a que não se repete vira **Só uma vez**;
@@ -37,6 +43,8 @@ O caminho contrário. Em **Mais › Configurações › Integrações › Tarefa
 Desmarque o que não quiser, escolha o calendário e toque em **Trazer**. O que já tem uma rotina com o mesmo nome vem desmarcado. As tarefas trazidas **saem da lista do ResolvIA**, com a repetição e os pontos. Se a lista não deixar apagar, elas ficam lá também.
 
 ### Preparar festas e viagens
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/preparar.webp" width="260" alt="Preparar festas e viagens"></p>
 
 As tarefas de uma festa ou de uma viagem, com o prazo contado para trás a partir do dia do compromisso. Começa desligado.
 

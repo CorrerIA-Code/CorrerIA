@@ -23,6 +23,8 @@ No começo, o **Agora** mostra **Vamos começar**: a primeira rotina, o primeiro
 
 ### As telas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/mais.webp" width="260" alt="O Mais"></p>
+
 A barra de baixo tem **Agora**, **Calendário**, **Adicionar**, **Recompensas** e **Mais**. Com o placar desligado, **Rotinas** fica no lugar das Recompensas.
 
 O **Mais** é um menu. Cada linha abre a sua tela, e o **‹ Mais** no alto, o Voltar do celular e arrastar para a direita voltam:
@@ -34,6 +36,8 @@ O **Mais** é um menu. Cada linha abre a sua tela, e o **‹ Mais** no alto, o V
 O que está oculto ou pausado de propósito fica no fim da lista, fechado, com quantos são (**Ocultos (2)**, **Pausadas (3)**). Tocar abre.
 
 ### No computador
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/computador.webp" width="520" alt="No computador"></p>
 
 Com a tela larga (1000 pixels ou mais), as abas de baixo viram uma **barra lateral**, com as telas e um **mês pequeno**. Ele tem os pontinhos dos eventos, o dia verde com tudo feito, o vermelho com algo que ficou para trás e a faixa das férias. Toque num dia para abri-lo no Calendário; o **Hoje** volta para a semana de hoje.
 

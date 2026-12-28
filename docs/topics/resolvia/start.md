@@ -10,6 +10,8 @@ Um painel para as **listas de tarefas**.
 
 ## Primeiros passos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/mais.webp" width="260" alt="O Mais"></p>
+
 No Home Assistant:
 
 1. Depois de instalar, toque em **Iniciar**.
@@ -31,6 +33,8 @@ O **Mais** é um menu. Cada linha abre a sua tela, e o **‹ Mais** no alto, o V
 Tocar no título de um cartão fecha ou abre; o aparelho lembra. Nas janelas, o mesmo vale para cada campo de escolhas, como Prazo, Cômodo e Cor. Fechado, o campo mostra ao lado o que está escolhido (**Lista · Casa**, **Prazo · Amanhã**).
 
 ### No computador
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/computador.webp" width="520" alt="No computador"></p>
 
 Com a tela larga (1000 pixels ou mais), as abas de baixo viram uma **barra lateral**, com as telas e as **listas**, cada uma com o que falta, e o **Procurar** acima delas. No alto, à direita, ficam a **Conversa**, o **Falar** e o **Adicionar item**.
 

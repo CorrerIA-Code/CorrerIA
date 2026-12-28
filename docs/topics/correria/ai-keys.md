@@ -1,5 +1,7 @@
 ## Claude API, Gemini API e ChatGPT API
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/gemini.webp" width="260" alt="O cartão Gemini"></p>
+
 Em **Configurações › Integrações**, os cartões **Gemini**, **Claude** e **ChatGPT**: a chave de cada um fica só no CorrerIA e serve também para os outros apps. Dá para usar um, dois ou os três. Só quem administra põe, troca e apaga as chaves e entra nas contas.
 
 - **Gemini**: crie a chave no [Google AI Studio](https://aistudio.google.com/apikey) (**Criar chave de API**). Para a pesquisa na internet funcionar e o Google não usar os textos, ligue o faturamento do projeto.
@@ -9,6 +11,8 @@ Em **Configurações › Integrações**, os cartões **Gemini**, **Claude** e *
 Cole e toque em **Salvar e testar**. Só o fim da chave aparece depois. **Apagar** tira.
 
 ### A IA de cada uso
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/ia-ajustes.webp" width="260" alt="O cartão IA"></p>
 
 No cartão **IA**:
 

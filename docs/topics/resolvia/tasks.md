@@ -1,6 +1,6 @@
 ## Tarefas
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/item.png" width="260" alt="Um item"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/importar.png" width="260" alt="Itens lidos pela IA"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/tarefas.webp" width="260" alt="As Tarefas"></p>
 
 A aba **Tarefas** mostra os pendentes de todas as listas que aparecem; as ocultas ficam fora. Digitar procura no texto, nas observações e, com o InventarIA, no cômodo e no equipamento, sem ligar para acentos nem para a ordem das palavras.
 
@@ -13,6 +13,8 @@ A aba **Tarefas** mostra os pendentes de todas as listas que aparecem; as oculta
 
 ### Selecionar: mover, alterar ou apagar vários
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/selecionar.webp" width="260" alt="Selecionar"></p>
+
 Segure um item ou toque em **Selecionar**, ao lado da contagem. Toque nos outros que vão junto, ou em **Todos**, que pega os que estão à vista. O **×**, o Voltar do celular e sair da tela desfazem a seleção.
 
 - **Mover** (dentro de uma lista): cada item vai com o prazo, a repetição, os pontos, os cômodos, os equipamentos, quem faz e os anexos.
@@ -23,6 +25,8 @@ Segure um item ou toque em **Selecionar**, ao lado da contagem. Toque nos outros
 O que uma lista não aceita fica como estava: prazo numa lista sem datas, mover de uma lista que não apaga e, numa tarefa com equipamento, o cômodo, que vem dele. O aviso no fim diz quantos mudaram. As manutenções e rotinas do CronologIA não entram: mude por lá.
 
 ### Dividir as tarefas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/dividir.webp" width="260" alt="Dividir as tarefas"></p>
 
 Ligue **Dividir as tarefas** em **Mais › Configurações › Opções › Quem faz**. Em **Tarefas** ou numa lista, toque em **Selecionar**, marque duas tarefas ou mais e toque em **Dividir**. A janela já abre com a parte de cada pessoa:
 

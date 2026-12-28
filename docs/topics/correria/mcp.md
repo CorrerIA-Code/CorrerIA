@@ -16,6 +16,8 @@ As IAs só conectam na porta **443**, a do https, sem porta no fim do endereço.
 
 ### As IAs conectadas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/conector.webp" width="260" alt="As IAs conectadas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/ias-conectadas.webp" width="260" alt="Aprovar no celular"></p>
+
 - Em **Ver e mudar**, a IA lê e faz o que você pedir. Em **Só ver**, só lê. Troque em **Conectados**; algumas IAs só percebem numa conversa nova.
 - Só quem administra aprova, recusa e escolhe. As mudanças ficam no nome de quem aprovou. Se essa pessoa sai do Home Assistant, a IA dela não entra mais.
 - **Desconectar** tira na hora, e **Desconectar todas**, todas de uma vez.
@@ -55,6 +57,8 @@ O Home Assistant sai para a internet pelo túnel, e a Cloudflare recebe as IAs n
 O WhatsApp pode usar o mesmo endereço. Com o túnel funcionando, a porta do roteador pode ser fechada.
 
 ## Outros MCPs na Conversa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/outros-mcps.webp" width="260" alt="Os Outros MCPs"></p>
 
 O contrário do conector: traz para a **Conversa** e o WhatsApp as ferramentas de outro serviço. Fica em **Configurações › MCP**, para quem administra, com a IA ligada.
 

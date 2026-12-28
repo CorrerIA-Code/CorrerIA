@@ -1,5 +1,7 @@
 ## Gráficos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
+
 Em **Mais › Gráficos**, o que vale agora. Sem a IA, é onde o app abre. Tudo se atualiza a cada 30 segundos; os gráficos gerais, a cada 5 minutos. Os Gráficos só mostram: para lançar, use o **Adicionar**.
 
 - **Hoje nos apps**: o que cada app diz que vale hoje, até 8 linhas de cada, com o atrasado em vermelho.
@@ -15,8 +17,12 @@ O app que não respondeu, ou que ainda não manda os números, aparece pelo nome
 
 ### O ano da casa
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/ano-da-casa.webp" width="260" alt="O ano da casa"></p>
+
 Em **Mais › O ano da casa**, um cartão por app com o que foi feito no ano: o número, os 12 meses, quem fez mais e o destaque. Nos **Filtros**, escolha o **Ano** e ligue **Mostrar valores em dinheiro** (desligado de início). **Baixar PDF** leva a mesma página. Cada app conta com o histórico que tem: «Contado desde 10/03/2026.»
 
 ## Relatório
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 
 Em **Mais › Relatório**: as rondas feitas, por ronda, cômodo e pessoa, as atrasadas e os gráficos gerais. O **Filtros** tem o **Período**, a **Ronda** e o **Mostrar histórico** (desligado de início). O **Baixar PDF** sai igual à tela. O **Em dia** conta só o que tem prazo.

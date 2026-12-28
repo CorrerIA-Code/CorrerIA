@@ -1,5 +1,7 @@
 ## Cômodos e equipamentos (InventarIA)
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/comodos.webp" width="260" alt="O cartão InventarIA"></p>
+
 Com o **InventarIA**, cada tarefa pode dizer em que cômodo é e de que equipamento é. Ligue em **Mais › Configurações › Integrações › InventarIA › Usar cômodos** e, no mesmo cartão, **Usar equipamentos** (desligados de início).
 
 **Usar cômodos**:

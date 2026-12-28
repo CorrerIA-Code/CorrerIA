@@ -1,5 +1,7 @@
 ## Conta de luz pelo consumo
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/luz.webp" width="260" alt="A Conta de luz"></p>
+
 Em **Mais › Configurações › Integrações › Conta de luz**, o app liga um fixo, a sua conta de luz, a um medidor de energia do Home Assistant, em kWh. Escolha o fixo, o medidor, o **Preço do kWh** e, se quiser, o **A mais (%)**, para o que o medidor não vê. A conta: kWh do mês × preço × (1 + o percentual).
 
 - O cartão mostra **Até hoje** e a **Projeção do mês**. O fixo fica com a projeção até ser pago. O valor fica travado, com o cadeado: marque como **Pago** para pôr o que veio na conta.
@@ -8,6 +10,8 @@ Em **Mais › Configurações › Integrações › Conta de luz**, o app liga u
 - O InventarIA usa esse preço no **Gasto de luz**, e o CorrerIA, para mostrar a energia em reais.
 
 ### A luz por horário compensa?
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/luz-horario.webp" width="260" alt="A luz por horário"></p>
 
 Na **tarifa branca**, a luz custa mais em 3 horas seguidas dos dias úteis, no começo da noite, tem um preço do meio pouco antes e pouco depois, e é mais barata no resto, no fim de semana e no feriado.
 
@@ -19,6 +23,8 @@ Ligue **Comparar com a luz por horário** no cartão e escolha a **Distribuidora
 - As horas de cada distribuidora são de dezembro de 2026 e podem mudar. O app pergunta à ANEEL só o nome da distribuidora.
 
 ## Salário por hora
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/salario-hora.webp" width="260" alt="O Salário por hora"></p>
 
 Para quem recebe pelas horas trabalhadas. Em **Mais › Configurações › Integrações › Salário por hora**, ligue **Atualizar o fixo pelas horas** e escolha o **Fixo (o salário)**, o **Valor da hora** e a **Estimativa** de horas do mês (160 de início). As horas de um mês viram o salário do mês seguinte.
 

@@ -13,11 +13,15 @@ As **contas a pagar, os fixos e as faturas do cartão** do GerencIA aparecem no 
 
 ## O que sai no OdisseIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/odisseia.webp" width="260" alt="O cartão OdisseIA"></p>
+
 Os **episódios**, as **estreias** dos filmes e os **lançamentos** dos jogos da lista do OdisseIA aparecem na agenda, no dia em que saem, até 30 dias à frente. Vem desligado: ligue em **Mais › Configurações › Integrações › OdisseIA › O que sai na agenda**.
 
 É só para ler: não tem **Feito** e não conta no número do Agora. O toque abre a ficha, com o episódio, o dia, de quem é e o **Abrir o OdisseIA**.
 
 ## MemorIA no Agora
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/memoria.webp" width="260" alt="A folha no Agora"></p>
 
 O **Agora** ganha um cartão com a folha do MemorIA que vale agora, desenhada como lá. Vem desligado: ligue em **Mais › Configurações › Integrações › MemorIA › Trechos no Agora**. Não há mais nada a configurar.
 
@@ -26,6 +30,8 @@ O **Agora** ganha um cartão com a folha do MemorIA que vale agora, desenhada co
 - Com o **Fica no Agora** do MemorIA, o cartão diz até quando a folha vale. Passado esse tempo, ele some até a próxima.
 
 ### Como se faz
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/como-se-faz.webp" width="260" alt="O cartão MemorIA"></p>
 
 Uma rotina, uma manutenção ou um remédio pode ter a folha do MemorIA que explica o passo a passo. Serve para os filhos, a babá e a diarista.
 

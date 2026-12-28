@@ -1,6 +1,6 @@
 ## Rondas
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rondas.png" width="260" alt="Uma ronda"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rondas-ajustes.webp" width="260" alt="O cartão Rondas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rondas.png" width="260" alt="Uma ronda"></p>
 
 Uma ronda é um roteiro pronto que passa pelos apps, **uma pergunta de cada vez**, na Conversa e no **WhatsApp**. Ligue em **Configurações › Opções**. Comece por **Roteiros**, no alto da Conversa. **Mais › Rondas** tem todas, para editar.
 
@@ -13,6 +13,8 @@ Uma ronda é um roteiro pronto que passa pelos apps, **uma pergunta de cada vez*
 **Pelo WhatsApp**: mande **ronda** e responda com o número ou o nome, ou mande direto **ronda da casa cozinha**. Cada etapa chega com os botões **Próxima** e **Sair da ronda**; **voltar** volta uma. Parada por duas horas, ela acaba. As feitas, aqui e lá, ficam em **Últimas rondas**, em **Mais › Configurações › Opções › Rondas**.
 
 ### As rondas prontas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/escolher-ronda.webp" width="260" alt="A escolha da ronda"></p>
 
 Cada uma lê o que há nos apps e só pergunta o que dá para fazer: com nada para fazer, a pergunta não aparece.
 
@@ -46,6 +48,8 @@ Cada uma lê o que há nos apps e só pergunta o que dá para fazer: com nada pa
 - **Ronda da viagem**: o modo férias, as contas do período, os remédios para levar, as compras e a casa.
 
 ### Criar e mudar rondas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/lista-rondas.webp" width="260" alt="As rondas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/nova-ronda.webp" width="260" alt="A Nova ronda"></p>
 
 Em **Mais › Rondas**, cada uma tem o **Editar**, e o **Adicionar** cria a **Nova ronda**:
 

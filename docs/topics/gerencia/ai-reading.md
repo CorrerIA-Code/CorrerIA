@@ -1,5 +1,7 @@
 ## Ler com IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/ler-com-ia.webp" width="260" alt="Ler com IA"></p>
+
 A IA lê a fatura do cartão em PDF, uma nota, um recibo, um extrato, uma mensagem ou o print do banco e da corretora. Em **Adicionar › Ler com IA**, ou nos quadrinhos **Colar mensagem**, **Escolher fotos ou PDF**, **Digitalizar com IA** e **Falar** da Nova despesa e do Novo investimento. No computador, dá também para colar ou arrastar o arquivo. O **Digitalizar com IA** fotografa até 4 páginas.
 
 A IA separa sozinha os **gastos**, os **recebimentos**, as **contas a pagar e a receber** e os **investimentos**. Você confere:
@@ -15,6 +17,8 @@ Uma fatura muito grande pode passar do limite da resposta da IA. O app tenta uma
 
 ### Trazer o extrato
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/extrato.webp" width="260" alt="Trazer o extrato"></p>
+
 Quase todo banco deixa baixar o extrato e a fatura num arquivo **OFX** ou **CSV**. O GerencIA lê esse arquivo sem IA e não guarda.
 
 1. Toque em **Adicionar › Trazer o extrato** e escolha o arquivo, de até 3 MB e 1.000 lançamentos.
@@ -27,6 +31,8 @@ Quase todo banco deixa baixar o extrato e a fatura num arquivo **OFX** ou **CSV*
 
 ### Faturas com senha
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/senhas.webp" width="260" alt="Uma senha nova"></p>
+
 Em **Mais › Configurações › Integrações › Senhas dos PDFs**, cadastre as senhas de sempre, até 20, com um nome para lembrar. Cada fatura tenta todas sozinha, e a IA recebe o arquivo já aberto.
 
 - Se nenhuma servir, a janela pede a **Senha do PDF**. **Guardar para as próximas faturas** vem ligado.
@@ -34,6 +40,8 @@ Em **Mais › Configurações › Integrações › Senhas dos PDFs**, cadastre 
 - O app abre as proteções comuns de PDF (RC4 e AES de 128 e 256 bits). Se mesmo com a senha certa ele não abrir, mande um print da fatura.
 
 ### Faturas por e-mail
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/faturas-email.webp" width="260" alt="As Faturas por e-mail"></p>
 
 O app lê sozinho as faturas que chegam no seu e-mail. Nada é lançado sem você conferir.
 
@@ -61,6 +69,8 @@ A fatura lida aparece nos **Avisos** do Agora. **Adicionar** grava o que está m
 
 ### Compras do cartão pelo aviso do banco
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/compras-cartao.webp" width="260" alt="As Compras do cartão"></p>
+
 O banco avisou no celular, e a compra aparece no **Agora** para conferir. Não usa IA. Vem desligado.
 
 1. Em **Mais › Configurações › Integrações › Compras do cartão**, ligue **Trazer as compras do aviso do banco**.
@@ -78,6 +88,8 @@ O banco avisou no celular, e a compra aparece no **Agora** para conferir. Não u
 
 ### Bancos pelo Open Finance
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/open-finance.webp" width="260" alt="Os Bancos pelo Open Finance"></p>
+
 O extrato das contas e as compras dos cartões chegam sozinhos ao **Agora**, para conferir. Não usa IA. Vem desligado. Quem lê os bancos é a [Pluggy](https://meu.pluggy.ai), uma empresa de fora, com a sua autorização: **o extrato passa por ela**. O Meu Pluggy, para uso pessoal, hoje é de graça.
 
 1. Abra o [Meu Pluggy](https://meu.pluggy.ai), crie a sua conta e ligue os seus bancos.
@@ -92,5 +104,7 @@ O extrato das contas e as compras dos cartões chegam sozinhos ao **Agora**, par
 - As chaves ficam só aqui, fora da exportação. O CPF ou CNPJ de quem pagou ou recebeu não fica guardado. Só quem administra mexe nas chaves e nas contas.
 
 ### Atualizar saldos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/saldos.webp" width="260" alt="Atualizar investimentos"></p>
 
 Para uma lista com o valor de agora de cada investimento, como a que um terceiro manda no WhatsApp. Em **Adicionar › Atualizar saldos**, no **Novo investimento** ou na Carteira, diga de quem são e cole a lista ou mande o print. A conferência mostra o **aporte** (ou o resgate) de cada um. Dá para trocar o investimento da linha; o que não tiver correspondente vira um novo. **Atualizar** grava tudo de uma vez.

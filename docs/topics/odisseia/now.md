@@ -16,6 +16,8 @@ O **ingresso** do alto mostra quantos episódios, filmes e jogos saem hoje. Sem 
 
 ### O que ver hoje
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/sorteio.webp" width="260" alt="O que ver hoje"></p>
+
 No fim do cartão **Quero ver**, sorteia um filme ou uma série que ninguém começou e que já estreou. O que está numa assinatura ou de graça tem o triplo da chance. Na janela:
 
 - **Quem** (com o **Marcar quem vê** ligado): começa com quem está em casa, pelo Home Assistant. Entram os títulos marcados para todos os escolhidos e os que não têm ninguém marcado.

@@ -1,6 +1,6 @@
 ## Escrever e virar a página
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/trecho.png" width="260" alt="Uma folha"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/virar.png" width="260" alt="Virar a página"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/trecho.png" width="260" alt="Uma folha"></p>
 
 - Toque na folha e escreva. Tudo é salvo sozinho. Um texto maior que uma folha (50 mil letras) segue em folhas novas.
 - **Borda direita** da folha: vira para a próxima; na última, para uma folha nova. **Borda esquerda**: volta. Arrastar o dedo na folha também vira.
@@ -13,6 +13,8 @@ O **⋯** da folha tem o horário próprio, mover para outro bloco, **Adicionar 
 **Versões desta folha** mostra como ela era antes, com a data e o texto. **Voltar a esta** traz o texto de volta. O app guarda uma versão quando a folha muda depois de uma hora parada; ficam as 5 últimas.
 
 ### Caixas de marcar e Pronto
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/escrever.webp" width="260" alt="A barra da escrita"></p>
 
 Escrevendo, a barra logo acima do teclado tem **Caixa de marcar**, **Negrito**, **Maior**, **Cor**, **Emoji**, **Foto** e **Pronto**, que sai da escrita. Tocar de novo num deles tira. Fora da escrita, a **Caixa de marcar** fica no alto da folha.
 
@@ -34,6 +36,8 @@ Fora da escrita, um toque na caixa marca como feito, e outro desmarca. No **Agor
 
 ### Procurar nas fotos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/procurar-fotos.webp" width="260" alt="O cartão Procurar"></p>
+
 Com a chave ligada, **Folhas** acha também pelo que há nas fotos: quem procura «chuveiro» acha a foto do quadro de luz com os nomes dos disjuntores. Ligue em **Mais › Configurações › Opções › Procurar**. A chave só aparece com o **Usar IA** ligado, e a IA escolhida precisa ler fotos.
 
 - A IA lê cada foto nova uma vez, cerca de 20 segundos depois da última mudança na folha, e escreve em poucas palavras o que há nela e o texto que aparece. No **Uso da IA**, é «Descrever foto da folha».
@@ -44,6 +48,8 @@ Com a chave ligada, **Folhas** acha também pelo que há nas fotos: quem procura
 - A foto levada para outra folha aproveita a descrição. Desligando a chave, as descrições já escritas continuam valendo na busca.
 
 ### Links
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/links.webp" width="260" alt="Links numa folha"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/adicionar-link.webp" width="260" alt="Adicionar link"></p>
 
 Um endereço escrito ou colado na folha (`https://…` ou `www.…`) aparece como uma etiqueta curta: o nome que você deu ou, sem nome, o site e o que foi buscado. Tocar abre o link fora do app. Só abrem endereços `http` e `https`. Escrevendo, os endereços aparecem inteiros.
 
@@ -59,6 +65,8 @@ Um telefone com DDD escrito na folha ganha o **Ligar** ao lado dele e, no celula
 
 ### Wi-Fi da visita
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/wifi.webp" width="260" alt="O Wi-Fi da visita"></p>
+
 Em **⋯ › Wi-Fi da visita**, escreva o **Nome da rede** e a **Senha**, como estão no roteador. A folha passa a mostrar, no alto, um QR Code grande: a visita aponta a câmera do celular e entra na internet, sem ninguém ditar a senha.
 
 - **Mostrar a senha**: ela fica escondida até o toque, e se esconde de novo quando você sai da folha.
@@ -72,9 +80,13 @@ Em **⋯ › Wi-Fi da visita**, escreva o **Nome da rede** e a **Senha**, como e
 
 ### Caderno aberto na tela grande
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/caderno-aberto.webp" width="520" alt="O caderno aberto"></p>
+
 Numa tela larga (a partir de 1200 pixels ao lado da barra lateral, ou de 1100 na Tela cheia), o bloco aberto e o Agora mostram o caderno aberto, com a folha atual nas duas páginas. As linhas que não cabem na esquerda vão para a direita, que rola. Dá para escrever nas duas, e as setas do teclado atravessam a espiral.
 
 ### Modo de ver: Caderno ou Rolar
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/modo-de-ver.webp" width="260" alt="O Modo de ver"></p>
 
 Em **Mais › Configurações › Opções › Modo de ver**, para todos:
 
@@ -84,6 +96,8 @@ Em **Mais › Configurações › Opções › Modo de ver**, para todos:
 A Tela cheia continua um caderno.
 
 ### Tela cheia
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/caderno-aberto.webp" width="520" alt="A Tela cheia"></p>
 
 Numa tela larga, o botão **Tela cheia**, no Agora, deixa só o caderno, na largura toda. Um bloco aberto também fica na tela cheia, e o navegador ocupa o monitor todo, quando deixa.
 

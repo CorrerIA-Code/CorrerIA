@@ -1,5 +1,7 @@
 ### Gravar conversa
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/gravar.webp" width="260" alt="Gravar conversa"></p>
+
 Para uma consulta, uma reunião da escola ou uma visita técnica, de até 2 horas.
 
 1. No CorrerIA, ponha a chave do Gemini e ligue **Dividir com os outros apps**, em **Chaves para os apps**. No MemorIA, ligue **Usar com o CorrerIA**.

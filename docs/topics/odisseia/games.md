@@ -1,5 +1,7 @@
 ## Novidades dos jogos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/novidades-jogos.webp" width="260" alt="As Novidades dos jogos"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/jogo.webp" width="260" alt="Um jogo"></p>
+
 Em **Configurações › Opções › Novidades dos jogos** (desligada de início; aparece com o **Usar IA** e os **Jogos** ligados). A IA procura na internet as novidades dos jogos que você acompanha: atualizações, temporadas, expansões, eventos, o fim dos servidores e anúncios. Cada uma tem um resumo curto, a data e o link da fonte. São só as dos últimos 6 meses e as já anunciadas, até 4 por jogo.
 
 - **Quem é acompanhado**: os jogos em **Quero jogar** entram sozinhos. Na ficha, **Deixar de fora** tira e **Acompanhar** põe de volta. Um **Jogado** só entra com o **Acompanhar**.
@@ -10,6 +12,8 @@ Em **Configurações › Opções › Novidades dos jogos** (desligada de iníci
 Desligar tira tudo isso da tela e não chama mais a IA. O que foi achado continua guardado.
 
 ## As lojas de jogos e o Menor preço
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/lojas-jogos.webp" width="260" alt="As Lojas de jogos"></p>
 
 Em **Configurações › Integrações › Lojas de jogos**, com os **Jogos** ligados, cada loja tem a sua chave (desligada de início). As lojas só são lidas: o app nunca compra, muda ou instala nada. A senha nunca fica guardada; a chave ou a sessão de cada loja fica só no app.
 
@@ -28,9 +32,13 @@ Se uma loja mudar o acesso, aparece «A Steam mudou o acesso» só nela. **Desco
 
 ### Biblioteca de jogos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/biblioteca.webp" width="260" alt="A Biblioteca de jogos"></p>
+
 **Mais › Biblioteca de jogos** (com uma loja ligada) junta os jogos de todas as lojas, um por jogo, com as lojas, as horas somadas e quando jogou, os últimos primeiro. Embaixo, a **Lista de desejos da Steam**, com o preço. Nada entra sozinho na lista: toque num jogo e em **Pôr na lista**. O que já está na lista tem o **Abrir na lista**.
 
 ### Preços dos jogos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/precos-jogos.webp" width="260" alt="Os Preços dos jogos"></p>
 
 Também em Integrações:
 

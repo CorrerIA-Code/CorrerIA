@@ -1,8 +1,10 @@
 ## Itens e cômodos
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/comodo.png" width="260" alt="Um cômodo"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/ia.png" width="260" alt="Itens de uma foto"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/adicionar.webp" width="260" alt="O Adicionar"></p>
 
 ### Adicionar item
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/novo-item.webp" width="260" alt="O Novo item"></p>
 
 O **Nome** vem primeiro. Os outros campos fecham num toque no título e mostram ao lado o que está escrito. O valor é o que você quiser registrar, somando todas as unidades.
 
@@ -14,15 +16,21 @@ O **Nome** vem primeiro. Os outros campos fecham num toque no título e mostram 
 
 ### Catalogar itens com IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/catalogar.webp" width="260" alt="Catalogar itens com IA"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/ia.png" width="260" alt="Itens de uma foto"></p>
+
 Tire uma foto de uma prateleira ou de um canto e toque em **Catalogar**: a IA lista os objetos com nome, categoria, quantidade e uma sugestão de valor. Você confere, ajusta e escolhe o que entra. O que parece já cadastrado e o que a IA não tem certeza vêm marcados.
 
 Dentro de um cômodo, os itens vão para ele. Fora, a IA reconhece o cômodo da foto; se não souber, você escolhe. **Guardar esta foto**, em **Opções**, põe a foto nas do cômodo.
 
 ### Ficha do item
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/ficha.webp" width="260" alt="A ficha de um item"></p>
+
 Tocar num item mostra as fotos, o valor (e o de cada unidade), os detalhes, a origem, quem cadastrou e quando. Embaixo ficam **Editar**, **Duplicar**, **Mover** e **Apagar**. Em outro cômodo, o item ganha um código novo. Mover e Apagar têm **Desfazer**; o apagado também fica 30 dias nos **Apagados**.
 
 ### Cômodos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/comodos.webp" width="260" alt="Os cômodos"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/comodo.png" width="260" alt="Um cômodo"></p>
 
 Em **Mais › Cômodos**, todos com foto, número de itens e valor. Segure a alça e arraste para mudar a ordem, que vale para o app todo. O lápis edita o nome, o código, a **Cor** e as fotos. A cor aparece ao lado do nome do cômodo, também nos outros apps. Se o cômodo mudou em outro aparelho, o app avisa ao salvar: **Carregar a versão atual** ou **Salvar a minha mesmo assim**.
 
@@ -34,11 +42,15 @@ Dentro de um cômodo:
 
 ### Conferir um cômodo
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/conferir.webp" width="260" alt="Conferir"></p>
+
 **Conferir**, no alto do cômodo, serve para ver se cada item continua no lugar. Em cada linha, toque em **Está aqui** ou em **Não achei**. As marcas ficam guardadas: dá para parar no celular e continuar no computador, e duas pessoas podem conferir ao mesmo tempo. Sem conexão, elas esperam no aparelho. Os emprestados ficam fora da conta.
 
 Se sobrar item sem marca, o **Terminar** pergunta o que vale para eles. No fim, o cômodo mostra **Conferido em** e a data, e cada item não achado tem **Achei**, **Mudar de lugar**, **Vendido** e **Apagar**.
 
 ### Imprimir etiqueta
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/etiqueta.webp" width="260" alt="Imprimir etiqueta"></p>
 
 Embaixo do nome do cômodo: um PDF com etiquetas para a porta, a estante ou a caixa do depósito, com o nome, o código e um QR Code. A câmera do celular abre o InventarIA com a lista do que há ali.
 
@@ -47,6 +59,8 @@ Embaixo do nome do cômodo: um PDF com etiquetas para a porta, a estante ou a ca
 - Mudou o nome da zona, imprima de novo: a etiqueta antiga passa a abrir o cômodo todo.
 
 ### Buscar
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/buscar.webp" width="260" alt="A Buscar"></p>
 
 Por nome, marca, detalhe, código ou por quem está com o item, sem se preocupar com acentos. O aparelho lembra as escolhas.
 
@@ -57,6 +71,8 @@ Por nome, marca, detalhe, código ou por quem está com o item, sem se preocupar
 
 ### Juntar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/juntar.webp" width="260" alt="Juntar"></p>
+
 Com 2 a 6 itens do mesmo tipo marcados no **Selecionar**, para o que foi cadastrado duas vezes e para unidades iguais. Em **Qual fica?**, o que tem mais informação já vem marcado. Ele recebe as fotos (até 12), os anexos (até 6) e o que tinha vazio. Em **Quantidade**:
 
 - **Somar**: a quantidade e o valor somam (duas cadeiras iguais).
@@ -65,5 +81,7 @@ Com 2 a 6 itens do mesmo tipo marcados no **Selecionar**, para o que foi cadastr
 O que fica passa a responder pelos nomes dos outros: na busca, na **Nota fiscal**, nas compras do EconomIA, nas tarefas do ResolvIA e nas anotações do MemorIA. O **Desfazer** devolve tudo. Depois, os outros ficam 30 dias nos **Apagados**; trazer um de volta não tira do que ficou o que ele já recebeu.
 
 ### Categorias
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/categorias.webp" width="260" alt="As Categorias"></p>
 
 Em **Mais › Categorias**: toque numa para mudar o **Nome** e a **Cor** ou apagar. Os itens de uma categoria apagada vão para Outros, que não pode ser apagada. **Eletrônicos**, **Utilidades** e **Veículos** são fixas, porque as pesquisas da IA usam: só a cor muda. Os consumíveis têm as categorias deles.

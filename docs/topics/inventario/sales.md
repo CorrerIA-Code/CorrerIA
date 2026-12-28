@@ -1,5 +1,7 @@
 ## Vendas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/vendas.webp" width="260" alt="As Vendas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/vender.webp" width="260" alt="Pôr à venda"></p>
+
 Na ficha ou na linha de um item da casa ou de um bem, **Pôr à venda** pede o **Preço de venda** e uma **Observação**, os dois opcionais. O item ganha a etiqueta **À venda** e aparece em **Mais › Vendas**, com a soma dos preços. Um consumível não vai à venda.
 
 - O preço já vem com o valor do item. O **Percentual sobre o valor** (−30% a +30%, ou outro) calcula a partir dele. O **Preço de mercado**, com o **SerpApi** ou a **IA**, tem **Buscar preço de mercado** e **Usar este preço**.
@@ -8,6 +10,8 @@ Na ficha ou na linha de um item da casa ou de um bem, **Pôr à venda** pede o *
 **Vendido** pede o valor e o dia. O item sai do inventário, do patrimônio e dos outros apps e vai para **Vendidos**, no fim das Vendas. Ali, **Desfazer** traz de volta ao cômodo, e **Apagar** tira de vez. Com o GerencIA, a janela pergunta **Lançar o recebimento no GerencIA?**: o valor entra lá no dia da venda. Com **Não lançar**, o botão continua na linha. Desfazer a venda não apaga o recebimento.
 
 ### Vendeu? O resto vai junto
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/ligar-correria.webp" width="260" alt="O cartão CorrerIA"></p>
 
 Ligue em **Mais › Configurações › Integrações › CorrerIA** (começa desligado). A janela **Vendido** mostra também o que era do item nos outros apps, para você escolher o que parar:
 
@@ -18,6 +22,8 @@ Ligue em **Mais › Configurações › Integrações › CorrerIA** (começa de
 Nada vem marcado. O **Desfazer** da venda traz tudo de volta, por até 30 dias. Se um app não responder, a janela diz qual, e a venda segue sem ele. **Parar o resto**, em **Vendidos**, mostra a lista de novo. A janela lembra ainda de comunicar a venda de um veículo no Detran e de sair das contas de um eletrônico.
 
 ## Emprestado
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/emprestado.webp" width="260" alt="Emprestado para"></p>
 
 Na ficha de um item da casa ou de um bem, toque em **Editar** e abra **Emprestado para**: escreva o nome, ou toque num dos últimos usados, e escolha **Desde**. Não escreva telefone: ele não fica guardado.
 

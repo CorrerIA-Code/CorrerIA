@@ -1,6 +1,6 @@
 ## Caixa
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/caixa.png" width="260" alt="O caixa"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/fluxo.webp" width="260" alt="O fluxo"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/categorias.webp" width="260" alt="As categorias"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/caixa.png" width="260" alt="O caixa"></p>
 
 O seu próprio dinheiro, mês a mês, em três abas:
 
@@ -12,6 +12,8 @@ No mês de hoje, uma linha compara os gastos com os do mês passado até o mesmo
 
 ### Adicionar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/nova-despesa.webp" width="260" alt="A Nova despesa"></p>
+
 No Agora, escolha despesa, recebimento, aporte, ler com IA, investimento ou atualizar saldos. No Caixa, abre a Nova despesa; no Invest, o Novo investimento.
 
 - **Adicionar e abrir outro** grava e deixa a janela aberta, com o que costuma se repetir. **Duplicar**, num lançamento avulso ou num investimento, abre uma cópia.
@@ -22,12 +24,16 @@ No Agora, escolha despesa, recebimento, aporte, ler com IA, investimento ou atua
 
 ### Selecionar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/selecionar.webp" width="260" alt="Selecionar"></p>
+
 Em **Lançamentos**, toque em **Selecionar** (ou segure o dedo num) e marque vários; **Todos** marca os que estão na tela.
 
 - **Alterar** muda a **Categoria** e a **Situação**; tudo começa em **Manter**. **Apagar** tira todos: de um fixo, só o daquele mês; de uma compra parcelada, só a parcela. O **Desfazer** volta tudo.
 - Uma seleção é de um tipo só, despesas ou recebimentos. As compras no cartão aparecem com a fatura aberta e mudam só a categoria. Os descontos na fonte, os ajustes de saldo e os aportes ficam de fora.
 
 ### Fixos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/fixos.webp" width="260" alt="Os Fixos"></p>
 
 Em **Repetir**, escolha **Todo mês**, **Todo ano** (IPVA, seguro) ou **Outro**, de tantos em tantos meses ou anos. O fixo aparece em todos os meses à frente, com o valor padrão. Todos ficam em **Mais › Fixos**.
 
@@ -44,6 +50,8 @@ Em **Repetir**, escolha **Todo mês**, **Todo ano** (IPVA, seguro) ou **Outro**,
 
 ### Salário bruto, impostos e descontos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/descontos.webp" width="260" alt="Os descontos na fonte"></p>
+
 Cadastre o salário pelo **valor bruto**, na categoria **Salário**, como fixo, e abra **Descontos na fonte**:
 
 - **Impostos na fonte**: cada um é uma porcentagem do bruto. Quando o salário entra, o imposto sai no mesmo dia, já pago.
@@ -52,9 +60,13 @@ Cadastre o salário pelo **valor bruto**, na categoria **Salário**, como fixo, 
 
 ### Parcelas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/parcelas.webp" width="260" alt="Parcelado"></p>
+
 Escolha **Repetir: Parcelado** e o número de parcelas. Cada uma entra no mês certo, também nas faturas.
 
 ### À vista ou parcelado?
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/a-vista.webp" width="260" alt="À vista ou parcelado?"></p>
 
 Em **Mais › Índices e oportunidades › À vista ou parcelado?**, ou na **Nova despesa** com **Parcelado** marcado. Diga o preço à vista, quantas parcelas e o valor de cada uma. A resposta diz o que compensa e quanto um custa a mais.
 
@@ -70,6 +82,8 @@ Com o **Separar por categoria** ligado no InventarIA, o gasto de uma nota chega 
 
 ### Código do boleto e do Pix
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/codigo.webp" width="260" alt="O código do boleto"></p>
+
 Na despesa a pagar, abra **Código do boleto ou do Pix** e cole o código, ou, no Android com https, use **Ler com a câmera**. Servem o boleto do banco, as contas de água, luz e impostos e o Pix copia e cola.
 
 - Numa despesa nova, o valor e o vencimento do boleto entram sozinhos.
@@ -80,6 +94,8 @@ Na despesa a pagar, abra **Código do boleto ou do Pix** e cole o código, ou, n
 
 ### Dividir gastos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/dividir.webp" width="260" alt="Dividir este gasto"></p>
+
 **Dividir gastos**: vem desligado. Ligue em **Mais › Configurações › Opções › Fluxo de caixa**. Toda despesa ganha a chave **Dividir este gasto**, em **Opções**. Diga **Quem pagou**, **Dividir com** quem e **Quanto é** dessa pessoa: metade, tudo ou outro valor. Numa compra parcelada, cada parcela leva o seu pedaço; num fixo, vale do mês em diante.
 
 - O **Acerto**, no **Caixa › Fluxo**, diz só o que falta: se o Beto deve R$ 60 à Ana e ela deve R$ 40 a ele, o Beto deve R$ 20. Uma conta a pagar entra quando for paga.
@@ -87,6 +103,8 @@ Na despesa a pagar, abra **Código do boleto ou do Pix** e cole o código, ou, n
 - **Cobrar pelo Pix** pede uma vez a chave de quem recebe e mostra o QR Code e o **Copiar código**. O GerencIA só monta o código: não vê o dinheiro cair. A chave não vai para a IA nem para o CorrerIA.
 
 ### Reembolsos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/reembolsos.webp" width="260" alt="Os Reembolsos"></p>
 
 Ligue em **Mais › Configurações › Opções › Fluxo de caixa › Reembolsos**. Toda despesa ganha a chave **Vou pedir de volta**, em **Opções**, e a tela **Mais › Reembolsos** junta o que falta pedir e o que falta cair.
 
@@ -98,6 +116,8 @@ Ligue em **Mais › Configurações › Opções › Fluxo de caixa › Reembols
 
 ### Gastos que abatem no imposto
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/imposto.webp" width="260" alt="Abate no imposto"></p>
+
 Na despesa da categoria **Saúde** ou **Educação** (ou de uma sua com um desses nomes, como Dentista ou Escola), abra **Opções** e ligue **Abate no imposto**. Diga **De quem é o gasto** e o **CPF ou CNPJ de quem recebeu**. Na saúde, escreva também o que **o plano devolveu**; com os Reembolsos, o que caiu já sai da conta.
 
 - O cartão **Imposto de renda** fica em **Relatório › Financeiro** e no PDF: por pessoa, o total que abate, quanto falta para o limite da educação e o que está sem o CPF ou CNPJ. Entra só o que já foi pago.
@@ -108,21 +128,31 @@ Na despesa da categoria **Saúde** ou **Educação** (ou de uma sua com um desse
 
 ### Cofrinhos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/cofrinhos.webp" width="260" alt="Os Cofrinhos"></p>
+
 O cartão aparece no **Caixa › Fluxo** com a mesada pelos pontos do CronologIA ligada, ou quando você pede pelo CorrerIA para pôr dinheiro no cofrinho de alguém. Quando o placar fecha, a mesada de cada criança entra sozinha, uma vez por período. Toque no nome para **Pôr dinheiro**, marcar o que ela **Gastou** e dizer **O que quer comprar**. O app só faz a conta: o dinheiro continua com você, e nada entra no Caixa nem no patrimônio.
 
 ### Acertar o saldo
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/ajustar-saldo.webp" width="260" alt="Ajustar saldo"></p>
 
 O que você marca como pago ou recebido antes do vencimento muda o saldo no mesmo dia; o mês e a categoria continuam na data do vencimento. Se o saldo não bater com o do banco, use **Ajustar saldo**: o app lança a diferença. **Positivo** e **Negativo** trocam o sinal.
 
 ### Dia a dia
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/dia-a-dia.webp" width="260" alt="O saldo previsto"></p>
+
 Com **Prever o dia a dia** ligado, os meses à frente somam também a média dos gastos variáveis dos últimos 3 meses, como o mercado e o combustível. Assim a previsão não fica otimista demais.
 
 ### O mês fecha
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/fluxo-ajustes.webp" width="260" alt="O cartão Fluxo de caixa"></p>
+
 Em **Mais › Configurações › Opções › Fluxo de caixa**, **O mês fecha** diz até que dia vai o mês do Caixa: **No último dia**, **Num dia fixo** (de 1 a 28) ou **No salário**. Se o salário de novembro cai em 10 de dezembro, com o dia 10 novembro vai de 11/11 a 10/12. Do dia 16 em diante, o mês termina no próprio mês: com o dia 20, novembro vai de 21/10 a 20/11. O **Caixa**, o **Fim do mês** e o **Limite por mês** contam assim.
 
 ### Avisar no celular da conta que vence
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/aviso-contas.webp" width="260" alt="Avisar no celular"></p>
 
 Em **Mais › Configurações › Opções › Fluxo de caixa**, ligue **Avisar no celular** (vem desligado). Escolha o **Horário**, **Quantos dias antes** (**No dia**, 1, 2, 3, 5 ou, no **Outro**, até 30) e **Quem recebe**. Chega uma mensagem por dia, com todas as contas juntas e, no fim, as atrasadas: **Amanhã: Aluguel, R$ 1.500,00** e **Atrasada desde 20/12: Luz, R$ 180,00**.
 

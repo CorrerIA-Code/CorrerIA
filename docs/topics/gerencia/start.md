@@ -18,11 +18,15 @@ Na primeira vez, o Agora mostra **Vamos começar**: cadastrar o salário e os ga
 
 ### As telas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/mais.webp" width="260" alt="O Mais"></p>
+
 A barra de baixo tem **Agora**, **Caixa**, **Adicionar**, **Invest** e **Mais**. No celular, arrastar para o lado troca de aba. O **Mais** tem os **Bancos**, os **Fixos**, as **Categorias**, os **Índices e oportunidades**, os **Benefícios**, os **Gráficos**, o **Relatório** e as **Configurações**, com as abas **Integrações**, **Dados**, **Aparência** e **Opções**.
 
 - O **olho** no alto esconde os valores; cada aparelho lembra.
 - O que está encerrado, vencido ou ignorado fica numa seção fechada no fim da lista, com quantos são: **Nunca considerar**, **Ignorados**, **Pagamentos desconsiderados**, **Encerrados**.
 
 ### No computador
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/computador.webp" width="520" alt="No computador"></p>
 
 Com a tela larga (1000 pixels ou mais), as abas de baixo viram uma **barra lateral**, com as telas, os **bancos** e as **pessoas** com dinheiro aqui; cada um abre a Carteira já filtrada. No alto, à direita, ficam a **Conversa**, o **Falar**, o olho e o **Adicionar**. Os cartões e as listas ficam em duas colunas; num monitor grande, a Carteira fica em três.

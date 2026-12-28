@@ -1,5 +1,7 @@
 ## Anexos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/anexos.webp" width="260" alt="Os Anexos"></p>
+
 Ligue **Usar anexos** em **Mais › Configurações › Opções › Anexos** (desligado de início). A ficha de um item da casa ou de um bem ganha a seção **Anexos**: a nota fiscal, o certificado de garantia, o manual, a escritura, o IPVA, o seguro. São até 6 por item, de 15 MB cada: PDF, JPG, PNG ou WebP. Cada vendido, em **Mais › Vendas**, também tem. Cômodos, consumíveis e categorias, não.
 
 - **Baixar**: o arquivo, com o nome que ele tinha.
@@ -10,6 +12,8 @@ Ligue **Usar anexos** em **Mais › Configurações › Opções › Anexos** (d
 Os anexos de um item apagado ficam 30 dias e depois saem. Eles vão no ZIP do Exportar e no backup. O CSV, os sensores, a Conversa e os outros apps nunca recebem o conteúdo: o CorrerIA vê só os nomes.
 
 ### A nota no e-mail
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/ligar-correria.webp" width="260" alt="O cartão CorrerIA"></p>
 
 Num item sem nota, **Procurar no e-mail** acha a nota no Gmail de quem está na tela.
 

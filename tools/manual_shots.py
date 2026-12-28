@@ -1,0 +1,629 @@
+#!/usr/bin/env python3
+"""Fotografa as telas da demonstração para o manual de cada app: apps/<app>/docs/<nome>.webp, no celular e no tema escuro.
+
+    python tools/build.py && python site/demo/montar.py <pasta>        a demonstração (os dados inventados)
+    python tools/manual_shots.py <pasta> [app …] [app/nome …]          fotografa tudo, um app ou só algumas
+    python tools/manual_shots.py <pasta> --look <app> ["os passos"]    mostra o que há na tela, para escrever os passos
+    python tools/manual_shots.py --check                               toda imagem citada existe, e toda imagem existe por ser citada
+
+A imagem fica escrita no assunto (docs/topics), logo depois do título, numa linha que começa com `<p `. Tela nova: ponha os passos na tabela
+daqui, rode com app/nome, olhe a imagem, ponha a linha no assunto e rode o tools/build_docs.py. Pede o playwright, só para fotografar.
+
+Os passos, separados por « › », como o manual escreve:
+  Texto        toca no botão, na linha ou na aba com este nome (o texto dele, a primeira linha ou o rótulo)
+  +Texto       liga a chave com este nome, se está desligada (+Texto#2: a segunda com o mesmo nome)
+  ^Título      rola até o título ficar no alto; no fim, é a tela a partir dali
+  [Título]     o último passo: só o cartão com este título, com o fundo da tela em volta
+  Campo := x   escreve no campo com este nome ou exemplo
+  =Escape      aperta a tecla
+  ~900         espera, em milésimos (um gráfico que ainda não abriu)
+  @relatorio   no GerencIA, põe na tela o Relatório que o servidor montaria
+  @largo       a tela do computador, com a barra lateral
+  css:…  js:…  toca no que o seletor acha; roda na página
+Sem [Título], a imagem é a tela inteira."""
+import base64
+import functools
+import http.server
+import json
+import re
+import subprocess
+import sys
+import threading
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+WIDTH, HEIGHT, SCALE = 390, 844, 4 / 3  # 520 px de largura: o dobro dos 260 do manual; mais do que isto só faria o repositório crescer
+TALLEST = 900  # um cartão mais alto do que isto vira a tela a partir do título dele
+JS = (ROOT / "tools" / "manual_shots_page.js").read_text(encoding="utf-8")
+LIMIT = 60_000  # bytes: acima disto, a mesma imagem com menos qualidade
+IMAGE = re.compile(r"apps/([a-z]+)/docs/([a-z0-9-]+\.(?:webp|png))")
+
+# na página de cada app: os nomes em inglês e os das pessoas da prévia dão lugar aos do manual (Ana e Beto), e o que só a prévia diz, ao que a tela diria
+SWAP = {
+    "resolvia": {"HACS Update Available": "Atualizações", "Problem List": "Problemas", "Shopping list": "Lista de compras", "To-do list": "Lista de tarefas",
+                 "Davi Souza": "Ana Exemplo", "Davi": "Ana", "Aurora": "Beto"},
+    "gerencia": {"Na prévia, a fala é simulada.": "Transcreve com Home Assistant Cloud.", "Na prévia, a leitura por IA é simulada.": "Usando a IA padrão do Home Assistant."},
+    "inventario": {"Fala simulada da prévia": "Home Assistant Cloud", "Exemplo simulado na prévia": "IA padrão do Home Assistant", "Na prévia, a leitura é simulada.": "Lê fotos e PDF.",
+                   "administra() && !PREVIEW && !(ACESSO": "administra() && !(ACESSO",
+                   "Exemplo da prévia: no Home Assistant, a IA pesquisa as avaliações deste produto e diz se vale a pena.": "Quem comprou gostou: rende bastante e tem o cheiro suave."},
+    "economia": {"Davi": "Beto", "Os preços desta aba são ilustrativos, só para mostrar como fica.": "", "GR = GR || {em:": "GR = window.__charts || {em:"},
+    "cronologia": {"Aurora": "Ana", "Davi": "Beto", "Problem List": "Problemas", "Giveaways": "Jogos grátis", "Giveaway": "grátis"},
+}
+
+INTEG = "Mais › Configurações › Integrações"
+OPCOES = "Mais › Configurações › Opções"
+DADOS = "Mais › Configurações › Dados"
+
+# os assuntos de docs/topics/common: cada app que recebe o assunto tem a sua imagem, com o mesmo nome
+COMMON = {
+    "computador": "@largo",
+    "mais": "Mais",
+    "conversar": "Conversar",
+    "clipe": "Conversar › Anexar",
+    "perguntas": "Conversar › Editar perguntas",
+    "falar": "Falar › ~1500",
+    "falar-ajustes": f"{INTEG} › [Falar]",
+    "ia-ajustes": f"{INTEG} › [IA]",
+    "memoria-ia": f"{INTEG} › [Memória da IA]",
+    "uso-ia": f"{INTEG} › [Uso da IA]",
+    "ligar-correria": f"{INTEG} › +Usar com o CorrerIA › [CorrerIA]",
+    "ordem": "Ordem dos cartões",
+    "exportar": f"{DADOS} › [Exportar]",
+    "backup": f"{DADOS} › [Backup na pasta share]",
+    "apagados": f"{DADOS} › Ver apagados",
+    "importar-dados": f"{DADOS} › [Importar]",
+    "versoes": f"{DADOS} › Ver versões",
+    "banco": f"{DADOS} › [Onde ficam os dados]",
+    "zero": f"{DADOS} › [Começar do zero]",
+    "quem-abre": f"{OPCOES} › Só alguns › [Quem abre este app]",
+    "aparencia": "Mais › Configurações › Aparência",
+    "sobre": "Mais › Sobre",
+    "procurar-ajustes": "Mais › Configurações › Procurar := memória",
+    "atalho": f"{OPCOES} › [Atalho no celular]",
+}
+
+SHOTS = {
+    "resolvia": {
+        "comece": "[Comece por aqui]",
+        "lembrar": "Tarefas › Levar o carro na revisão › Lembrar alguém",
+        "mudancas": "Mais › Listas › Personalizar Casa › Azul › =Escape",
+        "tarefas": "Tarefas",
+        "tempinho": f"{OPCOES} › +Tenho um tempinho › Agora › 20 min › [Quanto tempo você tem?]",
+        "paradas": f"{OPCOES} › +Rever as paradas › Agora › [Ainda vale?]",
+        "selecionar": "Tarefas › Selecionar › Pagar conta de luz › Trocar filtro",
+        "dividir": f"{OPCOES} › +Dividir as tarefas › Tarefas › Selecionar › Pagar conta de luz › Trocar filtro › Levar o carro › Dividir",
+        "novo-item": "Adicionar › O que precisa := Trocar a lâmpada da varanda",
+        "data-no-nome": "Adicionar › O que precisa := Ligar para o dentista sexta às 10h",
+        "passos": "Tarefas › Levar o carro na revisão › Adicionar passo › ^Passos",
+        "personalizar": "Mais › Listas › Personalizar Casa",
+        "colar": "Adicionar › Mais detalhes › Colar mensagem",
+        "aviso-prazos": f"{OPCOES} › +Avisar o que vence hoje › [Prazos]",
+        "outra-data": "Adicionar › Outra data",
+        "repetir": "Tarefas › Levar o carro na revisão › Dias da semana › ^Repete",
+        "anexos": "Tarefas › Levar o carro na revisão › ^Anexos",
+        "servico": "Tarefas › Levar o carro na revisão › Serviço externo › ^Quem faz",
+        "consertos": f"{OPCOES} › +Quem consertou › Mais › Consertos",
+        "comodos": f"{INTEG} › +Usar cômodos › +Usar equipamentos › [InventarIA]",
+        "pontos": f"{INTEG} › [CronologIA]",
+        "graficos": "Mais › Gráficos",
+        "relatorio": "Mais › Relatório",
+    },
+    "cronologia": {
+        "lembrar": "Lavar a louça › Lembrar alguém",
+        "campos": "Adicionar › ^Começa",
+        "etiqueta": "Mais › Rotinas › Editar Lavar a louça › ^Etiqueta de encostar",
+        "mudancas": "Mais › Rotinas › Editar Lavar a louça › Noite › =Escape",
+        "tela-cheia": "@largo › Tela cheia",
+        "semana": "Calendário › Semana",
+        "calendarios": "Mais › Calendários",
+        "novo-evento": "Adicionar › Ex.: Dentista := Reunião da escola",
+        "data-no-nome": "Adicionar › Ex.: Dentista := Dentista sexta às 15h",
+        "horario-livre": f"Mais › Calendários › Personalizar Pessoal › A Ana › Salvar › {OPCOES} › +Achar um horário livre › Agora › Adicionar › Achar um horário livre",
+        "mandar": f"{OPCOES} › +Mandar para quem é de fora › Calendário › Lista › Reunião de planejamento › Mandar",
+        "contar-dias": f"{OPCOES} › +Contar os dias › Calendário › Lista › Reunião de planejamento › Contar os dias",
+        "colar": "Adicionar › Colar mensagem",
+        "modelos": "Adicionar › Rotina",
+        "revezar": "Mais › Rotinas › Editar Lavar a louça › Revezar › Ana › Beto › ^Quem faz",
+        "periodo": "Mais › Rotinas › Editar Lavar a louça › Manhã › ^Horário",
+        "depois-de-feita": "Mais › Rotinas › Editar Lavar a louça › Depois de feita › ^Repete",
+        "pular": "Lavar a louça",
+        "rotinas-hoje": "[Rotina da casa]",
+        "feriados": f"{OPCOES} › [Feriados]",
+        "esquecidas": "Mais › Rotinas › ^Esquecidas",
+        "manutencao": "Adicionar › Manutenção",
+        "remedios-hoje": "[Remédios de hoje]",
+        "quanto-resta": "Mais › Rotinas › Editar Ômega 3 › ^Opções",
+        "remedios-viagem": f"{OPCOES} › +Remédios da viagem › [Família]",
+        "medico": "Mais › Rotinas › Levar para o médico",
+        "avisos-remedio": f"{OPCOES} › [Avisos de remédio no celular]",
+        "anexos": "Mais › Rotinas › Editar Conta de luz › ^Anexos",
+        "familia": "Mais › Família",
+        "ferias": "Mais › Família › +Ninguém em casa › [Dias fora]",
+        "voos": f"{INTEG} › [Voos (AirLabs)]",
+        "vacinas": f"{OPCOES} › +Vacinas › Mais › Família › [Vacinas]",
+        "medidas": f"{OPCOES} › +Peso, pressão e febre › Mais › Família › [Peso, pressão e febre]",
+        "noite": f"{INTEG} › +Mostrar no Agora quanto › [Google Health]",
+        "documentos": f"{OPCOES} › +Documentos que vencem › Mais › Família › [Documentos que vencem]",
+        "carro": f"{OPCOES} › +Carro pelos quilômetros › Mais › Família › Novo carro",
+        "diarista": f"{OPCOES} › +Preparar a mensagem › [Dia da diarista]",
+        "avisar-antes": "Adicionar › 1 hora › ^Avisar antes",
+        "hora-de-sair": f"{INTEG} › +Avisar a hora de sair › [Hora de sair]",
+        "tempo": f"{INTEG} › +Mostrar o tempo nos compromissos › [Tempo]",
+        "historico": "Recompensas › [Histórico]",
+        "extrato": "Recompensas › [Extrato]",
+        "demeritos": "Mais › Pontuação",
+        "placar": f"{OPCOES} › [Placar]",
+        "graficos": "Mais › Gráficos",
+        "relatorio": "Mais › Relatório",
+        "resolvia": f"{INTEG} › [Tarefas do ResolvIA]",
+        "levar-resolvia": f"{INTEG} › ^Levar para o ResolvIA",
+        "trazer-lista": f"{INTEG} › Trazer uma lista para o CronologIA",
+        "preparar": f"{INTEG} › +Preparar festas e viagens › ^Preparar festas e viagens",
+        "odisseia": f"{INTEG} › +Mostrar na agenda o que sai › [OdisseIA]",
+        "memoria": "[MemorIA]",
+        "como-se-faz": f"{INTEG} › +Como se faz › [MemorIA]",
+    },
+    "gerencia": {
+        "cambio": "Mais › Bancos › Banco Lua › Global › css:[data-a=bc-global][data-k=debito_global] › ~500 › ^Quem tem conta neste banco",
+        "cofrinhos": "Caixa › Fluxo › [Cofrinhos]",
+        "mudancas": "Mais › Bancos › Banco Lua › Nome := Banco Lua Azul › =Escape",
+        "nova-despesa": "Caixa › Adicionar › Ex.: Mercado := Mercado",
+        "selecionar": "Caixa › Selecionar › Mercado › Internet",
+        "categorias": "Caixa › Categorias",
+        "fluxo": "Caixa › Fluxo",
+        "fixos": "Mais › Fixos",
+        "descontos": "Mais › Fixos › Salário › ^Descontos na fonte",
+        "parcelas": "Caixa › Adicionar › Parcelado › ^Repetir",
+        "a-vista": "Mais › Índices › Fazer a conta › Preço à vista := 120000 › Parcelas := 10 › Cada parcela := 13200",
+        "codigo": "Caixa › Adicionar › Débito ou Pix › A pagar › Código do boleto ou do Pix › ^Código do boleto",
+        "dividir": f"{OPCOES} › +Dividir gastos › Caixa › Adicionar › +Dividir este gasto › ^Opções",
+        "reembolsos": f"{OPCOES} › +Reembolsos › Mais › Reembolsos",
+        "imposto": "Caixa › Adicionar › Saúde › +Abate no imposto › ^Opções",
+        "ajustar-saldo": "Caixa › Ajustar saldo",
+        "dia-a-dia": "Caixa › Fluxo › ^Saldo em caixa",
+        "fluxo-ajustes": f"{OPCOES} › Num dia fixo › [Fluxo de caixa]",
+        "aviso-contas": f"{OPCOES} › +Avisar no celular#2 › ^O mês fecha",
+        "bancos": "Mais › Bancos",
+        "cartao": "Mais › Bancos › Banco Lua › Cartões",
+        "indices": "Mais › Índices › [Índices de mercado]",
+        "aporte": "Invest › [Aporte por mês]",
+        "reserva": "Invest › [Reserva]",
+        "financiamentos": f"{OPCOES} › +Financiamentos › Mais › Financiamentos",
+        "b3": f"{INTEG} › [Cotações da B3]",
+        "bens": f"{INTEG} › [Bens no InventarIA]",
+        "ler-com-ia": "Adicionar › Ler com IA",
+        "extrato": "Caixa › Adicionar › Trazer o extrato",
+        "senhas": f"{INTEG} › Adicionar senha",
+        "faturas-email": f"{INTEG} › +Ler as faturas do e-mail › [Faturas por e-mail]",
+        "compras-cartao": f"{INTEG} › +Trazer as compras do aviso › [Compras do cartão]",
+        "open-finance": f"{INTEG} › +Trazer o extrato sozinho › [Bancos pelo Open Finance]",
+        "saldos": "Invest › Adicionar › Atualizar vários investimentos",
+        "beneficios": "Mais › Benefícios",
+        "procurar-beneficios": f"{OPCOES} › +Procurar sozinho › [Benefícios]",
+        "milhas": "Mais › Benefícios › Adicionar › Benefício › Milhas › ^Tipo",
+        "ganhar-mais": "Mais › Benefícios › [Para ganhar mais]",
+        "dicas": "[Dicas de economia]",
+        "oportunidades": "Mais › Índices › ^Oportunidades",
+        "promocoes": "Mais › Benefícios › [Assinaturas em promoção]",
+        "luz": f"{INTEG} › ^Conta de luz",
+        "luz-horario": f"{INTEG} › +Comparar com a luz por horário › ^Comparar com a luz",
+        "salario-hora": f"{INTEG} › +Atualizar o fixo pelas horas › [Salário por hora]",
+        "graficos": "Mais › Gráficos",
+        "relatorio": "Mais › Relatório › @relatorio",
+        "outros-apps": f"{INTEG} › [Integrações com outros apps]",
+    },
+    "inventario": {
+        "seguro": "Mais › Relatório › Filtros › Para o seguro",
+        "mudancas": "Mais › Categorias › Eletrônicos › Azul › =Escape",
+        "tipos": f"{OPCOES} › [Inventário]",
+        "zonas": f"{OPCOES} › +Usar zonas › [Zonas]",
+        "adicionar": "Adicionar",
+        "novo-item": "Adicionar › Adicionar item › Ex.: Cafeteira := Batedeira planetária",
+        "catalogar": "Adicionar › Catalogar itens com IA",
+        "ficha": "Mais › Itens › Geladeira frost free inox",
+        "comodos": "Mais › Cômodos",
+        "conferir": "Mais › Cômodos › Cozinha › Conferir",
+        "etiqueta": "Mais › Cômodos › Cozinha › Imprimir etiqueta",
+        "buscar": "Buscar › Procurar := mesa",
+        "juntar": "Mais › Itens › Selecionar › Mesa de jantar › Mesa bistrô › Juntar",
+        "categorias": "Mais › Categorias",
+        "bens": "Mais › Bens",
+        "fipe": "Mais › Bens › Carro Exemplo › Editar › ^Tabela FIPE",
+        "consumiveis": "Consumíveis",
+        "consumivel": "Consumíveis › Pilhas AA",
+        "gostos": "Consumíveis › Creme de barbear › Amei",
+        "garantia": f"{OPCOES} › +Avisar a garantia que vence › [Garantia]",
+        "devolver": "Mais › Itens › Geladeira frost free inox › Editar › Comprei pela internet › Garantia até › ^Comprei pela internet",
+        "consertar": "Mais › Itens › Geladeira frost free inox › Consertar ou trocar?",
+        "garantia-cartao": f"{INTEG} › +Valor de hoje › +Garantia do cartão › [GerencIA]",
+        "nota-fiscal": "Adicionar › Nota fiscal",
+        "nunca-controlar": f"{OPCOES} › [Nota fiscal]",
+        "anexos": "Mais › Itens › Geladeira frost free inox › ^Anexos",
+        "vendas": "Mais › Itens › Bicicleta aro 29 › Pôr à venda › Preço de venda := 900 › Pôr à venda › =Escape › Mais › Vendas",
+        "vender": "Mais › Itens › Bicicleta aro 29 › Pôr à venda",
+        "emprestado": "Mais › Itens › Bicicleta aro 29 › Editar › Emprestado para › ^Emprestado para",
+        "pesquisas": "Mais › Pesquisas da IA",
+        "recursos": "Mais › Pesquisas da IA › Recursos",
+        "precos": "Mais › Pesquisas da IA › Preços de mercado",
+        "parecer": "Consumíveis › Creme de barbear › Avaliar com IA › ~3500 › ^Parecer da IA",
+        "apps-celular": f"{OPCOES} › +Usar os apps do celular › ~700 › [Apps do celular]",
+        "apps-computador": f"{OPCOES} › [Apps do computador]",
+        "manual-recall": f"{INTEG} › +Usar a busca com fonte › [Manual e recall]",
+        "o-que-usa": f"{OPCOES} › +Guardar as peças de cada item › Agora › Mais › Itens › Aspirador vertical › ^O que ele usa",
+        "fotos-internet": f"{INTEG} › [SerpApi]",
+        "aparelhos": f"{INTEG} › +Usar aparelhos do Home Assistant › ~700 › [Aparelhos do Home Assistant]",
+        "relatorio": "Mais › Relatório",
+    },
+    "memoria": {
+        "ordem": "Mais › Gráficos › Ordem dos cartões",
+        "mudancas": "Blocos › Editar bloco › Azul › =Escape",
+        "escrever": "Folhas › Semana › css:textarea.ink › Caixa de marcar › ~400",
+        "links": "Folhas › Bolo de cenoura",
+        "adicionar-link": "Opções da folha › Adicionar link",
+        "wifi": "Folhas › Ideias para a casa › Opções da folha › Wi-Fi da visita › Nome da rede := Casa da Ana › Senha := bem-vindos",
+        "caderno-aberto": "@largo › Tela cheia",
+        "modo-de-ver": f"{OPCOES} › [Modo de ver]",
+        "procurar-fotos": f"{OPCOES} › +Procurar nas fotos › [Procurar]",
+        "abrir-sozinho": "Blocos › Editar bloco › ^Quando abrir sozinho",
+        "periodos": f"{OPCOES} › [Períodos do dia]",
+        "seu-dia": "Blocos › [Seu dia]",
+        "de-quem": "Blocos › Editar bloco › ^De quem é",
+        "arquivar": "Blocos › Editar bloco › +Arquivar › ^Opções",
+        "categorias": "Mais › Categorias",
+        "folhas": "Folhas",
+        "nova-folha": "Adicionar",
+        "colar": "Adicionar › Colar mensagem",
+        "receita": f"{OPCOES} › +Receita da internet › Agora › Adicionar › Receita da internet",
+        "cardapio": "Blocos › Editar bloco › +Cardápio da semana › Salvar › Diário de Ana › Cardápio",
+        "graficos": "Mais › Gráficos",
+        "relatorio": "Mais › Relatório",
+        "inventario": f"{INTEG} › +Cômodos do InventarIA › [InventarIA]",
+        "gravar": f"{INTEG} › +Gravar conversa › Agora › Adicionar › Gravar conversa",
+    },
+    "economia": {
+        "ordem": "Mais › Gráficos › Ordem dos cartões",
+        "versoes": f"{DADOS} › [Versões anteriores]",
+        "atalho": f"{OPCOES} › js:document.getElementById('opAtalho').hidden = false; document.getElementById('opAtalhoC').value = '/app/a1b2c3d4_economia' › [Atalho no celular]",
+        "novo-item": "Adicionar › Produto para := leite › ~600",
+        "ver-como": "^Itens da lista",
+        "comparar": "Comparar › ^Itens da lista",
+        "codigo-barras": "Adicionar › Código de barras",
+        "colar": "Adicionar › Colar mensagem",
+        "listas": f"{OPCOES} › +Listas › Agora",
+        "lista-voz": f"{INTEG} › [Lista do Home Assistant]",
+        "lista-opcoes": f"{OPCOES} › +Já tem em casa › +Alergias da família › +Foto do que › ^Já tem em casa",
+        "reposicao": "Mais › Reposição › Adicionar",
+        "reposicao-opcoes": f"{OPCOES} › [Reposição]",
+        "ofertas-lista": "Ofertas › ^Filtros",
+        "tamanhos": "Comparar tamanhos (6) › ^Comparar tamanhos (6)",
+        "similares": "Outras opções (6) › ^Outras opções (6)",
+        "acoes": "Ações",
+        "baixou": f"{OPCOES} › +Item da lista baixou de preço › [Lojas]",
+        "preparacao": "Roteiro › [Preparação]",
+        "comprar": "Roteiro › Comprar agora",
+        "limite": f"{OPCOES} › +Limite do mercado › ^Limite do mercado",
+        "lojas": "Mais › Lojas",
+        "cupons": "Ofertas › [Cupons e clubes]",
+        "encarte": "Ofertas › Mercados",
+        "online": "Ofertas › Online",
+        "loja-acoes": "Mais › Lojas › Ações › ^Drogaria independente",
+        "busca-precos": f"{OPCOES} › [Busca de preços]",
+        "fontes": f"{INTEG} › Mais fontes de preço › ^Mais fontes de preço",
+        "casa": "Mais › Configurações › Casa",
+        "combustiveis": "Mais › Combustíveis › Ver preços dos postos › ~900",
+        "graficos": "Mais › Gráficos",
+        "relatorio": "Mais › Relatório",
+    },
+    "odisseia": {
+        "mudancas": "Mais › Categorias › Clássicos › Azul › =Escape",
+        "tmdb": f"{INTEG} › [Filmes e séries (TMDB)]",
+        "igdb": f"{INTEG} › [Jogos (IGDB)]",
+        "controlar": f"{OPCOES} › [O que controlar]",
+        "guardar": f"{OPCOES} › [Concluídos]",
+        "sorteio": "O que ver hoje",
+        "colecoes": "Adicionar › Coleções",
+        "midias": "Mídias",
+        "categorias": "Mais › Categorias",
+        "categorias-unicas": f"{OPCOES} › +Categorias únicas › [Categorias]",
+        "quem-ve": f"{OPCOES} › [Quem vê]",
+        "livro": "Mídias › O Farol das Marés",
+        "kindle": f"{INTEG} › [Kindle]",
+        "streamings": f"{OPCOES} › [Streamings da casa]",
+        "movie-night": f"{INTEG} › [O que vai sair do streaming]",
+        "o-que-sai": f"{OPCOES} › [O que sai]",
+        "novidades-jogos": f"{OPCOES} › +Novidades dos jogos › [Novidades dos jogos]",
+        "lojas-jogos": f"{INTEG} › ^Lojas de jogos",
+        "biblioteca": "Mais › Biblioteca",
+        "precos-jogos": f"{INTEG} › [Preços dos jogos]",
+        "jogo": "Mídias › Rio de Pedra",
+        "graficos": "Mais › Gráficos",
+        "relatorio": "Mais › Relatório",
+        "importar-vistos": f"{DADOS} › [Importar o que já vi]",
+    },
+    "correria": {
+        "saiu": f"{OPCOES} › ^Saiu e esqueceu ligado",
+        "chegou": f"{OPCOES} › ^Chegou em casa",
+        "despertador": f"{OPCOES} › ^Despertador de amanhã",
+        "escolher-ronda": "Roteiros",
+        "emails-governo": f"{INTEG} › ^E-mails do governo",
+        "ordem": "Mais › Gráficos › Ordem dos cartões",
+        "perguntas": "Perguntas prontas › Editar perguntas",
+        "clipe": "Anexar",
+        "mudancas": "Mais › Rondas › Editar › Objetivo := Deixar a casa em dia › =Escape",
+        "adicionar": "Adicionar › CronologIA",
+        "conversas": "Conversas",
+        "casa": f"{INTEG} › [Casa]",
+        "procurar": "Procurar › Procurar := luz › ~600",
+        "gemini": f"{INTEG} › [Gemini]",
+        "conector": "Mais › Configurações › MCP › ^Conectados",
+        "ias-conectadas": f"{OPCOES} › [IAs conectadas]",
+        "outros-mcps": "Mais › Configurações › MCP › [Outros MCPs]",
+        "google": f"{INTEG} › ^Conta do Google",
+        "encomendas": "Mais › Encomendas",
+        "notebook": f"{INTEG} › [Gemini Notebook]",
+        "resumo": f"{OPCOES} › [Resumo]",
+        "avisos": f"{OPCOES} › ^Avisos",
+        "voz": f"{INTEG} › [Perguntar por voz]",
+        "caixas": f"{INTEG} › [Caixas de som]",
+        "alexa": "Mais › Alexa",
+        "alexa-ajustes": f"{INTEG} › [Alexa]",
+        "do-celular": f"{INTEG} › [Mandar do celular]",
+        "programar": "Mais › Programar",
+        "lista-rondas": "Mais › Rondas",
+        "nova-ronda": "Mais › Rondas › Adicionar",
+        "rondas-ajustes": f"{OPCOES} › [Rondas]",
+        "graficos": "Mais › Gráficos",
+        "ano-da-casa": "Mais › O ano da casa",
+        "relatorio": "Mais › Relatório",
+        "tela-cheia": "@largo › Mais › Gráficos › Tela cheia › ~2500",
+        "tela-cheia-ajustes": f"{OPCOES} › ^Tela cheia",
+        "quadros": "Mais › Quadros",
+        "youtube": f"{INTEG} › [YouTube]",
+        "conversas-ajustes": f"{OPCOES} › [Conversas]",
+    },
+}
+WITHOUT = {"resolvia": ["falar", "falar-ajustes"], "correria": ["conversar", "ligar-correria", "apagados"], "gerencia": ["apagados"], "economia": ["apagados", "quem-abre"],
+           "odisseia": ["apagados", "clipe", "atalho", "mais", "computador"]}  # o que a demonstração daquele app não mostra
+SHOTS = {app: {**{n: s for n, s in COMMON.items() if n not in WITHOUT.get(app, [])}, **own} for app, own in SHOTS.items()}
+
+
+class Demo(http.server.SimpleHTTPRequestHandler):
+    """A pasta da demonstração, com os nomes dos exemplos trocados (SWAP)."""
+
+    def do_GET(self):
+        app = re.match(r"/apps/([a-z]+)/$", self.path.split("?")[0])
+        if not app or app[1] not in SWAP:
+            return super().do_GET()
+        text = (Path(self.directory) / "apps" / app[1] / "index.html").read_text(encoding="utf-8")
+        for old, new in SWAP[app[1]].items():  # nos três em Lit, o esbuild escreve o ç como \xE7
+            text = text.replace(old, new).replace("".join(c if ord(c) < 128 else f"\\x{ord(c):02X}" for c in old), new)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(text.encode())
+        return None
+
+    def handle_one_request(self):
+        try:
+            super().handle_one_request()
+        except ConnectionError:  # a página fechou no meio
+            self.close_connection = True
+
+    def log_message(self, *args):
+        pass
+
+
+class Missing(Exception):
+    """O passo não achou o que procura na tela."""
+
+
+def serve(folder):
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Demo, directory=str(folder)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{server.server_address[1]}/apps/"
+
+
+def find(page, what, arg):
+    return page.evaluate_handle(f"(t) => window.__shots.{what}(t)", arg).as_element()
+
+
+def settle(page, ms=220):
+    page.wait_for_timeout(ms)
+
+
+def python_report(app, data=None):
+    """O que o servidor do GerencIA e o do EconomIA responderiam, com as contas de verdade."""
+    return subprocess.run([sys.executable, "-B", "-X", "utf8", ROOT / "tools" / "manual_shots_reports.py", app], input=json.dumps(data).encode(),
+                          capture_output=True, check=True, timeout=60).stdout.decode()
+
+
+def gerencia_report(page):
+    page.evaluate("(h) => { document.getElementById('rel-corpo').shadowRoot.innerHTML = h; }", python_report("gerencia", page.evaluate("() => GERENCIA_TESTE.S.d")))
+
+
+def step(page, s):
+    if s == "@largo":
+        page.set_viewport_size({"width": 1180, "height": 760})
+    elif s == "@relatorio":
+        gerencia_report(page)
+    elif s.startswith("~"):
+        settle(page, int(s[1:]))
+    elif s.startswith("="):
+        page.keyboard.press(s[1:])
+    elif s.startswith("js:"):
+        page.evaluate(s[3:])
+    elif s.startswith("css:"):
+        page.locator(s[4:]).locator("visible=true").first.click()
+    elif s.startswith("^"):
+        el = find(page, "title", s[1:])
+        if not el:
+            raise Missing(s)
+        el.evaluate("(n) => { n.style.scrollMarginTop = '72px'; n.scrollIntoView({ block: 'start', behavior: 'instant' }); }")
+    elif " := " in s:
+        name, value = s.split(" := ", 1)
+        el = find(page, "field", name)
+        if not el:
+            raise Missing(s)
+        el.fill(value)
+    elif s.startswith("+"):
+        found = page.evaluate_handle("(t) => window.__shots.toggle(t)", s[1:])
+        el = found.as_element()
+        if not el and found.json_value() != "on":
+            raise Missing(s)
+        if el:
+            el.scroll_into_view_if_needed()
+            el.click(force=True)
+    else:
+        el = find(page, "tap", s)
+        if not el:
+            raise Missing(s)
+        el.scroll_into_view_if_needed()
+        el.click()
+    settle(page)
+
+
+def clean(page):
+    page.evaluate("() => window.__shots.clean()")
+
+
+def photo(page, **where):
+    settle(page, 350)
+    clean(page)
+    return page.screenshot(**where)
+
+
+def capture(page, steps):
+    """A imagem em PNG, depois dos passos."""
+    *way, last = [s.strip() for s in steps.split(" › ")] if steps else [""]
+    if not last.startswith("["):
+        way, last = [*way, last] if last else way, ""
+    for s in way:
+        clean(page)
+        step(page, s)
+    clean(page)
+    page.mouse.move(0, 0)
+    if not last:
+        return photo(page)
+    settle(page)
+    card = find(page, "card", last[1:-1])
+    if not card:
+        raise Missing(last)
+    if card.evaluate("(n) => n.getBoundingClientRect().height") > TALLEST:
+        step(page, "^" + last[1:-1])
+        return photo(page)
+    page.set_viewport_size({"width": WIDTH, "height": 1300})  # cabe inteiro, longe das barras do alto e de baixo
+    card.evaluate("(n) => n.scrollIntoView({ block: 'center', behavior: 'instant' })")
+    settle(page)
+    r = card.evaluate("(n) => { const r = n.getBoundingClientRect(); return [r.y, r.height]; }")
+    png = photo(page, clip={"x": 0, "y": max(0, r[0] - 12), "width": WIDTH, "height": r[1] + 24})
+    page.set_viewport_size({"width": WIDTH, "height": HEIGHT})
+    return png
+
+
+def webp(page, png):
+    """O próprio navegador converte: nada a instalar."""
+    code = """async ([data, q]) => {
+      const img = new Image(); img.src = 'data:image/png;base64,' + data; await img.decode();
+      const c = document.createElement('canvas'), k = img.width > 1000 ? 0.66 : 1; // a do computador sai com 1040 px
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const b = await new Promise((ok) => c.toBlob(ok, 'image/webp', q)), u = new Uint8Array(await b.arrayBuffer());
+      let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192));
+      return btoa(s);
+    }"""
+    out = b""
+    for quality in (0.65, 0.5):
+        out = base64.b64decode(page.evaluate(code, [base64.b64encode(png).decode(), quality]))
+        if len(out) <= LIMIT:
+            break
+    return out
+
+
+def browser(p):
+    return p.chromium.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"])  # o Falar abre sem um microfone
+
+
+@functools.cache
+def house():
+    """O que a demonstração não tem, com os números feitos pelas contas de verdade dos apps em Node."""
+    numbers = subprocess.run(["node", ROOT / "tools" / "manual_shots_reports.mjs"], capture_output=True, check=True, timeout=60, encoding="utf-8").stdout
+    return f"window.__reports = {numbers};\nwindow.__charts = {python_report('economia')};\n" + (ROOT / "tools" / "manual_shots_house.js").read_text(encoding="utf-8")
+
+
+def open_app(b, base, app):
+    """O app numa casa nova: outro contexto do navegador, sem nada guardado da imagem de antes."""
+    c = b.new_context(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=SCALE, color_scheme="dark", locale="pt-BR", timezone_id="America/Sao_Paulo",
+                      reduced_motion="reduce", bypass_csp=True, permissions=["microphone", "camera"])
+    c.set_default_timeout(4000)
+    c.set_default_navigation_timeout(20000)
+    c.add_init_script(JS + house())
+    page = c.new_page()
+    page.goto(f"{base}{app}/")
+    settle(page, 600)
+    page.evaluate("() => window.__house()")
+    settle(page, 300)
+    return page
+
+
+def shoot(folder, wanted):
+    """Cada imagem abre o app de novo: uma não muda a outra."""
+    from playwright.sync_api import Error, sync_playwright
+    base, bad, total = serve(folder), [], 0
+    with sync_playwright() as p:
+        b = browser(p)
+        plain = b.new_page()
+        for app, shots in SHOTS.items():
+            for name, steps in shots.items():
+                if wanted and app not in wanted and f"{app}/{name}" not in wanted:
+                    continue
+                page = open_app(b, base, app)
+                try:
+                    data = webp(plain, capture(page, steps))
+                    (ROOT / "apps" / app / "docs" / f"{name}.webp").write_bytes(data)
+                    total += len(data)
+                except (Missing, Error) as e:
+                    bad.append(name)
+                    print(f"não deu: {app}/{name}: {str(e).splitlines()[0]}", flush=True)
+                page.context.close()
+        b.close()
+    print(f"{total / 1e6:.2f} MB")
+    return 1 if bad else 0
+
+
+def look(folder, app, steps):
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = browser(p)
+        page = open_app(b, serve(folder), app)
+        for s in [s.strip() for s in steps.split(" › ") if s.strip()]:
+            step(page, s)
+        print(page.evaluate("() => window.__shots.outline()"))
+        b.close()
+
+
+def check():
+    """As imagens dos manuais e dos README contra as que existem e contra a tabela. As .png são de outro programa: apps/<app>/tools/prints_readme.py."""
+    pages = [*ROOT.glob("apps/*/DOCS.md"), *ROOT.glob("apps/*/README.md")]
+    cited = {m for f in pages for m in IMAGE.findall(f.read_text(encoding="utf-8"))}
+    there = {(f.parts[-3], f.name) for ext in ("webp", "png") for f in ROOT.glob(f"apps/*/docs/*.{ext}")}
+    table = {(app, f"{name}.webp") for app, shots in SHOTS.items() for name in shots}
+    wrong = [f"citada e não existe: {a}/{n}" for a, n in sorted(cited - there)] + [f"existe e ninguém cita: {a}/{n}" for a, n in sorted(there - cited)]
+    wrong += [f"não está na tabela do manual_shots.py: {a}/{n}" for a, n in sorted(there - table) if n.endswith(".webp")]
+    print("\n".join(wrong) or f"{len(there)} imagens, todas citadas")
+    return 1 if wrong else 0
+
+
+def main(args):
+    if args == ["--check"]:
+        return check()
+    if not args or args[0].startswith("-"):
+        sys.exit(__doc__)
+    folder, rest = Path(args[0]).resolve(), args[1:]
+    if rest[:1] == ["--look"]:
+        return look(folder, rest[1], rest[2] if len(rest) > 2 else "")
+    return shoot(folder, set(rest))
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(main(sys.argv[1:]))

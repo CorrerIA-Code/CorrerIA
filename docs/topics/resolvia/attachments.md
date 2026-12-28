@@ -1,5 +1,7 @@
 ## Anexos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/anexos.webp" width="260" alt="Os Anexos"></p>
+
 As fotos e os PDFs de uma tarefa: um boleto, uma guia, um orçamento, um manual, uma nota fiscal. São até 6 por item, de 15 MB cada. No Novo item, ficam em **Mais detalhes**; no Editar item, logo abaixo do Item. **Tirar foto** abre a câmera, e **Escolher arquivo** pega uma foto ou um PDF. A foto diminui antes de ir; o PDF vai como está. Na lista, a tarefa mostra quantos tem. Cada anexo mostra o nome, o tipo, o tamanho e a data, com:
 
 - **Baixar**: o arquivo com o nome que tinha.

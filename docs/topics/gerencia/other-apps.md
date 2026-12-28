@@ -1,5 +1,7 @@
 ## Contas no CronologIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/outros-apps.webp" width="260" alt="As Integrações com outros apps"></p>
+
 As contas a pagar, os fixos, as faturas e os aportes aparecem no calendário e no **Contas a pagar** do CronologIA, no dia do vencimento. Os **Avisos** do Agora aparecem lá também.
 
 - **Paguei**, lá, dá baixa aqui. Uma conta sem valor pede o valor aqui antes. **Desfazer** volta.

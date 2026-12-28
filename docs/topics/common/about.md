@@ -1,5 +1,7 @@
 ## Sobre
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/sobre.webp" width="260" alt="O Sobre"></p>
+
 **Mais › Sobre**, a última linha do Mais, mostra:
 
 - quem faz o app: a **CorrerIA Code**;

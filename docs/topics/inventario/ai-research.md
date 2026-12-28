@@ -1,5 +1,7 @@
 ## Pesquisas da IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/pesquisas.webp" width="260" alt="As Pesquisas da IA"></p>
+
 **Mais › Pesquisas da IA** junta o que a IA procura na internet: **Novidades**, **Recursos**, **Pareceres**, **Preços de mercado**, **Recalls** e **Manuais**. O **Procurar** do alto olha todas as abas. Em cada uma, **Os que faltam** busca só o que não tem, **Todos** busca de novo, **Parar** guarda o que já veio, e **Apagar pesquisas** limpa.
 
 Tudo usa a IA **Para pesquisar na internet**, com a busca na web ligada. No Home Assistant:
@@ -15,9 +17,13 @@ A IA traz também o nome, os detalhes, a categoria e um valor, em **Preencher ta
 
 ### Parecer da IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/parecer.webp" width="260" alt="O Parecer da IA"></p>
+
 Na ficha de um consumível, **Avaliar com IA** pesquisa as avaliações de quem comprou, os testes e a página do fabricante. Traz a nota de 1 a 5, um resumo, o preço de hoje, os pontos fortes e fracos, dicas e até 3 outras opções, com as fontes. O parecer fica guardado até o consumível mudar de nome ou de detalhes. Todos ficam em **Mais › Pesquisas da IA › Pareceres**, e **Avaliar consumíveis** avalia vários de uma vez.
 
 ### Recursos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/recursos.webp" width="260" alt="Os Recursos"></p>
 
 Na ficha de um eletrônico, de uma utilidade ou de um veículo, **Ver recursos** diz o que o equipamento tem: funções, modos, conexões e ajustes, com a fonte. O mesmo equipamento em outro cômodo ganha os mesmos, sem perguntar de novo. Todos ficam em **Mais › Pesquisas da IA › Recursos**.
 
@@ -37,6 +43,8 @@ Em **Mais › Configurações › Opções › Novidades**:
 
 ### Apps do celular
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/apps-celular.webp" width="260" alt="O cartão Apps do celular"></p>
+
 Ligue em **Mais › Configurações › Opções › Novidades** (desligado de início): as Novidades acompanham também os apps que vocês usam no Android.
 
 1. No app Home Assistant de cada celular, abra **Configurações > Aplicativo complementar > Gerenciar sensores** e ligue **Último app usado**. No site próprio, sem o Home Assistant, use o aplicativo CorrerIA: **A sua conta › Este celular › Escolher o que os apps usam**, e ligue **Aplicativos usados**.
@@ -50,9 +58,13 @@ Ligue em **Mais › Configurações › Opções › Novidades** (desligado de i
 
 ### Apps do computador
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/apps-computador.webp" width="260" alt="O cartão Apps do computador"></p>
+
 Ligue **Usar os apps do computador** no mesmo lugar (desligado de início). **Novo app** adiciona pelo nome, e **Encontrar com IA** lê prints ou nomes colados. Eles ficam em **Seus apps (n)**, com as mesmas regras dos apps do celular. O CorrerIA também lista, adiciona, renomeia, apaga e confere.
 
 ### Manual e recall
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/manual-recall.webp" width="260" alt="O cartão Manual e recall"></p>
 
 Num item da casa ou bem com **Marca e modelo** no Editar, **Manual e recall** procura o manual oficial e os recalls no Brasil (a Senacon, os Procons, o fabricante), com as fontes. **Guardar o link do manual** grava o link na ficha, só com esse toque. Trocar a marca ou o modelo tira o link.
 
@@ -65,6 +77,8 @@ Ligue **Usar a busca com fonte** em **Mais › Configurações › Integrações
 
 ### O que ele usa
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/o-que-usa.webp" width="260" alt="O que ele usa"></p>
+
 As peças que se trocam num item da casa: o filtro, o refil, o saco, a lâmpada. Ligue em **Mais › Configurações › Opções › O que ele usa**. Cabem 12 por item.
 
 - **Procurar**: a IA pesquisa pela marca e pelo modelo e mostra cada peça com o código, de quanto em quanto tempo se troca e a página de onde saiu. Compare o código com o da peça velha e toque em **Guardar**. Precisa do **Manual e recall** ligado. A resposta vale 30 dias.
@@ -73,6 +87,8 @@ As peças que se trocam num item da casa: o filtro, o refil, o saco, a lâmpada.
 - A busca do app acha o item pelo nome ou pelo código da peça. Um item que vira consumível perde as peças.
 
 ### Google Cloud Vision e SerpApi
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/precos.webp" width="260" alt="Os Preços de mercado"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/fotos-internet.webp" width="260" alt="O cartão SerpApi"></p>
 
 Duas chaves opcionais, com cota grátis, em **Mais › Configurações › Integrações**. Funcionam também com **Usar IA** desligado. Só quem administra põe, troca e apaga as chaves; elas ficam só no Home Assistant. O quadro no topo mostra quanto da cota do mês foi usado.
 

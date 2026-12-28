@@ -7,11 +7,11 @@
 
 Os filmes, as séries, os jogos e os livros: o que cada pessoa quer ver, jogar ou ler, o que já terminou, onde parou, o que vai sair, onde assistir no Brasil e em que plataformas jogar.
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/concluidos.png" width="260" alt="Os Concluídos"></p>
-
 <table><tr><th colspan="3">Nesta página</th></tr><tr><td valign="top"><a href="#primeiro-passo-a-chave-do-tmdb">Primeiro passo: a chave do TMDB</a><br><a href="#agora">Agora</a><br><a href="#adicionar">Adicionar</a><br><a href="#o-título">O título</a><br><a href="#mídias-e-concluídos">Mídias e Concluídos</a><br><a href="#os-livros">Os livros</a><br><a href="#streamings-da-casa">Streamings da casa</a><br><a href="#o-que-sai-o-aviso-no-celular">O que sai: o aviso no celular</a><br><a href="#novidades-dos-jogos">Novidades dos jogos</a></td><td valign="top"><a href="#as-lojas-de-jogos-e-o-menor-preço">As lojas de jogos e o Menor preço</a><br><a href="#gráficos-e-relatório">Gráficos e Relatório</a><br><a href="#falar">Falar</a><br><a href="#conversa-com-a-ia">Conversa com a IA</a><br><a href="#ia">IA</a><br><a href="#memória-da-ia">Memória da IA</a><br><a href="#uso-da-ia">Uso da IA</a><br><a href="#correria">CorrerIA</a><br><a href="#sensores-no-home-assistant">Sensores no Home Assistant</a></td><td valign="top"><a href="#dados">Dados</a><br><a href="#quem-abre-este-app">Quem abre este app</a><br><a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><a href="#aparência">Aparência</a><br><a href="#no-site-próprio">No site próprio</a><br><a href="#sobre">Sobre</a><br><a href="#créditos">Créditos</a><br><a href="#segurança">Segurança</a></td></tr></table>
 
 ## Primeiro passo: a chave do TMDB
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/tmdb.webp" width="260" alt="O cartão do TMDB"></p>
 
 No começo, o **Agora** mostra **Vamos começar**: conectar as contas, adicionar o primeiro título, ligar os livros ou importar um backup. O cartão some com o primeiro título.
 
@@ -25,6 +25,8 @@ As chaves ficam só no app, e a tela mostra só o fim delas. Elas não vão no E
 
 ### Os jogos: a conta do IGDB
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/igdb.webp" width="260" alt="O cartão do IGDB"></p>
+
 Os jogos e as capas deles vêm do [IGDB](https://www.igdb.com/), da Twitch, de graça:
 
 1. Entre no [Twitch Developers](https://dev.twitch.tv/console) com uma conta da Twitch (ela precisa da verificação em duas etapas ligada).
@@ -36,9 +38,13 @@ Os nomes e as sinopses dos jogos vêm em inglês: o IGDB não tem português.
 
 ### O que controlar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/controlar.webp" width="260" alt="O que controlar"></p>
+
 Em **Configurações › Opções › O que controlar**, ligue as séries, os filmes, os jogos e os livros: pelo menos um. Os livros começam desligados. O que fica desligado some da tela, do CorrerIA e dos sensores. Nada é apagado, e tudo volta ao ligar de novo.
 
 ### Guardar o que foi concluído
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/guardar.webp" width="260" alt="O cartão Concluídos"></p>
 
 Em **Configurações › Opções › Concluídos** (ligado de início), o que você já viu, jogou ou leu fica nos **Concluídos**, nos gráficos e no relatório.
 
@@ -62,6 +68,8 @@ O **ingresso** do alto mostra quantos episódios, filmes e jogos saem hoje. Sem 
 
 ### O que ver hoje
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/sorteio.webp" width="260" alt="O que ver hoje"></p>
+
 No fim do cartão **Quero ver**, sorteia um filme ou uma série que ninguém começou e que já estreou. O que está numa assinatura ou de graça tem o triplo da chance. Na janela:
 
 - **Quem** (com o **Marcar quem vê** ligado): começa com quem está em casa, pelo Home Assistant. Entram os títulos marcados para todos os escolhidos e os que não têm ninguém marcado.
@@ -80,6 +88,8 @@ No fim do cartão **Quero ver**, sorteia um filme ou uma série que ninguém com
 Se ninguém concordar em nenhum, aparece o mais votado; **Ver o mais votado** mostra antes de todos terminarem. **Sair**, no cartão do Agora, tira só você. Vale uma escolha por vez, e ela acaba sozinha depois de 3 horas sem resposta. As respostas não ficam guardadas.
 
 ### Ordem dos cartões
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/ordem.webp" width="260" alt="A Ordem dos cartões"></p>
 
 No fim do Agora, dos Gráficos e do Relatório, **Ordem dos cartões** abre a lista dos cartões daquela tela. Segure a alça e arraste para mudar a ordem; perto da borda, a janela rola sozinha. A chave **Mostrar** tira o cartão da tela: ele fica na lista, apagado, até você ligar de novo. **Voltar à ordem de sempre** volta só a ordem; os escondidos continuam escondidos.
 
@@ -108,6 +118,8 @@ O que já está na lista mostra a situação no canto da capa.
 
 ### Coleções
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/colecoes.webp" width="260" alt="As coleções"></p>
+
 As sagas de filmes e as séries de jogos aparecem na busca com a etiqueta **Coleção** e na lista pronta **Coleções**. A coleção abre com todos, na ordem em que saíram.
 
 - **Quero ver todos** põe os que faltam na lista. **Já vi todos** põe os que já saíram como Visto. Na capa da coleção, o marcador e o ✓ fazem o mesmo, sem abrir.
@@ -116,7 +128,7 @@ As sagas de filmes e as séries de jogos aparecem na busca com a etiqueta **Cole
 
 ## O título
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/titulo.png" width="260" alt="Um título"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/quem-ve.webp" width="260" alt="O cartão Quem vê"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/titulo.png" width="260" alt="Um título"></p>
 
 Cada campo da ficha fecha pelo título e mostra ao lado o escolhido (**Situação · Quero ver**). O aparelho lembra.
 
@@ -139,6 +151,8 @@ Cada campo da ficha fecha pelo título e mostra ao lado o escolhido (**Situaçã
 
 ## Mídias e Concluídos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/midias.webp" width="260" alt="As Mídias"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/concluidos.png" width="260" alt="Os Concluídos"></p>
+
 **Mídias** tem tudo o que está na lista. **Concluídos** mostra o que foi visto, jogado ou lido, o mais recente primeiro, numa aba para cada tipo. O aparelho lembra todas as escolhas:
 
 - **Filtros**: o tipo, a situação, a categoria (depois de escolher um tipo), a pessoa e a **Idade**, só até a escolhida. Com algum dos **Streamings da casa** marcado, também **Dá para ver agora**. Nos Concluídos, só a categoria.
@@ -150,13 +164,19 @@ Cada campo da ficha fecha pelo título e mostra ao lado o escolhido (**Situaçã
 
 ### Categorias
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/categorias.webp" width="260" alt="As Categorias"></p>
+
 Em **Mais › Categorias**, uma lista para cada tipo, até 40 em cada, cada uma com uma cor. O **Adicionar** cria uma; tocar muda o nome e a cor ou apaga (os títulos ficam sem categoria). **Adicionar e abrir outro** deixa a janela aberta para a próxima. No computador, elas ficam também na barra lateral, com quantos títulos têm.
 
 ### Categorias únicas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/categorias-unicas.webp" width="260" alt="As Categorias únicas"></p>
+
 Em **Configurações › Opções › Categorias**, a chave **Categorias únicas** troca as listas de cada tipo por uma só. Ao ligar, as categorias de mesmo nome se juntam, com os títulos; ao desligar, cada tipo fica com uma cópia.
 
 ## Os livros
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/livro.webp" width="260" alt="Um livro"></p>
 
 Ligue em **Configurações › Opções › O que controlar › Livros**. Os livros vêm do [Google Books](https://books.google.com) (pelo nome e pelo autor, com os em português na frente) e da [BrasilAPI](https://brasilapi.com.br) (pelo código de barras, nas editoras do Brasil), com a [Open Library](https://openlibrary.org) de reserva. Tudo de graça e sem conta.
 
@@ -169,6 +189,8 @@ No **+**, em **Livros**, escreva o nome, o autor ou o ISBN (o número embaixo do
 **A chave do Google Books** é opcional, em **Configurações › Integrações › Livros (Google Books)**. Sem ela, vale a cota grátis dividida com todo mundo, que costuma acabar cedo; aí a busca vai à Open Library. Com a sua chave, a cota é só sua: crie um projeto no [Google Cloud](https://console.cloud.google.com/apis/library/books.googleapis.com), ligue a Books API e crie uma chave de API.
 
 ### O Kindle
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/kindle.webp" width="260" alt="O cartão Kindle"></p>
 
 Em **Configurações › Integrações › Kindle**: a página dos livros em **Lendo** acompanha o Kindle de cada pessoa.
 
@@ -183,6 +205,8 @@ Em **Configurações › Integrações › Kindle**: a página dos livros em **L
 - A Amazon não tem um caminho oficial para isso: se ela mudar o site, o cartão avisa, e o resto do app continua funcionando.
 
 ## Streamings da casa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/streamings.webp" width="260" alt="Os Streamings da casa"></p>
 
 Em **Configurações › Opções › Streamings da casa**, marque os que você assina. Com pelo menos um marcado:
 
@@ -199,6 +223,8 @@ A ficha de cada título continua mostrando todos os lugares.
 
 ### A chave do Movie of the Night
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/movie-night.webp" width="260" alt="O que vai sair do streaming"></p>
+
 O TMDB diz onde o título está, e não até quando. O dia de saída vem do [Movie of the Night](https://www.movieofthenight.com), de graça:
 
 1. Crie uma conta em [developers.movieofthenight.com](https://developers.movieofthenight.com). O plano grátis não pede cartão.
@@ -209,6 +235,8 @@ O plano grátis tem 1.000 consultas por mês, e o OdisseIA pergunta de 2 em 2 di
 
 ## O que sai: o aviso no celular
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/o-que-sai.webp" width="260" alt="O cartão O que sai"></p>
+
 Em **Configurações › Opções › O que sai**, o **Avisar no celular** (desligado de início) manda um aviso no dia em que sai um episódio, um filme ou um jogo da lista, com uma linha para cada um. É um por dia, a partir do **Horário** escolhido; no dia em que nada sai, nenhum.
 
 - **Quem recebe**: as pessoas, nos celulares ligados a elas no Home Assistant, em **Configurações > Pessoas**. Com o **Marcar quem vê** ligado, cada pessoa recebe o que está marcado para ela e o que não tem ninguém marcado.
@@ -216,6 +244,8 @@ Em **Configurações › Opções › O que sai**, o **Avisar no celular** (desl
 - Se o Home Assistant não aceitar o aviso, o OdisseIA tenta de novo a cada meia hora, no mesmo dia.
 
 ### Continuações
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/o-que-sai.webp" width="260" alt="O cartão O que sai"></p>
 
 Em **Mais › Configurações › Opções › O que sai**, a chave **Continuações** (desligada de início) acompanha as coleções de filmes e as séries de jogos do que você já viu. A parte nova aparece no Agora, com o dia em que sai, e o botão **Quero** põe na lista. O que já saiu fica à mostra por um ano.
 
@@ -230,6 +260,8 @@ No **CronologIA**, os episódios, as estreias e os lançamentos dos próximos 30
 
 ## Novidades dos jogos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/novidades-jogos.webp" width="260" alt="As Novidades dos jogos"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/jogo.webp" width="260" alt="Um jogo"></p>
+
 Em **Configurações › Opções › Novidades dos jogos** (desligada de início; aparece com o **Usar IA** e os **Jogos** ligados). A IA procura na internet as novidades dos jogos que você acompanha: atualizações, temporadas, expansões, eventos, o fim dos servidores e anúncios. Cada uma tem um resumo curto, a data e o link da fonte. São só as dos últimos 6 meses e as já anunciadas, até 4 por jogo.
 
 - **Quem é acompanhado**: os jogos em **Quero jogar** entram sozinhos. Na ficha, **Deixar de fora** tira e **Acompanhar** põe de volta. Um **Jogado** só entra com o **Acompanhar**.
@@ -240,6 +272,8 @@ Em **Configurações › Opções › Novidades dos jogos** (desligada de iníci
 Desligar tira tudo isso da tela e não chama mais a IA. O que foi achado continua guardado.
 
 ## As lojas de jogos e o Menor preço
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/lojas-jogos.webp" width="260" alt="As Lojas de jogos"></p>
 
 Em **Configurações › Integrações › Lojas de jogos**, com os **Jogos** ligados, cada loja tem a sua chave (desligada de início). As lojas só são lidas: o app nunca compra, muda ou instala nada. A senha nunca fica guardada; a chave ou a sessão de cada loja fica só no app.
 
@@ -258,9 +292,13 @@ Se uma loja mudar o acesso, aparece «A Steam mudou o acesso» só nela. **Desco
 
 ### Biblioteca de jogos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/biblioteca.webp" width="260" alt="A Biblioteca de jogos"></p>
+
 **Mais › Biblioteca de jogos** (com uma loja ligada) junta os jogos de todas as lojas, um por jogo, com as lojas, as horas somadas e quando jogou, os últimos primeiro. Embaixo, a **Lista de desejos da Steam**, com o preço. Nada entra sozinho na lista: toque num jogo e em **Pôr na lista**. O que já está na lista tem o **Abrir na lista**.
 
 ### Preços dos jogos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/precos-jogos.webp" width="260" alt="Os Preços dos jogos"></p>
 
 Também em Integrações:
 
@@ -270,6 +308,8 @@ Também em Integrações:
 - **Grátis na Epic** (desligado de início): os grátis da semana na Epic Games Store, no Agora, olhados de 6 em 6 horas, com um **Avisar no celular** só dele.
 
 ## Gráficos e Relatório
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/graficos.webp" width="260" alt="Os Gráficos"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 
 **Mais › Gráficos** mostra o que pede atenção. Cada gráfico tem uma frase que diz se está bom ou ruim. O **Filtros** tem o **Período** (Este mês, Mês passado, Últimos 3 meses, Este ano, Último ano, Tudo ou **Outro**) e o **Tipo**. Um título entra pela data em que foi concluído; no Quero ver, pela data em que entrou na lista.
 
@@ -287,6 +327,8 @@ O app guarda por 400 dias os episódios marcados e as páginas lidas de cada dia
 
 ## Falar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/falar.webp" width="260" alt="O Falar"></p>
+
 O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
 
 Fale o nome do filme, da série, do jogo ou do livro. O que você falou abre no **Adicionar**, na busca.
@@ -294,6 +336,8 @@ Fale o nome do filme, da série, do jogo ou do livro. O que você falou abre no 
 O X fecha sem mandar nada.
 
 ### Quem transforma a fala em texto
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/falar-ajustes.webp" width="260" alt="O cartão Falar"></p>
 
 São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é a IA. Em **Mais › Configurações › Integrações › Falar**, o cartão diz se está pronto e com quem. Em **Fala para texto**, escolha:
 
@@ -311,6 +355,8 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 - O áudio não fica guardado no app.
 
 ## Conversa com a IA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/conversar.webp" width="260" alt="A Conversa"></p>
 
 O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em que está ou sobre qualquer outro assunto, escrevendo ou falando. Com **Usar IA** desligado, o balão some. Cada mensagem conta no **Uso da IA**.
 
@@ -330,6 +376,8 @@ O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em qu
 
 ### Perguntas prontas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/perguntas.webp" width="260" alt="Editar perguntas"></p>
+
 Com a conversa vazia, aparecem 6 perguntas: é só tocar. Depois, o ✨ ao lado da caixa abre as mesmas.
 
 Em **Editar perguntas**, toque numa para mudar o texto; o ✕ tira, e **Adicionar** põe outra. **Mais perguntas** traz até 20 modelos: um toque põe na lista. **Padrão** volta às de início. Tudo fica guardado no aparelho.
@@ -341,6 +389,8 @@ Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um c
 Se o manual não fala do assunto, a resposta diz que não achou.
 
 ## IA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/ia-ajustes.webp" width="260" alt="O cartão IA"></p>
 
 O OdisseIA não tem IA própria e não guarda chave de API. Ele usa a IA que você configurou no Home Assistant ou, pelo CorrerIA, o Claude, o Gemini e o ChatGPT. Dá para trocar quando quiser.
 
@@ -386,6 +436,8 @@ Se o app não consegue gravar lá, o erro pede para conferir o espaço livre e r
 
 ## Memória da IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/memoria-ia.webp" width="260" alt="A Memória da IA"></p>
+
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
 - É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
@@ -395,6 +447,8 @@ Em **Mais › Configurações › Integrações › Memória da IA**, com o **Us
 - O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
 
 ## Uso da IA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/uso-ia.webp" width="260" alt="O Uso da IA"></p>
 
 Em **Mais › Configurações › Integrações › Uso da IA** você vê quantas vezes o app usou a IA e quanto custou. De cima para baixo:
 
@@ -411,6 +465,8 @@ Pelo CorrerIA, vêm os tokens de verdade e o custo estimado, em dólar.
 Os tipos: Conversa por chat, Conversa por chat com foto, Conversa por chat e pesquisa na internet e Novidades dos jogos.
 
 ## CorrerIA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/ligar-correria.webp" width="260" alt="O cartão CorrerIA"></p>
 
 O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o OdisseIA sem abrir o OdisseIA: «o que tem para ver hoje?», «põe Mar Alto em Quero ver», «vi mais um episódio».
 
@@ -436,6 +492,8 @@ O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA 
 
 ### Adicionar pelo CorrerIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/adicionar.webp" width="260" alt="O Adicionar do CorrerIA"></p>
+
 No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os outros módulos. No OdisseIA, ele cria um **Filme**, uma **Série**, um **Jogo** ou um **Livro**. A janela que abre é a do próprio OdisseIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
 
 O CorrerIA aprende o endereço dessa janela quando você abre o OdisseIA uma vez. Antes disso, ele leva você ao OdisseIA, já com a janela aberta.
@@ -443,6 +501,8 @@ O CorrerIA aprende o endereço dessa janela quando você abre o OdisseIA uma vez
 O título entra com **Quero ver** ou **Já vi** na capa. Tocar na capa põe em Quero ver e abre a ficha; fechar a ficha termina. Só aparecem os tipos ligados em **O que controlar** que têm de onde vir: os filmes e as séries, com a chave do TMDB; os jogos, com a conta do IGDB; e os livros.
 
 ### Análises e O ano da casa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/ano-da-casa.webp" width="260" alt="O ano da casa"></p>
 
 Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números dos **Gráficos** daqui, cada um com o sinal de bom ou ruim. A página **O ano da casa** do CorrerIA usa os mesmos números, ano a ano. Ele só lê.
 
@@ -484,6 +544,8 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 ### Exportar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/exportar.webp" width="260" alt="O cartão Exportar"></p>
+
 - **Planilha (Excel)**: o nome, o tipo, a situação, quem, a categoria e o dia em que foi concluído.
 - **Baixar ZIP**: a lista, as categorias e as capas. É o que serve para o Importar.
 
@@ -492,6 +554,8 @@ As chaves do TMDB e do IGDB, as sessões das lojas, a Biblioteca e os preços n�
 **Baixar banco**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
 
 ### Backup na pasta share
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/backup.webp" width="260" alt="O cartão Backup"></p>
 
 **Criar backup** grava o mesmo arquivo do Exportar em `share/odisseia/backups`, que você acessa pela rede, com o app Samba. **Ver backups** abre a lista dos últimos, cada um com **Restaurar**.
 
@@ -502,11 +566,15 @@ Se o app não consegue gravar na pasta, o erro pede para conferir o espaço livr
 
 ### Importar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/importar-dados.webp" width="260" alt="O cartão Importar"></p>
+
 Escolha o arquivo de um Exportar ou de um backup, até 90 MB. Ele troca tudo o que há agora. Se o arquivo não serve, o erro diz o porquê e o próximo passo.
 
 Para trazer o que você já viu nos streamings, use **Importar o que já vi**.
 
 ### Versões anteriores
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/versoes.webp" width="260" alt="As Versões anteriores"></p>
 
 O app guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
 
@@ -518,6 +586,8 @@ Um cartão onde o app começa diz **Os dados não abriram** e de quando é a có
 
 ### O banco de dados
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
+
 Tudo fica num banco SQLite, o `/data/odisseia.db`, que entra no backup do Home Assistant. As chaves, as contas das lojas e as capas ficam em arquivos à parte.
 
 - **A cópia do dia**: uma vez por dia, o app guarda uma cópia do banco ao lado (`/data/odisseia-copia.db`). Se o banco estragar, o que não abrir volta dela.
@@ -528,12 +598,16 @@ Tudo fica num banco SQLite, o `/data/odisseia.db`, que entra no backup do Home A
 
 ### Começar do zero
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/zero.webp" width="260" alt="O Começar do zero"></p>
+
 **Apagar tudo**, depois de confirmar, apaga tudo, menos as configurações. Antes, uma cópia vai para **Versões anteriores**.
 
 - **Saem** os títulos, as capas e a Conversa. **Ficam** as categorias, as chaves e as opções.
 - Restaurar a cópia põe os títulos de volta, e as capas são baixadas de novo.
 
 ### Importar o que já vi
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/importar-vistos.webp" width="260" alt="Importar o que já vi"></p>
 
 Em **Configurações › Dados**: o que você já viu nos streamings, com o dia. Precisa da chave do TMDB e do **Guardar o que foi concluído** ligado.
 
@@ -559,6 +633,8 @@ Depois de escolher o arquivo:
 - O arquivo não fica guardado. Só os nomes dos títulos vão ao TMDB, para a procura. A lista vai até 3.000 títulos.
 
 ## Quem abre este app
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/quem-abre.webp" width="260" alt="Quem abre este app"></p>
 
 Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem abre o OdisseIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
 
@@ -597,6 +673,8 @@ Clicar numa aba já põe o cursor no **Procurar** dela. O contorno do foco só a
 
 ### Procurar, Abrir tudo e Fechar tudo
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/procurar-ajustes.webp" width="260" alt="O Procurar das Configurações"></p>
+
 No alto de **Mais › Configurações**, o campo **Procurar** filtra os cartões de todas as abas enquanto você escreve. Acento e maiúscula não contam. O X limpa, e tudo volta. A **Memória da IA** tem o mesmo campo, com duas frases ou mais.
 
 **Abrir tudo** e **Fechar tudo**, à direita do Procurar das Configurações, abrem ou fecham os cartões de todas as abas de uma vez. O aparelho lembra, como no toque em cada um. Numa janela com dois campos que fecham ou mais, o botão fica logo abaixo do título, à direita.
@@ -612,11 +690,15 @@ O que não pode ficar vazio tem a borda na cor do app: o nome de uma categoria. 
 
 ### Mudanças sem salvar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/mudancas.webp" width="260" alt="Salvar as mudanças?"></p>
+
 Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, pelo Esc, pelo Voltar ou tocando fora, o app pergunta **Salvar as mudanças?**. **Descartar** fecha sem salvar e **Salvar** salva. Tocar fora da pergunta continua editando; o Voltar de novo fecha sem salvar.
 
 Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos no fim dela: numa janela comprida, não precisa rolar até eles.
 
 ## Aparência
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/aparencia.webp" width="260" alt="A aba Aparência"></p>
 
 Em **Mais › Configurações › Aparência**:
 
@@ -636,6 +718,8 @@ O CorrerIA também abre num site próprio, hospedado por você, com o Home Assis
 O passo a passo do site está no manual do CorrerIA.
 
 ## Sobre
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/sobre.webp" width="260" alt="O Sobre"></p>
 
 **Mais › Sobre**, a última linha do Mais, mostra:
 

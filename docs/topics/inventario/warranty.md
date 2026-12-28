@@ -1,10 +1,14 @@
 ## Garantia
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/garantia.webp" width="260" alt="O cartão Garantia"></p>
+
 Ligue **Controlar garantia** em **Mais › Configurações › Opções › Garantia** (numa instalação nova, começa desligado). Cada item da casa e cada bem ganha a **Garantia até**: **Sem garantia**, **Em 1 ano**, **Em 2 anos** ou **Outra data**. Desligado, a garantia some, e a data gravada fica.
 
 **Avisar a garantia que vence** (desligado de início): uma mensagem no celular quando faltam 30 dias, no **Horário** escolhido (10:00 de início), para quem está em **Quem recebe**. As do dia vão numa mensagem só, e a mesma garantia não avisa duas vezes, a não ser que a data mude.
 
 ### Devolver
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/devolver.webp" width="260" alt="Comprei pela internet"></p>
 
 O que foi comprado pela internet ou pelo telefone pode ser devolvido sem motivo em **7 dias**, contados do dia em que chegou, com o dinheiro de volta (Código de Defesa do Consumidor, art. 49). O dia da chegada não conta: chegou em 26/12, dá para devolver até 02/01.
 
@@ -16,6 +20,8 @@ O que foi comprado pela internet ou pelo telefone pode ser devolvido sem motivo 
 - Na loja física, a troca de um produto sem defeito depende da regra da loja.
 
 ### Garantia do cartão
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/garantia-cartao.webp" width="260" alt="O cartão GerencIA"></p>
 
 Alguns cartões de crédito aumentam a garantia do que você compra neles, de graça. O comum é dobrar a do fabricante, com até 1 ano a mais. Para valer, a compra é paga com o cartão, e você emite o **bilhete** do seguro no site do cartão, antes do defeito e enquanto a garantia do fabricante vale. As regras mudam com o banco e o cartão: o app só lembra, quem confirma é o banco.
 
@@ -32,6 +38,8 @@ A ficha mostra a data que soma as duas garantias. O app conta quanto tempo o fab
 - Pelo CorrerIA: «comprei a cafeteira no Banco Azul» ou «já emiti o bilhete da cafeteira».
 
 ### Consertar ou trocar?
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/consertar.webp" width="260" alt="Consertar ou trocar?"></p>
 
 Na ficha de um item da casa ou de um veículo, em **Consertos**. Digite o **Preço do conserto**, e o palpite aparece, com o motivo e o que o app sabe:
 
