@@ -157,7 +157,7 @@ async def body(r, p):
     with zipfile.ZipFile(os.path.join(share, created)) as z:
         names = z.namelist()
         inside = json.loads(z.read("inventario.json"))
-    r.check(len(inside["items"]) == len(old["items"]) and {"inventario.csv", "LEIA-ME.txt"} <= set(names), "com o inventário de agora, a planilha e o LEIA-ME")
+    r.check(len(inside["items"]) == len(old["items"]) and {"inventario.csv", "README.txt"} <= set(names), "com o inventário de agora, a planilha e o README")
     # Ficam os 10 últimos feitos pelo app (eram 13); o posto à mão e a cópia de antes de restaurar continuam
     pasta = os.listdir(share)
     dele = sorted(n for n in pasta if re.fullmatch(r"inventario-\d{4}-\d{2}-\d{2}-\d{4}(-\d+)?\.zip", n))

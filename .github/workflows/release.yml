@@ -35,7 +35,7 @@ jobs:
       apps: ${{ steps.plan.outputs.apps }}
       builds: ${{ steps.plan.outputs.builds }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: plan
         run: python3 tools/ci_plan.py --images
 
@@ -55,7 +55,7 @@ jobs:
       IMAGE: ${{ matrix.image }}
       ARCH: ${{ matrix.arch }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
         with:
           app: ${{ matrix.app }}
@@ -94,7 +94,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Juntar os dois processadores e conferir que baixa sem senha

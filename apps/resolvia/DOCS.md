@@ -681,7 +681,7 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 - **Planilha (CSV)**: uma linha por item, com lista, situação, prazo, notas, repetição e pontos. Abre direto no Excel.
 - **Dados completos (JSON)**: o mesmo conteúdo do `resolvia.json` do ZIP.
-- **Tudo (ZIP)**: `resolvia.json`, com todas as listas e itens (prazo, notas, concluídos), os ajustes, desde quando cada item está na lista e o histórico dos **Gráficos**; `resolvia.csv`; uma pasta `listas`, com um arquivo de texto por lista (marcado `[x]` quando concluído); e um `LEIA-ME.txt`.
+- **Tudo (ZIP)**: `resolvia.json`, com todas as listas e itens (prazo, notas, concluídos), os ajustes, desde quando cada item está na lista e o histórico dos **Gráficos**; `resolvia.csv`; uma pasta `listas`, com um arquivo de texto por lista (marcado `[x]` quando concluído); e um `README.txt`.
 
 **Baixar banco**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
 

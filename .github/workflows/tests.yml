@@ -29,7 +29,7 @@ jobs:
       visual: ${{ steps.plan.outputs.visual }}
       coverage: ${{ steps.plan.outputs.coverage }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: plan
@@ -42,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: {fetch-depth: 0}  # o together.py compara com o main
       - uses: ./.github/actions/setup
         with:
@@ -68,7 +68,7 @@ jobs:
       run:
         working-directory: apps/${{ matrix.app }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
         with:
           app: ${{ matrix.app }}
@@ -99,14 +99,14 @@ jobs:
           file: apps/${{ matrix.app }}/coverage.xml
           language: ${{ matrix.language }}
           label: ${{ matrix.app }}-${{ matrix.part }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && matrix.language == 'Python' }}
         with:
           name: lines-${{ matrix.app }}-${{ matrix.part }}
           path: apps/${{ matrix.app }}/coverage.xml
           retention-days: 3
           if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: matrix.screen
         with:
           name: measures-${{ matrix.app }}-unit-${{ matrix.part }}
@@ -124,7 +124,7 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.visual) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup # os 8 montados: os visuais abrem um app dentro do outro
         with:
           browser: true
@@ -134,13 +134,13 @@ jobs:
           E2E_PARTE: ${{ matrix.part }}
           E2E_PARTES: ${{ matrix.parts }}
           COBERTURA_TELA: ${{ github.workspace }}/measures/tela
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: measures-${{ matrix.app }}-visual-${{ matrix.part }}
           path: measures
           retention-days: 3
           if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: screens-${{ matrix.app }}-${{ matrix.part }}
@@ -158,16 +158,16 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.coverage) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
         with:
           app: ${{ matrix.app }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: measures-${{ matrix.app }}-*
           path: parts
       - run: bash .github/scripts/join-coverage.sh "${{ matrix.app }}"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: lines-${{ matrix.app }}-*
           path: lines

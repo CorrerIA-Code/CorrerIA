@@ -117,7 +117,7 @@ async def main():
             await a.locator("#dados a.btn", has_text="Baixar ZIP").click()
         d = await dl.value; pth = os.path.join(SP, "crd.zip"); await d.save_as(pth)
         z = zipfile.ZipFile(pth); names = z.namelist()
-        check("cronologia.json" in names and "eventos.csv" in names and "pontos.csv" in names and "calendarios/Minha agenda.ics" in names and "LEIA-ME.txt" in names, f"ZIP export ({len(names)} files)")
+        check("cronologia.json" in names and "eventos.csv" in names and "pontos.csv" in names and "calendarios/Minha agenda.ics" in names and "README.txt" in names, f"ZIP export ({len(names)} files)")
         check("BEGIN:VCALENDAR" in z.read("calendarios/Minha agenda.ics").decode() and "Lavou o carro" in z.read("pontos.csv").decode("utf-8-sig"), "ZIP has the .ics of each calendar and the points")
         # backup in share/cronologia
         await a.locator("#dados .btn", has_text="Criar backup").click()

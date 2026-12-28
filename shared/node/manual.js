@@ -165,7 +165,8 @@ export class Manual {
       for (const m of t.texto.matchAll(CAMINHO())) {
         const ps = caminho(m[1]);
         if (deFora.test(t.texto.slice(Math.max(0, m.index - 80), m.index))) continue;
-        for (let n = ps.length; n >= Math.min(ps.length, 4); n--) { // quem escreve até a chave diz também o cartão dela
+        const menor = ps[1] === COMECO[1] ? 3 : 4; // quem escreve até a chave diz também o cartão dela e, nas Configurações, a aba
+        for (let n = ps.length; n >= Math.min(ps.length, menor); n--) {
           const parte = ps.slice(0, n), k = dobrar(parte.join("›"));
           if (!vistos.has(k)) vistos.set(k, parte);
         }
@@ -178,7 +179,9 @@ export class Manual {
     const r = dobrar(String(resposta || "").replaceAll("**", "").replace(/\s*[›>→]\s*/g, "›")).trim().split(/\s+/).join(" ");
     const achou = [];
     for (const ps of this.conhecidos()) {
-      const onde = r.indexOf(dobrar((ps.length > 2 && ps[1] === COMECO[1] ? ps.slice(1) : ps).join("›")));
+      const aba = ps.length > 2 && ps[1] === COMECO[1], alvo = dobrar((aba ? ps.slice(1) : ps).join("›"));
+      const onde = r.indexOf(alvo);
+      if (ps.length === 3 && aba && r[onde + alvo.length] === "›") continue; // vai além da aba, e o manual não conhece: pode ser de outro app
       if (onde >= 0 && !achou.some(([a, b]) => a <= onde && onde <= b)) achou.push([onde - 5, onde + ps.join("›").length, ps]);
     }
     return achou.sort((a, b) => a[0] - b[0]).slice(0, quantos).map(([, , ps]) => ps);

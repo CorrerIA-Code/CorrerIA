@@ -62,9 +62,9 @@ test("o ZIP: um arquivo por bloco, com nomes que o Windows aceita e sem repetir"
     "blocos/Bloco.md",
     "blocos/Bloco 2.md",
     `blocos/${"x".repeat(60)}.md`,
-    "LEIA-ME.txt",
+    "README.txt",
   ]);
-  const leia = readZip(await bytes(backupZip(data, "9.9.9"))).find((e) => e.name === "LEIA-ME.txt").data.toString("utf8");
+  const leia = readZip(await bytes(backupZip(data, "9.9.9"))).find((e) => e.name === "README.txt").data.toString("utf8");
   assert.match(leia, /^Backup do MemorIA 9\.9\.9 criado em \d\d\/\d\d\/\d{4} \d\d:\d\d\./);
 });
 

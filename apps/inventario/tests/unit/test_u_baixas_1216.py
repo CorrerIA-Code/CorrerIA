@@ -39,7 +39,7 @@ class TestFrases(UnitBase):
         self.assertEqual(js.count("Nada com esse nome"), 1, "a frase de quando nada casa mora num lugar só")
 
     def test_zip_sem_chaves(self):
-        """O LEIA-ME do ZIP avisa que as chaves ficam de fora."""
+        """O README do ZIP avisa que as chaves ficam de fora."""
         self.assertIn("As chaves das Integrações não vão junto", S.README_ZIP)
 
     def test_grafico_do_valor(self):

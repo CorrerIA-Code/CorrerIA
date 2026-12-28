@@ -170,7 +170,8 @@ class Manual:
             for c in CAMINHO.finditer(t["texto"]):
                 ps = _caminho(c.group(1))
                 if not de_fora.search(t["texto"][max(0, c.start() - 80):c.start()]):
-                    for n in range(len(ps), min(len(ps), 4) - 1, -1):  # quem escreve até a chave diz também o cartão dela
+                    menor = 3 if ps[1:2] == [COMECO[1]] else 4  # quem escreve até a chave diz também o cartão dela e, nas Configurações, a aba
+                    for n in range(len(ps), min(len(ps), menor) - 1, -1):
                         vistos.setdefault(dobrar("›".join(ps[:n])), ps[:n])
         return sorted(vistos.values(), key=lambda ps: (-len(ps), -len("".join(ps))))
 
@@ -179,7 +180,11 @@ class Manual:
         r = " ".join(dobrar(re.sub(r"\s*[›>→]\s*", "›", str(resposta or "").replace("**", ""))).split())
         achou = []
         for ps in self.conhecidos():
-            onde = r.find(dobrar("›".join(ps[1:]))) if len(ps) > 2 and ps[1] == COMECO[1] else r.find(dobrar("›".join(ps)))
+            aba = len(ps) > 2 and ps[1] == COMECO[1]
+            alvo = dobrar("›".join(ps[1:] if aba else ps))
+            onde = r.find(alvo)
+            if len(ps) == 3 and aba and r[onde + len(alvo):][:1] == "›":  # vai além da aba, e o manual não conhece: pode ser de outro app
+                continue
             if onde >= 0 and not any(a <= onde <= b for a, b, _ in achou):
                 achou.append((onde - 5, onde + len("›".join(ps)), ps))
         return [ps for _, _, ps in sorted(achou, key=lambda x: x[0])[:quantos]]

@@ -332,10 +332,10 @@ class Exportar(DadosCase):
 
     def test_zip_tem_leia_me_planilha_e_o_inventario_de_agora(self):
         with zipfile.ZipFile(io.BytesIO(self.app.get("api/export.zip")[2])) as z:
-            self.assertLessEqual({"LEIA-ME.txt", "inventario.csv", "inventario.json"}, set(z.namelist()))
+            self.assertLessEqual({"README.txt", "inventario.csv", "inventario.json"}, set(z.namelist()))
             self.assertEqual(json.loads(z.read("inventario.json")), self.app.stored())
             self.assertEqual(z.read("inventario.csv"), self.app.get("api/export.csv")[2])
-            self.assertIn("Dados › Importar", z.read("LEIA-ME.txt").decode())
+            self.assertIn("Dados › Importar", z.read("README.txt").decode())
 
     def test_zip_leva_fotos_dos_itens_e_dos_comodos_com_miniaturas_e_deixa_as_soltas(self):
         app = self.fresh()

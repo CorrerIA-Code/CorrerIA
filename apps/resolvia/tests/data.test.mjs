@@ -110,7 +110,7 @@ describe("2.82.0: the photos of the tasks in the .zip", () => {
     const snap = snapshot(sampleStore(), LISTS, "2.82.0");
     const zip = backupZip(snap, "2.82.0", [{ name: A, data: JPG }, { name: "../x.jpg", data: JPG }, { name: "ffffffffffffffff.jpg", data: "texto" }, null]);
     const files = readZip(zip);
-    assert.deepEqual(files.map((f) => f.name).slice(-2), [`fotos/${A}`, "LEIA-ME.txt"], "only the files of the app");
+    assert.deepEqual(files.map((f) => f.name).slice(-2), [`fotos/${A}`, "README.txt"], "only the files of the app");
     assert.ok(files.find((f) => f.name === `fotos/${A}`).data.equals(JPG));
     assert.match(files.at(-1).data.toString(), /a pasta fotos tem os anexos dos itens \(as fotos e os PDFs\)/);
     const raw = parseImport(zip, "resolvia.zip");
@@ -152,12 +152,12 @@ describe("backupZip", () => {
     t.mock.timers.enable({ apis: ["Date"], now: NOW });
     const snap = snapshot(sampleStore(), LISTS, "2.30.0");
     const files = readZip(backupZip(snap, "2.30.0"));
-    assert.deepEqual(files.map((f) => f.name), ["resolvia.json", "resolvia.csv", "listas/Casa.md", "listas/Mercado.md", "LEIA-ME.txt"]);
+    assert.deepEqual(files.map((f) => f.name), ["resolvia.json", "resolvia.csv", "listas/Casa.md", "listas/Mercado.md", "README.txt"]);
     const get = (n) => files.find((f) => f.name === n).data.toString("utf8");
     assert.deepEqual(JSON.parse(get("resolvia.json")), JSON.parse(JSON.stringify(snap)));
     assert.ok(get("resolvia.csv").startsWith("﻿Lista;Item"));
     assert.equal(get("listas/Casa.md"), "# Casa\n\n- [ ] Regar (prazo 03/11/2026)\n- [x] Lavar a Louça\n      Com detergente; e esponja\n- [ ] Varrer a sala (prazo 02/11/2026 18:00)\n- [ ] Comprar \"pão\"\n");
-    assert.match(get("LEIA-ME.txt"), /^Backup do ResolvIA 2\.30\.0 criado em 02\/11\/2026 09:30\.\n/);
+    assert.match(get("README.txt"), /^Backup do ResolvIA 2\.30\.0 criado em 02\/11\/2026 09:30\.\n/);
   });
 
   it("indents every line of multi-line notes", () => {

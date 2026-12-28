@@ -73,7 +73,7 @@ describe("Começar do zero e Restaurar combinam", () => {
     const zip = readZip(Buffer.from(await (await fetch(`${stack.appUrl}/api/export/zip`)).arrayBuffer()));
     const texto = (nome) => zip.find((e) => e.name === nome).data.toString("utf8");
     assert.equal(JSON.parse(texto("resolvia.json")).historico.feitas.length, 3);
-    assert.match(texto("LEIA-ME.txt"), /o histórico dos Gráficos/);
+    assert.match(texto("README.txt"), /o histórico dos Gráficos/);
   });
 
   it("apagar tudo: os Gráficos começam do zero, e a lista que não aceita itens novos fica como está", async () => {

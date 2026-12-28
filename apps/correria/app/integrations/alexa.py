@@ -675,7 +675,7 @@ class Alexa:
         return {"para": [c["id"] for c in vao], "fora": [c["id"] for c in fora]}
 
     def tocar(self, url_mp3, ids=None):
-        """Toca um MP3 da internet nas caixas. O formato que a Alexa aceita está no LEIA-ME; ela não conta ao app quando não consegue tocar."""
+        """Toca um MP3 da internet nas caixas. O formato que a Alexa aceita está no README; ela não conta ao app quando não consegue tocar."""
         fala = f"<audio src='{html.escape(_do_audio(url_mp3))}' />"
         if len(fala) > MAX_NO:
             raise ErroAlexa(AUDIO_LONGO)

@@ -115,7 +115,7 @@ export function backupFiles(snap, version, photos = []) {
   }
   for (const p of photos) if (p && PHOTO_FILE.test(`fotos/${p.name}`) && (p.path || Buffer.isBuffer(p.data))) files.push({ ...p, name: `fotos/${p.name}` });
   files.push({
-    name: "LEIA-ME.txt",
+    name: "README.txt",
     data:
       `Backup do ResolvIA ${version} criado em ${dateTime(Date.now())}.\n` +
       "resolvia.json tem tudo: as listas com os itens (prazo, notas, concluídos), os nomes, cores e ícones\n" +

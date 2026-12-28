@@ -74,7 +74,7 @@ export function backupZip(data, calendars, version, range, anexos = [], fora = [
     files.push({ name: `calendarios/${base}.ics`, data: toICS([cal]) });
   }
   files.push({
-    name: "LEIA-ME.txt",
+    name: "README.txt",
     data:
       `Backup do CronologIA ${version} criado em ${dateTime(Date.now())}.\n` +
       "cronologia.json tem os dados do app: nome e cor das agendas, preferências, pessoas e avisos, o placar das\n" +

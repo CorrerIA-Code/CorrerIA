@@ -217,7 +217,7 @@ describe("data: appData and the backup ZIP", () => {
     const events = [{ entity_id: "calendar.casa", name: "Casa", events: [{ uid: "u1", summary: "Lixo", start: "2026-11-02", end: "2026-11-03", description: "#rotina", rrule: "FREQ=WEEKLY" }] }];
     const d = appData(store(), "1.221.0", events, ["Escola"]);
     assert.deepEqual([d.events, d.calendarios_fora], [events, ["Escola"]]);
-    const leia = (...x) => readZip(backupZip(...x)).find((f) => f.name === "LEIA-ME.txt").data.toString();
+    const leia = (...x) => readZip(backupZip(...x)).find((f) => f.name === "README.txt").data.toString();
     const todo = leia(d, [], "1.221.0", "um ano", [{ name: "anexos/indice.json", data: "{}" }], ["Escola", "Trabalho"]);
     assert.match(todo, /as marcações de Tomei, Paguei e Feito, e os remédios, rotinas, contas e manutenções\./);
     assert.match(todo, /Sem resposta na hora do backup, e por isso fora dele: Escola, Trabalho\./);
@@ -226,7 +226,7 @@ describe("data: appData and the backup ZIP", () => {
     assert.match(todo, /toque em Escolher \.ics, um calendário de cada vez\. O que já está no\ncalendário não entra de novo\./);
     assert.doesNotMatch(leia(d, [], "1.221.0", "um ano"), /Sem resposta|A pasta anexos/);
   });
-  it("backupZip: app data, CSVs, one .ics per calendar (unique, safe names) and a LEIA-ME", () => {
+  it("backupZip: app data, CSVs, one .ics per calendar (unique, safe names) and a README", () => {
     const cals = [
       { entity_id: "calendar.casa", name: "Casa", events: [{ summary: "Lixo", start: "2026-11-02T19:00:00-03:00", end: "2026-11-02T19:15:00-03:00", description: "#rotina\nPontos: 10" }] },
       { entity_id: "calendar.casa_2", name: "casa", events: [] },
@@ -236,7 +236,7 @@ describe("data: appData and the backup ZIP", () => {
     const files = readZip(backupZip(appData(store(), "1.37.1"), cals, "1.37.1", "do último ano aos próximos 13 meses"));
     assert.deepEqual(
       files.map((f) => f.name),
-      ["cronologia.json", "eventos.csv", "pontos.csv", "calendarios/Casa.ics", "calendarios/casa 2.ics", "calendarios/A-B-C------.ics", "calendarios/Calendário.ics", "LEIA-ME.txt"],
+      ["cronologia.json", "eventos.csv", "pontos.csv", "calendarios/Casa.ics", "calendarios/casa 2.ics", "calendarios/A-B-C------.ics", "calendarios/Calendário.ics", "README.txt"],
     );
     assert.equal(JSON.parse(files[0].data.toString()).app.accent, "azul");
     const ics = files[3].data.toString();

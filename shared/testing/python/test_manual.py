@@ -93,7 +93,7 @@ class OManual(unittest.TestCase):
 
     def test_os_caminhos_da_tela(self):
         m, av, fa = self.m, ["Mais", "Configurações", "Opções", "Avisos"], ["Mais", "Família"]
-        self.assertEqual([list(c) for c in m.conhecidos()], [av, fa])
+        self.assertEqual([list(c) for c in m.conhecidos()], [av, av[:3], fa])
         self.assertEqual([list(c) for c in m.caminhos("Abra **Mais › Família**. Antes, ligue em Configurações > Opções > Avisos.")], [fa, av])
         for txt, n in (("Abra Mais › Família", 0), ("Toque em Mais › Foguetes.", 2), (None, 2)):
             self.assertEqual(m.caminhos(txt, n), [])
@@ -102,6 +102,7 @@ class OManual(unittest.TestCase):
         fundo.write_text("# App\n\n## Receita\n\nLigue em **Mais › Configurações › Opções › Nova folha › Receita da internet**.", encoding="utf-8")
         self.assertEqual([list(c) for c in manual.Manual("MemorIA", [str(fundo)]).caminhos("Ligue em Mais › Configurações › Opções › Nova folha.")],
                          [["Mais", "Configurações", "Opções", "Nova folha"]])
+        self.assertEqual([list(c) for c in m.caminhos("Fica em Mais › Configurações › Opções.")], [av[:3]], "a que para na aba abre a aba")
         self.assertIn("Listas", [c[-1] for c in manual.Manual("ResolvIA", [str(self.arq)]).conhecidos()], "no próprio app, o caminho é dele")
 
     def test_o_que_vai_no_pedido(self):

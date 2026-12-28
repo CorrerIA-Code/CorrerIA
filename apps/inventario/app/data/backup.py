@@ -117,7 +117,7 @@ def write_zip(fileobj) -> None:
     with zipfile.ZipFile(fileobj, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("inventario.json", data)
         z.writestr("inventario.csv", csv_bytes)
-        z.writestr("LEIA-ME.txt", README_ZIP)
+        z.writestr("README.txt", README_ZIP)
         for name in used:
             for sub, d in (("photos", settings.PHOTOS_DIR), ("thumbs", settings.THUMBS_DIR)):
                 p = os.path.join(d, name)

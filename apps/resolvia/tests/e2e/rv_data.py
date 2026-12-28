@@ -109,7 +109,7 @@ async def main():
         body, _ = get("api/export/zip")
         z = zipfile.ZipFile(io.BytesIO(body))
         names = z.namelist()
-        check({"resolvia.json", "resolvia.csv", "LEIA-ME.txt"} <= set(names) and "listas/Casa da família.md" in names, "ZIP has json, csv, read-me and one file per list")
+        check({"resolvia.json", "resolvia.csv", "README.txt"} <= set(names) and "listas/Casa da família.md" in names, "ZIP has json, csv, read-me and one file per list")
         md = z.read("listas/Casa da família.md").decode()
         check("- [ ] Pagar conta de luz (prazo" in md and "      Levar exames" in md, "list file is a checklist with due and notes")
         Path(f"{SP}/rv_export.zip").write_bytes(body)

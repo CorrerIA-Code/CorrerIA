@@ -90,7 +90,7 @@ def gerar_zip(d):
             p = os.path.join(settings.FOTOS, nome)
             if os.path.isfile(p):
                 z.write(p, f"fotos/{nome}")
-        z.writestr("LEIA-ME.txt",
+        z.writestr("README.txt",
                    f"Backup do GerencIA {settings.VERSAO} criado em {settings.agora_iso()}.\n"
                    "Para restaurar: Mais > Configurações > Dados > Importar, e escolha este .zip.\n")
     return buf.getvalue()

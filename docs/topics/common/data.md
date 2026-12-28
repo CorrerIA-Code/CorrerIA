@@ -15,7 +15,7 @@ Não vão a Memória da IA, que é de todos os apps, nem a ronda que está no me
 ###### Só: ResolvIA
 - **Planilha (CSV)**: uma linha por item, com lista, situação, prazo, notas, repetição e pontos. Abre direto no Excel.
 - **Dados completos (JSON)**: o mesmo conteúdo do `resolvia.json` do ZIP.
-- **Tudo (ZIP)**: `resolvia.json`, com todas as listas e itens (prazo, notas, concluídos), os ajustes, desde quando cada item está na lista e o histórico dos **Gráficos**; `resolvia.csv`; uma pasta `listas`, com um arquivo de texto por lista (marcado `[x]` quando concluído); e um `LEIA-ME.txt`.
+- **Tudo (ZIP)**: `resolvia.json`, com todas as listas e itens (prazo, notas, concluídos), os ajustes, desde quando cada item está na lista e o histórico dos **Gráficos**; `resolvia.csv`; uma pasta `listas`, com um arquivo de texto por lista (marcado `[x]` quando concluído); e um `README.txt`.
 ###### Só: CronologIA
 - **Tudo (ZIP)**: os dados do app (`cronologia.json`), os eventos de cada calendário em .ics (do último ano aos próximos 13 meses) e, para o Excel, `eventos.csv` e `pontos.csv`.
 - **Eventos (CSV)** e **Dados completos (JSON)**.

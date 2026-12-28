@@ -18,7 +18,7 @@ import unittest.mock as mock
 from _boot import UnitBase, helpers, server as S
 
 COLUNAS = ["Código", "Cômodo", "Zona", "Item", "Marca", "Modelo", "Detalhes", "Categoria", "Quantidade", "Valor (R$)", "Fotos", "Criado em", "Atualizado em", "Validade", "Lote"]
-FIXOS = {"inventario.json", "inventario.csv", "LEIA-ME.txt"}
+FIXOS = {"inventario.json", "inventario.csv", "README.txt"}
 FOTOS_DA_CASA = {"sala-1.jpg", "sala-2.jpg", "sala-3.jpg", "cozinha-1.jpg", "quarto-1.jpg", "escritorio-1.jpg",
                  "escritorio-2.jpg", "lavanderia-1.jpg", "varanda-1.jpg"}
 ORDEM_DA_CASA = ([f"SAL-{n:03d}" for n in range(1, 13)] + [f"COZ-{n:03d}" for n in range(1, 8)] + [f"QUA-{n:03d}" for n in range(1, 7)]
@@ -290,7 +290,7 @@ class ZipCompleto(UnitBase):
         self.assertEqual(json.loads(z.read("inventario.json"))["items"], [])
 
     def test_leia_me_diz_o_que_tem_e_como_restaurar(self):
-        texto = self.abrir().read("LEIA-ME.txt").decode("utf-8")
+        texto = self.abrir().read("README.txt").decode("utf-8")
         # O caminho de hoje (mandava para «Dados e backup > Restaurar», que não existe mais)
         for trecho in ("inventario.json", "inventario.csv", "photos/", "thumbs/", "anexos/",
                        "Para restaurar: no InventarIA, abra Mais › Configurações › Dados › Importar e escolha este .zip."):

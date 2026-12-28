@@ -105,7 +105,7 @@ describe("exports", () => {
     const names = files.map((f) => f.name);
     assert.deepEqual(names.slice(0, 2), ["resolvia.json", "resolvia.csv"]);
     assert.ok(names.includes("listas/Minha Casa.md"));
-    assert.equal(names.at(-1), "LEIA-ME.txt");
+    assert.equal(names.at(-1), "README.txt");
     const md = files.find((f) => f.name === "listas/Minha Casa.md").data.toString();
     assert.match(md, /^# Minha Casa\n\n/);
     assert.match(md, /- \[ \] Consertar a porta \(prazo 10\/12\/2026\)\n {6}Dobradiça; parafuso/);

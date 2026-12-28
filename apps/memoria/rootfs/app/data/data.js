@@ -67,7 +67,7 @@ export function backupZip(data, version, fotos = []) {
   }
   files.push(...fotos);
   files.push({
-    name: "LEIA-ME.txt",
+    name: "README.txt",
     data:
       `Backup do MemorIA ${version} criado em ${dateTime(Date.now())}.\n` +
       "memoria.json tem tudo (blocos, categorias, folhas, horários e ajustes); memoria.csv abre no Excel;\n" +

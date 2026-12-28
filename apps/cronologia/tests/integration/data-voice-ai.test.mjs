@@ -61,7 +61,7 @@ describe("Mais › Dados: export", () => {
     assert.equal(res.headers.get("content-type"), "application/zip");
     const files = readZip(Buffer.from(await res.arrayBuffer()));
     const names = files.map((f) => f.name);
-    for (const n of ["cronologia.json", "eventos.csv", "pontos.csv", "calendarios/Nossa casa.ics", "calendarios/Remédios.ics", "calendarios/Feriados Brasil.ics", "LEIA-ME.txt"]) assert.ok(names.includes(n), n);
+    for (const n of ["cronologia.json", "eventos.csv", "pontos.csv", "calendarios/Nossa casa.ics", "calendarios/Remédios.ics", "calendarios/Feriados Brasil.ics", "README.txt"]) assert.ok(names.includes(n), n);
     const ics = parseICS(files.find((f) => f.name === "calendarios/Feriados Brasil.ics").data.toString());
     assert.ok(ics.some((e) => e.title === "Natal"));
     assert.equal(JSON.parse(files.find((f) => f.name === "cronologia.json").data.toString()).app.accent, "verde");

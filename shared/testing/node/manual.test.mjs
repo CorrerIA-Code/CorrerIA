@@ -87,7 +87,7 @@ describe("o manual em trechos", () => {
 });
 
 test("os caminhos da tela: só os do manual, na ordem da resposta, sem os de outro app", () => {
-  assert.deepEqual(m.conhecidos(), [["Mais", "Configurações", "Opções", "Avisos"], ["Mais", "Família"]]);
+  assert.deepEqual(m.conhecidos(), [["Mais", "Configurações", "Opções", "Avisos"], ["Mais", "Configurações", "Opções"], ["Mais", "Família"]]);
   assert.deepEqual(m.caminhos("Abra **Mais › Família**. Antes, ligue em Configurações > Opções > Avisos."), [["Mais", "Família"], ["Mais", "Configurações", "Opções", "Avisos"]]);
   assert.deepEqual(m.caminhos("Abra Mais › Família", 0), []);
   assert.deepEqual(m.caminhos("Toque em Mais › Foguetes."), []);
@@ -97,6 +97,7 @@ test("os caminhos da tela: só os do manual, na ordem da resposta, sem os de out
   fs.writeFileSync(fundo, "# App\n\n## Receita\n\nLigue em **Mais › Configurações › Opções › Nova folha › Receita da internet**.");
   assert.deepEqual(new Manual("MemorIA", [fundo]).caminhos("Ligue em Mais › Configurações › Opções › Nova folha."),
     [["Mais", "Configurações", "Opções", "Nova folha"]]);
+  assert.deepEqual(m.caminhos("Fica em Mais › Configurações › Opções."), [["Mais", "Configurações", "Opções"]], "a que para na aba abre a aba");
   // no próprio EconomIA, o caminho é dele
   assert.ok(new Manual("EconomIA", [arq]).conhecidos().some((c) => c.at(-1) === "Listas"));
 });

@@ -321,7 +321,7 @@ describe("um calendário que não responde", () => {
     assert.deepEqual(feito.fora, ["Casa"]);
     const zip = readZip(fs.readFileSync(path.join(stack.dirs.share, "cronologia", feito.name)));
     assert.deepEqual(JSON.parse(zip.find((f) => f.name === "cronologia.json").data).calendarios_fora, ["Casa"]);
-    assert.match(zip.find((f) => f.name === "LEIA-ME.txt").data.toString(), /fora dele: Casa\./);
+    assert.match(zip.find((f) => f.name === "README.txt").data.toString(), /fora dele: Casa\./);
     const r = await (await importar(stack, inteiro, "tudo.zip")).json();
     assert.deepEqual([r.events, r.faltou.map((x) => [x.nome, x.eventos, x.motivo])], [0, [["Casa", daCasa, "sem_resposta"]]]);
     const z = await c.call("cronologia/data/reset");
