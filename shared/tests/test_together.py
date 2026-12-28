@@ -5,8 +5,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock as mock
 from pathlib import Path
-from unittest import mock
 
 TOOLS = Path(__file__).resolve().parents[2] / "tools"
 spec = importlib.util.spec_from_file_location("together", TOOLS / "together.py")

@@ -496,7 +496,7 @@ class EnderecosDaInternet(Base):
             def do_GET(self):
                 if self.path.startswith("/ir?"):
                     self.send_response(302)
-                    self.send_header("Location", urllib.parse.unquote(self.path[4:]))
+                    self.send_header("Location", self.server.destinos[int(self.path[4:])])
                     self.end_headers()
                     return
                 corpo = ("oi " + (self.headers.get("Host") or "")).encode()
@@ -509,9 +509,15 @@ class EnderecosDaInternet(Base):
             def log_message(self, *a):
                 pass
         self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Loja)
+        self.srv.destinos = []
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.porta = self.srv.server_address[1]
         self.S.REDE_LOCAL_TESTE = False  # aqui, como na casa: a rede da casa não abre
+
+    def ir(self, base, para):
+        """Um endereço da loja que manda para outro."""
+        self.srv.destinos.append(para)
+        return f"{base}/ir?{len(self.srv.destinos) - 1}"
 
     def tearDown(self):
         self.srv.shutdown()
@@ -544,15 +550,15 @@ class EnderecosDaInternet(Base):
             return ["127.0.0.1"] if porta == self.porta else real(host, porta)
         with unittest.mock.patch.object(S, "ips_conferidos", side_effect=so_a_loja):
             self.assertEqual(S.baixar(base + "/ok", 1000)[0], f"oi 127.0.0.1:{self.porta}".encode())
-            self.assertEqual(S.baixar(base + "/ir?" + urllib.parse.quote(base + "/ok", safe=""), 1000)[0],
+            self.assertEqual(S.baixar(self.ir(base, base + "/ok"), 1000)[0],
                              f"oi 127.0.0.1:{self.porta}".encode(), "um redirecionamento para a internet abre")
             for para in ("http://10.1.2.3/painel", "http://192.168.1.1/", "ftp://10.0.0.1/x"):
                 with self.assertRaises(S.EnderecoBloqueado, msg=para):
-                    S.baixar(base + "/ir?" + urllib.parse.quote(para, safe=""), 1000, timeout=3)
+                    S.baixar(self.ir(base, para), 1000, timeout=3)
             with self.assertRaises(urllib.error.HTTPError, msg="o urllib já recusa o file"):
-                S.baixar(base + "/ir?" + urllib.parse.quote("file:///etc/passwd", safe=""), 1000, timeout=3)
+                S.baixar(self.ir(base, "file:///etc/passwd"), 1000, timeout=3)
             with self.assertRaises(S.EnderecoBloqueado):
-                S.pagina_resp(base + "/ir?" + urllib.parse.quote("http://10.1.2.3/", safe=""))
+                S.pagina_resp(self.ir(base, "http://10.1.2.3/"))
 
 
 if __name__ == "__main__":

@@ -415,7 +415,9 @@ class APrimeiraVez(Oficina):
         with mock.patch.object(A.Ajudante, "laco", lambda s: None):
             self.assertEqual(self.principal("--fundo")[0], 0)
             with A.sozinho():
-                self.assertEqual((A.sozinho(), self.principal("--fundo")[0]), (None, 0))
+                with mock.patch.object(A, "anotar") as anotou:
+                    self.assertEqual(self.principal("--fundo")[0], 0)
+                anotou.assert_not_called()  # o segundo sai sem ligar
 
     def test_o_atalho(self):
         with mock.patch.object(A.subprocess, "run", return_value=mock.Mock(returncode=0)) as r, mock.patch.dict(os.environ, {"APPDATA": "C:/x's"}):

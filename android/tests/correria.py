@@ -9,12 +9,12 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "apps", "correria"))
 sys.dont_write_bytecode = True
 if not importlib.util.find_spec("playwright"):  # os testes de tela, de onde vem a casa, pedem o navegador; aqui nenhuma tela abre
     sys.modules.update({"playwright": mock.MagicMock(), "playwright.sync_api": mock.MagicMock()})
 from tests.test_relogio import NoRelogio, S  # noqa: E402
-import apps as A  # noqa: E402
+from integrations import apps as A  # noqa: E402
 
 
 class Casa(NoRelogio):

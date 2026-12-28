@@ -1,8 +1,9 @@
-/* Prévia do app: imita o servidor do Home Assistant em memória, com os dados reais (data.json).
+/* Prévia do app: imita o servidor do Home Assistant em memória, com uma casa inventada (data.json).
    Nada é salvo; recarregar a página volta ao inventário original. */
 (() => {
   "use strict";
   window.INV_PREVIEW = true;
+  const hexId = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => (x % 16).toString(16)).join("");
   const DEF_CATS = [["eletronicos", "Eletrônicos"], ["moveis", "Móveis"], ["decoracao", "Decoração e arte"], ["colecao", "Colecionáveis"], ["cozinha", "Cozinha e bar"],
     ["texteis", "Tapetes e têxteis"], ["plantas", "Plantas"], ["livros", "Livros e jogos"], ["pets", "Pets"], ["saude", "Saúde"], ["vestuario", "Roupas e calçados"],
     ["utilidades", "Utilidades"], ["imoveis", "Imóveis"], ["veiculos", "Veículos"], ["outros", "Outros"]].map(([id, name]) => ({ id, name }));
@@ -103,7 +104,7 @@
     const seq = restore && b.seq && !seqs.has(b.seq) ? b.seq : nextSeq(d, r.id);
     const ids = new Set(d.items.map((i) => i.id));
     let id = restore && b.id && !ids.has(b.id) ? b.id : `${r.code.toLowerCase()}-${String(seq).padStart(3, "0")}`;
-    if (ids.has(id)) id += "-" + Math.random().toString(16).slice(2, 6);
+    if (ids.has(id)) id += "-" + hexId(4);
     const emb = r.kind === "consumiveis" ? embalagem({}, { validade: b.validade, lote: b.lote }, restore ? b.valAt : "") : {};
     return {
       id, room: r.id, seq, zone: String(b.zone || "").trim(), name, details: String(b.details || "").trim(), ...emb,
@@ -239,7 +240,7 @@
       if (!nome) fail("Preencha o campo nome.");
       d[k] = d[k] || [];
       let o = d[k].find((x) => x.tipo === body.tipo && foldName(x.nome) === foldName(nome));
-      if (!o) { o = { id: body.id || `${k.slice(0, 2)}-${Math.random().toString(16).slice(2, 10)}`, tipo: body.tipo, nome, at: body.at || now(), ...(body.by ? { by: body.by } : {}) }; d[k].push(o); }
+      if (!o) { o = { id: body.id || `${k.slice(0, 2)}-${hexId(8)}`, tipo: body.tipo, nome, at: body.at || now(), ...(body.by ? { by: body.by } : {}) }; d[k].push(o); }
       if ("porque" in body) { if (String(body.porque || "").trim()) o.por = String(body.porque).trim(); else delete o.por; }
       return { [um]: clone(o), rev: bump() };
     }
@@ -593,7 +594,7 @@
       }
     }
     if (method === "POST" && path === "api/photos") {
-      return { file: `previa-${Date.now()}-${Math.random().toString(16).slice(2, 8)}.jpg` };
+      return { file: `previa-${Date.now()}-${hexId(6)}.jpg` };
     }
     if (method === "GET" && path === "api/ai/status") {
       return { ready: true, preview: true, reason: null, entities: [{ id: "ai_task.exemplo", name: "Exemplo simulado", attachments: true }],
@@ -630,7 +631,7 @@
     }
     if (method === "POST" && path === "api/web-photos") {
       aiOff();
-      const id = Math.random().toString(16).slice(2, 10).padEnd(8, "0") + Math.random().toString(16).slice(2, 10).padEnd(8, "0");
+      const id = hexId(16);
       ST.jobs.set(id, { at: Date.now(), ...webFind(d, body.name) });
       return { id };
     }
@@ -823,7 +824,7 @@
       aiOff();
       const a = APPS.find((x) => x[0] === body.pacote);
       if (!a) fail("App não encontrado.", 404);
-      const id = Math.random().toString(16).slice(2, 10).padEnd(8, "0") + Math.random().toString(16).slice(2, 10).padEnd(8, "0");
+      const id = hexId(16);
       ST.jobs.set(id, { at: Date.now(), news: true, name: a[1], app: a[0] });
       return { id };
     }
@@ -842,7 +843,7 @@
         for (const [p] of APPS) if (!ST.news.apps_triagem[p]) ST.news.apps_triagem[p] = { conferir: !/launcher/.test(p) };
         for (const [p, name] of APPS) if ((ST.news.apps_triagem[p].conferir || ST.news.apps[p]) && !(ST.news.apps[p] && Date.parse(ST.news.apps[p].at) > week)) todo.push({ name, app: p });
       }
-      const id = Math.random().toString(16).slice(2, 10).padEnd(8, "0") + Math.random().toString(16).slice(2, 10).padEnd(8, "0");
+      const id = hexId(16);
       if (so === "" || so === "recursos") { // os recursos dos eletrônicos que ainda não têm, um por equipamento
         const vistos = new Set();
         for (const i of d.items.filter((x) => x.cat === "eletronicos")) {
@@ -885,7 +886,7 @@
       aiOff();
       const it = d.items.find((i) => i.id === body.item);
       if (!it) fail("Item não encontrado.", 404);
-      const id = Math.random().toString(16).slice(2, 10).padEnd(8, "0") + Math.random().toString(16).slice(2, 10).padEnd(8, "0");
+      const id = hexId(16);
       ST.jobs.set(id, { at: Date.now(), item: it.id });
       return { id };
     }
@@ -904,7 +905,7 @@
       const cons = consDe();
       const ids = body.itens ? cons.filter((i) => body.itens.includes(i.id)).map((i) => i.id) : cons.filter((i) => !(ST.par || {})[i.id]).map((i) => i.id);
       if (!ids.length) fail(body.itens ? "Escolha pelo menos um consumível." : "Todos os consumíveis já têm parecer.");
-      const id = Math.random().toString(16).slice(2, 10).padEnd(8, "0") + Math.random().toString(16).slice(2, 10).padEnd(8, "0");
+      const id = hexId(16);
       ST.jobs.set(id, { at: Date.now(), lote: ids, feitos: 0 });
       return { id };
     }
@@ -959,7 +960,7 @@
       aiOff();
       const it = d.items.find((i) => i.id === body.item);
       if (!it) fail("Item não encontrado.", 404);
-      const id = Math.random().toString(16).slice(2, 10).padEnd(8, "0") + Math.random().toString(16).slice(2, 10).padEnd(8, "0");
+      const id = hexId(16);
       ST.jobs.set(id, { at: Date.now(), rec: true, item: it.id });
       return { id };
     }
@@ -998,7 +999,7 @@
       aiOff();
       const it = d.items.find((i) => i.id === body.item);
       if (!it) fail("Item não encontrado.", 404);
-      const id = Math.random().toString(16).slice(2, 10).padEnd(8, "0") + Math.random().toString(16).slice(2, 10).padEnd(8, "0");
+      const id = hexId(16);
       ST.jobs.set(id, { at: Date.now(), item: it.id, merc: true });
       return { id };
     }
@@ -1018,7 +1019,7 @@
       const list = mercDe();
       const ids = body.itens ? list.filter((i) => body.itens.includes(i.id)).map((i) => i.id) : list.filter((i) => !(ST.merc || {})[i.id]).map((i) => i.id);
       if (!ids.length) fail(body.itens ? "Escolha pelo menos um item." : "Todos os itens já têm preço de mercado.");
-      const id = Math.random().toString(16).slice(2, 10).padEnd(8, "0") + Math.random().toString(16).slice(2, 10).padEnd(8, "0");
+      const id = hexId(16);
       ST.jobs.set(id, { at: Date.now(), mercLote: ids, feitos: 0 });
       return { id };
     }
@@ -1054,7 +1055,7 @@
       aiOff();
       const it = d.items.find((i) => i.id === body.item);
       if (!it) fail("Item não encontrado.", 404);
-      const id = Math.random().toString(16).slice(2, 10).padEnd(8, "0") + Math.random().toString(16).slice(2, 10).padEnd(8, "0");
+      const id = hexId(16);
       ST.jobs.set(id, { at: Date.now(), news: true, name: it.name, item: it.id });
       return { id };
     }
@@ -1122,7 +1123,7 @@
       else {
         const nome = String(body.nome || "").trim(), antes = ps.find((x) => x.id === body.id);
         if (!nome) fail("Escreva o que é a peça.");
-        peca = { ...(antes || { id: Math.random().toString(16).slice(2, 10), em: now().slice(0, 10) }), nome, codigo: String(body.codigo || "").trim(), cada: dur(body.cada) };
+        peca = { ...(antes || { id: hexId(8), em: now().slice(0, 10) }), nome, codigo: String(body.codigo || "").trim(), cada: dur(body.cada) };
         ps = antes ? ps.map((x) => (x === antes ? peca : x)) : [...ps, peca];
       }
       if (ps.length) it.pecas = ps; else delete it.pecas;
