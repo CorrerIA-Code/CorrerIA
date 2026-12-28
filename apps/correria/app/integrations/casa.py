@@ -1,8 +1,6 @@
-"""A casa do Home Assistant como mais um app da CorrerIA ("casa"). Para mudar algo (ligar a luz da entrada,
-fechar a cortina, pôr o ar em 23 graus), o pedido vai, do jeito que a pessoa falou, para o Assist do próprio Home
-Assistant (o agente de conversa dele, conversation.home_assistant), que só mexe no que está exposto a ele
-(Configurações › Assistentes de voz › Expor). Para saber como algo está, os estados vêm de /api/states, sem mexer
-em nada. Liga e desliga em Configurações › Integrações › Casa (ligada de início). Só biblioteca padrão."""
+"""A casa do Home Assistant como mais um app da CorrerIA ("casa"). Para mudar algo, o pedido vai, do jeito que a pessoa falou, para o Assist
+(conversation.home_assistant), que só mexe no que está exposto a ele. Para saber como algo está, os estados vêm de /api/states, sem mexer
+em nada. Liga e desliga em Configurações › Integrações › Casa (ligada de início)."""
 import re
 import unicodedata
 import urllib.parse
@@ -19,11 +17,10 @@ INSTRUCOES = ("para mudar algo da casa, casa_comando com o pedido em português,
               "(energia, temperatura, luzes, seguranca, baterias, sem_resposta). Você só vê e só muda o que está exposto ao Assist "
               "do Home Assistant (a previsão do tempo, as atualizações e o backup valem para a casa toda). Ligar, desligar e "
               "ajustar é feito na hora; abrir ou destrancar uma porta, o portão ou a garagem e mexer no alarme esperam o sim da pessoa.")
-# O que abre a casa espera o sim, também pelo Assist. Ligar e desligar continua na hora. O pedido é o texto que vai para o Assist, sem acento nem
-# maiúscula. Sempre: destrancar, destravar, desarmar, o alarme, a fechadura, o cofre, a sirene e as câmeras. Abrir: sim, menos só uma cortina ou
-# persiana. Ligar, apertar ou acionar o portão, a porta ou a garagem (o botão que abre): sim. "liga a luz da garagem" não (a garagem ali é onde fica
-# a luz). Também «destranque», levantar, subir, erguer, liberar ou soltar o portão, o relé, o motor ou o interruptor dele, «deixa a porta aberta» e
-# as palavras em inglês que uma IA de fora pode mandar.
+# O que abre a casa espera o «sim», também pelo Assist; ligar e desligar continua na hora. O pedido é comparado sem acento nem maiúscula.
+# Sempre: destrancar, destravar, desarmar, o alarme, a fechadura, o cofre, a sirene e as câmeras. Abrir: sim, menos só uma cortina ou
+# persiana. Ligar, apertar, acionar, levantar ou soltar o portão, a porta ou a garagem (ou o relé e o motor deles): sim. "liga a luz da
+# garagem" não: a garagem ali é onde fica a luz. Também as palavras em inglês que uma IA de fora pode mandar.
 SEMPRE = re.compile(r"\b(destranc\w*|destranqu\w*|destrav\w*|desarm\w*|desbloque\w*|alarm\w*|fechadur\w*|cadead\w*|cofres?|sirenes?|cameras?|unlock\w*|disarm\w*)\b")
 ABRIR = re.compile(r"\b(?:abr\w*|open\w*)")
 CORTINA = re.compile(r"\b(cortinas?|persianas?|toldos?|venezianas?|blackout)\b")
@@ -62,7 +59,7 @@ ESTADOS = {"on": "ligado", "off": "desligado", "open": "aberto", "closed": "fech
            "armed_night": "armado (noite)", "arming": "armando", "pending": "esperando", "returning": "voltando à base", "error": "com erro",
            "buffering": "carregando", "standby": "em espera", "stopped": "parado", "locking": "trancando", "unlocking": "destrancando",
            "jammed": "emperrado", "above_horizon": "acima do horizonte", "below_horizon": "abaixo do horizonte"}
-# Um sensor que só diz sim ou não fala com a palavra do que ele mede: a porta fechada saía como «desligado»
+# Um sensor que só diz sim ou não fala com a palavra do que ele mede: a porta está «fechada», não «desligada»
 DO_TIPO = {**dict.fromkeys(("door", "window"), ("aberta", "fechada")), **dict.fromkeys(("garage_door", "opening"), ("aberto", "fechado")),
            **dict.fromkeys(("motion", "occupancy", "presence", "smoke", "gas", "carbon_monoxide", "moisture", "vibration", "sound"), ("detectado", "livre")),
            "lock": ("destrancado", "trancado"), "battery": ("fraca", "normal"), "connectivity": ("conectado", "sem conexão"),
@@ -472,8 +469,8 @@ class Casa:
         return out
 
     def energia_dia(self, agora=None, dc="energy"):
-        """O quadro Energia de hoje (na tela, não para a IA: todos os medidores): [{nome, hoje, antes, un}], o que cada
-        medidor de energia gastou hoje e no dia anterior, do maior para o menor (a mesma conta do historico tipo energia)."""
+        """O quadro Energia de hoje (na tela, não para a IA): [{nome, hoje, antes, un}], o que cada medidor gastou hoje e no dia anterior,
+        do maior para o menor (a conta do historico tipo energia)."""
         agora = agora or datetime.now().astimezone()
         ini = datetime.combine(agora.date(), hora_do_dia.min).replace(tzinfo=agora.tzinfo)
         # Dc water, a Água de hoje (os medidores de água, em L ou m³)

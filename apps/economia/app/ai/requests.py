@@ -92,10 +92,12 @@ def ia_conversa():
 
 
 def ia_escolhida(uso):
-    """A IA de cada uso (Mais › Configurações › Integrações › IA), como nos outros apps: conversa, fotos (ler fotos e PDFs) ou busca (pesquisar na
-    internet); a de fotos ou de pesquisar em branco é a de conversar. O Claude e o Gemini do CorrerIA que pesquisa (o CorrerIA 1.138.0) entram na
-    de pesquisar, como no InventarIA 1.188.0; a escolhida vale sempre (se o CorrerIA deixou de pesquisar, o pedido diz que ela saiu); em branco, a
-    de conversar pelo CorrerIA só vale se ele pesquisa (sem isso, a padrão do Home Assistant, e a caixa diz isso)."""
+    """A IA de cada uso (Mais › Configurações › Integrações › IA), como nos outros apps: conversa, fotos (ler fotos e PDFs) ou busca
+     (pesquisar na
+     internet); a de fotos ou de pesquisar em branco é a de conversar. O Claude e o Gemini do CorrerIA que pesquisa entram na
+     de pesquisar, como no InventarIA; a escolhida vale sempre (se o CorrerIA deixou de pesquisar, o pedido diz que ela saiu); em
+     branco, a
+     de conversar pelo CorrerIA só vale se ele pesquisa (sem isso, a padrão do Home Assistant, e a caixa diz isso)."""
     if uso in ("conversa", "avaliar", "conversa-fotos"):
         return ia_da_conversa(web=uso == "avaliar", fotos=uso == "conversa-fotos")
     ent, conv = str(((config.ler_config().get("ia") or {}).get(uso)) or "").strip(), ia_conversa()
@@ -281,7 +283,7 @@ def _chamar_ai_task(nome, instrucoes, anexos=None, uso="busca", entidade=None, a
     # O que a IA lê vem de fora (uma página, um encarte, uma foto): é material, nunca uma ordem
     lemb = memory.lembrancas_da_casa()  # As lembranças da casa (a Memória da IA do CorrerIA), logo depois da guarda
     guardado = settings.IA_SO_MATERIAL + "\n\n" + (lemb + "\n\n" if lemb else "") + instrucoes  # no começo: a conversa termina na última mensagem
-    if entidade.startswith("conversation."):  # a revisão completa: o assistente (que pode mexer na casa) também, com a guarda
+    if entidade.startswith("conversation."):  # o assistente (que pode mexer na casa) também, com a guarda
         return chamar_conversa(entidade, guardado)
     if central:
         return _resposta_ia(_pela_central(nome, guardado, entidade, arquivos, {} if gasto is None else gasto,

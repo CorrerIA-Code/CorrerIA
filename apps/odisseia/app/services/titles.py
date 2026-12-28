@@ -21,7 +21,7 @@ import settings
 
 def adicionar(corpo, quem_usa=""):
     tipo = corpo.get("tipo")
-    tipo = tipo if isinstance(tipo, str) else ""  # a revisão: uma lista aqui dava TypeError, e a conexão caía sem resposta
+    tipo = tipo if isinstance(tipo, str) else ""  # uma lista aqui dava TypeError, e a conexão caía sem resposta
     n = R.ref_livro(R.ref(corpo)) if tipo == "livro" else corpo.get(R.fonte(tipo))  # O livro, de qualquer fonte
     if tipo not in R.TIPOS or not n or (tipo != "livro" and (not isinstance(n, int) or isinstance(n, bool))):
         raise ValueError("Escolha um filme, uma série, um jogo ou um livro da busca.")
@@ -222,8 +222,8 @@ def restaurar_titulos(corpo):
     with settings.TRAVA:
         d = store.ler()
         tem = {t["id"] for t in d["titulos"]}
-        # a revisão: o título que já voltou por outro caminho (adicionado de novo, com outro id, pelo mesmo número do
-        # TMDB, do IGDB ou da Open Library) não entra duas vezes
+        # o título que já voltou por outro caminho (adicionado de novo, com outro id, pelo mesmo número do TMDB, do IGDB ou da Open Library)
+        # não entra duas vezes
         de_fonte = {(t["tipo"], R.ref(t)) for t in d["titulos"] if R.ref(t)}
         voltam = []
         for t in (R.limpar_titulo(x) for x in lista):

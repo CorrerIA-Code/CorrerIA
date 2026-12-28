@@ -1,6 +1,8 @@
 # CronologIA
 
-A agenda da casa: compromissos, rotinas, remédios, contas e recompensas.
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/icon.png" width="96" alt=""></p>
+
+A agenda: compromissos, rotinas, remédios, contas e recompensas.
 
 - **No Home Assistant**, são os calendários de lá (`calendar.*`): calendário local, Google Agenda, Outlook, CalDAV, calendários remotos (.ics), feriados… Nada é copiado: o CronologIA mostra e edita os mesmos calendários. Se um evento muda no Google ou no Outlook, ele muda aqui assim que o Home Assistant fica sabendo.
 - **Sem o Home Assistant**, os calendários ficam no próprio site, e os do Google e do Outlook podem aparecer ao lado. Veja **No site próprio**.
@@ -13,10 +15,10 @@ No Home Assistant:
 2. Ative **Mostrar na barra lateral** (e, se quiser, **Watchdog**).
 3. Abra o **CronologIA** pela barra lateral.
 
-Na casa nova, o **Agora** mostra **Vamos começar**: a primeira rotina, o primeiro evento ou um backup. Sem nenhum calendário no Home Assistant, a tela mostra como adicionar um. O mais simples é o **Calendário local**, que aceita tudo.
+No começo, o **Agora** mostra **Vamos começar**: a primeira rotina, o primeiro evento ou um backup. Sem nenhum calendário no Home Assistant, a tela mostra como adicionar um. O mais simples é o **Calendário local**, que aceita tudo.
 
 - Com **Mais › Rotinas** vazia, três exemplos abrem o **Adicionar** já preenchido, para você conferir e salvar: **Tirar o lixo**, **Trocar o filtro** e **Vitamina D**.
-- Numa instalação nova em que os calendários já têm rotinas do app, o **Agora** oferece **Restaurar um backup**, que traz de volta as marcações, os pontos e os ajustes. **Agora não** tira o cartão para a casa toda.
+- Numa instalação nova em que os calendários já têm rotinas do app, o **Agora** oferece **Restaurar um backup**, que traz de volta as marcações, os pontos e os ajustes. **Agora não** tira o cartão para todos.
 
 ### As telas
 

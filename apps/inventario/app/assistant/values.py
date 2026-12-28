@@ -122,7 +122,7 @@ def _duracao(v) -> int:
 
 
 def _embalagem(a) -> dict:
-    """IN-R46: a validade e o lote que vieram, como o Store guarda; vazio tira."""
+    """a validade e o lote que vieram, como o Store guarda; vazio tira."""
     try:
         return {k: limpa(a[k]) for k, limpa in (("validade", clean.clean_validade), ("lote", clean.clean_lote)) if k in a}
     except settings.ApiError as e:
@@ -275,7 +275,7 @@ def _quem(pessoa, cliente) -> str | None:
 
 
 def _chegou(v, cons=False) -> str:
-    """IN-S01: o dia em que chegou o que foi comprado pela internet; vazio tira."""
+    """o dia em que chegou o que foi comprado pela internet; vazio tira."""
     if not warranty.garantia_enabled():
         raise ErroFerramenta(assistant_items.GARANTIA_OFF)
     if cons:
@@ -299,7 +299,7 @@ CARTAO_OFF = ("A Garantia do cartão está desligada. Para usar, ligue em Mais �
 
 
 def _do_cartao(it) -> dict:
-    """IN-P01: a garantia com a do cartão, como a ficha diz: garantia_do_cartao, {cartao, ate, bilhete_emitido, fabricante_ate, aviso?}."""
+    """a garantia com a do cartão, como a ficha diz: garantia_do_cartao, {cartao, ate, bilhete_emitido, fabricante_ate, aviso?}."""
     c = warranty.cartao_de(it)
     if not c:
         return {}

@@ -1,18 +1,18 @@
-"""Aprovar no celular o que uma IA conectada (o conector MCP) pede para abrir. O pedido que a casa.precisa_sim
-segura (abrir, destrancar, o alarme) vira um aviso do app Home Assistant com Sim e Não, e só com o Sim o CorrerIA o faz. Com
-a chave desligada, que é o de início, a recusa de sempre (mcp.SO_NA_CONVERSA).
+"""Aprovar no celular o que uma IA conectada (o conector MCP) pede para abrir. O pedido que a casa.precisa_sim segura (abrir, destrancar, o
+alarme) vira um aviso do app Home Assistant com Sim e Não, e só com o Sim é feito. Com a chave desligada, que é o de início, vale a
+recusa (mcp.SO_NA_CONVERSA).
 
 As travas, cada uma com o teste dela em tests/test_aprovar.py:
 - o segredo de cada aviso (128 bits, um por celular) só existe nesta memória e nos dois botões dele; a IA nunca o recebe;
-- só vale o toque de quem aprova: o login do evento (o context.user_id, que o Home Assistant põe pelo aplicativo do celular)
-  tem de ser o da pessoa daquele celular;
-- um pedido vale uma vez, por 5 minutos, para aquele texto e aquela IA: o toque repetido, o velho e o de um pedido que acabou
-  não fazem nada, e outro texto é outro pedido;
+- só vale o toque de quem aprova: o login do evento (o context.user_id, posto pelo Home Assistant) tem de ser o da pessoa daquele
+celular;
+- um pedido vale uma vez, por 5 minutos, para aquele texto e aquela IA: o toque repetido e o velho não fazem nada, e outro texto é outro
+pedido;
 - o texto do aviso é, letra por letra, o que vai ser feito, e cabe inteiro nele;
 - na hora do Sim, tudo é conferido de novo: a chave, a IA conectada, quem aprova;
 - cada IA tem um pedido aberto por vez, POR_HORA por hora, e nenhum aviso novo por 5 minutos depois de um Não.
 
-Os pedidos ficam só na memória: o app reiniciou, acabaram, e nada acontece. Só biblioteca padrão."""
+Os pedidos ficam só na memória: se o app reinicia, eles acabam, e nada acontece."""
 import re
 import secrets
 import threading
@@ -239,9 +239,9 @@ class Aprovacoes:
         return None
 
     def _acabar(self, p, texto, erro, resposta=None, troca=None, sem_toque=False):
-        """O pedido acabou, uma vez só: a IA que espera recebe a resposta, o aviso sai dos celulares (ou muda, na troca: (os
-        celulares, o título, a mensagem)) e as Últimas mudanças guardam quem pediu, o quê e a resposta. Sem a resposta (None),
-        quem chamou é que anota. sem_toque: só se ninguém respondeu neste instante. True quando foi agora que acabou."""
+        """O pedido acabou, uma vez só (True quando foi agora): a IA que espera recebe a resposta, o aviso sai dos celulares (ou muda, na
+        troca: (os celulares, o título, a mensagem)) e as Últimas mudanças guardam quem pediu, o quê e a resposta. Sem a resposta (None),
+        quem chamou é que anota. sem_toque: só se ninguém respondeu neste instante."""
         with self.trava:
             if p.estado == "acabou" or (sem_toque and p.estado != "esperando"):
                 return False

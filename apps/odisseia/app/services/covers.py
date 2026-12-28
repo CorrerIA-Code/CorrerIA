@@ -41,7 +41,7 @@ def apagar_capa(nome):
 
 
 IMGS = {}  # as capas da busca (o Adicionar), na memória: {tamanho+caminho: bytes}, até 300
-IMGS_TRAVA = threading.Lock()  # a revisão: a tela pede as capas ao mesmo tempo; sem ela, tirar a mais velha dava KeyError
+IMGS_TRAVA = threading.Lock()  # a tela pede as capas ao mesmo tempo; sem ela, tirar a mais velha dava KeyError
 
 
 def baixar_capa(tipo, capa):

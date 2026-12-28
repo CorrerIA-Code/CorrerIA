@@ -65,17 +65,16 @@ def pendente_id(chave):
     return p.get("id") if _pendente_vale(p) else None
 
 
-# 1.158.0 (a mesma pessoa em duas telas, ou o botão de uma mensagem antiga do WhatsApp): o Sim só vale para a mudança que está
-# em cima dele; antes, confirmava a última pedida, que podia ser outra
+# O «Sim» só vale para a mudança que está em cima dele: quando ela já foi trocada por outra, nada é feito
 TROCADA = "Essa mudança já foi trocada por outra. Confira a de agora."
 NAO_ESPERA = "Essa mudança não espera mais o Sim. Veja como ficou."
 
 
-# A última foto que cada conversa mandou (na memória, por 30 minutos), para a ferramenta que recebe foto: pôr a foto numa tarefa do ResolvIA. Não
-# fica em disco nem nas conversas guardadas. Até MAX_FOTOS fotos por conversa: as que chegam juntas (a mensagem da tela com várias, o álbum do
-# WhatsApp). A mensagem seguinte com foto é outro assunto e troca as de antes (a foto de outro item não é a mesma coisa).
+# As últimas fotos que cada conversa mandou, para a ferramenta que recebe foto. Só na memória, por 30 minutos: não ficam em disco nem nas
+# conversas guardadas. Até MAX_FOTOS, das que chegam juntas (várias na mesma mensagem, o álbum do WhatsApp); a mensagem seguinte com foto é
+# outro assunto e troca as de antes.
 FOTOS = {}
-FOTOS_TRAVA = threading.RLock()  # a revisão: o webhook e a tela mexem no FOTOS ao mesmo tempo (o laço dava RuntimeError)
+FOTOS_TRAVA = threading.RLock()  # o webhook e a tela mexem no FOTOS ao mesmo tempo
 FOTO_SEG = 30 * 60
 MAX_FOTOS = 6
 MINI_RE = re.compile(r"^data:image/jpeg;base64,[A-Za-z0-9+/]+=*$")
@@ -141,10 +140,9 @@ BENEF_RE = re.compile(r"\b(beneficios?|saldo|creditos?|vale(s| presente| compras
 
 
 def foto_para_ferramenta(texto, tipo, ultimo=None, recentes=(), ler=False):
-    """Uma foto que chegou vai para a IA com as ferramentas (para guardar numa tarefa) quando algum app tem ferramenta que recebe esse tipo e: nenhum
-    app lê esse tipo com a IA dele, ou a legenda fala mais do assunto do app da ferramenta (tarefa, lista) do que do app que leria a foto (fatura,
-    conta). ler (só na tela): a arquivo_ler daqui lê esse tipo pela IA «Para ler fotos e PDFs»; sem app que receba a foto, ela vai para a IA do
-    mesmo jeito."""
+    """A foto vai para a IA com as ferramentas (e não para o app que lê fotos com a IA dele) quando algum app tem ferramenta que recebe esse
+    tipo e nenhum app lê esse tipo, ou a legenda fala mais do assunto do app da ferramenta (tarefa, lista) do que do app que leria
+    (fatura, conta). ler (só na tela): a arquivo_ler daqui lê esse tipo; sem app que receba a foto, ela vai para a IA do mesmo jeito."""
     donos = context.FERR.recebem(tipo) if context.FERR.tem() else set()
     if not donos and not (ler and context.FERR.tem() and tipo in ia.LEITURA["anexo"]):
         return False
@@ -164,9 +162,8 @@ def foto_para_ferramenta(texto, tipo, ultimo=None, recentes=(), ler=False):
         return True
     if do_leitor > 0:
         return False  # a legenda fala do assunto de quem lê (uma conta, uma fatura): vai para ele
-    # A legenda diz alguma coisa e nada do assunto de quem leria: não é para ele. Vai para a IA com as ferramentas, que escolhe o app pelo pedido (ou
-    # pergunta). Só a foto sem legenda nenhuma continua indo para quem lê, a não ser que a conversa viesse de outro app que recebe a foto ("o da
-    # última resposta").
+    # Uma legenda que não fala do assunto de quem leria: vai para a IA com as ferramentas, que escolhe o app pelo pedido (ou pergunta). A
+    # foto sem legenda vai para quem lê, a não ser que a conversa viesse de outro app que recebe a foto.
     if re.search(r"[a-zà-ú]{3,}", str(texto or "").lower()):
         return True
     return bool(set(recentes) & donos) and leitor["app"] not in set(recentes)
@@ -174,7 +171,7 @@ def foto_para_ferramenta(texto, tipo, ultimo=None, recentes=(), ler=False):
 
 def executar(acoes, pessoa, cliente, chave=None, falhas=None):
     """O "sim": faz cada mudança proposta, pelas ferramentas dos apps. Devolve (texto, nomes dos apps).
-    falhas (uma lista, 1.26.0): ganha (ação, o erro inteiro do app) de cada mudança que o app recusou."""
+     falhas (uma lista): ganha (ação, o erro inteiro do app) de cada mudança que o app recusou."""
     lista, linhas, nomes = context.FERR.todas(), [], []
     feitos = []
     settings.CANAL.feitos = feitos
@@ -313,8 +310,8 @@ class ErroDireto(ia.ErroIA):
 
 
 def agente_responder(hist, pessoa, canal, cliente, info, **kw):
-    """A pergunta pelo motor escolhido. se ele falhar (a rede, o provedor depois das tentativas, a chave), a mensagem não vai mais pela IA do Home
-    Assistant: o erro dele volta para a pessoa (ErroDireto)."""
+    """A pergunta pelo motor escolhido. Se ele falhar, o erro volta para a pessoa (ErroDireto): a mensagem não vai pela IA do Home Assistant
+    no lugar."""
     motor = motor_conversa(canal)
     if motor:
         try:
@@ -327,10 +324,9 @@ def agente_responder(hist, pessoa, canal, cliente, info, **kw):
 
 
 def responder_ia(chave, texto, hist, pessoa, canal, cliente, foco=(), mudanca=""):
-    """A pergunta pela IA do Home Assistant com as ferramentas dos apps: (resposta, nomes dos apps, espera o sim) ou None (nenhum app com
-    ferramentas, ou a IA fora do ar com um app que responde sozinho: vai pelo caminho antigo). foco: os apps que estão na tela (a etapa da ronda,
-    o «É para o <app>»); CANAL.usou ganha as ferramentas da resposta. mudanca: o código da mudança que a pessoa está lendo; CANAL.mudanca, o da
-    que a resposta propõe."""
+    """A pergunta pela IA do Home Assistant com as ferramentas dos apps: (resposta, nomes dos apps, espera o sim), ou None sem nenhum app
+    com ferramentas ou com a IA fora do ar e um app que responde sozinho. foco: os apps que estão na tela. mudanca: o código da mudança
+    que a pessoa está lendo. CANAL.usou ganha as ferramentas da resposta; CANAL.mudanca, o código da que ela propõe."""
     settings.CANAL.usou = settings.CANAL.fontes = settings.CANAL.mudanca = settings.CANAL.telas = None
     pend = pegar_pendente(chave, mudanca)
     if pend:
@@ -405,9 +401,8 @@ def responder_ia(chave, texto, hist, pessoa, canal, cliente, foco=(), mudanca=""
 
 
 def responder_pergunta(texto, pessoa, numero=None, confirmar=None, mudanca=""):
-    """A pergunta vai para a IA com as ferramentas dos apps (ou, sem nenhum app com ferramentas, para o app do assunto que responde com a IA dele);
-    devolve (resposta, app). Serve para o WhatsApp. confirmar (uma lista): ganha True quando a resposta espera o sim (vai com os botões Sim e
-    Não)."""
+    """A pergunta do WhatsApp, pela IA com as ferramentas ou, sem elas, pelo app do assunto que responde com a IA dele: (resposta, app).
+    confirmar (uma lista) ganha True quando a resposta espera o «sim» e vai com os botões."""
     settings.CANAL.usou = None
     hist = messages.historico(numero) if numero else []
     rd = round_steps.RONDAS_ATIVAS.get("wa:" + whatsapp.canonico(numero)) if numero else None

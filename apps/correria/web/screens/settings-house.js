@@ -23,13 +23,13 @@ export function quandoCurto(iso) {
   return d.toDateString() === new Date().toDateString() ? 'hoje ' + hm : `${d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} ${hm}`;
 }
 
-/* ---------- 1.5.0: Configurações › Integrações › Casa: o Home Assistant como mais um app (o Assist liga e desliga o que está
-   exposto a ele; ver como está, sem mexer), ligada de início; as mudanças, como as dos apps, depois do sim */
+/* ---------- Configurações › Integrações › Casa: o Home Assistant como mais um app (o Assist liga e desliga o que está exposto a ele;
+   ver como está, sem mexer), ligada de início; as mudanças, como as dos apps, depois do sim */
 export function cardCasa(e) {
   if (!daCasa().aparelhos) return '';
   const c = e.casa || {}, on = !!c.ligado;
-  // O preço é o da Conta de luz do GerencIA e não aparece aqui: o lead e a frase dizem o que a pessoa ganha; o «Cada mudança espera o seu sim»
-  // estava errado desde a 1.69.0 (a casa faz na hora; só trancas, alarme e portões esperam, 1.74.0)
+  // O preço é o da Conta de luz do GerencIA e não aparece aqui: o lead e a frase dizem o que a pessoa ganha; o «Cada mudança espera o seu
+  // sim» estava errado desde a 1.69.0 (a casa faz na hora; só trancas, alarme e portões esperam)
   return `<section class="card" id="casa">${cab('casa', 'Casa')}
       <div class="linha-sw"><div>${tituloLinha('luz', 'Mexer na casa')}<span>${!c.disponivel ? 'Só dentro do Home Assistant.' : 'Peça pela Conversa ou pelo WhatsApp, como "liga a luz da entrada": luzes, tomadas, cortinas, ar e cenas.'}</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="casa" role="switch" aria-checked="${on}" aria-label="Mexer na casa"></button></div>

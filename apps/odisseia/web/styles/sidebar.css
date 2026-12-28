@@ -22,8 +22,8 @@
    linhas encostava neles) */
 body.com-folha #toast { top: calc(16px + env(safe-area-inset-top, 0px)); bottom: auto; }
 
-/* ---------- 0.4.0: as linhas dos títulos (o nome e quem na linha de cima, a categoria na cor dela), Capas ou Lista, o
-   Selecionar e as categorias com cor (como no MemorIA e no ResolvIA) */
+/* ---------- as linhas dos títulos (o nome e quem na linha de cima, a categoria na cor dela), Capas ou Lista, o Selecionar e as
+   categorias com cor (como no MemorIA e no ResolvIA) */
 .t-l1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .t-l1 > b { flex: 1; min-width: 0; }
 .t-l1 .pessoas-mini { flex: none; }
@@ -48,7 +48,7 @@ body.com-folha #toast { top: calc(16px + env(safe-area-inset-top, 0px)); bottom:
 .marca.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .marca.on .ic-s { opacity: 1; }
 .linha-tit.fora { opacity: .38; }
-/* 0.74.0 (como no InventarIA): os botões do Selecionar numa barra com fundo, encostada na de baixo: a lista não aparece entre elas */
+/* os botões do Selecionar numa barra com fundo, encostada na de baixo: a lista não aparece entre elas */
 .selbar { position: sticky; z-index: 5; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 12px -6px 0; padding: 10px 6px; background: var(--bg); border-top: 1px solid var(--line); }
 .selbar .btn { width: 100%; min-width: 0; padding: 0 8px; }
 /* A contagem fica no título do cartão; à esquerda, Capas ou Lista, e o Selecionar à direita, em 15 px */
@@ -68,7 +68,7 @@ body.com-folha #toast { top: calc(16px + env(safe-area-inset-top, 0px)); bottom:
 .seg.n5 button { padding: 8px 2px; font-size: 14px; min-width: 0; }
 @media (min-width: 1000px) { .selbar { bottom: 0; } }
 
-/* ---------- 0.5.0: a categoria tocável na linha, Agrupar por, os grupos que fecham e os campos das janelas que fecham */
+/* ---------- a categoria tocável na linha, Agrupar por, os grupos que fecham e os campos das janelas que fecham */
 .cat-toque { display: inline-flex; box-sizing: border-box; min-width: 0; max-width: calc(100% + 12px); margin: 0 -6px -12px; padding: 0 6px 12px; cursor: pointer; }
 .cz > .cat-tag { margin: 4px 0 0; justify-self: start; border-radius: 10px; white-space: normal; }  /* O nome inteiro */
 /* O Agrupar por no padrão da família (o dos Consumíveis do InventarIA): o título que fecha o bloco, as escolhas numa barra só, do mesmo tamanho, e
@@ -102,8 +102,8 @@ body.com-folha #toast { top: calc(16px + env(safe-area-inset-top, 0px)); bottom:
 /* Fechado, o escolhido ou o escrito ao lado do título, numa linha */
 .campo.fechado > .dobra-campo > .fl-val { display: block; flex: 0 1 auto; min-width: 0; margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 500; }
 .campo.fechado > :not(.dobra-campo) { display: none !important; }
-/* 0.44.1 (padrão do GerencIA): linha fina separando campos fixos (como Nome/Título) dos campos dobráveis. Um:has dentro do outro não vale, e o risco
-   de baixo do Nome não aparecia */
+/* linha fina separando campos fixos (como Nome/Título) dos campos dobráveis. Um:has dentro do outro não vale, e o risco de baixo do Nome
+   não aparecia */
 .campo:not(:has(> .dobra-campo)):has(+ .campo > .dobra-campo) { border-bottom: 1px solid var(--line); padding-bottom: 16px; }
 .campo:has(> .dobra-campo) + .campo:not(:has(> .dobra-campo)) { border-top: 1px solid var(--line); padding-top: 16px; }
 @media (prefers-reduced-motion: reduce) { .dobra-campo .seta, .voz-anel { transition: none; } }

@@ -51,14 +51,13 @@ export function trilho() {
       <span class="tr-nome" aria-hidden="true">Conversa</span><span class="tr-esp"></span>
       <button class="tr-bt" data-a="cheia" aria-label="Sair da tela cheia" title="Sair da tela cheia">${ic('minimize')}</button></div>`;
 }
-/* ----------: o YouTube da Tela cheia, no lugar da Conversa (o que o painel da CronologIA diz: --lx, --ly, --lw, --lh), num #yt fora do #app (o
-   player não recarrega a cada render). Embutido: o player normal do YouTube (www.youtube.com/embed: vale a conta do Google do navegador da TV, com o
-   Premium e o histórico), pelo link colado, pela busca (a chave grátis de Integrações › YouTube) ou pelos Recentes; o vídeo que não deixa tocar fora
-   do YouTube (erro 101 ou 150) mostra o Assistir no YouTube. Chrome virtual (dentro do CorrerIA, com a opção ligada, no amd64): o Chrome inteiro do
-   neko, pela tela chrome/ daqui (o api/chrome/ligar liga; a tela pergunta o api/chrome até ficar pronto). Fixar (como a Conversa), Ampliar (a tela
-   toda, com o Voltar discreto; o Esc e o Voltar do navegador também) e Fechar. Com a Conversa: abrir um fecha o outro, menos o fixado (os dois
-   ficam, o YouTube em cima). A CronologIA que tem o botão no alto diz no pronto (youtube: true) e manda {painel: 'youtube'}; com a de antes, o botão
-   fica no alto da Conversa, e a IA abre (youtube_tocar) pelo Pedir algo e pela voz. */
+/* O YouTube da Tela cheia, no lugar da Conversa (o que o painel da CronologIA diz: --lx, --ly, --lw, --lh), num #yt fora do #app para o
+   player não recarregar a cada render.
+   Embutido: o player normal (www.youtube.com/embed: vale a conta do Google do navegador da TV), pelo link colado, pela busca ou pelos
+   Recentes; o vídeo que não deixa tocar fora do YouTube (erro 101 ou 150) mostra o Assistir no YouTube. Chrome virtual (com a opção
+   ligada, só no amd64): o Chrome inteiro do neko, na tela chrome/ daqui.
+   Abrir um fecha a Conversa e vice-versa, menos o fixado. A CronologIA que tem o botão no alto diz no pronto (youtube: true) e manda
+   {painel: 'youtube'}; sem isso, o botão fica no alto da Conversa. */
 export const YT = { aberto: false, amplo: false, video: null, erro: 0, q: '', res: null, buscando: false, msg: '', dados: null,
   nv: null, visto: null, botaoPainel: false, saiba: '', agora: '', pos: null, pulos: 0, modo: guardada('correria-youtube-modo') === 'chrome' ? 'chrome' : 'embutido' };
 export const ytFixo = () => guardada('correria-youtube-fixo') === '1';
@@ -134,9 +133,9 @@ export async function ytPedido() {
 window.addEventListener('scroll', () => { if (S.cheia && S.aberta) armarRecolher(); }, { passive: true });
 export let fsDoc = null, fsLigada = false, voltouNaCheia = 0;
 export function setVoltouNaCheia(v) { return (voltouNaCheia = v); }
-/* O vídeo em tela toda (o botão do próprio player) fica por cima da Tela cheia; o Esc do navegador tira as duas. ytTodaEm: -1 com o player em tela
-   toda; ao sair, a hora; logo depois, a saída é a do vídeo, e a Tela cheia fica: o monitor todo volta na hora (o toque no botão do player vale) ou
-   no próximo toque (o Esc não vale como toque) */
+/* O vídeo em tela toda (o botão do próprio player) fica por cima da Tela cheia, e o Esc do navegador tira as duas. ytTodaEm: -1 com o
+   player em tela toda; ao sair, a hora. Uma saída logo depois é a do vídeo, e a Tela cheia volta: na hora ou no próximo toque (o Esc não
+   vale como toque para o navegador) */
 let ytTodaEm = 0;
 document.addEventListener('fullscreenchange', () => {
   const f = document.fullscreenElement, y = $('#yt');
@@ -185,9 +184,9 @@ export function semPainel(on) {
   el.innerHTML = `<p class="vazio">O CronologIA não respondeu agora. Tentando de novo…</p><button type="button" class="btn out" data-a="cheia">${ic('minimize', 'ic-s')}Sair da tela cheia</button>`;
   document.body.appendChild(el);
 }
-// o painel com os botões no alto (o CronologIA 1.97.0 ou mais novo) diz «pronto» quando abre. O que carregou e não disse: fechado, a
-// frase, e a pergunta a cada 5 s; de volta, o quadro abre de novo (cada vez com mais espera, se ele responde e não abre), sem pôr uma
-// entrada no histórico (o Sair volta só uma). O que está carregando não recomeça
+// O painel com os botões no alto diz «pronto» quando abre. O que carregou e não disse está fechado: a frase, e a pergunta a cada 5 s; de
+// volta, o quadro abre de novo (cada vez com mais espera), sem pôr uma entrada no histórico, para o Sair voltar só uma. O que está
+// carregando não recomeça
 function vigiarPainel(q) {
   let parou = false, voltas = 0, relogio = 0;
   const daqui = ms => { clearTimeout(relogio); relogio = setTimeout(olhar, ms); };

@@ -54,7 +54,7 @@ As que você muda valem para todas as telas.
 ### «Como faço para…?»
 
 <!-- except: correria -->
-Na Conversa, pergunte como se faz ou onde fica uma coisa do {{nome}}, do seu jeito: {{como}}. A resposta vem curta, tirada deste manual e do que está ligado na sua casa.
+Na Conversa, pergunte como se faz ou onde fica uma coisa do {{nome}}, do seu jeito: {{como}}. A resposta vem curta, tirada deste manual e do que está ligado.
 <!-- end -->
 <!-- only: correria -->
 Pergunte como se faz ou onde fica uma coisa em qualquer app da família, do seu jeito: {{como}}. O CorrerIA pergunta ao manual do app do assunto e responde curto: o que tocar e em que tela.

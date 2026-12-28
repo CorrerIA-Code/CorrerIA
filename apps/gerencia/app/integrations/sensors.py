@@ -21,9 +21,9 @@ SENSORES = ("sensor.gerencia_patrimonio", "sensor.gerencia_meu", "sensor.gerenci
             "sensor.gerencia_saidas_mes", "sensor.gerencia_ia_hoje", "sensor.gerencia_bens",
             "sensor.gerencia_proxima_conta", "binary_sensor.gerencia_conta_vencida",
             "sensor.gerencia_saldo_previsto_mes", "sensor.gerencia_renda_comprometida")
-# o último estado visto (desligar apaga os sensores uma vez), os sensores das faturas já criados (um por cartão) e a vez da
-# última publicação (cada salvar publica numa thread; uma de dados mais velhos que chega depois não publica por cima).
-# 1.175.0 (sensores.md, SE-VA2): pub, os mandados na última publicação; visto, a última conferida de que estão lá
+# o último estado visto (desligar apaga os sensores uma vez), os sensores das faturas já criados (um por cartão) e a vez da última
+# publicação (cada salvar publica numa thread; uma de dados mais velhos que chega depois não publica por cima). Pub, os mandados na última
+# publicação; visto, a última conferida de que estão lá
 _sensores = {"ligado": None, "faturas": set(), "vez": 0, "publicada": 0, "pub": set(), "visto": 0.0}
 SENSORES_CONFERIR = 300  # a cada 5 minutos, um GET do primeiro mandado: o Home Assistant que reiniciou esquece todos
 _sensores_trava = threading.Lock()
@@ -92,8 +92,8 @@ def publicar_sensores(d):
         sensores["sensor.gerencia_patrimonio"][3]["financiamentos"] = financia.falta_total(d)
     corpos = {ent: {"state": valor, "attributes": {**base, "friendly_name": nome, "icon": icone, **extra}}
               for ent, (valor, nome, icone, extra) in sensores.items()}
-    # 1.175.0 (sensores.md, SE-GE3): o que entrou e o que saiu zeram no começo do mês do caixa; o last_reset diz isso ao
-    # Home Assistant, e o gráfico de estatística não mostra o dia da virada negativo
+    # o que entrou e o que saiu zeram no começo do mês do caixa; o last_reset diz isso ao Home Assistant, e o gráfico de estatística não
+    # mostra o dia da virada negativo
     zera = datetime.fromisoformat(cx["inicio"]).astimezone().isoformat()
     for ent in ("sensor.gerencia_entradas_mes", "sensor.gerencia_saidas_mes"):
         corpos[ent]["attributes"]["last_reset"] = zera
@@ -162,9 +162,9 @@ def sumiu_do_home_assistant(ent):
 
 
 def rodada_sensores(agora=None):
-    """1.175.0 (sensores.md, SE-VA2, como o rodada_sensores do CorrerIA 1.138.0): o Home Assistant que reinicia esquece os
-    sensores mandados pela API, e a rotina só manda de novo em até 15 minutos. A cada SENSORES_CONFERIR, o primeiro dos
-    mandados sumido (404) manda todos de novo na hora. Devolve se mandou."""
+    """o Home Assistant que reinicia esquece os
+     sensores mandados pela API, e a rotina só manda de novo em até 15 minutos. A cada SENSORES_CONFERIR, o primeiro dos
+     mandados sumido (404) manda todos de novo na hora. Devolve se mandou."""
     agora = time.time() if agora is None else agora
     if not settings.TOKEN or agora - _sensores["visto"] < SENSORES_CONFERIR:
         return False

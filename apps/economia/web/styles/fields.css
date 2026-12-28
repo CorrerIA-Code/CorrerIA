@@ -48,14 +48,14 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:34px;text-ove
 #addLoja .loja-end{display:grid;grid-template-columns:7.25rem minmax(0,1fr);gap:8px}
 #addLoja .loja-end > .field{min-width:0;width:100%}
 .cep-end{margin:0}
-/* PADROES.md: a ação principal em verde, as escolhas na cor do app */
+/* a ação principal em verde, as escolhas na cor do app */
 /* Uma regra só, a da família: 50 px, borda de 1,5 px, cantos de 12, letra de 15 e o ícone de 18 px a 9 px do nome. O verde, o laranja e o vermelho
    só trocam a cor, e quem põe o botão numa tela só diz a largura dele */
 .btn,.ghost.big{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:var(--altura);padding:12px 18px;border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));border-radius:var(--r-ctl);color:var(--ink);font-size:15px;font-weight:500;line-height:1.2;text-align:center;text-decoration:none;box-sizing:border-box;cursor:pointer}
 .btn svg,.ghost.big svg{width:18px;height:18px;flex:none;margin:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn{border-color:transparent;background:var(--acao,#1a7f37);color:#fff;font-weight:600}
-/* PADROES.md: o Abrir tudo e o Fechar tudo (o dobrartudo.js), na cor do app, sem caixa, à direita */
-/* PADROES.md: sem a busca ao lado, no fim de uma linha fina; escondido o botão, a linha some junto */
+/* o Abrir tudo e o Fechar tudo (o dobrartudo.js), na cor do app, sem caixa, à direita */
+/* sem a busca ao lado, no fim de uma linha fina; escondido o botão, a linha some junto */
 .dobrar-linha{display:flex;align-items:center;gap:12px;margin:0 0 10px}.dobrar-linha::before{content:"";flex:1;height:1px;background:var(--line)}.dobrar-linha:has(> .dobrar-tudo[hidden]){display:none}
 .dobrar-tudo{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 2px;border:0;background:none;color:var(--accent-text);font:inherit;font-size:15px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dobrar-tudo[hidden]{display:none}
@@ -67,8 +67,8 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:34px;text-ove
 /* o Abrir tudo e o Fechar tudo no cabeçalho da janela, antes do X, sem a linha fina; no celular, só o ícone */
 .jn-cab>.dobrar-tudo.dt-cab{flex:none;margin-left:auto}
 @media (max-width:420px){.jn-cab>.dobrar-tudo.dt-cab .dt-l{display:none}}
-/* PADROES.md: na linha da busca, à direita */
-.busca-linha{display:flex;align-items:center;gap:12px;margin:0 0 14px}.busca-linha[hidden]{display:none}.busca-linha > .busca-rapida{flex:1;min-width:0;margin:0}.busca-linha > .dobrar-tudo{flex:none}/* PADROES.md: o Nova <coisa> e o Adicionar <coisa> em laranja, #c83c0a, fora da paleta */
+/* na linha da busca, à direita */
+.busca-linha{display:flex;align-items:center;gap:12px;margin:0 0 14px}.busca-linha[hidden]{display:none}.busca-linha > .busca-rapida{flex:1;min-width:0;margin:0}.busca-linha > .dobrar-tudo{flex:none}/* o Nova <coisa> e o Adicionar <coisa> em laranja, #c83c0a, fora da paleta */
 button.btn.nova{background:var(--nova,#c83c0a)}
 /* sem o .big, os botões só com o ícone (o − e o +, a lixeira de uma linha, o X da seleção) */
 .ghost{background:transparent;border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));border-radius:var(--r-ctl);color:var(--ink)}
@@ -121,7 +121,7 @@ button.btn.nova{background:var(--nova,#c83c0a)}
 .prazo > .picks > :last-child:nth-child(odd){grid-column:1 / -1}
 @container (min-width:300px){.prazo > .picks:has(> :nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}.prazo > .picks > :nth-child(9):last-child{grid-column:auto}.prazo > .picks:has(> :nth-child(9)) > .pick{padding:6px 4px}}
 @container (min-width:480px){.prazo > .picks:not(:has(> :nth-child(6))){grid-template-columns:repeat(5,minmax(0,1fr))}.prazo > .picks > :nth-child(5):last-child{grid-column:auto}}
-/* 1.151.0 (as distâncias): seis, três por linha; duas, três ou quatro numa linha só quando cabem; sempre até a borda do campo */
+/* seis, três por linha; duas, três ou quatro numa linha só quando cabem; sempre até a borda do campo */
 @container (min-width:300px){.prazo > .picks:has(> :nth-child(6):last-child),.prazo > .picks:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}.prazo > .picks > :nth-child(3):last-child{grid-column:auto}}
 @container (min-width:400px){.prazo > .picks:has(> :nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}
 @container (min-width:480px){.prazo > .picks:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.prazo > .picks:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}

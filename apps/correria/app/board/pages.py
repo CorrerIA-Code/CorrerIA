@@ -95,9 +95,9 @@ def linhas_modelo(tipo, estados, mapa=None, apps=None):
 
 
 def paginas(q, estados, mapa=None, energia=None, previsao=None, apps=None):
-    """O que o painel mostra: [{id, titulo, bloco, linhas: [{nome, valor, n?, destaque?}]}], uma por lista ligada que tem o que mostrar, na ordem das
-    listas. energia: os aparelhos da Energia do Home Assistant (aparelhos), o automático das prontas. O Placar vai como {id, titulo, bloco,
-    placar: true}: a CronologIA desenha o dela. previsao: os dias da previsão do tempo (weather.get_forecasts), para a pronta Tempo."""
+    """O que o painel mostra: [{id, titulo, bloco, linhas: [{nome, valor, n?, destaque?}]}], uma por lista ligada que tem o que mostrar, na
+    ordem das listas. energia: os aparelhos da Energia do Home Assistant. previsao: os dias da previsão do tempo. O Placar vai como {id,
+    titulo, bloco, placar: true}: a CronologIA desenha o dela."""
     q, mapa = settings.limpar(q), mapa or {}
     auto = house.automatico(energia)
     estados = [s for s in estados or [] if isinstance(s, dict)]

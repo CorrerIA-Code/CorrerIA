@@ -18,14 +18,14 @@ import state
 from stores import direct as stores_direct
 from shared import arquivos
 
-# ---------- Escolher a marca ---------- O item sem marca (item_generico: "Leite", "Sabão em pó") abre, no Buscar item, a janela Escolher a marca: a
-# busca entra na mesma fila (tipo "marcas"), pergunta às lojas com busca no site (as mesmas do Buscar item: Giassi, Angeloni e as VTEX achadas) e
-# guarda TODOS os produtos que casam com o item, não só o mais barato de cada loja; o mesmo produto em várias lojas é uma linha (o código de barras
-# ou o nome), com o menor preço, a loja, o preço por litro, quilo ou unidade e a foto da loja (pedida pela rota daqui, só na memória: o EconomIA não
-# guarda foto de produto). Os amados do InventarIA vêm primeiro (o coração e «Vocês amam»), os odiados por último (cinza, «Vocês não gostam»; só aqui
-# eles aparecem, para a pessoa ver e poder escolher), o resto do mais barato por unidade para o mais caro. Escolher uma linha põe os preços dela no
-# ofertas.json com o nome do produto (a página troca o nome do item, com o Desfazer). O amar e o odiar da linha gravam no InventarIA
-# (/api/integracao/gostos, 1.179.3).
+# ---------- Escolher a marca ---------- O item sem marca (item_generico: "Leite", "Sabão em pó") abre, no Buscar item, a janela Escolher a
+# marca: a busca entra na mesma fila (tipo "marcas"), pergunta às lojas com busca no site (as mesmas do Buscar item: Giassi, Angeloni e as
+# VTEX achadas) e guarda TODOS os produtos que casam com o item, não só o mais barato de cada loja; o mesmo produto em várias lojas é uma
+# linha (o código de barras ou o nome), com o menor preço, a loja, o preço por litro, quilo ou unidade e a foto da loja (pedida pela rota
+# daqui, só na memória: o EconomIA não guarda foto de produto). Os amados do InventarIA vêm primeiro (o coração e «Vocês amam»), os odiados
+# por último (cinza, «Vocês não gostam»; só aqui eles aparecem, para a pessoa ver e poder escolher), o resto do mais barato por unidade para
+# o mais caro. Escolher uma linha põe os preços dela no ofertas.json com o nome do produto (a página troca o nome do item, com o Desfazer).
+# O amar e o odiar da linha gravam no InventarIA (/api/integracao/gostos).
 MARCAS = os.path.join(settings.DATA, "marcas.json")
 MARCAS_GUARDADAS = 20  # os itens mais recentes
 MARCAS_POR_LOJA = 40  # os produtos pedidos a cada loja
@@ -206,7 +206,7 @@ def buscar_marcas(nome):
         linhas, parecido, lojas, fotos, tentadas = marcas_nas_lojas(cfg, nome, cats)
         if not tentadas:
             raise settings.ErroBusca("Nenhuma loja com busca no site atende o seu CEP. Veja em Mais › Lojas.")
-        if not lojas:  # «não achei» só quando alguma loja respondeu (o 1.109.0)
+        if not lojas:  # «não achei» só quando alguma loja respondeu
             raise settings.ErroBusca(queue.NAO_RESPONDERAM)
         guarda_marcas(nome, {"item": nome, "em": dates.agora(), "linhas": linhas, "parecido": parecido, "lojas": lojas, "fotos": fotos})
         settings.log(f"marcas de {nome}: {len(linhas)} produto(s) em {len(lojas)} loja(s)")

@@ -5,6 +5,7 @@ import io
 import json
 import os
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from tests import apoio
@@ -142,7 +143,7 @@ class TestConfiguracoes(unittest.TestCase):
 
     def test_o_recursos_no_correria_json(self):
         arq = os.path.join(S.SHARE_DIR, "correria.json")
-        ler = lambda: json.load(open(arq, encoding="utf-8"))["recursos"]  # noqa: E731
+        ler = lambda: json.loads(Path(arq).read_text(encoding="utf-8"))["recursos"]  # noqa: E731
         pedir(self.base, "POST", "/api/ajustes", {"correria": True})
         self.assertEqual(ler(), {"filmes": True, "series": True, "jogos": True, "livros": False, "historico": True, "ia": True, "novidades": False,
                                  "biblioteca": False, "precos": False})

@@ -148,7 +148,7 @@ export async function blerLer() {
   }
   pintarFolha();
 }
-// o que a IA leu vai para a conferência (também o que o Procurar de todos achou, 1.161.0)
+// o que a IA leu vai para a conferência (também o que o Procurar de todos achou)
 export function blerResposta(s, r) {
     s.memoria = !!r.memoria;
     // o próximo nível da conta e quanto pede (vai para Editar banco); já igual, vem desmarcado

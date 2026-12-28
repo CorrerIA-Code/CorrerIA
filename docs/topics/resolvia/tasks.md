@@ -1,5 +1,7 @@
 ## Tarefas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/item.png" width="260" alt="Um item"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/importar.png" width="260" alt="Itens lidos pela IA"></p>
+
 A aba **Tarefas** mostra os pendentes de todas as listas que aparecem; as ocultas ficam fora. Digitar procura no texto, nas observações e, com o InventarIA, no cômodo e no equipamento, sem ligar para acentos nem para a ordem das palavras.
 
 **Agrupar por** junta por **Lista** (de início), **Prazo** (Atrasados, Hoje, Amanhã, Próximos 7 dias, Mais adiante e Sem prazo), **Cômodo** ou **De quem é**, conforme o que está ligado. O **Filtros** e o Agrupar por começam fechados no celular e abertos no computador, e o aparelho lembra como você deixou. No **Filtros**:

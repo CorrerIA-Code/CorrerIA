@@ -15,9 +15,9 @@ export const corLivre = lista => { const u = new Set(lista.map(c => c.cor)), L =
 // A escolha de uma categoria é como a das listas do ResolvIA e a das categorias do MemorIA: a bolinha na cor dela e, escolhida, o fundo na cor dela
 export const pickCat = (a, c, on, extra = '') => `<button class="escolha cor${on ? ' on' : ''}" style="${estiloCor(c.cor)}" data-a="${a}" data-v="${c.id}" aria-pressed="${on}"${extra}><span class="dot"></span>${esc(c.nome)}</button>`;
 export const tagCat = c => `<span class="cat-tag" style="${estiloCor(c.cor)}">${esc(c.nome)}</span>`;
-// a mesma etiqueta, para tocar (dentro do botão da linha, o toque nela vai para ela); sem categoria, Sem categoria: sem categoria, nada (o «+
-// Categoria» tracejado saiu; escolhe-se na janela do título) 0.74.0: a área do toque vai até embaixo da etiqueta (o .cat-toque), sem mudar o desenho
-// nem tomar o meio da linha, que abre o título
+// a mesma etiqueta, para tocar (dentro do botão da linha, o toque nela vai para ela); sem categoria, Sem categoria: sem categoria, nada (o
+// «+ Categoria» tracejado saiu; escolhe-se na janela do título). A área do toque vai até embaixo da etiqueta (o .cat-toque), sem mudar o
+// desenho nem tomar o meio da linha, que abre o título
 export const tagCatToque = (c, id) => c ? `<span class="cat-toque" role="button" data-a="cat-rapida" data-id="${id}"><span class="cat-tag toque" style="${estiloCor(c.cor)}">${esc(c.nome)}</span></span>` : '';
 export function corAtual() {
   const a = (S.e && S.e.ajustes) || lerJSON('odisseia-cor', {});

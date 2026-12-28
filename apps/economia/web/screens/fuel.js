@@ -51,8 +51,7 @@ export function respostaJson(r){
 }
 export function semRespostaTxt(e){ return e instanceof TypeError || e instanceof SyntaxError ? semHA(true) : e.message; }
 export function semResposta(txt, qual){ return '<div class="panel"><p class="hint" role="status">' + esc(txt) + '</p><div class="row-form"><button type="button" class="ghost big" data-tenta="' + qual + '">' + bIc('refresh') + 'Tentar de novo</button></div></div>'; }
-// 1.150.0 (o teste igual dos 8 apps: o aviso dizia «Tente de novo.» e não havia onde tocar): o cartão que se lê sozinho ganha
-// o botão embaixo do aviso; quando a resposta vem, o botão sai
+// o cartão que se lê sozinho ganha o botão embaixo do aviso; quando a resposta vem, o botão sai
 export function tentaAqui(el, qual){
   var onde = el.closest('.set-row') || el, b = onde.nextElementSibling, tem = !!b && b.matches('[data-tenta-em]');
   if (tem && !qual) b.remove();

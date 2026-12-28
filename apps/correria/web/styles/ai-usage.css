@@ -56,8 +56,8 @@
 .temas button .ic { width: 18px; height: 18px; flex: none; }
 @media (max-width: 359px) { .temas { gap: 6px; } .temas button { gap: 4px; } }
 
-/* ---------- 0.16.0: o padrão da família, ícones em tudo. As linhas e os campos com o ícone antes do título; as abas com o
-   ícone (também no celular, desde a 1.155.0); o título das telas com o ícone; a IA para conversar em botões de escolha */
+/* ---------- o padrão da família, ícones em tudo. As linhas e os campos com o ícone antes do título; as abas com o ícone (também no
+   celular, desde a 1.155.0); o título das telas com o ícone; a IA para conversar em botões de escolha */
 .linha-sw b:has(> .ic-s), .campo > label:has(> .ic-s), .campo > b:has(> .ic-s), .lbl:has(> .ic-s) { display: flex; align-items: center; gap: 8px; }
 .linha-sw b > .ic-s, .campo > label > .ic-s, .campo > b > .ic-s, .lbl > .ic-s, .como b > .ic-s { flex: none; width: 18px; height: 18px; color: var(--accent-text); }
 .abas button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -77,14 +77,14 @@ select.inp { appearance: none; -webkit-appearance: none; padding-right: 42px; co
 #ia .btn.larga { margin-top: 2px; }
 .conv:last-child { border-bottom: 0; }
 
-/* 0.16.1 (padrão da família): as abas que não cabem mostram que há mais: a ponta some aos poucos, com uma seta */
+/* as abas que não cabem mostram que há mais: a ponta some aos poucos, com uma seta */
 .abas-wrap { position: sticky; top: 0; z-index: 15; margin: 16px 0 18px; }
 .abas-wrap > .abas { position: relative; top: auto; z-index: 0; margin: 0; }
 .abas-fim { position: absolute; top: 1px; bottom: 1px; z-index: 1; width: 52px; display: none; align-items: center; pointer-events: none; color: var(--text-2); }
 .abas-fim .ic-s { width: 18px; height: 18px; }
 
-/* 0.16.3 (padrão da família): o que depende de uma chave fica num quadro recuado logo abaixo dela (no Conector MCP: os
-   pedidos, os endereços, os conectados e as Últimas mudanças) */
+/* o que depende de uma chave fica num quadro recuado logo abaixo dela (no Conector MCP: os pedidos, os endereços, os conectados e as
+   Últimas mudanças) */
 .sub-op { padding: 0 0 4px 26px; }
 /* Aqui o fundo já não é o do cartão: com a cor do app mais clara, a letra dela (o código do pedido) se lê nas 11 cores */
 .sub-box { --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent); padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-2); }

@@ -201,7 +201,7 @@ document.addEventListener("click", async (e) => {
     case "copy-field": copiarCampo(b.dataset.target); break;
     case "item-move": if (item) moveItem(item); break;
     case "item-substituir": if (item) openSubstituir(item); break;
-    case "linha-compra": { const oque = item || [...comprasPilha(), ...comprasPeca()].find((p) => p.id === b.dataset.id); if (oque) linhaCompra(oque, b); break; } // 1.227.0: a pilha; A peça
+    case "linha-compra": { const oque = item || [...comprasPilha(), ...comprasPeca()].find((p) => p.id === b.dataset.id); if (oque) linhaCompra(oque, b); break; } // a pilha; A peça
     case "usa-dobra": LS.set("usa-aberto", !LS.get("usa-aberto", false)); paintUsa(); break; // O que ele usa
     case "usa-procurar": if (item) procurarPecas(item, b.dataset.novo === "1"); break;
     case "usa-guardar": if (item) guardarAchada(item, b); break;
@@ -256,7 +256,7 @@ document.addEventListener("click", async (e) => {
       if (livre) $(`#${k}`)?.focus({ preventScroll: true });
       break;
     }
-    case "amados-ver": setAmadosVer(b.dataset.v); break; // 1.179.0: as abas
+    case "amados-ver": setAmadosVer(b.dataset.v); break; // as abas
     case "odiar-nova": openOdiar(); break;
     case "amar-nova": openOdiar("amados"); break;
     case "gosto-tirar": if (item && gostoDe(item)) mudarGosto(item, "", { aviso: `${item.name} saiu dos ${gostoDe(item).v === "amei" ? "amados" : "odiados"}` }); break;
@@ -272,7 +272,7 @@ document.addEventListener("click", async (e) => {
       renderView(false);
       break;
     }
-    case "grupo-dobra": { // 1.91.0 (Consumíveis); Em todo grupo: fecha e abre pelo título (o aparelho lembra)
+    case "grupo-dobra": { // (Consumíveis); Em todo grupo: fecha e abre pelo título (o aparelho lembra)
       const sec = b.closest(".zone"), ls = sec.dataset.ls, shut = new Set(LS.get(ls, []));
       const fechar = !sec.classList.contains("fechada");
       if (fechar) shut.add(sec.dataset.zk); else shut.delete(sec.dataset.zk);
@@ -287,7 +287,7 @@ document.addEventListener("click", async (e) => {
     case "busca-agrupar": LS.set("busca-agrupar", b.dataset.v); renderView(false); break;
     case "busca-ordem": updateSearch({ ord: b.dataset.v }); break; // O Ordenar por
     case "comodo-agrupar": LS.set("comodo-agrupar", b.dataset.v); renderView(false); break;
-    case "search-falta": { // IN-R03: marca e desmarca uma falta (o updateSearch só redesenha os resultados)
+    case "search-falta": { // marca e desmarca uma falta (o updateSearch só redesenha os resultados)
       const on = !b.classList.contains("on"), ks = faltasDe(base.q).map(([k]) => k).filter((k) => k !== b.dataset.v);
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
       updateSearch({ falta: [...ks, ...(on ? [b.dataset.v] : [])].join(",") });

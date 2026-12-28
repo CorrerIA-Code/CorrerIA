@@ -1,14 +1,8 @@
-"""Rondas: um roteiro fixo que passa pelos apps, uma etapa de cada vez, dentro da Conversa da tela.
+"""Rondas: um roteiro fixo que passa pelos apps, uma pergunta de cada vez, dentro da Conversa da tela.
 
-A primeira é a Ronda da casa: a pessoa escolhe um cômodo e o CorrerIA passa pelas tarefas (ResolvIA), pelos itens e pelos consumíveis (InventarIA) e
-pelas compras (EconomIA), uma pergunta de cada vez. A ordem e as perguntas são fixas, daqui; a IA só lê o app da etapa (com as ferramentas dele), diz
-o que há e faz a pergunta, e depois transforma a resposta da pessoa em mudanças, que continuam esperando o "sim", como em toda a Conversa. Cada etapa
-só existe se o app está ligado ao CorrerIA e oferece a ferramenta de que ela precisa: assim a ronda respeita o que está ligado em cada app (um app
-sem os cômodos não filtra por cômodo; o InventarIA sem os consumíveis não tem a etapa deles).
-
-Para criar outra ronda daqui: mais uma entrada em RONDAS, com as etapas (o app, a ferramenta que precisa existir e o pedido).
-A pessoa cria e muda rondas pela tela (Mais › Rondas): PADRAO são as daqui e RONDAS, o que vale agora (montar).
-"""
+A ordem e as perguntas são daqui; a IA só lê o app da etapa, diz o que há e transforma a resposta em mudanças, que esperam o «sim» como
+em toda a Conversa. Cada etapa só existe se o app está ligado ao CorrerIA e oferece a ferramenta de que ela precisa. Outra ronda é mais
+uma entrada em RONDAS (o app, a ferramenta e o pedido); as da pessoa são criadas em Mais › Rondas e entram pelo montar."""
 import copy
 import json
 import re
@@ -24,10 +18,9 @@ def _e(eid, grupo, titulo, app, nome_app, precisa, pergunta, pedido=None, **mais
     return dict({"id": eid, "grupo": grupo, "titulo": titulo, "app": app, "nome_app": nome_app, "precisa": precisa, "pergunta": pergunta, "pedido": pedido}, **mais)
 
 
-# Se_tem marca a pergunta que só faz sentido quando há alguma coisa ali. A etapa que lê diz quantos achou (TOTAL: N); com 0, as etapas se_tem que vêm
-# depois no mesmo grupo saem da ronda, e a própria etapa que leu, se for se_tem, só conta, sem perguntar. Cada etapa é UMA pergunta só. A primeira
-# etapa de cada grupo tem o pedido: a IA lê o app e conta o que há antes de perguntar; as outras só perguntam (sem chamar a IA: a pergunta sai na
-# hora).
+# se_tem: a pergunta só faz sentido quando há alguma coisa ali. A etapa que lê diz quantos achou (TOTAL: N); com 0, as se_tem seguintes do
+# mesmo grupo saem da ronda, e a própria etapa que leu, se for se_tem, só conta. A primeira etapa de cada grupo tem o pedido (a IA lê o
+# app); as outras só perguntam, sem chamar a IA.
 RONDAS = {
     "casa": {
         "nome": "Ronda da casa", "onde": "comodo",
@@ -38,7 +31,7 @@ RONDAS = {
                pedido_sem_filtro=" (a ferramenta não filtra por cômodo: veja as pendentes e fique com as que falam de «{onde}» no nome ou nas notas)", se_tem=True),
             _e("arrumar", "Tarefas", "Nova", "resolvia", "ResolvIA", "resolvia_tarefas", "Tem algo novo para arrumar?"),
             _e("rotina_nova", "Rotinas", "Nova", "cronologia", "CronologIA", "cronologia_cadastros", "Falta alguma rotina?",
-               # O CronologIA 1.108.0 diz os cômodos de cada rotina (comodos) e filtra por cômodo
+               # O CronologIA diz os cômodos de cada rotina (comodos) e filtra por cômodo
                "Use cronologia_cadastros{do_comodo} e conte as rotinas da casa e as manutenções de «{onde}» (as que têm «{onde}» em comodos), "
                "com a repetição e a próxima vez de cada uma (se nenhuma for de lá, diga que não há).",
                pedido_sem_filtro=" (a ferramenta não filtra por cômodo: fique com as que têm «{onde}» em comodos ou no nome)"),
@@ -49,7 +42,7 @@ RONDAS = {
             _e("item_saiu", "Itens", "Descartado", "inventario", "InventarIA", "inventario_buscar_itens", "Algum item foi descartado?", se_tem=True),
             _e("item_mudou", "Itens", "Transferido", "inventario", "InventarIA", "inventario_buscar_itens", "Algum item foi transferido de cômodo?", se_tem=True),
             _e("cons_acabando", "Consumíveis", "Acabando", "inventario", "InventarIA", "inventario_buscar_itens", "Algum desses consumíveis precisa repor?",
-               # Pelo acaba_em_dias do InventarIA 1.111.0 (o app faz a conta do Dura até, não a IA)
+               # Pelo acaba_em_dias do InventarIA (o app faz a conta do Dura até, não a IA)
                "Os consumíveis não têm cômodo. Use inventario_buscar_itens com acaba_em_dias 30 e conte os consumíveis que acabam até lá "
                "(o nome e o dia; os que já acabaram também; o TOTAL é só o dos que estão acabando).", so_com="consumiveis", se_tem=True,
                # Com Consumíveis por cômodo ligado no InventarIA, só os usados neste cômodo
@@ -76,7 +69,7 @@ RONDAS = {
             _e("acabando", "Consumíveis", "Acabando", "inventario", "InventarIA", "inventario_buscar_itens", "Quer pôr na lista algum consumível que está acabando?",
                "Use inventario_buscar_itens com acaba_em_dias 15 e conte os consumíveis que acabam até lá (o nome e o dia; os que já acabaram também; se nenhum, diga que não há).",
                so_com="consumiveis", se_tem=True),
-            # Os amados do InventarIA 1.178.0, para repor o que a casa gosta, e os odiados, que nunca entram na lista
+            # Os amados do InventarIA, para repor o que a casa gosta, e os odiados, que nunca entram na lista
             _e("amados", "Consumíveis", "Amados", "inventario", "InventarIA", "inventario_amados_e_odiados", "Quer pôr na lista algum dos amados?",
                "Use inventario_amados_e_odiados e conte os consumíveis amados (o nome e o porquê), sem os arquivados; diga também as marcas e os produtos odiados, que não entram na lista (se nenhum amado, diga que não há).",
                so_com="consumiveis", se_tem=True),
@@ -124,11 +117,10 @@ for _rid, _r in RONDAS.items():
     for _x in _r["etapas"]:
         _x["orig"], _x["da"] = _x["id"], _rid   # de que etapa pronta é: vale também numa ronda criada ou mudada pela pessoa
 
-# ---------- (; "no modo simples por padrão
-# e com uma opção para ativar o modo avançado"). PADRAO são as rondas daqui; RONDAS é o que vale agora: as daqui com as
-# mudanças e as rondas da pessoa por cima (montar). O que a pessoa guarda, em /data/rondas_minhas.json:
-#   {avancado: bool, rondas: {<id>: {nome, onde: bool, etapas: [{id, de: "<ronda>.<etapa>", pergunta, pedido?} ou, no modo
-#   avançado, uma etapa livre {id, ferramenta, app, nome_app, titulo, pergunta, pedido?}]}}}
+# PADRAO são as rondas daqui; RONDAS, o que vale agora: as daqui com as mudanças e as rondas da pessoa por cima (montar).
+# O que a pessoa guarda, em /data/rondas_minhas.json:
+# {avancado: bool, rondas: {<id>: {nome, onde: bool, etapas: [{id, de: "<ronda>.<etapa>", pergunta, pedido?} ou, no modo avançado, uma etapa
+# livre {id, ferramenta, app, nome_app, titulo, pergunta, pedido?}]}}}
 # Uma ronda com o id de uma daqui é a daqui mudada (Voltar ao original apaga a mudança); as novas têm o id "m" + 6 letras.
 PADRAO = copy.deepcopy(RONDAS)
 MAX_RONDAS, MAX_ETAPAS, MAX_PERGUNTA, MAX_PEDIDO, MAX_NOME, MAX_QUANDO = 20, 30, 160, 600, 40, 160
@@ -167,7 +159,7 @@ MAIS = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
        "Use economia_cupons e conte até 5 cupons válidos (a loja, o código e a validade).", se_tem=True),
     _e("blocos", "Anotações", "Blocos", "memoria", "MemorIA", "memoria_resumo", "Quer anotar algo em algum bloco?",
        "Use memoria_resumo e conte os blocos de anotações (o nome de cada um)."),
-    # O que as ferramentas de cada app já leem e ainda não tinha etapa; as Novidades, com a inventario_novidades do InventarIA 1.98.0
+    # O que as ferramentas de cada app já leem e ainda não tinha etapa; as Novidades, com a inventario_novidades do InventarIA
     _e("novidades", "Novidades", "Equipamentos", "inventario", "InventarIA", "inventario_novidades", "Alguma dessas novidades pede uma tarefa?",
        "Use inventario_novidades{do_comodo} e conte as novidades (o item, o que é e a data; as novas primeiro).", so_com="novidades", se_tem=True),
     _e("sem_valor", "Itens", "Sem valor", "inventario", "InventarIA", "inventario_buscar_itens", "Quer informar o valor de algum desses itens?",
@@ -191,8 +183,8 @@ MAIS = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
        "Use economia_lista e conte os itens da lista de compras (o nome de cada um; até 10).", se_tem=True),
     _e("folhas", "Anotações", "Últimas folhas", "memoria", "MemorIA", "memoria_buscar", "Alguma dessas anotações precisa ser atualizada?",
        "Use memoria_buscar sem nada e conte as 5 folhas editadas por último (o bloco e o título de cada uma).", se_tem=True),
-    # As três que pediam ferramenta nova: gerencia_ajustar_saldo (GerencIA 1.85.0), o sem_foto do inventario_buscar_itens (InventarIA 1.99.0) e o
-    # parados_ha_dias do memoria_resumo (MemorIA 1.47.0)
+    # As três que pediam ferramenta nova: gerencia_ajustar_saldo, o sem_foto do inventario_buscar_itens e o parados_ha_dias do
+    # memoria_resumo
     _e("saldo", "Finanças", "Saldo do caixa", "gerencia", "GerencIA", "gerencia_ajustar_saldo", "O saldo do caixa está certo?",
        "Use gerencia_resumo e conte só o saldo do caixa de hoje e quanto entrou e saiu no mês."),
     _e("sem_foto", "Itens", "Sem foto", "inventario", "InventarIA", "inventario_buscar_itens", "Quer mandar a foto de algum desses itens?",
@@ -214,8 +206,7 @@ MAIS = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
        "Use economia_lista e conte os itens da lista de compras (o nome de cada um; até 10).", se_tem=True),
     _e("pular", "Agenda", "Pular hoje", "cronologia", "CronologIA", "cronologia_pular", "Alguma coisa de hoje não vai acontecer?",
        "Use cronologia_agenda só de hoje e conte o que ainda falta fazer hoje (o nome e o horário).", se_tem=True),
-    # Toda leitura dos apps que ainda não tinha etapa, e as das ferramentas novas (gerencia_beneficios e gerencia_oportunidades no GerencIA 1.90.0; o
-    # casa_estado com ligados e comodo). tambem: outra ferramenta que precisa existir (a etapa lê um app e muda outro).
+    # As leituras dos apps que não estão nas outras rondas. tambem: outra ferramenta que precisa existir (a etapa lê um app e muda outro).
     _e("comece", "Tarefas", "Comece por aqui", "resolvia", "ResolvIA", "resolvia_comece_por_aqui", "Quer começar por alguma destas?",
        "Use resolvia_comece_por_aqui e conte as tarefas escolhidas para começar agora (o nome e o porquê de cada uma; até 5).", se_tem=True),
     _e("amanha", "Agenda", "Amanhã", "cronologia", "CronologIA", "cronologia_agenda", "Algum compromisso de amanhã precisa mudar?",
@@ -307,9 +298,7 @@ MAIS = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
     _e("novo_titulo", "Filmes e séries", "Começou a ver", "odisseia", "OdisseIA", "odisseia_adicionar", "Começou a ver algo novo?"),
     _e("aniversarios", "Aniversários", "Próximos", "cronologia", "CronologIA", "cronologia_agenda", "Precisa comprar algum presente?",
        "Use cronologia_agenda de hoje a 30 dias com busca aniversário e conte os aniversários (de quem e o dia).", se_tem=True),
-    # Com as ferramentas novas dos apps (InventarIA 1.111.0: acaba_em_dias, recursos, buscar_recursos; CronologIA 1.118.0: definir_premio,
-    # premio_entregue; OdisseIA 0.13.0: o por_servico do buscar). As duas do prêmio ficam em grupos diferentes: com o prêmio já definido (TOTAL 0), a
-    # do Entregue fica.
+    # As duas do prêmio ficam em grupos diferentes: com o prêmio já definido (TOTAL 0), a do Entregue fica.
     _e("consumiveis_semana", "Consumíveis", "Acabam esta semana", "inventario", "InventarIA", "inventario_buscar_itens", "Ponho na lista de compras algum desses?",
        "Use inventario_buscar_itens com acaba_em_dias 7 e conte os consumíveis que acabam até lá (o nome e o dia em que acaba; os que já acabaram também).",
        so_com="consumiveis", se_tem=True, tambem=("economia_por_na_lista",)),
@@ -330,8 +319,7 @@ MAIS = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
     _e("premio_entregue", "Entrega", "Prêmio entregue", "cronologia", "CronologIA", "cronologia_premio_entregue", "O prêmio já foi entregue?",
        "Use cronologia_placar e conte os períodos anteriores com vencedor e prêmio ainda não entregue (quem venceu, o prêmio e o período). O TOTAL é o desses.",
        se_tem=True, tambem=("cronologia_placar",), so_com="cronologia.recompensas"),
-    # Com o casa_historico daqui, o gerencia_dicas (GerencIA 1.95.0) e o inventario_conferir_novidades (InventarIA 1.112.0); cada uma no seu grupo,
-    # para o TOTAL 0 de outra não a tirar
+    # Cada uma no seu grupo, para o TOTAL 0 de outra não a tirar
     _e("repor_sozinho", "Repor sozinho", "Fora da reposição", "economia", "EconomIA", "economia_repor", "Quer que o EconomIA lembre de repor algum desses?",
        "Use economia_reposicao e veja o que já está na reposição; depois use inventario_buscar_itens com o cômodo «Consumíveis» e conte os consumíveis "
        "com duração que ainda não estão na reposição (o nome e a duração; até 8; o TOTAL é o desses).",
@@ -345,15 +333,15 @@ MAIS = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
     _e("novidades_conferir", "Conferência", "Conferir novidades", "inventario", "InventarIA", "inventario_conferir_novidades", "Quer que eu confira as novidades agora?",
        "Use inventario_novidades com limite 1 e diga de quando é a última conferência (conferido_em) e quantas novidades há. O TOTAL é 1 se a última "
        "conferência tem mais de 30 dias ou nunca foi feita e 0 se é mais nova.", so_com="novidades", se_tem=True, tambem=("inventario_novidades",)),
-    # Com as ferramentas novas da casa (casa_tempo, casa_manutencao), a correria_lembrancas e as dos apps (GerencIA 1.96.0, EconomIA 1.59.0, ResolvIA
-    # 2.100.0, InventarIA 1.113.0 e OdisseIA 0.15.0); cada uma no seu grupo
+    # Com as ferramentas novas da casa (casa_tempo, casa_manutencao), a correria_lembrancas e as dos apps (GerencIA, EconomIA, ResolvIA,
+    # InventarIA e OdisseIA); cada uma no seu grupo
     _e("tempo_hoje", "Tempo", "Tempo de hoje", "casa", "Home Assistant", "casa_tempo", "Quer mudar algum compromisso por causa do tempo?",
        "Use casa_tempo com dias 2 e conte o tempo de agora e a previsão de hoje e de amanhã. O TOTAL é 1 se a previsão de hoje tem chuva forte, "
        "tempestade, granizo ou mais de 60% de chance de chuva e 0 se não.", se_tem=True, tambem=("cronologia_editar_compromisso",)),
     _e("casa_em_dia", "Casa em dia", "Casa em dia", "casa", "Home Assistant", "casa_manutencao", "Quer criar uma tarefa para cuidar de algum desses?",
        "Use casa_manutencao e conte as atualizações pendentes (com a versão), as automações desligadas e o último backup. O TOTAL é o das "
        "atualizações mais o das automações desligadas, mais 1 se o backup tem mais de uma semana.", se_tem=True, tambem=("resolvia_criar_tarefa",)),
-    # O GerencIA 1.97.0 faz a conta, sem a IA dele
+    # O GerencIA faz a conta, sem a IA dele
     _e("fora_do_padrao", "Fora do padrão", "Gastos fora do padrão", "gerencia", "GerencIA", "gerencia_fora_do_padrao", "Quer corrigir algum desses lançamentos?",
        "Use gerencia_fora_do_padrao e conte o que foge do costume nos gastos do mês: o que veio mais caro, o que parece repetido e a compra grande "
        "(até 8; o TOTAL é o número da primeira linha, e 0 se ela diz que não há nada).", se_tem=True),
@@ -375,14 +363,12 @@ MAIS = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
        "Use resolvia_relatorio e conte as pendentes e as atrasadas de cada lista (o TOTAL é o das pendentes).", se_tem=True),
     _e("garantias", "Garantias", "Garantias vencendo", "inventario", "InventarIA", "inventario_buscar_itens", "Quer acionar alguma dessas garantias?",
        "Use inventario_buscar_itens com garantia_em_dias 60 e conte os itens com a garantia que acaba nos próximos dois meses (o item e até quando; até 8). "
-       # Com os Anexos do InventarIA 1.180.0, a nota fiscal ou a garantia de cada um (a ferramenta lê um item de cada vez)
+       # Com os Anexos do InventarIA, a nota fiscal ou a garantia de cada um (a ferramenta lê um item de cada vez)
        "Se houver a ferramenta inventario_anexos, use-a com o id de cada um (no máximo 6) e diga se a nota fiscal ou a garantia está anexada.",
        so_com="garantia", se_tem=True),
     _e("ver_hoje", "Sugestões de hoje", "O que ver hoje", "odisseia", "OdisseIA", "odisseia_sugerir", "Quer começar algum desses?",
        "Use odisseia_sugerir com quantos 5 e conte as sugestões, cada uma com o porquê.", se_tem=True),
-    # As etapas do que entrou nos apps hoje (as Vendas e a FIPE do InventarIA 1.114.0 e 1.115.0; as cotações, a previsão, a conta de luz, o câmbio e
-    # o benefício novo do GerencIA 1.98.0 a 1.103.0; o combustível do EconomIA 1.63.0; os livros do OdisseIA 0.16.0; o Hoje do CronologIA 1.122.0),
-    # cada uma no seu grupo (o benefício novo, no dos Benefícios: sem pedido, só pergunta)
+    # Cada uma no seu grupo; o benefício novo fica no dos Benefícios: sem pedido, só pergunta
     _e("a_venda", "Vendas", "À venda", "inventario", "InventarIA", "inventario_marcar_vendido", "Algum desses já foi vendido?",
        "Use inventario_vendas e conte os itens à venda (o nome e o preço pedido; até 8; o TOTAL é só o dos que estão à venda).",
        se_tem=True, tambem=("inventario_vendas",)),
@@ -415,7 +401,7 @@ MAIS = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
     _e("rotinas_atrasadas", "Rotinas atrasadas", "Para hoje", "cronologia", "CronologIA", "cronologia_mudar_dia", "Alguma dessas fica para hoje?",
        "Use cronologia_resumo e conte as rotinas de hoje que estão atrasadas ou são de ontem e não foram feitas (o nome e há quantos dias; "
        "até 8; o TOTAL é só o dessas).", se_tem=True, tambem=("cronologia_resumo",)),
-    # Com as leituras novas (GerencIA 1.117.0 e 1.118.0, ResolvIA 2.119.0 e 2.122.0, MemorIA 1.71.0), cada uma no seu grupo
+    # Com as leituras novas (GerencIA, ResolvIA, MemorIA), cada uma no seu grupo
     _e("metas", "Metas", "Vantagens dos benefícios", "gerencia", "GerencIA", "gerencia_metas", "Já dá para pegar alguma dessas vantagens?",
        "Use gerencia_metas e conte as vantagens dos benefícios: as que já dão primeiro, depois as mais perto (o que ganha e quanto falta; até 6; "
        "sem as que não têm como saber). O TOTAL é só o das que já dão.", se_tem=True),
@@ -432,7 +418,7 @@ MAIS = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
     _e("lembretes_hoje", "Lembretes", "Lembretes de hoje", "memoria", "MemorIA", "memoria_editar_bloco", "Algum bloco de hoje precisa mudar de horário?",
        "Use memoria_lembretes_hoje e conte os blocos que abrem hoje, com a hora de cada um (os que já passaram por último).", se_tem=True,
        tambem=("memoria_lembretes_hoje",)),
-    # O Salário por hora do GerencIA 1.150.0 nas rondas, só com ele ligado e pronto lá (so_com horas: o Horas trabalhadas no Adicionar, opcoes_apps)
+    # O Salário por hora do GerencIA nas rondas, só com ele ligado e pronto lá (so_com horas: o Horas trabalhadas no Adicionar, opcoes_apps)
     _e("horas_hoje", "Horas", "Horas de hoje", "gerencia", "GerencIA", "gerencia_lancar_horas", "Quantas horas você trabalhou hoje?",
        "Use gerencia_horas e conte as horas lançadas neste mês, a previsão do mês e quanto vai no salário; diga se hoje já tem horas "
        "lançadas. O TOTAL é 1 se hoje ainda não tem horas lançadas e 0 se já tem.", so_com="horas", se_tem=True, tambem=("gerencia_horas",),
@@ -441,7 +427,7 @@ MAIS = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
        "Use gerencia_horas e conte as horas lançadas neste mês, a média por dia útil, a previsão do mês e quanto vai no salário, que entra "
        "no mês seguinte (os últimos dias lançados, até 6). O TOTAL é o número de dias com horas lançadas no mês.", so_com="horas",
        tambem=("gerencia_horas",), depois="Para lançar, use gerencia_lancar_horas uma vez para cada dia, com a data (AAAA-MM-DD) e as horas."),
-    # O Procurar dos benefícios e o O mês fecha do GerencIA (1.161.0 e 1.150.0), o Simular o carrinho do EconomIA e o Apagar várias do ResolvIA
+    # O Procurar dos benefícios e o O mês fecha do GerencIA, o Simular o carrinho do EconomIA e o Apagar várias do ResolvIA
     _e("beneficios_cartoes", "Benefícios", "Benefícios dos cartões", "gerencia", "GerencIA", "gerencia_procurar_beneficios",
        "Quer que eu procure os benefícios dos seus cartões?",
        depois="Para procurar, use gerencia_procurar_beneficios com grupo cartoes (sem quais, só os cartões que ainda não têm benefício). A "
@@ -458,9 +444,8 @@ MAIS = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
        "Use resolvia_tarefas com na_lista_ha_dias 90 e conte as tarefas que estão na lista há mais de três meses (a tarefa, a lista e há "
        "quantos dias; até 8). O TOTAL é só o dessas.", se_tem=True, tambem=("resolvia_tarefas",),
        depois="Para apagar várias, use resolvia_apagar_tarefas uma vez só, com os ids de todas."),
-    # As etapas do que entrou nos apps (as Rotinas esquecidas da CronologIA 1.191.0, os Anexos 1.193.0, o Escolher a marca do EconomIA 1.110.0, as
-    # Novidades dos jogos do OdisseIA 0.52.0) e dos números de cada app (a ferramenta indicadores, a mesma dos Gráficos da casa): cada uma só
-    # pergunta o que dá para fazer (mudar, tirar, pagar, pôr na lista), no seu grupo
+    # Cada uma só pergunta o que dá para fazer (mudar, tirar, pagar, pôr na lista) e fica no seu grupo; os números vêm da ferramenta
+    # indicadores, a dos Gráficos da casa
     _e("puladas", "Mais puladas", "Mais puladas", "cronologia", "CronologIA", "cronologia_editar_compromisso", "Alguma dessas precisa mudar de horário?",
        "Use cronologia_rotinas_esquecidas e conte as mais puladas (o nome, quem faz e quantas vezes foi pulada de quantas, com a taxa; até 6). "
        "O TOTAL é só o das mais puladas.", se_tem=True, tambem=("cronologia_rotinas_esquecidas",),
@@ -533,8 +518,7 @@ MAIS = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
     _e("piorou_casa", "O que piorou", "O que piorou no mês", "correria", "CorrerIA", "correria_indicadores_da_casa", "Quer fazer algo sobre algum desses?",
        "Use correria_indicadores_da_casa e compare os dois últimos meses fechados do mensal de cada app: conte o que piorou (o app, o número, "
        "antes e agora; até 6). O TOTAL é só o que piorou.", se_tem=True),
-    # Voos das férias (CronologIA 1.203.0), preço de mercado (InventarIA 1.194.0), cotas das integrações (CorrerIA 1.143.0 + 5 apps) e amados/odiados
-    # (InventarIA 1.191.0 / 1.194.1)
+    # Voos das férias, preço de mercado, cotas das integrações (CorrerIA + 5 apps) e amados/odiados (InventarIA)
     _e("voos", "Voos", "Voos da viagem", "cronologia", "CronologIA", "cronologia_voos", "Falta cadastrar algum voo da viagem?",
        "Use cronologia_voos e conte os próximos voos acompanhados (o código, a rota, a data, a hora, o portão e se há atraso ou cancelamento; até 6). "
        "O TOTAL é o dos próximos voos (ou 1 se há férias marcadas e nenhum voo cadastrado)."),
@@ -637,10 +621,9 @@ def _pronta(de):
     return next((e for e in (PADRAO.get(rid) or MAIS.get(rid) or {}).get("etapas", []) if e["id"] == eid), None)
 
 
-# ---------- Numa ronda por cômodo, cada etapa pode ter o Quando perguntar. A frase é da pessoa, mas quem decide não é a IA: o app acha na frase os
-# nomes dos cômodos (os do InventarIA; o nome mais comprido primeiro, para «Quarto de hóspedes» não virar «Quarto») e vê se a frase nega (não, nunca,
-# menos, exceto, sem, fora, pular): negando, a pergunta não sai nesses cômodos (fora); senão, só sai neles (so). A tela mostra o que foi entendido,
-# embaixo do campo.
+# O Quando perguntar de cada etapa, numa ronda por cômodo. A frase é da pessoa, mas quem decide não é a IA: o app acha na frase os nomes dos
+# cômodos (o mais comprido primeiro, para «Quarto de hóspedes» não virar «Quarto») e vê se ela nega. Negando, a pergunta não sai nesses
+# cômodos (fora); senão, só sai neles (so). A tela mostra o que foi entendido.
 NEGA_RE = re.compile(r"(?<![a-z0-9])(nao|nunca|menos|exceto|sem|fora|pular|pule|tirar|tire)(?![a-z0-9])")
 
 
@@ -698,9 +681,8 @@ def _pergunta_ok(t):
 
 
 def conferir_ronda(dados, antes=None, avancado=False, leituras=None, comodos=None):
-    """Confere o que veio da tela e devolve a ronda como fica guardada. antes: a ronda guardada hoje (o que é do modo
-    avançado continua nela quando o modo está desligado). leituras: {id da ferramenta: {app, nome_app, titulo}}, as
-    ferramentas de leitura ligadas agora (para as etapas livres do modo avançado). ValueError diz o que vale."""
+    """Confere o que veio da tela e devolve a ronda como fica guardada; ValueError diz o que não vale. antes: a ronda guardada hoje (com o
+    modo avançado desligado, o que é dele continua nela). leituras: {id da ferramenta: {app, nome_app, titulo}}, as ligadas agora."""
     nome = " ".join(str(dados.get("nome") or "").split())[:MAX_NOME]
     if len(nome) < 2:
         raise ValueError("Dê um nome à ronda.")
@@ -834,10 +816,9 @@ _COMODOS = []  # Os cômodos da última leitura boa do InventarIA
 
 
 def disponiveis(ferr, pessoa=None, de_antes=()):
-    """As rondas que dá para fazer agora: [{id, nome, resumo, etapas: [{id, titulo, app}], onde: [nomes dos cômodos], livre}].
-    Uma ronda sem nenhuma etapa possível não aparece. livre: sem a lista dos cômodos (o InventarIA desligado), a pessoa escreve.
-    Com o InventarIA ligado mas sem
-    responder agora, os cômodos da última leitura boa ou, sem ela, os das rondas de antes (de_antes, os mais recentes primeiro)."""
+    """As rondas que dá para fazer agora: [{id, nome, resumo, etapas: [{id, titulo, app}], onde: [nomes dos cômodos], livre}]; sem nenhuma
+    etapa possível, a ronda não aparece. livre: sem o InventarIA, a pessoa escreve o cômodo. Com ele ligado e sem responder, valem os
+    cômodos da última leitura boa ou os das rondas anteriores (de_antes, os mais recentes primeiro)."""
     global _COMODOS
     todas = ferr.todas()
     ids = {f["id"] for f in todas}
@@ -866,21 +847,20 @@ def opcoes(inv):
     """O que está ligado no InventarIA e muda as etapas: bens (Usar bens), consumiveis (Usar consumíveis), consumiveis_por_comodo e novidades."""
     o = inv.get("opcoes") or {}
     ligado = {k for k in ("bens", "consumiveis", "consumiveis_por_comodo", "novidades") if o.get(k) is True}
-    if o.get("garantia") is not False:  # Controlar garantia (InventarIA 1.124.0); num InventarIA de antes, sem a chave, vale
+    if o.get("garantia") is not False:  # Controlar garantia; um InventarIA que não manda a chave conta como ligado
         ligado.add("garantia")
     return ligado
 
 
 def opcoes_apps(ferr):
     """O que os outros apps dizem que está ligado pelo Adicionar (os novos do correria.json): horas, o Salário por hora
-    do GerencIA 1.150.0, que só põe o Horas trabalhadas ligado e pronto."""
+     do GerencIA, que só põe o Horas trabalhadas ligado e pronto."""
     lista = getattr(getattr(ferr, "apps", None), "lista", list)()
     return {"horas"} if any(a.get("app") == "gerencia" and a.get("ferramentas") and any(n.get("tipo") == "horas" for n in a.get("novos") or [])
                             for a in lista) else set()
 
 
-# As opções de antes (o resumo do InventarIA e os novos do GerencIA) e o recurso de cada app que diz a mesma coisa; o app que manda o recursos manda;
-# o de antes, sem o mapa, fica como era
+# O nome curto de cada opção e o recurso do app que diz a mesma coisa. O recursos do app manda; sem ele, vale o nome curto
 RECURSO_DE = {"consumiveis": "inventario.consumiveis", "consumiveis_por_comodo": "inventario.consumiveis", "bens": "inventario.bens",
               "novidades": "inventario.novidades", "horas": "gerencia.horas", "garantia": "inventario.garantia"}
 
@@ -899,7 +879,7 @@ def com_recursos(ligado, lista):
 
 
 def vale(so_com, ligado, lista):
-    """A etapa vale agora? so_com «app.id»: só o false do app desliga; o nome curto de antes: o que está em ligado."""
+    """A etapa vale agora? so_com «app.id»: só o false do app desliga; o nome curto: o que está em ligado."""
     if not so_com:
         return True
     return A.recurso_ligado(lista, so_com) if "." in so_com else so_com in ligado
@@ -927,7 +907,7 @@ def pedido(rid, eid, onde, todas, n, total, ligado=()):
         return None
     modelo = next((t for k, t in (e.get("pedido_com") or {}).items() if k in ligado), e["pedido"])
     filtra = aceita(todas, e["precisa"], "comodo")
-    # Numa ronda sem cômodo não há cômodo a dizer (antes saía «do cômodo «»» num pedido escrito pela pessoa)
+    # Sem cômodo na ronda, o pedido escrito pela pessoa não pode dizer «do cômodo «»»
     texto = modelo.format(onde=onde, em=f" em «{onde}»" if onde else "",
                           do_comodo="" if not onde else (f" do cômodo «{onde}» (o campo comodo)" if filtra else (e.get("pedido_sem_filtro") or "").format(onde=onde)))
     return "\n".join([
@@ -1005,10 +985,8 @@ def sem_anexo(e, tipo):
 
 
 def abrir(rid, eid, onde, paineis):
-    """O link da etapa, {texto, href}, que abre o app
-    dela no Home Assistant, já no lugar: o InventarIA no cômodo (ou nos consumíveis), o ResolvIA no Buscar com as tarefas do
-    cômodo, o CronologIA nas Rotinas (ou no Calendário). paineis: {app: /app/<slug>}; sem o endereço do app, None.
-    Um app de antes desses endereços só abre, na tela de sempre."""
+    """O link da etapa, {texto, href}, que abre o app dela já no lugar: o InventarIA no cômodo (ou nos consumíveis), o ResolvIA no Buscar
+    com as tarefas do cômodo, o CronologIA nas Rotinas ou no Calendário. paineis: {app: /app/<slug>}; sem o endereço do app, None."""
     e = etapa_de(rid, eid)
     base = (paineis or {}).get(e["app"]) if e else None
     if not base:
@@ -1181,8 +1159,8 @@ def vazio(rid, eid, achou):
 
 
 def arrumar(texto, rid, eid, onde, perguntar=True, vazio=None):
-    """A resposta da IA numa etapa, arrumada para ler: a pergunta sai de dentro do texto (a IA às vezes repete, entre «»),
-    uma lista escrita numa linha só («: - a - b») vira uma linha por item, e a pergunta da etapa vem no fim, à parte, em negrito (perguntar=False: sem a pergunta, quando não há do que perguntar)."""
+    """A resposta da IA numa etapa, arrumada para ler: a pergunta que a IA repete sai do texto, uma lista numa linha só («: - a - b») vira
+    uma linha por item, e a pergunta da etapa vem no fim, em negrito (perguntar=False: sem ela)."""
     p = pergunta(rid, eid, onde)
     t = str(texto or "").replace("\r\n", "\n")
     t = re.sub(r"\s*[«\"“*]*" + re.escape(p) + r"[»\"”*]*", "", t)

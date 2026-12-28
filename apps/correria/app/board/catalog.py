@@ -26,7 +26,7 @@ FORA = ("person", "device_tracker", "zone", "update", "automation", "script", "s
 PRONTAS = (("tempo", "Tempo"), ("energia", "Energia agora"), ("comodos", "Energia por cômodo"), ("placar", "Placar"),
            ("aseguir", "A seguir"), ("depois", "Depois"), ("tarefasdia", "Tarefas do dia"), ("folha", "Folha do MemorIA"),
            ("agora", "Acontecendo agora"))
-# O Acontecendo agora, que a CronologIA desenhava em cima do A seguir, é uma pronta à parte (a CronologIA 1.148.0 desenha; sem ela num bloco, o A
+# O Acontecendo agora, que a CronologIA desenhava em cima do A seguir, é uma pronta à parte (a CronologIA desenha; sem ela num bloco, o A
 # seguir continua com os dois). Chega desligada (DESLIGADAS), também numa casa nova
 FIXOS = ("aseguir", "depois", "tarefasdia", "folha", "placar", "agora")  # a CronologIA desenha (só na Tela cheia; o Placar também nos Gráficos)
 SEM_SENSORES = ("placar", "tempo", "aseguir", "depois", "tarefasdia", "folha", "agora")  # as prontas que não têm sensores para escolher
@@ -38,7 +38,7 @@ BLOCOS = ("esq_cima", "esq_meio", "esq_baixo", "meio_cima", "meio_meio", "meio_b
 NOME_BLOCO = {"esq_cima": "Superior esquerdo", "esq_meio": "Meio esquerdo", "esq_baixo": "Inferior esquerdo",
               "meio_cima": "No alto, no meio", "meio_meio": "Centro", "meio_baixo": "Embaixo, no meio",
               "dir_cima": "Superior direito", "dir_meio": "Meio direito", "dir_baixo": "Inferior direito"}
-BLOCO_ANTIGO = {"esquerda": "esq_baixo", "meio": "meio_baixo", "direita": "dir_baixo"}  # os dois blocos de antes da 1.76.0
+BLOCO_ANTIGO = {"esquerda": "esq_baixo", "meio": "meio_baixo", "direita": "dir_baixo"}  # os dois blocos de antes
 BLOCO_PRONTA = {"placar": "meio_baixo", "aseguir": "esq_cima", "depois": "esq_meio", "tarefasdia": "meio_cima", "folha": "dir_cima",
                 "agora": "meio_meio"}  # onde cada pronta começa (o Acontecendo agora num bloco vazio de início: não divide a vez com outra)
 DIAS = ("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo")
@@ -85,7 +85,7 @@ MODELOS = (
     ("lista_compras", "Lista de compras", "O que está na lista e onde está mais barato.", "economia"),
     ("continuar", "Continuar assistindo", "As séries em andamento, onde parou e quantos faltam.", "odisseia"),
     ("garantias", "Garantias", "As garantias que vencem.", "inventario"),
-    # O gerencia_metas do GerencIA 1.117.0
+    # O gerencia_metas do GerencIA
     ("metas", "Metas", "O que falta para ganhar mais nos benefícios.", "gerencia"),
     # Mais nove da casa e dez dos apps
     ("alertas", "Alertas da casa", "Fumaça, gás, monóxido e vazamento de água.", ""),
@@ -122,8 +122,8 @@ MODELOS = (
     ("contas_hoje", "Contas de hoje e amanhã", "As contas atrasadas e as que vencem hoje ou amanhã.", "gerencia"),
     # O gráfico da casa que cabe num quadro (o indicadores de cada app)
     ("saude", "Saúde da casa", "A nota da casa (0 a 100) e os números que pedem atenção em todos os apps.", ""),
-    # Mais cinco dos números de cada app (os Gráficos da casa) e os das Rotinas esquecidas da CronologIA 1.191.0 e das Novidades dos jogos do
-    # OdisseIA 0.52.0
+    # Mais cinco dos números de cada app (os Gráficos da casa) e os das Rotinas esquecidas da CronologIA e das Novidades dos jogos do
+    # OdisseIA
     ("piorou", "O que piorou no mês", "Os números que pioraram do penúltimo para o último mês, em todos os apps.", ""),
     ("acaba", "O que acaba em 14 dias", "Os consumíveis, a reposição, as garantias e o caixa que acabam ou vencem logo.", ""),
     ("orcamento", "Orçamento × realizado", "O gasto do mês em mercado, farmácia e combustível contra a média dos meses.", "gerencia"),
@@ -140,11 +140,11 @@ MODELOS = (
     # Cotas de todos os apps + cartão de embarque do próximo voo
     ("cotas", "Cotas das integrações", "Quanto do limite gratuito das integrações de cada app já foi usado.", ""),
     ("voo", "Próximo voo", "Quanto tempo falta para o voo, destino, horário e portão.", "cronologia"),
-    # Painel único de atrasados + lista rápida de itens amados e odiados 1.196.0: as cópias de um álbum do Google Fotos (fotos.py); só na Tela cheia
+    # Painel único de atrasados + lista rápida de itens amados e odiados. As cópias de um álbum do Google Fotos (fotos.py); só na Tela cheia
     ("fotos", "Fotos", "As fotos de um álbum do Google Fotos, em ordem aleatória, na Tela cheia.", ""),
     ("atencao", "Atenção agora", "Só o que está atrasado agora: remédios, rotinas, contas e tarefas.", ""),
     ("amados", "Amados e odiados", "Os itens amados e odiados do InventarIA, para acertar nas compras.", "inventario"),
-    # Os dois números que o agora do InventarIA manda desde a 1.215.0 dele
+    # Os dois números vêm do agora do InventarIA
     ("por_fazer", "InventarIA: por fazer", "As notas por lançar e as novidades para ler.", "inventario"),
     # Dos e-mails das lojas
     ("encomendas", "Encomendas", "O que chega hoje e o que está a caminho.", ""),
@@ -197,7 +197,7 @@ EXTRAS = {
     "promocoes": (("economia", "promocoes", {}),),
     "por_pessoa": (("resolvia", "por_pessoa", {}),),
     "lembretes": (("memoria", "lembretes_hoje", {}),),
-    # 1.81.0 (o Benefícios usa a mesma leitura das Milhas, gerencia:beneficios)
+    # o Benefícios usa a mesma leitura das Milhas, gerencia:beneficios
     "beneficios": (("gerencia", "beneficios", {}),),
     "fora_padrao": (("gerencia", "fora_do_padrao", {}),),
     "cupons": (("economia", "cupons", {}),),
@@ -205,7 +205,7 @@ EXTRAS = {
     "semana": (("cronologia", "agenda", {"limite": 500}, "cronologia:agenda_semana"),),  # O máximo dele (com 100, os remédios e as rotinas tomavam o lugar)
     "quero_jogar": (("odisseia", "buscar", {"situacao": "quero", "tipo": "jogo", "limite": 20}, "odisseia:buscar_jogos"),),
     "quero_ler": (("odisseia", "buscar", {"situacao": "quero", "tipo": "livro", "limite": 20}, "odisseia:buscar_livros"),),
-    # 1.117.0 (as Contas de hoje e amanhã usam a mesma leitura das Faturas do cartão, gerencia:contas_a_pagar)
+    # as Contas de hoje e amanhã usam a mesma leitura das Faturas do cartão, gerencia:contas_a_pagar
     "horas": (("gerencia", "horas", {}),),
     "contas_hoje": (("gerencia", "contas_a_pagar", {}),),
     "puladas": (("cronologia", "rotinas_esquecidas", {}),),
@@ -232,9 +232,8 @@ def sem_sensores(p):
 # Cada lista diz como mostrar (estilo) e em quantas colunas; só fica guardado o que é diferente do de início da lista
 ESTILOS = ("linhas", "cartoes", "proprio")
 ESTILO_PADRAO = {}  # Os prontos começam no desenho próprio (VIS); o Ar-condicionado, em cartões
-# O desenho próprio de cada quadro pronto (estilo proprio, o de início deles): numeros (cada valor grande num quadrinho), barras (quanto cada um,
-# numa barra), estado (o que está ligado, aberto ou em casa, com o ponto), agenda (a hora à esquerda e a linha do dia), lista (o que fazer, com a
-# faixa da cor do prazo), capas (os filmes, as séries, os jogos e os livros) e cartoes (o Ar-condicionado). Quem desenha é a tela daqui e a
+# O desenho próprio de cada quadro pronto: numeros, barras, estado (o que está ligado, aberto ou em casa), agenda (a hora à esquerda e a
+# linha do dia), lista (o que fazer, com a faixa da cor do prazo), capas e cartoes (o Ar-condicionado). Quem desenha é a tela daqui e a
 # CronologIA; uma lista da pessoa (os sensores) não tem desenho próprio.
 VIS = {
     "clima": "numeros", "internet": "numeros", "cambio": "numeros", "combustivel": "numeros", "saldo": "numeros", "solar": "numeros",
@@ -337,7 +336,7 @@ def agora_com_visita(apps):
 
 
 def bloco_de(v, pronta=""):
-    """O bloco guardado (também os nomes de antes da 1.76.0: esquerda, meio) ou o de início da lista."""
+    """O bloco guardado (também pelos nomes antigos: esquerda, meio) ou o de início da lista."""
     b = BLOCO_ANTIGO.get(v, v)
     return b if b in BLOCOS else BLOCO_PRONTA.get(pronta, "esq_baixo")
 

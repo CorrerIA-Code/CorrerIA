@@ -163,8 +163,8 @@ export function setCORRERIA_ST(v) { return (CORRERIA_ST = v); }
 export function pintaCorreria(){
   var on = !!(estado && estado.correria), u = CORRERIA_ST && CORRERIA_ST.ultimo;
   $('correria').checked = on;
-  // PADROES.md: embaixo da chave, o que o recurso faz (nunca «Ligado» ou «Desligado»)
-  // 1.121.0 (os textos da família, «sim, pode seguir»): o que a pessoa faz; ligado, o último uso ou, sem uso, o que fazer
+  // embaixo da chave, o que o recurso faz (nunca «Ligado» ou «Desligado»). O que a pessoa faz; ligado, o último uso ou, sem uso, o que
+  // fazer
   $('correriaTxt').textContent = 'Veja e mude a lista de compras pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.';
   $('correriaUso').hidden = !on;
   $('correriaUso').textContent = !on ? '' : u ? 'Último uso: ' + u.app + ', ' + quandoCurto(u.em) + '.' : 'Nenhum pedido. Faça um pedido na Conversa do CorrerIA.';
@@ -172,7 +172,7 @@ export function pintaCorreria(){
 $('correria').addEventListener('change', function(){
   estado.correria = this.checked;
   if (CORRERIA_ST) CORRERIA_ST.ligada = this.checked;
-  // O Claude e o Gemini do CorrerIA vêm e vão nas caixas das IAs 1.121.0: o Gemini pelo CorrerIA do Para reconhecer o mesmo produto depende desta
+  // O Claude e o Gemini do CorrerIA vêm e vão nas caixas das IAs. O Gemini pelo CorrerIA do Para reconhecer o mesmo produto depende desta
   salvar(this.checked ? 'CorrerIA ligado' : 'CorrerIA desligado').then(function(){ if (estado.usar_ia){ carregaIAs(); carregaVoz(); } recarregaGemini(); }); pintaCorreria();
 });
 $('sensores').addEventListener('change', function(){

@@ -1,14 +1,12 @@
-"""As ferramentas que vão para a IA em cada pergunta.
-Antes ia o catálogo de todos os apps em todo pedido (umas 100 KB só com o EconomIA, o GerencIA e o InventarIA), em cada uma
-das até 4 rodadas. Agora vão as dos apps prováveis, escolhidos pela pergunta (apps.Apps.pontos), pela conversa de antes (as
-ferramentas da resposta anterior e o app dela) e pelo app que está na tela (foco: a etapa da ronda, o «É para o <app>»), mais
-um núcleo pequeno: as de ler do próprio CorrerIA (os indicadores da casa, as rondas, o quadro, as opções, a Memória da IA)
-e a de lembrar, a pesquisa na internet e a leitura da agenda e das tarefas. As de mudar o CorrerIA (o quadro, as rondas, as
-opções, o backup, o notebook: umas 8 mil letras) vêm quando a pergunta fala delas, como um app.
+"""As ferramentas que vão para a IA em cada pergunta: o catálogo de todos os apps passa de 100 KB, demais para ir em cada rodada.
 
-Na dúvida o conjunto alarga (a leitura curta de cada app: o resumo), mas nunca volta a ir tudo; a IA traz um app que faltou com
-correria_mais_ferramentas ou chamando uma ferramenta dele pelo nome (ia.py), e ele vem na rodada seguinte. Um catálogo pequeno (até CABE_TUDO letras:
-um app só, poucos apps) vai inteiro: não há o que escolher."""
+Vão as dos apps prováveis, escolhidos pela pergunta (apps.Apps.pontos), pela conversa (as ferramentas da resposta anterior e o app dela)
+e pelo app que está na tela (foco), mais um núcleo pequeno: as de ler do próprio CorrerIA, a de lembrar, a pesquisa na internet e a
+leitura da agenda e das tarefas. As de mudar o CorrerIA vêm quando a pergunta fala delas, como um app.
+
+Na dúvida o conjunto alarga (o resumo de cada app), mas nunca vai tudo; a IA traz um app que faltou com correria_mais_ferramentas ou
+chamando uma ferramenta dele pelo nome (ia.py), e ele vem na rodada seguinte. Um catálogo pequeno (até CABE_TUDO letras) vai inteiro: não
+há o que escolher."""
 import json
 import re
 

@@ -60,9 +60,9 @@ class Bens:
 
     def ler(self, forcar=False, guardar=True):
         """{"itens": [...], "comodos": {id: nome}, "categorias": {id: nome}, "versao", "lido_em"}; erro vira ErroBens.
-        guardar=False (os aparelhos das promoções, 1.64.1): lê sem trocar o que os Bens da casa guardaram.
-        Sem resposta (fechado, ou o Home Assistant subindo), valem os da última leitura, com o "aviso"; antes, os bens
-        saíam do Patrimônio, e a tela, a Conversa e os sensores davam só os investimentos, sem dizer nada."""
+         guardar=False (os aparelhos das promoções): lê sem trocar o que os Bens da casa guardaram.
+         Sem resposta (fechado, ou o Home Assistant subindo), valem os da última leitura, com o "aviso"; antes, os bens
+         saíam do Patrimônio, e a tela, a Conversa e os sensores davam só os investimentos, sem dizer nada."""
         with self.trava:
             if not forcar and self.cache and time.time() - self.cache[0] < CACHE_S:
                 return self.cache[1]
@@ -126,7 +126,7 @@ class Bens:
 
 def frase_aviso(b):
     """O que dizer dos bens da casa quando o InventarIA não respondeu: de que dia são os que estão na conta, ou que ficaram de
-    fora. b: o resumo daqui (o bens_estado do server.py)."""
+    fora. b: o resumo daqui (o bens_estado do apps.py)."""
     if isinstance(b, dict) and b.get("aviso"):
         return f"O InventarIA não respondeu: os bens da casa são os de {'/'.join(reversed(str(b.get('lido_em') or '')[:10].split('-')))}."
     return "Sem os bens da casa: o InventarIA não respondeu." if isinstance(b, dict) and b.get("fora") else ""

@@ -3,6 +3,7 @@ comprometida, O que mais subiu, Quanto sobrou e Cartões, cada um com o sinal), 
 nem os Gastos por categoria de um mês só. O Relatório › Gráficos mostra os mesmos, e o Baixar PDF baixa o arquivo. Capturas no escuro (celular) e
 no claro (computador)."""
 import sys, json, re, zlib, urllib.request
+from pathlib import Path
 from datetime import date
 from playwright.sync_api import sync_playwright
 from _confere import igual, tem, sem, sim
@@ -104,7 +105,7 @@ with sync_playwright() as p:
     arq = dl.value
     igual(arq.suggested_filename, f'graficos-{hoje.isoformat()}.pdf', 'o PDF baixa')
     caminho = f'{SP}/shots/graficos.pdf'; arq.save_as(caminho)
-    corpo = open(caminho, 'rb').read()
+    corpo = Path(caminho).read_bytes()
     sim(corpo.startswith(b'%PDF-1.4'), 'é um PDF')
     t = ' | '.join(textos_pdf(corpo))
     for x in ('Relatório', 'Renda comprometida', 'O que mais subiu', 'Quanto sobrou', 'Cartões', 'Fluxo de caixa mensal', 'Saldo em caixa',

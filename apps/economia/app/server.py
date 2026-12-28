@@ -3,9 +3,10 @@
 
 Tudo fica na pasta /data do app, no Home Assistant ou no site próprio:
 - economia.db o banco (banco.py): perfil, lista, lojas e rotina (o config.json de antes, gravado pelo painel), as
-  ofertas das lojas perto de casa (o ofertas.json, gravado pela busca), as comparações, os preços, os gastos e o Uso da IA
+ ofertas das lojas perto de casa (o ofertas.json, gravado pela busca), as comparações, os preços, os gastos e o Uso da IA
 
-A busca usa a IA configurada no próprio Home Assistant (ação ai_task.generate_data, por exemplo com a integração Anthropic e a busca na web ligada).
+A busca usa a IA configurada no próprio Home Assistant (ação ai_task.generate_data, por exemplo com a integração Anthropic e a busca na
+web ligada).
 
 Rotas:
 - GET / página do painel
@@ -13,15 +14,18 @@ Rotas:
 - PUT /api/config grava a configuração
 - PUT /api/ofertas grava um ofertas.json pronto
 - POST /api/buscar começa a busca agora (com outra rodando, entra na fila: {"ok", "fila"})
-- POST /api/buscar-itens {"itens": [...]} busca só esses itens da lista e junta ao resultado (nunca recusa: {"itens": {nome: {estado, msg}}})
+- POST /api/buscar-itens {"itens": [...]} busca só esses itens da lista e junta ao resultado (nunca recusa: {"itens": {nome: {estado,
+msg}}})
 - GET /api/reposicao/fontes Reposição: os remédios do CronologIA e os consumíveis do InventarIA, com a chave de cada um ligada
-- GET /api/limite 1.161.0: o Limite por mês da categoria do mercado, do GerencIA, com a chave ligada
-- GET /api/reposicao/foto?id= 1.109.0: a miniatura do consumível do InventarIA (pedida a ele e guardada um dia)
-- GET /api/cep?cep= 1.109.0: o endereço do CEP pela BrasilAPI (guardado)
-- GET /api/gostos 1.105.0: os amados e os odiados do InventarIA (o coração na lista, o que nunca é sugerido)
-- POST /api/gostos {"nome", "tipo", "gosto"} 1.110.0: o amar e o odiar do Escolher a marca, gravados no InventarIA
-- GET /api/marcas?item=&genericos_de= 1.165.0: com genericos_de (o remédio da lista), só os genéricos iguais a ele. O Escolher a marca: o andamento e as marcas que as lojas têm (os amados primeiro, os odiados por último)
-- POST /api/marcas {"item", "so_generico"?, "de_novo"?, "genericos_de"?} começa a busca das marcas (na fila); o item com marca: {"generico": false}
+- GET /api/limite. O Limite por mês da categoria do mercado, do GerencIA, com a chave ligada
+- GET /api/reposicao/foto?id=. A miniatura do consumível do InventarIA (pedida a ele e guardada um dia)
+- GET /api/cep?cep=. O endereço do CEP pela BrasilAPI (guardado)
+- GET /api/gostos. Os amados e os odiados do InventarIA (o coração na lista, o que nunca é sugerido)
+- POST /api/gostos {"nome", "tipo", "gosto"}. O amar e o odiar do Escolher a marca, gravados no InventarIA
+- GET /api/marcas?item=&genericos_de=. Com genericos_de (o remédio da lista), só os genéricos iguais a ele. O Escolher a marca: o
+andamento e as marcas que as lojas têm (os amados primeiro, os odiados por último)
+- POST /api/marcas {"item", "so_generico"?, "de_novo"?, "genericos_de"?} começa a busca das marcas (na fila); o item com marca:
+{"generico": false}
 - POST /api/marcas/escolher {"item", "chave"} os preços da linha escolhida no ofertas.json (a página troca o nome do item)
 - GET /api/marcas/foto?id= a foto do produto, pedida à loja e guardada só na memória
 - GET /api/uso-ia chamadas de IA por dia, tipo e resultado (e sensor.economia_ia_hoje, se ligado)
@@ -29,12 +33,15 @@ Rotas:
 - POST /api/voz áudio PCM 16 kHz, 16 bits, mono → {"texto"} pela fala para texto do Home Assistant
 - GET /api/versoes cópias anteriores do config.json (as 3 automáticas e as 3 de antes mais recentes)
 - GET /api/lojas-diretas lojas com busca direta no site (Giassi, Angeloni) e se atendem o CEP
-- GET /api/rotas 1.117.0: de carro, pelo Routes do Google: {ligado, lojas: {rede: {km, min}}, erro} (a ida de cada loja)
-- POST /api/preco-bom 1.118.0: {"id"} de uma oferta ou {"produto", "preco", "tamanho"?}: {ok, veredito, texto, fontes} ou {ok: false, msg}
+- GET /api/rotas. De carro, pelo Routes do Google: {ligado, lojas: {rede: {km, min}}, erro} (a ida de cada loja)
+- POST /api/preco-bom 1.118.0: {"id"} de uma oferta ou {"produto", "preco", "tamanho"?}: {ok, veredito, texto, fontes} ou {ok: false,
+msg}
 - POST /api/rotas/roteiro {"ids"}: a melhor ordem das lojas, ida e volta: {ordem, km, min} ou {erro}
 - GET /api/integracoes Shopee Afiliados: App ID e se a senha está guardada (a senha nunca sai daqui)
-- PUT /api/integracoes {"shopee": {"app_id", "secret"}}, {"aliexpress": {"app_key", "secret"}}, {"serpapi": {"key", "amazon", "shopping", "ml"}}, {"google": {"key"}}, {"instagram": {"token"}} guardam em segredos.json; null apaga (só quem administra)
-- POST /api/integracoes/testar {"servico": "shopee" | "aliexpress" | "serpapi" | "google" | "instagram" | "brave" | "ml"} faz uma consulta de teste
+- PUT /api/integracoes {"shopee": {"app_id", "secret"}}, {"aliexpress": {"app_key", "secret"}}, {"serpapi": {"key", "amazon", "shopping",
+"ml"}}, {"google": {"key"}}, {"instagram": {"token"}} guardam em segredos.json; null apaga (só quem administra)
+- POST /api/integracoes/testar {"servico": "shopee" | "aliexpress" | "serpapi" | "google" | "instagram" | "brave" | "ml"} faz uma
+consulta de teste
 - POST /api/integracoes/ml/conectar {"codigo"}: o endereço que abriu depois de autorizar no Mercado Livre (ou só o code=TG-…)
 - GET /api/folhetos lojas com folheto lido no Kimbino ou no Seus Folhetos e como foi a última leitura
 - GET /api/lojas-mapa lojas do raio pelo mapa (OpenStreetMap e, com chave, Google Places)
@@ -44,30 +51,34 @@ Rotas:
 - GET /api/lojas-mapa/teste andamento do teste de preço das lojas
 - POST /api/ler-encarte {"imagens": [...], "loja", "categoria"}: a IA lê o encarte ou o print de preços e junta ao resultado
 - POST /api/versoes/guardar {"motivo"} | /api/versoes/restaurar {"nome"}
-- GET /api/novidades 1.151.0: o que o CHANGELOG.md diz da versão que está rodando e das cinco de antes (o Sobre)
-- POST /api/ofertas/da-lista {"itens"} 1.151.0: quais ofertas são um item da lista: {"da_lista": {id da oferta: [itens]}}
-- GET /api/backups backups em share/economia (os 10 mais recentes), se a pasta está disponível e, 1.151.0, se falta espaço
+- GET /api/novidades. O que o CHANGELOG.md diz da versão que está rodando e das cinco de antes (o Sobre)
+- POST /api/ofertas/da-lista {"itens"}. Quais ofertas são um item da lista: {"da_lista": {id da oferta: [itens]}}
+- GET /api/backups backups em share/economia (os 10 mais recentes), se a pasta está disponível e se falta espaço
 - POST /api/backup | /api/backup/restaurar {"nome"} cria um backup (config.json e a busca) | volta a um deles
 - POST /api/dados/entendi o aviso «Os dados não abriram» sai (o estado traz `dados`: {"voltou": quando} ou {"nao_abriu": true})
 - POST /api/zerar Começar do zero: guarda uma versão e deixa só os ajustes (o que o app pôs na lista do HA sai de lá)
 - POST /api/cor {"cor", "cor_dia"} a cor do app, da casa toda (só esses dois campos)
 - POST /api/importar/planilha {"xlsx": base64} lê a planilha do Exportar → {"lista": [{"produto", "compras"}]}
 - GET /api/busca andamento da busca, a fila e o estado de cada item pedido
-- GET /api/dados/banco 1.173.0: uma cópia do economia.db (só quem administra)
+- GET /api/dados/banco. Uma cópia do economia.db (só quem administra)
 - GET /api/exportar/lista.xlsx | lista.json exporta a lista
 - GET /api/todos listas de tarefas do Home Assistant
 - POST /api/sincronizar-lista sincroniza agora com a lista do Home Assistant
-- POST /api/genericos {"itens", "de_novo"} 1.165.0: os genéricos e o preço máximo por lei dos remédios da lista: {"itens": {nome: {...}}, "buscando"}
-- POST /api/alergias {"itens"} 1.163.0: o que da lista alguém da casa não pode comer: {"itens": {nome: {"txt", "curto", "tipo"}}, "falta"}
-- POST /api/em-casa {"nomes"} 1.162.0: o que da lista a casa já tem, pelo InventarIA: {"itens": {nome: {"txt", "quais"}}}
-- POST /api/fotos-da-lista {"nomes"} 1.168.0: a foto e o preço da última compra de cada item: {"itens": {nome: {"foto"?, "nome"?, "preco"?, "loja"?, "dia"?}}}
-- POST /api/foto-item {"foto": base64} 1.168.0: a foto que a pessoa põe num item: {"id"}. GET /api/foto-item?id= a foto
+- POST /api/genericos {"itens", "de_novo"}. Os genéricos e o preço máximo por lei dos remédios da lista: {"itens": {nome: {...}},
+"buscando"}
+- POST /api/alergias {"itens"}. O que da lista alguém da casa não pode comer: {"itens": {nome: {"txt", "curto", "tipo"}}, "falta"}
+- POST /api/em-casa {"nomes"}. O que da lista a casa já tem, pelo InventarIA: {"itens": {nome: {"txt", "quais"}}}
+- POST /api/fotos-da-lista {"nomes"}. A foto e o preço da última compra de cada item: {"itens": {nome: {"foto"?, "nome"?, "preco"?,
+"loja"?, "dia"?}}}
+- POST /api/foto-item {"foto": base64}. A foto que a pessoa põe num item: {"id"}. GET /api/foto-item?id= a foto
 - POST /api/ler-lista lê fotos ou texto (do WhatsApp, por exemplo) e sugere itens
 - GET /api/ler-lista?id=... resultado da leitura
 - GET /api/ias tarefas de IA e assistentes de conversa do Home Assistant
 - POST /api/testar-ia testa a IA escolhida para buscar ofertas ou ler fotos
-- POST /api/reclame-aqui {"loja", "link"?} 1.153.0: a nota da loja no Reclame Aqui, pelo SerpApi: {"ok", "empresa": {...} ou null, "em"} ou {"ok": false, "msg"}
-- POST /api/site-da-loja {"loja", "link"?} 1.156.0: desde quando o site da loja existe: {"ok", "site", "desde": AAAA-MM-DD ou null, "novo"} ou {"ok": false, "msg"}
+- POST /api/reclame-aqui {"loja", "link"?}. A nota da loja no Reclame Aqui, pelo SerpApi: {"ok", "empresa": {...} ou null, "em"} ou
+{"ok": false, "msg"}
+- POST /api/site-da-loja {"loja", "link"?}. Desde quando o site da loja existe: {"ok", "site", "desde": AAAA-MM-DD ou null, "novo"} ou
+{"ok": false, "msg"}
 
 Só usa a biblioteca padrão do Python."""
 import settings
@@ -206,7 +217,7 @@ class Painel(Pedido):
         except schema.ErroFerramenta as e:
             return self.enviar(400, {"erro": str(e)})
         except Exception as e:  # noqa: BLE001
-            # a revisão completa: um erro inesperado responde, em vez de fechar a conexão
+            # um erro inesperado responde, em vez de fechar a conexão
             settings.log(f"ferramenta {nome}: {type(e).__name__}: {e}")
             return self.enviar(500, {"erro": "O EconomIA falhou ao fazer isso. Tente de novo; se repetir, veja o Registro do app."})
         # O Agora do CorrerIA pede a cada minuto: não conta como uso; os indicadores, só com os gráficos
@@ -522,7 +533,7 @@ class Painel(Pedido):
             except Exception as e:  # noqa: BLE001 (1.144.0: a conexão fechava, e a página dizia «Sem conexão» para o disco cheio)
                 settings.log(f"gravar o config.json: {type(e).__name__}: {e}")
                 return self.enviar(500, {"erro": "Não consegui salvar. Veja se há espaço livre no Home Assistant e tente de novo."})
-            if novo is None:  # a revisão completa: antes, gravava por cima e o que o outro aparelho fez sumia
+            if novo is None:  # antes, gravava por cima e o que o outro aparelho fez sumia
                 return self.enviar(409, {"erro": "A lista mudou em outro aparelho. Confira e tente de novo.", "config": atual})
             ligados = options.sensores_ligados(atual), options.ia_ligada(atual)
             if correria.correria_ligada(novo) != correria.correria_ligada(atual):
@@ -681,7 +692,7 @@ class Painel(Pedido):
             except settings.ErroBusca as e:
                 state.SYNC["erro"] = str(e)
             except Exception as e:  # noqa: BLE001
-                # a revisão completa: como a volta de cada minuto, em vez de fechar a conexão
+                # como a volta de cada minuto, em vez de fechar a conexão
                 state.SYNC["erro"] = settings.com_motivo(state.SEM_SINCRONIZAR, e)
             return self.enviar(200, {"sync": state.SYNC, "rev": int(config.ler_config().get("rev") or 0)})
         if urllib.parse.urlsplit(self.path).path == "/api/memoria-ia":
@@ -696,7 +707,7 @@ class Painel(Pedido):
         if urllib.parse.urlsplit(self.path).path == "/api/voz":
             try:
                 tamanho = int(self.headers.get("Content-Length") or 0)
-            except ValueError:  # a revisão completa: antes, a conexão fechava sem resposta
+            except ValueError:  # antes, a conexão fechava sem resposta
                 return self.enviar(400, {"erro": "Tamanho do pedido inválido."})
             if tamanho <= 0 or tamanho > voz.MAX_BYTES + 4096:
                 return self.enviar(413, {"erro": "Fale até 2 minutos de cada vez."})
@@ -830,7 +841,7 @@ class Painel(Pedido):
                 rev = options.gravar_cor(dado.get("cor"), dado.get("cor_dia"))
             except config.DadosNaoAbriram as e:
                 return self.enviar(503, {"erro": str(e)})
-            journal._da_pagina(rev, self._pagina())  # a revisão completa: o Salvar seguinte desta página não dá conflito por causa da cor
+            journal._da_pagina(rev, self._pagina())  # o Salvar seguinte desta página não dá conflito por causa da cor
             return self.enviar(200, {"ok": True, "rev": rev})
         if urllib.parse.urlsplit(self.path).path == "/api/graficos/ordem":  # a Ordem dos cartões: A dos Gráficos; A do Relatório
             dado = self._corpo()

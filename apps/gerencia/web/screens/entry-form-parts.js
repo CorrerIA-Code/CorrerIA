@@ -108,9 +108,9 @@ export function abrirLancamento(id, preset) {
   abrirFolha(montarFormLanc, null, !!PF);  // a compra vista ao pagar a fatura: por cima, e o Voltar volta para ela
 }
 
-/* 1.199.0 (o aporte pago no CronologIA soma no investimento): a conta do aporte é uma só, aqui e no integracao.py (o aplicado e o
-   somar_aporte). O lançamento guarda em qual investimento entrou (investimento) e quanto somou (aplicado): pagar de novo não soma
-   outra vez, e voltar para a aplicar tira só isso. O que a tela pagou antes da 1.199.0 não tem o aplicado: vale o valor dele */
+/* a conta do aporte é uma só, aqui e no integracao.py (o aplicado e o somar_aporte). O lançamento guarda em qual investimento entrou
+   (investimento) e quanto somou (aplicado): pagar de novo não soma outra vez, e voltar para a aplicar tira só isso. O que a tela pagou
+   antes não tem o aplicado: vale o valor dele */
 export const aplicadoDe = l => (l.aplicado != null ? Math.max(0, +l.aplicado || 0) : l.pago && l.investimento ? +l.valor || 0 : 0);
 // x: o lançamento, já como ficou; tinha: o que ele já tinha somado (o aplicadoDe de antes de mudar); inv: em qual investimento
 export function somarAporte(d, x, tinha, inv) {
@@ -243,8 +243,8 @@ export function ligarIR(f) {
   const k = chaveDescricao(f.descricao), u = k && [...S.d.lancamentos, ...S.d.recorrencias].filter(x => x.tipo !== 'receita' && chaveDescricao(x.descricao) === k && irDe(x)).pop();
   if (u) { const i = irDe(u); f.irQuem = i.quem || ''; f.irDoc = docEscrito(i.doc || ''); }
 }
-// as chaves da despesa, no campo Opções: o Dividir este gasto e o Abate no imposto 1.212.0: o Teste grátis na despesa nova (vira fixo) e no fixo que
-// ainda não cobrou
+// as chaves da despesa, no campo Opções: o Dividir este gasto e o Abate no imposto. O Teste grátis na despesa nova (vira fixo) e no fixo
+// que ainda não cobrou
 export const podeGratis = f => f.tipo === 'despesa' && !f.aporte && !f.ajuste && !f.vinculo && (f.id ? !!f.recorrencia && (f.gratisOn || acabaGratis(recPorId().get(f.recorrencia) || { inicio: '2000-01', dia: 1 }) >= iso(hoje())) : !f.duplicando);
 function linhasGratis(f) {
   if (!podeGratis(f)) return '';

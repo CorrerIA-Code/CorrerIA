@@ -122,7 +122,7 @@ class ErroMidia(ErroBusca):
     """A pasta de mídia do Home Assistant que o app não consegue usar (os arquivos vão por ela para a tarefa de IA)."""
 
 
-# 1.121.0 (os textos da família, «sim, pode seguir»): as pastas, o Importar e o porquê, com o que fazer
+# as pastas, o Importar e o porquê, com o que fazer
 MIDIA_FORA = ("O app não consegue gravar na pasta de mídia do Home Assistant, por onde os arquivos vão à IA. Confira se há "
               "espaço livre e reinicie o EconomIA em Configurações › Aplicativos do Home Assistant.")
 SEM_SHARE = ("O app não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "

@@ -44,7 +44,7 @@ export function viewBens() { // com bens, adicionar é o + de baixo (ou o Adicio
 // mesmo tamanho numa linha; e cada grupo com o ícone, o nome, a contagem e a seta, que fecha pelo título (o aparelho lembra). O bloco vem dentro do
 // cartão `.alto-lista`; no Buscar (`solto`), o cartão é um só para o Filtros e o Agrupar por
 export function agruparHtml(key, opcoes, atual, act, solto = false) {
-  if (opcoes.length < 2) return "";  // o PADROES.md: só com duas escolhas ou mais (com uma só, os grupos dela ficam)
+  if (opcoes.length < 2) return "";  // só com duas escolhas ou mais (com uma só, os grupos dela ficam)
   const shut = altoFechado(key);
   const nome = (opcoes.find(([k]) => k === atual) || opcoes.find(([k]) => k === "") || opcoes[0])[1];
   return `${solto ? "" : `<div class="alto-lista">`}<div class="agrupar${shut ? " fechado" : ""}">

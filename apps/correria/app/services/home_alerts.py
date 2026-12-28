@@ -291,8 +291,9 @@ def testar_despertador(usuario):
 
 
 def quem_recebe_urgente():
-    """Com o aviso ligado (ou, 1.177.0, o do acesso estranho), {urgente: os nomes de quem administra e tem celular}, para a tela dizer aonde ele chega.
-    Sem a resposta do Home Assistant, nada."""
+    """Com o aviso ligado (ou o do acesso estranho), {urgente: os nomes de quem administra e tem celular}, para a tela dizer aonde ele
+    chega.
+     Sem a resposta do Home Assistant, nada."""
     c = config.ler_config()
     if not settings.TOKEN or not (c["urgente_aviso"] or c["acesso_aviso"]):
         return {}

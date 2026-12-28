@@ -188,7 +188,7 @@ input[type="checkbox"][switch]:focus-visible{outline:3px solid var(--accent-text
 :is(.rel-topo,#filters) .rel-itens{min-width:0;margin:0;width:100%;justify-content:space-between;gap:10px;padding:0 12px 0 14px;cursor:pointer}
 @media (min-width:1000px){.rel-topo > .btn{justify-self:end;width:280px} .rel-topo .rel-itens{width:280px}}
 .rel-itens > .rel-itens-l{display:inline-flex;align-items:center;gap:8px;min-width:0;text-align:left}
-/* Um vão só entre os blocos, 18 px, como nos Gráficos (antes, os cartões dos gráficos ficavam colados) */
+/* Um vão só entre os blocos, 18 px, como nos Gráficos */
 #relCorpo{display:flex;flex-direction:column;gap:18px}
 #relCorpo > .rel-cab,#relCorpo > .g-nums{margin:0}
 #relCorpo > .rel-marca{margin:0}

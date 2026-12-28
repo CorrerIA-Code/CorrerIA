@@ -3,6 +3,7 @@ no tema dele, com o cabeçalho dos relatórios (GerencIA · finanças, a contage
 Oportunidades) trocam as seções e o nome do PDF, sem empilhar páginas; Baixar PDF baixa o arquivo de verdade; no computador, na barra lateral.
 Capturas no escuro (celular) e no claro (computador)."""
 import sys, json, re, zlib, shutil, subprocess, urllib.request
+from pathlib import Path
 from datetime import date, timedelta
 from playwright.sync_api import sync_playwright
 from _confere import igual, tem, sem, sim
@@ -84,7 +85,7 @@ with sync_playwright() as p:
     arq = dl.value
     igual(arq.suggested_filename, f'oportunidades-{hoje.isoformat()}-beneficios.pdf', 'o PDF baixa com o nome do filtro')
     caminho = f'{SP}/shots/relob.pdf'; arq.save_as(caminho)
-    corpo = open(caminho, 'rb').read()
+    corpo = Path(caminho).read_bytes()
     sim(corpo.startswith(b'%PDF-1.4'), 'é um PDF')
     t = ' | '.join(textos_pdf(corpo))
     for x in ('Relatório', 'Só os benefícios · ', 'Sala VIP de teste', 'Voa Teste · Ana', 'DESENVOLVIMENTO DE SOFTWARES'):

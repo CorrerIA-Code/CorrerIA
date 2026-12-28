@@ -17,8 +17,8 @@ def r_cronologia_carro(h, query):
 
 
 def r_economia_na_lista(h, query):
-    """{na_lista: [ids], na_lista_todos}: os consumíveis que já estão na lista de compras, para o Agora e, 1.226.1, para o carrinho
-    de cada um (o lista_de_todos). Sempre 200: sem o EconomIA, nenhum."""
+    """{na_lista: [ids], na_lista_todos}: os consumíveis que já estão na lista de compras, para o Agora e para o carrinho
+     de cada um (o lista_de_todos). Sempre 200: sem o EconomIA, nenhum."""
     economia.lista_conferir(economia.consumiveis_acabando(definitions.AGORA_ACABA) + devices.pilhas_de_comprar(), economia.consumiveis_em_uso())
     h.send_json(economia.lista_de_todos())
 
@@ -40,7 +40,7 @@ def r_economia_fazer(h, query):
     if acao == "lista" and isinstance(body.get("lista"), str) and body["lista"].strip():
         pedido["lista"] = " ".join(body["lista"].split())[:60]  # com várias listas prontas lá, a escolhida na tela
     if acao == "lista" and body.get("desfazer") is True:
-        pedido["desfazer"] = True  # O Desfazer do Tirar: volta com a quantidade, o setor e as listas (EconomIA 1.153.6)
+        pedido["desfazer"] = True  # O Desfazer do Tirar: volta com a quantidade, o setor e as listas
     if acao == "repor":
         if not clean.clean_dur(it.get("dur")):
             raise settings.ApiError(400, "Informe a Duração estimada do consumível para repor de tempos em tempos.")

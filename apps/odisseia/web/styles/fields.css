@@ -20,11 +20,11 @@ textarea.inp { resize: vertical; min-height: 96px; display: block; }
 /* Em cima e embaixo, 6 px: o nome que vai para a linha de baixo cabe nos mesmos 50 px, com a letra e o ícone de sempre */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: var(--altura); padding: 6px 18px; border-radius: var(--r-ctl); font: 500 15px/1.2 var(--font); border: 1.5px solid var(--line-2); background: var(--card-2); color: var(--text); text-decoration: none; white-space: nowrap; }
 /* a auditoria UX de 9/12: o nome numa linha só; sem lugar, o semcorte.js tira o ícone da fileira e só depois quebra o nome */
-/* PADROES.md: a ação principal em verde, as escolhas na cor do app */
+/* a ação principal em verde, as escolhas na cor do app */
 .btn.pri { background: var(--acao, #1a7f37); border-color: transparent; color: #fff; font-weight: 600; }
-/* PADROES.md: o Nova <coisa> e o Adicionar <coisa> das telas em laranja, #c83c0a, fora da paleta */
+/* o Nova <coisa> e o Adicionar <coisa> das telas em laranja, #c83c0a, fora da paleta */
 button.btn.nova { background: var(--nova, #c83c0a); border-color: transparent; color: #fff; font-weight: 600; }
-/* PADROES.md ("a cor só no que importa"): um botão cheio por cartão ou janela; os outros com contorno, o texto na cor do texto */
+/* Um botão cheio por cartão ou janela; os outros com contorno, o texto na cor do texto */
 .btn.out { background: transparent; border: 1.5px solid var(--line-2); color: var(--text); }
 /* Apagar sempre em vermelho: o contorno e o texto, com a lixeira (também na confirmação, onde é o único vermelho) */
 .btn.perigo { background: transparent; border-color: color-mix(in srgb, var(--danger) 60%, transparent); color: var(--danger); }

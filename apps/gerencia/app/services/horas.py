@@ -52,7 +52,7 @@ def horas_de(v):
 
 
 def fmt_h(h):
-    """«7,5», «172» (uma casa, sem o «,0»): o mesmo do fmtH do app.js."""
+    """«7,5», «172» (uma casa, sem o «,0»): o mesmo do fmtH do salary-hours.js."""
     x = calc._r2(h)
     x = int(x * 10 + 0.5) / 10 if x >= 0 else -int(-x * 10 + 0.5) / 10
     t = f"{x:.1f}".replace(".", ",")
@@ -60,12 +60,12 @@ def fmt_h(h):
 
 
 def fmt_lance(h):
-    """«9,25», «7,5», «8»: as horas de uma linha como foram lançadas; o mesmo do horasTxt do app.js (os totais: fmt_h)."""
+    """«9,25», «7,5», «8»: as horas de uma linha como foram lançadas; o mesmo do horasTxt do salary-hours.js (os totais: fmt_h)."""
     return f"{calc._r2(calc.num(h)):.2f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
 def pausa_txt(n):
-    """A pausa como nos botões da tela: «45 min», «1 h», «1h30», «2 h»; o mesmo do pausaTxt do app.js."""
+    """A pausa como nos botões da tela: «45 min», «1 h», «1h30», «2 h»; o mesmo do pausaTxt do salary-hours.js."""
     return f"{n} min" if n < 60 else f"{n // 60}h{n % 60:02d}" if n % 60 else f"{n // 60} h"
 
 
@@ -202,7 +202,7 @@ def dias_sem_horas(d, hoje=None):
     dias úteis sem nenhuma hora lançada, do mais antigo ao mais novo, até ontem. São os deste mês e, enquanto o salário das
     horas do mês passado não foi recebido (nem pulado), os do mês passado também. Ficam de fora os dias até o primeiro com
     horas (quem começou ontem não abre devendo o mês), os marcados com Não trabalhei e o mês com uma linha acima de 24 h (o
-    total da semana ou do mês). A mesma conta do diasSemHoras do app.js, que põe também o de hoje depois do horário do aviso."""
+    total da semana ou do mês). A mesma conta do diasSemHoras do salary-hours.js, que põe também o de hoje depois do horário do aviso."""
     hoje = hoje or date.today()
     c = config(d)
     r = _fixo(d, c)
@@ -326,7 +326,7 @@ def aplicar(d, hoje, novo_id):
 
 def travado(d, l, hoje=None):
     """O lançamento é um mês ainda não recebido do fixo do salário por hora, deste mês em diante (o valor vem das horas;
-    o horaTravada do app.js)."""
+    o horaTravada do salary-hours.js)."""
     e = config(d)
     ym = str(l.get("competencia") or l.get("data") or "")[:7]
     return bool(e["ligado"] and e["fixo"] and l.get("recorrencia") == e["fixo"] and l.get("tipo") == "receita"

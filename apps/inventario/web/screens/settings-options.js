@@ -43,8 +43,8 @@ export function moreOptions() {
     ${acessoPanel()}
     ${moreShortcut()}`;
 }
-// IN-R01: embaixo do Controlar garantia, o aviso no celular (desligado de início), com o Horário, o Quem recebe e o Testar no meu celular dos outros
-// avisos; não depende da IA
+// embaixo do Controlar garantia, o aviso no celular (desligado de início), com o Horário, o Quem recebe e o Testar no meu celular dos
+// outros avisos; não depende da IA
 export const garAvisoOn = (qual = "garantia_aviso") => (itensOn() || bensOn()) && garOn() && S.settings[qual] === true;
 function garantiaPanel() {
   const on = garOn(), aviso = garAvisoOn(), dev = garAvisoOn("devolver_aviso"), hora = S.settings.garantia_hora || "10:00";

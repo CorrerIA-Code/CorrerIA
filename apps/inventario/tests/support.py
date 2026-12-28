@@ -19,6 +19,7 @@ import time
 import urllib.error
 import urllib.request
 import zipfile
+from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -196,7 +197,7 @@ class AppServer:
         end = time.time() + timeout
         while time.time() < end:
             if self.proc.poll() is not None:
-                raise RuntimeError("o servidor parou:\n" + open(self.path("server.log")).read()[-3000:])
+                raise RuntimeError("o servidor parou:\n" + Path(self.path("server.log")).read_text()[-3000:])
             try:
                 with urllib.request.urlopen(self.base + "api/health", timeout=1) as r:
                     if r.status in (200, 403):

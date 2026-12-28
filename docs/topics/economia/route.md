@@ -1,5 +1,7 @@
 ## Roteiro de compras
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/roteiro.png" width="260" alt="O roteiro"></p>
+
 Na aba **Roteiro**, em **Preparação**, diga em até quantas lojas você topa parar (1 a 4) e se é a lista toda ou só o que está acabando. O app testa as combinações e mostra:
 
 - o total e a economia sobre o preço médio, sem o que já foi comprado hoje;

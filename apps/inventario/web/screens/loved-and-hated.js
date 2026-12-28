@@ -15,7 +15,7 @@ import { recusar } from "../shared/refuse-field.js";
 import { dobrarGrupos, grupoHtml } from "./goods.js";
 import { emptyMark } from "./home.js";
 
-// -- 1.157.0: Substituir e Arquivar (os consumíveis). o antigo vai para os arquivados (o parecer fica guardado) e pode voltar, substituindo o que
+// -- Substituir e Arquivar (os consumíveis). o antigo vai para os arquivados (o parecer fica guardado) e pode voltar, substituindo o que
 // estiver em uso.
 export function arqHtml(it) {
   const bt = (act, icone, txt, cls = "") => `<button type="button" class="btn${cls}" data-act="${act}" data-id="${esc(it.id)}">${ic(icone)}${txt}</button>`;
@@ -28,8 +28,8 @@ export function arqHtml(it) {
   return `<h3 class="inews-h">${ic("swap")}Trocar de produto</h3>
       <div class="venda-b">${bt("item-substituir", "swap", "Substituir") + bt("item-arquivar", "archive", "Arquivar")}</div>`;
 }
-// -- 1.178.0: o Amei e o Odiei. Na ficha, Vocês gostaram?, os dois botões (um toque marca e pergunta o porquê; o
-// marcado, outro toque tira) e o porquê, com quem marcou e quando; na linha, o coração. Tudo com o Desfazer.
+// -- o Amei e o Odiei. Na ficha, Vocês gostaram?, os dois botões (um toque marca e pergunta o porquê; o marcado, outro toque tira) e o
+// porquê, com quem marcou e quando; na linha, o coração. Tudo com o Desfazer.
 export function gostoHtml(it) {
   const g = gostoDe(it);
   const bt = (v, icone) => `<button type="button" class="btn gosto-b ${v}" data-act="item-gosto" data-v="${v}" data-id="${esc(it.id)}" aria-pressed="${!!(g && g.v === v)}">${ic(icone)}${GOSTO_NOME[v]}</button>`;
@@ -148,7 +148,7 @@ function migraFechados() {
   LS.set("amados-fechados", [...s]);
   LS.set("amados-fechados-2", true);
 }
-// A mesma linha para os amados de fora do inventário (lista "amados"); «pelo EconomIA» quando veio de lá 1.186.0: sem o tipo (o título do cartão
+// A mesma linha para os amados de fora do inventário (lista "amados"); «pelo EconomIA» quando veio de lá. Sem o tipo (o título do cartão
 // diz); sem o EconomIA nem o porquê, só o nome
 function odiadoRow(o, lista = "odiados") {
   const icone = (TIPO_ODIADO[o.tipo] || TIPO_ODIADO.marca)[1];

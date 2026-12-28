@@ -10,7 +10,7 @@ O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em qu
 A conversa fica no aparelho enquanto o app está aberto, também se você fechar a janela. **Nova conversa** começa outra.
 <!-- end -->
 <!-- only: cronologia -->
-**O que ela vê**: quem está usando o app e de quem é cada compromisso (a pessoa do calendário, em **Mais › Família › Pessoas e pets**; sem pessoa, é da casa). O próximo mês da agenda, com o local e as observações. As rotinas e os remédios de hoje, tudo o que está cadastrado, as contas, a manutenção, o placar (com o prêmio, o extrato e os deméritos) e as tarefas do ResolvIA. Pergunte «o que tenho hoje?», «estou livre amanhã à tarde?» ou «quem está ganhando?».
+**O que ela vê**: quem está usando o app e de quem é cada compromisso (a pessoa do calendário, em **Mais › Família › Pessoas e pets**; sem pessoa, é de todos). O próximo mês da agenda, com o local e as observações. As rotinas e os remédios de hoje, tudo o que está cadastrado, as contas, a manutenção, o placar (com o prêmio, o extrato e os deméritos) e as tarefas do ResolvIA. Pergunte «o que tenho hoje?», «estou livre amanhã à tarde?» ou «quem está ganhando?».
 
 **O que ela faz**: peça «marca dentista sexta às 15h», «fiz arrumar a cama» ou «tomei a cálcio». Ela mostra cada ação num cartão e só faz quando você toca em **Fazer** (ou **Fazer todas**). O evento vai para o calendário do **Adicionar**.
 
@@ -51,7 +51,7 @@ Ela responde, mas não muda o inventário. A conversa fica até fechar o app; **
 A Conversa usa sempre uma tarefa de IA, nunca um assistente de conversa, que poderia mexer na casa. Ela fica guardada neste aparelho até você tocar em **Nova conversa**.
 <!-- end -->
 <!-- only: odisseia -->
-**O que ela vê**: a lista da casa. Pergunte o que ver ou jogar, em que episódio vocês pararam, o que vai sair ou onde assistir. Ela pesquisa na internet o que a lista não tem: críticas, se vale a pena, quando sai a próxima temporada.
+**O que ela vê**: a lista. Pergunte o que ver ou jogar, em que episódio vocês pararam, o que vai sair ou onde assistir. Ela pesquisa na internet o que a lista não tem: críticas, se vale a pena, quando sai a próxima temporada.
 
 **O que ela faz**: põe, marca, muda a categoria ou apaga um título. Antes, ela mostra o que vai fazer e espera você tocar em **Sim**. Em **Não**, nada muda; outra mensagem também descarta.
 

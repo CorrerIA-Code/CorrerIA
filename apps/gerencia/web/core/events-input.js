@@ -340,7 +340,7 @@ document.addEventListener('keydown', ev => {
   else if (ev.key === 'Escape' && SAIR) sairDaPergunta();
   else if (ev.key === 'Escape' && FOLHA) { if (!guardaFolha()) fecharFolha(false, true); }
   if (ev.key === '/' && !FOLHA && !ev.ctrlKey && !ev.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) {
-    // 1.195.0 (a tecla / nos 8 apps): o Procurar da tela em que a pessoa está; sem ele, o dos investimentos
+    // o Procurar da tela em que a pessoa está; sem ele, o dos investimentos
     const q = [...document.querySelectorAll('#app input[type="search"]')].find(i => i.offsetParent);
     if (q) { ev.preventDefault(); q.focus(); } else if (S.d && S.d.investimentos.length) { ev.preventDefault(); irBuscar(); }
   }

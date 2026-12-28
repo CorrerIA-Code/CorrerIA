@@ -26,7 +26,7 @@ def _gravar_backup(d):
         with open(final + ".tmp", "wb") as f:
             f.write(exports.gerar_zip(d))
         os.replace(final + ".tmp", final)
-    except OSError as e:  # A pasta share cheia ou fora (antes, o erro do sistema na tela)
+    except OSError as e:  # A pasta share cheia ou fora
         settings.log("Backup: não gravou na pasta share", e)
         try:
             os.remove(final + ".tmp")  # com a pasta cheia, o que ficou pela metade só ocupa lugar

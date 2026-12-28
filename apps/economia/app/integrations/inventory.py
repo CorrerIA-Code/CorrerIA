@@ -26,9 +26,8 @@ def _integracao_de(app):
     return j if isinstance(j, dict) else None
 
 
-# 1.153.6 (o teste dos 8 apps ligados entre si): com o InventarIA fechado (uma atualização, o Home Assistant subindo), vale o que ele
-# disse por último. Antes, os consumíveis, os amados e os odiados sumiam daqui, e a marca odiada voltava às ofertas. A compra e o
-# Desfazer dessa hora esperam na INV_FILA e vão, na ordem, quando ele voltar: antes, ele seguia dizendo que acabou o que a casa comprou
+# com o InventarIA fechado (uma atualização, o Home Assistant subindo), vale o que ele disse por último. A compra e o Desfazer dessa hora
+# esperam na INV_FILA e vão, na ordem, quando ele voltar: antes, ele seguia dizendo que acabou o que a casa comprou
 INV_LIDO, INV_FILA = os.path.join(settings.DATA, "inventario-lido.json"), os.path.join(settings.DATA, "inventario-fila.json")
 # Os avisos da página já atendidos, com o que ela ouviu: {k: a resposta}. Sem conexão, a página guarda o aviso e o manda depois (mandaInv); o que
 # chegou e ficou sem resposta vem de novo, com o mesmo k, e não vai duas vezes ao InventarIA
@@ -140,7 +139,7 @@ def _consumiveis_de_la():
         _INV_MUDO["t"] = None  # Respondeu: a próxima compra vai na hora, sem esperar a INV_PAUSA
         if d.get("ligado") is False:
             return {"itens": [], "aviso": "Ligue Usar consumíveis no InventarIA."}
-        def dias(c):  # A duração estimada do InventarIA 1.82.0 (em dias; sem ela, 0), para o A cada
+        def dias(c):  # A duração estimada do InventarIA (em dias; sem ela, 0), para o A cada
             v = c.get("duracao_dias")
             return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < v <= 3650 else 0
         def outros(c):
@@ -149,9 +148,9 @@ def _consumiveis_de_la():
                   **({"dias": dias(c)} if dias(c) else {}),
                   # A data de vencimento do consumível (dura_ate <= hoje = Acabou no InventarIA), para o Roteiro › Acabando
                   **({"dura_ate": c["dura_ate"]} if isinstance(c.get("dura_ate"), str) and dates.data_ok(c["dura_ate"]) else {}),
-                  # Os outros nomes dele no InventarIA 1.226.1: o de antes de mudar e o dos juntados
+                  # Os outros nomes dele no InventarIA: o de antes de mudar e o dos juntados
                   **({"tambem": outros(c)} if outros(c) else {}),
-                  # O InventarIA 1.179.2 diz `foto: true`; a página pede a miniatura por /api/reposicao/foto?id=
+                  # O InventarIA diz `foto: true`; a página pede a miniatura por /api/reposicao/foto?id=
                   **({"foto": c["id"]} if c.get("foto") is True and FOTO_REP_ID.fullmatch(str(c.get("id") or "")) else {}),
                   # O id, para o toque no Acabando no InventarIA abrir a ficha dele lá (/app/<slug>/i/<id>, o painel_inventario)
                   **({"id": c["id"]} if FOTO_REP_ID.fullmatch(str(c.get("id") or "")) else {})}
@@ -172,9 +171,10 @@ def inventario_comprado(nome, dias=None, em="", k=""):
 
 
 def inventario_desfazer(nome, dura_ate, em="", k=""):
-    """A compra desfeita no mesmo dia (o Desfazer da tela ou o item reaberto na lista do Home Assistant): POST /api/integracao/consumiveis/desfazer
-    {nome, dura_ate}, o Dura até de antes da compra (vazio, se não tinha; o InventarIA de antes da 1.226.0 recusa esse). O InventarIA sem essa
-    rota responde 404, e lá o Dura até segue contando de hoje."""
+    """A compra desfeita no mesmo dia (o Desfazer da tela ou o item reaberto na lista do Home Assistant): POST
+    /api/integracao/consumiveis/desfazer
+     {nome, dura_ate}, o Dura até de antes da compra (vazio, se não tinha; o InventarIA de antes recusa esse). O InventarIA sem essa
+     rota responde 404, e lá o Dura até segue contando de hoje."""
     return _inventario_compra("desfazer", {"nome": nome, "dura_ate": dura_ate}, em, k)
 
 
@@ -254,7 +254,7 @@ def _inventario_vai(acao, corpo):
 
 def _inventario_pede(acao, corpo):
     """POST /api/integracao/consumiveis/<acao>: {ok, dura_ate?, aviso, saiu?}; o aviso só vem quando ele não respondeu, e o saiu, quando
-    ele pode ter recebido. Vai o em, o dia da compra, na que chega noutro dia: o InventarIA 1.226.1 conta dele."""
+     ele pode ter recebido. Vai o em, o dia da compra, na que chega noutro dia: o InventarIA conta dele."""
     j, saiu = _integracao_de("inventario") or {}, False
     corpo = {k: v for k, v in corpo.items() if k != "em" or v != dates.hoje_br()}
     for base in (j.get("url"), j.get("ip_url")):
@@ -374,8 +374,8 @@ def fotos_da_lista(nomes=(), cfg=None):
 
 def painel_inventario():
     """O painel do InventarIA no Home Assistant (/app/<slug>, desde o 2026.2), pelo nome do contêiner no `url` do
-    integracao.json dele (http://a1b2c3d4-inventario:8099 -> /app/a1b2c3d4_inventario), como o painel_de do CorrerIA para
-    os links das Rondas. A página abre a ficha de um consumível em <painel>/i/<id> (o InventarIA 1.186.0 abre /i/<id>).
-    Fora do Home Assistant (um IP, localhost), None: o Acabando no InventarIA fica sem o toque."""
+     integracao.json dele (http://a1b2c3d4-inventario:8099 -> /app/a1b2c3d4_inventario), como o painel_de do CorrerIA para
+     os links das Rondas. A página abre a ficha de um consumível em <painel>/i/<id> (o InventarIA abre /i/<id>).
+     Fora do Home Assistant (um IP, localhost), None: o Acabando no InventarIA fica sem o toque."""
     m = re.fullmatch(r"https?://([a-z0-9]+-inventario)(:\d+)?/?", str((_integracao_de("inventario") or {}).get("url") or ""))
     return "/app/" + m.group(1).replace("-", "_") if m else None

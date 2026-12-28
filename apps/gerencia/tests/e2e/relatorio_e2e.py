@@ -5,6 +5,7 @@ linha ou detalhados, e trocar o Detalhar não empilha páginas; Baixar PDF baixa
 página de cima) (patrimonio-AAAA-MM-DD.pdf), com o mesmo cabeçalho e as colunas Por mês, Em 1 ano e Em 5 anos; Voltar volta ao app. Capturas no
 escuro (celular) e no claro, e das páginas do PDF quando há o pdftoppm."""
 import sys, json, re, zlib, shutil, subprocess, urllib.request
+from pathlib import Path
 from datetime import date
 from playwright.sync_api import sync_playwright
 from _confere import igual, tem, sem, sim, valores
@@ -95,7 +96,7 @@ with sync_playwright() as p:
     arq = dl.value
     igual(arq.suggested_filename, f'patrimonio-{date.today().isoformat()}.pdf', 'o PDF baixa com a data no nome')
     caminho = f'{SP}/shots/relatorio-baixado.pdf'; arq.save_as(caminho)
-    corpo = open(caminho, 'rb').read()
+    corpo = Path(caminho).read_bytes()
     sim(corpo.startswith(b'%PDF-1.4') and corpo.rstrip().endswith(b'%%EOF'), 'é um PDF')
     t = textos_pdf(corpo)
     igual(t[2:6], ['Gerenc', 'IA', '· finanças', 'Relatório'], 'PDF: o cabeçalho dos relatórios dos apps')
@@ -109,7 +110,7 @@ with sync_playwright() as p:
         subprocess.run(['pdftoppm', '-r', '80', '-png', caminho, f'{SP}/shots/relatorio-pdf'], check=False)
     # o PDF de todos, direto do servidor: os bens da casa e os cadastrados aqui
     todos = urllib.request.urlopen(B + 'relatorio.pdf?detalhar=1').read()
-    open(f'{SP}/shots/relatorio-todos.pdf', 'wb').write(todos)
+    Path(f'{SP}/shots/relatorio-todos.pdf').write_bytes(todos)
     t = ' | '.join(textos_pdf(todos))
     for nome in [i['nome'][:20] for i in meus[:3] + terc[:1] + bens_aqui] + ['Televisão 55"', 'Sofá 3 lugares']:
         tem(t, nome, f'PDF de todos: {nome}')

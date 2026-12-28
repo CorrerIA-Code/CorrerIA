@@ -17,7 +17,7 @@ export const corLivre = (cons) => {
   return CORES_ID.slice(0, -1).reduce((a, k) => (n(k) < n(a) ? k : a));
 };
 export const pontoCat = (k) => `<span class="cat-dot" data-accent="${esc(corCat(k))}" aria-hidden="true"></span>`;
-// A cor do cômodo (rooms[].cor, a conta do comodos_com_cor do server.py). As áreas (Bens, Consumíveis) ficam sem: o botão delas continua com o
+// A cor do cômodo (rooms[].cor, a conta do comodos_com_cor do clean.py). As áreas (Bens, Consumíveis) ficam sem: o botão delas continua com o
 // ícone. Como nas categorias, a cor vai só no pontinho e no botão marcado; a tela continua na cor do app
 export const corRoom = (rid) => { const r = D && D.roomById.get(rid); return r && !r.kind && CORES_ID.includes(r.cor) ? r.cor : ""; };
 export const pontoRoom = (rid) => { const c = corRoom(rid); return c ? `<span class="cat-dot" data-accent="${esc(c)}" aria-hidden="true"></span>` : ""; };
@@ -36,8 +36,8 @@ export const SOURCES = { foto: "Catalogado por foto", informado: "Valor informad
 export const ORDERS = [["rel", "Mais relevantes"], ["val", "Maior valor"], ["valasc", "Menor valor"], ["az", "Nome, de A a Z"], ["new", "Mais recentes"], ["code", "Código"]];
 export const PREVIEW = !!window.INV_PREVIEW;
 export const COARSE = window.matchMedia("(pointer: coarse)").matches;
-/* A janela abriu, e o cursor vai para o primeiro campo (marcar: com o que já está escrito selecionado). Numa máquina lenta isso vem atrasado: quem
-   já tocou em outro campo dela fica nele (antes, o que a pessoa digitava ia para o Nome) */
+/* A janela abriu, e o cursor vai para o primeiro campo (marcar: com o que já está escrito selecionado). Numa máquina lenta isso vem
+   atrasado: quem já tocou em outro campo dela fica nele */
 export const cursorNo = (campo, marcar = false) => setTimeout(() => {
   const a = document.activeElement;
   if (a && a !== campo && a.matches("input, textarea, select") && a.closest("dialog") === campo.closest("dialog")) return;

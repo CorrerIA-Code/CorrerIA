@@ -202,7 +202,7 @@ def create_backup(prefix="inventario") -> dict:
                 os.unlink(tmp)
             except OSError:
                 pass
-            if isinstance(e, OSError):  # A pasta share cheia ou fora (antes, o erro do sistema): o texto da família
+            if isinstance(e, OSError):  # A pasta share cheia ou fora: o texto da família
                 settings.log.warning("Backup: não gravou na pasta share: %s", e)
                 raise settings.ApiError(500, restore.SEM_SHARE) from None
             raise

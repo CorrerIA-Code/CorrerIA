@@ -75,7 +75,7 @@ export async function loadData() {
     naoAbriu: d.nao_abriu === true, voltou: d.voltou || "", // O arquivo dos dados que estragou
     semBanco: d.sem_banco === true, // Os dados não passaram para o banco
     lentNames: Array.isArray(d.lentNames) ? d.lentNames : [], // Os últimos nomes do Emprestado para
-    apis: d.apis || null, // As chaves do SerpApi e do Google Cloud Vision (antes, a tela só sabia delas depois de abrir as Integrações)
+    apis: d.apis || null, // As chaves do SerpApi e do Google Cloud Vision
   });
   applyCats(d.cats, d.consCats || null);
   derive();

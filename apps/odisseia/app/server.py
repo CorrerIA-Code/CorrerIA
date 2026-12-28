@@ -103,15 +103,15 @@ class Handler(Pedido):
             if c == "/api/acesso":
                 return self.sobre_acesso(lambda: ACESSO.estado(self.headers.get("X-Remote-User-Id")))
             if c == "/api/rev":
-                # a revisão: o hoje também, para a tela aberta de um dia para o outro ver que o dia virou; e as novidades por ler, que não passam
-                # pela revisão: lidas em outro aparelho, ou achadas pela conferência sozinha
+                # o hoje também, para a tela aberta de um dia para o outro ver que o dia virou; e as novidades por ler, que não passam pela
+                # revisão: lidas em outro aparelho, ou achadas pela conferência sozinha
                 d = store.ler()
                 return self.enviar(200, {"rev": d["rev"], "hoje": settings.agora_iso()[:10], "novas": news.nov_novas(d), "juntos": together.juntos_tela(d, self.usuario())})
             if c == "/api/juntos":  # O Escolher juntos, de 2 em 2 segundos com a janela dele aberta
                 return self.enviar(200, together.juntos_tela(store.ler(), self.usuario()))
             if c == "/api/busca":
                 return self.enviar(200, search.buscar_tela((q.get("q") or [""])[0], (q.get("tipo") or [""])[0]))
-            if c in ("/api/graficos", "/api/relatorio.pdf") and store.nao_abriram():  # Antes, os zeros de uma casa vazia
+            if c in ("/api/graficos", "/api/relatorio.pdf") and store.nao_abriram():
                 return self.enviar(503, {"erro": store.NAO_ABRIU})
             if c == "/api/graficos":  # Os Gráficos e o Relatório (a mesma conta do PDF)
                 return self.enviar(200, stats.graficos(q))
@@ -201,8 +201,8 @@ class Handler(Pedido):
             return self.erro_interno(c, e)
 
     def erro_interno(self, c, e):
-        """A revisão: um erro inesperado (um TypeError, o cartão cheio) responde 500 com o aviso; antes, a conexão caía sem
-        resposta. O detalhe fica no Registro do app. Quem pediu e já fechou a conexão não tem a quem responder."""
+        """um erro inesperado (um TypeError, o cartão cheio) responde 500 com o aviso; antes, a conexão caía sem
+         resposta. O detalhe fica no Registro do app. Quem pediu e já fechou a conexão não tem a quem responder."""
         if isinstance(e, ConnectionError):
             self.close_connection = True
             return None

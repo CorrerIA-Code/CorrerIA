@@ -115,10 +115,9 @@ def responder_texto(wa, de, pessoa, texto, ja_registrada=False, mudanca="", foto
     return None
 
 
-# ---------------------------------------------------------------- as rondas pelo WhatsApp. «ronda» mostra as rondas; «ronda da noite» (ou «ronda da
-# casa sala») começa; cada etapa chega com os botões Próxima e Sair; «voltar» volta uma. O que a pessoa responde no meio vai para a IA com o contexto
-# da etapa, e as mudanças esperam o sim, como na tela. Nada é mandado sem a pessoa escrever (a regra das 24 horas da Meta): cada etapa é a resposta a
-# uma mensagem dela.
+# As rondas pelo WhatsApp. «ronda» mostra as rondas; «ronda da noite» (ou «ronda da casa sala») começa; cada etapa chega com os botões
+# Próxima e Sair; «voltar» volta uma. O que a pessoa responde no meio vai para a IA com o contexto da etapa. Nada é mandado sem a pessoa
+# escrever (a regra das 24 horas da Meta): cada etapa é a resposta a uma mensagem dela.
 RONDA_WA_RE = re.compile(r"^(?:quero |vamos |bora )?(?:fazer |faz |comecar |comeca |iniciar |inicia )?(?:a |as |uma )?rondas?\b[\s:,-]*(.*)$")
 PROXIMA_RE = re.compile(r"^(proxima|proximo|seguir|segue|pular|pula|continuar|continua|avancar|avanca)$")
 VOLTAR_RE = re.compile(r"^(voltar|volta|anterior)$")
@@ -262,8 +261,8 @@ def album_juntar(wa, de, pessoa, foto, legenda):
 
 
 def album_fechar(k, de):
-    # a revisão: na vez da pessoa, como o tratar; antes, o álbum que fechava enquanto o «sim» de outra mensagem era tratado
-    # guardava o pendente dele por cima (e a resposta saía fora de ordem)
+    # na vez da pessoa, como o tratar: o álbum que fecha enquanto o «sim» de outra mensagem é tratado não pode guardar o pendente dele por
+    # cima
     with settings._travas_numero[whatsapp.canonico(de)]:
         with ALBUM_TRAVA:
             a = ALBUM.pop(k, None)
@@ -291,7 +290,7 @@ def tratar_anexo(wa, m, de, pessoa):
     rot = app_tools.ROTULO.get(tipo, tipo)
     messages.registrar("recebida", pessoa["nome"], f"[{rot}] {legenda}".strip())
     no_album = "wa:" + whatsapp.canonico(de) in ALBUM  # A foto seguinte do mesmo álbum vai junto com a primeira
-    # O print do «é golpe?» vai pelo mesmo caminho; o arquivo sem essa pergunta segue como sempre, para o app das notas e contas
+    # O print do «é golpe?» vai pelo mesmo caminho; o arquivo sem essa pergunta segue para o app das notas e contas
     print_ = mime in ia.LEITURA["anexo"] and (time.time() - scam_check.GOLPE_PEDE.get("wa:" + whatsapp.canonico(de), 0) < scam_check.GOLPE_SEG or bool(golpe.separar(legenda)[0]))
     if no_album or print_ or answer.foto_para_ferramenta(legenda, mime, messages.ultimo_app(de)):
         # Uma foto para guardar (numa tarefa): fica à mão e a IA com as ferramentas decide onde

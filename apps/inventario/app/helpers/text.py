@@ -18,7 +18,7 @@ def room_code(wanted) -> str:
 
 
 def cat_pedida(body) -> None:
-    """A revisão: a categoria do pedido é um texto (o id); uma lista ou um objeto ali dava erro 500 (não vira chave)."""
+    """a categoria do pedido é um texto (o id); uma lista ou um objeto ali dava erro 500 (não vira chave)."""
     if isinstance(body, dict) and isinstance(body.get("cat"), (list, dict)):  # um número continua virando Outros
         raise settings.ApiError(400, "Escolha uma categoria que exista.")
 

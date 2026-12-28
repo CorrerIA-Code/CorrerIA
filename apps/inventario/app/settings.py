@@ -22,10 +22,10 @@ GERENCIA_ARQ = os.environ.get("INV_GERENCIA") or os.path.join(os.path.dirname(SH
 # do InventarIA ligado lá (Opções › Reposição), ele publica o endereço e a chave
 ECONOMIA_ARQ = os.environ.get("INV_ECONOMIA") or os.path.join(os.path.dirname(SHARE_DIR.rstrip("/")), "economia", "integracao.json")
 RESOLVIA_ARQ = os.environ.get("INV_RESOLVIA") or os.path.join(os.path.dirname(SHARE_DIR.rstrip("/")), "resolvia", "integracao.json")
-# o do MemorIA: com Usar equipamentos ligado lá (MemorIA 1.86.0), ele publica a rota das anotações de cada item
+# o do MemorIA: com Usar equipamentos ligado lá, ele publica a rota das anotações de cada item
 MEMORIA_APP_ARQ = os.environ.get("INV_MEMORIA") or os.path.join(os.path.dirname(SHARE_DIR.rstrip("/")), "memoria", "integracao.json")
-# o do CronologIA: a tela dele no navegador e o espelho (as manutenções e as rotinas que ele leva às listas do ResolvIA, com o calendário e o evento
-# de lá, CronologIA 1.183.0), para a ficha abrir o Editar de lá
+# o do CronologIA: a tela dele no navegador e o espelho (as manutenções e as rotinas que ele leva às listas do ResolvIA, com o calendário e
+# o evento de lá, CronologIA), para a ficha abrir o Editar de lá
 CRONOLOGIA_ARQ = os.environ.get("INV_CRONOLOGIA") or os.path.join(os.path.dirname(SHARE_DIR.rstrip("/")), "cronologia", "integracao.json")
 # o central.json do CorrerIA: a central da chave do Gemini, sem segredo; com o `buscar`, a busca com fonte vai por ele
 CENTRAL_ARQ = os.environ.get("INV_CENTRAL") or os.path.join(os.path.dirname(SHARE_DIR.rstrip("/")), "correria", "central.json")

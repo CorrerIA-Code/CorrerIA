@@ -39,9 +39,9 @@ document.addEventListener('visibilitychange', conferirVolta);
 // A busca que não acha nada diz o mesmo em toda tela (a frase dos 8 apps), com o Limpar embaixo (o que o X do campo faz)
 export const nadaAchado = (acao, onde = '') => `Nada com esse nome${onde}. Tente outra palavra.<br><br><button type="button" class="btn out" ${acao}>${ic('x')}Limpar</button>`;
 export const falhaHtml = (texto, acao) => `<div class="vazio">${esc(texto)}<br><br><button type="button" class="btn out" ${acao}>${ic('refresh')}Tentar de novo</button></div>`;
-/* 1.192.0 (a conferência: «cada tela diz o que houve»): o que um cartão ou uma janela pede sozinho e não chegou fica em FALTA, com a frase.
-   Antes, um dizia «Nenhuma senha cadastrada.», outro ficava em Carregando… para sempre. O lugar dele mostra a frase com o Tentar de novo, não
-   pede de novo a cada desenho e, sem conexão, se completa sozinho na volta. */
+/* o que um cartão ou uma janela pede sozinho e não chegou fica em FALTA, com a frase. Antes, um dizia «Nenhuma senha cadastrada.», outro
+   ficava em Carregando… para sempre. O lugar dele mostra a frase com o Tentar de novo, não pede de novo a cada desenho e, sem conexão,
+   se completa sozinho na volta. */
 export const FALTA = new Map();  // o nome do pedido -> { texto, pedir }
 export function faltou(nome, e, pedir) {
   FALTA.set(nome, { texto: e.semRede ? e.curto : e.message, pedir });

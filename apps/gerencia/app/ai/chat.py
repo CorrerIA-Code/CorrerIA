@@ -106,7 +106,7 @@ def _mais(L, total, mostrados, o_que):
 
 
 def resumo(d, hoje=None, bens=None, extras=""):
-    """bens: os bens da casa do InventarIA, como a tela (o bens_estado do server.py); sem eles, só os daqui. extras: o que o servidor junta da tela
+    """bens: os bens da casa do InventarIA, como a tela (o bens_estado do apps.py); sem eles, só os daqui. extras: o que o servidor junta da tela
     (as dicas, as oportunidades de investimento e as promoções)."""
     hoje = hoje or date.today()
     contas = calc.mapa_contas(d)
@@ -252,11 +252,11 @@ def resumo(d, hoje=None, bens=None, extras=""):
 
 
 def beneficios_linhas(d, hoje):
-    """Mais › Benefícios no texto (o resumo e a ferramenta beneficios do CorrerIA, 1.90.0): os benefícios com o que
-    sobra, as milhas e as oportunidades dos benefícios."""
+    """Mais › Benefícios no texto (o resumo e a ferramenta beneficios do CorrerIA): os benefícios com o que
+     sobra, as milhas e as oportunidades dos benefícios."""
     L = []
     outros_b = [b for b in d.get("beneficios", []) if isinstance(b, dict) and b.get("tipo") != "milhas"]
-    if outros_b:  # Mais › Benefícios: as salas VIP, os créditos e as vantagens (antes, só as milhas)
+    if outros_b:  # Mais › Benefícios: as salas VIP, os créditos e as vantagens
         L.append("\nBenefícios (nome | de onde | o que é | situação):")
         for b in outros_b[:30]:
             cb = calc.ciclo_beneficio(b, hoje)

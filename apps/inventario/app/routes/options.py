@@ -17,7 +17,7 @@ def r_settings_get(h, query):
 
 
 def aplicar_ajustes(body) -> dict:
-    """Mais › Configurações (e as ferramentas do CorrerIA, 1.116.0): confere, grava e põe para andar o que cada opção liga."""
+    """Mais › Configurações (e as ferramentas do CorrerIA): confere, grava e põe para andar o que cada opção liga."""
     if not isinstance(body, dict):
         raise settings.ApiError(400, "Pedido inválido.")
     upd = {}  # confere tudo antes: um campo ruim não deixa os outros valendo pela metade

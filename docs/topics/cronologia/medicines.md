@@ -1,5 +1,7 @@
 ## Remédios de hoje
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/remedio.png" width="260" alt="Um remédio novo"></p>
+
 Fica no topo do Agora, por pessoa: o horário, o remédio, a dose e o botão **Tomei** (para outra pessoa ou um pet, **Tomado**). A dose da hora fica destacada, e a que passou do tempo, vermelha.
 
 - Tomada, a dose sai da lista. **Tomados (n)** mostra as tomadas, com o horário e quem marcou; tocar no ✓ desfaz.
@@ -22,7 +24,7 @@ No remédio, em **Opções**, escreva em **Tenho em casa** quantos comprimidos, 
 
 Ligue em **Mais › Configurações › Opções › Família**. Num compromisso de dois dias ou mais, ou nos **Dias fora** de **Mais › Família**, **Remédios da viagem** mostra o que levar:
 
-- **Quem vai**: as pessoas e os pets que tomam remédio. Começa com a pessoa do calendário; se ela não toma nada, ou o calendário é da casa, com todos.
+- **Quem vai**: as pessoas e os pets que tomam remédio. Começa com a pessoa do calendário; se ela não toma nada, ou o calendário não tem dono, com todos.
 - **Reserva**: os dias a mais, se a volta atrasar. Começa em 2 dias; **Outro** vai até 30.
 - A conta é a das doses da agenda, uma por uma, da saída até a volta. Se a dose não diz a quantidade («50 mg»), aparecem só as doses; com 2 ou mais em **Sai a cada dose**, também as unidades.
 - **Em casa na saída** é o que há no **Tenho em casa**, menos o que se toma até lá. Em vermelho, quantos faltam até a volta, com a reserva. **Pôr na lista** vale aqui também.
@@ -30,7 +32,7 @@ Ligue em **Mais › Configurações › Opções › Família**. Num compromisso
 - Toque no remédio que já foi para a mala. Se depois a viagem ou a reserva aumentar, ele volta a aparecer sem a marca.
 - **Copiar a lista** copia o texto, para mandar a alguém.
 
-Tudo fica guardado com a viagem, para a casa toda, até uma semana depois da volta. Com **Visita** na Tela cheia, o botão some. Leve também a receita de cada remédio: a [Anvisa](https://www.gov.br/anvisa/pt-br/assuntos/paf/cruzeiros/dicas-de-saude) recomenda viajar com ela.
+Tudo fica guardado com a viagem para todos, até uma semana depois da volta. Com **Visita** na Tela cheia, o botão some. Leve também a receita de cada remédio: a [Anvisa](https://www.gov.br/anvisa/pt-br/assuntos/paf/cruzeiros/dicas-de-saude) recomenda viajar com ela.
 
 ### Levar para o médico
 
@@ -42,7 +44,7 @@ Em **Rotinas › Remédios**, no fim da lista, **Levar para o médico** monta um
 - **Período**: 30 dias, 2, 3 ou 4 meses, ou **Outro**, até 4 meses.
 - **Receitas**: as dos **Anexos** dos remédios, cada uma no seu arquivo.
 
-A folha só sai quando alguém da casa baixa: ela não vai para a IA nem para o CorrerIA. Se um calendário não responder, a janela e a folha dizem qual faltou.
+A folha só sai quando alguém baixa: ela não vai para a IA nem para o CorrerIA. Se um calendário não responder, a janela e a folha dizem qual faltou.
 
 ### Avisos de remédio no celular
 

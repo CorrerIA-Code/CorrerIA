@@ -21,8 +21,7 @@ let ultimaCarga = Date.now();
 setInterval(() => {
   if (document.hidden || S.tela === 'sobre') return;
   const a = document.activeElement;
-  // O Procurar vazio não segura (o clique numa aba põe o foco nele no computador, 1.108.0, e o pedido de conexão não aparecia); o render devolve o
-  // foco a ele (voltarFoco, pelo id)
+  // O Procurar vazio não segura (no computador, o clique numa aba põe o foco nele); o render devolve o foco a ele (voltarFoco, pelo id)
   if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && !a.readOnly && !(a.matches('[data-busca]') && !a.value)) return;
   // Também a cada 4 segundos enquanto falta algo pela conexão (o app reiniciando, a rede que caiu)
   const logo = !S.e || (S.e.mcp && S.e.mcp.ligado) || Object.values(FALTOU).some(x => x.caiu) || (S.tela === 'opcoes' && (doGoogle(S.e.google).some(andandoG) || (S.e.emails || {}).lendo || (S.e.outlook || {}).codigo || $('#outlook .status.manual')));
@@ -31,12 +30,12 @@ setInterval(() => {
   carregar();
 }, 4000);
 window.CORRERIA_TESTE = { S, render, carregar, get CAM() { return CAM; } };
-// O Tab preso na janela de cima e as setas nas escolhas 1.64.0: o Abrir tudo e o Fechar tudo; Nas janelas sem a linha delas também
+// O Tab preso na janela de cima e as setas nas escolhas. O Abrir tudo e o Fechar tudo; Nas janelas sem a linha delas também
 if (window.dobrarTudo) window.dobrarTudo.observar(document, { janelas: [{ janela: '#janela .janela', cabeca: '.jn-cab', cabecas: '.campo > .dobra-campo[aria-expanded], .card > .rot[aria-expanded], .rd-cab > [aria-expanded]' }] });
 document.addEventListener('dobrartudo-todas', (ev) => { S.cfgTodas = !!ev.detail.liga; render(); });
-/* O botão do meio do mouse (ou Ctrl + clique) numa linha da barra lateral abre a tela numa aba nova (o abanova.js, o mesmo em todos os apps), pelo
-   painel do Home Assistant (/app/<slug>/<caminho>), que passa o resto do endereço por mensagem (home-assistant/properties); a tela abre pelo mesmo
-   toque da barra lateral, depois de os dados chegarem */
+/* O botão do meio do mouse (ou Ctrl + clique) numa linha da barra lateral abre a tela numa aba nova (o abanova.js), pelo painel do Home
+   Assistant (/app/<slug>/<caminho>), que passa o resto do endereço por mensagem (home-assistant/properties); a tela abre depois de os
+   dados chegarem */
 // Sem o ícone, a linha de baixo, a letra menor (o semcorte.js, o mesmo em todos os apps). O ícone também só sai por ele, que mede, e nunca pelo CSS
 // (o Tema e o Agrupar por ficavam sem ícone no celular mesmo com lugar)
 if (window.semCorte) window.semCorte.observar(document, { botoes: '.seg > button, .temas > button, .btn, .chip, .quem-p' });
@@ -60,8 +59,7 @@ if (window.parent !== window) {
   caminhoDoHA(p => { if (p) abrirCaminho(p); });
 }
 if (window.tecladoComputador) window.tecladoComputador({ raiz: () => document, janelas: '#janela .janela, #sair .sair-caixa, #nv-menu .nv-caixa, #nv-janela .nv-quadro', grupos: '.chips-tempo, .chips, .seg, [role=radiogroup], [role=group]',
-  // F2: o Adicionar da tela (a Nova ronda, o Novo quadro), a Nova <coisa> do fim ou, na Conversa, a Nova conversa. Também o Adicionar dos apps (o
-  // menu da 1.86.0), que ficava de fora
+  // F2: o Adicionar da tela (a Nova ronda, o Novo quadro), a Nova <coisa> do fim, o Adicionar dos apps ou, na Conversa, a Nova conversa
   adicionar: () => { const v = (s) => [...document.querySelectorAll(s)].find((x) => x.getClientRects().length); const b = v('#app [data-a="adicionar"]') || v('#app .nova-fim .btn') || v('[data-a="ch-nova"]'); if (b) b.click(); },
   // Aqui a Conversa é uma tela; na Tela cheia, a coluna. Aberta, o F3 fecha: na Tela cheia, recolhe (noutra tela do painel, mostra o chat, como o
   // Conversar); fora dela, volta para a tela de onde o F3 veio (o Voltar, pela entrada que ele abriu)

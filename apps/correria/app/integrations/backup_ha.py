@@ -1,12 +1,11 @@
-"""Onde está o último backup automático do Home
-Assistant, para o Casa em dia e o casa_manutencao.
+"""Onde está o último backup automático do Home Assistant, para o Casa em dia e o casa_manutencao.
 
-A data vem do sensor de sempre. O lugar só existe no canal de dentro do Home Assistant (o WebSocket backup/info), que pode mudar sem avisar: sem ele,
-ou com uma resposta que deixa dúvida, a linha fica só com a data. «Só em casa» só sai quando nada nega: a cópia está só neste aparelho, nenhum lugar
-deu erro e as escolhas do backup não têm outro lugar.
+A data vem do sensor. O lugar só existe no WebSocket backup/info, que pode mudar sem avisar: sem ele, ou na dúvida, a linha fica só com a
+data. «Só em casa» só sai quando nada nega: a cópia está só neste aparelho, nenhum lugar deu erro e as escolhas do backup não têm outro
+lugar.
 
-As escolhas (backup/config/info) trazem junto a chave que abre as cópias: daqui só saem os lugares, e nada disso vai para o registro, para um arquivo
-ou para a tela. O nome que o Home Assistant dá a cada lugar é o da conta (um e-mail): fica o do serviço."""
+As escolhas (backup/config/info) trazem junto a chave que abre as cópias: daqui só saem os lugares, e nada disso vai para o registro,
+para um arquivo ou para a tela. O nome que o Home Assistant dá a cada lugar é o da conta (um e-mail): fica o do serviço."""
 import re
 import threading
 import time
@@ -68,8 +67,8 @@ def onde(casa, fora):
 
 
 def _motivo(lugar, erro, conhecidos):
-    """Por que a cópia não chegou a um lugar, em palavras de casa. erro: o que ele responde agora (a chave da tradução ou a
-    frase, em inglês), ou ""; conhecidos: os lugares que o Home Assistant tem agora, ou None sem saber."""
+    """Por que a cópia não chegou a um lugar, em palavras de casa. erro: o que ele responde agora (a chave da tradução ou a frase em
+    inglês), ou ""; conhecidos: os lugares que o Home Assistant tem agora, ou None sem saber."""
     a, n = nome(lugar)
     sujeito = f"{a.upper()} {n}"
     if re.search(r"auth|credential|token|login|expired", erro, re.I):

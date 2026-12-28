@@ -15,12 +15,12 @@ import { quandoCurto } from "./settings-house.js";
 import { HORAS, escolhaTempo } from "./settings-messages.js";
 import { ativarApi, passosGoogle } from "./settings-screen.js";
 
-/* Configurações › Integrações › Conta do Google, desligada de início: cada lista que a pessoa escolher vira uma planilha no Google Drive dela,
-   sempre a mesma, e o Resumo do mês e os blocos do MemorIA, documentos. O login é o do Gemini Notebook (com o ID do cliente que já está lá, se
-   houver); da conta só vem o começo do e-mail; do cliente, o fim da chave; e nenhum token. A segunda chave, os E-mails do governo, com a mesma
-   conta: o login aparece uma vez, no quadro da primeira ligada, e quem já tinha entrado só para as planilhas permite o Gmail no quadro dos e-mails,
-   sem perder as planilhas: o Google Agenda e o Google Tasks, só no site com a base nele: no Home Assistant, a agenda e as listas do Google já chegam
-   pela integração dele */
+/* Configurações › Integrações › Conta do Google, desligada de início: cada lista que a pessoa escolher vira uma planilha no Google Drive
+   dela, e o Resumo do mês e os blocos do MemorIA, documentos. O login usa o ID do cliente do Gemini Notebook, se houver; da conta só vem
+   o começo do e-mail, do cliente, o fim da chave, e nenhum token.
+   O login aparece uma vez, no quadro da primeira chave ligada; quem entrou só para as planilhas permite o Gmail no quadro dos e-mails,
+   sem perder as planilhas. O Google Agenda e o Google Tasks, só no site com a base nele: no Home Assistant, eles já chegam pela
+   integração dele */
 const G_ICONES = { lancamentos: 'wallet', investimentos: 'trending-up', itens: 'package', compras: 'cart', tarefas: 'list-checks', agenda: 'calendar-days' };
 export function carregarBlocosG() {
   return pedir('google/blocos').then(r => { S.gBlocos = r.blocos || []; veio('google_blocos'); render(); }).catch(err => { FALTOU.google_blocos = err; render(); });

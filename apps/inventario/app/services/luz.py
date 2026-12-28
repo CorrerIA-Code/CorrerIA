@@ -108,7 +108,7 @@ def _br(n, casas) -> str:
 
 
 def reais(v) -> str:
-    """Sem os centavos a partir de R$ 10: é a média de um mês (o luzReais do app.js)."""
+    """Sem os centavos a partir de R$ 10: é a média de um mês (o luzReais do state.js)."""
     return f"R$\u00a0{_br(v, 0 if v >= 10 else 2)}"
 
 

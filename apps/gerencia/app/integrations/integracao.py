@@ -152,7 +152,7 @@ def listar(d, de, ate, hoje=None):
 
 
 # ---------------------------------------------------------------- avisos
-# Os avisos do Início (avisosEmail, os dos investimentos, avisoIndices e avisosBeneficios no app.js), para o Agora do
+# Os avisos do Início (avisosEmail, os dos investimentos, avisoIndices e avisosBeneficios no goals.js), para o Agora do
 # CronologIA. As contas atrasadas e as que vencem logo ficam de fora: lá elas já estão em Contas a pagar.
 def _plural(n, um, varios):
     return f"{n} {um if n == 1 else varios}"
@@ -299,9 +299,9 @@ def dia_do_pagamento(v, hoje=None):
     return dia
 
 
-# ---------------------------------------------------------------- o aporte pago
-# 1.199.0 (o aporte pago no CronologIA soma no investimento): a mesma conta da tela (o somarAporte do app.js). O lançamento guarda
-# em qual investimento entrou (investimento) e quanto somou (aplicado): pagar de novo não soma outra vez, e o Desfazer tira só isso
+# ---------------------------------------------------------------- o aporte pago. A mesma conta da tela (o somarAporte do entry-form-parts.js). O
+# lançamento guarda em qual investimento entrou (investimento) e quanto somou (aplicado): pagar de novo não soma outra vez, e o Desfazer
+# tira só isso
 def _fixo_de(d, l):
     rid = l.get("recorrencia")
     return next((r for r in d.get("recorrencias", []) if rid and r.get("id") == rid), {})
@@ -312,7 +312,7 @@ def e_aporte(d, l):
 
 
 def aplicado(l):
-    """Quanto o aporte já somou no investimento: o que ficou guardado ao pagar ou, no que a tela pagou antes da 1.199.0, o valor."""
+    """Quanto o aporte já somou no investimento: o que ficou guardado ao pagar ou, no que a tela pagou antes, o valor."""
     if l.get("aplicado") is not None:
         return max(0.0, calc.num(l["aplicado"]))
     return calc.num(l.get("valor")) if l.get("pago") and l.get("investimento") else 0.0
@@ -411,7 +411,7 @@ def _achar(d, cid):
 
 def dif_da_fatura(d, f, banco, hoje=None):
     """O total da fatura no banco é outro: a diferença entra nela como um lançamento já pago (dif_fatura), para o app
-    e o banco baterem. Devolve quanto (positivo: faltava aqui). O mutPagarFatura do app.js."""
+    e o banco baterem. Devolve quanto (positivo: faltava aqui). O mutPagarFatura do pay.js."""
     dif = round(banco - f["valor"], 2)
     if not dif:
         return 0.0

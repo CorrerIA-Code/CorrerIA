@@ -49,7 +49,7 @@ def espera_sim_mcp(f, args):
 
 
 def registrar_mcp(quem, f, args, texto, erro):
-    """Uma mudança feita por uma IA conectada (MCP) vai para Últimas mudanças. A da casa leva o que foi pedido (antes, só «Feito.»)."""
+    """Uma mudança feita por uma IA conectada (MCP) vai para Últimas mudanças. A da casa leva o que foi pedido."""
     nome = (quem.get("pessoa") or {}).get("nome")
     pedido = re.sub(r"\s+", " ", str((args or {}).get("pedido") or "")).strip()[:120] if f["app"]["app"] == casa.ID else ""
     so_ver = texto == mcp.SO_VER  # O que ela tentou, com o nome da ferramenta

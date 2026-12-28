@@ -20,8 +20,8 @@
 .report .rmeta { margin: 0; color: var(--muted); font-size: 13.5px; }
 .rep-graf { display: grid; gap: 8px 48px; margin-top: 18px; --mos-vao: 8px; }
 @media (min-width: 900px) { .rep-graf { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
-/* O mosaico (o mosaico do app.js; o do CorrerIA 1.79.0): linhas de 2 px, o vão na margem de baixo de cada cartão; a grade devolve o vão do último.
-   Só na tela: no papel, a impressão do navegador põe um embaixo do outro */
+/* O mosaico (o mosaico do app.js; o do CorrerIA): linhas de 2 px, o vão na margem de baixo de cada cartão; a grade devolve o vão do
+   último. Só na tela: no papel, a impressão do navegador põe um embaixo do outro */
 @media screen {
   .mosaico.mos-on { grid-auto-rows: 2px; row-gap: 0; align-items: stretch; margin-bottom: calc(-1 * var(--mos-vao, 0px)); }
   .mosaico.mos-on > * { margin-top: 0; margin-bottom: var(--mos-vao, 0px); grid-row-end: span var(--mos, 1); }
@@ -142,8 +142,8 @@
 
 /* boas-vindas (inventário vazio) e progresso de importação */
 .welcome-text p { margin: 0 0 16px; color: var(--muted); font-size: 15px; line-height: 1.5; }
-/* 1.219.0 (o começo igual nos 8 apps): o «Vamos começar» num cartão, embaixo da etiqueta (no computador, ao lado). Um botão por
-   linha: o cartão é estreito também no computador */
+/* o «Vamos começar» num cartão, embaixo da etiqueta (no computador, ao lado). Um botão por linha: o cartão é estreito também no
+   computador */
 .hero > .comeco { margin: 0; padding: 20px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
 .comeco-acts > .btn { width: 100%; min-width: 0; margin: 0; }
 .comeco > .bk-dica { margin: 12px 0 0; }

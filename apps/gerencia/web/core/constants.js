@@ -9,8 +9,7 @@ export const VERSAO = '1.230.0';
 // ordem para sugerir cor a um banco novo
 export const CORES_BANCO = ['#62B5FF', '#B99BFF', '#4ED3A6', '#FFA23E', '#FF77A9', '#F2C14E', '#FF8A65', '#3CCBDA', '#FF5A4F', '#8F9BFF', '#8BD45F', '#B5B9C2'];
 export const rgbHex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-// 1.91.0 (o padrão da família: uma paleta só, de 12 cores): as cores das categorias e dos bancos são as da Aparência; uma
-// cor de antes, fora dela, fica guardada e aparece marcada na mais próxima
+// as cores das categorias e dos bancos são as da Aparência; uma cor de antes, fora dela, fica guardada e aparece marcada na mais próxima
 export const corNaPaleta = h => {
   if (!/^#[0-9a-f]{6}$/i.test(String(h || ''))) return '';
   const c = rgbHex(h), d = x => rgbHex(x).reduce((s, v, i) => s + (v - c[i]) ** 2, 0);

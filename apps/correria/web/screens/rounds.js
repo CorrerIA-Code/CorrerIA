@@ -23,9 +23,8 @@ export function abrirEditor(id) {
   abrirTela('ronda-editor');
 }
 const nomeEtapa = e => `${e.app} · ${e.grupo && e.grupo !== e.app ? e.grupo + ': ' : ''}${e.titulo}`;
-/* O Quando perguntar de cada etapa de uma ronda por cômodo. A mesma regra do rondas.quando_regra (quem decide é o servidor; aqui é só para mostrar,
-   embaixo do campo, o que foi entendido): os nomes dos cômodos que estão na frase, o mais comprido primeiro, e se a frase nega (não, nunca, menos…)
-   a pergunta não sai neles; senão, só sai neles. */
+/* O Quando perguntar de cada etapa de uma ronda por cômodo, com a mesma regra do rondas.quando_regra. Quem decide é o servidor; aqui é
+   só para mostrar, embaixo do campo, o que foi entendido. */
 export const semAcento = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/).filter(Boolean).join(' ');
 // As palavras em qualquer ordem («chave casa» acha «Chave da casa»), como nos outros apps; txt e q já sem acento nem maiúscula
 export const temTudo = (txt, q) => q.split(' ').every(p => txt.includes(p));
@@ -46,9 +45,8 @@ export function quandoDiz(texto, comodos) {
   const r = quandoRegra(texto, comodos);
   return !r ? 'Nenhum cômodo reconhecido.' : r.fora ? `Não pergunta em: ${r.fora.join(', ')}.` : `Só pergunta em: ${r.so.join(', ')}.`;
 }
-/* Cada etapa da ronda é uma linha (o ícone do app dela, o nome e a pergunta; com um Quando perguntar, o que ele quer dizer), que abre os campos no
-   toque: o roteiro inteiro à vista e curto para arrastar. A que o Salvar recusa abre sozinha (erroEtapa: o campo que falta, a pergunta ou o Quando
-   perguntar; a pergunta em branco de uma etapa pronta é a da pronta). */
+/* Cada etapa da ronda é uma linha que abre os campos no toque: o roteiro inteiro fica à vista e curto para arrastar. A que o Salvar
+   recusa abre sozinha (erroEtapa: o campo que falta); a pergunta em branco de uma etapa pronta é a da pronta. */
 const perguntaDe = e => String(e.pergunta || '').trim() || (((S.editor || {}).catalogo || []).find(c => c.de === e.de) || {}).pergunta || '';
 export function erroEtapa(e, ed) {
   const p = perguntaDe(e);
@@ -69,7 +67,7 @@ export function telaEditor(naJanela) {
           <small class="dica rd-q-diz" data-rd-diz="${i}">${esc(quandoDiz(e.quando, E.comodos))}</small></div>` : ''}
         ${av ? `<div class="campo">${rotulo('rd-l-' + i, 'book', 'O que a IA lê')}<textarea id="rd-l-${i}" class="inp" rows="2" maxlength="${E.max.pedido}" data-rd-l="${i}" placeholder="${e.ferramenta ? 'O que a IA deve contar' : 'Em branco: o mesmo da etapa pronta'}">${esc(e.pedido || '')}</textarea></div>` : ''}`}</li>`).join('');
   // Só as etapas que valem agora (o app ligado e a opção ligada nele)
-  const porApp = {};  // um laço, não o Object.groupBy: num WebView antigo ele não existe e a tela ficava em branco
+  const porApp = {};  // um laço, não o Object.groupBy: num WebView antigo ele não existe, e a tela ficaria em branco
   for (const c of E.catalogo) if (c.ligada) (porApp[c.nome_app] ||= []).push(c);
   // Cada app é um grupo que fecha pelo nome (o aparelho lembra); a busca filtra as etapas de todos, também dos fechados
   const appsF = rdAppsFechados();
@@ -87,7 +85,7 @@ export function telaEditor(naJanela) {
     // O Apagar é só a lixeira, à esquerda do Salvar (o apagarPe); O Voltar ao original, que não apaga, fica antes do pé, com o nome
     : `${ed.erro ? `<div class="status erro rd-erro" role="alert"><span>${esc(ed.erro)}</span></div>` : ''}<div class="dados-acoes${ed.id && ed.minha && !ed.mudada ? ' pe-apagar' : ed.id ? '' : ' dois outro-pe'}">${ed.id && ed.minha && !ed.mudada ? apagarPe('rd-fim', 'Apagar ronda') : ''}${ed.id ? '' : `<button class="btn out outro" data-a="rd-outro">${ic('plus', 'ic-s')}Adicionar e abrir outro</button>`}<button class="btn pri" data-a="rd-salvar">${ed.id ? `${ic('check', 'ic-s')}Salvar` : `${ic('plus', 'ic-s')}Adicionar`}</button></div>`;
   return `${naJanela ? '' : topoTela(ed.id ? 'Editar ronda' : 'Nova ronda', 'Rondas')}
-      ${/* O cartão do Nome sem o título que fechava, que repetia o da janela */ ''}<section class="card" id="rd-ronda">
+      ${''}<section class="card" id="rd-ronda">
         <div class="campo">${rotulo('rd-nome', 'nova', 'Nome')}<textarea id="rd-nome" class="inp umalinha" rows="1" maxlength="40" aria-required="true"${ed.falta ? ' aria-invalid="true"' : ''} placeholder="Ronda da garagem">${esc(ed.nome)}</textarea></div>
         <div class="campo">${rotulo('rd-objetivo', 'info', 'Objetivo')}<textarea id="rd-objetivo" class="inp umalinha" rows="1" maxlength="200" placeholder="Para que serve esta ronda">${esc(ed.resumo || '')}</textarea></div></section>
       <section class="card" id="rd-etapas">${cab('layers', `Etapas${n ? ` (${n})` : ''}`)}
@@ -124,8 +122,8 @@ export function telaRondas(e) {
           <p class="ronda-grupos">${esc([...new Set(r.etapas.map(x => x.grupo))].join(' › '))} · ${r.etapas.length} ${r.etapas.length === 1 ? 'pergunta' : 'perguntas'}</p>
           <div class="dados-acoes"><button class="btn out" data-resultado data-a="rd-editar" data-v="${esc(r.id)}">${ic('nova', 'ic-s')}Editar</button></div>
           ${r.livre ? '' : aviso(r)}</section>`).join('');
-  // Criar uma ronda (o modo avançado foi para Configurações › Opções, 1.36.0): a Nova ronda no fim da lista, com contorno: com o Adicionar do alto à
-  // vista, só com a lista vazia (carregando, nada)
+  // Criar uma ronda (o modo avançado foi para Configurações › Opções): a Nova ronda no fim da lista, com contorno: com o Adicionar do alto
+  // à vista, só com a lista vazia (carregando, nada)
   const suas = (!L || L.length) && comAddAqui(e) ? '' : `<div class="dados-acoes nova-fim" id="ronda-suas"><button class="btn nova" data-a="rd-editar" data-v="">${ic('plus', 'ic-s')}Nova ronda</button></div>`;
   // O campo no alto filtra os cartões pelo nome, o objetivo e as etapas
   return `${topoTela('Rondas', 'Mais')}

@@ -45,10 +45,10 @@ def versao_painel():
 
 def painel():
     """O painel da Tela cheia da CronologIA (o A seguir, as Tarefas do dia, o placar, a folha do MemorIA), para a Tela
-    cheia daqui, ao lado da Conversa: o endereço da CronologIA no navegador (share/cronologia/integracao.json: tela, da
-    CronologIA 1.95.0 ou mais nova) com ?painel=1. Sem a CronologIA (ou sem o endereço ainda), None: sem o botão.
-    Da CronologIA 1.97.0 em diante, também &conversa=1: os botões da Conversa e do Sair ficam no alto do painel
-    (sem a faixa daqui) e a Conversa aberta fica no lugar da folha."""
+     cheia daqui, ao lado da Conversa: o endereço da CronologIA no navegador (share/cronologia/integracao.json: tela, da
+     CronologIA) com ?painel=1. Sem a CronologIA (ou sem o endereço ainda), None: sem o botão.
+     Da CronologIA em diante, também &conversa=1: os botões da Conversa e do Sair ficam no alto do painel
+     (sem a faixa daqui) e a Conversa aberta fica no lugar da folha."""
     tela, versao = _da_cronologia()
     if not PAINEL_RE.fullmatch(tela):
         return None
@@ -89,7 +89,7 @@ def estado(chave=None):
                                                                 for q, n in settings.QUEM_RESPONDE.items() if q == "ha" or c[f"{q}_chave"]],
                         "sentido": {"pode": bool(c["gemini_chave"]), "ligado": answer.sentido_ligado(c)}},
         "sensores": {"ligado": c["sensores"], "lista": sensors.sensores_validos(c)},
-        # A casa do Home Assistant (o Assist); disponivel: só dentro do Home Assistant 1.46.0: o preço do kWh é o da Conta de luz do GerencIA
+        # A casa do Home Assistant (o Assist); disponivel: só dentro do Home Assistant. O preço do kWh é o da Conta de luz do GerencIA
         # (kwh_gerencia: o GerencIA está ligado aqui)
         "casa": {"ligado": c["casa"], "disponivel": bool(settings.TOKEN), "kwh_preco": config.kwh_do_gerencia(),
                  "kwh_gerencia": any(a["app"] == "gerencia" for a in context.APPS.lista())},
@@ -159,7 +159,7 @@ def estado(chave=None):
         "uso_pedido": answer.uso_pedido(),  # O tamanho dos últimos pedidos à IA
         "painel": (pn := painel()),
         "painel_cabecalho": bool(pn and pn.endswith("&conversa=1")),
-        # O botão Visita é da CronologIA 1.252.0 (pode: ela o tem)
+        # O botão Visita é da CronologIA (pode: ela o tem)
         "visita": {"ligada": c["visita_on"], "agora": screen.visita_agora(c), "pode": bool(pn) and versao_painel() >= (1, 252, 0)},
         **({"nao_lidas": screen_chat.nao_lidas(chave, conversas)} if chave else {}),
     }

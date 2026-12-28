@@ -12,7 +12,7 @@ Com **Mais › Configurações › Integrações › Tarefas do ResolvIA › Tar
 
 - **Concluir** aqui marca a tarefa no ResolvIA na hora, e a repetição de lá continua valendo. Nas que valem pontos, um toque na inicial de uma pessoa conclui e dá os pontos para ela.
 - **Adicionar › Tarefa** cria na lista: o nome, a lista, o prazo, as observações e, com o InventarIA ligado no ResolvIA, o cômodo e o equipamento. O app lembra a última lista usada. Na lista que não aceita data, o prazo fica guardado no ResolvIA.
-- **De quem é cada lista** se escolhe no ResolvIA, no **Personalizar** da lista. A lista de uma pessoa só aparece para ela. Num aparelho cujo login não é de uma pessoa da casa, como o tablet da cozinha, aparecem todas. **Criar tarefas nas listas dos outros** (desligado de início) deixa o **Adicionar › Tarefa** usar também as listas das outras pessoas.
+- **De quem é cada lista** se escolhe no ResolvIA, no **Personalizar** da lista. A lista de uma pessoa só aparece para ela. Num aparelho cujo login não é de uma pessoa cadastrada, como o tablet da cozinha, aparecem todas. **Criar tarefas nas listas dos outros** (desligado de início) deixa o **Adicionar › Tarefa** usar também as listas das outras pessoas.
 - A data que a própria integração da lista preenche, como a da Problem List, não conta como prazo. Com os prazos desligados no ResolvIA, aqui também não há prazo, e a opção do cartão vira **Tarefas na Agora**.
 - Com a integração desligada, nenhuma tarefa aparece aqui, o **Levar para o ResolvIA** tira as que tinha posto na lista, e os pontos de lá não contam.
 

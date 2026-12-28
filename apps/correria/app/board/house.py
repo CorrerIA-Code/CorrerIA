@@ -28,7 +28,8 @@ def valor(s):
         real = re.match(r"(?i)(?:R\$|BRL|reais)\s*(?=/|$)", un)
         if real:
             return lines._reais(n) + un[real.end():]
-        # Abaixo de 10, as duas casas que o sensor tem (0,35 kWh; 0,04 m³ saía «0 m³»); um menor ainda, até a primeira casa que não é zero
+        # Abaixo de 10, as duas casas que o sensor tem (0,35 kWh); um menor ainda, até a primeira casa que não é zero (0,04 m³ não vira «0
+        # m³»)
         casas = 1 if abs(n) >= 10 else next((c for c in range(2, 7) if round(n, c)), 2)
         txt = f"{n:.{casas}f}".rstrip("0").rstrip(".").replace(".", ",")
         return f"{txt}{'' if un in ('%', '°') else ' '}{un}".strip()
@@ -42,11 +43,9 @@ def _de_potencia(s):
 
 
 def aparelhos(prefs, estados, do_aparelho=None):
-    """Os aparelhos da Energia do Home Assistant (Configurações › Painéis ›
-    Energia › Aparelhos individuais; os mesmos do Energy flow), cada um com o sensor de potência dele: [{id, nome, topo}].
-    A potência é a que a Energia guarda com o aparelho (stat_rate) ou, sem ela, um sensor em W do mesmo aparelho do Home
-    Assistant (do_aparelho: {sensor de energia: sensor de potência}). topo: não está dentro de outro (included_in_stat),
-    para a soma não contar duas vezes."""
+    """Os aparelhos do painel Energia do Home Assistant (Aparelhos individuais), cada um com o sensor de potência dele: [{id, nome, topo}].
+    A potência é a guardada com o aparelho (stat_rate) ou, sem ela, um sensor em W do mesmo aparelho (do_aparelho: {sensor de energia:
+    sensor de potência}). topo: não está dentro de outro (included_in_stat), para a soma não contar duas vezes."""
     por_id = {s.get("entity_id"): s for s in estados or [] if isinstance(s, dict)}
     devs = [d for d in ((prefs or {}).get("device_consumption") if isinstance(prefs, dict) else None) or [] if isinstance(d, dict)]
     consumos = {str(d.get("stat_consumption") or "") for d in devs}
@@ -65,8 +64,8 @@ def aparelhos(prefs, estados, do_aparelho=None):
 
 
 def _potencias(estados, so=None, nomes=None):
-    """[(nome, id, W)] dos sensores de potência que respondem, do maior para o menor. so: os ids que valem (os escolhidos, ou os aparelhos da
-    Energia); sem eles, todos os que o Home Assistant diz que são de potência. nomes: o nome de cada um na Energia."""
+    """[(nome, id, W)] dos sensores de potência que respondem, do maior para o menor. so: os ids que valem; sem eles, todos os que o Home
+    Assistant diz que são de potência. nomes: o nome de cada um na Energia."""
     out, so, nomes = [], set(so or []), nomes or {}
     for s in estados:
         a = s.get("attributes") or {}
@@ -236,7 +235,7 @@ def _aberturas(estados, mapa):
 
 
 def _pilhas(texto):
-    """{sensor: «CR2032»} do inventario_pilhas em JSON; sem ele (o InventarIA de antes, ou a opção desligada lá), {}."""
+    """{sensor: «CR2032»} do inventario_pilhas em JSON; {} quando o InventarIA não o manda."""
     try:
         linhas = json.loads(texto or "{}").get("aparelhos") or []
         return {str(eid): _corta(a.get("pilha"), 24) for a in linhas if a.get("pilha") for eid in a.get("sensores") or []}
@@ -356,9 +355,9 @@ def _sem_resposta(estados, mapa):
 
 
 def _casa_em_dia(estados, agora=None, backup=None, urgente=None):
-    """Casa em dia: as atualizações pendentes (update.* ligado), as automações desligadas e o último backup (a mesma
-    regra do casa_manutencao, no backup_ha.py). Backup, o que o Home Assistant diz de onde ele está.
-    Urgente, a correção grave que falta nesta versão ({corrigido, seguranca}): o Home Assistant vem primeiro."""
+    """Casa em dia: as atualizações pendentes (update.* ligado), as automações desligadas e o último backup (a mesma regra do
+    casa_manutencao, no backup_ha.py). backup: o que o Home Assistant diz de onde ele está. urgente: a correção grave que falta nesta
+    versão ({corrigido, seguranca}), que vem primeiro."""
     ups = sorted((s for s in estados if str(s.get("entity_id") or "").startswith("update.") and s.get("state") == "on"), key=lambda s: dobrar(settings._nome_de(s)))
     autos = [s for s in estados if str(s.get("entity_id") or "").startswith("automation.") and s.get("state") == "off"]
     ha = next((s for s in ups if (s.get("attributes") or {}).get("title") == "Home Assistant Core"), None) if urgente else None
@@ -486,8 +485,7 @@ def _despertadores(estados, mapa, agora=None):
 
 
 def _energia_hoje(dados):
-    """Energia de hoje: o que cada medidor de energia gastou no dia, com o do dia anterior (o server.py lê o histórico: a lista
-    [{nome, hoje, antes, un}], do maior para o menor)."""
+    """O que cada medidor de energia gastou no dia, com o do dia anterior: dados é a lista [{nome, hoje, antes, un}], do maior para o menor."""
     if not isinstance(dados, list) or not dados:
         return []
     return [{"nome": d["nome"], "valor": f"{_br(d['hoje'], 1)} {d['un']}" + (f" · ontem {_br(d['antes'], 1)}" if d.get("antes") is not None else ""),

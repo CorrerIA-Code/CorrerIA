@@ -255,7 +255,7 @@ def texto_arquivo_lido(o_que, r):
 
 
 def _novo_programa_milhas(d, a, hoje):
-    """O salvarMilhas do app.js, num programa novo: o nome, de quem é, o saldo de hoje, o nível e o que vence."""
+    """O salvarMilhas do benefit-form.js, num programa novo: o nome, de quem é, o saldo de hoje, o nível e o que vence."""
     nome = values._texto(a.get("nome"), 40)
     if not nome:
         raise definitions.ErroFerramenta("Diga o programa.")

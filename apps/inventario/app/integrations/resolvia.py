@@ -45,8 +45,8 @@ def resolvia_on() -> bool:
 
 def resolvia_tela() -> str | None:
     """O endereço da
-    tela do ResolvIA no navegador (a tela do integracao.json de lá, ResolvIA 2.139.0), para a ficha abrir a janela Novo
-    item de lá (<tela>/?novo=item&janela=1&equipamento=<id>). Sem ela (um ResolvIA de antes, ou que nunca foi aberto), None."""
+     tela do ResolvIA no navegador (a tela do integracao.json de lá, ResolvIA), para a ficha abrir a janela Novo
+     item de lá (<tela>/?novo=item&janela=1&equipamento=<id>). Sem ela (um ResolvIA de antes, ou que nunca foi aberto), None."""
     if not resolvia_on():
         return None
     t = (resolvia_info() or {}).get("tela")
@@ -82,8 +82,8 @@ def resolvia_listas(states=None) -> list:
         for x in pub:
             if isinstance(x, dict) and str(x.get("id") or "").startswith("todo.") and len(out) < 200:
                 cor = str(x.get("cor") or "")
-                # prazo_app (ResolvIA 2.59.0): a list without dates whose deadline the ResolvIA keeps: the date goes in
-                # resolvia_comodo, not to Home Assistant (app)
+                # prazo_app: a list without dates whose deadline the ResolvIA keeps: the date goes in resolvia_comodo, not to Home Assistant
+                # (app)
                 app = prazos and x.get("prazo_app") is True
                 out.append({"id": str(x["id"]), "nome": " ".join(str(x.get("nome") or x["id"]).split())[:80],
                             "cor": cor if re.fullmatch(r"#[0-9a-fA-F]{6}", cor) else None, "prazo": (prazos and x.get("prazo") is True) or app,
@@ -129,8 +129,8 @@ def _do_resolvia(eid: str, chave: str) -> tuple[list, str]:
 
 
 def _falta(x: dict) -> dict:
-    """O que ainda vai ao ResolvIA de uma ligação da fila: o evento sem o que ele já tem e, 1.226.2, sem o que alguém mudou lá depois
-    (nem o de antes, o tinha, nem o daqui): a volta seguinte punha o daqui de novo por cima. {} quando não falta nada."""
+    """O que ainda vai ao ResolvIA de uma ligação da fila: o evento sem o que ele já tem e sem o que alguém mudou lá depois
+     (nem o de antes, o tinha, nem o daqui): a volta seguinte punha o daqui de novo por cima. {} quando não falta nada."""
     ev, info = x["ev"], resolvia_info() or {}
     if not isinstance(info.get("equipamentos"), dict):  # fechado, ou abrindo agora: nada a conferir
         return ev
@@ -271,9 +271,9 @@ def ligar_loop() -> None:
 
 def resolvia_tarefas(item_id: str) -> list:
     """As tarefas abertas ligadas ao item no ResolvIA: {lista, nome_lista, tarefa, prazo, uid?, iguais?, cal?, ev?}, as com
-    prazo primeiro (cal e ev: uma tarefa que o CronologIA leva ao ResolvIA, 1.174.0).
-    No ResolvIA, as tarefas de mesmo nome numa lista são uma só (a taskKey guarda os pontos, o cômodo e os equipamentos):
-    aparecem uma vez, com quantas há (iguais) quando há mais de uma, e o prazo mais perto."""
+     prazo primeiro (cal e ev: uma tarefa que o CronologIA leva ao ResolvIA).
+     No ResolvIA, as tarefas de mesmo nome numa lista são uma só (a taskKey guarda os pontos, o cômodo e os equipamentos):
+     aparecem uma vez, com quantas há (iguais) quando há mais de uma, e o prazo mais perto."""
     links = _links()
     ids = {item_id, *(j["id"] for j in juntar.clean_joined((store.STORE.item(item_id) or {}).get("joined")))}  # E os de quem o Juntar pôs nele
     nomes, out, espelho = None, [], None
@@ -356,8 +356,8 @@ def resolvia_nova(body: dict, user=None) -> dict:
             raise settings.ApiError(400, "Controlar prazos está desligado no ResolvIA.")
         if not lista["prazo"]:
             raise settings.ApiError(400, "Essa lista não aceita prazo.")
-    # já há uma aberta com esse nome na lista: no ResolvIA é a mesma tarefa (a taskKey), então não cria outra igual e
-    # este item entra junto dos que já estavam ligados a ela (antes, a nova trocava os equipamentos da que existia)
+    # já há uma aberta com esse nome na lista: no ResolvIA é a mesma tarefa (a taskKey), então não cria outra igual e este item entra junto
+    # dos que já estavam ligados a ela
     chave = task_key(tarefa)
     existe = next((t for t in _abertas(lista["id"]) if task_key(t.get("summary")) == chave), None)
     equips = [it["id"]]

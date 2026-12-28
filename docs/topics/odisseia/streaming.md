@@ -1,12 +1,12 @@
 ## Streamings da casa
 
-Em **Configurações › Opções › Streamings da casa**, marque os que a casa assina. Com pelo menos um marcado:
+Em **Configurações › Opções › Streamings da casa**, marque os que você assina. Com pelo menos um marcado:
 
 - **O que ver hoje** sorteia só o que está neles, por assinatura ou de graça. O que é só para alugar ou comprar fica de fora.
 - Em **Mídias**, o **Filtros** ganha **Dá para ver agora**. Jogos e livros ficam de fora.
 - **Qual streaming vale este mês**, também em Mídias, mostra quantos dos filmes e das séries por ver estão em cada um, os da casa e os outros. Toque num deles para ver quais são. O preço de cada assinatura fica no GerencIA.
 - **Avisar no celular** (desligado de início) manda um aviso quando um título do **Quero ver** entra num dos marcados: uma vez por título e streaming, no **Horário** escolhido, no máximo um por dia. O que já estava num streaming quando você o marcou não avisa.
-- **O que vai sair** (com a chave abaixo): o título de **Quero ver** que vai sair mostra o dia, como «Netflix: sai em 5 dias». **O que ver hoje** começa pelo que sai nos próximos 7 dias. O que continua em outro streaming da casa não ganha o aviso.
+- **O que vai sair** (com a chave abaixo): o título de **Quero ver** que vai sair mostra o dia, como «Netflix: sai em 5 dias». **O que ver hoje** começa pelo que sai nos próximos 7 dias. O que continua em outro streaming seu não ganha o aviso.
 - **Avisar antes de sair** (desligado de início; com a chave) manda uma vez por semana o que sai nos próximos 7 dias, no mesmo **Horário** e para as mesmas pessoas.
 
 A ficha de cada título continua mostrando todos os lugares.

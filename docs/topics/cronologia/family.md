@@ -4,7 +4,7 @@
 
 - **Tipo** e **Perfil**: mulher, homem, criança, cachorro, gato ou outro pet.
 - **Calendário**: um compromisso dela vai para ele, no **De quem** do Adicionar e pelo CorrerIA («jantar às 21h10 para a Ana»). Sem escolha, vale o calendário com o nome da pessoa, como «Pessoal (Ana)».
-- **Avisos no celular**: quem não tem celular avisa **Quem cuida** ou uma pessoa da casa.
+- **Avisos no celular**: quem não tem celular avisa **Quem cuida** ou uma pessoa.
 - **Cor**: aparece no avatar, nos botões de pessoa e no placar. Sem escolha, vale a cor do calendário da pessoa ou a próxima cor livre. O ResolvIA e o MemorIA usam as mesmas cores.
 - **Alergias**: o que a pessoa não pode comer: leite, lactose, glúten, ovo, amendoim, castanhas, soja, peixe, frutos do mar, gergelim ou o que você escrever em **Outra**, separado por vírgula. O EconomIA avisa na lista de compras. Um pet não tem esse campo. As alergias não vão para a internet; a IA da Conversa só as vê quando você pergunta das pessoas.
 

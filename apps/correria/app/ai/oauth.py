@@ -1,10 +1,9 @@
-"""O login das IAs (Claude, ChatGPT, Gemini…) no conector MCP do CorrerIA: OAuth 2.1 com PKCE (S256) e registro dinâmico de cliente (RFC 7591), o que
-elas pedem para um conector MCP. Também o client_id que é um endereço (Client ID Metadata Document, o CIMD do MCP): o CorrerIA lê o documento do
-cliente nesse endereço, em vez do registro. Sem senha: ao conectar, a página do CorrerIA mostra um código e alguém da casa aprova o pedido no
-painel do Home Assistant (onde já está logado). A conexão fica com a pessoa que aprovou.
+"""O login das IAs (Claude, ChatGPT, Gemini…) no conector MCP: OAuth 2.1 com PKCE (S256), com o registro dinâmico de cliente (RFC 7591) ou
+com o client_id que é um endereço (Client ID Metadata Document), de onde o CorrerIA lê o documento do cliente.
 
-Em /data/mcp.json ficam os clientes registrados e as conexões (os tokens só como hash, SHA-256). Os pedidos e os códigos de autorização ficam na
-memória (valem poucos minutos)."""
+Sem senha: ao conectar, a página do CorrerIA mostra um código, e alguém da casa aprova o pedido no painel do Home Assistant, onde já está
+logado. A conexão fica com quem aprovou. Em /data/mcp.json ficam os clientes e as conexões (os tokens só como hash, SHA-256); os pedidos
+e os códigos de autorização ficam na memória e valem poucos minutos."""
 import base64
 import hashlib
 import http.client
@@ -22,7 +21,7 @@ from datetime import datetime
 ESCOPO = "casa"
 MAX_CLIENTES = 50
 MAX_PEDIDOS = 20         # esperando aprovação ao mesmo tempo
-MAX_POR_IP = 2  # a revisão: de um mesmo endereço
+MAX_POR_IP = 2  # de um mesmo endereço
 MAX_REGISTROS = 10  # Por minuto, de um mesmo endereço (para se registrar não precisa de login)
 PEDIDO_VALE = 10 * 60    # para aprovar
 CODIGO_VALE = 5 * 60     # o código de autorização, para trocar pelo token
@@ -66,7 +65,7 @@ def _uri_ok(u):
 
 
 def _cimd_url(u):
-    """Um client_id que é um endereço (CIMD): https, com caminho, sem fragmento, sem usuário, sem. nem.. no caminho."""
+    """Um client_id que é um endereço (CIMD): https, com caminho, sem fragmento, sem usuário e sem «.» nem «..» no caminho."""
     try:
         p = urllib.parse.urlparse(u)
     except ValueError:
@@ -93,8 +92,8 @@ class _SemRedirecionar(urllib.request.HTTPRedirectHandler):
 
 
 def _ligar(ips, porta, *r):
-    """Um endereço de cada vez, como o socket.create_connection faz com os de um nome. Antes, só o primeiro; numa casa sem IPv6, a IA que responde um
-    IPv6 na frente nunca ligava."""
+    """Um endereço de cada vez, como o socket.create_connection faz com os de um nome: numa casa sem IPv6, o primeiro pode ser um IPv6 que
+    nunca liga."""
     for ip in ips[:-1]:
         try:
             return socket.create_connection((ip, porta), *r)
@@ -104,8 +103,8 @@ def _ligar(ips, porta, *r):
 
 
 class _NosIPs(urllib.request.HTTPSHandler):
-    """A revisão: conecta nos IPs que foram conferidos (o certificado continua sendo o do nome). Antes, o urllib resolvia o
-    nome de novo, e um DNS que muda de resposta (DNS rebinding) levava o pedido para a rede da casa."""
+    """Conecta nos IPs que foram conferidos; o certificado continua sendo o do nome. Se o urllib resolvesse o nome de novo, um DNS que muda
+    de resposta (DNS rebinding) levaria o pedido para a rede da casa."""
 
     def __init__(self, ips):
         super().__init__()
@@ -247,8 +246,8 @@ class Autorizacao:
         with self.trava:
             d = self._ler()
             if cid not in d["clientes"] and len(d["clientes"]) >= MAX_CLIENTES:
-                # tira os mais velhos. Ficam os que têm conexão e os que estão no meio de uma: com o pedido à espera da aprovação ou com o código por
-                # trocar. Antes, 60 registros seguidos derrubavam o pedido de verdade.
+                # Tira os mais velhos, menos os que têm conexão e os que estão no meio de uma (o pedido à espera da aprovação ou o código
+                # por trocar): uma enxurrada de registros não derruba um pedido de verdade.
                 self._limpar()
                 meio = [p for p in self.pedidos.values() if p["estado"] == "esperando"] + list(self.codigos.values())
                 usados = {c.get("cliente") for c in (*d["conexoes"].values(), *meio)}
@@ -418,7 +417,7 @@ class Autorizacao:
                 self._autenticado(d, c["cliente"], segredo)
                 agora = self.agora()
                 con = {"cliente": c["cliente"], "nome": c["nome"], "pessoa": c["pessoa"], "criado": int(agora), "usado": int(agora)}
-                if c.get("so_ver"):  # sem ele, a conexão é de Ver e mudar (as de antes da 1.166.0 também)
+                if c.get("so_ver"):  # sem ele, a conexão é de Ver e mudar (as de antes também)
                     con["so_ver"] = True
                 conid = "x-" + secrets.token_hex(6)
                 d["conexoes"][conid] = con
@@ -448,8 +447,8 @@ class Autorizacao:
 
     @staticmethod
     def _autenticado(d, cliente, segredo):
-        """A revisão: o cliente com segredo (registrado como confidencial) precisa mandar o segredo. Antes, o pedido sem ele
-        (ou sem o client_id) passava: o código ou a renovação de um cliente confidencial valia sem o segredo."""
+        """O cliente registrado como confidencial precisa mandar o segredo, também quando o pedido vem sem o client_id: o código e a
+        renovação dele não valem sem isso."""
         cli = d["clientes"].get(cliente) or {}
         if cli.get("segredo") and not (segredo and secrets.compare_digest(cli["segredo"], _hash(segredo))):
             raise ErroOAuth("invalid_client", "Segredo do cliente inválido.", 401)

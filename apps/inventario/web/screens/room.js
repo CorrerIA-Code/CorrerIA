@@ -12,8 +12,7 @@ import { SO_NOME, catalogarBtn, emptyMark, novoBtn } from "./home.js";
 import { alca } from "./room-forms.js";
 import { matches } from "./search.js";
 
-// -- cômodo
-// 1.226.0, IN-R05: a zona de um endereço (o nome como está ou sem os acentos); "" se o cômodo não tem mais
+// -- cômodo. A zona de um endereço (o nome como está ou sem os acentos); "" se o cômodo não tem mais
 export const zonaDe = (id, nome) => { const zs = nome ? zonesOf(id) : []; return zs.find((z) => z === nome) || zs.find((z) => norm(z).trim() === norm(nome).trim()) || ""; };
 export const zonaAqui = () => (base.name === "room" ? zonaDe(base.id, base.q && base.q.zona) : "");
 // a tela de uma zona (o QR Code da etiqueta): o nome dela, o cômodo e só os itens dela
@@ -76,8 +75,8 @@ export function zonesHtml(id) {
   const toks = tokens((!zona && roomFilter[id]) || ""); // a tela de uma zona não tem a busca nem o Agrupar por
   const list = toks.length ? all.filter((it) => matches(it, toks)) : all;
   if (!list.length) return buscaNada("room-filter");
-  // Agrupar por Zona (com as zonas ligadas), Categoria ou Nenhum; cada grupo com o ícone, o nome, quantos e o valor, que fecha pelo nome (o aparelho
-  // lembra) 1.138.0: o Agrupar por saiu daqui para logo embaixo da busca (viewRoom), antes das fotos do cômodo
+  // Agrupar por Zona (com as zonas ligadas), Categoria ou Nenhum; cada grupo com o ícone, o nome, quantos e o valor, que fecha pelo nome (o
+  // aparelho lembra). O Agrupar por saiu daqui para logo embaixo da busca (viewRoom), antes das fotos do cômodo
   const como = zona ? "" : comodoComo();
   // A linha da contagem (quantos e a soma, o Fechar tudo e o Selecionar, como nos Consumíveis); marcados, o Pôr à venda e o Alterar do Buscar (o
   // selEdit)

@@ -206,7 +206,7 @@ class Handler(Pedido):
             self.drain()
             if settings.disco_cheio(e):  # Outro arquivo que não coube (um envio, as pesquisas da IA)
                 return self.send_json({self._erro: settings.DISCO_CHEIO}, 507)
-            self.send_json({self._erro: "Erro interno. Tente de novo."}, 500)  # a revisão: o detalhe fica no log, não vai à tela
+            self.send_json({self._erro: "Erro interno. Tente de novo."}, 500)  # o detalhe fica no log, não vai à tela
 
     def so_quem_administra(self, path):
         """Importar (já no começo do envio), restaurar e apagar tudo, só

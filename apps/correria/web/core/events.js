@@ -19,8 +19,8 @@ import { alternarConversa } from "./panel-messages.js";
 import { render } from "./render.js";
 import { S } from "./state.js";
 
-// Últimas chamadas aberta continua aberta quando a tela se redesenha (a cada poucos segundos). Vale o toque no título; o toggle também vem de uma
-// que já nasce aberta (os Últimos pedidos no computador), e passava por um toque da pessoa
+// As Últimas chamadas abertas continuam abertas quando a tela se redesenha. Vale o toque no título: o toggle também vem de uma que já nasce
+// aberta (os Últimos pedidos no computador)
 document.addEventListener('click', ev => {
   const s = ev.target.closest && ev.target.closest('details > summary'), d = s && s.parentElement;
   if (!d) return;
@@ -86,8 +86,7 @@ document.addEventListener('input', ev => {
    quebra a linha. */
 let teclaDeVerdade = false;
 document.addEventListener('keydown', ev => { if (ev.key && ev.key.length === 1 && ev.keyCode !== 229 && !ev.isComposing) teclaDeVerdade = true; }, true);
-// O celular é o aparelho cujo jeito principal de usar é o dedo (antes, uma caneta ou um mouse que o aparelho dissesse ter já fazia o Enter enviar);
-// com uma tecla de verdade apertada, é teclado
+// O celular é o aparelho cujo jeito principal de usar é o dedo; com uma tecla de verdade apertada, é teclado
 export const noCelular = () => matchMedia('(hover: none) and (pointer: coarse)').matches;
 const comTeclado = () => teclaDeVerdade || !noCelular();
 document.addEventListener('keydown', ev => {
@@ -114,7 +113,7 @@ document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && ev.target.id === 'ch-txt' && comTeclado()) { ev.preventDefault(); enviarConversa(); }
   if (ev.key === 'Enter' && !ev.isComposing && ev.target.id === 'ch-ed-txt') { ev.preventDefault(); perguntaNova(); }
   if (ev.key === 'Enter' && !ev.isComposing && ev.target.dataset && ev.target.dataset.edI != null) { ev.preventDefault(); ev.target.blur(); }
-  // 1.169.0 (o padrão da família): num campo de uma linha de um cartão, o Enter faz o botão verde de baixo dele (Salvar, Concluir)
+  // num campo de uma linha de um cartão, o Enter faz o botão verde de baixo dele (Salvar, Concluir)
   if (ev.key === 'Enter' && !ev.isComposing && !ev.defaultPrevented && ev.target.matches && ev.target.matches('.card input.inp:not([readonly]):not([type="search"])') && !document.getElementById('janela')) {
     const verde = [...ev.target.closest('.ch-ed-nova, .sub-box, .card').querySelectorAll('.btn.pri')].find(b => !b.disabled && ev.target.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
     if (verde) { ev.preventDefault(); verde.click(); }
@@ -140,8 +139,8 @@ document.addEventListener('paste', ev => {
   if (!S.ch.fonte) S.ch.fonte = 'arquivo';
   anexarArquivos(fs);
 });
-/* Com a janela de escolher o arquivo aberta, a tela se redesenha (lê o servidor a cada poucos segundos) e o campo sai da página: o arquivo escolhido
-   se perdia. O campo tocado fica guardado e avisa também quando já saiu */
+/* Com a janela de escolher o arquivo aberta, a tela se redesenha e o campo sai da página, com o arquivo escolhido. Por isso o campo
+   tocado fica guardado e avisa também quando já saiu */
 export function escolherArquivo(i) {
   if (!i) return;
   i.onchange = () => { if (!i.isConnected) arquivoEscolhido(i); };
@@ -229,10 +228,9 @@ document.addEventListener('change', async ev => {
   }
 });
 
-/* ---------- Arrastar para o lado na conversa: as outras conversas da lista, como os outros apps trocam de aba (dedo para a
-   esquerda: a seguinte da lista, mais antiga; para a direita: a anterior, mais nova; a conversa nova, ainda vazia, vem antes
-   de todas). Não vale começando na borda da tela (é o Voltar do celular), num campo, numa fileira que rola para o lado, com
-   a câmera aberta, fora da conversa ou enquanto a IA responde. */
+/* Arrastar para o lado na Conversa troca de conversa: o dedo para a esquerda, a seguinte da lista (mais antiga); para a direita, a
+   anterior; a nova, ainda vazia, vem antes de todas. Não vale começando na borda da tela (é o Voltar do celular), num campo, numa
+   fileira que rola para o lado, com a câmera aberta ou enquanto a IA responde. */
 arrastarTelas({ pode: () => !S.tela && !CAM && !S.ch.fala, trocar: trocarConversa });
 function deslizar(d, fim) {  // a conversa entra do lado para onde o dedo foi; no fim da lista, só um toque de leve
   const el = $('#ch-lista');

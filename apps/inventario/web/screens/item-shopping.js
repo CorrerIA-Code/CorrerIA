@@ -115,7 +115,7 @@ export async function linhaCompra(it, b) {
   try {
     const r = await API.get(`api/economia/compras?item=${encodeURIComponent(it.id)}`);
     const c = r.compras || {};
-    // O botão dizia Pôr e alguém já tinha posto: fica na lista (antes, o toque tirava)
+    // O botão dizia Pôr e alguém já tinha posto: fica na lista
     if (c.na_lista && !NA_LISTA.has(it.id)) { ficou(c); naLista(); return; }
     // E o contrário: o botão dizia Tirar, e já tinham comprado ou tirado lá (o toque punha de volta)
     if (!c.na_lista && NA_LISTA.has(it.id)) { ficou(c); toast(`${it.name} já não estava na lista de compras.`); return; }
@@ -163,7 +163,7 @@ export const PRAZOS = [["", "Sem prazo"], [0, "Hoje"], [1, "Amanhã"], [7, "Em 7
 // A Garantia até (o valor: os meses a partir de hoje)
 export const CHEGOU = [["", "Não", "close"], ["hoje", "Chegou hoje", "sun"], ["ontem", "Chegou ontem", "history"], ["outra", "Outro dia", "calendar"]];
 export const GARANTIAS = [["", "Sem garantia", "close"], ["12", "Em 1 ano", "calendar"], ["24", "Em 2 anos", "calendar"], ["outra", "Outra data", "calendar"]];
-// IN-R46: a Validade de um consumível (o valor: os meses a partir de hoje)
+// a Validade de um consumível (o valor: os meses a partir de hoje)
 export const VALIDADES = [["", "Sem validade", "close"], ["1", "Em 1 mês", "calendar"], ["6", "Em 6 meses", "calendar"], ["12", "Em 1 ano", "calendar"],
   ["24", "Em 2 anos", "calendar"], ["outra", "Outra data", "calendar"]];
 export const PRAZO_IC = { "": "close", 0: "sun", 1: "clock", 7: "calendar", 30: "calendar" };

@@ -32,7 +32,7 @@ $('impArq').addEventListener('change', function(){
 function importaPlanilha(f){
   var msg = $('impMsg');
   if (MODO !== 'addon'){ msg.className = 'hint'; msg.textContent = 'No Home Assistant, a planilha do Exportar volta para a lista.'; return; }
-  // 1.121.0 (o texto da família): o servidor aceita até 8 MB em base64, uns 5 MB de planilha
+  // o servidor aceita até 8 MB em base64, uns 5 MB de planilha
   if (f.size > 5 * 1024 * 1024){ msg.className = 'hint err'; msg.textContent = 'O arquivo passa de 5 MB, o máximo para importar.'; return; }
   var leitor = new FileReader();
   leitor.onload = function(){

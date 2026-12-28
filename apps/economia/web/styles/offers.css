@@ -45,7 +45,7 @@ li.deal > .off{grid-column:2;justify-self:start}
   li.deal{grid-template-columns:minmax(0,1fr) auto auto;gap:8px 14px}
   li.deal > .d-txt{grid-column:1}
   li.deal > .price{grid-column:2;flex-flow:column;align-items:flex-end;gap:0}
-  /* Sem desconto, o preço fica na direita (antes, um espaço vazio no lugar do desconto o deixava no meio) */
+  /* Sem desconto, o preço fica na direita */
   li.deal > .price.so-preco{grid-column:2 / 4}
   li.deal > .price > .por{order:0}
   li.deal > .price > .por + .de{width:auto;min-width:0;margin-right:0}
@@ -91,7 +91,7 @@ li.deal > .cmp{width:0;min-width:100%}  /* O nome comprido de uma loja não alar
 .ia-st.ok::before{background:var(--accent)}
 .ia-st.erro::before{background:var(--deal)}
 .uso-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:4px 0 12px}
-/* 1.125.0 (o Uso da IA no visual do InventarIA): os quadros com a borda, as barras cinza e o dia escolhido na cor do app */
+/* os quadros com a borda, as barras cinza e o dia escolhido na cor do app */
 .uso-tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .uso-tile .k{font-size:13px;color:var(--muted)}
 .uso-tile .v{font-family:var(--font-display);font-weight:700;font-size:23px;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums}

@@ -1,5 +1,7 @@
 ## Folhas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/virar.png" width="260" alt="Virar a página"></p>
+
 A tela **Folhas** mostra as folhas dos blocos, da mais nova para a mais antiga: a primeira linha do texto, o bloco e quando mudou. Toque numa para abrir; o Voltar traz a lista no mesmo lugar.
 
 - **Procurar**: uma ou mais palavras, em qualquer ordem e sem acentos. «ração rex» acha «Ração do Rex». A folha com a frase como você escreveu vem antes. O nome do bloco também vale. Cada folha achada mostra o pedaço do texto.

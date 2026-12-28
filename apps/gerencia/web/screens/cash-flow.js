@@ -456,10 +456,10 @@ export function caixaDoMes(h = hoje()) {
   return { mes: ym, fim: round2(s), negativo_em: neg, sinal: neg ? 'ruim' : 'bom',
     texto: neg ? `O caixa fica negativo em ${neg.slice(8, 10)}/${neg.slice(5, 7)}` : 'O caixa fecha o mês positivo' };
 }
-// Quanto o patrimônio subiu ou caiu em 12 meses, pelo histórico (o variacao_patrimonio do graficos.py): o último ponto contra o último de um ano
-// antes; com menos de um ano, contra o primeiro (de outro mês). Subiu é bom, caiu é ruim 1.170.0: a frase da Evolução do patrimônio, a mesma nos
-// Gráficos e na Evolução do Investimentos: a do variacaoPatrimonio, pelo De quem (Todos, Meus ou Terceiros); com um banco ou uma pessoa no Filtros,
-// nenhuma (o histórico é só do De quem)
+// Quanto o patrimônio subiu ou caiu em 12 meses, pelo histórico (o variacao_patrimonio do graficos.py): o último ponto contra o último de
+// um ano antes; com menos de um ano, contra o primeiro (de outro mês). Subiu é bom, caiu é ruim. A frase da Evolução do patrimônio, a mesma
+// nos Gráficos e na Evolução do Investimentos: a do variacaoPatrimonio, pelo De quem (Todos, Meus ou Terceiros); com um banco ou uma pessoa
+// no Filtros, nenhuma (o histórico é só do De quem)
 export function fraseVariacao(g) {
   const u = S.ui, v = g.length && !u.banco && !(u.filtro === 'terc' && u.pessoa)
     ? variacaoPatrimonio(u.filtro === 'meus' ? 'meu' : u.filtro === 'terc' ? 'terceiros' : 'total') : null;

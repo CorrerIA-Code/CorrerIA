@@ -209,7 +209,7 @@ def r_nfce_foto(h, query):
 
 
 def r_nfce_separar(h, query):
-    """IN-V01: a categoria do GerencIA de cada produto da nota, na ordem dela: {cats}. Só lê."""
+    """a categoria do GerencIA de cada produto da nota, na ordem dela: {cats}. Só lê."""
     body = h.read_body() or {}
     itens, cats = body.get("itens"), body.get("categorias")
     if not isinstance(itens, list) or not isinstance(cats, list) or len(itens) > 500 or not all(isinstance(x, dict) for x in itens):
@@ -218,7 +218,7 @@ def r_nfce_separar(h, query):
 
 
 def r_nfce_gasto_desfazer(h, query):
-    """IN-V01: o Desfazer do gasto que acabou de ir: a compra inteira sai do GerencIA, e a nota volta a esperar o gasto."""
+    """o Desfazer do gasto que acabou de ir: a compra inteira sai do GerencIA, e a nota volta a esperar o gasto."""
     body = h.read_body() or {}
     chave, compra = body.get("chave"), str(body.get("compra") or "")
     if not correria_browser.COMPRA_ID.fullmatch(compra):
@@ -302,7 +302,7 @@ def r_nfce_salvar(h, query):
     bodies, n_cons, n_itens, renovar = [], 0, 0, []
     ger = body.get("gerencia")
     gasto = isinstance(ger, dict) and bool(ger.get("ativo"))
-    # IN-P01: o gasto no crédito de um cartão com garantia estendida: os itens da casa já guardam em qual foi, e o dia
+    # o gasto no crédito de um cartão com garantia estendida: os itens da casa já guardam em qual foi, e o dia
     no_cartao = {"id": ger["conta"], "em": min(clean.anexo_dia(data_n[:10]), news.news_today().isoformat())} if gasto and ger.get("cartao") and warranty.cartao_on() \
         and any(c["id"] == ger.get("conta") for c in gerencia.gerencia_cartoes() or []) else None
 

@@ -64,7 +64,7 @@ class Itens:
             if aparelhos.clean_pilha(body.get("pilha")):  # IN-N02
                 it["pilha"] = aparelhos.clean_pilha(body["pilha"])
             ha = self._livres(body.get("ha"), None, calado=restore)
-            if ha:  # IN-N01: os aparelhos do Home Assistant (no Desfazer, os que ninguém ligou nesse meio tempo)
+            if ha:  # os aparelhos do Home Assistant (no Desfazer, os que ninguém ligou nesse meio tempo)
                 it["ha"] = ha
             if self._medidor(body.get("medidor"), None, calado=restore):  # IN-S02
                 it["medidor"] = self._medidor(body["medidor"], None, calado=restore)
@@ -101,7 +101,7 @@ class Itens:
                 it["archived"] = body["archived"][:40]
                 if isinstance(body.get("replacedBy"), str) and settings.SAFE_ID.fullmatch(body["replacedBy"]):
                     it["replacedBy"] = body["replacedBy"]
-        if room.get("kind") != "consumiveis" and body.get("card"):  # IN-P01: por último: a conta usa o dia da compra
+        if room.get("kind") != "consumiveis" and body.get("card"):  # por último: a conta usa o dia da compra
             self._cartao(it, body["card"], livre=restore)
         seqs = {i.get("seq") for i in self.data["items"] if i["room"] == room["id"]}
         it["seq"] = want_seq if isinstance(want_seq, int) and want_seq > 0 and want_seq not in seqs else self.next_seq(room["id"])
@@ -114,8 +114,8 @@ class Itens:
         return it
 
     def _livres(self, ids, iid, calado=False) -> list:
-        """IN-N01: os aparelhos do Home Assistant que este item pode ter. Cada um é de um item só: já em outro, 409 com o nome
-        dele (calado, no Desfazer: fica com quem está)."""
+        """os aparelhos do Home Assistant que este item pode ter. Cada um é de um item só: já em outro, 409 com o nome
+         dele (calado, no Desfazer: fica com quem está)."""
         ha = aparelhos.clean_ha(ids)
         dono = {x: i for i in self.data["items"] if i["id"] != iid for x in i.get("ha") or []}
         if not calado and (outro := next((dono[x] for x in ha if x in dono), None)):
@@ -123,7 +123,7 @@ class Itens:
         return [x for x in ha if x not in dono]
 
     def _medidor(self, v, iid, calado=False) -> str:
-        """IN-S02: o medidor de luz deste item. Como o aparelho, um medidor é de um item só."""
+        """o medidor de luz deste item. Como o aparelho, um medidor é de um item só."""
         v = luz.clean_medidor(v)
         outro = next((i for i in self.data["items"] if v and i["id"] != iid and i.get("medidor") == v), None)
         if outro and not calado:
@@ -353,9 +353,9 @@ class Itens:
 
     @staticmethod
     def _embalagem(it, body, new):
-        """IN-R46: a validade e o lote são da embalagem. O comprado de novo (_comprado) tira os da antiga; os gravados
-        do dia da compra em diante ficam (hoje ou, numa Nota fiscal, o _compra): a pessoa leu o código da nova e só depois tocou no
-        Comprei hoje. A validade que já passou é sempre da antiga. valAt: quando a validade ou o lote mudou."""
+        """a validade e o lote são da embalagem. O comprado de novo (_comprado) tira os da antiga; os gravados
+         do dia da compra em diante ficam (hoje ou, numa Nota fiscal, o _compra): a pessoa leu o código da nova e só depois tocou no
+         Comprei hoje. A validade que já passou é sempre da antiga. valAt: quando a validade ou o lote mudou."""
         hoje = dates.now_iso()[:10]
         if body.get("_comprado") is True and (str(it.get("valAt") or "")[:10] < min(clean.anexo_dia(body.get("_compra")) or hoje, hoje) or "" < dates.validade_de(it) < hoje):
             new.update(validade="", lote="")
@@ -459,7 +459,7 @@ class Itens:
                             it["replacedBy"] = new["replacedBy"]
                     else:
                         it.pop("archived", None), it.pop("replacedBy", None)
-                if self.is_cons(it["room"]):  # a revisão: como no update_item, um consumível não tem venda nem garantia
+                if self.is_cons(it["room"]):  # como no update_item, um consumível não tem venda nem garantia
                     it.pop("sale", None), it.pop("warranty", None), it.pop("arrived", None), it.pop("lentTo", None), it.pop("lentAt", None)
                     it.pop("ha", None), it.pop("pilha", None), it.pop("medidor", None), it.pop("pecas", None)
                     it.pop("card", None)

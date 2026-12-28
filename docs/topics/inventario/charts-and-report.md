@@ -1,5 +1,7 @@
 ## Gráficos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/graficos.png" width="260" alt="Os gráficos"></p>
+
 Em **Mais › Gráficos**. A frase de cada um fica verde na notícia boa e vermelha na ruim.
 
 - **Resumo**: o patrimônio, quantos itens, o valor médio e quantos têm foto.

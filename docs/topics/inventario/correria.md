@@ -1,6 +1,6 @@
 **O que dá para pedir**:
 
-- O resumo da casa: o total, os cômodos, os bens, as categorias e o que pede uma ação, como no Agora.
+- O resumo: o total, os cômodos, os bens, as categorias e o que pede uma ação, como no Agora.
 - Buscar por nome, uso, cômodo, zona, categoria, valor ou pelo que falta preencher, e ver um item.
 - Cadastrar um ou vários itens, editar, mover, duplicar, juntar e apagar. Ver os **Apagados** e trazer de volta. Mudar a categoria de vários de uma vez.
 - Criar, renomear, conferir e apagar um cômodo (vazio), mudar a ordem deles e pôr a foto da conversa num cômodo. Criar, mudar e apagar categorias.

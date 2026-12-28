@@ -25,8 +25,7 @@ def secao_afim(item, sec):
     return False
 
 
-# 1.110.2 (a simulação: a ração «… Arroz Integral» no «Arroz integral», o «Extrato de Própolis» no «Extrato de tomate»): a
-# seção de bicho só vale para o item de pet shop; a de saúde, numa loja de outra categoria, só para o item de farmácia
+# a seção de bicho só vale para o item de pet shop; a de saúde, numa loja de outra categoria, só para o item de farmácia
 SECOES_PET = {"pet", "pets", "petshop", "cachorro", "cachorros", "cao", "caes", "gato", "gatos", "aquario", "aquarismo", "racao",
               "racoes", "roedores", "passaros", "filhotes"}
 SECOES_SAUDE = {"saude", "saudaveis", "saudavel", "medicamento", "medicamentos", "remedio", "remedios", "suplemento", "suplementos",
@@ -89,9 +88,10 @@ def filtra_secao(item, loja, cand, eans, cat_item=None, cat_loja=None):
 
 
 def similares_vtex(chave, regiao, item, cand, n=6):
-    """Os parecidos da mesma seção da loja ("sobrecoxa" e "asa" para quem pediu "coxinha da asa"), na mesma medida (quilo ou litro), do mais barato
-    para o mais caro: a página marca os que saem mais em conta (antes, só esses). Só com seção de 2 níveis ou mais: "Açougue" sozinho junta boi,
-    porco e frango."""
+    """Os parecidos da mesma seção da loja ("sobrecoxa" e "asa" para quem pediu "coxinha da asa"), na mesma medida (quilo ou litro), do mais
+    barato
+     para o mais caro: a página marca os que saem mais em conta. Só com seção de 2 níveis ou mais: "Açougue" sozinho junta boi,
+     porco e frango."""
     conta = {}
     for c in cand:
         if c.get("secao") and "/" in c["secao"]:

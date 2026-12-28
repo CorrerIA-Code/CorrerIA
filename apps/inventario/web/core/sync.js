@@ -54,7 +54,7 @@ function haOpen(p) {
   else if (p.startsWith("/ir/")) { // O Abrir da Conversa do CorrerIA
     try { abrirCaminho(p.slice(4)); } catch { /* um endereço quebrado */ }
   }
-  // As telas da barra lateral (a aba nova do botão do meio do mouse): o resto do endereço é a rota da tela 1.186.0: a página de um item (/i/<id>, o
+  // As telas da barra lateral (a aba nova do botão do meio do mouse): o resto do endereço é a rota da tela. A página de um item (/i/<id>, o
   // aviso de um recall)
   else if (/^\/([ci]\/[^/]+|[a-z]+(\/[a-z]+)?)$/.test(p)) nav(`#${p}`);
 }

@@ -24,7 +24,7 @@ export function tarefasHtml(it) {
   if (!st) return `<p class="muted">Carregando…</p>`;
   if (st.erro) return naoVeio(st.erro, 'data-act="de-novo" data-de="tarefas"');
   if (!st.lista.length) return `<p class="muted">Nenhuma tarefa aberta.</p>`;
-  // O ✓ à esquerda conclui; o toque no nome abre a janela da tarefa no próprio ResolvIA 1.174.0: uma manutenção ou rotina do CronologIA (o cal e o
+  // O ✓ à esquerda conclui; o toque no nome abre a janela da tarefa no próprio ResolvIA: uma manutenção ou rotina do CronologIA (o cal e o
   // ev) abre o Editar de lá, também sem a tela do ResolvIA
   return `<ul class="tlist">${st.lista.map((t, k) => { const abre = podeAbrir(t); return `<li class="trow"><button type="button" class="tchk" data-act="tarefa-concluir" data-id="${esc(it.id)}" data-k="${k}" aria-label="Concluir: ${esc(t.tarefa)}" title="Concluir">${ic("check")}</button><${abre ? `button type="button" class="tabre" data-act="tarefa-abrir" data-id="${esc(it.id)}" data-k="${k}"` : `div class="tabre"`}><span class="ttx"><b>${esc(t.tarefa)}</b><span>${esc(t.nome_lista)}${t.prazo ? ` · ${esc(prazoCurto(t.prazo))}` : ""}${t.iguais > 1 ? ` · ${int(t.iguais)} iguais na lista` : ""}</span></span>${abre ? `${ic("chev")}</button>` : "</div>"}</li>`; }).join("")}</ul>`;
 }
@@ -58,12 +58,12 @@ export function loadTarefas(it, again = false) {
     .then((r) => { if (TAREFAS.id === it.id) { TAREFAS.st = { lista: r.tarefas || [], consertos: r.consertos || [] }; paintTarefas(it); } })
     .catch((e) => { if (TAREFAS.id === it.id) { TAREFAS.st = { erro: e }; paintTarefas(it); } });
 }
-/* A Nova tarefa é a janela Novo item do próprio ResolvIA, num quadro (iframe) da mesma origem: <tela>/?novo=item&janela=1&equipamento=<id> (o
-   contrato do Adicionar pelo CorrerIA, ResolvIA 2.139.0, que já abre com este item escolhido). Ela avisa pronto, salvo e fechou; o X dela, o Voltar,
-   o Esc e o toque fora daqui mandam o fechar (com uma mudança, ela pergunta se salva). Sem a tela, ou sem o pronto em 10 s, a janela daqui
-   (openTarefaNova). */
-/* Com a tarefa (t), a janela dela no ResolvIA 2.140.0: <tela>/?novo=item&janela=1&editar=<uid ou nome>&lista=<todo.x>; o salvo vem depois de mudar,
-   resolver ou apagar, e a lista daqui vem de novo. */
+/* A Nova tarefa é a janela Novo item do próprio ResolvIA, num quadro (iframe) da mesma origem:
+   <tela>/?novo=item&janela=1&equipamento=<id> (o contrato do Adicionar pelo CorrerIA, ResolvIA, que já abre com este item escolhido).
+   Ela avisa pronto, salvo e fechou; o X dela, o Voltar, o Esc e o toque fora daqui mandam o fechar (com uma mudança, ela pergunta se
+   salva). Sem a tela, ou sem o pronto em 10 s, a janela daqui (openTarefaNova). */
+/* Com a tarefa (t), a janela dela no ResolvIA: <tela>/?novo=item&janela=1&editar=<uid ou nome>&lista=<todo.x>; o salvo vem depois de
+   mudar, resolver ou apagar, e a lista daqui vem de novo. */
 export function openNovoResolvia(it, t = null) {
   const url = t ? `${S.resolviaTela}/?novo=item&janela=1&editar=${encodeURIComponent(t.uid || t.tarefa)}&lista=${encodeURIComponent(t.lista)}`
     : `${S.resolviaTela}/?novo=item&janela=1&equipamento=${encodeURIComponent(it.id)}`;
@@ -77,8 +77,9 @@ export function openNovoResolvia(it, t = null) {
     semResposta: () => { if (t) toast("O ResolvIA não abriu. Tente de novo."); else openTarefaNova(it); },
   });
 }
-/* A manutenção ou a rotina que o CronologIA leva ao ResolvIA abre o Editar dela, num quadro da mesma origem: <tela>/?editar=<cal>|<ev>&janela=1
-   (CronologIA 1.183.0). O evento que ela não acha (fechou com o erro) ou sem o pronto em 10 s: a janela da tarefa no ResolvIA, ou o aviso. */
+/* A manutenção ou a rotina que o CronologIA leva ao ResolvIA abre o Editar dela, num quadro da mesma origem:
+   <tela>/?editar=<cal>|<ev>&janela=1. O evento que ela não acha (fechou com o erro) ou sem o pronto em 10 s: a janela da tarefa no
+   ResolvIA, ou o aviso. */
 export function abrirTarefa(it, t) {
   if (!daCronologia(t)) { openNovoResolvia(it, t); return; }
   const noResolvia = () => { if (S.resolviaTela) openNovoResolvia(it, t); else toast("O CronologIA não abriu. Tente de novo."); };
@@ -94,9 +95,9 @@ export function abrirTarefa(it, t) {
     semResposta: noResolvia,
   });
 }
-/* A janela Nova folha do próprio MemorIA, num quadro da mesma origem: <tela>/?novo=folha&janela=1&equipamento=<id>&nome=<nome> (MemorIA 1.98.0: a
-   folha vai para o bloco ligado ao item; sem nenhum, ele cria antes o bloco com o nome do item, ligado a ele). Salva ou fechada, a lista daqui vem
-   de novo (um bloco novo pode ter ficado mesmo sem a folha). */
+/* A janela Nova folha do próprio MemorIA, num quadro da mesma origem: <tela>/?novo=folha&janela=1&equipamento=<id>&nome=<nome> (MemorIA:
+   a folha vai para o bloco ligado ao item; sem nenhum, ele cria antes o bloco com o nome do item, ligado a ele). Salva ou fechada, a
+   lista daqui vem de novo (um bloco novo pode ter ficado mesmo sem a folha). */
 export function openNovaFolha(it) {
   janelaDoApp({
     url: `${S.memoriaTela}/?novo=folha&janela=1&equipamento=${encodeURIComponent(it.id)}&nome=${encodeURIComponent(it.name)}`,
@@ -170,7 +171,7 @@ export function openTarefaNova(it) {
   let listas = [];
   const slot = $('[data-slot="tn-listas"]', entry.dlg);
   const escolhida = () => (form.querySelector('input[name="lista"]:checked') || {}).value || "";
-  const prazoOk = () => { const l = listas.find((x) => x.id === escolhida()); $("[data-tn-prazo]", entry.dlg).hidden = !(l && l.prazo); };  // 1.186.0 (T12): sem o «Guardado no ResolvIA»
+  const prazoOk = () => { const l = listas.find((x) => x.id === escolhida()); $("[data-tn-prazo]", entry.dlg).hidden = !(l && l.prazo); };  // sem o «Guardado no ResolvIA»
   API.get("api/resolvia/listas").then((r) => {
     listas = r.listas || [];
     if (!listas.length) { err.hidden = false; err.textContent = "Nenhuma lista do ResolvIA aceita tarefa nova."; slot.replaceChildren(); return; }

@@ -17,8 +17,8 @@ import { buscaOn, linkFora } from "./item-research.js";
 import { NA_LISTA } from "./item-shopping.js";
 import { BUSCA_POR } from "./settings.js";
 
-/* IN-V02: O que ele usa: o filtro, o refil, o saco de um item da casa, com o código, de quanto em quanto tempo se troca e a página de onde saiu. A
-   pesquisa (a busca com fonte) só mostra; cada peça fica guardada com um toque. O campo dobra, e o aparelho lembra */
+/* O que ele usa: o filtro, o refil, o saco de um item da casa, com o código, de quanto em quanto tempo se troca e a página de onde saiu.
+   A pesquisa (a busca com fonte) só mostra; cada peça fica guardada com um toque. O campo dobra, e o aparelho lembra */
 export const IUSA = { id: null, st: null, gen: 0 }; // st: {busy} | {error} | {r: {achadas}, em, ia, cache}
 const cadaTxt = (n) => (durNum(n) ? `troca a cada ${durText(n)}` : "");
 const pecaIgual = (a, b) => { const l = (v) => norm(v || "").replace(/[^a-z0-9]/g, ""), [x, y] = [l(a.codigo), l(b.codigo)]; return x && y ? x === y : !x && !y && l(a.nome) === l(b.nome); };

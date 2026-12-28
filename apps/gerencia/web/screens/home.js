@@ -113,7 +113,7 @@ export function telaInicio() {
 
   // o dinheiro de terceiros fica no Invest (filtro Terceiros), fora do Início (desde a 1.47.0)
 
-  // 1.148.0 / 1.149.0 / 1.152.0: as Horas, o Fim do mês, o Caixa do mês e as Dicas, os Avisos por último (a ordem de sempre)
+  // as Horas, o Fim do mês, o Caixa do mês e as Dicas, os Avisos por último (a ordem de sempre)
   return html + cartoesAgora({ horas: cardHoras() || null, fim: temCaixa() ? cardFimDoMes() : null, caixa: temCaixa() ? cardCaixaInicio() : null,
     dicas: dicasAgora(), avisos: cardAvisos(avisosAgora(h)) });
 }

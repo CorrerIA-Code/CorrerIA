@@ -2,7 +2,11 @@
 
 # MemorIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/icon.png" width="96" alt=""></p>
+
 Blocos de anotações que funcionam como um caderno de verdade: folhas com espiral, letra de mão e página que vira com um toque. Cada bloco pode **abrir sozinho** num período do dia ou num horário exato.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/agora.png" width="260" alt="O Agora"></p>
 
 ## Primeiros passos
 
@@ -23,6 +27,8 @@ A barra de baixo tem **Agora**, **Folhas**, **Adicionar**, **Blocos** e **Mais**
 A partir de 1000 pixels de largura, a barra de baixo vira a barra lateral, com as telas e os seus blocos. O **Procurar** acima deles acha um bloco pelo nome ou pelo que está escrito nas folhas. As janelas abrem no meio da tela.
 
 ## Escrever e virar a página
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/trecho.png" width="260" alt="Uma folha"></p>
 
 - Toque na folha e escreva. Tudo é salvo sozinho. Um texto maior que uma folha (50 mil letras) segue em folhas novas.
 - **Borda direita** da folha: vira para a próxima; na última, para uma folha nova. **Borda esquerda**: volta. Arrastar o dedo na folha também vira.
@@ -62,7 +68,7 @@ Com a chave ligada, **Folhas** acha também pelo que há nas fotos: quem procura
 - **Ler as fotos de antes** faz o mesmo com as que já estavam nas folhas.
 - Tocando na foto, a descrição aparece embaixo dela. Em **Corrigir**, mude o texto ou deixe vazio. A foto que a IA não conseguiu descrever mostra **O que há na foto**, para você escrever.
 - Na busca, a folha achada pela foto mostra «Na foto: …».
-- As fotos dos blocos **Só eu vejo** não vão para a IA. O app pede à IA para não copiar senha nem número de documento, mas não ponha uma foto dessas num bloco da casa.
+- As fotos dos blocos **Só eu vejo** não vão para a IA. O app pede à IA para não copiar senha nem número de documento, mas não ponha uma foto dessas num bloco de todos.
 - A foto levada para outra folha aproveita a descrição. Desligando a chave, as descrições já escritas continuam valendo na busca.
 
 ### Links
@@ -98,7 +104,7 @@ Numa tela larga (a partir de 1200 pixels ao lado da barra lateral, ou de 1100 na
 
 ### Modo de ver: Caderno ou Rolar
 
-Em **Mais › Configurações › Opções › Modo de ver**, para a casa toda:
+Em **Mais › Configurações › Opções › Modo de ver**, para todos:
 
 - **Caderno** (de início): uma folha de cada vez, com as argolas e a página que vira.
 - **Rolar**: as folhas do bloco uma embaixo da outra, inteiras. Toque numa folha para marcar as caixas, abrir os links ou escrever. O botão **Nova folha** fica no fim. No Agora, a folha de agora aparece inteira.
@@ -110,10 +116,12 @@ A Tela cheia continua um caderno.
 Numa tela larga, o botão **Tela cheia**, no Agora, deixa só o caderno, na largura toda. Um bloco aberto também fica na tela cheia, e o navegador ocupa o monitor todo, quando deixa.
 
 - Ela é para ler: um clique no texto não começa a escrever, e a folha fica sem o **⋯**. As caixas de marcar e os links funcionam. As setas da folha, e **←** e **→** no teclado, passam as folhas em roda.
-- O Agora é o da casa, como numa TV: valem os blocos de todos, não só os de quem está usando.
+- O Agora é o de todos, como numa TV: valem os blocos de todos, não só os de quem está usando.
 - **Para sair**: o **Sair da tela cheia**, no alto à direita e na barra de baixo (passe o mouse na faixa fina), ou o **Esc**.
 
 ## Blocos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/blocos.png" width="260" alt="Os blocos"></p>
 
 A tela **Blocos** é a estante. O **+** da barra de baixo cria um bloco, e o lápis de cada um abre os ajustes: o nome, a categoria, de quem é, a cor da capa, a folha (pautada, quadriculada, pontilhada ou lisa), quando abrir sozinho, as **Opções** e apagar. Apagar leva as folhas junto, e o **Desfazer** traz tudo de volta. Cada campo fecha num toque no título, e o aparelho lembra.
 
@@ -145,11 +153,11 @@ A tela **Agora** mostra o que vale no momento: o último horário que já começ
 
 ### De quem é
 
-Nos ajustes do bloco, **De quem é**: **Todos** (de início) ou uma pessoa da casa. O bloco de uma pessoa só abre sozinho no **Agora** dela e só aparece no **Seu dia** dela. Com o CronologIA, cada pessoa aparece na cor escolhida lá, em **Mais › Família**.
+Nos ajustes do bloco, **De quem é**: **Todos** (de início) ou uma pessoa. O bloco de uma pessoa só abre sozinho no **Agora** dela e só aparece no **Seu dia** dela. Com o CronologIA, cada pessoa aparece na cor escolhida lá, em **Mais › Família**.
 
 Numa instalação nova, isso começa desligado: ligue **Controle por pessoa** em **Mais › Configurações › Opções**. Desligado, some o **De quem é** e todo bloco abre no Agora de todos. Ligado de novo, cada bloco volta a ser de quem era.
 
-- O app sabe quem está usando pelo login do Home Assistant. Um login que não é de uma pessoa da casa, como o do tablet na parede, vê todos os blocos no Agora.
+- O app sabe quem está usando pelo login do Home Assistant. Um login que não é de uma pessoa cadastrada, como o do tablet na parede, vê todos os blocos no Agora.
 - No **Filtros**, **De quem é** começa em você: os seus blocos e os de **Todos**. Dá para escolher outra pessoa ou **Todos**.
 - Se o Home Assistant não responder, dá para escrever o nome da pessoa.
 
@@ -177,6 +185,8 @@ Em **Mais › Categorias**, crie categorias para agrupar os blocos, como Trabalh
 - Um bloco novo criado com uma categoria escolhida no **Filtros** já entra nela, se ela não está inativa.
 
 ## Folhas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/virar.png" width="260" alt="Virar a página"></p>
 
 A tela **Folhas** mostra as folhas dos blocos, da mais nova para a mais antiga: a primeira linha do texto, o bloco e quando mudou. Toque numa para abrir; o Voltar traz a lista no mesmo lugar.
 
@@ -243,7 +253,7 @@ Em **Mais › Gráficos**: só os que dizem se algo vai bem ou mal. O que precis
 - **Hábito de escrita**: as últimas 16 semanas, cada quadrado um dia. Sem escrever há 14 dias, **Diário parado**.
 - **Listas por marcar há muito tempo**: os itens com caixa sem marcar há 7 dias ou mais; 30 ou mais, em vermelho.
 - **Ritmo de escrita**: as folhas novas por mês nos últimos 6 meses; em vermelho quando o mês passado teve menos da metade da média dos 4 de antes.
-- **Quem escreve** (com o **Controle por pessoa**): as últimas 4 semanas e as 4 de antes. Em vermelho quando a casa escreveu menos da metade de antes ou quando só uma pessoa escreveu e a casa tem mais gente. Aparece com 2 semanas de histórico.
+- **Quem escreve** (com o **Controle por pessoa**): as últimas 4 semanas e as 4 de antes. Em vermelho quando se escreveu menos da metade de antes ou quando só uma pessoa escreveu e há mais gente. Aparece com 2 semanas de histórico.
 
 O app guarda por 400 dias quem escreveu, em que bloco e em que dia, e desde quando cada item com caixa está aberto, sem o texto dele. O histórico entra no backup, e o **Começar do zero** apaga.
 
@@ -261,7 +271,7 @@ No fim dos Gráficos e do Relatório, **Ordem dos cartões** abre a lista dos ca
 
 - Um cartão sem nada para mostrar, ou de uma opção desligada, não aparece e guarda o lugar.
 - Cada tela tem a sua ordem: mudar uma não muda a outra.
-- Nos **Gráficos** e no **Relatório**, vale para a casa toda, no celular e no computador. O **Resumo** e o PDF seguem a tela.
+- Nos **Gráficos** e no **Relatório**, vale para todos, no celular e no computador. O **Resumo** e o PDF seguem a tela.
 
 ## InventarIA
 
@@ -356,7 +366,7 @@ Em **Editar perguntas**, toque numa para mudar o texto; o ✕ tira, e **Adiciona
 
 ### «Como faço para…?»
 
-Na Conversa, pergunte como se faz ou onde fica uma coisa do MemorIA, do seu jeito: «como faço para guardar uma receita da internet?», «onde ligo as categorias?», «dá para gravar uma conversa?». A resposta vem curta, tirada deste manual e do que está ligado na sua casa.
+Na Conversa, pergunte como se faz ou onde fica uma coisa do MemorIA, do seu jeito: «como faço para guardar uma receita da internet?», «onde ligo as categorias?», «dá para gravar uma conversa?». A resposta vem curta, tirada deste manual e do que está ligado.
 Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um contorno; nada é ligado sozinho.
 Se o manual não fala do assunto, a resposta diz que não achou.
 
@@ -406,7 +416,7 @@ Sem IA configurada, todo o resto funciona. A mensagem colada vira uma folha do j
 
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
-- É **uma memória só, da casa, para todos os apps**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
+- É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
 - São até 60 frases de 240 letras. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
 - Ela funciona com um app só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
@@ -429,7 +439,7 @@ Os tipos: Ler mensagem colada, Ler fotos e PDF, Escrever a conversa gravada, Res
 
 ## CorrerIA
 
-O **CorrerIA** junta os apps da casa na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o MemorIA sem abrir o MemorIA: «o que eu anotei sobre a reforma?», «acrescenta café na lista do Mercado», «cria um bloco Receitas na categoria Casa».
+O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o MemorIA sem abrir o MemorIA: «o que eu anotei sobre a reforma?», «acrescenta café na lista do Mercado», «cria um bloco Receitas na categoria Casa».
 
 1. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**. Começa desligado e não depende do **Usar IA**: quem pensa é a IA do CorrerIA ou a IA conectada a ele.
 2. No app CorrerIA, conecte o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o MemorIA sozinho.
@@ -442,7 +452,7 @@ O **CorrerIA** junta os apps da casa na Conversa dele, no WhatsApp e em qualquer
 
 **O que dá para pedir**:
 
-- O resumo: os blocos, de quem é cada um, as últimas folhas e o bloco do momento de quem pergunta. E **o que abre sozinho hoje** na casa toda.
+- O resumo: os blocos, de quem é cada um, as últimas folhas e o bloco do momento de quem pergunta. E **o que abre sozinho hoje** para todos.
 - Buscar nas folhas, com uma ou mais palavras, também num bloco, numa categoria ou num período, e ler um bloco ou uma folha.
 - Criar uma folha, acrescentar no fim, editar (o texto inteiro, um trecho, os horários ou mover para outro bloco), adicionar um link e apagar.
 - Criar, ajustar e apagar blocos e categorias, e mudar de uma vez a categoria e de quem é de vários blocos.
@@ -463,7 +473,7 @@ Com o CorrerIA conectado ao Gemini Notebook, um bloco pode ir para um notebook s
 
 ### Adicionar pelo CorrerIA
 
-No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os apps da casa. No MemorIA, ele cria uma **Folha**, um **Bloco** ou uma **Categoria**. A janela que abre é a do próprio MemorIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
+No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os outros módulos. No MemorIA, ele cria uma **Folha**, um **Bloco** ou uma **Categoria**. A janela que abre é a do próprio MemorIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
 
 O CorrerIA aprende o endereço dessa janela quando você abre o MemorIA uma vez. Antes disso, ele leva você ao MemorIA, já com a janela aberta.
 
@@ -532,7 +542,7 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 **Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão conta como o da semana. Ficam os 10 últimos. Com menos de 2 GB livres no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
 
-Uma casa sem nada preenchido não ganha backup sozinho.
+Quem não preencheu nada não ganha backup sozinho.
 
 ### Apagados
 
@@ -551,7 +561,7 @@ O app guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de import
 
 Se faltar luz no meio de uma gravação ou o cartão de memória der defeito, o arquivo dos dados pode estragar. O app guarda uma cópia dele ao lado, que nunca apaga, e volta sozinho ao que há de mais novo que abre: uma versão anterior ou a cópia do dia.
 
-Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para a casa toda. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
+Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para todos. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
 **Blocos**, **Folhas**, **Gráficos** e **Relatório** mostram o aviso, sem o PDF. Para quem não administra o Home Assistant, ele diz quem pode restaurar.
 
 **Com o disco cheio**, uma faixa no alto de toda tela avisa que o que você mudar não fica guardado. O app tenta guardar de novo sozinho, a cada 30 segundos.
@@ -567,7 +577,7 @@ Os blocos, as folhas, os ajustes, os apagados, as versões de cada folha, o hist
 - **A cópia do dia**: uma vez por dia, o app guarda uma cópia do banco ao lado (`/data/memoria-copia.db`). Se o banco estragar, o que não abrir volta dela.
 - **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no app.
   - As visões: `v_blocos`, `v_folhas`, `v_categorias`, `v_marcas_do_agora`, `v_apagados`, `v_folhas_apagadas`, `v_folhas_antes`, `v_escritas`, `v_usados_no_agora`, `v_itens_de_marcar`, `v_uso_ia` e `v_uso_ia_pedidos`. Os blocos **Só eu vejo** das outras pessoas e a senha do **Wi-Fi da visita** não vão.
-- **Os arquivos de antes do banco**: numa casa que já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
+- **Os arquivos de antes do banco**: em quem já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
 - **Voltar a uma versão do app sem o banco**: antes, toque em **Criar backup**. Na versão antiga, abra **Ver backups** e toque em **Restaurar**. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.
   O **Baixar ZIP** com o **Importar** também serve.
   Por ele, os blocos **Só eu vejo** das outras pessoas não vão.
@@ -580,13 +590,13 @@ Os blocos, as folhas, os ajustes, os apagados, as versões de cada folha, o hist
 
 ## Quem abre este app
 
-Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem da casa abre o MemorIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
+Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem abre o MemorIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
 
 - Quem administra sempre abre.
 - Quem não pode abrir vê só um aviso, sem nenhum dado. O app confere isso em cada pedido, e uma tela que estava aberta fecha na hora.
-- Sem ninguém liberado, o nome MemorIA fica no menu só para quem administra. Quando você libera alguém, ele aparece no menu da casa toda, e quem não pode vê o aviso ao tocar.
+- Sem ninguém liberado, o nome MemorIA fica no menu só para quem administra. Quando você libera alguém, ele aparece no menu de todos, e quem não pode vê o aviso ao tocar.
 - Os outros apps deixam de mostrar um caminho para o MemorIA a quem não pode abrir.
-- A escolha fica fora do backup, porque os logins são desta casa.
+- A escolha fica fora do backup, porque os logins são só daqui.
 
 ## Teclas, toques e janelas
 
@@ -644,7 +654,7 @@ Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos
 Em **Mais › Configurações › Aparência**:
 
 - **Tema**: vale só para o aparelho. **Sistema**, o de início, segue o claro ou escuro do Home Assistant (fora dele, o do aparelho) e troca na hora. **Claro** e **Escuro** ficam fixos. O fundo e os cartões são os do tema do Home Assistant, os mesmos em todos os apps.
-- **Cor do app**: vale para a casa toda, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
+- **Cor do app**: vale para todos, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
 - **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o app aberto, e é a mesma em todos os apps (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
 - **Letra de mão**: ligada, as folhas são escritas como num caderno de verdade. Desligada, com a letra comum.
 

@@ -4,7 +4,7 @@ Com o **InventarIA**, cada tarefa pode dizer em que cômodo é e de que equipame
 
 **Usar cômodos**:
 
-- Cada tarefa pode ter um cômodo ou vários. **Todos** marca a casa inteira, e **Nenhum** limpa. Eles aparecem como etiquetas, na cor escolhida no InventarIA; com todos marcados, uma só: **Todos os cômodos**.
+- Cada tarefa pode ter um cômodo ou vários. **Todos** marca tudo, e **Nenhum** limpa. Eles aparecem como etiquetas, na cor escolhida no InventarIA; com todos marcados, uma só: **Todos os cômodos**.
 - Ao ler uma mensagem, uma foto ou o Falar, a IA sugere o cômodo de cada item, e dá para trocar. O **Sugerir com IA** junta o que dá para fazer no mesmo lugar.
 - O **CronologIA** mostra o cômodo das tarefas e pede o cômodo em **Novo › Tarefa**.
 

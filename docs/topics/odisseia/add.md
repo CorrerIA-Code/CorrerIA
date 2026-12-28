@@ -1,5 +1,7 @@
 ## Adicionar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/adicionar.png" width="260" alt="O Adicionar"></p>
+
 No celular, é o **+** no meio da barra; no computador, o botão no alto. Em **Mais › Categorias**, ele cria uma categoria; nas outras telas, abre o Adicionar dos títulos.
 
 - **As listas prontas**: **Em alta**, **Mais populares**, **Mais bem avaliados**, **Coleções** e **Estreias**. Nos jogos, **Em alta**, **Mais jogados**, **Mais bem avaliados**, **Coleções** e os **Lançamentos** dos últimos 90 dias. **Mostrar mais** traz a próxima página.

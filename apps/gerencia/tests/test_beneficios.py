@@ -6,6 +6,7 @@ import base64
 import os
 import json
 import unittest
+from pathlib import Path
 from datetime import date
 from unittest import mock
 
@@ -274,7 +275,7 @@ class TestGarantiaDoCartao(unittest.TestCase):
             self.assertEqual(self.cartoes(b), [], b)
 
     def test_vai_no_integracao_json(self):
-        ler = lambda: json.load(open(S.CONEXAO.arq_share, encoding="utf-8"))  # noqa: E731
+        ler = lambda: json.loads(Path(S.CONEXAO.arq_share).read_text(encoding="utf-8"))  # noqa: E731
         antes = json.loads(json.dumps(S.ler()))
         self.addCleanup(lambda: (S.salvar(antes, versao=False), S.publicar_integracao()))
         S.salvar(dict(json.loads(json.dumps(antes)), bancos=D["bancos"], beneficios=[]), versao=False)

@@ -13,11 +13,10 @@ import { emptyMark } from "./home.js";
 import { viewRoom } from "./room.js";
 import { joinE } from "./settings-news.js";
 
-// -- 1.225.0, IN-R44: Conferir um cômodo (#/c/<id>/conferir): em cada item, Está aqui ou Não achei, e o mesmo toque tira. A marca
-// pinta na hora e vai para o servidor (o conferencia.py, em room.conf), para parar aqui e continuar noutro aparelho. Terminada,
-// ficam o dia e, para cada um que não achou, o que fazer com o item.
-// CONF, por cômodo: marcas (as que faltam mandar), indo (as que estão indo; um pedido por vez) e nova (o Conferir de novo: o fim da
-// conferência que estava na tela; se outra pessoa já começou a nova, vale a dela)
+// -- Conferir um cômodo (#/c/<id>/conferir): em cada item, Está aqui ou Não achei, e o mesmo toque tira. A marca pinta na hora e vai para o
+// servidor (o conferencia.py, em room.conf), para parar aqui e continuar noutro aparelho. Terminada, ficam o dia e, para cada um que não
+// achou, o que fazer com o item. CONF, por cômodo: marcas (as que faltam mandar), indo (as que estão indo; um pedido por vez) e nova (o
+// Conferir de novo: o fim da conferência que estava na tela; se outra pessoa já começou a nova, vale a dela)
 const CONF = {};
 const confItens = (id) => (D.byRoom.get(id) || []).filter((it) => !it.lentTo); // o emprestado está com outra pessoa
 function confDe(id) { // o estado do conferencia.py, já com as marcas que faltam mandar

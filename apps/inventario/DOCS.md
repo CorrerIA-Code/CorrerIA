@@ -2,7 +2,9 @@
 
 # InventarIA
 
-O inventário da casa, com o Home Assistant ou sem ele: cômodos, itens com fotos e valores, bens, consumíveis, garantias, notas fiscais e um relatório para o seguro.
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/icon.png" width="96" alt=""></p>
+
+O inventário, com o Home Assistant ou sem ele: cômodos, itens com fotos e valores, bens, consumíveis, garantias, notas fiscais e um relatório para o seguro.
 
 O app abre pela barra lateral. Quem já entrou no Home Assistant, ou no site, usa direto, sem outra senha.
 
@@ -35,11 +37,13 @@ Em **Mais › Configurações › Opções › Inventário**. Pelo menos um fica
 
 ## Agora
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/inicio.png" width="260" alt="O Agora"></p>
+
 A etiqueta do patrimônio, o **Procurar** e o **Resumo**: o mais valioso, o maior cômodo, o último cadastro, as fotos e um quadro para cada tipo em uso. Depois, o que pede uma ação sua. O **número vermelho** ao lado do nome Agora soma os três primeiros:
 
 - **Consumíveis acabando**: os que já acabaram ou venceram e os que acabam nos próximos 5 dias. Cada linha tem os botões da tela Consumíveis. O que já está na lista do EconomIA não aparece.
 - **Pendentes de lançamento**: as notas fiscais lidas e ainda não lançadas. Um toque abre; o **X** dispensa, com **Desfazer**.
-- **Novidades para ler**: o que a IA achou e ninguém abriu, com os recalls em cima. Conta como lida para a casa toda.
+- **Novidades para ler**: o que a IA achou e ninguém abriu, com os recalls em cima. Conta como lida para todos.
 
 Estes só informam ou lembram:
 
@@ -55,9 +59,11 @@ No fim do Agora, dos Gráficos e do Relatório, **Ordem dos cartões** abre a li
 
 - Um cartão sem nada para mostrar, ou de uma opção desligada, não aparece e guarda o lugar.
 - Cada tela tem a sua ordem: mudar uma não muda a outra.
-- Nos **Gráficos** e no **Relatório**, vale para a casa toda, no celular e no computador. O **Resumo** e o PDF seguem a tela.
+- Nos **Gráficos** e no **Relatório**, vale para todos, no celular e no computador. O **Resumo** e o PDF seguem a tela.
 
 ## Itens e cômodos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/comodo.png" width="260" alt="Um cômodo"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/ia.png" width="260" alt="Itens de uma foto"></p>
 
 ### Adicionar item
 
@@ -71,7 +77,7 @@ O **Nome** vem primeiro. Os outros campos fecham num toque no título e mostram 
 
 ### Catalogar itens com IA
 
-Tire uma foto de uma prateleira ou de um canto da casa e toque em **Catalogar**: a IA lista os objetos com nome, categoria, quantidade e uma sugestão de valor. Você confere, ajusta e escolhe o que entra. O que parece já cadastrado e o que a IA não tem certeza vêm marcados.
+Tire uma foto de uma prateleira ou de um canto e toque em **Catalogar**: a IA lista os objetos com nome, categoria, quantidade e uma sugestão de valor. Você confere, ajusta e escolhe o que entra. O que parece já cadastrado e o que a IA não tem certeza vêm marcados.
 
 Dentro de um cômodo, os itens vão para ele. Fora, a IA reconhece o cômodo da foto; se não souber, você escolhe. **Guardar esta foto**, em **Opções**, põe a foto nas do cômodo.
 
@@ -148,7 +154,7 @@ Um consumível não tem quantidade nem valor: tem a duração. Ele não conta no
 - **O que é e para que serve**: é por esse texto que a busca, a Conversa e o CorrerIA acham pelo uso («o que temos para massagem?»). Com uma foto, a IA preenche.
 - **Duração estimada**: os atalhos ou **Outra**, até 10 anos. A ficha mostra **Dura até**, contado do dia em que você informou.
 - **Validade**: a data da embalagem. Entre o Dura até e a Validade, vale a que vem antes.
-- **Ler código de barras**: aponte a câmera ou escreva os números. O nome, a categoria e a foto vêm do código, quando o produto está nas bases abertas. O QR Code de algumas embalagens traz também a validade e o **Lote**: confira antes de salvar. O código de um que a casa já tem abre o Editar dele.
+- **Ler código de barras**: aponte a câmera ou escreva os números. O nome, a categoria e a foto vêm do código, quando o produto está nas bases abertas. O QR Code de algumas embalagens traz também a validade e o **Lote**: confira antes de salvar. O código de um que você já tem abre o Editar dele.
 - **Cômodos onde é usado**, com **Consumíveis por cômodo** ligado (em **Mais › Configurações › Opções › Inventário**, desligado de início). O CorrerIA usa na Ronda da casa.
 
 ### A lista
@@ -182,7 +188,7 @@ Ligue lá os **Consumíveis do InventarIA**, nas Opções, em Reposição. A fic
 
 - O **Comprei hoje** de lá faz o Dura até daqui contar do dia da compra. A duração que você escolher lá vira a Duração estimada. Desfeita no mesmo dia, tudo volta.
 - Com o InventarIA fechado na hora, a compra chega depois e conta do dia em que foi feita. Uma compra mais nova anotada aqui vale mais.
-- **Já tem em casa**: o EconomIA diz, na lista, quantos a casa já tem e em que cômodo. A chave fica nas Opções de lá, em Lista de compras. Daqui vão o nome, o cômodo e a quantidade.
+- **Já tem em casa**: o EconomIA diz, na lista, quantos você já tem e em que cômodo. A chave fica nas Opções de lá, em Lista de compras. Daqui vão o nome, o cômodo e a quantidade.
 
 ## Garantia
 
@@ -239,7 +245,7 @@ A ordem do palpite:
 
 Em **Adicionar**, a **Nota fiscal** lê a nota da compra pelo QR Code ou pelo XML, e os itens entram no inventário. Cada item mostra **Consumível** e **Item** lado a lado; **Todos consumíveis** e **Todos itens** trocam todos. Tocar no círculo desmarca.
 
-- **Você já tem: renovar**: o consumível que a casa já tem não entra repetido. O **Adicionar** faz nele o mesmo que o **Comprei hoje**. Desligue para criar outro.
+- **Você já tem: renovar**: o que você já tem não entra repetido. O **Adicionar** faz nele o mesmo que o **Comprei hoje**. Desligue para criar outro.
 - **Quando repor**, em cada consumível: vira a **Duração estimada**, de 1 dia a 10 anos.
 - **Já entrou**: a nota repetida avisa o dia em que entrou, e os itens vêm desmarcados.
 - A foto do produto vem do código de barras, quando ele está nas bases abertas (Open Food Facts e as irmãs) ou na SI5 Global.
@@ -266,7 +272,7 @@ A nota que você leu e ainda não lançou fica em **Pendentes de lançamento**. 
 
 ### A lista de compras do EconomIA
 
-Depois do **Adicionar**, a janela mostra os itens da lista que estão na nota, todos marcados. Quando o nome abreviado deixa dúvida, ela pergunta **Qual item da lista é este?**. **Marcar como comprados** tira os itens da lista, guarda lá o que a casa pagou, com a loja e o dia, e recomeça a Reposição. O **Desfazer** volta tudo.
+Depois do **Adicionar**, a janela mostra os itens da lista que estão na nota, todos marcados. Quando o nome abreviado deixa dúvida, ela pergunta **Qual item da lista é este?**. **Marcar como comprados** tira os itens da lista, guarda lá o que foi pago, com a loja e o dia, e recomeça a Reposição. O **Desfazer** volta tudo.
 
 O EconomIA recebe o nome, a quantidade e o valor de cada item, a loja, o dia e o total; nem o CPF nem a chave da nota vão. Precisa dos **Consumíveis do InventarIA** ligados lá e do **Usar consumíveis** aqui.
 
@@ -443,6 +449,8 @@ As TVs, as lâmpadas e os sensores que o Home Assistant já conhece podem entrar
 
 ## Gráficos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/graficos.png" width="260" alt="Os gráficos"></p>
+
 Em **Mais › Gráficos**. A frase de cada um fica verde na notícia boa e vermelha na ruim.
 
 - **Resumo**: o patrimônio, quantos itens, o valor médio e quantos têm foto.
@@ -528,7 +536,7 @@ As que você muda valem para todas as telas.
 
 ### «Como faço para…?»
 
-Na Conversa, pergunte como se faz ou onde fica uma coisa do InventarIA, do seu jeito: «como faço para imprimir uma etiqueta?», «onde ligo os consumíveis?», «dá para guardar o que emprestei?». A resposta vem curta, tirada deste manual e do que está ligado na sua casa.
+Na Conversa, pergunte como se faz ou onde fica uma coisa do InventarIA, do seu jeito: «como faço para imprimir uma etiqueta?», «onde ligo os consumíveis?», «dá para guardar o que emprestei?». A resposta vem curta, tirada deste manual e do que está ligado.
 Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um contorno; nada é ligado sozinho.
 Se o manual não fala do assunto, a resposta diz que não achou.
 
@@ -582,7 +590,7 @@ Sem IA configurada, todo o resto funciona.
 
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
-- É **uma memória só, da casa, para todos os apps**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
+- É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
 - São até 60 frases de 240 letras. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
 - Ela funciona com um app só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
@@ -604,7 +612,7 @@ Pelo CorrerIA, vêm os tokens de verdade e o custo estimado, em dólar.
 
 ## CorrerIA
 
-O **CorrerIA** junta os apps da casa na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o InventarIA sem abrir o InventarIA: «quanto vale o que tem na sala?», «onde está a bicicleta?», «cadastra uma rede de R$ 150 na varanda».
+O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o InventarIA sem abrir o InventarIA: «quanto vale o que tem na sala?», «onde está a bicicleta?», «cadastra uma rede de R$ 150 na varanda».
 
 1. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**. Começa desligado e não depende do **Usar IA**: quem pensa é a IA do CorrerIA ou a IA conectada a ele.
 2. No app CorrerIA, conecte o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o InventarIA sozinho.
@@ -617,7 +625,7 @@ O **CorrerIA** junta os apps da casa na Conversa dele, no WhatsApp e em qualquer
 
 **O que dá para pedir**:
 
-- O resumo da casa: o total, os cômodos, os bens, as categorias e o que pede uma ação, como no Agora.
+- O resumo: o total, os cômodos, os bens, as categorias e o que pede uma ação, como no Agora.
 - Buscar por nome, uso, cômodo, zona, categoria, valor ou pelo que falta preencher, e ver um item.
 - Cadastrar um ou vários itens, editar, mover, duplicar, juntar e apagar. Ver os **Apagados** e trazer de volta. Mudar a categoria de vários de uma vez.
 - Criar, renomear, conferir e apagar um cômodo (vazio), mudar a ordem deles e pôr a foto da conversa num cômodo. Criar, mudar e apagar categorias.
@@ -633,7 +641,7 @@ O item cadastrado assim mostra na ficha a origem **Pelo CorrerIA** e quem cadast
 
 ### Adicionar pelo CorrerIA
 
-No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os apps da casa. No InventarIA, ele cria um **Item**, um **Bem**, um **Consumível**, um **Cômodo**, uma **Categoria**, um **Item à venda** ou os **Gostos**, ou cataloga itens com a IA. A janela que abre é a do próprio InventarIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
+No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os outros módulos. No InventarIA, ele cria um **Item**, um **Bem**, um **Consumível**, um **Cômodo**, uma **Categoria**, um **Item à venda** ou os **Gostos**, ou cataloga itens com a IA. A janela que abre é a do próprio InventarIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
 
 O CorrerIA aprende o endereço dessa janela quando você abre o InventarIA uma vez. Antes disso, ele leva você ao InventarIA, já com a janela aberta.
 
@@ -726,7 +734,7 @@ O app guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de import
 
 Se faltar luz no meio de uma gravação ou o cartão de memória der defeito, o arquivo dos dados pode estragar. O app guarda uma cópia dele ao lado, que nunca apaga, e volta sozinho ao que há de mais novo que abre: uma versão anterior ou a cópia do dia.
 
-Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para a casa toda. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
+Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para todos. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
 Os outros apps ficam com o que já tinham lido.
 
 **Com o disco cheio**, o app avisa na hora de salvar: «O disco do Home Assistant está cheio. Nada foi salvo.» O que já estava guardado continua inteiro. Libere espaço e salve de novo.
@@ -745,7 +753,7 @@ Tudo fica na pasta de dados do app, que entra no backup do Home Assistant:
 - **A cópia do dia**: uma vez por dia, o app guarda uma cópia do banco ao lado (`/data/inventaria-copia.db`). Se o banco estragar, o que não abrir volta dela.
 - **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no app.
   - As visões: `v_itens`, `v_bens`, `v_consumiveis`, `v_vendidos`, `v_comodos`, `v_novidades`, `v_precos_de_usados` e `v_uso_ia`.
-- **Os arquivos de antes do banco**: numa casa que já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
+- **Os arquivos de antes do banco**: em quem já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
 - **Voltar a uma versão do app sem o banco**: antes, toque em **Baixar ZIP**. Na versão antiga, use o **Importar** com esse arquivo. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.
 
 ### Começar do zero
@@ -757,13 +765,13 @@ Tudo fica na pasta de dados do app, que entra no backup do Home Assistant:
 
 ## Quem abre este app
 
-Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem da casa abre o InventarIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
+Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem abre o InventarIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
 
 - Quem administra sempre abre.
 - Quem não pode abrir vê só um aviso, sem nenhum dado. O app confere isso em cada pedido, e uma tela que estava aberta fecha na hora.
-- Sem ninguém liberado, o nome InventarIA fica no menu só para quem administra. Quando você libera alguém, ele aparece no menu da casa toda, e quem não pode vê o aviso ao tocar.
+- Sem ninguém liberado, o nome InventarIA fica no menu só para quem administra. Quando você libera alguém, ele aparece no menu de todos, e quem não pode vê o aviso ao tocar.
 - Os outros apps deixam de mostrar um caminho para o InventarIA a quem não pode abrir.
-- A escolha fica fora do backup, porque os logins são desta casa.
+- A escolha fica fora do backup, porque os logins são só daqui.
 
 ## Teclas, toques e janelas
 
@@ -819,7 +827,7 @@ Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos
 Em **Mais › Configurações › Aparência**:
 
 - **Tema**: vale só para o aparelho. **Sistema**, o de início, segue o claro ou escuro do Home Assistant (fora dele, o do aparelho) e troca na hora. **Claro** e **Escuro** ficam fixos. O fundo e os cartões são os do tema do Home Assistant, os mesmos em todos os apps.
-- **Cor do app**: vale para a casa toda, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
+- **Cor do app**: vale para todos, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
 - **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o app aberto, e é a mesma em todos os apps (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
 
 ## Atalho no celular

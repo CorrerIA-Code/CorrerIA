@@ -1,22 +1,14 @@
-"""(; «tem que ter como configurar os dois e em todos os apps… lá nas caixas
-de seleção das IAs»; «o correria seja a central dessa configuração»): as IAs chamadas direto, sem o Home Assistant no
-meio, com as chaves que ficam só no /data do CorrerIA (config.json, 600). Só biblioteca padrão (urllib).
+"""As IAs chamadas direto (Gemini, Claude e ChatGPT), sem o Home Assistant no meio. As chaves ficam só no /data do CorrerIA (config.json,
+600).
 
-- Gemini (Google AI Studio): os vetores de sentido (batchEmbedContents), a pergunta com a Busca do Google (generateContent
-  com google_search; as fontes do groundingMetadata), o gerar (generateContent, com responseSchema quando há estrutura) e a
-  fala em texto (interactions, com o Gemini Transcribe).
-- Claude (Anthropic): o gerar (POST /v1/messages, com output_config.format quando há estrutura) e o teste da chave, que
-  também traz a lista de modelos (GET /v1/models). Nada de temperature, top_p nem top_k (a versão 2026-10-21 recusa); o
-  effort vai sempre escrito; sem o thinking (o adaptativo é o padrão). Todos levam o fallback do servidor (fallbacks:
-  default), e a resposta diz qual modelo respondeu.
-- ChatGPT: o gerar, com fotos e
-  PDFs, a busca na web e o formato (POST /v1/responses, com text.format), a fala em texto (/v1/audio/transcriptions) e a lista
-  de modelos, que é também o teste da chave. store: false em todo pedido: a OpenAI não guarda a conversa.
-- Os modelos: o que cada chave pode usar vem do Google, da Anthropic e da OpenAI (listar_gemini, listar_claude e
-  listar_chatgpt); quem escolhe o que aparece no campo Modelo é o modelos.py.
+- Gemini: os vetores de sentido, a pergunta com a Busca do Google, o gerar e a fala em texto.
+- Claude: o gerar, a busca na web e a lista de modelos, que é também o teste da chave. Nada de temperature, top_p nem top_k (a API
+recusa); o effort vai sempre escrito, e o fallback do servidor, sempre ligado: a resposta diz qual modelo respondeu.
+- ChatGPT: o gerar, a busca na web, a fala em texto e a lista de modelos. store: false em todo pedido, para a OpenAI não guardar a
+conversa.
 
-Nenhum texto sai sem o limpar: o IMEI, o número de série e o telefone viram «[…]» (o áudio da fala vai como veio). Os preços (US$ por milhão de
-tokens) ficam num lugar só, o PRECOS, com a data de quando foram conferidos."""
+Nenhum texto sai sem o limpar: o IMEI, o número de série e o telefone viram «[…]» (o áudio da fala vai como veio). Quem escolhe o que
+aparece no campo Modelo é o modelos.py."""
 import base64
 import binascii
 import http.client
@@ -43,9 +35,9 @@ def ao_sumir(prov):
     """Um pedido respondeu que o modelo não existe (404); o servidor troca esta função pela que lê a lista de novo."""
 
 
-# ---------------------------------------------------------------- os modelos (a escolha de cada chave): a lista vem do Google e da Anthropic
-# (modelos.py). Estas ficam para a ordem, os nomes e a casa sem internet; o padrão é o de uma chave nova. Gemini (aistudio.google.com/docs/models,
-# dezembro de 2026)
+# ---------------------------------------------------------------- os modelos
+# A lista de verdade vem do provedor, pela chave (modelos.py); estas dão a ordem, os nomes e a casa sem internet. O padrão é o de uma chave
+# nova. Conferido em aistudio.google.com/docs/models, dezembro de 2026
 GEMINI_MODELOS = (("gemini-helium", "Gemini Helium"), ("gemini-4-neon", "Gemini 4 Neon"), ("gemini-4-carbon", "Gemini 4 Carbon"),
                   ("gemini-3.8-flash", "Gemini 3.8 Flash"), ("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite"))
 GEMINI_PADRAO = "gemini-helium"
@@ -60,10 +52,10 @@ CLAUDE_PADRAO = "claude-opus-5-6"
 # ChatGPT (developers.openai.com/api/docs/models, dezembro de 2026)
 CHATGPT_MODELOS = (("gpt-6.3-astra", "GPT-6.3 Astra"), ("gpt-6.2-sol", "GPT-6.2 Sol"), ("gpt-6.1-terra", "GPT-6.1 Terra"), ("gpt-6-luna", "GPT-6 Luna"))
 CHATGPT_PADRAO = "gpt-6.2-sol"
-# A etiqueta Melhor custo-benefício da lista de modelos, um indicado por provedor, a partir de cada dia. A regra, revista a cada versão do app: a
-# nota do Artificial Analysis no nível de esforço que o app usa (o médio) contra o preço da tabela PRECOS; quem tira menos da metade da nota do
-# melhor não entra (o Haiku 5.5 e o GPT-6 Luna); na dúvida entre dois, o padrão de cima. O 3.8 Flash passa para o Helium no dia em que os dois passam
-# a custar o mesmo (PRECOS_2027). A etiqueta não muda o modelo de uma chave nova
+# A etiqueta Melhor custo-benefício da lista de modelos, um por provedor, a partir de cada dia: a nota do Artificial Analysis no esforço que
+# o app usa (o médio) contra o preço da tabela PRECOS. Quem tira menos da metade da nota do melhor não entra (o Haiku 5.5 e o GPT-6 Luna);
+# na dúvida entre dois, o padrão de cima. O 3.8 Flash dá lugar ao Helium quando os dois passam a custar o mesmo (PRECOS_2027). A etiqueta
+# não muda o modelo de uma chave nova
 INDICADOS = {"claude": ((date(2026, 12, 1), "claude-sonnet-5-6"),),
              "gemini": ((date(2026, 12, 1), "gemini-3.8-flash"), (date(2027, 1, 1), "gemini-helium")),
              "chatgpt": ((date(2026, 12, 1), "gpt-6.1-terra"),)}
@@ -91,13 +83,14 @@ def indicado(prov, dia=None):
     return next((m for desde, m in reversed(INDICADOS[prov]) if dia >= desde), INDICADOS[prov][0][1])
 
 
-# ---------------------------------------------------------------- os preços (preços de 2026-12)
+# ---------------------------------------------------------------- os preços (dezembro de 2026)
 PRECOS_DE = "2026-12"
-# US$ por milhão de tokens: (entrada, saída, cache lido, cache gravado de 5 min). Claude: platform.claude.com (o cache
-# gravado é 1,25 × a entrada), com os modelos que respondem no lugar do escolhido (o fallback). Gemini:
-# aistudio.google.com/docs/models (a saída conta o pensamento; o cache do Gemini vem dentro da entrada e é cobrado como ela,
-# uma estimativa por cima). ChatGPT: developers.openai.com/api/docs/pricing (o cache gravado é o de 30 min). As listas de modelos não trazem o preço: o que não está aqui conta os tokens, e o Uso da IA diz
-# que o custo dele não está somado
+# US$ por milhão de tokens: (entrada, saída, cache lido, cache gravado).
+# Claude (platform.claude.com): o cache gravado é o de 5 min, 1,25 × a entrada; entram também os modelos do fallback.
+# Gemini (aistudio.google.com/docs/models): a saída conta o pensamento; o cache vem dentro da entrada e é cobrado como ela, uma estimativa
+# por cima.
+# ChatGPT (developers.openai.com/api/docs/pricing): o cache gravado é o de 30 min.
+# Um modelo que não está aqui conta os tokens, e o Uso da IA diz que o custo dele não está somado
 PRECOS = {
     "claude-fable-5-2": (8.00, 40.00, 0.20, 10.00),
     "claude-mythos-5-2": (8.00, 40.00, 0.20, 10.00),
@@ -201,9 +194,9 @@ def sobra(texto):
 
 # ---------------------------------------------------------------- os erros
 class ErroProvedor(Exception):
-    """status: 400 (o pedido), 429 (espera: segundos), 502 (o provedor recusou ou respondeu fora do formato) ou 503 (sem a chave, a chave recusada ou
-    o provedor fora do ar). tecnico: o que o provedor disse (em inglês), só para o registro e o Uso da IA. Codigo, o HTTP que veio (0: nenhum), e
-    uso, o que já foi cobrado antes do erro."""
+    """status: 400 (o pedido), 429 (espera: segundos), 502 (recusado ou fora do formato) ou 503 (sem a chave, a chave recusada ou o provedor
+    fora do ar). tecnico: o que o provedor disse, só para o registro e o Uso da IA. codigo: o HTTP que veio (0: nenhum). uso: o que já
+    foi cobrado antes do erro."""
 
     def __init__(self, status, msg, espera=0, tecnico="", codigo=0, uso=None):
         super().__init__(msg)
@@ -367,9 +360,8 @@ def _vozes(partes):
 
 
 def transcrever(chave, audio, formato="wav", timeout=90, vozes=False):
-    """(o texto, o uso) do que foi dito: o PCM do microfone ("wav") ou o áudio do WhatsApp ("ogg"). store: False: o Google não guarda a conversa. Sem
-    nada entendido, o texto vem vazio. Com vozes, no lugar do texto, a lista de quem falou o quê (o Google separa até 8 vozes, em trechos de até
-    15 minutos, e só no modo palavra por palavra)."""
+    """(o texto, o uso) do que foi dito, no PCM do microfone ("wav") ou no áudio do WhatsApp ("ogg"); vazio se nada foi entendido. Com
+    vozes, a lista de quem falou o quê (até 8 vozes, em trechos de até 15 minutos). store: False: o Google não guarda a conversa."""
     dado, tipo = (audio, "audio/ogg") if formato == "ogg" else (wav(audio), "audio/wav")
     r = gemini_pedir(chave, "POST", "interactions", {
         "model": FALA_MODELO, "input": [{"type": "audio", "data": base64.b64encode(dado).decode("ascii"), "mime_type": tipo}],
@@ -443,9 +435,9 @@ LIVRE = "Um objeto JSON escrito como texto."
 
 
 def esquema(estrutura):
-    """O structure do ai_task.generate_data (os seletores do Home Assistant: text, number, boolean, select e object com fields ou multiple) em JSON
-    Schema, e os caminhos dos objetos livres (o object sem fields), que vão como texto JSON (a saída estruturada exige additionalProperties false)
-    e voltam a ser objeto no restaurar. ValueError: estranha."""
+    """O structure do ai_task.generate_data em JSON Schema, e os caminhos dos objetos livres (o object sem fields): eles vão como texto
+    JSON, porque a saída estruturada exige additionalProperties false, e voltam a ser objeto no restaurar. ValueError: um seletor
+    desconhecido."""
     if not isinstance(estrutura, dict) or not estrutura or len(estrutura) > 60:
         raise ValueError("structure: um objeto com os campos (como o do ai_task.generate_data).")
     livres = []
@@ -720,9 +712,9 @@ FORA_DO_FORMATO = "O Claude respondeu fora do formato pedido."
 
 
 def _claude_pausas(chave, corpo, msgs, beta, timeout, tentativas=3):
-    """O pedido ao Claude com as voltas do pause_turn (uma busca longa): (o conteúdo de todas as voltas, o uso somado, a última resposta). A recusa,
-    a resposta cortada e a que não seguiu o formato (o schema_enforcement_failed, que vai fora e pede uma vez de novo) viram ErroProvedor 502, com
-    o que já foi cobrado."""
+    """O pedido ao Claude com as voltas do pause_turn (uma busca longa): (o conteúdo de todas as voltas, o uso somado, a última resposta). A
+    recusa, a resposta cortada e a que não seguiu o formato (depois de uma nova tentativa) viram ErroProvedor 502, com o que já foi
+    cobrado."""
     conteudo, uso, pausas, falhou = [], {}, 0, False
     while True:
         try:
@@ -828,7 +820,6 @@ def pesquisar_gemini(chave, modelo, instrucoes, estrutura=None, timeout=90):
     return restaurar(r["dados"], livres), r["uso"]
 
 
-# ----------------------------------------------------------------
 SEM_CREDITO_RE = re.compile(r"credit|insufficient_quota|billing", re.I)
 SEM_LIMITE_RE = re.compile(r"(?:spend|usage)_limit", re.I)  # o limite de gasto da conta, do projeto ou da chave: esperar não resolve
 BUSCA_WEB_CHATGPT = {"type": "web_search", "user_location": {"type": "approximate", "country": "BR"}}
@@ -1066,7 +1057,7 @@ def transcrever_chatgpt(chave, audio, formato="wav", timeout=90):
     return r["text"].strip(), uso
 
 
-# ---------------------------------------------------------------- por qualquer uma das três
+# ---------------------------------------------------------------- pelo provedor escolhido
 def listar(prov, chave):
     """Os modelos que a chave pode usar, como o provedor manda."""
     return {"claude": listar_claude, "chatgpt": listar_chatgpt, "gemini": listar_gemini}[prov](chave)

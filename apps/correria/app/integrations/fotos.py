@@ -1,10 +1,8 @@
-"""(; "faça as fotos serem randomicas e
-ficaram em cache no servidor… não é para cada vez carregar do google"): as fotos de um álbum compartilhado do Google Fotos.
+"""As fotos de um álbum compartilhado do Google Fotos. O link basta: sem login e sem chave. As fotos são copiadas para a pasta fotos dos
+dados, e a tela só lê as cópias. O Google é consultado quando o álbum muda e uma vez por dia; se ele não responde, as cópias ficam.
 
-O link compartilhado basta: sem login e sem chave. As fotos são copiadas para a pasta fotos dos dados, e a tela só lê as cópias. O Google é
-consultado quando o álbum muda e uma vez por dia, para as fotos novas e as que saíram; se ele não responde, as cópias ficam. O jeito de ler o álbum
-(a página do link e a rota snAcKc) é o do Album Slideshow (github.com/eyalgal/album_slideshow, MIT); não é um caminho oficial do Google. O link nunca
-vai para o registro nem para a IA. Só biblioteca padrão."""
+O jeito de ler o álbum (a página do link e a rota snAcKc) é o do Album Slideshow (github.com/eyalgal/album_slideshow, MIT); não é um
+caminho oficial do Google. O link nunca vai para o registro nem para a IA."""
 import hashlib
 import http.client
 import json

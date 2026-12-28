@@ -211,7 +211,7 @@ function campoSenhaPdf() {
       ${linhaChave('ias-guardar', s.guardarSenha !== false, 'Guardar para as próximas faturas', 'As próximas faturas com essa senha abrem sozinhas.', 'ias-guardar')}</div>`;
 }
 // a conta de um banco: no cartão, a que tem cartão (se houver); senão a primeira pessoa: de quem é o celular do aviso; a conta dela primeiro (igual
-// ao _conta_do_banco do ferramentas.py)
+// ao _conta_do_banco do email_bills.py)
 export const contaDoBanco = (b, cartao, pessoa) => { let cs = contas().filter(c => c.banco === b.id);
   if (pessoa) { const eh = c => semAcento(c.pessoa).split(' ')[0] === semAcento(pessoa).split(' ')[0]; cs = [...cs.filter(eh), ...cs.filter(c => !eh(c))]; }
   return (cartao && cs.find(c => c.cartao)) || cs[0] || null; };
@@ -230,7 +230,7 @@ export function semPagamentosFatura(lanc) {
   return l.filter(x => !ehPagamentoFatura(x, m));
 }
 // a linha lida é igual a um destes lançamentos (o mesmo valor, até 2 dias de diferença e o mesmo começo do nome), ou ao fixo do mês já pago. A mesma
-// parcela da mesma compra, até 20 dias e uns centavos (a primeira vem com os que sobram; igual ao parece_lancado do ferramentas.py); e o id do banco
+// parcela da mesma compra, até 20 dias e uns centavos (a primeira vem com os que sobram; igual ao parece_lancado do email_bills.py); e o id do banco
 // (id_banco, do extrato): igual, é o mesmo; diferente, com o mesmo desenho, é outro
 const desenhoId = id => id.replace(/[0-9a-f]/gi, '0');
 const mesmoId = (l, it) => !!it.id_banco && l.id_banco === it.id_banco;
@@ -304,7 +304,7 @@ export function abrirEstava(k) {
   }), null, true);
 }
 // na fatura, a parcela 3/10 vem com o dia da compra, dois meses antes: a data dela é a da vez. O fim é a compra mais nova das outras
-// linhas (igual ao datas_das_parcelas do ferramentas.py)
+// linhas (igual ao datas_das_parcelas do email_bills.py)
 function datasDasParcelas(itens) {
   const fim = pData(itens.filter(i => !(i.parcela_atual > 1)).map(i => i.data).sort().pop());
   if (fim) for (const it of itens) {

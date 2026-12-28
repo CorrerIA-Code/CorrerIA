@@ -1,6 +1,6 @@
-"""O servidor MCP (Model Context Protocol) do CorrerIA: o Claude e o Gemini chamam POST /mcp (Streamable HTTP, só com
-respostas JSON, sem sessão) com JSON-RPC 2.0. Aqui só o protocolo: initialize, ping, tools/list e tools/call, com as
-ferramentas de todos os apps (ferramentas.Ferramentas), e resources/list e resources/read, com a página das telas (telas_ia.Telas). O login (OAuth) fica no oauth.py e o HTTP no server.py."""
+"""O servidor MCP (Model Context Protocol) do CorrerIA: as IAs chamam POST /mcp (Streamable HTTP, só com respostas JSON, sem sessão) com
+JSON-RPC 2.0. Aqui só o protocolo: initialize, ping, tools/list e tools/call, com as ferramentas de todos os apps, e resources/list e
+resources/read, com a página das telas (telas_ia.py). O login fica no oauth.py; o HTTP, no mcp_server.py."""
 import json
 
 from ai import ferramentas as F
@@ -8,8 +8,8 @@ from ai import ferramentas as F
 VERSOES = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 # O que espera o Sim da pessoa (Servidor.espera_sim) não é feito por aqui: numa IA de fora não há onde tocar no Sim
 SO_NA_CONVERSA = "Não fiz: abrir, destrancar e mexer no alarme esperam o Sim da pessoa. Peça na Conversa do CorrerIA."
-# A conexão aprovada em Só ver lê e não muda nada: as ferramentas que mudam não vão na lista dela, e a chamada direta (a lista de antes, que a IA
-# guardou) para aqui, sem chegar ao app. Sem a escolha (as conexões de antes), Ver e mudar
+# A conexão aprovada em Só ver lê e não muda nada: as ferramentas que mudam não vão na lista dela, e a chamada direta (de uma lista que a IA
+# guardou) para aqui. Sem a escolha guardada, vale Ver e mudar
 _ONDE_TROCA = "pedir na Conversa do CorrerIA ou trocar esta conexão para Ver e mudar no CorrerIA, em Configurações › MCP."
 SO_VER = "Não fiz: esta conexão é de Só ver, ela lê e não muda nada. Diga para a pessoa " + _ONDE_TROCA
 SO_VER_INSTRUCOES = ("Esta conexão é de Só ver: você lê os apps e a casa, mas não grava, não apaga e não mexe em nada. Se a pessoa pedir uma "
@@ -99,7 +99,7 @@ class Servidor:
         if metodo.startswith("notifications/"):
             return {}
         if metodo == "tools/list":
-            # As que recebem a foto da conversa ficam de fora: por aqui não há como mandar a foto 1.99.0: a de anexo opcional (criar uma tarefa)
+            # As que recebem a foto da conversa ficam de fora: por aqui não há como mandar a foto. A de anexo opcional (criar uma tarefa)
             # também vai: por aqui ela só não leva foto
             no_celular = bool(self.aprovacoes) and self.aprovacoes.ligado()
             return {"tools": [ferramenta_mcp(f, no_celular) for f in self.ferr.todas() if (not f.get("anexo") or f.get("anexo_opcional")) and not (so_ver and muda(f))]
@@ -108,7 +108,7 @@ class Servidor:
             nome, args = params.get("name"), params.get("arguments")
             if args is not None and not isinstance(args, dict):
                 raise Erro(-32602, "arguments deve ser um objeto.")
-            if self.telas and nome in self.telas.nomes:  # Também a chamada da lista de antes, com a chave desligada: ela diz o porquê
+            if self.telas and nome in self.telas.nomes:  # também quando a IA chama por uma lista guardada, com a chave desligada: ela diz o porquê
                 return self.telas.abrir(nome, args, quem)
             f = self.ferr.achar(str(nome or ""))
             if not f:

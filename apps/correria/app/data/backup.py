@@ -148,7 +148,7 @@ def _dados_trocados():
     home_ai.SEM_ESTRUTURA.clear()
     store.esquecer_volta()
     config.migrar_opcoes()
-    config.migrar_lembrancas()  # um backup de antes da 1.31.0 traz as lembranças em /data
+    config.migrar_lembrancas()  # um backup de antes traz as lembranças em /data
     round_steps.montar_rondas()
     c = config.ler_config()  # A porta do túnel e o que os outros apps leem seguem as configurações que voltaram, sem reiniciar
     public_door.ligar_tunel(c["tunel"])

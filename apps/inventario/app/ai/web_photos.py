@@ -97,11 +97,14 @@ def ai_find_pages(name: str, details: str, entity: str, qty: str = "1", cons: bo
 
 
 def search_entity() -> str:
-    """A IA Para pesquisar na internet (as fotos da internet, as novidades dos equipamentos e dos apps, os recursos, o parecer e o preço de mercado:
-    cada um pede com pesquisar=True); vazia, a de conversar. A de conversar pelo CorrerIA não busca na web: o pedido para, dizendo para escolher a
-    de pesquisar (nunca outra no lugar). Como o ia_pesquisar do GerencIA 1.173.0, a escolhida pelo CorrerIA sempre vai (sem o pesquisar no
-    central.json, é a escolhida que saiu: o ia_gerar responde 409); a vazia é a de conversar, que pelo CorrerIA pesquisa só quando o CorrerIA
-    pesquisa (com o antigo, o pedido para, como antes)."""
+    """A IA Para pesquisar na internet (as fotos da internet, as novidades dos equipamentos e dos apps, os recursos, o parecer e o preço de
+    mercado:
+     cada um pede com pesquisar=True); vazia, a de conversar. A de conversar pelo CorrerIA não busca na web: o pedido para, dizendo para
+     escolher a
+     de pesquisar (nunca outra no lugar). Como o ia_pesquisar do GerencIA, a escolhida pelo CorrerIA sempre vai (sem o pesquisar no
+     central.json, é a escolhida que saiu: o ia_gerar responde 409); a vazia é a de conversar, que pelo CorrerIA pesquisa só quando o
+     CorrerIA
+     pesquisa (com o antigo, o pedido para, como antes)."""
     escolhida = store.STORE.settings.get("ai_search") or ""
     e = escolhida or requests.chat_entity()
     if central_ia.eh_central(e) and not escolhida and not any(c["id"] == e and c.get("pesquisar") for c in requests.ai_centrais()):

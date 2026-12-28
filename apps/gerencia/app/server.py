@@ -464,11 +464,10 @@ class Handler(Pedido):
             if corpo.get("zerar") is not True:
                 horas.aplicar(d, date.today(), integracao.uid)  # O salário pelas horas (a tela já faz o mesmo)
             if corpo.get("zerar") is True:
-                # Começar do zero: a cópia de antes fica em Versões anteriores na hora (antes, só se a última tivesse mais de 10 minutos: o que mudou
-                # nesse meio tempo se perdia)
+                # Começar do zero: a cópia de antes fica em Versões anteriores na hora
                 store.guardar_versao("antes-de-apagar", forcar=True)
-                # a revisão completa de 9/12: com o gerencia.json que não abre, o Começar do zero grava assim mesmo
-                # (o ruim já tem a cópia ao lado, gerencia.json.ruim-<quando>, do _arquivo_ruim)
+                # com o gerencia.json que não abre, o Começar do zero grava assim mesmo (o ruim já tem a cópia ao lado,
+                # gerencia.json.ruim-<quando>, do _arquivo_ruim)
                 store.salvar(d, versao=False, por_cima=True)
                 backup.zerar_extras()
             else:
@@ -588,8 +587,7 @@ def main():
     threading.Thread(target=backup.laco_backup, daemon=True).start()  # O Criar backup sozinho
     threading.Thread(target=investment_offers.rotina_oport, daemon=True).start()  # oportunidades: o aviso no horário escolhido
     threading.Thread(target=quotes.brasilapi_atualizar, daemon=True).start()  # Os feriados e os bancos logo ao abrir
-    # as faturas do e-mail que ficaram esperando a senha e que uma senha já cadastrada abre (antes da 1.40.1, guardar a
-    # senha no Ler com IA não relia as outras)
+    # as faturas do e-mail que ficaram esperando a senha e que uma senha já cadastrada abre
     threading.Thread(target=bill_emails.reler_emails_com_senha, daemon=True).start()
     if bill_emails.ESCUTA:
         bill_emails.ESCUTA.iniciar()  # faturas por e-mail: só conecta com a opção ligada

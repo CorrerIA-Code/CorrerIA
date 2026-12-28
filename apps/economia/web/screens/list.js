@@ -89,8 +89,8 @@ export function pintaLista(){
     var comprei = '<button type="button" class="btn i-comprei" data-comprei="' + x.i + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.3 14.2l2 2 3.6-3.7"/></svg>Comprei hoje</button>';
     // Só a quantidade e o Comprei hoje
     var acoes = '<div class="i-actions">' + seletorQtd(x) + comprei + '</div>';
-    // Buscar de novo, os similares, o setor e o tirar desta lista (ou remover) são botões como os outros do app, dois por linha na largura do cartão
-    // (antes, links no pé); o item sem preço tem só o setor e o tirar
+    // Buscar de novo, os similares, o setor e o tirar desta lista (ou remover) são botões como os outros do app, dois por linha na largura
+    // do cartão; o item sem preço tem só o setor e o tirar
     var tirar = '<button type="button" class="ghost big ic-btn rm" data-rm="' + x.i + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>' + (aberta ? 'Tirar desta lista' : 'Tirar da lista') + '</button>';
     // O Avaliar (a estrela), com a IA ligada; o Tirar da lista fica sozinho na linha de baixo quando sobra
     var avaliar = iaOn() ? '<button type="button" class="ghost big ic-btn i-avaliar so-ia" data-avaliar="' + esc(x.it.produto) + '">' + ICO_ESTRELA + 'Avaliar</button>' : '';
@@ -204,7 +204,7 @@ export function icAg(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' +
 // Na primeira vez, o Agrupar por, o Ver como e o Filtros das Lojas nascem fechados no celular (a lista aparece logo, com o escolhido ao lado do
 // nome) e abertos no computador; depois, vale o que o aparelho lembra
 export function altoFechado(k){ return typeof ui[k] === 'boolean' ? ui[k] : !noComputador(); }
-// 1.57.0 (PADROES.md): de início, a que mais ajuda (a primeira); o Nenhum por último
+// de início, a que mais ajuda (a primeira); o Nenhum por último
 function opcoesAgrupar(){
   return (setoresLigados().length > 1 ? [['setor', 'Onde comprar', 'tag']] : []).concat([['loja', 'Loja', 'store'], ['nenhum', 'Nenhum', 'list']]);
 }

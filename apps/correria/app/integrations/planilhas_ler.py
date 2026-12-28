@@ -1,12 +1,10 @@
 """As linhas de cada lista que vira planilha do Google (planilhas.py), lidas inteiras das ferramentas dos apps.
 
-Cada lista diz de que app é, de qual ferramenta precisa e as colunas de sempre (o nome, o tipo e a largura): a coluna não some nem muda de lugar
-quando está vazia, para não quebrar uma conta que a pessoa fez em cima. As ferramentas dizem quantas linhas acharam e quantas mandaram: quando
-cortam, a leitura vai por pedaços (por mês, por cômodo, por lista, meio período de cada vez) e confere a soma. Se faltar uma linha que seja, levanta
-ErroLista, e a planilha fica como estava: nunca uma planilha pela metade.
+Cada lista diz o app, a ferramenta e as colunas: a coluna não some nem muda de lugar quando está vazia, para não quebrar uma conta que a
+pessoa fez em cima. As ferramentas dizem quantas linhas acharam e quantas mandaram: quando cortam, a leitura vai por pedaços (por mês,
+por cômodo, por lista) e confere a soma. Se faltar uma linha que seja, levanta ErroLista, e a planilha fica como estava.
 
-Telefone, IMEI e número de série não saem de casa: só o número vira •••, e o resto do texto fica («Conta de telefone» fica inteiro). Só biblioteca
-padrão."""
+Telefone, IMEI e número de série não saem de casa: só o número vira •••, e o resto do texto fica."""
 import json
 import math
 import re
@@ -46,9 +44,9 @@ DE_NOVO = "Toque em Atualizar agora para tentar de novo. Se continuar, desmarque
 DIVIDIR = "Divida o bloco em dois no MemorIA ou desmarque {isto}."
 
 
-# ---------------------------------------------------------------- o que não sai de casa
-# os grupos de um telefone se separam por um espaço, um ponto ou um traço (também o comprido, que o celular põe sozinho), até três
-# deles juntos: «98888 - 7777». O ponto, a vírgula ou a barra da própria frase não seguram: «no 11 98888-7777.», «3333-4444/98888-7777»
+# O que não sai de casa. Os grupos de um telefone se separam por um espaço, um ponto ou um traço (também o comprido, que o celular põe
+# sozinho), até três deles juntos: «98888 - 7777». O ponto, a vírgula ou a barra da própria frase não seguram: «no 11 98888-7777.»,
+# «3333-4444/98888-7777»
 _TRACO = "[\u2010-\u2013-]"
 _SEP = r"(?:[^\S\n]|\.|" + _TRACO + ")"
 _S0, _S1 = _SEP + "{0,3}", _SEP + "{1,3}"
@@ -270,7 +268,7 @@ COMPRAS = (("Produto", TEXTO, 260), ("Quantidade", NUMERO, 95), ("Listas", TEXTO
            ("Tamanho", TEXTO, 95), ("Preço por medida", TEXTO, 150), ("Outras lojas", TEXTO, 260), ("Vezes que comprou", NUMERO, 145), ("Última compra", DATA, 115),
            ("A cada (dias)", NUMERO, 105))
 _COMPRA = re.compile(r"- (?:(\d+(?:[.,]\d+)?) × )?(.+): ((?:em |sem lista\b|mais barato no |sem preço na última busca).*)")
-# o «visto em 21/12» vem quando o preço é de uma busca de antes (EconomIA 1.153.0)
+# o «visto em 21/12» vem quando o preço é de uma busca de antes
 _PRECO = re.compile(r"mais barato no (.+?), R\$ ([\d.]+,\d{2})(?:, visto em (?P<dia>\d{2})/(?P<mes>\d{2}))?(?: \((?!R\$ [\d.,]+ por )(?P<outras>.+?)\))?"
                     r"(?:, (?P<tam>[^()]+?))?(?: \((?P<medida>R\$ [\d.,]+ por [^()]+)\))?")
 _COMPRADO = re.compile(r"comprado (\d+) vez(?:es)?, a última em (\d{2}/\d{2}/\d{4})(?:, a cada (\d+) dias)?")
@@ -318,7 +316,7 @@ TAREFAS = (("Tarefa", TEXTO, 300), ("Lista", TEXTO, 150), ("Prazo", DATA, 95), (
 
 
 def _das_tarefas(usar, **a):
-    """A resposta do tarefas do ResolvIA; com uma lista que não respondeu (o 2.185.4 diz qual), a planilha fica como estava."""
+    """A resposta do tarefas do ResolvIA; com uma lista que não respondeu, a planilha fica como estava."""
     v = _json(usar, "tarefas", {**a, "limite": TAREFAS_LIMITE}, "tarefas")
     if v.get("listas_sem_resposta"):
         raise _sem_lista(v["listas_sem_resposta"])
@@ -337,7 +335,7 @@ def _sem_calendario(nome):
 def tarefas(usar, hoje):
     """As tarefas por fazer das listas à vista; se vier cortado, por lista e, na lista grande, com e sem prazo."""
     r = _json(usar, "resumo", {}, "listas")
-    if not r["listas"]:  # o Home Assistant abrindo: sem isto, a planilha cheia ficava vazia
+    if not r["listas"]:  # o Home Assistant abrindo: sem isto, a planilha cheia ficaria vazia
         raise ErroLista("O ResolvIA ainda não leu as listas. A planilha fica como estava.", depois=True)
     fora = [x.get("nome") for x in r["listas"] if x.get("indisponivel") and not x.get("oculta")]
     if fora:

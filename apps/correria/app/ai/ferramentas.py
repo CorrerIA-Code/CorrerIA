@@ -11,11 +11,11 @@ from integrations import youtube as Y
 PERGUNTAR = "__perguntar"
 
 
-# A rede de segurança do CorrerIA. Cada app já tira da lista as ferramentas do que está desligado lá; se um app de antes ainda mandar, a ferramenta
-# cujo recurso o app diz false (o recursos do correria.json) sai daqui também. O app pode dizer o recurso na ferramenta (so_com); senão, vale esta
-# tabela (o recurso -> os nomes). O «ia» (Usar IA do app) tira o ler_arquivo e o <app>_perguntar, que usam a IA do app. Só o que o próprio app tira
-# com o recurso desligado. O que ele continua a oferecer e a fazer (a Reposição e o Buscar agora do EconomIA, as faturas do GerencIA, as Férias e a
-# ferramenta que liga o Placar no CronologIA) nunca sai daqui.
+# A rede de segurança: a ferramenta cujo recurso o app diz false (o recursos do correria.json) sai daqui, mesmo que ele ainda a mande. O app
+# pode dizer o recurso na ferramenta (so_com); senão, vale esta tabela (o recurso -> os nomes). O «ia» (o Usar IA do app) tira o ler_arquivo
+# e o <app>_perguntar.
+# Só entra aqui o que o próprio app tira com o recurso desligado: o que ele continua a fazer (a Reposição e o Buscar agora do EconomIA, as
+# faturas do GerencIA, as Férias e a que liga o Placar no CronologIA) nunca sai.
 _SO_COM = {
     "cronologia": {"recompensas": "placar dar_pontos demeritos definir_premio premio_entregue", "feriados": "feriados",
                    "resolvia": "levar_para_resolvia trazer_tarefas"},
@@ -128,10 +128,9 @@ class Ferramentas:
         return out + self.de_fora()
 
     def instrucoes(self, carregados=None, mcps=True):
-        """Uma linha por app: o que ele é e as dicas dele. E o contexto todo da família, para a IA saber de qual app a pessoa fala: os ligados que
-        não responderam agora, os que estão com a integração desligada (com o assunto de cada um) e que o nome de um app na pergunta é o app, não
-        um item dentro de outro. Carregados (os ids dos apps cujas ferramentas foram nesta pergunta, escopo.py): os outros vão só com o nome e o
-        assunto, sem as dicas."""
+        """Uma linha por app: o que ele é e as dicas dele. Também os que não responderam agora e os que estão com a integração desligada,
+        para a IA saber de qual app a pessoa fala: o nome de um app na pergunta é o app, não um item dentro de outro. carregados: os ids
+        dos apps cujas ferramentas foram nesta pergunta; os outros vão sem as dicas."""
         fora = (lambda a: False) if carregados is None else (lambda a: a not in carregados)
         linhas, mudos = [], []
         for app, r in self._lidas():
@@ -217,9 +216,8 @@ class Ferramentas:
         return next((e for a in self.apps.lista() if fid.startswith(a["app"] + "_") for e in [self.erros.get(a["app"])] if e), "") or (self.mcps.mudo(fid) if self.mcps else "")
 
     def usar(self, f, argumentos, pessoa, cliente, anexo=None, recusa=None):
-        """Chama a ferramenta; devolve (texto, erro). erro: o app recusou (argumento inválido) ou não respondeu. anexo: a foto que a pessoa mandou há
-        pouco; só vai para a ferramenta que recebe aquele tipo. Também a lista das fotos da mensagem (até 6): o app recebe a última em anexo e
-        todas em anexos. Na ferramenta de anexo opcional (criar uma tarefa), sem foto ela funciona do mesmo jeito."""
+        """Chama a ferramenta e devolve (texto, erro); erro: o app recusou ou não respondeu. anexo: a foto mandada há pouco ou a lista das
+        fotos da mensagem (até 6); só vai para a ferramenta que recebe aquele tipo, a última em anexo e todas em anexos."""
         args = argumentos if isinstance(argumentos, dict) else {}
         fotos = [a for a in (anexo if isinstance(anexo, list) else [anexo] if anexo else []) if isinstance(a, dict)]
         anexos = None
@@ -309,13 +307,13 @@ LIDO_ASSIM = "Se a resposta não levou isso em conta, chame de novo com o que va
 
 
 def conferir(f, args, muda):
-    """Os argumentos de uma IA de fora (o MCP) e os das leituras da Conversa contra a entrada que a ferramenta declara: (os
-    argumentos, o que não serve, o que avisar).
-    O que só tem um jeito de ler vira o tipo certo: o "false" e o "12,50" em texto (cada app fazia uma coisa: recusar, ler ou ignorar calado) e
-    a lista de textos num campo de texto (ia para o nome como «['x']»). O que não serve volta com o que mandar: um objeto no lugar de um texto
-    dava erro 500. A opção que não existe só avisa, porque há app que aceita mais do que declara («mês» em dias, semanas e meses). O que falta,
-    a faixa de um número e o campo que não existe, cada app recusa sozinho; nas daqui (a casa e o CorrerIA), o campo que não existe é recusado
-    nas que mudam (muda) e avisado nas que leem, e o null é o mesmo que não mandar."""
+    """Os argumentos de uma IA de fora (o MCP) e os das leituras da Conversa contra a entrada que a ferramenta declara: (os argumentos, o
+    que não serve, o que avisar).
+
+    O que só tem um jeito de ler vira o tipo certo: o "false" e o "12,50" em texto, a lista de textos num campo de texto. O que não serve
+    volta com o que mandar. A opção que não existe só avisa, porque há app que aceita mais do que declara («mês» em dias, semanas e
+    meses). O que falta, a faixa de um número e o campo que não existe, cada app recusa sozinho; nas daqui (a casa e o CorrerIA), o campo
+    que não existe é recusado nas que mudam (muda) e avisado nas que leem, e o null é o mesmo que não mandar."""
     daqui = f["app"]["app"] in (PROPRIO["app"], C.ID, Y.APP["app"])
     ruins, avisos = [], []
 

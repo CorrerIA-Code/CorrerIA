@@ -6,9 +6,9 @@ No **+**, em **Livros**, escreva o nome, o autor ou o ISBN (o número embaixo do
 
 - A câmera ao vivo só abre num endereço seguro (https). Sem ele, o **+** mostra só a **Foto do código** e a busca pelo número.
 - Um livro que nenhuma das fontes tem não aparece: use o **Escrever à mão**. Os livros não têm listas prontas nem coleções.
-- Em **Lendo**, marque na ficha a página em que parou: ela mostra «página 120 de 240» e quantas faltam. O total se muda, se a edição da casa tem outro número de páginas. O que a página anda conta nas **Páginas lidas por mês**: passar a Lido conta o que faltava, e voltar a página desconta.
+- Em **Lendo**, marque na ficha a página em que parou: ela mostra «página 120 de 240» e quantas faltam. O total se muda, se a sua edição tem outro número de páginas. O que a página anda conta nas **Páginas lidas por mês**: passar a Lido conta o que faltava, e voltar a página desconta.
 
-**A chave do Google Books** é opcional, em **Configurações › Integrações › Livros (Google Books)**. Sem ela, vale a cota grátis dividida com todo mundo, que costuma acabar cedo; aí a busca vai à Open Library. Com a chave da casa, a cota é só da casa: crie um projeto no [Google Cloud](https://console.cloud.google.com/apis/library/books.googleapis.com), ligue a Books API e crie uma chave de API.
+**A chave do Google Books** é opcional, em **Configurações › Integrações › Livros (Google Books)**. Sem ela, vale a cota grátis dividida com todo mundo, que costuma acabar cedo; aí a busca vai à Open Library. Com a sua chave, a cota é só sua: crie um projeto no [Google Cloud](https://console.cloud.google.com/apis/library/books.googleapis.com), ligue a Books API e crie uma chave de API.
 
 ### O Kindle
 

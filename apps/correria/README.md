@@ -1,23 +1,40 @@
-# CorrerIA
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/icon.png" width="112" alt=""></p>
 
-A central da CorrerIA. Os módulos num lugar só: na **Conversa** da tela, no **WhatsApp** e em qualquer IA com MCP, como o Claude, o ChatGPT e o Gemini. Funciona com o Home Assistant ou sem ele.
+<h1 align="center">CorrerIA</h1>
 
-- Pergunte e peça a qualquer módulo; mudar ou apagar espera o seu **Sim**
-- Foto, PDF e áudio vão para o módulo do assunto
-- As **Rondas**: um roteiro de perguntas, uma de cada vez, para não esquecer nada
-- A **Tela cheia** para a TV ou o tablet na parede, com os quadros de cada módulo e dos aparelhos
-- Os gráficos, com os números de todos os módulos
-- As listas em planilhas do Google, os e-mails do governo e as encomendas
-- Avisos no celular: saiu e esqueceu ligado, chegou em casa, resumo do dia
+<p align="center">A central da CorrerIA: todos os módulos na mesma conversa, na tela, no WhatsApp e na sua IA preferida.</p>
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/conversa.png" width="19%" alt="A Conversa com a IA: perguntar, lançar com o Sim e a agenda de amanhã">
-  <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rondas.png" width="19%" alt="Uma Ronda na Sala: o que já se sabe e uma pergunta de cada vez">
-  <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/apps.png" width="19%" alt="Os módulos e o que cada um faz">
-  <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/whatsapp.png" width="19%" alt="A conta do WhatsApp e quem conversa">
-  <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/claude-gemini.png" width="19%" alt="O pedido de conexão de uma IA, com o código">
-</p>
+<p align="center"><a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/correria/DOCS.md"><b>Manual</b></a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA#instalar">Instalar</a> &nbsp;·&nbsp; <a href="https://correria-code.github.io/CorrerIA/">Demonstração</a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/correria/CHANGELOG.md">Novidades</a></p>
 
-- **Como usar**: o [manual do CorrerIA](https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/correria/DOCS.md), que é também a aba **Documentação** do módulo. Na Conversa, pergunte «como faço para…?».
-- **Como instalar**, os outros módulos e a licença: a [página da CorrerIA](https://github.com/CorrerIA-Code/CorrerIA). Precisa do Home Assistant 2025.8 ou mais novo. Sem ele, use o site próprio.
-- **O que mudou**: o [CHANGELOG](https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/correria/CHANGELOG.md).
+<table>
+<tr>
+<td width="20%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/conversa.png" alt="Conversa"><br><sub>Conversa</sub></td>
+<td width="20%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rondas.png" alt="Rondas"><br><sub>Rondas</sub></td>
+<td width="20%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/apps.png" alt="Os módulos"><br><sub>Os módulos</sub></td>
+<td width="20%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/whatsapp.png" alt="WhatsApp"><br><sub>WhatsApp</sub></td>
+<td width="20%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/claude-gemini.png" alt="Ligar outra IA"><br><sub>Ligar outra IA</sub></td>
+</tr>
+</table>
+
+## O que ele faz
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/message-circle.svg" width="22" align="left" alt=""> <b>Conversa</b><br>Pergunte e peça a qualquer módulo. Mudar ou apagar espera o seu <b>Sim</b>.</td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/smartphone.svg" width="22" align="left" alt=""> <b>WhatsApp e outras IAs</b><br>O Claude, o ChatGPT e o Gemini também conversam com os módulos, pelo MCP.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/camera.svg" width="22" align="left" alt=""> <b>Foto, PDF e áudio</b><br>Mande a nota, o convite ou a fatura: vai para o módulo do assunto.</td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/list-checks.svg" width="22" align="left" alt=""> <b>Rondas</b><br>Um roteiro de perguntas, uma de cada vez, para não esquecer nada.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/maximize.svg" width="22" align="left" alt=""> <b>Tela cheia</b><br>Para a TV ou o tablet na parede, com os quadros que você escolher.</td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/chart-column.svg" width="22" align="left" alt=""> <b>Gráficos</b><br>Os números de todos os módulos, com o que melhorou e o que piorou.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/package.svg" width="22" align="left" alt=""> <b>Encomendas, Google e Outlook</b><br>As listas em planilhas, as agendas e o que está a caminho.</td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/bell.svg" width="22" align="left" alt=""> <b>Avisos no celular</b><br>Saiu e esqueceu ligado, chegou em casa e o resumo do dia.</td>
+</tr>
+</table>
+
+Precisa do Home Assistant 2025.8 ou mais novo. Sem ele, funciona no site próprio. As imagens são da demonstração, com pessoas e dados inventados.

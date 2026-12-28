@@ -27,8 +27,8 @@ export const tomDaData = (d, hoje = new Date()) => {
 export const durTom = (it, hoje) => tomDaData(durData(it), hoje);
 export const semAno = (br) => (br.slice(6) === String(new Date().getFullYear()) ? br.slice(0, 5) : br); // sem o ano, neste ano
 export const ateCurto = (it) => semAno(durAte(it));
-// IN-R46: a validade, no desenho das Garantias vencendo: o dia em destaque («vence em 30/12», «venceu em 20/12») e quanto falta embaixo, nos últimos
-// 60 dias, como a garantia na ficha
+// a validade, no desenho das Garantias vencendo: o dia em destaque («vence em 30/12», «venceu em 20/12») e quanto falta embaixo, nos
+// últimos 60 dias, como a garantia na ficha
 export const valTxt = (it) => `${faltam(valData(it)) < 0 ? "venceu em" : "vence em"} ${semAno(garBr(it.validade))}`;
 export const valFalta = (it) => { const n = faltam(valData(it)); return n === null || n < 0 || n > 60 ? "" : n === 0 ? "é hoje" : n === 1 ? "falta 1 dia" : `faltam ${n} dias`; };
 // o que vem antes na linha: o Dura até, com a duração embaixo, ou a validade
@@ -42,14 +42,14 @@ const garIv = (it, p) => { // P, o prazo de devolver (o Dá para devolver do Ago
   const n = p ? p.n : garDias(it);
   return `<span class="iv cons"><span class="val ate">até ${esc(semAno(garBr(p ? p.ate : garAte(it))))}</span><span class="qty">${n === 0 ? "acaba hoje" : n === 1 ? "falta 1 dia" : `faltam ${n} dias`}</span></span>`;
 };
-// IN-R04: Emprestado: com quem está, na linha («com Beto») e na ficha («Com Beto desde 20/12»)
+// Emprestado: com quem está, na linha («com Beto») e na ficha («Com Beto desde 20/12»)
 const empTag = (it) => (it.lentTo && !isCons(it.room) ? `<span class="emp-tag">${ic("user", "sm")}<span>com ${esc(it.lentTo)}</span></span>` : "");
 export function emprestadoHtml(it) {
   return `<h3 class="inews-h">${ic("user")}Emprestado</h3>
       <p class="venda-l" data-slot="emp-l"><b>Com ${esc(it.lentTo)}</b> desde ${esc(semAno(garBr(it.lentAt)))}</p>
       <div class="venda-b"><button type="button" class="btn primary" data-act="item-devolvido" data-id="${esc(it.id)}">${ic("check")}Devolvido</button></div>`;
 }
-// IN-P01: na ficha, até quando vai com a do cartão, o bilhete (Já emiti o bilhete) e, com os Anexos, onde guardar o bilhete, a nota e a fatura
+// na ficha, até quando vai com a do cartão, o bilhete (Já emiti o bilhete) e, com os Anexos, onde guardar o bilhete, a nota e a fatura
 // juntos: o que já está nos Anexos baixa, o que falta pede o arquivo
 export const CARTAO_DOCS = [["Bilhete", /bilhete/i, "Bilhete do cartão"], ["Nota", /nota|danfe|cupom|nf-?c?e/i, "Nota fiscal"], ["Fatura", /fatura/i, "Fatura do cartão"]];
 export function cartaoHtml(it) {
@@ -144,13 +144,13 @@ export function itemRow(it, { toks = [], mode = "global", pick = null, acoes = f
       // O coração, depois do carrinho: um toque marca o Amei, outro tira (com o Desfazer)
       + bt("linha-amei", "heart", g && g.v === "amei" ? "Tirar o Amei" : "Amei", ` ia-amei so-ic${g && g.v === "amei" ? " on" : ""}`).replace("<button ", `<button aria-pressed="${!!(g && g.v === "amei")}" `);
     if (!iv) return `<li class="ia-li"><a class="irow" href="${href}">${head}</a><div class="iacts durs sem-dur">${subst}${compra}${lapis}</div></li>`;
-    // IN-R46: o toque muda a data que está à vista: a duração ou a validade
+    // o toque muda a data que está à vista: a duração ou a validade
     const ivBtn = pelaValidade(it) ? `<button type="button" class="iv-btn" data-act="linha-val" data-id="${esc(it.id)}" aria-label="Alterar validade de ${esc(it.name)}" title="Alterar validade">${iv}</button>`
       : `<button type="button" class="iv-btn" data-act="linha-dur" data-id="${esc(it.id)}" aria-label="Alterar duração de ${esc(it.name)}" title="Alterar duração">${iv}</button>`;
     // o − e o + são da duração: na linha da validade não há (menos durante os toques, para o botão não sumir debaixo do dedo)
     const passos = durNum(it.dur) && (!pelaValidade(it) || durToques.has(it.id)) ? bt("dur-menos", "minus", "Um dia a menos", " so-ic") + bt("dur-mais", "plus", "Um dia a mais", " so-ic") : "";
-    // O .iv-btn sai dos botões e fica ao lado do link, na grade da linha (.dur-li): a data na linha do nome e o quanto dura na linha do código
-    // 1.223.0, IN-R02: o Comprei hoje, a duração contada de hoje outra vez, sem abrir a ficha
+    // O .iv-btn sai dos botões e fica ao lado do link, na grade da linha (.dur-li): a data na linha do nome e o quanto dura na linha do
+    // código. O Comprei hoje, a duração contada de hoje outra vez, sem abrir a ficha
     return `<li class="ia-li dur-li"><a class="irow" href="${href}">${head}</a>${ivBtn}<div class="iacts durs">${passos}${bt("linha-comprei", "comprei", "Comprei hoje", " ia-comprei so-ic")}${subst}${compra}${bt("linha-dur", "more", "Duração", " ia-dmenu so-ic")}${lapis}</div></li>`;
   }
   const acts = it.sale

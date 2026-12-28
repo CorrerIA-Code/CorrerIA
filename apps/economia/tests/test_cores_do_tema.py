@@ -2,8 +2,9 @@
 integração) e do fundo suave de cada um, pela conta das cores do painel.html. O verde do limite era um só nos dois temas (3,4 no escuro e 4,2 no
 claro)."""
 import os, re, unittest
+from pathlib import Path
 
-CSS = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "page", "painel.html"), encoding="utf-8").read()
+CSS = Path(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "page", "painel.html")).read_text(encoding="utf-8")
 
 
 def rgb(c):

@@ -13,22 +13,21 @@ import { cadaHtml, horaHtml, newsPeople, quemRecebe, setNewsPeople } from "./set
 export const switchHtml = (key, on, labelledby) => `<label class="switch"><input type="checkbox" role="switch" switch data-input="${key}" aria-labelledby="${labelledby}"${on ? " checked" : ""}><span class="track" aria-hidden="true"></span></label>`;
 export function moreIntegrations() {
   const on = aiOn();
-  // na ordem da família: os outros apps (o GerencIA) › CorrerIA › IA › Falar › Uso da IA › Sensores. Sem o GerencIA compartilhar a depreciação, o
-  // cartão fica, com o porquê no lugar da chave (antes, ele sumia calado)
+  // na ordem da família: os outros apps (o GerencIA) › CorrerIA › IA › Falar › Uso da IA › Sensores. Sem o GerencIA compartilhar a
+  // depreciação, o cartão fica, com o porquê no lugar da chave
   const taxas = !!(S.gerencia && S.gerencia.taxas), semGer = (S.motivos || {}).valor_hoje;
-  // IN-P01: sem um cartão com garantia estendida lá, o que falta; um GerencIA de antes não diz nada
+  // sem um cartão com garantia estendida lá, o que falta; um GerencIA de antes não diz nada
   const carOn = S.settings.garantia_cartao === true;
   const semNota = !anxOn() ? "Ligue antes Anexos, em Configurações › Opções." : (S.nota || {}).tem ? "" : "Ligue o Gmail no CorrerIA 1.186.0, em Integrações › Conta do Google.";
   const semCar = !garOn() ? "Ligue antes Controlar garantia, em Configurações › Opções." : carOn || (S.cartoes || []).length ? "" : "Cadastre no GerencIA o benefício Garantia estendida do cartão, em Mais › Benefícios.";
-  // IN-V01: o GerencIA de antes não recebe a compra dividida; as contas e as categorias vêm pelo CorrerIA
+  // o GerencIA de antes não recebe a compra dividida; as contas e as categorias vêm pelo CorrerIA
   const sepOn = S.settings.nota_separada === true;
   const semSep = sepOn ? "" : S.separa === false ? "Atualize o GerencIA para a versão 1.223.0." : !correriaOn() ? "Ligue antes Usar com o CorrerIA." : "";
   const sensores = [
     // O sensor de IA só com o Usar IA ligado
     ...(on ? [["sensor.inventaria_ia_hoje", "pedidos à IA hoje, com erros, limite e tokens estimados"]] : []),
     ...(newsOn() ? [["binary_sensor.inventaria_recall", "ligado com um recall nas Novidades"]] : []),
-    // 1.192.0 (sensores.md, SE-IN1 e SE-IN2): sem depender da IA, cada um com a chave do seu recurso; com algum sensor, o
-    // cartão aparece também com a IA desligada
+    // sem depender da IA, cada um com a chave do seu recurso; com algum sensor, o cartão aparece também com a IA desligada
     ...(consOn() ? [["sensor.inventaria_consumiveis_acabaram", "consumíveis que já acabaram ou venceram e os desta semana"]] : []),
     ...(garOn() ? [["sensor.inventaria_garantias_30_dias", "garantias que acabam nos próximos 30 dias"]] : []),
   ];

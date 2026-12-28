@@ -53,14 +53,14 @@ export function pintaIA(){
   var t = (IAS && arr(IAS.tarefas)) || [], a = (IAS && arr(IAS.agentes)) || [], ia = estado.ia;
   // os nomes da família («Claude pelo CorrerIA»), os mesmos do Uso da IA e da escolhida que saiu
   var c = ((IAS && arr(IAS.centrais)) || []).map(function(x){ return {id:x.id, nome:IA_CENTRAL[x.id] || x.nome, pesquisar:x.pesquisar === true}; });
-  // O CorrerIA que pesquisa (o 1.138.0) põe o Claude e o Gemini de lá também na de pesquisar, como no InventarIA 1.188.0
+  // O CorrerIA que pesquisa põe o Claude e o Gemini de lá também na de pesquisar, como no InventarIA
   var cp = c.filter(function(x){ return x.pesquisar; }), convPesq = cp.some(function(x){ return x.id === ia.conversa; });
   var opt = function(x, pre){ return '<option value="' + esc(x.id) + '">' + esc(pre + x.nome) + '</option>'; };
   // A escolhida que saiu fica na caixa só com o nome (o «(não encontrada)» cortava a 390 px); o porquê, no alto do cartão
   var extra = function(v, lista){ return v && !lista.some(function(x){ return x.id === v; }) ? '<option value="' + esc(v) + '">' + esc(nomeIA(v)) + '</option>' : ''; };
-  // A IA de cada uso, como nos outros apps; a de fotos e a de pesquisar vazias são a de conversar 1.119.0: com o CorrerIA ligado, o Claude e o
-  // Gemini de lá em conversar e em ler fotos e PDFs; em pesquisar, só pelo CorrerIA que pesquisa: sem ele, com a de conversar pelo CorrerIA, a de
-  // pesquisar vazia é a padrão do Home Assistant
+  // A IA de cada uso, como nos outros apps; a de fotos e a de pesquisar vazias são a de conversar. Com o CorrerIA ligado, o Claude e o
+  // Gemini de lá em conversar e em ler fotos e PDFs; em pesquisar, só pelo CorrerIA que pesquisa: sem ele, com a de conversar pelo
+  // CorrerIA, a de pesquisar vazia é a padrão do Home Assistant
   $('iaConversa').innerHTML = '<option value="">' + (daCasa().ha ? 'Padrão do Home Assistant' : 'Escolha uma') + '</option>' + t.concat(c).map(function(x){ return opt(x, ''); }).join('') + extra(ia.conversa, t.concat(c));
   $('iaBusca').innerHTML = '<option value="">' + (IA_CENTRAL[ia.conversa] && !convPesq && daCasa().ha ? 'Padrão do Home Assistant' : 'Igual à de conversar') + '</option>' + t.map(function(x){ return opt(x, 'Tarefa de IA: '); }).join('') + a.map(function(x){ return opt(x, 'Assistente: '); }).join('') + cp.map(function(x){ return opt(x, ''); }).join('') + extra(ia.busca, t.concat(a, cp));
   $('iaFotos').innerHTML = '<option value="">Igual à de conversar</option>' + t.map(function(x){ return opt(x, x.anexos ? '' : '(não lê imagens) '); }).join('') + c.map(function(x){ return opt(x, ''); }).join('') + extra(ia.fotos, t.concat(c));

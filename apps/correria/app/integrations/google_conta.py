@@ -1,19 +1,18 @@
-"""A conta do Google da casa, para as planilhas e os documentos (planilhas.py) e, 1.170.0, os e-mails do governo
-(emails_gov.py) e, 1.201.0, o Google Agenda e o Google Tasks no site próprio (agendas.py): o login e os pedidos às APIs. Só biblioteca padrão.
+"""A conta do Google da casa: o login e os pedidos às APIs, para as planilhas e os documentos (planilhas.py), os e-mails do governo
+(emails_gov.py) e, no site próprio, o Google Agenda e o Google Tasks (agendas.py).
 
-O login é o do Gemini Notebook (notebook.py): OAuth 2.0 com o cliente «App para computador» do projeto do próprio dono no Google Cloud, o endereço de
-retorno no próprio aparelho (a página não abre, e tudo bem) e o dono cola o endereço final. Aqui vai também o PKCE (S256), e o state é sempre
-conferido. Se o Gemini Notebook já tem o ID e a chave secreta, valem os mesmos.
+O login é OAuth 2.0 com o cliente «App para computador» que a pessoa cria no Google Cloud, com PKCE (S256) e o state sempre conferido. O
+endereço de retorno é no próprio aparelho: a página não abre, e tudo bem, a pessoa cola o endereço final. Se o Gemini Notebook já tem o
+ID e a chave secreta, valem os mesmos.
 
-A permissão é a drive.file: o CorrerIA só vê e só muda os arquivos que ele mesmo criou, nunca o resto do Drive. O openid e o email dizem com qual
-conta a pessoa entrou (na tela, só o começo: a…@gmail.com). Num cliente de computador, o Google não junta permissões aos poucos: as três vão no mesmo
-pedido, e a pessoa pode desmarcar uma. Por isso o scope da resposta é conferido. A de ler o Gmail só é pedida com os E-mails do governo ligados,
-junto com as outras. Quem não a dá entra do mesmo jeito: as planilhas funcionam, e o cartão diz o que falta (o permite, pelos `escopos` que o Google
-deu). As das agendas e das tarefas são iguais: a de ver quais agendas há e a de ler e mudar os compromissos, nunca a de criar ou apagar uma agenda.
+As permissões: a drive.file (o CorrerIA só vê e só muda os arquivos que ele mesmo criou); a de ler o Gmail, só com os E-mails do governo
+ligados; nas agendas, a de ver quais há e a de ler e mudar os compromissos, nunca a de criar ou apagar uma agenda. Num cliente de
+computador, o Google não junta permissões aos poucos: vão todas no mesmo pedido, e a pessoa pode desmarcar uma. Por isso o scope da
+resposta é conferido (`escopos`), e o cartão diz o que falta.
 
-Tudo fica em /data/google.json (600), fora do Exportar e do backup do app; da tela só volta o fim da chave secreta. Um login que venceu (vencido) não
-tenta mais nada até a pessoa entrar de novo. Sair da conta só esquece o login aqui: tirar a permissão no Google tiraria também a do Gemini Notebook,
-que usa o mesmo cliente."""
+Tudo fica em /data/google.json (600), fora do Exportar e do backup; para a tela só volta o fim da chave secreta. Um login vencido não
+tenta mais nada até a pessoa entrar de novo. Sair da conta só esquece o login aqui: tirar a permissão no Google tiraria também a do
+Gemini Notebook, que usa o mesmo cliente."""
 import base64
 import hashlib
 import http.client
@@ -52,9 +51,8 @@ COLE = "Cole o endereço inteiro que apareceu no navegador (começa com http://1
 
 
 class ErroGoogle(ValueError):
-    """Uma falha com a frase para a pessoa (o servidor responde 400 com ela). link: o próximo passo, (o rótulo, o endereço);
-    depois: vale tentar de novo sozinho (a rede, o 429, o Google fora do ar); login: só entrando de novo; cliente: o Google não
-    reconhece o ID ou a chave secreta; codigo: o do Google."""
+    """Uma falha com a frase para a pessoa. link: o próximo passo, (o rótulo, o endereço); depois: vale tentar de novo sozinho (a rede, o
+    429, o Google fora do ar); login: só entrando de novo; cliente: o Google não reconhece o ID ou a chave secreta; codigo: o do Google."""
 
     def __init__(self, texto, link=None, depois=False, login=False, cliente=False, codigo=0):
         super().__init__(texto)
@@ -143,7 +141,7 @@ class Conta:
         return bool(d.get("refresh_token") and not d.get("vencido"))
 
     def permite(self, escopo):
-        """Se o login de agora deu esta permissão. O de antes da 1.170.0 não guardou quais: só tem as das planilhas."""
+        """Se o login de agora deu esta permissão. O de antes não guardou quais: só tem as das planilhas."""
         d = self.ler()
         return self.conectado(d) and escopo in (d.get("escopos") or ESCOPO.split())
 

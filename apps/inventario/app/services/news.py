@@ -258,9 +258,9 @@ def news_of(iid: str) -> dict:
 
 def news_clear(so: str = "") -> dict:
     """Apaga as novidades guardadas e as escolhas da IA: de tudo (so ""), só dos equipamentos ("itens") ou só dos apps
-    ("apps", 1.64.0); para a conferência em andamento que mexe no que foi limpo, e o que uma busca começada antes achar
-    não é gravado (NEWS_GEN). O Conferir sozinho continua contando da última conferência (ultima_at), para não buscar
-    tudo de novo logo depois de limpar."""
+     ("apps"); para a conferência em andamento que mexe no que foi limpo, e o que uma busca começada antes achar
+     não é gravado (NEWS_GEN). O Conferir sozinho continua contando da última conferência (ultima_at), para não buscar
+     tudo de novo logo depois de limpar."""
     if so not in ("", "itens", "apps"):
         raise settings.ApiError(400, "Escolha o que limpar: todas as novidades, só os equipamentos ou só os apps.")
     for jid, job in web_pages.web_jobs():
@@ -406,8 +406,8 @@ def app_news_fora(pkg: str) -> set[str]:
 
 
 def app_news_dismiss(pkg: str) -> dict:
-    """Apaga as novidades achadas de um app (como as de um equipamento, 1.63.0): não voltam nas próximas
-    conferências; o que sair de novo aparece. Devolve o que a janela mostra ({at, news}, com novidades vazias)."""
+    """Apaga as novidades achadas de um app (como as de um equipamento): não voltam nas próximas
+     conferências; o que sair de novo aparece. Devolve o que a janela mostra ({at, news}, com novidades vazias)."""
     news_settings.need_news_on()
     computer_apps.need_pc_on() if pkg.startswith(computer_apps.APP_PC) else phone_apps.need_apps_on()
     with NEWS_LOCK:

@@ -82,7 +82,7 @@ function irRotaHA() {
   else if (['/caixa', '/investimentos', '/mais'].includes(r)) { if (FOLHA) fecharFolha(); irPara(r.slice(1)); }
   else if (r === '/graficos') { if (FOLHA) fecharFolha(); irPara('mais', null, 'graficos'); }
   else if (r === '/relatorio') { if (FOLHA) fecharFolha(); S.ui.relAba = 'patrimonio'; irPara('mais', null, 'relatorio'); }
-  else if (r === '/relatorio-oportunidades') { if (FOLHA) fecharFolha(); irPara('mais', null, 'relob'); }  // 1.145.0: a aba
+  else if (r === '/relatorio-oportunidades') { if (FOLHA) fecharFolha(); irPara('mais', null, 'relob'); }  // a aba
   else if (r === '/buscar') { if (FOLHA) fecharFolha(); irBuscar(); }
   else if (r.startsWith('/ir/')) {  // O Abrir da Conversa do CorrerIA
     try { abrirCaminho(r.slice(4)); } catch { /* um endereço quebrado */ }
@@ -107,7 +107,7 @@ function irRotaHA() {
     irPara('investimentos');
   }
 }
-/* «Adicionar pelo CorrerIA» (o contrato está no AGENTS.md do CorrerIA). O que dá para criar pela janela de cadastro, na ordem do NOVOS do server.py
+/* «Adicionar pelo CorrerIA» (o contrato está no AGENTS.md do CorrerIA). O que dá para criar pela janela de cadastro, na ordem do NOVOS do apps.py
    (que vai no correria.json): como abre e as listas onde o novo entra (o nome dele vai no aviso salvo). Na janela (?novo=<tipo>&janela=1), os avisos
    vão só para a página em volta, com a origem daqui: pronto (a janela desenhada), salvo (fechou depois de salvar, com o nome) e fechou (o X, o
    Cancelar, o Descartar; um tipo que não há: erro tipo); a ordem dela, {novo: 'fechar'}, é o mesmo que tocar no X. O Adicionar e abrir outro também
@@ -180,7 +180,7 @@ if (window.GERENCIA_TESTE === true) {
   });
 }
 iniciar();
-// O Tab preso na janela de cima e as setas nas escolhas, no computador (o teclas.js, o mesmo em todos os apps) 1.112.0: o Abrir tudo e o Fechar
+// O Tab preso na janela de cima e as setas nas escolhas, no computador (o teclas.js, o mesmo em todos os apps). O Abrir tudo e o Fechar
 // tudo; Nas janelas também, numa linha no alto
 if (window.dobrarTudo) window.dobrarTudo.observar(document, { janelas: [{ janela: '.folha-corpo', topo: '.folha-cab', cabecas: '.dobra-c > [aria-expanded], .campo > .abre.ttl' }] });  // o botão no .folha-cab, antes do X
 // Por um instante, as Configurações desenham os cartões de todas as abas, e o Abrir tudo e o Fechar tudo tocam em todos

@@ -3,7 +3,7 @@
 Em **Mais › Gráficos**. O **Filtros** tem o **Período** e o **De quem é**. A frase em cima de cada gráfico tem o ícone verde na notícia boa e vermelho na ruim.
 
 - **Resumo**: os números do período. Vazio, diz «Nada registrado nesse período».
-- **Quem faz o quê**: as rotinas e manutenções feitas, por pessoa e ao longo do período. Quando uma pessoa faz 70% ou mais, a frase avisa que a casa está pesando para ela.
+- **Quem faz o quê**: as rotinas e manutenções feitas, por pessoa e ao longo do período. Quando uma pessoa faz 70% ou mais, a frase avisa que o trabalho está pesando para ela.
 - **Doses de remédio**: um quadrado por dia. Verde com todas no horário, laranja com alguma mais de 30 minutos atrasada, vermelho com alguma esquecida. A dose pulada não conta.
 - **Feito × esperado por mês**: os 12 últimos meses, com quanto das rotinas e manutenções foi feito e quanto dos remédios foi tomado.
 - **Pontos por pessoa** (com o placar ligado).
@@ -14,7 +14,7 @@ Os três primeiros vêm de um histórico que o app guarda: cada dia fechado, por
 
 ## Relatório
 
-Em **Mais › Relatório**, a casa toda no período: o **Resumo**, os mesmos gráficos e um cartão para cada parte.
+Em **Mais › Relatório**, tudo no período: o **Resumo**, os mesmos gráficos e um cartão para cada parte.
 
 - **Período**, no **Filtros**: de **Esta semana** a **Último ano**, ou **Outro**, com o **De** e o **Até**, até 1 ano por vez.
 - **Baixar PDF**, embaixo dos Filtros: sai igual à tela.

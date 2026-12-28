@@ -564,12 +564,12 @@ document.addEventListener('click', ev => {
         .catch(e => { toast(naoDeu('Não consegui atualizar.', e)); render(); });
       break;
     case 'relatorio': irPara('mais', null, 'relatorio'); break;
-    case 'graficos': irPara('mais', null, 'graficos'); break;  // 1.159.0 // 1.120.0: a tela do relatório
+    case 'graficos': irPara('mais', null, 'graficos'); break;  // 1.159.0. A tela do relatório
     case 'rel-det': REL.detalhar = !REL.detalhar; render(); break;
     case 'relgr-horas': REL_GR.horas = !REL_GR.horas; render(); break;
     case 'relgr-ano': REL_GR.ano = v; render(); break;
     case 'relob-mostrar': REL_OB.mostrar = v; render(); break;
-    case 'rel-aba': S.ui.relAba = ['ob', 'graficos'].includes(v) ? v : 'patrimonio'; salvarUI(); render(); break;  // 1.166.0: Gráficos
+    case 'rel-aba': S.ui.relAba = ['ob', 'graficos'].includes(v) ? v : 'patrimonio'; salvarUI(); render(); break;  // Gráficos
     case 'rel-pdf': baixarPdfRelatorio(ev, el); break;
     case 'demo-arq': toast('Na prévia os arquivos não são baixados.'); break;
     case 'backup': api.backup().then(r => { toast(`Backup salvo em ${r.pasta}/${r.arquivo}`); S.backups = null; render(); }).catch(e => toast(naoDeu('Não consegui criar o backup.', e))); break;

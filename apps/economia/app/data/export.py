@@ -138,7 +138,7 @@ def dados_lista(cfg=None, of=None):
     socios = set(cfg.get("clubes") or [])
     amados = tastes.amados_da_lista(cfg, of)  # O amado de cada item (o nome, o porquê e o preço dele)
     velhos = {text.norm(i.get("produto")): offers.vistos_antes(i, of.get("gerado_em")) for i in (of or {}).get("lista") or [] if isinstance(i, dict)}
-    # 1.110.2 (a simulação): o preço que a tela põe à parte (sem tamanho, o kit) não entra no mais barato nem na economia
+    # o preço que a tela põe à parte (sem tamanho, o kit) não entra no mais barato nem na economia
     aparte = {text.norm(i.get("produto")): i["a_parte"] for i in (of or {}).get("lista") or [] if isinstance(i, dict) and isinstance(i.get("a_parte"), dict)}
     sites = {text.norm(i.get("produto")): i["sites_novos"] for i in (of or {}).get("lista") or [] if isinstance(i, dict) and i.get("sites_novos")}
     itens = []

@@ -1,5 +1,7 @@
 ## Blocos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/blocos.png" width="260" alt="Os blocos"></p>
+
 A tela **Blocos** é a estante. O **+** da barra de baixo cria um bloco, e o lápis de cada um abre os ajustes: o nome, a categoria, de quem é, a cor da capa, a folha (pautada, quadriculada, pontilhada ou lisa), quando abrir sozinho, as **Opções** e apagar. Apagar leva as folhas junto, e o **Desfazer** traz tudo de volta. Cada campo fecha num toque no título, e o aparelho lembra.
 
 - **Filtros**: **De quem é** e **Categoria**. Começa fechado no celular e aberto no computador. Se nenhum bloco passa, a tela tem o **Limpar filtros**.
@@ -30,11 +32,11 @@ A tela **Agora** mostra o que vale no momento: o último horário que já começ
 
 ### De quem é
 
-Nos ajustes do bloco, **De quem é**: **Todos** (de início) ou uma pessoa da casa. O bloco de uma pessoa só abre sozinho no **Agora** dela e só aparece no **Seu dia** dela. Com o CronologIA, cada pessoa aparece na cor escolhida lá, em **Mais › Família**.
+Nos ajustes do bloco, **De quem é**: **Todos** (de início) ou uma pessoa. O bloco de uma pessoa só abre sozinho no **Agora** dela e só aparece no **Seu dia** dela. Com o CronologIA, cada pessoa aparece na cor escolhida lá, em **Mais › Família**.
 
 Numa instalação nova, isso começa desligado: ligue **Controle por pessoa** em **Mais › Configurações › Opções**. Desligado, some o **De quem é** e todo bloco abre no Agora de todos. Ligado de novo, cada bloco volta a ser de quem era.
 
-- O app sabe quem está usando pelo login do Home Assistant. Um login que não é de uma pessoa da casa, como o do tablet na parede, vê todos os blocos no Agora.
+- O app sabe quem está usando pelo login do Home Assistant. Um login que não é de uma pessoa cadastrada, como o do tablet na parede, vê todos os blocos no Agora.
 - No **Filtros**, **De quem é** começa em você: os seus blocos e os de **Todos**. Dá para escolher outra pessoa ou **Todos**.
 - Se o Home Assistant não responder, dá para escrever o nome da pessoa.
 

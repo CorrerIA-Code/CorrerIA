@@ -7,7 +7,7 @@ Um consumível não tem quantidade nem valor: tem a duração. Ele não conta no
 - **O que é e para que serve**: é por esse texto que a busca, a Conversa e o CorrerIA acham pelo uso («o que temos para massagem?»). Com uma foto, a IA preenche.
 - **Duração estimada**: os atalhos ou **Outra**, até 10 anos. A ficha mostra **Dura até**, contado do dia em que você informou.
 - **Validade**: a data da embalagem. Entre o Dura até e a Validade, vale a que vem antes.
-- **Ler código de barras**: aponte a câmera ou escreva os números. O nome, a categoria e a foto vêm do código, quando o produto está nas bases abertas. O QR Code de algumas embalagens traz também a validade e o **Lote**: confira antes de salvar. O código de um que a casa já tem abre o Editar dele.
+- **Ler código de barras**: aponte a câmera ou escreva os números. O nome, a categoria e a foto vêm do código, quando o produto está nas bases abertas. O QR Code de algumas embalagens traz também a validade e o **Lote**: confira antes de salvar. O código de um que você já tem abre o Editar dele.
 - **Cômodos onde é usado**, com **Consumíveis por cômodo** ligado (em **Mais › Configurações › Opções › Inventário**, desligado de início). O CorrerIA usa na Ronda da casa.
 
 ### A lista
@@ -41,4 +41,4 @@ Ligue lá os **Consumíveis do InventarIA**, nas Opções, em Reposição. A fic
 
 - O **Comprei hoje** de lá faz o Dura até daqui contar do dia da compra. A duração que você escolher lá vira a Duração estimada. Desfeita no mesmo dia, tudo volta.
 - Com o InventarIA fechado na hora, a compra chega depois e conta do dia em que foi feita. Uma compra mais nova anotada aqui vale mais.
-- **Já tem em casa**: o EconomIA diz, na lista, quantos a casa já tem e em que cômodo. A chave fica nas Opções de lá, em Lista de compras. Daqui vão o nome, o cômodo e a quantidade.
+- **Já tem em casa**: o EconomIA diz, na lista, quantos você já tem e em que cômodo. A chave fica nas Opções de lá, em Lista de compras. Daqui vão o nome, o cômodo e a quantidade.

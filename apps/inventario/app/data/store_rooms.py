@@ -151,10 +151,10 @@ class Comodos:
             return self.room(rid)
 
     def conferir_room(self, rid: str, body: dict) -> dict:
-        """IN-R44: a conferência de um cômodo (conferencia.py). de_novo: começa outra (o True, sempre; o fim da que a tela
-        mostrava, só se ela ainda é a de lá: se outra pessoa já começou a nova, a marca entra nela); marcas: {id: "aqui", "nao" ou ""};
-        terminar: fecha, com o resto ("aqui" ou "nao") para os sem marca. O updatedAt do cômodo fica: quem está com o Editar
-        cômodo aberto não perde nada."""
+        """a conferência de um cômodo (conferencia.py). de_novo: começa outra (o True, sempre; o fim da que a tela
+         mostrava, só se ela ainda é a de lá: se outra pessoa já começou a nova, a marca entra nela); marcas: {id: "aqui", "nao" ou ""};
+         terminar: fecha, com o resto ("aqui" ou "nao") para os sem marca. O updatedAt do cômodo fica: quem está com o Editar
+         cômodo aberto não perde nada."""
         with self.lock:
             room = self.room(rid)
             if not room or room.get("kind"):

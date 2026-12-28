@@ -72,9 +72,8 @@ function gastosCategorias(ym, ate = 31) {
   for (const l of ocorrenciasDaData(ym)) if (contaNoMes(l, ym, ate)) { const k = l.categoria || ''; out[k] = (out[k] || 0) + (+l.valor || 0); }
   return out;
 }
-/* 1.199.0 (comparar com o mês passado até o mesmo dia, a linha do alto do Caixa): o total dos gastos do mês até hoje contra o do mês
-   passado até o mesmo dia, pela conta do O que mais subiu (o gastosCategorias). dif em reais inteiros, como a frase mostra; sem
-   gasto no mês passado até esse dia, null. O ate_mesmo_dia do calc.py */
+/* o total dos gastos do mês até hoje contra o do mês passado até o mesmo dia, pela conta do O que mais subiu (o gastosCategorias). dif
+   em reais inteiros, como a frase mostra; sem gasto no mês passado até esse dia, null. O ate_mesmo_dia do calc.py */
 export function ateMesmoDia(h = hoje()) {
   const mes = iso(h).slice(0, 7), antes = addYm(mes, -1), dia = h.getDate();
   const soma = ym => round2(Object.values(gastosCategorias(ym, dia)).reduce((s, v) => s + v, 0));
@@ -213,9 +212,8 @@ function textoCartao(c) {
 }
 const textoSubiu = (s, campo = 'anterior') => s.itens.filter(x => subiuDe(x, campo)).sort((a, b) => (b.atual - b[campo]) - (a.atual - a[campo])).slice(0, 3).map(x => `${x.nome} +${brlG(x.atual - x[campo])}`).join(', ');
 
-/* os desenhos (os do graficos.py): uma lista de formas, depois o SVG. Cada gráfico é desenhado depois de ir para a tela, na largura do cartão e com
-   a letra sempre de 12 px (antes, uma figura de 360 que esticava: 7,5 px no celular e 21 na TV). A margem da escala é a do número mais largo (antes,
-   fixa: «150 mil» saía «50 mil»), e o mês e o número que não cabem são pulados */
+/* os desenhos (os do graficos.py): uma lista de formas, depois o SVG. Cada gráfico é desenhado depois de ir para a tela, na largura do
+   cartão e com a letra sempre de 12 px. A margem da escala é a do número mais largo, e o mês e o número que não cabem são pulados */
 const COR_PILHA = { fixos: '#62B5FF', parcelas: '#FFA23E', assinaturas: '#B99BFF' };
 const COR_G = { a: 'var(--accent)', ruim: 'var(--danger)', bom: 'var(--good)', mut: 'var(--muted)', linha: 'var(--line)', txt: 'var(--text)' };
 const corG = c => COR_G[c] || COR_PILHA[c] || c;
@@ -468,9 +466,9 @@ export function telaGraficos() {
     return html + cartoesGraficos(C);
   });
 }
-/* A Ordem dos cartões do ResolvIA 2.165.3 (o _renderOrderSheet). Os cartões na ordem de sempre, com o ícone e o nome da linha da janela; a ordem e
-   os escondidos ficam nos ajustes (graficos_ordem, graficos_ocultos), os mesmos em todo aparelho. As contas são as do calc.py (cartoes_graficos,
-   ordem_graficos, graficos_a_mostrar). */
+/* A Ordem dos cartões do ResolvIA (o _renderOrderSheet). Os cartões na ordem de sempre, com o ícone e o nome da linha da janela; a ordem
+   e os escondidos ficam nos ajustes (graficos_ordem, graficos_ocultos), os mesmos em todo aparelho. As contas são as do calc.py
+   (cartoes_graficos, ordem_graficos, graficos_a_mostrar). */
 export const botaoOrdem = acao => `<button type="button" class="ordem-fim" data-a="${acao}">${ic('sliders-horizontal')}Ordem dos cartões</button>`;
 const GRAF_CARTOES = [['resumo', 'layers', 'Resumo'], ['renda', 'percent', 'Renda comprometida'], ['subiu', 'trend', 'O que mais subiu no mês'],
   ['subiu3', 'trend', 'O que mais subiu em 3 meses'],
@@ -478,8 +476,8 @@ const GRAF_CARTOES = [['resumo', 'layers', 'Resumo'], ['renda', 'percent', 'Rend
   ['fluxo', 'chart', 'Fluxo de caixa mensal'], ['saldo', 'wallet', 'Saldo em caixa'], ['evolucao', 'trend', 'Evolução do patrimônio'],
   ['cotas', 'gauge', 'Cotas das integrações'], ['uso_ia', 'ia', 'Uso da IA']];
 export const GRAF_IDS = GRAF_CARTOES.map(c => c[0]);
-// Os cartões do Agora que mudam de ordem, o calc.AGORA_CARTOES (o placar, o Procurar e o Resumo ficam fixos no alto); a ordem e os escondidos em
-// agora_ordem e agora_ocultos, com as mesmas funções e a mesma janela (o ordCfg do InventarIA 1.193.0)
+// Os cartões do Agora que mudam de ordem, o calc.AGORA_CARTOES (o placar, o Procurar e o Resumo ficam fixos no alto); a ordem e os
+// escondidos em agora_ordem e agora_ocultos, com as mesmas funções e a mesma janela (o ordCfg do InventarIA)
 const AGORA_CARTOES = [['horas', 'clock', 'Horas do mês'], ['fim', 'trend', 'Fim do mês'], ['caixa', 'fluxo', 'Caixa do mês'],
   ['dicas', 'percent', 'Dicas de economia'], ['avisos', 'alert', 'Avisos']];
 export const AGORA_IDS = AGORA_CARTOES.map(c => c[0]);
@@ -526,10 +524,10 @@ function cartoesGraficos(C) {
   return (h || '<div class="vazio">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</div>')
     + botaoOrdem('graf-ordem');
 }
-// A janela: a frase do ResolvIA, uma linha por cartão (o ícone, o nome, a alça e a chave Mostrar; o desligado fica apagado)
-// e, sempre no fim, o Voltar à ordem de sempre (na ordem de sempre, desativado); ele volta só a ordem
-// 1.177.0: q = 'agora', a do Agora (o ordCfg); a lista leva o q (data-q), para a chave, a alça e o Voltar à ordem de sempre
-// 1.199.0: q = 'relatorio', a da aba aberta do Relatório; o Voltar à ordem de sempre no pé da janela, sempre à vista
+// A janela: a frase do ResolvIA, uma linha por cartão (o ícone, o nome, a alça e a chave Mostrar; o desligado fica apagado) e, sempre no
+// fim, o Voltar à ordem de sempre (na ordem de sempre, desativado); ele volta só a ordem. Q = 'agora', a do Agora (o ordCfg); a lista leva
+// o q (data-q), para a chave, a alça e o Voltar à ordem de sempre. Q = 'relatorio', a da aba aberta do Relatório; o Voltar à ordem de
+// sempre no pé da janela, sempre à vista
 export function abrirOrdemGraficos(q = 'graficos') {
   abrirFolha(() => {
     const cfg = ordCfg(q), aj = S.d.ajustes, ordem = ordemGraficos(aj[cfg.ordem], cfg.ids), oc = new Set(cartoesGraf(aj[cfg.ocultos], cfg.ids));

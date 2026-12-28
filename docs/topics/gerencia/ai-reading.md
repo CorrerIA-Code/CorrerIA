@@ -89,7 +89,7 @@ O extrato das contas e as compras dos cartões chegam sozinhos ao **Agora**, par
 - Vem do começo do mês em diante, de 6 em 6 horas ou no **Atualizar agora**. Cada banco manda no ritmo dele. A conferência é a de **Trazer o extrato**.
 - O que já está pago com o mesmo nome e valor não aparece. A compra que espera em **Compras do cartão** só vem pelo extrato se você a ignorar lá. **Ignorar** tira de vez.
 - O **Client Secret vale 180 dias**, e a autorização, um ano. O Agora avisa quando vencem. Crie outra chave lá e cole aqui.
-- As chaves ficam só aqui, fora da exportação. O CPF ou CNPJ de quem pagou ou recebeu não fica guardado. Só quem administra mexe nas chaves e nas contas da casa.
+- As chaves ficam só aqui, fora da exportação. O CPF ou CNPJ de quem pagou ou recebeu não fica guardado. Só quem administra mexe nas chaves e nas contas.
 
 ### Atualizar saldos
 

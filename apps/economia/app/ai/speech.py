@@ -35,8 +35,8 @@ VOZ = voz.Voz(settings.HA_API, settings.HA_WS, None, lambda *a: settings.log(" "
               texto_simulado="Compra leite integral, dois pacotes de café de 500 gramas e detergente", centrais={ia: (functools.partial(central_fala, ia), functools.partial(central_texto, ia)) for ia in central_ia.FALAS})
 
 
-# 1.121.0 (os textos da família, «sim, pode seguir»): o que fazer quando o Home Assistant não tem fala para texto (o voz.py,
-# igual ao do GerencIA, tem o texto de antes; o app troca aqui, sem mexer no arquivo de todos)
+# o que fazer quando o Home Assistant não tem fala para texto (o voz.py, igual ao do GerencIA, tem o texto de antes; o app troca aqui, sem
+# mexer no arquivo de todos)
 VOZ_COMO = ("Para falar em vez de digitar, o Home Assistant precisa de um assistente de voz com fala para texto. Crie um no "
             "Home Assistant, em Configurações › Assistentes de voz. Com o Home Assistant Cloud, ele já vem pronto.")
 VOZ_SEM_MOTOR = "Para falar, o Home Assistant precisa de um assistente de voz"

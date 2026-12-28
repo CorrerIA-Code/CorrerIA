@@ -19,8 +19,8 @@ export function cardIA() {
   const st = !i ? ['manual', 'Verificando a IA do Home Assistant…'] : i.pronta ? ['', `Pronta. Usando ${esc(nomeIA(i.conversa))}.`] : ['erro', daCasa().ha ? esc(i.motivo || 'A IA não está pronta.') : (i.entidades || []).length ? 'Nenhuma IA escolhida. Escolha uma na lista abaixo.' : 'Nenhuma IA ligada. Siga os passos abaixo.'];
   const saiu = i && i.pronta && i.saiu ? `<p class="status erro">${esc(i.saiu)}</p>` : '';
   const ents = (i && i.entidades) || [];
-  // a de pesquisar «Igual à de conversar» com a de conversar pelo CorrerIA que não pesquisa: ela não busca na web. Com o CorrerIA que pesquisa, a
-  // nota fala só das do Home Assistant (a frase do GerencIA 1.173.0)
+  // a de pesquisar «Igual à de conversar» com a de conversar pelo CorrerIA que não pesquisa: ela não busca na web. Com o CorrerIA que
+  // pesquisa, a nota fala só das do Home Assistant (a frase do GerencIA)
   const nota = IA_CENTRAL[a.ia_conversa] && !a.ia_pesquisa && !ents.some(e => e.id === a.ia_conversa && e.pesquisar)
     ? `O ${IA_CENTRAL[a.ia_conversa]} não pesquisa na internet: escolha aqui uma do Home Assistant com a busca na web.`
     : ents.some(e => e.central && e.pesquisar) ? 'Para pesquisar, as IAs do Home Assistant precisam da busca na web ligada lá.'

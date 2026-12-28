@@ -14,7 +14,7 @@ import settings
 # O GerencIA publica em share/gerencia/integracao.json a perda de valor por ano, em %, de cada categoria daqui
 # ("depreciacao": {id: %}; negativa: valoriza). Ligado, a tela, o relatório e o PDF mostram o valor de hoje: o valor
 # perde a taxa por ano, composta, desde a data do valor (valueAt), a mesma conta do bens.valor_hoje do GerencIA (e do
-# valorHoje do app.js). O valor gravado não muda, e os outros apps continuam recebendo o valor gravado.
+# valorHoje do state.js). O valor gravado não muda, e os outros apps continuam recebendo o valor gravado.
 _ger = {"mtime": None, "taxas": None, "cartoes": None, "partes": False}
 
 
@@ -38,20 +38,20 @@ def gerencia_taxas() -> dict | None:
 
 
 def gerencia_cartoes() -> list | None:
-    """Os cartões com garantia estendida nos Benefícios do GerencIA (1.218.0 ou mais novo): [{id, nome, meses}]; None quando
-    ele não compartilha ou é de antes."""
+    """Os cartões com garantia estendida nos Benefícios do GerencIA: [{id, nome, meses}]; None quando
+     ele não compartilha ou é de antes."""
     gerencia_taxas()  # a leitura do arquivo, guardada pela hora dele
     return _ger["cartoes"] if os.path.exists(settings.GERENCIA_ARQ) else None
 
 
 def gerencia_separa() -> bool | None:
-    """IN-V01: o GerencIA (1.223.0 ou mais novo) recebe uma compra dividida em categorias? None quando ele não compartilha."""
+    """o GerencIA recebe uma compra dividida em categorias? None quando ele não compartilha."""
     gerencia_taxas()  # a leitura do arquivo, guardada pela hora dele
     return bool(_ger.get("partes") and gerencia_recebe()) if os.path.exists(settings.GERENCIA_ARQ) else None
 
 
 def separada_on() -> bool:
-    """IN-V01: Integrações › GerencIA › Separar por categoria (vem desligada)."""
+    """Integrações › GerencIA › Separar por categoria (vem desligada)."""
     return store.STORE.settings.get("nota_separada") is True
 
 
@@ -105,8 +105,8 @@ def gerencia_mandar(info: dict, rota: str, corpo: dict, mudo: str) -> dict:
         except urllib.error.URLError:
             continue  # não chegou a mandar (o nome não resolve, a conexão não abre): o outro endereço pode dar
         except (OSError, http.client.HTTPException, ValueError) as e:
-            # a revisão: o pedido já foi e a resposta não veio (o tempo acabou, a conexão caiu, a resposta veio estranha):
-            # o GerencIA pode ter lançado; mandar de novo pelo outro endereço lançava a receita duas vezes
+            # o pedido já foi e a resposta não veio (o tempo acabou, a conexão caiu, a resposta veio estranha): o GerencIA pode ter lançado;
+            # mandar de novo pelo outro endereço lançava a receita duas vezes
             raise settings.erro_tecnico(502, mudo, e, demorou=True) from None
     raise settings.ApiError(502, ultimo)
 

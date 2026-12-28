@@ -4,6 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 TESTS_DIR = os.path.dirname(__file__)
@@ -135,9 +136,9 @@ class IdentificarItemUnit(UnitBase):
             self.assertIn("item", h.out)
             self.assertTrue(h.out["item"]["resumo"])
 
-        js = open(os.path.join(WEB, "app.js"), encoding="utf-8").read()
-        css = open(os.path.join(WEB, "style.css"), encoding="utf-8").read()
-        prev = open(PREVIEW, encoding="utf-8").read()
+        js = Path(os.path.join(WEB, "app.js")).read_text(encoding="utf-8")
+        css = Path(os.path.join(WEB, "style.css")).read_text(encoding="utf-8")
+        prev = Path(PREVIEW).read_text(encoding="utf-8")
         self.assertIn('data-act="item-identificar"', js)
         self.assertIn("function openIdentificar(it0)", js)
         self.assertIn('identificar: "Identificar item pela foto"', js)  # O nome claro no Uso da IA
@@ -158,7 +159,7 @@ class IdentificarItemUnit(UnitBase):
         self.assertFalse(any(g["titulo"] == "Consumíveis" for g in d["graficos"]))
         self.assertFalse(any(s.get("cons") for s in d["secoes"]))
         # Separador entre seções temáticas da ficha, Substituir só com ícone e atalho para lista de compras
-        html = open(os.path.join(WEB, "index.html"), encoding="utf-8").read()
+        html = Path(os.path.join(WEB, "index.html")).read_text(encoding="utf-8")
         self.assertIn(".inews + .inews:not(:empty)", css)
         self.assertNotIn(".ia-b.ia-subst .ia-t { display: inline; }", css)
         self.assertIn('bt("item-substituir", "swap", "Substituir", " ia-subst so-ic")', js)

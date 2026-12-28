@@ -1,5 +1,7 @@
 ## Conversa com a IA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/conversa.png" width="260" alt="A Conversa"></p>
+
 Pergunte, peça uma mudança ou mande uma foto ou um PDF. Embaixo de cada resposta aparece qual app foi usado. **Enter** envia, e **Shift+Enter** quebra a linha.
 
 - **Criar uma coisa nova** pedindo com todas as letras («coloca pão na lista do mercado») é na hora, com o **Desfazer**. **Esperam o Sim**: mudar ou apagar o que já existe, lançar dinheiro no GerencIA, o que vem de uma foto, de um PDF ou da internet, o pedido em forma de pergunta ou com dúvida e o nome ou o valor que você não disse.
@@ -19,7 +21,7 @@ As conversas são de quem está usando a tela. **Nova conversa** começa outra. 
 «Liga a luz da entrada» e «põe o ar em 23 graus» vão para o Assist do Home Assistant. Dá também para perguntar «o que ficou ligado?» ou «qual a temperatura da sala?». A IA só vê e só mexe no que está exposto ao Assist, em **Configurações > Assistentes de voz > Expor**, lá.
 
 - Ligar, desligar e ajustar é na hora, com **Desfazer**. Abrir ou destrancar uma porta, o portão ou a garagem e mexer no alarme esperam o **Sim**.
-- A previsão do tempo, as atualizações pendentes e o último backup valem para a casa toda.
+- A previsão do tempo, as atualizações pendentes e o último backup valem para todos.
 - O **histórico da casa**: o que aconteceu num dia com uma luz, uma porta, um sensor ou o consumo de energia, até 30 dias atrás. Com o **Preço do kWh** no GerencIA, o consumo vem também em reais.
 - Liga e desliga em **Configurações › Integrações › Casa** (vem ligada).
 
@@ -33,7 +35,7 @@ O app do assunto lê o arquivo. No GerencIA, o que a IA achar fica nos **Avisos*
 
 ### Uma pergunta, vários apps
 
-Numa pergunta de decisão («posso comprar uma TV nova?», «dá para viajar em janeiro?»), a IA lê os apps que têm a ver: o saldo e as contas, se a casa já tem um igual, o preço de hoje, a agenda. A resposta traz a conclusão primeiro, depois os números, cada um com o app de onde veio. Precisa de pelo menos dois apps ligados.
+Numa pergunta de decisão («posso comprar uma TV nova?», «dá para viajar em janeiro?»), a IA lê os apps que têm a ver: o saldo e as contas, se você já tem um igual, o preço de hoje, a agenda. A resposta traz a conclusão primeiro, depois os números, cada um com o app de onde veio. Precisa de pelo menos dois apps ligados.
 
 ### Análise da casa
 
@@ -41,7 +43,7 @@ Peça «faz uma análise da casa», «como estamos?» ou «o que piorou?». A IA
 
 ### É golpe?
 
-Cole a mensagem ou o print e pergunte «é golpe?». No WhatsApp, encaminhe ao número da casa: com um sinal de golpe, a resposta vem sem você perguntar. O print leva a pergunta na legenda, ou vai logo depois, por até 10 minutos. A resposta mostra o que foi conferido:
+Cole a mensagem ou o print e pergunte «é golpe?». No WhatsApp, encaminhe ao contato da CorrerIA: com um sinal de golpe, a resposta vem sem você perguntar. O print leva a pergunta na legenda, ou vai logo depois, por até 10 minutos. A resposta mostra o que foi conferido:
 
 - **O site**: desde quando existe (nos endereços **.br**, **.com** e **.net**), se imita uma marca, se é um link encurtado ou uma página que qualquer um cria.
 - **O Pix**: o tipo da chave e o valor do copia e cola. O nome escrito no código não prova nada: o verdadeiro aparece no banco, antes de pagar.
@@ -51,4 +53,4 @@ O CorrerIA nunca abre o link: só o nome do site sai da casa. **Sem sinal nenhum
 
 ### O que vai para a IA em cada pergunta
 
-Vão as ferramentas dos apps que a pergunta cita, as da resposta anterior quando ela continua o assunto («e no mês passado?»), a Memória da IA e o básico da casa. Se faltar um app, a IA pede. As últimas mensagens, de até 12 horas atrás, vão junto; depois disso, recomeça.
+Vão as ferramentas dos apps que a pergunta cita, as da resposta anterior quando ela continua o assunto («e no mês passado?»), a Memória da IA e o básico. Se faltar um app, a IA pede. As últimas mensagens, de até 12 horas atrás, vão junto; depois disso, recomeça.

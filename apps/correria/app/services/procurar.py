@@ -1,7 +1,7 @@
-"""Procurar na casa toda. Um texto só, procurado em cada app ligado pelas ferramentas de leitura que ele já tem, sem IA.
+"""Procurar na casa toda: um texto só, procurado em cada app ligado pelas ferramentas de leitura que ele já tem, sem IA. A tela pede um app
+por vez (procura), e cada resposta vira linhas iguais: o nome, o que dizer dela e o caminho dentro do app.
 
-A tela pede um app por vez (procura), e cada resposta vira linhas iguais: o nome, o que dizer dela e o caminho dentro do app, para o toque abrir no
-lugar certo. Todas as palavras têm de estar na linha: o InventarIA e o MemorIA já conferem uma por uma; os outros procuram a frase inteira, então
+Todas as palavras têm de estar na linha: o InventarIA e o MemorIA já conferem uma por uma; os outros procuram a frase inteira, então
 recebem só a palavra maior, e as outras são conferidas aqui."""
 import re
 import unicodedata

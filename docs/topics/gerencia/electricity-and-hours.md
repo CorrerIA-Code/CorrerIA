@@ -11,9 +11,9 @@ Em **Mais › Configurações › Integrações › Conta de luz**, o app liga u
 
 Na **tarifa branca**, a luz custa mais em 3 horas seguidas dos dias úteis, no começo da noite, tem um preço do meio pouco antes e pouco depois, e é mais barata no resto, no fim de semana e no feriado.
 
-Ligue **Comparar com a luz por horário** no cartão e escolha a **Distribuidora**. A **Hora mais cara** já vem com a dela: confira na sua conta. O app refaz os últimos 3 meses inteiros e mostra quanto a casa pagaria em cada tarifa. Até 2% de diferença, dá quase na mesma.
+Ligue **Comparar com a luz por horário** no cartão e escolha a **Distribuidora**. A **Hora mais cara** já vem com a dela: confira na sua conta. O app refaz os últimos 3 meses inteiros e mostra quanto você pagaria em cada tarifa. Até 2% de diferença, dá quase na mesma.
 
-- Precisa do medidor da casa toda, do preço do kWh e de pelo menos um mês inteiro guardado no Home Assistant.
+- Precisa do medidor geral, do preço do kWh e de pelo menos um mês inteiro guardado no Home Assistant.
 - É uma estimativa: o preço oficial vem sem os impostos. Com placa solar, olhe com cuidado: a compensação não entra na conta.
 - Para mudar de tarifa, peça à distribuidora, que tem até 30 dias. Dá para voltar. Quem tem a tarifa social não pode ter a branca.
 - As horas de cada distribuidora são de dezembro de 2026 e podem mudar. O app pergunta à ANEEL só o nome da distribuidora.

@@ -4,6 +4,7 @@ são inventados."""
 import json
 import os
 import unittest
+from pathlib import Path
 from datetime import datetime, timedelta
 from unittest import mock
 
@@ -297,7 +298,7 @@ class Servidor(Base):
         S.salvar(d, versao=False)
         self.addCleanup(lambda: S.CORRERIA.publicar(False))
         S.publicar_correria()
-        ler = lambda: json.load(open(S.CORRERIA.arq_share, encoding="utf-8"))  # noqa: E731
+        ler = lambda: json.loads(Path(S.CORRERIA.arq_share).read_text(encoding="utf-8"))  # noqa: E731
         self.assertNotIn("kwh_preco", ler(), "sem o preço, nada")
         S.energia_mudar({"preco": "0,95"})
         self.assertEqual(ler()["kwh_preco"], 0.95)
@@ -316,7 +317,7 @@ class Servidor(Base):
     def test_1_217_0_o_preco_do_kwh_vai_para_o_integracao(self):
         """O InventarIA 1.232.0 conta em reais o que cada item gasta de luz, com o preço daqui; não depende do CorrerIA."""
         S.publicar_integracao()
-        ler = lambda: json.load(open(S.CONEXAO.arq_share, encoding="utf-8"))  # noqa: E731
+        ler = lambda: json.loads(Path(S.CONEXAO.arq_share).read_text(encoding="utf-8"))  # noqa: E731
         self.assertNotIn("kwh_preco", ler(), "sem o preço, nada")
         S.energia_mudar({"preco": "0,95"})
         self.assertEqual(ler()["kwh_preco"], 0.95, "o preço novo vai na hora")

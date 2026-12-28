@@ -17,9 +17,8 @@ from board import feeds
 from board import screen
 
 
-# A tela Agora. As listas ligadas do Quadro (o Tempo, a energia, os sensores e o Placar, este pela ferramenta placar da CronologIA) e, no alto, Hoje
-# nos apps: a ferramenta de leitura `agora` de cada app ({linhas: [{texto, detalhe?, tom?: atrasado|hoje}], total?}), sem a IA. Guardado 60 s (a casa
-# toda).
+# A tela Agora: as listas ligadas do Quadro e, no alto, Hoje nos apps, a ferramenta de leitura `agora` de cada app ({linhas: [{texto,
+# detalhe?, tom?: atrasado|hoje}], total?}), sem a IA. Guardado 60 s, para a casa toda.
 AGORA_SEG = 25  # A tela pede a cada 30 s e sempre recebe o de agora (era 60: até um minuto e meio de atraso)
 # Eram 8 linhas para tudo, e um quadro que mostra só um tipo (as Manutenções, as Garantias) dizia que não havia nenhuma quando ela vinha depois da
 # oitava. O CronologIA e o InventarIA mandam até 40 de cada tipo: ficam todas, e só o Hoje nos apps corta em 8
@@ -34,8 +33,8 @@ def _uma_linha(v, n=90):
 
 
 def ferramenta_aceita(app, nome, campo):
-    """A ferramenta do app tem esse campo na entrada? Sem a lista (o app fora do ar ou de antes), não. A falta de
-    resposta guardada não decide: pergunta de novo (a nota em 3 vezes, lançada logo que o GerencIA voltava, perdia um centavo)."""
+    """A ferramenta do app tem esse campo na entrada? Sem a lista, não. A falta de resposta guardada não decide: pergunta de novo, porque o
+    app pode ter acabado de voltar."""
     try:
         cache = 0 if isinstance(context.APPS.guardado(app), apps.SemResposta) else 60
         f = next((x for x in context.APPS.ferramentas(app, cache)["ferramentas"] if x["nome"] == nome), None)
@@ -63,8 +62,8 @@ def limpar_agora(v):
             break
     tot = v.get("total")
     total = tot if isinstance(tot, int) and not isinstance(tot, bool) and tot >= len(linhas) else len(linhas)
-    # Quantos do total são notas por lançar e novidades para ler (o InventarIA 1.215.0): o quadro Consumíveis e garantias não conta esses no «E
-    # mais»: e cada um deles, com os dois primeiros nomes, para o quadro InventarIA: por fazer. Os nomes saem de todas as linhas que o app mandou: as
+    # Do total do InventarIA, quantos são notas por lançar e novidades para ler, com os dois primeiros nomes de cada: vão para o quadro
+    # InventarIA: por fazer, e o Consumíveis e garantias não os conta no «E mais». Os nomes saem de todas as linhas que o app mandou: as
     # notas e as novidades vêm no fim, depois das AGORA_LINHAS que ficam aqui
     fazer = {}
     for k, campo, tipos in (("notas", "notas_por_lancar", ("nota",)), ("novidades", "novidades_para_ler", ("recall", "novidade"))):
@@ -101,9 +100,9 @@ def _ler_json(texto):
 
 
 def agora_apps(pessoa, placar=False, so=None, mudos=None):
-    """Hoje nos apps (os que têm a ferramenta agora) e o placar da CronologIA: (apps, placar). Os apps de uma vez, cada um com até 8 segundos. O
-    placar vem no agora da CronologIA 1.126.0; numa de antes, pela ferramenta placar. so: só esse app (a prévia do Placar pergunta só à
-    CronologIA). mudos: o dicionário que recebe {app: nome} de quem não respondeu; o app de antes, sem a ferramenta, não entra."""
+    """Hoje nos apps e o placar da CronologIA: (apps, placar), perguntando a todos de uma vez, cada um com até 8 segundos. O placar vem no
+    agora da CronologIA ou, sem ele ali, da ferramenta placar. so: só esse app (a prévia do Placar). mudos: o dicionário que recebe {app:
+    nome} de quem não respondeu; o app sem a ferramenta não entra."""
     pedidos, sem = [], {}
     for a in context.APPS.lista():
         if so and a["app"] != so:

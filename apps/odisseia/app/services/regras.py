@@ -895,7 +895,7 @@ def mudar(t, campos, pessoas, agora=None, categorias=None):
     quando = data_de_visto(campos["visto_em"], hoje) if "visto_em" in campos else None  # A data em que viu
     if "situacao" in campos:
         s = campos["situacao"]
-        if not isinstance(s, str) or s not in SITUACOES:  # a revisão: uma lista dava TypeError (a conexão caía sem resposta)
+        if not isinstance(s, str) or s not in SITUACOES:  # uma lista dava TypeError (a conexão caía sem resposta)
             raise ErroRegra("A situação vale quero ou visto.")
         antes = t["situacao"]
         t["situacao"] = s
@@ -995,7 +995,7 @@ def guarda_concluidos(d):
     return d["ajustes"].get("historico") is not False
 
 
-LOJAS = ("steam", "epic", "gog", "xbox", "amazon", "ea", "ubisoft", "battlenet", "psn")  # 0.54.0 (a Epic e a GOG; O Xbox e a Amazon; A EA e a Ubisoft; A Battle.net; A PlayStation): as lojas das bibliotecas de jogos, na ordem da tela (cada uma com a chave loja_<id>)
+LOJAS = ("steam", "epic", "gog", "xbox", "amazon", "ea", "ubisoft", "battlenet", "psn")  # as lojas das bibliotecas de jogos, na ordem da tela (cada uma com a chave loja_<id>)
 
 
 def loja_ligada(d, loja):

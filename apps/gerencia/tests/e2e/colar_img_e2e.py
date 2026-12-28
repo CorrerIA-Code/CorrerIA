@@ -1,10 +1,11 @@
 """Colar ou soltar uma imagem na Nova despesa e no Novo investimento abre a leitura com a imagem; X volta."""
 from _confere import igual, tem, sim
 import sys, base64
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 SP = sys.argv[1]; erros = []
 B = 'http://localhost:8099/'
-img = base64.b64encode(open(f'{SP}/print.jpg', 'rb').read()).decode()
+img = base64.b64encode(Path(f'{SP}/print.jpg').read_bytes()).decode()
 JS = """([b64, tipo]) => { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const f = new File([bin], 'print.jpg', { type: 'image/jpeg' });
   const dt = new DataTransfer(); dt.items.add(f);
   if (tipo === 'paste') document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));

@@ -105,7 +105,7 @@ def _centavos(v) -> int:
 
 def somar(linhas, total) -> list:
     """[(categoria, valor do produto)] e o total pago: [{categoria, valor}], da maior à menor. O desconto, o acréscimo e os centavos
-    vão para a maior; um desconto maior do que ela é dividido entre todas. A mesma conta do gruposSep do app.js."""
+    vão para a maior; um desconto maior do que ela é dividido entre todas. A mesma conta do gruposSep do fiscal-receipt-parts.js."""
     soma = {}
     for cat, valor in linhas:
         soma[cat] = soma.get(cat, 0) + _centavos(valor)

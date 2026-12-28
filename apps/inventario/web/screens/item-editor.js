@@ -78,11 +78,11 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
   // e deixa a janela limpa, no mesmo cômodo, na mesma zona e na mesma categoria: também na janela do CorrerIA, que fica aberta e recebe o adicionado
   // (o janelaAdicionou)
   const outro = !item && !dup;
-  // IN-R46: no novo, embaixo do nome (o código preenche o produto); nos outros, na Validade
+  // no novo, embaixo do nome (o código preenche o produto); nos outros, na Validade
   const lerBt = `<button type="button" class="btn f-man-btn" data-ed="codigo">${ic("scan")}Ler código de barras</button>`;
   const otherCat = BENS_GROUPS.some(([k]) => k && k === F.cat) ? "outros" : F.cat || "outros"; // Outro guarda a categoria de um item que veio de um cômodo
   const tipoBtns = () => BENS_GROUPS.map(([k]) => botaoTipo(k, (k || "") === bensGroup(F), `data-ed="tipo"`)).join("");
-  // A duração estimada de um consumível: os atalhos (e a de agora, se for outra, como a que veio do CorrerIA) 1.83.0: e a Outra, com o número e a
+  // A duração estimada de um consumível: os atalhos (e a de agora, se for outra, como a que veio do CorrerIA). E a Outra, com o número e a
   // unidade num quadro logo abaixo (a duração que não é um atalho abre nela)
   if (F.durOutra === undefined) F.durOutra = !!durNum(F.dur) && !DURS.some(([k]) => k === durNum(F.dur));
   const durChips = () => [["", "Sem duração"], ...DURS, ["outra", "Outra"]]
@@ -230,7 +230,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
   };
 
   renderZones(); renderPhotos(); renderUnit(); pintaEscolhas(form);
-  // IN-P01: Comprei no cartão: com um cartão, o Dia da compra (até hoje) e quanto ele aumenta a Garantia até
+  // Comprei no cartão: com um cartão, o Dia da compra (até hoje) e quanto ele aumenta a Garantia até
   const carF = $("#f-car-f", dlg);
   const carCal = carF ? calendario($("[data-car-cal]", carF), { ate: diaMais(0), aoEscolher: (d) => { F.cardEm = d; F.dirty = true; pintaCar("outra"); } }) : null;
   function pintaCar(marcar) {
@@ -263,7 +263,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
   }
   pintaGar();
   if (garF) $("[data-gar-outra]", garF).addEventListener("click", (e) => { if (e.target.matches("input") && e.target.checked && !garCal.aberto) garCal.abrir(); });
-  // IN-S01: Comprei pela internet: o dia em que chegou (Hoje, Ontem ou, no Outro dia, o mês até hoje)
+  // Comprei pela internet: o dia em que chegou (Hoje, Ontem ou, no Outro dia, o mês até hoje)
   const cheF = $("#f-che-f", dlg);
   const cheCal = cheF ? calendario($("[data-che-cal]", cheF), { ate: diaMais(0), aoEscolher: (d) => { F.arrived = d; F.dirty = true; pintaChe("outra"); } }) : null;
   function pintaChe(marcar) {
@@ -277,7 +277,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
   }
   pintaChe();
   if (cheF) $("[data-che-outra]", cheF).addEventListener("click", (e) => { if (e.target.matches("input") && e.target.checked && !cheCal.aberto) cheCal.abrir(); });
-  // IN-R04: Emprestado para: com um nome, o Desde embaixo (Hoje, Ontem ou, no Outro, o mês até hoje)
+  // Emprestado para: com um nome, o Desde embaixo (Hoje, Ontem ou, no Outro, o mês até hoje)
   const empF = $("#f-emp-f", dlg);
   const empCal = empF ? calendario($("[data-emp-cal]", empF), { ate: diaMais(0), aoEscolher: (d) => { F.lentAt = d; F.dirty = true; pintaEmp("outra"); } }) : null;
   function pintaEmp(marcar) {
@@ -292,7 +292,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
   }
   pintaEmp();
   if (empF) $("[data-emp-outra]", empF).addEventListener("click", (e) => { if (e.target.matches("input") && !empCal.aberto) empCal.abrir(); });
-  // IN-N02: a Pilha: os tipos em botões, o Outro escreve; embaixo, Quantas (a recarregável, não)
+  // a Pilha: os tipos em botões, o Outro escreve; embaixo, Quantas (a recarregável, não)
   const pilF = $("#f-pil-f", dlg);
   const pilDe = () => { const tipo = F.pilTipo.trim(); return tipo ? { tipo, n: tipo === "Recarregável" ? 1 : Math.min(Math.max(parseInt(F.pilN, 10) || 1, 1), 20) } : null; };
   function pintaPil() {
@@ -307,7 +307,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     valoresCampos(dlg);
   }
   pintaPil();
-  // IN-R46: a Validade, do mesmo jeito; o Lote só aparece quando há um (o que o código de barras trouxe)
+  // a Validade, do mesmo jeito; o Lote só aparece quando há um (o que o código de barras trouxe)
   const valF = $("#f-val-f", dlg);
   const valCal = valF ? calendario($("[data-val-cal]", valF), { aoEscolher: (d) => { F.validade = garBr(d); F.dirty = true; pintaVal("outra"); } }) : null;
   function pintaVal(marcar) {
@@ -463,9 +463,9 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     if (on) F.codBt = bt.innerHTML;
     bt.disabled = on; bt.innerHTML = on ? `<span class="spin"></span>Procurando o produto` : F.codBt;
   }
-  /* IN-R46: o código de barras lido: a validade e o lote da embalagem e, no novo, o nome, a categoria e a foto do produto. O «EAN …» fica nos
-     detalhes, como na Nota fiscal: é por ele que o app acha o consumível na próxima leitura. O de um consumível que a casa já tem abre o Editar
-     dele. */
+  /* o código de barras lido: a validade e o lote da embalagem e, no novo, o nome, a categoria e a foto do produto. O «EAN …» fica nos
+     detalhes, como na Nota fiscal: é por ele que o app acha o consumível na próxima leitura. O de um consumível que a casa já tem abre o
+     Editar dele. */
   async function usarCodigo(c) {
     const dono = !outro && eansDe(F.details).includes(semZeros(c.ean)) ? null : consDoEan(c.ean); // o código é também deste (o duplicado)
     if (dono && dono.id !== F.id) {
@@ -582,7 +582,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     if (!b) return;
     const act = b.dataset.ed;
     if (act === "cancel") requestClose(entry);
-    else if (act === "delete") { // Apagar também na janela de editar (antes, só na ficha)
+    else if (act === "delete") { // Apagar também na janela de editar
       const it = D.itemById.get(F.id);
       if (!it) return;
       await deleteItem(it);
@@ -673,7 +673,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
   else if (foco === "marca" && form.brand) requestAnimationFrame(() => { const c = F.brand ? form.model : form.brand; c.scrollIntoView({ block: "center" }); c.focus({ preventScroll: true }); });
 }
 
-// ------------------------------------------------------------------ IN-R46: ler o código de barras de um produto
+// ------------------------------------------------------------------ ler o código de barras de um produto
 const semZeros = (e) => String(e || "").replace(/^0+/, "");
 const eansDe = (t) => [...String(t || "").matchAll(/\bEAN (\d{8,14})\b/g)].map((m) => semZeros(m[1]));
 // o consumível em uso com este código nos detalhes ou, depois, no de um que o Juntar pôs nele; ou null

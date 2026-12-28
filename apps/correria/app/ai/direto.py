@@ -1,21 +1,15 @@
-"""A Conversa (a da tela e a do
-WhatsApp) respondida direto pelo Claude, com as ferramentas dos apps em tool use de verdade, no lugar da IA do Home
-Assistant. Quem decide o que lê, o que espera o sim e as guardas continua sendo o ia.Agente: este motor só conversa com o
-Claude (o HTTP é o do provedores.py, só biblioteca padrão).
+"""O Claude, o Gemini e o ChatGPT respondendo a Conversa direto, com as ferramentas dos apps em tool use de verdade. O que lê, o que espera
+o «sim» e as guardas continuam com o ia.Agente: o motor daqui só conversa com o provedor (o HTTP é do provedores.py). No Claude:
 
-- As ferramentas vão todas, ordenadas, com o nome <app>__<nome> (o Claude aceita só letras, números, _ e -); só o núcleo
-  vai à vista e as outras com defer_loading: o Claude acha pela busca de ferramentas do servidor (tool_search_tool_bm25).
-  O cache_control vai na última à vista, no system e no fim da mensagem mais nova.
-- Dentro de uma mensagem, a conversa com o Claude só cresce: o que ele devolveu volta igual (o thinking e os blocos do
-  servidor também). Entre mensagens, o que houve antes vai só em texto, sem thinking: o bloco de thinking só vale na
-  conversa que o produziu, e sem nenhum não há o que conferir.
-- As leituras de uma rodada voltam juntas, numa mensagem só (um tool_result por chamada; o erro do app com is_error).
-- O que grava não roda aqui: vira o pedido do sim (o Agente) e a vez acaba.
-- Na tela, a busca na web do Claude (até 3 por mensagem, no Brasil, sem cidade); as fontes citadas viram links embaixo
-  da resposta. No WhatsApp, a IA fica nos apps (a regra da Meta).
-- Sem temperatura, top_p, top_k e thinking; o effort escrito; o fallback do servidor (claude_corpo).
-- 1.159.0: o Claude pode pedir uma ferramenta daqui com uma busca dele ainda no meio. Até o resultado dela chegar, a mensagem
-  da pessoa só pode ter resultados de ferramentas: as notas das guardas e o ULTIMA esperam a rodada seguinte (guardadas)."""
+- As ferramentas vão todas, em ordem fixa, com o nome <app>__<nome>; só o núcleo vai à vista, e as outras com defer_loading, achadas pela
+busca do servidor (tool_search_tool_bm25). O cache_control vai na última à vista, no system e no fim da mensagem mais nova.
+- Dentro de uma mensagem, a conversa só cresce: o que o Claude devolveu volta igual, com o thinking e os blocos do servidor. Entre
+mensagens, vai só o texto: o bloco de thinking só vale na conversa que o produziu.
+- As leituras de uma rodada voltam juntas (um tool_result por chamada; o erro do app com is_error). O que grava não roda aqui: vira o
+pedido do «sim», e a vez acaba.
+- A busca na web só existe na tela (até 3 por mensagem); no WhatsApp, a IA fica nos apps (a regra da Meta).
+- O Claude pode pedir uma ferramenta daqui com uma busca dele ainda no meio. Até o resultado dela chegar, a mensagem da pessoa só pode
+ter resultados de ferramentas: as notas das guardas e o ULTIMA esperam a rodada seguinte (guardadas)."""
 import hashlib
 import json
 import os
@@ -43,9 +37,8 @@ CACHE = {"type": "ephemeral"}
 
 
 def frase(e):
-    """O que a pessoa lê quando o Claude, o Gemini ou o ChatGPT direto falha (P.ErroProvedor): o que ela arruma (a chave, o
-    arquivo, a pergunta) vai como está; o limite e o resto, com as frases da família (o texto do provedor fica no registro e
-    no Uso da IA)."""
+    """O que a pessoa lê quando a IA direta falha: o que ela arruma (a chave, o arquivo, a pergunta) vai como está; o limite e o resto, com
+    as frases da família (o texto do provedor fica no registro)."""
     t = str(e)
     if e.status == 429:
         return A.LIMITE
@@ -245,8 +238,8 @@ class Claude:
         return blocos
 
     def rodada(self, devolver, ultima):
-        """Uma ida e volta: o que a rodada anterior devolveu vai numa mensagem só; volta {chamar, resposta} como o JSON da IA
-        do Home Assistant (cada chamada com o _id do tool_use)."""
+        """Uma ida e volta: manda o que a rodada anterior devolveu e volta {chamar, resposta}, como o JSON da IA do Home Assistant (cada
+        chamada com o _id do tool_use)."""
         if self.rodadas:
             blocos = self._resultados(devolver, ultima)
             if blocos:  # só com uma busca deles aberta e nada a devolver, vai como no pause_turn: sem mensagem nova
@@ -329,9 +322,9 @@ def da_resposta_anterior(historico, todas):
 
 
 class Sentido:
-    """As ferramentas pelo sentido da pergunta: o vetor de cada ferramenta (RETRIEVAL_DOCUMENT, uma vez, guardado em /data
-    pela chave_vetor) e o da pergunta (RETRIEVAL_QUERY). Vão as K mais perto, junto das do escopo.py, do núcleo e da
-    resposta anterior. Quando tudo cabe (o escopo não filtrou), nada vai ao Google. Qualquer erro: o escopo sozinho."""
+    """As ferramentas pelo sentido da pergunta: compara o vetor dela com o de cada ferramenta (feito uma vez e guardado em /data) e manda as
+    K mais perto, junto das do escopo.py, do núcleo e da resposta anterior. Quando tudo cabe, nada vai ao Google; com qualquer erro, vale
+    o escopo sozinho."""
 
     def __init__(self, chave, arq, log=print, timeout=20, k=K_SENTIDO, registrar=None, esperar=True):
         self.chave, self.arq, self.log, self.timeout, self.k = chave, arq, log, timeout, k
@@ -465,10 +458,9 @@ def declaracoes(lista, para_nome):
 
 
 class Gemini(Claude):
-    """O motor do ia.Agente para o Gemini direto: o generateContent com as functionDeclarations das ferramentas escolhidas
-    pelo sentido (o Sentido). A Busca do Google e as functionDeclarations juntas na mesma chamada só estão documentadas
-    na Interactions API (aistudio.google.com/docs/tool-combination), não no generateContent: a pesquisa na internet vai
-    pela internet_pesquisar, com o buscar do provedores.py (o mesmo da central), numa chamada à parte."""
+    """O motor do Gemini: o generateContent com as ferramentas escolhidas pelo sentido (o Sentido). A Busca do Google junto das
+    functionDeclarations só existe na Interactions API, não no generateContent: a pesquisa na internet vai pela internet_pesquisar, numa
+    chamada à parte."""
     nome = "o Gemini API"
     sobre_ferramentas = ia.DIRETO_GEMINI
 
@@ -584,9 +576,9 @@ RECUSA_CHATGPT = P.RECUSA_CHATGPT + " Tente perguntar de outro jeito."
 
 
 def ferramentas_chatgpt(lista, web=False):
-    """(tools, de_nome, para_nome), em ordem fixa (o cache da OpenAI é pelo começo do pedido): a busca de ferramentas, a busca na
-    web (só na tela), as à vista e as outras em grupos por app (namespace), que o ChatGPT só abre quando procura. O nome de
-    cada grupo é o do app, e a descrição diz o que há nele: é por ela que a busca acha."""
+    """(tools, de_nome, para_nome), em ordem fixa (o cache da OpenAI é pelo começo do pedido): as buscas, as ferramentas à vista e as outras
+    em grupos por app (namespace), que o ChatGPT só abre quando procura. A descrição do grupo diz o que há nele: é por ela que a busca
+    acha."""
     de_nome, para_nome = nomes(lista)
     vista = {f["id"] for f in a_mostra(lista, para_nome)}
     # strict: false: a entrada de cada ferramenta é a do app, com campos opcionais

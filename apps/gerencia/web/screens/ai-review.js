@@ -286,8 +286,8 @@ document.addEventListener('paste', ev => {
   }
 });
 
-// No computador, dá para arrastar a imagem ou o PDF para a janela (Nova despesa, Novo investimento ou Ler com IA)
-// 1.142.0: de qual janela são os quadrinhos à vista (caixa, invest, ben, milhas, metas)
+// No computador, dá para arrastar a imagem ou o PDF para a janela (Nova despesa, Novo investimento ou Ler com IA). De qual janela são os
+// quadrinhos à vista (caixa, invest, ben, milhas, metas)
 const modoTiles = () => { const c = FOLHA && $('#folhas .imp-campo'); return c ? c.dataset.modo || '' : ''; };
 const blerSolta = () => BLER && BLER.etapa === 'entrada' && FOLHA && FOLHA.montar === montarLerBeneficios;
 const podeSoltar = () => iaOn() && FOLHA && ((IAS && IAS.etapa === 'entrada') || blerSolta() || (!IAS && $('#folhas .imp-campo')));

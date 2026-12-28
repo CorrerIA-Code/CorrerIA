@@ -7,6 +7,7 @@ import shutil
 import threading
 import time
 import unittest
+from pathlib import Path
 from http.server import ThreadingHTTPServer
 from unittest import mock
 
@@ -1283,8 +1284,8 @@ class TestAvisoNoCelular(Base):
         pasta = os.path.join(S.SHARE_DIR, "cronologia")
         os.makedirs(pasta, exist_ok=True)
         arq = os.path.join(pasta, "integracao.json")
-        antes = open(arq, encoding="utf-8").read() if os.path.exists(arq) else None
-        self.addCleanup(lambda: remover(arq) if antes is None else open(arq, "w", encoding="utf-8").write(antes))
+        antes = Path(arq).read_text(encoding="utf-8") if os.path.exists(arq) else None
+        self.addCleanup(lambda: remover(arq) if antes is None else Path(arq).write_text(antes, encoding="utf-8"))
         with open(arq, "w", encoding="utf-8") as f:
             json.dump({"app": "cronologia", "pessoas": [{"nome": "Ana Souza", "pet": False, "cor": "rosa"}, {"nome": "BETO", "pet": False, "cor": "azul"},
                                                         {"nome": "Rex", "pet": True, "cor": "ouro"}]}, f)

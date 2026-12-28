@@ -26,7 +26,7 @@ def candidatos_encarte(pagina_html, base):
             if not u or u.startswith("data:"):
                 continue
             u = urllib.parse.urljoin(base, u)
-            if urllib.parse.urlsplit(u).scheme not in ("http", "https"):  # a revisão completa: nada de file: e afins
+            if urllib.parse.urlsplit(u).scheme not in ("http", "https"):  # nada de file: e afins
                 continue
             low = u.lower()
             wix = re.match(r"(https?://static\.wixstatic\.com/media/[^/?#]+?\.(?:jpe?g|png|webp))", u, re.I)
@@ -68,7 +68,7 @@ Etiquetas permitidas em "tags": {', '.join(sorted(settings.TAGS))}. Até 40 ofer
 
 def ler_encarte(loja, cfg):
     """Abre o site de ofertas, baixa o encarte e pede para a IA de fotos ler. Devolve (categoria, lista)."""
-    # a revisão completa (AGENTS.md: o robots.txt e o Content-Signal: ai-input=no): a página e o encarte vão para a IA
+    # a página e o encarte vão para a IA
     if not aggregators.agreg_permite(loja["site"]):
         raise settings.ErroBusca(aggregators._robots_agreg.get("_ultimo") or "o robots.txt do site não deixa")
     try:

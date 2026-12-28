@@ -64,7 +64,7 @@ export const arquivarLote = (its) => emLote(its, { archived: true }, (i) => ({ i
   (n) => plural(n, "consumível arquivado", "consumíveis arquivados"));
 export const tirarDaVenda = (it) => mudaItem(it, { sale: false }, { sale: it.sale }, "Fora da venda");
 // Vendido: o valor, o dia e, com o GerencIA ligado, a pergunta do recebimento (a pessoa escolhe: lançar ou não)
-/* IN-Q03: o que era do item nos outros apps, para escolher o que parar (o CorrerIA procura). Nada vem marcado */
+/* o que era do item nos outros apps, para escolher o que parar (o CorrerIA procura). Nada vem marcado */
 function listaFicou(slot, iid, aoMudar) {
   const quer = new Set();
   let r = null, erro = null;

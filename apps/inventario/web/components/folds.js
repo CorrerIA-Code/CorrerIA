@@ -3,9 +3,8 @@ import { $$, LS, ic } from "../helpers/format.js";
 import { nfceIgnorarAdd } from "../screens/settings-options.js";
 import { mosaicoDepois } from "./mosaic.js";
 
-// ------------------------------------------------------------------ renderização das telas
-// 1.61.0 (padrão da família): toda seção (cartão) contrai e expande num toque no cabeçalho, com a seta no canto; o
-// aparelho lembra as que ficaram fechadas (pela seção: o id dela ou o título)
+// ------------------------------------------------------------------ renderização das telas. Toda seção (cartão) contrai e expande num
+// toque no cabeçalho, com a seta no canto; o aparelho lembra as que ficaram fechadas (pela seção: o id dela ou o título)
 export const foldKey = (sec) => sec.id || ((sec.querySelector(":scope > h2") || {}).textContent || "").trim();
 // Um cartão com data-recolhida (o «Onde está o valor» dos Gráficos) começa fechado; aberto, o aparelho lembra (na mesma lista, pela chave com
 // «:aberta»)

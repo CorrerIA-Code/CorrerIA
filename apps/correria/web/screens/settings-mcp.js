@@ -29,7 +29,6 @@ export function cardMcp(e) {
   const m = e.mcp || {};
   const sw = `<div class="linha-sw"><div>${tituloLinha('plug', 'Ligar o conector')}<span>As IAs que você aprovar leem os apps e, se você deixar, mudam.</span></div>
         <button class="sw${m.ligado ? ' on' : ''}" data-a="mcp" role="switch" aria-checked="${!!m.ligado}" aria-label="Ligar o conector"></button></div>`;
-  // O lead diz para que serve (antes: «Os apps dentro de outras IAs, como um conector.»)
   const lead = 'Pergunte e peça aos apps de dentro de qualquer IA que aceite um conector MCP.';
   if (!m.ligado) return `<section class="card" id="mcp">${cab('plug', 'Conector MCP')}
       <p class="lead">${lead}</p>${sw}</section>`;
@@ -56,7 +55,7 @@ export function cardMcp(e) {
   const telas = !dono || !(m.telas || C.some(c => c.claude && !c.saiu)) ? '' : `<div class="linha-sw" id="mcp-telas"><div>${tituloLinha('list-checks', 'Telas dentro do Claude')}<span>A lista de compras, o dia e as contas aparecem na conversa para você marcar ali mesmo.</span></div>
         <button class="sw${m.telas ? ' on' : ''}" data-a="mcp-telas" role="switch" aria-checked="${!!m.telas}" aria-label="Telas dentro do Claude"></button></div>
       ${m.telas ? '<div class="sub-op"><div class="sub-box"><p class="dica">Peça «mostra a lista de compras» numa conversa nova. Se a tela não aparecer, desconecte o CorrerIA no Claude e conecte outra vez.</p></div></div>' : ''}`;
-  const w = e.webhook || {};  // O endereço público e o certificado aqui também (antes: "Escreva o endereço público na aba WhatsApp")
+  const w = e.webhook || {};  // O endereço público e o certificado, aqui também
   // O endereço público do conector é dele (antes era o mesmo campo do webhook, nas duas abas)
   const publico = `<div class="campo">${rotulo('f-endereco-mcp', 'globe', 'Endereço da casa na internet')}
         <input id="f-endereco-mcp" class="inp" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" data-f="endereco_mcp" value="${esc(S.form.endereco_mcp != null ? S.form.endereco_mcp : (m.endereco || ''))}" placeholder="https://correria.casa-exemplo.com.br"></div>
@@ -64,11 +63,10 @@ export function cardMcp(e) {
   const endereco = m.url ? `<div class="campo">${rotulo('f-mcp', 'plug', 'Endereço do conector')}<div class="copiar"><input id="f-mcp" class="inp" readonly value="${esc(m.url)}"><button class="btn peq out" data-a="copiar" data-v="f-mcp" aria-label="Copiar o endereço do conector">${ic('copy', 'ic-s')}Copiar</button></div></div>
       ${conexoes ? '' : `<ol class="passos"><li>Toque em <b>Copiar</b>.</li><li>Na IA, em Conectores, adicione um <b>conector personalizado</b> e cole o endereço que termina em <b>/mcp</b>.</li><li>Ao entrar, abre uma página com um <b>código</b>: aprove aqui o pedido com o mesmo código.</li></ol>`}`
     : '';
-  // Tudo o que depende do conector (os pedidos, os endereços, os conectados e as Últimas mudanças) fica num quadro recuado logo abaixo de Ligar o
-  // conector, dentro do cartão dele 1.13.0: o túnel da Cloudflare (o app Cloudflared): sem abrir porta no roteador, na 443 dela (a operadora pode
-  // bloquear a 443 de casa); o que vai no additional_hosts do app, pronto para copiar
+  // O que depende do conector fica num quadro recuado logo abaixo de Ligar o conector. O túnel da Cloudflare (o app Cloudflared): sem abrir
+  // porta no roteador, na 443 dela (a operadora pode bloquear a 443 de casa); o que vai no additional_hosts do app, pronto para copiar
   const t = w.tunel || {};
-  // O IP que o Supervisor sabe (antes, aberto pelo nome, «IP-do-Home-Assistant»)
+  // O IP que o Supervisor sabe
   const ipHa = t.ip || (/^\d{1,3}(\.\d{1,3}){3}$/.test(location.hostname) ? location.hostname : 'IP-do-Home-Assistant');
   let hostPub = '';
   try { hostPub = m.endereco ? new URL(m.endereco).hostname : ''; } catch { hostPub = ''; }
@@ -91,7 +89,7 @@ export function cardMcp(e) {
 }
 
 const TIPO = { recebida: ['entra', 'Recebida'], enviada: ['sai', 'Enviada'], bloqueada: ['ban', 'Número sem cadastro'], erro: ['alert', 'Erro'], mcp: ['plug', 'Conector MCP'] };
-// limpar: o Limpar no fim da lista (no cabeçalho das Últimas mensagens, o título passava por baixo dele)
+// limpar: o Limpar no fim da lista (no cabeçalho, o título passaria por baixo dele)
 function listaMsgs(R, vazio, limpar) {
   return R.length ? `<div class="msgs">${R.map(r => {
     const [icone, rot] = TIPO[r.tipo] || ['chat', r.tipo];
@@ -101,7 +99,7 @@ function listaMsgs(R, vazio, limpar) {
   }).join('')}</div>
       <div class="dados-acoes"><button class="btn perigo" data-a="limpar" data-v="${limpar}">${ic('trash', 'ic-s')}Limpar</button></div>` : `<p class="vazio">${vazio}</p>`;
 }
-// as últimas mensagens do WhatsApp (as do conector ficam no cartão dele, 0.16.3)
+// as últimas mensagens do WhatsApp (as do conector ficam no cartão dele)
 export function cardMensagens(e) {
   const R = e.registro || [];
   return `<section class="card" id="mensagens">${cab('inbox', 'Últimas mensagens')}

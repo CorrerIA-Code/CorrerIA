@@ -46,20 +46,18 @@ const TIPO_IC = { remedio: 'pill', rotina: 'spray-can', conta: 'receipt', manute
   lista: 'list-checks', compras: 'cart', repor: 'refresh', consumivel: 'package', garantia: 'shield', fatura: 'mail', aviso: 'alert',
   beneficio: 'gift', oportunidade: 'chart', saldo: 'wallet', bloco: 'book-open', serie: 'tv', filme: 'clapperboard', jogo: 'gamepad', livro: 'book',
   horas: 'clock', nota: 'receipt', novidade: 'sparkles', recall: 'alert' };
-/* Sem o Abrir, aqui e nos gráficos da casa. A linha do Hoje nos apps sem o Adicionar da 1.105.0, e sem o Em dia */
 export function cardHojeApps(A) {
   const app = a => `<div class="ag-app" data-app="${esc(a.app)}"><div class="ag-app-h"><span class="rot-ic">${ic(icApp(a.app))}</span><b>${marcaNome(a.nome)}</b></div>
       <ul class="ag-linhas">${a.linhas.map(l => `<li${l.tom ? ` class="${l.tom}"` : ''}><span class="ag-l-ic" aria-hidden="true">${ic(TIPO_IC[l.tipo] || icApp(a.app))}</span><span class="ag-t">${esc(l.texto)}</span>${l.detalhe ? `<small>${esc(l.detalhe)}</small>` : ''}</li>`).join('')}</ul>
       ${a.total > a.linhas.length ? `<p class="ag-mais">e mais ${a.total - a.linhas.length}</p>` : ''}</div>`;
-  // Os apps na .ag-apps-cols (.duas com dois ou mais), que o CSS põe em duas colunas no computador 1.170.1: o app que não respondeu sumia daqui sem
-  // uma palavra
+  // Em duas colunas no computador (.duas). O app que não respondeu aparece com uma frase, em vez de sumir
   const falta = A.sem_resposta ? `<p class="cg-${A.apps.length ? 'falta' : 'vazio'}">${ic('info', 'ic-s')}${esc(A.sem_resposta)}</p>` : '';
   return `<section class="card" id="ag-apps">${cab('layers', 'Hoje nos apps')}
       ${A.apps.length ? `<div class="ag-apps-cols${A.apps.length > 1 ? ' duas' : ''}">${A.apps.map(app).join('')}</div>` : ''}${falta}</section>`;
 }
-/* O desenho do placar da CronologIA (o _renderPlacarNow): com duas pessoas, o duelo (a inicial na bolinha, a coroa em quem está na frente, os pontos
-   grandes e a barra de cabo de guerra); com mais, o ranking; embaixo, quem está na frente e por quantos pontos. As cores são as do CorrerIA, uma por
-   pessoa, na ordem da CronologIA. O compacto: o ranking, sem a linha de baixo nem o prêmio */
+/* O desenho do placar da CronologIA (o _renderPlacarNow): com duas pessoas, o duelo (a barra de cabo de guerra e a coroa em quem está na
+   frente); com mais, o ranking. Uma cor do CorrerIA por pessoa, na ordem da CronologIA. O compacto: o ranking, sem a linha de baixo nem
+   o prêmio */
 const COR_PESSOA = ['var(--accent)', '#5b8def', '#3fbf8f', '#b07cf0', '#e86f9a', '#4fb3d9', '#d9a441', '#8a94a2'];
 export function cardPlacarAgora(p) {
   const P = p.placar, comp = p.tamanho === 'compacto', cor = i => COR_PESSOA[i % COR_PESSOA.length];
@@ -150,9 +148,9 @@ export function cardPagina(p) {
 }
 /* A linha com partes (o Clima da casa) leva o ícone de cada uma (PARTE_IC); sem partes, o valor em texto */
 const PARTE_IC = { temperatura: 'thermometer', umidade: 'droplet' };
-/* O modo Cartões. Cada linha vira um cartão: o ícone (o da linha, cartao.ic, ou o do quadro, p.ic), o nome, o grande (a temperatura, a bateria; sem
-   ele, um valor curto) e o pequeno; a linha em destaque fica em cima, como o resumo. O ar, o frio e o vento giram devagar, o seco e o calor pulsam
-   (parados com o "reduzir movimento" do aparelho). */
+/* O modo Cartões: cada linha vira um cartão com o ícone (o da linha, cartao.ic, ou o do quadro, p.ic), o nome, o grande (a temperatura,
+   a bateria; sem ele, um valor curto) e o pequeno; a linha em destaque fica em cima, como o resumo. O ícone se mexe, a não ser com o
+   «reduzir movimento» do aparelho. */
 const CARTAO_IC = { ...TIPO_IC, frio: 'snowflake', calor: 'sun', seco: 'droplet', vento: 'wind', auto: 'refresh', ligado: 'wind',
   temperatura: 'thermometer', umidade: 'droplet', luz: 'luz', porta: 'lock', trava: 'lock', bateria: 'battery', tocando: 'tv',
   sem_sinal: 'unlink', atualizar: 'refresh', combustivel: 'fuel', dinheiro: 'wallet', entrada: 'entra', saida: 'sai', energia: 'zap', sensor: 'gauge', voo: 'plane' };
@@ -171,10 +169,10 @@ function cartoesQd(p) {
   return `${destaque.map(l => `<p class="qd-c-resumo">${noResumo(l)}</p>`).join('')}
       <div class="qd-cards" style="--c:${p.colunas || 2};--n:${Math.max(4, ...resto.map(l => letras(grandeDe(l))))}">${resto.map(um).join('')}</div>`;
 }
-/* O desenho próprio de cada quadro pronto (estilo proprio; o servidor diz qual, vis). numeros: cada valor grande num quadrinho; barras: quanto cada
-   um; estado: o que está ligado, aberto ou em casa, com o ponto; agenda: a hora à esquerda e a linha do dia; lista: o que fazer, com a faixa da cor
-   do prazo; capas: os filmes, as séries, os jogos e os livros. A linha em destaque é o resumo, em cima. O mesmo desenho na Tela cheia (o _pnProprio
-   da CronologIA). */
+/* O desenho próprio de cada quadro pronto (estilo proprio; o servidor diz qual, vis). numeros: cada valor grande num quadrinho; barras:
+   quanto cada um; estado: o que está ligado, aberto ou em casa; agenda: a hora à esquerda e a linha do dia; lista: o que fazer, com a
+   faixa da cor do prazo; capas: os filmes, as séries, os jogos e os livros. O mesmo desenho está na Tela cheia (o _pnProprio da
+   CronologIA): mudou aqui, muda lá. */
 const VIS_ALERTA = /destrancad|abert[ao]|desarmad|vazamento|fumaça|monóxido|sem resposta|regar|fraca|atrasad/i;
 // O que está seguro ou em paz fica verde (trancado, fechado, armado, em casa, nenhum); destrancado e desarmado não entram (a letra antes)
 const VIS_OK = /(^|[^\p{L}])(trancad|fechad|armad|em casa|tudo certo|nenhum)/iu;
@@ -264,10 +262,9 @@ function valorQd(l) {
   const ps = Array.isArray(l.partes) ? l.partes.filter(x => x && PARTE_IC[x.ic] && x.texto) : [];
   return ps.length ? ps.map(x => `<span class="qd-p">${ic(PARTE_IC[x.ic], 'ic-s')}${esc(x.texto)}</span>`).join('') : esc(l.valor);
 }
-/* Os gráficos da casa, no fim dos Gráficos, dos números que cada app manda (a ferramenta indicadores): a Saúde da casa, a Carga por pessoa, O que
-   piorou no mês, o Orçamento × realizado e O que acaba em 14 dias. Cada um com a frase do bom ou do ruim (a bolinha na cor do sinal) e o «Abrir o
-   <app>» onde agir; sem os números, o porquê («Atualize o InventarIA para ver os números dele.»). O servidor guarda 10 minutos; a tela lê de novo a
-   cada 5. A Saúde da casa que está nos quadros não aparece duas vezes. */
+/* Os gráficos da casa, no fim dos Gráficos, dos números que cada app manda (a ferramenta indicadores). Cada um com a frase do bom ou do
+   ruim e o «Abrir o <app>» onde agir; sem os números, o porquê. O servidor guarda 10 minutos; a tela lê de novo a cada 5. A Saúde da
+   casa que já está nos quadros não aparece duas vezes. */
 const CASA_MS = 300000;
 export function telaAgora(e, inicio) {
   if (S.ag === undefined) { S.ag = null; carregarAgora(); } else if (!agoraLendo && !S.agEm && !FALTOU.agora) carregarAgora();
@@ -275,10 +272,10 @@ export function telaAgora(e, inicio) {
   const A = S.ag;
   const topo = inicio ? `<header class="cab"><div class="cab-l">${eyebrowApp()}<h1>${tituloTela('Gráficos')}</h1></div>
         <div class="cab-bts">${botaoProcurar(e)}${botaoCheia(e)}${botaoAdicionar(e)}${lateral() || S.cheia ? '' : `<button class="bt-icone" data-a="mais" aria-label="Mais" title="Mais">${ic('mais')}</button>`}</div></header>${pendentes(e)}${avisoDados(e)}`
-    // Com a barra lateral, os Gráficos vêm dela (saíram do Mais na 1.68.0), sem o ‹ Mais
+    // Com a barra lateral, os Gráficos vêm dela, sem o ‹ Mais
     : topoTela('Gráficos', lateral() ? '' : 'Mais');
   const falta = !A && !!FALTOU.agora;  // Não carregou: o porquê no alto e, embaixo, o que veio (o Uso da IA, os da casa)
-  const saiu = linhaUrgente() + linhaBackup() + linhaGoogle(e) + linhasModelos(e) + cardGov(e);  // 1.169.0: e a do Google; E os e-mails do governo, sem a Conversa
+  const saiu = linhaUrgente() + linhaBackup() + linhaGoogle(e) + linhasModelos(e) + cardGov(e);  // e a do Google; E os e-mails do governo, sem a Conversa
   if (!A && !falta) return `${topo}${saiu}<p class="vazio">Abrindo…</p>`;
   // Os da CronologIA só na Tela cheia; Na Ordem dos cartões, sem os escondidos
   const rows = cartoesGraficos(e, A || { paginas: [], apps: [], em_dia: [] }), cards = rows.filter(r => r.html && !r.off).map(r => r.html()).join('');

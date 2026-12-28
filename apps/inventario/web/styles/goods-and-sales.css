@@ -97,15 +97,15 @@ h2 > .cnt, .sec-h h2 .cnt { margin-left: 6px; color: var(--muted); font-weight: 
 }
 .chip .amei-ic { color: var(--amei); fill: currentColor; margin-right: 2px; }
 .irow .venda-tag { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--tag-text); background: var(--tag-soft); }
-/* IN-R04: Emprestado: a etiqueta «com Beto» na linha (um nome comprido termina em «…»; o cômodo ou o detalhe que não cabe ao lado dela desce) e, no
-   Editar, o Desde 18 px embaixo do nome */
+/* Emprestado: a etiqueta «com Beto» na linha (um nome comprido termina em «…»; o cômodo ou o detalhe que não cabe ao lado dela desce) e,
+   no Editar, o Desde 18 px embaixo do nome */
 .irow .meta:has(> .emp-tag) { flex-wrap: wrap; row-gap: 4px; }
 .irow .emp-tag ~ .z { flex: 1 1 80px; }
 .irow .emp-tag { flex: 0 1 auto; min-width: 0; max-width: 100%; display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--ink-2); background: var(--surface-2); }
 .irow .emp-tag .ic { flex: none; width: 13px; height: 13px; }
 .irow .emp-tag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .emp-dia { margin-top: 10px; }
-/* IN-P01: a Garantia do cartão, na ficha: o bilhete e os três arquivos lado a lado */
+/* a Garantia do cartão, na ficha: o bilhete e os três arquivos lado a lado */
 .icar > .help { margin: 4px 0 0; }
 .car-bil { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--danger-soft); color: var(--danger); }
 .car-bil > .ic { flex: none; margin-top: 4px; }
@@ -132,7 +132,7 @@ h2 > .cnt, .sec-h h2 .cnt { margin-left: 6px; color: var(--muted); font-weight: 
 .vendas .vend-b { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
 .vendas .vend-b .btn { min-width: 0; padding-inline: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* PADROES.md, «Apagar sempre em vermelho»: o Apagar de uma frase da Memória da IA */
+/* o Apagar de uma frase da Memória da IA */
 .btn.icon[data-act="mem-del"] { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
 
 /* A Nova categoria e o Novo cômodo são o botão com contorno no fim da lista, como a Nova lista do ResolvIA */
@@ -172,8 +172,8 @@ dialog button:focus-visible, dialog [role="radio"]:focus-visible { outline: 2px 
   dialog.modal.chat::backdrop { background: rgba(0, 0, 0, .12); backdrop-filter: none; }
 }
 
-/* PADROES.md: o Abrir tudo e o Fechar tudo (o dobrartudo.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
-/* PADROES.md: sem a busca ao lado, o Abrir tudo e o Fechar tudo no fim de uma linha fina; escondido o botão, a linha some junto */
+/* o Abrir tudo e o Fechar tudo (o dobrartudo.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
+/* sem a busca ao lado, o Abrir tudo e o Fechar tudo no fim de uma linha fina; escondido o botão, a linha some junto */
 .dobrar-linha { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
 .dobrar-linha::before { content: ""; flex: 1; height: 1px; background: var(--line); }
 .dobrar-linha:has(> .dobrar-tudo[hidden]) { display: none; }
@@ -185,7 +185,7 @@ dialog button:focus-visible, dialog [role="radio"]:focus-visible { outline: 2px 
 @media (max-width: 340px) { .dlg-h h2 { font-size: 20px; } } /* «Alterar 2 consumíveis» inteiro em 320 px */
 .dobrar-tudo { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 2px; border: 0; background: none; color: var(--tag-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .dobrar-tudo[hidden] { display: none; }
-/* PADROES.md: o Abrir tudo e o Fechar tudo na linha da busca, à direita */
+/* o Abrir tudo e o Fechar tudo na linha da busca, à direita */
 .busca-linha { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
 .busca-linha > .busca-rapida, .busca-linha > form { flex: 1; min-width: 0; }
 .busca-linha > .dobrar-tudo { flex: none; }

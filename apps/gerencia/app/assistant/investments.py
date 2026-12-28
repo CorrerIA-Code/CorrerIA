@@ -202,7 +202,7 @@ def _inv(d, v, campo="id"):
 
 
 def _transferir_inv(d, a, hoje):
-    """O confirmarTransferir do app.js: o valor sai de um e entra no outro, pelo valor de hoje; passando tudo, a origem pode sair."""
+    """O confirmarTransferir do investment-form.js: o valor sai de um e entra no outro, pelo valor de hoje; passando tudo, a origem pode sair."""
     de, para = _inv(d, a.get("de"), "de"), _inv(d, a.get("para"), "para")
     if de is para:
         raise definitions.ErroFerramenta("A origem e o destino são o mesmo investimento.")
@@ -237,7 +237,7 @@ def _apagar_inv(d, a, hoje):
 
 
 def _ajustar_saldo(d, a, hoje):
-    """O Ajustar saldo da tela (confirmarAjuste no app.js): a diferença para o saldo dito vira um lançamento de ajuste, pago hoje."""
+    """O Ajustar saldo da tela (confirmarAjuste no pay.js): a diferença para o saldo dito vira um lançamento de ajuste, pago hoje."""
     v = a.get("saldo")
     if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or abs(v) > 1e11:
         raise definitions.ErroFerramenta("saldo precisa ser um número, em reais (o saldo certo de agora).")
@@ -311,8 +311,8 @@ def _meta_reserva(d, a, hoje):
 
 
 def _depreciacao(d, a, hoje, bens=None):
-    """O salvarTaxaBem do app.js: a % por ano de um tipo de bem, que vale também nos bens cadastrados aqui. Com os tipos do InventarIA (bens, o
-    bens_estado do server.py), que recusava o que a casa criou lá."""
+    """O salvarTaxaBem do events-input.js: a % por ano de um tipo de bem, que vale também nos bens cadastrados aqui. Com os tipos do InventarIA (bens, o
+    bens_estado do apps.py), que recusava o que a casa criou lá."""
     aj = d.setdefault("ajustes", {})
     taxas = dict({x["id"]: x["taxa"] for x in (bens or {}).get("todas") or []}, **bens_mod.taxas(aj))
     nomes = dict(bens_mod.NOMES_PADRAO, **{x["id"]: x["nome"] for x in (bens or {}).get("todas") or []})

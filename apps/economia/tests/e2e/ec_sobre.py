@@ -6,6 +6,7 @@ import asyncio
 import os
 import re
 import sys
+from pathlib import Path
 
 from playwright.async_api import async_playwright
 
@@ -27,7 +28,7 @@ POR_QUE = ("Porque eu sou um programador sem tempo: vivo na correria. Então eu 
            "Ela escreve, testa e publica; eu dou as ideias e reclamo dos botões tortos.")
 INFO = '<circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path>'  # o ícone de informação (Lucide)
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-ler = lambda *c: open(os.path.join(RAIZ, *c), encoding="utf-8").read()  # noqa: E731
+ler = lambda *c: Path(os.path.join(RAIZ, *c)).read_text(encoding="utf-8")  # noqa: E731
 VERSAO = re.search(r'^version:\s*"?([\d.]+)', ler("config.yaml"), re.M).group(1)
 
 # as Novidades: as versões à vista (com quantos itens e o que está em negrito) e onde o cartão está

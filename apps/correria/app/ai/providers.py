@@ -14,11 +14,11 @@ from services import config, notices, state
 import settings
 from shared import ligacao
 
-# ---------------------------------------------------------------- As IAs direto (o Claude, o Gemini e, 1.195.0, o ChatGPT) e a central dos apps
+# ---------------------------------------------------------------- As IAs direto (o Claude, o Gemini e o ChatGPT) e a central dos apps
 def registrar_direta(tipo, modelo, uso_, segundos, erro):
-    """Uma chamada direta (Claude, Gemini ou ChatGPT) no Uso da IA e no custo. O uso.py (igual no OdisseIA) conta letras e divide por 4: aqui vão os
-    tokens de verdade vezes 4. A que deu erro depois de cobrada também entra no custo; e sem lugar no disco para guardar as contas, a resposta,
-    que já veio e já foi paga, segue para quem pediu."""
+    """Uma chamada direta (Claude, Gemini ou ChatGPT) no Uso da IA e no custo. O uso.py conta letras e divide por 4: aqui vão os tokens de
+    verdade vezes 4. A que deu erro depois de cobrada também entra no custo; sem lugar no disco para as contas, a resposta, já paga,
+    segue para quem pediu."""
     u = uso_ or {}
     try:
         store.USO.registrar(tipo, (u.get("entrada", 0) + u.get("cache_lida", 0) + u.get("cache_gravada", 0)) * 4, u.get("saida", 0) * 4,
@@ -111,9 +111,9 @@ def _existe(prov, chave, modelo):
 
 
 def _trocar_se_saiu(prov, chave, sumiu=False):
-    """Se o modelo escolhido saiu do ar, entra o da mesma linha (Claude) ou o padrão, com uma linha no registro e o aviso
-    embaixo do campo. Na dúvida (sem lista, sem resposta), fica o que está. sumiu: um pedido acabou de responder que ele não
-    existe; se a lista ainda o mostra, dois pedidos pequenos decidem: ele não responde, e o que vai entrar responde."""
+    """Se o modelo escolhido saiu do ar, entra o da mesma linha ou o padrão, com o aviso embaixo do campo. Na dúvida (sem lista, sem
+    resposta), fica o que está. sumiu: um pedido acabou de responder que ele não existe; se a lista ainda o mostra, dois pedidos pequenos
+    decidem: ele não responde, e o que vai entrar responde."""
     atual = config.ler_config()[f"{prov}_modelo"]
     novo = context.MODELOS.sucessor(prov, atual)
     if not novo:
@@ -140,8 +140,8 @@ O_MAIS_NOVO = "novo"  # a primeira escolha do campo Modelo, no lugar do id de um
 
 
 def _subir_o_mais_novo(prov, chave):
-    """Com O mais novo ligado, o do mesmo tipo que acabou de sair entra sozinho depois de responder a um teste,
-    como na troca à mão. Não respondeu: fica o de antes, e o app tenta de novo no dia seguinte."""
+    """Com O mais novo ligado, o do mesmo tipo que acabou de sair entra sozinho depois de responder a um teste. Não respondeu: fica o de
+    antes, e tenta de novo no dia seguinte."""
     c = config.ler_config()
     atual = c[f"{prov}_modelo"]
     alvo = context.MODELOS.mais_novo(prov, atual) if c[f"{prov}_novo"] else atual
@@ -224,9 +224,8 @@ provedores.ao_sumir = modelo_sumiu
 
 
 def central_modelo(corpo):
-    """O campo Modelo: um pedido de verdade bem pequeno no escolhido e, se ele responde, fica. Se não, continua o de antes (a conta pode não ter
-    aquele modelo, ou a chave grátis pode não valer nele). O mais novo é o do mesmo tipo do escolhido, e o app troca sozinho a partir daí;
-    escolher um modelo desliga."""
+    """O campo Modelo: um pedido bem pequeno no escolhido e, se ele responde, fica; senão, continua o de antes (a conta pode não ter aquele
+    modelo, ou a chave grátis pode não valer nele). O mais novo troca sozinho daí em diante; escolher um modelo desliga."""
     prov, modelo = _provedor(corpo), corpo.get("modelo")
     c = config.ler_config()
     chave, atual = c[f"{prov}_chave"], c[f"{prov}_modelo"]
@@ -257,9 +256,8 @@ def central_vistos(corpo):
 
 
 def central_estado(c):
-    """O que a tela vê da central: só o fim das chaves, os modelos (os que o Google e a Anthropic servem) e o que saiu do ar, a chave dos apps, os
-    limites e quem usou. O mais novo (novo: ligado; mais_novo: qual é), o indicado de cada provedor (a etiqueta Melhor custo-benefício) e as
-    linhas de um modelo que saiu, até alguém abrir a lista."""
+    """O que a tela vê da central: só o fim das chaves, os modelos, a chave dos apps, os limites e quem usou; e, do campo Modelo, O mais
+    novo (novo: ligado; mais_novo: qual é), o indicado de cada provedor e as linhas de um modelo que saiu, até alguém abrir a lista."""
     def cartao(prov):
         m, indicado = c[f"{prov}_modelo"], provedores.indicado(prov)
         saiu, linhas = context.MODELOS.saiu(prov, m), context.MODELOS.linhas(prov, m)

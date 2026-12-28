@@ -25,8 +25,8 @@ def r_relatorio_notas(h, query):
 
 
 def r_relatorio_seguro(h, query):
-    """IN-R43: Mais > Relatório > Filtros > Para o seguro > Baixar PDF (seguro.py): os itens da casa a partir de min reais
-    e as notas anexadas (com os Anexos ligados). O arquivo é feito no tmp e mandado aos poucos."""
+    """Mais > Relatório > Filtros > Para o seguro > Baixar PDF (seguro.py): os itens da casa a partir de min reais
+     e as notas anexadas (com os Anexos ligados). O arquivo é feito no tmp e mandado aos poucos."""
     backup.exigir_dados()
     um = lambda k: (query.get(k) or [""])[0]  # noqa: E731
     try:
@@ -102,8 +102,8 @@ def r_etiqueta(h, query):
 
 
 def r_etiqueta_pdf(h, query):
-    """IN-R05: as etiquetas em PDF. comodo: o id; zona: uma ou mais (sem nenhuma, ou com inteiro=1, a do cômodo todo);
-    tamanho: pequena, media ou grande; quantas: de cada uma; endereco: o do Home Assistant (um dos da r_etiqueta)."""
+    """as etiquetas em PDF. comodo: o id; zona: uma ou mais (sem nenhuma, ou com inteiro=1, a do cômodo todo);
+     tamanho: pequena, media ou grande; quantas: de cada uma; endereco: o do Home Assistant (um dos da r_etiqueta)."""
     backup.exigir_dados()
     um = lambda k, padrao="": (query.get(k) or [padrao])[0]  # noqa: E731
     tamanho, base = um("tamanho", "media"), etiqueta.endereco_limpo(um("endereco"))

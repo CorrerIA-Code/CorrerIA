@@ -146,8 +146,8 @@
 .cz-col .ic-s { width: 14px; height: 14px; }
 
 /* Buscar: a busca, o Filtros que fecha e abre e as caixas lado a lado, como nos outros apps */
-/* 0.12.0 (PADROES.md, "O alto das listas"): o Filtros e o Agrupar por, uma linha cada, iguais nos apps: 40 px, o ícone de 18 px
-   na cor do app, o nome em 15 px, peso 500, na cor do texto; fechado, o escolhido em cinza; um embaixo do outro, sem vão */
+/* o Filtros e o Agrupar por, uma linha cada, iguais nos apps: 40 px, o ícone de 18 px na cor do app, o nome em 15 px, peso 500, na cor
+   do texto; fechado, o escolhido em cinza; um embaixo do outro, sem vão */
 /* Os dois, e o que eles mostram abertos, num cartão só embaixo da busca, sem vão entre eles; do cartão até o da lista, o vão de entre os cartões; o
    último de dentro sem a margem de baixo (o respiro do cartão basta) */
 .sbar { margin-bottom: 18px; }

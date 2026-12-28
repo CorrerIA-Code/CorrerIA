@@ -23,8 +23,8 @@
 .nov-fora summary .ic-s { transition: transform .15s; }
 .nov-fora[open] summary > .ic-s:first-child { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .nov-fora summary .ic-s { transition: none; } }
-/* 0.53.0 (o estudo dos gráficos): a frase do bom ou do ruim de cada gráfico, a fila × concluídos (as duas colunas de cada
-   mês e a legenda), o que está parado (o Continuar e o Largar) e a faixa vazia da idade da lista, sem barra */
+/* a frase do bom ou do ruim de cada gráfico, a fila × concluídos (as duas colunas de cada mês e a legenda), o que está parado (o
+   Continuar e o Largar) e a faixa vazia da idade da lista, sem barra */
 .g-frase { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 12px; font-size: 14px; line-height: 1.4; color: var(--text-2); }
 .g-frase i { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--muted); }
 .g-frase.s-ruim i { background: var(--danger); }
@@ -81,7 +81,7 @@ a.tit { color: inherit; text-decoration: none; }
 .ord-linha.arrastando { position: relative; z-index: 5; background: var(--card); border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, .18); }
 .ord-linha.abrindo { transition: transform .16s ease; }
 
-/* 0.65.1 (OD1): faixa colorida de uso da cota no padrão dos outros apps */
+/* faixa colorida de uso da cota no padrão dos outros apps */
 .api-cota {
   margin: 0 0 12px; padding: 10px 12px; border-radius: 12px;
   background: color-mix(in srgb, var(--good) 11%, var(--card-2));
@@ -105,8 +105,8 @@ a.tit { color: inherit; text-decoration: none; }
 .busca input:focus ~ kbd, .busca-rapida input:focus ~ kbd, .busca input:not(:placeholder-shown) ~ kbd, .busca-rapida input:not(:placeholder-shown) ~ kbd { display: none; }
 @media (max-width: 999px), (pointer: coarse) { .busca kbd, .busca-rapida kbd { display: none; } }
 
-/* 0.80.0 (o começo igual nos 8 apps): o cartão «Vamos começar» da casa nova. No celular, um botão por linha, na largura toda;
-   no computador, dois por linha, e o primeiro (o passo certo) sozinho na linha quando sobra um */
+/* o cartão «Vamos começar» da casa nova. No celular, um botão por linha, na largura toda; no computador, dois por linha, e o primeiro (o
+   passo certo) sozinho na linha quando sobra um */
 .comeco-acts > .btn { width: 100%; min-width: 0; margin: 0; }
 @media (min-width: 1000px) {
   .comeco-acts:not(.sc-linha) > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }

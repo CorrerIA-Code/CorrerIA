@@ -194,7 +194,7 @@ class IGDB:
             pp = self._pedir("popularity_primitives", f"fields game_id,value; sort value desc; limit {n}; offset {(pagina - 1) * n}; where popularity_type = {POPULARIDADE[nome]};")
             ids = list(dict.fromkeys(p["game_id"] for p in pp if isinstance(p.get("game_id"), int)))
             jogos = [resumo(x) for x in self.por_ids(ids) if valido(x, NAS_LISTAS)]
-            # a revisão: todos os que ficaram (até n); cortar em 20 perdia até 10 por página (a seguinte começa depois deles)
+            # todos os que ficaram (até n); cortar em 20 perdia até 10 por página (a seguinte começa depois deles)
             return jogos, len(pp) >= n and pagina < MAX_PAGINAS
         off = (pagina - 1) * POR_PAGINA
         if nome == "avaliados":

@@ -8,8 +8,8 @@ from data import files
 from integrations import apps as integrations_apps
 import settings
 
-# ---------------------------------------------------------------------------
-# 1.196.0: Cupom fiscal (NFC-e / NF-e) pelo Chrome virtual do CorrerIA ou XML/HTML + EAN (Open Food Facts) + IA
+# --------------------------------------------------------------------------- Cupom fiscal (NFC-e / NF-e) pelo Chrome virtual do CorrerIA ou
+# XML/HTML + EAN (Open Food Facts) + IA
 def correria_chrome_info() -> dict | None:
     """Lê share/correria/chrome.json (url interna, ip_url, tela /api/hassio_ingress/... o estado do Chrome virtual e o venda)."""
     if not integrations_apps.correria_enabled():

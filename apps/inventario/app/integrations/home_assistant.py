@@ -48,8 +48,8 @@ def ha_ws(command: dict, timeout=10.0):
 
 
 def enderecos_do_ha(aqui: str = "") -> list:
-    """IN-R05: os endereços do Home Assistant que o QR Code da etiqueta pode abrir, o melhor primeiro: os de
-    Configurações › Sistema › Rede e o de por onde a pessoa abriu o app (aqui). [{url, casa: só abre na rede da casa}]"""
+    """os endereços do Home Assistant que o QR Code da etiqueta pode abrir, o melhor primeiro: os de
+     Configurações › Sistema › Rede e o de por onde a pessoa abriu o app (aqui). [{url, casa: só abre na rede da casa}]"""
     try:
         conf = ha_request("GET", "/config", timeout=8)
     except settings.ApiError:  # sem resposta: fica o de por onde a pessoa entrou

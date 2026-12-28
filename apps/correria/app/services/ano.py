@@ -1,10 +1,9 @@
-"""Um cartão por app, na tela e no PDF.
+"""O ano da casa: um cartão por app, na tela e no PDF. Cada app conta o ano dele na ferramenta `indicadores`, com o argumento `ano` (e o
+`dinheiro`, nos que têm valores): {app, ano, desde, ate, feito: {n, um, muitos}, pessoas: {nome: n}, meses: {"2026-07": n}, mais:
+[frase][, dinheiro: [frase]]}.
 
-Cada app conta o ano dele na ferramenta `indicadores`, com o argumento `ano` (e o `dinheiro`, nos que têm valores): {app, ano, desde, ate,
-feito: {n, um, muitos}, pessoas: {nome: n}, meses: {"2026-07": n}, mais: [frase][, dinheiro: [frase]]}. Aqui:
-- `OAno.todos` pergunta a todos de uma vez e guarda a resposta por 10 minutos; o app de uma versão de antes fica em `faltam`;
-- os valores em reais só são pedidos com a chave da tela ligada;
-- `proprio` conta as rondas daqui; `gerar_pdf` desenha a mesma página."""
+`OAno.todos` pergunta a todos de uma vez e guarda a resposta por 10 minutos (quem não sabe responder fica em `faltam`); os valores em
+reais só são pedidos com a chave da tela ligada; `proprio` conta as rondas daqui; `gerar_pdf` desenha a mesma página."""
 from shared import pdf_partes
 import json
 import re

@@ -9,7 +9,7 @@ import { esc, guardada, ic } from "./icons.js";
 
 /* ---------- Configurações › Integrações › Uso da IA: as chamadas da IA do WhatsApp e da conversa da tela (tokens estimados), no padrão dos outros
    apps: Hoje, 7 dias e Este mês; uma barra por dia (tocar mostra o dia); os tipos; Últimas chamadas recolhidas */
-// O WhatsApp é o responder no WhatsApp; o Resumo, o do dia e o da semana no celular 1.195.0: um nome por tipo; quando o pedido foi por uma chave
+// O WhatsApp é o responder no WhatsApp; o Resumo, o do dia e o da semana no celular. Um nome por tipo; quando o pedido foi por uma chave
 // daqui, a IA vem no fim («conversa:claude»: Conversa por chat (Claude API))
 const TIPO_USO = { whatsapp: 'Responder no WhatsApp', conversa: 'Conversa por chat', pesquisa: 'Pesquisa na internet', resumo: 'Resumo do dia e da semana',
   arquivo: 'Ler fotos e PDFs', teste: 'Testar o modelo escolhido', golpe: 'Procurar sinais de golpe numa mensagem', encomenda: 'Ler e-mail de encomenda',

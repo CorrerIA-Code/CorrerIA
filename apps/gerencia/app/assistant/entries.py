@@ -485,7 +485,7 @@ def texto_dicas(valem, assinaturas, desligadas=False):
 
 
 def _baixa_vinculados(d, rec):
-    """baixaVinculados do app.js: a receita fixa recebida (ou desfeita) leva junto as despesas fixas e avulsas vinculadas a ela
+    """baixaVinculados do cash-math.js: a receita fixa recebida (ou desfeita) leva junto as despesas fixas e avulsas vinculadas a ela
     no mesmo mês (o mesmo dia, a mesma conta, fora do cartão)."""
     if not rec or not rec.get("recorrencia") or rec.get("tipo") != "receita":
         return
@@ -507,7 +507,7 @@ def _baixa_vinculados(d, rec):
 
 
 def _alterar_lote(d, a, hoje):
-    """O Alterar do Caixa › Selecionar (lselAlterar e mutLote do app.js): a categoria e a situação de vários, de um tipo só."""
+    """O Alterar do Caixa › Selecionar (lselAlterar e mutLote do cash.js): a categoria e a situação de vários, de um tipo só."""
     ids = a.get("ids")
     if not isinstance(ids, list) or not ids:
         raise definitions.ErroFerramenta("ids: a lista dos ids (de gerencia_lancamentos).")

@@ -57,8 +57,8 @@ export function desenharGraficos() {
 }
 try { document.fonts.ready.then(() => { ajustarTextos(); desenharGraficos(); }); } catch { /* ok */ }
 
-/* 1.72.0 (padrão da família): toda seção (cartão com cabeçalho) fecha e abre num toque no cabeçalho, com a seta no
-   canto; o aparelho lembra as fechadas (a chave é o id do cartão, o data-card ou o título) */
+/* toda seção (cartão com cabeçalho) fecha e abre num toque no cabeçalho, com a seta no canto; o aparelho lembra as fechadas (a chave é o
+   id do cartão, o data-card ou o título) */
 const DOBRA_KEY = 'gerencia.fechadas';
 let FECHADAS = null;
 export function fechadas() {

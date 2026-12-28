@@ -41,7 +41,7 @@ export const fone = n => {
 };
 
 /* ---------- a tela */
-// 0.16.0 (padrão da família): toda linha com título tem um ícone pequeno antes dele; todo campo também
+// toda linha com título tem um ícone pequeno antes dele; todo campo também
 export const tituloLinha = (icone, titulo) => `<b>${ic(icone, 'ic-s')}${titulo}</b>`;
 // Onde a tela fala de um site (o painel da Meta, o da Cloudflare, o do provedor da IA), o nome abre o site
 export const siteFora = site;
@@ -62,6 +62,6 @@ export const cab = (icone, titulo, extra = '', chave = titulo) => (semDobra ? `<
    mostrar, a tela ficava 50 px mais curta e, perto do fim, a rolagem era cortada e a tela pulava */
 export const dobrarTudoB = (cabecas, escopo = '#app') => `<button type="button" class="dobrar-tudo" data-cabecas="${cabecas}" data-escopo="${escopo}"><span class="dt-l">Fechar tudo</span></button>`;
 export const dobrarTudoBt = (cabecas, escopo = '#app') => `<div class="dobrar-linha">${dobrarTudoB(cabecas, escopo)}</div>`;
-// 0.17.0 (padrão da família): toda seção (cartão) contrai e expande num toque no cabeçalho; o aparelho lembra as fechadas
+// toda seção (cartão) contrai e expande num toque no cabeçalho; o aparelho lembra as fechadas
 export const fechadas = () => { try { return new Set(JSON.parse(guardada('correria-fechadas') || '[]')); } catch { return new Set(); } };
 export const fecharCartoes = el => { const F = fechadas(); el.querySelectorAll('section.card > .rot[data-dobra]').forEach(r => r.parentElement.classList.toggle('fechada', F.has(r.dataset.dobra))); };

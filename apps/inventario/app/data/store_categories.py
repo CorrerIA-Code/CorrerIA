@@ -23,7 +23,7 @@ class Categorias:
         """{id: #rrggbb}: a cor de cada categoria da casa (para os gráficos do relatório)."""
         return {c["id"]: settings.CORES_HEX.get(c.get("cor"), settings.CORES_HEX["grafite"]) for c in self.cats()}
 
-    # -- 1.82.0: as categorias dos consumíveis, à parte (a lista padrão até alguém editar)
+    # -- as categorias dos consumíveis, à parte (a lista padrão até alguém editar)
     def cons_cats(self) -> list[dict]:
         return clean.clean_cons_cats(self.data.get("consCats")) or clean.com_cores([{"id": k, "name": v} for k, v in settings.CONS_CATS.items()])
 
@@ -35,7 +35,7 @@ class Categorias:
         return bool(room and room.get("kind") == "consumiveis")
 
     def cat_of(self, it: dict) -> str:
-        """O nome da categoria do item: a dos consumíveis para um consumível (um de antes da 1.82.0, com uma da casa: Outros)."""
+        """O nome da categoria do item: a dos consumíveis para um consumível (um de antes, com uma da casa: Outros)."""
         if self.is_cons(it.get("room")):
             cm = self.cons_cat_map()
             return cm.get(it.get("cat") or "") or cm.get(settings.CONS_OUTROS, "Outros")
@@ -85,7 +85,7 @@ class Categorias:
             return cat
 
     def update_cat(self, cid: str, body: dict) -> dict:
-        """Muda o nome (name) e/ou a cor (cor, 1.100.0). A cor muda também numa categoria fixa; o nome, não."""
+        """Muda o nome (name) e/ou a cor (cor). A cor muda também numa categoria fixa; o nome, não."""
         cor = self._cor(body)
         with self.lock:
             cons = cid.startswith("c-") and cid in self.cons_cat_map()

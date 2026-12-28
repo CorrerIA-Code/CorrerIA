@@ -1,6 +1,5 @@
-"""(;
-"mostrando os limites disponiveis... prepara para o Codex também"): os pedidos de programação. Quem trabalha é o ajudante.py, no computador
-da pessoa, com o Claude Code, o Antigravity ou o Codex dela; aqui ficam a fila, o andamento e o Sim.
+"""Os pedidos de programação. Quem trabalha é o ajudante.py, no computador da pessoa, com o Claude Code, o Antigravity ou o Codex dela; aqui
+ficam a fila, o andamento e o Sim.
 
 O ajudante vem buscar (o CorrerIA nunca entra no computador): POST /ajudante/entrar troca o código do arquivo baixado pela chave, e POST
 /ajudante/vez leva o que aconteceu e traz o que fazer. Os dois lados assinam o que mandam com a chave, que não anda mais pela rede."""

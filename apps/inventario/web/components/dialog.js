@@ -130,9 +130,9 @@ window.addEventListener("popstate", () => {
     if (!(history.state && history.state.invModal >= stack.length)) finalize(top);
     return;
   }
-  // a janela com guard: o Voltar volta para a entrada dela (history.forward, sem entrada nova) e pergunta 1.141.0: o requestClose espera o forward
-  // chegar: antes, sem mudança, a janela fechava ainda na entrada de baixo, o forward chegava depois e a entrada da janela ficava sobrando (o Voltar
-  // seguinte não fazia nada)
+  // a janela com guard: o Voltar volta para a entrada dela (history.forward, sem entrada nova) e pergunta. O requestClose espera o forward
+  // chegar: antes, sem mudança, a janela fechava ainda na entrada de baixo, o forward chegava depois e a entrada da janela ficava sobrando
+  // (o Voltar seguinte não fazia nada)
   if (top.guard) {
     ignorePops++;
     let feito = false;

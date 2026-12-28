@@ -14,7 +14,7 @@ export function cardWhatsApp(e) {
   if (!e.pronto) st = '<div class="status manual">Falta configurar: o ID do número, o token e a chave secreta.</div>';
   else if (e.conta) st = `<div class="status">${esc(e.conta.numero)}${e.conta.nome ? ' · ' + esc(e.conta.nome) : ''}</div>`;
   else st = '<div class="status manual">Configurado. Toque em Conferir para testar com a Meta.</div>';
-  const f = e.fala || {};  // O áudio é do WhatsApp (antes, em Apps, "ouve pela fala para texto")
+  const f = e.fala || {};  // O áudio é do WhatsApp
   const audio = !e.pronto ? '' : f.pronta ? `<div class="status">Áudios do WhatsApp viram texto pelo ${esc(f.nome)}.</div>`
     : `<div class="status manual">Áudios do WhatsApp não viram texto. ${esc(f.motivo || 'Falta a fala para texto no Home Assistant.')}</div>`;
   // Liga e desliga como o conector MCP; ligado, o resto fica no quadro embaixo da chave
@@ -88,7 +88,7 @@ export function caminhoDeFora(e, semCert, { mcp = false } = {}) {
 export function cardWebhook(e) {
   const c = e.config, w = e.webhook;
   const cert = caminhoDeFora(e, `Sem certificado: instale o app ${DUCK()} com o Let's Encrypt (a ${site(META, 'Meta')} só aceita https).`);
-  // Chegou assinada, mas a assinatura não conferiu (antes, só o registro do app dizia «assinatura inválida»)
+  // Chegou assinada, mas a assinatura não conferiu
   const meta = w.assinatura_errada && (!w.ultimo || w.assinatura_errada > w.ultimo)
     ? `<div class="status erro" data-assinatura><span><b>Chegou uma mensagem, mas a assinatura não confere</b> · Copie de novo a chave secreta na ${site(META, 'Meta')}, em Configurações do app › Básico.</span></div>`
     : w.ultimo ? `<div class="status">Última mensagem da Meta ${quando(w.ultimo)}.</div>`

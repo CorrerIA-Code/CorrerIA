@@ -38,11 +38,10 @@ SEM_RESPOSTA = "A IA não devolveu resposta."  # o técnico da resposta vazia (a
 SEM_IA = "O Home Assistant não tem nenhuma IA. Adicione uma nele ou cole a chave do Claude, do Gemini ou do ChatGPT em Configurações › Integrações."
 
 
-# A resposta já no formato (o `structure` do ai_task.generate_data, com os seletores do Home Assistant): a IA devolve os campos, em vez de um JSON
-# escrito no meio do texto. Uma IA que não aceitar a estrutura (o Home Assistant responde erro) fica no jeito de antes, só com o FORMATO nas
-# instruções; a escolha vale por IA, até o app reiniciar. Dentro do `fields` do seletor object, o Home Assistant aceita só selector, default,
-# required e label (o CONFIG_SCHEMA do ObjectSelector); o description no argumentos dava vol.Invalid e o 400 sem texto. Lá dentro, label; em cima,
-# description.
+# A resposta já no formato (o `structure` do ai_task.generate_data): a IA devolve os campos, em vez de um JSON no meio do texto. Uma IA que
+# não aceitar a estrutura fica só com o FORMATO nas instruções; a escolha vale por IA, até o app reiniciar. Dentro do `fields` do seletor
+# object, o Home Assistant só aceita selector, default, required e label: um description ali devolve 400 sem texto. Lá dentro, label; em
+# cima, description.
 CAMPO_DO_OBJETO = ("selector", "default", "required", "label")
 ESTRUTURA = {
     "resposta": {"description": "O texto para a pessoa. Vazio quando há ferramentas de leitura em chamar.", "selector": {"text": {"multiline": True}}},

@@ -18,9 +18,8 @@ import { dataHora } from "./settings-data.js";
 // de novo»)
 export const curta = txt => String(txt).replace(/ (Espere um pouco e tente|Tente) de novo\.$/, '');
 export const deNovo = (txt, a, v) => `<p class="lead">${esc(curta(txt))}</p><div class="acoes"><button class="btn out" data-a="${a}"${v ? ` data-v="${v}"` : ''}>${ic('refresh', 'ic-s')}Tentar de novo</button></div>`;
-/* O que um cartão pede sozinho e não chegou fica em FALTA, com a frase: o lugar dele a mostra, com o Tentar de novo. Antes, a Memória da IA e o Uso
-   da IA apareciam vazios, e o Quem recebe dizia que a conta não era de ninguém da casa. Não pede de novo a cada desenho; sem conexão, vem sozinho na
-   volta (o religar) */
+/* O que um cartão pede sozinho e não chegou fica em FALTA, com a frase: o lugar dele a mostra, com o Tentar de novo. Não pede de novo a
+   cada desenho; sem conexão, vem sozinho na volta (o religar) */
 export const FALTA = new Map();  // o nome do pedido → { txt, semRede, pedir }
 export const faltou = (nome, err, pedir) => FALTA.set(nome, { txt: err.message, semRede: !!err.semRede, pedir });
 export const faltaHtml = nome => deNovo(FALTA.get(nome).txt, 'falta-de-novo', nome);
@@ -114,8 +113,7 @@ export const cardNaoAbriu = () => card('nao-abriu', 'alert', 'Os dados não abri
 // e quando o app voltou sozinho à última versão boa, até alguém tocar em Entendi
 const cardVoltou = () => S.e.voltou ? card('voltou', 'alert', 'Os dados não abriram', `<p class="lead">O arquivo dos dados estragou. Voltei à versão de ${esc(dataHora(S.e.voltou))}. O que mudou depois dela se perdeu.</p>
       <div class="acoes${administra() ? ' dois' : ''}"><button class="btn out" data-a="entendi">${ic('check', 'ic-s')}Entendi</button>${administra() ? `<button class="btn out" data-a="ver-zips" data-v="versoes">${ic('archive-restore', 'ic-s')}Ver versões</button>` : ''}</div>`) : '';
-// 0.80.0 (o começo igual nos 8 apps): a casa nova. Uma frase, o passo certo (as contas, que sem elas nada é achado; depois, o
-// primeiro título) e até três opções embaixo
+// a casa nova. Uma frase, o passo certo (as contas, que sem elas nada é achado; depois, o primeiro título) e até três opções embaixo
 function comeco(faltaTV, faltaJG) {
   const l = ligados(), quer = [l.some(ehTV) && 'ver', l.includes('jogo') && 'jogar', l.includes('livro') && 'ler'].filter(Boolean);
   const casa = quer.length > 1 ? `${quer.slice(0, -1).join(', ')} ou ${quer[quer.length - 1]}` : quer[0] || 'ver';
@@ -143,8 +141,8 @@ export function telaAgora() {
     h += card('comeco', 'key', 'Comece aqui', `<p class="lead">${txt}</p><p class="lead">Os livros não pedem conta.</p>
         <div class="acoes${l.includes('livro') ? '' : ' dois'}">${l.includes('livro') ? '' : `<button class="btn out" data-a="aj-tipo" data-k="livro">${ic('book-open', 'ic-s')}Ligar os livros</button>`}<button class="btn pri" data-a="ir-config" data-v="integracoes">${ic('key', 'ic-s')}${faltaTV && faltaJG ? 'Conectar as contas' : faltaTV ? 'Pôr a chave' : 'Conectar a conta'}</button></div>`);
   }
-  // O Abrir tudo e o Fechar tudo dos cartões, sem busca: no fim da linha fina, à direita, antes deles: no computador, o mosaicoG 0.74.0: a Ordem dos
-  // cartões, como nos Gráficos e no Agora dos outros apps, no fim da aba
+  // O Abrir tudo e o Fechar tudo dos cartões, sem busca: no fim da linha fina, à direita, antes deles: no computador, o mosaicoG. A Ordem
+  // dos cartões, como nos Gráficos e no Agora dos outros apps, no fim da aba
   const cs = cartoesDe('agora'), cartoes = cs.filter(r => !r.off).map(r => r.html()).join(''), corpo = (lado ? ing : '') + cartoes;
   h += '<div class="dobrar-linha agora-dobrar"><button type="button" class="dobrar-tudo" data-cabecas=".card > .rot" data-escopo="#app" data-min="1" hidden></button></div>';
   if (cartoes) h += `<div class="g-mosaico">${corpo}</div>`;

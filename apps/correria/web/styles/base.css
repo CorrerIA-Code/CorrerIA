@@ -78,7 +78,7 @@ body[data-tela="conversa"]:not(.cheia) .cab { position: sticky; top: 0; z-index:
 /* O ícone e o nome do app, no alto e na barra lateral, são o botão que leva ao início (a Conversa ou, sem a IA, os Gráficos); .ir-inicio, porque a
    .marca é a do Sobre */
 button.side-brand.ir-inicio { width: 100%; }
-.cab h1 { margin: 6px 0 0; font: 700 34px/1.02 var(--font-d); } /* o PADROES.md: 34 px */
+.cab h1 { margin: 6px 0 0; font: 700 34px/1.02 var(--font-d); } /* igual nos 8 apps */
 .sync { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; color: var(--muted); font-size: 14px; }
 
 /* ---------- as abas das Opções, como nas Configurações dos outros apps */
@@ -105,7 +105,7 @@ button.side-brand.ir-inicio { width: 100%; }
 .card > :last-child { margin-bottom: 0; }
 .card > .sub-op:last-child, .card > .app-l:last-child, .card > .pessoa:last-child { padding-bottom: 0; }
 .rot { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
-.rot h2 { flex: 1; min-width: 0; margin: 0; font: 700 23px/1.1 var(--font-d); } /* o PADROES.md: 23 px, peso 700, o quadrado de 38 px */
+.rot h2 { flex: 1; min-width: 0; margin: 0; font: 700 23px/1.1 var(--font-d); } /* igual nos 8 apps */
 .lead { color: var(--muted); margin: -4px 0 16px; font-size: 15px; }
 .status { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0; font-size: 15px; overflow-wrap: anywhere; }
 .status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--good); margin-top: 7px; flex: none; }

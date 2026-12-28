@@ -26,7 +26,7 @@ def _serve(x) -> bool:
 
 
 class Apagados:
-    """ler(caminho, padrão) e gravar(caminho, valor): o read_json e o write_json_atomic do server.py."""
+    """ler(caminho, padrão) e gravar(caminho, valor): o read_json e o write_json_atomic do files.py."""
 
     def __init__(self, arq, ler, gravar):
         self.arq, self.ler, self.gravar = arq, ler, gravar

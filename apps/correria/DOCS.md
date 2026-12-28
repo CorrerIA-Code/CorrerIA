@@ -2,13 +2,17 @@
 
 # CorrerIA
 
-Os apps da casa num lugar só, para perguntar e pedir:
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/icon.png" width="96" alt=""></p>
+
+Os módulos num lugar só, para perguntar e pedir:
 
 - na **Conversa** da tela do CorrerIA;
-- no **WhatsApp**, num contato da casa: «quanto gastei com mercado este mês?», «lança 45 de mercado», «marca a tarefa do lixo como feita»;
+- no **WhatsApp**, num contato: «quanto gastei com mercado este mês?», «lança 45 de mercado», «marca a tarefa do lixo como feita»;
 - em outras IAs, como um **conector MCP**.
 
-Cada app, com a opção **CorrerIA** ligada nele, diz o que dá para ler e mudar. A IA usa o que precisa. Funciona no Home Assistant ou sem ele, num site da casa com os 8 apps (veja **No site próprio**).
+Cada app, com a opção **CorrerIA** ligada nele, diz o que dá para ler e mudar. A IA usa o que precisa. Funciona no Home Assistant ou sem ele, no site próprio com todos os módulos (veja **No site próprio**).
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/apps.png" width="260" alt="Os módulos"></p>
 
 ## Primeiros passos
 
@@ -30,13 +34,15 @@ De início, a **Tela cheia**, o **YouTube** dela e as **Rondas** vêm desligados
 
 ### Adicionar
 
-O **Adicionar**, no alto, abre a lista dos apps da casa. Passe o mouse num deles, ou toque nele no celular, e aparece o que dá para criar: um item, um compromisso, uma despesa, uma tarefa… O do próprio CorrerIA cria um **Quadro** ou uma **Ronda**. A janela que abre é a do app. Salvou, ela fecha e aparece «Salvo no InventarIA»; no **Adicionar e abrir outro**, fica aberta para o próximo.
+O **Adicionar**, no alto, abre a lista dos módulos. Passe o mouse num deles, ou toque nele no celular, e aparece o que dá para criar: um item, um compromisso, uma despesa, uma tarefa… O do próprio CorrerIA cria um **Quadro** ou uma **Ronda**. A janela que abre é a do app. Salvou, ela fecha e aparece «Salvo no InventarIA»; no **Adicionar e abrir outro**, fica aberta para o próximo.
 
 - O X, o **Voltar**, o **Esc** e o toque fora fecham; se você escreveu algo, o app pergunta antes. Fechada sem salvar, a janela volta para a lista.
 - Um app apagado diz o porquê: **Integração desligada**, **Atualize o app** ou **Abra pelo Home Assistant**.
 - Se o app não responder, a janela fecha e diz qual foi. No computador, as setas andam pela lista.
 
 ## Conversa com a IA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/conversa.png" width="260" alt="A Conversa"></p>
 
 Pergunte, peça uma mudança ou mande uma foto ou um PDF. Embaixo de cada resposta aparece qual app foi usado. **Enter** envia, e **Shift+Enter** quebra a linha.
 
@@ -57,7 +63,7 @@ As conversas são de quem está usando a tela. **Nova conversa** começa outra. 
 «Liga a luz da entrada» e «põe o ar em 23 graus» vão para o Assist do Home Assistant. Dá também para perguntar «o que ficou ligado?» ou «qual a temperatura da sala?». A IA só vê e só mexe no que está exposto ao Assist, em **Configurações > Assistentes de voz > Expor**, lá.
 
 - Ligar, desligar e ajustar é na hora, com **Desfazer**. Abrir ou destrancar uma porta, o portão ou a garagem e mexer no alarme esperam o **Sim**.
-- A previsão do tempo, as atualizações pendentes e o último backup valem para a casa toda.
+- A previsão do tempo, as atualizações pendentes e o último backup valem para todos.
 - O **histórico da casa**: o que aconteceu num dia com uma luz, uma porta, um sensor ou o consumo de energia, até 30 dias atrás. Com o **Preço do kWh** no GerencIA, o consumo vem também em reais.
 - Liga e desliga em **Configurações › Integrações › Casa** (vem ligada).
 
@@ -71,7 +77,7 @@ O app do assunto lê o arquivo. No GerencIA, o que a IA achar fica nos **Avisos*
 
 ### Uma pergunta, vários apps
 
-Numa pergunta de decisão («posso comprar uma TV nova?», «dá para viajar em janeiro?»), a IA lê os apps que têm a ver: o saldo e as contas, se a casa já tem um igual, o preço de hoje, a agenda. A resposta traz a conclusão primeiro, depois os números, cada um com o app de onde veio. Precisa de pelo menos dois apps ligados.
+Numa pergunta de decisão («posso comprar uma TV nova?», «dá para viajar em janeiro?»), a IA lê os apps que têm a ver: o saldo e as contas, se você já tem um igual, o preço de hoje, a agenda. A resposta traz a conclusão primeiro, depois os números, cada um com o app de onde veio. Precisa de pelo menos dois apps ligados.
 
 ### Análise da casa
 
@@ -79,7 +85,7 @@ Peça «faz uma análise da casa», «como estamos?» ou «o que piorou?». A IA
 
 ### É golpe?
 
-Cole a mensagem ou o print e pergunte «é golpe?». No WhatsApp, encaminhe ao número da casa: com um sinal de golpe, a resposta vem sem você perguntar. O print leva a pergunta na legenda, ou vai logo depois, por até 10 minutos. A resposta mostra o que foi conferido:
+Cole a mensagem ou o print e pergunte «é golpe?». No WhatsApp, encaminhe ao contato da CorrerIA: com um sinal de golpe, a resposta vem sem você perguntar. O print leva a pergunta na legenda, ou vai logo depois, por até 10 minutos. A resposta mostra o que foi conferido:
 
 - **O site**: desde quando existe (nos endereços **.br**, **.com** e **.net**), se imita uma marca, se é um link encurtado ou uma página que qualquer um cria.
 - **O Pix**: o tipo da chave e o valor do copia e cola. O nome escrito no código não prova nada: o verdadeiro aparece no banco, antes de pagar.
@@ -89,7 +95,7 @@ O CorrerIA nunca abre o link: só o nome do site sai da casa. **Sem sinal nenhum
 
 ### O que vai para a IA em cada pergunta
 
-Vão as ferramentas dos apps que a pergunta cita, as da resposta anterior quando ela continua o assunto («e no mês passado?»), a Memória da IA e o básico da casa. Se faltar um app, a IA pede. As últimas mensagens, de até 12 horas atrás, vão junto; depois disso, recomeça.
+Vão as ferramentas dos apps que a pergunta cita, as da resposta anterior quando ela continua o assunto («e no mês passado?»), a Memória da IA e o básico. Se faltar um app, a IA pede. As últimas mensagens, de até 12 horas atrás, vão junto; depois disso, recomeça.
 
 ### Mandar fotos e arquivos na Conversa
 
@@ -152,7 +158,7 @@ Um campo só acha o item, a conta, o compromisso, a tarefa, a folha, o que está
 
 ## Claude API, Gemini API e ChatGPT API
 
-Em **Configurações › Integrações**, os cartões **Gemini**, **Claude** e **ChatGPT**: a chave de cada um fica só no CorrerIA e serve também para os outros apps. Dá para usar um, dois ou os três. Só quem administra põe, troca e apaga as chaves e entra nas contas da casa.
+Em **Configurações › Integrações**, os cartões **Gemini**, **Claude** e **ChatGPT**: a chave de cada um fica só no CorrerIA e serve também para os outros apps. Dá para usar um, dois ou os três. Só quem administra põe, troca e apaga as chaves e entra nas contas.
 
 - **Gemini**: crie a chave no [Google AI Studio](https://aistudio.google.com/apikey) (**Criar chave de API**). Para a pesquisa na internet funcionar e o Google não usar os textos, ligue o faturamento do projeto.
 - **Claude**: crie a chave no [Claude Console](https://platform.claude.com/settings/keys) (**API Keys > Create Key**). A conta é separada da do claude.ai.
@@ -201,7 +207,7 @@ O IMEI, o número de série e o telefone saem de todo texto antes de ir para o G
 
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
-- É **uma memória só, da casa, para todos os apps**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
+- É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
 - São até 60 frases de 240 letras. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
 - Dá também para pedir na Conversa: «lembra que a feira é no sábado». A IA guarda depois do seu **Sim**.
 - Ela funciona com um app só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
@@ -223,7 +229,9 @@ Com as chaves daqui, vêm os tokens de verdade e o custo estimado, em dólar. O 
 
 ## WhatsApp
 
-As pessoas da casa conversam com os apps num contato do WhatsApp, pela **API oficial da Meta**: sem risco de o número ser bloqueado. Só os números cadastrados recebem resposta. Você precisa de:
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/whatsapp.png" width="260" alt="O WhatsApp"></p>
+
+As pessoas conversam com os módulos num contato do WhatsApp, pela **API oficial da Meta**: sem risco de o número ser bloqueado. Só os números cadastrados recebem resposta. Você precisa de:
 
 - uma conta na Meta para desenvolvedores. A Meta dá um **número de teste**, que conversa com até 5 números. Depois, use um número só do CorrerIA, com um chip que não esteja no WhatsApp comum;
 - o CorrerIA na internet com **https**: pelo **Duck DNS** e o roteador ou pelo **túnel da Cloudflare** (veja **Conector MCP**). O Home Assistant Cloud não serve, porque ele não chega nos apps. No site próprio, vale o endereço do site.
@@ -246,7 +254,7 @@ Só o endereço do webhook fica aberto na internet: a tela continua só no Home 
 
 1. Em **Configurações › WhatsApp**, ligue **Usar o WhatsApp** e cole o ID do número, o token e a chave secreta. O app confere com a Meta e mostra o número e o nome.
 2. **Webhook na Meta**: escreva o **Endereço público** (como `https://casa-exemplo.duckdns.org:8443`; pelo túnel, sem a porta). Na Meta, em **WhatsApp > Configuração > Webhook**, cole a **URL de retorno** e o **Token de verificação** e toque em **Verificar e salvar**. Em Campos do webhook, assine **messages**. Se o cartão avisar de uma assinatura errada, copie de novo a **Chave secreta do aplicativo**.
-3. **Quem conversa**: escreva o WhatsApp de cada pessoa da casa. Os outros números aparecem em **Últimas mensagens** como «sem cadastro», sem resposta.
+3. **Quem conversa**: escreva o WhatsApp de cada pessoa. Os outros números aparecem em **Últimas mensagens** como «sem cadastro», sem resposta.
 
 Mande «oi» do seu WhatsApp para o número do CorrerIA.
 
@@ -265,6 +273,8 @@ Mande «oi» do seu WhatsApp para o número do CorrerIA.
 - As chaves, os tokens e o login das IAs conectadas ficam só no app e entram no backup do Home Assistant. A tela mostra só o fim das chaves.
 
 ## Conector MCP
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/claude-gemini.png" width="260" alt="O pedido de uma IA"></p>
 
 A aba **MCP**, em Configurações, liga os apps em outras IAs que aceitam um conector remoto, como o Claude, o ChatGPT e o Gemini. A IA lê os dados e, se você deixar, muda. O que ela lê vai para a empresa dela, como qualquer conversa.
 
@@ -288,7 +298,7 @@ As IAs só conectam na porta **443**, a do https, sem porta no fim do endereço.
 
 **Aprovar no celular** (vem desligado), em **Mais › Configurações › Opções › IAs conectadas**: abrir uma porta ou mexer no alarme só sai por uma IA conectada com isso ligado. O pedido vira um aviso no celular, com **Sim** e **Não**. Sem resposta em 5 minutos, nada acontece.
 
-- **Quem aprova**: as pessoas da casa ou **Quem conectou a IA**. Vale a primeira resposta. O celular precisa do login da própria pessoa.
+- **Quem aprova**: todas as pessoas ou **Quem conectou a IA**. Vale a primeira resposta. O celular precisa do login da própria pessoa.
 - Cada IA tem um pedido por vez e até 6 avisos por hora. Depois de um Não, fica 5 minutos sem mandar outro.
 - No iPhone, segure o aviso para ver os botões. Depois de ligar, comece uma conversa nova na IA.
 
@@ -398,7 +408,7 @@ Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-m
 
 - **Procurar lojas no meu e-mail** olha só o cabeçalho dos últimos 3 meses. A loja escolhida é lida desde 15 dias antes.
 - **Avisar o que chega hoje**: às 08:00 de início, ou **Não avisar**.
-- **Mais › Encomendas** mostra **Chega hoje**, **Atrasadas**, **A caminho** e **Chegaram**. A lista é da casa: para um presente, toque no X. **Chegou** oferece guardar no InventarIA. Quando a loja diz que entregou, vai sozinha depois de 3 dias.
+- **Mais › Encomendas** mostra **Chega hoje**, **Atrasadas**, **A caminho** e **Chegaram**. A lista é de todos: para um presente, toque no X. **Chegou** oferece guardar no InventarIA. Quando a loja diz que entregou, vai sozinha depois de 3 dias.
 - Pelas IAs: «o que chega hoje?». Precisa da IA. Cada encomenda fica 30 dias depois de chegar.
 
 ### A nota de um item, para o InventarIA
@@ -491,7 +501,7 @@ Em **Mais › Configurações › Integrações › Caixas de som › Falar nas 
 
 ## Alexa
 
-As Alexas da casa falam os seus recados e guardam as mesmas listas dos apps, com o Home Assistant ou sem ele. Quem administra liga em **Configurações › Integrações › Alexa**:
+As Alexas falam os seus recados e guardam as mesmas listas dos apps, com o Home Assistant ou sem ele. Quem administra liga em **Configurações › Integrações › Alexa**:
 
 1. Num computador, toque em **Entrar na Amazon** e entre na sua conta.
 2. No fim, a página não abre: é assim mesmo. Copie o endereço dela, cole no CorrerIA e toque em **Ligar**. O endereço vale por 5 minutos.
@@ -551,6 +561,8 @@ A lixeira ao lado do computador, no CorrerIA, tira a autorização dele. O códi
 
 ## Rondas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rondas.png" width="260" alt="Uma ronda"></p>
+
 Uma ronda é um roteiro pronto que passa pelos apps, **uma pergunta de cada vez**, na Conversa e no **WhatsApp**. Ligue em **Configurações › Opções**. Comece por **Roteiros**, no alto da Conversa. **Mais › Rondas** tem todas, para editar.
 
 - Em cada assunto, o CorrerIA mostra o que já há no app e pergunta. Responda escrevendo ou falando; cada mudança espera o **Sim**. **Próxima** segue, **Voltar** repete a anterior, e o **X** sai. **Abrir no …** leva ao app, já no lugar.
@@ -579,7 +591,7 @@ Cada uma lê o que há nos apps e só pergunta o que dá para fazer: com nada pa
 
 - **Ronda do mês**: os gastos, as contas, os recebimentos, os fixos, o saldo, as faturas do e-mail, os compromissos, as rotinas, as tarefas atrasadas e as paradas há mais de três meses, para apagar de uma vez, os itens que saíram, a reposição, os blocos parados e a Memória da IA.
 - **Revisão do mês**, para o começo do mês: a saúde da casa, o que piorou, o caixa dos próximos 14 dias, a renda comprometida, o cartão, o que mais subiu, as tarefas e as rotinas esquecidas, os remédios com atraso, o diário parado e o que acaba em 14 dias. Para o lembrete, ponha 30 dias.
-- **Ronda das finanças**: as faturas do e-mail para conferir, as contas atrasadas, os lançamentos e os recebimentos, as horas que faltam lançar, o saldo, a projeção, os benefícios, as milhas, as dicas de economia e as **assinaturas em uso**: cada uma com quantos títulos a casa quer ver nela no OdisseIA.
+- **Ronda das finanças**: as faturas do e-mail para conferir, as contas atrasadas, os lançamentos e os recebimentos, as horas que faltam lançar, o saldo, a projeção, os benefícios, as milhas, as dicas de economia e as **assinaturas em uso**: cada uma com quantos títulos da lista do OdisseIA há nela.
 - **Ronda do patrimônio**: os investimentos e os que vencem, as oportunidades, as milhas, os bens, os itens mais valiosos, sem valor e sem foto, as garantias vencendo, as novidades e os recursos dos equipamentos.
 
 **Das compras**
@@ -589,7 +601,7 @@ Cada uma lê o que há nos apps e só pergunta o que dá para fazer: com nada pa
 
 **Outras**
 
-- **Ronda do lazer** (OdisseIA): os episódios vistos, o que vai sair, o que a casa quer ver e jogar, o que está em alta e as assinaturas em uso.
+- **Ronda do lazer** (OdisseIA): os episódios vistos, o que vai sair, o que se quer ver e jogar, o que está em alta e as assinaturas em uso.
 - **Ronda das anotações** (MemorIA): os blocos, as últimas folhas, os horários, os lembretes de hoje e os blocos sem horário, sem categoria, parados há mais de 60 dias e arquivados.
 - **Ronda dos aparelhos**: o que ficou ligado ou aberto, o que gasta energia agora e gastou ontem, as luzes, a temperatura e a umidade, as portas e as fechaduras, as baterias com 20% ou menos, o que o Home Assistant não alcança, o aspirador, as atualizações pendentes e o último backup.
 - **Ronda da viagem**: o modo férias, as contas do período, os remédios para levar, as compras e a casa.
@@ -617,7 +629,7 @@ Cada ronda tem o **Lembrar desta ronda** (na da casa, **Lembrar de cada cômodo*
 
 ## Gráficos
 
-Em **Mais › Gráficos**, o que vale agora na casa. Sem a IA, é onde o app abre. Tudo se atualiza a cada 30 segundos; os gráficos da casa, a cada 5 minutos. Os Gráficos só mostram: para lançar, use o **Adicionar**.
+Em **Mais › Gráficos**, o que vale agora. Sem a IA, é onde o app abre. Tudo se atualiza a cada 30 segundos; os gráficos gerais, a cada 5 minutos. Os Gráficos só mostram: para lançar, use o **Adicionar**.
 
 - **Hoje nos apps**: o que cada app diz que vale hoje, até 8 linhas de cada, com o atrasado em vermelho.
 - Os **Quadros** ligados. A chave de um quadro é a mesma dos dois lugares.
@@ -632,11 +644,11 @@ O app que não respondeu, ou que ainda não manda os números, aparece pelo nome
 
 ### O ano da casa
 
-Em **Mais › O ano da casa**, um cartão por app com o que a casa fez no ano: o número, os 12 meses, quem fez mais e o destaque. Nos **Filtros**, escolha o **Ano** e ligue **Mostrar valores em dinheiro** (desligado de início). **Baixar PDF** leva a mesma página. Cada app conta com o histórico que tem: «Contado desde 10/03/2026.»
+Em **Mais › O ano da casa**, um cartão por app com o que foi feito no ano: o número, os 12 meses, quem fez mais e o destaque. Nos **Filtros**, escolha o **Ano** e ligue **Mostrar valores em dinheiro** (desligado de início). **Baixar PDF** leva a mesma página. Cada app conta com o histórico que tem: «Contado desde 10/03/2026.»
 
 ## Relatório
 
-Em **Mais › Relatório**: as rondas feitas, por ronda, cômodo e pessoa, as atrasadas e os gráficos da casa. O **Filtros** tem o **Período**, a **Ronda** e o **Mostrar histórico** (desligado de início). O **Baixar PDF** sai igual à tela. O **Em dia** conta só o que tem prazo.
+Em **Mais › Relatório**: as rondas feitas, por ronda, cômodo e pessoa, as atrasadas e os gráficos gerais. O **Filtros** tem o **Período**, a **Ronda** e o **Mostrar histórico** (desligado de início). O **Baixar PDF** sai igual à tela. O **Em dia** conta só o que tem prazo.
 
 ### Ordem dos cartões
 
@@ -644,7 +656,7 @@ No fim dos Gráficos e do Relatório, **Ordem dos cartões** abre a lista dos ca
 
 - Um cartão sem nada para mostrar, ou de uma opção desligada, não aparece e guarda o lugar.
 - Cada tela tem a sua ordem: mudar uma não muda a outra.
-- Nos **Gráficos** e no **Relatório**, vale para a casa toda, no celular e no computador. O **Resumo** e o PDF seguem a tela.
+- Nos **Gráficos** e no **Relatório**, vale para todos, no celular e no computador. O **Resumo** e o PDF seguem a tela.
 
 ## Tela cheia
 
@@ -654,7 +666,7 @@ Para a TV ou o tablet na parede: o painel do CronologIA à esquerda e a Conversa
 - **Anotações** abre a folha do MemorIA no mesmo lugar. **Pedir algo…** (com a IA ligada) manda um pedido curto sem abrir a Conversa. A resposta aparece ali, com o **Sim** e o **Não** quando é uma mudança, e some sozinha em 40 segundos.
 - **Sair da tela cheia** ou o **Esc** saem. Com o CronologIA parado, a tela avisa e volta sozinha.
 
-**Visita em casa**: ligue em **Mais › Configurações › Opções › Tela cheia**. O botão **Visita** tira os quadros de dinheiro, saúde e contas, os remédios e as contas da agenda, e recolhe a Conversa, em todas as telas da casa, até a meia-noite ou outro toque. «Chegou visita» e «a visita foi embora» fazem o mesmo. A agenda, as rotinas, as tarefas e o relógio ficam. Para mudar o que sai, use **Esconder com visita**, em cada quadro. A Visita só esconde: quem abrir a Conversa ou outro app vê tudo.
+**Visita em casa**: ligue em **Mais › Configurações › Opções › Tela cheia**. O botão **Visita** tira os quadros de dinheiro, saúde e contas, os remédios e as contas da agenda, e recolhe a Conversa, em todas as telas, até a meia-noite ou outro toque. «Chegou visita» e «a visita foi embora» fazem o mesmo. A agenda, as rotinas, as tarefas e o relógio ficam. Para mudar o que sai, use **Esconder com visita**, em cada quadro. A Visita só esconde: quem abrir a Conversa ou outro app vê tudo.
 
 ### Quadros
 
@@ -780,7 +792,7 @@ Não vão a Memória da IA, que é de todos os apps, nem a ronda que está no me
 
 **Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão conta como o da semana. Ficam os 10 últimos. Com menos de 2 GB livres no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
 
-Uma casa sem nada preenchido não ganha backup sozinho.
+Quem não preencheu nada não ganha backup sozinho.
 Dá também para pedir na Conversa: «faz um backup do CorrerIA».
 
 ### Importar
@@ -799,7 +811,7 @@ O app guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de import
 
 Se faltar luz no meio de uma gravação ou o cartão de memória der defeito, o arquivo dos dados pode estragar. O app guarda uma cópia dele ao lado, que nunca apaga, e volta sozinho ao que há de mais novo que abre: uma versão anterior ou a cópia do dia.
 
-Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para a casa toda. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
+Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para todos. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
 
 ### O banco de dados
 
@@ -807,8 +819,8 @@ As conversas, as rondas e o Uso da IA ficam num banco SQLite, o `/data/correria.
 
 - **A cópia do dia**: uma vez por dia, o app guarda uma cópia do banco ao lado (`/data/correria-copia.db`). Se o banco estragar, o que não abrir volta dela.
 - **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no app.
-  - As visões: `v_conversas`, `v_mensagens`, `v_mensagens_do_whatsapp`, `v_registro`, `v_rondas`, `v_uso_ia` e `v_custo_ia`. O arquivo leva as conversas de todos da casa; as configurações e as chaves não vão.
-- **Os arquivos de antes do banco**: numa casa que já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
+  - As visões: `v_conversas`, `v_mensagens`, `v_mensagens_do_whatsapp`, `v_registro`, `v_rondas`, `v_uso_ia` e `v_custo_ia`. O arquivo leva as conversas de todos; as configurações e as chaves não vão.
+- **Os arquivos de antes do banco**: em quem já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
 
 ### Começar do zero
 
@@ -819,13 +831,13 @@ As conversas, as rondas e o Uso da IA ficam num banco SQLite, o `/data/correria.
 
 ## Quem abre este app
 
-Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem da casa abre o CorrerIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
+Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem abre o CorrerIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
 
 - Quem administra sempre abre.
 - Quem não pode abrir vê só um aviso, sem nenhum dado. O app confere isso em cada pedido, e uma tela que estava aberta fecha na hora.
-- Sem ninguém liberado, o nome CorrerIA fica no menu só para quem administra. Quando você libera alguém, ele aparece no menu da casa toda, e quem não pode vê o aviso ao tocar.
+- Sem ninguém liberado, o nome CorrerIA fica no menu só para quem administra. Quando você libera alguém, ele aparece no menu de todos, e quem não pode vê o aviso ao tocar.
 - Quem você libera também usa as Configurações do CorrerIA. O que é só de quem administra continua assim: importar, voltar uma versão, começar do zero, o conector MCP e a voz.
-- A escolha fica fora do backup, porque os logins são desta casa.
+- A escolha fica fora do backup, porque os logins são só daqui.
 
 **Os outros apps, por aqui**: cada app tem o seu **Quem abre este app**. Quem não abre o GerencIA, por exemplo, não vê as contas nos quadros, nos Gráficos, na Tela cheia, na Conversa nem no Procurar do CorrerIA. Para o tablet da parede mostrar as contas, libere o login dele no GerencIA.
 
@@ -887,7 +899,7 @@ Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos
 Em **Mais › Configurações › Aparência**:
 
 - **Tema**: vale só para o aparelho. **Sistema**, o de início, segue o claro ou escuro do Home Assistant (fora dele, o do aparelho) e troca na hora. **Claro** e **Escuro** ficam fixos. O fundo e os cartões são os do tema do Home Assistant, os mesmos em todos os apps.
-- **Cor do app**: vale para a casa toda, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
+- **Cor do app**: vale para todos, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
 - **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o app aberto, e é a mesma em todos os apps (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
 
 ## Atalho no celular
@@ -912,9 +924,9 @@ Fora do Home Assistant, o cartão não aparece. No site próprio, use o aplicati
 
 ## No site próprio
 
-A CorrerIA também abre num site próprio, hospedado por você, num computador de casa ou num servidor alugado. No primeiro acesso, escolha onde ficam as pessoas, as listas e as agendas:
+A CorrerIA também abre num site próprio, hospedado por você, num computador seu ou num servidor alugado. No primeiro acesso, escolha onde ficam as pessoas, as listas e as agendas:
 
-- **Neste site**: tudo é cadastrado aqui, e a casa não precisa ter o Home Assistant. Se tiver, as luzes, as portas, os sensores e o medidor de luz dele podem ser ligados à parte.
+- **Neste site**: tudo é cadastrado aqui, e não precisa ter o Home Assistant. Se tiver, as luzes, as portas, os sensores e o medidor de luz dele podem ser ligados à parte.
 - **Home Assistant**: as pessoas, as agendas, as listas, a localização e os avisos no celular seguem lá.
 
 Nos dois:
@@ -1030,7 +1042,7 @@ Mais sobre ele:
 - **Com o Home Assistant na base do site**, a localização continua a vir do aplicativo dele. Com os dois no mesmo celular, deixe os avisos ligados em um só.
 - **«Configuração restrita»**: abra **Informações do app**, toque nos três pontos e em **Permitir configurações restritas**.
 - **O celular não deixa instalar**: o Play Protect e o Bloqueador automático da Samsung barram o que vem de fora da loja. Libere só para esta instalação.
-- **Trocar o endereço do site** fica no mesmo cartão. **Ver a demonstração**, na primeira tela, abre uma casa inventada, sem internet.
+- **Trocar o endereço do site** fica no mesmo cartão. **Ver a demonstração**, na primeira tela, abre uma cópia com dados inventados, sem internet.
 - **Quem sai do site** no celular deixa de contar: a posição e as medidas daquele aparelho somem.
 
 ### O aplicativo do relógio
@@ -1082,7 +1094,7 @@ Se a página do passo 2 pedir um diretório, crie antes a [conta gratuita do Azu
 
 ### A casa demo
 
-Para mostrar os apps a uma visita sem mostrar os seus dados: com o nome **demo** e a senha **1234**, ela entra numa casa inventada. Nada do que ela muda fica guardado.
+Para mostrar os apps a uma visita sem mostrar os seus dados: com o nome **demo** e a senha **1234**, ela entra na demonstração. Nada do que ela muda fica guardado.
 
 1. No arquivo `.env`, escreva `COMPOSE_PROFILES=casa,demo` (ou `servidor,demo`).
 2. Rode `docker compose up -d --build`.
@@ -1111,8 +1123,8 @@ docker compose up -d --build
 - Sem o Home Assistant, a localização das pessoas vem do aplicativo do Android, e não há a IA nem a voz dele.
 - O backup do Home Assistant não guarda mais os apps. Guarde uma cópia da pasta `site/dados`, com o site parado (`docker compose stop`).
 - A IA do Home Assistant recebe as fotos e os áudios, mas não os PDFs. Para os PDFs, use o Claude, o Gemini ou o ChatGPT com a chave colada no CorrerIA.
-- O Chrome virtual só funciona num computador de casa. No `.env`, ponha `CHROME_PORTA=52000` e, em `SITE_IP`, o número do computador na rede.
+- O Chrome virtual só funciona num computador seu. No `.env`, ponha `CHROME_PORTA=52000` e, em `SITE_IP`, o número do computador na rede.
 
 ## Segurança
 
-O Home Assistant só deixa o CorrerIA abrir as pastas dele (`/data`, `share/correria` e `media/correria`), a Memória da IA (`share/familia`), o certificado em `ssl`, só para ler, e o que os outros apps deixam em `share` para ele. O Chrome virtual só abre o perfil dele: não enxerga as pastas da casa.
+O Home Assistant só deixa o CorrerIA abrir as pastas dele (`/data`, `share/correria` e `media/correria`), a Memória da IA (`share/familia`), o certificado em `ssl`, só para ler, e o que os outros apps deixam em `share` para ele. O Chrome virtual só abre o perfil dele: não enxerga as outras pastas.

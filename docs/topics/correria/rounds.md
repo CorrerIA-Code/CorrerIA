@@ -1,5 +1,7 @@
 ## Rondas
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rondas.png" width="260" alt="Uma ronda"></p>
+
 Uma ronda é um roteiro pronto que passa pelos apps, **uma pergunta de cada vez**, na Conversa e no **WhatsApp**. Ligue em **Configurações › Opções**. Comece por **Roteiros**, no alto da Conversa. **Mais › Rondas** tem todas, para editar.
 
 - Em cada assunto, o CorrerIA mostra o que já há no app e pergunta. Responda escrevendo ou falando; cada mudança espera o **Sim**. **Próxima** segue, **Voltar** repete a anterior, e o **X** sai. **Abrir no …** leva ao app, já no lugar.
@@ -28,7 +30,7 @@ Cada uma lê o que há nos apps e só pergunta o que dá para fazer: com nada pa
 
 - **Ronda do mês**: os gastos, as contas, os recebimentos, os fixos, o saldo, as faturas do e-mail, os compromissos, as rotinas, as tarefas atrasadas e as paradas há mais de três meses, para apagar de uma vez, os itens que saíram, a reposição, os blocos parados e a Memória da IA.
 - **Revisão do mês**, para o começo do mês: a saúde da casa, o que piorou, o caixa dos próximos 14 dias, a renda comprometida, o cartão, o que mais subiu, as tarefas e as rotinas esquecidas, os remédios com atraso, o diário parado e o que acaba em 14 dias. Para o lembrete, ponha 30 dias.
-- **Ronda das finanças**: as faturas do e-mail para conferir, as contas atrasadas, os lançamentos e os recebimentos, as horas que faltam lançar, o saldo, a projeção, os benefícios, as milhas, as dicas de economia e as **assinaturas em uso**: cada uma com quantos títulos a casa quer ver nela no OdisseIA.
+- **Ronda das finanças**: as faturas do e-mail para conferir, as contas atrasadas, os lançamentos e os recebimentos, as horas que faltam lançar, o saldo, a projeção, os benefícios, as milhas, as dicas de economia e as **assinaturas em uso**: cada uma com quantos títulos da lista do OdisseIA há nela.
 - **Ronda do patrimônio**: os investimentos e os que vencem, as oportunidades, as milhas, os bens, os itens mais valiosos, sem valor e sem foto, as garantias vencendo, as novidades e os recursos dos equipamentos.
 
 **Das compras**
@@ -38,7 +40,7 @@ Cada uma lê o que há nos apps e só pergunta o que dá para fazer: com nada pa
 
 **Outras**
 
-- **Ronda do lazer** (OdisseIA): os episódios vistos, o que vai sair, o que a casa quer ver e jogar, o que está em alta e as assinaturas em uso.
+- **Ronda do lazer** (OdisseIA): os episódios vistos, o que vai sair, o que se quer ver e jogar, o que está em alta e as assinaturas em uso.
 - **Ronda das anotações** (MemorIA): os blocos, as últimas folhas, os horários, os lembretes de hoje e os blocos sem horário, sem categoria, parados há mais de 60 dias e arquivados.
 - **Ronda dos aparelhos**: o que ficou ligado ou aberto, o que gasta energia agora e gastou ontem, as luzes, a temperatura e a umidade, as portas e as fechaduras, as baterias com 20% ou menos, o que o Home Assistant não alcança, o aspirador, as atualizações pendentes e o último backup.
 - **Ronda da viagem**: o modo férias, as contas do período, os remédios para levar, as compras e a casa.

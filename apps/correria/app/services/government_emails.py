@@ -26,9 +26,8 @@ from integrations import browser_bridge, home_assistant
 from services import config, home_alerts, notices, parcels, state
 import settings
 
-# ---------------------------------------------------------------- Os e-mails do governo
-# O emails_gov.py procura no Gmail e guarda o que chegou. Daqui vêm a IA que resume, a mensagem na Conversa e no celular de quem
-# recebe, e os botões, que põem no GerencIA ou no CronologIA só com o toque e o Sim da pessoa.
+# O emails_gov.py procura no Gmail e guarda o que chegou. Daqui vêm a IA que resume, a mensagem na Conversa e no celular de quem recebe, e
+# os botões, que põem no GerencIA ou no CronologIA só com o toque e o Sim da pessoa.
 EMAILS_TITULO = "E-mails do governo"
 FALHA_IA_EMAIL = {"cota": "Sem cota (429).", "formato": "A resposta não veio no formato pedido."}  # para o Uso da IA: nunca o texto do e-mail
 SO_OS_CAMPOS = "\n\nResponda só com um objeto JSON com os campos {}, sem nada em volta."
@@ -170,7 +169,7 @@ def perguntar_agenda(it, cel, logins, cid=""):
     """O «Pôr na agenda?», com o Sim e o Não. O Home Assistant aceitou?"""
     agora = context.EMAILS.agora()
     ate = agenda_email.ate_quando(it, datetime.fromtimestamp(agora))
-    if ate <= agora:  # o aviso não saía, e a hora do compromisso passou
+    if ate <= agora:  # o aviso não saiu, e a hora do compromisso passou
         return True
     acoes = home_alerts.BOTOES.novos("agenda", it["id"], {"sim": "Sim", "nao": "Não"}, logins, ate)
     return _aviso_da_agenda(it, cel, *agenda_email.pergunta(it, bool(acoes)), acoes, cid)

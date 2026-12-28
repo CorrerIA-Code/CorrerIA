@@ -130,7 +130,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
             </div></li>`).join("")}</ul>
           ${!C.file || !house(all) || (D.roomById.get(all)?.photos || []).some((p) => p.file === C.file) ? "" : `<div class="form cat-opcoes">${campoOpcoes(`<label class="id-opt"><span><b>Guardar esta foto</b><small>Nas fotos de ${esc(roomName(all))}.</small></span><span class="switch"><input type="checkbox" role="switch" switch data-ct-in="keep"${C.keep ? " checked" : ""}><span class="track" aria-hidden="true"></span></span></label>`)}</div>`}`
         : `<p class="muted">${C.voice ? "Não achei itens no que você falou." : "Nenhum objeto encontrado. Tente uma foto mais próxima ou uma dica."}</p>`}`;
-      // Na revisão do Catalogar com itens, só Adicionar e abrir outro e Adicionar 1.216.0: sem nada para adicionar, só o que resolve: falar de novo
+      // Na revisão do Catalogar com itens, só Adicionar e abrir outro e Adicionar. Sem nada para adicionar, só o que resolve: falar de novo
       // ou escolher outra foto
       foot.innerHTML = !C.results.length ? `<button type="button" class="btn primary" data-ct="back">${C.voice ? `${ic("mic")}Falar de novo` : `${ic("image")}Outra foto`}</button>`
         : `${C.voice ? `<button type="button" class="btn so-ic" data-ct="back" aria-label="Falar de novo" title="Falar de novo">${ic("mic", "sm")}</button>` : ""}

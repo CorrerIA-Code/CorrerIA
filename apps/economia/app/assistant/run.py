@@ -65,7 +65,7 @@ def usar_ferramenta(nome, argumentos, cliente="CorrerIA", anexo=None, anexos=Non
     fora = {}
     if nome == "por_na_lista":  # Os itens do InventarIA lidos antes, fora da _cfg_trava
         at_home.em_casa()
-    if nome == "comprei":  # a revisão completa: o InventarIA (até 6 s por endereço) fora da _cfg_trava, antes e depois
+    if nome == "comprei":  # o InventarIA (até 6 s por endereço) fora da _cfg_trava, antes e depois
         fora = {"cons": list_sync._consumiveis_fora(a), "avisar": []}
     if nome == "por_acabando":  # Os consumíveis do InventarIA lidos antes, fora da _cfg_trava
         fora = {"cons": inventory.consumiveis_inventario()["itens"] if restock.repor_ligado(config.ler_config(), "inventario") and a.get("de") not in ("reposicao",) else []}

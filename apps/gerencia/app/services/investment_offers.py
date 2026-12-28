@@ -50,7 +50,7 @@ def oport_gravar(c):
 
 
 def _abrir_url(url, accept="text/html,application/xhtml+xml,text/csv,*/*", timeout=25):
-    """Uma página da internet: o endereço pode vir da pessoa ou da IA, então nada da rede da casa abre (internet.py, 1.192.0)."""
+    """Uma página da internet: o endereço pode vir da pessoa ou da IA, então nada da rede da casa abre (internet.py)."""
     return internet.abrir(urllib.request.Request(url, headers={
         "User-Agent": f"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 GerencIA/{settings.VERSAO}",
         "Accept": accept, "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.6"}), timeout=timeout)

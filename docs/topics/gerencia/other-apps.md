@@ -9,7 +9,7 @@ As contas a pagar, os fixos, as faturas e os aportes aparecem no calendário e n
 A ligação não pede configuração. O mesmo cartão serve aos outros apps:
 
 - o **InventarIA**: o **Valor de hoje** e o lançamento de uma venda ou de uma nota;
-- o **OdisseIA**: só os nomes das assinaturas, para marcar os streamings da casa;
+- o **OdisseIA**: só os nomes das assinaturas, para marcar os seus streamings;
 - o **EconomIA**: o nome, o gasto e o limite das categorias com **Limite por mês**, para dizer se a lista cabe no mês. A opção fica nas Opções de lá.
 
 Para cortar tudo, desligue **Compartilhar com os outros apps** em **Mais › Configurações › Integrações › Integrações com outros apps**.

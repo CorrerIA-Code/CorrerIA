@@ -91,7 +91,7 @@ export function mostraBusca(st, inicial){
       + '<span class="ra-t">' + esc(st.erro) + '</span>'
       + '</div>';
   }
-  // Terminou sem nada a dizer, a caixa some (os preços novos já dizem que acabou); só os avisos ficam 1.144.0: um aviso só aparece inteiro, sem
+  // Terminou sem nada a dizer, a caixa some (os preços novos já dizem que acabou); só os avisos ficam. Um aviso só aparece inteiro, sem
   // precisar abrir a caixa
   else if (!inicial && st.terminou_em && arr(st.avisos).length){
     var avs = arr(st.avisos);

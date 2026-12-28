@@ -31,7 +31,7 @@ def stamp() -> str:
 
 def dur_text(dias) -> str:
     """7 → "1 semana"; fora dos atalhos, "45 dias" ou, numa conta redonda (a duração escolhida à mão), "2 anos", "4 meses", "3 semanas". A mesma
-    regra do durText do app.js."""
+    regra do durText do constants.js."""
     n = clean.clean_dur(dias)
     if not n or dict(settings.DURACOES).get(n):
         return dict(settings.DURACOES).get(n) or ""
@@ -55,13 +55,13 @@ def dur_until(it) -> str:
 
 
 def validade_de(it) -> str:
-    """IN-R46: a validade de um consumível (AAAA-MM-DD); sem ela, ou com uma estragada num arquivo importado, vazio."""
+    """a validade de um consumível (AAAA-MM-DD); sem ela, ou com uma estragada num arquivo importado, vazio."""
     return clean.anexo_dia((it or {}).get("validade"))
 
 
 def fim_de(it) -> str:
     """O dia em que um consumível pede outro: o Dura até ou a validade, o que vem antes. É a data do Vencimento da
-    tela (o fimData do app.js), do Agora, dos Gráficos e do sensor."""
+    tela (o fimData do constants.js), do Agora, dos Gráficos e do sensor."""
     return min((x for x in (dur_until(it), validade_de(it)) if x), default="")
 
 
@@ -71,7 +71,7 @@ def pela_validade(it) -> bool:
 
 
 def fim_txt(it) -> str:
-    """A data do fim_de como o Relatório da tela escreve (o fimRel do app.js): «até 05/01», «acabou em 20/12», «vence em
+    """A data do fim_de como o Relatório da tela escreve (o fimRel do report.js): «até 05/01», «acabou em 20/12», «vence em
     05/01/2028», «venceu em 20/12»; o ano só quando não é este. Sem data, vazio."""
     f, hoje = fim_de(it), news.news_today().isoformat()
     if not f:

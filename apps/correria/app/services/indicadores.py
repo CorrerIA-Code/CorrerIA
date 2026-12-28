@@ -1,14 +1,13 @@
-"""(; «no CorrerIA a conversa precisa ter o contexto dos
-gráficos para me gerar análises quando eu pedir uma análise»): os indicadores de todos os apps de uma vez.
+"""Os indicadores de todos os apps de uma vez, para a tela Gráficos e para a Conversa.
 
-Cada app tem a ferramenta `indicadores` (só lê): {app, em, itens[{id, titulo, valor, unidade, sinal, detalhe}], mensal[{mes,
-<id>: n}], pessoas?{nome: {<id>: n}}} e, com graficos: true, graficos[{id, titulo, pergunta, sinal, serie}]. Aqui:
-- `Indicadores.todos` pergunta a todos os apps ligados que têm a ferramenta (com o recurso dela e o Usar IA do app
-  ligados), de uma vez, e guarda a resposta de cada um por 10 minutos; o app sem a ferramenta (uma versão de antes) fica
-  em `faltam`, com o porquê, sem erro;
-- `Indicadores.para_ia` junta tudo num JSON curto (até 20 KB) para a Conversa analisar (a ferramenta indicadores_da_casa);
-- `graficos_da_casa` monta, dos mesmos números, os gráficos da casa da tela Gráficos: a Saúde da casa, a Carga por pessoa,
-  O que piorou no mês, o Orçamento × realizado e O que acaba nos próximos 14 dias.
+Cada app tem a ferramenta `indicadores` (só lê): {app, em, itens[{id, titulo, valor, unidade, sinal, detalhe}], mensal[{mes, <id>: n}],
+pessoas?{nome: {<id>: n}}} e, com graficos: true, graficos[{id, titulo, pergunta, sinal, serie}].
+
+- `Indicadores.todos` pergunta a todos os apps ligados e guarda cada resposta por 10 minutos; o app que não dá os números fica em
+`faltam`, com o porquê.
+- `Indicadores.para_ia` junta tudo num JSON curto (até 20 KB) para a ferramenta indicadores_da_casa.
+- `graficos_da_casa` monta, dos mesmos números, os gráficos da casa.
+
 Só números e os nomes das pessoas que já estão nos apps; nenhum texto livre além dos títulos e detalhes que o app manda."""
 import json
 import re
@@ -28,13 +27,13 @@ SINAIS = ("ruim", "bom", "neutro")
 # os números em que mais é melhor (os outros, os problemas: atrasadas, vencidas, esquecidas, parados…, mais é pior)
 MELHOR_MAIOR = {"feito_esperado", "doses_no_horario", "poupanca_pct", "saldo_previsto_mes", "bens_valor_hoje", "bens_12_meses",
                 "amados", "feitas_30_dias", "pontos_30_dias", "concluidas_semana", "edicoes", "edicoes_semana", "checks_feitos",
-                "receita_total", "economia"}  # A Economia de verdade do EconomIA (a que crescia entrava no O que piorou)
+                "receita_total", "economia"}  # crescer é bom: não entra no O que piorou
 # os que não são bons nem ruins por si (o tamanho da fila, o valor dos bens, que cai com o tempo, quem fez mais): não entram
 # no O que piorou
 NEUTROS = {"fila", "em_andamento", "renda", "bens_valor_hoje", "bens_12_meses", "amados", "odiados", "garantias_90_dias",
            "feitas_30_dias", "pontos_30_dias", "criadas_semana", "folhas_novas",
            "entraram", "concluidos", "episodios", "paginas"}  # Os do OdisseIA (ver mais ou menos num mês não é pior)
-# E o gasto total do mês (o mensal do GerencIA 1.168.0)
+# E o gasto total do mês (o mensal do GerencIA)
 GASTOS = (("mercado", "Mercado"), ("farmacia", "Farmácia"), ("combustivel", "Combustível"), ("gasto_total", "Gasto total"))
 # Os do mensal em reais (sem o item do mesmo id, o O que piorou escreve R$). E o pet shop do EconomIA
 MOEDA = {"receita_total", "petshop"} | {i for i, _ in GASTOS}
@@ -45,21 +44,20 @@ TITULOS = {"feitas_30_dias": "Feitas em 30 dias", "pontos_30_dias": "Pontos em 3
            "cartao_uso_pct": "Uso do limite do cartão", "fila_mes": "A fila no mês", "consumiveis_acabaram": "Consumíveis que acabaram",
            "pendentes": "Pendentes", "atrasados": "Atrasadas", "concluidas_semana": "Concluídas na semana", "edicoes": "Edições",
            "edicoes_semana": "Edições na semana", "edicoes_4_semanas": "Edições em 4 semanas", "checks_feitos": "Itens marcados",
-           "abertas": "Abertas", "atrasadas": "Atrasadas",  # O pessoas do ResolvIA 2.162.0 (o de antes: pendentes e atrasados)
-           "garantias_30_dias": "Garantias que acabam em 30 dias", "consumo_mes": "Consumíveis comprados no mês",  # O InventarIA 1.182.0
+           "abertas": "Abertas", "atrasadas": "Atrasadas",  # o ResolvIA manda abertas e atrasadas ou, sem elas, pendentes e atrasados
+           "garantias_30_dias": "Garantias que acabam em 30 dias", "consumo_mes": "Consumíveis comprados no mês",  # O InventarIA
            "contas_14_dias": "Contas nos próximos 14 dias", "assinaturas_mes": "Assinaturas no mês", "gasto_total": "Gasto total",
-           "receita_total": "Receita total",  # O GerencIA 1.168.0
+           "receita_total": "Receita total",  # O GerencIA
            # Os números de cada mês do OdisseIA, do MemorIA e do EconomIA (saíam «Concluidos», «Episodios», «Petshop»)
            "entraram": "Entraram na lista", "concluidos": "Concluídos", "episodios": "Episódios vistos", "paginas": "Páginas lidas",
            "folhas_novas": "Folhas novas", "petshop": "Pet shop"}
-# O O que acaba lê também os de 7 dias (os compromissos da CronologIA, os lembretes do MemorIA) e os de 30 (as garantias do InventarIA 1.182.0);
+# O O que acaba lê também os de 7 dias (os compromissos da CronologIA, os lembretes do MemorIA) e os de 30 (as garantias do InventarIA);
 # nunca um número em que mais é melhor (o feitas_30_dias, se um app o mandar como item)
 ACABA_FIM = ("14_dias", "_7_dias", "_30_dias")
-ATRASADAS_P = ("atrasadas", "atrasados")  # A fila atrasada de cada pessoa na Carga por pessoa (o ResolvIA de antes: atrasados)
+ATRASADAS_P = ("atrasadas", "atrasados")  # a fila atrasada de cada pessoa na Carga por pessoa, nos dois nomes do ResolvIA
 MESES = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro")
 
 
-# «o» para os oito apps (até a 1.157.0, a CronologIA era «a»)
 def o_app(a, maiuscula=False):
     """«o GerencIA», «o CronologIA» (a, um app {app, nome})."""
     return f"{'O' if maiuscula else 'o'} {a['nome']}"
@@ -316,10 +314,9 @@ def _dia_br(iso):
 
 
 def em_texto(r, mes, hoje):
-    """Os números de um app (a resposta já no limpar) em Markdown, para o Resumo do mês: os do mês do resumo, os de agora
-    («No dia 26/12/2026», sempre: o app que não tem aquele mês entra só com eles) e, numa linha por mês, os dos meses de antes. Antes
-    ia o JSON do app («feito_esperado: None», «sinal: ruim»). O Gemini Notebook tira a linha que fala de telefone ou de número de série:
-    o detalhe que fala («Telefone 30/12 R$ 120») vai numa linha só dele, e o número fica."""
+    """Os números de um app em Markdown, para o Resumo do mês: os do mês do resumo, os de agora (com o dia, porque o app que não tem aquele
+    mês entra só com eles) e, numa linha por mês, os dos meses de antes. O Gemini Notebook tira a linha que fala de telefone ou de número
+    de série: o detalhe que fala («Telefone 30/12 R$ 120») vai numa linha só dele, e o número fica."""
     partes = []
     do_mes = next((x for x in r["mensal"] if x["mes"] == mes), None)
     if do_mes and (ditos := _de_um_mes(do_mes, r["itens"])):
@@ -411,7 +408,7 @@ def carga(apps_):
             frase, sinal = f"{quem} fez {pct}% do que foi feito em 30 dias: dá para dividir melhor.", "ruim"
         else:
             frase, sinal = f"O que foi feito em 30 dias está dividido: quem mais fez, {quem}, ficou com {pct}%.", "bom"
-    # A fila atrasada de cada um (o ResolvIA 2.162.0): quem tem atrasadas vai na frase, e a pessoa fica em vermelho
+    # A fila atrasada de cada um: quem tem atrasadas vai na frase, e a pessoa fica em vermelho
     atras = sorted(((n, nome) for nome, n in atrasadas.items() if n > 0), key=lambda t: (-t[0], t[1]))
     if atras:
         frase += " Atrasadas: " + ", ".join(f"{nome} ({n:g})" for n, nome in atras[:4]) + "."
@@ -465,8 +462,8 @@ def piorou(apps_):
 
 
 def orcamento(apps_):
-    """Os gastos do mercado, da farmácia e do combustível (o GerencIA): o mês de agora (até hoje) contra a média dos 3 meses
-    fechados de antes, o que a casa costuma gastar. Outro app com os mesmos números no mensal (o EconomIA) entra ao lado."""
+    """Os gastos do mercado, da farmácia e do combustível (o GerencIA): o mês de agora contra a média dos 3 meses fechados de antes. Outro
+    app com os mesmos números no mensal (o EconomIA) entra ao lado."""
     g = next((a for a in apps_ if a["app"] == "gerencia"), None)
     if not g or not g["mensal"]:
         return None
@@ -534,9 +531,8 @@ def graficos_da_casa(apps_):
 
 
 def tela(t, links=None):
-    """Os gráficos da casa para a tela Gráficos, na ordem de sempre: os que têm dados e, dos outros, o porquê (o app ainda sem a
-    ferramenta, que não respondeu ou ainda sem dados). Sem nenhum app do gráfico ligado, o gráfico não aparece. links: {app:
-    (o endereço do app no Home Assistant, o nome)}, para o «Abrir o <app>» de cada um."""
+    """Os gráficos da casa para a tela Gráficos: os que têm dados e, dos outros, o porquê. Sem nenhum app do gráfico ligado, ele não
+    aparece. links: {app: (o endereço do app no Home Assistant, o nome)}, para o «Abrir o <app>»."""
     links = links or {}
     respondeu = {a["app"] for a in t["apps"]}
     if not respondeu:  # nenhum app manda os números: um cartão só, com os que precisam de atualização (não cinco iguais); só fora do ar, nada

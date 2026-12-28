@@ -13,16 +13,20 @@
 
 ## Os módulos
 
-| Módulo | O que faz | Manual |
-|---|---|---|
-| [CorrerIA](apps/correria/README.md) | A central: pergunte e peça a qualquer módulo, na Conversa, no WhatsApp ou em outra IA com MCP. A Tela cheia para a TV ou o tablet. | [Como usar](apps/correria/DOCS.md) |
-| [CronologIA](apps/cronologia/README.md) | A agenda, os remédios, as rotinas e as recompensas. | [Como usar](apps/cronologia/DOCS.md) |
-| [ResolvIA](apps/resolvia/README.md) | As listas de tarefas, com prazos, pontos e repetição. | [Como usar](apps/resolvia/DOCS.md) |
-| [GerencIA](apps/gerencia/README.md) | As finanças: o caixa, os cartões e os investimentos. | [Como usar](apps/gerencia/DOCS.md) |
-| [InventarIA](apps/inventario/README.md) | O inventário: os ambientes, os itens, os valores e as garantias. | [Como usar](apps/inventario/DOCS.md) |
-| [EconomIA](apps/economia/README.md) | A lista de compras com o melhor preço perto de você. | [Como usar](apps/economia/DOCS.md) |
-| [MemorIA](apps/memoria/README.md) | Cadernos de anotação que abrem na hora certa. | [Como usar](apps/memoria/DOCS.md) |
-| [OdisseIA](apps/odisseia/README.md) | Os filmes, as séries, os jogos e os livros: o que ver, onde parou e onde assistir. | [Como usar](apps/odisseia/DOCS.md) |
+<table>
+<tr>
+<td width="25%" align="center" valign="top"><a href="apps/correria/README.md"><img src="apps/correria/icon.png" width="64" alt=""><br><b>CorrerIA</b></a><br><sub>A central: pergunte e peça a qualquer módulo, na Conversa, no WhatsApp ou na sua IA</sub></td>
+<td width="25%" align="center" valign="top"><a href="apps/cronologia/README.md"><img src="apps/cronologia/icon.png" width="64" alt=""><br><b>CronologIA</b></a><br><sub>A agenda, os remédios, as rotinas e as recompensas</sub></td>
+<td width="25%" align="center" valign="top"><a href="apps/resolvia/README.md"><img src="apps/resolvia/icon.png" width="64" alt=""><br><b>ResolvIA</b></a><br><sub>As listas de tarefas, com prazos, pontos e repetição</sub></td>
+<td width="25%" align="center" valign="top"><a href="apps/gerencia/README.md"><img src="apps/gerencia/icon.png" width="64" alt=""><br><b>GerencIA</b></a><br><sub>As finanças: o caixa, os cartões e os investimentos</sub></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top"><a href="apps/inventario/README.md"><img src="apps/inventario/icon.png" width="64" alt=""><br><b>InventarIA</b></a><br><sub>O inventário: os itens, os valores e as garantias</sub></td>
+<td width="25%" align="center" valign="top"><a href="apps/economia/README.md"><img src="apps/economia/icon.png" width="64" alt=""><br><b>EconomIA</b></a><br><sub>A lista de compras com o melhor preço perto de você</sub></td>
+<td width="25%" align="center" valign="top"><a href="apps/memoria/README.md"><img src="apps/memoria/icon.png" width="64" alt=""><br><b>MemorIA</b></a><br><sub>Cadernos de anotação que abrem na hora certa</sub></td>
+<td width="25%" align="center" valign="top"><a href="apps/odisseia/README.md"><img src="apps/odisseia/icon.png" width="64" alt=""><br><b>OdisseIA</b></a><br><sub>Filmes, séries, jogos e livros: o que ver e onde assistir</sub></td>
+</tr>
+</table>
 
 Instale só o que quiser. Os módulos se acham sozinhos, e o que um usa do outro se escolhe em **Mais › Configurações › Integrações**.
 

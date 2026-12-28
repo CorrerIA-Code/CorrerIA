@@ -1,13 +1,13 @@
-"""Falar nas caixas da casa. Quem está sem o celular na mão
-ouve o recado: o remédio que passou da hora e as rondas. Desligado de início, e só nas caixas que a pessoa escolher.
+"""Falar nas caixas da casa, para quem está sem o celular na mão: o remédio que passou da hora e as rondas. Desligado de início, e só nas
+caixas que a pessoa escolher. São as que o Home Assistant tem para recado:
 
-As caixas são as que o Home Assistant tem para recado:
-- os Echo da integração Alexa Devices: cada um dá duas entidades notify, a que só fala (speak) e a que toca o sininho antes
-  (announce). O grupo de caixas só tem a segunda, e fica de fora: o dono não quer recado em todas as Alexas de uma vez;
-- as outras (media_player que toca um arquivo), pela Texto para fala do Home Assistant (tts.speak). A TV fica de fora.
+- os Echo da integração Alexa Devices: cada um dá duas entidades notify, a que só fala (speak) e a que toca o sininho antes (announce). O
+grupo de caixas só tem a segunda, e fica de fora: um recado não sai em todas as Alexas de uma vez;
+- as outras (media_player que toca um arquivo), pela Texto para fala (tts.speak). A TV fica de fora.
 
-O que nunca é falado, porque a casa toda ouve: o nome do remédio e valor em dinheiro. O nome do remédio também não vai para o registro. No horário de
-silêncio, nada; o remédio que ficou para trás por mais de 2 horas já não é falado (melhor calar que mandar tomar a dose da noite de manhã)."""
+O nome do remédio e os valores em dinheiro nunca são falados, porque a casa toda ouve; o nome do remédio também não vai para o registro.
+No horário de silêncio, nada; o remédio atrasado mais de 2 horas já não é falado (melhor calar que mandar tomar a dose da noite de
+manhã)."""
 import hashlib
 import re
 import threading

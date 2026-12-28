@@ -1,7 +1,7 @@
 **O que dá para pedir**:
 
 - O resumo do dia (o que está atrasado, vence hoje e nos próximos 7 dias) e buscar tarefas por lista, texto, prazo ou cômodo.
-- As tarefas que se repetem, quanto vale cada uma no placar e quantas **cada pessoa** tem abertas, atrasadas e para hoje. As das listas de todos contam como da casa.
+- As tarefas que se repetem, quanto vale cada uma no placar e quantas **cada pessoa** tem abertas, atrasadas e para hoje. As das listas de todos contam como de todos.
 - Criar tarefas, várias de uma vez, com prazo, horário, observações, repetição, pontos, cômodos, equipamentos e quem faz, conforme o que a lista aceita e o que está ligado.
 - Editar, mover para outra lista, concluir, desfazer e apagar. Também várias de uma vez: o prazo, os cômodos, os equipamentos, quem faz ou a lista.
 - Ver o **Comece por aqui** ou pedir para a IA escolher de novo.

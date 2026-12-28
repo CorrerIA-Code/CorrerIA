@@ -1,10 +1,9 @@
-"""As encomendas a caminho, dos e-mails das lojas e das transportadoras que a pessoa escolheu. As contas
-puras, sem rede nem arquivo: o que merece ir para a IA, o pedido a ela (que lê sem ferramenta nenhuma), a conferência do que ela
-devolveu, a junção dos vários e-mails da mesma compra e as frases. Quem mandou de verdade e o texto sem os links são do gov.py; a
-procura no Gmail e o que fica guardado, do emails_gov.py.
+"""As encomendas a caminho, dos e-mails das lojas e das transportadoras que a pessoa escolheu. Só as contas, sem rede nem arquivo: o que
+merece ir para a IA, o pedido a ela, a conferência do que ela devolveu, a junção dos vários e-mails da mesma compra e as frases. A
+procura no Gmail e o que fica guardado são do emails_gov.py.
 
-O texto do e-mail é dado, nunca uma ordem, e nenhum link dele aparece. O dia, a hora e o número só valem se estão escritos: sem o dia, a encomenda
-está só «a caminho»."""
+O texto do e-mail é dado, nunca uma ordem: a IA lê sem ferramenta nenhuma, e nenhum link dele aparece. O dia, a hora e o número só valem
+se estão escritos: sem o dia, a encomenda está só «a caminho»."""
 import re
 import unicodedata
 from datetime import date, timedelta
@@ -129,8 +128,8 @@ def aberta(e):
 
 
 def juntar(lista, nova, agora):
-    """Põe na lista o que o e-mail novo disse, na encomenda dele ou numa nova. Devolve a encomenda, ou None quando nada mudou (a
-    cancelada que ninguém conhecia, a que já chegou). nova: o confere, com id, de, site e dia (o do e-mail)."""
+    """Põe na lista o que o e-mail novo disse, na encomenda dele ou numa nova. Devolve a encomenda, ou None quando nada mudou (a cancelada
+    que ninguém conhecia, a que já chegou). nova: o confere, com id, de, site e dia (o do e-mail)."""
     e = next((x for x in reversed(lista) if mesma(x, nova)), None)
     if e and not aberta(e):
         return None

@@ -66,7 +66,7 @@ def _ferr_mudar_opcoes(a, cfg, of):
         cfg["raio_km"] = r
         mud.append(f"raio de {str(r).replace('.', ',')} km")
     if a.get("tipos") is not None:
-        # a revisão completa: só textos (uma lista dentro da lista quebrava no dict.fromkeys)
+        # só textos (uma lista dentro da lista quebrava no dict.fromkeys)
         t = [x for x in dict.fromkeys(x for x in (a["tipos"] if isinstance(a["tipos"], list) else []) if isinstance(x, str))
              if x in ("mercados", "farmacias", "petshops", "online")]
         if not t:

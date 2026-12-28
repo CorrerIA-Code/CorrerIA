@@ -1,5 +1,7 @@
 ## Modelos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/casa.png" width="260" alt="As rotinas"></p>
+
 Em **Adicionar**, escolha o modelo no alto, e o formulário muda:
 
 | Modelo | O que pede | No Agora |
@@ -57,7 +59,7 @@ Para a rotina que é cada vez de uma pessoa, como lavar a louça: em **Quem faz*
 - A vez passa quando a rotina fica **feita**, faça quem fizer. Os pontos são de quem fez.
 - O **Pular**, o **Amanhã**, o **Feito em parte** e o dia em que ninguém fez não passam a vez. O **Desfazer** devolve.
 - O Agora, a Tela cheia, a ficha, **Mais › Rotinas** e o Relatório dizem de quem é: «vez de Beto». No Calendário, os dias que vêm já dizem de quem vai ser cada um.
-- Quem sai da casa sai da ordem, e a vez vai para quem vinha depois.
+- Quem é removido sai da ordem, e a vez vai para quem vinha depois.
 
 ### Pular uma rotina
 
@@ -132,6 +134,6 @@ O item aparece no Agora alguns dias antes de vencer (você escolhe quantos) e fi
 
 Com os cômodos e os equipamentos do InventarIA ligados no ResolvIA, a rotina, a manutenção e a tarefa podem dizer onde é.
 
-- Dá para marcar vários cômodos; **Todos** marca a casa inteira. A etiqueta fica na cor do cômodo; com mais de um, **Vários cômodos** ou **Todos os cômodos**. Abra o item para ver quais são.
+- Dá para marcar vários cômodos; **Todos** marca tudo. A etiqueta fica na cor do cômodo; com mais de um, **Vários cômodos** ou **Todos os cômodos**. Abra o item para ver quais são.
 - A manutenção e a tarefa podem ter um ou vários equipamentos (**Outro equipamento**). Aí o cômodo é o deles. A lista mostra os 10 primeiros, e o **Ver mais** traz o resto.
 - Com a área **Bens** do InventarIA (casa, terreno, carro), a janela pergunta primeiro: **Nenhum**, o de início; **Casa**, com os cômodos e os equipamentos; ou **Bens**, com os bens, sem cômodo. O Bens não aparece como um cômodo nem no **Todos**.

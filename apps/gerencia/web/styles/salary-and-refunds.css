@@ -66,7 +66,7 @@ p, .lead, .help, .nota { text-wrap: pretty; }
   .ini[style*="--c:"] { color: contrast-color(var(--ac-bg)); }
 }
 
-/* A tela Gráficos do Mais. O Resumo com um cartão por número e, no computador, os gráficos em mosaico (o mosaicoG do app.js) */
+/* A tela Gráficos do Mais. O Resumo com um cartão por número e, no computador, os gráficos em mosaico (o mosaicoG do drag-row.js) */
 .card.g-sec { margin-bottom: 18px; }
 /* Cada grupo com o nome de um campo (o .lbl do Vários de uma vez, a regra dele acima), 16 px entre os dois; o Período com os botões do De quem (o
    .seg: o ícone ao lado do nome, a mesma altura e a mesma letra), quatro numa linha e, no celular, dois; e, aberto, 16 px do último botão até a
@@ -168,7 +168,7 @@ p, .lead, .help, .nota { text-wrap: pretty; }
 .ord-linha.arrastando { position: relative; z-index: 5; background: var(--card); border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, .18); }
 .ord-linha.abrindo { transition: transform .16s ease; }
 
-/* 1.179.1 (GE1): faixa colorida de uso da cota no padrão dos outros apps */
+/* faixa colorida de uso da cota no padrão dos outros apps */
 .api-cota {
   margin: 10px 0 0; padding: 10px 12px; border-radius: 12px;
   background: color-mix(in srgb, var(--good) 11%, var(--card-2));
@@ -190,7 +190,7 @@ p, .lead, .help, .nota { text-wrap: pretty; }
 .g-cota-nome b { font-size: 15px; color: var(--text); }
 .g-cota-nome small { font-size: 13px; color: var(--muted); }
 .g-cota-item .api-cota { margin-top: 2px; }
-/* 1.152.0 (CorrerIA), 1.184.0 (GerencIA), 1.206.0 (InventarIA): a dobra Onde ver o consumo e o saldo, com o título como o dos Últimos pedidos */
+/* a dobra Onde ver o consumo e o saldo, com o título como o dos Últimos pedidos */
 .uso-onde { margin: 10px 0 0; }
 .uso-onde .uso-nota:first-of-type { margin-top: 4px; }
 /* Fechado, todo cartão com título tem a mesma altura nos 8 apps, 78 px por dentro, com o título no meio; antes, de 80 a 92 px, conforme a linha de
@@ -304,7 +304,7 @@ textarea.inp.obs-txt { margin-top: 10px; resize: vertical; }
 .campo > textarea { vertical-align: top; }  /* sem os 6 px da linha do texto embaixo dela */
 .campo > :is(.seg, .chips, .ajuda):last-child { margin-bottom: 0; }  /* o espaço até o próximo campo é o do campo: 18 px (somava os 10 a 14 px das escolhas) */
 .card :is(.comp-lista, .comps):last-child { margin-bottom: -11px; }  /* a linha tem 11 px por dentro, para o fundo da escolhida */
-/* 1.195.0 (a tecla / nos 8 apps): a dica dentro do Procurar, só no computador e com o campo vazio */
+/* a dica dentro do Procurar, só no computador e com o campo vazio */
 .busca kbd { flex: none; margin-right: -4px; padding: 3px 6px; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; background: var(--card); color: var(--muted); font: 500 12px/1 var(--font); pointer-events: none; }
 .busca input:focus ~ kbd, .busca input:not(:placeholder-shown) ~ kbd { display: none; }
 @media (max-width: 999px), (pointer: coarse) { .busca kbd { display: none; } }

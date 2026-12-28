@@ -1,12 +1,12 @@
-"""A pessoa, o lugar, até que horas e em que dias. Ela chega, e quem
-recebe sabe a hora; passou da hora, e quem recebe sabe que ela ainda não chegou.
+"""A chegada de uma pessoa a um lugar, até uma hora e em alguns dias: ela chega, e quem recebe sabe; passou da hora, e quem recebe sabe que
+ela ainda não chegou.
 
-- Vale o que se viu: a pessoa estava fora e entrou no lugar. Quem já estava lá quando a hora começou a contar (4 horas antes) não gera aviso.
+- Vale o que se viu: a pessoa estava fora e entrou no lugar. Quem já estava lá quando a hora começou a contar (4 horas antes) não gera
+aviso.
 - Uma chegada por dia. Depois do «ainda não chegou», a chegada ainda é contada por 6 horas.
 - Celular sem bateria parece atraso: o aviso diz há quanto tempo o celular está sem notícia, e a bateria dele.
 - Nos feriados e nas férias da agenda, o aviso descansa. Sem a resposta do CronologIA, ele avisa.
-- Quem é acompanhado recebe um aviso dizendo que é.
-Só biblioteca padrão; quem lê, manda e grava é o server.py."""
+- Quem é acompanhado recebe um aviso dizendo que é."""
 import json
 import re
 import secrets

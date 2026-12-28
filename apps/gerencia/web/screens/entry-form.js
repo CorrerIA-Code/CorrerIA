@@ -118,7 +118,7 @@ export function montarFormLanc() {
   c += `<div class="campo"><div class="lbl">${rec ? 'Onde entrou' : apo ? 'De onde sai' : 'Como pagou'}</div><div class="chips" style="margin:0">
     <button class="chip${!f.conta ? ' on' : ''}" data-a="lf-conta" data-v="">${ic('x', 'ic-s')}Sem conta</button>
     ${contas().map(k => `<button class="chip${f.conta === k.id ? ' on' : ''}" data-a="lf-conta" data-v="${k.id}" style="--c:${corOk(k.cor) || '#B5B9C2'}"><span class="bol"></span>${esc(nomeConta(k))}</button>`).join('')}</div></div>`;
-  // O débito ou o cartão num campo à parte, com o título 1.192.0: no recebimento, o mesmo campo diz se entrou na conta ou se é o estorno de uma
+  // O débito ou o cartão num campo à parte, com o título. No recebimento, o mesmo campo diz se entrou na conta ou se é o estorno de uma
   // compra no cartão
   if (!apo && conta?.cartao && !(rec && (f.ajuste || r))) {
     c += `<div class="campo lf-cartao-campo"><div class="lbl">${rec ? 'Na conta ou na fatura' : 'Com qual cartão'}</div><div class="seg mini" style="margin:0"><button class="${!f.cartao ? 'on' : ''}" data-a="lf-cartao" data-v="">${ic('wallet', 'ic-s')}${rec ? 'Entrou na conta' : semCartao(conta)}</button>

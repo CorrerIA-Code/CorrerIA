@@ -71,7 +71,7 @@ def combustivel_estado(buscar=False, esperar=False, mapa=True):
                 "erro": "Os Postos de combustível estão desligados em Configurações › Casa › Onde."}
     cidade, uf = combustivel_cidade(cfg)
     if not cidade:
-        # Com o CEP salvo, o que faltou foi a resposta (antes, a tela pedia o CEP que já estava lá)
+        # Com o CEP salvo, o que faltou foi a resposta
         return {"cidade": "", "produtos": [], "buscando": False,
                 "erro": "Não consegui achar a cidade do seu CEP. Tente de novo." if cfg.get("cep") else "Falta o CEP da casa, em Configurações › Casa."}
     raio = comb_raio(cfg)

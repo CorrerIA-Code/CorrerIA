@@ -21,8 +21,8 @@ export const api = {
 
 // na conversa, só redesenha quando muda o que ela mostra (um pedido para conectar, os apps): assim a lista não pula
 const assinatura = e => (S.tela ? JSON.stringify(e) : JSON.stringify([(e.mcp || {}).pedidos, e.apps.map(a => [a.app, a.anexos, a.guarda]), e.painel, e.dados, linhaGoogle(e), itensGov(e)]));
-/* A leitura de cada poucos segundos que saiu antes de uma mudança e chegou depois traz o que havia antes dela: a chave que a pessoa acabou de ligar
-   voltava atrás até a leitura seguinte. Essa não vale, e a tela lê de novo */
+/* A leitura que saiu antes de uma mudança e chegou depois traz o que havia antes dela, e a chave que a pessoa acabou de ligar voltaria
+   atrás. Essa não vale, e a tela lê de novo */
 let mudouEm = 0;
 // Os e-mails do governo que chegaram só vêm na leitura e nos botões deles: na resposta de uma chave, valem os de antes
 export const mudou = e => { if (e.emails && !e.emails.itens) e.emails.itens = itensGov(S.e); S.e = e; mudouEm = Date.now(); };
@@ -61,8 +61,8 @@ export async function acao(rota, corpo, msg) {
   }
 }
 
-// quem recebe e as listas de botões: o mesmo toque põe e tira. Dois toques seguidos: o segundo espera o primeiro voltar, para contar
-// com ele (saía da lista de antes, e um dos dois se perdia)
+// Quem recebe e as listas de botões: o mesmo toque põe e tira. O segundo de dois toques seguidos espera o primeiro voltar, para contar com
+// ele
 let VEZ = Promise.resolve();
 export const poeTira = (v, ler, grava) => (VEZ = VEZ.then(() => {
   const l = new Set(ler());
@@ -71,9 +71,9 @@ export const poeTira = (v, ler, grava) => (VEZ = VEZ.then(() => {
 }).catch(() => null));
 
 /* ---------- toques */
-/* Arrastar e soltar pela alça, como os itens de uma lista do ResolvIA (o _dragStart). A alça (alca) é o .grip com o data-arrasta do grupo; a linha é
-   o pai mais perto com o data-ordem (o índice dela na lista que se grava); as linhas do mesmo grupo e do mesmo pai abrem espaço e o soltar chama o
-   soltou(grupo, de, para). Pelo ponteiro: o dedo e o mouse. */
+/* Arrastar e soltar pela alça, com o dedo e o mouse. A alça é o .grip com o data-arrasta do grupo; a linha, o pai mais perto com o
+   data-ordem (o índice dela na lista que se grava). As linhas do mesmo grupo e do mesmo pai abrem espaço, e o soltar chama o
+   soltou(grupo, de, para). */
 export function alca(grupo, nome) {
   return `<button type="button" class="bt-icone grip" data-arrasta="${grupo}" tabindex="-1" aria-label="Arrastar ${esc(nome)}" title="Arrastar para mudar a ordem">${ic('grip-vertical')}</button>`;
 }

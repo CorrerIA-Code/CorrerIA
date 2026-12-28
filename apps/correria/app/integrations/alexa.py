@@ -1,9 +1,9 @@
 """A Alexa da casa: falar, anunciar, tocar um MP3, a lista de compras, a de tarefas e os alarmes.
 
-Não é um caminho oficial da Amazon: são as rotas do aplicativo da Alexa, as mesmas do aioamazondevices (a integração Alexa Devices do Home Assistant)
-e do alexapy, os dois Apache-2.0, conferidas no alexa-remote (MIT). O LEIA-ME.md diz de onde veio cada uma. A senha nunca passa por aqui: a pessoa
-entra no site da Amazon, no navegador dela, e cola o endereço da página final. Os códigos da conta ficam num arquivo só, com permissão 600, e nunca
-vão para o registro, para um erro nem para a tela. Só biblioteca padrão."""
+Não é um caminho oficial da Amazon: são as rotas do aplicativo da Alexa, as mesmas do aioamazondevices e do alexapy (Apache-2.0),
+conferidas no alexa-remote (MIT); as licenças estão no THIRD_PARTY_NOTICES.md. A senha nunca passa por aqui: a pessoa entra no site da
+Amazon, no navegador dela, e cola o endereço da página final. Os códigos da conta ficam num arquivo só, com permissão 600, e nunca vão
+para o registro, para um erro nem para a tela."""
 import base64
 import datetime
 import hashlib
@@ -778,11 +778,9 @@ class Alexa:
         return [n for n in r["notifications"] if isinstance(n, dict) and n.get("type") in AVISOS and n.get("id")]
 
     def avisos(self):
-        """[{id, tipo (alarme, lembrete, timer), nome, aparelho (id), quando, hora, repete, ligado, restam}], os ligados primeiro.
-
-        quando: a próxima vez ("2026-12-28T07:00:00"), ou None se já passou ou não dá para saber; hora: "07:00" ou None;
-        repete: [] uma vez só, [0…6] de segunda a domingo, None uma repetição que o app não sabe ler;
-        restam: os segundos de um timer parado."""
+        """[{id, tipo (alarme, lembrete, timer), nome, aparelho (id), quando, hora, repete, ligado, restam}], os ligados primeiro. quando: a
+        próxima vez ("2026-12-28T07:00:00"), ou None se já passou ou não dá para saber; repete: [] uma vez só, [0…6] de segunda a
+        domingo, None uma repetição que o app não sabe ler; restam: os segundos de um timer parado."""
         agora = datetime.datetime.fromtimestamp(self.agora())
         saida = [self._aviso(n, agora) for n in self._notificacoes()]
         return sorted(saida, key=lambda a: (not a["ligado"], a["quando"] or "9"))

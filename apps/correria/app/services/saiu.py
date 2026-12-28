@@ -1,18 +1,15 @@
-"""O último saiu de casa → o celular diz o que ficou ligado
-ou aberto, e um toque apaga as luzes. Só avisa: nada apaga sozinho.
+"""O último saiu de casa → o celular diz o que ficou ligado ou aberto, e um toque apaga as luzes. Só avisa: nada apaga sozinho. A volta é de
+minuto em minuto, só com o aviso ligado:
 
-Quando a casa ficou vazia (o server.py chama a volta de minuto em minuto, só com o aviso ligado):
 - vale o que se viu: alguém estava em casa e, depois, ninguém. O que já estava vazio quando o CorrerIA abriu não avisa;
 - o aviso espera 5 minutos: quem voltou antes não recebe nada, e um pulo da localização também não;
-- a pessoa sem notícia (o Home Assistant reiniciando, o celular sem sinal) deixa a dúvida, e na dúvida não avisa: a conta dos 5
-  minutos recomeça. Quem não tem localização nenhuma no Home Assistant não conta, e a tela diz quem é;
+- a pessoa sem notícia (o celular sem sinal) deixa a dúvida, e na dúvida não avisa: os 5 minutos recomeçam. Quem não tem localização
+nenhuma não conta, e a tela diz quem é;
 - uma saída, um aviso. Quem voltou por menos de 5 minutos e deixou tudo igual não recebe de novo.
 
-Com janela aberta e a casa vazia, a chuva também avisa: na hora de sair ou depois, uma vez por saída.
-
-O botão Apagar luzes segue o do aprovar.py: um segredo por celular, que só vale com o login da pessoa daquele celular, uma vez, por 12 horas. Apaga
-só as luzes daquele aviso, e nada se alguém já voltou. O arquivo, fora do backup, guarda o aviso aberto: o botão continua valendo depois de o
-CorrerIA reiniciar."""
+Com janela aberta e a casa vazia, a chuva também avisa, uma vez por saída. O botão Apagar luzes segue o do aprovar.py: um segredo por
+celular, que só vale com o login da pessoa daquele celular, uma vez, por 12 horas. Apaga só as luzes daquele aviso, e nada se alguém já
+voltou. O aviso aberto fica num arquivo, fora do backup: o botão continua valendo depois de o CorrerIA reiniciar."""
 import json
 import re
 import secrets

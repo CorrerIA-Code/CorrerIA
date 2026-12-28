@@ -2,11 +2,13 @@
 
 # GerencIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/icon.png" width="96" alt=""></p>
+
 Seu dinheiro num lugar só: o caixa do dia a dia (o que entra, o que sai, fixos, parcelas e faturas de cartão) e os investimentos (quanto você tem, onde está, de quem é e quanto vai ter daqui a alguns anos).
 
 ## Instalar
 
-O GerencIA funciona no Home Assistant ou sem ele, no site da casa (veja **No site próprio**). No Home Assistant:
+O GerencIA funciona no Home Assistant ou sem ele, no site próprio (veja **No site próprio**). No Home Assistant:
 
 1. Abra **Configurações > Aplicativos > Loja de aplicativos**, toque no menu **⋮ > Repositórios** e cole `https://github.com/CorrerIA-Code/CorrerIA`.
 2. Abra **GerencIA**, toque em **Instalar**, depois em **Iniciar**, e ligue **Mostrar na barra lateral**.
@@ -28,6 +30,8 @@ Com a tela larga (1000 pixels ou mais), as abas de baixo viram uma **barra later
 
 ## Agora
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/inicio.png" width="260" alt="O Agora"></p>
+
 - **O placar**: o seu patrimônio (os investimentos e os bens) ou, sem investimentos, o saldo em caixa. O dinheiro de terceiros fica de fora.
 - **Procurar**: os lançamentos de todos os meses (pela descrição, categoria, conta, valor ou observação, até 30) e os investimentos.
 - **Resumo**: os destaques dos investimentos.
@@ -44,9 +48,11 @@ No fim do Agora, dos Gráficos e do Relatório, **Ordem dos cartões** abre a li
 
 - Um cartão sem nada para mostrar, ou de uma opção desligada, não aparece e guarda o lugar.
 - Cada tela tem a sua ordem: mudar uma não muda a outra.
-- Nos **Gráficos** e no **Relatório**, vale para a casa toda, no celular e no computador. O **Resumo** e o PDF seguem a tela.
+- Nos **Gráficos** e no **Relatório**, vale para todos, no celular e no computador. O **Resumo** e o PDF seguem a tela.
 
 ## Caixa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/caixa.png" width="260" alt="O caixa"></p>
 
 O seu próprio dinheiro, mês a mês, em três abas:
 
@@ -204,6 +210,8 @@ Num banco com cartão global aparece a cotação de venda de hoje do dólar, do 
 
 ## Investimentos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/invest.png" width="260" alt="Os investimentos"></p>
+
 A aba **Invest** tem o **Procurar**, o **Filtros** (**De quem**: Todos, Meus ou De terceiros; **Banco**; **Ocultar bens e imóveis**; **Descontar IR**) e as seções:
 
 - **Carteira**: a lista. **Agrupar por**: **Banco**, **De quem**, **Vencimento** ou **Nenhum**.
@@ -245,7 +253,7 @@ Um aporte é uma conta a pagar: o compromisso de aplicar. Em **Adicionar › Apo
 
 ### Reserva
 
-Em **Invest › Reserva**, quantos meses a casa vive com o que dá para sacar na hora, se a renda parar. Aparece quando há um investimento seu e os gastos de um mês inteiro.
+Em **Invest › Reserva**, quantos meses você vive com o que dá para sacar na hora, se a renda parar. Aparece quando há um investimento seu e os gastos de um mês inteiro.
 
 - **O que conta**: os seus investimentos com liquidez diária. Ações, ouro, bens e o que é de outra pessoa ficam de fora.
 - **Gasto por mês**: o do meio dos últimos 6 meses fechados, com o que vence de vez em quando dividido pelos meses. Os aportes não contam.
@@ -366,7 +374,7 @@ O extrato das contas e as compras dos cartões chegam sozinhos ao **Agora**, par
 - Vem do começo do mês em diante, de 6 em 6 horas ou no **Atualizar agora**. Cada banco manda no ritmo dele. A conferência é a de **Trazer o extrato**.
 - O que já está pago com o mesmo nome e valor não aparece. A compra que espera em **Compras do cartão** só vem pelo extrato se você a ignorar lá. **Ignorar** tira de vez.
 - O **Client Secret vale 180 dias**, e a autorização, um ano. O Agora avisa quando vencem. Crie outra chave lá e cole aqui.
-- As chaves ficam só aqui, fora da exportação. O CPF ou CNPJ de quem pagou ou recebeu não fica guardado. Só quem administra mexe nas chaves e nas contas da casa.
+- As chaves ficam só aqui, fora da exportação. O CPF ou CNPJ de quem pagou ou recebeu não fica guardado. Só quem administra mexe nas chaves e nas contas.
 
 ### Atualizar saldos
 
@@ -436,7 +444,7 @@ Com a IA ligada, as Oportunidades começam pelas assinaturas com preço promocio
 
 O app confere no **Horário** e **a cada** quantos dias você escolher em **Mais › Configurações › Opções › Oportunidades**, ou no **Conferir agora**.
 
-- **Nos seus aparelhos**: com o InventarIA, ficam só as que funcionam na TV, no videogame ou no celular da casa.
+- **Nos seus aparelhos**: com o InventarIA, ficam só as que funcionam na TV, no videogame ou no celular.
 - Vale o preço em reais por tempo limitado e mais barato que o de sempre, escrito na página. O app abre a página oficial; quando ela não mostra o preço, a IA **Para pesquisar na internet** procura, de 3 em 3 dias, e a linha diz **pela busca da IA** e onde foi visto.
 - **Promoções de parceiros**: as mesmas regras, em lojas, bancos e operadoras. O plano anual só entra com o desconto escrito na página.
 - Cada promoção diz por quantos meses, para quem vale e até quando, e quanto você paga hoje. **Sem como conferir** mostra as que não deram, com o motivo.
@@ -455,9 +463,9 @@ Em **Mais › Configurações › Integrações › Conta de luz**, o app liga u
 
 Na **tarifa branca**, a luz custa mais em 3 horas seguidas dos dias úteis, no começo da noite, tem um preço do meio pouco antes e pouco depois, e é mais barata no resto, no fim de semana e no feriado.
 
-Ligue **Comparar com a luz por horário** no cartão e escolha a **Distribuidora**. A **Hora mais cara** já vem com a dela: confira na sua conta. O app refaz os últimos 3 meses inteiros e mostra quanto a casa pagaria em cada tarifa. Até 2% de diferença, dá quase na mesma.
+Ligue **Comparar com a luz por horário** no cartão e escolha a **Distribuidora**. A **Hora mais cara** já vem com a dela: confira na sua conta. O app refaz os últimos 3 meses inteiros e mostra quanto você pagaria em cada tarifa. Até 2% de diferença, dá quase na mesma.
 
-- Precisa do medidor da casa toda, do preço do kWh e de pelo menos um mês inteiro guardado no Home Assistant.
+- Precisa do medidor geral, do preço do kWh e de pelo menos um mês inteiro guardado no Home Assistant.
 - É uma estimativa: o preço oficial vem sem os impostos. Com placa solar, olhe com cuidado: a compensação não entra na conta.
 - Para mudar de tarifa, peça à distribuidora, que tem até 30 dias. Dá para voltar. Quem tem a tarifa social não pode ter a branca.
 - As horas de cada distribuidora são de dezembro de 2026 e podem mudar. O app pergunta à ANEEL só o nome da distribuidora.
@@ -506,7 +514,7 @@ As contas a pagar, os fixos, as faturas e os aportes aparecem no calendário e n
 A ligação não pede configuração. O mesmo cartão serve aos outros apps:
 
 - o **InventarIA**: o **Valor de hoje** e o lançamento de uma venda ou de uma nota;
-- o **OdisseIA**: só os nomes das assinaturas, para marcar os streamings da casa;
+- o **OdisseIA**: só os nomes das assinaturas, para marcar os seus streamings;
 - o **EconomIA**: o nome, o gasto e o limite das categorias com **Limite por mês**, para dizer se a lista cabe no mês. A opção fica nas Opções de lá.
 
 Para cortar tudo, desligue **Compartilhar com os outros apps** em **Mais › Configurações › Integrações › Integrações com outros apps**.
@@ -575,7 +583,7 @@ As que você muda valem para todas as telas.
 
 ### «Como faço para…?»
 
-Na Conversa, pergunte como se faz ou onde fica uma coisa do GerencIA, do seu jeito: «como faço para dividir um gasto?», «onde ligo os reembolsos?», «dá para avisar da conta que vence?». A resposta vem curta, tirada deste manual e do que está ligado na sua casa.
+Na Conversa, pergunte como se faz ou onde fica uma coisa do GerencIA, do seu jeito: «como faço para dividir um gasto?», «onde ligo os reembolsos?», «dá para avisar da conta que vence?». A resposta vem curta, tirada deste manual e do que está ligado.
 Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um contorno; nada é ligado sozinho.
 Se o manual não fala do assunto, a resposta diz que não achou.
 
@@ -628,7 +636,7 @@ A IA precisa aceitar anexos para ler imagem e PDF. Se ela não aceitar o PDF, o 
 
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
-- É **uma memória só, da casa, para todos os apps**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
+- É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
 - São até 60 frases de 240 letras. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
 - Ela funciona com um app só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
@@ -651,7 +659,7 @@ Embaixo do custo, uma nota diz de que mês são os preços usados na conta.
 
 ## CorrerIA
 
-O **CorrerIA** junta os apps da casa na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o GerencIA sem abrir o GerencIA: «quanto gastei com mercado em outubro?», «o que vence esta semana?», «paguei a internet».
+O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o GerencIA sem abrir o GerencIA: «quanto gastei com mercado em outubro?», «o que vence esta semana?», «paguei a internet».
 
 1. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**. Começa desligado e não depende do **Usar IA**: quem pensa é a IA do CorrerIA ou a IA conectada a ele.
 2. No app CorrerIA, conecte o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o GerencIA sozinho.
@@ -685,7 +693,7 @@ O **CorrerIA** junta os apps da casa na Conversa dele, no WhatsApp e em qualquer
 
 ### Adicionar pelo CorrerIA
 
-No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os apps da casa. No GerencIA, ele cria uma **Despesa**, um **Recebimento**, um **Aporte**, um **Investimento**, um **Fixo**, um **Banco**, um **Benefício**, uma **Oportunidade** ou uma **Categoria**. A janela que abre é a do próprio GerencIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
+No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os outros módulos. No GerencIA, ele cria uma **Despesa**, um **Recebimento**, um **Aporte**, um **Investimento**, um **Fixo**, um **Banco**, um **Benefício**, uma **Oportunidade** ou uma **Categoria**. A janela que abre é a do próprio GerencIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
 
 O CorrerIA aprende o endereço dessa janela quando você abre o GerencIA uma vez. Antes disso, ele leva você ao GerencIA, já com a janela aberta.
 
@@ -795,7 +803,7 @@ O app guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de import
 
 Se faltar luz no meio de uma gravação ou o cartão de memória der defeito, o arquivo dos dados pode estragar. O app guarda uma cópia dele ao lado, que nunca apaga, e volta sozinho ao que há de mais novo que abre: uma versão anterior ou a cópia do dia.
 
-Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para a casa toda. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
+Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para todos. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
 O Começar do zero funciona também com o arquivo estragado: o antigo fica numa cópia ao lado.
 
 **Com o disco cheio**, o app avisa na hora de salvar: «O disco do Home Assistant está cheio. Nada foi salvo.» O que já estava guardado continua inteiro. Libere espaço e salve de novo.
@@ -807,7 +815,7 @@ Tudo fica num banco SQLite, o `/data/gerencia.db`, que entra no backup do Home A
 - **A cópia do dia**: uma vez por dia, o app guarda uma cópia do banco ao lado (`/data/gerencia-copia.db`). Se o banco estragar, o que não abrir volta dela.
 - **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no app.
   - As visões: `v_lancamentos`, `v_fixos`, `v_contas`, `v_categorias`, `v_investimentos`, `v_patrimonio`, `v_horas`, `v_beneficios`, `v_cofrinhos`, `v_financiamentos` e `v_uso_ia`.
-- **Os arquivos de antes do banco**: numa casa que já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
+- **Os arquivos de antes do banco**: em quem já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
 - **Voltar a uma versão do app sem o banco**: antes, toque em **Baixar ZIP**. Na versão antiga, use o **Importar** com esse arquivo. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.
 
 ### Começar do zero
@@ -819,13 +827,13 @@ Tudo fica num banco SQLite, o `/data/gerencia.db`, que entra no backup do Home A
 
 ## Quem abre este app
 
-Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem da casa abre o GerencIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
+Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem abre o GerencIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
 
 - Quem administra sempre abre.
 - Quem não pode abrir vê só um aviso, sem nenhum dado. O app confere isso em cada pedido, e uma tela que estava aberta fecha na hora.
-- Sem ninguém liberado, o nome GerencIA fica no menu só para quem administra. Quando você libera alguém, ele aparece no menu da casa toda, e quem não pode vê o aviso ao tocar.
+- Sem ninguém liberado, o nome GerencIA fica no menu só para quem administra. Quando você libera alguém, ele aparece no menu de todos, e quem não pode vê o aviso ao tocar.
 - Os outros apps deixam de mostrar um caminho para o GerencIA a quem não pode abrir.
-- A escolha fica fora do backup, porque os logins são desta casa.
+- A escolha fica fora do backup, porque os logins são só daqui.
 
 ## Teclas, toques e janelas
 
@@ -880,7 +888,7 @@ Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos
 Em **Mais › Configurações › Aparência**:
 
 - **Tema**: vale só para o aparelho. **Sistema**, o de início, segue o claro ou escuro do Home Assistant (fora dele, o do aparelho) e troca na hora. **Claro** e **Escuro** ficam fixos. O fundo e os cartões são os do tema do Home Assistant, os mesmos em todos os apps.
-- **Cor do app**: vale para a casa toda, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
+- **Cor do app**: vale para todos, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
 - **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o app aberto, e é a mesma em todos os apps (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
 
 ## Atalho no celular

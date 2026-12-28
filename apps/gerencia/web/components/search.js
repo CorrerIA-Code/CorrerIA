@@ -32,7 +32,7 @@ export const dobrarRot = (cabecas, escopo) => `<button type="button" class="dobr
 export const maisLead = t => `<p class="painel-lead">${t}</p>`;
 export const chave = (k, on, rotulo, acao = 'ajuste', fora = false) => `<button class="sw${on ? ' on' : ''}" data-a="${acao}" data-k="${k}" role="switch" aria-checked="${on}" aria-label="${esc(rotulo)}"${fora ? ' disabled' : ''}></button>`;
 export const DESLIGADAS_PADRAO = new Set(['dividir', 'reembolsos', 'financia', 'dicas_aviso', 'email', 'compras', 'openfinance', 'email_aviso', 'correria', 'op_aviso', 'hora_on', 'en_aviso', 'ben_auto', 'hora_aviso', 'conta_aviso', 'inv_aviso']);
-// 1.71.0 (padrão da família): toda linha com título tem um ícone pequeno antes dele
+// toda linha com título tem um ícone pequeno antes dele
 const ICONE_LINHA = { 'ias-guardar': 'lock', 'iac-futuras': 'card', ia: 'ia', email: 'mail', compras: 'card', openfinance: 'bank', 'lf-ir': 'receipt', op_aviso: 'send', en_aviso: 'send', sensores: 'activity', cor_dia: 'calendar', dicas: 'percent',
   prever_dia: 'fluxo', dividir: 'users', financia: 'hand-coins', reembolsos: 'banknote-down', 'lf-racha': 'users', 'lf-reemb': 'banknote-down', 'lf-gratis': 'hourglass', corrigir: 'refresh', dicas_auto: 'clock', dicas_aviso: 'send', email_aviso: 'send', conta_aviso: 'send', inv_aviso: 'send', oportunidades: 'target', bens: 'sofa', correria: 'zap', integracao: 'calendar-days', hora_on: 'clock', ben_auto: 'ia', hora_aviso: 'send', backup_auto: 'calendar-clock' };
 export const tituloLinha = (icone, titulo) => `<b>${ic(icone, 'ic-s')}${titulo}</b>`;
@@ -40,8 +40,8 @@ export const tituloLinha = (icone, titulo) => `<b>${ic(icone, 'ic-s')}${titulo}<
 export const rotuloCampo = (icone, titulo, id) => id ? `<label for="${id}">${ic(icone, 'ic-s')}${titulo}</label>` : `<div class="lbl">${ic(icone, 'ic-s')}${titulo}</div>`;
 export const linhaChave = (k, on, titulo, texto, acao, fora) => `<div class="linha-sw"><div>${tituloLinha(ICONE_LINHA[k] || 'toggle-right', titulo)}<span>${texto}</span></div>${chave(k, on, titulo, acao, fora)}</div>`;
 const TAG_SW = 'M8 0h20a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8L0 13V7z', FURO_SW = 'M9.7 10a2.7 2.7 0 1 0-5.4 0a2.7 2.7 0 1 0 5.4 0z';
-// A escolha de uma cor é uma só (a do app, na Aparência, a da categoria e a do banco): as 12 etiquetas com o nome embaixo, a escolhida com o
-// contorno e o ✓ (antes, nas janelas, eram bolinhas sem o nome)
+// A escolha de uma cor é uma só (a do app, na Aparência, a da categoria e a do banco): as 12 etiquetas com o nome embaixo, a escolhida com
+// o contorno e o ✓
 export const etiquetasCor = (atual, acao, rotulo) => `<div class="tag-cores" role="radiogroup" aria-label="${rotulo}">${PALETA.map(({ nome: n, fill: hex }) =>
   `<button type="button" class="tsw${atual === hex ? ' on' : ''}" role="radio" aria-checked="${atual === hex}" style="--a:${hex}" data-a="${acao}" data-v="${hex}">
     <svg viewBox="-5 -5 40 30" aria-hidden="true"><path class="sw-ring" d="${TAG_SW}"/><path class="sw-gap" d="${TAG_SW}"/><path class="sw-fill" d="${TAG_SW}${FURO_SW}"/><path class="sw-check" d="m14.6 10.3 3.2 3.2 6.5-6.9"/></svg>

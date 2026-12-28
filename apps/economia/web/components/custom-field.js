@@ -12,7 +12,7 @@ import { T_IC } from "./title-icons.js";
    un}), guarda(p) ({n, un, id: o do pronto}) e, com `ok` (o botão que confirma), o número só vale por ele. faixa(un): [o menor, o maior], quando não
    é de 1 ao PRAZO_MAX ----- */
 export var REP_UN = {dia:['dia', 'dias'], semana:['semana', 'semanas'], mes:['mês', 'meses']};
-// 1.151.0 (a distância das lojas em botões, com o Outro): o km também, com uma casa decimal (a vírgula ou o ponto)
+// o km também, com uma casa decimal (a vírgula ou o ponto)
 var UN_PRAZO = {dia:REP_UN.dia, semana:REP_UN.semana, mes:REP_UN.mes, km:['km', 'km']};
 export var PRAZO_MAX = {dia:365, semana:104, mes:120, km:30}, PRAZOS = {};
 export function virgula(n){ return String(n).replace('.', ','); }

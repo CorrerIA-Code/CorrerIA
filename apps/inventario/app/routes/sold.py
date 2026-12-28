@@ -33,7 +33,7 @@ def r_sold_parar(h, iid, query):
 def r_item_archive(h, iid, query):
     """POST /api/items/<id>/archive {on}: arquivar um consumível ou voltar a usar."""
     body = h.read_body() or {}
-    with store.STORE.lock:  # a revisão: o rev desta mudança, não o de outra que entrou no meio
+    with store.STORE.lock:  # o rev desta mudança, não o de outra que entrou no meio
         out = {"item": store.STORE.archive_item(iid, body.get("on") is not False, h.user()), "rev": store.STORE.data["rev"]}
     h.send_json(out)
 

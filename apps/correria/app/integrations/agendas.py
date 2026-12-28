@@ -1,13 +1,12 @@
-"""As agendas do Google e do Outlook e as listas do Google Tasks no site próprio, sem o Home Assistant (ele já tem as dele).
+"""As agendas do Google e do Outlook e as listas do Google Tasks no site próprio, sem o Home Assistant (que já tem as dele).
 
-Aqui ficam o login (google_conta.py e microsoft_conta.py) e as escolhas: que agendas e que listas aparecem. Quem lê e grava nelas é a ponte do site
-(site/app/lib/fora.js), que as mostra aos apps ao lado das dela: a cada minuto o CorrerIA leva até lá as escolhidas e o acesso de uma hora, pelo
-mesmo caminho do Home Assistant (POST /core/api/correria/agendas), e ouve como cada uma está. O acesso duradouro nunca sai daqui. No Home Assistant
-de verdade esse endereço não existe, e com a base da casa nele o site diz base «ha»: nos dois casos as chaves nem aparecem, porque as agendas do
-Google e do Outlook chegam pela integração dele.
+Aqui ficam o login (google_conta.py e microsoft_conta.py) e as escolhas: que agendas e que listas aparecem. Quem lê e grava nelas é a
+ponte do site (site/app/lib/fora.js): a cada minuto o CorrerIA leva até lá as escolhidas e o acesso de uma hora (POST
+/core/api/correria/agendas) e ouve como cada uma está. O acesso duradouro nunca sai daqui. No Home Assistant de verdade, ou com o site
+dizendo base «ha», as chaves nem aparecem.
 
-As escolhas ficam em /data/agendas.json, que entra no backup. Elas são da conta que entrou: com outra conta, começam de novo. Uma procura que falha
-ou volta sem nenhuma não muda as escolhas. Só biblioteca padrão."""
+As escolhas ficam em /data/agendas.json, que entra no backup. São da conta que entrou: com outra conta, começam de novo. Uma procura que
+falha ou volta vazia não muda as escolhas."""
 import hashlib
 import threading
 import time

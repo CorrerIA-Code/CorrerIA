@@ -57,7 +57,7 @@ def conferir_argumentos(nome, argumentos):
 
 def chamar(nome, argumentos, d, hoje=None, bens=None, extras="", moedas=None, luz=""):
     """Roda a ferramenta nos dados d (as de gravar mudam d). Devolve (texto para a IA, mudou). bens: os bens da casa do InventarIA, como a tela (o
-    bens_estado do server.py), para o patrimônio ser o mesmo da tela."""
+    bens_estado do apps.py), para o patrimônio ser o mesmo da tela."""
     hoje = hoje or date.today()
     f = definitions.POR_NOME.get(str(nome or ""))
     if not f:

@@ -43,8 +43,8 @@ export function aplicarBuscas() {
       if (nada) nada.hidden = !q || algum;
       continue;
     }
-    // Bens, Consumíveis e Vendas, as linhas dos itens; procurando, o grupo fechado abre, o que não tem nenhum some e os Vendidos abrem com o que
-    // casa (o campo vazio volta como estava) 1.139.0: Mais › Cômodos, pelo nome e pelo código; procurando, a alça some (arrastar com a lista
+    // Bens, Consumíveis e Vendas, as linhas dos itens; procurando, o grupo fechado abre, o que não tem nenhum some e os Vendidos abrem com
+    // o que casa (o campo vazio volta como estava). Mais › Cômodos, pelo nome e pelo código; procurando, a alça some (arrastar com a lista
     // filtrada confunde)
     if (k === "comodos") {
       let algum = false;

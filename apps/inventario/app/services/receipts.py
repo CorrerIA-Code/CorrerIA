@@ -240,8 +240,8 @@ def nota_categorias() -> dict:
 
 
 def _nfce_gasto_separado(ger, payload, total, parcelas, antes, chave_n) -> dict:
-    """IN-V01: o gasto direto no GerencIA, um lançamento para cada categoria, todos da mesma compra. O número da compra fica
-    na nota antes de ir: sem a resposta, o de antes sai (se entrou) e vai de novo, sem repetir. Guarda o que a pessoa escolheu."""
+    """o gasto direto no GerencIA, um lançamento para cada categoria, todos da mesma compra. O número da compra fica
+     na nota antes de ir: sem a resposta, o de antes sai (se entrou) e vai de novo, sem repetir. Guarda o que a pessoa escolheu."""
     info = gerencia.gerencia_recebe()
     if not info:
         raise settings.ApiError(409, settings.GERENCIA_NAO_COMPARTILHA)

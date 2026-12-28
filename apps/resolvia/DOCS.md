@@ -2,7 +2,9 @@
 
 # ResolvIA
 
-Um painel para as **listas de tarefas** da casa.
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/icon.png" width="96" alt=""></p>
+
+Um painel para as **listas de tarefas**.
 
 - **No Home Assistant**, são as listas de lá (`todo.*`): Lista de tarefas local, Shopping list, Alexa, Google Tasks, CalDAV… Nada é copiado: o ResolvIA mostra e edita as mesmas listas.
 - **Sem o Home Assistant**, as listas ficam no próprio site, e as do Google Tasks podem aparecer ao lado. Veja **No site próprio**.
@@ -15,7 +17,7 @@ No Home Assistant:
 2. Ative **Mostrar na barra lateral** (e, se quiser, **Watchdog**).
 3. Abra o **ResolvIA** pela barra lateral.
 
-Na casa nova, o **Agora** mostra **Vamos começar**: a primeira lista e, com ela, a primeira tarefa.
+No começo, o **Agora** mostra **Vamos começar**: a primeira lista e, com ela, a primeira tarefa.
 
 A barra de baixo tem **Agora**, onde o app abre, **Tarefas**, **Adicionar**, **Catálogo** e **Mais**. No celular, arrastar para o lado troca de aba.
 
@@ -36,6 +38,8 @@ Com a tela larga (1000 pixels ou mais), as abas de baixo viram uma **barra later
 No **Agora**, os cartões do lado da folha do caderno levam ao que mostram: **Atrasados** e **Para hoje**, ao cartão deles; **Próximo prazo** e **Mais cheia**, à lista. Os itens e as listas ficam em duas colunas, e as janelas abrem no meio da tela.
 
 ## Agora
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/agora.png" width="260" alt="O Agora"></p>
 
 A tela onde o app abre. No alto, o caderno diz quantos itens estão pendentes, em quantas listas, quantos são para hoje e quantos estão atrasados. Sem nada pendente, **Tudo resolvido**. Depois vêm **Atrasados** e **Hoje**, o **Comece por aqui**, **Amanhã**, **Próximos 7 dias**, **Mais adiante** e **Voltam sozinhas**.
 
@@ -83,9 +87,11 @@ No fim do Agora, dos Gráficos e do Relatório, **Ordem dos cartões** abre a li
 - Um cartão sem nada para mostrar, ou de uma opção desligada, não aparece e guarda o lugar.
 - Cada tela tem a sua ordem: mudar uma não muda a outra.
 - No **Agora**, cada pessoa tem a sua ordem e os seus escondidos, pelo login do Home Assistant.
-- Nos **Gráficos** e no **Relatório**, vale para a casa toda, no celular e no computador. O **Resumo** e o PDF seguem a tela.
+- Nos **Gráficos** e no **Relatório**, vale para todos, no celular e no computador. O **Resumo** e o PDF seguem a tela.
 
 ## Tarefas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/item.png" width="260" alt="Um item"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/importar.png" width="260" alt="Itens lidos pela IA"></p>
 
 A aba **Tarefas** mostra os pendentes de todas as listas que aparecem; as ocultas ficam fora. Digitar procura no texto, nas observações e, com o InventarIA, no cômodo e no equipamento, sem ligar para acentos nem para a ordem das palavras.
 
@@ -121,6 +127,8 @@ Nada vale antes do **Dividir**, e o **Desfazer** volta tudo. A tarefa ganha a et
 Pelo CorrerIA, peça «divide a faxina entre a Ana e o Beto»: ele mostra a proposta antes de gravar.
 
 ## Listas e itens
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/inicio.png" width="260" alt="As listas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/lista.png" width="260" alt="Uma lista"></p>
 
 Na aba **Catálogo**, as listas com mais itens pendentes vêm primeiro. O **Procurar nas listas** filtra pelo nome. O **Agrupar por** junta as listas, e o aparelho lembra:
 
@@ -162,7 +170,7 @@ No Novo item, «ligar para o dentista sexta às 10h» já vem com o prazo. O tre
 
 ### Lembrar alguém
 
-Em **Editar item**, o botão abre as pessoas da casa que têm o celular ligado no Home Assistant. A escolhida recebe «Ana lembrou», com o nome da tarefa e os botões **Concluir** e **Mais tarde (1 h)**. É um lembrete por tarefa a cada hora. O aviso sai do celular quando a tarefa é feita em qualquer lugar.
+Em **Editar item**, o botão abre as pessoas que têm o celular ligado no Home Assistant. A escolhida recebe «Ana lembrou», com o nome da tarefa e os botões **Concluir** e **Mais tarde (1 h)**. É um lembrete por tarefa a cada hora. O aviso sai do celular quando a tarefa é feita em qualquer lugar.
 
 ### Passos
 
@@ -184,7 +192,7 @@ No **Novo item** (em **Mais detalhes**) e no **Editar item**, escolha um ou mais
 Em **Mais › Listas**, toque na lista. A janela **Personalizar** tem o nome, a **Cor**, o **Ícone**, o **De quem é** e, em **Opções**, o **Mostrar a lista** e os **Prazos**.
 
 - **Sem cor** deixa a lista nas cores do tema, e **Sem ícone**, sem o quadrinho. **Padrão** volta à cor e ao ícone automáticos.
-- **De quem é** aparece com **Mais › Configurações › Opções › Exibição › De quem é** ligado: **Todos** (o de início) ou uma pessoa da casa. O aviso de prazos de uma lista com dono vai só para essa pessoa, e no CronologIA a lista só aparece para ela. Desligado, todas as listas valem para todos, e o que estava escolhido fica guardado. Se o CronologIA já tinha o dono de alguma lista, ele vem sozinho, uma vez.
+- **De quem é** aparece com **Mais › Configurações › Opções › Exibição › De quem é** ligado: **Todos** (o de início) ou uma pessoa. O aviso de prazos de uma lista com dono vai só para essa pessoa, e no CronologIA a lista só aparece para ela. Desligado, todas as listas valem para todos, e o que estava escolhido fica guardado. Se o CronologIA já tinha o dono de alguma lista, ele vem sozinho, uma vez.
 - Com o CronologIA, cada pessoa aparece na cor escolhida lá, em **Mais › Família**: nos botões, nos Filtros, no **Quem recebe**, no **Quem fez?** e no **Agrupar por**.
 
 ### O que dá para fazer em cada lista
@@ -241,7 +249,7 @@ Nas listas que não aceitam data (as da Alexa, a Shopping list), o prazo fica gu
 Em **Mais › Configurações › Opções › Prazos**, desligado de início. Uma vez por dia, no horário escolhido (08:00 de início, de meia em meia hora), cada pessoa recebe no celular o que vence hoje nas listas dela e nas de todos: um por linha, com o horário quando tem, e quantos estão atrasados. Tocar no aviso abre o **Agora**.
 
 - **Quando avisar**: **Na véspera**, **3 dias antes** ou **Outro** (até 30 dias) põem no mesmo aviso o que vence naquele dia, também quando nada vence hoje.
-- **Quem recebe**: um botão para cada pessoa da casa; toque para tirar ou pôr. De início, todos recebem. O aviso vai para os celulares ligados à pessoa no Home Assistant, em **Configurações > Pessoas**. Quem não tem aparece como «sem celular».
+- **Quem recebe**: um botão para cada pessoa; toque para tirar ou pôr. De início, todos recebem. O aviso vai para os celulares ligados à pessoa no Home Assistant, em **Configurações > Pessoas**. Quem não tem aparece como «sem celular».
 - **Testar no meu celular** manda o aviso de hoje para você, mesmo fora dos escolhidos.
 - Se nada vence para alguém, essa pessoa não recebe. Valem as listas que aparecem e que têm prazo.
 
@@ -275,7 +283,7 @@ Exemplo: «Passar pano» com **3 dias**. Você conclui no domingo, e ele volta c
 - Desligar a chave apaga todas as repetições, depois de avisar quantas são. Os itens continuam nas listas.
 - Repetições pausadas que sobraram de antes aparecem no mesmo lugar, com o botão **Apagar**.
 
-Para uma rotina com horário na agenda da casa, use a **Rotina da casa** do CronologIA.
+Para uma rotina com horário na agenda, use a **Rotina da casa** do CronologIA.
 
 ## Anexos
 
@@ -304,7 +312,7 @@ Para não usar, desligue **Mais › Configurações › Opções › Quem faz �
 
 Ligue em **Mais › Configurações › Opções › Quem faz**. Ao concluir uma tarefa de **Serviço externo**, o app pergunta quem fez, o telefone, o valor, o dia e a garantia do serviço. Ela começa nos 90 dias que a lei dá para reclamar; quem prometeu mais, escolha **6 meses**, **1 ano** ou **Outra data**. **Agora não** fecha sem guardar. Uma tarefa que volta toda semana, como a diarista, não pergunta.
 
-- Com o GerencIA, **Lançar no GerencIA** põe o valor lá como despesa paga, no dia do conserto, na categoria de manutenção se a casa tem uma. Vai uma vez só: mudou o valor depois, mude lá também.
+- Com o GerencIA, **Lançar no GerencIA** põe o valor lá como despesa paga, no dia do conserto, na categoria de manutenção se houver uma. Vai uma vez só: mudou o valor depois, mude lá também.
 - Na próxima tarefa do mesmo equipamento, ou com o mesmo nome em **Quem faz**, aparece quem consertou da outra vez, quanto cobrou, a garantia e o botão **WhatsApp**.
 - Tudo fica em **Mais › Consertos**, para corrigir, apagar ou pôr um conserto antigo (**Novo conserto**). Com o InventarIA, os consertos aparecem também na ficha do item.
 - O telefone fica só na casa: a IA e o CorrerIA sabem quem consertou, o valor e a garantia, mas não o telefone.
@@ -315,7 +323,7 @@ Com o **InventarIA**, cada tarefa pode dizer em que cômodo é e de que equipame
 
 **Usar cômodos**:
 
-- Cada tarefa pode ter um cômodo ou vários. **Todos** marca a casa inteira, e **Nenhum** limpa. Eles aparecem como etiquetas, na cor escolhida no InventarIA; com todos marcados, uma só: **Todos os cômodos**.
+- Cada tarefa pode ter um cômodo ou vários. **Todos** marca tudo, e **Nenhum** limpa. Eles aparecem como etiquetas, na cor escolhida no InventarIA; com todos marcados, uma só: **Todos os cômodos**.
 - Ao ler uma mensagem, uma foto ou o Falar, a IA sugere o cômodo de cada item, e dá para trocar. O **Sugerir com IA** junta o que dá para fazer no mesmo lugar.
 - O **CronologIA** mostra o cômodo das tarefas e pede o cômodo em **Novo › Tarefa**.
 
@@ -445,7 +453,7 @@ Em **Editar perguntas**, toque numa para mudar o texto; o ✕ tira, e **Adiciona
 
 ### «Como faço para…?»
 
-Na Conversa, pergunte como se faz ou onde fica uma coisa do ResolvIA, do seu jeito: «como faço para receber aviso do que vence hoje?», «onde ligo os pontos?», «dá para dividir as tarefas?». A resposta vem curta, tirada deste manual e do que está ligado na sua casa.
+Na Conversa, pergunte como se faz ou onde fica uma coisa do ResolvIA, do seu jeito: «como faço para receber aviso do que vence hoje?», «onde ligo os pontos?», «dá para dividir as tarefas?». A resposta vem curta, tirada deste manual e do que está ligado.
 Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um contorno; nada é ligado sozinho.
 Se o manual não fala do assunto, a resposta diz que não achou.
 
@@ -495,7 +503,7 @@ Sem IA configurada, a mensagem colada é separada por linhas, vírgulas e «e».
 
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
-- É **uma memória só, da casa, para todos os apps**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
+- É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
 - São até 60 frases de 240 letras. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
 - Ela funciona com um app só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
@@ -519,7 +527,7 @@ Os tipos: Ler mensagem colada, Ler fotos e PDF, Ler anexo da tarefa, Ler arquivo
 
 ## CorrerIA
 
-O **CorrerIA** junta os apps da casa na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o ResolvIA sem abrir o ResolvIA: «o que está atrasado?», «põe leite e café na lista de compras», «marca lavar o carro como feito, fui eu».
+O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o ResolvIA sem abrir o ResolvIA: «o que está atrasado?», «põe leite e café na lista de compras», «marca lavar o carro como feito, fui eu».
 
 1. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**. Começa desligado e não depende do **Usar IA**: quem pensa é a IA do CorrerIA ou a IA conectada a ele.
 2. No app CorrerIA, conecte o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o ResolvIA sozinho.
@@ -533,7 +541,7 @@ O **CorrerIA** junta os apps da casa na Conversa dele, no WhatsApp e em qualquer
 **O que dá para pedir**:
 
 - O resumo do dia (o que está atrasado, vence hoje e nos próximos 7 dias) e buscar tarefas por lista, texto, prazo ou cômodo.
-- As tarefas que se repetem, quanto vale cada uma no placar e quantas **cada pessoa** tem abertas, atrasadas e para hoje. As das listas de todos contam como da casa.
+- As tarefas que se repetem, quanto vale cada uma no placar e quantas **cada pessoa** tem abertas, atrasadas e para hoje. As das listas de todos contam como de todos.
 - Criar tarefas, várias de uma vez, com prazo, horário, observações, repetição, pontos, cômodos, equipamentos e quem faz, conforme o que a lista aceita e o que está ligado.
 - Editar, mover para outra lista, concluir, desfazer e apagar. Também várias de uma vez: o prazo, os cômodos, os equipamentos, quem faz ou a lista.
 - Ver o **Comece por aqui** ou pedir para a IA escolher de novo.
@@ -547,7 +555,7 @@ No **Hoje** do CorrerIA e nas rondas aparecem dois avisos: **Atrasadas crescendo
 
 ### Adicionar pelo CorrerIA
 
-No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os apps da casa. No ResolvIA, ele cria um **Item** ou uma **Lista**. A janela que abre é a do próprio ResolvIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
+No CorrerIA, o **Adicionar**, ao lado do **Tela cheia**, mostra os outros módulos. No ResolvIA, ele cria um **Item** ou uma **Lista**. A janela que abre é a do próprio ResolvIA, a mesma do **+**, por cima do CorrerIA. Salvou, ela fecha. O X, o Cancelar, o Esc, o Voltar e o toque fora fecham sem salvar; se você mudou algo, vem antes a pergunta **Salvar as mudanças?**.
 
 O CorrerIA aprende o endereço dessa janela quando você abre o ResolvIA uma vez. Antes disso, ele leva você ao ResolvIA, já com a janela aberta.
 
@@ -633,7 +641,7 @@ Restaurar volta os ajustes e as repetições; os itens das listas não mudam.
 
 Se faltar luz no meio de uma gravação ou o cartão de memória der defeito, o arquivo dos dados pode estragar. O app guarda uma cópia dele ao lado, que nunca apaga, e volta sozinho ao que há de mais novo que abre: uma versão anterior ou a cópia do dia.
 
-Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para a casa toda. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
+Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para todos. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
 O Baixar PDF também fica desligado, e o Relatório e os Gráficos mostram o aviso no lugar dos números.
 
 **Com o disco cheio**, uma faixa no alto de toda tela avisa que o que você mudar não fica guardado. O app tenta guardar de novo sozinho, a cada 30 segundos.
@@ -645,7 +653,7 @@ As tarefas continuam nas listas do Home Assistant. O que o app guarda fica num b
 - **A cópia do dia**: uma vez por dia, o app guarda uma cópia do banco ao lado (`/data/resolvia-copia.db`). Se o banco estragar, o que não abrir volta dela.
 - **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no app.
   - As visões: `v_listas`, `v_tarefas` (o que o app guarda de cada uma: prazo, pontos, cômodos, equipamentos, quem faz, observações e passos), `v_repeticoes`, `v_consertos`, `v_anexos`, `v_apagados`, `v_pendentes_desde`, `v_concluidas`, `v_dias`, `v_dias_das_pessoas`, `v_uso_ia` e `v_uso_ia_pedidos`. O prazo e as observações que a própria lista guarda ficam no Home Assistant: a **Planilha (CSV)** traz esses também.
-- **Os arquivos de antes do banco**: numa casa que já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
+- **Os arquivos de antes do banco**: em quem já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
 - **Voltar a uma versão do app sem o banco**: antes, toque em **Criar backup**. Na versão antiga, abra **Ver backups** e toque em **Restaurar**. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.
   O **Baixar ZIP** com o **Importar** também serve.
 
@@ -659,13 +667,13 @@ As tarefas continuam nas listas do Home Assistant. O que o app guarda fica num b
 
 ## Quem abre este app
 
-Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem da casa abre o ResolvIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
+Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem abre o ResolvIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
 
 - Quem administra sempre abre.
 - Quem não pode abrir vê só um aviso, sem nenhum dado. O app confere isso em cada pedido, e uma tela que estava aberta fecha na hora.
-- Sem ninguém liberado, o nome ResolvIA fica no menu só para quem administra. Quando você libera alguém, ele aparece no menu da casa toda, e quem não pode vê o aviso ao tocar.
+- Sem ninguém liberado, o nome ResolvIA fica no menu só para quem administra. Quando você libera alguém, ele aparece no menu de todos, e quem não pode vê o aviso ao tocar.
 - Os outros apps deixam de mostrar um caminho para o ResolvIA a quem não pode abrir.
-- A escolha fica fora do backup, porque os logins são desta casa.
+- A escolha fica fora do backup, porque os logins são só daqui.
 
 ## Teclas, toques e janelas
 
@@ -725,7 +733,7 @@ Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos
 Em **Mais › Configurações › Aparência**:
 
 - **Tema**: vale só para o aparelho. **Sistema**, o de início, segue o claro ou escuro do Home Assistant (fora dele, o do aparelho) e troca na hora. **Claro** e **Escuro** ficam fixos. O fundo e os cartões são os do tema do Home Assistant, os mesmos em todos os apps.
-- **Cor do app**: vale para a casa toda, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
+- **Cor do app**: vale para todos, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
 - **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o app aberto, e é a mesma em todos os apps (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
 
 ## Atalho no celular
@@ -762,6 +770,6 @@ O passo a passo do site está no manual do CorrerIA.
 
 O Home Assistant só deixa o ResolvIA abrir as pastas dele (`/data`, `share/resolvia` e `media/resolvia`), a Memória da IA (`share/familia`) e os avisos que os outros apps deixam em `share`. Nenhum outro programa roda dentro do app.
 
-O ResolvIA só mexe nas listas de tarefas do Home Assistant (`todo.*`) e usa a IA e a fala para texto de lá. Ele não lê nem controla nenhuma outra entidade da casa. As que ele cria são os sensores, só com **Criar sensores** ligado.
+O ResolvIA só mexe nas listas de tarefas do Home Assistant (`todo.*`) e usa a IA e a fala para texto de lá. Ele não lê nem controla nenhuma outra entidade. As que ele cria são os sensores, só com **Criar sensores** ligado.
 
 Na pasta `share`, ele grava os backups e o que os outros apps leem dele: se controla prazos, as listas sem prazo, os pontos e de quanto em quanto tempo cada tarefa volta. Do CronologIA e do InventarIA, ele só lê: o placar, as tarefas que vêm de lá e, com **Usar cômodos** ou **Usar equipamentos** ligado, os cômodos e os itens. O CorrerIA entra só pela chave da ligação e faz só o que a tela faz.

@@ -99,7 +99,7 @@ function blocoPerguntas(e) {
   return `${lista.length ? `<div class="ch-sug">${lista.map(t => `<button class="chip" data-a="ch-sug" data-v="${esc(t)}">${ic('sparkles', 'ic-s')}${esc(t)}</button>`).join('')}</div>` : ''}
       <button class="ch-ed-abrir" data-a="ch-ed-abrir">${ic('nova', 'ic-s')}Editar perguntas</button>`;
 }
-// 1.162.0 (o começo igual nos 8 apps): a casa nova. O passo certo é a IA, que sem ela ninguém responde; depois, o primeiro app
+// a casa nova. O passo certo é a IA, que sem ela ninguém responde; depois, o primeiro app
 const semNenhumaIA = e => !((e.ias || {}).lista || []).length && !(e.ia || {}).simulada;
 /* As telas que a resposta diz, cada uma com o Abrir. A do CorrerIA abre aqui mesmo (o abrecaminho.js, igual em todos os apps, abre a tela, a aba e o
    cartão e mostra o lugar); a de outro app, pelo /ir/… dele */
@@ -143,8 +143,8 @@ export function conversa(e) {
   if (M === null) corpo = '<p class="vazio">Abrindo…</p>';
   else if (!M.length && !c.enviando && FALTOU.conversa) corpo = cardDeNovo('conversa');
   else if (!M.length && !c.enviando) {
-    // Os passos para ligar um app (o botão Configurações abria as do próprio CorrerIA, onde não há o que ligar) 1.162.0 (o começo igual nos 8 apps):
-    // sem IA ou sem app, o «Vamos começar»
+    // Os passos para ligar um app (o botão Configurações abria as do próprio CorrerIA, onde não há o que ligar). Sem IA ou sem app, o
+    // «Vamos começar»
     if (!e.apps.length || semNenhumaIA(e)) corpo = comeco(e);
     else {
       corpo = `<div class="ch-vazio"><p>Pergunte ou peça algo aos apps${e.apps.some(a => (a.anexos || []).length) ? ', ou mande uma foto ou um PDF' : e.apps.some(a => (a.guarda || []).length) ? ', ou mande uma foto' : ''}.</p>
@@ -156,7 +156,7 @@ export function conversa(e) {
       ? `<a class="btn out ch-abrir" data-a="abrir-app" href="${esc(m.abrir.href)}" target="_top">${ic('link', 'ic-s')}${esc(m.abrir.texto || 'Abrir')}</a>` : '';
     // A última, para o que vem embaixo dela: o e-mail do governo que chega depois não esconde o Sim de uma mudança que espera
     const fim = M.map(m => !m.gov).lastIndexOf(true);
-    // A mudança que espera o sim (a última mensagem): o Sim e o Não para tocar, embaixo 1.25.0: o app que leu o arquivo pode não ser o do assunto:
+    // A mudança que espera o sim (a última mensagem): o Sim e o Não para tocar, embaixo. O app que leu o arquivo pode não ser o do assunto:
     // embaixo da resposta, um toque manda o mesmo arquivo a outro
     const outrosApps = (m, k) => k === fim && (m.outros || []).length && !c.enviando
       ? `<div class="ch-outros"><span>${ic('link', 'ic-s')}Era para outro app?</span>${m.outros.map(o => `<button class="btn out" data-a="ch-para" data-app="${esc(o.app)}" data-nome="${esc(o.nome)}">${ic('chev', 'ic-s')}${esc(o.nome)}</button>`).join('')}</div>` : '';

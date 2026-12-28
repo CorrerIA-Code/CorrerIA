@@ -22,7 +22,7 @@ Em **Mais › Configurações › Integrações › Caixas de som › Falar nas 
 
 ## Alexa
 
-As Alexas da casa falam os seus recados e guardam as mesmas listas dos apps, com o Home Assistant ou sem ele. Quem administra liga em **Configurações › Integrações › Alexa**:
+As Alexas falam os seus recados e guardam as mesmas listas dos apps, com o Home Assistant ou sem ele. Quem administra liga em **Configurações › Integrações › Alexa**:
 
 1. Num computador, toque em **Entrar na Amazon** e entre na sua conta.
 2. No fim, a página não abre: é assim mesmo. Copie o endereço dela, cole no CorrerIA e toque em **Ligar**. O endereço vale por 5 minutos.

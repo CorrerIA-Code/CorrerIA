@@ -6,6 +6,7 @@ import json
 import os
 import re
 import tempfile
+from pathlib import Path
 from datetime import date
 
 import e2e_lib
@@ -136,7 +137,7 @@ async def body(r, p):
     r.check(len(cons_d) > n0, "o que a casa não tinha entrou")
     r.check(IMEI not in json.dumps(r.data(), ensure_ascii=False), "o IMEI não está em nenhum item")
     cache = r.app.path("data", "nfce_cache.json")
-    r.check(os.path.exists(cache) and IMEI not in open(cache, encoding="utf-8").read(), "nem na nota guardada")
+    r.check(os.path.exists(cache) and IMEI not in Path(cache).read_text(encoding="utf-8"), "nem na nota guardada")
 
     # -- a mesma nota de novo: diz quando entrou, tudo desmarcado, com o selo
     await pg.locator('dialog[open] .nfce-pe [data-nfce="voltar"]').click()

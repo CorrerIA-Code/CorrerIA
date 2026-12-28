@@ -1,15 +1,11 @@
-"""A versão da casa tem uma falha grave que já
-foi corrigida?
-
-Uma vez por dia, o app lê as duas listas oficiais: a de alertas (alerts.home-assistant.io) e a de falhas corrigidas (os avisos de segurança do
-home-assistant/core, no GitHub). O que sai daqui é só o pedido das duas páginas, sem nada da casa; a versão dela é comparada aqui. Sem internet, vale
-o que já se sabia, e o app tenta de novo na hora seguinte.
+"""A versão da casa tem uma falha grave que já foi corrigida? Uma vez por dia, o app lê as duas listas oficiais: a de alertas
+(alerts.home-assistant.io) e os avisos de segurança do home-assistant/core, no GitHub. Sai daqui só o pedido das duas páginas, sem nada
+da casa. Sem internet, vale o que já se sabia, e tenta de novo na hora seguinte.
 
 Só conta o que a casa resolve atualizando o Home Assistant:
-- da lista de alertas, os do próprio Home Assistant (os outros são de uma integração: um serviço que saiu do ar) com a versão
-  que resolve;
-- da lista de falhas, as graves e as críticas do Core (os celulares, o Supervisor e o sistema têm a versão deles), com a versão
-  que corrige. As faixas são escritas à mão, cada uma de um jeito; a que não dá para entender fica de fora, sem alarme falso.
+- da lista de alertas, os do próprio Home Assistant (os outros são de uma integração) com a versão que resolve;
+- dos avisos de segurança, os graves e os críticos do Core, com a versão que corrige. As faixas são escritas à mão, cada uma de um jeito;
+a que não dá para entender fica de fora, sem alarme falso.
 
 O arquivo, fora do backup, guarda o que veio e a versão já avisada: a mesma correção, nas duas listas, avisa uma vez só."""
 import json

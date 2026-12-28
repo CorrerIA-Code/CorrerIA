@@ -180,8 +180,8 @@ export async function addWebPhoto(it) {
   await mudaItem(cur, body, before, got.file ? `Foto de ${siteOf(got.src)} adicionada${keys.length ? ", com os dados do produto" : ""}` : "Dados do produto preenchidos");
 }
 
-// ------------------------------------------------------------------ detalhe do item
-// 1.215.0: a ficha aberta já numa parte dela (o data-slot), com o foco no botão marcado de lá
+// ------------------------------------------------------------------ detalhe do item. A ficha aberta já numa parte dela (o data-slot), com
+// o foco no botão marcado de lá
 export let fichaEm = "";
 export function setFichaEm(v) { return (fichaEm = v); }
 export function abrirFichaEm(it, slot) { fichaEm = slot; nav(`#/i/${encodeURIComponent(it.id)}`); }

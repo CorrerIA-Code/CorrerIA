@@ -50,7 +50,7 @@ def assinatura_ok(segredo, corpo, cabecalho):
     if not segredo or not cabecalho or not str(cabecalho).startswith("sha256="):
         return False
     esperado = hmac.new(segredo.encode(), corpo, hashlib.sha256).hexdigest()
-    # a revisão: em bytes (o cabeçalho com uma letra fora do ASCII dava TypeError no compare_digest de texto)
+    # em bytes: no compare_digest de texto, um cabeçalho com uma letra fora do ASCII dá TypeError
     return hmac.compare_digest(esperado.encode(), str(cabecalho)[7:].strip().lower().encode("utf-8", "replace"))
 
 

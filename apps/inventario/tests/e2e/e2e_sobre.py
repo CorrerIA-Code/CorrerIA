@@ -5,6 +5,7 @@ as cinco de antes)."""
 import os
 import re
 import sys
+from pathlib import Path
 
 from e2e_lib import OVERFLOW, SIZES, helpers, main
 
@@ -27,7 +28,7 @@ APPS = [
 WHY = ("Porque eu sou um programador sem tempo: vivo na correria. Então eu uso a IA para rodar tudo isso aqui. "
        "Ela escreve, testa e publica; eu dou as ideias e reclamo dos botões tortos.")
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-VERSION = re.search(r'^version:\s*"?([\d.]+)', open(os.path.join(ROOT, "config.yaml"), encoding="utf-8").read(), re.M).group(1)
+VERSION = re.search(r'^version:\s*"?([\d.]+)', Path(os.path.join(ROOT, "config.yaml")).read_text(encoding="utf-8"), re.M).group(1)
 
 # o que fica dentro da página: nenhum pedaço passa da borda da coluna
 INSIDE = """() => { const page = document.querySelector('.about').getBoundingClientRect();

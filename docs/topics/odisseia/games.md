@@ -1,6 +1,6 @@
 ## Novidades dos jogos
 
-Em **Configurações › Opções › Novidades dos jogos** (desligada de início; aparece com o **Usar IA** e os **Jogos** ligados). A IA procura na internet as novidades dos jogos que a casa acompanha: atualizações, temporadas, expansões, eventos, o fim dos servidores e anúncios. Cada uma tem um resumo curto, a data e o link da fonte. São só as dos últimos 6 meses e as já anunciadas, até 4 por jogo.
+Em **Configurações › Opções › Novidades dos jogos** (desligada de início; aparece com o **Usar IA** e os **Jogos** ligados). A IA procura na internet as novidades dos jogos que você acompanha: atualizações, temporadas, expansões, eventos, o fim dos servidores e anúncios. Cada uma tem um resumo curto, a data e o link da fonte. São só as dos últimos 6 meses e as já anunciadas, até 4 por jogo.
 
 - **Quem é acompanhado**: os jogos em **Quero jogar** entram sozinhos. Na ficha, **Deixar de fora** tira e **Acompanhar** põe de volta. Um **Jogado** só entra com o **Acompanhar**.
 - **Mais › Pesquisas da IA**: os jogos acompanhados, primeiro os que têm novidade **Nova**, e os **Deixados de fora**. **Os que faltam** procura até 8 jogos por vez, os mais antigos primeiro; os conferidos há menos de 3 dias ficam para a próxima. **Todos** confere também esses. **Limpar** apaga as novidades achadas.
@@ -34,7 +34,7 @@ Se uma loja mudar o acesso, aparece «A Steam mudou o acesso» só nela. **Desco
 
 Também em Integrações:
 
-- **Menor preço** (desligado de início): o melhor preço de agora e o menor de todos dos jogos em **Quero jogar** e da lista de desejos da Steam, sem os que a casa já tem. Com a chave grátis do [IsThereAnyDeal](https://isthereanydeal.com/apps/my/) (crie um app e copie a **API key**), as lojas do Brasil, em reais; sem ela, a [CheapShark](https://www.cheapshark.com), em dólar.
+- **Menor preço** (desligado de início): o melhor preço de agora e o menor de todos dos jogos em **Quero jogar** e da lista de desejos da Steam, sem os que você já tem. Com a chave grátis do [IsThereAnyDeal](https://isthereanydeal.com/apps/my/) (crie um app e copie a **API key**), as lojas do Brasil, em reais; sem ela, a [CheapShark](https://www.cheapshark.com), em dólar.
 - **Conferir a cada**: Só quando eu pedir, Todo dia (de início), A cada 3 dias, Toda semana ou **Outro**, de 1 a 365 dias, no **Horário** escolhido. **Conferir agora** faz na hora.
 - **Avisar no celular** (desligado de início): um aviso com os jogos que entraram em promoção, com desconto e até 10% acima do menor preço de todos. É um aviso por queda, para quem estiver em **Quem recebe**.
 - **Grátis na Epic** (desligado de início): os grátis da semana na Epic Games Store, no Agora, olhados de 6 em 6 horas, com um **Avisar no celular** só dele.

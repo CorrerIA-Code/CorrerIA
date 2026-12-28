@@ -15,9 +15,8 @@ export function matches(it, toks) {
   return toks.every((t) => hay.includes(t));
 }
 
-// -- busca
-// o tipo, na busca (só quando há bens): os itens da casa ou um grupo de Mais > Bens; num tipo de bem, sem cômodo e categoria
-// 1.78.0: só os tipos que há (os itens da casa, os grupos dos bens e os consumíveis); com um só, sem o filtro
+// -- busca o tipo, na busca (só quando há bens): os itens da casa ou um grupo de Mais > Bens; num tipo de bem, sem cômodo e categoria. Só
+// os tipos que há (os itens da casa, os grupos dos bens e os consumíveis); com um só, sem o filtro
 export const tipos = () => { const t = [itensOn() && ["casa", "Itens da casa"], ...(D.bensItems.length ? [["imoveis", "Imóveis"], ["veiculos", "Veículos"], ["outros", "Outros bens"]] : []),
   D.consItems.length && ["consumiveis", "Consumíveis"], D.arqItems.length && ["arquivados", "Consumíveis arquivados"]].filter(Boolean); return t.length > 1 ? [["", "Todos os tipos"], ...t] : []; };
 export const tipoBens = (t) => t === "imoveis" || t === "veiculos" || t === "outros";
@@ -41,12 +40,12 @@ export function tipoDaBusca(q) {
 export function filtrosDe(tipo) {
   const room = tipoCons(tipo) ? consComodoOn() : !tipoArea(tipo) && itensOn();
   const cats = tipo === "casa" ? catsCasa(...D.items.filter((i) => !isArea(i.room)).map((i) => i.cat)) : tipoCons(tipo) ? CCATS : [];
-  // IN-R04: o Mostrar › Emprestados, só com algum
+  // o Mostrar › Emprestados, só com algum
   return { room, cats, falta: base.name === "itens", emp: base.name === "itens" && D.items.some((i) => i.lentTo && !isArea(i.room)) };
 }
 /* IN-R03, o que falta preencher: o Falta dos Filtros da tela Itens. Pode marcar mais de um, e aparece quem tem qualquer uma das faltas marcadas (o
    endereço guarda: falta=foto,nota). O app não guarda o que é cada anexo: a nota se conhece pelo nome do arquivo, e um nome que não diz nada vale
-   como nota (a mesma conta do tem_nota do ferramentas.py) */
+   como nota (a mesma conta do tem_nota do definitions.py) */
 const FALTA = [["foto", "Sem foto", "image"], ["valor", "Sem valor", "wallet"], ["nota", "Sem nota", "receipt"]];
 const D_NOTA = "\\b(?:nota fiscal|cupom fiscal|nfc?-?e)\\b"; // nos detalhes: o que a leitura de uma nota escreve (e o que escrevia antes)
 const COM_NOTA = new RegExp(D_NOTA), SEM_NOTA = new RegExp(`sem (?:a |o )?${D_NOTA}`, "g");
@@ -67,7 +66,7 @@ const noComodo = (it, rid) => it.room === rid || (isCons(it.room) && usadoEm(it)
 // do tipo; a de antes que não vale mais vira Nenhum.
 function buscaOpcoes(q) {
   const tipo = tipoDaBusca(q), F = filtrosDe(tipo);
-  // 1.110.0 (PADROES.md, "O alto das listas"): o Nenhum (de início) por último
+  // o Nenhum (de início) por último
   return [...(F.room ? [["comodo", "Cômodo", "rooms"]] : []), ...(F.cats.length ? [["cat", "Categoria", "grid"]] : []),
     ...(tipo === "" && tipos().length ? [["tipo", "Tipo", "layers"]] : []), ["", "Nenhum", "sort"]];
 }
@@ -161,7 +160,7 @@ document.addEventListener("click", (e) => {
   sfMarcar(grupo, b.dataset.sf);
   sel.dispatchEvent(new Event("change", { bubbles: true }));
 });
-/** 1.110.0 (PADROES.md): o Filtros fechado diz o que está escolhido (o tipo, o cômodo, a categoria e o que falta; a ordem não). */
+/** o Filtros fechado diz o que está escolhido (o tipo, o cômodo, a categoria e o que falta; a ordem não). */
 export function filtrosVal(q, TIPOS, tipo, F) {
   const v = [];
   // o tipo sempre (também o «Todos os tipos» do começo); o cômodo e a categoria quando escolhidos

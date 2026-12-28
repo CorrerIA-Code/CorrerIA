@@ -1,20 +1,17 @@
-"""A central do CorrerIA. Os outros 7 apps usam as
-chaves do Gemini, do Claude e do ChatGPT daqui sem nunca recebê-las: o CorrerIA publica share/correria/central.json (sem segredo: o
-endereço e as rotas) e atende as rotas /api/central/* com a chave que cada app já grava no share/<app>/correria.json.
+"""A central do CorrerIA: os outros 7 apps usam as chaves do Gemini, do Claude e do ChatGPT daqui sem nunca recebê-las. O CorrerIA publica
+share/correria/central.json (sem segredo: o endereço e as rotas) e atende:
 
 - POST /api/central/embeddings {textos, tipo} → {modelo, dim, vetores}: comparar pelo sentido (Gemini).
-- POST /api/central/buscar {pergunta, instrucoes, formato, ia?} → {texto, dados?, fontes, modelo}: a busca com fonte (a Busca do
-  Google do Gemini ou a busca na web do Claude ou do ChatGPT).
+- POST /api/central/buscar {pergunta, instrucoes, formato, ia?} → {texto, dados?, fontes, modelo}: a busca com fonte.
 - POST /api/central/gerar {ia, task_name, instructions, structure?, anexos?} → {data, ia, modelo, uso}: o mesmo pedido do
-  ai_task.generate_data, só que pelo Claude, pelo Gemini ou pelo ChatGPT daqui (os apps trocam só o caminho).
-- POST /api/central/transcrever {audio, ia?} → {texto, modelo, uso}: o Falar dos apps pelo Gemini ou, com ia:
-  correria.chatgpt, pelo ChatGPT (só com ele nas falas do central.json). Com vozes: true, só o Gemini
-  (uma parte de até VOZES_S segundos do Gravar conversa do MemorIA), também vozes: [{voz, texto}].
+ai_task.generate_data.
+- POST /api/central/transcrever {audio, ia?} → {texto, modelo, uso}: o Falar dos apps; com vozes: true (só o Gemini, até VOZES_S
+segundos), também vozes: [{voz, texto}].
 
-Cada pedido leva Authorization: Bearer <a chave do correria.json do app> (comparada em tempo constante) e X-App: <o id do app>. 401: a chave não
-confere; 403: a chave «Os apps podem usar estas chaves» está desligada; 429 {espera}: o limite do dia (gerar, buscar, transcrever) ou do minuto
-(embeddings) de cada app; 503 {erro}: sem a chave ou o provedor fora; 502 {erro}: o provedor recusou ou respondeu fora do formato; 400 {erro}: o
-pedido. O contrato inteiro está no CONTRATO.md («Central do CorrerIA (v1)»). Só biblioteca padrão."""
+Cada pedido leva Authorization: Bearer <a chave do correria.json do app> (comparada em tempo constante) e X-App: <o id do app>. 401: a
+chave não confere; 403: «Os apps podem usar estas chaves» está desligada; 429 {espera}: o limite do dia ou do minuto do app; 503: sem a
+chave ou o provedor fora; 502: o provedor recusou ou respondeu fora do formato; 400: o pedido. O contrato inteiro está no
+contract-central.md, na skill ai-standards."""
 import base64
 import binascii
 import contextlib
@@ -93,9 +90,9 @@ def _erro(status, msg, **extra):
 
 
 def tarefa(app, nome):
-    """O que o app pediu, do task_name que ele manda ("GerencIA: ler holerite" → "ler holerite"), para o Uso da IA dizer o que gasta. Sem o nome do
-    app, sem o site ou o serviço do fim ("ofertas de x.com" e "promoções do Banco Azul" → "ofertas", "promoções"), em minúsculas, só letras,
-    números e espaços, até 40 letras. Sem nome (ou só o nome do app): vazio, e a linha fica com o nome de sempre."""
+    """O que o app pediu, tirado do task_name ("GerencIA: ler holerite" → "ler holerite"), para o Uso da IA dizer o que gasta. Sem o nome do
+    app nem o site ou o serviço do fim ("ofertas de x.com" → "ofertas"), em minúsculas, até 40 letras. Vazio: a linha fica com o nome de
+    sempre."""
     t = re.sub(r"^[^:·]{1,30}[:·]\s*", "", str(nome or "")).strip()
     m = re.match(r"(.+?)\s+(?:de|da|do|das|dos|na|no|em)\s+(\S.*)$", t)
     if m and ("." in m.group(2) or m.group(2)[:1].isupper()):
@@ -373,9 +370,8 @@ class Central:
 
 
 class Custos:
-    """O custo estimado das chamadas diretas (o Claude, o Gemini e o ChatGPT daqui, a central dos apps e, depois, a Conversa), em
-    /data/custo_ia.json: por dia e por tipo, os tokens (entrada, saída, cache lido e gravado), as buscas e os US$. E os modelos que responderam
-    sem estar na tabela de preços (sem_preco): os tokens deles contam, o custo não."""
+    """O custo estimado das chamadas diretas (a Conversa, a central dos apps e o resto), em /data/custo_ia.json: por dia e por tipo, os
+    tokens, as buscas e os US$. sem_preco: os modelos que responderam sem estar na tabela de preços; os tokens deles contam, o custo não."""
     CAMPOS = ("chamadas", "entrada", "saida", "cache_lida", "cache_gravada", "buscas")
 
     def __init__(self, arq, ler=None, gravar=None):

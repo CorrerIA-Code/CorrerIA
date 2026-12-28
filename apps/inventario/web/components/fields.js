@@ -6,8 +6,8 @@ import { oti } from "./item-row.js";
 
 // ------------------------------------------------------------------ janelas (dialog) com botão voltar do celular
 export const stack = [];
-// 1.61.2 (padrão da família): numa janela, cada campo de escolhas (.field.dobravel) fecha e abre num toque no título,
-// com a seta; fechado, só o título. O aparelho lembra os fechados (inv:campos), pelo título.
+// numa janela, cada campo de escolhas (.field.dobravel) fecha e abre num toque no título, com a seta; fechado, só o título. O aparelho
+// lembra os fechados (inv:campos), pelo título.
 const camposFechados = () => new Set(LS.get("campos", []));
 // e o título de cada campo com o ícone pelas palavras dele, quando não traz o seu (o padrão da família)
 const ICONE_CAMPO = [[/^Fotos/, "image"], [/^Nome|^Tarefa|^Título/, "edit"], [/^Detalhes|^Observa/, "report"], [/^Tipo|^Categoria/, "grid"],
@@ -36,7 +36,7 @@ export function iconesCampos(root) {
     // Trazer de mensagem ou foto (.imp-tiles)
     if (l && !nomePrincipal(l) && f.querySelector(":scope > .phs, :scope > .chips, :scope > .pick-grid, :scope > .seg, :scope > .row3, :scope > .swatches, :scope > .imp-tiles, :scope > [data-slot='rphotos']")) f.classList.add("dobravel");
   }
-  // 1.83.0 (como nos outros apps): na janela do item, o texto longo e as caixas de seleção também fecham pelo título
+  // na janela do item, o texto longo e as caixas de seleção também fecham pelo título
   for (const f of root.querySelectorAll("form[data-ed-form] .form > .field, form[data-ed-form] .form > .row2 > .field")) {
     const l = f.querySelector(":scope > label:not(.sr)");
     const campo = f.querySelector(":scope > textarea.textarea, :scope > select");
@@ -122,11 +122,11 @@ export function diasAte(v) {
   const h = new Date();
   return Math.round((new Date(+m[1], +m[2] - 1, +m[3]) - new Date(h.getFullYear(), h.getMonth(), h.getDate())) / 864e5);
 }
-/* IN-P01: a garantia que o cartão dá a mais (Integrações › GerencIA; vem desligada). O ate é a conta do cartao.py, gravada no item. Só com o bilhete
-   emitido a garantia do item vai até a do cartão (o garantia_ate do server.py) */
+/* a garantia que o cartão dá a mais (Integrações › GerencIA; vem desligada). O ate é a conta do cartao.py, gravada no item. Só com o
+   bilhete emitido a garantia do item vai até a do cartão (o garantia_ate do warranty.py) */
 export const cartaoOn = () => S.settings.garantia_cartao === true && garOn();
-export const vendaOn = () => S.settings.venda_apps === true && correriaOn() && S.venda === true; // IN-Q03: Vendeu? O resto vai junto
-export const notaOn = () => S.settings.nota_email === true && correriaOn() && anxOn() && (S.nota || {}).meu === true; // IN-Q02: a nota no e-mail
+export const vendaOn = () => S.settings.venda_apps === true && correriaOn() && S.venda === true; // Vendeu? O resto vai junto
+export const notaOn = () => S.settings.nota_email === true && correriaOn() && anxOn() && (S.nota || {}).meu === true; // a nota no e-mail
 export const cartaoDe = (it) => (cartaoOn() && it && it.card && it.card.ate && !isCons(it.room) ? it.card : null);
 export const garAte = (it) => { const c = cartaoDe(it); return String((c && c.bilhete ? c.ate : it && it.warranty) || ""); };
 export const bilhetesFaltam = () => D.pat.map((it) => [cartaoDe(it) && !it.card.bilhete ? diasAte(it.warranty) : null, it]).filter(([n]) => n !== null && n >= 0)
@@ -134,7 +134,7 @@ export const bilhetesFaltam = () => D.pat.map((it) => [cartaoDe(it) && !it.card.
 // quantos dias faltam para a garantia acabar (negativo: acabou); null sem garantia
 export const garDias = (it) => (garOn() ? diasAte(garAte(it)) : null);
 export const garTxt = (it) => { const n = garDias(it); return n == null ? "" : garBr(garAte(it)) + (n < 0 ? " · acabou" : n === 0 ? " · acaba hoje" : n <= 60 ? ` · ${n === 1 ? "falta 1 dia" : `faltam ${n} dias`}` : ""); };
-// IN-S01: o prazo que vale agora no que veio pela internet (a conta do devolucao.py): 7 dias para devolver, contados do dia em que chegou; depois,
+// o prazo que vale agora no que veio pela internet (a conta do devolucao.py): 7 dias para devolver, contados do dia em que chegou; depois,
 // 90 para reclamar de defeito, contados da chegada ou do fim da garantia. null sem prazo
 const DESISTIR = 7, DEFEITO = 90;
 export function prazoDe(it) {

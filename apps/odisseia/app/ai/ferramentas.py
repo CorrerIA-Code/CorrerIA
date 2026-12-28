@@ -520,7 +520,7 @@ def resumo(d, pessoas, hoje=None):
     if prox:
         out.append("Episódios que saem nos próximos 14 dias:")
         out += [f"- {R.data_br(p['data'])}: {p['serie']} {R.ep_txt(p['temp'], p['ep'])}" for p in prox[:12]]
-    # Os jogos em Quero jogar que saem nos próximos 30 dias (a etapa Vão sair das rondas do CorrerIA 1.37.0)
+    # Os jogos em Quero jogar que saem nos próximos 30 dias (a etapa Vão sair das rondas do CorrerIA)
     ate_j = (hoje + timedelta(days=30)).isoformat()
     filmes, jogos = ([t for _, t in R.saem(d, hoje.isoformat(), ate_j, (k,))] for k in ("filme", "jogo"))
     if filmes:
@@ -701,7 +701,7 @@ def chamar(nome, args, d, pessoas, pessoa=None, det=None, agora=None, novas=None
             if "categoria" in a:
                 campos["categoria"] = R.achar_categoria(d, t["tipo"], a["categoria"])
             if "temporada" in a or "episodio" in a:
-                # a revisão: outra temporada sem o episódio ficava com o episódio da temporada de antes (T3 E7 de quem viu T2 E7)
+                # outra temporada sem o episódio ficava com o episódio da temporada de antes (T3 E7 de quem viu T2 E7)
                 de = _de_quem(t, a, d, pessoas, pessoa)
                 era = R.onde_parou(t, de)
                 if t["tipo"] == "serie" and "episodio" not in a and a["temporada"] and a["temporada"] != era[0]:

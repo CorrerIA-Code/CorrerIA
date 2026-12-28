@@ -8,7 +8,7 @@ import { LS, corCat, corRoom, esc, ic, int, plural } from "../helpers/format.js"
 import { agruparHtml, dobrarGrupos, grupoHtml } from "./goods.js";
 import { CONS_FRASE, emptyMark } from "./home.js";
 
-// -- Consumíveis (Mais > Consumíveis): o que se gasta e se compra de novo, por categoria, com a quantidade 1.157.0: os consumíveis arquivados, no
+// -- Consumíveis (Mais > Consumíveis): o que se gasta e se compra de novo, por categoria, com a quantidade. Os consumíveis arquivados, no
 // fim, recolhidos
 function arquivadosHtml() {
   if (!D.arqItems.length) return "";

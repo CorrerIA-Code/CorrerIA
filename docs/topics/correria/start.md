@@ -1,12 +1,16 @@
 # CorrerIA
 
-Os apps da casa num lugar só, para perguntar e pedir:
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/icon.png" width="96" alt=""></p>
+
+Os módulos num lugar só, para perguntar e pedir:
 
 - na **Conversa** da tela do CorrerIA;
-- no **WhatsApp**, num contato da casa: «quanto gastei com mercado este mês?», «lança 45 de mercado», «marca a tarefa do lixo como feita»;
+- no **WhatsApp**, num contato: «quanto gastei com mercado este mês?», «lança 45 de mercado», «marca a tarefa do lixo como feita»;
 - em outras IAs, como um **conector MCP**.
 
-Cada app, com a opção **CorrerIA** ligada nele, diz o que dá para ler e mudar. A IA usa o que precisa. Funciona no Home Assistant ou sem ele, num site da casa com os 8 apps (veja **No site próprio**).
+Cada app, com a opção **CorrerIA** ligada nele, diz o que dá para ler e mudar. A IA usa o que precisa. Funciona no Home Assistant ou sem ele, no site próprio com todos os módulos (veja **No site próprio**).
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/apps.png" width="260" alt="Os módulos"></p>
 
 ## Primeiros passos
 
@@ -28,7 +32,7 @@ De início, a **Tela cheia**, o **YouTube** dela e as **Rondas** vêm desligados
 
 ### Adicionar
 
-O **Adicionar**, no alto, abre a lista dos apps da casa. Passe o mouse num deles, ou toque nele no celular, e aparece o que dá para criar: um item, um compromisso, uma despesa, uma tarefa… O do próprio CorrerIA cria um **Quadro** ou uma **Ronda**. A janela que abre é a do app. Salvou, ela fecha e aparece «Salvo no InventarIA»; no **Adicionar e abrir outro**, fica aberta para o próximo.
+O **Adicionar**, no alto, abre a lista dos módulos. Passe o mouse num deles, ou toque nele no celular, e aparece o que dá para criar: um item, um compromisso, uma despesa, uma tarefa… O do próprio CorrerIA cria um **Quadro** ou uma **Ronda**. A janela que abre é a do app. Salvou, ela fecha e aparece «Salvo no InventarIA»; no **Adicionar e abrir outro**, fica aberta para o próximo.
 
 - O X, o **Voltar**, o **Esc** e o toque fora fecham; se você escreveu algo, o app pergunta antes. Fechada sem salvar, a janela volta para a lista.
 - Um app apagado diz o porquê: **Integração desligada**, **Atualize o app** ou **Abra pelo Home Assistant**.

@@ -66,8 +66,8 @@ export const S = {
   ass: { r: null, id: '', fonte: 'netflix', texto: '', quem: [], lendo: false, erro: '', aba: '', g: {}, certos: true, marcas: {}, timer: 0, pedindo: false },  // Importar o que já vi
   ia: null, conv: null, ch: { texto: '', anexos: [], enviando: false, fala: '', rolar: false, rapidas: false, editando: null }, mem: null, uso: null,
 };
-// Sem rede, o navegador responde em inglês («Failed to fetch»); a frase da família, num lugar só. O app reiniciando e a sessão que acabou chegam
-// numa página do Home Assistant, e não em JSON: cada um diz o que houve (antes, «Erro 502», ou a tela quebrava com a página no lugar dos dados)
+// Sem rede, o navegador responde em inglês («Failed to fetch»); a frase da família, num lugar só. O app reiniciando e a sessão que acabou
+// chegam numa página do Home Assistant, e não em JSON: cada um diz o que houve
 export const FORA_DO_AR = { rede: `Sem conexão com o ${globalThis.appsDoSite?.casa().onde || "Home Assistant"}. Tente de novo.`, app: 'O OdisseIA não respondeu. Espere um pouco e tente de novo.',
   sessao: `A sessão do ${globalThis.appsDoSite?.casa().onde || "Home Assistant"} expirou. Recarregue a página.` };
 const foraDoAr = k => Object.assign(new Error(FORA_DO_AR[k]), { semRede: true });

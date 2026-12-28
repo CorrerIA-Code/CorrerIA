@@ -1,15 +1,10 @@
-"""CorrerIA: junta os apps da CorrerIA Code no WhatsApp (a API oficial da Meta) e em qualquer IA com MCP.
-Cada app publica as suas ferramentas (share/<app>/correria.json); no WhatsApp e na conversa da tela, a IA do Home
-Assistant usa essas ferramentas (ia.py) e as mudanças só acontecem depois do "sim" da pessoa; o Claude e o Gemini
-chamam as mesmas ferramentas pelo MCP (mcp.py), com o login aprovado no painel (oauth.py).
+"""CorrerIA: junta os apps da casa no WhatsApp (a API oficial da Meta), na Conversa e em qualquer IA com MCP. Cada app publica as suas
+ferramentas (share/<app>/correria.json), e as mudanças só acontecem depois do «sim» da pessoa.
 
-Dois servidores (só biblioteca padrão do Python):
-- a tela, pelo painel do Home Assistant (ingress, porta 8099): configuração, quem conversa, os apps, o Claude e o Gemini
-  e as últimas mensagens;
-- a porta pública (8443, https com o certificado do Duck DNS em /ssl): o webhook da Meta (/webhook, com a assinatura
-  conferida) e, com o Claude e o Gemini ligados, o MCP (/mcp) e o login (/.well-known/*, /registrar, /autorizar,
-  /token); o resto responde 404.
-"""
+Dois servidores, só com a biblioteca padrão do Python:
+- a tela, pelo painel do Home Assistant (ingress, porta 8099);
+- a porta pública (8443, https com o certificado em /ssl): o webhook da Meta (/webhook, com a assinatura conferida) e, com as IAs de fora
+ligadas, o MCP (/mcp) e o login (/.well-known/*, /registrar, /autorizar, /token); o resto responde 404."""
 import os
 import settings
 from shared import mudanca
@@ -116,7 +111,7 @@ class Tela(Pedido):
         return context.CHROME.encaminhar(self)
 
     def central(self):
-        """A central (embeddings, buscar, gerar e, 1.164.0, transcrever) para os outros apps: a chave e o X-App de cada um no lugar do painel."""
+        """A central (embeddings, buscar, gerar e transcrever) para os outros apps: a chave e o X-App de cada um no lugar do painel."""
         try:
             corpo = self.corpo_json()
         except ValueError as e:
@@ -227,8 +222,8 @@ class Tela(Pedido):
                     if 2 <= parc <= 120:
                         args["parcelas"] = parc
                         args["parcela_atual"] = 1
-                        # O total da nota, para as parcelas somarem o total (R$ 100,00 em 3 vezes dava R$ 99,99). Um GerencIA de antes da 1.192.0 não
-                        # conhece o valor_total e recusaria o lançamento: fica o valor de cada uma
+                        # O total da nota, para as parcelas somarem o total (3 × R$ 33,33 perde um centavo). O GerencIA que não conhece o
+                        # valor_total recusaria o lançamento: nele fica o valor de cada uma
                         total = round(float(c.get("valor_total") or 0), 2)
                         if total > 0 and now.ferramenta_aceita(ger, "lancar", "valor_total"):
                             args["valor_total"] = total
@@ -415,13 +410,13 @@ class Tela(Pedido):
                 dados_r = round_steps.relatorio_rondas_dados(pessoa, periodo=periodo, ronda_id=ronda_id, de=(qs.get("de") or [""])[0], ate=(qs.get("ate") or [""])[0])
             except ValueError as e:  # O Outro sem as duas datas, ou com o De depois do Até; Os dados sem abrir
                 return self.enviar(400, {"erro": str(e)})
-            # Com historico=0 (a chave Mostrar histórico desligada na tela), sem o Histórico; sem o parâmetro, como antes
+            # Com historico=0 (a chave Mostrar histórico desligada), sem o Histórico
             if (qs.get("historico") or ["1"])[0] == "0":
                 dados_r = dict(dados_r, historico=[])
             if p == "/api/relatorio":
                 return self.enviar(200, dados_r)
             cor = (qs.get("cor") or ["#FF5A4F"])[0]
-            # Os gráficos da casa, os mesmos da tela (o casa_graficos dos Gráficos, guardado 10 minutos) 1.166.0: na ordem da tela e sem os
+            # Os gráficos da casa, os mesmos da tela (o casa_graficos dos Gráficos, guardado 10 minutos). Na ordem da tela e sem os
             # escondidos (a Ordem dos cartões do Relatório)
             cfg = config.ler_config()
             corpo = relatorio.gerar_pdf(dict(dados_r, casa=now.casa_graficos()["graficos"] if context.APPS.lista() else []), cor=cor,
@@ -535,7 +530,7 @@ class Tela(Pedido):
                 nao = access.recusa_dados("/api/central/chave", str(self.headers.get("X-Remote-User-Id") or "")) if access.mexe_em_chave(c) else None
                 if nao:
                     return self.enviar(nao[0], {"erro": nao[1]})
-                for k in ("acesso_aviso", "mcp_telas", "voz_on", "voz_muda", "voz_fora"):  # Só pelo /api/mcp/… e pelo /api/voz/mudar,
+                for k in ("acesso_aviso", "mcp_telas", "voz_on", "voz_muda", "voz_fora"):  # estas mudam só pelo /api/mcp/… e pelo /api/voz/mudar
                     c.pop(k, None)  # que conferem quem administra
                 if isinstance(c.get("quadro_mudar"), dict):
                     screen.conferir_album(c["quadro_mudar"].get("lista"))

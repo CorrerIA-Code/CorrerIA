@@ -22,7 +22,7 @@ export const noCelular = () => { try { return matchMedia('(hover: none) and (poi
 export function carregarIA(novo) {
   FALTA.delete('ia');
   return api.get('ia' + (novo ? '?novo=1' : '')).then(r => { S.ia = r; render(); }).catch(err => {
-    if (err.semRede) faltou('ia', err, carregarIA);  // A conexão volta, e a IA também (antes, só recarregando a página)
+    if (err.semRede) faltou('ia', err, carregarIA);  // A conexão volta, e a IA também
     S.ia = { ligada: S.e && S.e.ajustes.ia, pronta: false, motivo: err.semRede ? err.message : 'Não consegui ver a IA do Home Assistant. Toque em Verificar de novo.', entidades: [],
       fala: err.semRede ? { motivo: err.message, fora: true } : {} };  // fora: não se sabe; os passos de instalar não ajudam
     render();
@@ -41,9 +41,9 @@ function md(t) {
   }
   return h + (lista ? '</ul>' : '');
 }
-/* 0.10.0 (o padrão da família): as perguntas prontas: 6 à vista e, em Editar perguntas, as Mais perguntas (20 modelos; um
-   toque põe), guardadas no aparelho (odisseia-perguntas). Todas gerais, que valem em qualquer casa: nada de títulos,
-   pessoas ou categorias inventadas (o pedido com o detalhe é o que a pessoa escreve). */
+/* as perguntas prontas: 6 à vista e, em Editar perguntas, as Mais perguntas (20 modelos; um toque põe), guardadas no aparelho
+   (odisseia-perguntas). Todas gerais, que valem em qualquer casa: nada de títulos, pessoas ou categorias inventadas (o pedido com o
+   detalhe é o que a pessoa escreve). */
 const PERGUNTAS = ['O que tem de novo para ver?', 'Em que episódio paramos?', 'O que sai esta semana?', 'Me sugere um filme da nossa lista',
   'Quais jogos vão sair?', 'O que está em alta para ver?',
   'O que a casa viu este mês?', 'Quais séries estão em andamento?', 'O que tem em Quero ver?', 'Quais jogos estão em Quero jogar?',

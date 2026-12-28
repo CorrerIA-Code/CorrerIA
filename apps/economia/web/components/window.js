@@ -41,7 +41,7 @@ export function abreJanela(tit, icDe, html, aoClicar, larga){
   // No computador, o foco vai para a janela (o Tab seguinte é o primeiro campo dela), não fica na tela de trás
   if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches){ var jn = document.querySelector('#janela .janela'); if (jn){ jn.tabIndex = -1; jn.focus({preventScroll:true}); } }
 }
-// O Tab preso na janela de cima e as setas nas escolhas (o teclas.js, o mesmo em todos os apps): o dobrartudo.js 1.73.0: nas janelas também, numa
+// O Tab preso na janela de cima e as setas nas escolhas (o teclas.js, o mesmo em todos os apps): o dobrartudo.js. Nas janelas também, numa
 // linha no alto
 if (window.dobrarTudo) window.dobrarTudo.observar(document, { janelas: [{ janela: '.jn-corpo', topo: '.jn-cab', cabecas: '.jn-campo.dobravel > [aria-expanded]' }] });
 // Por um instante, as quatro abas das Configurações à vista, e o Abrir tudo e o Fechar tudo tocam em todos os cartões
@@ -89,9 +89,9 @@ if (window.parent !== window && !NOVO) {
     else if (/^\/(agora|roteiro|ofertas|mais)$/.test(p)) irPara(p === '/agora' ? 'lista' : p.slice(1));
     // O toque no aviso das lojas e dos benefícios abre Mais › Lojas
     else if (/^\/mais\/(lojas|reposicao|combustivel|config|sobre)$/.test(p)) irPara('mais', p.slice(6));
-    // /novo/<tipo> (o Adicionar do CorrerIA, sem o endereço da tela): o app de sempre, com o cadastro aberto 1.101.0: o item, também vindo da
-    // Reposição (o adicionarAgora lá abre a reposição); A janela Novo item, depois de o Voltar da tela de Mais (o marcarTela) e o da janela que
-    // fechou chegarem (senão, o popstate deles fecharia esta)
+    // /novo/<tipo> (o Adicionar do CorrerIA, sem o endereço da tela): o app de sempre, com o cadastro aberto. O item, também vindo da
+    // Reposição (o adicionarAgora lá abre a reposição); A janela Novo item, depois de o Voltar da tela de Mais (o marcarTela) e o da janela
+    // que fechou chegarem (senão, o popstate deles fecharia esta)
     else if (p === '/novo/item'){ irPara('lista'); quandoQuieto(function(){ abreAdd(); }); }
     else if (p === '/novo/reposicao'){ irPara('mais', 'reposicao'); abreRep(null); }
   };

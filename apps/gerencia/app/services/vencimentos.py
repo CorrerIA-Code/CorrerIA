@@ -1,7 +1,7 @@
 """Os avisos no celular do que vence: a conta (Configurações › Opções › Fluxo de caixa) e o investimento
 (Configurações › Opções › Investimentos). Uma mensagem por dia de cada assunto, e nada avisa duas vezes: a conta, uma vez antes de
 vencer (ou no dia) e outra quando atrasa; o investimento, 7 dias antes e no dia. Aqui ficam os ajustes, o que avisar e o texto;
-quem manda, e guarda o que já foi, é o server.py (vence_vez). Só biblioteca padrão do Python."""
+quem manda, e guarda o que já foi, é o due_dates.py (vence_vez). Só biblioteca padrão do Python."""
 import re
 from datetime import date, timedelta
 

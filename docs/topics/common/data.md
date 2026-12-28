@@ -87,7 +87,7 @@ O backup leva a lista, o perfil, os ajustes e a última busca. As chaves das int
 <!-- end -->
 <!-- only: correria, odisseia, memoria, economia -->
 
-Uma casa sem nada preenchido não ganha backup sozinho.
+Quem não preencheu nada não ganha backup sozinho.
 <!-- end -->
 <!-- only: odisseia -->
 Se o app não consegue gravar na pasta, o erro pede para conferir o espaço livre e reiniciar o OdisseIA em **Configurações > Aplicativos** do Home Assistant.
@@ -155,12 +155,12 @@ Traz de volta um `.zip` ou `.json` exportado pelo GerencIA.
 Traz de volta um `.zip` de backup ou um `.json`, do computador ou do celular. O que veio no arquivo e estava desligado aqui, como os consumíveis ou os anexos, o app liga e avisa.
 <!-- end -->
 <!-- only: economia -->
-Escolha o `.json` ou a planilha (Excel) do Exportar. O `.json` traz tudo de volta: itens repetidos não duplicam, as datas de compra novas entram, e o perfil só entra numa casa que ainda não tem um. Para levar também os ajustes e os preços, use o **Backup**.
+Escolha o `.json` ou a planilha (Excel) do Exportar. O `.json` traz tudo de volta: itens repetidos não duplicam, as datas de compra novas entram, e o perfil só entra para quem ainda não tem um. Para levar também os ajustes e os preços, use o **Backup**.
 <!-- end -->
 <!-- only: odisseia -->
 Escolha o arquivo de um Exportar ou de um backup, até 90 MB. Ele troca tudo o que há agora. Se o arquivo não serve, o erro diz o porquê e o próximo passo.
 
-Para trazer o que a casa viu nos streamings, use **Importar o que já vi**.
+Para trazer o que você já viu nos streamings, use **Importar o que já vi**.
 <!-- end -->
 
 ### Versões anteriores
@@ -188,7 +188,7 @@ A cópia de antes guarda também os anexos. Sem espaço no disco para ela, o app
 
 Se faltar luz no meio de uma gravação ou o cartão de memória der defeito, o arquivo dos dados pode estragar. O app guarda uma cópia dele ao lado, que nunca apaga, e volta sozinho ao que há de mais novo que abre: uma versão anterior ou a cópia do dia.
 
-Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para a casa toda. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
+Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para todos. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
 <!-- only: resolvia -->
 O Baixar PDF também fica desligado, e o Relatório e os Gráficos mostram o aviso no lugar dos números.
 <!-- end -->
@@ -256,7 +256,7 @@ Tudo fica num banco SQLite, o `/data/odisseia.db`, que entra no backup do Home A
 - **A cópia do dia**: uma vez por dia, o app guarda uma cópia do banco ao lado (`/data/{{banco}}-copia.db`). Se o banco estragar, o que não abrir volta dela.
 - **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no app.
 <!-- only: correria -->
-  - As visões: `v_conversas`, `v_mensagens`, `v_mensagens_do_whatsapp`, `v_registro`, `v_rondas`, `v_uso_ia` e `v_custo_ia`. O arquivo leva as conversas de todos da casa; as configurações e as chaves não vão.
+  - As visões: `v_conversas`, `v_mensagens`, `v_mensagens_do_whatsapp`, `v_registro`, `v_rondas`, `v_uso_ia` e `v_custo_ia`. O arquivo leva as conversas de todos; as configurações e as chaves não vão.
 <!-- end -->
 <!-- only: resolvia -->
   - As visões: `v_listas`, `v_tarefas` (o que o app guarda de cada uma: prazo, pontos, cômodos, equipamentos, quem faz, observações e passos), `v_repeticoes`, `v_consertos`, `v_anexos`, `v_apagados`, `v_pendentes_desde`, `v_concluidas`, `v_dias`, `v_dias_das_pessoas`, `v_uso_ia` e `v_uso_ia_pedidos`. O prazo e as observações que a própria lista guarda ficam no Home Assistant: a **Planilha (CSV)** traz esses também.
@@ -283,7 +283,7 @@ Tudo fica num banco SQLite, o `/data/odisseia.db`, que entra no backup do Home A
 <!-- only: odisseia -->
   - As visões: `v_titulos`, `v_categorias`, `v_andamento`, `v_biblioteca` e `v_uso_ia`.
 <!-- end -->
-- **Os arquivos de antes do banco**: numa casa que já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
+- **Os arquivos de antes do banco**: em quem já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
 <!-- only: resolvia, cronologia, memoria, economia -->
 - **Voltar a uma versão do app sem o banco**: antes, toque em **Criar backup**. Na versão antiga, abra **Ver backups** e toque em **Restaurar**. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.
 <!-- end -->

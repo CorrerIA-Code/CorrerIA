@@ -21,7 +21,7 @@ export function itemManualHtml(it) {
   return `${head}${manualCorpo(it, st)}
       <div class="inews-acts">${btn("refresh", "Buscar de novo", true)}${tirar}</div>`;
 }
-// a resposta (o resumo, o recall, o manual, as fontes e quem buscou): na ficha e, 1.189.0, na janela dos Recalls e Manuais
+// a resposta (o resumo, o recall, o manual, as fontes e quem buscou): na ficha e na janela dos Recalls e Manuais
 export function manualCorpo(it, st) {
   const r = st.r || {}, rec = r.recall || {}, man = r.manual;
   const guardado = !!(man && it.manual && it.manual.url === man.url);

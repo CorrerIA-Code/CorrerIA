@@ -34,7 +34,7 @@ def _comprei(a, quem) -> str:
         + (f"; validade {dates.dia_br(dates.validade_de(novo))}" if dates.validade_de(novo) else "") + "."
 
 
-# -- 1.157.0: Substituir e Arquivar (os consumíveis)
+# -- Substituir e Arquivar (os consumíveis)
 def _cons_por(v):
     """Um consumível pelo id, pelo código ou pelo nome exato (sem acento nem maiúscula), também nos arquivados; o que está
     em uso primeiro. None se não há."""
@@ -140,7 +140,7 @@ def _arquivar(a, quem) -> str:
             else f"{novo.get('name')} foi para os arquivados (o parecer dele fica guardado; volta com voltar_a_usar).")
 
 
-# -- 1.178.0: o Amei e o Odiei (o que o coração da linha e o Vocês gostaram? da ficha fazem)
+# -- o Amei e o Odiei (o que o coração da linha e o Vocês gostaram? da ficha fazem)
 def _gosto(a, quem) -> str:
     g = {"amei": "amei", "odiei": "odiei", "tirar": ""}.get(a.get("gosto"))
     if g is None:
@@ -163,7 +163,7 @@ def _gosto(a, quem) -> str:
             + ("" if por or len(feitos) > 1 else " Se a pessoa disser por quê, guarde em por_que."))
 
 
-# -- 1.178.0: as marcas e os produtos odiados (Mais › Amados e odiados)
+# -- as marcas e os produtos odiados (Mais › Amados e odiados)
 def _cons_ligados():
     if not enabled.consumiveis_enabled():
         raise values.ErroFerramenta("Os consumíveis estão desligados (Mais › Configurações › Opções › Usar consumíveis). Diga isso à pessoa.")
@@ -190,7 +190,7 @@ def _amados_e_odiados() -> str:
 
 
 def _luz_de() -> dict:
-    """O luz_ler do server.py; sem o Home Assistant, vazio com o erro."""
+    """O luz_ler do devices.py; sem o Home Assistant, vazio com o erro."""
     try:
         return devices.luz_ler()
     except settings.ApiError as e:

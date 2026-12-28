@@ -44,7 +44,7 @@ def _data_br(s):
 
 
 def _qtd_ben(b, v):
-    """10 · R$ 50 · US$ 12,50: o que um benefício tem (o qtdBen do app.js)."""
+    """10 · R$ 50 · US$ 12,50: o que um benefício tem (o qtdBen do benefits.js)."""
     if b.get("tipo") == "saldo":
         t = calc.fmt_num(v, 2)
         return f"{'US$' if b.get('moeda') == 'USD' else 'R$'} {t[:-3] if t.endswith(',00') else t}"
@@ -56,7 +56,7 @@ def _nome_milhas(b):
 
 
 def _cond_meta(m, p, mil):
-    """Como se ganha (o condMeta do app.js)."""
+    """Como se ganha (o condMeta do benefit-cards.js)."""
     if m.get("tipo") == "investido":
         cart = calc.nome_cartoes(m.get("cartoes")) if m.get("cartoes") else ""
         return f"com {calc.fmt_brl(p['pede'], 0)} investidos" + (f" · {cart}" if cart else "")

@@ -2,6 +2,7 @@
 no Comparar preço da tela e na ferramenta do CorrerIA. O SerpApi é de mentira."""
 import json
 import os
+from pathlib import Path
 
 from apoio import Cenario, categoria
 from test_api_fluxos import Servidor
@@ -184,7 +185,7 @@ class Rota(Servidor):
         S = self.S
         self.config(correria=True)
         self.assertIs(self.pede("GET", "/api/estado")[1]["reclame_aqui"], False)
-        ferr = lambda: json.load(open(os.path.join(self.pasta, "share", "correria.json"), encoding="utf-8"))["recursos"]["reclame_aqui"]  # noqa: E731
+        ferr = lambda: json.loads(Path(os.path.join(self.pasta, "share", "correria.json")).read_text(encoding="utf-8"))["recursos"]["reclame_aqui"]  # noqa: E731
         self.assertIs(ferr(), False)
         st, d = self.pede("POST", "/api/reclame-aqui", {"loja": "Loja Lume"})
         self.assertEqual((st, d["ok"]), (200, False))

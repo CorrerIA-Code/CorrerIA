@@ -40,7 +40,7 @@
 .ch-campo textarea:disabled { opacity: .7; }
 .ch-campo textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }  /* numa linha só, no celular estreito */
 .ch-campo .icbtn { flex: none; }
-/* PADROES.md: com a barra larga (600 px ou mais), cada botão com o nome ao lado do ícone; estreita (o celular, a Conversa na lateral do computador),
+/* com a barra larga (600 px ou mais), cada botão com o nome ao lado do ícone; estreita (o celular, a Conversa na lateral do computador),
    só o ícone */
 .ch-campo { container-type: inline-size; }
 .ch-campo .cb-n { display: none; }

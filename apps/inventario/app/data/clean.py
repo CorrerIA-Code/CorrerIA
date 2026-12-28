@@ -224,8 +224,8 @@ def clean_warranty(v) -> str:
 
 
 def clean_arrived(v) -> str:
-    """IN-S01: o dia em que chegou o que foi comprado pela internet: AAAA-MM-DD (aceita DD/MM/AAAA), até hoje (com um dia
-    de folga, como no emprestado); vazio tira."""
+    """o dia em que chegou o que foi comprado pela internet: AAAA-MM-DD (aceita DD/MM/AAAA), até hoje (com um dia
+     de folga, como no emprestado); vazio tira."""
     s = str(v or "").strip()
     m = re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{4})", s)
     if m:
@@ -241,8 +241,8 @@ def clean_arrived(v) -> str:
     return dia
 
 
-# ---- IN-R04: Emprestado para, de um item da casa ou de um bem: lentTo (com quem está) e lentAt (desde quando). O
-# inventário lembra os últimos nomes (lentNames), as sugestões do campo.
+# ---- Emprestado para, de um item da casa ou de um bem: lentTo (com quem está) e lentAt (desde quando). O inventário lembra os últimos
+# nomes (lentNames), as sugestões do campo.
 EMP_NOMES = 8
 
 
@@ -313,7 +313,7 @@ def emprestado_txt(it) -> str:
 
 
 def clean_validade(v) -> str:
-    """IN-R46: a validade de um consumível: AAAA-MM-DD (aceita DD/MM/AAAA); vazio tira; outra coisa, 400."""
+    """a validade de um consumível: AAAA-MM-DD (aceita DD/MM/AAAA); vazio tira; outra coisa, 400."""
     dia = anexo_dia(v)
     if str(v or "").strip() and not dia:
         raise settings.ApiError(400, "Validade: uma data, como 31/12/2027.")
@@ -321,7 +321,7 @@ def clean_validade(v) -> str:
 
 
 def clean_lote(v) -> str:
-    """IN-R46: o lote escrito na embalagem (num código GS1, até 20 letras e números)."""
+    """o lote escrito na embalagem (num código GS1, até 20 letras e números)."""
     return " ".join(text(v, 40, "lote").split())
 
 

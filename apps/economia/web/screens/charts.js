@@ -95,10 +95,10 @@ export function pintaGraficos(){
   aplicaDobras();  // Os cartões abrem e fecham pela seta, e o Abrir tudo no alto
   if (!ARRASTANDO) pintaOrdemJn();  // no meio de um arrastar, a janela espera o soltar
 }
-/* A Ordem dos cartões do ResolvIA 2.165.3 (o _renderOrderSheet), do GerencIA 1.172.0 e do InventarIA 1.187.0. O Relatório também, com a dele (os
-   números, cada gráfico e os itens), e o Baixar PDF sai igual. CARTOES: os de cada tela na ordem de sempre (o CARTOES do graficos.py); a ordem e os
-   escondidos ficam no config.json (<tela>_ordem, <tela>_ocultos), os mesmos em todo aparelho, gravados pelo api/graficos/ordem. As contas são as do
-   graficos.py (cartoes_graficos, ordem_graficos, cartoes_a_mostrar, ordem_para_guardar). */
+/* A Ordem dos cartões do ResolvIA (o _renderOrderSheet), do GerencIA e do InventarIA. O Relatório também, com a dele (os números, cada
+   gráfico e os itens), e o Baixar PDF sai igual. CARTOES: os de cada tela na ordem de sempre (o CARTOES do graficos.py); a ordem e os
+   escondidos ficam no config.json (<tela>_ordem, <tela>_ocultos), os mesmos em todo aparelho, gravados pelo api/graficos/ordem. As
+   contas são as do graficos.py (cartoes_graficos, ordem_graficos, cartoes_a_mostrar, ordem_para_guardar). */
 var IC_ORD = {
   grip:'<circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>',
   sliders:'<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>',

@@ -14,11 +14,10 @@ from integrations import apps as integrations_apps, gerencia, memoria
 from services import devices, enabled, news
 import settings
 
-# ---------------------------------------------------------------------------
-# Compras no EconomIA (1.85.0): na ficha de um consumível, o que o EconomIA sabe dele (se está na lista de compras, as
-# últimas compras e a Reposição) e os botões Pôr na lista e Repor. O EconomIA 1.47.0 grava share/economia/integracao.json
-# (url, ip_url, chave, compras) só com Consumíveis do InventarIA ligado em Opções › Reposição de lá, e responde pelo nome
-# do consumível. Daqui só vai o nome (e, no Repor, a duração); nada fica guardado aqui.
+# --------------------------------------------------------------------------- Compras no EconomIA: na ficha de um consumível, o que o
+# EconomIA sabe dele (se está na lista de compras, as últimas compras e a Reposição) e os botões Pôr na lista e Repor. O EconomIA grava
+# share/economia/integracao.json (url, ip_url, chave, compras) só com Consumíveis do InventarIA ligado em Opções › Reposição de lá, e
+# responde pelo nome do consumível. Daqui só vai o nome (e, no Repor, a duração); nada fica guardado aqui.
 
 def economia_info() -> dict | None:
     try:
@@ -27,7 +26,7 @@ def economia_info() -> dict | None:
     except (OSError, ValueError):
         return None
     ok = isinstance(info, dict) and info.get("chave") and (info.get("url") or info.get("ip_url")) and str(info.get("compras") or "").startswith("/api/")
-    # O EconomIA 1.151.0 diz de quais apps aceita compras (compras_de); um mais velho não diz, e só gravava o arquivo com a chave dos consumíveis
+    # O EconomIA diz de quais apps aceita compras (compras_de); um mais velho não diz, e só gravava o arquivo com a chave dos consumíveis
     # ligada
     de = info.get("compras_de") if ok else None
     if de is not None and not (isinstance(de, list) and "InventarIA" in de):
@@ -45,7 +44,7 @@ def lista_on() -> bool:
 
 
 def economia_nota_on() -> bool:
-    """O EconomIA (1.158.0 ou mais novo) recebe a nota fiscal para marcar a lista de compras (r_nfce_lista)."""
+    """O EconomIA recebe a nota fiscal para marcar a lista de compras (r_nfce_lista)."""
     return economia_on() and (economia_info() or {}).get("nota") is True
 
 
@@ -111,17 +110,17 @@ def economia_compras(out: dict) -> dict:
     return {"na_lista": out.get("na_lista") is True, "vezes": out.get("vezes") if isinstance(out.get("vezes"), int) and not isinstance(out.get("vezes"), bool) else 0,
             "ultima": dia(out.get("ultima")), "compras": [dia(c) for c in (out.get("compras") or [])[:5] if dia(c)],
             "reposicao": {"texto": str(rep.get("texto") or "")[:60], "proxima": dia(rep.get("proxima")), "na_hora": rep.get("na_hora") is True} if rep else None,
-            # 1.86.0 (EconomIA 1.48.0): o item de lá que casou pelo nome parecido, e as listas prontas, para o Pôr na lista perguntar
+            # o item de lá que casou pelo nome parecido, e as listas prontas, para o Pôr na lista perguntar
             "item": " ".join(str(out.get("item") or "").split())[:200],
             "listas": [" ".join(x.split())[:60] for x in (out.get("listas") if isinstance(out.get("listas"), list) else [])[:20] if isinstance(x, str) and x.strip()],
-            # 1.203.0 (EconomIA 1.132.0): a lista padrão, onde o primeiro toque do Pôr na lista já põe
+            # a lista padrão, onde o primeiro toque do Pôr na lista já põe
             "lista_padrao": " ".join(str(out.get("lista_padrao") or "").split())[:60] if isinstance(out.get("lista_padrao"), str) else "",
             "texto": str(out.get("texto") or "")[:300]}
 
 
 def economia_consumivel(iid: str) -> dict:
-    """O que se põe na lista de compras: um consumível ou, 1.227.0, a pilha de um aparelho ({id: "pilha:cr2032", name: "Pilha CR2032"})
-    ou, 1.239.0, uma peça de um item ({id: "peca:coz-001:1a2b3c4d", name: "Filtro de água F123"})."""
+    """O que se põe na lista de compras: um consumível ou a pilha de um aparelho ({id: "pilha:cr2032", name: "Pilha CR2032"})
+     ou uma peça de um item ({id: "peca:coz-001:1a2b3c4d", name: "Filtro de água F123"})."""
     if iid.startswith("peca:"):
         peca = next((p for p in devices.pecas_de_comprar() if p["id"] == iid), None)
         if not peca or not lista_on():
@@ -149,8 +148,8 @@ _LISTA_PEDINDO = threading.Lock()  # uma volta por vez: quem chega no meio esper
 
 
 def consumiveis_acabando(dias: int, hoje=None) -> list:
-    """Os consumíveis em uso que já acabaram ou acabam em até `dias` dias (o Dura até ou, 1.226.0, a validade: o fim_de): [{id,
-    name, ate}], o que acabou há mais tempo primeiro. Os sem nenhuma das duas e os arquivados não entram."""
+    """Os consumíveis em uso que já acabaram ou acabam em até `dias` dias (o Dura até ou a validade: o fim_de): [{id,
+     name, ate}], o que acabou há mais tempo primeiro. Os sem nenhuma das duas e os arquivados não entram."""
     if not enabled.consumiveis_enabled():
         return []
     ate = ((hoje or news.news_today()) + timedelta(days=dias)).isoformat()
@@ -193,7 +192,7 @@ def lista_sabida(itens: list) -> set:
 
 def lista_de_todos() -> dict:
     """{na_lista: os ids que estão na lista de compras, na_lista_todos: se a última resposta vale para todos os consumíveis
-    em uso (um EconomIA de antes da 1.153.6 só diz dos que estão acabando)}."""
+     em uso (um EconomIA de antes só diz dos que estão acabando)}."""
     todos = _da_lista(consumiveis_em_uso())
     with _LISTA_LOCK:
         sabe = all(_lista.get(it["id"], ("",))[0] == it["name"] for it in todos)
@@ -222,7 +221,7 @@ def _lista_perguntar(it: dict):
 
 
 def _lista_perguntar_todos(itens: list) -> bool:
-    """Pergunta por todos de uma vez (o EconomIA 1.153.6). False num de antes, que só responde por um nome."""
+    """Pergunta por todos de uma vez. False num de antes, que só responde por um nome."""
     desde = time.monotonic()
     try:
         na = economia_pedir("POST", body={"acao": "na_lista", "nomes": [it["name"] for it in itens[:500]]}, prazo=LISTA_PRAZO).get("na_lista")

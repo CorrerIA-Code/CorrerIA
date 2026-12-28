@@ -13,6 +13,7 @@ import json
 import os
 import re
 import unittest
+from pathlib import Path
 from datetime import date
 
 from tests.base import RAIZ, INDICES, iniciar_playwright
@@ -79,7 +80,7 @@ def relatorio_cobertura_js(entradas=None):
     """Linhas e funções do app.js que os testes da tela percorreram: {linhas, linhas_ok, funcoes, funcoes_ok, faltando: [linhas]}.
     Uma linha conta como percorrida quando o primeiro caractere dela rodou; linhas vazias e só de comentário ficam fora."""
     entradas = COBERTURA_JS if entradas is None else entradas
-    fonte = open(os.path.join(RAIZ, "app", "www", "app.js"), encoding="utf-8").read()
+    fonte = Path(os.path.join(RAIZ, "app", "www", "app.js")).read_text(encoding="utf-8")
     n = len(fonte)
     rodou = bytearray(n)
     funcoes = {}

@@ -1,12 +1,12 @@
-"""O que era de um item vendido no InventarIA e ficou nos outros apps.
+"""O que era de um item vendido no InventarIA e ficou nos outros apps. O InventarIA pede (POST /api/central/venda/ver, /encerrar e /voltar,
+com a chave dele), e a pessoa escolhe lá o que parar: nada vem marcado, e tudo volta. Aqui só se usam as ferramentas que cada app já tem:
 
-O InventarIA pede (POST /api/central/venda/ver, /encerrar e /voltar, com a chave dele, como o /api/central/gerencia/*) e a pessoa
-escolhe lá o que parar: nada vem marcado, e tudo volta. Aqui só se usam as ferramentas que cada app já tem:
-- CronologIA: a manutenção, a rotina e a conta com o item ou com o nome dele (cadastros), que param em apagar_compromisso com
-  este_e_proximos; e o carro da lista dos quilômetros (tirar_carro). Voltam por trazer_de_volta e voltar_carro.
+- CronologIA: a manutenção, a rotina e a conta com o item ou com o nome dele, que param em apagar_compromisso com este_e_proximos; e o
+carro da lista dos quilômetros (tirar_carro). Voltam por trazer_de_volta e voltar_carro.
 - GerencIA: o fixo com o nome dele, que para no mês que vem (encerrar_fixo) e volta por reabrir_fixo.
-- ResolvIA: a tarefa aberta ligada ao item (tarefas com equipamento), que sai por apagar_tarefa e volta por trazer_de_volta.
-Um app sem a ferramenta de voltar fica de fora: o que não dá para desfazer não se oferece. Só biblioteca padrão."""
+- ResolvIA: a tarefa aberta ligada ao item, que sai por apagar_tarefa e volta por trazer_de_volta.
+
+Um app sem a ferramenta de voltar fica de fora: o que não dá para desfazer não se oferece."""
 import json
 import re
 import time

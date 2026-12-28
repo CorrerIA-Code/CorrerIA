@@ -201,8 +201,7 @@ def preco_produto(origem, cat, u, avisa=False):
 
 
 def _produto_permitido(m, u):
-    """A revisão completa: a página de produto do sitemap só com http ou https e com o robots.txt da loja deixando (antes,
-    o robots.txt valia só para o sitemap)."""
+    """a página de produto do sitemap só com http ou https e com o robots.txt da loja deixando."""
     if not text.url_ok(u):
         return False
     sp = urllib.parse.urlsplit(u)

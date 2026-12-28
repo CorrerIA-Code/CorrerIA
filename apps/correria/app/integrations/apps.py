@@ -1,12 +1,12 @@
-"""Os apps da família ligados ao CorrerIA. Cada um, com a opção ligada nele, grava share/<app>/correria.json
-({app, nome, assunto, url, ip_url, chave, ferramentas?, rota?, anexos?}); o CorrerIA acha esses arquivos e, com
-Authorization: Bearer <chave> e X-App: CorrerIA:
-- ferramentas: GET <url><ferramentas> → {instrucoes, ferramentas: [{nome, titulo, descricao, entrada, grava, apaga}]} e
-  POST {nome, argumentos, pessoa, cliente} → {texto} (400 {erro}: argumento inválido, a IA tenta de novo);
-- rota (só quem responde com a IA dele, hoje o GerencIA, para fotos e PDFs): POST {texto, historico, pessoa, canal,
-  anexo?} → {resposta}.
-1.86.0 (o Adicionar pelo CorrerIA): o arquivo também diz `tela` (o endereço da tela do app no navegador,
-/api/hassio_ingress/<token>) e `novos` ([{tipo, nome, ic}], o que dá para criar pela janela de cadastro do app)."""
+"""Os apps da família ligados ao CorrerIA. Cada um, com a opção ligada nele, grava share/<app>/correria.json ({app, nome, assunto, url,
+ip_url, chave, ferramentas?, rota?, anexos?, tela?, novos?}); o CorrerIA lê esses arquivos e chama com Authorization: Bearer <chave> e
+X-App: CorrerIA:
+
+- ferramentas: GET <url><ferramentas> → {instrucoes, ferramentas: [{nome, titulo, descricao, entrada, grava, apaga}]} e POST {nome,
+argumentos, pessoa, cliente} → {texto} (400 {erro}: argumento inválido, a IA tenta de novo);
+- rota (só quem responde com a IA dele, hoje o GerencIA, para fotos e PDFs): POST {texto, historico, pessoa, canal, anexo?} → {resposta};
+- tela: o endereço da tela do app no navegador (/api/hassio_ingress/<token>); novos: [{tipo, nome, ic}], o que dá para criar pela janela
+de cadastro."""
 import contextlib
 import glob
 import http.client
@@ -25,16 +25,15 @@ ARQUIVO = "correria.json"
 APP_RE = re.compile(r"^[a-z0-9]{1,20}$")
 RESERVADOS = {"casa", "correria", "internet"}  # os apps daqui (a casa, as ferramentas próprias e a pesquisa)
 NOME_RE = re.compile(r"^[a-z0-9_]{1,40}$")
-MAX_FERRAMENTAS = 100  # de cada app (eram 40, e o GerencIA, com 61, perdia as do fim)
+MAX_FERRAMENTAS = 100  # de cada app; o GerencIA tem mais de 60, e o que passa do limite se perde
 # O que está ligado em cada app (o recursos do correria.json): {"<id>": true|false}; sem o mapa ou sem a chave, ligado
 RECURSO_RE = re.compile(r"^[a-z][a-z0-9_]{0,30}$")
 MAX_RECURSOS = 40
 MAX_TEXTO = 60000      # o resultado de uma ferramenta
 ESPERA_LISTA = 4  # Os segundos para o app dizer as ferramentas dele (eram 15: um app travado segurava a tela toda)
 
-# o que é de cada app (para escolher quando houver mais de um); o "assunto" do arquivo também conta. Também escolhe as ferramentas que vão para a IA
-# em cada pergunta (escopo.py), então ganhou a casa, o YouTube e mais palavras; a que termina em * vale como começo (gast*: gasto, gastei, gastando),
-# e as FRASES valem FRASE_VALE
+# As palavras de cada app, para escolher quando há mais de um (o "assunto" do arquivo também conta) e para achar as ferramentas que vão para
+# a IA (escopo.py). A que termina em * vale como começo (gast*: gasto, gastei, gastando), e as FRASES valem FRASE_VALE
 PALAVRAS = {
     "gerencia": "gast* paguei pag* conta contas fatura* cartao cartoes sald* dinheiro real reais investi* rend* patrimonio salario receb* "
                 "mercado banco bancos despesa* caixa compra compras boleto* pix lanca lancar lancei lancou lancamento* orcament* parcel* "
@@ -103,8 +102,7 @@ FAMILIA = (
 )
 
 
-# 1.158.0 (as frases da família): o que a pessoa lê quando a IA falha; o texto do provedor, muitas vezes em inglês, fica no
-# registro e no Uso da IA
+# o que a pessoa lê quando a IA falha; o texto do provedor, muitas vezes em inglês, fica no registro e no Uso da IA
 LIMITE = "A IA chegou ao limite de uso por agora. Tente de novo mais tarde."
 FORA_DO_AR = "A IA não respondeu. Tente de novo."
 _ERRO_CRU = re.compile(r'"status"\s*:\s*"[A-Z_]{4,}"|"code"\s*:\s*(?:429|5\d\d)\b|\b(?:UNAVAILABLE|overloaded|Service Unavailable)\b', re.I)
@@ -125,9 +123,8 @@ PAINEL_APP_RE = re.compile(r"^/app/[a-z0-9_]{3,80}$")
 
 
 def painel_de(a):
-    """O endereço do app dentro do Home Assistant (/app/<slug>, desde o 2026.2), para os links das Rondas: o `painel`
-    do arquivo, se o app disser, ou o nome da máquina do `url` (http://a1b2c3d4-inventario:8099 → /app/a1b2c3d4_inventario).
-    Fora do Home Assistant (um IP, localhost), None: sem link."""
+    """O endereço do app dentro do Home Assistant (/app/<slug>), para os links das Rondas: o `painel` do arquivo ou o nome da máquina do
+    `url` (http://a1b2c3d4-inventario:8099 → /app/a1b2c3d4_inventario). Fora do Home Assistant (um IP, localhost), None: sem link."""
     p = str(a.get("painel") or "")
     if PAINEL_APP_RE.match(p):
         return p
@@ -178,9 +175,8 @@ def recursos_de(a):
 
 
 def recurso(lista, chave):
-    """O recurso «app.id» (cronologia.recompensas) num app da lista: True ou False quando o app diz no recursos; None
-    quando não diz (sem o mapa, sem a chave ou o app fora da lista). Quem chama decide o que vale sem resposta: o contrato
-    diz ligado; as opções de antes (o resumo do InventarIA, os novos do GerencIA) ficam como eram."""
+    """O recurso «app.id» (cronologia.recompensas) num app da lista: True ou False quando o app diz no recursos; None quando não diz (sem o
+    mapa, sem a chave ou o app fora da lista). Quem chama decide o que vale sem resposta."""
     app, _, rid = str(chave or "").partition(".")
     a = next((x for x in lista or [] if x.get("app") == app), None)
     v = (a.get("recursos") or {}).get(rid) if a else None
@@ -192,8 +188,8 @@ def recurso_ligado(lista, chave):
     return not chave or recurso(lista, chave) is not False
 
 
-# Num pedido da tela, os apps que a pessoa não abre (o Tela.permitido, no server.py): eles saem da lista, e com eles as ferramentas, os quadros, os
-# números e o Adicionar. Fora da tela (os laços, o WhatsApp, as IAs conectadas, os outros fios), ninguém fica de fora
+# Num pedido da tela, os apps que a pessoa não abre (o Tela.permitido, no server.py): saem da lista e, com eles, as ferramentas, os quadros,
+# os números e o Adicionar. Fora da tela (os laços, o WhatsApp, as IAs conectadas), ninguém fica de fora
 _PEDIDO = threading.local()
 
 
@@ -270,8 +266,8 @@ class Apps:
                 self.log("App com nome inválido em", arq)
                 continue
             if app != pasta.lower() or app in RESERVADOS:
-                # a revisão: o id é o da pasta (share/<app>/correria.json); antes, share/x/correria.json com «casa» punha as
-                # ferramentas dele no lugar das da casa (e o casa_comando, que faz na hora), e outra pasta tomava as fotos do GerencIA
+                # O id é o da pasta (share/<app>/correria.json), nunca o do arquivo: senão, share/x/correria.json com «casa» poria as
+                # ferramentas dele no lugar das da casa (e o casa_comando, que faz na hora)
                 self.log("App com o nome de outro em", arq)
                 continue
             rota = str(a.get("rota") or "")
@@ -284,7 +280,7 @@ class Apps:
                         # O preço do kWh da Conta de luz do GerencIA (o único lugar onde ele é escrito)
                         "kwh_preco": a.get("kwh_preco") if isinstance(a.get("kwh_preco"), (int, float)) and not isinstance(a.get("kwh_preco"), bool) else 0,
                         "anexos": [str(t).lower() for t in a.get("anexos") or [] if isinstance(t, str)] if rota else [],
-                        # Quantos arquivos a rota lê de uma vez (o GerencIA 1.133.0: 6); sem dizer, um só
+                        # Quantos arquivos a rota lê de uma vez (o GerencIA: 6); sem dizer, um só
                         "anexos_max": max(1, min(6, a["anexos_max"])) if rota and isinstance(a.get("anexos_max"), int) and not isinstance(a.get("anexos_max"), bool) else 1})
         self._lista, self._quando = out, time.time()
         return out
@@ -299,9 +295,8 @@ class Apps:
         return [a["nome"] for a in self._todos() if a["app"] in fora()]
 
     def adicionar(self):
-        """O menu do Adicionar pelo CorrerIA: os apps da família (os 7, na ordem do FAMILIA), cada um com `ligado` (a
-        opção CorrerIA ligada nele), a `tela` (o endereço da janela de cadastro; "" sem ela: o clique leva ao app), o
-        `painel` (/app/<slug>, para ir ao app) e os `novos` (o que dá para criar). Desligado, sem nada disso."""
+        """O menu do Adicionar: os 7 apps da família, na ordem do FAMILIA, cada um com `ligado`, a `tela` (a janela de cadastro; "" sem ela:
+        o clique leva ao app), o `painel` (/app/<slug>) e os `novos` (o que dá para criar). Desligado, sem nada disso."""
         por_app = {a["app"]: a for a in self.lista()}
         out = []
         for k, nome, _ in FAMILIA:
@@ -318,9 +313,8 @@ class Apps:
                 for a in self.lista(forcar=True)]
 
     def escolher(self, texto, ultimo=None, tipo=None):
-        """O app da pergunta (entre os que respondem com a IA dele: rota): um só, ele; mais de um, o que tiver mais
-        palavras do assunto dele na pergunta; empate ou nenhuma, o da última pergunta dessa pessoa; senão, o primeiro.
-        Com um anexo (tipo), só os apps que leem esse tipo."""
+        """O app da pergunta, entre os que respondem com a IA dele: o que tiver mais palavras do assunto; no empate ou sem nenhuma, o da
+        última pergunta dessa pessoa; senão, o primeiro. Com um anexo (tipo), só os que leem esse tipo."""
         apps = [a for a in self.lista() if a["rota"] and (not tipo or tipo in a["anexos"])]
         if not apps:
             return None
@@ -349,10 +343,9 @@ class Apps:
         return conta + FRASE_VALE * frases + (NOME_VALE if nomeado else 0)
 
     def _pedir(self, app, rota, corpo=None, timeout=60, ferramenta=False):
-        """GET (sem corpo) ou POST no app, com a chave. Tenta o nome do app na rede interna e depois o IP. Com
-        ferramenta, um 400 vira ErroFerramenta (a IA vê o erro e pode tentar de novo). A revisão: o POST só vai ao IP
-        quando não chegou ao app (o nome não existe, a conexão recusada); o que chegou e demorou ou voltou quebrado não
-        vai de novo (seria uma gravação dobrada: o lançamento, o item da foto)."""
+        """GET (sem corpo) ou POST no app, com a chave, pelo nome na rede interna e depois pelo IP. Com ferramenta, um 400 vira
+        ErroFerramenta (a IA vê o erro e tenta de novo). O POST só vai ao IP quando não chegou ao app: o que chegou e demorou não vai de
+        novo, porque gravaria duas vezes."""
         dados = json.dumps(corpo).encode() if corpo is not None else None
         for base in [app["url"]] + ([app["ip_url"]] if app.get("ip_url") else []):
             req = urllib.request.Request(base + rota, data=dados, method="POST" if dados is not None else "GET",
@@ -385,9 +378,8 @@ class Apps:
         raise SemResposta(f"O {app['nome']} não respondeu agora.")
 
     def perguntar(self, app, texto, historico, pessoa, timeout=150, anexo=None, canal="whatsapp", anexos=None):
-        """Pergunta ao app (pela rota, com a IA dele) e devolve o texto da resposta. anexo: {tipo, nome, b64} (uma foto ou um PDF, em data URL), para
-        os apps que leem esse tipo. canal: de onde veio a pergunta (whatsapp, ou correria: a conversa na tela do CorrerIA, o Claude ou o Gemini).
-        anexos: todos os arquivos da mensagem, só para o app que lê mais de um de uma vez (anexos_max)."""
+        """Pergunta ao app, pela rota, com a IA dele, e devolve o texto. anexo: {tipo, nome, b64}, para os apps que leem esse tipo; anexos:
+        todos os arquivos, só para o app que lê mais de um de uma vez (anexos_max). canal: de onde veio (whatsapp ou correria)."""
         if not app.get("rota"):
             raise ErroApp(f"O {app['nome']} não responde perguntas, só pelas ferramentas.")
         varios = anexos[:app.get("anexos_max") or 1] if isinstance(anexos, list) and len(anexos) > 1 and (app.get("anexos_max") or 1) > 1 else []
@@ -449,9 +441,9 @@ class Apps:
         return v
 
     def usar(self, app, nome, argumentos, pessoa, cliente, timeout=60, anexo=None, anexos=None, maximo=MAX_TEXTO):
-        """Chama uma ferramenta do app; devolve o texto do resultado (ErroFerramenta: argumento inválido). anexo: {tipo, nome, b64}, a foto que a
-        pessoa mandou, para uma ferramenta que recebe arquivo. anexos: todas as fotos da mensagem (até 6, a última também é o anexo), para quem
-        guarda mais de uma. maximo: até quantas letras da resposta; None, inteira (as listas que viram planilha)."""
+        """Chama uma ferramenta do app e devolve o texto (ErroFerramenta: argumento inválido). anexo: a foto que a pessoa mandou, {tipo,
+        nome, b64}; anexos: todas (até 6, a última também é o anexo), para quem guarda mais de uma. maximo: até quantas letras; None,
+        inteira (as listas que viram planilha)."""
         r = self._pedir(app, app["ferramentas"], {"nome": nome, "argumentos": argumentos if isinstance(argumentos, dict) else {},
                                                   "pessoa": pessoa or {}, "cliente": cliente, **({"anexo": anexo} if anexo else {}),
                                                   **({"anexos": anexos} if anexos and len(anexos) > 1 else {})},

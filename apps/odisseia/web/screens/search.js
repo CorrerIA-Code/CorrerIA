@@ -35,15 +35,14 @@ function filtrados() {
     && (!b.tipo || t.tipo === b.tipo || !ligados().includes(b.tipo)) && (!b.quem || t.quem.includes(b.quem))
     && (!sit || sitDe(t) === sit) && (!ag || nosDaCasa(t).length > 0) && (!ate || ateIdade(t, ate)) && (!cat || (cat === 'sem' ? !catDe(t) : t.categoria === cat)));
 }
-// a categoria só vale com um tipo escolhido (ou um tipo só ligado)
-// 0.17.0: com as Categorias únicas, uma lista só vale para todos os tipos
+// a categoria só vale com um tipo escolhido (ou um tipo só ligado). Com as Categorias únicas, uma lista só vale para todos os tipos
 export const unicas = () => !!S.e.ajustes.cat_unicas;
 export function catDaBusca() {
   const l = ligados();
   return unicas() || l.length === 1 || l.includes(S.busca.tipo) ? S.busca.categoria : '';
 }
-// A busca, o Filtros que fecha e abre (o aparelho lembra) e as caixas de seleção lado a lado, como no InventarIA e no ResolvIA 0.12.0 (PADROES.md):
-// o Filtros fechado diz o que está escolhido em cada caixa (fora o «todos» do começo)
+// A busca, o Filtros que fecha e abre (o aparelho lembra) e as caixas de seleção lado a lado, como no InventarIA e no ResolvIA: o Filtros
+// fechado diz o que está escolhido em cada caixa (fora o «todos» do começo)
 export function filtrosResumo(grupos) {
   const v = grupos.map(g => g.ativo).filter(Boolean);
   const t = v.length ? v.join(', ') : (grupos[0] ? grupos[0].todos : '');
@@ -139,9 +138,8 @@ export function telaVistos() {
   let h = topo('Concluídos') + (abas.length < 2 ? '' : barraAbas(abas.map(([k, n, i]) => `<button role="tab" aria-selected="${aba === k}" class="${aba === k ? 'on' : ''}" data-a="hist" data-v="${k}">${ic(i, 'ic-s')}${n}</button>`).join('')));
   if (!todos.length) return h + card('nada-visto', icone, vazio, `<p class="lead">O que a casa ${aba === 'jogo' ? 'jogou' : aba === 'livro' ? 'leu' : 'viu'} aparece aqui.</p>
       <div class="acoes"><button class="btn nova" data-a="adicionar">${ic('plus', 'ic-s')}Adicionar</button></div>`, 'nada-visto');
-  // 0.12.0 (PADROES.md, "O alto das listas"): a categoria dentro do Filtros, que fecha (o aparelho lembra; fechado, a escolhida ao lado), e o
-  // Agrupar por logo embaixo. A categoria numa caixa, como no Buscar e nos Filtros dos outros apps (sem as pílulas com a bolinha). O Procurar no
-  // alto, como em toda lista
+  // a categoria dentro do Filtros, que fecha (o aparelho lembra; fechado, a escolhida ao lado), e o Agrupar por logo embaixo. A categoria
+  // numa caixa, como no Buscar e nos Filtros dos outros apps (sem as pílulas com a bolinha). O Procurar no alto, como em toda lista
   const vf = !filtrosAbertos('odisseia-vistos-filtros'), mini = n => ic(n, 'ic-s');
   const opsCat = [['', 'Todas', mini('layers')]].concat(cats.map(c => [c.id, c.nome, '', c.cor])).concat(cats.length && semCat ? [['sem', 'Sem categoria', mini('x')]] : []).concat(cats.length ? [] : [['__criar', 'Criar categorias…', mini('plus')]]);
   const ativoCat = f === 'sem' ? 'Sem categoria' : ((cats.find(c => c.id === f) || {}).nome || '');

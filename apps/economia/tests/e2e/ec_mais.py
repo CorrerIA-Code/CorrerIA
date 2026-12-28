@@ -7,6 +7,7 @@ import asyncio
 import json
 import os
 import re
+from pathlib import Path
 
 from playwright.async_api import async_playwright
 
@@ -22,7 +23,7 @@ LINHAS = [("lojas", "Lojas", "Perto de casa, clubes e cupons do app."),
           ("sobre", "Sobre", "CorrerIA Code, os apps e o GitHub.")]
 ABAS = [("integracoes", "Integrações"), ("casa", "Casa"), ("dados", "Dados"), ("aparencia", "Aparência"), ("opcoes", "Opções")]
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-VERSAO = re.search(r'^version:\s*"?([\d.]+)', open(os.path.join(RAIZ, "config.yaml"), encoding="utf-8").read(), re.M).group(1)
+VERSAO = re.search(r'^version:\s*"?([\d.]+)', Path(os.path.join(RAIZ, "config.yaml")).read_text(encoding="utf-8"), re.M).group(1)
 
 # o que está à vista e o que ficou guardado
 TELA = """() => { const vis = (el) => !!el && el.getClientRects().length > 0, ui = JSON.parse(localStorage.getItem('ofertas-bairro:ui') || '{}');

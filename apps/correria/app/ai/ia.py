@@ -1,12 +1,10 @@
-"""A IA do CorrerIA no WhatsApp e na conversa da tela: a IA do Home Assistant (ai_task.generate_data) com as ferramentas de todos os apps. Ela lê
-(chama as ferramentas de leitura e responde com os resultados) e propõe mudanças (as de gravar): o CorrerIA mostra o que vai ser feito e só faz
-depois do "sim" da pessoa (server.py guarda o pendente).
+"""A IA do CorrerIA no WhatsApp e na Conversa: lê os apps com as ferramentas deles e propõe mudanças, que só são feitas depois do «sim» da
+pessoa (o servidor guarda o pendente).
 
-O pedido à IA vai em texto (as ferramentas, a conversa e os resultados) e ela devolve JSON:
-{"chamar": [{"ferramenta", "argumentos", "resumo"}], "resposta": ""}. Até RODADAS idas e voltas por mensagem.
-Só vão as ferramentas dos apps prováveis da pergunta (escopo.py); a IA traz outro app com correria_mais_ferramentas
-ou chamando uma ferramenta dele pelo nome. Com um motor (direto.py: o Claude direto), o pedido vai com as ferramentas em
-tool use de verdade, e não em texto; as guardas e o sim continuam aqui."""
+O pedido à IA do Home Assistant (ai_task.generate_data) vai em texto, e ela devolve JSON: {"chamar": [{"ferramenta", "argumentos",
+"resumo"}], "resposta": ""}, em até RODADAS idas e voltas por mensagem. Só vão as ferramentas dos apps prováveis da pergunta (escopo.py);
+a IA traz outro app com correria_mais_ferramentas ou chamando uma ferramenta dele pelo nome. Com um motor (direto.py), as ferramentas vão
+em tool use de verdade; as guardas e o «sim» continuam aqui."""
 import json
 import re
 import unicodedata
@@ -281,10 +279,10 @@ def o_que_fazer(erro):
                    " Confira no app se foi feito antes de pedir de novo." if erro.endswith(" não respondeu a tempo.") else "")
 
 
-# Também o «id» sem os dois pontos, com o valor que tem número, ponto, traço ou dois pontos (nunca uma palavra, como «id do item»); entre parênteses
-# some com eles, depois de uma vírgula some com ela 1.170.1: também o do CronologIA, com barras em pé (calendar.casa|uid|2027-01-15T15:00:00-03:00:
-# sobrava «|uid|…» no «Feito!»), o «id da conta: k-1» e o «O deste mês: id v:…» do GerencIA e, no fim da frase, o do InventarIA, que é uma palavra só
-# («… id escritorio»)
+# O «id» que sobra numa frase: com os dois pontos, ou sem eles quando o valor tem número, ponto, traço ou dois pontos (nunca uma palavra,
+# como «id do item»). Entre parênteses some com eles; depois de uma vírgula, com ela. Pega também o do CronologIA, com barras em pé
+# (calendar.casa|uid|2027-01-15T15:00:00-03:00), o «id da conta: k-1» e o «O deste mês: id v:…» do GerencIA e, no fim da frase, o do
+# InventarIA, que é uma palavra só («… id escritorio»)
 _ID_TXT = (r"\bids?(?:(?: (?:d[aeo]|n[ao]s?) \w+)?\s*[:=]\s*|\s+)(?=[\w.:@/|+-]*[\d_.:-])[\w.:@/|+-]+"
            r"(?:,\s*(?=[\w.:@/|+-]*[\d_.:-])[\w.:@/|+-]+)*")
 # o de um calendário sem uid leva o título inteiro («casa|Dentista da Ana|2027-01-15T…»), e um uid pode ter =, { e %: vai até a data
@@ -350,9 +348,9 @@ NAO_DEU = (SEM_MUDANCA, SEM_FOTO, SEM_RESPOSTA)
 
 
 def argumentos_de(v):
-    """Os argumentos de uma chamada como objeto. Com a saída estruturada, eles podem vir como texto (JSON) e, no Gemini do Home Assistant, dentro de
-    {"json": "<texto>"}: o Gemini não aceita um objeto sem campos e o Home Assistant troca por um campo «json» de texto. Esse campo ia como
-    argumento para o app, que recusava."""
+    """Os argumentos de uma chamada como objeto. Com a saída estruturada eles podem vir como texto (JSON) e, no Gemini do Home Assistant,
+    dentro de {"json": "<texto>"}: o Gemini não aceita um objeto sem campos, e o Home Assistant troca por esse campo, que os apps
+    recusam."""
     if isinstance(v, dict) and set(v) == {"json"} and isinstance(v["json"], (str, dict)):
         v = v["json"]
     if isinstance(v, str):
@@ -559,12 +557,12 @@ class Agente:
 
     def responder(self, historico, pessoa, canal="whatsapp", cliente="WhatsApp", agora=None, foto="", anexo=None, lido=None, passo=None,
                   foco=(), info=None, motor=None, sentido=None):
-        """motor: o Claude direto (direto.Claude), no lugar da IA do Home Assistant; o erro dele (provedores.ErroProvedor) sobe para quem chamou, que
-        manda a mesma mensagem pela IA do Home Assistant. passo: passo(texto) conta à tela o que está sendo feito agora («Consultando o
-        InventarIA…»). historico termina com a mensagem da pessoa. Devolve {resposta, pendente: [ações] ou [], apps: [nomes]}. anexo: o arquivo
-        que a pessoa mandou há pouco; vai para as ferramentas de leitura que o recebem (<app>_ler_arquivo). foco: os ids dos apps que estão na
-        tela (a etapa da ronda); info (um dict) ganha o que foi para a IA: letras (o tamanho do pedido de cada rodada), ferramentas e todas
-        (quantas foram e quantas há), apps, motivo e usou (as chamadas)."""
+        """Uma mensagem da pessoa (a última do historico) até a resposta: {resposta, pendente: [ações] ou [], apps: [nomes]}.
+
+        motor: o Claude, o Gemini ou o ChatGPT direto, no lugar da IA do Home Assistant; o erro dele sobe para quem chamou, que repete a
+        mensagem pela do Home Assistant. passo(texto): conta à tela o que está sendo feito. anexo: o arquivo mandado há pouco, para as
+        leituras que o recebem (<app>_ler_arquivo). foco: os ids dos apps que estão na tela (a etapa da ronda). info (um dict) ganha o
+        que foi para a IA: letras, ferramentas, todas, apps, motivo e usou."""
         agora = agora or datetime.now()
         todas = self.ferr.todas()
         nativo = motor is not None
@@ -576,7 +574,7 @@ class Agente:
             todas = [*todas, LEITURA]
         if self.lembrancas is not None:
             todas = [*todas, LEMBRAR]
-        # O motor escolhe (o Claude direto recebe todas: as escondidas ele acha pela busca de ferramentas) 1.134.0: na IA do Home Assistant, o
+        # O motor escolhe (o Claude direto recebe todas: as escondidas ele acha pela busca de ferramentas). Na IA do Home Assistant, o
         # sentido (direto.Sentido) junta as ferramentas mais perto da pergunta; erro: o escopo
         esc = ((motor.escolher(todas, historico, anexo, foco) if nativo else sentido.escolher(todas, historico, anexo, foco) if sentido else None)
                or E.escolher(todas, historico, anexo=anexo, foco=foco))
@@ -782,7 +780,7 @@ class Agente:
                         usados.append(f["app"]["nome"])
                     aviso = f"Atenção: {'; '.join(avisos[:8])}. {F.LIDO_ASSIM}\n" if avisos and not erro else ""
                     anotar(f"{f['id']}({json.dumps(args, ensure_ascii=False)}) → {'ERRO: ' if erro else ''}{aviso}{cortado(res, f.get("max_resultado") or MAX_RESULTADO)}", c, erro=erro)
-                # As leituras além das 4 voltam como não feitas, para a IA pedir de novo (antes sumiam)
+                # As leituras além das MAX_CHAMADAS voltam como não feitas, para a IA pedir de novo
                 for f, c in todas_ler[MAX_CHAMADAS:]:
                     args = c.get("argumentos") if isinstance(c.get("argumentos"), dict) else {}
                     anotar(f"{f['id']}({json.dumps(args, ensure_ascii=False)}) → não chamada agora: no máximo {MAX_CHAMADAS} por vez. Chame de novo se ainda precisar.", c)
@@ -791,8 +789,8 @@ class Agente:
                 lista, faltam = montar()
                 continue
             if texto and FALSO_SIM_RE.search(texto):
-                # A IA escreveu que ia mudar e pediu o sim, imitando as mensagens de antes, sem chamar a ferramenta: nada ficou esperando. Volta para
-                # ela chamar de verdade; na última rodada, diz que não deu.
+                # A IA às vezes escreve que vai mudar e pede o sim, imitando as mensagens de antes, sem chamar a ferramenta: nada ficaria
+                # esperando. Volta para ela chamar de verdade; na última rodada, diz que não deu.
                 if not ultima:
                     anotar("ERRO: você escreveu que vai fazer uma mudança e pediu o sim, mas não chamou nenhuma ferramenta, então nada foi "
                                       "preparado. Para mudar algo, devolva a ferramenta que grava em «chamar», com os argumentos e o resumo: o app "
@@ -824,7 +822,7 @@ class Agente:
 
 
 def nomes_de(args):
-    """Os nomes de uma gravação: o «nome» e, 1.101.0, o de cada um dos «itens» (um cadastro por foto)."""
+    """Os nomes de uma gravação: o «nome» e o de cada um dos «itens» (um cadastro por foto)."""
     if not isinstance(args, dict):
         return []
     itens = args.get("itens") if isinstance(args.get("itens"), list) else []
@@ -862,9 +860,8 @@ TIPOS = {"string": str, "integer": int, "number": (int, float), "boolean": bool,
 
 
 def validar(esquema, args, onde=""):
-    """Confere os argumentos de uma mudança com a entrada que a ferramenta declara (JSON Schema): o que falta, o campo
-    que não existe, o tipo e as opções. Devolve os problemas, em frases que a IA entende ([]: nada a dizer). O que só o app
-    sabe (se a categoria existe, se o cômodo é aquele) continua com ele."""
+    """Confere os argumentos de uma mudança com a entrada que a ferramenta declara (JSON Schema) e devolve os problemas, em frases que a IA
+    entende. O que só o app sabe (se a categoria existe, se o cômodo é aquele) continua com ele."""
     if not isinstance(esquema, dict) or not isinstance(esquema.get("properties"), dict):
         return []
     if not isinstance(args, dict):

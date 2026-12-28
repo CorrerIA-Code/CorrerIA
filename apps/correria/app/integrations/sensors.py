@@ -21,10 +21,9 @@ import settings
 from board import lines
 from board import feeds
 
-# ---------------------------------------------------------------- sensores no Home Assistant Com Sensores ligado (Configurações › Integrações; vem
-# desligado): quantos dias faltam para o certificado de /ssl vencer (o Duck DNS renova sozinho; um que não renovou para o WhatsApp e o conector) e se
-# o WhatsApp está conectado (a conta conferida na Meta a cada 30 minutos). Publicados quando mudam e a cada 15 minutos; desligado, saem do Home
-# Assistant. Os da casa, que o CorrerIA junta dos apps
+# Os sensores no Home Assistant (Configurações › Integrações › Sensores; vem desligado): quantos dias faltam para o certificado de /ssl
+# vencer (se o Duck DNS não renova, o WhatsApp e o conector param), se o WhatsApp está conectado e os da casa, que o CorrerIA junta dos
+# apps. Publicados quando mudam e a cada 15 minutos; desligado, saem do Home Assistant.
 SENSORES = ("sensor.correria_certificado", "binary_sensor.correria_whatsapp", "sensor.correria_hoje_nos_apps",
             "sensor.correria_saude_da_casa", "sensor.correria_rondas_atrasadas", "sensor.correria_resumo_do_dia")
 CONFERIR_SENSORES = 5 * 60  # A cada 5 minutos, se o Home Assistant reiniciou (o sensor sumiu), manda tudo de novo
@@ -65,8 +64,8 @@ def _de_todos(linhas, n):
 
 
 def sensores_da_casa(c, validos):
-    """1.138.0 (sensores.md, SE-CO1 a SE-CO4): o Hoje nos apps (o que pede atenção hoje: atrasado ou de hoje), a Saúde da
-    casa (a nota de 0 a 100), as rondas atrasadas e o Resumo do dia (a hora do último, com o texto). Só os que valem."""
+    """o Hoje nos apps (o que pede atenção hoje: atrasado ou de hoje), a Saúde da
+     casa (a nota de 0 a 100), as rondas atrasadas e o Resumo do dia (a hora do último, com o texto). Só os que valem."""
     out = {}
     if "sensor.correria_hoje_nos_apps" in validos:
         nomes = {a["app"]: a["nome"] for a in context.APPS.lista()}
@@ -79,7 +78,7 @@ def sensores_da_casa(c, validos):
         out["sensor.correria_hoje_nos_apps"] = {"state": len(linhas), "attributes": {
             "friendly_name": "CorrerIA: hoje nos apps", "unit_of_measurement": "itens", "state_class": "measurement", "icon": "mdi:calendar-alert",
             "atrasadas": sum(1 for l in linhas if l["tom"] == "atrasado"), "por_app": por_app,
-            "sem_resposta": sorted((lidos.get("correria:mudos") or {}).values()),  # Sem eles, o número caía sem dizer por quê
+            "sem_resposta": sorted((lidos.get("correria:mudos") or {}).values()),  # o porquê de o número ter caído
             "itens": [{"app": l["app"], "texto": l["texto"], "detalhe": l.get("detalhe") or "", "tom": l["tom"]} for l in _de_todos(linhas, 20)]}}
     if "sensor.correria_saude_da_casa" in validos:
         t = feeds.quadro_casa(esperar=True) or {}
@@ -139,8 +138,8 @@ def publicar_sensores(forcar=False):
         if not forcar and sig == _sensores["sig"] and time.time() - _sensores["em"] < 900:
             return
         try:
-            # o que deixou de valer (o WhatsApp ou o conector desligado) sai do Home Assistant. O «pub» nasce antes (com todos os sensores valendo, o
-            # setdefault de dentro do if não rodava e o add dava KeyError: «Sensores: 'pub'» no log a cada minuto, e os sensores não ficavam em dia)
+            # O que deixou de valer (o WhatsApp ou o conector desligado) sai do Home Assistant. O «pub» precisa nascer aqui, fora do if: com
+            # todos os sensores valendo, o if não roda, e o add de baixo daria KeyError
             pub = _sensores.setdefault("pub", set(SENSORES))
             for ent in SENSORES:
                 if ent not in corpos and ent in pub:
@@ -191,8 +190,8 @@ def rodada_sensores(agora=None):
             whatsapp_account.conferir_conta()
         except (whatsapp.ErroWhatsApp, urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:
             settings.ESTADO.update(conta=None, conta_erro=str(e) or "Sem resposta da Meta.", conta_em=settings.agora_iso())
-    # 1.138.0 (sensores.md, SE-VA2): o Home Assistant que reiniciou esquece os sensores; a cada 5 minutos, um deles sumido
-    # (404) manda todos de novo na hora, sem esperar os 15 minutos
+    # o Home Assistant que reiniciou esquece os sensores; a cada 5 minutos, um deles sumido (404) manda todos de novo na hora, sem esperar
+    # os 15 minutos
     forcar = False
     pub = _sensores.get("pub") or set()
     if settings.TOKEN and pub and agora - _sensores.get("visto", 0.0) >= CONFERIR_SENSORES:

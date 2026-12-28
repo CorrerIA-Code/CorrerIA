@@ -14,10 +14,11 @@ from services import fuel, numbers, offers, options, restock
 import settings
 from stores import site_age
 
-# A loja onde a lista toda sai mais barata e as ofertas dos itens da lista, publicados com os Sensores ligados quando mudam (a lista ou a busca; o
-# laço olha a cada minuto) e a cada 15 minutos (o Home Assistant pode ter reiniciado): SE-EC1, o sensor.economia_hora_de_repor (a Reposição), e
-# SE-EC2, o sensor.economia_gasolina (só com os Postos de combustível); o nome de cada um é o id do indicadores (graficos.indicadores). pub: os que
-# foram ao Home Assistant na última vez (o que sai da lista é tirado de lá); visto: quando o laço conferiu se ainda estão lá (SE-VA2).
+# A loja onde a lista toda sai mais barata e as ofertas dos itens da lista, publicados com os Sensores ligados quando mudam (a lista ou a
+# busca; o laço olha a cada minuto) e a cada 15 minutos (o Home Assistant pode ter reiniciado): SE-EC1, o sensor.economia_hora_de_repor (a
+# Reposição), e SE-EC2, o sensor.economia_gasolina (só com os Postos de combustível); o nome de cada um é o id do indicadores
+# (graficos.indicadores). pub: os que foram ao Home Assistant na última vez (o que sai da lista é tirado de lá); visto: quando o laço
+# conferiu se ainda estão lá.
 SENSOR_REPOR = "sensor.economia_hora_de_repor"
 SENSOR_GASOLINA = "sensor.economia_gasolina"
 SENSORES_LISTA = ("sensor.economia_melhor_loja", "binary_sensor.economia_oferta", SENSOR_REPOR, SENSOR_GASOLINA)
@@ -56,9 +57,10 @@ def estados_lista(cfg=None, of=None):
 
 
 def estado_hora_de_repor(cfg, hoje=None):
-    """1.124.0 (SE-EC1): os itens da Reposição na hora de repor que não estão na lista (o Para repor do Agora entra também com os que vencem em até 7
-    dias; aqui, esses ficam em proximos_7_dias), a mesma conta do hora_de_repor do indicadores: o número no estado; itens (nome e desde quando), o
-    mais antigo primeiro; proximos_7_dias (nome e quando), os que voltam na semana."""
+    """os itens da Reposição na hora de repor que não estão na lista (o Para repor do Agora entra também com os que vencem em até 7
+     dias; aqui, esses ficam em proximos_7_dias), a mesma conta do hora_de_repor do indicadores: o número no estado; itens (nome e desde
+     quando), o
+     mais antigo primeiro; proximos_7_dias (nome e quando), os que voltam na semana."""
     hoje = hoje or dates.hoje_br()
     ate = (datetime.strptime(hoje, "%Y-%m-%d") + timedelta(days=7)).date().isoformat()
     na_lista = {text.norm(config.nome_item(i)) for i in cfg.get("lista") or [] if config.nome_item(i)}
@@ -77,10 +79,10 @@ def estado_hora_de_repor(cfg, hoje=None):
 
 
 def estado_gasolina(hoje=None):
-    """1.124.0 (SE-EC2): o preço médio da gasolina do mês na cidade da casa, o mesmo do gráfico Combustível e do gasolina do
-    indicadores (graficos.combustivel, de /data/combustivel_mes.json); sem preço, unknown. R$/L sem device_class (o monetary do
-    Home Assistant não aceita por litro). etanol, abasteca_com (etanol até 70% da gasolina, graficos.ETANOL_VALE) e
-    variacao_mes (em %, contra o mês de antes; vazio sem ele)."""
+    """o preço médio da gasolina do mês na cidade da casa, o mesmo do gráfico Combustível e do gasolina do
+     indicadores (graficos.combustivel, de /data/combustivel_mes.json); sem preço, unknown. R$/L sem device_class (o monetary do
+     Home Assistant não aceita por litro). etanol, abasteca_com (etanol até 70% da gasolina, graficos.ETANOL_VALE) e
+     variacao_mes (em %, contra o mês de antes; vazio sem ele)."""
     hoje = hoje or dates.hoje_br()
     serie = data_files.ler_json(numbers.COMB_MES, {}) or {}
     c = graficos.combustivel(serie if isinstance(serie, dict) else {}, hoje)
@@ -133,9 +135,9 @@ def sensores_mandados():
 
 
 def rodada_sensores(agora=None):
-    """Uma volta do laço (a cada minuto): os sensores da lista que mudaram. 1.124.0 (sensores.md, SE-VA2, como o
-    rodada_sensores do CorrerIA 1.138.0): o Home Assistant que reinicia esquece os sensores mandados pela API; a cada 5
-    minutos, o primeiro dos mandados sumido (404) manda todos de novo na hora, sem esperar os 15 minutos."""
+    """Uma volta do laço (a cada minuto): os sensores da lista que mudaram. O Home Assistant que reinicia esquece os sensores mandados pela
+    API; a cada 5
+     minutos, o primeiro dos mandados sumido (404) manda todos de novo na hora, sem esperar os 15 minutos."""
     agora = agora or time.time()
     if home_assistant.token_ha() and agora - _sensores_lista["visto"] >= CONFERIR_SENSORES:
         _sensores_lista["visto"] = agora

@@ -61,7 +61,7 @@ ul,ol{padding:0;list-style:none}
    com o --on-accent em cima) e a da letra (--accent-ink); o --accent-text, dos textos, dos ícones e dos contornos, é a da letra no claro e a cheia
    no escuro */
 :root[data-cor="vermelho"]{--accent:#FF5A4F;--on-accent:#290E0D;--accent-ink:#C42A1F;--suave-claro:#FFE5E3;--suave-escuro:#462321;--tag-ring:#FFA49E}
-/* 1.149.0 (a cor do dia no teste das janelas): a letra do vermelho no escuro, mais clara, se lê também sobre o fundo das etiquetas (4,9:1; era 4,3:1) */
+/* a letra do vermelho no escuro, mais clara, se lê também sobre o fundo das etiquetas (4,9:1; era 4,3:1) */
 @media (prefers-color-scheme: dark){:root[data-cor="vermelho"]:not([data-theme="light"]){--accent-text:#FF7268}}
 :root[data-theme="dark"][data-cor="vermelho"]{--accent-text:#FF7268}
 :root[data-cor="coral"]{--accent:#FF8A65;--on-accent:#291610;--accent-ink:#B23909;--suave-claro:#FFECE6;--suave-escuro:#462D26;--tag-ring:#FFBFAA}

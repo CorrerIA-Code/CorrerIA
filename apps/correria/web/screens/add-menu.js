@@ -12,13 +12,12 @@ import { toast } from "../shared/toast.js";
 import { carregarAgora, icApp, naAgora } from "./home.js";
 import { rondasOn } from "./rounds-ask.js";
 
-/* ----------: o Adicionar pelo CorrerIA. O botão laranja do alto (`botaoAdicionar`, ao lado do Tela cheia) abre o menu (`#nv-menu`, fora do `#app`)
-   com os 7 apps da família (o `adicionar` do /api/estado): os ligados com o que criar, habilitados; os outros, apagados. Passar o mouse, o foco ou
-   um toque num app mostra ao lado (no celular, embaixo) o que dá para criar nele; o clique abre a janela do próprio app (`#nv-janela`: o
-   `<tela>/?novo=<tipo>&janela=1` num quadro) ou, sem a `tela`, leva ao app (`/app/<slug>/novo/<tipo>`, como o `abrir-app`). A janela avisa por
-   postMessage (só do quadro e da mesma origem): `pronto` tira o «Abrindo…», `salvo` fecha com o «Salvo no <App>», `fechou` fecha. O Voltar, o Esc e
-   o toque fora mandam {novo: 'fechar'} e esperam o `fechou` ou o `salvo` (o app pode perguntar «Salvar as mudanças?»); um app que não disse `pronto`
-   (não abriu, de antes) fecha em 3 s. */
+/* O Adicionar pelo CorrerIA. O botão laranja do alto abre o menu (`#nv-menu`, fora do `#app`) com os 7 apps da família: os ligados com o
+   que criar, habilitados; os outros, apagados. O clique abre a janela do próprio app (`#nv-janela`: `<tela>/?novo=<tipo>&janela=1` num
+   quadro) ou, sem a `tela`, leva ao app (`/app/<slug>/novo/<tipo>`).
+   A janela avisa por postMessage (só do quadro e da mesma origem): `pronto` tira o «Abrindo…», `salvo` fecha com o «Salvo no <App>»,
+   `fechou` fecha. O Voltar, o Esc e o toque fora mandam {novo: 'fechar'} e esperam a resposta (o app pode perguntar «Salvar as
+   mudanças?»); o app que não disse `pronto` fecha em 3 s. */
 export const adApps = e => (e && e.adicionar) || [];
 export const temAdicionar = e => adApps(e).some(a => a.ligado) || adCorrerIA(e).length > 0;
 // O próprio CorrerIA no menu, com o Quadro (enquanto cabe mais um) e a Ronda (com as Rondas ligadas); fora da Tela cheia e, como o resto do
@@ -115,8 +114,8 @@ export function escolherApp(id) {
   S.add.app = id;
   mostrarSub();
 }
-/* O menu abre e fecha sem desenhar a tela de novo; o render da Conversa rola a lista até a última mensagem, e quem tinha subido para ler perdia o
-   lugar. Muda só o aria-expanded do botão, a entrada do histórico e o menu. */
+/* O menu abre e fecha sem desenhar a tela de novo: o render da Conversa rola até a última mensagem, e quem subiu para ler perderia o
+   lugar. */
 export function mudouMenu() {
   const b = $('#app [data-a="adicionar"]');
   if (b) b.setAttribute('aria-expanded', S.add ? 'true' : 'false');
@@ -143,9 +142,9 @@ export function adNovo(v, solo, com) {
     render();
     return;
   }
-  // sem a tela (o app ainda não foi aberto desde que instalou): o próprio app, já com a janela do cadastro aberta. A entrada do menu fica, sem a
-  // marca dele (um history.back levaria a página em volta de volta para cá), e o app vai no mesmo toque; antes, ia depois do Voltar, sem um toque, e
-  // o Chrome pulava essa entrada: o Voltar do outro app saía do CorrerIA
+  // Sem a tela (o app ainda não foi aberto desde que instalou), abre o próprio app, já na janela do cadastro. A entrada do menu fica no
+  // histórico, sem a marca dele, e o app abre no mesmo toque: depois de um Voltar, sem toque, o Chrome pularia essa entrada, e o Voltar do
+  // outro app sairia do CorrerIA
   const href = `${a.painel}/novo/${encodeURIComponent(tipo)}`;
   S.add = null;
   if (history.state && history.state.painel) {
@@ -163,9 +162,8 @@ function medirNovo() {
   const h = matchMedia('(min-width: 1000px)').matches ? alturaDentro(q) : 0;
   box.style.height = h > 0 ? `${h}px` : '';
 }
-/* 1.170.1 (achado com um app fechado): a janela do Adicionar ficava em «Abrindo…» para sempre, e a Tela cheia abria toda em
-   branco, sem texto nem botão, e continuava assim depois de o CronologIA voltar. Por um app fechado responde o Home Assistant, com
-   uma página de erro que chega no quadro como se fosse a dele; quem abriu de verdade diz «pronto». Sem o «pronto», pergunta-se */
+/* Por um app fechado responde o Home Assistant, com uma página de erro que chega no quadro como se fosse a dele. Quem abriu de verdade
+   diz «pronto»; sem o «pronto», pergunta-se aqui, para a janela não ficar em «Abrindo…» nem a Tela cheia em branco */
 export async function responde(url) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
   // só a resposta interessa: o resto da página (mais de 1 MB no EconomIA) não vem
@@ -203,9 +201,8 @@ export function pintarNovo() {
   }
   el.classList.toggle('pronto', !!N.pronto);
 }
-/* Fechada sem salvar (o Voltar, o X, o Cancelar, o toque fora), a janela do app volta para o menu de onde saiu, com o mesmo app aberto, como toda
-   janela aberta de dentro de outra; salva (ou o app sem esse cadastro), fecha tudo. A entrada do menu no histórico ficou embaixo da janela, então o
-   Voltar seguinte fecha o menu. */
+/* Fechada sem salvar, a janela do app volta para o menu de onde saiu, com o mesmo app aberto; salva (ou o app sem esse cadastro), fecha
+   tudo. A entrada do menu no histórico ficou embaixo da janela: o Voltar seguinte fecha o menu. */
 function fecharNovo(fim) {
   const N = S.novo;
   if (!N) return;
@@ -319,8 +316,7 @@ window.addEventListener('keydown', ev => {
   document.documentElement.setAttribute('data-foco', 'teclado');
   alvo.focus();
 }, true);
-/* Com a CronologIA 1.97.0 ou mais nova (painel_cabecalho), os botões da Conversa e do Sair ficam no alto do painel, sem a faixa daqui: o painel fica
-   com a tela toda e a Conversa aberta toma o lugar da folha (o painel diz onde, {painel: 'lugar', x, y, w, h}); ele avisa o toque nos botões
-   ({painel: 'conversa' | 'sair'}) e aqui se conta se a Conversa está aberta ou tem resposta nova ({conversa: {aberta, novidade, novas: quantas}}).
-   Só as mensagens do quadro, da mesma origem. */
+/* Com o painel da CronologIA que tem cabeçalho, os botões da Conversa e do Sair ficam no alto dele, e a Conversa aberta toma o lugar da
+   folha. O painel diz onde ({painel: 'lugar', x, y, w, h}) e avisa o toque ({painel: 'conversa' | 'sair'}); daqui vai se a Conversa está
+   aberta ou tem resposta nova ({conversa: {aberta, novidade, novas}}). Só as mensagens do quadro, da mesma origem. */
 export const cabPainel = () => !!(S.cheia && S.e && S.e.painel_cabecalho);

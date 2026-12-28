@@ -1,16 +1,16 @@
-"""O Gemini Notebook do Google (notebook.google.com), pela API dele (Public Preview, de graça), só para mandar.
+"""O Gemini Notebook do Google (notebook.google.com), pela API dele (Public Preview), só para mandar: cada envio é uma fonte nova no
+notebook escolhido. A API ainda não troca, não apaga, não lê nem pergunta; a conferência de todo dia (`descobrir`) avisa no cartão quando
+isso mudar.
 
-A API só cria: cada envio é uma fonte nova no notebook escolhido; nada se troca nem se apaga por ela, e ela ainda não lê nem pergunta ao notebook (o
-`notebook_perguntar` entra aqui quando o Google liberar; a conferência de todo dia, `descobrir`, avisa no cartão). O login é OAuth 2.0 com o cliente
-«App para computador» do projeto do próprio dono no Google Cloud: o CorrerIA monta o endereço do consentimento (endereço de retorno no próprio
-aparelho, que não abre, e tudo bem), o dono cola de volta o endereço final, e o CorrerIA troca o código pelo refresh token. O id e o segredo do
-cliente e os tokens ficam só no /data (600), e da tela só volta o fim (••••1234).
+O login é OAuth 2.0 com o cliente «App para computador» que a pessoa cria no Google Cloud: o endereço de retorno é no próprio aparelho
+(não abre, e tudo bem), ela cola o endereço final, e o CorrerIA troca o código pelo refresh token. O id, o segredo e os tokens ficam só
+no /data (600); para a tela só volta o fim (••••1234).
 
-O que vai: o Resumo do mês (dia 1, às 6 h), o `notebook_guardar` da Conversa e os arquivos que os apps deixam na pasta de entrada deles
-(`share/<app>/notebook/entrada/<slug>.md|.pdf|.jpg|.png`, com o `<slug>.json` opcional {titulo, app, pedido_em}); o estado vai para
-`share/correria/notebook/estado.json` (o contrato no CONTRATO.md). O mesmo conteúdo com o mesmo título nunca vai duas vezes (sha256), as criações
-respeitam 20 por minuto e o 429, e quem diz que o notebook está cheio é o Google (o cartão guarda com quantas fontes foi, o cheio_em, e o próximo
-envio que der certo tira). Só biblioteca padrão."""
+O que vai: o Resumo do mês (dia 1, às 6 h), o `notebook_guardar` da Conversa e os arquivos que os apps deixam em
+`share/<app>/notebook/entrada/<slug>.md|.pdf|.jpg|.png`, com o `<slug>.json` opcional {titulo, app, pedido_em}. O estado vai para
+`share/correria/notebook/estado.json` (o contrato no contract-google.md, na skill ai-standards). O mesmo conteúdo com o mesmo título
+nunca vai duas vezes (sha256); as criações respeitam 20 por minuto e o 429. Quem diz que o notebook está cheio é o Google: o cartão
+guarda com quantas fontes foi (cheio_em), e o próximo envio que der certo tira."""
 import glob
 import hashlib
 import http.client

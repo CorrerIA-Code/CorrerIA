@@ -9,6 +9,7 @@ import shutil
 import time
 import unittest
 import zipfile
+from pathlib import Path
 from datetime import date, timedelta
 
 from tests.base import RAIZ, Servidor, banco_de, ler_pdf
@@ -491,7 +492,7 @@ class TestConexaoComOCronologIA(unittest.TestCase):
 
     def test_a_depreciacao_dos_bens_para_o_inventaria(self):
         # A perda por ano de cada categoria (a padrão e a mudada em Mais › Invest) vai no arquivo; sem Bens, sai
-        ler = lambda: json.load(open(os.path.join(self.s.dirs["share"], "integracao.json"), encoding="utf-8"))
+        ler = lambda: json.loads(Path(os.path.join(self.s.dirs["share"], "integracao.json")).read_text(encoding="utf-8"))
         self.assertEqual((ler()["depreciacao"]["eletronicos"], ler()["depreciacao"]["imoveis"]), (20, 0))
         _, _, d = self.s.get("/api/state")
         d["ajustes"]["bens_taxas"] = {"eletronicos": 30, "imoveis": -3}

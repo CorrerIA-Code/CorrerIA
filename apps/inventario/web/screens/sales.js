@@ -95,8 +95,8 @@ function escolherItem(icone, titulo, its, aoEscolher) {
     if (it) finalizeThen(entry, () => aoEscolher(it));
   });
 }
-/* IN-N01: os aparelhos que o Home Assistant conhece, por cômodo, nenhum marcado. Marcar e Adicionar cria um item de cada; o Associar liga o aparelho
-   a um item que já existe; no fim, os que já estão no inventário, com o Desassociar */
+/* os aparelhos que o Home Assistant conhece, por cômodo, nenhum marcado. Marcar e Adicionar cria um item de cada; o Associar liga o
+   aparelho a um item que já existe; no fim, os que já estão no inventário, com o Desassociar */
 export async function openAparelhos() {
   const titulo = "Aparelhos do Home Assistant", SELA = new Set(), SALA = new Map(); // SALA: o cômodo escolhido para o de um cômodo que o inventário não tem
   let A = null, erro = null, indo = false;

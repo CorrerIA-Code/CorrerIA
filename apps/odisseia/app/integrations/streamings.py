@@ -81,7 +81,7 @@ def todos(ajustes, titulos):
 
 
 def conexao(arq):
-    """O integracao.json do GerencIA, ou None: sem ele, sem a chave ou de uma versão que não diz as assinaturas (antes da 1.203.0)."""
+    """O integracao.json do GerencIA, ou None: sem ele, sem a chave ou de uma versão que não diz as assinaturas (antes)."""
     try:
         with open(arq, encoding="utf-8") as f:
             c = json.load(f)
