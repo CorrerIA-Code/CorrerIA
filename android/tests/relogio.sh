@@ -29,7 +29,7 @@ grep -vE '^INSTRUMENTATION_STATUS(_CODE)?: (numtests|current|id|class|[-0-9])' a
 adb logcat -d -v time '*:W' > android/shots/RelogioTest.logcat.txt
 grep -q '^OK (' android/shots/RelogioTest.log || FALHOU=1
 # o registro do relógio não pode dizer nada da pessoa: o endereço, a chave, o dia dela nem a pergunta
-if grep -hE "CorrerIA *\(" android/shots/RelogioTest.logcat.txt | sed -E 's/^[0-9-]+ [0-9:.]+ //' | grep -iE "localhost|Bearer|codigo|Dentista|Colírio|Arroz|lâmpada|Ana|Beto"; then echo "::error::o registro do relógio diz o que não pode"; FALHOU=1; fi
+if grep -hE "CorrerIA *\(" android/shots/RelogioTest.logcat.txt | sed -E 's/^.*CorrerIA *\([^)]*\)://' | grep -iE "localhost|Bearer|codigo|Dentista|Colírio|Arroz|lâmpada|Ana|Beto"; then echo "::error::o registro do relógio diz o que não pode"; FALHOU=1; fi
 
 # o APK que a pessoa instala abre na tela de ligar
 adb uninstall $APP.test > /dev/null; adb uninstall $APP > /dev/null
