@@ -2,7 +2,7 @@ name: CorrerIA
 version: "1.209.0"
 image: ghcr.io/correria-code/correria
 slug: correria
-description: A central do CorrerIA: os módulos na Conversa, no WhatsApp e em qualquer IA com MCP. Pergunte, lance e marque como feito.
+description: "A central do CorrerIA: os módulos na Conversa, no WhatsApp e em qualquer IA com MCP. Pergunte, lance e marque como feito."
 url: "https://github.com/CorrerIA-Code/CorrerIA/tree/main/apps/correria"
 arch:
   - amd64
