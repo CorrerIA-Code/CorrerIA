@@ -15,7 +15,7 @@ então entra na conta. Na 0.10.1, 99,6% das linhas (o GitHub exige 95%; só fica
 
 **No GitHub** (1.169.0), cinco máquinas ao mesmo tempo: cada uma fica com os arquivos de teste dela (`da_parte`: arquivos inteiros, do
 mais pesado para o mais leve; o que abre a tela num navegador pesa 5 vezes), roda cada teste uma vez só, já medindo o servidor e a tela, e guarda o que
-mediu; o trabalho **Cobertura do servidor e da tela** soma as cinco e confere os 95%. Para repetir aqui a parte 2:
+mediu; o trabalho **CorrerIA, coverage** soma as cinco e confere os 95%. Para repetir aqui a parte 2:
 `COBERTURA_TELA=medidas/tela python3 tools/cobertura.py --parte 2 --partes 5 --guardar medidas`. Um teste pulado reprova.
 
 **Cobertura da tela**: `python3 tools/cobertura_tela.py` (`--linhas`, `--funcoes`) roda os testes que desenham a tela no
@@ -83,4 +83,4 @@ mede (`COBERTURA_TELA`) e o `--juntar` só junta.
 
 Ajuda em `base.py`: `importar_servidor()` (o `server.py` com pastas temporárias), `ServidorFalso` (um servidor HTTP que guarda os pedidos), `MetaFalsa` (a Graph API), `AppFalso` (um app da família com as ferramentas) e `certificado()` (um certificado próprio, como o do Duck DNS). Pessoas e números inventados (Ana, Beto).
 
-O site próprio tem os testes dele, em `site/tests/` (`site/README.md` diz como rodar); no GitHub, a ação **Site próprio**, só quando a pasta `site` muda.
+O site próprio tem os testes dele, em `site/tests/` (`site/README.md` diz como rodar); no GitHub, a ação **CorrerIA-Site**, só quando a pasta `site` muda.

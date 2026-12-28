@@ -33,7 +33,7 @@ if grep -hE "CorrerIA *\(" android/fotos/RelogioTest.logcat.txt | grep -iE "loca
 
 # o APK que a pessoa instala abre na tela de ligar
 adb uninstall $APP.test > /dev/null; adb uninstall $APP > /dev/null
-adb install pronto/CorrerIA-relogio.apk && adb shell am start -W -n $APP/br.com.correria.relogio.Principal | tail -n 3
+adb install pronto/CorrerIA-watch.apk && adb shell am start -W -n $APP/br.com.correria.relogio.Principal | tail -n 3
 for _ in $(seq 10); do sleep 2; adb shell uiautomator dump /sdcard/tela.xml > /dev/null && adb shell cat /sdcard/tela.xml | grep -q "Ligar o relógio" && ABRIU=1 && break; done
 [ "${ABRIU:-}" = 1 ] || { echo "::error::o APK do relógio não abriu"; FALHOU=1; }
 adb shell screencap -p /sdcard/Pictures/relogio-18-instalado.png

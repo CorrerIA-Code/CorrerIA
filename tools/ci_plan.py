@@ -58,10 +58,10 @@ def changed_apps(files):
 
 
 def tests(apps):
-    unit = [{"app": a, "name": NAMES[a] + (f", parte {p}" if UNIT[a].get("parts", 1) > 1 else ""), "part": p, "parts": UNIT[a].get("parts", 1),
+    unit = [{"app": a, "name": NAMES[a] + (f", part {p}" if UNIT[a].get("parts", 1) > 1 else ""), "part": p, "parts": UNIT[a].get("parts", 1),
              **{"browser": False, "apt": "", "pip": "", "screen": False, "language": "Python", **{k: v for k, v in UNIT[a].items() if k != "parts"}}}
             for a in apps for p in range(1, UNIT[a].get("parts", 1) + 1)]
-    visual = [{"app": a, "name": f"{NAMES[a]}, parte {p}", "part": p, "parts": VISUAL[a]} for a in apps for p in range(1, VISUAL.get(a, 0) + 1)]
+    visual = [{"app": a, "name": f"{NAMES[a]}, part {p}", "part": p, "parts": VISUAL[a]} for a in apps for p in range(1, VISUAL.get(a, 0) + 1)]
     return {"unit": unit, "visual": visual, "coverage": [{"app": a, "name": NAMES[a], "min": MINIMUM.get(a, 95)} for a in apps if UNIT[a].get("screen") or a in ("inventario", "economia")]}
 
 

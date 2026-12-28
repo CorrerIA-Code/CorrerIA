@@ -1,5 +1,5 @@
 # O que todo teste precisa: as linguagens, o navegador e o app montado (as cópias de shared/ e as telas geradas).
-name: Preparar um app
+name: Set up a module
 description: Python, Node, Chromium e o app montado
 inputs:
   app:
@@ -24,7 +24,7 @@ runs:
       with:
         node-version: 24
         cache: npm
-    - name: O Chromium e os pacotes
+    - name: Chromium and packages
       shell: bash
       env:
         BROWSER: ${{ inputs.browser }}
@@ -34,7 +34,7 @@ runs:
         if [ -n "$APT" ]; then sudo apt-get install -y -qq $APT; fi
         if [ -n "$PIP" ]; then pip install -q $PIP; fi
         if [ "$BROWSER" = true ]; then pip install -q playwright && python -m playwright install --with-deps chromium; fi
-    - name: Montar o app
+    - name: Build the module
       shell: bash
       env:
         APP: ${{ inputs.app }}

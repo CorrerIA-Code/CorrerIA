@@ -1,7 +1,7 @@
 # Os aplicativos do Android (a pasta android), o do celular e o do relógio: os testes, os APKs prontos para instalar e a prova de cada um no emulador, contra o
 # site de verdade (a pasta site) com uma casa inventada. Os APKs ficam na execução, em Artifacts, assinados com a chave do projeto (os segredos APK_CHAVE, APK_SENHA e APK_APELIDO; android/README.md).
 # Sem o gatilho pull_request, de propósito: um pedido de fora não chega perto da chave.
-name: Aplicativo do Android
+name: CorrerIA-Android
 
 on:
   push:
@@ -17,8 +17,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  montar:
-    name: Os testes e os APKs
+  build:
+    name: Tests and APKs
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -27,23 +27,23 @@ jobs:
         with:
           gradle-version: "9.9.4"
           cache-provider: basic
-      # a mesma página do site e do GitHub (a ação Demonstração). Sem ela, o aplicativo sai com um recado no lugar
-      - name: A demonstração
+      # a mesma página do site e do GitHub (a ação CorrerIA-Demo). Sem ela, o aplicativo sai com um recado no lugar
+      - name: Get the demo
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           pasta=android/phone/src/main/assets/demonstracao
-          if gh release download demonstracao -p demonstracao.tar.gz -D "$RUNNER_TEMP"; then
-            rm -rf "$pasta" && mkdir -p "$pasta" && tar -xzf "$RUNNER_TEMP/demonstracao.tar.gz" -C "$pasta" --no-same-owner
+          if gh release download demo -p demo.tar.gz -D "$RUNNER_TEMP"; then
+            rm -rf "$pasta" && mkdir -p "$pasta" && tar -xzf "$RUNNER_TEMP/demo.tar.gz" -C "$pasta" --no-same-owner
             test -f "$pasta/index.html"
           else
-            echo "::warning::a release demonstracao não existe: o botão Ver a demonstração abre só um recado"
+            echo "::warning::a release demo não existe: o botão Ver a demonstração abre só um recado"
           fi
-      - name: Testar e montar
+      - name: Test and build
         working-directory: android
         run: gradle --no-daemon testDebugUnitTest lintDebug assembleRelease assembleDebug assembleDebugAndroidTest
       # a chave só existe neste passo: o Gradle e os pacotes que ele baixa não a veem
-      - name: Assinar com a chave do projeto
+      - name: Sign with the project key
         env:
           APK_CHAVE: ${{ secrets.APK_CHAVE }}
           APK_SENHA: ${{ secrets.APK_SENHA }}
@@ -54,7 +54,7 @@ jobs:
           assinador="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner"
           if [ -z "$APK_CHAVE" ]; then
             cp android/phone/build/outputs/apk/release/phone-release.apk pronto/CorrerIA.apk
-            cp android/watch/build/outputs/apk/release/watch-release.apk pronto/CorrerIA-relogio.apk
+            cp android/watch/build/outputs/apk/release/watch-release.apk pronto/CorrerIA-watch.apk
             echo "::warning::sem a chave do projeto, os APKs saíram com a chave de teste do Android: não entram por cima dos que já estão instalados"
             exit 0
           fi
@@ -68,7 +68,7 @@ jobs:
             [ "$veio" = "$IMPRESSAO" ] || { echo "::error::a chave não é a de sempre: o $2 não entraria por cima do que já está instalado"; exit 1; }
           }
           assinar android/phone/build/outputs/apk/release/phone-release.apk CorrerIA.apk
-          assinar android/watch/build/outputs/apk/release/watch-release.apk CorrerIA-relogio.apk # a mesma chave: o celular só fala com o relógio assinado igual
+          assinar android/watch/build/outputs/apk/release/watch-release.apk CorrerIA-watch.apk # a mesma chave: o celular só fala com o relógio assinado igual
       - uses: actions/upload-artifact@v7
         with:
           name: CorrerIA-apk
@@ -76,17 +76,17 @@ jobs:
           retention-days: 90
       - uses: actions/upload-artifact@v7
         with:
-          name: CorrerIA-relogio
-          path: pronto/CorrerIA-relogio.apk
+          name: CorrerIA-watch-apk
+          path: pronto/CorrerIA-watch.apk
           retention-days: 90
       - uses: actions/upload-artifact@v7
         with:
-          name: para-o-emulador
+          name: for-emulator
           path: android/phone/build/outputs/apk
           retention-days: 1
       - uses: actions/upload-artifact@v7
         with:
-          name: para-o-relogio
+          name: for-watch
           path: android/watch/build/outputs/apk
           retention-days: 1
       - if: always()
@@ -99,9 +99,9 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  emulador:
-    name: No emulador (Android ${{ matrix.android }})
-    needs: montar
+  phone:
+    name: Phone emulator (Android ${{ matrix.android }})
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -118,13 +118,13 @@ jobs:
           node-version: 22
       - uses: actions/download-artifact@v8
         with:
-          name: para-o-emulador
+          name: for-emulator
           path: android/phone/build/outputs/apk
       - uses: actions/download-artifact@v8
         with:
           name: CorrerIA-apk
           path: pronto
-      - name: O emulador com a aceleração da máquina
+      - name: Turn on hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -142,22 +142,22 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: fotos-android-${{ matrix.android }}
+          name: shots-android-${{ matrix.android }}
           path: android/fotos
           retention-days: 7
           if-no-files-found: ignore
 
-  relogio:
-    name: No relógio ${{ matrix.forma }} (Android ${{ matrix.android }})
-    needs: montar
+  watch:
+    name: Watch emulator, ${{ matrix.shape }} (Android ${{ matrix.android }})
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { forma: redondo, android: 14, api: 34, arch: x86_64, perfil: wearos_small_round }
-          - { forma: quadrado, android: 11, api: 30, arch: x86, perfil: wearos_square }
+          - { shape: round, android: 14, api: 34, arch: x86_64, profile: wearos_small_round }
+          - { shape: square, android: 11, api: 30, arch: x86, profile: wearos_square }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -165,13 +165,13 @@ jobs:
           node-version: 22
       - uses: actions/download-artifact@v8
         with:
-          name: para-o-relogio
+          name: for-watch
           path: android/watch/build/outputs/apk
       - uses: actions/download-artifact@v8
         with:
-          name: CorrerIA-relogio
+          name: CorrerIA-watch-apk
           path: pronto
-      - name: O emulador com a aceleração da máquina
+      - name: Turn on hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -180,14 +180,14 @@ jobs:
           api-level: ${{ matrix.api }}
           target: android-wear
           arch: ${{ matrix.arch }}
-          profile: ${{ matrix.perfil }}
+          profile: ${{ matrix.profile }}
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
           script: bash android/tests/relogio.sh
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: fotos-relogio-${{ matrix.forma }}
+          name: shots-watch-${{ matrix.shape }}
           path: android/fotos
           retention-days: 7
           if-no-files-found: ignore

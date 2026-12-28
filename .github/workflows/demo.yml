@@ -1,6 +1,6 @@
 # A demonstração: os 8 apps em páginas prontas, com uma casa inventada (site/demo). Monta, confere num Chromium e publica na página do GitHub e
-# na release «demonstracao», de onde a imagem do site (o demo e 1234) e o aplicativo do Android pegam a mesma pasta.
-name: Demonstração
+# na release «demo», de onde a imagem do site (o demo e 1234) e o aplicativo do Android pegam a mesma pasta.
+name: CorrerIA-Demo
 
 on:
   push:
@@ -18,8 +18,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  montar:
-    name: Montar e conferir
+  build:
+    name: Build and check
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -29,34 +29,34 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           browser: true
-      - name: Montar
+      - name: Build
         run: python site/demo/montar.py pagina
-      - name: Conferir
+      - name: Check
         run: |
           mkdir -p fotos
           for a in correria cronologia resolvia memoria gerencia inventario economia odisseia; do
             python site/demo/conferir.py pagina --app "$a" --fotos fotos & P="$P $!"
           done
           for p in $P; do wait "$p"; done
-      - run: tar -czf demonstracao.tar.gz -C pagina .
+      - run: tar -czf demo.tar.gz -C pagina .
       - uses: actions/upload-artifact@v7
         with:
-          name: demonstracao
-          path: demonstracao.tar.gz
+          name: demo
+          path: demo.tar.gz
           retention-days: 7
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: fotos-da-demonstracao
+          name: demo-shots
           path: fotos
           retention-days: 7
       - uses: actions/upload-pages-artifact@v5
         with:
           path: pagina
 
-  guardar:
-    name: Guardar para o site e o aplicativo
-    needs: montar
+  keep:
+    name: Keep it for the site and the Android app
+    needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -64,19 +64,19 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: demonstracao
-      - name: A release
+          name: demo
+      - name: Update the release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release view demonstracao >/dev/null 2>&1 || gh release create demonstracao --title "Demonstração" --latest=false \
-            --notes "O CorrerIA em páginas prontas, com pessoas e dados inventados. Feita pela ação Demonstração."
-          gh release upload demonstracao demonstracao.tar.gz --clobber
+          gh release view demo >/dev/null 2>&1 || gh release create demo --title "CorrerIA-Demo" --latest=false \
+            --notes "O CorrerIA em páginas prontas, com pessoas e dados inventados. Feita pela ação CorrerIA-Demo."
+          gh release upload demo demo.tar.gz --clobber
 
-  pagina:
-    name: Pôr no ar
-    needs: montar
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -84,7 +84,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.no-ar.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - id: no-ar
+      - id: deploy
         uses: actions/deploy-pages@v5

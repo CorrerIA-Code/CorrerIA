@@ -23,6 +23,7 @@ Variável, constante, função, parâmetro, classe, método, arquivo, pasta, cla
 | JavaScript e Kotlin: classe, componente | `PascalCase` | `NoticeQueue` | `filaAvisos` |
 | Constante de verdade | `UPPER_SNAKE_CASE` | `MAX_ITEMS` | `LIMITE` |
 | CSS e `id` | `kebab-case` | `.card-title` | `.titCartao` |
+| Ação do GitHub | `CorrerIA-` e o nome; trabalhos e etapas em inglês | `CorrerIA-Tests`, `Build and check` | `Testes`, `Montar e conferir` |
 | O que explica a pasta | o nome de sempre | `README.md` | `LEIA-ME.md` |
 
 1. **Função começa por verbo** (`find`, `load`, `save`, `render`, `parse`, `format`, `notify`); o que responde sim ou não, por `is`, `has` ou `can`.

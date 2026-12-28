@@ -1,5 +1,5 @@
 # Os testes, só dos apps que mudaram (tools/ci_plan.py). Roda num pedido de mudança, num ramo test-*, à mão, e dentro da ação Publicar.
-name: Testes
+name: CorrerIA-Tests
 
 on:
   pull_request:
@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   plan:
-    name: O que mudou
+    name: What changed
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -38,7 +38,7 @@ jobs:
         run: python3 tools/ci_plan.py --tests $APPS
 
   check:
-    name: Padrões e cópias
+    name: Standards and copies
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -48,7 +48,7 @@ jobs:
         with:
           pip: ruff==0.17.8
       - run: python tools/check.py
-      - name: O que é comum aos apps em Python
+      - name: Shared Python code
         run: python shared/tests/run.py
 
   unit:
@@ -75,7 +75,7 @@ jobs:
           browser: ${{ matrix.browser }}
           pip: ${{ matrix.pip }}
           apt: ${{ matrix.apt }}
-      - name: Testes e cobertura
+      - name: Tests and coverage
         env:
           TZ: America/Sao_Paulo
           PART: ${{ matrix.part }}
@@ -86,13 +86,13 @@ jobs:
           ( ${{ matrix.run }} ) 2>&1 | tee output.txt
           # um teste pulado é um teste que não rodou
           ! tail -n 3 output.txt | grep -q "skipped"
-      - name: Cobertura no resumo
+      - name: Coverage summary
         if: always()
         run: |
           if grep -q "start of coverage report" output.txt; then
             { echo '```'; sed -n '/start of coverage report/,/end of coverage report/p' output.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
-      - name: Mandar a cobertura
+      - name: Upload the coverage
         if: ${{ !cancelled() && hashFiles(format('apps/{0}/coverage.xml', matrix.app)) != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
         uses: actions/upload-code-coverage@v1
         with:
@@ -114,7 +114,7 @@ jobs:
           retention-days: 3
 
   visual:
-    name: Visuais do ${{ matrix.name }}
+    name: ${{ matrix.name }}, screens
     needs: plan
     if: needs.plan.outputs.visual != '[]'
     runs-on: ubuntu-latest
@@ -148,7 +148,7 @@ jobs:
           retention-days: 7
 
   coverage:
-    name: Cobertura do ${{ matrix.name }}
+    name: ${{ matrix.name }}, coverage
     needs: [plan, unit, visual]
     if: ${{ !cancelled() && needs.unit.result == 'success' && needs.visual.result != 'failure' && needs.plan.outputs.coverage != '[]' }}
     runs-on: ubuntu-latest
@@ -171,5 +171,5 @@ jobs:
         with:
           pattern: lines-${{ matrix.app }}-*
           path: lines
-      - name: O mínimo do servidor
+      - name: Server minimum
         run: python tools/coverage.py ${{ matrix.app }} --join lines --min ${{ matrix.min }} | tee -a "$GITHUB_STEP_SUMMARY"; exit "${PIPESTATUS[0]}"

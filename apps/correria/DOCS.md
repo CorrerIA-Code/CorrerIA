@@ -1125,7 +1125,7 @@ O aviso passa pelo serviço do navegador, cifrado: só o seu aparelho lê.
 
 O site em tela cheia, com um ícone no celular. Precisa do Android 12 ou mais novo e do endereço seguro do site.
 
-1. No GitHub, com a sua conta aberta, vá em **Actions**, escolha **Aplicativo do Android** e abra a execução mais nova do `main`.
+1. No GitHub, com a sua conta aberta, vá em **Actions**, escolha **CorrerIA-Android** e abra a execução mais nova do `main`.
 2. Em **Artifacts**, baixe o **CorrerIA-apk**. Abra o arquivo baixado e toque em `CorrerIA.apk`.
 3. O Android pede para permitir a instalação por aquele aplicativo. Permita e instale.
 4. Abra o CorrerIA, escreva o endereço do site e entre com o seu nome.
@@ -1152,9 +1152,9 @@ Mais sobre ele:
 
 O dia, a lista de compras e as perguntas no pulso, num relógio com o Wear OS (Android 11 ou mais novo). Ele precisa do aplicativo do Android no celular.
 
-1. No GitHub, na mesma execução do **CorrerIA-apk**, baixe também o **CorrerIA-relogio** e abra o arquivo baixado.
+1. No GitHub, na mesma execução do **CorrerIA-apk**, baixe também o **CorrerIA-watch-apk** e abra o arquivo baixado.
 2. No relógio, abra as configurações, entre em **Sobre o relógio** e toque sete vezes no número da versão. Em **Opções do desenvolvedor**, ligue a **Depuração ADB** e a **Depuração sem fio**.
-3. No celular, no mesmo Wi-Fi, instale da Play Store o **Wear Installer 2** e mande por ele o `CorrerIA-relogio.apk`.
+3. No celular, no mesmo Wi-Fi, instale da Play Store o **Wear Installer 2** e mande por ele o `CorrerIA-watch.apk`.
 4. Abra o CorrerIA no relógio.
 5. No aplicativo do celular, em **A sua conta**, no cartão **Relógio**, toque em **Ligar o relógio**.
 6. No relógio, desligue as duas opções do passo 2.

@@ -35,7 +35,7 @@ imagens publicadas e abre os 8.
 ## A demonstração
 
 `demo/montar.py` junta os 8 apps em páginas prontas, sem servidor, com uma casa inventada: as prévias que os apps já têm e, no OdisseIA e no CorrerIA, as respostas do servidor de verdade
-gravadas pelo `demo/gravar.py`. A mesma pasta serve três lugares: a página do GitHub (a ação **Demonstração**), o demo e 1234 do site (`app/lib/demo.js`, ligado com `COMPOSE_PROFILES=casa,demo`)
+gravadas pelo `demo/gravar.py`. A mesma pasta serve três lugares: a página do GitHub (a ação **CorrerIA-Demo**), o demo e 1234 do site (`app/lib/demo.js`, ligado com `COMPOSE_PROFILES=casa,demo`)
 e o modo de demonstração do aplicativo do Android. `demo/conferir.py` abre tudo num Chromium: nenhum erro, nenhum pedido à internet, nenhum dado de alguém. Nada do que se monta entra no git.
 
 ```

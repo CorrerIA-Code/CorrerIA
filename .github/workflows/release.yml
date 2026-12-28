@@ -1,7 +1,7 @@
 # Publicar: um push no ramo release testa o que mudou, monta a imagem dos apps com versão nova, confere que cada uma liga e só então leva o main
 # até o commit. O Home Assistant lê o main: uma versão nunca aparece antes de dar para instalar. No fim, o ramo release sai.
 # Um push direto no main só monta as imagens que faltam. A versão de cada app está no config.yaml dele.
-name: Publicar
+name: CorrerIA-Release
 
 on:
   push:
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   tests:
-    name: Testes
+    name: Tests
     if: github.ref_name == 'release'
     permissions:
       contents: read
@@ -26,7 +26,7 @@ jobs:
     uses: ./.github/workflows/tests.yml
 
   plan:
-    name: As versões novas
+    name: Find new versions
     needs: tests
     if: ${{ !cancelled() && (needs.tests.result == 'success' || needs.tests.result == 'skipped') }}
     runs-on: ubuntu-latest
@@ -59,7 +59,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           app: ${{ matrix.app }}
-      - name: Montar
+      - name: Build
         env:
           TOKEN: ${{ github.token }}
         run: |
@@ -72,11 +72,11 @@ jobs:
             --label io.hass.version="$VERSION" --label io.hass.type=app --label io.hass.arch="$ARCH" \
             --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" "apps/$APP"
           docker image ls "$IMAGE"
-      - name: Ligar e conferir que responde
+      - name: Start it and check that it answers
         run: sudo bash .github/scripts/start-image.sh "apps/$APP" "$IMAGE:$VERSION-$ARCH"
-      - name: O que só este app confere na imagem
+      - name: Checks only this module has
         run: if [ -f "apps/$APP/tests/image.sh" ]; then bash "apps/$APP/tests/image.sh" "$IMAGE:$VERSION-$ARCH" "$ARCH"; fi
-      - name: Guardar no registro
+      - name: Push to the registry
         run: |
           for tag in "$VERSION" ultima; do
             # o registro às vezes perde um pedaço no caminho («unknown blob»): o que já foi não vai de novo
@@ -88,7 +88,7 @@ jobs:
           done
 
   publish:
-    name: Uma imagem só por app, e a versão no main
+    name: One image per module, then main
     needs: [plan, image]
     if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.image.result == 'success' || needs.image.result == 'skipped') }}
     runs-on: ubuntu-latest
@@ -97,7 +97,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Juntar os dois processadores e conferir que baixa sem senha
+      - name: Join both processors and check the public download
         env:
           TOKEN: ${{ github.token }}
           APPS: ${{ needs.plan.outputs.apps }}
@@ -110,12 +110,12 @@ jobs:
           if ! grep -q '^apps=\[\]$' missing.txt; then
             echo "::error title=A versão não saiu::Uma imagem não baixa sem senha. O pacote é público? (a página dele no GitHub: Package settings, Change visibility)"; exit 1
           fi
-      - name: Andar com o main
+      - name: Move main forward
         if: github.ref_name == 'release'
         run: |
           git push origin "HEAD:refs/heads/main" || {
             echo "::error title=O main não andou::Alguém publicou antes, ou o commit muda uma ação (.github/workflows): git pull --rebase e push de novo, ou git push origin HEAD:main."; exit 1; }
-      - name: Marcar como as últimas # o site próprio baixa os apps por :latest; o Home Assistant, pela versão
+      - name: Tag as latest # o site próprio baixa os apps por :latest; o Home Assistant, pela versão
         env:
           TOKEN: ${{ github.token }}
           APPS: ${{ needs.plan.outputs.apps }}
@@ -125,7 +125,7 @@ jobs:
           done
 
   close:
-    name: Fechar o ramo release
+    name: Close the release branch
     needs: [tests, plan, image, publish]
     if: ${{ always() && github.ref_name == 'release' }}
     runs-on: ubuntu-latest
