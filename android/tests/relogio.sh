@@ -6,6 +6,7 @@ cd "$(dirname "$0")/../.."
 APP=br.com.correria.app
 SAIDA=android/watch/build/outputs/apk
 mkdir -p android/fotos
+python3 tools/sync_shared.py > /dev/null # as cópias de shared/ que o CorrerIA usa não estão no git
 python3 android/tests/correria.py 8125 8126 > android/fotos/correria.log 2>&1 &
 CORRERIA_PID=$!
 CORRERIA=http://127.0.0.1:8125 node android/tests/casa.mjs "$(mktemp -d)" > android/fotos/casa.log 2>&1 &

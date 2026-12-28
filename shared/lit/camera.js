@@ -231,8 +231,10 @@ export const CameraBase = (Base) =>
       const images = [];
       for (const file of files) {
         if (isPdf(file)) {
-          const { files: got } = await chatFiles([file]);
-          if (got[0]) images.push({ mime: "application/pdf", data: got[0].data, url: "", pdf: true, nome: got[0].nome });
+          const { files: got, error } = await chatFiles([file]);
+          // o PDF que não serve (grande demais): a janela volta com o porquê
+          if (!got[0]) return this._sheet === APP.janelaIa && this._setForm(appending ? { step: "review", note: error } : { step: "pick", error });
+          images.push({ mime: "application/pdf", data: got[0].data, url: "", pdf: true, nome: got[0].nome });
         } else images.push(await prepareImage(file));
       }
       this._readImages(images, appending);

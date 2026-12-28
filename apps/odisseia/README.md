@@ -4,7 +4,7 @@
 
 <p align="center">Os filmes, as séries, os jogos e os livros: o que cada um quer ver, onde parou e onde assistir no Brasil.</p>
 
-<p align="center"><a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/odisseia/DOCS.md"><b>Manual</b></a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA#instalar">Instalar</a> &nbsp;·&nbsp; <a href="https://correria-code.github.io/CorrerIA/">Demonstração</a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/odisseia/CHANGELOG.md">Novidades</a></p>
+<p align="center"><a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/odisseia/DOCS.md"><b>Manual</b></a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA#instalar">Instalar</a> &nbsp;·&nbsp; <a href="https://correria-code.github.io/CorrerIA/#/correria/odisseia">Demonstração</a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/odisseia/CHANGELOG.md">Novidades</a></p>
 
 <table>
 <tr>

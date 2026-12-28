@@ -1,8 +1,7 @@
 /* Prévia do app: imita o servidor do Home Assistant em memória, com uma casa inventada (data.json).
    Nada é salvo; recarregar a página volta ao inventário original. */
 (() => {
-  "use strict";
-  window.INV_PREVIEW = true;
+  "use strict"; window.INV_PREVIEW = true;
   const hexId = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => (x % 16).toString(16)).join("");
   const DEF_CATS = [["eletronicos", "Eletrônicos"], ["moveis", "Móveis"], ["decoracao", "Decoração e arte"], ["colecao", "Colecionáveis"], ["cozinha", "Cozinha e bar"],
     ["texteis", "Tapetes e têxteis"], ["plantas", "Plantas"], ["livros", "Livros e jogos"], ["pets", "Pets"], ["saude", "Saúde"], ["vestuario", "Roupas e calçados"],

@@ -4,7 +4,7 @@
 
 <p align="center">A lista de compras com o melhor preço nas farmácias, mercados e pet shops perto de você e na internet.</p>
 
-<p align="center"><a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/economia/DOCS.md"><b>Manual</b></a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA#instalar">Instalar</a> &nbsp;·&nbsp; <a href="https://correria-code.github.io/CorrerIA/">Demonstração</a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/economia/CHANGELOG.md">Novidades</a></p>
+<p align="center"><a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/economia/DOCS.md"><b>Manual</b></a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA#instalar">Instalar</a> &nbsp;·&nbsp; <a href="https://correria-code.github.io/CorrerIA/#/correria/economia">Demonstração</a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/economia/CHANGELOG.md">Novidades</a></p>
 
 <table>
 <tr>

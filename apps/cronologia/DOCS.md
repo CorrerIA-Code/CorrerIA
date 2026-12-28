@@ -3,6 +3,7 @@
 # CronologIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/icon.png" width="96" alt=""></p>
+<p align="center"><a href="https://correria-code.github.io/CorrerIA/#/correria/cronologia"><b>Ver a demonstração do CronologIA</b></a></p>
 
 A agenda: compromissos, rotinas, remédios, contas e recompensas.
 

@@ -4,6 +4,9 @@
 
 - **Endereço novo**: o MemorIA agora vem do repositório **CorrerIA**, junto com os outros módulos. As próximas versões saem por ele.
 - **Os seus dados vêm junto**: ao ligar pela primeira vez, o MemorIA recebe o que o app antigo guardou: os dados, as fotos, as chaves e as contas ligadas. Se algo não chegar, o sino do Home Assistant avisa, e nada se perde.
+- **Fotos e PDFs**: um PDF com mais de 15 MB avisa o limite, em vez de ficar parado em «Preparando as fotos…».
+- **IA e Falar**: quando a escolha não é guardada, o aviso diz isso; antes dizia «atualizada».
+- **Ler as fotos de antes**: quando não dá para começar, a tela avisa; antes ficava em «Lendo as fotos» sem ler nada.
 
 ## 1.146.6
 

@@ -2897,9 +2897,11 @@ export class Ferramentas {
           nota = " (este e os próximos)";
         }
       }
+      // «este e os próximos» pode virar uma série nova: outra que já havia com o mesmo título e hora não é ela
+      const havia = opts.recurrence_range ? await this.iguais(cal, ev) : [];
       await this.updateEvent(cal.id, raw.uid, ev, opts);
       // Read again (a calendar may give "este e os próximos" another uid): the Desfazer of the Selecionar uses it
-      novoId = (await this.idCriado(cal, ev, raw.uid)) || (await this.idCriado(cal, ev)) || (repeats ? occurrenceKey(cal.id, raw) : occurrenceKey(cal.id, { uid: raw.uid, start: ev.start }));
+      novoId = (await this.idCriado(cal, ev, raw.uid)) || (await this.idCriado(cal, ev, "", havia)) || (repeats ? occurrenceKey(cal.id, raw) : occurrenceKey(cal.id, { uid: raw.uid, start: ev.start }));
     } else {
       // a calendar that can't change events (the Google one in Home Assistant): a new one and the old one out, like
       // the screen does (data/trocar.js); a repeating one is the whole series, starting on the day that was edited

@@ -65,6 +65,25 @@ describe("o alto das listas, na primeira vez", () => {
   });
 });
 
+describe("as Configurações em linhas de dois, no computador", () => {
+  it("um cartão só à vista (a busca que deixou um) usa a largura toda; os de dentro de uma caixa contam um a um", async () => {
+    const p = novaPagina();
+    const { BuscaMixin } = await import("../frontend/src/shared/busca.js");
+    const t = new (BuscaMixin(class {}))();
+    t._cfgPares(); // antes do primeiro desenho
+    t.renderRoot = p.doc.body;
+    t._cfgPares();
+    p.quadros(); // uma tela sem as linhas de dois
+    const grade = p.html('<div class="cfg-pares"><div class="panel" id="a"></div><div class="cfg-junto"><div class="panel" id="b"></div><div class="panel" id="c" hidden></div></div></div>');
+    const conta = () => (t._cfgPares(), t._cfgPares(), p.quadros(), grade.classList.contains("mos-um"));
+    assert.equal(conta(), false);
+    p.doc.querySelector("#a").hidden = true;
+    assert.equal(conta(), true);
+    p.doc.querySelector("#c").hidden = false;
+    assert.equal(conta(), false);
+  });
+});
+
 describe("a cor em botões com o nome", () => {
   it("uma escolha entre várias, com o nome do campo; tocar escolhe", async () => {
     novaPagina();

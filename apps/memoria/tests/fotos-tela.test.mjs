@@ -37,7 +37,12 @@ class Casa extends hostOf(FotosMixin) {
   _showToast(t, acao) { this.avisos.push(t); this.acao = acao; }
   _secHead(ic, titulo) { return html`<h2>${titulo}</h2>`; }
   _switch(on, label, fn) { return html`<input type="checkbox" aria-label=${label} .checked=${on} @change=${fn} />`; }
-  async _saveSettings({ app }) { this.pedidos.push(app); this._data.app = { ...this._data.app, ...app }; }
+  async _saveSettings({ app }) {
+    this.pedidos.push(app);
+    if (this.recusa) return false;
+    this._data.app = { ...this._data.app, ...app };
+    return true;
+  }
 }
 const abre = (casa, id) => ((casa._foto = { id }), () => casa._renderFoto());
 
@@ -106,6 +111,56 @@ describe("Opções › Procurar", () => {
     assert.deepEqual(c.pedidos.at(-1), { fotos_ia: null });
     c._data.app.ai_off = true;
     assert.equal(render(v()).html, "", "sem a IA, o cartão não aparece");
+  });
+});
+
+describe("Ler as de antes que não foi guardado", () => {
+  it("o botão volta: nada está sendo lido", async () => {
+    const c = new Casa();
+    c.recusa = true;
+    await click(c._renderOpcoesProcurar(), "Ler a foto de antes");
+    assert.doesNotMatch(text(c._renderOpcoesProcurar()), /Lendo as fotos/);
+    assert.ok(controls(c._renderOpcoesProcurar()).some((x) => x.text === "Ler a foto de antes"));
+  });
+});
+
+describe("tirar a foto da folha", () => {
+  it("ela sai do texto, a janela fecha, e o Desfazer a traz de volta", async () => {
+    const c = new Casa();
+    const salvas = [];
+    Object.assign(c, { _popEntry: async () => {}, _queueSave: (id) => salvas.push(id), _haptic() {}, _voltaTexto: (...a) => (c.voltou = a) });
+    const antes = c._page("p1").text;
+    await click(abre(c, A)(), "Tirar da folha");
+    assert.equal(c._foto, null);
+    assert.equal(c._page("p1").text.trim(), "Luz");
+    assert.deepEqual([salvas, c.avisos, c.acao.label], [["p1"], ["Foto tirada da folha"], "Desfazer"]);
+    c.acao.run();
+    assert.deepEqual(c.voltou.slice(0, 2), ["p1", antes]);
+  });
+
+  it("a folha que saiu em outro aparelho: a janela só fecha", async () => {
+    const c = new Casa();
+    c._popEntry = async () => {};
+    const v = abre(c, A);
+    c._data = { ...c._data, pages: [] };
+    await c._tiraFotoDaFolha();
+    assert.deepEqual([c._foto, c.avisos, v().strings], [null, [], undefined]);
+  });
+
+  it("um toque na foto fecha; nos botões dela, não; as setas não mexem na folha de trás", async () => {
+    const c = new Casa();
+    c._popEntry = async () => {};
+    const v = abre(c, A);
+    let parou = 0;
+    const ev = { stopPropagation: () => parou++ };
+    fire(v(), "Foto", "keydown", { key: "ArrowLeft", ...ev });
+    fire(v(), "Foto", "keydown", { key: "a", ...ev });
+    assert.equal(parou, 1);
+    click(v(), "Fechar", ev);
+    assert.deepEqual([c._foto, parou], [null, 2]);
+    abre(c, A);
+    click(v(), "Foto");
+    assert.equal(c._foto, null);
   });
 });
 

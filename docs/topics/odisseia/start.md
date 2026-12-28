@@ -1,6 +1,7 @@
 # OdisseIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/icon.png" width="96" alt=""></p>
+<p align="center"><a href="https://correria-code.github.io/CorrerIA/#/correria/odisseia"><b>Ver a demonstração do OdisseIA</b></a></p>
 
 Os filmes, as séries, os jogos e os livros: o que cada pessoa quer ver, jogar ou ler, o que já terminou, onde parou, o que vai sair, onde assistir no Brasil e em que plataformas jogar.
 

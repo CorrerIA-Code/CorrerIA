@@ -3,6 +3,7 @@
 # EconomIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/icon.png" width="96" alt=""></p>
+<p align="center"><a href="https://correria-code.github.io/CorrerIA/#/correria/economia"><b>Ver a demonstração do EconomIA</b></a></p>
 
 A sua lista de compras com o melhor preço nas farmácias, mercados e pet shops perto de casa e na internet, com cupons, ofertas e um roteiro de onde comprar. Funciona com o Home Assistant ou sem ele.
 

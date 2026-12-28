@@ -728,6 +728,11 @@
     "cronologia",
     "memoria"
    ],
+   "_tela.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
    "abanova.test.mjs": [
     "resolvia",
     "cronologia",
@@ -762,7 +767,17 @@
     "cronologia",
     "memoria"
    ],
+   "arquivos-de-copia.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
    "banco.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "camera.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -797,7 +812,21 @@
     "cronologia",
     "memoria"
    ],
+   "dados-tela.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
    "dobrartudo.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "dobras.test.mjs": [
+    "resolvia",
+    "memoria"
+   ],
+   "falar.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -816,6 +845,16 @@
     "resolvia",
     "memoria"
    ],
+   "ia-cartoes.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "ligacao.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
    "manual.test.mjs": [
     "resolvia",
     "cronologia",
@@ -824,6 +863,21 @@
    "memoria-ia-mixin.test.mjs": [
     "resolvia",
     "cronologia"
+   ],
+   "moldura.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "mudanca.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "navegacao.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
    ],
    "novidades.test.mjs": [
     "resolvia",
@@ -841,6 +895,11 @@
     "memoria"
    ],
    "sem-ha.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "semcorte-borda.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"

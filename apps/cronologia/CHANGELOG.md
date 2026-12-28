@@ -4,6 +4,8 @@
 
 - **Endereço novo**: o CronologIA agora vem do repositório **CorrerIA**, junto com os outros módulos. As próximas versões saem por ele.
 - **Os seus dados vêm junto**: ao ligar pela primeira vez, o CronologIA recebe o que o app antigo guardou: os dados, as fotos, as chaves e as contas ligadas. Se algo não chegar, o sino do Home Assistant avisa, e nada se perde.
+- **Fotos e PDFs**: um PDF com mais de 15 MB avisa o limite, em vez de ficar parado em «Preparando as fotos…».
+- **Selecionar**: o **Desfazer** volta a rotina certa quando há duas com o mesmo nome e a mesma hora.
 
 ## 1.264.0
 

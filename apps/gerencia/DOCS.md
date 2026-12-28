@@ -3,6 +3,7 @@
 # GerencIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/icon.png" width="96" alt=""></p>
+<p align="center"><a href="https://correria-code.github.io/CorrerIA/#/correria/gerencia"><b>Ver a demonstração do GerencIA</b></a></p>
 
 Seu dinheiro num lugar só: o caixa do dia a dia (o que entra, o que sai, fixos, parcelas e faturas de cartão) e os investimentos (quanto você tem, onde está, de quem é e quanto vai ter daqui a alguns anos).
 

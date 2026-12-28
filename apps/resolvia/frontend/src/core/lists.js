@@ -209,8 +209,10 @@ export const ListsCore = (Base) => class extends Base {
       } catch (e) {
         this._prefs = antes;
         this._showToast(semConexao(e) ? SEM_CONEXAO : "Não consegui salvar a preferência");
+        return false; // quem chamou não diz que salvou
       }
     } else store.set(LOCAL_PREFS_KEY, this._prefs);
+    return true;
   }
 
   // ------------------------------------------------------------ recurring

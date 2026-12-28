@@ -1,6 +1,7 @@
 # InventarIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/icon.png" width="96" alt=""></p>
+<p align="center"><a href="https://correria-code.github.io/CorrerIA/#/correria/inventario"><b>Ver a demonstração do InventarIA</b></a></p>
 
 O inventário, com o Home Assistant ou sem ele: cômodos, itens com fotos e valores, bens, consumíveis, garantias, notas fiscais e um relatório para o seguro.
 

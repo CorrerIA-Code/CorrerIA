@@ -197,9 +197,9 @@ export const SettingsScreen = (Base) => class extends Base {
         this._closeSheet();
         try {
           await this.hass.callWS({ type: "resolvia/recurring/clear" });
-          if (turnOff) await this._saveAppPrefs({ repeat_on: false });
+          const desligou = turnOff && (await this._saveAppPrefs({ repeat_on: false })) !== false;
           this._haptic("warning");
-          this._showToast(`${plural(n, "repetição apagada", "repetições apagadas")}${turnOff ? " · repetição desligada" : ""}`);
+          this._showToast(`${plural(n, "repetição apagada", "repetições apagadas")}${desligou ? " · repetição desligada" : ""}`);
         } catch (err) {
           this._showToast(naoDeu("Não consegui apagar as repetições.", err));
         }

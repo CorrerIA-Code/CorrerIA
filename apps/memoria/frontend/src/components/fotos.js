@@ -169,7 +169,7 @@ export const FotosMixin = (Base) =>
 
     async _leAsDeAntes() {
       this._lendoFotos = true;
-      await this._saveSettings({ app: { fotos_ia: "antes" } });
+      this._lendoFotos = await this._saveSettings({ app: { fotos_ia: "antes" } }); // não guardou: nada está sendo lido
       this.requestUpdate();
     }
 

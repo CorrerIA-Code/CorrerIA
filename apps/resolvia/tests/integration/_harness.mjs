@@ -7,7 +7,7 @@ import fs from "../_source.mjs";
 import os from "node:os";
 import path from "node:path";
 import net from "node:net";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { guarda, guardado } from "../_helpers.mjs";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -41,12 +41,16 @@ export async function waitFor(fn, { timeout = 10_000, every = 50, what = "condit
   }
 }
 
+// No Windows, o kill encerra o app na hora: ele não grava o que ficou para depois nem a cobertura dele. Lá o app abre com um canal de mensagens
+// (_sinal-windows.mjs), e o stop() manda o SIGTERM por ele.
+const SINAL_WIN = process.platform === "win32" ? pathToFileURL(path.join(ROOT, "tests", "integration", "_sinal-windows.mjs")).href : "";
+
 class Proc {
-  constructor(name, file, env) {
+  constructor(name, file, env, sinal = "") {
     this.name = name;
     this.lines = [];
     this.waiters = [];
-    this.child = spawn(process.execPath, [file], { env, cwd: env.__CWD || ROOT, stdio: ["ignore", "pipe", "pipe"] });
+    this.child = spawn(process.execPath, sinal ? ["--import", sinal, file] : [file], { env, cwd: env.__CWD || ROOT, stdio: ["ignore", "pipe", "pipe", ...(sinal ? ["ipc"] : [])] });
     this.exited = new Promise((r) => this.child.on("exit", (code, signal) => r({ code, signal })));
     let buf = "";
     const onData = (chunk) => {
@@ -80,7 +84,8 @@ class Proc {
 
   async stop() {
     if (this.child.exitCode !== null || this.child.signalCode) return;
-    this.child.kill("SIGTERM");
+    if (this.child.connected) this.child.send("SIGTERM");
+    else this.child.kill("SIGTERM");
     const t = setTimeout(() => this.child.kill("SIGKILL"), 3000);
     await this.exited;
     clearTimeout(t);
@@ -215,7 +220,7 @@ export class Stack {
       ...(this.dev ? { RESOLVIA_DEV: "1", RESOLVIA_BACKUP_MS: "3600000", RESOLVIA_LIVRE: "1e12" } : {}),
       ...this.appEnv,
     };
-    this.app = new Proc("app", SERVER, env);
+    this.app = new Proc("app", SERVER, env, SINAL_WIN);
     await this.app.waitLine(/ouvindo na porta/);
     if (this.waitLists) await this.app.waitLine(/listas de tarefas encontradas/);
   }
@@ -223,8 +228,6 @@ export class Stack {
   /** Stops the app (SIGTERM: it saves what it has) and starts it again on the same folders and port. fechado: what happens while it is closed. */
   async restartApp(fechado = null) {
     for (const c of this.clients.splice(0)) c.close();
-    // no Windows, o kill encerra o app na hora, sem o SIGTERM: antes, espera as gravações adiadas (400 ms; as idades, 2 s)
-    if (process.platform === "win32") await new Promise((r) => setTimeout(r, 2500));
     await this.app.stop();
     if (fechado) await fechado();
     await this.startApp();

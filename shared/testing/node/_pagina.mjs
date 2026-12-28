@@ -247,6 +247,10 @@ class No extends Alvo {
     for (const n of [...this.childNodes]) this.removeChild(n);
     if (t !== "" && t != null) this.appendChild(new Texto(t));
   }
+  /** A página de agora (nela mesma, null, como no navegador). */
+  get ownerDocument() {
+    return this.nodeType === 9 || !atual ? null : atual.doc;
+  }
   getRootNode() {
     let n = this;
     while (n.parentNode) n = n.parentNode;
@@ -334,6 +338,9 @@ class Texto extends No {
   set textContent(t) {
     this.data = String(t);
   }
+  get nodeValue() {
+    return this.data;
+  }
 }
 
 // background-color vira backgroundColor; uma propriedade própria (--pn-c1) fica como é
@@ -388,6 +395,11 @@ class Elemento extends No {
   }
   set id(v) {
     this.setAttribute("id", v);
+  }
+  /** Os data-…: o data-inicio-fechado é o dataset.inicioFechado. */
+  get dataset() {
+    const attr = (k) => `data-${String(k).replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
+    return new Proxy({}, { get: (_, k) => this.getAttribute(attr(k)) ?? undefined, set: (_, k, v) => (this.setAttribute(attr(k), v), true), has: (_, k) => this.hasAttribute(attr(k)) });
   }
   get className() {
     return this.getAttribute("class") || "";

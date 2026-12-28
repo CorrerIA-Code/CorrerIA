@@ -325,14 +325,17 @@ export const BlocksCore = (Base) => class extends Base {
     const app = { ...this._data.app, ...(changes.app || {}) };
     const periods = { ...this._data.periods, ...(changes.periods || {}) };
     this._data = { ...this._data, app, periods };
+    let salvou = true; // false: quem chamou não diz que salvou
     try {
       const res = await this.api.saveSettings(changes);
       this._data = { ...this._data, ...res };
     } catch (err) {
+      salvou = false;
       this._data = { ...this._data, ...prev };
       this._showToast(`Não consegui salvar: ${err.message}`);
     }
     this._tick();
+    return salvou;
   }
 
   async _toggleInv(key, on) {

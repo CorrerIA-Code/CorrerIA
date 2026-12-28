@@ -3,6 +3,7 @@
 # ResolvIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/icon.png" width="96" alt=""></p>
+<p align="center"><a href="https://correria-code.github.io/CorrerIA/#/correria/resolvia"><b>Ver a demonstração do ResolvIA</b></a></p>
 
 Um painel para as **listas de tarefas**.
 

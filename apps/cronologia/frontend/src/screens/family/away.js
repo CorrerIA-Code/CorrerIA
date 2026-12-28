@@ -293,27 +293,6 @@ export const AwayMixin = (Base) => class extends Base {
     }
   }
 
-  async _adicionarVoo() {
-    const a = this._away();
-    const codigo = String(this._vooCod || "").trim();
-    const data = this._vooData || (a && a.from) || ymd(new Date(this._now));
-    const nota = String(this._vooNota || "").trim();
-    if (!codigo) return this._showToast("Escreva o código do voo (ex.: LA3021).");
-    this._voosBusy = true;
-    this.requestUpdate();
-    try {
-      this._voos = await this.api.voosAdicionar({ codigo, data, nota });
-      this._vooCod = "";
-      this._vooNota = "";
-      this._showToast("Voo adicionado.");
-    } catch (e) {
-      this._showToast(e.message);
-    } finally {
-      this._voosBusy = false;
-      this.requestUpdate();
-    }
-  }
-
   async _removerVoo(id) {
     this._voosBusy = true;
     this.requestUpdate();
