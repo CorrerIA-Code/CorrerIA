@@ -7,8 +7,8 @@ from unittest import mock
 from _boot import server as S
 from test_u_vendas import Base, Gerencia
 
-from ai import ferramentas as F
-from assistant import values  # noqa: E402
+from ai import ferramentas_inventario as F
+from assistant import values_inventario as values  # noqa: E402
 
 
 class Vendidos(Base):

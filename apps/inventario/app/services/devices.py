@@ -11,7 +11,7 @@ from ai import busca
 from services import luz
 from services import pecas
 from data import store
-from helpers import dates, text
+from helpers import dates, text_inventario as text
 from integrations import home_assistant
 from services import enabled
 import settings

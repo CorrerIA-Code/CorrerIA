@@ -2,7 +2,7 @@
 from datetime import date, timedelta
 
 from data import clean
-from helpers import dates, text
+from helpers import dates, text_inventario as text
 from services import attachments as services_attachments, news
 import settings
 

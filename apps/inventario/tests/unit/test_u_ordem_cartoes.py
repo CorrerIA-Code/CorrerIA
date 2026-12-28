@@ -4,7 +4,7 @@ import unittest
 
 from _boot import UnitBase, server as S
 
-from services import graficos as G
+from services import graficos_inventario as G
 
 IDS = list(G.GRAF_CARTOES)
 

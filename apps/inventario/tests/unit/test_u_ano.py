@@ -6,9 +6,9 @@ from datetime import date
 
 from _boot import UnitBase, server as S
 
-from services import ano
-from ai import ferramentas as F
-from assistant import values  # noqa: E402
+from services import ano_inventario as ano
+from ai import ferramentas_inventario as F
+from assistant import values_inventario as values  # noqa: E402
 
 HOJE = date(2026, 12, 9)
 SALAS = [{"id": "coz", "name": "Cozinha"}, {"id": "sala", "name": "Sala"}]

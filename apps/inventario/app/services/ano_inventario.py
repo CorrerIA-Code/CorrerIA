@@ -1,7 +1,7 @@
 """O que entrou no inventário e o que foi vendido num ano, para a página do CorrerIA. O valor das vendas só vai quando ela pede
 (`dinheiro`): lá, a chave começa desligada. O formato é o mesmo nos 8 apps: {app, ano, desde, ate, feito: {n, um, muitos}, pessoas:
 {nome: n}, meses: {"2026-07": n}, mais: [frase] [, dinheiro: [frase]]}."""
-from reports.relatorio import brl
+from reports.relatorio_inventario import brl
 
 plural = lambda n, um, muitos: f"{n} {um if n == 1 else muitos}"  # noqa: E731
 

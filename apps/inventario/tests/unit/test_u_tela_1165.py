@@ -12,7 +12,7 @@ WEB = os.path.join(APP, "web")
 if APP not in sys.path:
     sys.path.insert(0, APP)
 
-from reports import relatorio  # noqa: E402
+from reports import relatorio_inventario as relatorio  # noqa: E402
 import server  # noqa: E402
 
 def ler(nome):

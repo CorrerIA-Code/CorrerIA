@@ -4,9 +4,9 @@ import threading
 from datetime import datetime, timezone
 
 from services import avisos
-from ai import requests, search_prompts, usage
+from ai import requests_economia as requests, search_prompts, usage
 from data import config, export, files as data_files
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import postal_code
 from services import notices, options
 import settings

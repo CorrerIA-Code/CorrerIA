@@ -5,12 +5,12 @@ import threading
 import time
 from datetime import datetime
 
-from integrations import avisos
-from ai import ia as IA
+from integrations import avisos_odisseia as avisos
+from ai import ia_odisseia as IA
 from services import novidades_jogos as NV
 from services import regras as R
 from shared import ws_ha
-from ai import requests
+from ai import requests_odisseia as requests
 from data import store
 from integrations import home_assistant
 from services import covers

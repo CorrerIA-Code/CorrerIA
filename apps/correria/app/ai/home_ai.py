@@ -12,7 +12,7 @@ from datetime import datetime
 
 from integrations import apps
 from ai import direto
-from ai import ia
+from ai import ia_correria as ia
 from ai import provedores
 from ai import answer, providers
 from integrations import home_assistant

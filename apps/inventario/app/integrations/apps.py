@@ -4,11 +4,12 @@ import re
 import threading
 import time
 
-from ai import requests
+from ai import requests_inventario as requests
 from data import files, store
 from integrations import economia
 from services import attachments as services_attachments, devices, enabled, news_settings, warranty
 import settings
+from shared.depois import depois
 from shared import ligacao
 from helpers import dates
 
@@ -38,16 +39,16 @@ CORRERIA_ASSUNTO = "inventário da casa: cômodos, itens com valor, categorias e
 # em /data/tela.txt), e `novos`, o que o + daqui cria, na ordem do menu e só o que está ligado. O CorrerIA abre <tela>/?novo=<tipo>&janela=1
 # num quadro.
 INGRESS_PATH = re.compile(r"/api/hassio_ingress/[A-Za-z0-9_-]{8,128}")
-NOVOS = (("item", "Item", "package", lambda: enabled.itens_enabled()),
+NOVOS = (("item", "Item", "package", depois(enabled, "itens_enabled")),
          ("catalog", "Catalogar itens com IA", "sparkles", lambda: enabled.itens_enabled() and requests.ai_enabled()),  # Como no menu do +
-         ("bem", "Bem", "car", lambda: enabled.bens_enabled()),
-         ("consumivel", "Consumível", "droplet", lambda: enabled.consumiveis_enabled()), ("comodo", "Cômodo", "door-open", lambda: enabled.itens_enabled()),
+         ("bem", "Bem", "car", depois(enabled, "bens_enabled")),
+         ("consumivel", "Consumível", "droplet", depois(enabled, "consumiveis_enabled")), ("comodo", "Cômodo", "door-open", depois(enabled, "itens_enabled")),
          # A Nova categoria e o Catalogar itens com IA
          ("categoria", "Categoria", "layers", lambda: enabled.itens_enabled() or enabled.bens_enabled() or enabled.consumiveis_enabled()),
          ("venda", "Item à venda", "tag", lambda: enabled.itens_enabled() or enabled.bens_enabled()),
          # O Amar e o Odiar marca ou produto, com a condição da tela Amados e odiados (os consumíveis ligados); Item amado e Item odiado: um só, a
          # janela escolhe Amei ou Odiei
-         ("gosto", "Gostos", "heart", lambda: enabled.consumiveis_enabled()),
+         ("gosto", "Gostos", "heart", depois(enabled, "consumiveis_enabled")),
          ("cupom", "Nota fiscal", "receipt", lambda: enabled.itens_enabled() or enabled.consumiveis_enabled()))
 # O app do computador não está no menu: só se cria pela ferramenta
 

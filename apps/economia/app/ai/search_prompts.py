@@ -1,8 +1,8 @@
 """O que se pede à IA para procurar preços."""
 
-from ai import requests
+from ai import requests_economia as requests
 from data import config, files as data_files
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import aliexpress, postal_code, serpapi, shopee
 from services import tastes
 import settings

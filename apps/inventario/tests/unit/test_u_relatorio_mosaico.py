@@ -11,7 +11,7 @@ import unittest
 import zlib
 
 from shared import pdf
-from reports import relatorio
+from reports import relatorio_inventario as relatorio
 from test_u_relatorio import AGORA, CASA, CATS, textos, thumb
 import contextlib
 

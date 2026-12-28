@@ -6,9 +6,9 @@ from unittest import mock
 from _boot import UnitBase, helpers, server as S
 
 from services import conferencia as C
-from ai import ferramentas as F
-from assistant import definitions  # noqa: E402
-from assistant import values  # noqa: E402
+from ai import ferramentas_inventario as F
+from assistant import definitions_inventario as definitions  # noqa: E402
+from assistant import values_inventario as values  # noqa: E402
 
 ANA = {"id": "person.ana", "nome": "Ana"}
 D1, D2, D3 = ("2026-11-04T10:00:00-03:00", "2026-11-05T18:30:00-03:00", "2026-12-25T09:00:00-03:00")

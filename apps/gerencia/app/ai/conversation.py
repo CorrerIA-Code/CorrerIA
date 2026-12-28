@@ -5,10 +5,10 @@ from datetime import date
 
 from services import calc
 from ai import chat
-from services import graficos
+from services import graficos_gerencia as graficos
 from services import oportunidades
 from services import promocoes
-from ai import prompts, reading, requests, usage
+from ai import prompts, reading, requests_gerencia as requests, usage
 from data import store
 from integrations import apps, bill_emails, home_assistant
 from services import investment_offers, promotions, savings_tips

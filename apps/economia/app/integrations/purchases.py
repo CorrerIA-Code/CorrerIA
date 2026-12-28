@@ -10,7 +10,7 @@ from functools import lru_cache
 from services import limpeza
 from assistant import common, list_tools, restock_tools
 from data import config, files as data_files, journal, versions
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import google_routes, inventory
 from matching import vocabulary
 from services import list_sync, receipt, restock, shopping_list

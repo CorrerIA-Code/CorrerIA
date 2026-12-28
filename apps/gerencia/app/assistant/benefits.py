@@ -6,8 +6,8 @@ from services import beneficios
 from services import calc
 from ai import chat
 from integrations import integracao
-from assistant import definitions
-from assistant import values
+from assistant import definitions_gerencia as definitions
+from assistant import values_gerencia as values
 from assistant import registers
 from assistant import email_bills
 

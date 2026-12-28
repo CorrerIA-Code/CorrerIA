@@ -4,10 +4,10 @@ from shared import manual as manual_do_app
 import re
 from datetime import datetime
 
-from ai import requests, search_prompts, usage
+from ai import requests_economia as requests, search_prompts, usage
 from assistant import option_tools, restock_tools
 from data import config, export, files as data_files
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from search import compare
 from services import offers, options, popular_pharmacy, restock, tastes
 import settings

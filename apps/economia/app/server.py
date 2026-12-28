@@ -74,14 +74,14 @@ import urllib.request
 from shared import voz
 
 from services import fotos_compra
-from services import graficos
-from ai import conversation, meaning, memory, reading, requests, speech, usage
+from services import graficos_economia as graficos
+from ai import conversation, meaning, memory, reading, requests_economia as requests, speech, usage
 from assistant import run as assistant_run
 from data import backup, config, documents, export, files as data_files, journal, versions
 from flyers import instagram, weekly
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import (
-    aliexpress, correria, google_routes, home_assistant, inventory, keys, mercado_livre, postal_code,
+    aliexpress, correria_economia as correria, google_routes, home_assistant, inventory, keys, mercado_livre, postal_code,
     purchases, quotas, reclame_aqui, sensors, serpapi, shopee,
 )
 from matching import barcodes, item_name, loose, suggestions, vocabulary

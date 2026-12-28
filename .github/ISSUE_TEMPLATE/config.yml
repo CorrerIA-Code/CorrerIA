@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Como faço para…?
+    url: https://github.com/CorrerIA-Code/CorrerIA/blob/main/docs/README.md
+    about: O manual de cada módulo, por assunto. Na tela, a Conversa também responde.
+  - name: Falha de segurança
+    url: https://github.com/CorrerIA-Code/CorrerIA/security/advisories/new
+    about: Conte em particular, sem abrir uma issue.

@@ -15,8 +15,8 @@ dos 8). Antes de tudo, combine o nome, a cor, o ícone e quem abre (todos ou só
 | `web/` | a tela em partes: `core`, `api`, `helpers`, `components`, `screens`, `styles` e o `order.json`, com o que já existe em `shared/web/parts` |
 | `tests/run.sh`, `tests/e2e/run.sh`, `tests/README.md` | os testes, com uma casa inventada |
 | `README.md`, `DOCS.md`, `CHANGELOG.md`, `icon.png`, `logo.png` | o que o app tem, o manual, as mudanças, as imagens |
-| `AGENTS.md`, `CLAUDE.md` | até 16 KB, com as partes do modelo; o segundo é só `@AGENTS.md` |
-| `docs/rules/` | `structure.md`, `ui.md`, `data.md`, `integrations.md` |
+| `AGENTS.md`, `CLAUDE.md` | até 16 KB, com as partes do modelo; o segundo tem uma linha só, que chama o primeiro |
+| `docs/rules/` | `ui.md`, `data.md`, `integrations.md`. As pastas são as do [structure.md](technical/structure.md): nada de lista de arquivos |
 
 ## 2. O que já vem pronto de `shared/`
 
@@ -35,11 +35,10 @@ teclado, o Voltar, a régua das telas e o pé das janelas.
 ## 4. Ligar aos outros
 
 - **As ferramentas**: `tools/build.py` (`STEPS`), `tools/ci_plan.py` (`NAMES`, `UNIT`, `VISUAL`), `tools/style.py` (`TELAS`).
-- **O CorrerIA**: `apps/correria/app/apps.py` (a descrição e as palavras), `procurar.py`, `quadro.py`, `rondas.py` e `mcp_fora.py`
-  (`RESERVADOS`). O `apparmor.txt` dele só muda se for ler um arquivo novo da pasta share.
+- **O CorrerIA**, em `apps/correria/app/`: `integrations/apps.py` (a descrição e as palavras), `services/procurar.py`, `board/` (os quadros),
+  `services/rondas.py` e `integrations/mcp_fora.py` (`RESERVADOS`). O `apparmor.txt` dele só muda se for ler um arquivo novo da pasta share.
 - **O site**: `site/compose.yml`, `site/app/lib/enderecos.js`, `site/app/www/icones.js` e a demonstração (`site/demo/`).
 - **A lista dos apps**: o `AGENTS.md` da raiz e o `README.md`.
-- **Os 8 juntos**: `tests/integration/`, com os cenários do app novo.
 - Procure se faltou algum: `grep -rln odisseia apps/correria/app site shared tools .github`.
 
 ## 5. Antes de publicar

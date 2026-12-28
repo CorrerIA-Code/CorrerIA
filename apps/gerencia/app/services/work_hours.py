@@ -3,7 +3,7 @@ import json
 import os
 from datetime import date, datetime, timedelta
 
-from integrations import avisos
+from integrations import avisos_gerencia as avisos
 from services import horas
 from integrations import integracao
 from data import store

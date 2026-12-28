@@ -7,9 +7,9 @@ from tests.base import importar_servidor
 S = importar_servidor()
 from services import calc  # noqa: E402
 from ai import chat  # noqa: E402
-from ai import ferramentas as T  # noqa: E402
+from ai import ferramentas_gerencia as T  # noqa: E402
 from services import financia as F  # noqa: E402
-from assistant import definitions  # noqa: E402
+from assistant import definitions_gerencia as definitions  # noqa: E402
 
 HOJE = date(2026, 6, 20)
 

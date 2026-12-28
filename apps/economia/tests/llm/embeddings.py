@@ -1,6 +1,6 @@
 """Calibra os limites do Comparar pelo sentido com a API do Gemini de verdade. À mão, nunca no CI:
 
-GEMINI_API_KEY=<chave> python tests/ai/embeddings.py
+GEMINI_API_KEY=<chave> python tests/llm/embeddings.py
 
 A chave só na variável (nada fica guardado). Pede os vetores dos pares inventados abaixo (o mesmo produto escrito de outro jeito e os que só
 parecem), mostra o cosseno de cada um e sugere o SENTIDO_ACEITA, o SENTIDO_RECUSA e a SENTIDO_MARGEM do server.py, para comparar com os de agora. Vão

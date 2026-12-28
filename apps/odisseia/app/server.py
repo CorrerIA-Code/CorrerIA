@@ -20,21 +20,21 @@ from shared import acesso
 from shared import administra
 from services import assistidos as AS
 from shared import fala as FALA_M
-from ai import ferramentas
-from ai import ia as IA
+from ai import ferramentas_odisseia as ferramentas
+from ai import ia_odisseia as IA
 from shared import memoria_ia
 from helpers import planilha
 from services import regras as R
-from reports import relatorio
+from reports import relatorio_odisseia as relatorio
 from shared import seguranca
 from shared import ws_ha
 from ai import conversation
-from ai import requests
+from ai import requests_odisseia as requests
 from ai import tools
 from data import backup
 from data import store
 from integrations import catalogs
-from integrations import correria
+from integrations import correria_odisseia as correria
 from integrations import home_assistant
 from integrations import sensors
 from services import covers
@@ -261,7 +261,7 @@ class Handler(Pedido):
                 with settings.TRAVA:
                     d = store.ler()
                     R.mudar_categorias(d, corpo)
-                    store.salvar(d)
+                    store.salvar_titulos(d)
                 return self.enviar(200, {"categorias": d["categorias"], "rev": d["rev"]})
             if c == "/api/ajustes":
                 return self.enviar(200, {"ajustes": options.mudar_ajustes(corpo)})

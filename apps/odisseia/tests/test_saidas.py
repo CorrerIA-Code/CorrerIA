@@ -89,7 +89,7 @@ class Base(unittest.TestCase):
         d["titulos"] = list(titulos)
         d["ajustes"].update(dict({"servicos": {"Netflix": True, "HBO Max": True}, "quem": True}, **ajustes))
         with S.TRAVA:
-            S.salvar(S.R.limpar_dados(d))
+            S.salvar_titulos(S.R.limpar_dados(d))
         if chave:
             S.arquivos.gravar(S.SEGREDOS_ARQ, json.dumps({"movie_of_the_night": CHAVE}), 0o600)
 
@@ -156,7 +156,7 @@ class NaLista(Base):
         d = S.ler()
         d["ajustes"]["servicos"] = {"HBO Max": True}
         with S.TRAVA:
-            S.salvar(d)
+            S.salvar_titulos(d)
         self.assertEqual(self.le(), {"t0000f003": {"dia": "2026-12-05", "onde": "HBO Max"}}, "a casa não assina mais a Netflix")
 
     def test_sem_a_chave_nada(self):
@@ -172,7 +172,7 @@ class NaLista(Base):
         d = S.ler()
         d["ajustes"]["correria"] = True
         with S.TRAVA:
-            S.salvar(d)
+            S.salvar_titulos(d)
         usa = lambda nome, **a: S.usar_ferramenta({"nome": nome, "argumentos": a})["texto"]  # noqa: E731
         self.assertIn("Netflix: sai em 5 dias (29/11/2026).", usa("ver", titulo="Rio Lua"))
         self.assertNotIn("sai em", usa("ver", titulo="Antes de Tudo"))
@@ -212,7 +212,7 @@ class AVolta(Base):
         d = S.ler()
         d["ajustes"]["servicos"]["MUBI"] = True
         with S.TRAVA:
-            S.salvar(d)
+            S.salvar_titulos(d)
         S.saidas_volta(t0 + timedelta(minutes=10))
         self.assertEqual(len(self.api.pedidos), 2, "marcou agora: espera meia hora")
         S.saidas_volta(t0 + timedelta(minutes=30))

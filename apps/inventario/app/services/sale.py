@@ -2,7 +2,7 @@
 
 from services import juntar
 from data import files, store
-from helpers import text
+from helpers import text_inventario as text
 from integrations import apps as integrations_apps, correria_browser, cronologia
 import settings
 

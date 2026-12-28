@@ -17,7 +17,7 @@ from integrations import tmdb as T
 from ai import conversation
 from ai import tools
 from data import store
-from integrations import correria
+from integrations import correria_odisseia as correria
 from integrations import home_assistant
 from services import covers
 from services import stores
@@ -231,7 +231,7 @@ def trocar_tudo(novos, capas, motivo):
             for n in os.listdir(settings.CAPAS):
                 if n not in usados:
                     covers.apagar_capa(n)
-        store.salvar(novos, por_cima=isinstance(atual, store._NaoAbriu))
+        store.salvar_titulos(novos, por_cima=isinstance(atual, store._NaoAbriu))
         watched.esquecer_importacao()
         tools.APAGADOS.update(em=0.0, titulos=[])  # os apagados pela conversa eram dos dados de antes
     if any(map(titles.sem_capa_no_disco, novos["titulos"])):
@@ -268,7 +268,7 @@ def zerar():
         d = dict(d)  # o dict: um banco que não abre também sai (a cópia dele ficou ao lado), ou nada gravaria mais
         titles.capas_para_o_lixo(d["titulos"], {"titulos": []})  # Ficam um dia: restaurar a versão traz as capas junto
         d["titulos"], d["ajustes"]["sagas_fora"] = [], []
-        store.salvar(d, por_cima=ruim)
+        store.salvar_titulos(d, por_cima=ruim)
         watched.esquecer_importacao()
     with streaming.SAGAS_TRAVA:
         stores._gravar_json(streaming.SAGAS_ARQ, SG.limpar({}))

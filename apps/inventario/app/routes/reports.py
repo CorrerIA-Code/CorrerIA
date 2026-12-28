@@ -6,15 +6,16 @@ import tempfile
 from datetime import datetime
 
 from reports import etiqueta
-from services import graficos
-from reports import relatorio
+from services import graficos_inventario as graficos
+from reports import relatorio_inventario as relatorio
 from services import seguro
 from data import backup, store
-from helpers import dates, text
+from helpers import dates, text_inventario as text
 from integrations import gerencia, home_assistant, notify, web_pages
 from services import attachments as services_attachments, enabled, numbers, photos
 import settings
-from assistant import definitions
+from assistant import definitions_inventario as definitions
+from shared.depois import depois
 
 
 def r_relatorio_notas(h, query):
@@ -46,7 +47,7 @@ def r_relatorio_seguro(h, query):
         for i in items:
             i["value"] = round(enabled.item_hoje(i, taxas), 2)
     d = seguro.dados(items, lambda i: (cod[i["id"]], salas[i["room"]]), minimo, agora=datetime.now(), cheio=cheio, site=web_pages.site_of,
-                     notas=(lambda i: definitions.notas_de(i)) if services_attachments.anexos_enabled() else lambda i: [])
+                     notas=(depois(definitions, "notas_de")) if services_attachments.anexos_enabled() else lambda i: [])
     fd, tmp = tempfile.mkstemp(dir=settings.TMP_DIR, prefix="upload-", suffix=".pdf")  # o que sobrar (o app caiu no meio) sai no cleanup_uploads
     try:
         with os.fdopen(fd, "wb") as f:

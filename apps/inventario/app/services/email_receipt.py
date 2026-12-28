@@ -3,7 +3,7 @@ import re
 
 from integrations import nota_email
 from services import seguro
-from ai import requests, usage
+from ai import requests_inventario as requests, usage
 from data import clean, files, store
 from integrations import apps as integrations_apps, correria_browser
 from services import attachments as services_attachments, market_price

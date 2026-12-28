@@ -12,7 +12,7 @@ from data import backup
 from data import progress
 from data import store
 from integrations import catalogs
-from integrations import correria
+from integrations import correria_odisseia as correria
 from integrations import home_assistant
 from integrations import sensors
 from services import news
@@ -101,7 +101,7 @@ def mudar_ajustes(corpo):
                 if not isinstance(corpo[k], list) or len(corpo[k]) > R.MAX_CARTOES or R.cartoes(corpo[k]) != corpo[k]:
                     raise ValueError("Essa ordem dos cartões não vale.")
                 a[k] = corpo[k]
-        store.salvar(d)
+        store.salvar_titulos(d)
     # O que o + cria (os novos do correria.json) segue os tipos ligados; O recursos, também o histórico e a IA
     if any(k in corpo for k in ("correria", "tipos", "historico", "ia", "novidades", "precos", "gratis", "sagas", *("loja_" + x for x in R.LOJAS))):
         correria.publicar_correria()

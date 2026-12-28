@@ -1,0 +1,22 @@
+name: Ideia
+description: Algo que faz falta
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: modulo
+    attributes:
+      label: Módulo
+      options: [CorrerIA, CronologIA, ResolvIA, GerencIA, InventarIA, EconomIA, MemorIA, OdisseIA, Site próprio, Aplicativo do celular, Aplicativo do relógio, Mais de um, Não sei]
+    validations:
+      required: true
+  - type: textarea
+    id: situacao
+    attributes:
+      label: Qual situação isso resolve?
+      description: Conte o que acontece hoje e o que incomoda
+    validations:
+      required: true
+  - type: textarea
+    id: ideia
+    attributes:
+      label: Como você imagina que funcionaria?

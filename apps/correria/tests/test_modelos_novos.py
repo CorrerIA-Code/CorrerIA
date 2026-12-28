@@ -10,7 +10,7 @@ import unittest.mock as mock
 from tests.base import pasta_temp
 from tests.test_central import LISTA_CLAUDE, LISTA_GEMINI, modelo_claude, modelo_gemini
 from tests.test_modelos import Casa, MD, P, S
-from tests.test_servidor import pedir
+from tests.test_servidor import pedir_url
 
 HOJE = datetime(2026, 12, 25, 12, 0).timestamp()
 FLASH_4, XENON = modelo_gemini("gemini-4-flash"), modelo_gemini("gemini-xenon")
@@ -469,7 +469,7 @@ class TestNaCasa(Casa):
         self.assertEqual(self.no_celular("u-ana"), (400, {"erro": "O Home Assistant não aceitou o aviso."}))
 
     def no_celular(self, usuario):
-        st, r = pedir(self.url + "/api/modelo/testar", "POST", {}, {"X-Remote-User-Id": usuario, "X-Remote-User-Display-Name": "Ana Exemplo"})
+        st, r = pedir_url(self.url + "/api/modelo/testar", "POST", {}, {"X-Remote-User-Id": usuario, "X-Remote-User-Display-Name": "Ana Exemplo"})
         return st, json.loads(r)
 
     # ---------- as opções: a tela, o CorrerIA e o backup

@@ -10,7 +10,7 @@ from datetime import datetime
 
 from _boot import helpers  # noqa: F401  (põe o app no caminho)
 from shared import pdf
-from reports import relatorio
+from reports import relatorio_inventario as relatorio
 
 with open(os.path.join(helpers.FIXTURE, "inventario.json"), encoding="utf-8") as _f:
     CASA = json.load(_f)

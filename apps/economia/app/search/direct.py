@@ -1,7 +1,7 @@
 """Perguntar o preço às lojas com busca direta."""
 
 from ai import meaning
-from helpers import money, text
+from helpers import money, text_economia as text
 from integrations import mercado_livre
 from matching import barcodes, loose, match, sections, size, vocabulary
 from search import brands, focused, results, silent_stores

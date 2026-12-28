@@ -7,7 +7,7 @@ import urllib.request
 
 from ai import search_prompts
 from data import files as data_files
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from integrations import aliexpress, keys, reclame_aqui, shopee, web
 from matching import item_name, size
 from search import direct as search_direct, results, silent_stores

@@ -1,7 +1,7 @@
-"""As 25 perguntas de teste da IA do EconomIA (tests/ai/perguntas.json). Cada ferramenta esperada existe e os argumentos dela valem pelo esquema (os
+"""As 25 perguntas de teste da IA do EconomIA (tests/llm/perguntas.json). Cada ferramenta esperada existe e os argumentos dela valem pelo esquema (os
 nomes, os tipos, as opções e os obrigatórios); as chaves são argumentos dessas ferramentas. Sem a IA: a casa de teste do rodar.py responde cada
 ferramenta de leitura esperada (com o que a pergunta quer ver: o arroz de 5 kg sem a farinha, os ovos sem o Ovomalte, a picanha vencida fora, os
-dois leites) e a nota do rodar.py, com respostas inventadas aqui. A rodada com a IA de verdade é à mão (python tests/ai/rodar.py)."""
+dois leites) e a nota do rodar.py, com respostas inventadas aqui. A rodada com a IA de verdade é à mão (python tests/llm/rodar.py)."""
 import os
 import sys
 import unittest

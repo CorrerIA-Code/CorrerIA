@@ -7,7 +7,7 @@ Comece pelo [AGENTS.md](../AGENTS.md) e pelas [regras de cada assunto](rules/). 
 Como trabalhar no projeto (checklist de cada mudança, a versão, escrita só em `config.yaml`, testes, arquivos em comum com os outros apps e como eles conversam): [AGENTS.md](../AGENTS.md). Os testes: [tests/README.md](../tests/README.md).
 
 ```bash
-cd frontend && npm install && npm run build      # gera rootfs/app/www/resolvia.js
+python3 ../../tools/build.py resolvia            # monta a tela e a prévia
 node dev/fake-ha.mjs                             # HA falso em :8123 (token "dev")
 RESOLVIA_DEV=1 HA_WS_URL=ws://127.0.0.1:8123/api/websocket HA_TOKEN=dev DATA_DIR=./.data \
   node rootfs/app/server.js             # abre em http://127.0.0.1:8099

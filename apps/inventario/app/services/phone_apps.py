@@ -9,9 +9,9 @@ import time
 import urllib.request
 from datetime import datetime, timedelta
 
-from ai import requests, usage, web_photos
+from ai import requests_inventario as requests, usage, web_photos
 from data import clean, files, restore, store
-from helpers import dates, text
+from helpers import dates, text_inventario as text
 from integrations import home_assistant, notify, web_pages
 from services import computer_apps, news, news_batch, news_settings
 import settings

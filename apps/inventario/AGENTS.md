@@ -9,18 +9,19 @@ por IA, fotos da internet, novidades dos produtos, Conversar e Falar.
 
 ## Como é feito
 
-- **O servidor** é Python, só com a biblioteca padrão (`python:3.12-alpine`): `app/server.py` e um arquivo por assunto em `app/`.
-- **A tela** é JavaScript puro, em partes por assunto na `web/` (`core`, `api`, `helpers`, `components`, `screens`, `styles`), que o `tools/build.py` junta no `app/web/app.js` e no
-  `style.css`, na ordem do `web/order.json`: não edite os gerados. A prévia usa a mesma tela: se a mudança depende do servidor, imite em `preview/preview.js`.
-- **Os dados** ficam no banco `/data/inventaria.db` (`banco.py`) e as fotos em JPG. Um arquivo novo de dados da casa entra no `DOCS` e no `DO_BANCO`.
-- **Quem abre**: nasce só para quem administra, porque o inventário tem os valores da casa. É conferido a cada pedido (`acesso.py`, chamado no
+- **O servidor** é Python, só com a biblioteca padrão (`python:3.12-alpine`): `app/server.py` só liga; as rotas ficam em `app/routes/`, as regras em
+  `app/services/` e o que se guarda em `app/data/`.
+- **A tela** é JavaScript puro, em partes por assunto na `web/` (`core`, `api`, `helpers`, `components`, `screens`, `styles`), que o `tools/build.py` junta num
+  JavaScript e num CSS em `app/web/`, na ordem do `web/order.json`: não edite os gerados. A prévia usa a mesma tela: se a mudança depende do servidor, imite em `preview/preview.js`.
+- **Os dados** ficam no banco `/data/inventaria.db` (`shared/python/banco.py`) e as fotos em JPG. Um arquivo novo de dados da casa entra no `DOCS` e no `DO_BANCO`.
+- **Quem abre**: nasce só para quem administra, porque o inventário tem os valores da casa. É conferido a cada pedido (`liberado()`, chamado no
   `dispatch`). O caminho para outro app passa pelo `de_quem_abre`.
 
 ## Os dados da casa nunca saem dela
 
 - O inventário de verdade (itens, valores, fotos, cômodos) nunca entra no repositório: nem em teste, exemplo, captura ou commit. Use a casa inventada
   (`tests/fixtures/home`, `tools/demo.py`), e a pasta `seed/` fica vazia.
-- **Nunca guarde IMEI, número de série ou telefone.** Quem tira é o `tirar_ids` (`busca.sem_ids`), no `build_item` e no `update_item`; uma entrada nova de
+- **Nunca guarde IMEI, número de série ou telefone.** Quem tira é o `tirar_ids` (`helpers/text_inventario.py`), no `build_item` e no `update_item`; uma entrada nova de
   texto (rota, ferramenta, resposta da IA) passa por ele, com um teste no `test_u_nota_1216`.
 - **O valor que a pessoa informou é dela**: nada (script, migração, IA) muda um valor gravado sem ela pedir.
 - Antes de cada push, o diff conferido: nomes, valores e números que não sejam da casa de teste.
@@ -55,7 +56,7 @@ A prévia: `tools/build_preview.py`. As capturas do README: `tools/shots_readme.
 - **As chaves da casa**: gravar, trocar ou apagar é só de quem administra (`mexe_em_chave`).
 - **O que depende de outro app diz por quê** quando ele não compartilha; nunca some calado.
 - Mudou as rotas `/api/integracao/*`? O GerencIA, o ResolvIA, o CronologIA e o EconomIA leem daqui: rode os testes deles (a skill `testing`).
-- Tela ou janela nova entra em `tests/e2e/e2e_telas.py`; janela nova, também no `JANELAS` do `e2e_pe`.
+- Tela ou janela nova entra em `tests/e2e/e2e_telas.py`; janela nova, também no `JANELAS` do `e2e_pe.py`.
 
 ## Vai mexer em quê → leia isto
 
@@ -65,5 +66,5 @@ A prévia: `tools/build_preview.py`. As capturas do README: `tools/shots_readme.
 | Item, bem, consumível, venda, garantia, devolver, novidades, manual, recall, aparelhos, luz | `docs/rules/items.md` |
 | ResolvIA, CronologIA, GerencIA, EconomIA, MemorIA, CorrerIA, a Central, os avisos | `docs/rules/integrations.md` |
 | O banco, os Anexos, os Apagados, as chaves, os dados de verdade | `docs/rules/data.md` |
-| Onde fica cada coisa | `docs/rules/structure.md` |
+| Onde fica cada coisa | `docs/technical/structure.md`, na raiz, e o `python3 tools/code_map.py inventario [palavra]` |
 | Os testes | `tests/README.md` e a skill `testing` |

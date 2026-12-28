@@ -324,7 +324,7 @@ class TestTela(unittest.TestCase):
         S.adicionar({"tipo": "serie", "tmdb": 204, "situacao": "visto"})
         d = S.ler()
         c = S.R.mudar_categorias(d, {"acao": "nova", "tipo": "filme", "nome": "Sessão da tarde"})
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir()
         pg.click("#nav [data-v=vistos]")
         pg.click("[data-a=hist][data-v=filme]")
@@ -359,7 +359,7 @@ class TestTela(unittest.TestCase):
         pg.wait_for_selector("[data-a=sel-comecar]")
         self.assertEqual(pg.locator("#vistos .marca").count(), 0, "o Voltar do celular sai do Selecionar")
         S.R.lote(d := S.ler(), [{"id": ts["Farol Distante"]["id"], "campos": {"categoria": c["id"]}}], None)
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg.reload()
         pg.wait_for_selector("#app .card")
         pg.click("#nav [data-v=vistos]")
@@ -417,7 +417,7 @@ class TestTela(unittest.TestCase):
             S.adicionar({"tipo": "filme", "tmdb": n, "situacao": "visto"}, "person.ana")
         d = S.ler()
         c = S.R.mudar_categorias(d, {"acao": "nova", "tipo": "filme", "nome": "Favoritos"})
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir()
         pg.click("#nav [data-v=vistos]")
         self.assertIn("Concluídos", pg.inner_text("#app h1"), "0.5.0: o nome que serve também para os jogos")
@@ -650,7 +650,7 @@ class TestTela(unittest.TestCase):
     def test_codigo_de_barras_sem_camera(self):
         d = S.ler()
         d["ajustes"]["tipos"] = {"filme": False, "serie": False, "jogo": False, "livro": True}
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.nav.new_page(viewport={"width": 320, "height": 700}, color_scheme="light")
         pg.set_default_timeout(8000)
         self.addCleanup(pg.close)
@@ -727,7 +727,7 @@ class TestTela(unittest.TestCase):
             S.R.mudar_categorias(d, {"acao": "nova", "tipo": tipo, "nome": "Favoritos"})
         for t in d["titulos"]:
             t["categoria"] = d["categorias"][t["tipo"]][0]["id"]
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir()
         pg.click("#nav [data-v=buscar]")
         self.assertEqual(pg.locator('[data-k="categoria"]').count(), 0, "cada tipo com as suas: sem o tipo, a categoria fica inativa")
@@ -764,7 +764,7 @@ class TestTela(unittest.TestCase):
         S.adicionar({"tipo": "filme", "tmdb": 101, "situacao": "quero"})
         d = S.ler()
         S.R.mudar_categorias(d, {"acao": "nova", "tipo": "filme", "nome": "Favoritos"})
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir()
         pg.click("#nav [data-v=mais]")
         pg.click("[data-a=ir-config]")

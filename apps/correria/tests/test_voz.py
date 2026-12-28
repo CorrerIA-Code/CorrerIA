@@ -7,10 +7,10 @@ import unittest
 import unittest.mock as mock
 
 from tests.base import AppFalso, ServidorFalso, diz_quem_administra, pasta_temp
-from tests.test_quadro import Base, S, pedir
+from tests.test_quadro import Base, S, pedir_url
 from tests.test_tela_172 import TELAS, CasaEmDia
 from integrations import apps as A
-from ai import ferramentas as F
+from ai import ferramentas_correria as F
 from ai import voz as V
 
 
@@ -207,11 +207,11 @@ class NoServidor(Base):
         diz_quem_administra(self, S)
 
     def mudar(self, **c):
-        st, corpo = pedir(self.url + "/api/voz/mudar", "POST", c, cab=self.CAB)
+        st, corpo = pedir_url(self.url + "/api/voz/mudar", "POST", c, cab=self.CAB)
         return st, json.loads(corpo)
 
     def chama(self, metodo, params=None, chave=None, status=200):
-        st, corpo = pedir(self.url + V.CAMINHO, "POST", {"jsonrpc": "2.0", "id": 1, "method": metodo, "params": params or {}},
+        st, corpo = pedir_url(self.url + V.CAMINHO, "POST", {"jsonrpc": "2.0", "id": 1, "method": metodo, "params": params or {}},
                           cab={"Authorization": f"Bearer {S.VOZ.dados().get('chave') if chave is None else chave}"})
         self.assertEqual(st, status, corpo)
         return json.loads(corpo) if corpo else None
@@ -250,17 +250,17 @@ class NoServidor(Base):
     def test_o_que_recusa(self):
         self.assertEqual(self.mudar(fora=["correria"])[0], 400)
         self.assertEqual(self.mudar(on="sim")[0], 400)
-        pedir(self.url + "/api/config", "POST", {"voz_on": True, "voz_muda": True}, cab=self.CAB)
+        pedir_url(self.url + "/api/config", "POST", {"voz_on": True, "voz_muda": True}, cab=self.CAB)
         self.assertEqual((S.ler_config()["voz_on"], S.ler_config()["voz_muda"]), (False, False), "só pelo caminho que confere quem administra")
-        st, corpo = pedir(self.url + "/api/voz/mudar", "POST", {"on": True}, cab={"X-Remote-User-Id": "u-beto"})
+        st, corpo = pedir_url(self.url + "/api/voz/mudar", "POST", {"on": True}, cab={"X-Remote-User-Id": "u-beto"})
         self.assertEqual((st, json.loads(corpo)["erro"][-22:]), (403, "muda a pergunta por voz."[-22:]))
         self.mudar(on=True)
         S.cuidar_da_voz()
-        self.assertEqual(pedir(self.url + V.CAMINHO, cab=self.CAB)[0], 405)
+        self.assertEqual(pedir_url(self.url + V.CAMINHO, cab=self.CAB)[0], 405)
         cab = {"Authorization": f"Bearer {S.VOZ.dados()['chave']}"}
         with mock.patch.object(S, "MAX_MCP", 10):
-            self.assertEqual(pedir(self.url + V.CAMINHO, "POST", {"jsonrpc": "2.0"}, cab=cab)[0], 413)
-        self.assertEqual(pedir(self.url + V.CAMINHO, "POST", {"jsonrpc": "2.0", "method": "notifications/initialized"}, cab=cab), (202, b""))
+            self.assertEqual(pedir_url(self.url + V.CAMINHO, "POST", {"jsonrpc": "2.0"}, cab=cab)[0], 413)
+        self.assertEqual(pedir_url(self.url + V.CAMINHO, "POST", {"jsonrpc": "2.0", "method": "notifications/initialized"}, cab=cab), (202, b""))
 
     def test_o_home_assistant_velho_ou_reiniciando(self):
         self.mudar(on=True)

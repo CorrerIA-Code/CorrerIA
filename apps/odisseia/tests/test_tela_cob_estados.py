@@ -271,7 +271,7 @@ class OCaminhoAntesDosDados(Telas):
         d = S.ler()
         d["categorias"]["filme"] = [{"id": "c0000a1", "nome": "Domingo", "cor": "azul"}]
         next(t for t in d["titulos"] if t["id"] == filme)["categoria"] = "c0000a1"
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.pg
         pg.route("**/painel-de-fora", lambda r: r.fulfill(content_type="text/html", body=f'<iframe src="{self.base}/" style="width:390px;height:760px"></iframe>'))
         for caminho, sel, tem in (("/titulo/" + filme, ".folha", "A Grande Viagem"), ("/titulo/t0000000", "#toast", "Este título não está mais aqui."), ("/categoria/c0000a1", "#resultado", "A Grande Viagem")):

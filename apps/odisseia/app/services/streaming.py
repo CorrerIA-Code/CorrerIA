@@ -6,7 +6,7 @@ import threading
 import time
 from datetime import date, datetime, timedelta
 
-from ai import ia as IA
+from ai import ia_odisseia as IA
 from services import regras as R
 from services import sagas as SG
 from services import saidas as SD
@@ -50,7 +50,7 @@ def gerencia_volta():
         if achados == a["servicos_gerencia"]:
             return False
         a["servicos_gerencia"] = achados
-        store.salvar(d)
+        store.salvar_titulos(d)
     return True
 
 
@@ -196,7 +196,7 @@ def saidas_atualizar():
         d = store.ler()
         if (saidas_da_lista(d), m["erro"], bool(m["em"])) == antes or isinstance(d, store._NaoAbriu):
             return False
-        store.salvar(d)
+        store.salvar_titulos(d)
     return True
 
 
@@ -287,7 +287,7 @@ def sagas_volta(agora=None):
     with settings.TRAVA:
         d = store.ler()
         if sagas_novas(d, m) != antes and not isinstance(d, store._NaoAbriu):
-            store.salvar(d)  # as telas abertas ficam sabendo
+            store.salvar_titulos(d)  # as telas abertas ficam sabendo
     return n
 
 
@@ -337,7 +337,7 @@ def sagas_mudar(corpo):
                 raise ValueError("Essa saga não é de nenhum título da lista.")
             fora.append({"tipo": tipo, "id": n, "nome": nome})
         a["sagas_fora"] = R.limpar_sagas_fora(fora)
-        store.salvar(d)
+        store.salvar_titulos(d)
     return {"ajustes": a, "sagas": sagas_novas(d)}
 
 

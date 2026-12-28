@@ -12,8 +12,8 @@ from services import imposto
 from integrations import integracao
 from services import reembolso
 from services import reserva
-from assistant import definitions
-from assistant import values
+from assistant import definitions_gerencia as definitions
+from assistant import values_gerencia as values
 from assistant import entries
 from assistant import analysis
 from assistant import energy

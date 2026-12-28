@@ -1,6 +1,6 @@
 """A central do CorrerIA no Gemini e no Claude de verdade, à mão (não roda no GitHub nem nos testes).
 
-GEMINI_API_KEY=<a chave> ANTHROPIC_API_KEY=<a chave> python3 tests/ai/central_real.py
+GEMINI_API_KEY=<a chave> ANTHROPIC_API_KEY=<a chave> python3 tests/llm/central_real.py
 
 Só roda o provedor com a chave na variável de ambiente (as chaves não são gravadas em lugar nenhum). Confere: os vetores (o par parecido mais perto
 que o diferente, na ordem), a busca com fonte (o texto e as fontes) e o gerar com a estrutura do ai_task (o JSON no formato) em cada provedor, com os

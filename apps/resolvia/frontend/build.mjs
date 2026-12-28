@@ -1,4 +1,4 @@
-// Build: cd frontend && npm install && npm run build
+// Build: python3 tools/build.py resolvia (na raiz, onde está o esbuild)
 // Outputs:
 //   rootfs/app/www/resolvia.js   UI served by the app
 //   preview/resolvia-preview.html         self-contained preview with fake data

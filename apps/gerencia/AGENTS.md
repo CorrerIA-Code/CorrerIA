@@ -9,15 +9,16 @@ InventarIA e a leitura por IA (fatura, print, foto, mensagem ou fala).
 
 ## Como é feito
 
-- **O servidor** é Python, só com a biblioteca padrão: `app/server.py` e um arquivo por assunto em `app/`.
-- **A tela** é JavaScript puro, em partes por assunto na `web/` (`core`, `api`, `helpers`, `components`, `screens`, `styles`), que o `tools/build.py` junta no `app/www/app.js` e no
-  `styles.css`, na ordem do `web/order.json`: não edite os gerados. Uma função só em volta de tudo (as ações por `data-a`; as janelas de baixo com `abrirFolha`, `pintarFolha` e
+- **O servidor** é Python, só com a biblioteca padrão: `app/server.py` recebe os pedidos, e cada assunto tem o seu arquivo nas pastas do `app/`.
+- **A tela** é JavaScript puro, em partes por assunto na `web/` (`core`, `api`, `helpers`, `components`, `screens`, `styles`), que o `tools/build.py` junta num
+  JavaScript e num CSS em `app/www/`, na ordem do `web/order.json`: não edite os gerados. Uma função só em volta de tudo (as ações por `data-a`; as janelas de baixo com `abrirFolha`, `pintarFolha` e
   `fecharFolha`; a gravação com `persistir`).
-- **Cálculo novo vale nos dois lados**: `calc.py` e `app.js`, com o mesmo resultado.
+- **Cálculo novo vale nos dois lados**, com o mesmo resultado: o servidor (`services/calc.py` e o arquivo do assunto) e a tela (`web/helpers/cash-math.js` e a tela
+  do assunto).
 - **Os dados** ficam no banco `/data/gerencia.db`, só por `ler()`/`salvar()` e pelo `BANCO`. Uma lista nova entra no `LISTAS` e ganha a tabela dela.
   O PUT com revisão velha recebe 409, e a tela refaz a mudança campo a campo (`juntarDado`).
-- **Quem abre**: nasce só para quem administra, porque são as finanças da casa. É conferido a cada pedido (`acesso.py`; `liberado()` no
-  Handler). **Uma rota nova da tela passa pelo `permitido()`, sem exceção.**
+- **Quem abre**: nasce só para quem administra, porque são as finanças da casa. É conferido a cada pedido (`liberado()`, do
+  `shared/python/http_app.py`). **Uma rota nova da tela passa pelo `permitido()`, sem exceção.**
 - **A versão fica em três lugares** (`config.yaml`, `app/settings.py` e `web/core/constants.js`), porque cada um é lido sozinho: quem escreve é o
   `python3 tools/versao.py patch` (ou `minor`), e o `tests/test_versao.py` confere.
 
@@ -28,7 +29,7 @@ cd app
 GERENCIA_DEV=1 GERENCIA_IA_MOCK=1 GERENCIA_DATA=/tmp/g/data GERENCIA_SHARE=/tmp/g/share GERENCIA_MEDIA=/tmp/g/media python3 server.py
 ```
 
-Abra `http://localhost:8099`; em **Carregar exemplo** aparecem dados inventados. A prévia sem servidor é o `preview/gerencia-previa.html`
+Abra `http://localhost:8099`; em **Carregar exemplo** aparecem dados inventados. A prévia sem servidor sai em `preview/`
 (`tools/montar_previa.py`). As capturas do README: `tools/capturas_docs.py`.
 
 ## O que mais escapa aqui
@@ -40,7 +41,7 @@ Abra `http://localhost:8099`; em **Carregar exemplo** aparecem dados inventados.
 - **O valor da luz e o kWh** têm um lugar só, a Conta de luz: o fixo da luz é travado, e o CorrerIA e o InventarIA leem daqui.
 - **O dia de um fixo** sai sempre de `calc.data_fixo`/`dataFixo`; o mês, da competência configurada (`mes_fecha`).
 - **Casa nova começa no básico** (`casa_nova()`); a casa antiga fica como estava.
-- **O número em vermelho do Agora** é «tudo que eu preciso tomar alguma ação», e sai da mesma conta dos cartões.
+- **O número em vermelho do Agora** é o que pede uma ação da pessoa, e sai da mesma conta dos cartões.
 - Uma janela aberta de dentro de outra volta para ela no Voltar, no X e no Cancelar (`abrirFolha(..., sobre)`).
 
 ## Vai mexer em quê → leia isto
@@ -51,5 +52,5 @@ Abra `http://localhost:8099`; em **Carregar exemplo** aparecem dados inventados.
 | Fixos, salário, caixa, limite, faturas, extrato, imposto, benefícios, promoções | `docs/rules/finance.md` |
 | CronologIA, InventarIA, EconomIA, OdisseIA, CorrerIA, o Home Assistant | `docs/rules/integrations.md` |
 | O formato dos dados, as chaves, as Versões, o Começar do zero | `docs/rules/data.md` |
-| Onde fica cada coisa (um arquivo por assunto) | `docs/rules/structure.md` |
+| Onde fica cada coisa | `docs/technical/structure.md`, na raiz, e o `python3 tools/code_map.py gerencia [palavra]` |
 | Os testes | `tests/README.md` e a skill `testing` |

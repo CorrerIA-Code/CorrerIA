@@ -3,11 +3,11 @@
 import json
 import re
 from ai import conversation
-from ai import requests
+from ai import requests_inventario as requests
 from data import clean
 from data import store
 from helpers import dates
-from helpers import text
+from helpers import text_inventario as text
 from integrations import cronologia
 from integrations import resolvia
 from integrations import vehicle_prices
@@ -24,8 +24,8 @@ from integrations import aparelhos as aparelhos_m
 from integrations import fipe as fipe_m
 from services import juntar as juntar_m
 from services import luz as luz_m
-from assistant import values
-from assistant import definitions
+from assistant import values_inventario as values
+from assistant import definitions_inventario as definitions
 from assistant import overview
 from assistant import rooms as assistant_rooms
 from assistant import consumables

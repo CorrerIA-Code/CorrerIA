@@ -4,11 +4,11 @@ import re
 import threading
 
 from services import emcasa
-from ai import requests, usage
+from ai import requests_economia as requests, usage
 from assistant import files as assistant_files
 from data import config, files as data_files
 from flyers import store_site
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from search import merge, results
 from services import allergy, at_home
 import settings

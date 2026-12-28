@@ -9,7 +9,7 @@ import unittest
 from datetime import datetime
 import unittest.mock as mock
 
-from tests.test_quadro import Base, S, pedir
+from tests.test_quadro import Base, S, pedir_url
 from tests.test_tela_166 import Tela166
 from tests.test_tela_172 import CasaEmDia
 from integrations import alexa
@@ -314,7 +314,7 @@ class NoServidor(Base):
             self.addCleanup(p.stop)
 
     def post(self, rota, corpo):
-        st, r = pedir(self.url + "/api/alexa/" + rota, "POST", corpo, self.CAB)
+        st, r = pedir_url(self.url + "/api/alexa/" + rota, "POST", corpo, self.CAB)
         return st, json.loads(r)
 
     def test_as_rotas(self):
@@ -334,14 +334,14 @@ class NoServidor(Base):
             self.assertEqual(self.post("listas", {})[1], {"listas": [{"id": "todo.casa", "nome": "Casa"}]})
         self.assertEqual(self.post("audio", {"pcm": "???"})[0], 400)
         self.assertEqual(self.post("outra", {})[0], 404)
-        cfg = lambda c: pedir(self.url + "/api/config", "POST", c, self.CAB)[0]
+        cfg = lambda c: pedir_url(self.url + "/api/config", "POST", c, self.CAB)[0]
         self.assertEqual([cfg({"alexa_compras": True, "alexa_tarefas": "todo.casa"}), cfg({"alexa_tarefas": "x y"}), cfg({"alexa_compras": 1})], [200, 400, 400])
-        e = json.loads(pedir(self.url + "/api/estado", cab=self.CAB)[1])["alexa"]
+        e = json.loads(pedir_url(self.url + "/api/estado", cab=self.CAB)[1])["alexa"]
         self.assertEqual((e["ligada"], e["conta"], e["compras"], e["tarefas"]), (True, "Ana", True, "todo.casa"))
         self.assertEqual(self.post("sair", {})[1]["na_amazon"], True)
         self.assertEqual((S.ler_config()["alexa_compras"], S.ler_config()["alexa_tarefas"]), (False, ""))
         with mock.patch.object(self.c, "aparelhos", side_effect=alexa.PrecisaEntrar(alexa.ENTRAR_DE_NOVO)):
-            st, r = pedir(self.url + "/api/alexa", cab=self.CAB)
+            st, r = pedir_url(self.url + "/api/alexa", cab=self.CAB)
             self.assertEqual((st, json.loads(r)["erro"]), (502, alexa.ENTRAR_DE_NOVO))
         with mock.patch.object(S.administra, "administra", return_value=False):
             self.assertEqual([self.post(r, {})[0] for r in ("comecar", "entrar", "sair", "listas")], [403] * 4)
@@ -363,7 +363,7 @@ class NoServidor(Base):
         self.c.busca = amazon
         st, r = self.post("audio", {"pcm": base64.b64encode(b"\0\1" * X.TAXA).decode(), "onde": ["S1"]})
         self.assertEqual((st, r, veio), (200, {"dito": "Enviado: Alexa da Sala"}, [(b"ID3som", "audio/mpeg")]))
-        self.assertEqual(pedir(base + "/alexa/naoexiste.mp3")[0], 404)
+        self.assertEqual(pedir_url(base + "/alexa/naoexiste.mp3")[0], 404)
 
     def test_pela_conversa(self):
         # as ferramentas daqui só aparecem com algum app da casa ligado, e esta casa não tem nenhum

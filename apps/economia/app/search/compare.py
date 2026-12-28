@@ -4,7 +4,7 @@ import re
 
 from ai import usage
 from data import config, files as data_files
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from matching import item_name, size, vocabulary
 from search import focused, queue, results, silent_stores, without_ai
 from services import options

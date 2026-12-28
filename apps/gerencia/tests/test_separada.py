@@ -9,7 +9,7 @@ from datetime import date
 from tests.base import Servidor, importar_servidor
 S = importar_servidor()
 from services import calc  # noqa: E402
-from services import graficos  # noqa: E402
+from services import graficos_gerencia as graficos  # noqa: E402
 from services import imposto  # noqa: E402
 from integrations import integracao  # noqa: E402
 from services import separada as P  # noqa: E402

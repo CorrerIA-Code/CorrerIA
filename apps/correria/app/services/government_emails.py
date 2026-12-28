@@ -6,17 +6,17 @@ import secrets
 import threading
 import time
 import urllib.request
-from shared import uso
+from shared import aviso_celular, uso
 from datetime import datetime
 
 from services import agenda_email
 from services import aprovar
-from integrations import avisos
+from integrations import avisos_correria as avisos
 from services import dados as copias
 from integrations import emails_gov
 from integrations import google_conta
 from services import gov
-from ai import ia
+from ai import ia_correria as ia
 from ai import provedores
 from integrations import whatsapp
 from ai import answer, app_tools, mcp_server, providers, round_tools, screen_chat
@@ -176,7 +176,7 @@ def perguntar_agenda(it, cel, logins, cid=""):
 
 
 def _celulares_do_email(it):
-    return [x for x in it.get("foram") or [] if avisos.CELULAR_RE.match(x)]
+    return [x for x in it.get("foram") or [] if aviso_celular.CELULAR_RE.match(x)]
 
 
 def responder_agenda(mid, qual, pessoa):

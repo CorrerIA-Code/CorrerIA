@@ -1,6 +1,6 @@
 # O que cada app entrega ao CorrerIA
 
-Para quem mexe no código. O contrato inteiro está na skill `ai-standards` (`.claude/skills/ai-standards/reference/contract.md`); aqui ficam as listas de cada app: o que está ligado (`recursos`), os indicadores e as ferramentas com regra própria. O que a pessoa vê e pede fica no manual, em [docs/topics](../README.md).
+Para quem mexe no código. O contrato inteiro está na skill `ai-standards` (o `contract.md`); aqui ficam as listas de cada app: o que está ligado (`recursos`), os indicadores e as ferramentas com regra própria. O que a pessoa vê e pede fica no manual, em [docs/topics](../README.md).
 
 ## O arquivo da ligação
 
@@ -88,7 +88,7 @@ Com `ano: 2026`, devolve só o resumo daquele ano para a página **O ano da casa
 | `paradas_30d` | pendentes há mais de 30 dias |
 | `criadas_semana`, `concluidas_semana` | nos últimos 7 dias (as repetidas que voltaram contam) |
 
-`pessoas`: `feitas_30_dias`, `concluidas_semana` e, para quem é dono de uma lista, `abertas` e `atrasadas` (as chaves da **Carga por pessoa**). `mensal`: `atrasados` e `pendentes` (do último retrato do mês), `criadas_semana` e `concluidas_semana` (a média por semana). `graficos`: `atrasadas_tempo`, `criadas_concluidas`, `idade_pendencias`, `concluidas_pessoa`, `repetidas`, `por_lista`, `por_prazo`, `por_comodo`, `por_equipamento` e `quem_faz`; nos por lista, cômodo e equipamento, cada linha traz `atrasadas` e `d7` (quanto mudou em 7 dias).
+`pessoas`: `feitas_30_dias`, `concluidas_semana` e, para quem tem uma lista, `abertas` e `atrasadas` (as chaves da **Carga por pessoa**). `mensal`: `atrasados` e `pendentes` (do último retrato do mês), `criadas_semana` e `concluidas_semana` (a média por semana). `graficos`: `atrasadas_tempo`, `criadas_concluidas`, `idade_pendencias`, `concluidas_pessoa`, `repetidas`, `por_lista`, `por_prazo`, `por_comodo`, `por_equipamento` e `quem_faz`; nos por lista, cômodo e equipamento, cada linha traz `atrasadas` e `d7` (quanto mudou em 7 dias).
 
 ### CronologIA
 
@@ -148,7 +148,7 @@ Saem da lista com o recurso desligado: `horas`, `lancar_horas`, `apagar_horas` e
 | `valiosos_sem_foto` | itens da casa de R$ 1 mil ou mais sem foto; ruim com algum, bom sem nenhum | Usar itens da casa |
 | `recalls` | itens com recall aberto; ruim com algum, bom sem nenhum | Conferir recalls sozinho |
 
-No `mensal`, as garantias e os bens saem das datas dos itens, no último dia de cada mês, mesmo de antes de instalar; o resto vem do registro mensal `indicadores.json` (36 meses). `graficos`: `o_que_acaba`, `garantias_vencendo`, `valiosos_sem_foto` e `depreciacao` (24 meses, com `previsao` nos 12 depois de hoje). A ferramenta `anexos` dá só os nomes.
+No `mensal`, as garantias e os bens saem das datas dos itens, no último dia de cada mês, mesmo de antes de instalar; o resto vem do registro mensal, o documento `indicadores` do banco (36 meses). `graficos`: `o_que_acaba`, `garantias_vencendo`, `valiosos_sem_foto` e `depreciacao` (24 meses, com `previsao` nos 12 depois de hoje). A ferramenta `anexos` dá só os nomes.
 
 ### EconomIA
 
@@ -165,7 +165,7 @@ O tipo da loja vem da loja no **Onde** ou, de uma que o app não conhece, das pa
 
 As outras ferramentas:
 
-- `economia_lista`, `economia_preco` e `economia_ofertas` dizem o tamanho, o preço por medida e o dia da busca; o preço de um site com menos de 6 meses vem marcado e fora do mais barato (em `economia_promocoes` e no `binary_sensor.economia_oferta`, não vem). Uma oferta só conta quando é o produto mesmo, pela regra do Buscar item; a de outro tamanho vem à parte. Com mais de um item parecido, a IA traz cada um e pergunta qual. As perguntas de teste ficam em `tests/ai/perguntas.json`.
+- `economia_lista`, `economia_preco` e `economia_ofertas` dizem o tamanho, o preço por medida e o dia da busca; o preço de um site com menos de 6 meses vem marcado e fora do mais barato (em `economia_promocoes` e no `binary_sensor.economia_oferta`, não vem). Uma oferta só conta quando é o produto mesmo, pela regra do Buscar item; a de outro tamanho vem à parte. Com mais de um item parecido, a IA traz cada um e pergunta qual. As perguntas de teste ficam em `tests/llm/perguntas.json`.
 - Os mesmos, com `economia_reposicao`, dizem o que está na lista da Farmácia Popular. `economia_lista` e `economia_preco` dizem também os genéricos, com a chave `remedio_mais_barato` do `economia_mudar_opcoes`; a das fotos é a `foto_do_que_compram`.
 - `economia_lojas` diz desde quando uma loja não responde; `economia_reclame_aqui`, a nota, a reputação e as reclamações; `economia_site_da_loja`, desde quando o site existe; `economia_avaliar_produto`, com `comparar_com`, o Avaliar da tela.
 

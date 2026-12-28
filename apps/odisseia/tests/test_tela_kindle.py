@@ -88,7 +88,7 @@ class Kindle(unittest.TestCase):
         with S.TRAVA:
             d = S.ler()
             next(t for t in d["titulos"] if t["id"] == self.livro)["paginas"] = None
-            S.salvar(d)
+            S.salvar_titulos(d)
         S.KINDLE.entrar("person.ana", "br")
         S.KINDLE.conectar("person.ana", TK.FIM)
         pg = self.abrir(1200, "light")

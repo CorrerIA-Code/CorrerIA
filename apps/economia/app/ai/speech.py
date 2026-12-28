@@ -4,9 +4,9 @@ import functools
 import time
 from shared import voz
 
-from ai import meaning, requests, usage
+from ai import meaning, requests_economia as requests, usage
 from data import config
-from integrations import correria, home_assistant
+from integrations import correria_economia as correria, home_assistant
 from services import options
 import settings
 

@@ -9,8 +9,8 @@ from services import horas
 from services import avista
 from integrations import integracao
 from services import vencimentos
-from assistant import definitions
-from assistant import values
+from assistant import definitions_gerencia as definitions
+from assistant import values_gerencia as values
 from assistant import investments
 from assistant import fixed
 from assistant import hours

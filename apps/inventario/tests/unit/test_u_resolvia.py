@@ -62,7 +62,7 @@ class TarefasNoResolvia(UnitBase):
         S.r_resolvia_tarefas(H(), {"item": ["nenhum"]})
         self.assertNotIn("consertos", H.out)
         # a ferramenta Ver item: tudo, menos o telefone
-        from ai import ferramentas as F
+        from ai import ferramentas_inventario as F
         v = json.loads(items._ver({"id": id_}))
         self.assertEqual(v["consertos"][1], {"quem": "Carla Refrigeração", "oque": "Trocar a borracha", "data": "2026-11-10", "valor": 250.5, "garantia_ate": "2027-02-08"})
         self.assertNotIn("99999", json.dumps(v))

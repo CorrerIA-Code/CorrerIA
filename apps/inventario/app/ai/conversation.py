@@ -6,13 +6,13 @@ from shared import manual
 import os
 import time
 
-from ai import requests, usage
+from ai import requests_inventario as requests, usage
 from data import backup, clean, restore, store
-from helpers import dates, text
+from helpers import dates, text_inventario as text
 from integrations import gerencia
 from services import enabled, news, opinion
 import settings
-from assistant import definitions
+from assistant import definitions_inventario as definitions
 from assistant import options
 
 # A Conversa, sobre o que está na tela ou outro assunto. Sem memória no servidor: a tela manda as últimas mensagens e onde a pessoa está; o

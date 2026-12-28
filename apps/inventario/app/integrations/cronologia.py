@@ -6,7 +6,7 @@ import re
 
 from services import juntar
 from data import clean, store
-from helpers import text
+from helpers import text_inventario as text
 from services import enabled
 import settings
 

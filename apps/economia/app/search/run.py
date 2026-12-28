@@ -1,10 +1,10 @@
 """Uma busca inteira, do começo ao fim."""
 import time
 
-from ai import requests, search_prompts, usage
+from ai import requests_economia as requests, search_prompts, usage
 from data import config, files as data_files
 from flyers import store_site, weekly
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from matching import vocabulary
 from search import focused, merge, queue, results, silent_stores, without_ai
 from services import options, price_drop, shopping_list

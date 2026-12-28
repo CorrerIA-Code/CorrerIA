@@ -2,7 +2,7 @@
 import re
 import urllib.request
 
-from helpers import text
+from helpers import text_economia as text
 import settings
 from stores import direct as stores_direct
 

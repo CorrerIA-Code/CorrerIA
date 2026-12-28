@@ -9,10 +9,10 @@ from unittest import mock
 
 from _boot import UnitBase, server as S
 
-from ai import ferramentas as F
+from ai import ferramentas_inventario as F
 from integrations import fipe as P
-from assistant import definitions  # noqa: E402
-from assistant import values  # noqa: E402
+from assistant import definitions_inventario as definitions  # noqa: E402
+from assistant import values_inventario as values  # noqa: E402
 
 ANA = {"id": "person.ana", "nome": "Ana"}
 TABELA = [{"valor": "R$ 60.000,00", "marca": "Marca Exemplo", "modelo": "Carro Exemplo 1.0", "anoModelo": 2020, "combustivel": "Gasolina", "codigoFipe": "001234-5", "mesReferencia": "novembro de 2026 "},

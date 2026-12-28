@@ -2,7 +2,7 @@
 import threading
 
 from ai import usage
-from assistant import definitions, files as assistant_files, list_tools, option_tools, price_tools, restock_tools, store_tools
+from assistant import definitions_economia as definitions, files as assistant_files, list_tools, option_tools, price_tools, restock_tools, store_tools
 from data import backup, config, files as data_files, journal, versions
 from integrations import inventory
 from services import at_home, list_sync, restock, tastes
@@ -10,23 +10,24 @@ import settings
 import state
 from stores import find
 from assistant import schema
+from shared.depois import depois
 
-FERR_IMPL = {"cep": store_tools._ferr_cep, "carrinho": price_tools._ferr_carrinho, "roteiro": store_tools._ferr_roteiro, "lista": list_tools._ferr_lista, "agora": lambda a, cfg, of: restock_tools._ferr_agora(a, cfg, of), "preco": price_tools._ferr_preco,
-             "indicadores": lambda a, cfg, of: price_tools._ferr_indicadores(a, cfg, of),
-             "cotas": lambda a, cfg, of: price_tools._ferr_cotas(a, cfg, of),
-             "escolher_marca": lambda a, cfg, of: price_tools._ferr_marcas(a, cfg, of), "avaliar_produto": lambda a, cfg, of: price_tools._ferr_avaliar(a, cfg, of), "historico_precos": price_tools._ferr_historico_precos, "preco_bom": price_tools._ferr_preco_bom, "combustivel": price_tools._ferr_combustivel, "ofertas": price_tools._ferr_ofertas, "promocoes": price_tools._ferr_promocoes, "cupons": store_tools._ferr_cupons,
+FERR_IMPL = {"cep": store_tools._ferr_cep, "carrinho": price_tools._ferr_carrinho, "roteiro": store_tools._ferr_roteiro, "lista": list_tools._ferr_lista, "agora": depois(restock_tools, "_ferr_agora"), "preco": price_tools._ferr_preco,
+             "indicadores": depois(price_tools, "_ferr_indicadores"),
+             "cotas": depois(price_tools, "_ferr_cotas"),
+             "escolher_marca": depois(price_tools, "_ferr_marcas"), "avaliar_produto": depois(price_tools, "_ferr_avaliar"), "historico_precos": price_tools._ferr_historico_precos, "preco_bom": price_tools._ferr_preco_bom, "combustivel": price_tools._ferr_combustivel, "ofertas": price_tools._ferr_ofertas, "promocoes": price_tools._ferr_promocoes, "cupons": store_tools._ferr_cupons,
              "por_na_lista": list_tools._ferr_por, "por_acabando": list_tools._ferr_por_acabando, "tirar_da_lista": list_tools._ferr_tirar, "comprei": list_tools._ferr_comprei,
              "reposicao": restock_tools._ferr_reposicao, "repor": restock_tools._ferr_repor, "repor_dias": restock_tools._ferr_repor_dias, "reposto": restock_tools._ferr_reposto,
              "mudar_item": list_tools._ferr_mudar, "nova_lista": list_tools._ferr_nova_lista, "guardar_cupom": store_tools._ferr_guardar_cupom,
              "lojas": store_tools._ferr_lojas, "mudar_loja": store_tools._ferr_mudar_loja, "buscar_agora": None,  # A busca roda pelo buscar_agora_correria
              "ler_arquivo": None,  # Recebe o arquivo; roda pelo ler_arquivo_correria
-             "como_usar": lambda a, cfg, of: option_tools._ferr_como_usar(a, cfg, of),
-             "opcoes": lambda a, cfg, of: option_tools._ferr_opcoes(a, cfg, of), "mudar_opcoes": lambda a, cfg, of: option_tools._ferr_mudar_opcoes(a, cfg, of),
-             "esconder_oferta": lambda a, cfg, of: option_tools._ferr_esconder(a, cfg, of), "nunca_mostrar": lambda a, cfg, of: price_tools._ferr_nunca(a, cfg, of),
-             "clube": lambda a, cfg, of: store_tools._ferr_clube(a, cfg, of), "desconto_loja": lambda a, cfg, of: store_tools._ferr_desconto(a, cfg, of),
-             "escolher_loja": lambda a, cfg, of: list_tools._ferr_escolher(a, cfg, of),
-             "apagar_cupom": lambda a, cfg, of: store_tools._ferr_apagar_cupom(a, cfg, of), "tirar_da_reposicao": lambda a, cfg, of: restock_tools._ferr_tirar_rep(a, cfg, of),
-             "editar_lista": lambda a, cfg, of: list_tools._ferr_editar_lista(a, cfg, of), "fazer_backup": None,
+             "como_usar": depois(option_tools, "_ferr_como_usar"),
+             "opcoes": depois(option_tools, "_ferr_opcoes"), "mudar_opcoes": depois(option_tools, "_ferr_mudar_opcoes"),
+             "esconder_oferta": depois(option_tools, "_ferr_esconder"), "nunca_mostrar": depois(price_tools, "_ferr_nunca"),
+             "clube": depois(store_tools, "_ferr_clube"), "desconto_loja": depois(store_tools, "_ferr_desconto"),
+             "escolher_loja": depois(list_tools, "_ferr_escolher"),
+             "apagar_cupom": depois(store_tools, "_ferr_apagar_cupom"), "tirar_da_reposicao": depois(restock_tools, "_ferr_tirar_rep"),
+             "editar_lista": depois(list_tools, "_ferr_editar_lista"), "fazer_backup": None,
              "reclame_aqui": store_tools._ferr_reclame, "site_da_loja": store_tools._ferr_site}
 
 

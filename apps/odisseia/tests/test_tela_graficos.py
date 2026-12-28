@@ -339,7 +339,7 @@ class Graficos(unittest.TestCase):
         d = S.ler()
         for t, x in zip(sorted(d["titulos"], key=lambda t: t["tmdb"]), quando):
             t.update(criado=x + "T10:00:00", visto_em=x if t["situacao"] == "visto" else None)
-        S.salvar(d)
+        S.salvar_titulos(d)
 
     def pronto(self, pg, n):
         pg.wait_for_function("n => { const b = document.querySelector('.g-num b'); return b && b.textContent === String(n) && !document.querySelector('#app .lendo'); }", arg=n)
@@ -584,7 +584,7 @@ class Graficos(unittest.TestCase):
         d["ajustes"]["tipos"] = {"filme": True, "serie": True, "jogo": True, "livro": True}
         d["titulos"] = [{"id": "t0000c001", "tipo": "jogo", "igdb": 9101, "nome": "Torre Azul", "situacao": "quero", "quem": ["person.ana", "person.beto"],
                          "generos": ["Adventure"], "plataformas": ["PC (Microsoft Windows)", "Nintendo Switch"]}]
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir()
         pg.click("#nav [data-v=buscar]")
         self.assertEqual(pg.evaluate("[...document.querySelector('.sbar > .alto-card').children].map(c => c.className)").count("agrupar vercomo"), 1)
@@ -622,7 +622,7 @@ class Graficos(unittest.TestCase):
             {"id": "t0000d002", "tipo": "filme", "tmdb": 9202, "nome": "Cidade Sol", "situacao": "visto", "visto_em": "2026-12-02T10:00:00", "quem": [A], "onde": semonde},
             {"id": "t0000d003", "tipo": "jogo", "igdb": 9203, "nome": "Jogo Coral", "situacao": "quero", "quem": [A], "plataformas": ["Nintendo Switch"]},
         ]
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir()
         pg.evaluate("localStorage.setItem('odisseia-vistos', 'livro')")
         pg.click("#nav [data-v=mais]")
@@ -713,7 +713,7 @@ class Graficos(unittest.TestCase):
         d = S.ler()
         serie = next(t for t in d["titulos"] if t["tipo"] == "serie")
         serie.update(temp=1, ep=2, atualizado="2026-09-01T10:00:00")
-        S.salvar(d)
+        S.salvar_titulos(d)
         S.BANCO.apagar("andamento")  # o log diria que andou hoje
         pg = self.abrir()
         pg.click("#nav [data-v=mais]")
@@ -751,7 +751,7 @@ class Graficos(unittest.TestCase):
         S.guardar_igdb(apoio.IGDB_ID, apoio.IGDB_SEGREDO)
         d = S.ler()
         d["ajustes"]["tipos"]["livro"] = True
-        S.salvar(d)
+        S.salvar_titulos(d)
         S.adicionar({"tipo": "serie", "tmdb": 202, "situacao": "quero"}, "")
         S.adicionar({"tipo": "jogo", "igdb": 705, "situacao": "quero"}, "")
         S.adicionar({"tipo": "livro", "isbn": "9786500000078"}, "")
@@ -761,7 +761,7 @@ class Graficos(unittest.TestCase):
         livro.update(pagina=60, paginas_mes={"2026-10": 20, "2026-11": 40})
         d["titulos"] += [dict(serie, id=f"t{0xb0 + k:08x}", nome=f"Série Parada {k}") for k in range(9)]
         d["titulos"] += [dict(jogo, id=f"t{0xc0 + k:08x}", nome=f"Jogo Inventado {k}") for k in range(9)]
-        S.salvar(d)
+        S.salvar_titulos(d)
         S.BANCO.apagar("andamento")
         pg = self.abrir()
         pg.click("#nav [data-v=mais]")
@@ -781,7 +781,7 @@ class Graficos(unittest.TestCase):
         S.guardar_igdb(apoio.IGDB_ID, apoio.IGDB_SEGREDO)
         d = S.ler()
         d["ajustes"]["tipos"]["livro"] = True
-        S.salvar(d)
+        S.salvar_titulos(d)
         ts = [S.adicionar({"tipo": "filme", "tmdb": 101, "situacao": "quero"}, "person.ana")["titulo"],
               S.adicionar({"tipo": "serie", "tmdb": 202, "situacao": "quero"}, "")["titulo"],
               S.adicionar({"tipo": "jogo", "igdb": 705, "situacao": "quero"}, "")["titulo"],
@@ -799,7 +799,7 @@ class Graficos(unittest.TestCase):
         for historico in (False, True):
             d = S.ler()
             d["ajustes"]["historico"] = historico
-            S.salvar(d)
+            S.salvar_titulos(d)
             for largura in (390, 1280):
                 pg = self.abrir(largura, "dark" if largura < 900 else "light")
                 buscar(pg, largura)
@@ -837,7 +837,7 @@ class Graficos(unittest.TestCase):
         self.casa()
         d = S.ler()
         d["ajustes"]["historico"] = False
-        S.salvar(d)
+        S.salvar_titulos(d)
         barra = "[...document.querySelectorAll('#nav .in > button')].map(b => b.dataset.v || 'add')"
         pg = self.abrir()
         self.assertEqual(pg.evaluate(barra), ["agora", "buscar", "add", "graficos", "mais"])
@@ -877,7 +877,7 @@ class Graficos(unittest.TestCase):
         # ligado de novo: o Concluídos volta e os Gráficos voltam ao Mais
         d = S.ler()
         d["ajustes"]["historico"] = True
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir()
         self.assertEqual(pg.evaluate(barra), ["agora", "buscar", "add", "vistos", "mais"])
         pg.click("#nav [data-v=mais]")
@@ -895,7 +895,7 @@ class Graficos(unittest.TestCase):
         d = S.ler()
         d["titulos"][0].update(temp=1, ep=1)
         d["ajustes"].update(historico=False, sensores=True)
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir()
         self.assertEqual(pg.locator("#app .tela-vistos, #nav [data-v=vistos]").count(), 0)
         pg.click("#app [data-a=proximo]")
@@ -930,7 +930,7 @@ class Graficos(unittest.TestCase):
         for t in d["titulos"]:
             if t["tipo"] == "serie":
                 t.update(temp=1, ep=2, categoria=r["categorias"]["serie"][0]["id"])
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir()
         pg.evaluate("localStorage.setItem('odisseia-rel-itens', '1')")
         pg.click("#nav [data-v=mais]")
@@ -958,7 +958,7 @@ class Graficos(unittest.TestCase):
         d = S.ler()
         for t in d["titulos"]:
             t.update(criado="2020-01-01T10:00:00", visto_em="2020-01-01" if t["situacao"] == "visto" else None)
-        S.salvar(d)
+        S.salvar_titulos(d)
         self.filtro(pg, "g-periodo", "mes")
         pg.wait_for_selector("#g-resumo .vazio >> text=Nenhum título nesse período.")
         # os Gráficos no computador, com um tipo só e o período lembrado; a resposta que falha

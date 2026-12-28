@@ -4,7 +4,7 @@ import json
 import time
 import urllib.request
 
-from ai import ia as IA
+from ai import ia_odisseia as IA
 from shared import pessoas_cor
 from services import regras as R
 import settings

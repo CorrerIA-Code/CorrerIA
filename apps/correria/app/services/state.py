@@ -4,8 +4,8 @@ import os
 import re
 import socket
 
-from ai import ferramentas
-from ai import ia
+from ai import ferramentas_correria as ferramentas
+from ai import ia_correria as ia
 from services import rondas
 from ai import answer, mcp_server, providers, screen_chat
 import context

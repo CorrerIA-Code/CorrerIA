@@ -9,7 +9,7 @@ from datetime import timedelta
 
 from services import juntar
 from data import clean, files, store
-from helpers import dates, text
+from helpers import dates, text_inventario as text
 from integrations import apps as integrations_apps, gerencia, memoria
 from services import devices, enabled, news
 import settings

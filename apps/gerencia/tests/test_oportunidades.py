@@ -11,7 +11,7 @@ import unittest.mock as mock
 from tests.base import INDICES, Servidor, ServidorFalso, esvaziar, importar_servidor
 from tests.test_avisos import Trocar, ha_falso, ws_falso
 S = importar_servidor()
-from integrations import avisos as A  # noqa: E402  (o importar_servidor põe app no caminho)
+from integrations import avisos_gerencia as A  # noqa: E402  (o importar_servidor põe app no caminho)
 from services import calc  # noqa: E402
 from services import oportunidades as O  # noqa: E402
 

@@ -120,7 +120,7 @@ class Rota(unittest.TestCase):
         d = S.ler()
         d["titulos"] = [{"id": A, "tipo": "filme", "nome": "Rio Lua", "situacao": "quero"}, {"id": B, "tipo": "serie", "nome": "Mar Alto", "situacao": "quero"},
                         {"id": C, "tipo": "filme", "nome": "Já visto", "situacao": "visto"}, {"id": "t0000b001", "tipo": "jogo", "nome": "Ilha", "situacao": "quero"}]
-        S.salvar(d)
+        S.salvar_titulos(d)
 
     def pede(self, login="", /, **corpo):
         return TS.pedir(self.base, "POST", "/api/juntos", corpo, {"X-Remote-User-Id": login} if login else None)

@@ -16,7 +16,7 @@ from shared import pdf_partes
 import calendar
 from datetime import date, timedelta
 
-from reports.relatorio import CARTOES as REL_CARTOES, brl, plural
+from reports.relatorio_inventario import CARTOES as REL_CARTOES, brl, plural
 
 GAR_JANELA = 90  # as garantias que acabam nos próximos 90 dias
 GAR_LOGO = 30  # As que acabam nos próximos 30 dias (o garantias_30_dias)
@@ -61,8 +61,8 @@ def meses_antes(hoje, n=MENSAL - 1) -> list:
 
 
 def vence_grupo(fim, hoje) -> str:
-    from ai import ferramentas  # o grupo do Vencimento é o do buscar_itens (vence_grupo), o mesmo do venceGrupo da tela
-    return ferramentas.vence_grupo(fim, hoje)
+    from assistant import definitions_inventario as definitions  # o grupo do Vencimento é o do buscar_itens (vence_grupo), o mesmo do venceGrupo da tela
+    return definitions.vence_grupo(fim, hoje)
 
 
 def acaba(cons, hoje, dur_ate, vence=lambda it: False):

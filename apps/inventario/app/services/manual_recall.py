@@ -11,9 +11,9 @@ from datetime import datetime
 
 from ai import busca
 from services import pecas
-from ai import requests, usage
+from ai import requests_inventario as requests, usage
 from data import files, store
-from helpers import text
+from helpers import text_inventario as text
 from integrations import apps as integrations_apps, economia, web_pages
 from services import devices, enabled, news, news_settings
 import settings

@@ -8,7 +8,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 from data import files as data_files
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import keys, web
 from matching import barcodes, vocabulary
 import settings

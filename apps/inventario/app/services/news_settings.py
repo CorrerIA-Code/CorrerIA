@@ -1,9 +1,9 @@
 """As opções das novidades: de quanto em quanto tempo e quem recebe."""
 import re
 
-from ai import requests
+from ai import requests_inventario as requests
 from data import store
-from helpers import text
+from helpers import text_inventario as text
 from integrations import notify
 import settings
 

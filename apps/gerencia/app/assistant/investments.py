@@ -9,8 +9,8 @@ from services import cofrinho
 from services import financia
 from integrations import integracao
 from services import reserva
-from assistant import definitions
-from assistant import values
+from assistant import definitions_gerencia as definitions
+from assistant import values_gerencia as values
 
 
 def _investimentos(d, hoje, bens=None):

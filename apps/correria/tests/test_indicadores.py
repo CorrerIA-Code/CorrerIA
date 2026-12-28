@@ -10,7 +10,7 @@ import unittest.mock as mock
 from tests.base import pasta_temp, porta_livre
 from tests.test_rondas import AppDaRonda, Base as RBase, S, ferr
 from integrations import apps as A
-from ai import ia
+from ai import ia_correria as ia
 from services import indicadores as I
 from tests.base import QUADRO as Q
 

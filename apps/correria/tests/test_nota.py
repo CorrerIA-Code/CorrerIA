@@ -10,7 +10,7 @@ import unittest.mock as mock
 
 from tests.test_encomendas import loja
 from tests.test_emails_servidor import Base as EBase, S
-from tests.test_servidor import pedir
+from tests.test_servidor import pedir_url
 from services import nota as N
 
 PDF = b"%PDF-1.4 nota inventada"
@@ -65,7 +65,7 @@ class NoServidor(EBase):
 
     def pede(self, rota, corpo, app="inventario", chave="k"):
         with mock.patch.object(S.CENTRAL, "chave_do_app", side_effect=lambda a: "k" if a in ("inventario", "economia") else ""):
-            st, b = pedir(self.url + "/api/central/nota/" + rota, "POST", corpo, {"X-App": app, "Authorization": f"Bearer {chave}"})
+            st, b = pedir_url(self.url + "/api/central/nota/" + rota, "POST", corpo, {"X-App": app, "Authorization": f"Bearer {chave}"})
         return st, json.loads(b)
 
     def test_procurar_e_pegar(self):

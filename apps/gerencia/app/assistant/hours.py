@@ -4,8 +4,8 @@ from datetime import date
 from services import calc
 from services import horas
 from integrations import integracao
-from assistant import definitions
-from assistant import values
+from assistant import definitions_gerencia as definitions
+from assistant import values_gerencia as values
 from assistant import analysis
 from assistant import fixed
 

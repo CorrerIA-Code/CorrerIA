@@ -181,20 +181,20 @@ class TestServidor(unittest.TestCase):
     def test_versao_automatica_a_cada_10_minutos(self):
         """0.20.0 (PADROES.md): uma cópia a cada 10 minutos de uso (antes, uma por dia)."""
         S._versao_auto["em"] = 1e12
-        S.salvar(S.ler())  # o arquivo existe
+        S.salvar_titulos(S.ler())  # o arquivo existe
         agora = [10_000.0]
         with mock.patch.object(S.time, "time", lambda: agora[0]):
             S._versao_auto["em"] = 0.0
-            S.salvar(S.ler())
+            S.salvar_titulos(S.ler())
             n = len(S.versoes())
             self.assertEqual(S.versoes()[0]["motivo"], "automática")
             agora[0] += 300
-            S.salvar(S.ler())
+            S.salvar_titulos(S.ler())
             self.assertEqual(len(S.versoes()), n, "antes de 10 minutos, nenhuma nova")
             agora[0] += 301
             with mock.patch.object(S, "datetime", wraps=S.datetime) as dt:
                 dt.now.return_value = S.datetime(2030, 1, 1, 12, 0, 0)
-                S.salvar(S.ler())
+                S.salvar_titulos(S.ler())
             self.assertEqual(len(S.versoes()), min(n + 1, 3), "depois de 10 minutos, outra")
 
     def test_ajustes(self):
@@ -367,7 +367,7 @@ class TestBordas(unittest.TestCase):
         d = S.ler()
         d["titulos"][0]["tmdb_em"] = "2000-01-01T00:00:00"
         d["titulos"][0]["proximo"] = None
-        S.salvar(d)
+        S.salvar_titulos(d)
         voltas = []
 
         def dormir(s):
@@ -379,7 +379,7 @@ class TestBordas(unittest.TestCase):
         self.assertEqual(S.ler()["titulos"][0]["proximo"]["ep"], 3, "o laço buscou o próximo episódio")
         d = S.ler()
         d["titulos"][0]["tmdb_em"] = "2000-01-01T00:00:00"
-        S.salvar(d)
+        S.salvar_titulos(d)
         voltas.clear()
         with mock.patch.object(S.time, "sleep", dormir), mock.patch.object(S, "esperar", dormir), \
                 mock.patch.object(S, "TMDB_API", "http://127.0.0.1:9/3"), self.assertRaises(SystemExit):
@@ -423,7 +423,7 @@ class TestBordas(unittest.TestCase):
         self.assertEqual(S.segredos(), {})
         d = S.ler()
         d["titulos"].append(S.R.limpar_titulo({"id": "t0000000a", "tipo": "filme", "nome": "Feito à mão"}))
-        S.salvar(d)
+        S.salvar_titulos(d)
         self.assertEqual(pedir(self.base, "POST", "/api/titulo", {"acao": "atualizar", "id": "t0000000a"})[1]["erro"], "Esse título não veio do TMDB.")
         self.assertEqual(pedir(self.base, "POST", "/api/titulo", {"acao": "x"} | {"pad": "a" * (S.MAX_CORPO + 10)})[0], 400)
         with mock.patch.object(S, "TOKEN", apoio.TOKEN), mock.patch.object(S, "HA_API", f"http://127.0.0.1:{apoio.TMDB.porta}/3"):
@@ -683,12 +683,12 @@ class TestNovidades040(unittest.TestCase):
         jogo = next(x for x in S.ler()["titulos"] if x["igdb"] == 701)
         d = S.ler()
         next(x for x in d["titulos"] if x["igdb"] == 701)["capa_igdb"] = "co9velha"
-        S.salvar(d)
+        S.salvar_titulos(d)
         st, r = self.post("/api/titulo", {"acao": "atualizar", "id": jogo["id"]})
         self.assertEqual((r["titulo"]["capa_igdb"], r["titulo"]["igdb_em"]), ("co1torre", apoio.HOJE))
         d = S.ler()
         d["titulos"][0]["igdb"] = None
-        S.salvar(d)
+        S.salvar_titulos(d)
         self.assertEqual(self.post("/api/titulo", {"acao": "atualizar", "id": d["titulos"][0]["id"]})[1]["erro"], "Esse título não veio do IGDB.")
         st, dado = self.get("/api/img/t_cover_big/co1torre.jpg")
         self.assertEqual((st, dado[:3]), (200, b"\xff\xd8\xff"))
@@ -707,7 +707,7 @@ class TestNovidades040(unittest.TestCase):
         for t in d["titulos"]:
             t["igdb_em" if t["tipo"] == "jogo" else "tmdb_em"] = "2000-01-01T00:00:00"
         d["titulos"][0]["igdb_em"] = "quebrado"
-        S.salvar(d)
+        S.salvar_titulos(d)
         self.assertTrue(S.precisa_atualizar(S.ler()["titulos"][0], agora))
         S.guardar_chave("")
         with mock.patch.object(S.time, "sleep"):
@@ -717,7 +717,7 @@ class TestNovidades040(unittest.TestCase):
         d = S.ler()
         for t in d["titulos"]:
             t["igdb_em"] = "2000-01-01T00:00:00"
-        S.salvar(d)
+        S.salvar_titulos(d)
         apoio.TMDB.falha_igdb = 401
         with mock.patch.object(S.time, "sleep"), mock.patch.object(S, "atualizar", wraps=S.atualizar) as a:
             S.uma_volta(agora)
@@ -729,7 +729,7 @@ class TestNovidades040(unittest.TestCase):
         S.adicionar({"tipo": "serie", "tmdb": 202})
         d = S.ler()
         c = S.R.mudar_categorias(d, {"acao": "nova", "tipo": "filme", "nome": "Clássicos"})
-        S.salvar(d)
+        S.salvar_titulos(d)
         ids = [t["id"] for t in S.ler()["titulos"] if t["tipo"] == "filme"]
         st, r = self.post("/api/titulo", {"acao": "lote", "itens": [{"id": i, "campos": {"categoria": c["id"], "quem": ["person.beto"], "notas": "não muda"}} for i in ids]})
         self.assertEqual([(t["categoria"], t["quem"], t["notas"]) for t in r["titulos"]], [(c["id"], ["person.beto"], "")] * 2)
@@ -820,7 +820,7 @@ class TestNovidades040(unittest.TestCase):
         self.assertIn("jogos: 1 quero jogar, 2 jogado", r)
         d = S.ler()
         S.R.mudar_categorias(d, {"acao": "nova", "tipo": "jogo", "nome": "Favoritos"})
-        S.salvar(d)
+        S.salvar_titulos(d)
         r = f({"nome": "marcar_varios", "argumentos": {"titulos": ["Torre do Relógio", "Torre do Relógio 2", "Torre do Relógio"], "categoria": "favoritos", "quem": ["todos"]}})["texto"]
         self.assertTrue(r.startswith("Feito em 2 títulos:"))
         self.assertEqual({t["categoria"] for t in S.ler()["titulos"] if t["nome"].startswith("Torre do Relógio") and t["nome"] != "Torre do Relógio 3"}, {S.ler()["categorias"]["jogo"][0]["id"]})
@@ -858,7 +858,7 @@ class TestNovidades050(unittest.TestCase):
         S.adicionar({"tipo": "filme", "tmdb": 101, "situacao": "visto"})
         d = S.ler()
         c = S.R.mudar_categorias(d, {"acao": "nova", "tipo": "filme", "nome": "Sagas"})
-        S.salvar(d)
+        S.salvar_titulos(d)
         st, r = pedir(self.base, "POST", "/api/titulo", {"acao": "adicionar_colecao", "colecao": 301, "situacao": "visto", "categoria": c["id"]})
         self.assertEqual((st, r["categoria"], r["novos"], r["ja"]), (200, "Sagas", 1, 1))
         self.assertEqual({t["categoria"] for t in S.ler()["titulos"]}, {c["id"]})
@@ -895,7 +895,7 @@ class TestNovidades060(unittest.TestCase):
         S.adicionar({"tipo": "filme", "tmdb": 101, "situacao": "visto"})
         d = S.ler()
         d["titulos"][0]["categoria"] = c["id"]
-        S.salvar(d)
+        S.salvar_titulos(d)
         self.assertEqual(self.usar(acao="renomear", tipo="filme", nome="para a família", novo_nome="Família"), "Categoria renomeada: Para a família → Família.")
         with self.assertRaisesRegex(S.ferramentas.ErroFerramenta, "novo_nome"):
             self.usar(acao="renomear", tipo="filme", nome="Família")
@@ -905,7 +905,7 @@ class TestNovidades060(unittest.TestCase):
         self.assertEqual(S.ler()["titulos"][0]["categoria"], "")
         d = S.ler()
         d["ajustes"]["tipos"] = {"filme": True, "serie": True, "jogo": False}
-        S.salvar(d)
+        S.salvar_titulos(d)
         with self.assertRaisesRegex(S.ferramentas.ErroFerramenta, "jogos estão desligados"):
             self.usar(acao="nova", tipo="jogo", nome="Corrida")
 
@@ -961,7 +961,7 @@ class TestNovidades090(unittest.TestCase):
             {"id": "t00000003", "tipo": "jogo", "nome": "Ilha Antiga", "situacao": "quero", "data": "2027-03-01"},
             {"id": "t00000004", "tipo": "filme", "nome": "Farol Distante", "situacao": "visto", "visto_em": "2026-11-20"},
             {"id": "t00000005", "tipo": "filme", "nome": "Casa no Morro", "situacao": "quero"})]
-        S.salvar(d)
+        S.salvar_titulos(d)
         return S.ler()
 
     def test_fala_e_sensores_nos_ajustes(self):
@@ -1006,7 +1006,7 @@ class TestNovidades090(unittest.TestCase):
             self.assertEqual(S.publicar_sensores(), 0)
             d = S.ler()
             d["ajustes"]["sensores"] = True
-            S.salvar(d)
+            S.salvar_titulos(d)
             S._sensores.update(sig=None)
             self.assertEqual(S.publicar_sensores(), 6)
             self.assertEqual(enviados[-6:], ["/states/" + x for x in S.SENSORES[:6]])
@@ -1043,7 +1043,7 @@ class TestPorServico(unittest.TestCase):
     """O por_servico do buscar (a etapa Assinaturas em uso das rondas do CorrerIA 1.39.0)."""
 
     def test_conta_cada_assinatura_e_os_de_fora(self):
-        from ai import ferramentas as F
+        from ai import ferramentas_odisseia as F
         ts = [{"nome": f"T{i}", "onde": {"assinatura": ["Cine Lumen"] + (["Tela Azul"] if i < 2 else [])}} for i in range(6)]
         ts.append({"nome": "Sem", "onde": {"alugar": ["Loja Pipoca"]}})
         r = F.texto_servicos(ts, {"tipo": "filme", "situacao": "quero"})
@@ -1121,7 +1121,7 @@ class TestAgora019(unittest.TestCase):
     """O agora, para o Agora do CorrerIA."""
 
     def test_o_que_sai_hoje_o_que_ver_e_os_proximos(self):
-        from ai import ferramentas as F
+        from ai import ferramentas_odisseia as F
 
         def t(i, nome, tipo="serie", sit="quero", **k):
             return dict({"id": f"t{i:08d}", "nome": nome, "original": nome, "ano": 2020, "tipo": tipo, "situacao": sit, "quem": [], "temp": 0, "ep": 0,
@@ -1152,7 +1152,7 @@ class TestSugerir(unittest.TestCase):
     """O que ver hoje, da lista da casa (sem pesquisar nada)."""
 
     def test_em_andamento_depois_o_que_esta_numa_assinatura_e_combina(self):
-        from ai import ferramentas as F
+        from ai import ferramentas_odisseia as F
         def t(i, nome, tipo="filme", sit="quero", **k):
             return dict({"id": f"t{i:08d}", "nome": nome, "original": nome, "ano": 2020, "tipo": tipo, "situacao": sit, "quem": [], "temp": 0, "ep": 0,
                          "temporadas": [], "generos": [], "onde": {}}, **k)
@@ -1227,7 +1227,7 @@ class TestRevisaoCompleta(unittest.TestCase):
         with mock.patch.object(S.shutil, "copy2", side_effect=OSError("cheio")):
             self.assertEqual(S.ler()["titulos"], [], "sem a cópia, a casa vazia na tela")
         os.remove(S.BANCO.arquivo)
-        self.assertEqual(len(S.salvar(S.ler())["titulos"]), 0, "sem o arquivo, grava (a casa nova)")
+        self.assertEqual(len(S.salvar_titulos(S.ler())["titulos"]), 0, "sem o arquivo, grava (a casa nova)")
 
     def test_erro_inesperado_responde(self):
         """Um erro fora dos esperados (um TypeError de um pedido torto) derrubava a conexão sem resposta; agora é 400 onde o
@@ -1252,7 +1252,7 @@ class TestRevisaoCompleta(unittest.TestCase):
         d["titulos"].append(S.R.limpar_titulo(dict(d["titulos"][0], id="t0000000b", tmdb=103)))
         for x in d["titulos"]:
             x["tmdb_em"] = "2000-01-01T00:00:00"
-        S.salvar(d)
+        S.salvar_titulos(d)
         vistos = []
 
         def atualizar(tid):

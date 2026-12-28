@@ -9,7 +9,7 @@ from http.server import ThreadingHTTPServer
 import unittest.mock as mock
 
 from tests.base import AppFalso
-from tests.test_servidor import S, pedir  # antes: põe a pasta do app no caminho dos imports
+from tests.test_servidor import S, pedir_url  # antes: põe a pasta do app no caminho dos imports
 
 from integrations import apps as A  # noqa: E402
 from services import vendido as V  # noqa: E402
@@ -178,7 +178,7 @@ class PelaRede(Casa):
         url = f"http://127.0.0.1:{h.server_address[1]}/api/central/venda/"
         with mock.patch.object(S.CENTRAL, "chave_do_app", side_effect=lambda a: chaves.get(a, "")), mock.patch.object(S, "VENDA", self.venda()):
             def vai(rota, corpo, app="inventario", chave="chave-inv"):
-                st, b = pedir(url + rota, "POST", corpo, {"X-App": app, "Authorization": f"Bearer {chave}"})
+                st, b = pedir_url(url + rota, "POST", corpo, {"X-App": app, "Authorization": f"Bearer {chave}"})
                 return st, json.loads(b)
             st, d = vai("ver", CARRO)
             self.assertEqual((st, len(d["itens"])), (200, 8))

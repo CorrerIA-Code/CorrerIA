@@ -8,7 +8,7 @@ import urllib.request
 
 from ai import photo_items
 from data import files
-from helpers import text
+from helpers import text_inventario as text
 from integrations import web_pages
 from services import market_price, news
 import settings

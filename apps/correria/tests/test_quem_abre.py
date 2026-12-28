@@ -6,7 +6,7 @@ import threading
 import unittest
 import unittest.mock as mock
 
-from tests.test_quadro import Base, S, pedir
+from tests.test_quadro import Base, S, pedir_url
 from tests.base import AppFalso, pasta_temp
 from tests.test_tela_172 import TELAS, CasaEmDia
 from tests.test_tela_166 import Tela166
@@ -48,7 +48,7 @@ class QuemAbre(Base):
         na_casa(self)
 
     def com(self, login, caminho, metodo="GET", corpo=None):
-        st, r = pedir(self.url + caminho, metodo, corpo, cab={"X-Remote-User-Id": login})
+        st, r = pedir_url(self.url + caminho, metodo, corpo, cab={"X-Remote-User-Id": login})
         return st, r if caminho == "/" else json.loads(r)
 
     def dois_apps(self):

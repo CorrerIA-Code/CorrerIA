@@ -6,6 +6,7 @@ from helpers import dates
 from integrations import home_assistant, sensors
 from services import options
 import settings
+from shared.depois import depois
 from shared import uso_dias
 
 # ---------- uso da IA: o HA não devolve tokens nem custo, então o add-on conta as chamadas ----------
@@ -47,7 +48,7 @@ def tipo_uso(nome):
 
 
 USO = uso_dias.UsoPorDia("EconomIA", SENSOR_USO, lambda: data_files.ler_json(settings.USO_FILE, {}), lambda u: data_files.gravar_json(settings.USO_FILE, u),
-                         lambda: dates.agora(), hoje=lambda: dates.hoje_br(), por_ia=False)
+                         depois(dates, "agora"), hoje=depois(dates, "hoje_br"), por_ia=False)
 
 
 def registra_uso(nome, entidade, entrada, saida, imagens, segundos, resultado, gasto=None):

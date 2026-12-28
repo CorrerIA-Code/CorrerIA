@@ -10,10 +10,10 @@ from _boot import UnitBase, server as S
 
 from services import cartao as K
 from services import conserto as C
-from ai import ferramentas as F
-from services import graficos as G
-from assistant import definitions  # noqa: E402
-from assistant import values  # noqa: E402
+from ai import ferramentas_inventario as F
+from services import graficos_inventario as G
+from assistant import definitions_inventario as definitions  # noqa: E402
+from assistant import values_inventario as values  # noqa: E402
 
 HOJE = date(2026, 12, 27)
 iso = lambda n: (HOJE + timedelta(days=n)).isoformat()  # noqa: E731

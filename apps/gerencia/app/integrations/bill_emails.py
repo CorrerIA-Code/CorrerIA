@@ -7,7 +7,7 @@ import threading
 import time
 from shared import voz
 
-from integrations import avisos
+from integrations import avisos_gerencia as avisos
 from integrations import caixa_email
 from services import calc
 from integrations import emails

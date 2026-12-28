@@ -4,7 +4,7 @@ import time
 
 from integrations import casa
 from services import golpe
-from ai import ia
+from ai import ia_correria as ia
 from ai import provedores
 from ai import answer, home_ai
 from services import config, government_emails

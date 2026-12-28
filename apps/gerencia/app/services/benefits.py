@@ -6,11 +6,11 @@ import threading
 import time
 from datetime import date, datetime
 
-from integrations import avisos
+from integrations import avisos_gerencia as avisos
 from services import beneficios
 from services import calc
 from services import milhas
-from ai import prompts, reading, requests, usage
+from ai import prompts, reading, requests_gerencia as requests, usage
 from data import store
 from integrations import home_assistant
 from services import investment_offers, savings_tips

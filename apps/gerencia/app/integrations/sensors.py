@@ -7,7 +7,7 @@ from datetime import date, datetime
 
 from services import calc
 from services import financia
-from services import graficos
+from services import graficos_gerencia as graficos
 from integrations import integracao
 from ai import usage
 from data import store

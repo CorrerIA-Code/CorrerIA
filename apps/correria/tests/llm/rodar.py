@@ -1,6 +1,6 @@
 """As 25 perguntas de teste (perguntas.json) na IA de verdade do Home Assistant, à mão (não roda no GitHub).
 
-CORRERIA_TESTE_HA=http://homeassistant.local:8123 CORRERIA_TESTE_TOKEN=<token de longa duração> python3 tests/ai/rodar.py
+CORRERIA_TESTE_HA=http://homeassistant.local:8123 CORRERIA_TESTE_TOKEN=<token de longa duração> python3 tests/llm/rodar.py
 (CORRERIA_TESTE_IA=ai_task.<a sua> escolhe a IA; sem ela, a padrão do Home Assistant)
 
 O endereço e o token vêm só das variáveis de ambiente e não são gravados em lugar nenhum. As ferramentas são as de verdade dos apps ao lado desta

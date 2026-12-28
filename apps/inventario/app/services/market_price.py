@@ -4,7 +4,7 @@ import threading
 
 from services import conserto
 from services import seguro
-from ai import requests, usage, web_photos
+from ai import requests_inventario as requests, usage, web_photos
 from data import clean, files, restore, store
 from helpers import dates
 from integrations import gerencia, image_search, resolvia, web_pages

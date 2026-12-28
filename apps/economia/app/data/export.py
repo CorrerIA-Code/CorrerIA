@@ -11,7 +11,7 @@ from xml.sax.saxutils import escape as xml_esc
 
 from ai import search_prompts
 from data import backup, config, files as data_files, versions
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from services import generics, offers, tastes
 import settings
 import state

@@ -9,7 +9,7 @@ from datetime import timedelta
 from services import calc
 from integrations import cambio
 from integrations import integracao
-from assistant import definitions
+from assistant import definitions_gerencia as definitions
 
 
 def _norm(t):

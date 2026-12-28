@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 from integrations import apps
 from integrations import casa
 from ai import direto
-from ai import ia
+from ai import ia_correria as ia
 from ai import provedores
 from services import rondas
 from integrations import whatsapp

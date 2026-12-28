@@ -6,7 +6,7 @@ import unittest
 from datetime import date
 import unittest.mock as mock
 
-from tests.test_quadro import Base, S, pedir
+from tests.test_quadro import Base, S, pedir_url
 from tests.base import AppFalso
 from tests.test_tela_172 import TELAS, CasaEmDia
 from tests.test_tela_166 import Tela166
@@ -183,7 +183,7 @@ def liga(teste, *quais):
 
 class NoServidor(Base):
     def procura(self, app, texto="geladeira", login=""):
-        st, r = pedir(self.url + "/api/procurar", "POST", {"app": app, "texto": texto}, cab={**self.CAB, **({"X-Remote-User-Id": login} if login else {})})
+        st, r = pedir_url(self.url + "/api/procurar", "POST", {"app": app, "texto": texto}, cab={**self.CAB, **({"X-Remote-User-Id": login} if login else {})})
         return st, json.loads(r)
 
     def test_desligado_de_inicio(self):

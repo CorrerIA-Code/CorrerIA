@@ -24,8 +24,7 @@ O cartão, o cabeçalho, os espaços, os ícones, as abas e os números do resum
 - Toda seção começa com o cabeçalho: o ícone num quadrado de 38 px e o título em 23 px, condensado, peso 700. O título de cada tela, grupo e janela (e a lista de uma caixa de
   seleção) também tem o ícone; toda linha com título dentro de uma seção (uma chave, uma escolha, um campo, um
   recolhido) tem um ícone pequeno antes; todo botão com texto tem ícone.
-- **O mesmo ícone para a mesma coisa** (a revisão da primeira versão: o Relatório tinha três desenhos nos 8 apps e o Ver
-  backups, quatro): quem usa um app reconhece o outro pelo desenho. O nome entre crases é o do Lucide; o traço pode ser o do
+- **O mesmo ícone para a mesma coisa**: quem usa um app reconhece o outro pelo desenho. O nome entre crases é o do Lucide; o traço pode ser o do
   app, o desenho é este, no Mais, na barra lateral, no título da tela, no cartão e no botão:
 
   | O que é | O ícone |
@@ -97,7 +96,7 @@ O cartão, o cabeçalho, os espaços, os ícones, as abas e os números do resum
 - **Os números do resumo**: cada número do alto dos Gráficos e do Relatório é um cartão só dele: em
   cima, o ícone num quadrado de 30 px na cor do app (em vermelho no que está atrasado) e o nome; embaixo, o número grande;
   por último, a linha pequena em cinza, quando há. No PDF, o mesmo: cada número, cada gráfico e cada seção com o ícone da tela num
-  quadrado, na cor do app (o atrasado em vermelho), pelo `pdf.py` ou pelo `shared/pdf.js`, iguais em cada grupo.
+  quadrado, na cor do app (o atrasado em vermelho), pelo `shared/python/pdf.py` ou pelo `shared/node/pdf.js`.
 - **Quantos de quantos**: onde
   um cartão conta quantos de um total (os remédios e as rotinas de hoje, a etapa da ronda, as concluídas, os itens com
   foto, as rondas em dia), ele mostra o anel dos **Remédios de hoje** do CronologIA: um círculo de 44 px, o traço de

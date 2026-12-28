@@ -3,7 +3,7 @@
 
 - pelo CorrerIA: share/correria/central.json diz o endereço (`url`, de reserva `ip_url`) e a rota; o app manda a chave que já grava no
 share/<app>/correria.json;
-- pela chave do Gemini (batchEmbedContents), só para a calibragem à mão (tests/ai/embeddings.py, com a chave numa variável).
+- pela chave do Gemini (batchEmbedContents), só para a calibragem à mão (tests/llm/embeddings.py, com a chave numa variável).
 
 Quem chama guarda os vetores (Cache) e decide o que fazer quando dá erro (a comparação pelas letras)."""
 import base64
@@ -66,7 +66,7 @@ def _espera(e, padrao=30):
 
 
 def pelo_gemini(textos, chave, modelo=MODELO, dim=DIM, timeout=20):
-    """A chave do Gemini (só a calibragem à mão, tests/ai/embeddings.py): um batchEmbedContents (até LOTE textos).
+    """A chave do Gemini (só a calibragem à mão, tests/llm/embeddings.py): um batchEmbedContents (até LOTE textos).
     → (modelo, [vetores])."""
     corpo = {"requests": [{"model": f"models/{modelo}", "content": {"parts": [{"text": texto_limpo(t)}]}, "taskType": TIPO,
                            "outputDimensionality": dim} for t in textos[:LOTE]]}

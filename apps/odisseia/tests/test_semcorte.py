@@ -210,7 +210,7 @@ class SemCorte(unittest.TestCase):
         """«Categoria» aparecia «Catego…» no Agrupar por, com 1000 px: o texto passava 0,4 px do espaço, e o scrollWidth arredonda."""
         d = S.ler()
         d["titulos"] = [{"id": f"t0000c00{i}", "tipo": t, "nome": n, "situacao": "quero", "quem": []} for i, (t, n) in enumerate((("filme", "Rio Lua"), ("serie", "Casa no Morro"), ("jogo", "Ilha Azul")))]
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir(largura=390, tema="light")
         ver = "() => { const s = document.querySelector('#sc-teste span'); return [s.scrollWidth <= s.clientWidth + 1, semCorte.corta(s.parentElement), getComputedStyle(s).textOverflow, parseFloat(getComputedStyle(s).fontSize)]; }"
         # põe e mede de uma vez: o semCorte.observar conserta a fileira nova sozinho logo depois

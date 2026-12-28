@@ -1,6 +1,6 @@
 ---
 name: testing
-description: Use para criar, mudar ou consertar um teste de um app CorrerIA, quando um teste falha (no GitHub ou só no Windows), para saber quais testes rodar depois de uma mudança, para medir a cobertura, a régua das telas ou o pé das janelas, e para testar os 8 apps ligados uns nos outros. Diz onde mora cada tipo de teste, o comando de cada app e o que nunca fazer.
+description: Use para criar, mudar ou consertar um teste de um app CorrerIA, quando um teste falha (no GitHub ou só no Windows), para saber quais testes rodar depois de uma mudança, para medir a cobertura, a régua das telas ou o pé das janelas, e para testar o que um app lê do outro. Diz onde mora cada tipo de teste, o comando de cada app e o que nunca fazer.
 ---
 
 # Testar
@@ -28,7 +28,7 @@ O `tools/test.py` põe em dia as cópias de `shared/` e as telas geradas e chama
 3. **Nunca duas baterias ao mesmo tempo**, nem de dois apps, nem de duas pessoas ou IAs: os visuais usam as mesmas portas e o
    `run.sh` fecha os servidores que sobraram.
 4. Mudou um arquivo de `shared/`: rode os testes de todos os apps que o usam (o `shared/manifest.json` diz quais).
-5. Mudou o que um app grava ou lê de outro: rode também os 8 juntos (`tests/integration/`).
+5. Mudou o que um app grava ou lê de outro: rode os testes dos dois, e os visuais que abrem os dois juntos (abaixo).
 
 ## Regras
 
@@ -52,7 +52,6 @@ O `tools/test.py` põe em dia as cópias de `shared/` e as telas geradas e chama
 | A tela montada sem navegador | CronologIA, `tests/ui/` |
 | A tela no Chromium | `tests/e2e/` do app; CorrerIA, OdisseIA e GerencIA, também os `tests/test_tela*.py`; MemorIA, os `tests/*_check.py` |
 | O que é de `shared/` | `shared/testing/python` e `shared/testing/node`: cada app roda a sua cópia |
-| Os 8 apps juntos | `tests/integration/`, na raiz |
 | O site e os aplicativos | `site/tests/` e `android/tests/` |
 
 ## A régua das telas e o pé das janelas
@@ -66,12 +65,12 @@ O `tools/test.py` põe em dia as cópias de `shared/` e as telas geradas e chama
 - `REGUA_FOTOS=<pasta>` e `PE_FOTOS=<pasta>` guardam a foto de cada uma.
 - Um elemento novo contra a referência do mesmo papel: a régua em JavaScript do `measures.md`, na skill `ui-standards`.
 
-## Os 8 apps ligados uns nos outros
+## O que um app lê do outro
 
-`tests/integration/` abre os 8 servidores de verdade, cada um com o seu Home Assistant de mentira. Use quando mudar o
-`integracao.json`, o `recados.json`, uma ferramenta do CorrerIA, os pontos ou a rotina levada para a lista. **Repita com o outro app
-fechado, abrindo depois**: foi onde estavam 24 falhas que os testes de cada app sozinho não viam. Como abrir, as provas prontas e os
-cenários que já falharam: `reference/integration.md`.
+Mudou o `integracao.json`, o `recados.json`, uma ferramenta do CorrerIA, os pontos ou a rotina levada para a lista? Os visuais do ResolvIA, do
+CronologIA e do GerencIA abrem os outros apps de verdade, na pasta `apps/` ao lado (ou nas variáveis `E2E_*`), com um Home Assistant de mentira.
+Prove os casos: **o outro app aberto, fechado e abrindo depois**, e o de uma versão antiga. É aí que ficam as falhas que os testes de
+cada app sozinho não veem.
 
 ## Falhou só no Windows
 

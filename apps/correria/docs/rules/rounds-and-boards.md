@@ -1,6 +1,6 @@
 # CorrerIA: as Rondas e os Quadros
 
-O contrato das Rondas: `contract-rounds.md`, na skill `ai-standards`. Os caminhos são a partir de `apps/correria/`. Entre parênteses, a versão em que a regra nasceu.
+O contrato das Rondas: `contract-rounds.md`, na skill `ai-standards`. Os caminhos são a partir de `apps/correria/`.
 
 - **Contrato, Gráficos**: cada app com a ferramenta de leitura `agora` aparece em **Hoje nos apps**: `{linhas: [{texto, detalhe?, tom?: atrasado|hoje, tipo?, novo?}], total}`, até 40 linhas de cada tipo, 8 s por app; o cartão mostra 8, e os quadros e a IA leem todas; `tipo` (`[a-z_]`) escolhe o ícone; `novo` só abre o Adicionar se o tipo está nos `novos` do app; app sem a ferramenta fica de fora, e o que tem e não respondeu é dito pelo nome (`mudos`, `sem_resposta`): nunca «Tudo em dia» sem ele
 - **Quadros** (Mais › Quadros): só valem com `quadros_on` (desligado, nada em `agora_dados`, `quadro_paginas` nem nas ferramentas); são nove blocos da **Tela cheia**; os fixos do CronologIA (A seguir, Depois, Tarefas do dia, Folha, **Placar**, Acontecendo agora) são quadros prontos que só entram com o `tem` que ele disser (`tem.agora === true`); a tela manda uma mudança por vez (`quadro_mudar`, o `quadro.aplicar`), nunca a lista inteira, que apagava o que outro aparelho fez; o quadro **Fotos** só mostra as cópias de `/data/fotos` (`fotos.py`): a tela nunca pede nada ao Google, e o link do álbum não vai para o registro nem para a IA

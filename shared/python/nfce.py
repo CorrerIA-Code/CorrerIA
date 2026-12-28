@@ -141,6 +141,12 @@ def ean_valido(cod) -> str:
     return dig
 
 
+def eh_url_nota(url):
+    """Diz se um endereço parece ser de portal de consulta de NFC-e ou NF-e."""
+    u = str(url or "").strip()
+    return bool(u.startswith(("http://", "https://")) and URL_NOTA_RE.search(u))
+
+
 def _url_segura(url):
     p = urllib.parse.urlparse(url)
     if p.scheme not in ("http", "https") or not p.hostname:

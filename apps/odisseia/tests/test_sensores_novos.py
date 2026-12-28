@@ -25,7 +25,7 @@ class Base(unittest.TestCase):
         d = S.ler()
         d["titulos"] = [S.R.limpar_titulo(t) for t in titulos]
         d["ajustes"].update(ajustes)
-        S.salvar(d)
+        S.salvar_titulos(d)
         return S.ler()
 
 

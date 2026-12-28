@@ -2,11 +2,11 @@
 
 import json
 from ai import conversation
-from ai import requests
+from ai import requests_inventario as requests
 from data import clean
 from data import store
 from helpers import dates
-from helpers import text
+from helpers import text_inventario as text
 from integrations import gerencia
 from integrations import web_pages
 from services import enabled
@@ -15,7 +15,7 @@ from services import warranty
 import settings
 from services import cartao as cartao_m
 from services import juntar as juntar_m
-from assistant import definitions
+from assistant import definitions_inventario as definitions
 from assistant import items as assistant_items
 
 

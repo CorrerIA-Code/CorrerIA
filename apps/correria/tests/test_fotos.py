@@ -10,7 +10,7 @@ import urllib.error
 from collections import namedtuple
 import unittest.mock as mock
 
-from tests.test_quadro import Base, Q, S, pedir
+from tests.test_quadro import Base, Q, S, pedir_url
 from tests.test_tela_166 import Tela166
 from tests.test_tela_172 import CasaEmDia
 from integrations import fotos as F
@@ -238,11 +238,11 @@ class NoServidor(Base):
         self.addCleanup(p.stop)
 
     def ver(self, caminho):
-        st, r = pedir(self.url + caminho, cab=self.CAB)
+        st, r = pedir_url(self.url + caminho, cab=self.CAB)
         return st, json.loads(r)
 
     def salvar(self, link):
-        st, r = pedir(self.url + "/api/config", "POST", {"quadro_mudar": {"lista": {"id": "fotos", "pronta": "fotos", "album": link, "bloco": "dir_meio"}}}, self.CAB)
+        st, r = pedir_url(self.url + "/api/config", "POST", {"quadro_mudar": {"lista": {"id": "fotos", "pronta": "fotos", "album": link, "bloco": "dir_meio"}}}, self.CAB)
         return st, json.loads(r)
 
     def test_do_link_a_tela_cheia(self):
@@ -263,8 +263,8 @@ class NoServidor(Base):
         with S.urllib.request.urlopen(S.urllib.request.Request(self.url + "/api/fotos/" + r["ids"][0], headers=self.CAB), timeout=10) as x:
             self.assertEqual((x.read(), x.headers["Content-Type"], "immutable" in x.headers["Cache-Control"]), (JPG, "image/jpeg", True))
         for ruim in ("0" * 16, "..%2Fconfig.json", ""):
-            self.assertEqual(pedir(self.url + "/api/fotos/" + ruim, cab=self.CAB)[0], 404, ruim)
-        pr = json.loads(pedir(self.url + "/api/quadro/previa", "POST", {"lista": {"pronta": "fotos"}}, self.CAB)[1])
+            self.assertEqual(pedir_url(self.url + "/api/fotos/" + ruim, cab=self.CAB)[0], 404, ruim)
+        pr = json.loads(pedir_url(self.url + "/api/quadro/previa", "POST", {"lista": {"pronta": "fotos"}}, self.CAB)[1])
         self.assertIn(pr["pagina"]["fotos"]["uma"], r["ids"])
         self.assertNotIn("exemplo", pr)
 

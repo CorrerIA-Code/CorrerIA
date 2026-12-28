@@ -13,10 +13,10 @@ categorias, de quem é cada bloco, arquivar, Relatório em PDF, leitura por IA, 
 - **A tela** é Lit, em `frontend/src/`. O `rootfs/app/www/` e o `preview/` são gerados pelo `tools/build.py memoria`: não se editam.
 - **A prévia usa a mesma tela**, com o servidor imitado em `frontend/preview/mock-api.js`: se a mudança depende do servidor, imite lá também, porque
   os testes da tela rodam nela.
-- **Os dados** ficam no banco `/data/memoria.db`, só pelo `shared/banco.js`.
-- **Quem abre**: a casa toda (`panel_admin: false`), conferido a cada pedido da tela e na ligação `/ws` (`shared/acesso.js`; na tela, `acesso.js`).
+- **Os dados** ficam no banco `/data/memoria.db`, só pelo `shared/node/banco.js`.
+- **Quem abre**: a casa toda (`panel_admin: false`), conferido a cada pedido da tela e na ligação `/ws` (`shared/node/acesso.js`; na tela, `shared/lit/acesso.js`).
   **Uma rota nova da tela entra no `daTela`, depois da barreira** (`acesso.entrar`); o caminho para outro app vai pelo `daPessoa`.
-- **Só quem administra** importa, restaura e apaga tudo (`soQuemAdministra` no `server.js`; na tela, `_administra`).
+- **Só quem administra** importa, restaura e apaga tudo (`soQuemAdministra`; na tela, `_administra`).
 
 ## Rodar no computador
 
@@ -26,7 +26,7 @@ MEMORIA_DEV=1 HA_WS_URL=ws://127.0.0.1:8123/api/websocket HA_REST_URL=http://127
   DATA_DIR=/tmp/m/data SHARE_DIR=/tmp/m/share PORT=8099 node rootfs/app/server.js
 ```
 
-Sem servidor: `preview/memoria-preview.html`. As capturas do README: `tools/prints_readme.py`.
+Sem servidor: a prévia que o build faz em `preview/`. As capturas do README: `tools/prints_readme.py`.
 
 ## O que mais escapa aqui
 
@@ -48,5 +48,5 @@ Sem servidor: `preview/memoria-preview.html`. As capturas do README: `tools/prin
 | O que entra numa folha: foto, Wi-Fi, telefone, receita, gravação, Só eu vejo, categorias | `docs/rules/notes.md` |
 | CronologIA, ResolvIA, EconomIA (compras), CorrerIA, Gemini Notebook, ferramentas | `docs/rules/integrations.md` |
 | O banco, o que se grava ao escrever, os Apagados | `docs/rules/data.md` |
-| Onde fica cada coisa | `docs/rules/structure.md` |
+| Onde fica cada coisa | `docs/technical/structure.md`, na raiz, e o `python3 tools/code_map.py memoria [palavra]` |
 | Os testes | `tests/README.md` e a skill `testing` |

@@ -7,8 +7,8 @@ from services import calc
 from services import contasano
 from integrations import emails
 from integrations import integracao
-from assistant import definitions
-from assistant import values
+from assistant import definitions_gerencia as definitions
+from assistant import values_gerencia as values
 from assistant import entries
 from assistant import fixed
 

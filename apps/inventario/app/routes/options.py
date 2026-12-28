@@ -2,11 +2,11 @@
 import re
 import threading
 
-from services import graficos
+from services import graficos_inventario as graficos
 from shared import nfce
 from ai import speech
 from data import backup, store
-from helpers import text
+from helpers import text_inventario as text
 from integrations import apps as integrations_apps, sensors
 from services import enabled, manual_recall, news_settings
 import settings

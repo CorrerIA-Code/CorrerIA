@@ -1,4 +1,4 @@
-// Build: cd frontend && npm install && npm run build
+// Build: python3 tools/build.py memoria (na raiz, onde está o esbuild)
 // Outputs:
 //   rootfs/app/www/memoria.js   UI served by the app (+ www/fonts/, www/selectsheet.js for the report)
 //   preview/memoria-preview.html        self-contained preview with sample notebooks

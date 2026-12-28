@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from services import farmacia_popular
 from ai import meaning
 from data import config, export
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from matching import match, size, vocabulary
 from search import compare
 from services import popular_pharmacy, restock, shopping_list

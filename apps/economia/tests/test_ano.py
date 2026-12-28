@@ -8,7 +8,7 @@ from apoio import APP, Cenario
 
 if APP not in sys.path:
     sys.path.insert(0, APP)
-from services import ano  # noqa: E402
+from services import ano_economia as ano  # noqa: E402
 
 HOJE = "2026-12-14"
 GASTOS = {"dias": {"2025-12-20": [{"loja": "Mercado Lua", "total": 50, "fonte": "nota"}],

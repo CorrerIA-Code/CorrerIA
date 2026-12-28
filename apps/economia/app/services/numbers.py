@@ -1,9 +1,9 @@
 """Os números dos Gráficos."""
 import os
 
-from services import graficos
+from services import graficos_economia as graficos
 from data import config, export, files as data_files
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from services import fuel, price_history, restock, spending
 import settings
 from stores import names

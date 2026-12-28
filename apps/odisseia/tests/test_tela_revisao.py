@@ -34,7 +34,7 @@ class Revisao(unittest.TestCase):
         d["ajustes"]["tipos"] = {"filme": True, "serie": True, "jogo": True, "livro": True}
         d["ajustes"].update(mais.pop("ajustes", {}))
         d.update(mais)
-        S.salvar(d)
+        S.salvar_titulos(d)
 
     def titulo(self, i=0):
         return S.ler()["titulos"][i]
@@ -173,7 +173,7 @@ class Revisao(unittest.TestCase):
         pg.fill("#f-notas", "Rever no domingo com a Carla")
         d = S.ler()
         d["titulos"][0]["notas"] = "Rever no domingo. Levar pipoca"
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg.locator("#f-notas").blur()
         self.viu(pg, "Outra pessoa também escreveu nesta nota. Ficaram os dois textos.")
         for parte in ("com a Carla", "Levar pipoca"):

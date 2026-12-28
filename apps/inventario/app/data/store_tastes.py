@@ -2,7 +2,7 @@
 import secrets
 
 from data import clean
-from helpers import dates, text
+from helpers import dates, text_inventario as text
 import settings
 
 

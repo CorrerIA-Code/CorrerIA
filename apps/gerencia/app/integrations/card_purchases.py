@@ -5,14 +5,13 @@ import secrets
 import time
 from datetime import datetime, timedelta
 
-from integrations import avisos
 from services import compras
 from integrations import emails
 from data import store
 from integrations import bill_emails, home_assistant
 from services import savings_tips
 import settings
-from shared import ws_ha
+from shared import aviso_celular, ws_ha
 
 # As compras do cartão pelo aviso do banco (o compras.py tira a loja e o valor) se juntam num item só das faturas (a origem «celular»), para
 # conferir com as do e-mail; o texto do aviso não se guarda.
@@ -34,7 +33,7 @@ def compras_celulares(forcar=False):
         estados = home_assistant.ha_request("GET", "/states")
         achados = compras.celulares(reg, dev, estados)
         donos, pelo_aparelho = {c: p["nome"] for p in savings_tips.AVISOS.pessoas() for c in p["celulares"]} if achados else {}, compras.donos(reg, estados)
-        v = [{"ent": x["ent"], "nome": x["nome"], "pessoa": donos.get("mobile_app_" + avisos.slug(x["aparelho"])) or pelo_aparelho.get(x["ent"], "")} for x in achados]
+        v = [{"ent": x["ent"], "nome": x["nome"], "pessoa": donos.get("mobile_app_" + aviso_celular.slug(x["aparelho"])) or pelo_aparelho.get(x["ent"], "")} for x in achados]
     except Exception as e:  # noqa: BLE001
         settings.log("Compras do cartão: não consegui ver os celulares do Home Assistant:", e)
         return _cels["v"]

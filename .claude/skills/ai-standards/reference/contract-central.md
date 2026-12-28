@@ -4,7 +4,7 @@ Mudar um formato exige mudar os dois lados na mesma versão. Os arquivos `.py` c
 
 ## Central do CorrerIA (v1)
 
-1.131.0. As chaves do Gemini, do Claude e do ChatGPT ficam só no CorrerIA
+As chaves do Gemini, do Claude e do ChatGPT ficam só no CorrerIA
 (`/data/config.json`, 600); os outros apps usam as três por estas rotas, sem nunca recebê-las.
 
 - **O arquivo** `share/correria/central.json` (gravado de uma vez, sem segredo; some quando o CorrerIA fica sem chave
@@ -33,10 +33,10 @@ Mudar um formato exige mudar os dois lados na mesma versão. Os arquivos `.py` c
   "dim": 768, "vetores": [[…768 números…], …]}`, na mesma ordem, cada vetor normalizado (comprimento 1: o produto escalar é
   o cosseno). Pelo `batchEmbedContents` do Gemini, com `outputDimensionality` 768.
 - `POST /api/central/buscar` `{"pergunta": "…" (1 a 2000), "instrucoes": "…" (até 4000), "formato": "texto"|"json",
-  "ia": "correria.claude"|"correria.gemini"|"correria.chatgpt" (1.138.0; sem ela, a primeira com chave: Gemini, Claude, ChatGPT; uma IA sem
+  "ia": "correria.claude"|"correria.gemini"|"correria.chatgpt" (sem ela, a primeira com chave: Gemini, Claude, ChatGPT; uma IA sem
   chave volta 400)}` → com o Claude, a busca na web dele (`web_search_20260318`; as `fontes` são as páginas citadas na
   resposta, ou as primeiras achadas; o JSON vai pedido no texto, porque a busca não combina com a resposta em formato);
-  com o Gemini, como antes →
+  com o Gemini →
   `{"texto", "dados"?, "fontes": [{"titulo", "url"}], "modelo"}`: o Gemini com a Busca do Google (`google_search`); as
   `fontes` são as páginas da resposta (`groundingMetadata.groundingChunks[].web`, sem repetir, só http e https, até 20);
   `dados` só com `formato` json e um objeto JSON na resposta. A busca com fonte só funciona com o faturamento ligado no
@@ -49,7 +49,7 @@ Mudar um formato exige mudar os dois lados na mesma versão. Os arquivos `.py` c
   `responseMimeType` application/json e `responseSchema`; ChatGPT: `text.format` json_schema rígido, em que o opcional pode vir
   null e sai da resposta); um `object` sem `fields` vai como texto JSON e volta objeto.
   Sem `structure`, `data` é o texto. Anexos: até 5, 20 MB ao todo, `image/jpeg`, `image/png`, `image/webp`, `image/gif` e
-  `application/pdf` (o `base64` aceita o começo `data:…;base64,`). `"pesquisar": true` (CorrerIA 1.138.0; o `central.json`
+  `application/pdf` (o `base64` aceita o começo `data:…;base64,`). `"pesquisar": true` (CorrerIA; o `central.json`
   diz `"gerar": {"rota", "pesquisar": true}`) é a IA de pesquisar na internet: o Claude e o ChatGPT com a busca na web, o Gemini com
   a Busca do Google; o formato vai escrito no pedido e a resposta volta igual; sem anexos (400). `modelo` é o que respondeu (no Claude, pode ser o da
   reserva automática quando o modelo escolhido recusa); `custo_usd` é a estimativa pela tabela de preços do CorrerIA (a de

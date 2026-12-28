@@ -10,12 +10,12 @@ TMDB); os jogos, do IGDB (com o Client ID e o Client Secret de um app grátis da
 
 ## Como é feito
 
-- **O servidor** é Python, só com a biblioteca padrão: `app/server.py` e um arquivo por assunto em `app/`.
-- **As regras dos títulos moram no `app/regras.py`**: a tela, a Conversa e o CorrerIA usam a mesma. Uma regra nova entra ali.
-- **A tela** é JavaScript puro, em partes por assunto na `web/` (`core`, `api`, `helpers`, `components`, `screens`, `styles`), que o `tools/build.py` junta no `app/www/app.js` e no
-  `styles.css`, na ordem do `web/order.json`: não edite os gerados. Uma função só em volta de tudo (as ações por `data-a` em `ACOES`; as janelas por `abrirFolha` e `fecharFolha`).
+- **O servidor** é Python, só com a biblioteca padrão: `app/server.py` recebe os pedidos, e cada assunto tem o seu arquivo nas pastas do `app/`.
+- **As regras dos títulos moram no `app/services/regras.py`**: a tela, a Conversa e o CorrerIA usam a mesma. Uma regra nova entra ali.
+- **A tela** é JavaScript puro, em partes por assunto na `web/` (`core`, `api`, `helpers`, `components`, `screens`, `styles`), que o `tools/build.py` junta num
+  JavaScript e num CSS em `app/www/`, na ordem do `web/order.json`: não edite os gerados. Uma função só em volta de tudo (as ações por `data-a` em `ACOES`; as janelas por `abrirFolha` e `fecharFolha`).
 - **Os dados** ficam no banco `/data/odisseia.db`, com `rev`; as chaves, em arquivos próprios (600).
-- **Quem abre**: a casa toda (`panel_admin: false`), porque a lista é de todos. É conferido a cada pedido (`acesso.py`; `liberado()` no `server.py`).
+- **Quem abre**: a casa toda (`panel_admin: false`), porque a lista é de todos. É conferido a cada pedido (`liberado()`, do `shared/python/http_app.py`).
 
 ## Rodar no computador
 
@@ -48,5 +48,5 @@ Configurações). `ODISSEIA_TMDB` e `ODISSEIA_TMDB_IMG` trocam o TMDB, `ODISSEIA
 | Filme, série, jogo, livro, streamings, sagas, tempo do jogo, idade, lojas, Kindle, importar | `docs/rules/titles.md` |
 | CronologIA, GerencIA, CorrerIA, a Central, os sensores, as ferramentas | `docs/rules/integrations.md` |
 | O formato dos dados, o que se guarda, as chaves | `docs/rules/data.md` |
-| Onde fica cada coisa | `docs/rules/structure.md` |
+| Onde fica cada coisa | `docs/technical/structure.md`, na raiz, e o `python3 tools/code_map.py odisseia [palavra]` |
 | Os testes | `tests/README.md` e a skill `testing` |

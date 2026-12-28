@@ -6,9 +6,9 @@ import time
 from datetime import date, datetime, timedelta
 
 from services import devolucao
-from services import graficos
+from services import graficos_inventario as graficos
 from data import files, store
-from helpers import dates, text
+from helpers import dates, text_inventario as text
 from integrations import notify, sensors
 from services import enabled, news, news_settings
 import settings

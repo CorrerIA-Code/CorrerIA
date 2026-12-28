@@ -4,12 +4,12 @@ import json
 import re
 from datetime import datetime
 
-from ai import ferramentas
-from ai import ia as IA
+from ai import ferramentas_odisseia as ferramentas
+from ai import ia_odisseia as IA
 from shared import memoria_ia
 from services import regras as R
 from shared import uma_vez
-from ai import requests
+from ai import requests_odisseia as requests
 from data import store
 from integrations import home_assistant
 from services import covers

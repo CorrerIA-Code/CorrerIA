@@ -9,7 +9,7 @@ import time
 
 from services import separada
 from data import clean, store
-from helpers import text
+from helpers import text_inventario as text
 from integrations import correria_browser, economia, gerencia
 from services import enabled, news
 import settings

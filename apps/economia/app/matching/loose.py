@@ -4,7 +4,7 @@ import re
 
 from ai import meaning
 from data import files as data_files
-from helpers import text
+from helpers import text_economia as text
 from matching import item_name, match, vocabulary
 import settings
 from stores import direct as stores_direct

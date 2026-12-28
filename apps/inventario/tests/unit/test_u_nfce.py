@@ -387,7 +387,7 @@ class TestNfceServidor(UnitBase):
         self.assertEqual(h_tst.data["cota"]["usadas"], 1)
         self.assertEqual(h_tst.data["cota"]["restam"], 29)
 
-        from ai import ferramentas as F
+        from ai import ferramentas_inventario as F
         cot = json.loads(research._cotas())
         si5_cot = [a for a in cot["apis"] if "SI5 Global" in a["nome"]]
         self.assertEqual(len(si5_cot), 1)

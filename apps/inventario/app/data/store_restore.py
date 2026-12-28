@@ -2,7 +2,7 @@
 
 from services import conferencia
 from data import clean, files, restore
-from helpers import text
+from helpers import text_inventario as text
 from services import attachments as services_attachments
 import settings
 

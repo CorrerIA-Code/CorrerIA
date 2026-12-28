@@ -241,7 +241,7 @@ class Mais(unittest.TestCase):
         for i in range(3):  # mais títulos em Quero ver (cópias com outro id, inventadas)
             t = dict(next(x for x in d["titulos"] if x.get("tmdb") == 103), id=f"t0000000{i}", nome=f"Filme inventado {i}")
             d["titulos"].append(t)
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir()
         self.assertIn("sai ", pg.inner_text("#saem"))
         self.assertIn("Torre do Relógio 3", pg.inner_text("#saem"))
@@ -621,7 +621,7 @@ class Mais(unittest.TestCase):
         self.viu(pg, "A IA não respondeu.")
         self.assertEqual(pg.input_value("#conv-texto"), "o que ver hoje?")
         pg.keyboard.press("Escape")
-        S.salvar(dict(S.ler(), ajustes=dict(S.ler()["ajustes"], tipos={"filme": True, "serie": True, "jogo": True, "livro": True})))
+        S.salvar_titulos(dict(S.ler(), ajustes=dict(S.ler()["ajustes"], tipos={"filme": True, "serie": True, "jogo": True, "livro": True})))
         pg.reload()
         pg.wait_for_selector("#app .card")
         pg.click("#nav .add")
@@ -703,7 +703,7 @@ class Mais(unittest.TestCase):
         d = S.ler()
         cat = d["categorias"]["filme"][0]["id"]
         d["titulos"][0]["categoria"] = cat
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir()
         pg.click("#nav [data-v=vistos]")
         pg.click("[data-a=hist][data-v=filme]")
@@ -874,7 +874,7 @@ class Mais(unittest.TestCase):
         fechado; o Tab segue a ordem da tela."""
         d = S.ler()
         S.R.mudar_categorias(d, {"acao": "nova", "tipo": "filme", "nome": "Comédias"})
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir()
         pg.evaluate("localStorage.setItem('odisseia-campos', JSON.stringify(['Nome', 'Cor']))")
         pg.reload()
@@ -912,7 +912,7 @@ class Mais(unittest.TestCase):
         d = S.ler()
         for tipo, nome in (("filme", "Sessão da tarde"), ("filme", "Comédias"), ("serie", "Para ver a dois")):
             S.R.mudar_categorias(d, {"acao": "nova", "tipo": tipo, "nome": nome})
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir()
         pg.click("#nav [data-v=mais]")
         pg.click(".linha[data-tela=categorias]")
@@ -956,7 +956,7 @@ class Mais(unittest.TestCase):
         S.adicionar({"tipo": "filme", "tmdb": 101, "situacao": "quero"})
         d = S.ler()
         S.R.mudar_categorias(d, {"acao": "nova", "tipo": "filme", "nome": "Favoritos"})
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir()
 
         def confere(outro):
@@ -1016,7 +1016,7 @@ class Mais(unittest.TestCase):
         d = S.ler()
         t = d["titulos"][0]
         t.update(temp=2, ep=2, proximo=dict(t["proximo"], data="2026-11-25"))  # o próximo sai amanhã (hoje é 24/11/2026)
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir(antes=lambda p: p.clock.install())
         self.assertIn("T2 E3 · amanhã", pg.inner_text("#episodios"))
         self.assertEqual(pg.locator("#vendo [data-a=proximo]").count(), 0, "ainda não saiu")
@@ -1197,7 +1197,7 @@ class Mais(unittest.TestCase):
              "autores": ["Ana Autora", "Beto Escritor"], "paginas": 320, "isbn": "9786500000016", "link": "https://openlibrary.org/works/OL901W",
              "ol_em": "2026-11-20T10:00:00"},
             {"id": "t0000a004", "tipo": "livro", "ol": 903, "nome": "Vidro", "situacao": "quero", "quem": []}]
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir(antes=lambda p: p.add_init_script("try { localStorage.setItem('odisseia-vistos', 'nada') } catch (e) {}"))
         pg.click("#nav [data-v=vistos]")
         pg.wait_for_selector("#nada-visto")
@@ -1264,7 +1264,7 @@ class Mais(unittest.TestCase):
         pg.close()
         d = S.ler()
         d["ajustes"].update(ia_conversa="ai_task.openai_gpt", ia_fotos="ai_task.openai_mini", ia_pesquisa="ai_task.claude_sonnet", fala="stt.sumiu")
-        S.salvar(d)
+        S.salvar_titulos(d)
         ia2 = dict(ia1, pronta=True, conversa="ai_task.openai_gpt", fala=dict(ia1["fala"], escolha_sumiu=True))
         uso2 = dict(uso1, ultimas=[{"tipo": "pesquisa", "ia": "ai_task.claude_sonnet", "resultado": "ok", "segundos": 2, "tokens": 900, "quando": "2026-11-30T08:00:00"}])
         pg = self.abrir(antes=rotas(ia2, uso2))
@@ -1409,7 +1409,7 @@ class Mais(unittest.TestCase):
                 return window.__vezes === 2 ? [{}] : [{ rawValue: '7891234567895' }]; } };""")
         d = S.ler()
         d["ajustes"]["tipos"] = {"filme": True, "serie": True, "jogo": True, "livro": True}
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir(antes=antes)
         pg.click("#nav .add")
         pg.click("[data-a=add-tipo][data-v=livro]")
@@ -1679,7 +1679,7 @@ class Mais(unittest.TestCase):
             if t["tipo"] == "serie":
                 t.update(temp=1, ep=1, quem=["person.ana", "person.beto"])
         d["ajustes"]["tipos"] = {"filme": True, "serie": True, "jogo": True, "livro": False}
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir()
         pg.click("#nav [data-v=buscar]")
         pg.click("#resultado .tit:has-text('Casa no Morro')")
@@ -1699,7 +1699,7 @@ class Mais(unittest.TestCase):
         apoio.pedir(self.base, "POST", "/api/categorias", {"acao": "nova", "tipo": "jogo", "nome": "Velha"})
         d = S.ler()
         next(t for t in d["titulos"] if t["tipo"] == "jogo")["categoria"] = d["categorias"]["jogo"][0]["id"]
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg.reload()
         pg.wait_for_selector("#app .card")
         pg.click("#nav [data-v=buscar]")
@@ -1739,7 +1739,7 @@ class Mais(unittest.TestCase):
         acao = next(c["id"] for c in d["categorias"]["filme"] if c["nome"] == "Ação")
         for t in d["titulos"]:
             t["categoria"] = fam
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg.goto(self.base + "/")
         pg.wait_for_selector("#app .card")
         pg.click("#nav [data-v=vistos]")
@@ -1776,7 +1776,7 @@ class Mais(unittest.TestCase):
         d["ajustes"]["cat_unicas"] = True
         for t in d["titulos"]:
             t["categoria"] = ""
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg.goto(self.base + "/")
         pg.wait_for_selector("#app .card")
         pg.click("#nav [data-v=mais]")
@@ -1796,7 +1796,7 @@ class Mais(unittest.TestCase):
         apoio.pedir(self.base, "POST", "/api/igdb", {"cliente": apoio.IGDB_ID, "segredo": apoio.IGDB_SEGREDO})
         d = S.ler()
         d["ajustes"]["tipos"] = {"filme": True, "serie": True, "jogo": True, "livro": False}
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir(antes=antes)
         self.assertIn("Ponha a chave grátis do TMDB", pg.inner_text("#comeco"))
         self.assertIn("Pôr a chave", pg.inner_text("#comeco"))
@@ -2008,7 +2008,7 @@ class Mais(unittest.TestCase):
         apoio.pedir(self.base, "POST", "/api/igdb", {"cliente": apoio.IGDB_ID, "segredo": apoio.IGDB_SEGREDO})
         d = S.ler()
         d["ajustes"]["tipos"] = {"filme": True, "serie": True, "jogo": True, "livro": True}
-        S.salvar(d)
+        S.salvar_titulos(d)
         apoio.pedir(self.base, "POST", "/api/categorias", {"acao": "nova", "tipo": "jogo", "nome": "Aventura"})
         S.adicionar({"tipo": "filme", "tmdb": 103, "situacao": "quero"}, "person.ana")
         ia = {"ligada": True, "pronta": True, "motivo": "", "conversa": "", "entidades": [{"id": "ai_task.gpt", "nome": "GPT", "imagens": True}], "fala": {"pronta": False}}

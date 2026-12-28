@@ -9,11 +9,11 @@ import unittest
 
 from _boot import UnitBase, server as S
 
-from ai import ferramentas as F
-from assistant import definitions  # noqa: E402
+from ai import ferramentas_inventario as F
+from assistant import definitions_inventario as definitions  # noqa: E402
 from assistant import files  # noqa: E402
 from assistant import overview  # noqa: E402
-from assistant import values  # noqa: E402
+from assistant import values_inventario as values  # noqa: E402
 
 ANA = {"id": "person.ana", "nome": "Ana"}
 

@@ -5,9 +5,9 @@ import threading
 import time
 from datetime import datetime, timedelta
 
-from ai import requests, usage, web_photos
+from ai import requests_inventario as requests, usage, web_photos
 from data import files, restore, store
-from helpers import dates, text
+from helpers import dates, text_inventario as text
 from integrations import web_pages
 from services import computer_apps, enabled, news_batch, news_settings, phone_apps
 import settings

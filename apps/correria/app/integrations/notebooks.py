@@ -3,7 +3,7 @@ import time
 from datetime import datetime
 
 from integrations import apps
-from ai import ferramentas
+from ai import ferramentas_correria as ferramentas
 from services import indicadores
 from integrations import notebook
 from services import rondas

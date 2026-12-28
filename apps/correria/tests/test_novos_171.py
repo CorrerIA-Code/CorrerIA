@@ -5,7 +5,7 @@ import unittest.mock as mock
 
 from tests.test_rondas import S
 
-from ai import ferramentas
+from ai import ferramentas_correria as ferramentas
 from tests.base import QUADRO as Q
 
 

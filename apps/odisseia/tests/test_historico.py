@@ -134,7 +134,7 @@ class TestGuardarConcluidosCorrerIA(unittest.TestCase):
             d = S.ler()
             d["titulos"][0].update(temp=1, ep=1)
             d["ajustes"]["historico"] = historico
-            S.salvar(d)
+            S.salvar_titulos(d)
             st, r = self.usar("proximo_episodio", {"titulo": "Casa no Morro"})
             self.assertEqual(st, 200, r)
             self.assertIn("A série acabou: ficou como Visto." if historico else "A série acabou e sai da lista.", r["texto"])

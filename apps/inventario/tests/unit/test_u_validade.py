@@ -13,10 +13,10 @@ import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 
-from ai import ferramentas as F
-from services import graficos as G
-from assistant import definitions  # noqa: E402
-from assistant import values  # noqa: E402
+from ai import ferramentas_inventario as F
+from services import graficos_inventario as G
+from assistant import definitions_inventario as definitions  # noqa: E402
+from assistant import values_inventario as values  # noqa: E402
 
 ANA = {"id": "person.ana", "nome": "Ana"}
 HOJE = "2026-12-10"  # uma quinta-feira: a semana vai até o domingo, 13

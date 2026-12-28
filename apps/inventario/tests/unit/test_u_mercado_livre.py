@@ -242,7 +242,7 @@ class MercadoLivreUnit(UnitBase):
         self.assertApiError(409, S.web_job, ia)  # a pesquisa da IA para com ela
 
     def test_a_ferramenta_diz_a_condicao(self):
-        from ai import ferramentas as F
+        from ai import ferramentas_inventario as F
         self.usados = [anuncio("Furadeira Exemplo FE 650", 200.0, "MLB3000000001"), anuncio("Furadeira Exemplo FE 650", 240.0, "MLB3000000002")]
         r = json.loads(F.chamar("preco_mercado", {"id": self.furadeira["id"]}))
         self.assertEqual(r["anuncios"][0], {"condicao": "usado", "preco": 200, "loja": "Mercado Livre", "titulo": "Furadeira Exemplo FE 650"})

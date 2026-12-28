@@ -43,7 +43,7 @@ def esperar(cond, s=8):
     return False
 
 
-def pedir(url, metodo="GET", corpo=None, cab=None, contexto=None):
+def pedir_url(url, metodo="GET", corpo=None, cab=None, contexto=None):
     dados = corpo if isinstance(corpo, bytes) or corpo is None else json.dumps(corpo).encode()
     req = urllib.request.Request(url, data=dados, method=metodo, headers={"Content-Type": "application/json", **(cab or {})})
     try:
@@ -840,7 +840,7 @@ class TestNaoLidas(Base):
         self.addCleanup(srv.server_close)
         self.addCleanup(srv.shutdown)
         url = f"http://127.0.0.1:{srv.server_address[1]}"
-        ler = lambda rota, metodo="GET", corpo=None, cab=self.ANA: json.loads(pedir(url + rota, metodo, corpo, cab)[1])
+        ler = lambda rota, metodo="GET", corpo=None, cab=self.ANA: json.loads(pedir_url(url + rota, metodo, corpo, cab)[1])
         cid = ler("/api/conversa", "POST", {"texto": "Quanto gastei?"})["conversa"]
         self.assertEqual(ler("/api/estado")["nao_lidas"], {cid: 1})
         self.assertEqual(ler("/api/estado", cab={"X-Remote-User-Id": "u-beto"})["nao_lidas"], {}, "o estado é de quem está na tela")
@@ -1938,7 +1938,7 @@ class TestMcpHttp(Base):
         diz_quem_administra(self, S)  # Só quem administra deixa uma IA se conectar
 
     def j(self, url, metodo="GET", corpo=None, cab=None):
-        st, r = pedir(url, metodo, corpo, cab)
+        st, r = pedir_url(url, metodo, corpo, cab)
         return st, (json.loads(r) if r and r[:1] in (b"{", b"[") else r)
 
     def conectar(self, **escolha):  # escolha: o so_ver do pedido (o tests/test_so_ver.py)
@@ -1949,7 +1949,7 @@ class TestMcpHttp(Base):
         d = base64.urlsafe_b64encode(hashlib.sha256(v.encode()).digest()).rstrip(b"=").decode()
         q = urllib.parse.urlencode({"response_type": "code", "client_id": cli["client_id"], "redirect_uri": "https://claude.ai/api/mcp/auth_callback",
                                     "code_challenge": d, "code_challenge_method": "S256", "state": "s1", "resource": self.url + "/mcp"})
-        st, pagina = pedir(f"{self.url}/autorizar?{q}")
+        st, pagina = pedir_url(f"{self.url}/autorizar?{q}")
         self.assertEqual(st, 200)
         pid = re.search(rb'var id="([^"]+)"', pagina).group(1).decode()
         est = self.j(self.url_tela + "/api/estado")[1]
@@ -1972,8 +1972,8 @@ class TestMcpHttp(Base):
 
     def test_desligado_nada_aparece(self):
         for c in ("/mcp", "/.well-known/oauth-protected-resource", "/.well-known/oauth-authorization-server", "/autorizar"):
-            self.assertEqual(pedir(self.url + c)[0], 404, c)
-        self.assertEqual(pedir(self.url + "/registrar", "POST", {"redirect_uris": ["https://claude.ai/x"]})[0], 404)
+            self.assertEqual(pedir_url(self.url + c)[0], 404, c)
+        self.assertEqual(pedir_url(self.url + "/registrar", "POST", {"redirect_uris": ["https://claude.ai/x"]})[0], 404)
 
     def test_caminho_todo(self):
         S.salvar_config({"mcp": True, "endereco_mcp": "casa-exemplo.duckdns.org:8443"})
@@ -2012,14 +2012,14 @@ class TestMcpHttp(Base):
                               ("id: l9", "Lançar gasto"), ("", "Lançar gasto")):
             S.registrar_mcp({"cliente": "Claude"}, S.FERR.achar("gerencia_lancar"), {}, do_app, False)
             self.assertEqual(self.registro()[-1], ("mcp", "Claude", linha))
-        self.assertEqual(pedir(self.url + "/mcp")[0], 405)
-        self.assertEqual(pedir(self.url + "/mcp", "DELETE")[0], 405)
+        self.assertEqual(pedir_url(self.url + "/mcp")[0], 405)
+        self.assertEqual(pedir_url(self.url + "/mcp", "DELETE")[0], 405)
         conid = est["mcp"]["conexoes"][0]["id"]
         st, est = self.j(self.url_tela + "/api/mcp/desconectar", "POST", {"id": conid})
         self.assertEqual(est["mcp"]["conexoes"], [])
         self.assertEqual(self.mcp(tok, "tools/list")[0], 401, "desconectado, o token não vale mais")
         S.salvar_config({"mcp": False})
-        self.assertEqual(pedir(self.url + "/mcp", "POST", b"{}")[0], 404)
+        self.assertEqual(pedir_url(self.url + "/mcp", "POST", b"{}")[0], 404)
 
     def test_a_porta_pelo_claude_espera_o_sim(self):
         # Destrancar, abrir e desarmar pelo conector não chegam ao Assist; ligar uma luz, sim. O registro diz o que foi pedido
@@ -2086,7 +2086,7 @@ class TestMcpHttp(Base):
 
     def test_recusar_e_erros_da_pagina(self):
         S.salvar_config({"mcp": True})
-        st, pagina = pedir(self.url + "/autorizar?client_id=c-nada&response_type=code")
+        st, pagina = pedir_url(self.url + "/autorizar?client_id=c-nada&response_type=code")
         self.assertEqual(st, 400)
         self.assertIn("Não deu para conectar".encode(), pagina)
         st, cli = self.j(self.url + "/registrar", "POST", {"redirect_uris": ["https://claude.ai/volta"]})
@@ -2103,7 +2103,7 @@ class TestMcpHttp(Base):
         st, r = self.j(self.url + "/registrar", "POST", b"{x")
         self.assertEqual((st, r["error"]), (400, "invalid_client_metadata"))
         with mock.patch.object(S, "MAX_MCP", 10):
-            self.assertEqual(pedir(self.url + "/registrar", "POST", b"x" * 20)[0], 413)
+            self.assertEqual(pedir_url(self.url + "/registrar", "POST", b"x" * 20)[0], 413)
         st, r = self.j(self.url_tela + "/api/mcp/decidir", "POST", {"id": "x", "aprovar": True})
         self.assertEqual(st, 400)
         self.assertIn("não está mais esperando", r["erro"])
@@ -2167,17 +2167,17 @@ class TestWebhook(Base):
 
     def test_a_meta_confere_o_endereco(self):
         v = S.ler_config()["verificacao"]
-        st, corpo = pedir(f"{self.url}/webhook?hub.mode=subscribe&hub.verify_token={v}&hub.challenge=1158201444")
+        st, corpo = pedir_url(f"{self.url}/webhook?hub.mode=subscribe&hub.verify_token={v}&hub.challenge=1158201444")
         self.assertEqual((st, corpo), (200, b"1158201444"), "devolve o desafio, em texto")
         self.assertTrue(S.estado()["webhook"]["verificado_em"])
         for q in ("hub.mode=subscribe&hub.verify_token=errado&hub.challenge=1", f"hub.mode=outro&hub.verify_token={v}&hub.challenge=1", "",
                   "hub.mode=subscribe&hub.verify_token=%C3%A9rrado&hub.challenge=1"):  # a revisão: fora do ASCII, 403 (era 500)
-            self.assertEqual(pedir(f"{self.url}/webhook?{q}")[0], 403)
+            self.assertEqual(pedir_url(f"{self.url}/webhook?{q}")[0], 403)
 
     def test_mensagem_assinada_e_respondida(self):
         self.configurar()
         corpo, cab = self.assinado(entrega(texto("Quanto gastei?")))
-        st, r = pedir(self.url + "/webhook", "POST", corpo, cab)
+        st, r = pedir_url(self.url + "/webhook", "POST", corpo, cab)
         self.assertEqual((st, r), (200, b"ok"))
         self.assertTrue(esperar(lambda: self.meta.textos()))
         self.assertEqual(self.meta.textos(), [(ANA_WA, "Resposta para *Ana*: Quanto gastei?")])
@@ -2187,7 +2187,7 @@ class TestWebhook(Base):
         self.configurar()
         corpo, cab = self.assinado(entrega(texto("oi")), segredo="outro")
         for c in (cab, {}):
-            self.assertEqual(pedir(self.url + "/webhook", "POST", corpo, c)[0], 401)
+            self.assertEqual(pedir_url(self.url + "/webhook", "POST", corpo, c)[0], 401)
         time.sleep(0.2)
         self.assertEqual(self.meta.pedidos, [])
 
@@ -2198,9 +2198,9 @@ class TestWebhook(Base):
         S.ESTADO["assinatura_errada"] = None
         self.addCleanup(S.ESTADO.update, {"assinatura_errada": None})
         corpo, cab = self.assinado(entrega(texto("oi")), segredo="outro")
-        self.assertEqual(pedir(self.url + "/webhook", "POST", corpo, {})[0], 401)
+        self.assertEqual(pedir_url(self.url + "/webhook", "POST", corpo, {})[0], 401)
         self.assertIsNone(S.estado()["webhook"]["assinatura_errada"], "sem o cabeçalho: só o registro")
-        self.assertEqual(pedir(self.url + "/webhook", "POST", corpo, cab)[0], 401)
+        self.assertEqual(pedir_url(self.url + "/webhook", "POST", corpo, cab)[0], 401)
         self.assertTrue(S.estado()["webhook"]["assinatura_errada"])
         S.salvar_config({"segredo": SEGREDO})
         self.assertTrue(S.ESTADO["assinatura_errada"], "a mesma chave: o aviso fica")
@@ -2209,21 +2209,21 @@ class TestWebhook(Base):
 
     def test_sem_a_chave_secreta_nada_entra(self):
         corpo, cab = self.assinado(entrega(texto("oi")), segredo="")
-        self.assertEqual(pedir(self.url + "/webhook", "POST", corpo, cab)[0], 401)
+        self.assertEqual(pedir_url(self.url + "/webhook", "POST", corpo, cab)[0], 401)
 
     def test_so_o_webhook(self):
-        self.assertEqual(pedir(self.url + "/")[0], 404)
-        self.assertEqual(pedir(self.url + "/api/estado")[0], 404, "a tela não fica exposta na internet")
-        self.assertEqual(pedir(self.url + "/outro", "POST", b"{}")[0], 404)
-        self.assertEqual(pedir(self.url + "/webhook", "PUT", b"{}")[0], 404)
+        self.assertEqual(pedir_url(self.url + "/")[0], 404)
+        self.assertEqual(pedir_url(self.url + "/api/estado")[0], 404, "a tela não fica exposta na internet")
+        self.assertEqual(pedir_url(self.url + "/outro", "POST", b"{}")[0], 404)
+        self.assertEqual(pedir_url(self.url + "/webhook", "PUT", b"{}")[0], 404)
         self.configurar(pessoas=False, app=False)
-        self.assertEqual(pedir(self.url + "/webhook", "POST", b"")[0], 400)
+        self.assertEqual(pedir_url(self.url + "/webhook", "POST", b"")[0], 400)
         self.assinado("nada")
-        self.assertEqual(pedir(self.url + "/webhook", "POST", b"{x", {"X-Hub-Signature-256": "sha256=" + hmac.new(SEGREDO.encode(), b"{x", hashlib.sha256).hexdigest()})[0], 400)
+        self.assertEqual(pedir_url(self.url + "/webhook", "POST", b"{x", {"X-Hub-Signature-256": "sha256=" + hmac.new(SEGREDO.encode(), b"{x", hashlib.sha256).hexdigest()})[0], 400)
 
     def test_corpo_grande_demais(self):
         with mock.patch.object(S, "MAX_CORPO", 10):
-            self.assertEqual(pedir(self.url + "/webhook", "POST", b"x" * 20)[0], 413)
+            self.assertEqual(pedir_url(self.url + "/webhook", "POST", b"x" * 20)[0], 413)
 
 
 class TestHttps(Base):
@@ -2239,9 +2239,9 @@ class TestHttps(Base):
             ctx.check_hostname, ctx.verify_mode = False, ssl.CERT_NONE  # o certificado do teste é próprio
             v = S.ler_config()["verificacao"]
             url = f"https://127.0.0.1:{hook.server_address[1]}/webhook?hub.mode=subscribe&hub.verify_token={v}&hub.challenge=42"
-            self.assertEqual(pedir(url, contexto=ctx), (200, b"42"))
+            self.assertEqual(pedir_url(url, contexto=ctx), (200, b"42"))
             with self.assertRaises((urllib.error.URLError, ConnectionError, OSError)):
-                pedir(url.replace("https", "http"))  # sem TLS numa porta https: não responde
+                pedir_url(url.replace("https", "http"))  # sem TLS numa porta https: não responde
             self.assertEqual(S.estado()["webhook"]["certificado"], "fullchain.pem")
             self.assertTrue(S.estado()["webhook"]["https"])
 
@@ -2250,7 +2250,7 @@ class TestHttps(Base):
             time.sleep(0.05)
             certificado(ssl_dir)
             os.utime(os.path.join(ssl_dir, "fullchain.pem"), (time.time() + 5, time.time() + 5))
-            self.assertEqual(pedir(url, contexto=ctx)[0], 200)
+            self.assertEqual(pedir_url(url, contexto=ctx)[0], 200)
             self.assertIsNot(hook._ctx, antes)
 
     def test_anota_a_ultima_conexao_de_fora(self):
@@ -2268,7 +2268,7 @@ class TestHttps(Base):
             ctx = ssl.create_default_context()
             ctx.check_hostname, ctx.verify_mode = False, ssl.CERT_NONE
             url = f"https://127.0.0.1:{hook.server_address[1]}/.well-known/oauth-protected-resource"
-            pedir(url, contexto=ctx)
+            pedir_url(url, contexto=ctx)
             self.assertIsNone(S.estado()["webhook"]["fora"]["em"], "do próprio computador não conta")
 
             def esperar(cond):
@@ -2277,10 +2277,10 @@ class TestHttps(Base):
                     time.sleep(0.02)
             with mock.patch.object(S, "de_fora", return_value=True):
                 with self.assertRaises((urllib.error.URLError, ConnectionError, OSError)):
-                    pedir(url.replace("https", "http"))
+                    pedir_url(url.replace("https", "http"))
                 esperar(lambda: S.FORA["em"])
                 self.assertEqual((S.FORA["ok"], S.FORA["erro"]), (False, "chegou sem https"))
-                pedir(url, contexto=ctx)
+                pedir_url(url, contexto=ctx)
                 esperar(lambda: S.FORA["ok"])
                 self.assertEqual((S.FORA["ok"], S.FORA["erro"]), (True, ""))
             self.assertEqual(S.estado()["webhook"]["fora"]["ok"], True)
@@ -2302,7 +2302,7 @@ class TestTela(Base):
         self.url = f"http://127.0.0.1:{self.srv.server_address[1]}"
 
     def json(self, caminho, corpo=None):
-        st, r = pedir(self.url + caminho, "POST" if corpo is not None else "GET", corpo)
+        st, r = pedir_url(self.url + caminho, "POST" if corpo is not None else "GET", corpo)
         return st, json.loads(r)
 
     def test_estado_e_configurar(self):
@@ -2360,14 +2360,14 @@ class TestTela(Base):
         with mock.patch.object(S, "relatorio_rondas_dados", return_value=dados), mock.patch.object(S, "casa_graficos", return_value={"graficos": casa, "em": ""}) as cg, \
                 mock.patch.object(S.APPS, "lista", return_value=[{"app": "gerencia", "nome": "GerencIA"}]), \
                 mock.patch.object(S.relatorio, "gerar_pdf", side_effect=lambda d, **k: (visto.append(d), orig(d, **k))[1]):
-            st, corpo = pedir(self.url + "/api/relatorio.pdf?periodo=30d")
+            st, corpo = pedir_url(self.url + "/api/relatorio.pdf?periodo=30d")
             self.assertEqual((st, corpo[:8]), (200, b"%PDF-1.4"))
             self.assertEqual(visto[-1]["casa"], casa)
-            st, r = pedir(self.url + "/api/relatorio?periodo=30d")
+            st, r = pedir_url(self.url + "/api/relatorio?periodo=30d")
             self.assertNotIn("casa", json.loads(r), "a tela lê os gráficos pela api/casa/graficos, como os Gráficos")
             self.assertEqual(cg.call_count, 1)
             with mock.patch.object(S.APPS, "lista", return_value=[]):
-                pedir(self.url + "/api/relatorio.pdf")
+                pedir_url(self.url + "/api/relatorio.pdf")
             self.assertEqual((cg.call_count, visto[-1]["casa"]), (1, []), "sem apps, sem perguntar")
 
     def test_1_159_o_outro_periodo_do_relatorio(self):
@@ -2378,7 +2378,7 @@ class TestTela(Base):
         visto, orig = [], S.relatorio.gerar_pdf
 
         def le(q):
-            st, corpo = pedir(self.url + "/api/relatorio" + q)
+            st, corpo = pedir_url(self.url + "/api/relatorio" + q)
             return st, json.loads(corpo)
 
         with mock.patch.object(S, "historico_rondas", return_value=hist), mock.patch.object(S.APPS, "lista", return_value=[]), \
@@ -2388,7 +2388,7 @@ class TestTela(Base):
             self.assertEqual(d["periodo"], {"chave": "outro", "texto": "01/03/2026 a 11/03/2026", "de": "2026-03-01", "ate": "2026-03-11"})
             st, d = le("?periodo=tudo")
             self.assertEqual((st, d["resumo"]["feitas"], d["periodo"]["texto"], d["periodo"]["de"]), (200, 3, "Tudo", "2026-03-10"), "o Tudo começa na primeira ronda")
-            st, corpo = pedir(self.url + "/api/relatorio.pdf?periodo=outro&de=2026-05-02&ate=2026-05-02&historico=0")
+            st, corpo = pedir_url(self.url + "/api/relatorio.pdf?periodo=outro&de=2026-05-02&ate=2026-05-02&historico=0")
             self.assertEqual((st, corpo[:8]), (200, b"%PDF-1.4"))
             self.assertEqual((visto[-1]["periodo"]["texto"], visto[-1]["resumo"]["feitas"], visto[-1]["historico"]), ("02/05/2026", 1, []))
             falta, trocadas = {"erro": "Escolha o De e o Até do período."}, {"erro": "O De precisa ser antes do Até."}
@@ -2400,69 +2400,69 @@ class TestTela(Base):
 
     def test_fala_da_tela(self):
         """O microfone da conversa: o áudio (PCM de 16 kHz) vira texto pela fala para texto; a tela manda o texto depois."""
-        st, r = pedir(self.url + "/api/estado")
+        st, r = pedir_url(self.url + "/api/estado")
         self.assertEqual({k: json.loads(r)["fala_tela"][k] for k in ("pronta", "nome")}, {"pronta": True, "nome": "Fala simulada (teste)"})
-        st, r = pedir(self.url + "/api/fala", "POST", bytes(16000 * 2), {"Content-Type": "application/octet-stream"})
+        st, r = pedir_url(self.url + "/api/fala", "POST", bytes(16000 * 2), {"Content-Type": "application/octet-stream"})
         self.assertEqual((st, json.loads(r)), (200, {"texto": "O que tem na agenda amanhã?"}))
-        st, r = pedir(self.url + "/api/fala", "POST", bytes(800), {"Content-Type": "application/octet-stream"})
+        st, r = pedir_url(self.url + "/api/fala", "POST", bytes(800), {"Content-Type": "application/octet-stream"})
         self.assertEqual((st, json.loads(r)), (400, {"erro": "Não ouvi nada. Toque no microfone e fale."}))
-        st, r = pedir(self.url + "/api/fala", "POST", bytes(S.fala.PCM_MAX + 2), {"Content-Type": "application/octet-stream"})
+        st, r = pedir_url(self.url + "/api/fala", "POST", bytes(S.fala.PCM_MAX + 2), {"Content-Type": "application/octet-stream"})
         self.assertEqual((st, json.loads(r)), (413, {"erro": "Fale até 2 minutos de cada vez."}))
         with mock.patch.object(S.FALA, "texto", side_effect=S.fala.ErroFala("Não entendi o áudio.")):
-            st, r = pedir(self.url + "/api/fala", "POST", bytes(32000), {"Content-Type": "application/octet-stream"})
+            st, r = pedir_url(self.url + "/api/fala", "POST", bytes(32000), {"Content-Type": "application/octet-stream"})
         self.assertEqual((st, json.loads(r)), (400, {"erro": "Não entendi o áudio."}))
 
     def test_conversa_pela_tela(self):
         self.configurar()
         cab = {"X-Remote-User-Id": "u-beto", "X-Remote-User-Display-Name": "Beto"}
         self.addCleanup(S._gravar_tela, "u-beto", [])
-        st, r = pedir(self.url + "/api/conversa", cab=cab)
+        st, r = pedir_url(self.url + "/api/conversa", cab=cab)
         self.assertEqual(json.loads(r), {"mensagens": [], "pessoa": "Beto", "ola": "Beto", "conversa": None, "ronda": {"ativa": None, "feitos": [], "ultimas": {}, "avisar_dias": 30, "ultimas_de": {}, "prazos": {"casa": 30}, "pulos": {}}})
-        st, r = pedir(self.url + "/api/conversa", "POST", {"texto": "Quanto gastei?"}, cab)
+        st, r = pedir_url(self.url + "/api/conversa", "POST", {"texto": "Quanto gastei?"}, cab)
         self.assertEqual((st, json.loads(r)["mensagens"][-1]["app"]), (200, "GerencIA"))
-        st, r = pedir(self.url + "/api/conversa/limpar", "POST", {}, cab)
+        st, r = pedir_url(self.url + "/api/conversa/limpar", "POST", {}, cab)
         self.assertEqual(json.loads(r), {"mensagens": []})
         self.assertEqual(S.conversa_tela("u-beto"), [])
-        st, r = pedir(self.url + "/api/conversa", "POST", {"texto": ""}, cab)
+        st, r = pedir_url(self.url + "/api/conversa", "POST", {"texto": ""}, cab)
         self.assertEqual((st, json.loads(r)["erro"]), (400, "Escreva uma mensagem."))
         # a lista de conversas: nova, abrir e apagar
-        pedir(self.url + "/api/conversa", "POST", {"texto": "Primeira"}, cab)
-        st, r = pedir(self.url + "/api/conversa/nova", "POST", {}, cab)
+        pedir_url(self.url + "/api/conversa", "POST", {"texto": "Primeira"}, cab)
+        st, r = pedir_url(self.url + "/api/conversa/nova", "POST", {}, cab)
         self.assertEqual((st, json.loads(r)["mensagens"]), (200, []))
-        pedir(self.url + "/api/conversa", "POST", {"texto": "Segunda"}, cab)
-        st, r = pedir(self.url + "/api/conversas", cab=cab)
+        pedir_url(self.url + "/api/conversa", "POST", {"texto": "Segunda"}, cab)
+        st, r = pedir_url(self.url + "/api/conversas", cab=cab)
         lista = json.loads(r)["conversas"]
         self.assertEqual([(x["titulo"], x["aberta"]) for x in lista], [("Segunda", True), ("Primeira", False)])
-        st, r = pedir(self.url + "/api/conversa/abrir", "POST", {"id": lista[1]["id"]}, cab)
+        st, r = pedir_url(self.url + "/api/conversa/abrir", "POST", {"id": lista[1]["id"]}, cab)
         self.assertEqual(json.loads(r)["mensagens"][0]["texto"], "Primeira")
-        st, r = pedir(self.url + "/api/conversa/apagar", "POST", {"id": lista[1]["id"]}, cab)
+        st, r = pedir_url(self.url + "/api/conversa/apagar", "POST", {"id": lista[1]["id"]}, cab)
         self.assertEqual((json.loads(r)["mensagens"], [x["titulo"] for x in json.loads(r)["conversas"]]), ([], ["Segunda"]))
-        st, r = pedir(self.url + "/api/conversa/abrir", "POST", {"id": "nao-existe"}, cab)
+        st, r = pedir_url(self.url + "/api/conversa/abrir", "POST", {"id": "nao-existe"}, cab)
         self.assertEqual((st, json.loads(r)["erro"]), (400, "Essa conversa não existe mais."))
-        pedir(self.url + "/api/conversa/nova", "POST", {}, cab)
-        pedir(self.url + "/api/conversa", "POST", {"texto": "Terceira"}, cab)
-        st, r = pedir(self.url + "/api/conversa/apagar-todas", "POST", {}, cab)
+        pedir_url(self.url + "/api/conversa/nova", "POST", {}, cab)
+        pedir_url(self.url + "/api/conversa", "POST", {"texto": "Terceira"}, cab)
+        st, r = pedir_url(self.url + "/api/conversa/apagar-todas", "POST", {}, cab)
         self.assertEqual((st, json.loads(r)["mensagens"], json.loads(r)["conversa"], json.loads(r)["conversas"]), (200, [], None, []))
-        st, r = pedir(self.url + "/api/conversas", cab=cab)
+        st, r = pedir_url(self.url + "/api/conversas", cab=cab)
         self.assertEqual(json.loads(r)["conversas"], [], "nenhuma ficou")
         self.addCleanup(lambda: S._tirar_dado(S.CONVERSAS_ARQ))
 
     def test_corpo_grande_so_na_conversa(self):
         grande = b'{"texto": "' + b"x" * (1024 * 1024 + 10) + b'"}'
-        self.assertEqual(pedir(self.url + "/api/config", "POST", grande)[0], 400)
+        self.assertEqual(pedir_url(self.url + "/api/config", "POST", grande)[0], 400)
         self.configurar()
         self.addCleanup(S._gravar_tela, "_", [])
-        self.assertEqual(pedir(self.url + "/api/conversa", "POST", grande)[0], 200, "a conversa leva foto e PDF")
+        self.assertEqual(pedir_url(self.url + "/api/conversa", "POST", grande)[0], 200, "a conversa leva foto e PDF")
 
     def test_arquivos_da_tela(self):
         import gzip as _gzip, http.client, urllib.parse
-        st, html = pedir(self.url + "/")
+        st, html = pedir_url(self.url + "/")
         self.assertEqual(st, 200)
         self.assertIn(b"<title>CorrerIA</title>", html)
         for arq in ("app.js", "styles.css", "icon.svg", "fonts/barlow-400.woff2"):
-            self.assertEqual(pedir(self.url + "/" + arq)[0], 200, arq)
+            self.assertEqual(pedir_url(self.url + "/" + arq)[0], 200, arq)
         for ruim in ("/../server.py", "/%2e%2e/server.py", "/nada.js"):
-            self.assertEqual(pedir(self.url + ruim)[0], 404, ruim)
+            self.assertEqual(pedir_url(self.url + ruim)[0], 404, ruim)
         u = urllib.parse.urlparse(self.url)
         c = http.client.HTTPConnection(u.hostname, u.port, timeout=5)
         c.request("GET", "/", headers={"Accept-Encoding": "gzip"})
@@ -2490,12 +2490,12 @@ class TestTela(Base):
     def test_so_pelo_painel(self):
         self.assertEqual(S.PERMITIDOS, {"172.30.32.2"}, "só o endereço do painel do Home Assistant")
         with pelo_painel(S):
-            self.assertEqual(pedir(self.url + "/api/estado")[0], 200)
+            self.assertEqual(pedir_url(self.url + "/api/estado")[0], 200)
         # A própria máquina não entra. O Chrome virtual roda nela, e um site aberto nele mandava pedidos como se fosse o painel
         antes = S.ler_config()
         with mock.patch.object(S, "DEV", False):
             for m, rota, corpo in (("GET", "/", None), ("GET", "/api/estado", None), ("POST", "/api/config", {"planilhas_on": True}), ("POST", "/api/conversa", {"texto": "destranca a porta da frente"})):
-                self.assertEqual(pedir(self.url + rota, m, corpo)[0], 403, rota)
+                self.assertEqual(pedir_url(self.url + rota, m, corpo)[0], 403, rota)
         self.assertEqual(S.ler_config(), antes)
 
 
@@ -2638,7 +2638,7 @@ class TestCasosRaros(Base):
             threading.Thread(target=hook.serve_forever, daemon=True).start()
             self.addCleanup(hook.server_close)
             self.addCleanup(hook.shutdown)
-            self.assertEqual(pedir(f"http://127.0.0.1:{hook.server_address[1]}/webhook")[0], 403, "responde, em http")
+            self.assertEqual(pedir_url(f"http://127.0.0.1:{hook.server_address[1]}/webhook")[0], 403, "responde, em http")
             self.assertTrue(any("certificado inválido" in str(c) for c in log.call_args_list))
 
     def test_aviso_no_sino_do_home_assistant(self):
@@ -2655,7 +2655,7 @@ class TestCasosRaros(Base):
             # Com o endereço de quem pede, o mesmo do painel
             self.assertEqual(criado["message"], f"Claude (claude.ai) quer se conectar aos apps. Código {p['codigo']}. "
                                                 "Abra o CorrerIA para aprovar ou recusar.")
-            st, _e = pedir(self.url + "/api/mcp/decidir", "POST", {"id": p["id"], "aprovar": False})
+            st, _e = pedir_url(self.url + "/api/mcp/decidir", "POST", {"id": p["id"], "aprovar": False})
             self.assertEqual(st, 200)
             self.assertTrue(esperar(lambda: any(x[1].endswith("/dismiss") for x in ha.pedidos)), "o aviso some do sino")
         with mock.patch.object(S, "log") as log:
@@ -2679,28 +2679,28 @@ class TestCasosRaros(Base):
                          ["Claude claude.ai (mal.exemplo.net)", "Entre em HTTPS mal.exemplo.net ou mal.exemplo.net (mal.exemplo.net)", "mal.exemplo.net"])
 
     def test_desconectar_o_que_nao_existe_e_erro_inesperado(self):
-        st, r = pedir(self.url + "/api/mcp/desconectar", "POST", {"id": "x-nada"})
+        st, r = pedir_url(self.url + "/api/mcp/desconectar", "POST", {"id": "x-nada"})
         self.assertEqual(st, 400)
         # A tela diz o que fazer, na leitura também (o servidor não respondia nada e a tela achava que era a rede); o texto do programa vai para o
         # Registro
         frase = {"erro": "Não consegui fazer isso agora. Tente de novo."}
         pane = RuntimeError("list index out of range")
         with mock.patch.object(S, "ler_conversas", side_effect=pane), mock.patch.object(S, "dados_estado", side_effect=pane), mock.patch.object(S, "log") as log:
-            st, r = pedir(self.url + "/api/registro/limpar", "POST", {})
+            st, r = pedir_url(self.url + "/api/registro/limpar", "POST", {})
             self.assertEqual((st, json.loads(r)), (500, frase))
-            st, r = pedir(self.url + "/api/dados")
+            st, r = pedir_url(self.url + "/api/dados")
         self.assertEqual((st, json.loads(r)), (500, frase))
         self.assertEqual([c.args[:2] for c in log.call_args_list], [("Erro", "/api/registro/limpar"), ("Erro", "/api/dados")])
         self.assertIn("list index out of range", str(log.call_args_list))
 
     def test_mcp_ligado_so_aceita_post(self):
-        self.assertEqual(pedir(self.url_hook + "/mcp", "DELETE")[0], 404, "desligado: nem existe")
+        self.assertEqual(pedir_url(self.url_hook + "/mcp", "DELETE")[0], 404, "desligado: nem existe")
         S.salvar_config({"mcp": True})
-        st, _ = pedir(self.url_hook + "/mcp")
+        st, _ = pedir_url(self.url_hook + "/mcp")
         self.assertEqual(st, 405)
-        self.assertEqual(pedir(self.url_hook + "/mcp", "DELETE")[0], 405)
+        self.assertEqual(pedir_url(self.url_hook + "/mcp", "DELETE")[0], 405)
         for corpo in (b"{quebrado", b"[1, 2]", json.dumps({"grant_type": "password"}).encode()):
-            st, r = pedir(self.url_hook + "/token", "POST", corpo, {"Content-Type": "application/json"})
+            st, r = pedir_url(self.url_hook + "/token", "POST", corpo, {"Content-Type": "application/json"})
             self.assertEqual((st, json.loads(r)["error"]), (400, "unsupported_grant_type"), corpo)
 
     def test_conversa_antiga_sem_mensagens(self):
@@ -2712,13 +2712,13 @@ class TestCasosRaros(Base):
         self.assertEqual((st, json.loads(r)), (400, {"erro": "Pedido grande demais."}))
         st, r = self.cru(porta, f"POST /api/fala HTTP/1.1\r\nHost: x\r\nContent-Type: application/octet-stream\r\nContent-Length: {S.fala.PCM_MAX + 10}\r\n\r\n", b"\0" * 10)
         self.assertEqual(st, 413)
-        st, r = pedir(self.url + "/api/config", "POST", b"{quebrado")
+        st, r = pedir_url(self.url + "/api/config", "POST", b"{quebrado")
         self.assertEqual((st, json.loads(r)), (400, {"erro": "Pedido inválido."}))
 
     def test_registro_dos_pedidos_no_computador(self):
         with mock.patch.object(S, "DEV", True), mock.patch.object(S, "LOG_HTTP", True), mock.patch.object(S, "log") as log:
-            pedir(self.url + "/api/estado")
-            pedir(self.url_hook + "/nada")
+            pedir_url(self.url + "/api/estado")
+            pedir_url(self.url_hook + "/nada")
         txt = " ".join(str(c) for c in log.call_args_list)
         self.assertIn("/api/estado", txt)
         self.assertIn("Webhook:", txt)
@@ -2789,7 +2789,7 @@ class TestTunel(unittest.TestCase):
     def url(self, caminho):
         return f"http://127.0.0.1:{S.SERVIDOR_TUNEL['s'].server_address[1]}{caminho}"
 
-    def pedir(self, caminho, **cab):
+    def pedir_url(self, caminho, **cab):
         req = urllib.request.Request(self.url(caminho), headers=cab)
         with urllib.request.urlopen(req, timeout=5) as r:
             return json.loads(r.read())

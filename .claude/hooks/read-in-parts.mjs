@@ -23,7 +23,7 @@ function conferirArquivo(caminho, temLimite) {
   if (!caminho || temLimite) return;
   if (GERADO.test(caminho)) {
     barrar(`${caminho} é gerado pelo build (linhas enormes, repete o código-fonte). Leia a fonte (frontend/src, ` +
-      `apps/economia/page) ou, se precisa mesmo dele, um trecho: grep -n "palavra" e depois offset e limit.`);
+      `apps/economia/web) ou, se precisa mesmo dele, um trecho: grep -n "palavra" e depois offset e limit.`);
   }
   const tamanho = kb(caminho);
   if (CONSULTA.test(caminho) && tamanho > MINIMO) {

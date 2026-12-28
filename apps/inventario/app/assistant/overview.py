@@ -4,7 +4,7 @@ from datetime import timedelta
 from data import clean
 from data import store
 from helpers import dates
-from helpers import text
+from helpers import text_inventario as text
 from integrations import economia
 from integrations import gerencia
 from services import devices
@@ -15,8 +15,8 @@ from services import receipts
 from services import warranty
 import settings
 from services import pecas as pecas_m
-from assistant import values
-from assistant import definitions
+from assistant import values_inventario as values
+from assistant import definitions_inventario as definitions
 from assistant import items as assistant_items
 from assistant import rooms as assistant_rooms
 

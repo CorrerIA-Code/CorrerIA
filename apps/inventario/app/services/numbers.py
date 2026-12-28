@@ -5,9 +5,9 @@ import os
 import threading
 import time
 
-from services import ano
+from services import ano_inventario as ano
 from ai import busca
-from services import graficos
+from services import graficos_inventario as graficos
 from data import files, store
 from helpers import dates
 from integrations import gerencia

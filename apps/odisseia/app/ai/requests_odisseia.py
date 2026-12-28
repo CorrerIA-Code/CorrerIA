@@ -12,13 +12,13 @@ from datetime import datetime, timedelta
 
 from shared import central_ia
 from shared import fala as FALA_M
-from ai import ferramentas
-from ai import ia as IA
+from ai import ferramentas_odisseia as ferramentas
+from ai import ia_odisseia as IA
 from shared import memoria_ia
 from shared import uso as USO_M
 from ai import tools
 from data import store
-from integrations import correria
+from integrations import correria_odisseia as correria
 from integrations import home_assistant
 from services import covers
 import settings

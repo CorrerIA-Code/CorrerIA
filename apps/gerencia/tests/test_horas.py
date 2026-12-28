@@ -10,10 +10,10 @@ from tests.base import importar_servidor
 S = importar_servidor()
 from services import calc  # noqa: E402
 from ai import chat  # noqa: E402
-from ai import ferramentas as F  # noqa: E402
+from ai import ferramentas_gerencia as F  # noqa: E402
 from services import horas  # noqa: E402
 from assistant import analysis  # noqa: E402
-from assistant import definitions  # noqa: E402
+from assistant import definitions_gerencia as definitions  # noqa: E402
 
 HOJE = date(2026, 12, 7)  # uma segunda; dezembro de 2026 tem 22 dias úteis (23 de segunda a sexta, menos o Natal)
 

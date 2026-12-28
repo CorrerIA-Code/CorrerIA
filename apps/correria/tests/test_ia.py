@@ -6,8 +6,8 @@ from datetime import datetime
 
 from tests.base import AppFalso, pasta_temp
 from integrations import apps as A
-from ai import ferramentas as F
-from ai import ia as I
+from ai import ferramentas_correria as F
+from ai import ia_correria as I
 
 ANA = {"id": "person.ana", "nome": "Ana"}
 AGORA = datetime(2026, 11, 8, 9, 30)

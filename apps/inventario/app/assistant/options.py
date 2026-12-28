@@ -2,16 +2,16 @@
 
 import json
 import re
-from ai import requests
+from ai import requests_inventario as requests
 from data import backup
 from data import store
-from helpers import text
+from helpers import text_inventario as text
 from integrations import notify
 from routes import options
 from services import enabled
 from services import news_settings
 from services import warranty
-from assistant import values
+from assistant import values_inventario as values
 
 
 OPCOES = (("itens_da_casa", "itens"), ("bens", "bens"), ("consumiveis", "consumiveis"), ("zonas", "zones"),

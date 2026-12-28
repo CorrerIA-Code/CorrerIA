@@ -12,11 +12,11 @@ from tests.base import importar_servidor
 S = importar_servidor()
 from services import calc  # noqa: E402
 from ai import chat  # noqa: E402
-from ai import ferramentas as F  # noqa: E402
+from ai import ferramentas_gerencia as F  # noqa: E402
 from integrations import integracao as I  # noqa: E402
 from services import promocoes as P  # noqa: E402
 from assistant import benefits  # noqa: E402
-from assistant import definitions  # noqa: E402
+from assistant import definitions_gerencia as definitions  # noqa: E402
 from assistant import registers  # noqa: E402
 from tests.test_integracao import dados  # noqa: E402
 

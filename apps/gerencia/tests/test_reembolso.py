@@ -6,11 +6,11 @@ from datetime import date
 from tests.base import importar_servidor
 S = importar_servidor()
 from ai import chat  # noqa: E402
-from ai import ferramentas as T  # noqa: E402
+from ai import ferramentas_gerencia as T  # noqa: E402
 from services import imposto  # noqa: E402
 from integrations import integracao  # noqa: E402
 from services import reembolso as R  # noqa: E402
-from assistant import definitions  # noqa: E402
+from assistant import definitions_gerencia as definitions  # noqa: E402
 
 HOJE = date(2026, 11, 30)
 BANCOS = [{"id": "b-azul", "nome": "Banco Azul", "contas": [{"id": "k-ana", "pessoa": "Ana", "cartao": {"fecha": 25, "vence": 5}}, {"id": "k-beto", "pessoa": "Beto"}]}]

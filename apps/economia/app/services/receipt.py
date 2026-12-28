@@ -3,7 +3,7 @@ import secrets
 import threading
 
 from data import config, export, files as data_files, journal, versions
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import purchases
 from matching import vocabulary
 from services import list_sync, offers, restock, shopping_list, spending

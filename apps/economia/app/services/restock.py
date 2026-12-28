@@ -3,7 +3,7 @@ import time
 from datetime import datetime, timedelta
 
 from data import config
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import inventory, purchases
 from assistant import schema
 

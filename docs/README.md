@@ -40,6 +40,7 @@ O que vale para mais de um app está escrito uma vez só. O manual de cada app (
 ## Para quem mexe no código
 
 - [Como criar um app novo](new-module.md)
+- [As pastas de um app](technical/structure.md)
 - [O que cada app entrega ao CorrerIA](technical/correria-tools.md): o arquivo da ligação, os `recursos`, os indicadores e as ferramentas
 - [As rotas do GerencIA para os outros apps](technical/gerencia-routes.md)
 - As regras de cada app, em `apps/<app>/docs/rules/`, e o [AGENTS.md](../AGENTS.md)
@@ -48,7 +49,7 @@ O que vale para mais de um app está escrito uma vez só. O manual de cada app (
 
 1. Mude o assunto em `docs/topics/`. Nunca o `DOCS.md`: ele é refeito.
 2. Rode `python tools/build_docs.py`.
-3. Confira com `python tools/build_docs.py --check` e, na pasta do app, com `python -m unittest tests.test_manual` (nos apps em Node, `tests/manual.test.mjs`).
+3. Confira com `python tools/build_docs.py --check` e, na pasta do app, com `python -m unittest tests.test_manual` (nos apps em Node, `node --test tests/manual.test.mjs`).
 
 O [index.json](topics/index.json) diz a ordem dos assuntos de cada app e o valor das palavras que mudam. Um arquivo sem título continua a seção do anterior.
 

@@ -122,7 +122,7 @@ class DadosQueEstragam(Base):
         d = S.ler()
         d["titulos"].append({"id": "t0000e002", "tipo": "serie", "nome": "Casa no Morro", "situacao": "quero", "temp": 1, "ep": 1, "quem": [],
                              "temporadas": [{"n": 1, "episodios": 6}], "ultimo": {"data": "2026-01-02", "temp": 1, "ep": 4, "nome": ""}})
-        S.salvar(d)
+        S.salvar_titulos(d)
         vezes = [self.post("/api/titulo", {"acao": "proximo", "id": "t0000e002", "ep": [1, 2]})[1]["titulo"] for _ in range(2)]
         self.assertEqual([(t["temp"], t["ep"]) for t in vezes], [(1, 2)] * 2, "um episódio só")
         self.assertEqual(self.post("/api/categorias", {"acao": "nova", "tipo": "filme", "nome": "Favoritos"})[0], 200)

@@ -151,7 +151,7 @@ def gravar_procura(p, xs):
             if not reg["novos"] and not reg["mudados"]:
                 raise ValueError("Nada para importar: estes títulos já estão na lista ou saíram do TMDB.")
             store.guardar_versao("antes de trazer o que ja vi")
-            store.salvar(d, andou=False)
+            store.salvar_titulos(d, andou=False)
             progress.prog_somar(reg["dias"], 1)
             arquivos.gravar(IMPORTOU_ARQ, json.dumps(dict(reg, id=p.id, em=settings.agora_iso(), fonte=p.fonte, quem=p.quem), ensure_ascii=False), 0o600)
         PROCURA["p"] = None
@@ -176,7 +176,7 @@ def trazer_capas(ids, de_cada=40):
             for t in d["titulos"]:
                 covers.gravar_capa(t, capas.get(t["id"]))
             if any(capas.values()):
-                store.salvar(d)
+                store.salvar_titulos(d)
 
 
 def assistidos_desfazer(corpo):
@@ -188,7 +188,7 @@ def assistidos_desfazer(corpo):
         store.guardar_versao("antes de desfazer o que ja vi")
         saem, voltaram, ficaram = AS.tirar(d, r)
         titles.capas_para_o_lixo(saem, d)
-        store.salvar(d, andou=False)
+        store.salvar_titulos(d, andou=False)
         progress.prog_somar(r["dias"], -1)
         esquecer_importacao()
     return dict(assistidos_tela(), sairam=len(saem), voltaram=voltaram, ficaram=ficaram)

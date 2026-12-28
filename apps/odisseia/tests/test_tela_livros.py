@@ -60,7 +60,7 @@ class Livros(unittest.TestCase):
     def so_livros(self):
         d = S.ler()
         d["ajustes"]["tipos"] = {"filme": False, "serie": False, "jogo": False, "livro": True}
-        S.salvar(d)
+        S.salvar_titulos(d)
 
     def toast(self, pg, txt):
         pg.wait_for_function("t => document.querySelector('#toast').textContent.includes(t)", arg=txt)
@@ -122,7 +122,7 @@ class Livros(unittest.TestCase):
         self.so_livros()
         d = S.ler()
         d["ajustes"]["historico"] = False
-        S.salvar(d)
+        S.salvar_titulos(d)
         t = S.adicionar({"tipo": "livro", "isbn": "9786500000078"}, "")["titulo"]
         pg = self.abrir(320, "light")
         pg.click(f"#app [data-a=abrir][data-id={t['id']}]")

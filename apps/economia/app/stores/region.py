@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 from ai import search_prompts
 from data import files as data_files
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import postal_code, web
 import settings
 from stores import direct as stores_direct, map as map_mod, names

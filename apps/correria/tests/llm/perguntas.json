@@ -1,5 +1,5 @@
 {
-  "sobre": "1.126.0: as 25 perguntas de teste da IA do CorrerIA (dados inventados). apps e ferramentas: o que tem de ir para a IA (o tests/test_ia_perguntas.py confere o filtro) e o que ela deve chamar (o tests/ai/rodar.py pontua com a IA de verdade: vale se chamou pelo menos uma; sem ferramentas, vale se não chamou nenhuma de gravar). errado: o que reprova ao ler a resposta.",
+  "sobre": "1.126.0: as 25 perguntas de teste da IA do CorrerIA (dados inventados). apps e ferramentas: o que tem de ir para a IA (o tests/test_ia_perguntas.py confere o filtro) e o que ela deve chamar (o tests/llm/rodar.py pontua com a IA de verdade: vale se chamou pelo menos uma; sem ferramentas, vale se não chamou nenhuma de gravar). errado: o que reprova ao ler a resposta.",
   "perguntas": [
     {"n": 1, "pergunta": "Quanto tenho de saldo?", "apps": ["gerencia"], "ferramentas": ["gerencia_resumo"],
      "errado": "Chamar o app errado; dar um número de cabeça."},

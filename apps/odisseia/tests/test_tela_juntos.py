@@ -171,7 +171,7 @@ class Juntos(unittest.TestCase):
         d = S.ler()
         for t in d["titulos"][:3]:
             t["quem"] = [ANA, BETO]
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir("ana")
         pg.click("#quero [data-a=sorteio]")
         pg.click(".folha [data-a=juntos]")

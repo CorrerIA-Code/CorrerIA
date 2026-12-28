@@ -11,8 +11,9 @@ import unittest.mock as mock
 from tests.base import importar_servidor, INDICES
 S = importar_servidor()
 from shared import arquivos  # noqa: E402
-from integrations import avisos as A  # noqa: E402  (o importar_servidor põe app no caminho)
+from integrations import avisos_gerencia as A  # noqa: E402  (o importar_servidor põe app no caminho)
 from services import calc  # noqa: E402
+from shared import aviso_celular
 
 FONTES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "e2e", "fixtures", "fontes")
 
@@ -64,30 +65,30 @@ def ws_falso(comando):
 # ---------------------------------------------------------------------------------------------------------------
 class TestCelulares(unittest.TestCase):
     def test_slug_como_o_home_assistant(self):
-        self.assertEqual(A.slug("Relógio da Ana"), "relogio_da_ana")
-        self.assertEqual(A.slug("  Celular-2 (Ana) "), "celular_2_ana")
-        self.assertEqual(A.slug(None), "")
+        self.assertEqual(aviso_celular.slug("Relógio da Ana"), "relogio_da_ana")
+        self.assertEqual(aviso_celular.slug("  Celular-2 (Ana) "), "celular_2_ana")
+        self.assertEqual(aviso_celular.slug(None), "")
 
     def test_aparelho_de_cada_rastreador(self):
-        ap = A.aparelhos(ENTIDADES, APARELHOS)
+        ap = aviso_celular.aparelhos(ENTIDADES, APARELHOS)
         self.assertEqual(ap["device_tracker.meu_celular"], {"nome": "Celular da Ana", "app": True})
         self.assertEqual(ap["device_tracker.roteador_beto"], {"nome": "Roteador", "app": False})
         self.assertNotIn("light.sala", ap)
-        self.assertIsNone(A.aparelhos(None, APARELHOS), "sem os registros")
-        self.assertEqual(A.aparelhos({"entities": [{"ei": "device_tracker.x"}]}, []), {"device_tracker.x": None})
+        self.assertIsNone(aviso_celular.aparelhos(None, APARELHOS), "sem os registros")
+        self.assertEqual(aviso_celular.aparelhos({"entities": [{"ei": "device_tracker.x"}]}, []), {"device_tracker.x": None})
 
     def test_o_celular_pelo_aparelho_nao_pelo_rastreador(self):
         servicos = {"mobile_app_celular_da_ana", "mobile_app_relogio_da_ana", "mobile_app_meu_celular"}
-        ap = A.aparelhos(ENTIDADES, APARELHOS)
-        self.assertEqual(A.celulares(["device_tracker.meu_celular", "device_tracker.relogio"], servicos, ap),
+        ap = aviso_celular.aparelhos(ENTIDADES, APARELHOS)
+        self.assertEqual(aviso_celular.celulares(["device_tracker.meu_celular", "device_tracker.relogio"], servicos, ap),
                          ["mobile_app_celular_da_ana", "mobile_app_relogio_da_ana"])
-        self.assertEqual(A.celulares(["device_tracker.roteador_beto"], servicos | {"mobile_app_roteador_beto"}, ap), [],
+        self.assertEqual(aviso_celular.celulares(["device_tracker.roteador_beto"], servicos | {"mobile_app_roteador_beto"}, ap), [],
                          "o rastreador do roteador não é celular")
 
     def test_sem_os_registros_pelo_id_do_rastreador(self):
-        self.assertEqual(A.celulares(["device_tracker.celular_do_davi", "device_tracker.celular_do_davi"], {"mobile_app_celular_do_davi"}), ["mobile_app_celular_do_davi"])
-        self.assertEqual(A.celulares(["device_tracker.nao_tem"], {"mobile_app_celular_do_davi"}), [])
-        self.assertEqual(A.celulares(None, {"mobile_app_celular_do_davi"}), [])
+        self.assertEqual(aviso_celular.celulares(["device_tracker.celular_da_ana", "device_tracker.celular_da_ana"], {"mobile_app_celular_da_ana"}), ["mobile_app_celular_da_ana"])
+        self.assertEqual(aviso_celular.celulares(["device_tracker.nao_tem"], {"mobile_app_celular_da_ana"}), [])
+        self.assertEqual(aviso_celular.celulares(None, {"mobile_app_celular_da_ana"}), [])
 
     def test_endereco_do_app_para_o_toque(self):
         self.assertEqual(A.endereco_app("a1b2c3d4-gerencia"), "/app/a1b2c3d4_gerencia")
@@ -96,7 +97,7 @@ class TestCelulares(unittest.TestCase):
             self.assertEqual(A.endereco_app(), "/app/e5f6a7b8_gerencia", "o mesmo caminho do Atalho no celular (GERENCIA_HOST nos testes)")
         # Sem o GERENCIA_HOST, o nome da máquina pelo socket.gethostname (o os.uname não existe no Windows)
         sem = {k: v for k, v in os.environ.items() if k != "GERENCIA_HOST"}
-        with mock.patch.dict(os.environ, sem, clear=True), mock.patch.object(A.socket, "gethostname", return_value="c9d0e1f2-gerencia"):
+        with mock.patch.dict(os.environ, sem, clear=True), mock.patch.object(aviso_celular.socket, "gethostname", return_value="c9d0e1f2-gerencia"):
             self.assertEqual(A.endereco_app(), "/app/c9d0e1f2_gerencia")
 
     def test_1_158_texto_do_preco_da_luz(self):
@@ -143,7 +144,7 @@ class TestPessoas(unittest.TestCase):
     def test_enviar(self):
         enviados = []
         av = A.Avisos(ha_falso(enviados, falha={"mobile_app_relogio_da_ana"}), ws_falso, lambda *a: None)
-        with mock.patch.object(A, "endereco_app", return_value="/app/x_gerencia"):
+        with mock.patch.object(aviso_celular, "endereco_app", return_value="/app/x_gerencia"):
             n = av.enviar(["mobile_app_celular_da_ana", "mobile_app_relogio_da_ana"], {"title": "T", "message": "M"}, "gerencia-dicas")
         self.assertEqual(n, 1, "só o que o Home Assistant aceitou")
         alvo, corpo = enviados[0]

@@ -1,14 +1,14 @@
 """Ferramentas: preços, ofertas e marcas."""
 import json
 
-from services import ano
+from services import ano_economia as ano
 from integrations import anp
 from integrations import cmed
-from services import graficos
+from services import graficos_economia as graficos
 from ai import meaning, search_prompts
 from assistant import common
 from data import config, export, files as data_files
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from integrations import quotas, serpapi
 from matching import size, vocabulary
 from search import brands, compare, focused, queue, run as search_run

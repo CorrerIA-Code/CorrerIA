@@ -93,7 +93,7 @@ class Ritmo(unittest.TestCase):
         with S.TRAVA:
             d = S.ler()
             next(t for t in d["titulos"] if t["id"] == "t0000c001")["terminar"] = "2026-11-20"
-            S.salvar(d)
+            S.salvar_titulos(d)
         pg = self.abrir(390, "dark")
         self.ficha(pg, "t0000c001")
         self.assertIn("O dia passou, e faltam 220 páginas.", pg.inner_text(".folha"))

@@ -1,7 +1,7 @@
 """Avaliar um consumível com IA."""
 import threading
 
-from ai import requests, web_photos
+from ai import requests_inventario as requests, web_photos
 from data import clean, files, restore, store
 from helpers import dates
 from integrations import web_pages

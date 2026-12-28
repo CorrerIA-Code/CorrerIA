@@ -7,7 +7,7 @@ import re
 from datetime import date, datetime
 
 from services import calc
-from services import graficos
+from services import graficos_gerencia as graficos
 from services import horas
 from services import imposto
 from reports import common, wealth

@@ -5,9 +5,9 @@ import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-from ai import requests, usage
+from ai import requests_economia as requests, usage
 from data import files as data_files
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import keys, postal_code, quotas, web
 from services import options
 import settings

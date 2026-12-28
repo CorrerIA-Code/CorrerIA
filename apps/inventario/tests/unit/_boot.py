@@ -33,16 +33,16 @@ import facade  # noqa: E402
 import server  # noqa: E402
 
 # onde moram as funções do servidor: os testes usam tudo pelo nome server (o facade.py)
-SERVER_MODULES = """ai.conversation ai.photo_items ai.requests ai.speech ai.usage ai.web_photos data.backup data.clean data.files data.restore data.store
+SERVER_MODULES = """ai.conversation ai.photo_items ai.requests_inventario ai.speech ai.usage ai.web_photos data.backup data.clean data.files data.restore data.store
 data.store_attachments data.store_categories data.store_history data.store_items data.store_merge data.store_queries data.store_restore
-data.store_rooms data.store_sold data.store_tastes helpers.dates helpers.text integrations.apps integrations.correria_browser
+data.store_rooms data.store_sold data.store_tastes helpers.dates helpers.text_inventario integrations.apps integrations.correria_browser
 integrations.cronologia integrations.economia integrations.gerencia integrations.home_assistant integrations.image_search
 integrations.memoria integrations.notebook integrations.notify integrations.resolvia integrations.sensors integrations.vehicle_prices
 integrations.web_pages routes.ai routes.apps routes.attachments routes.data routes.family routes.items routes.manual routes.merge
 routes.options routes.receipts routes.reports routes.research routes.sold routes.table services.access services.attachments
 services.computer_apps services.deleted services.devices services.email_receipt services.enabled services.features services.manual_recall
 services.market_price services.merge services.news services.news_batch services.news_settings services.numbers services.opinion
-services.phone_apps services.photos services.recall_alerts services.receipts services.sale services.warranty settings assistant.consumables assistant.definitions assistant.files assistant.items assistant.options assistant.overview assistant.research assistant.rooms assistant.sales assistant.values services.jobs ai.web_answer shared.uso_dias shared.ligacao shared.http_app"""
+services.phone_apps services.photos services.recall_alerts services.receipts services.sale services.warranty settings assistant.consumables assistant.definitions_inventario assistant.files assistant.items assistant.options assistant.overview assistant.research assistant.rooms assistant.sales assistant.values_inventario services.jobs ai.web_answer shared.uso_dias shared.ligacao shared.http_app"""
 facade.install(server, SERVER_MODULES)
 
 logging.getLogger("inventario").setLevel(logging.CRITICAL)

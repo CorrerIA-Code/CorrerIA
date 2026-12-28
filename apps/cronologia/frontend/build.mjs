@@ -1,4 +1,4 @@
-// Build: cd frontend && npm install && npm run build
+// Build: python3 tools/build.py cronologia (na raiz, onde está o esbuild)
 // Outputs:
 //   rootfs/app/www/cronologia.js   UI served by the app (+ www/fonts/)
 //   preview/cronologia-preview.html        self-contained preview with sample calendars

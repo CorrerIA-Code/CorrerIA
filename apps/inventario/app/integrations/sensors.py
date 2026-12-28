@@ -2,10 +2,10 @@
 import json
 import time
 
-from services import graficos
-from ai import requests, usage
+from services import graficos_inventario as graficos
+from ai import requests_inventario as requests, usage
 from data import store
-from helpers import dates, text
+from helpers import dates, text_inventario as text
 from integrations import home_assistant
 from services import enabled, news as news_mod, news_settings, warranty
 import settings

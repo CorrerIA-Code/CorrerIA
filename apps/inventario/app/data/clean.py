@@ -10,7 +10,7 @@ from services import juntar
 from services import luz
 from services import pecas
 from data import store
-from helpers import dates, text as text_mod
+from helpers import dates, text_inventario as text_mod
 from services import news
 import settings
 import contextlib

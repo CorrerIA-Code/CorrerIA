@@ -3,7 +3,7 @@ from shared import memoria_ia
 import os
 import re
 
-from ai import conversation, photo_items, requests, speech, usage, web_photos
+from ai import conversation, photo_items, requests_inventario as requests, speech, usage, web_photos
 from data import files
 from integrations import image_search, web_pages
 from services import enabled

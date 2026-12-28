@@ -588,6 +588,12 @@
     "economia",
     "odisseia"
    ],
+   "depois.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia"
+   ],
    "fala.py": [
     "correria",
     "odisseia"

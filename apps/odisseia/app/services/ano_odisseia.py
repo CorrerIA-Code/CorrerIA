@@ -4,7 +4,7 @@ O formato é o mesmo nos 8 apps: {app, ano, desde, ate, feito: {n, um, muitos}, 
 from datetime import date
 
 from services import regras as R
-from reports import relatorio
+from reports import relatorio_odisseia as relatorio
 
 
 def _mil(n):

@@ -6,7 +6,7 @@ import time
 import urllib.request
 
 from data import files as data_files
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from integrations import serpapi
 import settings
 from stores import names

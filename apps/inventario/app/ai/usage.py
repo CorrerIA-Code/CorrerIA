@@ -3,12 +3,13 @@ import json
 import threading
 import time
 
-from ai import requests
+from ai import requests_inventario as requests
 from data import files, store
 from helpers import dates
 from integrations import home_assistant, sensors
 from services import enabled
 import settings
+from shared.depois import depois
 from shared import uso_dias
 
 # -- uso da IA: o Home Assistant não devolve tokens nem custo, então o app conta as chamadas (como no EconomIA)
@@ -31,7 +32,7 @@ def usage_day(ts=None) -> str:
 
 
 USO = uso_dias.UsoPorDia("InventarIA", USAGE_SENSOR, lambda: files.read_json_ok(settings.USAGE_FILE, {}), lambda u: files.write_json_atomic(settings.USAGE_FILE, u),
-                         dates.now_iso, uso_dias.INGLES, lambda: usage_day())
+                         dates.now_iso, uso_dias.INGLES, depois(__name__, "usage_day"))
 
 
 def record_usage(kind: str, entity: str, chars_in: int, chars_out: int, images: int, seconds: float, result: str, uso=None, erro=""):

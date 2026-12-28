@@ -78,7 +78,7 @@ class Jogado(SAEM.Base):
         with S.TRAVA:
             d = S.ler()
             d["ajustes"].update(loja_steam=True, loja_gog=True)
-            S.salvar(d)
+            S.salvar_titulos(d)
         d = S.ler()
         self.assertEqual(S.bib_jogado(d), {}, "nada lido ainda")
         jogo = lambda n, m: {"id": "x:" + n, "nome": n, "min": m, "ult": "", "conq": None}  # noqa: E731

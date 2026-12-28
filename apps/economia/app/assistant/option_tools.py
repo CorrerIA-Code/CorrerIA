@@ -6,7 +6,7 @@ from integrations import anp
 from ai import search_prompts
 from assistant import common
 from data import export
-from helpers import money, text
+from helpers import money, text_economia as text
 from integrations import postal_code
 from services import fuel, offers, options, restock
 from stores import benefits, names, region, routine

@@ -1,5 +1,6 @@
 """As ferramentas do próprio CorrerIA."""
 import json
+from shared.depois import depois
 from shared import manual
 import re
 import urllib.request
@@ -27,10 +28,10 @@ NAO_LE = "Esse tipo de arquivo eu ainda não leio. Mande uma foto ou um PDF."
 ROTULO = {"image": "foto", "document": "arquivo", "audio": "áudio"}
 LIGAR_APPS = "Em cada app, ligue Mais › Configurações › Integrações › CorrerIA."
 SEM_APP = f"Nenhum app ligado. {LIGAR_APPS}"
-CASA = casa.Casa(lambda c: home_assistant.ha_get(c), lambda c, corpo: home_assistant.ha_post(c, corpo), settings.log, lambda m: home_assistant.ha_texto("/template", {"template": m}),
-                 recado=lambda para, msg, pessoa: notices.mandar_recado(para, msg, pessoa),
-                 preco_kwh=lambda: config.kwh_do_gerencia(), expostos=lambda: states.assist_expostos(),
-                 backup=lambda estados: energy.BACKUP.ver(estados, esperar=12), urgente=lambda: home_alerts.correcao_urgente(), sem_aparelhos=lambda: context.AGENDAS.base == "site")
+CASA = casa.Casa(depois(home_assistant, "ha_get"), depois(home_assistant, "ha_post"), settings.log, lambda m: home_assistant.ha_texto("/template", {"template": m}),
+                 recado=depois(notices, "mandar_recado"),
+                 preco_kwh=depois(config, "kwh_do_gerencia"), expostos=depois(states, "assist_expostos"),
+                 backup=lambda estados: energy.BACKUP.ver(estados, esperar=12), urgente=depois(home_alerts, "correcao_urgente"), sem_aparelhos=lambda: context.AGENDAS.base == "site")
 # A casa do Home Assistant (o Assist) entra como mais um app, ligada de início (Configurações › Integrações › Casa): as rondas também pela IA («tem
 # ronda atrasada?»): o Quadro da Tela cheia também pela IA
 QUADRO_F = {"nome": "quadro", "titulo": "Quadro (Gráficos e Tela cheia)", "grava": False, "apaga": False,

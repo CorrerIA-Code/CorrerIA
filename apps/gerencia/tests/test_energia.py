@@ -13,8 +13,8 @@ from tests.fakes import WSFalso
 S = importar_servidor()
 from tests.test_integracao import dados as dados_base  # noqa: E402
 from integrations import energia as E  # noqa: E402
-from ai import ferramentas as F  # noqa: E402
-from assistant import definitions  # noqa: E402
+from ai import ferramentas_gerencia as F  # noqa: E402
+from assistant import definitions_gerencia as definitions  # noqa: E402
 from assistant import energy  # noqa: E402
 
 AGORA = datetime(2026, 11, 16, 12, 0).astimezone()

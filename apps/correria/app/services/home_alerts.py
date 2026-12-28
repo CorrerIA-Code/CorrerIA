@@ -1,4 +1,5 @@
 """Os avisos da casa: o app que parou, a correção urgente, a saída, as caixas de som e o despertador."""
+from shared.depois import depois
 from shared import administra
 import http.client
 import json
@@ -112,14 +113,14 @@ def conferir_urgente():
 
 
 # As regras em saiu.py
-SAIDA = saiu.Saida(os.path.join(settings.DATA_DIR, "saiu.json"), opcoes=lambda: config.ler_config(), gente=lambda: home_assistant.pelo_modelo(saiu.GENTE, saiu.dos_estados),
-                   estados=lambda: [s for s in home_assistant.ha_get("/states") or [] if isinstance(s, dict)], previsao=lambda est: states.previsao_da_chuva(est), pessoas=lambda: notices.pessoas_com_celular(True),
+SAIDA = saiu.Saida(os.path.join(settings.DATA_DIR, "saiu.json"), opcoes=depois(config, "ler_config"), gente=lambda: home_assistant.pelo_modelo(saiu.GENTE, saiu.dos_estados),
+                   estados=lambda: [s for s in home_assistant.ha_get("/states") or [] if isinstance(s, dict)], previsao=depois(states, "previsao_da_chuva"), pessoas=lambda: notices.pessoas_com_celular(True),
                    mandar=lambda cel, corpo: mcp_server.mandar_aprovar(cel, corpo, saiu.CANAL), apagar=lambda luzes: home_assistant.ha_post("/services/light/turn_off", {"entity_id": luzes}),
-                   ouvir=lambda *a: ws_ha.ouvir(settings.HA_WS, settings.TOKEN, aprovar.EVENTO, *a), url=lambda: state.atalho(), log=settings.log)
+                   ouvir=lambda *a: ws_ha.ouvir(settings.HA_WS, settings.TOKEN, aprovar.EVENTO, *a), url=depois(state, "atalho"), log=settings.log)
 
 
 # As caixas e o que elas falam, em caixas.py
-CAIXAS = caixas.Caixas(os.path.join(settings.DATA_DIR, "caixas.json"), opcoes=lambda: config.ler_config(), estados=lambda: home_assistant.ha_get("/states") or [],
+CAIXAS = caixas.Caixas(os.path.join(settings.DATA_DIR, "caixas.json"), opcoes=depois(config, "ler_config"), estados=lambda: home_assistant.ha_get("/states") or [],
                        registro=lambda: ws_ha.perguntar(settings.HA_WS, settings.TOKEN, {"type": "config/entity_registry/list"}) or [],
                        motores=lambda: (ws_ha.perguntar(settings.HA_WS, settings.TOKEN, {"type": "tts/engine/list", "language": "pt-BR", "country": "BR"}) or {}).get("providers") or [],
                        chamar=lambda servico, corpo: home_assistant.ha_post("/services/" + servico, corpo, timeout=30), log=settings.log)

@@ -8,7 +8,7 @@ import unittest.mock as mock
 from tests.base import ServidorFalso, importar_servidor
 
 S = importar_servidor()
-from assistant import definitions  # noqa: E402
+from assistant import definitions_gerencia as definitions  # noqa: E402
 
 
 class Trocar:

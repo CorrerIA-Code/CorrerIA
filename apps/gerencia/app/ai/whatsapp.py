@@ -5,7 +5,7 @@ import secrets
 
 from services import calc
 from ai import chat
-from ai import conversation, prompts, reading, requests, usage
+from ai import conversation, prompts, reading, requests_gerencia as requests, usage
 from data import store
 from helpers import pdf_passwords
 from integrations import apps, bill_emails, home_assistant

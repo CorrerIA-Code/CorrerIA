@@ -1,7 +1,7 @@
 """Rotas: vender, os vendidos e os amados e odiados."""
 
 from data import store
-from helpers import text
+from helpers import text_inventario as text
 from integrations import gerencia
 from routes import items
 from services import sale

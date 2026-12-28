@@ -4,13 +4,13 @@ import json
 from ai import conversation
 from data import store
 from helpers import dates
-from helpers import text
+from helpers import text_inventario as text
 from integrations import gerencia
 from services import enabled
 from services import sale
 import settings
-from assistant import values
-from assistant import definitions
+from assistant import values_inventario as values
+from assistant import definitions_inventario as definitions
 from assistant import overview
 from assistant import items as assistant_items
 

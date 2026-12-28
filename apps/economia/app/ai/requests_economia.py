@@ -9,8 +9,8 @@ from datetime import datetime
 
 from ai import meaning, memory, usage
 from data import config, files as data_files, journal
-from helpers import dates, text
-from integrations import correria, home_assistant, web as web_mod
+from helpers import dates, text_economia as text
+from integrations import correria_economia as correria, home_assistant, web as web_mod
 from services import options
 import settings
 import state

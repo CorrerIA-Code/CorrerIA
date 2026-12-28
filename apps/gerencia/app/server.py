@@ -26,19 +26,19 @@ from datetime import date, datetime, timedelta
 from urllib.parse import urlparse, parse_qs
 
 from services import acerto
-from integrations import avisos
+from integrations import avisos_gerencia as avisos
 from services import bens
 from integrations import brasilapi
 from services import calc
 from integrations import cambio
 from services import cofrinho
 from integrations import cotacoes
-from services import graficos
+from services import graficos_gerencia as graficos
 from services import horas
 from integrations import integracao
 from services import separada
 from services import vencimentos
-from ai import conversation, reading, requests, speech, tools, usage, whatsapp
+from ai import conversation, reading, requests_gerencia as requests, speech, tools, usage, whatsapp
 from data import backup, exports, house, imports, store
 from helpers import pdf_passwords
 from integrations import apps, bill_emails, card_purchases, central_bank, energy, home_assistant, open_finance, quotes, sensors
@@ -46,7 +46,7 @@ from reports import charts, opportunities, wealth
 from services import benefits, card_limit, investment_offers, promotions, savings_tips, work_hours
 from shared import ws_ha
 from shared import arquivos
-from assistant import definitions
+from assistant import definitions_gerencia as definitions
 from assistant import registers
 
 

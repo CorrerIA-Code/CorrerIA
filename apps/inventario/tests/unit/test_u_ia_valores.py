@@ -16,7 +16,7 @@ from unittest import mock
 
 from _boot import UnitBase, server as S
 
-from ai import ferramentas as F
+from ai import ferramentas_inventario as F
 
 HOJE = date(2026, 11, 4)
 TAXAS = {"eletronicos": 20, "moveis": 10, "veiculos": 15, "imoveis": -3}

@@ -60,7 +60,7 @@ Os gerados e as cópias de `shared/` não vão para o git: o `tools/build.py` os
 
 O `config.yaml` diz também o Home Assistant mais velho em que o app funciona inteiro (`homeassistant: "2025.8.0"`, o primeiro em que a
 IA lê foto e PDF), igual nos 8 e na Instalação do `README.md`: num mais velho, a loja não oferece o app. Nenhum outro arquivo do
-repositório pode se chamar `config.yaml`, `config.yml` ou `config.json`: o Home Assistant acharia que é um app.
+repositório pode se chamar `config` com o fim `.yaml`, `.yml` ou `.json`: o Home Assistant acharia que é um app.
 
 ## Contar o que mudou
 

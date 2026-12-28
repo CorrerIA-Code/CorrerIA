@@ -7,8 +7,8 @@ from services import calc
 from services import gratis
 from integrations import integracao
 from services import promocoes
-from assistant import definitions
-from assistant import values
+from assistant import definitions_gerencia as definitions
+from assistant import values_gerencia as values
 from assistant import benefits
 from assistant import email_bills
 

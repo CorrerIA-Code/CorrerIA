@@ -13,7 +13,7 @@ import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 
-from ai import ferramentas as F
+from ai import ferramentas_inventario as F
 from shared import nfce
 from shared import sem_ids  # noqa: E402
 

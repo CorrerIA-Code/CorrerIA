@@ -12,7 +12,7 @@ import unittest.mock as mock
 from tests import test_central as TC
 from tests.base import importar_servidor, pasta_temp, troca_insistente
 from tests.test_central import CLAUDE, GEMINI, LISTA_CLAUDE, LISTA_GEMINI, modelo_claude, modelo_gemini
-from tests.test_servidor import pedir
+from tests.test_servidor import pedir_url
 
 S = importar_servidor()
 from ai import central as C  # noqa: E402
@@ -365,7 +365,7 @@ class Casa(TC.Base):
             self.addCleanup(p.stop)
 
     def post(self, rota, corpo):
-        st, r = pedir(self.url + "/api/" + rota, "POST", corpo)
+        st, r = pedir_url(self.url + "/api/" + rota, "POST", corpo)
         return st, json.loads(r or b"{}")
 
     def salvar(self, prov):

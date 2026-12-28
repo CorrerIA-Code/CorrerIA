@@ -17,12 +17,13 @@ import threading
 import time
 from datetime import datetime, timedelta
 
-from integrations import avisos
+from integrations import avisos_correria as avisos
 from ai import central as C
 from integrations import casa
 from integrations.casa import dobrar
 from board import settings
 from board import house
+from shared import aviso_celular
 
 TIPOS = ("luzes", "ar", "aberturas", "tv", "chuva")
 EM_PALAVRAS = {"luzes": "as luzes", "ar": "o ar e o ventilador", "aberturas": "as portas e janelas", "tv": "a TV e o som", "chuva": "a chuva com janela aberta"}
@@ -207,7 +208,7 @@ class Saida:
         textos = lambda v: [x for x in v if isinstance(x, str)] if isinstance(v, list) else []  # noqa: E731
         dic = lambda v: v if isinstance(v, dict) else {}  # noqa: E731
         a = dic(d.get("aviso"))
-        cels = {c: {str(u): str(n) for u, n in dic(v).items()} for c, v in dic(a.get("celulares")).items() if avisos.CELULAR_RE.match(c)}
+        cels = {c: {str(u): str(n) for u, n in dic(v).items()} for c, v in dic(a.get("celulares")).items() if aviso_celular.CELULAR_RE.match(c)}
         aviso = {"ate": a["ate"], "luzes": [x for x in textos(a.get("luzes")) if x.startswith("light.")], "celulares": cels,
                  "segredos": {s: c for s, c in dic(a.get("segredos")).items() if SEGREDO.fullmatch(s) and c in cels}} if isinstance(a.get("ate"), (int, float)) else None
         return {"saida": d.get("saida") is True, "chuva": d.get("chuva") is True, "avisado": textos(d.get("avisado")), "aviso": aviso}

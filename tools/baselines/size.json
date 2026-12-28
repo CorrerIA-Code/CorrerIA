@@ -1,5 +1,5 @@
 {
- "apps/correria/app/ai/ia.py": 944,
+ "apps/correria/app/ai/ia_correria.py": 944,
  "apps/correria/app/ai/provedores.py": 1094,
  "apps/correria/app/integrations/ajudante.py": 918,
  "apps/correria/app/services/rondas.py": 1209,
@@ -9,9 +9,9 @@
  "apps/cronologia/rootfs/app/data/store.js": 1038,
  "apps/cronologia/rootfs/app/services/home.js": 2013,
  "apps/economia/app/server.py": 1086,
- "apps/economia/app/services/graficos.py": 1010,
+ "apps/economia/app/services/graficos_economia.py": 1010,
  "apps/gerencia/app/services/calc.py": 1764,
- "apps/gerencia/app/services/graficos.py": 1025,
+ "apps/gerencia/app/services/graficos_gerencia.py": 1025,
  "apps/inventario/preview/preview.js": 1216,
  "apps/memoria/rootfs/app/ai/ferramentas.js": 1403,
  "apps/odisseia/app/integrations/lojas.py": 1082,

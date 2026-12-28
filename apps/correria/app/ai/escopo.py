@@ -11,7 +11,7 @@ import json
 import re
 
 from integrations import apps as A
-from ai import ferramentas as F
+from ai import ferramentas_correria as F
 from shared import manual
 
 NUCLEO = ("correria_indicadores_da_casa", "correria_lembrar", "cronologia_agenda", "resolvia_tarefas")

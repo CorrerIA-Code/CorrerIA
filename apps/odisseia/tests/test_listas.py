@@ -29,7 +29,7 @@ class Listas(unittest.TestCase):
             {"id": "t0000f001", "tipo": "filme", "nome": "Rio & Lua", "quem": [ANA], "categoria": "c000001"}, {"id": "t0000f002", "tipo": "filme", "nome": "Alto Mar", "situacao": "visto", "visto_em": "2026-10-02"},
             {"id": "t0000a001", "tipo": "serie", "nome": "Torre", "temporadas": [{"n": 1, "episodios": 6}], "temp": 1, "ep": 2},
             {"id": "t0000c001", "tipo": "livro", "nome": "Farol", "pagina": 20, "paginas": 200})]
-        S.salvar(d)
+        S.salvar_titulos(d)
 
     def mandar(self, **c):
         return pedir(self.base, "POST", "/api/titulo", c)
@@ -93,7 +93,7 @@ class Listas(unittest.TestCase):
         # o que está desligado some daqui também
         d = S.ler()
         d["ajustes"].update(quem=False, historico=False, tipos=dict(d["ajustes"]["tipos"], livro=False))
-        S.salvar(d)
+        S.salvar_titulos(d)
         ls = self.planilha()
         self.assertEqual([v for _, v in ls[0]], ["Nome", "Tipo", "Situação", "Categoria"])
         self.assertEqual([x[0][1] for x in ls[1:]], ["Rio &amp; Lua", "Torre"])

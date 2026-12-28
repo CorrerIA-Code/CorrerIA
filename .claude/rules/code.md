@@ -24,6 +24,8 @@ paths:
    | `data` | ler, gravar e converter o que se guarda |
    | `integrations` | Home Assistant, os outros apps, sites e serviços de fora |
    | `ai` | a guarda, os pedidos à IA e as ferramentas |
+   | `assistant` | as ferramentas do CorrerIA por assunto (nos apps em Python) |
+   | `reports` | o Relatório, os gráficos dele e o PDF |
    | `helpers` | contas de texto, data e número, sem saber do app |
 
    | Na tela | O que mora ali |
@@ -32,8 +34,11 @@ paths:
    | `components` | o que se repete em mais de uma tela |
    | `helpers` | formatar, somar, comparar |
    | `api` | os pedidos ao servidor |
+   | `core` | o estado, o desenhar, os cliques, o Voltar e o que grava |
 
-6. Função até 60 linhas, arquivo até 1000. Um arquivo que já passou disso não cresce: tire um pedaço quando mexer nele.
+   As outras pastas: `docs/technical/structure.md`.
+
+6. Função até 60 linhas, arquivo até 900. Um arquivo que já passou disso não cresce: tire um pedaço quando mexer nele.
 7. **Erro nunca é engolido calado**: trate, avise ou escreva numa linha por que pode ser ignorado.
 8. O comentário diz o porquê, não o que o código já diz. O arquivo começa com uma linha do que ele faz: o mapa é feito dela.
 9. No fim, `python3 tools/check.py`.

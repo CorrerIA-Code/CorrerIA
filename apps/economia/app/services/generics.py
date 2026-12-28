@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from integrations import cmed
 from data import config, export, files as data_files
 from flyers import aggregators
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from integrations import postal_code, web
 from search import brands
 from services import allergy, fuel, offers, restock, tastes

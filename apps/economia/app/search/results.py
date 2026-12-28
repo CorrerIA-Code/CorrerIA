@@ -1,9 +1,9 @@
 """A resposta de uma busca, conferida e junta por item."""
 from datetime import datetime, timedelta
 
-from ai import requests
+from ai import requests_economia as requests
 from data import config, files as data_files
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from services import price_history, shopping_list
 import settings
 import state

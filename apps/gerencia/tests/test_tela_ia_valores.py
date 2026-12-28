@@ -11,7 +11,7 @@ from tests.tela_base import Tela, BANCOS, HOJE
 from tests.test_ia_valores import CASA, INDICES, dados as dados_ia
 from services import calc  # noqa: E402  (o tela_base já pôs o app no caminho)
 from ai import chat  # noqa: E402
-from ai import ferramentas as F  # noqa: E402
+from ai import ferramentas_gerencia as F  # noqa: E402
 
 # a conta do placar do Agora (telaInicio, no app.js), sem arredondar
 PATRIMONIO_DA_TELA = """(() => {

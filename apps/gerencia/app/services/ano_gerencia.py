@@ -4,7 +4,7 @@ mais: [frase] [, dinheiro: [frase]]}."""
 from datetime import date
 
 from services import calc
-from services import graficos
+from services import graficos_gerencia as graficos
 
 MESES = graficos.MESES_LONGOS
 

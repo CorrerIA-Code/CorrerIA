@@ -12,7 +12,7 @@ from test_u_garantia_avisa import Base, H
 from services import devolucao
 from assistant import items  # noqa: E402
 from assistant import overview  # noqa: E402
-from assistant import values  # noqa: E402
+from assistant import values_inventario as values  # noqa: E402
 
 HOJE = date(2026, 11, 4)
 

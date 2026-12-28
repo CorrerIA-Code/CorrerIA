@@ -5,7 +5,7 @@ import time
 
 from ai import usage
 from data import config, files as data_files, journal
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import home_assistant, inventory, purchases, sensors
 from services import fuel, generics, restock, shopping_list
 import settings

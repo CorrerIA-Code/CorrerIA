@@ -3,7 +3,7 @@ import re
 import urllib.request
 
 from data import files as data_files
-from helpers import money, text
+from helpers import money, text_economia as text
 from integrations import web
 import settings
 from stores import direct as stores_direct

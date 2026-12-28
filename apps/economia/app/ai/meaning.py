@@ -7,8 +7,8 @@ import time
 from ai import sentido
 from ai import usage
 from data import config, files as data_files, journal
-from helpers import text
-from integrations import correria, keys
+from helpers import text_economia as text
+from integrations import correria_economia as correria, keys
 from matching import item_name, loose, vocabulary
 from services import options
 import settings

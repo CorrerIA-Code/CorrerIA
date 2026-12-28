@@ -3,7 +3,7 @@ import os
 from datetime import datetime, timedelta
 
 from data import files as data_files
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import serpapi
 from search import queue
 import settings

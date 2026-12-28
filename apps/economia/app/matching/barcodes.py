@@ -5,7 +5,7 @@ import re
 import urllib.request
 
 from data import config, files as data_files
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import inventory, web
 from matching import size, vocabulary
 from stores import direct as stores_direct

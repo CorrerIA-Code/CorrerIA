@@ -1,17 +1,17 @@
 """Os consumíveis: o que foi comprado, trocado, amado ou odiado, as pilhas e a luz."""
 
 from ai import photo_items
-from ai import requests
+from ai import requests_inventario as requests
 from data import clean
 from data import store
 from helpers import dates
-from helpers import text
+from helpers import text_inventario as text
 from services import devices
 from services import enabled
 import settings
 from integrations import aparelhos as aparelhos_m
 from services import luz as luz_m
-from assistant import values
+from assistant import values_inventario as values
 from assistant import files
 
 

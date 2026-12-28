@@ -20,9 +20,9 @@ A busca, os Filtros, o Agrupar por, o Selecionar, a ordem e o que abre e fecha. 
   escolhas ou mais: com uma só, os grupos dela ficam, sem o
   bloco. Com qualquer número de itens, mesmo um.
 - **Nova coisa no fim da lista**: o
-  **Adicionar** do meio sabe onde está ("o sistema precisa ser inteligente"): numa tela que lista o que se cria no app
+  **Adicionar** do meio sabe onde está: numa tela que lista o que se cria no app
   (listas, rondas, categorias, blocos), ele cria uma dessas; numa lista de tarefas, uma tarefa nela. Onde o + da barra já
-  cria aquilo, a lista não tem o **Nova <coisa>** no fim (para todos: "Sim"); ele aparece só com a lista vazia, também com duas listas na tela: aí a
+  cria aquilo, a lista não tem o **Nova <coisa>** no fim; ele aparece só com a lista vazia, também com duas listas na tela: aí a
   janela do + pergunta de qual (o **Tipo**). Onde o + faz outra coisa (a Nova oportunidade
   do GerencIA, o Novo remédio do CronologIA), o botão fica no fim, com o +, na largura do cartão. O CorrerIA não tem a
   barra: o **Adicionar** do alto é o principal: nas Rondas, ele cria a Nova ronda;

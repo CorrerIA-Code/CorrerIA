@@ -43,7 +43,7 @@ site que deve responder igual.
 ## Provar
 
 - No app: o teste da tela com `window.correriaSite` de mentira (veja o `test_appsdosite.py` ou o `textos-no-site.test.mjs`).
-- Os 8 juntos, sem nenhum Home Assistant: o `so_o_site.py`, em `tests/integration/` (a skill `testing`).
+- O site: os testes de `site/tests/` (os comandos, no `site/README.md`), com um Home Assistant, um Google e um Outlook de mentira.
 - Mudou uma rota que a tela do CorrerIA ou do OdisseIA lê ao abrir: ela entra no `site/demo/gravar.py`, senão a demonstração quebra.
 - O manual (`DOCS.md`) diz os dois jeitos; o que só existe num deles começa por «No Home Assistant» ou «No site próprio».
 

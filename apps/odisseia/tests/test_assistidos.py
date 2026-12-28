@@ -15,7 +15,7 @@ from tests import apoio, test_saem as SAEM
 from tests.apoio import S
 
 from services import assistidos as AS
-from reports import relatorio
+from reports import relatorio_odisseia as relatorio
 from integrations import tmdb as T
 
 R = S.R

@@ -4,7 +4,7 @@ import re
 import threading
 
 from data import files as data_files
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from integrations import mercado_livre
 import settings
 from stores import direct as stores_direct

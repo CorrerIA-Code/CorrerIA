@@ -21,7 +21,7 @@ A barra, o Agora, o Mais, o alto das telas e o Voltar. As medidas estão em `mea
 - **Tela grande** (1000 px ou mais): cada seção continua um cartão; a barra lateral tem também
   as telas mais usadas do Mais (os Gráficos e o Relatório; no CorrerIA, as Rondas: a escolha da ronda); os cartões que se
   repetem numa tela (os do Agora e os gráficos) ficam em duas colunas, na ordem de sempre, em mosaico: cada cartão entra na coluna mais curta, sem buraco embaixo de um cartão baixo, e no
-  fim o último de cada coluna estica até o mais comprido, com o conteúdo ancorado em cima: só a borda cresce (depois: "não deve ficar ancorado embaixo, deve ficar anchorado em cima, só aumentando a borda mesmo"); um
+  fim o último de cada coluna estica até o mais comprido, com o conteúdo ancorado em cima: só a borda cresce; um
   fechado fica só com o título; um cartão sozinho (a busca que deixou um) usa a largura toda. As rondas, os **Gráficos** do
   GerencIA e os cartões de cada aba das **Configurações** ficam em linhas de dois, na ordem de
   sempre: os dois de uma linha começam e
@@ -72,8 +72,8 @@ A barra, o Agora, o Mais, o alto das telas e o Voltar. As medidas estão em `mea
 - **Novidades da versão**: no
   **Sobre**, logo abaixo do cartão da CorrerIA Code, o cartão com o megafone (`megaphone`) mostra o que o `CHANGELOG.md` diz
   da versão que está rodando, com «Versão X» em cima. As cinco de antes ficam no fim do cartão, em **Versões anteriores**, uma
-  linha que dobra, fechada. O texto vem do `CHANGELOG.md` que vai na imagem (o `shared/novidades.js`, igual nos três em Node, e o
-  `novidades.py`, igual nos cinco em Python), nunca de uma cópia escrita na tela. Sem o arquivo, o cartão não aparece.
+  linha que dobra, fechada. O texto vem do `CHANGELOG.md` que vai na imagem (o `shared/node/novidades.js` e o
+  `shared/python/novidades.py`), nunca de uma cópia escrita na tela. Sem o arquivo, o cartão não aparece.
 - O Voltar do celular fecha o que abriu por último (a janela, a Conversa, o menu do clipe, a seleção, uma confirmação,
   o outro horário espiado) e nunca sai do app sem querer: cada coisa aberta ocupa uma entrada no histórico. Gravando
   (o Falar, o microfone da Conversa), o Voltar só para de gravar; com o menu do clipe aberto, fecha só o menu. A entrada de cada
@@ -99,8 +99,7 @@ A barra, o Agora, o Mais, o alto das telas e o Voltar. As medidas estão em `mea
   no site próprio, a casa pode não ter o Home Assistant, ou ter só os aparelhos dele. Cartão, passo ou frase que só existe
   com ele pergunta antes ao `appsDoSite.casa()` (`ha`, `aparelhos`) e some quando não há; uma frase que serve nos dois casos
   não cita o Home Assistant.
-- **A lista de apps no site próprio** (Home Assistant "a
-  lista de apps deve ficar em cada app"; "E sempre ser acessado via /correria/economia por exemplo"): os 8 abrem também num
+- **A lista de apps no site próprio**: os 8 abrem também num
   site só, fora do Home Assistant (`site/`, na raiz), cada um em `/correria/<app>` e o CorrerIA em `/correria`. Lá, o
   `<apps-do-site>` fica no pé da barra lateral, com os apps que a pessoa abre e a conta dela; com a barra recolhida, um
   botão; no celular, o nome do app no alto da tela abre a lista. O `appsdosite.js` (igual em todos) faz tudo e só aparece com

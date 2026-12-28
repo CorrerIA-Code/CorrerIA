@@ -5,10 +5,10 @@ import time
 import urllib.request
 from datetime import datetime, timedelta
 
-from services import graficos
+from services import graficos_economia as graficos
 from ai import usage
 from data import config, files as data_files
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import home_assistant
 from services import fuel, numbers, offers, options, restock
 import settings

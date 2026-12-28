@@ -10,11 +10,11 @@ from tests.base import importar_servidor
 S = importar_servidor()
 from services import calc  # noqa: E402
 from ai import chat  # noqa: E402
-from ai import ferramentas as F  # noqa: E402
+from ai import ferramentas_gerencia as F  # noqa: E402
 from services import gratis as G  # noqa: E402
 from integrations import integracao as I  # noqa: E402
 from services import vencimentos as V  # noqa: E402
-from assistant import definitions  # noqa: E402
+from assistant import definitions_gerencia as definitions  # noqa: E402
 
 HOJE = date(2026, 11, 2)
 

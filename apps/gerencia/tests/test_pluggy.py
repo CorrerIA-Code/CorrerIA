@@ -14,7 +14,7 @@ S = importar_servidor()
 from shared import arquivos  # noqa: E402
 from tests.test_integracao import dados as dados_base  # noqa: E402
 from integrations import pluggy as P  # noqa: E402
-from assistant import definitions  # noqa: E402
+from assistant import definitions_gerencia as definitions  # noqa: E402
 
 ID, SEGREDO = "11111111-1111-4111-8111-111111111111", "pluggy_sk_de_mentira_lume"
 LUA, SOL = "aaaaaaaa-0000-4000-8000-000000000001", "aaaaaaaa-0000-4000-8000-000000000002"

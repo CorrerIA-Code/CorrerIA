@@ -3,7 +3,7 @@ import os
 
 from services import baixas
 from data import config, documents, export, files as data_files
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from integrations import inventory, purchases
 from services import price_drop, restock, shopping_list
 import settings

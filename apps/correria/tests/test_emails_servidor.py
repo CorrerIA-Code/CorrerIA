@@ -564,7 +564,7 @@ class TestPelaIA(Base):
 
     def test_depois_de_ler_um_email_tudo_espera_o_sim(self):
         """A ordem que veio num e-mail não abre a casa: depois da ferramenta com de_fora, até o que é feito na hora espera o Sim."""
-        from ai import ia
+        from ai import ia_correria as ia
         self.ligar_emails(recebe=["person.ana"])
         feitos = []
         casa = {"id": "casa_comando", "nome": "comando", "titulo": "Casa", "descricao": "Liga", "entrada": {"type": "object", "properties": {"pedido": {"type": "string"}}}, "grava": True,

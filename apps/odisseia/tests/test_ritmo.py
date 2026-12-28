@@ -6,7 +6,7 @@ import unittest.mock as mock
 from tests import apoio
 from tests.apoio import S
 
-from ai import ferramentas as F  # noqa: E402  (o apoio põe a pasta do app no caminho)
+from ai import ferramentas_odisseia as F  # noqa: E402  (o apoio põe a pasta do app no caminho)
 from integrations import igdb
 from services import regras as R
 from services import ritmo as RT
@@ -113,7 +113,7 @@ class NoServidor(unittest.TestCase):
             d["titulos"] = [R.limpar_titulo(t) for t in (livro(), serie(onde={"assinatura": ["Netflix"]}), {"id": "t0000f002", "tipo": "filme", "nome": "Vale Cinza", "trailer": "abcdefgh123", "onde": {"assinatura": ["Netflix", "MUBI"]}})]
             d["ajustes"]["tipos"]["livro"] = True
             d["ajustes"]["servicos"] = {"Netflix": True, "Disney+": True}
-            S.salvar(d)
+            S.salvar_titulos(d)
         S.BANCO.gravar("andamento", log(d2026_11_14={"pg": {"t0000c001": 60}}, d2026_11_20={"pg": {"t0000c001": 40}, "ep": {"t0000a001": 1}}))
 
     def usa(self, nome, **a):

@@ -51,7 +51,7 @@ class TestFerramenta(unittest.TestCase):
         base = apoio.Servidor.subir()
         S.guardar_chave(apoio.CHAVE)
         pedir(base, "POST", "/api/ajustes", {"correria": True})
-        S.salvar(casa(titulo(1, visto="2026-07-04")))
+        S.salvar_titulos(casa(titulo(1, visto="2026-07-04")))
         cab = {"Authorization": "Bearer " + S.CORRERIA.chave()}
         with mock.patch.object(S, "pessoas", return_value=PESSOAS):
             st, r = pedir(base, "POST", "/api/integracao/ferramentas", {"nome": "indicadores", "argumentos": {"ano": 2026}}, cab=cab)

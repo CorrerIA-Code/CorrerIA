@@ -288,7 +288,7 @@ class TestLivrosBR(unittest.TestCase):
         d = S.ler()
         for t in d["titulos"]:
             t["ol_em"] = "2026-01-01T00:00:00"
-        S.salvar(d)
+        S.salvar_titulos(d)
         S.DETALHES.clear()
         S.LIVROS_VISTOS.clear()
         apoio.TMDB.falha_gb = 429

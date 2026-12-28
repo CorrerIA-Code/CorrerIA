@@ -3,7 +3,7 @@ garantia, o que já foi gasto. A tela e o CorrerIA mostram o mesmo palpite: um n
 conhece o defeito, e a tela diz isso."""
 from datetime import date
 
-from reports.relatorio import brl
+from reports.relatorio_inventario import brl
 
 # quantos anos dura o comum de cada categoria. Uma categoria criada na casa não tem: aí o palpite fica só com os preços
 VIDA = {"eletronicos": 5, "utilidades": 10, "cozinha": 10, "moveis": 10, "saude": 5, "veiculos": 15}

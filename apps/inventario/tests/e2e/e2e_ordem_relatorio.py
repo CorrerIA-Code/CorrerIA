@@ -12,7 +12,7 @@ from e2e_lib import INV_FAKE, OVERFLOW, main
 import support as helpers
 
 sys.path.insert(0, helpers.APP)
-from services import graficos as G  # noqa: E402
+from services import graficos_inventario as G  # noqa: E402
 import contextlib
 
 IDS = list(G.REL_CARTOES)

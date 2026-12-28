@@ -1,0 +1,51 @@
+name: Problema
+description: Algo não funcionou ou apareceu errado
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        As issues são públicas. Apague nomes, valores, endereços e chaves antes de enviar.
+  - type: dropdown
+    id: modulo
+    attributes:
+      label: Módulo
+      options: [CorrerIA, CronologIA, ResolvIA, GerencIA, InventarIA, EconomIA, MemorIA, OdisseIA, Site próprio, Aplicativo do celular, Aplicativo do relógio, Não sei]
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão
+      description: Em Mais › Sobre
+      placeholder: "1.208.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: onde
+    attributes:
+      label: Onde roda
+      options: ["No Home Assistant", "No site próprio, sem o Home Assistant", "No site próprio, com o Home Assistant"]
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: O que você fez
+      placeholder: |
+        1. Abri …
+        2. Toquei em …
+    validations:
+      required: true
+  - type: textarea
+    id: resultado
+    attributes:
+      label: O que apareceu e o que você esperava
+    validations:
+      required: true
+  - type: textarea
+    id: registro
+    attributes:
+      label: Registro
+      description: Se houver, as linhas do registro do módulo (no Home Assistant, a aba Registro)
+      render: text

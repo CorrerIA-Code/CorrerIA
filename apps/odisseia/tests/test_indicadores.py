@@ -130,7 +130,7 @@ class TestLog(unittest.TestCase):
         d = S.ler()
         t = d["titulos"][0]
         R.mudar(t, {"temp": temp, "ep": ep} if temp is not None else {"situacao": sit}, None, S.agora_iso())
-        S.salvar(d)
+        S.salvar_titulos(d)
         return S.prog_ler()["dias"].get("2026-11-24", {})
 
     def test_log_do_andamento(self):
@@ -152,7 +152,7 @@ class TestLog(unittest.TestCase):
         d = S.ler()
         casa_ = next(t for t in d["titulos"] if t["nome"] == "Casa no Morro")
         R.mudar(casa_, {"temp": 1, "ep": 1}, None, S.agora_iso())
-        S.salvar(d)
+        S.salvar_titulos(d)
         st, r = pedir(apoio.Servidor.subir(), "POST", "/api/titulo", {"acao": "proximo", "id": casa_["id"]})
         self.assertEqual(st, 200, r)
         self.assertEqual(S.prog_ler()["dias"]["2026-11-24"]["ep"][casa_["id"]], 2)
@@ -163,24 +163,24 @@ class TestLog(unittest.TestCase):
         d = S.ler()
         t = next(t for t in d["titulos"] if t["id"] == tid)
         R.mudar(t, {"situacao": "quero", "temp": 1, "ep": 1}, None, S.agora_iso())
-        S.salvar(d)
+        S.salvar_titulos(d)
         self.assertIn("2025-10-20", S.prog_ler()["dias"], "voltar não grava")
         R.mudar(t, {"temp": 1, "ep": 2}, None, S.agora_iso())
-        S.salvar(d)
+        S.salvar_titulos(d)
         self.assertEqual(sorted(S.prog_ler()["dias"]), ["2025-10-21", "2026-11-24"], "fica com 400 dias, hoje contado")
 
     def test_livro_e_o_que_nunca_segura(self):
         d = S.ler()
         d["ajustes"]["tipos"]["livro"] = True
-        S.salvar(d)
+        S.salvar_titulos(d)
         S.adicionar({"tipo": "livro", "isbn": "9786500000078"}, "")
         d = S.ler()
         t = d["titulos"][0]
         R.mudar(t, {"pagina": 30}, None, S.agora_iso())
-        S.salvar(d)
+        S.salvar_titulos(d)
         self.assertEqual(S.prog_ler()["dias"]["2026-11-24"], {"pg": {t["id"]: 30}})
         R.mudar(t, {"situacao": "visto"}, None, S.agora_iso())
-        S.salvar(d)
+        S.salvar_titulos(d)
         self.assertEqual(S.prog_ler()["dias"]["2026-11-24"]["pg"][t["id"]], 30, "o Lido não conta")
         # o log estragado começa de novo; a lista de antes estragada não segura a gravação
         with S.BANCO._abrir() as c:
@@ -190,7 +190,7 @@ class TestLog(unittest.TestCase):
         self.assertEqual(S.prog_ler()["dias"], {})
         S.BANCO.gravar("dados", {"titulos": [{"tipo": "serie", "temp": [1]}]})
         with mock.patch.object(S, "log") as lg:
-            S.salvar(d)
+            S.salvar_titulos(d)
         self.assertEqual(lg.call_args[0][0], "Andamento:")
         self.assertEqual(S.ler()["titulos"][0]["id"], t["id"], "a lista gravou")
 
@@ -217,7 +217,7 @@ class TestIndicadores(unittest.TestCase):
         d = casa()
         d["titulos"][0]["atualizado"] = "2026-09-01T10:00:00"
         d["ajustes"].update(quem=True, correria=True)
-        S.salvar(d)
+        S.salvar_titulos(d)
         S.BANCO.gravar("andamento", {"dias": {"2026-10-03": {"ep": {"tsumiu": 4}}, "2026-11-02": {"ep": {"t00000001": 2}, "pg": {"t00000004": 9}}}})
         with mock.patch.object(S, "pessoas", return_value=PESSOAS):
             r = json.loads(self.usar())
@@ -246,7 +246,7 @@ class TestIndicadores(unittest.TestCase):
         # uma casa grande: pequeno (menos de 6 KB)
         d = S.ler()
         d["titulos"] += [dict(d["titulos"][0], id=f"t{200 + k:08x}", nome=f"Série Inventada de Nome Comprido {k}") for k in range(300)]
-        S.salvar(d)
+        S.salvar_titulos(d)
         with mock.patch.object(S, "pessoas", return_value=PESSOAS):
             txt = self.usar({"graficos": True})
         self.assertLess(len(txt.encode("utf-8")), 6000, len(txt))

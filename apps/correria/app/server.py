@@ -23,14 +23,14 @@ import urllib.request
 from datetime import datetime
 
 import context  # primeiro: cria as peças do app depois de carregar todos os módulos
-from services import ano
+from services import ano_correria as ano
 from integrations import apps
 from integrations import celular
 from ai import central
 from services import dados as copias
 from integrations import google_conta
 from shared import nfce
-from reports import relatorio
+from reports import relatorio_correria as relatorio
 from services import vendido
 from ai import voz
 from integrations import whatsapp

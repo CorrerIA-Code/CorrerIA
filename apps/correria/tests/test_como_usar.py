@@ -5,11 +5,11 @@ import os
 import unittest
 import unittest.mock as mock
 
-from tests.test_quadro import Base, S, pedir
+from tests.test_quadro import Base, S, pedir_url
 from tests.base import AppFalso
 from tests.test_tela_172 import TELAS, CasaEmDia
 from ai import escopo as E
-from ai import ia
+from ai import ia_correria as ia
 from shared import manual as M
 
 ENTRADA = {"type": "object", "properties": {"pergunta": {"type": "string"}}, "required": ["pergunta"], "additionalProperties": False}
@@ -77,7 +77,7 @@ class AsTelas(unittest.TestCase):
 
 class NoServidor(Base):
     def pergunta(self, texto="Como faço para levar os remédios na viagem?"):
-        st, r = pedir(self.url + "/api/conversa", "POST", {"texto": texto}, cab=self.CAB)
+        st, r = pedir_url(self.url + "/api/conversa", "POST", {"texto": texto}, cab=self.CAB)
         self.assertEqual(st, 200, r)
         return json.loads(r)["mensagens"][-1]
 

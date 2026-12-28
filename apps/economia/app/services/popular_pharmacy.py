@@ -2,7 +2,7 @@
 
 from services import farmacia_popular
 from data import config
-from helpers import text
+from helpers import text_economia as text
 from services import restock
 
 # ---------- De graça na Farmácia Popular ----------

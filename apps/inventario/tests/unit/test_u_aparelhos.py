@@ -6,10 +6,10 @@ import unittest.mock as mock
 from _boot import UnitBase, server as S
 
 from integrations import aparelhos as A
-from ai import ferramentas as F
+from ai import ferramentas_inventario as F
 from services import juntar
-from assistant import definitions  # noqa: E402
-from assistant import values  # noqa: E402
+from assistant import definitions_inventario as definitions  # noqa: E402
+from assistant import values_inventario as values  # noqa: E402
 
 ANA = {"id": "person.ana", "nome": "Ana"}
 

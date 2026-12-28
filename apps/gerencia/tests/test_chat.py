@@ -289,7 +289,7 @@ class TestOQueAIAVeAgora(unittest.TestCase):
         t = C.instrucoes(dados(), [{"papel": "eu", "texto": "oi"}], usuario="Ana Exemplo", hoje=HOJE, extras="Dicas de economia (pagar o plano anual):\n- Streaming: uns R$ 60,00 por ano")
         self.assertIn("Quem está usando o app agora: Ana Exemplo. As contas no banco dizem de quem são (Banco · Pessoa)", t)
         self.assertIn("- Streaming: uns R$ 60,00 por ano", t)
-        t, _ = __import__("ai.ferramentas").chamar("resumo", {}, dados(), HOJE, extras="Assinaturas em promoção nos aparelhos da casa:\n- X")
+        t, _ = __import__("ai.ferramentas_gerencia").chamar("resumo", {}, dados(), HOJE, extras="Assinaturas em promoção nos aparelhos da casa:\n- X")
         self.assertIn("Assinaturas em promoção nos aparelhos da casa:", t, "a ferramenta resumo do CorrerIA também")
 
 

@@ -14,7 +14,7 @@ from tests.test_tela_172 import TELAS, CasaEmDia
 from tests.test_tela_177 import DaTela
 from tests.test_tela_estados import Base, S
 from integrations import apps as A
-from ai import ferramentas as F
+from ai import ferramentas_correria as F
 from ai import mcp as M
 from ai import telas_ia as T
 

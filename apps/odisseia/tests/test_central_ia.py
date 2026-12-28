@@ -588,12 +588,12 @@ class TestCaminhoUnico(unittest.TestCase):
         monta os anexos da pasta media e pede à central do CorrerIA."""
         app = os.path.dirname(S.__file__)
         for nome in sorted(os.path.relpath(a, app).replace(os.sep, "/") for a in glob.glob(os.path.join(app, "**", "*.py"), recursive=True)):
-            if nome not in ("ai/requests.py", "shared/central_ia.py"):
+            if nome not in ("ai/requests_odisseia.py", "shared/central_ia.py"):
                 with open(os.path.join(app, nome), encoding="utf-8") as f:
                     arvore = ast.parse(f.read())
                 textos = [n.value for n in ast.walk(arvore) if isinstance(n, ast.Constant) and isinstance(n.value, str) and "/services/ai_task/" in n.value]
                 self.assertEqual(textos, [], nome)
-        with open(os.path.join(app, "ai", "requests.py"), encoding="utf-8") as f:
+        with open(os.path.join(app, "ai", "requests_odisseia.py"), encoding="utf-8") as f:
             arvore = ast.parse(f.read())
         onde = {}
         docs = {id(f.body[0].value) for f in ast.walk(arvore) if isinstance(f, ast.FunctionDef) and ast.get_docstring(f)}

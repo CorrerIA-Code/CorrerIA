@@ -299,7 +299,7 @@ class Novidades(unittest.TestCase):
         d = S.ler()
         t = next(t for t in d["titulos"] if t["id"] == self.torre)
         d["titulos"] += [dict(t, id=f"t{k:08d}", igdb=9000 + k, nome=f"Jogo inventado {k}") for k in range(120)]
-        S.salvar(d)
+        S.salvar_titulos(d)
         self.guardar(**{f"t{k:08d}": (1,) for k in range(120)})
         pg.clock.fast_forward("00:21")
         pg.wait_for_function("() => (document.querySelector('#nav .side-badge') || {}).textContent === '99+'")
@@ -371,7 +371,7 @@ class Novidades(unittest.TestCase):
         # sem o Usar IA, o cartão some
         d = S.ler()
         d["ajustes"].update(ia=False, novidades=True)
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir()
         self.opcoes(pg)
         self.assertEqual(pg.locator("#novidades").count(), 0, "sem a IA, sem o cartão")
@@ -489,7 +489,7 @@ class Novidades(unittest.TestCase):
     def test_jogado_acompanhado_e_computador(self):
         d = S.ler()
         d["ajustes"].update(novidades=True)
-        S.salvar(d)
+        S.salvar_titulos(d)
         pc = self.abrir(1280, "light")
         pc.click("#lado [data-v=mais]")
         self.assertIn("pesquisas", pc.evaluate("[...document.querySelectorAll('.linha-card .linha')].map(b => b.dataset.tela)"), "no Mais, também no computador")
@@ -511,7 +511,7 @@ class Novidades(unittest.TestCase):
     def test_068_procurar_todos_os_que_faltam_e_limpar(self):
         d = S.ler()
         d["ajustes"].update(novidades=True)
-        S.salvar(d)
+        S.salvar_titulos(d)
         ilha = S.adicionar({"tipo": "jogo", "igdb": 705, "situacao": "quero"}, "")["titulo"]["id"]
         agora = S.agora_iso()
         S.nov_gravar({"acompanhar": {self.jogado: False}, "jogos": {
@@ -578,7 +578,7 @@ class Novidades(unittest.TestCase):
         d["ajustes"].update(novidades=True)
         torre = next(t for t in d["titulos"] if t["id"] == self.torre)
         d["titulos"].append(dict(torre, id="t000000a5", nome="Vale Inventado"))
-        S.salvar(d)
+        S.salvar_titulos(d)
         dois = S.adicionar({"tipo": "jogo", "igdb": 702, "situacao": "quero"}, "")["titulo"]["id"]
         ilha = S.adicionar({"tipo": "jogo", "igdb": 705, "situacao": "quero"}, "")["titulo"]["id"]
         S.adicionar({"tipo": "jogo", "igdb": 704, "situacao": "quero"}, "")
@@ -672,7 +672,7 @@ class Novidades(unittest.TestCase):
         # o Quem recebe: a leitura que falhou diz por quê (antes, «Nenhuma pessoa da casa»), a casa sem pessoas e a pessoa da tela sem o celular
         d = S.ler()
         d["ajustes"].update(nov_aviso=True)
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir()
         pg.route("**/api/novidades/pessoas", lambda r: r.fulfill(status=500, content_type="application/json", body='{"erro": "Fora do ar."}'))
         self.opcoes(pg)

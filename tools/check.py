@@ -10,6 +10,7 @@ documentação os DOCS.md montados em dia (build_docs.py)
 versão       a do config.yaml é a primeira do CHANGELOG.md, em cada app
 tamanho      nenhum arquivo de código passa de 900 linhas; os de antes estão em tools/baselines/size.json e só encolhem
 instruções   o CLAUDE.md, os AGENTS.md, as regras e as skills curtos o bastante para carregar inteiros
+nomes        cada função pedida a um módulo do app existe (names.py)
 Python       ruff; JavaScript, eslint (npm ci na raiz)
 
 Só biblioteca padrão do Python; o ruff e o eslint, quando instalados."""
@@ -98,7 +99,7 @@ def main(args):
     if save:
         tool("style.py", "--base")
     checks = {"cópias": lambda: tool("sync_shared.py", "--check"), "telas": lambda: tool("style.py"), "documentação": lambda: tool("build_docs.py", "--check"),
-              "versão": versions, "tamanho": lambda: sizes(save), "instruções": instructions, "Python": ruff, "JavaScript": eslint}
+              "versão": versions, "tamanho": lambda: sizes(save), "instruções": instructions, "nomes": lambda: tool("names.py"), "Python": ruff, "JavaScript": eslint}
     failed = 0
     for name, check in checks.items():
         bad = check()

@@ -144,7 +144,7 @@ class TestGraficosQueLevamAUmaAcao(_Graficos):
     """As mesmas contas do graficos.py (o Relatório › Gráficos e a ferramenta indicadores do CorrerIA)."""
 
     def test_o_espelho_do_graficos_py(self):
-        from services import graficos
+        from services import graficos_gerencia as graficos
         self.usar(casa())
         d = self.js("T.S.d")
         for js, dia in (("T.dadosGraficos(new Date(2026, 11, 13))", date(2026, 12, 13)), ("T.dadosGraficos()", date(2026, 11, 2))):
@@ -167,7 +167,7 @@ class TestGraficosQueLevamAUmaAcao(_Graficos):
 
     def test_o_espelho_nos_casos_de_borda(self):
         """O mesmo espelho com os casos de borda (casa_graficos.bordas), também na tela em 13/12."""
-        from services import graficos
+        from services import graficos_gerencia as graficos
         d0 = base(**copy.deepcopy(casa_graficos.bordas()))
         d0["ajustes"].update(casa_graficos.AJUSTES)
         self.addCleanup(lambda: self.pg.clock.set_fixed_time("2026-11-02T10:00:00-03:00"))
@@ -236,7 +236,7 @@ class TestSaldoEPatrimonioComOSinal(_Graficos):
     graficos.py."""
 
     def test_o_espelho_do_caixa_do_mes(self):
-        from services import graficos
+        from services import graficos_gerencia as graficos
         self.usar(casa())
         d = self.js("T.S.d")
         for dia in (date(2026, 12, 13), date(2026, 11, 2), date(2026, 12, 31)):
@@ -255,7 +255,7 @@ class TestSaldoEPatrimonioComOSinal(_Graficos):
         self.assertEqual(self.js("T.caixaDoMes(new Date(2026, 11, 13)).texto"), "O caixa fica negativo em 20/12")
 
     def test_o_espelho_da_variacao_do_patrimonio(self):
-        from services import graficos
+        from services import graficos_gerencia as graficos
         self.usar(casa())
         casos = [[{"d": "2025-11-20", "meu": 9500}, {"d": "2025-12-13", "meu": 10000, "total": 12000, "terceiros": 2000},
                   {"d": "2026-06-01", "meu": 9800}, {"d": "2026-12-13", "meu": 9000, "total": 12600, "terceiros": 3600}, {"d": "lixo"}, "lixo"],
@@ -268,7 +268,7 @@ class TestSaldoEPatrimonioComOSinal(_Graficos):
                 self.assertEqual(self.js(f"T.variacaoPatrimonio('{campo}')"), graficos.variacao_patrimonio({"historico": h}, campo), (h, campo))
 
     def test_na_tela(self):
-        from services import graficos
+        from services import graficos_gerencia as graficos
         d = base(bancos=BANCOS, investimentos=INVS, lancamentos=LANCS)
         d["historico"] = [{"d": "2025-10-30", "total": 18000, "meu": 16000, "terceiros": 2000},
                           {"d": "2026-11-01", "total": 19000, "meu": 16800, "terceiros": 2200}]
@@ -298,7 +298,7 @@ class TestSaldoEPatrimonioComOSinal(_Graficos):
     def test_o_caixa_negativo_no_agora_e_no_resumo_e_a_frase_no_investimentos(self):
         """O caixa que fica negativo aparece também no Agora (uma linha no Fim do mês) e no Resumo dos Gráficos (no Saldo em caixa), com a frase e a
         cor do sinal; a frase da Evolução do patrimônio, a mesma dos Gráficos, no Investimentos."""
-        from services import graficos
+        from services import graficos_gerencia as graficos
         d = base(bancos=BANCOS, investimentos=INVS, lancamentos=LANCS)
         d["historico"] = [{"d": "2025-10-30", "total": 18000, "meu": 16000, "terceiros": 2000},
                           {"d": "2026-11-01", "total": 19000, "meu": 16800, "terceiros": 2200}]
@@ -509,7 +509,7 @@ class TestGraficosNoTamanhoCerto1192(_Graficos):
     def test_os_mesmos_numeros_nos_dois_lados(self):
         """A escala e o número curto do app.js e do graficos.py (a tela e o relatório)."""
         from services import calc
-        from services import graficos
+        from services import graficos_gerencia as graficos
         self.graficos()
         eixos = [(v, st) for st in (0.5, 1, 2.5, 5, 25, 250, 1000, 2500, 50000, 2.5e6) for v in [k * st for k in range(-3, 7)]]
         self.assertEqual(self.js("a.map(([v, st]) => T.eixoG(v, st))", eixos), [graficos.eixo(v, st) for v, st in eixos])

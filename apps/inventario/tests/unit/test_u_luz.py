@@ -8,11 +8,11 @@ from unittest import mock
 
 from _boot import UnitBase, server as S
 
-from ai import ferramentas as F
+from ai import ferramentas_inventario as F
 from services import juntar
 from services import luz as L
 from assistant import consumables  # noqa: E402
-from assistant import values  # noqa: E402
+from assistant import values_inventario as values  # noqa: E402
 
 ANA = {"id": "person.ana", "nome": "Ana"}
 AGORA = datetime(2026, 12, 27, 9, 30, tzinfo=timezone(timedelta(hours=-3)))

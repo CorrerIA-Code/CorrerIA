@@ -182,7 +182,7 @@ MOTIVOS = {"automatica": "automática", "do dia": "automática", "antes de comec
            "antes de desfazer o que ja vi": "antes de desfazer a importação", "ficou de fora": "de quando o app estava numa versão antiga"}
 
 
-def salvar(d, andou=True, por_cima=False):
+def salvar_titulos(d, andou=True, por_cima=False):
     """Grava com a revisão nova. A cada 10 minutos de uso, a versão de antes vai para as Versões anteriores. andou=False: o que mudou não foi visto
     hoje (o Importar o que já vi põe cada episódio no dia dele). por_cima: o que havia não abriu, e a pessoa trouxe outro (Importar, Restaurar) ou
     começou do zero."""

@@ -13,8 +13,8 @@ import zlib
 from datetime import datetime
 
 from shared import pdf
-from reports import relatorio
-from reports.relatorio import FG, LIN, LIN2, M, MUT
+from reports import relatorio_inventario as relatorio
+from reports.relatorio_inventario import FG, LIN, LIN2, M, MUT
 
 MINIMO, MAXIMO = 500, 10_000_000  # a partir de quanto: o de início e o maior que se escolhe
 FOTO = 84  # o lado da foto de cada item, em pontos

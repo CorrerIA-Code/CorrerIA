@@ -38,7 +38,7 @@ def adicionar(corpo, quem_usa=""):
             if situacao == "visto":
                 raise ValueError(search.SEM_HISTORICO)
             R.mudar(ja, {"situacao": "quero"}, None, settings.agora_iso())
-            store.salvar(d)
+            store.salvar_titulos(d)
             return {"titulo": ja, "novo": True}
     if ja:
         return {"titulo": ja, "novo": False}
@@ -52,7 +52,7 @@ def adicionar(corpo, quem_usa=""):
         t, novo = R.criar(d, det, situacao, quem, settings.agora_iso())
         if novo:
             covers.gravar_capa(t, capa)
-            store.salvar(d)
+            store.salvar_titulos(d)
     return {"titulo": t, "novo": novo}
 
 
@@ -79,7 +79,7 @@ def escrever(corpo, quem_usa=""):
         elif corpo.get("sem_foto") is True:
             covers.apagar_capa(t["capa"])
             t["capa"] = ""
-        store.salvar(d)
+        store.salvar_titulos(d)
     return {"titulo": t, "novo": novo, "rev": d["rev"]}
 
 
@@ -109,7 +109,7 @@ def atualizar(tid):
                 t["capa"] = ""
         if capa or not t.get("capa"):
             CAPA_TENTOU.pop(tid, None)
-        store.salvar(d)
+        store.salvar_titulos(d)
     return t
 
 
@@ -172,7 +172,7 @@ def mudar_varios(corpo):
             if "antes" in it:
                 desfazer_andamento(t, it["antes"])
         fora = tirar_concluidos(d, antes)
-        store.salvar(d)
+        store.salvar_titulos(d)
     ficam = {t["id"] for t in d["titulos"]}
     return {"titulos": [t for t in ts if t["id"] in ficam], "rev": d["rev"], "concluidos": fora,
             "antes": {t["id"]: era[t["id"]] for t in ts if t["id"] in ficam and era[t["id"]] != andamento_de(t)}}
@@ -206,7 +206,7 @@ def apagar_varios(corpo):
             raise ValueError("Um dos títulos não está mais na lista.")
         d["titulos"] = [t for t in d["titulos"] if t["id"] not in quais]
         capas_para_o_lixo(fora, d)
-        store.salvar(d)
+        store.salvar_titulos(d)
     return {"apagados": fora, "rev": d["rev"]}
 
 
@@ -235,7 +235,7 @@ def restaurar_titulos(corpo):
             if t.get("capa") and not capa_do_lixo(t["capa"]):
                 t["capa"] = ""  # sem a capa guardada: a do TMDB volta no laço
         d["titulos"] = voltam + d["titulos"]
-        store.salvar(d)
+        store.salvar_titulos(d)
     return {"titulos": voltam, "rev": d["rev"]}
 
 
@@ -269,7 +269,7 @@ def mudar_titulo(corpo):
         else:
             raise ValueError("Ação desconhecida.")
         fora = tirar_concluidos(d, antes)  # Concluído sem guardar o que foi concluído: sai da lista
-        store.salvar(d)
+        store.salvar_titulos(d)
     mudou = acao in ("mudar", "proximo") and era != andamento_de(t)
     return {"titulo": None if acao == "apagar" or fora else t, "rev": d["rev"], "concluidos": fora, "antes": era if mudou and not fora else None,
             **({"ritmo": RT.medir(progress.prog_ler(), date.fromisoformat(settings.agora_iso()[:10]))} if mudou else {})}

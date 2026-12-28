@@ -5,7 +5,7 @@ import json
 import time
 import urllib.request
 
-from ai import photo_items, requests, usage
+from ai import photo_items, requests_inventario as requests, usage
 from data import clean, store
 from integrations import apps as integrations_apps, home_assistant
 import settings

@@ -13,11 +13,11 @@ import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 
-from ai import ferramentas as F
-from services import graficos as G
-from reports import relatorio
-from assistant import definitions  # noqa: E402
-from assistant import values  # noqa: E402
+from ai import ferramentas_inventario as F
+from services import graficos_inventario as G
+from reports import relatorio_inventario as relatorio
+from assistant import definitions_inventario as definitions  # noqa: E402
+from assistant import values_inventario as values  # noqa: E402
 
 HOJE = date(2026, 12, 9)  # uma quarta-feira: a semana vai até o domingo, 13/12
 

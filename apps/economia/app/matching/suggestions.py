@@ -3,7 +3,7 @@ import contextlib
 import os
 import re
 
-from helpers import text
+from helpers import text_economia as text
 from matching import vocabulary
 from stores import direct as stores_direct
 

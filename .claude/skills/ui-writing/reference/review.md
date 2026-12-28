@@ -8,8 +8,7 @@
 - O que o código não diz vira «[a confirmar: …]», uma pergunta.
 - Aponte a tela e a função, não só a linha: outras sessões mudam o código ao mesmo tempo.
 - Para uma segunda opinião, rode também o `/ux-copy` do plugin Design (e o `/design-critique` para a tela toda).
-  Quando eles discordarem destas regras, valem estas: o português delas vem primeiro.
-
+  Quando eles discordarem destas regras, valem estas.
 
 ## Fontes
 

@@ -6,7 +6,7 @@ import re
 import socket
 import threading
 
-from assistant import definitions
+from assistant import definitions_economia as definitions
 from data import config
 from helpers import dates
 from integrations import serpapi, shopee

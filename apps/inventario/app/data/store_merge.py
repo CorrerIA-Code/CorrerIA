@@ -5,7 +5,7 @@ from datetime import date
 
 from services import juntar
 from data import clean
-from helpers import dates, text
+from helpers import dates, text_inventario as text
 from integrations import gerencia
 from services import attachments as services_attachments, enabled
 import settings

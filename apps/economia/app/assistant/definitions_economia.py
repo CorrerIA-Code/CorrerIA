@@ -85,7 +85,7 @@ FERRAMENTAS_CORRERIA = [
                   "de compras e pelo produto (busca: o produto mesmo, "
                   "não outro com a palavra no nome; com o tamanho, como \"arroz 5 kg\", as de outro tamanho vêm à parte).",
      "entrada": schema._obj({"categoria": {"type": "string", "enum": list(schema.CATS_CORRERIA), "description": "O tipo de loja."},
-                      "loja": {"type": "string", "description": "Parte do nome da loja, como \"Giassi\"."},
+                      "loja": {"type": "string", "description": "Parte do nome da loja, como \"Carrefour\"."},
                       "busca": {"type": "string", "description": "Palavras do produto, como \"café\"."},
                       "ordem": {"type": "string", "enum": list(schema.ORDEM_OFERTAS),
                                 "description": "desconto: o maior primeiro (padrão); preco: o menor primeiro; para_voce: as da lista e as do gosto da casa primeiro."},
@@ -249,7 +249,7 @@ FERRAMENTAS_CORRERIA = [
                   "mostrar true, ela volta.",
      "entrada": schema._obj({"produto": {"type": "string"}, "loja": {"type": "string"}, "mostrar": {"type": "boolean"}}, ["produto"])},
     {"nome": "nunca_mostrar", "titulo": "Nunca mostrar uma palavra", "grava": True, "apaga": False,
-     "descricao": "Nenhuma oferta com esta palavra aparece mais (o Nunca mostrar da tela, como «cerveja» ou «ração de gato»); com "
+     "descricao": "Nenhuma oferta com esta palavra aparece mais (o Nunca mostrar da tela, como «cerveja» ou «refrigerante»); com "
                   "tirar true, volta a aparecer. Sem palavra, lista as de agora.",
      "entrada": schema._obj({"palavra": {"type": "string"}, "tirar": {"type": "boolean"}})},
     {"nome": "clube", "titulo": "Preço de clube", "grava": True, "apaga": False,

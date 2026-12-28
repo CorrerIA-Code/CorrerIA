@@ -115,7 +115,7 @@ class TestNoRelatorio(unittest.TestCase):
     """Os números com o ícone num quadrado e os gráficos com o ícone deles, os mesmos do viewReport."""
 
     def test_os_icones_do_relatorio(self):
-        from reports import relatorio
+        from reports import relatorio_inventario as relatorio
         from test_u_relatorio import AGORA, CASA, CATS
         d = relatorio.dados(CASA["rooms"], CASA["items"], CATS, agora=AGORA)
         desenhos, orig = [], pdf.Documento.icone

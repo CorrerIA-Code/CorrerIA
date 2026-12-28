@@ -4,6 +4,7 @@ import threading
 from data import store
 from integrations import home_assistant, sensors
 import settings
+from shared.depois import depois
 from shared import uso_dias
 
 # -- uso da IA: o Home Assistant não devolve tokens nem custo, então o app conta as chamadas (como no InventarIA)
@@ -26,7 +27,7 @@ def _guardado():
         return {}
 
 
-USO = uso_dias.UsoPorDia("GerencIA", USO_SENSOR, _guardado, lambda u: store.BANCO.gravar("uso_ia", u), lambda: settings.agora_iso(), uso_dias.INGLES, lambda: uso_dia())
+USO = uso_dias.UsoPorDia("GerencIA", USO_SENSOR, _guardado, lambda u: store.BANCO.gravar("uso_ia", u), depois(settings, "agora_iso"), uso_dias.INGLES, depois(__name__, "uso_dia"))
 
 
 def registrar_uso(tipo, entidade, chars_in, chars_out, imagens, segundos, resultado, erro="", uso=None):

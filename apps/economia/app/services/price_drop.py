@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 
 from services import avisos
 from data import config, documents, export, files as data_files
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from services import notices, price_history, restock, shopping_list
 import settings
 

@@ -1,7 +1,7 @@
 """Achar um item ou um cômodo, e a ordem deles."""
 
 from data import clean
-from helpers import text
+from helpers import text_inventario as text
 import settings
 
 

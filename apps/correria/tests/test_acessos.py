@@ -13,7 +13,7 @@ from tests.base import pasta_temp
 from tests.test_so_ver import PelaPorta
 from services import acessos as X
 from services import botoes as B
-from ai import ferramentas as F
+from ai import ferramentas_correria as F
 from ai import mcp as M
 
 S = TS.S

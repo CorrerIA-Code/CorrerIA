@@ -6,9 +6,9 @@ from datetime import date
 
 from tests.base import importar_servidor, ler_pdf
 S = importar_servidor()
-from ai import ferramentas as F  # noqa: E402
+from ai import ferramentas_gerencia as F  # noqa: E402
 from services import imposto as I  # noqa: E402
-from assistant import definitions  # noqa: E402
+from assistant import definitions_gerencia as definitions  # noqa: E402
 
 HOJE = date(2026, 11, 10)
 CPF, CNPJ, NOVO = "52998224725", "11222333000181", "12ABC34501DE35"

@@ -12,7 +12,7 @@ from datetime import datetime
 
 from integrations import casa
 from ai import escopo as E
-from ai import ferramentas as F
+from ai import ferramentas_correria as F
 from shared import manual
 from integrations import mcp_fora
 import contextlib

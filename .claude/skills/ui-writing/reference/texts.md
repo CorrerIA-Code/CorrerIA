@@ -15,8 +15,7 @@ As regras de sempre dos textos da tela. O jeito de escrever, com exemplos, está
   **Baixar ZIP**, **Apagar tudo**; **Selecionar**, **Alterar**, **Todos**; **Descartar** (sair sem salvar); **Adicionar na memória** (o botão da Memória da
   IA, com o +); **Adicionar mais** (mais arquivos na Conversa); **Adicionar e abrir outro**; **Abrir tudo** e **Fechar tudo**; **Rotina** (o que se repete), **Começa** (o dia), **Repete** (Não,
   Todo dia, Toda semana…) e **Observações** (o texto livre; num campo de uma linha só, **Observação**). Uma palavra nova que vale em mais de um app entra nesta lista.
-- **Vazio, espera e erro com as mesmas frases** (a revisão da primeira versão: cada app dizia de um jeito, e a IA respondia
-  em inglês na tela):
+- **Vazio, espera e erro com as mesmas frases**:
   - Sem conexão: «Sem conexão com o Home Assistant. Tente de novo.» Onde a tela não carregou, a primeira frase e, embaixo, o
     botão **Tentar de novo**, com contorno. Quando a conexão volta, a tela carrega sozinha.
   - O app parado ou reiniciando: «O GerencIA não respondeu. Espere um pouco e tente de novo.», com o nome do app. A sessão que

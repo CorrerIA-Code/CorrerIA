@@ -6,7 +6,7 @@ from datetime import datetime
 
 from data import files as data_files
 from flyers import aggregators, instagram, weekly
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from integrations import aliexpress, postal_code, serpapi, shopee
 from matching import item_name, vocabulary
 from search import merge, silent_stores

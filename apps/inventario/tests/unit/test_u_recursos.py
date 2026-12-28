@@ -7,8 +7,8 @@ import unittest
 import unittest.mock as mock
 
 from _boot import UnitBase, server as S
-from assistant import definitions  # noqa: E402
-from assistant import values  # noqa: E402
+from assistant import definitions_inventario as definitions  # noqa: E402
+from assistant import values_inventario as values  # noqa: E402
 
 PAUSA = threading.Event()  # o time.sleep dos testes está de mentira: a espera de verdade deixa o outro fio andar
 
@@ -170,11 +170,11 @@ class Ferramentas1111(UnitBase):
     REC = {"produto": "X", "recursos": [{"nome": "Bluetooth", "detalhe": "Liga no celular."}], "fonte": "https://exemplo.com/x", "site": "exemplo.com"}
 
     def chamar(self, nome, args):
-        from ai import ferramentas as F
+        from ai import ferramentas_inventario as F
         return json.loads(F.chamar(nome, args, {"nome": "Ana"}, "Claude"))
 
     def test_recursos_e_buscar_recursos(self):
-        from ai import ferramentas as F
+        from ai import ferramentas_inventario as F
         nomes = [f["nome"] for f in definitions.lista()]
         self.assertIn("recursos", nomes)
         self.assertTrue(definitions.POR_NOME["buscar_recursos"]["grava"], "a busca gasta a IA: espera o sim")
@@ -193,7 +193,7 @@ class Ferramentas1111(UnitBase):
         outro = next(it for it in eletr if S.news_group_key(it) != S.news_group_key(um))
         self.assertIn("inventario_buscar_recursos", self.chamar("recursos", {"id": outro["id"]})["aviso"])
         movel = next(it for it in S.STORE.data["items"] if it.get("cat") not in S.REC_CATS and not S.STORE.is_cons(it["room"]))
-        from ai import ferramentas as F
+        from ai import ferramentas_inventario as F
         with self.assertRaises(values.ErroFerramenta) as e:
             self.chamar("recursos", {"id": movel["id"]})
         self.assertIn("não é um eletrônico", str(e.exception))

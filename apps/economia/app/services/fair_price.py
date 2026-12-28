@@ -4,9 +4,9 @@ import time
 import urllib.request
 from datetime import datetime, timedelta
 
-from ai import meaning, requests, usage
+from ai import meaning, requests_economia as requests, usage
 from data import files as data_files
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from matching import size
 from services import offers, options, price_history
 import settings

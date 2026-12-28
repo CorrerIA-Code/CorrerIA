@@ -12,11 +12,11 @@ from tests import casa_graficos
 from tests.base import importar_servidor, ler_pdf, lugares_pdf
 S = importar_servidor()
 from services import calc  # noqa: E402
-from ai import ferramentas  # noqa: E402
-from services import graficos as G  # noqa: E402
+from ai import ferramentas_gerencia as ferramentas  # noqa: E402
+from services import graficos_gerencia as G  # noqa: E402
 from shared import pdf  # noqa: E402
 from assistant import analysis  # noqa: E402
-from assistant import definitions  # noqa: E402
+from assistant import definitions_gerencia as definitions  # noqa: E402
 
 HOJE = date(2026, 12, 13)
 

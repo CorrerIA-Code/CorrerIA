@@ -1,17 +1,17 @@
 # OdisseIA: a tela
 
-Como cada padrão é feito aqui. As regras de todos estão na skill `ui-standards`. Os caminhos são a partir de `apps/odisseia/`. Entre parênteses, a versão em que a regra nasceu.
+Como cada padrão é feito aqui. As regras de todos estão na skill `ui-standards`. Os caminhos são a partir de `apps/odisseia/`.
 
 - Tudo em português do Brasil, sem palavras em inglês na tela. **Menos é mais**: textos curtos, sem avisos repetidos.
 - Celular primeiro (390 px; nada passa da largura em 320 px); com 1000 px ou mais, a barra lateral (`#lado`) no lugar da de
   baixo e as janelas no meio. Tema claro e escuro.
 - **Os botões de uma janela** vão no `pe` da folha, nunca no fim do `corpo`: o `pintarJanela` deixa o pé preso no fim dela.
   Janela nova com botões entra na lista `janelas()` do `tests/test_tela_pe.py`.
-- A barra de baixo: **Agora**, **Mídias** (até a 0.77, Buscar; a rota continua `/buscar`), o **+** (Adicionar, só o ícone), **Concluídos** e **Mais**; sem guardar o que foi concluído, os **Gráficos** no lugar do Concluídos (e fora do Mais).
+- A barra de baixo: **Agora**, **Mídias** (a rota é `/buscar`), o **+** (Adicionar, só o ícone), **Concluídos** e **Mais**; sem guardar o que foi concluído, os **Gráficos** no lugar do Concluídos (e fora do Mais).
 - **Caixas de seleção no visual do app** (`selectsheet.js`): a temporada e o episódio são `<select class="inp select">`.
 - Ícones: `cab()` e `card()` (o cabeçalho com o ícone), `lbl()` (o ícone pequeno antes do título de cada campo) e `ICONE_TELA`; o `padrao()` do `tests/test_tela.py` confere os cartões e os botões.
 - Contrair e expandir: o `cab()` com `data-dobra` e `odisseia-fechadas` no localStorage.
-- O cartão **Novidades para ler** do **Agora** (`novasLer`: uma linha por jogo acompanhado com novidade nova; a novidade conta como lida quando a lista dela aparece na tela, `olharNov` e `novVisto`, não ao abrir a ficha: 0.78.0) e o número vermelho ao lado do **Agora** (`numeroAgora`): quantas linhas o cartão tem, e nada mais do OdisseIA conta; escondido ou desligado, sem número. As por ler (`nov_novas`) vão no `novas` do estado e do `/api/rev`, sem mudar a `rev`, e na ferramenta `agora`.
+- O cartão **Novidades para ler** do **Agora** (`novasLer`: uma linha por jogo acompanhado com novidade nova; a novidade conta como lida quando a lista dela aparece na tela, `olharNov` e `novVisto`, não ao abrir a ficha) e o número vermelho ao lado do **Agora** (`numeroAgora`): quantas linhas o cartão tem, e nada mais do OdisseIA conta; escondido ou desligado, sem número. As por ler (`nov_novas`) vão no `novas` do estado e do `/api/rev`, sem mudar a `rev`, e na ferramenta `agora`.
 - O **ingresso** que abre o **Agora** (`ingresso`): o número é o do `sensor.odisseia_sai_hoje` e as contas de baixo são o Na lista e o Em andamento do Relatório; mudou uma, mude a outra. No celular ele vem logo embaixo do título; no computador é o primeiro do `.g-mosaico`, com um cartão ao lado (o `mosaicoGrade` o põe na largura toda quando, sozinho na coluna, ele ficaria comprido demais). Não fecha nem entra na Ordem dos cartões.
 - As **Categorias** na barra lateral (`ladoCategorias`, só no computador): o número da linha é o da lista que o toque abre (`soCategoria`), todas as situações; a letra é uma só na lista inteira, a maior em que todo nome cabe numa linha (`letraLado`, de 16 a 13 px).
 - Categorias são por tipo; com **Categorias únicas** ligado todos os tipos têm a mesma lista (as de mesmo nome viram uma ao ligar), e o filtro de categoria da aba **Mídias** só vale com um tipo ou com as únicas.

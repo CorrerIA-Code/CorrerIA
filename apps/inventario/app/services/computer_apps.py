@@ -2,9 +2,9 @@
 import re
 import threading
 
-from ai import requests
+from ai import requests_inventario as requests
 from data import files, store
-from helpers import dates, text
+from helpers import dates, text_inventario as text
 from services import news, news_batch, news_settings, phone_apps
 import settings
 

@@ -5,10 +5,10 @@ import os
 import json
 import re
 from ai import photo_items
-from ai import requests
+from ai import requests_inventario as requests
 from data import clean
 from data import store
-from helpers import text
+from helpers import text_inventario as text
 from services import attachments
 from services import devices
 from services import email_receipt
@@ -17,7 +17,7 @@ from services import manual_recall
 from services import photos
 import settings
 from services import pecas as pecas_m
-from assistant import values
+from assistant import values_inventario as values
 from assistant import items as assistant_items
 import contextlib
 

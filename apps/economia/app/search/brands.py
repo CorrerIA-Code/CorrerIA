@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 from ai import search_prompts
 from data import config, files as data_files
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import inventory, web
 from matching import barcodes, item_name, loose, match, sections, suggestions, vocabulary
 from search import direct as search_direct, merge, queue, results, silent_stores

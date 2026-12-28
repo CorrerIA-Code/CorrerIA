@@ -9,8 +9,8 @@ from unittest import mock
 from _boot import UnitBase, server as S
 
 from services import apagados as AP
-from ai import ferramentas as F
-from assistant import values  # noqa: E402
+from ai import ferramentas_inventario as F
+from assistant import values_inventario as values  # noqa: E402
 
 DIA = 86400
 JPG = b"\xff\xd8\xff\xe0" + b"\x00" * 200

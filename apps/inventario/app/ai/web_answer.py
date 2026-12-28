@@ -1,7 +1,7 @@
 """Uma pergunta à IA com pesquisa na internet, respondida em JSON (o preço de usado, os recursos, a avaliação de um produto)."""
 import time
 
-from ai import requests, usage
+from ai import requests_inventario as requests, usage
 from integrations import web_pages
 import settings
 

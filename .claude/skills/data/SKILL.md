@@ -5,10 +5,9 @@ description: Use antes de guardar uma coisa nova num app CorrerIA, mudar o forma
 
 # Os dados no banco
 
-Cada app guarda os dados da casa num arquivo SQLite, `/data/<app>.db`, só pelo `banco.py` (os 5 em Python) ou pelo `shared/banco.js`
-(os 3 em Node). Eles moram em `shared/python` e `shared/node`, e o começo de cada um explica o combinado inteiro. Um nome antigo
-nos textos do projeto (`ofertas.json`) é hoje o documento que tem esse `arquivo` no `DOCS` do servidor (nos apps em Node, no
-`data/tabelas.js`).
+Cada app guarda os dados da casa num arquivo SQLite, `/data/<app>.db`, só pelo `shared/python/banco.py` (os 5 em Python) ou pelo
+`shared/node/banco.js` (os 3 em Node): o começo de cada um explica o combinado inteiro. O código chama alguns documentos por um nome de arquivo,
+o `arquivo` deles no `DOCS` (nos apps em Python, em `app/data/`; nos em Node, no `data/tabelas.js`): esse arquivo não existe no `/data`.
 
 ## Onde guardar uma coisa nova
 
@@ -23,7 +22,7 @@ nos textos do projeto (`ofertas.json`) é hoje o documento que tem esse `arquivo
 
 ## Regras
 
-1. **Leia e grave o documento pelas funções do app** (as que já existem no `server.py` ou no `store`), nunca com `open()` nem
+1. **Leia e grave o documento pelas funções do app** (as que já existem em `app/data/` ou no `store`), nunca com `open()` nem
    com SQL solto. O que não se conseguiu ler nunca é gravado por cima.
 2. **Lista de registros vira tabela**: ponha a chave em `listas` ou `mapas` do documento. Cada registro tem um `id` que não muda.
 3. **Campo novo**: quem lê aceita o registro sem ele. Um banco de versão antiga abre sempre; o Importar também aceita o

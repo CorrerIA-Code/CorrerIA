@@ -5,7 +5,7 @@ import secrets
 from integrations import cmed
 from assistant import common
 from data import config, export
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from integrations import inventory, purchases
 from services import allergy, at_home, generics, list_sync, offers, popular_pharmacy, price_history, restock, shopping_list, spending
 from stores import site_age

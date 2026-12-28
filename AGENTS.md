@@ -13,7 +13,7 @@ no Home Assistant, cada módulo é um app. Este arquivo diz o que vale para tudo
 | MemorIA | `apps/memoria` | blocos de anotação | Node e Lit |
 | GerencIA | `apps/gerencia` | finanças | Python e JavaScript puro |
 | InventarIA | `apps/inventario` | inventário | Python e JavaScript puro |
-| EconomIA | `apps/economia` | lista de compras e preços | Python e uma página só (`web/`, montada em `page/painel.html`) |
+| EconomIA | `apps/economia` | lista de compras e preços | Python e JavaScript puro, numa página só |
 | OdisseIA | `apps/odisseia` | filmes, séries, jogos e livros | Python e JavaScript puro |
 
 ## Onde fica cada coisa
@@ -25,9 +25,9 @@ shared/              o que é de mais de um app: python, node, web, lit, vendor,
   manifest.json        quem usa cada arquivo
 site/                o site próprio (sem o Home Assistant) e a demonstração
 android/             os aplicativos do celular (phone) e do relógio (watch)
-tests/integration/   os módulos ligados uns nos outros
 tools/               build.py, test.py, check.py, code_map.py
-docs/new-module.md   como criar um app novo
+docs/                o manual por assunto (topics), como criar um app novo (new-module.md)
+  technical/structure.md  o que é cada pasta de um app
 .claude/             as skills, as regras e o agente (o Antigravity acha as skills pelo .agents/skills.json)
 ```
 

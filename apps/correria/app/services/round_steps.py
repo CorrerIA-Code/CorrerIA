@@ -6,10 +6,10 @@ import threading
 import time
 from datetime import datetime
 
-from services import ano
+from services import ano_correria as ano
 from services import dados as copias
-from ai import ia
-from reports import relatorio
+from ai import ia_correria as ia
+from reports import relatorio_correria as relatorio
 from services import rondas
 from integrations import whatsapp
 from ai import answer, app_tools, mcp_server, screen_chat

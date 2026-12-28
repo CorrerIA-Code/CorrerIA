@@ -6,11 +6,11 @@ import threading
 from datetime import date, datetime, timedelta
 
 from services import aneel
-from integrations import avisos
+from integrations import avisos_gerencia as avisos
 from services import calc
 from integrations import energia
 from integrations import integracao
-from ai import prompts, requests, usage
+from ai import prompts, requests_gerencia as requests, usage
 from data import store
 from integrations import apps, home_assistant
 from services import investment_offers, savings_tips

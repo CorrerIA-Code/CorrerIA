@@ -113,7 +113,7 @@ class PessoasCor(unittest.TestCase):
         S.guardar_igdb(T.apoio.IGDB_ID, T.apoio.IGDB_SEGREDO)
         d = S.ler()
         d["ajustes"].update(novidades=True, nov_cada=7, nov_aviso=True)
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir()
         pg.click("#nav [data-v=mais]")
         pg.click("[data-a=ir-config]")

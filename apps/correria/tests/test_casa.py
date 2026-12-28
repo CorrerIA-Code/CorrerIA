@@ -5,7 +5,7 @@ import unittest
 from tests.base import AppFalso, pasta_temp
 from integrations import apps as A
 from integrations import casa as C
-from ai import ferramentas as F
+from ai import ferramentas_correria as F
 
 ESTADOS = [
     {"entity_id": "light.luz_da_entrada", "state": "off", "attributes": {"friendly_name": "Luz da entrada"}},
@@ -223,7 +223,7 @@ class TestCasaNasFerramentas(unittest.TestCase):
 class TestCasaNaHora(unittest.TestCase):
     """O casa_comando é feito assim que a IA chama, sem o sim, e a resposta diz o que o Home Assistant fez."""
     def setUp(self):
-        from ai import ia as I
+        from ai import ia_correria as I
         self.I = I
         self.share = pasta_temp(self)
         self.pedidos, self.resposta = [], assist("Luz do escritório ligada")
@@ -496,7 +496,7 @@ class TestCasa174(unittest.TestCase):
         return C.Casa(lambda caminho: self.EST, lambda c, corpo: {}, print, expostos=expostos)
 
     def test_o_que_abre_a_casa_precisa_do_sim(self):
-        from ai import ia as I
+        from ai import ia_correria as I
         for p in ("abre o portão", "Abrir a garagem", "destranca a porta da frente", "desarma o alarme", "liga o alarme",
                   "abre a fechadura", "mostra a câmera da garagem", "abra a porta", "desbloqueia o cofre", "liga o portão",
                   "aperta o botão do portão", "abre a cortina e o portão", "abre a principal",
@@ -517,7 +517,7 @@ class TestCasa174(unittest.TestCase):
         self.assertTrue(I.na_hora(f, "texto"), "argumentos fora do formato: o pedido falta e o Assist recusa")
 
     def test_abrir_o_portao_espera_o_sim(self):
-        from ai import ia as I
+        from ai import ia_correria as I
         pedidos = []
         casa = C.Casa(lambda c: ESTADOS, lambda c, corpo: pedidos.append(corpo) or assist("Portão aberto"), print)
         f = F.Ferramentas(A.Apps(pasta_temp(self), print, cache=0), print, casa=lambda: casa)

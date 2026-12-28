@@ -113,7 +113,7 @@ class Boleto(unittest.TestCase):
     def test_o_que_vai_ao_cronologia_e_as_ias(self):
         import json
         from datetime import date
-        from ai import ferramentas
+        from ai import ferramentas_gerencia as ferramentas
         from integrations import integracao
         cod = B.ler(do_banco())["codigo"]
         base = {"tipo": "despesa", "valor": 123.45, "categoria": "", "conta": "", "cartao": False, "data": "2027-01-15", "pago": False}

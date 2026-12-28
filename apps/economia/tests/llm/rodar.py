@@ -1,6 +1,6 @@
 """Rodada da IA do EconomIA com as 25 perguntas do perguntas.json: roda à mão, nunca no CI (pergunta à IA de verdade).
 
-    ECONOMIA_HA_URL=http://homeassistant.local:8123 ECONOMIA_HA_TOKEN=<token> python tests/ai/rodar.py [--ia ai_task.x]
+    ECONOMIA_HA_URL=http://homeassistant.local:8123 ECONOMIA_HA_TOKEN=<token> python tests/llm/rodar.py [--ia ai_task.x]
         [--so 1,6,8] [--saida PASTA]
 
 A IA é a do Home Assistant de quem roda (ai_task.generate_data, a mesma do CorrerIA), com o endereço e o token só nas variáveis

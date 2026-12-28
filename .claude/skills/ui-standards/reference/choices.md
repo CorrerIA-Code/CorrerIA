@@ -11,10 +11,9 @@ Os botões de escolha, o Outro, a chave e a caixa de seleção. As medidas estã
   campo, sem vão no fim da linha: a última escolha, quando sobra sozinha numa linha, ocupa a linha
   toda (o `semcorte.js` faz isso em toda grade de escolhas, com qualquer número de colunas). As pessoas (Quem participa, Quem faz, Quem recebe) ficam duas por linha, na largura do campo; no computador, numa linha só quando cabem (veja
   **Numa linha quando cabem**).
-- **Num filtro, tudo à vista** ("nao deveria ser assim a lsita, deveria
-  aparecer todas na tela, conforme padrão"): cada opção de um filtro é um botão na tela, com a cor ou o ícone dela, e o
+- **Num filtro, tudo à vista**: cada opção de um filtro é um botão na tela, com a cor ou o ícone dela, e o
   **Todas** na frente. Nunca uma caixa fechada para abrir e procurar.
-- **O Outro em toda escolha de tempo** (e com o período dos Gráficos: "filtros por data também precisam de um Outro"): toda escolha de
+- **O Outro em toda escolha de tempo**, também no período dos Gráficos: toda escolha de
   frequência, de prazo, de duração ou de período com as opções prontas termina no botão **Outro**, com o lápis. Marcado, ele
   abre logo abaixo, no mesmo campo, o número e a unidade («A cada [10] dias», «[45] minutos depois»); quando mais de uma
   unidade faz sentido (minutos e horas; dias, semanas e meses), elas são botões ao lado do número. No período, ele abre o

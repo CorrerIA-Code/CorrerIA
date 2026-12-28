@@ -2,9 +2,9 @@
 import json
 from datetime import datetime
 
-from services import ano as ano_da_casa
-from ai import ferramentas
-from reports import relatorio
+from services import ano_odisseia as ano_da_casa
+from ai import ferramentas_odisseia as ferramentas
+from reports import relatorio_odisseia as relatorio
 from data import progress
 from data import store
 from integrations import home_assistant

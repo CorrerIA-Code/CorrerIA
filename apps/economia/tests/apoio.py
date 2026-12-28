@@ -302,10 +302,10 @@ SEM_INTERNET.update({"no_proxy": _enderecos_locais(), "NO_PROXY": _enderecos_loc
 
 
 # onde moram as funções do servidor: os testes usam tudo pelo nome S (o facade.py)
-SERVER_MODULES = """ai.conversation ai.meaning ai.memory ai.reading ai.requests ai.search_prompts ai.speech ai.usage assistant.common assistant.definitions
+SERVER_MODULES = """ai.conversation ai.meaning ai.memory ai.reading ai.requests_economia ai.search_prompts ai.speech ai.usage assistant.common assistant.definitions_economia
 assistant.files assistant.list_tools assistant.option_tools assistant.price_tools assistant.restock_tools assistant.run assistant.schema
 assistant.store_tools data.backup data.config data.documents data.export data.files data.journal data.versions flyers.aggregators
-flyers.instagram flyers.store_site flyers.weekly helpers.dates helpers.money helpers.text integrations.aliexpress integrations.correria
+flyers.instagram flyers.store_site flyers.weekly helpers.dates helpers.money helpers.text_economia integrations.aliexpress integrations.correria_economia
 integrations.cronologia integrations.google_routes integrations.home_assistant integrations.inventory integrations.keys
 integrations.mercado_livre integrations.postal_code integrations.purchases integrations.quotas integrations.reclame_aqui
 integrations.sensors integrations.serpapi integrations.shopee integrations.web matching.barcodes matching.item_name matching.loose

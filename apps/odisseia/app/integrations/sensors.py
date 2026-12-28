@@ -7,8 +7,8 @@ import time
 import urllib.request
 from datetime import datetime, timedelta
 
-from integrations import avisos
-from ai import ia as IA
+from integrations import avisos_odisseia as avisos
+from ai import ia_odisseia as IA
 from services import regras as R
 from data import store
 from integrations import home_assistant

@@ -2,10 +2,10 @@
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-from ai import requests, usage
+from ai import requests_economia as requests, usage
 from data import files as data_files
 from flyers import aggregators, store_site
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from integrations import postal_code, web
 from matching import item_name, size
 from search import direct as search_direct, results

@@ -2,7 +2,7 @@
 import threading
 from datetime import datetime
 
-from ai import ia as IA
+from ai import ia_odisseia as IA
 from integrations import lojas as LJ
 from integrations import precos as PR
 from services import regras as R

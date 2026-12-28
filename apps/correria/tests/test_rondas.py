@@ -12,7 +12,7 @@ from http.server import ThreadingHTTPServer
 import unittest.mock as mock
 
 from tests.base import importar_servidor, AppFalso, apagar_pasta, estragar, remover, ruins
-from tests.test_servidor import pedir
+from tests.test_servidor import pedir_url
 S = importar_servidor()
 from integrations import apps  # noqa: E402
 from services import rondas  # noqa: E402
@@ -82,7 +82,7 @@ class Base(unittest.TestCase):
         self.economia = self.ligar("economia", "EconomIA", [ferr("lista"), ferr("reposicao")], {"lista": "Na lista: Café, Ração.", "reposicao": "Nada a repor."})
 
     def j(self, caminho, corpo=None):
-        st, r = pedir(self.url + caminho, "POST" if corpo is not None else "GET", corpo, self.CAB)
+        st, r = pedir_url(self.url + caminho, "POST" if corpo is not None else "GET", corpo, self.CAB)
         return st, json.loads(r)
 
 
@@ -1296,14 +1296,14 @@ class TestAvisoNoCelular(Base):
             self.ha(modelo=modelo)
             P = {p["nome"]: p["celulares"] for p in S.pessoas_com_celular(True)}
             self.assertEqual(P, {"Ana": ["mobile_app_roteador"], "Beto": ["mobile_app_celular_do_beto"], "Caio": []}, modelo)
-        from integrations import avisos
+        from integrations import avisos_correria as avisos
         self.assertIsNone(avisos.aparelhos("{"))
         self.assertEqual(avisos.aparelhos([["device_tracker.x", None, []], "lixo"]), {"device_tracker.x": None})
-        self.assertEqual(avisos.celulares(["device_tracker.x"], {"mobile_app_x"}, {"device_tracker.x": None}), [], "um rastreador sem aparelho não é celular")
+        self.assertEqual(aviso_celular.celulares(["device_tracker.x"], {"mobile_app_x"}, {"device_tracker.x": None}), [], "um rastreador sem aparelho não é celular")
         # O navegador que recebe os avisos no site próprio é um rastreador que o Home Assistant não conhece
         site = "device_tracker.site_a1b2c3d4"
-        self.assertEqual(avisos.celulares([site], {"mobile_app_site_a1b2c3d4"}, {site: None}), ["mobile_app_site_a1b2c3d4"])
-        self.assertEqual(avisos.slug("Relógio  do Davi"), "relogio_do_davi")
+        self.assertEqual(aviso_celular.celulares([site], {"mobile_app_site_a1b2c3d4"}, {site: None}), ["mobile_app_site_a1b2c3d4"])
+        self.assertEqual(aviso_celular.slug("Relógio  do Davi"), "relogio_do_davi")
         self.assertEqual((avisos.titulo_do_app("CorrerIA · Oi"), avisos.titulo_do_app("")), ("CorrerIA · Oi", "CorrerIA"))
 
     def test_fora_do_home_assistant(self):
@@ -1714,7 +1714,7 @@ class TestResumo(TestAvisoNoCelular):
         self.ha(recusa=("aparelho_ex",))
         self.assertEqual(self.j("/api/resumo/testar", {})[1], {"erro": "O Home Assistant não aceitou o aviso."})
         for cab, erro in (({"X-Remote-User-Id": "u-caio"}, "Nenhum celular"), ({"X-Remote-User-Id": "u-x"}, "não é uma pessoa da casa")):
-            st, r = pedir(self.url + "/api/resumo/testar", "POST", {}, cab)
+            st, r = pedir_url(self.url + "/api/resumo/testar", "POST", {}, cab)
             self.assertEqual(st, 400)
             self.assertIn(erro, json.loads(r)["erro"])
 

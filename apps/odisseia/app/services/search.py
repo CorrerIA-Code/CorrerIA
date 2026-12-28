@@ -278,6 +278,6 @@ def adicionar_colecao(corpo, quem_usa=""):
                     t["categoria"], mudou = cat, True
         res["concluidos"] = titles.tirar_concluidos(d, antes)
         if res["novos"] or res["marcados"] or mudou:
-            store.salvar(d)
+            store.salvar_titulos(d)
     res["rev"] = d["rev"]
     return res

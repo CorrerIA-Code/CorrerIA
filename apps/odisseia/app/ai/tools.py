@@ -3,11 +3,11 @@ import json
 import time
 from datetime import date
 
-from ai import ferramentas
-from ai import ia as IA
+from ai import ferramentas_odisseia as ferramentas
+from ai import ia_odisseia as IA
 from services import novidades_jogos as NV
 from services import regras as R
-from reports import relatorio
+from reports import relatorio_odisseia as relatorio
 from services import ritmo as RT
 from services import sagas as SG
 from integrations import streamings as ST
@@ -15,7 +15,7 @@ from data import backup
 from data import progress
 from data import store
 from integrations import catalogs
-from integrations import correria
+from integrations import correria_odisseia as correria
 from integrations import home_assistant
 from services import covers
 from services import news
@@ -278,7 +278,7 @@ def usar_ferramenta(corpo):
                 saem = [t for t in store.ler()["titulos"] if t["id"] not in ficam]
                 APAGADOS.update(em=time.time(), titulos=[dict(t) for t in saem])  # Para o desfazer_apagar
                 titles.capas_para_o_lixo(saem, d)  # como no Apagar do Selecionar: o desfazer traz a capa de volta
-            store.salvar(d)
+            store.salvar_titulos(d)
     if de_fora:
         correria.CORRERIA.ultimo = {"app": str(corpo.get("cliente") or "CorrerIA")[:40], "em": settings.agora_iso(), "nome": nome}
     if mudou:

@@ -9,7 +9,7 @@ from services import assinaturas
 from integrations import brasilapi
 from services import extrato
 from services import oportunidades
-from ai import prompts, requests, usage
+from ai import prompts, requests_gerencia as requests, usage
 from data import store
 from helpers import pdf_passwords
 from integrations import home_assistant

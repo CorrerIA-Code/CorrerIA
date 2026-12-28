@@ -18,9 +18,9 @@ import unittest.mock as mock
 from _boot import UnitBase, helpers, server as S
 
 from shared import pdf
-from reports import relatorio
+from reports import relatorio_inventario as relatorio
 from services import seguro
-from assistant import definitions  # noqa: E402
+from assistant import definitions_inventario as definitions  # noqa: E402
 
 AGORA = datetime(2026, 12, 25, 21, 30)
 FOTOS = os.path.join(helpers.FIXTURE, "thumbs")

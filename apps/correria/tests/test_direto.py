@@ -8,8 +8,8 @@ import unittest.mock as mock
 from tests.base import AppFalso, ServidorFalso, pasta_temp, importar_servidor, FERRAMENTAS_FALSAS
 from integrations import apps as A
 from ai import direto as D
-from ai import ferramentas as F
-from ai import ia as I
+from ai import ferramentas_correria as F
+from ai import ia_correria as I
 from ai import provedores as P
 
 ANA = {"id": "person.ana", "nome": "Ana"}
@@ -101,7 +101,7 @@ class TestPedido(Base):
         nomes = [t["name"] for t in apps_]
         self.assertEqual(nomes[0], "gerencia__resumo")
         self.assertEqual(nomes[1:], sorted(nomes[1:]))
-        self.assertTrue(all(D.NOME_RE.match(n) for n in nomes) if hasattr(D, "NOME_RE") else all(len(n) <= 64 for n in nomes))
+        self.assertTrue(all(len(n) <= 64 for n in nomes))
         self.assertNotIn("defer_loading", apps_[0])
         self.assertEqual(apps_[0]["cache_control"], {"type": "ephemeral"})
         self.assertTrue(all(t.get("defer_loading") is True and "cache_control" not in t for t in apps_[1:]))

@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import unittest.mock as mock
 
 from _boot import UnitBase, helpers, server as S
-from assistant import definitions  # noqa: E402
+from assistant import definitions_inventario as definitions  # noqa: E402
 
 
 class _FakeApi:
@@ -270,7 +270,7 @@ class ApisExternasUnit(UnitBase):
         self.assertFalse(h4.out["serpapi"]["tem_chave"])
 
     def test_ferramentas_preco_mercado_e_cotas(self):
-        from ai import ferramentas as F
+        from ai import ferramentas_inventario as F
         with _FakeApi() as api, mock.patch.object(S, "SERPAPI_API", api.base + "/serp"), \
              mock.patch.object(S, "SERPAPI_CONTA", api.base + "/account"):
             S.segredos_gravar({"vision": {"key": "k-vis"}, "serpapi": {"key": "k-serp", "fotos": True, "mercado": True}})

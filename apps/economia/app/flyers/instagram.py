@@ -5,10 +5,10 @@ import re
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-from ai import requests, usage
+from ai import requests_economia as requests, usage
 from data import files as data_files
 from flyers import store_site, weekly
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import keys, web
 from services import options, shopping_list
 import settings

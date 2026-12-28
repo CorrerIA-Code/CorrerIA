@@ -5,7 +5,7 @@ import time
 
 from data import documents, files as data_files, versions
 from helpers import dates
-from integrations import correria, inventory, purchases
+from integrations import correria_economia as correria, inventory, purchases
 from services import price_history, restock
 import settings
 from shared import arquivos

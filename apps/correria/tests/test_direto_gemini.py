@@ -11,8 +11,8 @@ from tests.base import AppFalso, ServidorFalso, pasta_temp, importar_servidor, F
 from integrations import apps as A
 from ai import direto as D
 from ai import escopo as E
-from ai import ferramentas as F
-from ai import ia as I
+from ai import ferramentas_correria as F
+from ai import ia_correria as I
 from ai import provedores as P
 
 ANA = {"id": "person.ana", "nome": "Ana"}

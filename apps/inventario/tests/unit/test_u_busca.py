@@ -16,7 +16,7 @@ import unittest.mock as mock
 from _boot import UnitBase, server as S
 
 from ai import busca as B
-from assistant import definitions  # noqa: E402
+from assistant import definitions_inventario as definitions  # noqa: E402
 
 MANUAL = "https://marcax.example/manuais/ab123.pdf"
 AVISO = "https://recall.example/avisos/geladeira-ab123"
@@ -662,7 +662,7 @@ class ConferenciaDeRecall(Base):
         ids = {x["id"]: x for x in S.indicadores()["itens"]}
         self.assertEqual((ids["recalls"]["valor"], ids["recalls"]["sinal"]), (2, "ruim"), "as duas geladeiras da Marca X AB123")
         self.assertIn("Geladeira Marca X modelo AB123", ids["recalls"]["detalhe"])
-        from ai import ferramentas as F
+        from ai import ferramentas_inventario as F
         self.assertTrue(definitions.ligados()["recalls"] and definitions.ligados()["indicadores"])
         self.assertIn("recall", definitions._d_indicadores(definitions.ligados()))
         self.assertEqual(S.busca_info()["recall_mes"], 2, "as buscas do mês (INV_HOJE: novembro)")

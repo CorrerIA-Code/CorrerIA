@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 
 from services import fotos_compra
 from data import config, files as data_files
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import cronologia, web
 from services import restock, spending, tastes
 import settings

@@ -408,7 +408,7 @@ import facade  # noqa: E402
 import server as S  # noqa: E402
 
 facade.install(S, """settings shared.arquivos data.store data.progress integrations.catalogs integrations.home_assistant services.covers services.titles
-services.search integrations.sensors data.backup services.watched integrations.correria ai.tools ai.requests services.news
+services.search integrations.sensors data.backup services.watched integrations.correria_odisseia ai.tools ai.requests_odisseia services.news
 services.stores services.prices services.releases services.streaming ai.conversation services.stats services.together services.options shared.ligacao shared.http_app""")
 ESPACO_LIVRE = S.espaco_livre  # O de verdade; nos testes, o disco de quem roda não conta
 S.espaco_livre = lambda: 50_000_000_000

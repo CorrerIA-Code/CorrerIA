@@ -11,9 +11,9 @@ from http.server import ThreadingHTTPServer
 import unittest.mock as mock
 
 from tests.base import importar_servidor, ServidorFalso, apagar_pasta, remover
-from tests.test_servidor import pedir
+from tests.test_servidor import pedir_url
 S = importar_servidor()
-from ai import ferramentas  # noqa: E402
+from ai import ferramentas_correria as ferramentas  # noqa: E402
 from integrations import youtube as Y  # noqa: E402
 
 CHAVE = "AIzaChaveDeTeste_" + "x" * 22
@@ -196,11 +196,11 @@ class TestServidor(unittest.TestCase):
         S.YT.pedido = {"n": 0, "video": None, "em": 0.0}
 
     def get(self, rota):
-        st, corpo = pedir(self.url + rota)
+        st, corpo = pedir_url(self.url + rota)
         return st, json.loads(corpo)
 
     def post(self, rota, corpo):
-        st, r = pedir(self.url + rota, "POST", corpo)
+        st, r = pedir_url(self.url + rota, "POST", corpo)
         return st, json.loads(r)
 
     def test_desligado_de_inicio(self):
@@ -235,7 +235,7 @@ class TestServidor(unittest.TestCase):
         self.assertEqual((st, r["erro"]), (400, "A chave do YouTube não vale. Confira em Configurações › Integrações › YouTube."))
         st, e = self.post("/api/youtube/chave", {"chave": CHAVE})
         self.assertEqual((st, e["youtube"]["chave"]), (200, "••••" + CHAVE[-4:]))
-        st, corpo = pedir(self.url + "/api/estado")
+        st, corpo = pedir_url(self.url + "/api/estado")
         self.assertNotIn(CHAVE, corpo.decode(), "a chave nunca volta para a tela")
         self.assertEqual(S.ler_config()["youtube_chave"], CHAVE)
         with self.assertRaisesRegex(ValueError, "incompleta"):

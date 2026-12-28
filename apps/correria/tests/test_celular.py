@@ -9,7 +9,7 @@ import urllib.error
 from email.message import Message
 import unittest.mock as mock
 
-from tests.test_quadro import Base, S, pedir
+from tests.test_quadro import Base, S, pedir_url
 from tests.base import AppFalso, no_site, pasta_temp
 from tests.test_quem_abre import fecha_app
 import tests.test_tela_estados as TE
@@ -282,7 +282,7 @@ class NoServidor(Casa, Base):
 
 class AsRotas(Casa, Base):
     def j(self, caminho, corpo=None, login="u-ana"):
-        st, r = pedir(self.url + "/api/" + caminho, "POST" if corpo is not None else "GET", corpo, cab={**self.CAB, "X-Remote-User-Id": login})
+        st, r = pedir_url(self.url + "/api/" + caminho, "POST" if corpo is not None else "GET", corpo, cab={**self.CAB, "X-Remote-User-Id": login})
         return st, json.loads(r)
 
     def test_a_lista_de_cada_um(self):

@@ -3,7 +3,7 @@ import json
 
 from assistant import common, run as assistant_run, store_tools
 from data import config
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from services import shopping_list
 import state
 from assistant import schema

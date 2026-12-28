@@ -153,13 +153,13 @@ class TestLivrosNaCasa(unittest.TestCase):
         # Sem o número da Open Library, o ISBN acha o livro de novo; sem nenhum dos dois, nada a atualizar
         d = S.ler()
         d["titulos"][0]["ol"] = None
-        S.salvar(d)
+        S.salvar_titulos(d)
         S.DETALHES.clear()
         st, r = pedir(self.base, "POST", "/api/titulo", {"acao": "atualizar", "id": t["id"]})
         self.assertEqual((st, r["titulo"]["ol"]), (200, 902))
         d = S.ler()
         d["titulos"][0].update(ol=None, isbn="")
-        S.salvar(d)
+        S.salvar_titulos(d)
         st, r = pedir(self.base, "POST", "/api/titulo", {"acao": "atualizar", "id": t["id"]})
         self.assertEqual((st, r["erro"]), (400, "Esse título não veio de uma fonte de livros."))
 
@@ -173,7 +173,7 @@ class TestLivrosNaCasa(unittest.TestCase):
         pedir(self.base, "POST", "/api/titulo", {"acao": "adicionar", "tipo": "livro", "ol": 901})
         d = S.ler()
         d["titulos"][0]["ol_em"] = "2026-01-01T00:00:00"
-        S.salvar(d)
+        S.salvar_titulos(d)
         S.DETALHES.clear()
         with mock.patch.object(S.time, "sleep"):
             S.uma_volta(agora)
@@ -181,7 +181,7 @@ class TestLivrosNaCasa(unittest.TestCase):
         # a Open Library pedindo para esperar para o laço ali
         d = S.ler()
         d["titulos"][0]["ol_em"] = "2026-01-01T00:00:00"
-        S.salvar(d)
+        S.salvar_titulos(d)
         apoio.TMDB.falha_ol = 429
         with mock.patch.object(S.time, "sleep"), mock.patch.object(S, "log") as log:
             S.uma_volta(agora)

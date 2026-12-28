@@ -53,7 +53,7 @@ MOTIVOS = {
 
 # As falhas que são um limite das letras, com o porquê (vai para o falhas_conhecidas.json, depois do motivo). Os cenários rodam sem internet, então
 # sem o Comparar pelo sentido (o caminho de quem não liga nada); o sentido é conferido com vetores falsos no tests/test_sentido.py e medido à mão,
-# com a chave, no tests/ai/embeddings.py.
+# com a chave, no tests/llm/embeddings.py.
 _ARMADILHA = ("limite das letras: a palavra do item está inteira no nome e a outra muda o produto («Alho frito», «Batata "
               "palha»); uma lista dessas palavras só decoraria os cenários. Com o Comparar pelo sentido ligado, o sentido tira "
               "a que fica longe do item (abaixo do SENTIDO_RECUSA)")

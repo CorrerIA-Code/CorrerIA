@@ -7,12 +7,12 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import unittest.mock as mock
 
-from tests.test_quadro import Base, S, pedir
+from tests.test_quadro import Base, S, pedir_url
 from tests.test_tela_166 import Tela166
 from tests.test_tela_172 import CasaEmDia
 from integrations import apps
-from ai import ferramentas as FE
-from ai import ia
+from ai import ferramentas_correria as FE
+from ai import ia_correria as ia
 from integrations import mcp_fora as M
 
 LUZ = {"name": "HassTurnOn", "title": "Ligar", "description": "Turns on a device", "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}}
@@ -282,7 +282,7 @@ class NoServidor(Base):
         self.addCleanup(p.stop)
 
     def post(self, rota, corpo):
-        st, r = pedir(self.url + "/api/mcps/" + rota, "POST", corpo, self.CAB)
+        st, r = pedir_url(self.url + "/api/mcps/" + rota, "POST", corpo, self.CAB)
         return st, json.loads(r)
 
     def test_do_cadastro_ao_apagar(self):
@@ -294,7 +294,7 @@ class NoServidor(Base):
         n = len(self.s.pedidos)
         self.assertEqual(self.post("salvar", {"id": "homeassistant", "nome": "HA", "todos": True})[1]["mcps"][0]["nome"], "HA")
         self.assertEqual(len(self.s.pedidos), n, "só o nome: não precisa conferir de novo")
-        for corpo in (json.loads(pedir(self.url + "/api/estado", cab=self.CAB)[1]), json.loads(pedir(self.url + "/api/mcps", cab=self.CAB)[1])):
+        for corpo in (json.loads(pedir_url(self.url + "/api/estado", cab=self.CAB)[1]), json.loads(pedir_url(self.url + "/api/mcps", cab=self.CAB)[1])):
             self.assertNotIn("inventado-321", json.dumps(corpo))
             self.assertNotIn("segredo-no-caminho", json.dumps(corpo))
         self.assertEqual(self.post("ler", {"id": "homeassistant"})[1]["mcps"][0]["erro"], "")

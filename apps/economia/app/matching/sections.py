@@ -1,7 +1,7 @@
 """A seção da loja onde o item fica."""
 import re
 
-from helpers import text
+from helpers import text_economia as text
 from matching import barcodes, item_name, vocabulary
 from search import results
 import settings

@@ -9,7 +9,7 @@ import time
 from integrations import apps
 from integrations import casa
 from services import golpe
-from ai import ia
+from ai import ia_correria as ia
 from services import rondas
 from integrations import whatsapp
 from ai import answer, app_tools, mcp_server

@@ -8,7 +8,7 @@ from e2e_lib import OVERFLOW, main
 import support as helpers
 
 sys.path.insert(0, helpers.APP)
-from services import graficos as G  # noqa: E402
+from services import graficos_inventario as G  # noqa: E402
 
 IDS = list(G.AGORA_CARTOES)
 TELA = "[...document.querySelectorAll('#view section.sec[id^=\"home-\"]:not(#home-resumo)')].map(s => s.id.slice(5))"

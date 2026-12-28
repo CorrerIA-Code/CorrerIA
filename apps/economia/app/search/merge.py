@@ -3,7 +3,7 @@ import copy
 import threading
 
 from data import files as data_files
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from matching import vocabulary
 from search import focused, results, silent_stores
 from services import shopping_list

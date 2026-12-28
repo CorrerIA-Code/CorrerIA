@@ -12,7 +12,7 @@ import unittest.mock as mock
 from tests import apoio, test_saem as SAEM
 from tests.apoio import S
 
-from ai import ferramentas as F
+from ai import ferramentas_odisseia as F
 from integrations import streamings as ST
 
 R = S.R
@@ -168,7 +168,7 @@ class Entrou(Base):
     def entra(self, i, *servicos):
         d = S.ler()
         next(t for t in d["titulos"] if t["id"] == f"t0000d{i:03d}")["onde"] = dict(onde(*servicos), link="")
-        S.salvar(d)
+        S.salvar_titulos(d)
 
     def msgs(self):
         return [(x[1], x[2]) for x in S.AVISOS.enviados]
@@ -217,7 +217,7 @@ class Entrou(Base):
             self.assertEqual(S.entrou_volta(AS_10), 0)
             d = S.ler()
             d["ajustes"].update(ser_aviso=True, ser_para=[ANA], servicos={"Netflix": True, "HBO Max": True})
-            S.salvar(d)
+            S.salvar_titulos(d)
             self.assertEqual((S.entrou_volta(AS_10), self.msgs()), (0, []), f"ligar depois não traz o de antes: {ajuste}")
             os.remove(S.ENTROU_ARQ)
 
@@ -231,7 +231,7 @@ class Entrou(Base):
         d = S.ler()
         d["ajustes"]["ser_para"] = [ANA]
         d["titulos"][1]["situacao"] = "visto"
-        S.salvar(d)
+        S.salvar_titulos(d)
         with mock.patch.object(S.AVISOS, "pessoas", side_effect=ValueError("sem o Home Assistant")):
             self.assertEqual(S.entrou_volta(AS_10), 0)
         self.assertEqual(S.entrou_volta(AS_10), 1)

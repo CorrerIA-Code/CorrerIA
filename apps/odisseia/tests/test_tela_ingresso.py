@@ -42,7 +42,7 @@ class Ingresso(unittest.TestCase):
         d["titulos"] = [dict({"quem": [ANA], "situacao": "quero"}, **t) for t in titulos]
         d["ajustes"]["tipos"] = {"filme": True, "serie": True, "jogo": True, "livro": True}
         d["ajustes"].update(ajustes)
-        S.salvar(d)
+        S.salvar_titulos(d)
 
     def diz(self, pg):
         """O que o ingresso diz: o rótulo, o número, o que vem ao lado dele, o nome e a linha de baixo."""

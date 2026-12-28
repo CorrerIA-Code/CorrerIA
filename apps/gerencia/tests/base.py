@@ -100,7 +100,7 @@ def casa_que_ja_usava(pasta):
 
 
 # onde moram as funções do servidor: os testes usam tudo pelo nome server (o facade.py)
-SERVER_MODULES = """assistant.analysis assistant.benefits assistant.definitions assistant.email_bills assistant.energy assistant.entries assistant.fixed assistant.hours assistant.investments assistant.registers assistant.values ai.conversation ai.prompts ai.reading ai.requests ai.speech ai.tools ai.usage ai.whatsapp data.backup data.exports shared.arquivos data.house
+SERVER_MODULES = """assistant.analysis assistant.benefits assistant.definitions_gerencia assistant.email_bills assistant.energy assistant.entries assistant.fixed assistant.hours assistant.investments assistant.registers assistant.values_gerencia ai.conversation ai.prompts ai.reading ai.requests_gerencia ai.speech ai.tools ai.usage ai.whatsapp data.backup data.exports shared.arquivos data.house
 data.imports data.store helpers.pdf_passwords integrations.apps integrations.bill_emails integrations.card_purchases
 integrations.central_bank integrations.energy integrations.home_assistant integrations.open_finance integrations.quotes integrations.sensors
 reports.charts reports.common reports.opportunities reports.wealth services.benefits services.card_limit services.due_dates

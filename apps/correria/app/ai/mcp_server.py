@@ -8,12 +8,13 @@ import urllib.request
 
 from services import acessos
 from services import aprovar
-from integrations import avisos
+from integrations import avisos_correria as avisos
 from integrations import casa
 from services import dados as copias
-from ai import ferramentas
+from ai import ferramentas_correria as ferramentas
+from shared.depois import depois
 from shared import ws_ha
-from ai import ia
+from ai import ia_correria as ia
 from ai import mcp
 from ai import oauth
 from ai import voz
@@ -145,9 +146,9 @@ def anotar_aprovacao(quem, texto, resposta, erro):
         settings.log("Aprovar no celular: não consegui guardar nas Últimas mudanças:", repr(e))
 
 
-APROVACOES = aprovar.Aprovacoes(ligado=lambda: aprovar_ligado(), quem_aprova=lambda quem: quem_aprova(quem), mandar=lambda cel, corpo: mandar_aprovar(cel, corpo),
-                                fazer=lambda texto, quem: fazer_aprovado(texto, quem), vale=lambda quem, pessoa: aprovacao_vale(quem, pessoa),
-                                anotar=lambda *a: anotar_aprovacao(*a), url=lambda: state.atalho(), log=settings.log,
+APROVACOES = aprovar.Aprovacoes(ligado=depois(__name__, "aprovar_ligado"), quem_aprova=depois(__name__, "quem_aprova"), mandar=depois(__name__, "mandar_aprovar"),
+                                fazer=depois(__name__, "fazer_aprovado"), vale=depois(__name__, "aprovacao_vale"),
+                                anotar=depois(__name__, "anotar_aprovacao"), url=depois(state, "atalho"), log=settings.log,
                                 ouvir=lambda *a: ws_ha.ouvir(settings.HA_WS, settings.TOKEN, aprovar.EVENTO, *a))
 
 

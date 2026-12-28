@@ -1,7 +1,7 @@
 """O nome do item sem a marca e o tamanho, e o que cada palavra diz."""
 import re
 
-from helpers import text
+from helpers import text_economia as text
 from matching import match, suggestions, vocabulary
 from stores import direct as stores_direct
 

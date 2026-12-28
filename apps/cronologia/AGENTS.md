@@ -9,14 +9,14 @@ por IA.
 
 ## Como é feito
 
-- **O servidor** é Node, só com os módulos dele: `rootfs/app/server.js` só liga as peças; as rotas estão em `rootfs/app/routes/` e as regras em `rootfs/app/services/` (o WebSocket é o `shared/ws.js` próprio).
+- **O servidor** é Node, só com os módulos dele: `rootfs/app/server.js` só liga as peças; as rotas estão em `rootfs/app/routes/` e as regras em `rootfs/app/services/` (o WebSocket é o `shared/node/ws.js`).
 - **A tela** é Lit, em componentes e mixins de `frontend/src/`. O `rootfs/app/www/` e o `preview/` são gerados pelo
   `tools/build.py cronologia`: não se editam.
 - **Os eventos** moram no calendário (do Home Assistant, do site ou do Google), com a marca do app na descrição (`parseKind`,
-  `services/kinds.js`). O resto fica no banco `/data/cronologia.db`, só pelo `shared/banco.js`.
+  `services/kinds.js`). O resto fica no banco `/data/cronologia.db`, só pelo `shared/node/banco.js`.
 - **Quem abre**: a casa toda (`panel_admin: false`), porque a agenda é de todos. É conferido a cada pedido da tela e na ligação `/ws`
-  (`shared/acesso.js`; na tela, `acesso.js`). **Uma rota nova da tela entra no `daTela`, depois da barreira** (`acesso.entrar`).
-- **O que é de administrador**: importar, restaurar, apagar tudo e a chave dos voos (`SO_QUEM_ADMINISTRA` no `server.js`). Para adicionar
+  (`shared/node/acesso.js`; na tela, `shared/lit/acesso.js`). **Uma rota nova da tela entra no `daTela`, depois da barreira** (`acesso.entrar`).
+- **O que é de administrador**: importar, restaurar, apagar tudo e a chave dos voos (`SO_QUEM_ADMINISTRA`, no `routes/session.js`). Para adicionar
   calendários e integrações do Home Assistant, a tela leva até ele, que pede a permissão.
 
 ## Rodar no computador
@@ -27,7 +27,7 @@ CRONOLOGIA_DEV=1 HA_WS_URL=ws://127.0.0.1:8123/api/websocket HA_REST_URL=http://
   DATA_DIR=/tmp/cr/data SHARE_DIR=/tmp/cr/share MEDIA_DIR=/tmp/cr/media PORT=8099 node rootfs/app/server.js
 ```
 
-Sem servidor: `preview/cronologia-preview.html`. As capturas do README: `tools/prints_readme.py`.
+Sem servidor: a prévia que o build faz em `preview/`. As capturas do README: `tools/prints_readme.py`.
 
 ## O que mais escapa aqui
 
@@ -51,5 +51,5 @@ Sem servidor: `preview/cronologia-preview.html`. As capturas do README: `tools/p
 | Rotina, remédio, conta, vacina, medida, documento, alergia, mala, carro, placar, revezar | `docs/rules/routines-and-health.md` |
 | O que um app manda ao outro, o CorrerIA, os recados, os endereços | `docs/rules/integrations.md` |
 | O banco, os Anexos, o backup, os Apagados, o uid | `docs/rules/data.md` |
-| Onde fica cada coisa | `docs/rules/structure.md` |
+| Onde fica cada coisa | `docs/technical/structure.md`, na raiz, e o `python3 tools/code_map.py cronologia [palavra]` |
 | Os testes | `tests/README.md` e a skill `testing` |

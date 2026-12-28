@@ -1,6 +1,6 @@
 # Medidas: as classes, os tokens, a referência de cada papel e a régua
 
-Medido no CSS dos 8 apps em 18/12/2026. A tabela de medidas fica no `SKILL.md`; aqui está **como** cada app escreve cada
+A tabela de medidas fica no `SKILL.md`; aqui está **como** cada app escreve cada
 papel. Antes de criar uma classe, procure a do papel aqui e no app (`grep -n` no CSS).
 
 ## Os tokens de cada app
@@ -58,7 +58,7 @@ O fundo do campo varia de um grupo para o outro: num app, use sempre o token del
 
 ## A régua (para o teste de tela)
 
-Os três trechos são expressões: vão inteiros no `self.js(...)` (GerencIA, CorrerIA), no `pg.evaluate(...)` (InventarIA,
+Os três trechos são expressões: vão inteiros no método `js` do teste (GerencIA, CorrerIA), no `pg.evaluate(...)` (InventarIA,
 EconomIA, OdisseIA, os `e2e` dos apps em Lit) ou no `page.evaluate` dos `.mjs`. O `acha` entra no Shadow DOM dos apps em Lit.
 Troque só os seletores do fim. Rode o arquivo de teste da tela, nunca a bateria inteira.
 
@@ -120,5 +120,5 @@ O que rola de lado de propósito (as abas, uma fileira com rolagem) fica de fora
 
 Exemplo num teste do GerencIA (`apps/gerencia/tests/test_tela_*.py`), com a régua guardada num texto `REGUA` do teste e `%r` no lugar
 dos dois seletores: `self.assertEqual(self.js(REGUA % ("#app .g-fil-g .seg button", "#app .agrupar .seg button")), [])`
-(o botão de escolha novo contra o do Agrupar por da mesma tela). Testada no Chromium em 18/12/2026: acha o 13.5px e o
+(o botão de escolha novo contra o do Agrupar por da mesma tela). Ela acha a letra fora da escala e o
 ícone em cima, entra no Shadow DOM e mede os vãos.

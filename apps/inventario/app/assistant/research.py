@@ -1,9 +1,9 @@
 """O que a IA pesquisa: preço de mercado, avaliações, recursos, novidades e apps."""
 
 import json
-from ai import requests
+from ai import requests_inventario as requests
 from data import store
-from helpers import text
+from helpers import text_inventario as text
 from integrations import image_search
 from services import computer_apps
 from services import enabled
@@ -15,7 +15,7 @@ from services import opinion
 from services import phone_apps
 import settings
 from services import conserto as conserto_m
-from assistant import values
+from assistant import values_inventario as values
 
 
 def _preco_mercado(a) -> str:

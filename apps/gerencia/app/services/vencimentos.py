@@ -4,10 +4,10 @@ texto; quem manda, e guarda o que já foi, é o due_dates.py (vence_vez)."""
 import re
 from datetime import date, timedelta
 
-from integrations import avisos
 from services import calc
 from services import gratis
 from integrations import integracao
+from shared import aviso_celular
 
 HORA_RE = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
 HORA, DIAS, DIAS_ATE = "09:00", 1, 30
@@ -34,7 +34,7 @@ def limpar_ajustes(aj):
     for a in ASSUNTOS.values():
         aj[a["on"]] = aj.get(a["on"]) is True
         para = aj.get(a["para"]) if isinstance(aj.get(a["para"]), list) else []
-        aj[a["para"]] = list(dict.fromkeys(p for p in para if isinstance(p, str) and avisos.PESSOA_RE.match(p)))[:20]
+        aj[a["para"]] = list(dict.fromkeys(p for p in para if isinstance(p, str) and aviso_celular.PESSOA_RE.match(p)))[:20]
     h, n = str(aj.get("conta_aviso_hora") or ""), aj.get("conta_aviso_dias")
     aj["conta_aviso_hora"] = h if HORA_RE.fullmatch(h) else HORA
     aj["conta_aviso_dias"] = int(n) if isinstance(n, (int, float)) and not isinstance(n, bool) and 0 <= n <= DIAS_ATE and n == int(n) else DIAS

@@ -15,7 +15,7 @@ from apoio import APP, Cenario
 
 if APP not in sys.path:
     sys.path.insert(0, APP)
-from services import graficos as G  # noqa: E402
+from services import graficos_economia as G  # noqa: E402
 from test_graficos import ler_pdf  # noqa: E402
 
 SEMPRE = ["pago_acima", "economia", "gasto", "inflacao", "reposicao", "combustivel"]

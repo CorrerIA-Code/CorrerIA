@@ -10,7 +10,7 @@ from services import juntar
 from services import luz
 from services import pecas
 from data import clean
-from helpers import dates, text
+from helpers import dates, text_inventario as text
 from integrations import gerencia
 from services import market_price, news, warranty
 import settings

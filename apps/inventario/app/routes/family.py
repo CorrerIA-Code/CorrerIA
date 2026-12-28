@@ -3,17 +3,17 @@ import contextlib
 import os
 import re
 
-from ai import ferramentas
+from ai import ferramentas_inventario as ferramentas
 from services import juntar
 from shared import nfce
 from data import clean, files, store
-from helpers import dates, text
+from helpers import dates, text_inventario as text
 from integrations import apps as integrations_apps, economia, image_search
 from services import enabled
 import settings
 from integrations import codigo_barras
-from assistant import values
-from assistant import definitions
+from assistant import values_inventario as values
+from assistant import definitions_inventario as definitions
 
 
 def r_ferramentas_lista(h, query):

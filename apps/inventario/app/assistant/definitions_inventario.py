@@ -4,8 +4,8 @@ import re
 from datetime import date
 from datetime import timedelta
 from shared import manual
-from ai import requests
-from helpers import text
+from ai import requests_inventario as requests
+from helpers import text_inventario as text
 from integrations import gerencia
 from integrations import image_search
 from integrations import resolvia
@@ -19,7 +19,7 @@ from services import news_settings
 from services import phone_apps
 from services import warranty
 import settings
-from assistant import values
+from assistant import values_inventario as values
 from assistant import overview
 
 
@@ -124,7 +124,7 @@ def _d_resumo(on) -> str:
     return ("Visão geral: o total, "
             + ("os cômodos (id, código, quantos itens e quanto valem" + ("; com as zonas ligadas, as zonas" if on["zonas"] else "") + "), " if on["areas"] else "")
             + ("os bens (casa, terreno, carro), " if on["bens"] else "")
-            + ("os consumíveis (o que se gasta: pasta térmica, creme de barbear; sem quantidade e sem valor, com a duração "
+            + ("os consumíveis (o que se gasta: sabão em pó, filtro de café; sem quantidade e sem valor, com a duração "
                "estimada e as categorias deles, categorias_consumiveis), " if on["consumiveis"] else "")
             + "as categorias (id e nome), os itens mais valiosos e os últimos cadastrados. Comece por aqui: os ids servem nas outras ferramentas.")
 
@@ -162,13 +162,13 @@ def _d_buscar(on) -> str:
             + ("; num consumível, no lugar da quantidade e do valor, quanto dura, até quando (dura_ate), a validade e para que serve" if c else "") + "). Sem filtros, todos."
             + (" Com acaba_em_dias, só os consumíveis que acabam ou vencem até daqui a N dias (os que já acabaram também), primeiro os que acabam antes; "
                "com vencimento, só os de um grupo (esta semana, semana que vem, este mês…); com acaba_de e acaba_ate, os de um período qualquer. Para achar pelo uso "
-               "(o que temos para barbear?), busque só o começo da palavra do uso (barbea acha barbear e barbeador): ele vale no "
+               "(o que temos para barbear?), busque só o começo da palavra do uso (barbe acha barbear e barbeador): ele vale no "
                "nome e nos detalhes, onde fica o que é e para que serve." if c else ""))
 
 
 def _d_cadastrar(on) -> str:
     onde = [x for x, k in (("num cômodo", "areas"), ("em Bens: casa, terreno, carro", "bens"),
-                           ("em Consumíveis: o que se gasta e se compra de novo, como pasta térmica e creme de barbear", "consumiveis")) if on[k]]
+                           ("em Consumíveis: o que se gasta e se compra de novo, como sabão em pó e filtro de café", "consumiveis")) if on[k]]
     return ("Cadastra um ou mais itens " + onde[0] + (" (ou " + "; ou ".join(onde[1:]) + ")" if len(onde) > 1 else "") + ". Cada item ganha o próximo código"
             + (" do cômodo (ex.: SAL-013)" if on["areas"] else "") + "."
             + (" Valor: o de todas as unidades juntas; sem valor, fica 0." if on["patrimonio"] else "")

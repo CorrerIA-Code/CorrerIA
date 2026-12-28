@@ -5,9 +5,9 @@ import threading
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-from ai import requests, usage
+from ai import requests_economia as requests, usage
 from data import files as data_files
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from services import options
 import settings
 from shared import arquivos

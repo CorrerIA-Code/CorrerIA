@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from ai import meaning
 from assistant import common
 from data import config, files as data_files
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from matching import loose, vocabulary
 from search import brands, silent_stores
 from services import restock

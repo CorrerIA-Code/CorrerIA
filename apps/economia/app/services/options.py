@@ -1,6 +1,6 @@
 """O que está ligado nas opções, e a cor do app."""
 
-from services import graficos
+from services import graficos_economia as graficos
 from data import config, journal
 import state
 

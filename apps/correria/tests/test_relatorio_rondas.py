@@ -8,7 +8,7 @@ APP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app")
 if APP not in sys.path:
     sys.path.insert(0, APP)
 
-from reports import relatorio  # noqa: E402
+from reports import relatorio_correria as relatorio  # noqa: E402
 
 
 class TestRelatorioRondas(unittest.TestCase):

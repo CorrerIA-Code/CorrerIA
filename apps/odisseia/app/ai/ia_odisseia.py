@@ -9,7 +9,7 @@ import json
 import re
 from datetime import datetime
 
-from ai import ferramentas as F
+from ai import ferramentas_odisseia as F
 from shared import manual as M
 
 RODADAS = 4

@@ -24,7 +24,7 @@ class TestFrases(UnitBase):
     def test_o_app(self):
         """Todo app da família é «o»: o CronologIA, o MemorIA, o EconomIA… (a CorrerIA Code, a marca, é «a»)"""
         errado = re.compile(r"\b(?:[Aa]|[Dd]a|[Nn]a|[Pp]ela|[Àà]) (?:CronologIA|MemorIA|EconomIA|OdisseIA|GerencIA|ResolvIA|InventarIA|CorrerIA)\b(?! Code)")
-        for partes in (("app", "web", "app.js"), ("app", "ai", "requests.py"), ("DOCS.md",), ("README.md",)):
+        for partes in (("app", "web", "app.js"), ("app", "ai", "requests_inventario.py"), ("DOCS.md",), ("README.md",)):
             achou = [m.group(0) for m in errado.finditer(le(*partes))]
             self.assertEqual(achou, [], partes[-1])
 
@@ -44,9 +44,9 @@ class TestFrases(UnitBase):
 
     def test_grafico_do_valor(self):
         """O nome diz o que o gráfico mostra; o código dele (o que a casa já guardou) não muda."""
-        self.assertIn("Valor dos bens daqui a um ano", le("app", "services", "graficos.py"))
-        self.assertIn("Valor dos bens daqui a um ano", le("app", "reports", "relatorio.py"))
-        self.assertIn('"id": "depreciacao", "titulo": "Valor dos bens daqui a um ano"', le("app", "services", "graficos.py"))
+        self.assertIn("Valor dos bens daqui a um ano", le("app", "services", "graficos_inventario.py"))
+        self.assertIn("Valor dos bens daqui a um ano", le("app", "reports", "relatorio_inventario.py"))
+        self.assertIn('"id": "depreciacao", "titulo": "Valor dos bens daqui a um ano"', le("app", "services", "graficos_inventario.py"))
 
     def test_repositorio(self):
         y = le("repository.yaml")

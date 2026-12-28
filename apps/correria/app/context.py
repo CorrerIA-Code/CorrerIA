@@ -1,17 +1,18 @@
 """As peças do app, criadas uma vez só: cada ligação com um app, um site, uma IA. O server.py importa este arquivo primeiro."""
+from shared.depois import depois
 from shared import fala
 import json
 import os
 
 from integrations import agendas
-from services import ano
+from services import ano_correria as ano
 from integrations import apps
 from ai import central
 from integrations import chrome
 from integrations import emails_gov
-from ai import ferramentas
+from ai import ferramentas_correria as ferramentas
 from integrations import google_conta
-from ai import ia
+from ai import ia_correria as ia
 from services import indicadores
 from ai import mcp
 from integrations import microsoft_conta
@@ -34,7 +35,7 @@ from board import screen
 
 APPS = apps.Apps(settings.SHARE_DIR, settings.log)
 # O YouTube da Tela cheia (os Recentes e o pedido da IA)
-YT = youtube.YouTube(os.path.join(settings.DATA_DIR, "youtube.json"), lambda arq, txt: store.gravar_arquivo(arq, txt), settings.log)
+YT = youtube.YouTube(os.path.join(settings.DATA_DIR, "youtube.json"), depois(store, "gravar_arquivo"), settings.log)
 # O Chrome virtual (o neko na imagem do amd64), ligado só quando a Tela cheia pede, com a opção ligada
 CHROME = chrome.Chrome(settings.DATA_DIR, settings.log, settings.SUPERVISOR, settings.TOKEN or "", ligado=lambda: config.ler_config()["chrome_on"])
 NB = notebook.Notebook(os.path.join(settings.DATA_DIR, "notebook.json"), settings.SHARE_DIR, settings.log, ligado=lambda: config.ler_config()["notebook_on"])  # O Gemini Notebook (só mandar)
@@ -48,14 +49,14 @@ PLAN = planilhas.Planilhas(GOOGLE, os.path.join(settings.DATA_DIR, "planilhas_es
 # Os e-mails do governo do Gmail, com a mesma conta. As escolhas vão no backup; o que chegou, não
 EMAILS_ARQ = os.path.join(settings.DATA_DIR, "emails_gov.json")
 EMAILS = emails_gov.Emails(GOOGLE, os.path.join(settings.DATA_DIR, "emails_gov_estado.json"), lambda: store.ler_json(EMAILS_ARQ),
-                           lambda d: store.gravar_arquivo(EMAILS_ARQ, json.dumps(d, ensure_ascii=False)), lambda pedido: government_emails.ia_dos_emails(pedido),
-                           lambda it: government_emails.chegou_email(it), settings.log, ia_agenda=lambda pedido: government_emails.ia_do_compromisso(pedido), agenda_falta=lambda: government_emails.agenda_falta(),
-                           ia_entrega=lambda pedido: parcels.ia_da_encomenda(pedido), entrega_falta=lambda: parcels.entrega_falta())
+                           lambda d: store.gravar_arquivo(EMAILS_ARQ, json.dumps(d, ensure_ascii=False)), depois(government_emails, "ia_dos_emails"),
+                           depois(government_emails, "chegou_email"), settings.log, ia_agenda=depois(government_emails, "ia_do_compromisso"), agenda_falta=depois(government_emails, "agenda_falta"),
+                           ia_entrega=depois(parcels, "ia_da_encomenda"), entrega_falta=depois(parcels, "entrega_falta"))
 # As agendas do Google e do Outlook e as listas do Google Tasks, só no site próprio com a base nele (site/app/lib/fora.js)
 AGENDAS_ARQ = os.path.join(settings.DATA_DIR, "agendas.json")
 MICROSOFT = microsoft_conta.Conta(os.path.join(settings.DATA_DIR, "microsoft.json"), settings.log)
 AGENDAS = agendas.Agendas({"google": GOOGLE, "outlook": MICROSOFT}, lambda: store.ler_json(AGENDAS_ARQ), lambda d: store.gravar_arquivo(AGENDAS_ARQ, json.dumps(d, ensure_ascii=False)),
-                          lambda contas: calendars.site_agendas(contas), settings.log)
+                          depois(calendars, "site_agendas"), settings.log)
 IND = indicadores.Indicadores(lambda: APPS, settings.log)  # Os números de todos os apps (a Conversa e os gráficos da casa)
 ANO = ano.OAno(IND, settings.log)  # O ano da casa, um cartão por app
 
@@ -73,16 +74,16 @@ FERR = ferramentas.Ferramentas(lambda: APPS, settings.log, casa=lambda: app_tool
                                youtube=lambda: (YT, config.ler_config()["youtube_chave"], settings.agora_iso()) if youtube_player.youtube_ligado() else None,
                                # O terceiro item diz se a ferramenta aparece agora (a IA e o MCP só veem o que está ligado; as Opções e o Backup
                                # sempre, para a pessoa poder ligar de novo)
-                               proprias=[(app_tools.RONDAS_F, lambda args, pessoa: round_tools.texto_rondas(pessoa), lambda: config.rondas_ligadas()),
+                               proprias=[(app_tools.RONDAS_F, lambda args, pessoa: round_tools.texto_rondas(pessoa), depois(config, "rondas_ligadas")),
                                          (app_tools.LEMBRANCAS_F, lambda args, pessoa: memory.texto_lembrancas(args.get("busca")), lambda: config.ler_config()["ia_on"]),
                                          (app_tools.ESQUECER_F, lambda args, pessoa: memory.esquecer_frase(args.get("frase")), lambda: config.ler_config()["ia_on"]),
                                          (app_tools.QUADRO_F, lambda args, pessoa: screen.quadro_texto(), lambda: config.ler_config()["quadros_on"]),
                                          (app_tools.MUDAR_QUADRO_F, lambda args, pessoa: screen.quadro_mudar(args), lambda: config.ler_config()["quadros_on"]),
                                          (app_tools.COMO_USAR_F, lambda args, pessoa: app_tools.como_usar(args.get("pergunta"))),
                                          (app_tools.OPCOES_F, lambda args, pessoa: round_tools.texto_opcoes()), (app_tools.MUDAR_OPCOES_F, lambda args, pessoa: round_tools.mudar_opcoes(args)),
-                                         (app_tools.ETAPAS_F, lambda args, pessoa: round_tools.texto_etapas_prontas(args), lambda: config.rondas_ligadas()),
-                                         (app_tools.VER_RONDA_F, lambda args, pessoa: round_tools.texto_ver_ronda(args.get("ronda")), lambda: config.rondas_ligadas()),
-                                         (app_tools.EDITAR_RONDA_F, lambda args, pessoa: round_tools.editar_ronda(args), lambda: config.rondas_ligadas()),
+                                         (app_tools.ETAPAS_F, lambda args, pessoa: round_tools.texto_etapas_prontas(args), depois(config, "rondas_ligadas")),
+                                         (app_tools.VER_RONDA_F, lambda args, pessoa: round_tools.texto_ver_ronda(args.get("ronda")), depois(config, "rondas_ligadas")),
+                                         (app_tools.EDITAR_RONDA_F, lambda args, pessoa: round_tools.editar_ronda(args), depois(config, "rondas_ligadas")),
                                          (app_tools.BACKUP_F, lambda args, pessoa: f"Backup salvo em share/correria/backups/{backup.fazer_backup()}."),
                                          (app_tools.INDICADORES_F, lambda args, pessoa: json.dumps(IND.para_ia(), ensure_ascii=False, separators=(",", ":"))),
                                          (app_tools.COTAS_F, lambda args, pessoa: app_tools.texto_cotas()),
@@ -92,9 +93,9 @@ FERR = ferramentas.Ferramentas(lambda: APPS, settings.log, casa=lambda: app_tool
                                          (app_tools.ATUALIZAR_PLANILHA_F, lambda args, pessoa: PLAN.atualizar(args.get("lista")),
                                           lambda: config.ler_config()["planilhas_on"] and GOOGLE.conectado()),
                                          (app_tools.EMAILS_F, lambda args, pessoa: government_emails.texto_emails(pessoa), lambda: EMAILS.escolhas()["on"]),
-                                         (app_tools.TRATAR_EMAIL_F, lambda args, pessoa: government_emails.tratar_email(args, pessoa), lambda: EMAILS.escolhas()["on"]),
+                                         (app_tools.TRATAR_EMAIL_F, depois(government_emails, "tratar_email"), lambda: EMAILS.escolhas()["on"]),
                                          (app_tools.ENCOMENDAS_F, lambda args, pessoa: parcels.texto_encomendas(), lambda: EMAILS.le_entregas()),
-                                         (app_tools.MUDAR_ENCOMENDA_F, lambda args, pessoa: parcels.tratar_encomenda(args, pessoa), lambda: EMAILS.le_entregas()),
+                                         (app_tools.MUDAR_ENCOMENDA_F, depois(parcels, "tratar_encomenda"), lambda: EMAILS.le_entregas()),
                                          (app_tools.ALEXAS_F, lambda args, pessoa: app_tools.texto_alexas(), lambda: alexa_devices.ALEXA.ligada()),
                                          (app_tools.FALAR_ALEXA_F, lambda args, pessoa: app_tools.ferr_falar_alexa(args), lambda: alexa_devices.ALEXA.ligada()),
                                          (app_tools.ALARME_ALEXA_F, lambda args, pessoa: app_tools.ferr_alarme_alexa(args), lambda: alexa_devices.ALEXA.ligada()),
@@ -106,8 +107,8 @@ FERR = ferramentas.Ferramentas(lambda: APPS, settings.log, casa=lambda: app_tool
 AGENTE = ia.Agente(FERR, home_ai.chamar_ia, settings.log, simulada=settings.DEV and not settings.TOKEN, pesquisar=home_ai.pesquisar_internet, ler=home_ai.ler_arquivo_ia, lembrancas=lambda: [x["texto"] for x in memory.lembrancas()])
 
 
-RELOGIO = relogio.Relogio(FERR, lambda: APPS, lambda: home_assistant.pessoas_ha(), lambda corpo, pessoa, login: screen_chat.conversar_uma_vez(corpo, pessoa, login),
-                          lambda: config.ler_config()["ia_on"], app_tools.SIM_RE.match, lambda t: answer.erro_para_gente(t))  # o aplicativo do relógio (apk/relogio)
+RELOGIO = relogio.Relogio(FERR, lambda: APPS, depois(home_assistant, "pessoas_ha"), depois(screen_chat, "conversar_uma_vez"),
+                          lambda: config.ler_config()["ia_on"], app_tools.SIM_RE.match, depois(answer, "erro_para_gente"))  # o aplicativo do relógio (apk/relogio)
 FERR_DAQUI = ferramentas.SoDaqui(FERR)  # As IAs conectadas e a voz não usam os MCPs de fora
 MCP = mcp.Servidor(FERR_DAQUI, settings.VERSAO, mcp_server.instrucoes_mcp, ao_gravar=mcp_server.registrar_mcp, lembrancas=lambda: [x["texto"] for x in memory.lembrancas()],
                    espera_sim=mcp_server.espera_sim_mcp, aprovacoes=mcp_server.APROVACOES, ao_ler=lambda quem, f: mcp_server.ACESSOS.leu(quem["id"], f),

@@ -10,7 +10,7 @@ from tests import test_oauth as TO, test_servidor as TS
 from tests.base import AppFalso, ServidorFalso, FERRAMENTAS_FALSAS, diz_quem_administra, pasta_temp, pelo_painel
 from tests.test_mcp import rpc
 from integrations import apps as A
-from ai import ferramentas as F
+from ai import ferramentas_correria as F
 from ai import mcp as M
 
 S = TS.S

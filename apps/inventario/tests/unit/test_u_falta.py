@@ -6,9 +6,9 @@ import unittest
 from _boot import UnitBase, server as S
 from test_u_nota_1216 import Base as Nota1216
 
-from ai import ferramentas as F
-from assistant import definitions  # noqa: E402
-from assistant import values  # noqa: E402
+from ai import ferramentas_inventario as F
+from assistant import definitions_inventario as definitions  # noqa: E402
+from assistant import values_inventario as values  # noqa: E402
 
 # (os detalhes do item, os nomes dos anexos, tem a nota?)
 NOTAS = (

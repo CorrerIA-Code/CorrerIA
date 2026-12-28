@@ -10,7 +10,7 @@ import unittest.mock as mock
 from tests.base import AppFalso, pasta_temp, porta_livre
 from tests.test_rondas import Base, S, ferr
 from integrations import apps as A
-from ai import ferramentas as F
+from ai import ferramentas_correria as F
 from services import rondas
 
 

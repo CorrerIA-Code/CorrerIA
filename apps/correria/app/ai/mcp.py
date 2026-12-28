@@ -3,7 +3,7 @@ JSON-RPC 2.0. Aqui só o protocolo: initialize, ping, tools/list e tools/call, c
 resources/read, com a página das telas (telas_ia.py). O login fica no oauth.py; o HTTP, no mcp_server.py."""
 import json
 
-from ai import ferramentas as F
+from ai import ferramentas_correria as F
 
 VERSOES = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 # O que espera o Sim da pessoa (Servidor.espera_sim) não é feito por aqui: numa IA de fora não há onde tocar no Sim

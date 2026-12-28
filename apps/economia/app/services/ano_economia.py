@@ -2,7 +2,7 @@
 a chave começa desligada. O registro de gastos guarda 400 dias: o ano passado só aparece inteiro até o começo do ano. O formato é o mesmo
 nos 8 apps: {app, ano, desde, ate, feito: {n, um, muitos}, pessoas: {nome: n}, meses: {"2026-07": n}, mais: [frase] [, dinheiro:
 [frase]]}."""
-from services import graficos as G
+from services import graficos_economia as G
 
 
 def da_casa(gastos, pagos, precos, ano, hoje, dinheiro=False):

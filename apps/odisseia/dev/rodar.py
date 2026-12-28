@@ -34,7 +34,7 @@ if "--vazio" not in sys.argv:
     d = S.ler()
     for tipo, nome in (("filme", "Para ver em família"), ("filme", "Clássicos"), ("serie", "Para ver a dois"), ("jogo", "Para jogar junto"), ("livro", "Para ler nas férias")):
         S.R.mudar_categorias(d, {"acao": "nova", "tipo": tipo, "nome": nome})
-    S.salvar(d)
+    S.salvar_titulos(d)
     serie = next(t for t in d["titulos"] if t["tmdb"] == 202)
     S.mudar_titulo({"acao": "mudar", "id": serie["id"], "campos": {"temp": 1, "ep": 3, "categoria": d["categorias"]["serie"][0]["id"]}})
     # 0.54.0: a Steam de mentira conectada, o Menor preço (CheapShark de mentira) e o Grátis na Epic

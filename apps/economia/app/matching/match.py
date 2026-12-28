@@ -1,7 +1,7 @@
 """O produto da loja é o item da lista?."""
 import re
 
-from helpers import text
+from helpers import text_economia as text
 from matching import item_name, loose, vocabulary
 from stores import direct as stores_direct
 

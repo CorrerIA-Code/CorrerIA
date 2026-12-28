@@ -11,8 +11,8 @@ from tests.fakes import porta_fechada
 S = importar_servidor()
 from integrations import brasilapi as B  # noqa: E402
 from services import calc  # noqa: E402
-from ai import ferramentas as F  # noqa: E402
-from assistant import definitions  # noqa: E402
+from ai import ferramentas_gerencia as F  # noqa: E402
+from assistant import definitions_gerencia as definitions  # noqa: E402
 
 FER_2026 = [{"date": k, "name": v, "type": "national", "weekday": ""} for k, v in calc.feriados_calculados(2026).items()]
 BANCOS = ([{"ispb": "00000000", "name": "BCO DO BRASIL S.A.", "code": 1, "fullName": "Banco do Brasil S.A."},

@@ -9,7 +9,7 @@ import urllib.error
 import unittest.mock as mock
 
 from tests.test_ajudante import Oficina
-from tests.test_quadro import Base, S, pedir
+from tests.test_quadro import Base, S, pedir_url
 from tests.test_tela_166 import Tela166
 from tests.test_tela_172 import CasaEmDia
 from integrations import ajudante as A
@@ -253,9 +253,9 @@ class ComOAjudante(Oficina):
         self.espera(lambda: ped()["passos"])
         prog.parar(ped()["id"])
         self.espera(lambda: ped()["estado"] == "parado")
-        self.assertEqual([pedir(base + r, "POST", {"a": 1})[0] for r in ("/ajudante/vez", "/ajudante/entrar", "/ajudante/outra")], [401, 403, 404])
+        self.assertEqual([pedir_url(base + r, "POST", {"a": 1})[0] for r in ("/ajudante/vez", "/ajudante/entrar", "/ajudante/outra")], [401, 403, 404])
         with mock.patch.object(P, "MAX_CORPO", 3):
-            self.assertEqual(pedir(base + "/ajudante/vez", "POST", {"a": 1})[0], 413)
+            self.assertEqual(pedir_url(base + "/ajudante/vez", "POST", {"a": 1})[0], 413)
 
     def espera(self, f, seg=40):
         fim = time.monotonic() + seg
@@ -284,7 +284,7 @@ def ligar_pc(p, **programas):
 
 class NoServidor(Base):
     def post(self, rota, corpo):
-        st, r = pedir(self.url + "/api/programar/" + rota, "POST", corpo, self.CAB)
+        st, r = pedir_url(self.url + "/api/programar/" + rota, "POST", corpo, self.CAB)
         return st, json.loads(r)
 
     def test_as_rotas(self):
@@ -306,12 +306,12 @@ class NoServidor(Base):
         self.assertEqual((st, r["ia"], r["fora"]), (200, "claude", ["c" * 12]))
         self.assertEqual([self.post("opcoes", c)[0] for c in ({"ia": "x"}, {"fora": "x"}, {"fora": ["x"]})], [400] * 3)
         self.assertEqual(self.post("outra", {})[0], 404)
-        self.assertEqual(json.loads(pedir(self.url + "/api/estado", cab=self.CAB)[1])["prog"], {"tem": True, "ligado": True, "andando": 1})
+        self.assertEqual(json.loads(pedir_url(self.url + "/api/estado", cab=self.CAB)[1])["prog"], {"tem": True, "ligado": True, "andando": 1})
         self.assertEqual(self.post("tirar", {"id": m})[1]["maquinas"], [])
         self.assertEqual(self.post("apagar", {"id": pid})[0], 200)
-        self.assertEqual(json.loads(pedir(self.url + "/api/programar", cab=self.CAB)[1])["maquinas"], [])
+        self.assertEqual(json.loads(pedir_url(self.url + "/api/programar", cab=self.CAB)[1])["maquinas"], [])
         with mock.patch.object(S.administra, "administra", return_value=False):
-            self.assertEqual([pedir(self.url + "/api/programar", cab=self.CAB)[0]] + [self.post(r, {})[0] for r in ("pedir", "baixar", "responder", "diferenca")], [403] * 5)
+            self.assertEqual([pedir_url(self.url + "/api/programar", cab=self.CAB)[0]] + [self.post(r, {})[0] for r in ("pedir", "baixar", "responder", "diferenca")], [403] * 5)
 
     def test_o_aviso_no_celular(self):
         with mock.patch.object(S, "_meu_celular", return_value={"celulares": ["c1"]}) as eu, mock.patch.object(S, "mandar_aviso") as m:

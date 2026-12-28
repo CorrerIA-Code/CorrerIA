@@ -5,8 +5,8 @@ O que um app grava para o outro. O contrato do CorrerIA está em `contract.md`; 
 ## Os apps conversam
 
 - Pela pasta `/share` do Home Assistant e por eventos. Mudar um formato exige mudar o outro app junto.
-- **O outro app fechado** (26/12, com os 8 ligados entre si e fechados um por vez): o que uma pessoa manda a outro app nunca se
-  perde em silêncio. O que dá para esperar fica numa fila (no `/data`, ou no `recados.json` do `shared/recados.js`) e vai quando
+- **O outro app fechado**: o que uma pessoa manda a outro app nunca se
+  perde em silêncio. O que dá para esperar fica numa fila (no `/data`, ou no `recados.json` do `shared/node/recados.js`) e vai quando
   ele volta, uma vez só e com o dia em que foi feito, e a tela diz que vai depois: um evento não chega a um app fechado. O que
   ele recusa sai da fila, e o que alguém mudou lá depois vale mais. O que não dá para esperar falha na hora, com «O GerencIA não
   respondeu. Espere um pouco e tente de novo.»; a gravação que pode ter chegado não vai de novo sozinha. O que se lê do outro

@@ -7,10 +7,10 @@ import urllib.request
 from datetime import date, datetime
 
 from services import assinaturas
-from integrations import avisos
+from integrations import avisos_gerencia as avisos
 from shared import internet
 from services import oportunidades
-from ai import prompts, requests, usage
+from ai import prompts, requests_gerencia as requests, usage
 from data import store
 from integrations import home_assistant
 from services import benefits, due_dates, promotions, savings_tips, work_hours

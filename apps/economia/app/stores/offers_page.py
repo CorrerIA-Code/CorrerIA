@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 from ai import search_prompts
 from data import files as data_files
 from flyers import weekly
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from integrations import web
 from matching import match, size, vocabulary
 from search import direct as search_direct, results, silent_stores

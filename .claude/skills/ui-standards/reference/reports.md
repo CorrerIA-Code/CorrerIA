@@ -11,8 +11,7 @@ como no Mais e na barra lateral, nunca «Relatório do inventário» ou «da age
 Android não imprime: o PDF é feito pelo servidor e baixado (**Baixar PDF**). No PDF, o emoji de um nome sai (a letra dele
 não tem o desenho) e o resto continua: a seta, o ≥, o acento; nunca um «?» no lugar.
 
-- **O relatório é uma tela do app** (à escolha: "Igual ao InventarIA"; o modelo é o
-  `#/relatorio` do InventarIA): a rota dele, com a barra lateral do computador e o alto de toda tela (o ‹ Mais), o
+- **O relatório é uma tela do app** (o modelo é o `#/relatorio` do InventarIA): a rota dele, com a barra lateral do computador e o alto de toda tela (o ‹ Mais), o
   **Baixar PDF** em cima e o relatório embaixo, sem sair do app nem recarregar a página; o Voltar volta para a tela de
   onde saiu, como em qualquer tela.
 - **O relatório não fecha**: os cartões do relatório ficam sempre abertos, sem a seta e sem o **Abrir tudo**; o toque no

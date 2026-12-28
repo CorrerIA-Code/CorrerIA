@@ -60,7 +60,7 @@ class Pago(Rotas):
         self.assertEqual(self.gastos(), [{"loja": "Mercado Solaris", "total": 45.9, "fonte": "compra"}], "o total uma vez só")
         self.assertEqual(self.gastos("2026-10-01"), [{"loja": "Mercado Lume", "total": 22.0, "fonte": "item", "produto": "arroz 5 kg"}])
         self.assertEqual((self.pagos()["cafe pilao 500 g"], self.pagos()["leite integral"]), ([[HOJE, 18.9, "Mercado Solaris"]], [[HOJE, 4.5, "Mercado Solaris"]]))
-        from services import graficos
+        from services import graficos_economia as graficos
         mes = next(m for m in graficos.gasto(S.gastos_ler(HOJE), HOJE)["meses"] if m["mes"] == "2026-11")
         self.assertEqual(mes["total"], 45.9, "e nos Gráficos")
         self.desfaz(k)

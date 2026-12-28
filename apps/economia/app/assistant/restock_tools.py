@@ -5,7 +5,7 @@ from datetime import datetime
 
 from assistant import common
 from data import config, export
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from services import popular_pharmacy, restock
 from assistant import schema
 

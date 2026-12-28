@@ -1,9 +1,10 @@
 """Os avisos no celular."""
+from shared.depois import depois
 from shared import pessoas_cor
 
 from services import avisos
 from data import config, files as data_files
-from helpers import text
+from helpers import text_economia as text
 from integrations import home_assistant
 from services import price_drop
 import settings
@@ -11,7 +12,7 @@ from stores import benefits, routine
 from shared import ws_ha
 
 AVISOS = avisos.Avisos(lambda metodo, caminho, corpo=None: home_assistant.ha_api(metodo, caminho, corpo, timeout=15),
-                       lambda comando: ws_ha.perguntar(settings.HA_WS, home_assistant.token_ha(), comando), lambda m: settings.log(m))
+                       lambda comando: ws_ha.perguntar(settings.HA_WS, home_assistant.token_ha(), comando), depois(settings, "log"))
 
 
 def avisar(cfg, k, texto, grupo, canal, caminho="/mais/lojas"):

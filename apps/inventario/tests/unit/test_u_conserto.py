@@ -8,8 +8,8 @@ import unittest.mock as mock
 from _boot import UnitBase, server as S
 
 from services import conserto as C
-from ai import ferramentas as F
-from assistant import values  # noqa: E402
+from ai import ferramentas_inventario as F
+from assistant import values_inventario as values  # noqa: E402
 
 HOJE = date(2026, 12, 27)
 iso = lambda n: (HOJE + timedelta(days=n)).isoformat()  # noqa: E731

@@ -15,7 +15,7 @@ from apoio import APP, Cenario, categoria
 
 if APP not in sys.path:
     sys.path.insert(0, APP)
-from services import graficos as G  # noqa: E402
+from services import graficos_economia as G  # noqa: E402
 
 HOJE = "2026-12-14"
 

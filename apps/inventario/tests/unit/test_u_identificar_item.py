@@ -151,7 +151,7 @@ class IdentificarItemUnit(UnitBase):
         self.assertNotIn("buscaEscolhaHtml(", js)
         self.assertNotIn("ligarBuscaEscolha(", js)
         # Relatório: sem a seção dos consumíveis com mostrar_cons=False (o gráfico Consumíveis por categoria saiu; só contava)
-        from reports import relatorio
+        from reports import relatorio_inventario as relatorio
         rooms = [{"id": "sala", "name": "Sala", "code": "SAL", "order": 0}]
         items = [{"id": "s1", "room": "sala", "seq": 1, "name": "Sofá", "cat": "moveis", "value": 1000, "qty": "1"}]
         d = relatorio.dados(rooms, items, {"moveis": "Móveis"}, consumiveis=[{"id": "c1", "room": "cons", "seq": 1, "name": "Sabonete", "cat": "c-higiene", "dur": 30}],

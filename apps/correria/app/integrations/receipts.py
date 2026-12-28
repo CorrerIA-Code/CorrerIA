@@ -1,7 +1,7 @@
 """O cupom fiscal pelo Chrome virtual."""
 
 from integrations import chrome
-from ai import ia
+from ai import ia_correria as ia
 from shared import nfce
 from services import rondas
 from ai import answer

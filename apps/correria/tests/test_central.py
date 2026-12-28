@@ -15,7 +15,7 @@ from http.server import ThreadingHTTPServer
 import unittest.mock as mock
 
 from tests.base import importar_servidor, ServidorFalso, apagar_pasta, remover
-from tests.test_servidor import pedir
+from tests.test_servidor import pedir_url
 
 S = importar_servidor()
 from ai import central as C  # noqa: E402
@@ -225,7 +225,7 @@ class Base(unittest.TestCase):
 
     def central(self, rota, corpo, app="economia", chave=CHAVE_APP):
         cab = {"X-App": app, "Authorization": "Bearer " + chave} if app else {}
-        st, r = pedir(self.url + "/api/central/" + rota, "POST", corpo, cab)
+        st, r = pedir_url(self.url + "/api/central/" + rota, "POST", corpo, cab)
         return st, json.loads(r or b"{}")
 
     @property
@@ -290,7 +290,7 @@ class TestGravar(unittest.TestCase):
 
 class TestChaves(Base):
     def post(self, rota, corpo):
-        st, r = pedir(self.url + "/api/" + rota, "POST", corpo)
+        st, r = pedir_url(self.url + "/api/" + rota, "POST", corpo)
         return st, json.loads(r or b"{}")
 
     def test_salvar_e_testar(self):
@@ -361,7 +361,7 @@ class TestAcesso(Base):
             st, r = self.central(rota, corpo)
             self.assertEqual(st, 400, (rota, corpo, r))
             self.assertTrue(r["erro"])
-        st, r = pedir(self.url + "/api/central/embeddings", "POST", b"{nao json", {"X-App": "economia", "Authorization": "Bearer " + CHAVE_APP})
+        st, r = pedir_url(self.url + "/api/central/embeddings", "POST", b"{nao json", {"X-App": "economia", "Authorization": "Bearer " + CHAVE_APP})
         self.assertEqual(st, 400)
         cab = {"X-App": "economia", "Authorization": "Bearer " + CHAVE_APP}
         self.assertEqual(S.CENTRAL.atender("/api/central/buscar", cab, [1], {"central_apps": True})[0], 400)

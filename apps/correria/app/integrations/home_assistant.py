@@ -7,7 +7,7 @@ import urllib.request
 
 from integrations import apps
 from integrations import casa
-from ai import ia
+from ai import ia_correria as ia
 from integrations import whatsapp
 from ai import home_ai
 import context

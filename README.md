@@ -77,6 +77,6 @@ Para desenvolver, comece pelo [AGENTS.md](AGENTS.md).
 - [neko](https://github.com/m1k1o/neko), o Chrome virtual do CorrerIA (Apache-2.0).
 - Os dados de cada módulo (TMDB, IGDB, Banco Central, ANP, Open Food Facts e outros) estão no manual dele.
 
-Licença: PolyForm Strict 1.0.0 (ver o código e usar sem fins comerciais; não vender, não distribuir, não modificar). Veja o [LICENSE](LICENSE). O que é de terceiros segue a licença de cada um: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Achou uma falha de segurança? Veja o [SECURITY.md](SECURITY.md).
+Licença: PolyForm Strict 1.0.0 (ver o código e usar sem fins comerciais; não vender, não distribuir, não modificar). Veja o [LICENSE](LICENSE). O que é de terceiros segue a licença de cada um: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Achou uma falha de segurança? Veja o [SECURITY.md](SECURITY.md). Quer contar um problema ou uma ideia? Veja [como contribuir](CONTRIBUTING.md).
 
 Feito por **CorrerIA Code**.

@@ -1,9 +1,9 @@
 """A pergunta só sobre os itens que ficaram sem preço."""
 import time
 
-from ai import requests, search_prompts, usage
+from ai import requests_economia as requests, search_prompts, usage
 from flyers import store_site
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from search import results
 from services import tastes
 import settings

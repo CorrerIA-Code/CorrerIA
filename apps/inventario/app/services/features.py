@@ -2,9 +2,9 @@
 import re
 import threading
 
-from ai import requests, web_photos
+from ai import requests_inventario as requests, web_photos
 from data import files, restore, store
-from helpers import dates, text
+from helpers import dates, text_inventario as text
 from integrations import web_pages
 from services import news
 import settings

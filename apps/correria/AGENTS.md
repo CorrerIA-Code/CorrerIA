@@ -11,13 +11,13 @@ casa e a criação clara vão na hora; o resto, só depois do «sim» da pessoa.
 ## Como é feito
 
 - **O servidor** é Python, só com a biblioteca padrão. O `app/server.py` abre duas portas: a do painel (8099) e a pública (8443, https: o webhook do
-  WhatsApp, o MCP e o login). Cada assunto tem o seu arquivo em `app/`.
-- **A tela** é JavaScript puro, em partes por assunto na `web/` (`core`, `api`, `helpers`, `components`, `screens`, `styles`), que o `tools/build.py` junta no `app/www/app.js` e no
-  `styles.css`, na ordem do `web/order.json`: não edite os gerados. Uma função só em volta de tudo (as ações por `data-a`; tudo vem de `/api/estado`).
+  WhatsApp, o MCP e o login). Cada assunto tem o seu arquivo nas pastas do `app/`.
+- **A tela** é JavaScript puro, em partes por assunto na `web/` (`core`, `api`, `helpers`, `components`, `screens`, `styles`), que o `tools/build.py` junta num
+  JavaScript e num CSS em `app/www/`, na ordem do `web/order.json`: não edite os gerados. Uma função só em volta de tudo (as ações por `data-a`; tudo vem de `/api/estado`).
 - **A porta do painel só atende o Home Assistant** (`PERMITIDOS`), nunca a própria máquina: o Chrome virtual roda nela, e um site aberto ali mandaria
   pedidos como se fosse o painel. Nada daqui pode chamar o 8099 por dentro; nos testes, sem o `DEV`, use o `pelo_painel(S)` do `tests/base.py`.
 - **Quem abre**: nasce só para quem administra, porque aqui ficam o token da Meta, a chave secreta, os números das pessoas e a aprovação das IAs
-  conectadas. É conferido em cada pedido do Ingress (`acesso.py`).
+  conectadas. É conferido em cada pedido do Ingress (`shared/python/acesso.py`).
 - **Os dados**: `/data/config.json` (as chaves e as escolhas), o banco `/data/correria.db` (as conversas, as rondas, o uso) e `/data/mcp.json` (as conexões,
   com os tokens só em hash), todos com permissão 600.
 - **O contrato com os outros apps** está nos `contract*.md` da skill `ai-standards`. Mudar um formato exige mudar os outros apps na mesma versão.
@@ -62,5 +62,5 @@ Assistant, a IA é simulada (`ia.simulado`: "lança 25 de padaria" propõe, uma 
 | Rondas, Quadros, Hoje nos apps, kWh | `docs/rules/rounds-and-boards.md` |
 | A Tela cheia e o YouTube | `docs/rules/fullscreen.md` |
 | Os dados, o que não abre, as chaves, os cabeçalhos | `docs/rules/data.md` |
-| Onde fica cada coisa | `docs/rules/structure.md` |
+| Onde fica cada coisa | `docs/technical/structure.md`, na raiz, e o `python3 tools/code_map.py correria [palavra]` |
 | Os testes | `tests/README.md` e a skill `testing` |

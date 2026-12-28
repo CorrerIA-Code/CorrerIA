@@ -3,10 +3,10 @@
 import re
 from data import store
 from helpers import dates
-from helpers import text
+from helpers import text_inventario as text
 from services import enabled
 from services import conferencia as conferencia_m
-from assistant import values
+from assistant import values_inventario as values
 from assistant import items as assistant_items
 
 

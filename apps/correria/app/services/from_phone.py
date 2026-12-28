@@ -10,7 +10,7 @@ from datetime import datetime
 
 from integrations import apps
 from services import aprovar
-from integrations import avisos
+from integrations import avisos_correria as avisos
 from integrations import celular
 from shared import ws_ha
 from ai import mcp_server

@@ -1,12 +1,12 @@
 """Rotas: o inventário, os itens, os cômodos e as categorias."""
 from shared import acesso
 
-from services import graficos
+from services import graficos_inventario as graficos
 from shared import nfce
 from integrations import nota_email
-from ai import requests
+from ai import requests_inventario as requests
 from data import backup, store
-from helpers import text
+from helpers import text_inventario as text
 from integrations import apps as integrations_apps, cronologia, economia, gerencia, image_search, memoria, notebook, notify, resolvia
 from services import (
     access, devices, email_receipt, enabled, manual_recall, news, news_settings, numbers,

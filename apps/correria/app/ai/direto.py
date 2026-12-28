@@ -19,7 +19,7 @@ import time
 
 from integrations import apps as A
 from ai import escopo as E
-from ai import ia
+from ai import ia_correria as ia
 from ai import provedores as P
 
 BUSCA_FERRAMENTAS = {"type": "tool_search_tool_bm25_20251119", "name": "tool_search_tool_bm25"}

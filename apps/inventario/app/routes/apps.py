@@ -7,7 +7,7 @@ from integrations import cronologia, economia, memoria, resolvia
 from routes import items
 from services import devices
 import settings
-from assistant import definitions
+from assistant import definitions_inventario as definitions
 
 
 def r_cronologia_carro(h, query):

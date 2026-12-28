@@ -97,7 +97,7 @@ class TestConfiguracoes(unittest.TestCase):
         d = S.ler()
         for t in d["titulos"]:
             t["tmdb_em"] = "2000-01-01T00:00:00"
-        S.salvar(d)
+        S.salvar_titulos(d)
         ids = {t["tmdb"]: t["id"] for t in d["titulos"]}
         self.tipos(serie=False)
         with mock.patch.object(S, "atualizar") as a, mock.patch.object(S.time, "sleep"):
@@ -119,7 +119,7 @@ class TestConfiguracoes(unittest.TestCase):
         # publicado: o que acabou de desligar sai do Home Assistant uma vez; o que voltou, volta
         d = S.ler()
         d["ajustes"]["sensores"] = True
-        S.salvar(d)
+        S.salvar_titulos(d)
         postados, apagados = [], []
         urlopen = lambda req, timeout=0: apagados.append((req.get_method(), req.full_url.rsplit("/", 1)[-1])) or io.BytesIO(b"")  # noqa: E731
         with mock.patch.object(S, "TOKEN", "x"), mock.patch.object(S, "ha_post", lambda p, c, timeout=0: postados.append(p)), \

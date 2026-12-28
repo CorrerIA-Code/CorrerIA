@@ -1,7 +1,7 @@
 """Escolher juntos: cada um responde no seu celular."""
 import threading
 
-from ai import ia as IA
+from ai import ia_odisseia as IA
 from services import juntos
 from data import store
 from integrations import home_assistant

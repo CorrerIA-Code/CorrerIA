@@ -4,7 +4,7 @@ import re
 import urllib.request
 from datetime import datetime
 
-from ai import requests, search_prompts, usage
+from ai import requests_economia as requests, search_prompts, usage
 from flyers import aggregators
 from helpers import dates
 from integrations import web

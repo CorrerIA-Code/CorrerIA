@@ -12,6 +12,7 @@ from data import store
 from integrations import home_assistant
 from services import config, home_alerts, notices
 import settings
+from shared.depois import depois
 
 
 def _mandar_chegada(ids, x, titulo, texto):
@@ -20,9 +21,9 @@ def _mandar_chegada(ids, x, titulo, texto):
     return notices.mandar_aviso(cels, titulo, texto, f"{chegada.TAG}-{x['id']}", grupo=chegada.TAG, canal=chegada.CANAL)
 
 
-CHEGADAS = chegada.Chegadas(os.path.join(settings.DATA_DIR, "chegada.json"), lista=lambda: config.ler_config()["chegadas"], ler=lambda arq: store.ler_json(arq), gravar=lambda arq, txt: store.gravar_arquivo(arq, txt),
+CHEGADAS = chegada.Chegadas(os.path.join(settings.DATA_DIR, "chegada.json"), lista=lambda: config.ler_config()["chegadas"], ler=depois(store, "ler_json"), gravar=depois(store, "gravar_arquivo"),
                             modelo=lambda: home_assistant.pelo_modelo(chegada.MODELO, chegada.dos_estados), estados=lambda: [s for s in home_assistant.ha_get("/states") or [] if isinstance(s, dict)],
-                            mandar=lambda x, titulo, texto: _mandar_chegada(x["para"], x, titulo, texto), descansa=lambda nome, dia: home_alerts._descansa_hoje(nome, dia), log=settings.log)
+                            mandar=lambda x, titulo, texto: _mandar_chegada(x["para"], x, titulo, texto), descansa=depois(home_alerts, "_descansa_hoje"), log=settings.log)
 CHEGADA_EXEMPLO = {"gente": [["person.ana", "Ana", "home", 0, ["device_tracker.celular_da_ana"]], ["person.beto", "Beto", "not_home", 0, ["device_tracker.celular_do_beto"]],
                              ["person.davi", "Davi", "Escola", 0, ["device_tracker.celular_do_davi"]]],
                    "lugares": [["zone.home", "Casa", ["person.ana"]], ["zone.escola", "Escola", ["person.davi"]]]}

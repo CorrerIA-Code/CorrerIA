@@ -5,7 +5,7 @@ import threading
 from datetime import datetime, timedelta, timezone
 
 from data import config, files as data_files
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import postal_code
 from search import merge
 import settings

@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 from integrations import anp
 from data import config, files as data_files
 from flyers import aggregators
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import postal_code, web
 from services import numbers
 import settings

@@ -109,7 +109,7 @@ class Lojas(unittest.TestCase):
         d = S.ler()
         d["ajustes"]["tipos"]["jogo"] = False
         d["ajustes"]["loja_steam"] = True
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg = self.abrir()
         self.integracoes_sem_lojas(pg)
 

@@ -5,7 +5,7 @@ import os
 import secrets
 
 from data import store
-from helpers import text as text_mod
+from helpers import text_inventario as text_mod
 from shared import arquivos
 
 

@@ -19,7 +19,7 @@ from tests.base import importar_servidor
 importar_servidor()
 from services import calc  # noqa: E402
 from ai import chat  # noqa: E402
-from ai import ferramentas as F  # noqa: E402
+from ai import ferramentas_gerencia as F  # noqa: E402
 
 HOJE = date(2026, 11, 2)
 INDICES = {"cdi": 13.65, "selic": 13.75, "ipca": 4.5, "tr": 0.1}

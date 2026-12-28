@@ -5,7 +5,7 @@ import os
 import time
 from shared import voz
 
-from ai import requests, usage
+from ai import requests_gerencia as requests, usage
 from data import store
 from integrations import apps
 import settings

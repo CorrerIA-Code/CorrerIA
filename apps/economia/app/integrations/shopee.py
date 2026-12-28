@@ -5,7 +5,7 @@ import time
 import urllib.request
 
 from ai import search_prompts
-from helpers import money, text
+from helpers import money, text_economia as text
 from integrations import keys, serpapi, web
 from matching import match, size
 from search import direct as search_direct, results, silent_stores

@@ -3,8 +3,8 @@
 from services import aneel
 from services import calc
 from integrations import cambio
-from assistant import definitions
-from assistant import values
+from assistant import definitions_gerencia as definitions
+from assistant import values_gerencia as values
 
 
 def _cotacao_de(moedas, cod):

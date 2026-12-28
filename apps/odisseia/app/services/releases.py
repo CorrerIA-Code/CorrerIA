@@ -2,7 +2,7 @@
 import json
 import os
 
-from ai import ia as IA
+from ai import ia_odisseia as IA
 from services import regras as R
 from data import store
 from integrations import sensors

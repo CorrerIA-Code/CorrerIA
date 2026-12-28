@@ -9,7 +9,7 @@ import unittest.mock as mock
 
 from tests.base import AppFalso, ServidorFalso, pasta_temp
 from integrations import apps as A
-from ai import ferramentas as F
+from ai import ferramentas_correria as F
 
 
 class TestFerramentas(unittest.TestCase):

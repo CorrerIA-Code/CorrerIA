@@ -8,7 +8,7 @@ import urllib.request
 from datetime import datetime, timedelta
 
 from data import files as data_files
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from integrations import reclame_aqui, web as web_mod
 from search import compare, queue, results
 from services import price_history

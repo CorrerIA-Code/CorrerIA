@@ -8,7 +8,7 @@ from tests import apoio, test_saem as SAEM
 from tests.apoio import S
 from tests.test_tmdb import cliente
 
-from ai import ferramentas as F
+from ai import ferramentas_odisseia as F
 from integrations import tmdb as T
 
 R = S.R

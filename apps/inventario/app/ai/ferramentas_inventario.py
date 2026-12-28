@@ -11,8 +11,8 @@ from data import store
 from integrations import economia
 from services import numbers
 import settings
-from assistant import values
-from assistant import definitions
+from assistant import values_inventario as values
+from assistant import definitions_inventario as definitions
 from assistant import overview
 from assistant import items as assistant_items
 from assistant import rooms

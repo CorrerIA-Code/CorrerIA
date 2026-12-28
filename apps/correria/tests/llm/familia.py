@@ -1,4 +1,4 @@
-"""A família de mentira das perguntas de teste da IA (tests/ai/perguntas.json): os 7 apps com os nomes de verdade das ferramentas (lidos dos apps na
+"""A família de mentira das perguntas de teste da IA (tests/llm/perguntas.json): os 7 apps com os nomes de verdade das ferramentas (lidos dos apps na
 1.126.0; as descrições são de enchimento, do tamanho das de verdade), a casa, um apps.Apps de mentira e resultados com dados inventados (Ana,
 Beto, Carla, Davi; Banco Sol, Banco Coral; Mercado Solaris, Mercado Lume). Serve ao teste do filtro (tests/test_ia_perguntas.py) e ao rodar.py (a
 IA de verdade)."""
@@ -12,8 +12,8 @@ if APP not in sys.path:
     sys.path.insert(0, APP)
 
 from integrations import apps as A  # noqa: E402
-from ai import ferramentas as F  # noqa: E402
-from ai import ia  # noqa: E402
+from ai import ferramentas_correria as F  # noqa: E402
+from ai import ia_correria as ia  # noqa: E402
 from services import rondas  # noqa: E402
 
 PERGUNTAS = os.path.join(AQUI, "perguntas.json")

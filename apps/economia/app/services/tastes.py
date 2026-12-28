@@ -7,7 +7,7 @@ import time
 import urllib.request
 
 from data import config
-from helpers import text
+from helpers import text_economia as text
 from integrations import inventory, purchases, web
 from services import restock
 import settings

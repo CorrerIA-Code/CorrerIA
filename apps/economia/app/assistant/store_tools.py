@@ -5,7 +5,7 @@ from services import limite
 from ai import search_prompts
 from assistant import common
 from data import config, export
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from integrations import google_routes, postal_code, reclame_aqui, serpapi
 from search import silent_stores
 from services import month_limit, offers, restock

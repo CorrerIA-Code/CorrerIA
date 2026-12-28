@@ -125,7 +125,7 @@ class Casa(SA.Base):
         d = S.ler()
         texto, gravou = F.chamar(nome, a, d, S.pessoas(), pessoa=pessoa, agora=apoio.HOJE)
         if gravou:
-            S.salvar(d)
+            S.salvar_titulos(d)
         return texto
 
     def test_as_ferramentas(self):

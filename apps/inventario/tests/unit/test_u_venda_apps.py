@@ -8,7 +8,7 @@ from unittest import mock
 
 from _boot import UnitBase, server as S
 
-from ai import ferramentas as F
+from ai import ferramentas_inventario as F
 
 ANA = {"id": "person.ana", "nome": "Ana"}
 VOLTA = [{"app": "CronologIA", "tipo": "evento", "nome": "Trocar o óleo", "volta": "ab12"}, {"app": "GerencIA", "tipo": "fixo", "nome": "Seguro", "volta": "r-seg"}]

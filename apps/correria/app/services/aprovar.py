@@ -20,7 +20,7 @@ import time
 import unicodedata
 from datetime import datetime, timedelta
 
-from integrations import avisos
+from integrations import avisos_correria as avisos
 from integrations import casa
 
 EVENTO = "mobile_app_notification_action"  # o toque num botão de aviso, no Android e no iPhone

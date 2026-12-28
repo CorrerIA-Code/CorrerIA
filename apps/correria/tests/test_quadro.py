@@ -6,7 +6,7 @@ import unittest
 import unittest.mock
 
 from tests.test_rondas import Base, S
-from tests.test_servidor import pedir
+from tests.test_servidor import pedir_url
 from tests.base import QUADRO as Q
 
 W = {"device_class": "power", "unit_of_measurement": "W"}
@@ -601,11 +601,11 @@ class TestEnergia150(unittest.TestCase):
 
 class TestNoServidor(Base):
     def get(self, caminho):
-        st, corpo = pedir(self.url + caminho, cab=self.CAB)
+        st, corpo = pedir_url(self.url + caminho, cab=self.CAB)
         return st, json.loads(corpo)
 
     def post(self, caminho, corpo):
-        st, r = pedir(self.url + caminho, "POST", corpo, cab=self.CAB)
+        st, r = pedir_url(self.url + caminho, "POST", corpo, cab=self.CAB)
         return st, json.loads(r)
 
     def test_rotas_do_quadro(self):
@@ -716,7 +716,7 @@ class TestNoServidor(Base):
 class TestQuadros160(Base):
     """Os Quadros ligam e desligam; desligados, nada na tela Agora, no painel nem nas ferramentas."""
     def get(self, caminho):
-        st, corpo = pedir(self.url + caminho, cab=TestNoServidor.CAB)
+        st, corpo = pedir_url(self.url + caminho, cab=TestNoServidor.CAB)
         return st, json.loads(corpo)
 
     def test_usar_os_quadros(self):
@@ -1033,7 +1033,7 @@ class TestAgora152(Base):
         self.addCleanup(S.APPS._ferr.clear)
 
     def get(self, caminho):
-        st, corpo = pedir(self.url + caminho, cab=self.CAB)
+        st, corpo = pedir_url(self.url + caminho, cab=self.CAB)
         return st, json.loads(corpo)
 
     def test_1_53_uma_lista_ligada_aparece_na_hora(self):
@@ -1573,7 +1573,7 @@ class TestPrevia183(Base):
         self.addCleanup(S.APPS._ferr.clear)
 
     def previa(self, lista):
-        st, r = pedir(self.url + "/api/quadro/previa", "POST", {"lista": lista}, cab=self.CAB)
+        st, r = pedir_url(self.url + "/api/quadro/previa", "POST", {"lista": lista}, cab=self.CAB)
         return st, json.loads(r)
 
     def test_um_quadro_pronto_em_linhas_e_em_cartoes(self):

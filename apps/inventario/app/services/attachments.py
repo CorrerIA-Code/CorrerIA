@@ -1,14 +1,14 @@
 """Os anexos de um item: guardar, ler com IA e a faxina dos que sobraram."""
-from shared import central_ia
+from shared import arquivos, central_ia
 import os
 import re
 import secrets
 import time
 from datetime import date
 
-from ai import conversation, requests, usage
+from ai import conversation, requests_inventario as requests, usage
 from data import clean, files as files_mod, restore, store
-from helpers import dates, text
+from helpers import dates, text_inventario as text
 from services import enabled, news
 import settings
 import contextlib
@@ -79,7 +79,7 @@ def notas_menores_varrer() -> None:
         for n in os.listdir(settings.TMP_DIR):
             m = NOTA_MENOR.fullmatch(n)
             if m and m[1] not in vivos:
-                files_mod.apagar_arquivo(os.path.join(settings.TMP_DIR, n))
+                arquivos.apagar(os.path.join(settings.TMP_DIR, n))
 
 
 FOTOS_SOLTAS = os.path.join(settings.DATA_DIR, "fotos-soltas.json")
@@ -114,7 +114,7 @@ def fotos_varrer(agora=None) -> int:
         desde[n] = min(int(visto), int(agora)) if isinstance(visto, (int, float)) and visto > 0 else int(agora)
         if agora - desde[n] > settings.ANEXO_SOLTO_DIAS * 86400:
             for d in (settings.PHOTOS_DIR, settings.THUMBS_DIR):
-                files_mod.apagar_arquivo(os.path.join(d, n))
+                arquivos.apagar(os.path.join(d, n))
             del desde[n]
             sairam += 1
     if desde != soltas:
@@ -177,7 +177,7 @@ def anexo_guardar(iid: str, dado: bytes, nome: str) -> dict:
             out.write(dado)
         os.replace(p + ".tmp", p)
     except OSError as e:
-        files_mod.apagar_arquivo(p + ".tmp")
+        arquivos.apagar(p + ".tmp")
         raise settings.nao_gravou(e) from e
     meta = {"file": f, "nome": clean.anexo_nome(nome, tipo), "tipo": tipo, "tam": len(dado), "em": dates.now_iso()}
     try:
@@ -207,7 +207,7 @@ def anexo_apagar(iid: str, file: str) -> dict:
     if not usado:  # o Apagar do anexo pede a confirmação antes: o arquivo sai na hora
         with contextlib.suppress(OSError):
             os.unlink(os.path.join(settings.ANEXOS_DIR, file))
-        files_mod.apagar_arquivo(nota_menor(file))
+        arquivos.apagar(nota_menor(file))
     return it
 
 

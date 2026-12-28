@@ -97,7 +97,7 @@ class Base(unittest.TestCase):
         d["titulos"] = list(titulos)
         d["ajustes"].update(dict({"sagas": True, "quem": True}, **ajustes))
         with S.TRAVA:
-            S.salvar(S.R.limpar_dados(d))
+            S.salvar_titulos(S.R.limpar_dados(d))
 
     def volta(self, quando="2026-11-24T08:00:00"):
         return S.sagas_volta(datetime.fromisoformat(quando))

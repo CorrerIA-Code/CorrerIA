@@ -6,9 +6,9 @@ import time
 
 from shared import nfce
 from services import separada
-from ai import requests, usage
+from ai import requests_inventario as requests, usage
 from data import clean, store
-from helpers import text
+from helpers import text_inventario as text
 from integrations import apps as integrations_apps, correria_browser, economia, gerencia, image_search, web_pages
 from routes import items
 from services import enabled, news, receipts as services_receipts, warranty

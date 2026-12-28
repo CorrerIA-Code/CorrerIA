@@ -1,12 +1,12 @@
 # GerencIA: o dinheiro
 
-Fixos, salário, caixa, faturas, extrato, benefícios e promoções. Cálculo novo vale nos dois lados, `calc.py` e `app.js`. Os caminhos são a partir de `apps/gerencia/`. Entre parênteses, a versão em que a regra nasceu.
+Fixos, salário, caixa, faturas, extrato, benefícios e promoções. Cálculo novo vale nos dois lados, no servidor (`services/`) e na tela (`web/`), com o mesmo resultado. Os caminhos são a partir de `apps/gerencia/`.
 
 - Com a **Conta de luz** ligada, o valor do fixo da luz é travado em todo mês não pago, na tela (`luzTravada`) e no `editar_lancamento` (`_trava_luz`), e mostra a projeção pelo consumo
-- **Salário por hora** (config em Integrações, não em Opções): ligado, o valor do fixo do salário vem das horas (mês recebido) e da previsão, travado como o da luz; `horas.py` e o app.js fazem a mesma conta; os dias úteis sem horas (`dias_sem_horas`/`diasSemHoras`) vão para os Avisos do Agora, e o **Não trabalhei** guarda a folga em `hora_folgas`, sem mudar a previsão nem o salário
+- **Salário por hora** (config em Integrações, não em Opções): ligado, o valor do fixo do salário vem das horas (mês recebido) e da previsão, travado como o da luz; `horas.py` e a tela (`salary-hours.js`) fazem a mesma conta; os dias úteis sem horas (`dias_sem_horas`/`diasSemHoras`) vão para os Avisos do Agora, e o **Não trabalhei** guarda a folga em `hora_folgas`, sem mudar a previsão nem o salário
 - O dia de um fixo sempre sai de `calc.data_fixo`/`dataFixo` (fim de semana ou feriado: mesmo dia, dia útil seguinte ou anterior, o `fds`), nunca do dia cru; mudar a regra realinha os meses não pagos
 - O fixo de tantos em tantos meses guarda `freq: "meses"` e `cada` (2 a 120); de quanto em quanto tempo ele cai se pergunta ao `meses_fixo`/`mesesFixo`, nunca ao `freq`
-- Caixa, previsão e fim do mês usam a competência configurada (`mes_fecha`, `fim_comp`/`fimComp`), igual no calc.py e no app.js
+- Caixa, previsão e fim do mês usam a competência configurada (`mes_fecha`, `fim_comp`/`fimComp`), igual no `calc.py` e no `cash-math.js`
 - O **Limite por mês** é da categoria de gasto (`limite`) e conta como o Gastos por categoria: o mês do caixa, pela data da compra (`limites_do_mes`/`limitesDoMes`); o aviso do Agora só informa
 - **O que vence, no celular** (`vencimentos.py`, `vence_vez`): uma mensagem por dia de cada assunto; a conta avisa uma vez antes de vencer e outra quando atrasa, e o que já foi fica em `/data/vence_aviso.json`
 - **Benefícios** são dois cartões: **Benefícios Gerais** (sem os de conta com cartão) e **Benefícios de Cartões**, cada um com Novo benefício e Procurar de todos; o achado vai para **Para conferir**
@@ -18,3 +18,26 @@ Fixos, salário, caixa, faturas, extrato, benefícios e promoções. Cálculo no
 - **O Abate no imposto** é o `ir` (`quem`, `doc`, `volta`) do lançamento ou do fixo; num mês do fixo, `ir: null` é não abater. O CPF ou CNPJ (`doc`) só aparece na tela e no Relatório: nenhuma ferramenta do CorrerIA o mostra nem recebe
 - Lançar com `moeda` USD, EUR ou GBP converte pela PTAX do Banco Central e escreve a conversão na obs; sem a cotação, pede o valor em reais
 - **Promoções**: vale também a de parceiro (com a página e o trecho com R$ onde foi vista) e o plano de vários meses com desconto escrito; o preço se confere pelo R$ na página, não pela frase copiada
+- **As contas que existem dos dois lados** (mudou uma, mude a outra):
+
+  | No servidor (`services/`) | Na tela (`web/`) |
+  |---|---|
+  | `imposto.py`: `tipo`, `ler_doc`, `ir_de` | `entry-form-parts.js`: `tipoIR`, `lerDoc`, `irDe` |
+  | `contasano.py`: `proxima`, `entradas`, `resumo` | `cash-flow.js`: `proximaConta`, `contasDoAno` |
+  | `acerto.py`: `racha_de`, `parte`, `acertos` | `cash-flow.js`: `rachaDe`, `parteRacha`, `acertos` |
+  | `cofrinho.py`: `saldo`, `resumo` | `cash-flow.js`: `saldoCofre`, `faltaCofre` |
+  | `financia.py`: `parcelas`, `resumo`, `simular`, `falta_total` | `purchase-simulator.js`: `parcelasFin`, `resumoFin`, `simularFin`, `faltaFin` |
+  | `avista.py`: `comparar` | `purchase-simulator.js`: `comparaCompra` |
+  | `reembolso.py`: `itens`, `entradas`, `estado_escrito`, `avisos` | `refunds.js`: `reembolsos`, `entradasReemb`, `estadoReemb`, `avisosReembolso` |
+  | `gratis.py`: `abertos` | `home.js`: `gratisAbertos` |
+  | `reserva.py`: `gasto_do_mes`, `resumo` | `investments.js`: `reservaDaCasa` |
+  | `boleto.py`: `ler`, `conferir` | `payment-code.js`: `lerCodigo`, `avisoCodigo` |
+  | `calc.py`: `juntar_compra` | `cash-math.js`: `juntarCompra` |
+
+- **O que se confere todo ano**: o `LIMITE` e o `ANO_REGRA` do `imposto.py`, na Receita, e as `HORAS` do `aneel.py` (a hora mais cara de cada distribuidora), no painel da ANEEL
+- **A chave Pix** de cada pessoa (`ajustes.pix`) só sai no QR Code: nunca vai para a IA nem para o CorrerIA
+- **A compra separada por categoria** são vários lançamentos com a mesma `compra`, e no banco ela é uma linha só: quem compara com o banco ou procura repetido passa antes pelo `calc.juntar_compra`; quem muda o dia, a conta ou o pago, depois pelo `calc.igualar_compra`
+- **O cofrinho** de cada criança não entra no Caixa nem no patrimônio; a mesada do CronologIA vem com o `ref` do período, e a mesma de novo não soma
+- **O reembolso** é um campo do próprio lançamento; num mês do fixo, `None` é não pedir. Se o recebimento que o fechou some, ele reabre
+- **À vista ou parcelado?** só calcula: nada fica gravado
+- **As ofertas de investimento** só valem com o trecho conferido na página e com FGC

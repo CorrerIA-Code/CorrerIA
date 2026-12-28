@@ -1,6 +1,6 @@
 """Os remédios do CronologIA."""
 
-from helpers import text
+from helpers import text_economia as text
 from integrations import inventory
 
 

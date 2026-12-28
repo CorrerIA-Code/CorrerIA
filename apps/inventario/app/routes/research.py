@@ -1,7 +1,7 @@
 """Rotas: as novidades e as pesquisas da IA."""
 from shared import pessoas_cor
 
-from ai import requests, web_photos
+from ai import requests_inventario as requests, web_photos
 from integrations import notify, web_pages
 from services import computer_apps, features, market_price, news, news_batch, news_settings, opinion, phone_apps
 import settings

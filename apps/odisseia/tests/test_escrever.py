@@ -14,7 +14,7 @@ class Escrever(unittest.TestCase):
         apoio.limpar()
         d = S.ler()
         d["ajustes"]["tipos"] = {"filme": True, "serie": True, "jogo": True, "livro": True}
-        S.salvar(d)
+        S.salvar_titulos(d)
 
     def escrever(self, **c):
         return pedir(self.base, "POST", "/api/titulo", dict({"acao": "escrever"}, **c))
@@ -45,7 +45,7 @@ class Escrever(unittest.TestCase):
         serie = self.escrever(tipo="serie", nome="Mar Alto", temporadas="2", episodios="8")[1]["titulo"]
         d = S.ler()
         next(x for x in d["titulos"] if x["id"] == serie["id"]).update(temp=2, ep=3)
-        S.salvar(d)
+        S.salvar_titulos(d)
         st, r = self.escrever(id=serie["id"], nome="Mar Alto e Fundo", temporadas="1", episodios="6")
         self.assertEqual((st, r["novo"], r["titulo"]["nome"], r["titulo"]["temp"], r["titulo"]["ep"]), (200, False, "Mar Alto e Fundo", 0, 0))
         # o que veio de uma busca não se escreve por cima

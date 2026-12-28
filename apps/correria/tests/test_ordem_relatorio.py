@@ -6,8 +6,8 @@ from datetime import datetime
 import unittest.mock as mock
 
 from tests.test_rondas import Base, S
-from tests.test_servidor import pedir
-from reports import relatorio
+from tests.test_servidor import pedir_url
+from reports import relatorio_correria as relatorio
 
 AGORA = datetime(2026, 12, 25, 10, 0)
 CASA = [{"id": "saude_da_casa", "titulo": "Saúde da casa", "sinal": "ruim", "frase": "Uma coisa pede atenção.", "nota": 90, "apps": [{"nome": "GerencIA", "total": 5, "ruins": 1}],
@@ -84,7 +84,7 @@ class NoServidor(Base):
         self.assertEqual((visto["ordem"], visto["ocultos"]), (["historico", "resumo"], ["pessoas"]))
 
     def cru(self, caminho):
-        return pedir(self.url + caminho, "GET", None, self.CAB)
+        return pedir_url(self.url + caminho, "GET", None, self.CAB)
 
     def test_as_novidades(self):
         """A versão que está rodando e as cinco de antes, do CHANGELOG.md (a leitura dele é a do tests/test_novidades.py)."""

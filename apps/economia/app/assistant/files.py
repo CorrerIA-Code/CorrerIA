@@ -3,9 +3,9 @@ import base64
 import os
 from datetime import datetime
 
-from ai import reading, requests, usage
+from ai import reading, requests_economia as requests, usage
 from data import config
-from helpers import dates, money, text
+from helpers import dates, money, text_economia as text
 from integrations import purchases
 from services import at_home, spending
 import settings

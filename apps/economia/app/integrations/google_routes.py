@@ -8,7 +8,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 from data import export, files as data_files
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import quotas, web
 from services import restock
 import settings

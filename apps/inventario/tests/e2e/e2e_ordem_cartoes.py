@@ -13,7 +13,7 @@ from e2e_lib import INV_FAKE, OVERFLOW, main
 import support as helpers
 
 sys.path.insert(0, helpers.APP)
-from services import graficos as G  # noqa: E402
+from services import graficos_inventario as G  # noqa: E402
 
 IDS = list(G.GRAF_CARTOES)
 NOMES = {"kpis": "Resumo", "acaba": "O que acaba e quando", "garantias": "Garantias vencendo", "valiosos": "Valiosos sem foto",

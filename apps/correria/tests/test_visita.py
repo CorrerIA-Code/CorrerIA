@@ -6,7 +6,7 @@ import unittest
 from datetime import datetime
 import unittest.mock as mock
 
-from tests.test_quadro import Base, Q, S, pedir
+from tests.test_quadro import Base, Q, S, pedir_url
 from tests.test_tela_166 import Tela166
 from tests.test_tela_172 import CasaEmDia
 
@@ -63,7 +63,7 @@ class NoServidor(Base):
             json.dump({"app": "cronologia", "nome": "CronologIA", "versao": versao, "tela": "/api/hassio_ingress/AbC123_-xyz"}, f)
 
     def quadros(self):
-        r = json.loads(pedir(self.url + "/api/quadro", cab=self.CAB)[1])
+        r = json.loads(pedir_url(self.url + "/api/quadro", cab=self.CAB)[1])
         return r["visita"], {p["id"]: p for p in r["paginas"]}
 
     def test_liga_esconde_e_volta_a_meia_noite(self):

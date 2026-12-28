@@ -4,7 +4,7 @@ import time
 
 from ai import search_prompts, usage
 from data import config, files as data_files
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from matching import loose, vocabulary
 from search import brands, compare, focused, merge, run as search_run, silent_stores, without_ai
 from services import options

@@ -1,6 +1,6 @@
 ---
 name: ui-standards
-description: Use antes de criar ou mudar qualquer tela, janela, cartão, botão, campo, escolha, filtro, lista, aba, menu, Configurações, aba Dados, relatório, PDF, gráfico, CSS, tamanho de letra ou espaçamento de um app CorrerIA; e quando o dono pedir "igual aos outros apps", "no padrão", "vale para todos" ou mandar um print de tela. São os padrões de tela dos 8 apps, com as medidas exatas de cada papel e a conferência antes de terminar.
+description: Use antes de criar ou mudar qualquer tela, janela, cartão, botão, campo, escolha, filtro, lista, aba, menu, Configurações, aba Dados, relatório, PDF, gráfico, CSS, tamanho de letra ou espaçamento de um app CorrerIA; e quando pedirem uma tela igual à dos outros apps, no padrão ou para todos, ou mandarem uma captura dela. São os padrões de tela dos 8 apps, com as medidas exatas de cada papel e a conferência antes de terminar.
 ---
 
 # Padrões de tela
@@ -57,33 +57,27 @@ sai da escala.
 
 ## Proibido
 
-1. **Título de grupo em MAIÚSCULAS espaçadas, pequeno e cinza** (`text-transform: uppercase` + `letter-spacing`): "titulos
-   fora de padrão esse periodo do caixa horrivel". O título de grupo é o da tabela. Maiúsculas só no «· OLÁ, NOME» do alto e
+1. **Título de grupo em MAIÚSCULAS espaçadas, pequeno e cinza** (`text-transform: uppercase` + `letter-spacing`). O título de grupo é o da tabela. Maiúsculas só no «· OLÁ, NOME» do alto e
    nas marcas do relatório e do Sobre.
 2. **Ícone em cima do texto** num botão de escolha, com a letra menor, ao lado de botões com o ícone ao lado. Sem lugar, quem
    resolve é o `semcorte.js`: o texto quebra entre as palavras, a letra da fileira desce até 80% (nunca a menos de 12 px), e só
    então a fileira toda perde os ícones (e a letra volta ao maior tamanho que cabe).
 3. **Tamanho de letra avulso**: meio pixel, `em`, `rem`, `clamp` num texto comum, um tamanho fora
-   da escala ou o mesmo papel com dois tamanhos na mesma tela ("Observação parece que tá com fonte maior fora do padrão").
-4. **`style="…px"` na marcação** (margem, padding, gap, fonte): o vão vem da classe do papel ("Os espaçamentos não estão no
-   padrão, você não arrumou em todos os apps?").
+   da escala ou o mesmo papel com dois tamanhos na mesma tela.
+4. **`style="…px"` na marcação** (margem, padding, gap, fonte): o vão vem da classe do papel.
 5. **`<input type="number">`** (as setas do navegador): o campo é de texto, `inputmode="numeric"`, o que não é número sai ao
-   digitar, com a classe dos outros campos ("campo de parcelas totalmente fora do padrão dos apps").
+   digitar, com a classe dos outros campos.
 6. **A caixinha quadrada do navegador** (`type="checkbox"` sem a chave do app): sim ou não é a chave das Configurações; marcar
-   itens é o círculo à esquerda ("essa opção de marcar não é nosso padrão, o das telas de config é nosso padrão").
-7. **Poucas opções numa lista ou numa caixa de seleção**: são botões de escolha ("trazer em forma de botões mesmo").
+   itens é o círculo à esquerda.
+7. **Poucas opções numa lista ou numa caixa de seleção**: são botões de escolha.
 8. **Escolha fora do desenho**: sem borda, a barra cinza com a escolhida em branco (só nas Abas), pílula (cantos 999), a
    marcada clarinha num lugar e cheia em outro, ou pintada na cor do texto.
-9. **Botões de tamanhos diferentes** na mesma fileira ou na mesma tela, na altura, na letra ou na largura ("botoes com
-   tamanhos divergentes"; "Botão Ver novidades maior que o de baixo").
-10. **Vão errado**: o título colado nos botões ("espaçamento… errado entre o label e os botões"), vão sobrando entre botões
-    ("botoes fora do padrão com esppamento desnecessário"), o fim do cartão colado na borda ou diferente do topo ("A borda de
-    baixo o espaçamento dos cards está fora do padrão, menor que a borda de cima").
-11. **Filtro sem os ícones**: cada grupo com o ícone e o nome; cada botão com o ícone da opção ou o pontinho da cor ("filtros
-    fora do padrão, sem ícones padrões deles"). O mesmo assunto tem o mesmo ícone no campo, no filtro e no Agrupar por, e a
+9. **Botões de tamanhos diferentes** na mesma fileira ou na mesma tela, na altura, na letra ou na largura.
+10. **Vão errado**: o título colado nos botões, vão sobrando entre botões, o fim do cartão colado na borda ou diferente do topo.
+11. **Filtro sem os ícones**: cada grupo com o ícone e o nome; cada botão com o ícone da opção ou o pontinho da cor. O mesmo assunto tem o mesmo ícone no campo, no filtro e no Agrupar por, e a
     mesma coisa, o mesmo ícone nos 8 apps: a tabela do **O mesmo ícone para a mesma coisa**, em `reference/sections-and-icons.md`.
 12. **A cor de uma lista, categoria, agenda ou cômodo pintando a tela ou a janela**: a tela fica na cor do app; a cor da coisa
-    vai só no botão dela e na etiqueta ("o tema é o que prevalece… serve somente para o botão").
+    vai só no botão dela e na etiqueta.
 13. **Uma classe nova para um papel que já tem classe** (um `.meu-titulo` com 13px…). Use a do app; se ela não serve, conserte
     a dela em todos os lugares.
 
@@ -111,7 +105,7 @@ sai da escala.
 ## Qual arquivo ler
 
 Um comentário no código que diz «PADROES.md, **Abas**» fala de uma regra com esse nome aqui. Ache pelo nome e leia só o item:
-`grep -rn -F "**Abas" .claude/skills`. "Igual ao ResolvIA": abra o código dele e faça do mesmo jeito.
+`grep -rn -F "**Abas" .claude/skills`. Para fazer igual a outro app, abra o código dele e siga o mesmo jeito.
 
 | Vai mexer em | Leia em `reference/` |
 |---|---|

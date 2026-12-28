@@ -7,7 +7,7 @@ import zlib
 from datetime import date, datetime
 
 
-from services import ano as N
+from services import ano_correria as N
 from integrations import apps as A
 from services import indicadores as I
 

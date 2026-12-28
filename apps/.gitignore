@@ -5,6 +5,7 @@
 /correria/app/shared/arquivos.py
 /correria/app/shared/aviso_celular.py
 /correria/app/shared/banco.py
+/correria/app/shared/depois.py
 /correria/app/shared/fala.py
 /correria/app/shared/http_app.py
 /correria/app/shared/internet.py
@@ -209,6 +210,7 @@
 /economia/app/shared/aviso_celular.py
 /economia/app/shared/banco.py
 /economia/app/shared/central_ia.py
+/economia/app/shared/depois.py
 /economia/app/shared/http_app.py
 /economia/app/shared/internet.py
 /economia/app/shared/ligacao.py
@@ -276,6 +278,7 @@
 /gerencia/app/shared/aviso_celular.py
 /gerencia/app/shared/banco.py
 /gerencia/app/shared/central_ia.py
+/gerencia/app/shared/depois.py
 /gerencia/app/shared/http_app.py
 /gerencia/app/shared/internet.py
 /gerencia/app/shared/ligacao.py
@@ -356,6 +359,7 @@
 /inventario/app/shared/aviso_celular.py
 /inventario/app/shared/banco.py
 /inventario/app/shared/central_ia.py
+/inventario/app/shared/depois.py
 /inventario/app/shared/http_app.py
 /inventario/app/shared/ligacao.py
 /inventario/app/shared/manual.py

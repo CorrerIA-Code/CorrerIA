@@ -1,5 +1,5 @@
-"""O filtro das ferramentas de cada pergunta (escopo.py) com as 25 perguntas de teste (tests/ai/perguntas.json) e a família de mentira com os nomes
-de verdade (tests/ai/familia.py): cada pergunta leva as ferramentas que precisa, e nunca todas. E o ia.Agente: traz o app que faltou, pela
+"""O filtro das ferramentas de cada pergunta (escopo.py) com as 25 perguntas de teste (tests/llm/perguntas.json) e a família de mentira com os nomes
+de verdade (tests/llm/familia.py): cada pergunta leva as ferramentas que precisa, e nunca todas. E o ia.Agente: traz o app que faltou, pela
 ferramenta de trazer ou pelo nome; a continuação leva as ferramentas da resposta anterior; o tamanho de cada rodada fica no info."""
 import os
 import sys
@@ -11,7 +11,7 @@ from tests.base import importar_servidor
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ia"))
 from tests.llm import familia  # noqa: E402
 from ai import escopo as E  # noqa: E402
-from ai import ia as I  # noqa: E402
+from ai import ia_correria as I  # noqa: E402
 from services import rondas  # noqa: E402
 
 ANA = {"id": "person.ana", "nome": "Ana"}

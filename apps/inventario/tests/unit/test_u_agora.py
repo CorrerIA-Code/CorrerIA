@@ -11,9 +11,9 @@ import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 
-from ai import ferramentas as F
-from assistant import definitions  # noqa: E402
-from assistant import values  # noqa: E402
+from ai import ferramentas_inventario as F
+from assistant import definitions_inventario as definitions  # noqa: E402
+from assistant import values_inventario as values  # noqa: E402
 
 HOJE = "2026-11-05"
 TV, NOTEBOOK, AR, CAIXA, SOFA = "sal-007", "esc-001", "qua-005", "sal-010", "sal-001"

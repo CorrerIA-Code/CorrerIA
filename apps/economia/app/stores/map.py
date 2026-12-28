@@ -6,7 +6,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 from data import files as data_files
-from helpers import dates, text
+from helpers import dates, text_economia as text
 from integrations import home_assistant, keys, quotas, web
 import settings
 from stores import direct as stores_direct, names

@@ -5,10 +5,10 @@ import threading
 import time
 from datetime import date, timedelta
 
-from integrations import avisos
+from integrations import avisos_gerencia as avisos
 from services import bens
 from services import promocoes
-from ai import prompts, requests, usage
+from ai import prompts, requests_gerencia as requests, usage
 from data import store
 from integrations import apps, home_assistant
 from services import investment_offers, savings_tips

@@ -40,7 +40,7 @@ class Lado(unittest.TestCase):
                     n += 1
                     d["titulos"].append({"id": f"t{n:08x}", "tipo": ("filme", "serie", "jogo")[q % 3] if unicas else tipo, "nome": f"Título {n}", "categoria": i, "quem": [ANA],
                                          "situacao": "visto" if q == 1 else "quero", **({"visto_em": "2026-11-02"} if q == 1 else {})})
-        S.salvar(d)
+        S.salvar_titulos(d)
         return ids
 
     def marcadas(self, pg):
@@ -205,7 +205,7 @@ class Lado(unittest.TestCase):
         pg.evaluate("() => document.querySelector('#lado-q').setSelectionRange(2, 2)")
         d = S.ler()
         d["categorias"]["filme"].append({"id": "c0000ff", "nome": "Ficção nova", "cor": "menta"})
-        S.salvar(d)
+        S.salvar_titulos(d)
         pg.evaluate("() => window.__conferir()")
         pg.wait_for_function("() => document.querySelectorAll('#lado .side-list').length === 6")
         self.assertEqual(pg.evaluate("() => { const a = document.activeElement; return [a.id, a.value, a.selectionStart]; }"), ["lado-q", "FICCAO", 2])

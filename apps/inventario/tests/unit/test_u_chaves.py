@@ -9,9 +9,9 @@ import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 
-from ai import ferramentas as F
-from assistant import definitions  # noqa: E402
-from assistant import values  # noqa: E402
+from ai import ferramentas_inventario as F
+from assistant import definitions_inventario as definitions  # noqa: E402
+from assistant import values_inventario as values  # noqa: E402
 
 ANA = {"id": "person.ana", "nome": "Ana"}
 RECURSOS = {"consumiveis", "bens", "areas", "novidades", "valor_hoje", "compras_economia", "ia", "zonas", "garantia", "anexos", "aparelhos", "luz", "pecas"}

@@ -11,7 +11,7 @@ import zipfile
 from datetime import datetime
 
 from data import clean, restore, store
-from helpers import dates, text
+from helpers import dates, text_inventario as text
 from routes import options
 from services import attachments as services_attachments, devices, enabled, warranty
 import settings

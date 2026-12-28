@@ -3,15 +3,15 @@ import json
 import threading
 from datetime import date
 
-from services import ano as ano_da_casa
+from services import ano_gerencia as ano_da_casa
 from services import beneficios
 from services import calc
 from integrations import cambio
 from ai import chat
 from integrations import cotacoes
 from integrations import emails
-from ai import ferramentas
-from services import graficos
+from ai import ferramentas_gerencia as ferramentas
+from services import graficos_gerencia as graficos
 from integrations import integracao
 from services import oportunidades
 from ai import conversation, usage, whatsapp
@@ -20,8 +20,8 @@ from helpers import pdf_passwords
 from integrations import apps, bill_emails, energy, open_finance, quotes
 from services import benefits, card_limit, investment_offers, promotions, savings_tips
 import settings
-from assistant import definitions
-from assistant import values
+from assistant import definitions_gerencia as definitions
+from assistant import values_gerencia as values
 from assistant import entries
 from assistant import analysis
 from assistant import energy as assistant_energy

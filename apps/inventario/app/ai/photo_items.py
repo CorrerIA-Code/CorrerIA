@@ -4,9 +4,9 @@ import os
 import re
 import time
 
-from ai import conversation, requests, usage
+from ai import conversation, requests_inventario as requests, usage
 from data import clean, restore, store
-from helpers import text
+from helpers import text_inventario as text
 from integrations import image_search
 from services import enabled
 import settings

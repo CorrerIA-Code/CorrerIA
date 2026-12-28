@@ -2,7 +2,7 @@
 import threading
 from datetime import date
 
-from services import graficos
+from services import graficos_gerencia as graficos
 from data import store
 import settings
 

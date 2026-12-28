@@ -41,7 +41,7 @@ ordem, cada um com o ícone, o título, a seta e uma frase do que faz embaixo do
 - **Importar** (`upload`): o que o arquivo traz e o que acontece; o **Escolher arquivo**, com contorno.
 - **Versões anteriores** (`archive-restore`): «Uma cópia… a cada 10 minutos de uso e antes de importar, restaurar ou
   começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes.»: as automáticas nunca tiram a cópia de antes de
-  uma mudança (a revisão completa de 9/12); o **Ver versões**, com contorno, abre a janela
+  uma mudança; o **Ver versões**, com contorno, abre a janela
   **Versões anteriores**: uma
   linha por versão, a data «às» hora em negrito, embaixo o que ela tem e o porquê (automática, antes de importar, antes
   de restaurar, antes de começar do zero) e o **Restaurar** com contorno; sem nenhuma, «Ainda não há versões anteriores».
@@ -51,8 +51,8 @@ ordem, cada um com o ícone, o título, a seta e uma frase do que faz embaixo do
   leva isso junto, e restaurar cria de novo. O texto diz isso numa frase; o **Apagar tudo**, com o contorno e o texto em
   vermelho.
 - Restaurar, Importar e Apagar tudo pedem a confirmação antes; depois, o aviso curto («Versão restaurada»).
-- **Só quem administra** o Home Assistant importa, restaura e apaga tudo (a revisão da primeira versão). Para os outros, a tela não mostra o Importar, as Versões anteriores, o Começar do zero nem o Ver backups
-  (`hass.user.is_admin`; sem saber quem é, aparecem), e o servidor confere antes de tudo (o `administra.py`, igual nos cinco
-  em Python, e o `shared/administra.js`, igual nos três em Node: a lista dos usuários do Home Assistant). A recusa: «Só quem
+- **Só quem administra** o Home Assistant importa, restaura e apaga tudo. Para os outros, a tela não mostra o Importar, as Versões anteriores, o Começar do zero nem o Ver backups
+  (`hass.user.is_admin`; sem saber quem é, aparecem), e o servidor confere antes de tudo (o `shared/python/administra.py` e o
+  `shared/node/administra.js`: a lista dos usuários do Home Assistant). A recusa: «Só quem
   administra importa dados.», «… restaura uma cópia.», «… apaga tudo.»; sem a resposta dele, «Não consegui
   conferir quem administra. Espere um pouco e tente de novo.». Exportar e Criar backup são de todos.

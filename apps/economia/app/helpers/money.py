@@ -1,7 +1,7 @@
 """Preços, quantidades e descontos."""
 import re
 
-from helpers import text
+from helpers import text_economia as text
 
 
 def qtd_ok(v):

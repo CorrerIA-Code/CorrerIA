@@ -21,7 +21,7 @@ import urllib.request
 from datetime import datetime
 
 from integrations import casa as C
-from ai import ferramentas as F
+from ai import ferramentas_correria as F
 from ai import mcp
 from integrations import notebook
 

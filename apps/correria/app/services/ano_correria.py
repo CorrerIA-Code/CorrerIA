@@ -13,7 +13,7 @@ from datetime import date, datetime
 
 from services import indicadores as I
 from shared import pdf
-from reports import relatorio
+from reports import relatorio_correria as relatorio
 
 CACHE = 600
 TITULO = "O ano da casa"

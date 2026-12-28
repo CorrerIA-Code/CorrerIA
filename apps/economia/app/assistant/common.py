@@ -1,7 +1,7 @@
 """O que as ferramentas do CorrerIA usam em comum."""
 
 from data import export
-from helpers import text
+from helpers import text_economia as text
 from services import shopping_list
 from assistant import schema
 

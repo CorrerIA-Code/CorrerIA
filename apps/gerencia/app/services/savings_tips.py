@@ -9,11 +9,11 @@ from datetime import date, datetime, timedelta
 from urllib.parse import urlparse
 
 from services import assinaturas
-from integrations import avisos
+from integrations import avisos_gerencia as avisos
 from services import calc
 from integrations import emails
 from services import vencimentos
-from ai import prompts, requests, usage
+from ai import prompts, requests_gerencia as requests, usage
 from data import house, store
 from integrations import bill_emails, central_bank, energy, home_assistant
 from services import benefits

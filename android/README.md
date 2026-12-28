@@ -43,14 +43,14 @@ também quando a senha muda e quando a pessoa é tirada do site.
 
 ### Como funciona
 
-Em `relogio/src/main/java/br/com/correria/relogio/`:
+Em `watch/src/main/java/br/com/correria/relogio/`:
 
 - `DoCelular.kt`: o `Relogio.kt` do celular manda o endereço do site e um código (5 minutos, uma vez) pela ligação que o Android já tem entre os dois
   aparelhos; só chega o que vem do mesmo aplicativo com a mesma assinatura. O relógio troca o código por uma chave (`site/app/lib/relogio.js`), que só abre as
   rotas dele. A senha e a sessão da pessoa não vão para o relógio.
 - `Casa.kt`: os pedidos ao site e a fila dos toques sem rede. O toque diz como o item fica e de que dia é, então mandar duas vezes dá no mesmo, e o de ontem
   não vale hoje. `Depois.kt` manda a fila quando a rede volta. `Guarda.kt`: o que fica no relógio (fora do backup); some quando a chave deixa de valer.
-- `Principal.kt`, `Lista.kt` e `Perguntar.kt`: as telas. `Tela.kt`: o que o CorrerIA mandou (`apps/correria/app/relogio.py`). `Demonstracao.kt`: a casa inventada.
+- `Principal.kt`, `Lista.kt` e `Perguntar.kt`: as telas. `Tela.kt`: o que o CorrerIA mandou (`apps/correria/app/integrations/relogio.py`). `Demonstracao.kt`: a casa inventada.
   `Visual.kt`: as medidas: letra de 14 para cima, toque de 52, as margens da tela redonda e a coroa.
 
 ## A chave que assina
@@ -64,12 +64,12 @@ público.
 
 ## Como funciona o do celular
 
-Em `app/src/main/java/br/com/correria/app/`:
+Em `phone/src/main/java/br/com/correria/app/`:
 
 - `Principal.kt`: o site no WebView, a tela do endereço e a de sem ligação. A página fala com o aplicativo por um canal (`correriaCanal`) que só existe no
   endereço do site; `site/app/www/aplicativo.js` e `assets/pagina.js` são o outro lado.
 - `Relogio.kt`: acha o relógio que tem o aplicativo e manda o código.
-- `Endereco.kt` (em `comum`): o que a pessoa escreve vira a origem do site, e o que é ou não dele. `Site.kt`: os pedidos ao site com a sessão da pessoa. `Guarda.kt`: o que
+- `Endereco.kt` (em `shared`): o que a pessoa escreve vira a origem do site, e o que é ou não dele. `Site.kt`: os pedidos ao site com a sessão da pessoa. `Guarda.kt`: o que
   fica no celular (fora do backup do Android).
 - `Avisos.kt` e `Cifra.kt`: o Web Push do site (RFC 8291). Quem entrega é o serviço do Google do celular, pelo distribuidor do UnifiedPush que vai dentro do
   aplicativo: sem conta, sem projeto e sem chave do Firebase. O Google leva o aviso cifrado e não o lê.
@@ -77,7 +77,7 @@ Em `app/src/main/java/br/com/correria/app/`:
   quando muda e de 15 em 15 minutos. No site, é o `site/app/lib/aparelho.js`.
 - `Demonstracao.kt`: a casa inventada, em `assets/demonstracao`: começa em `correria/`, e o endereço de uma tela sem arquivo abre o `index.html` mais perto. Ela
   é outro site para o navegador, com os dados apagados ao entrar e ao sair, e o que não está na pasta não existe: nenhum pedido sai do celular.
-- `Compartilhar.kt`: o Compartilhar do Android. `Baixar.kt`: os arquivos vão para Downloads. `Voz.kt` (em `comum`): a voz da Conversa (`window.CorreriaApp`: `falar`, `calar` e
+- `Compartilhar.kt`: o Compartilhar do Android. `Baixar.kt`: os arquivos vão para Downloads. `Voz.kt` (em `shared`): a voz da Conversa (`window.CorreriaApp`: `falar`, `calar` e
   `falando`), porque o WebView não tem a dele. O compartilhar, a tela acesa e o imprimir, que faltam no WebView, também são do `assets/pagina.js`. `Visual.kt`: os botões, os cartões e os campos das telas daqui, com as medidas da família.
 
 O registro do Android nunca diz o endereço, a sessão, a posição, uma medida nem o texto de um aviso: o teste do emulador confere.
@@ -85,10 +85,10 @@ O registro do Android nunca diz o endereço, a sessão, a posição, uma medida 
 ## Testes
 
 A ação **Aplicativo do Android** (`.github/workflows/android.yml`) monta os dois APKs, roda os testes e prova o aplicativo num Android 12 e num Android 15, contra o site
-de verdade com uma casa inventada (`testes/casa.mjs`), nos três jeitos dele: sem o Home Assistant, com a base nele e com ele só para os aparelhos. As fotos da tela ficam na execução. Um push num ramo `teste-apk…` ou `teste-relogio…` roda tudo sem publicar nada.
+de verdade com uma casa inventada (`tests/casa.mjs`), nos três jeitos dele: sem o Home Assistant, com a base nele e com ele só para os aparelhos. As fotos da tela ficam na execução. Um push num ramo `test-android…` roda tudo sem publicar nada.
 
-O do relógio passa por um relógio redondo (Android 14) e um quadrado (Android 11), com o site e o CorrerIA de verdade (`testes/correria.py`) e os apps de
+O do relógio passa por um relógio redondo (Android 14) e um quadrado (Android 11), com o site e o CorrerIA de verdade (`tests/correria.py`) e os apps de
 mentira. O que o emulador não tem: o celular ao lado (o teste entrega o recado no lugar dele), a voz do Google (o teste responde por ela) e o som.
 
 Com o Android SDK na máquina, de dentro desta pasta: `gradle testDebugUnitTest lintDebug assembleRelease assembleDebug assembleDebugAndroidTest`, e
-`bash testes/emulador.sh` (celular) ou `bash testes/relogio.sh` (relógio) com um emulador ligado.
+`bash tests/emulador.sh` (celular) ou `bash tests/relogio.sh` (relógio) com um emulador ligado.

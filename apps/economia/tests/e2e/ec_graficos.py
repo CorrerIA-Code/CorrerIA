@@ -14,7 +14,7 @@ from api_falsa import URL, ApiFalsa
 from base_e2e import abrir_mais, check, espera, pagina, resumo, shot
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "app"))
-from services import graficos as G  # noqa: E402
+from services import graficos_economia as G  # noqa: E402
 
 HOJE = "2026-12-14"
 PAGOS = {"cafe": [["2026-10-03", 18.9, "Mercado Sol"], ["2026-11-05", 21.5, "Mercado Lua"], ["2026-12-10", 19.0, "Mercado Sol"]],

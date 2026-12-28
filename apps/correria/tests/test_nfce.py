@@ -212,7 +212,7 @@ class TestNfceParser(unittest.TestCase):
         self.assertEqual((jarra["destino"], jarra["preco_total"]), ("item", 32.9))
 
         # página ainda no CAPTCHA orienta o usuário
-        with self.assertRaisesRegex(ValueError, "verificação da SEFAZ"):
+        with self.assertRaisesRegex(ValueError, "ainda pede a verificação"):
             nfce.parse_html("<html><body><p>Marque Não sou um robô (reCAPTCHA)</p></body></html>")
 
     def test_parse_xml_e_bloqueio_xxe(self):

@@ -12,7 +12,7 @@ from tests.apoio import S
 
 from integrations import tmdb as TM
 
-R, F = S.R, S.ferramentas if hasattr(S, "ferramentas") else __import__("ai.ferramentas")
+R, F = S.R, S.ferramentas if hasattr(S, "ferramentas") else __import__("ai.ferramentas_odisseia")
 HOJE, ANA, BETO = apoio.HOJE[:10], "person.ana", "person.beto"
 HD = datetime.date.fromisoformat(HOJE)
 
@@ -41,7 +41,7 @@ class Base(unittest.TestCase):
         d["titulos"] = list(titulos)
         d["ajustes"]["tipos"] = {"filme": True, "serie": True, "jogo": True, "livro": True}
         d["ajustes"].update(ajustes)
-        S.salvar(d)
+        S.salvar_titulos(d)
         return S.ler()
 
     def pedir(self, metodo, rota, corpo=None, cab=None):

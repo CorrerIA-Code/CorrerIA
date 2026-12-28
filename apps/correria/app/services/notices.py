@@ -8,10 +8,10 @@ import time
 import urllib.request
 from datetime import datetime
 
-from integrations import avisos
+from integrations import avisos_correria as avisos
 from integrations import casa
 from services import dados as copias
-from ai import ia
+from ai import ia_correria as ia
 from ai import provedores
 from services import rondas
 from integrations import whatsapp

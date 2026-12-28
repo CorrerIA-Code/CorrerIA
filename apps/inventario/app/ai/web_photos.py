@@ -7,9 +7,9 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from ai import requests, usage
+from ai import requests_inventario as requests, usage
 from data import clean, files, restore, store
-from helpers import text
+from helpers import text_inventario as text
 from integrations import image_search, web_pages
 import settings
 import contextlib

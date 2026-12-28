@@ -2,7 +2,7 @@
 
 from services import conferencia
 from data import clean, files
-from helpers import dates, text
+from helpers import dates, text_inventario as text
 from services import enabled
 import settings
 
