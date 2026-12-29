@@ -33,7 +33,7 @@ Nada supõe a casa de quem escreveu: a cidade, o fuso, os aparelhos, o número d
 | MemorIA | `apps/memoria` | cadernos e blocos de anotação, que abrem no dia e na hora certos | Node e Lit |
 | GerencIA | `apps/gerencia` | o dinheiro da casa: caixa, contas a pagar, cartões, investimentos, metas, benefícios e milhas, conta de luz, dicas de economia e simulador de compra | Python e Lit |
 | InventarIA | `apps/inventaria` | o que a casa tem: itens por cômodo com foto e valor, garantias, notas fiscais, manuais, consertos, consumíveis, bens, empréstimos e vendas | Python e Lit |
-| EconomIA | `apps/economia` | lista de compras com o melhor preço nas lojas de perto e online, ofertas, cupons, roteiro e reposição | Python e Lit, numa página só |
+| EconomIA | `apps/economia` | lista de compras com o melhor preço nas lojas de perto e online, ofertas, cupons, roteiro e reposição | Python e Lit |
 | OdisseIA | `apps/odisseia` | filmes, séries, jogos e livros: o que cada um quer ver ou já viu, o próximo episódio e onde assistir | Python e Lit |
 
 ## Onde fica cada coisa
