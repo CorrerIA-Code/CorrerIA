@@ -212,8 +212,8 @@ export const cardsStyles = css`
     color: var(--rv-muted);
   }
   .ai-state.ok .dot {
-    background: #2fb67c;
-    box-shadow: 0 0 0 3px rgba(47, 182, 124, 0.2);
+    background: var(--rv-ok);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--rv-ok) 20%, transparent);
   }
   .ai-state b {
     display: block;

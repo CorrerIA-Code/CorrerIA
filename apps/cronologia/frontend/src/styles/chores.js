@@ -161,7 +161,7 @@ export const choresStyles = css`
   }
   .due-tag.late {
     background: color-mix(in srgb, var(--rv-late) 12%, transparent);
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
   }
   :host([dark]) .due-tag.late {
     color: color-mix(in srgb, var(--rv-late) 85%, #fff);
@@ -205,7 +205,7 @@ export const choresStyles = css`
     color: var(--rv-muted);
   }
   .maint.vencida .maint-tx small {
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
   }
   .maint .dose-btn {
     min-width: 72px;

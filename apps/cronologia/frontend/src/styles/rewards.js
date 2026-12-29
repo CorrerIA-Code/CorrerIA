@@ -85,7 +85,7 @@ export const rewardsStyles = css`
   }
   .sec-ic.late {
     background: var(--rv-late-soft);
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
   }
   .sec-ic.accent {
     background: var(--rv-accent-soft);
@@ -231,7 +231,7 @@ export const rewardsStyles = css`
   }
   .pp-tx b {
     font-family: var(--rv-display);
-    font-size: 18px;
+    font-size: 19px;
     font-weight: 600;
     line-height: 1.2;
     overflow-wrap: anywhere;
@@ -379,7 +379,7 @@ export const rewardsStyles = css`
   }
   .chk.wrench.vencida {
     background: var(--rv-late-soft);
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
   }
   .chk.wrench.perto {
     background: var(--rv-warn-soft);

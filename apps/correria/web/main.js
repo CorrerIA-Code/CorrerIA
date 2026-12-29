@@ -57,6 +57,7 @@ import "./screens/google-outlook.js";
 import "./screens/gov-emails.js";
 import "./screens/find-things.js";
 import "./screens/parcel-tracking.js";
+import "./screens/watched-pages.js";
 import "./screens/boards.js";
 import "./screens/board-editor.js";
 import "./screens/chat.js";

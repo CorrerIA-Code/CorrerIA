@@ -126,6 +126,12 @@
    ],
    "svg": "<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>"
   },
+  "eye": {
+   "titles": [
+    "Páginas vigiadas"
+   ],
+   "svg": "<path d=\"M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>"
+  },
   "file": {
    "titles": [
     "Documentos que vencem"

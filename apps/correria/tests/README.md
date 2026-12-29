@@ -49,6 +49,9 @@ mede (`COBERTURA_TELA`) e o `--juntar` só junta.
 | `test_parcels.py` | Encomendas por e-mail: o que vai para a IA, a conferência, os e-mails da mesma compra, as frases, o aviso da manhã, o Procurar lojas, o guardar no InventarIA, o quadro e as ferramentas (1.186.0) |
 | `test_parcel_tracking.py` | o Rastreio de encomendas: o código, a resposta do PacoteVício de mentira (`fake_tracking.py`), as horas e a cota, a junção com os e-mails, a chave e o CPF, os avisos, as ferramentas, o backup e o Começar do zero |
 | `test_screen_tracking.py` | o cartão do Rastreio de encomendas, a janela Acompanhar encomenda, o histórico com o crédito e o que a tela diz quando parou, em 390, 320 e 1280 px |
+| `test_watch_rules.py` | as páginas vigiadas: o miolo da página, o preço e o estoque, o que muda sozinho, a frase do que mudou, o que vai para a IA e as páginas feitas para prender o programa |
+| `test_page_watch.py` | as páginas vigiadas no servidor, com um site de mentira que muda: a hora de cada uma, o navegador só quando precisa, fora do ar, recusado, um aviso por dia, as ferramentas, o link montado, o que uma IA conectada pede e os dados |
+| `test_screen_watched_pages.py` | o cartão Vigiar páginas, a janela, a lista com o de antes e o de agora, o Vigiar do que uma IA pediu e o Apagar com o Desfazer, em 390, 320 e 1280 px |
 | `test_screen_parcels.py` | as lojas, a hora do aviso, Mais › Encomendas, o Chegou com o Desfazer e a janela Guardar no InventarIA, em 390, 320 e 1280 px (1.186.0) |
 | `test_access.py` | quem abre cada app: a escolha, os administradores, o Home Assistant fora do ar, o menu e o que os outros apps leem (igual nos cinco apps em Python; 1.187.0) |
 | `test_who_can_open.py` | o CorrerIA com quem não abre um app: os quadros, o Hoje, a Conversa e as rotas sem os dados dele, e o cartão Quem abre este módulo, em 390, 320 e 1280 px (1.187.0) |

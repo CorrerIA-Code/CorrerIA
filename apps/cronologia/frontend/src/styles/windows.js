@@ -456,7 +456,7 @@ export const windowsStyles = css`
     padding: 11px 13px;
     border-radius: 13px;
     background: var(--rv-late-soft);
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
     font-size: 13px;
     line-height: 1.45;
     margin-bottom: 14px;

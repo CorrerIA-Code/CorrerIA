@@ -5,16 +5,16 @@ Lê o CSS e a marcação das telas dos 8 apps e conta, em cada arquivo:
 
   letra        um tamanho de letra fora da escala (34 23 22 21 20 19 17 16 15 14 13.5 13 12 px), meio pixel, em, rem, pt, clamp;
                o número de destaque (a regra com font-variant-numeric: tabular-nums) fica de fora
-  maiúsculas   text-transform: uppercase (título de grupo é em frase normal; maiúsculas só no «OLÁ, NOME» e nas marcas)
+  maiúsculas   text-transform: uppercase (título de grupo é em frase normal)
   número       <input type="number"> (as setas do navegador): o campo de texto do app com inputmode="numeric"
   caixinha     <input type="checkbox"> sem role="switch" (a caixinha quadrada do navegador): a chave do app ou o círculo
   espaço       style="…12px…" na marcação: o vão e a letra vêm da classe do papel
 
-Os casos de antes desta conferência estão em tools/baselines/style.json: o GitHub reprova quando um arquivo
-passa a ter mais de um tipo do que a base diz. Corrigiu? A base desce sozinha com --base.
+O que sai do padrão de propósito é uma regra de DE_PROPOSITO, com o porquê: vale para o papel, em qualquer arquivo. A que não acha
+mais nada também reprova: apague-a. A base (tools/baselines/style.json) guarda os casos antigos por arquivo, e está vazia.
 
   python3 tools/style.py            confere (sai com 1 se há caso novo)
-  python3 tools/style.py --lista    mostra todos os casos de hoje, com a linha
+  python3 tools/style.py --lista    mostra todos os casos de hoje, com a linha, e quantos cada regra de propósito acha
   python3 tools/style.py --base     grava a base com o que há hoje, só para baixo (o que foi corrigido sai)
   python3 tools/style.py --aceitar  grava a base mesmo subindo: só com o sim de quem cuida do projeto, nunca para passar no teste
 
@@ -43,6 +43,24 @@ CONSERTO = {
     "espaço": "o vão e a letra vêm da classe do papel, nunca do style na marcação",
 }
 
+# (o tipo, onde, a partir de quantos px, o porquê). Onde: na folha de estilo, o seletor inteiro, com o @media em volta; na marcação, o elemento
+DE_PROPOSITO = (
+    ("maiúsculas", r"\.eyebrow$", 0, "o «OLÁ, NOME» do alto da tela"),
+    ("maiúsculas", r"\.(sb-oque|ab-what|(rel-|rep-)?marca small)$", 0, "a marca CorrerIA Code, no fim do Sobre e do Relatório"),
+    ("maiúsculas", r"\.(placar-cab|placar-cols span|rc-top|rc-k|fl-topo|bill-due small)$", 0,
+     "a figura de cada módulo no Agora: o placar do GerencIA, o cupom do EconomIA e a folhinha do CronologIA, também no dia de cada conta"),
+    ("maiúsculas", r"#(f-ticker|rn-code|re-code)$", 0, "o código que se digita (a ação na bolsa, o cômodo) aparece como fica guardado"),
+    ("maiúsculas", r"::first-letter$", 0, "só a primeira letra da frase"),
+    ("letra", r"(^|\s)(body\.cheia|\.painel|\.full-memo|\.pn-)", 24, "a Tela cheia, na TV ou no tablet da parede: lida de longe"),
+    ("letra", r"\.longo( b)?$", 0, "o número de três algarismos dentro de um anel"),
+    ("letra", r"\.(ink|sticker b|folha-t)$", 24, "a letra à mão do papel (Caveat), miúda para o tamanho dela"),
+    ("letra", r"\.tag-value$", 0, "o valor na etiqueta do Agora do InventarIA: do tamanho que cabe nela, com os algarismos juntos"),
+    ("letra", r"\.fmt\.big$", 0, "o texto grande de uma folha: acompanha a letra do papel, seja qual for"),
+    ("letra", r"@media print", 0, "a folha impressa, em pontos"),
+    ("letra", r'^<svg class="app-ic"', 0, "a letra desenhada dentro do ícone do app, na medida do desenho"),
+    ("caixinha", r'class="([^"]* )?circle"|><span class="(pk|mk)"', 0, "o círculo de marcar itens, que é uma caixa desenhada"),
+)
+
 R_COMENTARIO = re.compile(r"(?<![\w\"'/*])/\*.*?\*/", re.S)  # não o «image/*» de um accept
 R_FONTSIZE = re.compile(r"font-size\s*:\s*([^;}\"'`\n]+)")
 R_FONTSIZE_ATTR = re.compile(r"font-size\s*=\s*[\"']([^\"']+)[\"']")
@@ -52,7 +70,10 @@ R_TAMANHO_FONT = re.compile(r"(?<![\w.#-])(\d*\.?\d+)(px|rem|em|pt|%)(?=\s|/|$|,
 R_UPPER = re.compile(r"text-transform\s*:\s*uppercase")
 R_INPUT = re.compile(r"<input\b")
 R_TIPO = re.compile(r"type\s*=\s*[\"']?(number|checkbox)\b")
+R_NUMERO = re.compile(r"\d+(\.\d+)?")
 R_STYLEPX = re.compile(r"\bstyle\s*=\s*([\"'])((?:(?!\1).){0,400}?)\1", re.S)
+R_TABULAR = re.compile(r"font-variant-numeric\s*:\s*tabular-nums")
+R_CHAVES = re.compile(r"[{}]")
 R_PX = re.compile(r"(?<![\w}$.-])\d*\.?\d+px")
 
 
@@ -91,32 +112,65 @@ def _tamanho_ok(v):
     return f"{num}{uni}"
 
 
-def _destaque(limpo, pos):
-    """O número de destaque (o custo do mês, o placar, o tempo): a regra tem font-variant-numeric: tabular-nums."""
+def _cabeca(limpo, chave):
+    """O que vem antes de um «{»: o seletor ou o @media."""
+    return " ".join(limpo[max(limpo.rfind(c, 0, chave) for c in "{};`") + 1:chave].split())
+
+
+def _onde(limpo, pos):
+    """O seletor da regra em volta, com o @media de fora na frente: «@media print body»."""
+    partes, fundo = [], 0
+    for m in reversed(list(R_CHAVES.finditer(limpo, limpo.rfind("`", 0, pos) + 1, pos))):
+        fundo += 1 if m.group() == "}" else -1
+        if fundo < 0:
+            fundo = 0
+            partes.insert(0, _cabeca(limpo, m.start()))
+    return " ".join(partes)
+
+
+def _destaques(limpo):
+    """As classes do número de destaque (o custo do mês, o placar, o tempo): as que têm font-variant-numeric: tabular-nums em alguma regra."""
+    cabecas = [_cabeca(limpo, limpo.rfind("{", 0, m.start())) for m in R_TABULAR.finditer(limpo)]
+    return {s.split()[-1] for c in cabecas for s in c.split(",") if s.split() and "." in s.split()[-1]}
+
+
+def _destaque(limpo, pos, destaques):
     a, b = limpo.rfind("{", 0, pos), limpo.find("}", pos)
-    return 0 <= a and pos - a < 600 and 0 < b - pos < 600 and "tabular-nums" in limpo[a:b]
+    if 0 <= a and pos - a < 600 and 0 < b - pos < 600 and "tabular-nums" in limpo[a:b]:
+        return True
+    onde = _onde(limpo, pos).split()
+    return bool(onde) and onde[-1] in destaques
+
+
+def de_proposito(tipo, oque, onde):
+    """O número da regra de DE_PROPOSITO que explica o caso, ou None."""
+    n = R_NUMERO.search(oque)
+    for i, (t, r, minimo, _) in enumerate(DE_PROPOSITO):
+        if t == tipo and re.search(r, onde) and (not minimo or n and float(n.group()) >= minimo):
+            return i
+    return None
 
 
 def casos(texto):
-    """[(tipo, o que, posição)] de um arquivo."""
+    """[(tipo, o que, posição, onde)] de um arquivo."""
     limpo = R_COMENTARIO.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), texto)
-    out = []
+    out, destaques = [], _destaques(limpo)
     for m in R_FONTSIZE.finditer(limpo):
         r = _tamanho_ok(m.group(1))
-        if r and not _destaque(limpo, m.start()):
-            out.append(("letra", r, m.start()))
+        if r and not _destaque(limpo, m.start(), destaques):
+            out.append(("letra", r, m.start(), _onde(limpo, m.start())))
     for m in R_FONTSIZE_ATTR.finditer(limpo):
         r = _tamanho_ok(m.group(1))
         if r:
-            out.append(("letra", r, m.start()))
+            out.append(("letra", r, m.start(), limpo[max(0, limpo.rfind("<svg", 0, m.start())):m.start()]))
     for m in R_FONT.finditer(limpo):
         t = R_TAMANHO_FONT.search(m.group(1))
         if t:
             r = _tamanho_ok(t.group(0))
-            if r and not _destaque(limpo, m.start()):
-                out.append(("letra", r, m.start()))
+            if r and not _destaque(limpo, m.start(), destaques):
+                out.append(("letra", r, m.start(), _onde(limpo, m.start())))
     for m in R_UPPER.finditer(limpo):
-        out.append(("maiúsculas", "uppercase", m.start()))
+        out.append(("maiúsculas", "uppercase", m.start(), _onde(limpo, m.start())))
     for m in R_INPUT.finditer(limpo):
         fim = limpo.find("<", m.end())
         tag = limpo[m.start():(fim if 0 < fim < m.start() + 400 else m.start() + 400)]
@@ -124,27 +178,31 @@ def casos(texto):
         if not t:
             continue
         if t.group(1) == "number":
-            out.append(("número", 'type="number"', m.start()))
+            out.append(("número", 'type="number"', m.start(), tag))
         elif "switch" not in tag:
-            out.append(("caixinha", 'type="checkbox"', m.start()))
+            out.append(("caixinha", 'type="checkbox"', m.start(), limpo[m.start():m.start() + 400].split("\n")[0]))
     for m in R_STYLEPX.finditer(limpo):
         if R_PX.search(m.group(2)):
-            out.append(("espaço", "style=…px", m.start()))
+            out.append(("espaço", "style=…px", m.start(), m.group(0)))
     return out
 
 
 def medir():
-    """{arquivo: {"tipo|o que": [linhas]}}"""
-    tudo = {}
+    """({arquivo: {"tipo|o que": [linhas]}}, quantos casos cada regra de DE_PROPOSITO explica)"""
+    tudo, explicados = {}, [0] * len(DE_PROPOSITO)
     for rel, p in arquivos():
         with open(p, encoding="utf-8", errors="replace") as f:
             texto = f.read()
         achados = {}
-        for tipo, oque, pos in casos(texto):
+        for tipo, oque, pos, onde in casos(texto):
+            regra = de_proposito(tipo, oque, onde)
+            if regra is not None:
+                explicados[regra] += 1
+                continue
             achados.setdefault(f"{tipo}|{oque}", []).append(texto.count("\n", 0, pos) + 1)
         if achados:
             tudo[rel] = achados
-    return tudo
+    return tudo, explicados
 
 
 def ler_base():
@@ -169,13 +227,15 @@ def rotulo(chave):
 
 
 def main(args):
-    hoje = medir()
+    hoje, explicados = medir()
     base = ler_base()
     contagem = {a: {k: len(v) for k, v in c.items()} for a, c in hoje.items()}
     if "--lista" in args:
         for a, c in hoje.items():
             for k, linhas in sorted(c.items()):
                 print(f"{a}: {rotulo(k)} ×{len(linhas)} · linhas {', '.join(map(str, linhas[:20]))}{' …' if len(linhas) > 20 else ''}")
+        for (tipo, _, _, porque), n in zip(DE_PROPOSITO, explicados, strict=True):
+            print(f"de propósito ×{n} · {NOMES[tipo]}: {porque}")
         return 0
     if "--aceitar" in args:
         gravar_base(contagem)
@@ -188,6 +248,11 @@ def main(args):
         print(f"tools/baselines/style.json só desceu ({sum(sum(c.values()) for c in novo.values())} casos)."
               + (f" {subiu} casos novos ficaram fora: corrija-os." if subiu else ""))
         return 0
+    sobram = [f"{tipo}, {onde}" for (tipo, onde, _, _), n in zip(DE_PROPOSITO, explicados, strict=True) if not n]
+    if sobram:
+        print("Padrões de tela: regra de DE_PROPOSITO (tools/style.py) que não acha mais nada; apague-a:")
+        print("\n".join(f"  {s}" for s in sobram))
+        return 1
     novos, desceu = [], 0
     for a, c in hoje.items():
         for k, linhas in sorted(c.items()):

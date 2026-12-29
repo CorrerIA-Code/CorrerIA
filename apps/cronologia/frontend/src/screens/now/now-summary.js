@@ -401,7 +401,7 @@ export const agoraResumoStyles = css`
     }
     .fact-row .fv {
       font-family: var(--rv-display);
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 600;
       text-align: right;
     }

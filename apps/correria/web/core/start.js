@@ -52,6 +52,7 @@ if (window.parent !== window) {
     else if (p === '/procurar') tocar('tela-procurar');
     else if (p === '/programar') tocar('tela-programar');  // O aviso de um pedido de programação
     else if (p === '/encomendas') tocar('tela-encomendas');  // O aviso do que chega hoje
+    else if (p === '/paginas') tocar('pw-open');  // O aviso de uma página que mudou
     else if (/^\/celular(\/|$)/.test(p)) { S.celQuer = p.slice(9); tocar('tela-celular'); }  // O aviso «Onde guardar?»
     else if (p === '/spotify') finishSpotifyLogin();  // A volta do login do Spotify
     else if (p === '/mcp') tocar('ir-mcp');  // O aviso de acesso estranho

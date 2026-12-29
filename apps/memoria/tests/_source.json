@@ -32,6 +32,7 @@
   "frontend/src/shared/folds.js"
  ],
  "frontend/src/styles/styles.js": [
+  "frontend/src/shared/styles/tones.js",
   "frontend/src/shared/styles/base.js",
   "frontend/src/shared/styles/shell.js",
   "frontend/src/shared/styles/cards.js",

@@ -51,7 +51,7 @@ button.btn.nova { background: var(--nova, #c83c0a); border-color: transparent; c
 .app-l + .app-l { border-top: 1px solid var(--line); }
 .app-n { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .app-n b { min-width: 0; overflow-wrap: break-word; }
-.app-st { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+.app-st { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600;
   color: var(--muted); background: color-mix(in srgb, var(--text) 8%, var(--card)); }
 .app-st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .app-st.on { color: color-mix(in srgb, var(--good) 75%, var(--text)); background: color-mix(in srgb, var(--good) 16%, var(--card)); }  /* 4,5 ou mais de contraste nos dois temas */
@@ -70,7 +70,7 @@ button.btn.nova { background: var(--nova, #c83c0a); border-color: transparent; c
 /* A explicação de cada escolha embaixo do botão dela, na coluna dele */
 .mcp-pode > .dica { margin: 0; color: var(--text-2); line-height: 1.35; }
 .pedido > .mcp-pode { gap: 8px 10px; margin: 0 0 14px; }  /* na linha do Recusar e do Aprovar */
-.pedido .cod { display: inline; font: 700 18px/1 var(--font-d); letter-spacing: .08em; color: var(--accent-text); }
+.pedido .cod { display: inline; font: 700 19px/1 var(--font-d); letter-spacing: .08em; color: var(--accent-text); }
 .conexao { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
 .lbl + .conexao { padding-top: 4px; border-top: 0; }
 .conexao .av { background: var(--accent-soft); color: var(--accent-text); }
@@ -87,7 +87,7 @@ button.btn.nova { background: var(--nova, #c83c0a); border-color: transparent; c
   border: 1px solid color-mix(in srgb, var(--terc) 32%, transparent); background: color-mix(in srgb, var(--terc) 12%, var(--card)); color: var(--terc); font: 650 14px/1.35 var(--font); text-align: left; }
 .aviso-topo span { flex: 1; min-width: 0; }
 /* A correção urgente do Home Assistant, em vermelho */
-.aviso-topo.grave { border-color: color-mix(in srgb, var(--danger) 32%, transparent); background: color-mix(in srgb, var(--danger) 8%, var(--card)); color: var(--danger); text-decoration: none; }
+.aviso-topo.grave { border-color: color-mix(in srgb, var(--danger) 32%, transparent); background: color-mix(in srgb, var(--danger) 8%, var(--card)); color: var(--danger-ink); text-decoration: none; }
 /* Uma novidade (um modelo de IA que saiu): nada a resolver, então sem a cor de alerta */
 .aviso-topo.novo { border-color: var(--line-2); background: var(--card); color: var(--text); font-weight: 500; }
 .aviso-topo.novo > .ic-s:first-child { color: var(--accent-text); }
@@ -108,7 +108,7 @@ button.btn.nova { background: var(--nova, #c83c0a); border-color: transparent; c
 .msg:nth-child(n + 13) { content-visibility: auto; contain-intrinsic-size: auto none auto 72px; }
 .msg-ic { width: 32px; height: 32px; border-radius: 10px; flex: none; display: grid; place-items: center; background: var(--card-2); color: var(--text-2); }
 .msg.enviada .msg-ic { background: var(--accent-soft); color: var(--accent-text); }
-.msg.bloqueada .msg-ic, .msg.erro .msg-ic { background: color-mix(in srgb, var(--danger) 15%, transparent); color: var(--danger); }
+.msg.bloqueada .msg-ic, .msg.erro .msg-ic { background: color-mix(in srgb, var(--danger) 15%, transparent); color: var(--danger-ink); }
 .msg > div { flex: 1; min-width: 0; }
 .msg-t { display: flex; gap: 8px; align-items: baseline; }
 .msg-t b { font-weight: 600; flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -117,22 +117,16 @@ button.btn.nova { background: var(--nova, #c83c0a); border-color: transparent; c
 .vazio { color: var(--muted); font-size: 15px; margin: 4px 0; }
 .rot .btn.peq { flex: none; }
 
-/* ---------- a marca CorrerIA Code (como no Sobre dos apps) */
-.marca { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 30px 0 10px; text-align: center; }
-.raio { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); transform: rotate(-8deg); }
-.marca .wm { font: 700 22px/1 var(--font-d); }
-.marca small { color: var(--muted); font: 600 11px/1.2 var(--font); letter-spacing: .14em; text-transform: uppercase; }
-.marca .v { letter-spacing: 0; text-transform: none; font-weight: 400; font-size: 12px; }
-
 /* ---------- a linha do Sobre */
 .linha { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 0; text-align: left; color: inherit; }
 .linha .chev { color: var(--muted); }
 
 /* ---------- Sobre (o mesmo dos outros apps) */
 .sb-raio { display: inline-grid; place-items: center; width: 58px; height: 58px; border-radius: 18px; transform: rotate(-8deg); background: var(--accent); color: var(--on-accent); box-shadow: 0 10px 24px -12px var(--accent); }
-.sb-nome { margin: 16px 0 4px; font: 700 38px/1.05 var(--font-d); }
+.sb-nome { margin: 16px 0 4px; font: 700 34px/1.05 var(--font-d); }
 .sb-oque { margin: 0; color: var(--muted); font: 600 13px/1.4 var(--font); letter-spacing: .14em; text-transform: uppercase; }
-.sb-txt { margin: 0; font-size: 15.5px; line-height: 1.55; }
+@media (max-width: 360px) { .sb-oque { font-size: 12px; letter-spacing: .06em; } }
+.sb-txt { margin: 0; font-size: 15px; line-height: 1.55; }
 .nov-antes { margin-top: 12px; }
 .sb-apps { list-style: none; margin: 0; padding: 0; }
 .sb-app { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 0; color: inherit; text-decoration: none; border-top: 1px solid var(--line); }

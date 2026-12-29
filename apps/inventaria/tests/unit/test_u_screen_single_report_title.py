@@ -24,7 +24,7 @@ class Tela11572(unittest.TestCase):
         self.assertIn('<h2 class="rtit">Relatório</h2>', self.js)
         self.assertNotRegex(self.js, r"<h1>Relatório</h1>")
         self.assertNotIn("Relatório do inventário", self.js, "o mesmo nome em todo lugar")
-        self.assertRegex(self.css, r"\.report \.rtit \{ margin: 4px 0; font: 700 30px/1\.05 var\(--font-c\); \}", "a mesma letra de antes")
+        self.assertRegex(self.css, r"\.report \.rtit \{ margin: 4px 0; font: 700 34px/1\.05 var\(--font-c\); \}", "a letra do título de uma tela")
         self.assertNotIn(".report h1 {", self.css)
 
     def test_os_quadros_do_resumo_no_celular_quebram_o_nome(self):

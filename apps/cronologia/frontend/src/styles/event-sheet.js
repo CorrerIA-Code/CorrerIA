@@ -134,8 +134,6 @@ export const eventSheetStyles = css`
     color: var(--rv-text);
   }
   .ev-title-input {
-    font-size: 18px !important;
-    font-weight: 600;
     resize: none;
   }
   .field .time-row {
@@ -252,16 +250,11 @@ export const eventSheetStyles = css`
 
   /* ---------- modelos: remédios, contas, rotina, manutenção ---------- */
   :host {
-    --rv-ok: #1f9d63;
-    --rv-ok-ink: #167547; /* O verde das letras, 4,5:1 também sobre o --rv-ok-soft (o #1f9d63 dava 2,9) */
-    --rv-ok-soft: rgba(31, 157, 99, 0.13);
+    --rv-ok-ink: var(--rv-ok); /* o verde das letras */
     --rv-warn: #9a5d00;
     --rv-warn-soft: rgba(232, 163, 23, 0.16);
   }
   :host([dark]) {
-    --rv-ok: #4fd18f;
-    --rv-ok-ink: #4fd18f;
-    --rv-ok-soft: rgba(79, 209, 143, 0.15);
     --rv-warn: #ffbe4d;
     --rv-warn-soft: rgba(255, 190, 77, 0.15);
   }

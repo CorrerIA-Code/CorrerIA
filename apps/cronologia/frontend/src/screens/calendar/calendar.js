@@ -169,7 +169,7 @@ export const CalendarScreen = (Base) => class extends Base {
     const maxAllDay = Math.max(0, ...allDayRows.map((r) => r.length));
     const anyRows = days.map((d) => eventsOfDay(events, d).filter(anyTime));
     // done (a dose taken, a routine or task marked): green, like the ✓ of the lists
-    const okColor = { fill: this._dark ? "#4fd18f" : "#1f9d63", ink: "#167547" }; // (o --rv-ok e o --rv-ok-ink do cal-styles)
+    const okColor = { fill: this._dark ? "#4cd3a5" : "#0a6a48", ink: "#0a6a48" }; // o --rv-ok, em número: o colorVars faz a cor clarinha dele
     const counter = (d, list) => {
       const done = list.filter((e) => this._rowDone(e)).length;
       return { done, total: list.length, all: done === list.length };
@@ -231,7 +231,7 @@ export const CalendarScreen = (Base) => class extends Base {
                 const med = !!(e.kind && e.kind.kind === "remedio");
                 const done = !!this._checkOf(e);
                 const cabe = linhasDoBloco(h);
-                return html`<button class="tg-ev ${cabe.nome === 1 ? "uma" : ""} ${med ? "med" : ""} ${done ? "done" : ""}" title=${e.summary} style="${colorVars(done ? okColor : this._colorOfEvent(e), this._dark)}--ln:${cabe.nome};--ls:${cabe.so};top:${top * HOUR_H}px;height:${h}px;left:calc(${(lane / lanes) * 100}% + 1px);width:calc(${100 / lanes}% - 2px)" @click=${() => this._openEvent(e)}>
+                return html`<button class="tg-ev ${cabe.nome === 1 ? "uma" : ""} ${med ? "med" : ""} ${done ? "done" : ""}" title=${e.summary} style="${colorVars(done ? okColor : this._colorOfEvent(e), this._dark)}--ln:${cabe.nome};--ls:${cabe.so};top:${top * HOUR_H}px;height:${h}px;--lane:${lane / lanes};--lanes:${lanes}" @click=${() => this._openEvent(e)}>
                   <b>${med ? icon(done ? "check" : "pill") : done ? "✓ " : ""}${e.summary}</b>${cabe.hora ? html`<small>${hm(e.start)}${n === 1 && e.location ? ` · ${e.location}` : ""}${n === 1 && med && e.kind.dose ? ` · ${e.kind.dose}` : ""}</small>` : nothing}
                 </button>`;
               })}

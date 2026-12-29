@@ -152,7 +152,7 @@ export const writingToolsStyles = css`
   .wpop .emo {
     width: auto;
     height: 42px;
-    font-size: 24px;
+    font-size: 22px;
     line-height: 1;
     font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
   }

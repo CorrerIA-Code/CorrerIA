@@ -23,7 +23,7 @@ export function openRoomNew() {
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("rooms", `Novo cômodo`)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-rn><div class="form">
           <div class="field"><label for="rn-name">Nome</label><textarea id="rn-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="60" placeholder="Ex.: Garagem" autocomplete="off"></textarea></div>
-          <div class="field"><label for="rn-code">Código</label><input id="rn-code" class="input" name="code" maxlength="4" style="text-transform:uppercase" autocomplete="off">
+          <div class="field"><label for="rn-code">Código</label><input id="rn-code" class="input" name="code" maxlength="4" autocomplete="off">
             <p class="help">De 1 a 4 letras. Vira o começo do código dos itens, como GAR-001.</p></div>
           ${campoCor("rn-cor", corLivreRoom())}
           <div class="formerr" data-err hidden></div>
@@ -76,7 +76,7 @@ export function openRoomEdit(id) {
           ${/* O Escolher fotos (e o Tirar foto) na linha do Nome e do Código */ ""}
           <div class="row2 re-linha">
             <div class="field"><label for="re-name">Nome</label><textarea id="re-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="60" .value=${valorVivo(R.name)}></textarea></div>
-            <div class="field"><label for="re-code">Código</label><input id="re-code" class="input" name="code" maxlength="4" .value=${valorVivo(R.code)} style="text-transform:uppercase"></div>
+            <div class="field"><label for="re-code">Código</label><input id="re-code" class="input" name="code" maxlength="4" .value=${valorVivo(R.code)}></div>
             <div class="re-fotos">${CAMERA ? html`<button type="button" class="btn" data-re="camera">${ic("camera")}Tirar foto</button>` : ""}<button type="button" class="btn" data-re="upload">${ic(COARSE ? "image" : "upload")}Escolher fotos</button></div>
           </div>
           ${campoCor("re-cor", R.cor)}

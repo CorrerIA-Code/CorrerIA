@@ -11,7 +11,7 @@ from ai import answer, mcp_server, providers, screen_chat
 import context
 from data import store, tables
 from integrations import alexa_devices, home_assistant, sensors
-from services import coding, config, from_phone, government_emails, house_search, messages, notices, outside_keys, parcel_tracking, public_door, round_steps, telegram_inbox
+from services import coding, config, from_phone, government_emails, house_search, messages, notices, outside_keys, page_watch, parcel_tracking, public_door, round_steps, telegram_inbox
 import settings
 from board import catalog
 from board import nasa
@@ -110,7 +110,7 @@ def estado(chave=None):
         # A conta do Google (o e-mail só pelo começo) e cada lista: a última vez, o link e o erro
         "google": dict(context.PLAN.publico(todas), ligado=c["planilhas_on"]),
         "emails": government_emails.emails_da_tela(chave, conversas),
-        "rastreio": parcel_tracking.on_screen(),
+        "rastreio": parcel_tracking.on_screen(), "paginas": page_watch.card(),
         "agendas": context.AGENDAS.publico(), "outlook": public_door.outlook_da_tela(),
         # As chaves do Gemini e do Claude (só o fim), a central dos apps e o custo das chamadas diretas
         "central": providers.central_estado(c), "custo_ia": providers.custo_estado(),

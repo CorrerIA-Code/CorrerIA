@@ -16,7 +16,7 @@
 .clistas-b > .btn { width: 100%; min-width: 0; white-space: normal; }
 .clistas-b:not(.sc-linha) > .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
 /* O consumível que já passou do Dura até */
-.irow .iv .ate.fim, .props dd.fim { color: var(--danger, #e5484d); font-weight: 600; }
+.irow .iv .ate.fim, .props dd.fim { color: var(--danger); font-weight: 600; }
 
 /* Mais › Categorias como no OdisseIA (e nos outros apps): uma linha por categoria, com o ícone na cor dela */
 .catlist { display: grid; margin: 4px -4px 0; }
@@ -38,12 +38,12 @@
 .chip > .cat-dot, .side-room .rn > .cat-dot, .rrow .rn > .cat-dot { margin-right: 6px; vertical-align: -1px; }
 .rhead-name > .cat-dot { margin-left: 8px; vertical-align: middle; }
 .irow .z > .cat-dot { width: 9px; height: 9px; margin-right: 5px; vertical-align: 0; }
-:is(h2, .fold-btn) > .cnt, .sec-h h2 .cnt { margin-left: 6px; color: var(--muted); font-weight: 500; font-size: .8em; }
+:is(h2, .fold-btn) > .cnt, .sec-h h2 .cnt { margin-left: 6px; color: var(--muted); font-weight: 500; font-size: 15px; }
 .cn-cores { margin: 2px -4px 0; }
 :root[data-theme="dark"] .cat-tile, :root[data-theme="dark"] .catrow.nova b { color: var(--a); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cat-tile, :root:not([data-theme="light"]) .catrow.nova b { color: var(--a); } }
 /* Consumíveis › Agrupar por Vencimento: o que já acabou, em vermelho */
-.zone.acabou .zone-ic { background: var(--danger-soft); color: var(--danger); }
+.zone.acabou .zone-ic { background: var(--danger-soft); color: var(--danger-ink); }
 :root[data-theme="dark"] .zone.acabou .zone-ic { background: color-mix(in srgb, var(--danger) 18%, transparent); }
 
 /* Vendas. Na ficha, o bloco Venda (os botões lado a lado, do mesmo tamanho); na linha, a etiqueta À venda; em Mais › Vendas, os Vendidos recolhidos
@@ -68,7 +68,7 @@
 .irow .gosto-tag { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .irow .gosto-tag .ic { width: 13px; height: 13px; }
 .irow .gosto-tag.amei { color: var(--ink); background: var(--amei-soft); }
-.irow .gosto-tag.odiei { color: var(--danger); background: var(--danger-soft); }
+.irow .gosto-tag.odiei { color: var(--danger-ink); background: var(--danger-soft); }
 .irow .gosto-por-l { font-size: 14px; line-height: 1.3; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .irow .arq-tag { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); }
 .gosto-nome { margin: 0; font-weight: 600; color: var(--ink); }
@@ -80,7 +80,7 @@
    em vermelho. Os amados com o ícone na cor do Amei; o cartão vazio só com a frase, com o respiro do cartão fechado até a borda de baixo; a linha de
    um consumível com a mesma lixeira no fim */
 .ilist > li.od-li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 10px 6px 10px 0; border-bottom: 1px solid var(--line); }
-.od-li .od-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--danger-soft); color: var(--danger); }
+.od-li .od-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--danger-soft); color: var(--danger-ink); }
 .od-li .od-b { min-width: 0; }
 .od-li .od-n { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .od-li .od-m { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
@@ -107,7 +107,7 @@
 .emp-dia { margin-top: 10px; }
 /* a Garantia do cartão, na ficha: o bilhete e os três arquivos lado a lado */
 .icar > .help { margin: 4px 0 0; }
-.car-bil { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--danger-soft); color: var(--danger); }
+.car-bil { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--danger-soft); color: var(--danger-ink); }
 .car-bil > .ic { flex: none; margin-top: 4px; }
 .car-bil.ok { background: var(--tag-soft); color: var(--tag-text); }
 .car-docs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
@@ -219,9 +219,9 @@ html:not([data-foco="teclado"]) .chat-ed-row:has(.chat-ed-txt:focus-visible) { o
 .iacts.durs .iv-btn, .dur-li > .iv-btn { display: inline-flex; align-items: center; justify-content: center; padding: 4px 6px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .iacts.durs .iv-btn:active, .dur-li > .iv-btn:active { background: var(--tag-soft); }
 .iacts .iv, .dur-li > .iv-btn > .iv { display: grid; gap: 4px; justify-items: center; text-align: center; min-width: 96px; }
-.iacts .iv .val, .dur-li > .iv-btn .val { font: 600 18px/1.05 var(--font-c); white-space: nowrap; }
+.iacts .iv .val, .dur-li > .iv-btn .val { font: 600 19px/1.05 var(--font-c); white-space: nowrap; }
 .iacts .iv .qty, .dur-li > .iv-btn .qty { font-size: 13px; color: var(--muted); white-space: nowrap; }
-.iacts .iv .ate.fim, .dur-li > .iv-btn .ate.fim { color: var(--danger, #e5484d); font-weight: 600; }
+.iacts .iv .ate.fim, .dur-li > .iv-btn .ate.fim { color: var(--danger); font-weight: 600; }
 /* A data da linha (o .iv-btn, que abre a Duração) sublinhada, na cor dela; o quanto dura, embaixo, não */
 .dur-li > .iv-btn .val { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 /* A data do consumível no amarelo (escuro no tema claro, para ler) até o domingo e no azul até o fim do mês */

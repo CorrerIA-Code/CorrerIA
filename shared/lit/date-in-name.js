@@ -184,8 +184,8 @@ export const rolaFundo = (e) => {
   if (fundo) fundo.scrollTop = e.target.scrollTop;
 };
 
-/** cor: a do trecho pintado; fundo, canto, letra e peso: os do campo do app. */
-export const estilosMarca = ({ cor, fundo, canto, letra = "16px", peso = "inherit" }) => `
+/** cor: a do trecho pintado; fundo e canto: os do campo do app. */
+export const estilosMarca = ({ cor, fundo, canto }) => `
   .com-marca { position: relative; display: grid; border-radius: ${canto}; background: ${fundo}; }
   .com-marca > textarea, .field .com-marca > textarea { position: relative; background: transparent; }
   .marca-fundo {
@@ -193,8 +193,7 @@ export const estilosMarca = ({ cor, fundo, canto, letra = "16px", peso = "inheri
     inset: 0;
     padding: 12px 14px;
     border: 1.5px solid transparent;
-    font-size: ${letra};
-    font-weight: ${peso};
+    font-size: 16px;
     line-height: 1.4;
     white-space: pre-wrap;
     overflow-wrap: break-word;

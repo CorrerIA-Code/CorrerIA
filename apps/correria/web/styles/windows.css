@@ -129,7 +129,7 @@ body.com-novo { overflow: hidden; }
 .en-rosca circle.en-trilho { stroke: var(--card-2); }
 .en-centro { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
 .en-centro b { font: 700 34px/1 var(--font-d); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.en-centro b small { font-size: 18px; font-weight: 600; margin-left: 3px; color: var(--text-2); }
+.en-centro b small { font-size: 19px; font-weight: 600; margin-left: 3px; color: var(--text-2); }
 .en-centro span { margin-top: 4px; font-size: 13px; color: var(--muted); }
 ul.en-leg { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 12px; }
 ul.en-leg li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 3.4em; align-items: center; column-gap: 10px; row-gap: 6px; }
@@ -209,7 +209,7 @@ ul.en-leg li.outros .en-n { color: var(--text-2); }
 .sub-box.rd-lista .btn.rd-pronta { margin: 0; border: 0; border-radius: 0; background: none; padding: 10px 0; min-height: 50px; }
 .sub-box.rd-lista .btn.rd-pronta:not([hidden]) ~ .btn.rd-pronta:not([hidden]) { border-top: 1px solid var(--line); }  /* a linha entre as que aparecem */
 .sub-box.rd-lista .btn.rd-pronta .ic-s { color: var(--accent-text); }
-.sub-box.rd-lista .btn.rd-pronta.na-ronda .ic-s { color: #2e9e5b; }  /* A que já está na ronda, com o ✓ */
+.sub-box.rd-lista .btn.rd-pronta.na-ronda .ic-s { color: var(--good); }  /* A que já está na ronda, com o ✓ */
 /* Na janela larga, as etapas prontas de cada app em duas colunas, com a linha fina em pé no meio (o fundo do quadro) e a deitada entre
    uma linha e outra (a de cima de cada etapa; a da primeira fica fora do quadro, pelo -1px). Sem vão entre as colunas: o respiro do meio
    vai para dentro de cada etapa, contando só as que aparecem na busca, e a deitada chega até a em pé */
@@ -235,7 +235,7 @@ ul.en-leg li.outros .en-n { color: var(--text-2); }
 .side-busca .busca-rapida .br-ic { left: 12px; }
 .side-busca .bq-vazio { display: none; }  /* a lista das conversas, embaixo, é que diz */
 .side-vazio + .btn { margin: 4px 10px 8px; }
-.side-item .sl-trecho { color: var(--muted); font-size: 12.5px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-item .sl-trecho { color: var(--muted); font-size: 13px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .side-conf { margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
 .side-conf p { margin: 0 0 10px; font-weight: 500; }
 .side-conf-bts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

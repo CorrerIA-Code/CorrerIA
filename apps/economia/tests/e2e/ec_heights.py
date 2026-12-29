@@ -39,7 +39,7 @@ DESENHO = """() => { const s = {}, z = document.documentElement.style; z.zoom = 
   const c = getComputedStyle(e), i = [...e.children].find((x) => x.tagName === 'svg' && x.getClientRects().length);
   s[[c.borderTopWidth, c.borderTopLeftRadius, i ? c.columnGap + ' ' + getComputedStyle(i).width : ''].join(' ').trim()] = e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 30); }); z.zoom = ''; return s; }"""
 LETRAS = """() => { const t = [34, 23, 22, 20, 17, 16, 15, 14, 13.5, 13, 12], fora = {}, w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
-  while ((n = w.nextNode())) { const e = n.parentElement; if (!n.nodeValue.trim() || !e.offsetParent || e.closest('.recibo, .brand, .side-brand, [style*="font-size"]')) continue;
+  while ((n = w.nextNode())) { const e = n.parentElement; if (!n.nodeValue.trim() || !e.offsetParent || e.closest('.recibo, .brand, .uso-tile > .v, [style*="font-size"]')) continue;
     const f = parseFloat(getComputedStyle(e).fontSize); if (!t.includes(f)) fora[f] = (e.className || e.tagName) + ': ' + n.nodeValue.trim().slice(0, 24); }
   return fora; }"""
 # onde um toque a d px do meio do botão, para cima e para baixo, ainda é do botão

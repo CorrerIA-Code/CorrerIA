@@ -168,7 +168,7 @@ function pintaJanelaLista(ed){
       campoLista('itens', IC_L.lista, 'Itens', k + ' de ' + its.length, html`<div class="seg escolhas lm-todos"><button type="button" data-lmtodos="1" aria-pressed="${k === its.length && k > 0}">${IC_L.todos}Todos</button></div><ul
         class="foto-itens lm-itens">${its.map(function(it){
           var kk = norm(it.produto);
-          return html`<li><label class="set-line"><input type="checkbox" data-lmit="${kk}" .checked=${live(!!(ed.sel[kk]))}><span>${it.produto}</span></label></li>`;
+          return html`<li><label class="set-line"><input type="checkbox" class="circle" data-lmit="${kk}" .checked=${live(!!(ed.sel[kk]))}><span>${it.produto}</span></label></li>`;
         })}</ul>`)}<div
       class="row-form jn-acoes lm-fim"><button type="button" class="btn" data-lmok="1" ?disabled=${!(k && ed.alvo != null)}>${IC_L.para}${k ? 'Mover ' + (k > 1 ? k + ' itens' : '1 item') : 'Mover'}</button></div></div>`;
   }

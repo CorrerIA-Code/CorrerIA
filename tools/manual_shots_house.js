@@ -113,6 +113,7 @@
       E.google.listas.forEach((l, k) => { l.on = k !== 1; if (l.on) l.em = hora(0, "06:00"); });
       Object.assign(E.emails, { on: true, permitido: true, agenda_on: true, entregas_on: true, agenda: ["clinica.exemplo.com"], entregas: ["loja.exemplo.com"], ultima: hora(0, "09:10") });
       E.rastreio = { ligado: true, avisos: true, chave: "••••c3d4", documento: "", erro: "", parou: "", cota: { limite: 1000, usado: 212, volta: "28/01/2027" } };
+      E.paginas = { ligado: true, recebe: ["person.ana"] };
       Object.assign(E.notebook, { ligado: true, conectado: true, tem_segredo: true, notebook: { id: "n1", nome: "Casa" }, fontes: 12 });
       Object.assign(E.youtube, { ligado: true });
       Object.assign(E.prog, { tem: true, ligado: true });
@@ -133,6 +134,12 @@
         } },
         { id: "e2", nome: "Cafeteira elétrica", frase: "Era para ontem", de: "Loja Exemplo", grupo: "atrasada" },
         { id: "e3", nome: "Livro O Farol das Marés", frase: "Chega em 3 dias", de: "Livraria Exemplo", grupo: "caminho" }, { id: "e4", nome: "Lâmpadas da varanda", frase: "Chegou ontem", de: "Loja Exemplo", grupo: "chegou", guardado: true },
+      ] });
+      const page = (id, nome, link, olhar, cada, grupo, frase, mudancas = []) => ({ id, nome, link: `https://${link}`, olhar, cada, grupo, frase, mudancas, parou: false, conferida: hora(0, "09:00") });
+      R["api/paginas"] = ok({ maximo: 30, itens: [
+        page("p1", "Cafeteira da cozinha", "loja.exemplo.com/cafeteira", "o preço", 6, "mudou", "O preço baixou de R$ 349,90 para R$ 299,90.", [{ em: hora(0, "09:00"), frase: "O preço baixou de R$ 349,90 para R$ 299,90.", antes: "R$ 349,90", agora: "R$ 299,90" }]),
+        page("p2", "Concurso da prefeitura", "prefeitura.exemplo.com/concurso", "inscrições abertas", 24, "igual", `Sem mudança desde ${ymd(-6).split("-").reverse().join("/")}.`),
+        page("p3", "Tênis do Beto", "tenis.exemplo.com/azul-42", "o estoque", 24, "igual", `Esgotado, sem mudança desde ${ymd(-2).split("-").reverse().join("/")}.`),
       ] });
       const caixas = [["a1", "Echo da cozinha"], ["a2", "Echo do quarto"], ["a3", "Echo da sala"]].map(([id, nome]) => ({ id, nome, online: true, tipo: "echo" }));
       R["api/alexa"] = ok({ aparelhos: caixas, audio: true, avisos: [{ id: "al1", tipo: "alarme", ligado: true, quando_txt: "Dias úteis, 06:45", nome: "", onde: "Echo do quarto" }, { id: "al2", tipo: "timer", ligado: true, quando_txt: "faltam 12 min", nome: "Bolo", onde: "Echo da cozinha" }] });

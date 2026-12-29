@@ -131,7 +131,7 @@ describe("2.177.0 (RE-T32, RE-T33, RE-T34 e RE-T38): o que estava fora do lugar"
     const pagina = semNotas(ler("rootfs/app/www/index.html"));
     const m = /@media \(min-width: 1000px\) \{\s*html:not\(\[data-janela\]\) \.ss-wrap \{ padding-left: (\d+px); \}/.exec(pagina);
     assert.ok(m, "as caixas de escolha abrem fora do app: o estilo é o da página");
-    assert.equal(m[1], /:host \{[\s\S]*?--rv-side-w: (\d+px);/.exec(CSS)[1], "a mesma largura da barra");
+    assert.equal(m[1], /--rv-nav-h: \d+px;\s*--rv-side-w: (\d+px);/.exec(CSS)[1], "a mesma largura da barra");
   });
 
   it("a foto grande cabe inteira, em pé também, e o aviso do lugar dela se lê no escuro", () => {
@@ -189,11 +189,11 @@ describe("2.177.0: o nome principal de uma linha sai inteiro", () => {
 });
 
 describe("2.177.0 (FA-V06): nenhuma letra com menos de 12 px", () => {
-  it("fora a marca do rodapé (Sobre e Relatório) e as datas embaixo das colunas do Relatório", () => {
+  it("fora a marca do rodapé e as datas embaixo das colunas do Relatório", () => {
     const miudas = [];
     for (const f of [...FONTES.map((x) => `frontend/src/${x}`), "rootfs/app/reports/report.js", "rootfs/app/shared/pdf.js", "rootfs/app/www/index.html"])
       for (const [sel, corpo] of regras(ler(f)))
         for (const m of corpo.matchAll(/(?:font-size: ?|font: ?(?:\d+ )?)([\d.]+)px/g)) if (+m[1] < 12) miudas.push(`${nomeDe(f)} ${sel.split(" ").slice(-2).join(" ")}`);
-    assert.deepEqual(miudas.sort(), ["about.js .ab-what", "report.js .col small", "report.js .marca small"]);
+    assert.deepEqual(miudas.sort(), ["report.js .col small", "report.js .marca small"]);
   });
 });

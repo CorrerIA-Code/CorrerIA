@@ -84,6 +84,7 @@ listas moram em cartões com borda fina, e o que se sabe de cada linha, em etiqu
 - **Verde** (`primary`) só no botão que salva ou adiciona, um por cartão ou janela. **Laranja** (`new`) só no Adicionar da tela.
 - **Vermelho** (`danger`) só para apagar e para o que venceu, sempre com o texto ou o ícone junto: a cor nunca diz nada sozinha.
 - A cor de uma lista, categoria ou cômodo fica no pontinho e na etiqueta dela.
+- Os valores moram em `@shared/web/parts/common.css` e, nas telas em Lit, em `@shared/lit/styles/tones.js`; os oito módulos leem de lá.
 - Claro e escuro têm o mesmo desenho. A linha fina e a borda forte são a mistura do cartão com o texto (9% e 19%), sem número próprio.
 
 ## Typography

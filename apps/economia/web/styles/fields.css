@@ -24,7 +24,7 @@ h3{font-size:14px;font-weight:500;line-height:1.3;color:var(--muted)} /* O títu
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--bg);color:var(--muted);white-space:nowrap}
 .chip.real{background:var(--accent-soft);color:var(--accent-text)}
 .chip.warn{background:var(--warn-soft);color:var(--warn)}
-.chip.deal{background:var(--deal-soft);color:var(--deal)}
+.chip.deal{background:var(--deal-soft);color:var(--deal-ink)}
 .empty{padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:13.5px}
 
 /* campos */
@@ -102,10 +102,10 @@ button.btn.nova{background:var(--nova,#c83c0a)}
 .checks label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
 /* Nada da caixinha do navegador. A marca de selecionar é a dos apps (o .irow .pk do InventarIA): um círculo de 26 px, vazio com a borda; marcado,
    cheio na cor do app com o visto (o visto escuro, como o --on-accent de todas as cores e o visto do .cor) */
-.track input,.foto-itens input[type=checkbox],.set-line > input[type=checkbox]:not(.switch){appearance:none;-webkit-appearance:none;width:26px;height:26px;margin:0;flex:none;border-radius:50%;border:2px solid color-mix(in srgb,var(--surface) 70%,var(--ink));background:var(--surface) no-repeat center/15px 15px;cursor:pointer}
-.track input:checked,.foto-itens input[type=checkbox]:checked,.set-line > input[type=checkbox]:not(.switch):checked{background-color:var(--accent);border-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141414' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
-.track input:disabled,.foto-itens input[type=checkbox]:disabled{opacity:.45;cursor:default}
-.track input:focus-visible,.foto-itens input[type=checkbox]:focus-visible,.set-line > input[type=checkbox]:not(.switch):focus-visible{outline:3px solid var(--accent-text);outline-offset:2px}
+input.circle{appearance:none;-webkit-appearance:none;width:26px;height:26px;margin:0;flex:none;border-radius:50%;border:2px solid color-mix(in srgb,var(--surface) 70%,var(--ink));background:var(--surface) no-repeat center/15px 15px;cursor:pointer}
+input.circle:checked{background-color:var(--accent);border-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141414' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
+input.circle:disabled{opacity:.45;cursor:default}
+input.circle:focus-visible{outline:3px solid var(--accent-text);outline-offset:2px}
 .group{display:flex;flex-direction:column;gap:7px}  /* O título do campo a 7 px (era 8 na Casa) */
 /* Duas por linha a partir de 258 px (no cartão de meia largura a 1000 px eram uma embaixo da outra) e três só a partir de 466. Com o data-sc-grade
    (a função picks), o no-clipping.js não põe todas numa linha só: ali ele deixava o nome colado na borda («Vegetariano», «Nunca») */

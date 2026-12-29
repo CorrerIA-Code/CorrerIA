@@ -105,7 +105,7 @@ function mostraCupLidos(cups){
   var lojas = Object.keys(G).filter(function(id){ return estado.categorias.indexOf(G[id].cat) >= 0; }).sort(function(a, b){ return G[a].nome.localeCompare(G[b].nome); });
   desenhar(pedacos(cups.map(function(c, i){
     var rede = (c.rede && G[c.rede]) ? c.rede : redeDoNome(c.loja);
-    return html`<li data-k="${i}"><input type="checkbox" .checked=${live(!!rede)} aria-label="Guardar cupom"><textarea
+    return html`<li data-k="${i}"><input type="checkbox" class="circle" .checked=${live(!!rede)} aria-label="Guardar cupom"><textarea
       class="field grow" rows="1" aria-label="Benefício" .value=${valorVivo(c.beneficio)}></textarea><select
       class="field" aria-label="Loja"><option value="">Qual loja?${c.loja ? ' (' + emTexto(c.loja) + ')' : ''}</option>${lojas.map(function(id){ return html`<option value="${id}" .selected=${live(id === rede)}>${G[id].nome}</option>`; })}</select>${
       c.codigo ? html`<span class="chip">${c.codigo}</span>` : ''}${c.valido_ate ? html`<span class="chip warn">Até ${dataBR(c.valido_ate)}</span>` : ''}</li>`;

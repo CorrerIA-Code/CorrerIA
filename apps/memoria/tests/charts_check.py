@@ -99,7 +99,7 @@ with sync_playwright() as p:
         check(a.locator("#mg-resumo .graf-kpi.ruim[data-n=parados]").count() == 1, f"{tag}: Parados em vermelho (um bloco há 120 dias)")
         check(a.locator("#mg-resumo .graf-kpi .graf-kpi-ic svg").count() == 3, f"{tag}: o ícone em cada número")
         cor = a.evaluate("(el) => getComputedStyle(el.renderRoot.querySelector('#mg-resumo .graf-kpi.ruim b')).color")
-        check(cor in ("rgb(217, 45, 32)", "rgb(255, 107, 94)"), f"{tag}: o vermelho da família ({cor})")
+        check(cor in ("rgb(198, 61, 47)", "rgb(255, 122, 107)"), f"{tag}: o vermelho da família ({cor})")
 
         # ---- Blocos parados: o ranking, 🔴 mais de 60 dias; Sem botão nenhum
         rows = a.evaluate(Q, "#mg-parados .graf-bar-name")

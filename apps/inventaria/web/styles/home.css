@@ -21,7 +21,7 @@
 .facts dd:not(.fv) { margin: 0; min-width: 0; font-weight: 500; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .facts dd a { text-decoration: none; }
 .facts dd a:hover { text-decoration: underline; }
-.facts .fv { margin: 0; font: 600 18px/1 var(--font-c); white-space: nowrap; }
+.facts .fv { margin: 0; font: 600 19px/1 var(--font-c); white-space: nowrap; }
 /* cada linha tem uma linha só de texto: quadradinho menor para não encostar nas divisórias */
 .facts .sec-ic { width: 32px; height: 32px; border-radius: 9px; }
 .facts .sec-ic .ic { width: 18px; height: 18px; }

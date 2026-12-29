@@ -3,6 +3,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "./_source.mjs";
+import { contrast, mix, rgb, themeColors } from "./_theme-colors.mjs";
 import { telaDe } from "./_panel.mjs";
 import { render } from "./_lit.mjs";
 import { emColunas, ESCOLHAS_CSS, PALETTE } from "../frontend/src/helpers/util.js";
@@ -89,44 +90,27 @@ describe("RE-T19: o que cabe num celular de 320 px", () => {
 });
 
 describe("RE-T25: o texto pequeno com 4,5:1 ou mais", () => {
-  const cor = (h) => (h.length === 4 ? [...h.slice(1)].map((c) => parseInt(c + c, 16)) : [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
-  const mistura = (a, b, k) => a.map((x, i) => x * k + b[i] * (1 - k));
-  const luz = (c) => c.map((x) => ((x /= 255) <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((s, x, i) => s + x * [0.2126, 0.7152, 0.0722][i], 0);
-  const contraste = (a, b) => (Math.max(luz(a), luz(b)) + 0.05) / (Math.min(luz(a), luz(b)) + 0.05);
-  const charts = ler("frontend/src/screens/charts.js");
-  /** O valor de uma variável no claro (a primeira vez) e no escuro (a segunda). */
-  const tema = (nome, fonte = css) => {
-    const v = [...semNotas(fonte).matchAll(new RegExp(`${nome}: (?:var\\([^,]+, )?(#[0-9a-f]{3,6}|rgba\\([^)]+\\))`, "gi"))].map((m) => m[1]);
-    return (escuro) => v[escuro ? 1 : 0];
-  };
-  const rgba = (s) => /rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/.exec(s).slice(1).map(Number);
-
-  for (const escuro of [false, true]) {
-    const v = (n, f) => tema(n, f)(escuro);
-    const papel = cor(v("--rv-surface"));
-    const quadro = mistura(papel, cor(v("--rv-text")), 0.95); // o --rv-surface-2
-    const fundo = cor(v("--rv-bg"));
-    const sobre = (soft, base) => {
-      const [r, g, b, a] = rgba(soft);
-      return mistura([r, g, b], base, a);
-    };
-    it(`no ${escuro ? "escuro" : "claro"}: o texto apagado, a etiqueta de hoje, a de atraso e a frase dos gráficos`, () => {
-      const pares = {
-        "apagado no papel": [cor(v("--rv-muted")), papel],
-        "apagado no quadro": [cor(v("--rv-muted")), quadro],
-        "apagado no fundo": [cor(v("--rv-muted")), fundo],
-        "hoje, no papel": [cor(v("--rv-today")), sobre(v("--rv-today-soft"), papel)],
-        "hoje, no quadro": [cor(v("--rv-today")), sobre(v("--rv-today-soft"), quadro)],
-        "atraso, no papel": [cor(v("--rv-late-ink")), sobre(v("--rv-late-soft"), papel)],
-        "a frase boa dos gráficos": [cor(v("--g-ok-ink", charts)), sobre(v("--g-ok-soft", charts), papel)],
+  for (const dark of [false, true]) {
+    it(`no ${dark ? "escuro" : "claro"}: o texto apagado, a etiqueta de hoje, a de atraso e a frase dos gráficos`, () => {
+      const theme = themeColors(css, dark);
+      const [paper, box, page] = [theme.color("--rv-surface"), theme.color("--rv-surface-2"), theme.color("--rv-bg")];
+      const pairs = {
+        "apagado no papel": [theme.color("--rv-muted"), paper],
+        "apagado no quadro": [theme.color("--rv-muted"), box],
+        "apagado no fundo": [theme.color("--rv-muted"), page],
+        "hoje, no papel": [theme.color("--rv-today"), theme.over("--rv-today-soft", paper)],
+        "hoje, no quadro": [theme.color("--rv-today"), theme.over("--rv-today-soft", box)],
+        "atraso, no papel": [theme.color("--rv-late-ink"), theme.over("--rv-late-soft", paper)],
+        "a frase boa dos gráficos": [theme.color("--rv-ok"), theme.over("--rv-ok-soft", paper)],
       };
-      for (const [n, [a, b]] of Object.entries(pares)) assert.ok(contraste(a, b) >= 4.5, `${n}: ${contraste(a, b).toFixed(2)}`);
+      for (const [name, [a, b]] of Object.entries(pairs)) assert.ok(contrast(a, b) >= 4.5, `${name}: ${contrast(a, b).toFixed(2)}`);
     });
   }
 
   it("os pontos, no claro, e a cor de cada tema como letra no papel do relatório", () => {
-    assert.ok(contraste(cor(valor(".tag.pts", "color")), mistura(cor("#e0a100"), [255, 255, 255], 0.18)) >= 4.5);
-    for (const { label, fill } of PALETTE) assert.ok(contraste(cor(tintaDe(fill)), [255, 255, 255]) >= 4.5, `${label}: ${contraste(cor(tintaDe(fill)), [255, 255, 255]).toFixed(2)}`);
+    const white = rgb("#ffffff");
+    assert.ok(contrast(rgb(valor(".tag.pts", "color")), mix(rgb("#e0a100"), white, 0.18)) >= 4.5);
+    for (const { label, fill } of PALETTE) assert.ok(contrast(rgb(tintaDe(fill)), white) >= 4.5, `${label}: ${contrast(rgb(tintaDe(fill)), white).toFixed(2)}`);
   });
 
   it("o que foi concluído, o travado e o parado perdem a cor, não a força da letra", () => {
@@ -139,9 +123,8 @@ describe("RE-T25: o texto pequeno com 4,5:1 ou mais", () => {
 
 describe("RE-T27: as letras, os botões e os ícones da tabela", () => {
   const ESCALA = new Set([34, 23, 22, 21, 20, 19, 17, 16, 15, 14, 13.5, 13, 12]);
-  // de propósito: o caderno do Agora, a marca da barra lateral e o número de destaque (com tabular-nums); no relatório, as
-  // datas embaixo das colunas e a linha do rodapé
-  const FICAM = { "styles.js": [".hero-big small", ".side-brand"], "charts.js": [".g-kpi > b"], "report.js": [".resumo b", ".col small", ".marca small"] };
+  // de propósito: o número de destaque (com tabular-nums); no relatório, as datas embaixo das colunas e a linha do rodapé
+  const FICAM = { "styles.js": [], "charts.js": [".g-kpi > b"], "report.js": [".resumo b", ".col small", ".marca small"] };
 
   for (const [arq, f] of [["styles.js", "frontend/src/styles/styles.js"], ["charts.js", "frontend/src/screens/charts.js"], ["report.js", "rootfs/app/reports/report.js"]]) {
     it(`${arq}: só os tamanhos da escala`, () => {

@@ -18,6 +18,7 @@ import { anexosStyles } from "../screens/routines/attachments-ui.js";
 import { medInfoStyles } from "../screens/routines/medicine-info-ui.js";
 import { comoSeFazStyles } from "../shared/how-to.js";
 import { aboutStyles } from "../shared/about.js";
+import { tonesStyles } from "../shared/styles/tones.js";
 import { baseStyles } from "../shared/styles/base.js";
 import { shellStyles } from "../shared/styles/shell.js";
 import { cardsStyles } from "../shared/styles/cards.js";
@@ -51,6 +52,7 @@ import { panelWideStyles } from "./panel-wide.js";
 import { chartsStyles } from "./charts.js";
 
 export const appStyles = [
+  tonesStyles,
   baseStyles,
   shellStyles,
   cardsStyles,
@@ -82,7 +84,7 @@ export const appStyles = [
   unsafeCSS(usageStyles),
   unsafeCSS(lookStyles),
   unsafeCSS(calendarStyles),
-  unsafeCSS(estilosMarca({ cor: "var(--rv-accent-soft)", fundo: "var(--rv-bg)", canto: "var(--rv-r-ctl)", letra: "18px", peso: 600 })),
+  unsafeCSS(estilosMarca({ cor: "var(--rv-accent-soft)", fundo: "var(--rv-bg)", canto: "var(--rv-r-ctl)" })),
   unsafeCSS(equipPickerStyles),
   unsafeCSS(comoSeFazStyles),
   unsafeCSS(chatStyles),

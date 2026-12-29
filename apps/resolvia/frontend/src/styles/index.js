@@ -16,6 +16,7 @@ import { chartStyles } from "../screens/charts.js";
 import { chatStyles } from "../shared/chat.js";
 import { calendarStyles } from "../shared/calendar.js";
 import { estilosMarca } from "../shared/date-in-name.js";
+import { tonesStyles } from "../shared/styles/tones.js";
 import { baseStyles } from "../shared/styles/base.js";
 import { shellStyles } from "../shared/styles/shell.js";
 import { cardsStyles } from "../shared/styles/cards.js";
@@ -34,6 +35,7 @@ import { wideScreensStyles } from "./wide-screens.js";
 import { detailsStyles } from "./details.js";
 
 export const appStyles = [
+  tonesStyles,
   baseStyles,
   shellStyles,
   cardsStyles,

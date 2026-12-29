@@ -63,4 +63,5 @@ O padrão é não ter. Um bom nome dispensa a maioria.
 ## Renomear
 
 Um nome antigo em português se troca inteiro: a definição, quem chama, os testes, o `manifest.json`, o `order.json` e os manuais técnicos. `python3 tools/names.py`
-acusa quem ficou chamando o nome velho.
+acusa quem ficou chamando o nome velho. O `tools/stored_names.py` barra o nome de um arquivo de dados, de uma tabela ou do navegador que sumiu do código: a casa das
+pessoas ainda usa o de antes. Numa troca em massa, compare também todos os textos entre aspas, antes e depois.

@@ -25,7 +25,7 @@
   box-shadow: 0 10px 24px -12px var(--tag-edge);
 }
 .ab-mark .ic { width: 30px; height: 30px; fill: currentColor; stroke-width: 1.2; }
-.ab-name { margin: 16px 0 4px; font: 700 40px/1.02 var(--font-c); letter-spacing: 0; color: var(--ink); }
+.ab-name { margin: 16px 0 4px; font: 700 34px/1.05 var(--font-c); letter-spacing: 0; color: var(--ink); }
 .ab-name span, .ab-wm span { color: var(--tag-text); }
 .ab-what { margin: 0; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; }
 @media (max-width: 360px) { .ab-what { font-size: 12px; letter-spacing: 0.08em; } }
@@ -40,7 +40,7 @@
 .about-apps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .ab-row { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 4px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
 .ab-row .mb { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.ab-row b { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font: 600 21px/1.15 var(--font-c); letter-spacing: 0.005em; }
+.ab-row b { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font: 600 20px/1.2 var(--font-c); letter-spacing: 0.005em; }
 .ab-wm { white-space: nowrap; }
 .ab-row .mb > span { color: var(--muted); font-size: 14px; line-height: 1.35; }
 .ab-row > .ic { color: var(--muted); flex: none; }
@@ -119,7 +119,7 @@ dialog:has(> .dlg > .dlg-f:not(:empty)) .toasts { top: calc(16px + env(safe-area
   background: var(--toast-bg); color: var(--toast-ink); border-radius: 10px; box-shadow: var(--shadow); font-size: 15px;
   animation: toastin 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.toast.err { box-shadow: inset 3px 0 0 #ff8a80, var(--shadow); }
+.toast.err { box-shadow: inset 3px 0 0 var(--dark-danger), var(--shadow); }
 .toast .tmsg { flex: 1; }
 .toast button { border: 0; background: none; color: var(--tag); font-weight: 600; padding: 8px 10px; border-radius: 6px; }
 @keyframes toastin { from { transform: translateY(12px); opacity: 0; } }

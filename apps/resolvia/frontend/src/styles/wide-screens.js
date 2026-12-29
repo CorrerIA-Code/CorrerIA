@@ -307,7 +307,7 @@ export const wideScreensStyles = css`
     }
     .fact-row .sec-ic.late {
       background: var(--rv-late-soft);
-      color: var(--rv-late);
+      color: var(--rv-late-ink);
     }
     .fact-row .sec-ic.today {
       background: var(--rv-today-soft);

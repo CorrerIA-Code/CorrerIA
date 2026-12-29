@@ -65,8 +65,9 @@ textarea.inp.umalinha::placeholder { white-space: nowrap; overflow: hidden; text
 .linha:nth-child(n + 13) { content-visibility: auto; contain-intrinsic-size: auto none auto 74px; }
 .linha .chev { color: var(--muted); }
 .sb-raio { display: inline-grid; place-items: center; width: 58px; height: 58px; border-radius: 18px; transform: rotate(-8deg); background: var(--accent); color: var(--on-accent); box-shadow: 0 10px 24px -12px var(--accent); }
-.sb-nome { margin: 16px 0 4px; font: 700 38px/1.05 var(--font-d); }
+.sb-nome { margin: 16px 0 4px; font: 700 34px/1.05 var(--font-d); }
 .sb-oque { margin: 0; color: var(--muted); font: 600 13px/1.4 var(--font); letter-spacing: .14em; text-transform: uppercase; }
+@media (max-width: 360px) { .sb-oque { font-size: 12px; letter-spacing: .06em; } }
 .sb-txt { margin: 0; font-size: 15px; line-height: 1.55; }
 /* a linha já tem 10 px de folga em cima e embaixo do texto: fechada, no fim do cartão, sobram os 20 px de sempre */
 .card > .nov-antes { margin: 12px 0 -10px; }

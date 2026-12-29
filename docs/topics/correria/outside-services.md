@@ -65,7 +65,7 @@ Quem usa, só quando a leitura de sempre não acha o que procurava:
 | EconomIA | o preço na página da loja e a página de ofertas |
 | InventarIA | as fotos na página do produto |
 | GerencIA | a página do plano, do cartão ou do programa de milhas nos **Benefícios**, as **Dicas** de plano anual, as promoções e as ofertas dos bancos |
-| CorrerIA | a Conversa e as IAs conectadas, quando você manda um link e pergunta o que há nele |
+| CorrerIA | a Conversa e as IAs conectadas, quando você manda um link e pergunta o que há nele, e as [Páginas vigiadas](#páginas-vigiadas) |
 
 **Quem lê**:
 

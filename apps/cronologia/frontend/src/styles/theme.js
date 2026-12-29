@@ -9,31 +9,14 @@ export const themeStyles = css`
     /* Os mesmos cantos nos 8 apps: o cartão, e o botão, a escolha e o campo */
     --rv-r-card: 20px;
     --rv-r-ctl: 12px;
-    /* the background and the cards are the ones of the Home Assistant theme (ha-theme.js, the same in all the apps); the
-       grays come from them and the text, so every app of the family has the same background */
-    --rv-bg: var(--ha-bg-light, #fafafa);
-    --rv-surface: var(--ha-card-light, #ffffff);
-    --rv-surface-2: color-mix(in srgb, var(--rv-surface) 95%, var(--rv-text));
-    --rv-line: color-mix(in srgb, var(--rv-surface) 91%, var(--rv-text));
-    --rv-line-strong: color-mix(in srgb, var(--rv-surface) 81%, var(--rv-text));
-    --rv-field-line: color-mix(in srgb, var(--rv-surface) 51%, var(--rv-text)); /* a borda de um campo: 3 de contraste com o cartão e com o fundo */
-    --rv-text: #142026;
-    --rv-text-2: #374850;
-    --rv-muted: #52666f;
     --rv-faint: #9aadb4;
     --rv-nav: var(--rv-surface);
     --rv-scrim: rgba(10, 26, 32, 0.42);
     --rv-shadow: 0 18px 50px rgba(15, 60, 75, 0.18);
     --rv-on-accent: #0c1a1f;
-    --rv-late: #b42318; /* a auditoria UX de 9/12: 4,5:1 também sobre o --rv-late-soft (o #d92d20 dava 4,1) */
-    --rv-on-late: #fff;
-    --rv-late-ink: #b42318;
-    --rv-late-soft: rgba(217, 45, 32, 0.1);
     --rv-today: #b45309;
     --rv-today-soft: rgba(245, 158, 11, 0.14);
     --rv-skeleton: color-mix(in srgb, var(--rv-surface) 92%, var(--rv-text));
-    --rv-header-bg: var(--app-header-background-color, var(--rv-bg));
-    --rv-header-fg: var(--app-header-text-color, #142026);
     --rv-nav-h: 68px;
     --rv-side-w: 272px;
     color-scheme: light;
@@ -47,22 +30,11 @@ export const themeStyles = css`
     line-height: 1.5;
   }
   :host([dark]) {
-    --rv-bg: var(--ha-bg-dark, #111111);
-    --rv-surface: var(--ha-card-dark, #1c1c1c);
-    --rv-field-line: color-mix(in srgb, var(--rv-surface) 63%, var(--rv-text));
-    --rv-text: #eef5f6;
-    --rv-text-2: #cfdde0;
-    --rv-muted: #8fa5ab;
     --rv-faint: #5d7378;
     --rv-scrim: rgba(0, 0, 0, 0.6);
     --rv-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
-    --rv-late: #ff6b5e;
-    --rv-on-late: #1a0806; /* branco sobre o coral claro dá 2,8:1 */
-    --rv-late-ink: #ff6b5e;
-    --rv-late-soft: rgba(255, 107, 94, 0.14);
     --rv-today: #ffb547;
     --rv-today-soft: rgba(255, 181, 71, 0.14);
-    --rv-header-fg: var(--app-header-text-color, #eef5f6);
     color-scheme: dark;
   }
 
@@ -74,7 +46,7 @@ export const themeStyles = css`
     margin: 0 2px 12px;
   }
   .sec-head h2 {
-    font-size: 25px;
+    font-size: 23px;
     font-weight: 600;
     line-height: 1.1;
   }
@@ -298,7 +270,7 @@ export const themeStyles = css`
     font-size: 15px;
     font-weight: 500;
     background: var(--rv-late-soft);
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
   }
   .offline .i {
     width: 17px;

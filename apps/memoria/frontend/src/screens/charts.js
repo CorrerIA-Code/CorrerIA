@@ -430,7 +430,7 @@ export const graficosStyles = css`
   }
   .graf-kpi.ruim .graf-kpi-ic {
     background: color-mix(in srgb, var(--rv-late) 16%, transparent);
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
   }
   .graf-page .panel-lead.ruim,
   .graf-bar-val.ruim,

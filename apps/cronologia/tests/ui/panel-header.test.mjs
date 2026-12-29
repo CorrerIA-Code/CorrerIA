@@ -102,7 +102,7 @@ describe("o alto do painel na Tela cheia", () => {
     assert.match(regra(cal, ".dh-cal small"), /font-size: 12px;/);
   });
   it("a temperatura do tamanho da hora, os ícones também", () => {
-    assert.match(painel, /\.full-clock > \.full-temp \{[^}]*font-size: 1em;/);
+    assert.match(painel, /\.full-clock > \.full-temp \{[^}]*font-size: inherit;/);
     const ic = (sel) => (painel.match(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " \\{\\s*width: ([\\d.]+em);")) || [])[1];
     assert.equal(ic(".full-clock > .full-temp .i"), ic(".full-clock > .fc-ic"));
   });

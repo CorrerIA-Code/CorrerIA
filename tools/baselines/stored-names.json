@@ -42,6 +42,8 @@
   "microsoft.json",
   "modelos.json",
   "notebook.json",
+  "paginas.json",
+  "paginas_vigiadas",
   "photo.json",
   "planilhas.json",
   "planilhas_estado.json",

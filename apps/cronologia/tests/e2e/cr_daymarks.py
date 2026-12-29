@@ -31,7 +31,8 @@ async def main():
             check("left" not in h, f"{scheme}: today never red ({h})")
             # yesterday not selected, so its colors show (the selected day keeps the accent)
             color = await cell("Ontem").locator(".num").evaluate("(el) => getComputedStyle(el).color")
-            check(color == ("rgb(180, 35, 24)" if scheme == "light" else "rgb(255, 107, 94)"), f"{scheme}: the number in red ({color})")
+            red = await a.evaluate("(el) => { const i = document.createElement('i'); i.style.color = 'var(--rv-late-ink)'; el.renderRoot.append(i); const c = getComputedStyle(i).color; i.remove(); return c; }")
+            check(color == red, f"{scheme}: the number in the red of the letters ({color}, {red})")
             await A.screenshot(path=f"{SP}/shots/crdm-{scheme}.png")
             # Semana, 3 dias and Dia: the days on top too (Dia: the whole week of the strip)
             for view in ("Semana", "3 dias", "Dia"):

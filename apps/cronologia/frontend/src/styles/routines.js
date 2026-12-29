@@ -181,7 +181,7 @@ export const routinesStyles = css`
   }
   .panel.meds.alert .meds-ic {
     background: var(--rv-late-soft);
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
   }
   .panel.meds.all .meds-ic {
     background: var(--rv-ok-soft);

@@ -240,7 +240,7 @@ export const panelLinesStyles = css`
     font-variant-numeric: tabular-nums;
   }
   .pn-big small {
-    font-size: 18px;
+    font-size: 19px;
     color: var(--rv-text-2);
     white-space: nowrap;
   }
@@ -362,11 +362,11 @@ export const panelLinesStyles = css`
     overflow-wrap: anywhere;
   }
   .pn-line.late .pn-tx small {
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
   }
   .pn-line.late .pn-ic {
     background: var(--rv-late-soft);
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
   }
   /* O Amanhã cedo com as letras no cinza médio (com tudo a 60%, a linha de baixo dava 2,6) */
   .pn-line.soon .pn-t,

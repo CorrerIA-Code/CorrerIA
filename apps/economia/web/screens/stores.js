@@ -185,7 +185,7 @@ export function pintaLojas(){
       // Desmarcada, a loja não diz nada; a caixa já diz
       var txt = longe ? (on ? 'Mais longe, mas você acompanha' : 'Mais longe que ' + virgula(raioDe(l.rede)) + ' km') : (on ? horarioDe(l) : '');
       return keyedRow(l.rede, html`<li class="row has-track${on ? '' : ' out'}"><label
-        class="track"><input type="checkbox" data-rede="${l.rede}" .checked=${live(!!on)}><span class="r-name">${G[l.rede].nome}</span></label><span
+        class="track"><input type="checkbox" class="circle" data-rede="${l.rede}" .checked=${live(!!on)}><span class="r-name">${G[l.rede].nome}</span></label><span
         class="r-val num">${web ? '' : km(l.distancia_km)}</span><span
         class="r-sub">${
         // Em ordem: o horário e o endereço, os links, de onde vem o preço, o clube, os recolhidos e os botões
@@ -217,7 +217,7 @@ export function pintaLojas(){
         var on = estado.online.marketplaces.indexOf(m.id) >= 0, f = (c.fontes_mkt || {})[m.id], l = {rede:'mkt:' + m.id, preco_fonte:f};
         var sf = f ? !fonteOk(l) : !iaOn() && !pelaApi(m.nome);
         if ((SO_SEM_FONTE && !sf) || (TERMO_LOJA && !temTudo(norm(m.nome), TERMO_LOJA))) return;
-        (on ? mktOn : mktOff).push(keyedRow('mkt:' + m.id, html`<li class="row has-track${on ? '' : ' out'}"><label class="track"><input type="checkbox" data-mkt="${m.id}" .checked=${live(!!on)}><span class="r-name">${m.nome}</span></label><span class="r-val num"></span><span
+        (on ? mktOn : mktOff).push(keyedRow('mkt:' + m.id, html`<li class="row has-track${on ? '' : ' out'}"><label class="track"><input type="checkbox" class="circle" data-mkt="${m.id}" .checked=${live(!!on)}><span class="r-name">${m.nome}</span></label><span class="r-val num"></span><span
           class="r-sub">${on ? html`<span>Entrega no seu CEP</span>` : ''}${chipSite(MKT_SITE[m.id], m.nome)}<span class="src">App</span><span
           class="r-preco">${on && chipMuda(m.nome) || (fonteFalta(l) ? fonteHtml(l, 'online', null, 'falta') : f ? '' : fonteOnline(m.nome))}</span>${beneficiosHtml(null, l)}${fonteDet(l, 'online')}${botoesLoja(null, l, 'online')}</span></li>`));
       });

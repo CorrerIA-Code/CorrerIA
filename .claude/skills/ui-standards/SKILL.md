@@ -26,7 +26,7 @@ Cor secundária, cinza, cor do app e borda forte: o token de cada app está em `
 | Título do cartão | quadrado de 38 px (cantos 11, fundo da cor do app clarinha, ícone 20–21 px) + 700 23px/1.1 condensada; 12 px entre os dois; 12–14 px até o conteúdo |
 | Título de um grupo da lista | quadrado de 36 px + 600 20px/1.2 condensada; quantos em 14 px cinza; a seta |
 | Título de uma janela | o ícone num quadrado de 32 px + 600 22px/1.2 condensada; o X à direita |
-| Nome do app | no alto, 600 21px/1 condensada; no fim do Mais, 600 19px/1.3 condensada; o IA na cor do app |
+| Nome do app | no alto, 600 21px/1 condensada; na barra lateral, 700 23px/1; no fim do Mais, 600 19px/1.3 condensada; o IA na cor do app |
 | Linha do Mais | 76 px; o ícone num quadrado; o nome em 600 17px, a letra comum; embaixo, uma linha cinza do que é; a seta |
 | **Título de campo ou de grupo dentro do cartão** («Período do caixa», «Vários de uma vez», o título de um campo da janela) | ícone 18 px na cor do app + **500 14px/1.3 na cor secundária**, frase normal (só a 1ª maiúscula), 8 px entre ícone e nome; **7–8 px até os botões ou o campo** |
 | Linha que dobra (Filtros, Agrupar por, Ordenar por) | 40 px; ícone 18 px na cor do app; 500 15px/1.2 na cor do texto; «· o escolhido» em cinza, numa linha, com «…»; a seta de 18 px, cinza, à direita; aberta, 8 px até a linha seguinte |
@@ -49,11 +49,11 @@ Cor secundária, cinza, cor do app e borda forte: o token de cada app está em `
 21 nome do app no alto · 20 título de grupo · 19 nome ou valor em destaque de uma linha com figura, nome do app no fim do
 Mais · 17 nome de uma linha do Mais · 16 texto no campo e corpo · 15 botão de ação, linha que dobra, nome da opção, linha
 da lista, contagem · 14 título de campo, botão de escolha · 13.5 frase de baixo da chave · 13 dica de campo, o «3/5» do
-anel · 12 o «OLÁ, NOME» do alto e a barra de baixo; nada menor (só as marcas do Sobre e do Relatório e o número de dentro
-de um anel). Peso: 400 corpo e campo, 500 títulos de campo e botões, 600 marcado e nome de opção, 700 títulos de tela e
+anel · 12 o «OLÁ, NOME» do alto, a barra de baixo e a marca do Sobre e do Relatório; nada menor (só o número de três
+algarismos dentro de um anel). Peso: 400 corpo e campo, 500 títulos de campo e botões, 600 marcado e nome de opção, 700 títulos de tela e
 cartão.
-O número de destaque (o custo do mês, o placar, o tempo, sempre com `font-variant-numeric: tabular-nums`) é o único que
-sai da escala.
+O número de destaque (o custo do mês, o placar, o tempo, sempre com `font-variant-numeric: tabular-nums`) sai da escala. O
+resto que sai de propósito (a Tela cheia, a letra à mão, a folha impressa) está em `DE_PROPOSITO`, no `tools/style.py`, com o porquê.
 
 ## Proibido
 
@@ -85,8 +85,8 @@ sai da escala.
 
 1. Cada elemento novo tem um papel da tabela e a classe desse papel no app (`reference/measures.md` › As classes de cada papel).
 2. `python3 tools/check.py` (o GitHub roda e reprova): letra fora da escala, maiúsculas num título, campo de número com as
-   setas, a caixinha do navegador e `style="…px"` novos. Ele diz o arquivo, a linha e o conserto. Corrija o caso novo; a
-   base dos antigos só desce, e só sobe com um motivo escrito no commit. O que ele não vê, procure no diff:
+   setas, a caixinha do navegador e `style="…px"` novos. Ele diz o arquivo, a linha e o conserto. Corrija o caso: a
+   base dos antigos está vazia. O que é de propósito num papel vira uma regra de `DE_PROPOSITO`, com o porquê. O que ele não vê, procure no diff:
    `git diff -U0 -- apps/<app> | grep -n -E '^\+.*(letter-spacing|flex-direction: *column)'`
 3. No teste de tela do app (o arquivo da tela, nunca a bateria inteira), a **régua** de `reference/measures.md`: o
    elemento novo contra a referência do mesmo papel (letra, peso, altura, padding, borda, cantos, vão, ícone) devolve `[]`.

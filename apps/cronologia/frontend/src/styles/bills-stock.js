@@ -85,7 +85,7 @@ export const billsStockStyles = css`
   }
   .bill-due b {
     font-family: var(--rv-display);
-    font-size: 18px;
+    font-size: 19px;
     font-weight: 700;
   }
   .bill-due small {
@@ -96,15 +96,10 @@ export const billsStockStyles = css`
   }
   .bill.late .bill-due {
     background: var(--rv-late);
-    color: #fff;
-  }
-  /* no escuro, o vermelho é claro (#ff6b5e): o dia e o mês em escuro, como no aviso dos remédios */
-  :host([dark]) .bill.late .bill-due {
-    color: #1a0806;
+    color: var(--rv-on-late);
   }
   .bill.late .bill-due small {
     color: inherit;
-    opacity: 0.85;
   }
   .bill-tx {
     flex: 1;
@@ -123,7 +118,7 @@ export const billsStockStyles = css`
     line-height: 1.35;
   }
   .bill.late .bill-tx small {
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
   }
   .bill-val {
     font-family: var(--rv-display);

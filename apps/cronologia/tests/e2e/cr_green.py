@@ -20,7 +20,7 @@ time.sleep(0.6)
 env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
 with open(f"{data}/app.log", "w") as saida:
     procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)); time.sleep(1.3)
-GREEN = "rgb(79, 209, 143)"
+GREEN = "rgb(76, 211, 165)"
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()

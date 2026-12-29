@@ -4,6 +4,7 @@ resources/read, com a página das telas (chat_apps.py). O login fica no oauth.py
 import json
 
 from ai import tools_correria as F
+from ai.tool_scope import FROM_MCP
 
 VERSOES = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 # O que espera o Sim da pessoa (Servidor.espera_sim) não é feito por aqui: numa IA de fora não há onde tocar no Sim
@@ -127,6 +128,8 @@ class Servidor:
                 # Com o Aprovar no celular, o Sim ou o Não de quem aprova; quem foi perguntado ele mesmo anota
                 texto, erro, anotar = (self.aprovacoes and self.aprovacoes.pedir(quem, args.get("pedido"))) or (SO_NA_CONVERSA, True, True)
             else:
+                if f.get("internet") and f["grava"]:  # aqui não há conversa onde conferir se o link é da pessoa: ela confere na tela
+                    args = {**args, FROM_MCP: quem.get("cliente") or "MCP"}
                 texto, erro = self.ferr.usar(f, args, quem.get("pessoa"), quem.get("cliente") or "MCP")
             if anotar and self.ao_gravar:
                 self.ao_gravar(quem, f, args, texto, erro)

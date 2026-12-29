@@ -49,7 +49,7 @@ export const panelStyles = css`
     align-items: center;
     gap: 10px;
     margin-left: 8px;
-    font-size: 1em;
+    font-size: inherit;
     color: var(--rv-muted);
   }
   .full-clock > .full-temp .i {
@@ -428,11 +428,11 @@ export const panelStyles = css`
     text-transform: uppercase;
   }
   .pn-card.atrasado .pn-card-ic {
-    background: color-mix(in srgb, var(--rv-late, #e5484d) 16%, transparent);
-    color: var(--rv-late, #e5484d);
+    background: color-mix(in srgb, var(--rv-late) 16%, transparent);
+    color: var(--rv-late-ink);
   }
   .pn-card.atrasado .pn-card-g {
-    color: var(--rv-late, #e5484d);
+    color: var(--rv-late);
   }
   .pn-card.ic-frio .pn-card-ic {
     background: color-mix(in srgb, #1c7ed6 16%, transparent);

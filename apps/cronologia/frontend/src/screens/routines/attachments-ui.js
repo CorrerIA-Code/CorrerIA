@@ -301,7 +301,7 @@ export const AnexosMixin = (Base) =>
       return html`<div class="anx-sug" role="group" aria-label="Sugestões da IA">
         <p class="anx-sug-t">${icon("sparkles", "sm")}A IA sugere (marque o que usar):</p>
         ${g.itens.map(
-          (x, i) => html`<label class="anx-sug-l"><input type="checkbox" .checked=${g.marcados.has(i)} @change=${(e) => marca(i, e.target.checked)} /><span><b>${x.label}</b> ${x.texto}</span></label>`,
+          (x, i) => html`<label class="anx-sug-l"><input type="checkbox" class="circle" .checked=${g.marcados.has(i)} @change=${(e) => marca(i, e.target.checked)} /><span><b>${x.label}</b> ${x.texto}</span></label>`,
         )}
         <div class="anx-acts">
           <button class="btn outline sm" @click=${() => ((s.sug = null), this.requestUpdate())}>${icon("x")}<span>Agora não</span></button>
@@ -544,8 +544,28 @@ export const anexosStyles = css`
     gap: 8px;
     cursor: pointer;
   }
-  .anx-sug-l input {
-    margin-top: 3px;
+  .anx-sug-l .circle {
+    appearance: none;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    border: 2px solid var(--rv-line-strong);
+    border-radius: 50%;
+    background: var(--rv-surface);
+    cursor: pointer;
+  }
+  .anx-sug-l .circle:checked {
+    border-color: var(--rv-accent);
+    background: var(--rv-accent);
+  }
+  .anx-sug-l .circle:checked::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--rv-on-accent);
+    clip-path: polygon(24% 50%, 32% 42%, 43% 53%, 68% 28%, 76% 36%, 43% 69%);
   }
   .anx-add {
     display: flex;

@@ -200,8 +200,8 @@ export const chartsStyles = css`
   .vis-bar small { color: var(--rv-muted); font-size: 13.5px; }
   .vis-b-t { position: relative; display: block; height: 10px; border-radius: 5px; background: var(--rv-surface-2); overflow: hidden; }
   .vis-b-t i { display: block; height: 100%; border-radius: 5px; background: var(--rv-accent); }
-  .vis-bar li.atrasado .vis-b-l b { color: var(--rv-danger, #FF5A4F); }
-  .vis-bar li.atrasado .vis-b-t i { background: var(--rv-danger, #FF5A4F); }
+  .vis-bar li.atrasado .vis-b-l b { color: var(--rv-late); }
+  .vis-bar li.atrasado .vis-b-t i { background: var(--rv-late); }
   .g-cols {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -242,7 +242,6 @@ export const chartsStyles = css`
   .g-col span {
     font-size: 13px;
     color: var(--rv-muted);
-    text-transform: uppercase;
   }
   /* A frase de cada gráfico (bom, ruim ou neutro), as colunas do tempo empilhadas por pessoa, o calendário das doses (as semanas em colunas) e os
      meses com as duas barras (rotinas e manutenções; remédios) */
@@ -262,10 +261,10 @@ export const chartsStyles = css`
     color: var(--rv-muted);
   }
   .g-frase.bom .i {
-    color: #2e9d6f;
+    color: var(--rv-ok);
   }
   .g-frase.ruim .i {
-    color: #e5484d;
+    color: var(--rv-late);
   }
   .g-cols.g-tempo,
   .g-cols.g-meses {
@@ -275,7 +274,6 @@ export const chartsStyles = css`
   .g-tempo .g-col span,
   .g-meses .g-col span {
     font-size: 12px;
-    text-transform: none;
     white-space: nowrap;
   }
   .g-tempo .g-col b,
@@ -474,7 +472,7 @@ export const chartsStyles = css`
   .rep-tit {
     margin: 4px 0;
     font-family: var(--rv-display);
-    font-size: 30px;
+    font-size: 34px;
     font-weight: 700;
     line-height: 1.05;
     text-wrap: balance;
@@ -525,7 +523,7 @@ export const chartsStyles = css`
     margin-top: 4px;
     font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--rv-muted);
   }

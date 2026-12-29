@@ -16,7 +16,7 @@ O que sai para cada serviço grátis, só com ele ligado:
 - **Qualidade do ar** (`air-quality-api.open-meteo.com`): a posição da casa, arredondada para perto de 1 km.
 - **Google Safe Browsing** (`safebrowsing.googleapis.com`): a sua chave e os 4 primeiros bytes do código (SHA-256) de cada pedaço do link. O link e a mensagem não vão.
 - **Tavily** (`api.tavily.com`): a sua chave e o texto da pesquisa, sem telefone nem número de série. A conversa não vai.
-- **Leitor de página**: o endereço da página vai para o site dela, sem nada da casa. Com o **Crawl4AI** no site deles (`api.crawl4ai.com`), vão a sua chave e o endereço da página.
+- **Leitor de página** e **Páginas vigiadas**: o endereço da página vai para o site dela, sem nada da casa. Com o **Crawl4AI** no site deles (`api.crawl4ai.com`), vão a sua chave e o endereço da página.
 - **NASA** (`science.nasa.gov` e `assets.science.nasa.gov`), sem chave, com o quadro Foto da NASA do dia: só o pedido da foto. Nada da casa vai.
 ###### Só: OdisseIA
 - **OMDb** (`www.omdbapi.com`): a sua chave e o código do IMDb do título. O nome da casa, as pessoas e a lista não vão.

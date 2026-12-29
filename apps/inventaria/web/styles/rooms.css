@@ -13,7 +13,7 @@
 @media (max-width: 359px) { .rhead-acts { grid-template-columns: minmax(0, 1fr); } } /* em 320 px, um embaixo do outro, com o nome numa linha */
 @media (min-width: 1000px) { .rhead-acts { grid-template-columns: repeat(auto-fill, 280px); } .rhead-acts > .btn:last-child:nth-child(odd) { grid-column: auto; } }
 .rhead-val { text-align: right; }
-.rhead-val .big { font: 700 clamp(30px, 5vw, 40px)/1 var(--font-c); white-space: nowrap; }
+.rhead-val .big { font: 700 clamp(30px, 5vw, 40px)/1 var(--font-c); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rhead-val .small { color: var(--muted); font-size: 14px; margin-top: 6px; }
 /* fotos do cômodo, no Editar cômodo: foto, legenda e botões; no celular estreito, os botões descem para baixo da legenda */
 .opts > li.rph { display: grid; grid-template-columns: 64px minmax(0, 1fr) 9.5em auto auto; grid-template-areas: "img lbl cov up rm"; align-items: center; gap: 8px; }
@@ -253,7 +253,7 @@ button.irow { width: 100%; font: inherit; text-align: left; background: none; bo
 
 /* ---------- vazio, carregando, erro */
 .empty { padding: 48px 20px; text-align: center; color: var(--muted); max-width: 500px; margin: 0 auto; }
-.empty h2 { margin: 12px 0 6px; color: var(--ink); font: 600 24px/1.2 var(--font-c); }
+.empty h2 { margin: 12px 0 6px; color: var(--ink); font: 600 23px/1.2 var(--font-c); }
 .empty p { margin: 0 0 18px; }
 .empty h2 + .acts { margin-top: 18px; }
 /* Os botões de um vazio, do mesmo tamanho: no celular, um embaixo do outro, na largura toda; onde cabem dois, lado a lado */

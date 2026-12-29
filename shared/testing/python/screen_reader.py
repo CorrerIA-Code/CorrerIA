@@ -202,6 +202,11 @@ CURSOR = r"""(windowSelector) => {""" + COMMON + r"""
 def cursor(pg, window="", where="", fresh=True):
     """No computador, o cursor já no campo da tela ou da janela que acabou de abrir (fresh); no celular, em campo nenhum. where é só para o CURSOR_LOG."""
     c = pg.evaluate(CURSOR, window)
+    for _ in range(15):  # a tela põe o cursor um instante depois de abrir, e um navegador lento demora mais
+        if c["touch"] or c["right"] or c["keyboard"] or not (fresh and c["opened"] and c["wanted"]):
+            break
+        pg.wait_for_timeout(100)
+        c = {**pg.evaluate(CURSOR, window), "opened": True}
     if os.environ.get("CURSOR_LOG"):
         with open(os.environ["CURSOR_LOG"], "a", encoding="utf-8") as f:
             f.write(json.dumps({"app": os.path.basename(os.path.dirname(HERE)), "where": where, "width": pg.viewport_size["width"], **c}, ensure_ascii=False) + "\n")

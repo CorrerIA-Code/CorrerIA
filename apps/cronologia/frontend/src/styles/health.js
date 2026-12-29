@@ -120,7 +120,7 @@ export const healthStyles = css`
   }
   .doc-row .hint.late,
   .bill-tx small.late {
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
   }
   /* O aparelho e, embaixo, o que ele faz e onde fica */
   .apa-lista .pick-sub {
@@ -388,7 +388,7 @@ export const healthStyles = css`
   }
   .bill.gav.alerta .gav-ic {
     background: var(--rv-late-soft);
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
   }
   .gav-n {
     flex: none;

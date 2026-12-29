@@ -718,7 +718,7 @@ describe("the panel on the screen", () => {
     assert.equal((h.match(/<li /g) || []).length, 1);
     const css = ["styles", "cal-styles", "charts", "panel", "panel-cards", "panel-lines", "panel-wide"].map((f) => readFileSync(new URL(`../../frontend/src/styles/${f}.js`, import.meta.url), "utf8")).join("\n");
     assert.match(css, /\.pn-vest li:only-child \{\s*grid-column: 1 \/ -1;/);
-    assert.match(css, /\.pn-vh\.so:not\(\.alerta\) \{\s*background: color-mix\(in srgb, var\(--rv-ok, #1f9d63\) 14%, transparent\);/);
+    assert.match(css, /\.pn-vh\.so:not\(\.alerta\) \{\s*background: color-mix\(in srgb, var\(--rv-ok\) 14%, transparent\);/);
     assert.match(css, /\.pn-vh\.so:not\(\.alerta\) b,\s*\.pn-vh\.so:not\(\.alerta\) \.i \{\s*color: var\(--rv-ok-ink\);/);
     assert.match(css, /\.pn-vb-t \{\s*position: relative;/);
     assert.match(css, /\.pn-vb-t u \{\s*position: absolute;[^}]*width: 3px;[^}]*background: var\(--rv-text\);\s*opacity: 0\.55;/);

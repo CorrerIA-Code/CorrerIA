@@ -39,7 +39,7 @@ export function dobrarCampos(raiz) {
   if (S.qd && !S.qd.lista) F.add('#qd-pronto'); else F.delete('#qd-pronto');
   raiz.querySelectorAll('.janela .campo, .qd-ver-caixa .campo').forEach(c => {
     const r = c.firstElementChild;
-    if (!r || !r.matches('label, b') || !c.children[1] || c.closest('li') || c.querySelector('#qd-nome, #rd-nome, #f-enc-nome, #f-cel-nome, .cel-onde, #chg-pessoas, #mc-nome, #alexa-recado, #alexa-fim, #alexa-qual, #prog-novo, #prog-mais, #trk-code')) { if (r) unfoldable(c, r); return; }
+    if (!r || !r.matches('label, b') || !c.children[1] || c.closest('li') || c.querySelector('#qd-nome, #rd-nome, #f-enc-nome, #f-cel-nome, .cel-onde, #chg-pessoas, #mc-nome, #alexa-recado, #alexa-fim, #alexa-qual, #prog-novo, #prog-mais, #trk-code, #pw-link')) { if (r) unfoldable(c, r); return; }
     const k = c.id ? '#' + c.id : titleOf(r);  // com id, o do campo (dois «Sensores» na pronta)
     r.classList.add('dobra-campo');
     r.dataset.campo = k;

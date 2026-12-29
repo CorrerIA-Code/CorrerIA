@@ -16,7 +16,7 @@
 .rcab .rapp { font: 600 13.5px/1.2 var(--font); color: var(--muted); }
 .rcab .wm { font: 700 19px/1 var(--font-c); color: var(--ink); letter-spacing: 0.01em; }
 .rcab .wm b { color: var(--tag-text); }
-.report .rtit { margin: 4px 0; font: 700 30px/1.05 var(--font-c); }
+.report .rtit { margin: 4px 0; font: 700 34px/1.05 var(--font-c); }
 .report .rmeta { margin: 0; color: var(--muted); font-size: 13.5px; }
 .rep-graf { display: grid; gap: 8px 48px; margin-top: 18px; --mos-vao: 8px; }
 @media (min-width: 900px) { .rep-graf { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
@@ -62,7 +62,7 @@
 .marca .raio svg { width: 19px; height: 19px; fill: var(--tag-ink); }
 .marca .nome { display: block; font: 700 20px/1 var(--font-c); color: var(--ink); }
 .marca .nome i { font-style: normal; color: var(--tag-text); }
-.marca small { display: block; margin-top: 4px; color: var(--muted); font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.marca small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
 /* O alto do relatório são os cartões do .kpis, quantos couberem na linha, na largura toda */
 @media (min-width: 700px) { .report .rtotal { display: flex; flex-wrap: wrap; } .report .rtotal > .kpi { flex: 1 1 150px; } }
 .rtable { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
@@ -112,7 +112,7 @@
   .rtable tfoot tr { display: flex; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1.5px solid var(--ink-2); }
 }
 .rep-room { margin-top: 36px; }
-.rep-room h2 { display: flex; align-items: center; gap: 10px; margin: 0; font: 600 24px/1.2 var(--font-c); }
+.rep-room h2 { display: flex; align-items: center; gap: 10px; margin: 0; font: 600 23px/1.2 var(--font-c); }
 .rep-room .rs { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
 
 @media print {

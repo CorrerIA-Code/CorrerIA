@@ -153,7 +153,7 @@ export const aboutStyles = css`
   }
   @media (max-width: 360px) {
     .ab-what {
-      font-size: 11px;
+      font-size: 12px;
       letter-spacing: 0.06em;
     }
   }
@@ -268,7 +268,7 @@ export const aboutStyles = css`
     align-items: baseline;
     gap: 4px 8px;
     font-family: var(--rv-display);
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 600;
     line-height: 1.2;
   }

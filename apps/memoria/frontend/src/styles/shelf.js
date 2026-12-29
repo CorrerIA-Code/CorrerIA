@@ -154,7 +154,7 @@ export const shelfStyles = css`
   }
   .side-brand {
     font-family: var(--rv-display);
-    font-size: 25px;
+    font-size: 23px;
     font-weight: 700;
     line-height: 1;
     padding: 4px 10px 18px;

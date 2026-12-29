@@ -95,7 +95,7 @@ export const DadosAvisoMixin = (Base) =>
 /* O cartão usa as medidas dos botões da aba Dados: 50 px, a largura do cartão no celular (dois dividem a linha) e 280 px à
    direita no computador. */
 export const dadosAvisoStyles = `
-  .dados-aviso .mais-ic { background: var(--rv-late-soft); color: var(--rv-late); }
+  .dados-aviso .mais-ic { background: var(--rv-late-soft); color: var(--rv-late-ink); }
   .dados-aviso .sec-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
   .dados-aviso .sec-actions.two { grid-template-columns: 1fr 1fr; }
   .dados-aviso .sec-actions .btn { width: 100%; min-width: 0; min-height: 50px; padding: 0 10px; font-size: 15px; justify-content: center; }

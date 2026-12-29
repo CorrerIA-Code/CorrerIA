@@ -936,7 +936,7 @@ class Medidas(Base):
 
     def test_1_158_a_letra_do_mais_e_nenhuma_menor_que_12(self):
         """As linhas do Mais com a letra dos outros apps (17 px) e o voltar na cor do texto; e no styles.css nenhuma letra menor
-        que 12 px, fora as duas marcas (Sobre e Relatório) e o anel com três algarismos, que são do padrão."""
+        que 12 px, fora o anel com três algarismos, que é do padrão."""
         import re
         self.abrir()
         self.pg.click('.cab-bts [data-a="mais"]')
@@ -952,7 +952,7 @@ class Medidas(Base):
             css = re.sub(r"/\*.*?\*/", "", f.read(), flags=re.S)
         menores = sorted({" ".join(s.split()) for s, d in re.findall(r"([^{}]+)\{([^{}]*)\}", css)
                           for n in re.findall(r"font(?:-size)?:[^;]*?(?<![\d.])(\d+(?:\.\d+)?)px", d) if float(n) < 12})
-        self.assertEqual(menores, [".anel.longo b", ".marca small", ".rel-marca small"])
+        self.assertEqual(menores, [".anel.longo b"])
 
     def test_1_158_o_nome_do_logo_no_claro_e_no_escuro(self):
         """O logo.png (a página do app no Home Assistant) com o nome na cor do app: quase preto, sumia no tema escuro."""

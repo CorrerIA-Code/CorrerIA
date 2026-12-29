@@ -42,11 +42,10 @@ export const detailsStyles = css`
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: #1f9d63;
+    background: var(--rv-ok);
     color: #fff;
   }
   :host([dark]) .day-row .feito {
-    background: #4fd18f;
     color: #10251a;
   }
   .day-row .feito .i {

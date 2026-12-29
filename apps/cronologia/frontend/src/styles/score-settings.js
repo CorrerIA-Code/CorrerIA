@@ -111,7 +111,7 @@ export const scoreSettingsStyles = css`
   }
   .chore.todo.late .chore-tx small,
   .chore-tx small.late {
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
   }
   .chore.todo.late {
     background: var(--rv-late-soft);
@@ -176,7 +176,7 @@ export const scoreSettingsStyles = css`
   .pts.neg,
   :host([dark]) .pts.neg {
     background: var(--rv-late-soft);
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
   }
   :host([dark]) .btn-pts {
     color: #4a3200;

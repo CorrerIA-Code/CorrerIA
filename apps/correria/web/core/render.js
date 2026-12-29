@@ -22,6 +22,7 @@ import { iaOn, telaEscolhaRonda } from "../screens/rounds-ask.js";
 import { telaRondas } from "../screens/rounds.js";
 import { telaCelular } from "../screens/settings-house.js";
 import { opcoes } from "../screens/settings.js";
+import { watchedPagesScreen } from "../screens/watched-pages.js";
 import { telaAno } from "../screens/year.js";
 import { ytDesenhar } from "../screens/youtube.js";
 import { focoDe, teclado, voltarFoco } from "../shared/keep-focus.js";
@@ -33,7 +34,7 @@ import { S, lateral } from "./state.js";
 import { aplicarCor, fecharCartoes } from "./theme.js";
 
 const SCREENS = {
-  opcoes: e => opcoes(e), sobre: () => sobre(), rondas: e => telaRondas(e), 'ronda-editor': e => telaRondas(e), 'ronda-escolha': () => telaEscolhaRonda(), encomendas: () => telaEncomendas(),
+  opcoes: e => opcoes(e), sobre: () => sobre(), rondas: e => telaRondas(e), 'ronda-editor': e => telaRondas(e), 'ronda-escolha': () => telaEscolhaRonda(), encomendas: () => telaEncomendas(), paginas: () => watchedPagesScreen(),
   alexa: () => telaAlexa(), programar: () => telaProgramar(), celular: () => telaCelular(), procurar: e => telaProcurar(e), relatorio: () => telaRelatorio(), ano: () => telaAno(),
   quadros: e => telaQuadros(e), mais: () => telaMais(), agora: e => telaAgora(e, false), conversas: () => telaConversas(),
 };

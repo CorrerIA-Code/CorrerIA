@@ -22,7 +22,7 @@ export const peopleStyles = css`
     position: relative;
     width: 56px;
     height: 56px;
-    font-size: 24px;
+    font-size: 23px;
     background: var(--cs, var(--rv-accent-soft));
     color: var(--ci, var(--rv-accent-ink));
   }
@@ -231,7 +231,7 @@ export const peopleStyles = css`
   }
   .result-score {
     white-space: nowrap;
-    color: var(--rv-muted);
+    color: var(--rv-text-2);
     font-weight: 500;
   }
   .result-tx small {

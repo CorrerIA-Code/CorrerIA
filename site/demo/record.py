@@ -23,7 +23,7 @@ APPS = {
     },
     "correria": {
         "liga": [os.path.join(AQUI, "correria_house.py")], "porta": "PORTA",
-        "rotas": ["estado", "conversa", "conversas", "dados", "rondas", "rondas/editor", "quadro", "agora", "novidades", "relatorio", "casa/graficos", "acesso", "encomendas",
+        "rotas": ["estado", "conversa", "conversas", "dados", "rondas", "rondas/editor", "quadro", "agora", "novidades", "relatorio", "casa/graficos", "acesso", "encomendas", "paginas",
                   "lembrancas", "alexa", "caixas", "mcps", "programar"],
     },
 }

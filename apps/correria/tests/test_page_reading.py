@@ -219,6 +219,14 @@ class WhatTheSiteAllows(Base):
             self.pages.sites[SHOP.rstrip("/")] = (9e12, [], "")
             self.refused("nao_abriu")
 
+    def test_a_page_that_never_ends_or_comes_in_half(self):
+        for page in ((200, "<p>oi</p>", {"Content-Length": "5000", "Connection": "close"}), (200, "a" * 5000, {})):
+            self.site.pages["/"] = page
+            with mock.patch.object(P, "MAX_WAIT", 60 if "Connection" in page[2] else -1), mock.patch.dict(self.pages.sites, {SHOP.rstrip("/"): (9e12, [], "")}):
+                self.refused("nao_abriu")
+        self.site.pages["/"] = "<p>Olá</p>"
+        self.assertEqual(self.pages.read_simple(SHOP), {"url": SHOP, "html": "<p>Olá</p>"})
+
     def test_what_the_browser_brings_is_checked(self):
         for page, reason in (({"status": 403}, "recusou"), ({"status": 500}, "nao_abriu"), ({"html": "<html></html>"}, "nao_abriu"), ({"url": "http://roteador.exemplo.com/"}, "link")):
             self.browser.page = page

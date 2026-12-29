@@ -10,6 +10,7 @@ from tests.base import pasta_temp, remover
 from tests.fake_telegram import TOKEN
 from integrations import telegram_account
 from services import telegram_inbox
+from services import watch_rules as W
 
 S = T.S
 C = "window.CORRERIA_TESTE"
@@ -21,7 +22,7 @@ def vai(tela, aba=""):
 
 # o botão chega com os dados do Relatório; quando a régua derruba o servidor, ele não vem, e fica a tela do erro
 ORDEM = """async () => { for (let n = 0; n < 60; n++) { const b = document.querySelector('#app .ordem-fim'); if (b) { b.click(); return; } await new Promise((r) => setTimeout(r, 50)); } }"""
-TELAS = [("Conversa", vai("conversa")), ("Agora", vai("agora")), ("Conversas", vai("conversas")), ("Rondas", vai("rondas")), ("Escolher a ronda", vai("ronda-escolha")), ("Quadros", vai("quadros")), ("Relatório", vai("relatorio")), ("Mais", vai("mais")),
+TELAS = [("Conversa", vai("conversa")), ("Agora", vai("agora")), ("Conversas", vai("conversas")), ("Rondas", vai("rondas")), ("Escolher a ronda", vai("ronda-escolha")), ("Quadros", vai("quadros")), ("Páginas vigiadas", lambda pg: (pg.evaluate(vai("paginas")), pg.evaluate("() => fetch('api/paginas').then(r => r.json()).then(r => { const C = window.CORRERIA_TESTE; C.S.pages = r; C.render(); }).catch(() => 0)"))), ("Relatório", vai("relatorio")), ("Mais", vai("mais")),
          ("Integrações", vai("opcoes", "apps")), ("WhatsApp", vai("opcoes", "whatsapp")), ("MCP", vai("opcoes", "mcp")), ("Dados", vai("opcoes", "dados")), ("Aparência", vai("opcoes", "aparencia")), ("Opções", vai("opcoes", "opcoes")), ("Sobre", vai("sobre")),
          ("Adicionar", lambda pg: (pg.evaluate(vai("agora")), pg.wait_for_timeout(300), pg.evaluate("() => document.querySelector('#app [data-a=\"adicionar\"]').click()"))),
          ("Ordem do Relatório", lambda pg: (pg.evaluate(vai("relatorio")), pg.evaluate(ORDEM)))]
@@ -38,10 +39,19 @@ class ReguaDaFamilia(Base):
             self.addCleanup(p.stop)
         S.salvar_config({"telegram_on": True})
 
+    def watched(self, pages):
+        S.gravar_arquivo(S.PAGES_FILE, {"ligado": True, "recebe": [], "paginas": pages})
+        self.addCleanup(S._tirar_dado, S.PAGES_FILE)
+
     def test_todas_as_telas(self):
         self.publicar_app()
         em = datetime.now().replace(microsecond=0).isoformat()
         # O MCP com um pedido, duas IAs conectadas (a escolha em cada uma) e o Desconectar todas
+        # Uma página vigiada em cada grupo, com nomes compridos
+        shop = "https://loja.exemplo.com/produto-com-um-nome-bem-comprido-para-caber-no-celular?cor=azul"
+        self.watched([W.new_page(f"p{i}", shop, "Prateleira de madeira clara para o quarto do menino da casa", "o preço", 24, em[:10]) | more for i, more in enumerate(
+            ({"espera": "Claude"}, {"falta": "O site não deixa programas lerem essa página.", "motivo": "robots", "parou": True}, {"visto": {"marcas": ["a"], "linhas": ["R$ 1.299,90"]}, "lida": time.time()},
+             {"mudancas": [{"em": em[:16], "frase": "O preço baixou de R$ 1.299,90 para R$ 1.199,90.", "antes": "R$ 1.299,90", "agora": "R$ 1.199,90"}], "lida": time.time()}))])
         # A Tela cheia, o Spotify e o Leitor de página ligados: as chaves dela em Opções e os cartões deles, com os passos, em Integrações
         S.salvar_config({"mcp": True, "cheia": True, "spotify_on": True, "reader_on": True})
         self.addCleanup(S.salvar_config, {"cheia": False, "spotify_on": False, "reader_on": False, "telegram_on": False})

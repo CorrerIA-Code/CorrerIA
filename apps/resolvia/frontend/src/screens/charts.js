@@ -688,19 +688,19 @@ export const chartStyles = `
   .k-house { --c: var(--g-later); }
   .k-ext { --c: var(--rv-ext); --cs: var(--rv-ext-soft); --ci: var(--rv-ext); }
   /* 2.159.0: os de tendência. Verde o que está bom, vermelho o que está ruim, cinza o resto (nunca a cor do app) */
-  :host { --g-ok: #1a7f37; --g-ok-ink: #166c2f; --g-ok-soft: rgba(26, 127, 55, 0.12); } /* o --g-ok-ink: o texto em cima do --g-ok-soft (4,5:1) */
-  :host([dark]) { --g-ok: #4ac26b; --g-ok-ink: #4ac26b; --g-ok-soft: rgba(74, 194, 107, 0.16); }
+  :host { --g-ok: #1a7f37; } /* o das barras e das linhas; a letra é o --rv-ok */
+  :host([dark]) { --g-ok: #4ac26b; }
   .k-feitas { --c: var(--g-ok); }
   .k-criadas { --c: var(--g-later); }
   .k-novas { --c: var(--g-later); }
   .k-meio { --c: var(--g-today); }
-  .g-kpi.bom > b { color: var(--g-ok); }
+  .g-kpi.bom > b { color: var(--rv-ok); }
   .g-row.tem-late .g-name small { color: var(--rv-late); }
   .g-sinal { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 12px; padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; line-height: 20px;
     background: var(--rv-surface-2); color: var(--rv-text-2); }
   .g-sinal .i { width: 18px; height: 18px; flex: none; margin-top: 1px; }
   .g-sinal.ruim { background: var(--rv-late-soft); color: var(--rv-late-ink); }
-  .g-sinal.bom { background: var(--g-ok-soft); color: var(--g-ok-ink); }
+  .g-sinal.bom { background: var(--rv-ok-soft); color: var(--rv-ok); }
   .g-ainda { display: flex; align-items: flex-start; gap: 8px; color: var(--rv-muted); }
   .g-ainda .i { width: 18px; height: 18px; flex: none; margin-top: 2px; }
   .g-lead { margin: 0 0 8px; font-size: 13.5px; color: var(--rv-muted); }

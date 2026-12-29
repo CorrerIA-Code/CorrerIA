@@ -66,6 +66,7 @@ PALAVRAS = {
 }
 # O jeito de perguntar que diz o app sem uma palavra dele («onde está a furadeira?», «tenho leite em casa?»)
 FRASES = {
+    "correria": re.compile(r"\bvigi(?:a|e|ar|ando|ada|adas)\b|\b(?:avis\w{1,4}|fica\w{0,3} de olho)\b[^\n]{0,120}\b(?:mudar|mudarem|baixar|voltar|abrir|abrirem|aparecer|sair)\b[^\n]{0,200}(?:https?://|\bpagina|\bsite|\blink)"),
     "inventario": re.compile(r"\bonde (?:esta|estao|fica|ficam|guardei|guardamos|deixei|coloquei|botei)\b|"
                              r"\b(?:tenho|temos) (?:um|uma|algum|alguma|alguns|algumas)\b|\bem casa\b"),
     "economia": re.compile(r"\blistas? de compras?\b|\bnota fiscal\b|\bcupom fiscal\b|\bnotinha\b|\bmais barat"),

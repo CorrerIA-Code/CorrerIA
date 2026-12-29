@@ -457,7 +457,7 @@ export const nowEventsStyles = css`
   }
   .hero-title {
     font-family: var(--rv-display);
-    font-size: 25px;
+    font-size: 23px;
     font-weight: 600;
     line-height: 1.1;
     margin-top: 2px;

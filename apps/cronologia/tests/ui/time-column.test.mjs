@@ -231,7 +231,7 @@ describe("a coluna do tempo no desenho", () => {
     assert.match(p, /\.pn-cols > \.pn-col \{ container: pn-col \/ inline-size; \} @media \(min-width: 1100px\)/, "também empilhadas, no celular");
     assert.match(estreita, /\.pn-now-badge, \.pn-nav small \{ display: none; \}/);
     assert.match(estreita, /\.pn-tl \.pn-act \{ flex: 1 0 100%; \}[^@]*\.pn-act \.qwho \{ margin-left: 0; \}/, "numa linha só, com os pontos junto");
-    assert.match(p, /\.pn-big small \{ font-size: 18px; color: var\(--rv-text-2\); white-space: nowrap; \}/, "«1 remédio» não quebra no meio");
+    assert.match(p, /\.pn-big small \{ font-size: 19px; color: var\(--rv-text-2\); white-space: nowrap; \}/, "«1 remédio» não quebra no meio");
   });
 
   it("o nome do que acontece agora em até duas linhas; dois ou mais, cada um numa linha mais baixa", () => {

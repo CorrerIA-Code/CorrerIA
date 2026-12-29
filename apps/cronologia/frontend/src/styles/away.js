@@ -103,7 +103,7 @@ export const awayStyles = css`
   }
   .aw-title {
     font-family: var(--rv-display);
-    font-size: 24px;
+    font-size: 23px;
     font-weight: 700;
     line-height: 1.1;
     color: var(--aw-ink);
@@ -246,7 +246,7 @@ export const awayStyles = css`
     gap: 10px;
   }
   .aw-voo.alerta {
-    border-color: color-mix(in srgb, var(--rv-danger, #dc2626) 45%, transparent);
+    border-color: color-mix(in srgb, var(--rv-late) 45%, transparent);
   }
   :host([dark]) .aw-voo {
     background: rgba(15, 23, 42, 0.5);
@@ -283,7 +283,7 @@ export const awayStyles = css`
     line-height: 1.4;
   }
   .aw-voo-st.ok {
-    background: color-mix(in srgb, var(--rv-ok, #16a34a) 14%, transparent);
+    background: color-mix(in srgb, var(--rv-ok) 14%, transparent);
     color: var(--rv-ok-ink);
   }
   .aw-voo-st.live {
@@ -291,8 +291,8 @@ export const awayStyles = css`
     color: var(--rv-accent-ink);
   }
   .aw-voo-st.bad {
-    background: var(--rv-danger, #dc2626);
-    color: #fff;
+    background: var(--rv-late);
+    color: var(--rv-on-late);
   }
   .aw-voo-nota,
   .aw-voo-data {
@@ -385,8 +385,8 @@ export const awayStyles = css`
   .aw-voo-atraso {
     padding: 1px 7px;
     border-radius: 99px;
-    background: var(--rv-danger, #dc2626);
-    color: #fff;
+    background: var(--rv-late);
+    color: var(--rv-on-late);
     font-weight: 600;
     font-size: 12px;
     white-space: nowrap;
@@ -514,7 +514,7 @@ export const awayStyles = css`
     color: var(--rv-muted);
   }
   .airlabs-cota {
-    --c: var(--rv-ok, #1a7f37);
+    --c: var(--rv-ok);
     display: grid;
     gap: 8px;
     margin: 0 0 14px;
@@ -527,7 +527,7 @@ export const awayStyles = css`
   .football-steps {
     margin-bottom: 18px;
   }
-  .airlabs-cota.erro { --c: var(--rv-late, #dc2626); }
+  .airlabs-cota.erro { --c: var(--rv-late-ink); }
   .airlabs-cota-top {
     display: flex;
     align-items: baseline;

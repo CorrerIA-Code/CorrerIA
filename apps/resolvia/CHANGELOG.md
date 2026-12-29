@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.207.0
+
+- **As mesmas cores em todos os módulos**: o texto, o cinza, o vermelho do que venceu e o verde do que está funcionando agora são iguais nos oito, no claro e no escuro. Os títulos e os números também têm o mesmo tamanho.
+
 ## 2.206.1
 
 - **Tabelas**, em **Mais › Configurações › Dados**: a versão nova chega em um dia, e não em uma semana.

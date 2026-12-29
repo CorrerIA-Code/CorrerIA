@@ -69,7 +69,7 @@
   .ben-box .achado-row > :last-child { margin-left: auto; }  /* O Descartar do Para conferir à direita */
 }
 .ben-grupo-cab b { font: 600 16px/1.2 var(--font-d); color: var(--text); flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.ben-acabou { font: 600 12px/1 var(--font); font-style: normal; color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); border-radius: 999px; padding: 4px 8px; }
+.ben-acabou { font: 600 12px/1 var(--font); font-style: normal; color: var(--danger-ink); background: color-mix(in srgb, var(--danger) 14%, transparent); border-radius: 999px; padding: 4px 8px; }
 .ben-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
 .ben-row:last-child { border-bottom: 0; }
 .ben-row.vencido { opacity: .6; }

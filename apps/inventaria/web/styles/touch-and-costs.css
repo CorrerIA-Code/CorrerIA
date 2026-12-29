@@ -24,6 +24,7 @@ body .form.cat-form { margin: 0 0 14px; }
 body .inote.no-topo { margin: 0 0 14px; }
 body .form.cat-opcoes { margin-top: 16px; }
 body #rn-code { max-width: 140px; }
+#rn-code, #re-code { text-transform: uppercase; }
 body .rph-add.rph-env { margin: 12px 0 0; }
 body .dlg-b.dlg-opcoes { padding: 8px 12px 16px; }
 body button.rrow.rrow-op { grid-template-columns: auto 1fr; padding: 14px 8px; }

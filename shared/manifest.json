@@ -388,6 +388,11 @@
     "resolvia",
     "memoria"
    ],
+   "styles/tones.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
    "swipe.js": [
     "resolvia",
     "cronologia",
@@ -805,6 +810,11 @@
     "cronologia",
     "memoria"
    ],
+   "_theme-colors.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
    "_screen.mjs": [
     "resolvia",
     "cronologia",
@@ -1088,6 +1098,10 @@
     "correria",
     "gerencia",
     "inventaria",
+    "odisseia",
+    "economia"
+   ],
+   "theme_colors.py": [
     "odisseia",
     "economia"
    ],

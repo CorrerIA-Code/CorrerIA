@@ -41,7 +41,7 @@ body:not(.cheia) .cab-sub { margin-bottom: 18px; }
 .vis-hero.so:not(.alerta) { background: color-mix(in srgb, var(--good) 14%, transparent); }
 .vis-hero.so:not(.alerta) b, .vis-hero.so:not(.alerta) .ic-s { color: var(--good); }
 .vis-hero.alerta { background: color-mix(in srgb, var(--danger) 14%, transparent); }
-.vis-hero.alerta b, .vis-hero.alerta .ic-s { color: var(--danger); }
+.vis-hero.alerta b, .vis-hero.alerta .ic-s { color: var(--danger-ink); }
 /* numeros: cada valor grande num quadrinho; o resumo na largura toda */
 .vis-num { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .vis-n { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 12px 14px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); }
@@ -78,7 +78,7 @@ body:not(.cheia) .cab-sub { margin-bottom: 18px; }
 .vis-est small { color: var(--text-2); font-size: 13px; overflow-wrap: anywhere; }
 .vis-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--accent);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
-.vis-est li.ok .vis-dot { background: #1f9d63; box-shadow: 0 0 0 4px color-mix(in srgb, #1f9d63 22%, transparent); }
+.vis-est li.ok .vis-dot { background: var(--good); box-shadow: 0 0 0 4px color-mix(in srgb, var(--good) 22%, transparent); }
 .vis-est li.alerta .vis-dot { background: var(--danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 22%, transparent); }
 .vis-est li.alerta small { color: var(--danger); }
 /* agenda: a hora à esquerda, a linha do dia com um ponto por compromisso */
@@ -104,7 +104,7 @@ body:not(.cheia) .cab-sub { margin-bottom: 18px; }
 .vis-lst li.hoje { border-left-color: var(--accent); }
 .vis-l-ic { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
   background: color-mix(in srgb, var(--accent) 17%, transparent); color: var(--accent-text); }
-.vis-lst li.atrasado .vis-l-ic { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
+.vis-lst li.atrasado .vis-l-ic { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger-ink); }
 .vis-l-t { flex: 1; display: grid; min-width: 0; }
 .vis-l-t b { font-weight: 600; overflow-wrap: anywhere; }
 .vis-l-t small { color: var(--text-2); font-size: 13.5px; overflow-wrap: anywhere; }
@@ -117,7 +117,7 @@ body:not(.cheia) .cab-sub { margin-bottom: 18px; }
   background: linear-gradient(150deg, var(--c), color-mix(in srgb, var(--c) 45%, #000)); }
 .vis-capa-arte .ic { position: absolute; top: 8px; left: 8px; width: 18px; height: 18px; opacity: .85; }
 .vis-capa-arte b { font: 700 34px/1 var(--font-d); letter-spacing: .02em; text-shadow: 0 1px 3px rgb(0 0 0 / .35); }
-.vis-capa-n { font-weight: 600; font-size: 14.5px; line-height: 1.25; overflow-wrap: anywhere; }
+.vis-capa-n { font-weight: 600; font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; }
 .vis-capa small { color: var(--text-2); font-size: 13px; overflow-wrap: anywhere; }
 .vis-capa.hoje .vis-capa-arte { box-shadow: 0 0 0 3px var(--accent); }
 /* Próximo voo (cartão de embarque, AirLabs) */
@@ -135,8 +135,8 @@ body:not(.cheia) .cab-sub { margin-bottom: 18px; }
   background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text-2); }
 .vis-voo-st { font: 600 12px/1 var(--font); padding: 4px 10px; border-radius: 999px;
   background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-ink); }
-.vis-voo.hoje .vis-voo-st { background: color-mix(in srgb, #1f9d63 16%, transparent); color: #1a8a56; }
-.vis-voo.alerta .vis-voo-st { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
+.vis-voo.hoje .vis-voo-st { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+.vis-voo.alerta .vis-voo-st { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger-ink); }
 .vis-voo-tempo { display: grid; gap: 2px; text-align: center; padding: 6px 0 2px; }
 .vis-voo-tempo small { font-size: 13px; font-weight: 600; color: var(--text-2); }
 .vis-voo-tempo b { font: 700 clamp(24px, 5vw, 34px)/1.08 var(--font-d); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
@@ -144,7 +144,7 @@ body:not(.cheia) .cab-sub { margin-bottom: 18px; }
 .vis-voo-rota { display: grid; grid-template-columns: minmax(0, 1fr) minmax(56px, 1.1fr) minmax(0, 1fr); align-items: center; gap: 10px; }
 .vis-voo-pt { display: grid; gap: 2px; min-width: 0; }
 .vis-voo-pt.dir { text-align: right; }
-.vis-voo-pt b { font: 700 26px/1 var(--font-d); letter-spacing: .04em; color: var(--text); }
+.vis-voo-pt b { font: 700 23px/1 var(--font-d); letter-spacing: .04em; color: var(--text); }
 .vis-voo-pt span { font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
 .vis-voo-pt small { font: 600 13px/1.2 var(--font-d); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 .vis-voo-trilha { display: flex; align-items: center; gap: 6px; color: var(--accent-ink); }
@@ -170,5 +170,5 @@ body:not(.cheia) .cab-sub { margin-bottom: 18px; }
 .vis-voo-prox li.atrasado .ic-s, .vis-voo-prox li.atrasado .vis-vp-f { color: var(--danger); }
 .vis-vp-t { flex: 1; min-width: 0; display: grid; gap: 1px; }
 .vis-vp-t b { font-size: 14px; font-weight: 600; color: var(--text); }
-.vis-vp-t small { font-size: 12.5px; color: var(--text-2); overflow-wrap: anywhere; }
+.vis-vp-t small { font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
 .vis-vp-f { flex: none; font: 700 13.5px/1 var(--font-d); color: var(--accent-ink); font-variant-numeric: tabular-nums; }

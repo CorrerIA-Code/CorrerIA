@@ -17,33 +17,16 @@ export const themeStyles = css`
     --rule-dot: rgba(72, 105, 160, 0.38);
     --margin: rgba(226, 88, 88, 0.55);
     --wire: #9ba1aa;
-    /* the background and the cards are the ones of the Home Assistant theme (ha-theme.js, the same in all the apps); the
-       grays come from them and the text, so every app of the family has the same background */
     --rv-r-card: 20px; /* os cantos dos 8 apps: o cartão */
     --rv-r-ctl: 12px; /* o botão, a escolha e o campo */
-    --rv-bg: var(--ha-bg-light, #fafafa);
-    --rv-surface: var(--ha-card-light, #ffffff);
-    --rv-surface-2: color-mix(in srgb, var(--rv-surface) 95%, var(--rv-text));
-    --rv-line: color-mix(in srgb, var(--rv-surface) 91%, var(--rv-text));
-    --rv-line-strong: color-mix(in srgb, var(--rv-surface) 81%, var(--rv-text));
-    --rv-field-line: color-mix(in srgb, var(--rv-surface) 51%, var(--rv-text)); /* a borda de um campo: 3 de contraste com o cartão e com o fundo */
-    --rv-text: #1f1a26;
-    --rv-text-2: #453d4f;
-    --rv-muted: #5f5869; /* a auditoria UX de 9/12: 4,5:1 também sobre o cinza dos campos */
     --rv-faint: #a69eb2; /* só ícones e traços: como letra não se lê (2,2 de contraste) */
     --rv-nav: var(--rv-surface);
     --rv-scrim: rgba(24, 18, 34, 0.42);
     --rv-shadow: 0 18px 50px rgba(45, 30, 80, 0.18);
     --rv-on-accent: #17111f;
-    --rv-late: #d92d20;
-    --rv-on-late: #fff;
-    --rv-late-ink: #b42318; /* O vermelho como letra sobre o fundo vermelho claro (o de encher dava 4,0) */
-    --rv-late-soft: rgba(217, 45, 32, 0.1);
     --rv-today: #b45309;
     --rv-today-soft: rgba(245, 158, 11, 0.14);
     --rv-skeleton: color-mix(in srgb, var(--rv-surface) 92%, var(--rv-text));
-    --rv-header-bg: var(--app-header-background-color, var(--rv-bg));
-    --rv-header-fg: var(--app-header-text-color, #1f1a26);
     --rv-nav-h: 68px;
     --rv-side-w: 272px;
     color-scheme: light;
@@ -57,22 +40,11 @@ export const themeStyles = css`
     line-height: 1.5;
   }
   :host([dark]) {
-    --rv-bg: var(--ha-bg-dark, #111111);
-    --rv-surface: var(--ha-card-dark, #1c1c1c);
-    --rv-field-line: color-mix(in srgb, var(--rv-surface) 63%, var(--rv-text));
-    --rv-text: #f3f0f7;
-    --rv-text-2: #d8d2e0;
-    --rv-muted: #a097ab;
     --rv-faint: #6d6577;
     --rv-scrim: rgba(0, 0, 0, 0.6);
     --rv-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
-    --rv-late: #ff6b5e;
-    --rv-on-late: #1a0806; /* branco sobre o coral claro dá 2,8:1 */
-    --rv-late-ink: #ff6b5e;
-    --rv-late-soft: rgba(255, 107, 94, 0.14);
     --rv-today: #ffb547;
     --rv-today-soft: rgba(255, 181, 71, 0.14);
-    --rv-header-fg: var(--app-header-text-color, #f3f0f7);
     /* paper (dark): easy on the eyes at night */
     --paper: #2a2622;
     --paper-back: #221f1c;
@@ -194,7 +166,7 @@ export const themeStyles = css`
      do bloco rolava (ela não rola, e a folha fica com 170 px ou mais) */
   @media (max-height: 640px) {
     .detail-head h1 {
-      font-size: clamp(28px, 8vw, 46px);
+      font-size: 34px;
     }
   }
   .fit-title {

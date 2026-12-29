@@ -316,7 +316,7 @@ export const panelWideStyles = css`
   }
   .pn-ach.late .pn-ach-q {
     background: var(--rv-late-soft);
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
   }
   .pn-achados > .busca-nada {
     margin: 6px 10px 10px;

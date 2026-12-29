@@ -36,7 +36,7 @@ describe("o número do aviso na barra, claro e escuro", () => {
   });
   it("a barra de baixo, a barra lateral e o microfone ligado usam essa letra", () => {
     for (const s of [".tab .badge", ".side-badge"]) assert.match(regra(s), /color: var\(--rv-on-late\);/, s);
-    assert.match(ler("frontend/src/shared/chat.js"), /\.chat-mic\.on \{ background: var\(--rv-late, #e5484d\); color: var\(--rv-on-late, #fff\); \}/);
+    assert.match(ler("frontend/src/shared/chat.js"), /\.chat-mic\.on \{ background: var\(--rv-late\); color: var\(--rv-on-late\); \}/);
   });
 });
 

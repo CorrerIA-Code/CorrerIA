@@ -4,7 +4,7 @@ import { css } from "../../vendor/lit-all.min.js";
 export const catalogStyles = css`
   .ev-done.missed {
     background: var(--rv-late-soft);
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
   }
   .ev-done.skipped {
     background: var(--rv-warn-soft);

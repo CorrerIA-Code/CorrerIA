@@ -3,7 +3,7 @@
 .nfce-alert:not(.ok, .erro) > .ic, .aviso-det > summary > .ic:first-child { color: var(--acaba-semana); }
 .api-cota.aviso :is(.api-cota-k, .api-cota-r) { color: var(--ink); }
 .nfce-alert.ok { background: color-mix(in srgb, var(--ok) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--ok) 32%, var(--line)); color: var(--ink); }
-.nfce-alert.erro { background: var(--danger-soft); border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--line)); color: var(--danger); }
+.nfce-alert.erro { background: var(--danger-soft); border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--line)); color: var(--danger-ink); }
 .aviso-det { background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 32%, transparent); border-radius: 12px; overflow: hidden; }
 .aviso-det > summary { display: flex; align-items: center; gap: 8px; padding: 11px 13px; cursor: pointer; list-style: none; font: 650 14px/1.35 var(--font); color: var(--ink); -webkit-tap-highlight-color: transparent; }
 .aviso-det > summary .av-t { flex: 1 1 auto; min-width: 0; }

@@ -11,7 +11,7 @@
 .opp-ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-text)}
 .opp-ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .opp.warn .opp-ic{background:var(--warn-soft);color:var(--warn)}
-.opp.deal .opp-ic{background:var(--deal-soft);color:var(--deal)}
+.opp.deal .opp-ic{background:var(--deal-soft);color:var(--deal-ink)}
 .opp.neutro .opp-ic{background:var(--bg);color:var(--ink)}
 .opp-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
 .opp-txt b{font-weight:650;font-size:15px;line-height:1.25}
@@ -383,7 +383,7 @@ li.escolhida{border-color:var(--accent-text) !important}
 .i-acima{color:var(--deal);font-weight:600}
 .i-best .por.acima,.i-others b.acima,.i-mini-v b.acima{color:var(--deal)}
 .chip.alerg{background:var(--warn-soft);color:var(--warn)}
-.chip.alerg.tem{background:var(--deal-soft);color:var(--deal)}
+.chip.alerg.tem{background:var(--deal-soft);color:var(--deal-ink)}
 .d-txt .i-esc-nota{margin-top:4px}
 
 .i-det > summary + div{border-top:0;padding-top:4px}

@@ -20,7 +20,7 @@ export const calendarPageStyles = css`
   /* O mês embaixo do título Calendário, menor */
   .cal-mes {
     font-family: var(--rv-display);
-    font-size: 24px;
+    font-size: 23px;
     font-weight: 700;
     line-height: 1.1;
     margin: 0;
@@ -113,7 +113,7 @@ export const calendarPageStyles = css`
   /* O feriado nacional, o número em vermelho como nas folhinhas */
   .cell.fer:not(.sel):not(.today) .num,
   .ws-day.fer:not(.sel) b {
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
   }
   .fer-linha {
     display: flex;
@@ -157,7 +157,7 @@ export const calendarPageStyles = css`
     background: var(--rv-ok-soft);
   }
   .cell.left:not(.sel) .num {
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
     background: var(--rv-late-soft);
   }
   /* Os dias do outro mês, sem o círculo (com 60% de força, o número dava 2,7) */
@@ -266,7 +266,7 @@ export const calendarPageStyles = css`
     background: var(--rv-ok-soft);
   }
   .ws-day.left:not(.sel) b {
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
     background: var(--rv-late-soft);
   }
   /* Semana / Dia › Qualquer hora: a counter per day (done/total), the list opens from it */
@@ -422,6 +422,8 @@ export const calendarPageStyles = css`
   }
   .tg-ev {
     position: absolute;
+    left: calc(var(--lane) * 100% + 1px);
+    width: calc(100% / var(--lanes) - 2px);
     display: flex;
     flex-direction: column;
     align-items: stretch;

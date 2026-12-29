@@ -23,6 +23,7 @@ import { abrirEditor, erroEtapa, semAcento } from "../screens/rounds.js";
 import { carregarDados, refreshTables } from "../screens/settings-data.js";
 import { abrirCelular, carregarCelular, celMudar, comCelular } from "../screens/settings-house.js";
 import { carregarEditor, carregarRondas } from "../screens/settings-messages.js";
+import { clickWatchedPages } from "../screens/watched-pages.js";
 import { travar } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 import { toast } from "../shared/toast.js";
@@ -132,7 +133,7 @@ export async function cliqueJanelas(a, el, ev) {
     descartarEditor();
   } else if (a === 'sair-salvar') {
     S.sair = false; render();
-    const b = document.querySelector('#janela [data-a="rd-salvar"], #janela [data-a="qd-salvar"], #janela [data-a="chegada-salvar"], #janela [data-a="mc-salvar"], #janela [data-a="alexa-criar"], #janela [data-a="prog-mais-enviar"], #janela [data-a="trk-add"]');
+    const b = document.querySelector('#janela [data-a="rd-salvar"], #janela [data-a="qd-salvar"], #janela [data-a="chegada-salvar"], #janela [data-a="mc-salvar"], #janela [data-a="alexa-criar"], #janela [data-a="prog-mais-enviar"], #janela [data-a="trk-add"], #janela [data-a="pw-add"]');
     if (b) b.click();
   } else if (a === 'busca-limpar') {  // O X limpa o campo e a lista volta inteira
     const k = el.dataset.v, tudo = k === 'config' && !!semAcento(buscaTxt(k));
@@ -332,6 +333,8 @@ export async function cliqueJanelas(a, el, ev) {
     }
   } else if (a.startsWith('trk-')) {
     await clickTracking(a, el);
+  } else if (a.startsWith('pw-')) {
+    await clickWatchedPages(a, el);
   } else if (a === 'enc-chegou') {
     const v = el.dataset.v;
     if (await encMudar({ id: v, acao: 'chegou' }, 'Chegou', 'nao_chegou') && S.enc.inventario && S.tela === 'encomendas') abrirGuardar(v);

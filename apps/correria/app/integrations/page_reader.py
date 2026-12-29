@@ -68,8 +68,8 @@ class Refused(ValueError):
         self.reason = reason
 
 
-def check_address(url):
-    """O endereço, se é de uma página da internet: http ou https, na porta de sempre, sem usuário e senha, e nada da rede da casa."""
+def check_form(url):
+    """(o endereço, as partes dele, a porta), se ele está escrito como o de uma página. Não pergunta nada a ninguém, nem ao DNS."""
     address = str(url or "").strip()
     try:
         part = urllib.parse.urlsplit(address)
@@ -78,10 +78,16 @@ def check_address(url):
         raise Refused(LINK, "link") from None
     if part.scheme.lower() not in ("http", "https") or not part.hostname or "@" in part.netloc or len(address) > MAX_ADDRESS or re.search(r"[\s\\\x00-\x1f]", address):
         raise Refused(LINK, "link")
+    if port not in (None, *PORTS) and not internet.REDE_LOCAL_TESTE:
+        raise Refused(LINK, "link")
+    return address, part, port
+
+
+def check_address(url):
+    """O endereço, se é de uma página da internet: http ou https, na porta de sempre, sem usuário e senha, e nada da rede da casa."""
+    address, part, port = check_form(url)
     if internet.REDE_LOCAL_TESTE:
         return address
-    if port not in (None, *PORTS):
-        raise Refused(LINK, "link")
     try:
         internet.ips_conferidos(part.hostname, port or 443)
     except (internet.EnderecoBloqueado, ValueError):

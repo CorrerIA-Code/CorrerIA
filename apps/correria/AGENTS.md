@@ -59,7 +59,7 @@ Assistant, a IA é simulada (`ia.simulado`: "lança 25 de padaria" propõe, uma 
 | O conector MCP, Só ver, Aprovar no celular, MCPs de fora, Programar, as telas dentro do Claude | `docs/rules/connected-ais.md` |
 | A Central, os modelos, os preços, o ChatGPT, o OpenRouter, App parado | `docs/rules/central.md` |
 | A Conta do Google, agendas de fora, e-mails do governo, encomendas e o rastreio pelo código, a nota | `docs/rules/google-and-email.md` |
-| Os avisos: backup, correção urgente, saiu, chegada, despertador, golpe; caixas de som, Alexa | `docs/rules/alerts.md` |
+| Os avisos: backup, correção urgente, saiu, chegada, despertador, golpe, páginas vigiadas; caixas de som, Alexa | `docs/rules/alerts.md` |
 | Rondas, Quadros, Hoje nos apps, kWh | `docs/rules/rounds-and-boards.md` |
 | A Tela cheia, o YouTube e o Spotify | `docs/rules/fullscreen.md` |
 | Os dados, o que não abre, as chaves, os cabeçalhos | `docs/rules/data.md` |

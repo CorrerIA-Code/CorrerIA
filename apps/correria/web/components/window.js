@@ -15,6 +15,7 @@ import { progDifCorpo, progMaisCorpo } from "../screens/program.js";
 import { telaEditor } from "../screens/rounds.js";
 import { listaZips } from "../screens/settings-data.js";
 import { celularCorpo } from "../screens/settings-house.js";
+import { closeNewPage, isNewPageDirty, newPageBody } from "../screens/watched-pages.js";
 import { focoDe, teclado, voltarFoco } from "../shared/keep-focus.js";
 import { desenhar, html, keyed, pedacos } from "../shared/lit.js";
 import { dobrarCampos } from "./fields.js";
@@ -47,6 +48,7 @@ function janelaConteudo(e) {
   if (S.janela === 'cel-guardar' && S.celG) return { titulo: 'Onde guardar?', html: pedacos([cabJ('inbox', 'Onde guardar?'), celularCorpo()]) };
   if (S.janela === 'enc-guardar' && S.encG) return { titulo: 'Guardar no InventarIA', html: pedacos([cabJ('package', 'Guardar no InventarIA'), guardarCorpo()]) };
   if (S.janela === 'trk-new') return { titulo: 'Acompanhar encomenda', html: pedacos([cabJ('package', 'Acompanhar encomenda', foldAll('.dobra-campo')), newParcelBody()]) };
+  if (S.janela === 'pw-new') return { titulo: 'Vigiar página', html: pedacos([cabJ('eye', 'Vigiar página', foldAll('.dobra-campo')), newPageBody()]) };
   if (S.janela === 'backups') return { titulo: 'Backups', html: pedacos([cabJ('archive', 'Backups'), FALTOU.dados ? deNovo('dados') : d.backups.length ? listaZips('backup', d.backups) : html`<p class="vazio">Nenhum backup. ${(e.dados || {}).nao_abriu ? 'Importe um arquivo em Mais › Configurações › Dados' : 'Toque em Criar backup'}.</p>`]) };
   if (S.janela === 'backup-fora') return { titulo: 'Backup fora de casa', html: pedacos([cabJ('archive', 'Backup fora de casa'), passosBackup(S.bkFora)]) };
   if (S.janela === 'versoes') return { titulo: 'Versões anteriores', html: pedacos([cabJ('archive-restore', 'Versões anteriores'), FALTOU.dados ? deNovo('dados') : d.versoes.length ? listaZips('versao', d.versoes) : html`<p class="vazio">Nenhuma versão anterior. A primeira aparece depois que você mudar alguma coisa.</p>`]) };
@@ -68,7 +70,7 @@ export const estiloDe = l => {
   const e = l.estilo === 'linhas' || l.estilo === 'cartoes' || (l.estilo === 'proprio' && tem) ? l.estilo : ESTILO_INICIO[l.pronta] || (tem ? 'proprio' : 'linhas');
   return [e, [1, 2, 3].includes(l.colunas) ? l.colunas : e === 'linhas' ? 1 : 2];
 };
-export const mudouEditor = () => !!((S.tela === 'ronda-editor' && S.ed && S.ed.orig !== sigEd(S.ed)) || (S.tela === 'quadros' && S.qd && S.qd.orig !== sigQd(S.qd)) || (S.janela === 'chegada' && S.chg && S.chg.orig !== sigChg(S.chg)) || (S.janela === 'mcp-fora' && S.mc && S.mc.orig !== sigMc(S.mc)) || (S.janela === 'alexa-alarme' && S.al && S.al.orig !== sigAl(S.al)) || (S.janela === 'prog-mais' && String(S.num['prog-mais'] || '').trim()) || isNewParcelDirty());
+export const mudouEditor = () => !!((S.tela === 'ronda-editor' && S.ed && S.ed.orig !== sigEd(S.ed)) || (S.tela === 'quadros' && S.qd && S.qd.orig !== sigQd(S.qd)) || (S.janela === 'chegada' && S.chg && S.chg.orig !== sigChg(S.chg)) || (S.janela === 'mcp-fora' && S.mc && S.mc.orig !== sigMc(S.mc)) || (S.janela === 'alexa-alarme' && S.al && S.al.orig !== sigAl(S.al)) || (S.janela === 'prog-mais' && String(S.num['prog-mais'] || '').trim()) || isNewParcelDirty() || isNewPageDirty());
 const perguntaSair = () => html`<div class="sair-fundo" id="sair" data-a="sair-ficar"><div class="sair-caixa" role="alertdialog" aria-modal="true" aria-labelledby="sair-t">
       <div class="jn-cab"><span class="rot-ic">${ic('alert')}</span><h2 id="sair-t">Salvar as mudanças?</h2></div>
       <p>Você mudou e não salvou.</p>
@@ -79,6 +81,7 @@ export function descartarEditor() {
   if (S.janela === 'mcp-fora') { S.mc = S.janela = null; render(); return; }
   if (S.janela === 'alexa-alarme') { S.al = S.janela = null; render(); return; }
   if (S.janela === 'trk-new') { closeNewParcel(); render(); return; }
+  if (S.janela === 'pw-new') { closeNewPage(); render(); return; }
   if (/^prog-/.test(S.janela || '')) { S.pgV = S.janela = null; delete S.num['prog-mais']; render(); return; }
   if (S.tela === 'ronda-editor' && S.ed) {
     S.ed.orig = sigEd(S.ed);

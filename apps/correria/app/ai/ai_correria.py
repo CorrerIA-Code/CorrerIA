@@ -634,8 +634,7 @@ class Agente:
                     c["argumentos"] = argumentos_de(c.get("argumentos"))
             texto = str(r.get("resposta") or r.get("texto") or "").strip()[:4000]
             chamadas = [c for c in (r.get("chamar") or []) if isinstance(c, dict)] if isinstance(r.get("chamar"), list) else []
-            achadas, desconhecidas = [], []
-            trouxe = False
+            achadas, desconhecidas, trouxe = [], [], False
             for c in chamadas:
                 f = self.ferr.achar(str(c.get("ferramenta") or c.get("nome") or ""), lista)
                 if not f and esc["filtrou"]:
@@ -644,7 +643,8 @@ class Agente:
                     if f and f["app"]["app"] not in E.NUCLEO_APPS:
                         carregados.add(f["app"]["app"])
                         trouxe = True
-                (achadas if f else desconhecidas).append((f, c))
+                built = bool(f) and E.is_built_link(f, c, historico, resultados)
+                (achadas if f and not built else desconhecidas).append((f, c))
             if trouxe:
                 lista, faltam = montar()
             gravar = [(f, c) for f, c in achadas if f["grava"]]
@@ -780,8 +780,8 @@ class Agente:
                 for f, c in todas_ler[MAX_CHAMADAS:]:
                     args = c.get("argumentos") if isinstance(c.get("argumentos"), dict) else {}
                     anotar(f"{f['id']}({json.dumps(args, ensure_ascii=False)}) → não chamada agora: no máximo {MAX_CHAMADAS} por vez. Chame de novo se ainda precisar.", c)
-                for _, c in desconhecidas:
-                    anotar(f"{c.get('ferramenta') or c.get('nome')} → ERRO: essa ferramenta não existe. Use só as da lista.", c)
+                for f, c in desconhecidas:
+                    anotar(f"{c.get('ferramenta') or c.get('nome')} → {E.NOT_SAID if f else 'ERRO: essa ferramenta não existe. Use só as da lista.'}", c)
                 lista, faltam = montar()
                 continue
             if texto and FALSO_SIM_RE.search(texto):

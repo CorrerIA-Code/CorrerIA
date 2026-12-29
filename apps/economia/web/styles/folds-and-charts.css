@@ -55,7 +55,7 @@ input.field,select.field{min-height:var(--altura)}
 /* Faixa colorida de cota e cartão Cotas das integrações nos Gráficos (no padrão do CorrerIA) */
 .api-cota{--c:var(--ok);display:grid;gap:8px;margin:0;padding:11px 13px;border-radius:12px;background:color-mix(in srgb,var(--c) 11%,var(--bg));border:1px solid color-mix(in srgb,var(--c) 32%,var(--line))}
 .api-cota.aviso{--c:var(--warn)}
-.api-cota.erro{--c:var(--deal)}
+.api-cota.erro{--c:var(--deal-ink)}
 .api-cota-top{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font-size:14px}
 .api-cota-k{font-size:13px;font-weight:600;color:var(--c)}
 .api-cota-v{font:700 17px/1.15 var(--font-display);color:var(--ink);font-variant-numeric:tabular-nums}
@@ -134,7 +134,7 @@ input[type="checkbox"][switch]:focus-visible{outline:3px solid var(--accent-text
    é uma tela do app, Mostrar itens e Trocar o filtro não pisca (o de antes fica à vista, apagado depois de 150 ms) */
 .g-bloco .sec-head{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}  /* No Relatório também, o Atenção ao lado do título (caía sozinho para baixo) */
 .g-sinal{flex:none;margin-left:auto;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
-.g-sinal.s-ruim{color:var(--deal);background:var(--deal-soft)}
+.g-sinal.s-ruim{color:var(--deal-ink);background:var(--deal-soft)}
 .g-sinal.s-bom{color:var(--accent-text);background:var(--accent-soft)}
 .g-frase{margin:0 0 10px;display:flex;gap:8px;align-items:baseline;font-size:15px;line-height:1.4}
 .g-frase::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none;transform:translateY(-1px)}
@@ -159,7 +159,7 @@ input[type="checkbox"][switch]:focus-visible{outline:3px solid var(--accent-text
 @media (min-width:1000px) and (max-width:1199px){.g-num{flex-basis:30%}}  /* no notebook estreito, 3 e 2 */
 .g-num.s-ruim .v{color:var(--deal)}
 .g-num.s-bom .v{color:var(--accent-text)}
-.g-num.s-ruim .fact-ic{background:var(--deal-soft);color:var(--deal)}
+.g-num.s-ruim .fact-ic{background:var(--deal-soft);color:var(--deal-ink)}
 #grCorpo.lendo,#relCorpo.lendo{opacity:.55;transition:opacity .2s ease .15s}
 /* Mais › Gráficos › Ordem dos cartões. A linha do fim da tela, como a do Agora do ResolvIA (o .now-order); a janela com o ícone, o nome, a alça e a
    chave de cada cartão (o desligado, com o nome apagado) e, no pé (preso, como o Salvar), o Voltar à ordem de sempre, de contorno e na largura toda
@@ -207,7 +207,7 @@ input[type="checkbox"][switch]:focus-visible{outline:3px solid var(--accent-text
 .rel-app{margin:0;font-weight:700;font-size:15px}
 .rel-app>span{color:var(--accent-text)}
 .rel-app small{font-weight:400;color:var(--muted);font-size:13px}
-.rel-tit{margin:2px 0;font-size:23px}
+.rel-tit{margin:4px 0;font:700 34px/1.05 var(--font-display)}
 .rel-meta{margin:0;color:var(--muted);font-size:13px}
 .rel-lista{list-style:none;margin:0;padding:0}
 .rel-lista li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;align-items:baseline}

@@ -63,7 +63,7 @@
   border-color: color-mix(in srgb, var(--fc) 48%, var(--line)); box-shadow: 0 10px 26px color-mix(in srgb, var(--fc) 14%, transparent); }
 .fim-mes.falta { --fc: var(--danger); }
 .rot-ic.sobra { background: color-mix(in srgb, var(--good) 20%, transparent); color: var(--good); }
-.rot-ic.falta { background: color-mix(in srgb, var(--danger) 20%, transparent); color: var(--danger); }
+.rot-ic.falta { background: color-mix(in srgb, var(--danger) 20%, transparent); color: var(--danger-ink); }
 .fim-mes .fim-rv { color: var(--fc); font: 700 21px/1 var(--font-d); white-space: nowrap; }
 .fim-mes:not(.fechada) .fim-rv { display: none; }
 .fim-hero { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 2px 0 16px; }
@@ -74,12 +74,13 @@
    Gráficos */
 .fim-neg, .g-num-neg { display: flex; align-items: center; gap: 6px; font-weight: 600; }
 .fim-neg.ruim, .g-num-neg.ruim { color: var(--danger); }
+.fim-mes.falta :is(.fim-diz, .fim-v, .fim-rv, .fim-neg) { color: var(--danger-ink); }
 .fim-neg { margin: -8px 0 4px; font-size: 14px; line-height: 1.3; }
 .g-num-neg { margin-top: 3px; }
 .fim-neg .ic, .g-num-neg .ic { flex: none; }
 .fim-b { margin-top: 12px; }
 .fim-bk { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
-.fim-bk b { font: 600 18px/1 var(--font-d); color: var(--text); white-space: nowrap; }
+.fim-bk b { font: 600 19px/1 var(--font-d); color: var(--text); white-space: nowrap; }
 .fim-trilho { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--card) 86%, var(--text)); }
 .fim-trilho i { display: block; height: 100%; flex: none; }
 .fim-b.ent { --bc: var(--entra); }
@@ -138,6 +139,7 @@
 .cx-valores.falta .cxv-l.sob { --vc: var(--danger); }
 .cxv-l.sob .cxv-ic { width: 42px; height: 42px; }
 .cxv-l.sob .cxv-k { color: var(--vc); }
+.cx-valores.falta .cxv-l.sob .cxv-k { color: var(--danger-ink); }
 .cxv-l.sob .cxv-v { font-size: 34px; align-self: center; }
 .cxv-ring { grid-area: ring; position: relative; width: 56px; height: 56px; flex: none; margin-left: 6px; }
 .cxv-ring svg { width: 56px; height: 56px; transform: rotate(-90deg); display: block; }
@@ -179,19 +181,19 @@
 .cx-saldo { display: flex; align-items: center; gap: 12px; margin: 0 2px 16px; }
 .cx-saldo > div { flex: 1; min-width: 0; }
 .cx-saldo span { display: block; color: var(--muted); font-size: 14px; }
-.cx-saldo b { display: block; font: 700 30px/1.05 var(--font-d); }
+.cx-saldo b { display: block; font: 700 30px/1.05 var(--font-d); font-variant-numeric: tabular-nums; }
 .cx-saldo small { color: var(--muted); font-size: 13px; }
 .lanc { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 6px; cursor: pointer; }
 .lanc:active { background: var(--card-2); }
 .lanc:not(.fatura):nth-child(n + 13) { content-visibility: auto; contain-intrinsic-size: auto none auto 66px; }
-.lanc .ini { width: 40px; height: 40px; border-radius: 12px; font-size: 18px; }
+.lanc .ini { width: 40px; height: 40px; border-radius: 12px; font-size: 19px; }
 .lanc-t { flex: 1; min-width: 0; }
 .lanc-t b { display: block; font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
 .lanc-t span { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; margin-top: 2px; overflow-wrap: anywhere; }
 .fat-abre .ic-s { display: inline-block; width: 15px; height: 15px; margin: 0 4px 0 -2px; vertical-align: -3px; transition: transform .15s; }
 .lanc.aberta .fat-abre .ic-s { transform: rotate(90deg); }
 .lanc-d { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
-.lanc-d > b { font: 600 18px/1.1 var(--font-d); white-space: nowrap; }
+.lanc-d > b { font: 600 19px/1.1 var(--font-d); white-space: nowrap; }
 .lanc-m { display: contents; }
 /* No celular, o nome e o valor em cima (o valor desce quando uma palavra do nome não cabe ao lado dele) e a frase embaixo, na largura dos dois:
    quase sempre cabe numa linha só */
@@ -213,7 +215,7 @@ button.visto:focus-visible { color: var(--accent-text); background: color-mix(in
 button.visto:active { transform: scale(.92); }
 .visto.atras { border-color: color-mix(in srgb, var(--danger) 80%, transparent); color: color-mix(in srgb, var(--danger) 55%, transparent); }
 .visto.on { border-color: var(--good); background: var(--good); color: #fff; }
-.lanc.feito { background: color-mix(in srgb, var(--good) 9%, var(--card)); border-color: color-mix(in srgb, var(--good) 38%, var(--line)); }
+.lanc.feito { --sai: var(--danger-ink); background: color-mix(in srgb, var(--good) 9%, var(--card)); border-color: color-mix(in srgb, var(--good) 38%, var(--line)); }
 .lanc.feito:active { background: color-mix(in srgb, var(--good) 14%, var(--card)); }
 .tag.pend { background: color-mix(in srgb, var(--terc) 18%, transparent); color: var(--terc); }
 .lanc.fatura { border-style: dashed; }

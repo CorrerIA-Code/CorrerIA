@@ -17,6 +17,7 @@ import { lookStyles } from "../shared/look.js";
 import { chatStyles } from "../shared/chat.js";
 import { usageStyles } from "../shared/usage-panel.js";
 import { equipPickerStyles } from "../shared/equip-picker.js";
+import { tonesStyles } from "../shared/styles/tones.js";
 import { baseStyles } from "../shared/styles/base.js";
 import { shellStyles } from "../shared/styles/shell.js";
 import { cardsStyles } from "../shared/styles/cards.js";
@@ -34,6 +35,7 @@ import { coversStyles } from "./covers.js";
 import { detailsStyles } from "./details.js";
 
 export const appStyles = [
+  tonesStyles,
   baseStyles,
   shellStyles,
   cardsStyles,

@@ -288,7 +288,7 @@ export const medInfoStyles = `
     border-radius: 12px;
     background: color-mix(in srgb, var(--rv-late) 12%, var(--rv-surface));
     border: 1px solid color-mix(in srgb, var(--rv-late) 32%, transparent);
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
     font-size: 13.5px;
     line-height: 1.4;
   }

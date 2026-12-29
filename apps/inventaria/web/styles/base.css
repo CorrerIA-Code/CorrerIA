@@ -16,12 +16,12 @@
   --paper: var(--ha-bg-light, #fafafa);
   --surface: var(--ha-card-light, #ffffff);
   --surface-2: color-mix(in srgb, var(--surface) 96%, var(--ink));
-  --ink: #1d2125;
-  --ink-2: #3a4148;
-  --muted: #5f6670;
+  --ink: var(--light-text);
+  --ink-2: var(--light-text-2);
+  --muted: var(--light-muted);
   --faint: #737b84;
-  --line: color-mix(in srgb, var(--surface) 84%, var(--ink));
-  --line-2: color-mix(in srgb, var(--surface) 74%, var(--ink));
+  --line: color-mix(in srgb, var(--surface) 91%, var(--ink));
+  --line-2: color-mix(in srgb, var(--surface) 81%, var(--ink));
   --field-line: color-mix(in srgb, var(--surface) 50%, var(--ink)); /* a borda de um campo: 3 de contraste com o cartão e com o fundo */
   --tag: var(--a);
   --tag-hover: var(--a-hover);
@@ -36,22 +36,23 @@
   --warn-soft: #fff4c4;
   --seg-on: var(--surface);
   --bar: #3a4148;
-  --danger: #b3261e;
+  --danger: var(--light-danger);
+  --danger-ink: var(--light-danger-ink);
   --acaba-semana: #8a5a00;
   --acaba-mes: #0a62c9;
-  --conta: #d92d20; /* O número ao lado do Agora: o vermelho e a letra do ResolvIA (4,8:1; no escuro, 7,1:1) */
+  --conta: var(--danger); /* O número ao lado do Agora */
   --conta-ink: #ffffff;
   --amei: #c2255c; /* O coração do Amei */
   --amei-soft: #fdeaf1;
   --danger-soft: #fdecea;
-  --ok: #1f6b45;
+  --ok: var(--light-good);
   --focus: var(--a-text);
   --scrim: rgba(18, 21, 24, 0.5);
   --shadow: 0 28px 70px -18px rgba(18, 21, 24, 0.35), 0 2px 6px rgba(18, 21, 24, 0.08);
   --toast-bg: #1d2125;
   --toast-ink: #f1f3f4;
   --bar-muted: #a7aeb6; /* barras do gráfico que não estão em destaque */
-  --sel-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f6670' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); /* a seta das caixas de seleção, na cor --muted */
+  --sel-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f6977' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); /* a seta das caixas de seleção, na cor --muted */
   --font: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-c: "Barlow Condensed", "Barlow", "Arial Narrow", system-ui, sans-serif;
   --r-xs: 4px;
@@ -68,12 +69,12 @@
   :root:not([data-theme="light"]) {
     --paper: var(--ha-bg-dark, #111111);
     --surface: var(--ha-card-dark, #1c1c1c);
-    --ink: #e9ecef;
-    --ink-2: #c9cfd5;
-    --muted: #9aa3ad;
+    --ink: var(--dark-text);
+    --ink-2: var(--dark-text-2);
+    --muted: var(--dark-muted);
     --faint: #868f99;
     --line: color-mix(in srgb, var(--surface) 91%, var(--ink));
-    --line-2: color-mix(in srgb, var(--surface) 82%, var(--ink));
+    --line-2: color-mix(in srgb, var(--surface) 81%, var(--ink));
     --field-line: color-mix(in srgb, var(--surface) 64%, var(--ink));
     --tag-edge: var(--a-edge-d);
     --tag-ring: var(--a-ring-d);
@@ -84,33 +85,33 @@
     --sw-edge: transparent;
     --seg-on: color-mix(in srgb, var(--surface) 87%, var(--ink));
     --bar: #c9cfd5;
-    --danger: #ff8a80;
+    --danger: var(--dark-danger);
+    --danger-ink: var(--danger);
     --acaba-semana: #f5c400;
     --acaba-mes: #6cb6ff;
-    --conta: #ff6b5e;
     --conta-ink: #1a0806;
     --amei: #ff8fb3;
     --amei-soft: #3d1f2a;
     --danger-soft: #3a1f1d;
-    --ok: #79d39f;
+    --ok: var(--dark-good);
     --focus: var(--a);
     --scrim: rgba(0, 0, 0, 0.62);
     --shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.7);
     --toast-bg: #2b3137;
     --bar-muted: #4a525a;
-    --sel-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa3ad' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    --sel-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a94a2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --paper: var(--ha-bg-dark, #111111);
   --surface: var(--ha-card-dark, #1c1c1c);
-  --ink: #e9ecef;
-  --ink-2: #c9cfd5;
-  --muted: #9aa3ad;
+  --ink: var(--dark-text);
+  --ink-2: var(--dark-text-2);
+  --muted: var(--dark-muted);
   --faint: #868f99;
   --line: color-mix(in srgb, var(--surface) 91%, var(--ink));
-  --line-2: color-mix(in srgb, var(--surface) 82%, var(--ink));
+  --line-2: color-mix(in srgb, var(--surface) 81%, var(--ink));
   --field-line: color-mix(in srgb, var(--surface) 64%, var(--ink));
   --tag-edge: var(--a-edge-d);
   --tag-ring: var(--a-ring-d);
@@ -121,21 +122,21 @@
   --sw-edge: transparent;
   --seg-on: color-mix(in srgb, var(--surface) 87%, var(--ink));
   --bar: #c9cfd5;
-  --danger: #ff8a80;
+  --danger: var(--dark-danger);
+  --danger-ink: var(--danger);
   --acaba-semana: #f5c400;
   --acaba-mes: #6cb6ff;
-  --conta: #ff6b5e;
   --conta-ink: #1a0806;
   --amei: #ff8fb3;
   --amei-soft: #3d1f2a;
   --danger-soft: #3a1f1d;
-  --ok: #79d39f;
+  --ok: var(--dark-good);
   --focus: var(--a);
   --scrim: rgba(0, 0, 0, 0.62);
   --shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.7);
   --toast-bg: #2b3137;
   --bar-muted: #4a525a;
-  --sel-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa3ad' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --sel-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a94a2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   color-scheme: dark;
 }
 
@@ -208,7 +209,7 @@ button { cursor: pointer; }
 /* o ícone do app antes do nome, no alto e na barra lateral (como no ResolvIA e no CronologIA) */
 .app-ic { display: inline-block; width: 1.15em; height: 1.15em; margin-right: 0.26em; vertical-align: -0.24em; color: var(--ink-2); overflow: visible; }
 .brand .app-ic { width: 32px; height: 32px; margin: -4px 0; flex: none; }
-.brand-name { font: 700 22px/1 var(--font-c); letter-spacing: 0.01em; }
+.brand-name { font: 700 23px/1 var(--font-c); letter-spacing: 0.01em; }
 .brand-name span { color: var(--tag-text); } /* O IA na cor do app, como no alto das telas e nos outros apps */
 .nav { display: grid; gap: 2px; }
 .nav a, .side-room {

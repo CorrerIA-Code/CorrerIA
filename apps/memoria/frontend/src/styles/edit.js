@@ -211,7 +211,7 @@ export const editStyles = css`
     background: var(--rv-faint);
   }
   .block-opts .nb-status.ok .dot {
-    background: #2fb67c;
+    background: var(--rv-ok);
   }
   .block-opts .nb-status.bad {
     color: var(--rv-late);

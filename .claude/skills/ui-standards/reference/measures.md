@@ -11,6 +11,8 @@ papel. Antes de criar uma classe, procure a do papel aqui e no app (`grep -n` no
 | Texto | `--text` | `--ink` | `--ink` | `--rv-text` |
 | Cor secundária | `--text-2` | `--ink-2` | `--muted` (não há `-2`) | `--rv-text-2` |
 | Cinza | `--muted` | `--muted` | `--muted` | `--rv-muted` |
+| Vermelho (e como letra no vermelho clarinho) | `--danger` (`--danger-ink`) | `--danger` (`--danger-ink`) | `--deal` (`--deal-ink`) | `--rv-late` (`--rv-late-ink`) |
+| Verde do que funciona | `--good` | `--ok` | `--ok` | `--rv-ok` |
 | Cor do app (ícone, texto) | `--accent-text` | `--tag-text` | `--accent` | `--rv-accent-ink` |
 | Marcado (fundo + texto) | `--accent` + `--on-accent` | `--tag` + `--tag-ink` | `--accent` + `--on-accent` | `--rv-accent` + `--rv-on-accent` |
 | Borda forte (controles) | `--line-2` | `--line-2` | `color-mix(in srgb,var(--surface) 81%,var(--ink))` | `--rv-line-strong` |
@@ -24,6 +26,10 @@ papel. Antes de criar uma classe, procure a do papel aqui e no app (`grep -n` no
 | Verde / laranja | `--acao` `#1a7f37` / `--nova` `#c83c0a` (iguais nos 8) | | | |
 
 O fundo do campo varia de um grupo para o outro: num app, use sempre o token dele, nunca um número novo.
+
+**Os tons são os do `DESIGN.md`, num lugar só por jeito de tela**: o alto do `shared/web/parts/common.css` (`--light-text`, `--dark-danger`…), que cada app lê nas
+variáveis dele, e o `shared/lit/styles/tones.js`, nos três em Lit. Letra vermelha em cima do vermelho clarinho usa o da tinta (`--danger-ink`), que é o vermelho puxado
+para a cor do texto: sozinho ele dá 4,2 de contraste. Mudou um tom? Mude no `DESIGN.md` e nos dois; o `test_design_md.py` confere os oito.
 
 ## As classes de cada papel
 

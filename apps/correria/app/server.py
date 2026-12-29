@@ -43,7 +43,7 @@ from integrations import (
 )
 from services import (
     access, arrivals, coding, config, from_phone, government_emails, home_alerts,
-    house_search, messages, notices, outside_keys, parcel_tracking, parcels, public_door, round_steps, state, telegram_inbox,
+    house_search, messages, notices, outside_keys, page_watch, parcel_tracking, parcels, public_door, round_steps, state, telegram_inbox,
 )
 from board import house
 from board import nasa
@@ -332,6 +332,8 @@ class Tela(Pedido):
             return self.enviar(200, {"passo": answer.PASSOS.get("tela:" + screen_chat.pessoa_da_tela(self.headers)[1], "")})
         if p == "/api/encomendas":
             return self.enviar(200, parcels.encomendas_tela())
+        if p == "/api/paginas":
+            return self.enviar(200, page_watch.on_screen())
         if p == "/api/celular":
             return self.enviar(200, from_phone.celular_tela(str(self.headers.get("X-Remote-User-Id") or "")))
         if p == "/api/celular/blocos":
@@ -715,6 +717,8 @@ class Tela(Pedido):
                 return self.enviar(200, government_emails.emails_post(p, c, *screen_chat.pessoa_da_tela(self.headers)))
             if p.startswith("/api/rastreio/"):
                 return self.enviar(200, parcel_tracking.answer(p, c, screen_chat.pessoa_da_tela(self.headers)[0], str(self.headers.get("X-Remote-User-Id") or "")))
+            if p.startswith("/api/paginas/"):
+                return self.enviar(200, page_watch.answer(p, c, screen_chat.pessoa_da_tela(self.headers)[0], str(self.headers.get("X-Remote-User-Id") or "")))
             if p.startswith("/api/encomendas/"):
                 return self.enviar(200, parcels.encomendas_post(p, c, screen_chat.pessoa_da_tela(self.headers)[0]))
             return self.enviar(404, {"erro": "não encontrado"})
@@ -742,6 +746,7 @@ def main():
     threading.Thread(target=calendars.laco_planilhas, daemon=True).start()
     threading.Thread(target=government_emails.laco_emails, daemon=True).start()
     threading.Thread(target=parcel_tracking.loop, daemon=True).start()
+    threading.Thread(target=page_watch.loop, daemon=True).start()
     threading.Thread(target=calendars.laco_agendas, daemon=True).start()
     threading.Thread(target=mcp_server.laco_voz, daemon=True).start()
     threading.Thread(target=access.ACESSO.laco, daemon=True).start()

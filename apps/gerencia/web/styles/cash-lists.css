@@ -42,7 +42,7 @@
 .lsum:not(.sel) > .btn.peq { min-height: 40px; padding: 0 2px; border: 0; background: none; box-shadow: none; color: var(--accent-text); font: 600 15px var(--font); gap: 6px; }
 .lsum:not(.sel) > .btn.peq .ic-s { width: 18px; height: 18px; }
 .lmarca-vaga { flex: none; width: 26px; }  /* A linha que não se marca (o aporte, a fatura): as iniciais seguem na mesma coluna */
-.lanc.marcado, .lanc.marcado:active { background: color-mix(in srgb, var(--accent) 16%, var(--card)); --muted: var(--text-2); }  /* No fundo na cor do app, a letra cinza ficava fraca */
+.lanc.marcado, .lanc.marcado:active { background: color-mix(in srgb, var(--accent) 16%, var(--card)); --muted: var(--text-2); --sai: var(--danger-ink); }  /* No fundo na cor do app, a letra cinza e a vermelha ficavam fracas */
 .lanc.fora { opacity: .45; cursor: default; }
 /* A barra do Selecionar, a do InventarIA: com o fundo da tela e a linha em cima, encostada na barra de baixo */
 .selbar { position: sticky; bottom: calc(67px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;

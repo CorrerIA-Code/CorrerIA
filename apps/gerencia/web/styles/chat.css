@@ -51,7 +51,7 @@
 }
 .ch-env { background: var(--accent); color: var(--on-accent); }
 .ch-env:disabled { background: var(--card-2); color: var(--muted); }
-.ch-mic.on { background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger); }
+.ch-mic.on { background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger-ink); }
 /* o clipe (Tirar foto, Escolher fotos, Escolher arquivo), os arquivos escolhidos e as perguntas prontas, acima da caixa */
 .ch-clip.on, .ch-qbt.on { background: var(--accent-soft, color-mix(in srgb, var(--accent) 16%, transparent)); color: var(--accent-text); }
 .ch-qbt .ic { color: var(--accent-text); }
@@ -146,7 +146,7 @@
 .email-l small { color: var(--muted); font-size: 13px; }
 .email-st { flex: none; font-style: normal; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--card-2); color: var(--text-2); }
 .email-st.st-conferir, .email-st.st-lendo { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-text); }
-.email-st.st-senha, .email-st.st-erro { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+.email-st.st-senha, .email-st.st-erro { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger-ink); }
 .email-st.st-feito { background: color-mix(in srgb, var(--entra) 16%, transparent); color: var(--entra); }
 .op .giro.peq { width: 18px; height: 18px; border-width: 2px; flex: none; }
 .ia-senha { margin-top: 14px; }

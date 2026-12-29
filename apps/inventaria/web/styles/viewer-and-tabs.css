@@ -24,7 +24,7 @@ dialog.viewer { width: 100vw; height: 100vh; height: 100dvh; background: var(--p
 .viewer .vnav.next { right: 12px; }
 .viewer .vside { background: var(--surface); border-left: 1px solid var(--line); padding: 16px; overflow-y: auto; display: grid; align-content: start; gap: 16px; }
 @media (max-width: 899px) { .viewer .vside { border-left: 0; border-top: 1px solid var(--line); max-height: 42vh; } }
-.viewer .vside h3 { margin: 0; font: 600 18px/1.2 var(--font-c); }
+.viewer .vside h3 { margin: 0; font: 600 20px/1.2 var(--font-c); }
 .viewer .vlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .viewer .vlist a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 8px 6px; border-radius: 6px; text-decoration: none; color: var(--ink); }
 .viewer .vlist .v { font: 600 16px/1.2 var(--font-c); color: var(--ink); }

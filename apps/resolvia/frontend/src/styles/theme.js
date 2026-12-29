@@ -9,34 +9,17 @@ export const themeStyles = css`
     /* Os mesmos cantos nos 8 apps: o cartão, e o botão, a escolha e o campo */
     --rv-r-card: 20px;
     --rv-r-ctl: 12px;
-    /* the background and the cards are the ones of the Home Assistant theme (ha-theme.js, the same in all the apps); the
-       grays come from them and the text, so every app of the family has the same background */
-    --rv-bg: var(--ha-bg-light, #fafafa);
-    --rv-surface: var(--ha-card-light, #ffffff);
-    --rv-surface-2: color-mix(in srgb, var(--rv-surface) 95%, var(--rv-text));
-    --rv-line: color-mix(in srgb, var(--rv-surface) 91%, var(--rv-text));
-    --rv-line-strong: color-mix(in srgb, var(--rv-surface) 81%, var(--rv-text));
-    --rv-field-line: color-mix(in srgb, var(--rv-surface) 51%, var(--rv-text)); /* a borda de um campo: 3 de contraste com o cartão e com o fundo */
-    --rv-text: #231a1b;
-    --rv-text-2: #4a3f40;
-    --rv-muted: #766869; /* 4,8:1 também sobre o --rv-surface-2 (era 4,47) */
     --rv-faint: #ab9c9d; /* só ícones: como letra não se lê (2,6:1) */
     --rv-nav: var(--rv-surface);
     --rv-scrim: rgba(35, 20, 22, 0.42);
     --rv-shadow: 0 18px 50px rgba(70, 25, 25, 0.18);
     --rv-on-accent: #1d0f10;
-    --rv-late: #d92d20;
-    --rv-on-late: #fff;
-    --rv-late-ink: #b42318;
-    --rv-late-soft: rgba(217, 45, 32, 0.1);
     --rv-today: #a84d08; /* 4,6:1 também na etiqueta dentro de um quadro (era 4,1) */
     --rv-today-soft: rgba(245, 158, 11, 0.14);
     /* Serviço externo: a color of its own (not the late red, the today amber, the points gold) */
     --rv-ext: #4f46e5;
     --rv-ext-soft: rgba(79, 70, 229, 0.12);
     --rv-skeleton: color-mix(in srgb, var(--rv-surface) 92%, var(--rv-text));
-    --rv-header-bg: var(--app-header-background-color, var(--rv-bg));
-    --rv-header-fg: var(--app-header-text-color, #231a1b);
     --rv-nav-h: 68px;
     --rv-side-w: 272px;
     color-scheme: light;
@@ -50,25 +33,13 @@ export const themeStyles = css`
     line-height: 1.5;
   }
   :host([dark]) {
-    --rv-bg: var(--ha-bg-dark, #111111);
-    --rv-surface: var(--ha-card-dark, #1c1c1c);
-    --rv-field-line: color-mix(in srgb, var(--rv-surface) 63%, var(--rv-text));
-    --rv-text: #f5eeee;
-    --rv-text-2: #dbd0d0;
-    --rv-muted: #a59798;
     --rv-faint: #716465;
     --rv-scrim: rgba(0, 0, 0, 0.6);
     --rv-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
-    --rv-late: #ff6b5e;
-    --rv-on-late: #1a0806; /* branco sobre o coral claro dá 2,8:1 */
-    --rv-late-ink: #ff6b5e;
-    --rv-late-soft: rgba(255, 107, 94, 0.14);
     --rv-today: #ffb547;
     --rv-today-soft: rgba(255, 181, 71, 0.14);
     --rv-ext: #a5b4fc;
     --rv-ext-soft: rgba(129, 140, 248, 0.18);
-    --rv-header-bg: var(--app-header-background-color, var(--rv-bg));
-    --rv-header-fg: var(--app-header-text-color, #f5eeee);
     color-scheme: dark;
   }
   input,
@@ -147,7 +118,7 @@ export const themeStyles = css`
     font-variant-numeric: tabular-nums;
   }
   .hero-big small {
-    font-size: 25px;
+    font-size: 23px;
     letter-spacing: 0;
     font-weight: 600;
   }
@@ -244,7 +215,7 @@ export const themeStyles = css`
   }
   .mais-ic.late {
     background: var(--rv-late-soft);
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
   }
   /* Casa ou Bens: before the rooms of an item, two halves of the same size */
   /* O Onde e as Fotos com os botões do Quem faz, do mesmo tamanho, na largura da linha */

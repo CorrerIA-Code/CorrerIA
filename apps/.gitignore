@@ -156,6 +156,7 @@
 /cronologia/frontend/src/shared/styles/sheets.js
 /cronologia/frontend/src/shared/styles/shell.js
 /cronologia/frontend/src/shared/styles/tasks-calendar.js
+/cronologia/frontend/src/shared/styles/tones.js
 /cronologia/frontend/src/shared/swipe.js
 /cronologia/frontend/src/shared/tag-reader.js
 /cronologia/frontend/src/shared/text-areas.js
@@ -205,6 +206,7 @@
 /cronologia/tests/_pdf.mjs
 /cronologia/tests/_screen.mjs
 /cronologia/tests/_source.mjs
+/cronologia/tests/_theme-colors.mjs
 /cronologia/tests/access-screen.test.mjs
 /cronologia/tests/access.test.mjs
 /cronologia/tests/accessibility.test.mjs
@@ -318,6 +320,7 @@
 /economia/tests/test_release_notes.py
 /economia/tests/test_rendered_page.py
 /economia/tests/test_site_apps.py
+/economia/tests/theme_colors.py
 /economia/tests/window_footer.py
 /economia/web/shared/about.js
 /economia/web/shared/ai-usage.js
@@ -585,6 +588,7 @@
 /memoria/frontend/src/shared/styles/sheets.js
 /memoria/frontend/src/shared/styles/shell.js
 /memoria/frontend/src/shared/styles/tasks-notes.js
+/memoria/frontend/src/shared/styles/tones.js
 /memoria/frontend/src/shared/swipe.js
 /memoria/frontend/src/shared/text-areas.js
 /memoria/frontend/src/shared/unsaved-changes.js
@@ -623,6 +627,7 @@
 /memoria/tests/_pdf.mjs
 /memoria/tests/_screen.mjs
 /memoria/tests/_source.mjs
+/memoria/tests/_theme-colors.mjs
 /memoria/tests/access-screen.test.mjs
 /memoria/tests/access.test.mjs
 /memoria/tests/accessibility.test.mjs
@@ -736,6 +741,7 @@
 /odisseia/tests/test_node.py
 /odisseia/tests/test_release_notes.py
 /odisseia/tests/test_site_apps.py
+/odisseia/tests/theme_colors.py
 /odisseia/tests/window_footer.py
 /odisseia/web/shared/about.js
 /odisseia/web/shared/access.js
@@ -818,6 +824,7 @@
 /resolvia/frontend/src/shared/styles/shell.js
 /resolvia/frontend/src/shared/styles/tasks-calendar.js
 /resolvia/frontend/src/shared/styles/tasks-notes.js
+/resolvia/frontend/src/shared/styles/tones.js
 /resolvia/frontend/src/shared/swipe.js
 /resolvia/frontend/src/shared/text-areas.js
 /resolvia/frontend/src/shared/unsaved-changes.js
@@ -863,6 +870,7 @@
 /resolvia/tests/_pdf.mjs
 /resolvia/tests/_screen.mjs
 /resolvia/tests/_source.mjs
+/resolvia/tests/_theme-colors.mjs
 /resolvia/tests/access-screen.test.mjs
 /resolvia/tests/access.test.mjs
 /resolvia/tests/accessibility.test.mjs

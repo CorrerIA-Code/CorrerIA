@@ -315,7 +315,7 @@ export const chatStyles = `
   .chat-acts { display: grid; gap: 8px; width: 100%; min-width: min(300px, 80vw); }
   .chat-act { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 10px; border-radius: 14px; border: 1.5px solid var(--rv-line); }
   .chat-act.done { opacity: 0.7; }
-  .chat-act.failed { border-color: var(--rv-late, #e5484d); }
+  .chat-act.failed { border-color: var(--rv-late); }
   .chat-act-ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none; background: var(--rv-accent-soft); color: var(--rv-accent-ink, var(--rv-accent)); }
   .chat-act-ic .i { width: 16px; height: 16px; }
   .chat-act-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 15px; font-weight: 600; }
@@ -324,7 +324,7 @@ export const chatStyles = `
   .chat-act .btn.sm { min-height: 36px; padding: 0 14px; gap: 6px; }
   .chat-act .btn.sm .i, .chat-all .i { width: 16px; height: 16px; }
   .chat-all { justify-self: start; }
-  .chat-error { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--rv-late, #e5484d); }
+  .chat-error { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--rv-late); }
   .chat-error .i { width: 18px; height: 18px; flex: none; }
   .chat-input { display: flex; align-items: flex-end; gap: 8px; padding-top: 10px; border-top: 1px solid var(--rv-line); }
   .chat-input textarea { flex: 1; min-width: 0; resize: none; max-height: 120px; min-height: 46px; padding: 12px 14px; border-radius: var(--rv-r-ctl, 12px); border: 1.5px solid var(--rv-line-strong, var(--rv-line)); background: var(--rv-input-bg, transparent); color: var(--rv-text); font: inherit; font-size: 16px; line-height: 1.35; field-sizing: content; }
@@ -340,7 +340,7 @@ export const chatStyles = `
   }
   .chat-send { background: var(--rv-accent); color: var(--rv-on-accent, #fff); }
   .chat-send:disabled { opacity: 0.4; }
-  .chat-mic.on { background: var(--rv-late, #e5484d); color: var(--rv-on-late, #fff); }
+  .chat-mic.on { background: var(--rv-late); color: var(--rv-on-late); }
   .chat-qbtn.on, .chat-clip.on { background: var(--rv-accent-soft); color: var(--rv-accent-ink, var(--rv-accent)); }
   .chat-input textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .chat-menu { display: grid; gap: 2px; margin-top: 8px; padding: 6px; border-radius: 16px; border: 1.5px solid var(--rv-line); }

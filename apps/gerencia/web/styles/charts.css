@@ -7,7 +7,7 @@
 .stat-duo > div { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-row: span 3; grid-template-rows: subgrid; align-content: start; }
 .stat-duo div b { min-width: 0; overflow: hidden; }
 .stat-duo div span { display: block; color: var(--muted); font-size: 14px; }
-.stat-duo div b { display: block; font: 700 40px/1.05 var(--font-d); white-space: nowrap; }
+.stat-duo div b { display: block; font: 700 40px/1.05 var(--font-d); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .stat-duo div small { color: var(--good); font-weight: 600; font-size: 13px; }
 .chart { position: relative; touch-action: pan-y; user-select: none; }
 .chart svg text { font: 500 12px var(--font); fill: var(--muted); }
@@ -116,7 +116,7 @@ details summary { cursor: pointer; font-weight: 600; }
 .dado:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
 .dado h4 { margin: 0 0 3px; font-size: 16px; font-weight: 600; }
 .dado p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
-code { background: var(--card-2); padding: 2px 6px; border-radius: 6px; font-size: .9em; }
+code { background: var(--card-2); padding: 2px 6px; border-radius: 6px; font-size: 14px; }
 .sobre { color: var(--muted); font-size: 14px; margin: 0; }
 .sobre b { color: var(--text); font-weight: 600; }
 .versao-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }

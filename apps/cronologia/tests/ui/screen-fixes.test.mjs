@@ -5,6 +5,7 @@ import { registerHooks } from "node:module";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "../_source.mjs";
+import { contrast, themeColors } from "../_theme-colors.mjs";
 
 registerHooks({ load: (url, ctx, next) => (url.endsWith(".woff2") ? { format: "module", source: `export default ${JSON.stringify(url)};`, shortCircuit: true } : next(url, ctx)) });
 globalThis.__APP_VERSION__ = "0.0.0";
@@ -147,28 +148,15 @@ describe("1.221.0: os consertos das telas", () => {
 
   it("CR-T22: as letras com 4,5 de contraste, no claro e no escuro; o cinza mais claro, só em ícones e riscos", () => {
     const semCodigo = (s) => s.replace(/\$\{[^}]*\}/g, "");
-    const tema = (escuro) => {
-      const v = {};
-      for (const s of [EST, CAL].map(semCodigo))
-        for (const [, sel, corpo] of s.matchAll(/(:host|:host\(\[dark\]\)) \{([^{}]*)\}/g))
-          if (sel === ":host" || escuro) for (const [, nome, cor] of corpo.matchAll(/--rv-([\w-]+): ([^;]+);/g)) v[nome] = (/#[0-9a-f]{6}|rgba\([^)]*\)/.exec(cor) || [""])[0];
-      return v;
-    };
-    const rgba = (c) => (c[0] === "#" ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)).concat(1) : c.match(/[\d.]+/g).map(Number));
-    const sobre = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
-    const luz = (c) => [0.2126, 0.7152, 0.0722].reduce((s, k, i) => s + k * (c[i] / 255 <= 0.03928 ? c[i] / 255 / 12.92 : ((c[i] / 255 + 0.055) / 1.055) ** 2.4), 0);
-    const contraste = (a, b) => (Math.max(luz(a), luz(b)) + 0.05) / (Math.min(luz(a), luz(b)) + 0.05);
-    for (const escuro of [false, true]) {
-      const t = tema(escuro);
-      for (const fundo of ["bg", "surface"]) {
-        const f = rgba(t[fundo]);
-        for (const [letra, tinta] of [["ok-ink", "ok-soft"], ["late", "late-soft"], ["warn", "warn-soft"], ["muted", null], ["text-2", null]]) {
-          const c = contraste(rgba(t[letra]), tinta ? sobre(rgba(t[tinta]), f) : f);
-          assert.ok(c >= 4.5, `${escuro ? "escuro" : "claro"}, --rv-${letra} em ${tinta || fundo}: ${c.toFixed(2)}`);
+    for (const dark of [false, true]) {
+      const { color, over } = themeColors([EST, CAL].join("\n"), dark);
+      for (const behind of ["--rv-bg", "--rv-surface"])
+        for (const [letter, soft] of [["ok-ink", "ok-soft"], ["late-ink", "late-soft"], ["warn", "warn-soft"], ["muted", null], ["text-2", null]]) {
+          const ratio = contrast(color(`--rv-${letter}`), soft ? over(`--rv-${soft}`, color(behind)) : color(behind));
+          assert.ok(ratio >= 4.5, `${dark ? "escuro" : "claro"}, --rv-${letter} em ${soft || behind}: ${ratio.toFixed(2)}`);
         }
-      }
     }
-    // nenhuma letra no cinza mais claro (2,3) nem no verde dos fundos (2,9 num dia do mês)
+    // nenhuma letra no cinza mais claro (2,3), e o verde das letras é o --rv-ok-ink
     const tudo = ["styles.js", "cal-styles.js", "wall-panel.js", "memoria-card.js", "about.js", "now-summary.js", "charts-report.js"].map((f) => semCodigo(css(f))).join(" ");
     let claros = 0;
     for (const [, sel, corpo] of tudo.matchAll(/([^{};]+) \{([^{}]*)\}/g)) {
@@ -247,7 +235,7 @@ describe("1.221.0: os consertos das telas", () => {
   it("nas Recompensas de 320 px, o Entregue embaixo do nome de quem venceu, e o placar do Histórico inteiro", () => {
     assert.match(CAL, /@media \(max-width: 360px\) \{ \.result-card \{ flex-wrap: wrap; \} \.result-card > \.dose-btn \{ flex: 1 0 100%; \} \}/);
     assert.match(CAL, /\.hist-tx b \{ white-space: normal; \}/);
-    assert.match(CAL, /\.result-score \{ white-space: nowrap; color: var\(--rv-muted\); font-weight: 500; \}/, "o placar que desce não fica 4 px para dentro");
+    assert.match(CAL, /\.result-score \{ white-space: nowrap; color: var\(--rv-text-2\); font-weight: 500; \}/, "o placar que desce não fica 4 px para dentro");
   });
 
   it("não gravou: o aviso, a janela com o que foi escrito, e ninguém diz que salvou", async () => {

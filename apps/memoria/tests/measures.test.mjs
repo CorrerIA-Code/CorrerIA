@@ -3,6 +3,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "./_source.mjs";
+import { contrast, rgb, themeColors } from "./_theme-colors.mjs";
 import { emColunas, ESCOLHAS_CSS, PALETTE } from "../frontend/src/helpers/util.js";
 import { codigosDoCursor, markRuns } from "../rootfs/app/helpers/format.js";
 import { anotacoes, tintaDe, reportHtml } from "../rootfs/app/reports/report.js";
@@ -121,34 +122,17 @@ describe("ME-T14: os códigos do negrito, do tamanho e da cor quase somem enquan
 });
 
 describe("ME-T22: o texto pequeno com 4,5:1 ou mais", () => {
-  const cor = (h) => (h.length === 4 ? [...h.slice(1)].map((c) => parseInt(c + c, 16)) : [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
-  const mistura = (a, b, k) => a.map((x, i) => x * k + b[i] * (1 - k));
-  const luz = (c) => c.map((x) => ((x /= 255) <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((s, x, i) => s + x * [0.2126, 0.7152, 0.0722][i], 0);
-  const contraste = (a, b) => (Math.max(luz(a), luz(b)) + 0.05) / (Math.min(luz(a), luz(b)) + 0.05);
-  /** O valor de uma variável no claro (a primeira vez) e no escuro (a segunda). */
-  const tema = (nome, escuro) => {
-    const v = [...semNotas(css).matchAll(new RegExp(`${nome}: (?:var\\([^,]+, )?(#[0-9a-f]{3,6}|rgba\\([^)]+\\))`, "gi"))].map((m) => m[1]);
-    assert.equal(v.length, 2, `${nome}: ${v}`);
-    return v[escuro ? 1 : 0];
-  };
-  const sobre = (rgba, base) => {
-    const [r, g, b, a] = /rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/.exec(rgba).slice(1).map(Number);
-    return mistura([r, g, b], base, a);
-  };
-
-  for (const escuro of [false, true]) {
-    it(`no ${escuro ? "escuro" : "claro"}: o aviso sem conexão, a etiqueta de atraso, o erro da importação e a linha marcada`, () => {
-      const v = (n) => cor(tema(n, escuro));
-      const papel = v("--rv-surface");
-      const fundo = v("--rv-bg");
-      const late = tema("--rv-late-soft", escuro);
-      const pares = {
-        "o aviso, no fundo": [v("--rv-late-ink"), sobre(late, fundo)],
-        "a etiqueta, no cartão": [v("--rv-late-ink"), sobre(late, papel)],
-        "a data do resultado": [v("--rv-muted"), papel],
-        "a frase da linha marcada": [v("--rv-text-2"), papel],
+  for (const dark of [false, true]) {
+    it(`no ${dark ? "escuro" : "claro"}: o aviso sem conexão, a etiqueta de atraso, o erro da importação e a linha marcada`, () => {
+      const { color, over } = themeColors(css, dark);
+      const [paper, page] = [color("--rv-surface"), color("--rv-bg")];
+      const pairs = {
+        "o aviso, no fundo": [color("--rv-late-ink"), over("--rv-late-soft", page)],
+        "a etiqueta, no cartão": [color("--rv-late-ink"), over("--rv-late-soft", paper)],
+        "a data do resultado": [color("--rv-muted"), paper],
+        "a frase da linha marcada": [color("--rv-text-2"), paper],
       };
-      for (const [nome, [a, b]] of Object.entries(pares)) assert.ok(contraste(a, b) >= 4.5, `${nome}: ${contraste(a, b).toFixed(2)}`);
+      for (const [name, [a, b]] of Object.entries(pairs)) assert.ok(contrast(a, b) >= 4.5, `${name}: ${contrast(a, b).toFixed(2)}`);
     });
   }
   it("quem usa cada cor", () => {
@@ -160,7 +144,7 @@ describe("ME-T22: o texto pequeno com 4,5:1 ou mais", () => {
   it("o IA do nome no Relatório: a tinta da cor do app, no papel claro", () => {
     for (const c of PALETTE) {
       assert.equal(tintaDe(c.fill), c.ink, c.label);
-      assert.ok(contraste(cor(tintaDe(c.fill)), [255, 255, 255]) >= 4.5, `${c.label}: ${contraste(cor(tintaDe(c.fill)), [255, 255, 255]).toFixed(2)}`);
+      assert.ok(contrast(rgb(tintaDe(c.fill)), rgb("#ffffff")) >= 4.5, `${c.label}: ${contrast(rgb(tintaDe(c.fill)), rgb("#ffffff")).toFixed(2)}`);
     }
     assert.equal(tintaDe("#7755ff"), "#412f8c", "de uma cor de fora, a mesma mais escura");
     assert.equal(tintaDe("torta"), tintaDe(undefined), "a que não é cor: a de sempre");

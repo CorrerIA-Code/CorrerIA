@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.220.0
+
+- **Páginas vigiadas**: cole o link de um produto, um edital ou uma notícia, e o CorrerIA avisa no celular quando muda, com o de antes e o de agora. Diga o que olhar, como «o preço» ou «inscrições abertas», e só isso avisa. Ligue em **Mais › Configurações › Integrações › Vigiar páginas**.
+- **As mesmas cores em todos os módulos**: o texto, o cinza, o vermelho do que venceu e o verde do que está funcionando agora são iguais nos oito, no claro e no escuro. Os títulos e os números também têm o mesmo tamanho.
+
 ## 1.219.0
 
 - **O que tinha sumido volta**: nas versões de 29/12/2026, a **Memória da IA**, as escolhas dos **E-mails do governo** e as correções urgentes do Home Assistant apareciam vazias. Nada foi apagado: volta sozinho ao atualizar, junto com o que você escreveu depois.

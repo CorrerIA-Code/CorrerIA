@@ -126,8 +126,8 @@
 .rot-aviso.ra-linha .ra-ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .rot-aviso.ra-linha .ra-t{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .rot-aviso.ra-linha .ra-n{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);white-space:nowrap}
-.rot-aviso.ra-err{background:color-mix(in srgb,var(--deal) 10%,var(--surface));border-color:color-mix(in srgb,var(--deal) 35%,transparent);color:var(--deal)}
-.rot-aviso.ra-err .ra-n{background:color-mix(in srgb,var(--deal) 14%,transparent);color:var(--deal)}
+.rot-aviso.ra-err{background:color-mix(in srgb,var(--deal) 10%,var(--surface));border-color:color-mix(in srgb,var(--deal) 35%,transparent);color:var(--deal-ink)}
+.rot-aviso.ra-err .ra-n{background:color-mix(in srgb,var(--deal) 14%,transparent);color:var(--deal-ink)}
 .rot-aviso.ra-gira .ra-ic{animation:gira .9s linear infinite}
 .r-dica{display:block;color:var(--accent-text);font-size:12px;font-weight:600}
 /* O que põe itens na lista, junto (some sem lista aberta, com as listas ligadas); o mesmo espaço do .panel */

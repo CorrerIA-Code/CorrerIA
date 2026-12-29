@@ -63,7 +63,8 @@ ul.zips li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; pad
 ul.zips li:last-child { border-bottom: 0; padding-bottom: 0; }
 ul.zips .dados-conf { flex-basis: 100%; }
 /* As planilhas do Google: o erro de cada uma, o Abrir (um link) sem o sublinhado e a lista a 10 px do título dela */
-ul.zips small.erro { color: var(--danger); overflow-wrap: anywhere; }
+ul.zips small { overflow-wrap: anywhere; }
+ul.zips small.erro { color: var(--danger); }
 ul.zips a.btn { text-decoration: none; }
 /* A janela «Onde guardar?», com os lugares em botões do mesmo tamanho */
 .cel-onde { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

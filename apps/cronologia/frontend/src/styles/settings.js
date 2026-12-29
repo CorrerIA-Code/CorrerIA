@@ -238,7 +238,7 @@ export const settingsStyles = css`
   }
   .side-brand {
     font-family: var(--rv-display);
-    font-size: 25px;
+    font-size: 23px;
     font-weight: 700;
     line-height: 1;
     padding: 4px 10px 18px;
@@ -426,7 +426,7 @@ export const settingsStyles = css`
     background: var(--rv-ok-soft);
   }
   .sm-day.left:not(.sel) .num {
-    color: var(--rv-late);
+    color: var(--rv-late-ink);
     background: var(--rv-late-soft);
   }
   .sm-day.out.all-done:not(.sel) .num,

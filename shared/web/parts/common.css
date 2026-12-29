@@ -1,4 +1,13 @@
 /* As regras de estilo iguais em mais de um app. Cada trecho diz de quais apps é: o tools/join_web.py deixa em cada um só os dele. */
+/* apps: gerencia inventaria correria odisseia economia */
+/* Os tons do DESIGN.md, no claro e no escuro: cada módulo os lê nas variáveis dele (--text ou --ink, --danger ou --deal…). O par, nos três em Lit, é o
+   shared/lit/styles/tones.js. O --light-danger-ink é o vermelho como letra em cima do vermelho clarinho, puxado para a cor do texto: sozinho dava 4,2 */
+:root {
+  --light-text: #121820; --light-text-2: #3d4754; --light-muted: #5f6977; --light-danger: #c63d2f; --light-good: #0a6a48;
+  --light-danger-ink: color-mix(in srgb, var(--light-danger) 86%, var(--light-text));
+  --dark-text: #eef2f6; --dark-text-2: #b6bfcb; --dark-muted: #8a94a2; --dark-danger: #ff7a6b; --dark-good: #4cd3a5;
+}
+
 /* apps: correria odisseia */
 html, body { background: var(--bg); }
 body { margin: 0; color: var(--text); font: 400 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
@@ -137,7 +146,7 @@ h1, h2, h3 { text-wrap: balance; }
 .api-cota-k { color: var(--text-2); }
 .api-cota-v { font-weight: 600; color: var(--text); }
 .api-cota.aviso .api-cota-r { color: var(--terc); }
-.api-cota.erro .api-cota-r { color: var(--danger); }
+.api-cota.erro .api-cota-r { color: var(--danger-ink); }
 .api-cota-bar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .api-cota.aviso .api-cota-bar i { background: var(--terc); }
 .api-cota.erro .api-cota-bar i { background: var(--danger); }

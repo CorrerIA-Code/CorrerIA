@@ -111,8 +111,15 @@ def escolher(todas, historico, anexo=None, foco=(), pontos=A.Apps.pontos):
     return {"ids": ids, "apps": apps, "filtrou": len(ids) < len(todas), "motivo": "; ".join(motivo) or "sem pista"}
 
 
+FROM_MCP = "pedida_por"  # o nome da conexão, posto pelo mcp.py na mudança que abre um link; a IA não consegue escrever
 NOT_SAID = ("ERRO: não abri. Só abro um link que a pessoa mandou ou que apareceu inteiro num resultado desta conversa. Nunca monte um endereço: peça o link à "
             "pessoa.")
+
+
+def is_built_link(tool, call, history, results):
+    """A mudança que abre um link só vale com um que está escrito na conversa."""
+    args = call.get("argumentos")
+    return bool(tool.get("internet") and tool.get("grava")) and not said_link(args.get("link") if isinstance(args, dict) else "", history, results)
 
 
 def said_link(link, history, results):

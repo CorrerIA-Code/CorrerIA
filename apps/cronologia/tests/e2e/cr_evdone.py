@@ -27,7 +27,7 @@ SPZ = ZoneInfo("America/Sao_Paulo")
 today = datetime.datetime.now(SPZ).date()
 at = lambda h, m=0: datetime.datetime(today.year, today.month, today.day, h, m, tzinfo=SPZ)
 def stored(): return guardado(data)
-GREEN = "rgb(79, 209, 143)"
+GREEN = "rgb(76, 211, 165)"
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()

@@ -12,6 +12,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from helpers import page_text
 from integrations import crawl4ai
 from integrations.page_reader import BUSY, BUSY_WAIT, IS_FILE, MAX_HTML, MAX_TEXT, NOT_OPEN, Refused, check_address
 from shared import internet, robots
@@ -23,12 +24,14 @@ NO_ENGINE = f"O Leitor de página está sem quem leia. No CorrerIA, abra {WHERE}
 NO_PROGRAMS = "O site não deixa programas abrirem essa página."
 AGENT = {"User-Agent": "Mozilla/5.0 (compatible; CorrerIA; +https://github.com/CorrerIA-Code/CorrerIA)", "Accept-Language": "pt-BR,pt;q=0.9", "Accept": "text/html,application/xhtml+xml"}
 FIRST_BYTES = 200_000
+MAX_WAIT = 60  # segundos para o pedido simples inteiro
 ROBOTS_DAY, ROBOTS_AGAIN = 86400, 600  # o que o site respondeu vale um dia; o que não respondeu, dez minutos
 MAX_SITES = 300
 FOR_AI = 12000  # letras do texto que vão para uma IA
 WALL = re.compile(r"<title>\s*(?:just a moment|attention required|access denied|um momento|human verification)|cf_chl_opt|captcha-delivery\.com|px-captcha", re.I)
 WALL_WORDS = re.compile(r"_incapsula_resource|awswaf|verify (?:that )?you are (?:a )?human|are you a robot|(?:verifique|confirme) (?:se|que) voc[eê] é humano", re.I)
 NOTHING_ELSE = 400  # letras à vista: numa página de verdade, as palavras acima são só um pedaço
+EMPTY_ROOT = re.compile(r"""<(?:div|main|app-root)\b[^<>]{0,300}\bid=["']?(?:root|app|__next|__nuxt|___gatsby|q-app|main)["']?[^<>]{0,300}>\s{0,300}</""", re.I)
 
 
 def visible_text(html):
@@ -45,6 +48,24 @@ def is_wall(html, headers=None):
         return True
     start = html[:60_000]
     return bool(WALL.search(start) or (WALL_WORDS.search(start) and len(visible_text(html)) < NOTHING_ELSE))
+
+
+def _read_all(answer, size):
+    """Os primeiros bytes, com hora para acabar: o site que manda uma letra por vez não prende quem lê, e a página que veio pela metade não vale."""
+    until, pieces, left = time.monotonic() + MAX_WAIT, [], size
+    while left and (piece := answer.read1(min(left, 65536))):
+        pieces.append(piece)
+        left -= len(piece)
+        if time.monotonic() > until:
+            raise OSError("demorou demais")
+    if left and answer.length:
+        raise OSError("veio pela metade")
+    return b"".join(pieces)
+
+
+def needs_browser(html, page):
+    """A página veio vazia, só com os scripts? A mesma conta que os outros módulos fazem (shared/python/rendered_page.py). page: o page_text.parse dela."""
+    return "<script" in html.lower() and (bool(EMPTY_ROOT.search(html)) or sum(len(x.text) for x in page.lines) < NOTHING_ELSE)
 
 
 class PageReading:
@@ -73,7 +94,7 @@ class PageReading:
         kept, rules, refusal = ROBOTS_DAY, [], crawl4ai.ROBOTS
         try:
             with internet.abrir(urllib.request.Request(origin + "/robots.txt", headers=AGENT), timeout=12) as r:
-                text = r.read(robots.MAX_SIZE).decode("utf-8", "replace")
+                text = _read_all(r, robots.MAX_SIZE).decode("utf-8", "replace")
             rules = [("disallow", "/")] if robots.refuses_ai(text) else robots.parse_rules(text)
         except urllib.error.HTTPError as e:
             e.close()
@@ -92,13 +113,13 @@ class PageReading:
         if not robots.is_allowed(rules, (part.path or "/") + (f"?{part.query}" if part.query else "")):
             raise Refused(refusal, "nao_abriu" if refusal == NOT_OPEN else "robots" if refusal == crawl4ai.ROBOTS else "recusou")
 
-    def _first_look(self, address):
-        """O pedido simples, antes do navegador: o endereço final, depois dos redirecionamentos."""
+    def _fetch(self, address, size):
+        """O pedido simples: (o endereço final, depois dos redirecionamentos, os primeiros bytes, a letra que o servidor diz)."""
         self._check_robots(address)
         plain, _, piece = address.partition("#")
         try:
             with internet.abrir(urllib.request.Request(plain, headers=AGENT), timeout=20) as r:
-                final, kind, headers, start = r.geturl(), r.headers.get_content_type(), r.headers, r.read(FIRST_BYTES).decode("utf-8", "replace")
+                final, kind, headers, raw = r.geturl(), r.headers.get_content_type(), r.headers, _read_all(r, size)
         except urllib.error.HTTPError as e:
             with e:
                 start = e.read(FIRST_BYTES).decode("utf-8", "replace")
@@ -107,13 +128,22 @@ class PageReading:
             raise (Refused(NO_PROGRAMS, "recusou") if e.code in (401, 403, 429) else Refused(NOT_OPEN)) from None
         except (OSError, ValueError, http.client.HTTPException):
             raise Refused(NOT_OPEN) from None
-        if is_wall(start, headers):
+        if is_wall(raw[:FIRST_BYTES].decode("utf-8", "replace"), headers):
             raise Refused(crawl4ai.WALL, "verificacao")
         if kind not in ("text/html", "application/xhtml+xml"):
             raise Refused(IS_FILE, "arquivo")
         if final != plain:
             self._check_robots(check_address(final))
-        return final + (f"#{piece}" if piece else "")
+        return final + (f"#{piece}" if piece else ""), raw, headers.get_content_charset() or ""
+
+    def _first_look(self, address):
+        """Antes do navegador: o endereço final."""
+        return self._fetch(address, FIRST_BYTES)[0]
+
+    def read_simple(self, url):
+        """{url, html} de uma página pelo pedido simples, com as mesmas regras e sem navegador. Vale também com o leitor desligado."""
+        final, raw, charset = self._fetch(check_address(url), MAX_HTML)
+        return {"url": final, "html": page_text.decode(raw, charset)}
 
     # ---- a leitura
     def check(self, url, c):

@@ -94,7 +94,7 @@ li.deal > .cmp{width:0;min-width:100%}  /* O nome comprido de uma loja não alar
 /* os quadros com a borda, as barras cinza e o dia escolhido na cor do app */
 .uso-tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .uso-tile .k{font-size:13px;color:var(--muted)}
-.uso-tile .v{font-family:var(--font-display);font-weight:700;font-size:23px;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums}
+.uso-tile .v{font-family:var(--font-display);font-weight:700;font-size:30px;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums}
 .uso-tile .s{font-size:13px;color:var(--muted);line-height:1.3}
 .uso-tile .s.alerta{color:var(--deal);font-weight:600}
 .uso-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;align-items:end;height:118px;padding-top:6px;border-bottom:1px solid var(--line)}
@@ -143,7 +143,7 @@ li.deal > .cmp{width:0;min-width:100%}  /* O nome comprido de uma loja não alar
 .cup-row .r-name{display:flex;flex-direction:column;gap:2px}
 .cup-row .r-name small{font-weight:500;font-size:13px;color:var(--muted)}
 .por .un{font-family:var(--font-body);font-size:12px;font-weight:600;color:var(--muted)}
-.off{font-family:var(--font-display);font-stretch:75%;font-weight:780;background:var(--deal-soft);color:var(--deal);border-radius:7px;padding:4px 0;width:4.4em;box-sizing:border-box;text-align:center}
+.off{font-family:var(--font-display);font-stretch:75%;font-weight:780;background:var(--deal-soft);color:var(--deal-ink);border-radius:7px;padding:4px 0;width:4.4em;box-sizing:border-box;text-align:center}
 .deal.muted .d-prod,.deal.muted .por{color:var(--muted)}
 .deal.muted .off{background:var(--bg);color:var(--muted)}
 

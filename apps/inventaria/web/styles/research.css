@@ -201,7 +201,7 @@
 .par-nota .on, .par-nota .meia { color: #f5a524; }
 .par-nota .on .ic { fill: currentColor; }
 .par-nota .meia .ic { fill: color-mix(in srgb, currentColor 45%, transparent); }
-.par-nota b { margin-left: 8px; font: 700 18px/1 var(--font-c, inherit); color: var(--ink); }
+.par-nota b { margin-left: 8px; font: 700 19px/1 var(--font-c, inherit); color: var(--ink); }
 .par-resumo { margin: 0; font-size: 16px; line-height: 1.5; }
 .par-preco { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: 15px; }
 .par-preco b { color: var(--ink); }
@@ -286,7 +286,7 @@
 .aibox .aih { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .aibox .aih p { margin: 0; flex: 1; min-width: 180px; font-size: 14px; color: var(--muted); }
 .aibox .aih p b { color: var(--ink); font-weight: 600; }
-.formerr { padding: 11px 13px; border-radius: 12px; background: var(--danger-soft); border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent); color: var(--danger); font-size: 14px; font-weight: 600; }
+.formerr { padding: 11px 13px; border-radius: 12px; background: var(--danger-soft); border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent); color: var(--danger-ink); font-size: 14px; font-weight: 600; }
 .unit-hint { font-size: 13px; color: var(--muted); margin: 0; }
 /* Vazio, o «por unidade» não guarda a linha embaixo dos Valores */
 .unit-hint:empty { display: none; }

@@ -26,8 +26,8 @@ def _regra(sel):
 class Escala(unittest.TestCase):
     def test_letras_na_escala(self):
         # O 17 é o nome da linha do Mais, e o 22, o título da janela
-        fora = sorted({o for t, o, _ in estilo.casos(T) if t == "letra"} - {"17px", "22px"})
-        self.assertEqual(fora, ["10.5px"], "só o desenho do ícone do app (o SVG) fica de fora")
+        fora = sorted({o for t, o, _, onde in estilo.casos(T) if t == "letra" and estilo.de_proposito(t, o, onde) is None} - {"17px", "22px"})
+        self.assertEqual(fora, [])
 
     def test_numero_de_destaque_com_tabular_nums(self):
         # O número do alto dos Gráficos e do Relatório é o do quadro das Ofertas (o .fact .v)
@@ -43,7 +43,7 @@ class Escala(unittest.TestCase):
 
     def test_so_as_marcas_em_maiusculas(self):
         donos = []
-        for t, _, pos in estilo.casos(T):
+        for t, _, pos, _ in estilo.casos(T):
             if t == "maiúsculas":
                 a = T.rfind("\n", 0, pos) + 1
                 donos.append(T[a:T.find("{", a)].strip())

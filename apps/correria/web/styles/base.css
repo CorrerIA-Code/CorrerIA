@@ -20,8 +20,8 @@
   --card-2: color-mix(in srgb, var(--card) 95%, var(--text)); --line: color-mix(in srgb, var(--card) 91%, var(--text));
   --line-2: color-mix(in srgb, var(--card) 81%, var(--text));
   --field-line: color-mix(in srgb, var(--card) 64%, var(--text)); /* a borda de um campo: 3 de contraste com o cartão e com o fundo */
-  --text: #eef2f6; --text-2: #b6bfcb; --muted: #8a94a2;
-  --terc: #F5B14C; --danger: #FF7A6B; --on-danger: #1a0806; --good: #4CD3A5; --chuva: #4a9fe0;
+  --text: var(--dark-text); --text-2: var(--dark-text-2); --muted: var(--dark-muted);
+  --terc: #F5B14C; --danger: var(--dark-danger); --danger-ink: var(--danger); --on-danger: #1a0806; --good: var(--dark-good); --chuva: #4a9fe0;
   --accent-text: var(--accent-claro, var(--accent));
   --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
   --bolha: #1f2c25;
@@ -30,8 +30,8 @@
   color-scheme: light;
   --field-line: color-mix(in srgb, var(--card) 51%, var(--text));
   --bg: var(--ha-bg-light, #fafafa); --card: var(--ha-card-light, #ffffff);
-  --text: #121820; --text-2: #3d4754; --muted: #5f6977;
-  --terc: #8a4c00; --danger: #c63d2f; --on-danger: #fff; --good: #0a6a48; --chuva: #1d6aa8;
+  --text: var(--light-text); --text-2: var(--light-text-2); --muted: var(--light-muted);
+  --terc: #8a4c00; --danger: var(--light-danger); --danger-ink: var(--light-danger-ink); --on-danger: #fff; --good: var(--light-good); --chuva: #1d6aa8;
   --accent-text: var(--accent-ink, color-mix(in srgb, var(--accent) 50%, #000));
   --bolha: #e3f3e6;
 }
@@ -76,9 +76,8 @@ body[data-tela="conversa"]:not(.cheia) .cab { position: sticky; top: 0; z-index:
 .eyebrow .brand { max-height: 25px; overflow: hidden; }
 @media (max-width: 480px) { .cab:has(.bt-icone:nth-child(3)) .eyebrow { box-sizing: border-box; height: 40px; max-height: none; padding-top: 8px; } }
 .brand { font: 600 21px/1 var(--font-d); letter-spacing: 0; text-transform: none; color: var(--text); }
-.brand span, .wm span { color: var(--accent-text); }
-/* O ícone e o nome do app, no alto e na barra lateral, são o botão que leva ao início (a Conversa ou, sem a IA, os Gráficos); .ir-inicio, porque a
-   .marca é a do Sobre */
+.brand span { color: var(--accent-text); }
+/* O ícone e o nome do app, no alto e na barra lateral, são o botão que leva ao início (a Conversa ou, sem a IA, os Gráficos) */
 button.side-brand.ir-inicio { width: 100%; }
 .cab h1 { margin: 6px 0 0; font: 700 34px/1.02 var(--font-d); } /* igual nos 8 apps */
 .sync { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; color: var(--muted); font-size: 14px; }
@@ -91,7 +90,7 @@ button.side-brand.ir-inicio { width: 100%; }
 }
 .abas button { flex: 1 0 auto; height: 40px; padding: 0 10px; border-radius: 10px; color: var(--muted); font: 500 15px/1 var(--font); white-space: nowrap; }
 .abas button.on { background: var(--card); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
-@media (max-width: 400px) { .abas button { padding: 0 6px; font-size: 14.5px; } }
+@media (max-width: 400px) { .abas button { padding: 0 6px; font-size: 14px; } }
 @media (max-width: 360px) { .abas { gap: 0; padding: 3px; } .abas button { padding: 0 4px; font-size: 13.5px; } }
 .cab-tela + .sync { margin-top: -8px; }
 /* Toda tela com o alto do app (o ícone, o nome e o «Olá»), o ‹ de voltar e o título embaixo */

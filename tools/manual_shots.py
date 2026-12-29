@@ -48,7 +48,7 @@ SWAP = {
     "inventaria": {"Fala simulada da prévia": "Home Assistant Cloud", "Exemplo simulado na prévia": "IA padrão do Home Assistant", "Na prévia, a leitura é simulada.": "Lê fotos e PDF.",
                    "administra() && !PREVIEW && !(ACESSO": "administra() && !(ACESSO",
                    "Exemplo da prévia: no Home Assistant, a IA pesquisa as avaliações deste produto e diz se vale a pena.": "Quem comprou gostou: rende bastante e tem o cheiro suave."},
-    "economia": {"Davi": "Beto", "Os preços desta aba são ilustrativos, só para mostrar como fica.": "", "GR = GR || {em:": "GR = window.__charts || {em:"},
+    "economia": {"Davi": "Beto", "Os preços desta aba são ilustrativos, só para mostrar como fica.": "", "GR = GR || {": "GR = window.__charts || {"},
     "cronologia": {"Aurora": "Ana", "Davi": "Beto", "Problem List": "Problemas", "Giveaways": "Jogos grátis", "Giveaway": "grátis"},
 }
 
@@ -402,6 +402,7 @@ SHOTS = {
         "google": f"{INTEG} › ^Conta do Google",
         "encomendas": "Mais › Encomendas",
         "rastreio": f"{INTEG} › [Rastreio de encomendas]",
+        "watched-pages": "Mais › Páginas vigiadas › css:#pw-mudou summary",
         "notebook": f"{INTEG} › [Gemini Notebook]",
         "resumo": f"{OPCOES} › [Resumo]",
         "avisos": f"{OPCOES} › ^Avisos",

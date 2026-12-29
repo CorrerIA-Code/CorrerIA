@@ -8,7 +8,7 @@
 .iacts.durs.grande .ia-b { width: 52px; height: 52px; }
 .iacts.durs.grande .ia-b .ic { width: 22px; height: 22px; }
 .iacts.durs.grande .iv { min-width: 120px; }
-.iacts.durs.grande .iv .val { font-size: 26px; }
+.iacts.durs.grande .iv .val { font-size: 26px; font-variant-numeric: tabular-nums; }
 .iacts.durs.grande .iv .qty { font-size: 14px; }
 /* Na tela mais estreita (320 px), o + da Duração passava da borda e o Escolher fotos do Editar cômodo encostava nela */
 @media (max-width: 350px) {

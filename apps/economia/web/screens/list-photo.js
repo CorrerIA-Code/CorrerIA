@@ -122,7 +122,7 @@ export function mostraLidos(itens){
   msg.className = 'hint ok'; msg.textContent = (itens.length > 1 ? 'Achei ' + itens.length + ' itens.' : 'Achei 1 item.') + ' Confira, ajuste o nome se precisar e adicione.'
     + (itens.some(function(i){ return i.escola; }) ? ' O material de uso coletivo é por conta da escola (Lei 12.886/2013).' : '');
   desenhar(pedacos(itens.map(function(i){
-    return html`<li><input type="checkbox" ?disabled=${i.ja} .checked=${live(!!(i.ja ? false : !i.casa))} aria-label="Adicionar ${i.produto}"><textarea
+    return html`<li><input type="checkbox" class="circle" ?disabled=${i.ja} .checked=${live(!!(i.ja ? false : !i.casa))} aria-label="Adicionar ${i.produto}"><textarea
       class="field grow" rows="1" ?disabled=${i.ja} aria-label="Nome do item" .value=${valorVivo(i.produto)}></textarea>${
       i.ja ? html`<span class="chip">Já na lista</span>` : qtdLinha(i.qtd, i.produto)}${
       i.casa ? html`<p class="foto-nota">${i.casa.txt + (i.casa.quais ? ' (' + i.casa.quais + ')' : '')}.</p>` : ''}${

@@ -27,9 +27,9 @@
   --line-2: color-mix(in srgb, var(--card) 81%, var(--text));
   --field-line: color-mix(in srgb, var(--card) 64%, var(--text)); /* a borda de um campo: 3 de contraste com o cartão e com o fundo */
   --nav: var(--card);
-  --text: #eef2f6;
-  --text-2: #b6bfcb;
-  --muted: #8a94a2;
+  --text: var(--dark-text);
+  --text-2: var(--dark-text-2);
+  --muted: var(--dark-muted);
   --placar-bg: #0c0f13;
   --placar-borda: #262d37;
   --placar-ink: #f3f5f8;
@@ -37,8 +37,8 @@
   --placar-tile-a: #262d37; --placar-tile-b: #1b2129; --placar-fresta: #05070a;
   --placar-brilho: rgba(255, 255, 255, .07); --placar-sombra: rgba(0, 0, 0, .55);
   --terc: #F5B14C;
-  --danger: #FF7A6B; --on-danger: #1a0806;
-  --good: #4CD3A5;
+  --danger: var(--dark-danger); --danger-ink: var(--danger); --on-danger: #1a0806;
+  --good: var(--dark-good);
   --entra: var(--good);
   --sai: var(--danger);
   --apo: #4b95ec;
@@ -54,8 +54,8 @@
   color-scheme: light;
   --field-line: color-mix(in srgb, var(--card) 51%, var(--text));
   --bg: var(--ha-bg-light, #fafafa); --card: var(--ha-card-light, #ffffff);
-  --text: #121820; --text-2: #3d4754; --muted: #5f6977;
-  --terc: #8a4c00; --danger: #b03023; --on-danger: #ffffff; --good: #0a6a48; --apo: #1f6ac4;
+  --text: var(--light-text); --text-2: var(--light-text-2); --muted: var(--light-muted);
+  --terc: #8a4c00; --danger: var(--light-danger); --danger-ink: var(--light-danger-ink); --on-danger: #ffffff; --good: var(--light-good); --apo: #1f6ac4;
   --placar-bg: #e6eaf0; --placar-borda: #cdd4de; --placar-ink: #121820; --placar-muted: #5c6673;
   --placar-tile-a: #ffffff; --placar-tile-b: #f1f4f8; --placar-fresta: #c2cad5;
   --placar-brilho: rgba(255, 255, 255, .9); --placar-sombra: rgba(20, 30, 45, .2);
@@ -70,8 +70,8 @@
     color-scheme: light;
     --field-line: color-mix(in srgb, var(--card) 51%, var(--text));
     --bg: var(--ha-bg-light, #fafafa); --card: var(--ha-card-light, #ffffff);
-    --text: #121820; --text-2: #3d4754; --muted: #5f6977;
-    --terc: #8a4c00; --danger: #b03023; --on-danger: #ffffff; --good: #0a6a48; --apo: #1f6ac4;
+    --text: var(--light-text); --text-2: var(--light-text-2); --muted: var(--light-muted);
+    --terc: #8a4c00; --danger: var(--light-danger); --danger-ink: var(--light-danger-ink); --on-danger: #ffffff; --good: var(--light-good); --apo: #1f6ac4;
     --placar-bg: #e6eaf0; --placar-borda: #cdd4de; --placar-ink: #121820; --placar-muted: #5c6673;
     --placar-tile-a: #ffffff; --placar-tile-b: #f1f4f8; --placar-fresta: #c2cad5;
     --placar-brilho: rgba(255, 255, 255, .9); --placar-sombra: rgba(20, 30, 45, .2);
@@ -137,13 +137,13 @@ body {
 .placar-cab .led { width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--pk) 16%, transparent), 0 0 9px rgba(255, 255, 255, .95); flex: none; }
 .placar-cab .dt { margin-left: auto; font: 600 14px/1 var(--font-d); letter-spacing: .06em; }
 .placar-num { container-type: inline-size; display: flex; align-items: stretch; gap: 4px; }
-.placar-num .moeda { align-self: center; font: 700 clamp(18px, 6cqw, 26px)/1 var(--font-d); color: var(--pk); margin-right: 4px; }
+.placar-num .moeda { align-self: center; font: 700 clamp(18px, 6cqw, 26px)/1 var(--font-d); font-variant-numeric: tabular-nums; color: var(--pk); margin-right: 4px; }
 .flap {
   position: relative; flex: 1 1 0; min-width: 0; max-width: 62px; display: grid; place-items: center;
   height: min(86px, calc(100cqw / var(--n) * 1.5));
   border-radius: 7px; background: linear-gradient(var(--tile-a) 0 50%, var(--tile-b) 50% 100%);
   box-shadow: inset 0 1px 0 var(--placar-brilho), 0 2px 0 var(--placar-sombra);
-  font: 700 min(66px, calc(100cqw / var(--n) * 1.18))/1 var(--font-d); color: var(--placar-ink);
+  font: 700 min(66px, calc(100cqw / var(--n) * 1.18))/1 var(--font-d); font-variant-numeric: tabular-nums; color: var(--placar-ink);
   overflow: hidden;
 }
 .flap::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: var(--fresta); }
@@ -189,7 +189,7 @@ body {
 .hl-k { color: var(--muted); font-size: 14px; display: flex; align-items: center; gap: 6px; }
 .hl-k .ic-s { color: var(--accent-text); }
 .hl-v { font-size: 17px; line-height: 1.3; font-weight: 500; overflow-wrap: anywhere; text-wrap: balance; }
-.hl-n { font: 600 25px/1.1 var(--font-d); white-space: nowrap; text-align: right; max-width: 58%; }
+.hl-n { font: 600 25px/1.1 var(--font-d); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; max-width: 58%; }
 .hl-n small { display: block; font: 400 13px/1.3 var(--font); color: var(--muted); margin-top: 2px; }
 .hl-n.alerta { color: var(--danger); }
 /* O Resumo do Agora num cartão que fecha */
@@ -239,7 +239,7 @@ body {
   font: 700 21px var(--font-d);
 }
 .op-ic.terc { background: color-mix(in srgb, var(--terc) 18%, transparent); color: var(--terc); }
-.op-ic.alerta { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
+.op-ic.alerta { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger-ink); }
 .op-ic.neutro { background: var(--card-2); color: var(--text-2); }
 .op-t { flex: 1; min-width: 0; }
 .op-t b { display: block; font-size: 16px; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
@@ -257,3 +257,4 @@ body {
 }
 .exemplo b { color: var(--terc); font-weight: 600; }
 .exemplo .btn { margin-top: 10px; }
+.exemplo .btn.perigo { color: var(--danger-ink); }

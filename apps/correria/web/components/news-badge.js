@@ -12,6 +12,7 @@ import { carregarAlexa, carregarMcps } from "../screens/external-mcps.js";
 import { encComodos } from "../screens/find-things.js";
 import { carregarBlocosG } from "../screens/google-outlook.js";
 import { carregarEncomendas } from "../screens/gov-emails.js";
+import { loadWatchedPages } from "../screens/watched-pages.js";
 import { carregarAgora } from "../screens/home.js";
 import { carregarProg } from "../screens/program.js";
 import { carregarRelatorio } from "../screens/report.js";
@@ -92,7 +93,7 @@ export const usd = n => junto(n > 0 && n < 0.01 ? 'menos de US$ 0,01' : 'US$ ' +
 export const FALTOU = {};  // {o que: o erro}
 export const LER = { abertura: () => carregar(), google_blocos: () => carregarBlocosG(), conversa: () => carregarConversa(), conversas: () => carregarLista(), agora: () => { carregarAgora(); if (FALTOU.casa) carregarCasa(); },
   casa: () => carregarCasa(), relatorio: () => carregarRelatorio(true), ano: () => carregarAno(true), rondas: () => carregarRondas(), escolha: () => (S.ch.rondas ? lerEscolhaRondas() : veio('escolha')),
-  dados: () => carregarDados(), memoria: () => carregarLembrancas(), saiu: () => carregarSaiu(), desp: () => carregarDesp(), cheg: () => carregarChegadas(), mcps: () => carregarMcps(), alexa: () => carregarAlexa(), prog: () => carregarProg(), alexaListas: () => carregarAlexaListas(), caixas: () => carregarCaixas(), encomendas: () => carregarEncomendas(), celular: () => carregarCelular(), cel_blocos: () => carregarBlocosCel(), enc_comodos: () => encComodos(), acesso: () => carregarAcesso() };
+  dados: () => carregarDados(), memoria: () => carregarLembrancas(), saiu: () => carregarSaiu(), desp: () => carregarDesp(), cheg: () => carregarChegadas(), mcps: () => carregarMcps(), alexa: () => carregarAlexa(), prog: () => carregarProg(), alexaListas: () => carregarAlexaListas(), caixas: () => carregarCaixas(), encomendas: () => carregarEncomendas(), paginas: () => loadWatchedPages(), celular: () => carregarCelular(), cel_blocos: () => carregarBlocosCel(), enc_comodos: () => encComodos(), acesso: () => carregarAcesso() };
 export const veio = k => { delete FALTOU[k]; };
 export const porque = k => FALTOU[k].message.replace(/ (Espere um pouco e tente|Tente) de novo\.$/, '');  // o botão já diz
 // O caminho para ligar um app da família, o mesmo na Conversa vazia, em Rondas, em Roteiros e nos Gráficos

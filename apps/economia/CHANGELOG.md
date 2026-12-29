@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.184.0
+
+- **As mesmas cores em todos os módulos**: o texto, o cinza, o vermelho do que venceu e o verde do que está funcionando agora são iguais nos oito, no claro e no escuro. Os títulos e os números também têm o mesmo tamanho.
+
 ## 1.183.0
 
 - **A Memória da IA volta**: nas versões de 29/12/2026, ela aparecia vazia. Nada foi apagado: volta sozinho ao atualizar, junto com o que você escreveu depois.

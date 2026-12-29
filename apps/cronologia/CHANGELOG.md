@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.274.0
+
+- **As mesmas cores em todos os módulos**: o texto, o cinza, o vermelho do que venceu e o verde do que está funcionando agora são iguais nos oito, no claro e no escuro. Os títulos e os números também têm o mesmo tamanho.
+
 ## 1.273.0
 
 - **Guia do eSocial**: o dia em que vence vem de uma tabela, e você pode pôr outro.

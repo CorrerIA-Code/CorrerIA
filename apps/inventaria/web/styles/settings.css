@@ -187,6 +187,6 @@ a.tipo { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-row
 a.tipo:active { background: var(--surface-2); }
 a.tipo .sec-ic { width: 34px; height: 34px; border-radius: 10px; margin-bottom: 8px; }
 a.tipo b { font: 600 14px/1.25 var(--font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-a.tipo .tn { font: 700 30px/1.05 var(--font-c); margin-top: 4px; }
+a.tipo .tn { font: 700 30px/1.05 var(--font-c); font-variant-numeric: tabular-nums; margin-top: 4px; }
 a.tipo .ts { color: var(--muted); font-size: 13px; line-height: 1.2; }
 a.tipo .tv { font: 600 15px/1.2 var(--font-c); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

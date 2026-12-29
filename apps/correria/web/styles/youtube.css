@@ -7,7 +7,7 @@
 .yt-busca .busca-rapida { margin: 0; }
 .yt-busca .btn { min-height: var(--altura, 50px); }
 .yt-link { border: 0; background: none; padding: 0; color: var(--accent-text); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
-.yt-saiba { margin: 10px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--card) 70%, var(--bg)); font-size: 14.5px; color: var(--text-2); }
+.yt-saiba { margin: 10px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--card) 70%, var(--bg)); font-size: 14px; color: var(--text-2); }
 .yt-saiba p { margin: 0 0 8px; }
 .yt-saiba ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .yt-saiba ol + p { margin-top: 10px; }  /* A frase depois dos passos não encosta neles */
@@ -61,7 +61,7 @@ body.yt-amplo .yt-voltar.mostra, body.yt-amplo .yt-voltar:hover, body.yt-amplo .
 .cg-frase.s-ruim i { background: var(--danger); }
 .cg-frase.s-bom i { background: var(--good); }
 .cg-nota { display: flex; align-items: baseline; gap: 6px; margin: 0 0 12px; }
-.cg-nota b { font: 600 40px/1 var(--font-d); }
+.cg-nota b { font: 600 40px/1 var(--font-d); font-variant-numeric: tabular-nums; }
 .cg-nota span { color: var(--muted); font-size: 14px; }
 .cg-nota.s-ruim b { color: var(--danger); }
 .cg-nota.s-bom b { color: var(--good); }

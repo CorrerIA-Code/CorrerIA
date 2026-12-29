@@ -35,7 +35,7 @@
 .rel-cab { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: var(--r-card); background: var(--card-2); padding: 16px 18px; }
 .rel-app { margin: 0; font: 600 13.5px/1.2 var(--font); color: var(--text-2); }
 .rel-app .sb-wm { font: 700 19px/1 var(--font-d); color: var(--text); letter-spacing: .01em; }
-.rel-tit { margin: 4px 0; font: 700 30px/1.05 var(--font-d); }
+.rel-tit { margin: 4px 0; font: 700 34px/1.05 var(--font-d); }
 .rel-meta { margin: 0; color: var(--text-2); font-size: 13.5px; }
 .rel-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; }
 .rel-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 2px; border-top: 1px solid var(--line); font-size: 15px; }
@@ -52,7 +52,7 @@
 .rel-marca { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
 .rel-raio .ic { width: 19px; height: 19px; fill: currentColor; stroke-width: 1.4; }
 .rel-marca .sb-wm { display: block; font: 700 20px/1 var(--font-d); color: var(--text); }
-.rel-marca small { display: block; margin-top: 4px; color: var(--muted); font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.rel-marca small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 #app > .lendo { opacity: .55; transition: opacity .2s ease .15s; }
 @media (prefers-reduced-motion: reduce) { #app > .lendo { transition: opacity 0s linear .15s; } }
 @media (min-width: 1000px) {
@@ -120,7 +120,7 @@
 /* o Desfazer no aviso, como no GerencIA (no escuro o aviso é claro: a cor mais escura) */
 #toast .toast-a { display: inline-flex; align-items: center; gap: 6px; flex: none; background: none; border: 0; color: color-mix(in srgb, var(--accent) 58%, #000); font: inherit; font-weight: 700; padding: 6px 2px; min-height: 36px; }
 
-.side-brand { font: 700 25px/1 var(--font-d); padding: 4px 10px 18px; color: var(--text); }
+.side-brand { font: 700 23px/1 var(--font-d); padding: 4px 10px 18px; color: var(--text); }
 .side-brand span { color: var(--accent-text); }
 .side-nav, .side-lists, .side-grupo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .side-link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 8px 10px; border-radius: 10px; text-align: left; color: var(--text); font-weight: 500; }
