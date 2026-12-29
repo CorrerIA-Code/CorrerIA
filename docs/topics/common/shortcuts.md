@@ -72,12 +72,16 @@ As Categorias, as Pesquisas da IA e a Biblioteca de jogos têm o mesmo botão.
 
 ### Caixas de seleção
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/lista-modelos.webp" width="260" alt="Uma caixa de seleção aberta, no CorrerIA"></p>
+
 As caixas de seleção (como {{caixa}}) abrem uma janela com as opções; a atual vem marcada. O Voltar do celular, o **X** ou tocar fora fecham sem mudar nada. No computador, dá para escolher com as setas e o Enter.
 ###### Só: ResolvIA
 A data (**Outra data**) abre um mês no visual do {{nome}}, e os horários vêm de meia em meia hora, sem AM/PM.
 ###### Em todos
 
 ### Campo obrigatório
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/campo-obrigatorio.webp" width="260" alt="Um campo vazio com a borda vermelha, no CorrerIA"></p>
 
 O que não pode ficar vazio tem a borda na cor do módulo: {{obrigatorio}}. Salvar com ele vazio deixa a borda vermelha até você escrever. No computador, o cursor vai para ele; no celular, o teclado não abre sozinho.
 

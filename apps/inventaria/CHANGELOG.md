@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.261.1
+
+- **Relatar problema**: o formulário do GitHub abre com o módulo, a versão, o aparelho e como o CorrerIA está instalado.
+
 ## 1.261.0
 
 - **Tabela FIPE**: quando a BrasilAPI não responde, o valor vem de uma segunda fonte. Se nenhuma responde, a ficha mostra o último valor com o dia em que foi lido.

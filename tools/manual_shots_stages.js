@@ -55,9 +55,9 @@
   Object.assign(window.__stage, {
     /* As chaves de fora conferidas, e quem as usou hoje. */
     keys() {
-      const C = state().central, used = (app, nome, servico, hoje, minutes) => ({ app, nome, servico, hoje, quando: at(0, minutes) });
+      const C = state().central, used = (nome, servico, hoje, minutes) => ({ app: state().apps.find((a) => a.nome === nome).app, nome, servico, hoje, quando: at(0, minutes) });
       C.gemini.chave = C.claude.chave = "••••m7Qa";
-      C.usado = [used("economia", "EconomIA", "embeddings", 42, 18), used("gerencia", "GerencIA", "gerar", 12, 35), used("inventario", "InventarIA", "buscar", 3, 130)];
+      C.usado = [used("EconomIA", "embeddings", 42, 18), used("GerencIA", "gerar", 12, 35), used("InventarIA", "buscar", 3, 130)];
       correria().S.chUsado = true;
       return redraw();
     },
@@ -127,6 +127,31 @@
       new MutationObserver(() => document.querySelectorAll('#yt iframe[src^="chrome/"]').forEach((frame) => { if (!frame.srcdoc) frame.srcdoc = recipe; })).observe(document.body, { childList: true, subtree: true });
       return redraw();
     },
+    /** O arquivo das conversas não abriu, e o CorrerIA voltou à versão de ontem. */
+    broken() {
+      state().dados = { voltou: `${at(-1).slice(0, 10)}T21:40:00`, de: "das conversas" };
+      return redraw();
+    },
+    /** O CorrerIA recém-instalado, sem nenhum módulo ligado. */
+    alone() {
+      Object.assign(state(), { apps: [], adicionar: [] });
+      correria().S.ch.msgs = [];
+      return redraw();
+    },
+    tunnel() {
+      const E = state();
+      Object.assign(E.mcp, { endereco: "https://correria.casa-exemplo.com.br", url: "https://correria.casa-exemplo.com.br/mcp" });
+      Object.assign(E.webhook.tunel, { ligado: true, porta: 8444, aberto: true, em: at(0, 12) });
+      return redraw();
+    },
+    whatsapp() {
+      const E = state(), public_ = "https://casa-exemplo.duckdns.org:8443";
+      Object.assign(E.config, { whatsapp: true, ligado: true, numero_id: "109876543210", token: "••••9xQz", segredo: "••••a7Kd", endereco: public_, webhook: `${public_}/webhook` });
+      Object.assign(E, { pronto: true, conta: { numero: "+55 11 4000-0000", nome: "Casa de Exemplo" } });
+      Object.assign(E.webhook, { https: true, cert_nome: "casa-exemplo.duckdns.org", cert_confere: true, ultimo: at(0, 5), fora: { em: at(0, 5), ok: true, erro: "", via: "" } });
+      E.pessoas.forEach((p, n) => (p.numero = ["5511987650001", "5521912340002"][n] || ""));
+      return redraw();
+    },
     openRouter() {
       Object.assign(state().central.openrouter, { chave: "••••m7Qa", hoje: { usados: 14, limite: 50, vira: "21:00" } });
       return redraw();
@@ -165,6 +190,8 @@
       location.reload();
       return 0;
     },
+    /** O EconomIA como numa casa, com o servidor do manual_shots_shop.js. */
+    shop: () => window.__stage.house("shop"),
     /** A casa nova de cada módulo, com o Vamos começar. */
     empty(app) {
       if (app === "gerencia") {

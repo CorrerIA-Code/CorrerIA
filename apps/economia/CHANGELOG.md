@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.190.1
+
+- **Relatar problema**: o formulário do GitHub abre com o módulo, a versão, o aparelho e como o CorrerIA está instalado.
+- **Manual**: imagens novas das marcas, do histórico de preços, das alergias, do carrinho, do Reclame Aqui e das fontes de preço.
+
 ## 1.190.0
 
 - **Combustíveis**: o EconomIA acha o arquivo da ANP mesmo quando ela troca o nome dele, e avisa quando os preços ficam velhos.

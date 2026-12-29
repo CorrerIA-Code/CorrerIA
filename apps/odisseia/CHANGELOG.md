@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.120.1
+
+- **Relatar problema**: o formulário do GitHub abre com o módulo, a versão, o aparelho e como o CorrerIA está instalado.
+- **Manual**: imagens novas das Novidades dos jogos e do TMDB.
+
 ## 0.120.0
 
 - **Notas dos filmes e das séries (OMDb)**: o limite de consultas por dia vem de uma tabela, e você pode pôr o seu.

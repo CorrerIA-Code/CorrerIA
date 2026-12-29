@@ -7,21 +7,23 @@ export const GITHUB = "https://github.com/CorrerIA-Code";
 /** The page of each app, in the repository that has them all. */
 export const pageOf = (app) => `${GITHUB}/CorrerIA${app === "correria" ? "" : `/tree/main/apps/${app}`}`;
 
-/** The apps of the family, in order: [name, repository, icon, the line about it, o emoji dele no formulário de problema]. */
+/** The apps of the family, in order: [name, repository, icon, the line about it]. */
 export const PRODUCTS = [
-  ["CronologIA", "cronologia", "calendar-days", "Agenda, remédios, rotinas e recompensas.", "📅"],
-  ["ResolvIA", "resolvia", "list-checks", "Listas de tarefas com prazos, pontos e repetição.", "✅"],
-  ["GerencIA", "gerencia", "wallet", "Caixa, contas, cartões, investimentos, metas e benefícios.", "💰"],
-  ["InventarIA", "inventaria", "package", "Itens, garantias, notas, manuais, consumíveis e bens.", "🏷️"],
-  ["EconomIA", "economia", "receipt", "Lista de compras com o melhor preço perto de você.", "🧾"],
-  ["MemorIA", "memoria", "book-open", "Cadernos de anotação que abrem na hora certa.", "📓"],
-  ["OdisseIA", "odisseia", "clapperboard", "Filmes, séries, jogos e livros, e onde assistir.", "▶️"],
-  ["CorrerIA", "correria", "message-circle", "Pergunte e peça a qualquer módulo, aqui ou no WhatsApp.", "⚡"],
+  ["CronologIA", "cronologia", "calendar-days", "Agenda, remédios, rotinas e recompensas."],
+  ["ResolvIA", "resolvia", "list-checks", "Listas de tarefas com prazos, pontos e repetição."],
+  ["GerencIA", "gerencia", "wallet", "Caixa, contas, cartões, investimentos, metas e benefícios."],
+  ["InventarIA", "inventaria", "package", "Itens, garantias, notas, manuais, consumíveis e bens."],
+  ["EconomIA", "economia", "receipt", "Lista de compras com o melhor preço perto de você."],
+  ["MemorIA", "memoria", "book-open", "Cadernos de anotação que abrem na hora certa."],
+  ["OdisseIA", "odisseia", "clapperboard", "Filmes, séries, jogos e livros, e onde assistir."],
+  ["CorrerIA", "correria", "message-circle", "Pergunte e peça a qualquer módulo, aqui ou no WhatsApp."],
 ];
 
-/** O formulário do GitHub já aberto com o módulo e a versão: ninguém digita uma versão que não existe. */
-export const problemUrl = (app, version) =>
-  `${GITHUB}/CorrerIA/issues/new?${new URLSearchParams({ template: "bug_report.yml", module: `${PRODUCTS.find(([name]) => name === app)[4]} ${app}`, version })}`;
+/** O formulário do GitHub já com o que o módulo sabe: qual é, a versão, o aparelho e como está instalado. Ali o GitHub só preenche campo de texto, nunca uma lista de escolha. */
+export const problemUrl = (app, version) => {
+  const { device, place } = window.appsDoSite;
+  return `${GITHUB}/CorrerIA/issues/new?${new URLSearchParams({ template: "bug_report.yml", module: app, version, device: device(), environment: place() })}`;
+};
 
 const icon = (name) =>
   html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.info)}</svg>`;

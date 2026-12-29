@@ -1,4 +1,4 @@
-"""O Relatar problema do Sobre: o módulo que ele manda no endereço é, letra por letra, uma opção do formulário do GitHub."""
+"""O Relatar problema do Sobre: o que ele manda no endereço cai num campo de texto do formulário. O GitHub não preenche uma lista de escolha pelo endereço."""
 import re
 import unittest
 from pathlib import Path
@@ -8,14 +8,20 @@ FORM = (ROOT / ".github/ISSUE_TEMPLATE/bug_report.yml").read_text(encoding="utf-
 
 
 class ProblemForm(unittest.TestCase):
-    def test_every_module_is_an_option(self):
-        options = re.findall(r'^        - "(.+)"$', FORM.split("id: environment")[0], re.M)
+    def test_each_thing_in_the_address_has_a_text_field(self):
         for path in ("shared/web/parts/about.js", "shared/lit/about.js"):
-            products = re.findall(r"""\[['"](\w+IA)['"], .*['"]([^'"]+)['"]\],""", (ROOT / path).read_text(encoding="utf-8"))
-            self.assertEqual(len(products), 8, path)
-            for name, emoji in products:
-                self.assertIn(f"{emoji} {name}", options, path)
+            address = re.search(r"issues/new\?\$\{new URLSearchParams\(\{(.+?)\}\)\}", (ROOT / path).read_text(encoding="utf-8"))[1]
+            sent = [part.split(":")[0].strip() for part in address.split(", ")]
+            self.assertEqual(sorted(sent), ["device", "environment", "module", "template", "version"], path)
+            for field in set(sent) - {"template"}:
+                self.assertIn(f"  - type: input\n    id: {field}\n", FORM, path)
 
-    def test_the_fields_the_address_fills_exist(self):
-        for field in ("module", "version"):
-            self.assertIn(f"    id: {field}\n", FORM)
+    def test_every_module_is_named_in_the_example(self):
+        example = re.search(r"id: module\n[\s\S]*?placeholder: (.+)", FORM)[1]
+        names = re.findall(r"\[['\"](\w+IA)['\"], ", (ROOT / "shared/web/parts/about.js").read_text(encoding="utf-8"))
+        self.assertEqual(len(names), 8)
+        self.assertEqual([n for n in names if n not in example], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

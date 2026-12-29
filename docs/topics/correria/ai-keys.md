@@ -33,7 +33,7 @@ No cartão **IA**:
 
 ### Modelo
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/modelo.webp" width="260" alt="O campo Modelo, com o aviso de que ele vai sair do ar"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/modelo.webp" width="260" alt="O campo Modelo, com o aviso de que ele vai sair do ar"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/lista-modelos.webp" width="260" alt="A lista de modelos do Gemini, com o preço de cada um"></p>
 
 A lista vem de cada empresa e se atualiza ao ligar, a cada 12 horas e no **Salvar e testar**. Do Claude e do ChatGPT aparece o mais novo de cada linha; do Gemini, o mais novo de cada família, sem as prévias. Uma chave nova começa no **Helium**, do Gemini, no **Opus**, do Claude, ou no **Sol**, do ChatGPT: o mais novo da linha que não tem dia para sair do ar.
 

@@ -62,7 +62,7 @@ class Registry:
                 d = json.load(f)
             self.servers, self.read_at = read_list({"services": [[[e], [u]] for e, u in d["servidores"].items()]}), float(d["em"])
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            pass
+            pass  # sem uma cópia que preste, a lista vem da internet
 
     def _renew(self, now):
         """A lista guardada vale 30 dias; sem conseguir outra, continua a de antes."""
@@ -75,7 +75,7 @@ class Registry:
             self.servers, self.read_at, self.next_try = read_list(self._get(self.list_url(), "application/json", MAX_LIST)), now, 0.0
             safe_files.gravar(self.saved, json.dumps({"em": int(now), "servidores": self.servers}))
         except (OSError, ValueError, http.client.HTTPException):
-            pass
+            pass  # vale a de antes, e daqui a pouco tenta de novo
 
     def server(self, ending, clock=time.time):
         """O servidor deste final; "" quando ele não tem registro que responda."""

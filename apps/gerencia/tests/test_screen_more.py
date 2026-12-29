@@ -2629,7 +2629,7 @@ class TestMaisSobre(TelaMais):
         self.abrir_sobre()
         links = self.js("[...document.querySelectorAll('#app .sb-pagina a')].map(a => [a.getAttribute('href'), a.target, a.rel])")
         report = links.pop(8)
-        self.assertRegex(report[0], r"^https://github\.com/CorrerIA-Code/CorrerIA/issues/new\?template=bug_report\.yml&module=\S+\+GerencIA&version=[\d.]+$")
+        self.assertRegex(report[0], r"^https://github\.com/CorrerIA-Code/CorrerIA/issues/new\?template=bug_report\.yml&module=GerencIA&version=[\d.]+&device=\S+&environment=\S+$")
         self.assertEqual(report[1:], ["_blank", "noopener"])
         self.assertEqual(links, [[self.page_of(r), "_blank", "noopener"] for _, r, _ in self.APPS] + [[self.GH, "_blank", "noopener"]])
         gh = self.pg.locator("#app a.sb-github")

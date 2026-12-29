@@ -37,6 +37,8 @@ Toda tela explicada tem a imagem dela, logo depois do título, numa linha que co
 
 1. `python3 tools/build.py && python3 site/demo/build.py <pasta>` monta a demonstração, com as pessoas inventadas.
 2. `python3 tools/manual_shots.py <pasta> <app>/<nome>` refaz uma imagem; sem o nome, todas as do app. Tela nova: os passos entram na tabela do programa.
+   A tela só aparece depois de uma resposta da IA, de uma chave ou de outro módulo? Arme a cena no `tools/manual_shots_stages.js`. As do site (`correria/site-…`)
+   são do `tools/manual_shots_site.py`.
 3. Abra a imagem e olhe: a tela certa, inteira, sem erro nem espera, e só com dados inventados.
 4. `python3 tools/manual_shots.py --check`: toda imagem citada existe, e nenhuma sobra.
 

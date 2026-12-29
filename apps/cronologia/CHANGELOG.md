@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.278.1
+
+- **Relatar problema**: o formulário do GitHub abre com o módulo, a versão, o aparelho e como o CorrerIA está instalado.
+
 ## 1.278.0
 
 - **Voos (AirLabs)**: o limite do mês é o que a AirLabs informa para a sua chave.

@@ -744,6 +744,8 @@ Restaurar volta os ajustes e as repetições; os itens das listas não mudam.
 
 ### Se os dados não abrirem
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/dados-nao-abriram.webp" width="260" alt="O cartão Os dados não abriram, no CorrerIA"></p>
+
 Se faltar luz no meio de uma gravação ou o cartão de memória der defeito, o arquivo dos dados pode estragar. O ResolvIA guarda uma cópia dele ao lado, que nunca apaga, e volta sozinho ao que há de mais novo que abre: uma versão anterior ou a cópia do dia.
 
 Um cartão onde o ResolvIA começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para todos. Se nada abre, o ResolvIA não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
@@ -828,10 +830,14 @@ Nos Gráficos e no Agora, ele fica no fim de uma linha fina (no Agora, já com u
 
 ### Caixas de seleção
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/lista-modelos.webp" width="260" alt="Uma caixa de seleção aberta, no CorrerIA"></p>
+
 As caixas de seleção (como **Fala para texto** ou o horário do aviso) abrem uma janela com as opções; a atual vem marcada. O Voltar do celular, o **X** ou tocar fora fecham sem mudar nada. No computador, dá para escolher com as setas e o Enter.
 A data (**Outra data**) abre um mês no visual do ResolvIA, e os horários vêm de meia em meia hora, sem AM/PM.
 
 ### Campo obrigatório
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/campo-obrigatorio.webp" width="260" alt="Um campo vazio com a borda vermelha, no CorrerIA"></p>
 
 O que não pode ficar vazio tem a borda na cor do módulo: o **Item**. Salvar com ele vazio deixa a borda vermelha até você escrever. No computador, o cursor vai para ele; no celular, o teclado não abre sozinho.
 
@@ -891,7 +897,7 @@ O passo a passo do site está no manual do CorrerIA.
 - quem faz o ResolvIA: **CorrerIA Code**;
 - as **Novidades da versão**: o que mudou nesta e, em **Versões anteriores**, nas cinco de antes;
 - os outros módulos, cada um com uma linha e o link para o GitHub;
-- **Relatar problema**: abre o formulário no GitHub, já com o módulo e a versão;
+- **Relatar problema**: abre o formulário no GitHub, já com o módulo, a versão, o aparelho e como o CorrerIA está instalado. Você confere e conta o que houve;
 - o **Meu GitHub**.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/shield.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Segurança

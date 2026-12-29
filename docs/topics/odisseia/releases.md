@@ -21,4 +21,6 @@ Em **Mais › Configurações › Opções › O que sai**, a chave **Continuaç
 
 ### O que sai na agenda
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/odisseia.webp" width="260" alt="O que sai na agenda, no CronologIA"></p>
+
 No **CronologIA**, os episódios, as estreias e os lançamentos dos próximos 30 dias aparecem na agenda, só para ler. Ligue lá, nas Integrações, em OdisseIA. Aqui não há nada para ligar. Os nomes de **Quem** só vão com o **Marcar quem vê** ligado.

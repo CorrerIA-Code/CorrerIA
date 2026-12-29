@@ -47,6 +47,8 @@ O cartão ajuda a achar o que falta:
 
 ### Túnel da Cloudflare (sem abrir porta)
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/tunel.webp" width="260" alt="O conector pelo túnel da Cloudflare"></p>
+
 O Home Assistant sai para a internet pelo túnel, e a Cloudflare recebe as IAs na 443 dela. Precisa de um **domínio seu** na Cloudflare; o do Duck DNS não serve.
 
 1. **Na Cloudflare**: crie a conta, ponha o seu domínio (como `casa-exemplo.com.br`) e troque os servidores DNS dele pelos dois que ela indicar. Ligue os **WebSockets**.

@@ -150,7 +150,7 @@ with sync_playwright() as p:
         gw = gh.evaluate("(x) => [x.getBoundingClientRect().width, x.parentElement.getBoundingClientRect().width]")
         check(gh.get_attribute("href") == GH and gh.inner_text().strip() == "Meu GitHub" and abs(gw[0] - gw[1]) < 1, f"{tag}: Meu GitHub, wide ({gw})")
         report = a.locator("a.ab-report").get_attribute("href")
-        check("/issues/new?template=bug_report.yml&module=" in report and "+MemorIA&version=" in report, f"{tag}: Relatar problema opens the form filled in ({report})")
+        check("/issues/new?template=bug_report.yml&module=" in report and "=MemorIA&version=" in report, f"{tag}: Relatar problema opens the form filled in ({report})")
         brands = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.about svg')].filter((s) => /github/i.test(s.outerHTML)).length")
         check(brands == 0, f"{tag}: no brand logo")
         over = a.evaluate(OVER)

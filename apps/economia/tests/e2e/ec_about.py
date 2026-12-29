@@ -172,7 +172,7 @@ async def main():
                       f"{tag}: o EconomIA marcado, Este app · v{VERSAO}")
                 links = await pg.evaluate("[...document.querySelectorAll('#mp-sobre a')].map(a => [a.getAttribute('href'), a.target, a.rel])")
                 report = links.pop(8)
-                check(report[0].startswith(f"{GH}/CorrerIA/issues/new?template=bug_report.yml&module=") and "+EconomIA&version=" in report[0] and report[1:] == ["_blank", "noopener"], f"{tag}: Relatar problema abre o formulário preenchido ({report})")
+                check(report[0].startswith(f"{GH}/CorrerIA/issues/new?template=bug_report.yml&module=") and "=EconomIA&version=" in report[0] and report[1:] == ["_blank", "noopener"], f"{tag}: Relatar problema abre o formulário preenchido ({report})")
                 check(links == [[page_of(r), "_blank", "noopener"] for _, r, _ in APPS] + [[GH, "_blank", "noopener"]], f"{tag}: os 8 links abrem fora ({links})")
                 gh = pg.locator("#mp-sobre a.sb-github")
                 check((await gh.inner_text()).strip() == "Meu GitHub" and "btn" in await gh.get_attribute("class"), f"{tag}: Meu GitHub")

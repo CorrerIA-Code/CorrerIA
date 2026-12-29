@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.154.2
+
+- **Relatar problema**: o formulário do GitHub abre com o módulo, a versão, o aparelho e como o CorrerIA está instalado.
+- **Relatar problema**: o botão fica na cor dos outros, também depois de aberto uma vez.
+
 ## 1.154.1
 
 - **IA**: quando ela recusa um pedido e o MemorIA não sabe explicar por quê, aparece a resposta dela entre aspas, do jeito que veio, muitas vezes em inglês.

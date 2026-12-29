@@ -64,6 +64,9 @@ DADOS = "Mais › Configurações › Dados"
 # um botão do painel do CronologIA, dentro da Tela cheia do CorrerIA
 PANEL = ("js:((title) => document.querySelector('#painel').contentDocument.querySelector('cronologia-app').shadowRoot.querySelector(`[title=${title}]`).click())")
 FULL = "@largo › Tela cheia › ~2500"
+WHATSAPP = "js:__stage.whatsapp() › Mais › Configurações › WhatsApp"
+# o EconomIA com o que só o servidor dele responde (o manual_shots_shop.js)
+SHOP = "js:__stage.shop() › ~2500"
 # o InventarIA com os outros módulos ligados, e uma nota fiscal inventada aberta nele
 LINKED = "js:__stage.house('linked') › ~1800"
 RECEIPT = f"{LINKED} › Adicionar › Nota fiscal › Cole aqui := {'4326'.ljust(44, '0')} › Abrir a nota › ~600"
@@ -380,9 +383,23 @@ SHOTS = {
         "loja-acoes": "Mais › Lojas › Ações › ^Drogaria independente",
         "busca-precos": f"{OPCOES} › [Busca de preços]",
         "fontes": f"{INTEG} › Mais fontes de preço › ^Mais fontes de preço",
-        "tomtom": f"{INTEG} › Mais fontes de preço › TomTom › js:document.getElementById('tSt').textContent = 'Desligado.' › ~300 › [Mais fontes de preço]",
+        **{name: f"{INTEG} › Mais fontes de preço › {source} › js:document.getElementById('{status}').textContent = 'Desligado.' › ~300 › [Mais fontes de preço]"
+           for name, source, status in (("tomtom", "TomTom", "tSt"), ("shopee", "Shopee", "shSt"), ("aliexpress", "AliExpress", "alSt"), ("serpapi", "SerpApi", "spSt"), ("brave", "Brave Search", "bSt"), ("instagram", "Instagram", "iSt"))},
         "casa": "Mais › Configurações › Casa",
         "combustiveis": "Mais › Combustíveis › Ver preços dos postos › ~900",
+        "alergias": f"{OPCOES} › +Alergias da família › Agora › ~400 › ^Leite UHT integral",
+        "setor": "Ações › ^Onde comprar",
+        "foto-compra": f"{SHOP} › ^Café torrado e moído",
+        "foto-grande": f"{SHOP} › Ver foto de Café Bom Dia 500 g › ~600",
+        "historico-precos": f"{SHOP} › Histórico de preços › ^Café torrado e moído",
+        "amados": f"{SHOP} › ^Leite UHT integral",
+        "farmacia-popular": f"{SHOP} › O que levar › ~400",
+        "escolher-marca": f"{SHOP} › js:[...document.querySelectorAll('details summary')].filter((n) => n.textContent.trim() === 'Ações').at(-1).click() › ~300 › Buscar item › ~900",
+        "simular-carrinho": f"{SHOP} › Roteiro › Simular carrinho › ~600",
+        "site-novo": f"{SHOP} › Ofertas › Mercados › ~400 › css:.cmp summary › ~300",
+        "reclame-aqui": f"{SHOP} › Ofertas › Mercados › ~400 › css:.cmp summary › ~300 › Ofertão Exemplo › ~700",
+        "mercado-livre": f"{SHOP} › {INTEG} › Mais fontes de preço › css:#h-ml › ~600 › js:document.getElementById('h-ml').scrollIntoView({{ block: 'start' }}) › js:scrollBy(0, -80)",
+        "google-places": f"{SHOP} › {INTEG} › Mais fontes de preço › Google Places › ~700 › js:document.getElementById('gLimits').scrollIntoView({{ block: 'center' }})",
         "graficos": "Mais › Gráficos",
         "relatorio": "Mais › Relatório",
     },
@@ -479,6 +496,10 @@ SHOTS = {
         "foto": "js:__stage.photo()",
         **{f"pedir-{app}": f"js:__stage.asked('{app}')" for app in ("resolvia", "cronologia", "memoria", "gerencia", "inventaria", "economia", "odisseia")},
         "chaves": f"js:__stage.keys() › {INTEG} › [Chaves para os módulos]",
+        "comecar": "js:__stage.alone()",
+        "dados-nao-abriram": "js:__stage.broken() › [Os dados não abriram]",
+        "campo-obrigatorio": "Mais › Rondas › Adicionar › ~300 › css:.jn-pe .btn.pri › ~400",
+        "lista-modelos": f"js:__stage.keys() › {INTEG} › js:(() => {{ const s = document.getElementById('f-ch-gemini-modelo'); s.scrollIntoView({{ block: 'center' }}); s.focus(); }})() › =Enter › ~900",
         "modelo": f"js:__stage.leaving() › {INTEG} › [ChatGPT]",
         "openrouter-escolhas": f"js:__stage.openRouter() › {INTEG} › [OpenRouter]",
         "notebook-ligado": f"js:__stage.notebook() › {INTEG} › [Gemini Notebook]",
@@ -489,6 +510,10 @@ SHOTS = {
         "youtube-tela": f"js:__stage.youtube() › {FULL} › {PANEL}('YouTube') › ~900 › Link do vídeo ou o que procurar := receita de pão › css:#yt [data-a=yt-ir] › ~900",
         "youtube-limite": f"js:__stage.youtubeKey() › {INTEG} › [YouTube]",
         "radio-tela": f"{INTEG} › +Usar a rádio › css:.voltar › css:.voltar › {FULL} › {PANEL}('Rádio') › ~900",
+        "whatsapp-conta": f"{WHATSAPP} › [WhatsApp]",
+        "whatsapp-webhook": f"{WHATSAPP} › [Webhook na Meta]",
+        "whatsapp-quem": f"{WHATSAPP} › [Quem conversa]",
+        "tunel": "js:__stage.tunnel() › Mais › Configurações › MCP › [Conector MCP]",
         "agendas-google": f"js:__stage.calendars() › {INTEG} › [Conta do Google]",
         "agendas-outlook": f"js:__stage.calendars() › {INTEG} › [Conta do Outlook]",
         "chrome-virtual": f"js:__stage.chrome() › {FULL} › {PANEL}('YouTube') › ~900 › css:#yt [data-a=yt-modo] › ~2500",
@@ -499,21 +524,34 @@ WITHOUT = {"resolvia": ["falar", "falar-ajustes"], "correria": ["conversar", "li
 SHOTS = {app: {**{n: s for n, s in COMMON.items() if n not in WITHOUT.get(app, [])}, **own} for app, own in SHOTS.items()}
 
 
+def drawn_product(name):
+    """Uma embalagem inventada, para a foto de um produto: cada nome tem a sua cor e o seu formato."""
+    colors = ("#7a3b2e", "#2f6f8f", "#c8641b", "#5b7f3a", "#8a4f7d", "#b8912f")
+    code, box = sum(map(ord, name)), {"leite": (110, 44, 80, 212), "papel": (54, 90, 192, 150), "creme": (40, 124, 220, 58)}.get(name.split("-")[0], (84, 52, 132, 200))
+    x, y, w, h = box
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="#f4f1ea"/><ellipse cx="150" cy="{y + h}" rx="{w / 2 + 14}" ry="9" fill="#dcd6c8"/>'
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="9" fill="{colors[code % len(colors)]}"/><rect x="{x}" y="{y + h * 0.36}" width="{w}" height="{h * 0.34}" fill="#fff8e6"/><circle cx="150" cy="{y + h * 0.53}" r="{h * 0.11}" fill="{colors[(code + 2) % len(colors)]}"/></svg>')
+
+
 class Demo(http.server.SimpleHTTPRequestHandler):
     """A pasta da demonstração, com os nomes dos exemplos trocados (SWAP)."""
 
     def do_GET(self):
+        if "/api/" in self.path and "foto" in self.path:  # a foto de um produto, desenhada (o EconomIA do manual_shots_shop.js)
+            return self.answer("image/svg+xml", drawn_product(self.path.split("id=")[-1].split("&")[0]))
         app = next((name for name in SWAP if self.path.split("?")[0] == f"/apps/{module_id(name)}/"), None)
         if not app:
             return super().do_GET()
         text = (Path(self.directory) / "apps" / module_id(app) / "index.html").read_text(encoding="utf-8")
         for old, new in SWAP[app].items():  # nos três em Lit, o esbuild escreve o ç como \xE7
             text = text.replace(old, new).replace("".join(c if ord(c) < 128 else f"\\x{ord(c):02X}" for c in old), new)
+        return self.answer("text/html; charset=utf-8", text)
+
+    def answer(self, kind, text):
         self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Type", kind)
         self.end_headers()
         self.wfile.write(text.encode())
-        return None
 
     def handle_one_request(self):
         try:
@@ -659,7 +697,7 @@ def browser(p):
 def house():
     """O que a demonstração não tem, com os números feitos pelas contas de verdade dos apps em Node."""
     numbers = subprocess.run(["node", ROOT / "tools" / "manual_shots_reports.mjs"], capture_output=True, check=True, timeout=60, encoding="utf-8").stdout
-    return f"window.__reports = {numbers};\nwindow.__charts = {python_report('economia')};\n" + "".join((ROOT / "tools" / f"manual_shots_{part}.js").read_text(encoding="utf-8") for part in ("house", "stages"))
+    return f"window.__reports = {numbers};\nwindow.__charts = {python_report('economia')};\n" + "".join((ROOT / "tools" / f"manual_shots_{part}.js").read_text(encoding="utf-8") for part in ("house", "shop", "stages"))
 
 
 def open_app(b, base, app):

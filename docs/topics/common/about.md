@@ -7,5 +7,5 @@
 - quem faz o {{nome}}: **CorrerIA Code**;
 - as **Novidades da versão**: o que mudou nesta e, em **Versões anteriores**, nas cinco de antes;
 - os outros módulos, cada um com uma linha e o link para o GitHub;
-- **Relatar problema**: abre o formulário no GitHub, já com o módulo e a versão;
+- **Relatar problema**: abre o formulário no GitHub, já com o módulo, a versão, o aparelho e como o CorrerIA está instalado. Você confere e conta o que houve;
 - o **Meu GitHub**.

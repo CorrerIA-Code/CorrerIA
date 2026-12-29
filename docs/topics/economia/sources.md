@@ -22,6 +22,8 @@ O tempo de carro com o trânsito de agora, sem o Google e sem cartão. Serve par
 
 ### Google Places
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/google-places.webp" width="260" alt="Os limites do mês, no Google Places"></p>
+
 Acha as lojas pequenas do bairro e o site delas. Crie uma chave da **Places API (New)** em console.cloud.google.com, em APIs e serviços. O Google pede cartão cadastrado e dá uma cota grátis por mês. O EconomIA para antes de ele cobrar.
 
 - **De carro, pelo Routes**: ative também a **Routes API** e inclua na restrição da chave. O Roteiro mostra os km, o tempo e a melhor ordem. A casa vai só como o ponto de partida.
@@ -51,21 +53,31 @@ O **alerta de orçamento**, em **Faturamento › Orçamentos e alertas**, só av
 
 ### SerpApi
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/serpapi.webp" width="260" alt="A chave do SerpApi"></p>
+
 Os preços da Amazon, do Google Shopping e do Mercado Livre e a nota do Reclame Aqui, sem IA. Crie a chave no [SerpApi](https://serpapi.com/users/sign_up?plan=free): o plano grátis dá buscas todo mês, e o cartão mostra quantas faltam. Cada item da lista gasta uma busca na Amazon, uma no Google Shopping e uma no Mercado Livre, nos que estiverem ligados. O preço fica guardado por 12 horas. A nota de cada loja gasta uma ou duas e vale 30 dias. Desmarcar a Amazon ou o Mercado Livre em **Mais › Lojas**, na aba Online, para de procurar. No Mercado Livre, só produtos novos.
 
 ### Shopee
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/shopee.webp" width="260" alt="As chaves da Shopee"></p>
 
 O App ID e a senha da Open API, em affiliate.shopee.com.br, Open API. Os preços vêm direto da Shopee, sem IA, com «+ frete».
 
 ### AliExpress
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/aliexpress.webp" width="260" alt="As chaves do AliExpress"></p>
+
 O **App Key** e o **App Secret** da API de afiliados. Crie a conta em portals.aliexpress.com, entre em openservice.aliexpress.com com ela, cadastre-se como desenvolvedor afiliado e crie um app. É grátis; a aprovação pode levar alguns dias. Entram só os produtos com 90% ou mais de avaliação positiva.
 
 ### Brave Search
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/brave.webp" width="260" alt="A chave do Brave Search"></p>
+
 Acha o site das lojas que o mapa trouxe sem ele, sem IA. Crie a chave em api-dashboard.search.brave.com, no plano **Search**. O Brave pede um cartão e dá US$ 5 de crédito por mês, cerca de 1.000 buscas. Cada loja sem site gasta uma, e a resposta fica guardada por 30 dias. O EconomIA conta as buscas que fez no mês; o crédito que resta aparece no site do Brave.
 
 ### Instagram
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/instagram.webp" width="260" alt="A chave de acesso do Instagram"></p>
 
 Muito mercado do bairro posta o encarte só no Instagram. O EconomIA olha os posts de oferta dos últimos 8 dias das lojas que você acompanha, pela API oficial, e a IA de fotos lê cada um uma vez. Precisa da IA e dos **Folhetos** ligados. Uma vez só:
 
@@ -79,6 +91,8 @@ Muito mercado do bairro posta o encarte só no Instagram. O EconomIA olha os pos
 O @ de cada loja vem do mapa ou de você, em **Adicionar site de ofertas**. Só contas comerciais ou de criador podem ser lidas.
 
 ### Mercado Livre: categorias
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/mercado-livre.webp" width="260" alt="O Mercado Livre conectado, para quem já tem a chave"></p>
 
 Só para quem já tem a chave de desenvolvedor: o Mercado Livre recusa os cadastros novos, e sem ela a linha não aparece. O EconomIA pergunta em que categoria ele poria cada nome, para conferir o produto. Não lê nada da sua conta.
 

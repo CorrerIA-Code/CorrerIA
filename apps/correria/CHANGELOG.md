@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.228.1
+
+- **Relatar problema**: o formulário do GitHub abre com o módulo, a versão, o aparelho e como o CorrerIA está instalado.
+- **Manual**: imagens novas do WhatsApp passo a passo e do túnel da Cloudflare.
+
 ## 1.228.0
 
 - **É golpe?**: a idade do site aparece também em endereços .org, .shop, .store e em quase todos os outros finais. Antes, só no .br, no .com e no .net.

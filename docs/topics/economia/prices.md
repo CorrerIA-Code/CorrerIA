@@ -13,6 +13,8 @@ Os vencidos ficam em **Vencidos (N)**. Num marketplace, quando o preço veio da 
 
 ### Escolher a marca
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/escolher-marca.webp" width="260" alt="A janela Escolher a marca"></p>
+
 Para o item sem marca, como «Leite», o **Buscar item** abre a janela **Escolher a marca**: cada produto das lojas com busca no site, com a foto, o preço e o preço por litro ou quilo, do mais em conta para o mais caro. Toque num: ele entra no lugar do item, com **Desfazer**. A busca leva cerca de 1 minuto e fica guardada por algumas horas.
 
 - Ela precisa da **Busca direta nas lojas**, em Mais › Configurações › Opções.
@@ -50,9 +52,13 @@ Marque **Similares** num item: o EconomIA procura parecidos da mesma seção da 
 
 ### Onde comprar (setor)
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/setor.webp" width="260" alt="O Onde comprar, nas Ações do item"></p>
+
 Nada se compara entre setores: o álcool de 30 ml da farmácia e o galão de 5 L do atacado são compras diferentes. **Automático** usa o setor em que o item mais aparece; **Mercado**, **Farmácia** e **Pet shop** fixam. As lojas online valem com qualquer setor.
 
 ### Histórico de preços
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/historico-precos.webp" width="260" alt="O Histórico de preços de um café"></p>
 
 A cada busca, o EconomIA guarda o menor preço de cada item, um por dia. No Agora, o item com dois dias ou mais mostra o gráfico, o menor, o maior e a média. Com menos de uma semana, ainda é cedo para dizer se é promoção de verdade. Ele entra no Backup; no Exportar, não.
 
@@ -70,6 +76,8 @@ O que você pagou entra pelo **Quanto pagou?** ou pelo CorrerIA. A foto da nota,
 Em **Configurações › Opções › Lojas** (desligado de início): depois de cada busca, uma mensagem no celular de **Quem recebe**, com até 3 itens. Entra o que está 5% ou mais abaixo da média, com pelo menos 3 dias de preços. O mesmo preço não avisa de novo.
 
 ### De graça na Farmácia Popular
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/farmacia-popular.webp" width="260" alt="O que levar para pegar um remédio de graça"></p>
 
 A Farmácia Popular é o programa do Ministério da Saúde que dá remédios de graça em farmácias credenciadas. O remédio que está na lista ganha a etiqueta **De graça**. Não precisa ligar nada.
 

@@ -74,16 +74,20 @@ Ligue em **Mais › Configurações › Opções › Lista de compras** (desliga
 
 ### Alergias da família
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/alergias.webp" width="260" alt="O aviso de alergia, no item"></p>
+
 Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O item que alguém não pode comer ganha um aviso. O que cada pessoa não pode comer fica no CronologIA, na janela dela, em Família.
 
-- Em vermelho, «Tem leite: Davi não pode»: o nome já diz, ou o produto do código de barras tem o alimento no [Open Food Facts](https://world.openfoodfacts.org).
+- Em vermelho, «Tem leite: Beto não pode»: o nome já diz, ou o produto do código de barras tem o alimento no [Open Food Facts](https://world.openfoodfacts.org).
 - «Pode ter traços de amendoim»: é o que a embalagem declara.
-- «Costuma ter leite e glúten. Leia o rótulo por causa de Davi»: um produto que varia de uma marca para outra.
-- «Leia o rótulo por causa de Davi»: o código não está na base ou está sem os ingredientes.
+- «Costuma ter leite e glúten. Leia o rótulo por causa de Beto»: um produto que varia de uma marca para outra.
+- «Leia o rótulo por causa de Beto»: o código não está na base ou está sem os ingredientes.
 
 A base é feita por voluntários e tem falhas. **Um item sem aviso não está liberado: leia sempre o rótulo.** Para a internet vai só o número do código de barras.
 
 ## Foto do que vocês compram
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/foto-compra.webp" width="260" alt="A foto da última compra, em cada item"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/foto-grande.webp" width="260" alt="A foto aberta, com o preço, a loja e o dia"></p>
 
 Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). Cada item mostra uma foto pequena do que foi comprado da última vez. Um toque abre grande, com o preço pago, a loja e o dia.
 
@@ -91,6 +95,8 @@ Ligue em **Mais › Configurações › Opções › Lista de compras** (desliga
 - **A sua foto**: em **Foto**, no Novo item, ou em **Pôr foto**, nas Ações. Ela vale no lugar da outra. **Tirar a foto** tira. Cabem 80. Ela entra no **Criar backup**, e o **Começar do zero** apaga.
 
 ## Amados e odiados
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/amados.webp" width="260" alt="O que vocês amam, com a conta contra o mais barato"></p>
 
 O EconomIA lê o que vocês marcaram no InventarIA com **Amei** e **Odiei**. Ligue **Consumíveis do InventarIA** em **Mais › Configurações › Opções › Reposição**.
 

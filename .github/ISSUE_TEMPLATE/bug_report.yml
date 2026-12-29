@@ -6,50 +6,28 @@ body:
     attributes:
       value: |
         ⚠️ **As issues são públicas.** Apague nomes, valores, endereços e chaves antes de enviar.
-  - type: dropdown
+  - type: input
     id: module
     attributes:
       label: 📦 Módulo
-      description: Onde o problema apareceu
-      options:
-        - "⚡ CorrerIA"
-        - "📅 CronologIA"
-        - "✅ ResolvIA"
-        - "💰 GerencIA"
-        - "🏷️ InventarIA"
-        - "🧾 EconomIA"
-        - "📓 MemorIA"
-        - "▶️ OdisseIA"
-        - "❔ Não sei"
+      description: Onde o problema apareceu. Quem abre por **Mais › Sobre › Relatar problema** já encontra isto preenchido
+      placeholder: CorrerIA, CronologIA, ResolvIA, GerencIA, InventarIA, EconomIA, MemorIA ou OdisseIA
     validations:
       required: true
-  - type: dropdown
+  - type: input
     id: device
     attributes:
       label: 🖥️ Em qual aparelho
-      description: Pode marcar mais de um
-      multiple: true
-      options:
-        - "💻 Computador com Windows"
-        - "💻 Computador com Mac"
-        - "💻 Computador com Linux"
-        - "📱 Celular Android"
-        - "📱 iPhone"
-        - "📲 Tablet Android"
-        - "📲 iPad"
-        - "📺 TV"
-        - "⌚ Relógio"
+      description: O aparelho, o sistema e por onde você abriu
+      placeholder: Celular Android, no aplicativo do Home Assistant
     validations:
       required: true
-  - type: dropdown
+  - type: input
     id: environment
     attributes:
       label: 📍 Onde roda
       description: Como o CorrerIA está instalado aí
-      options:
-        - "🏠 No Home Assistant"
-        - "🐳 No Docker, sem o Home Assistant"
-        - "🔗 No Docker, ligado ao Home Assistant"
+      placeholder: No Home Assistant, ou no Docker, com ou sem o Home Assistant
     validations:
       required: true
   - type: input

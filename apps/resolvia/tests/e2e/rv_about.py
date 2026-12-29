@@ -82,7 +82,7 @@ async def main():
             gh = a.locator("a.ab-github")
             check(await gh.get_attribute("href") == GH and (await gh.inner_text()).strip() == "Meu GitHub", f"{tag}: Meu GitHub")
             report = await a.locator("a.ab-report").get_attribute("href")
-            check("/issues/new?template=bug_report.yml&module=" in report and "+ResolvIA&version=" in report, f"{tag}: Relatar problema opens the form filled in ({report})")
+            check("/issues/new?template=bug_report.yml&module=" in report and "=ResolvIA&version=" in report, f"{tag}: Relatar problema opens the form filled in ({report})")
             wh = await a.locator(".ab-what").evaluate("(x) => [x.getBoundingClientRect().height, parseFloat(getComputedStyle(x).fontSize)]")
             check(wh[0] < wh[1] * 2, f"{tag}: desenvolvimento de softwares in one line ({wh})")
             over = await A_OVER(pg, a)

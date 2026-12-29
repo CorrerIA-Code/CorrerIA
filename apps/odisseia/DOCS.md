@@ -295,6 +295,8 @@ Em **Mais › Configurações › Opções › O que sai**, a chave **Continuaç
 
 ### O que sai na agenda
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/odisseia.webp" width="260" alt="O que sai na agenda, no CronologIA"></p>
+
 No **CronologIA**, os episódios, as estreias e os lançamentos dos próximos 30 dias aparecem na agenda, só para ler. Ligue lá, nas Integrações, em OdisseIA. Aqui não há nada para ligar. Os nomes de **Quem** só vão com o **Marcar quem vê** ligado.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/icons/gamepad.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Novidades dos jogos
@@ -636,6 +638,8 @@ O OdisseIA guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de i
 
 ### Se os dados não abrirem
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/dados-nao-abriram.webp" width="260" alt="O cartão Os dados não abriram, no CorrerIA"></p>
+
 Se faltar luz no meio de uma gravação ou o cartão de memória der defeito, o arquivo dos dados pode estragar. O OdisseIA guarda uma cópia dele ao lado, que nunca apaga, e volta sozinho ao que há de mais novo que abre: uma versão anterior ou a cópia do dia.
 
 Um cartão onde o OdisseIA começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para todos. Se nada abre, o OdisseIA não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
@@ -741,9 +745,13 @@ As Categorias, as Pesquisas da IA e a Biblioteca de jogos têm o mesmo botão.
 
 ### Caixas de seleção
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/lista-modelos.webp" width="260" alt="Uma caixa de seleção aberta, no CorrerIA"></p>
+
 As caixas de seleção (como **Para conversar** ou o **Horário**) abrem uma janela com as opções; a atual vem marcada. O Voltar do celular, o **X** ou tocar fora fecham sem mudar nada. No computador, dá para escolher com as setas e o Enter.
 
 ### Campo obrigatório
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/campo-obrigatorio.webp" width="260" alt="Um campo vazio com a borda vermelha, no CorrerIA"></p>
 
 O que não pode ficar vazio tem a borda na cor do módulo: o nome de uma categoria. Salvar com ele vazio deixa a borda vermelha até você escrever. No computador, o cursor vai para ele; no celular, o teclado não abre sozinho.
 
@@ -801,7 +809,7 @@ O passo a passo do site está no manual do CorrerIA.
 - quem faz o OdisseIA: **CorrerIA Code**;
 - as **Novidades da versão**: o que mudou nesta e, em **Versões anteriores**, nas cinco de antes;
 - os outros módulos, cada um com uma linha e o link para o GitHub;
-- **Relatar problema**: abre o formulário no GitHub, já com o módulo e a versão;
+- **Relatar problema**: abre o formulário no GitHub, já com o módulo, a versão, o aparelho e como o CorrerIA está instalado. Você confere e conta o que houve;
 - o **Meu GitHub**.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/icons/heart.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Créditos

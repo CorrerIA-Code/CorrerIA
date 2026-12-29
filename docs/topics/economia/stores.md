@@ -43,6 +43,8 @@ A aba **Online** compara iFood, Rappi, Mercado Livre, Amazon e os outros que voc
 
 ### Site novo e Reclame Aqui
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/site-novo.webp" width="260" alt="A etiqueta Site novo, no Comparar preço"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/reclame-aqui.webp" width="260" alt="A loja no Reclame Aqui"></p>
+
 Loja falsa costuma ter site novo. O EconomIA vê desde quando existe o site de cada loja da internet, no registro público do endereço (no .br, o Registro.br). Só o endereço da loja vai para lá. Alguns finais, como o .io, não têm esse registro: aí não dá para saber, e nada aparece.
 
 - Com **menos de 6 meses**, a oferta ganha a etiqueta **Site novo**, em vermelho, e não conta como o menor preço.

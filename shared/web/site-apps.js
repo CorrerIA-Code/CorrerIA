@@ -151,5 +151,21 @@
     return { ...SEM_HA, ...(ha ? CELULAR_HA : {}), ...(s ? NO_SITE : NO_HA), camera, ha, aparelhos: ha || !!s.aparelhos };
   }
 
-  window.appsDoSite = { ligar, site, casa };
+  // para o Relatar problema: o aparelho, o sistema e por onde a tela foi aberta, e como o CorrerIA está instalado
+  function device() {
+    const ua = navigator.userAgent, find = (list) => (list.find(([sign]) => sign.test(ua)) || ["", ""])[1];
+    const ipad = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1; // o iPad diz que é um Mac
+    const what = ipad ? "iPad" : find([[/\bTV\b|SmartTV|\bAFT|BRAVIA/, "TV"], [/iPhone/, "iPhone"], [/iPad/, "iPad"],
+      [/Android/, Math.min(screen.width, screen.height) < 600 ? "Celular Android" : "Tablet Android"],
+      [/Windows/, "Computador com Windows"], [/Macintosh/, "Computador com Mac"], [/Linux|CrOS/, "Computador com Linux"]]);
+    const where = find([[/CorrerIA\//, "aplicativo do CorrerIA"], [/Home Assistant\//, "aplicativo do Home Assistant"], [/Edg/, "Edge"], [/Firefox|FxiOS/, "Firefox"],
+      [/SamsungBrowser/, "Samsung Internet"], [/OPR/, "Opera"], [/Chrome|CriOS/, "Chrome"], [/Safari/, "Safari"]]);
+    return [what, where && `no ${where}`].filter(Boolean).join(", ");
+  }
+  function place() {
+    const { ha, aparelhos } = casa();
+    return !site() ? "No Home Assistant" : ha || aparelhos ? "No Docker, ligado ao Home Assistant" : "No Docker, sem o Home Assistant";
+  }
+
+  window.appsDoSite = { ligar, site, casa, device, place };
 })();

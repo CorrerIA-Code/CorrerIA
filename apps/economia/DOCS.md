@@ -115,16 +115,20 @@ Ligue em **Mais › Configurações › Opções › Lista de compras** (desliga
 
 ### Alergias da família
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/alergias.webp" width="260" alt="O aviso de alergia, no item"></p>
+
 Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O item que alguém não pode comer ganha um aviso. O que cada pessoa não pode comer fica no CronologIA, na janela dela, em Família.
 
-- Em vermelho, «Tem leite: Davi não pode»: o nome já diz, ou o produto do código de barras tem o alimento no [Open Food Facts](https://world.openfoodfacts.org).
+- Em vermelho, «Tem leite: Beto não pode»: o nome já diz, ou o produto do código de barras tem o alimento no [Open Food Facts](https://world.openfoodfacts.org).
 - «Pode ter traços de amendoim»: é o que a embalagem declara.
-- «Costuma ter leite e glúten. Leia o rótulo por causa de Davi»: um produto que varia de uma marca para outra.
-- «Leia o rótulo por causa de Davi»: o código não está na base ou está sem os ingredientes.
+- «Costuma ter leite e glúten. Leia o rótulo por causa de Beto»: um produto que varia de uma marca para outra.
+- «Leia o rótulo por causa de Beto»: o código não está na base ou está sem os ingredientes.
 
 A base é feita por voluntários e tem falhas. **Um item sem aviso não está liberado: leia sempre o rótulo.** Para a internet vai só o número do código de barras.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/camera.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Foto do que vocês compram
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/foto-compra.webp" width="260" alt="A foto da última compra, em cada item"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/foto-grande.webp" width="260" alt="A foto aberta, com o preço, a loja e o dia"></p>
 
 Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). Cada item mostra uma foto pequena do que foi comprado da última vez. Um toque abre grande, com o preço pago, a loja e o dia.
 
@@ -132,6 +136,8 @@ Ligue em **Mais › Configurações › Opções › Lista de compras** (desliga
 - **A sua foto**: em **Foto**, no Novo item, ou em **Pôr foto**, nas Ações. Ela vale no lugar da outra. **Tirar a foto** tira. Cabem 80. Ela entra no **Criar backup**, e o **Começar do zero** apaga.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/heart.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Amados e odiados
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/amados.webp" width="260" alt="O que vocês amam, com a conta contra o mais barato"></p>
 
 O EconomIA lê o que vocês marcaram no InventarIA com **Amei** e **Odiei**. Ligue **Consumíveis do InventarIA** em **Mais › Configurações › Opções › Reposição**.
 
@@ -196,6 +202,8 @@ Os vencidos ficam em **Vencidos (N)**. Num marketplace, quando o preço veio da 
 
 ### Escolher a marca
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/escolher-marca.webp" width="260" alt="A janela Escolher a marca"></p>
+
 Para o item sem marca, como «Leite», o **Buscar item** abre a janela **Escolher a marca**: cada produto das lojas com busca no site, com a foto, o preço e o preço por litro ou quilo, do mais em conta para o mais caro. Toque num: ele entra no lugar do item, com **Desfazer**. A busca leva cerca de 1 minuto e fica guardada por algumas horas.
 
 - Ela precisa da **Busca direta nas lojas**, em Mais › Configurações › Opções.
@@ -233,9 +241,13 @@ Marque **Similares** num item: o EconomIA procura parecidos da mesma seção da 
 
 ### Onde comprar (setor)
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/setor.webp" width="260" alt="O Onde comprar, nas Ações do item"></p>
+
 Nada se compara entre setores: o álcool de 30 ml da farmácia e o galão de 5 L do atacado são compras diferentes. **Automático** usa o setor em que o item mais aparece; **Mercado**, **Farmácia** e **Pet shop** fixam. As lojas online valem com qualquer setor.
 
 ### Histórico de preços
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/historico-precos.webp" width="260" alt="O Histórico de preços de um café"></p>
 
 A cada busca, o EconomIA guarda o menor preço de cada item, um por dia. No Agora, o item com dois dias ou mais mostra o gráfico, o menor, o maior e a média. Com menos de uma semana, ainda é cedo para dizer se é promoção de verdade. Ele entra no Backup; no Exportar, não.
 
@@ -253,6 +265,8 @@ O que você pagou entra pelo **Quanto pagou?** ou pelo CorrerIA. A foto da nota,
 Em **Configurações › Opções › Lojas** (desligado de início): depois de cada busca, uma mensagem no celular de **Quem recebe**, com até 3 itens. Entra o que está 5% ou mais abaixo da média, com pelo menos 3 dias de preços. O mesmo preço não avisa de novo.
 
 ### De graça na Farmácia Popular
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/farmacia-popular.webp" width="260" alt="O que levar para pegar um remédio de graça"></p>
 
 A Farmácia Popular é o programa do Ministério da Saúde que dá remédios de graça em farmácias credenciadas. O remédio que está na lista ganha a etiqueta **De graça**. Não precisa ligar nada.
 
@@ -318,6 +332,8 @@ O que você marcou fica no aparelho por 12 horas, também se o EconomIA fechar o
 
 ### Simular carrinho
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/simular-carrinho.webp" width="260" alt="O carrinho no site da loja"></p>
+
 Numa parada no Giassi, no Angeloni ou em outra loja com o mesmo tipo de site: o EconomIA põe os itens no carrinho do site, sem comprar nada. A janela mostra o preço de agora, o total, o frete para entregar e para retirar, as promoções e o que está fora do estoque. O CEP precisa ser o da sua rua: com o geral da cidade (o que termina em 000), as lojas não atendem.
 
 ### A lista cabe no mês?
@@ -373,6 +389,8 @@ A aba **Online** compara iFood, Rappi, Mercado Livre, Amazon e os outros que voc
 
 ### Site novo e Reclame Aqui
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/site-novo.webp" width="260" alt="A etiqueta Site novo, no Comparar preço"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/reclame-aqui.webp" width="260" alt="A loja no Reclame Aqui"></p>
+
 Loja falsa costuma ter site novo. O EconomIA vê desde quando existe o site de cada loja da internet, no registro público do endereço (no .br, o Registro.br). Só o endereço da loja vai para lá. Alguns finais, como o .io, não têm esse registro: aí não dá para saber, e nada aparece.
 
 - Com **menos de 6 meses**, a oferta ganha a etiqueta **Site novo**, em vermelho, e não conta como o menor preço.
@@ -418,6 +436,8 @@ O tempo de carro com o trânsito de agora, sem o Google e sem cartão. Serve par
 
 ### Google Places
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/google-places.webp" width="260" alt="Os limites do mês, no Google Places"></p>
+
 Acha as lojas pequenas do bairro e o site delas. Crie uma chave da **Places API (New)** em console.cloud.google.com, em APIs e serviços. O Google pede cartão cadastrado e dá uma cota grátis por mês. O EconomIA para antes de ele cobrar.
 
 - **De carro, pelo Routes**: ative também a **Routes API** e inclua na restrição da chave. O Roteiro mostra os km, o tempo e a melhor ordem. A casa vai só como o ponto de partida.
@@ -447,21 +467,31 @@ O **alerta de orçamento**, em **Faturamento › Orçamentos e alertas**, só av
 
 ### SerpApi
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/serpapi.webp" width="260" alt="A chave do SerpApi"></p>
+
 Os preços da Amazon, do Google Shopping e do Mercado Livre e a nota do Reclame Aqui, sem IA. Crie a chave no [SerpApi](https://serpapi.com/users/sign_up?plan=free): o plano grátis dá buscas todo mês, e o cartão mostra quantas faltam. Cada item da lista gasta uma busca na Amazon, uma no Google Shopping e uma no Mercado Livre, nos que estiverem ligados. O preço fica guardado por 12 horas. A nota de cada loja gasta uma ou duas e vale 30 dias. Desmarcar a Amazon ou o Mercado Livre em **Mais › Lojas**, na aba Online, para de procurar. No Mercado Livre, só produtos novos.
 
 ### Shopee
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/shopee.webp" width="260" alt="As chaves da Shopee"></p>
 
 O App ID e a senha da Open API, em affiliate.shopee.com.br, Open API. Os preços vêm direto da Shopee, sem IA, com «+ frete».
 
 ### AliExpress
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/aliexpress.webp" width="260" alt="As chaves do AliExpress"></p>
+
 O **App Key** e o **App Secret** da API de afiliados. Crie a conta em portals.aliexpress.com, entre em openservice.aliexpress.com com ela, cadastre-se como desenvolvedor afiliado e crie um app. É grátis; a aprovação pode levar alguns dias. Entram só os produtos com 90% ou mais de avaliação positiva.
 
 ### Brave Search
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/brave.webp" width="260" alt="A chave do Brave Search"></p>
+
 Acha o site das lojas que o mapa trouxe sem ele, sem IA. Crie a chave em api-dashboard.search.brave.com, no plano **Search**. O Brave pede um cartão e dá US$ 5 de crédito por mês, cerca de 1.000 buscas. Cada loja sem site gasta uma, e a resposta fica guardada por 30 dias. O EconomIA conta as buscas que fez no mês; o crédito que resta aparece no site do Brave.
 
 ### Instagram
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/instagram.webp" width="260" alt="A chave de acesso do Instagram"></p>
 
 Muito mercado do bairro posta o encarte só no Instagram. O EconomIA olha os posts de oferta dos últimos 8 dias das lojas que você acompanha, pela API oficial, e a IA de fotos lê cada um uma vez. Precisa da IA e dos **Folhetos** ligados. Uma vez só:
 
@@ -475,6 +505,8 @@ Muito mercado do bairro posta o encarte só no Instagram. O EconomIA olha os pos
 O @ de cada loja vem do mapa ou de você, em **Adicionar site de ofertas**. Só contas comerciais ou de criador podem ser lidas.
 
 ### Mercado Livre: categorias
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/mercado-livre.webp" width="260" alt="O Mercado Livre conectado, para quem já tem a chave"></p>
 
 Só para quem já tem a chave de desenvolvedor: o Mercado Livre recusa os cadastros novos, e sem ela a linha não aparece. O EconomIA pergunta em que categoria ele poria cada nome, para conferir o produto. Não lê nada da sua conta.
 
@@ -845,6 +877,8 @@ Antes de limpar a lista, o EconomIA também guarda uma cópia.
 
 ### Se os dados não abrirem
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/dados-nao-abriram.webp" width="260" alt="O cartão Os dados não abriram, no CorrerIA"></p>
+
 Se faltar luz no meio de uma gravação ou o cartão de memória der defeito, o arquivo dos dados pode estragar. O EconomIA guarda uma cópia dele ao lado, que nunca apaga, e volta sozinho ao que há de mais novo que abre: uma versão anterior ou a cópia do dia.
 
 Um cartão onde o EconomIA começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para todos. Se nada abre, o EconomIA não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
@@ -921,9 +955,13 @@ Nos Gráficos, ele fica no alto, à direita.
 
 ### Caixas de seleção
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/lista-modelos.webp" width="260" alt="Uma caixa de seleção aberta, no CorrerIA"></p>
+
 As caixas de seleção (como a IA de cada uso) abrem uma janela com as opções; a atual vem marcada. O Voltar do celular, o **X** ou tocar fora fecham sem mudar nada. No computador, dá para escolher com as setas e o Enter.
 
 ### Campo obrigatório
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/campo-obrigatorio.webp" width="260" alt="Um campo vazio com a borda vermelha, no CorrerIA"></p>
 
 O que não pode ficar vazio tem a borda na cor do módulo: o item, o nome de uma lista e o **A cada** da Reposição. Salvar com ele vazio deixa a borda vermelha até você escrever. No computador, o cursor vai para ele; no celular, o teclado não abre sozinho.
 
@@ -979,7 +1017,7 @@ O passo a passo do site está no manual do CorrerIA.
 - quem faz o EconomIA: **CorrerIA Code**;
 - as **Novidades da versão**: o que mudou nesta e, em **Versões anteriores**, nas cinco de antes;
 - os outros módulos, cada um com uma linha e o link para o GitHub;
-- **Relatar problema**: abre o formulário no GitHub, já com o módulo e a versão;
+- **Relatar problema**: abre o formulário no GitHub, já com o módulo, a versão, o aparelho e como o CorrerIA está instalado. Você confere e conta o que houve;
 - o **Meu GitHub**.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/shield.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Segurança

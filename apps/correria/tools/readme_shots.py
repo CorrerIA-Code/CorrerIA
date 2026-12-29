@@ -124,6 +124,8 @@ def main():
             pg.screenshot(path=f"{SAIDA}/apps.png")
             pg.close()
             pg = pagina("whatsapp")
+            pg.evaluate("""() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);  // o nome da fala de mentira dos testes
+              while (w.nextNode()) w.currentNode.data = w.currentNode.data.replace('Fala simulada (teste)', 'Home Assistant Cloud'); }""")
             pg.screenshot(path=f"{SAIDA}/whatsapp.png")
             pg.close()
             pedido_mcp()

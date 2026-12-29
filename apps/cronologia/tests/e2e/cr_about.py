@@ -66,7 +66,7 @@ async def main():
             gh = a.locator("a.ab-github")
             check(await gh.get_attribute("href") == GH and (await gh.inner_text()).strip() == "Meu GitHub", f"{tag}: Meu GitHub")
             report = await a.locator("a.ab-report").get_attribute("href")
-            check("/issues/new?template=bug_report.yml&module=" in report and "+CronologIA&version=" in report, f"{tag}: Relatar problema opens the form filled in ({report})")
+            check("/issues/new?template=bug_report.yml&module=CronologIA" in report and "=CronologIA&version=" in report, f"{tag}: Relatar problema opens the form filled in ({report})")
             over = await A.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
             inner = await a.evaluate("(el) => { const r = el.renderRoot; const page = r.querySelector('.about').getBoundingClientRect(); return [...r.querySelectorAll('.about .ab-row, .about .ab-github, .about-hero, .about .panel')].filter((x) => { const b = x.getBoundingClientRect(); return b.left < page.left - 1 || b.right > page.right + 1; }).length; }")
             check(over <= 0 and inner == 0, f"{tag}: nothing past the edge ({over}, {inner})")

@@ -99,6 +99,9 @@ export const windowsStyles = css`
   .btn.outline {
     border: 1.5px solid var(--rv-line-strong);
   }
+  a.btn.outline {
+    color: var(--rv-text); /* O que abre outro app é um link: na cor dos outros botões */
+  }
   /* PADROES.md: Apagar sempre em vermelho, o contorno e o texto */
   .btn.danger {
     flex: none;

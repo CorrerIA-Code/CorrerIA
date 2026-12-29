@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.247.2
+
+- **Relatar problema**: o formulário do GitHub abre com o módulo, a versão, o aparelho e como o CorrerIA está instalado.
+
 ## 1.247.1
 
 - **IA**: quando ela recusa um pedido e o GerencIA não sabe explicar por quê, aparece a resposta dela entre aspas, do jeito que veio, muitas vezes em inglês.

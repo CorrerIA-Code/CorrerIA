@@ -16,7 +16,6 @@ import unittest
 import unittest.mock as mock
 import urllib.error
 import zipfile
-from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ROBOT, TABLES = os.path.join(ROOT, "tools", "tables", "robot"), os.path.join(ROOT, "shared", "tables")
@@ -459,7 +458,7 @@ class UpdateTest(WatchBase):
 
         def left():
             path = os.path.join(self.tables, "pending.json")
-            return json.loads(Path(path).read_text(encoding="utf-8")) if os.path.exists(path) else None
+            return json.loads(pathlib.Path(path).read_text(encoding="utf-8")) if os.path.exists(path) else None
         with mock.patch.dict(update.WEEKLY, {update.PHARMACY: lambda *a: ([{"mark": "a"}], weekly, "")}, clear=True), mock.patch.object(update, "run_watch", watching), \
              mock.patch.object(update, "run_official_sites", lambda *a: ([], [], "")), mock.patch.object(update, "run_app_codes", lambda *a: ([], [], "")), \
              mock.patch.object(update, "run_google_limits", lambda *a: google), mock.patch.object(update.datetime, "datetime", Today), \
