@@ -23,6 +23,11 @@ class TomTomFalso(dict):
         lojas.rotas = self
         self.pedidos, self.estado, self.certeza, self.resultados = [], None, 0.98, True
 
+    def __eq__(self, other):
+        return self is other
+
+    __hash__ = None
+
     def get(self, caminho, padrao=None):
         return self.responde if caminho.startswith("/tomtom/") else super().get(caminho, padrao)
 

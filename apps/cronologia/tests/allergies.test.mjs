@@ -1,15 +1,33 @@
 // O que cada pessoa não pode comer (services/allergies.js), o que o store guarda e o que vai no integracao.json para o EconomIA 1.163.0. Tudo
 // inventado.
-import { describe, it, after } from "node:test";
+import { after, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { ALERGIAS, limpaAlergias, nomesDe, outras, alergiasDaCasa } from "../rootfs/app/services/allergies.js";
+import { ALERGIAS, IDS, allergensForScreen, checkAllergens, limpaAlergias, useAllergens, nomesDe, outras, alergiasDaCasa } from "../rootfs/app/services/allergies.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { ICONS } from "../frontend/src/helpers/icons.js";
 import { tmpDir, makeLog } from "./helpers.mjs";
 
 const dirs = [];
 after(() => dirs.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
+
+describe("os alimentos vêm da tabela", () => {
+  const rows = JSON.parse(fs.readFileSync(new URL("../rootfs/app/tables/allergens.json", import.meta.url), "utf8")).data.alergias;
+  after(() => useAllergens());
+  it("um alimento novo entra sem versão nova", () => {
+    checkAllergens({ alergias: rows });
+    const ids = IDS;
+    useAllergens([...rows, { id: "tremoco", nome: "Tremoço", icone: "bean" }]);
+    assert.equal(ids.at(-1), "tremoco", "a mesma lista que a ferramenta da IA guarda");
+    assert.deepEqual(limpaAlergias({ alergias: ["tremoco", "outro"] }), { alergias: ["tremoco"] });
+    assert.deepEqual(allergensForScreen().at(-1), { id: "tremoco", nome: "Tremoço", icone: "bean" });
+    useAllergens();
+    assert.equal(ALERGIAS.length, rows.length);
+  });
+  it("a tabela que perdeu ou repetiu um alimento é recusada", () => {
+    for (const wrong of [null, {}, { alergias: rows.slice(1) }, { alergias: [...rows, rows[0]] }, { alergias: [{ ...rows[0], nome: "" }, ...rows.slice(1)] }, { alergias: [{ ...rows[0], id: "Leite 1" }, ...rows] }]) assert.throws(() => checkAllergens(wrong), /alergias/);
+  });
+});
 
 describe("1.247.0: as alergias da família", () => {
   it("só o que existe na lista, na ordem dela; o escrito em Outra, limpo", () => {

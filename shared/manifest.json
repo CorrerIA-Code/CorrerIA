@@ -85,7 +85,8 @@
    "cronologia": "rootfs/app/tables",
    "gerencia": "app/tables",
    "economia": "app/tables",
-   "correria": "app/tables"
+   "correria": "app/tables",
+   "odisseia": "app/tables"
   }
  },
  "files": {
@@ -639,6 +640,16 @@
    "internet.py": [
     "correria",
     "gerencia",
+    "economia",
+    "odisseia"
+   ],
+   "robots.py": [
+    "correria",
+    "economia"
+   ],
+   "rendered_page.py": [
+    "gerencia",
+    "inventaria",
     "economia"
    ],
    "app_link.py": [
@@ -651,7 +662,8 @@
    "live_tables.py": [
     "correria",
     "gerencia",
-    "economia"
+    "economia",
+    "odisseia"
    ],
    "manual.py": [
     "correria",
@@ -1117,6 +1129,11 @@
     "economia",
     "inventaria"
    ],
+   "test_rendered_page.py": [
+    "gerencia",
+    "economia",
+    "inventaria"
+   ],
    "test_release_notes.py": [
     "correria",
     "gerencia",
@@ -1483,6 +1500,14 @@
    ],
    "home-limits.json": [
     "correria"
+   ],
+   "allergens.json": [
+    "cronologia",
+    "economia"
+   ],
+   "service-addresses.json": [
+    "correria",
+    "odisseia"
    ],
    "bank-notices.json": [
     "gerencia"

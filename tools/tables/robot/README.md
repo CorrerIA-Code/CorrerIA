@@ -1,6 +1,6 @@
 # O robô das tabelas
 
-As tabelas que mudam por fora ficam em `tables/`, neste repositório, e cada casa baixa uma cópia por semana (a dos preços das IAs, por dia). O robô lê os preços das
+As tabelas que mudam por fora ficam em `tables/`, neste repositório, e cada casa baixa uma cópia por dia. O robô lê os preços das
 IAs todo dia e as outras páginas toda quarta. À mão, em **Actions › CorrerIA - Tables › Run workflow**, lê tudo.
 
 | Tabela | O que o robô faz |
@@ -9,7 +9,8 @@ IAs todo dia e as outras páginas toda quarta. À mão, em **Actions › CorrerI
 | `airports.json` | na quarta, a cidade de cada aeroporto com voo comercial, da lista aberta do OurAirports |
 | `holidays.json` | na quarta, compara com a BrasilAPI os feriados deste ano e dos dois que vêm, e abre uma issue quando uma data não bate |
 | `popular-pharmacy.json` | acha o PDF mais novo do Ministério da Saúde, lê, confere e faz o commit sozinho |
-| `vaccines.json`, `investment-tax.json`, `income-tax.json`, `medicine-icms.json` | só vigia: quando a página oficial muda, abre uma issue com o que mudou e onde olhar, uma por mudança |
+| `vaccines.json`, `investment-tax.json`, `income-tax.json`, `medicine-icms.json`, `allergens.json` | só vigia: quando a página oficial muda, abre uma issue com o que mudou e onde olhar, uma por mudança |
+| `service-addresses.json` | os endereços dos serviços: corrige-se à mão quando um muda |
 | `bank-notices.json` | nada: nenhuma página traz as frases dos avisos dos bancos. Corrige-se à mão, com um exemplo novo em `exemplos` |
 
 **Uma lista nova da Farmácia Popular só entra** se a tabela do PDF foi entendida inteira, com pelo menos 25 remédios, e se não some nem entra mais de um terço dos

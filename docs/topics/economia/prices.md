@@ -96,7 +96,7 @@ O preço máximo muda com o ICMS de cada estado, que o EconomIA tira de outra ta
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/tabelas.webp" width="260" alt="O cartão Tabelas"></p>
 
-O ICMS dos remédios em cada estado e a lista da Farmácia Popular mudam por decisão do governo. O EconomIA busca a versão nova uma vez por semana, sem você atualizar o módulo. Em **Mais › Configurações › Dados › Tabelas**, cada linha diz quando a tabela foi conferida e abre a fonte. **Atualizar agora** busca na hora. Sem internet, continua valendo a que está no EconomIA.
+O ICMS dos remédios em cada estado, a lista da Farmácia Popular e os alimentos das **Alergias** mudam por decisão do governo. O EconomIA busca a versão nova uma vez por dia, sem você atualizar o módulo. Em **Mais › Configurações › Dados › Tabelas**, cada linha diz quando a tabela foi conferida e abre a fonte. **Atualizar agora** busca na hora. Sem internet, continua valendo a que está no EconomIA.
 
 ### Como o EconomIA reconhece o produto
 

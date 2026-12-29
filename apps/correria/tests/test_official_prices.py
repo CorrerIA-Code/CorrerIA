@@ -94,7 +94,7 @@ class TestRefresh(Base):
             patch = mock.patch.object(target, name, value)
             patch.start()
             self.addCleanup(patch.stop)
-        weekly = mock.patch.object(tables.WEEKLY, "refresh", lambda force=False: {"changed": [], "failed": []})  # as semanais, no test_weekly_tables
+        weekly = mock.patch.object(tables.OTHERS, "refresh", lambda force=False: {"changed": [], "failed": []})  # as semanais, no test_weekly_tables
         weekly.start()
         self.addCleanup(weekly.stop)
         self.addCleanup(self.restore)
@@ -127,7 +127,7 @@ class TestRefresh(Base):
             S.conferir_modelos()
             S.conferir_modelos()
             self.assertEqual((len(self.site.pedidos), models_dev.called), (1, False), "com a tabela em dia, o models.dev nem é lido")
-            tables.TABLES._tried[tables.AI_PRICES] = (tables.TABLES.clock() - tables.EVERY_DAY - 1, True)
+            tables.TABLES._tried[tables.AI_PRICES] = (tables.TABLES.clock() - tables.TABLES.every - 1, True)
             for company in self.new["empresas"].values():
                 company["lido"] = "2026-01-01"
             self.updated = (TODAY + timedelta(days=2)).isoformat()

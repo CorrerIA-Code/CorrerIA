@@ -66,9 +66,9 @@ class Refresh(Rotas):
     def test_o_atualizar_agora(self):
         S, day = self.S, self.S.hoje_br()
         shown = self.pede("GET", "/api/estado")[1]["tabelas"]
-        self.assertEqual([t["nome"] for t in shown], ["ICMS dos remédios por estado", "Lista da Farmácia Popular"])
+        self.assertEqual([t["nome"] for t in shown], ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias"])
         self.assertTrue(all(t["fonte"].startswith("https://www.gov.br/") for t in shown))
-        self.assertEqual(self.pede("POST", "/api/tabelas", {}), (200, {"changed": [], "failed": 2, "tables": shown}), "sem internet, fica a que estava")
+        self.assertEqual(self.pede("POST", "/api/tabelas", {}), (200, {"changed": [], "failed": 3, "tables": shown}), "sem internet, fica a que estava")
         self.assertTrue(S.confere("Losartana 50 mg"))
         for name in S.TITLES:
             self.site.tables[name] = bundled(name)

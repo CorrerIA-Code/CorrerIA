@@ -1,0 +1,15 @@
+{
+ "name": "service-addresses",
+ "updated": "2026-12-29",
+ "source": "https://github.com/CorrerIA-Code/.github/blob/main/tables/service-addresses.json",
+ "about": "O endereço de cada serviço de fora que os módulos usam sem a pessoa escolher. Cada módulo só aceita um endereço do domínio de sempre.",
+ "data": {
+  "nasa_photo": "https://science.nasa.gov/wp-json/wp/v2/apod-basic",
+  "itad": "https://api.isthereanydeal.com",
+  "cheapshark": "https://www.cheapshark.com/api/1.0",
+  "epic_free_games": "https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions",
+  "open_meteo": "https://api.open-meteo.com",
+  "openweather": "https://api.openweathermap.org",
+  "weatherapi": "https://api.weatherapi.com"
+ }
+}

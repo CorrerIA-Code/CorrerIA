@@ -12,6 +12,7 @@ from data import files as data_files
 from helpers import dates, text_economia as text
 from integrations import web
 import settings
+from shared import robots
 
 # Os folhetos dos sites de encartes (Kimbino, Seus Folhetos). O da semana de cada loja escolhida é lido uma vez pela IA de fotos e guardado
 # até vencer. Nas buscas seguintes os preços vêm do guardado, e os itens novos da lista são casados com as ofertas dele pelo nome, sem IA.
@@ -95,7 +96,7 @@ def agreg_permite(url):
             txt = web.pagina_txt(base + "/robots.txt")
             regras = web.robots_regras(txt)
             # sinal de conteúdo (Cloudflare): "ai-input=no" proíbe mandar o conteúdo para uma IA, que é o que o folheto faz
-            if re.search(r"(?im)^\s*content-signal\s*:.*\bai-input\s*=\s*no\b", txt):
+            if robots.refuses_ai(txt):
                 regras = [("disallow", "/")]
                 motivo = "o site não deixa mandar o conteúdo para IA (ai-input=no)"
                 settings.log(f"{base}: {motivo}")

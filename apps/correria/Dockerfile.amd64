@@ -12,13 +12,16 @@ FROM ghcr.io/m1k1o/neko/intel-google-chrome:3.2.0
 
 USER root
 # o python3 (já vem com o supervisor), o fuso horário e os certificados; o Python precisa ser o 3.12 ou mais novo
+# o usuário reader é o do leitor de página (page_reader.py): sem pasta, sem senha e fora do grupo do Chrome virtual, que guarda o login do Google
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends python3 tzdata ca-certificates lame; \
     lame --version; \
     rm -rf /var/lib/apt/lists/*; \
     python3 -c "import sys, ssl, zlib, json, sqlite3, zoneinfo, http.server, urllib.request; assert sys.version_info >= (3, 12), sys.version"; \
-    rm -f /etc/neko/supervisord/supervisord.rendergroup.conf
+    rm -f /etc/neko/supervisord/supervisord.rendergroup.conf; \
+    useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin reader; \
+    test -x /opt/google/chrome/chrome
 
 # O Chrome da imagem do neko é o do dia em que ela saiu, sem as correções de segurança de depois. O arquivo do ADD só
 # tem o número da versão estável de hoje: quando ele muda, a camada de baixo é refeita e o Chrome vem em dia.

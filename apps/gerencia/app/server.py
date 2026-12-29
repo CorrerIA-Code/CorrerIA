@@ -586,7 +586,7 @@ def rotina():
             usage.publicar_uso_sensor()  # zera na virada do dia e volta depois que o Home Assistant reinicia
             card_limit.uso_registrar(d)  # O uso do limite dos cartões no mês
             quotes.brasilapi_atualizar()  # Os feriados e os bancos
-            tables.TABLES.refresh()  # Uma vez por semana
+            tables.TABLES.refresh()  # Uma vez por dia
         except store.ErroDados:
             pass  # já está no registro
         except Exception as e:  # noqa: BLE001

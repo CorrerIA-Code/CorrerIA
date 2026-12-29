@@ -22,14 +22,16 @@ from ai import prices
 from integrations import notebook
 from integrations import google_sheets
 from integrations import watch_app
+from integrations import page_reader
 from integrations import safe_browsing
 from integrations import tavily
 from integrations import tracked_parcels
 from ai import chat_apps
+from services import page_reading
 from services import sold_item
 from ai import house_voice
 from integrations import youtube
-from ai import answer, app_tools, home_ai, mcp_server, memory, providers, round_tools, screen_chat
+from ai import answer, app_tools, home_ai, mcp_server, memory, page_tool, providers, round_tools, screen_chat
 from data import backup, store
 from integrations import alexa_devices, calendars, home_assistant, notebooks, outside_mcp, spotify_account, spotify_player, youtube_player
 from services import coding, config, from_phone, government_emails, home_alerts, parcel_tracking, parcels, round_steps, scam_check, voice
@@ -80,7 +82,8 @@ ANO = ano.OAno(IND, settings.log)  # O ano da casa, um cartão por app
 FALA = speech_text.Fala(settings.HA_API, settings.TOKEN, settings.log, simulada=settings.DEV and not settings.TOKEN, centrais={speech_text.GEMINI: voice.fala_direta("gemini"), speech_text.CHATGPT: voice.fala_direta("chatgpt")})
 
 
-CENTRAL = central.Central(os.path.join(settings.DATA_DIR, "central.json"), settings.SHARE_DIR, settings.log, registrar=providers.registrar_direta)
+CENTRAL = central.Central(os.path.join(settings.DATA_DIR, "central.json"), settings.SHARE_DIR, settings.log, registrar=providers.registrar_direta,
+                          pages=page_reading.PageReading(depois(config, "ler_config"), page_reader.PageReader(settings.log), settings.log))  # E o Leitor de página
 VENDA = sold_item.Venda(APPS, settings.log)
 CUSTOS = central.Custos(os.path.join(settings.DATA_DIR, "custo_ia.json"), store.ler_json, store._guardar_conta)
 PRICES = prices.Prices(os.path.join(settings.DATA_DIR, "precos_ia.json"), settings.log)
@@ -119,7 +122,8 @@ FERR = ferramentas.Ferramentas(lambda: APPS, settings.log, casa=lambda: app_tool
                                          (app_tools.ALARME_ALEXA_F, lambda args, pessoa: app_tools.ferr_alarme_alexa(args), lambda: alexa_devices.ALEXA.ligada()),
                                          (app_tools.PROGRAMAR_F, coding.ferr_programar, lambda: coding.PROG.tem() and outside_mcp.pedido_de_admin()),
                                          (app_tools.ANDAMENTO_F, lambda args, pessoa: coding.PROG.para_ia(), lambda: coding.PROG.tem() and outside_mcp.pedido_de_admin()),
-                                         (app_tools.E_GOLPE_F, lambda args, pessoa: scam_check.texto_e_golpe(args))])  # o APPS de agora (os testes trocam)
+                                         (app_tools.E_GOLPE_F, lambda args, pessoa: scam_check.texto_e_golpe(args)),
+                                         (page_tool.READ_PAGE, lambda args, pessoa: page_tool.read_page(args), lambda: CENTRAL.pages.is_on())])  # o APPS de agora (os testes trocam)
 
 
 AGENTE = ia.Agente(FERR, home_ai.chamar_ia, settings.log, simulada=settings.DEV and not settings.TOKEN, pesquisar=home_ai.pesquisar_internet, ler=home_ai.ler_arquivo_ia, lembrancas=lambda: [x["texto"] for x in memory.lembrancas()])

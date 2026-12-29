@@ -138,7 +138,7 @@ class TestEscolhas(Base):
         self.g.erros = [fake_google.erro(403, "accessNotConfigured")]
         self.a.atualizar("google_agenda")
         self.assertEqual(self.a.publico()["google_agenda"]["erro"], "Falta ativar a API do Google Agenda. Depois de ativar, espere alguns minutos e toque em Atualizar agora.")
-        self.assertTrue(self.a.publico()["google_agenda"]["link"][1].endswith("calendar-json.googleapis.com"))
+        self.assertRegex(self.a.publico()["google_agenda"]["link"][1], r"calendar-json\.googleapis\.com$")
         self.assertEqual([i["la"] for i in self.site.levados[-1]["google"]["itens"]], [FAMILIA])
         # voltou, com uma a menos e outra com outro nome
         self.g.agendas, self.g.por_pagina = [dict(todas[1], summaryOverride="Casa"), todas[0]], 1

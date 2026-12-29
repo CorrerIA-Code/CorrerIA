@@ -110,7 +110,7 @@ describe("1.221.0: os consertos das telas", () => {
     const cheio = voo({ status: s });
     assert.match(cheio, /<div class="voo-title"><b>LA3021<\/b><span>TST → EXM<\/span><\/div>/);
     const meta = (h) => text(h.match(/<div class="voo-meta">([\s\S]*?)<\/div>/)[1]);
-    const puro = (h) => h.match(/<div class="voo-meta">([\s\S]*?)<\/div>/)[1].replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+    const puro = (h) => h.match(/<div class="voo-meta">([\s\S]*?)<\/div>/)[1].split(/<[^>]*>/).join("").replace(/\s+/g, " ").trim();
     void meta;
     assert.match(puro(cheio), /^Ida · .*5.* · Programado · 14:55 · Terminal 2 · Portão 14 Atrasado 25 min$/);
     assert.match(puro(voo({ nota: "", status: { ...s, atraso_min: 5, terminal_partida: "", portao_partida: "", partida_est: "", partida_prev: "" } })), /^[^·]*5[^·]* · Programado$/, "sem observação, começa pelo dia");
@@ -203,7 +203,7 @@ describe("1.221.0: os consertos das telas", () => {
     for (let i = 0; i < 200 && !(app._home && app._todoLists().length); i++) await new Promise((r) => setTimeout(r, 10)); // o índice e as listas do ResolvIA
     app._app = ((antes) => (k, d) => (k === "event_details" ? true : antes.call(app, k, d)))(app._app); // Local e observações ligado
     const texto = (v) => render(v).html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-    const campos = (v) => [...render(v).html.matchAll(/class="flabel"[^>]*>(?:\s|<svg[\s\S]*?<\/svg>)*([^<]+)/g)].map((m) => m[1].replace(/\s*·.*$/, "").trim());
+    const campos = (v) => [...render(v).html.split(/\s*<svg[^]*?<\/svg>\s*/).join("").matchAll(/class="flabel"[^>]*>([^<]+)/g)].map((m) => m[1].replace(/\s*·.*$/, "").trim());
     const abre = async (kind) => { kind === "tarefa" ? (app._openTodoForm({}), app._setForm({ list: app._todoLists().find((l) => l.features & 64).id })) : kind ? app._openKindForm({ kind }) : app._openForm({}); await new Promise((r) => setTimeout(r, 0)); return app._renderFormSheet(); };
     const janelas = {};
     for (const kind of ["", "tarefa", "remedio", "conta", "rotina", "manutencao"]) janelas[kind || "evento"] = await abre(kind);

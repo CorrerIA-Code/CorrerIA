@@ -109,3 +109,15 @@ def escolher(todas, historico, anexo=None, foco=(), pontos=A.Apps.pontos):
         motivo.append("arquivo")
     ids &= {f["id"] for f in todas}
     return {"ids": ids, "apps": apps, "filtrou": len(ids) < len(todas), "motivo": "; ".join(motivo) or "sem pista"}
+
+
+NOT_SAID = ("ERRO: não abri. Só abro um link que a pessoa mandou ou que apareceu inteiro num resultado desta conversa. Nunca monte um endereço: peça o link à "
+            "pessoa.")
+
+
+def said_link(link, history, results):
+    """O link está escrito, inteiro, na conversa ou no que uma ferramenta devolveu? O endereço que a IA monta poderia levar um dado da casa para fora."""
+    link = str(link or "").strip()
+    texts = [str(m.get("texto") or "") for m in history if isinstance(m, dict)] + [r.split(" → ", 1)[-1] for r in results]
+    end = r"(?![^\s<>\"')\],]*[\w/=&%#?])"  # o endereço acaba ali: um pedaço de outro maior não conta
+    return bool(link) and any(re.search(re.escape(link) + end, text) for text in texts)

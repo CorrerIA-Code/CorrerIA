@@ -8,7 +8,7 @@ import { montar } from "../app/lib/apps.js";
 import { Casa } from "../app/lib/house.js";
 import { Lugar, TEMPO, doTexto, metros, ponto } from "../app/lib/places.js";
 import { Ponte } from "../app/lib/bridge.js";
-import { daWMO, doOpenWeather, doWeatherApi, lerTempo } from "../app/lib/weather.js";
+import { daWMO, doOpenWeather, doWeatherApi, lerTempo, readAddresses } from "../app/lib/weather.js";
 import { CHAVE, ligarTempo } from "./_weather.mjs";
 
 process.env.TZ = "America/Sao_Paulo";
@@ -125,16 +125,23 @@ test("OpenWeather: a chave é testada antes de valer, e o dia sai dos pedaços d
   await assert.rejects(c.lugar.escolher({ fonte: "openweather" }), /limite de consultas do plano grátis/);
 });
 
-test("WeatherAPI.com: três dias, de hora em hora; sem o lugar da casa, a chave fica guardada", async (t) => {
+test("WeatherAPI.com: os dias que o plano manda, de hora em hora; sem o lugar da casa, a chave fica guardada", async (t) => {
   const c = await abrir(t);
   await c.lugar.escolher({ fonte: "weatherapi", chave: CHAVE.weatherapi });
   assert.equal(c.tempo.pedidos.length, 0);
   c.lugar.salvar({ id: "zone.home", ...CAMPINAS });
   await c.lugar.lendo;
-  assert.deepEqual([c.tempo.pedidos[0].q.q, c.tempo.pedidos[0].q.days], ["-22.91,-47.06", "3"]);
+  assert.deepEqual([c.tempo.pedidos[0].q.q, c.tempo.pedidos[0].q.days], ["-22.91,-47.06", "14"]);
   assert.deepEqual([c.estado(TEMPO).state, c.estado(TEMPO).attributes.wind_speed], ["partlycloudy", 11]);
   assert.deepEqual(c.lugar.previsao("daily").map((x) => [x.datetime.slice(0, 10), x.condition, x.temperature, x.precipitation_probability, x.precipitation]), [["2027-01-10", "sunny", 27, 0, 0], ["2027-01-11", "rainy", 28, 40, 3], ["2027-01-12", "rainy", 29, 80, 6]]);
   assert.deepEqual([c.lugar.previsao("hourly")[0].temperature, c.lugar.previsao("hourly").at(-1).condition], [21, "clear-night"]);
+});
+
+test("o endereço de cada serviço vem da tabela, só do domínio de sempre", async () => {
+  const table = (data, status = 200) => async () => new Response(JSON.stringify({ name: "service-addresses", data }), { status });
+  assert.deepEqual(await readAddresses(table({ open_meteo: "https://novo.open-meteo.com/", openweather: "https://openweathermap.org.exemplo.com", weatherapi: "http://api.weatherapi.com" })), { "open-meteo": "https://novo.open-meteo.com" });
+  await assert.rejects(readAddresses(table({}, 404)), /404/);
+  await assert.rejects(readAddresses(async () => new Response("{}")), /não é esta tabela/);
 });
 
 test("o que o serviço do tempo não mandou fica em branco ou em zero, e o que não é resposta vira uma frase", async () => {

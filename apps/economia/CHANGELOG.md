@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.182.0
+
+- **Preço no site da loja**: lê também a página do produto, a de ofertas e o encarte que só aparecem num navegador, com o **Leitor de página** ligado no CorrerIA.
+- **Alergias da família**: a lista de alimentos e as palavras de cada um vêm de uma tabela. Se a Anvisa incluir um, ele aparece sem versão nova.
+- **Tabelas**, em **Mais › Configurações › Dados**: a versão nova chega em um dia, e não em uma semana.
+- **Computador lento**: a tela espera o campo ficar pronto antes de pôr o cursor nele.
+
 ## 1.181.0
 
 - **No computador, é só digitar**: cada tela já abre com o cursor no **Procurar**, e cada janela, no primeiro campo. No celular, o teclado continua abrindo só quando você toca num campo.

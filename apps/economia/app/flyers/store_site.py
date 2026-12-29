@@ -7,7 +7,7 @@ from datetime import datetime
 from ai import requests_economia as requests, search_prompts, usage
 from flyers import aggregators
 from helpers import dates
-from integrations import web
+from integrations import page_browser, web
 from search import results
 import settings
 
@@ -75,15 +75,19 @@ def ler_encarte(loja, cfg):
         pagina, tipo = web.baixar(loja["site"], 3 * 1024 * 1024)
     except Exception as e:  # noqa: BLE001
         raise settings.ErroBusca(settings.com_motivo("não consegui abrir o site", f"{loja['site']}: {e}")) from e
-    dados, texto_pag = [], ""
+    dados, texto_pag, conselho = [], "", ""
     if tipo == "application/pdf" or pagina[:4] == b"%PDF":
         dados.append((pagina, "application/pdf"))
     elif tipo.startswith("image/"):
         dados.append((pagina, tipo))
     else:
         html_txt = pagina.decode("utf-8", "ignore")
-        texto_pag = texto_da_pagina(html_txt)
-        for u in candidatos_encarte(html_txt, loja["site"])[:16]:
+        texto_pag, candidatos = texto_da_pagina(html_txt), candidatos_encarte(html_txt, loja["site"])
+        if not candidatos and len(texto_pag) < 200:  # a página pode só se montar num navegador
+            conselho = page_browser.advice() if page_browser.needs_browser(html_txt) else ""
+            pronta = page_browser.read(loja["site"], html_txt)[0]
+            texto_pag, candidatos = (texto_da_pagina(pronta), candidatos_encarte(pronta, loja["site"])) if pronta else (texto_pag, [])
+        for u in candidatos[:16]:
             if len(dados) >= 6:
                 break
             if not aggregators.agreg_permite(u):  # a imagem pode estar em outro servidor, com o robots.txt dele
@@ -98,7 +102,7 @@ def ler_encarte(loja, cfg):
             elif t in ("image/jpeg", "image/png", "image/webp") and len(dado) >= 45_000:  # logos e ícones são pequenos
                 dados.append((dado, t))
     if not dados and len(texto_pag) < 200:
-        raise settings.ErroBusca("não achei encarte nem ofertas no site")
+        raise settings.ErroBusca("não achei encarte nem ofertas no site" + (f" (ele só abre num navegador).{conselho}" if conselho else ""))
     r = requests.chamar_ai_task(usage.tarefa_ia("encarte"), instrucoes_encarte(loja, texto_pag, len(dados), cfg), uso="fotos",
                        arquivos=dados, prefixo="encarte")
     settings.log(f"encarte de {loja['nome']}: {len(dados)} arquivo(s)")

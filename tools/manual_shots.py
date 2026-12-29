@@ -408,6 +408,7 @@ SHOTS = {
         "air-quality": f"{INTEG} › +Mostrar a qualidade do ar › [Qualidade do ar]",
         "safe-browsing": f"{INTEG} › [Google Safe Browsing]",
         "tavily": f"{INTEG} › [Tavily]",
+        "page-reader": f"{INTEG} › +Abrir páginas num navegador › [Leitor de página]",
         "alexa": "Mais › Alexa",
         "alexa-ajustes": f"{INTEG} › [Alexa]",
         "do-celular": f"{INTEG} › [Mandar do celular]",

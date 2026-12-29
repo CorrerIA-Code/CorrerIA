@@ -229,7 +229,7 @@ async function lugares() {
   const { lugares: lista, raios, celulares, tempo } = await pedir("lugares"), casa = lista.find((x) => x.id === "zone.home"), outros = lista.filter((x) => x !== casa);
   const perto = (m) => (m >= 1000 ? `${m / 1000} km` : `${m} m`), f = tempo.fontes.find((x) => x.id === tempo.fonte);
   const linha = (id, nome, frase, botao) => `<li data-id="${esc(id)}"><span class="nome"><b>${esc(nome)}</b><small>${frase}</small></span><span class="lado"><button class="btn mini" data-editar aria-label="${botao[1]} ${esc(nome)}">${ic(botao[0])}${botao[1]}</button></span></li>`;
-  const doTempo = !casa ? "Primeiro, diga onde fica a casa" : tempo.agora ? `${String(tempo.agora.temp).replace(".", ",")} °C agora` : tempo.erro ? esc(tempo.erro) : "Buscando a previsão…";
+  const doTempo = !casa ? "Primeiro, diga onde fica a casa" : tempo.agora ? `${String(tempo.agora.temp).replace(".", ",")} °C agora${tempo.dias > 1 ? `, com ${tempo.dias} dias de previsão` : ""}` : tempo.erro ? esc(tempo.erro) : "Buscando a previsão…";
   onde.innerHTML = `<h2>${ic("lugar")}Lugares e tempo</h2><p class="lead">Com o lugar da casa, a previsão do tempo aparece nos módulos.</p>
     <ul class="linhas">${linha("zone.home", "Casa", casa ? esc(casa.onde) : "Diga onde ela fica", casa ? ["lapis", "Editar"] : ["mais", "Escolher"])}${outros.map((x) => linha(x.id, x.nome, `${esc(x.onde)} · ${perto(x.raio)}`, ["lapis", "Editar"])).join("")}
     ${linha("tempo", "Previsão do tempo", casa ? `${doTempo} · <a class="site" href="${f.site}" target="_blank" rel="noopener">${f.nome}</a>` : doTempo, ["ajustes", "Mudar"])}</ul>

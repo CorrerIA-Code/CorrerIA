@@ -265,10 +265,9 @@ def generate(key, model, instructions, structure=None, attachments=(), search=Fa
         raise OpenRouterError(400, NO_SEARCH)
     if any(a["tipo"] == "application/pdf" for a in attachments or []):
         raise OpenRouterError(400, NO_PDF)
-    required, loose = [], []
+    schema, loose = P.esquema(structure) if structure else ({"required": []}, [])
     if structure:
-        schema, loose = P.esquema(structure)
-        required, instructions = schema["required"], P._no_texto(instructions, schema)
+        instructions = P._no_texto(instructions, schema)
     images = [{"type": "image_url", "image_url": {"url": f"data:{a['tipo']};base64,{a['base64']}"}} for a in attachments or []]
     content, spent = [{"type": "text", "text": instructions}, *images] if images else instructions, {}
     for _ in range(2):
@@ -284,7 +283,7 @@ def generate(key, model, instructions, structure=None, attachments=(), search=Fa
         if stop == "length":
             raise OpenRouterError(502, "A resposta do modelo do OpenRouter ficou grande demais e foi cortada.", uso=spent)
         data = P.json_do_texto(text) if structure else text
-        if data and (not structure or isinstance(data, dict) and set(required) <= set(data)):
+        if data and (not structure or isinstance(data, dict) and set(schema["required"]) <= set(data)):
             return P.restaurar(data, loose) if structure else data, spent, spent["modelo"]
     raise OpenRouterError(502, BAD_FORMAT, uso=spent)
 

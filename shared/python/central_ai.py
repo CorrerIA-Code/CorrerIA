@@ -44,11 +44,12 @@ _SEM_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # a c
 class Erro(Exception):
     """codigo: gone (a escolhida saiu do central.json ou a opção CorrerIA foi desligada), cota (429), central_negou
     (401 e 403), central_recusou (400), central_fora (502, 503, outro status, sem resposta, tempo esgotado), formato
-    (200 sem data) e invalid_format (os anexos)."""
+    (200 sem data) e invalid_format (os anexos). reason e said: o motivo e a frase do CorrerIA, quando a resposta traz o motivo (o Leitor de
+    página, rendered_page.py)."""
 
-    def __init__(self, codigo, msg):
+    def __init__(self, codigo, msg, reason="", said=""):
         super().__init__(msg)
-        self.codigo = codigo
+        self.codigo, self.reason, self.said = codigo, reason, said
 
 
 def eh_central(ident):
@@ -96,7 +97,7 @@ def _nome(x, ident):
 
 def ler(arq):
     """O central.json conferido: {url, ip_url, rota, ia: [{id, nome, modelo, imagens?, pesquisar?}], pesquisar?: True, falas: {id: {rota, nome, escolhe}}}, ou
-    None sem o arquivo (o CorrerIA sem chave nenhuma, ou não instalado). ia: vazia sem gerar ou sem endereço; falas: as que passam a fala
+    None sem o arquivo (o CorrerIA sem chave nenhuma, ou não instalado). page: a rota do Leitor de página, só com ele ligado. ia: vazia sem gerar ou sem endereço; falas: as que passam a fala
     para texto; escolhe: o pedido diz qual. imagens e pesquisar de cada ia só vêm False: o que aquela não faz."""
     try:
         with open(arq, encoding="utf-8") as f:
@@ -121,7 +122,8 @@ def ler(arq):
                  for x in (f["ia"] if isinstance(f.get("ia"), list) else []) if isinstance(x, dict) and x.get("id") in FALAS}
     elif (url or ip_url) and _rota(t):
         falas = {GEMINI: {"rota": _rota(t), "nome": _nome(t, GEMINI), "escolhe": False}}
-    return {"url": url, "ip_url": ip_url, "rota": rota, "ia": ia, "falas": falas, **({"pesquisar": True} if g.get("pesquisar") is True else {})}
+    page = _rota(c.get("pagina")) if url or ip_url else ""
+    return {"url": url, "ip_url": ip_url, "rota": rota, "ia": ia, "falas": falas, **({"page": page} if page else {}), **({"pesquisar": True} if g.get("pesquisar") is True else {})}
 
 
 def opcoes(arq):
@@ -242,6 +244,8 @@ def _pedir(c, rota, corpo, chave, app, timeout, log, quem="A IA"):
                 resp = e.read()
             except (http.client.HTTPException, OSError):
                 resp = b""  # a explicação veio cortada: fica só o código
+            finally:
+                e.close()
             break
         except (urllib.error.URLError, http.client.HTTPException, OSError) as e:
             falha = e
@@ -261,6 +265,8 @@ def _pedir(c, rota, corpo, chave, app, timeout, log, quem="A IA"):
     erro = re.sub(r"[.!]+$", "", " ".join(out["erro"].split()))[:200] if isinstance(out.get("erro"), str) else ""
     if log:
         log(f"CorrerIA: a central respondeu {status}" + (f" ({erro})" if erro else ""))
+    if isinstance(out.get("motivo"), str):
+        raise Erro("page", erro, out["motivo"][:20], erro)
     if status == 429:
         quando = espera_texto(out["espera"] if out.get("espera") is not None else depois)
         raise Erro("cota", f"O limite do dia no CorrerIA acabou. Tente de novo {'em ' + quando if quando else 'mais tarde'}.")

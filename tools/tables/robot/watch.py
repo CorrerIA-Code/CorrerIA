@@ -43,6 +43,11 @@ def read_links(pattern):
     return read
 
 
+def read_content(url, get):
+    """O texto do meio da página, sem o menu."""
+    return sentences(" ".join(fetch.element_text(_page(url, get), "content-core").split()))
+
+
 def read_section(start, end):
     """O texto da página entre dois títulos."""
     def read(url, get):
@@ -110,6 +115,7 @@ PAGES = [
     ("tax-education", ("income-tax",), "Receita Federal: os limites anuais do imposto de renda de 2026", f"{RECEITA}/2026", read_section("Dedução anual por dependente", "Tabela de Redução Anual")),
     ("tax-years", ("investment-tax", "income-tax"), "Receita Federal: as tabelas de cada ano (a do ano que vem)", RECEITA, read_links(r"/tabelas/20\d\d$")),
     ("icms-columns", ("medicine-icms",), "Anvisa: as alíquotas que a planilha de preços tem", CMED, read_price_columns),
+    ("allergens", ("allergens",), "Anvisa: o que o rótulo tem de dizer, também os alimentos que causam alergia", "https://www.gov.br/anvisa/pt-br/assuntos/alimentos/rotulagem", read_content),
     ("icms-states", ("medicine-icms",), "Brasil Indicadores: o ICMS geral de cada estado (não é fonte oficial: confira na lei do estado)", "https://brasilindicadores.com.br/icms/", read_states),
 ]
 

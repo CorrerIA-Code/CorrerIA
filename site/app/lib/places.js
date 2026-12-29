@@ -8,7 +8,7 @@ import path from "node:path";
 import { pessoaDe } from "./household.js";
 import { gravar, ler } from "./safe-write.js";
 import { Recusa } from "./people.js";
-import { FONTES, acharCidade, lerTempo } from "./weather.js";
+import { FONTES, acharCidade, lerTempo, readAddresses } from "./weather.js";
 
 const MINUTO = 60000, CADA = 30 * MINUTO, DE_NOVO = 5 * MINUTO, VALE = 180 * MINUTO;
 export const RAIOS = [100, 200, 500, 1000];
@@ -38,7 +38,7 @@ export function doTexto(t) {
 
 export class Lugar {
   /** vale(): a base da casa é o site. gente(): as pessoas dele. tudo(): os estados daqui e os das pessoas. mudou(o estado novo, o de antes). */
-  constructor(pasta, { vale = () => true, gente = () => [], tudo = () => [], mudou = () => {}, bases = {}, cidades, buscar = (...a) => fetch(...a), agora = () => Date.now(), log = () => {} } = {}) {
+  constructor(pasta, { vale = () => true, gente = () => [], tudo = () => [], mudou = () => {}, bases = null, cidades, buscar = (...a) => fetch(...a), agora = () => Date.now(), log = () => {} } = {}) {
     Object.assign(this, { vale, gente, tudo, mudou, bases, cidades, buscar, agora, log });
     this.arq = path.join(pasta, "lugares.json");
     this.arqOnde = path.join(pasta, "onde.json");
@@ -47,6 +47,7 @@ export class Lugar {
     this.tempo = null; // {em, agora, horas, dias}
     this.erro = "";
     this.proxima = 0;
+    this.addressesUntil = bases ? Infinity : 0; // os testes dizem os deles
     this.desde = new Map(); // o estado de cada entidade e desde quando
     this.antes = new Map(); // o último estado que os apps viram
     this.relogio = setInterval(() => this.minuto(), MINUTO);
@@ -188,7 +189,7 @@ export class Lugar {
   }
 
   _buscar(fonte, chave) {
-    return lerTempo(fonte, { lat: this.d.casa.lat, lon: this.d.casa.lon, chave, bases: this.bases, buscar: this.buscar });
+    return lerTempo(fonte, { lat: this.d.casa.lat, lon: this.d.casa.lon, chave, bases: this.bases || this.d.enderecos || {}, buscar: this.buscar });
   }
 
   _chegou(t) {
@@ -200,12 +201,25 @@ export class Lugar {
     this.minuto();
   }
 
+  /** Uma vez por dia, o endereço de cada serviço; não veio, de novo em 6 horas. */
+  async _addresses() {
+    if (this.addressesUntil > this.agora()) return;
+    this.addressesUntil = this.agora() + 6 * 60 * MINUTO;
+    try {
+      const enderecos = await readAddresses(this.buscar);
+      this.addressesUntil = this.agora() + 24 * 60 * MINUTO;
+      if (JSON.stringify(enderecos) !== JSON.stringify(this.d.enderecos)) gravar(this.arq, (this.d = { ...this.d, enderecos }));
+    } catch (e) {
+      this.log(`Endereços da previsão do tempo: ${e.message}`);
+    }
+  }
+
   /** De meia em meia hora, a previsão. Falhou: a de antes vale por 3 horas, e tenta de novo em 5 minutos. */
   minuto() {
     if (this.fechado || !this.vale() || !this.d.casa || this.lendo || this.proxima > this.agora()) return this.lendo || Promise.resolve();
     const fonte = this.fonte(), { casa } = this.d;
     this.proxima = this.agora() + DE_NOVO;
-    this.lendo = this._buscar(fonte, this.d.chaves[fonte] || "").then(
+    this.lendo = this._addresses().then(() => this._buscar(fonte, this.d.chaves[fonte] || "")).then(
       (t) => casa === this.d.casa && fonte === this.fonte() && this._chegou(t),
       (e) => {
         if (this.erro !== e.message) this.log(`Previsão do tempo: ${e.message}`);
@@ -292,7 +306,7 @@ export class Lugar {
     return {
       celulares: Object.keys(this.onde).length > 0, lugares: this.lugares.map(({ id, nome, onde, lat, lon, raio }) => ({ id, nome, onde: onde || `${lat.toFixed(4)}, ${lon.toFixed(4)}`, lat, lon, raio })), raios: RAIOS,
       tempo: {
-        fonte: f, erro: this.erro, agora: this.fresco ? { cond: this.tempo.agora.cond, temp: this.tempo.agora.temp } : null,
+        fonte: f, erro: this.erro, agora: this.fresco ? { cond: this.tempo.agora.cond, temp: this.tempo.agora.temp } : null, dias: this.fresco ? this.tempo.dias.length : 0,
         fontes: Object.entries(FONTES).map(([id, x]) => ({ id, nome: x.nome, site: x.site, chaves: x.chaves || "", chave: this.d.chaves[id] ? `••••${this.d.chaves[id].slice(-4)}` : "" })),
       },
     };

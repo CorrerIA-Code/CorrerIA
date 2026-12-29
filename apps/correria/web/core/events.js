@@ -33,6 +33,7 @@ document.addEventListener('click', ev => {
   else if (tem('trk-how')) S.trackHow = abre;
   else if (tem('yt-como')) S.ytComoAberto = abre;  // O Como criar outra chave do YouTube
   else if (tem('ch-como')) (S.chComo = S.chComo || {})[d.dataset.v] = abre;
+  else if (tem('reader-used')) S.readerUsed = abre;
   else if (tem('ch-usado')) S.chUsado = abre;  // O Quem usou, recolhido como o Como criar outra chave
   else if (tem('uso-onde')) S.usoOndeAberto = abre;
   else if (tem('uso-ult')) S.usoAberto = abre;

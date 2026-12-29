@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from ai import requests_inventaria as requests, usage
 from data import clean, files, restore, store
 from helpers import text_inventaria as text
-from integrations import image_search, web_pages
+from integrations import image_search, page_browser, web_pages
 import settings
 import contextlib
 
@@ -118,14 +118,16 @@ def _web_job_run(jid: str, name: str, details: str, entity: str, qty: str = "1",
         job["msg"] = "Conferindo as fotos das páginas…"
         cands: list[tuple[str, str]] = list(found.get("pairs") or [])
         resto: list[tuple[str, str]] = []  # As outras fotos de cada página, depois das primeiras de todas
+        advice = ""  # onde ligar o Leitor de página, quando uma página só aparece num navegador
         with ThreadPoolExecutor(max_workers=6) as ex:
-            futs = [(p, ex.submit(web_pages.page_images, p)) for p in found["pages"]]
+            futs = [(p, ex.submit(web_pages.page_images, p, page_browser.try_read)) for p in found["pages"]]
             for p, f in futs:
                 try:
                     final, imgs = f.result()
                     cands += [(u, final) for u in imgs[:2]]
                     resto += [(u, final) for u in imgs[2:]]
                 except web_pages.WebError as e:
+                    advice = f" {e}" if isinstance(e, page_browser.NeedsBrowser) else advice
                     settings.log.info("busca de fotos: página %s: %s", web_pages.site_of(p), e)
         cands += [(u, "") for u in found["images"]] + resto
         seen, uniq = set(), []
@@ -155,7 +157,7 @@ def _web_job_run(jid: str, name: str, details: str, entity: str, qty: str = "1",
         if job.get("cancelled"):
             return
         if not good:
-            raise settings.ApiError(404, "Não achei fotos desse produto nas páginas que a IA encontrou. Tente buscar só pela marca e o modelo.")
+            raise settings.ApiError(404, "Não achei fotos desse produto nas páginas que a IA encontrou. Tente buscar só pela marca e o modelo." + advice)
         job.update(stage="done", msg="", results=good)
     except settings.ApiError as e:
         job.update(stage="error", msg=e.msg)

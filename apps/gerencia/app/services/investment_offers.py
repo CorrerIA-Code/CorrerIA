@@ -12,7 +12,7 @@ from shared import internet
 from services import rate_opportunities
 from ai import prompts, requests_gerencia as requests, usage
 from data import store
-from integrations import home_assistant
+from integrations import home_assistant, page_browser
 from services import benefits, due_dates, promotions, savings_tips, work_hours
 import settings
 from shared import safe_files
@@ -110,9 +110,13 @@ def ler_pagina_ofertas(url, d):
         settings.log("Ofertas: não abriu", url, e)
         return {**base, "status": "sem_acesso"}
     texto = subscription_tips.html_texto(pagina)
-    trechos = rate_opportunities.trechos_taxa(texto)
+    trechos, falta = rate_opportunities.trechos_taxa(texto), {}
+    if not trechos and usage.ia_ligada(d):  # as taxas podem só aparecer num navegador
+        pronta, falta = page_browser.try_read(url, "Ofertas", pagina)
+        texto = subscription_tips.html_texto(pronta) if pronta else texto
+        trechos = rate_opportunities.trechos_taxa(texto)
     if not trechos:
-        return {**base, "status": "sem_ofertas"}
+        return {**base, "status": "sem_ofertas", **falta}
     if not usage.ia_ligada(d):
         return {**base, "status": "ia_desligada"}
     if not savings_tips.ia_disponivel(d):
@@ -329,6 +333,7 @@ def oport_estado(d, disparar=True):
                          "ofertas": len((paginas.get(p["url"]) or {}).get("ofertas") or []), "em": (paginas.get(p["url"]) or {}).get("em")}
                         for p in dos_bancos] if ia else [],
             "sem_pagina": sem_pagina if ia else [],
+            "navegador": bool(ia) and any((paginas.get(u) or {}).get("navegador") for u in urls) and not page_browser.is_on(),
             "tesouro": {"dia": t.get("dia"), "em": t.get("em"), "erro": t.get("erro"), "fonte": t.get("fonte")},
             "conferindo": disparou or _oport_conferindo.is_set(), "atualizado": c.get("atualizado"),
             **({"progresso": dict(_oport_prog)} if _oport_prog.get("total") else {})}

@@ -32,7 +32,7 @@ from ai import conversation
 from ai import requests_odisseia as requests
 from ai import tools
 from data import backup
-from data import store
+from data import store, tables
 from integrations import catalogs
 from integrations import correria_odisseia as correria
 from integrations import home_assistant
@@ -386,6 +386,7 @@ def main():
     threading.Thread(target=backup.laco_backup, daemon=True).start()
     threading.Thread(target=streaming.laco_streamings, daemon=True).start()
     threading.Thread(target=ACESSO.laco, daemon=True).start()
+    threading.Thread(target=tables.loop, daemon=True).start()
     srv = Servidor(("0.0.0.0", settings.PORTA), Handler)
     settings.log(f"OdisseIA {settings.VERSAO} na porta {settings.PORTA}")
     srv.serve_forever()

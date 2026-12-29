@@ -1,0 +1,110 @@
+{
+ "name": "allergens",
+ "updated": "2026-12-29",
+ "source": "https://www.gov.br/anvisa/pt-br/assuntos/alimentos/rotulagem",
+ "about": "O que a pessoa marca em Alergias: os alimentos que a Anvisa manda destacar no rótulo (RDC 727/2022), mais o glúten e a lactose. etiquetas: como o Open Food Facts chama; tem, costuma e sem: as palavras do nome do produto que dizem que ele tem, que costuma ter e que não tem.",
+ "data": {
+  "alergias": [
+   {
+    "id": "leite",
+    "nome": "Leite",
+    "icone": "milk",
+    "frase": "leite",
+    "etiquetas": ["en:milk"],
+    "tem": "queijos?|mascarpone|mussarela|mucarela|parmesao|ricota|requeijao|iogurtes?|manteiga|nata|creme de leite|leite|leite condensado|doce de leite|chantilly|coalhada|cream cheese|whey|petit suisse",
+    "costuma": "chocolates?|achocolatado|sorvetes?|bolos?|biscoitos?|bolachas?|pudim|panetones?|panettones?|margarina",
+    "sem": "(?:sem|zero|0) leite|vegan[ao]s?|vegeta(?:l|is)|leite de (?:coco|soja|amendoas?|aveia|arroz|castanhas?)|bebida de|manteiga de (?:amendoim|cacau|karite)"
+   },
+   {
+    "id": "lactose",
+    "nome": "Lactose",
+    "icone": "milk-off",
+    "frase": "lactose",
+    "etiquetas": ["en:milk"],
+    "tem": "queijos?|mascarpone|mussarela|mucarela|parmesao|ricota|requeijao|iogurtes?|manteiga|nata|creme de leite|leite|leite condensado|doce de leite|chantilly|coalhada|cream cheese|whey|petit suisse",
+    "costuma": "chocolates?|achocolatado|sorvetes?|bolos?|biscoitos?|bolachas?|pudim|panetones?|panettones?",
+    "sem": "(?:sem|zero|0|baixa) lactose|lacfree|sem leite|vegan[ao]s?|vegeta(?:l|is)|leite de (?:coco|soja|amendoas?|aveia|arroz|castanhas?)|bebida de|manteiga de (?:amendoim|cacau|karite)"
+   },
+   {
+    "id": "gluten",
+    "nome": "Glúten",
+    "icone": "wheat",
+    "frase": "glúten",
+    "etiquetas": ["en:gluten"],
+    "tem": "pao(?! de queijo)|paes(?! de queijo)|bisnaguinhas?|macarrao|espaguete|farinha de trigo|trigo|cervejas?|cevada|malte|centeio|semolina|torradas?|farinha de rosca",
+    "costuma": "bolos?|biscoitos?|bolachas?|cookies?|wafer|empanad[ao]s?|nuggets?|lasanha|nhoque|pizzas?|esfihas?|coxinhas?|salgad(?:inh)?os?|pastel|pasteis|panetones?|panettones?|aveia|granola|massa|molho shoyu|shoyu",
+    "sem": "(?:sem|zero|0) gluten|gluten free|(?:macarrao|espaguete|massa) de (?:arroz|milho)"
+   },
+   {
+    "id": "ovo",
+    "nome": "Ovo",
+    "icone": "egg",
+    "frase": "ovo",
+    "etiquetas": ["en:eggs"],
+    "tem": "ovos?(?! de pascoa)|maionese|omelete|gemas?|claras?",
+    "costuma": "bolos?|panquecas?|pudim|panetones?|panettones?|massa fresca|suspiros?|merengues?",
+    "sem": "sem ovos?|vegan[ao]s?|ovos? de (?:pascoa|chocolate)"
+   },
+   {
+    "id": "amendoim",
+    "nome": "Amendoim",
+    "icone": "bean",
+    "frase": "amendoim",
+    "etiquetas": ["en:peanuts"],
+    "tem": "amendoins?|amendoim|pacocas?|pe de moleque",
+    "costuma": "barra de cereal|barrinhas?|granola",
+    "sem": "sem amendoim"
+   },
+   {
+    "id": "castanhas",
+    "nome": "Castanhas",
+    "icone": "nut",
+    "frase": "castanhas",
+    "etiquetas": ["en:nuts"],
+    "tem": "castanhas?|nozes|noz(?! moscada)|amendoas?|avelas?|pistaches?|macadamias?|nutella|mix de nuts|nuts|marzipa",
+    "costuma": "granola|barra de cereal|barrinhas?|panetones?|panettones?",
+    "sem": "sem castanhas?|castanha portuguesa"
+   },
+   {
+    "id": "soja",
+    "nome": "Soja",
+    "icone": "sprout",
+    "frase": "soja",
+    "etiquetas": ["en:soybeans"],
+    "tem": "soja|tofu|shoyu|misso|edamame",
+    "costuma": "chocolates?|margarina|hamburguer(?:es)?|salsichas?|biscoitos?|bolachas?",
+    "sem": "sem soja|(?:papel|vela) de soja"
+   },
+   {
+    "id": "peixe",
+    "nome": "Peixe",
+    "icone": "fish",
+    "frase": "peixe",
+    "etiquetas": ["en:fish"],
+    "tem": "peixes?|atum|sardinhas?|salmao|tilapias?|bacalhau|merluza|anchovas?|aliche|pescada|truta|cacao em posta",
+    "costuma": "sushi|sashimi|caldo de peixe|molho ingles",
+    "sem": "sem peixe"
+   },
+   {
+    "id": "mar",
+    "nome": "Frutos do mar",
+    "icone": "shell",
+    "frase": "frutos do mar",
+    "etiquetas": ["en:crustaceans", "en:molluscs"],
+    "tem": "camarao|camaroes|lulas?|polvos?|siris?|caranguejos?|lagostas?|lagostins?|mariscos?|mexilhao|mexilhoes|ostras?|vieiras?|frutos do mar|kani",
+    "costuma": "sushi|paella",
+    "sem": "sem frutos do mar"
+   },
+   {
+    "id": "gergelim",
+    "nome": "Gergelim",
+    "icone": "circle-dot",
+    "frase": "gergelim",
+    "etiquetas": ["en:sesame-seeds"],
+    "tem": "gergelim|tahine|tahini",
+    "costuma": "homus|hummus|pao de hamburguer",
+    "sem": "sem gergelim"
+   }
+  ]
+ }
+}

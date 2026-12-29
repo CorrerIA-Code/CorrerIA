@@ -316,7 +316,7 @@ Num investimento aberto:
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/tabelas.webp" width="260" alt="O cartão Tabelas"></p>
 
-Os números acima vêm de uma tabela, que muda quando a lei muda. O GerencIA busca a versão nova toda semana. Em **Mais › Configurações › Dados › Tabelas** ficam o dia em que ela foi conferida e a fonte, e **Atualizar agora** busca na hora. Sem internet, vale a que já está no GerencIA.
+Os números acima vêm de uma tabela, que muda quando a lei muda. O GerencIA busca a versão nova todo dia. Em **Mais › Configurações › Dados › Tabelas** ficam o dia em que ela foi conferida e a fonte, e **Atualizar agora** busca na hora. Sem internet, vale a que já está no GerencIA.
 
 O mesmo cartão tem as outras: o limite da educação no Imposto de renda, as frases dos avisos dos bancos e as datas dos feriados.
 
@@ -542,7 +542,7 @@ Em **Mais › Benefícios**, o que você ganha por pagar um plano ou ter um cart
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/procurar-beneficios.webp" width="260" alt="O cartão Benefícios"></p>
 
-- **Ler com IA**, no Novo benefício e no Editar: um print, uma foto, o PDF do regulamento, um texto ou o endereço da página oficial. Só entra o que está escrito lá. Preço e anuidade não contam. Páginas que só mostram depois do login não dão: mande um print.
+- **Ler com IA**, no Novo benefício e no Editar: um print, uma foto, o PDF do regulamento, um texto ou o endereço da página oficial. Só entra o que está escrito lá. Preço e anuidade não contam. A página que só abre num navegador é lida pelo **Leitor de página** do CorrerIA, com ele ligado. A que só mostra depois do login não dá: mande um print.
 - **Identificar benefícios**, em cada conta de um banco e nas assinaturas: a IA procura o que o site oficial diz hoje. O que ela acha fica **no lugar** do que a conta já tinha, e os usos continuam. Use uma IA com a busca na web: sem ela, a resposta vem de memória e pode estar velha.
 - **Explicar com IA** diz o que é o benefício e para que serve.
 - **Vários de uma vez**: **Todos** ou **Os que faltam**, em segundo plano. Nada é cadastrado sozinho: fica em **Para conferir**. **Procurar sozinho**, em **Mais › Configurações › Opções › Benefícios**, faz isso no **Horário** e **A cada** 7, 15 ou 30 dias, ou **Outro**, de 1 a 365, e avisa **Quem recebe**. Três falhas seguidas da IA param a procura, com o porquê.
@@ -575,7 +575,7 @@ No crédito com o débito, a média é a soma: «faltam R$ 500 · média R$ 2.50
 
 O GerencIA acha as assinaturas nos seus fixos e nas faturas e confere se o plano anual sai mais barato. Hoje ele reconhece Home Assistant Cloud, Claude, Spotify, Microsoft 365 e Deezer. Também avisa quando uma categoria fica bem acima da média dos 3 meses anteriores.
 
-- O preço vem da página oficial, lida pela IA, e só vale se estiver escrito lá e bater com o que você paga. Em dólar, há uma folga para o IOF e o câmbio.
+- O preço vem da página oficial, lida pela IA (a que só abre num navegador, pelo **Leitor de página** do CorrerIA), e só vale se estiver escrito lá e bater com o que você paga. Em dólar, há uma folga para o IOF e o câmbio.
 - A dica mostra a **economia real** por ano: o desconto menos o que o dinheiro renderia investido. Se empatar, ela não aparece.
 - **Mudar para anual**, depois de trocar no site do serviço, troca o fixo. **Agora não** esconde; **Mostrar dispensadas**, em Mais › Índices e oportunidades, traz de volta.
 - **Conferir sozinho**, em **Mais › Configurações › Opções › Dicas de economia** (ligado de início): toda semana, a cada 15 dias, todo mês (de início) ou **Outro**, de 1 a 365 dias, sempre a partir das 8h. Uma assinatura nova é conferida logo. **Conferir agora**, em **Mais › Índices e oportunidades › Dicas de economia**, diz também por que uma assinatura não virou dica.
@@ -605,7 +605,7 @@ Com a IA ligada, as Oportunidades começam pelas assinaturas com preço promocio
 O GerencIA confere no **Horário** e **a cada** quantos dias você escolher em **Mais › Configurações › Opções › Oportunidades**, ou no **Conferir agora**.
 
 - **Nos seus aparelhos**: com o InventarIA, ficam só as que funcionam na TV, no videogame ou no celular.
-- Vale o preço em reais por tempo limitado e mais barato que o de sempre, escrito na página. O GerencIA abre a página oficial; quando ela não mostra o preço, a IA **Para pesquisar na internet** procura, de 3 em 3 dias, e a linha diz **pela busca da IA** e onde foi visto.
+- Vale o preço em reais por tempo limitado e mais barato que o de sempre, escrito na página. O GerencIA abre a página oficial, também a que só mostra o preço num navegador, com o **Leitor de página** do CorrerIA ligado. Quando ela não mostra o preço, a IA **Para pesquisar na internet** procura, de 3 em 3 dias, e a linha diz **pela busca da IA** e onde foi visto.
 - **Promoções de parceiros**: as mesmas regras, em lojas, bancos e operadoras. O plano anual só entra com o desconto escrito na página.
 - Cada promoção diz por quantos meses, para quem vale e até quando, e quanto você paga hoje. **Sem como conferir** mostra as que não deram, com o motivo.
 - A nova aparece nos **Avisos** por 7 dias. As promoções costumam valer para quem assina pela primeira vez ou volta: confira antes.
@@ -898,6 +898,23 @@ O **‹** antes do título volta para o menu do Adicionar.
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/ano-da-casa.webp" width="260" alt="O ano da casa"></p>
 
 Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números dos **Gráficos** daqui, cada um com o sinal de bom ou ruim. A página **O ano da casa** do CorrerIA usa os mesmos números, ano a ano. Ele só lê.
+
+### Páginas que só abrem num navegador
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/page-reader.webp" width="260" alt="O cartão Leitor de página, no CorrerIA"></p>
+
+Alguns sites mandam uma página em branco, que só se monta num navegador. O GerencIA pede essa página ao **Leitor de página** do CorrerIA, só quando a leitura de sempre não acha o que procurava:
+
+- o endereço que você cola no **Ler com IA** dos Benefícios e das Milhas;
+- a página de preços de uma assinatura, nas **Dicas de economia** e nas **Assinaturas em promoção**;
+- a página de ofertas de um banco, nas **Oportunidades**.
+
+Para ligar:
+
+1. No GerencIA, ligue **Usar com o CorrerIA** em **Mais › Configurações › Integrações › CorrerIA**.
+2. No CorrerIA, ligue **Abrir páginas num navegador**, no cartão **Leitor de página** das Integrações dele.
+
+Quando uma página precisa do leitor e ele está desligado, o GerencIA diz isso. O site que fecha a página para programas, pede verificação de robô ou pede login continua de fora.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/activity.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sensores no Home Assistant
 

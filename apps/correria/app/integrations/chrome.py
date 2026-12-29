@@ -771,8 +771,9 @@ def _ws_ler_exato(sock, n, buf):
     return out
 
 
-def _ws_ler_mensagem(sock, buf):
-    partes = []
+def _ws_ler_mensagem(sock, buf, maximo=None):
+    """Uma mensagem inteira. maximo: a que passa disso (em bytes) derruba a ligação, em vez de encher a memória."""
+    partes, total = [], 0
     while True:
         b1, b2 = _ws_ler_exato(sock, 2, buf)
         fin = bool(b1 & 0x80)
@@ -783,6 +784,9 @@ def _ws_ler_mensagem(sock, buf):
             ln = struct.unpack("!H", _ws_ler_exato(sock, 2, buf))[0]
         elif ln == 127:
             ln = struct.unpack("!Q", _ws_ler_exato(sock, 8, buf))[0]
+        total += ln
+        if maximo and total > maximo:
+            raise OSError("resposta grande demais do navegador")
         mask = _ws_ler_exato(sock, 4, buf) if masked else b""
         carga = _ws_ler_exato(sock, ln, buf) if ln else b""
         if masked:
@@ -804,15 +808,16 @@ _JS_TOCANDO = """(() => { const docs = [document]; for (const f of document.quer
   return docs.some(d => [...d.querySelectorAll('video, audio')].some(m => !m.paused && !m.ended && m.readyState > 2)); })()"""
 
 
-def _cdp_comando(ws_url, metodo, params=None, timeout=12):
-    """Envia um comando CDP via WebSocket estritamente local e devolve o campo 'result'."""
+def _cdp_ligar(ws_url, timeout):
+    """A ligação com o DevTools, só na própria máquina: (o soquete, o que já chegou)."""
     p = urllib.parse.urlparse(str(ws_url or ""))
     if p.scheme != "ws" or p.hostname not in ("127.0.0.1", "localhost") or not p.port:
         raise ValueError("Endereço CDP inválido.")
     caminho = p.path + (f"?{p.query}" if p.query else "")
     chave = base64.b64encode(secrets.token_bytes(16)).decode("ascii")
     esperado = base64.b64encode(hashlib.sha1((chave + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode("ascii")).digest()).decode("ascii")
-    with socket.create_connection((p.hostname, p.port), timeout=timeout) as sock:
+    sock = socket.create_connection((p.hostname, p.port), timeout=timeout)
+    try:
         sock.settimeout(timeout)
         req = (f"GET {caminho or '/'} HTTP/1.1\r\nHost: {p.hostname}:{p.port}\r\nUpgrade: websocket\r\n"
                f"Connection: Upgrade\r\nSec-WebSocket-Key: {chave}\r\nSec-WebSocket-Version: 13\r\n\r\n")
@@ -828,6 +833,16 @@ def _cdp_comando(ws_url, metodo, params=None, timeout=12):
         del buf[:idx + 4]
         if " 101 " not in cab.splitlines()[0] or esperado not in cab:
             raise ValueError("handshake CDP recusado pelo navegador.")
+        return sock, buf
+    except BaseException:
+        sock.close()
+        raise
+
+
+def _cdp_comando(ws_url, metodo, params=None, timeout=12):
+    """Envia um comando CDP via WebSocket estritamente local e devolve o campo 'result'."""
+    sock, buf = _cdp_ligar(ws_url, timeout)
+    with sock:
         payload = json.dumps({"id": 1, "method": metodo, "params": params or {}}).encode("utf-8")
         _ws_enviar(sock, 1, payload)
         for _ in range(40):

@@ -152,6 +152,7 @@ class _PageImages(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.metas: list[tuple[int, str]] = []
         self.ld: list[str] = []
+        self.shown: list[tuple[str, str]] = []  # (o endereço, o texto) das fotos à vista
         self.title = ""
         self._mode = None
         self._buf: list[str] = []
@@ -164,6 +165,8 @@ class _PageImages(HTMLParser):
                 self.metas.append((self.META[key], a["content"]))
         elif tag == "link" and "image_src" in a.get("rel", "").lower() and a.get("href"):
             self.metas.append((4, a["href"]))
+        elif tag == "img" and (a.get("src") or a.get("data-src")) and a.get("alt"):
+            self.shown.append((a.get("src") or a["data-src"], a["alt"]))
         elif tag == "script" and "ld+json" in a.get("type", "").lower():
             self._mode, self._buf = "ld", []
         elif tag == "title" and not self.title:
@@ -224,24 +227,38 @@ def _fix_url(u, base="") -> str | None:
     return u if u.startswith(("https://", "http://")) and len(u) <= 1000 and " " not in u else None
 
 
-def page_images(url: str):
-    """Fotos declaradas pela página do produto. Devolve (url final, [fotos])."""
+def page_images(url: str, render=None):
+    """Fotos declaradas pela página do produto. Devolve (url final, [fotos]). render(endereço, HTML): a mesma página depois de pronta num navegador (""
+    quando não dá), pedida só quando a leitura daqui não achou foto."""
     final, ctype, body = web_get(url, WEB_PAGE_MAX, "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5")
     if ctype.startswith("image/"):
         return final, [final]
+    page = body.decode("utf-8", "replace")
+    found = declared_images(page, final)
+    if not found and render:
+        rendered = render(final, page)
+        found = declared_images(rendered, final, shown=True) if rendered else []
+    return final, found
+
+
+def declared_images(page: str, final: str, shown=False) -> list[str]:
+    """As fotos do produto que o HTML declara, até 4. shown: sem nenhuma, valem as que a página mostra com o nome dela no texto da foto."""
     p = _PageImages()
     try:
-        p.feed(body.decode("utf-8", "replace"))
+        p.feed(page)
         p.close()
     except Exception:  # noqa: BLE001  HTML quebrado: fica com o que já leu
         pass
     found = [u for raw in p.ld for u in _ld_images(raw)] + [u for _, u in sorted(p.metas, key=lambda m: m[0])]
+    if shown and not found:
+        words = lambda t: set(re.findall(r"\w{3,}", t.lower()))
+        found = [src for src, alt in p.shown if len(words(alt) & words(p.title)) >= 2]
     out = []
     for raw in found:
         u = _fix_url(raw, final)
         if u and u not in out:
             out.append(u)
-    return final, out[:4]
+    return out[:4]
 
 
 def image_kind(b: bytes) -> str | None:

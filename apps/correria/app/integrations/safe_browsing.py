@@ -163,8 +163,7 @@ class Checker:
             return [], []
         if not found:
             return [], [f"{'O link não está' if len(links) == 1 else 'Os links não estão'} na lista de sites suspeitos do Google. Isso não prova que é seguro."]
-        name = lambda link: scam_signs.shown_host(link)  # noqa: E731
-        return [f"O site **{name(link)}** está na lista do Google como {KINDS[kind]}. Aviso dado pelo Google: {ADVISORY}" for link, kind in found.items()], []
+        return [f"O site **{scam_signs.shown_host(link)}** está na lista do Google como {KINDS[kind]}. Aviso dado pelo Google: {ADVISORY}" for link, kind in found.items()], []
 
 
 def test_key(key):

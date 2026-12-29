@@ -13,6 +13,7 @@ Cole o link de uma receita, e a folha sai pronta. Ligue antes a chave **Mais ›
 A folha leva o nome, a foto, o rendimento, o tempo, os ingredientes, o modo de preparo e, no fim, o link do site. Ela serve ao **Cardápio da semana** e ao **Pôr na lista de compras**.
 
 - A maioria dos sites entrega a receita arrumada, e a IA não é usada. Nos outros, a IA lê o texto da página, e o pedido aparece no **Uso da IA** como «Ler receita de um site».
+- O site que manda a página em branco, que só se monta num navegador, é lido pelo **Leitor de página** do CorrerIA, com ele ligado.
 - Vídeos e redes sociais (Instagram, TikTok, YouTube, Facebook) ficam de fora.
 - Se o site não deixar o MemorIA ler a página, copie o texto da receita e use **Colar mensagem**.
 - O MemorIA só abre endereços da internet. Um endereço da rede da casa é recusado.

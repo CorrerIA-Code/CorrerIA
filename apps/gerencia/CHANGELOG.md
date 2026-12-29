@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.240.0
+
+- **Páginas que só aparecem num navegador**: os benefícios, as milhas, o plano anual, as promoções e as ofertas dos bancos são lidos também nelas, com o **Leitor de página** ligado no CorrerIA.
+- **Tabelas**, em **Mais › Configurações › Dados**: a versão nova chega em um dia, e não em uma semana.
+- **Computador lento**: a tela espera o campo ficar pronto antes de pôr o cursor nele.
+
 ## 1.239.0
 
 - **O aviso do banco que o GerencIA não entendeu aparece no Agora.** Quando o banco muda a frase, a compra não some mais: toque em **avisos do banco que não entendi** e diga **É uma compra** ou **Não é**. Os próximos avisos iguais seguem a sua resposta. A frase fica só no GerencIA, por até 7 dias. O que ele aprendeu está em **Mais › Configurações › Integrações › Compras do cartão**.

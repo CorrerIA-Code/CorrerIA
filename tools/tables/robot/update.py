@@ -20,7 +20,7 @@ import watch
 BRASILIA = datetime.timezone(datetime.timedelta(hours=-3))
 ALIVE_DAYS = 28  # o GitHub desliga a ação agendada de um repositório parado há 60 dias: o dia da conferência é gravado antes disso
 WHAT_TO_DO = ("**O que fazer:** abra a página, veja se {tables} muda e, se mudar, corrija a tabela e ponha o dia de hoje em `updated`. "
-              "As casas recebem em até uma semana. Se não mudar nada, feche esta issue.")
+              "As casas recebem em até um dia. Se não mudar nada, feche esta issue.")
 
 
 def say(text):

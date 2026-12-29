@@ -1,5 +1,11 @@
 # Mudanças
 
+## 2.206.1
+
+- **Tabelas**, em **Mais › Configurações › Dados**: a versão nova chega em um dia, e não em uma semana.
+- **Agora**, no computador: o nome comprido de um feriado quebra a linha em vez de cortar.
+- **Computador lento**: a tela espera o campo ficar pronto antes de pôr o cursor nele.
+
 ## 2.206.0
 
 - **Tabelas**, em **Mais › Configurações › Dados**: as datas dos feriados para quando falta internet. Um feriado novo por lei chega sem versão nova. Aparece com alguma repetição em **Somente dias úteis**.

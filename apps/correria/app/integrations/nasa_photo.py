@@ -1,6 +1,7 @@
-"""A foto de astronomia que a NASA escolhe a cada dia (APOD), pelo guia deles de 2026: science.nasa.gov/wp-json/wp/v2/apod-basic. O endereço antigo, o
-api.nasa.gov/planetary/apod, saiu do ar em 01/12/2026. O novo não tem chave nem limite publicado: aqui é um pedido por dia e uma cópia da foto, que a tela
+"""A foto de astronomia que a NASA escolhe a cada dia (APOD), pelo guia deles de 2026: science.nasa.gov/wp-json/wp/v2/apod-basic. O endereço vem da tabela dos
+serviços: o antigo, o api.nasa.gov/planetary/apod, saiu do ar em 01/12/2026. O novo não tem chave nem limite publicado: aqui é um pedido por dia e uma cópia da foto, que a tela
 pega do app. O pedido traz os últimos dias: no dia de vídeo, vale a foto mais nova. O nome de quem fez vem em HTML e aparece junto da foto."""
+import contextlib
 import hashlib
 import html
 import http.client
@@ -16,7 +17,6 @@ import urllib.request
 
 from shared import internet
 
-API = os.environ.get("CORRERIA_NASA", "https://science.nasa.gov/wp-json/wp/v2/apod-basic")
 LATEST = 5  # um vídeo por semana, mais ou menos: cinco dias sempre têm uma foto
 MAX_LIST, MAX_PHOTO = 2 * 1024 * 1024, 20 * 1024 * 1024
 SIDE = 1920  # o lado maior: a de tamanho inteiro passa de 10 MB, e a Tela cheia não mostra a diferença
@@ -97,8 +97,8 @@ def describe(page):
 class NasaPhoto:
     """A foto guardada na pasta: photo.json e a cópia. is_on: há o quadro? translate(título, explicação) → (título, texto), ou None sem IA."""
 
-    def __init__(self, folder, is_on, translate, log=print, opener=_open):
-        self.folder, self.is_on, self.translate, self.log, self.open = folder, is_on, translate, log, opener
+    def __init__(self, folder, is_on, translate, address, log=print, opener=_open):
+        self.folder, self.is_on, self.translate, self.address, self.log, self.open = folder, is_on, translate, address, log, opener
         self.wake, self._one = threading.Event(), threading.Lock()
 
     def _path(self, name):
@@ -171,7 +171,7 @@ class NasaPhoto:
 
     def _fetch(self, s):
         try:
-            photo, s["latest"] = newest(json.loads(self.open(f"{API}?page=1&per_page={LATEST}", MAX_LIST)))
+            photo, s["latest"] = newest(json.loads(self.open(f"{self.address()}?page=1&per_page={LATEST}", MAX_LIST)))
         except ValueError:
             raise NasaError(SILENT) from None
         if not photo:
@@ -189,17 +189,15 @@ class NasaPhoto:
             s.pop(k, None)
         s.update({k: photo[k] for k in ("day", "title", "credit", "about")}, id=photo_id, kind=kind)
         if ID_RE.match(str(old or "")):
-            try:
+            with contextlib.suppress(OSError):
                 os.remove(self._path(old))
-            except OSError:
-                pass
 
     def _put_in_portuguese(self, s):
         done = self.translate(s["title"], s["about"])
         if done is None:  # sem IA: nada a tentar
             return
         s["tries"] = (s.get("tries") or 0) + 1
-        if done:
+        if done[0]:
             s.update(titulo=plain(done[0], 120), texto=plain(done[1], 600))
         self._write("photo.json", json.dumps(s, ensure_ascii=False).encode())
 

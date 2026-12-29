@@ -77,7 +77,6 @@ import json
 
 def lugares_pdf(dados):
     """Onde fica cada texto de um PDF feito pelo pdf.py, página por página: [(x, y, tamanho, texto)], o y contado do alto da folha."""
-    import re
     import zlib
     altura = float(re.search(rb"/MediaBox \[0 0 [\d.]+ ([\d.]+)\]", dados).group(1))
     paginas = []

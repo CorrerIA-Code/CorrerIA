@@ -176,7 +176,7 @@ class TestProvedor(ComOpenAI, unittest.TestCase):
                                  (erro(400, "invalid_value"), 502, "não aceitou"), (erro(503, "x", x_should_retry="false"), 503, "fora do ar"),
                                  (erro(429, "slow_down", x_should_retry="false"), 429, "pediu para esperar")):
             self.dormidas.clear()
-            self.openai(r)
+            self.openai(r, *([r] if status == 502 else []))  # o pedido recusado vai mais uma vez, sem o que é de teste
             with self.assertRaisesRegex(P.ErroProvedor, frase) as e:
                 P.gerar_chatgpt(CHATGPT, "gpt-6.2-sol", "x")
             self.assertEqual((e.exception.status, self.dormidas), (status, []), frase)

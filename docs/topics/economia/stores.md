@@ -57,7 +57,7 @@ A busca só chama a IA para o que faltar. A ordem:
 
 1. As lojas perto de casa, pelo OpenStreetMap e, com a chave, pelo Google. Uma vez por semana.
 2. O site das lojas que vieram sem ele, pelo Brave Search ou pela IA. Uma vez por mês.
-3. O preço no site da loja, na busca dela, nas páginas de produto ou na página de ofertas.
+3. O preço no site da loja, na busca dela, nas páginas de produto ou na página de ofertas. A página que só mostra o preço num navegador é lida pelo **Leitor de página** do CorrerIA, com ele ligado.
 4. A Amazon, o Google Shopping, o Mercado Livre, a Shopee e o AliExpress, com as chaves.
 5. O folheto da semana e o Instagram.
 6. A IA: as ofertas, os cupons, os marketplaces e o que ainda falta.

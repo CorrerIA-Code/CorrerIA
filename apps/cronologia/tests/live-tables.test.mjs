@@ -40,15 +40,15 @@ describe("as tabelas que mudam por fora", () => {
     assert.deepEqual(open().data("taxes"), { value: 2 });
     assert.deepEqual(t.list({ taxes: "Impostos" }), [{ nome: "Impostos", conferida: "2026-12-20", fonte: "https://exemplo.org" }]);
   });
-  it("uma vez por semana; falhou, de novo em 6 horas; o Atualizar agora não espera", async () => {
+  it("uma vez por dia; falhou, de novo em 6 horas; o Atualizar agora não espera", async () => {
     const t = open();
     await t.refresh();
     fs.utimesSync(path.join(dir, "b", "taxes.json"), NOW / 1000, NOW / 1000);
-    now = NOW + 6 * 24 * HOUR;
+    now = NOW + 22 * HOUR;
     await t.refresh();
     await open().refresh();
     assert.equal(asked.length, 1);
-    now = NOW + 7 * 24 * HOUR;
+    now = NOW + 24 * HOUR;
     reply = null;
     assert.deepEqual(await t.refresh(), { changed: [], failed: ["taxes"] });
     now += 5 * HOUR;

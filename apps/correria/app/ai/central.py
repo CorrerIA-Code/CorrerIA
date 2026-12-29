@@ -7,6 +7,8 @@ share/correria/central.json (sem segredo: o endereço e as rotas) e atende:
 ai_task.generate_data.
 - POST /api/central/transcrever {audio, ia?} → {texto, modelo, uso}: o Falar dos apps; com vozes: true (só o Gemini, até VOZES_S
 segundos), também vozes: [{voz, texto}].
+- POST /api/central/pagina {url} → {url, titulo, texto, html, status, leitor, nome}: uma página que só se monta num navegador, pelo Leitor de página
+(page_reading.py). Não usa chave de IA: vale com ele ligado, mesmo sem dividir as chaves.
 
 Cada pedido leva Authorization: Bearer <a chave do correria.json do app> (comparada em tempo constante) e X-App: <o id do app>. 401: a
 chave não confere; 403: «Os apps podem usar estas chaves» está desligada; 429 {espera}: o limite do dia ou do minuto do app; 503: sem a
@@ -25,15 +27,17 @@ import time
 from datetime import date, datetime, timedelta
 
 from integrations import apps as A
+from integrations.page_reader import Refused
+from services.page_reading import ENGINES
 from shared import speech_text as F
 from ai import openrouter
 from ai import provider_apis as P
 
 ROTAS = {"/api/central/embeddings": "embeddings", "/api/central/buscar": "buscar", "/api/central/gerar": "gerar",
-         "/api/central/transcrever": "transcrever"}
+         "/api/central/transcrever": "transcrever", "/api/central/pagina": "pagina"}
 FAMILIA = {k: nome for k, nome, _ in A.FAMILIA}
-LIMITES_PADRAO = {"gerar": 200, "buscar": 30, "transcrever": 100, "embeddings": 600}  # por app e por dia; embeddings, textos por minuto
-LIMITES_OPCOES = {"gerar": (50, 100, 200, 500, 1000), "buscar": (10, 30, 60, 100), "transcrever": (50, 100, 200, 300), "embeddings": (100, 300, 600, 1200)}
+LIMITES_PADRAO = {"gerar": 200, "buscar": 30, "transcrever": 100, "embeddings": 600, "pagina": 30}  # por app e por dia; embeddings, textos por minuto
+LIMITES_OPCOES = {"gerar": (50, 100, 200, 500, 1000), "buscar": (10, 30, 60, 100), "transcrever": (50, 100, 200, 300), "embeddings": (100, 300, 600, 1200), "pagina": (10, 30, 60, 100)}
 VOZES_S = 390  # A parte de uma conversa gravada (6 min e meio: em base64, ainda cabe nos 20 MB de um pedido ao Google)
 MAX_TEXTOS = 100
 MAX_LETRAS = 2000
@@ -47,6 +51,8 @@ PADRAO = {"claude": P.CLAUDE_PADRAO, "gemini": P.GEMINI_PADRAO, "chatgpt": P.CHA
 # As que pesquisam na internet (o OpenRouter, não). Sem a ia no pedido (o contrato de antes), a busca vai pela primeira destas que tem a chave
 ORDEM_BUSCA = ("gemini", "claude", "chatgpt")
 DIAS_CUSTO = 120
+HERE = "correria"  # a Conversa, as IAs conectadas e o Testar também contam no limite do Leitor de página
+PAGE_STATUS = {"link": 400, "desligado": 403, "sem_leitor": 503, "ocupado": 503}  # o resto é do site: 502
 
 
 def limites(v):
@@ -103,9 +109,10 @@ def tarefa(app, nome):
     return "" if t.replace(" ", "") in (str(app).lower(), "") else t
 
 class Central:
-    def __init__(self, arq, share_dir, log=print, registrar=None, agora=time.time):
+    def __init__(self, arq, share_dir, log=print, registrar=None, agora=time.time, pages=None):
         """arq: /data/central.json (as contas do dia de cada app e quando cada um usou); registrar(tipo, modelo, uso,
-        segundos, erro): o Uso da IA."""
+        segundos, erro): o Uso da IA; pages: o Leitor de página (page_reading.PageReading)."""
+        self.pages = pages
         self.arq, self.share_dir, self.log, self.agora = arq, share_dir, log, agora
         self.registrar = registrar or (lambda *a, **k: None)
         self.trava = threading.Lock()
@@ -117,10 +124,10 @@ class Central:
         return os.path.join(self.share_dir, "correria", "central.json")
 
     @staticmethod
-    def info(cfg, url, ip_url):
+    def info(cfg, url, ip_url, page=False):
         """O que vai no central.json (nenhum segredo). Desligada, só versao, url e ip_url; sem a chave do Gemini, sem
         embeddings nem buscar; em ia, só os provedores com chave (imagens e pesquisar false: o que aquela IA não faz)."""
-        out = {"versao": 1, "url": url, "ip_url": ip_url}
+        out = {"versao": 1, "url": url, "ip_url": ip_url, **({"pagina": {"rota": "/api/central/pagina"}} if page else {})}
         if not cfg.get("central_apps"):
             return out
         if cfg.get("gemini_chave"):
@@ -143,14 +150,14 @@ class Central:
         return out
 
     def publicar(self, cfg, url, ip_url):
-        """Grava o central.json (de uma vez: o temporário e o replace); sem chave nenhuma, tira o arquivo."""
-        arq = self.arq_publico
+        """Grava o central.json (de uma vez: o temporário e o replace); sem chave nenhuma nem o Leitor de página, tira o arquivo."""
+        arq, page = self.arq_publico, bool(self.pages and self.pages.is_on(cfg))
         try:
-            if not any(cfg.get(f"{prov}_chave") for prov in NOME_IA):
+            if not page and not any(cfg.get(f"{prov}_chave") for prov in NOME_IA):
                 if os.path.exists(arq):
                     os.remove(arq)
                 return None
-            d = dict(self.info(cfg, url, ip_url), gravado_em=datetime.now().astimezone().isoformat(timespec="seconds"))
+            d = dict(self.info(cfg, url, ip_url, page), gravado_em=datetime.now().astimezone().isoformat(timespec="seconds"))
             _gravar_json(arq, d, 0o644)
             return d
         except OSError as e:
@@ -202,8 +209,9 @@ class Central:
     def usado(self):
         """Quem usou a central e quando: [{app, nome, servico, quando, hoje}], o mais recente primeiro."""
         e = self._estado()
-        out = [{"app": a, "nome": FAMILIA.get(a, a), "servico": s, "quando": q, "hoje": (e["dia"]["contas"].get(a) or {}).get(s, 0)}
-               for a, srv in e["usado"].items() if a in FAMILIA and isinstance(srv, dict) for s, q in srv.items() if s in LIMITES_PADRAO]
+        names = {**FAMILIA, HERE: "CorrerIA"}
+        out = [{"app": a, "nome": names[a], "servico": s, "quando": q, "hoje": (e["dia"]["contas"].get(a) or {}).get(s, 0)}
+               for a, srv in e["usado"].items() if a in names and isinstance(srv, dict) for s, q in srv.items() if s in LIMITES_PADRAO]
         return sorted(out, key=lambda x: str(x["quando"]), reverse=True)
 
     # ---------------------------------------------------------------- as rotas
@@ -214,7 +222,7 @@ class Central:
             if not servico:
                 raise _erro(404, "Não achei.")
             app = self._quem(cab)
-            if not cfg.get("central_apps"):
+            if servico != "pagina" and not cfg.get("central_apps"):
                 raise _erro(403, "A central está desligada no CorrerIA (Configurações › Integrações › Chaves para os módulos).")
             if not isinstance(corpo, dict):
                 raise _erro(400, "Pedido inválido.")
@@ -294,6 +302,29 @@ class Central:
             return r, r.pop("uso")
         # Com a IA no nome, para o Agrupar por IA do Uso da IA
         return self._chamar(app, f"busca:{app}:{prov}", modelo, 1, "buscar", cfg, fazer)
+
+    # pagina: o Leitor de página
+    @staticmethod
+    def _conferir_pagina(c):
+        if not isinstance(c.get("url"), str) or not c["url"].strip():
+            raise ValueError("url: o endereço da página.")
+        return c["url"]
+
+    def _pagina(self, app, url, cfg):
+        try:
+            return self.read_page(app, url, cfg)
+        except Refused as e:
+            raise _erro(PAGE_STATUS.get(e.reason, 502), str(e), motivo=e.reason, **({"espera": 30} if e.reason == "ocupado" else {})) from None
+
+    def read_page(self, app, url, cfg):
+        """Uma página para um app (ou para a daqui, HERE), contada no limite do dia dele. Refused, ou Recusa no fim do limite."""
+        if not self.pages:
+            raise Refused("O Leitor de página está desligado no CorrerIA.", "desligado")
+        self.pages.check(url, cfg)  # o link errado e o leitor desligado não gastam o limite
+        self._reservar(app, "pagina", 1, limites(cfg.get("central_limites")))
+        page = self.pages.read(url)
+        return {"url": page["url"], "titulo": page["title"], "texto": page["text"], "html": page["html"], "status": page["status"],
+                "leitor": page["reader"], "nome": ENGINES[page["reader"]]}
 
     # transcrever: o áudio do Falar de um app, como o Assist manda (PCM de 16 kHz, 16 bits, mono), em base64
     @staticmethod

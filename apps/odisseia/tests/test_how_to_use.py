@@ -4,7 +4,7 @@ Com ODISSEIA_FOTOS, as capturas vão para a pasta."""
 import json
 import os
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests import test_ia as TI, test_screen as T, test_screen_ticket as I, test_screen_more as M
 from tests.support import S

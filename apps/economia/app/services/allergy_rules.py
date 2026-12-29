@@ -3,35 +3,53 @@
 nome do item vale sozinho só para o que ele já diz («Leite», «Pão»).
 
 Nunca se diz que um produto está liberado: a base é feita por voluntários, e sem a informação o aviso é «Leia o rótulo». Os ids são os do
-allergies.js do CronologIA."""
+allergies.js do CronologIA, que lê a mesma tabela."""
+import json
+import os
 import re
 
 from services.at_home_rules import simples
 
-DERIVADOS = r"queijos?|mascarpone|mussarela|mucarela|parmesao|ricota|requeijao|iogurtes?|manteiga|nata|creme de leite|leite|leite condensado|doce de leite|chantilly|coalhada|cream cheese|whey|petit suisse"
-# id: (como se diz, as etiquetas da base, o que o nome já diz, o que costuma ter)
-ALIMENTOS = {
-    "leite": ("leite", {"en:milk"}, DERIVADOS, r"chocolates?|achocolatado|sorvetes?|bolos?|biscoitos?|bolachas?|pudim|panetones?|panettones?|margarina"),
-    "lactose": ("lactose", {"en:milk"}, DERIVADOS, r"chocolates?|achocolatado|sorvetes?|bolos?|biscoitos?|bolachas?|pudim|panetones?|panettones?"),
-    "gluten": ("glúten", {"en:gluten"}, r"pao(?! de queijo)|paes(?! de queijo)|bisnaguinhas?|macarrao|espaguete|farinha de trigo|trigo|cervejas?|cevada|malte|centeio|semolina|torradas?|farinha de rosca",
-               r"bolos?|biscoitos?|bolachas?|cookies?|wafer|empanad[ao]s?|nuggets?|lasanha|nhoque|pizzas?|esfihas?|coxinhas?|salgad(?:inh)?os?|pastel|pasteis|panetones?|panettones?|aveia|granola|massa|molho shoyu|shoyu"),
-    "ovo": ("ovo", {"en:eggs"}, r"ovos?(?! de pascoa)|maionese|omelete|gemas?|claras?", r"bolos?|panquecas?|pudim|panetones?|panettones?|massa fresca|suspiros?|merengues?"),
-    "amendoim": ("amendoim", {"en:peanuts"}, r"amendoins?|amendoim|pacocas?|pe de moleque", r"barra de cereal|barrinhas?|granola"),
-    "castanhas": ("castanhas", {"en:nuts"}, r"castanhas?|nozes|noz(?! moscada)|amendoas?|avelas?|pistaches?|macadamias?|nutella|mix de nuts|nuts|marzipa", r"granola|barra de cereal|barrinhas?|panetones?|panettones?"),
-    "soja": ("soja", {"en:soybeans"}, r"soja|tofu|shoyu|misso|edamame", r"chocolates?|margarina|hamburguer(?:es)?|salsichas?|biscoitos?|bolachas?"),
-    "peixe": ("peixe", {"en:fish"}, r"peixes?|atum|sardinhas?|salmao|tilapias?|bacalhau|merluza|anchovas?|aliche|pescada|truta|cacao em posta", r"sushi|sashimi|caldo de peixe|molho ingles"),
-    "mar": ("frutos do mar", {"en:crustaceans", "en:molluscs"}, r"camarao|camaroes|lulas?|polvos?|siris?|caranguejos?|lagostas?|lagostins?|mariscos?|mexilhao|mexilhoes|ostras?|vieiras?|frutos do mar|kani", r"sushi|paella"),
-    "gergelim": ("gergelim", {"en:sesame-seeds"}, r"gergelim|tahine|tahini", r"homus|hummus|pao de hamburguer"),
-}
-# o que o nome diz que não tem: o alimento sai do que o nome sugere (o que a base diz continua valendo)
-SEM = {
-    "leite": r"(?:sem|zero|0) leite|vegan[ao]s?|vegeta(?:l|is)|leite de (?:coco|soja|amendoas?|aveia|arroz|castanhas?)|bebida de|manteiga de (?:amendoim|cacau|karite)",
-    "lactose": r"(?:sem|zero|0|baixa) lactose|lacfree|sem leite|vegan[ao]s?|vegeta(?:l|is)|leite de (?:coco|soja|amendoas?|aveia|arroz|castanhas?)|bebida de|manteiga de (?:amendoim|cacau|karite)",
-    "gluten": r"(?:sem|zero|0) gluten|gluten free|(?:macarrao|espaguete|massa) de (?:arroz|milho)",
-    "ovo": r"sem ovos?|vegan[ao]s?|ovos? de (?:pascoa|chocolate)",
-    "amendoim": r"sem amendoim", "castanhas": r"sem castanhas?|castanha portuguesa", "soja": r"sem soja|(?:papel|vela) de soja",
-    "peixe": r"sem peixe", "mar": r"sem frutos do mar", "gergelim": r"sem gergelim",
-}
+# {id: (como se diz, as etiquetas da base, o que o nome já diz, o que costuma ter)} e {id: o que o nome diz que não tem} (o que a base diz continua valendo). Vêm da
+# tabela de app/tables ou da mais nova que o official_tables.py baixou
+ALIMENTOS, SEM = {}, {}
+WORDS = re.compile(r"[a-z0-9 |?:!()\[\]]{2,600}")  # sem repetição (+ * {}): nenhuma palavra da tabela prende a busca
+
+
+def check_table(data):
+    """Confere a tabela inteira; levanta ValueError no primeiro erro. Nenhum dos alimentos que vieram com o módulo pode faltar."""
+    rows = data.get("alergias") if isinstance(data, dict) else None
+    if not isinstance(rows, list) or len(rows) > 40 or not all(isinstance(x, dict) for x in rows):
+        raise ValueError("alergias: a lista")
+    for x in rows:
+        tags = x.get("etiquetas")
+        if not re.fullmatch(r"[a-z]{2,20}", str(x.get("id"))) or not isinstance(x.get("frase"), str) or not 2 <= len(x["frase"]) <= 30:
+            raise ValueError(f"alergias: {x.get('id')!r}")
+        if not isinstance(tags, list) or not all(isinstance(t, str) and re.fullmatch(r"en:[a-z-]{2,30}", t) for t in tags):
+            raise ValueError(f"alergias: as etiquetas de {x['id']}")
+        for k in ("tem", "costuma", "sem"):
+            try:
+                if not WORDS.fullmatch(x[k]):
+                    raise ValueError
+                re.compile(x[k])
+            except (KeyError, TypeError, ValueError, re.error):
+                raise ValueError(f"alergias: as palavras de {x['id']} ({k})") from None
+    ids = [x["id"] for x in rows]
+    if len(set(ids)) != len(ids) or not set(BUNDLED_IDS) <= set(ids):
+        raise ValueError("alergias: falta um alimento ou há um repetido")
+
+
+def use_table(data):
+    ALIMENTOS.clear()
+    SEM.clear()
+    for x in data["alergias"]:
+        ALIMENTOS[x["id"]], SEM[x["id"]] = (x["frase"], set(x["etiquetas"]), x["tem"], x["costuma"]), x["sem"]
+
+
+with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", "allergens.json"), encoding="utf-8") as _f:
+    use_table(json.load(_f)["data"])
+BUNDLED_IDS = tuple(ALIMENTOS)
+
 # não é de comer: a ração, a higiene, a limpeza e o papel. As palavras que também são de comida só valem no começo do nome («Prato
 # fundo», mas «Queijo prato»; «Álcool 70%», mas «Cerveja sem álcool»; «Forma de bolo», mas «Pão de forma»)
 FORA = re.compile(r"\b(?:rac(?:ao|oes)|gatos?|caes|cachorros?|shampoo|xampu|condicionador|sabonetes?|hidratante|locao|corporal|capilar|cabelos?(?! de anjo)|perfume|colonia|"

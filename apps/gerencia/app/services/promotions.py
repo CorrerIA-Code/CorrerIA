@@ -10,7 +10,7 @@ from services import house_goods
 from services import promotion_search
 from ai import prompts, requests_gerencia as requests, usage
 from data import store
-from integrations import apps, home_assistant
+from integrations import apps, home_assistant, page_browser
 from services import investment_offers, savings_tips
 import settings
 from shared import safe_files
@@ -92,6 +92,11 @@ def ler_pagina_promo(serv, d, velho=None):
         return promo_busca(serv, d, base, velho, "sem_acesso")
     texto = promotion_search.texto_pagina(pagina)
     trechos = promotion_search.trechos(texto)
+    if not trechos:  # o preço pode só aparecer num navegador; sem ele, a IA busca na web
+        pronta, falta = page_browser.try_read(url_promo(serv), "Promoções", pagina)
+        base.update(falta)
+        texto = promotion_search.texto_pagina(pronta) if pronta else texto
+        trechos = promotion_search.trechos(texto)
     if not trechos:
         return promo_busca(serv, d, base, velho, "sem_precos")
     marca = promotion_search.assinatura_trechos(trechos)
@@ -322,6 +327,7 @@ def promos_estado(d, disparar=True):
     lista.sort(key=lambda x: x["visto"] or "", reverse=True)  # as mais novas primeiro
     return {"ligado": True, "promocoes": lista, "servicos": servs, "fora": [s["nome"] for s in fora],
             "parceiros": (c.get("parceiros") or {}).get("status") or "pendente",
+            "navegador": any((lidas.get(s["id"]) or {}).get("navegador") for s in dentro) and not page_browser.is_on(),
             "aparelhos": promotion_search.nomes_aparelhos(tem) if tem else [], "inventaria": inv,
             "conferindo": disparou or _promos_conferindo.is_set(), "atualizado": c.get("em"),
             **({"progresso": dict(_promos_prog)} if _promos_prog.get("total") else {})}

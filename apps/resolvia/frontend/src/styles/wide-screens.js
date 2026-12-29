@@ -324,7 +324,6 @@ export const wideScreensStyles = css`
       font-size: 19px;
       font-weight: 600;
       text-align: right;
-      white-space: nowrap;
     }
     .page .home-search {
       margin-top: 22px;

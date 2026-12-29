@@ -14,7 +14,7 @@ Em **Mais › Benefícios**, o que você ganha por pagar um plano ou ter um cart
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/procurar-beneficios.webp" width="260" alt="O cartão Benefícios"></p>
 
-- **Ler com IA**, no Novo benefício e no Editar: um print, uma foto, o PDF do regulamento, um texto ou o endereço da página oficial. Só entra o que está escrito lá. Preço e anuidade não contam. Páginas que só mostram depois do login não dão: mande um print.
+- **Ler com IA**, no Novo benefício e no Editar: um print, uma foto, o PDF do regulamento, um texto ou o endereço da página oficial. Só entra o que está escrito lá. Preço e anuidade não contam. A página que só abre num navegador é lida pelo **Leitor de página** do CorrerIA, com ele ligado. A que só mostra depois do login não dá: mande um print.
 - **Identificar benefícios**, em cada conta de um banco e nas assinaturas: a IA procura o que o site oficial diz hoje. O que ela acha fica **no lugar** do que a conta já tinha, e os usos continuam. Use uma IA com a busca na web: sem ela, a resposta vem de memória e pode estar velha.
 - **Explicar com IA** diz o que é o benefício e para que serve.
 - **Vários de uma vez**: **Todos** ou **Os que faltam**, em segundo plano. Nada é cadastrado sozinho: fica em **Para conferir**. **Procurar sozinho**, em **Mais › Configurações › Opções › Benefícios**, faz isso no **Horário** e **A cada** 7, 15 ou 30 dias, ou **Outro**, de 1 a 365, e avisa **Quem recebe**. Três falhas seguidas da IA param a procura, com o porquê.

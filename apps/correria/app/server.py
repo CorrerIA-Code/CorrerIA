@@ -35,7 +35,7 @@ from services import sold_item
 from ai import house_voice
 from integrations import whatsapp
 from integrations import youtube
-from ai import answer, mcp_server, memory, providers, round_tools, screen_chat
+from ai import answer, mcp_server, memory, page_tool, providers, round_tools, screen_chat
 from data import backup, store, tables
 from integrations import (
     alexa_devices, browser_bridge, calendars, home_assistant, notebooks, outside_mcp, receipts, sensors,
@@ -538,8 +538,9 @@ class Tela(Pedido):
                 nao = access.recusa_dados("/api/central/chave", str(self.headers.get("X-Remote-User-Id") or "")) if access.mexe_em_chave(c) else None
                 if nao:
                     return self.enviar(nao[0], {"erro": nao[1]})
-                for k in ("acesso_aviso", "mcp_telas", "voz_on", "voz_muda", "voz_fora"):  # estas mudam só pelo /api/mcp/… e pelo /api/voz/mudar
-                    c.pop(k, None)  # que conferem quem administra
+                # Estas mudam só pelo /api/mcp/…, pelo /api/voz/mudar e pelo /api/leitor/casa, que conferem quem administra
+                for k in ("acesso_aviso", "mcp_telas", "voz_on", "voz_muda", "voz_fora", "crawl4ai_url", "crawl4ai_token"):
+                    c.pop(k, None)
                 if isinstance(c.get("quadro_mudar"), dict):
                     screen.conferir_album(c["quadro_mudar"].get("lista"))
                 config.salvar_config(c)
@@ -547,6 +548,11 @@ class Tela(Pedido):
             if p == "/api/services/key":  # A chave de um serviço grátis de fora: confere e guarda (vazia, apaga)
                 config.salvar_config(outside_keys.tested(c))
                 return self.enviar(200, state.estado())
+            if p == "/api/leitor/casa":  # O Crawl4AI num computador da casa: confere e guarda (sem endereço, apaga)
+                config.salvar_config(page_tool.tested_home(c))
+                return self.enviar(200, state.estado())
+            if p == "/api/leitor/testar":  # O Testar do Leitor de página, com um link
+                return self.enviar(200, dict(page_tool.try_page(c.get("link")), estado=state.estado()))
             if p.startswith("/api/youtube/"):
                 return self.enviar(200, youtube_player.youtube_post(p, c))
             if p.startswith("/api/spotify/"):

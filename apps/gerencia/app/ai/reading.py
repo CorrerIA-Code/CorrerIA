@@ -12,7 +12,7 @@ from services import rate_opportunities
 from ai import prompts, requests_gerencia as requests, usage
 from data import store
 from helpers import pdf_passwords
-from integrations import home_assistant
+from integrations import home_assistant, page_browser
 from services import investment_offers, savings_tips
 import settings
 
@@ -210,6 +210,21 @@ def ia_tarefa(d, tipo_uso, nome, instrucoes, arquivos=(), timeout=240, uso=None)
     return dados
 
 
+def _texto_da_pagina(url, pagina):
+    """O texto de uma página que abriu. A que só se monta num navegador, pelo Leitor de página do CorrerIA."""
+    diz_algo = lambda t: len(re.findall(r"[A-Za-zÀ-ÿ]", t)) >= 40
+    texto = subscription_tips.html_texto(pagina)
+    if page_browser.needs_browser(pagina):
+        try:
+            texto = subscription_tips.html_texto(page_browser.read(url))
+        except page_browser.Unread as e:
+            if not diz_algo(texto):  # o pouco que a leitura simples trouxe continua valendo
+                raise ValueError(f"{e} {'Ou tente' if e.reason == 'off' else 'Tente'} um print dela.") from None
+    if not diz_algo(texto):
+        raise ValueError("A página não mostrou o texto. Tente um print dela.")
+    return texto
+
+
 def _fonte_ia(corpo, rotulo, vazio=False):
     """O que a pessoa mandou para a IA ler: (dados, texto, anexos, endereço). O endereço da página vira o texto dela.
     vazio: pode não vir nada (a IA usa o que sabe, como os benefícios só com o banco e o nível)."""
@@ -228,13 +243,11 @@ def _fonte_ia(corpo, rotulo, vazio=False):
     if url:
         try:
             with investment_offers._abrir_url(url) as r:
-                bruto = r.read(4 * 1024 * 1024)
-                texto = subscription_tips.html_texto(bruto.decode(r.headers.get_content_charset() or "utf-8", "replace"))
+                pagina = r.read(4 * 1024 * 1024).decode(r.headers.get_content_charset() or "utf-8", "replace")
         except Exception as e:  # noqa: BLE001
             settings.log(f"{rotulo}: não abriu", url, e)
             raise ValueError("Não consegui abrir a página. Tente um print dela.") from None
-        if len(re.findall(r"[A-Za-zÀ-ÿ]", texto)) < 40:
-            raise ValueError("A página não mostrou o texto para o GerencIA (pode depender do navegador). Tente um print dela.")
+        texto = _texto_da_pagina(url, pagina)
     if not arquivos and not texto and not vazio:
         raise ValueError("Envie um print, uma foto ou um PDF, ou cole o texto ou o endereço da página.")
     if not savings_tips.ia_disponivel(d):

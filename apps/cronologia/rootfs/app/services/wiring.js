@@ -29,7 +29,7 @@ import { lembrarDe, nextSensor } from "./alerts.js";
 import { indicadoresAgora } from "./month-history.js";
 import {
   PORT, HA_REST, TOKEN, DATA_DIR, SHARE_DIR, store, resolviaOn, gerenciaOn, correriaOn, odisseiaOn, ha, dizer, ai, calStates, homeWatchers,
-  mandaHome, folhas, arquivos, feriadosApi, feriadosOn, tables, vaccinesOn,
+  mandaHome, folhas, arquivos, feriadosApi, feriadosOn, tables, tableTitles,
 } from "./context.js";
 
 const pushHome = (index) => {
@@ -58,9 +58,9 @@ export const buscarFeriados = () =>
     .atualizar()
     .then((novos) => novos.length && home.changed())
     .catch((err) => log.warn(`Feriados: ${err.message}`));
-/** As tabelas que mudam por fora: uma vez por semana, só com o que usa alguma ligado. */
+/** As tabelas que mudam por fora: uma vez por dia, só com o que usa alguma ligado. */
 export const refreshTables = () =>
-  !vaccinesOn() && !feriadosOn() ? Promise.resolve() : tables
+  !Object.keys(tableTitles()).length ? Promise.resolve() : tables
     .refresh()
     .then(({ changed }) => changed.length && home.changed())
     .catch((err) => log.warn(`Tabelas: ${err.message}`));

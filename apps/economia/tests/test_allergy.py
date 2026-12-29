@@ -12,6 +12,7 @@ from test_api_routes import Rotas
 if APP not in sys.path:
     sys.path.insert(0, APP)
 from services import allergy_rules  # noqa: E402
+from services.official_tables import TABLES  # noqa: E402
 
 DAVI = {"nome": "Davi", "evita": ["leite", "gluten"], "outras": ["kiwi"]}
 ANA = {"nome": "Ana", "evita": ["lactose"], "outras": []}
@@ -22,6 +23,25 @@ CASA = [DAVI, ANA, BETO]
 def txt(nome, produto=None, pessoas=CASA):
     x = allergy_rules.avisa(nome, produto, pessoas)
     return x and x["txt"]
+
+
+
+class TestTable(unittest.TestCase):
+    def setUp(self):
+        self.rows = json.loads(json.dumps(TABLES.data("allergens")["alergias"]))
+        self.addCleanup(allergy_rules.use_table, TABLES.data("allergens"))
+
+    def test_a_new_food_without_a_new_version(self):
+        new = {"id": "tremoco", "nome": "Tremoço", "icone": "bean", "frase": "tremoço", "etiquetas": ["en:lupin"], "tem": "tremocos?", "costuma": "mix de sementes", "sem": "sem tremocos?"}
+        allergy_rules.check_table({"alergias": [*self.rows, new]})
+        allergy_rules.use_table({"alergias": [*self.rows, new]})
+        self.assertEqual(allergy_rules.avisa("Tremoço em conserva", None, [{"nome": "Ana", "evita": ["tremoco"], "outras": []}])["txt"], "Tem tremoço: Ana não pode.")
+
+    def test_a_wrong_table(self):
+        first, *rest = self.rows
+        for wrong in (None, {}, {"alergias": rest}, {"alergias": [first, *self.rows]}, *({"alergias": [{**first, **x}, *rest]} for x in ({"tem": "(a+)+"}, {"tem": "(leite"}, {"sem": None}, {"etiquetas": ["milk"]}, {"frase": ""}, {"id": "Leite 1"}))):
+            with self.subTest(wrong=str(wrong)[:60]), self.assertRaises(ValueError):
+                allergy_rules.check_table(wrong)
 
 
 class Regras(unittest.TestCase):

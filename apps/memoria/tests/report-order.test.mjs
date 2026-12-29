@@ -130,7 +130,7 @@ describe("1.129.0 as Novidades da versão, no Sobre", () => {
     const v = (versao, ...itens) => ({ versao, itens });
     const so = sobre([v("1.2.0", "**Salvar**: fica à vista.")]);
     assert.match(so, /Novidades da versão<\/h2>/);
-    assert.match(so.replace(/<!--[^>]*-->/g, ""), /Versão 1\.2\.0<\/h3>[\s\S]*<li><b>Salvar<\/b>: fica à vista\.<\/li>/);
+    assert.match(so.split(/<!--[^>]*-->/).join(""), /Versão 1\.2\.0<\/h3>[\s\S]*<li><b>Salvar<\/b>: fica à vista\.<\/li>/);
     assert.doesNotMatch(so, /Versões anteriores/, "só uma: nada para dobrar");
     assert.match(sobre([v("1.2.0", "a"), v("1.1.0", "b")]), /class="nov-antes fechado"[\s\S]*Versões anteriores[\s\S]*Versão 1\.1\.0/);
   });

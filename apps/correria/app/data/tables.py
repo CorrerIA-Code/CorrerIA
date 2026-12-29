@@ -1,17 +1,16 @@
-"""As tabelas que mudam por fora (shared/live_tables.py): os preços oficiais das IAs, uma vez por dia; a cidade de cada aeroporto e os limites do ar e da terra, uma
-vez por semana. O cartão Tabelas de Configurações › Dados mostra o dia e a fonte de cada uma."""
+"""As tabelas que mudam por fora (shared/live_tables.py): os preços oficiais das IAs (só com uma chave que gasta); a cidade de cada aeroporto, os limites do ar e da terra e
+os endereços dos serviços. O cartão Tabelas de Configurações › Dados mostra o dia e a fonte de cada uma."""
 import os
 import re
 
 import settings
 from ai import official_prices
 from board import catalog
-from shared.live_tables import LiveTables
+from shared.live_tables import LiveTables, check_addresses
 
-AI_PRICES, AIRPORTS, LIMITS = "ai-prices", "airports", "home-limits"
+AI_PRICES, AIRPORTS, LIMITS, ADDRESSES = "ai-prices", "airports", "home-limits", "service-addresses"
 NAMES = {"claude": "Preços do Claude", "gemini": "Preços do Gemini", "chatgpt": "Preços do ChatGPT"}  # O nome de cada uma para a pessoa
-WEEKLY_NAMES = {AIRPORTS: "Cidades dos aeroportos", LIMITS: "Limites do ar e da terra"}
-EVERY_DAY = 23 * 3600  # o robô lê uma vez por dia
+OTHER_NAMES = {AIRPORTS: "Cidades dos aeroportos", LIMITS: "Limites do ar e da terra"}
 CODE_RE = re.compile(r"[A-Z]{3}")
 
 
@@ -32,19 +31,24 @@ def check_limits(data):
 
 
 _BUNDLED, _SAVED = os.path.join(os.path.dirname(settings.WWW), "tables"), os.path.join(settings.DATA_DIR, "tabelas")
-TABLES = LiveTables({AI_PRICES: official_prices.check_table}, _BUNDLED, _SAVED, settings.log, changed=lambda name: official_prices.use_table(TABLES.data(name)), every=EVERY_DAY)
-WEEKLY = LiveTables({AIRPORTS: check_airports, LIMITS: check_limits}, _BUNDLED, _SAVED, settings.log)
+TABLES = LiveTables({AI_PRICES: official_prices.check_table}, _BUNDLED, _SAVED, settings.log, changed=lambda name: official_prices.use_table(TABLES.data(name)))
+OTHERS = LiveTables({AIRPORTS: check_airports, LIMITS: check_limits, ADDRESSES: lambda data: check_addresses(data, {"nasa_photo": "nasa.gov"})}, _BUNDLED, _SAVED, settings.log)
 official_prices.use_table(TABLES.data(AI_PRICES))
 
 
 def airport_city(code):
     """A cidade do aeroporto, pela sigla; vazio quando ele não está na tabela."""
-    return WEEKLY.data(AIRPORTS).get(code, "")
+    return OTHERS.data(AIRPORTS).get(code, "")
+
+
+def address(name):
+    """O endereço de um serviço de fora que a pessoa não escolhe."""
+    return OTHERS.data(ADDRESSES)[name]
 
 
 def limits(own=None):
     """Os limites que valem num quadro: os da tabela, com os da pessoa por cima."""
-    return {**WEEKLY.data(LIMITS), **(own or {})}
+    return {**OTHERS.data(LIMITS), **(own or {})}
 
 
 def for_boards():
@@ -55,7 +59,7 @@ def for_boards():
 
 def for_screen():
     companies = TABLES.data(AI_PRICES)["empresas"]
-    return [{"nome": name, "conferida": companies[company]["lido"], "fonte": companies[company]["fonte"]} for company, name in NAMES.items()] + WEEKLY.list(WEEKLY_NAMES)
+    return [{"nome": name, "conferida": companies[company]["lido"], "fonte": companies[company]["fonte"]} for company, name in NAMES.items()] + OTHERS.list(OTHER_NAMES)
 
 
 def _prices():
@@ -67,6 +71,6 @@ def _prices():
 def refresh_now():
     """O Atualizar agora: {changed: os nomes do que mudou, failed: quantas não vieram, tables}."""
     before = _prices()
-    failed, weekly = TABLES.refresh(force=True)["failed"], WEEKLY.refresh(force=True)
-    changed = (["Preços das IAs"] if _prices() != before else []) + [WEEKLY_NAMES[name] for name in weekly["changed"]]
-    return {"changed": changed, "failed": len(failed) + len(weekly["failed"]), "tables": for_screen()}
+    failed, others = TABLES.refresh(force=True)["failed"], OTHERS.refresh(force=True)
+    changed = (["Preços das IAs"] if _prices() != before else []) + [OTHER_NAMES[name] for name in others["changed"] if name in OTHER_NAMES]
+    return {"changed": changed, "failed": len(failed) + len(others["failed"]), "tables": for_screen()}

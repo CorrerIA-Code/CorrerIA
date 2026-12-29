@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.272.0
+
+- **Alergias**: a lista de alimentos vem de uma tabela. Se a Anvisa incluir um, ele aparece sem versão nova.
+- **Tabelas**, em **Mais › Configurações › Dados**: a versão nova chega em um dia, e não em uma semana.
+- **Computador lento**: a tela espera o campo ficar pronto antes de pôr o cursor nele.
+
 ## 1.271.0
 
 - **Feriados**: as datas para quando falta internet vêm de uma tabela, em **Mais › Configurações › Dados › Tabelas**. Um feriado novo por lei chega sem versão nova.

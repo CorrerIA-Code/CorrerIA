@@ -71,6 +71,10 @@ Cada um está escrito uma vez só e entra no manual dos módulos que o usam.
 
 <table><tr><td width="300" valign="top"><img src="icons/chat.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/common/chat.md">Conversa com a IA</a><br><img src="icons/sparkles.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/common/ai.md">IA</a></td><td width="300" valign="top"><img src="icons/zap.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/common/correria-link.md">Usar com o CorrerIA</a><br><img src="icons/file-text.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/common/correria-more.md">Adicionar, ler foto e analisar pelo CorrerIA</a></td><td width="300" valign="top"><img src="icons/globe.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/common/own-site.md">Sem o Home Assistant</a></td></tr></table>
 
+**Só no MemorIA, GerencIA, InventarIA, EconomIA**
+
+<table><tr><td width="300" valign="top"><img src="icons/file-text.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/common/page-reader.md">Páginas que só abrem num navegador</a></td><td width="300" valign="top"></td><td width="300" valign="top"></td></tr></table>
+
 <!-- /modules -->
 
 ## Para quem mexe no código

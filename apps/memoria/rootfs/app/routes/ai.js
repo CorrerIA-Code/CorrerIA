@@ -2,12 +2,13 @@
 import * as memoriaIa from "../shared/ai-memory.js";
 import { readRaw, MAX_VOICE_BYTES } from "../shared/voice.js";
 import { CASOS_DA_IA } from "../ai/look-at-photos.js";
+import { renderedPage } from "../integrations/rendered-page.js";
 import { Paginas } from "../integrations/web-page.js";
 import { lerReceita } from "../services/recipe.js";
 import { MAX_PEDACO } from "../data/recordings.js";
 import { log, sendJson } from "../shared/http.js";
 import { DEV, store, ai, voice, aiOff, offError, usage, countAi, MEMORIA_ARQ, usuarioDe, dizer } from "../services/context.js";
-import { gravacoes } from "../services/wiring.js";
+import { correria, gravacoes } from "../services/wiring.js";
 import { quemEscreve } from "../services/people.js";
 
 const MAX_UPLOAD = 30 * 1024 * 1024;
@@ -195,7 +196,7 @@ export async function receitaDe(endereco) {
       throw err;
     }
   };
-  const r = await lerReceita(endereco, { paginas, ia: aiOff() ? null : ia });
+  const r = await lerReceita(endereco, { paginas, ia: aiOff() ? null : ia, navegador: (url) => renderedPage(correria, url) });
   log.info(`Receita da internet: ${r.site}${r.provider ? `, com ${r.provider}` : ""} em ${((Date.now() - started) / 1000).toFixed(1)}s`);
   return r;
 }
@@ -209,7 +210,7 @@ export async function handleReceita(req, res) {
     sendJson(res, 200, { ...r, foto: foto ? await paginas.imagem(foto) : null });
   } catch (err) {
     log.warn(`Receita da internet: ${err.message}`);
-    const status = err instanceof SyntaxError || err.code === "endereco" ? 400 : err.code === "too_big" ? 413 : ["receita_off", "video", "casa", "sem_receita", ...CASOS_DA_IA].includes(err.code) ? 409 : 502;
+    const status = err instanceof SyntaxError || err.code === "endereco" ? 400 : err.code === "too_big" ? 413 : ["receita_off", "video", "casa", "sem_receita", "navegador", ...CASOS_DA_IA].includes(err.code) ? 409 : 502;
     sendJson(res, status, { error: dizer(err), code: err.code || "failed" });
   }
 }

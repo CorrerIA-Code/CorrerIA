@@ -1,6 +1,5 @@
 """A qualidade do ar (air_quality.py): o índice com a palavra, a leitura guardada, o que acontece sem resposta, e onde ela aparece (o Tempo dos
 Quadros, a casa_tempo e o cartão). A Open-Meteo é de mentira."""
-import json
 import unittest
 import unittest.mock as mock
 import urllib.parse

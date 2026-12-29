@@ -64,9 +64,10 @@ const sites = [];
 /** Um site inventado neste computador: {url, pedidos}. rotas: {caminho: [status, cabeçalhos, corpo]}. */
 async function site(rotas) {
   const pedidos = [];
+  const known = new Map(Object.entries(rotas));
   const s = http.createServer((req, res) => {
     pedidos.push({ url: req.url, h: req.headers });
-    const r = rotas[req.url];
+    const r = known.get(req.url);
     if (typeof r === "function") return r(req, res);
     const [st, h, corpo] = r || [404, {}, ""];
     res.writeHead(st, { "content-type": "text/html; charset=utf-8", ...h });

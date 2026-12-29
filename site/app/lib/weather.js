@@ -10,6 +10,24 @@ export const FONTES = {
   weatherapi: { nome: "WeatherAPI.com", site: "https://www.weatherapi.com/", chaves: "https://www.weatherapi.com/my/", base: "https://api.weatherapi.com", ler: weatherApi },
 };
 
+// O endereço de cada serviço de hoje, da tabela do GitHub (CorrerIA-Code/.github): quando um muda, a previsão volta sem versão nova. Só vale um endereço do domínio
+// de sempre: a chave da pessoa vai nele. Sem a tabela, fica o que veio aqui.
+const TABLE = `${process.env.TABELAS_URL || "https://raw.githubusercontent.com/CorrerIA-Code/.github/main/tables"}/service-addresses.json`;
+const DOMAINS = { "open-meteo": ["open_meteo", "open-meteo.com"], openweather: ["openweather", "openweathermap.org"], weatherapi: ["weatherapi", "weatherapi.com"] };
+
+/** {fonte: endereço}, dos que valem; lança um erro quando a tabela não veio. */
+export async function readAddresses(get = fetch) {
+  const r = await get(TABLE, { signal: AbortSignal.timeout(15000), redirect: "error" });
+  if (!r.ok) throw new Error(`a tabela respondeu ${r.status}`);
+  const { name, data } = await r.json(), found = {};
+  if (name !== "service-addresses" || !data) throw new Error("não é esta tabela");
+  for (const [source, [key, domain]] of Object.entries(DOMAINS)) {
+    const u = URL.parse(String(data[key] || ""));
+    if (u && u.protocol === "https:" && !u.username && !u.port && !u.search && (u.hostname === domain || u.hostname.endsWith(`.${domain}`))) found[source] = u.href.replace(/\/$/, "");
+  }
+  return found;
+}
+
 const num = (v) => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
 const uma = (v) => (num(v) === null ? null : Math.round(v * 10) / 10);
 const iso = (s) => new Date(s * 1000).toISOString();
@@ -69,7 +87,7 @@ export function doOpenWeather(id) {
   return id === 800 ? "sunny" : id <= 802 ? "partlycloudy" : "cloudy";
 }
 
-/** O plano grátis dá o agora e cinco dias, de 3 em 3 horas: o dia sai da conta dos pedaços dele. */
+/** O agora e os dias que o plano tem, de 3 em 3 horas: o dia sai da conta dos pedaços dele. */
 async function openWeather({ base, lat, lon, chave, pedir }) {
   const q = new URLSearchParams({ lat: perto(lat), lon: perto(lon), units: "metric", appid: chave });
   const [a, f] = await Promise.all([pedir(`${base}/data/2.5/weather?${q}`), pedir(`${base}/data/2.5/forecast?${q}`)]), fuso = num(f.city && f.city.timezone) || 0, dias = new Map();
@@ -110,9 +128,9 @@ export function doWeatherApi(c) {
   return TEMPORAL.includes(c) ? "pouring" : "rainy";
 }
 
-/** O plano grátis dá três dias, de hora em hora. */
+/** De hora em hora. Pede o máximo, e o plano da pessoa manda os dias que tem. */
 async function weatherApi({ base, lat, lon, chave, pedir }) {
-  const d = await pedir(`${base}/v1/forecast.json?${new URLSearchParams({ key: chave, q: `${perto(lat)},${perto(lon)}`, days: "3", aqi: "no", alerts: "no" })}`), a = d.current;
+  const d = await pedir(`${base}/v1/forecast.json?${new URLSearchParams({ key: chave, q: `${perto(lat)},${perto(lon)}`, days: "14", aqi: "no", alerts: "no" })}`), a = d.current;
   const maior = (x, y) => Math.max(num(x) || 0, num(y) || 0);
   return {
     agora: { cond: noite(doWeatherApi(a.condition.code), a.is_day), temp: uma(a.temp_c), sensacao: uma(a.feelslike_c), umidade: num(a.humidity), vento: uma(a.wind_kph) },

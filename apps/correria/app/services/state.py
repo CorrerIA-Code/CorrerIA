@@ -99,6 +99,7 @@ def estado(chave=None):
         "youtube": dict({"ligado": c["youtube_on"], "chave": config._fim(c["youtube_chave"])},
                         **({"cota": context.YT.cota_hoje(settings.agora_iso()[:10])} if c["youtube_chave"] else {})),
         "spotify": {"on": c["spotify_on"]}, "air": context.AIR.card(), "services": outside_keys.card(c), "tavily": context.TAVILY.card(),
+        "leitor": context.CENTRAL.pages.card(c, [{"nome": u["nome"], "hoje": u["hoje"]} for u in context.CENTRAL.usado() if u["servico"] == "pagina" and u["hoje"]]),
         "graficos": {"ordem": c["graficos_ordem"], "ocultos": c["graficos_ocultos"]},
         "relatorio": {"ordem": c["relatorio_ordem"], "ocultos": c["relatorio_ocultos"]},
         # O Chrome virtual (disponivel: só no amd64; motivo: o porquê, fora dele)

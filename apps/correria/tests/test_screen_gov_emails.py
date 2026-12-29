@@ -351,7 +351,8 @@ class NaConversa(DaTela):
                          [["Recadastramento", "Órgão Exemplo (exemplo.gov.br), 25/12/2026", "Falta confirmar os dados.", "Até 31/01/2027", "Confira no site ou no aplicativo do órgão."],
                           ["IPVA do carro", "Órgão Exemplo (exemplo.gov.br), 25/12/2026", "O IPVA de 2027 está pronto para pagar.", "R$ 830,00, vence em 15/01/2027", "Confira no site ou no aplicativo do órgão."]])
         self.assertEqual((self.bts("m2"), self.bts("m3")), ([["Pôr no calendário", "", "false"], ["Dispensar", "", None]], [["Pôr nas contas", "", "false"], ["Dispensar", "", None]]))
-        self.assertEqual((self.pg.locator(".ch-msg a").count(), "golpe.com" in self.pg.content()), (0, False), "nenhum link do e-mail")
+        self.assertEqual(self.pg.locator(".ch-msg a").count(), 0, "nenhum link do e-mail")
+        self.assertNotIn("golpe.com", self.pg.content())
         self.pg.wait_for_function("document.querySelector('.cab-bts [data-a=\"conversas\"] .n-atras').hidden")
         self.quando(lambda: not S.nao_lidas("u-ana"))
         self.assertEqual(S.nao_lidas("u-ana"), {})

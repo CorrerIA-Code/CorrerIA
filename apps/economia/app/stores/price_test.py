@@ -7,7 +7,7 @@ from datetime import datetime
 from data import files as data_files
 from flyers import aggregators, instagram, weekly
 from helpers import dates, money, text_economia as text
-from integrations import aliexpress, postal_code, serpapi, shopee
+from integrations import aliexpress, page_browser, postal_code, serpapi, shopee
 from matching import item_name, vocabulary
 from search import merge, silent_stores
 from services import options
@@ -178,7 +178,7 @@ def testa_preco_loja(cat_id, nome, l, memo, cidade, cache_f, cfg, buscas_folheto
                     st["passos"].append(f"✓ Achei \"{termo}\": {st['exemplo']}." if alvo else
                                         f"Não tem \"{termo}\" nas ofertas de hoje. A cada busca, os itens da sua lista são procurados nelas.")
                 elif lidas:
-                    st["passos"].append(f"✗ Não achei preços no texto da página {lidas[0].split('://', 1)[-1][:50]} (o site monta os preços no navegador).")
+                    st["passos"].append(f"✗ Não achei preços no texto da página {lidas[0].split('://', 1)[-1][:50]} (o site monta os preços no navegador).{page_browser.advice()}")
     elif names.rede_social(social_manual or l.get("social") or l.get("site")):
         u = social_manual or l.get("social") or l.get("site")
         if not instagram.insta_handle(u):

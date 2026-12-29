@@ -302,7 +302,7 @@ describe("1.110.5 o filtro de pessoa com o ícone", () => {
       { id: "b2", name: "Treino", color: "azul", owner: "Beto", periods: [], times: [], created: 1, updated: 1 },
     ];
     const t = render(renderMemoriaGraficos(h, icon)).html;
-    const chips = [...t.matchAll(/<button class="pick">([\s\S]*?)<\/button>/g)].map((m) => m[1].replace(/<!--[^>]*-->/g, "").trim());
+    const chips = [...t.matchAll(/<button class="pick">([\s\S]*?)<\/button>/g)].map((m) => m[1].split(/<!--[^>]*-->/).join("").trim());
     // Na ordem de Blocos e de Folhas, com o Todos no fim
     assert.deepEqual(chips, ['<i data-ic="user-round"></i>Ana', '<i data-ic="user-round"></i>Beto', '<i data-ic="house"></i>Da casa', '<i data-ic="users"></i>Todos']);
     for (const n of ["users", "house", "user-round"]) assert.ok(ICONS[n], n);

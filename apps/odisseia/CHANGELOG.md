@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.113.0
+
+- **Jogos**: um tipo de jogo novo da IGDB aparece na busca sem versão nova, e os endereços dos preços e dos jogos grátis vêm de uma tabela.
+- **Computador lento**: a tela espera o campo ficar pronto antes de pôr o cursor nele.
+
 ## 0.112.0
 
 - **No computador, é só digitar**: cada tela já abre com o cursor no **Procurar**, e cada janela, no primeiro campo. No celular, o teclado continua abrindo só quando você toca num campo.

@@ -559,7 +559,7 @@ class Agente:
         leituras que o recebem (<app>_ler_arquivo). foco: os ids dos apps que estão na tela (a etapa da ronda). info (um dict) ganha o
         que foi para a IA: letras, ferramentas, todas, apps, motivo e usou."""
         agora = agora or datetime.now()
-        todas = self.ferr.todas()
+        todas = [f for f in self.ferr.todas() if canal != "whatsapp" or not f.get("internet")]  # no WhatsApp a IA fica nos módulos: não abre página
         nativo = motor is not None
         simulada = self.simulada and not nativo
         pesq = getattr(motor, "pesquisar", None) if nativo else None  # O Gemini direto pesquisa pelo buscar do Google
@@ -756,6 +756,9 @@ class Agente:
                     args, nao_serve, avisos = F.conferir(f, args, False)
                     if nao_serve:
                         anotar(f"{f['id']}({json.dumps(args, ensure_ascii=False)}) → ERRO: não foi chamada: {'; '.join(nao_serve[:8])}. Corrija e chame de novo.", c, erro=True)
+                        continue
+                    if f.get("internet") and not E.said_link(args.get("link"), historico, resultados):
+                        anotar(f"{f['id']}({json.dumps(args, ensure_ascii=False)}) → {E.NOT_SAID}", c)
                         continue
                     marca = chave_leitura(f, args) if f.get("anexo") and anexo else None
                     if marca and marca in lido:  # já lido nesta conversa: a mesma leitura, sem chamar o app de novo

@@ -1,4 +1,4 @@
-// As tabelas que mudam por decisão de fora (lei, lista do governo): a original fica no GitHub (CorrerIA-Code/.github, pasta tables), e cada casa baixa uma cópia por semana
+// As tabelas que mudam por decisão de fora (lei, lista do governo): a original fica no GitHub (CorrerIA-Code/.github, pasta tables), e cada casa baixa uma cópia por dia
 // para /data/tabelas. Vale a mais nova entre a baixada e a que veio com o módulo; sem internet, ou com uma tabela que não confere, fica a que estava. O mesmo
 // que o shared/python/live_tables.py.
 //
@@ -9,7 +9,7 @@ import path from "node:path";
 export const BASE = process.env.TABELAS_URL || "https://raw.githubusercontent.com/CorrerIA-Code/.github/main/tables";
 const MAX_BYTES = 2 * 1024 * 1024;
 const HOUR = 3600000;
-const [WEEK, RETRY] = [7 * 24 * HOUR, 6 * HOUR];
+const [EVERY, RETRY] = [23 * HOUR, 6 * HOUR]; // quem corrige a tabela não espera uma semana para as casas receberem
 
 function check(table, name, valid, now) {
   if (!table || table.name !== name) throw new Error("não é esta tabela");
@@ -65,7 +65,7 @@ export class LiveTables {
     fs.renameSync(`${file}.tmp`, file);
   }
 
-  /** Uma vez por semana; falhou, de novo em 6 horas. O dia da última vez é o do arquivo, para um reinício não perguntar tudo de novo. */
+  /** Uma vez por dia; falhou, de novo em 6 horas. O dia da última vez é o do arquivo, para um reinício não perguntar tudo de novo. */
   due(name) {
     let [when, ok] = this.tried.get(name) || [0, false];
     if (!when) {
@@ -75,7 +75,7 @@ export class LiveTables {
         // nunca baixou
       }
     }
-    return this.clock() - when >= (ok ? WEEK : RETRY);
+    return this.clock() - when >= (ok ? EVERY : RETRY);
   }
 
   /** Para a tela: [{nome, conferida, fonte}], com o nome que a pessoa lê, só das que estão em titles. */

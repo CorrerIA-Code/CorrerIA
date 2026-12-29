@@ -20,6 +20,7 @@ import { VERSION } from "./helpers/version.js";
 import { naoAbre } from "./services/per-person.js";
 import { allowed, encerraCom, log, parseUrl, SEC_HEADERS, semEndereco } from "./shared/http.js";
 import { holidayRules } from "./shared/holidays.js";
+import { allergensForScreen } from "./services/allergies.js";
 import { ouveTelas } from "./shared/session.js";
 import {
   DEV, PORT, TOKEN, SHARE_DIR, store, resolviaOn, MEMORIA_ARQ, ha, acesso, usuarioDe, semHA, pedido, voice, usage, ai, calStates,
@@ -83,6 +84,7 @@ feriadosApi.carregar();
 home.feriados = () => (feriadosOn() ? feriadosApi.paraTela() : {});
 home.vaccineCalendar = () => (vaccinesOn() ? tables.data("vaccines") : null);
 home.tables = () => tables.list(tableTitles());
+home.allergens = allergensForScreen;
 home.holidayRules = () => (feriadosOn() ? holidayRules() : null);
 // The Claude and the Gemini of the CorrerIA in the AI selects, with this option on (shared/correria.js)
 ai.correria = correria;

@@ -21,7 +21,7 @@ import { juntarE } from "./saving-tips.js";
 /* --------- Dados */
 // O que muda por lei ou pelo governo, e o servidor busca sozinho (o data/tables.py)
 const tablesCard = () => html`<section class="card" id="tabelas">${maisCab('sheet', 'Tabelas')}
-      ${maisLead('O que muda por decisão do governo. O GerencIA busca a versão nova toda semana.')}
+      ${maisLead('O que muda por decisão do governo. O GerencIA busca a versão nova todo dia.')}
       <ul class="opts">${S.tables.map(t => html`<li><div class="ot">${tituloLinha('percent', t.nome)}<span>Conferida em ${fData(pData(t.conferida))}. ${site(t.fonte, 'Ver a fonte')}</span></div></li>`)}</ul>
       <button class="btn out" data-a="tables-refresh" ?disabled=${!!S.tablesBusy}>${ic('refresh')}${S.tablesBusy ? 'Buscando…' : 'Atualizar agora'}</button></section>`;
 export function refreshTables() {

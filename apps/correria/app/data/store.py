@@ -129,9 +129,9 @@ def gravar_arquivo(caminho, conteudo):
 def _gravar(caminho, conteudo):
     doc = _doc(caminho)
     if doc:
-        return _gravar_no_banco(doc, caminho, json.loads(conteudo) if isinstance(conteudo, str) else conteudo)
-    safe_files.gravar(caminho, conteudo, 0o600)
-    return None
+        _gravar_no_banco(doc, caminho, json.loads(conteudo) if isinstance(conteudo, str) else conteudo)
+    else:
+        safe_files.gravar(caminho, conteudo, 0o600)
 
 
 def _gravar_no_banco(doc, caminho, d):

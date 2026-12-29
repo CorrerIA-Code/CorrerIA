@@ -1,19 +1,29 @@
 // O que cada pessoa da casa não pode comer. Fica em app.people[nome].alergias (os ids) e .alergia_outra (o que ela escreveu), e vai no
-// integracao.json para o EconomIA 1.163.0, que avisa na lista de compras. Os alimentos são os da RDC 727/2022 da Anvisa (o «Alérgicos: contém» do
-// rótulo), mais o glúten e a lactose; os ids são os mesmos do allergy_rules.py do EconomIA.
-export const ALERGIAS = [
-  ["leite", "Leite", "milk"],
-  ["lactose", "Lactose", "milk-off"],
-  ["gluten", "Glúten", "wheat"],
-  ["ovo", "Ovo", "egg"],
-  ["amendoim", "Amendoim", "bean"],
-  ["castanhas", "Castanhas", "nut"],
-  ["soja", "Soja", "sprout"],
-  ["peixe", "Peixe", "fish"],
-  ["mar", "Frutos do mar", "shell"],
-  ["gergelim", "Gergelim", "circle-dot"],
-];
-const IDS = ALERGIAS.map(([id]) => id);
+// integracao.json para o EconomIA 1.163.0, que avisa na lista de compras. Os alimentos vêm da tabela shared/tables/allergens.json:
+// os da RDC 727/2022 da Anvisa (o «Alérgicos: contém» do rótulo), mais o glúten e a lactose. O EconomIA usa a mesma.
+import bundled from "../tables/allergens.json" with { type: "json" };
+
+export let ALERGIAS = [];
+/** Os ids, sempre a mesma lista: a ferramenta da IA guarda ela. */
+export const IDS = [];
+
+/** Passa a usar estes alimentos: [{id, nome, icone}]; sem eles, os que vieram com o módulo. */
+export function useAllergens(rows) {
+  ALERGIAS = (rows || bundled.data.alergias).map((x) => [x.id, x.nome, x.icone]);
+  IDS.splice(0, IDS.length, ...ALERGIAS.map(([id]) => id));
+}
+useAllergens();
+
+/** A tabela baixada confere? Nenhum dos que vieram com o módulo pode faltar: sumiria do que a pessoa marcou. */
+export function checkAllergens(data) {
+  const rows = data && data.alergias;
+  if (!Array.isArray(rows) || rows.length > 40 || !rows.every((x) => x && /^[a-z]{2,20}$/.test(x.id) && /^[a-z0-9-]{2,30}$/.test(x.icone) && typeof x.nome === "string" && x.nome.trim() && x.nome.length <= 30)) throw new Error("alergias: um alimento");
+  const ids = new Set(rows.map((x) => x.id));
+  if (ids.size !== rows.length || bundled.data.alergias.some((x) => !ids.has(x.id))) throw new Error("alergias: falta um alimento ou há um repetido");
+}
+/** O que a tela precisa. */
+export const allergensForScreen = () => ALERGIAS.map(([id, nome, icone]) => ({ id, nome, icone }));
+
 const linha = (v) => String(v == null ? "" : v).replace(/\s+/g, " ").trim();
 
 /** O que a pessoa escreveu em Outra, um por vírgula: até 5, de 3 a 30 letras. */

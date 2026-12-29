@@ -1137,6 +1137,13 @@ class TestPromocoes(TelaBen):
         self.assertEqual(self.js("getComputedStyle(document.querySelector('#promocoes .promo-sem-lista')).gridTemplateColumns.split(' ').length"), 1,
                          "no celular, uma coluna")
 
+    def test_a_page_that_needs_a_browser(self):
+        self.abrir_p()
+        self.assertEqual(self.conta("#promocoes .promo-nav"), 0)
+        self.abrir_p(dict(PROMOS, navegador=True))
+        self.assertEqual(" ".join(self.texto("#promocoes .promo-nav").split()),
+                         "Uma página só aparece num navegador. Para ler, ligue o Leitor de página no CorrerIA, em Mais › Configurações › Integrações.")
+
     def test_1_141_sem_como_conferir_em_duas_colunas(self):
         """A partir de 1000 px, duas colunas com a linha fina em pé entre elas, e o botão logo embaixo."""
         self.pg.set_viewport_size({"width": 1280, "height": 900})

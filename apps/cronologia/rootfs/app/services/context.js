@@ -11,6 +11,7 @@ import { AiUsage } from "../shared/usage.js";
 import { Historico } from "../data/history.js";
 import { FeriadosApi } from "../shared/holidays-api.js";
 import { checkHolidays, useHolidays } from "../shared/holidays.js";
+import { alergiasDaCasa, checkAllergens, useAllergens } from "./allergies.js";
 import { LiveTables } from "../shared/live-tables.js";
 import { checkCalendar, useCalendar } from "./vaccine-rules.js";
 import { Memoria } from "../integrations/memoria.js";
@@ -35,7 +36,7 @@ export const MAX_UPLOAD = 30 * 1024 * 1024;
 // As tabelas que mudam por fora (shared/live-tables.js): o calendário de vacinas, antes do Store, que confere por ele as doses guardadas, e as
 // datas dos feriados
 export const tables = new LiveTables({
-  valid: { vaccines: checkCalendar, holidays: checkHolidays },
+  valid: { vaccines: checkCalendar, holidays: checkHolidays, allergens: checkAllergens },
   bundled: fileURLToPath(new URL("../tables/", import.meta.url)),
   saved: path.join(DATA_DIR, "tabelas"),
   log,
@@ -44,10 +45,11 @@ export const tables = new LiveTables({
 function useTables() {
   useCalendar(tables.data("vaccines"));
   useHolidays(tables.data("holidays"));
+  useAllergens(tables.data("allergens").alergias);
 }
 useTables();
 /** Dados › Tabelas: o nome de cada uma para a pessoa, só das que servem ao que está ligado. */
-export const tableTitles = () => ({ ...(vaccinesOn() ? { vaccines: "Calendário de vacinas do SUS" } : {}), ...(feriadosOn() ? { holidays: "Feriados nacionais" } : {}) });
+export const tableTitles = () => ({ ...(vaccinesOn() ? { vaccines: "Calendário de vacinas do SUS" } : {}), ...(feriadosOn() ? { holidays: "Feriados nacionais" } : {}), ...(alergiasDaCasa(store.data.app.people).length ? { allergens: "Alimentos das alergias" } : {}) });
 
 export const store = new Store(DATA_DIR, log);
 /** Opções › Família › Vacinas: desligada, nenhum pedido sai. */

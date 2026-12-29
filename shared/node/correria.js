@@ -325,6 +325,7 @@ export class Correria {
     if (res.status === 200) return out;
     const erro = out && typeof out.erro === "string" ? out.erro.replace(/\s+/g, " ").trim().replace(/[.!]+$/, "").slice(0, 200) : "";
     this.log.warn(`CorrerIA: a central respondeu ${res.status}${erro ? ` (${erro})` : ""}`);
+    if (out && typeof out.motivo === "string") throw Object.assign(coded("pagina", `${erro}.`), { motivo: out.motivo });
     if (res.status === 429) {
       const quando = esperaTexto(out && out.espera != null ? out.espera : res.headers.get("retry-after"));
       throw coded("cota", `O limite do dia no CorrerIA acabou. Tente de novo ${quando ? `em ${quando}` : "mais tarde"}.`);
@@ -371,7 +372,8 @@ const rotaDe = (x) => (x && typeof x.rota === "string" && /^\/[A-Za-z0-9/_-]*$/.
 /** share/correria/central.json, checked: {url, ip_url, rota, ia: [{id, nome, modelo, imagens?, pesquisar?}]} (ia empty without gerar;
  *  imagens and pesquisar only come false: what that one does not do); fala: {rota,
  *  nome}, with the Gemini key there (the one that tells the voices apart, MemorIA); falas: {id: {rota, nome, escolhe}}, who turns
- *  speech into text (escolhe: the request says which; the CorrerIA before the 1.195.0 has only the Gemini); or null. */
+ *  speech into text (escolhe: the request says which; the CorrerIA before the 1.195.0 has only the Gemini); pagina: the
+ *  route of the Leitor de página, only with it on; or null. */
 export function lerCentral(arquivo) {
   let c;
   try {
@@ -397,7 +399,8 @@ export function lerCentral(arquivo) {
     if (!x || !ehCentral(x.id) || ia.some((y) => y.id === x.id)) continue;
     ia.push({ id: x.id, nome: nomeDe(x, x.id), modelo: typeof x.modelo === "string" ? x.modelo.slice(0, 80) : "", ...(x.imagens === false ? { imagens: false } : {}), ...(x.pesquisar === false ? { pesquisar: false } : {}) });
   }
-  return { url, ip_url: ipUrl, rota, ia, ...(pesquisar ? { pesquisar: true } : {}), ...(fala ? { fala } : {}), ...(Object.keys(falas).length ? { falas } : {}) };
+  const pagina = url || ipUrl ? rotaDe(c.pagina) : "";
+  return { url, ip_url: ipUrl, rota, ia, ...(pagina ? { pagina } : {}), ...(pesquisar ? { pesquisar: true } : {}), ...(fala ? { fala } : {}), ...(Object.keys(falas).length ? { falas } : {}) };
 }
 
 /** The files of a request ([{data (base64), mime, nome?}]) as the central takes them: [{nome, tipo, base64}], checked. */

@@ -65,7 +65,7 @@ export const feriadosApi = new FeriadosApi({ dir: DATA_DIR, log, app: "ResolvIA"
 // a conta do shared/holidays.js)
 const precisaFeriados = () => store.prefs.app.due_off !== true && repeatOn() && Object.values(store.rules || {}).some((r) => r && r.uteis === true);
 export const buscarFeriados = () => (precisaFeriados() ? feriadosApi.atualizar().catch((err) => log.warn(`Feriados: ${err.message}`)) : Promise.resolve());
-// As datas de quando a BrasilAPI não responde (shared/live-tables.js): a que veio com o módulo ou a mais nova do GitHub, uma vez por semana
+// As datas de quando a BrasilAPI não responde (shared/live-tables.js): a que veio com o módulo ou a mais nova do GitHub, uma vez por dia
 export const tables = new LiveTables({
   valid: { holidays: checkHolidays },
   bundled: fileURLToPath(new URL("../tables/", import.meta.url)),

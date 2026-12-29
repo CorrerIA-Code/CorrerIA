@@ -279,7 +279,7 @@ O preço máximo muda com o ICMS de cada estado, que o EconomIA tira de outra ta
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/tabelas.webp" width="260" alt="O cartão Tabelas"></p>
 
-O ICMS dos remédios em cada estado e a lista da Farmácia Popular mudam por decisão do governo. O EconomIA busca a versão nova uma vez por semana, sem você atualizar o módulo. Em **Mais › Configurações › Dados › Tabelas**, cada linha diz quando a tabela foi conferida e abre a fonte. **Atualizar agora** busca na hora. Sem internet, continua valendo a que está no EconomIA.
+O ICMS dos remédios em cada estado, a lista da Farmácia Popular e os alimentos das **Alergias** mudam por decisão do governo. O EconomIA busca a versão nova uma vez por dia, sem você atualizar o módulo. Em **Mais › Configurações › Dados › Tabelas**, cada linha diz quando a tabela foi conferida e abre a fonte. **Atualizar agora** busca na hora. Sem internet, continua valendo a que está no EconomIA.
 
 ### Como o EconomIA reconhece o produto
 
@@ -387,7 +387,7 @@ A busca só chama a IA para o que faltar. A ordem:
 
 1. As lojas perto de casa, pelo OpenStreetMap e, com a chave, pelo Google. Uma vez por semana.
 2. O site das lojas que vieram sem ele, pelo Brave Search ou pela IA. Uma vez por mês.
-3. O preço no site da loja, na busca dela, nas páginas de produto ou na página de ofertas.
+3. O preço no site da loja, na busca dela, nas páginas de produto ou na página de ofertas. A página que só mostra o preço num navegador é lida pelo **Leitor de página** do CorrerIA, com ele ligado.
 4. A Amazon, o Google Shopping, o Mercado Livre, a Shopee e o AliExpress, com as chaves.
 5. O folheto da semana e o Instagram.
 6. A IA: as ofertas, os cupons, os marketplaces e o que ainda falta.
@@ -711,6 +711,21 @@ Várias fotos na mesma mensagem (até 6) são lidas juntas, também as partes de
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/ano-da-casa.webp" width="260" alt="O ano da casa"></p>
 
 Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números dos **Gráficos** daqui, cada um com o sinal de bom ou ruim. A página **O ano da casa** do CorrerIA usa os mesmos números, ano a ano. Ele só lê.
+
+### Páginas que só abrem num navegador
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/page-reader.webp" width="260" alt="O cartão Leitor de página, no CorrerIA"></p>
+
+Alguns sites mandam uma página em branco, que só se monta num navegador. O EconomIA pede essa página ao **Leitor de página** do CorrerIA, só quando a leitura de sempre não acha o que procurava:
+
+- o preço na página do produto e na página de ofertas da loja, e o encarte do site dela, quando a página não traz preço nenhum. São até 10 páginas por hora.
+
+Para ligar:
+
+1. No EconomIA, ligue **Usar com o CorrerIA** em **Mais › Configurações › Integrações › CorrerIA**.
+2. No CorrerIA, ligue **Abrir páginas num navegador**, no cartão **Leitor de página** das Integrações dele.
+
+Quando uma página precisa do leitor e ele está desligado, o EconomIA diz isso. O site que fecha a página para programas, pede verificação de robô ou pede login continua de fora.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/activity.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sensores no Home Assistant
 

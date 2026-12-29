@@ -294,7 +294,7 @@ class TestParcelado1164(unittest.TestCase):
         self.assertEqual((lido["planos"], rec), ([], 1), "o total que a página não escreve continua de fora")
 
     def test_sem_o_mensal_vale_o_desconto_escrito(self):
-        so_html = re.sub(r"<script>.*?</script>", "", PAGINA_PARCELADO, flags=re.S)
+        so_html = re.sub(r"<script\b[^>]*>.*?</script[^>]*>", "", PAGINA_PARCELADO, flags=re.S | re.I)
         lido, _ = P.limpar({"planos": IA_PARCELADO["planos"][:2]}, P.texto_pagina(so_html), HOJE)
         self.assertEqual([(x["preco"], x["normal"], x["pct"]) for x in lido["promocoes"]], [(17.4, 0, 25), (27.6, 0, 25)])
         lido, _ = P.limpar({"planos": IA_PARCELADO["planos"][:2]}, P.texto_pagina(so_html.replace(" Economize 25%", "")), HOJE)

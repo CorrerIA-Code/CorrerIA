@@ -52,7 +52,7 @@ describe("2.169.0: a cor dos cômodos", () => {
   it("a etiqueta do cômodo na tarefa: na cor dele, como a da lista ao lado; sem cor e com vários, neutra", () => {
     const p = panel();
     const tag = (s) => render(p._renderRoomTag("todo.casa", { summary: s })).html;
-    assert.match(tag("Lavar a louca"), new RegExp(`^<span class="tag room cor" style="${cor("laranja").replace(/[()]/g, "\\$&")}">${SVG}Cozinha</span>$`));
+    assert.match(tag("Lavar a louca"), new RegExp(`^<span class="tag room cor" style="${RegExp.escape(cor("laranja"))}">${SVG}Cozinha</span>$`));
     assert.match(tag("Arrumar a cama"), new RegExp(`^<span class="tag room " style="">${SVG}Quarto</span>$`));
     assert.match(tag("Tirar o po"), new RegExp(`^<span class="tag room" title="[^"]*">${SVG}Todos os cômodos</span>$`), "a casa toda: uma etiqueta neutra");
     assert.equal(tag("Outra"), "");

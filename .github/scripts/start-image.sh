@@ -2,7 +2,7 @@
 # Liga a imagem do app do jeito que o Home Assistant liga e confere que ela responde (a ação Publicar, no Ubuntu do GitHub):
 #   sudo bash .github/scripts/start-image.sh <pasta do app> <imagem>
 # Com um apparmor.txt na pasta, o app liga com esse perfil, e qualquer coisa que o perfil barrar reprova: um perfil errado
-# impede o app de abrir.
+# impede o app de abrir. O que o app só prova já ligado fica no tests/running.sh dele, que recebe o nome do contêiner.
 set -euo pipefail
 pasta=$1; imagem=$2; nome=app_em_teste
 dados=$(mktemp -d)
@@ -32,11 +32,18 @@ for _ in $(seq 90); do
   sleep 1
 done
 sleep 5
+prova=0
+if [ -f "$pasta/tests/running.sh" ]; then bash "$pasta/tests/running.sh" "$nome" || prova=1; fi
 ligado=$(docker inspect -f '{{.State.Running}} {{.RestartCount}}' "$nome")
 echo "--- o registro do app"; docker logs "$nome" 2>&1 | tail -n 40
 barrados=$(journalctl -k --since "$antes" --no-pager 2>/dev/null | grep 'apparmor="DENIED"' | grep "$nome" || true)
+# o que o leitor de página pede e não ganha é o perfil dele trabalhando (a página é de fora): aparece aqui, sem reprovar
+do_leitor=$(echo "$barrados" | grep "$nome//reader" || true)
+barrados=$(echo "$barrados" | grep -v "$nome//reader" || true)
+if [ -n "$do_leitor" ]; then echo "--- barrado no leitor de página"; echo "$do_leitor" | head -n 20; fi
 docker rm -f "$nome" >/dev/null
 rm -rf "$dados"
 echo "--- resposta $codigo, ligado: $ligado"
 if [ -n "$barrados" ]; then echo "::error title=O perfil barrou o app::$(echo "$barrados" | head -n 5 | cut -c1-300 | tr '\n' ' ')"; echo "$barrados" | head -n 40; exit 1; fi
 if [ "$codigo" = 000 ] || [ "$codigo" -ge 500 ] || [ "$ligado" != "true 0" ]; then echo "::error title=O app não ligou::resposta $codigo, ligado: $ligado"; exit 1; fi
+if [ "$prova" != 0 ]; then echo "::error title=O app não passou na prova dele::veja o registro acima ($pasta/tests/running.sh)"; exit 1; fi

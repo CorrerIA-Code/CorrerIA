@@ -13,7 +13,7 @@ Tudo usa a IA **Para pesquisar na internet**, com a busca na web ligada. No Home
 
 Num item sem foto, **Buscar na internet** procura o produto no site do fabricante e em lojas e mostra as fotos. A escolhida entra como **foto ilustrativa**, com o site de onde veio. Para o seguro, uma foto sua continua valendo mais.
 
-A IA traz também o nome, os detalhes, a categoria e um valor, em **Preencher também**. Só preenche o que está vazio. **Usar só os dados, sem foto** serve quando a busca não acha fotos. A IA recebe só o nome, o começo dos detalhes e a quantidade. O InventarIA baixa fotos apenas de endereços públicos e guarda só a que você escolher. A busca na web da IA pode ter custo à parte.
+A IA traz também o nome, os detalhes, a categoria e um valor, em **Preencher também**. Só preenche o que está vazio. **Usar só os dados, sem foto** serve quando a busca não acha fotos. A IA recebe só o nome, o começo dos detalhes e a quantidade. O InventarIA baixa fotos apenas de endereços públicos e guarda só a que você escolher. A página que só abre num navegador é lida pelo **Leitor de página** do CorrerIA, com ele ligado. A busca na web da IA pode ter custo à parte.
 
 ### Parecer da IA
 

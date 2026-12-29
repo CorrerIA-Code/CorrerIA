@@ -1,4 +1,5 @@
-"""As tabelas que mudam por decisão de fora (shared/live_tables.py): o ICMS dos remédios em cada estado e a lista da Farmácia Popular. Aqui fica o que confere
+"""As tabelas que mudam por decisão de fora (shared/live_tables.py): o ICMS dos remédios em cada estado a lista da Farmácia Popular e os alimentos
+das alergias. Aqui fica o que confere
 cada uma: a que não passa inteira não entra, e a de antes continua valendo."""
 import os
 import re
@@ -7,13 +8,14 @@ import time
 from helpers import dates
 from matching import barcodes
 import settings
+from services import allergy_rules
 from shared import live_tables
 
 STATES = frozenset("AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split())
 # como a coluna da planilha da CMED: «17», «20.5»
 RATE = re.compile(r"(?:\d|[12]\d|3[0-4])(?:\.[1-9])?|35")
 MAX_ROWS, MIN_MEDICINES, MAX_MEDICINES = 500, 25, 400
-FIRST_CHECK, CHECK_EVERY = 60, 3600  # a cada hora o LiveTables vê se passou uma semana
+FIRST_CHECK, CHECK_EVERY = 60, 3600  # a cada hora o LiveTables vê se passou um dia
 
 
 def _text(value, longest):
@@ -62,11 +64,13 @@ def check_popular_pharmacy(data):
         raise ValueError("um código ou um remédio repetido")
 
 
-TABLES = live_tables.LiveTables({"medicine-icms": check_medicine_icms, "popular-pharmacy": check_popular_pharmacy},
+TABLES = live_tables.LiveTables({"medicine-icms": check_medicine_icms, "popular-pharmacy": check_popular_pharmacy, "allergens": allergy_rules.check_table},
                                 os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables"), os.path.join(settings.DATA, "tabelas"),
-                                log=lambda *a: settings.log(" ".join(map(str, a))))
+                                log=lambda *a: settings.log(" ".join(map(str, a))),
+                                changed=lambda name: name == "allergens" and allergy_rules.use_table(TABLES.data(name)))
+allergy_rules.use_table(TABLES.data("allergens"))
 # Dados › Tabelas: o nome de cada uma para a pessoa
-TITLES = {"medicine-icms": "ICMS dos remédios por estado", "popular-pharmacy": "Lista da Farmácia Popular"}
+TITLES = {"medicine-icms": "ICMS dos remédios por estado", "popular-pharmacy": "Lista da Farmácia Popular", "allergens": "Alimentos das alergias"}
 
 
 def for_screen():

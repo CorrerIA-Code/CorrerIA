@@ -142,7 +142,7 @@ setInterval(acessoConferir, 60 * 1000);
 setTimeout(buscarFeriados, (DEV && Number(process.env.RESOLVIA_FERIADOS_MS)) || 20 * 1000);
 setInterval(buscarFeriados, 6 * 3600 * 1000);
 setTimeout(refreshTables, 60 * 1000);
-setInterval(refreshTables, 3600 * 1000); // de hora em hora, o LiveTables vê se passou uma semana
+setInterval(refreshTables, 3600 * 1000); // de hora em hora, o LiveTables vê se passou um dia
 setInterval(() => taskSensors.publish().catch(() => {}), 15 * 60 * 1000); // the day turns: today's tasks become late
 // O Home Assistant que reiniciou esquece os sensores; a cada 5 minutos, um sumido manda todos de novo,
 // também o do Uso da IA

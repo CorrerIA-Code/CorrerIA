@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.218.0
+
+- **Leitor de página**: lê os sites que só aparecem num navegador, para a receita, o preço, a foto do produto e os benefícios. Na Conversa, mande um link e pergunte o que há nele. Ligue em **Mais › Configurações › Integrações › Leitor de página**. Fora dos computadores Intel ou AMD, use o Crawl4AI, grátis.
+- **Claude e ChatGPT**: quando a empresa tira do ar uma parte de teste, a Conversa continua, sem ela.
+- **Tabelas**: a versão nova chega em um dia, e não em uma semana. O endereço da foto do dia da NASA também vem de uma.
+- **Computador lento**: a tela espera o campo ficar pronto antes de pôr o cursor nele.
+
 ## 1.217.0
 
 - **Próximo voo**: mostra a cidade de qualquer aeroporto com voo comercial, do Brasil e de fora. Antes eram só os 65 mais comuns.

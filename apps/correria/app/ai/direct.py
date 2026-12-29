@@ -187,7 +187,7 @@ class Claude:
         self.letras = len(json.dumps(corpo, ensure_ascii=False))
         comeco = time.time()
         try:
-            r = P.claude_pedir(self.chave, "POST", "/v1/messages", corpo, beta=beta, timeout=150)
+            r = P.claude_message(self.chave, corpo, beta, 150)
         except P.ErroProvedor as e:
             self.registrar(self.tipo, self.modelo, {}, time.time() - comeco, e.tecnico)
             raise

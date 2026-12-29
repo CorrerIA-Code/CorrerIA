@@ -45,6 +45,8 @@ function linhaPromo(x) {
   return html`<div class="ben-row promo-row"><a class="ben-t" href="${x.url}" target="_blank" rel="noopener"><b>${x.nome}${promoNova(x) ? html`<i class="promo-nova">nova</i>` : ''}</b><span>${sub}</span></a>
     <div class="ben-v"><b>${brlFora(x.preco)}</b><small>${x.normal ? 'de ' + emTexto(brlFora(x.normal)) : 'por mês'}</small></div></div>`;
 }
+// O site que só se monta num navegador, com o Leitor de página desligado no CorrerIA
+export const precisaDeNavegador = cls => html`<p class="dica-quando ${cls}">${ic('external-link', 'ic ic-s')}<span>Uma página só aparece num navegador. Para ler, ligue o Leitor de página no CorrerIA, em Mais › Configurações › Integrações.</span></p>`;
 export function blocoPromos() {
   const P = S.promos;
   if (P === undefined && !FALTA.has('promos')) carregarPromos();
@@ -65,6 +67,7 @@ export function blocoPromos() {
       : html`<p class="dica-quando promo-st">${ic(P.conferindo ? 'refresh' : 'clock', 'ic ic-s')}<span>${st + ap}</span></p>`}`);
   // O recolhido antes do botão, e a lista dele numa grade (duas colunas a partir de 1000 px)
   h = juntar(h, recolhido('promo-sem', 'Sem como conferir', sem.length, html`<div class="promo-sem-lista">${sem.map(x => html`<p class="promo-sem-l">${x.url ? html`<a href="${x.url}" target="_blank" rel="noopener">${x.nome}</a>` : x.nome} <small>${ST_PROMO[x.status] || ''}</small></p>`)}</div>`, 'alert'));
+  h = juntar(h, P.navegador ? precisaDeNavegador('promo-nav') : '');
   h = juntar(h, html`<div class="dica-btns promo-btns"><button class="btn out" data-a="promo-conferir" ?disabled=${P.conferindo}>${ic('refresh')}${P.conferindo ? 'Conferindo…' : 'Conferir agora'}</button></div>`);
   return html`<section class="card promo-grupo" id="promocoes">${h}</section>`;
 }

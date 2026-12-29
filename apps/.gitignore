@@ -20,6 +20,7 @@
 /correria/app/shared/people_colors.py
 /correria/app/shared/phone_notice.py
 /correria/app/shared/release_notes.py
+/correria/app/shared/robots.py
 /correria/app/shared/safe_files.py
 /correria/app/shared/security.py
 /correria/app/shared/speech_text.py
@@ -29,6 +30,7 @@
 /correria/app/tables/ai-prices.json
 /correria/app/tables/airports.json
 /correria/app/tables/home-limits.json
+/correria/app/tables/service-addresses.json
 /correria/app/www/accessibility.js
 /correria/app/www/fold-all.js
 /correria/app/www/fonts/OFL.txt
@@ -190,6 +192,7 @@
 /cronologia/rootfs/app/shared/voice.js
 /cronologia/rootfs/app/shared/ws.js
 /cronologia/rootfs/app/shared/zip.js
+/cronologia/rootfs/app/tables/allergens.json
 /cronologia/rootfs/app/tables/holidays.json
 /cronologia/rootfs/app/tables/vaccines.json
 /cronologia/tests/_page.mjs
@@ -262,11 +265,14 @@
 /economia/app/shared/people_colors.py
 /economia/app/shared/phone_notice.py
 /economia/app/shared/release_notes.py
+/economia/app/shared/rendered_page.py
+/economia/app/shared/robots.py
 /economia/app/shared/safe_files.py
 /economia/app/shared/security.py
 /economia/app/shared/usage_days.py
 /economia/app/shared/voice_input.py
 /economia/app/shared/ws_ha.py
+/economia/app/tables/allergens.json
 /economia/app/tables/medicine-icms.json
 /economia/app/tables/popular-pharmacy.json
 /economia/app/www/fonts/OFL.txt
@@ -301,6 +307,7 @@
 /economia/tests/test_node.py
 /economia/tests/test_open_facts.py
 /economia/tests/test_release_notes.py
+/economia/tests/test_rendered_page.py
 /economia/tests/test_site_apps.py
 /economia/tests/window_footer.py
 /economia/web/shared/about.js
@@ -346,6 +353,7 @@
 /gerencia/app/shared/phone_notice.py
 /gerencia/app/shared/qr.py
 /gerencia/app/shared/release_notes.py
+/gerencia/app/shared/rendered_page.py
 /gerencia/app/shared/safe_files.py
 /gerencia/app/shared/security.py
 /gerencia/app/shared/usage_days.py
@@ -390,6 +398,7 @@
 /gerencia/tests/test_manual.py
 /gerencia/tests/test_node.py
 /gerencia/tests/test_release_notes.py
+/gerencia/tests/test_rendered_page.py
 /gerencia/tests/test_site_apps.py
 /gerencia/tests/window_footer.py
 /gerencia/web/shared/about.js
@@ -442,6 +451,7 @@
 /inventaria/app/shared/phone_notice.py
 /inventaria/app/shared/qr.py
 /inventaria/app/shared/release_notes.py
+/inventaria/app/shared/rendered_page.py
 /inventaria/app/shared/safe_files.py
 /inventaria/app/shared/security.py
 /inventaria/app/shared/strip_ids.py
@@ -474,6 +484,7 @@
 /inventaria/tests/test_node.py
 /inventaria/tests/test_open_facts.py
 /inventaria/tests/test_release_notes.py
+/inventaria/tests/test_rendered_page.py
 /inventaria/tests/test_site_apps.py
 /inventaria/tests/window_footer.py
 /inventaria/web/shared/about.js
@@ -651,6 +662,8 @@
 /odisseia/app/shared/central_ai.py
 /odisseia/app/shared/database.py
 /odisseia/app/shared/http_app.py
+/odisseia/app/shared/internet.py
+/odisseia/app/shared/live_tables.py
 /odisseia/app/shared/manual.py
 /odisseia/app/shared/moved_app.py
 /odisseia/app/shared/only_once.py
@@ -665,6 +678,7 @@
 /odisseia/app/shared/speech_text.py
 /odisseia/app/shared/usage_estimate.py
 /odisseia/app/shared/ws_ha.py
+/odisseia/app/tables/service-addresses.json
 /odisseia/app/www/accessibility.js
 /odisseia/app/www/fold-all.js
 /odisseia/app/www/fonts/OFL.txt

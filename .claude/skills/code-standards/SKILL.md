@@ -38,6 +38,19 @@ Variável, constante, função, parâmetro, classe, método, arquivo, pasta, cla
   `/data` e em `share/`, os endereços das rotas, as variáveis de ambiente, as ferramentas que as IAs chamam. No código, o campo chega e ganha o nome em
   inglês: `const lastUse = data.ultimo_uso`.
 
+## O que alguém de fora decide não mora no código
+
+A pergunta: **se isto mudar amanhã, 2 mil casas precisariam de uma versão nova?** Lei, imposto, prazo, preço, plano grátis, endereço de site, lista de governo, nome de banco ou de
+loja, frase de aviso, código de aplicativo: nada disso se escreve no módulo. Na ordem:
+
+1. **Da própria fonte**, na hora: o limite que vem na resposta, a lista que a API dá.
+2. **Uma tabela** em `shared/tables/<nome>.json`, que cada casa baixa uma vez por dia do `CorrerIA-Code/.github` (`shared/python/live_tables.py`, `shared/node/live-tables.js`): o
+   módulo confere antes de usar e fica com a que tinha quando não confere. O robô (`tools/tables/robot`) lê a fonte e atualiza ou, quando só uma pessoa pode ler, vigia e abre
+   uma issue. Toda tabela tem um desses dois caminhos.
+3. **Na tela**, quando a pessoa pode querer outro número: o dela por cima do da tabela.
+
+O texto da tela e o manual também: diga onde ver o número, não o número.
+
 ## Comentário
 
 O padrão é não ter. Um bom nome dispensa a maioria.

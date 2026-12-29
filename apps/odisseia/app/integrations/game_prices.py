@@ -7,11 +7,10 @@ import unicodedata
 import urllib.parse
 from datetime import datetime, timezone
 
+from data import tables
 from integrations import game_stores as LJ
 
-ITAD = "https://api.isthereanydeal.com"
-CS = "https://www.cheapshark.com/api/1.0"
-EPIC_GRATIS = "https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions?locale=pt-BR&country=BR&allowCountries=BR"
+EPIC_BRAZIL = "?locale=pt-BR&country=BR&allowCountries=BR"
 EPIC_LOJA = "https://store.epicgames.com/pt-BR/p/"
 ITAD_CHAVE_RE = re.compile(r"^[0-9A-Za-z]{20,64}$")
 PERTO = 1.10        # até 10% acima do menor de todos ainda é promoção
@@ -61,13 +60,13 @@ def itad_ids(chave, alvos, cache):
     "n:<nome>": uuid ou ""}; só pede os que faltam."""
     appids = [a["appid"] for a in alvos if a.get("appid") and f"a:{a['appid']}" not in cache]
     if appids:
-        r = LJ.dic(LJ.pedir("itad", "POST", f"{ITAD}/lookup/id/shop/61/v1?{_q(chave)}", corpo=[f"app/{a}" for a in appids]), "itad")
+        r = LJ.dic(LJ.pedir("itad", "POST", f"{tables.address('itad')}/lookup/id/shop/61/v1?{_q(chave)}", corpo=[f"app/{a}" for a in appids]), "itad")
         for a in appids:
             cache[f"a:{a}"] = str(r.get(f"app/{a}") or "")
     nomes = [a["nome"] for a in alvos if not cache.get(f"a:{a.get('appid')}") and f"n:{norm(a['nome'])}" not in cache]
     nomes = list(dict.fromkeys(nomes))
     if nomes:
-        r = LJ.dic(LJ.pedir("itad", "POST", f"{ITAD}/lookup/id/title/v1?{_q(chave)}", corpo=nomes), "itad")
+        r = LJ.dic(LJ.pedir("itad", "POST", f"{tables.address('itad')}/lookup/id/title/v1?{_q(chave)}", corpo=nomes), "itad")
         for n in nomes:
             cache[f"n:{norm(n)}"] = str(r.get(n) or "")
     return {a["k"]: cache.get(f"a:{a.get('appid')}") or cache.get(f"n:{norm(a['nome'])}") or "" for a in alvos}
@@ -92,7 +91,7 @@ def itad_precos(chave, ids, agora):
     uuids = sorted({u for u in ids.values() if u})
     por_uuid = {}
     for i in range(0, len(uuids), 200):
-        r = LJ.dic(LJ.pedir("itad", "POST", f"{ITAD}/games/overview/v2?{_q(chave, country='BR')}", corpo=uuids[i:i + 200]), "itad")
+        r = LJ.dic(LJ.pedir("itad", "POST", f"{tables.address('itad')}/games/overview/v2?{_q(chave, country='BR')}", corpo=uuids[i:i + 200]), "itad")
         for p in r.get("prices") or []:
             if isinstance(p, dict) and p.get("id"):
                 urls = p.get("urls") if isinstance(p.get("urls"), dict) else {}
@@ -112,7 +111,7 @@ def cs_ids(alvos, cache, por_vez=CS_POR_VEZ):
             continue
         feitos += 1
         q = {"steamAppID": a["appid"]} if a.get("appid") else {"title": a["nome"], "limit": 5}
-        r = LJ.pedir("cheapshark", "GET", f"{CS}/games?" + urllib.parse.urlencode(q))
+        r = LJ.pedir("cheapshark", "GET", f"{tables.address('cheapshark')}/games?" + urllib.parse.urlencode(q))
         if not isinstance(r, list):
             raise LJ.mudou("cheapshark")
         achou = [x for x in r if isinstance(x, dict) and x.get("gameID")]
@@ -123,7 +122,7 @@ def cs_ids(alvos, cache, por_vez=CS_POR_VEZ):
 
 
 def cs_lojas():
-    r = LJ.pedir("cheapshark", "GET", f"{CS}/stores")
+    r = LJ.pedir("cheapshark", "GET", f"{tables.address('cheapshark')}/stores")
     if not isinstance(r, list):
         raise LJ.mudou("cheapshark")
     return {str(x.get("storeID")): str(x.get("storeName") or "")[:40] for x in r if isinstance(x, dict)}
@@ -134,7 +133,7 @@ def cs_precos(ids, nomes_lojas, agora):
     gids = sorted({g for g in ids.values() if g})
     por_gid = {}
     for i in range(0, len(gids), 25):
-        r = LJ.dic(LJ.pedir("cheapshark", "GET", f"{CS}/games?" + urllib.parse.urlencode({"ids": ",".join(gids[i:i + 25])})), "cheapshark")
+        r = LJ.dic(LJ.pedir("cheapshark", "GET", f"{tables.address('cheapshark')}/games?" + urllib.parse.urlencode({"ids": ",".join(gids[i:i + 25])})), "cheapshark")
         for gid, g in r.items():
             if not isinstance(g, dict):
                 continue
@@ -174,7 +173,7 @@ def _quando(v):
 def epic_gratis(agora=None):
     """Os jogos grátis agora na Epic: [{"id", "nome", "ate" (AAAA-MM-DDTHH:MM, UTC), "link"}], pelo fim."""
     agora = agora or datetime.now(timezone.utc)
-    r = LJ.dic(LJ.pedir("epic_gratis", "GET", EPIC_GRATIS), "epic_gratis")
+    r = LJ.dic(LJ.pedir("epic_gratis", "GET", tables.address("epic_free_games") + EPIC_BRAZIL), "epic_gratis")
     try:
         elems = r["data"]["Catalog"]["searchStore"]["elements"]
     except (KeyError, TypeError):

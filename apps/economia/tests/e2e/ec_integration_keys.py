@@ -5,6 +5,7 @@ import asyncio
 import hashlib
 import json
 import os
+import urllib.parse
 from datetime import datetime, timedelta, timezone
 
 from playwright.async_api import async_playwright
@@ -269,7 +270,7 @@ async def main():
                 await pg.set_viewport_size({"width": 390, "height": 844})
             links = await pg.evaluate("[...document.querySelectorAll('#usoProv a')].map(a => a.getAttribute('href'))")
             check("https://platform.claude.com/usage" in links and "https://platform.claude.com/settings/billing" in links and "https://platform.openai.com/usage" in links
-                  and not any("console.cloud.google.com" in h for h in links), f"com o link de cada um, sem o Cloud Console ({links})")
+                  and {"console.cloud.google.com"}.isdisjoint(urllib.parse.urlsplit(h).hostname for h in links), f"com o link de cada um, sem o Cloud Console ({links})")
             # No celular, um embaixo do outro; no computador, o cartão na largura toda e os dois lado a lado
             LAY = """() => { const c = document.querySelector('section[aria-labelledby="h-uso"]'), g = c.parentElement.getBoundingClientRect(), b = c.getBoundingClientRect();
               const h = c.querySelector('.uso-hist').getBoundingClientRect(), u = c.querySelector('.uso-cons').getBoundingClientRect();

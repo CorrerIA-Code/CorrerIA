@@ -8,6 +8,7 @@ import threading
 import urllib.request
 from datetime import datetime
 
+from integrations import crawl4ai
 from integrations import echo_devices
 from integrations import house_speakers
 from ai import central
@@ -20,6 +21,7 @@ from services import coding_queue
 from services import rounds
 from services import last_one_out
 from services import outside_keys
+from services import page_reading
 from ai import house_voice
 from integrations import whatsapp
 from integrations import youtube
@@ -37,6 +39,8 @@ from board import screen
 import contextlib
 
 # ---------------------------------------------------------------- configuração
+READER_FIELDS = ("reader_on", "reader_engine", "crawl4ai_place", "crawl4ai_url", "crawl4ai_key")  # o que muda a rota da página no central.json
+
 
 def _prazos_de(c):
     """O prazo do aviso de cada ronda, {id da ronda: dias} (0: sem aviso). O da Ronda da casa, sem escolha, é o
@@ -108,6 +112,11 @@ def _config_de(c):
            "spotify_on": c.get("spotify_on") is True,  # O Spotify da Tela cheia; o acesso fica no spotify.json (/data, 600), fora do config e do backup
            **outside_keys.saved(c),  # As chaves dos serviços grátis de fora, só aqui; na tela, só o fim
            "tavily_on": c.get("tavily_on") is not False,  # Só vale com a chave: a pessoa desliga sem apagar
+           # O Leitor de página, desligado de início: quem lê (vazio: o Chrome daqui e, sem ele, o Crawl4AI) e onde está o Crawl4AI (em casa, o endereço e a
+           # senha dele; na nuvem, a chave, no outside_keys)
+           "reader_on": c.get("reader_on") is True, "reader_engine": c["reader_engine"] if c.get("reader_engine") in page_reading.ENGINES else "",
+           "crawl4ai_place": c["crawl4ai_place"] if c.get("crawl4ai_place") in crawl4ai.PLACES else "cloud", "crawl4ai_url": str(c.get("crawl4ai_url") or ""),
+           "crawl4ai_token": str(c.get("crawl4ai_token") or "") if crawl4ai.TOKEN_RE.match(str(c.get("crawl4ai_token") or "")) else "",
            "air_on": c.get("air_on") is True,  # A qualidade do ar junto da previsão do tempo; desligada de início
            # O botão Visita da Tela cheia, desligado de início, e o dia em que alguém o tocou (vale até a meia-noite): a voz do Home Assistant
            # pergunta aos apps: desligada; ligada, só vê, e o voz_fora são os apps de fora
@@ -316,7 +325,7 @@ def salvar_config(corpo):
             c["quadro"] = board_settings.conferir(corpo.get("quadro"))
         if "quadro_mudar" in corpo:  # Só o que mudou (a tela manda assim), na lista de agora
             c["quadro"] = board_settings.aplicar(c["quadro"], corpo["quadro_mudar"])
-        for k in ("cheia", "rondas_on", "ia_on", "quadros_on", "procurar_on", "mandar_on", "youtube_on", "spotify_on", "visita_on", "voz_on", "voz_muda", "mcp_telas", "chrome_on", "notebook_on", "backup_auto", "avisa_parado", "modelo_aviso", "urgente_aviso", "acesso_aviso", "saiu_aviso", "desp_on", "falar_on", "falar_sino", "gemini_novo", "claude_novo", "chatgpt_novo", "planilhas_on", "air_on", "tavily_on", "openrouter_pagos"):  # Os Quadros; O YouTube; O Chrome virtual; O Gemini Notebook; O Criar backup sozinho
+        for k in ("cheia", "rondas_on", "ia_on", "quadros_on", "procurar_on", "mandar_on", "youtube_on", "spotify_on", "visita_on", "voz_on", "voz_muda", "mcp_telas", "chrome_on", "notebook_on", "backup_auto", "avisa_parado", "modelo_aviso", "urgente_aviso", "acesso_aviso", "saiu_aviso", "desp_on", "falar_on", "falar_sino", "gemini_novo", "claude_novo", "chatgpt_novo", "planilhas_on", "air_on", "tavily_on", "reader_on", "openrouter_pagos"):  # Os Quadros; O YouTube; O Chrome virtual; O Gemini Notebook; O Criar backup sozinho
             if k in corpo:
                 if not isinstance(corpo[k], bool):
                     raise ValueError("Ligado ou desligado.")
@@ -450,6 +459,13 @@ def salvar_config(corpo):
                 raise ValueError("Essa chave parece incompleta.")
             c["youtube_chave"] = v
         c.update(outside_keys.changes(corpo))
+        for k, options in (("reader_engine", page_reading.ENGINES), ("crawl4ai_place", crawl4ai.PLACES)):
+            if k in corpo:
+                if corpo[k] not in options:
+                    raise ValueError("Escolha quem lê as páginas.")
+                c[k] = corpo[k]
+        if "crawl4ai_url" in corpo:  # Só pelo /api/leitor/casa, já testados
+            c["crawl4ai_url"], c["crawl4ai_token"] = str(corpo["crawl4ai_url"] or ""), str(corpo.get("crawl4ai_token") or "")
         # As chaves das IAs (já testadas: central_chave), o modelo de cada uma e a central dos apps
         for prov, rx in settings.CHAVE_RE.items():
             if f"{prov}_chave" in corpo:
@@ -508,7 +524,7 @@ def salvar_config(corpo):
         mcp_server.VOZ_ACORDA.set()
     if "sensores" in corpo:  # cria ou tira os sensores na hora
         threading.Thread(target=sensors.publicar_sensores if c["sensores"] else sensors.remover_sensores, daemon=True).start()
-    if any(k in corpo for k in providers.CENTRAL_CHAVES):  # O central.json dos outros apps muda junto
+    if any(k in corpo for k in (*providers.CENTRAL_CHAVES, *READER_FIELDS)):  # O central.json dos outros apps muda junto
         providers.publicar_central(c)
     for prov in model_list.FIXOS:  # A lista de modelos sai com a chave; e a escolha tira o aviso do que saiu do ar
         if f"{prov}_chave" in corpo and not c[f"{prov}_chave"]:

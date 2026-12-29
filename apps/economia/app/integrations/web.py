@@ -8,6 +8,7 @@ import urllib.request
 from search import queue
 import settings
 from shared import internet
+from shared.robots import is_allowed as robots_permite, parse_rules as robots_regras  # noqa: F401 - usadas como web.robots_…
 
 NAVEGADOR = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Mobile Safari/537.36"
 
@@ -44,39 +45,6 @@ def baixar(url, limite, timeout=25):
     if len(dado) > limite:
         raise ValueError("arquivo grande demais")
     return dado, tipo
-
-
-def robots_regras(txt):
-    """As regras do robots.txt que valem para qualquer programa (User-agent: *)."""
-    grupos, atual, ua_antes = [], None, False
-    for linha in str(txt or "").splitlines():
-        lin = linha.split("#", 1)[0].strip()
-        if ":" not in lin:
-            continue
-        k, v = (x.strip() for x in lin.split(":", 1))
-        k = k.lower()
-        if k == "user-agent":
-            if not ua_antes:
-                atual = {"ua": [], "regras": []}
-                grupos.append(atual)
-            atual["ua"].append(v.lower())
-            ua_antes = True
-            continue
-        ua_antes = False
-        if k in ("allow", "disallow") and atual is not None:
-            atual["regras"].append((k, v))
-    return [r for g in grupos if "*" in g["ua"] for r in g["regras"]]
-
-
-def robots_permite(regras, caminho):
-    melhor = None
-    for k, v in regras:
-        if not v:
-            continue
-        padrao = "^" + re.escape(v).replace(r"\*", ".*").replace(r"\$", "$")
-        if re.match(padrao, caminho) and (melhor is None or len(v) > melhor[0] or (len(v) == melhor[0] and k == "allow")):
-            melhor = (len(v), k)
-    return melhor is None or melhor[1] == "allow"
 
 
 def http_json(url, timeout=15):

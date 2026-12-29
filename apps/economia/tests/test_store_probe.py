@@ -83,7 +83,7 @@ class SitemapEPaginas(Base):
         lj.paginas["/loja3/"] = (200, "<p>Bem-vindo à Loja 3</p>", "text/html")
         st = self.prova("Loja 3", {"site": b + "/loja3/"}, cfg=self.config(usar_ia=False))
         self.assertIn("✗ Não consegui ler o preço nas páginas de produto do site.", st["passos"])
-        self.assertIn("✗ Não achei preços no texto da página 127.0.0.1:%d/loja3/ (o site monta os preços no navegador)." % self.lojas.porta, st["passos"])
+        self.assertIn("✗ Não achei preços no texto da página 127.0.0.1:%d/loja3/ (o site monta os preços no navegador). No CorrerIA, ligue Mais › Configurações › Integrações › Leitor de página." % self.lojas.porta, st["passos"])
         self.assertEqual(st["como"], "nenhum")
 
     def test_pagina_de_ofertas_proibida(self):

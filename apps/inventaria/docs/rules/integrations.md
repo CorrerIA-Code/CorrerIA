@@ -31,5 +31,6 @@ O que este app grava e lê dos outros. Mudar um formato exige mudar o outro app 
 - O **agora** do CorrerIA (ferramenta de leitura) é lido a cada minuto e não conta como uso do app
 - O que depende de outro app diz por quê quando ele não compartilha, nunca some calado: o GerencIA, o EconomIA e o MemorIA (`motivos()`)
 - **Adicionar pelo CorrerIA** só oferece o que está ligado: item, bem, consumível, cômodo, item à venda e, com os consumíveis, item amado e item odiado; os apps do computador não entram
+- **Leitor de página do CorrerIA** (`integrations/page_browser.py`, sobre o `shared/python/rendered_page.py`): só nas fotos da internet, quando a página abriu e não declara foto. Uma por vez, até 12 por hora. O leitor desligado vira o `NeedsBrowser`, com a frase que diz onde ligar.
 - As ferramentas do CorrerIA ficam sem o que só a tela faz: escolher a foto da internet, o Usar IA e a IA de cada uso, a opção CorrerIA, o Testar no meu celular, imprimir a etiqueta, restaurar, importar e Começar do zero
 - Fotos pela conversa do CorrerIA: uma coisa diferente por item, cada um com as suas fotos (até 12; no cômodo, 6); valor, categoria ou detalhes são só da pessoa, a IA não inventa

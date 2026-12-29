@@ -3,7 +3,7 @@ import json
 import os
 import unittest
 from datetime import date, datetime, timedelta
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import QUADRO as Q, ServidorFalso, remover
 from tests.test_rounds import Base, S
@@ -28,11 +28,13 @@ def rows(q, states):
 class TestWeeklyTables(Base):
     def setUp(self):
         super().setUp()
-        self.updated, self.limits, self.airports = (date.today() + timedelta(days=1)).isoformat(), {**tables.WEEKLY.data("home-limits"), "terra_seca": 15}, {"XYZ": "Cidade Nova"}
+        self.updated, self.limits, self.airports = (date.today() + timedelta(days=1)).isoformat(), {**tables.OTHERS.data("home-limits"), "terra_seca": 15}, {"XYZ": "Cidade Nova"}
+        self.addresses = {"nasa_photo": "https://novo.nasa.gov/fotos"}
         answer = lambda name, data: lambda h, c: (200, {"name": name, "updated": self.updated, "source": "https://exemplo.test/", "data": data()})  # noqa: E731
-        self.site = ServidorFalso({"/airports.json": answer("airports", lambda: self.airports), "/home-limits.json": answer("home-limits", lambda: self.limits)})
+        self.site = ServidorFalso({"/airports.json": answer("airports", lambda: self.airports), "/home-limits.json": answer("home-limits", lambda: self.limits),
+                                   "/service-addresses.json": answer("service-addresses", lambda: self.addresses)})
         self.addCleanup(self.site.fechar)
-        for target, name, value in ((tables.WEEKLY, "base", self.site.url), (internet, "REDE_LOCAL_TESTE", True)):
+        for target, name, value in ((tables.OTHERS, "base", self.site.url), (internet, "REDE_LOCAL_TESTE", True)):
             patch = mock.patch.object(target, name, value)
             patch.start()
             self.addCleanup(patch.stop)
@@ -40,10 +42,10 @@ class TestWeeklyTables(Base):
 
     @staticmethod
     def forget():
-        for name in tables.WEEKLY.valid:
-            remover(os.path.join(tables.WEEKLY.saved, f"{name}.json"))
-        tables.WEEKLY._tables.clear()
-        tables.WEEKLY._tried.clear()
+        for name in tables.OTHERS.valid:
+            remover(os.path.join(tables.OTHERS.saved, f"{name}.json"))
+        tables.OTHERS._tables.clear()
+        tables.OTHERS._tried.clear()
 
     def flight(self, origin, target):
         at = datetime(2026, 12, 29, 12, 0).astimezone()
@@ -53,7 +55,7 @@ class TestWeeklyTables(Base):
         for code, city in (("GRU", "São Paulo"), ("LHR", "Londres"), ("YXU", "London"), ("PMW", "Palmas"), ("DPS", "Bali"), ("QQQ", "")):
             with self.subTest(code):
                 self.assertEqual(tables.airport_city(code), city)
-        self.assertGreater(len(tables.WEEKLY.data("airports")), 4000)
+        self.assertGreater(len(tables.OTHERS.data("airports")), 4000)
         trip = self.flight("JOI", "PRG")[0]["voo"]
         self.assertEqual((trip["origem_nome"], trip["destino_nome"]), ("Joinville", "Praga"))
 
@@ -62,13 +64,15 @@ class TestWeeklyTables(Base):
         r = self.j("/api/tables/refresh", {})[1]
         self.assertEqual(r["changed"], ["Cidades dos aeroportos", "Limites do ar e da terra"])
         self.assertEqual((tables.airport_city("XYZ"), rows(board("plantas"), SOIL)[0]), ("Cidade Nova", ("Pedem água", "nenhuma")))
+        self.assertEqual(tables.address("nasa_photo"), "https://novo.nasa.gov/fotos")
 
     def test_a_wrong_table_changes_nothing(self):
         for airports, limits in (({"XYZ": ""}, {**self.limits, "terra_seca": 0}), ({"xy": "Cidade"}, {**self.limits, "co2_bom": 2000}), ([], {"terra_seca": 20}), ({}, [])):
             with self.subTest(airports=airports, limits=limits):
                 self.airports = airports
                 self.limits = limits
-                self.assertEqual(tables.WEEKLY.refresh(force=True), {"changed": [], "failed": ["airports", "home-limits"]})
+                self.addresses = {"nasa_photo": "https://nasa.gov.exemplo.com/fotos"}
+                self.assertEqual(tables.OTHERS.refresh(force=True), {"changed": [], "failed": ["airports", "home-limits", "service-addresses"]})
                 self.assertEqual((tables.airport_city("GRU"), tables.limits()["terra_seca"]), ("São Paulo", 25))
 
     def test_the_number_of_the_person_wins(self):

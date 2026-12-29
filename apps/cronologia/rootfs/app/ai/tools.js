@@ -35,7 +35,7 @@ import { pagarCom } from "../integrations/gerencia.js";
 import { Manual } from "../shared/manual.js";
 import { argumentoDesconhecido } from "../shared/correria.js";
 import { FOOTBALL_TOOL, QUOTAS_TOOL, footballText, quotasText } from "./outside-tools.js";
-import { ALERGIAS, limpaAlergias, nomesDe } from "../services/allergies.js";
+import { IDS as ALLERGY_IDS, limpaAlergias, nomesDe } from "../services/allergies.js";
 
 const DAY = 86400000;
 const MAX_DIAS = 400; // a busca da agenda: até 400 dias
@@ -496,7 +496,7 @@ export const FERRAMENTAS = [
     apaga: true,
     descricao:
       "Mais › Família › Pessoas e pets: nova (uma pessoa sem login ou um pet, com pet true), mudar (pet, quem recebe os avisos dela em cuida, vazio tira, e o que ela não pode comer em alergias, a lista inteira, vazia tira) ou apagar (só quem foi adicionado aqui; as pessoas do Home Assistant ficam). Um pet só aparece nos remédios. O calendário de cada pessoa é pelo cronologia_mudar_calendario.",
-    entrada: obj({ acao: { type: "string", enum: ["nova", "mudar", "apagar"] }, nome: { type: "string" }, pet: { type: "boolean" }, cuida: { type: "string", description: "Quem recebe os avisos (uma pessoa)." }, alergias: { type: "array", items: { type: "string", enum: ALERGIAS.map(([id]) => id) }, description: "O que a pessoa não pode comer. O EconomIA avisa na lista de compras." }, alergia_outra: { type: "string", description: "Outro alimento, separado por vírgula (kiwi, corante)." } }, ["acao", "nome"]),
+    entrada: obj({ acao: { type: "string", enum: ["nova", "mudar", "apagar"] }, nome: { type: "string" }, pet: { type: "boolean" }, cuida: { type: "string", description: "Quem recebe os avisos (uma pessoa)." }, alergias: { type: "array", items: { type: "string", enum: ALLERGY_IDS }, description: "O que a pessoa não pode comer. O EconomIA avisa na lista de compras." }, alergia_outra: { type: "string", description: "Outro alimento, separado por vírgula (kiwi, corante)." } }, ["acao", "nome"]),
   },
   {
     nome: "levar_para_resolvia",

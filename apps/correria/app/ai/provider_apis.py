@@ -25,7 +25,7 @@ import urllib.request
 import uuid
 from datetime import date
 
-from ai import official_prices
+from ai import official_prices, optional_parts
 
 # os testes trocam os três: por um Google, uma Anthropic e uma OpenAI de mentira ou, pelo ambiente, por um endereço que não responde
 GEMINI_API = os.environ.get("CORRERIA_GEMINI_API") or "https://generativelanguage.googleapis.com/v1beta"
@@ -656,6 +656,16 @@ def claude_corpo(modelo, mensagens, **extra):
     return corpo, FALLBACK_BETA
 
 
+def without_test_parts(who, body, send, beta=None):
+    """Manda o pedido ao Claude ou ao ChatGPT e, recusado, vai de novo sem as partes de teste (optional_parts.py)."""
+    return optional_parts.send_without_test_parts(who, body, send, beta, lambda e: isinstance(e, ErroProvedor) and e.codigo == 400, SO_O_BASICO)
+
+
+def claude_message(key, body, beta, timeout=120, retries=3):
+    """Todo /v1/messages passa por aqui."""
+    return without_test_parts("claude", body, lambda now, header: claude_pedir(key, "POST", "/v1/messages", now, beta=header, timeout=timeout, tentativas=retries), beta)
+
+
 def recusa(r):
     """O motivo da recusa do Claude (stop_reason refusal), com a categoria do stop_details; "" quando não recusou."""
     if r.get("stop_reason") != "refusal":
@@ -692,7 +702,7 @@ def _claude_pausas(chave, corpo, msgs, beta, timeout, tentativas=3):
     conteudo, uso, pausas, falhou = [], {}, 0, False
     while True:
         try:
-            r = claude_pedir(chave, "POST", "/v1/messages", corpo, beta=beta, timeout=timeout, tentativas=tentativas)
+            r = claude_message(chave, corpo, beta, timeout, tentativas)
         except ErroProvedor as e:
             e.uso = uso
             raise
@@ -881,7 +891,8 @@ def uso_chatgpt(r):
 def openai_responder(chave, corpo, timeout=150, tentativas=3):
     """Todo /v1/responses passa por aqui (o gerar, a busca e a Conversa): sem guardar nada na OpenAI, com o esforço escrito. A
     resposta que falhou no caminho (status failed) vira ErroProvedor."""
-    r = openai_pedir(chave, "POST", "/v1/responses", dict({"store": False, "reasoning": {"effort": ESFORCO}, "max_output_tokens": MAX_TOKENS}, **corpo), timeout, tentativas)
+    whole = dict({"store": False, "reasoning": {"effort": ESFORCO}, "max_output_tokens": MAX_TOKENS}, **corpo)
+    r = without_test_parts("chatgpt", whole, lambda now, _: openai_pedir(chave, "POST", "/v1/responses", now, timeout, tentativas))
     if r.get("status") == "failed":
         e = r["error"] if isinstance(r.get("error"), dict) else {}
         raise ErroProvedor(503, "O ChatGPT não conseguiu responder agora.", tecnico=f"A resposta do ChatGPT falhou: {str(e.get('code') or '')} {str(e.get('message') or '')[:200]}".strip(),

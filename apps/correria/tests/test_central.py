@@ -324,7 +324,7 @@ class TestChaves(Base):
         e = S.estado()["central"]
         self.assertEqual([m["id"] for m in e["claude"]["modelos"]], ["claude-fable-5-2", "claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"])
         self.assertEqual((e["claude"]["modelo"], e["gemini"]["modelo"], e["apps"]), ("claude-opus-5-6", "gemini-helium", True))
-        self.assertEqual(e["limites"], {"gerar": 200, "buscar": 30, "transcrever": 100, "embeddings": 600})
+        self.assertEqual(e["limites"], {"gerar": 200, "buscar": 30, "transcrever": 100, "embeddings": 600, "pagina": 30})
         with self.assertRaisesRegex(ValueError, "Modelo"):
             S.salvar_config({"claude_modelo": "claude-opus-5-5-20260101"})
         with self.assertRaisesRegex(ValueError, "Limite"):
@@ -332,7 +332,7 @@ class TestChaves(Base):
         with self.assertRaisesRegex(ValueError, "incompleta"):
             S.salvar_config({"gemini_chave": "x"})
         S.salvar_config({"central_limites": {"buscar": 10}})
-        self.assertEqual(S.ler_config()["central_limites"], {"gerar": 200, "buscar": 10, "transcrever": 100, "embeddings": 600})
+        self.assertEqual(S.ler_config()["central_limites"], {"gerar": 200, "buscar": 10, "transcrever": 100, "embeddings": 600, "pagina": 30})
         self.assertEqual(C.limites({"gerar": 3, "buscar": "x"}), C.LIMITES_PADRAO)
 
 

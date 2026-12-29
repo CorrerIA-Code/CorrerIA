@@ -1,9 +1,10 @@
 """As chaves dos serviços grátis de fora (Configurações › Integrações), cada uma num campo do config.json (600). Um serviço novo entra em SERVICES."""
-from integrations import safe_browsing, tavily
+from integrations import crawl4ai, safe_browsing, tavily
 
 # o id na tela -> (o campo no config.json, o formato, quem testa: devolve a chave ou ValueError com o que fazer)
 SERVICES = {"safe_browsing": ("safe_browsing_key", safe_browsing.KEY_RE, safe_browsing.test_key),
-            "tavily": ("tavily_key", tavily.KEY_RE, tavily.test_key)}
+            "tavily": ("tavily_key", tavily.KEY_RE, tavily.test_key),
+            "crawl4ai": ("crawl4ai_key", crawl4ai.KEY_RE, crawl4ai.test_key)}
 FIELDS = tuple(field for field, _, _ in SERVICES.values())
 
 

@@ -193,8 +193,8 @@ class Falsas:
     def desvio(self, url, cab, tempo):
         """O entrar da PlayStation: com o npsso certo, o endereço do app do celular com o código."""
         self.chamadas.append(("GET", url))
-        if "ca.account.sony.com" in self.falha_host:
-            return self.falha_host["ca.account.sony.com"], ""
+        if refused := self.falha_host.get("ca.account.sony.com"):
+            return refused, ""
         if cab.get("Cookie") != f"npsso={PSN_NPSSO}":
             return 302, "com.scee.psxandroid.scecompcall://redirect?error=login_required&error_code=4165"
         return 302, "com.scee.psxandroid.scecompcall://redirect/?code=v3.psncodigo&cid=falso"

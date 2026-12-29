@@ -49,7 +49,7 @@ Os preços vêm das páginas da Anthropic, do Google e da OpenAI, numa tabela qu
 
 Em **Mais › Configurações › Dados › Tabelas**, cada linha diz quando a tabela foi conferida e abre a fonte. **Atualizar agora** busca na hora. O modelo que a tabela não tem usa o preço do [models.dev](https://models.dev/), e todos usam se ela ficar mais de 7 dias sem leitura nova.
 
-O mesmo cartão tem mais duas, que o CorrerIA busca uma vez por semana:
+O mesmo cartão tem mais duas, que o CorrerIA também busca uma vez por dia:
 
 - **Cidades dos aeroportos**: a cidade que aparece no quadro **Próximo voo**, da lista pública do [OurAirports](https://ourairports.com/data/).
 - **Limites do ar e da terra**: os números dos quadros **Ar da casa** e **Plantas**.

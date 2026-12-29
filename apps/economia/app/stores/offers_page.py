@@ -11,7 +11,7 @@ from ai import search_prompts
 from data import files as data_files
 from flyers import weekly
 from helpers import dates, money, text_economia as text
-from integrations import web
+from integrations import page_browser, web
 from matching import match, size, vocabulary
 from search import direct as search_direct, results, silent_stores
 from services import shopping_list
@@ -198,10 +198,14 @@ def le_pagina_ofertas(url, regras, forcar=False):
     cache = data_files.ler_json(PAGINAS_OF, {}) or {}
     meio_dia = (datetime.now(timezone.utc) - timedelta(hours=12)).isoformat(timespec="seconds")
     g = cache.get(url)
-    if g and g.get("em", "") >= meio_dia and not forcar:
+    if g and g.get("em", "") >= meio_dia and not forcar and not page_browser.is_stale(g):
         return g.get("ofertas") or [], g.get("links") or []
-    html_txt = web.pagina_txt(url)
+    html_txt, nota = web.pagina_txt(url), {}
     ofs = ofertas_da_pagina(html_txt, url)
+    if not ofs:  # os preços podem só aparecer num navegador
+        pronta, nota = page_browser.read(url, html_txt)
+        if pronta:
+            html_txt, ofs = pronta, ofertas_da_pagina(pronta, url)
     datas = [dates.data_iso(m.group(1)) for m in re.finditer(r"(?i)v[aá]lid[oa]s?\b[^0-9<]{0,40}?(\d{1,2}/\d{1,2}/\d{2,4})", text.sem_tags(html_txt))]
     datas = [d for d in datas if d]
     if ofs and datas and max(datas) < dates.hoje_br():
@@ -215,8 +219,9 @@ def le_pagina_ofertas(url, regras, forcar=False):
             links.append(u)
     velho = (datetime.now(timezone.utc) - timedelta(days=3)).isoformat(timespec="seconds")
     cache = {k: v for k, v in cache.items() if isinstance(v, dict) and v.get("em", "") >= velho}
-    cache[url] = {"em": dates.agora(), "ofertas": ofs, "links": links[:3]}
-    data_files.gravar_json(PAGINAS_OF, cache)
+    if nota is not None:
+        cache[url] = {"em": dates.agora(), "ofertas": ofs, "links": links[:3], **nota}
+        data_files.gravar_json(PAGINAS_OF, cache)
     return ofs, links[:3]
 
 

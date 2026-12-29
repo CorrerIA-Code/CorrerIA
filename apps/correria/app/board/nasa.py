@@ -5,6 +5,7 @@ import time
 import urllib.error
 
 from ai import answer, direct, provider_apis, providers
+from data import tables
 from integrations import home_assistant
 from integrations import nasa_photo
 from services import config
@@ -52,15 +53,15 @@ def _ask(c, text):
 
 
 def translate(title, about):
-    """(título, texto) em português; () quando a IA não respondeu; None sem IA nenhuma."""
+    """(título, texto) em português; ("", "") quando a IA não respondeu; None sem IA nenhuma."""
     c = config.ler_config()
     if not c["ia_on"] or (answer.quem_responde(c) == "ha" and not settings.TOKEN):
         return None
     lines = [x.strip().strip("*#").removeprefix("Título:").removeprefix("Explicação:").strip() for x in _ask(c, TRANSLATE.format(title=title, about=about)).splitlines() if x.strip()]
-    return (lines[0], " ".join(lines[1:])) if len(lines) > 1 else ()
+    return (lines[0], " ".join(lines[1:])) if len(lines) > 1 else ("", "")
 
 
-PHOTO = nasa_photo.NasaPhoto(os.path.join(settings.DATA_DIR, "nasa"), is_on, translate, settings.log)
+PHOTO = nasa_photo.NasaPhoto(os.path.join(settings.DATA_DIR, "nasa"), is_on, translate, lambda: os.environ.get("CORRERIA_NASA") or tables.address("nasa_photo"), settings.log)
 
 
 def status():

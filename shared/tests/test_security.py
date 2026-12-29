@@ -62,7 +62,7 @@ class TestCsp(unittest.TestCase):
                     corpo = f.read().replace(b"%%V%%", b"1")
                 src = script_src(security.csp(corpo))
                 self.assertNotIn("'unsafe-inline'", src)
-                for m in re.finditer(rb"<script\b([^>]*)>(.*?)</script>", corpo, re.S | re.I):
+                for m in re.finditer(rb"<script\b([^>]*)>(.*?)</script[^>]*>", corpo, re.S | re.I):
                     if b"src=" not in m.group(1) and b"application/json" not in m.group(1):
                         self.assertIn(h(m.group(2).replace(b"\r\n", b"\n").decode("utf-8")), src)
 

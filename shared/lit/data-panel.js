@@ -181,7 +181,7 @@ export const DataPanelBase = (Base) =>
       if (!tables.length) return nothing;
       const busy = this._dadosIndo === "tables";
       return html`<div class="panel" id="tabelas">
-        ${this._secHead("sheet", "Tabelas", `O que muda por decisão do governo. O ${APP.nome} busca a versão nova toda semana.`)}
+        ${this._secHead("sheet", "Tabelas", `O que muda por decisão do governo. O ${APP.nome} busca a versão nova todo dia.`)}
         <ul class="opts">${tables.map((t) => html`<li><div class="ot"><b>${t.nome}</b><span>Conferida em ${dateBR(t.conferida)}. <a class="site" href=${t.fonte} target="_blank" rel="noopener noreferrer">Ver a fonte</a></span></div></li>`)}</ul>
         <div class="btn-row sec-actions"><button class="btn outline sm" ?disabled=${busy} @click=${() => this._refreshTables()}>${icon("rotate-cw")}${busy ? "Buscando…" : "Atualizar agora"}</button></div>
       </div>`;

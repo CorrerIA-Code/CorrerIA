@@ -2871,7 +2871,7 @@ class TestTunel(unittest.TestCase):
 
     def test_a_porta_ocupada_nao_derruba(self):
         ocupada = socket.socket()
-        ocupada.bind(("0.0.0.0", 0))
+        ocupada.bind(("127.0.0.1", 0))
         ocupada.listen(1)
         self.addCleanup(ocupada.close)
         with mock.patch.object(S, "PORTA_TUNEL", ocupada.getsockname()[1]), mock.patch.object(S, "log") as log:

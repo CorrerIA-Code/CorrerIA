@@ -5,13 +5,14 @@ import http.server
 import io
 import json
 import os
+import pathlib
 import re
 import shutil
 import sys
 import tempfile
 import threading
 import unittest
-from unittest import mock
+import unittest.mock as mock
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -237,12 +238,14 @@ def sheet(columns):
 
 
 class WatchBase(unittest.TestCase):
-    SOURCES = {"vaccines": "https://www.gov.br/vacinas-2026.pdf", "investment-tax": "https://exemplo.gov.br/lei", "income-tax": watch.RECEITA + "/2026", "medicine-icms": watch.CMED}
+    SOURCES = {"vaccines": "https://www.gov.br/vacinas-2026.pdf", "investment-tax": "https://exemplo.gov.br/lei", "income-tax": watch.RECEITA + "/2026", "medicine-icms": watch.CMED,
+               "allergens": "https://www.gov.br/anvisa/rotulagem"}
 
     def setUp(self):
         columns = [f"PMC {r} %" for r in ("0", "12", "17", "17,5", "20,5")] + ["PMC 17 %  ALC", "PF 18 %"]
         self.site = {watch.CMED: b'<a href="/anvisa/x/lista_pmc_20261224_112947124.xlsx/@@download/file">', "https://www.gov.br/anvisa/x/lista_pmc_20261224_112947124.xlsx/@@download/file": sheet(columns),
                      "https://www.gov.br/saude/pt-br/vacinacao/publicacoes": '<a href="/saude/instrucao-normativa-do-calendario-2026.pdf/view"><a href="/saude/outra">'.encode(),
+                     "https://www.gov.br/anvisa/pt-br/assuntos/alimentos/rotulagem": '<nav>Menu</nav><div id="content-core"><p>O rótulo destaca: leite, ovo.</p></div>'.encode(),
                      watch.RECEITA: f'<a href="{watch.RECEITA}/2026">'.encode(),
                      watch.RECEITA + "/2026": '<i>Rendimentos de Capital</i><div id="content-core"><p>Dedução anual por dependente: R$ 2.275,08</p><p>Limite anual de despesa com instrução: R$ 3.561,50</p><h2>Tabela de Redução Anual</h2><h2>Rendimentos de Capital</h2><p>22,5% até 180 dias.</p><p>15,0% depois.</p><h2>Participação nos Lucros</h2></div>'.encode(),
                      "https://brasilindicadores.com.br/icms/": ("<table><tr><th>UF</th></tr>" + "".join(f"<tr><td>{s}</td><td>18%</td></tr>" for s in watch.STATES) + "</table>").encode(),
@@ -279,7 +282,7 @@ class WatchTest(WatchBase):
         self.site["https://www.gov.br/saude/pt-br/vacinacao/publicacoes"] = b"<html>"
         self.site[watch.CMED] = b"<html>"
         texts, failed = self.read()
-        self.assertEqual((set(texts), failed["tax-years"], failed["icms-states"]), ({"vaccines-instruction"}, "o site respondeu 404", "achei 1 dos 27 estados"))
+        self.assertEqual((set(texts), failed["tax-years"], failed["icms-states"]), ({"vaccines-instruction", "allergens"}, "o site respondeu 404", "achei 1 dos 27 estados"))
         self.assertIn("não achei a planilha", failed["icms-columns"])
         for data, why in ((b"nada", "não abriu"), (sheet(["PMC 17 %"]), "não achei as colunas"), (sheet([]), "não achei as colunas")):
             with self.subTest(why), self.assertRaisesRegex(fetch.FetchError, why):
@@ -322,7 +325,7 @@ class UpdateTest(WatchBase):
         return found + more, failed + unread, message, log.getvalue()
 
     def files(self):
-        return {os.path.relpath(os.path.join(d, n), self.tables).replace("\\", "/"): open(os.path.join(d, n), encoding="utf-8").read() for d, _, ns in os.walk(self.tables) for n in ns}  # noqa: SIM115
+        return {os.path.relpath(os.path.join(d, n), self.tables).replace("\\", "/"): pathlib.Path(d, n).read_text(encoding="utf-8") for d, _, ns in os.walk(self.tables) for n in ns}
 
     def test_a_primeira_rodada_so_guarda_e_a_mudanca_vira_uma_issue(self):
         before = self.files()
@@ -371,7 +374,7 @@ class UpdateTest(WatchBase):
 
     def test_o_programa_inteiro(self):
         def read():
-            return {n: open(os.path.join(self.out, n), encoding="utf-8").read() for n in sorted(os.listdir(self.out))}  # noqa: SIM115
+            return {n: pathlib.Path(self.out, n).read_text(encoding="utf-8") for n in sorted(os.listdir(self.out))}
         daily = ([{"mark": "p"}], ["um preço"], "Preços das IAs: lidos", "resumo\n")
         with mock.patch.object(update, "run_popular_pharmacy", lambda *a: ([{"mark": "a"}], ["uma página"], "")), mock.patch.object(update, "run_watch", lambda *a: ([], [])), \
              mock.patch.object(update, "run_airports", lambda *a: ([], [], "")), mock.patch.object(update, "run_holidays", lambda *a: ([], [])), mock.patch.object(update, "run_ai_prices", lambda *a: daily), contextlib.redirect_stdout(io.StringIO()):

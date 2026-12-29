@@ -14,7 +14,7 @@ import unittest.mock as mock
 import urllib.error
 
 from tests.test_photos import PAINEL
-from tests.test_board import Base, Q, S, pedir_url
+from tests.test_board import Base, S, pedir_url
 from tests.test_screen_read_only_connections import Tela166
 from tests.test_screen_last_backup import CasaEmDia
 from board import nasa as B
@@ -29,6 +29,9 @@ def photo(day, title="Nebulosa da Ana", kind="image", **more):
     return dict({"date": day, "post_id": 1, "title": title, "permalink": "https://science.nasa.gov/image-article/x/", "media_type": kind, "explanation": "<strong>Explanation:</strong> A <a href=\"https://x\">cloud</a> of gas &amp; dust .",
                  "credit": "x", "copyright": "<b> Image Credit &amp; Copyright: </b> <a href=\"mailto:x\">Beto Exemplo</a>", "alt": "x", "url": "https://science.nasa.gov/image-article/x/",
                  "hdurl": f"{ASSET}/{day}.jpg?w=3840&h=2160&fit=clip&crop=faces%2Cfocalpoint", "basic_html": "<html>", "basic_html_url": "x"}, **more)
+
+
+ADDRESS = "https://science.nasa.gov/wp-json/wp/v2/apod-basic"
 
 
 class FakeNasa:
@@ -73,7 +76,7 @@ class Keeping(unittest.TestCase):
         self.p = self.new()
 
     def new(self):
-        return N.NasaPhoto(self.folder, lambda: self.on, lambda title, about: self.said(title, about) if self.said else None, lambda *a: self.log.append(a), self.nasa)
+        return N.NasaPhoto(self.folder, lambda: self.on, lambda title, about: self.said(title, about) if self.said else None, lambda: ADDRESS, lambda *a: self.log.append(a), self.nasa)
 
     def test_one_request_a_day_and_one_copy(self):
         self.p.step(NOON)
@@ -129,13 +132,13 @@ class Keeping(unittest.TestCase):
 
     def test_in_portuguese_once(self):
         said = []
-        self.said = lambda title, about: said.append((title, about)) or (("A nuvem", "Gás e poeira.") if len(said) > 1 else ())
+        self.said = lambda title, about: said.append((title, about)) or (("A nuvem", "Gás e poeira.") if len(said) > 1 else ("", ""))
         self.p.step(NOON)
         self.assertEqual(self.p.page()["titulo"], "Nebulosa da Ana", "a IA não respondeu: em inglês, só o título")
         self.p.step(NOON + 60)
         self.p.step(NOON + 120)
         self.assertEqual((self.p.page()["titulo"], self.p.page()["texto"], said), ("A nuvem", "Gás e poeira.", [("Nebulosa da Ana", "A cloud of gas & dust.")] * 2))
-        self.nasa.list, self.said = [photo("2026-11-17")], lambda title, about: said.append(1) or ()
+        self.nasa.list, self.said = [photo("2026-11-17")], lambda title, about: said.append(1) or ("", "")
         for k in range(5):
             self.p.step(NOON + 24 * 3600 + k)
         self.assertEqual(len(said), 5, "três tentativas para cada foto")
@@ -154,7 +157,7 @@ class Translating(Base):
             self.assertIn("It is gas.", post.call_args.args[1]["instructions"])
             for bad in ({}, {"service_response": {"data": "uma linha só"}}):
                 post.return_value = bad
-                self.assertEqual(B.translate("a", "b"), ())
+                self.assertEqual(B.translate("a", "b"), ("", ""))
             post.side_effect = OSError("x")
             self.assertEqual(B.translate("a", "b"), ())
         with mock.patch.object(B.answer, "quem_responde", return_value="gemini"), mock.patch.object(B.provider_apis, "gerar", return_value=("A nuvem\nÉ gás.", {}, "m")) as ask, mock.patch.object(B.providers, "registrar_direta") as used:
@@ -170,7 +173,7 @@ class InTheServer(Base):
         self.nasa = FakeNasa(photo("2026-11-16"))
         folder = os.path.join(tempfile.mkdtemp(), "nasa")
         self.addCleanup(shutil.rmtree, os.path.dirname(folder), True)
-        p = mock.patch.object(B, "PHOTO", N.NasaPhoto(folder, B.is_on, lambda *a: ("A nuvem", "Gás."), S.log, self.nasa))
+        p = mock.patch.object(B, "PHOTO", N.NasaPhoto(folder, B.is_on, lambda *a: ("A nuvem", "Gás."), lambda: ADDRESS, S.log, self.nasa))
         p.start()
         self.addCleanup(p.stop)
 
@@ -209,7 +212,7 @@ class OnTheScreen(Tela166):
         self.nasa = FakeNasa(photo("2026-11-16"))
         folder = os.path.join(tempfile.mkdtemp(), "nasa")
         self.addCleanup(shutil.rmtree, os.path.dirname(folder), True)
-        p = mock.patch.object(B, "PHOTO", N.NasaPhoto(folder, B.is_on, lambda *a: ("A nuvem da Ana", "Gás e poeira a 4 mil anos-luz."), S.log, self.nasa))
+        p = mock.patch.object(B, "PHOTO", N.NasaPhoto(folder, B.is_on, lambda *a: ("A nuvem da Ana", "Gás e poeira a 4 mil anos-luz."), lambda: ADDRESS, S.log, self.nasa))
         p.start()
         self.addCleanup(p.stop)
         S.salvar_config({"cheia": True, "quadros_on": True, "quadro": {"ligado": True, "listas": []}})

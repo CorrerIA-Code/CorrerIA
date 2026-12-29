@@ -21,6 +21,10 @@ profile correria flags=(attach_disconnected,mediate_deleted) {
   capability dac_read_search,
   capability fowner,
   capability fsetid,
+  # o leitor de página: o Chrome dele nasce com outro usuário, sem poder nenhum, e o CorrerIA encerra os processos desse usuário
+  capability setuid,
+  capability setgid,
+  capability kill,
 
   # só o Python roda: nenhum outro programa, nem um terminal
   /{,usr/}sbin/docker-init rix,
@@ -29,6 +33,9 @@ profile correria flags=(attach_disconnected,mediate_deleted) {
   # o Chrome virtual da Tela cheia
   /etc/neko/supervisord/google-chrome.conf rw,
   /usr/bin/{supervisord,vainfo,chown,add-render-group.sh} cx -> chrome,
+
+  # o Chrome escondido do leitor de página: o programa em si, sem passar por um terminal
+  /opt/google/chrome/chrome cx -> reader,
 
   # para achar a placa de vídeo, que o Chrome virtual usa na imagem
   /dev/ r,
@@ -73,5 +80,40 @@ profile correria flags=(attach_disconnected,mediate_deleted) {
     /{dev,sys}/{,**} mrwlk,
     @{PROC}/{,**} mrwlk,
     /data/chrome/{,**} mrwlk,
+  }
+
+  # O leitor de página abre qualquer link, e a página pode ser má: só os arquivos do próprio Chrome, para ler, e a pasta de passagem. Nenhum outro
+  # programa, nenhum poder do sistema e nada da casa. A saída para a internet é o proxy do CorrerIA (page_gate.py), em 127.0.0.1.
+  profile reader flags=(attach_disconnected,mediate_deleted) {
+    #include <abstractions/base>
+
+    # sem UDP e sem IPv6: o que não está aqui já é barrado. Um «deny network» neste perfil barraria também o CorrerIA (o AppArmor 5 passa ele para o de cima)
+    network inet stream,
+    network netlink raw,
+    unix,
+    signal,
+    ptrace (read, readby),
+
+    / r,
+    /opt/google/chrome/{,**} mr,
+    /opt/google/chrome/{chrome,chrome_crashpad_handler} rix,
+    /{etc,lib,lib64,usr}/{,**} mr,
+    @{PROC}/ r,
+    @{PROC}/{cpuinfo,meminfo,stat,uptime,version,filesystems,vmstat,loadavg} r,
+    @{PROC}/sys/{fs,kernel,vm,net}/{,**} r,
+    owner @{PROC}/[0-9]*/{,**} r,
+    owner @{PROC}/[0-9]*/{oom_score_adj,setgroups,uid_map,gid_map} w,
+    /sys/{bus,class,devices,fs}/{,**} r,
+    /dev/{null,zero,full} rw,
+    /dev/{random,urandom} r,
+    owner /dev/shm/{,**} mrwk,
+    /tmp/ r,
+    owner /tmp/reader-*/{,**} mrwlk,
+
+    # o que o Chrome procura e não existe para ele: barrado sem encher o registro
+    deny /{data,share,ssl,media,config,app,root,home,run,var}/{,**} rwklx,
+    deny /{data,share,ssl,media,config,app,root,home,run,var}/ r,
+    deny /usr/bin/** x,
+    deny capability,
   }
 }

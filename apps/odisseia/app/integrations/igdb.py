@@ -26,17 +26,17 @@ LISTAS = {"alta": "Em alta", "populares": "Mais jogados", "avaliados": "Mais bem
 POPULARIDADE = {"alta": 1, "populares": 3}  # 1: as visitas no IGDB; 3: quem pôs o jogo em Jogando
 POR_PAGINA = 20
 MAX_PAGINAS = 10
-CAMPOS = ("fields name,first_release_date,cover.image_id,game_type,category,version_parent,summary,genres.name,"
+CAMPOS = ("fields name,first_release_date,cover.image_id,game_type.type,category,version_parent,summary,genres.name,"
           "platforms.name,collections.name,url,videos.name,videos.video_id;")
-# O tipo de cada jogo (game_type): 0 principal, 1 DLC, 2 expansão, 3 pacote, 4 expansão independente, 5 mod, 6 episódio, 7 temporada, 8
-# remake, 9 remaster, 10 jogo expandido, 11 port, 12 fork, 13 pack, 14 atualização. A busca mostra também as expansões; uma coleção, só os
-# jogos de verdade (sem as remasterizações).
-NA_BUSCA = {0, 2, 4, 6, 8, 9, 10}
-NAS_LISTAS = {0, 4, 8, 9, 10}
-NA_COLECAO = {0, 4, 8}
+# O tipo de cada jogo vem com o nome (game_type.type: «Main Game», «DLC», «Pack / Addon»), e vale a primeira palavra. Aqui, os que ficam de fora: um tipo
+# novo do IGDB aparece sozinho. A busca mostra também as expansões; uma coleção, só os jogos de verdade (sem as remasterizações).
+NOT_IN_SEARCH = {"dlc", "bundle", "mod", "season", "port", "fork", "pack", "update"}
+NOT_IN_LISTS = NOT_IN_SEARCH | {"expansion", "episode"}
+NOT_IN_COLLECTION = NOT_IN_LISTS | {"remaster", "expanded"}
 # Pelo nome inteiro, pelo apelido ou pelo link, também o mod, o port e o fork (o jogo da comunidade que a pessoa pediu pelo nome: na busca solta,
 # eles ficam de fora)
-PELO_NOME = NA_BUSCA | {5, 11, 12}
+NOT_BY_NAME = NOT_IN_SEARCH - {"mod", "port", "fork"}
+OLD_KINDS = ("main", "dlc", "expansion", "bundle", "standalone", "mod", "episode", "season", "remake", "remaster", "expanded", "port", "fork", "pack", "update")  # o category, só o número
 LINK_RE = re.compile(r"igdb\.com/games/([a-z0-9][a-z0-9-]{0,120})", re.I)
 PLATAFORMAS = {"PC (Microsoft Windows)": "PC", "Web browser": "Navegador", "Mac": "Mac", "Linux": "Linux"}
 _TOKENS = {}  # (Client ID, Client Secret, endereço) → (acesso, até quando): um para o app todo
@@ -127,9 +127,9 @@ class IGDB:
         q = texto.replace('"', " ").replace("\\", " ")
         if m := LINK_RE.search(texto):  # O link da página do jogo no IGDB
             rs = self._pedir("games", f'{CAMPOS} where slug = "{m[1].lower()}"; limit 1;')
-            return [resumo(x) for x in rs if valido(x, PELO_NOME)]
+            return [resumo(x) for x in rs if valido(x, NOT_BY_NAME)]
         rs = self._pedir("games", f'search "{q}"; {CAMPOS} where version_parent = null; limit 40;')
-        jogos = [resumo(x) for x in rs if valido(x, NA_BUSCA)]
+        jogos = [resumo(x) for x in rs if valido(x, NOT_IN_SEARCH)]
         alvo, cols, vistas = _sa(texto), [], set()
         if len(texto) >= 3 and not any(_sa(j["nome"]) == alvo for j in jogos):
             # O search do IGDB põe na frente os jogos mais conhecidos da série, e o do nome pedido pode ficar fora dos 40. O nome inteiro e o apelido
@@ -139,7 +139,7 @@ class IGDB:
             except ErroIGDB:  # a segunda busca é a mais: sem ela, o que o search achou
                 extra = []
             ja = {j["igdb"] for j in jogos}
-            jogos = [resumo(x) for x in extra if valido(x, PELO_NOME) and x["id"] not in ja] + jogos
+            jogos = [resumo(x) for x in extra if valido(x, NOT_BY_NAME) and x["id"] not in ja] + jogos
         if len(texto) >= 3:  # as coleções pelo nome delas (uma série pode ter outro nome que os jogos)
             try:
                 for c in self.colecoes(q):
@@ -162,7 +162,7 @@ class IGDB:
             return []
         capas = {}
         ids = ",".join(str(c["id"]) for c in cs)
-        for x in self._pedir("games", f"fields cover.image_id,collections,game_type,category; where collections = ({ids}) & version_parent = null; sort total_rating_count desc; limit 50;"):
+        for x in self._pedir("games", f"fields cover.image_id,collections,game_type.type,category; where collections = ({ids}) & version_parent = null; sort total_rating_count desc; limit 50;"):
             capa = _capa(x.get("cover"))
             for c in x.get("collections") or []:
                 n = c.get("id") if isinstance(c, dict) else c
@@ -191,7 +191,7 @@ class IGDB:
             n = POR_PAGINA + 10  # alguns saem (DLC, edições): pede um pouco mais
             pp = self._pedir("popularity_primitives", f"fields game_id,value; sort value desc; limit {n}; offset {(pagina - 1) * n}; where popularity_type = {POPULARIDADE[nome]};")
             ids = list(dict.fromkeys(p["game_id"] for p in pp if isinstance(p.get("game_id"), int)))
-            jogos = [resumo(x) for x in self.por_ids(ids) if valido(x, NAS_LISTAS)]
+            jogos = [resumo(x) for x in self.por_ids(ids) if valido(x, NOT_IN_LISTS)]
             # todos os que ficaram (até n): cortar aqui perderia jogos, porque a página seguinte começa depois deles
             return jogos, len(pp) >= n and pagina < MAX_PAGINAS
         off = (pagina - 1) * POR_PAGINA
@@ -201,7 +201,7 @@ class IGDB:
             agora = int(time.time())
             rs = self._pedir("games", f"{CAMPOS} where first_release_date >= {agora - 90 * 86400} & first_release_date <= {agora} & version_parent = null & hypes > 0; "
                                       f"sort hypes desc; limit {POR_PAGINA}; offset {off};")
-        return [resumo(x) for x in rs if valido(x, NAS_LISTAS)], len(rs) >= POR_PAGINA and pagina < MAX_PAGINAS
+        return [resumo(x) for x in rs if valido(x, NOT_IN_LISTS)], len(rs) >= POR_PAGINA and pagina < MAX_PAGINAS
 
     def colecao(self, n):
         """Uma coleção (uma série de jogos) com os jogos dela, na ordem em que saíram (sem data, no fim)."""
@@ -213,7 +213,7 @@ class IGDB:
         if not c:
             raise ErroIGDB("O IGDB não achou essa coleção.")
         rs = self._pedir("games", f"{CAMPOS} where collections = ({n}) & version_parent = null; limit 200;")
-        jogos = sorted((resumo(x) for x in rs if valido(x, NA_COLECAO)), key=lambda j: (not j["data"], j["data"]))[:100]
+        jogos = sorted((resumo(x) for x in rs if valido(x, NOT_IN_COLLECTION)), key=lambda j: (not j["data"], j["data"]))[:100]
         return {"igdb": n, "nome": _txt(c[0].get("name"), 160) or "Sem nome", "capa": next((j["capa"] for j in jogos if j["capa"]), ""),
                 "sinopse": "", "itens": jogos}
 
@@ -284,18 +284,21 @@ def _txt(v, n):
     return " ".join(str(v or "").split())[:n]
 
 
-def _tipo(x):
-    for k in ("game_type", "category"):
-        v = x.get(k)
+def kind(x):
+    """O tipo do jogo, em minúsculas e só a primeira palavra: main, dlc, expansion… Sem o nome, pelo número de antes."""
+    for v in (x.get("game_type"), x.get("category")):
         if isinstance(v, dict):
+            name = re.match(r"[a-z]+", _txt(v.get("type"), 40).lower())
+            if name:
+                return name.group()
             v = v.get("id")
         if isinstance(v, int) and not isinstance(v, bool):
-            return v
-    return 0
+            return OLD_KINDS[v] if 0 <= v < len(OLD_KINDS) else ""
+    return "main"
 
 
-def valido(x, tipos):
-    return isinstance(x.get("id"), int) and bool(_txt(x.get("name"), 160)) and not x.get("version_parent") and _tipo(x) in tipos
+def valido(x, hidden):
+    return isinstance(x.get("id"), int) and bool(_txt(x.get("name"), 160)) and not x.get("version_parent") and kind(x) not in hidden
 
 
 def _data(x):

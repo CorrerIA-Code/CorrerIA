@@ -73,14 +73,14 @@ class LiveTablesTest(unittest.TestCase):
         self.assertNotIn("Cookie", self.asked[0][1])
         self.assertEqual(self.tables().data("taxes"), {"value": 2}, "depois de reiniciar, a baixada continua valendo")
 
-    def test_uma_vez_por_semana_e_de_novo_em_6_horas_quando_falha(self):
+    def test_uma_vez_por_dia_e_de_novo_em_6_horas_quando_falha(self):
         t = self.tables()
         t.refresh()
         os.utime(os.path.join(self.saved, "taxes.json"), (NOW, NOW))
-        for self.now in (NOW + 6 * DAY, NOW + 6.9 * DAY):
+        for self.now in (NOW + 0.5 * DAY, NOW + 0.9 * DAY):
             self.assertEqual((t.refresh(), self.tables().refresh()), ({"changed": [], "failed": []},) * 2)
         self.assertEqual(len(self.asked), 1)
-        self.now, self.reply = NOW + 7 * DAY, None
+        self.now, self.reply = NOW + DAY, None
         t.refresh()
         self.now += 5 * 3600
         t.refresh()
@@ -120,7 +120,7 @@ class LiveTablesTest(unittest.TestCase):
 
 # As que não vêm do governo; as frases dos bancos não estão em página nenhuma: a fonte é a própria tabela, no GitHub
 SOURCES = {"ai-prices.json": r"^https://platform\.claude\.com/", "airports.json": r"^https://ourairports\.com/", "home-limits.json": r"^https://www\.epa\.gov/",
-           "holidays.json": r"^https://brasilapi\.com\.br/", "bank-notices.json": r"^https://github\.com/CorrerIA-Code/\.github/"}
+           "holidays.json": r"^https://brasilapi\.com\.br/", "service-addresses.json": r"^https://github\.com/CorrerIA-Code/\.github/", "bank-notices.json": r"^https://github\.com/CorrerIA-Code/\.github/"}
 
 
 class BundledTest(unittest.TestCase):

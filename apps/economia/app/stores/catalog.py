@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from ai import search_prompts
 from data import files as data_files
 from helpers import dates, money, text_economia as text
-from integrations import web
+from integrations import page_browser, web
 from matching import match, size, vocabulary
 from search import direct as search_direct, results, silent_stores
 from services import shopping_list
@@ -182,10 +182,15 @@ def preco_produto(origem, cat, u, avisa=False):
     (404) fica, sem preço."""
     ontem = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(timespec="seconds")
     g = (cat.get("precos") or {}).get(u)
-    if g and g.get("em", "") >= ontem:
+    if g and g.get("em", "") >= ontem and not page_browser.is_stale(g):
         return g.get("r")
+    nota = {}
     try:
-        r = preco_da_pagina(web.pagina_txt(u))
+        html_txt = web.pagina_txt(u)
+        r = preco_da_pagina(html_txt)
+        if not r:  # o preço pode só aparecer num navegador
+            pronta, nota = page_browser.read(u, html_txt)
+            r = preco_da_pagina(pronta) if pronta else None
         if r and not r.get("nome"):
             r["nome"] = text.texto_url(u).strip().capitalize()[:100]
     except Exception as e:  # noqa: BLE001
@@ -195,7 +200,8 @@ def preco_produto(origem, cat, u, avisa=False):
                 raise
             return None
         r = None
-    cat.setdefault("precos", {})[u] = {"em": dates.agora(), "r": r}
+    if nota is not None:
+        cat.setdefault("precos", {})[u] = {"em": dates.agora(), "r": r, **nota}
     time.sleep(0.3)  # devagar, para não pesar no site da loja
     return r
 

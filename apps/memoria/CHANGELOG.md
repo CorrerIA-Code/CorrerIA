@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.151.0
+
+- **Receita da internet**: lê também os sites que só aparecem num navegador, com o **Leitor de página** ligado no CorrerIA.
+- **Computador lento**: a tela espera o campo ficar pronto antes de pôr o cursor nele.
+
 ## 1.150.0
 
 - **No computador, é só digitar**: cada tela já abre com o cursor no **Procurar**, e cada janela, no primeiro campo. No celular, o teclado continua abrindo só quando você toca num campo.

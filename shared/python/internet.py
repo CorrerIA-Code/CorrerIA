@@ -15,13 +15,27 @@ class EnderecoBloqueado(urllib.error.URLError):
     pass
 
 
+_NAT64 = ipaddress.ip_network("64:ff9b::/96")
+
+
+def is_public(ip):
+    """O IP é da internet? O IPv4 que vai dentro de um IPv6 (mapeado, 6to4, Teredo, NAT64) é conferido também: por ele se chega ao roteador."""
+    ip = ipaddress.ip_address(str(ip).split("%")[0])
+    if not ip.is_global or ip.is_multicast:
+        return False
+    if ip.version == 4:
+        return True
+    inner = ip.ipv4_mapped or ip.sixtofour or (ip.teredo or (None, None))[1] or (ipaddress.ip_address(int(ip) & 0xFFFFFFFF) if ip in _NAT64 else None)
+    return inner is None or is_public(inner)
+
+
 def ips_conferidos(host, porta):
     """Os IPs da internet para abrir este nome, na ordem do DNS: todos os endereços dele têm de ser da internet."""
     try:
         ips = list(dict.fromkeys(i[4][0] for i in socket.getaddrinfo(host, porta, proto=socket.IPPROTO_TCP)))
     except (OSError, UnicodeError, ValueError):
         raise EnderecoBloqueado(f"não achei o endereço de {host}") from None
-    if not ips or not all(ipaddress.ip_address(i.split("%")[0]).is_global for i in ips):
+    if not ips or not all(is_public(i) for i in ips):
         raise EnderecoBloqueado(f"{host} não é um endereço da internet")
     return ips
 

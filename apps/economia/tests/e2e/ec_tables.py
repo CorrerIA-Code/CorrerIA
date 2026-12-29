@@ -24,7 +24,7 @@ def day(name):
 async def main():
     today = date.today().isoformat()
     with FakeTables() as site, App({"cep": CEP, "categorias": ["farmacias"], "lista": [{"produto": "Losartana 50 mg"}]}, buscar=False, env={"TABELAS_URL": site.url}) as app:
-        expected = [[title, f"Conferida em {day(name)}. Ver a fonte", bundled(name)["source"]] for name, title in (("medicine-icms", "ICMS dos remédios por estado"), ("popular-pharmacy", "Lista da Farmácia Popular"))]
+        expected = [[title, f"Conferida em {day(name)}. Ver a fonte", bundled(name)["source"]] for name, title in (("medicine-icms", "ICMS dos remédios por estado"), ("popular-pharmacy", "Lista da Farmácia Popular"), ("allergens", "Alimentos das alergias"))]
         async with async_playwright() as p:
             for width, dark in ((320, True), (390, False), (1280, False)):
                 wide = width > 1000
@@ -71,7 +71,7 @@ async def main():
             await pg.route("**/*", loose)
             await pg.goto("http://exemplo.test/")
             await abrir_mais(pg, "dados")
-            check([r[0] for r in await pg.evaluate(ROWS)] == ["ICMS dos remédios por estado", "Lista da Farmácia Popular"], "na página solta, as do exemplo")
+            check([r[0] for r in await pg.evaluate(ROWS)] == ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias"], "na página solta, as do exemplo")
             await pg.click("#tablesRefresh")
             await pg.wait_for_function(TOAST, arg="No Home Assistant, este botão busca as tabelas na hora.")
             await b.close()

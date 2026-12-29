@@ -95,7 +95,7 @@ describe("levaCursor: quem está escrevendo continua na mesma palavra", () => {
     ["nada mudou", "a\n|b", "a\n|b"],
   ])
     it(nome, () => {
-      const [t, d] = [antes.replace("|", ""), depois.replace("|", "")];
+      const [t, d] = [antes, depois].map((s) => s.split("|").join(""));
       assert.equal(levaCursor(t, d, antes.indexOf("|")), depois.indexOf("|"));
     });
 });

@@ -50,7 +50,7 @@ export function cardCentral(e) {
   if (!Object.keys(CH).some(p => (C[p] || {}).chave)) return '';  // sem chave nenhuma, não há o que dar aos apps
   const on = C.apps !== false, L = C.limites || {}, O = C.opcoes || {};
   const sel = (k, titulo, icone, un) => html`<div class="campo">${rotulo('f-lim-' + k, icone, titulo)}<select id="f-lim-${k}" class="inp" data-ch-limite="${k}" aria-label="${titulo}">${(O[k] || []).map(n => html`<option value="${n}" .selected=${live(n === L[k])}>${n} ${un}</option>`)}</select></div>`;
-  const U = C.usado || [], usados = pedacos(U.map(u => html`<li><b>${u.nome}</b><span>${CH_SERV[u.servico] || u.servico}</span><span class="t">${quando(u.quando)}${u.hoje ? ` · ${u.hoje} ${u.hoje === 1 ? 'vez' : 'vezes'} hoje` : ''}</span></li>`));
+  const U = (C.usado || []).filter(u => u.servico !== 'pagina'), usados = pedacos(U.map(u => html`<li><b>${u.nome}</b><span>${CH_SERV[u.servico] || u.servico}</span><span class="t">${quando(u.quando)}${u.hoje ? ` · ${u.hoje} ${u.hoje === 1 ? 'vez' : 'vezes'} hoje` : ''}</span></li>`));
   // Faixas coloridas do maior uso hoje por app frente ao limite configurado (perguntas e pesquisas)
   const cotaCentral = (srv, rot, un) => {
     const lim = Number(L[srv]) || 0;

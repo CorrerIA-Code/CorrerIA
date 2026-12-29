@@ -440,7 +440,7 @@ describe("1.155.0: o Placar nas Opções e Mais › Recompensas", () => {
       app._view = () => tl;
       const topo = render(app._renderTopActs()).html;
       const bt = topo.match(/<button class="btn nova sm"[^>]*>[\s\S]*?<\/button>/)[0];
-      assert.equal(bt.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(), "Adicionar", JSON.stringify(tl));
+      assert.equal(bt.split(/<[^>]+>/).join("").replace(/\s+/g, " ").trim(), "Adicionar", JSON.stringify(tl));
       assert.match(bt, new RegExp(`aria-label="${rot}"`));
     }
     app._view = ver;

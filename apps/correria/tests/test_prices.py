@@ -164,7 +164,7 @@ class TestPrices(WithModelsDev, unittest.TestCase):
         with mock.patch.object(PR, "MAX_BYTES", 500):
             for zipped in (True, False):  # o arquivo que cresce ao abrir
                 self.logs.clear()
-                p = self.read(b" " * 100_000, zipped=zipped)
+                self.read(b" " * 100_000, zipped=zipped)
                 self.assertIn("grande demais", self.logs[0])
         broken = self.models_dev(catalog())
         broken.rotas["/api.json"] = lambda h, c: (setattr(h, "cabecalhos", {"Content-Encoding": "gzip"}), (200, b"nada"))[1]

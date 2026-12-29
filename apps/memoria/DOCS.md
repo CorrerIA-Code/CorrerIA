@@ -257,6 +257,7 @@ Cole o link de uma receita, e a folha sai pronta. Ligue antes a chave **Mais ›
 A folha leva o nome, a foto, o rendimento, o tempo, os ingredientes, o modo de preparo e, no fim, o link do site. Ela serve ao **Cardápio da semana** e ao **Pôr na lista de compras**.
 
 - A maioria dos sites entrega a receita arrumada, e a IA não é usada. Nos outros, a IA lê o texto da página, e o pedido aparece no **Uso da IA** como «Ler receita de um site».
+- O site que manda a página em branco, que só se monta num navegador, é lido pelo **Leitor de página** do CorrerIA, com ele ligado.
 - Vídeos e redes sociais (Instagram, TikTok, YouTube, Facebook) ficam de fora.
 - Se o site não deixar o MemorIA ler a página, copie o texto da receita e use **Colar mensagem**.
 - O MemorIA só abre endereços da internet. Um endereço da rede da casa é recusado.
@@ -561,6 +562,21 @@ Mande no CorrerIA a foto de uma página ou um PDF e peça para guardar num bloco
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/ano-da-casa.webp" width="260" alt="O ano da casa"></p>
 
 Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números dos **Gráficos** daqui, cada um com o sinal de bom ou ruim. A página **O ano da casa** do CorrerIA usa os mesmos números, ano a ano. Ele só lê.
+
+### Páginas que só abrem num navegador
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/page-reader.webp" width="260" alt="O cartão Leitor de página, no CorrerIA"></p>
+
+Alguns sites mandam uma página em branco, que só se monta num navegador. O MemorIA pede essa página ao **Leitor de página** do CorrerIA, só quando a leitura de sempre não acha o que procurava:
+
+- a **Receita da internet**, quando a página da receita vem em branco.
+
+Para ligar:
+
+1. No MemorIA, ligue **Usar com o CorrerIA** em **Mais › Configurações › Integrações › CorrerIA**.
+2. No CorrerIA, ligue **Abrir páginas num navegador**, no cartão **Leitor de página** das Integrações dele.
+
+Quando uma página precisa do leitor e ele está desligado, o MemorIA diz isso. O site que fecha a página para programas, pede verificação de robô ou pede login continua de fora.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/activity.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sensores no Home Assistant
 

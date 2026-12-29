@@ -15,7 +15,7 @@ from integrations import emails
 from services import due_notices
 from ai import prompts, requests_gerencia as requests, usage
 from data import house, store
-from integrations import bill_emails, central_bank, energy, home_assistant
+from integrations import bill_emails, central_bank, energy, home_assistant, page_browser
 from services import benefits
 import settings
 from shared import ws_ha
@@ -110,6 +110,12 @@ def conferir_fonte(serv, d):
         return {**base, "status": "sem_acesso"}
     texto = subscription_tips.html_texto(pagina)
     trechos = subscription_tips.trechos_preco(texto)
+    if not trechos and usage.ia_ligada(d):  # os preços podem só aparecer num navegador
+        pronta, falta = page_browser.try_read(serv["url"], "Dicas", pagina)
+        if falta:
+            return {**base, "status": "sem_navegador"}
+        texto = subscription_tips.html_texto(pronta) if pronta else texto
+        trechos = subscription_tips.trechos_preco(texto)
     if not trechos:
         return {**base, "status": "sem_precos"}
     if not usage.ia_ligada(d):

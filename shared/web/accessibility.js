@@ -36,6 +36,7 @@
   const FIRST_ARRIVAL = 5000; // no módulo que abre, os dados ainda vêm do servidor
   const NEXT = /^\s*Adicionar e (abrir|lançar) outr/;
   const WAIT = 60;
+  const FEWEST_TRIES = 8; // num computador lento, o tempo passa antes de o campo ficar à vista
   const TRIES = 40;
   let root = () => document;
   let windows = "";
@@ -135,6 +136,9 @@
   let awaitsClean = false; // o Adicionar e abrir outro: a mesma janela, quando o que foi escrito já saiu dela
   let known = new Map(); // as janelas abertas no quadro anterior e o título de cada uma
   let retry = 0;
+  let tries = 0;
+  const until = (ms) => { tries = 0; return Date.now() + ms; };
+  const isOver = (when) => Date.now() > when && (tries >= FEWEST_TRIES || !isComputer());
 
   const isWriting = (e) => !!e && e.matches(WRITING);
   // o que está por cima (a abertura, o pé de uma janela, um aviso) ou fora da tela não conta como à vista
@@ -170,8 +174,8 @@
   // o campo que a tela desenhou de novo levou o cursor embora: outra vez
   function followPlaced(top, now) {
     if (!placed || now === placed) return;
-    if (!placed.isConnected && top) windowUntil = Date.now() + ARRIVAL;
-    else if (!placed.isConnected) screenUntil = Date.now() + ARRIVAL;
+    if (!placed.isConnected && top) windowUntil = until(ARRIVAL);
+    else if (!placed.isConnected) screenUntil = until(ARRIVAL);
     placed = null;
   }
   const titleOf = (w) => (all("h1, h2, h3, [role=heading]", w)[0]?.textContent || w.getAttribute("aria-label") || "").trim();
@@ -180,7 +184,7 @@
     const now = new Map(all(windows).filter(isVisible).map((w) => [w, titleOf(w)]));
     if (top !== current) windowUntil = 0;
     if (top && known.get(top) !== now.get(top)) {
-      windowUntil = Date.now() + ARRIVAL;
+      windowUntil = until(ARRIVAL);
       awaitsClean = false;
     }
     known = now;
@@ -190,7 +194,7 @@
     const isBusy = isInside(now, top) && isWriting(now);
     const first = isBusy || !isComputer() ? null : windowField(top);
     const field = first && awaitsClean && first.value ? null : first;
-    if (isBusy || field || Date.now() > windowUntil) windowUntil = 0;
+    if (isBusy || field || isOver(windowUntil)) windowUntil = 0;
     if (field) place(field);
     return !!field;
   }
@@ -199,29 +203,29 @@
   function enterScreen(top, now) {
     const title = screenTitle();
     if (title && title !== screen) {
-      screenUntil = Date.now() + (screen ? ARRIVAL : FIRST_ARRIVAL);
+      screenUntil = until(screen ? ARRIVAL : FIRST_ARRIVAL);
       screen = title;
     }
     if (!screenUntil || top) return;
     const field = isFree(now) && isComputer() ? screenField() : null;
-    if (field || !isFree(now) || Date.now() > screenUntil) screenUntil = 0;
+    if (field || !isFree(now) || isOver(screenUntil)) screenUntil = 0;
     if (field) place(field);
   }
   // sem mudança na página, ninguém avisa que o campo ficou à vista (a janela que ainda sobe)
   function tryAgain() {
     clearTimeout(retry);
-    if (isComputer() && (windowUntil || screenUntil)) retry = setTimeout(followSoon, WAIT);
+    if (isComputer() && (windowUntil || screenUntil)) retry = setTimeout(() => { tries += 1; followSoon(); }, WAIT);
   }
   // o toque numa aba procura também quando a tela é a mesma; o Adicionar e abrir outro, quando a janela é a mesma
   function onClick(e) {
     const find = (selector) => e.composedPath().find((x) => x.matches && x.matches(selector)) || null;
     const button = find("button");
     if (button && NEXT.test(button.textContent) && topWindow()) {
-      windowUntil = Date.now() + FIRST_ARRIVAL;
+      windowUntil = until(FIRST_ARRIVAL);
       awaitsClean = true;
     }
     const tab = e.detail && tabs ? find(tabs) : null;
-    if (tab && !tab.matches(NOT_TAB) && !(add && tab.matches(add)) && !isInWindow(tab)) screenUntil = Math.max(screenUntil, Date.now() + ARRIVAL);
+    if (tab && !tab.matches(NOT_TAB) && !(add && tab.matches(add)) && !isInWindow(tab)) screenUntil = Math.max(screenUntil, until(ARRIVAL));
     followSoon();
   }
   const giveUp = () => { windowUntil = screenUntil = 0; };

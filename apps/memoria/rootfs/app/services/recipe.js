@@ -3,6 +3,7 @@
 // (ai/ai.js). A folha serve ao Cardápio da semana e ao Pôr na lista de compras (services/ingredients.js lê o que está embaixo de Ingredientes).
 import { desfazer } from "../shared/security.js";
 import { domainOf } from "../helpers/links.js";
+import { needsBrowser } from "../integrations/rendered-page.js";
 
 const MAX_INGREDIENTES = 80;
 const MAX_PASSOS = 60;
@@ -180,16 +181,24 @@ const coded = (code, message) => Object.assign(new Error(message), { code });
 
 /**
  * A receita de um link: {texto (a folha), titulo, site, foto (o endereço da imagem), provider? (a IA que leu)}. paginas: integrations/web-page.js;
- * ia: ({titulo, texto}) => {dados, provider}, ou null com a IA desligada ou sem nenhuma.
+ * ia: ({titulo, texto}) => {dados, provider}, ou null com a IA desligada ou sem nenhuma; navegador: (url) => {url, html}, a página que veio em branco, depois
+ * de pronta (integrations/rendered-page.js).
  */
-export async function lerReceita(endereco, { paginas, ia = null }) {
+export async function lerReceita(endereco, { paginas, ia = null, navegador = null }) {
   const pedido = String(endereco || "").trim();
   if (ehVideo(/^https?:/i.test(pedido) ? pedido : `https://${pedido}`)) throw coded("video", "O MemorIA não lê vídeos nem redes sociais. Cole o link de um site de receitas, ou o texto dela em Colar mensagem.");
-  const { url, html } = await paginas.html(pedido).catch((err) => {
+  let { url, html } = await paginas.html(pedido).catch((err) => {
     if (err.code === "barrou") err.message += " Copie o texto da receita e use Colar mensagem.";
     throw err;
   });
   let r = receitaDaPagina(html, url);
+  if (!r && navegador && needsBrowser(html) && !/ingredientes/i.test(textoDaPagina(html, url).texto)) {
+    ({ url, html } = await navegador(url).catch((err) => {
+      err.message += " Você também pode copiar o texto da receita e usar Colar mensagem.";
+      throw err;
+    }));
+    r = receitaDaPagina(html, url);
+  }
   const pagina = r && r.passos.length ? null : textoDaPagina(html, url);
   if (r && !r.passos.length) r = { ...r, passos: passosDoTexto(pagina.texto) };
   let provider = null;

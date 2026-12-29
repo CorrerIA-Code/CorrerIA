@@ -440,7 +440,7 @@ Tudo usa a IA **Para pesquisar na internet**, com a busca na web ligada. No Home
 
 Num item sem foto, **Buscar na internet** procura o produto no site do fabricante e em lojas e mostra as fotos. A escolhida entra como **foto ilustrativa**, com o site de onde veio. Para o seguro, uma foto sua continua valendo mais.
 
-A IA traz também o nome, os detalhes, a categoria e um valor, em **Preencher também**. Só preenche o que está vazio. **Usar só os dados, sem foto** serve quando a busca não acha fotos. A IA recebe só o nome, o começo dos detalhes e a quantidade. O InventarIA baixa fotos apenas de endereços públicos e guarda só a que você escolher. A busca na web da IA pode ter custo à parte.
+A IA traz também o nome, os detalhes, a categoria e um valor, em **Preencher também**. Só preenche o que está vazio. **Usar só os dados, sem foto** serve quando a busca não acha fotos. A IA recebe só o nome, o começo dos detalhes e a quantidade. O InventarIA baixa fotos apenas de endereços públicos e guarda só a que você escolher. A página que só abre num navegador é lida pelo **Leitor de página** do CorrerIA, com ele ligado. A busca na web da IA pode ter custo à parte.
 
 ### Parecer da IA
 
@@ -797,6 +797,21 @@ Só aparece o que está ligado: o **Catalogar itens com IA**, com a IA, e os **G
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/ano-da-casa.webp" width="260" alt="O ano da casa"></p>
 
 Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números dos **Gráficos** daqui, cada um com o sinal de bom ou ruim. A página **O ano da casa** do CorrerIA usa os mesmos números, ano a ano. Ele só lê.
+
+### Páginas que só abrem num navegador
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/page-reader.webp" width="260" alt="O cartão Leitor de página, no CorrerIA"></p>
+
+Alguns sites mandam uma página em branco, que só se monta num navegador. O InventarIA pede essa página ao **Leitor de página** do CorrerIA, só quando a leitura de sempre não acha o que procurava:
+
+- as **Fotos da internet**, quando a página do produto não traz foto. São até 12 páginas por hora.
+
+Para ligar:
+
+1. No InventarIA, ligue **Usar com o CorrerIA** em **Mais › Configurações › Integrações › CorrerIA**.
+2. No CorrerIA, ligue **Abrir páginas num navegador**, no cartão **Leitor de página** das Integrações dele.
+
+Quando uma página precisa do leitor e ele está desligado, o InventarIA diz isso. O site que fecha a página para programas, pede verificação de robô ou pede login continua de fora.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/icons/activity.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sensores no Home Assistant
 

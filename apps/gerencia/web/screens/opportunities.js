@@ -15,7 +15,7 @@ import { site } from "../shared/ai-usage.js";
 import { classes, emTexto, html, intercalar, juntar, live, pedacos, valorVivo } from "../shared/lit.js";
 import { brlCurto, metaNivel } from "./bank-form.js";
 import { escolhaDias } from "./entry-form-parts.js";
-import { oportOn } from "./promotions.js";
+import { oportOn, precisaDeNavegador } from "./promotions.js";
 import { naoConferiu, progConf } from "./saving-tips.js";
 import { quemRecebe, semAviso, subOpcoes } from "./settings.js";
 
@@ -189,6 +189,7 @@ export function cardOportunidades() {
     } else h = juntar(h, sem.length ? html`<p class="dica-quando op-sem">${ic('bank', 'ic ic-s')}<span>Sem página de ofertas: ${intercalar(sem.map(b => html`<button class="link-in" data-a="banco" data-id="${b.id}">${b.nome}</button>`), ', ')}.</span></p>` : '');
     h = juntar(h, (!paginas.length && !sem.length) ? html`<p class="dica-quando op-bancos">${ic('bank', 'ic ic-s')}<span>As ofertas vêm dos seus bancos (Mais › Bancos).</span></p>` : '');
   }
+  h = juntar(h, (O && O.navegador) ? precisaDeNavegador('op-nav') : '');
   h = juntar(h, (O && O.conferindo) ? progConf(O.progresso) : '');
   h = juntar(h, html`<button class="btn out" data-a="op-conferir" ?disabled=${O && O.conferindo}>${ic('refresh')}${O && O.conferindo ? 'Conferindo…' : 'Conferir agora'}</button>`);
   return html`<section class="card" id="oportunidades">${h}</section>`;

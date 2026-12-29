@@ -4,7 +4,7 @@
 
 O GerencIA acha as assinaturas nos seus fixos e nas faturas e confere se o plano anual sai mais barato. Hoje ele reconhece Home Assistant Cloud, Claude, Spotify, Microsoft 365 e Deezer. Também avisa quando uma categoria fica bem acima da média dos 3 meses anteriores.
 
-- O preço vem da página oficial, lida pela IA, e só vale se estiver escrito lá e bater com o que você paga. Em dólar, há uma folga para o IOF e o câmbio.
+- O preço vem da página oficial, lida pela IA (a que só abre num navegador, pelo **Leitor de página** do CorrerIA), e só vale se estiver escrito lá e bater com o que você paga. Em dólar, há uma folga para o IOF e o câmbio.
 - A dica mostra a **economia real** por ano: o desconto menos o que o dinheiro renderia investido. Se empatar, ela não aparece.
 - **Mudar para anual**, depois de trocar no site do serviço, troca o fixo. **Agora não** esconde; **Mostrar dispensadas**, em Mais › Índices e oportunidades, traz de volta.
 - **Conferir sozinho**, em **Mais › Configurações › Opções › Dicas de economia** (ligado de início): toda semana, a cada 15 dias, todo mês (de início) ou **Outro**, de 1 a 365 dias, sempre a partir das 8h. Uma assinatura nova é conferida logo. **Conferir agora**, em **Mais › Índices e oportunidades › Dicas de economia**, diz também por que uma assinatura não virou dica.
@@ -34,7 +34,7 @@ Com a IA ligada, as Oportunidades começam pelas assinaturas com preço promocio
 O GerencIA confere no **Horário** e **a cada** quantos dias você escolher em **Mais › Configurações › Opções › Oportunidades**, ou no **Conferir agora**.
 
 - **Nos seus aparelhos**: com o InventarIA, ficam só as que funcionam na TV, no videogame ou no celular.
-- Vale o preço em reais por tempo limitado e mais barato que o de sempre, escrito na página. O GerencIA abre a página oficial; quando ela não mostra o preço, a IA **Para pesquisar na internet** procura, de 3 em 3 dias, e a linha diz **pela busca da IA** e onde foi visto.
+- Vale o preço em reais por tempo limitado e mais barato que o de sempre, escrito na página. O GerencIA abre a página oficial, também a que só mostra o preço num navegador, com o **Leitor de página** do CorrerIA ligado. Quando ela não mostra o preço, a IA **Para pesquisar na internet** procura, de 3 em 3 dias, e a linha diz **pela busca da IA** e onde foi visto.
 - **Promoções de parceiros**: as mesmas regras, em lojas, bancos e operadoras. O plano anual só entra com o desconto escrito na página.
 - Cada promoção diz por quantos meses, para quem vale e até quando, e quanto você paga hoje. **Sem como conferir** mostra as que não deram, com o motivo.
 - A nova aparece nos **Avisos** por 7 dias. As promoções costumam valer para quem assina pela primeira vez ou volta: confira antes.

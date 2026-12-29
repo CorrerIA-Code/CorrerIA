@@ -162,6 +162,14 @@ class TestCartao(TelaOport):
         self.abrir_invest()
         self.assertEqual(self.texto("#oportunidades .op-busca"), "Pela busca na internet: Banco Azul, Banco Verde.")
 
+    def test_a_page_that_needs_a_browser(self):
+        self.abrir_invest()
+        self.assertEqual(self.conta("#oportunidades .op-nav"), 0)
+        self.js("(T.api._oport1 = T.api.oportunidades, T.api.oportunidades = async (...a) => ({ ...await T.api._oport1(...a), navegador: true }), true)")
+        self.addCleanup(lambda: self.js("(T.api.oportunidades = T.api._oport1, true)"))
+        self.abrir_invest()
+        self.assertIn("ligue o Leitor de página no CorrerIA, em Mais › Configurações › Integrações.", self.texto("#oportunidades .op-nav"))
+
     def test_sem_alvo_vale_o_que_rende_mais_que_os_seus(self):
         self.abrir_invest(sol=True)
         pos = self.grupo("pos")

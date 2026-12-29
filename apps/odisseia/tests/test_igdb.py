@@ -156,11 +156,14 @@ class TestIGDB(unittest.TestCase):
             self.assertIsNone(c.imagem(capa, tam), capa)
 
     def test_formatos(self):
-        self.assertEqual(G._tipo({"game_type": {"id": 8}}), 8)
-        self.assertEqual(G._tipo({"category": 2}), 2)
-        self.assertEqual(G._tipo({"game_type": True}), 0)
+        self.assertEqual([G.kind(x) for x in ({"game_type": {"id": 8}}, {"game_type": {"id": 13, "type": "Pack / Addon"}}, {"game_type": 1}, {"category": 10}, {"game_type": 99}, {})], ["remake", "pack", "dlc", "expanded", "", "main"])
+        new = {"id": 1, "name": "Jogo", "game_type": {"id": 15, "type": "Demake"}}
+        self.assertTrue(G.valido(new, G.NOT_IN_COLLECTION), "um tipo novo do IGDB aparece sem versão nova")
+        self.assertFalse(G.valido({**new, "game_type": {"id": 1, "type": "DLC"}}, G.NOT_BY_NAME))
+        self.assertEqual(G.kind({"category": 2}), "expansion")
+        self.assertEqual(G.kind({"game_type": True}), "main")
         self.assertEqual(G._data({"first_release_date": "x"}), "")
-        self.assertFalse(G.valido({"id": 1, "name": " "}, {0}))
+        self.assertFalse(G.valido({"id": 1, "name": " "}, set()))
         self.assertEqual(G.plataformas({"platforms": ["x", {"name": "Mac"}, {"name": ""}]}), ["Mac"])
         self.assertEqual(G.resumo({"id": 3, "name": "Sem nada", "cover": {"image_id": "ruim!"}, "collections": [{"id": 1}]})["capa"], "")
 

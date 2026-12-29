@@ -1,6 +1,6 @@
 # CronologIA 1.250.0: o Achar um horário livre e o Mandar, com o navegador, no celular (390 e 320 px) e no computador: as chaves nas Opções, os três
 # horários, o evento preenchido, a mensagem do WhatsApp e as observações. Tudo inventado.
-import os, sys, asyncio, datetime, urllib.parse
+import os, re, sys, asyncio, datetime, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
 from playwright.async_api import async_playwright
@@ -66,7 +66,7 @@ async def main():
             await janela.locator("#mandar").wait_for(); await foto("ficha", janela.locator("#mandar"))
             await janela.locator("#mandar").click(); zap = janela.locator("a.btn", has_text="WhatsApp"); await zap.wait_for()
             async def msg(): return urllib.parse.unquote((await zap.get_attribute("href")).split("?text=")[1])
-            check("*Aniversário do Davi*" in await msg() and "Rua das Flores, 12" in await msg() and "calendar.google.com" in await msg(), f"{w} px: a mensagem no link do WhatsApp")
+            check("*Aniversário do Davi*" in await msg() and "Rua das Flores, 12" in await msg() and re.search(r"calendar\.google\.com", await msg()), f"{w} px: a mensagem no link do WhatsApp")
             check("Levar roupa" not in await msg(), f"{w} px: sem as observações")
             await janela.locator("input[aria-label='Com as observações']").locator("xpath=..").click(); await A.wait_for_timeout(200)
             check("Levar roupa de banho" in await msg(), f"{w} px: com as observações, quando a pessoa marca")
