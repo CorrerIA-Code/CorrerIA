@@ -1,12 +1,31 @@
 // Os feriados nacionais pela conta (shared/holidays.js) e pela BrasilAPI guardada em /data (shared/holidays-api.js), com uma BrasilAPI de mentira.
-import { describe, it, before, after, beforeEach } from "node:test";
+import { describe, it, before, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { pascoa, calculados, definir, daApiAgora, doAno, feriado, diaUtil, entre, proximos } from "../rootfs/app/shared/holidays.js";
+import { pascoa, calculados, checkHolidays, definir, holidayRules, useHolidays, daApiAgora, doAno, feriado, diaUtil, entre, proximos } from "../rootfs/app/shared/holidays.js";
 import { FeriadosApi, daApi, anosPrecisa, TENTAR_HORAS } from "../rootfs/app/shared/holidays-api.js";
 import { tmpDir } from "./helpers.mjs";
+
+describe("as datas vêm da tabela", () => {
+  const table = holidayRules();
+  afterEach(() => useHolidays(null));
+  it("um feriado novo por lei entra sem versão nova, e sai com a tabela de antes", () => {
+    definir({});
+    assert.equal(feriado("2027-07-02"), "");
+    useHolidays({ ...table, fixos: [...table.fixos, { dia: "07-02", nome: "Feriado novo", desde: 2027 }], da_pascoa: table.da_pascoa.slice(0, 4) });
+    assert.deepEqual([feriado("2026-07-02"), feriado("2027-07-02"), feriado("2027-05-27")], ["", "Feriado novo", ""]);
+    useHolidays(null);
+    assert.deepEqual([feriado("2027-07-02"), feriado("2027-05-27")], ["", "Corpus Christi"]);
+  });
+  it("a tabela que não vale é recusada", () => {
+    checkHolidays(table);
+    const [first, ...rest] = table.fixos;
+    for (const wrong of [null, [], {}, { ...table, fixos: rest.slice(0, 3) }, ...[{ dia: "13-01" }, { dia: "01-32" }, { nome: "" }, { nome: 1 }, { desde: "2024" }].map((x) => ({ ...table, fixos: [{ ...first, ...x }, ...rest] })),
+      { ...table, da_pascoa: [{ dias: 200, nome: "Longe" }] }, { ...table, da_pascoa: [{ dias: 1.5, nome: "Meio" }] }, { ...table, da_pascoa: null }]) assert.throws(() => checkHolidays(wrong), /feriados/, JSON.stringify(wrong));
+  });
+});
 
 describe("feriados pela conta", () => {
   beforeEach(() => definir({}));

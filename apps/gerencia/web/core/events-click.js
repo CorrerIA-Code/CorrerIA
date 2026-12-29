@@ -20,6 +20,7 @@ import { conferirAchado, loteChegou, loteComecar, origensLote, tirarAchado } fro
 import { ADICIONADO, FBEN, abrirBeneficio, abrirVerBeneficios, contaBen, depoisDoOutro, explicarBeneficio, formOrigem, salvarBeneficio, soltarMilhas, usarBeneficio } from "../screens/benefit-form.js";
 import { BLER, abrirLerBeneficios, benDe, blerFotos, blerLer, blerPegarArquivo, salvarLerBeneficios } from "../screens/benefits-reader.js";
 import { CARTOES_META, cartoesMeta, ehMilhas, nomeMilhas } from "../screens/benefits.js";
+import { bankNoticeAction } from "../screens/bank-notices.js";
 import { FREM, abrirEmail, abrirFixoIA, abrirMenuEmail, abrirRemetente, aplicarEmails, carregarEmails, emailAcao, emailDeAdicionar, mailAcao, openFinanceAcao, rascOF, salvarRemetente, usarFixoIA } from "../screens/bill-emails.js";
 import { CAT_ANO, CAT_PER, abrirMesCat, limiteCat, setCAT_ANO, ymOk } from "../screens/cash-categories.js";
 import { COFRE, FCOF, abrirCofre, abrirContasAno, abrirMovCofre, abrirPeriodo, abrirPix, abrirQuerCofre, acertar, acharCofre, aplicarPeriodo, contasDoAno, gerarPix, salvarMovCofre, salvarQuerCofre } from "../screens/cash-flow.js";
@@ -214,6 +215,7 @@ document.addEventListener('click', ev => {
     case 'email-abrir': abrirEmail(v); break;
     case 'email-ignorar': { const s = IAS || {}; fecharFolha(); if (s.email) emailAcao('ignorar', s.email, s.celular ? 'Compras ignoradas' : 'Fatura ignorada', s.vistas); break; }
     case 'compra-cel': { const phone = el.dataset.k; persistir(d => { const f = d.ajustes.compras_fora || []; d.ajustes.compras_fora = f.includes(phone) ? f.filter(x => x !== phone) : [...f, phone]; }).then(ok => { if (ok) carregarEmails(); }); break; }
+    case 'bank-notices': case 'bank-notice-yes': case 'bank-notice-no': case 'bank-notices-dismiss': case 'bank-notice-forget': bankNoticeAction(a, id); break;
     case 'email-ler': emailAcao('ler', v, 'Lendo com IA'); break;
     case 'mail-nova': S.mailNova = true; render(); break;
     case 'mail-salvar': { const r = k => String(($('#mail-' + k) || {}).value || '').trim();

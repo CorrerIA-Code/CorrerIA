@@ -42,7 +42,7 @@ from services import due_notices
 from ai import conversation, reading, requests_gerencia as requests, speech, tools, usage, whatsapp
 from data import backup, exports, house, imports, store, tables
 from helpers import pdf_passwords
-from integrations import apps, bill_emails, card_purchases, central_bank, energy, fund_quotas, home_assistant, open_finance, quotes, sensors
+from integrations import apps, bill_emails, card_purchases, central_bank, energy, fund_quotas, home_assistant, open_finance, quotes, sensors, unread_purchases
 from reports import charts, opportunities, wealth
 from services import benefits, card_limit, investment_offers, promotions, savings_tips, work_hours
 from shared import ws_ha
@@ -154,7 +154,7 @@ class Handler(Pedido):
                 ate = date.fromisoformat(q.get("ate", [(hoje + timedelta(days=62)).isoformat()])[0])
                 d = store.ler_certo()
                 return self.enviar(200, dict(shared_data.listar(d, de, ate, hoje), versao=settings.VERSAO, cofrinhos=piggy_bank.resumo(d), painel=avisos.endereco_app(),
-                                             avisos=shared_data.avisos(d, bill_emails.emails_pendentes(d), hoje, promotions.promos_recentes(d, hoje))))
+                                             avisos=shared_data.avisos(d, bill_emails.emails_pendentes(d), hoje, promotions.promos_recentes(d, hoje), unread=len(unread_purchases.waiting(d)))))
             if p == "/api/integracao/assinaturas":  # O OdisseIA e os streamings da casa; só os nomes
                 return self.enviar(200, {"versao": settings.VERSAO, "assinaturas": registers.nomes_assinaturas(store.ler_certo(), date.today())})
             if p == "/api/integracao/limites":  # O EconomIA e a lista que cabe no mês
@@ -373,6 +373,8 @@ class Handler(Pedido):
                 tipo = self.corpo_json().get("tipo")
                 tipo = tipo if tipo in ("email", "energia", "beneficios", "horas", *due_notices.ASSUNTOS) else "dicas"
                 return self.enviar(200, savings_tips.testar_aviso(self.headers.get("X-Remote-User-Id"), tipo))
+            if p == "/api/avisos/banco":  # O aviso do banco que o app não entendeu: a pessoa diz se é compra
+                return self.enviar(200, unread_purchases.answer(self.corpo_json()))
             if p == "/api/oportunidades/conferir":
                 if not investment_offers.oport_on():
                     return self.enviar(400, {"erro": promotions.OPORT_DESLIGADAS})
@@ -589,6 +591,7 @@ def rotina():
             pass  # já está no registro
         except Exception as e:  # noqa: BLE001
             settings.log("Rotina:", e)
+        unread_purchases.tidy_quietly()  # À parte, para o prazo dos textos valer sempre; depois da tabela, que pode entender um aviso que esperava
         time.sleep(15 * 60)
 
 

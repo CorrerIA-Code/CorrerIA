@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.239.0
+
+- **O aviso do banco que o GerencIA não entendeu aparece no Agora.** Quando o banco muda a frase, a compra não some mais: toque em **avisos do banco que não entendi** e diga **É uma compra** ou **Não é**. Os próximos avisos iguais seguem a sua resposta. A frase fica só no GerencIA, por até 7 dias. O que ele aprendeu está em **Mais › Configurações › Integrações › Compras do cartão**.
+- **As frases dos bancos** agora se atualizam sozinhas, sem esperar uma versão nova.
+- **Feriados**: as datas para quando falta internet também vêm de uma tabela. Um feriado novo por lei chega sem versão nova.
+
 ## 1.238.0
 
 - **Imposto de renda**: o limite da educação vem de uma tabela que se atualiza sozinha, com um valor para cada ano. Se a Receita ainda não publicou o do ano, o cartão do Relatório avisa e usa o do ano anterior.

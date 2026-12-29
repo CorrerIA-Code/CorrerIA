@@ -115,7 +115,7 @@ def casa_que_ja_usava(pasta):
 # onde moram as funções do servidor: os testes usam tudo pelo nome server (o facade.py)
 SERVER_MODULES = """assistant.analysis assistant.benefits assistant.definitions_gerencia assistant.email_bills assistant.energy assistant.entries assistant.fixed assistant.hours assistant.investments assistant.registers assistant.values_gerencia ai.conversation ai.prompts ai.reading ai.requests_gerencia ai.speech ai.tools ai.usage ai.whatsapp data.backup data.exports shared.safe_files data.house
 data.imports data.store data.tables helpers.pdf_passwords integrations.apps integrations.bill_emails integrations.card_purchases
-integrations.central_bank integrations.energy integrations.fund_quotas integrations.home_assistant integrations.open_finance integrations.quotes integrations.sensors
+integrations.central_bank integrations.energy integrations.fund_quotas integrations.home_assistant integrations.open_finance integrations.quotes integrations.sensors integrations.unread_purchases data.bank_notices
 reports.charts reports.common reports.opportunities reports.wealth services.benefits services.card_limit services.due_dates
 services.investment_offers services.promotions services.savings_tips services.work_hours settings shared.usage_days shared.app_link shared.http_app"""
 

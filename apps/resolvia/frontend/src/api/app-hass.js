@@ -1,6 +1,6 @@
 // Builds a `hass`-like object on top of the app's own websocket (/ws),
 // so the same panel component runs inside the Home Assistant app (ingress).
-import { definir as definirFeriados } from "../../../rootfs/app/shared/holidays.js";
+import { definir as definirFeriados, useHolidays } from "../../../rootfs/app/shared/holidays.js";
 import { pedirAcesso } from "../shared/access.js";
 import { AppConnection, appEnv, corpoArquivo, corpoJson, corpoVoz, detectDark, enderecoWs, mql, parentHass, pedir } from "../shared/connection.js";
 import { semConexao } from "../helpers/util.js";
@@ -45,6 +45,7 @@ export async function createAppHass(onChange, onEspera) {
       return new Promise((r) => setTimeout(() => r(null), ABRE_MS));
     });
   }
+  useHolidays(boot.holidayRules);
   definirFeriados(boot.feriados); // Os da BrasilAPI (o ano que falta, a conta)
   const p = parentHass();
   hass = {
@@ -96,6 +97,13 @@ export async function createAppHass(onChange, onEspera) {
         restoreBackup: (name) => conn.sendMessagePromise({ type: "resolvia/backups/restore", name }),
         erase: () => conn.sendMessagePromise({ type: "resolvia/data/erase" }),
         apagados: () => conn.sendMessagePromise({ type: "resolvia/apagados/list" }),
+        tables: boot.tables || [],
+        refreshTables: async () => {
+          const r = await conn.sendMessagePromise({ type: "resolvia/tables/refresh" });
+          useHolidays(r.holidayRules);
+          hass.resolvia.data.tables = r.tables;
+          return r;
+        },
       },
     },
     connection: conn,
@@ -117,6 +125,7 @@ export async function createAppHass(onChange, onEspera) {
   conn.onReconnect(async () => {
     try {
       const b = await conn.sendMessagePromise({ type: "resolvia/bootstrap" });
+      useHolidays(b.holidayRules);
       definirFeriados(b.feriados);
       update({ states: b.states || {}, entities: b.entities || {}, devices: b.devices || {} });
     } catch {

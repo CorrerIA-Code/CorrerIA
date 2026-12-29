@@ -5,7 +5,7 @@ import threading
 import time
 
 from ai import conversation
-from data import exports, store
+from data import bank_notices, exports, store
 from integrations import apps, bill_emails
 from services import benefits, due_dates
 import settings
@@ -118,3 +118,4 @@ def zerar_extras():
         for x in e["itens"]:
             bill_emails._email_apagar_pdf(x["id"])
         bill_emails._emails_gravar({"itens": [], "vistos": e["vistos"]})
+        bank_notices.forget_pending()  # O que a casa aprendeu com eles é configuração, e fica

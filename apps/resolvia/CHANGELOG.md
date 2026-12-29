@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.206.0
+
+- **Tabelas**, em **Mais › Configurações › Dados**: as datas dos feriados para quando falta internet. Um feriado novo por lei chega sem versão nova. Aparece com alguma repetição em **Somente dias úteis**.
+
 ## 2.205.0
 
 - **No computador, é só digitar**: cada tela já abre com o cursor no **Procurar**, e cada janela, no primeiro campo. No celular, o teclado continua abrindo só quando você toca num campo.

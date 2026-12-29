@@ -190,6 +190,7 @@
 /cronologia/rootfs/app/shared/voice.js
 /cronologia/rootfs/app/shared/ws.js
 /cronologia/rootfs/app/shared/zip.js
+/cronologia/rootfs/app/tables/holidays.json
 /cronologia/rootfs/app/tables/vaccines.json
 /cronologia/tests/_page.mjs
 /cronologia/tests/_pdf.mjs
@@ -350,6 +351,8 @@
 /gerencia/app/shared/usage_days.py
 /gerencia/app/shared/voice_input.py
 /gerencia/app/shared/ws_ha.py
+/gerencia/app/tables/bank-notices.json
+/gerencia/app/tables/holidays.json
 /gerencia/app/tables/income-tax.json
 /gerencia/app/tables/investment-tax.json
 /gerencia/app/www/accessibility.js
@@ -803,6 +806,7 @@
 /resolvia/rootfs/app/shared/how-to-pages.js
 /resolvia/rootfs/app/shared/http.js
 /resolvia/rootfs/app/shared/inventory-link.js
+/resolvia/rootfs/app/shared/live-tables.js
 /resolvia/rootfs/app/shared/manual.js
 /resolvia/rootfs/app/shared/moved-app.js
 /resolvia/rootfs/app/shared/pdf-tags.js
@@ -819,6 +823,7 @@
 /resolvia/rootfs/app/shared/voice.js
 /resolvia/rootfs/app/shared/ws.js
 /resolvia/rootfs/app/shared/zip.js
+/resolvia/rootfs/app/tables/holidays.json
 /resolvia/tests/_page.mjs
 /resolvia/tests/_pdf.mjs
 /resolvia/tests/_screen.mjs

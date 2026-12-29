@@ -38,7 +38,7 @@ Em **Lançamentos**, toque em **Selecionar** (ou segure o dedo num) e marque vá
 Em **Repetir**, escolha **Todo mês**, **Todo ano** (IPVA, seguro) ou **Outro**, de tantos em tantos meses ou anos. O fixo aparece em todos os meses à frente, com o valor padrão. Todos ficam em **Mais › Fixos**.
 
 - **O valor de um mês mudou?** Toque no lançamento, troque e toque em **Salvar só este mês**. **Salvar todos os meses** muda o padrão.
-- **Se cair no fim de semana ou feriado**: **No mesmo dia**, **No dia útil seguinte** ou **No dia útil anterior**. O salário do dia 10 num domingo entra no dia 11, por exemplo. Num fixo que já existe, vale no **Salvar todos os meses**, também nos meses já lançados e não pagos. Os feriados nacionais vêm da internet uma vez por ano; sem internet, o GerencIA calcula.
+- **Se cair no fim de semana ou feriado**: **No mesmo dia**, **No dia útil seguinte** ou **No dia útil anterior**. O salário do dia 10 num domingo entra no dia 11, por exemplo. Num fixo que já existe, vale no **Salvar todos os meses**, também nos meses já lançados e não pagos. Os feriados nacionais vêm da internet uma vez por ano; sem internet, o GerencIA calcula, com a tabela de **Mais › Configurações › Dados › Tabelas**.
 - **Apagar**: **só o daquele mês**, **parar a partir dali** ou **apagar o fixo e o que ele já lançou**.
 - **Teste grátis**, em **Opções**, na despesa nova: a data vira o dia em que o teste acaba. De 3 dias antes até uma semana depois, os **Avisos** mostram a assinatura, com **Cancelei** ou **Vou ficar** e a **Página para cancelar**. O celular avisa 3 dias antes e na véspera, com o aviso das contas ligado. O GerencIA não cancela nada sozinho.
 

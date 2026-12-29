@@ -1,0 +1,26 @@
+{
+ "name": "holidays",
+ "updated": "2026-12-29",
+ "source": "https://brasilapi.com.br/docs#tag/Feriados-Nacionais",
+ "about": "Os feriados nacionais que o módulo calcula quando a BrasilAPI não respondeu: os de data fixa (dia, em MM-DD; desde, o primeiro ano) e os que dependem da Páscoa (dias, contados a partir dela). O robô compara com a BrasilAPI toda semana.",
+ "data": {
+  "fixos": [
+   {"dia": "01-01", "nome": "Confraternização mundial"},
+   {"dia": "04-21", "nome": "Tiradentes"},
+   {"dia": "05-01", "nome": "Dia do trabalho"},
+   {"dia": "09-07", "nome": "Independência do Brasil"},
+   {"dia": "10-12", "nome": "Nossa Senhora Aparecida"},
+   {"dia": "11-02", "nome": "Finados"},
+   {"dia": "11-15", "nome": "Proclamação da República"},
+   {"dia": "11-20", "nome": "Dia da consciência negra", "desde": 2024},
+   {"dia": "12-25", "nome": "Natal"}
+  ],
+  "da_pascoa": [
+   {"dias": -48, "nome": "Carnaval"},
+   {"dias": -47, "nome": "Carnaval"},
+   {"dias": -2, "nome": "Sexta-feira Santa"},
+   {"dias": 0, "nome": "Páscoa"},
+   {"dias": 60, "nome": "Corpus Christi"}
+  ]
+ }
+}

@@ -213,6 +213,7 @@ export class Stack {
       HA_TOKEN: TOKEN,
       DATA_DIR: this.dirs.data,
       BRASILAPI_URL: "http://127.0.0.1:9/api", // os feriados: nunca a BrasilAPI de verdade nos testes
+      TABELAS_URL: "http://127.0.0.1:9/tables", // e as tabelas, as que vêm com o módulo
       SHARE_DIR: this.dirs.share,
       MEDIA_DIR: this.dirs.media,
       // O backup sozinho começa ligado; aqui ele só sai no teste dele (um teste que passe de 1 minuto não acha um a mais). E o disco tem espaço,

@@ -81,6 +81,7 @@
    "memoria": "frontend/src/shared"
   },
   "tables": {
+   "resolvia": "rootfs/app/tables",
    "cronologia": "rootfs/app/tables",
    "gerencia": "app/tables",
    "economia": "app/tables",
@@ -492,6 +493,7 @@
     "cronologia"
    ],
    "live-tables.js": [
+    "resolvia",
     "cronologia"
    ],
    "manual.js": [
@@ -1481,6 +1483,14 @@
    ],
    "home-limits.json": [
     "correria"
+   ],
+   "bank-notices.json": [
+    "gerencia"
+   ],
+   "holidays.json": [
+    "resolvia",
+    "cronologia",
+    "gerencia"
    ]
   }
  }

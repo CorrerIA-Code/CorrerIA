@@ -204,12 +204,20 @@ def _pago_email(d, it, data, hoje, contas, pago=None):
     return bool(dc and dc <= hoje)
 
 
-def texto_faturas_email(d, itens, regras_fixo, hoje=None):
+def _unread_text(unread):
+    """Quantos avisos do banco esperam a pessoa. O texto deles não sai do GerencIA: nem para a IA."""
+    if not unread:
+        return ""
+    return (f"\n\n{unread} {'aviso do banco com valor que o GerencIA não entendeu' if unread == 1 else 'avisos do banco com valor que o GerencIA não entendeu'}: "
+            "só a pessoa vê o texto e diz se é compra, em Agora › Avisos.")
+
+
+def texto_faturas_email(d, itens, regras_fixo, hoje=None, unread=0):
     """A lista das faturas do e-mail que esperam a conferência. itens: as do email_publico do bill_emails.py; regras_fixo: o
-    fixo de cada uma (id do e-mail -> id do fixo, ou "")."""
+    fixo de cada uma (id do e-mail -> id do fixo, ou ""); unread: quantos avisos do banco não foram entendidos."""
     hoje = hoje or date.today()
     if not itens:
-        return "Nenhuma fatura do e-mail (nem foto ou PDF do WhatsApp) esperando a conferência."
+        return "Nenhuma fatura do e-mail (nem foto ou PDF do WhatsApp) esperando a conferência." + _unread_text(unread)
     contas = calc.mapa_contas(d)
     L = [f"{len(itens)} {'fatura' if len(itens) == 1 else 'faturas'} esperando a conferência:"]
     for it in itens:
@@ -242,7 +250,7 @@ def texto_faturas_email(d, itens, regras_fixo, hoje=None):
             L.append(f"  E {len(invs)} {'investimento' if len(invs) == 1 else 'investimentos'} (esses se conferem na tela).")
     L.append("\nPara lançar: gerencia_lancar_fatura_do_email (com os números das linhas, ou sem eles para as que valem); para tirar "
              "da conferência sem lançar: gerencia_ignorar_fatura_do_email.")
-    return "\n".join(L)
+    return "\n".join(L) + _unread_text(unread)
 
 
 def lancar_email(d, it, a, fixo="", hoje=None):

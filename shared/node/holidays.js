@@ -1,6 +1,7 @@
 // Feriados nacionais. A lista vem da BrasilAPI (shared/holidays-api.js guarda por ano em /data e passa por definir); o ano que não veio é calculado
-// aqui: as datas fixas e, pela Páscoa, o Carnaval, a Sexta-feira Santa e o Corpus Christi. O app nunca depende da internet para isso. A mesma conta
-// do calc.py do GerencIA. Puro (sem módulos do Node): o servidor e a tela usam. O mesmo arquivo no CronologIA e no ResolvIA.
+// aqui, com as datas da tabela shared/tables/holidays.json: as fixas e as contadas da Páscoa. O app nunca depende da internet para isso. A mesma conta
+// do holidays.py do GerencIA. Puro (sem módulos do Node): o servidor e a tela usam. O mesmo arquivo no CronologIA e no ResolvIA.
+import bundled from "../tables/holidays.json" with { type: "json" };
 
 const pad = (n) => String(n).padStart(2, "0");
 const ymdOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -10,12 +11,24 @@ const dataDe = (s) => {
 };
 const RE_DIA = /^\d{4}-\d{2}-\d{2}/;
 
-export const FIXOS = [
-  ["01-01", "Confraternização mundial"], ["04-21", "Tiradentes"], ["05-01", "Dia do trabalho"], ["09-07", "Independência do Brasil"],
-  ["10-12", "Nossa Senhora Aparecida"], ["11-02", "Finados"], ["11-15", "Proclamação da República"], ["11-20", "Dia da consciência negra"],
-  ["12-25", "Natal"],
-];
-export const DA_PASCOA = [[-48, "Carnaval"], [-47, "Carnaval"], [-2, "Sexta-feira Santa"], [0, "Páscoa"], [60, "Corpus Christi"]];
+let rules = bundled.data;
+
+/** A tabela baixada confere? Lança um erro no que não dá para usar. */
+export function checkHolidays(data) {
+  const isName = (v) => typeof v === "string" && v.trim() && v.length <= 60;
+  const isYear = (v) => v === undefined || (Number.isInteger(v) && v >= 1900 && v <= 2200);
+  const { fixos, da_pascoa: moving } = data && typeof data === "object" ? data : {};
+  if (!Array.isArray(fixos) || fixos.length < 5 || fixos.length > 30 || !fixos.every((f) => f && /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(f.dia) && isName(f.nome) && isYear(f.desde))) throw new Error("feriados: as datas fixas");
+  if (!Array.isArray(moving) || moving.length > 15 || !moving.every((f) => f && Number.isInteger(f.dias) && Math.abs(f.dias) <= 100 && isName(f.nome))) throw new Error("feriados: os que dependem da Páscoa");
+}
+
+/** Passa a calcular com esta tabela; sem ela, com a que veio com o módulo. */
+export function useHolidays(data) {
+  rules = data || bundled.data;
+  calc.clear();
+}
+/** A tabela que vale agora, para o servidor mandar à tela. */
+export const holidayRules = () => rules;
 
 /** O domingo de Páscoa do ano (AAAA-MM-DD; o cálculo de Meeus, o gregoriano). */
 export function pascoa(a) {
@@ -30,13 +43,13 @@ export function pascoa(a) {
 }
 
 const calc = new Map();
-/** {AAAA-MM-DD: nome} dos feriados nacionais do ano, sem internet (a Consciência negra a partir de 2024). */
+/** {AAAA-MM-DD: nome} dos feriados nacionais do ano, sem internet. */
 export function calculados(a) {
   if (!calc.has(a)) {
     const p = dataDe(pascoa(a));
     const out = {};
-    for (const [x, n] of DA_PASCOA) out[ymdOf(new Date(p.getFullYear(), p.getMonth(), p.getDate() + x))] = n;
-    for (const [md, n] of FIXOS) if (md !== "11-20" || a >= 2024) out[`${a}-${md}`] = n; // Tiradentes na Páscoa
+    for (const { dias, nome } of rules.da_pascoa) out[ymdOf(new Date(p.getFullYear(), p.getMonth(), p.getDate() + dias))] = nome;
+    for (const { dia, nome, desde = 0 } of rules.fixos) if (a >= desde) out[`${a}-${dia}`] = nome; // Tiradentes na Páscoa
     calc.set(a, Object.fromEntries(Object.entries(out).sort(([x], [y]) => x.localeCompare(y))));
   }
   return calc.get(a);

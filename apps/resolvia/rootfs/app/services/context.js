@@ -1,9 +1,12 @@
 // As peças do servidor, uma vez só: onde ele roda, os dados, o Home Assistant, as opções que os assuntos perguntam e quem
 // acompanha o quê.
 import { default as path } from "node:path";
+import { fileURLToPath } from "node:url";
 import { HomeAssistant } from "../integrations/error-phrase.js";
 import { Store } from "../data/store.js";
 import { FeriadosApi } from "../shared/holidays-api.js";
+import { checkHolidays, holidayRules, useHolidays } from "../shared/holidays.js";
+import { LiveTables } from "../shared/live-tables.js";
 import { AI } from "../ai/ai.js";
 import { AiUsage } from "../shared/usage.js";
 import { Ages } from "../data/ages.js";
@@ -62,6 +65,19 @@ export const feriadosApi = new FeriadosApi({ dir: DATA_DIR, log, app: "ResolvIA"
 // a conta do shared/holidays.js)
 const precisaFeriados = () => store.prefs.app.due_off !== true && repeatOn() && Object.values(store.rules || {}).some((r) => r && r.uteis === true);
 export const buscarFeriados = () => (precisaFeriados() ? feriadosApi.atualizar().catch((err) => log.warn(`Feriados: ${err.message}`)) : Promise.resolve());
+// As datas de quando a BrasilAPI não responde (shared/live-tables.js): a que veio com o módulo ou a mais nova do GitHub, uma vez por semana
+export const tables = new LiveTables({
+  valid: { holidays: checkHolidays },
+  bundled: fileURLToPath(new URL("../tables/", import.meta.url)),
+  saved: path.join(DATA_DIR, "tabelas"),
+  log,
+  changed: () => useHolidays(tables.data("holidays")),
+});
+useHolidays(tables.data("holidays"));
+export const TABLE_TITLES = { holidays: "Feriados nacionais" };
+export const refreshTables = () => (precisaFeriados() ? tables.refresh() : Promise.resolve());
+/** O que a tela recebe: o cartão Tabelas, só com o que usa alguma ligado, e as datas com que ela faz a mesma conta. */
+export const tablesForScreen = () => ({ tables: precisaFeriados() ? tables.list(TABLE_TITLES) : [], holidayRules: holidayRules() });
 // O retrato de cada dia e cada conclusão (quando, quem, no prazo), no banco (data/history.js), para os gráficos de tendência
 export const historico = new Historico({ banco: store.banco, log });
 const LIVRE = DEV && process.env.RESOLVIA_LIVRE; // nos testes: os bytes livres na pasta share

@@ -10,17 +10,24 @@ import { httpServer } from "../_helpers.mjs";
 let stack;
 let c;
 let brasilapi;
+let github;
+const HOLIDAYS = JSON.parse(fs.readFileSync(new URL("../../rootfs/app/tables/holidays.json", import.meta.url), "utf8"));
 const ano = new Date().getFullYear();
 
 before(async () => {
   brasilapi = await httpServer((req, res) => res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify([{ date: `${ano}-12-25`, name: "Natal", type: "national" }])));
-  stack = new Stack({ appEnv: { BRASILAPI_URL: `${brasilapi.url}/api`, RESOLVIA_FERIADOS_MS: "150" } });
+  github = await httpServer((req, res) => {
+    const { data } = HOLIDAYS;
+    res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ ...HOLIDAYS, updated: "2026-12-31", data: { ...data, fixos: [...data.fixos, { dia: "07-02", nome: "Feriado novo", desde: 2027 }] } }));
+  });
+  stack = new Stack({ appEnv: { TABELAS_URL: `${github.url}/tables`, BRASILAPI_URL: `${brasilapi.url}/api`, RESOLVIA_FERIADOS_MS: "150" } });
   await stack.start();
   c = await stack.client();
 });
 after(async () => {
   if (stack) await stack.stop();
   if (brasilapi) await brasilapi.close();
+  if (github) await github.close();
 });
 
 const set = (prefs) => c.call("resolvia/prefs/set_app", { prefs });
@@ -44,6 +51,23 @@ describe("the holidays of the BrasilAPI (2.160.0)", () => {
     await set({ due_off: null });
     await waitFor(() => brasilapi.requests.length > 0, { what: "the BrasilAPI request" });
     assert.match(brasilapi.requests[0].url, new RegExp(`^/api/feriados/v1/${ano}$`));
+  });
+});
+
+describe("Dados › Tabelas: the dates for when the BrasilAPI does not answer", () => {
+  it("the screen gets the table, and Atualizar agora brings the new one", async () => {
+    const boot = await c.call("resolvia/bootstrap");
+    assert.deepEqual(boot.tables, [{ nome: "Feriados nacionais", conferida: HOLIDAYS.updated, fonte: HOLIDAYS.source }]);
+    assert.deepEqual(boot.holidayRules, HOLIDAYS.data);
+    const got = await c.call("resolvia/tables/refresh");
+    assert.deepEqual([got.changed, got.failed, got.tables[0].conferida], [["Feriados nacionais"], 0, "2026-12-31"]);
+    assert.equal(got.holidayRules.fixos.at(-1).nome, "Feriado novo");
+    assert.equal(github.requests[0].url, "/tables/holidays.json");
+  });
+  it("without a repetition in Somente dias úteis, no card", async () => {
+    await set({ due_off: true });
+    assert.deepEqual((await c.call("resolvia/bootstrap")).tables, []);
+    await set({ due_off: null });
   });
 });
 

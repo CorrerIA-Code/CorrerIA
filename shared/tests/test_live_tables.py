@@ -118,6 +118,11 @@ class LiveTablesTest(unittest.TestCase):
         self.assertEqual(self.tables().data("taxes"), {"value": 1}, "um arquivo estragado não derruba o módulo")
 
 
+# As que não vêm do governo; as frases dos bancos não estão em página nenhuma: a fonte é a própria tabela, no GitHub
+SOURCES = {"ai-prices.json": r"^https://platform\.claude\.com/", "airports.json": r"^https://ourairports\.com/", "home-limits.json": r"^https://www\.epa\.gov/",
+           "holidays.json": r"^https://brasilapi\.com\.br/", "bank-notices.json": r"^https://github\.com/CorrerIA-Code/\.github/"}
+
+
 class BundledTest(unittest.TestCase):
     def test_cada_tabela_diz_o_nome_o_dia_e_a_fonte(self):
         folder = os.path.join(SHARED, "tables")
@@ -128,7 +133,7 @@ class BundledTest(unittest.TestCase):
                 t = json.load(f)
                 self.assertEqual(t["name"] + ".json", n)
                 datetime.date.fromisoformat(t["updated"])
-                self.assertRegex(t["source"], r"^https://([^/]+\.gov\.br|platform\.claude\.com)/")
+                self.assertRegex(t["source"], SOURCES[n] if n in SOURCES else r"^https://[^/]+\.gov\.br/")
                 self.assertTrue(t["about"])
 
 

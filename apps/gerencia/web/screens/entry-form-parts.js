@@ -78,7 +78,8 @@ export function abrirEscolhaNovo() {
 /* --------- lançamento */
 export let LF = null;
 export function setLF(v) { return (LF = v); }
-export function abrirLancamento(id, preset) {
+// sobre: por cima da janela aberta, e o Voltar volta para ela
+export function abrirLancamento(id, preset, sobre) {
   const l = id ? acharLanc(id) : null;
   if (id && !l) { toast('Esse lançamento não existe mais.'); return; }
   if (l) {
@@ -106,7 +107,7 @@ export function abrirLancamento(id, preset) {
       obs: '', obsAberta: false, repete: 'nao', vezes: 10, cada: '3', cadaUn: 'meses', erros: {}, catsNovas: [],
       partes: [], descontos: [], descAberto: false, recibo: null, lendoRecibo: false, vinculo: '', ligadosNovos: [], pagoOrig: false, investimento: '', fds: '' }, ultimaConta(tipo), preset || {});
   }
-  abrirFolha(montarFormLanc, null, !!PF);  // a compra vista ao pagar a fatura: por cima, e o Voltar volta para ela
+  abrirFolha(montarFormLanc, null, !!PF || !!sobre);  // a compra vista ao pagar a fatura: por cima, e o Voltar volta para ela
 }
 
 /* a conta do aporte é uma só, aqui e no shared_data.py (o aplicado e o somar_aporte). O lançamento guarda em qual investimento entrou

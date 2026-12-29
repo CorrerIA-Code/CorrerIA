@@ -6,7 +6,7 @@ import { ESPERA_DA_TELA } from "../shared/ha.js";
 import { paraTela } from "../integrations/error-phrase.js";
 import { toCSV, parseImport, receberArquivo, listVersions, readVersion, fileStamp } from "../data/data.js";
 import { download, log, SEC_HEADERS, sendJson } from "../shared/http.js";
-import { DEV, DATA_DIR, store, guardados, ha, historico, backups, usuarioDe, soQuemAdministra, ages } from "../services/context.js";
+import { DEV, DATA_DIR, store, guardados, ha, historico, backups, usuarioDe, soQuemAdministra, ages, tables, TABLE_TITLES, tablesForScreen } from "../services/context.js";
 import { restore } from "../services/wiring.js";
 import { zipDoBackup, makeBackup } from "../services/copies.js";
 import { nomesNaLista, segurarFoto, recurring } from "../services/lists.js";
@@ -25,6 +25,12 @@ export const dataRoutes = {
   "resolvia/dados/entendi"(id) {
     store.arquivo.entendi();
     return this.result(id);
+  },
+
+  // Dados › Tabelas › Atualizar agora
+  async "resolvia/tables/refresh"(id) {
+    const { changed, failed } = await tables.refresh({ force: true });
+    return this.result(id, { changed: changed.map((name) => TABLE_TITLES[name]), failed: failed.length, ...tablesForScreen() });
   },
 
   "resolvia/versions/list"(id) {

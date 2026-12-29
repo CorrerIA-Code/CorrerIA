@@ -48,7 +48,7 @@ Com a tela larga (1000 pixels ou mais), as abas de baixo viram uma **barra later
 - **Fim do mês**: **Vai sobrar** ou **Vai faltar**, e quanto. A barra mostra o que já aconteceu, o que ainda vem e o dia a dia previsto. Se o caixa fica negativo em algum dia, uma linha em vermelho diz quando.
 - **Caixa do mês**: o que entrou, o que saiu e o que sobrou, com o que ainda falta.
 - **Dicas de economia**.
-- **Avisos**: só o que pede uma ação. As contas atrasadas ou que vencem em até 5 dias, os dias sem horas, as faturas para conferir, os investimentos que vencem hoje ou amanhã, os valores desatualizados, os índices parados há mais de 3 dias e a categoria que chegou a 90% do **Limite por mês**.
+- **Avisos**: só o que pede uma ação. As contas atrasadas ou que vencem em até 5 dias, os dias sem horas, as faturas para conferir, os avisos do banco que o GerencIA não entendeu, os investimentos que vencem hoje ou amanhã, os valores desatualizados, os índices parados há mais de 3 dias e a categoria que chegou a 90% do **Limite por mês**.
 
 O **número em vermelho** ao lado do Agora é quanto espera uma ação sua: cada conta vencida ou de hoje, cada dia sem horas e cada aviso por conferir. O que vence nos próximos dias, a categoria perto do limite e o que está num cartão escondido não contam.
 
@@ -102,7 +102,7 @@ Em **Lançamentos**, toque em **Selecionar** (ou segure o dedo num) e marque vá
 Em **Repetir**, escolha **Todo mês**, **Todo ano** (IPVA, seguro) ou **Outro**, de tantos em tantos meses ou anos. O fixo aparece em todos os meses à frente, com o valor padrão. Todos ficam em **Mais › Fixos**.
 
 - **O valor de um mês mudou?** Toque no lançamento, troque e toque em **Salvar só este mês**. **Salvar todos os meses** muda o padrão.
-- **Se cair no fim de semana ou feriado**: **No mesmo dia**, **No dia útil seguinte** ou **No dia útil anterior**. O salário do dia 10 num domingo entra no dia 11, por exemplo. Num fixo que já existe, vale no **Salvar todos os meses**, também nos meses já lançados e não pagos. Os feriados nacionais vêm da internet uma vez por ano; sem internet, o GerencIA calcula.
+- **Se cair no fim de semana ou feriado**: **No mesmo dia**, **No dia útil seguinte** ou **No dia útil anterior**. O salário do dia 10 num domingo entra no dia 11, por exemplo. Num fixo que já existe, vale no **Salvar todos os meses**, também nos meses já lançados e não pagos. Os feriados nacionais vêm da internet uma vez por ano; sem internet, o GerencIA calcula, com a tabela de **Mais › Configurações › Dados › Tabelas**.
 - **Apagar**: **só o daquele mês**, **parar a partir dali** ou **apagar o fixo e o que ele já lançou**.
 - **Teste grátis**, em **Opções**, na despesa nova: a data vira o dia em que o teste acaba. De 3 dias antes até uma semana depois, os **Avisos** mostram a assinatura, com **Cancelei** ou **Vou ficar** e a **Página para cancelar**. O celular avisa 3 dias antes e na véspera, com o aviso das contas ligado. O GerencIA não cancela nada sozinho.
 
@@ -318,6 +318,8 @@ Num investimento aberto:
 
 Os números acima vêm de uma tabela, que muda quando a lei muda. O GerencIA busca a versão nova toda semana. Em **Mais › Configurações › Dados › Tabelas** ficam o dia em que ela foi conferida e a fonte, e **Atualizar agora** busca na hora. Sem internet, vale a que já está no GerencIA.
 
+O mesmo cartão tem as outras: o limite da educação no Imposto de renda, as frases dos avisos dos bancos e as datas dos feriados.
+
 ### Aporte
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/aporte.webp" width="260" alt="O Aporte por mês"></p>
@@ -480,10 +482,26 @@ O banco avisou no celular, e a compra aparece no **Agora** para conferir. Não u
 **Sem o Home Assistant**, use o aplicativo CorrerIA do Android: em **A sua conta › Este celular › Escolher o que os módulos usam**, ligue **Compras do cartão** e, em **Escolher os bancos**, marque só os dos bancos.
 
 - As compras se juntam num aviso só, cada uma com a loja, o valor, o dia, a categoria de costume e a conta. **Adicionar** lança as marcadas; **Ignorar** tira todas.
-- Entram as compras aprovadas no crédito e no débito. Ficam de fora a negada, o estorno, a fatura, o Pix, a propaganda e a compra em outra moeda.
+- Entram as compras aprovadas no crédito e no débito. Ficam de fora a negada, o estorno, a fatura, a propaganda e a compra em outra moeda.
 - Quando o extrato ou a fatura chega depois, a compra não entra duas vezes. O mesmo cartão em dois celulares conta uma vez, quando o aviso traz o final do cartão.
-- O GerencIA não guarda o texto do aviso. O Home Assistant guarda no histórico do sensor por 10 dias.
-- Se um aviso não virar compra, mande um print dele, sem o número do cartão. No iPhone, não funciona.
+- Da compra, o GerencIA guarda só a loja, o valor, o dia e o banco. O Home Assistant guarda o texto do aviso no histórico do sensor por 10 dias.
+- As frases de cada banco vêm de uma tabela que se atualiza sozinha, em **Mais › Configurações › Dados › Tabelas**. No iPhone, não funciona.
+
+#### O aviso que o GerencIA não entendeu
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/avisos-banco.webp" width="260" alt="Os avisos do banco que o GerencIA não entendeu"></p>
+
+O banco mudou a frase, e o GerencIA não sabe se é compra. O aviso que parece dinheiro que saiu aparece nos **Avisos** do Agora: «2 avisos do banco que não entendi». Toque para ver o banco, a hora, o valor e a frase de cada um.
+
+- **É uma compra**: abre o lançamento já preenchido. Confira e toque em **Adicionar**. Os próximos avisos iguais desse banco vão sozinhos para **Conferir lançamentos**.
+- **Não é**: o aviso some, e os iguais não aparecem mais. O Pix que você manda também pergunta uma vez.
+- **Dispensar todos**: tira os avisos da lista sem aprender nada.
+
+O gasto que já foi lançado, ou que já veio pela fatura ou pelo extrato, não aparece. Propaganda, boleto, cancelamento, código de segurança e dinheiro que entrou também não.
+
+Em **Mais › Configurações › Integrações › Compras do cartão**, abra **O que aprendi com os avisos** para ver ou apagar o que foi aprendido.
+
+**Quem vê a frase**: só quem abre o GerencIA. Ela fica guardada até você responder, por no máximo 7 dias, sem o número do cartão, da conta e o CPF. A frase não vai para a IA, o Exportar, o backup nem os outros módulos. O que foi aprendido não guarda o valor, a loja nem nomes.
 
 ### Bancos pelo Open Finance
 

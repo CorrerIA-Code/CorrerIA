@@ -205,6 +205,9 @@ const salvarDaFolha = el => {
   return b ? b.dataset.a : '';
 };
 const mudouFolha = () => !!(FOLHA && FOLHA.foto && FOLHA.foto !== fotoFolha($('#folhas .folha')));
+// O Adicionar e lançar outro de uma janela que abriu preenchida: o que ficou nos campos é o novo ponto de partida, e fechar não pergunta. Num instante
+// depois, quando o escolhido de cada campo já mudou também para o leitor de tela
+export function restartChanges() { setTimeout(() => { if (FOLHA) FOLHA.foto = fotoFolha($('#folhas .folha')); }); }
 function pintarSair() {
   const root = $('#folhas'), velho = root && $('.sair-fundo', root);
   if (velho) velho.remove();

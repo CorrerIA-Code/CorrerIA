@@ -10,7 +10,7 @@ from services import rate_opportunities
 from services import promotion_search
 from ai import prompts, reading, requests_gerencia as requests, usage
 from data import store
-from integrations import apps, bill_emails, home_assistant
+from integrations import apps, bill_emails, home_assistant, unread_purchases
 from services import investment_offers, promotions, savings_tips
 import settings
 
@@ -161,6 +161,9 @@ def chat_extras(d):
         if es:
             L.append(f"Faturas do e-mail esperando a conferência: {len(es)} ("
                      + "; ".join(str(x.get("de") or x.get("endereco") or "e-mail") for x in es[:5]) + ").")
+        unread = len(unread_purchases.waiting(d))
+        if unread:  # só a contagem: o texto do aviso não vai para a IA
+            L.append(f"Avisos do banco que o GerencIA não entendeu e que a pessoa responde no Agora: {unread}.")
     except Exception as e:  # noqa: BLE001
         settings.log("Conversa (e-mails):", e)
     return "\n".join(L)

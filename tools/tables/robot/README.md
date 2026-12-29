@@ -7,8 +7,10 @@ IAs todo dia e as outras páginas toda quarta. À mão, em **Actions › CorrerI
 |---|---|
 | `ai-prices.json` | lê as páginas de preço da Anthropic, do Google e da OpenAI, confere e faz o commit sozinho, todo dia |
 | `airports.json` | na quarta, a cidade de cada aeroporto com voo comercial, da lista aberta do OurAirports |
+| `holidays.json` | na quarta, compara com a BrasilAPI os feriados deste ano e dos dois que vêm, e abre uma issue quando uma data não bate |
 | `popular-pharmacy.json` | acha o PDF mais novo do Ministério da Saúde, lê, confere e faz o commit sozinho |
 | `vaccines.json`, `investment-tax.json`, `income-tax.json`, `medicine-icms.json` | só vigia: quando a página oficial muda, abre uma issue com o que mudou e onde olhar, uma por mudança |
+| `bank-notices.json` | nada: nenhuma página traz as frases dos avisos dos bancos. Corrige-se à mão, com um exemplo novo em `exemplos` |
 
 **Uma lista nova da Farmácia Popular só entra** se a tabela do PDF foi entendida inteira, com pelo menos 25 remédios, e se não some nem entra mais de um terço dos
 códigos ou dos remédios. Senão, fica a de antes, e uma issue diz o motivo.

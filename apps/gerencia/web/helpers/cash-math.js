@@ -1,4 +1,5 @@
 /* As contas do Caixa: vencimentos, repetição, faturas, saldo e previsão. */
+import bundledHolidays from "../../app/tables/holidays.json";
 import { semAcento } from "../components/photos.js";
 import { S } from "../core/state.js";
 import { mensalRec } from "../screens/benefits.js";
@@ -32,12 +33,9 @@ export function dataNoMes(ym, dia) {
   return `${ym}-${String(Math.min(Math.max(1, +dia || 1), ult)).padStart(2, '0')}`;
 }
 export const somaMeses = (data, n) => dataNoMes(addYm(ymDe(data), n), +String(data).slice(8, 10));
-// Os feriados nacionais. O servidor manda os da BrasilAPI (FERIADOS_API, por ano); o ano que não veio é calculado aqui: as datas fixas e, pela
-// Páscoa, o Carnaval, a Sexta-feira Santa e o Corpus Christi. A mesma conta do calc.feriados_calculados.
-const FERIADOS_FIXOS = [['01-01', 'Confraternização mundial'], ['04-21', 'Tiradentes'], ['05-01', 'Dia do trabalho'],
-  ['09-07', 'Independência do Brasil'], ['10-12', 'Nossa Senhora Aparecida'], ['11-02', 'Finados'],
-  ['11-15', 'Proclamação da República'], ['11-20', 'Dia da consciência negra'], ['12-25', 'Natal']];
-const FERIADOS_PASCOA = [[-48, 'Carnaval'], [-47, 'Carnaval'], [-2, 'Sexta-feira Santa'], [0, 'Páscoa'], [60, 'Corpus Christi']];
+// Os feriados nacionais. O servidor manda os da BrasilAPI (FERIADOS_API, por ano); o ano que não veio é calculado aqui, com as datas da tabela: as
+// fixas e as contadas da Páscoa. A mesma conta do services/holidays.py.
+let holidayRules = bundledHolidays.data;
 let FERIADOS_API = {};
 const FER_CALC = new Map();
 function pascoa(a) {
@@ -50,8 +48,8 @@ function pascoa(a) {
 function feriadosCalculados(a) {
   if (!FER_CALC.has(a)) {
     const p = pascoa(a), out = {};
-    for (const [x, n] of FERIADOS_PASCOA) out[somaDia(p, x)] = n;
-    for (const [md, n] of FERIADOS_FIXOS) if (md !== '11-20' || a >= 2024) out[`${a}-${md}`] = n;  // Tiradentes na Páscoa
+    for (const { dias, nome } of holidayRules.da_pascoa) out[somaDia(p, dias)] = nome;
+    for (const { dia, nome, desde = 0 } of holidayRules.fixos) if (a >= desde) out[`${a}-${dia}`] = nome;  // Tiradentes na Páscoa
     FER_CALC.set(a, out);
   }
   return FER_CALC.get(a);
@@ -60,6 +58,11 @@ export const feriadosDoAno = a => FERIADOS_API[a] || feriadosCalculados(a);
 // o nome do feriado nacional no dia (AAAA-MM-DD); '' se não é feriado
 export const feriado = s => /^\d{4}-\d{2}-\d{2}/.test(String(s || '')) ? feriadosDoAno(+String(s).slice(0, 4))[String(s).slice(0, 10)] || '' : '';
 export const diaUtil = s => { const w = pData(s).getDay(); return w !== 0 && w !== 6 && !feriado(s); };
+// as datas da tabela que o servidor baixou; sem ela (a prévia), a que veio com o módulo
+export function useHolidays(rules) {
+  holidayRules = rules || bundledHolidays.data;
+  FER_CALC.clear();
+}
 // os do servidor: {ano: {AAAA-MM-DD: nome}}; o que não é uma lista de datas fica de fora
 export function definirFeriados(f) {
   FERIADOS_API = {};

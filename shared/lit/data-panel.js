@@ -7,6 +7,7 @@ import { ServerCalls } from "../core/server-calls.js";
 import { deNovo, naoVeio } from "./search.js";
 
 export const size = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1).replace(".", ",")} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+const dateBR = (ymd) => String(ymd).split("-").reverse().join("/");
 const semPasta = () => window.appsDoSite.casa().semPasta(APP.nome);
 
 export const DataPanelBase = (Base) =>
@@ -169,6 +170,33 @@ export const DataPanelBase = (Base) =>
         vazio: "Nada apagado nos últimos 30 dias.",
         linha: (x) => this._linhaApagado(x, f),
       });
+    }
+
+    // ------------------------------------------------------------ Tabelas
+
+    /** O que muda por lei ou pelo governo, e vem de fora sozinho (shared/live-tables.js). Sem nada que use uma tabela, não aparece. O _tables e o
+     *  _askTables são de cada módulo. */
+    _tablesCard() {
+      const tables = this._tables();
+      if (!tables.length) return nothing;
+      const busy = this._dadosIndo === "tables";
+      return html`<div class="panel" id="tabelas">
+        ${this._secHead("sheet", "Tabelas", `O que muda por decisão do governo. O ${APP.nome} busca a versão nova toda semana.`)}
+        <ul class="opts">${tables.map((t) => html`<li><div class="ot"><b>${t.nome}</b><span>Conferida em ${dateBR(t.conferida)}. <a class="site" href=${t.fonte} target="_blank" rel="noopener noreferrer">Ver a fonte</a></span></div></li>`)}</ul>
+        <div class="btn-row sec-actions"><button class="btn outline sm" ?disabled=${busy} @click=${() => this._refreshTables()}>${icon("rotate-cw")}${busy ? "Buscando…" : "Atualizar agora"}</button></div>
+      </div>`;
+    }
+
+    async _refreshTables() {
+      this._dadosIndo = "tables";
+      try {
+        const { changed, failed } = await this._askTables();
+        this._showToast(failed ? "Não consegui buscar agora. Continua valendo a tabela que está aqui." : changed.length ? `Tabela nova: ${changed.join(", ")}` : "As tabelas já estão em dia");
+      } catch (err) {
+        this._showToast(err.message);
+      } finally {
+        this._dadosIndo = null;
+      }
     }
 
     // ------------------------------------------------------------ a aba

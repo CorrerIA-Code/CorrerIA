@@ -1,35 +1,20 @@
 """A compra do cartão pelo aviso do banco no celular. O app Home Assistant do Android conta à casa o último aviso de cada aplicativo
 escolhido (o sensor Última notificação), e a compra aprovada entra em Conferir lançamentos. Daqui sai só o que se lança (a loja, o valor,
-o banco, as parcelas): o texto do aviso não se guarda, e nada passa pela IA."""
+o banco, as parcelas), e nada passa pela IA. As frases de cada banco vêm da tabela viva (shared/tables/bank-notices.json, o notice_table.py); o aviso
+que ela não entende vai para o unread_notices.py."""
+import json
+import os
 import re
 import unicodedata
 from datetime import datetime
 
+from services import notice_table
+
 # a entidade tem o nome na língua do celular; no registro do Home Assistant, o unique_id termina sempre assim
 UNICO = "last_notification"
 SENSOR = re.compile(r"sensor\.([a-z0-9_]+)_(?:last_notification|ultima_notificacao)")
-# um pedaço do nome do aplicativo -> o banco, como na lista dos bancos comuns da tela
-PACOTES = (("nu.production", "Nubank"), ("itau", "Itaú"), ("bradesco", "Bradesco"), ("santander", "Santander"), ("com.bb.", "Banco do Brasil"),
-           ("caixa", "Caixa"), ("intermedium", "Inter"), ("c6bank", "C6 Bank"), ("btg", "BTG Pactual"), ("sicredi", "Sicredi"),
-           ("sicoob", "Sicoob"), ("mercadopago", "Mercado Pago"), ("picpay", "PicPay"), ("banrisul", "Banrisul"), ("safra", "Safra"),
-           ("viacredi", "Viacredi"), ("ailos", "Viacredi"), (".xp.", "XP"), (".rico", "Rico"))
 VALOR = r"(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}"
 DINHEIRO = re.compile(r"R\$?S?\s*(" + VALOR + ")", re.I)
-COMPRA = re.compile(r"\bcompra\b|\bvoce (?:pagou|gastou)\b|\bpagamento aprovado\b")
-FEITA = re.compile(r"\baprovad|\bautorizad|\brealizad|\befetuad|\bcompra (?:de|no|na|com|em)\b|\bvoce (?:fez|pagou|gastou)\b")
-# a compra que não valeu, a devolvida, a propaganda e a conta que vence não são uma compra nova
-NAO = re.compile(r"negad|recusad|cancelad|estorn|devolvid|reembols|\bnao (?:foi |ser )?(?:aprovad|autorizad|realizad|conclu|pag)|\bboleto\b|\bvence (?:hoje|amanha|em|dia)\b|"
-                 r"\baproveite|\bofertas?\b|\bpromoc|\bcupom|\bganhe|\bcompre\b|\bsem juros em\b|\bagendad|\bcodigo\b|\btoken\b|\bconfirme\b")
-SEM_LOJA = r"(?!\d|cr[eé]dito\b|d[eé]bito\b|cart[aã]o\b|seu\b|sua\b|valor\b|dia\b|parcela|at[eé]\b|ou\b|n[oa]\b|em\b|com\b|§)"
-FIM_LOJA = (r"(?=\s*(?:[,;|(]|\.(?:\s|$)|$|\s-\s|§|·)|\s+(?:para o|com o|no seu|no|pelo|foi|aprovad\w*|autorizad\w*|valor|no valor|em \d|final|dia|às|as|via)\b)")
-NAO_E_LOJA = {"", "compra", "cartao", "credito", "debito", "conta", "aprovado", "aprovada", "aprovad"}  # sobra da frase do banco, sem nome de loja
-LOJAS = tuple(re.compile(p, re.I) for p in (
-    r"\b(?:em|na loja|no estabelecimento|estabelecimento:?)\s+" + SEM_LOJA + r"(\S.*?)" + FIM_LOJA,
-    r"final\s*\d{4}\s*[-–:]\s*" + SEM_LOJA + r"([^\d\s].*?)(?=\s+valor\b|\s*§|\s*[,;]|$)",
-    r"\baprovad[ao]\s*[:.-]?\s+" + SEM_LOJA + r"([^\d\s·].*?)(?=\s*§|\s+valor\b)",
-    r"§\s*[-–,.]?\s*" + SEM_LOJA + r"([^\d\s,.·].*?)" + FIM_LOJA,
-    r"\b(?:no|na|a|para)\s+" + SEM_LOJA + r"(\S.*?)" + FIM_LOJA))
-PARCELAS = re.compile(r"\b(\d{1,2})\s?(?:x|vezes|parcelas)\b", re.I)
 MINUSCULAS = {"de", "da", "do", "das", "dos", "e"}
 
 
@@ -53,44 +38,67 @@ def banco_do_aviso(pacote, texto, bancos=()):
     """O banco do aviso: um dos da casa que está no nome do aplicativo, um dos comuns, ou um dos da casa dito no texto (o SMS)."""
     p, t = chato(pacote), chato(texto)
     meu = [(str(b or ""), re.sub(r"[^a-z0-9]", "", chato(b))) for b in bancos]
-    return (next((b for b, c in meu if len(c) > 3 and c in re.sub(r"[^a-z0-9]", "", p)), "") or next((n for k, n in PACOTES if k in p), "")
+    return (next((b for b, c in meu if len(c) > 3 and c in re.sub(r"[^a-z0-9]", "", p)), "") or next((n for k, n in _rules.banks if k in p), "")
             or next((b for b, c in meu if len(c) > 2 and re.search(r"\b" + re.escape(chato(b).strip()) + r"\b", t)), ""))
 
 
-def ler(titulo, texto):
+def texto_inteiro(titulo, texto):
+    """O título e o texto numa linha só, até onde se lê."""
+    return re.sub(r"\s+", " ", f"{titulo or ''} · {texto or ''}").strip()[:notice_table.MAX_TEXT]
+
+
+def ler(titulo, texto, regras=None):
     """{loja, valor, cartao, parcelas_total} de um aviso de compra aprovada, ou None (outro assunto, ou uma compra que não valeu)."""
-    tudo = re.sub(r"\s+", " ", f"{titulo or ''} · {texto or ''}").strip()[:600]
+    regras = regras or _rules
+    tudo = texto_inteiro(titulo, texto)
     c = chato(tudo)
-    if not COMPRA.search(c) or not FEITA.search(c) or NAO.search(c):
+    if not regras.says("compra", c) or not regras.says("feita", c) or regras.says("nao_e", c):
         return None
-    # o primeiro valor que não é o limite nem o saldo que sobrou
-    achados = [m for m in DINHEIRO.finditer(tudo) if not re.search(r"(?:limite|saldo|disponivel)[^.;·]{0,25}$", chato(tudo[:m.start()]))]
-    if not achados:
+    lido = ler_compra(tudo, regras)
+    if not lido:
         return None  # em outra moeda, o valor em reais só vem na fatura
+    debito = regras.says("debito", c) or (not regras.says("credito", c) and regras.says("da_conta", c))
+    return {"loja": lido["loja"], "valor": lido["valor"], "cartao": not debito, "parcelas_total": lido["vezes"]}
+
+
+def valores(tudo, regras=None):
+    """Os valores do aviso que não são o limite nem o saldo que sobrou, na ordem."""
+    return [m for m in DINHEIRO.finditer(tudo) if not (regras or _rules).not_the_price.search(chato(tudo[:m.start()]))]
+
+
+def ler_compra(tudo, regras=None, amounts=None):
+    """{loja, valor (o de cada parcela), total, vezes} do primeiro valor do aviso, seja ele de compra ou não; None sem valor em reais. amounts: os valores
+    que servem, quando não são todos."""
+    regras = regras or _rules
+    achados = valores(tudo, regras) if amounts is None else amounts
+    if not achados:
+        return None
     m = achados[0]
     valor, vezes = _numero(m.group(1)), 0
-    p = next((x for x in PARCELAS.finditer(tudo) if 2 <= int(x.group(1)) <= 48), None)
+    total = valor
+    p = next((x for x in regras.times.finditer(tudo) if 2 <= int(x.group(1)) <= 48), None)
     if p:
         vezes = int(p.group(1))
         if not re.search(r"\bde\s*$", tudo[p.end():m.start()], re.I) or p.end() > m.start():  # «3x de R$ 40,00» já é o valor de cada uma
             valor = round(valor / vezes, 2)
-    # a loja: sem os valores, as datas, as horas e as parcelas no meio do caminho
+        else:
+            total = round(valor * vezes, 2)
+    return {"loja": next(lojas_do_aviso(tudo, regras), ""), "valor": valor, "total": total, "vezes": vezes} if valor > 0 else None
+
+
+def lojas_do_aviso(tudo, regras=None):
+    """O que pode ser a loja, do jeito mais certo para o menos, sem os valores, as datas, as horas e as parcelas no meio do caminho."""
+    regras = regras or _rules
+    vezes = regras.times_words
     t = DINHEIRO.sub(" § ", tudo)
     t = re.sub(r"\b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b|(?:\b[àa]s\s+)?\b\d{1,2}(?::|h)\d{2}(?::\d{2})?h?\b", " ", t, flags=re.I)
-    t = re.sub(r"\bem\s+\d{1,2}\s?(?:x|vezes|parcelas)\b|\b\d{1,2}\s?x de\b|\bno valor de\s+§|\bvalor de\s+§|\bvalor:?\s+§", " § ", t, flags=re.I)
+    t = re.sub(rf"\bem\s+\d{{1,2}}\s?(?:{vezes})\b|\b\d{{1,2}}\s?x de\b|\bno valor de\s+§|\bvalor de\s+§|\bvalor:?\s+§", " § ", t, flags=re.I)
     t = re.sub(r"\b(em|dia)\s*(?=[,.;]|\bem\b|\b[àa]s\b|§)", " ", re.sub(r"\s+", " ", t), flags=re.I)
     t = re.sub(r"\s+", " ", t)
-    loja = ""
-    for r in LOJAS:
-        achou = [nome_loja(x) for x in r.findall(t)]
-        loja = next((x for x in achou if len(x) > 1 and not set(re.split(r"[\s§]+", chato(x))) <= NAO_E_LOJA), "")
-        if loja:
-            break
-    loja = nome_loja(loja.replace("§", " "))
-    if not valor > 0:
-        return None
-    debito = re.search(r"\bdebito\b", c) or (not re.search(r"\bcredito\b|\bcartao\b", c) and re.search(r"\bvoce pagou\b|\bpagamento aprovado\b", c))
-    return {"loja": loja, "valor": valor, "cartao": not debito, "parcelas_total": vezes}
+    for jeito in regras.stores:
+        for loja in map(nome_loja, jeito.findall(t)):
+            if len(loja) > 1 and not set(re.split(r"[\s§]+", chato(loja))) <= regras.not_a_store:
+                yield nome_loja(loja.replace("§", " "))
 
 
 def quando(estado):
@@ -149,3 +157,21 @@ def donos(registro, estados):
             if str(r) in aparelho:
                 de.setdefault(aparelho[str(r)], str(a.get("friendly_name") or s["entity_id"][7:]))
     return {ent: de[d] for ent, d in aparelho.items() if ent.startswith("sensor.") and d in de}
+
+
+def _bundled():
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", "bank-notices.json"), encoding="utf-8") as f:
+        return json.load(f)["data"]
+
+
+_rules = notice_table.Rules(_bundled())
+
+
+def use_table(data):
+    """A tabela que vale daqui para a frente, já conferida."""
+    global _rules
+    _rules = notice_table.Rules(data)
+
+
+def rules():
+    return _rules

@@ -13,6 +13,7 @@ import re
 import ai_prices
 import airports
 import fetch
+import holidays
 import popular_pharmacy
 import watch
 
@@ -107,6 +108,22 @@ def run_airports(folder, today, save, update=airports.update):
     return [], [], f"Aeroportos: {said}" if table else ""
 
 
+def run_holidays(folder, today, download=fetch.download):
+    """(as issues, o que não deu para ler)."""
+    try:
+        lines = holidays.compare(load(folder, "holidays"), today, download)
+    except (holidays.WrongList, fetch.FetchError) as e:
+        say(f"Feriados: não conferi. {e}")
+        return [], [f"Feriados: {e}"]
+    say(f"Feriados: {'; '.join(lines) if lines else 'iguais aos da BrasilAPI'}")
+    if not lines:
+        return [], []
+    difference = "\n".join(lines)
+    return [{"mark": f"holidays {watch.fingerprint(difference)[:16]}", "title": "Feriados: a BrasilAPI tem uma data diferente",
+             "body": f"**Onde:** {holidays.API.format(today[:4])}\n\n{quote(difference)}\n\n**O que fazer:** se é uma lei nova, ponha a data em `tables/holidays.json`, com o ano em `desde`, e o "
+                     "dia de hoje em `updated`. Se o erro é da BrasilAPI, feche esta issue."}], []
+
+
 def run_watch(folder, today, save, read_all=watch.read_all):
     """(as issues, o que não deu para ler)."""
     path, texts_folder = os.path.join(folder, "watch.json"), os.path.join(folder, "watch")
@@ -148,8 +165,9 @@ def main(args=None):
     if not options.only:
         found, unread, message = run_popular_pharmacy(options.tables, today, save)
         flown, unflown, flights = run_airports(options.tables, today, save)
+        days_off, unchecked = run_holidays(options.tables, today)
         more, unseen = run_watch(options.tables, today, save)
-        issues, failed, messages = issues + found + flown + more, failed + unread + unflown + unseen, [message, flights, *messages]
+        issues, failed, messages = issues + found + flown + days_off + more, failed + unread + unflown + unchecked + unseen, [message, flights, *messages]
     if save:
         write(os.path.join(options.out, "issues.json"), json.dumps(issues, ensure_ascii=False))
         write(os.path.join(options.out, "failed.txt"), "".join(f"- {x}\n" for x in failed))

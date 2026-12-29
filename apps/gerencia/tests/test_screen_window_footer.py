@@ -47,6 +47,8 @@ BENS = {"ok": True, "hoje": 12000, "registrado": 15000, "perde_ano": 1700, "n": 
 _LIDO = "{ tipo: 'despesa', descricao: 'Mercado Sol', valor: 90, data: '2026-11-01', categoria: 'c-mercado', conta: 'k-ana', cartao: true, noCartao: true, marcado: true }"
 _INV = "{ nome: 'CDB Lua', banco: 'Banco Lua', tipo: 'cdb', valor: 2000, data_valor: '2026-11-01', indexador: 'cdi_pct', taxa: 100, liquidez: 'diaria', vencimento: '', marcado: true }"
 _EMAIL = "T.S.emails = { itens: [{ id: 'e-1', de: 'Nuvem Sol', endereco: 'conta@nuvemsol.com', assunto: 'Sua fatura', data: '2026-11-01', recebido_em: '2026-11-01', arquivo: 'f.pdf', estado: 'lido' }], regras: [] }"
+_UNREAD = ("T.S.d.ajustes.compras = true, T.S.emails = { itens: [], compras: { celulares: [], aprendidos: [], nao_entendidos: ['a1', 'a2', 'a3', 'a4'].map((id, k) => ({ id, banco: 'Banco Lua', pessoa: 'Maria Aparecida', "
+           "quando: `2026-11-0${k < 2 ? 2 : 1}T09:2${k}:00`, loja: '', valor: 1032.4, total: 1032.4, vezes: 0, cartao: true, texto: 'Cartão usado · Passou R$ 1.032,40 no cartão final ••••: PADARIA LUME' })) } }")
 _DICA = ("T.S.dicas = { assinaturas: [], dicas: [{ id: 'd-sol', nome: 'Plano Sol', valor: 40, preco_anual: 390, anual: 390, moeda: 'BRL', fonte: 'https://nuvemsol.com', dominio: 'nuvemsol.com', "
          "dia: 8, origem: 'fixo', cartao: true }] }")
 _BEN = "{ on: true, nome: 'Seguro viagem', tipo: 'vantagem', obs: '' }, { on: true, nome: 'Transfer', tipo: 'quantidade', total: 2, renova: 'ano' }"
@@ -89,6 +91,7 @@ JANELAS = [
     ("Conferir o que a IA leu", f"(T.abrirIA('caixa'), Object.assign(T.IAS, {{ etapa: 'revisao', conta: 'k-ana', cartao: true, itens: [{_LIDO}, {{ ...{_LIDO}, descricao: 'Farmácia Lua' }}], invs: [{_INV}] }}), T.pintarFolha())"),
     ("Revisar investimento novo", f"(T.abrirIA('invest'), Object.assign(T.IAS, {{ etapa: 'revisao', invs: [{_INV}] }}), T.revisarItemInvest(0))"),
     ("Plano Sol no plano anual", f"({_DICA}, T.abrirDicaAnual('d-sol'))"),
+    ("Avisos do banco", f"({_UNREAD}, T.openBankNotices())"),
     ("E-mails deste remetente", f"({_EMAIL}, T.abrirRemetente('e-1'))"),
     ("Nova senha", "T.abrirSenhaNova()"),
     ("Novo banco", "T.abrirBanco()"),

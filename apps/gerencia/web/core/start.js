@@ -5,7 +5,7 @@ import { ic } from "../components/date-field.js";
 import { irBuscar, pintarNav } from "../components/nav.js";
 import { FOLHA, SAIR, fecharFolha, guardaFolha, sairDaPergunta } from "../components/sheet.js";
 import { carregarVoz } from "../components/voice.js";
-import { definirFeriados, novoAporte } from "../helpers/cash-math.js";
+import { definirFeriados, novoAporte, useHolidays } from "../helpers/cash-math.js";
 import { store } from "../helpers/format.js";
 import { TABLES_BUNDLED, useTaxTable } from "../helpers/investment-tax.js";
 import { abrirBanco } from "../screens/bank-form.js";
@@ -45,6 +45,7 @@ async function iniciar() {
     S.correriaUso = st.correria_uso || null;
     S.atalho = st.atalho || null;
     S.luzFixo = st.energia_auto || '';
+    useHolidays(st.holiday_rules);
     definirFeriados(st.feriados);  // Os da BrasilAPI
     S.pessoasCor = Array.isArray(st.pessoas_cor) ? st.pessoas_cor : [];  // As cores das pessoas (CronologIA)
     S.tables = st.tables || TABLES_BUNDLED;

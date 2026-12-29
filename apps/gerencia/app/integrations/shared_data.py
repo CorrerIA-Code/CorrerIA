@@ -194,12 +194,14 @@ def _aviso_email(it):
             "caminho": "/agora"}
 
 
-def avisos(d, emails_itens=(), hoje=None, promos=()):
+def avisos(d, emails_itens=(), hoje=None, promos=(), unread=0):
     """[{id, tipo, titulo, texto, valor?, dias?, n?, caminho}]: tipo diz o ícone (email, whatsapp, senha, erro, venceu, vence, valores,
     indices, beneficio, beneficio_para) e caminho, onde o toque abre o GerencIA. emails_itens: os e-mails e fotos pendentes que a tela
-    mostra; promos: as assinaturas em promoção dos últimos 7 dias."""
+    mostra; promos: as assinaturas em promoção dos últimos 7 dias; unread: quantos avisos do banco o app não entendeu (o texto deles não sai daqui)."""
     hoje = hoje or date.today()
     out = [_aviso_email(it) for it in emails_itens]
+    if unread:
+        out.append({"id": "avisos-banco", "tipo": "compra", "titulo": f"{_plural(unread, 'aviso', 'avisos')} do banco que não entendi", "texto": "Diga se é compra", "caminho": "/agora"})
     for x in free_trials.abertos(d, hoje):  # O teste grátis que acaba, igual ao Agora daqui
         out.append({"id": f"teste:{x['id']}", "tipo": "vence" if x["faltam"] >= 0 else "venceu", "caminho": "/agora", "valor": x["valor"],
                     "titulo": f"O teste grátis {free_trials.quando(x['faltam'])}", "texto": f"{x['nome']}. Cancele ou diga que vai ficar"})

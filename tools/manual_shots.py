@@ -58,6 +58,11 @@ OPCOES = "Mais › Configurações › Opções"
 PICK_WEATHER = ("js:((name, value, field = document.querySelector('cronologia-app').shadowRoot.querySelector(`#tempo [aria-label=${name}]`)) => "
                 "(field.value = value, field.dispatchEvent(new Event('change')), 0))")
 DADOS = "Mais › Configurações › Dados"
+# dois avisos do banco que o GerencIA não entendeu, com o dia de hoje
+UNREAD_NOTICES = """() => { const T = GERENCIA_TESTE, day = T.iso(new Date());
+  T.api._unread = [{ id: 'a1', banco: 'Banco Lua', pessoa: 'Ana', quando: `${day}T09:20:00`, loja: '', valor: 32.4, total: 32.4, vezes: 0, cartao: true, texto: 'Cartão usado · Passou R$ 32,40 no cartão final ••••: PADARIA EXEMPLO' },
+    { id: 'a2', banco: 'Banco Sol', pessoa: 'Beto', quando: `${day}T08:05:00`, loja: '', valor: 58, total: 58, vezes: 0, cartao: false, texto: 'Movimentação · Saída de R$ 58,00 na conta ••••, Loja Exemplo' }];
+  T.S.ui.tab = 'inicio'; T.carregarEmails(); return 0; }"""
 
 # os assuntos de docs/topics/common: cada app que recebe o assunto tem a sua imagem, com o mesmo nome
 COMMON = {
@@ -121,6 +126,7 @@ SHOTS = {
         "consertos": f"{OPCOES} › +Quem consertou › Mais › Consertos",
         "comodos": f"{INTEG} › +Usar cômodos › +Usar equipamentos › [InventarIA]",
         "pontos": f"{INTEG} › [CronologIA]",
+        "tabelas": f"{DADOS} › [Tabelas]",
         "graficos": "Mais › Gráficos",
         "relatorio": "Mais › Relatório",
     },
@@ -217,6 +223,7 @@ SHOTS = {
         "senhas": f"{INTEG} › Adicionar senha",
         "faturas-email": f"{INTEG} › +Ler as faturas do e-mail › [Faturas por e-mail]",
         "compras-cartao": f"{INTEG} › +Trazer as compras do aviso › [Compras do cartão]",
+        "avisos-banco": f"{INTEG} › +Trazer as compras do aviso › js:({UNREAD_NOTICES})() › ~300 › css:[data-a=bank-notices] › ~400",
         "open-finance": f"{INTEG} › +Trazer o extrato sozinho › [Bancos pelo Open Finance]",
         "saldos": "Invest › Adicionar › Atualizar vários investimentos",
         "beneficios": "Mais › Benefícios",

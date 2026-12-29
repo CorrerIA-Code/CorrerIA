@@ -60,6 +60,8 @@ Num investimento aberto:
 
 Os números acima vêm de uma tabela, que muda quando a lei muda. O GerencIA busca a versão nova toda semana. Em **Mais › Configurações › Dados › Tabelas** ficam o dia em que ela foi conferida e a fonte, e **Atualizar agora** busca na hora. Sem internet, vale a que já está no GerencIA.
 
+O mesmo cartão tem as outras: o limite da educação no Imposto de renda, as frases dos avisos dos bancos e as datas dos feriados.
+
 ### Aporte
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/aporte.webp" width="260" alt="O Aporte por mês"></p>

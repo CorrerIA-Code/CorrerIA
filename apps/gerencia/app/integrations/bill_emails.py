@@ -15,7 +15,7 @@ from helpers import locked_pdf
 from ai import reading, usage
 from data import backup, store
 from helpers import pdf_passwords
-from integrations import card_purchases, home_assistant, open_finance
+from integrations import card_purchases, home_assistant, open_finance, unread_purchases
 from services import savings_tips
 import settings
 from shared import ws_ha
@@ -90,8 +90,8 @@ def _email_apagar_pdf(eid):
 
 
 def emails_carimbo():
-    """Muda quando os e-mails mudam: a tela pede a lista de novo (pelo /api/rev, a cada 20 s)."""
-    return store.BANCO.vez("faturas")
+    """Muda quando os e-mails ou os avisos do banco não entendidos mudam: a tela pede a lista de novo (pelo /api/rev, a cada 20 s)."""
+    return f"{store.BANCO.vez('faturas')}{unread_purchases.stamp()}"
 
 
 def _chegou_depois(it, vistas):

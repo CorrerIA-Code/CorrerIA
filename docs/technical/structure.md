@@ -37,7 +37,7 @@ Em Python (CorrerIA, GerencIA, InventarIA, EconomIA, OdisseIA), em `app/`; em No
 | `reports` | o Relatório, os gráficos dele e o PDF |
 | `helpers` | contas de texto, data e número, sem saber do app |
 | `shared` | cópias de `shared/python` ou `shared/node`: não se editam |
-| `tables` | cópias de `shared/tables`, as tabelas que mudam por decisão do governo; a original e o robô que cuida delas: `tools/tables/robot/README.md` |
+| `tables` | cópias de `shared/tables`, as tabelas que mudam por decisão de fora (do governo ou dos bancos); a original e o robô que cuida delas: `tools/tables/robot/README.md` |
 | `www`, `web` | a tela já montada: só o `index.html`, os ícones e as letras são daqui |
 
 Em Python, o `settings.py` tem as constantes e as variáveis de ambiente. As peças abertas uma vez só ficam no `context.py` (CorrerIA), no `state.py`

@@ -214,7 +214,7 @@ export function apiDemo() {
     async senhaApagar(id) { this._senhas = (this._senhas || []).filter(x => x.id !== id); return this.senhas(); },
     // faturas por e-mail na prévia: sem Home Assistant, a lista fica na memória (vazia; os testes põem e-mails inventados)
     async emails() { const ligado = S.d.ajustes.email === true && iaOn(); return { ligado, conectada: ligado, caixas: ligado ? clone(this._caixas || []) : [], contas: ligado && daCasa().ha ? [{ id: 'imap-previa', nome: 'ana@exemplo.com', ok: true }] : null,
-      ...(comprasOn() ? { compras: { celulares: (this._celulares || []).map(c => ({ ...c, on: !(S.d.ajustes.compras_fora || []).includes(c.ent) })) } } : {}), ...(openFinanceOn() ? { bancos: clone(this._of || { tem: false, fim: '', atualizado_em: '', erro: '', trocar: false, bancos: [] }) } : {}), itens: clone((this._emails || []).filter(it => (regraEmail(it.endereco) || {}).acao !== 'nunca')) }; },
+      ...(comprasOn() ? { compras: { celulares: (this._celulares || []).map(c => ({ ...c, on: !(S.d.ajustes.compras_fora || []).includes(c.ent) })), nao_entendidos: clone(this._unread || []), aprendidos: clone(this._learned || []) } } : {}), ...(openFinanceOn() ? { bancos: clone(this._of || { tem: false, fim: '', atualizado_em: '', erro: '', trocar: false, bancos: [] }) } : {}), itens: clone((this._emails || []).filter(it => (regraEmail(it.endereco) || {}).acao !== 'nunca')) }; },
     // o Open Finance na prévia: qualquer chave serve, e o banco e as contas são inventados
     async bancosMudar(c) {
       const of = this._of = this._of || { tem: false, fim: '', atualizado_em: '', erro: '', trocar: false, bancos: [] }, cod = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -228,6 +228,17 @@ export function apiDemo() {
         if ('segredo' in c) Object.assign(of, { tem: true, fim: '••••' + String(c.segredo).trim().slice(-4), trocar: false, erro: '' });
         if (c.item) of.bancos.push({ item: String(c.item).trim(), nome: 'Banco Lua', situacao: 'ok', contas: [{ id: c.item + '1', nome: 'Conta corrente', final: '4321', cartao: false, on: true }, { id: c.item + '2', nome: 'Cartão Lua', final: '1234', cartao: true, on: true }] });
         if (of.bancos.length) of.atualizado_em = new Date().toISOString();
+      }
+      return this.emails();
+    },
+    // os avisos do banco na prévia: a resposta fica na memória, e a forma aprendida é a frase sem o que muda
+    async bankNotice(c) {
+      const x = (this._unread || []).find(n => n.id === c.id);
+      if (c.esquecer) this._learned = (this._learned || []).filter(l => l.id !== c.esquecer);
+      else if (c.dispensar) this._unread = [];
+      else if (x) {
+        this._unread = this._unread.filter(n => n !== x);
+        this._learned = [{ id: uid(), banco: x.banco, forma: x.texto.replace(/R\$\s*[\d.]+,\d{2}/g, 'R$').replace(/[A-ZÀ-Ú]{2,}(\s+[A-ZÀ-Ú]{2,})*|••••|\d+/g, '…').toLowerCase().replace(/r\$/g, 'R$'), compra: c.resposta === 'compra' }, ...(this._learned || [])];
       }
       return this.emails();
     },

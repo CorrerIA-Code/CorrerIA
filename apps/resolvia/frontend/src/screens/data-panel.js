@@ -33,6 +33,13 @@ export const DataMixin = (Base) =>
       return api && api.url(fmt);
     }
 
+    _tables() {
+      return (this._data() || {}).tables || [];
+    }
+    _askTables() {
+      return this._data().refreshTables();
+    }
+
     _dadosTextos() {
       return {
         exportar: [
@@ -41,6 +48,7 @@ export const DataMixin = (Base) =>
           ["archive", "Tudo (ZIP)", "As listas com todos os itens, até os concluídos, a planilha e os ajustes do ResolvIA num arquivo só.", ["zip", "Baixar ZIP"]],
         ],
         apagados: "Os itens apagados ficam aqui por 30 dias.",
+        mais: this._tablesCard(),
         importar: {
           lead: "Um .zip ou .json exportado pelo ResolvIA, sem duplicar.",
           botoes: html`<button class="btn outline sm" @click=${() => this._pickDataImport()}>${icon("upload")}Escolher arquivo</button>`,

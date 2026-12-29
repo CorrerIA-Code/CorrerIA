@@ -8,13 +8,13 @@ from datetime import datetime, timedelta
 from services import purchase_notices
 from integrations import emails
 from data import store
-from integrations import bill_emails, home_assistant
+from integrations import bill_emails, home_assistant, unread_purchases
 from services import savings_tips
 import settings
 from shared import phone_notice, ws_ha
 
 # As compras do cartão pelo aviso do banco (o purchase_notices.py tira a loja e o valor) se juntam num item só das faturas (a origem «celular»), para
-# conferir com as do e-mail; o texto do aviso não se guarda.
+# conferir com as do e-mail; o texto delas não se guarda. O aviso com valor que não se entende espera a pessoa no unread_purchases.py.
 COMPRAS_MAX = 300
 _cels = {"t": 0, "v": None}
 
@@ -46,7 +46,7 @@ def compras_estado(d, forcar=False):
     v, fora = compras_celulares(forcar), d["ajustes"].get("compras_fora") or []
     if ESCUTA_COMPRAS and not ESCUTA_COMPRAS.conectada:
         ESCUTA_COMPRAS.acordar()
-    return {"celulares": None if v is None else [dict(x, on=x["ent"] not in fora) for x in v]}
+    return {"celulares": None if v is None else [dict(x, on=x["ent"] not in fora) for x in v], **unread_purchases.for_screen(d)}
 
 
 def _compras_pedido():
@@ -66,21 +66,22 @@ def compras_de_agora():
 
 
 def compra_chegou(estado):
-    """O sensor Última notificação mudou: se é uma compra aprovada, ela entra nas que esperam a conferência. Devolve o id do item."""
-    d, ent = store.ler(), str(estado.get("entity_id") or "")
-    if d["ajustes"].get("compras") is not True or ent in d["ajustes"]["compras_fora"]:
+    """O sensor Última notificação mudou: a compra aprovada entra nas que esperam a conferência, e o aviso com valor que não se entende, nos que esperam
+    a pessoa. Devolve o id do item da conferência."""
+    d, ent, a = store.ler(), str(estado.get("entity_id") or ""), estado.get("attributes")
+    hora = purchase_notices.quando(estado) if isinstance(a, dict) else None
+    if d["ajustes"].get("compras") is not True or ent in d["ajustes"]["compras_fora"] or not hora or not timedelta(days=-1) < datetime.now() - hora < timedelta(days=1):
         return None
     x = purchase_notices.do_sensor(estado, [b.get("nome") for b in d.get("bancos", [])])
-    hora = purchase_notices.quando(estado) if x else None
-    if not x or not timedelta(days=-1) < datetime.now() - hora < timedelta(days=1):
+    aviso, resposta = (None, None) if x else unread_purchases.read(estado, d)
+    if not x and not aviso:
         return None
-    a = estado["attributes"]
+    pessoa = next((c["pessoa"] for c in compras_celulares() or [] if c["ent"] == ent), "")
+    if pessoa:
+        (x or aviso)["pessoa"] = pessoa
     texto, seg = f"{a.get('package')}|{a.get('android.title')}|{a.get('android.text')}", int(hora.timestamp())
     marca = hashlib.sha256(texto.encode()).hexdigest()[:12]
     chave = f"compra:{ent}:{seg}:{marca}"
-    pessoa = next((c["pessoa"] for c in compras_celulares() or [] if c["ent"] == ent), "")
-    if pessoa:
-        x["pessoa"] = pessoa
     with bill_emails._trava_emails:
         e = bill_emails.emails_ler()
         if chave in e["vistos"]:
@@ -88,24 +89,33 @@ def compra_chegou(estado):
         # o mesmo cartão em dois celulares da casa: o aviso igual, com o mesmo final do cartão, em até 3 minutos
         gemeo = re.search(r"\d{4}", texto) and any(v.startswith("compra:") and v.endswith(":" + marca) and v.split(":")[1] != ent
                                                    and abs(int(v.split(":")[2]) - seg) <= 180 for v in e["vistos"])
+        eid = None if gemeo else para_conferir([x]) if x else unread_purchases.arrived(aviso, resposta)
+        e = bill_emails.emails_ler()  # anotado só depois de guardado: se a gravação falha no meio, o aviso não se perde
         e["vistos"] = (e["vistos"] + [chave])[-bill_emails.EMAILS_VISTOS:]
-        it = next((y for y in e["itens"] if y.get("origem") == "celular" and y.get("estado") == "conferir"), None)
-        if not gemeo:
-            if it:
-                e["itens"].remove(it)
-            else:
-                it = {"id": secrets.token_hex(6), "origem": "celular", "chave": "", "de": "Compras do cartão", "assunto": "", "arquivo": "",
-                      "estado": "conferir", "erro": "", "resultado": {"lancamentos": [], "investimentos": []}}
-            it.update(data=settings.agora_iso(), recebido_em=settings.agora_iso())
-            it["resultado"]["lancamentos"] = (it["resultado"]["lancamentos"] + [x])[:COMPRAS_MAX]
-            e["itens"].insert(0, it)
-            for velho in e["itens"][bill_emails.EMAILS_MAX:]:
-                bill_emails._email_apagar_pdf(velho["id"])
-            e["itens"] = e["itens"][:bill_emails.EMAILS_MAX]
         bill_emails._emails_gravar(e)
-    if gemeo:
+        return eid
+
+
+def para_conferir(linhas):
+    """As compras entram no item «Compras do cartão», aberto enquanto espera a conferência. Devolve o id dele."""
+    if not linhas:
         return None
-    settings.log("Compras do cartão: uma compra ficou para conferir")
+    with bill_emails._trava_emails:
+        e = bill_emails.emails_ler()
+        it = next((y for y in e["itens"] if y.get("origem") == "celular" and y.get("estado") == "conferir"), None)
+        if it:
+            e["itens"].remove(it)
+        else:
+            it = {"id": secrets.token_hex(6), "origem": "celular", "chave": "", "de": "Compras do cartão", "assunto": "", "arquivo": "",
+                  "estado": "conferir", "erro": "", "resultado": {"lancamentos": [], "investimentos": []}}
+        it.update(data=settings.agora_iso(), recebido_em=settings.agora_iso())
+        it["resultado"]["lancamentos"] = (it["resultado"]["lancamentos"] + linhas)[:COMPRAS_MAX]
+        e["itens"].insert(0, it)
+        for velho in e["itens"][bill_emails.EMAILS_MAX:]:
+            bill_emails._email_apagar_pdf(velho["id"])
+        e["itens"] = e["itens"][:bill_emails.EMAILS_MAX]
+        bill_emails._emails_gravar(e)
+    settings.log("Compras do cartão: uma compra ficou para conferir" if len(linhas) == 1 else f"Compras do cartão: {len(linhas)} compras ficaram para conferir")
     return it["id"]
 
 

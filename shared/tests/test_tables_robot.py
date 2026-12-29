@@ -19,6 +19,7 @@ ROBOT = os.path.join(ROOT, "tools", "tables", "robot")
 sys.path.insert(0, ROBOT)
 import airports  # noqa: E402
 import fetch  # noqa: E402
+import holidays  # noqa: E402
 import issues  # noqa: E402
 import popular_pharmacy as pharmacy  # noqa: E402
 import update  # noqa: E402
@@ -373,7 +374,7 @@ class UpdateTest(WatchBase):
             return {n: open(os.path.join(self.out, n), encoding="utf-8").read() for n in sorted(os.listdir(self.out))}  # noqa: SIM115
         daily = ([{"mark": "p"}], ["um preço"], "Preços das IAs: lidos", "resumo\n")
         with mock.patch.object(update, "run_popular_pharmacy", lambda *a: ([{"mark": "a"}], ["uma página"], "")), mock.patch.object(update, "run_watch", lambda *a: ([], [])), \
-             mock.patch.object(update, "run_airports", lambda *a: ([], [], "")), mock.patch.object(update, "run_ai_prices", lambda *a: daily), contextlib.redirect_stdout(io.StringIO()):
+             mock.patch.object(update, "run_airports", lambda *a: ([], [], "")), mock.patch.object(update, "run_holidays", lambda *a: ([], [])), mock.patch.object(update, "run_ai_prices", lambda *a: daily), contextlib.redirect_stdout(io.StringIO()):
             update.main(["--tables", self.tables])
             self.assertFalse(os.path.exists(self.out))
             update.main(["--tables", self.tables, "--out", self.out])
@@ -467,6 +468,43 @@ class TestAirports(unittest.TestCase):
             def offline(*a):
                 raise fetch.FetchError("sem resposta (TimeoutError)")
             self.assertEqual(run("2026-12-31", offline), ([], ["Aeroportos: sem resposta (TimeoutError)"], ""))
+
+
+class TestHolidays(unittest.TestCase):
+    def setUp(self):
+        with open(os.path.join(ROOT, "shared", "tables", "holidays.json"), encoding="utf-8") as f:
+            self.table = json.load(f)
+
+    def answer(self, extra=(), missing=()):
+        def download(url):
+            year = int(url[-4:])
+            days = {**holidays.calculated(self.table["data"], year), **{f"{year}-{d}": n for d, n in extra}}
+            return json.dumps([{"date": d, "name": n, "type": "national"} for d, n in days.items() if d[5:] not in missing]).encode()
+        return download
+
+    def run_it(self, download):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
+            update.write(os.path.join(folder, "holidays.json"), json.dumps(self.table))
+            return update.run_holidays(folder, "2026-12-30", download)
+
+    def test_iguais_nada_a_dizer(self):
+        self.assertEqual(self.run_it(self.answer()), ([], []))
+
+    def test_uma_data_a_mais_ou_a_menos_vira_uma_issue_so(self):
+        found, failed = self.run_it(self.answer(extra=[("07-02", "Feriado novo")], missing=["11-20"]))
+        self.assertEqual((len(found), failed, found[0]["title"]), (1, [], "Feriados: a BrasilAPI tem uma data diferente"))
+        for line in ("2026-07-02 Feriado novo: só na BrasilAPI", "2028-11-20 Dia da consciência negra: só na nossa tabela"):
+            self.assertIn(line, found[0]["body"])
+        self.assertEqual(self.run_it(self.answer(extra=[("07-02", "Feriado novo")], missing=["11-20"]))[0][0]["mark"], found[0]["mark"], "a mesma diferença, a mesma issue")
+
+    def test_a_lista_que_nao_veio(self):
+        def offline(url):
+            raise fetch.FetchError("sem resposta (TimeoutError)")
+        for download, said in ((offline, "sem resposta"), (lambda url: b"[]", "só tem 0"), (lambda url: b"{", "noutro formato"), (lambda url: b'[{"date": 1}]', "noutro formato")):
+            with self.subTest(said):
+                found, failed = self.run_it(download)
+                self.assertEqual((found, len(failed)), ([], 1))
+                self.assertIn(said, failed[0])
 
 
 if __name__ == "__main__":

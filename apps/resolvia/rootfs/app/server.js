@@ -14,7 +14,7 @@ import { VERSION } from "./helpers/version.js"; // from config.yaml, by the buil
 import { allowed, encerraCom, log, parseUrl, SEC_HEADERS, semEndereco } from "./shared/http.js";
 import { ouveTelas } from "./shared/session.js";
 import {
-  DEV, PORT, TOKEN, store, guardados, ha, todoStates, apagadas, avisarDados, feriadosApi, buscarFeriados, historico, backups, acesso, voice,
+  DEV, PORT, TOKEN, store, guardados, ha, todoStates, apagadas, avisarDados, feriadosApi, buscarFeriados, refreshTables, historico, backups, acesso, voice,
   usage, ai, MEMORIA_ARQ, correria, usuarioDe, ages, ruleWatchers,
 } from "./services/context.js";
 import { inventaria, taskSensors, ferramentas } from "./services/wiring.js";
@@ -141,6 +141,8 @@ acesso.publicar();
 setInterval(acessoConferir, 60 * 1000);
 setTimeout(buscarFeriados, (DEV && Number(process.env.RESOLVIA_FERIADOS_MS)) || 20 * 1000);
 setInterval(buscarFeriados, 6 * 3600 * 1000);
+setTimeout(refreshTables, 60 * 1000);
+setInterval(refreshTables, 3600 * 1000); // de hora em hora, o LiveTables vê se passou uma semana
 setInterval(() => taskSensors.publish().catch(() => {}), 15 * 60 * 1000); // the day turns: today's tasks become late
 // O Home Assistant que reiniciou esquece os sensores; a cada 5 minutos, um sumido manda todos de novo,
 // também o do Uso da IA

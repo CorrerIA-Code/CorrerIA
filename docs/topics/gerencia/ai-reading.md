@@ -79,10 +79,26 @@ O banco avisou no celular, e a compra aparece no **Agora** para conferir. Não u
 **Sem o Home Assistant**, use o aplicativo CorrerIA do Android: em **A sua conta › Este celular › Escolher o que os módulos usam**, ligue **Compras do cartão** e, em **Escolher os bancos**, marque só os dos bancos.
 
 - As compras se juntam num aviso só, cada uma com a loja, o valor, o dia, a categoria de costume e a conta. **Adicionar** lança as marcadas; **Ignorar** tira todas.
-- Entram as compras aprovadas no crédito e no débito. Ficam de fora a negada, o estorno, a fatura, o Pix, a propaganda e a compra em outra moeda.
+- Entram as compras aprovadas no crédito e no débito. Ficam de fora a negada, o estorno, a fatura, a propaganda e a compra em outra moeda.
 - Quando o extrato ou a fatura chega depois, a compra não entra duas vezes. O mesmo cartão em dois celulares conta uma vez, quando o aviso traz o final do cartão.
-- O GerencIA não guarda o texto do aviso. O Home Assistant guarda no histórico do sensor por 10 dias.
-- Se um aviso não virar compra, mande um print dele, sem o número do cartão. No iPhone, não funciona.
+- Da compra, o GerencIA guarda só a loja, o valor, o dia e o banco. O Home Assistant guarda o texto do aviso no histórico do sensor por 10 dias.
+- As frases de cada banco vêm de uma tabela que se atualiza sozinha, em **Mais › Configurações › Dados › Tabelas**. No iPhone, não funciona.
+
+#### O aviso que o GerencIA não entendeu
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/avisos-banco.webp" width="260" alt="Os avisos do banco que o GerencIA não entendeu"></p>
+
+O banco mudou a frase, e o GerencIA não sabe se é compra. O aviso que parece dinheiro que saiu aparece nos **Avisos** do Agora: «2 avisos do banco que não entendi». Toque para ver o banco, a hora, o valor e a frase de cada um.
+
+- **É uma compra**: abre o lançamento já preenchido. Confira e toque em **Adicionar**. Os próximos avisos iguais desse banco vão sozinhos para **Conferir lançamentos**.
+- **Não é**: o aviso some, e os iguais não aparecem mais. O Pix que você manda também pergunta uma vez.
+- **Dispensar todos**: tira os avisos da lista sem aprender nada.
+
+O gasto que já foi lançado, ou que já veio pela fatura ou pelo extrato, não aparece. Propaganda, boleto, cancelamento, código de segurança e dinheiro que entrou também não.
+
+Em **Mais › Configurações › Integrações › Compras do cartão**, abra **O que aprendi com os avisos** para ver ou apagar o que foi aprendido.
+
+**Quem vê a frase**: só quem abre o GerencIA. Ela fica guardada até você responder, por no máximo 7 dias, sem o número do cartão, da conta e o CPF. A frase não vai para a IA, o Exportar, o backup nem os outros módulos. O que foi aprendido não guarda o valor, a loja nem nomes.
 
 ### Bancos pelo Open Finance
 

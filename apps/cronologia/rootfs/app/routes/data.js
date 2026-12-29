@@ -7,7 +7,7 @@ import { appData, eventsCSV, backupZip, parseImport, listVersions, readVersion, 
 import { copiasAntigas } from "../data/old-copies.js";
 import { VERSION } from "../helpers/version.js";
 import { download, log, sendJson } from "../shared/http.js";
-import { MAX_UPLOAD, store, usuarioDe, dizer, backups, arquivos, coded, soQuemAdministra, tables, TABLE_TITLES } from "../services/context.js";
+import { MAX_UPLOAD, store, usuarioDe, dizer, backups, arquivos, coded, soQuemAdministra, tables, tableTitles } from "../services/context.js";
 import { home, apagados } from "../services/wiring.js";
 import { isCal, fetchEvents, checkRange, conectado, daquiA, nomeDoCal, allEvents, eventosDoApp } from "../services/calendars.js";
 import { anexosDoZip, anexosDaVersao, trazerDados, porTambem, trazerDeVolta, semCopias, comecarDoZero } from "../services/swap-data.js";
@@ -24,9 +24,10 @@ export const dataRoutes = {
 
   // Dados › Tabelas › Atualizar agora
   async "cronologia/tables/refresh"(id) {
+    const titles = tableTitles();
     const { changed, failed } = await tables.refresh({ force: true });
     home.changed();
-    return this.result(id, { changed: changed.map((name) => TABLE_TITLES[name]), failed: failed.length, tables: tables.list(TABLE_TITLES) });
+    return this.result(id, { changed: changed.map((name) => titles[name]).filter(Boolean), failed: failed.length, tables: tables.list(titles) });
   },
 
   "cronologia/versions/list"(id) {

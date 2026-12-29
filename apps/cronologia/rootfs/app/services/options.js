@@ -30,7 +30,7 @@ export function applyApp(p) {
     home.changed(); // O cartão entra (ou sai) na hora, e os produtos vêm em seguida
     if (ha.ready) home.diarista.tick().catch((err) => log.warn(`Dia da diarista: ${err.message}`));
   }
-  if (p && "vacinas" in p) refreshTables();
+  if (p && ("vacinas" in p || "feriados" in p)) refreshTables();
   if (p && "vacinas" in p && ha.ready) home.vacinas.tick().catch((err) => log.warn(`Vacinas: ${err.message}`));
   if (p && ("preparar_on" in p || "resolvia_on" in p || "contagem_on" in p || "folhas_on" in p || "mala_on" in p)) home.changed(); // 1.253.0, 1.254.0, 1.255.0
   if (p && "documentos" in p && ha.ready) home.documentos.tick().catch((err) => log.warn(`Documentos: ${err.message}`));

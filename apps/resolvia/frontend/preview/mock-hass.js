@@ -235,6 +235,11 @@ export function createMockHass(onChange) {
       // Mais › Configurações › Dados (files aren't downloaded in the preview).
       data: {
         url: () => null,
+        tables: [{ nome: "Feriados nacionais", conferida: "2026-12-29", fonte: "https://brasilapi.com.br/docs#tag/Feriados-Nacionais" }],
+        async refreshTables() {
+          await new Promise((r) => setTimeout(r, 500));
+          return { changed: [], failed: 0, tables: this.tables };
+        },
         async import() {
           await new Promise((r) => setTimeout(r, 700));
           return { lists: Object.keys(prefs.lists).length, rules: rules.length, added: 3, unsupported: 0, failed: 0, missing: [], moved: 0 };

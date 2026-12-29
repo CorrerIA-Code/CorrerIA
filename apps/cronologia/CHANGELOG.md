@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.271.0
+
+- **Feriados**: as datas para quando falta internet vêm de uma tabela, em **Mais › Configurações › Dados › Tabelas**. Um feriado novo por lei chega sem versão nova.
+- **Atualizar agora** e **Tentar de novo**: o botão mostra o desenho de atualizar, e não um calendário.
+
 ## 1.270.0
 
 - **No computador, é só digitar**: cada tela já abre com o cursor no **Procurar**, e cada janela, no primeiro campo. No celular, o teclado continua abrindo só quando você toca num campo.

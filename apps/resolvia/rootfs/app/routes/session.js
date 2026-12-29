@@ -6,7 +6,7 @@ import { ler as lerNovidades } from "../shared/release-notes.js";
 import { log } from "../shared/http.js";
 import { SessionBase } from "../shared/session.js";
 import {
-  DEV, store, ha, todoStates, itemWatchers, feriadosApi, ai, usuarioDe, soQuemAdministra, listWatchers, ruleWatchers, dataWatchers,
+  DEV, store, ha, todoStates, itemWatchers, feriadosApi, tablesForScreen, ai, usuarioDe, soQuemAdministra, listWatchers, ruleWatchers, dataWatchers,
 } from "../services/context.js";
 import { recurring, loadStates, registry } from "../services/lists.js";
 import { aiRoutes } from "./ai.js";
@@ -87,6 +87,7 @@ export const sessionRoutes = {
       devices: reg.devices,
       // Os feriados da BrasilAPI (o ano que falta, a tela calcula)
       feriados: feriadosApi.paraTela(),
+      ...tablesForScreen(),
     });
   },
 

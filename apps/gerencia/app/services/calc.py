@@ -9,7 +9,7 @@ import unicodedata
 from datetime import date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
-from services import investment_tax
+from services import holidays, investment_tax
 
 INDEXADORES = {
     "cdi_pct": "% do CDI",
@@ -529,41 +529,13 @@ def _data_mes(a, m, dia):
     return date(a, m, max(1, min(int(dia or 1), ult)))
 
 
-# Os feriados nacionais. A lista vem da BrasilAPI (o brasilapi.py guarda por ano e põe em FERIADOS); o ano que não veio é calculado aqui: as
-# datas fixas e, pela Páscoa, o Carnaval, a Sexta-feira Santa e o Corpus Christi. O app nunca depende da internet para isso. A mesma conta
-# do feriadosCalculados da tela.
-FERIADOS_FIXOS = (("01-01", "Confraternização mundial"), ("04-21", "Tiradentes"), ("05-01", "Dia do trabalho"),
-                  ("09-07", "Independência do Brasil"), ("10-12", "Nossa Senhora Aparecida"), ("11-02", "Finados"),
-                  ("11-15", "Proclamação da República"), ("11-20", "Dia da consciência negra"), ("12-25", "Natal"))
-FERIADOS_PASCOA = ((-48, "Carnaval"), (-47, "Carnaval"), (-2, "Sexta-feira Santa"), (0, "Páscoa"), (60, "Corpus Christi"))
+# Os feriados nacionais. A lista vem da BrasilAPI (o brasilapi.py guarda por ano e põe em FERIADOS); o ano que não veio é calculado, com as datas da
+# tabela (services/holidays.py). O app nunca depende da internet para isso.
 FERIADOS = {}  # {ano: {AAAA-MM-DD: nome}}: os da BrasilAPI
-_FER_CALC = {}
-
-
-def pascoa(a):
-    """O domingo de Páscoa do ano (o cálculo de Meeus, o gregoriano)."""
-    g = a % 19
-    b, c = divmod(a, 100)
-    h = (19 * g + b - b // 4 - (b - (b + 8) // 25 + 1) // 3 + 15) % 30
-    i, k = divmod(c, 4)
-    l = (32 + 2 * (b % 4) + 2 * i - h - k) % 7
-    m = (g + 11 * h + 22 * l) // 451
-    mes, dia = divmod(h + l - 7 * m + 114, 31)
-    return date(a, mes, dia + 1)
-
-
-def feriados_calculados(a):
-    """{AAAA-MM-DD: nome} dos feriados nacionais do ano, sem internet (o Dia da consciência negra a partir de 2024)."""
-    if a not in _FER_CALC:
-        p = pascoa(a)
-        out = {(p + timedelta(days=x)).isoformat(): n for x, n in FERIADOS_PASCOA}
-        out.update({f"{a}-{md}": n for md, n in FERIADOS_FIXOS if md != "11-20" or a >= 2024})  # Tiradentes na Páscoa
-        _FER_CALC[a] = dict(sorted(out.items()))
-    return _FER_CALC[a]
 
 
 def feriados_do_ano(a):
-    return FERIADOS.get(a) or feriados_calculados(a)
+    return FERIADOS.get(a) or holidays.calculated(a)
 
 
 def feriado(d):

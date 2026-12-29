@@ -17,7 +17,7 @@ from services import rate_opportunities
 from ai import conversation, usage, whatsapp
 from data import backup, store
 from helpers import pdf_passwords
-from integrations import apps, bill_emails, energy, fund_quotas, open_finance, quotes
+from integrations import apps, bill_emails, energy, fund_quotas, open_finance, quotes, unread_purchases
 from services import benefits, card_limit, investment_offers, promotions, savings_tips
 import settings
 from assistant import definitions_gerencia as definitions
@@ -85,7 +85,7 @@ def usar_ferramenta(corpo):
     ferramentas.conferir_argumentos(nome, corpo.get("argumentos"))
     if nome == "agora":  # O Agora do CorrerIA pede a cada minuto: não conta como uso
         d, hoje = store.ler(), date.today()
-        return {"texto": analysis.texto_agora(d, hoje, shared_data.avisos(d, bill_emails.emails_pendentes(d), hoje, promotions.promos_recentes(d, hoje)),
+        return {"texto": analysis.texto_agora(d, hoje, shared_data.avisos(d, bill_emails.emails_pendentes(d), hoje, promotions.promos_recentes(d, hoje), len(unread_purchases.waiting(d))),
                                                  conversation.sinais_graficos(d, hoje))}
     if nome == "indicadores":  # Os números dos gráficos para o CorrerIA; com graficos, para a Conversa analisar (conta como uso)
         d, hoje = store.ler(), date.today()
@@ -302,7 +302,7 @@ def ferramenta_email(nome, a):
         d = store.ler()
         itens = bill_emails.emails_pendentes(d)
         if nome == "faturas_do_email":
-            return email_bills.texto_faturas_email(d, itens, {it["id"]: _fixo_do_email(it, d) for it in itens}), False
+            return email_bills.texto_faturas_email(d, itens, {it["id"]: _fixo_do_email(it, d) for it in itens}, unread=len(unread_purchases.waiting(d))), False
         eid = str(a.get("id") or "")
         it = next((x for x in itens if x["id"] == eid), None)
         if not it:

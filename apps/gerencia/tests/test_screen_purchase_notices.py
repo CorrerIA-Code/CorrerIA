@@ -9,6 +9,12 @@ FOTOS = os.environ.get("GE_FOTOS", "")
 CELS = [{"ent": "sensor.a_last_notification", "nome": "Celular da Ana", "pessoa": "Ana"}, {"ent": "sensor.b_last_notification", "nome": "Celular do Beto", "pessoa": ""}]
 
 
+UNREAD = [{"id": "a1", "app": "com.bancolua.app", "banco": "Banco Lua", "pessoa": "Ana", "quando": "2026-11-02T09:20:00", "loja": "Padaria Lume", "valor": 32.4, "total": 32.4, "vezes": 0, "cartao": True,
+           "texto": "Cartão usado · Passou R$ 32,40 no cartão final ••••: PADARIA LUME"},
+          {"id": "a2", "app": "com.bancosol.app", "banco": "Banco Sol", "pessoa": "", "quando": "2026-11-01T18:05:00", "loja": "", "valor": 40, "total": 120, "vezes": 3, "cartao": False,
+           "texto": "Movimentação · Saída de R$ 120,00 em 3x na conta ••••"}]
+
+
 def compras(*linhas):
     return email(9, "conferir", "Compras do cartão", assunto="", origem="celular", endereco="", arquivo="",
                  resultado={"lancamentos": list(linhas) or [dict(lanc("Padaria Lume", 25.9, ""), banco="Banco Lua", situacao="feito", pessoa="Ana"),
@@ -27,6 +33,99 @@ class Compras(_TelaEmail):
     def com(self, itens=(), ui=None, cels=CELS, **aj):
         self.js("(T.api._celulares = a, true)", cels)
         self.abrir_com(itens, ui=ui, **dict({"email": False, "ia": False, "compras": True, "compras_fora": []}, **aj))
+
+    def com_avisos(self, avisos=UNREAD, aprendidos=(), **mais):
+        self.js("(T.api._unread = a[0], T.api._learned = a[1], T.api.__respostas = [], T.api.__banco = T.api.__banco || T.api.bankNotice,"
+                " T.api.bankNotice = function (c) { T.api.__respostas.push(c); return T.api.__banco.call(this, c); }, true)", [list(avisos), list(aprendidos)])
+        self.addCleanup(lambda: self.js("(T.api._unread = [], T.api._learned = [], T.api.bankNotice = T.api.__banco, true)"))
+        self.com([], **mais)
+        self.js("(T.S.d.bancos.push({id: 'bl', nome: 'Banco Lua', cor: '#3366cc', contas: [{id: 'l1', pessoa: 'Beto', cartao: true}, {id: 'l2', pessoa: 'Ana', cartao: true}]}), T.limparMemo && T.limparMemo(), true)")
+
+    def respostas(self):
+        return self.js("T.api.__respostas")
+
+    def linha(self):
+        return self.js("(b => b && [b.querySelector('.op-t b').textContent, b.querySelector('.op-t span').textContent])(document.querySelector('[data-a=\"bank-notices\"]'))")
+
+    def cabe(self, nome, sel):
+        for w in (390, 320, 1280):
+            self.pg.set_viewport_size({"width": w, "height": 844})
+            self.assertTrue(self.js("document.documentElement.scrollWidth <= innerWidth"), w)
+            self.assertEqual(self.js("[...document.querySelectorAll(a + ' .btn, ' + a + ' b, ' + a + ' span')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map(e => e.textContent)", sel), [], w)
+            self.foto(f"{nome}-{w}", sel)
+        self.pg.set_viewport_size({"width": 390, "height": 844})
+
+    def test_o_aviso_que_nao_entendeu_vira_lancamento(self):
+        self.com_avisos()
+        self.assertEqual(self.linha(), ["2 avisos do banco que não entendi", "Diga se é compra"])
+        self.assertEqual(self.js("T.numeroAgora()"), 2, "o número em vermelho conta os dois")
+        self.foto("avisos-agora")
+        self.clicar('[data-a="bank-notices"]')
+        self.assertEqual((self.folha(), self.textos("#folhas .folha-pe .btn")), ("Avisos do banco", ["Dispensar todos"]))
+        self.assertEqual(self.js("[...document.querySelectorAll('#folhas .reemb')].map(r => [r.querySelector('b').textContent, ...[...r.querySelectorAll('.op-t span')].map(s => s.textContent), r.querySelector('.op-n').textContent])"),
+                         [["Banco Lua", "hoje 09:20 · Ana", UNREAD[0]["texto"], "R$ 32,40"], ["Banco Sol", "ontem 18:05", UNREAD[1]["texto"], "R$ 120,00"]])
+        self.assertEqual(self.textos("#folhas .reemb:first-child .btn"), ["Não é", "É uma compra"])
+        self.cabe("avisos-lista", "#folhas .folha")
+        self.clicar('#folhas [data-a="bank-notice-yes"][data-id="a1"]')
+        self.assertEqual((self.folha(), self.js("(f => [f.descricao, f.valor, f.data, f.conta, f.cartao])(T.LF)")), ("Nova despesa", ["Padaria Lume", 32.4, "2026-11-02", "l2", True]), "a conta de quem é o celular")
+        self.voltar()
+        self.assertEqual((self.folha(), self.respostas()), ("Avisos do banco", []), "desistiu: o aviso continua esperando")
+        self.clicar('#folhas [data-a="bank-notice-yes"][data-id="a1"]')
+        self.clicar('#folhas [data-a="lf-salvar"]:not([data-mais])')
+        self.pg.wait_for_function("() => window.GERENCIA_TESTE.api._unread.length === 1")
+        self.esperar()
+        self.assertEqual(self.respostas(), [{"id": "a1", "resposta": "compra", "loja": "Padaria Lume", "cartao": True}])
+        l = self.dados()["lancamentos"][-1]
+        self.assertEqual((l["descricao"], l["valor"], l["conta"], l["cartao"], l["pago"]), ("Padaria Lume", 32.4, "l2", True, False))
+        self.assertNotIn("bankNotice", l)
+        self.assertEqual((self.folha(), self.js("document.querySelectorAll('#folhas .reemb').length")), ("Avisos do banco", 1), "volta para o que falta")
+
+    def test_a_compra_parcelada_e_o_adicionar_e_lancar_outro(self):
+        self.com_avisos(UNREAD[1:])
+        self.assertEqual(self.linha()[0], "1 aviso do banco que não entendi")
+        self.clicar('[data-a="bank-notices"]')
+        self.clicar('#folhas [data-a="bank-notice-yes"]')
+        self.assertEqual(self.js("(f => [f.valor, f.repete, f.vezes, f.conta])(T.LF)"), [120, "parcelado", 3, ""], "um banco que não está aqui: sem conta")
+        self.preencher("#lf-desc", "Curso")
+        self.clicar('#folhas [data-a="lf-salvar"][data-mais]')
+        self.pg.wait_for_function("() => window.GERENCIA_TESTE.api.__respostas.length === 1")
+        self.esperar()
+        self.assertEqual((self.folha(), self.js("T.LF.bankNotice"), self.respostas()[0]["loja"]), ("Nova despesa", "", "Curso"), "o próximo já não responde pelo aviso")
+        self.assertEqual([x["valor"] for x in self.dados()["lancamentos"][-3:]], [40, 40, 40])
+        self.voltar()
+        self.assertIn("Nenhum aviso espera", self.texto("#folhas"))
+
+    def test_nao_e_e_dispensar(self):
+        self.com_avisos()
+        self.clicar('[data-a="bank-notices"]')
+        self.clicar('#folhas [data-a="bank-notice-no"][data-id="a2"]')
+        self.pg.wait_for_function("() => document.querySelectorAll('#folhas .reemb').length === 1")
+        self.assertEqual(self.respostas(), [{"id": "a2", "resposta": "nao"}])
+        self.clicar('#folhas [data-a="bank-notices-dismiss"]')
+        self.pg.wait_for_function("() => !document.querySelector('[data-a=\"bank-notices\"]')")
+        self.assertEqual((self.respostas()[1], self.js("!!T.FOLHA")), ({"dispensar": "todos"}, False), "sem nenhum, a janela fecha")
+
+    def test_com_os_valores_escondidos_a_frase_tambem_esconde(self):
+        self.com_avisos()
+        self.js("(T.S.oculto = true, T.render(), true)")
+        self.addCleanup(lambda: self.js("(T.S.oculto = false, true)"))
+        self.clicar('[data-a="bank-notices"]')
+        self.assertNotRegex(self.texto("#folhas"), r"32,40|120,00")
+
+    def test_sem_a_chave_nada_aparece(self):
+        self.com_avisos(compras=False)
+        self.assertIsNone(self.linha())
+        self.assertEqual(self.js("T.numeroAgora()"), 0)
+
+    def test_o_que_aprendeu_no_cartao(self):
+        self.com_avisos([], [{"id": "f1", "banco": "Banco Lua", "forma": "cartao usado passou R$ no cartao final …", "compra": True}, {"id": "f2", "banco": "", "forma": "saida de R$ na conta …", "compra": False}], ui=INTEG)
+        self.clicar('#compras [data-v="compras-aprendidas"]')
+        self.assertEqual(self.js("[...document.querySelectorAll('#compras .emails .email-l span')].map(l => [...l.children].map(x => x.textContent.trim()))"),
+                         [["Banco Lua", "É compra: vai para Conferir lançamentos", "cartao usado passou R$ no cartao final …"], ["Aviso do celular", "Não é compra: não aparece", "saida de R$ na conta …"]])
+        self.cabe("aprendidos", "#compras")
+        self.clicar('#compras [data-a="bank-notice-forget"][data-id="f1"]')
+        self.pg.wait_for_function("() => document.querySelectorAll('#compras .emails .email-l').length === 1")
+        self.assertEqual(self.respostas(), [{"esquecer": "f1"}])
 
     def test_no_agora_e_a_conferencia(self):
         self.com([compras(), email(1, "conferir")])

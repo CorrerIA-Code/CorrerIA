@@ -78,9 +78,9 @@ export class LiveTables {
     return this.clock() - when >= (ok ? WEEK : RETRY);
   }
 
-  /** Para a tela: [{nome, conferida, fonte}], com o nome que a pessoa lê. */
+  /** Para a tela: [{nome, conferida, fonte}], com o nome que a pessoa lê, só das que estão em titles. */
   list(titles) {
-    return Object.keys(this.valid).map((name) => ({ nome: titles[name], conferida: this.table(name).updated, fonte: this.table(name).source }));
+    return Object.keys(titles).map((name) => ({ nome: titles[name], conferida: this.table(name).updated, fonte: this.table(name).source }));
   }
 
   /** Baixa as que estão na hora (force: todas); devolve os nomes das que mudaram e das que não vieram. */

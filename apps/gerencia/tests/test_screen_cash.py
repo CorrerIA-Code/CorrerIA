@@ -14,7 +14,7 @@ import unittest
 from datetime import date
 
 from tests.screen_base import Tela, base, espacos, BANCOS
-from services import calc  # noqa: E402
+from services import calc, holidays  # noqa: E402
 
 
 def desp(id, descricao, valor, data, pago=False, **mais):
@@ -421,7 +421,7 @@ class TestFimDeSemana1152(Caixa):
         self.assertEqual(self.js("[T.ajustaFds('2026-04-03', 'sex'), T.ajustaFds('2026-02-15', 'seg'), T.ajustaFds('2027-01-01', 'seg')]"),
                          ["2026-04-02", "2026-02-18", "2027-01-04"], "Sexta-feira Santa, Carnaval, Ano-novo")
         for a in (2023, 2024, 2026, 2030, 2038):
-            self.assertEqual(self.js("T.feriadosCalculados(a)", a), calc.feriados_calculados(a), a)
+            self.assertEqual(self.js("T.feriadosCalculados(a)", a), holidays.calculated(a), a)
         self.assertEqual(self.js("T.feriado('x')"), "")
         # os da BrasilAPI (o servidor manda) valem no lugar da conta, ano a ano
         self.js("T.definirFeriados({'2027': {'2027-03-03': 'Feriado inventado'}, 'abc': {}, '2028': {}})")

@@ -10,11 +10,11 @@ from tests.base import Servidor, ServidorFalso, importar_servidor, pasta_temp
 from tests.fakes import porta_fechada
 S = importar_servidor()
 from integrations import brasilapi as B  # noqa: E402
-from services import calc  # noqa: E402
+from services import calc, holidays  # noqa: E402
 from ai import tools_gerencia as F  # noqa: E402
 from assistant import definitions_gerencia as definitions  # noqa: E402
 
-FER_2026 = [{"date": k, "name": v, "type": "national", "weekday": ""} for k, v in calc.feriados_calculados(2026).items()]
+FER_2026 = [{"date": k, "name": v, "type": "national", "weekday": ""} for k, v in holidays.calculated(2026).items()]
 BANCOS = ([{"ispb": "00000000", "name": "BCO DO BRASIL S.A.", "code": 1, "fullName": "Banco do Brasil S.A."},
            {"ispb": "00416968", "name": "BANCO INTER", "code": 77, "fullName": "Banco Inter S.A."},
            {"ispb": "00038166", "name": "Bacen", "code": None, "fullName": "Banco Central do Brasil"},
@@ -53,7 +53,7 @@ class Base(unittest.TestCase):
 class TestFeriados(Base):
     def test_da_api(self):
         f = B.feriados_da_api(2026, base=self.api.url)
-        self.assertEqual(f, calc.feriados_calculados(2026))
+        self.assertEqual(f, holidays.calculated(2026))
         self.assertIn("GerencIA", self.api.pedidos[0][2].get("User-Agent"), "com o nome do app: sem ele a BrasilAPI recusa")
         with self.assertRaises(B.Erro):
             B.feriados_da_api(2026, base=f"http://127.0.0.1:{porta_fechada()}")

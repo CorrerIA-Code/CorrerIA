@@ -1,0 +1,81 @@
+{
+"name": "bank-notices",
+"updated": "2026-12-29",
+"source": "https://github.com/CorrerIA-Code/.github/blob/main/tables/bank-notices.json",
+"about": "As frases dos avisos dos bancos no celular, para o GerencIA achar a compra. Uma frase são palavras sem acento e em minúsculas: * no fim vale qualquer fim (aprovad* é aprovada e aprovado), * no começo, qualquer começo, e | separa as opções de uma palavra. {valor} é o dinheiro da frase, {cartao} o final do cartão, {numero} um algarismo, {inicio} o começo do aviso, {frase} o fim da frase e {fim} o fim do aviso. compra e feita: as duas precisam aparecer. nao_e: não é uma compra que valeu. saiu e saiu_com_dia: o aviso não entendido que parece dinheiro que saiu, e por isso a pessoa decide (saiu_com_dia pede também o dia ou a hora). nao_saiu: propaganda, dinheiro que entrou, limite, empréstimo, conta que vence. nao_e_o_preco e nao_e_o_gasto: o que vem antes de um valor que não é o da compra (o limite que sobrou, o total da fatura). mensagens: aplicativos de mensagem, que só contam quando o texto diz um banco da casa. loja: depois do que ela vem e até onde vai. palavras: as que podem ficar escritas na forma que a casa aprende; as outras podem ser um nome e viram reticências. exemplos: o que a tabela precisa ler certo; com um erro neles, nenhuma casa a usa.",
+"data": {
+"bancos": [
+{"app": "nu.production", "banco": "Nubank"}, {"app": "itau", "banco": "Itaú"}, {"app": "bradesco", "banco": "Bradesco"},
+{"app": "santander", "banco": "Santander"}, {"app": "com.bb.", "banco": "Banco do Brasil"}, {"app": "caixa", "banco": "Caixa"},
+{"app": "intermedium", "banco": "Inter"}, {"app": "c6bank", "banco": "C6 Bank"}, {"app": "btg", "banco": "BTG Pactual"},
+{"app": "sicredi", "banco": "Sicredi"}, {"app": "sicoob", "banco": "Sicoob"}, {"app": "mercadopago", "banco": "Mercado Pago"},
+{"app": "picpay", "banco": "PicPay"}, {"app": "banrisul", "banco": "Banrisul"}, {"app": "safra", "banco": "Safra"},
+{"app": "viacredi", "banco": "Viacredi"}, {"app": "ailos", "banco": "Viacredi"}, {"app": ".xp.", "banco": "XP"}, {"app": ".rico", "banco": "Rico"}
+],
+"compra": ["compra", "voce pagou|gastou", "pagamento aprovado"],
+"feita": ["aprovad*", "autorizad*", "realizad*", "efetuad*", "compra de|no|na|com|em", "voce fez|pagou|gastou"],
+"nao_e": [
+"*negad*", "*recusad*", "*cancelad*", "*estorn*", "*devolvid*", "*reembols*",
+"nao aprovad*|autorizad*|realizad*|conclu*|pag*", "nao foi|ser aprovad*|autorizad*|realizad*|conclu*|pag*",
+"boleto", "vence hoje|amanha|em|dia", "aproveite*", "oferta|ofertas", "promoc*", "cupom*", "ganhe*", "compre", "sem juros em",
+"agendad*", "codigo", "token", "confirme"
+],
+"saiu": [
+"compra|compras|comprou", "gastou|gasto", "pagou|pagamos", "pagamento|pagto", "pago|paga em|no|na|com|por",
+"debito|debitado|debitada|debitamos", "autorizamos|aprovamos", "transacao", "operacao", "movimentacao", "lancamento", "utilizado|utilizada|utilizou", "usado|usada|usou", "uso do|de|no cartao|credito|debito",
+"passou|passada", "saida", "saiu", "saque|sacou", "enviou|enviado|enviada|enviamos", "transferiu|transferido|transferida", "transferencia", "pix", "ted",
+"despesa", "cobrado|cobrada|cobramos|cobrou", "final {cartao}", "cartao {cartao}"
+],
+"saiu_com_dia": ["cartao", "credito", "conta", "estabelecimento", "loja", "valor", "{valor} em|no|na|com|para"],
+"nao_saiu": [
+"*receb*", "*deposit*", "creditad*|creditam*", "credito na|em conta|sua", "caiu|entrou na|em conta", "caiu|entrou na sua conta", "entrada de", "rende|rendeu|rendendo|rendimento*",
+"cashback de|disponivel|liberado", "seu cashback", "salario", "restitui*", "resgat*", "devolu*", "bonus", "premio*", "tem|ter|tinha|possui {valor}", "passou para", "limite aument*|liberad*|aprovad*|extra",
+"aument* limite|o|do|de", "novo limite", "emprest*", "pre aprovad*", "credito aprovado|liberado|pessoal", "simul*", "contrat*", "financi*", "consignad*", "antecip*", "fgts", "desconto*",
+"gratis|gratuito|gratuita", "sorteio*|concorr*", "imperdivel|imperdiveis", "exclusiv*", "convid*", "indique|indicou|indicacao", "assine", "peca", "conheca", "descubra", "garanta",
+"economiz*", "a partir de", "acima de", "ate {valor}", "em ate", "por apenas|so", "so hoje|ate|amanha", "ultimos dias", "ultimas horas", "black friday", "proxima|proximas|primeira|cada compra|compras|recarga|viagem|pedido",
+"primeiro uso|pix|pagamento", "faca um|o|seu|sua|uma", "transfira", "parcele sua|a|o fatura|saldo", "parcelamento da|de fatura", "invista|investir|investimento*|aplicacao|aplicou|aplicado", "cdb|lci|lca|tesouro",
+"sem anuidade|taxa|custo", "anuidade gratis|zero", "troque", "pague", "a pagar", "pagamento da|do|de sua|fatura|cartao", "{valor} da fatura", "{valor} da sua fatura", "conta de {valor}", "{valor} para voce", "chegou|chegaram|chegando", "mandou {valor}", "te|lhe enviou|mandou|pagou|transferiu", "pix para|pra voce", "hora de pagar", "venc*", "vence", "cobranca*",
+"lembrete", "atraso|atrasad*", "negoci*", "acordo", "divida*", "suspeita|suspeito", "bloquead*|bloqueam*|bloqueio", "tentativa", "autorize|aprove|libere|valide",
+"guardou|guardad*|guarde", "cofrinho*|caixinha*|poupanca", "resumo", "total de gastos|compras|despesas", "gastos do|de|da", "neste|deste|nesse|este mes", "do|no mes", "semana"
+],
+"nao_e_o_gasto": ["{inicio} fatura", "sua|a|da fatura", "fatura fech*|disponivel|chegou|atual|parcial|aberta|digital", "fatura de|do|da|com|em", "total", "minimo", "renda"],
+"mensagens": ["messaging", ".mms", ".sms", "whatsapp", "telegram", "com.google.android.gm", "outlook"],
+"nao_e_o_preco": ["*limite*", "*saldo*", "*disponivel*"],
+"debito": ["debito"],
+"credito": ["credito|cartao"],
+"da_conta": ["voce pagou", "pagamento aprovado"],
+"vezes": ["x", "vezes", "parcelas"],
+"loja": {
+"jeitos": [
+{"depois_de": ["em", "na loja", "no estabelecimento", "estabelecimento", "estabelecimento :"], "ate": ["{frase}"]},
+{"depois_de": ["final {cartao} -", "final {cartao} –", "final {cartao} :"], "ate": ["valor", "{valor}", ",", ";", "{fim}"]},
+{"depois_de": ["aprovada|aprovado", "aprovada|aprovado :", "aprovada|aprovado .", "aprovada|aprovado -"], "ate": ["{valor}", "valor"]},
+{"depois_de": ["{valor}", "{valor} -", "{valor} –", "{valor} ,", "{valor} ."], "ate": ["{frase}"]},
+{"depois_de": ["no|na|a|para"], "ate": ["{frase}"]}
+],
+"nao_comeca_com": ["credito", "debito", "cartao", "seu|sua", "valor", "dia", "parcela*", "ate", "ou", "no|na", "em", "com"],
+"fim_da_frase": ["para o", "com o", "no seu", "no", "pelo", "foi", "aprovad*", "autorizad*", "valor", "no valor", "em {numero}", "final", "dia", "as", "via"],
+"nao_e_loja": ["compra", "cartao", "credito", "debito", "conta", "aprovado", "aprovada", "aprovad"]
+},
+"palavras": [
+"o", "a", "os", "as", "um", "uma", "de", "da", "do", "das", "dos", "e", "em", "no", "na", "nos", "nas", "ao", "por", "pelo", "pela", "com", "para", "seu", "sua", "seus", "suas",
+"voce", "foi", "fez", "feito", "feita", "esta", "novo", "nova", "ja", "que", "se", "ou", "ate", "via", "banco", "app", "aplicativo", "aviso", "cartao", "credito", "debito", "conta",
+"corrente", "final", "valor", "reais", "dia", "hora", "horas", "hoje", "data", "loja", "local", "estabelecimento", "limite", "saldo", "disponivel", "fatura", "parcela", "parcelas", "vezes",
+"virtual", "fisico", "titular", "adicional", "aproximacao", "janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro", "internet", "online", "lancado", "lancada", "sucesso", "obrigado", "ola", "oi", "informa", "informamos", "chave", "celular"
+],
+"exemplos": [
+{"titulo": "Compra no crédito aprovada", "texto": "Compra de R$ 25,90 APROVADA em PADARIA LUME para o cartão com final 1234.", "loja": "Padaria Lume", "valor": 25.9},
+{"titulo": "Compra no débito aprovada", "texto": "Compra de R$ 1.025,90 APROVADA em Mercado Solaris", "loja": "Mercado Solaris", "valor": 1025.9},
+{"titulo": "", "texto": "Compra aprovada no cartão final 1234 - MERCADO SOLARIS valor RS 100,00 em 01/02, às 14h20.", "loja": "Mercado Solaris", "valor": 100},
+{"titulo": "CAIXA", "texto": "Compra aprovada LOJA LUME R$ 80,00 01/02 às 14:20, cartão final 1234", "loja": "Loja Lume", "valor": 80},
+{"titulo": "Compra aprovada", "texto": "R$ 120,00 em 3x em LOJA LUME no cartão final 1234", "loja": "Loja Lume", "valor": 40},
+{"titulo": "Pagamento aprovado", "texto": "Você pagou R$ 18,50 em Lanches da Ana", "loja": "Lanches da Ana", "valor": 18.5},
+{"titulo": "Compra negada", "texto": "Compra de R$ 25,90 negada em PADARIA LUME.", "decide": false},
+{"titulo": "Pix recebido", "texto": "Você recebeu R$ 50,00 de Beto.", "decide": false},
+{"titulo": "Fatura", "texto": "Sua fatura de R$ 900,00 vence amanhã.", "decide": false},
+{"titulo": "Só para você", "texto": "Cartão com R$ 50,00 de desconto na primeira compra. Peça o seu!", "decide": false},
+{"titulo": "Cartão usado", "texto": "Passou R$ 32,40 no cartão final 1234: PADARIA LUME", "decide": true},
+{"titulo": "", "texto": "Você enviou um Pix de R$ 30,00 para Beto", "decide": true}
+]
+}
+}

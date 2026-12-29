@@ -4,7 +4,7 @@ import { campoData, ic } from "../components/date-field.js";
 import { campoCodigo, lerCodigo, porCodigo } from "../components/payment-code.js";
 import { botaoObs } from "../components/photos.js";
 import { iaOn } from "../components/search.js";
-import { confirmar, fecharFolha, pintarFolha } from "../components/sheet.js";
+import { confirmar, fecharFolha, pintarFolha, restartChanges } from "../components/sheet.js";
 import { $ } from "../core/constants.js";
 import { INV_SUMIU, persistir, recusar } from "../core/save.js";
 import { S, limparReembolso } from "../core/state.js";
@@ -14,6 +14,7 @@ import { CAM } from "../shared/camera.js";
 import { classes, emTexto, html, juntar, live, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { semCartao } from "./bank-form.js";
+import { noticeBecameEntry } from "./bank-notices.js";
 import { botaoOutro, depoisDoOutro, lixeiraPe } from "./benefit-form.js";
 import { botaoBen, ehAssinatura } from "./benefits-reader.js";
 import { dividirOn, rachaDe } from "./cash-flow.js";
@@ -313,10 +314,12 @@ export function salvarLanc(alcance, eOutro) {
     if (rec && ridRec && recFinal) { criarLigados(d, f, ridRec, recFinal); baixaVinculados(d, recFinal); }
   }, novo ? (repeteFixo(f) ? (apo ? `Aporte cadastrado: ${cadaTxt(mesesForm(f))}, também na projeção` : teste ? `Teste grátis cadastrado: acaba em ${diaExtenso(f.data)}` : `Fixo cadastrado: aparece ${cadaTxt(mesesForm(f))}`) : f.repete === 'parcelado' ? `${f.vezes} parcelas lançadas` : 'Lançado') : 'Salvo').then(ok => {
     if (!ok) return;
+    const moreNotices = !!f.bankNotice && noticeBecameEntry(f.bankNotice, f.descricao.trim(), noCartao);
     if (eOutro) {
-      setLF(Object.assign({}, LF, { id: null, valor: 0, descricao: '', obs: '', obsAberta: false, codigo: '', codAberto: undefined, gratisOn: false, gratisLink: '', irOn: false, irQuem: '', irDoc: '', irVolta: 0, irOutra: false, rxOn: false, rxCom: '', rxPagou: '', rxQuanto: '', rxValor: 0, rxOk: '', rxComOutra: false, rxPagouOutra: false, rbOn: false, rbA: '', rbNome: '', rbNomeOutra: false, rbQuanto: '', rbEspera: 0, rbPrazo: '', rbPedido: '', rbFim: null, dataMexida: false, repete: 'nao', erros: {}, pagoMexido: false, catsNovas: [], partes: [], descontos: [], descAberto: false, recibo: null, ligadosNovos: [], recorrencia: null, virtual: false }));
+      setLF(Object.assign({}, LF, { id: null, bankNotice: '', valor: 0, descricao: '', obs: '', obsAberta: false, codigo: '', codAberto: undefined, gratisOn: false, gratisLink: '', irOn: false, irQuem: '', irDoc: '', irVolta: 0, irOutra: false, rxOn: false, rxCom: '', rxPagou: '', rxQuanto: '', rxValor: 0, rxOk: '', rxComOutra: false, rxPagouOutra: false, rbOn: false, rbA: '', rbNome: '', rbNomeOutra: false, rbQuanto: '', rbEspera: 0, rbPrazo: '', rbPedido: '', rbFim: null, dataMexida: false, repete: 'nao', erros: {}, pagoMexido: false, catsNovas: [], partes: [], descontos: [], descAberto: false, recibo: null, ligadosNovos: [], recorrencia: null, virtual: false }));
       depoisDoOutro('#lf-desc');
-    } else fecharFolha();
+      if (f.bankNotice) restartChanges();
+    } else fecharFolha(false, moreNotices);
   });
 }
 

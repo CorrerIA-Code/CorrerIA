@@ -231,6 +231,7 @@ export async function startStack({ env = {}, fakeEnv = {}, share = {}, data = nu
       HA_TOKEN: "dev",
       DATA_DIR: dirs.data,
       BRASILAPI_URL: "http://127.0.0.1:9/api", // os feriados: nunca a BrasilAPI de verdade nos testes
+      TABELAS_URL: "http://127.0.0.1:9/tables", // e as tabelas, as que vêm com o módulo
       MEDIA_DIR: dirs.media,
       SHARE_DIR: dirs.share,
       ...env,

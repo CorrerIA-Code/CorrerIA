@@ -58,9 +58,9 @@ export const buscarFeriados = () =>
     .atualizar()
     .then((novos) => novos.length && home.changed())
     .catch((err) => log.warn(`Feriados: ${err.message}`));
-/** As tabelas que mudam por fora: uma vez por semana, só com as vacinas ligadas. */
+/** As tabelas que mudam por fora: uma vez por semana, só com o que usa alguma ligado. */
 export const refreshTables = () =>
-  !vaccinesOn() ? Promise.resolve() : tables
+  !vaccinesOn() && !feriadosOn() ? Promise.resolve() : tables
     .refresh()
     .then(({ changed }) => changed.length && home.changed())
     .catch((err) => log.warn(`Tabelas: ${err.message}`));

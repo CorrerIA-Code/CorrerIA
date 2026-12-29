@@ -64,6 +64,7 @@ import "./screens/refunds.js";
 import "./screens/income-deductions.js";
 import "./components/ai-card.js";
 import "./screens/bill-emails.js";
+import "./screens/bank-notices.js";
 import "./screens/energy.js";
 import "./screens/quotes-and-passwords.js";
 import "./screens/fund-quotas.js";

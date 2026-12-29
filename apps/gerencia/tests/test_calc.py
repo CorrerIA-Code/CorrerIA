@@ -3,7 +3,7 @@ import unittest
 from datetime import date, timedelta
 
 from tests.base import INDICES
-from services import calc
+from services import calc, holidays
 
 
 class TestDatas(unittest.TestCase):
@@ -996,20 +996,36 @@ class TestFeriados1165(unittest.TestCase):
     def tearDown(self):
         calc.FERIADOS = {}
 
+    def test_um_feriado_novo_vem_pela_tabela(self):
+        table = holidays._rules
+        self.addCleanup(holidays.use_table, table)
+        holidays.use_table({**table, "fixos": [*table["fixos"], {"dia": "07-02", "nome": "Feriado novo", "desde": 2027}], "da_pascoa": table["da_pascoa"][:4]})
+        self.assertEqual([calc.feriado(d) for d in ("2026-07-02", "2027-07-02", "2027-05-27")], ["", "Feriado novo", ""])
+        self.assertFalse(calc.dia_util(date(2027, 7, 2)))
+
+    def test_a_tabela_que_nao_vale(self):
+        table = holidays._rules
+        holidays.check_table(table)
+        first, *rest = table["fixos"]
+        for wrong in (None, [], {}, {**table, "fixos": rest[:3]}, *({**table, "fixos": [{**first, **x}, *rest]} for x in ({"dia": "13-01"}, {"dia": "01-32"}, {"nome": ""}, {"nome": 1}, {"desde": "2024"}, {"desde": 1500})),
+                      {**table, "da_pascoa": None}, {**table, "da_pascoa": [{"dias": 200, "nome": "Longe"}]}, {**table, "da_pascoa": [{"dias": 1.5, "nome": "Meio"}]}):
+            with self.subTest(wrong=wrong), self.assertRaises(ValueError):
+                holidays.check_table(wrong)
+
     def test_pascoa(self):
         for a, md in {2000: (4, 23), 2019: (4, 21), 2024: (3, 31), 2026: (4, 5), 2027: (3, 28), 2038: (4, 25), 2285: (3, 22)}.items():
-            self.assertEqual(calc.pascoa(a), date(a, *md), a)
+            self.assertEqual(holidays.easter(a), date(a, *md), a)
 
     def test_os_feriados_de_2026_como_os_da_brasilapi(self):
-        f = calc.feriados_calculados(2026)
+        f = holidays.calculated(2026)
         self.assertEqual(f, {"2026-01-01": "Confraternização mundial", "2026-02-16": "Carnaval", "2026-02-17": "Carnaval",
                              "2026-04-03": "Sexta-feira Santa", "2026-04-05": "Páscoa", "2026-04-21": "Tiradentes",
                              "2026-05-01": "Dia do trabalho", "2026-06-04": "Corpus Christi", "2026-09-07": "Independência do Brasil",
                              "2026-10-12": "Nossa Senhora Aparecida", "2026-11-02": "Finados", "2026-11-15": "Proclamação da República",
                              "2026-11-20": "Dia da consciência negra", "2026-12-25": "Natal"})
         self.assertEqual(list(f), sorted(f), "em ordem")
-        self.assertNotIn("2023-11-20", calc.feriados_calculados(2023), "a Consciência negra é nacional desde 2024")
-        self.assertEqual(calc.feriados_calculados(2030)["2030-04-21"], "Tiradentes", "Tiradentes no domingo de Páscoa")
+        self.assertNotIn("2023-11-20", holidays.calculated(2023), "a Consciência negra é nacional desde 2024")
+        self.assertEqual(holidays.calculated(2030)["2030-04-21"], "Tiradentes", "Tiradentes no domingo de Páscoa")
 
     def test_feriado_e_dia_util(self):
         self.assertEqual(calc.feriado(date(2026, 4, 21)), "Tiradentes")
@@ -1038,7 +1054,7 @@ class TestFeriados1165(unittest.TestCase):
         self.assertEqual(calc.feriado(date(2026, 3, 19)), "Feriado inventado")
         self.assertEqual(calc.feriado(date(2026, 4, 21)), "", "o ano que veio da BrasilAPI vale inteiro")
         self.assertEqual(calc.feriado(date(2027, 4, 21)), "Tiradentes", "o ano que não veio, pela conta")
-        self.assertEqual(calc.feriados_do_ano(2027), calc.feriados_calculados(2027))
+        self.assertEqual(calc.feriados_do_ano(2027), holidays.calculated(2027))
 
     def test_o_fixo_pula_o_feriado(self):
         self.assertEqual(calc.ajusta_fds(date(2026, 4, 21), "seg"), date(2026, 4, 22), "Tiradentes: a quarta")

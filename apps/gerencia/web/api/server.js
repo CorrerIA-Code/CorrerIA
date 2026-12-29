@@ -129,6 +129,7 @@ export const apiServidor = {
   emailAcao: (acao, id, vistas) => pedir('api/emails/' + acao, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, vistas }) }).then(jsonOk),
   emailResto: (id, resto) => pedir('api/emails/resto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ id }, resto)) }).then(jsonOk),
   emailConta: c => pedir('api/emails/conta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) }).then(jsonOk),
+  bankNotice: body => pedir('api/avisos/banco', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(jsonOk),
   emailProcurar: () => pedir('api/emails/procurar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(jsonOk),
   chat: () => pedir('api/chat', { cache: 'no-store' }).then(jsonOk),
   chatEnviar: corpo => pedir('api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) }).then(jsonOk).finally(() => { S.usoEm = 0; }),

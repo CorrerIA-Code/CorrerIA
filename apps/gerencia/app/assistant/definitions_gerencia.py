@@ -168,6 +168,7 @@ FERRAMENTAS = [
                   "GerencIA e esperam a conferência (o aviso Fatura do e-mail para conferir), mais as compras do cartão pelo aviso do banco e o "
                   "extrato dos bancos pelo Open Finance: de quem, o assunto, quando chegou e cada "
                   "linha lida (o número, a descrição, o valor, a data, a categoria, a conta, se vai para um fixo e se parece já lançada). "
+                  "Diz também quantos avisos do banco o GerencIA não entendeu; o texto deles só a pessoa vê, no Agora. "
                   "Use para \"tem e-mail para revisar?\", \"chegou alguma fatura?\".",
      "entrada": _obj({})},
     # Mais › Benefícios e as Oportunidades, só leitura

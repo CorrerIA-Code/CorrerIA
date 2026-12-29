@@ -20,6 +20,7 @@ import { attrs, classes, emTexto, html, juntar, live, nothing, pedacos, valorViv
 import { toast } from "../shared/toast.js";
 import { abrirIA, iaLer, iaResultado, semPagamentosFatura } from "./ai-reader.js";
 import { quebraEnd, recolhido } from "./bank-form.js";
+import { learnedNotices } from "./bank-notices.js";
 import { fixosAtivos } from "./cash-categories.js";
 
 /* --------- Faturas por e-mail: a integração IMAP do Home Assistant (o Gmail, com uma senha de app) avisa cada e-mail
@@ -153,7 +154,7 @@ export function cardCompras() {
       <li>Ligue <b>Última notificação</b> e deixe o app ler os avisos.</li>
       <li>Na lista de permissão desse sensor, marque só os aplicativos dos bancos.</li>
       <li>O celular aparece aqui depois do próximo aviso do banco.</li></ol>`;
-  h = juntar(h, (C && C.celulares) ? (L.length ? recolhido('compras-como', 'Outro celular', 1, passos, 'plus', false) : html`<div class="passos-box"><b>Como configurar</b>${passos}</div>`) : '');
+  h = juntar(h, (C && C.celulares) ? (L.length ? recolhido('compras-como', 'Outro celular', 1, passos, 'plus', false) : html`<div class="passos-box"><b>Como configurar</b>${passos}</div>`) : '', learnedNotices());
   return html`<section class="card" id="compras">${h}</section>`;
 }
 /* O extrato que chega sozinho, pelo Open Finance. A pessoa liga os bancos no Meu Pluggy e cola aqui as chaves e o código de cada banco; o que é novo
