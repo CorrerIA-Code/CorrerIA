@@ -244,7 +244,7 @@ export const SettingsScreen = (Base) => class extends Base {
               ["sensor.memoria_proximo", "A hora do próximo bloco ou folha com horário"],
               ["sensor.memoria_dias_sem_escrever", "Os dias sem escrever"],
               ...(this._aiOn() ? [["sensor.memoria_ia_hoje", "Pedidos à IA hoje"]] : []),
-            ].map(([id, what]) => html`<div class="sensor-row"><code>${id}</code><span>${what}</span></div>`)}
+            ].map(([id, what]) => html`<div class="sensor-row"><code>${id.split(/(?<=_)/).map((part) => html`${part}<wbr>`)}</code><span>${what}</span></div>`)}
           </div></div>`
         : nothing}
     </div>`;

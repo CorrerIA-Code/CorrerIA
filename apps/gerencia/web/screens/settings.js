@@ -14,7 +14,7 @@ import { brl } from "../helpers/format.js";
 import { hexDaCor } from "../helpers/investments-math.js";
 import { administra } from "../shared/home-assistant.js";
 import { daCasa } from "../shared/house.js";
-import { html, juntar, live, nothing, pedacos, valorVivo } from "../shared/lit.js";
+import { html, juntar, live, nothing, pedacos, trechos, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { cardCompras, cardEmail, cardOpenFinance, emailOn } from "./bill-emails.js";
 import { dividirOn, mediaVariaveis } from "./cash-flow.js";
@@ -65,7 +65,7 @@ export function maisIntegracoes() {
   return html`${cardOutrosApps(a)}${cardBens(a)}${cardCorreria(a)}${cardIA()}${iaOn() ? pedacos([cardMemoria(), cardFalar(), cardUsoIA(), cardEmail(), cardSenhas()]) : ''}${cardCompras()}${cardOpenFinance()}${daCasa().aparelhos ? cardEnergia() : ''}${cardSalarioHora()}${cardCotacoes()}${cardFundos()}
     ${!daCasa().ha ? '' : html`<section class="card" id="sensores">${maisCab('activity', 'Sensores no Home Assistant')}
       ${linhaChave('sensores', sens, 'Criar sensores', 'O que o GerencIA acompanha aparece no Home Assistant, para usar em painéis e automações.')}
-      ${sens ? html`<div class="sub-op"><div class="sub-box sensor-list">${lista.map(([e, o]) => html`<div class="sensor-row"><code>${e}</code><span>${o}</span></div>`)}</div></div>` : ''}
+      ${sens ? html`<div class="sub-op"><div class="sub-box sensor-list">${lista.map(([e, o]) => html`<div class="sensor-row"><code>${trechos(e, /_/g, () => html`_<wbr>`)}</code><span>${o}</span></div>`)}</div></div>` : ''}
     </section>`}`;
 }
 

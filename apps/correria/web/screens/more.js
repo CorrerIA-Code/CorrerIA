@@ -7,7 +7,7 @@ import { S, lateral } from "../core/state.js";
 import { cab, dobrarTudoBt, tituloLinha } from "../core/theme.js";
 import { GITHUB, SOBRE_PORQUE, problemUrl, sobreApps, versoesHtml } from "../shared/about.js";
 import { daCasa } from "../shared/house.js";
-import { html, pedacos } from "../shared/lit.js";
+import { html, pedacos, trechos } from "../shared/lit.js";
 import { botaoAdicionar, botaoProcurar } from "./add-menu.js";
 import { botaoCheia } from "./chat.js";
 import { comAlexa } from "./external-mcps.js";
@@ -60,7 +60,7 @@ export function cardSensores(e) {
   return html`<section class="card" id="sensores">${cab('activity', 'Sensores no Home Assistant')}
       <div class="linha-sw"><div>${tituloLinha('activity', 'Criar sensores')}<span>O que o CorrerIA acompanha aparece no Home Assistant, para usar em painéis e automações.</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="sensores" role="switch" aria-checked="${on}" aria-label="Criar sensores"></button></div>
-      ${on ? html`<div class="sub-op"><div class="sub-box sensor-list">${lista.map(([id, o]) => html`<div class="sensor-row"><code>${id}</code><span>${o}</span></div>`)}</div></div>` : ''}</section>`;
+      ${on ? html`<div class="sub-op"><div class="sub-box sensor-list">${lista.map(([id, o]) => html`<div class="sensor-row"><code>${trechos(id, /_/g, () => html`_<wbr>`)}</code><span>${o}</span></div>`)}</div></div>` : ''}</section>`;
 }
 
 export const SOBRE = { este: 'correria', versao: () => (S.e && S.e.versao) || '', ic: k => html`<span class="rot-ic" aria-hidden="true">${ic(k)}</span>`, fora: ic('external-link', 'sb-ext') };

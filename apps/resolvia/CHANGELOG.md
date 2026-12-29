@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.210.3
+
+- **Sensores no Home Assistant**: um nome comprido quebra no traço, e não no meio da palavra.
+
 ## 2.210.2
 
 - **Relatar problema**: o formulário do GitHub abre com o módulo, a versão, o aparelho e como o CorrerIA está instalado.

@@ -23,7 +23,7 @@ input.field,select.field{min-height:var(--altura)}
 @media (max-width:360px){.sub-op{padding-left:10px}.sub-box{padding:10px}}
 .sub-box.sensor-list{display:grid;padding:4px 14px}
 .sensor-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
-.sensor-row code{font-size:13px;padding:1px 6px;border-radius:6px;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+.sensor-row code,.sec-meta code{font-size:13px;padding:1px 6px;border-radius:6px;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
 .t-ic{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:8px;flex:none;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .set-t:has(> .t-ic){display:flex;align-items:center}
 .set-t:has(> .t-ic) ~ :is(.sec-meta,.ia-st){padding-left:26px} /* Também o que vem depois da frase (o «Todas as 2 lojas com preço direto.») */

@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.191.1
+
+- **Sensores no Home Assistant**: um nome comprido quebra no traço, e não no meio da palavra.
+- **Onde ficam os dados**: o nome do arquivo não cola mais nas palavras do lado.
+
 ## 1.191.0
 
 - **Preço das lojas**: o EconomIA lê primeiro o preço que a loja publica para os buscadores. A parcela, o preço riscado e o de outro produto da página não são mais lidos como o preço do produto.

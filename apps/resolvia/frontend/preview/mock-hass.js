@@ -399,6 +399,7 @@ export function createMockHass(onChange) {
         } else if (msg.type.endsWith("/del")) window.__memIa = m.filter((x) => x.id !== msg.frase);
         return { lista: window.__memIa.map((x) => ({ ...x })), max: 60 };
       }
+      if (msg.type === "resolvia/ai/chat") return { reply: "Na prévia eu só simulo a conversa. No ResolvIA, quem responde é a IA, com as suas listas.", actions: [], provider: "Google AI Task" };
       throw new Error(`unknown command ${msg.type}`);
     },
     connection: {

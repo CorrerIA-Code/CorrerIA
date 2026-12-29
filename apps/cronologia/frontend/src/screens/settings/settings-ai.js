@@ -65,7 +65,7 @@ export const SettingsAi = (Base) => class extends AiPanels(Base) {
         <div class="grow"><div class="label">Criar sensores</div><div class="hint" style="white-space:normal">O que o CronologIA acompanha aparece no Home Assistant, para usar em painéis e automações.</div></div>
         <label class="switch"><input type="checkbox" switch role="switch" .checked=${on} @change=${(e) => this._saveAppPrefs({ sensors_on: e.target.checked ? true : null })} aria-label="Criar sensores" /><span class="track"></span></label>
       </div>
-      ${on ? html`<div class="sub-op"><div class="sub-box sensor-list">${list.map(([id, t]) => html`<div class="sensor-row"><code>${id}</code><span>${t}</span></div>`)}</div></div>` : nothing}
+      ${on ? html`<div class="sub-op"><div class="sub-box sensor-list">${list.map(([id, t]) => html`<div class="sensor-row"><code>${id.split(/(?<=_)/).map((part) => html`${part}<wbr>`)}</code><span>${t}</span></div>`)}</div></div>` : nothing}
       <div class="ha-events">
         <b>Eventos para automações</b>
         <span class="ha-ev-lead">Marque sem abrir o CronologIA, por uma automação, uma rotina da Alexa ou uma etiqueta NFC. Os eventos valem mesmo com os sensores desligados.</span>

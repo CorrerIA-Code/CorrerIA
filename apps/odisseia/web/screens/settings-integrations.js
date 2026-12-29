@@ -9,7 +9,7 @@ import { soDono } from "../core/theme.js";
 import { dia, juntos, ligados, plural } from "../helpers/format.js";
 import { site } from "../shared/ai-usage.js";
 import { daCasa } from "../shared/house.js";
-import { emTexto, html } from "../shared/lit.js";
+import { emTexto, html, trechos } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { FALTA, faltaHtml, faltou } from "./home.js";
 import { preOn } from "./prices.js";
@@ -140,5 +140,5 @@ export function cardSensores() {
   if (!daCasa().ha) return '';
   return card('sensores', 'activity', 'Sensores no Home Assistant', html`<div class="linha-sw"><div><b>${ic('activity', 'ic-s')}Criar sensores</b><span>O que a casa quer ver e já viu aparece no Home Assistant, para usar em painéis e automações.</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="aj" data-k="sensores" role="switch" aria-checked="${on}" aria-label="Criar sensores"></button></div>
-      ${on ? html`<div class="sub-box sensor-list">${lista.map(([id, o]) => html`<div class="sensor-row"><code>${id}</code><span>${o}</span></div>`)}</div>` : ''}`);
+      ${on ? html`<div class="sub-box sensor-list">${lista.map(([id, o]) => html`<div class="sensor-row"><code>${trechos(id, /_/g, () => html`_<wbr>`)}</code><span>${o}</span></div>`)}</div>` : ''}`);
 }

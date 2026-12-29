@@ -92,7 +92,7 @@ Depois de escolher, a linha da **Previsão do tempo** diz quantos dias aquele se
 O site manda os lembretes e os avisos de todos os módulos para o Android e para o Windows, com ou sem o Home Assistant. Uma vez em cada aparelho:
 
 1. Abra o site no Chrome ou no Edge e entre com o seu nome.
-2. Abra **A sua conta**: no celular, o botão **A conta de** com o seu nome, no pé da lista de módulos; no computador, o desenho da pessoa ao lado de **Módulos**.
+2. Abra **A sua conta**: no celular, o botão no pé da lista de módulos; no computador, o desenho da pessoa ao lado de **Módulos**.
 3. Ligue **Receber avisos** e escolha **Permitir** quando o navegador perguntar.
 4. Toque em **Testar**: o aviso aparece em segundos.
 

@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.229.1
+
+- **Sensores no Home Assistant**: um nome comprido quebra no traço, e não no meio da palavra.
+- **Gemini Notebook**: os Últimos envios dizem o nome do módulo de onde cada um veio.
+
 ## 1.229.0
 
 - **Páginas vigiadas**: quando a página mostra vários produtos, o preço é o do produto principal. O preço riscado e a parcela ficam de fora.

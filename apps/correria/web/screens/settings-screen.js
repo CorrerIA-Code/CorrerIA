@@ -4,6 +4,7 @@ import { faixaCota } from "../components/quota.js";
 import { S } from "../core/state.js";
 import { SO_ADM, cab, rotulo, soDono, tituloLinha } from "../core/theme.js";
 import { site } from "../shared/ai-usage.js";
+import { PRODUTOS } from "../shared/about.js";
 import { administra } from "../shared/home-assistant.js";
 import { emTexto, html, live, pedacos, valorVivo } from "../shared/lit.js";
 import { quadrosOn } from "./find-things.js";
@@ -59,7 +60,10 @@ export function cardYouTube(e) {
 /* Configurações › Integrações › Gemini Notebook, desligado de início. Só manda: o Resumo do mês, o que a pessoa pede na Conversa e o que os apps
    deixam na pasta deles. O login é com o cliente do Google Cloud do próprio dono; do cliente só volta o fim (••••.com), e nenhum token. */
 const NB_ESTADO = { enviado: 'Enviado', repetido: 'Já estava', erro: 'Não enviado' };
-const NB_ORIGEM = o => (o === 'resumo' ? 'Resumo do mês' : String(o || '').startsWith('conversa') ? 'Conversa' : String(o || '').split('/')[0]);
+const NB_ORIGEM = o => { // «memoria/bloco 3» é do MemorIA
+  const from = String(o || '').split('/')[0];
+  return from === 'resumo' ? 'Resumo do mês' : from.startsWith('conversa') ? 'Conversa' : (PRODUTOS.find(([, app]) => app === from) || [from])[0];
+};
 // O Modo pessoal do Google em primeiro (uma página só cria o projeto e o ID, e o acesso não vence); o caminho de quem já tem um projeto, numa frase
 // embaixo. Os mesmos passos no Gemini Notebook e na Conta do Google
 export const ativarApi = (api, nome) => site(`https://console.cloud.google.com/flows/enableapi?apiid=${api}.googleapis.com`, nome);

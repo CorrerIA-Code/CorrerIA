@@ -38,7 +38,7 @@ export const SettingsAi = (Base) => class extends AiPanels(Base) {
               ["sensor.resolvia_paradas", "itens parados há mais de 30 dias"],
               ["binary_sensor.resolvia_compras", "ligado com algo para comprar"],
               ...(this._aiOn() ? [["sensor.resolvia_ia_hoje", "pedidos à IA hoje"]] : []),
-            ].map(([id, what]) => html`<div class="sensor-row"><code>${id}</code><span>${what}</span></div>`)}
+            ].map(([id, what]) => html`<div class="sensor-row"><code>${id.split(/(?<=_)/).map((part) => html`${part}<wbr>`)}</code><span>${what}</span></div>`)}
           </div></div>`
         : nothing}
     </div>`;
