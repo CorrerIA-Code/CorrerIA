@@ -535,7 +535,7 @@ ${MARCA}`;
 main{display:block}
 ${letraDoApp(CSS_A)}
 ${Object.keys(ink).map((c) => `.fc-${c}{color:${ink[c]}}`).join("")}
-${letraDoApp(CSS_B)}</style><main class="relatorio" data-escolhas="${esc(JSON.stringify(escolhas))}" data-faltam="${esc(JSON.stringify((faltam || []).slice(0, 150)))}">${conteudo}</main>`;
+${letraDoApp(CSS_B)}</style><div class="relatorio" data-escolhas="${esc(JSON.stringify(escolhas))}" data-faltam="${esc(JSON.stringify((faltam || []).slice(0, 150)))}">${conteudo}</div>`;
   }
   return `<!doctype html><html lang="pt-BR"${attr}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -636,18 +636,20 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
   pdf.rect(M, y, 5, h, { fill: A });
   icon(M + 18, y + 18, 52);
   const tx = M + 84;
+  pdf.begin("P");
   pdf.text(tx, y + 24, "Memor", { size: 15, bold: true, color: C.fg });
   const w1 = textWidth("Memor", 15, true);
   pdf.text(tx + w1, y + 24, "IA", { size: 15, bold: true, color: AT });
   pdf.text(tx + w1 + textWidth("IA", 15, true) + 6, y + 24, "· anotações", { size: 10, color: C.mut });
-  pdf.text(tx, y + 52, "Relatório", { size: 22, bold: true, color: C.fg });
+  pdf.end();
+  pdf.text(tx, y + 52, "Relatório", { size: 22, bold: true, color: C.fg, tag: "H1" });
   pdf.text(tx, y + 72, `${countText(rep)} · ${whenGenerated(rep.at)}`, { size: 10, color: C.mut });
   y += h + 14;
 
   const newPage = () => {
     pdf.addPage();
     y = M;
-    pdf.text(M, y + 10, "Relatório · MemorIA", { size: 9, color: C.mut });
+    pdf.artifact(() => pdf.text(M, y + 10, "Relatório · MemorIA", { size: 9, color: C.mut }));
     y += 26;
   };
 
@@ -661,9 +663,11 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
       const cor = n.ruim ? C.late : A;
       pdf.rect(x, y, tw, 70, { stroke: C.line, r: 8 });
       pdf.iconBox(x + 10, y + 9, 17, IC[n.ic], { color: cor, fill: mixWhite(cor, 0.16) });
+      pdf.begin("P");
       pdf.text(x + 33, y + 21, n.titulo, { size: 9, color: C.mut });
       pdf.text(x + 12, y + 48, n.valor, { size: 18, bold: true, color: n.ruim ? C.late : C.fg });
       pdf.text(x + 12, y + 62, wrap(n.nota, tw - 20, 8)[0] || "", { size: 8, color: C.mut });
+      pdf.end();
     });
     y += 84;
   };
@@ -687,23 +691,28 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
     const iw = w - 24;
     // the icon of the chart, as on the screen
     pdf.iconBox(ix, top + 7, 17, IC[c.ic], { color: A, fill: mixWhite(A, 0.16) });
-    pdf.text(ix + 24, top + 20, c.titulo, { size: 12.5, bold: true, color: C.fg });
+    pdf.text(ix + 24, top + 20, c.titulo, { size: 12.5, bold: true, color: C.fg, tag: "H2" });
     let cy = top + 30;
     if (c.sub) {
+      pdf.begin("P");
       for (const s of subDe(c)) {
         pdf.text(ix, cy + 8, s, { size: 8.5, bold: c.sinal === "ruim", color: c.sinal === "ruim" ? C.late : C.mut });
         cy += 11;
       }
+      pdf.end();
       cy += 3;
     }
     if (c.tipo === "calendario") {
       const tons = [C.line2, mixWhite(A, 0.3), mixWhite(A, 0.55), mixWhite(A, 0.8), A];
-      c.semanas.forEach((col, wk) => col.forEach((d, k) => d && pdf.rect(ix + wk * (CEL + 2), cy + 4 + k * (CEL + 2), CEL, CEL, { fill: tons[nivelDia(d.n)], r: 2 })));
+      const dias = c.semanas.flat().filter(Boolean);
+      const alt = `Um quadrado por dia: ${dias.filter((d) => d.n).length} de ${dias.length} dias com folhas escritas, ${dias.reduce((n, d) => n + d.n, 0)} no total`;
+      pdf.tag("Figure", { alt }, () => c.semanas.forEach((col, wk) => col.forEach((d, k) => d && pdf.rect(ix + wk * (CEL + 2), cy + 4 + k * (CEL + 2), CEL, CEL, { fill: tons[nivelDia(d.n)], r: 2 }))));
       return;
     }
     if (c.tipo === "colunas") {
       const max = Math.max(1, ...c.colunas.map((m) => m.n));
       const cw = iw / c.colunas.length;
+      pdf.begin("Figure", { alt: `${c.titulo}: ${c.colunas.map((m) => `${m.label}, ${m.n}`).join("; ")}` });
       c.colunas.forEach((m, k) => {
         const cx = ix + k * cw + cw / 2;
         const bh = m.n ? Math.max(4, (56 * m.n) / max) : 0;
@@ -712,14 +721,17 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
         if (m.n) pdf.text(cx, cy + 12, String(m.n), { size: 9, bold: true, color: C.fg, align: "center" });
         pdf.text(cx, cy + 86, m.label, { size: 8, color: C.mut, align: "center" });
       });
+      pdf.end();
       return;
     }
     if (!c.linhas.length) {
-      vazioDe(c).forEach((s, k) => pdf.text(ix, cy + 10 + 12 * k, s, { size: 9.5, color: C.mut }));
+      pdf.tag("P", () => vazioDe(c).forEach((s, k) => pdf.text(ix, cy + 10 + 12 * k, s, { size: 9.5, color: C.mut })));
       return;
     }
     const max = Math.max(1, ...c.linhas.map((l) => l.valor));
+    pdf.begin("L");
     for (const l of c.linhas) {
+      pdf.begin("LI").begin("LBody");
       const vw = textWidth(l.texto, 11, true) + 8;
       const nome = wrap(l.nome, iw - vw, 10)[0] || "";
       pdf.text(ix, cy + 10, nome, { size: 10, color: C.fg });
@@ -727,8 +739,10 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
       pdf.text(ix + iw, cy + 10, l.texto, { size: 11, bold: true, color: l.ruim ? C.late : C.fg, align: "right" });
       pdf.rect(ix, cy + 15, iw, 4, { fill: C.line2, r: 2 });
       pdf.rect(ix, cy + 15, Math.max(2, (iw * share(l.valor, max)) / 100), 4, { fill: l.ruim ? C.late : l.cor ? corDe(l.cor) : A, r: 2 });
+      pdf.end().end();
       cy += ROW;
     }
+    pdf.end();
     if (c.mais) pdf.text(ix, cy + 9, `e mais ${c.mais}`, { size: 9, color: C.mut });
   };
   const drawCharts = (charts) => {
@@ -747,7 +761,7 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
     const title = `${withEmoji(s.name, emo)}${cont ? " (continuação)" : ""}`;
     const cor = okColor(s.color, A); // the notebook of the block in its color, as on the screen
     pdf.iconBox(M, y + 1, 19, IC.notebook, { color: cor, fill: mixWhite(cor, 0.16) });
-    pdf.text(M + 26, y + 14, title, { size: 14, bold: true, color: C.fg });
+    pdf.text(M + 26, y + 14, title, { size: 14, bold: true, color: C.fg, tag: "H2" });
     const room = W - 26 - textWidth(title, 14, true) - 16;
     const metaLine = wrap(meta, Math.max(80, room), 9)[0] || "";
     pdf.text(M + W, y + 14, metaLine, { size: 9, color: C.mut, align: "right" });
@@ -768,43 +782,43 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
       // O negrito, o maior e as cores de cada parte, como na folha
       const title = wrapRuns(lineRuns(p.title, emo), W, 11.5, true);
       const lineH = (ln, h) => (ln.some((r) => r.big) ? h + 3 : h);
+      // a folha que continua na outra página: o título de novo é só para os olhos
+      const segue = () => {
+        newPage();
+        pdf.artifact(() => sectionHead(s, true));
+      };
       const draw = (ln, base, h) => {
         for (const r of ln) pdf.text(M + r.x, y + base + (lineH(ln, h) - h), r.text, { size: r.size, bold: r.bold, color: FORMAT_INK[r.color] || C.fg });
       };
-      if (y + 16 + title.reduce((n, ln) => n + lineH(ln, 15), 0) + 14 > BOTTOM) {
-        newPage();
-        sectionHead(s, true);
-      }
+      if (y + 16 + title.reduce((n, ln) => n + lineH(ln, 15), 0) + 14 > BOTTOM) segue();
       pdf.text(M, y + 10, meta, { size: 8.5, color: C.mut });
       y += 14;
+      pdf.begin("H3");
       for (const ln of title) {
         draw(ln, 11, 15);
         y += lineH(ln, 15);
       }
+      pdf.end();
       for (const raw of p.body) {
         const lines = raw.trim() ? wrapRuns(lineRuns(raw, emo), W, 10.5) : [];
         const fts = fotosDe(raw).map((id) => [id, foto(id)]).filter(([, f]) => f);
         if (!lines.length && !fts.length) y += 8; // a blank line of the sheet
+        pdf.begin("P");
         for (const ln of lines) {
-          if (y + lineH(ln, 14) > BOTTOM) {
-            newPage();
-            sectionHead(s, true);
-          }
+          if (y + lineH(ln, 14) > BOTTOM) segue();
           draw(ln, 11, 14);
           y += lineH(ln, 14);
         }
+        pdf.end();
         // As fotos da linha, até 3 lado a lado, inteiras e da mesma altura
         for (let k = 0; k < fts.length; k += 3) {
           const fila = fts.slice(k, k + 3);
           const alta = Math.min(230, (W - 8 * (fila.length - 1)) / fila.reduce((n, [, f]) => n + f.w / f.h, 0));
-          if (y + alta + 12 > BOTTOM) {
-            newPage();
-            sectionHead(s, true);
-          }
+          if (y + alta + 12 > BOTTOM) segue();
           let x = M;
           for (const [id, f] of fila) {
             const larg = (alta * f.w) / f.h;
-            pdf.jpeg(x, y + 6, larg, alta, id, f);
+            pdf.tag("Figure", { alt: `Foto da folha ${p.n}` }, () => pdf.jpeg(x, y + 6, larg, alta, id, f));
             x += larg + 8;
           }
           y += alta + 12;
@@ -834,6 +848,7 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
   const blockW = 16 + 8 + Math.max(nameW, textWidth(what, 6, true, 0.9));
   pdf.pages.forEach((ops, i) => {
     pdf.ops = ops;
+    pdf.begin(null); // o pé é enfeite: o leitor de tela pula
     const fy = pdf.H - 34;
     pdf.line(M, fy - 16, M + W, fy - 16, { color: C.line });
     const bx = pdf.W / 2 - blockW / 2;
@@ -848,6 +863,7 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
     pdf.text(x0 + textWidth("CorrerIA", 10.5, true), fy, " Code", { size: 10.5, bold: true, color: C.fg });
     pdf.text(x0, fy + 9, what, { size: 6, bold: true, color: C.mut, spacing: 0.9 });
     if (total > 1) pdf.text(M + W, fy + 4, `página ${i + 1} de ${total}`, { size: 8, color: C.mut, align: "right" });
+    pdf.end();
   });
   return pdf.build();
 }

@@ -22,6 +22,7 @@ import { SENHA_SAI, WifiMixin } from "../frontend/src/screens/wifi.js";
 import { casa } from "./fixtures/home.mjs";
 import { fakeLog, tmpDir } from "./_helpers.mjs";
 import { ate, fechar, ligar } from "./_servidor.mjs";
+import { problems } from "./_pdf.mjs";
 
 after(fechar);
 const [IDEIAS, FERIAS, MERCADO, LISTA] = ["ideias00001", "pg000000005", "mercado0001", "pg000000001"];
@@ -145,6 +146,7 @@ describe("Só eu vejo", () => {
 describe("o PDF de imprimir", () => {
   it("uma folha A4 com o QR Code inteiro, sem a senha escrita e sem o nome da rede no título do arquivo", () => {
     const buf = wifiPdf(WIFI);
+    assert.deepEqual(problems(buf), [], "o QR Code diz ao leitor de tela o que é");
     assert.equal(buf.subarray(0, 5).toString(), "%PDF-");
     const cru = buf.toString("latin1"); // o que a página desenha vai sem compressão
     assert.equal((cru.match(/\/Type \/Page\b/g) || []).length, 1);

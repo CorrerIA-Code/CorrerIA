@@ -12,9 +12,11 @@ import subprocess
 import unittest
 from pathlib import Path
 
+from tests.base import screen_source
+
 RAIZ = Path(__file__).resolve().parent.parent
 WWW = RAIZ / "app" / "www"
-APP = (WWW / "app.js").read_text(encoding="utf-8")
+APP = screen_source()
 CSS = (WWW / "styles.css").read_text(encoding="utf-8")
 
 
@@ -37,8 +39,8 @@ class Busca(unittest.TestCase):
 
 class Obrigatorio(unittest.TestCase):
     def test_o_nome_da_ronda_e_do_quadro(self):
-        self.assertIn('''<textarea id="rd-nome" class="inp umalinha" rows="1" maxlength="40" aria-required="true"${ed.falta ? ' aria-invalid="true"' : ''}''', APP)
-        self.assertIn('''<input id="qd-nome" class="inp" maxlength="40" aria-required="true"${qd.falta ? ' aria-invalid="true"' : ''}''', APP)
+        self.assertIn('''<textarea id="rd-nome" class="inp umalinha" rows="1" maxlength="40" aria-required="true" aria-invalid=${ed.falta ? 'true' : nothing}''', APP)
+        self.assertIn('''<input id="qd-nome" class="inp" maxlength="40" aria-required="true" aria-invalid=${qd.falta ? 'true' : nothing}''', APP)
         self.assertIn("if (salvar && ed && !String(ed.nome || '').trim()) { ed.falta = true; toast('Dê um nome à ronda.'); render(); recusar($('#rd-nome')); return; }", APP)
         self.assertIn("if (a !== 'qd-apagar' && !qd.pronta && !String(qd.nome || '').trim()) { qd.falta = true; toast('Dê um nome ao quadro.'); render(); recusar($('#qd-nome')); return; }", APP)
         self.assertIn("{ S.qd.nome = el.value; S.qd.falta = false; }", APP, "escrever tira o vermelho")
@@ -67,9 +69,9 @@ console.log(JSON.stringify({ r, pc: pc.feito, cel: cel.feito, fora: fora.feito, 
 class Tab(unittest.TestCase):
     def test_fora_do_tab(self):
         self.assertIn('<button class="bt-icone" data-a="janela-fechar" tabindex="-1" aria-label="Fechar">', APP)
-        for b in ('data-a="lembrar-apagar" data-v="${esc(x.id)}" tabindex="-1"', 'data-a="rd-tira" data-i="${i}" tabindex="-1"',
-                  'class="bt-icone peq perigo" data-a="conv-apagar" data-v="${esc(x.id)}" tabindex="-1"',
-                  'class="side-x" data-a="conv-apagar" data-v="${esc(x.id)}" tabindex="-1"', 'class="bt-icone grip" data-arrasta="${grupo}" tabindex="-1"'):
+        for b in ('data-a="lembrar-apagar" data-v="${x.id}" tabindex="-1"', 'data-a="rd-tira" data-i="${i}" tabindex="-1"',
+                  'class="bt-icone peq perigo" data-a="conv-apagar" data-v="${x.id}" tabindex="-1"',
+                  'class="side-x" data-a="conv-apagar" data-v="${x.id}" tabindex="-1"', 'class="bt-icone grip" data-arrasta="${grupo}" tabindex="-1"'):
             self.assertIn(b, APP)
 
     def test_o_esc_fecha_a_janela(self):

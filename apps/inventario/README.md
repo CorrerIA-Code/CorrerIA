@@ -2,7 +2,7 @@
 
 <h1 align="center">InventarIA</h1>
 
-<p align="center">O inventário: ambientes, itens, bens e consumíveis, com fotos e valores.</p>
+<p align="center">O que a casa tem: itens com foto e valor, garantias, notas, manuais, consumíveis e bens.</p>
 
 <p align="center"><a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/inventario/DOCS.md"><b>Manual</b></a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA#instalar">Instalar</a> &nbsp;·&nbsp; <a href="https://correria-code.github.io/CorrerIA/#/correria/inventario">Demonstração</a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/inventario/CHANGELOG.md">Novidades</a></p>
 

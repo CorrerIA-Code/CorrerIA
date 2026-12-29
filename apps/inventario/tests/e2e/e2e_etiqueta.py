@@ -50,7 +50,7 @@ async def body(r, p):
         tag = f"[{size} {scheme}]"
         ctx, pg = await r.page(b, size, scheme)
         await r.open(pg, "#/c/cozinha", ".rhead-acts")
-        r.eq(await pg.evaluate(BOTOES, ".rhead-acts .btn"), [[50, True]] * 2, f"{tag} o Conferir e o Imprimir etiqueta no alto do cômodo")
+        r.eq(await pg.evaluate(BOTOES, ".rhead-acts .btn"), [[50, True]] * 3, f"{tag} o Conferir, o Imprimir etiqueta e a Etiqueta de encostar no alto do cômodo")
         r.check(await pg.evaluate(OVERFLOW), f"{tag} o cômodo cabe")
         await abre(pg)
         r.eq(await pg.evaluate(OPS), [["O cômodo todo", True], *[[z, False] for z in zonas], ["Todas", False]], f"{tag} de onde: o cômodo, cada zona e todas")
@@ -146,7 +146,7 @@ async def body(r, p):
         await pg.wait_for_selector(".rhead h1:has-text('Geladeira')")
         r.eq([await pg.evaluate("location.hash"), await pg.evaluate(NOMES)], ["#/c/cozinha?zona=Geladeira", da_zona], f"{tag} só os itens da zona")
         r.check((await pg.inner_text(".rhead .stats")).split("\n")[0].strip().startswith("Cozinha"), f"{tag} de que cômodo é")
-        r.eq(await pg.evaluate(BOTOES, ".rhead-acts .btn"), [[50, True]] * 2, f"{tag} o Ver o cômodo e o Imprimir etiqueta")
+        r.eq(await pg.evaluate(BOTOES, ".rhead-acts .btn"), [[50, True]] * 3, f"{tag} o Ver o cômodo, o Imprimir etiqueta e a Etiqueta de encostar")
         r.check(await pg.evaluate(OVERFLOW), f"{tag} a zona cabe")
         await r.shot(pg, f"zona-{size}")
         if size == "pc":

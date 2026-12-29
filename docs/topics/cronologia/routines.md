@@ -109,17 +109,33 @@ Os feriados vêm da internet (a BrasilAPI) uma vez por ano. Sem internet, o app 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/etiqueta.webp" width="260" alt="As opções da rotina"></p>
 
-Uma etiqueta NFC no pote do remédio ou na porta da área de serviço marca **Feito** com um toque do celular:
+Uma etiqueta NFC no pote do remédio ou na porta da área de serviço marca **Feito** com um toque do celular. Serve qualquer etiqueta NFC em branco, como a NTAG213.
+
+No site próprio, com o aplicativo CorrerIA do Android:
+
+1. Na janela da rotina ou do remédio, abra **Opções** e toque em **Ler agora**.
+2. Encoste o celular na etiqueta e segure um instante. A etiqueta em branco já sai gravada. No **Editar**, ela já fica valendo; no **Adicionar**, vale ao salvar.
+3. Daí em diante, encoste o celular desbloqueado na etiqueta. O aplicativo pode estar fechado: ele marca e mostra o que foi feito.
+
+- **Etiqueta com outra coisa gravada**: o app pergunta antes. O **Gravar por cima** apaga o que está nela.
+- **NFC desligado no celular**: o **Ligar o NFC** leva ao ajuste do Android. Na volta, é só encostar.
+- **Sem internet na hora**: o toque fica guardado e vai sozinho quando a internet voltar, com a hora em que você encostou. Vale por 7 dias, e a resposta chega num aviso.
+- **O que fica na etiqueta**: só um código sorteado. Quem achar a etiqueta não descobre nada da casa, e o toque só vale no celular de quem entrou no site.
+- Num navegador, a opção diz que precisa do aplicativo. A etiqueta já ligada aparece, com o **Tirar**.
+
+No Home Assistant, com o aplicativo dele:
 
 1. Grave a etiqueta no app Home Assistant, em **Configurações > Tags**. É preciso uma vez só por etiqueta.
-2. Na janela da rotina ou do remédio, abra **Opções** e toque em **Ler agora**.
-3. Encoste o celular na etiqueta. No **Editar**, ela já fica valendo; no **Adicionar**, vale ao salvar.
+2. Na janela da rotina ou do remédio, abra **Opções**, toque em **Ler agora** e encoste o celular na etiqueta.
+3. Na primeira vez, o celular pergunta se pode abrir a etiqueta. No iPhone, só do XS em diante a leitura funciona sem abrir nada.
 
-- **Quem encosta é quem fez**: a rotina, a dose e os pontos vão para a pessoa do celular, e ela recebe um aviso curto com o que foi marcado.
+Nos dois jeitos:
+
+- **Quem encosta é quem fez**: a rotina, a dose e os pontos vão para a pessoa do celular, e ela vê o que foi marcado.
 - **Remédio**: marca a dose mais perto daquela hora, a partir de 1 hora antes. Encostar de novo não marca outra dose.
-- **Rotina**: marca a de hoje ou a atrasada. Se não é dia dela, o aviso diz quando é a próxima.
+- **Rotina**: marca a de hoje ou a atrasada. Se não é dia dela, a resposta diz quando é a próxima.
 - Cada etiqueta é de um item: lida em outro, ela passa para ele. O **Tirar** desliga.
-- Na primeira vez, o celular pergunta se pode abrir a etiqueta. Só do iPhone XS em diante a leitura funciona sem abrir nada.
+- A etiqueta que abria um cômodo no InventarIA, lida aqui pelo aplicativo CorrerIA, passa a ser só da rotina ou do remédio.
 
 ### O aparelho marca a rotina
 

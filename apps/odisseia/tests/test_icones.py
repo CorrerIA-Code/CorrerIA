@@ -1,6 +1,5 @@
 """O mesmo ícone para a mesma coisa: cada papel da tela com o desenho combinado para os 8 apps, e nenhum ícone usado na tela sem o desenho dele
 (sairia um quadrado vazio)."""
-import os
 import re
 import unittest
 

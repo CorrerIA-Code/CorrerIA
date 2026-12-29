@@ -46,12 +46,18 @@ export function moverGrafico(ordem, id, para) {
  */
 export function arrastarCartao(ev, soltar) {
   if (ev.button > 0) return;
-  ev.preventDefault();
   const alca = ev.currentTarget;
   const row = alca.closest(".nc-row");
   const rows = [...row.parentElement.querySelectorAll(":scope > .nc-row")];
   const index = rows.indexOf(row);
   if (index < 0 || rows.length < 2) return;
+  // o Alt com as setas (accessibility.js): uma posição, sem arrastar
+  if (ev.type === "row-move") {
+    const next = rows[index + ev.detail.step];
+    if (next) soltar(row.dataset.card, next.dataset.card);
+    return;
+  }
+  ev.preventDefault();
   const sheet = row.closest(".sheet");
   const [head, foot] = [".sheet-head", ".sheet-actions"].map((q) => sheet.querySelector(`:scope > ${q}`));
   const from = sheet.scrollTop;
@@ -146,7 +152,7 @@ function janelaDaOrdem(host, icon, { cartoes, k: [ajuste, escondidos], nota }) {
         return html`<li class="row nc-row ${ocultos.has(id) ? "off" : ""}" data-card=${id}>
           <span class="tile">${icon(c.ic)}</span>
           <div class="grow"><div class="label">${c.titulo}</div></div>
-          <button type="button" class="icon-btn grip" tabindex="-1" aria-label="Arrastar ${c.titulo}" title="Arrastar para mudar a ordem" @pointerdown=${(e) => arrastarCartao(e, soltar)} @click=${(e) => e.preventDefault()}>${icon("grip-vertical")}</button>
+          <button type="button" class="icon-btn grip" tabindex="-1" aria-label="Arrastar ${c.titulo}" title="Arrastar para mudar a ordem" @pointerdown=${(e) => arrastarCartao(e, soltar)} @row-move=${(e) => arrastarCartao(e, soltar)} @click=${(e) => e.preventDefault()}>${icon("grip-vertical")}</button>
           ${host._switch(!ocultos.has(id), `Mostrar ${c.titulo}`, (e) => mostrar(id, e.target.checked))}
         </li>`;
       })}

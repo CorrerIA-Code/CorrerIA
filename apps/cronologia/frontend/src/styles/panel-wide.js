@@ -647,11 +647,13 @@ export const panelWideStyles = css`
   }
   /* O YouTube do CorrerIA como as Anotações e o Conversar: fechado, o fundo claro da cor do app; aberto, cheio */
   .painel > .brand-head .full-btn.visita-btn,
+  .painel > .brand-head .full-btn.spotify-btn,
   .painel > .brand-head .full-btn.yt-btn {
     background: var(--rv-accent-soft);
     color: var(--rv-accent-ink);
   }
   .painel > .brand-head .full-btn.visita-btn.on,
+  .painel > .brand-head .full-btn.spotify-btn.on,
   .painel > .brand-head .full-btn.yt-btn.on {
     background: var(--rv-accent);
     color: var(--rv-on-accent);

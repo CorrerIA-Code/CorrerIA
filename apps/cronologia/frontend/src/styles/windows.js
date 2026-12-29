@@ -270,6 +270,17 @@ export const windowsStyles = css`
     padding: 10px 0;
     border: 0;
   }
+  /* dois botões na mesma linha das opções: embaixo da frase, dividindo a largura */
+  .sheet .opt-rows > .row.two-buttons {
+    flex-wrap: wrap;
+  }
+  .sheet .opt-rows > .two-buttons > .grow {
+    flex-basis: 100%;
+  }
+  .sheet .opt-rows > .two-buttons > .btn {
+    flex: 1 1 0;
+    padding-inline: 8px;
+  }
   .sheet .opt-rows > .row .label {
     font-size: 14px;
     font-weight: 500;

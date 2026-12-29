@@ -13,6 +13,7 @@ import { ComoSeFazMixin } from "../shared/como-se-faz.js";
 import { FilaMixin } from "./fila.js"; // O que foi anotado ou marcado sem conexão vai quando ela voltar
 import { SalvarMixin } from "./salvar.js"; // O adicionar, o salvar, o mover e o apagar, e as janelas que esperam o sim do servidor
 import { ensureFonts } from "./fonts.js";
+import "../shared/accessibility.js"; // O leitor de tela e a linha que se move pelo teclado (o mesmo arquivo em todos os apps)
 import "../shared/teclas.js"; // O Tab e as setas no computador (o mesmo arquivo em todos os apps)
 import "../shared/abanova.js"; // a tela numa aba nova pelo botão do meio (o mesmo arquivo em todos os apps)
 import "../shared/appsdosite.js"; // a lista de apps no site do CorrerIA (o mesmo arquivo em todos os apps)

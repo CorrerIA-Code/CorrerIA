@@ -11,7 +11,7 @@ import unittest.mock as mock
 from datetime import datetime, timezone
 
 from tests import test_tela as T
-from tests.base import AppFalso, estragar
+from tests.base import AppFalso, estragar, without_comments
 
 S = T.S
 AGORA = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")  # agora, no fuso do aparelho
@@ -362,7 +362,7 @@ class Configuracoes(Base):
         self.assertIn("Ligue no app", apps)
         # O assunto começa com maiúscula, e cada app tem o ícone dele (o do Sobre), também o desligado
         self.assertEqual(self.pg.locator("#apps .app-t > small:not(.le)").all_inner_texts(), ["Finanças", "Inventário", "Anotações", "Filmes", "Compras", "Tarefas"])
-        icones = self.pg.evaluate("[...document.querySelectorAll('#apps .app-l .rot-ic svg')].map(s => s.innerHTML)")
+        icones = [without_comments(x) for x in self.pg.evaluate("[...document.querySelectorAll('#apps .app-l .rot-ic svg')].map(s => s.innerHTML)")]
         self.assertEqual((len(icones), len(set(icones))), (6, 6))
         self.pg.evaluate("() => { const T = window.CORRERIA_TESTE; T.S.tela = 'sobre'; T.render(); }")
         self.pg.wait_for_selector(".sb-apps")
@@ -697,7 +697,7 @@ class Graficos(Base):
         self.pg.wait_for_selector("#cg-orcamento_realizado")
         self.assertIn("R$\u00a01.300 de R$\u00a0950", self.pg.inner_text("#cg-orcamento_realizado"))
         self.assertEqual(self.valores_soltos(), [], "os Gráficos")
-        linhas = self.pg.evaluate("""() => { const ruins = []; for (const s of document.querySelectorAll('#cg-uso-ia .s')) { const n = s.firstChild, i = n.data.indexOf('US$'); if (i < 0) continue;
+        linhas = self.pg.evaluate("""() => { const ruins = []; for (const s of document.querySelectorAll('#cg-uso-ia .s')) { const n = [...s.childNodes].find(x => x.nodeType === 3 && x.data.includes('US$')); if (!n) continue; const i = n.data.indexOf('US$');
             const r = document.createRange(); r.setStart(n, i); r.setEnd(n, n.data.length); if (new Set([...r.getClientRects()].map(q => Math.round(q.top))).size > 1) ruins.push(n.data); } return ruins; }""")
         self.assertEqual(linhas, [], "a 390, a previsão e os 7 dias com o valor inteiro numa linha")
         self.recarregar()
@@ -3047,8 +3047,8 @@ class RecusasEArquivos(Base):
 
 class ArquivoComATelaRedesenhada(Base):
     def test_o_arquivo_escolhido_nao_se_perde(self):
-        """1.158.0 (um defeito do OdisseIA): a tela se redesenha com a janela de escolher o arquivo aberta (lê o servidor a cada
-        poucos segundos) e o campo sai da página: a foto, o PDF e o .zip do Importar chegam do mesmo jeito."""
+        """1.158.0 (um defeito do OdisseIA): com a janela de escolher o arquivo aberta, a tela se redesenha (lê o servidor a cada poucos segundos), e o
+        campo é o mesmo; ou muda de aba, e ele sai da página: a foto, o PDF e o .zip do Importar chegam do mesmo jeito."""
         self.publicar_app()
         self.abrir()
         for n, (acao, nome, tipo) in enumerate((("ch-galeria", "foto.png", "image/png"), ("ch-anexar", "conta.pdf", "application/pdf")), 1):
@@ -3063,8 +3063,12 @@ class ArquivoComATelaRedesenhada(Base):
         with self.pg.expect_file_chooser() as fc:
             self.pg.click('[data-a="dados-escolher"]')
         self.pg.evaluate("window.CORRERIA_TESTE.render()")
+        self.assertTrue(fc.value.element.evaluate("e => e.isConnected"), "a pintura deixa o campo tocado na página")
+        self.pg.evaluate("() => { const T = window.CORRERIA_TESTE; T.S.aba = 'aparencia'; T.render(); }")
         self.assertFalse(fc.value.element.evaluate("e => e.isConnected"), "o campo tocado saiu da página")
         fc.value.set_files(files=[{"name": "meu.zip", "mimeType": "application/zip", "buffer": b"PK-inventado"}])
+        self.pg.wait_for_function("() => window.CORRERIA_TESTE.S.importar")
+        self.pg.evaluate("() => { const T = window.CORRERIA_TESTE; T.S.aba = 'dados'; T.render(); }")
         self.ve("#app", "meu.zip")
         self.pg.wait_for_selector('[data-a="dados-importar"]')
 

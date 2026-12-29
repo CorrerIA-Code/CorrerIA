@@ -2,7 +2,7 @@
 
 <h1 align="center">GerencIA</h1>
 
-<p align="center">As finanças: o caixa do dia a dia, os cartões e os investimentos.</p>
+<p align="center">O dinheiro da casa: o caixa, as contas, os cartões, os investimentos, as metas e os benefícios.</p>
 
 <p align="center"><a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/gerencia/DOCS.md"><b>Manual</b></a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA#instalar">Instalar</a> &nbsp;·&nbsp; <a href="https://correria-code.github.io/CorrerIA/#/correria/gerencia">Demonstração</a> &nbsp;·&nbsp; <a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/gerencia/CHANGELOG.md">Novidades</a></p>
 

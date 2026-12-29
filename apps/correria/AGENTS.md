@@ -12,8 +12,9 @@ casa e a criação clara vão na hora; o resto, só depois do «sim» da pessoa.
 
 - **O servidor** é Python, só com a biblioteca padrão. O `app/server.py` abre duas portas: a do painel (8099) e a pública (8443, https: o webhook do
   WhatsApp, o MCP e o login). Cada assunto tem o seu arquivo nas pastas do `app/`.
-- **A tela** é JavaScript puro, em partes por assunto na `web/` (`core`, `api`, `helpers`, `components`, `screens`, `styles`), que o `tools/build.py` junta num
-  JavaScript e num CSS em `app/www/`, na ordem do `web/order.json`: não edite os gerados. Uma função só em volta de tudo (as ações por `data-a`; tudo vem de `/api/estado`).
+- **A tela** é em Lit, no DOM comum (o `docs/technical/screens-lit.md` da raiz), em partes por assunto na `web/` (`core`, `api`, `components`, `screens`, `styles`). O
+  `web/main.js` traz todas as partes, e elas rodam na ordem dele: uma nova entra lá. O `tools/build.py` monta o `app/www/` com elas e com o CSS do `web/order.json`:
+  não edite os gerados. As ações são por `data-a`; tudo vem de `/api/estado`.
 - **A porta do painel só atende o Home Assistant** (`PERMITIDOS`), nunca a própria máquina: o Chrome virtual roda nela, e um site aberto ali mandaria
   pedidos como se fosse o painel. Nada daqui pode chamar o 8099 por dentro; nos testes, sem o `DEV`, use o `pelo_painel(S)` do `tests/base.py`.
 - **Quem abre**: nasce só para quem administra, porque aqui ficam o token da Meta, a chave secreta, os números das pessoas e a aprovação das IAs
@@ -60,7 +61,7 @@ Assistant, a IA é simulada (`ia.simulado`: "lança 25 de padaria" propõe, uma 
 | A Conta do Google, agendas de fora, e-mails do governo, encomendas, a nota | `docs/rules/google-and-email.md` |
 | Os avisos: backup, correção urgente, saiu, chegada, despertador, golpe; caixas de som, Alexa | `docs/rules/alerts.md` |
 | Rondas, Quadros, Hoje nos apps, kWh | `docs/rules/rounds-and-boards.md` |
-| A Tela cheia e o YouTube | `docs/rules/fullscreen.md` |
+| A Tela cheia, o YouTube e o Spotify | `docs/rules/fullscreen.md` |
 | Os dados, o que não abre, as chaves, os cabeçalhos | `docs/rules/data.md` |
 | Onde fica cada coisa | `docs/technical/structure.md`, na raiz, e o `python3 tools/code_map.py correria [palavra]` |
 | Os testes | `tests/README.md` e a skill `testing` |

@@ -138,7 +138,7 @@ class Relatorio(unittest.TestCase):
         self.assertNotRegex(parte, r"<html|<body|class=\"filtro\"|Voltar|@font-face|<script")
         for pedaco in ('<header class="cab">', "<h1>Relatório</h1>", '<div class="resumo">', '<footer class="marca">'):
             self.assertIn(pedaco, parte)
-        m = re.search(r'<main class="relatorio" data-escolhas="([^"]*)">', parte)
+        m = re.search(r'<div class="relatorio" data-escolhas="([^"]*)">', parte)
         esc = json.loads(m.group(1).replace("&quot;", '"').replace("&#x27;", "'").replace("&amp;", "&"))
         self.assertEqual(esc, {"detalhar": False, "tem_bens": False, "rotulo_det": "Detalhar bens", "pdf": esc["pdf"],
                                "cartoes": ["p_resumo"], "imoveis": False}, "1.192.0: sem o De quem; 1.199.0: os cartões dela")

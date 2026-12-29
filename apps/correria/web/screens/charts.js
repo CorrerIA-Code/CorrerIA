@@ -1,13 +1,14 @@
 /* Os Gráficos. */
 import { alca, pedir } from "../api/server.js";
 import { grupoUso } from "../components/ai-usage.js";
-import { esc, ic } from "../components/icons.js";
+import { ic } from "../components/icons.js";
 import { FALTOU, cardDeNovo, paraVer, usd, veio } from "../components/news-badge.js";
 import { FIXOS_CR } from "../components/window.js";
 import { render } from "../core/render.js";
+import { marcaNome } from "../core/shared-html.js";
 import { S } from "../core/state.js";
 import { cab } from "../core/theme.js";
-import { marcaNome } from "../shared/about.js";
+import { emTexto, html, keyedRow, keyedRows, nothing, pedacos } from "../shared/lit.js";
 import { IC_MODELO, icLista } from "./boards.js";
 import { quadrosOn } from "./find-things.js";
 import { cardHojeApps, cardPagina, cardPlacarAgora, naAgora } from "./home.js";
@@ -24,26 +25,26 @@ export function carregarCasa(novo) {
 }
 export const casaErro = () => (FALTOU.casa && !(S.casaG || []).length ? cardDeNovo('casa', 'Não consegui ler os gráficos da casa. ') : '');
 export const CASA_IC = { saude_da_casa: 'activity', carga_por_pessoa: 'users', o_que_piorou: 'trending-up', orcamento_realizado: 'wallet', acaba_14_dias: 'hourglass' };
-const cgFrase = g => (g.frase ? `<p class="cg-frase s-${esc(g.sinal || 'neutro')}"><i aria-hidden="true"></i><span>${esc(g.frase)}</span></p>` : '');
-const cgBarra = (n, max, cls = '') => `<span class="cg-bar${cls ? ` ${cls}` : ''}" aria-hidden="true"><i style="width:${max > 0 ? Math.max(n > 0 ? 3 : 0, Math.round((n / max) * 100)) : 0}%"></i></span>`;
-const cgLinha = (x, valor, cls = '') => `<li${cls ? ` class="${cls}"` : ''}><span class="cg-t"><b>${esc(x.titulo)}</b><small>${esc([x.nome, x.detalhe].filter(Boolean).join(' · '))}</small></span><span class="cg-v">${esc(valor)}</span></li>`;
+const cgFrase = g => (g.frase ? html`<p class="cg-frase s-${g.sinal || 'neutro'}"><i aria-hidden="true"></i><span>${g.frase}</span></p>` : '');
+const cgBarra = (n, max, cls = '') => html`<span class="cg-bar${cls ? ` ${cls}` : ''}" aria-hidden="true"><i style="width:${max > 0 ? Math.max(n > 0 ? 3 : 0, Math.round((n / max) * 100)) : 0}%"></i></span>`;
+const cgLinha = (x, valor, cls = '') => html`<li class=${cls || nothing}><span class="cg-t"><b>${x.titulo}</b><small>${[x.nome, x.detalhe].filter(Boolean).join(' · ')}</small></span><span class="cg-v">${valor}</span></li>`;
 const CASA_CORPO = {
-  saude_da_casa: g => `<div class="cg-nota s-${esc(g.sinal)}"><b>${g.nota}</b><span>de 100</span></div>
-      <ul class="cg-apps">${g.apps.map(a => `<li><span class="cg-an">${marcaNome(a.nome)}</span>${cgBarra(a.total - a.ruins, a.total, a.ruins ? '' : 'ok')}<small>${a.ruins ? `${a.ruins} de ${a.total} ${a.ruins === 1 ? 'pede' : 'pedem'} atenção` : 'tudo bem'}</small></li>`).join('')}</ul>
-      ${g.linhas.length ? `<ul class="cg-lin">${g.linhas.map(x => cgLinha(x, x.valor, 'ruim')).join('')}</ul>` : ''}`,
+  saude_da_casa: g => html`<div class="cg-nota s-${g.sinal}"><b>${g.nota}</b><span>de 100</span></div>
+      <ul class="cg-apps">${g.apps.map(a => html`<li><span class="cg-an">${marcaNome(a.nome)}</span>${cgBarra(a.total - a.ruins, a.total, a.ruins ? '' : 'ok')}<small>${a.ruins ? `${a.ruins} de ${a.total} ${a.ruins === 1 ? 'pede' : 'pedem'} atenção` : 'tudo bem'}</small></li>`)}</ul>
+      ${g.linhas.length ? html`<ul class="cg-lin">${g.linhas.map(x => cgLinha(x, x.valor, 'ruim'))}</ul>` : ''}`,
   carga_por_pessoa: g => {
     const feitas = p => p.numeros.filter(x => x.id === 'feitas_30_dias').reduce((s, x) => s + x.valor, 0);
     const max = Math.max(0, ...g.pessoas.map(feitas));
-    return `<ul class="cg-pessoas">${g.pessoas.map(p => `<li${p.atrasadas ? ' class="ruim"' : ''}><span class="cg-pn">${esc(p.nome)}</span>${max ? cgBarra(feitas(p), max) : ''}<small>${esc(p.texto || '')}</small></li>`).join('')}</ul>`;
+    return html`<ul class="cg-pessoas">${g.pessoas.map(p => html`<li class=${p.atrasadas ? 'ruim' : nothing}><span class="cg-pn">${p.nome}</span>${max ? cgBarra(feitas(p), max) : ''}<small>${p.texto || ''}</small></li>`)}</ul>`;
   },
-  o_que_piorou: g => (g.linhas.length ? `<ul class="cg-lin">${g.linhas.map(x => cgLinha({ titulo: x.titulo, nome: x.nome }, `${x.antes} → ${x.agora}`, 'ruim')).join('')}</ul>` : ''),
+  o_que_piorou: g => (g.linhas.length ? html`<ul class="cg-lin">${g.linhas.map(x => cgLinha({ titulo: x.titulo, nome: x.nome }, `${x.antes} → ${x.agora}`, 'ruim'))}</ul>` : ''),
   orcamento_realizado: g => {
-    return `<ul class="cg-orc">${g.linhas.map(x => { const max = Math.max(x.realizado, x.orcamento);
-      return `<li class="${x.acima ? 'ruim' : ''}"><span class="cg-on">${esc(x.titulo)}</span><span class="cg-ob" aria-hidden="true"><i style="width:${max ? Math.round((x.realizado / max) * 100) : 0}%"></i><u style="left:${max ? Math.round((x.orcamento / max) * 100) : 0}%"></u></span>
-          <small>${esc(x.texto_realizado)} de ${esc(x.texto_orcamento)}${(x.outros || []).map(o => ` · ${esc(o.nome)}: ${esc(o.valor)}`).join('')}</small></li>`; }).join('')}</ul>
+    return html`<ul class="cg-orc">${g.linhas.map(x => { const max = Math.max(x.realizado, x.orcamento);
+      return html`<li class="${x.acima ? 'ruim' : ''}"><span class="cg-on">${x.titulo}</span><span class="cg-ob" aria-hidden="true"><i style="width:${max ? Math.round((x.realizado / max) * 100) : 0}%"></i><u style="left:${max ? Math.round((x.orcamento / max) * 100) : 0}%"></u></span>
+          <small>${x.texto_realizado} de ${x.texto_orcamento}${(x.outros || []).map(o => ` · ${emTexto(o.nome)}: ${emTexto(o.valor)}`)}</small></li>`; })}</ul>
         <p class="cg-leg"><i aria-hidden="true"></i>a média do gasto da casa nos 3 últimos meses</p>`;
   },
-  acaba_14_dias: g => (g.linhas.length ? `<ul class="cg-lin">${g.linhas.map(x => cgLinha(x, x.valor, x.sinal === 'ruim' ? 'ruim' : '')).join('')}</ul>` : ''),
+  acaba_14_dias: g => (g.linhas.length ? html`<ul class="cg-lin">${g.linhas.map(x => cgLinha(x, x.valor, x.sinal === 'ruim' ? 'ruim' : ''))}</ul>` : ''),
 };
 /* O cartão Uso da IA nos Gráficos: em cima, o custo do mês (com a previsão até o fim), os tokens, os pedidos e o de hoje; embaixo, o
    custo por app, os tokens por tipo, o custo por IA e o custo por dia. Os nomes são os do Agrupar por do Uso da IA (grupoUso). */
@@ -57,25 +58,25 @@ function cardUsoIAG(c) {
   };
   const agora = new Date(), nDias = new Date(agora.getFullYear(), agora.getMonth() + 1, 0).getDate();
   const tokens = c.tipos.reduce((s, t) => s + tok(t), 0), pedidos = c.tipos.reduce((s, t) => s + (t.chamadas || 0), 0);
-  const tile = (k, v, s) => `<div class="uso-t din"><span class="k">${k}</span><b>${v}</b>${s ? `<span class="s">${s}</span>` : ''}</div>`;
-  const barras = (rot, lin, fmt) => `<ul class="ia-barras" aria-label="${rot}">${lin.map(([k, v]) => `<li><span class="ia-n">${esc(k)}</span>${cgBarra(v, lin[0][1])}<span class="ia-v">${fmt(v)}</span></li>`).join('')}</ul>`;
-  const bloco = (titulo, corpo, cls = '') => `<div class="ia-b${cls}"><div class="ia-st">${titulo}</div>${corpo}</div>`;
+  const tile = (k, v, s) => html`<div class="uso-t din"><span class="k">${k}</span><b>${v}</b>${s ? html`<span class="s">${s}</span>` : ''}</div>`;
+  const barras = (rot, lin, fmt) => html`<ul class="ia-barras" aria-label="${rot}">${lin.map(([k, v]) => html`<li><span class="ia-n">${k}</span>${cgBarra(v, lin[0][1])}<span class="ia-v">${fmt(v)}</span></li>`)}</ul>`;
+  const bloco = (titulo, corpo, cls = '') => html`<div class="ia-b${cls}"><div class="ia-st">${titulo}</div>${corpo}</div>`;
   const porIA = soma('ia', t => +t.usd || 0), totIA = porIA.reduce((s, [, v]) => s + v, 0) || 1;
   const corIA = k => ({ 'Claude API': 'ia-c', 'Gemini API': 'ia-gem', 'ChatGPT API': 'ia-gpt' })[k] || 'ia-o';
-  return `<section class="card ag-casa ag-ia" id="cg-uso-ia">${cab('sparkles', 'Uso da IA')}
+  return html`<section class="card ag-casa ag-ia" id="cg-uso-ia">${cab('sparkles', 'Uso da IA')}
       <div class="uso-ts ia-ts">${tile('Custo do mês', usd(c.mes), `previsão: ${usd(c.mes / agora.getDate() * nDias)}`)}${tile('Tokens do mês', milT(tokens), `${pedidos} ${pedidos === 1 ? 'pedido' : 'pedidos'}`)}${tile('Hoje', usd(c.hoje), `7 dias: ${usd(c.semana)}`)}</div>
       <div class="ia-graf">
         ${bloco('Custo por app', barras('Custo por app', soma('app', t => +t.usd || 0), usd))}
-        ${bloco('Custo por IA', `<div class="ia-div" aria-hidden="true">${porIA.map(([k, v]) => `<i class="${corIA(k)}" style="flex:${Math.max(1, Math.round(v / totIA * 100))}"></i>`).join('')}</div>
-          <ul class="ia-leg">${porIA.map(([k, v]) => `<li><i class="${corIA(k)}" aria-hidden="true"></i>${esc(k)} · ${usd(v)} (${Math.round(v / totIA * 100)}%)</li>`).join('')}</ul>`)}
+        ${bloco('Custo por IA', html`<div class="ia-div" aria-hidden="true">${porIA.map(([k, v]) => html`<i class="${corIA(k)}" style="flex:${Math.max(1, Math.round(v / totIA * 100))}"></i>`)}</div>
+          <ul class="ia-leg">${porIA.map(([k, v]) => html`<li><i class="${corIA(k)}" aria-hidden="true"></i>${k} · ${usd(v)} (${Math.round(v / totIA * 100)}%)</li>`)}</ul>`)}
         ${/* Na largura do cartão */
         bloco('Tokens por tipo', barras('Tokens por tipo', soma('tipo', tok), milT), ' ia-larga')}
       </div></section>`;
 }
 export function cardCasaG(g) {  // o cardCasa é o da Casa nas Configurações
-  const corpo = g.vazio ? g.vazio.map(v => `<p class="cg-vazio">${ic('info', 'ic-s')}${esc(v)}</p>`).join('') : `${cgFrase(g)}${(CASA_CORPO[g.id] || (() => ''))(g)}`;
-  return `<section class="card ag-casa" id="cg-${esc(g.id)}">${cab(CASA_IC[g.id] || 'chart', esc(g.titulo))}${corpo}
-      ${(g.faltam || []).map(v => `<p class="cg-falta">${ic('info', 'ic-s')}${esc(v)}</p>`).join('')}</section>`;
+  const corpo = g.vazio ? pedacos(g.vazio.map(v => html`<p class="cg-vazio">${ic('info', 'ic-s')}${v}</p>`)) : pedacos([cgFrase(g), (CASA_CORPO[g.id] || (() => ''))(g)]);
+  return html`<section class="card ag-casa" id="cg-${g.id}">${cab(CASA_IC[g.id] || 'chart', g.titulo)}${corpo}
+      ${(g.faltam || []).map(v => html`<p class="cg-falta">${ic('info', 'ic-s')}${v}</p>`)}</section>`;
 }
 // O gráfico da casa que também é um quadro ligado (Saúde, O que piorou, O que acaba, Orçamento) aparece uma vez só
 const CASA_QUADRO = { saude_da_casa: 'saude', o_que_piorou: 'piorou', acaba_14_dias: 'acaba', orcamento_realizado: 'orcamento' };
@@ -106,15 +107,15 @@ export const ORDEM = {
   rel: { diz: 'A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa.', rows: e => (S.rel.dados ? cartoesRelatorio(e, S.rel.dados) : []), abrindo: () => !S.rel.dados, de: e => e.relatorio || {}, ordem: 'relatorio_ordem', ocultos: 'relatorio_ocultos' },
 };
 export const SEM_CARTOES = 'Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.';
-export const botaoOrdem = g => `<button type="button" class="ordem-fim" data-a="${g}-ordem-abrir">${ic('sliders-horizontal')}Ordem dos cartões</button>`;
+export const botaoOrdem = g => html`<button type="button" class="ordem-fim" data-a="${g}-ordem-abrir">${ic('sliders-horizontal')}Ordem dos cartões</button>`;
 export function ordemCorpo(g, e) {
   const O = ORDEM[g], rows = O.rows(e);
   // O Voltar sempre à vista (preso no fim da janela); na ordem de sempre, apagado
-  return `<p class="lead gr-nota">${O.diz}</p>
-        ${O.abrindo() ? '<p class="vazio">Abrindo…</p>' : ''}<ol class="gr-ordem">${rows.map((r, i) => `<li class="gr-linha${r.off || r.sub ? ' off' : ''}" data-ordem="${i}" data-cartao="${esc(r.id)}"><span class="rot-ic">${ic(r.ic)}</span>
-          <div class="gr-nome"><b>${esc(r.nome)}</b>${r.sub || r.nota ? `<small>${r.sub || r.nota}</small>` : ''}</div>${rows.length > 1 ? alca(g, r.nome) : ''}
-          <button class="sw${r.off ? '' : ' on'}" data-a="${g}-mostrar" data-v="${esc(r.id)}" role="switch" aria-checked="${!r.off}" aria-label="Mostrar ${esc(r.nome)}"></button></li>`).join('')}</ol>
-        <div class="jn-pe"><button class="btn out gr-voltar" data-a="${g}-ordem-voltar"${(O.de(e).ordem || []).length ? '' : ' disabled'}>${ic('rotate-ccw', 'ic-s')}Voltar à ordem de sempre</button></div>`;
+  return html`<p class="lead gr-nota">${O.diz}</p>
+        ${O.abrindo() ? html`<p class="vazio">Abrindo…</p>` : ''}<ol class="gr-ordem">${keyedRows(rows.map((r, i) => keyedRow(r.id, html`<li class="gr-linha${r.off || r.sub ? ' off' : ''}" data-ordem="${i}" data-cartao="${r.id}"><span class="rot-ic">${ic(r.ic)}</span>
+          <div class="gr-nome"><b>${r.nome}</b>${r.sub || r.nota ? html`<small>${r.sub || r.nota}</small>` : ''}</div>${rows.length > 1 ? alca(g, r.nome) : ''}
+          <button class="sw${r.off ? '' : ' on'}" data-a="${g}-mostrar" data-v="${r.id}" role="switch" aria-checked="${!r.off}" aria-label="Mostrar ${r.nome}"></button></li>`)))}</ol>
+        <div class="jn-pe"><button class="btn out gr-voltar" data-a="${g}-ordem-voltar" ?disabled=${!(O.de(e).ordem || []).length}>${ic('rotate-ccw', 'ic-s')}Voltar à ordem de sempre</button></div>`;
 }
 export function cartoesGraficos(e, A) {
   const G = e.graficos || { ordem: [], ocultos: [] }, oc = new Set(G.ocultos), rows = [];

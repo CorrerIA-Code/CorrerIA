@@ -1,4 +1,4 @@
-"""casa.py: a casa do Home Assistant como um app da CorrerIA. O pedido vai para o Assist (conversation/process, o agente do próprio Home Assistant);
+"""casa.py: a casa do Home Assistant como um app do CorrerIA. O pedido vai para o Assist (conversation/process, o agente do próprio Home Assistant);
 como as coisas estão vem de /api/states, sem a localização das pessoas. Um Home Assistant de mentira (as funções get e post)."""
 import unittest
 

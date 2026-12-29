@@ -45,6 +45,7 @@ DIALOGS = [
     ("ordem-cartoes", "#/graficos", '#view [data-act="graf-ordem"]', "dialog .ord-lista li"),  # Gráficos › Ordem dos cartões
     ("ler-codigo", "#/consumiveis", [".tabbar .plus:visible, .top-actions [data-act='add-menu']:visible", '[data-ed="codigo"]'], "#cod-txt"),
     ("etiqueta", "#/c/cozinha", etiqueta, "[data-etq-ok]"),
+    ("etiqueta-de-encostar", "#/c/cozinha", '.rhead-acts [data-act="touch-tag"]', "[data-tag-hint]"),
     ("conserto", "#/i/sal-007", 'dialog.sheet [data-act="conserto"]', "[data-cst] .kpi"),
 ]
 

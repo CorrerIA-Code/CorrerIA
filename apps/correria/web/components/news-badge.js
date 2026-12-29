@@ -22,7 +22,8 @@ import { carregarDesp, carregarLembrancas, carregarRondas } from "../screens/set
 import { carregarAcesso, carregarSaiu } from "../screens/settings.js";
 import { carregarAno } from "../screens/year.js";
 import { semPular } from "../shared/keep-scroll.js";
-import { $, esc, ic } from "./icons.js";
+import { attrs, html, live } from "../shared/lit.js";
+import { $, ic } from "./icons.js";
 
 export function quantasNovas(id) {  // de uma conversa ou, sem o id, de todas
   if (!iaOn(S.e)) return 0;  // Sem a IA não há Conversa para abrir (os e-mails do governo ficam nos Gráficos)
@@ -32,11 +33,20 @@ export function quantasNovas(id) {  // de uma conversa ou, sem o id, de todas
 }
 const novasTxt = n => `${n} ${n === 1 ? 'mensagem não lida' : 'mensagens não lidas'}`;
 export const nomeNovas = nome => (n => (n ? `${nome}: ${novasTxt(n)}` : nome))(quantasNovas());
-export const novasB = (id = '') => (n => `<em class="n-atras" data-novas="${esc(id)}"${n ? ` role="img" aria-label="${novasTxt(n)}" title="${novasTxt(n)}">${n > 99 ? '99+' : n}` : ' hidden>'}</em>`)(quantasNovas(id));
+const badgeText = n => (n > 99 ? '99+' : n ? String(n) : '');
+const badgeAttributes = n => ({ hidden: !n, role: n ? 'img' : null, 'aria-label': n ? novasTxt(n) : null, title: n ? novasTxt(n) : null });
+// o pintarNovas muda o número à mão: por isso o attrs e o live, que conferem o elemento
+export const novasB = (id = '') => (n => html`<em class="n-atras" data-novas="${id}" ${attrs(badgeAttributes(n))} .textContent=${live(badgeText(n))}></em>`)(quantasNovas(id));
+function updateBadge(el) {
+  const n = quantasNovas(el.dataset.novas), { hidden, ...rest } = badgeAttributes(n);
+  el.hidden = hidden;
+  el.textContent = badgeText(n);
+  for (const [name, value] of Object.entries(rest)) if (value == null) el.removeAttribute(name); else el.setAttribute(name, value);
+}
 export function pintarNovas() {  // só os números, sem desenhar a tela de novo (a conversa ficaria pulando)
   const L = S.ch.lista;
   if (L && !carregandoLista && Object.keys(S.ch.novas).some(id => !L.some(x => x.id === id))) carregarLista();  // o Resumo do dia abriu uma conversa
-  document.querySelectorAll('[data-novas]').forEach(x => { x.outerHTML = novasB(x.dataset.novas); });
+  document.querySelectorAll('[data-novas]').forEach(updateBadge);
   document.querySelectorAll('[data-novas-nome]').forEach(b => b.setAttribute('aria-label', nomeNovas(b.dataset.novasNome)));
   contarAoPainel();
 }
@@ -84,12 +94,12 @@ export const LER = { abertura: () => carregar(), google_blocos: () => carregarBl
   casa: () => carregarCasa(), relatorio: () => carregarRelatorio(true), ano: () => carregarAno(true), rondas: () => carregarRondas(), escolha: () => (S.ch.rondas ? lerEscolhaRondas() : veio('escolha')),
   dados: () => carregarDados(), memoria: () => carregarLembrancas(), saiu: () => carregarSaiu(), desp: () => carregarDesp(), cheg: () => carregarChegadas(), mcps: () => carregarMcps(), alexa: () => carregarAlexa(), prog: () => carregarProg(), alexaListas: () => carregarAlexaListas(), caixas: () => carregarCaixas(), encomendas: () => carregarEncomendas(), celular: () => carregarCelular(), cel_blocos: () => carregarBlocosCel(), enc_comodos: () => encComodos(), acesso: () => carregarAcesso() };
 export const veio = k => { delete FALTOU[k]; };
-export const porque = k => esc(FALTOU[k].message.replace(/ (Espere um pouco e tente|Tente) de novo\.$/, ''));  // o botão já diz
+export const porque = k => FALTOU[k].message.replace(/ (Espere um pouco e tente|Tente) de novo\.$/, '');  // o botão já diz
 // O caminho para ligar um app da família, o mesmo na Conversa vazia, em Rondas, em Roteiros e nos Gráficos
 export const LIGAR_APPS = 'Em cada app, ligue Mais › Configurações › Integrações › CorrerIA.';
-export const tentar = k => `<button class="btn out" data-a="de-novo" data-v="${k}">${ic('refresh', 'ic-s')}Tentar de novo</button>`;
-export const deNovo = (k, antes = '') => `<p class="lead">${antes}${porque(k)}</p><div class="dados-acoes">${tentar(k)}</div>`;
-export const cardDeNovo = (k, antes) => `<section class="card">${deNovo(k, antes)}</section>`;
+export const tentar = k => html`<button class="btn out" data-a="de-novo" data-v="${k}">${ic('refresh', 'ic-s')}Tentar de novo</button>`;
+export const deNovo = (k, antes = '') => html`<p class="lead">${antes}${porque(k)}</p><div class="dados-acoes">${tentar(k)}</div>`;
+export const cardDeNovo = (k, antes) => html`<section class="card">${deNovo(k, antes)}</section>`;
 export function religar() {
   Object.keys(FALTOU).filter(k => FALTOU[k].caiu && !FALTOU[k].lendo && !(k === 'conversa' && S.ch.enviando)).forEach(k => { FALTOU[k].lendo = true; LER[k](); });
 }

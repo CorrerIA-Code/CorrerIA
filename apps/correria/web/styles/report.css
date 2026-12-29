@@ -50,7 +50,7 @@
 .rel-tit { margin: 4px 0; font: 700 30px/1.05 var(--font-d); }
 .rel-meta { margin: 0; color: var(--text-2); font-size: 13.5px; }
 .rel-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
-/* no fim, a marca da CorrerIA Code como no Sobre */
+/* no fim, a marca CorrerIA Code como no Sobre */
 /* Os gráficos da casa no Relatório: o título do grupo, com o que eles são */
 .rel-marca { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
 .rel-raio .ic { width: 19px; height: 19px; fill: currentColor; stroke-width: 1.4; }

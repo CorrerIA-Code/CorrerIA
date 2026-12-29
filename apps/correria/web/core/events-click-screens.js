@@ -15,6 +15,7 @@ import { ANO_REAIS, anoReais } from "../screens/settings.js";
 import { anoAgora, carregarAno } from "../screens/year.js";
 import { teclado } from "../shared/keep-focus.js";
 import { semPular } from "../shared/keep-scroll.js";
+import { desenhar, nothing } from "../shared/lit.js";
 import { opening } from "../shared/opening.js";
 import { PALETA } from "../shared/palette.js";
 import { dobrarLado } from "../shared/side-menu.js";
@@ -86,7 +87,7 @@ export async function cliqueTelas(a, el, ev) {
   } else if (a === 'de-novo') {  // O Tentar de novo do que não carregou
     const k = el.dataset.v;
     veio(k);
-    if (k === 'abertura') { $('#app').innerHTML = ''; opening(true); }
+    if (k === 'abertura') { desenhar(nothing, $('#app')); opening(true); }
     if (k === 'escolha' && S.ch.rondas) S.ch.rondas.lista = null;
     render();
     LER[k]();

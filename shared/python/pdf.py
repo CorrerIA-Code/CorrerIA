@@ -3,13 +3,17 @@ fotos JPG. Para os relatórios, que precisam ser um arquivo para baixar: o app d
 página.
 
 Os acentos do português entram pela codificação WinAnsi (cp1252). As setas e os sinais de conta que a Helvetica não tem saem com a
-Symbol, e o emoji, que nenhuma das duas tem, sai do texto (legivel)."""
+Symbol, e o emoji, que nenhuma das duas tem, sai do texto (legivel).
+
+O arquivo sai marcado para o leitor de tela (pdf_tags.py): a língua, o título, os títulos em níveis, as tabelas e as figuras."""
 import hashlib
 import itertools
 import math
 import re
 import unicodedata
 import zlib
+
+from shared.pdf_tags import Tags, catalog
 
 A4 = (595.28, 841.89)
 
@@ -313,6 +317,8 @@ class Documento:
         self.imagens = []  # (bytes do JPG, (largura, altura, componentes)), na ordem: /Im1, /Im2...
         self._img_k = {}
         self.atual = 0  # a página em que se desenha
+        self.tags = Tags()  # o que o leitor de tela lê
+        self.tag, self.artifact, self.begin, self.end = self.tags.tag, self.tags.artifact, self.tags.begin, self.tags.end
         self.nova_pagina()
 
     @property
@@ -325,20 +331,23 @@ class Documento:
 
     def nova_pagina(self):
         self.paginas.append([])
+        self.tags.new_page()
         self.atual = len(self.paginas) - 1
 
     def ir_para(self, k):
         """Volta a desenhar numa página já criada (k a partir de 0), para o rodapé com "Página k de n"."""
         self.atual = k
 
-    def _op(self, s):
+    def _op(self, s, is_text=False, tag=None):
         self.paginas[self.atual].append(s if isinstance(s, bytes) else s.encode("ascii"))
+        self.tags.put(self.atual, is_text, tag)
 
-    def texto(self, x, y, s, tam=10, negrito=False, cor=(0, 0, 0), alinhar="esquerda", espaco=0):
+    def texto(self, x, y, s, tam=10, negrito=False, cor=(0, 0, 0), alinhar="esquerda", espaco=0, tag=None):
         """y é a linha de base do texto. alinhar: esquerda, direita (x é a ponta direita) ou centro. espaco: pontos entre
-        as letras (como o letter-spacing)."""
+        as letras (como o letter-spacing). tag: o que ele é para o leitor de tela (H1, H2, TH…); sem ela, um parágrafo."""
         s = "" if s is None else legivel(s)
         if not s:
+            self.tags.blank_cell()
             return
         w = largura(s, tam, negrito) + espaco * max(0, len(s) - 1)
         if alinhar == "direita":
@@ -356,7 +365,7 @@ class Documento:
                 partes.append(b"(" + _texto_pdf("".join(cs)) + b") Tj")
         op = (f"BT {letra} {tc}{r:.3f} {g:.3f} {b:.3f} rg {x:.2f} {self.tamanho[1] - y:.2f} Td ".encode("ascii") + b" ".join(partes) + b" ET")
         # o espaço entre as letras fica no estado gráfico: q … Q o devolve para os próximos textos
-        self._op(b"q " + op + b" Q" if espaco else op)
+        self._op(b"q " + op + b" Q" if espaco else op, True, tag)
 
     def linha(self, x1, y1, x2, y2, cor=(0, 0, 0), esp=0.5):
         r, g, b = cor
@@ -416,7 +425,7 @@ class Documento:
         return True
 
     def poligono(self, pontos, fundo=(0, 0, 0)):
-        """Uma figura cheia pelos pontos [(x, y),...] (y de cima para baixo), como o raio da CorrerIA Code."""
+        """Uma figura cheia pelos pontos [(x, y),...] (y de cima para baixo), como o raio do CorrerIA."""
         if len(pontos) < 3:
             return
         alt = self.tamanho[1]
@@ -448,7 +457,7 @@ class Documento:
             objs.append(conteudo)
             return len(objs)
 
-        obj(b"<< /Type /Catalog /Pages 2 0 R >>")
+        obj(b"")  # o catálogo, preenchido depois
         obj(b"")  # as páginas, preenchido depois
         f1 = obj(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>")
         f2 = obj(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>")
@@ -460,13 +469,17 @@ class Documento:
                              % (iw, ih, cs, len(jpg))).encode("ascii") + jpg + b"\nendstream"))
         xobj = (" /XObject << " + " ".join(f"/Im{k + 1} {n} 0 R" for k, n in enumerate(imgs)) + " >>") if imgs else ""
         kids = []
-        for ops in self.paginas:
-            dados = zlib.compress(b"\n".join(ops))
+        for k, ops in enumerate(self.paginas):
+            dados = zlib.compress(self.tags.content(k, ops))
             c = obj(b"<< /Length %d /Filter /FlateDecode >>\nstream\n" % len(dados) + dados + b"\nendstream")
-            p = obj(("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.2f %.2f] /Resources << /Font << /F1 %d 0 R /F2 %d 0 R /F3 %d 0 R >>%s >> /Contents %d 0 R >>"
-                     % (self.tamanho[0], self.tamanho[1], f1, f2, f3, xobj, c)).encode("ascii"))
+            p = obj(("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.2f %.2f] /Resources << /Font << /F1 %d 0 R /F2 %d 0 R /F3 %d 0 R >>%s >> /Contents %d 0 R /StructParents %d /Tabs /S >>"
+                     % (self.tamanho[0], self.tamanho[1], f1, f2, f3, xobj, c, k)).encode("ascii"))
             kids.append(p)
         objs[1] = ("<< /Type /Pages /Kids [%s] /Count %d >>" % (" ".join(f"{k} 0 R" for k in kids), len(kids))).encode("ascii")
+
+        def fill(number, conteudo):
+            objs[number - 1] = conteudo
+        fill(1, catalog(self.tags.write(lambda: obj(b""), fill, kids)))
         info = obj(b"<< /Title (" + _texto_pdf(self.titulo) + b") /Producer (" + _texto_pdf(self.autor) + b") >>")
 
         out = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")

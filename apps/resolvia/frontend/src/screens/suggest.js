@@ -318,7 +318,7 @@ export const SuggestMixin = (Base) =>
           ${rows.map((r) => html`<li class="row nc-row ${r.sub || r.off ? "off" : ""}" data-card=${r.id}>
               <span class="mais-ic ${r.late ? "late" : ""}" aria-hidden="true">${icon(r.ic)}</span>
               <div class="grow"><div class="label">${r.name}</div>${r.sub ? html`<div class="hint">${r.sub}</div>` : nothing}</div>
-              ${rows.length > 1 ? html`<button class="grip" tabindex="-1" aria-label="Arrastar ${r.name}" title="Arrastar para mudar a ordem" @pointerdown=${(e) => this._cardDragStart(e, drop)} @click=${(e) => e.preventDefault()}>${icon("grip-vertical")}</button>` : nothing}
+              ${rows.length > 1 ? html`<button class="grip" tabindex="-1" aria-label="Arrastar ${r.name}" title="Arrastar para mudar a ordem" @pointerdown=${(e) => this._cardDragStart(e, drop)} @row-move=${(e) => this._cardDragStart(e, drop)} @click=${(e) => e.preventDefault()}>${icon("grip-vertical")}</button>` : nothing}
               ${show
                 ? html`<label class="switch"><input type="checkbox" switch role="switch" .checked=${!r.off} @change=${(e) => show(r.id, e.target.checked)} aria-label="Mostrar ${r.name}" /><span class="track"></span></label>`
                 : nothing}
@@ -374,15 +374,15 @@ export const SuggestMixin = (Base) =>
       // Num cartão, o Resumo (o #home-resumo do InventarIA), que fecha pelo título como os outros e entra no Abrir tudo
       return html`<section class="panel home-resumo" id="home-resumo">
         <div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon("chart-pie")}</span><h2>Resumo</h2></div>
-        <dl class="facts">
+        <div class="facts">
         ${facts.map(
           (f) => html`<div class="fact-row ${f.go ? "go" : ""}" role=${f.go ? "link" : "group"} tabindex=${f.go ? "0" : "-1"} @click=${f.go || (() => {})} @keydown=${(e) => f.go && e.key === "Enter" && f.go()}>
-            <dt><span class="sec-ic ${f.tone}" aria-hidden="true">${icon(f.ic)}</span>${f.label}</dt>
-            <dd>${f.value}</dd>
-            <dd class="fv ${f.tone}">${f.right}</dd>
+            <span class="fact-name"><span class="sec-ic ${f.tone}" aria-hidden="true">${icon(f.ic)}</span>${f.label}</span>
+            <span class="fact-value">${f.value}</span>
+            <span class="fact-value fv ${f.tone}">${f.right}</span>
           </div>`,
         )}
-      </dl>
+      </div>
       </section>`;
     }
 

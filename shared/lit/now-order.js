@@ -4,16 +4,22 @@ export const NowOrderBase = (Base) =>
   class extends Base {
     /**
      * Ordem dos cartões pela alça, como os itens de uma lista (o _dragStart). Também como nos itens, perto da borda (aqui, o título e o pé, que
-     * ficam presos) a janela rola sozinha: com as listas do Relatório na ordem, a última linha não chegava ao alto.
+     * ficam presos) a janela rola sozinha: com as listas do Relatório na ordem, a última linha não chegava ao alto. O «row-move» é o Alt com as
+     * setas (accessibility.js): uma posição, sem arrastar.
      */
     _cardDragStart(ev, drop = (id, to) => this._dropNowCard(id, to)) {
       if (ev.button > 0) return;
-      ev.preventDefault();
       const handle = ev.currentTarget;
       const row = handle.closest(".nc-row");
       const rows = [...row.parentElement.querySelectorAll(":scope > .nc-row")];
       const index = rows.indexOf(row);
       if (index < 0 || rows.length < 2) return;
+      if (ev.type === "row-move") {
+        const next = rows[index + ev.detail.step];
+        if (next) drop(row.dataset.card, next.dataset.card);
+        return;
+      }
+      ev.preventDefault();
       const sheet = row.closest(".sheet");
       const [head, foot] = [".sheet-head", ".sheet-actions"].map((q) => sheet.querySelector(`:scope > ${q}`));
       const from = sheet.scrollTop;

@@ -10,7 +10,7 @@ import { GITHUB, SOBRE_PORQUE, problemUrl, sobreApps, versoesHtml } from "../sha
 
 export const SOBRE = { este: 'gerencia', versao: () => VERSAO, ic: k => `<span class="mais-ic" aria-hidden="true">${ic(k)}</span>`, fora: ic('external-link', 'sb-ext') };
 const linkFora = (href, corpo, cls) => `<a class="${cls}" href="${href}" target="_blank" rel="noopener">${corpo}</a>`;
-/* O Novidades da versão, logo abaixo do cartão da CorrerIA Code: o que o CHANGELOG.md diz da que está rodando (o novidades.py) e, numa linha que
+/* O Novidades da versão, logo abaixo do cartão CorrerIA Code: o que o CHANGELOG.md diz da que está rodando (o novidades.py) e, numa linha que
    dobra, das cinco de antes. A tela pede quando abre o Sobre e guarda; sem versões, sem o cartão. Sem conexão, pede de novo na volta */
 function carregarNovidades() {
   if (S.novidades) return;

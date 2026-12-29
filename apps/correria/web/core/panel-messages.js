@@ -7,6 +7,7 @@ import { adApps, adPode, adicionarDoPainel, cabPainel, pintarNovo, temAdicionar 
 import { QD, mandarQuadro, passarQuadro, pedirQuadro } from "../screens/board-editor.js";
 import { YT, abrirConversa, armarRecolher, cheia, recolher, semPainel, ytPedido } from "../screens/full-screen.js";
 import { tempoDe } from "../screens/settings-messages.js";
+import { SPOTIFY_PANEL, isSpotifyOpen, spotifyForPanel, toggleSpotify } from "../screens/spotify-place.js";
 import { ytAlternar, ytNv, ytPode } from "../screens/youtube.js";
 import { irNoHA } from "../shared/go-to-panel.js";
 import { toast } from "../shared/toast.js";
@@ -25,9 +26,9 @@ export function contarAoPainel() {
   // as Anotações usam; adicionar: algum app da família ligado aqui; fixa: a Conversa fixada, e as Anotações abrem embaixo dela, sem
   // fechá-la; youtube e youtube_aberto. A CronologIA que desenha o botão do YouTube diz no pronto (youtube: true); para a outra, o YouTube
   // aberto conta como a Conversa aberta e fixada
-  const ytA = !!(S.cheia && YT.aberto), comoConversa = ytA && !YT.botaoPainel, visita = visitaDoPainel();
+  const ytA = !!(S.cheia && YT.aberto), comoConversa = (ytA && !YT.botaoPainel) || (isSpotifyOpen() && !SPOTIFY_PANEL.button), visita = visitaDoPainel();
   visitaDita = visita;
-  try { q.contentWindow.postMessage({ conversa: { aberta: !!S.aberta || comoConversa, novidade: quantasNovas() > 0, novas: quantasNovas(), pedir: !!(S.e && S.e.ia_on !== false && S.e.apps.length), recolher_ms: recolheNoPainel(), adicionar: temAdicionar(S.e), fixa: fixa() || comoConversa, youtube: ytPode(S.e), youtube_aberto: ytA, ...(visita === undefined ? {} : { visita }) } }, location.origin); } catch { /* fechou */ }
+  try { q.contentWindow.postMessage({ conversa: { aberta: !!S.aberta || comoConversa, novidade: quantasNovas() > 0, novas: quantasNovas(), pedir: !!(S.e && S.e.ia_on !== false && S.e.apps.length), recolher_ms: recolheNoPainel(), adicionar: temAdicionar(S.e), fixa: fixa() || comoConversa, youtube: ytPode(S.e), youtube_aberto: ytA, ...spotifyForPanel(), ...(visita === undefined ? {} : { visita }) } }, location.origin); } catch { /* fechou */ }
 }
 /* O painel manda {painel: "pedir", texto}; vai para a Conversa de sempre, sem abrir, e a resposta volta ao painel ({pedido: {enviando, resposta,
    confirmar, erro}}), com o Sim e o Não quando a IA espera a confirmação. */
@@ -129,7 +130,7 @@ export function segurarFim(l) {
   let alto = l.clientHeight, noFim = true;
   l.scrollTop = l.scrollHeight;
   if (olhoLista) olhoLista.disconnect();
-  l.addEventListener('scroll', () => { if (l.clientHeight === alto) noFim = l.scrollHeight - alto - l.scrollTop < 8; }, { passive: true });
+  l.onscroll = () => { if (l.clientHeight === alto) noFim = l.scrollHeight - alto - l.scrollTop < 8; };  // um só: a lista é a mesma a cada desenho
   olhoLista = new ResizeObserver(() => { alto = l.clientHeight; if (noFim) l.scrollTop = l.scrollHeight; });
   olhoLista.observe(l);
 }
@@ -166,6 +167,7 @@ window.addEventListener('message', ev => {
   if (!S.cheia || !q || ev.source !== q.contentWindow || ev.origin !== location.origin || !d || typeof d !== 'object') return;
   if (d.painel === 'conversa') alternarConversa();
   else if (d.painel === 'youtube') ytAlternar();  // O botão do YouTube no alto do painel
+  else if (d.painel === 'spotify') toggleSpotify();
   else if (d.painel === 'visita') alternarVisita();
   else if (d.painel === 'sair') cheia(false);
   else if (d.painel === 'adicionar') adicionarDoPainel(d, q);
@@ -174,6 +176,7 @@ window.addEventListener('message', ev => {
     if (d.blocos >= 2) { QD.blocos2 = true; QD.blocos9 = d.blocos >= 9; QD.placar = d.placar !== false; QD.tem = d.tem && typeof d.tem === 'object' ? d.tem : {}; }
     if (d.fotos === true && !QD.fotos) { QD.fotos = true; pedirQuadro(); }  // A CronologIA desenha uma foto
     contarAoPainel(); mandarQuadro();
+    if (SPOTIFY_PANEL.button !== (d.spotify === true)) { SPOTIFY_PANEL.button = d.spotify === true; render(); }
     if (YT.botaoPainel !== (d.youtube === true)) { YT.botaoPainel = d.youtube === true; render(); }  // A CronologIA desenha o botão do YouTube
   } else if (d.painel === 'placar') { QD.placar = !!d.tem; mandarQuadro(); }
   else if (d.painel === 'fixos') { QD.tem = d.tem && typeof d.tem === 'object' ? d.tem : {}; mandarQuadro(); }

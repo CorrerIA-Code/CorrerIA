@@ -98,8 +98,9 @@ sai da escala.
    espremida e os Filtros abertos sem empurrar a lista para fora da tela.
 6. Janela nova: entra na lista do teste do pé de cada app (o `pe.py`, a skill `testing`), que mede em 390, 320 e 1280 px se o **Salvar** fica
    à vista e se nada fica por baixo dele.
-7. No claro e no escuro. Ao lado da tela de referência, com os olhos: se parece diferente, está diferente.
-8. Regra nova para todos: entra no arquivo do assunto em `reference/`, é feita nos 8 apps e, se é uma medida,
+7. Para o leitor de tela: a janela com título, o botão só com ícone com `aria-label`, o gráfico com os números (`keyboard.md`, `reports.md`); a régua e o pé conferem.
+8. No claro e no escuro. Ao lado da tela de referência, com os olhos: se parece diferente, está diferente.
+9. Regra nova para todos: entra no arquivo do assunto em `reference/`, é feita nos 8 apps e, se é uma medida,
    na tabela daqui.
 
 ## Qual arquivo ler
@@ -110,7 +111,7 @@ Um comentário no código que diz «PADROES.md, **Abas**» fala de uma regra com
 | Vai mexer em | Leia em `reference/` |
 |---|---|
 | Barra de baixo, barra lateral, o alto da tela, Mais, Sobre, Adicionar do alto, número do Agora, Voltar do celular, ir para o começo, lista de apps no site | `navigation.md` |
-| Tab, setas, Enter, Esc, a tecla /, o contorno do foco, o teclado do celular | `keyboard.md` |
+| Tab, setas, Enter, Esc, a tecla /, o contorno do foco, o teclado do celular, o leitor de tela | `keyboard.md` |
 | Configurações, Integrações, Aparência, tema e cor; a aba Dados (exportar, backup, importar, versões, começar do zero) | `settings.md` |
 | Cartão, cabeçalho, ícone, espaço, faixa de alerta, abas, inativos, números do resumo, Vamos começar, opção desligada | `sections-and-icons.md` |
 | Botão, cor do botão, texto cortado, Apagar, campo, foto, cor de categoria, cômodo ou pessoa | `buttons-and-fields.md` |

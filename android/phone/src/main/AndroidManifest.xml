@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- as etiquetas de encostar: ler, gravar e abrir quando uma nossa é encostada -->
+    <uses-permission android:name="android.permission.NFC" />
     <!-- o que as telas do site usam: a foto, a voz e o lugar -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -24,6 +26,7 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
 
     <queries>
         <package android:name="io.homeassistant.companion.android" />
@@ -104,6 +107,20 @@
             </intent-filter>
         </activity>
 
+        <!-- uma etiqueta de encostar nossa (TagCode.kt). Do targetSdk 37 em diante, o Android só a entrega com android:permission="android.permission.DISPATCH_NFC_MESSAGE" -->
+        <activity
+            android:name=".TagTouch"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@style/Tema.Passagem">
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/vnd.correria.etiqueta" />
+            </intent-filter>
+        </activity>
+
         <activity android:name=".ParaFora" android:excludeFromRecents="true" android:exported="false" android:taskAffinity="" android:theme="@style/Tema.Passagem" />
 
         <!-- os avisos: só o distribuidor, dentro deste aplicativo, fala com este recebedor -->
@@ -127,6 +144,7 @@
         </receiver>
         <receiver android:name=".LugarMudou" android:exported="false" />
         <service android:name=".Envio" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service android:name=".TouchSender" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <service
             android:name=".Bancos"
             android:exported="false"

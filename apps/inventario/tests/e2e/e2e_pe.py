@@ -87,6 +87,7 @@ JANELAS = [
     ("openEtiqueta", "Imprimir etiqueta", "F('GET', '^api/etiqueta', { enderecos: [{ url: 'https://casa.exemplo.com.br', casa: false }, { url: 'http://homeassistant.local:8123', casa: true }] }); "
      "T.openEtiqueta('cozinha'); await ate(() => topo() && topo().querySelector('[data-etq-ok]'))"),
     ("openEtiqueta", "Imprimir etiqueta, sem o endereço", "F('GET', '^api/etiqueta', { enderecos: [] }); T.openEtiqueta('cozinha'); await ate(() => topo() && !topo().querySelector('[data-etq-de]'))"),
+    ("openTouchTag", "Etiqueta de encostar", "T.openTouchTag('cozinha')"),
 ]
 # a janela de cima, no começo, no meio e no fim: a linha em cima dos botões; e, no fim, do que está mais embaixo no miolo (um campo, um
 # botão, a linha de uma lista, um texto) até os botões; por último, os botões na largura dos campos e com o texto inteiro

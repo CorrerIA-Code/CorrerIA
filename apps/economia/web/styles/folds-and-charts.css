@@ -128,7 +128,7 @@ input[type="checkbox"][switch]{accent-color:var(--accent)}
 input[type="checkbox"][switch]:focus-visible{outline:3px solid var(--accent-text);outline-offset:3px}
 .g-svg,.chart-box svg{content-visibility:auto;contain-intrinsic-size:auto none auto 200px}
 [data-offscreen="true"],[data-offscreen="true"] *{animation-play-state:paused !important}
-/* Mais › Gráficos e Mais › Relatório. O PADROES.md: os Relatórios (o cartão do app, os números, os gráficos e a marca da CorrerIA Code), O relatório
+/* Mais › Gráficos e Mais › Relatório. O PADROES.md: os Relatórios (o cartão do app, os números, os gráficos e a marca CorrerIA Code), O relatório
    é uma tela do app, Mostrar itens e Trocar o filtro não pisca (o de antes fica à vista, apagado depois de 150 ms) */
 .g-bloco .sec-head{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}  /* No Relatório também, o Atenção ao lado do título (caía sozinho para baixo) */
 .g-sinal{flex:none;margin-left:auto;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}

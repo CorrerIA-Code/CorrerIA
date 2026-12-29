@@ -27,7 +27,7 @@ const relQuery = (parte) => {
 };
 const REL_AVISO = t => `<p class="rel-aviso">${t}</p>`;
 function dadosDaParte(t) {
-  const m = /<main\b[^>]*\sdata-escolhas="([^"]*)"/.exec(String(t || ''));
+  const m = /<(?:main|div)\b[^>]*\sdata-escolhas="([^"]*)"/.exec(String(t || ''));
   if (!m) return null;
   try { return JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')); } catch { return null; }
 }

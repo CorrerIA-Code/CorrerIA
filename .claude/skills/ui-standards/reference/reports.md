@@ -6,7 +6,7 @@ A página, o PDF e os gráficos.
 
 **Relatórios** (a página e o PDF, iguais em todos): o cabeçalho dos apps (o cartão com a faixa na cor do app, o ícone, o
 nome com o IA na cor · o que é o app, o título, a contagem e quando; sem o nome da casa), os números, os gráficos e, no
-fim, a marca da CorrerIA Code como no Sobre (no PDF, no pé de cada página, com o número). O título é só **Relatório**,
+fim, a marca CorrerIA Code como no Sobre (no PDF, no pé de cada página, com o número). O título é só **Relatório**,
 como no Mais e na barra lateral, nunca «Relatório do inventário» ou «da agenda»; o nome do app já está em cima. O app do Home Assistant no
 Android não imprime: o PDF é feito pelo servidor e baixado (**Baixar PDF**). No PDF, o emoji de um nome sai (a letra dele
 não tem o desenho) e o resto continua: a seta, o ≥, o acento; nunca um «?» no lugar.
@@ -32,6 +32,9 @@ não tem o desenho) e o resto continua: a seta, o ≥, o acento; nunca um «?» 
 - **Gráfico só mostra**: dentro de um cartão dos Gráficos não há botão, link nem linha que abre outra tela; o
   que não cabe na lista fica só escrito («e mais 4», «+3 listas»). Clicam o título (fecha o cartão), o **Filtros**, o
   **Fechar tudo** e a **Ordem dos cartões**. Num gráfico de linha, o toque pode mostrar o valor do ponto.
+- **Os números para o leitor de tela**: o gráfico desenhado diz cada mês com o número dele no `aria-label` («nov, R$ 1.200; dez, R$ 900»), até 24; o de
+  linhas com o nome e o número ao lado já se lê. No PDF, o título da página é `H1`, o de cada cartão, `H2`; a lista é `L`, a tabela tem `TH` e o
+  desenho é `Figure` com o `alt` (o `pdf_tags.py` e o `pdf-tags.js`). O teste chama o `problems` do `pdf_reader.py` ou do `_pdf.mjs`.
 - **Trocar o filtro não pisca**: nos Gráficos e no Relatório, ao trocar o período, o calendário ou outro
   filtro, o que está na tela fica à vista até os números novos chegarem, um pouco apagado se a espera passa de 150 ms
   (`aria-busy` enquanto isso). O esqueleto de carregando aparece só na primeira vez, sem nada para mostrar.

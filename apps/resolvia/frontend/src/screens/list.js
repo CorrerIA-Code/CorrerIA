@@ -386,7 +386,7 @@ export const ListScreen = (Base) => class extends Base {
           ? html`<button type="button" class="adiar" aria-label="Adiar ${item.summary || ""}" @click=${() => this._openAdiar(l, item)}>${icon("calendar-clock")}<span>Adiar</span></button>`
           : nothing}
         ${opts.draggable
-          ? html`<button class="grip" tabindex="-1" aria-label="Arrastar para reordenar" @pointerdown=${(e) => this._dragStart(e, l, item)} @click=${(e) => e.preventDefault()}>${icon("grip-vertical")}</button>`
+          ? html`<button class="grip" tabindex="-1" aria-label="Arrastar ${item.summary || ""}" @pointerdown=${(e) => this._dragStart(e, l, item)} @row-move=${(e) => this._dragStart(e, l, item)} @click=${(e) => e.preventDefault()}>${icon("grip-vertical")}</button>`
           : nothing}
       </div>
     `;

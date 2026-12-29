@@ -1,0 +1,43 @@
+# O NVDA de verdade nas prévias, num Windows do GitHub (tools/nvda). À mão ou num ramo test-nvda*: é lento e às vezes o leitor de tela não abre, então não
+# segura a publicação. O que ele falou fica em Artifacts. A conferência de toda tela, em cada mudança, é o screen_reader.py (tests.yml).
+name: CorrerIA - NVDA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["test-nvda*"]
+
+permissions:
+  contents: read
+
+jobs:
+  nvda:
+    name: What NVDA says
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build the previews
+        run: npm ci && python tools/build.py resolvia cronologia memoria gerencia
+        env:
+          PYTHONUTF8: "1"
+      - name: NVDA and the browser
+        working-directory: tools/nvda
+        run: npm install --no-audit --no-fund --no-package-lock && npx playwright install chromium && npx @guidepup/setup setup --ci && npx @guidepup/setup install nvda
+        shell: bash
+      - name: Listen
+        working-directory: tools/nvda
+        run: npx playwright test
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: nvda
+          path: tools/nvda/spoken
+          retention-days: 14
+          if-no-files-found: ignore

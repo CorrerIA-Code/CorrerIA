@@ -34,6 +34,10 @@ class Guarda(ctx: Context) {
     var ultimoApp by hora()
     var contou by chave() // o site sabe de alguma coisa deste celular
 
+    // as etiquetas de encostar
+    var touches by texto() // os toques que o site não recebeu (TouchQueue.kt)
+    var places by lista() // os códigos que abrem um lugar
+
     fun limpar() = p.edit().clear().commit()
 
     private fun texto() = campo({ p.getString(it, "").orEmpty() }, { e, n, v -> e.putString(n, v) })

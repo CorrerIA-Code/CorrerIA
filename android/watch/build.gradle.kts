@@ -29,6 +29,7 @@ android {
         kotlin.directories += "../shared/java"
         res.directories += "../shared/res"
     }
+    sourceSets.named("androidTest") { kotlin.directories += "../shared/androidTest/java" }
     lint {
         abortOnError = true
         disable += "OldTargetApi" // o mesmo do celular
@@ -37,9 +38,11 @@ android {
 
 dependencies {
     implementation("com.google.android.gms:play-services-wearable:20.0.1") // o celular e o relógio
+    debugImplementation("androidx.core:core:1.13.1") // a conferência de acessibilidade, nos testes, pede um core mais novo que o dos outros
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20261213") // o do Android não roda fora dele
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.1")
+    androidTestImplementation("com.google.android.apps.common.testing.accessibility.framework:accessibility-test-framework:4.1.1") // a conferência de acessibilidade do Google
 }

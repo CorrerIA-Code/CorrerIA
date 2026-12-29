@@ -25,7 +25,19 @@ export function tecladoCalmo(win = window) {
       const r = toque.closest && toque.closest("label");
       return !!(r && (r.contains(t) || (r.htmlFor && r.htmlFor === t.id))) || !!(toque.closest && toque.closest("[data-escrever]"));
     };
-    win.addEventListener("pointerdown", (e) => { toque = alvo(e); toqueEm = Date.now(); }, true);
+    const comFoco = () => {
+      let a = win.document && win.document.activeElement;
+      while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
+      return a;
+    };
+    // dentro da tela do app (o Shadow DOM), o foco que passa de uma coisa para outra não chega aqui em cima: do cartão da janela para o campo, do campo
+    // para o Adicionar. O que a pessoa escreve e o toque seguinte dizem que ela estava num campo
+    win.addEventListener("pointerdown", (e) => {
+      toque = alvo(e);
+      toqueEm = Date.now();
+      if (texto(comFoco())) saiu = toqueEm;
+    }, true);
+    win.addEventListener("input", (e) => { const t = alvo(e); if (texto(t) && t === comFoco()) escrevendo = t; }, true);
     win.addEventListener("focusin", (e) => {
       const t = alvo(e);
       if (!texto(t)) { escrevendo = null; return; }
@@ -35,12 +47,6 @@ export function tecladoCalmo(win = window) {
     }, true);
     // só a saída do campo em que a pessoa escrevia abre o prazo de 1 s: o foco que o navegador pôs e saiu (acima) não abre
     win.addEventListener("focusout", (e) => { const t = alvo(e); if (texto(t)) { if (t === escrevendo) saiu = Date.now(); escrevendo = null; } }, true);
-    // dentro da tela do app, o foco que passa de um botão para um campo não chega aqui em cima: vale quem está com ele agora
-    const comFoco = () => {
-      let a = win.document && win.document.activeElement;
-      while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
-      return a;
-    };
     const focar = P.focus;
     P.focus = function () {
       if (texto(this) && !pode() && !texto(comFoco()) && !tocou(this)) return;

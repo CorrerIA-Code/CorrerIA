@@ -6,6 +6,9 @@ O do celular (`android/phone`), o do relógio (`android/watch`) e a página de d
   aplicativo do Home Assistant: nenhum app sabe a diferença. Tudo nasce desligado, e o endereço do site, a sessão, a posição e o texto de um aviso nunca vão para o registro. Com a base no Home
   Assistant, a localização é a do aplicativo dele (`baseHA`). Um texto que manda ligar algo no aplicativo do Home Assistant tem o par sem ele (`noCel`, no `web/screens/settings-apps.js`). Quem monta, assina e prova é a
   ação **CorrerIA - Android**: a chave só existe nos segredos do repositório.
+- **A etiqueta de encostar (NFC)**: na etiqueta vai só um código sorteado, nunca um nome, um endereço ou uma chave; quem sabe o que ele faz é cada app, na rota `/api/etiqueta/toque`, com a pessoa da
+  sessão. O código nunca vai para o registro. Um app novo que use a etiqueta entra no `WHO_KNOWS` do `lib/tag-touch.js`, com a tela pelo `shared/web/tag-reader.js`. Toque que muda alguma coisa leva o número dele, e o
+  mesmo número não vale duas vezes.
 - **A demonstração**: `build.py` junta os 8 apps em páginas prontas com a casa inventada: a página do GitHub, o demo e 1234 do site e o modo de
   demonstração do Android usam a mesma pasta, que a ação **CorrerIA - Demo** refaz e guarda na release `demo`. A casca é a do site, com o endereço depois do # (`D.solta`).
   Rota nova que a tela do CorrerIA ou do OdisseIA lê ao abrir entra no `record.py`, e o que ela grava, no `correria.js` ou no `odisseia.js`. Nada montado entra no git.

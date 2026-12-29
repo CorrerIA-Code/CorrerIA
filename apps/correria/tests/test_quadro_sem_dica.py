@@ -1,8 +1,9 @@
 """CorrerIA: o Próprio não tem a frase embaixo; o nome do botão basta."""
 import unittest
-from pathlib import Path
 
-APP = (Path(__file__).resolve().parent.parent / "app" / "www" / "app.js").read_text(encoding="utf-8")
+from tests.base import screen_source
+
+APP = screen_source()
 
 
 class ComoMostrarSemFrase(unittest.TestCase):

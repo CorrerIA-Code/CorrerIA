@@ -54,6 +54,7 @@
    "resolvia": "frontend/vendor",
    "cronologia": "frontend/vendor",
    "memoria": "frontend/vendor",
+   "correria": "web/vendor",
    "odisseia": "web/vendor",
    "inventario": "web/vendor",
    "economia": "web/vendor"
@@ -508,6 +509,11 @@
     "cronologia",
     "memoria"
    ],
+   "pdf-tags.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
    "phones.js": [
     "resolvia",
     "cronologia"
@@ -676,6 +682,13 @@
     "economia",
     "odisseia"
    ],
+   "pdf_tags.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
    "pessoas_cor.py": [
     "correria",
     "gerencia",
@@ -736,6 +749,11 @@
     "cronologia",
     "memoria"
    ],
+   "_pdf.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
    "_source.mjs": [
     "resolvia",
     "cronologia",
@@ -752,6 +770,11 @@
     "memoria"
    ],
    "abrecaminho.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "accessibility.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -902,6 +925,11 @@
     "cronologia",
     "memoria"
    ],
+   "pdf-tags.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
    "seguranca.test.mjs": [
     "resolvia",
     "cronologia",
@@ -925,6 +953,9 @@
    "sempular.test.mjs": [
     "resolvia",
     "memoria"
+   ],
+   "tag-reader.test.mjs": [
+    "cronologia"
    ],
    "teclado.test.mjs": [
     "resolvia",
@@ -997,6 +1028,22 @@
     "cronologia",
     "memoria"
    ],
+   "screen_reader.py": [
+    "correria",
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "pdf_reader.py": [
+    "correria",
+    "gerencia",
+    "inventario",
+    "odisseia"
+   ],
    "pe.py": [
     "correria",
     "resolvia",
@@ -1062,6 +1109,7 @@
     "resolvia",
     "cronologia",
     "memoria",
+    "correria",
     "inventario",
     "odisseia",
     "economia"
@@ -1079,6 +1127,16 @@
     "odisseia"
    ],
    "abrecaminho.js": [
+    "correria",
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "inventario",
+    "economia",
+    "odisseia"
+   ],
+   "accessibility.js": [
     "correria",
     "resolvia",
     "cronologia",
@@ -1146,6 +1204,10 @@
     "resolvia",
     "memoria",
     "economia"
+   ],
+   "tag-reader.js": [
+    "cronologia",
+    "inventario"
    ],
    "teclas.js": [
     "correria",
@@ -1264,6 +1326,7 @@
     "odisseia"
    ],
    "lit.js": [
+    "correria",
     "inventario",
     "odisseia",
     "economia"

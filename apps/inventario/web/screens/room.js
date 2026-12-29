@@ -13,6 +13,7 @@ import { agruparHtml, dobrarGrupos, grupoHtml } from "./goods.js";
 import { SO_NOME, catalogarBtn, emptyMark, novoBtn } from "./home.js";
 import { alca } from "./room-forms.js";
 import { matches } from "./search.js";
+import { touchTagButton } from "./touch-tag.js";
 
 // -- cômodo. A zona de um endereço (o nome como está ou sem os acentos); "" se o cômodo não tem mais
 export const zonaDe = (id, nome) => { const zs = nome ? zonesOf(id) : []; return zs.find((z) => z === nome) || zs.find((z) => norm(z).trim() === norm(nome).trim()) || ""; };
@@ -29,7 +30,7 @@ function viewZona(r, zona) {
         <div class="rhead-val"><div class="big">${moneyR(total)}</div><div class="small">${pctFmt(pct(total, D.roomTotals.get(r.id) || 0))} do cômodo</div></div>
       </div>
       <div class="rhead-acts"><a class="btn" href="#/c/${encodeURIComponent(r.id)}">${ic("rooms")}Ver o cômodo</a>
-        <button type="button" class="btn" data-act="etiqueta" data-room="${r.id}" data-zona="${zona}">${ic("printer")}Imprimir etiqueta</button></div>
+        <button type="button" class="btn" data-act="etiqueta" data-room="${r.id}" data-zona="${zona}">${ic("printer")}Imprimir etiqueta</button>${touchTagButton(r.id, zona)}</div>
     </section>
     <div id="zones" ${renderInto(zonesHtml(r.id))}></div>`;
 }
@@ -52,7 +53,7 @@ export function viewRoom(id, zona = "") {
       ${/* O Editar cômodo é o lápis da linha do cômodo em Mais › Cômodos (a aba Cômodos no celular; a barra lateral no computador). O que se faz com o
    cômodo, em botões à vista */
     list.length ? html`<div class="rhead-acts"><a class="btn" href="${hashOf({ name: "room", id, conferir: true })}">${ic("conferir")}Conferir</a>
-        <button type="button" class="btn" data-act="etiqueta" data-room="${id}">${ic("printer")}Imprimir etiqueta</button></div>` : ""}
+        <button type="button" class="btn" data-act="etiqueta" data-room="${id}">${ic("printer")}Imprimir etiqueta</button>${touchTagButton(id)}</div>` : ""}
     </section>
     ${/* A busca, com o Abrir tudo e o Fechar tudo dos grupos à direita (sem a busca, no fim da linha fina), e logo embaixo o Agrupar por; as fotos do
    cômodo vêm depois */ ""}

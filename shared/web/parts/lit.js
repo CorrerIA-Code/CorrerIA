@@ -44,11 +44,11 @@ export const renderAfter = (marca, el) => render(marca, el.parentNode, { renderB
 /** Um texto que já vem pronto e é daqui (as partes comuns, em texto). Nunca o que uma pessoa escreveu nem o que veio de fora. */
 export const pronto = texto => (texto ? unsafeHTML(texto) : '');
 /** O miolo de um ícone (o que vai dentro do <svg>), da tabela de desenhos do app: um template só por desenho. */
-const DESENHOS = new Map();
+const ICON_TEMPLATES = new Map();
 export function desenhoSvg(texto) {
   if (!texto) return '';
-  if (!DESENHOS.has(texto)) DESENHOS.set(texto, svg(Object.assign([texto], { raw: [texto] })));
-  return DESENHOS.get(texto);
+  if (!ICON_TEMPLATES.has(texto)) ICON_TEMPLATES.set(texto, svg(Object.assign([texto], { raw: [texto] })));
+  return ICON_TEMPLATES.get(texto);
 }
 
 const cheio = x => (Array.isArray(x) ? x.some(cheio) : x != null && x !== '' && x !== nothing);
@@ -132,3 +132,11 @@ class RenderInto extends Directive {
   update({ element: el }, [template]) { desenhar(template, el); return noChange; }
 }
 export const renderInto = directive(RenderInto);
+
+/* O mesmo no fim de um elemento, depois do que o template já tem nele: <div ${renderAtEnd(miolo())}><p>título</p></div> aqui, e acrescentar(miolo(), el). */
+class RenderAtEnd extends Directive {
+  constructor(p) { super(p); if (p.type !== PartType.ELEMENT) throw new Error('renderAtEnd(…) vai no lugar de um atributo'); }
+  render() { return noChange; }
+  update({ element: el }, [template]) { acrescentar(template, el); return noChange; }
+}
+export const renderAtEnd = directive(RenderAtEnd);

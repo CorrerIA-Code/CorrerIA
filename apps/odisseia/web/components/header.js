@@ -24,7 +24,7 @@ export function addRotulo() {
 // No alto de toda tela, como nos outros apps: a marca e o olá, a Conversa e o Falar (com a IA ligada e pronta)
 function barraTopo() {
   const eu = S.e && pessoa(S.e.eu);
-  return html`<div class="mh-row"><p class="eyebrow"><button type="button" class="brand ir-inicio" data-a="ir" data-v="agora" tabindex="-1" aria-label="Ir para o Agora" title="Agora">${ICONE_APP}Odisse<span>IA</span></button>${eu ? html`<span class="ola"><span class="sep"> · </span>olá, ${eu.nome.split(' ')[0]}</span>` : ''}</p><div class="top-acts">
+  return html`<div class="mh-row"><p class="eyebrow"><button type="button" class="brand ir-inicio" data-a="ir" data-v="agora" tabindex="-1" aria-label="OdisseIA: ir para o Agora" title="Agora">${ICONE_APP}Odisse<span>IA</span></button>${eu ? html`<span class="ola"><span class="sep"> · </span>olá, ${eu.nome.split(' ')[0]}</span>` : ''}</p><div class="top-acts">
       ${iaOn() ? html`<button class="chat-top" data-a="conversa" aria-label="Conversar com a IA" title="Conversar">${ic('chat')}<span class="top-lbl">Conversar</span></button>` : ''}
       ${falaOn() ? html`<button class="mic-top" data-a="falar-top" aria-label="Falar: adicionar título falando" title="Falar">${ic('mic')}<span class="top-lbl">Falar</span></button>` : ''}
       ${/* No computador, o Adicionar no alto, à direita, em laranja */ ''}<button class="btn nova add-top" data-a="adicionar" ${attrs(addRotulo())}>${ic('plus', 'ic-s')}Adicionar</button></div></div>`;

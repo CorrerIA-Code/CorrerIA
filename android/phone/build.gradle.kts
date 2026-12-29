@@ -29,6 +29,7 @@ android {
         kotlin.directories += "../shared/java" // o que o relógio também usa
         res.directories += "../shared/res"
     }
+    sourceSets.named("androidTest") { kotlin.directories += "../shared/androidTest/java" }
     androidResources {
         ignoreAssetsPattern = "!.git:!.ds_store:!thumbs.db" // sem isto, uma pasta da demonstração que começa com _ ficaria de fora
     }
@@ -42,8 +43,10 @@ dependencies {
     implementation("androidx.webkit:webkit:1.18.0") // o canal com a página, só para o endereço do site
     implementation("org.unifiedpush.android:embedded-fcm-distributor:3.1.0") // os avisos pelo serviço do Google do celular, sem conta nem projeto
     implementation("com.google.android.gms:play-services-wearable:20.0.1") // o relógio da pessoa
+    debugImplementation("androidx.core:core:1.13.1") // a conferência de acessibilidade, nos testes, pede um core mais novo que o dos outros
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.1")
+    androidTestImplementation("com.google.android.apps.common.testing.accessibility.framework:accessibility-test-framework:4.1.1") // a conferência de acessibilidade do Google
 }

@@ -374,7 +374,7 @@ export const tasksCalendarStyles = css`
     .fact-row.go {
       cursor: pointer;
     }
-    .fact-row dt {
+    .fact-row .fact-name {
       display: flex;
       align-items: center;
       gap: 12px;
@@ -391,7 +391,7 @@ export const tasksCalendarStyles = css`
         grid-template-columns: minmax(0, 1fr) auto;
         row-gap: 0;
       }
-      .fact-row dd:not(.fv) {
+      .fact-row .fact-value:not(.fv) {
         grid-row: 2;
         grid-column: 1 / -1;
         padding-left: 44px;

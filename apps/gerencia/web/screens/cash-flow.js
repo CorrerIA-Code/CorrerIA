@@ -368,6 +368,7 @@ export function corpoSaldo(serie, cm) {
 // as fechadas de cada tela) e a classe g-sec
 export const cxSec = (id, icone, titulo, corpo, tom = '', fechado = false, pre = 'cx-') => `<section class="card cx-sec${pre === 'g-' ? ' g-sec' : ''}" id="${pre}${id}"${fechado ? ' data-fechado' : ''}><div class="rot">${rotIc(icone, tom)}<span class="rot-t">${titulo}</span></div>${corpo}</section>`;
 
+const SPOKEN_MONTHS = 24;  // quantos meses o leitor de tela lê de um gráfico
 export function desenharFluxo() {
   const el = $('#ch-fluxo');
   const serie = CACHE.fluxo;
@@ -407,6 +408,8 @@ export function desenharFluxo() {
     const nomeia = serie.findIndex(x => x.atual) >= 0 ? di % passoN === 0 : i % passoN === 0;
     if (nomeia) g += `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle"${m.atual ? ' class="hoje-t"' : ''}>${longo && m.ym.slice(5) === '01' && !m.atual ? m.ym.slice(0, 4) : MESES[+m.ym.slice(5) - 1]}</text>`;
   });
+  const lidos = serie.slice(-SPOKEN_MONTHS);  // num período longo, os últimos: os outros estão na Tabela por mês
+  el.setAttribute('aria-label', `Entradas e saídas por mês: ${lidos.map(m => `${nomeMes(m.ym, true)}${m.prev ? ' (previsto)' : ''}, entrou ${brl(m.ent, 0)}, saiu ${brl(m.sai + m.est, 0)}, sobrou ${brl(m.net, 0)}`).join('; ')}`);
   g += `<rect id="fx-hl" class="hl-banda" x="0" y="${pt}" width="${banda.toFixed(1)}" height="${H - pt - pb}" style="display:none"/>`;
   el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg><div class="tip" style="display:none"></div>`;
   const svg = $('svg', el), tip = $('.tip', el), hl = $('#fx-hl', el);
@@ -505,6 +508,7 @@ export function desenharSaldo() {
   });
   if (corte >= 0) g += `<circle class="pt" cx="${X(corte).toFixed(1)}" cy="${Y(serie[corte].saldo).toFixed(1)}" r="4.5" fill="var(--accent)"/>`;
   g += `<circle class="pt" cx="${X(serie.length - 1).toFixed(1)}" cy="${Y(serie[serie.length - 1].saldo).toFixed(1)}" r="4.5" fill="var(--accent)"/>`;
+  el.setAttribute('aria-label', `Saldo em caixa no fim de cada mês: ${serie.slice(-SPOKEN_MONTHS).map(m => `${nomeMes(m.ym, true)}${m.prev ? ' (previsto)' : ''}, ${brl(m.saldo, 0)}`).join('; ')}`);
   g += `<g id="sd-x" style="display:none"><line class="cross" y1="${pt}" y2="${H - pb}"/><circle class="pt" r="4.5" fill="var(--accent)"/></g>`;
   el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg><div class="tip" style="display:none"></div>`;
   const svg = $('svg', el), tip = $('.tip', el), cr = $('#sd-x', el);

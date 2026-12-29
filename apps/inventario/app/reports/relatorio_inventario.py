@@ -12,7 +12,7 @@ from shared import pdf
 BENS_GROUPS = [("imoveis", "Imóveis"), ("veiculos", "Veículos"), ("", "Outros")]
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
 TOP = 10  # os mais valiosos, como na tela Gráficos
-# o raio da CorrerIA Code (o zap do Lucide, numa caixa de 24), o mesmo do Mais > Sobre
+# o raio do CorrerIA (o zap do Lucide, numa caixa de 24), o mesmo do Mais > Sobre
 
 
 # Os cartões do Relatório, na ordem de sempre (o REL_CARTOES da tela): os números, os gráficos, onde está o valor, os itens por cômodo, os bens e
@@ -240,13 +240,14 @@ def cores_do_app(cor, tinta) -> tuple:
 
 
 def fim_da_pagina(doc):
-    return doc.altura_pagina - 64  # o pé: uma linha e a marca da CorrerIA Code
+    return doc.altura_pagina - 64  # o pé: uma linha e a marca CorrerIA Code
 
 
 def pagina_nova(doc):
     """Mais uma página, com o nome no alto. Devolve onde ela começa."""
     doc.nova_pagina()
-    doc.texto(M, M + 10, "Relatório · InventarIA", 9, False, MUT)
+    with doc.artifact():
+        doc.texto(M, M + 10, "Relatório · InventarIA", 9, False, MUT)
     return M + 26
 
 
@@ -262,7 +263,8 @@ def cabecalho(doc, linha, A, T):
         doc.poligono([P(10, 8), P(28, 8), P(30.5, 10.5), P(30.5, 23.5), P(28, 26), P(10, 26), P(3, 19), P(3, 15)], A)
         doc.poligono([P(7 + 2.3 * math.cos(t / 10 * math.tau), 17 + 2.3 * math.sin(t / 10 * math.tau)) for t in range(10)], (1, 1, 1))
         rx, ry = P(20.5, 21.2)
-        doc.texto(rx, ry, "R$", 10.5 * u * 0.92, True, FG, "centro")
+        with doc.artifact():
+            doc.texto(rx, ry, "R$", 10.5 * u * 0.92, True, FG, "centro")
     return pdf_partes.alto(doc, M, doc.largura_pagina - 2 * M, A, T, "Inventar", "inventário da casa", "Relatório", [linha], icone, M) + 14
 
 
@@ -278,8 +280,9 @@ def quadros(doc, y, numeros, A, T):
         # como na tela: o ícone num quadrado na cor do app e o nome em cima, o número embaixo
         doc.retangulo(x, y, tw, 60, borda=LIN, raio=8)
         doc.icone_quadro(x + 10, y + 9, 17, icone_de(rot, IC_NUMERO), T, pdf_partes.tom(A, 0.16))
-        doc.texto(x + 33, y + 21, pdf.cortar(rot, tw - 43, 9), 9, False, MUT)
-        doc.texto(x + 12, y + 47, pdf.cortar(val, tw - 23, letra, True), letra, True, FG)
+        with doc.tag("P"):
+            doc.texto(x + 33, y + 21, pdf.cortar(rot, tw - 43, 9), 9, False, MUT)
+            doc.texto(x + 12, y + 47, pdf.cortar(val, tw - 23, letra, True), letra, True, FG)
     return y + 74
 
 
@@ -305,16 +308,18 @@ def gerar_pdf(d, cor="#f5c400", tinta=None, ler_foto=lambda nome: None):
         y[0] = quadros(doc, y[0], d["numeros"], A, T)
 
     # os gráficos em duas colunas, cada um num cartão (como na tela Gráficos), no mosaico: cada um na coluna mais curta
-    def grafico(g, x, top, w, h):
+    def grafico(g, x, top, w, h, nivel):
         doc.retangulo(x, top, w, h, borda=LIN, raio=8)
         ix, iw = x + 12, w - 24
         doc.icone_quadro(ix, top + 7, 17, icone_de(g["titulo"], IC_GRAFICO), T, claro)
-        doc.texto(ix + 24, top + 20, pdf.cortar(g["titulo"], iw - 24, 12.5, True), 12.5, True, FG)
+        doc.texto(ix + 24, top + 20, pdf.cortar(g["titulo"], iw - 24, 12.5, True), 12.5, True, FG, tag=nivel)
         cy = top + 32
         cor_f = {"ruim": pdf.cor_rgb("#b3261e"), "bom": pdf.cor_rgb("#1f6b45")}.get(g.get("sinal"), MUT)
+        doc.begin("P")
         for t in frase_linhas(g):
             doc.texto(ix, cy + 9, t, FRASE_T, g.get("sinal") in ("bom", "ruim"), cor_f)
             cy += 12
+        doc.end()
         if g.get("frase"):
             cy += 4
         if "serie" in g:
@@ -324,6 +329,7 @@ def gerar_pdf(d, cor="#f5c400", tinta=None, ler_foto=lambda nome: None):
             px = lambda k: x0 + k * larg / max(1, len(s) - 1)  # noqa: E731
             py = lambda v: base - (v / mx) * (SERIE_H - 44)  # noqa: E731
             doc.linha(ix, base, ix + iw, base, LIN, 0.8)
+            doc.begin("Figure", alt=f"{g['titulo']}: " + "; ".join(f"{p['rotulo']}, {brl_k(p['v'])}" + (" (previsão)" if p.get("previsao") else "") for p in s))
             for k in range(1, len(s)):
                 doc.linha(px(k - 1), py(s[k - 1]["v"]), px(k), py(s[k]["v"]), MUT if s[k].get("previsao") else T, 1.2 if s[k].get("previsao") else 1.8)
             kh = next((k - 1 for k, p in enumerate(s) if p.get("previsao")), len(s) - 1)
@@ -331,6 +337,7 @@ def gerar_pdf(d, cor="#f5c400", tinta=None, ler_foto=lambda nome: None):
                 doc.poligono([(px(k) + 2.6 * math.cos(t / 8 * math.tau), py(s[k]["v"]) + 2.6 * math.sin(t / 8 * math.tau)) for t in range(8)], T if k <= kh else MUT)
                 doc.texto(px(k), py(s[k]["v"]) - 6, brl_k(s[k]["v"]), 7.5, True, FG, alinhar)
                 doc.texto(px(k), base + 11, "hoje" if k == kh else s[k]["rotulo"], 7.5, False, MUT, alinhar)
+            doc.end()
             doc.texto(ix, base + 24, "Depois de hoje, a previsão (a linha cinza).", 7.5, False, MUT)
             return
         mx = g.get("mx") or max([l["v"] for l in g["linhas"]] + [1])
@@ -340,6 +347,7 @@ def gerar_pdf(d, cor="#f5c400", tinta=None, ler_foto=lambda nome: None):
             vw = max(pdf.largura(val, 10, True), pdf.largura(pv, 7.5)) + 10
             nome = (l.get("tag") + "  " if l.get("tag") else "") + l["nome"]
             nome = pdf.cortar(nome, iw - vw - 4, 9.5, True)
+            doc.begin("P")
             doc.texto(ix, cy + 9, nome, 9.5, True, FG)
             if l.get("sub"):
                 sx = ix + pdf.largura(nome, 9.5, True) + 6
@@ -347,6 +355,7 @@ def gerar_pdf(d, cor="#f5c400", tinta=None, ler_foto=lambda nome: None):
                     doc.texto(sx, cy + 9, l["sub"], 8, False, MUT)
             doc.texto(ix + iw, cy + 9, val, 10, True, FG, "direita")
             doc.texto(ix + iw, cy + 18.5, pv, 7, False, MUT, "direita")
+            doc.end()
             bw = iw - vw
             doc.retangulo(ix, cy + 13.5, bw, 4, fundo=LIN2, raio=2)
             doc.retangulo(ix, cy + 13.5, max(2, bw * l["v"] / mx), 4, fundo=pdf.cor_rgb(l["cor"]) if l.get("cor") else A, raio=2)
@@ -354,7 +363,7 @@ def gerar_pdf(d, cor="#f5c400", tinta=None, ler_foto=lambda nome: None):
 
     INICIO = M + 26  # numa página nova, depois do título do alto (o novo)
 
-    def em_mosaico(lista):
+    def em_mosaico(lista, nivel="H2"):
         gs = [p for g in lista for p in partes(g, FIM - INICIO)]
         cw = (W - 12) / 2
         pag, fundo = 0, y[0]
@@ -362,7 +371,7 @@ def gerar_pdf(d, cor="#f5c400", tinta=None, ler_foto=lambda nome: None):
             while pag < p:
                 novo()
                 pag, fundo = pag + 1, y[0]
-            grafico(g, M + c * (cw + 12), top, cw, h)
+            grafico(g, M + c * (cw + 12), top, cw, h, nivel)
             fundo = max(fundo, top + h + 12)
         if gs:
             y[0] = fundo + 6
@@ -372,9 +381,9 @@ def gerar_pdf(d, cor="#f5c400", tinta=None, ler_foto=lambda nome: None):
     def onde_valor():
         cabe(34 + altura(partes(d["valor"][0], FIM - INICIO)[0]))
         doc.icone_quadro(M, y[0] + 2, 20, ICONES["wallet"], T, claro)
-        doc.texto(M + 28, y[0] + 17, "Onde está o valor", 15, True, FG)
+        doc.texto(M + 28, y[0] + 17, "Onde está o valor", 15, True, FG, tag="H2")
         y[0] += 34
-        em_mosaico(d["valor"])
+        em_mosaico(d["valor"], "H3")
 
     # um cômodo (ou os bens, ou os consumíveis)
     FOTO = 30
@@ -384,8 +393,9 @@ def gerar_pdf(d, cor="#f5c400", tinta=None, ler_foto=lambda nome: None):
         def cabeca(cont=False):
             cw_ = pdf.largura(s["codigo"], 9, True) + 10
             doc.retangulo(M, y[0] + 2, cw_, 15, borda=LIN, fundo=CARD, raio=3)
-            doc.texto(M + 5, y[0] + 13, s["codigo"], 9, True, MUT)
-            doc.texto(M + cw_ + 7, y[0] + 14, s["nome"] + (" (continuação)" if cont else ""), 14, True, FG)
+            with doc.tag("H2"):
+                doc.texto(M + 5, y[0] + 13, s["codigo"], 9, True, MUT)
+                doc.texto(M + cw_ + 7, y[0] + 14, s["nome"] + (" (continuação)" if cont else ""), 14, True, FG)
             doc.texto(M + W, y[0] + 14, s["resumo"], 9, False, MUT, "direita")
             doc.linha(M, y[0] + 22, M + W, y[0] + 22, A, 1.5)
             y[0] += 30
@@ -394,8 +404,11 @@ def gerar_pdf(d, cor="#f5c400", tinta=None, ler_foto=lambda nome: None):
                     if s.get("cons") else
                     [(x_cod, "CÓDIGO", "esquerda"), (x_nome, "ITEM", "esquerda")] + ([(x_zona, "ZONA", "esquerda")] if s["zonas"] else [])
                     + [(x_qtd, "QTD.", "direita"), (x_val, "VALOR", "direita")])
-            for xx, t, al in cols:
-                doc.texto(xx, y[0] + 6, t, 7, True, MUT, al, espaco=0.6)
+            if not cont:
+                doc.begin("Table")
+            with doc.tag("TR", cell="TH"):
+                for xx, t, al in cols:
+                    doc.texto(xx, y[0] + 6, t, 7, True, MUT, al, espaco=0.6)
             y[0] += 10
         com_foto = d["fotos"]
         x_cod = M + (FOTO + 10 if com_foto else 0)
@@ -415,30 +428,41 @@ def gerar_pdf(d, cor="#f5c400", tinta=None, ler_foto=lambda nome: None):
         for k, (it, linhas, det, h) in enumerate(prontos):
             if k and y[0] + h + (TOTAL if k == len(prontos) - 1 else 0) > FIM:
                 novo()
-                cabeca(True)
+                with doc.artifact():  # o título e as colunas de novo são só para os olhos
+                    cabeca(True)
+            doc.begin("TR", "TD")
             if com_foto:
                 jpg = ler_foto(it["foto"]) if it["foto"] else None
-                if not (jpg and doc.imagem(M, y[0] + 4, FOTO, FOTO, jpg, raio=4)):
+                with doc.tag("Figure", alt=f"Foto de {it['nome']}"):
+                    saiu_foto = jpg and doc.imagem(M, y[0] + 4, FOTO, FOTO, jpg, raio=4)
+                if not saiu_foto:
                     doc.retangulo(M, y[0] + 4, FOTO, FOTO, fundo=LIN2, raio=4)
             doc.texto(x_cod, y[0] + 15, it["codigo"], 8.5, True, MUT)
+            doc.end()
+            doc.begin("TD")
             for j, t in enumerate(linhas):
                 doc.texto(x_nome, y[0] + 15 + j * 13, t, 10.5, False, FG)
             for j, t in enumerate(det):
                 doc.texto(x_nome, y[0] + 13 + len(linhas) * 13 + j * 10.5, t, 8.5, False, MUT)
+            doc.end()
             if s.get("cons"):
                 doc.texto(x_qtd, y[0] + 15, pdf.cortar(it["cat"], 110, 9), 9, False, MUT, "direita")
-                doc.texto(x_val, y[0] + 15, it["dur"], 9.5, True, FG, "direita")
-                if it["fim"]:  # A data, como na tela: até quando dura ou quando vence
-                    doc.texto(x_val, y[0] + 26, it["fim"], 8.5, False, MUT, "direita")
+                with doc.tag("TD"):
+                    doc.texto(x_val, y[0] + 15, it["dur"], 9.5, True, FG, "direita")
+                    if it["fim"]:  # A data, como na tela: até quando dura ou quando vence
+                        doc.texto(x_val, y[0] + 26, it["fim"], 8.5, False, MUT, "direita")
             else:
                 if s["zonas"]:
                     doc.texto(x_zona, y[0] + 15, pdf.cortar(it["zona"], 80, 9), 9, False, FG)
                 doc.texto(x_qtd, y[0] + 15, it["qtd"], 9.5, False, FG, "direita")
                 doc.texto(x_val, y[0] + 15, brl(it["valor"]), 10, True, FG, "direita")
+            doc.end()
             y[0] += h
             doc.linha(x_cod if com_foto else M, y[0], M + W, y[0], LIN2, 0.6)
-        doc.texto(M, y[0] + 16, "Total dos consumíveis" if s.get("cons") else ("Total dos bens" if s["bens"] else "Subtotal"), 10, True, FG)
-        doc.texto(M + W, y[0] + 16, s["resumo"] if s.get("cons") else brl(s["total"]), 10.5, True, FG, "direita")
+        doc.end()  # a tabela
+        with doc.tag("P"):
+            doc.texto(M, y[0] + 16, "Total dos consumíveis" if s.get("cons") else ("Total dos bens" if s["bens"] else "Subtotal"), 10, True, FG)
+            doc.texto(M + W, y[0] + 16, s["resumo"] if s.get("cons") else brl(s["total"]), 10.5, True, FG, "direita")
         y[0] += 36
 
     # Na ordem da casa. Os gráficos seguidos ficam juntos no mosaico (um cartão sem nada para mostrar não os separa)

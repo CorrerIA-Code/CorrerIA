@@ -447,7 +447,8 @@ describe("semcorte: observar", () => {
     pagina();
     delete window.requestAnimationFrame;
     let pronto;
-    document.fonts = { ready: new Promise((r) => (pronto = r)) };
+    let chegou;
+    document.fonts = { ready: new Promise((r) => (pronto = r)), addEventListener: (nome, f) => nome === "loadingdone" && (chegou = f) };
     const vezes = [];
     globalThis.MutationObserver = undefined;
     p.html(fileira(["Lançamentos"], { w: 120 }));
@@ -459,6 +460,10 @@ describe("semcorte: observar", () => {
     pronto();
     await new Promise((r) => setTimeout(r, 30));
     assert.equal(botoes(document)[0].className, "", "as letras carregaram: do começo");
+    botoes(document)[0].setAttribute("w", "120");
+    chegou();
+    await new Promise((r) => setTimeout(r, 30));
+    assert.equal(botoes(document)[0].style.getPropertyValue("font-size"), "15.20px", "um peso da letra que chega depois: de novo");
     assert.equal(conferir, semCorte.conferir);
     vezes.push(1);
   });

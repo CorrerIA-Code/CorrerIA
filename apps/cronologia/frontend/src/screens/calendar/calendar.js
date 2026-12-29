@@ -4,7 +4,7 @@ import { temTudo } from "../../shared/busca.js";
 import { eventsOfDay, layoutDay, linhasDoBloco, onDay } from "../../core/events.js";
 import { BUSCA_LISTA, janelaBusca } from "./lateral.js";
 import {
-  colorVars, fold, plural, cap, WEEKDAYS_SHORT, MONTHS, ymd, hm, startOfDay, addDays, addMonths, sameDay, startOfWeek, dayLabel,
+  colorVars, fold, plural, cap, WEEKDAYS_SHORT, MONTHS, ymd, hm, startOfDay, addDays, addMonths, sameDay, startOfWeek, dayLabel, dayName,
 } from "../../helpers/util.js";
 import { feriado, MODE_KEY, HOUR_H, icon, local } from "../../core/keys.js";
 
@@ -132,7 +132,7 @@ export const CalendarScreen = (Base) => class extends Base {
             const colors = [...new Set(list.map((e) => this._colorOfEvent(e).fill))].slice(0, 4);
             const st = this._dayState(list, d, now);
             const fer = feriado(d);
-            return html`<button class="cell ${out ? "out" : ""} ${sameDay(d, now) ? "today" : ""} ${sameDay(d, cur) ? "sel" : ""} ${this._awayDay(d) ? "away" : ""} ${fer ? "fer" : ""} ${st}" title=${fer || nothing} @click=${() => (this._cursor = d)} aria-label="${dayLabel(d, now)}${fer ? `, feriado: ${fer}` : ""}${this._awayDay(d) ? " (férias)" : ""}: ${plural(list.length, "evento", "eventos")}${st === "all-done" ? ", tudo feito" : st === "left" ? ", algo ficou para trás" : ""}">
+            return html`<button class="cell ${out ? "out" : ""} ${sameDay(d, now) ? "today" : ""} ${sameDay(d, cur) ? "sel" : ""} ${this._awayDay(d) ? "away" : ""} ${fer ? "fer" : ""} ${st}" title=${fer || nothing} aria-pressed=${sameDay(d, cur) ? "true" : "false"} aria-current=${sameDay(d, now) ? "date" : "false"} @click=${() => (this._cursor = d)} aria-label="${dayName(d, now)}${fer ? `, feriado: ${fer}` : ""}${this._awayDay(d) ? " (férias)" : ""}: ${plural(list.length, "evento", "eventos")}${st === "all-done" ? ", tudo feito" : st === "left" ? ", algo ficou para trás" : ""}">
               <span class="num">${d.getDate()}</span>
               <span class="dots">${colors.map((c) => html`<i style="background:${c}"></i>`)}${list.length > 4 ? html`<b>+</b>` : nothing}</span>
             </button>`;
@@ -180,7 +180,7 @@ export const CalendarScreen = (Base) => class extends Base {
     const wsDay = (d) => {
       const st = this._dayState(eventsOfDay(stripEvents, d), d, now);
       const fer = feriado(d);
-      return html`<button class="ws-day ${sameDay(d, now) ? "today" : ""} ${sameDay(d, this._cursor) ? "sel" : ""} ${fer ? "fer" : ""} ${st}" title=${fer || nothing} @click=${() => (this._cursor = d)} aria-label="${dayLabel(d, now)}${fer ? `, feriado: ${fer}` : ""}${st === "all-done" ? ", tudo feito" : st === "left" ? ", algo ficou para trás" : ""}">
+      return html`<button class="ws-day ${sameDay(d, now) ? "today" : ""} ${sameDay(d, this._cursor) ? "sel" : ""} ${fer ? "fer" : ""} ${st}" title=${fer || nothing} aria-pressed=${sameDay(d, this._cursor) ? "true" : "false"} aria-current=${sameDay(d, now) ? "date" : "false"} @click=${() => (this._cursor = d)} aria-label="${dayName(d, now)}${fer ? `, feriado: ${fer}` : ""}${st === "all-done" ? ", tudo feito" : st === "left" ? ", algo ficou para trás" : ""}">
         <span>${WEEKDAYS_SHORT[d.getDay()]}</span><b>${d.getDate()}</b>
       </button>`;
     };
@@ -200,7 +200,7 @@ export const CalendarScreen = (Base) => class extends Base {
               ${anyRows.map((list, i) => {
                 if (!list.length) return html`<span></span>`;
                 const c = counter(days[i], list);
-                return html`<button class="tg-any ${c.all ? "all" : ""}" aria-label="Qualquer hora, ${dayLabel(days[i], now)}: ${c.done} de ${c.total} feitas" @click=${() => this._openAnyDay(days[i])}>${c.done}/${c.total}</button>`;
+                return html`<button class="tg-any ${c.all ? "all" : ""}" aria-label="Qualquer hora, ${dayName(days[i], now)}: ${c.done} de ${c.total} feitas" @click=${() => this._openAnyDay(days[i])}>${c.done}/${c.total}</button>`;
               })}
             </div>`
         : nothing}

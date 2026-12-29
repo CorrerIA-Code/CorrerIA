@@ -45,6 +45,25 @@ def pessoais(pasta):
     return sorted(achados)
 
 
+def full_screen(browser, base, photos):
+    """A Tela cheia do CorrerIA com o CronologIA daqui e o cartão do Spotify, com a música inventada: nenhum pedido sai da página."""
+    page = browser.new_page(viewport={"width": 1280, "height": 844}, locale="pt-BR")
+    outside = []
+    page.on("request", lambda r: outside.append(r.url) if not r.url.startswith((base, "data:", "blob:")) else None)
+    page.goto(base + "#/correria")
+    app = page.frame_locator("iframe")
+    app.locator("[data-a=cheia]:visible").first.click(timeout=9000)
+    app.frame_locator("#painel").locator("[title=Spotify]").click(timeout=9000)
+    app.locator("spotify-card", has_text="Café na Janela").wait_for(timeout=5000)
+    app.locator("spotify-card [aria-label='Próxima']").click()
+    app.locator("spotify-card .spotify-name", has_text="Domingo de Chuva").wait_for(timeout=5000)
+    if photos:
+        page.screenshot(path=os.path.join(photos, "spotify-1280.png"))
+    page.close()
+    if outside:
+        raise SystemExit(f"O Spotify da demonstração pediu a internet: {outside[:3]}")
+
+
 def conferir(pasta, apps, fotos=""):
     srv = Servidor(("127.0.0.1", 0), functools.partial(Quieto, directory=pasta))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -94,6 +113,8 @@ def conferir(pasta, apps, fotos=""):
                             diz(str(e)[:160])
                     pg.keyboard.press("Escape")
             pg.close()
+        if "correria" in apps:
+            full_screen(nav, base, fotos)
         # a lista de apps: abre outro app, e o Voltar volta
         pg = nav.new_page(viewport={"width": 1280, "height": 844}, locale="pt-BR")
         pg.goto(base)

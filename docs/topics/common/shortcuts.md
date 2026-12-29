@@ -21,6 +21,10 @@ Passe o mouse num botão: ele mostra a tecla dele.
 - **Esc**: fecha a janela aberta.
 - **Tab**: passa pelos campos e botões. Pula o **Abrir tudo**, o **Fechar tudo**, o X das janelas, a alça de arrastar, a lixeira de uma linha e a lista embaixo do **Procurar**.
 - **Setas**: do **Procurar**, a seta para baixo vai ao primeiro da lista e passa por todos. Para cima, no primeiro, volta ao campo. Para o lado, anda entre os botões da linha. O **Enter** abre.
+###### Só: CorrerIA, ResolvIA, CronologIA, MemorIA, GerencIA, OdisseIA
+- **Alt com as setas para cima e para baixo**: muda a linha de lugar, onde há a alça de arrastar. Vale com o foco em qualquer coisa da linha.
+- **Alt+Delete**: toca na lixeira da linha onde você está.
+###### Em todos
 
 Clicar numa aba já põe o cursor no **Procurar** dela. O contorno do foco só aparece quando você anda pelo teclado.
 

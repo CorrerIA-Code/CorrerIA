@@ -113,6 +113,12 @@ export function isoLocal(d) {
 }
 
 /** "Hoje", "Amanhã", "Ontem" or "quinta, 22 de outubro". */
+/** O dia para o leitor de tela, com a data também em hoje, amanhã e ontem: "Hoje, segunda-feira, 28 de dezembro". */
+export function dayName(d, now = new Date()) {
+  const label = dayLabel(d, now);
+  return Math.abs(dayDiff(d, now)) > 1 ? label : `${label}, ${WEEKDAYS[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
+}
+
 export function dayLabel(d, now = new Date(), { long = true, cap: up = true } = {}) {
   const diff = dayDiff(d, now);
   let s;

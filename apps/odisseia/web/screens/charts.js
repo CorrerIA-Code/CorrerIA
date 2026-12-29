@@ -258,7 +258,7 @@ export function telaGraficos() {
   return pedacos([h, d.numeros[0].valor ? pedacos([grAba('graficos'), botaoOrdem('graficos')]) : grVazio()]);
 }
 // o Relatório (antes «Relatório da jornada»; o modelo é o #/relatorio do InventarIA): o cabeçalho dos relatórios dos apps, os números, os gráficos,
-// os títulos de cada tipo (o Mostrar itens) e a marca da CorrerIA Code; o PDF sai igual
+// os títulos de cada tipo (o Mostrar itens) e a marca CorrerIA Code; o PDF sai igual
 export const telaRelatorio = () => semFechar(telaRelatorioCorpo);
 function telaRelatorioCorpo() {
   const alto = topo('Relatório', comLado() ? '' : 'Mais');

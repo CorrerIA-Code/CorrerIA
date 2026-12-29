@@ -41,13 +41,19 @@ export const EditList = (Base) => class extends Base {
 
   _dragStart(ev, list, item) {
     if (ev.pointerType === "mouse" && ev.button !== 0) return;
-    ev.preventDefault();
     const handle = ev.currentTarget;
     const row = handle.closest(".item");
     const container = row.parentElement;
     const rows = [...container.querySelectorAll(":scope > .item[data-drag]")];
     const index = rows.indexOf(row);
     if (index < 0) return;
+    const commit = (to) => this._commitMove(list, item, rows.map((r) => r.dataset.key), index, to, container.classList.contains("list-grp"));
+    // o Alt com as setas (accessibility.js): uma posição, sem arrastar
+    if (ev.type === "row-move") {
+      if (rows[index + ev.detail.step]) commit(index + ev.detail.step);
+      return;
+    }
+    ev.preventDefault();
     const scroller = this.renderRoot.querySelector("main");
     const rects = rows.map((r) => r.getBoundingClientRect());
     const startScroll = scroller.scrollTop;
@@ -123,7 +129,7 @@ export const EditList = (Base) => class extends Base {
         r.classList.remove("shifting", "dragging");
         r.style.transform = "";
       });
-      if (st.target !== index) this._commitMove(list, item, rows.map((r) => r.dataset.key), index, st.target, container.classList.contains("list-grp"));
+      if (st.target !== index) commit(st.target);
     };
     handle.addEventListener("pointermove", move);
     handle.addEventListener("pointerup", end);

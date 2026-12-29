@@ -56,6 +56,9 @@ export class El {
   addEventListener(type, fn) {
     (this.listeners[type] ||= []).push(fn);
   }
+  removeEventListener(type, fn) {
+    this.listeners[type] = (this.listeners[type] || []).filter((f) => f !== fn);
+  }
   /** Runs the listeners of an event; the event gets preventDefault and stopPropagation that count the calls. */
   fire(type, ev = {}) {
     const e = { type, prevented: 0, stopped: 0, preventDefault() { this.prevented++; }, stopPropagation() { this.stopped++; }, stopImmediatePropagation() { this.stopped++; }, ...ev };

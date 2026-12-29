@@ -5,6 +5,7 @@ import contextlib
 import importlib
 import json
 import os
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -33,6 +34,22 @@ BETO = "5521912340002"
 
 # Quem administra o Home Assistant de mentira (a resposta do config/auth/list): a Ana; o Beto, não
 CASA_ADM = [{"id": "u-ana", "is_owner": True, "group_ids": ["system-admin"]}, {"id": "u-beto", "is_owner": False, "group_ids": ["system-users"]}]
+
+
+def screen_source():
+    """A tela como foi escrita: as partes da web/, na ordem do main.js, sem os import e os export. O app.js é montado, com outras aspas e outros nomes."""
+    web = os.path.join(RAIZ, "web")
+
+    def read(name):
+        with open(os.path.join(web, *name.split("/")), encoding="utf-8") as f:
+            return f.read()
+    parts = re.findall(r'^import "\./(.+?)";', read("main.js"), re.M)
+    return "".join(re.sub(r"^import [^\n]*;\n|^export (?=const |let |function |async function )", "", read(p), flags=re.M) for p in parts)
+
+
+def without_comments(markup):
+    """O HTML sem os comentários, que o Lit deixa no lugar de cada pedaço."""
+    return re.sub(r"<!--.*?-->", "", markup, flags=re.S)
 
 
 def pelo_painel(servidor):
@@ -224,7 +241,7 @@ def certificado(pasta):
 SERVER_MODULES = """ai.answer ai.app_tools ai.home_ai ai.mcp_server ai.memory ai.providers ai.round_tools ai.screen_chat board.apps board.catalog board.energy board.feeds board.flights board.house board.lines board.now board.pages board.preview board.screen board.settings board.states
 context data.backup data.store
 integrations.alexa_devices integrations.browser_bridge integrations.calendars integrations.home_assistant integrations.notebooks
-integrations.outside_mcp integrations.receipts integrations.sensors integrations.whatsapp_account integrations.youtube_player
+integrations.outside_mcp integrations.receipts integrations.sensors integrations.spotify_player integrations.whatsapp_account integrations.youtube_player
 services.access services.arrivals services.coding services.config services.from_phone services.government_emails
 services.home_alerts services.house_search services.incoming services.messages services.notices services.parcels services.public_door
 services.round_steps services.scam_check services.state services.voice settings shared.ligacao shared.http_app"""

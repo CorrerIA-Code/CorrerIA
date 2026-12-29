@@ -524,7 +524,9 @@ class TestEvolucao(_TelaInvest):
                   "categoria": "c-investimentos"}
         self.invest(base(bancos=BANCOS, investimentos=[PRE], recorrencias=[ap], lancamentos=pagos + [avulso]))
         self.assertEqual(self.textos("#inv-aporte .aporte-info > *"), ["R$ 500,00", "Todo dia 6."], "o valor do aporte fixo continua no alto")
-        self.assertEqual(self.js("document.querySelector('#inv-aporte svg.g-svg').getAttribute('aria-label')"), "Aporte de cada mês")
+        self.assertEqual(self.js("document.querySelector('#inv-aporte svg.g-svg').getAttribute('aria-label')"),
+                         "Aporte de cada mês: ago, R$ 500 (aplicado R$ 500); set, R$ 800 (aplicado R$ 800); out, R$ 500 (a aplicar R$ 500); nov, R$ 500 (a aplicar R$ 500)",
+                         "quem não vê o gráfico ouve os números dele")
         b = self.barras_aporte()
         self.assertEqual([m for m, _ in b], ["ago", "set", "out", "nov"], "do primeiro mês com aporte até o de agora")
         ago, set_, out, nov = [x for _, x in b]

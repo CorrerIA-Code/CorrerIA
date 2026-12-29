@@ -72,7 +72,7 @@ async def main():
                 # An appointment not marked Feito leaves a day behind too
                 yl = await a.locator(".month .cell[aria-label^='Ontem']").first.get_attribute("aria-label") or ""
                 yc = ((await a.locator(".month .cell[aria-label^='Ontem']").first.get_attribute("class")) or "").split()
-                check(("left" in yc) == (not yl.startswith("Ontem: 0 ") and "evento" in yl), f"Mês: yesterday, appointments not marked: red ({yl}: {yc})")
+                check(("left" in yc) == (": 0 " not in yl and "evento" in yl), f"Mês: yesterday, appointments not marked: red ({yl}: {yc})")
                 ac = ((await a.locator(".month .cell[aria-label^='Amanhã']").first.get_attribute("class")) or "").split()
                 check("all-done" not in ac and "left" not in ac, f"Mês: tomorrow as it is ({ac})")
             if scheme == "light":

@@ -355,7 +355,7 @@ class Ferramentas(Cenario):
         self.assertEqual(self.usa("lojas"), "Nenhuma loja: a primeira busca do app é que acha as lojas perto do CEP. Comece uma com economia_buscar_agora.")
 
     def test_a_loja_online_sai_e_volta_para_as_marcadas(self):
-        """Deixada pela CorrerIA, a loja online ficava marcada em Mais › Lojas › Online, e a busca seguia nela."""
+        """Deixada pelo CorrerIA, a loja online ficava marcada em Mais › Lojas › Online, e a busca seguia nela."""
         S, bairro = self.S, OFERTAS["categorias"][0]
         self.ofertas({"categorias": [bairro, categoria("online", [("onli-mercado-livre", "Mercado Livre", None), ("onli-amazon", "Amazon", None)])]})
         marcadas = lambda: S.ler_config()["online"]["marketplaces"]  # noqa: E731
@@ -811,7 +811,7 @@ class Ferramentas(Cenario):
                 self.usa("comprei", produto="Café Pilão 500 g", desfazer=True, **a_mais)
 
     def test_diario_junta_a_gravacao_da_pagina(self):
-        """A página abriu antes: a gravação dela (revisão velha) não perde o que a CorrerIA fez."""
+        """A página abriu antes: a gravação dela (revisão velha) não perde o que o CorrerIA fez."""
         S = self.S
         pagina = json.loads(json.dumps(S.ler_config()))
         self.usa("por_na_lista", produto="Sabonete Dove")
@@ -1168,7 +1168,7 @@ class Ferramentas(Cenario):
         self.assertEqual(str(e.exception), '"filtro" bate com mais de um item: Filtro de água, Filtro do ar. Veja os nomes em economia_reposicao.')
 
     def test_reposicao_o_diario_junta_a_gravacao_da_pagina(self):
-        """A página abriu antes: a gravação dela (revisão velha) não perde o que a CorrerIA fez na Reposição."""
+        """A página abriu antes: a gravação dela (revisão velha) não perde o que o CorrerIA fez na Reposição."""
         S = self.S
         self.prepara(reposicao=json.loads(json.dumps(self.REPOR[:3])))
         pagina = json.loads(json.dumps(S.ler_config()))
@@ -1348,7 +1348,7 @@ class FerramentasPelaAPI(Servidor):
         self.assertEqual(st, 400)
         self.assertIn("não está na lista", d["erro"])
         self.assertEqual(self.ferr("POST", [1, 2])[0], 400)
-        # a página gravou com a revisão de antes: junta o que a CorrerIA fez
+        # a página gravou com a revisão de antes: junta o que o CorrerIA fez
         rev_velha = est["config"]["rev"] - 1
         st, d = self.pede("PUT", "/api/config", dict(est["config"], rev=rev_velha, lista=[{"produto": "Café Pilão 500 g", "compras": []}], mudou_por=None))
         self.assertEqual((st, d["mesclado"]), (200, True))

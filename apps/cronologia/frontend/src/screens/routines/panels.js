@@ -6,7 +6,7 @@ import { kmFalta } from "../family/carro-ui.js";
 import { plural, hm, fromYmd, dayDiff, MONTHS_SHORT } from "../../helpers/util.js";
 import { corPessoa } from "../family/donos.js";
 import {
-  icon, KIND_UI, SAI_UI, initial, lateLabel, dueLabel, pagarTxt, doseVerb, maintLabel, partLeft, donePoints, routineSub, routineLate,
+  icon, KIND_UI, SAI_UI, initial, lateLabel, dueLabel, pagarTxt, doseVerb, doseName, maintLabel, partLeft, donePoints, routineSub, routineLate,
   byPeriod,
 } from "./labels.js";
 
@@ -97,7 +97,7 @@ export const RoutinePanels = (Base) =>
         </button>
         ${st === "tomado" || st === "pulado"
           ? html`<button class="dose-done ${st === "pulado" ? "skipped" : ""}" @click=${() => this._undoCheck(m, "remedio")} aria-label="Desmarcar ${m.summary}">${icon(st === "pulado" ? "skip-forward" : "check")}</button>`
-          : html`<button class="dose-btn ${st}" aria-label="${this._doseVerb(m.who, true)}: ${m.summary}" @click=${() => this._check(m, "remedio")}>${icon("check")}${this._doseVerb(m.who)}</button>${this._renderComoLinha(m)}`}
+          : html`<button class="dose-btn ${st}" aria-label=${doseName(this._doseVerb(m.who), m)} @click=${() => this._check(m, "remedio")}>${icon("check")}${this._doseVerb(m.who)}</button>${this._renderComoLinha(m)}`}
       </div>`;
     }
 

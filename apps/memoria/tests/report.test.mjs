@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { anotacoes, countText, sheetParts, pdfName, reportHtml, reportPdf, graficos, lineHtml, lineRuns, wrapRuns, emojisIn, emojisOf, emojiScript } from "../rootfs/app/reports/report.js";
 import { Pdf, glyphChar, isGlyph, textWidth, winAnsi } from "../rootfs/app/shared/pdf.js";
+import { drawing, problems, readTags } from "./_pdf.mjs";
 import { Emojis, oneEmoji, fileOf, SIZE } from "../rootfs/app/reports/emojis.js";
 import fs from "./_source.mjs";
 import path from "node:path";
@@ -132,6 +133,9 @@ test("the PDF: a file with the header, the sheets and the page at the foot", () 
   // a long sheet: more than one page
   data.pages.push({ id: "pglonga0001", block: "ingles00001", text: `Vocabulário\n\n${Array.from({ length: 120 }, (_, i) => `Palavra ${i + 1}: uma frase de exemplo bem comprida para quebrar a linha no PDF.`).join("\n")}`, times: [], created: NOW - 3600000, updated: NOW - 3600000 });
   const pdf = reportPdf(anotacoes(data, { now: NOW }), { cor: "#4ED3A6" });
+  // para o leitor de tela: o relatório, cada bloco e cada folha com o título dela
+  assert.deepEqual(problems(pdf), []);
+  assert.ok(["H1", "H2", "H3", "P"].every((r) => readTags(pdf).roles.has(r)));
   const s = pdf.toString("latin1");
   assert.ok(s.startsWith("%PDF-1.4"));
   assert.ok(s.trimEnd().endsWith("%%EOF"));
@@ -291,7 +295,7 @@ test("the PDF writer: a character with a picture is drawn as the picture, one em
   assert.equal(pdf.glyphs.size, 1);
   pdf.text(40, 60, `Café ${g} fim ${glyphChar(1)}!`, { size: 10 });
   pdf.text(300, 80, `${g}${g}`, { size: 10, align: "right" });
-  const s = pdf.build().toString("latin1");
+  const s = drawing(pdf.build());
   assert.match(s, /\(Caf\\351 \) Tj ET\nq 9\.2 0 0 9\.2 [\d.]+ [\d.]+ cm \/Im1 Do Q\nBT \/F1 10 Tf [\d. ]+ rg [\d.]+ [\d.]+ Td \( fim \) Tj ET\nBT[^\n]+\(!\) Tj ET/, "the text, the picture, the text; the one without a picture leaves its room and nothing else");
   assert.equal((s.match(/\/Im1 Do/g) || []).length, 3);
   assert.match(s, /\/Subtype \/Image \/Width 48 \/Height 48 \/ColorSpace \/DeviceGray \/BitsPerComponent 8 \/Filter \/FlateDecode/, "the transparency");
@@ -309,7 +313,7 @@ test("the report in PDF with the emojis the screen sent: each one in its place; 
   const rep = anotacoes(data, { now: NOW });
   const antes = reportPdf(rep).toString("latin1");
   assert.doesNotMatch(antes, /XObject|Do Q/, "without the pictures, no emoji (as before)");
-  const s = reportPdf(rep, { emojis: new Map([["☕", { w: SIZE, h: SIZE, rgba: RGBA() }], ["👉", { w: SIZE, h: SIZE, rgba: RGBA(90) }]]) }).toString("latin1");
+  const s = drawing(reportPdf(rep, { emojis: new Map([["☕", { w: SIZE, h: SIZE, rgba: RGBA() }], ["👉", { w: SIZE, h: SIZE, rgba: RGBA(90) }]]) }));
   assert.match(s, /\/XObject << \/Im1 \d+ 0 R \/Im2 \d+ 0 R >>/, "one picture for each emoji used");
   assert.equal((s.match(/\/Im1 Do/g) || []).length, 1, "the coffee, once");
   assert.equal((s.match(/\/Im2 Do/g) || []).length, 2, "the hand, twice, with the same picture");

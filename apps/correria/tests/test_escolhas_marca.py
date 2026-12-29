@@ -1,4 +1,4 @@
-"""Dois padrões da família, lidos no app.js e no styles.css:
+"""Dois padrões da família, lidos no código da tela e no styles.css:
 
 - «Escolhas em botões»:
   o Tema e o Quem recebe são botões com a borda, a marcada cheia na cor do app; as pessoas, duas por linha.
@@ -10,6 +10,8 @@ import os
 import re
 import unittest
 
+from tests.base import screen_source
+
 WWW = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app", "www")
 
 
@@ -19,7 +21,7 @@ def ler(nome):
 
 
 CSS = ler("styles.css")
-APP = ler("app.js")
+APP = screen_source()
 
 
 def regra(sel):
@@ -75,7 +77,7 @@ class Icones(unittest.TestCase):
 
 class Marca(unittest.TestCase):
     def test_o_alto_e_a_barra_lateral_levam_ao_inicio(self):
-        attrs = 'data-a="lado-ir" data-v="" tabindex="-1" aria-label="Ir para o início" title="Início">'
+        attrs = 'data-a="lado-ir" data-v="" tabindex="-1" aria-label="CorrerIA: ir para o início" title="Início">'
         # O alto do app num lugar só, o eyebrowApp, nos Gráficos de início (sem a IA), na Conversa e em toda tela (topoTela)
         self.assertEqual(APP.count('<button type="button" class="brand ir-inicio" ' + attrs + '${ICONE_APP}Correr<span>IA</span></button>'), 1)
         self.assertEqual(APP.count("${eyebrowApp()}"), 3, "os Gráficos de início, a Conversa e o topoTela")

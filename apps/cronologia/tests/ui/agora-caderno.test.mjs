@@ -131,7 +131,7 @@ describe("1.182.0: o caderno e o Resumo do Agora", () => {
     assert.match(h, /<section class="panel home-resumo" id="agora-resumo">\s*<div class="chores-head sec-head ">/);
     assert.match(text(v), /^Resumo/);
     assert.equal((h.match(/class="fact-row go"/g) || []).length, 6);
-    assert.match(h, /<dd class="fv late">3<\/dd>/);
+    assert.match(h, /<span class="fact-value fv late">3<\/span>/);
     // the row leads to its card: opens it when closed and scrolls to it
     const visto = [];
     const head = {};

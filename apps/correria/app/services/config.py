@@ -102,6 +102,7 @@ def _config_de(c):
            "mandar_bloco": c["mandar_bloco"][:80] if isinstance(c.get("mandar_bloco"), str) else "",
            # O YouTube da Tela cheia, desligado de início; a chave grátis da YouTube Data API v3 (a busca pelo nome) só aqui, nunca na tela
            "youtube_on": c.get("youtube_on") is True,
+           "spotify_on": c.get("spotify_on") is True,  # O Spotify da Tela cheia; o acesso fica no spotify.json (/data, 600), fora do config e do backup
            # O botão Visita da Tela cheia, desligado de início, e o dia em que alguém o tocou (vale até a meia-noite): a voz do Home Assistant
            # pergunta aos apps: desligada; ligada, só vê, e o voz_fora são os apps de fora
            "voz_on": c.get("voz_on") is True, "voz_muda": c.get("voz_muda") is True,
@@ -306,7 +307,7 @@ def salvar_config(corpo):
             c["quadro"] = board_settings.conferir(corpo.get("quadro"))
         if "quadro_mudar" in corpo:  # Só o que mudou (a tela manda assim), na lista de agora
             c["quadro"] = board_settings.aplicar(c["quadro"], corpo["quadro_mudar"])
-        for k in ("cheia", "rondas_on", "ia_on", "quadros_on", "procurar_on", "mandar_on", "youtube_on", "visita_on", "voz_on", "voz_muda", "mcp_telas", "chrome_on", "notebook_on", "backup_auto", "avisa_parado", "modelo_aviso", "urgente_aviso", "acesso_aviso", "saiu_aviso", "desp_on", "falar_on", "falar_sino", "gemini_novo", "claude_novo", "chatgpt_novo", "planilhas_on"):  # Os Quadros; O YouTube; O Chrome virtual; O Gemini Notebook; O Criar backup sozinho
+        for k in ("cheia", "rondas_on", "ia_on", "quadros_on", "procurar_on", "mandar_on", "youtube_on", "spotify_on", "visita_on", "voz_on", "voz_muda", "mcp_telas", "chrome_on", "notebook_on", "backup_auto", "avisa_parado", "modelo_aviso", "urgente_aviso", "acesso_aviso", "saiu_aviso", "desp_on", "falar_on", "falar_sino", "gemini_novo", "claude_novo", "chatgpt_novo", "planilhas_on"):  # Os Quadros; O YouTube; O Chrome virtual; O Gemini Notebook; O Criar backup sozinho
             if k in corpo:
                 if not isinstance(corpo[k], bool):
                     raise ValueError("Ligado ou desligado.")

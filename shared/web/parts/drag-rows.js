@@ -14,11 +14,12 @@ export function rolante(el) {
    janela (ou a página) rola sozinha, só para o lado em que a linha foi: pegar a que já está na borda não rola nada.
    linhas: as que trocam de lugar; soltou(de, para), nas posições delas. rola: o que rola; borda e passo: a distância da borda e o
    máximo de cada passo; pe: os botões presos no pé, onde a borda de baixo começa; presa: a linha não passa das pontas da lista;
-   fim(mudou): sempre, no soltar */
+   fim(mudou): sempre, no soltar. Pelo teclado (o «row-move» do accessibility.js, Alt com as setas), uma posição por vez, sem arrastar */
 export const FIM_ALCA = ['pointerup', 'pointercancel', 'lostpointercapture'];
 export function levarLinha(ev, grip, linhas, soltou, { rola = rolante(grip), borda = 48, passo = 10, pe = null, presa = false, fim = () => {} } = {}) {
   const linha = linhas.find(x => x.contains(grip)), de = linhas.indexOf(linha);
   if (ev.button > 0 || de < 0 || linhas.length < 2) return false;
+  if (ev.type === 'row-move') { const to = de + ev.detail.step; if (linhas[to]) soltou(de, to); return false; }
   ev.preventDefault();
   const pagina = rola === rolaPagina(), rola0 = rola.scrollTop;
   const maximo = rola.scrollHeight - rola.clientHeight;  // medido antes: a linha que passa do pé faria a janela crescer
@@ -63,4 +64,4 @@ export function levarLinha(ev, grip, linhas, soltou, { rola = rolante(grip), bor
   return true;
 }
 export const linhasIrmas = (linha, qual) => (linha ? [...linha.parentElement.children].filter(x => x.matches(qual)) : []);
-export const aoPegarAlca = pegar => document.addEventListener('pointerdown', ev => { const g = ev.target && ev.target.closest && ev.target.closest('.grip[data-arrasta]'); if (g) pegar(ev, g); });
+export const aoPegarAlca = pegar => { for (const type of ['pointerdown', 'row-move']) document.addEventListener(type, ev => { const g = ev.target && ev.target.closest && ev.target.closest('.grip[data-arrasta]'); if (g) pegar(ev, g); }); };

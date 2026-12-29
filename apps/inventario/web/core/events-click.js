@@ -37,6 +37,7 @@ import { deleteItem, galleryHtml } from "../screens/item-sheet.js";
 import { COMPRAS, compraFazer, linhaCompra, loadCompras } from "../screens/item-shopping.js";
 import { TAREFAS, abrirTarefa, concluirTarefa, loadTarefas, openNovaFolha, openNovoResolvia, openTarefaNova, podeAbrir } from "../screens/item-tasks.js";
 import { openEtiqueta } from "../screens/label.js";
+import { openTouchTag } from "../screens/touch-tag.js";
 import { abrirPorque, mudarGosto, openOdiar, tirarOdiado } from "../screens/loved-and-hated.js";
 import { novAntes, setNovAntes } from "../screens/more.js";
 import { openAppName, openAppsFinder, openPcNovo, removeApp } from "../screens/phone-apps.js";
@@ -379,6 +380,7 @@ document.addEventListener("click", async (e) => {
     case "chat": openChat(); break;
     case "voice-refresh": { const slot = $('#view [data-slot="voice-panel"]'); if (slot) desenhar(html`<p class="muted">Verificando…</p>`, slot); await loadVoice(true); if (slot && document.contains(slot)) renderVoicePanel(slot); break; }
     case "etiqueta": openEtiqueta(b.dataset.room, b.dataset.zona || ""); break; // IN-R05
+    case "touch-tag": openTouchTag(b.dataset.room, b.dataset.zona || ""); break;
     case "rep-pdf":
       if (window.INV_PRINT) { e.preventDefault(); toast(window.INV_PRINT); }
       else if (base.name === "report" && repSeguro()) { e.preventDefault(); segBaixar(b.getAttribute("download") || ""); } // A etiqueta também passa por aqui

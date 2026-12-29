@@ -104,7 +104,7 @@ export function grupos(ts, ag) {
 export function cartazTit(t, o) {
   const sel = o.sel, marcado = sel && sel.has(t.id), fora = sel && o.lado && t.tipo !== o.lado, s = !sel && o.mais1 && podeProximo(t);
   const bt = s ? html`<button class="cz-bt cz-ep" data-a="proximo" data-id="${t.id}" data-t="${s[0]}" data-e="${s[1]}" ${attrs(espera(t.id))} aria-label="Vi o ${ep(s[0], s[1])} de ${t.nome}">${ic('check', 'ic-s')}${ep(s[0], s[1])}</button>` : !sel && o.sits ? sitToque(t, true) : '';
-  return html`<li class="cz${fora ? ' fora' : ''}"><div class="cz-quadro"><button class="cz-capa" data-a="${sel ? 'sel-marcar' : 'abrir'}" data-id="${t.id}" ?disabled=${fora} aria-pressed=${sel ? !!marcado : nothing} aria-label="${t.nome}">${capaAbre(capaUrl(t))
+  return html`<li class="cz${fora ? ' fora' : ''}"><div class="cz-quadro"><button class="cz-capa" data-a="${sel ? 'sel-marcar' : 'abrir'}" data-id="${t.id}" ?disabled=${fora} aria-pressed=${sel ? !!marcado : nothing} aria-label="${t.nome}${!sel && o.comSit && t.situacao === 'visto' ? `, ${sitN(t.tipo, 'visto')}` : ''}">${capaAbre(capaUrl(t))
     ? html`<img src="${capaUrl(t)}" data-ic="${TIPO[t.tipo][1]}" alt="" width="120" height="180" loading="lazy" decoding="async">` : html`<span class="cz-sem">${ic(TIPO[t.tipo][1])}</span>`}
         ${sel ? html`<span class="marca${marcado ? ' on' : ''}">${ic('check', 'ic-s')}</span>` : o.comSit && t.situacao === 'visto' ? html`<span class="cz-sit">${ic('visto', 'ic-s')}${sitN(t.tipo, 'visto')}</span>` : ''}${selo(t)}</button>${bt ? html`<span class="cz-acoes">${bt}</span>` : ''}</div>
       <b class="cz-nome">${t.nome}</b>${saiTxt(t)}<small>${[meta(t, o.semTipo), o.comData ? vistoEm(t) : ''].filter(Boolean).join(' · ')}</small>${avs(t.quem)}${sel ? '' : tagCatToque(catDe(t), t.id)}</li>`;
@@ -146,7 +146,7 @@ export function cartaz(r, i, o) {
   const src = r.capa ? `api/img/${lv ? `ol_M/${r.capa}.jpg` : jg ? `t_cover_big/${r.capa}.jpg` : 'w185' + r.capa}` : '';
   const img = capaAbre(src) ? html`<img src="${src}" data-ic="${TIPO[r.tipo][1]}" alt="" width="120" height="180" loading="lazy" decoding="async">` : html`<span class="cz-sem">${ic(TIPO[r.tipo][1])}</span>`;
   const meta = [r.ano, col ? 'Coleção' : lv && (r.autores || []).length ? r.autores[0] : TIPO[r.tipo][0], saiu ? '' : (r.data ? 'sai em ' + new Date(r.data + 'T12:00:00').toLocaleDateString('pt-BR') : 'sem data')].filter(Boolean).join(' · ');
-  return html`<li class="cz${r.situacao === 'visto' ? ' feito' : ''}"><div class="cz-quadro"><button class="cz-capa" data-a="cz-abrir" data-o="${o}" data-i="${i}" aria-label="${r.nome}">${img}
+  return html`<li class="cz${r.situacao === 'visto' ? ' feito' : ''}"><div class="cz-quadro"><button class="cz-capa" data-a="cz-abrir" data-o="${o}" data-i="${i}" aria-label="${r.nome}${sit ? `, ${sit[0]}` : col ? ', Coleção' : ''}">${img}
         ${sit ? html`<span class="cz-sit">${ic(sit[1], 'ic-s')}${sit[0]}</span>` : col ? html`<span class="cz-sit">${ic('layers', 'ic-s')}Coleção</span>` : ''}</button>
       ${col ? html`<span class="cz-acoes">${r.situacao ? '' : html`<button class="cz-bt" data-a="cz-col-todos" data-v="quero" data-o="${o}" data-i="${i}" aria-label="${quer} todos de ${r.nome}">${ic('bookmark', 'ic-s')}</button>`}
         ${r.situacao === 'visto' || !guarda() ? '' : html`<button class="cz-bt vi" data-a="cz-col-todos" data-v="visto" data-o="${o}" data-i="${i}" aria-label="${vi} todos de ${r.nome}">${ic('check', 'ic-s')}</button>`}</span>`

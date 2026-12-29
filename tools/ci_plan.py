@@ -31,6 +31,11 @@ UNIT = {
 }
 MINIMUM = {"economia": 97}  # os outros, 95: a cobertura do servidor, somando as partes
 VISUAL = {"resolvia": 4, "cronologia": 4, "memoria": 3, "gerencia": 3, "inventario": 3, "economia": 3}  # quantas máquinas
+# o que roda também no Firefox e no WebKit (o motor do Safari): a régua, que abre toda tela com o leitor de tela e o Tab, e o pé, que abre as janelas
+BROWSERS = {"resolvia": ("visual", "rv_regua"), "cronologia": ("visual", "cr_regua cr_pe"), "memoria": ("visual", "regua_check pe_check"),
+            "gerencia": ("unit", "test_tela_regua.py"), "odisseia": ("unit", "test_regua.py"), "correria": ("unit", "test_regua.py"),
+            "inventario": ("visual", "e2e_regua"), "economia": ("visual", "ec_regua")}
+BROWSER_NAMES = {"firefox": "Firefox", "webkit": "WebKit"}
 NAMES = {"resolvia": "ResolvIA", "cronologia": "CronologIA", "memoria": "MemorIA", "gerencia": "GerencIA", "inventario": "InventarIA",
          "economia": "EconomIA", "odisseia": "OdisseIA", "correria": "CorrerIA"}
 # mudou um destes, mudou o jeito de testar: todos os apps
@@ -62,7 +67,8 @@ def tests(apps):
              **{"browser": False, "apt": "", "pip": "", "screen": False, "language": "Python", **{k: v for k, v in UNIT[a].items() if k != "parts"}}}
             for a in apps for p in range(1, UNIT[a].get("parts", 1) + 1)]
     visual = [{"app": a, "name": f"{NAMES[a]}, part {p}", "part": p, "parts": VISUAL[a]} for a in apps for p in range(1, VISUAL.get(a, 0) + 1)]
-    return {"unit": unit, "visual": visual, "coverage": [{"app": a, "name": NAMES[a], "min": MINIMUM.get(a, 95)} for a in apps if UNIT[a].get("screen") or a in ("inventario", "economia")]}
+    browsers = [{"app": a, "name": f"{NAMES[a]} on {BROWSER_NAMES[b]}", "browser": b, "kind": BROWSERS[a][0], "files": BROWSERS[a][1]} for a in apps for b in BROWSER_NAMES]
+    return {"unit": unit, "visual": visual, "browsers": browsers, "coverage": [{"app": a, "name": NAMES[a], "min": MINIMUM.get(a, 95)} for a in apps if UNIT[a].get("screen") or a in ("inventario", "economia")]}
 
 
 def version(app):

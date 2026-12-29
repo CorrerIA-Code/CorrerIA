@@ -7,7 +7,7 @@ import time
 import unittest
 import unittest.mock as mock
 
-from tests.base import AppFalso, ServidorFalso, pasta_temp
+from tests.base import AppFalso, ServidorFalso, pasta_temp, screen_source
 from integrations import apps as A
 from ai import ferramentas_correria as F
 
@@ -150,7 +150,7 @@ class OsNomesDosApps(unittest.TestCase):
         achados = {}
         for nome in ("DOCS.md", "README.md"):
             achados[nome] = ruim.findall(ler(raiz, *nome.split("/")))
-        js = re.sub(r"/\*.*?\*/", "", ler(app, "www", "app.js"), flags=re.S)
+        js = re.sub(r"/\*.*?\*/", "", screen_source(), flags=re.S)
         achados["app.js"] = [m for ln in js.splitlines() for m in ruim.findall(re.split(r"(?:^|\s)//\s", ln)[0])]
         for arq in sorted(x for x in os.listdir(app) if x.endswith(".py")):
             arv = ast.parse(ler(app, arq))

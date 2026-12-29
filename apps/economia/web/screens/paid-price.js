@@ -51,7 +51,7 @@ function abrePago(c){
     semLoja ? '' : html`<div class="seg escolhas" id="pagoLojas" role="group" aria-label="Loja">${c.lojas.map(function(id){
         return html`<button type="button" data-ploja="${id}" aria-pressed="${id === c.loja}">${icPick(T_IC.store)}<span>${G[id].nome}</span></button>`;
       })}<button type="button" data-ploja="" aria-pressed="false">${icPick(T_IC.edit)}<span>Outra</span></button></div>`}<input
-    class="field" id="pagoOutra" data-sug="pagoLojas" maxlength="60" autocomplete="off" aria-label="Nome da loja" placeholder="Ex.: Komprão, Koch, Atacadão" ?hidden=${!semLoja}></div><p
+    class="field" id="pagoOutra" data-sug="pagoLojas" maxlength="60" autocomplete="off" aria-label="Nome da loja" placeholder="Ex.: Mercado Sol, Atacado Estrela" ?hidden=${!semLoja}></div><p
     class="hint err" id="pagoErro" role="alert" hidden></p><div
     class="row-form jn-acoes"><button type="submit" class="btn" id="pagoSalvar">${bIc('check')}Salvar</button></div></form>`, cliquePago);
   desenhar(ic(IC_PAGO), $('jnIc'));

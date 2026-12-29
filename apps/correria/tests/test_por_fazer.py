@@ -34,8 +34,7 @@ class TestPorFazer(unittest.TestCase):
         self.assertEqual(Q.MODELOS_DO_QUADRO[-2], ("por_fazer", "InventarIA: por fazer", "As notas por lançar e as novidades para ler.", "inventario"))
         self.assertEqual((Q.VIS["por_fazer"], Q.IC_PAGINA["por_fazer"]), ("numeros", "tarefa"))
         self.assertLessEqual(len(Q.MODELOS_DO_QUADRO) + len(Q.PRONTAS), Q.MAX_LISTAS)
-        with open(os.path.join(os.path.dirname(S.__file__), "www", "app.js"), encoding="utf-8") as f:
-            self.assertIn("por_fazer: 'list-checks'", f.read())
+        self.assertIn("por_fazer: 'list-checks'", base.screen_source())
 
     def test_os_dois_numeros_com_os_nomes(self):
         self.assertEqual(linhas(notas=2, novas=1), [

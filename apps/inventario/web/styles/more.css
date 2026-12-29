@@ -124,7 +124,7 @@ dialog:has(> .dlg > .dlg-f:not(:empty)) .toasts { top: calc(16px + env(safe-area
 .toast button { border: 0; background: none; color: var(--tag); font-weight: 600; padding: 8px 10px; border-radius: 6px; }
 @keyframes toastin { from { transform: translateY(12px); opacity: 0; } }
 
-/* ---------- relatório: o padrão dos relatórios dos apps (cabeçalho com a faixa na cor do app; no fim, a marca da CorrerIA Code) */
+/* ---------- relatório: o padrão dos relatórios dos apps (cabeçalho com a faixa na cor do app; no fim, a marca CorrerIA Code) */
 /* chaves no padrão .switch (como Configurações) e o Baixar PDF, do mesmo tamanho */
 /* As chaves e o Baixar PDF num cartão, na largura toda dele, sem o limite de 280 px de cada um */
 /* O cartão do Filtros e, embaixo, o Baixar PDF: a largura toda no celular, 280 px à direita no computador */

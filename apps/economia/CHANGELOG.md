@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.176.0
+
+- **Nomes dos botões**: não ficam mais cortados quando a letra do app demora a chegar.
+
 ## 1.175.1
 
 - **Relatar problema**, em **Mais › Sobre**: abre o formulário no GitHub já com o módulo e a versão.

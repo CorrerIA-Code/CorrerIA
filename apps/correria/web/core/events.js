@@ -9,14 +9,14 @@ import { fecharJanela } from "../components/window.js";
 import { agendarPrevia, buscarSensores, pintarPrevia } from "../screens/board-editor.js";
 import { perguntaNova } from "../screens/chat.js";
 import { buscaMudou } from "../screens/conversations.js";
-import { YT, botaoFalar2, botaoPri, cheia } from "../screens/full-screen.js";
+import { YT, botaoFalar2, cheia, mainAction } from "../screens/full-screen.js";
 import { quandoDiz } from "../screens/rounds.js";
 import { ytAmplo, ytEhLink, ytIr } from "../screens/youtube.js";
 import { CAM } from "../shared/camera.js";
 import { arrastarTelas } from "../shared/swipe.js";
 import { toast } from "../shared/toast.js";
 import { alternarConversa } from "./panel-messages.js";
-import { render } from "./render.js";
+import { drawScreen, render } from "./render.js";
 import { S } from "./state.js";
 
 // As Últimas chamadas abertas continuam abertas quando a tela se redesenha. Vale o toque no título: o toggle também vem de uma que já nasce
@@ -74,11 +74,8 @@ document.addEventListener('input', ev => {
   if (el.id === 'ch-txt') {
     S.ch.texto = el.value;
     if (!(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'))) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 140) + 'px'; }
-    const b = $('#ch-pri'), novo = botaoPri(S.e);  // o microfone vira Enviar ao escrever (e volta com a caixa vazia)
-    if (b && !novo.includes(`data-a="${b.dataset.a}"`)) b.outerHTML = novo;
-    const f2 = $('.ch-falar2'), quer2 = botaoFalar2(S.e);
-    if (f2 && !quer2) f2.remove();
-    else if (!f2 && quer2 && $('#ch-pri')) $('#ch-pri').insertAdjacentHTML('beforebegin', quer2);
+    const b = $('#ch-pri');  // o microfone vira Enviar ao escrever (e volta com a caixa vazia)
+    if (b && (b.dataset.a !== mainAction(S.e) || !$('.ch-falar2') !== !botaoFalar2(S.e))) drawScreen();
   }
 });
 /* O Enter envia (o Shift+Enter quebra a linha, como no WhatsApp Web, no Telegram e no Slack) quando há um teclado de verdade: um computador (um

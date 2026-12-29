@@ -1,11 +1,13 @@
 /* O cartão do Uso da IA. */
+import { corpoUso } from "../core/shared-html.js";
 import { S } from "../core/state.js";
-import { cab, tituloLinha } from "../core/theme.js";
+import { cab } from "../core/theme.js";
 import { juntarE } from "../screens/boards.js";
 import { quandoCurto } from "../screens/settings-house.js";
-import { corpoUso, custoUso, notasIA, site, usoEscolhido, usoSegundos } from "../shared/ai-usage.js";
+import { custoUso, notasIA, site, usoEscolhido, usoSegundos } from "../shared/ai-usage.js";
+import { html } from "../shared/lit.js";
 import { CH } from "./ai-card.js";
-import { esc, guardada, ic } from "./icons.js";
+import { esc, guardada, icTexto } from "./icons.js";
 
 /* ---------- Configurações › Integrações › Uso da IA: as chamadas da IA do WhatsApp e da conversa da tela (tokens estimados), no padrão dos outros
    apps: Hoje, 7 dias e Este mês; uma barra por dia (tocar mostra o dia); os tipos; Últimas chamadas recolhidas */
@@ -48,7 +50,7 @@ export function grupoUso(k, por, ia) {
   }
   return nomeUso(s);
 }
-// o custo estimado das chamadas diretas (os tokens de verdade, pelos preços da tabela do app)
+// o custo estimado das chamadas diretas (os tokens de verdade, pelos preços da tabela do app). Em texto, como o corpoUso de shared/ recebe
 function custoDoMes(c) {
   if (!c || !(c.tipos || []).length) return '';
   // (PADROES.md, «O alto das listas»): um cartão, a linha que fecha e abre (fechado, o escolhido ao lado) e as escolhas numa barra só
@@ -65,15 +67,15 @@ function custoDoMes(c) {
   const sp = c.sem_preco || [], falta = sp.length ? `<p class="uso-nota">Sem preço na tabela: ${esc(sp.length > 1 ? `${sp.slice(0, -1).join(', ')} e ${sp[sp.length - 1]}` : sp[0])}. O custo ${sp.length > 1 ? 'deles' : 'dele'} não está somado.</p>` : '';
   // Só as que têm chave ou gastaram neste mês
   const donos = ['claude', 'gemini', 'chatgpt'].filter(p => ((S.e.central || {})[p] || {}).chave || c.tipos.some(t => grupoUso(t.tipo, 'ia', t.ia) === `${CH[p].nome} API`)).map(p => `do ${CH[p].nome} API`);
-  return custoUso([c.hoje, c.semana, c.mes], linhas, { titulo: `<div class="como">${tituloLinha('wallet', ['Custo do mês', juntarE(donos)].filter(Boolean).join(' '))}</div>`,
+  return custoUso([c.hoje, c.semana, c.mes], linhas, { titulo: `<div class="como"><b>${icTexto('wallet', 'ic-s')}${['Custo do mês', juntarE(donos)].filter(Boolean).join(' ')}</b></div>`,
     meio: `${falta}
-      <div class="alto-card uso-agrupar"><div class="agrupar${agF ? ' fechado' : ''}"><button class="agrupar-l" id="uso-por-l" data-a="uso-por-dobra" aria-expanded="${!agF}">${ic('layers', 'ic-s')}<span>Agrupar por</span>${agF ? `<span class="agrupar-val">· ${AGRUPAR_USO.find(([k]) => k === por)[1]}</span>` : ''}${ic('chev', 'ic-s seta')}</button>
-      <div class="chips-tempo quatro uso-por" role="radiogroup" aria-labelledby="uso-por-l"${agF ? ' hidden' : ''}>${AGRUPAR_USO.map(([k, n, i]) => `<button role="radio" aria-checked="${por === k}" class="chip${por === k ? ' on' : ''}" data-a="uso-por" data-v="${k}">${ic(i, 'ic-s')}${n}</button>`).join('')}</div></div></div>` });
+      <div class="alto-card uso-agrupar"><div class="agrupar${agF ? ' fechado' : ''}"><button class="agrupar-l" id="uso-por-l" data-a="uso-por-dobra" aria-expanded="${!agF}">${icTexto('layers', 'ic-s')}<span>Agrupar por</span>${agF ? `<span class="agrupar-val">· ${AGRUPAR_USO.find(([k]) => k === por)[1]}</span>` : ''}${icTexto('chev', 'ic-s seta')}</button>
+      <div class="chips-tempo quatro uso-por" role="radiogroup" aria-labelledby="uso-por-l"${agF ? ' hidden' : ''}>${AGRUPAR_USO.map(([k, n, i]) => `<button role="radio" aria-checked="${por === k}" class="chip${por === k ? ' on' : ''}" data-a="uso-por" data-v="${k}">${icTexto(i, 'ic-s')}${n}</button>`).join('')}</div></div></div>` });
 }
 const RES_USO = { cota: 'recusado pelo limite', formato: 'resposta que não deu para ler', erro: 'erro' };
 const milTokens = n => n >= 1000 ? `${String(Math.round(n / 100) / 10).replace('.', ',')} mil` : String(Math.round(n || 0));
 export const USO_APP = { grade: 'uso-ts', quadro: 'uso-t', rotulo: 'k', valor: v => `<b>${v}</b>`, nota: 'uso-nota', mil: milTokens, toque: d => `data-a="uso-dia" data-v="${d}"`,
-  ic: n => ic({ seta: 'chev', relogio: 'clock', info: 'info' }[n], 'ic-s'),
+  ic: n => icTexto({ seta: 'chev', relogio: 'clock', info: 'info' }[n], 'ic-s'),
   openai: () => `ChatGPT: veja o consumo e o custo na ${site('https://platform.openai.com/usage', 'OpenAI Platform')}. O saldo fica em ${site('https://platform.openai.com/settings/organization/billing', 'Billing')}.` };
 // as IAs em uso: a de conversar, a de pesquisar e as dos últimos pedidos (aqui, as chaves são deste app: sem a nota do CorrerIA)
 const notasDoUso = e => { const I = e.ias || {}; return notasIA({ emUso: [I.escolhida, I.pesquisa, (e.ia || {}).nome], usadas: ((e.uso_ia || {}).ultimas || []).map(c => c.ia), entidades: I.lista || [], daCentral: () => false }); };
@@ -82,7 +84,7 @@ export function cardUso(e) {
   const u = e.uso_ia;
   if (!u || !u.hoje || !(u.dias || []).length) return '';
   S.usoDia = usoEscolhido(u, S.usoDia);
-  return `<section class="card" id="uso">${cab('chart', 'Uso da IA')}<p class="lead">Quantas vezes o app usou a IA, dia a dia.</p>
+  return html`<section class="card" id="uso">${cab('chart', 'Uso da IA')}<p class="lead">Quantas vezes o app usou a IA, dia a dia.</p>
       ${corpoUso(u, { dia: S.usoDia, aberto: S.usoAberto, custo: pedidoUso(e.uso_pedido) + custoDoMes(e.custo_ia), notas: { notas: notasDoUso(e), aberta: S.usoOndeAberto },
         ultimos: (u.ultimas || []).map(c => ({ nome: nomeUso(c.tipo), erro: RES_USO[c.resultado], motivo: c.erro, detalhes: [c.ia, usoSegundos(c.segundos), `≈ ${milTokens(c.tokens)} tokens`, quandoCurto(c.quando)] })) })}
     </section>`;

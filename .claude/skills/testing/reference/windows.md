@@ -10,6 +10,8 @@
   `python`: instale nos dois (`python3 -m pip install playwright tzdata` e `python3 -m playwright install chromium`).
 - No Windows, o console e o `open()` sem `encoding` são cp1252: rode com `PYTHONIOENCODING=utf-8` e `PYTHONUTF8=1` (o `run.sh` do
   CronologIA já põe).
+- Num computador em uso, `ONE_BROWSER=1` faz a régua abrir um navegador de cada vez, e `SCREEN_READER=only` mede só o leitor de tela e o Tab.
+- O WebKit do Playwright abre no Windows; o Firefox pode não abrir («configuração lado a lado»): esse, só o GitHub prova.
 - **O que só falha no Windows e passa no GitHub (Linux)**: a permissão 600 dos arquivos, o `os.uname`, o `time.tzset`, o `pdftotext`, o
   caminho absoluto sem `file://` num `import` do Node e o microfone de mentira do Chromium. Antes de achar que uma mudança quebrou
   um teste, compare com um worktree do HEAD.

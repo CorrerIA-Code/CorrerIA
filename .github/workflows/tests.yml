@@ -27,6 +27,7 @@ jobs:
     outputs:
       unit: ${{ steps.plan.outputs.unit }}
       visual: ${{ steps.plan.outputs.visual }}
+      browsers: ${{ steps.plan.outputs.browsers }}
       coverage: ${{ steps.plan.outputs.coverage }}
     steps:
       - uses: actions/checkout@v7
@@ -146,6 +147,33 @@ jobs:
           name: screens-${{ matrix.app }}-${{ matrix.part }}
           path: ${{ runner.temp }}/e2e
           retention-days: 7
+
+  browsers:
+    name: ${{ matrix.name }}
+    needs: plan
+    if: needs.plan.outputs.browsers != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.browsers) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          browser: ${{ matrix.browser }}
+      - run: python tools/test.py ${{ matrix.app }} ${{ matrix.kind }} ${{ matrix.files }}
+        env:
+          BROWSER: ${{ matrix.browser }}
+          E2E_TMP: ${{ runner.temp }}/e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browsers-${{ matrix.app }}-${{ matrix.browser }}
+          path: ${{ runner.temp }}/e2e
+          retention-days: 7
+          if-no-files-found: ignore
 
   coverage:
     name: ${{ matrix.name }}, coverage

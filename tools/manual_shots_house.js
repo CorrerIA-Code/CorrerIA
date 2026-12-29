@@ -114,8 +114,6 @@
       Object.assign(E.emails, { on: true, permitido: true, agenda_on: true, entregas_on: true, agenda: ["clinica.exemplo.com"], entregas: ["loja.exemplo.com"], ultima: hora(0, "09:10") });
       Object.assign(E.notebook, { ligado: true, conectado: true, tem_segredo: true, notebook: { id: "n1", nome: "Casa" }, fontes: 12 });
       Object.assign(E.youtube, { ligado: true });
-      E.cheia = true;
-      E.painel = "../cronologia/?tela-cheia=1"; // o CronologIA da demonstração, no lugar do painel dele
       Object.assign(E.prog, { tem: true, ligado: true });
       Object.assign(E.mcp, {
         ligado: true, endereco: "https://casa.exemplo.com", url: "https://casa.exemplo.com/mcp", cert_confere: true,

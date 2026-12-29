@@ -168,8 +168,8 @@ describe("1.154.0: a barra lateral e o ícone do app", () => {
     let foi = null;
     app._goTab = (p) => (foi = p);
     const side = render(app._renderSide({ name: "calendar" })).html;
-    assert.match(side, /<button type="button" class="side-brand marca" tabindex="-1" aria-label="Ir para o Agora"/);
-    assert.match(render(app._renderHead("Agora")).html, /<button type="button" class="brand marca" tabindex="-1" aria-label="Ir para o Agora"/);
+    assert.match(side, /<button type="button" class="side-brand marca" tabindex="-1" aria-label="CronologIA: ir para o Agora"/);
+    assert.match(render(app._renderHead("Agora")).html, /<button type="button" class="brand marca" tabindex="-1" aria-label="CronologIA: ir para o Agora"/);
     const r = render(app._marca("brand"));
     r.html.match(/data-on-click="(\d+)"/);
     app._marca("brand").values.find((v) => typeof v === "function")();

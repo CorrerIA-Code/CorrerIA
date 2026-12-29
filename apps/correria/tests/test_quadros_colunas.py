@@ -3,9 +3,11 @@ import re
 import unittest
 from pathlib import Path
 
+from tests.base import screen_source
+
 RAIZ = Path(__file__).resolve().parent.parent
 CSS = re.sub(r"\s+", " ", (RAIZ / "app/www/styles.css").read_text(encoding="utf-8"))
-APP = (RAIZ / "app/www/app.js").read_text(encoding="utf-8")
+APP = screen_source()
 
 
 class TestQuadrosColunas(unittest.TestCase):

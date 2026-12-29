@@ -242,7 +242,8 @@ def gerar_pdf(dados, cor="#FF5A4F", agora=None, ordem=(), ocultos=()):
         nonlocal y
         if y + h > BOTTOM:
             doc.nova_pagina()
-            doc.texto(M, M + 10, "Relatório · CorrerIA", 9, False, muted)  # Da segunda folha em diante, de que relatório é
+            with doc.artifact():
+                doc.texto(M, M + 10, "Relatório · CorrerIA", 9, False, muted)  # Da segunda folha em diante, de que relatório é
             y = M + 26
 
     per = dados["periodo"]
@@ -274,9 +275,11 @@ def gerar_pdf(dados, cor="#FF5A4F", agora=None, ordem=(), ocultos=()):
             ruim = lbl == "Atrasadas" and r["atrasadas"]
             doc.retangulo(x, y, kw, 66, borda=line, fundo=(1, 1, 1), esp=0.7, raio=8)
             doc.icone_quadro(x + 10, y + 9, 17, ICONES[icones[i]], danger if ruim else T, claro_p if ruim else claro)
+            doc.begin("P")
             doc.texto(x + 33, y + 21, pdf.cortar(lbl, kw - 43, 8.5), tam=8.5, cor=muted)
             doc.texto(x + 10, y + 45, val, tam=16, negrito=True, cor=danger if ruim else ink)
             doc.texto(x + 10, y + 58, pdf.cortar(sub, kw - 20, 8), tam=8, cor=muted)
+            doc.end()
             if lbl == "Em dia" and r["com_prazo"]:
                 tot = r["com_prazo"]
                 ax, ay, lado = x + kw - 10 - 30, y + 27, 30
@@ -285,7 +288,8 @@ def gerar_pdf(dados, cor="#FF5A4F", agora=None, ordem=(), ocultos=()):
                 if feito:
                     doc.icone(ax, ay, lado, feito, danger if r["atrasadas"] else pdf.cor_rgb("#1a7f37"), 3)
                 t = f"{r['em_dia']}/{tot}"
-                doc.texto(ax + lado / 2, ay + lado / 2 + 2.6, t, 7 if len(t) > 5 else 7.6, True, ink, "centro")
+                with doc.artifact():  # o mesmo número, dentro do anel
+                    doc.texto(ax + lado / 2, ay + lado / 2 + 2.6, t, 7 if len(t) > 5 else 7.6, True, ink, "centro")
         y += 82
 
     def secao(titulo, icone="ronda", primeira=24):
@@ -293,35 +297,43 @@ def gerar_pdf(dados, cor="#FF5A4F", agora=None, ordem=(), ocultos=()):
         cabe(38 + primeira)  # O título da seção nunca fica sozinho no pé da folha
         y += 4
         doc.icone_quadro(M, y, 19, ICONES[icone], T, claro)
-        doc.texto(M + 26, y + 14, titulo, tam=12.5, negrito=True, cor=ink)
+        doc.texto(M + 26, y + 14, titulo, tam=12.5, negrito=True, cor=ink, tag="H2")
         doc.linha(M, y + 24, M + W, y + 24, cor=line, esp=0.7)
         y += 34
 
     def atrasadas():
         nonlocal y
         secao("Rondas atrasadas", "alert")
+        doc.begin("L")
         for a in dados["atrasadas"]:
             cabe(22)
+            doc.begin("LI", "LBody")
             nome = f"{a['nome']} — {a['onde']}" if a["onde"] else a["nome"]
             dias_txt = "nunca feita" if a["dias"] is None else f"há {a['dias']} dias (prazo {a['prazo']} d)"
             doc.texto(M, y + 10, pdf.cortar(nome, W - 150, 9.5, True), tam=9.5, negrito=True, cor=ink)
             doc.texto(M + W, y + 10, dias_txt, tam=9, negrito=True, cor=danger, alinhar="direita")
+            doc.end(2)
             y += 18
+        doc.end()
         y += 6
 
     def barras(titulo, lista, icone):
         nonlocal y
         secao(titulo, icone)
         mx = max(1, *(i["vezes"] for i in lista))
+        doc.begin("L")
         for i in lista:
             cabe(24)
+            doc.begin("LI", "LBody")
             rot = f"{i['vezes']}x" + (f" · última {i['ultima'][:10]}" if i.get("ultima") else "")
             doc.texto(M, y + 9, pdf.cortar(i["nome"], W - 130, 9.5, True), tam=9.5, negrito=True, cor=ink)
             doc.texto(M + W, y + 9, rot, tam=9, negrito=True, cor=ink, alinhar="direita")
             doc.retangulo(M, y + 13, W, 5, fundo=bar_bg, raio=2.5)
             bw = max(4, round((i["vezes"] / mx) * W))
             doc.retangulo(M, y + 13, bw, 5, fundo=cor_rgb, raio=2.5)
+            doc.end(2)
             y += 24
+        doc.end()
         y += 6
 
     # Os gráficos da casa, como nos Gráficos (o CASA_CORPO da tela): o título com o ícone, a frase com a bolinha na cor do sinal e as linhas de
@@ -334,9 +346,11 @@ def gerar_pdf(dados, cor="#FF5A4F", agora=None, ordem=(), ocultos=()):
         linhas = pdf.quebrar(txt, W - 16, 8.8)
         cabe(len(linhas) * 12 + 4)
         doc.icone(M, y + 1.5, 10, ICONES["info"], muted, 2)
+        doc.begin("P")
         for ln in linhas:
             doc.texto(M + 16, y + 9.5, ln, 8.8, cor=muted)
             y += 12
+        doc.end()
         y += 3
 
     def frase(txt, sinal):
@@ -344,19 +358,23 @@ def gerar_pdf(dados, cor="#FF5A4F", agora=None, ordem=(), ocultos=()):
         linhas = pdf.quebrar(txt, W - 14, 9.6)
         cabe(len(linhas) * 13 + 6)
         doc.retangulo(M + 1, y + 3.5, 6, 6, fundo=sinal_cor.get(sinal, muted), raio=3)
+        doc.begin("P")
         for ln in linhas:
             doc.texto(M + 14, y + 10, ln, 9.6, cor=ink)
             y += 13
+        doc.end()
         y += 6
 
     def linha_valor(titulo, sub, valor, ruim=False):
         nonlocal y
         cabe(28 if sub else 19)
         vw = pdf.largura(valor, 9.5, True)
+        doc.begin("P")
         doc.texto(M, y + 10, pdf.cortar(titulo, W - vw - 20, 9.5, True), 9.5, True, ink)
         doc.texto(M + W, y + 10, valor, 9.5, True, danger if ruim else ink, "direita")
         if sub:
             doc.texto(M, y + 21.5, pdf.cortar(sub, W - vw - 20, 8.3), 8.3, cor=muted)
+        doc.end()
         y += 28 if sub else 19
 
     def trilho(x, w, n, mx, cor):
@@ -371,14 +389,16 @@ def gerar_pdf(dados, cor="#FF5A4F", agora=None, ordem=(), ocultos=()):
         nonlocal y
         cabe(36)
         nota = str(g["nota"])
-        doc.texto(M, y + 26, nota, 28, True, sinal_cor.get(g["sinal"], ink))
-        doc.texto(M + pdf.largura(nota, 28, True) + 6, y + 26, "de 100", 10, cor=muted)
+        with doc.tag("P"):
+            doc.texto(M, y + 26, nota, 28, True, sinal_cor.get(g["sinal"], ink))
+            doc.texto(M + pdf.largura(nota, 28, True) + 6, y + 26, "de 100", 10, cor=muted)
         y += 38
         for a in g["apps"]:
             cabe(20)
             txt = f"{a['ruins']} de {a['total']} {'pede' if a['ruins'] == 1 else 'pedem'} atenção" if a["ruins"] else "tudo bem"
-            doc.texto(M, y + 9, pdf.cortar(a["nome"], 104, 9.5, True), 9.5, True, ink)
-            doc.texto(M + W, y + 9, txt, 8.5, False, muted, "direita")
+            with doc.tag("P"):
+                doc.texto(M, y + 9, pdf.cortar(a["nome"], 104, 9.5, True), 9.5, True, ink)
+                doc.texto(M + W, y + 9, txt, 8.5, False, muted, "direita")
             yb, y = y, y + 4.5
             trilho(M + 112, W - 112 - 140, a["total"] - a["ruins"], a["total"], cor_rgb if a["ruins"] else good)
             y = yb + 20
@@ -396,6 +416,7 @@ def gerar_pdf(dados, cor="#FF5A4F", agora=None, ordem=(), ocultos=()):
         for p, f in zip(g["pessoas"], feitas):
             linhas = pdf.quebrar(p["texto"], W, 8.3)
             cabe(16 + len(linhas) * 11)
+            doc.begin("P")
             doc.texto(M, y + 9, pdf.cortar(p["nome"], 104, 9.5, True), 9.5, True, ink)
             if mx:
                 yb, y = y, y + 4.5
@@ -405,6 +426,7 @@ def gerar_pdf(dados, cor="#FF5A4F", agora=None, ordem=(), ocultos=()):
             for ln in linhas:
                 doc.texto(M, y + 8, ln, 8.3, cor=danger if p.get("atrasadas") else muted)
                 y += 11
+            doc.end()
             y += 5
 
     def corpo_orcamento(g):
@@ -412,6 +434,7 @@ def gerar_pdf(dados, cor="#FF5A4F", agora=None, ordem=(), ocultos=()):
         for x in g["linhas"]:
             cabe(34)
             mx = max(x["realizado"], x["orcamento"])
+            doc.begin("P")
             doc.texto(M, y + 9, pdf.cortar(x["titulo"], 104, 9.5, True), 9.5, True, ink)
             yb, y = y, y + 4.5
             trilho(M + 112, W - 112, x["realizado"], mx, danger if x["acima"] else cor_rgb)
@@ -421,17 +444,19 @@ def gerar_pdf(dados, cor="#FF5A4F", agora=None, ordem=(), ocultos=()):
             y = yb + 15
             txt = f"{x['texto_realizado']} de {x['texto_orcamento']}" + "".join(f" · {o['nome']}: {o['valor']}" for o in x.get("outros") or [])
             doc.texto(M + 112, y + 8, pdf.cortar(txt, W - 112, 8.3), 8.3, cor=danger if x["acima"] else muted)
+            doc.end()
             y += 19
         cabe(16)
         doc.retangulo(M + 2, y + 2, 1.6, 9, fundo=ink)
-        doc.texto(M + 10, y + 9.5, "a média do gasto da casa nos 3 últimos meses", 8.3, cor=muted)
+        with doc.artifact():  # a legenda do risco, que o leitor de tela não vê
+            doc.texto(M + 10, y + 9.5, "a média do gasto da casa nos 3 últimos meses", 8.3, cor=muted)
         y += 16
 
     def grafico_casa(g):
         nonlocal y
         cabe(100)  # o título, a frase e o começo do gráfico na mesma folha
         doc.icone_quadro(M, y, 17, ICONES[CASA_IC.get(g["id"], "gauge")], T, claro)
-        doc.texto(M + 24, y + 12.5, pdf.cortar(g["titulo"], W - 24, 11, True), 11, True, ink)
+        doc.texto(M + 24, y + 12.5, pdf.cortar(g["titulo"], W - 24, 11, True), 11, True, ink, tag="H3")
         y += 26
         if g.get("vazio"):
             for v in g["vazio"]:
@@ -458,14 +483,18 @@ def gerar_pdf(dados, cor="#FF5A4F", agora=None, ordem=(), ocultos=()):
     def historico():
         nonlocal y
         secao(f"Histórico ({dados['historico_total']})", "clock")
+        doc.begin("L")
         for h in dados["historico"]:
             linha = f"{h['quando']} — {h['nome']}" + (f" ({h['onde']})" if h["onde"] else "") + f" · {h['pessoa']}"
             linhas = pdf.quebrar(linha, W, 9.2)
             cabe(len(linhas) * 13 + 4)
+            doc.begin("LI", "LBody")
             for ln in linhas:
                 doc.texto(M, y + 9, ln, tam=9.2, cor=ink)
                 y += 13
+            doc.end(2)
             y += 2
+        doc.end()
 
     # Os cartões que têm o que mostrar, na ordem da tela e sem os escondidos. Os gráficos da casa que ficam juntos vão embaixo de um título só
     da_casa = {f"casa:{g['id']}": g for g in dados.get("casa") or []}

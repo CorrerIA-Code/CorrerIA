@@ -6,7 +6,7 @@ inputs:
     description: o app (vazio, os 8)
     default: ""
   browser:
-    description: "true: instala o Chromium do Playwright"
+    description: "true: instala o Chromium do Playwright; firefox ou webkit, esse"
     default: "false"
   pip:
     description: pacotes do Python, separados por espaço
@@ -24,7 +24,7 @@ runs:
       with:
         node-version: 24
         cache: npm
-    - name: Chromium and packages
+    - name: Browser and packages
       shell: bash
       env:
         BROWSER: ${{ inputs.browser }}
@@ -33,7 +33,8 @@ runs:
       run: |
         if [ -n "$APT" ]; then sudo apt-get install -y -qq $APT; fi
         if [ -n "$PIP" ]; then pip install -q $PIP; fi
-        if [ "$BROWSER" = true ]; then pip install -q playwright && python -m playwright install --with-deps chromium; fi
+        # o npm ci traz o axe-core, com que os visuais conferem o que o leitor de tela encontra
+        if [ "$BROWSER" != false ]; then npm ci --no-audit --no-fund && pip install -q playwright && python -m playwright install --with-deps "${BROWSER/true/chromium}"; fi
     - name: Build the module
       shell: bash
       env:

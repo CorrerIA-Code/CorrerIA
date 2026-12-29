@@ -41,11 +41,11 @@ class TestInstrucoes(unittest.TestCase):
     def test_so_responde_e_so_sobre_os_apps(self):
         hist = [{"papel": "eu", "texto": f"pergunta {n}"} for n in range(30)] + [{"papel": "ia", "texto": "resposta"}, {"papel": "eu", "texto": "Quanto gastei?"}]
         t = chat.instrucoes_whatsapp(self.d(), hist, "Ana Exemplo", HOJE)
-        self.assertIn("WhatsApp da CorrerIA Code", t)
+        self.assertIn("WhatsApp do CorrerIA", t)
         self.assertIn("com todos os acentos e o ç (você, às, não, alimentação)", t, "1.78.0: com os acentos (uma IA respondia sem eles)")
         self.assertIn("Quem está conversando: Ana.", t)
         self.assertIn("*negrito* com um asterisco", t)
-        self.assertIn("só com os apps da CorrerIA Code", t, "outros assuntos, não (a regra da Meta)")
+        self.assertIn("só com os módulos do CorrerIA", t, "outros assuntos, não (a regra da Meta)")
         self.assertIn("ainda não dá para lançar, pagar nem mudar um saldo", t)
         self.assertIn("Mercado Bom", t, "com os dados do app")
         self.assertTrue(t.rstrip().endswith('{"resposta":""}'), "só a resposta, sem ações")

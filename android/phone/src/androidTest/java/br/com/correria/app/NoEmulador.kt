@@ -18,6 +18,7 @@ import androidx.webkit.WebViewFeature
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -114,7 +115,11 @@ abstract class NoEmulador {
     protected fun foto(nome: String) {
         ui.waitForIdle(1000)
         ui.executeShellCommand("screencap -p /sdcard/Pictures/correria-$nome.png")
+        if (!nome.startsWith("falhou")) assertAccessible(nome)
     }
+
+    /** Em cada tela fotografada, a conferência de acessibilidade do Google não acha erro. */
+    private fun assertAccessible(screen: String) = assertEquals(screen, "", AccessibilityCheck.problems(inst).joinToString("\n"))
 
     /** O que a página do site responde. */
     protected fun js(codigo: String): String {

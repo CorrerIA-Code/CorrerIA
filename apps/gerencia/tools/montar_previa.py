@@ -23,6 +23,8 @@ campos = Path(os.path.join(W, "textareas.js")).read_text(encoding="utf-8")
 dobrar = Path(os.path.join(W, "dobrartudo.js")).read_text(encoding="utf-8")
 # a tela numa aba nova pelo botão do meio (o mesmo arquivo dos outros apps)
 abanova = Path(os.path.join(W, "abanova.js")).read_text(encoding="utf-8")
+# as teclas do computador e o que a tela diz ao leitor de tela (os mesmos arquivos dos outros apps)
+accessibility, keys = (Path(os.path.join(W, name)).read_text(encoding="utf-8") for name in ("accessibility.js", "teclas.js"))
 # o que a casa tem, com ou sem o Home Assistant (o mesmo arquivo dos outros apps)
 appsdosite = Path(os.path.join(W, "appsdosite.js")).read_text(encoding="utf-8")
 # o Abrir do «Como faço para…?» (o mesmo arquivo dos outros apps)
@@ -54,7 +56,7 @@ html = f'''<!doctype html>
 <style>
 {css}
 </style>
-<main id="app" aria-live="polite"></main>
+<main id="app"></main>
 <nav id="nav" aria-label="Menu principal"><div class="in"></div></nav>
 <div id="folhas"></div>
 <div id="toast" role="status"></div>
@@ -68,6 +70,12 @@ html = f'''<!doctype html>
 </script>
 <script>
 {campos}
+</script>
+<script>
+{accessibility}
+</script>
+<script>
+{keys}
 </script>
 <script>
 {abanova}

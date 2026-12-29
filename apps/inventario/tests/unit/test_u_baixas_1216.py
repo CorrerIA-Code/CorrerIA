@@ -24,7 +24,7 @@ class TestFrases(UnitBase):
             self.assertEqual(achou, [], arq)
 
     def test_o_app(self):
-        """Todo app da família é «o»: o CronologIA, o MemorIA, o EconomIA… (a CorrerIA Code, a marca, é «a»)"""
+        """Todo app da família é «o»: o CronologIA, o MemorIA, o EconomIA…"""
         errado = re.compile(r"\b(?:[Aa]|[Dd]a|[Nn]a|[Pp]ela|[Àà]) (?:CronologIA|MemorIA|EconomIA|OdisseIA|GerencIA|ResolvIA|InventarIA|CorrerIA)\b(?! Code)")
         for nome, texto in (("a tela", helpers.screen_source()), ("requests_inventario.py", le("app", "ai", "requests_inventario.py")), ("DOCS.md", le("DOCS.md")), ("README.md", le("README.md"))):
             self.assertEqual([m.group(0) for m in errado.finditer(texto)], [], nome)

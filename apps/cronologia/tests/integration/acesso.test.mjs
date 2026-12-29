@@ -66,7 +66,7 @@ describe("Quem abre este app, no servidor", () => {
     const antes = ouviu.length;
 
     const post = (body) => ({ method: "POST", body });
-    for (const [rota, mais] of [["/cronologia.js"], ["/api/export/json"], ["/api/export/ics"], ["/api/relatorio"], ["/api/relatorio.pdf"], ["/api/folha-medica"], ["/api/anexos?chave=x"], ["/api/acesso"], ["/api/import", post("{}")], ["/api/chat", post("{}")], ["/api/extract", post("{}")], ["/api/acesso", post('{"todos":true}')]]) {
+    for (const [rota, mais] of [["/cronologia.js"], ["/api/export/json"], ["/api/export/ics"], ["/api/relatorio"], ["/api/relatorio.pdf"], ["/api/folha-medica"], ["/api/anexos?chave=x"], ["/api/acesso"], ["/api/etiqueta/toque", post("{}")], ["/api/import", post("{}")], ["/api/chat", post("{}")], ["/api/extract", post("{}")], ["/api/acesso", post('{"todos":true}')]]) {
       const r = await pega(rota, "u-tablet", mais);
       assert.deepEqual([r.status, await r.json()], [403, NAO], rota);
     }

@@ -1,0 +1,12 @@
+{
+  "name": "correria-nvda",
+  "private": true,
+  "type": "module",
+  "description": "Só para a ação NVDA do GitHub: ouve o que o leitor de tela diz nas prévias. Nada daqui vai em um app.",
+  "devDependencies": {
+    "@guidepup/guidepup": "0.41.1",
+    "@guidepup/playwright": "0.22.0",
+    "@guidepup/setup": "0.30.0",
+    "@playwright/test": "1.65.2"
+  }
+}

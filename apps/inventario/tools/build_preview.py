@@ -37,6 +37,7 @@ abrecaminho = Path(f"{WEB}/abrecaminho.js").read_text(encoding="utf-8")
 semcorte = Path(f"{WEB}/semcorte.js").read_text(encoding="utf-8")
 # o código de barras de um produto, com a validade e o lote (o mesmo arquivo do EconomIA)
 gs1 = Path(f"{WEB}/gs1.js").read_text(encoding="utf-8")
+tag_reader = Path(f"{WEB}/tag-reader.js").read_text(encoding="utf-8")
 # o fundo e os cartões do tema do Home Assistant (o mesmo arquivo dos outros apps)
 tema = Path(f"{WEB}/hatema.js").read_text(encoding="utf-8")
 prev = Path(f"{ROOT}/preview/preview.js").read_text(encoding="utf-8")
@@ -96,6 +97,9 @@ page = f"""<meta charset="utf-8">
 </script>
 <script>
 {gs1}
+</script>
+<script>
+{tag_reader}
 </script>
 <script>
 {prev}

@@ -382,7 +382,7 @@ describe("suggest: the page", () => {
     const p = dated();
     const { html: h } = render(p._renderSuggest());
     // the notebook page and the summary in the same .home-top, before the cards
-    assert.match(h, /<div class="home-top"><div class="hero">Folha 4<\/div><div class="busca-linha agora-linha"><form class="home-search"><\/form>.*?<\/div><section class="panel home-resumo" id="home-resumo">\s*<div class="mais-head">.*?<h2>Resumo<\/h2><\/div>\s*<dl class="facts">/); // O Procurar em cima do resumo; Com o Abrir tudo ao lado; Os três na mesma grade
+    assert.match(h, /<div class="home-top"><div class="hero">Folha 4<\/div><div class="busca-linha agora-linha"><form class="home-search"><\/form>.*?<\/div><section class="panel home-resumo" id="home-resumo">\s*<div class="mais-head">.*?<h2>Resumo<\/h2><\/div>\s*<div class="facts">/); // O Procurar em cima do resumo; Com o Abrir tudo ao lado; Os três na mesma grade
     assert.ok(h.indexOf('class="home-top"') < h.indexOf('class="now-cards"'));
     const facts = p._renderHomeFacts(p._visible());
     // one row a fact: what is late (the first one and how many), for today, the next deadline (its day) and the fullest list

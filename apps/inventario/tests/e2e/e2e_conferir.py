@@ -54,7 +54,7 @@ async def body(r, p):
     await r.open(pg, "#/c/sala", ".rhead-acts")
     r.eq(await pg.evaluate(STATS), ["12 itens", "3 fotos"], "nunca conferido: nada no alto do cômodo")
     r.eq([await pg.locator(".rhead-acts .btn").all_text_contents(), await pg.evaluate("(() => { const [a, b] = [...document.querySelectorAll('.rhead-acts .btn')].map((x) => x.getBoundingClientRect()), v = document.querySelector('.rhead').getBoundingClientRect(); return [Math.round(b.right - a.left - v.width), Math.round(a.width - b.width), a.top === b.top, Math.round(a.height)]; })()")],
-         [["Conferir", "Imprimir etiqueta"], [0, 0, True, 50]], "o Conferir ao lado do Imprimir etiqueta (1.226.0), de lado a lado no celular")
+         [["Conferir", "Imprimir etiqueta", "Etiqueta de encostar"], [0, 0, True, 50]], "o Conferir ao lado do Imprimir etiqueta (1.226.0), de lado a lado no celular")
     await pg.click(".rhead-acts .btn")
     await pg.wait_for_selector(".conf-li")
     r.eq((await pg.evaluate("location.hash"), await pg.text_content("h1.page-title"), (await pg.text_content(".uplink")).strip(), await pg.evaluate("document.querySelector('h1.page-title use').getAttribute('href')")),
@@ -296,7 +296,8 @@ async def body(r, p):
         ctx, pg = await r.page(b, size, esq, accent="ouro")
         await r.open(pg, "#/c/sala", ".rhead-acts")
         larg = await pg.evaluate("Math.round(document.querySelector('.rhead-acts .btn').getBoundingClientRect().width)")
-        r.check((larg == 280) if size in ("t1000", "pc") else larg >= 280, f"{size}: o Conferir com {larg} px")
+        # com 1000 px e a barra lateral, os três botões dividem uma linha só (o semcorte.js)
+        r.check({"pc": larg == 280, "t1000": larg == 206}.get(size, larg >= 280), f"{size}: o Conferir com {larg} px")
         vaos = await pg.evaluate("""() => { const q = [...document.querySelectorAll('.rhead .stats > *')].map((e) => e.getBoundingClientRect()), l = [...new Set(q.map((x) => Math.round(x.top)))];
           return l.slice(1).map((t) => Math.round(t - Math.max(...q.filter((x) => Math.round(x.top) < t).map((x) => x.bottom)))); }""")
         r.check(all(v <= 6 for v in vaos), f"{size}: as linhas do que há no cômodo, juntas ({vaos})")

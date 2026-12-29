@@ -8,7 +8,7 @@ import tempfile
 import time
 
 sys.path.insert(0, "/app")
-import chrome  # noqa: E402
+from integrations import chrome  # noqa: E402
 
 
 def rodando():

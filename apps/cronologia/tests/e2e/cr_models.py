@@ -124,7 +124,7 @@ async def main():
             check(await a.locator(".meds-alert", has_text="Xarope").count() == 0, "no more warning for Xarope")
         # Tomei in the app + Desfazer (the cat's: "Tomado", not "Tomei")
         gb = a.locator(".dose", has_text="Suplemento").locator(".dose-btn")
-        check((await gb.inner_text()).strip() == "Tomado" and await gb.get_attribute("aria-label") == "Mimi tomou: Suplemento de exemplo", f"someone else's dose: Tomado ({(await gb.inner_text()).strip()})")
+        check((await gb.inner_text()).strip() == "Tomado" and await gb.get_attribute("aria-label") == "Tomado: Suplemento de exemplo, Mimi", f"someone else's dose: Tomado ({(await gb.inner_text()).strip()})")
         gs = (await a.locator(".dose", has_text="Suplemento").locator(".dose-tx small").inner_text()).strip()
         check(gs.startswith("Dose: 1/2 sachê"), f"the dose says Dose: ({gs})")
         await a.locator(".dose", has_text="Suplemento").locator(".dose-btn").click()

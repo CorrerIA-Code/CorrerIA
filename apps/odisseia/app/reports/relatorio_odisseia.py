@@ -621,7 +621,7 @@ def gerar_pdf(r, cor="#B99BFF", tinta=None, ordem=(), ocultos=()):
     doc = pdf.Documento(titulo + " · OdisseIA", "OdisseIA")
     M = 40
     W = doc.largura_pagina - 2 * M
-    FIM = doc.altura_pagina - 64  # o pé: uma linha e a marca da CorrerIA Code
+    FIM = doc.altura_pagina - 64  # o pé: uma linha e a marca CorrerIA Code
     y = [M]
     claro = pdf_partes.tom(A, 0.16)
 
@@ -643,7 +643,8 @@ def gerar_pdf(r, cor="#B99BFF", tinta=None, ordem=(), ocultos=()):
     def novo():
         doc.nova_pagina()
         y[0] = M
-        doc.texto(M, y[0] + 10, titulo + " · OdisseIA", 9, False, MUT)
+        with doc.artifact():
+            doc.texto(M, y[0] + 10, titulo + " · OdisseIA", 9, False, MUT)
         y[0] += 26
 
     def cabe(h):
@@ -661,6 +662,7 @@ def gerar_pdf(r, cor="#B99BFF", tinta=None, ordem=(), ocultos=()):
             x = M + k * (tw + gap)
             doc.retangulo(x, y[0], tw, 66, borda=LIN, raio=8)
             doc.icone_quadro(x + 10, y[0] + 9, 17, ICONES[n["icone"]], T, claro)
+            doc.begin("P")
             doc.texto(x + 33, y[0] + 21, pdf.cortar(n["nome"], tw - 43, 9), 9, False, MUT)
             doc.texto(x + 12, y[0] + 45, str(n["valor"]), 17, True, FG)
             if n.get("de"):  # quantos de quantos: a barra fina do feito sobre o total
@@ -669,28 +671,33 @@ def gerar_pdf(r, cor="#B99BFF", tinta=None, ordem=(), ocultos=()):
                 doc.retangulo(bx, y[0] + 38, max(2, bw * n["valor"] / n["de"]), 4, fundo=A, raio=2)
             if n.get("sub"):
                 doc.texto(x + 12, y[0] + 58, pdf.cortar(n["sub"], tw - 24, 7.5), 7.5, False, MUT)
+            doc.end()
         y[0] += 80
 
     def grafico(g, x, top, w, h):
         doc.retangulo(x, top, w, h, borda=LIN, raio=8)
         ix, iw = x + 12, w - 24
         doc.icone_quadro(ix, top + 7, 17, ICONES[g["icone"]], T, claro)
-        doc.texto(ix + 24, top + 20, pdf.cortar(g["titulo"], iw - 24, 12.5, True), 12.5, True, FG)
+        doc.texto(ix + 24, top + 20, pdf.cortar(g["titulo"], iw - 24, 12.5, True), 12.5, True, FG, tag="H2")
         cy = top + 32
         linhas_f = frase_pdf(g, iw)
+        doc.begin("P")
         for j, ln in enumerate(linhas_f):  # A frase do bom ou do ruim, na cor do sinal
             doc.texto(ix, cy + 8 + j * LIN_F, ln, 8.5, g["sinal"] != "neutro", pdf.cor_rgb(SINAL[g["sinal"]]) if g["sinal"] in SINAL else MUT)
+        doc.end()
         cy += len(linhas_f) * LIN_F + (4 if linhas_f else 0)
         if g.get("vazio"):  # O gráfico ainda sem dados
-            for j, ln in enumerate(pdf.quebrar(g["vazio"], iw, 8.5)[:3]):
-                doc.texto(ix, cy + 8 + j * LIN_F, ln, 8.5, False, MUT)
+            with doc.tag("P"):
+                for j, ln in enumerate(pdf.quebrar(g["vazio"], iw, 8.5)[:3]):
+                    doc.texto(ix, cy + 8 + j * LIN_F, ln, 8.5, False, MUT)
             return
         if "parados" in g:  # O que está parado, o mais parado primeiro
             for x in g["parados"]:
                 lado = f"{x['onde']} · há {x['ha']}"
                 lw = pdf.largura(lado, 8.5) + 10
-                doc.texto(ix, cy + 13, pdf.cortar(x["nome"], iw - lw, 9.5, True), 9.5, True, FG)
-                doc.texto(ix + iw, cy + 13, lado, 8.5, False, MUT, "direita")
+                with doc.tag("P"):
+                    doc.texto(ix, cy + 13, pdf.cortar(x["nome"], iw - lw, 9.5, True), 9.5, True, FG)
+                    doc.texto(ix + iw, cy + 13, lado, 8.5, False, MUT, "direita")
                 doc.linha(ix, cy + LIN_G - 2, ix + iw, cy + LIN_G - 2, LIN2, 0.6)
                 cy += LIN_G
             if g["n"] > len(g["parados"]):
@@ -702,6 +709,7 @@ def gerar_pdf(r, cor="#B99BFF", tinta=None, ordem=(), ocultos=()):
             cw = iw / len(cs)
             base = cy + 82
             ENT = pdf_partes.tom(MUT, 0.45)
+            doc.begin("Figure", alt=f"{g['titulo']}: " + "; ".join(f"{c['rotulo']}, {plural(c['entrou'], 'entrou', 'entraram')} e {plural(c['n'], 'concluído', 'concluídos')}" for c in cs))
             for k, c in enumerate(cs):
                 bw = cw * 0.3
                 for j, (v, cl) in enumerate(((c["entrou"], ENT), (c["n"], A))):
@@ -710,6 +718,7 @@ def gerar_pdf(r, cor="#B99BFF", tinta=None, ordem=(), ocultos=()):
                     if v:
                         doc.retangulo(bx, base - v / mx * 62, bw, v / mx * 62, fundo=cl, raio=2)
                 doc.texto(ix + k * cw + cw / 2, base + 12, c["rotulo"], 7.5, False, MUT, "centro")
+            doc.end()
             lx = ix
             for nome, v, cl in (("Entraram", g["entraram"], ENT), ("Concluídos", g["total"], A)):
                 doc.retangulo(lx, base + 21, 8, 8, fundo=cl, raio=2)
@@ -722,6 +731,7 @@ def gerar_pdf(r, cor="#B99BFF", tinta=None, ordem=(), ocultos=()):
             mx = max([c["n"] for c in cs] + [1])
             cw = iw / len(cs)
             base = cy + 82
+            doc.begin("Figure", alt=f"{g['titulo']}: " + "; ".join(f"{c['rotulo']}, {c['n']}" for c in cs))
             for k, c in enumerate(cs):
                 bx, bw = ix + k * cw + cw * 0.2, cw * 0.6
                 bh = (c["n"] / mx) * 62 if c["n"] else 0
@@ -731,19 +741,23 @@ def gerar_pdf(r, cor="#B99BFF", tinta=None, ordem=(), ocultos=()):
                 if c["n"]:
                     doc.texto(bx + bw / 2, cy + 13, str(c["n"]), 9, True, FG, "centro")
                 doc.texto(bx + bw / 2, base + 12, c["rotulo"], 7.5, False, MUT, "centro")
+            doc.end()
             return
         mx = max([l["n"] for l in g["linhas"]] + [1])
         if g.get("placar"):  # Quem vê mais, a bolinha na cor da pessoa com a inicial, a conta e a barra; o da frente marcado
             for l in g["linhas"]:
                 cl = pdf.cor_rgb(CORES[l["pcor"]])
                 doc.retangulo(ix, cy + 1, 16, 16, fundo=cl, raio=8)
-                doc.texto(ix + 8, cy + 12.5, l["nome"][:1].upper(), 8.5, True, (1, 1, 1), "centro")
+                with doc.artifact():
+                    doc.texto(ix + 8, cy + 12.5, l["nome"][:1].upper(), 8.5, True, (1, 1, 1), "centro")
                 val = plural(l["n"], *g["unidade"])
                 nw = pdf.largura(pdf.cortar(l["nome"], iw - 120, 9.5, True), 9.5, True)
+                doc.begin("P")
                 doc.texto(ix + 22, cy + 9, pdf.cortar(l["nome"], iw - 120, 9.5, True), 9.5, True, FG)
                 if l.get("lider"):
                     doc.texto(ix + 28 + nw, cy + 9, "na frente", 7.5, True, T)
                 doc.texto(ix + iw, cy + 9, val, 9.5, True, FG, "direita")
+                doc.end()
                 if len(g["linhas"]) > 1:
                     doc.retangulo(ix + 22, cy + 13.5, iw - 22, 4, fundo=LIN2, raio=2)
                     doc.retangulo(ix + 22, cy + 13.5, max(2, (iw - 22) * l["n"] / mx), 4, fundo=cl, raio=2)
@@ -752,9 +766,10 @@ def gerar_pdf(r, cor="#B99BFF", tinta=None, ordem=(), ocultos=()):
         for l in g["linhas"]:
             val, pv = str(l["n"]), l["parte"]
             vw = max(pdf.largura(val, 10, True), pdf.largura(pv, 7.5)) + 10
-            doc.texto(ix, cy + 9, pdf.cortar(l["nome"], iw - vw - 4, 9.5, True), 9.5, True, FG)
-            doc.texto(ix + iw, cy + 9, val, 10, True, FG, "direita")
-            doc.texto(ix + iw, cy + 18.5, pv, 7, False, MUT, "direita")
+            with doc.tag("P"):
+                doc.texto(ix, cy + 9, pdf.cortar(l["nome"], iw - vw - 4, 9.5, True), 9.5, True, FG)
+                doc.texto(ix + iw, cy + 9, val, 10, True, FG, "direita")
+                doc.texto(ix + iw, cy + 18.5, pv, 7, False, MUT, "direita")
             bw = iw - vw
             doc.retangulo(ix, cy + 13.5, bw, 4, fundo=LIN2, raio=2)
             cl = pdf.cor_rgb(CORES[l["cor"]]) if l.get("cor") in CORES else MUT if "cor" in l else A
@@ -773,8 +788,9 @@ def gerar_pdf(r, cor="#B99BFF", tinta=None, ordem=(), ocultos=()):
         hh = 12 + len(txt) * 13
         cabe(hh)
         doc.retangulo(M, y[0], W, hh, borda=laranja, fundo=pdf_partes.tom(laranja, 0.07), raio=8)
-        for j, (ln, neg) in enumerate(txt):
-            doc.texto(M + 12, y[0] + 19 + j * 13, ln, 9.5 if neg else 9, neg, FG if neg else MUT)
+        with doc.tag("P"):
+            for j, (ln, neg) in enumerate(txt):
+                doc.texto(M + 12, y[0] + 19 + j * 13, ln, 9.5 if neg else 9, neg, FG if neg else MUT)
         y[0] += hh + 12
 
     def graficos(gs):
@@ -801,12 +817,16 @@ def gerar_pdf(r, cor="#B99BFF", tinta=None, ordem=(), ocultos=()):
 
         def cabeca(cont=False):
             doc.icone_quadro(M, y[0], 18, ICONES[s["icone"]], T, claro)
-            doc.texto(M + 26, y[0] + 14, s["nome"] + (" (continuação)" if cont else ""), 14, True, FG)
+            doc.texto(M + 26, y[0] + 14, s["nome"] + (" (continuação)" if cont else ""), 14, True, FG, tag="H2")
             doc.texto(M + W, y[0] + 14, plural(len(s["titulos"]), "título", "títulos"), 9, False, MUT, "direita")
             doc.linha(M, y[0] + 24, M + W, y[0] + 24, A, 1.5)
             y[0] += 32
+            if not cont:
+                doc.begin("Table")
+            doc.begin("TR", cell="TH")
             for xx, t, al in ((M, "TÍTULO", "esquerda"), (x_ano, "ANO", "esquerda"), (x_sit, "SITUAÇÃO", "esquerda"), (x_data, "DESDE", "direita")):
                 doc.texto(xx, y[0] + 6, t, 7, True, MUT, al, espaco=0.6)
+            doc.end()
             y[0] += 10
         cabeca()
         for t in s["titulos"]:
@@ -814,17 +834,22 @@ def gerar_pdf(r, cor="#B99BFF", tinta=None, ordem=(), ocultos=()):
             hh = 10 + len(nome) * 13 + (10 if t["categoria"] else 0)
             if y[0] + hh > FIM:
                 novo()
-                cabeca(True)
+                with doc.artifact():  # o título e as colunas de novo são só para os olhos
+                    cabeca(True)
+            doc.begin("TR", "TD")
             for j, ln in enumerate(nome):
                 doc.texto(M, y[0] + 15 + j * 13, ln, 10.5, False, FG)
             if t["categoria"]:
                 doc.retangulo(M, y[0] + 9 + len(nome) * 13, 5, 5, fundo=pdf.cor_rgb(CORES.get(t["cor"], "#5b6573")), raio=2.5)
                 doc.texto(M + 9, y[0] + 14 + len(nome) * 13, t["categoria"], 8, False, MUT)
+            doc.end()
             doc.texto(x_ano, y[0] + 15, str(t["ano"]), 9.5, False, FG)
             doc.texto(x_sit, y[0] + 15, t["situacao"] + (f" · {t['ep']}" if t["ep"] else ""), 9.5, t["visto"], T if t["visto"] else FG)
             doc.texto(x_data, y[0] + 15, t["data"], 9, False, MUT, "direita")
+            doc.end()
             y[0] += hh
             doc.linha(M, y[0], M + W, y[0], LIN2, 0.6)
+        doc.end()  # a tabela
         y[0] += 18
 
     # Os cartões na ordem da casa, sem os escondidos, como na tela; os gráficos seguidos ficam juntos no mosaico

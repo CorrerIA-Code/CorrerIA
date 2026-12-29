@@ -1,4 +1,4 @@
-// O JavaScript da CorrerIA (tools/check.py). As telas dos cinco apps em Python são módulos, que o tools/build.py junta num arquivo só.
+// O JavaScript do CorrerIA (tools/check.py). As telas dos cinco apps em Python são módulos, que o tools/build.py junta num arquivo só.
 import globals from "globals";
 
 const armadilhas = {

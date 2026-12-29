@@ -37,7 +37,7 @@ async def main():
             await pg.wait_for_timeout(1200)
             await abrir_mais(pg, "integracoes")
             card = pg.locator('section[aria-labelledby="h-correria"]')
-            check(await card.is_visible(), "o quadro da CorrerIA aparece, mesmo com a IA desligada")
+            check(await card.is_visible(), "o quadro do CorrerIA aparece, mesmo com a IA desligada")
             check(await pg.text_content("#correriaTxt") == "Veja e mude a lista de compras pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA." and not await pg.is_checked("#correria")
                   and await pg.locator("#correriaUso").is_hidden(), "começa desligado (embaixo da chave, o que faz)")
             check(not os.path.exists(arq), "desligado: sem arquivo")
@@ -60,7 +60,7 @@ async def main():
             check(t.startswith("Último uso: Claude, hoje ") and await pg.text_content("#correriaTxt") == "Veja e mude a lista de compras pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.", f"o último uso no quadro ({t})")
             await pg.click('.tabbar [data-view="lista"]')
             check("Pão de forma" in await pg.text_content("#v-lista"), "o item aparece na Minha lista")
-            # a página grava depois: o item fica e a CorrerIA continua ligada
+            # a página grava depois: o item fica e o CorrerIA continua ligado
             await pg.reload()
             await pg.wait_for_timeout(1200)
             await abrir_mais(pg, "integracoes")

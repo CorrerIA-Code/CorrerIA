@@ -1,8 +1,10 @@
 // A Etiqueta de encostar no Opções da rotina e do remédio: Ler agora, encostar o celular na etiqueta, e daí em diante cada toque marca Feito em nome
-// de quem encostou (integrations/etiquetas.js). No Editar ela vale na hora, como os Anexos; no Adicionar, vai junto ao salvar.
+// de quem encostou (integrations/etiquetas.js). No Editar ela vale na hora, como os Anexos; no Adicionar, vai junto ao salvar. Quem lê é o aplicativo
+// do Android (tagReader) ou, fora dele, o do Home Assistant.
 import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
-import { LER_MS, etiquetaDo } from "../../../../rootfs/app/services/etiqueta.js";
+import { LER_MS, chaveDaEtiqueta, etiquetaDo } from "../../../../rootfs/app/services/etiqueta.js";
+import "../../shared/tag-reader.js"; // os passos do Ler agora no aplicativo do Android (o mesmo arquivo no InventarIA)
 import { naoDeu } from "../../helpers/util.js";
 
 const icon = (name) =>
@@ -10,34 +12,69 @@ const icon = (name) =>
 
 export const EtiquetaMixin = (Base) =>
   class extends Base {
-    /** A etiqueta do item da janela; "" sem nenhuma. Quem lê é o Home Assistant: sem ele, nada dela aparece. */
+    /** A etiqueta do item da janela; "" sem nenhuma. */
     _etiquetaDe(f) {
-      if (!window.appsDoSite.casa().aparelhos) return "";
       if (f.mode !== "edit") return f.etiqueta || "";
       return (this._ix().etiquetas || {})[etiquetaDo(f.raw)] || "";
     }
 
     _renderEtiqueta(f) {
       const { ha, aparelhos } = window.appsDoSite.casa();
-      if (!aparelhos) return nothing;
+      const inApp = window.tagReader.available();
       const lendo = this._etq && this._etq.form === f.uid + f.kind;
+      const step = (lendo && this._etq.reading && this._etq.reading.step) || {};
       const tem = this._etiquetaDe(f);
+      const what = f.kind === "remedio" ? "a dose" : "Feito";
       const hint = lendo
-        ? "Encoste o celular na etiqueta. Etiqueta nova? Grave antes nas Tags do Home Assistant."
+        ? step.hint || "Encoste o celular na etiqueta. Etiqueta nova? Grave antes nas Tags do Home Assistant."
         : tem
-          ? `Encostar o celular marca ${f.kind === "remedio" ? "a dose" : "Feito"} em nome de quem ${ha ? "encostou" : f.kind === "remedio" ? "toma" : "faz"}.`
-          : `Encoste o celular numa etiqueta NFC para marcar ${f.kind === "remedio" ? "a dose" : "Feito"}.`;
-      return html`<div class="row" data-etiqueta>
+          ? `Encostar o celular marca ${what} em nome de quem ${ha || inApp || !aparelhos ? "encostou" : f.kind === "remedio" ? "toma" : "faz"}.`
+          : inApp || aparelhos
+            ? `Encoste o celular numa etiqueta NFC para marcar ${what}.`
+            : `Encostar o celular numa etiqueta NFC marca ${what}. ${window.tagReader.needsApp()}`;
+      return html`<div class="row ${step.button ? "two-buttons" : ""}" data-etiqueta>
         <div class="grow"><div class="label">Etiqueta de encostar</div><div class="hint" role="status">${hint}</div></div>
+        ${step.button ? html`<button type="button" class="btn outline sm" @click=${() => this._etq.reading.press()}>${icon("nfc")}<span>${step.button}</span></button>` : nothing}
         ${lendo
           ? html`<button type="button" class="btn outline sm" @click=${() => this._etiquetaPara()}>${icon("x")}<span>Cancelar</span></button>`
           : tem
             ? html`<button type="button" class="btn outline sm" @click=${() => this._etiquetaMuda(f, "")}>${icon("x")}<span>Tirar</span></button>`
-            : html`<button type="button" class="btn outline sm" @click=${() => this._etiquetaLe(f)}>${icon("nfc")}<span>Ler agora</span></button>`}
+            : inApp || aparelhos
+              ? html`<button type="button" class="btn outline sm" @click=${() => (inApp ? this._readTagInApp(f) : this._etiquetaLe(f))}>${icon("nfc")}<span>Ler agora</span></button>`
+              : nothing}
       </div>`;
     }
 
-    /** O Ler agora: espera a etiqueta. O celular que lê pode perder a conexão por um instante: o mesmo pedido continua. */
+    /** O Ler agora no aplicativo do Android, que também grava a etiqueta em branco. */
+    async _readTagInApp(f) {
+      const known = [...Object.values(this._ix().etiquetas || {}), f.etiqueta].filter(Boolean);
+      const reading = window.tagReader.start({ known, change: () => this.requestUpdate() });
+      const mine = (this._etq = { form: f.uid + f.kind, reading });
+      this.requestUpdate();
+      let tag = null;
+      let failure = null;
+      try {
+        tag = await reading.done;
+      } catch (err) {
+        failure = err;
+      }
+      if (this._etq !== mine) return;
+      this._etq = null;
+      this.requestUpdate();
+      if (failure) return this._showToast(failure.message);
+      if (!tag) return this._showToast("Nenhuma etiqueta encostada em 1 minuto");
+      await this._etiquetaMuda(this._form, tag, this._tagOwner(tag));
+    }
+
+    /** O nome do item que já usa a etiqueta; "" sem nenhum. */
+    _tagOwner(tag) {
+      const ix = this._ix();
+      const [key] = Object.entries(ix.etiquetas || {}).find(([, t]) => t === tag) || [];
+      const item = key && (ix.catalog || []).find((c) => chaveDaEtiqueta(c.kind, c.summary, c.who) === key);
+      return item ? item.summary : "";
+    }
+
+    /** O Ler agora pelo Home Assistant: espera a etiqueta. O celular que lê pode perder a conexão por um instante: o mesmo pedido continua. */
     async _etiquetaLe(f) {
       const minha = (this._etq = { form: f.uid + f.kind, pedido: Math.random().toString(36).slice(2).padEnd(8, "0"), ate: Date.now() + LER_MS });
       this.requestUpdate();
@@ -66,7 +103,8 @@ export const EtiquetaMixin = (Base) =>
       const l = this._etq;
       this._etq = null;
       this.requestUpdate();
-      if (l) this.api.pararEtiqueta(l.pedido).catch(() => {});
+      if (l && l.reading) l.reading.cancel();
+      else if (l) this.api.pararEtiqueta(l.pedido).catch(() => {});
     }
 
     /** Liga ("" tira) a etiqueta; de: o item que a usava. */

@@ -543,7 +543,7 @@
       d.rooms.sort((a, b) => kindRank(a) - kindRank(b) || a.order - b.order).forEach((x, i) => { x.order = i; });
       return { rooms: clone(d.rooms), rev: bump() };
     }
-    // 1.225.0: o Conferir de um cômodo (as contas do conferencia.py, encurtadas)
+    if ((m = path.match(/^api\/rooms\/([^/]+)\/etiqueta$/)) && method === "PUT") { const r = room(d, decodeURIComponent(m[1])), z = body.zona || ""; r.etiquetas = [...(r.etiquetas || []).filter((t) => t.zona !== z), ...(body.codigo ? [{ codigo: body.codigo, zona: z }] : [])]; return { room: clone(r), rev: bump(), de: "" }; }
     if ((m = path.match(/^api\/rooms\/([^/]+)\/conferir$/)) && method === "POST") {
       const r = room(d, decodeURIComponent(m[1]));
       if (!r) fail("Este cômodo não existe mais.", 404);

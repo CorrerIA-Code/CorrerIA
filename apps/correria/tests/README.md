@@ -79,8 +79,22 @@ mede (`COBERTURA_TELA`) e o `--juntar` só junta.
 | `test_tela_pessoas_cor.py` | o Quem recebe com a cor da CronologIA: o pontinho, o fundo e a borda na cor quando marcada, a pessoa sem cor como antes, a régua contra ela, a cor do app igual; 390 e 1280 px, escuro e claro (com `CORRERIA_PRINTS=<pasta>`, os prints) (1.154.0) |
 | `test_tela_estados.py` | a tela nos estados que a casa de teste não tem, com as respostas trocadas no caminho (`page.route`): o WhatsApp e o conector em cada estado (túnel, certificado, porta), os apps, a IA, o Falar e o Uso da IA, os Gráficos (tempo, energia, placar, cartões), as falhas de cada pedido, o aparelho sem armazenamento, o painel do Home Assistant (os links), o editor do quadro e os blocos, a conversa (arquivo, link do app, Desfazer, outro app, a faixa da ronda) e as rondas (a escolha, o aviso, o prazo) |
 | `test_tela_cob_*.py` | cada tela desenhada em muitos estados, numa página só (a tabela de casos do `tela_cob.py`), e os botões um por um: o que o toque manda e o aviso. `config` (as Configurações), `contas` (as contas de fora e os avisos), `ligacoes` (a Alexa, o Programar, os MCPs), `graficos` (os Gráficos, o Relatório e O ano da casa), `conversa` (a Conversa, os Roteiros, a voz e o Voltar), `cheia` (a nota bipada, o Adicionar, as fotos, o YouTube e o Chrome virtual), `botoes` e `outra_versao` (o servidor de outra versão) |
+| `test_screen_lit.py` | a pintura do Lit: a caixa da pergunta, a linha que muda de lugar e o campo continuam os mesmos elementos, o negrito e o itálico da resposta, e nenhum texto do estado vira elemento em nenhuma tela |
 | `test_tela.py` | a tela num Chromium a 390 px: abre na conversa, o Mais (Configurações e Sobre por último), Configurações em abas (guardadas, numa linha até 320 px), Dados (onde ficam, sem o token), Aparência (o tema no aparelho, a cor da casa, a Cor do dia), Uso da IA, configurar e conferir, pausar, webhook e copiar, quem conversa, os apps (o que cada um faz), o conector MCP (ligar, endereço, pedido no alto, aprovar e recusar, conectados, desconectar), Conversar com a IA (texto, sugestão, foto, Falar com um microfone de mentira, sem microfone ou sem fala para texto, conversa guardada, Voltar do celular), últimas mensagens, Sobre, tudo pronto, tema claro e escuro |
 
 Ajuda em `base.py`: `importar_servidor()` (o `server.py` com pastas temporárias), `ServidorFalso` (um servidor HTTP que guarda os pedidos), `MetaFalsa` (a Graph API), `AppFalso` (um app da família com as ferramentas) e `certificado()` (um certificado próprio, como o do Duck DNS). Pessoas e números inventados (Ana, Beto).
 
 O site próprio tem os testes dele, em `site/tests/` (`site/README.md` diz como rodar); no GitHub, a ação **CorrerIA - Site**, só quando a pasta `site` muda.
+
+## À mão: o Spotify com uma conta de verdade
+
+Os testes usam um Spotify e um tocador de mentira (`fake_spotify.py` e o `SDK` do `test_tela_spotify.py`). O que só uma conta Premium prova, em uns cinco minutos:
+
+1. **Entrar**, no computador, pelo endereço https: siga o cartão de **Configurações › Integrações › Spotify** até o **Conectado**. O endereço da barra não pode ficar com o `code=`.
+2. **Tocar aqui**: na Tela cheia, abra o Spotify e toque numa playlist. O som sai do computador, e **Onde tocar** marca **Nesta tela**.
+3. **Outro aparelho**: com o Spotify aberto no celular, abra **Onde tocar**, escolha o celular, mude o volume e passe a música. O cartão mostra a música certa em até 10 segundos.
+4. **Um som de cada vez**: com a música tocando, abra o YouTube. A música para.
+5. **A barra**: recolha o cartão com a música tocando. A capa e o nome ficam embaixo, e o painel, inteiro em cima.
+6. **No aplicativo do Android** (um tablet deitado, de 1100 pixels ou mais), repita o 2. Se o som sair, pronto. Se não, o cartão abre sozinho em **Onde tocar**
+   e diz o motivo: anote a frase, o modelo do tablet e a versão do **Android System WebView**, e repita o 3.
+7. **Sair da conta** nas Configurações: na Tela cheia, o cartão pede para entrar.

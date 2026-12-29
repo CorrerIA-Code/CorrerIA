@@ -111,7 +111,7 @@ try:
             # O título da tela, com o ícone, como as outras
             check(a.locator(".brand-head h1.page-title").inner_text().strip() == "Relatório" and a.locator(".brand-head h1.page-title .page-ic").count() == 1, f"{tag}: o título Relatório, com o ícone")
             corpo = "(el) => el.renderRoot.querySelector('rel-corpo')"
-            tema = a.evaluate(f"(el) => {{ const r = ({corpo})(el).shadowRoot; return [getComputedStyle(r.querySelector('.cab')).backgroundColor, getComputedStyle(r.querySelector('main')).getPropertyValue('--a').trim()]; }}")
+            tema = a.evaluate(f"(el) => {{ const r = ({corpo})(el).shadowRoot; return [getComputedStyle(r.querySelector('.cab')).backgroundColor, getComputedStyle(r.querySelector('.relatorio')).getPropertyValue('--a').trim()]; }}")
             lum = sum(int(x) for x in __import__("re").findall(r"\d+", tema[0])[:3])
             check(lum < 200 if scheme == "dark" else lum > 600, f"{tag}: the report in the theme of the app ({tema[0]})")
             check(tema[1].upper() == accent.upper(), f"{tag}: the color of the app ({tema[1]} {accent})")
@@ -185,7 +185,7 @@ try:
             check('filename="anotacoes-reforma-da-cozinha-' in res.headers.get("content-disposition", ""), f"{tag}: its name ({res.headers.get('content-disposition')})")
             check(a.locator(".rep-tools a.btn").get_attribute("download").startswith("anotacoes-reforma-da-cozinha-"), f"{tag}: download with the name")
             # The order and the hidden cards, on the screen and in the PDF
-            ordem = lambda: a.evaluate("(el) => [...el.renderRoot.querySelector('rel-corpo').shadowRoot.querySelectorAll('main > .resumo, .g, .bloco')].map((x) => x.dataset.g || x.classList[0])")
+            ordem = lambda: a.evaluate("(el) => [...el.renderRoot.querySelector('rel-corpo').shadowRoot.querySelectorAll('.relatorio > .resumo, .g, .bloco')].map((x) => x.dataset.g || x.classList[0])")
             sempre = ["resumo", "parados", "habito", "checklists", "ritmo", "pessoas", "bloco"]
             check(ordem() == sempre and a.locator(".relatorio-tela > :last-child").get_attribute("class") == "now-order", f"{tag}: 1.129.0: the order of always, and the button at the end ({ordem()})")
             vao = a.evaluate("(el) => Math.round(el.renderRoot.querySelector('.relatorio-tela .now-order').getBoundingClientRect().top - el.renderRoot.querySelector('rel-corpo').getBoundingClientRect().bottom)")

@@ -7,6 +7,7 @@ import { handleChat, handleExtract, handleVoice } from "./ai.js";
 import { handleAnexos } from "./attachments.js";
 import { handleData, handleImport, handleExport } from "./data.js";
 import { handleRelatorio, handleFolha } from "./report.js";
+import { handleTagTouch } from "./tag-touch.js";
 import { noteIngress } from "../integrations/presence.js";
 
 const WWW = fileURLToPath(new URL("../www", import.meta.url));
@@ -28,6 +29,7 @@ export function daTela(req, res, url) {
   if ((url.pathname === "/api/folha-medica" || url.pathname === "/api/folha-medica.pdf") && req.method === "GET") return safeAsync(() => handleFolha(url, res, url.pathname.endsWith(".pdf")));
   const exp = url.pathname.match(/^\/api\/export\/(json|csv|zip|banco)$/);
   if (exp && req.method === "GET") return safeAsync(() => handleData(exp[1], res, usuarioDe(req.headers)));
+  if (url.pathname === "/api/etiqueta/toque") return safeAsync(() => handleTagTouch(req, res));
   if (url.pathname === "/api/import" && req.method === "POST") return handleImport(req, res);
   if (url.pathname === "/api/anexos" || url.pathname.startsWith("/api/anexos/")) return safeAsync(() => handleAnexos(req, res, url));
   return telaEstatica(req, res, url);

@@ -16,6 +16,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextClock
 import android.widget.TextView
+import br.com.correria.app.ScreenReader
 import kotlin.math.roundToInt
 
 private const val CABE = LinearLayout.LayoutParams.WRAP_CONTENT
@@ -143,7 +144,7 @@ class Visual(private val tela: Activity) {
         })
     }
 
-    fun encher(p: ScrollView, filhos: List<View>) {
+    fun encher(p: ScrollView, filhos: List<View>) = ScreenReader.keepPlace(p) {
         val c = p.getChildAt(0) as LinearLayout
         c.removeAllViews()
         for (f in filhos) {

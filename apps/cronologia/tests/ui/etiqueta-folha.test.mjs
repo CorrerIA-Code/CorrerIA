@@ -95,15 +95,20 @@ describe("a Etiqueta de encostar", () => {
     await espera(5);
     assert.match(app._toast.text, /^Não consegui guardar a etiqueta/);
   });
-  it("no site: sem o Home Assistant ela some, com o aparelho junto; só com os aparelhos dele, quem fez é o do item", async (t) => {
+  it("no site: sem o Home Assistant, num navegador, diz que precisa do aplicativo; só com os aparelhos dele, quem fez é o do item", async (t) => {
     const app = await novoApp();
     const { raw, cal } = edita(app, "remedio");
     await app.api.guardarEtiqueta(cal, raw.uid, "t7");
     await espera(30);
     const s = { base: "site" };
     t.after(noSite(s));
-    assert.equal(render(linha(app)).html, "");
-    assert.doesNotMatch(text(app._renderEstoqueForm(app._form)), /etiqueta/i);
+    assert.match(dito(app), /marca a dose em nome de quem encostou\. Tirar$/);
+    assert.match(text(app._renderEstoqueForm(app._form)), /^Opções · .*com etiqueta/);
+    await app.api.guardarEtiqueta(cal, raw.uid, "");
+    await espera(30);
+    assert.match(dito(app), /^Etiqueta de encostar Encostar o celular numa etiqueta NFC marca a dose\. Para usar, abra no aplicativo CorrerIA do Android\.$/);
+    await app.api.guardarEtiqueta(cal, raw.uid, "t7");
+    await espera(30);
     s.aparelhos = true;
     assert.match(dito(app), /marca a dose em nome de quem toma\. Tirar$/);
     app._closeSheet();
@@ -111,10 +116,51 @@ describe("a Etiqueta de encostar", () => {
     assert.match(text(app._renderKindForm()), /Opções Pular feriados .*Etiqueta de encostar .*Aparelho /);
     s.aparelhos = false;
     assert.match(text(app._renderKindForm()), /Opções Pular feriados No feriado nacional, não fica pendente nem atrasada\./);
-    assert.doesNotMatch(text(app._renderKindForm()), /Etiqueta de encostar|Aparelho /);
+    assert.match(text(app._renderKindForm()), /marca Feito\. Para usar, abra no aplicativo CorrerIA do Android\./);
+    assert.doesNotMatch(text(app._renderKindForm()), /Aparelho /);
     app._saveAppPrefs({ feriados: false });
     await espera(0);
-    assert.doesNotMatch(text(app._renderKindForm()), /Opções/, "sem nada dentro, o campo não aparece");
+    assert.match(text(app._renderKindForm()), /Opções Etiqueta de encostar/);
+  });
+  it("no aplicativo do Android: ele lê e grava, sem passar pelo Home Assistant; diz de quem era, pergunta antes de gravar por cima e para ao fechar", async (t) => {
+    const app = await novoApp();
+    const { raw } = edita(app, "remedio");
+    const asked = [];
+    let answer;
+    window.CorreriaNfc = { read: (d) => (asked.push(d), new Promise((ok) => (answer = (r) => (ok(r), espera(30))))), cancel: () => asked.push("cancel"), openSettings: () => asked.push("settings") };
+    t.after(noSite({ base: "site" }));
+    t.after(() => delete window.CorreriaNfc);
+    const l = leitor(app);
+    assert.match(dito(app), /Encoste o celular numa etiqueta NFC para marcar a dose\. Ler agora$/);
+    click(linha(app), "Ler agora");
+    assert.match(dito(app), /Encoste o celular na etiqueta e segure um instante\. Cancelar$/);
+    await answer({ estado: "outra" });
+    assert.match(dito(app), /já tem outra coisa gravada\..* Gravar por cima Cancelar$/);
+    click(linha(app), "Gravar por cima");
+    assert.deepEqual(asked, [{ known: [], replace: false }, { known: [], replace: true }]);
+    await answer({ codigo: "etiqueta-de-teste-000a" });
+    assert.deepEqual([app.api.etiquetas, app._toast.text], [{ [etiquetaDo(raw)]: "etiqueta-de-teste-000a" }, "Etiqueta ligada"]);
+    assert.match(dito(app), /em nome de quem encostou\. Tirar$/);
+    app._closeSheet();
+
+    app._openKindForm({ kind: "rotina" });
+    app._setForm({ title: "Molhar a horta" });
+    click(linha(app), "Ler agora");
+    assert.deepEqual(asked.at(-1).known, ["etiqueta-de-teste-000a"]);
+    await answer({ codigo: "etiqueta-de-teste-000a" });
+    assert.equal(app._toast.text, `Etiqueta ligada; antes era de ${raw.summary}`);
+    app._setForm({ etiqueta: "" });
+    click(linha(app), "Ler agora");
+    await answer({ erro: "A etiqueta saiu antes da hora." });
+    assert.equal(app._toast.text, "A etiqueta saiu antes da hora.");
+    click(linha(app), "Ler agora");
+    await answer({});
+    assert.equal(app._toast.text, "Nenhuma etiqueta encostada em 1 minuto");
+    click(linha(app), "Ler agora");
+    app._closeSheet();
+    assert.equal(asked.at(-1), "cancel", "fechar a janela para a leitura");
+    await answer({ codigo: "etiqueta-de-teste-000b" });
+    assert.deepEqual([app._etq, Object.values(app.api.etiquetas), l.pedidos], [null, ["etiqueta-de-teste-000a"], []], "o que chega depois não liga nada");
   });
   it("sem ninguém encostar, e com a conexão que caiu no meio", async () => {
     const app = await novoApp();

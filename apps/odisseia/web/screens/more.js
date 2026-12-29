@@ -67,7 +67,7 @@ export function telaConfig() {
 }
 const O_QUE_E = 'Filmes, séries, jogos e livros, e onde assistir.';  // A mesma linha no Mais e no Sobre
 export const SOBRE = { este: 'odisseia', versao: () => S.e.versao, icones: { clapperboard: 'play' }, ic: k => `<span class="rot-ic" aria-hidden="true">${icTexto(k)}</span>`, fora: icTexto('external-link', 'sb-ext') };
-/* O Novidades da versão, logo abaixo do cartão da CorrerIA Code: o que o CHANGELOG.md diz da que está rodando (o novidades.py) e, numa linha que
+/* O Novidades da versão, logo abaixo do cartão CorrerIA Code: o que o CHANGELOG.md diz da que está rodando (o novidades.py) e, numa linha que
    dobra, das de antes */
 function carregarVersoes() {
   if (S.versoes) return;

@@ -7,12 +7,14 @@ miniatura. Uma nota tem até 15 MB, e o servidor não mexe em imagem (só a bibl
 antes de baixar e fica no tmp (o nota_menor do attachments.py). Sem a cópia, só o nome."""
 from shared import pdf_partes
 import os
+import itertools
 import re
 import shutil
 import zlib
 from datetime import datetime
 
 from shared import pdf
+from shared.pdf_tags import catalog
 from reports import relatorio_inventario as relatorio
 from reports.relatorio_inventario import FG, LIN, LIN2, M, MUT
 
@@ -71,7 +73,7 @@ def nome_arquivo(d):
 
 class EmArquivo(pdf.Documento):
     """O Documento do pdf.py (igual nos apps) gravado direto num arquivo: de cada imagem fica só o caminho, e ela é lida na hora
-    de gravar."""
+    de gravar. O arquivo sai marcado para o leitor de tela, como o do pdf.py (pdf_tags.py)."""
 
     def foto(self, x, y, w, h, caminho, raio=0) -> bool:
         """O imagem do Documento com um arquivo; False se ele não for um JPG."""
@@ -83,7 +85,7 @@ class EmArquivo(pdf.Documento):
         return True
 
     def grava(self, f):
-        """O mesmo arquivo do bytes, um objeto de cada vez; o 2 (a lista das páginas) vai depois delas."""
+        """O mesmo arquivo do bytes, um objeto de cada vez; o 1 (o catálogo) e o 2 (a lista das páginas) vão depois delas."""
         onde = {}
 
         def obj(n, *partes):
@@ -98,7 +100,6 @@ class EmArquivo(pdf.Documento):
             f.write(b"\nendobj\n")
             return n
         f.write(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
-        obj(1, b"<< /Type /Catalog /Pages 2 0 R >>")
         for n, fonte in ((3, b"Helvetica /Encoding /WinAnsiEncoding"), (4, b"Helvetica-Bold /Encoding /WinAnsiEncoding"), (5, b"Symbol")):
             obj(n, b"<< /Type /Font /Subtype /Type1 /BaseFont /" + fonte + b" >>")
         n = 5
@@ -109,15 +110,17 @@ class EmArquivo(pdf.Documento):
                     f"/Filter /DCTDecode /Length {os.path.getsize(caminho)} >>\nstream\n").encode("ascii"), caminho, b"\nendstream")
         xobj = (" /XObject << " + " ".join(f"/Im{k + 1} {k + 6} 0 R" for k in range(len(self.imagens))) + " >>") if self.imagens else ""
         filhas = []
-        for ops in self.paginas:
-            conteudo = zlib.compress(b"\n".join(ops))
+        for k, ops in enumerate(self.paginas):
+            conteudo = zlib.compress(self.tags.content(k, ops))
             obj(n + 1, b"<< /Length %d /Filter /FlateDecode >>\nstream\n" % len(conteudo), conteudo, b"\nendstream")
             obj(n + 2, (f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {self.tamanho[0]:.2f} {self.tamanho[1]:.2f}] /Resources << /Font "
-                        f"<< /F1 3 0 R /F2 4 0 R /F3 5 0 R >>{xobj} >> /Contents {n + 1} 0 R >>").encode("ascii"))
+                        f"<< /F1 3 0 R /F2 4 0 R /F3 5 0 R >>{xobj} >> /Contents {n + 1} 0 R /StructParents {k} /Tabs /S >>").encode("ascii"))
             n += 2
             filhas.append(n)
         obj(2, f"<< /Type /Pages /Kids [{' '.join(f'{k} 0 R' for k in filhas)}] /Count {len(filhas)} >>".encode("ascii"))
-        n = obj(n + 1, b"<< /Title (" + pdf._texto_pdf(self.titulo) + b") /Producer (" + pdf._texto_pdf(self.autor) + b") >>")
+        numbers = itertools.count(n + 1)
+        obj(1, catalog(self.tags.write(lambda: next(numbers), obj, filhas)))
+        n = obj(next(numbers), b"<< /Title (" + pdf._texto_pdf(self.titulo) + b") /Producer (" + pdf._texto_pdf(self.autor) + b") >>")
         xref = f.tell()
         f.write(b"xref\n0 %d\n0000000000 65535 f \n" % (n + 1) + b"".join(b"%010d 00000 n \n" % onde[k] for k in range(1, n + 1)))
         f.write(b"trailer\n<< /Size %d /Root 1 0 R /Info %d 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (n + 1, n, xref))
@@ -177,20 +180,27 @@ def gravar(f, d, cor="", tinta=None, foto=lambda nome: None, nota=lambda arquivo
         doc.texto(M, y + 12, d["vazio"], 11, False, MUT)
     for k, it in enumerate(d["itens"]):
         ops, h = bloco(it, W - FOTO - 14)
+        nome = [op for op in ops if op[3] == 12]  # o nome do item é o título; o resto, uma frase só
         if y + h + 22 + (TOTAL if k == len(d["itens"]) - 1 else 0) > fim:  # o total fica com o último item
             y = relatorio.pagina_nova(doc)
         p = foto(it["foto"]) if it["foto"] else None
-        if not (p and doc.foto(M, y, FOTO, FOTO, p, 8)):
+        doc.begin("Figure", alt=f"Foto de {it['nome']}")
+        com_foto = p and doc.foto(M, y, FOTO, FOTO, p, 8)
+        doc.end()
+        if not com_foto:
             doc.retangulo(M, y, FOTO, FOTO, fundo=LIN2, raio=8)
             doc.icone(M + FOTO / 2 - 13, y + FOTO / 2 - 13, 26, relatorio.ICONES["image"], MUT)
-        for dx, dy, t, letra, forte, cor_t, alinhar in ops:
-            doc.texto(M + FOTO + 14 + dx, y + dy, t, letra, forte, cor_t, alinhar)
+        for tag, partes in (("H2", nome), ("P", [op for op in ops if op not in nome])):
+            with doc.tag(tag):
+                for dx, dy, t, letra, forte, cor_t, alinhar in partes:
+                    doc.texto(M + FOTO + 14 + dx, y + dy, t, letra, forte, cor_t, alinhar)
         y += h + 11
         doc.linha(M, y, M + W, y, LIN, 0.8)
         y += 11
     if d["itens"]:
-        doc.texto(M, y + 14, "Total", 13, True, FG)
-        doc.texto(M + W, y + 14, relatorio.brl(d["total"]), 15, True, FG, "direita")
+        with doc.tag("P"):
+            doc.texto(M, y + 14, "Total", 13, True, FG)
+            doc.texto(M + W, y + 14, relatorio.brl(d["total"]), 15, True, FG, "direita")
 
     # as notas em imagem: uma por página, inteira, com o nome do item
     peso, fora = 0, 0
@@ -207,12 +217,13 @@ def gravar(f, d, cor="", tinta=None, foto=lambda nome: None, nota=lambda arquivo
         if not info:
             continue
         y = relatorio.pagina_nova(doc)
-        doc.texto(M, y + 12, pdf.cortar(n["titulo"], W, 14, True), 14, True, FG)
+        doc.texto(M, y + 12, pdf.cortar(n["titulo"], W, 14, True), 14, True, FG, tag="H2")
         doc.texto(M, y + 27, pdf.cortar(n["sub"], W, 9), 9, False, MUT)
         y += 38
         esc = min(W / info[0], (fim - y) / info[1], 1)  # sem aumentar uma imagem pequena
         w, h = info[0] * esc, info[1] * esc
-        doc.foto(M + (W - w) / 2, y, w, h, p)
+        with doc.tag("Figure", alt=f"A nota em imagem: {n['titulo']}"):
+            doc.foto(M + (W - w) / 2, y, w, h, p)
         doc.retangulo(M + (W - w) / 2, y, w, h, borda=LIN)
     if fora:
         y = relatorio.pagina_nova(doc)

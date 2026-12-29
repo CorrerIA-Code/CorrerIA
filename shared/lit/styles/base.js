@@ -251,6 +251,7 @@ export const baseStyles = css`
     *::after {
       animation: none !important;
       transition: none !important;
+      scroll-behavior: auto !important;
     }
   }
   .text-btn.inline {

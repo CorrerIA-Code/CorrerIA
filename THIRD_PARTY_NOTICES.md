@@ -1,6 +1,6 @@
 # O que é de terceiros
 
-A licença do [LICENSE](LICENSE) vale para o código da CorrerIA Code. O que está aqui é de outras pessoas, com a licença de cada uma.
+A licença do [LICENSE](LICENSE) vale para o código do CorrerIA. O que está aqui é de outras pessoas, com a licença de cada uma.
 
 | O quê | Licença | Onde |
 |---|---|---|
@@ -9,6 +9,7 @@ A licença do [LICENSE](LICENSE) vale para o código da CorrerIA Code. O que est
 | [Barlow](https://fonts.google.com/specimen/Barlow) e [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed) | SIL Open Font License 1.1 | `shared/fonts/OFL-Barlow.txt`, `shared/fonts/OFL-BarlowCondensed.txt` |
 | [Caveat](https://fonts.google.com/specimen/Caveat) | SIL Open Font License 1.1 | `shared/fonts/OFL-Caveat.txt` |
 | [neko](https://github.com/m1k1o/neko), o Chrome virtual | Apache-2.0 | a imagem do CorrerIA para Intel e AMD |
+| [axe-core](https://github.com/dequelabs/axe-core), só nos testes | MPL-2.0 | não vai em nenhum app: o `npm ci` traz para conferir as telas |
 | AndroidX WebKit | Apache-2.0 | `android/phone` |
 | [UnifiedPush](https://unifiedpush.org) | Apache-2.0 | `android/phone` |
 | Google Play services | Termos do Google | `android/phone`, `android/watch` |

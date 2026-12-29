@@ -22,6 +22,7 @@ import { abrirEditor, erroEtapa, semAcento } from "../screens/rounds.js";
 import { carregarDados } from "../screens/settings-data.js";
 import { abrirCelular, carregarCelular, celMudar, comCelular } from "../screens/settings-house.js";
 import { carregarEditor, carregarRondas } from "../screens/settings-messages.js";
+import { travar } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 import { toast } from "../shared/toast.js";
 import { cliqueTelas } from "./events-click-screens.js";
@@ -84,7 +85,7 @@ export async function cliqueJanelas(a, el, ev) {
   } else if (a === 'rd-salvar' || a === 'rd-outro' || a === 'rd-apagar') {
     const ed = S.ed, salvar = a !== 'rd-apagar';
     if (salvar && ed && !String(ed.nome || '').trim()) { ed.falta = true; toast('Dê um nome à ronda.'); render(); recusar($('#rd-nome')); return; }
-    el.disabled = true;
+    travar(el);
     try {
       S.editor = await api.post('rondas/editor', salvar
         ? { acao: 'salvar', ronda: { id: ed.id, nome: ed.nome, resumo: ed.resumo || '', onde: ed.onde, etapas: ed.etapas.map(e => ({ id: e.id, de: e.de, ferramenta: e.ferramenta, titulo: e.titulo, pergunta: e.pergunta, pedido: e.pedido, quando: ed.onde ? e.quando : '' })) } }
@@ -159,7 +160,7 @@ export async function cliqueJanelas(a, el, ev) {
       'dados-restaurar': ['dados/restaurar', { origem: el.dataset.origem, nome: el.dataset.nome }, 'Restaurado'],
       'dados-importar': ['dados/importar', { zip: (S.importar || {}).b64 }, 'Importado'],
       'dados-zerar': ['dados/zerar', { confirmar: true }, 'Começou do zero'] }[a];
-    el.disabled = true;
+    travar(el);
     try {
       S.dados = await api.post(pedido[0], pedido[1]); veio('dados');
       S.confirma = ''; S.importar = null;

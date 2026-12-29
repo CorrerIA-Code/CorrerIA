@@ -313,7 +313,7 @@ export const wideScreensStyles = css`
       background: var(--rv-today-soft);
       color: var(--rv-today);
     }
-    .fact-row dd {
+    .fact-row .fact-value {
       margin: 0;
       min-width: 0;
       overflow-wrap: break-word;

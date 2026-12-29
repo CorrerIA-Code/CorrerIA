@@ -56,8 +56,8 @@ export function openIdentificar(it0) {
         <form class="form id-form" data-id-form novalidate>
           <div class="field"><label for="id-name">${oti("edit")}Nome atualizado</label><textarea id="id-name" class="input grow" rows="1" name="name" maxlength="200" .value=${valorVivo(r.name || it.name)}></textarea></div>
           ${cons ? "" : html`<div class="row2">
-            <div class="field"><label for="id-brand">${oti("tag")}Marca</label><input id="id-brand" class="input" name="brand" maxlength="60" autocomplete="off" .value=${valorVivo(r.brand || it.brand || "")} placeholder="Ex.: WAP"></div>
-            <div class="field"><label for="id-model">${oti("tag")}Modelo</label><input id="id-model" class="input" name="model" maxlength="60" autocomplete="off" .value=${valorVivo(r.model || it.model || "")} placeholder="Ex.: SF100"></div>
+            <div class="field"><label for="id-brand">${oti("tag")}Marca</label><input id="id-brand" class="input" name="brand" maxlength="60" autocomplete="off" .value=${valorVivo(r.brand || it.brand || "")} placeholder="Ex.: Marca X"></div>
+            <div class="field"><label for="id-model">${oti("tag")}Modelo</label><input id="id-model" class="input" name="model" maxlength="60" autocomplete="off" .value=${valorVivo(r.model || it.model || "")} placeholder="Ex.: AB123"></div>
           </div>`}
           <div class="field"><label for="id-details">${oti("report")}${cons ? "O que é e para que serve" : "Detalhes atualizados"}</label><textarea id="id-details" class="textarea" rows="5" name="details" maxlength="4000" .value=${valorVivo(r.details || it.details || "")}></textarea></div>
           ${bem ? campoEscolha("id-cat", "cat", html`${oti("grid")}Tipo`, catOpts(r.cat || it.cat), "seg tipo") : campoEscolha("id-cat", "cat", html`${oti("grid")}Categoria`, catOpts(r.cat || it.cat))}

@@ -39,7 +39,7 @@ from ai import answer, mcp_server, memory, providers, round_tools, screen_chat
 from data import backup, store
 from integrations import (
     alexa_devices, browser_bridge, calendars, home_assistant, notebooks, outside_mcp, receipts, sensors,
-    whatsapp_account, youtube_player,
+    spotify_player, whatsapp_account, youtube_player,
 )
 from services import (
     access, arrivals, coding, config, from_phone, government_emails, home_alerts,
@@ -69,7 +69,7 @@ class Tela(Pedido):
         return urllib.parse.urlparse(self.path).path  # com a barra do fim: /chrome e /chrome/ são diferentes
 
     def csp(self, corpo):
-        return youtube_player.csp_pagina(corpo)
+        return spotify_player.page_csp(corpo)
 
     def permitido(self):
         # O navegador diz de onde partiu o pedido: o que vem da página de outro site não muda nada aqui, venha de onde vier (um nome em http não traz
@@ -463,6 +463,8 @@ class Tela(Pedido):
                 return self.enviar(200, youtube_player.youtube_get(p, urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)))
             except (ValueError, LookupError, youtube.ErroYouTube) as e:
                 return self.enviar(400, {"erro": str(e)})
+        if p.startswith("/api/spotify/"):  # O Spotify da Tela cheia
+            return self.enviar(*spotify_player.answer(self))
         if p == "/api/conversas":  # ?q= procura no nome e nas mensagens
             q = (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("q") or [""])[0]
             return self.enviar(200, {"conversas": screen_chat.conversas_tela(screen_chat.pessoa_da_tela(self.headers)[1], q), "busca": q.strip()[:80]})
@@ -542,6 +544,8 @@ class Tela(Pedido):
                 return self.enviar(200, state.estado())
             if p.startswith("/api/youtube/"):
                 return self.enviar(200, youtube_player.youtube_post(p, c))
+            if p.startswith("/api/spotify/"):
+                return self.enviar(*spotify_player.answer(self, c))
             if p == "/api/chrome/ligar":  # Liga o Chrome virtual (só com a opção ligada, no amd64)
                 return self.enviar(200, context.CHROME.ligar())
             if p == "/api/chrome/parar":  # A tela fechou o Chrome virtual por falta de uso; desliga na hora

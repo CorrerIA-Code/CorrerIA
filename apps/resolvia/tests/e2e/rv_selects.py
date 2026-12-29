@@ -115,7 +115,7 @@ async def main():
             await a.locator(".tab", has_text="Mais").click(); await pg.wait_for_timeout(400)
             await pg.evaluate("localStorage.setItem('resolvia.relatorioItens', 'true')")  # O Mostrar itens começa desligado
             await a.locator(".more-row", has_text="Relatório").click()
-            await pg.locator("rel-corpo main > section").first.wait_for()
+            await pg.locator("rel-corpo .relatorio > section").first.wait_for()
             if await a.locator(".rep-tools .filters-label").get_attribute("aria-expanded") == "false":  # O Filtros do Relatório começa fechado no celular
                 await tap(pg, a.locator(".rep-tools .filters-label"))
             names = [x.strip() for x in await a.locator(".rep-fil .pick").all_inner_texts()]  # Um botão por lista, sem a caixa
@@ -123,7 +123,7 @@ async def main():
             await pg.screenshot(path=f"{SP}/shots/rvss-report-{scheme}.png")
             await tap(pg, a.locator(".rep-fil .pick").nth(1))
             try:
-                await pg.wait_for_function("() => document.querySelector('resolvia-panel').renderRoot.querySelector('rel-corpo').shadowRoot.querySelectorAll('main > section').length === 1")
+                await pg.wait_for_function("() => document.querySelector('resolvia-panel').renderRoot.querySelector('rel-corpo').shadowRoot.querySelectorAll('.relatorio > section').length === 1")
                 one = True
             except Exception:
                 one = False

@@ -632,7 +632,7 @@ class CandidatosBordas(Base):
 
 
 class NenhumaMarcada(Base):
-    """Com todas as lojas de Mais › Lojas › Online desmarcadas, o app não procura em nenhuma, nem na tela, nem na fila, nem pela CorrerIA. Até aqui,
+    """Com todas as lojas de Mais › Lojas › Online desmarcadas, o app não procura em nenhuma, nem na tela, nem na fila, nem pelo CorrerIA. Até aqui,
     a lista vazia valia o Mercado Livre e a Amazon, como em quem não escolheu."""
     ITEM = "Café Pilão 500 g"
 

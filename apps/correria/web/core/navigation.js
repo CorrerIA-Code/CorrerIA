@@ -14,6 +14,7 @@ import { carregarCelular } from "../screens/settings-house.js";
 import { carregarRondas } from "../screens/settings-messages.js";
 import { ytAmplo } from "../screens/youtube.js";
 import { CAM } from "../shared/camera.js";
+import { html } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { render } from "./render.js";
 import { S } from "./state.js";
@@ -139,4 +140,4 @@ export function carregarConversa(como = f => f()) {  // como: o semDescer, na le
    e tem Voltar, Próxima e Sair. Cada etapa chega como uma mensagem da IA, que leu o app e faz a pergunta. */
 export const nAtras = e => ((e.rondas || {}).atrasados || []).length;
 // O número no lugar do ponto, no menu, no botão de cima e no cartão de cada ronda atrasada
-export const nAtrasB = n => n ? `<span class="n-atras" aria-hidden="true">${n > 99 ? '99+' : n}</span>` : '';
+export const nAtrasB = n => n ? html`<span class="n-atras" aria-hidden="true">${n > 99 ? '99+' : n}</span>` : '';

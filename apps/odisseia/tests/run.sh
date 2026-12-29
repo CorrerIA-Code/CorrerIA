@@ -12,4 +12,4 @@ trap 'exit 130' INT TERM
 command -v cygpath > /dev/null && RODADA="$(cygpath -m "$RODADA")"  # no Git Bash do Windows, o caminho do Windows
 export TMPDIR="$RODADA" TEMP="$RODADA" TMP="$RODADA"
 if [ "${1:-}" = "--cobertura" ]; then python3 ../../tools/coverage.py odisseia; exit $?; fi
-python3 -m unittest discover -s tests -t .
+python3 -m unittest discover -s tests -t . -p "${1:-test_*.py}"  # um arquivo ou um padrão, como test_regua.py

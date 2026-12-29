@@ -12,6 +12,7 @@ from datetime import date, timedelta
 
 from tests.base import ServidorFalso, esvaziar, importar_servidor, RAIZ, ler_pdf, lugares_pdf
 from tests.fakes import porta_fechada
+from tests.pdf_reader import problems, read
 S = importar_servidor()
 from shared import arquivos  # noqa: E402
 
@@ -951,7 +952,7 @@ class TestRelatorioDaCasaToda(unittest.TestCase):
         self.assertIn('<header class="cab"><svg class="ic"', h)
         self.assertIn('<span class="wm">Gerenc<b>IA</b></span> · finanças</div><h1>Relatório</h1>', h)  # Só Relatório
         self.assertRegex(h, r"<p>5 investimentos em 2 bancos · \d\d/\d\d/\d{4} às \d\d:\d\d</p></div></header>")
-        # No fim, a marca da CorrerIA Code como no Mais › Sobre (a mesma do ResolvIA e do InventarIA)
+        # No fim, a marca CorrerIA Code como no Mais › Sobre (a mesma do ResolvIA e do InventarIA)
         self.assertIn('<footer class="marca"><span class="raio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2L3 14L12 14L11 22L21 10L12 10Z"/></svg></span>'
                       '<span><b class="nome">Correr<i>IA</i> Code</b><small>desenvolvimento de softwares</small></span></footer>\n</main>', h)
         self.assertEqual(h.count(" às "), 1, "a hora uma vez só")
@@ -1055,6 +1056,9 @@ class TestRelatorioBens(unittest.TestCase):
         self.assertIn(".barra,.det{display:none}", h, "no papel, sem o interruptor")
 
     def test_pdf_resumido_ou_detalhado(self):
+        marcado = S.gerar_relatorio_pdf(com_bens(carteira()), CASA)
+        self.assertEqual(problems(marcado), [], "marcado para o leitor de tela")
+        self.assertTrue({"H1", "H2", "Table", "TH", "TD"} <= read(marcado).roles)
         t = textos(S.gerar_relatorio_pdf(com_bens(carteira()), CASA))
         self.assertIn("3 itens", t)
         self.assertNotIn("TV da sala", t)
@@ -1167,7 +1171,7 @@ class TestRelatorioContas(unittest.TestCase):
         self.assertIn("<span class=bm> · Banco Azul · Beto</span>", html, "no celular, junto do tipo")
         self.assertIn("<td>Corretora Verde</td>", html)
         t = textos(S.gerar_relatorio_pdf(self.carteira(), usuario="Ana"))
-        self.assertEqual(t[t.index("CDB Azul 1"):t.index("CDB Azul 1") + 4], ["CDB Azul 1", "CDB", "Banco Azul", "Sem rendimento"])
+        self.assertEqual(t[t.index("CDB Azul 1"):t.index("CDB Azul 1") + 5], ["CDB Azul 1", "CDB", "Banco Azul", "Beto", "Sem rendimento"], "cada célula inteira, na ordem em que se lê")
         self.assertIn("Beto", t, "no PDF, embaixo do banco")
 
 
@@ -1190,7 +1194,7 @@ class TestRelatorioPdf(unittest.TestCase):
         p = ler_pdf(S.gerar_relatorio_pdf(carteira()))
         ultima = [x for x in p[-1] if not x.startswith("página ")]
         self.assertIn("Antes do imposto de renda.", ultima[-5], "o rodapé com os índices antes do pé da página")
-        self.assertEqual(ultima[-4:], ["Correr", "IA", " Code", "DESENVOLVIMENTO DE SOFTWARES"], "no pé, a marca da CorrerIA Code (como no Sobre)")
+        self.assertEqual(ultima[-4:], ["Correr", "IA", " Code", "DESENVOLVIMENTO DE SOFTWARES"], "no pé, a marca CorrerIA Code (como no Sobre)")
 
     def test_pagina_deitada(self):
         self.assertIn(b"/MediaBox [0 0 841.89 595.28]", S.gerar_relatorio_pdf(carteira()), "A4 deitada, para caberem as colunas")

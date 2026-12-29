@@ -124,7 +124,7 @@ async def main():
         boxes = [await rows.nth(k).bounding_box() for k in range(await rows.count())]
         check(len(boxes) == 4 and len({round(bx["x"]) for bx in boxes}) == 1 and all(boxes[k + 1]["y"] >= boxes[k]["y"] + boxes[k]["height"] - 1 for k in range(3)),
               f"Agora: one fact a row, one under the other ({[(round(bx['x']), round(bx['y'])) for bx in boxes]})")
-        fnames = [t.strip() for t in await rows.locator("dt").all_inner_texts()]
+        fnames = [t.strip() for t in await rows.locator(".fact-name").all_inner_texts()]
         check(fnames == ["Atrasados", "Para hoje", "Próximo prazo", "Mais cheia"], f"Agora: the facts ({fnames})")
         late = await rows.filter(has_text="Atrasados").inner_text()
         check("Pagar conta de luz" in late, f"Atrasados names the first late item ({late.splitlines()})")
@@ -153,7 +153,7 @@ async def main():
         await a.locator(".home-top").evaluate(topo); await pg.wait_for_timeout(400)
         # the dark theme: the same, in the colors of the theme
         await pg.emulate_media(color_scheme="dark"); await pg.wait_for_timeout(500)
-        ink = await rows.first.locator("dd").first.evaluate("e => getComputedStyle(e).color")
+        ink = await rows.first.locator(".fact-value").first.evaluate("e => getComputedStyle(e).color")
         check(sum(int(x) for x in ink[ink.index("(") + 1:ink.index(")")].split(",")[:3]) > 450, f"dark: the summary in light letters ({ink})")
         await pg.screenshot(path=f"{SP}/shots/rvdk-agora-dark.png")
         await pg.emulate_media(color_scheme="light"); await pg.wait_for_timeout(300)

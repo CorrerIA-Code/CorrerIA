@@ -1,5 +1,5 @@
 """Relatório de patrimônio com o servidor de verdade e o InventarIA ao lado (dados de exemplo, inventados): abre de Mais no tema do app (numa tela do
-app, com a barra lateral e o ‹ Mais), com o cabeçalho dos relatórios dos apps (o ícone, GerencIA, a contagem e quando) e, no pé, a CorrerIA Code;
+app, com a barra lateral e o ‹ Mais), com o cabeçalho dos relatórios dos apps (o ícone, GerencIA, a contagem e quando) e, no pé, a marca CorrerIA Code;
 a casa toda, sem o De quem; os bens (os cadastrados no GerencIA e os itens do InventarIA) entram em Bens, com Bens no InventarIA ligado, numa
 linha ou detalhados, e trocar o Detalhar não empilha páginas; Baixar PDF baixa um arquivo de verdade (num quadro, como no Home Assistant, pela
 página de cima) (patrimonio-AAAA-MM-DD.pdf), com o mesmo cabeçalho e as colunas Por mês, Em 1 ano e Em 5 anos; Voltar volta ao app. Capturas no
@@ -56,7 +56,7 @@ with sync_playwright() as p:
     igual(pg.evaluate("getComputedStyle(document.getElementById('rel-corpo').shadowRoot.querySelector('.cab')).backgroundColor"), 'rgb(28, 28, 28)', 'no tema do app (escuro)')
     igual(pg.inner_text('#rel-corpo .cab h1'), 'Relatório', 'título no cabeçalho (1.173.2: só Relatório)')
     igual(pg.inner_text('#rel-corpo .cab .app'), 'GerencIA · finanças', 'o app')
-    igual(' '.join(pg.inner_text('#rel-corpo .marca').split()), 'CorrerIA Code DESENVOLVIMENTO DE SOFTWARES', 'no fim, a marca da CorrerIA Code (como no Sobre)')
+    igual(' '.join(pg.inner_text('#rel-corpo .marca').split()), 'CorrerIA Code DESENVOLVIMENTO DE SOFTWARES', 'no fim, a marca CorrerIA Code (como no Sobre)')
     sim(re.fullmatch(r'\d+ investimentos em \d+ bancos · \d+ bens · \d\d/\d\d/\d{4} às \d\d:\d\d', pg.inner_text('#rel-corpo .cab p')), 'a contagem e quando', pg.inner_text('#rel-corpo .cab p'))
     igual(pg.locator('#rel-corpo .cab .ic').count(), 1, 'o ícone do app')
     igual(pg.locator('.rel-tools a.btn').inner_text().strip(), 'Baixar PDF', 'o Baixar PDF em cima')
@@ -89,7 +89,7 @@ with sync_playwright() as p:
     pg.click('.rel-det .sw'); pg.wait_for_timeout(800)
     # a casa toda: o seu dinheiro e o de cada pessoa
     for i in meus[:3] + terc:
-        tem(pg.inner_text('#rel-corpo main'), i['nome'], f'a casa toda: {i["nome"]}')
+        tem(pg.inner_text('#rel-corpo [data-escolhas]'), i['nome'], f'a casa toda: {i["nome"]}')
     # Baixar PDF
     with pg.expect_download(timeout=30000) as dl:  # um download: o arquivo é feito no servidor e pode passar dos 8 s
         pg.click('.rel-tools a.btn')
@@ -152,7 +152,7 @@ with sync_playwright() as p:
         pg.locator('#folhas .ord-linha .sw[aria-checked="true"]').first.click(); pg.wait_for_timeout(250)
     pg.wait_for_function("!document.getElementById('rel-corpo').shadowRoot.querySelector('.resumo, h2 > span')")
     pg.keyboard.press('Escape'); pg.wait_for_function("!document.querySelector('#folhas .folha.on')")
-    tem(pg.inner_text('#rel-corpo main'), 'Ordem dos cartões', 'tudo escondido: a frase diz onde mostrar de novo')
+    tem(pg.inner_text('#rel-corpo [data-escolhas]'), 'Ordem dos cartões', 'tudo escondido: a frase diz onde mostrar de novo')
     pg.click('#app .ordem-fim'); pg.wait_for_selector('#folhas .folha.on .ord-linha'); pg.wait_for_timeout(400)
     while pg.locator('#folhas .ord-linha .sw[aria-checked="false"]').count():
         pg.locator('#folhas .ord-linha .sw[aria-checked="false"]').first.click(); pg.wait_for_timeout(250)
@@ -225,7 +225,7 @@ with sync_playwright() as p:
     pg3.screenshot(path=f'{SP}/shots/relatorio-computador.png')
     # No computador, as seções do Patrimônio e do Financeiro em duas colunas, as duas de uma linha com a mesma altura; o Benefícios e oportunidades,
     # uma por linha
-    SECOES = """[...document.getElementById('rel-corpo').shadowRoot.querySelectorAll('main > section, .secoes > section')].map(x => {
+    SECOES = """[...document.getElementById('rel-corpo').shadowRoot.querySelectorAll('.relatorio > section, .secoes > section')].map(x => {
       const r = x.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; })"""
     def colunas(nome, duas):
         sec = pg3.evaluate(SECOES)

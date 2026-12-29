@@ -1,5 +1,15 @@
 # Mudanças
 
+## 1.148.0
+
+- **Relatar problema**, em **Mais › Sobre**: abre o formulário no GitHub já com o módulo e a versão.
+- **Mudar a ordem pelo teclado**: numa linha que se arrasta, **Alt** com as setas leva a linha para cima ou para baixo. **Alt+Delete** toca na lixeira dela.
+- **Leitor de tela**: as janelas dizem o nome e recebem o foco ao abrir, e as escolhas dizem qual está marcada.
+- **Relatório em PDF**: o leitor de tela lê os títulos, as listas, as tabelas e os números dos gráficos.
+- **Nomes dos botões**: não ficam mais cortados quando a letra do app demora a chegar.
+- **No celular**, o que você escreve não se perde mais depois de tocar num botão da janela.
+- **Menos movimento**: com essa opção ligada no aparelho, a tela rola na hora.
+
 ## 1.147.0
 
 - **Endereço novo**: o MemorIA agora vem do repositório **CorrerIA**, junto com os outros módulos. As próximas versões saem por ele.

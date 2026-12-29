@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.248.0
+
+- **Etiqueta de encostar (NFC)**: no cômodo e na zona, com o aplicativo do Android. Encoste o celular, e a lista daquele lugar abre.
+- **Relatório em PDF**: o leitor de tela lê os títulos, as listas, as tabelas e os números dos gráficos.
+- **Nomes dos botões**: não ficam mais cortados quando a letra do app demora a chegar.
+
 ## 1.247.1
 
 - **Relatar problema**, em **Mais › Sobre**: abre o formulário no GitHub já com o módulo e a versão.

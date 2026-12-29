@@ -239,7 +239,7 @@ td small{display:block;color:var(--mut);font-size:12.5px}
 .marca small{display:block;margin-top:4px;color:var(--mut);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
 .bm{display:none}
 @media (max-width:600px){.inv th:nth-child(2),.inv td:nth-child(2),.inv th:nth-child(4),.inv td:nth-child(4){display:none} .bm{display:inline}}
-main{container-type:inline-size}
+main,.relatorio{container-type:inline-size}
 section{container-type:inline-size}
 .rola{overflow-x:auto}
 @container (max-width:340px){table{font-size:13px}th{font-size:12px}th,td{padding-left:4px;padding-right:4px}th:first-child,td:first-child{padding-left:0}th:last-child,td:last-child{padding-right:0}.rs{display:none}}
@@ -325,9 +325,9 @@ def gerar_relatorio(d, tema=None, inventario=None, detalhar=False, usuario="", p
         escolhas = {"detalhar": bool(r["detalhar"]), "tem_bens": bool(r["tem_bens"]), "rotulo_det": rotulo_det, "pdf": nome_relatorio(),
                     "cartoes": r["cartoes"], "imoveis": bool(r["tem_imoveis"])}
         return (f'<style>:host{{display:block;--a:{r["cor"]};{escuro if tema == "escuro" else claro};color:var(--fg);'
-                f'font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}\n*{{box-sizing:border-box}}\nmain{{display:block}}\n'
-                f'{CSS_RELATORIO}</style><main class="relatorio" data-escolhas="{e(json.dumps(escolhas, ensure_ascii=False))}">'
-                f'{cabecalho}\n{corpo}\n<div class="notas">{notas}</div>\n{common.MARCA}\n</main>').encode("utf-8")
+                f'font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}\n*{{box-sizing:border-box}}\n'
+                f'{CSS_RELATORIO}</style><div class="relatorio" data-escolhas="{e(json.dumps(escolhas, ensure_ascii=False))}">'
+                f'{cabecalho}\n{corpo}\n<div class="notas">{notas}</div>\n{common.MARCA}\n</div>').encode("utf-8")
     script_tema = "" if tema else """<script>try{var h=parent!==window?parent.document.querySelector('home-assistant'):null,m=h&&h.hass&&h.hass.themes?h.hass.themes.darkMode:null;
 if(typeof m==='boolean')document.documentElement.setAttribute('data-theme',m?'dark':'light')}catch(e){}</script>"""
     return f"""<!doctype html><html lang="pt-BR"{attr_tema}><head><meta charset="utf-8">
@@ -391,18 +391,21 @@ def gerar_relatorio_pdf(d, inventario=None, detalhar=False, usuario=""):
         if primeira:
             y[0] = common._pdf_cartao(doc, M, W, COR, LETRA, "Relatório", f"{_contagem(r)} · {r['gerado']}")
             return
-        doc.texto(M, 42, "Relatório · GerencIA", 9, False, MUT)
+        with doc.artifact():
+            doc.texto(M, 42, "Relatório · GerencIA", 9, False, MUT)
+            if continua:
+                doc.texto(M, 68, continua + " (continuação)", 11, True, MUT)
         y[0] = 68
         if continua:
-            doc.texto(M, y[0], continua + " (continuação)", 11, True, MUT)
             y[0] += 18
 
     def cabeca_tabela(colunas):
         doc.retangulo(M, y[0] - 12, W, 19, fundo=(0.955, 0.962, 0.972), raio=3)
-        for (x, _), t in zip(COLS, colunas):
-            doc.texto(x, y[0], t, 8, True, MUT)
-        for x, t in zip(NUM, VALORES):
-            doc.texto(x, y[0], t, 8, True, MUT, "direita")
+        with doc.tag("TR", cell="TH"):
+            for (x, _), t in zip(COLS, colunas):
+                doc.texto(x, y[0], t, 8, True, MUT)
+            for x, t in zip(NUM, VALORES):
+                doc.texto(x, y[0], t, 8, True, MUT, "direita")
         y[0] += 21
 
     # O nome da seção nunca fica sozinho no pé da folha (vai com o alto da tabela e a primeira linha), e as notas ficam na folha dos últimos dados,
@@ -415,12 +418,13 @@ def gerar_relatorio_pdf(d, inventario=None, detalhar=False, usuario=""):
             doc.nova_pagina()
             topo(False, titulo)
             if colunas:
-                cabeca_tabela(colunas)
+                with doc.artifact():  # as colunas de novo são só para os olhos
+                    cabeca_tabela(colunas)
 
     def titulo_secao(t, valor=None, ic="trend"):
         # O ícone da seção, como na tela (o icone_secao), num quadrado na cor do app
         doc.icone_quadro(M, y[0] - 13, 18, common.ICONES_REL.get(ic, common.ICONES_REL["trend"]), LETRA, tom(0.14))
-        doc.texto(M + 25, y[0], t, 12.5, True, TXT)
+        doc.texto(M + 25, y[0], t, 12.5, True, TXT, tag="H2")
         if valor is not None:
             doc.texto(DIR, y[0], calc.fmt_brl(valor), 12.5, True, TXT, "direita")
         y[0] += 6
@@ -442,33 +446,44 @@ def gerar_relatorio_pdf(d, inventario=None, detalhar=False, usuario=""):
                 doc.retangulo(x, y[0], larg, 62, borda=LIN, raio=8)
             # O ícone da tela (o IC_RESUMO) num quadrado na cor do app, o nome ao lado
             doc.icone_quadro(x + 12, y[0] + 9, 17, common.ICONES_REL[common.IC_RESUMO.get(n, "trend")], LETRA, tom(0.24 if k == 0 else 0.14))
-            doc.texto(x + 35, y[0] + 21, pdf.cortar(n, larg - 47, 8.5), 8.5, False, MUT)
-            doc.texto(x + 12, y[0] + 49, pdf.cortar(calc.fmt_brl(v), larg - 24, 15, True), 15, True, TXT)
+            with doc.tag("P"):
+                doc.texto(x + 35, y[0] + 21, pdf.cortar(n, larg - 47, 8.5), 8.5, False, MUT)
+                doc.texto(x + 12, y[0] + 49, pdf.cortar(calc.fmt_brl(v), larg - 24, 15, True), 15, True, TXT)
         y[0] += 88
 
     def secao(s, ultima):
         fim = 24 + (alto_notas if ultima else 0)  # a última linha vai junto com o total
         cabe(45 + 26 + (fim if len(s["linhas"]) == 1 else 0))
         titulo_secao(s["titulo"], ic=common.icone_secao(s["titulo"]))
+        doc.begin("Table")
         cabeca_tabela(s["colunas"])
         for k, l in enumerate(s["linhas"]):
             cabe(26 + (fim if k == len(s["linhas"]) - 1 else 0), s["titulo"], s["colunas"])
+            doc.begin("TR", "TD")
             doc.texto(COLS[0][0], y[0], pdf.cortar(l["nome"], COLS[0][1], 9.5), 9.5, False, TXT)
             if l["tipo"]:
                 doc.texto(COLS[0][0], y[0] + 10, pdf.cortar(l["tipo"], COLS[0][1], 7), 7, False, MUT)
-            for (x, w), t, tam in zip(COLS[1:], (l["banco"], l["rendimento"], l["vencimento"]), (9, 9, 8.5)):
+            doc.end()
+            with doc.tag("TD"):
+                doc.texto(COLS[1][0], y[0], pdf.cortar(l["banco"], COLS[1][1], 9), 9, False, TXT)
+                if l.get("pessoa"):  # de quem é a conta, embaixo do banco
+                    doc.texto(COLS[1][0], y[0] + 10, pdf.cortar(l["pessoa"], COLS[1][1], 7), 7, False, MUT)
+            for (x, w), t, tam in zip(COLS[2:], (l["rendimento"], l["vencimento"]), (9, 8.5)):
                 doc.texto(x, y[0], pdf.cortar(t, w, tam), tam, False, TXT)
-            if l.get("pessoa"):  # de quem é a conta, embaixo do banco
-                doc.texto(COLS[1][0], y[0] + 10, pdf.cortar(l["pessoa"], COLS[1][1], 7), 7, False, MUT)
             valores(l)
+            doc.end()
             y[0] += 15
             doc.linha(M, y[0], DIR, y[0], LIN2, 0.5)
             y[0] += 11
         # o total da seção, em todas as colunas de valor
         cabe(24, s["titulo"], s["colunas"])
         doc.retangulo(M, y[0] - 12, W, 19, fundo=tom(0.10), raio=3)
-        doc.texto(COLS[0][0], y[0], "Total", 9, True, TXT)
-        valores({"valor": s["total"], "mes": s["mes"], "ano1": s["ano1"], "ano5": s["ano5"]}, True)
+        with doc.tag("TR"):
+            doc.texto(COLS[0][0], y[0], "Total", 9, True, TXT)
+            for _ in COLS[1:]:
+                doc.texto(0, 0, "")
+            valores({"valor": s["total"], "mes": s["mes"], "ano1": s["ano1"], "ano5": s["ano5"]}, True)
+        doc.end()  # a tabela
         y[0] += 28
 
     def por_banco(ultimo):
@@ -477,17 +492,21 @@ def gerar_relatorio_pdf(d, inventario=None, detalhar=False, usuario=""):
         cabe(24 + (24 * nb + fim if nb == juntos else 24))
         titulo_secao("Por banco", r["total"], "bank")
         BX, BW = M + 180, W - 180 - 170  # a barra da parte de cada banco
+        doc.begin("L")
         for k, (n, v, p) in enumerate(r["bancos"]):
             cabe(24 * juntos + fim if nb - k == juntos else 24, "Por banco")
+            doc.begin("LI", "LBody")
             doc.texto(M, y[0], pdf.cortar(n, 170, 9.5), 9.5, False, TXT)
             doc.retangulo(BX, y[0] - 6.5, BW, 7, fundo=LIN2, raio=3.5)
             if p > 0:
                 doc.retangulo(BX, y[0] - 6.5, max(7, BW * min(p, 100) / 100), 7, fundo=COR, raio=3.5)
             doc.texto(DIR - 58, y[0], calc.fmt_brl(v), 9.5, False, TXT, "direita")
             doc.texto(DIR, y[0], f"{calc.fmt_pct(p)}%", 9.5, False, MUT, "direita")
+            doc.end(2)
             y[0] += 9
             doc.linha(M, y[0], DIR, y[0], LIN2, 0.5)
             y[0] += 15
+        doc.end()
 
     # Na ordem da casa e sem os escondidos, como na tela (o cartoes_html); o aviso embaixo dos números ou, sem eles, no alto
     def aviso():
@@ -515,8 +534,10 @@ def gerar_relatorio_pdf(d, inventario=None, detalhar=False, usuario=""):
         y[0] += 20
 
     y[0] += 10
+    doc.begin("P")
     for t in notas:
         doc.texto(M, y[0], t, 8, False, MUT)
         y[0] += 11
+    doc.end()
     pdf_partes.pe(doc, M, DIR, COR, LETRA, 30)
     return doc.bytes()

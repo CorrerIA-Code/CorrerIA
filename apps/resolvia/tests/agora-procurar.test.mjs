@@ -25,7 +25,7 @@ describe("o Procurar no Agora", () => {
     assert.match(css, /@media \(max-width: 999px\) \{\s*\.hero \{\s*margin-bottom: 24px;/, "a folha inclinada: o canto mais baixo a 18 px");
   });
   it("2.152.0: o resumo num cartão Resumo, que fecha pelo título e entra no Abrir tudo", () => {
-    assert.match(sug, /<section class="panel home-resumo" id="home-resumo">\s*<div class="mais-head"><span class="mais-ic" aria-hidden="true">\$\{icon\("chart-pie"\)\}<\/span><h2>Resumo<\/h2><\/div>\s*<dl class="facts">/);
+    assert.match(sug, /<section class="panel home-resumo" id="home-resumo">\s*<div class="mais-head"><span class="mais-ic" aria-hidden="true">\$\{icon\("chart-pie"\)\}<\/span><h2>Resumo<\/h2><\/div>\s*<div class="facts">/);
     assert.match(sug, /this\._dobrarTudo\("\.home-resumo > \.mais-head, \.fila > \.mais-head, \.now-cards \.panel > \.mais-head", false, 1\)/);
     // no celular, como antes, sem o resumo; no cartão, sem a linha de cima nem a do fim
     assert.match(css, /\.facts,\s*\.home-top > \.panel\.home-resumo \{\s*display: none;/);

@@ -9,6 +9,7 @@ if APP not in sys.path:
     sys.path.insert(0, APP)
 
 from reports import relatorio_correria as relatorio  # noqa: E402
+from tests.pdf_reader import problems, read  # noqa: E402
 
 
 class TestRelatorioRondas(unittest.TestCase):
@@ -42,6 +43,8 @@ class TestRelatorioRondas(unittest.TestCase):
         self.assertEqual((d_noite["resumo"]["atrasadas"], d_noite["resumo"]["em_dia"], d_noite["resumo"]["com_prazo"]), (0, 1, 1))
 
         pdf_bytes = relatorio.gerar_pdf(d, cor="#FF5A4F", agora=agora)
+        self.assertEqual(problems(pdf_bytes), [], "marcado para o leitor de tela")
+        self.assertIn("H1", read(pdf_bytes).roles)
         # O título do arquivo também
         self.assertIn(b"(Relat", pdf_bytes)
         self.assertNotIn(b"rondas \\267 CorrerIA", pdf_bytes)
@@ -49,7 +52,7 @@ class TestRelatorioRondas(unittest.TestCase):
         self.assertGreater(len(pdf_bytes), 500)
 
     def test_1_108_cabecalho_e_pe_da_familia(self):
-        """O cabeçalho dos relatórios dos apps e, no pé de cada página, a marca da CorrerIA Code com o número."""
+        """O cabeçalho dos relatórios dos apps e, no pé de cada página, a marca CorrerIA Code com o número."""
         agora = datetime(2026, 12, 8, 20, 0)
         hist = [
             {"ronda": "casa", "onde": f"Cômodo {i % 9}", "em": f"2026-12-0{1 + i % 8}T10:00:00", "pessoa": "Ana" if i % 2 else "Beto", "perguntas": 2}

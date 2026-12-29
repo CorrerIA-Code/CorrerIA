@@ -1,12 +1,13 @@
 /* Os MCPs de fora. */
 import { api, pedir } from "../api/server.js";
-import { $, esc, ic } from "../components/icons.js";
+import { $, ic } from "../components/icons.js";
 import { FALTOU, deNovo, veio } from "../components/news-badge.js";
 import { render } from "../core/render.js";
 import { S } from "../core/state.js";
 import { cab, rotulo, tituloLinha } from "../core/theme.js";
 import { administra } from "../shared/home-assistant.js";
 import { daCasa } from "../shared/house.js";
+import { attrs, emTexto, html, nothing, valorVivo } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 import { toast } from "../shared/toast.js";
 import { digitado } from "./settings-messages.js";
@@ -29,13 +30,13 @@ export function carregarMcps() {
 export function cardMcps(e) {
   if (!administra() || e.ia_on === false) return '';
   if (!S.mcpsPedidos) { S.mcpsPedidos = true; carregarMcps(); }
-  const L = S.mcps, nova = `<button class="btn nova" data-a="mc-novo">${ic('plus', 'ic-s')}Novo MCP</button>`;
+  const L = S.mcps, nova = html`<button class="btn nova" data-a="mc-novo">${ic('plus', 'ic-s')}Novo MCP</button>`;
   const estado = x => (x.lendo ? 'Lendo as ferramentas…' : x.erro || `${ferrs(x.ferramentas.filter(f => !x.fora.includes(f.nome)).length)} · ${x.todos ? 'a casa toda usa' : 'só quem administra usa'}`);
-  const linha = x => `<li data-mcp="${esc(x.id)}"><span><b>${esc(x.nome)}</b><small${x.erro ? ' class="erro"' : ''}>${esc(estado(x))}</small></span>
-      ${x.erro ? `<button class="bt-icone" data-a="mc-ler" data-v="${esc(x.id)}" aria-label="Tentar de novo o ${esc(x.nome)}" title="Tentar de novo">${ic('refresh', 'ic-s')}</button>` : ''}<button class="bt-icone" data-a="mc-editar" data-v="${esc(x.id)}" aria-label="Editar o ${esc(x.nome)}" title="Editar">${ic('nova', 'ic-s')}</button></li>`;
-  return `<section class="card" id="mcps">${cab('layers', 'Outros MCPs')}
+  const linha = x => html`<li data-mcp="${x.id}"><span><b>${x.nome}</b><small class=${x.erro ? 'erro' : nothing}>${estado(x)}</small></span>
+      ${x.erro ? html`<button class="bt-icone" data-a="mc-ler" data-v="${x.id}" aria-label="Tentar de novo o ${x.nome}" title="Tentar de novo">${ic('refresh', 'ic-s')}</button>` : ''}<button class="bt-icone" data-a="mc-editar" data-v="${x.id}" aria-label="Editar o ${x.nome}" title="Editar">${ic('nova', 'ic-s')}</button></li>`;
+  return html`<section class="card" id="mcps">${cab('layers', 'Outros MCPs')}
       <p class="lead">A Conversa usa as ferramentas de outro serviço que tenha um MCP${daCasa().ha ? ', como o do Home Assistant' : ''}.</p>
-      ${FALTOU.mcps ? deNovo('mcps') : !L ? '<p class="vazio">Abrindo…</p>' : `${L.length ? `<ul class="zips">${L.map(linha).join('')}</ul>` : '<p class="vazio">Nenhum MCP.</p>'}<div class="dados-acoes">${nova}</div>`}</section>`;
+      ${FALTOU.mcps ? deNovo('mcps') : !L ? html`<p class="vazio">Abrindo…</p>` : html`${L.length ? html`<ul class="zips">${L.map(linha)}</ul>` : html`<p class="vazio">Nenhum MCP.</p>`}<div class="dados-acoes">${nova}</div>`}</section>`;
 }
 export function abrirMcp(x) {
   MC_CAMPOS.forEach(k => delete S.num['mc-' + k]);
@@ -45,20 +46,20 @@ export function abrirMcp(x) {
   render();
 }
 export function mcpCorpo() {
-  const X = S.mc, campo = (k, icone, nome, extra, dica) => `<div class="campo" id="mc-c-${k}"${k === 'assunto' ? '' : ' data-sem-valor'}>${rotulo('mc-' + k, icone, nome)}<input id="mc-${k}" class="inp" data-escrito autocomplete="off" ${extra} value="${digitado('mc-' + k, X[k])}">${dica ? `<span class="dica">${dica}</span>` : ''}</div>`;
-  const chip = (a, f, on) => `<button class="chip${on ? ' on' : ''}" data-a="${a}" data-v="${esc(f.nome)}" aria-pressed="${on}">${ic(f.muda ? 'nova' : 'eye', 'ic-s')}${esc(f.titulo)}</button>`;
+  const X = S.mc, campo = (k, icone, nome, extra, dica) => html`<div class="campo" id="mc-c-${k}" ?data-sem-valor=${!(k === 'assunto')}>${rotulo('mc-' + k, icone, nome)}<input id="mc-${k}" class="inp" data-escrito autocomplete="off" ${attrs(extra)} .value=${valorVivo(digitado('mc-' + k, X[k]))}>${dica ? html`<span class="dica">${dica}</span>` : ''}</div>`;
+  const chip = (a, f, on) => html`<button class="chip${on ? ' on' : ''}" data-a="${a}" data-v="${f.nome}" aria-pressed="${on}">${ic(f.muda ? 'nova' : 'eye', 'ic-s')}${f.titulo}</button>`;
   const usa = X.ferramentas.filter(f => !X.fora.includes(f.nome)), livres = usa.filter(f => f.muda && !f.sempre);
-  const grupo = (id, icone, nome, a, fs, on, dica) => `<div class="campo" id="${id}" data-sem-valor>${tituloLinha(icone, nome)}<div class="chips-tempo um" role="group" aria-label="${nome}">${fs.map(f => chip(a, f, on(f))).join('')}</div><span class="dica">${dica}</span></div>`;
-  return `${campo('nome', 'nova', 'Nome', 'maxlength="40" placeholder="Home Assistant"')}
-      ${campo('url', 'globe', 'Endereço', `inputmode="url" autocapitalize="off" spellcheck="false" placeholder="${X.id ? esc(X.onde) + ' · cole outro para trocar' : 'http://192.168.1.10:8123/api/mcp'}"`, X.id ? '' : 'Muitos terminam em /mcp.')}
-      ${campo('token', 'lock', 'Token', `type="password" spellcheck="false" placeholder="${X.fim ? esc(X.fim) + ' · cole outro para trocar' : 'Só se o MCP pedir'}"`)}
-      ${campo('assunto', 'chat', 'Para que serve', 'maxlength="200" placeholder="Automações e histórico da casa"', 'Ajuda a IA a saber quando usar.')}
+  const grupo = (id, icone, nome, a, fs, on, dica) => html`<div class="campo" id="${id}" data-sem-valor>${tituloLinha(icone, nome)}<div class="chips-tempo um" role="group" aria-label="${nome}">${fs.map(f => chip(a, f, on(f)))}</div><span class="dica">${dica}</span></div>`;
+  return html`${campo('nome', 'nova', 'Nome', { maxlength: '40', placeholder: 'Home Assistant' })}
+      ${campo('url', 'globe', 'Endereço', { inputmode: 'url', autocapitalize: 'off', spellcheck: 'false', placeholder: X.id ? emTexto(X.onde) + ' · cole outro para trocar' : 'http://192.168.1.10:8123/api/mcp' }, X.id ? '' : 'Muitos terminam em /mcp.')}
+      ${campo('token', 'lock', 'Token', { type: 'password', spellcheck: 'false', placeholder: X.fim ? emTexto(X.fim) + ' · cole outro para trocar' : 'Só se o MCP pedir' })}
+      ${campo('assunto', 'chat', 'Para que serve', { maxlength: '200', placeholder: 'Automações e histórico da casa' }, 'Ajuda a IA a saber quando usar.')}
       <div class="linha-sw"><div>${tituloLinha('users', 'Liberar para a casa toda')}<span>Todos podem usar, na Conversa e no WhatsApp.</span></div>
         <button class="sw${X.todos ? ' on' : ''}" data-a="mc-todos" role="switch" aria-checked="${X.todos}" aria-label="Liberar para a casa toda"></button></div>
       ${X.ferramentas.length ? grupo('mc-ferr', 'list-checks', 'Ferramentas', 'mc-usa', X.ferramentas, f => !X.fora.includes(f.nome), 'Desmarque o que a IA não deve usar.') : ''}
       ${livres.length ? grupo('mc-direto', 'check', 'Fazer sem pedir o Sim', 'mc-direto', livres, f => X.direto.includes(f.nome), 'Abrir, destrancar, apagar e o alarme sempre esperam o Sim.') : ''}
-      <div class="jn-pe"><div class="dados-acoes${X.id ? ' pe-apagar' : ''}">${X.id ? `<button class="btn perigo so-ic" data-a="mc-apagar" aria-label="Apagar MCP" title="Apagar MCP">${ic('trash', 'ic-s')}</button>` : ''}
-        <button class="btn pri" data-a="mc-salvar"${S.mcIndo ? ' disabled aria-busy="true"' : ''}>${ic(X.id ? 'check' : 'plus', 'ic-s')}${S.mcIndo ? 'Conferindo…' : X.id ? 'Salvar' : 'Adicionar'}</button></div></div>`;
+      <div class="jn-pe"><div class="dados-acoes${X.id ? ' pe-apagar' : ''}">${X.id ? html`<button class="btn perigo so-ic" data-a="mc-apagar" aria-label="Apagar MCP" title="Apagar MCP">${ic('trash', 'ic-s')}</button>` : ''}
+        <button class="btn pri" data-a="mc-salvar" ?disabled=${S.mcIndo} aria-busy=${S.mcIndo ? 'true' : nothing}>${ic(X.id ? 'check' : 'plus', 'ic-s')}${S.mcIndo ? 'Conferindo…' : X.id ? 'Salvar' : 'Adicionar'}</button></div></div>`;
 }
 export async function mcpMudar(rota, corpo, dito, volta) {
   try {

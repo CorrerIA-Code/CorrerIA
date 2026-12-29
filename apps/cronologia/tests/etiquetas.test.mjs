@@ -188,6 +188,103 @@ describe("o toque na rotina", () => {
   });
 });
 
+describe("o toque lido pelo aplicativo do Android", () => {
+  const TAG = "etiqueta-de-teste-0001";
+  const id = (n) => `toque-de-teste-${String(n).padStart(4, "0")}`;
+  /** Um toque da Ana dado há `ago` milésimos. */
+  const fromApp = (c, n, ago = 0, tag = TAG, who = "Ana") => c.etq.fromApp({ tag, id: id(n), who, at: Date.now() - ago, now: Date.now() });
+  const MINUTE = 60000;
+  const HOUR = 60 * MINUTE;
+
+  it("na hora: marca como o do Home Assistant e responde na tela, sem aviso", async () => {
+    const c = casa([dose(2, 8), rotina(2)]);
+    c.etq.guarda(dose(2, 8), TAG);
+    assert.deepEqual(await fromApp(c, 1), { known: true, title: "💊 Dipirona", message: "Tomado: a dose das 08:00." });
+    assert.deepEqual([c.feitas(), c.avisos()], [[["dip-8", "Ana"]], []]);
+    assert.deepEqual(await fromApp(c, 2, 0, "etiqueta-desconhecida1"), { known: false });
+  });
+  it("uma vez só: o mesmo toque mandado de novo não marca outra dose, nem depois de reiniciar", async () => {
+    const c = casa([dose(2, 8), dose(2, 20)]);
+    c.etq.guarda(dose(2, 8), TAG);
+    await fromApp(c, 1);
+    vaiPara(2, 19, 30);
+    assert.deepEqual(await fromApp(c, 1), { known: true, repeated: true });
+    c.store.flush();
+    assert.deepEqual(new Store(dir, makeLog()).data.etiquetas[TAG].toques, [id(1)]);
+    assert.equal(c.feitas().length, 1);
+    c.etq.guarda(rotina(2), TAG);
+    assert.deepEqual(c.store.data.etiquetas[TAG].toques, [id(1)], "a etiqueta que muda de item continua sabendo o que já fez");
+    for (let n = 2; n < 40; n++) await fromApp(c, n);
+    assert.equal(c.store.data.etiquetas[TAG].toques.length, 20, "só os últimos ficam");
+    assert.deepEqual(limpaEtiquetas({ a: { chave: "remedio|x|", nome: "X", toques: ["curto", 5, id(1)] } }).a.toques, [id(1)]);
+  });
+  it("o que esperou a internet vale na hora do toque, e a resposta vai num aviso", async () => {
+    vaiPara(2, 13);
+    const c = casa([dose(2, 8), dose(2, 13)]);
+    c.etq.guarda(dose(2, 8), TAG);
+    await fromApp(c, 1, 4 * HOUR + 50 * MINUTE);
+    const mark = Object.values(c.store.data.checks)[0];
+    assert.deepEqual([c.feitas(), new Date(mark.at).getTime()], [[["dip-8", "Ana"]], at(2026, 11, 2, 8, 10).getTime()]);
+    assert.deepEqual(c.avisos(), [["ana", "💊 Dipirona", "Tomado: a dose das 08:00. O toque foi às 08:10."]]);
+    await fromApp(c, 2, 11 * HOUR);
+    assert.deepEqual(c.avisos().at(-1), ["ana", "💊 Dipirona", "Nada para tomar naquela hora. O toque foi às 02:00."]);
+  });
+  it("a rotina de ontem fica feita ontem, e a de hoje continua por fazer", async () => {
+    const c = casa([rotina(2), rotina(3)]);
+    c.etq.guarda(rotina(2), TAG);
+    vaiPara(3, 9);
+    c.home.rebuild();
+    await fromApp(c, 1, 11 * HOUR);
+    assert.deepEqual(c.feitas(), [["rot-2", "Ana"]]);
+    await fromApp(c, 2, 10 * HOUR);
+    await fromApp(c, 3, 36 * HOUR);
+    assert.deepEqual(c.avisos().map(([, , m]) => m), ["Feita por Ana. O toque foi em 02/11, às 22:00.", "Já estava feita. O toque foi em 02/11, às 23:00.", "Não era daquele dia. O toque foi em 01/11, às 21:00."]);
+    assert.equal(c.feitas().length, 1);
+  });
+  it("o remédio de dia inteiro que esperou de um dia para o outro é o daquele dia", async () => {
+    const vitamin = (d) => ({ ...dose(d, 8), uid: `vit-${d}`, summary: "Vitamina", start: dia(d), end: dia(d + 1), recurrence_id: `202611${String(d).padStart(2, "0")}` });
+    const c = casa([vitamin(2), vitamin(3)]);
+    c.etq.guarda(vitamin(2), TAG);
+    vaiPara(3, 9);
+    await fromApp(c, 1, 12 * HOUR);
+    assert.deepEqual([c.feitas(), c.avisos().at(-1)[2]], [[["vit-2", "Ana"]], "Tomado: a dose daquele dia. O toque foi em 02/11, às 21:00."]);
+  });
+  it("a mesma etiqueta lida duas vezes seguidas é um toque; a fila que chega fora de ordem, não", async () => {
+    const c = casa([dose(2, 8), dose(2, 6)]);
+    c.etq.guarda(dose(2, 8), TAG);
+    await fromApp(c, 1);
+    assert.equal((await fromApp(c, 2, 2000)).repeated, true);
+    assert.equal((await fromApp(c, 3, 2 * HOUR)).title, "💊 Dipirona");
+    assert.deepEqual(c.feitas().map(([k]) => k), ["dip-8", "dip-6"]);
+  });
+  it("com a agenda ainda por ler, ou o Home Assistant fora, espera e vale quando chegar de novo", async () => {
+    const c = casa([]);
+    const cal = c.home.tracked.get(CASA);
+    c.etq.guarda(rotina(2), TAG);
+    cal.lido = false;
+    assert.deepEqual(await fromApp(c, 1), { known: true, retry: true });
+    Object.assign(cal, { lido: true, events: [rotina(2)] });
+    c.home.rebuild();
+    const { check } = c.home;
+    c.home.check = async () => Promise.reject(Object.assign(new Error("fora"), { code: "ha_fora" }));
+    assert.equal((await fromApp(c, 1)).retry, true);
+    assert.deepEqual(c.store.data.etiquetas[TAG].toques, []);
+    c.home.check = check;
+    assert.equal((await fromApp(c, 1)).message, "Feita por Ana.");
+    cal.events = [];
+    mock.timers.tick(6000);
+    assert.equal((await fromApp(c, 2)).message, "Não está mais na agenda.");
+  });
+  it("com o Ler agora aberto em outro aparelho, o toque vai para a janela; o que esperou, não", async () => {
+    const c = casa([rotina(2)]);
+    const ler = c.etq.ler("pedido1", "Ana");
+    assert.deepEqual(await fromApp(c, 1, MINUTE), { known: false });
+    assert.equal((await fromApp(c, 2)).known, true);
+    assert.deepEqual(await ler, { tag: TAG });
+    assert.deepEqual(c.feitas(), []);
+  });
+});
+
 describe("o que pode dar errado", () => {
   it("a etiqueta de ninguém, a de um item que saiu, o Home Assistant fora e um evento sem etiqueta", async () => {
     const { etq, toque, avisos, ha, log, home } = casa([rotina(2)]);

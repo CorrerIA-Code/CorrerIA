@@ -1,6 +1,6 @@
 # CronologIA: Etiqueta de encostar on a routine and a medicine (Ler agora, Cancelar, Tirar with Desfazer, the touch that marks) and Levar para o
 # médico (who, how far back, the prescriptions, the PDF). Invented data.
-import os, sys, asyncio, datetime, urllib.request, urllib.parse
+import os, sys, asyncio, datetime, json, urllib.request, urllib.parse
 from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
@@ -127,6 +127,35 @@ async def main():
         try:
             urllib.request.urlopen(f"{URL.rstrip('/')}/api/folha-medica.pdf?quem=Ninguem&dias=30"); check(False, "nobody has no sheet")
         except urllib.error.HTTPError as err: check(err.code == 404, "nobody has no sheet")
+        # in the CorrerIA app for Android (a fake one): it reads and writes by itself, and the touch comes through the site
+        await ctx.add_init_script("""window.asked = []; window.CorreriaNfc = { read: (d) => (window.asked.push(d), new Promise((ok) => (window.answer = ok))),
+          cancel: () => window.asked.push('cancel'), openSettings: () => window.asked.push('settings') };""")
+        await A.set_viewport_size({"width": 390, "height": 844}); await A.goto(URL); await A.wait_for_timeout(1500)
+        await abre_novo("Rotina")
+        await a.evaluate("(e, f) => e._setForm(f)", {"title": "Varrer a varanda", "who": "Davi", "date": D(0), "period": ""})
+        check(await rotulo() == "Ler agora", f"in the app ({await txt(etq)!r})")
+        await etq.locator(".btn").click(); await A.wait_for_timeout(200)
+        for w in (320, 390):
+            await A.set_viewport_size({"width": w, "height": 844})
+            for estado, botoes in (("outra", "Gravar por cima Cancelar"), ("desligado", "Ligar o NFC Cancelar")):
+                await A.evaluate("(e) => window.answer({ estado: e })", estado); await A.wait_for_timeout(300)
+                dito = " ".join([await txt(x) for x in await etq.locator(".btn").all()])
+                check(dito == botoes and await cabe(), f"{w}px, {estado}: {dito!r}")
+                await foto(f"app-{estado}-{w}", etq)
+                await etq.locator(".btn", has_text="Cancelar").click(); await A.wait_for_timeout(200)
+                await etq.locator(".btn").click(); await A.wait_for_timeout(200)
+        await A.evaluate("() => window.answer({ codigo: 'etiqueta-de-teste-000a' })")
+        await wait_for(rotulo_e("Tirar"), "the app wrote the tag")
+        check("tag-horta" in (await A.evaluate("() => window.asked"))[0]["known"], "the app knows the tags of this house")
+        await sheet.locator(".btn.primary", has_text="Adicionar").first.click()
+        await wait_for(lambda: "etiqueta-de-teste-000a" in tags(), "kept with the routine")
+        antes = len(notes(lambda n: True))
+        def pelo_app(n, idade=0):
+            corpo = json.dumps({"codigo": "etiqueta-de-teste-000a", "toque": f"toque-de-teste-000{n}", "idade_ms": idade}).encode()
+            return json.loads(urllib.request.urlopen(urllib.request.Request(f"{URL.rstrip('/')}/api/etiqueta/toque", data=corpo, headers={"content-type": "application/json"}, method="POST")).read())
+        check(pelo_app(1) == {"conhece": True, "titulo": "✅ Varrer a varanda", "frase": "Feita por Davi."}, "the touch marks and answers")
+        check(pelo_app(1) == {"conhece": True, "repetido": True}, "only once")
+        check(len(notes(lambda n: True)) == antes, "the answer is on the screen, not in an alert")
         check(not errs, f"no page errors {errs}")
         await b.close()
 try:

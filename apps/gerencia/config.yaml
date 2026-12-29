@@ -1,8 +1,8 @@
 name: GerencIA
-version: "1.231.0"
+version: "1.232.0"
 image: ghcr.io/correria-code/gerencia
 slug: gerencia
-description: Seu caixa (recebimentos, despesas, fixos e cartões) e seus investimentos, com fluxo de caixa, projeções e leitura por IA.
+description: O dinheiro da casa, com caixa, contas a pagar, cartões, investimentos, metas, benefícios e milhas, projeções e leitura por IA.
 url: "https://github.com/CorrerIA-Code/CorrerIA/tree/main/apps/gerencia"
 arch:
   - amd64

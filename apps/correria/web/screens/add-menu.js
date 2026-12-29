@@ -1,12 +1,13 @@
 /* O menu Adicionar. */
-import { $, IC, esc, ic } from "../components/icons.js";
+import { $, IC, ic } from "../components/icons.js";
 import { acertarHistorico } from "../core/navigation.js";
 import { render } from "../core/render.js";
+import { marcaNome } from "../core/shared-html.js";
 import { S, lateral } from "../core/state.js";
-import { marcaNome } from "../shared/about.js";
 import { alturaDentro } from "../shared/frame-size.js";
 import { irNoHA } from "../shared/go-to-panel.js";
-import { focoDe, teclado, voltarFoco } from "../shared/keep-focus.js";
+import { teclado } from "../shared/keep-focus.js";
+import { attrs, desenhar, html } from "../shared/lit.js";
 import { CURTO, dobrarLado } from "../shared/side-menu.js";
 import { toast } from "../shared/toast.js";
 import { carregarAgora, icApp, naAgora } from "./home.js";
@@ -45,28 +46,28 @@ function addAqui(e) {
 export const comAddAqui = e => !cabPainel() && !!addAqui(e);
 // O Procurar na casa toda. No computador, ele fica na barra lateral
 export const comProcurar = e => !!(e && e.procurar && e.procurar.on && e.procurar.apps.length);
-export const botaoProcurar = e => (comProcurar(e) && !lateral() && !S.cheia ? `<button class="bt-icone" data-a="tela-procurar" aria-label="Procurar" title="Procurar">${ic('busca')}</button>` : '');
+export const botaoProcurar = e => (comProcurar(e) && !lateral() && !S.cheia ? html`<button class="bt-icone" data-a="tela-procurar" aria-label="Procurar" title="Procurar">${ic('busca')}</button>` : '');
 export function botaoAdicionar(e) {
   // Na Tela cheia com o alto do painel (cabPainel), o Adicionar é o dele, não o da Conversa
   if (cabPainel()) return '';
   const aq = addAqui(e);
   if (!aq && !temAdicionar(e)) return '';
   const nome = lateral();  // no computador, o + e o nome; no celular, só o +
-  const faz = aq ? `data-aqui="${aq.a}" data-v="" aria-label="Adicionar: ${aq.nome.toLowerCase()}" title="${aq.nome}"`
-    : `aria-haspopup="true" aria-expanded="${S.add ? 'true' : 'false'}" aria-label="Adicionar" title="Adicionar"`;
-  return `<button class="bt-icone bt-add${nome ? ' bt-nome' : ''}" data-a="adicionar" ${faz}>${ic('plus')}${nome ? '<span>Adicionar</span>' : ''}</button>`;
+  const faz = aq ? { 'data-aqui': aq.a, 'data-v': '', 'aria-label': `Adicionar: ${aq.nome.toLowerCase()}`, title: aq.nome }
+    : { 'aria-haspopup': 'true', 'aria-expanded': S.add ? 'true' : 'false', 'aria-label': 'Adicionar', title: 'Adicionar' };
+  return html`<button class="bt-icone bt-add${nome ? ' bt-nome' : ''}" data-a="adicionar" ${attrs(faz)}>${ic('plus')}${nome ? html`<span>Adicionar</span>` : ''}</button>`;
 }
 function menuAdicionar(e) {
   const L = adApps(e);
   const linha = a => {
-    const cara = `<span class="nv-ic">${ic(icApp(a.app))}</span>`;
-    if (!adPode(a)) return `<button class="nv-app" data-a="nv-app" data-v="${esc(a.app)}" disabled>${cara}<span class="nv-t"><b>${marcaNome(a.nome)}</b><small>${adPorque(a)}</small></span></button>`;
-    return `<button class="nv-app" data-a="nv-app" data-v="${esc(a.app)}" aria-expanded="false" aria-controls="nv-sub-${esc(a.app)}">${cara}<span class="nv-t"><b>${marcaNome(a.nome)}</b></span>${ic('chev', 'ic-s nv-seta')}</button>
-        <div class="nv-sub" id="nv-sub-${esc(a.app)}" role="group" aria-label="Adicionar no ${esc(a.nome)}" hidden>${a.novos.map(n => `<button class="nv-op" data-a="ad-novo" data-v="${esc(a.app)}:${esc(n.tipo)}">${ic(IC[n.ic] ? n.ic : icApp(a.app), 'ic-s')}<span>${esc(n.nome)}</span></button>`).join('')}</div>`;
+    const cara = html`<span class="nv-ic">${ic(icApp(a.app))}</span>`;
+    if (!adPode(a)) return html`<button class="nv-app" data-a="nv-app" data-v="${a.app}" disabled>${cara}<span class="nv-t"><b>${marcaNome(a.nome)}</b><small>${adPorque(a)}</small></span></button>`;
+    return html`<button class="nv-app" data-a="nv-app" data-v="${a.app}" aria-expanded="false" aria-controls="nv-sub-${a.app}">${cara}<span class="nv-t"><b>${marcaNome(a.nome)}</b></span>${ic('chev', 'ic-s nv-seta')}</button>
+        <div class="nv-sub" id="nv-sub-${a.app}" role="group" aria-label="Adicionar no ${a.nome}" hidden>${a.novos.map(n => html`<button class="nv-op" data-a="ad-novo" data-v="${a.app}:${n.tipo}">${ic(IC[n.ic] ? n.ic : icApp(a.app), 'ic-s')}<span>${n.nome}</span></button>`)}</div>`;
   };
-  const cor = adCorrerIA(e), proprio = cor.length ? `<button class="nv-app" data-a="nv-app" data-v="correria" aria-expanded="false" aria-controls="nv-sub-correria"><span class="nv-ic">${ic(icApp('correria'))}</span><span class="nv-t"><b>${marcaNome('CorrerIA')}</b></span>${ic('chev', 'ic-s nv-seta')}</button>
-        <div class="nv-sub" id="nv-sub-correria" role="group" aria-label="Adicionar no CorrerIA" hidden>${cor.map(n => `<button class="nv-op" data-a="nv-correria" data-v="${n.a}">${ic(n.ic, 'ic-s')}<span>${n.nome}</span></button>`).join('')}</div>` : '';
-  return `<div class="nv-caixa" role="dialog" aria-label="Adicionar"><div class="nv-lista" role="group" aria-label="Apps">${proprio}${L.filter(adPode).map(linha).join('')}${L.filter(a => !adPode(a)).map(linha).join('')}</div></div>`;
+  const cor = adCorrerIA(e), proprio = cor.length ? html`<button class="nv-app" data-a="nv-app" data-v="correria" aria-expanded="false" aria-controls="nv-sub-correria"><span class="nv-ic">${ic(icApp('correria'))}</span><span class="nv-t"><b>${marcaNome('CorrerIA')}</b></span>${ic('chev', 'ic-s nv-seta')}</button>
+        <div class="nv-sub" id="nv-sub-correria" role="group" aria-label="Adicionar no CorrerIA" hidden>${cor.map(n => html`<button class="nv-op" data-a="nv-correria" data-v="${n.a}">${ic(n.ic, 'ic-s')}<span>${n.nome}</span></button>`)}</div>` : '';
+  return html`<div class="nv-caixa" role="dialog" aria-label="Adicionar"><div class="nv-lista" role="group" aria-label="Apps">${proprio}${L.filter(adPode).map(linha)}${L.filter(a => !adPode(a)).map(linha)}</div></div>`;
 }
 export function pintarAdd() {
   let el = document.getElementById('nv-menu');
@@ -75,8 +76,7 @@ export function pintarAdd() {
   const b = S.add && !de && $('#app [data-a="adicionar"]');
   if (!b && !de) { S.add = null; if (el) el.remove(); return; }  // fechado (ou o botão saiu da tela: a Conversa recolheu)
   if (!el) { el = document.createElement('div'); el.id = 'nv-menu'; el.className = 'nv-fundo'; document.body.appendChild(el); }
-  const html = menuAdicionar(S.e);
-  if (el.desenho !== html) { const f = focoDe(el); el.innerHTML = html; el.desenho = html; if (f) voltarFoco(el, f); }
+  desenhar(menuAdicionar(S.e), el);
   const r = de ? { bottom: de.top + de.height, right: de.left + de.width } : b.getBoundingClientRect(), c = el.querySelector('.nv-caixa');
   c.style.top = `${Math.round(r.bottom + 8)}px`;
   c.style.right = `${Math.max(8, Math.round(innerWidth - r.right))}px`;
@@ -193,8 +193,8 @@ export function pintarNovo() {
     if (el) el.remove();
     el = document.createElement('div');
     el.id = 'nv-janela'; el.className = 'nv-jn'; el.dataset.src = N.src;
-    el.innerHTML = `<div class="nv-quadro" role="dialog" aria-modal="true" tabindex="-1" aria-label="${esc(N.rotulo)} · ${esc(N.nome)}">
-        <p class="nv-abrindo">${ic(icApp(N.app))}Abrindo…</p><iframe src="${esc(N.src)}" title="${esc(N.rotulo)} no ${esc(N.nome)}"></iframe></div>`;
+    desenhar(html`<div class="nv-quadro" role="dialog" aria-modal="true" tabindex="-1" aria-label="${N.rotulo} · ${N.nome}">
+        <p class="nv-abrindo">${ic(icApp(N.app))}Abrindo…</p><iframe src="${N.src}" title="${N.rotulo} no ${N.nome}"></iframe></div>`, el);
     document.body.appendChild(el);
     if (teclado()) el.querySelector('.nv-quadro').focus({ preventScroll: true });
     vigiarNovo(N, el.querySelector('iframe'));

@@ -17,6 +17,7 @@
 /correria/app/shared/novidades.py
 /correria/app/shared/pdf.py
 /correria/app/shared/pdf_partes.py
+/correria/app/shared/pdf_tags.py
 /correria/app/shared/pessoas_cor.py
 /correria/app/shared/seguranca.py
 /correria/app/shared/sem_ids.py
@@ -26,6 +27,7 @@
 /correria/app/shared/ws_ha.py
 /correria/app/www/abanova.js
 /correria/app/www/abrecaminho.js
+/correria/app/www/accessibility.js
 /correria/app/www/appsdosite.js
 /correria/app/www/dobrartudo.js
 /correria/app/www/fonts/OFL.txt
@@ -51,8 +53,10 @@
 /correria/tests/facade.py
 /correria/tests/fakes.py
 /correria/tests/opening.py
+/correria/tests/pdf_reader.py
 /correria/tests/pe.py
 /correria/tests/regua.py
+/correria/tests/screen_reader.py
 /correria/tests/test_appsdosite.py
 /correria/tests/test_manual.py
 /correria/tests/test_node.py
@@ -70,6 +74,7 @@
 /correria/web/shared/house.js
 /correria/web/shared/keep-focus.js
 /correria/web/shared/keep-scroll.js
+/correria/web/shared/lit.js
 /correria/web/shared/opening.html
 /correria/web/shared/opening.js
 /correria/web/shared/palette.js
@@ -82,6 +87,7 @@
 /correria/web/shared/theme-paint.js
 /correria/web/shared/toast.js
 /correria/web/shared/voice-recorder.js
+/correria/web/vendor/lit-all.min.js
 /cronologia/frontend/fonts/OFL-Barlow.txt
 /cronologia/frontend/fonts/OFL-BarlowCondensed.txt
 /cronologia/frontend/fonts/OFL-Caveat.txt
@@ -95,6 +101,7 @@
 /cronologia/frontend/src/shared/abanova.js
 /cronologia/frontend/src/shared/about.js
 /cronologia/frontend/src/shared/abrecaminho.js
+/cronologia/frontend/src/shared/accessibility.js
 /cronologia/frontend/src/shared/acesso.js
 /cronologia/frontend/src/shared/ai-panels.js
 /cronologia/frontend/src/shared/appsdosite.js
@@ -138,6 +145,7 @@
 /cronologia/frontend/src/shared/styles/shell.js
 /cronologia/frontend/src/shared/styles/tasks-calendar.js
 /cronologia/frontend/src/shared/swipe.js
+/cronologia/frontend/src/shared/tag-reader.js
 /cronologia/frontend/src/shared/teclado.js
 /cronologia/frontend/src/shared/teclas.js
 /cronologia/frontend/src/shared/textareas.js
@@ -166,6 +174,7 @@
 /cronologia/rootfs/app/shared/memoria-ia.js
 /cronologia/rootfs/app/shared/mudanca.js
 /cronologia/rootfs/app/shared/novidades.js
+/cronologia/rootfs/app/shared/pdf-tags.js
 /cronologia/rootfs/app/shared/pdf.js
 /cronologia/rootfs/app/shared/phones.js
 /cronologia/rootfs/app/shared/recados.js
@@ -177,10 +186,12 @@
 /cronologia/rootfs/app/shared/ws.js
 /cronologia/rootfs/app/shared/zip.js
 /cronologia/tests/_pagina.mjs
+/cronologia/tests/_pdf.mjs
 /cronologia/tests/_source.mjs
 /cronologia/tests/_tela.mjs
 /cronologia/tests/abanova.test.mjs
 /cronologia/tests/abrecaminho.test.mjs
+/cronologia/tests/accessibility.test.mjs
 /cronologia/tests/acesso-tela.test.mjs
 /cronologia/tests/acesso.test.mjs
 /cronologia/tests/administra.test.mjs
@@ -209,12 +220,15 @@
 /cronologia/tests/novidades.test.mjs
 /cronologia/tests/opening.py
 /cronologia/tests/pdf-icones.test.mjs
+/cronologia/tests/pdf-tags.test.mjs
 /cronologia/tests/pe.py
 /cronologia/tests/regua.py
+/cronologia/tests/screen_reader.py
 /cronologia/tests/seguranca.test.mjs
 /cronologia/tests/sem-ha.test.mjs
 /cronologia/tests/semcorte-borda.test.mjs
 /cronologia/tests/semcorte.test.mjs
+/cronologia/tests/tag-reader.test.mjs
 /cronologia/tests/teclado.test.mjs
 /cronologia/tests/teclas-escolhas.test.mjs
 /cronologia/tests/teclas.test.mjs
@@ -237,6 +251,7 @@
 /economia/app/shared/novidades.py
 /economia/app/shared/pdf.py
 /economia/app/shared/pdf_partes.py
+/economia/app/shared/pdf_tags.py
 /economia/app/shared/pessoas_cor.py
 /economia/app/shared/seguranca.py
 /economia/app/shared/uso_dias.py
@@ -252,6 +267,7 @@
 /economia/app/www/fonts/barlow-condensed-700.woff
 /economia/page/abanova.js
 /economia/page/abrecaminho.js
+/economia/page/accessibility.js
 /economia/page/appsdosite.js
 /economia/page/dobrartudo.js
 /economia/page/gs1.js
@@ -268,6 +284,7 @@
 /economia/tests/opening.py
 /economia/tests/pe.py
 /economia/tests/regua.py
+/economia/tests/screen_reader.py
 /economia/tests/test_appsdosite.py
 /economia/tests/test_conversa_nomes.py
 /economia/tests/test_manual.py
@@ -310,6 +327,7 @@
 /gerencia/app/shared/novidades.py
 /gerencia/app/shared/pdf.py
 /gerencia/app/shared/pdf_partes.py
+/gerencia/app/shared/pdf_tags.py
 /gerencia/app/shared/pessoas_cor.py
 /gerencia/app/shared/qr.py
 /gerencia/app/shared/seguranca.py
@@ -319,6 +337,7 @@
 /gerencia/app/shared/ws_ha.py
 /gerencia/app/www/abanova.js
 /gerencia/app/www/abrecaminho.js
+/gerencia/app/www/accessibility.js
 /gerencia/app/www/appsdosite.js
 /gerencia/app/www/dobrartudo.js
 /gerencia/app/www/fonts/OFL.txt
@@ -344,8 +363,10 @@
 /gerencia/tests/facade.py
 /gerencia/tests/fakes.py
 /gerencia/tests/opening.py
+/gerencia/tests/pdf_reader.py
 /gerencia/tests/pe.py
 /gerencia/tests/regua.py
+/gerencia/tests/screen_reader.py
 /gerencia/tests/test_appsdosite.py
 /gerencia/tests/test_conversa_nomes.py
 /gerencia/tests/test_manual.py
@@ -394,6 +415,7 @@
 /inventario/app/shared/novidades.py
 /inventario/app/shared/pdf.py
 /inventario/app/shared/pdf_partes.py
+/inventario/app/shared/pdf_tags.py
 /inventario/app/shared/pessoas_cor.py
 /inventario/app/shared/qr.py
 /inventario/app/shared/seguranca.py
@@ -403,6 +425,7 @@
 /inventario/app/shared/ws_ha.py
 /inventario/app/web/abanova.js
 /inventario/app/web/abrecaminho.js
+/inventario/app/web/accessibility.js
 /inventario/app/web/appsdosite.js
 /inventario/app/web/dobrartudo.js
 /inventario/app/web/fonts/OFL-Caveat.txt
@@ -411,6 +434,7 @@
 /inventario/app/web/hatema.js
 /inventario/app/web/selectsheet.js
 /inventario/app/web/semcorte.js
+/inventario/app/web/tag-reader.js
 /inventario/app/web/teclas.js
 /inventario/app/web/textareas.js
 /inventario/tests/abanova.test.mjs
@@ -418,8 +442,10 @@
 /inventario/tests/facade.py
 /inventario/tests/gs1.test.mjs
 /inventario/tests/opening.py
+/inventario/tests/pdf_reader.py
 /inventario/tests/pe.py
 /inventario/tests/regua.py
+/inventario/tests/screen_reader.py
 /inventario/tests/test_appsdosite.py
 /inventario/tests/test_conversa_nomes.py
 /inventario/tests/test_manual.py
@@ -463,6 +489,7 @@
 /memoria/frontend/src/shared/abanova.js
 /memoria/frontend/src/shared/about.js
 /memoria/frontend/src/shared/abrecaminho.js
+/memoria/frontend/src/shared/accessibility.js
 /memoria/frontend/src/shared/acesso.js
 /memoria/frontend/src/shared/ai-panels.js
 /memoria/frontend/src/shared/appsdosite.js
@@ -528,6 +555,7 @@
 /memoria/rootfs/app/shared/memoria-ia.js
 /memoria/rootfs/app/shared/mudanca.js
 /memoria/rootfs/app/shared/novidades.js
+/memoria/rootfs/app/shared/pdf-tags.js
 /memoria/rootfs/app/shared/pdf.js
 /memoria/rootfs/app/shared/seguranca.js
 /memoria/rootfs/app/shared/session.js
@@ -537,10 +565,12 @@
 /memoria/rootfs/app/shared/ws.js
 /memoria/rootfs/app/shared/zip.js
 /memoria/tests/_pagina.mjs
+/memoria/tests/_pdf.mjs
 /memoria/tests/_source.mjs
 /memoria/tests/_tela.mjs
 /memoria/tests/abanova.test.mjs
 /memoria/tests/abrecaminho.test.mjs
+/memoria/tests/accessibility.test.mjs
 /memoria/tests/acesso-tela.test.mjs
 /memoria/tests/acesso.test.mjs
 /memoria/tests/administra.test.mjs
@@ -571,8 +601,10 @@
 /memoria/tests/novidades.test.mjs
 /memoria/tests/opening.py
 /memoria/tests/pdf-icones.test.mjs
+/memoria/tests/pdf-tags.test.mjs
 /memoria/tests/pe.py
 /memoria/tests/regua.py
+/memoria/tests/screen_reader.py
 /memoria/tests/seguranca.test.mjs
 /memoria/tests/sem-ha.test.mjs
 /memoria/tests/semcorte-borda.test.mjs
@@ -600,6 +632,7 @@
 /odisseia/app/shared/novidades.py
 /odisseia/app/shared/pdf.py
 /odisseia/app/shared/pdf_partes.py
+/odisseia/app/shared/pdf_tags.py
 /odisseia/app/shared/pessoas_cor.py
 /odisseia/app/shared/seguranca.py
 /odisseia/app/shared/uma_vez.py
@@ -608,6 +641,7 @@
 /odisseia/app/shared/ws_ha.py
 /odisseia/app/www/abanova.js
 /odisseia/app/www/abrecaminho.js
+/odisseia/app/www/accessibility.js
 /odisseia/app/www/appsdosite.js
 /odisseia/app/www/dobrartudo.js
 /odisseia/app/www/fonts/OFL.txt
@@ -633,8 +667,10 @@
 /odisseia/tests/facade.py
 /odisseia/tests/fakes.py
 /odisseia/tests/opening.py
+/odisseia/tests/pdf_reader.py
 /odisseia/tests/pe.py
 /odisseia/tests/regua.py
+/odisseia/tests/screen_reader.py
 /odisseia/tests/test_appsdosite.py
 /odisseia/tests/test_conversa_nomes.py
 /odisseia/tests/test_manual.py
@@ -674,6 +710,7 @@
 /resolvia/frontend/src/shared/abanova.js
 /resolvia/frontend/src/shared/about.js
 /resolvia/frontend/src/shared/abrecaminho.js
+/resolvia/frontend/src/shared/accessibility.js
 /resolvia/frontend/src/shared/acesso.js
 /resolvia/frontend/src/shared/ai-panels.js
 /resolvia/frontend/src/shared/appsdosite.js
@@ -748,6 +785,7 @@
 /resolvia/rootfs/app/shared/memoria-ia.js
 /resolvia/rootfs/app/shared/mudanca.js
 /resolvia/rootfs/app/shared/novidades.js
+/resolvia/rootfs/app/shared/pdf-tags.js
 /resolvia/rootfs/app/shared/pdf.js
 /resolvia/rootfs/app/shared/phones.js
 /resolvia/rootfs/app/shared/recados.js
@@ -759,10 +797,12 @@
 /resolvia/rootfs/app/shared/ws.js
 /resolvia/rootfs/app/shared/zip.js
 /resolvia/tests/_pagina.mjs
+/resolvia/tests/_pdf.mjs
 /resolvia/tests/_source.mjs
 /resolvia/tests/_tela.mjs
 /resolvia/tests/abanova.test.mjs
 /resolvia/tests/abrecaminho.test.mjs
+/resolvia/tests/accessibility.test.mjs
 /resolvia/tests/acesso-tela.test.mjs
 /resolvia/tests/acesso.test.mjs
 /resolvia/tests/administra.test.mjs
@@ -794,8 +834,10 @@
 /resolvia/tests/novidades.test.mjs
 /resolvia/tests/opening.py
 /resolvia/tests/pdf-icones.test.mjs
+/resolvia/tests/pdf-tags.test.mjs
 /resolvia/tests/pe.py
 /resolvia/tests/regua.py
+/resolvia/tests/screen_reader.py
 /resolvia/tests/seguranca.test.mjs
 /resolvia/tests/sem-ha.test.mjs
 /resolvia/tests/semcorte-borda.test.mjs

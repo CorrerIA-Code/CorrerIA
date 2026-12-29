@@ -14,6 +14,9 @@ const PAGINA = location.pathname;
 const aqui = () => (D.solta && location.pathname === PAGINA ? location.hash.slice(1) || casca("correria") : location.pathname + location.search + location.hash);
 const caminho = () => aqui().replace(/[?#].*/, "");
 const por = (u, estado = null, troca = false) => history[troca ? "replaceState" : "pushState"](estado, "", D.solta ? `${PAGINA}#${u}` : u);
+// o que o servidor manda entra na página como endereço e como texto, nunca como marcação
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const safeUrl = (u) => encodeURI(decodeURI(u));
 const CONTA = D.solta ? new URL("sobre.html", document.baseURI).href : `${D.site}/conta`;
 let quadro = null, janela = null, atual = "", certo = aqui();
 
@@ -41,7 +44,7 @@ function olhar() {
   novo.title = app.nome;
   novo.allow = "camera; microphone; geolocation; clipboard-read; clipboard-write; fullscreen; autoplay; display-capture; screen-wake-lock; web-share";
   novo.allowFullscreen = true;
-  novo.src = app.tela;
+  novo.src = safeUrl(app.tela);
   novo.addEventListener("load", () => novo.contentWindow && novo.contentWindow.focus());
   document.querySelector(".aviso-site")?.remove();
   if (quadro) quadro.replaceWith(novo);
@@ -67,7 +70,7 @@ function semApp(c) {
   m.querySelector("p").textContent = "Peça a quem administra para liberar, nas Opções do app.";
   const a = m.querySelector("a");
   a.textContent = D.apps.length ? `Abrir o ${D.apps[0].nome}` : "A sua conta";
-  a.href = D.apps.length ? D.apps[0].endereco : CONTA;
+  a.href = safeUrl(D.apps.length ? D.apps[0].endereco : CONTA);
   document.body.append(m);
 }
 
@@ -77,9 +80,9 @@ function escolher() {
   janela = document.createElement("div");
   janela.className = "fundo";
   janela.innerHTML = `<div class="folha" role="dialog" aria-modal="true" aria-labelledby="apps-t"><header><h2 id="apps-t">Apps</h2><button type="button" class="redondo" data-fecha tabindex="-1" aria-label="Fechar" title="Fechar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>
-    <nav class="apps" aria-label="Apps"></nav><a class="btn" href="${CONTA}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span></span></a>${D.pessoa.admin && !D.demo ? `<a class="btn" href="/correria/admin"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></svg>Administrar o site</a>` : ""}</div>`;
+    <nav class="apps" aria-label="Apps"></nav><a class="btn" href="${esc(safeUrl(CONTA))}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span></span></a>${D.pessoa.admin && !D.demo ? `<a class="btn" href="/correria/admin"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></svg>Administrar o site</a>` : ""}</div>`;
   janela.querySelector("a.btn span").textContent = D.solta ? "Sobre a demonstração" : `A conta de ${D.pessoa.nome}`;
-  janela.querySelector(".apps").innerHTML = D.apps.map((a) => `<a class="app" href="${a.endereco}" data-app="${a.id}"${a.id === atual ? ' aria-current="page"' : ""}>${ICONES[a.id]}<span>${a.nome}</span></a>`).join("");
+  janela.querySelector(".apps").innerHTML = D.apps.map((a) => `<a class="app" href="${esc(safeUrl(a.endereco))}" data-app="${esc(a.id)}"${a.id === atual ? ' aria-current="page"' : ""}>${ICONES[a.id]}<span>${esc(a.nome)}</span></a>`).join("");
   janela.addEventListener("click", (e) => {
     const a = e.target.closest("[data-app]");
     if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) {

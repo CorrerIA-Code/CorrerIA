@@ -43,7 +43,7 @@ async def body(r, p):
     await swipe(pg, 300, 250)
     r.eq(hash_(pg), "#/itens", "movimento curto: nada")
     await r.open(pg, "#/c/sala", ".rhead")
-    await swipe(pg, 100, 300, 700)
+    await swipe(pg, 100, 300, int((await pg.locator(".rhead").bounding_box())["y"]) + 12)  # pelo título: a fileira de fotos rola para o lado
     r.eq(hash_(pg), "#/comodos", "no cômodo, para a direita volta para Cômodos")
     await r.open(pg, "#/relatorio", ".report")
     await swipe(pg, 100, 300)

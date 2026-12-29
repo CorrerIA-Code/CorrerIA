@@ -66,7 +66,7 @@ class TestAgente(unittest.TestCase):
         self.assertEqual(r, {"resposta": "Você tem *3 contas*.", "pendente": [], "apps": ["GerencIA"]})
         p1, p2 = self.ia.pedidos
         self.assertIn("pelo WhatsApp. Quem está conversando: Ana. Agora: domingo, 08/11/2026 09:30.", p1)
-        self.assertIn("pelo WhatsApp você ajuda só com os apps da CorrerIA Code", p1, "a regra da Meta")
+        self.assertIn("pelo WhatsApp você ajuda só com os módulos do CorrerIA", p1, "a regra da Meta")
         self.assertIn("com todos os acentos e o ç (você, às, não, alimentação)", p1, "1.9.0: com os acentos (uma IA respondia sem eles)")
         self.assertIn("gerencia_lancar | grava | GerencIA: Lança um gasto.", p1)
         self.assertIn("- GerencIA (um assunto): GerencIA: dicas.", p1)

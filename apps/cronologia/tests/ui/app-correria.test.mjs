@@ -150,6 +150,32 @@ describe("inside the CorrerIA: what the page around says and what the app tells 
     assert.doesNotMatch(render(app.render()).html, /id="lugar-conversa"/);
   });
 
+  it("o Spotify do CorrerIA entre o YouTube e o Conversar; o toque manda spotify; aberto, ocupa o lugar da Conversa", async () => {
+    const app = await abrir();
+    const source = readFileSync(new URL("../../frontend/src/core/cronologia-app.js", import.meta.url), "utf8");
+    assert.match(source, /_tellParent\("pronto", \{[^}]*spotify: true/, "o pronto diz que o painel desenha o botão");
+    app._fullOn = () => true;
+    manda(app, { conversa: { aberta: false, youtube: true } });
+    const button = () => controls(app.render()).find((c) => c.aria === "Spotify");
+    assert.equal(button(), undefined, "desligado lá, ou um CorrerIA de antes: sem o botão");
+    manda(app, { conversa: { aberta: false, youtube: true, spotify: true } });
+    const names = controls(app.render()).filter((c) => /full-btn/.test(c.attrs)).map((c) => c.aria);
+    assert.ok(names.indexOf("YouTube") < names.indexOf("Spotify") && names.indexOf("Spotify") < names.indexOf("Conversar"), String(names));
+    assert.match(button().attrs, /aria-pressed="false"/);
+    button().on.click();
+    assert.deepEqual(ultimo(), { painel: "spotify" });
+    const before = app._conv;
+    manda(app, { conversa: { aberta: false, youtube: true, spotify: true, spotify_aberto: true } });
+    assert.notEqual(app._conv, before, "só o spotify_aberto mudou: desenha de novo");
+    assert.match(button().attrs, /class="full-btn spotify-btn on"/);
+    assert.match(render(app.render()).html, /id="lugar-conversa"/);
+    const notes = controls(app.render()).find((c) => c.aria === "Anotações");
+    if (notes) {
+      notes.on.click();
+      assert.deepEqual(ultimo(), { painel: "spotify" }, "as Anotações recolhem o Spotify, como fecham a Conversa");
+    }
+  });
+
   it("1.252.0: a Visita em casa do CorrerIA 1.181.0: o botão antes do Conversar; com visita, o painel e o Procurar ficam sem os remédios e as contas", async () => {
     const app = await abrir();
     app._fullOn = () => true;

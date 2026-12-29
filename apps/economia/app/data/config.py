@@ -300,7 +300,7 @@ def _trocar_tudo(cfg, dados=None):
 
 
 def gravar_config(cfg, por=None, troca=False, dados=None):
-    """Grava com a revisão nova. por: quem mudou de fora da tela (a CorrerIA), para o aviso da página. troca: os dados inteiros
+    """Grava com a revisão nova. por: quem mudou de fora da tela (o CorrerIA), para o aviso da página. troca: os dados inteiros
     vieram de outro lugar (restaurar, importar, começar do zero), o único jeito de gravar por cima de um que não abriu; dados: os
     outros que vão junto (o _trocar_tudo)."""
     if not troca and dados_nao_abriram():

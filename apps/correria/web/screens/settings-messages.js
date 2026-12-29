@@ -1,7 +1,7 @@
 /* Configurações: as conversas, os avisos e quem recebe. */
 import { acao, api, pedir } from "../api/server.js";
 import { CH } from "../components/ai-card.js";
-import { esc, ic } from "../components/icons.js";
+import { ic } from "../components/icons.js";
 import { FALTOU, deNovo, veio } from "../components/news-badge.js";
 import { bqAttr, campoBusca } from "../components/search.js";
 import { render } from "../core/render.js";
@@ -9,6 +9,7 @@ import { S } from "../core/state.js";
 import { cab, rotulo, tituloLinha } from "../core/theme.js";
 import { administra } from "../shared/home-assistant.js";
 import { daCasa } from "../shared/house.js";
+import { attrs, emTexto, html, juntar, live, nothing, pedacos, valorVivo } from "../shared/lit.js";
 import { PALETA } from "../shared/palette.js";
 import { toast } from "../shared/toast.js";
 import { chegadaOpcoes } from "./arrival.js";
@@ -40,17 +41,17 @@ export const TEMPOS = {
 };
 export const tempoDe = k => { const T = TEMPOS[k], n = T.ler ? T.ler(S.e || {}) : (S.e || {})[k]; return Number.isInteger(n) && n >= T.de && n <= T.max * (T.vezes || 1) ? n : T.inicio; };
 // o que se escreve no número fica no S.num: a tela redesenha sozinha a cada poucos segundos, e o campo nascia vazio de novo
-export const digitado = (id, guardado) => esc(S.num[id] != null ? S.num[id] : guardado);
+export const digitado = (id, guardado) => S.num[id] != null ? S.num[id] : guardado;
 export function escolhaTempo(k) {
   const T = TEMPOS[k], n = tempoDe(k), id = 'tempo-' + k, outro = !!S.outro[k] || !T.prontas.includes(n);
-  const chip = (v, txt, on, icone) => `<button role="radio" aria-checked="${on}" class="chip${on ? ' on' : ''}" data-a="${T.a}" data-k="${k}" data-v="${v}">${ic(icone, 'ic-s')}${txt}</button>`;
-  return `<div class="chips-tempo" role="radiogroup" aria-label="${T.nome}">${T.prontas.map(v => chip(v, (T.nomes || {})[v] || (v ? `${v} ${T.un}` : 'Sempre'), !outro && n === v, (T.icones || {})[v] || (v ? T.icone : 'check'))).join('')}${chip('outro', 'Outro', outro, 'nova')}</div>
-        ${outro ? `<div class="ch-ed-nova ronda-outro"><input id="${id}" class="inp" type="text" inputmode="numeric" data-digitos maxlength="${String(T.max).length}" autocomplete="off" aria-label="${T.rotulo}" placeholder="${T.rotulo}" value="${digitado(id, T.prontas.includes(n) ? '' : Math.round(n / (T.vezes || 1)))}">
+  const chip = (v, txt, on, icone) => html`<button role="radio" aria-checked="${on}" class="chip${on ? ' on' : ''}" data-a="${T.a}" data-k="${k}" data-v="${v}">${ic(icone, 'ic-s')}${txt}</button>`;
+  return html`<div class="chips-tempo" role="radiogroup" aria-label="${T.nome}">${T.prontas.map(v => chip(v, (T.nomes || {})[v] || (v ? `${v} ${T.un}` : 'Sempre'), !outro && n === v, (T.icones || {})[v] || (v ? T.icone : 'check')))}${chip('outro', 'Outro', outro, 'nova')}</div>
+        ${outro ? html`<div class="ch-ed-nova ronda-outro"><input id="${id}" class="inp" type="text" inputmode="numeric" data-digitos maxlength="${String(T.max).length}" autocomplete="off" aria-label="${T.rotulo}" placeholder="${T.rotulo}" .value=${valorVivo(digitado(id, T.prontas.includes(n) ? '' : Math.round(n / (T.vezes || 1))))}>
           <button class="btn pri" id="${id}-ok" data-a="tempo-salvar" data-k="${k}">${ic('check', 'ic-s')}Salvar</button></div><span class="dica">De 1 a ${T.max} ${T.uns[1]}.</span>` : ''}`;
 }
 export function cardConversas() {
   // O que a opção faz vai no lead, em cima do campo; embaixo, nada
-  return `<section class="card" id="conversas-velhas">${cab('conversas', 'Conversas')}
+  return html`<section class="card" id="conversas-velhas">${cab('conversas', 'Conversas')}
       <p class="lead">Apaga sozinho as conversas paradas, da tela e do WhatsApp.</p>
       <div class="campo">${tituloLinha('clock', 'Guardar as conversas por')}
         ${escolhaTempo('apagar_dias')}</div></section>`;
@@ -68,20 +69,20 @@ export function quemRecebe(R, aPessoa = 'ronda-pessoa', aTestar = 'ronda-testar'
   const P = S.avisoPessoas, para = new Set(R.para || []);
   const eu = P && P.pessoas ? P.pessoas.find(p => p.eu) : null;
   const porque = !P || !P.pessoas ? (P && P.erro) || '' : !eu ? 'Sua conta não está ligada a uma pessoa no Home Assistant (Configurações › Pessoas).' : !eu.celular ? daCasa().semCelular : '';
-  let h = `<div class="campo">${tituloLinha('users', 'Quem recebe')}`;
-  if (P === undefined) h += '<span class="dica">Procurando as pessoas da casa…</span>';
-  else if (!P || !P.pessoas) h += `<span class="dica">${esc((P && P.erro) || 'Não consegui ver as pessoas da casa.')}</span>`;
-  else if (!P.pessoas.length) h += '<span class="dica">Nenhuma pessoa da casa no Home Assistant.</span>';
+  let h = juntar(tituloLinha('users', 'Quem recebe'));
+  if (P === undefined) h = juntar(h, html`<span class="dica">Procurando as pessoas da casa…</span>`);
+  else if (!P || !P.pessoas) h = juntar(h, html`<span class="dica">${(P && P.erro) || 'Não consegui ver as pessoas da casa.'}</span>`);
+  else if (!P.pessoas.length) h = juntar(h, html`<span class="dica">Nenhuma pessoa da casa no Home Assistant.</span>`);
   else {
     // A pessoa com a cor da CronologIA (p.cor, achada pelo nome no servidor): o pontinho no lugar do ícone e, marcada, o fundo com 18% da cor e a
     // borda na cor (.quem-p.pcor); sem cor, como antes
     const corP = p => PALETA.find(c => c.id === p.cor);
-    h += `<div class="quem">${P.pessoas.map(p => `<button class="quem-p${para.has(p.id) ? ' on' : ''}${corP(p) ? ' pcor' : ''}" data-a="${aPessoa}" data-v="${esc(p.id)}" aria-pressed="${para.has(p.id)}"${corP(p) ? ` style="--c:${corP(p).fill}"` : ''}>${corP(p) ? '<i class="pdot" aria-hidden="true"></i>' : ic('user', 'ic-s')}<b>${esc(p.nome)}</b>${p.celular ? '' : '<span>sem celular</span>'}</button>`).join('')}</div>`;
+    h = juntar(h, html`<div class="quem">${P.pessoas.map(p => html`<button class="quem-p${para.has(p.id) ? ' on' : ''}${corP(p) ? ' pcor' : ''}" data-a="${aPessoa}" data-v="${p.id}" aria-pressed="${para.has(p.id)}" style=${corP(p) ? `--c:${corP(p).fill}` : nothing}>${corP(p) ? html`<i class="pdot" aria-hidden="true"></i>` : ic('user', 'ic-s')}<b>${p.nome}</b>${p.celular ? '' : html`<span>sem celular</span>`}</button>`)}</div>`);
     const sem = P.pessoas.filter(p => para.has(p.id) && !p.celular).map(p => p.nome);
-    if (ninguem && !P.pessoas.some(p => para.has(p.id))) h += `<span class="dica">${ninguem}</span>`;
-    if (sem.length) h += `<span class="dica">Sem celular para ${esc(sem.join(', '))}: ${daCasa().comoLigar}</span>`;
+    h = juntar(h, (ninguem && !P.pessoas.some(p => para.has(p.id))) ? html`<span class="dica">${ninguem}</span>` : '');
+    h = juntar(h, sem.length ? html`<span class="dica">Sem celular para ${sem.join(', ')}: ${daCasa().comoLigar}</span>` : '');
   }
-  return h + `</div><button class="btn out op-testar" data-a="${aTestar}"${eu && eu.celular ? '' : ' disabled'}>${ic('send', 'ic-s')}Testar no meu celular</button>${porque ? `<p class="dica op-porque">${esc(porque)}</p>` : ''}`;  // O porquê na tela (no celular o title não aparece)
+  return html`<div class="campo">${h}</div><button class="btn out op-testar" data-a="${aTestar}" ?disabled=${!(eu && eu.celular)}>${ic('send', 'ic-s')}Testar no meu celular</button>${porque ? html`<p class="dica op-porque">${porque}</p>` : ''}`;  // O porquê na tela (no celular o title não aparece)
 }
 // O cartão em Configurações › Integrações, depois do IA: o que a casa pediu para a IA lembrar, em toda conversa e em todos os apps
 export function carregarLembrancas() {
@@ -91,14 +92,14 @@ export function cardMemoria() {
   if (!S.lembrancas && !S.lembPedidas) { S.lembPedidas = true; carregarLembrancas(); }
   const L = S.lembrancas;
   // O campo no alto da lista filtra as frases
-  return `<section class="card" id="memoria-ia">${cab('sparkles', 'Memória da IA')}
+  return html`<section class="card" id="memoria-ia">${cab('sparkles', 'Memória da IA')}
         <p class="lead">O que você escreve aqui a IA lembra em toda conversa, em todos os apps.</p>
         <div class="campo">${rotulo('lembrar-texto', 'nova', 'O que lembrar')}
-          <textarea id="lembrar-texto" class="inp" rows="1" maxlength="240" placeholder="Creme é sempre da categoria Higiene"></textarea></div>
+          <textarea id="lembrar-texto" class="inp" rows="1" maxlength="240" placeholder="Creme é sempre da categoria Higiene" .value=${valorVivo('')}></textarea></div>
         <div class="dados-acoes mem-acoes"><button class="btn nova" data-a="lembrar-nova">${ic('plus', 'ic-s')}Adicionar na memória</button></div>
         ${FALTOU.memoria && !(L || []).length ? deNovo('memoria') : ''}${L && L.length > 1 ? campoBusca('mem', 'Procurar na memória') : ''}
-        ${L && L.length ? `<ul class="lembrancas">${L.map(x => `<li${bqAttr('mem', x.texto, x.app || '', x.quem || '')}><span>${esc(x.texto)}<small>${esc([dataCurta(x.em), x.app, x.quem].filter(Boolean).join(' · '))}</small></span>
-          <button class="bt-icone" data-a="lembrar-apagar" data-v="${esc(x.id)}" tabindex="-1" aria-label="Apagar">${ic('trash', 'ic-s')}</button></li>`).join('')}</ul>` : ''}</section>`;
+        ${L && L.length ? html`<ul class="lembrancas">${L.map(x => html`<li ${attrs(bqAttr('mem', x.texto, x.app || '', x.quem || ''))}><span>${x.texto}<small>${[dataCurta(x.em), x.app, x.quem].filter(Boolean).join(' · ')}</small></span>
+          <button class="bt-icone" data-a="lembrar-apagar" data-v="${x.id}" tabindex="-1" aria-label="Apagar">${ic('trash', 'ic-s')}</button></li>`)}</ul>` : ''}</section>`;
 }
 /* ---------- criar e mudar rondas (Mais › Rondas › Editar ou Nova ronda). No modo simples: o nome, se é por cômodo, quais etapas prontas
    entram, a ordem e a pergunta de cada uma. O modo avançado (uma chave na tela Rondas) deixa escrever o que a IA lê em cada etapa e
@@ -114,35 +115,34 @@ export function carregarDesp() {
 function despOpcoes(D) {
   if (!S.despPedido) { S.despPedido = true; carregarDesp(); }
   const outro = S.despOutro || !DESP_ANTES.some(([n]) => n === D.folga), gente = (S.avisoPessoas || {}).pessoas || [];
-  const chip = (v, txt, on, icone) => `<button role="radio" aria-checked="${on}" class="chip${on ? ' on' : ''}" data-a="desp-antes" data-v="${v}">${ic(icone, 'ic-s')}${txt}</button>`;
+  const chip = (v, txt, on, icone) => html`<button role="radio" aria-checked="${on}" class="chip${on ? ' on' : ''}" data-a="desp-antes" data-v="${v}">${ic(icone, 'ic-s')}${txt}</button>`;
   const sem = gente.filter(p => D.para.includes(p.id) && ((S.desp || {}).sem || []).includes(p.id)).map(p => p.nome);
-  return `<div class="campo">${rotulo('desp-hora', 'clock', 'Horário')}<select id="desp-hora" class="inp" data-desp-hora aria-label="Horário do aviso">${HORAS.map(h => `<option value="${h}"${h === D.hora ? ' selected' : ''}>${h}</option>`).join('')}</select></div>
+  return html`<div class="campo">${rotulo('desp-hora', 'clock', 'Horário')}<select id="desp-hora" class="inp" data-desp-hora aria-label="Horário do aviso">${HORAS.map(h => html`<option value="${h}" .selected=${live(h === D.hora)}>${h}</option>`)}</select></div>
       <div class="campo">${tituloLinha('hourglass', 'Quanto antes do compromisso')}
-        <div class="chips-tempo" role="radiogroup" aria-label="Quanto antes do compromisso">${DESP_ANTES.map(([n, txt]) => chip(n, txt, !outro && D.folga === n, 'clock')).join('')}${chip('outro', 'Outro', !!outro, 'nova')}</div>
-        ${outro ? `<div class="ch-ed-nova ronda-outro"><input id="desp-outro" class="inp" type="text" inputmode="numeric" data-digitos maxlength="3" autocomplete="off" aria-label="Minutos" placeholder="Minutos" value="${digitado('desp-outro', DESP_ANTES.some(([n]) => n === D.folga) ? '' : D.folga)}">
+        <div class="chips-tempo" role="radiogroup" aria-label="Quanto antes do compromisso">${DESP_ANTES.map(([n, txt]) => chip(n, txt, !outro && D.folga === n, 'clock'))}${chip('outro', 'Outro', !!outro, 'nova')}</div>
+        ${outro ? html`<div class="ch-ed-nova ronda-outro"><input id="desp-outro" class="inp" type="text" inputmode="numeric" data-digitos maxlength="3" autocomplete="off" aria-label="Minutos" placeholder="Minutos" .value=${valorVivo(digitado('desp-outro', DESP_ANTES.some(([n]) => n === D.folga) ? '' : D.folga))}>
           <button class="btn pri" data-a="desp-outro">${ic('check', 'ic-s')}Salvar</button></div>` : ''}</div>
       ${quemRecebe({ para: D.para }, 'desp-pessoa', 'desp-testar', 'Escolha quem recebe.')}
-      ${FALTOU.desp ? deNovo('desp') : sem.length ? `<p class="dica">${esc(juntarE(sem))}: o app não vê o despertador. ${daCasa().ha ? 'No Android, ligue o sensor do próximo alarme no app do Home Assistant. No iPhone, o aviso é só da bateria fraca.' : noCel('Despertador')}</p>` : ''}`;
+      ${FALTOU.desp ? deNovo('desp') : sem.length ? html`<p class="dica">${juntarE(sem)}: o app não vê o despertador. ${daCasa().ha ? 'No Android, ligue o sensor do próximo alarme no app do Home Assistant. No iPhone, o aviso é só da bateria fraca.' : noCel('Despertador')}</p>` : ''}`;
 }
 export function cardAvisos(e) {
   const A = e.avisos || {}, Q = A.saiu || {}, D = A.desp || {}, G = A.chegada || {}, ias = ['claude', 'gemini', 'chatgpt'].filter(p => ((e.central || {})[p] || {}).chave).map(p => CH[p].nome);
   if ((ias.length || A.urgente || Q.on || D.on || G.on) && S.rondas == null && !S.rondasPedidas) { S.rondasPedidas = true; carregarRondas(); }  // com as pessoas do Quem recebe
   const admins = (S.avisoPessoas || {}).urgente;  // Quem administra e tem celular; sem a resposta do Home Assistant, nada
-  const chave = (a, on, icone, nome, frase, rot) => `<div class="linha-sw"><div>${tituloLinha(icone, nome)}<span>${frase}</span></div>
+  const chave = (a, on, icone, nome, frase, rot) => html`<div class="linha-sw"><div>${tituloLinha(icone, nome)}<span>${frase}</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="${a}" role="switch" aria-checked="${!!on}" aria-label="${rot}"></button></div>`;
-  return `<section class="card" id="avisos">${cab('bell', 'Avisos')}
+  return html`<section class="card" id="avisos">${cab('bell', 'Avisos')}
       ${e.apps.length ? chave('aviso-parado', A.parado, 'plug', 'App parado', daCasa().ha ? 'Depois de 30 minutos sem resposta de um app, avisa no sino do Home Assistant.' : 'Depois de 30 minutos sem resposta de um app, avisa quem administra o site.', 'Aviso de app parado') : ''}
       ${!daCasa().aparelhos ? '' : chave('aviso-urgente', A.urgente, 'alert', 'Correção urgente', 'Quando sai a correção de uma falha grave da sua versão do Home Assistant, avisa no celular quem administra.', 'Aviso de correção urgente')}
       ${A.urgente && admins && daCasa().aparelhos ? paraQuem(admins, 'urgente-para') : ''}
       ${!daCasa().aparelhos ? '' : chave('aviso-saiu', Q.on, 'door-open', 'Saiu e esqueceu ligado', 'Cinco minutos depois que o último sai de casa, avisa no celular o que ficou ligado ou aberto.', 'Saiu e esqueceu ligado')}
-      ${Q.on && daCasa().aparelhos ? `<div class="sub-op"><div class="sub-box" id="saiu-aviso">${saiuOpcoes(Q)}</div></div>` : ''}
+      ${Q.on && daCasa().aparelhos ? html`<div class="sub-op"><div class="sub-box" id="saiu-aviso">${saiuOpcoes(Q)}</div></div>` : ''}
       ${administra() ? chave('aviso-chegada', G.on, 'casa', 'Chegou em casa', 'Avisa no celular quando a pessoa chega e, na hora marcada, se ela ainda não chegou.', 'Chegou em casa')
-  : G.on ? `<div class="linha-sw"><div>${tituloLinha('casa', 'Chegou em casa')}<span>Quem administra escolhe quem é acompanhado.</span></div></div>` : ''}
-      ${G.on ? `<div class="sub-op"><div class="sub-box" id="chegada-aviso">${chegadaOpcoes()}</div></div>` : ''}
-      ${e.apps.some(a => a.app === 'cronologia') ? chave('aviso-desp', D.on, 'alarm-clock', 'Despertador de amanhã', 'Na véspera, avisa no celular se o despertador vai tocar tarde para o primeiro compromisso da manhã, ou se não há despertador.', 'Despertador de amanhã')
-  + (D.on ? `<div class="sub-op"><div class="sub-box" id="desp-aviso">${despOpcoes(D)}</div></div>` : '') : ''}
+  : G.on ? html`<div class="linha-sw"><div>${tituloLinha('casa', 'Chegou em casa')}<span>Quem administra escolhe quem é acompanhado.</span></div></div>` : ''}
+      ${G.on ? html`<div class="sub-op"><div class="sub-box" id="chegada-aviso">${chegadaOpcoes()}</div></div>` : ''}
+      ${e.apps.some(a => a.app === 'cronologia') ? pedacos([chave('aviso-desp', D.on, 'alarm-clock', 'Despertador de amanhã', 'Na véspera, avisa no celular se o despertador vai tocar tarde para o primeiro compromisso da manhã, ou se não há despertador.', 'Despertador de amanhã'), D.on ? html`<div class="sub-op"><div class="sub-box" id="desp-aviso">${despOpcoes(D)}</div></div>` : '']) : ''}
       ${ias.length ? chave('aviso-modelo', A.modelo, 'sparkles', 'Modelo novo de IA', `Quando sai um modelo do ${ias.join(', do ').replace(/, (?!.*, )/, ' ou ')}, avisa no celular quem você escolher.`, 'Aviso de modelo novo de IA') : ''}
-      ${ias.length && A.modelo ? `<div class="sub-op"><div class="sub-box" id="modelo-aviso">${quemRecebe(A, 'modelo-pessoa', 'modelo-testar')}</div></div>` : ''}
+      ${ias.length && A.modelo ? html`<div class="sub-op"><div class="sub-box" id="modelo-aviso">${quemRecebe(A, 'modelo-pessoa', 'modelo-testar')}</div></div>` : ''}
     </section>`;
 }
 export function cardRondas(e) {
@@ -152,20 +152,20 @@ export function cardRondas(e) {
   const R = e.rondas || {}, H = R.historico || [], av = !!(S.editor && S.editor.avancado);
   const algum = Object.values(R.prazos || {}).some(n => n > 0);
   const nome = id => ((S.rondas || []).find(r => r.id === id) || {}).nome || id;
-  const ult = H.map(x => `<li><b>${esc(x.onde || nome(x.ronda))}</b><span>${esc(dataCurta(x.em))}${x.pessoa ? ' · ' + esc(x.pessoa) : ''}</span></li>`).join('');
+  const ult = pedacos(H.map(x => html`<li><b>${x.onde || nome(x.ronda)}</b><span>${dataCurta(x.em)}${x.pessoa ? ' · ' + emTexto(x.pessoa) : ''}</span></li>`));
   // Desligadas, só a chave
-  const chave = `<div class="linha-sw" id="rondas-chave"><div>${tituloLinha('ronda', 'Usar as Rondas')}<span>Um roteiro de perguntas pelos apps, para não esquecer nada da casa, na Conversa e no WhatsApp.</span></div>
+  const chave = html`<div class="linha-sw" id="rondas-chave"><div>${tituloLinha('ronda', 'Usar as Rondas')}<span>Um roteiro de perguntas pelos apps, para não esquecer nada da casa, na Conversa e no WhatsApp.</span></div>
         <button class="sw${R.escolha ? ' on' : ''}" data-a="rondas-ligar" role="switch" aria-checked="${!!R.escolha}" aria-label="Usar as Rondas"></button></div>`;
-  if (!R.ligado) return `<section class="card" id="rondas">${cab('ronda', 'Rondas')}${chave}</section>`;
-  return `<section class="card" id="rondas">${cab('ronda', 'Rondas')}${chave}
+  if (!R.ligado) return html`<section class="card" id="rondas">${cab('ronda', 'Rondas')}${chave}</section>`;
+  return html`<section class="card" id="rondas">${cab('ronda', 'Rondas')}${chave}
       <div class="linha-sw rd-av"><div>${tituloLinha('sparkles', 'Modo avançado')}<span>Você escreve o que a IA lê em cada etapa e cria etapas livres.</span></div>
         <button class="sw${av ? ' on' : ''}" data-a="rd-avancado" role="switch" aria-checked="${av}" aria-label="Modo avançado"></button></div>
       <div class="linha-sw" id="ronda-celular"><div>${tituloLinha('bell', 'Avisar no celular')}<span>Quando uma ronda passa do prazo dela, avisa quem você escolher.</span></div>
         <button class="sw${R.celular ? ' on' : ''}" data-a="ronda-celular" role="switch" aria-checked="${!!R.celular}" aria-label="Avisar no celular"></button></div>
-      ${R.celular ? `<div class="sub-op"><div class="sub-box" id="ronda-aviso">${algum ? '' : `<p class="dica ronda-sem-aviso">${ic('alert', 'ic-s')}O prazo de cada ronda liga em Mais › Rondas.</p>`}
-        <div class="campo">${rotulo('ronda-hora', 'clock', 'Horário')}<select id="ronda-hora" class="inp" data-ronda-hora aria-label="Horário do aviso">${HORAS.map(h => `<option value="${h}"${h === R.hora ? ' selected' : ''}>${h}</option>`).join('')}</select></div>
+      ${R.celular ? html`<div class="sub-op"><div class="sub-box" id="ronda-aviso">${algum ? '' : html`<p class="dica ronda-sem-aviso">${ic('alert', 'ic-s')}O prazo de cada ronda liga em Mais › Rondas.</p>`}
+        <div class="campo">${rotulo('ronda-hora', 'clock', 'Horário')}<select id="ronda-hora" class="inp" data-ronda-hora aria-label="Horário do aviso">${HORAS.map(h => html`<option value="${h}" .selected=${live(h === R.hora)}>${h}</option>`)}</select></div>
         ${quemRecebe(R)}</div></div>` : ''}
-      <details class="uso-ult ronda-ult"${S.rondaUltAberta ? ' open' : ''}><summary>${ic('chev', 'ic-s')}${ic('clock', 'ic-s')}Últimas rondas${H.length ? ` (${H.length})` : ''}</summary><ul>${ult || '<li>Nenhuma ronda.</li>'}</ul></details>
+      <details class="uso-ult ronda-ult" ?open=${live(!!S.rondaUltAberta)}><summary>${ic('chev', 'ic-s')}${ic('clock', 'ic-s')}Últimas rondas${H.length ? ` (${H.length})` : ''}</summary><ul>${ult || html`<li>Nenhuma ronda.</li>`}</ul></details>
     </section>`;
 }
 /* Configurações › Opções › IAs conectadas, com o conector MCP e a Casa ligados: o Aprovar no celular, desligado de início. Ligado, Quem aprova (sem
@@ -174,27 +174,27 @@ export function cardAprovar(e) {
   if (!(e.mcp && e.mcp.ligado && e.casa && e.casa.ligado)) return '';
   if (S.rondas == null && !S.rondasPedidas) { S.rondasPedidas = true; carregarRondas(); }  // traz também as pessoas da casa
   const A = e.aprovar || {};
-  return `<section class="card" id="aprovar">${cab('plug', 'IAs conectadas')}
+  return html`<section class="card" id="aprovar">${cab('plug', 'IAs conectadas')}
       <div class="linha-sw" id="aprovar-chave"><div>${tituloLinha('lock', 'Aprovar no celular')}<span>Quando uma IA conectada pede para abrir uma porta ou mexer no alarme, o celular pergunta: Sim ou Não.</span></div>
         <button class="sw${A.ligado ? ' on' : ''}" data-a="aprovar-ligar" role="switch" aria-checked="${!!A.ligado}" aria-label="Aprovar no celular"></button></div>
-      ${A.ligado ? `<div class="sub-op"><div class="sub-box" id="aprovar-quem">${quemAprova(e)}</div></div>` : ''}</section>`;
+      ${A.ligado ? html`<div class="sub-op"><div class="sub-box" id="aprovar-quem">${quemAprova(e)}</div></div>` : ''}</section>`;
 }
 function quemAprova(e) {
   const P = S.avisoPessoas, G = P && P.pessoas, para = new Set((e.aprovar || {}).para || []), eu = G && G.find(p => p.eu);
-  let h = `<div class="campo">${tituloLinha('users', 'Quem aprova')}`, porque = '';
-  if (!G) h += `<span class="dica">${P === undefined ? 'Procurando as pessoas da casa…' : esc((P && P.erro) || 'Não consegui ver as pessoas da casa.')}</span>`;
+  let h = juntar(tituloLinha('users', 'Quem aprova')), porque = '';
+  if (!G) h = juntar(h, html`<span class="dica">${P === undefined ? 'Procurando as pessoas da casa…' : (P && P.erro) || 'Não consegui ver as pessoas da casa.'}</span>`);
   else {
     const corP = p => PALETA.find(c => c.id === p.cor), falta = p => (p.sem_login ? 'sem login' : p.celular ? '' : 'sem celular');
-    const botao = (v, on, icone, nome, embaixo, cor) => `<button class="quem-p${on ? ' on' : ''}${cor ? ' pcor' : ''}" data-a="aprovar-pessoa" data-v="${esc(v)}" aria-pressed="${on}"${cor ? ` style="--c:${cor.fill}"` : ''}>${icone}<b>${esc(nome)}</b>${embaixo ? `<span>${embaixo}</span>` : ''}</button>`;
-    h += `<div class="quem um">${botao('', !para.size, ic('plug', 'ic-s'), 'Quem conectou a IA')}</div><div class="quem">${G.map(p => botao(p.id, para.has(p.id), corP(p) ? '<i class="pdot" aria-hidden="true"></i>' : ic('user', 'ic-s'), p.nome, falta(p), corP(p))).join('')}</div>`;
+    const botao = (v, on, icone, nome, embaixo, cor) => html`<button class="quem-p${on ? ' on' : ''}${cor ? ' pcor' : ''}" data-a="aprovar-pessoa" data-v="${v}" aria-pressed="${on}" style=${cor ? `--c:${cor.fill}` : nothing}>${icone}<b>${nome}</b>${embaixo ? html`<span>${embaixo}</span>` : ''}</button>`;
+    h = juntar(h, html`<div class="quem um">${botao('', !para.size, ic('plug', 'ic-s'), 'Quem conectou a IA')}</div><div class="quem">${G.map(p => botao(p.id, para.has(p.id), corP(p) ? html`<i class="pdot" aria-hidden="true"></i>` : ic('user', 'ic-s'), p.nome, falta(p), corP(p)))}</div>`);
     // o que falta para quem vai receber: as pessoas marcadas ou, sem nenhuma, quem conectou cada IA
     const recebem = G.filter(p => (para.size ? para.has(p.id) : (e.mcp.conexoes || []).some(c => c.pessoa === p.nome && !c.so_ver && !c.saiu)));
     const nomes = f => recebem.filter(p => falta(p) === f).map(p => p.nome).join(', ');
-    if (nomes('sem login')) h += `<span class="dica">Sem login para ${esc(nomes('sem login'))}: ligue um usuário à pessoa no Home Assistant, em Configurações › Pessoas.</span>`;
-    if (nomes('sem celular')) h += `<span class="dica">Sem celular para ${esc(nomes('sem celular'))}: ${daCasa().comoLigar}</span>`;
-    if (para.size && !recebem.length) h += '<span class="dica">Quem aprovava saiu do Home Assistant. Escolha outra pessoa.</span>';
+    h = juntar(h, nomes('sem login') ? html`<span class="dica">Sem login para ${nomes('sem login')}: ligue um usuário à pessoa no Home Assistant, em Configurações › Pessoas.</span>` : '');
+    h = juntar(h, nomes('sem celular') ? html`<span class="dica">Sem celular para ${nomes('sem celular')}: ${daCasa().comoLigar}</span>` : '');
+    h = juntar(h, (para.size && !recebem.length) ? html`<span class="dica">Quem aprovava saiu do Home Assistant. Escolha outra pessoa.</span>` : '');
     porque = !eu ? 'Sua conta não está ligada a uma pessoa no Home Assistant (Configurações › Pessoas).' : !eu.celular ? daCasa().semCelular : '';
   }
-  return h + `</div><button class="btn out op-testar" data-a="aprovar-testar"${eu && eu.celular ? '' : ' disabled'}>${ic('send', 'ic-s')}Testar no meu celular</button>${porque ? `<p class="dica op-porque">${esc(porque)}</p>` : ''}`;
+  return html`<div class="campo">${h}</div><button class="btn out op-testar" data-a="aprovar-testar" ?disabled=${!(eu && eu.celular)}>${ic('send', 'ic-s')}Testar no meu celular</button>${porque ? html`<p class="dica op-porque">${porque}</p>` : ''}`;
 }
 export const dataCurta = iso => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(String(iso || '')); return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : ''; };

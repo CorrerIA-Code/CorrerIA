@@ -124,7 +124,7 @@ services:
 
   correria-inventario:
     <<: *app
-    image: ghcr.io/correria-code/inventario:latest
+    image: ghcr.io/correria-code/inventaria:latest
     hostname: correria-inventario
     init: true
     volumes: ["./dados/inventario:/data", "./dados/share:/share", "./dados/media:/media"]

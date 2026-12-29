@@ -104,6 +104,9 @@
     const o = Object.assign({ raiz: () => document, janelas: "", grupos: ".chip-row, .seg, [role=radiogroup], [role=group]", adicionar: "", principal: PRINCIPAL, resultados: "[data-resultados]", conversar: CONVERSAR, abas: ABAS }, op || {});
     raizFoco = o.raiz;
     const offs = [];
+    // o que a tela diz ao leitor de tela e a linha que se move pelo teclado (accessibility.js); antes das teclas daqui
+    const stopAccessibility = window.accessibility ? window.accessibility.start(o) : null;
+    if (stopAccessibility) offs.push(stopAccessibility);
     const on = (alvo, ev, fn, cap = true) => {
       if (!alvo || !alvo.addEventListener) return;
       alvo.addEventListener(ev, fn, cap);

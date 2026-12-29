@@ -1,7 +1,7 @@
 # EconomIA 1.112.0, os Gráficos e o Relatório.. Mais › Gráficos: cada gráfico com a frase boa ou ruim (o pago acima do menor preço, a economia de
 # verdade, o gasto por mês e por loja, a Reposição real × planejada, o combustível); sem histórico, o que falta para o gráfico. Mais › Relatório
 # (#/relatorio): o Baixar PDF e o Mostrar itens em cima (desligado de início; o aparelho guarda), o cartão do app, os números, os mesmos gráficos e a
-# marca da CorrerIA Code. A página do add-on com a API de mentira; o que ela responde sai do graficos.py, com lojas e itens inventados.
+# marca CorrerIA Code. A página do add-on com a API de mentira; o que ela responde sai do graficos.py, com lojas e itens inventados.
 import asyncio
 import json
 import os
@@ -107,7 +107,7 @@ async def main():
         ics = await pg.eval_on_selector_all("#relCorpo .g-num .fact-ic", "els => els.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), e.querySelectorAll('svg > *').length > 0]; })")
         check(ics == [[30, 30, True]] * 5, f"o ícone de 30 px em cada número ({ics})")
         check([x["id"] for x in await blocos(pg, "#relCorpo")] == IDS, "os mesmos gráficos")
-        check(await pg.locator("#relCorpo .rel-marca").count() == 1 and "CorrerIA Code" in await pg.text_content("#relCorpo .rel-marca"), "a marca da CorrerIA Code no fim")
+        check(await pg.locator("#relCorpo .rel-marca").count() == 1 and "CorrerIA Code" in await pg.text_content("#relCorpo .rel-marca"), "a marca CorrerIA Code no fim")
         fim = await pg.evaluate("() => [...document.querySelectorAll('#relCorpo > *')].slice(-2).map((e) => e.id || e.className)")
         check(fim == ["rel-marca", "relOrdem"], f"e, embaixo dela, o Ordem dos cartões ({fim})")
         href = await pg.get_attribute("#relPdf", "href")

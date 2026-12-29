@@ -1,11 +1,12 @@
 /* Os pedidos ao servidor. */
-import { $, esc, ic } from "../components/icons.js";
+import { $, ic } from "../components/icons.js";
 import { FALTOU, deNovo, lerNovas, pintarNovas, religar, semDescer, veio } from "../components/news-badge.js";
 import { linhaGoogle } from "../components/quota.js";
 import { render } from "../core/render.js";
 import { S, SEM_REDE, caiu, ok } from "../core/state.js";
 import { itensGov } from "../screens/gov-emails.js";
-import { avisoDados, pendentes } from "../screens/settings.js";
+import { bottomNotices } from "../screens/settings.js";
+import { desenhar, html } from "../shared/lit.js";
 import { opening } from "../shared/opening.js";
 import { toast } from "../shared/toast.js";
 
@@ -37,7 +38,7 @@ export async function carregar() {
     const mudaram = !c.lendo && saiu >= (c.lidaEm || 0) && JSON.stringify(novas) !== JSON.stringify(c.novas);
     if (mudaram) c.novas = novas;
     // o que chegou embaixo da última mensagem (um pedido de conexão, os dados que não abriram) é para ver já: a tela vai até lá
-    const noFim = x => pendentes(x) + avisoDados(x), parada = !!S.e && (!noFim(e) || noFim(e) === noFim(S.e));
+    const parada = !!S.e && (!bottomNotices(e) || bottomNotices(e) === bottomNotices(S.e));
     S.e = e; veio('abertura'); opening(false);
     if (outro) (parada ? semDescer : f => f())(render);
     if (mudaram) { pintarNovas(); lerNovas(); }
@@ -45,7 +46,7 @@ export async function carregar() {
   } catch (err) {
     if (S.e) return;
     FALTOU.abertura = err; opening(false);
-    $('#app').innerHTML = `<div class="boot">${deNovo('abertura', err.caiu ? '' : 'Não consegui abrir o CorrerIA. ')}</div>`;
+    desenhar(html`<div class="boot">${deNovo('abertura', err.caiu ? '' : 'Não consegui abrir o CorrerIA. ')}</div>`, $('#app'));
   }
 }
 export async function acao(rota, corpo, msg) {
@@ -76,5 +77,5 @@ export const poeTira = (v, ler, grava) => (VEZ = VEZ.then(() => {
    data-ordem (o índice dela na lista que se grava). As linhas do mesmo grupo e do mesmo pai abrem espaço, e o soltar chama o
    soltou(grupo, de, para). */
 export function alca(grupo, nome) {
-  return `<button type="button" class="bt-icone grip" data-arrasta="${grupo}" tabindex="-1" aria-label="Arrastar ${esc(nome)}" title="Arrastar para mudar a ordem">${ic('grip-vertical')}</button>`;
+  return html`<button type="button" class="bt-icone grip" data-arrasta="${grupo}" tabindex="-1" aria-label="Arrastar ${nome}" title="Arrastar para mudar a ordem">${ic('grip-vertical')}</button>`;
 }

@@ -91,13 +91,13 @@ with sync_playwright() as p:
     pg.click('#nav [data-v="mais"]'); pg.wait_for_timeout(300)
     pg.click('#app .menu-row[data-v="relatorio"]')
     pg.click('#app .rel-abas [data-v="graficos"]')
-    pg.wait_for_function("() => (document.getElementById('rel-corpo')?.shadowRoot?.querySelector('main.relatorio')?.dataset.escolhas || '').includes('graficos')")  # O título é igual nas abas
+    pg.wait_for_function("() => (document.getElementById('rel-corpo')?.shadowRoot?.querySelector('.relatorio')?.dataset.escolhas || '').includes('graficos')")  # O título é igual nas abas
     pg.wait_for_timeout(300)
     igual(pg.inner_text('#rel-corpo .cab h1'), 'Relatório', 'o título no cabeçalho (1.173.2: só Relatório)')
     titulos = [h.split('\n')[0].strip() for h in pg.locator('#rel-corpo h2 > span').all_inner_texts()]
     igual(titulos, ['Renda comprometida', 'O que mais subiu no mês', 'O que mais subiu em 3 meses', 'Quanto sobrou', 'Cartões', 'Fluxo de caixa mensal', 'Saldo em caixa'], 'na ordem da tela')
-    tem(pg.inner_text('#rel-corpo main'), 'Banco Lua · Beto: R$ 2.400 de R$ 3.000, passou de 70%', 'o mesmo texto da tela')
-    tem(pg.inner_text('#rel-corpo main'), 'O caixa fecha o mês positivo', 'a mesma frase do Saldo em caixa')
+    tem(pg.inner_text('#rel-corpo [data-escolhas]'), 'Banco Lua · Beto: R$ 2.400 de R$ 3.000, passou de 70%', 'o mesmo texto da tela')
+    tem(pg.inner_text('#rel-corpo [data-escolhas]'), 'O caixa fecha o mês positivo', 'a mesma frase do Saldo em caixa')
     sim(pg.locator('#rel-corpo svg.graf').count() >= 5, 'os gráficos em SVG')
     pg.screenshot(path=f'{SP}/shots/graficos-relatorio.png', full_page=True)
     with pg.expect_download(timeout=30000) as dl:

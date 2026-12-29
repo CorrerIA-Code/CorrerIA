@@ -1,0 +1,11 @@
+# O que o InventarIA ainda não consertou para o leitor de tela e o teclado (screen_reader.py): uma expressão por linha. Consertou? Apague a linha.
+# o título do cartão que fecha é o <h2> com role=button: o leitor de tela perde o título. O botão vai por dentro ou por fora do <h2>
+^papel: .* > h2\S* «aria-allowed-role
+# a marca do alto: o nome começa pelo que está escrito, «InventarIA: ir para o Agora»
+^nome: .*o nome é «Ir para o Agora»
+# a foto do cômodo: o «6 itens» escrito nela entra no nome do botão
+^nome: div\.phi > button\.ph
+# falta carregar o accessibility.js antes do teclas.js (app/web/index.html e o tools/build_preview.py): o estado das escolhas, o Alt com as setas e o Alt+Delete
+^linha: .*sem o accessibility\.js
+# no celular, a janela que abre perde o foco (o teclado calmo tira do primeiro campo); na Nota fiscal, também no computador. O accessibility.js põe na janela
+^janela: .*aberta com o foco do lado de fora

@@ -4,7 +4,7 @@ import re
 from integrations import vehicle_prices
 from routes import (
     ai, apps as routes_apps, attachments as routes_attachments, data, family, items, manual as manual_mod, merge as routes_merge,
-    options, receipts as routes_receipts, reports, research, sold,
+    options, receipts as routes_receipts, reports, research, sold, touch_tags as routes_touch_tags,
 )
 from services import devices, market_price, warranty
 
@@ -189,6 +189,8 @@ ROUTES = [(m, re.compile(p), fn) for m, p, fn in [
     ("GET", r"/api/ean/([0-9]{8,14})", family.r_ean),  # o produto de um código de barras lido na tela
     ("GET", r"/api/etiqueta", reports.r_etiqueta),
     ("GET", r"/api/etiqueta\.pdf", reports.r_etiqueta_pdf),
+    ("PUT", r"/api/rooms/([A-Za-z0-9_-]+)/etiqueta", routes_touch_tags.r_link),
+    ("POST", r"/api/etiqueta/toque", routes_touch_tags.r_touch),
 ]]
 # O que só quem administra o Home Assistant faz (Handler.so_quem_administra)
 SO_ADM = ((r"/api/(import|upload|upload/[a-f0-9]{16}/restore)", "importar"), (r"/api/(backups|history)/restore", "restaurar"), (r"/api/erase", "zerar"),

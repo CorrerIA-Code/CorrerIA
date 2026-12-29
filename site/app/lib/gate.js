@@ -10,6 +10,7 @@ import { APPS, RAIZ, casca, daCasca, doPainel } from "./apps.js";
 import { DEMO_CSP, DEMO_DIAS } from "./demo.js";
 import { Recusa, SENHA_MIN, SESSAO_DIAS } from "./people.js";
 import { doRelogio } from "./watch.js";
+import { tagTouch } from "./tag-touch.js";
 
 const WWW = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "www");
 const AQUI = `${RAIZ}/-`; // as páginas do próprio site: nenhum app usa este nome
@@ -77,14 +78,20 @@ export class Portao {
   }
 
   // ---- respostas
+  _headers(length) {
+    return { ...SEGURO, ...(this.semHttps ? {} : SO_HTTPS), "cache-control": "no-store", "content-length": length };
+  }
+
   _responder(res, status, corpo, cab = {}) {
     const b = Buffer.isBuffer(corpo) ? corpo : Buffer.from(corpo);
-    res.writeHead(status, { ...SEGURO, ...(this.semHttps ? {} : SO_HTTPS), "cache-control": "no-store", "content-length": b.length, ...cab });
+    res.writeHead(status, { ...this._headers(b.length), ...cab });
     res.end(res.semCorpo ? undefined : b);
   }
 
   _json(res, status, d, cab = {}) {
-    this._responder(res, status, JSON.stringify(d), { "content-type": "application/json; charset=utf-8", ...cab });
+    const b = Buffer.from(JSON.stringify(d));
+    res.writeHead(status, { ...this._headers(b.length), ...cab, "content-type": "application/json; charset=utf-8" });
+    res.end(res.semCorpo ? undefined : b);
   }
 
   _ir(res, para, cab = {}) {
@@ -463,6 +470,7 @@ ${corpo}</html>`, { "content-type": "text/html; charset=utf-8", ...extra });
     if (rota === "avisos/testar") return await this.avisos.testar(quem.id), this._json(res, 200, { ok: true });
     if (rota === "avisos/tocou") return this.avisos.tocou(quem, d), this._json(res, 200, { ok: true });
     if (rota === "aparelho") return this._json(res, 200, this.acervo.aparelho.contou(quem, d)); // o aplicativo do Android (device.js)
+    if (rota === "etiqueta") return this._json(res, 200, await tagTouch(this, req, quem, d)); // a de encostar, lida pelo aplicativo do Android
     if (rota === "aparelho/mandar") return this._json(res, 200, this.acervo.aparelho.mandou(quem, d));
     if (!quem.admin) throw new Recusa("Só quem administra o site muda isso.", 403);
     if (rota === "casa/ligar") {

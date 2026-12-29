@@ -5,6 +5,7 @@
 // Mais › Sobre; the header without the name of the house. The charts of the history too (services/tendencias.js, rep.tend): the late ones over time
 // (a line), created × done per week (columns), the age of the pending ones, who did them and the repeated ones on time × late. The cards in the
 // order of the house and without the hidden ones (Ordem dos cartões), on the page and in the PDF.
+import { drawFooter } from "./pdf-footer.js";
 import { Pdf, wrap, textWidth } from "../shared/pdf.js";
 import { curto } from "../services/tendencias.js";
 import { porcentos, subLugar, somaD7, sinalLugares, sinalPrazo, sinalQuemFaz } from "../services/sinal-graficos.js";
@@ -561,7 +562,7 @@ ${MARCA}`;
     return `<style>:host{display:block;--a:${accent};${tema === "escuro" ? escuro : claro};${DO_APP};color:var(--fg);font:15px/1.45 "RV Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
 main{display:block}
-${letraDoApp(CSS)}</style><main class="relatorio">${conteudo}</main>`;
+${letraDoApp(CSS)}</style><div class="relatorio">${conteudo}</div>`;
   }
   return `<!doctype html><html lang="pt-BR"${attr}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -605,20 +606,6 @@ export function pdfName(rep) {
   return `pendencias-${list ? `${list}-` : ""}${day}.pdf`;
 }
 
-/** A square of side s with round corners (r), turned by deg around its center (cx, cy): points for Pdf.path. */
-function tiltedSquare(cx, cy, s, r, deg) {
-  const a = (deg * Math.PI) / 180;
-  const h = s / 2 - r;
-  const pts = [];
-  for (const [ox, oy, start] of [[h, h, 0], [-h, h, 90], [-h, -h, 180], [h, -h, 270]]) {
-    for (let k = 0; k <= 6; k++) {
-      const t = ((start + k * 15) * Math.PI) / 180;
-      pts.push([ox + r * Math.cos(t), oy + r * Math.sin(t)]);
-    }
-  }
-  return pts.map(([x, y]) => [cx + x * Math.cos(a) - y * Math.sin(a), cy + x * Math.sin(a) + y * Math.cos(a)]);
-}
-
 /**
  * The report as a PDF (A4, always light): the same header (the icon and the name of the app, what it is, when and which lists), the counts, the
  * charts two by two and a part per list, a page after another; at the foot of each page, the mark of CorrerIA Code and the page. itens: false,
@@ -659,12 +646,14 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
     pdf.rect(M, y, 5, h, { fill: A });
     icon(M + 18, y + 18, 52);
     const tx = M + 84;
+    pdf.begin("P");
     pdf.text(tx, y + 24, "Resolv", { size: 15, bold: true, color: C.fg });
     const w1 = textWidth("Resolv", 15, true);
     pdf.text(tx + w1, y + 24, "IA", { size: 15, bold: true, color: AT });
     const w2 = textWidth("IA", 15, true);
     pdf.text(tx + w1 + w2 + 6, y + 24, "· listas de tarefas", { size: 10, color: C.mut });
-    pdf.text(tx, y + 52, "Relatório", { size: 22, bold: true, color: C.fg });
+    pdf.end();
+    pdf.text(tx, y + 52, "Relatório", { size: 22, bold: true, color: C.fg, tag: "H1" });
     pdf.text(tx, y + 72, `O que falta fazer ${which} · ${when}`, { size: 10, color: C.mut });
     y += h + 14;
   };
@@ -679,12 +668,14 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
     const tw = (W - gap * (tiles.length - 1)) / tiles.length;
     if (y + 60 > BOTTOM) newPage();
     tiles.forEach(([label, num, color, ic], i) => {
+      pdf.begin("P");
       const x = M + i * (tw + gap);
       const late = color === C.late;
       pdf.rect(x, y, tw, 60, { stroke: C.line, r: 8 });
       pdf.iconBox(x + 10, y + 9, 17, IC[ic], { color: late ? C.late : A, fill: mixWhite(late ? C.late : A, 0.16) });
       pdf.text(x + 33, y + 21, label, { size: 9, color: C.mut });
       pdf.text(x + 12, y + 48, String(num), { size: 18, bold: true, color });
+      pdf.end();
     });
     y += 74;
   };
@@ -692,7 +683,7 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
   const newPage = () => {
     pdf.addPage();
     y = M;
-    pdf.text(M, y + 10, "Relatório · ResolvIA", { size: 9, color: C.mut });
+    pdf.artifact(() => pdf.text(M, y + 10, "Relatório · ResolvIA", { size: 9, color: C.mut }));
     y += 26;
   };
 
@@ -729,12 +720,14 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
     const cor = c.sinal === "ruim" ? C.late : c.sinal === "bom" ? OK : "#7b8590";
     const { top, pts } = pontosLinha(c.serie, iw, H);
     const at = pts.map(([px, py]) => [ix + px, y0 + py]);
+    pdf.begin("Figure", { alt: `${c.title}, por dia: ${c.serie.map((x) => `${curto(x.dia)}, ${x.n}`).join("; ")}` });
     pdf.text(ix, cy + 8, String(top), { size: 8, color: C.mut });
     pdf.path([[ix, y0 + H], ...at, [ix + iw, y0 + H]], { fill: mixWhite(cor, 0.15), close: true });
     pdf.path(at, { stroke: cor, width: 1.8, round: true });
     pdf.line(ix, y0 + H, ix + iw, y0 + H, { color: C.line });
     pdf.text(ix, y0 + H + 12, curto(c.serie[0].dia), { size: 8, color: C.mut });
     pdf.text(ix + iw, y0 + H + 12, "Hoje", { size: 8, color: C.mut, align: "right" });
+    pdf.end();
     return y0 + H + 20;
   };
   const drawColunas = (c, ix, cy, iw) => {
@@ -744,6 +737,7 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
     const cw = (iw - gap * (n - 1)) / n;
     const bw = Math.min(10, (cw - 2) / 2);
     const top = Math.max(1, ...c.serie.map((x) => Math.max(x.criadas, x.feitas)));
+    pdf.begin("Figure", { alt: `${c.title}: ${c.serie.map((x) => `semana de ${curto(x.de)}, ${plural(x.criadas, "criado", "criados")} e ${plural(x.feitas, "concluído", "concluídos")}`).join("; ")}` });
     c.serie.forEach((x, k) => {
       const mx = ix + k * (cw + gap) + cw / 2;
       const hc = (altura(x.criadas, top) / 100) * H;
@@ -752,6 +746,7 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
       if (hf) pdf.rect(mx + 1, cy + H - hf, bw, hf, { fill: OK, r: 1.5 });
       pdf.text(mx, cy + H + 11, curto(x.de), { size: 7.5, color: C.mut, align: "center" });
     });
+    pdf.end();
     pdf.line(ix, cy + H, ix + iw, cy + H, { color: C.line });
     const ly = cy + H + 28;
     let lx = ix;
@@ -768,7 +763,7 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
     const ix = x + 12;
     const iw = w - 24;
     pdf.iconBox(ix, top + 7, 17, IC[CHART_IC[c.title] || "list-todo"], { color: A, fill: mixWhite(A, 0.16) });
-    pdf.text(ix + 24, top + 20, c.title, { size: 12.5, bold: true, color: C.fg });
+    pdf.text(ix + 24, top + 20, c.title, { size: 12.5, bold: true, color: C.fg, tag: "H2" });
     let cy = top + 30;
     if (c.ainda) {
       wrap(c.ainda, iw, 10).forEach((l, k) => pdf.text(ix, cy + 12 + k * 13, l, { size: 10, color: C.mut }));
@@ -778,13 +773,13 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
     if (fl.length) {
       const [cor, fundo] = SIN[c.sinal] || SIN.neutro;
       pdf.rect(ix, cy, iw, 10 + fl.length * 12, { fill: fundo, r: 5 });
-      fl.forEach((l, k) => pdf.text(ix + 8, cy + 14 + k * 12, l, { size: 9.5, bold: true, color: cor }));
+      pdf.tag("P", () => fl.forEach((l, k) => pdf.text(ix + 8, cy + 14 + k * 12, l, { size: 9.5, bold: true, color: cor })));
       cy += 16 + fl.length * 12;
     }
     if (c.kind === "linha") cy = drawLinha(c, ix, cy, iw);
     else if (c.kind === "colunas") cy = drawColunas(c, ix, cy, iw);
     else cy = drawRows(c, ix, cy, iw);
-    footL(c, iw).forEach((l, k) => pdf.text(ix, cy + 9 + k * 11, l, { size: 9, color: C.mut }));
+    pdf.tag("P", () => footL(c, iw).forEach((l, k) => pdf.text(ix, cy + 9 + k * 11, l, { size: 9, color: C.mut })));
   };
   const drawRows = (c, ix, cy, iw) => {
     const f = foldTop(c.rows);
@@ -806,7 +801,9 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
       cy += 16;
     }
     const pct = c.pct ? porcentos(f.shown.map((p) => p.n)) : [];
+    pdf.begin("L");
     for (const [i, p] of f.shown.entries()) {
+      pdf.begin("LI").begin("LBody");
       const pctW = c.pct ? 30 : 0;
       const l = nomeDe(p, iw);
       l.nome.forEach((t, k) => pdf.text(ix, cy + 10 + k * NOME, t, { size: 10, color: C.fg }));
@@ -821,7 +818,9 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
       } else pdf.rect(ix, cy + 15, Math.max(2, ((iw - pctW) * share(p.n, c.max)) / 100), 4, { fill: p.color || PARTS[p.key] || A, r: 2 });
       if (c.pct) pdf.text(ix + iw, cy + 19.5, `${pct[i]}%`, { size: 7.5, color: C.mut, align: "right" });
       cy += ROW;
+      pdf.end().end();
     }
+    pdf.end();
     if (f.more) {
       pdf.text(ix, cy + 9, `+${plural(f.more, c.unit[0], c.unit[1])}: ${f.moreN}`, { size: 9, color: C.mut });
       cy += 15;
@@ -849,7 +848,7 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
     const cor = /^#[0-9a-f]{6}$/i.test(s.color || "") ? s.color : A;  // the icon of the list in its color, as on the screen
     const nome = tituloDe(s, cont);
     pdf.iconBox(M, y + 1, 19, IC["list-todo"], { color: cor, fill: mixWhite(cor, 0.16) });
-    nome.forEach((t, k) => pdf.text(M + 26, y + 14 + k * 17, t, { size: 14, bold: true, color: C.fg }));
+    pdf.tag("H2", () => nome.forEach((t, k) => pdf.text(M + 26, y + 14 + k * 17, t, { size: 14, bold: true, color: C.fg })));
     pdf.text(M + W, y + 14, metaDe(s), { size: 9, color: C.mut, align: "right" });
     y += (nome.length - 1) * 17;
     pdf.line(M, y + 21, M + W, y + 21, { color: A, width: 1.5 });
@@ -865,23 +864,27 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
       y += 26;
       return;
     }
+    pdf.begin("L");
     s.rows.forEach((r, i) => {
       const lines = wrap(r.title, W - 22 - DUE_W, 11);
       const tags = r.tags.length ? wrap(r.tags.join(" · "), W - 22 - DUE_W, 8.5) : [];
       const h = 8 + lines.length * 14 + tags.length * 11 + 6;
       if (y + h > BOTTOM) {
         newPage();
-        sectionHead(s, true);
+        pdf.artifact(() => sectionHead(s, true)); // o título de novo é só para os olhos
       }
+      pdf.begin("LI").begin("LBody");
       pdf.rect(M + 2, y + 7, 9, 9, { stroke: C.box, width: 1, r: 2 });
       lines.forEach((t, k) => pdf.text(M + 20, y + 15 + k * 14, t, { size: 11, color: C.fg }));
       tags.forEach((t, k) => pdf.text(M + 20, y + 15 + lines.length * 14 - 2 + k * 11, t, { size: 8.5, color: C.mut }));
       if (r.due) pdf.text(M + W, y + 15, r.due.text, { size: 9.5, bold: r.due.late, color: r.due.late ? C.late : C.fg, align: "right" });
       else pdf.text(M + W, y + 15, "sem prazo", { size: 9.5, color: C.mut, align: "right" });
       if (r.points) pdf.text(M + W, y + 27, `+${r.points} pontos`, { size: 8.5, bold: true, color: C.pts, align: "right" });
+      pdf.end().end();
       y += h;
       if (i < s.rows.length - 1) pdf.line(M + 20, y, M + W, y, { color: C.line2 });
     });
+    pdf.end();
     y += 16;
   };
   const { blocos, escondidos } = cartoes(rep, { itens, ordem, ocultos });
@@ -889,27 +892,6 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
   if (!rep.sections.length) pdf.text(M, y + 10, "Nenhuma lista marcada.", { size: 11, color: C.mut });
   else if (escondidos) pdf.text(M, y + 10, SEM_CARTOES, { size: 11, color: C.mut });
 
-  // the foot of each page: the mark of CorrerIA Code (as in Mais › Sobre) and, with more than one, the page
-  const total = pdf.pages.length;
-  const what = "DESENVOLVIMENTO DE SOFTWARES";
-  const nameW = textWidth("Correr", 10.5, true) + textWidth("IA", 10.5, true) + textWidth(" Code", 10.5, true);
-  const blockW = 16 + 8 + Math.max(nameW, textWidth(what, 6, true, 0.9));
-  pdf.pages.forEach((ops, i) => {
-    pdf.ops = ops;
-    const fy = pdf.H - 34;
-    pdf.line(M, fy - 16, M + W, fy - 16, { color: C.line });
-    const bx = pdf.W / 2 - blockW / 2;
-    pdf.path(tiltedSquare(bx + 8, fy + 1, 16, 4, -8), { fill: A, close: true });
-    pdf.path(ZAP.map(([zx, zy]) => [(zx - 12) * 0.46, (zy - 12) * 0.46]).map(([zx, zy]) => {
-      const a = (-8 * Math.PI) / 180;
-      return [bx + 8 + zx * Math.cos(a) - zy * Math.sin(a), fy + 1 + zx * Math.sin(a) + zy * Math.cos(a)];
-    }), { fill: "#1a1210", close: true });
-    const tx = bx + 24;
-    pdf.text(tx, fy, "Correr", { size: 10.5, bold: true, color: C.fg });
-    pdf.text(tx + textWidth("Correr", 10.5, true), fy, "IA", { size: 10.5, bold: true, color: AT });
-    pdf.text(tx + textWidth("CorrerIA", 10.5, true), fy, " Code", { size: 10.5, bold: true, color: C.fg });
-    pdf.text(tx, fy + 9, what, { size: 6, bold: true, color: C.mut, spacing: 0.9 });
-    if (total > 1) pdf.text(M + W, fy + 4, `página ${i + 1} de ${total}`, { size: 8, color: C.mut, align: "right" });
-  });
+  drawFooter(pdf, { M, W, A, AT, C });
   return pdf.build();
 }

@@ -6,6 +6,7 @@ import unittest
 from datetime import date, datetime, timedelta
 
 from tests.base import importar_servidor, ler_pdf
+from tests.pdf_reader import problems, read
 S = importar_servidor()
 
 
@@ -161,6 +162,8 @@ class TestPaginaEPdf(unittest.TestCase):
     def test_pdf(self):
         d, ins = casa()
         pdf = S.gerar_relatorio_ob_pdf(d, "tudo", insumos=ins)
+        self.assertEqual(problems(pdf), [], "marcado para o leitor de tela")
+        self.assertIn("TH", read(pdf).roles)
         self.assertTrue(pdf.startswith(b"%PDF-1.4") and pdf.endswith(b"%%EOF\n"))
         t = textos(pdf)
         self.assertNotIn("Relatório de oportunidades e benefícios", t)

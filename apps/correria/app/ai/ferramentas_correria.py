@@ -115,7 +115,7 @@ class Ferramentas:
                 out += [dict(f, id=f"{app['app']}_{f['nome']}", app=app) for f in lista if A.recurso_ligado([app], so_com(app, f))]
             elif app["rota"] and A.recurso_ligado([app], f"{app['app']}.ia"):
                 out.append({"id": f"{app['app']}_perguntar", "app": app, "nome": PERGUNTAR, "titulo": f"Perguntar ao {app['nome']}",
-                            "descricao": f"Faz uma pergunta ao {app['nome']} ({app['assunto'] or 'um app da CorrerIA Code'}); ele responde com a IA dele, com os dados dele.",
+                            "descricao": f"Faz uma pergunta ao {app['nome']} ({app['assunto'] or 'um módulo do CorrerIA'}); ele responde com a IA dele, com os dados dele.",
                             "entrada": {"type": "object", "properties": {"pergunta": {"type": "string"}}, "required": ["pergunta"], "additionalProperties": False},
                             "grava": False, "apaga": False, "age": True})  # age: a IA do app pode gravar lá (mcp.muda)
         if self.casa:

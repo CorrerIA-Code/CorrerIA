@@ -22,6 +22,7 @@ import { carregarSaiu } from "../screens/settings.js";
 import { mudarAcesso } from "../shared/access.js";
 import { irNoHA } from "../shared/go-to-panel.js";
 import { teclado } from "../shared/keep-focus.js";
+import { travar } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 import { toast } from "../shared/toast.js";
 import { cliqueContas } from "./events-click-accounts.js";
@@ -314,7 +315,7 @@ document.addEventListener('click', async ev => {
     delete S.outro.caixas; delete S.num['caixas-de']; delete S.num['caixas-ate'];
     render();
   } else if (a === 'caixas-testar') {
-    el.disabled = true;
+    travar(el);
     try { const r = await api.post('caixas/testar', {}); toast(`Falando em: ${juntarE(r.caixas)}.`); } catch (err) { toast(err.message); }
     el.disabled = false;
   } else if (a === 'aviso-modelo') {  // Ligar sem ninguém escolhido começa com você
@@ -330,7 +331,7 @@ document.addEventListener('click', async ev => {
   } else if (a === 'resumo-pessoa') {
     await poeTira(el.dataset.v, () => (S.e.resumo || {}).para || [], resumo_para => acao('config', { resumo_para }));
   } else if (a === 'resumo-testar') {
-    el.disabled = true;
+    travar(el);
     toast('Montando o resumo…');
     try { await api.post('resumo/testar', {}); toast('Resumo enviado para o seu celular'); carregarConversa(); } catch (err) { toast(err.message); }
     el.disabled = false;
@@ -344,7 +345,7 @@ document.addEventListener('click', async ev => {
     if (!el.dataset.v) await acao('config', { aprovar_para: [] });
     else await poeTira(el.dataset.v, () => ((S.e.aprovar || {}).para || []).filter(id => G.some(p => p.id === id)), aprovar_para => acao('config', { aprovar_para }));
   } else if (a === 'aprovar-testar') {
-    el.disabled = true;
+    travar(el);
     try { await api.post('aprovar/testar', {}); toast('Aviso enviado para o seu celular.'); } catch (err) { toast(err.message); }
     el.disabled = false;
   } else if (a === 'ronda-dias') {

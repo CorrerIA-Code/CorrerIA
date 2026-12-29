@@ -473,10 +473,14 @@ class Avisos(Casa):
             pg.wait_for_timeout(50)
         chega = lambda d: cdp.send("ServiceWorker.deliverPushMessage", {"origin": self.base, "registrationId": registro[-1]["registrationId"], "data": json.dumps(d)})
         remedio = {"titulo": "CronologIA · Remédio", "texto": "Vitamina às 08:00", "tag": "r1", "abre": "/correria/cronologia/evento/1", "fica": True, "acoes": [{"acao": "TOMEI", "nome": "Tomei"}, {"acao": "ADIAR", "nome": "Adiar"}]}
-        chega({**remedio, "texto": "de antes"})
-        chega(remedio)
-        pg.wait_for_timeout(300)
-        self.assertEqual(self.na_tela(pg), [["CronologIA · Remédio", "Vitamina às 08:00", "r1", True, ["Tomei", "Adiar"]]])
+        for text in ("de antes", "Vitamina às 08:00"):
+            chega({**remedio, "texto": text})
+            wanted = [["CronologIA · Remédio", text, "r1", True, ["Tomei", "Adiar"]]]
+            for _ in range(60):  # o navegador leva um instante para pôr o aviso
+                if self.na_tela(pg) == wanted:
+                    break
+                pg.wait_for_timeout(50)
+            self.assertEqual(self.na_tela(pg), wanted)
         toca = lambda botao="": cx.service_workers[0].evaluate("async (b) => { const [n] = await registration.getNotifications(); dispatchEvent(new NotificationEvent('notificationclick', { notification: n, action: b })); }", botao)
         toca("0")
         tocou = self.espera("TOCOU", 1)

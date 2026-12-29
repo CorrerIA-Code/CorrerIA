@@ -54,10 +54,10 @@ export function nomeDoDia(prefixo, d = new Date()) {
   return `${prefixo}-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.pdf`;
 }
 
-/** Os dados que a parte do relatório traz no <main> (data-escolhas: as escolhas do alto da tela; data-faltam: os emojis
+/** Os dados que a parte do relatório traz na .relatorio (data-escolhas: as escolhas do alto da tela; data-faltam: os emojis
  *  que o PDF ainda não tem), lidos do texto que o servidor mandou. */
 export function dadosDaParte(texto) {
-  const main = /<main\b[^>]*>/.exec(String(texto || ""));
+  const main = /<(?:main|div)\b[^>]*>/.exec(String(texto || ""));
   const ler = (k, vazio) => {
     const m = main && new RegExp(`\\sdata-${k}="([^"]*)"`).exec(main[0]);
     if (!m) return vazio;

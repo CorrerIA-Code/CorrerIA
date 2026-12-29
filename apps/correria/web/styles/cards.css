@@ -117,7 +117,7 @@ button.btn.nova { background: var(--nova, #c83c0a); border-color: transparent; c
 .vazio { color: var(--muted); font-size: 15px; margin: 4px 0; }
 .rot .btn.peq { flex: none; }
 
-/* ---------- a marca da CorrerIA Code (como no Sobre dos apps) */
+/* ---------- a marca CorrerIA Code (como no Sobre dos apps) */
 .marca { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 30px 0 10px; text-align: center; }
 .raio { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); transform: rotate(-8deg); }
 .marca .wm { font: 700 22px/1 var(--font-d); }

@@ -113,11 +113,12 @@ class Visual(private val tela: Activity) {
         }
     }
 
-    /** O Voltar redondo do alto. */
+    /** O Voltar redondo do alto: o círculo tem 44 dp e o toque, 48. */
     fun voltar(fazer: () -> Unit) = LinearLayout(tela).apply {
         gravity = Gravity.CENTER
-        background = RippleDrawable(ColorStateList.valueOf(0x22808080), caixa(cor(R.color.marca) and 0x00FFFFFF or 0x33000000, canto = 22), null)
-        layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
+        val circulo = InsetDrawable(caixa(cor(R.color.marca) and 0x00FFFFFF or 0x33000000, canto = 22), dp(2))
+        background = RippleDrawable(ColorStateList.valueOf(0x22808080), circulo, null)
+        layoutParams = LinearLayout.LayoutParams(dp(48), dp(48)).apply { setMargins(-dp(2), 0, -dp(2), 0) }
         addView(icone(R.drawable.ic_voltar, R.color.marca_texto))
         papelDeBotao(this, "Voltar")
         setOnClickListener { fazer() }

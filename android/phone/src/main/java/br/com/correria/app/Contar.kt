@@ -67,7 +67,7 @@ class Contar : Activity() {
         desenhar()
     }
 
-    private fun desenhar() {
+    private fun desenhar() = ScreenReader.keepPlace(raiz) {
         val rolou = raiz.getChildAt(0)?.scrollY ?: 0
         raiz.removeAllViews()
         raiz.addView(if (bancos) listaDeBancos() else tudo())

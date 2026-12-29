@@ -2543,8 +2543,8 @@ class TestMaisSobre(TelaMais):
 
     APPS = [("CronologIA", "cronologia", "Agenda, remédios, rotinas e recompensas."),
             ("ResolvIA", "resolvia", "Listas de tarefas com prazos, pontos e repetição."),
-            ("GerencIA", "gerencia", "Finanças: caixa, cartões e investimentos."),
-            ("InventarIA", "inventario", "Inventário: cômodos, itens e valores."),
+            ("GerencIA", "gerencia", "Caixa, contas, cartões, investimentos, metas e benefícios."),
+            ("InventarIA", "inventario", "Itens, garantias, notas, manuais, consumíveis e bens."),
             ("EconomIA", "economia", "Lista de compras com o melhor preço perto de você."),
             ("MemorIA", "memoria", "Cadernos de anotação que abrem na hora certa."),
             ("OdisseIA", "odisseia", "Filmes, séries, jogos e livros, e onde assistir."),
@@ -2668,7 +2668,7 @@ class TestMaisSobre(TelaMais):
         self.assertEqual(cores["escuro"][1:], ["rgb(28, 28, 28)", "rgb(238, 242, 246)"], "no escuro, o cartão escuro (o do tema do Home Assistant) e o nome claro")
 
 class TestNovidadesDaVersao1199(TelaMais):
-    """No Sobre, logo abaixo do cartão da CorrerIA Code, o que mudou na versão que está rodando e, numa linha que dobra, nas cinco de antes (o
+    """No Sobre, logo abaixo do cartão CorrerIA Code, o que mudou na versão que está rodando e, numa linha que dobra, nas cinco de antes (o
     novidades.py)."""
     NOVAS = [{"versao": "1.199.0", "itens": ["**Caixa**: os gastos contra os do mês passado.", "Um <i>assim</i> e um ** sozinho."]},
              {"versao": "1.198.0", "itens": ["**Fixos**: a busca."]}, {"versao": "1.197.0", "itens": ["O **Falar** pelo Gemini."]}]

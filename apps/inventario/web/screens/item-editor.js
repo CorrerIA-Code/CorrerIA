@@ -107,11 +107,11 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
         <form class="dlg-b drop" data-ed-form novalidate autocomplete="off">
           <div class="form">
             ${/* O Nome e, logo depois, as Fotos e IA */ ""}
-            <div class="field"><label for="f-name">Nome</label><textarea id="f-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="200" placeholder="${bem ? "Ex.: Apartamento na praia" : cons ? "Ex.: Pasta térmica" : "Ex.: Cafeteira elétrica"}" enterkeyhint="next" .value=${valorVivo(F.name)}></textarea>
+            <div class="field"><label for="f-name">Nome</label><textarea id="f-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="200" placeholder="${bem ? "Ex.: Apartamento na praia" : cons ? "Ex.: Filtro de café" : "Ex.: Cafeteira elétrica"}" enterkeyhint="next" .value=${valorVivo(F.name)}></textarea>
               <p id="err-f-name" class="err" data-err="name" hidden></p>${cons && outro ? lerBt : ""}</div>
             <div class="field"><span class="lbl">${aiOn() ? "Fotos e IA" : "Fotos"}</span><div class="phs" data-slot="photos"></div>
               ${aiOn() && !F.id ? html`<div class="aibox" data-slot="ai"></div>` : ""}</div>
-            <div class="field"><label for="f-details">${cons ? "O que é e para que serve" : "Detalhes"}</label><textarea id="f-details" class="textarea" name="details" rows="3" maxlength="4000" placeholder="${bem ? "Endereço, modelo, ano e estado" : cons ? "Ex.: Pasta para o processador, ao trocar o cooler" : "Marca, modelo, cor, tamanho e estado"}" .value=${valorVivo(F.details)}></textarea></div>
+            <div class="field"><label for="f-details">${cons ? "O que é e para que serve" : "Detalhes"}</label><textarea id="f-details" class="textarea" name="details" rows="3" maxlength="4000" placeholder="${bem ? "Endereço, modelo, ano e estado" : cons ? "Ex.: Para o café da manhã, uma folha por vez" : "Marca, modelo, cor, tamanho e estado"}" .value=${valorVivo(F.details)}></textarea></div>
             ${bem ? html`<div class="field"><span class="lbl" id="f-tipo-l">Tipo</span><div class="seg tipo" role="group" aria-labelledby="f-tipo-l" data-slot="tipo" ${renderInto(tipoBtns())}></div></div>`
             : html`${cons ? "" : zonesOn() ? pedacos([roomField, zoneField]) : roomField}
             ${campoEscolha("f-cat", "cat", "Categoria", html`<option value="">Escolha a categoria</option>${(cons ? CCATS : catsCasa(F.cat)).map(([k, v]) => html`<option value="${k}" .selected=${live(k === F.cat)}>${v}</option>`)}`)}`}

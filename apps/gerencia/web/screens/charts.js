@@ -241,6 +241,11 @@ function eixoG(v, st) {
 const eixo = (v, st) => S.oculto ? '•••' : eixoG(v, st);
 const eixoPct = (v, st) => eixoG(v, st) + '%';
 const eixoH = (v, st) => eixoG(v, st) + ' h';
+// o que o leitor de tela lê de um desenho: cada mês com o número dele («nov, R$ 1.200; dez, R$ 900»); partes: o nome de cada pedaço da barra
+const sayG = (v, axis) => axis === eixoPct ? pct(um1(v)) + '%' : axis === eixoH ? eixoG(v, 0.1) + ' h' : brl(v, 0);
+const numbersG = (rotulos, valores, axis) => rotulos.map((r, i) => valores[i] === null ? '' : `${r}, ${sayG(valores[i], axis)}`).filter(Boolean).join('; ');
+const stacksG = (rotulos, pilhas, axis, partes) => rotulos.map((r, i) => `${r}, ${sayG(pilhas[i].reduce((s, x) => s + x[0], 0), axis)}`
+  + (partes ? ` (${pilhas[i].map((x, k) => x[0] > 0 ? `${partes[k]} ${sayG(x[0], axis)}` : '').filter(Boolean).join(', ')})` : '')).join('; ').replaceAll(' ()', '');
 export const barrasG = (rotulos, pilhas, o = {}) => W => {
   const H = o.H || 170, pr = 6, pt = 16, pb = 20, n = Math.max(1, rotulos.length), f = [], ref = o.ref;
   const mx = Math.max(...pilhas.map(p => p.reduce((s, x) => s + x[0], 0)), ref ? ref[0] : 0, 1), st = niceStep(mx / 3), alto = Math.ceil(mx / st) * st;
@@ -268,7 +273,7 @@ export const barrasG = (rotulos, pilhas, o = {}) => W => {
     if (topo[i] && (i - fim) % stp === 0) f.push(['txt', xc, y(somas[i]) - 4, topo[i], LETRA_G, 'txt', 'centro', true, true]);  // com o fundo do cartão atrás, para a linha não cortar o número
     if ((i - fim) % sm === 0) f.push(['txt', xc, H - 6, r, LETRA_G, i === o.destaque ? 'txt' : 'mut', 'centro', i === o.destaque]);
   });
-  return { w: W, h: H, formas: f };
+  return { w: W, h: H, formas: f, numbers: stacksG(rotulos, pilhas, o.eixo, o.partes) };
 };
 // a barra para a direita quando subiu (vermelha, a que conta no sinal; cinza, a que subiu pouco) e para a esquerda (verde) quando caiu
 const divergenteG = (itens, campo) => W => {
@@ -282,7 +287,7 @@ const divergenteG = (itens, campo) => W => {
     if (w >= 0.5) f.push(['ret', dif > 0 ? meio : meio - w, yc - 6, w, 12, cor, 3, 1]);
     f.push(['txt', W, yc + 4, tanto[k], LETRA_G, cor, 'direita', true]);
   });
-  return { w: W, h: H, formas: f };
+  return { w: W, h: H, formas: f, numbers: itens.map((i, k) => `${i.nome}, ${tanto[k]}`).join('; ') };
 };
 const linhaG = (rotulos, valores, o = {}) => W => {
   const H = o.H || 170, faixa = o.faixa, pr = 8, pt = 12, pb = 20, n = Math.max(1, rotulos.length), f = [];
@@ -305,7 +310,7 @@ const linhaG = (rotulos, valores, o = {}) => W => {
   valores.forEach((val, i) => { if (val !== null) f.push(['cir', x(i), y(val), 3.6, (o.cores || {})[i] || 'a']); });
   const sm = saltoG(rotulos, (W - pl - pr) / n);
   rotulos.forEach((r, i) => { if ((i - n + 1) % sm === 0) f.push(['txt', x(i), H - 6, r, LETRA_G, 'mut', 'centro', false]); });
-  return { w: W, h: H, formas: f };
+  return { w: W, h: H, formas: f, numbers: numbersG(rotulos, valores, o.eixo || eixoPct) };
 };
 function anelG(p, cor) {
   const raio = 26, esp = 7, c = raio + esp, f = [['anel', c, c, raio, esp, 100, 'linha']];
@@ -336,7 +341,7 @@ function svgDe(g, rotulo, cls = '') {
       p.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${corG(cor)}" stroke-width="${e}"${pc < 100 ? ` stroke-dasharray="${(comp * pc / 100).toFixed(2)} ${comp.toFixed(2)}" stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})"` : ''}/>`);
     }
   }
-  return `<svg class="g-svg${cls ? ' ' + cls : ''}" viewBox="0 0 ${g.w} ${Math.round(g.h)}" role="img" aria-label="${esc(rotulo)}">${p.join('')}</svg>`;
+  return `<svg class="g-svg${cls ? ' ' + cls : ''}" viewBox="0 0 ${g.w} ${Math.round(g.h)}" role="img" aria-label="${esc(g.numbers ? `${rotulo}: ${g.numbers}` : rotulo)}">${p.join('')}</svg>`;
 }
 export const legG = itens => `<div class="leg">${itens.map(([c, t]) => `<span><i class="sw-q" style="--kc:${c.endsWith('~') ? `color-mix(in srgb, ${corG(c.slice(0, -1))} 45%, transparent)` : corG(c)}"></i>${t}</span>`).join('')}</div>`;
 export const tomSinal = s => s === 'ruim' ? 'falta' : s === 'bom' ? 'bom' : '';
@@ -349,7 +354,7 @@ function secoesGraficos() {
   const r = g.renda, ms = r.meses;
   h.renda = cxSec('renda', 'percent', 'Renda comprometida', corpoG(r.sinal, textoRenda(r), ms.filter(x => x.pct !== null).length < 2 ? vazioG('O gráfico aparece depois de 2 meses de renda.')
     : svgG(barrasG(ms.map(x => mesCurto(x.mes)), ms.map(x => x.renda > 0 ? [[x.fixos / x.renda * 100, 'fixos'], [x.parcelas / x.renda * 100, 'parcelas'], [x.assinaturas / x.renda * 100, 'assinaturas']] : []),
-      { eixo: eixoPct, ref: [GF.renda, pctG(GF.renda), 'ruim'], topo: ms.map(x => x.pct !== null ? NF0.format(x.pct) + '%' : ''), destaque: ms.length - 1 }), 'Renda comprometida por mês')
+      { eixo: eixoPct, partes: ['fixos', 'parcelas', 'assinaturas'], ref: [GF.renda, pctG(GF.renda), 'ruim'], topo: ms.map(x => x.pct !== null ? NF0.format(x.pct) + '%' : ''), destaque: ms.length - 1 }), 'Renda comprometida por mês')
       + legG([['fixos', 'Fixos'], ['parcelas', 'Parcelas'], ['assinaturas', 'Assinaturas']]),
   `Da renda de cada mês (menos os descontos na fonte). Vermelho: passou de ${pctG(GF.renda)} ou subiu ${GF.subidas} meses seguidos.`), tomSinal(r.sinal), false, 'g-');
   h.subiu = secaoSubiu(g.subiu, 'anterior');
@@ -365,7 +370,7 @@ function secoesGraficos() {
     const mh = hr.meses;
     h.horas = cxSec('horas', 'clock', 'Horas × previsão', corpoG(hr.sinal, textoHorasG(hr), svgG(barrasG(mh.map(x => mesCurto(x.mes)),
       mh.map(x => [[x.horas, 'a']].concat('previsao' in x ? [[Math.max(0, x.previsao - x.horas), 'a~']] : [])),
-      { eixo: eixoH, ref: [hr.estimativa, fmtH(hr.estimativa) + ' h', 'mut'], topo: mh.map(x => fmtH('previsao' in x ? x.previsao : x.horas)), destaque: mh.length - 1 }), 'Horas por mês')
+      { eixo: eixoH, partes: ['feitas', 'previstas'], ref: [hr.estimativa, fmtH(hr.estimativa) + ' h', 'mut'], topo: mh.map(x => fmtH('previsao' in x ? x.previsao : x.horas)), destaque: mh.length - 1 }), 'Horas por mês')
       + legG([['a', 'Horas'], ['a~', 'Previsão'], ['mut', 'Estimativa']]),
     `No mês de agora, a previsão pela média dos dias úteis. A hora vale ${brlG(hr.valor, 2)}.`), tomSinal(hr.sinal), false, 'g-');
   }

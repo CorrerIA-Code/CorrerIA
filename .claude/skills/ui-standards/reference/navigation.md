@@ -64,13 +64,13 @@ A barra, o Agora, o Mais, o alto das telas e o Voltar. As medidas estão em `mea
   engrenagem) e por último **Sobre**. É um cartão com uma linha por tela: o ícone num quadrado, o nome, uma linha do que é
   e a seta; embaixo do cartão, o nome do app, a versão e o que ele é (a linha dele no Sobre), nada técnico; no nome, o «IA» na cor do app, como na marca do alto; nas Configurações, nada embaixo. O relatório se chama só
   **Relatório**. No computador, com a barra lateral à vista, o Mais não repete as telas que já estão nela: os Gráficos, o Relatório ou as Rondas saem do Mais e ficam só na barra; no celular, o Mais tem tudo.
-- **Sobre**, o mesmo em todos (o `about.js`): o cartão da CorrerIA Code (o raio no quadrado inclinado, Correr**IA** Code,
+- **Sobre**, o mesmo em todos (o `about.js`): o cartão CorrerIA Code (o raio no quadrado inclinado, Correr**IA** Code,
   DESENVOLVIMENTO DE SOFTWARES e «Feito na correria, rodado pela IA.»), **Por que CorrerIA?**, **Os apps** (os 8, cada um
   com o ícone, o nome, o que é e o link; o deste com «Este app · vX») e o GitHub, com as letras do mesmo tamanho. Os três
   cartões, o **Novidades da versão**, o **Por que CorrerIA?** e o **Os apps**, fecham pelo título, com a seta, e o **Abrir
   tudo** fica no alto, como nas outras telas.
 - **Novidades da versão**: no
-  **Sobre**, logo abaixo do cartão da CorrerIA Code, o cartão com o megafone (`megaphone`) mostra o que o `CHANGELOG.md` diz
+  **Sobre**, logo abaixo do cartão CorrerIA Code, o cartão com o megafone (`megaphone`) mostra o que o `CHANGELOG.md` diz
   da versão que está rodando, com «Versão X» em cima. As cinco de antes ficam no fim do cartão, em **Versões anteriores**, uma
   linha que dobra, fechada. O texto vem do `CHANGELOG.md` que vai na imagem (o `shared/node/novidades.js` e o
   `shared/python/novidades.py`), nunca de uma cópia escrita na tela. Sem o arquivo, o cartão não aparece.

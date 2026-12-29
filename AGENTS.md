@@ -7,14 +7,14 @@ no Home Assistant, cada módulo é um app. Este arquivo diz o que vale para tudo
 
 | Módulo | Pasta | O que é | Feito com |
 |---|---|---|---|
-| CorrerIA | `apps/correria` | os apps no WhatsApp, na Conversa e em qualquer IA com MCP; a Tela cheia | Python e JavaScript puro |
-| ResolvIA | `apps/resolvia` | listas de tarefas, pontos, repetição | Node e Lit |
-| CronologIA | `apps/cronologia` | agenda, rotinas, remédios, recompensas | Node e Lit |
-| MemorIA | `apps/memoria` | blocos de anotação | Node e Lit |
-| GerencIA | `apps/gerencia` | finanças | Python e JavaScript puro |
-| InventarIA | `apps/inventario` | inventário | Python e Lit |
-| EconomIA | `apps/economia` | lista de compras e preços | Python e Lit, numa página só |
-| OdisseIA | `apps/odisseia` | filmes, séries, jogos e livros | Python e Lit |
+| CorrerIA | `apps/correria` | a central: todos os módulos no WhatsApp, na Conversa e em qualquer IA com MCP; a Tela cheia, as rondas e os avisos | Python e Lit |
+| ResolvIA | `apps/resolvia` | listas de tarefas com prazo, repetição, pontos e leitura de lista por foto | Node e Lit |
+| CronologIA | `apps/cronologia` | agenda, rotinas, remédios, contas, manutenção e recompensas | Node e Lit |
+| MemorIA | `apps/memoria` | cadernos e blocos de anotação, que abrem no dia e na hora certos | Node e Lit |
+| GerencIA | `apps/gerencia` | o dinheiro da casa: caixa, contas a pagar, cartões, investimentos, metas, benefícios e milhas, conta de luz, dicas de economia e simulador de compra | Python e JavaScript puro |
+| InventarIA | `apps/inventario` | o que a casa tem: itens por cômodo com foto e valor, garantias, notas fiscais, manuais, consertos, consumíveis, bens, empréstimos e vendas | Python e Lit |
+| EconomIA | `apps/economia` | lista de compras com o melhor preço nas lojas de perto e online, ofertas, cupons, roteiro e reposição | Python e Lit, numa página só |
+| OdisseIA | `apps/odisseia` | filmes, séries, jogos e livros: o que cada um quer ver ou já viu, o próximo episódio e onde assistir | Python e Lit |
 
 ## Onde fica cada coisa
 
@@ -34,7 +34,7 @@ docs/                o manual por assunto (topics), como criar um app novo (new-
 
 **O código é em inglês, na convenção de cada linguagem**: pastas, arquivos, funções, classes e variáveis (`find_item` em Python, `findItem` em JavaScript e Kotlin,
 `ItemFinder` numa classe). Em português ficam os nomes dos módulos, o texto que a pessoa lê, os comentários e o que já está gravado ou combinado: os campos dos
-dados, do banco, das rotas e dos arquivos de `share/`. O que ainda está em português vai passando: nada novo nasce assim.
+dados, do banco, das rotas e dos arquivos de `share/`.
 
 ## Os comandos (da raiz)
 

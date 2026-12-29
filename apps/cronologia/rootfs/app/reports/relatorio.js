@@ -103,7 +103,7 @@ function timeLabel(ev) {
   return m ? m[1] : "";
 }
 
-/** O raio da CorrerIA Code (o do Sobre), num quadro de 24. */
+/** O raio do CorrerIA (o do Sobre), num quadro de 24. */
 const RAIO = [[13, 2], [3, 14], [12, 14], [11, 22], [21, 10], [12, 10]];
 
 /** O quadrado de cantos redondos inclinado (o fundo do raio), em pontos para o pdf.path. */
@@ -510,16 +510,18 @@ export function cabecalhoPdf(pdf, { M, W, y, cor, titulo, meta }) {
   for (const px of [11, 21]) pdf.line(...P(px, 2.8), ...P(px, 9.2), { color: "#151922", width: 2.2 * u, cap: 1 });
   const tx0 = M + 72;
   const wm = textWidth("Cronolog", 12, true);
+  pdf.begin("P");
   pdf.text(tx0, y + 18, "Cronolog", { size: 12, bold: true, color: "#151922" });
   pdf.text(tx0 + wm, y + 18, "IA", { size: 12, bold: true, color: cor });
   pdf.text(tx0 + wm + textWidth("IA", 12, true), y + 18, "  ·  agenda da família", { size: 9.5, color: "#667085" });
-  pdf.text(tx0, y + 42, cleanTxt(titulo), { size: 19, bold: true, color: "#151922" });
+  pdf.end();
+  pdf.text(tx0, y + 42, cleanTxt(titulo), { size: 19, bold: true, color: "#151922", tag: "H1" });
   pdf.text(tx0, y + 60, cleanTxt(meta.join(" · ")), { size: 9.5, color: "#667085" });
 }
 
 /** O pé de cada página dos PDFs daqui. */
 export function rodapePdf(pdf, { M, W, cor }) {
-  // No pé de cada página, a marca da CorrerIA Code como no Sobre (o raio no quadrado inclinado na cor do app, Correr**IA** Code, DESENVOLVIMENTO DE
+  // No pé de cada página, a marca CorrerIA Code como no Sobre (o raio no quadrado inclinado na cor do app, Correr**IA** Code, DESENVOLVIMENTO DE
   // SOFTWARES), no meio, e o número da página à direita, com mais de uma; o mesmo pé do ResolvIA
   const totalPags = pdf.pages.length;
   const oque = "DESENVOLVIMENTO DE SOFTWARES";
@@ -527,6 +529,7 @@ export function rodapePdf(pdf, { M, W, cor }) {
   const blocoW = 16 + 8 + Math.max(nomeW, textWidth(oque, 6, true, 0.9));
   pdf.pages.forEach((pg, idx) => {
     pdf.ops = pg;
+    pdf.begin(null); // o pé é enfeite: o leitor de tela pula
     const fy = pdf.H - 34;
     pdf.line(M, fy - 16, M + W, fy - 16, { color: "#E2E6EC", width: 0.6 });
     const bx = pdf.W / 2 - blocoW / 2;
@@ -542,6 +545,7 @@ export function rodapePdf(pdf, { M, W, cor }) {
     pdf.text(tx + textWidth("CorrerIA", 10.5, true), fy, " Code", { size: 10.5, bold: true, color: "#151922" });
     pdf.text(tx, fy + 9, oque, { size: 6, bold: true, color: "#667085", spacing: 0.9 });
     if (totalPags > 1) pdf.text(M + W, fy + 4, `página ${idx + 1} de ${totalPags}`, { size: 8, color: "#667085", align: "right" });
+    pdf.end();
   });
 }
 
@@ -554,13 +558,13 @@ export function cronologiaReportPdf(rep, { periodLabel = "", calLabel = "", acce
   const pdf = new Pdf({ title: "Relatório CronologIA", producer: "CronologIA" });
   const M = 42;
   const W = 595.28 - 2 * M;
-  const BOTTOM = 780; // O pé de cada página com a marca da CorrerIA Code
+  const BOTTOM = 780; // O pé de cada página com a marca CorrerIA Code
   let y = M;
 
   const novaPagina = () => {
     pdf.addPage();
     y = M;
-    pdf.text(M, y + 10, "Relatório · CronologIA", { size: 9, color: "#667085" });
+    pdf.artifact(() => pdf.text(M, y + 10, "Relatório · CronologIA", { size: 9, color: "#667085" }));
     y += 26;
   };
   const cabe = (h) => {
@@ -576,7 +580,7 @@ export function cronologiaReportPdf(rep, { periodLabel = "", calLabel = "", acce
   const nota = (texto) => {
     const linhas = wrap(cleanTxt(texto), W, 9.5, false);
     cabe(linhas.length * 13 + 7);
-    linhas.forEach((l, i) => pdf.text(M, y + 4 + i * 13, l, { size: 9.5, color: "#667085" }));
+    pdf.tag("P", () => linhas.forEach((l, i) => pdf.text(M, y + 4 + i * 13, l, { size: 9.5, color: "#667085" })));
     y += linhas.length * 13 + 7;
   };
   // o que vale para o período inteiro: o calendário que não respondeu, desde quando conta e que não há nada nele
@@ -593,7 +597,7 @@ export function cronologiaReportPdf(rep, { periodLabel = "", calLabel = "", acce
     cabe(72 + corpo);
     y += 4;
     pdf.iconBox(M, y, 18, IC[ic], { color: cor, fill: claro });
-    pdf.text(M + 25, y + 13, cleanTxt(titulo), { size: 12.5, bold: true, color: "#151922" });
+    pdf.text(M + 25, y + 13, cleanTxt(titulo), { size: 12.5, bold: true, color: "#151922", tag: "H2" });
     pdf.line(M, y + 23, M + W, y + 23, { color: "#E2E6EC", width: 0.7 });
     y += 33;
   };
@@ -602,15 +606,19 @@ export function cronologiaReportPdf(rep, { periodLabel = "", calLabel = "", acce
   // por cômodo
   const barras = (lista) => {
     const mx = Math.max(1, ...lista.map((x) => x.total));
+    pdf.begin("L");
     for (const item of lista) {
       cabe(24);
+      pdf.begin("LI").begin("LBody");
       pdf.text(M, y + 9, cleanTxt(item.nome), { size: 9.5, bold: true, color: "#151922" });
       if (item.sub) pdf.text(M + textWidth(cleanTxt(item.nome), 9.5, true) + 8, y + 9, cleanTxt(item.sub), { size: 8.5, color: "#667085" });
       pdf.text(M + W, y + 9, item.valor || String(item.total), { size: 9.5, bold: true, color: "#151922", align: "right" });
       pdf.rect(M, y + 13, W, 5, { fill: "#EEF1F6", r: 2.5 });
       if (item.total) pdf.rect(M, y + 13, Math.max(4, Math.round((item.total / mx) * W)), 5, { fill: item.cor, r: 2.5 });
+      pdf.end().end();
       y += 24;
     }
+    pdf.end();
   };
 
   // A frase de cada gráfico (o ponto na cor do sinal), e os três do histórico, iguais aos da tela
@@ -620,7 +628,7 @@ export function cronologiaReportPdf(rep, { periodLabel = "", calLabel = "", acce
     const linhas = wrap(cleanTxt(x.frase), W - 14, 9.5, false);
     cabe(linhas.length * 13 + 6);
     pdf.rect(M, y + 3, 7, 7, { fill: SINAL_COR[x.sinal] || SINAL_COR.neutro, r: 3.5 });
-    linhas.forEach((l, i) => pdf.text(M + 14, y + 10 + i * 13, l, { size: 9.5, color: "#151922" }));
+    pdf.tag("P", () => linhas.forEach((l, i) => pdf.text(M + 14, y + 10 + i * 13, l, { size: 9.5, color: "#151922" })));
     y += linhas.length * 13 + 8;
   };
   const rotMan = (x) => [x.rotinas ? `${x.rotinas} ${x.rotinas === 1 ? "rotina" : "rotinas"}` : "", x.manutencoes ? `${x.manutencoes} ${x.manutencoes === 1 ? "manutenção" : "manutenções"}` : ""].filter(Boolean).join(" · ");
@@ -628,10 +636,12 @@ export function cronologiaReportPdf(rep, { periodLabel = "", calLabel = "", acce
   const linhaDe = (nome, detalhes, conta, corConta = "#151922") => {
     cabe(26);
     const curto = wrap(cleanTxt(nome), W - textWidth(conta, 9, true) - 12, 9.5, true)[0];
+    pdf.begin("LI").begin("LBody");
     pdf.text(M, y + 9, curto, { size: 9.5, bold: true, color: "#151922" });
     pdf.text(M + W, y + 9, conta, { size: 9, bold: true, color: corConta, align: "right" });
     const sub = detalhes.filter(Boolean).join(" · ");
     if (sub) pdf.text(M, y + 19, wrap(cleanTxt(sub), W, 8, false)[0], { size: 8, color: "#667085" });
+    pdf.end().end();
     y += sub ? 25 : 16;
   };
   const { ate, listas } = rep.periodo;
@@ -651,9 +661,11 @@ export function cronologiaReportPdf(rep, { periodLabel = "", calLabel = "", acce
         const x = M + i * (kw + 8);
         pdf.rect(x, y, kw, 76, { fill: "#FFFFFF", stroke: "#E2E6EC", width: 0.7, r: 8 });
         pdf.iconBox(x + 10, y + 9, 17, IC[c.ic], { color: cor, fill: claro });
+        pdf.begin("P");
         pdf.text(x + 33, y + 21, c.nome, { size: 8.5, color: "#667085" });
         pdf.text(x + 10, y + 46, c.valor, { size: 16, bold: true, color: "#151922" });
         c.linhas.forEach((l, k) => pdf.text(x + 10, y + 58 + k * 10, cleanTxt(l), { size: 8, color: "#667085" }));
+        pdf.end();
       });
       y += 92;
       notas();
@@ -672,6 +684,7 @@ export function cronologiaReportPdf(rep, { periodLabel = "", calLabel = "", acce
           const mxc = Math.max(1, ...q.serie.map(soma));
           const cw = W / q.serie.length;
           const H = 64;
+          pdf.begin("Figure", { alt: `Quem fez, ao longo do período: ${q.serie.map((b) => `${b.rotulo}, ${q.pessoas.filter((p) => b.valores[p.nome]).map((p) => `${p.nome} ${b.valores[p.nome]}`).join(" e ") || "nada"}`).join("; ")}` });
           q.serie.forEach((b, i) => {
             const x = M + i * cw + cw * 0.2;
             let base = y + 12 + H;
@@ -685,6 +698,7 @@ export function cronologiaReportPdf(rep, { periodLabel = "", calLabel = "", acce
             if (soma(b)) pdf.text(x + cw * 0.3, base - 3, String(soma(b)), { size: 7.5, bold: true, color: "#151922", align: "center" });
             pdf.text(x + cw * 0.3, y + 12 + H + 11, b.rotulo, { size: 7, color: "#667085", align: "center" });
           });
+          pdf.end();
           y += H + 30;
         }
       }
@@ -708,12 +722,15 @@ export function cronologiaReportPdf(rep, { periodLabel = "", calLabel = "", acce
           pdf.rect(x, yy, s, s, { fill: COR[est], r: 2 });
           if (est === "esquecida") pdf.line(x + s * 0.22, yy + s / 2, x + s * 0.78, yy + s / 2, { color: "#FFFFFF", width: s * 0.16 });
         };
+        const doDia = (est) => d.dias.filter((c) => estadoDoDia(c) === est).length;
+        pdf.begin("Figure", { alt: `Um quadrado por dia: ${umMuitos(doDia("ok"), "dia", "dias")} no horário, ${doDia("atraso")} com atraso e ${doDia("esquecida")} com dose esquecida` });
         datasDoTopo(semanas).forEach((t, i) => {
           if (t) pdf.text(i ? x0 + i * passo + lado : x0, y + 6, t, { size: 7.5, color: "#667085", align: i ? "right" : "left" });
         });
         y += 11;
         letrasDaSemana(rep.periodo.semana).forEach((l, i) => pdf.text(M + 4, y + i * passo + lado / 2 + 2.4, l, { size: Math.min(7, lado), color: "#667085", align: "center" }));
         semanas.forEach((s, i) => s.forEach((c, k) => c && quadrado(x0 + i * passo, y + k * passo, lado, estadoDoDia(c))));
+        pdf.end();
         y += 7 * passo + 8;
         let lx = M;
         for (const [k, t] of [["ok", "No horário"], ["atraso", "Com atraso"], ["esquecida", "Esquecida"]]) {
@@ -741,6 +758,8 @@ export function cronologiaReportPdf(rep, { periodLabel = "", calLabel = "", acce
         cabe(110);
         const cw = W / m.meses.length;
         const H = 64;
+        const parte = (nome, pct) => (pct == null ? "" : `${nome} ${pct}%`);
+        pdf.begin("Figure", { alt: `Por mês: ${m.meses.map((x) => `${x.rotulo}, ${[parte("feito", x.pct), parte("remédios", x.dosesPct)].filter(Boolean).join(" e ") || "nada esperado"}`).join("; ")}` });
         m.meses.forEach((x, i) => {
           const x0 = M + i * cw + cw * 0.18;
           const bw = cw * 0.3;
@@ -751,6 +770,7 @@ export function cronologiaReportPdf(rep, { periodLabel = "", calLabel = "", acce
           pdf.text(x0 + bw + 1, y + 9, x.pct == null ? "-" : `${x.pct}%`, { size: 7.5, bold: true, color: "#151922", align: "center" });
           pdf.text(x0 + bw + 1, y + 14 + H + 11, x.rotulo, { size: 7.5, color: "#667085", align: "center" });
         });
+        pdf.end();
         y += H + 32;
         let lx = M;
         for (const [c, t] of [[cor, "Rotinas e manutenções"], ["#4ED3A6", "Remédios tomados"]]) {
@@ -784,7 +804,9 @@ export function cronologiaReportPdf(rep, { periodLabel = "", calLabel = "", acce
       if (!rep.compromissos.length) return false;
       // Como as rotinas, quantas vezes já aconteceu
       secao("Compromissos", "calendar-days");
+      pdf.begin("L");
       for (const c of rep.compromissos) linhaDe(c.nome, [c.calendario, c.quando, c.local, restoDe(c.realizados, c.porVir, ate)], contaDe(c.realizados, c.realizados, c.pct, c.porVir, "realizados"), c.pct == null ? "#667085" : "#151922");
+      pdf.end();
       y += 6;
       return true;
     },
@@ -792,7 +814,9 @@ export function cronologiaReportPdf(rep, { periodLabel = "", calLabel = "", acce
       if (!rep.rotinas.length) return false;
       secao("Rotinas e manutenções", "repeat");
       desdeQuando();
+      pdf.begin("L");
       for (const rt of rep.rotinas.slice(0, 30)) linhaDe(rt.nome, [rt.tipo === "manutencao" ? "Manutenção" : "Rotina", rt.quem, rt.comodos.join(", "), restoDe(rt.previstas, rt.porVir, ate)], contaDe(rt.feitas, rt.previstas, rt.pct, rt.porVir), rt.pct == null ? "#667085" : "#151922");
+      pdf.end();
       y += 6;
       return true;
     },
@@ -800,7 +824,9 @@ export function cronologiaReportPdf(rep, { periodLabel = "", calLabel = "", acce
       if (!rep.remedios.length) return false;
       secao("Remédios", "pill");
       desdeQuando();
+      pdf.begin("L");
       for (const m of rep.remedios) linhaDe(m.nome, [m.quem, m.dose, m.horarios.join(", "), restoDe(m.previstas, m.porVir, ate)], contaDe(m.tomadas, m.previstas, m.pct, m.porVir, "tomadas"), m.pct == null ? "#667085" : m.pct >= 80 ? "#2E7D32" : "#C62828");
+      pdf.end();
       y += 6;
       return true;
     },

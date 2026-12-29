@@ -18,7 +18,7 @@ import { FALTA_NO, notasDe } from "./search.js";
 import { cadaHtml } from "./settings-news.js";
 
 // -- relatório: o padrão dos relatórios dos apps (o do ResolvIA e do GerencIA): o cabeçalho (a faixa na cor do app, o ícone, o app, o título, a
-// contagem e quando), os números, os gráficos da tela Gráficos, um cômodo depois do outro e, no fim, a marca da CorrerIA Code (como no Mais >
+// contagem e quando), os números, os gráficos da tela Gráficos, um cômodo depois do outro e, no fim, a marca CorrerIA Code (como no Mais >
 // Sobre). Baixar PDF: o servidor faz o mesmo relatório como arquivo (o app do Home Assistant no Android não imprime a página). Os cartões na Ordem
 // dos cartões, na tela e no PDF.
 const RAIO = "M13 2L3 14L12 14L11 22L21 10L12 10Z";

@@ -98,8 +98,9 @@ def gerar_pdf(etiquetas, tamanho="media", quantas=1):
         doc.retangulo(x, y, w, h, borda=borda, esp=0.4, raio=2 * MM)
         # o QR Code à direita, com 4 quadradinhos de margem clara em volta
         u, qx, qy = q / (modulos + 8), x + w - q - (b - 3 * MM) / 2, y + (h - q) / 2
-        for fx, fy, fw in faixas:
-            doc.retangulo(qx + (fx + 4) * u, qy + (fy + 4) * u, fw * u, u * 1.02, fundo=tinta)
+        with doc.tag("Figure", alt=f"QR Code da etiqueta {e['codigo']}"):
+            for fx, fy, fw in faixas:
+                doc.retangulo(qx + (fx + 4) * u, qy + (fy + 4) * u, fw * u, u * 1.02, fundo=tinta)
         # à esquerda, o código, o nome na maior letra que cabe e, numa zona, o cômodo
         tx, tw = x + b, qx - (x + b)
         alt_cod, alt_sub = t_cod * 1.75, t_sub * 1.5 if e.get("comodo") else 0
@@ -109,9 +110,11 @@ def gerar_pdf(etiquetas, tamanho="media", quantas=1):
         doc.retangulo(tx, ty, pdf.largura(e["codigo"], t_cod, True) + t_cod * 1.1, alt_cod, borda=borda, fundo=fundo, raio=t_cod * 0.4)
         doc.texto(tx + t_cod * 0.55, ty + t_cod * 1.23, e["codigo"], t_cod, True, cinza)
         ty += alt_cod + vao
+        doc.begin("P")
         for linha in linhas:
             doc.texto(tx, ty + t * 0.86, linha, t, True, tinta)
             ty += t * 1.14
+        doc.end()
         if e.get("comodo"):
             doc.texto(tx, ty + t_sub * 1.15, pdf.cortar(e["comodo"], tw, t_sub), t_sub, False, cinza)
     return doc.bytes()

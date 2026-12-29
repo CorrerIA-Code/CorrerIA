@@ -49,7 +49,7 @@ describe("1.75.0: the icon of the app goes to the Agora", () => {
   it("the button: out of the Tab, named for the screen reader, and the tap is the tab of the Agora", () => {
     const m = /_marca\(cls, so = false\) \{\s*return html`([^`]*)`/.exec(app);
     assert.ok(m, "the _marca");
-    assert.match(m[1], /^<button type="button" class="\$\{cls\} marca" tabindex="-1" aria-label="Ir para o Agora"/);
+    assert.match(m[1], /^<button type="button" class="\$\{cls\} marca" tabindex="-1" aria-label="\$\{APP\.nome\}: ir para o Agora"/);
     assert.match(m[1], /@click=\$\{\(\) => this\._goTab\(""\)\}/);
     assert.match(css, /button\.marca \{\s*background: none;\s*border: 0;\s*cursor: pointer;/);
   });

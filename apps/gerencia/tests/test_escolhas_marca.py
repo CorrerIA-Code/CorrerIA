@@ -59,7 +59,7 @@ class Escolhas(unittest.TestCase):
 class Marca(unittest.TestCase):
     def test_o_alto_e_a_barra_lateral_levam_ao_agora(self):
         botao = ('<button type="button" class="{} marca" data-a="tab" data-v="inicio" tabindex="-1" '
-                 'aria-label="Ir para o Agora" title="Agora">${{iconeApp()}}Gerenc<span>IA</span></button>')
+                 'aria-label="GerencIA: ir para o Agora" title="Agora">${{iconeApp()}}Gerenc<span>IA</span></button>')
         self.assertIn(botao.format("brand"), APP)
         self.assertIn(botao.format("side-brand").replace("Gerenc<span>IA</span>", "${CURTO ? '' : 'Gerenc<span>IA</span>'}"), APP)  # recolhida, só o ícone
         self.assertNotIn('<span class="brand">${iconeApp()}', APP)

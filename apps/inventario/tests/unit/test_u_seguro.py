@@ -17,6 +17,7 @@ import unittest.mock as mock
 
 from _boot import UnitBase, helpers, server as S
 
+from pdf_reader import problems
 from shared import pdf
 from reports import relatorio_inventario as relatorio
 from services import seguro
@@ -95,7 +96,7 @@ def objetos(raw):
 def paginas(raw):
     """Os comandos de cada página, na ordem do documento."""
     o = objetos(raw)
-    assert o[1][0] == "<< /Type /Catalog /Pages 2 0 R >>"
+    assert o[1][0].startswith("<< /Type /Catalog /Pages 2 0 R /Lang (pt-BR) ")
     filhas = [int(n) for n in re.findall(r"(\d+) 0 R", re.search(r"/Kids \[(.*?)\]", o[2][0])[1])]
     assert f"/Count {len(filhas)} " in o[2][0]
     return [zlib.decompress(o[int(re.search(r"/Contents (\d+) 0 R", o[n][0])[1])][1]).decode("latin-1") for n in filhas]
@@ -196,6 +197,7 @@ class Arquivo(unittest.TestCase):
 
     def test_a_casa_inteira(self):
         raw = self.pdf(CASA["items"])
+        self.assertEqual(problems(raw), [], "marcado para o leitor de tela")
         ps = paginas(raw)
         self.assertGreater(len(ps), 2)
         for t in ("(Para o seguro \xb7 a partir de R$ 500 \xb7 25/12/2026 \xe0s 21:30)", "(R$ 23.330)", "(Notebook 14 polegadas)", "(ESC-001 \xb7 Escrit\xf3rio)"):

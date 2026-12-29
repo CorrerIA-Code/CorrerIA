@@ -108,7 +108,7 @@ class NoServidor(Base):
 # os cartões que só aparecem com o painel do CronologIA, o conector, a Casa e o app dentro do Home Assistant
 TUDO = '''() => { const e = CORRERIA_TESTE.S.e; Object.assign(e, { painel: e.painel || '/painel', cheia: true, atalho: '/app/abc123_correria' });
   e.mcp = Object.assign({}, e.mcp, { ligado: true }); e.casa = Object.assign({}, e.casa, { ligado: true, disponivel: true });
-  e.visita = { pode: true, ligada: true }; e.painel_cabecalho = true; e.youtube = Object.assign({}, e.youtube, { ligado: true }); e.chrome = { disponivel: true, ligado: false };
+  e.visita = { pode: true, ligada: true }; e.painel_cabecalho = true; e.youtube = Object.assign({}, e.youtube, { ligado: true }); e.spotify = { on: true }; e.chrome = { disponivel: true, ligado: false };
   const fora = { on: false, falta: '', erro: '', itens: [] }; e.agendas = { disponivel: true, google_agenda: fora, google_tarefas: fora, outlook: fora };
   e.quadro = Object.assign({}, e.quadro, { disponivel: true, usar: true, listas: [], max_listas: 20 }); CORRERIA_TESTE.render(); }'''
 
@@ -145,7 +145,7 @@ class NaTela(CasaEmDia):
     def test_todo_caminho_do_manual_existe(self):
         """Um caminho escrito no manual que não existe na tela é um manual velho, e o Abrir dele não leva a lugar nenhum."""
         app_do_manual(self)
-        S.salvar_config({"procurar_on": True, "quadros_on": True, "visita_on": True, "youtube_on": True, "mandar_on": True})
+        S.salvar_config({"procurar_on": True, "quadros_on": True, "visita_on": True, "youtube_on": True, "spotify_on": True, "mandar_on": True})
         self.abrir(largura=1280, altura=900)
         self.pg.evaluate(TUDO)
         # a tela relê o estado de 4 em 4 segundos: sem isto, uma releitura no meio tirava o que o TUDO ligou («Novo quadro: não achei»)

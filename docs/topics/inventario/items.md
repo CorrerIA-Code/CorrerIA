@@ -58,6 +58,24 @@ Embaixo do nome do cômodo: um PDF com etiquetas para a porta, a estante ou a ca
 - **O endereço no QR Code** é o do Home Assistant (**Configurações > Sistema > Rede**) ou o de por onde você abriu o app. A janela diz se ele abre em casa e fora ou só no Wi-Fi de casa. O QR Code não abre nada para quem é de fora: a pessoa precisa entrar no seu Home Assistant.
 - Mudou o nome da zona, imprima de novo: a etiqueta antiga passa a abrir o cômodo todo.
 
+### Etiqueta de encostar
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/etiqueta-de-encostar.webp" width="260" alt="Etiqueta de encostar"></p>
+
+Uma etiqueta NFC na porta, na estante ou na caixa abre a lista do que há ali: basta encostar o celular, sem abrir a câmera. Serve qualquer etiqueta NFC em branco, como a NTAG213. Precisa do site próprio e do aplicativo CorrerIA do Android; num navegador, a janela diz isso.
+
+1. No aplicativo, abra o cômodo e toque em **Etiqueta de encostar**, embaixo do nome dele.
+2. Com as zonas ligadas, escolha **O cômodo todo** ou uma zona.
+3. Toque em **Ler agora**, encoste o celular na etiqueta e segure um instante. A etiqueta em branco já sai gravada.
+4. Daí em diante, encoste o celular desbloqueado na etiqueta. O aplicativo pode estar fechado: ele abre na lista daquele lugar.
+
+- **Etiqueta com outra coisa gravada**: o app pergunta antes. O **Gravar por cima** apaga o que está nela.
+- **NFC desligado no celular**: o **Ligar o NFC** leva ao ajuste do Android. Na volta, é só encostar.
+- Cada etiqueta é de um lugar: lida em outro, ela passa para ele. O **Tirar** desliga.
+- A etiqueta que marcava uma rotina ou um remédio no CronologIA, lida aqui, passa a ser só do lugar.
+- Mudou o nome da zona? A etiqueta passa a abrir o cômodo todo, até você ler de novo.
+- Na etiqueta fica só um código sorteado. Ela não abre nada para quem não entrou no site ou não abre o InventarIA.
+
 ### Buscar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/buscar.webp" width="260" alt="A Buscar"></p>

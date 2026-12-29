@@ -6,6 +6,7 @@
   python3 tools/test.py gerencia visual caixa        os visuais (o tests/e2e/run.sh do app)
   python3 tools/test.py shared                      o que é comum aos apps em Python (shared/tests)
   python3 tools/test.py --changed                   os apps que mudaram desde o main
+  BROWSER=firefox python3 tools/test.py resolvia visual rv_regua    os visuais noutro navegador (firefox ou webkit, o motor do Safari)
 
 Põe as cópias de shared/ e as telas geradas em dia antes. Rode com «2>&1 | tail -n 60»."""
 import os
@@ -21,6 +22,8 @@ ROOT = build.ROOT
 def run(app, kind, args):
     script = {"unit": "tests/run.sh", "visual": "tests/e2e/run.sh"}[kind]
     env = {"PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8", "TZ": "America/Sao_Paulo", **os.environ}
+    if env.get("BROWSER") in ("firefox", "webkit"):
+        env["PYTHONPATH"] = os.pathsep.join(filter(None, [os.path.join(ROOT, "tools", "browser"), env.get("PYTHONPATH")]))
     return subprocess.run(["bash", script, *args], cwd=os.path.join(ROOT, "apps", app), env=env).returncode
 
 

@@ -16,7 +16,7 @@ from assistant import schema
 
 def _aplicar_loja(cfg, rede, ativa, manter=False, mkt=None):
     """Mais › Lojas: inativa, a rede vai para lojas.ignorar; ativa, sai de lá (e, a de fora do raio, fica em lojas.manter).
-    A loja online (mkt, o id dela) sai das marcadas e volta para elas, como na tela: deixada pela CorrerIA, a busca seguia nela."""
+    A loja online (mkt, o id dela) sai das marcadas e volta para elas, como na tela: deixada pelo CorrerIA, a busca seguia nela."""
     lj = cfg.setdefault("lojas", {})
     ign = [r for r in lj.get("ignorar") or [] if r != rede]
     man = [r for r in lj.get("manter") or [] if r != rede]
@@ -64,7 +64,7 @@ def _ferr_mudar_loja(a, cfg, of):
         return [r for r, i in info.items() if text.norm(i["nome"]) == n] or [r for r, i in info.items() if n in text.norm(i["nome"])]
     achadas = acha()
     if not achadas and "online" in (cfg.get("categorias") or settings.CATEGORIAS):
-        # A loja online que a última busca não trouxe: a desmarcada sai da busca, e a CorrerIA precisa achá-la para voltar
+        # A loja online que a última busca não trouxe: a desmarcada sai da busca, e o CorrerIA precisa achá-la para voltar
         fora = {"onli-" + text.slug(m, 30): {"nome": m, "tipo": "Online", "cat": "online", "dist": None, "loja": False, "regional": False} for m in settings.MARKETPLACES.values()}
         info.update(fora)
         achadas = acha()

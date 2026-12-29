@@ -6,6 +6,7 @@ import { caminhoDe, mapaTelas, tocar } from "../screens/chat.js";
 import { abrirConversa, recolher } from "../screens/full-screen.js";
 import { andandoG, doGoogle } from "../screens/google-outlook.js";
 import { iaOn } from "../screens/rounds-ask.js";
+import { finishSpotifyLogin } from "../screens/spotify-settings.js";
 import { CAM } from "../shared/camera.js";
 import { caminhoDoHA } from "../shared/home-assistant.js";
 import { abrirTela, carregarConversa } from "./navigation.js";
@@ -52,6 +53,7 @@ if (window.parent !== window) {
     else if (p === '/programar') tocar('tela-programar');  // O aviso de um pedido de programação
     else if (p === '/encomendas') tocar('tela-encomendas');  // O aviso do que chega hoje
     else if (/^\/celular(\/|$)/.test(p)) { S.celQuer = p.slice(9); tocar('tela-celular'); }  // O aviso «Onde guardar?»
+    else if (p === '/spotify') finishSpotifyLogin();  // A volta do login do Spotify
     else if (p === '/mcp') tocar('ir-mcp');  // O aviso de acesso estranho
     else if (/^\/modelos(\/(gemini|claude|chatgpt))?$/.test(p)) tocar('ir-modelos', p.slice(9));  // O aviso de um modelo novo
     else if (p === '/agora' || p === '/mais') tocar('lado-ir', p.slice(1));

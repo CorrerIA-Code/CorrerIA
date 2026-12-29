@@ -696,7 +696,7 @@ export const KindForm = (Base) =>
         ${/* As chaves da janela, no último campo. Só com Configurações › Opções › Feriados ligado */ ""}
         ${K === "remedio" ? this._renderEstoqueForm(f) : nothing}
         ${this._renderFolhaForm(f)}
-        ${K === "rotina" && (this._app("feriados", true) !== false || window.appsDoSite.casa().aparelhos)
+        ${K === "rotina"
           ? html`<div class="field" data-f="opcoes">
               <span class="flabel">Opções${[this._etiquetaDe(f) && "etiqueta", this._aparelhoDe(f) && "aparelho"].some(Boolean) ? html`<span class="fl-val">· com ${[this._etiquetaDe(f) && "etiqueta", this._aparelhoDe(f) && "aparelho"].filter(Boolean).join(" e ")}</span>` : nothing}</span>
               <div class="opt-rows">

@@ -232,7 +232,7 @@ class ComIAs(Base):
     OPCOES = """() => [...document.querySelectorAll('.ss-wrap .ss-opt')].map(o => {
         const r = o.getBoundingClientRect(), s = o.querySelector('.ss-selo'), f = o.querySelector('.ss-frase'), v = o.querySelector('svg').getBoundingClientRect();
         const cabe = x => { const b = x.getBoundingClientRect(); return b.left >= r.left && b.right <= v.left && b.top >= r.top && b.bottom <= r.bottom; };
-        return { nome: o.querySelector('span').firstChild.textContent.trim(), frase: f ? f.textContent : '', selo: s ? s.textContent : '', cabe: [s, f].filter(Boolean).every(cabe),
+        return { nome: [...o.querySelector('span').childNodes].find(n => n.nodeType === 3).data.trim(), frase: f ? f.textContent : '', selo: s ? s.textContent : '', cabe: [s, f].filter(Boolean).every(cabe),
                  linhas: s ? Math.round(s.getBoundingClientRect().height / 21) : 0, on: o.getAttribute('aria-selected') === 'true' }; })"""
 
     def nomes(self):

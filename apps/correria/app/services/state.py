@@ -95,6 +95,7 @@ def estado(chave=None):
         # O YouTube da Tela cheia (ligado) e a chave da busca (só o fim, ••••1234)
         "youtube": dict({"ligado": c["youtube_on"], "chave": config._fim(c["youtube_chave"])},
                         **({"cota": context.YT.cota_hoje(settings.agora_iso()[:10])} if c["youtube_chave"] else {})),
+        "spotify": {"on": c["spotify_on"]},
         "graficos": {"ordem": c["graficos_ordem"], "ocultos": c["graficos_ocultos"]},
         "relatorio": {"ordem": c["relatorio_ordem"], "ocultos": c["relatorio_ocultos"]},
         # O Chrome virtual (disponivel: só no amd64; motivo: o porquê, fora dele)

@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { buildDescription, occurrenceKey } from "../rootfs/app/services/kinds.js";
 import { repeteTexto } from "../rootfs/app/ai/ferramentas.js";
 import { FOLHA_DIAS, dosesDe, pessoasDaFolha, dadosDaFolha, folhaPdf } from "../rootfs/app/reports/folha-medica.js";
+import { problems } from "./_pdf.mjs";
 
 const AGORA = at(2026, 11, 20, 14, 0).getTime(); // sexta
 const CASA = "calendar.casa";
@@ -89,6 +90,7 @@ describe("os remédios da folha", () => {
 describe("o PDF", () => {
   it("o nome, o período, os remédios sem emoji e as doses", () => {
     const pdf = folhaPdf(folha(), { accent: "#62B5FF", now: new Date(AGORA) });
+    assert.deepEqual(problems(pdf), [], "marcada para o leitor de tela");
     assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
     const t = textos(pdf);
     for (const x of ["Remédios de Davi", "Em uso", "Lecitina · 50 mg", "10 de 59 doses (17%)", "Em jejum", "Parou no período", "Amoxicilina · 500 mg", "7 de 7 doses (100%)", "Doses tomadas: as marcadas no app no período."]) assert.ok(t.includes(x), x);

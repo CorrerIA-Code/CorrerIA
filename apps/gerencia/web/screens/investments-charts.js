@@ -126,7 +126,7 @@ function aportesMeses(ym = compHoje()) {
 function grafAporte(ms, ap) {
   const ult = ms[ms.length - 1], tot = ult.feito + ult.falta;
   return `<div class="graf-card g-novo ap-graf">${svgG(barrasG(ms.map(x => mesCurto(x.mes)), ms.map(x => [[x.feito, 'a'], [x.falta, 'a~']]),
-    { ref: ap > 0 ? [ap, brl(ap, 0), 'mut'] : null, topo: ms.map(x => !(ap > 0) && x === ult && tot ? compacto(tot) : ''), destaque: ms.length - 1 }), 'Aporte de cada mês')
+    { partes: ['aplicado', 'a aplicar'], ref: ap > 0 ? [ap, brl(ap, 0), 'mut'] : null, topo: ms.map(x => !(ap > 0) && x === ult && tot ? compacto(tot) : ''), destaque: ms.length - 1 }), 'Aporte de cada mês')
     + legG([['a', 'Aplicado'], ['a~', 'A aplicar']].concat(ap > 0 ? [['mut', 'Aporte fixo']] : []))}</div>`;
 }
 
@@ -197,6 +197,10 @@ export function desenharEvolucao() {
     g += `<circle class="pt" cx="${X(ult.t).toFixed(1)}" cy="${Y(ult.valor).toFixed(1)}" r="4.5" fill="var(--accent)"/>`;
     g += `<circle class="pt" cx="${xh}" cy="${Y(proj[0].valor).toFixed(1)}" r="4.5" fill="var(--accent)"/>`;
   }
+  // para o leitor de tela: o registrado no começo, o de hoje e a projeção de cada ano
+  const anual = (soBens ? CACHE.bens.map(p => [p.t, p.v]) : proj.map(p => [p.t, p.valor])).filter((_, k, l) => k && (k % 12 === 0 || k === l.length - 1));
+  const falas = [...(histC.length > 1 && !soBens ? [[histC[0].t, histC[0].v]] : []), [t0, soBens ? CACHE.bens[0].v : proj[0].valor], ...anual].map(([t, v]) => `${t === t0 ? 'hoje' : fMesAno(new Date(t))}, ${brl(v, 0)}`);
+  el.setAttribute('aria-label', `${soBens ? 'O valor dos bens' : 'O dinheiro, registrado e projetado'}: ${falas.join('; ')}`);
   g += `<g id="cross" style="display:none"><line class="cross" y1="${pt}" y2="${H - pb}"/></g>`;
 
   el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg><div class="tip" style="display:none"></div>`;

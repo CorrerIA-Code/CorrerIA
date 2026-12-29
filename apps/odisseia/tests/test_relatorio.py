@@ -8,6 +8,7 @@ from datetime import date, datetime
 
 from tests import apoio
 from tests.apoio import S, pedir
+from tests.pdf_reader import problems, read
 import contextlib
 
 R, REL = S.R, S.relatorio
@@ -188,6 +189,8 @@ class TestPdf(unittest.TestCase):
     def test_pdf(self):
         r = REL.dados(casa(), "tudo", "", PESSOAS, HOJE)
         b = REL.gerar_pdf(r, "#FF5A4F", "#C42A1F")
+        self.assertEqual(problems(b), [], "marcado para o leitor de tela")
+        self.assertTrue({"H1", "H2", "P", "Figure"} <= read(b).roles)
         self.assertTrue(b.startswith(b"%PDF-1.4"))
         t = texto_pdf(b)
         self.assertNotIn("Relat\xf3rio da jornada", t, "0.62.2: o título é só Relatório")
@@ -201,6 +204,8 @@ class TestPdf(unittest.TestCase):
         d = casa()
         d["titulos"] += [dict(d["titulos"][3], id=f"t{100 + k:08x}", nome=f"Livro Inventado {k}") for k in range(90)]
         b = REL.gerar_pdf(REL.dados(d, "tudo", "", PESSOAS, HOJE, itens=True), "x", "y")
+        self.assertEqual(problems(b), [], "a tabela que passa de uma página é uma só")
+        self.assertIn("TH", read(b).roles)
         t = texto_pdf(b)
         self.assertIn("Livros \\(continua\xe7\xe3o\\)", t)
         self.assertIn("p\xe1gina 1 de", t)

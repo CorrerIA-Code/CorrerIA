@@ -31,15 +31,25 @@ $("#imprimir").onclick = () => print();
 $("#mandar").onclick = () => navigator.share({ title: "Lista de compras", text: "Leite" }).then(() => diz("mandou"));</script>`;
 const PDF = Buffer.from("%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n");
 
+const tags = {}, touches = []; // a etiqueta de encostar: o que cada app responde a um código, e os toques que chegaram
+async function answerTouch(app, req, res) {
+  const parts = [];
+  for await (const p of req) parts.push(p);
+  const touch = JSON.parse(Buffer.concat(parts).toString()), known = (tags[app.id] || {})[touch.codigo];
+  touches.push({ app: app.id, ...touch, quem: req.headers["x-remote-user-name"] });
+  res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(known ? { conhece: true, ...known } : { conhece: false }));
+}
+
 const ligar = (app) => new Promise((ok) => {
   const s = http.createServer((req, res) => {
+    if (req.url === "/api/etiqueta/toque") return answerTouch(app, req, res);
     if (req.url.startsWith("/api/relatorio.pdf")) return res.writeHead(200, { "Content-Type": "application/pdf", ...(req.url.includes("dito") ? { "Content-Disposition": "attachment; filename*=UTF-8''contas%20de%20mar%C3%A7o.pdf" } : {}) }).end(PDF);
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(pagina(app.nome));
   }).listen(0, "127.0.0.1", () => ok([app.id, `http://127.0.0.1:${s.address().port}`]));
 });
 
 const ha = await ligarHA();
-ha.estados.push({ entity_id: "person.beto", state: "home", attributes: { friendly_name: "Beto", user_id: "u-beto", device_trackers: ["device_tracker.pixel"] } }, { entity_id: "sensor.celular_do_beto_battery_level", state: "55", attributes: {} });
+ha.estados.push({ entity_id: "person.beto", state: "home", attributes: { friendly_name: "Beto", user_id: "u-beto", device_trackers: ["device_tracker.celular_do_beto"] } }, { entity_id: "sensor.celular_do_beto_battery_level", state: "55", attributes: {} });
 const apps = Object.fromEntries(await Promise.all(APPS.map(ligar)));
 if (process.env.CORRERIA) apps.correria = process.env.CORRERIA;
 for (const p of ["dados", "share", "media"]) fs.mkdirSync(path.join(pasta, p), { recursive: true });
@@ -63,7 +73,11 @@ async function ligarApp() {
       const d = JSON.parse(ev.data);
       if (d.type === "auth_required") w.send(JSON.stringify({ type: "auth", access_token: CHAVE }));
       else if (d.type === "auth_ok") ok();
-      else for (const x of [].concat(d)) x.type === "event" ? eventos.push({ tipo: x.event.event_type, d: x.event.data }) : espera.get(x.id)?.(x);
+      else for (const x of [].concat(d)) {
+        if (x.type === "event") { eventos.push({ tipo: x.event.event_type, d: x.event.data }); continue; }
+        const done = espera.get(x.id);
+        if (typeof done === "function") done(x);
+      }
     };
   });
   app = (type, d = {}) => new Promise((ok, erro) => {
@@ -93,6 +107,8 @@ const FAZ = {
     for (const service of servicos) await app("call_service", { domain: "notify", service, service_data: d });
     return { aparelhos: servicos.length };
   },
+  "/etiquetas": (d) => (Object.assign(tags, d), {}),
+  "/toques": () => touches.splice(0),
   "/entregues": () => entregues.splice(0),
   "/eventos": () => eventos.splice(0),
   // o que um app vê: os sensores dos celulares do site, os celulares de cada pessoa e a posição que foi ao places.js
@@ -118,7 +134,7 @@ http.createServer(async (req, res) => {
     const r = JSON.stringify(await FAZ[caminho](corpo.length ? JSON.parse(corpo) : {}));
     res.writeHead(200, { "Content-Type": "application/json" }).end(r);
   } catch (e) {
-    console.log(caminho, e);
+    console.log("%s", caminho, e);
     res.writeHead(500).end(String(e && e.stack));
   }
 }).listen(CONTROLE, "127.0.0.1", () => console.log("PRONTO"));

@@ -17,7 +17,7 @@ import { telaProcurar } from "../screens/gov-emails.js";
 import { telaAgora } from "../screens/home.js";
 import { sobre, telaMais } from "../screens/more.js";
 import { telaProgramar } from "../screens/program.js";
-import { telaRelatorio } from "../screens/report.js";
+import { markReading, telaRelatorio } from "../screens/report.js";
 import { iaOn, telaEscolhaRonda } from "../screens/rounds-ask.js";
 import { telaRondas } from "../screens/rounds.js";
 import { telaCelular } from "../screens/settings-house.js";
@@ -25,19 +25,36 @@ import { opcoes } from "../screens/settings.js";
 import { telaAno } from "../screens/year.js";
 import { ytDesenhar } from "../screens/youtube.js";
 import { focoDe, teclado, voltarFoco } from "../shared/keep-focus.js";
+import { desenhar, keyed } from "../shared/lit.js";
 import { marcarAbas } from "../shared/tab-edges.js";
 import { acertarHistorico } from "./navigation.js";
 import { contarAoPainel, segurarFim } from "./panel-messages.js";
 import { S, lateral } from "./state.js";
 import { aplicarCor, fecharCartoes } from "./theme.js";
 
+const SCREENS = {
+  opcoes: e => opcoes(e), sobre: () => sobre(), rondas: e => telaRondas(e), 'ronda-editor': e => telaRondas(e), 'ronda-escolha': () => telaEscolhaRonda(), encomendas: () => telaEncomendas(),
+  alexa: () => telaAlexa(), programar: () => telaProgramar(), celular: () => telaCelular(), procurar: e => telaProcurar(e), relatorio: () => telaRelatorio(), ano: () => telaAno(),
+  quadros: e => telaQuadros(e), mais: () => telaMais(), agora: e => telaAgora(e, false), conversas: () => telaConversas(),
+};
+function screenMarkup(e) {
+  if (S.cheia && !S.aberta) return cabPainel() ? '' : trilho();
+  if (SCREENS[S.tela]) return SCREENS[S.tela](e);
+  return !iaOn(e) ? telaAgora(e, true) : conversa(e);
+}
+// Só a tela, sem o histórico nem a rolagem do render: outra tela nasce de novo; a mesma só muda o que mudou. O editor da ronda é uma janela por cima
+// das Rondas
+export function drawScreen() {
+  const name = S.cheia && !S.aberta ? 'trilho' : S.tela === 'ronda-editor' ? 'rondas' : document.body.dataset.tela;
+  desenhar(keyed(name, screenMarkup(S.e)), $('#app'));
+}
 export function render() {
   const e = S.e;
   if (!e) return;
   setRefazer(folhaAberta());
   if (refazer) return;
-  const ativo = document.activeElement && document.activeElement.id;
-  const sel = ativo && 'selectionStart' in document.activeElement ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
+  const focused = document.activeElement, ativo = focused && focused.id;
+  const sel = ativo && 'selectionStart' in focused ? [focused.selectionStart, focused.selectionEnd] : null;
   // Editando as perguntas, a tela fica onde está (cada toque redesenha); ao abrir, o começo do Editar perguntas
   const rapAntes = document.querySelector('.ch-rapidas'), rapTopo = rapAntes ? rapAntes.scrollTop : 0, yAntes = window.scrollY;
   const comMsgs = () => !!document.querySelector('#ch-lista .ch-msg'), tinhaMsgs = comMsgs();
@@ -49,17 +66,21 @@ export function render() {
   aplicarCor();
   if (S.tela) $('#app').style.paddingBottom = '';
   const focoApp = !ativo && teclado() ? focoDe($('#app')) : null;  // Um botão com o foco do teclado continua com ele
-  $('#app').innerHTML = S.cheia && !S.aberta ? (cabPainel() ? '' : trilho()) : S.tela === 'opcoes' ? opcoes(e) : S.tela === 'sobre' ? sobre() : S.tela === 'rondas' ? telaRondas(e) : S.tela === 'encomendas' ? telaEncomendas() : S.tela === 'alexa' ? telaAlexa() : S.tela === 'programar' ? telaProgramar() : S.tela === 'celular' ? telaCelular() : S.tela === 'procurar' ? telaProcurar(e) : S.tela === 'relatorio' ? telaRelatorio() : S.tela === 'ano' ? telaAno() : S.tela === 'quadros' ? telaQuadros(e) : S.tela === 'ronda-escolha' ? telaEscolhaRonda() : S.tela === 'ronda-editor' ? telaRondas(e) : S.tela === 'mais' ? telaMais() : S.tela === 'agora' ? telaAgora(e, false) : !iaOn(e) ? telaAgora(e, true) : S.tela === 'conversas' ? telaConversas() : conversa(e);
+  drawScreen();
+  markReading();
   pintarJanela(e);  // A janela por cima da tela
   pintarAdd();  // O menu do Adicionar (fora do #app)
   aplicarBuscas();  // A busca rápida filtra o que acabou de ser desenhado
-  if (focoApp && !document.querySelector('#janela')) voltarFoco($('#app'), focoApp);
+  if (focoApp && !document.querySelector('#janela') && document.activeElement !== focused) { if (focused.isConnected) focused.focus({ preventScroll: true }); else voltarFoco($('#app'), focoApp); }
   if (ativo) {
-    const el = document.getElementById(ativo);
-    if (el && el.focus) el.focus();
-    try { if (el && sel && sel[0] != null) el.setSelectionRange(sel[0], sel[1]); } catch { /* um campo sem cursor */ }
+    const el = focused.isConnected ? focused : document.getElementById(ativo);  // a linha que mudou de lugar larga o foco
+    if (el && el !== document.activeElement) el.focus();
+    try { if (el && sel && sel[0] != null && (el.selectionStart !== sel[0] || el.selectionEnd !== sel[1])) el.setSelectionRange(sel[0], sel[1]); } catch { /* um campo sem cursor */ }
   }
   if (!S.tela && iaOn(e)) {
+    // Enviado o texto, a caixa volta a uma linha (onde o navegador não ajusta a altura sozinho, quem ajusta é o input)
+    const box = $('#ch-txt');
+    if (box && !box.value) box.style.height = '';
     // O pé da Conversa cresce (a faixa da ronda, a escolha do cômodo, as perguntas prontas): a lista ganha o espaço dele, para a última mensagem não
     // ficar atrás
     const pe = document.querySelector('.ch-pe'), app = $('#app');

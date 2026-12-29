@@ -272,9 +272,9 @@ def gerar_relatorio_ob(d, tema=None, mostrar="tudo", parte=False, insumos=None):
     if parte:
         escolhas = {"mostrar": r["mostrar"], "pdf": nome_relatorio_ob(r["mostrar"]), "cartoes": r["cartoes"]}
         return (f'<style>:host{{display:block;--a:{r["cor"]};{escuro if tema == "escuro" else claro};color:var(--fg);'
-                f'font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}\n*{{box-sizing:border-box}}\nmain{{display:block}}\n'
-                f'{wealth.CSS_RELATORIO}\n{CSS_OB}</style><main class="relatorio" data-escolhas="{e(json.dumps(escolhas, ensure_ascii=False))}">'
-                f'{corpo}\n</main>').encode("utf-8")
+                f'font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}\n*{{box-sizing:border-box}}\n'
+                f'{wealth.CSS_RELATORIO}\n{CSS_OB}</style><div class="relatorio" data-escolhas="{e(json.dumps(escolhas, ensure_ascii=False))}">'
+                f'{corpo}\n</div>').encode("utf-8")
     filtro = "".join(f'<a href="relatorio-oportunidades?mostrar={k}{q_tema}" onclick="location.replace(this.href);return false"'
                      f'{" class=on aria-current=page" if k == r["mostrar"] else ""}>{n}</a>' for k, n in MOSTRAR_OB.items())
     script_tema = "" if tema else """<script>try{var h=parent!==window?parent.document.querySelector('home-assistant'):null,m=h&&h.hass&&h.hass.themes?h.hass.themes.darkMode:null;
@@ -328,17 +328,20 @@ def gerar_relatorio_ob_pdf(d, mostrar="tudo", insumos=None):
     y = [0]
 
     def topo(continua=None):
-        doc.texto(M, 42, "Relatório · GerencIA", 9, False, MUT)
+        with doc.artifact():
+            doc.texto(M, 42, "Relatório · GerencIA", 9, False, MUT)
+            if continua:
+                doc.texto(M, 68, continua + " (continuação)", 11, True, MUT)
         y[0] = 68
         if continua:
-            doc.texto(M, y[0], continua + " (continuação)", 11, True, MUT)
             y[0] += 18
 
     def cabeca(s):
         doc.retangulo(M, y[0] - 12, W, 19, fundo=(0.955, 0.962, 0.972), raio=3)
-        for (x, _), t in zip(COLS, s["colunas"][:3]):
-            doc.texto(x, y[0], t, 8, True, MUT)
-        doc.texto(DIR - 6, y[0], s["colunas"][3], 8, True, MUT, "direita")
+        with doc.tag("TR", cell="TH"):
+            for (x, _), t in zip(COLS, s["colunas"][:3]):
+                doc.texto(x, y[0], t, 8, True, MUT)
+            doc.texto(DIR - 6, y[0], s["colunas"][3], 8, True, MUT, "direita")
         y[0] += 21
 
     def cabe(altura, s=None):
@@ -346,7 +349,8 @@ def gerar_relatorio_ob_pdf(d, mostrar="tudo", insumos=None):
             doc.nova_pagina()
             topo(s["titulo"] if s else None)
             if s:
-                cabeca(s)
+                with doc.artifact():  # as colunas de novo são só para os olhos
+                    cabeca(s)
 
     y[0] = common._pdf_cartao(doc, M, W, COR, LETRA, "Relatório", f"{SUB_OB[r['mostrar']]}{r['contagem'] + ' · ' if r['contagem'] else ''}{r['gerado']}")
     notas = [t for n in r["notas"] for t in pdf.quebrar(n, W, 8)]
@@ -366,8 +370,9 @@ def gerar_relatorio_ob_pdf(d, mostrar="tudo", insumos=None):
                     doc.retangulo(x, y[0], larg, 62, borda=LIN, raio=8)
                 # O ícone da tela (o IC_RESUMO) num quadrado na cor do app, o nome ao lado
                 doc.icone_quadro(x + 12, y[0] + 9, 17, common.ICONES_REL[common.IC_RESUMO.get(n, "trend")], LETRA, tom(0.24 if i == 0 and k == 0 else 0.14))
-                doc.texto(x + 35, y[0] + 21, pdf.cortar(n, larg - 47, 8.5), 8.5, False, MUT)
-                doc.texto(x + 12, y[0] + 49, pdf.cortar(v, larg - 24, 15, True), 15, True, TXT)
+                with doc.tag("P"):
+                    doc.texto(x + 35, y[0] + 21, pdf.cortar(n, larg - 47, 8.5), 8.5, False, MUT)
+                    doc.texto(x + 12, y[0] + 49, pdf.cortar(v, larg - 24, 15, True), 15, True, TXT)
             y[0] += 74
         y[0] += 14
 
@@ -386,26 +391,31 @@ def gerar_relatorio_ob_pdf(d, mostrar="tudo", insumos=None):
         s = por[cartao]
         cabe(45 + (alto(s, 0) if s["linhas"] else 0))
         doc.icone_quadro(M, y[0] - 13, 18, common.ICONES_REL.get(s["ic"], common.ICONES_REL["trend"]), LETRA, tom(0.14))  # O da tela
-        doc.texto(M + 25, y[0], s["titulo"], 12.5, True, TXT)
+        doc.texto(M + 25, y[0], s["titulo"], 12.5, True, TXT, tag="H2")
         doc.texto(DIR, y[0], s["total"], 12.5, True, TXT, "direita")
         y[0] += 6
         doc.linha(M, y[0], DIR, y[0], COR, 1.6)
         y[0] += 18
+        doc.begin("Table")
         cabeca(s)
         for k, l in enumerate(s["linhas"]):
             cabe(alto(s, k), s)
+            yy = y[0] + (11 if l["sub"] else 0)
+            doc.begin("TR", "TD")
             doc.texto(COLS[0][0], y[0], pdf.cortar(l["nome"], COLS[0][1], 9.5), 9.5, bool(l.get("tag")), TXT)
-            for (x, w), t in zip(COLS[1:], (l["c1"], l["c2"])):
-                doc.texto(x, y[0], pdf.cortar(t, w, 9), 9, False, TXT)
-            doc.texto(DIR - 6, y[0], pdf.cortar(l["valor"], 110, 9.5, True), 9.5, True, TXT, "direita")
-            yy = y[0]
             if l["sub"]:
-                yy += 11
                 doc.texto(COLS[0][0], yy, pdf.cortar(l["sub"], COLS[0][1], 7.5), 7.5, False, MUT)
-            if l["valor_sub"]:
-                doc.texto(DIR - 6, y[0] + 11, pdf.cortar(l["valor_sub"], 190, 7.5), 7.5, False, MUT, "direita")
-            if l.get("tag"):  # No alvo, Melhor que os seus: embaixo da taxa
-                doc.texto(COLS[1][0], y[0] + 11, pdf.cortar(l["tag"], COLS[1][1], 7.5, True), 7.5, True, LETRA)
+            doc.end()
+            with doc.tag("TD"):
+                doc.texto(COLS[1][0], y[0], pdf.cortar(l["c1"], COLS[1][1], 9), 9, False, TXT)
+                if l.get("tag"):  # No alvo, Melhor que os seus: embaixo da taxa
+                    doc.texto(COLS[1][0], y[0] + 11, pdf.cortar(l["tag"], COLS[1][1], 7.5, True), 7.5, True, LETRA)
+            doc.texto(COLS[2][0], y[0], pdf.cortar(l["c2"], COLS[2][1], 9), 9, False, TXT)
+            with doc.tag("TD"):
+                doc.texto(DIR - 6, y[0], pdf.cortar(l["valor"], 110, 9.5, True), 9.5, True, TXT, "direita")
+                if l["valor_sub"]:
+                    doc.texto(DIR - 6, y[0] + 11, pdf.cortar(l["valor_sub"], 190, 7.5), 7.5, False, MUT, "direita")
+            doc.end()
             if l.get("pct") is not None:
                 yy += 7
                 doc.retangulo(COLS[0][0], yy, 180, 5, fundo=LIN2, raio=2.5)
@@ -416,6 +426,7 @@ def gerar_relatorio_ob_pdf(d, mostrar="tudo", insumos=None):
             y[0] = max(yy, y[0] + 11) + 4
             doc.linha(M, y[0], DIR, y[0], LIN2, 0.5)
             y[0] += 13
+        doc.end()
         y[0] += 12
     if not r["ordem"]:
         y[0] += 14
@@ -423,8 +434,10 @@ def gerar_relatorio_ob_pdf(d, mostrar="tudo", insumos=None):
         doc.texto(M, y[0], wealth.SEM_CARTOES if r["cartoes"] and not r["ordem"] else r["vazio"], 10.5, False, MUT)
         y[0] += 20
     y[0] += 10
+    doc.begin("P")
     for t in notas:
         doc.texto(M, y[0], t, 8, False, MUT)
         y[0] += 11
+    doc.end()
     pdf_partes.pe(doc, M, DIR, COR, LETRA, 30)
     return doc.bytes()

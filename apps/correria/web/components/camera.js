@@ -2,10 +2,12 @@
 import { MAX_ANEXOS, poeAnexo } from "../api/chat.js";
 import { noCelular } from "../core/events.js";
 import { render } from "../core/render.js";
+import { camTopo } from "../core/shared-html.js";
 import { S } from "../core/state.js";
-import { CAM, caixaCamera, camTopo, desligarCamera, fotografar, ligarCamera, setCAM } from "../shared/camera.js";
+import { CAM, caixaCamera, desligarCamera, fotografar, ligarCamera, setCAM } from "../shared/camera.js";
+import { desenhar, html } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
-import { $, esc, ic } from "./icons.js";
+import { $, ic } from "./icons.js";
 
 /* ---------- Tirar foto: a câmera aqui dentro, como nos outros apps (em http não abre: dá para escolher a foto) */
 export function abrirCamera() {
@@ -16,11 +18,11 @@ export function abrirCamera() {
 }
 export function pintarCamera() {
   const ui = caixaCamera('Tirar foto');
-  if (ui) ui.innerHTML = `${camTopo('Tirar foto')}
-      ${CAM.status === 'erro' ? `<div class="cam-msg">${ic('camera')}<p>${esc(CAM.erro)}</p><button class="btn pri" data-a="cam-galeria">${ic('image', 'ic-s')}Tirar ou escolher foto</button></div>`
-      : `<div class="cam-meio"></div><p class="cam-dica">${CAM.status === 'abrindo' ? 'Abrindo a câmera…' : CAM.n ? `${CAM.n} ${CAM.n === 1 ? 'foto' : 'fotos'}. Tire outra ou toque em Pronto` : 'Enquadre e toque no botão'}</p>
-      <div class="cam-baixo"><span class="cam-lado">${CAM.ult ? `<img class="cam-ult" src="${CAM.ult}" alt="" width="52" height="52" decoding="async"><b class="cam-n">${CAM.n}</b>` : ''}</span><button class="cam-disparo" data-a="cam-foto" aria-label="Fotografar"${CAM.status !== 'ao-vivo' ? ' disabled' : ''}><span></span></button>
-        <span class="cam-lado">${CAM.n ? `<button class="cam-pronto" data-a="cam-fechar">${ic('check', 'ic-s')}Pronto</button>` : ''}</span></div>`}`;
+  if (ui) desenhar(html`${camTopo('Tirar foto')}
+      ${CAM.status === 'erro' ? html`<div class="cam-msg">${ic('camera')}<p>${CAM.erro}</p><button class="btn pri" data-a="cam-galeria">${ic('image', 'ic-s')}Tirar ou escolher foto</button></div>`
+      : html`<div class="cam-meio"></div><p class="cam-dica">${CAM.status === 'abrindo' ? 'Abrindo a câmera…' : CAM.n ? `${CAM.n} ${CAM.n === 1 ? 'foto' : 'fotos'}. Tire outra ou toque em Pronto` : 'Enquadre e toque no botão'}</p>
+      <div class="cam-baixo"><span class="cam-lado">${CAM.ult ? html`<img class="cam-ult" src="${CAM.ult}" alt="" width="52" height="52" decoding="async"><b class="cam-n">${CAM.n}</b>` : ''}</span><button class="cam-disparo" data-a="cam-foto" aria-label="Fotografar" ?disabled=${CAM.status !== 'ao-vivo'}><span></span></button>
+        <span class="cam-lado">${CAM.n ? html`<button class="cam-pronto" data-a="cam-fechar">${ic('check', 'ic-s')}Pronto</button>` : ''}</span></div>`}`, ui);
 }
 export function fecharCamera(semHistorico) {
   if (!CAM) return;

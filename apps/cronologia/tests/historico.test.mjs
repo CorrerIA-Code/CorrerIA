@@ -8,6 +8,7 @@ import path from "node:path";
 import { Historico, resumoDosDias, graficosDoHistorico, indicadores, diaDaChave, somaDias, DIAS_GUARDA, MESES_GUARDA } from "../rootfs/app/data/historico.js";
 import { cronologiaReportData, cronologiaReportPdf, fraseDosPontos } from "../rootfs/app/reports/relatorio.js";
 import { bancoDe, guarda, guardado, makeLog, tmpDir } from "./helpers.mjs";
+import { problems } from "./_pdf.mjs";
 
 const HOJE = "2026-12-13";
 const rotina = (uid, start, extra = {}) => ({ uid, summary: "Regar as plantas", start, end: start, description: "#rotina\nQuem faz: Ana", ...extra });
@@ -360,6 +361,7 @@ describe("os Pontos por pessoa e o PDF", () => {
     assert.equal(rep.mensal.sinal, "bom");
     assert.equal(rep.pontosFrase.frase, "Só Ana fez pontos: 10.");
     const pdf = cronologiaReportPdf(rep, { periodLabel: "30 dias" });
+    assert.deepEqual(problems(pdf), [], "marcado para o leitor de tela");
     assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
     assert.ok(pdf.includes(Buffer.from("Quem faz o qu")));
     assert.ok(pdf.includes(Buffer.from("Doses de rem")));

@@ -111,6 +111,8 @@ const VARIANTES = {
   change: [{}, { target: alvo({ value: "", checked: false }) }],
   // a alça de uma linha que se arrasta (a linha sozinha na lista: nada a trocar); o arrastar de verdade, mais abaixo
   pointerdown: [{ currentTarget: alvo({ closest: () => ({ parentElement: { querySelectorAll: () => [] } }) }) }],
+  // o Alt com as setas nela (accessibility.js)
+  "row-move": [{ type: "row-move", detail: { step: 1 }, currentTarget: alvo({ closest: () => ({ parentElement: { querySelectorAll: () => [] } }) }) }],
 };
 
 /** Cada handler que não é de clique, de cada controle do que está aberto agora, uma vez com cada variante. */
@@ -269,6 +271,13 @@ describe("what each kind of event does, in one place each", () => {
     assert.deepEqual([Object.keys(ouvintes), quadros.length], [[], 0], "the handle lets go");
     assert.ok(!classes[0].has("dragging"));
     app._cardDragStart({ button: 2, preventDefault: () => assert.fail("the right button does not drag"), currentTarget: alca });
+    // pelo teclado: uma posição, e na ponta da lista nada muda
+    const agora = app._nowOrder();
+    agora.slice(0, 4).forEach((id, i) => (linhas[i].dataset.card = id));
+    app._cardDragStart({ type: "row-move", detail: { step: -1 }, currentTarget: alca });
+    assert.deepEqual(app._nowOrder(), agora);
+    app._cardDragStart({ type: "row-move", detail: { step: 1 }, currentTarget: alca });
+    assert.deepEqual(app._nowOrder().slice(0, 2), [agora[1], agora[0]]);
   });
 
   it("the search of the Configurações filters as one types, and the X clears it", () => {

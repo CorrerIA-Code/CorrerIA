@@ -74,7 +74,7 @@ class Mapa(Base):
         self.abrir(largura=320)
         self.ir_aos_quadros()
         self.assertEqual(self.pg.evaluate("""async () => { await document.fonts.ready;  // com a letra reserva, mais larga, a palavra se partia
-            const n = document.querySelector('.qd-lugar[data-v="meio_meio"] > span').firstChild, r = document.createRange();
+            const n = [...document.querySelector('.qd-lugar[data-v="meio_meio"] > span').childNodes].find(x => x.nodeType === 3), r = document.createRange();
             return n.textContent.split(' ').map(p => { const i = n.textContent.indexOf(p); r.setStart(n, i); r.setEnd(n, i + p.length); return [p, r.getClientRects().length]; }); }"""),
                          [["Acontecendo", 1], ["agora", 1]])
 
@@ -163,10 +163,10 @@ class Mapa(Base):
         self.assertEqual(self.pg.locator("#quadro-listas > .card:not(.fechada)").count(), 0)
         self.pg.click("#qd-mapa > .rot")
         self.pg.wait_for_selector("#qd-mapa:not(.fechada) .qd-lugar")
-        self.assertEqual(self.texto(".dobrar-tudo"), "Fechar tudo", "com o Mapa aberto, há o que fechar")
+        self.pg.wait_for_selector(".dobrar-tudo:has-text('Fechar tudo')")  # com o Mapa aberto, há o que fechar
         self.pg.click(".dobrar-tudo")
         self.pg.wait_for_selector("#qd-mapa.fechada")
-        self.assertEqual(self.texto(".dobrar-tudo"), "Abrir tudo")
+        self.pg.wait_for_selector(".dobrar-tudo:has-text('Abrir tudo')")
         self.pg.click(".dobrar-tudo")
         self.pg.wait_for_selector("#qd-mapa:not(.fechada)")
         self.pg.fill("#busca-quadros", "placar")

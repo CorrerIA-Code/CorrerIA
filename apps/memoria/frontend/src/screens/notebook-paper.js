@@ -403,13 +403,13 @@ export const NotebookPaper = (Base) => class extends Base {
   _renderTline(groups, cur) {
     const gs = groups.filter((g) => this._block(g.main.block));
     if (!gs.length) return nothing;
-    return html`<div class="tline" role="list" aria-label="Agora e a seguir" style="--n:${gs.length}">
+    return html`<div class="tline" role="group" aria-label="Agora e a seguir" style="--n:${gs.length}">
       ${gs.map((g, i) => {
         const gb = this._block(g.main.block);
         const on = cur && g.min === cur.min && !this._peek;
         const peek = this._peek && this._peek.min === g.min;
         const kind = g.main.kind === "page" ? "pin" : g.main.kind === "period" ? periodOf(g.main.period).icon : "clock";
-        return html`${i ? html`<span class="tseta" aria-hidden="true">${icon("chevron-right")}</span>` : nothing}<button class="tchip ${on ? "on" : ""} ${peek ? "peek" : ""}" role="listitem" style=${this._cv(gb)} @click=${() => this._peekAt(g)} aria-label="${fmtMin(g.min)} ${gb.name}">
+        return html`${i ? html`<span class="tseta" aria-hidden="true">${icon("chevron-right")}</span>` : nothing}<button class="tchip ${on ? "on" : ""} ${peek ? "peek" : ""}" aria-current=${on ? "time" : "false"} style=${this._cv(gb)} @click=${() => this._peekAt(g)} aria-label="${fmtMin(g.min)} ${gb.name}">
           ${icon(kind)}<b>${fmtMin(g.min)}</b><span class="dot"></span><span class="t-nome">${gb.name}</span>${g.entries.length > 1 ? html`<span class="t-mais">+${g.entries.length - 1}</span>` : nothing}
         </button>`;
       })}

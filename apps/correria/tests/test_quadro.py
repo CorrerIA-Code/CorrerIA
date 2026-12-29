@@ -7,7 +7,7 @@ import unittest.mock
 
 from tests.test_rondas import Base, S
 from tests.test_servidor import pedir_url
-from tests.base import QUADRO as Q
+from tests.base import QUADRO as Q, screen_source
 
 W = {"device_class": "power", "unit_of_measurement": "W"}
 ESTADOS = [
@@ -1694,9 +1694,7 @@ class TestQuadros1117(unittest.TestCase):
         self.assertEqual((Q.VIS["horas"], Q.VIS["contas_hoje"]), ("numeros", "lista"))
         self.assertEqual(Q.EXTRAS["horas"], (("gerencia", "horas", {}),))
         self.assertEqual(Q.EXTRAS["contas_hoje"], Q.EXTRAS["faturas"], "a mesma leitura das Faturas do cartão")
-        with open(os.path.join(os.path.dirname(S.__file__), "www", "app.js"), encoding="utf-8") as f:
-            js = f.read()
-        self.assertIn("horas: 'clock', contas_hoje: 'receipt'", js, "o ícone de cada um no Novo quadro")
+        self.assertIn("horas: 'clock', contas_hoje: 'receipt'", screen_source(), "o ícone de cada um no Novo quadro")
 
     def test_horas(self):
         self.assertEqual(Q.linhas_modelo("horas", [], {}, {"gerencia:horas": self.HORAS}),

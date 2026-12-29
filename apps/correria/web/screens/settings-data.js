@@ -1,12 +1,13 @@
 /* Configurações › Dados: exportar, importar, backups e versões. */
 import { pedir } from "../api/server.js";
-import { esc, ic } from "../components/icons.js";
+import { ic } from "../components/icons.js";
 import { FALTOU, veio } from "../components/news-badge.js";
 import { render } from "../core/render.js";
 import { S } from "../core/state.js";
 import { cab, tituloLinha } from "../core/theme.js";
 import { administra } from "../shared/home-assistant.js";
 import { daCasa } from "../shared/house.js";
+import { attrs, html } from "../shared/lit.js";
 import { DE_FORA } from "./google-outlook.js";
 import { dataCurta } from "./settings-messages.js";
 import { naoAbriu } from "./settings.js";
@@ -21,58 +22,58 @@ const tamanho = n => n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') +
 // a confirmação fica no lugar do botão: Cancelar e o botão que faz, lado a lado: o Apagar da confirmação em vermelho (e o Desconectar
 // todas). O Apagar do pé de uma janela que edita (o quadro, a ronda): só a lixeira, à esquerda do Salvar, com o nome no aria-label e no
 // title (como no OdisseIA e no InventarIA)
-export const apagarPe = (v, nome) => `<button class="btn perigo so-ic" data-a="dados-pedir" data-v="${v}" aria-label="${nome}" title="${nome}">${ic('trash', 'ic-s')}</button>`;
-export const confirma = (id, texto, icone, rotuloBotao, dados2) => `<div class="dados-conf"><p>${esc(texto)}</p><div class="dados-acoes dois">
+export const apagarPe = (v, nome) => html`<button class="btn perigo so-ic" data-a="dados-pedir" data-v="${v}" aria-label="${nome}" title="${nome}">${ic('trash', 'ic-s')}</button>`;
+export const confirma = (id, texto, icone, rotuloBotao, dados2) => html`<div class="dados-conf"><p>${texto}</p><div class="dados-acoes dois">
       <button class="btn out" data-a="dados-cancelar">${ic('x', 'ic-s')}Cancelar</button>
-      <button class="btn ${/^(Apagar|Desconectar)/.test(rotuloBotao) ? 'perigo' : 'pri'}" data-a="${id}" ${dados2 || ''}>${ic(icone, 'ic-s')}${esc(rotuloBotao)}</button></div></div>`;
+      <button class="btn ${/^(Apagar|Desconectar)/.test(rotuloBotao) ? 'perigo' : 'pri'}" data-a="${id}" ${attrs(dados2 || null)}>${ic(icone, 'ic-s')}${rotuloBotao}</button></div></div>`;
 // a data «às» hora em negrito; embaixo, o tamanho e o arquivo (backup) ou o porquê (versão)
 const dataAs = iso => dataCurta(iso).replace(' ', ' às ');
 const menosIas = () => ((S.dados || {}).ias_ficam ? ', menos as IAs conectadas' : '');  // A que foi desconectada não volta
 export function listaZips(origem, lista) {
-  return `<ul class="zips">${lista.map(x => {
+  return html`<ul class="zips">${lista.map(x => {
     const chave = `${origem}:${x.nome}`;
-    return `<li><span><b>${esc(dataAs(x.em))}</b><small>${esc(tamanho(x.tamanho))} · ${esc(origem === 'backup' ? x.nome : (x.motivo || 'automática'))}</small></span>
-        ${S.confirma === chave ? '' : `<button class="btn out peq" data-a="dados-pedir" data-v="${esc(chave)}">${ic('archive-restore', 'ic-s')}Restaurar</button>`}
-        ${S.confirma === chave ? confirma('dados-restaurar', `${origem === 'backup' ? 'Restaurar este backup' : 'Restaurar esta versão'}? Troca tudo o que há agora${menosIas()}.`, 'archive-restore', 'Restaurar', `data-origem="${origem}" data-nome="${esc(x.nome)}"`) : ''}</li>`;
-  }).join('')}</ul>`;
+    return html`<li><span><b>${dataAs(x.em)}</b><small>${tamanho(x.tamanho)} · ${origem === 'backup' ? x.nome : (x.motivo || 'automática')}</small></span>
+        ${S.confirma === chave ? '' : html`<button class="btn out peq" data-a="dados-pedir" data-v="${chave}">${ic('archive-restore', 'ic-s')}Restaurar</button>`}
+        ${S.confirma === chave ? confirma('dados-restaurar', `${origem === 'backup' ? 'Restaurar este backup' : 'Restaurar esta versão'}? Troca tudo o que há agora${menosIas()}.`, 'archive-restore', 'Restaurar', { 'data-origem': origem, 'data-nome': x.nome }) : ''}</li>`;
+  })}</ul>`;
 }
 // Os seis cartões da família, na ordem e com os nomes de todos os apps; os backups e as versões numa janela (Ver backups, Ver versões)
 export function cardDados(e) {
   // Relidos a cada vez que se entra na aba: o app cria backup e versão sozinho, e o espaço que faltava pode ter voltado
   if (!S.dadosPedidos) { S.dadosPedidos = true; carregarDados(); }
-  const imp = S.importar, ruim = !!(e.dados || {}).nao_abriu, zip = ic('baixar', 'ic-s') + 'Baixar ZIP', bd = ic('baixar', 'ic-s') + 'Baixar banco', dono = administra();
+  const imp = S.importar, ruim = !!(e.dados || {}).nao_abriu, zip = html`${ic('baixar', 'ic-s')}Baixar ZIP`, bd = html`${ic('baixar', 'ic-s')}Baixar banco`, dono = administra();
   // Com os dados sem abrir, o Exportar e o Criar backup guardariam uma casa vazia: apagados, com o porquê em cima
-  return `${ruim ? `<section class="card" id="nao-abriu">${cab('alert', 'Os dados não abriram')}
+  return html`${ruim ? html`<section class="card" id="nao-abriu">${cab('alert', 'Os dados não abriram')}
         <p class="lead">${naoAbriu()}</p>
         <p class="lead">Até lá, o Exportar e o Criar backup ficam desligados, para não guardar uma cópia vazia.</p></section>
-      ` : e.sem_banco ? `<section class="card" id="sem-banco">${cab('alert', 'Os dados não mudaram de lugar')}
+      ` : e.sem_banco ? html`<section class="card" id="sem-banco">${cab('alert', 'Os dados não mudaram de lugar')}
         <p class="lead">Não consegui passar os dados para o banco. Nada se perdeu: o app continua com os arquivos de antes. Confira o espaço livre e reinicie o CorrerIA.</p></section>
       ` : ''}<section class="card" id="exportar">${cab('baixar', 'Exportar')}
         <p class="lead">O ZIP leva as configurações, as conversas e as suas chaves (WhatsApp, Claude, Gemini, ChatGPT e YouTube): guarde como uma senha. ${(e.agendas || {}).disponivel ? 'O Gemini Notebook, a Conta do Google e a do Outlook, você liga de novo.' : 'O Gemini Notebook e a Conta do Google, você liga de novo.'}</p>
         <div class="exp-linha"><span class="exp-ic">${ic('arquivo', 'ic-s')}</span><div><b>Tudo (ZIP)</b><small>As configurações, as conversas, as rondas e o Uso da IA.</small></div>
-          ${ruim ? `<button class="btn out" disabled>${zip}</button>` : `<a class="btn out" href="api/dados/exportar" download>${zip}</a>`}</div>
-        ${dono ? `<div class="exp-linha"><span class="exp-ic">${ic('database', 'ic-s')}</span><div><b>Banco de dados (SQLite)</b><small>Para consultar num programa de banco de dados, como o DB Browser. O Importar não lê este arquivo.</small></div>
-          ${ruim ? `<button class="btn out" disabled>${bd}</button>` : `<a class="btn out" href="api/dados/banco" download>${bd}</a>`}</div>` : ''}</section>
+          ${ruim ? html`<button class="btn out" disabled>${zip}</button>` : html`<a class="btn out" href="api/dados/exportar" download>${zip}</a>`}</div>
+        ${dono ? html`<div class="exp-linha"><span class="exp-ic">${ic('database', 'ic-s')}</span><div><b>Banco de dados (SQLite)</b><small>Para consultar num programa de banco de dados, como o DB Browser. O Importar não lê este arquivo.</small></div>
+          ${ruim ? html`<button class="btn out" disabled>${bd}</button>` : html`<a class="btn out" href="api/dados/banco" download>${bd}</a>`}</div>` : ''}</section>
       <section class="card" id="backup">${cab('archive', 'Backup na pasta share')}
         <p class="lead">Cópia completa em <code>share/correria/backups</code>. ${daCasa().backups('CorrerIA')}</p>
-        <div class="dados-acoes${dono ? ' dois' : ''}"><button class="btn pri" data-a="dados-backup"${ruim ? ' disabled' : ''}>${ic('archive', 'ic-s')}Criar backup</button>
-          ${dono ? `<button class="btn out" data-a="janela" data-v="backups">${ic('archive-restore', 'ic-s')}Ver backups</button>` : ''}</div>
-        ${e.backup_auto && (S.dados || {}).sem_espaco ? '<div class="status erro" role="status"><span>O backup sozinho está parado: há menos de 2&nbsp;GB livres no ' + daCasa().maquina + '. Libere espaço.</span></div>' : ''}
+        <div class="dados-acoes${dono ? ' dois' : ''}"><button class="btn pri" data-a="dados-backup" ?disabled=${ruim}>${ic('archive', 'ic-s')}Criar backup</button>
+          ${dono ? html`<button class="btn out" data-a="janela" data-v="backups">${ic('archive-restore', 'ic-s')}Ver backups</button>` : ''}</div>
+        ${e.backup_auto && (S.dados || {}).sem_espaco ? html`<div class="status erro" role="status"><span>O backup sozinho está parado: há menos de 2&nbsp;GB livres no ${daCasa().maquina}. Libere espaço.</span></div>` : ''}
         <div class="linha-sw"><div>${tituloLinha('calendar-clock', 'Criar backup sozinho')}<span>Um por semana. Ficam os 10 últimos.</span></div>
-          <button class="sw${e.backup_auto ? ' on' : ''}" data-a="backup-auto" role="switch" aria-checked="${!!e.backup_auto}" aria-label="Criar backup sozinho"${ruim ? ' disabled' : ''}></button></div></section>
-      ${dono ? `<section class="card" id="importar">${cab('subir', 'Importar')}
+          <button class="sw${e.backup_auto ? ' on' : ''}" data-a="backup-auto" role="switch" aria-checked="${!!e.backup_auto}" aria-label="Criar backup sozinho" ?disabled=${ruim}></button></div></section>
+      ${dono ? html`<section class="card" id="importar">${cab('subir', 'Importar')}
         <p class="lead">O arquivo de um Exportar ou de um backup. Troca tudo o que há agora.</p>
         ${imp ? confirma('dados-importar', `Trocar tudo pelo arquivo ${imp.nome}${menosIas()}?`, 'subir', 'Importar')
-        : `<div class="dados-acoes"><button class="btn out" data-a="dados-escolher">${ic('subir', 'ic-s')}Escolher arquivo</button></div>`}
+        : html`<div class="dados-acoes"><button class="btn out" data-a="dados-escolher">${ic('subir', 'ic-s')}Escolher arquivo</button></div>`}
         <input type="file" id="dados-arquivo" accept=".zip,application/zip" hidden></section>
       <section class="card" id="versoes">${cab('archive-restore', 'Versões anteriores')}
         <p class="lead">O app guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.</p>
         <div class="dados-acoes"><button class="btn out" data-a="janela" data-v="versoes">${ic('archive-restore', 'ic-s')}Ver versões</button></div></section>` : ''}
       <section class="card" id="onde">${cab('database', 'Onde ficam os dados')}
-        <p class="lead">${daCasa().dados('correria', 'Na pasta <code>/data</code> do app, que entra no backup do Home Assistant.')}</p>
+        <p class="lead">${daCasa().dados('correria', html`Na pasta <code>/data</code> do app, que entra no backup do Home Assistant.`)}</p>
         <p class="lead">A Memória da IA é de todos os apps e fica na pasta share (<code>share/familia/memoria_ia.json</code>).</p></section>
-      ${dono ? `<section class="card" id="zerar">${cab('trash', 'Começar do zero')}
+      ${dono ? html`<section class="card" id="zerar">${cab('trash', 'Começar do zero')}
         <p class="lead">Apaga as conversas, as rondas feitas, as que você criou ou mudou e o Uso da IA. As configurações e as IAs conectadas ficam. ${(e.google || {}).ligado ? 'A Conta do Google sai, e as planilhas continuam no seu Drive. ' : (e.emails || {}).on ? 'A Conta do Google sai. ' : ''}${DE_FORA.some(x => ((e.agendas || {})[x.id] || {}).on) ? 'As agendas e as listas do Google e do Outlook saem do site e continuam lá. ' : ''}${(e.emails || {}).on ? 'Os E-mails do governo desligam. ' : ''}Antes, o app guarda uma cópia em Versões anteriores.</p>
         ${S.confirma === 'zerar' ? confirma('dados-zerar', 'Apagar tudo, menos as configurações?', 'trash', 'Apagar tudo')
-        : `<div class="dados-acoes"><button class="btn perigo" data-a="dados-pedir" data-v="zerar">${ic('trash', 'ic-s')}Apagar tudo</button></div>`}</section>` : ''}`;
+        : html`<div class="dados-acoes"><button class="btn perigo" data-a="dados-pedir" data-v="zerar">${ic('trash', 'ic-s')}Apagar tudo</button></div>`}</section>` : ''}`;
 }

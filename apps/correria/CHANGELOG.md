@@ -1,5 +1,18 @@
 # Mudanças
 
+## 1.210.0
+
+- **Spotify na Tela cheia**: entre com a sua conta Premium e toque ali mesmo ou na TV, na caixa de som e no celular. O cartão mostra a capa, a música, os botões, o volume, as playlists e a busca. Vem desligado: ligue em **Mais › Configurações › Opções › Tela cheia › Spotify** e siga os passos do cartão **Spotify**, em Integrações.
+- **Com a música tocando**, o cartão recolhido vira uma barra embaixo, com o painel à vista. Abrir o YouTube pausa a música.
+- **A IA não vê a sua música**, e o CorrerIA não guarda o que você ouve. **Sair da conta** apaga o acesso na hora.
+- **Relatar problema**, em **Mais › Sobre**: abre o formulário no GitHub já com o módulo e a versão.
+- **Mudar a ordem pelo teclado**: numa linha que se arrasta, **Alt** com as setas leva a linha para cima ou para baixo. **Alt+Delete** toca na lixeira dela.
+- **Leitor de tela**: as janelas dizem o nome e recebem o foco ao abrir, e as escolhas dizem qual está marcada.
+- **Relatório em PDF**: o leitor de tela lê os títulos, as listas, as tabelas e os números dos gráficos.
+- **Nomes dos botões**: não ficam mais cortados quando a letra do app demora a chegar.
+- **Quadros**: a alça de arrastar só aparece onde há mais de um quadro no lugar.
+- **O que você está escrevendo fica no lugar**: quando a tela se atualiza, o cursor continua no campo e a lista continua onde estava.
+
 ## 1.209.0
 
 - **Endereço novo**: o CorrerIA agora vem do repositório **CorrerIA**, junto com os outros módulos. As próximas versões saem por ele.

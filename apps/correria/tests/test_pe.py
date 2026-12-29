@@ -7,10 +7,10 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 
 from tests import test_rondas as R
+from tests.base import screen_source
 from tests.pe import Pe
 from tests.test_tela_estados import Base, S
 
-JS = os.path.join(os.path.dirname(__file__), "..", "app", "www", "app.js")
 ANA = {"X-Remote-User-Id": "u-ana", "X-Remote-User-Display-Name": "Ana Exemplo"}
 
 
@@ -167,9 +167,7 @@ class PeDasJanelas(Base):
     def test_toda_janela_com_botao_embaixo_esta_na_lista(self):
         """Uma janela nova com o pé entra na lista de cima: hoje são os passos do backup, o editor da ronda, o guardar
         da encomenda, a chegada, o MCP de fora, o alarme da Alexa, o pedido de programação, o do quadro e as duas de ordem."""
-        with open(JS, encoding="utf-8") as f:
-            js = f.read()
-        self.assertEqual(re.findall(r'class="jn-pe"(?: id="([\w-]+)")?', js), ["", "", "rd-acoes", "", "", "", "", "", "qd-acoes"])
+        self.assertEqual(re.findall(r'class="jn-pe"(?: id="([\w-]+)")?', screen_source()), ["", "", "rd-acoes", "", "", "", "", "", "qd-acoes"])
 
 
 if __name__ == "__main__":

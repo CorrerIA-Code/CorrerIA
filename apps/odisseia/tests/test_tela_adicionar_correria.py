@@ -126,7 +126,7 @@ class AdicionarPeloCorrerIA(unittest.TestCase):
     def test_a_ficha_apagada_ali_nao_salva(self):
         """Criou pelo toque na capa e apagou na ficha: nada foi criado; fechar o Adicionar avisa fechou."""
         pg, q = self.moldura("/?novo=filme&janela=1")
-        q.click(".cz-capa[aria-label='A Grande Viagem 2']")
+        q.click(".cz-capa[aria-label^='A Grande Viagem 2']")
         q.wait_for_selector(".folha .topo-tit")
         q.click(".folha-pe [data-a=conf]")
         q.click(".folha-pe [data-a=apagar]")

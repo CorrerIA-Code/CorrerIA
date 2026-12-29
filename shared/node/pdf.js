@@ -10,6 +10,7 @@
 // character of the Private Use Area (U+E000..U+F8FF) a picture (RGBA, 8 bits); in a text, that character is drawn as the
 // picture, one em wide. A character of that area without a picture is left out.
 import zlib from "node:zlib";
+import { Tags } from "./pdf-tags.js";
 
 // Widths of the characters 32..255 (WinAnsi) in 1/1000 of the size, from the metrics of the standard fonts
 const REGULAR = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500];
@@ -251,6 +252,7 @@ export class Pdf {
     this.pages = [];
     this.glyphs = new Map();
     this.jpegs = new Map();
+    this.tags = new Tags(); // o que o leitor de tela lê
     this.addPage();
   }
 
@@ -272,15 +274,44 @@ export class Pdf {
   addPage() {
     this.ops = [];
     this.pages.push(this.ops);
+    this.tags.newPage(this.ops);
     return this;
   }
 
+  /** O que se desenha dentro de run é uma marca só (Table, TR, P, Figure…), para o leitor de tela (pdf-tags.js). */
+  tag(role, options, run) {
+    this.tags.tag(role, options, run);
+    return this;
+  }
+
+  /** O que se desenha dentro de run é enfeite: o leitor de tela pula. */
+  artifact(run) {
+    return this.tag(null, run);
+  }
+
+  /** O começo e o fim de uma marca, num laço comprido (o mesmo que o tag). */
+  begin(role, options) {
+    this.tags.begin(role, options);
+    return this;
+  }
+
+  end() {
+    this.tags.end();
+    return this;
+  }
+
+  put(op, isText = false, tag = "") {
+    this.ops.push(op);
+    this.tags.put(this.ops, isText, tag);
+  }
+
   /** Text at x, with its baseline at y (from the top). align: left | right | center (x is that edge); spacing: points
-   * between the letters (like letter-spacing). */
-  text(x, y, text, { size = 11, bold = false, color = "#141a22", align = "left", spacing = 0 } = {}) {
+   * between the letters (like letter-spacing); tag: what it is for the screen reader (H1, H2, TH…), a paragraph without it. */
+  text(x, y, text, { size = 11, bold = false, color = "#141a22", align = "left", spacing = 0, tag = "" } = {}) {
     const s = plain(text);
     const w = align === "left" ? 0 : textWidth(s, size, bold, spacing);
     const left = align === "right" ? x - w : align === "center" ? x - w / 2 : x;
+    if (HAS_GLYPH.test(s) && (tag || !this.tags.isLeaf())) return this.tag(tag || this.tags.leafRole(), () => this.text(x, y, text, { size, bold, color, align, spacing }));
     if (HAS_GLYPH.test(s)) {
       // the text in pieces: the letters as text, each picture in its place (one em wide, a little under the baseline)
       let cx = left;
@@ -298,7 +329,7 @@ export class Pdf {
         }
         flush();
         const g = this.glyphs.get(ch);
-        if (g) this.ops.push(`q ${n(size * 0.92)} 0 0 ${n(size * 0.92)} ${n(cx + size * 0.04)} ${n(this.H - y - size * 0.16)} cm /${g.name} Do Q`);
+        if (g) this.put(`q ${n(size * 0.92)} 0 0 ${n(size * 0.92)} ${n(cx + size * 0.04)} ${n(this.H - y - size * 0.16)} cm /${g.name} Do Q`);
         cx += (GLYPH_W * size) / 1000 + spacing;
       }
       flush();
@@ -309,7 +340,7 @@ export class Pdf {
     const show = (s.match(PIECES) || [""]).map((p) => (SYMBOL[p[0]] ? `/F3 ${size} Tf ${lit(Buffer.from([...p].map((c) => SYMBOL[c][0])))} Tj ${font}` : `${lit(winAnsi(p))} Tj`));
     // the spacing is kept by the graphics state: q … Q gives it back to the next texts
     const t = `BT ${font} ${spacing ? `${n(spacing)} Tc ` : ""}${rgb(color)} rg ${n(left)} ${n(this.H - y)} Td ${show.join(" ")} ET`;
-    this.ops.push(spacing ? `q ${t} Q` : t);
+    this.put(spacing ? `q ${t} Q` : t, true, tag);
     return this;
   }
 
@@ -317,12 +348,12 @@ export class Pdf {
    * key: the same photo drawn twice goes once in the file. */
   jpeg(x, y, w, h, key, foto) {
     if (!this.jpegs.has(key)) this.jpegs.set(key, { ...foto, name: `Jp${this.jpegs.size + 1}` });
-    this.ops.push(`q ${n(w)} 0 0 ${n(h)} ${n(x)} ${n(this.H - y - h)} cm /${this.jpegs.get(key).name} Do Q`);
+    this.put(`q ${n(w)} 0 0 ${n(h)} ${n(x)} ${n(this.H - y - h)} cm /${this.jpegs.get(key).name} Do Q`);
     return this;
   }
 
   line(x1, y1, x2, y2, { color = "#e3e7ec", width = 0.8, cap = 0 } = {}) {
-    this.ops.push(`q ${rgb(color)} RG ${width} w ${cap} J ${n(x1)} ${n(this.H - y1)} m ${n(x2)} ${n(this.H - y2)} l S Q`);
+    this.put(`q ${rgb(color)} RG ${width} w ${cap} J ${n(x1)} ${n(this.H - y1)} m ${n(x2)} ${n(this.H - y2)} l S Q`);
     return this;
   }
 
@@ -345,14 +376,14 @@ export class Pdf {
           `${n(X)} ${n(Y + r - k)} ${n(X + r - k)} ${n(Y)} ${n(X + r)} ${n(Y)} c h`,
         ].join(" ");
     const paint = fill && stroke ? "B" : fill ? "f" : "S";
-    this.ops.push(`q ${fill ? `${rgb(fill)} rg` : ""} ${stroke ? `${rgb(stroke)} RG ${width} w` : ""} ${p} ${paint} Q`);
+    this.put(`q ${fill ? `${rgb(fill)} rg` : ""} ${stroke ? `${rgb(stroke)} RG ${width} w` : ""} ${p} ${paint} Q`);
     return this;
   }
 
   /** A path of points [[x, y], ...] (from the top), filled or stroked. */
   path(points, { fill = null, stroke = null, width = 1, close = false, round = false } = {}) {
     const p = points.map(([x, y], i) => `${n(x)} ${n(this.H - y)} ${i ? "l" : "m"}`).join(" ") + (close ? " h" : "");
-    this.ops.push(`q ${round ? "1 J 1 j" : ""} ${fill ? `${rgb(fill)} rg` : ""} ${stroke ? `${rgb(stroke)} RG ${width} w` : ""} ${p} ${fill && stroke ? "B" : fill ? "f" : "S"} Q`);
+    this.put(`q ${round ? "1 J 1 j" : ""} ${fill ? `${rgb(fill)} rg` : ""} ${stroke ? `${rgb(stroke)} RG ${width} w` : ""} ${p} ${fill && stroke ? "B" : fill ? "f" : "S"} Q`);
     return this;
   }
 
@@ -365,7 +396,7 @@ export class Pdf {
       for (const [op, v] of ops) out.push(op === "h" ? "h" : `${v.map(num).join(" ")} ${op}`);
       out.push(cheia && traco ? "B" : cheia ? "f" : "S");
     }
-    this.ops.push(`${out.join(" ")} Q`);
+    this.put(`${out.join(" ")} Q`);
     return this;
   }
 
@@ -399,11 +430,12 @@ export class Pdf {
     const xres = xobjs.length ? ` /XObject << ${xobjs.join(" ")} >>` : "";
     const kids = [];
     for (const ops of this.pages) {
-      const content = Buffer.from(ops.join("\n"), "latin1");
+      const content = Buffer.from(this.tags.content(ops), "latin1");
       const c = add(Buffer.concat([Buffer.from(`<< /Length ${content.length} >>\nstream\n`), content, Buffer.from("\nendstream")]));
-      kids.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${this.W} ${this.H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R >>${xres} >> /Contents ${c} 0 R >>`));
+      kids.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${this.W} ${this.H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R >>${xres} >> /Contents ${c} 0 R /StructParents ${kids.length} /Tabs /S >>`));
     }
-    objs[catalog - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+    const tree = this.tags.write(() => add(null), (id, body) => (objs[id - 1] = body), kids);
+    objs[catalog - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R /Lang (pt-BR) /MarkInfo << /Marked true >> /StructTreeRoot ${tree} 0 R /ViewerPreferences << /DisplayDocTitle true >> >>`;
     objs[pagesId - 1] = `<< /Type /Pages /Kids [${kids.map((k) => `${k} 0 R`).join(" ")}] /Count ${kids.length} >>`;
     const info = add(Buffer.concat([Buffer.from("<< /Producer "), Buffer.from(lit(winAnsi(this.producer)), "latin1"), Buffer.from(" /Title "), Buffer.from(lit(winAnsi(this.title)), "latin1"), Buffer.from(" >>")]));
     const parts = [Buffer.from("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n", "latin1")];

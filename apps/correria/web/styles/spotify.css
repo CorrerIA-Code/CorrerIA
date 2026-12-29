@@ -1,0 +1,87 @@
+/* O Spotify da Tela cheia: o cartão no lugar da Conversa (onde o painel diz: --lx, --ly, --lw, --lh) e a barra de baixo, que encolhe o
+   painel em vez de cobrir. A capa nunca é cortada (contain) e nada fica por cima dela; os cantos são os que o Spotify pede. */
+spotify-card { display: none; --spotify-bar: 92px; }
+body.cheia.cab-painel.spotify-on spotify-card:not(.bar) {
+  display: flex; flex-direction: column; position: fixed; z-index: 3; margin: 0; overflow: hidden;
+  left: var(--lx, calc(100% - 556px)); top: var(--ly, 20px); width: var(--lw, 536px); height: var(--lh, calc(100% - 40px));
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: 0 12px 34px rgba(0, 0, 0, .2);
+}
+body.cheia.cab-painel.espera-lugar.spotify-on spotify-card { visibility: hidden; }
+body.cheia.spotify-on #sem-painel { right: 556px; }
+.spotify-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 12px 14px 10px 18px; }
+.spotify-mark { flex: none; width: 32px; height: 32px; margin-right: 8px; fill: #fff; }
+:root[data-theme="light"] .spotify-mark { fill: #000; }
+.spotify-owner { flex: 1; min-width: 0; margin: 0; font: 600 22px/1.2 var(--font-d); overflow-wrap: anywhere; }
+spotify-card .bt-icone { width: 40px; height: 40px; flex: none; background: color-mix(in srgb, var(--accent) 17%, transparent); color: var(--accent-text); border: 0; }
+spotify-card .bt-icone.on { background: var(--accent); color: var(--on-accent); }
+spotify-card .bt-icone:disabled { opacity: .4; }
+.spotify-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 18px 18px; }
+.spotify-now { display: grid; grid-template-columns: 148px minmax(0, 1fr); grid-template-areas: "cover names" "time time" "controls controls" "volume volume" "actions actions"; align-items: center; gap: 14px 16px; }
+.spotify-now.empty { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "names controls" "volume volume" "actions actions"; }
+.spotify-now.empty .spotify-controls > :not(.spotify-play) { display: none; }
+.spotify-cover { grid-area: cover; width: 148px; height: 148px; object-fit: contain; border-radius: 8px; }
+.spotify-names { grid-area: names; min-width: 0; display: grid; gap: 4px; }
+.spotify-names p { margin: 0; overflow-wrap: anywhere; }
+.spotify-name { font: 600 19px/1.3 var(--font); }
+.spotify-by { font-size: 15px; color: var(--text-2); }
+.spotify-at { font-size: 13px; color: var(--muted); }
+.spotify-names a { color: inherit; text-decoration: none; }
+.spotify-names a:hover, .spotify-names a:focus-visible { text-decoration: underline; }
+.spotify-time { grid-area: time; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.spotify-track { height: 4px; border-radius: 999px; overflow: hidden; background: var(--line-2); }
+.spotify-track i { display: block; height: 100%; background: var(--text-2); transform-origin: left; transform: scaleX(var(--at, 0)); }
+.spotify-controls { grid-area: controls; display: flex; align-items: center; justify-content: center; gap: 18px; }
+.spotify-controls .bt-icone.spotify-play { width: 56px; height: 56px; background: var(--accent); color: var(--on-accent); }
+.spotify-volume { grid-area: volume; min-height: 40px; display: flex; align-items: center; gap: 10px; color: var(--text-2); }
+.spotify-volume input { flex: 1; min-width: 0; height: 40px; accent-color: var(--accent); }
+.spotify-actions { grid-area: actions; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.spotify-actions .btn { min-height: 50px; text-decoration: none; }
+.spotify-actions .btn[aria-expanded="true"] { border-color: var(--accent); }
+.spotify-note { display: grid; gap: 10px; margin-top: 18px; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: var(--r-ctl); font-size: 15px; }
+.spotify-note p { margin: 0; overflow-wrap: anywhere; }
+.spotify-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin-top: 18px; }
+.spotify-search .busca-rapida { margin: 0; }
+.spotify-title { margin: 18px 0 8px; font: 600 20px/1.2 var(--font-d); }
+.spotify-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.spotify-items > li { display: flex; align-items: center; gap: 8px; }
+.spotify-item { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 6px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--card); color: var(--text); text-align: left; cursor: pointer; }
+.spotify-item:active { background: var(--card-2); }
+.spotify-item img, .spotify-no-cover { flex: none; width: 56px; height: 56px; object-fit: contain; border-radius: 4px; }
+.spotify-no-cover { display: grid; place-items: center; background: var(--card-2); color: var(--muted); }
+.spotify-item-names { min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.spotify-item-names b { font-weight: 600; font-size: 15px; line-height: 1.3; }
+.spotify-item-names small { color: var(--muted); font-size: 13px; }
+.spotify-list > .btn { display: flex; margin: 12px 0 0 auto; width: fit-content; text-decoration: none; }
+.spotify-list .chip { white-space: normal; overflow-wrap: anywhere; }
+spotify-card.setup .spotify-now, spotify-card.setup .spotify-search, spotify-card.setup .spotify-list { display: none; }
+spotify-card [hidden] { display: none; }
+spotify-card:not(.bar) .spotify-only-bar { display: none; }
+
+/* A barra: a marca, a capa, o nome e os botões, na largura toda, com o painel (e a Conversa) em cima dela */
+body.cheia.cab-painel.spotify-bar { --spotify-bar: 92px; }
+body.cheia.cab-painel.spotify-bar #painel { height: calc(100% - var(--spotify-bar)); }
+body.cheia.cab-painel.spotify-bar:not(.recolhida) #app { height: var(--lh, calc(100% - 40px - var(--spotify-bar))); }
+body.cheia.cab-painel.spotify-bar spotify-card {
+  display: flex; align-items: center; gap: 16px; position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; height: var(--spotify-bar); padding: 0 18px;
+  background: var(--card); border-top: 1px solid var(--line);
+}
+spotify-card.bar .spotify-only-card, spotify-card.bar .spotify-list, spotify-card.bar .spotify-owner { display: none; }
+spotify-card.bar .spotify-head { order: 2; padding: 0; }
+spotify-card.bar .spotify-mark { order: -1; }
+spotify-card.bar .spotify-body { display: flex; align-items: center; gap: 16px; overflow: hidden; padding: 0; }
+spotify-card.bar .spotify-now { flex: 1; min-width: 0; grid-template-columns: 64px minmax(0, 1fr) auto minmax(120px, 260px) minmax(0, 150px) auto; grid-template-areas: "cover names controls time volume actions"; gap: 16px; }
+spotify-card.bar .spotify-actions { grid-template-columns: auto; }
+spotify-card.bar .spotify-cover { width: 64px; height: 64px; border-radius: 4px; }
+spotify-card.bar .spotify-name { font-size: 16px; }
+spotify-card.bar .spotify-by, spotify-card.bar .spotify-at { font-size: 13px; }
+.bar .spotify-controls .bt-icone.spotify-play { width: 48px; height: 48px; }
+spotify-card.bar .spotify-note { flex: none; max-width: 320px; margin: 0; }
+spotify-card.bar .spotify-controls { gap: 10px; }
+
+/* Configurações › Integrações › Spotify */
+spotify-settings { display: block; }
+spotify-settings > :first-child { margin-top: 0; }
+spotify-settings > * + .campo, spotify-settings > * + .linha-sw { margin-top: 18px; }
+spotify-settings .yt-saiba a, spotify-settings .dica a { color: var(--accent-text); font-weight: 600; }
+spotify-settings .yt-saiba b { overflow-wrap: anywhere; }
+@media (max-width: 480px) { spotify-settings .dados-acoes.dois { grid-template-columns: 1fr; } }

@@ -5,7 +5,10 @@ import { $, guardar } from "../components/icons.js";
 import { YT, abrirConversa, cheia, nvAbrir, recolher, ytFixo, ytVigiar } from "../screens/full-screen.js";
 import { DE_FORA } from "../screens/google-outlook.js";
 import { govMandar, govNoLugar } from "../screens/gov-emails.js";
+import { toggleSpotify } from "../screens/spotify-place.js";
+import { flipSpotify } from "../screens/spotify-settings.js";
 import { ytAlternar, ytAmplo, ytComando, ytDesenhar, ytFechar, ytIr, ytPode, ytTocar } from "../screens/youtube.js";
+import { travar } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 import { toast } from "../shared/toast.js";
 import { cliqueJanelas } from "./events-click-windows.js";
@@ -61,6 +64,10 @@ export async function cliqueContas(a, el, ev) {
   } else if (a === 'yt-esquecer') {
     try { YT.dados.recentes = (await api.post('youtube/esquecer', { id: el.dataset.id, lista: el.dataset.lista })).recentes; } catch (err) { toast(err.message); }
     ytDesenhar();
+  } else if (a === 'spotify-toggle') {
+    toggleSpotify();
+  } else if (a === 'spotify-switch') {
+    await flipSpotify();
   } else if (a === 'visita-ligar') {
     const on = !!(S.e.visita && S.e.visita.ligada);
     await acao('config', { visita_on: !on }, on ? 'Visita em casa desligada' : 'Visita em casa ligada');
@@ -77,7 +84,7 @@ export async function cliqueContas(a, el, ev) {
   } else if (a === 'yt-chave-salvar') {
     const v = ($('#f-yt-chave') || {}).value || '';
     if (!v.trim()) { toast('Cole a chave do YouTube.'); return; }
-    el.disabled = true;
+    travar(el);
     const r = await acao('youtube/chave', { chave: v.trim() }, 'Chave do YouTube funcionando');
     if (!r) el.disabled = false;
   } else if (a === 'yt-chave-apagar') {
@@ -85,7 +92,7 @@ export async function cliqueContas(a, el, ev) {
   } else if (a === 'ch-salvar') {  // A chave do Gemini, do Claude ou do ChatGPT
     const nome = CH[el.dataset.v].nome, v = ($('#f-ch-' + el.dataset.v) || {}).value || '';
     if (!v.trim()) { toast(`Cole a chave do ${nome}.`); return; }
-    el.disabled = true;
+    travar(el);
     const r = await acao('central/chave', { provedor: el.dataset.v, chave: v.trim() }, `Chave do ${nome} funcionando`);
     if (!r) el.disabled = false;
   } else if (a === 'ch-apagar') {
@@ -118,7 +125,7 @@ export async function cliqueContas(a, el, ev) {
   } else if (a === 'google-concluir') {
     const v = $('#f-g-end').value.trim();
     if (!v) { recusar($('#f-g-end')); toast('Cole o endereço que você copiou da barra.'); return; }
-    el.disabled = true;
+    travar(el);
     if (await acao('google/concluir', { endereco: v }, 'Conta do Google conectada')) delete S.form['g-end']; else el.disabled = false;
   } else if (a === 'fora-ligar') {  // O Google Agenda, o Google Tasks e a Agenda do Outlook
     const x = DE_FORA.find(y => y.id === el.dataset.v), on = !!S.e.agendas[x.id].on;
@@ -126,14 +133,15 @@ export async function cliqueContas(a, el, ev) {
   } else if (a === 'fora-escolher') {
     await acao('agendas/mudar', { qual: el.dataset.v, id: el.dataset.id, sim: !el.classList.contains('on') });
   } else if (a === 'fora-atualizar') {
-    el.disabled = true;
-    if (await acao('agendas/atualizar', { qual: el.dataset.v }) && !S.e.agendas[el.dataset.v].erro) toast('Atualizado');
+    const qual = el.dataset.v;
+    travar(el);
+    if (await acao('agendas/atualizar', { qual }) && !S.e.agendas[qual].erro) toast('Atualizado');
     el.disabled = false;
   } else if (a === 'outlook-cliente') {
     const id = $('#f-o-id');
     if (await acao('outlook/cliente', { client_id: id.value }, 'ID do aplicativo salvo')) delete S.form['o-id']; else recusar($('#f-o-id'));
   } else if (a === 'outlook-login') {
-    el.disabled = true;
+    travar(el);
     if (!(await acao('outlook/login', {}))) el.disabled = false;
   } else if (a === 'outlook-cancelar') {
     await acao('outlook/cancelar', {});
@@ -219,12 +227,12 @@ export async function cliqueContas(a, el, ev) {
   } else if (a === 'nb-concluir') {
     const v = (($('#f-nb-end') || {}).value || '').trim();
     if (!v) { toast('Cole o endereço que você copiou da barra.'); return; }
-    el.disabled = true;
+    travar(el);
     if (!(await acao('notebook/concluir', { endereco: v }, 'Gemini Notebook conectado'))) el.disabled = false;
   } else if (a === 'nb-esquecer') {
     await acao('notebook/esquecer', {}, 'Cliente apagado');
   } else if (a === 'nb-lista') {
-    el.disabled = true;
+    travar(el);
     try { S.nbLista = (await pedir('notebook/notebooks')).notebooks; S.nbNegou = false; }
     catch (err) { S.nbNegou = /API do Gemini Notebook/.test(err.message); toast(err.message); }  // Os passos, com o link
     el.disabled = false;
@@ -232,7 +240,7 @@ export async function cliqueContas(a, el, ev) {
   } else if (a === 'nb-escolher') {
     if (await acao('notebook/escolher', { id: el.dataset.v }, 'Notebook escolhido')) { S.nbLista = null; render(); }
   } else if (a === 'nb-criar') {
-    el.disabled = true;
+    travar(el);
     if (await acao('notebook/criar', { nome: el.dataset.v || 'Casa' }, `Notebook «${el.dataset.v || 'Casa'}» criado`)) { S.nbLista = null; render(); } else el.disabled = false;
   } else if (a === 'nb-enviar') {
     const k = el.dataset.v, on = !!(S.e.notebook && S.e.notebook.enviar && S.e.notebook.enviar[k]);

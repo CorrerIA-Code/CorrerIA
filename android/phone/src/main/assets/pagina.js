@@ -29,6 +29,26 @@
   });
   addEventListener("pagehide", () => falando && window.CorreriaApp.calar());
 
+  // a etiqueta de encostar (NFC): quem lê e grava é o celular, e a tela diz os passos (shared/web/tag-reader.js)
+  const asked = new Map();
+  let questions = 0;
+  const ask = (fazer, d = {}) => new Promise((done) => {
+    const n = `nfc-${++questions}`;
+    asked.set(n, done);
+    pedir({ ...d, n, fazer });
+  });
+  canal.addEventListener("message", (e) => {
+    const d = JSON.parse(e.data), done = asked.get(d.n);
+    asked.delete(d.n);
+    if (done) done(d);
+  });
+  if (window.CorreriaApp) window.CorreriaNfc = Object.freeze({
+    read: ({ known = [], replace = false } = {}) => ask("ler-etiqueta", { conhece: known, trocar: replace }),
+    cancel: () => ask("parar-etiqueta"),
+    openSettings: () => ask("ajuste-nfc"),
+  });
+  addEventListener("pagehide", () => asked.size && window.CorreriaNfc.cancel());
+
   // baixar: o aplicativo precisa do nome que está no link, e o arquivo montado na própria página (blob) só ela sabe ler
   const baixar = (a) => {
     if (!a.href || !a.hasAttribute("download")) return false;

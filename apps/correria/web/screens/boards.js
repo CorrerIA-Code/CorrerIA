@@ -1,11 +1,12 @@
 /* Os Quadros. */
 import { alca } from "../api/server.js";
-import { $, IC, esc, guardar, ic } from "../components/icons.js";
+import { $, IC, guardar, ic } from "../components/icons.js";
 import { bqAttr, campoBusca } from "../components/search.js";
 import { FIXOS_CR } from "../components/window.js";
 import { render } from "../core/render.js";
 import { S } from "../core/state.js";
 import { cab, dobrarTudoB, dobrarTudoBt, fechadas, tituloLinha } from "../core/theme.js";
+import { attrs, html, keyedRow, keyedRows, nothing, pedacos, valorVivo } from "../shared/lit.js";
 import { comAddAqui } from "./add-menu.js";
 import { comBlocos } from "./find-things.js";
 import { topoTela } from "./more.js";
@@ -14,14 +15,14 @@ import { digitado } from "./settings-messages.js";
 export function cardQuadro(e) {
   if (!e.quadro || !e.quadro.disponivel) return '';
   const on = !!e.quadro.usar;
-  return `<section class="card" id="quadro">${cab('gauge', 'Quadros')}
+  return html`<section class="card" id="quadro">${cab('gauge', 'Quadros')}
       <div class="linha-sw" id="quadros-chave"><div>${tituloLinha('gauge', 'Usar os Quadros')}<span>Você monta quadros com os sensores, o tempo e o placar e acompanha nos Gráficos${e.painel ? ' e na Tela cheia' : ''}.</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="quadros-ligar" role="switch" aria-checked="${on}" aria-label="Usar os Quadros"></button></div></section>`;
 }
 export function cardProcurar(e) {
   const P = e.procurar;
   if (!P || !P.apps.length) return '';
-  return `<section class="card" id="procurar-casa">${cab('busca', 'Procurar')}
+  return html`<section class="card" id="procurar-casa">${cab('busca', 'Procurar')}
       <div class="linha-sw"><div>${tituloLinha('busca', 'Procurar na casa toda')}<span>Você escreve «geladeira» e vê junto o item, a garantia, a manutenção, a folha e quanto custou.</span></div>
         <button class="sw${P.on ? ' on' : ''}" data-a="procurar-ligar" role="switch" aria-checked="${!!P.on}" aria-label="Procurar na casa toda"></button></div></section>`;
 }
@@ -29,7 +30,7 @@ export function telaQuadros(e) {
   // Um cartão por bloco, em duas colunas no computador. O Procurar filtra pelo nome e pelo que o quadro mostra, e um bloco fechado com o
   // que casa abre enquanto se procura; o Abrir tudo e o Fechar tudo ficam ao lado dele ou, sem ele, na linha fina do alto
   const nQd = (e.quadro && e.quadro.disponivel && e.quadro.listas.length) || 0;
-  return `${topoTela('Quadros', 'Mais')}
+  return html`${topoTela('Quadros', 'Mais')}
       ${nQd > 1 ? campoBusca('quadros', 'Procurar quadro', dobrarTudoB('.card > .rot', '#quadro-listas')) : dobrarTudoBt('.card > .rot', '#quadro-listas')}
       ${blocoQuadro(e)}`;
 }
@@ -107,15 +108,15 @@ const porqueLista = l => {
   const m = modeloDe(l.pronta);
   return m && !m.disponivel ? m.porque : l.pronta === 'placar' && S.e && S.e.quadro && S.e.quadro.placar_off ? 'Desligado no CronologIA.' : '';
 };
-function linhaQuadro(l, n, ordem, blocos) {
-  const porque = porqueLista(l), sub = porque ? esc(porque) : subLista(l, n);
+function linhaQuadro(l, n, ordem, blocos, irmaos = 0) {
+  const porque = porqueLista(l), sub = porque ? porque : subLista(l, n);
   // O Tempo só tem o que editar com os blocos (em qual fica): sem eles, a linha não abre; O Placar tem o tamanho
   const abre = blocos || (l.pronta !== 'tempo' && !FIXOS_CR.includes(l.pronta));
-  const nome = `${tituloLinha(icLista(l), esc(l.nome))}<span${porque ? ' class="qd-porque"' : ''}>${sub}</span>`;
-  return `<div class="linha-sw qd-lista" data-qd="${esc(l.id)}" data-ordem="${ordem}"${bqAttr('quadros', l.nome, sub)}>${abre ? `<button class="qd-abre" data-resultado data-a="qd-editar" data-v="${esc(l.id)}" aria-label="Editar ${esc(l.nome)}">${nome}</button>` : `<div class="qd-abre">${nome}</div>`}
-        ${blocos ? alca('qd', l.nome) : ''}${/* Sem os blocos, a ordem fica na Ordem dos cartões dos Gráficos */ ''}
+  const nome = html`${tituloLinha(icLista(l), l.nome)}<span class=${porque ? 'qd-porque' : nothing}>${sub}</span>`;
+  return html`<div class="linha-sw qd-lista" data-qd="${l.id}" data-ordem="${ordem}" ${attrs(bqAttr('quadros', l.nome, sub))}>${abre ? html`<button class="qd-abre" data-resultado data-a="qd-editar" data-v="${l.id}" aria-label="Editar ${l.nome}">${nome}</button>` : html`<div class="qd-abre">${nome}</div>`}
+        ${blocos && irmaos > 1 ? alca('qd', l.nome) : ''}${/* Sozinho no lugar, não há com quem trocar; sem os blocos, a ordem fica na Ordem dos cartões dos Gráficos */ ''}
         <span class="abre-sep${abre ? '' : ' oculto'}" aria-hidden="true"></span>
-        <button class="sw${l.ligada ? ' on' : ''}" data-a="qd-lista" data-v="${esc(l.id)}" role="switch" aria-checked="${!!l.ligada}" aria-label="Mostrar ${esc(l.nome)}"></button></div>`;
+        <button class="sw${l.ligada ? ' on' : ''}" data-a="qd-lista" data-v="${l.id}" role="switch" aria-checked="${!!l.ligada}" aria-label="Mostrar ${l.nome}"></button></div>`;
 }
 /* O mapa da Tela cheia, no alto da tela Quadros: as três colunas com os quadros à vista de cada lugar; o toque leva ao cartão do lugar.
    A Tela cheia não desenha um lugar vazio: quem fica com o espaço é o vizinho da coluna (a folha do MemorIA primeiro; senão o de cima,
@@ -142,10 +143,10 @@ function mapaQuadros(e) {
   const lugar = x => {
     const nomes = x.ls.map(l => l.nome), cabem = 3 * (x.ate - x.de + 1), a = nomes.length > cabem ? nomes.slice(0, cabem - 1) : nomes;
     const onde = juntarE([x.nome, ...x.tambem.map(v => v.nome)]);
-    return `<button type="button" class="qd-lugar${nomes.length ? '' : ' vazio'}${a.length * 2 <= cabem ? ' duas' : ''}" data-a="qd-mapa" data-v="${x.b}" style="grid-area:${x.de + 1} / ${x.col + 1} / ${x.ate + 2} / auto" aria-label="${esc(`${onde}: ${juntarE(nomes) || 'nenhum quadro'}`)}">${a.map(n => `<span>${esc(n)}</span>`).join('')}${a.length < nomes.length ? `<span class="qd-lugar-mais">mais ${nomes.length - a.length}</span>` : ''}</button>`;
+    return html`<button type="button" class="qd-lugar${nomes.length ? '' : ' vazio'}${a.length * 2 <= cabem ? ' duas' : ''}" data-a="qd-mapa" data-v="${x.b}" style="grid-area:${x.de + 1} / ${x.col + 1} / ${x.ate + 2} / auto" aria-label="${onde}: ${juntarE(nomes) || 'nenhum quadro'}">${a.map(n => html`<span>${n}</span>`)}${a.length < nomes.length ? html`<span class="qd-lugar-mais">mais ${nomes.length - a.length}</span>` : ''}</button>`;
   };
-  return `<section class="card" id="qd-mapa" data-bq-grupo="quadros">${cab('maximize', 'Mapa da Tela cheia', '', 'qd-mapa')}
-        <div class="qd-mapa" role="group" aria-label="Mapa da Tela cheia">${lugaresQuadro(e).sort((x, y) => x.de - y.de || x.col - y.col).map(lugar).join('')}</div></section>`;
+  return html`<section class="card" id="qd-mapa" data-bq-grupo="quadros">${cab('maximize', 'Mapa da Tela cheia', '', 'qd-mapa')}
+        <div class="qd-mapa" role="group" aria-label="Mapa da Tela cheia">${lugaresQuadro(e).sort((x, y) => x.de - y.de || x.col - y.col).map(lugar)}</div></section>`;
 }
 // As setas no mapa vão ao vizinho na direção delas: os lugares têm alturas diferentes, e a conta do teclas.js, pelo meio de cada botão,
 // pularia de coluna. Precisa vir antes do tecladoComputador, no mesmo window. Sem vizinho ali, a página rola.
@@ -181,17 +182,17 @@ function blocoQuadro(e) {
     const outro = !!(S.qdOutro || {})[b] || !Q.tempos.includes(seg);
     const troca = vis > 1 || ls.some(l => l.pronta === 'fotos' && l.ligada && !porqueLista(l));  // As Fotos trocam sozinhas, também sem outro quadro no lugar
     // O tempo só com dois quadros ou mais à vista (com um só, nada troca); sem nenhum, só a frase
-    return `<section class="card qd-bloco" id="qd-${b}" data-bq-grupo="quadros">${cab('lugar_' + b, nome, '', k)}
-        ${ls.length ? `<p class="lead qd-vis">${vis} de ${ls.length} à vista${troca ? ` · ${tempoTxt(seg)}` : ''}</p>` : ''}
-        ${`<div class="qd-bloco-corpo">${troca ? `<div class="campo">${tituloLinha('clock', 'Trocar a cada')}
-          <div class="chips-tempo tres" role="radiogroup" aria-label="${nome}: trocar a cada">${Q.tempos.map(t => `<button role="radio" aria-checked="${!outro && seg === t}" class="chip${!outro && seg === t ? ' on' : ''}" data-a="qd-tempo" data-b="${b}" data-v="${t}">${ic('clock', 'ic-s')}${tempoTxt(t)}</button>`).join('')}
+    return html`<section class="card qd-bloco" id="qd-${b}" data-bq-grupo="quadros">${cab('lugar_' + b, nome, '', k)}
+        ${ls.length ? html`<p class="lead qd-vis">${vis} de ${ls.length} à vista${troca ? ` · ${tempoTxt(seg)}` : ''}</p>` : ''}
+        ${html`<div class="qd-bloco-corpo">${troca ? html`<div class="campo">${tituloLinha('clock', 'Trocar a cada')}
+          <div class="chips-tempo tres" role="radiogroup" aria-label="${nome}: trocar a cada">${Q.tempos.map(t => html`<button role="radio" aria-checked="${!outro && seg === t}" class="chip${!outro && seg === t ? ' on' : ''}" data-a="qd-tempo" data-b="${b}" data-v="${t}">${ic('clock', 'ic-s')}${tempoTxt(t)}</button>`)}
             <button role="radio" aria-checked="${outro}" class="chip${outro ? ' on' : ''}" data-a="qd-tempo-outro" data-b="${b}">${ic('nova', 'ic-s')}Outro</button></div>
-          ${outro ? `<div class="ch-ed-nova qd-outro"><input id="qd-outro-${b}" class="inp" type="text" inputmode="numeric" data-digitos maxlength="4" autocomplete="off" aria-label="Segundos" placeholder="Segundos" value="${digitado(`qd-outro-${b}`, Q.tempos.includes(seg) ? '' : seg)}">
+          ${outro ? html`<div class="ch-ed-nova qd-outro"><input id="qd-outro-${b}" class="inp" type="text" inputmode="numeric" data-digitos maxlength="4" autocomplete="off" aria-label="Segundos" placeholder="Segundos" .value=${valorVivo(digitado(`qd-outro-${b}`, Q.tempos.includes(seg) ? '' : seg))}>
             <button class="btn pri" data-a="qd-tempo-salvar" data-b="${b}">${ic('check', 'ic-s')}Salvar</button></div><span class="dica">Em segundos, de 5 a 3600.</span>` : ''}</div>` : ''}
-        ${ls.map(l => linhaQuadro(l, n, Q.listas.indexOf(l), true)).join('') || '<p class="vazio">Nenhum quadro aqui.</p>'}</div>`}</section>`;
+        ${keyedRows(ls.map(l => keyedRow(l.id, linhaQuadro(l, n, Q.listas.indexOf(l), true, ls.length)))) || html`<p class="vazio">Nenhum quadro aqui.</p>`}</div>`}</section>`;
   };
   // sem os blocos (a Tela cheia ou o Quadro no painel desligados), um cartão só: os quadros dos Gráficos
-  return `<div id="quadro-listas" class="${blocos ? 'qd-blocos' : 'qd-um'}" data-resultados>
-        ${blocos ? mapaQuadros(e) + BLOCOS_Q.map(bloco).join('') : `<section class="card" id="quadro">${cab('chart', 'Nos Gráficos', '', 'qd-graficos')}<div class="qd-sem-blocos">${listasQuadro(e, Q.listas).map(l => linhaQuadro(l, n, Q.listas.indexOf(l), false)).join('')}</div></section>`}
-          ${/* Com o Adicionar do alto à vista, só sem nenhum quadro */ ''}${Q.listas.length < Q.max_listas && (!Q.listas.length || !comAddAqui(e)) ? `<div class="dados-acoes nova-fim"><button class="btn nova" data-a="qd-nova">${ic('plus', 'ic-s')}Novo quadro</button></div>` : ''}</div>`;
+  return html`<div id="quadro-listas" class="${blocos ? 'qd-blocos' : 'qd-um'}" data-resultados>
+        ${blocos ? pedacos([mapaQuadros(e), BLOCOS_Q.map(bloco)]) : html`<section class="card" id="quadro">${cab('chart', 'Nos Gráficos', '', 'qd-graficos')}<div class="qd-sem-blocos">${keyedRows(listasQuadro(e, Q.listas).map(l => keyedRow(l.id, linhaQuadro(l, n, Q.listas.indexOf(l), false))))}</div></section>`}
+          ${/* Com o Adicionar do alto à vista, só sem nenhum quadro */ ''}${Q.listas.length < Q.max_listas && (!Q.listas.length || !comAddAqui(e)) ? html`<div class="dados-acoes nova-fim"><button class="btn nova" data-a="qd-nova">${ic('plus', 'ic-s')}Novo quadro</button></div>` : ''}</div>`;
 }

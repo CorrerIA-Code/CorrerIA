@@ -9,7 +9,7 @@ from datetime import datetime
 from services import apagados
 from data import (
     clean, files, store_attachments, store_categories, store_history, store_items, store_merge, store_queries,
-    store_restore, store_rooms, store_sold, store_tastes,
+    store_restore, store_rooms, store_sold, store_tastes, store_touch_tags,
 )
 from helpers import dates
 import settings
@@ -102,7 +102,7 @@ def nome_da_versao() -> str:
 BANCO = banco.Banco(settings.DATA_DIR, "inventaria", DOCS, _visoes(), settings.VERSION, lambda *a: settings.log.info("%s", " ".join(str(x) for x in a)), _ficou_de_fora)
 
 
-class Store(store_history.Historico, store_queries.Consultas, store_categories.Categorias, store_items.Itens, store_sold.Vendidos, store_tastes.Gostos, store_merge.Juntar, store_attachments.Anexos, store_rooms.Comodos, store_restore.Conferencia):
+class Store(store_history.Historico, store_queries.Consultas, store_categories.Categorias, store_items.Itens, store_sold.Vendidos, store_tastes.Gostos, store_merge.Juntar, store_attachments.Anexos, store_rooms.Comodos, store_touch_tags.TouchTags, store_restore.Conferencia):
     def __init__(self):
         self.lock = threading.RLock()
         self.data: dict = {}

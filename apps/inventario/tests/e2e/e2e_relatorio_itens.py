@@ -93,7 +93,7 @@ async def body(r, p):
     r.check(await pg.is_checked('[data-input="rep-photos"]'), "o toque não muda o Mostrar fotos")
     r.eq(await pg.locator("#rg-valor .valor-parte").count(), 4, "os gráficos ficam")
     r.eq(await pg.locator(".rtotal > .kpi").count(), 4, "os números ficam")
-    r.eq(await pg.evaluate("document.querySelector('.report').lastElementChild.className"), "marca", "a marca da CorrerIA Code no fim")
+    r.eq(await pg.evaluate("document.querySelector('.report').lastElementChild.className"), "marca", "a marca CorrerIA Code no fim")
     bb = [await pg.locator(s).bounding_box() for s in (".rep-itens", ".rep-fotos", '[data-act="rep-pdf"]')]
     r.check(all(abs(x["width"] - bb[0]["width"]) <= 1.5 and abs(x["y"] - bb[0]["y"]) <= 1 for x in bb[:2]), "os dois lado a lado, do mesmo tamanho")
     href = await pg.get_attribute('[data-act="rep-pdf"]', "href")

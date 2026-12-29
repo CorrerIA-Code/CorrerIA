@@ -1,4 +1,4 @@
-"""As peças iguais nos relatórios em PDF dos apps: a marca da CorrerIA Code, o cartão do alto, o pé de cada página, os gráficos em duas colunas
+"""As peças iguais nos relatórios em PDF dos apps: a marca CorrerIA Code, o cartão do alto, o pé de cada página, os gráficos em duas colunas
 e a parte do total. O desenho de cada uma é o da tela (o Sobre e o Relatório). Só biblioteca padrão."""
 import math
 
@@ -42,30 +42,37 @@ def alto(doc, margem, largura, cor, letra, nome, o_que_e, titulo, linhas, icone,
     doc.retangulo(margem, y, 5, h, fundo=cor)
     icone(doc, margem + 18, y + 18, 52, cor)
     x, w = margem + 84, pdf.largura(nome, 15, True)
-    doc.texto(x, y + 24, nome, 15, True, TXT)
-    doc.texto(x + w, y + 24, "IA", 15, True, letra)
-    doc.texto(x + w + pdf.largura("IA", 15, True) + 6, y + 24, f"· {o_que_e}", 10, False, MUT)
-    doc.texto(x, y + 52, titulo, 22, True, TXT)
+    with doc.tag("P"):  # o nome e o que ele é, numa frase só
+        doc.texto(x, y + 24, nome, 15, True, TXT)
+        doc.texto(x + w, y + 24, "IA", 15, True, letra)
+        doc.texto(x + w + pdf.largura("IA", 15, True) + 6, y + 24, f"· {o_que_e}", 10, False, MUT)
+    doc.texto(x, y + 52, titulo, 22, True, TXT, tag="H1")
     for i, linha in enumerate(linhas):
         doc.texto(x, y + 72 + 13 * i, pdf.cortar(linha, largura - 100, 10), 10, False, MUT)
     return y + h
 
 
 def pe(doc, margem, direita, cor, letra, base=34):
-    """No pé de cada página: a marca, como no Mais › Sobre, e, com mais de uma página, o número dela."""
+    """No pé de cada página: a marca, como no Mais › Sobre, e, com mais de uma página, o número dela. O leitor de tela pula o pé."""
     n, junto = len(doc.paginas), pdf.largura("CorrerIA", 10.5, True)
     bloco = 24 + max(pdf.largura("CorrerIA Code", 10.5, True), pdf.largura(OFICIO, 6, True) + 0.9 * (len(OFICIO) - 1))
     for k in range(n):
         doc.ir_para(k)
-        y, x = doc.altura_pagina - base, doc.largura_pagina / 2 - bloco / 2
-        doc.linha(margem, y - 16, direita, y - 16, LIN, 0.8)
-        marca(doc, x + 8, y + 1, cor)
-        doc.texto(x + 24, y, "Correr", 10.5, True, TXT)
-        doc.texto(x + 24 + pdf.largura("Correr", 10.5, True), y, "IA", 10.5, True, letra)
-        doc.texto(x + 24 + junto, y, " Code", 10.5, True, TXT)
-        doc.texto(x + 24, y + 9, OFICIO, 6, True, MUT, espaco=0.9)
-        if n > 1:
-            doc.texto(direita, y + 4, f"página {k + 1} de {n}", 8, False, MUT, "direita")
+        with doc.artifact():
+            _footer(doc, margem, direita, cor, letra, base, (k, n, bloco, junto))
+
+
+def _footer(doc, margem, direita, cor, letra, base, sizes):
+    k, n, bloco, junto = sizes
+    y, x = doc.altura_pagina - base, doc.largura_pagina / 2 - bloco / 2
+    doc.linha(margem, y - 16, direita, y - 16, LIN, 0.8)
+    marca(doc, x + 8, y + 1, cor)
+    doc.texto(x + 24, y, "Correr", 10.5, True, TXT)
+    doc.texto(x + 24 + pdf.largura("Correr", 10.5, True), y, "IA", 10.5, True, letra)
+    doc.texto(x + 24 + junto, y, " Code", 10.5, True, TXT)
+    doc.texto(x + 24, y + 9, OFICIO, 6, True, MUT, espaco=0.9)
+    if n > 1:
+        doc.texto(direita, y + 4, f"página {k + 1} de {n}", 8, False, MUT, "direita")
 
 
 def mosaico(alturas, topo, fim, inicio, vao=12):

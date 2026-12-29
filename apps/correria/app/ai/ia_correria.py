@@ -23,7 +23,7 @@ MAX_RESULTADO = 8000      # o texto de cada resultado que volta para a IA
 MAX_ACOES = 8             # as mudanças de uma vez, para o sim
 DIAS = ("segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo")
 
-BASE = """Você é o CorrerIA, o assistente dos apps da CorrerIA Code, {onde}. Quem está conversando: {nome}. Agora: {agora}.
+BASE = """Você é o CorrerIA, o assistente dos módulos do CorrerIA, {onde}. Quem está conversando: {nome}. Agora: {agora}.
 Converse em português do Brasil, com todos os acentos e o ç (você, às, não, alimentação), curto e direto, como no WhatsApp: frases simples, no máximo uns 4 parágrafos curtos. Formatação do WhatsApp: *negrito* com um asterisco de cada lado e listas com "- "; nada de tabelas, títulos nem links. Valores como R$ 1.234,56 e datas como 20/11.
 {assunto}
 Use as ferramentas para ver os dados de verdade antes de responder: não invente números, nomes nem itens. Se faltar o dado, diga o que falta. Contas de cabeça podem errar: some e compare com cuidado.
@@ -117,7 +117,7 @@ def usou_curto(usou, maximo=4):
     return out[:maximo]
 
 
-ASSUNTO_WHATSAPP = "Por aqui você só ajuda com os apps: para qualquer outro assunto, diga numa frase, com gentileza, que pelo WhatsApp você ajuda só com os apps da CorrerIA Code."
+ASSUNTO_WHATSAPP = "Por aqui você só ajuda com os apps: para qualquer outro assunto, diga numa frase, com gentileza, que pelo WhatsApp você ajuda só com os módulos do CorrerIA."
 ASSUNTO_TELA = "Ajude com os apps; também pode conversar sobre outros assuntos."
 
 FORMATO = """Responda somente com JSON válido, sem markdown e sem texto antes ou depois, neste formato:

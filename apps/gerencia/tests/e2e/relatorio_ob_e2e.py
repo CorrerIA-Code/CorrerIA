@@ -1,5 +1,5 @@
 """O Relatório de oportunidades e benefícios com o servidor de verdade (dados de exemplo e benefícios inventados): abre de Mais como uma tela do app,
-no tema dele, com o cabeçalho dos relatórios (GerencIA · finanças, a contagem e quando) e a CorrerIA Code no fim; os Filtros (Tudo, Benefícios,
+no tema dele, com o cabeçalho dos relatórios (GerencIA · finanças, a contagem e quando) e a marca CorrerIA Code no fim; os Filtros (Tudo, Benefícios,
 Oportunidades) trocam as seções e o nome do PDF, sem empilhar páginas; Baixar PDF baixa o arquivo de verdade; no computador, na barra lateral.
 Capturas no escuro (celular) e no claro (computador)."""
 import sys, json, re, zlib, shutil, subprocess, urllib.request
@@ -50,7 +50,7 @@ with sync_playwright() as p:
     pg.click('#app .menu-row[data-v="relatorio"]')
     pg.locator('#rel-corpo .cab h1').wait_for()
     pg.click('#app .rel-abas [data-v="ob"]')  # Uma aba do Relatório
-    pg.wait_for_function("() => (document.getElementById('rel-corpo')?.shadowRoot?.querySelector('main.relatorio')?.dataset.escolhas || '').includes('mostrar')")  # O título é igual nas abas
+    pg.wait_for_function("() => (document.getElementById('rel-corpo')?.shadowRoot?.querySelector('.relatorio')?.dataset.escolhas || '').includes('mostrar')")  # O título é igual nas abas
     pg.wait_for_timeout(300)
     igual(pg.url, url0, 'uma tela do app: a página é a mesma')
     igual(pg.inner_text('#app .cab-linha h1').strip(), 'Relatório', 'o título da tela')
@@ -59,11 +59,11 @@ with sync_playwright() as p:
     igual(pg.inner_text('#rel-corpo .cab h1'), 'Relatório', 'o título no cabeçalho (1.173.2: só Relatório)')
     igual(pg.inner_text('#rel-corpo .cab .app'), 'GerencIA · finanças', 'o app')
     sim(re.search(r'2 benefícios · 1 programa de milhas · .*\d\d/\d\d/\d{4} às \d\d:\d\d$', pg.inner_text('#rel-corpo .cab p')), 'a contagem e quando', pg.inner_text('#rel-corpo .cab p'))
-    igual(' '.join(pg.inner_text('#rel-corpo .marca').split()), 'CorrerIA Code DESENVOLVIMENTO DE SOFTWARES', 'no fim, a marca da CorrerIA Code')
+    igual(' '.join(pg.inner_text('#rel-corpo .marca').split()), 'CorrerIA Code DESENVOLVIMENTO DE SOFTWARES', 'no fim, a marca CorrerIA Code')
     titulos = [h.split('\n')[0].strip() for h in pg.locator('#rel-corpo h2 > span').all_inner_texts()]
     sim(titulos[:2] == ['Benefícios', 'Milhas'] and 'Pós-fixado' in titulos, 'os benefícios e as oportunidades', titulos)
-    tem(pg.inner_text('#rel-corpo main'), 'Sala VIP de teste', 'o benefício')
-    tem(pg.inner_text('#rel-corpo main'), 'restam 3', 'o que resta')
+    tem(pg.inner_text('#rel-corpo [data-escolhas]'), 'Sala VIP de teste', 'o benefício')
+    tem(pg.inner_text('#rel-corpo [data-escolhas]'), 'restam 3', 'o que resta')
     igual(pg.inner_text('#filtros-relob .agrupar-val'), '· Tudo', '1.192.0: no celular, o Filtros começa fechado, com o escolhido ao lado')
     pg.click('#filtros-relob'); pg.wait_for_timeout(200)
     igual(pg.locator('.rel-quem button').all_inner_texts(), ['Tudo', 'Benefícios', 'Oportunidades'], 'o Mostrar')
@@ -76,7 +76,7 @@ with sync_playwright() as p:
     pg.click('.rel-quem button[data-v="oportunidades"]'); pg.wait_for_timeout(1000)
     igual(pg.evaluate('history.length'), n0, 'trocar o filtro não empilha páginas')
     tem(pg.inner_text('#rel-corpo .cab p'), 'Só as oportunidades · ', 'o cabeçalho diz o filtro')
-    sem(pg.inner_text('#rel-corpo main'), 'Sala VIP de teste', 'sem os benefícios')
+    sem(pg.inner_text('#rel-corpo [data-escolhas]'), 'Sala VIP de teste', 'sem os benefícios')
     tem(pg.get_attribute('.rel-tools a.btn', 'download'), '-oportunidades.pdf', 'o nome do PDF acompanha o filtro')
     pg.screenshot(path=f'{SP}/shots/relob-oportunidades.png', full_page=True)
     pg.click('.rel-quem button[data-v="beneficios"]'); pg.wait_for_timeout(1000)
@@ -104,7 +104,7 @@ with sync_playwright() as p:
     pg3.click('#lado .side-link[data-v="relatorio"]')
     pg3.locator('#rel-corpo .cab h1').wait_for()
     pg3.click('#app .rel-abas [data-v="ob"]')
-    pg3.wait_for_function("() => (document.getElementById('rel-corpo')?.shadowRoot?.querySelector('main.relatorio')?.dataset.escolhas || '').includes('mostrar')")
+    pg3.wait_for_function("() => (document.getElementById('rel-corpo')?.shadowRoot?.querySelector('.relatorio')?.dataset.escolhas || '').includes('mostrar')")
     igual(pg3.inner_text('#lado .side-link[aria-current="page"]').strip(), 'Relatório', 'computador: o Relatório marcado na barra lateral')
     igual(pg3.locator('#app .uplink').is_visible(), False, 'computador: sem o ‹ Mais')
     pg3.click('#lado .side-link[data-v="mais"]'); pg3.wait_for_timeout(400)

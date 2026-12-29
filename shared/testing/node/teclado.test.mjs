@@ -184,6 +184,38 @@ describe("teclado: no celular, nada abre o teclado sozinho", () => {
     assert.equal(raiz.activeElement, t);
   });
 
+  it("numa janela que já abre com o foco, a pessoa escreve num campo, toca num botão que some e o app volta ao campo", () => {
+    mock.timers.enable({ apis: ["Date"], now: 3_000_000 });
+    const p = novaPagina({ celular: true });
+    const raiz = p.html("<app-teste></app-teste>").attachShadow({ mode: "open" });
+    p.html('<div class="sheet" tabindex="-1"><input id="t"><input id="n"><button id="b">Desfazer</button></div>', raiz);
+    tecladoCalmo(p.win);
+    const $ = (s) => raiz.querySelector(s);
+    // dentro do Shadow DOM, o foco que passa de uma coisa para outra não avisa a janela do navegador
+    const passa = (el) => (p.doc._foco = el);
+    $(".sheet").focus();
+    p.ponteiro("pointerdown", $("#t"));
+    passa($("#t"));
+    mock.timers.tick(5000);
+    p.ponteiro("pointerdown", $("#b"));
+    passa(null); // o botão tocado saiu da tela
+    mock.timers.tick(300);
+    $("#t").focus();
+    assert.equal(p.ativo(), $("#t"), "o toque no botão saiu do campo há menos de 1 s");
+    // o que ela escreve também conta, mesmo muito depois do toque; um texto que o app põe noutro campo, não
+    passa($("#n"));
+    mock.timers.tick(5000);
+    $("#n").dispatchEvent(new Evento("input", { bubbles: true, composed: true }));
+    $("#n").blur(); // o campo desenhado de novo
+    $("#n").focus();
+    assert.equal(p.ativo(), $("#n"));
+    $("#b").focus();
+    $("#n").dispatchEvent(new Evento("input", { bubbles: true, composed: true }));
+    mock.timers.tick(5000);
+    $("#t").focus();
+    assert.equal(p.ativo(), $("#b"), "o app escreveu sozinho: o teclado não abre");
+  });
+
   it("no computador (o mouse), o foco do app vale; um celular sem HTMLElement não quebra", () => {
     const p = novaPagina();
     const i = p.html('<input id="i">');

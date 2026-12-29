@@ -455,6 +455,8 @@
     }
     var doc = raiz.nodeType === 9 ? raiz : raiz.ownerDocument;
     if (doc && doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function () { agendar(true); }, function () {});
+    // o peso da letra que só esta tela usa chega depois (o WebKit, e qualquer um com a rede lenta): a largura dos nomes muda
+    if (doc && doc.fonts && doc.fonts.addEventListener) doc.fonts.addEventListener("loadingdone", function () { agendar(true); });
     agendar(true);
   }
 

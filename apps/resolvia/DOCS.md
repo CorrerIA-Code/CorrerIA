@@ -778,6 +778,8 @@ Passe o mouse num botão: ele mostra a tecla dele.
 - **Esc**: fecha a janela aberta.
 - **Tab**: passa pelos campos e botões. Pula o **Abrir tudo**, o **Fechar tudo**, o X das janelas, a alça de arrastar, a lixeira de uma linha e a lista embaixo do **Procurar**.
 - **Setas**: do **Procurar**, a seta para baixo vai ao primeiro da lista e passa por todos. Para cima, no primeiro, volta ao campo. Para o lado, anda entre os botões da linha. O **Enter** abre.
+- **Alt com as setas para cima e para baixo**: muda a linha de lugar, onde há a alça de arrastar. Vale com o foco em qualquer coisa da linha.
+- **Alt+Delete**: toca na lixeira da linha onde você está.
 
 Clicar numa aba já põe o cursor no **Procurar** dela. O contorno do foco só aparece quando você anda pelo teclado.
 
@@ -859,7 +861,7 @@ O passo a passo do site está no manual do CorrerIA.
 
 **Mais › Sobre**, a última linha do Mais, mostra:
 
-- quem faz o app: a **CorrerIA Code**;
+- quem faz o app: **CorrerIA Code**;
 - as **Novidades da versão**: o que mudou nesta e, em **Versões anteriores**, nas cinco de antes;
 - os outros apps da família, cada um com uma linha e o link para o GitHub;
 - **Relatar problema**: abre o formulário no GitHub, já com o módulo e a versão;

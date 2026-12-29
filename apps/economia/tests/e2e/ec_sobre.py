@@ -24,8 +24,8 @@ def page_of(app):
 
 APPS = [("CronologIA", "cronologia", "Agenda, remédios, rotinas e recompensas."),
         ("ResolvIA", "resolvia", "Listas de tarefas com prazos, pontos e repetição."),
-        ("GerencIA", "gerencia", "Finanças: caixa, cartões e investimentos."),
-        ("InventarIA", "inventario", "Inventário: cômodos, itens e valores."),
+        ("GerencIA", "gerencia", "Caixa, contas, cartões, investimentos, metas e benefícios."),
+        ("InventarIA", "inventario", "Itens, garantias, notas, manuais, consumíveis e bens."),
         ("EconomIA", "economia", "Lista de compras com o melhor preço perto de você."),
         ("MemorIA", "memoria", "Cadernos de anotação que abrem na hora certa."),
         ("OdisseIA", "odisseia", "Filmes, séries, jogos e livros, e onde assistir."),
@@ -138,10 +138,10 @@ async def main():
                 check((await pg.locator("#por-que h2").inner_text()).strip() == "Por que CorrerIA?" and await pg.text_content("#por-que .sb-txt") == POR_QUE,
                       f"{tag}: Por que CorrerIA?")
                 check((await pg.locator("#os-apps h2").inner_text()).strip() == "Os apps", f"{tag}: Os apps")
-                # ----- as Novidades da versão, embaixo do cartão da CorrerIA Code -----
+                # ----- as Novidades da versão, embaixo do cartão CorrerIA Code -----
                 await espera(pg, "() => !!document.getElementById('novidades')")
                 nv, n = novidades.ler(), await pg.evaluate(NOVAS)
-                check(n["antes"] == "sobre-topo" and n["tit"] == "Novidades da versão" and n["ic"], f"{tag}: as Novidades embaixo do cartão da CorrerIA Code ({n})")
+                check(n["antes"] == "sobre-topo" and n["tit"] == "Novidades da versão" and n["ic"], f"{tag}: as Novidades embaixo do cartão CorrerIA Code ({n})")
                 check(nv[0]["versao"] == VERSAO and n["versoes"] == [[f"Versão {VERSAO}", len(nv[0]["itens"])]], f"{tag}: a versão que está rodando, um item por linha ({n['versoes']})")
                 check(n["negritos"] and not n["asteriscos"] and len(n["letra"]) == 1 and n["cabe"], f"{tag}: os nomes em negrito, sem os asteriscos ({n})")
                 check(n["abre"] == "false" and " ".join((await pg.locator("#novAntes").inner_text()).split()) == "Versões anteriores", f"{tag}: as Versões anteriores, fechadas")

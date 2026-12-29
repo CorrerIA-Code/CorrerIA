@@ -4,7 +4,8 @@ import { S } from "../core/state.js";
 import { fechadas } from "../core/theme.js";
 import { semAcento, temTudo } from "../screens/rounds.js";
 import { semPular } from "../shared/keep-scroll.js";
-import { esc, guardar, ic } from "./icons.js";
+import { html, live, valorVivo } from "../shared/lit.js";
+import { guardar, ic } from "./icons.js";
 import { mosaicoDepois } from "./mosaic.js";
 
 /* O campo fica sempre no alto da lista e filtra enquanto se escreve, sem acento nem maiúscula; o X limpa e a lista volta inteira. S.busca: o que
@@ -14,16 +15,16 @@ export const buscaTxt = k => (S.busca && S.busca[k]) || '';
 // Lado, o que vai na mesma linha, à direita do campo: dentro do campo, só «Procurar»; o ph é o nome para o leitor de tela («Procurar
 // etapa»). Sem nada com o que se procura, a mesma frase em toda tela e o Limpar embaixo
 export const NADA_ACHADO = 'Nada com esse nome. Tente outra palavra.';
-export const limparBusca = k => `<button type="button" class="btn out" data-a="busca-limpar" data-v="${k}">${ic('x', 'ic-s')}Limpar</button>`;
-export const nadaAchado = k => `<p class="lead">${NADA_ACHADO}</p>${limparBusca(k)}`;
+export const limparBusca = k => html`<button type="button" class="btn out" data-a="busca-limpar" data-v="${k}">${ic('x', 'ic-s')}Limpar</button>`;
+export const nadaAchado = k => html`<p class="lead">${NADA_ACHADO}</p>${limparBusca(k)}`;
 export const campoBusca = (k, ph, lado = '') => {
-  const campo = `<div class="busca-rapida"><span class="br-ic" aria-hidden="true">${ic('busca', 'ic-s')}</span>
-      <input id="busca-${k}" class="inp" type="search" autocomplete="off" enterkeyhint="search" data-busca="${k}" placeholder="Procurar" aria-label="${ph}" value="${esc(buscaTxt(k))}">${['conv', 'casa', 'config', 'rondas', 'quadros'].includes(k) ? '<kbd aria-hidden="true">/</kbd>' : ''}
-      <button type="button" class="busca-x" data-a="busca-limpar" data-v="${k}" aria-label="Limpar a busca"${buscaTxt(k) ? '' : ' hidden'}>${ic('x', 'ic-s')}</button></div>`;
-  return `${lado ? `<div class="busca-linha">${campo}${lado}</div>` : campo}
+  const campo = html`<div class="busca-rapida"><span class="br-ic" aria-hidden="true">${ic('busca', 'ic-s')}</span>
+      <input id="busca-${k}" class="inp" type="search" autocomplete="off" enterkeyhint="search" data-busca="${k}" placeholder="Procurar" aria-label="${ph}" .value=${valorVivo(buscaTxt(k))}>${['conv', 'casa', 'config', 'rondas', 'quadros'].includes(k) ? html`<kbd aria-hidden="true">/</kbd>` : ''}
+      <button type="button" class="busca-x" data-a="busca-limpar" data-v="${k}" aria-label="Limpar a busca" ?hidden=${live(!buscaTxt(k))}>${ic('x', 'ic-s')}</button></div>`;
+  return html`${lado ? html`<div class="busca-linha">${campo}${lado}</div>` : campo}
     <div class="bq-vazio" data-bq-vazio="${k}" hidden>${nadaAchado(k)}</div>`;
 };
-export const bqAttr = (k, ...txt) => ` data-bq="${k}" data-bt="${esc(semAcento(txt.join(' ')))}"`;
+export const bqAttr = (k, ...txt) => ({ 'data-bq': k, 'data-bt': semAcento(txt.join(' ')) });
 export function aplicarBuscas() {
   document.querySelectorAll('input[data-busca]').forEach(inp => {
     const k = inp.dataset.busca, q = semAcento(buscaTxt(k));

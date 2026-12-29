@@ -169,7 +169,7 @@ test("sem o Home Assistant, os apps veem o aparelho como o celular da pessoa, ma
   assert.equal(c.push.veio[2].cab.topic, c.push.veio[1].cab.topic);
   assert.equal((await c.pede("call_service", { domain: "notify", service: s, service_data: { message: "command_dnd" } })).success, true); // só o aplicativo do Home Assistant faz
   assert.equal(c.push.veio.length, 3);
-  assert.equal((await c.pede("call_service", { domain: "notify", service: "mobile_app_celular_do_davi", service_data: { message: "x" } })).error.code, "service_not_found");
+  assert.equal((await c.pede("call_service", { domain: "notify", service: "mobile_app_celular_da_ana", service_data: { message: "x" } })).error.code, "service_not_found");
   assert.equal((await c.pedir("POST", "/services/notify/mobile_app_site_00000000", { message: "x" }))[0], 400);
 });
 
@@ -236,10 +236,10 @@ test("o sino do Home Assistant vira um aviso para quem administra", async (t) =>
 
 test("com a base no Home Assistant, os aparelhos do site entram junto com os celulares de lá", async (t) => {
   const c = await abrir(t, "ha"), a = navegador(c.push.url, "ana");
-  c.ha.estados[0].attributes.device_trackers = ["device_tracker.celular_do_davi"];
+  c.ha.estados[0].attributes.device_trackers = ["device_tracker.celular_da_ana"];
   await c.pede("subscribe_events", { event_type: EVENTO });
   c.avisos.ligar(ANA, a.assinatura);
-  const s = c.servico(ANA), trilhos = ["device_tracker.celular_do_davi", `device_tracker.${s.slice(11)}`];
+  const s = c.servico(ANA), trilhos = ["device_tracker.celular_da_ana", `device_tracker.${s.slice(11)}`];
   assert.deepEqual((await c.pede("get_states")).result[0].attributes.device_trackers, trilhos);
   assert.deepEqual((await c.pedir("GET", "/states"))[1][0].attributes.device_trackers, trilhos);
   assert.ok((await c.pede("get_services")).result.notify[s]);
@@ -250,9 +250,9 @@ test("com a base no Home Assistant, os aparelhos do site entram junto com os cel
   assert.deepEqual(c.eventos().find((e) => e.event_type === "state_changed").data.new_state.attributes.device_trackers, trilhos);
   // o do site vai pelo site; o do aplicativo do Home Assistant, por ele, e o sino também
   assert.equal((await c.pede("call_service", { domain: "notify", service: s, service_data: { message: "x" } })).success, true);
-  await c.pedir("POST", "/services/notify/mobile_app_celular_do_davi", { message: "y" });
+  await c.pedir("POST", "/services/notify/mobile_app_celular_da_ana", { message: "y" });
   await c.pedir("POST", "/services/persistent_notification/create", { notification_id: "n", message: "z" });
-  assert.deepEqual([c.push.veio.length, c.ha.servicos.map((x) => `${x.dominio}.${x.servico}`)], [1, ["notify.mobile_app_celular_do_davi", "persistent_notification.create"]]);
+  assert.deepEqual([c.push.veio.length, c.ha.servicos.map((x) => `${x.dominio}.${x.servico}`)], [1, ["notify.mobile_app_celular_da_ana", "persistent_notification.create"]]);
   c.avisos.tocou(ANA, { acao: "X" });
   await ate(() => c.eventos().some((e) => e.event_type === EVENTO));
 });

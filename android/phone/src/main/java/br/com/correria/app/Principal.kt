@@ -71,6 +71,7 @@ class Principal : Activity() {
     private val origem get() = if (demo) Demonstracao.ORIGEM else site.origem
     private val voz by lazy { Voz(this).also { temVoz = true } }
     private var temVoz = false
+    private var tags: TagReader? = null // o Ler agora de uma etiqueta de encostar
     private var arquivo: ValueCallback<Array<Uri>>? = null
     private var foto: Uri? = null
     private var impressao: WebView? = null // a página que está indo para a impressora
@@ -112,6 +113,7 @@ class Principal : Activity() {
     override fun onDestroy() {
         getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(redeVoltou)
         if (temVoz) voz.fechar()
+        tags?.cancel()
         impressao?.destroy()
         web?.destroy()
         web = null
@@ -241,7 +243,10 @@ class Principal : Activity() {
         val cartao = v.cartao(nome, campo, erro, entrar, vao = 8)
         (entrar.layoutParams as LinearLayout.LayoutParams).topMargin = v.dp(14)
         if (site.origem.isNotEmpty()) v.por(cartao, v.botao("Cancelar", R.drawable.ic_voltar) { voltar() }, 8)
-        val marca = ImageView(this).apply { setImageResource(R.drawable.marca) }
+        val marca = ImageView(this).apply {
+            setImageResource(R.drawable.marca)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
         val dentro = v.coluna(marca, noCentro(v.titulo("CorrerIA")), cartao, v.botao("Ver a demonstração", R.drawable.ic_ver) { verDemonstracao() }, vao = 18)
         porEmCima(ENDERECO, v.pagina(dentro, noMeio = true))
     }
@@ -451,6 +456,15 @@ class Principal : Activity() {
                 val erro = Relogio.ligar(this, site.origem, d.optString("codigo"))
                 diz(if (erro.isEmpty()) JSONObject() else JSONObject().put("erro", erro))
             }
+            "ler-etiqueta" -> tagReader().read(d) { diz(it) }
+            "parar-etiqueta" -> {
+                tags?.cancel()
+                diz()
+            }
+            "ajuste-nfc" -> {
+                tagReader().openSettings()
+                diz()
+            }
             "tem-ha" -> diz(JSONObject().put("tem", Celular.temAppDoHA(this)))
             "partilhar" -> partilhar(d)
             "acesa" -> acesa(d.optBoolean("sim"))
@@ -459,6 +473,8 @@ class Principal : Activity() {
             "guardar" -> baixar.guardar(d.optString("nome"), d.optString("tipo"), android.util.Base64.decode(d.optString("dados"), android.util.Base64.DEFAULT))
         }
     }
+
+    private fun tagReader() = tags ?: TagReader(this).also { tags = it }
 
     /** Alguém entrou no site por aqui. O que o celular conta foi escolhido por uma pessoa: para outra, começa desligado. */
     private fun entrou(pessoa: String) {
@@ -471,6 +487,7 @@ class Principal : Activity() {
         }
         Avisos.entrou(this)
         if (g.conta.isNotEmpty()) Envio.agora(this)
+        Touches.send(this) // os que esperavam a pessoa entrar; os de outra saem da fila
     }
 
     /** O Compartilhar de um app, no do Android (a lista de compras para alguém, por exemplo). */
@@ -576,6 +593,7 @@ class Principal : Activity() {
         }
 
         override fun onPermissionRequest(r: PermissionRequest) {
+            if (ProtectedMedia.isAllowed(origem, web?.url.orEmpty(), r.origin.toString(), r.resources)) return r.grant(r.resources)
             val quer = r.resources.mapNotNull {
                 when (it) {
                     PermissionRequest.RESOURCE_VIDEO_CAPTURE -> it to Manifest.permission.CAMERA
@@ -605,6 +623,7 @@ class Principal : Activity() {
 
         override fun onShowCustomView(tela: View, c: CustomViewCallback) {
             porEmCima(VIDEO, tela)
+            tela.contentDescription = "Tela cheia" // o que o leitor de tela diz ao chegar nela
             tela.keepScreenOn = true
             fechaVideo = c
             window.insetsController?.run {

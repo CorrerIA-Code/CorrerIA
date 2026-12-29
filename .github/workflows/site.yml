@@ -30,6 +30,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install playwright && python -m playwright install --with-deps chromium
+      # a casa de mentira dos testes serve a tela do CorrerIA já montada
+      - name: Build the CorrerIA screen
+        working-directory: .
+        run: npm ci && python tools/build.py correria
       - name: Test the sign-in
         run: >
           node --test --test-timeout=60000 --experimental-test-coverage --test-coverage-include='app/**' --test-coverage-exclude='app/www/**'

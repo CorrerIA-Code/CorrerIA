@@ -13,12 +13,17 @@ Quem usa é o teste de cada app, que diz a página e como abrir cada janela:
 
 erros = Pe(url, [("Novo item", " => …")], janela=".sheet", pe=".sheet-actions", pronto="main").medir
 
-PE_FOTOS=<pasta> guarda a foto de cada janela."""
+PE_FOTOS=<pasta> guarda a foto de cada janela. Em cada uma, também o que o leitor de tela e o teclado encontram (screen_reader.py); SCREEN_READER=only mede só isso."""
 import json
 import os
 import re
 
 from playwright.sync_api import sync_playwright
+
+try:
+    import screen_reader
+except ImportError:  # nos apps em que tests é um pacote
+    from tests import screen_reader
 
 TELAS = ((390, 844), (320, 568), (1280, 720))
 
@@ -61,10 +66,10 @@ class Pe:
         return e
 
     def medir(self):
-        erros, fotos = [], os.environ.get("PE_FOTOS")
+        erros, fotos, gaps, read = [], os.environ.get("PE_FOTOS"), [re.compile(x) for x in screen_reader.known_gaps()], {}
         with sync_playwright() as p:
             b = p.chromium.launch()
-            for largura, altura in self.telas:
+            for largura, altura in (self.telas if not screen_reader.ONLY else self.telas[:1] + self.telas[-1:]):
                 ctx = b.new_context(viewport={"width": largura, "height": altura}, has_touch=largura < 700, is_mobile=largura < 700, locale="pt-BR", **{"timezone_id": "America/Sao_Paulo", **self.contexto})
                 pg = ctx.new_page()
                 pg.goto(self.url, timeout=30000)
@@ -77,10 +82,14 @@ class Pe:
                     try:
                         pg.evaluate(abre) if isinstance(abre, str) else abre(pg)
                         pg.wait_for_timeout(self.espera)
-                        r = pg.evaluate(MEDE, [self.janela, self.pe])
+                        r = {"erros": [], "vao": 18, "alto": 99, "sombra": "ab"} if screen_reader.ONLY else pg.evaluate(MEDE, [self.janela, self.pe])  # só o leitor: nada do pé
+                        for tipo, elemento, texto in screen_reader.check(pg, self.janela, tab=largura > 1000) if largura != 320 else []:
+                            if not any(q.search(f"{tipo}: {elemento} «{texto}»") for q in gaps):
+                                read.setdefault(f"{tipo}: {elemento} «{texto}»", []).append(f"{nome} {largura}")
                     except Exception as e:  # noqa: BLE001
                         r = {"sem": "não abri: " + str(e).splitlines()[0][:160]}
-                    self.vistos[(nome, largura)] = r
+                    for w in [largura] if not screen_reader.ONLY else [w for w, _ in self.telas]:
+                        self.vistos[(nome, w)] = r
                     if fotos:
                         pg.screenshot(path=os.path.join(fotos, re.sub(r"\W+", "-", nome) + f"-{largura}.png"))
                     for x in self._erros(r):
@@ -89,7 +98,7 @@ class Pe:
                             erros.append(t)
                 ctx.close()
             b.close()
-        return erros
+        return erros + [f"Leitor de tela | {x} | {', '.join(onde)}" for x, onde in read.items()]
 
 
 if __name__ == "__main__":

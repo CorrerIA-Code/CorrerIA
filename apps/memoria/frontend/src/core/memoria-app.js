@@ -1,4 +1,5 @@
 import { LitElement, html, nothing } from "../../vendor/lit-all.min.js";
+import "../shared/accessibility.js"; // O leitor de tela e a linha que se move pelo teclado (o mesmo arquivo em todos os apps)
 import "../shared/teclas.js"; // O Tab e as setas no computador (o mesmo arquivo em todos os apps)
 import "../shared/abrecaminho.js"; // O Abrir do «Como faço para…?» (o mesmo arquivo em todos os apps)
 import "../shared/abanova.js"; // a tela numa aba nova pelo botão do meio (o mesmo arquivo em todos os apps)

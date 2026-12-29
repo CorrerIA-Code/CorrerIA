@@ -971,7 +971,7 @@ describe("the panel on the screen", () => {
     app._app_ = { who_pick: true };
     const h = render(app._renderPainel({ head: nothing, events: EVENTS, memo: nothing })).html;
     assert.match(h, /class="full-cols pn-cols two"/, "no sheet now: two columns");
-    assert.match(h, /aria-label="Luna tomou: Magnésio"/);
+    assert.match(h, /aria-label="Tomado: Magnésio, Luna"/);
     assert.match(h, /aria-label="Tomei: Vitamina D"/);
     assert.match(h, /Paguei/);
     assert.match(h, /aria-label="Davi fez Camas \(\+10\)"/);

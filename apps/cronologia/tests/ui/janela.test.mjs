@@ -22,7 +22,7 @@ Object.defineProperty(No.prototype, "firstChild", { get() { return this.childNod
 const { render } = await import("../_lit.mjs");
 await import("../../frontend/src/core/cronologia-app.js");
 const { MockApi } = await import("../../frontend/preview/mock-api.js");
-const { tecladoComputador, dobrarTudo, abaNova, appsDoSite } = pg.win;
+const { tecladoComputador, dobrarTudo, abaNova, appsDoSite, tagReader } = pg.win;
 const espera = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 const ORIGEM = "http://localhost:8099";
 
@@ -49,7 +49,7 @@ function correria() {
 async function montar(janela = { tipo: "rotina" }, { esperar = true } = {}) {
   for (const a of abertos.splice(0)) if (a.isConnected) (a.remove(), a.disconnectedCallback());
   pg = novaPagina({ celular: true });
-  Object.assign(pg.win, { tecladoComputador, dobrarTudo, abaNova, appsDoSite });
+  Object.assign(pg.win, { tecladoComputador, dobrarTudo, abaNova, appsDoSite, tagReader });
   const hist = historico();
   const cr = correria();
   pg.win.parent = cr.pai;
@@ -262,7 +262,7 @@ describe("1.151.0: ?novo=<tipo>&janela=1, only the window of the type, inside th
     // the ResolvIA off: no list of tasks
     for (const a of abertos.splice(0)) if (a.isConnected) (a.remove(), a.disconnectedCallback());
     pg = novaPagina({ celular: true });
-    Object.assign(pg.win, { tecladoComputador, dobrarTudo, abaNova, appsDoSite });
+    Object.assign(pg.win, { tecladoComputador, dobrarTudo, abaNova, appsDoSite, tagReader });
     historico();
     const c2 = correria();
     pg.win.parent = c2.pai;

@@ -424,7 +424,7 @@ async function relogio() {
 
 const TELAS = {
   entrar() {
-    tela.innerHTML = `<img class="marca" src="${D.raiz}/icon.svg" alt="" width="64" height="64"><h1>CorrerIA</h1>
+    tela.innerHTML = `<img class="marca" src="${esc(D.raiz)}/icon.svg" alt="" width="64" height="64"><h1>CorrerIA</h1>
       <form class="card">${campo("nome", "pessoa", "Nome", 'type="text" autocomplete="username" autocapitalize="words" spellcheck="false" maxlength="60" required')}
       ${campo("senha", "chave", "Senha", 'type="password" autocomplete="current-password" maxlength="200" required')}
       <p class="erro" role="alert"></p><button class="btn pri" type="submit">${ic("entrar")}Entrar</button></form>
@@ -436,7 +436,7 @@ const TELAS = {
     });
   },
   convite() {
-    tela.innerHTML = `<img class="marca" src="${D.raiz}/icon.svg" alt="" width="64" height="64"><h1>${D.nome ? `Olá, ${esc(D.nome)}` : "O primeiro acesso"}</h1>
+    tela.innerHTML = `<img class="marca" src="${esc(D.raiz)}/icon.svg" alt="" width="64" height="64"><h1>${D.nome ? `Olá, ${esc(D.nome)}` : "O primeiro acesso"}</h1>
       <form class="card">${D.quem ? `<div class="campo"><label for="login">${ic("pessoas")}Quem é você</label><select id="login" class="inp" required><option value="">Escolha</option>${D.quem.map((p) => `<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join("")}</select></div>` : ""}
       ${campo("nome", "pessoa", "Nome para entrar", `type="text" autocomplete="username" maxlength="60" required value="${esc(D.nome)}"`)}${novaSenha("Crie a sua senha")}
       <p class="erro" role="alert"></p><button class="btn pri" type="submit">${ic("certo")}Criar e entrar</button></form>`;
@@ -449,7 +449,7 @@ const TELAS = {
     });
   },
   comecar() {
-    tela.innerHTML = `<img class="marca" src="${D.raiz}/icon.svg" alt="" width="64" height="64"><h1>O primeiro acesso</h1>
+    tela.innerHTML = `<img class="marca" src="${esc(D.raiz)}/icon.svg" alt="" width="64" height="64"><h1>O primeiro acesso</h1>
       <form class="card">${escolha("base", "casa", "Onde ficam as pessoas, as listas e as agendas", [["site", "Neste site", "site"], ["ha", "Home Assistant", "casa"]], D.endereco ? "ha" : "site")}<div id="resto"></div></form>`;
     const base = tela.querySelector("#base"), resto = tela.querySelector("#resto");
     const mostrar = () => {

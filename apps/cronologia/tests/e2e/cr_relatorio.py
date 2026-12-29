@@ -151,7 +151,7 @@ async def main():
             # A conta é até agora; o que ainda não aconteceu no período diz só «por vir» (antes, contava como não realizado)
             check(any(" de " in c and c.endswith("%)") for c in m["comp"]) and all((" de " in c and c.endswith("%)")) or c.endswith("por vir") for c in m["comp"]),
                   f"{w} px: os compromissos com «N de M realizados (pct%)», e por vir o que não chegou ({m['comp']})")
-            check(m["marca"], f"{w} px: a marca da CorrerIA Code no fim")
+            check(m["marca"], f"{w} px: a marca CorrerIA Code no fim")
             check(m["largura"] <= 0, f"{w} px: nada passa da largura ({m['largura']})")
             # o PDF leva tudo: só o período, o calendário e a cor
             href = await a.evaluate("(el) => el.shadowRoot.querySelector('.rep-pdf').getAttribute('href')")

@@ -68,7 +68,7 @@ class Marca(unittest.TestCase):
     def test_o_alto_e_a_barra_lateral_levam_ao_agora(self):
         # A classe é ir-inicio (a .marca é a marca redonda do Selecionar)
         botao = ('<button type="button" class="{} ir-inicio" data-a="ir" data-v="agora" tabindex="-1" '
-                 'aria-label="Ir para o Agora" title="Agora">${{ICONE_APP}}Odisse<span>IA</span></button>')
+                 'aria-label="OdisseIA: ir para o Agora" title="Agora">${{ICONE_APP}}Odisse<span>IA</span></button>')
         self.assertIn(botao.format("brand"), APP)
         self.assertIn(botao.format("side-brand").replace("Odisse<span>IA</span>", "${CURTO ? '' : html`Odisse<span>IA</span>`}"), APP)  # recolhida, só o ícone
         self.assertNotIn('<span class="brand">', APP)

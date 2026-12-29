@@ -1,6 +1,6 @@
 """Conferir um inventário inteiro e trocar pelo de um arquivo."""
 
-from services import conferencia
+from services import conferencia, touch_tags
 from data import clean, files, restore
 from helpers import text_inventario as text
 from services import attachments as services_attachments
@@ -39,6 +39,7 @@ class Conferencia:
             except (TypeError, ValueError):
                 r["order"] = n
             room_ids.add(r["id"])
+        touch_tags.clean_rooms(data["rooms"])
         item_ids, ligados = set(), set()
         for i in data["items"]:
             if not isinstance(i, dict) or not id_ok(i.get("id")) or not id_ok(i.get("room")) or i["room"] not in room_ids:

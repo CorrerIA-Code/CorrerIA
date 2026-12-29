@@ -76,12 +76,12 @@ async def main():
             check(await fl.get_attribute("aria-expanded") == "true" and await pg.evaluate("localStorage.getItem('resolvia-relatorio-filtros-fechado')") == "false", f"{scheme}: open, and the device keeps it")
             sw = a.locator(".rep-tools .rep-sw input[role=switch]")
             check(await sw.count() == 1 and not await sw.is_checked() and "Mostrar itens" in await a.locator(".rep-tools .rep-sw").inner_text(), f"{scheme}: Mostrar itens, off at first")
-            check(await pg.locator("rel-corpo main > section").count() == 0 and await pg.locator("rel-corpo .graficos").count() == 1, f"{scheme}: off, the counts and the charts without the lists")
+            check(await pg.locator("rel-corpo .relatorio > section").count() == 0 and await pg.locator("rel-corpo .graficos").count() == 1, f"{scheme}: off, the counts and the charts without the lists")
             check("itens=0" in (await a.locator(".rep-tools a.btn").get_attribute("href")), f"{scheme}: off, the PDF without the items")
             await a.locator(".rep-tools .rep-sw").click(); await pg.wait_for_timeout(1200)
             check(await sw.is_checked() and "itens=1" in (await a.locator(".rep-tools a.btn").get_attribute("href")), f"{scheme}: on, the PDF with the items")
             check(await pg.evaluate("localStorage.getItem('resolvia.relatorioItens')") == "true", f"{scheme}: the device keeps it")
-            secs = [s.strip() for s in await pg.locator("rel-corpo main > section h2 span").all_inner_texts()]
+            secs = [s.strip() for s in await pg.locator("rel-corpo .relatorio > section h2 span").all_inner_texts()]
             check(len(secs) >= 2, f"{scheme}: a section per marked list ({secs})")
             card = await pg.evaluate("getComputedStyle(document.querySelector('resolvia-panel').renderRoot.querySelector('rel-corpo').shadowRoot.querySelector('.cab')).backgroundColor")
             lum = sum(int(x) for x in re.findall(r"\d+", card)[:3])
@@ -123,7 +123,7 @@ async def main():
             check(box["width"] <= 360, f"{scheme}: the charts one under the other on the phone ({box['width']:.0f} px)")
             marca = pg.locator("rel-corpo footer.marca")
             check(await marca.count() == 1 and " ".join((await marca.inner_text()).split()) == "CorrerIA Code DESENVOLVIMENTO DE SOFTWARES", f"{scheme}: at the end, CorrerIA Code ({await marca.inner_text()!r})")
-            ia = await pg.locator("rel-corpo .marca .nome i").evaluate("(i) => { const r = i.getRootNode(); return [getComputedStyle(i).color, getComputedStyle(r.querySelector('.cab .wm b')).color, getComputedStyle(r.querySelector('.raio')).transform, r.querySelector('main').lastElementChild.className]; }")
+            ia = await pg.locator("rel-corpo .marca .nome i").evaluate("(i) => { const r = i.getRootNode(); return [getComputedStyle(i).color, getComputedStyle(r.querySelector('.cab .wm b')).color, getComputedStyle(r.querySelector('.raio')).transform, r.querySelector('.relatorio').lastElementChild.className]; }")
             check(ia[0] == ia[1] and ia[2] != "none", f"{scheme}: the IA in the color of the app, the lightning tilted ({ia})")
             check(ia[3] == "marca", f"{scheme}: the mark is the last thing ({ia[3]})")
             app_line = " ".join((await pg.locator("rel-corpo .cab .app").inner_text()).split())
@@ -137,7 +137,7 @@ async def main():
             await a.locator(".rep-fil .pick").nth(1).click(); await pg.wait_for_timeout(1200)
             on = [x.strip() for x in await a.locator('.rep-fil .pick.on[aria-checked="true"]').all_inner_texts()]
             check(on == [opts[1]], f"{scheme}: only the one chosen is marked ({on})")
-            one = await pg.locator("rel-corpo main > section").count()
+            one = await pg.locator("rel-corpo .relatorio > section").count()
             check(one == 1 and "na lista" in await pg.locator("rel-corpo header.cab").inner_text(), f"{scheme}: one list ({one})")
             href = await a.locator(".rep-tools a.btn").get_attribute("href")
             check("/relatorio.pdf?" in href and "lista=todo." in href and "cor=%23" in href, f"{scheme}: the PDF of that list, in the color of the app ({href})")
@@ -188,7 +188,7 @@ async def main():
         a = pg.locator("resolvia-panel")
         # what the report shows, in order: the counts, the charts, the lists
         ORDEM = """(el) => { const so = (e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
-          return [...el.renderRoot.querySelector('rel-corpo').shadowRoot.querySelectorAll('.resumo, .graficos .g h3, main > section h2, .vazio')]
+          return [...el.renderRoot.querySelector('rel-corpo').shadowRoot.querySelectorAll('.resumo, .graficos .g h3, .relatorio > section h2, .vazio')]
             .map((x) => (x.matches('.resumo') ? 'Resumo' : so(x.matches('h2') ? x.firstElementChild : x))); }"""
         async def abre():
             await a.evaluate("(el) => el._go('/relatorio')"); await pg.wait_for_selector("rel-corpo header.cab", timeout=8000); await pg.wait_for_timeout(500)

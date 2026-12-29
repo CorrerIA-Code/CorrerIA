@@ -493,12 +493,12 @@ describe("1.159.0: a barra lateral", () => {
     assert.doesNotMatch(h, /Buscar|side-h|Remédios|Compromissos|side-busca/);
     assert.deepEqual([...h.matchAll(/<span>([^<]+)<\/span><\/button>/g)].map((m) => m[1]).filter((x) => !/^\d|^IA$/.test(x)), ["Agora", "Calendário", "Rotinas", "Recompensas", "Gráficos", "Relatório", "Mais"]);
     assert.match(h, /class="sm-day  [^"]*all-done" aria-label="Terça, 1 de dezembro: 1 evento, tudo feito"/);
-    assert.match(h, /class="sm-day  [^"]*left" aria-label="Ontem: 1 evento, algo ficou para trás"/);
+    assert.match(h, /class="sm-day  [^"]*left" aria-label="Ontem, quarta, 2 de dezembro: 1 evento, algo ficou para trás"/);
     assert.match(h, /class="sm-day[^"]* away [^"]*" aria-label="Quarta, 9 de dezembro \(férias\): 1 evento"/);
-    assert.match(h, /aria-label="Hoje: 1 evento"[^>]*><span class="num">3<\/span><span class="dots"><i style="background:/);
+    assert.match(h, /aria-label="Hoje, quinta, 3 de dezembro: 1 evento" aria-pressed="false" aria-current="date"[^>]*><span class="num">3<\/span><span class="dots"><i style="background:/);
     let aberto = null;
     app._openDay = (d) => (aberto = d.getDate());
-    click(v, /^Ontem: 1 evento/);
+    click(v, /^Ontem, quarta, 2 de dezembro: 1 evento/);
     assert.equal(aberto, 2);
     app._desk = true;
     assert.doesNotMatch(text(app._renderMenu()), /Rotinas Rotinas, remédios/, "the computer: Rotinas only on the sidebar");

@@ -58,6 +58,9 @@ export function doseVerb(who, me, long = false) {
   return long && who ? `${who} tomou` : "Tomado";
 }
 
+/** O nome do botão de uma dose para o leitor de tela: "Tomei: Magnésio" ou, de outra pessoa, "Tomado: Magnésio, Mimi". */
+export const doseName = (verb, { summary, who }) => (verb === "Tomado" && who ? `${verb}: ${summary}, ${who}` : `${verb}: ${summary}`);
+
 /** Where a maintenance is done, as words: its equipments ("Ar-condicionado, Geladeira") or its rooms. */
 export function placeText(m) {
   const equips = namesOf(m.equips, m.equip);

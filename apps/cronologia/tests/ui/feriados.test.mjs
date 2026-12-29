@@ -63,7 +63,7 @@ describe("os feriados na tela", () => {
     app._cursor = new Date(2026, 10, 2);
     let h = render(app.render()).html;
     assert.match(h, /class="cell [^"]*\bfer\b[^"]*" title="Finados"/);
-    assert.match(h, /aria-label="Hoje, feriado: Finados/);
+    assert.match(h, /aria-label="Hoje, segunda, 2 de novembro, feriado: Finados/);
     assert.match(h, /<div class="fer-linha">.*Feriado · Finados/s);
     for (const modo of ["semana", "3dias", "dia"]) {
       app._setMode(modo);

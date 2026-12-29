@@ -77,6 +77,10 @@ Em `phone/src/main/java/br/com/correria/app/`:
   quando muda e de 15 em 15 minutos. No site, é o `site/app/lib/device.js`.
 - `Demonstracao.kt`: a casa inventada, em `assets/demonstracao`: começa em `correria/`, e o endereço de uma tela sem arquivo abre o `index.html` mais perto. Ela
   é outro site para o navegador, com os dados apagados ao entrar e ao sair, e o que não está na pasta não existe: nenhum pedido sai do celular.
+- As etiquetas de encostar (NFC): `TagCode.kt`, o que vai na etiqueta (só um código sorteado, no tipo `application/vnd.correria.etiqueta`) e quando ela é gravada;
+  `TagReader.kt`, o Ler agora de uma tela (`window.CorreriaNfc`, no `assets/pagina.js`; os passos são do `shared/web/tag-reader.js`); `TagTouch.kt`, o que abre quando uma nossa é
+  encostada fora dele; `TouchQueue.kt`, os toques que esperam a internet, com a hora e o número de cada um, por até 7 dias. No site, é o `site/app/lib/tag-touch.js`, que
+  pergunta ao CronologIA e ao InventarIA o que o código faz. Celular sem NFC instala e usa o resto.
 - `Compartilhar.kt`: o Compartilhar do Android. `Baixar.kt`: os arquivos vão para Downloads. `Voz.kt` (em `shared`): a voz da Conversa (`window.CorreriaApp`: `falar`, `calar` e
   `falando`), porque o WebView não tem a dele. O compartilhar, a tela acesa e o imprimir, que faltam no WebView, também são do `assets/pagina.js`. `Visual.kt`: os botões, os cartões e os campos das telas daqui, com as medidas da família.
 
@@ -85,10 +89,10 @@ O registro do Android nunca diz o endereço, a sessão, a posição, uma medida 
 ## Testes
 
 A ação **CorrerIA - Android** (`.github/workflows/android.yml`) monta os dois APKs, roda os testes e prova o aplicativo num Android 12 e num Android 15, contra o site
-de verdade com uma casa inventada (`tests/house.mjs`), nos três jeitos dele: sem o Home Assistant, com a base nele e com ele só para os aparelhos. As fotos da tela ficam na execução. Um push num ramo `test-android…` roda tudo sem publicar nada.
+de verdade com uma casa inventada (`tests/house.mjs`), nos três jeitos dele: sem o Home Assistant, com a base nele e com ele só para os aparelhos. As fotos da tela ficam na execução, e em cada tela fotografada, também as do relógio, roda a conferência de acessibilidade do Google (`shared/androidTest`). Um push num ramo `test-android…` roda tudo sem publicar nada.
 
 O do relógio passa por um relógio redondo (Android 14) e um quadrado (Android 11), com o site e o CorrerIA de verdade (`tests/correria.py`) e os apps de
-mentira. O que o emulador não tem: o celular ao lado (o teste entrega o recado no lugar dele), a voz do Google (o teste responde por ela) e o som.
+mentira. Uma etiqueta é o intent `NDEF_DISCOVERED` (`TagTouchTest.kt`): o emulador não tem NFC, e gravar uma de verdade só se prova num celular. O que o emulador também não tem: o celular ao lado (o teste entrega o recado no lugar dele), a voz do Google (o teste responde por ela) e o som.
 
 Com o Android SDK na máquina, de dentro desta pasta: `gradle testDebugUnitTest lintDebug assembleRelease assembleDebug assembleDebugAndroidTest`, e
 `bash tests/phone.sh` (celular) ou `bash tests/watch.sh` (relógio) com um emulador ligado.

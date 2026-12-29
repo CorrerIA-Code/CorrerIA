@@ -254,7 +254,7 @@ class InventarioFalso:
 
 
 class ComprouAvisaOInventario(Cenario):
-    """O Comprei hoje (da tela e da CorrerIA) recomeça a Reposição do item e avisa o InventarIA."""
+    """O Comprei hoje (da tela e do CorrerIA) recomeça a Reposição do item e avisa o InventarIA."""
 
     def setUp(self):
         super().setUp()

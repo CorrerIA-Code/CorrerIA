@@ -200,7 +200,7 @@ export const ShelfScreen = (Base) => class extends Base {
                   // 1.82.0 / 1.95.2: o horário que já passou hoje (antes da hora atual, mesmo fora de um horário ativo) fica apagado, com o ✓ verde
                   const isCur = !!cur && cur.min === g.min;
                   const passou = !isCur && g.min < min;
-                  return html`<button class="day-row ${isCur ? "on" : ""} ${passou ? "passou" : ""}" style=${this._cv(eb)} @click=${() => this._openPage(eb.id, e.page || null)}>
+                  return html`<button class="day-row ${isCur ? "on" : ""} ${passou ? "passou" : ""}" aria-current=${isCur ? "time" : "false"} style=${this._cv(eb)} @click=${() => this._openPage(eb.id, e.page || null)}>
                     <b>${fmtMin(e.min)}</b><span class="dot"></span>
                     <span class="grow"><span class="label">${eb.name}</span><span class="hint">${why}</span></span>
                     ${isCur ? html`<span class="now-tag">agora</span>` : passou ? html`<span class="feito" aria-label="Já passou">${icon("check")}</span>` : icon("chevron-right")}

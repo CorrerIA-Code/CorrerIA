@@ -57,7 +57,7 @@ if __name__ == "__main__":
     rolam = sorted({n for (n, w), r in regua.vistos.items() if r.get("alto", 0) > 60})
     for e in erros: print("FAIL " + e)
     if len(rolam) < 5: erros.append("poucas"); print(f"FAIL poucas janelas compridas para medir ({rolam})")
-    mais, vezes = avisos()
+    mais, vezes = avisos() if os.environ.get("SCREEN_READER") != "only" else ([], 0)
     for e in mais: print("FAIL " + e)
     erros += mais
     print(f"{len(erros)} FAILED" if erros else f"{len(JANELAS) * 3 + vezes} checks passed ({len(rolam)} janelas rolam)")

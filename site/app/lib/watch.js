@@ -39,8 +39,8 @@ export async function doRelogio(portao, req, res, rota) {
   if (!app) throw new Recusa("O CorrerIA não está neste site.", 404);
   let r, d;
   try {
-    // só o que é daqui vai adiante: a chave do relógio fica no site
-    r = await fetch(`${app.url}/api/relogio/${rota}`, { method: metodo, body: corpo, redirect: "error", signal: AbortSignal.timeout(ESPERA),
+    // só o que é daqui vai adiante: a chave do relógio fica no site, e a rota sai da lista
+    r = await fetch(`${app.url}/api/relogio/${Object.keys(NO_APP).find((known) => known === rota)}`, { method: metodo, body: corpo, redirect: "error", signal: AbortSignal.timeout(ESPERA),
       headers: { ...(corpo ? { "content-type": "application/json" } : {}), ...portao._deQuem(req, app, quem) } });
     d = await r.json();
   } catch (e) {

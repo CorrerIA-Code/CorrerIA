@@ -88,6 +88,8 @@
     apagar_dias: (v) => (E.apagar_dias = v),
     recolher: (v) => (E.recolher = v),
     backup_auto: (v) => (E.backup_auto = v),
+    cheia: (v) => (E.cheia = v),
+    spotify_on: (v) => (E.spotify.on = v),
   };
   D.grava["api/config"] = (c) => {
     const nomes = Object.keys(c);
@@ -95,4 +97,50 @@
     for (const k of nomes) OPCOES[k](c[k]);
     return E;
   };
+
+  // a Tela cheia, com o CronologIA daqui ao lado, e o Spotify com músicas, capas e aparelhos inventados: nada é pedido ao Spotify, e nada toca
+  Object.assign(E, { cheia: true, painel: "../cronologia/?painel=1&conversa=1", painel_cabecalho: true, spotify: { on: true } });
+  const SPOTIFY = "https://open.spotify.com/";
+  const cover = (back, front, shape) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="${back}"/><g fill="${front}">${shape}</g></svg>`)}`;
+  const VARANDA = cover("#1f4e5f", "#f4b942", '<circle cx="150" cy="120" r="62"/><path d="M0 220q75-40 150 0t150 0v80H0z"/>'), QUINTAL = cover("#7a3b2e", "#f7e3c5", '<path d="M150 50 250 230H50z"/><circle cx="150" cy="175" r="26" fill="#7a3b2e"/>'),
+    MARES = cover("#23395b", "#8ecae6", '<path d="M0 90q50-34 100 0t100 0 100 0v40q-50 34-100 0t-100 0-100 0zM0 190q50-34 100 0t100 0 100 0v40q-50 34-100 0t-100 0-100 0z"/>'), FESTA = cover("#5b2a86", "#ffd166", '<circle cx="90" cy="100" r="34"/><circle cx="200" cy="80" r="22"/><circle cx="220" cy="190" r="44"/><circle cx="110" cy="210" r="26"/>');
+  const song = (n, name, by, art, seconds) => ({ uri: `spotify:track:exemplo0000${n}`, kind: "track", name, by: by.map((x) => ({ name: x, link: SPOTIFY })), cover: art, link: SPOTIFY, duration: seconds * 1000, context: "" });
+  const SONGS = [song(1, "Café na Janela", ["Banda do Quintal", "Dona Inventada"], VARANDA, 208), song(2, "Domingo de Chuva", ["Os Vizinhos de Cima"], QUINTAL, 187), song(3, "Barco de Papel", ["Marés de Março"], MARES, 241), song(4, "Dança da Cozinha", ["Trio Fogão a Lenha"], FESTA, 196)];
+  const LISTS = [["Faxina de sábado", "Ana", FESTA], ["Jantar com calma", "Ana", VARANDA], ["Viagem de carro", "Beto", MARES], ["Para acordar", "Ana", QUINTAL]]
+    .map(([name, by, art], n) => ({ uri: `spotify:playlist:exemplo0000${n}`, kind: "playlist", name, by: [{ name: by, link: SPOTIFY }], cover: art, link: SPOTIFY, duration: 0, context: "" }));
+  const DEVICES = [{ id: "exemplo-tv", name: "TV da sala", kind: "tv", volume: 45 }, { id: "exemplo-caixa", name: "Caixa da cozinha", kind: "speaker", volume: 60 }, { id: "exemplo-celular", name: "Celular da Ana", kind: "smartphone", volume: 80 }];
+  const music = { at: 0, device: DEVICES[0], playing: true, progress: 74000, since: Date.now() };
+  const position = () => (music.playing ? (music.progress + Date.now() - music.since) % SONGS[music.at].duration : music.progress);
+  const change = (what) => (Object.assign(music, { progress: position(), since: Date.now() }, what), { ok: true });
+  const skip = (by) => change({ at: (music.at + by + SONGS.length) % SONGS.length, progress: 0, playing: true });
+  const account = { client: "••••cdef", linked: true, expired: false, house: true, house_name: "Ana", playing_name: "Ana", loopback: "http://127.0.0.1:8099/spotify", https: "" };
+  Object.assign(D.le, {
+    "api/spotify/account": () => account,
+    "api/spotify/playback": () => ({ playing: music.playing, progress: position(), track: SONGS[music.at], device: { ...music.device, active: true }, blocked: { next: false, previous: false, seek: false } }),
+    "api/spotify/devices": () => ({ devices: DEVICES.map((d) => ({ ...d, active: d === music.device })) }),
+    "api/spotify/playlists": () => ({ items: LISTS, more: SPOTIFY }),
+    "api/spotify/search": (rota) => {
+      const q = semAcento(new URLSearchParams(rota.split("?")[1] || "").get("q")), has = (x) => semAcento(`${x.name} ${x.by.map((b) => b.name)}`).includes(q);
+      return { groups: [{ kind: "track", items: SONGS.filter(has) }, { kind: "playlist", items: LISTS.filter(has) }].filter((g) => g.items.length), more: SPOTIFY };
+    },
+  });
+  const spotify = {
+    play: (c) => (c.uri ? change({ at: Math.max(0, SONGS.findIndex((s) => s.uri === c.uri)), progress: 0, playing: true }) : change({ playing: true })),
+    pause: () => change({ playing: false }),
+    next: () => skip(1),
+    previous: () => skip(-1),
+    volume: (c) => ((music.device.volume = c.value), { ok: true }),
+    transfer: (c) => change({ device: DEVICES.find((d) => d.id === c.device) || music.device }),
+    share: (c) => Object.assign(account, { house: c.on, house_name: c.on ? "Ana" : "" }),
+    unlink: () => Object.assign(account, { linked: false, house: false, house_name: "" }),
+    forget: () => Object.assign(account, { client: "", linked: false, house: false, house_name: "" }),
+  };
+  for (const [name, answer] of Object.entries(spotify)) D.grava[`api/spotify/${name}`] = answer;
+  // o tocador de verdade viria do Spotify: aqui, um que diz logo que esta tela não toca
+  window.Spotify = { Player: class {
+    addListener(name, tell) { if (name === "initialization_error") this.tell = tell; }
+    connect() { setTimeout(this.tell, 50); }
+    disconnect() {}
+    activateElement() {}
+  } };
 })();

@@ -43,11 +43,13 @@ const shared = {
       });
       return { contents: chained(path, `${text}\n${lines.join("\n")}\n`), loader: "js" };  // no fim, para as linhas ficarem as do arquivo
     });
-    // O Lit vem reduzido, com nomes de uma letra: numa função só dele, o S e o D do app continuam S e D (os testes os pedem pelo nome).
+    // O Lit vem reduzido, com nomes de uma letra: numa função só dele, o S e o D do app continuam S e D (os testes os pedem pelo nome). O render do Lit
+    // vira lit_render, para o do app continuar render; os outros ficam (os testes do InventarIA pedem o html).
     b.onLoad({ filter: /[\\/]web[\\/]vendor[\\/]lit-all\.min\.js$/ }, ({ path }) => {
       const text = readFileSync(path, "utf8"), end = /export\{([^}]*)\};/.exec(text), inside = new Map(end[1].split(",").map((x) => x.split(" as ").reverse()));
       const used = /import \{([^}]*)\} from "\.\.\/vendor\/lit-all\.min\.js"/.exec(readFileSync(join(web, "shared", "lit.js"), "utf8"))[1].split(",").map((x) => x.trim());
-      return { contents: `const lit = (() => {\n${text.slice(0, end.index)}\nreturn { ${used.map((n) => `${n}: ${inside.get(n)}`).join(", ")} };\n})();\n${used.map((n) => `export const ${n} = lit.${n};`).join("\n")}\n`, loader: "js" };
+      const own = (n) => (n === "render" ? "lit_render" : n);
+      return { contents: `const lit = (() => {\n${text.slice(0, end.index)}\nreturn { ${used.map((n) => `${n}: ${inside.get(n)}`).join(", ")} };\n})();\n${used.map((n) => `const ${own(n)} = lit.${n};`).join("\n")}\nexport { ${used.map((n) => `${own(n)} as ${n}`).join(", ")} };\n`, loader: "js" };
     });
   },
 };
@@ -61,6 +63,7 @@ await build({
   target: ["chrome100", "safari15", "firefox100"],
   legalComments: "none",
   logLevel: "warning",
+  logOverride: { "direct-eval": "silent" },  // o do GerencIA, só nos testes: pede uma função da tela pelo nome
   plugins: [shared],
   // O Lit avisa no console que veio num arquivo só, a não ser que isto venha antes.
   banner: { js: `/* Feito por tools/build_web.mjs com apps/${app}/web (a entrada é o main.js), mais o Lit (BSD-3). Não edite aqui. */\n"use strict";\nwindow.litDisableBundleWarning = true;` },

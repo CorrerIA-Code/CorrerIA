@@ -1211,7 +1211,7 @@ hora_de_repor, para_repor=…)` faz as contas (`comparacoes`, `pago_acima`, `eco
 (`blocos`: id, título, pergunta, sinal, frase, o `vazio` (o que falta), desenho, legenda) e o `resumo`. `para_tela(d, larg,
 cheia)` desenha o SVG (`svg`, com `var(--accent)` e `var(--deal)`, as cores do tema) na largura do cartão da página (1.144.0:
 a letra fica com 12 px em qualquer tela), `gerar_pdf` faz o PDF pelo `pdf.py` (A4, o cartão do
-app, os números, os blocos, os itens com `itens=True`, a marca da CorrerIA Code no pé) e `indicadores(d, com_graficos)` o
+app, os números, os blocos, os itens com `itens=True`, a marca CorrerIA Code no pé) e `indicadores(d, com_graficos)` o
 JSON do CorrerIA (com `graficos`, as séries em poucas linhas; menos de 6 KB).
 
 No servidor, `dados_graficos(cfg, of, hoje)` lê documento `pagos`, documento `precos_dia` (o `_anotar_precos` guarda agora a média

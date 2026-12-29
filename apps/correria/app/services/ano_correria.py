@@ -179,24 +179,30 @@ def gerar_pdf(dados, cor="#FF5A4F", agora=None):
             k = 1 - k
         if cols[k] + h > fim:
             doc.nova_pagina()
-            doc.texto(M, M + 10, f"{TITULO} · {dados['ano']} · CorrerIA", 9, False, muted)
+            with doc.artifact():
+                doc.texto(M, M + 10, f"{TITULO} · {dados['ano']} · CorrerIA", 9, False, muted)
             cols, k = [M + 26, M + 26], 0
         x, y = M + k * (cw + vao), cols[k]
         doc.retangulo(x, y, cw, h, borda=line, fundo=(1, 1, 1), esp=0.8, raio=10)
         doc.icone_quadro(x + 14, y + 13, 19, ICONES[c["app"]] if c["app"] in ICONES else relatorio.ICONES["check"], T, claro)
         nome = c["nome"]
-        doc.texto(x + 40, y + 27, nome[:-2], 12.5, True, ink)
-        doc.texto(x + 40 + pdf.largura(nome[:-2], 12.5, True), y + 27, nome[-2:], 12.5, True, T)
+        with doc.tag("H2"):
+            doc.texto(x + 40, y + 27, nome[:-2], 12.5, True, ink)
+            doc.texto(x + 40 + pdf.largura(nome[:-2], 12.5, True), y + 27, nome[-2:], 12.5, True, T)
         n = milhar(c["n"])
-        doc.texto(x + 14, y + 57, n, 22, True, ink)
-        doc.texto(x + 14 + pdf.largura(n, 22, True) + 6, y + 57, c["unidade"], 10, False, muted)
+        with doc.tag("P"):
+            doc.texto(x + 14, y + 57, n, 22, True, ink)
+            doc.texto(x + 14 + pdf.largura(n, 22, True) + 6, y + 57, c["unidade"], 10, False, muted)
         yy = y + 68
         if barras:
             mx, bw = max(c["meses"]), (cw - 28 - 11 * 4) / 12
+            meses = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
+            doc.begin("Figure", alt="Por mês: " + "; ".join(f"{m}, {v}" for m, v in zip(meses, c["meses"]) if v))
             for i, v in enumerate(c["meses"]):
                 bx, alt = x + 14 + i * (bw + 4), max(2, 30 * v / mx) if v else 1
                 doc.retangulo(bx, yy + 30 - alt, bw, alt, fundo=cor_rgb if v else bg, raio=min(2, alt / 2))
                 doc.texto(bx + bw / 2, yy + 40, "JFMAMJJASOND"[i], 7, False, muted, "centro")
+            doc.end()
             yy += 50
         for ln in ls:
             doc.texto(x + 14, yy + 9, ln, 9.5, False, ink)

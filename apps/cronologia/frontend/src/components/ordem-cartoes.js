@@ -19,7 +19,7 @@ export function ordemJanela(host, icon, { note, rows, drop, reset = null, show =
         (r) => html`<li class="row nc-row ${r.sub || r.off ? "off" : ""}" data-card=${r.id}>
           <span class="tile">${icon(r.ic)}</span>
           <div class="grow"><div class="label">${r.name}</div>${r.sub ? html`<div class="hint">${r.sub}</div>` : nothing}</div>
-          <button class="icon-btn grip" tabindex="-1" aria-label="Arrastar ${r.name}" title="Arrastar para mudar a ordem" @pointerdown=${(e) => host._cardDragStart(e, drop)} @click=${(e) => e.preventDefault()}>${icon("grip-vertical")}</button>
+          <button class="icon-btn grip" tabindex="-1" aria-label="Arrastar ${r.name}" title="Arrastar para mudar a ordem" @pointerdown=${(e) => host._cardDragStart(e, drop)} @row-move=${(e) => host._cardDragStart(e, drop)} @click=${(e) => e.preventDefault()}>${icon("grip-vertical")}</button>
           ${show
             ? html`<label class="switch"><input type="checkbox" switch role="switch" .checked=${!r.off} @change=${(e) => show(r.id, e.target.checked)} aria-label=${`Mostrar ${r.name}`} /><span class="track"></span></label>`
             : nothing}

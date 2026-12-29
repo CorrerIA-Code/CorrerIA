@@ -791,6 +791,41 @@ Para procurar pelo nome, precisa de uma chave grátis, que vale até 100 buscas 
 3. Em [Credenciais](https://console.cloud.google.com/apis/credentials), toque em **Criar credenciais > Chave de API** e, nas **Restrições de API**, escolha só a **YouTube Data API v3**.
 4. Em **Configurações › Integrações › YouTube**, cole e toque em **Salvar e testar**.
 
+### Spotify na Tela cheia
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/spotify.webp" width="520" alt="O Spotify na Tela cheia"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/spotify-ajustes.webp" width="260" alt="O cartão Spotify"></p>
+
+Ligue em **Configurações › Opções › Tela cheia › Spotify** (desligado de início). O botão abre o Spotify no lugar da Conversa: a capa, a música, os botões, o volume, as playlists e a busca. O Spotify só toca por aqui com uma conta **Premium**.
+
+- **Onde tocar** manda a música para a TV, a caixa de som ou o celular com o Spotify aberto na mesma conta. Com **Nesta tela**, o som sai da própria Tela cheia.
+- **Recolher** com a música tocando deixa a capa e os botões numa barra embaixo, e o painel continua à vista. **Parar e fechar** para a música desta tela.
+- Abrir o YouTube pausa o Spotify, e abrir o Spotify fecha o vídeo.
+- **Nesta tela** só aparece pelo endereço que começa com https. No aplicativo do Android, depende do celular ou do tablet: quando não dá, o cartão abre em **Onde tocar** e diz o motivo.
+- A IA não vê nem controla a música: as regras do Spotify não deixam. O CorrerIA também não guarda o que você ouve.
+
+A casa cria a chave dela no Spotify, uma vez só. Quem administra faz isto:
+
+1. Em **Configurações › Integrações › Spotify**, toque em **Copiar**, no **Endereço de volta**.
+2. Abra o [Spotify for Developers](https://developer.spotify.com/dashboard), entre com a conta Premium e toque em **Create app**.
+3. Em **App name** e **App description**, escreva «Música da casa». O nome não pode ter a palavra Spotify.
+4. Em **Redirect URIs**, cole o endereço de volta e toque em **Add**.
+5. Se a página perguntar o que você vai usar, marque **Web API** e **Web Playback SDK**.
+6. Aceite os termos e toque em **Save**.
+7. Copie o **Client ID**, cole no CorrerIA e toque em **Salvar**. O Client Secret não é preciso.
+
+Depois, cada pessoa entra com a conta dela:
+
+1. Para uma conta que não é a de quem criou a chave, abra **User Management** no site do Spotify e ponha o nome e o e-mail dela. Cabem cinco.
+2. No CorrerIA, com o login da própria pessoa, toque em **Entrar com o Spotify** e aceite.
+3. Ligue **Tocar na Tela cheia da casa** na conta que toca para todos. A primeira conta já vem ligada. Quem usa a Tela cheia vê as playlists dessa conta.
+
+- **Endereço de volta**: o Spotify só aceita um endereço que começa com https. Se você abre o CorrerIA pelo endereço da rede de casa (como 192.168.0.10), entre uma vez pelo endereço https. Depois, qualquer tela da casa usa a conta.
+- **Sem um endereço https**: use o endereço que o cartão mostra, com 127.0.0.1. No fim do login, a página não abre, e tudo bem: copie o endereço inteiro da barra, cole em **Endereço copiado** e toque em **Concluir**. Pelo endereço da rede, a música toca só em outro aparelho.
+- **Invalid redirect URI**: o endereço em **Redirect URIs** tem de ser igual ao **Endereço de volta**, letra por letra.
+- O acesso vale até seis meses. Quando vence, o cartão pede para entrar de novo.
+- **Sair da conta** apaga o acesso na hora. **Apagar o Client ID** tira todos. Para tirar a permissão também no Spotify, abra a [página de aplicativos da conta](https://www.spotify.com/account/apps/).
+- O Spotify deixa usar só em casa, sem cobrar e sem tocar em lugar aberto ao público.
+
 ### Chrome virtual
 
 Um Chrome inteiro dentro do CorrerIA, mostrado no lugar do YouTube, com o login que fica. Só nos computadores Intel/AMD. Ligue em **Configurações › Opções › Tela cheia › Chrome virtual** (desligado de início).
@@ -952,6 +987,8 @@ Passe o mouse num botão: ele mostra a tecla dele.
 - **Esc**: fecha a janela aberta.
 - **Tab**: passa pelos campos e botões. Pula o **Abrir tudo**, o **Fechar tudo**, o X das janelas, a alça de arrastar, a lixeira de uma linha e a lista embaixo do **Procurar**.
 - **Setas**: do **Procurar**, a seta para baixo vai ao primeiro da lista e passa por todos. Para cima, no primeiro, volta ao campo. Para o lado, anda entre os botões da linha. O **Enter** abre.
+- **Alt com as setas para cima e para baixo**: muda a linha de lugar, onde há a alça de arrastar. Vale com o foco em qualquer coisa da linha.
+- **Alt+Delete**: toca na lixeira da linha onde você está.
 
 Clicar numa aba já põe o cursor no **Procurar** dela. O contorno do foco só aparece quando você anda pelo teclado.
 
@@ -1021,7 +1058,7 @@ Fora do Home Assistant, o cartão não aparece. No site próprio, use o aplicati
 
 **Mais › Sobre**, a última linha do Mais, mostra:
 
-- quem faz o app: a **CorrerIA Code**;
+- quem faz o app: **CorrerIA Code**;
 - as **Novidades da versão**: o que mudou nesta e, em **Versões anteriores**, nas cinco de antes;
 - os outros apps da família, cada um com uma linha e o link para o GitHub;
 - **Relatar problema**: abre o formulário no GitHub, já com o módulo e a versão;

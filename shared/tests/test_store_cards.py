@@ -2,9 +2,8 @@
 import os
 import sys
 import tempfile
-import unittest
+import unittest.mock
 from pathlib import Path
-from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -17,7 +16,7 @@ class StoreCards(unittest.TestCase):
             card = Path(folder) / "apps" / "teste" / "config.yaml"
             card.parent.mkdir(parents=True)
             card.write_text(text, encoding="utf-8")
-            with mock.patch.object(check, "ROOT", folder):
+            with unittest.mock.patch.object(check, "ROOT", folder):
                 return [x.split(os.sep)[-1] for x in check.store_cards()]
 
     def test_a_colon_needs_quotes(self):

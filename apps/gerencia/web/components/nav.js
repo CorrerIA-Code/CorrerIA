@@ -55,7 +55,7 @@ export function pintarLado() {
   // O data-caminho do abanova.js
   const noRel = tab === 'mais' && (maisTela() === 'relatorio' || maisTela() === 'graficos');
   const link = (k, n, i) => `<button class="side-link" data-a="tab" data-v="${k}" data-caminho="/${k === 'inicio' ? 'agora' : k}"${tab === k && !(k === 'investimentos' && itemAberto) && !(k === 'mais' && noRel) ? ' aria-current="page"' : ''}${k === 'inicio' ? falaAgora() : ''}${dicaLado(n)}>${ic(i)}<span>${n}</span>${k === 'inicio' ? seloAgora() : ''}</button>`;
-  let h = `<div class="side-alto"><button type="button" class="side-brand marca" data-a="tab" data-v="inicio" tabindex="-1" aria-label="Ir para o Agora" title="Agora">${iconeApp()}${CURTO ? '' : 'Gerenc<span>IA</span>'}</button>${dobraLado()}</div><nav class="side-nav" aria-label="Seções">
+  let h = `<div class="side-alto"><button type="button" class="side-brand marca" data-a="tab" data-v="inicio" tabindex="-1" aria-label="GerencIA: ir para o Agora" title="Agora">${iconeApp()}${CURTO ? '' : 'Gerenc<span>IA</span>'}</button>${dobraLado()}</div><nav class="side-nav" aria-label="Seções">
     ${link('inicio', 'Agora', 'clock')}
     ${/* Sem o Buscar; a tecla / continua */ ''}
     ${/* Sem o número das atrasadas */ ''}    ${link('caixa', 'Caixa', 'fluxo')}

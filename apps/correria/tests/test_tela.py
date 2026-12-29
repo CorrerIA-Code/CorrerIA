@@ -15,7 +15,7 @@ import unittest.mock as mock
 
 from playwright.sync_api import sync_playwright
 
-from tests.base import importar_servidor, AppFalso, MetaFalsa, ServidorFalso, ANA, apagar_pasta, remover, esperar_quadro
+from tests.base import importar_servidor, AppFalso, MetaFalsa, ServidorFalso, ANA, apagar_pasta, remover, esperar_quadro, without_comments
 S = importar_servidor()
 from integrations import apps  # noqa: E402
 
@@ -1617,7 +1617,8 @@ class Tela(unittest.TestCase):
         self.pg.click('#qd-meio_baixo .chip[data-v="30"]')  # com dois no bloco, o tempo de um para o outro
         self.pg.wait_for_selector('#qd-meio_baixo .chip[data-v="30"][aria-checked="true"]')
         self.assertEqual(S.ler_config()["quadro"]["trocas"]["meio_baixo"], 30)
-        # A alça em cada quadro, sem o Subir
+        # A alça só onde há com quem trocar (sozinho no lugar, ela não levava a nada), sem o Subir
+        self.assertEqual(self.pg.eval_on_selector_all(".qd-bloco", "(bs) => bs.map(b => [b.querySelectorAll('.qd-lista').length, b.querySelectorAll('.qd-lista .grip').length]).filter(([l, g]) => g !== (l > 1 ? l : 0))"), [])
         self.assertEqual(self.pg.locator('.qd-lista [data-a="qd-mover"]').count(), 0)
         self.arrastar('#qd-meio_baixo .qd-lista[data-qd="placar"] .grip', '#qd-meio_baixo .qd-lista[data-qd="energia"]')
         self.pg.wait_for_function("document.querySelector('#qd-meio_baixo .qd-lista').dataset.qd === 'placar'")
@@ -1756,7 +1757,7 @@ parent.postMessage({painel: 'pronto'}, location.origin);
         fr = self.frame_do_painel()
         fr.wait_for_function("() => window.__c.length >= 1")
         self.assertEqual(fr.evaluate("window.__c.at(-1)"), {"aberta": False, "novidade": False, "novas": 0, "pedir": True, "recolher_ms": 180000, "adicionar": True,
-                                                                "fixa": False, "youtube": False, "youtube_aberto": False},
+                                                                "fixa": False, "youtube": False, "youtube_aberto": False, "spotify": False, "spotify_aberto": False},
                          "conta ao painel: recolhida; 1.51.0: a linha de pedido vale; 1.85.0: o Recolher (3 minutos de início), para as Anotações; "
                          "1.120.0: o YouTube (desligado de início)")
         caixa = lambda sel: self.pg.locator(sel).bounding_box()
@@ -1893,7 +1894,7 @@ parent.postMessage({painel: 'pronto'}, location.origin);
         self.pg.click('[data-a="ch-enviar"]')
         self.pg.wait_for_selector(".ch-msg.ia .ch-bolha p")
         self.assertEqual(self.texto(".ch-msg.eu .ch-bolha"), "Quanto gastei?")
-        self.assertEqual(self.pg.inner_html(".ch-msg.ia .ch-bolha"), "<p>Você gastou <b>R$&nbsp;123,45</b>, Você.</p><ul><li>Mercado: R$&nbsp;100,00</li><li>Farmácia: R$&nbsp;23,45</li></ul>",  # O espaço que não quebra
+        self.assertEqual(without_comments(self.pg.inner_html(".ch-msg.ia .ch-bolha")), "<p>Você gastou <b>R$&nbsp;123,45</b>, Você.</p><ul><li>Mercado: R$&nbsp;100,00</li><li>Farmácia: R$&nbsp;23,45</li></ul>",  # O espaço que não quebra
                          "negrito e lista do jeito do WhatsApp")
         self.assertEqual(self.texto(".ch-app"), "GerencIA")
         self.assertEqual(self.pg.input_value("#ch-txt"), "")
@@ -2804,7 +2805,7 @@ parent.postMessage({painel: 'pronto'}, location.origin);
 
     def test_1_108_relatorio_no_padrao_da_familia(self):
         """O cabeçalho dos relatórios dos apps (a faixa, o ícone, Correr**IA** · o que é, o título, a contagem e quando), os números e, no fim, a
-        marca da CorrerIA Code como no Sobre."""
+        marca CorrerIA Code como no Sobre."""
         from datetime import datetime, timedelta
         from tests.test_rondas import AppDaRonda, ferr, COM_COMODO
         a = AppDaRonda("InventarIA", [ferr("resumo"), ferr("buscar_itens", COM_COMODO)],
@@ -2881,7 +2882,7 @@ parent.postMessage({painel: 'pronto'}, location.origin);
         # o servidor: historico=0 sem o Histórico (o PDF também); sem o parâmetro, como antes
         n = lambda q: self.pg.evaluate(f"fetch('api/relatorio{q}').then(r => r.json()).then(j => j.historico.length)")
         self.assertEqual([n("?historico=0"), n("?historico=1"), n("")], [0, 2, 2])
-        # no fim, a marca da CorrerIA Code (o raio no quadrado inclinado, Correr**IA** Code, desenvolvimento de softwares)
+        # no fim, a marca CorrerIA Code (o raio no quadrado inclinado, Correr**IA** Code, desenvolvimento de softwares)
         marca = self.pg.locator("#app > .rel-marca")
         self.assertEqual(marca.count(), 1)
         self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#app > *')].slice(-2).map(e => e.className)"), ["rel-marca", "ordem-fim"], "a marca e, 1.166.0, a Ordem dos cartões")
@@ -3472,7 +3473,8 @@ parent.postMessage({painel: 'pronto'}, location.origin);
         self.pg.click(f'{cabs}[data-v="prontas"]')
         self.assertEqual((self.pg.locator(".ch-ed-lin").count(), self.pg.locator("#ch-ed-txt").count()), (0, 0), "as duas fechadas")
         self.assertEqual(self.pg.locator(".ch-ed-bts .btn").count(), 2, "Padrão e Pronto ficam")
-        girada = self.pg.evaluate("getComputedStyle(document.querySelector('[data-v=\"mais\"] .dobra-ic')).transform")
+        # a seta é a mesma e gira: a posição dela vale quando a animação acaba
+        girada = self.pg.evaluate("""async () => { const s = document.querySelector('[data-v="mais"] .dobra-ic'); await Promise.all(s.getAnimations().map(a => a.finished)); return getComputedStyle(s).transform; }""")
         self.assertEqual(girada, "none", "fechada, a seta deitada")
         self.assertFalse(self.pg.evaluate("document.documentElement.scrollWidth > innerWidth"))
         self.recarregar()

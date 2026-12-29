@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from regua import Regua
 from tests.test_tela_estados import Base
 from tests import test_tela as T
+from tests.base import remover
 
 S = T.S
 C = "window.CORRERIA_TESTE"
@@ -27,7 +28,14 @@ class ReguaDaFamilia(Base):
         self.publicar_app()
         em = datetime.now().replace(microsecond=0).isoformat()
         # O MCP com um pedido, duas IAs conectadas (a escolha em cada uma) e o Desconectar todas
-        S.salvar_config({"mcp": True})
+        # A Tela cheia e o Spotify ligados: as chaves dela em Opções e o cartão dele, com os passos, em Integrações
+        S.salvar_config({"mcp": True, "cheia": True, "spotify_on": True})
+        self.addCleanup(S.salvar_config, {"cheia": False, "spotify_on": False})
+        panel = os.path.join(S.SHARE_DIR, "cronologia", "integracao.json")
+        os.makedirs(os.path.dirname(panel), exist_ok=True)
+        with open(panel, "w", encoding="utf-8") as f:
+            json.dump({"app": "cronologia", "versao": "1.266.0", "tela": "/api/hassio_ingress/AbC123_-xyz"}, f)
+        self.addCleanup(remover, panel)
         T.Tela.pedido(self)
         with open(S.MCP_ARQ, encoding="utf-8") as f:
             guardado = json.load(f)

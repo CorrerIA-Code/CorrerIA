@@ -535,7 +535,7 @@ test("1.179.0: os compromissos por nome, com os realizados de quantos; as chaves
   assert.deepEqual([rep.resumo.eventos, rep.resumo.eventosRealizados, rep.resumo.eventosPorVir, rep.resumo.eventosPct, rep.compromissosTotal], [9, 4, 5, 100, 9]);
   const pdf = cronologiaReportPdf(rep, { periodLabel: "Este mês", calLabel: "Ana" });
   assert.equal(pdf.subarray(0, 5).toString("ascii"), "%PDF-");
-  // o cabeçalho dos apps e, no pé, a marca da CorrerIA Code
+  // o cabeçalho dos apps e, no pé, a marca CorrerIA Code
   const txt = pdf.toString("latin1");
   for (const t of ["Relat", "agenda da fam", "DESENVOLVIMENTO DE SOFTWARES"]) assert.ok(txt.includes(t), t);
   assert.ok(!txt.includes("CorrerIA Code · CronologIA"), "o rodapé de antes saiu");

@@ -6,6 +6,7 @@ import { pendencias, reportHtml, dueText, reportPdf, pdfName, graficos, listLook
 import { Pdf, winAnsi, textWidth, wrap, rgb, glyphChar, isGlyph } from "../rootfs/app/shared/pdf.js";
 import { tendencias, curto } from "../rootfs/app/services/tendencias.js";
 import { ymd, DIA } from "../rootfs/app/data/historico.js";
+import { drawing, problems, readTags } from "./_pdf.mjs";
 import { colorById } from "../frontend/src/helpers/util.js";
 
 const NOW = new Date(2026, 10, 7, 17, 0).getTime();
@@ -115,6 +116,11 @@ describe("Relatório", () => {
     const vazio = reportHtml(pendencias({ lists: [], items: new Map(), now: NOW }), { itens: false });
     assert.match(vazio, /Nenhuma lista marcada/, "no list marked: says so, with or without the items");
     const pdf = reportPdf(rep, { itens: false }).toString("latin1");
+    // para o leitor de tela: o título, as listas e cada item, na ordem
+    assert.deepEqual([problems(reportPdf(rep)), problems(reportPdf(rep, { itens: false }))], [[], []]);
+    const { flat, roles } = readTags(reportPdf(rep));
+    assert.deepEqual(flat.filter(([r]) => r === "H1"), [["H1", "Relatório"]]);
+    assert.ok(roles.has("H2") && roles.has("LBody"));
     assert.ok(pdf.includes("(Relat\\363rio) Tj") && pdf.includes("(Por lista) Tj") && pdf.includes("(DESENVOLVIMENTO DE SOFTWARES) Tj"));
     assert.ok(!pdf.includes("(Pagar <luz>) Tj") && !pdf.includes("(Trocar filtro) Tj") && !pdf.includes("(Atrasada h\\341 3 dias) Tj"), "no task in the PDF");
     assert.ok(reportPdf(rep).toString("latin1").includes("(Pagar <luz>) Tj"), "by default: with the items");
@@ -482,7 +488,7 @@ describe("the PDF writer: pictures in the text", () => {
   assert.equal(pdf.glyphs.size, 1);
   pdf.text(40, 60, `Café ${g} fim ${glyphChar(1)}!`, { size: 10 });
   pdf.text(300, 80, `${g}${g}`, { size: 10, align: "right" });
-  const s = pdf.build().toString("latin1");
+  const s = drawing(pdf.build());
   assert.match(s, /\(Caf\\351 \) Tj ET\nq 9\.2 0 0 9\.2 [\d.]+ [\d.]+ cm \/Im1 Do Q\nBT \/F1 10 Tf [\d. ]+ rg [\d.]+ [\d.]+ Td \( fim \) Tj ET\nBT[^\n]+\(!\) Tj ET/);
   assert.equal((s.match(/\/Im1 Do/g) || []).length, 3);
   assert.match(s, /\/ColorSpace \/DeviceRGB \/BitsPerComponent 8 \/SMask \d+ 0 R \/Filter \/FlateDecode/);

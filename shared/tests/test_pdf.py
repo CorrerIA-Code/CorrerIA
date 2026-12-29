@@ -14,11 +14,11 @@ from shared import pdf
 
 
 def conteudo(doc, k=0):
-    """Os comandos da página k, já descompactados."""
+    """Os comandos do desenho da página k, já descompactados (sem as marcas do leitor de tela, que são do test_pdf_tags)."""
     b = doc.bytes()
     streams = [zlib.decompress(b[m.end():m.end() + int(m.group(1))])
                for m in re.finditer(rb"/Length (\d+) /Filter /FlateDecode >>\nstream\n", b)]
-    return streams[k].decode("latin-1")
+    return "\n".join(x for x in streams[k].decode("latin-1").split("\n") if not re.fullmatch(r"EMC|/\w+ (BMC|<</MCID \d+>> BDC)", x))
 
 
 class ComPasta(unittest.TestCase):

@@ -51,7 +51,7 @@ banco está no `data/tabelas.js`.
 
 ## A tela
 
-Em `web/` nos cinco apps em Python: em Lit no OdisseIA, no InventarIA e no EconomIA (o [screens-lit.md](screens-lit.md)), juntada na ordem do `web/order.json` nos outros dois, que vão
+Em `web/` nos cinco apps em Python: em Lit no CorrerIA, no InventarIA, no EconomIA e no OdisseIA (o [screens-lit.md](screens-lit.md)), juntada na ordem do `web/order.json` no GerencIA, que vai
 passar para o Lit. Em `frontend/src/`, em Lit, nos três em Node.
 
 | Pasta | O que mora ali |

@@ -193,6 +193,7 @@ def comecar_do_zero():
         copias.zerar(settings.DATA_DIR, store._tirar_dado)
     context.MICROSOFT.esquecer()
     context.GOOGLE.esquecer()  # O login do Google e as escolhas; as planilhas continuam no Drive
+    context.SPOTIFY.forget()
     context.PLAN.esquecer()
     context.EMAILS.esquecer()  # O que chegou do governo; as escolhas saíram com os dados
     home_alerts.BOTOES.esquecer()

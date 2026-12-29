@@ -9,6 +9,7 @@ class Aplicativo : Application() {
         super.onCreate()
         Avisos.canais(this)
         Envio.ligar(this)
+        Touches.resume(this)
     }
 }
 

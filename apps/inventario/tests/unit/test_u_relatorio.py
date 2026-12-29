@@ -1,5 +1,5 @@
 """O Relatório em PDF (o nome só Relatório): os números, os gráficos da tela Gráficos, os cômodos na ordem da casa, os bens por último, as fotos (ou
-sem elas), o cabeçalho dos relatórios dos apps e a marca da CorrerIA Code no pé; o pdf.py (o mesmo do GerencIA) com as fotos JPG e o espaço entre
+sem elas), o cabeçalho dos relatórios dos apps e a marca CorrerIA Code no pé; o pdf.py (o mesmo do GerencIA) com as fotos JPG e o espaço entre
 as letras."""
 import json
 import os
@@ -9,6 +9,7 @@ import zlib
 from datetime import datetime
 
 from _boot import helpers  # noqa: F401  (põe o app no caminho)
+from pdf_reader import problems, read
 from shared import pdf
 from reports import relatorio_inventario as relatorio
 
@@ -58,6 +59,8 @@ class Dados(unittest.TestCase):
         self.assertEqual((cats["Móveis"], cats["Eletrônicos"]), ("#62b5ff", "#ff77a9"))
         self.assertTrue(any(v is None for v in cats.values()), "sem a cor, a do app")
         raw = relatorio.gerar_pdf(d, cor="#f5c400", ler_foto=thumb)
+        self.assertEqual(problems(raw), [], "marcado para o leitor de tela")
+        self.assertTrue({"H1", "H2", "Table", "TH", "Figure"} <= read(raw).roles)
         self.assertTrue(raw.startswith(b"%PDF"))
         conteudo = textos(raw)
         self.assertIn("0.384 0.710 1.000 rg", conteudo, "a barra azul de Móveis")

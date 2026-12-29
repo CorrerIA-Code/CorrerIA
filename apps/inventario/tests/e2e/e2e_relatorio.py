@@ -1,6 +1,6 @@
 """Relatório (o nome só Relatório; antes, Relatório do inventário): totais, cômodos na ordem, fotos liga/desliga (e o menu Mais só diz "com fotos"
 com elas ligadas), zonas e a impressão (PDF). O padrão dos relatórios dos apps: o cabeçalho (a faixa na cor do app, o ícone, o app, o título, a
-contagem e quando), os gráficos da tela Gráficos, a marca da CorrerIA Code no fim e Baixar PDF (o servidor faz o arquivo, com as fotos ou sem, na
+contagem e quando), os gráficos da tela Gráficos, a marca CorrerIA Code no fim e Baixar PDF (o servidor faz o arquivo, com as fotos ou sem, na
 cor do app: o app do Home Assistant no Android não imprime a página)."""
 import os
 import re
@@ -34,9 +34,9 @@ async def body(r, p):
     r.eq(partes, ["Cômodos", "Categorias", "Itens mais valiosos"], "os cômodos, as categorias e os mais valiosos, à vista")
     parts = await pg.evaluate("[...document.querySelectorAll('#rg-rooms .hb-v span')].map(e => parseFloat(e.textContent.replace(',', '.')))")
     r.check(len(parts) == 6 and 97 <= sum(parts) <= 103, f"as partes dos cômodos somam 100% ({parts})")
-    # no fim, a marca da CorrerIA Code (como no Mais > Sobre)
+    # no fim, a marca CorrerIA Code (como no Mais > Sobre)
     marca = " ".join((await pg.inner_text(".report .marca")).split())
-    r.eq(marca, "CorrerIA Code DESENVOLVIMENTO DE SOFTWARES", "no fim, a marca da CorrerIA Code")
+    r.eq(marca, "CorrerIA Code DESENVOLVIMENTO DE SOFTWARES", "no fim, a marca CorrerIA Code")
     r.eq(await pg.evaluate("document.querySelector('.report').lastElementChild.className"), "marca", "a marca é a última coisa")
     secs = await pg.locator(".rep-room").count()
     r.eq(secs, 6, "uma seção por cômodo com itens")

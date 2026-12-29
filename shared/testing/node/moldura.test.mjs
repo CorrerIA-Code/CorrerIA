@@ -41,7 +41,7 @@ describe("a marca e a barra lateral", () => {
     assert.equal(text(m._marca("brand")).replace(" ", ""), APP.nome);
     assert.equal(text(m._marca("side-brand", true)), "", "com a barra recolhida, só o desenho");
     assert.match(render(m._marca("brand")).html, /<svg class="app-ic"/);
-    click(m._marca("brand"), "Ir para o Agora", {});
+    click(m._marca("brand"), `${APP.nome}: ir para o Agora`, {});
     assert.deepEqual(m.foi, [["foi para", ""]]);
   });
 

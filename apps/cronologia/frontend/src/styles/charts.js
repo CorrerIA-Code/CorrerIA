@@ -415,7 +415,7 @@ export const chartsStyles = css`
   }
 
   /* ---------- Relatório: as opções como no ResolvIA (o período e o calendário, as chaves em botões com contorno e o Baixar PDF, 280 px cada no
-     computador), o cabeçalho dos apps (.rep-cab), os cartões em mosaico no computador (.rep-grade) e a marca da CorrerIA Code no fim ---------- */
+     computador), o cabeçalho dos apps (.rep-cab), os cartões em mosaico no computador (.rep-grade) e a marca CorrerIA Code no fim ---------- */
   /* O cartão do Filtros e, embaixo, o Baixar PDF: a largura toda no celular, 280 px à direita no computador */
   .rep-tools {
     display: grid;
@@ -484,7 +484,7 @@ export const chartsStyles = css`
     font-size: 13.5px;
     color: var(--rv-muted);
   }
-  /* a marca da CorrerIA Code, como no Sobre */
+  /* a marca CorrerIA Code, como no Sobre */
   .rep-marca {
     display: flex;
     align-items: center;

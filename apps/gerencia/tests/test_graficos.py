@@ -10,6 +10,7 @@ from datetime import date
 
 from tests import casa_graficos
 from tests.base import importar_servidor, ler_pdf, lugares_pdf
+from tests.pdf_reader import flat, problems, read
 S = importar_servidor()
 from services import calc  # noqa: E402
 from ai import ferramentas_gerencia as ferramentas  # noqa: E402
@@ -388,7 +389,7 @@ class TestDesenho(unittest.TestCase):
                 if des:
                     s = G.svg(des, b["titulo"])
                     self.assertTrue(s.startswith('<svg class="graf" viewBox="0 0 '), b["id"])
-                    G.no_pdf(doc, des, 10, 10, "#55AAFF", 0.8)
+                    G.no_pdf(doc, des, 10, 10, "#55AAFF", "Desenho", 0.8)
         self.assertTrue(doc.bytes().startswith(b"%PDF"))
         cheio = G.anel(100, "a")
         self.assertNotIn("stroke-dasharray", G.svg(cheio))
@@ -407,7 +408,8 @@ class TestDesenho(unittest.TestCase):
         b = G.blocos(d, G.dados(d, HOJE), HOJE)[1]
         self.assertEqual(len(b["tabela"]), G.RANKING)
         self.assertIn("Categoria 11 com um nome…", G.svg(b["desenho"]), "1.192.0: cortado pela largura, com as reticências")
-        self.assertNotIn("bem comprido", G.svg(b["desenho"]))
+        self.assertNotIn("bem comprido", re.sub(r'aria-label="[^"]*"', "", G.svg(b["desenho"])))
+        self.assertIn("Categoria 11 com um nome bem comprido, +R$ 41", G.svg(b["desenho"]).replace("\xa0", " "), "o leitor de tela lê o nome inteiro e o número")
         largo = G.blocos(d, G.dados(d, HOJE), HOJE, W=900, letra=G.LETRA)[1]
         self.assertIn("Categoria 11 com um nome bem comprido", G.svg(largo["desenho"]), "na tela larga, inteiro")
         v = G.blocos(S.vazio(), G.dados(S.vazio(), HOJE), HOJE)
@@ -439,8 +441,11 @@ class TestRelatorio(unittest.TestCase):
         self.assertTrue(p.startswith("<style>:host"))
         self.assertIn('data-escolhas="{&quot;pdf&quot;: &quot;graficos-', p)
         self.assertNotIn("O uso do limite mês a mês aparece depois de 2 meses.", p, "1.192.0: sem a frase repetida em cada cartão")
-        self.assertIn('<main class="relatorio" ', S.gerar_relatorio_graficos(S.ler(), None, parte=True).decode())
+        self.assertIn('<div class="relatorio" ', S.gerar_relatorio_graficos(S.ler(), None, parte=True).decode())
         b = S.gerar_relatorio_graficos_pdf(S.ler(), uso)
+        self.assertEqual(problems(b), [], "marcado para o leitor de tela")
+        figuras = [alt for role, alt in flat(read(b).tree) if role == "Figure"]
+        self.assertTrue(figuras and all(re.search(r"\d", alt) for alt in figuras), f"cada gráfico com os números: {figuras}")
         tx = [t for pg in ler_pdf(b) for t in pg]
         self.assertNotIn("Relatório de gráficos", tx)
         for t in ("Relatório", "Renda comprometida", "O que mais subiu no mês", "Quanto sobrou", "Cartões", "Fluxo de caixa mensal",

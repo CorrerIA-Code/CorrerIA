@@ -8,7 +8,7 @@ import { html, nothing, repeat } from "../../../vendor/lit-all.min.js";
 import { foldText } from "../../../../rootfs/app/services/kinds.js";
 import { dizQuem } from "../../../../rootfs/app/services/reveza.js";
 import { colorById, colorVars, hm, fromYmd, addDays, dayDiff, untilLabel, durationLabel, dateShort } from "../../helpers/util.js";
-import { routineSub, partLeft, placeText, pagarTxt } from "../routines/labels.js";
+import { doseName, routineSub, partLeft, placeText, pagarTxt } from "../routines/labels.js";
 import { TODO_COLOR } from "../routines/tasks.js";
 import { calLabel } from "../family/donos.js";
 import { arrumaColuna } from "./coluna-tempo.js";
@@ -55,7 +55,7 @@ export const PainelMixin = (Base) =>
       this._pnAgoraTem = p.current.length > 0;
       // Inside the CorrerIA, its Conversa open takes the place of the sheet (the rest stays where it was): an empty column here, where the page
       // around puts it (_tellChatSlot)
-      const chat = !!(this._embedChat && this._conv && (this._conv.aberta || this._conv.youtube_aberto)); // O YouTube no lugar da Conversa
+      const chat = !!(this._embedChat && this._conv && (this._conv.aberta || this._conv.youtube_aberto || this._conv.spotify_aberto)); // O YouTube ou o Spotify no lugar da Conversa
       const has = memo !== nothing || chat;
       // As divisórias entre as colunas e, em cada coluna, entre a lista e o bloco de baixo; o tamanho fica no aparelho (PN_TAM_KEY), e dois toques
       // na divisória voltam ao de sempre
@@ -134,13 +134,13 @@ export const PainelMixin = (Base) =>
       if (!list.length) return nothing;
       const MAX = 4;
       const shown = list.length > MAX ? list.slice(0, MAX - 1) : list;
-      return html`<div class="pn-sep"><span>O dia todo</span></div><div class="pn-allday" role="list" aria-label="O dia todo">
+      return html`<div class="pn-sep"><span>O dia todo</span></div><div class="pn-allday" role="group" aria-label="O dia todo">
         ${shown.map((e) => {
           const last = addDays(new Date(e.end), e.allDay ? -1 : 0);
           const until = e.end - e.start > 86400000 && dayDiff(last, now) >= 1 ? ` · até ${dateShort(last, now)}` : "";
-          return html`<button class="pn-chip" role="listitem" style=${colorVars(this._colorOfEvent(e), this._dark)} @click=${() => this._openEvent(e)}>${e.odisseia ? this._kindIcon(e) : icon("calendar")}<span>${e.summary}${until}</span></button>`;
+          return html`<button class="pn-chip" style=${colorVars(this._colorOfEvent(e), this._dark)} @click=${() => this._openEvent(e)}>${e.odisseia ? this._kindIcon(e) : icon("calendar")}<span>${e.summary}${until}</span></button>`;
         })}
-        ${shown.length < list.length ? html`<span class="pn-chip more" role="listitem">+${list.length - shown.length}</span>` : nothing}
+        ${shown.length < list.length ? html`<span class="pn-chip more">+${list.length - shown.length}</span>` : nothing}
       </div>`;
     }
 
@@ -275,7 +275,7 @@ export const PainelMixin = (Base) =>
       } else if (x.kind === "remedio") {
         who = it.who;
         meta = [it.dose ? `Dose: ${it.dose}` : "", it.state === "atrasado" ? `atrasado${it.late_min ? ` ${it.late_min < 60 ? `${it.late_min} min` : `${Math.floor(it.late_min / 60)} h`}` : ""}` : it.state === "agora" ? "hora de tomar" : ""];
-        if (!soon) act = html`<button class="dose-btn ${it.state}" aria-label="${this._doseVerb(it.who, true)}: ${it.summary}" @click=${() => this._check(it, "remedio")}>${icon("check")}${this._doseVerb(it.who)}</button>`;
+        if (!soon) act = html`<button class="dose-btn ${it.state}" aria-label=${doseName(this._doseVerb(it.who), it)} @click=${() => this._check(it, "remedio")}>${icon("check")}${this._doseVerb(it.who)}</button>`;
       } else if (x.kind === "rotina") {
         const n = partLeft(it);
         meta = [late || !x.at ? routineSub(it, now) : dizQuem(it)];

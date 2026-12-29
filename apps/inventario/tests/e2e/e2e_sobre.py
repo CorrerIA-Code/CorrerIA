@@ -1,6 +1,6 @@
 """Mais > Sobre, a última linha do menu (a mesma página do CronologIA 1.51.0): CorrerIA Code (desenvolvimento de softwares), por que esse nome, os
 oito apps da família, cada um com uma linha e o link para o GitHub (o InventarIA marcado com a versão), e Meu GitHub. Voltar do celular e o "‹
-Mais" voltam ao menu. De 320 px ao computador, claro e escuro. Embaixo da CorrerIA Code, as Novidades da versão (a que está rodando e, fechadas,
+Mais" voltam ao menu. De 320 px ao computador, claro e escuro. Embaixo do cartão CorrerIA Code, as Novidades da versão (a que está rodando e, fechadas,
 as cinco de antes)."""
 import os
 import re
@@ -24,8 +24,8 @@ def page_of(app):
 APPS = [
     ("CronologIA", "cronologia", "Agenda, remédios, rotinas e recompensas."),
     ("ResolvIA", "resolvia", "Listas de tarefas com prazos, pontos e repetição."),
-    ("GerencIA", "gerencia", "Finanças: caixa, cartões e investimentos."),
-    ("InventarIA", "inventario", "Inventário: cômodos, itens e valores."),
+    ("GerencIA", "gerencia", "Caixa, contas, cartões, investimentos, metas e benefícios."),
+    ("InventarIA", "inventario", "Itens, garantias, notas, manuais, consumíveis e bens."),
     ("EconomIA", "economia", "Lista de compras com o melhor preço perto de você."),
     ("MemorIA", "memoria", "Cadernos de anotação que abrem na hora certa."),
     ("OdisseIA", "odisseia", "Filmes, séries, jogos e livros, e onde assistir."),
@@ -101,7 +101,7 @@ async def body(r, p):
         nov = await pg.evaluate(f"""(c => {{ const q = {SQUISH}; return [c.previousElementSibling.className, q(c.querySelector('h2').textContent), c.querySelector('h2 use').getAttribute('href'),
           c.nextElementSibling.classList.contains('about-why'), [...c.querySelectorAll('.nov-v')].map(h => h.textContent), [...c.querySelectorAll('.nov-l')].map(l => l.children.length)]; }})(document.querySelector('.about-nov'))""")
         r.eq(nov, ["about-hero", "Novidades da versão", "#i-megaphone", True, [f"Versão {v['versao']}" for v in VERSOES], [len(v["itens"]) for v in VERSOES]],
-             f"{tag} as Novidades da versão embaixo do cartão da CorrerIA Code, com o que mudou em cada uma")
+             f"{tag} as Novidades da versão embaixo do cartão CorrerIA Code, com o que mudou em cada uma")
         r.eq((VERSOES[0]["versao"], len(VERSOES)), (VERSION, 6), f"{tag} a de cima é a que está rodando, e mais cinco")
         r.check("**" not in await pg.inner_text(".about-nov") and await pg.locator(".about-nov > .nov-l b").count() > 0, f"{tag} o nome de cada novidade em destaque, sem asteriscos")
         antes = pg.locator(".about-nov [data-act='nov-antes']")

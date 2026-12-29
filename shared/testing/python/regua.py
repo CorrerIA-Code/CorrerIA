@@ -18,13 +18,19 @@ TELAS = [("Agora", " => …"), ("Mais", lambda pg: pg.click("…")), …]
     erros = Regua(url, TELAS, pronto="main", fora=["Ana", "Beto"], aceitos=[("cortado.*x-y", "por que pode")]).medir
 
 O nome comprido entra na página: o JSON que chega do servidor passa por `alongar`, que troca sempre o mesmo nome pelo mesmo nome comprido (também
-onde ele é chave ou filtro). `fora` são os nomes que não mudam (as pessoas, os nomes fixos do app). REGUA_FOTOS=<pasta> guarda a foto de cada tela."""
+onde ele é chave ou filtro). `fora` são os nomes que não mudam (as pessoas, os nomes fixos do app). REGUA_FOTOS=<pasta> guarda a foto de cada tela.
+Em cada tela, também o que o leitor de tela e o teclado encontram (screen_reader.py); SCREEN_READER=only mede só isso, num navegador só."""
 import json
 import os
 import re
 import threading
 
 from playwright.sync_api import sync_playwright
+
+try:
+    import screen_reader
+except ImportError:  # nos apps em que tests é um pacote
+    from tests import screen_reader
 
 LARGURAS = ((320, 700), (390, 844), (1280, 860))
 TEMAS = (("light", "claro"), ("dark", "escuro"))
@@ -170,7 +176,7 @@ class Regua:
         self.cfg = {"fora": [*APPS, *fora], "chaves": [*CHAVES, *chaves], "nomes": [], "alonga": alonga, "cor": 0}
         self.cores = cores if cores is not None else [n for n, _ in telas if n in ("Agora", "Mais", "Sobre", "Aparência", "Adicionar", "Conversa", "Gráficos")]
         self.porta = threading.Lock()
-        self.erro, self.espera, self.larguras, self.temas, self.script, self.trava, self.vistos, self.falhas, self.usados = erro, espera, larguras, temas, script, threading.Lock(), {}, [], set()
+        self.erro, self.espera, self.larguras, self.temas, self.script, self.trava, self.vistos, self.falhas, self.usados = erro, espera * (2 if os.environ.get("BROWSER") in ("firefox", "webkit") else 1), larguras, temas, script, threading.Lock(), {}, [], set()
 
     def _pagina(self, nav, largura, altura, tema):
         ctx = nav.new_context(viewport={"width": largura, "height": altura}, color_scheme=tema, reduced_motion="reduce", locale="pt-BR", has_touch=largura < 1000, **{"timezone_id": "America/Sao_Paulo", **self.contexto})
@@ -266,17 +272,45 @@ class Regua:
             with self.trava:
                 self.falhas.append(f"as cores: {type(e).__name__}: {str(e)[:300]}")
 
+    def _screen_reader(self):
+        """O leitor de tela e o Tab, no computador e no celular (screen_reader.py); o Tab, só no computador."""
+        try:
+            with sync_playwright() as p:
+                nav = p.chromium.launch()
+                for largura, altura in self.larguras[-1:] + self.larguras[1:2]:
+                    ctx, pg = self._pagina(nav, largura, altura, "light")
+                    for nome, ir in self.telas:
+                        if self._vai(pg, nome, ir, f"{largura} leitor"):
+                            self._junta("Leitor de tela", screen_reader.check(pg, tab=largura > 1000), f"{nome} {largura}")  # o mesmo defeito em várias telas é um só
+                    ctx.close()
+                nav.close()
+        except Exception as e:  # noqa: BLE001
+            with self.trava:
+                self.falhas.append(f"o leitor de tela: {type(e).__name__}: {str(e)[:300]}")
+
     def medir(self):
         """As linhas do que está errado, uma por defeito, com as telas em que apareceu; [] quando está tudo certo."""
+        self.aceitos += [(re.compile(x), "o screen_reader_gaps.txt do app") for x in screen_reader.known_gaps()]
+        if screen_reader.ONLY:
+            fio = threading.Thread(target=self._screen_reader)
+            fio.start()
+            fio.join()
+            return self._linhas()
         primeira = threading.Thread(target=self._nomes)  # num fio dela: a turma de testes pode já ter um navegador aberto neste
         primeira.start()
         primeira.join()
         if self.falhas:  # uma tela que não abre não abre em largura nenhuma
             return self.falhas
-        fios = [threading.Thread(target=self._largura, args=t) for t in self.larguras] + [threading.Thread(target=self._cores)]
-        [f.start() for f in fios]
+        fios = [threading.Thread(target=self._largura, args=t) for t in self.larguras] + [threading.Thread(target=self._cores), threading.Thread(target=self._screen_reader)]
+        for f in fios:
+            f.start()
+            if os.environ.get("ONE_BROWSER"):  # num computador em uso: um navegador de cada vez, mais devagar
+                f.join()
         [f.join() for f in fios]
         for a, _ in self.aceitos:  # só um recado: com as letras de outro sistema, um aceito pode não aparecer
             if a.pattern not in self.usados:
                 print(f"aceito que não aparece mais: {a.pattern}")
+        return self._linhas()
+
+    def _linhas(self):
         return self.falhas + [f"{nome} | {linha} | {', '.join(sorted(set(onde)))}" for (nome, *_), (linha, onde) in self.vistos.items()]

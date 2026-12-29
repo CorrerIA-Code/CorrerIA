@@ -31,7 +31,7 @@ export const ShellBase = (Base) =>
 
     /** o ícone e o nome do app, no alto e na barra lateral, levam ao Agora. */
     _marca(cls, so = false) {
-      return html`<button type="button" class="${cls} marca" tabindex="-1" aria-label="Ir para o Agora" title="Agora" @click=${() => this._goTab("")}>${appIcon()}${so ? nothing : html`${APP.nome.slice(0, -2)}<span>IA</span>`}</button>`;
+      return html`<button type="button" class="${cls} marca" tabindex="-1" aria-label="${APP.nome}: ir para o Agora" title="Agora" @click=${() => this._goTab("")}>${appIcon()}${so ? nothing : html`${APP.nome.slice(0, -2)}<span>IA</span>`}</button>`;
     }
 
     /**

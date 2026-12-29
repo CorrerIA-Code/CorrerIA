@@ -223,7 +223,7 @@ class TestOQueAIARecebe(unittest.TestCase):
         # O contexto da família (a mesma frase em todos os apps)
         self.assertIn(C.FAMILIA, t)
         self.assertLess(t.index(C.FAMILIA), t.index("A pessoa está na tela"))
-        for app in ("ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças)", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os apps no WhatsApp"):
+        for app in ("ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os apps no WhatsApp"):
             self.assertIn(app, C.FAMILIA)
         self.assertTrue(C.FAMILIA.endswith("Você só vê os dados deste app: se a pessoa perguntar algo que é de outro, diga em qual app está, sem inventar."))
 

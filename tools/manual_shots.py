@@ -224,6 +224,7 @@ SHOTS = {
         "comodos": "Mais › Cômodos",
         "conferir": "Mais › Cômodos › Cozinha › Conferir",
         "etiqueta": "Mais › Cômodos › Cozinha › Imprimir etiqueta",
+        "etiqueta-de-encostar": "Mais › Cômodos › Cozinha › Etiqueta de encostar",
         "buscar": "Buscar › Procurar := mesa",
         "juntar": "Mais › Itens › Selecionar › Mesa de jantar › Mesa bistrô › Juntar",
         "categorias": "Mais › Categorias",
@@ -375,10 +376,12 @@ SHOTS = {
         "graficos": "Mais › Gráficos",
         "ano-da-casa": "Mais › O ano da casa",
         "relatorio": "Mais › Relatório",
-        "tela-cheia": "@largo › Mais › Gráficos › Tela cheia › ~2500",
+        "tela-cheia": "@largo › Tela cheia › ~2500",
         "tela-cheia-ajustes": f"{OPCOES} › ^Tela cheia",
         "quadros": "Mais › Quadros",
         "youtube": f"{INTEG} › [YouTube]",
+        "spotify": "@largo › Tela cheia › ~2500 › js:document.querySelector('#painel').contentDocument.querySelector('cronologia-app').shadowRoot.querySelector('[title=Spotify]').click() › ~1200",
+        "spotify-ajustes": f"{INTEG} › js:window.abaNova.endereco = (path) => 'https://casa.exemplo' + path › Apagar o Client ID › ~400 › [Spotify]",
         "conversas-ajustes": f"{OPCOES} › [Conversas]",
     },
 }
@@ -620,7 +623,8 @@ def main(args):
         sys.exit(__doc__)
     folder, rest = Path(args[0]).resolve(), args[1:]
     if rest[:1] == ["--look"]:
-        return look(folder, rest[1], rest[2] if len(rest) > 2 else "")
+        look(folder, rest[1], rest[2] if len(rest) > 2 else "")
+        return 0
     return shoot(folder, set(rest))
 
 

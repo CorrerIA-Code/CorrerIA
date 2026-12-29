@@ -119,7 +119,7 @@ export function folhaPdf(folha, { accent = "#62B5FF", now = new Date() } = {}) {
   const cabe = (h) => {
     if (y + h <= 780) return;
     pdf.addPage();
-    pdf.text(M, M + 10, limpo(titulo), { size: 9, color: "#667085" });
+    pdf.artifact(() => pdf.text(M, M + 10, limpo(titulo), { size: 9, color: "#667085" }));
     y = M + 26;
   };
   cabecalhoPdf(pdf, { M, W, y, cor, titulo, meta: [`${br(folha.de)} a ${br(folha.ate)}`, quandoSaiu(now)] });
@@ -128,7 +128,7 @@ export function folhaPdf(folha, { accent = "#62B5FF", now = new Date() } = {}) {
     cabe(alto);
     y += 4;
     pdf.iconBox(M, y, 18, ic, { color: cor, fill: mixWhite(cor, 0.16) });
-    pdf.text(M + 25, y + 13, titulo, { size: 12.5, bold: true, color: "#151922" });
+    pdf.text(M + 25, y + 13, titulo, { size: 12.5, bold: true, color: "#151922", tag: "H2" });
     pdf.line(M, y + 23, M + W, y + 23, { color: "#E2E6EC", width: 0.7 });
     y += 35;
   };
@@ -138,10 +138,12 @@ export function folhaPdf(folha, { accent = "#62B5FF", now = new Date() } = {}) {
     const toma = [m.horarios.join(", "), m.repete.join("; "), m.desde ? `${m.desde > folha.ate ? "começa em" : "desde"} ${br(m.desde)}` : ""].filter(Boolean).join(" · ");
     const baixo = [...wrap(limpo(toma), W, 9.5, false), ...(m.notas ? wrap(m.notas, W, 9.5, false).slice(0, 3) : [])];
     cabe(nomes.length * 14 + baixo.length * 13 + 12);
-    if (doses) pdf.text(M + W, y + 9, doses, { size: 10, bold: true, color: m.pct >= 80 ? "#2E7D32" : "#C62828", align: "right" });
+    pdf.begin("L").begin("LI").begin("LBody");
     nomes.forEach((l, i) => pdf.text(M, y + 9 + i * 14, l, { size: 11, bold: true, color: "#151922" }));
+    if (doses) pdf.text(M + W, y + 9, doses, { size: 10, bold: true, color: m.pct >= 80 ? "#2E7D32" : "#C62828", align: "right" });
     y += nomes.length * 14;
     baixo.forEach((l, i) => pdf.text(M, y + 9 + i * 13, l, { size: 9.5, color: "#475467" }));
+    pdf.end().end().end();
     y += baixo.length * 13 + 12;
   };
   const vazio = (texto) => {
@@ -151,7 +153,7 @@ export function folhaPdf(folha, { accent = "#62B5FF", now = new Date() } = {}) {
   // o calendário que não respondeu: a folha diz o que falta nela
   if (folha.fora.length) {
     const linhas = wrap(limpo(`Falta o que está em ${folha.fora.join(", ")}: o calendário não respondeu.`), W, 10, true);
-    linhas.forEach((l, i) => pdf.text(M, y + 6 + i * 13, l, { size: 10, bold: true, color: "#C2410C" }));
+    pdf.tag("P", () => linhas.forEach((l, i) => pdf.text(M, y + 6 + i * 13, l, { size: 10, bold: true, color: "#C2410C" })));
     y += linhas.length * 13 + 8;
   }
   if (!so) {
@@ -174,6 +176,8 @@ export function folhaPdf(folha, { accent = "#62B5FF", now = new Date() } = {}) {
     secao(`${TIPOS[t].nome} (${TIPOS[t].un})`, g ? 210 : 80, IC[TIPOS[t].icone]);
     if (g) {
       const [x0, larg, alto] = [M + 34, W - 40, 92];
+      // os números estão logo abaixo, um por um
+      pdf.begin("Figure", { alt: `Gráfico: ${TIPOS[t].nome}, ${lista.length} medidas, de ${br(ymdOf(new Date(g.de)))} a ${br(ymdOf(new Date(g.ate)))}` });
       for (const e of g.escala) {
         pdf.line(x0, y + e.y * alto, x0 + larg, y + e.y * alto, { color: "#E2E6EC", width: 0.6 });
         pdf.text(x0 - 6, y + e.y * alto + 3, e.n, { size: 8.5, color: "#667085", align: "right" });
@@ -186,6 +190,7 @@ export function folhaPdf(folha, { accent = "#62B5FF", now = new Date() } = {}) {
       y += alto + 13;
       pdf.text(x0, y, br(ymdOf(new Date(g.de))), { size: 8.5, color: "#667085" });
       pdf.text(x0 + larg, y, br(ymdOf(new Date(g.ate))), { size: 8.5, color: "#667085", align: "right" });
+      pdf.end();
       y += 14;
       for (const m of g.marcas) {
         cabe(14);

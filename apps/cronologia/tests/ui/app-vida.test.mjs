@@ -59,7 +59,7 @@ const { render } = await import("../_lit.mjs");
 await import("../../frontend/src/core/cronologia-app.js");
 const { MockApi } = await import("../../frontend/preview/mock-api.js");
 // o teclas.js, o dobrartudo.js e o abanova.js carregam uma vez (na primeira página): cada página nova recebe as funções
-const { tecladoComputador, dobrarTudo, abaNova, appsDoSite } = pg.win;
+const { tecladoComputador, dobrarTudo, abaNova, appsDoSite, tagReader } = pg.win;
 const espera = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 
 const abertos = [];
@@ -70,7 +70,7 @@ const dbg = (app) => app.renderRoot.querySelectorAll(".panel").slice(0, 4).map((
 async function montar() {
   for (const a of abertos.splice(0)) if (a.isConnected) (a.remove(), a.disconnectedCallback());
   pg = novaPagina({ celular: true }); // uma página nova: o teclado e os títulos de um app não ouvem os do outro
-  Object.assign(pg.win, { tecladoComputador, dobrarTudo, abaNova, appsDoSite });
+  Object.assign(pg.win, { tecladoComputador, dobrarTudo, abaNova, appsDoSite, tagReader });
   historico();
   const App = defs["cronologia-app"];
   const app = new App();

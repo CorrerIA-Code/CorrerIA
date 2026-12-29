@@ -94,8 +94,8 @@ def _sem_acento(t):
 FAMILIA = (
     ("cronologia", "CronologIA", "agenda da família: compromissos, rotinas da casa, remédios, contas, manutenção e recompensas"),
     ("economia", "EconomIA", "compras da casa: a lista de compras, os preços das lojas do bairro e online, ofertas e cupons"),
-    ("gerencia", "GerencIA", "finanças da casa: caixa, gastos, contas a pagar, cartões, investimentos e patrimônio"),
-    ("inventario", "InventarIA", "inventário da casa: cômodos, itens com valor, categorias e os bens"),
+    ("gerencia", "GerencIA", "finanças da casa: caixa, gastos, contas a pagar, cartões, investimentos, patrimônio, metas, benefícios e milhas"),
+    ("inventario", "InventarIA", "inventário da casa: cômodos, itens com valor, garantias, notas fiscais, manuais, consertos, consumíveis e os bens"),
     ("memoria", "MemorIA", "anotações em blocos (cadernos): folhas, categorias e links"),
     ("odisseia", "OdisseIA", "filmes, séries, jogos e livros da casa: o que cada um quer ver (jogar, ler) ou já viu (jogou, leu), episódios, categorias e onde assistir"),
     ("resolvia", "ResolvIA", "listas de tarefas da casa: o que fazer, prazos, compras, repetição e pontos"),

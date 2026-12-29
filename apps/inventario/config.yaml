@@ -1,8 +1,8 @@
 name: InventarIA
-version: "1.247.1"
-image: ghcr.io/correria-code/inventario
+version: "1.248.0"
+image: ghcr.io/correria-code/inventaria
 slug: inventario
-description: Inventário com fotos, valores, relatório em PDF e leitura de fotos por IA.
+description: O que a casa tem, com fotos, valores, garantias, notas fiscais, manuais, consertos, consumíveis e leitura de fotos por IA.
 url: "https://github.com/CorrerIA-Code/CorrerIA/tree/main/apps/inventario"
 arch:
   - amd64

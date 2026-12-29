@@ -147,15 +147,15 @@ export const AgoraResumoMixin = (Base) =>
       const linhas = this._resumoLinhas(now, quando);
       return html`<section class="panel home-resumo" id="agora-resumo">
         ${this._panelHead("clipboard-list", "accent", "Resumo")}
-        <dl class="facts">
+        <div class="facts">
           ${linhas.map(
             (l) => html`<div class="fact-row ${l.ir ? "go" : ""}" role=${l.ir ? "link" : "group"} tabindex=${l.ir ? "0" : "-1"} @click=${l.ir || nothing} @keydown=${l.ir ? (e) => e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && l.ir() : nothing}>
-              <dt><span class="sec-ic ${l.tom}" aria-hidden="true">${icon(l.ic)}</span>${l.nome}</dt>
-              <dd>${l.valor}</dd>
-              <dd class="fv ${l.tom === "late" ? "late" : ""}">${l.lado}</dd>
+              <span class="fact-name"><span class="sec-ic ${l.tom}" aria-hidden="true">${icon(l.ic)}</span>${l.nome}</span>
+              <span class="fact-value">${l.valor}</span>
+              <span class="fact-value fv ${l.tom === "late" ? "late" : ""}">${l.lado}</span>
             </div>`,
           )}
-        </dl>
+        </div>
       </section>`;
     }
   };
@@ -393,7 +393,7 @@ export const agoraResumoStyles = css`
       width: 18px;
       height: 18px;
     }
-    .fact-row dd {
+    .fact-row .fact-value {
       margin: 0;
       min-width: 0;
       overflow-wrap: anywhere; /* O nome inteiro (a 1000 px saía com «…») */

@@ -15,7 +15,7 @@ ICONE_SVG = ('<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><rect width
              '<text x="20.5" y="41.5" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="25" text-anchor="middle" fill="#f3f5f8">R</text>'
              '<text x="43.5" y="41.5" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="25" text-anchor="middle" fill="var(--a)">$</text>'
              '<rect x="10" y="31.3" width="44" height="1.4" fill="#05070a"/></svg>')
-# no fim do relatório, a marca da CorrerIA Code como no Mais › Sobre (a mesma do ResolvIA e do InventarIA): o raio no
+# no fim do relatório, a marca CorrerIA Code como no Mais › Sobre (a mesma do ResolvIA e do InventarIA): o raio no
 # quadrado inclinado na cor do app, Correr IA Code e DESENVOLVIMENTO DE SOFTWARES
 MARCA = ('<footer class="marca"><span class="raio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M'
          + "L".join(f"{x} {y}" for x, y in pdf_partes.RAIO) + 'Z"/></svg></span><span><b class="nome">Correr<i>IA</i> Code</b>'
@@ -66,8 +66,9 @@ def _icone_pdf(doc, x, y, tam, cor):
     for tx in (10, 33):
         doc.retangulo(x + tx * s, y + 17 * s, 21 * s, 30 * s, fundo=hx("#1b2129"), raio=3 * s)
         doc.retangulo(x + tx * s, y + 17 * s, 21 * s, 15 * s, fundo=hx("#262d37"), raio=3 * s)
-    doc.texto(x + 20.5 * s, y + 41 * s, "R", 23 * s, True, hx("#f3f5f8"), "centro")
-    doc.texto(x + 43.5 * s, y + 41 * s, "$", 23 * s, True, cor, "centro")
+    with doc.artifact():  # as duas letras do ícone
+        doc.texto(x + 20.5 * s, y + 41 * s, "R", 23 * s, True, hx("#f3f5f8"), "centro")
+        doc.texto(x + 43.5 * s, y + 41 * s, "$", 23 * s, True, cor, "centro")
     doc.retangulo(x + 10 * s, y + 31.3 * s, 44 * s, 1.4 * s, fundo=hx("#05070a"))
 
 

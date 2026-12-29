@@ -26,7 +26,7 @@ from ai import voz
 from integrations import youtube
 from ai import answer, app_tools, home_ai, mcp_server, memory, providers, round_tools, screen_chat
 from data import backup, store
-from integrations import alexa_devices, calendars, home_assistant, notebooks, outside_mcp, youtube_player
+from integrations import alexa_devices, calendars, home_assistant, notebooks, outside_mcp, spotify_account, spotify_player, youtube_player
 from services import coding, config, from_phone, government_emails, home_alerts, parcels, round_steps, scam_check, voice
 import settings
 from board import screen
@@ -36,6 +36,9 @@ from board import screen
 APPS = apps.Apps(settings.SHARE_DIR, settings.log)
 # O YouTube da Tela cheia (os Recentes e o pedido da IA)
 YT = youtube.YouTube(os.path.join(settings.DATA_DIR, "youtube.json"), depois(store, "gravar_arquivo"), settings.log)
+# O Spotify da Tela cheia (o acesso de cada pessoa, no /data, 600, e os pedidos). Nada dele vai para as ferramentas da IA, aqui embaixo
+SPOTIFY = spotify_account.SpotifyAccounts(os.path.join(settings.DATA_DIR, "spotify.json"), settings.log)
+SPOTIFY_PLAYER = spotify_player.SpotifyPlayer(SPOTIFY)
 # O Chrome virtual (o neko na imagem do amd64), ligado só quando a Tela cheia pede, com a opção ligada
 CHROME = chrome.Chrome(settings.DATA_DIR, settings.log, settings.SUPERVISOR, settings.TOKEN or "", ligado=lambda: config.ler_config()["chrome_on"])
 NB = notebook.Notebook(os.path.join(settings.DATA_DIR, "notebook.json"), settings.SHARE_DIR, settings.log, ligado=lambda: config.ler_config()["notebook_on"])  # O Gemini Notebook (só mandar)
