@@ -26,6 +26,7 @@ import threading
 import time
 from datetime import date, datetime, timedelta
 
+from data import tables
 from integrations import apps as A
 from integrations.page_reader import Refused
 from services.page_reading import ENGINES
@@ -33,6 +34,7 @@ from shared import speech_text as F
 from ai import openrouter
 from ai import private_numbers
 from ai import provider_apis as P
+from ai import starting_models
 
 ROTAS = {"/api/central/embeddings": "embeddings", "/api/central/buscar": "buscar", "/api/central/gerar": "gerar",
          "/api/central/transcrever": "transcrever", "/api/central/pagina": "pagina"}
@@ -48,7 +50,6 @@ MAX_INSTRUCTIONS = 200000  # o gerar: o pedido inteiro, como o do ai_task
 IAS = {"correria.claude": ("claude", "Claude (pelo CorrerIA)"), "correria.gemini": ("gemini", "Gemini (pelo CorrerIA)"),
        "correria.chatgpt": ("chatgpt", "ChatGPT (pelo CorrerIA)"), "correria.openrouter": ("openrouter", "OpenRouter (pelo CorrerIA)")}
 NOME_IA = {"claude": "Claude", "gemini": "Gemini", "chatgpt": "ChatGPT", "openrouter": "OpenRouter"}
-PADRAO = {"claude": P.CLAUDE_PADRAO, "gemini": P.GEMINI_PADRAO, "chatgpt": P.CHATGPT_PADRAO, "openrouter": openrouter.FREE}
 # As que pesquisam na internet (o OpenRouter, não). Sem a ia no pedido (o contrato de antes), a busca vai pela primeira destas que tem a chave
 ORDEM_BUSCA = ("gemini", "claude", "chatgpt")
 DIAS_CUSTO = 120
@@ -133,16 +134,16 @@ class Central:
             return out
         if cfg.get("gemini_chave"):
             out["embeddings"] = {"modelo": P.embedding_model(), "dim": P.DIM, "rota": "/api/central/embeddings"}
-            out["transcrever"] = {"id": F.GEMINI, "nome": IAS[F.GEMINI][1], "modelo": P.speech_model("gemini"), "rota": "/api/central/transcrever", "vozes": VOZES_S}
+            out["transcrever"] = {"id": F.GEMINI, "nome": IAS[F.GEMINI][1], "modelo": P.speech_model("gemini"), "rota": "/api/central/transcrever", "vozes": VOZES_S, "aviso": tables.speech_notice(F.GEMINI)}
         # As falas em texto que aceitam a ia no pedido (o transcrever de cima, sem ela, é sempre o Gemini)
         falas = [i for i in (F.GEMINI, F.CHATGPT) if cfg.get(f"{IAS[i][0]}_chave")]
         if falas:
-            out["falas"] = {"rota": "/api/central/transcrever", "ia": [{"id": i, "nome": IAS[i][1]} for i in falas]}
+            out["falas"] = {"rota": "/api/central/transcrever", "ia": [{"id": i, "nome": IAS[i][1], "aviso": tables.speech_notice(i)} for i in falas]}
         # A busca com fonte (ia: os que têm chave); o modelo é o de quando o app não diz qual
         busca = [i for i, (prov, _) in IAS.items() if prov in ORDEM_BUSCA and cfg.get(f"{prov}_chave")]
         if busca:
             prov = next(p for p in ORDEM_BUSCA if cfg.get(f"{p}_chave"))
-            out["buscar"] = {"modelo": cfg.get(f"{prov}_modelo") or PADRAO[prov], "rota": "/api/central/buscar", "ia": busca}
+            out["buscar"] = {"modelo": cfg.get(f"{prov}_modelo") or starting_models.DEFAULT.get(prov, openrouter.FREE), "rota": "/api/central/buscar", "ia": busca}
         ias = [{"id": i, "nome": nome, "modelo": cfg.get(f"{prov}_modelo") or "", **({} if prov in ORDEM_BUSCA else {"imagens": cfg.get(f"{prov}_fotos") is not False, "pesquisar": False})}
                for i, (prov, nome) in IAS.items() if cfg.get(f"{prov}_chave")]
         if ias:
@@ -296,7 +297,7 @@ class Central:
         chave = cfg.get(f"{prov}_chave")
         if not chave:
             raise _erro(503, f"O CorrerIA está sem a chave do {NOME_IA[prov]}.")
-        modelo = cfg.get(f"{prov}_modelo") or PADRAO[prov]
+        modelo = cfg.get(f"{prov}_modelo") or starting_models.DEFAULT.get(prov, openrouter.FREE)
 
         def fazer():
             r = P.pesquisar(prov, chave, modelo, p["pergunta"], p["instrucoes"], p["formato"])
@@ -406,7 +407,7 @@ class Central:
             return self._gerar_por(other, app, p, cfg)
 
     def _gerar_por(self, prov, app, p, cfg):
-        chave, modelo = cfg.get(f"{prov}_chave"), cfg.get(f"{prov}_modelo") or PADRAO[prov]
+        chave, modelo = cfg.get(f"{prov}_chave"), cfg.get(f"{prov}_modelo") or starting_models.DEFAULT.get(prov, openrouter.FREE)
         if not chave:
             raise _erro(503, f"O CorrerIA está sem a chave do {NOME_IA[prov]}.")
         usado = {}

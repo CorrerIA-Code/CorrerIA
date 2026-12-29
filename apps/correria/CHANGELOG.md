@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.222.0
+
+- **Spotify**: quando o Spotify recusa a conta, o cartão mostra a resposta dele.
+- **Falar**: embaixo do Gemini, a frase diz também o que o Google faz com o áudio no nível pago. Ela vem de uma tabela, com o dia e a fonte em **Mais › Configurações › Dados › Tabelas**.
+- **Leitor de página**: quando um serviço que barra programas muda a página dele, o CorrerIA continua dizendo que o site barrou, sem versão nova.
+- **Uma chave nova** do Claude, do Gemini ou do ChatGPT começa no modelo mais novo da linha, e não num nome escrito no CorrerIA. Quem já escolheu um continua com ele.
+
 ## 1.221.0
 
 - **Rádio**: estações do mundo todo pelo nome, pela cidade ou pelo gênero, com as favoritas da casa. Toca na própria tela, na Tela cheia e nas caixas de som, também pela Conversa: «toca a rádio tal na cozinha». Ligue em **Mais › Configurações › Integrações › Rádio**.

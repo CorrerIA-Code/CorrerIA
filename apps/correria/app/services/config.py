@@ -177,7 +177,7 @@ def _config_de(c):
            # início: «Os apps podem usar estas chaves»), com os limites de cada app
            **{f"{q}_chave": str(c.get(f"{q}_chave") or "") if rx.match(str(c.get(f"{q}_chave") or "")) else "" for q, rx in settings.CHAVE_RE.items()},
            # O modelo é qualquer um no formato certo (a lista vem do provedor); quem já usava continua no que tem
-           **{f"{q}_modelo": c[f"{q}_modelo"] if model_list.vale(q, c.get(f"{q}_modelo")) else model_list.PADRAO[q] for q in settings.CHAVE_RE},
+           **{f"{q}_modelo": c[f"{q}_modelo"] if model_list.vale(q, c.get(f"{q}_modelo")) else model_list.default_model(q) for q in settings.CHAVE_RE},
            "central_apps": c.get("central_apps") is not False, "central_limites": central.limites(c.get("central_limites")),
            # Quem responde na Conversa (a da tela e a do WhatsApp): a IA do Home Assistant (ha, de início) ou o Claude direto, com a chave daqui
            "conversa_ia": c["conversa_ia"] if c.get("conversa_ia") in settings.QUEM_RESPONDE else "ha",

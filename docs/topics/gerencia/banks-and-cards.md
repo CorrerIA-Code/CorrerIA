@@ -21,4 +21,4 @@ Em **Mais › Bancos**, diga quem tem conta em cada banco. No **Novo banco**, o 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/cambio.webp" width="260" alt="O cartão global"></p>
 
-Num banco com cartão global aparece a cotação de venda de hoje do dólar, do euro ou da libra. Pelo CorrerIA, dá para perguntar, converter e lançar um gasto em outra moeda: ele entra em reais, e a observação guarda o valor de lá. Na fatura, o valor sai um pouco diferente, pela cotação do banco e o IOF.
+Num banco com cartão global aparece a cotação de venda de hoje do dólar, do euro ou da libra. Pelo CorrerIA, dá para perguntar, converter e lançar um gasto em outra moeda: ele entra em reais, e a observação guarda o valor de lá. Na fatura, o valor sai um pouco diferente, pela cotação do banco e o IOF, que o GerencIA lê de uma tabela: veja em **Mais › Configurações › Dados › Tabelas**.

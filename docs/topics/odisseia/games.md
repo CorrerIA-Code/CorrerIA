@@ -20,7 +20,7 @@ Em **Configurações › Opções › Novidades dos jogos › Jogos grátis** (d
 - Entram só os jogos completos. Itens de jogo, DLC e testes ficam de fora.
 - O OdisseIA olha de 6 em 6 horas. O que o **Grátis na Epic** já mostra não aparece de novo.
 - Com o **Avisar no celular** das Novidades ligado, um jogo grátis novo avisa as mesmas pessoas.
-- A lista é da [GamerPower.com](https://www.gamerpower.com), grátis e sem chave. Só as lojas marcadas saem da casa.
+- A lista é da [GamerPower.com](https://www.gamerpower.com), grátis e sem chave. As lojas marcadas não saem da casa. Uma loja nova de lá aparece na lista, com o nome que veio.
 - Pela Conversa, com o CorrerIA: «tem jogo grátis hoje?», «liga os jogos grátis da Steam e da GOG».
 
 ## As lojas de jogos e o Menor preço

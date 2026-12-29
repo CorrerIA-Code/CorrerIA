@@ -8,6 +8,7 @@ import { carregarVoz } from "../components/voice.js";
 import { definirFeriados, novoAporte, useHolidays } from "../helpers/cash-math.js";
 import { store } from "../helpers/format.js";
 import { TABLES_BUNDLED, useTaxTable } from "../helpers/investment-tax.js";
+import { useOutsideRules } from "../helpers/outside-rules.js";
 import { abrirBanco } from "../screens/bank-form.js";
 import { abrirBeneficio } from "../screens/benefit-form.js";
 import { carregarEmails } from "../screens/bill-emails.js";
@@ -47,6 +48,7 @@ async function iniciar() {
     S.luzFixo = st.energia_auto || '';
     S.energyTariff = st.energy_tariff || null;
     useHolidays(st.holiday_rules);
+    useOutsideRules(st);
     definirFeriados(st.feriados);  // Os da BrasilAPI
     S.pessoasCor = Array.isArray(st.pessoas_cor) ? st.pessoas_cor : [];  // As cores das pessoas (CronologIA)
     S.tables = st.tables || TABLES_BUNDLED;

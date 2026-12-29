@@ -77,6 +77,23 @@ class TestTesouro(unittest.TestCase):
                          "sem o que não está à venda (taxa 0), o IGP-M e os dias velhos")
         self.assertEqual(t[0]["id"], titulos()[2]["id"], "o mesmo título das duas fontes tem o mesmo id")
 
+    def test_the_open_data_are_read_by_the_name_of_each_column(self):
+        lines = ["Data Base;Tipo Título;PU Base Manhã;Taxa Compra Manhã;Data Vencimento\n", "06/11/2026;Tesouro IPCA+;2000,00;7,01;15/08/2032\n", "curta;x;y;z\n"]
+        t, day = O.ler_transparente(lines)
+        self.assertEqual((day, [(x["nome"], x["taxa"]) for x in t]), ("2026-11-06", [("Tesouro IPCA+ 2032", 7.01)]))
+        with self.assertRaisesRegex(ValueError, "«data base»"):
+            O.ler_transparente(["Tipo Titulo;Data Vencimento;Dia;Taxa Compra Manha\n", "Tesouro Selic;01/03/2031;06/11/2026;0,1\n"])
+
+    def test_the_card_of_the_open_data_says_where_the_file_is(self):
+        file = lambda url, day="2026-11-06T10:00:00", kind="CSV": {"format": kind, "url": url, "last_modified": day}  # noqa: E731
+        card = lambda *files: {"result": {"resources": [*files]}}  # noqa: E731
+        good = "https://www.tesouro.exemplo/novo.csv"
+        self.assertEqual(O.open_data_file(card(file("https://www.tesouro.exemplo/velho.csv", "2025-01-01"), file("https://www.tesouro.exemplo/ajuda.pdf", kind="PDF"), file(good)), "tesouro.exemplo"), good)
+        for bad in (None, {}, {"result": []}, card(), card("x"), card(file("http://www.tesouro.exemplo/a.csv")), card(file("https://outro.exemplo/a.csv")), card(file("https://tesouro.exemplo.outro.com/a.csv")),
+                    card(file("https://u:p@www.tesouro.exemplo/a.csv"))):
+            with self.assertRaises(ValueError):
+                O.open_data_file(bad, "tesouro.exemplo")
+
     def test_so_selic_prefixado_e_ipca(self):
         self.assertEqual([x["nome"] for x in O.do_tesouro(titulos())],
                          ["Tesouro Selic 2031", "Tesouro Reserva 2036", "Tesouro Prefixado 2032", "Tesouro IPCA+ 2032", "Tesouro IPCA+ 2040"])
@@ -433,6 +450,28 @@ class TestTesouroNoServidor(ComServidor):
         t2 = S.atualizar_tesouro({"tesouro": t})["tesouro"]
         self.assertEqual(len(self.pedidos("/dados.csv")), 1, "o arquivo grande espera 12 horas")
         self.assertEqual((t2["erro"], len(t2["titulos"])), ("Não consegui ler as taxas do Tesouro Direto.", 2), "ficam as últimas taxas")
+
+    def test_the_addresses_come_from_the_table_and_from_the_open_data(self):
+        self.falso.rotas.update({"/tesouro.csv": (404, ""), "/ckan/api/3/action/package_show": (200, {"result": {"resources": [{"format": "CSV", "url": "https://tesourotransparente.gov.br/dados.csv"}]}})})
+        address = {"treasury_today": self.falso.url + "/tesouro.csv", "treasury_dataset": self.falso.url + "/ckan/dataset/taxas"}.get
+        opened, real = [], S._abrir_url
+        Trocar(self, TESOURO_URL=None, TESOURO_DADOS_URL=None, _abrir_url=lambda url, *a, **k: opened.append(url) or real(url.replace("https://tesourotransparente.gov.br", self.falso.url), *a, **k))
+        with mock.patch.object(S.tables, "address", address):
+            t = S.atualizar_tesouro({})["tesouro"]
+        self.assertEqual((t["fonte"], t["erro"], t["dia"]), ("dados", None, "2026-11-06"))
+        self.assertEqual([u.replace(self.falso.url, "") for u in opened], ["/tesouro.csv?download=true", "/ckan/api/3/action/package_show?id=taxas", "https://tesourotransparente.gov.br/dados.csv"])
+
+    def test_no_table_takes_the_rates_from_another_site(self):
+        check, good = S.tables.TABLES.valid["service-addresses"], S.tables.TABLES.data("service-addresses")
+        check(good)
+        for name in ("treasury_today", "treasury_dataset"):
+            with self.assertRaises(ValueError):
+                check({**good, name: "https://tesouro.exemplo.com/dataset/x"})
+
+    def test_many_business_days_without_a_new_rate(self):
+        for day, today, days in (("2026-11-06", date(2026, 11, 9), 0), ("2026-11-06", date(2026, 11, 12), 0), ("2026-11-06", date(2026, 11, 13), 4), ("2026-12-23", date(2026, 12, 30), 0), (None, date(2026, 11, 13), 0)):
+            with self.subTest(day=day, today=today):
+                self.assertEqual(S._days_without_rates(day, today), days, "o fim de semana e o feriado não contam")
 
     def test_tabela_sem_titulos_conta_como_erro(self):
         self.falso.rotas["/tesouro.csv"] = (200, "<html>manutenção</html>")

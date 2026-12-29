@@ -94,7 +94,7 @@ O botão **Buscar** chama `ai_task.generate_data` pela API do Home Assistant (`h
 | GET | `/api/uso-ia` | `{hoje, semana, mes: {chamadas, erros, cota, tokens, imagens, segundos, tipos, ias}, dias: [{dia, chamadas, erros, cota}], ultimas: [...]}`. Também vai em `/api/estado` como `uso_ia`. |
 | GET | `/api/saude` | Verificação simples. |
 | POST | `/api/site-da-loja` | 1.156.0: `{loja, link}` → `{ok, site, desde: AAAA-MM-DD ou null, novo}`; `{ok: false, msg}` quando o registro do endereço não respondeu. |
-| POST | `/api/reclame-aqui` | 1.153.0: `{loja, link}` → `{ok, empresa: {nome, link, site, reputacao, nota, resolve, reclamacoes} ou null, em}`; `{ok: false, msg}` sem a chave do SerpApi ou com o erro dele. |
+| POST | `/api/reclame-aqui` | 1.153.0: `{loja, link}` → `{ok, empresa: {nome, link, site, reputacao, selo, nota, resolve, reclamacoes} ou null, em}`, com o código da reputação no `selo`, que dá a cor; `{ok: false, msg}` sem a chave do SerpApi ou com o erro dele. |
 
 ### Busca direta nas lojas
 
@@ -471,7 +471,7 @@ Rotas:
 
 ## Clube em cada loja
 
-A seção "Clubes e cupons do app" virou só "Cupons do app"; o clube fica na linha de cada loja física (`clubeHtml`). `clubeDe` decide o rótulo: o nome do clube conferido (`CLUBES`, por expressão no nome da rede) — preço de membro: Amigo Giassi, Club Nissei, Bem Panvel, Clube DC, Clube PP, Mais Saúde (Raia/Drogasil), Clube Mais (Fort); ofertas ativadas no app: Clube Bistek, Super Clube (Imperatriz), Clube K (Komprão/Koch), Meu Atacadão, Sempre Bem (Pague Menos), Amigo Cobasi, Clubz (Petz), `null` para clube só de pontos ou cartão (`SEM_CLUBE`, como o Clube Angeloni: sem botão, a não ser que já esteja marcado), "Tem clube" quando a busca com IA marcou a loja (`contas` da categoria ou "Clube" nas fontes) e "Adicionar clube" nas outras. O toque liga e desliga a rede em `config.clubes` (o mesmo campo de antes). Com a IA desligada e algum clube marcado, `#clubeSemIA` avisa que o preço de clube só chega pela IA. `instrucoes_para` diz à IA de quais lojas daquela categoria o morador é sócio, para ela trazer o `preco_clube`.
+A seção "Clubes e cupons do app" virou só "Cupons do app"; o clube fica na linha de cada loja física (`clubeHtml`). `clubeDe` decide o rótulo: o nome do clube conferido (`CLUBES`, da tabela `suggested-names`, pelas palavras do nome da rede), `null` para clube só de pontos ou cartão (`SEM_CLUBE`, como o Clube Angeloni: sem botão, a não ser que já esteja marcado), "Tem clube" quando a busca com IA marcou a loja (`contas` da categoria ou "Clube" nas fontes) e "Adicionar clube" nas outras. O toque liga e desliga a rede em `config.clubes` (o mesmo campo de antes). Com a IA desligada e algum clube marcado, `#clubeSemIA` avisa que o preço de clube só chega pela IA. `instrucoes_para` diz à IA de quais lojas daquela categoria o morador é sócio, para ela trazer o `preco_clube`.
 
 ## Rede sem loja
 
@@ -1790,14 +1790,16 @@ Testes: `test_popular_pharmacy` e `ec_popular_pharmacy`.
 
 Testes: `test_price_drops`, `test_charts` (`Cesta`) e `ec_price_drops`.
 
-## As tabelas do governo
+## As tabelas que mudam por fora
 
 - **De onde vêm**: o `services/official_tables.py` usa o `shared/python/live_tables.py`. Vale a mais nova entre a que vem com o app (`app/tables`, cópia de
-  `shared/tables`) e a baixada do repositório `CorrerIA-Code/.github` (`/data/tabelas`), uma vez por semana, no `loop` do servidor. O `TABELAS_URL` troca o
+  `shared/tables`) e a baixada do repositório `CorrerIA-Code/.github` (`/data/tabelas`), uma vez por dia, no `loop` do servidor. O `TABELAS_URL` troca o
   endereço nos testes.
 - **O que confere cada uma**: `check_medicine_icms` (os 27 estados, a alíquota como a coluna da planilha, de 0 a 35, e a data) e `check_popular_pharmacy` (25
   remédios ou mais, os nomes e os códigos de barras certos, sem repetir). A que não passa inteira não entra.
 - **O ICMS** (`medicine_icms(estado, dia)`): de cada estado, a linha de maior `desde` que já começou; o dos genéricos à parte, em MG e SP.
+- **As que não aparecem no cartão**: `robot-walls` (os sinais de que um site barrou, no `web.pede_robo`, pelo `shared/python/robot_walls.py`), `suggested-names` (o clube de cada rede:
+  `nomes_dos_clubes` no `/api/estado`, para o Sou do clube) e `ai-models` (as medidas do sentido e o fim de cada modelo).
 - **Na página**: `tabelas` no `/api/estado`, o cartão do `web/screens/tables.js` e o `POST /api/tabelas` do **Atualizar agora**.
 
 Testes: `test_official_tables` e `ec_tables`; os do robô, em `shared/tests/test_tables_robot.py`.

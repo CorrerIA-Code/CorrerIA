@@ -108,7 +108,7 @@ class Fim { disconnectedCallback() { this.saiu = true; } _renderHojeNoAgora() { 
 function tela(o = {}) {
   const t = new (GravarMixin(OutroAppMixin(Fim)))();
   return Object.assign(t, {
-    avisos: [], pedidos: [], _gravar: { da: true, gravacoes: [], janelas: { cronologia: "/c", resolvia: "/r" } }, _opcoes: { gravar_on: true }, _esperaGravar: 1,
+    avisos: [], pedidos: [], _gravar: { da: true, aviso: "O áudio vai para o Google.", gravacoes: [], janelas: { cronologia: "/c", resolvia: "/r" } }, _opcoes: { gravar_on: true }, _esperaGravar: 1,
     _app: (k, d) => (k in t._opcoes ? t._opcoes[k] : d), _aiEff: () => t._ai || { ready: true }, _blocks: () => t._blocos || [{ id: "b1", name: "Saúde" }, { id: "b2", name: "Escola" }], _defaultTarget: () => "b1", _cv: () => "",
     _page: (id) => (id === "f1" ? (t._folha ||= { id, block: "b1", text: FOLHA }) : null), _poeFolha: (p) => (t._folha = p), _openPage: (...a) => t.pedidos.push(["abre", ...a]), _dateTime: () => "27/12/2026 às 14:05",
     _openSheet: async (s, f) => { t._sheet = s; t._form = f; }, _openSubSheet: (s, f) => { t._sheet = s; t._form = f; }, _closeSheet: async () => { t._sheet = null; t._form = null; }, _setForm: (f) => (t._form = { ...t._form, ...f }),

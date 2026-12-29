@@ -5,6 +5,7 @@ import threading
 from datetime import datetime, timedelta
 
 from data import store
+from data import tables
 from integrations import gamerpower
 from integrations import game_prices
 from services import prices
@@ -26,11 +27,12 @@ def _shown(d, games):
 
 
 def state(d):
-    """Para a tela: os jogos de agora, com as lojas e o prazo, e o erro da última olhada."""
-    if not gamerpower.is_on(d["ajustes"]):
-        return {"itens": [], "erro": ""}
+    """Para a tela: os jogos de agora, com as lojas e o prazo, as lojas que a GamerPower trouxe além das de sempre e o erro da última olhada."""
     s = stores._ler_json(STATE_FILE)
-    return {"itens": [dict(g, onde=gamerpower.label(g, d["ajustes"]["free_stores"])) for g in _shown(d, s.get("itens") or [])], "erro": s.get("erro") or ""}
+    others = gamerpower.chosen_stores([*(s.get("outras") or []), *(k for k in d["ajustes"]["free_stores"] if k not in gamerpower.STORES)])
+    if not gamerpower.is_on(d["ajustes"]):
+        return {"itens": [], "erro": "", "outras": others}
+    return {"outras": others, "itens": [dict(g, onde=gamerpower.label(g, d["ajustes"]["free_stores"])) for g in _shown(d, s.get("itens") or [])], "erro": s.get("erro") or ""}
 
 
 def refresh():
@@ -42,14 +44,14 @@ def refresh():
         chosen, s = d["ajustes"]["free_stores"], stores._ler_json(STATE_FILE)
         s["tentou"] = settings.agora_iso()
         try:
-            games = gamerpower.fetch(chosen, settings.GAMERPOWER_API)
+            games, others = gamerpower.fetch(chosen, settings.GAMERPOWER_API or tables.address("gamerpower"))
         except gamerpower.GamerPowerError as e:
             s["erro"] = str(e)
             stores._gravar_json(STATE_FILE, s)
             settings.log("Jogos grátis:", e)
             return
         seen, quiet = s.get("vistos") or [], s.get("lojas") != chosen  # outra escolha de lojas: tudo é novo, nada é novidade
-        s.update(itens=games, lojas=chosen, erro="", em=s["tentou"], vistos=list(dict.fromkeys([*seen, *(g["id"] for g in games)]))[-300:])
+        s.update(itens=games, outras=others, lojas=chosen, erro="", em=s["tentou"], vistos=list(dict.fromkeys([*seen, *(g["id"] for g in games)]))[-300:])
         stores._gravar_json(STATE_FILE, s)
     if not quiet and d["ajustes"]["novidades"]:
         new = [g for g in _shown(d, games) if g["id"] not in seen]

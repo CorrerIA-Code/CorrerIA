@@ -115,7 +115,7 @@
     for (const [k, v] of Object.entries(c)) E.ajustes[k] = v && typeof v === "object" && !Array.isArray(v) ? { ...E.ajustes[k], ...v } : v;
     // os Jogos grátis das lojas marcadas, inventados: nada é pedido à GamerPower
     const FREE = [["Farol de Vidro", "steam", "Steam, até 30/12"], ["Trilha dos Pinheiros", "gog", "GOG, até 02/01"], ["Mar de Papel", "itchio", "itch.io"]], on = E.ajustes.free_games ? E.ajustes.free_stores || [] : [];
-    E.free = { erro: "", itens: FREE.filter(([, store]) => on.includes(store)).map(([nome, , onde], id) => ({ id, nome, onde, link: "https://www.gamerpower.com" })) };
+    E.free = { erro: "", outras: [], itens: FREE.filter(([, store]) => on.includes(store)).map(([nome, , onde], id) => ({ id, nome, onde, link: "https://www.gamerpower.com" })) };
     subir();
     return { ajustes: E.ajustes };
   };

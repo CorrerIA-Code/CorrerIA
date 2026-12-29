@@ -285,7 +285,7 @@ class Painel(Pedido):
                 "ofertas": of_e,
                 "amados": tastes.amados_da_lista(cfg_e, of_e, gostos),
                 "comparacoes": compare.comparacoes_da_tela(),  # Com o dia nos preços de um site novo
-                "tabelas": official_tables.for_screen(),  # Dados › Tabelas
+                "tabelas": official_tables.for_screen(), "nomes_dos_clubes": official_tables.club_names(),  # Dados › Tabelas e o Sou do clube
                 "farmacia_popular": popular_pharmacy.de_graca_tela(cfg_e, of_e),  # O que sai de graça lá
                 "carrinho": sorted(v["nome"] for v in stores_direct.todas_diretas().values() if v.get("nome")),  # As lojas com o Simular carrinho
                 "usuario":self.headers.get("X-Remote-User-Display-Name") or self.headers.get("X-Remote-User-Name") or None,

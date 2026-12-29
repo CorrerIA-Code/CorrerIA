@@ -27,9 +27,19 @@ nenhum desses caminhos não passa no teste do repositório CorrerIA, e o robô t
 | `store-codes.json` | na quarta, os códigos dos programas das lojas de jogos, dos projetos abertos (legendary, heroic-gogdl, nile, Lutris, psn-api, psnawp e outros): entra o que dois projetos dizem igual |
 | `holidays.json` | na quarta, compara com a BrasilAPI os feriados deste ano e dos dois que vêm, e abre uma issue quando uma data não bate |
 | `popular-pharmacy.json` | acha o PDF mais novo do Ministério da Saúde, lê, confere e faz o commit sozinho |
-| `vaccines.json`, `investment-tax.json`, `income-tax.json`, `medicine-icms.json`, `domestic-worker.json`, `allergens.json`, `consumer-law.json` | só vigia: quando a página oficial muda, abre uma issue com o que mudou e onde olhar, uma por mudança |
-| `bank-notices.json`, `home-limits.json`, `service-addresses.json`, `peak-hours.json` | nada: nenhuma página traz isso de um jeito que o robô leia (a ANEEL só mostra as horas num painel; o robô avisa se ele muda de endereço). Com mais de 1 ano sem conferência, abre uma issue. Corrige-se à mão; as frases dos bancos, com um exemplo novo em `exemplos` |
+| `vaccines.json`, `investment-tax.json`, `income-tax.json`, `medicine-icms.json`, `domestic-worker.json`, `allergens.json`, `consumer-law.json`, `health-plan.json`, `card-iof.json`, `savings-rule.json`, `age-ratings.json`, `speech-privacy.json` | só vigia: quando a página oficial muda, abre uma issue com o que mudou e onde olhar, uma por mudança |
+| `bank-notices.json`, `home-limits.json`, `service-addresses.json`, `peak-hours.json`, `suggested-names.json`, `streamings.json` | nada: nenhuma página traz isso de um jeito que o robô leia (a ANEEL só mostra as horas num painel; o robô avisa se ele muda de endereço). Com mais de 1 ano sem conferência, abre uma issue. Corrige-se à mão; as frases dos bancos, com um exemplo novo em `exemplos` |
+| `starting-models.json` | nada: a nota de cada modelo não tem uma fonte que o robô possa ler. No começo de cada trimestre, abre uma issue para uma pessoa conferir. O CorrerIA já escolhe sozinho o mais novo da mesma linha |
 | `whatsapp-price.json` | nada: a Meta não deixa um robô ler as páginas dela. O preço só muda no primeiro dia de um trimestre, e é aí que abre uma issue para uma pessoa conferir |
+
+**As taxas do Tesouro Direto** não são tabela: o GerencIA baixa o arquivo dos dados abertos do Tesouro Transparente, no endereço que a ficha do conjunto diz. Na quarta, o robô confere que o arquivo
+está lá, com as colunas que o módulo lê e com menos de 10 dias. O site do Tesouro Direto pede verificação de robô: o endereço dele, em `service-addresses.json`, só uma pessoa confere.
+
+**Os sinais de que um site barrou** (`robot-walls.json`): só a Cloudflare escreve os dela numa página, que o robô vigia. Os dos outros uma pessoa confere uma vez por ano. Uma palavra nova
+entra só se nenhuma página comum a tem.
+
+**Os aplicativos do Android** não têm tabela: o número é de cada versão deles. Na quarta, o robô compara o `targetSdk` do repositório CorrerIA com o Android mais novo e com o
+mínimo do Google Play, e abre uma issue com o que conferir, uma por Android.
 
 **Uma lista nova da Farmácia Popular só entra** se a tabela do PDF foi entendida inteira, com pelo menos 25 remédios, e se não some nem entra mais de um terço dos
 códigos ou dos remédios. Senão, fica a de antes, e uma issue diz o motivo.

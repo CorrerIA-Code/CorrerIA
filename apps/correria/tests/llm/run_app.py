@@ -141,9 +141,10 @@ def rodar_ia(qual, a, so, cat, proprias, chamar, S):
     """As perguntas numa IA: ha (a do Home Assistant), claude ou gemini (o direto, com o custo de verdade)."""
     from ai import direct
     from ai import provider_apis as P
+    from ai import starting_models
     gasto = []
-    modelo = os.environ.get("CORRERIA_TESTE_CLAUDE_MODELO", P.CLAUDE_PADRAO)
-    modelo_g = os.environ.get("CORRERIA_TESTE_GEMINI_MODELO", P.GEMINI_PADRAO)
+    modelo = os.environ.get("CORRERIA_TESTE_CLAUDE_MODELO", starting_models.DEFAULT["claude"])
+    modelo_g = os.environ.get("CORRERIA_TESTE_GEMINI_MODELO", starting_models.DEFAULT["gemini"])
     vetores = os.path.join(tempfile.gettempdir(), "correria-ia-vetores.json")  # os vetores das ferramentas, de uma vez para a outra
     print(f"\n== {qual} ==")
     saida, pontos, total = [], 0, 0

@@ -1,6 +1,8 @@
 """A conta de luz pelo consumo e o câmbio do dia."""
+from datetime import date
 
 from services import aneel
+from services import card_iof
 from services import calc
 from integrations import exchange_rates
 from assistant import definitions_gerencia as definitions
@@ -12,6 +14,10 @@ def _cotacao_de(moedas, cod):
     if not c.get("valor"):
         raise definitions.ErroFerramenta(f"Sem a cotação do {exchange_rates.MOEDAS[cod][0].lower()} do Banco Central agora: diga o valor em reais.")
     return c
+
+
+def _iof_txt(day=None):
+    return calc.fmt_num(card_iof.rate(day or date.today().isoformat()), 2).rstrip("0").rstrip(",") + "%"
 
 
 def _em_reais(a, moedas):
@@ -85,5 +91,5 @@ def texto_cambio(moedas, a):
         else:
             raise definitions.ErroFerramenta("moeda: USD, EUR, GBP ou BRL.")
     out += ["Cotação de venda do Banco Central (PTAX):", *linhas]
-    out.append("No cartão ou na conta global o valor sai um pouco diferente (a cotação do banco e o IOF).")
+    out.append(f"No cartão ou na conta global o valor sai um pouco diferente: o banco usa a cotação dele, e a compra com o cartão tem {_iof_txt()} de IOF.")
     return "\n".join(out)

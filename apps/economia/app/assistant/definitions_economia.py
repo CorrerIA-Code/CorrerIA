@@ -281,7 +281,7 @@ FERRAMENTAS_CORRERIA = [
      "entrada": schema._obj({})},
     # A nota da loja da internet, como o toque na loja no Comparar preço
     {"nome": "reclame_aqui", "titulo": "Nota da loja no Reclame Aqui", "grava": False, "apaga": False,
-     "descricao": "A nota de uma loja da internet no Reclame Aqui: a reputação (RA1000, Ótima, Boa, Regular, Ruim, Não recomendada), a nota "
+     "descricao": "A nota de uma loja da internet no Reclame Aqui: a reputação, com o nome que o Reclame Aqui dá, a nota "
                   "de 0 a 10, quanto a loja resolve, quantas reclamações tem e o link da página. Mande o nome da loja como o "
                   "economia_preco ou o economia_ofertas mostra; o site ajuda a não confundir com outra de nome parecido. Guardada 30 "
                   "dias. Para \"essa loja é confiável?\", \"dá para comprar lá?\".",

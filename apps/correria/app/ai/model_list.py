@@ -1,6 +1,6 @@
 """As opções do campo Modelo vêm do Google, da Anthropic e da OpenAI, não de uma lista fixa.
 
-O que cada um serve fica em /data/modelos.json, fora do backup (a casa lê de novo): {provedor: {em, lista: [{id, nome, linha?, criado?}],
+O que cada um serve fica em /data/modelos.json, fora do backup (a casa lê de novo): {provedor: {em, lista: [{id, nome, linha?, criado?}], sem_pensar?: [ids],
 servidos: [ids], tipos: {tipo: número}, saiu?: {de, para, em}, novos?: [{id, avisado}], troca?: {de, para, em, visto?}, tentou?: {id,
 em}, fim?: {id, dia, avisado, visto}}}. A lista é lida no Salvar e testar, ao ligar o app, a cada 12 horas e quando um pedido responde que o modelo não existe. Sem
 internet ou com a resposta vazia, vale a última que veio ou a do provider_apis.py.
@@ -22,6 +22,7 @@ from datetime import date, datetime
 from ai import central as C
 from ai import openrouter as O
 from ai import provider_apis as P
+from ai import starting_models
 from shared import model_lifecycle
 
 VALE_POR = 12 * 3600
@@ -29,7 +30,6 @@ DE_NOVO = 20 * 3600  # O modelo que não respondeu ao teste do O mais novo esper
 WARNS_BEFORE = 30  # dias: quanto antes a tela e o celular dizem que o modelo escolhido vai sair do ar
 AVISA_POR = 30 * 86400  # o aviso do modelo que saiu do ar, se a pessoa não escolhe outro (ficar com o que entrou não dispara nada)
 FIXOS = {"gemini": P.GEMINI_MODELOS, "claude": P.CLAUDE_MODELOS, "chatgpt": P.CHATGPT_MODELOS, "openrouter": O.MODELS}
-PADRAO = {"gemini": P.GEMINI_PADRAO, "claude": P.CLAUDE_PADRAO, "chatgpt": P.CHATGPT_PADRAO, "openrouter": O.FREE}
 COMECO = {"gemini": "gemini", "claude": "claude", "chatgpt": "gpt"}  # como começa o id de cada um
 DONO = {"gemini": "do Google", "claude": "da Anthropic", "chatgpt": "da OpenAI", "openrouter": "do OpenRouter"}
 LINHAS = ("fable", "opus", "sonnet", "haiku")  # do Claude, na ordem do campo: do mais capaz ao mais barato
@@ -49,6 +49,11 @@ GPT_FORA = {"audio", "chat", "codex", "cyber", "image", "instruct", "latest", "l
 def leaving_text(soon):
     """«O Claude Opus 4.5 sai do ar em 22/01/2027. No lugar entra o Claude Opus 5.6.»"""
     return f"O {soon['de']} sai do ar em {'/'.join(reversed(soon['dia'].split('-')))}." + (f" No lugar entra o {soon['para']}." if soon["para"] else " Escolha outro modelo.")
+
+
+def default_model(prov):
+    """O modelo de uma chave nova enquanto a lista da empresa não veio."""
+    return starting_models.DEFAULT.get(prov, O.FREE)
 
 
 def vale(prov, modelo):
@@ -218,6 +223,7 @@ class Modelos:
                 **({"tipos": t} if (t := {k: n for k, n in parte("tipos").items() if numero(n)}) else {}), **({"novos": novos} if novos else {}),
                 **({"saiu": {k: saiu.get(k) for k in ("de", "para", "em")}} if vale(prov, saiu.get("de")) and vale(prov, saiu.get("para")) else {}),
                 **({"troca": dict({k: troca.get(k) for k in ("de", "para", "em")}, visto=troca.get("visto") is True)} if vale(prov, troca.get("de")) and vale(prov, troca.get("para")) else {}),
+                **({"sem_pensar": plain} if (plain := [i for i in (d["sem_pensar"] if isinstance(d.get("sem_pensar"), list) else ()) if vale(prov, i)]) else {}),
                 **({"tentou": {k: tentou.get(k) for k in ("id", "em")}} if vale(prov, tentou.get("id")) else {}),
                 **({"fim": {"id": end["id"], "dia": end.get("dia"), "avisado": end.get("avisado") is True, "visto": end.get("visto") is True}} if vale(prov, end.get("id")) else {})}
 
@@ -250,7 +256,8 @@ class Modelos:
                     tipos[tipo] = numero
                     if conta and x["id"] not in p["servidos"]:
                         novos.append({"id": x["id"], "avisado": False})
-            return dict({k: v for k, v in p.items() if k != "novos"}, em=self._hora(), lista=lista, servidos=servidos, tipos=tipos, **({"novos": novos} if novos else {}))
+            plain = [i for m in brutos if prov == "gemini" and m.get("thinking") is not True and vale(prov, i := str(m.get("name") or "").removeprefix("models/"))]
+            return dict({k: v for k, v in p.items() if k not in ("novos", "sem_pensar")}, **({"sem_pensar": plain} if plain else {}), em=self._hora(), lista=lista, servidos=servidos, tipos=tipos, **({"novos": novos} if novos else {}))
         self._gravar(prov, mudar)
         return True
 
@@ -294,6 +301,10 @@ class Modelos:
         base = P.sem_data(modelo)
         return dict(FIXOS[prov]).get(base) or next((x["nome"] for x in self._parte(prov)["lista"] if P.sem_data(x["id"]) == base), "") or nome_do_id(modelo)
 
+    def thinks(self, modelo):
+        """O Gemini pensa? O que a lista do Google diz que não pensa não recebe o nível de raciocínio; de um que ela não traz, tenta."""
+        return modelo not in self._parte("gemini").get("sem_pensar", ())
+
     def reads_photos(self, prov, modelo):
         """O modelo lê fotos? Só o OpenRouter tem os que não leem; sem a lista, o teste do pedido confere."""
         return prov != "openrouter" or next((x.get("fotos") is True for x in self._parte(prov)["lista"] if x["id"] == modelo), True)
@@ -308,13 +319,17 @@ class Modelos:
         ids = [x["id"] for x in self._parte(prov)["lista"] if not x.get("pago")]  # um pago nunca entra sozinho
         conhecidos = [i for i, _ in FIXOS[prov]]
         advised = (model_lifecycle.leaves(modelo) or {}).get("trocas", ()) if modelo else ()
-        fila = [i for a in advised for i in ids if P.sem_data(i) == P.sem_data(a)] + [i for i in ids if prov != "gemini" and modelo and versao(prov, i)[0] == versao(prov, modelo)[0]] + [i for i in ids if P.sem_data(i) == PADRAO[prov]] \
+        fila = [i for a in advised for i in ids if P.sem_data(i) == P.sem_data(a)] + [i for i in ids if prov != "gemini" and modelo and versao(prov, i)[0] == versao(prov, modelo)[0]] + [i for i in ids if P.sem_data(i) == default_model(prov)] \
             + [i for i in ids if P.sem_data(i) in conhecidos] + ids
         return next((i for i in fila if i != modelo), "")
 
     def padrao(self, prov):
-        """O modelo de uma chave nova."""
-        return self.sucessor(prov, "") or PADRAO[prov]
+        """O modelo de uma chave nova: o mais novo da linha do padrão (o Opus, o Helium, o Sol) que não tem dia para sair do ar; sem um na lista da chave, outro que
+        o app conhece, também sem dia para sair."""
+        first, known = default_model(prov), [i for i, _ in FIXOS[prov]]
+        stay = [x["id"] for x in self._parte(prov)["lista"] if not x.get("pago") and not model_lifecycle.leaves(x["id"])]
+        line = [i for i in stay if prov != "openrouter" and versao(prov, i)[0] == versao(prov, first)[0]]
+        return max(line, key=lambda i: versao(prov, i)[1], default="") or next((i for i in stay if P.sem_data(i) in (first, *known)), "") or self.sucessor(prov, "") or first
 
     def trocou(self, prov, de, para):
         """O modelo saiu do ar e outro entrou no lugar: a tela diz, até a pessoa escolher (ou por 30 dias)."""

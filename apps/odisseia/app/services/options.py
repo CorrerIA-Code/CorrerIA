@@ -12,6 +12,7 @@ from integrations import tmdb as T
 from data import backup
 from data import progress
 from data import store
+from data import tables
 from integrations import notify_odisseia as avisos
 from integrations import catalogs
 from integrations import correria_odisseia as correria
@@ -30,7 +31,7 @@ import settings
 def estado(usuario=""):
     d = store.ler()
     return {"versao": settings.VERSAO, "rev": d["rev"], "atalho": avisos.endereco_app(), "nao_abriu": isinstance(d, store._NaoAbriu), "voltou": store.voltou_a(), "sem_banco": bool(store.BANCO.falhou), "titulos": R.visiveis(d),
-            "streamings": ST.todos(d["ajustes"], d["titulos"]),
+            "streamings": ST.todos(d["ajustes"], d["titulos"]), "idades": tables.age_bands(d["titulos"]),
             "categorias": d["categorias"], "ajustes": d["ajustes"], "hoje": settings.agora_iso()[:10],
             "pessoas": home_assistant.pessoas_tela(), "eu": home_assistant.eu(usuario), "tmdb": catalogs.estado_tmdb(), "igdb": catalogs.estado_igdb(), "gb": catalogs.estado_gb(),
             "correria": {"ligado": d["ajustes"]["correria"], "ultimo": correria.CORRERIA.ultimo}, "lojas": stores.estado_lojas(d), "novas": news.nov_novas(d), "jogado": stores.bib_jogado(d), "juntos": together.juntos_tela(d, usuario),

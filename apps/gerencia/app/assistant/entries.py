@@ -325,6 +325,8 @@ def _marcar_reemb(d, a, l):
     for de, para in (("a_quem", "a"), ("nome", "nome"), ("espera", "espera"), ("prazo_dias", "prazo")):
         if a.get(de) is not None:
             x[para] = values._valor(a[de], de) if de == "espera" else a[de]
+    if a.get("a_quem") == "plano" and a.get("prazo_dias") is None:
+        x.pop("prazo", None)  # o da ANS, e não o de quem devolvia antes
     x = refund.limpar_um(x)
     if not x:
         raise definitions.ErroFerramenta("Diga quem devolve (a_quem): plano, empresa, pessoa ou outro.")

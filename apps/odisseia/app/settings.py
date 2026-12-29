@@ -6,7 +6,6 @@ import sys
 import threading
 from datetime import datetime
 
-from integrations import gamerpower
 from integrations import igdb as G
 from integrations import book_search as L
 from integrations import omdb
@@ -45,7 +44,7 @@ GB_IMG = os.environ.get("ODISSEIA_GB_IMG", L.GB_IMG)
 BRASILAPI = os.environ.get("ODISSEIA_BRASILAPI", L.BRASILAPI)
 MOTN_API = os.environ.get("ODISSEIA_MOTN", SD.API)  # O que sai dos streamings
 OMDB_API = os.environ.get("ODISSEIA_OMDB", omdb.API)  # As notas do público e da crítica
-GAMERPOWER_API = os.environ.get("ODISSEIA_GAMERPOWER", gamerpower.API)  # Os jogos grátis das lojas
+GAMERPOWER_API = os.environ.get("ODISSEIA_GAMERPOWER")  # Os jogos grátis das lojas, nos testes; sem ela, o endereço da tabela
 SEGREDOS_ARQ = os.path.join(DATA_DIR, "segredos.json")
 CAPAS = os.path.join(DATA_DIR, "capas")
 VERSOES = os.path.join(DATA_DIR, "versoes")

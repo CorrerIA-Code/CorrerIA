@@ -187,6 +187,25 @@ class TestGuardado(unittest.TestCase):
         self.assertEqual(self.m.sucessor("gemini", "gemini-helium"), "gemini-xenon")
         self.assertEqual(self.m.padrao("gemini"), "gemini-xenon", "o padrão que a chave não tem não serve")
 
+    def test_a_new_key_starts_on_the_newest_of_the_line_that_stays(self):
+        model = lambda i, line: TC.modelo_claude(i, line, "2027-01-01")  # noqa: E731
+        self.m.guardar("claude", [*LISTA_CLAUDE, model("claude-opus-6", "opus"), model("claude-fable-7", "fable")])
+        self.assertEqual(self.m.padrao("claude"), "claude-opus-6", "o Opus mais novo, e não o mais caro")
+        self.m.guardar("gemini", [*LISTA_GEMINI, modelo_gemini("gemini-4.5-helium")])
+        self.assertEqual(self.m.padrao("gemini"), "gemini-4.5-helium")
+        leaves = lambda i: {"dia": "2027-03-01", "trocas": []} if i in ("claude-opus-6", "gemini-4.5-helium") else None  # noqa: E731
+        with mock.patch.object(MD.model_lifecycle, "leaves", leaves):
+            self.assertNotIn(self.m.padrao("claude"), ("claude-opus-6", ""), "o que já tem dia para sair não começa numa chave nova")
+            self.assertIn(self.m.padrao("claude"), [i for i, _ in P.CLAUDE_MODELOS])
+            self.assertEqual(self.m.sucessor("claude", "claude-opus-5-6"), "claude-opus-6", "quem já está na linha segue a regra de antes")
+
+    def test_the_list_says_who_thinks(self):
+        self.assertTrue(self.m.thinks("gemini-helium"), "sem a lista, tenta")
+        self.m.guardar("gemini", [*LISTA_GEMINI, {**modelo_gemini("gemini-simples"), "thinking": False}])
+        self.assertEqual([self.m.thinks(i) for i in ("gemini-helium", "gemini-simples", "gemini-desconhecido")], [True, False, True])
+        self.m.guardar("gemini", [*LISTA_GEMINI, modelo_gemini("gemini-simples")])
+        self.assertTrue(self.m.thinks("gemini-simples"), "a lista nova vale")
+
     def test_o_disco_cheio_so_avisa(self):
         with mock.patch.object(C, "_gravar_json", side_effect=OSError("cheio")):
             self.m.guardar("claude", LISTA_CLAUDE)
@@ -241,9 +260,13 @@ class TestPedidos(unittest.TestCase):
 
     def test_o_esforco_do_gemini_e_o_texto_do_pdf(self):
         pdf = [{"nome": "nota.pdf", "tipo": "application/pdf", "base64": "JVBERi0xLjQ="}, {"nome": "foto.png", "tipo": "image/png", "base64": "iVBORw0KGgo="}]
+        for name, value in (("thinks", lambda model: model != "gemini-sem-pensar"),):  # o que a lista do Google diz
+            p = mock.patch.object(P.gemini_options, name, value)
+            p.start()
+            self.addCleanup(p.stop)
         medio, camadas = {"thinkingConfig": {"thinkingLevel": "medium"}}, {"contentLayers": ["PAGE_IMAGE", "PAGE_TEXT"]}
-        for modelo, geracao, texto in (("gemini-helium", medio, camadas), ("gemini-xenon", medio, camadas), ("gemini-4-neon", medio, None), ("gemini-3.8-flash", medio, None),
-                                       ("gemini-3.5-flash-lite", None, None), ("gemini-2.5-flash", None, None)):
+        for modelo, geracao, texto in (("gemini-helium", medio, camadas), ("gemini-xenon", medio, camadas), ("gemini-4-neon", medio, camadas), ("gemini-3.8-flash", medio, None),
+                                       ("gemini-3.5-flash-lite", None, None), ("gemini-2.5-flash", medio, None), ("gemini-sem-pensar", None, camadas)):
             P.gerar_gemini(GEMINI, modelo, "Leia.", anexos=pdf)
             corpo = self.f.pedidos("google", f"/models/{modelo}:generateContent")[-1][3]
             partes = corpo["contents"][0]["parts"]

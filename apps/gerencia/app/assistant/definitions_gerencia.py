@@ -131,7 +131,7 @@ FERRAMENTAS = [
     {"nome": "cambio", "titulo": "Câmbio do Banco Central", "grava": False,
      "descricao": "A cotação de hoje do dólar, do euro e da libra (a PTAX de venda do Banco Central). Com valor e moeda, "
                   "converte para reais; com moeda BRL e para (USD, EUR ou GBP), de reais para a moeda. É a taxa de referência: "
-                  "no cartão ou na conta global sai um pouco diferente (a cotação do banco e o IOF).",
+                  "no cartão ou na conta global sai um pouco diferente (a cotação do banco e o IOF, que a resposta diz).",
      "entrada": _obj({"valor": {"type": "number", "exclusiveMinimum": 0},
                       "moeda": {"type": "string", "enum": ["USD", "EUR", "GBP", "BRL"], "description": "A moeda do valor."},
                       "para": {"type": "string", "enum": ["USD", "EUR", "GBP"], "description": "Só com moeda BRL: para qual converter."}})},
@@ -598,7 +598,7 @@ FERRAMENTAS = [
                       "nome": {"type": "string", "description": "No marcar, com pessoa ou outro: o nome de quem devolve."},
                       "espera": {"type": "number", "exclusiveMinimum": 0, "description": "No marcar: quanto deve voltar; sem ele, tudo."},
                       "prazo_dias": {"type": "integer", "minimum": 0, "maximum": refund.PRAZO_MAX,
-                                     "description": "No marcar: em quantos dias depois do pedido o GerencIA avisa (padrão 30; 0: não avisa). O do plano de saúde é sempre 30."},
+                                     "description": "No marcar: em quantos dias depois do pedido o GerencIA avisa (0: não avisa). Sem ele, no plano de saúde vale o prazo da ANS: mande só se o contrato da pessoa diz outro. Nos outros, 30."},
                       "data": {"type": "string", "description": "No pedi, o dia do pedido; no caiu sem entrada, o dia em que entrou. AAAA-MM-DD; vazio: hoje."},
                       "entrada": {"type": "string", "description": "No caiu: o id do recebimento."},
                       "valor": {"type": "number", "exclusiveMinimum": 0, "description": "No caiu: quanto voltou; com a entrada, só se foi uma parte dela."},

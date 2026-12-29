@@ -9,6 +9,8 @@ from itertools import zip_longest
 import urllib.parse
 import urllib.request
 
+from services import age_rating
+
 API = "https://api.themoviedb.org/3"
 IMG = "https://image.tmdb.org/t/p"
 PAIS = "BR"
@@ -27,8 +29,6 @@ TORTA = "O TMDB não respondeu direito. Tente de novo daqui a pouco."
 
 DATA_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 VIDEO_RE = re.compile(r"^[A-Za-z0-9_-]{6,20}$")  # O número de um vídeo do YouTube
-IDADES = ("L", "6", "10", "12", "14", "16", "18")  # As da classificação indicativa do Brasil
-IDADE_RE = re.compile(r"^A?(L|LIVRE|6|10|12|14|16|18)(?: ANOS)?$")
 
 
 class ErroTMDB(Exception):
@@ -85,6 +85,26 @@ class TMDB:
         if r.get("success") is False:
             raise ErroTMDB("O TMDB não aceitou a chave.")
         return True
+
+    def provedores(self):
+        """Os serviços que o TMDB (a JustWatch) conhece no Brasil: [{id, nome}], na ordem de lá, com os de filme e os de série juntos."""
+        found = {}
+        for rota in ("/watch/providers/movie", "/watch/providers/tv"):
+            for p in self._pedir(rota, {"watch_region": PAIS, "language": IDIOMA}).get("results") or []:
+                nome = _txt(p.get("provider_name"), 60) if isinstance(p, dict) else ""
+                if not nome or not isinstance(p.get("provider_id"), int):
+                    continue
+                orders = p.get("display_priorities") if isinstance(p.get("display_priorities"), dict) else {}
+                order = orders.get(PAIS, p.get("display_priority"))
+                order = order if isinstance(order, int) else 999
+                if p["provider_id"] not in found or order < found[p["provider_id"]][0]:
+                    found[p["provider_id"]] = (order, nome)
+        return [{"id": i, "nome": nome} for i, (order, nome) in sorted(found.items(), key=lambda x: (x[1][0], x[0]))]
+
+    def por_assinatura(self, provedor):
+        """Há no Brasil um filme ou uma série nesse serviço por assinatura? A lista de lá traz também as lojas que só alugam e vendem."""
+        filtro = {"watch_region": PAIS, "with_watch_providers": provedor, "with_watch_monetization_types": "flatrate", "page": 1}
+        return any((self._pedir(rota, filtro).get("total_results") or 0) for rota in ("/discover/movie", "/discover/tv"))
 
     def buscar(self, texto, tipo=""):
         """Filmes e séries pelo nome: [{tmdb, tipo, nome, original, ano, capa, sinopse}] (sem pessoas). Com Tudo ou Filme,
@@ -287,17 +307,11 @@ def _do_brasil(x):
 
 
 def idade(x, tipo):
-    """A idade indicada no Brasil (L, 6, 10, 12, 14, 16 ou 18), da mesma resposta dos detalhes. Com mais de uma (o
+    """A idade indicada no Brasil (L ou os anos), da mesma resposta dos detalhes. Com mais de uma (o
     cinema e o streaming às vezes diferem), a maior. "": ninguém disse."""
     notas = [e.get("certification") for e in _do_brasil(x)] if tipo == "filme" else [p.get("rating") for p in _paises(x, "content_ratings")]
-    achou = [i for i in (idade_br(n) for n in notas) if i]
-    return max(achou, key=IDADES.index) if achou else ""
-
-
-def idade_br(v):
-    """A idade como o Brasil escreve: «14», «A14» (a que a emissora deu) e «Livre» viram 14, 14 e L."""
-    m = IDADE_RE.match(str(v or "").strip().upper())
-    return m[1][0] if m and m[1].startswith("L") else m[1] if m else ""
+    achou = [i for i in map(age_rating.read, notas) if i]
+    return max(achou, key=age_rating.order) if achou else ""
 
 
 def trailer(x):

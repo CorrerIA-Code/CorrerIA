@@ -67,7 +67,7 @@ async def body(r, p):
                               {"id": "correria.gemini", "nome": "Gemini (pelo CorrerIA)", "modelo": "modelo-gemini"},
                               *([{"id": "correria.chatgpt", "nome": "ChatGPT (pelo CorrerIA)", "modelo": "modelo-chatgpt"}] if chatgpt else [])],
                        **({"falas": {"rota": "/api/central/transcrever", "ia": [{"id": i, "nome": i} for i in ("correria.gemini", "correria.chatgpt")]}} if chatgpt else {}),
-                       "transcrever": {"id": "correria.gemini", "nome": "Gemini (pelo CorrerIA)", "rota": "/api/central/transcrever"}}, f)
+                       "transcrever": {"id": "correria.gemini", "nome": "Gemini (pelo CorrerIA)", "rota": "/api/central/transcrever", "aviso": "O áudio vai para o Google, na frase da tabela."}}, f)
     gravar()
     r.start(search=False, env={"INV_CENTRAL": central})
     b = await r.browser(p)
@@ -98,7 +98,7 @@ async def body(r, p):
     r.eq(await pg.locator('[data-slot="voice-panel"] .help').count(), 0, "sem a nota do áudio")
     await pg.select_option('[data-input="voice-stt"]', "correria.gemini")
     await pg.locator(".toast", has_text="Falar agora transcreve com Gemini pelo CorrerIA").wait_for(timeout=5000)
-    r.eq(txt(await pg.text_content('[data-slot="voice-panel"] .help')), "O áudio vai para o Google. No nível grátis, o Google usa o áudio para melhorar os produtos dele.", "a nota: para onde o áudio vai")
+    r.eq(txt(await pg.text_content('[data-slot="voice-panel"] .help')), "O áudio vai para o Google, na frase da tabela.", "a nota: para onde o áudio vai")
     r.check(await pg.evaluate(OVERFLOW), "Falar pelo Gemini: nada passa da largura")
     await pg.locator('[data-input="voice-stt"]').scroll_into_view_if_needed()
     await r.shot(pg, "central-falar")

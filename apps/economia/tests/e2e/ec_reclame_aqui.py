@@ -145,8 +145,8 @@ async def main():
                 if largura == 390:  # as notas de antes: a guardada há dias diz quando foi vista, e as sem nota não inventam uma
                     g = app.S.ler_json(app.S.RECLAME_AQUI, {})
                     g["lojalume.com.br"].update(em="2026-12-02T15:00:00+00:00", hora=int(time.time()) - 86400)
-                    g["lojalume.com.br"]["empresa"].update(reputacao="Sem reputação", nota=None, resolve=None, reclamacoes=0, site="")
-                    g["mercadolivre.com.br"]["empresa"].update(reputacao="Suspensa", nota=None, resolve=None, reclamacoes=None)
+                    g["lojalume.com.br"]["empresa"].update(reputacao="Sem reputação", selo="no_index", nota=None, resolve=None, reclamacoes=0, site="")
+                    g["mercadolivre.com.br"]["empresa"].update(reputacao="Suspensa", selo="suspended", nota=None, resolve=None, reclamacoes=None)
                     app.S.gravar_json(app.S.RECLAME_AQUI, g)
                     for i, quer in ((0, "Reclame Aqui Sem reputação Nenhuma reclamação · visto em 02/12 Loja Lume Online"), (1, "Reclame Aqui Suspensa Mercado Livre · mercadolivre.com.br")):
                         await lojas.nth(i).locator("button").click()

@@ -13,7 +13,8 @@ import unicodedata
 import urllib.request
 from urllib.parse import unquote, urlsplit
 
-from shared import internet
+from data import tables
+from shared import internet, robot_walls
 
 EVENTO = "mobile_app.share"
 TITULO = "Mandar do celular"
@@ -149,14 +150,15 @@ def abrir(url, abre=internet.abrir):
         return da_pagina(bruto.decode("utf-8", "replace"))
 
 
-BARRADO = re.compile(r"^(?:just a moment|access denied|acesso negado|attention required|robot|are you|um momento|verifica|erro|error|p[aá]gina n[aã]o encontrada|404|403|login|entrar|sign in)", re.I)
+# O título de uma página que não abriu; o de uma verificação de robô vem da tabela
+BARRADO = re.compile(r"^(?:acesso negado|robot|are you|verifica|erro|error|p[aá]gina n[aã]o encontrada|404|403|login|entrar|sign in)", re.I)
 
 
 def nome(item, pagina=None):
     """Como chamar o que chegou, em poucas palavras."""
     p, url = pagina or {}, item["url"]
     for t in (p.get("titulo"), item["titulo"], (item["texto"].split("\n") or [""])[0]):
-        if t and not BARRADO.match(html.unescape(t).strip()):
+        if t and not BARRADO.match(html.unescape(t).strip()) and not robot_walls.is_wall_title(tables.robot_walls(), t):
             t = enxuga(t, url, p.get("site", ""))
             if len(_dobra(t)) > 1:
                 return t

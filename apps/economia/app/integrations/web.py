@@ -7,7 +7,8 @@ import urllib.request
 
 from search import queue
 import settings
-from shared import internet
+from services import official_tables
+from shared import internet, robot_walls
 
 NAVEGADOR = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Mobile Safari/537.36"
 
@@ -87,17 +88,9 @@ def pagina_txt(url):
     return pagina_resp(url)[0]
 
 
-ROBO_FORTE = re.compile(r"(?i)<title>\s*just a moment|cf_chl_opt|attention required! \| cloudflare|captcha-delivery\.com|px-captcha")
-ROBO_FRACO = re.compile(r"(?i)cf-chl|challenge-platform|awswaf|_incapsula_resource|captcha|turnstile|document\.cookie\s*=|verify you are human"
-                        r"|verifique se (?:você|voce) é humano|are you a robot")
-
-
 def pede_robo(txt, cab=None):
-    """A página é uma verificação de robô (Cloudflare, AWS WAF, Imperva, DataDome…)? O add-on não tenta passar por ela."""
-    h = {k.lower(): str(v).lower() for k, v in (cab.items() if cab else [])}
-    if h.get("x-amzn-waf-action") or h.get("cf-mitigated") == "challenge":
-        return True
-    return bool(ROBO_FORTE.search(txt[:60000])) or (len(txt) < 20000 and bool(ROBO_FRACO.search(txt)))
+    """A página é uma verificação de robô (Cloudflare, AWS WAF, Imperva, DataDome…)? O EconomIA não tenta passar por ela."""
+    return robot_walls.is_wall(official_tables.TABLES.data(robot_walls.TABLE), txt, cab, short=True)
 
 
 def redireciona_para(txt, base):

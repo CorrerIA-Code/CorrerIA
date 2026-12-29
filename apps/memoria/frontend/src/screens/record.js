@@ -18,7 +18,7 @@ const maiuscula = (s) => s && s[0].toUpperCase() + s.slice(1);
 const SEM_VOLTA = new Set(["gone", "too_big", "invalid_format"]);
 const PRONTAS = ["parada", "falhou", "pronta"];
 // quem vai ser gravado sabe antes, e para onde o áudio vai
-const AVISO = "Avise quem vai ser gravado. O áudio vai para o Google. No nível grátis, o Google usa o áudio para melhorar os produtos dele.";
+const avisoDe = (gravar) => `Avise quem vai ser gravado. ${(gravar && gravar.aviso) || ""}`.trim();
 
 export const GravarMixin = (Base) =>
   class extends Base {
@@ -35,7 +35,7 @@ export const GravarMixin = (Base) =>
           <div class="grow"><div class="label">${icon("audio-lines", "lbl-ic")}Gravar conversa</div><div class="hint" style="white-space:normal">Grave uma consulta ou uma reunião na Nova folha. A folha sai com o resumo, o que fazer e quem falou o quê.</div></div>
           ${this._switch(on, "Gravar conversa", (e) => this._saveSettings({ app: { gravar_on: e.target.checked ? true : null } }))}
         </div>
-        ${!on ? nothing : html`<span class="field-hint grava-dica">${icon("info")}<span>${da ? AVISO : "Falta a chave do Gemini no CorrerIA. Lá, ligue Chaves para os módulos e, aqui, Usar com o CorrerIA."}</span></span>`}`;
+        ${!on ? nothing : html`<span class="field-hint grava-dica">${icon("info")}<span>${da ? avisoDe(this._gravar) : "Falta a chave do Gemini no CorrerIA. Lá, ligue Chaves para os módulos e, aqui, Usar com o CorrerIA."}</span></span>`}`;
     }
 
     /** As gravações daqui, menos a que está gravando neste aparelho (a faixa do alto já a mostra). */
@@ -244,7 +244,7 @@ export const GravarMixin = (Base) =>
       const cab = this._sheetHead("Gravar conversa", null, "audio-lines");
       if (!g) {
         return html`${cab}
-          <p class="sheet-note top">${AVISO}</p>
+          <p class="sheet-note top">${avisoDe(this._gravar)}</p>
           ${blocos.length > 1
             ? html`<div class="field">
                 <span class="flabel">${icon("notebook", "lbl-ic")}No bloco</span>

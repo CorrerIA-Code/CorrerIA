@@ -1,4 +1,5 @@
 /* O alto das telas, o aviso (toast) e as peças pequenas. */
+import ageRatings from "../../app/tables/age-ratings.json";
 import { render } from "../core/render.js";
 import { S, TIPO, ref } from "../core/state.js";
 import { estiloCor } from "../core/theme.js";
@@ -40,12 +41,13 @@ const CAPAS_RUINS = new Set();
 export const capaAbre = src => !!src && !CAPAS_RUINS.has(src), tentarCapas = () => CAPAS_RUINS.clear();
 /* A idade indicada no Brasil, por cima da capa e no alto da ficha. t.idade: '' é o TMDB sem a do Brasil, null é o título de antes, que ganha a dele
    na próxima atualização */
-export const IDADES = ['L', '6', '10', '12', '14', '16', '18'], idadeTxt = i => i === 'L' ? 'Livre' : i + ' anos';
+export const ages = () => S.e.idades || ageRatings.data.faixas, idadeTxt = i => i === 'L' ? 'Livre' : i + ' anos';
 export const selo = t => t.idade ? html`<span class="idade" data-idade="${t.idade}" role="img" aria-label="Idade indicada: ${idadeTxt(t.idade).toLowerCase()}">${t.idade}</span>` : '';
-export const ateIdade = (t, ate) => IDADES.includes(t.idade) && IDADES.indexOf(t.idade) <= IDADES.indexOf(ate);
+const ageOrder = i => i === 'L' ? 0 : +i;
+export const ateIdade = (t, ate) => !!t.idade && ageOrder(t.idade) <= ageOrder(ate);
 // as escolhas do Até, só as com algum filme ou série para mostrar
 export const temIdade = () => S.e.titulos.some(t => t.idade);
-export const opsIdade = () => IDADES.map(i => [i, i === 'L' ? 'Livre' : 'Até ' + i, html`<span class="dot" data-idade="${i}"></span>`]);
+export const opsIdade = () => ages().map(i => [i, i === 'L' ? 'Livre' : 'Até ' + i, html`<span class="dot" data-idade="${i}"></span>`]);
 export const capa = (t, g) => !g && t.idade ? html`<span class="capa-i">${capaSo(t)}${selo(t)}</span>` : capaSo(t, g);
 export const capaSo = (t, g) => capaAbre(capaUrl(t)) ? html`<img class="capa${g ? ' g' : ''}" src="${capaUrl(t)}" data-ic="${TIPO[t.tipo][1]}" alt="" width="${g ? 108 : 46}" height="${g ? 162 : 69}" decoding="async" fetchpriority=${g ? 'high' : nothing} loading=${g ? nothing : 'lazy'}>` : html`<span class="capa${g ? ' g' : ''}">${ic(TIPO[t.tipo][1])}</span>`;
 // A capa que não abre (depois de restaurar uma versão, até ela chegar de novo) vira o ícone do tipo; a lista lida de novo tenta outra vez

@@ -10,6 +10,7 @@ import { S } from "../core/state.js";
 import { setMEMO, useHolidays } from "../helpers/cash-math.js";
 import { brl, fData, junta, pData, plural } from "../helpers/format.js";
 import { useTaxTable } from "../helpers/investment-tax.js";
+import { useOutsideRules } from "../helpers/outside-rules.js";
 import { site } from "../shared/ai-usage.js";
 import { administra } from "../shared/home-assistant.js";
 import { daCasa } from "../shared/house.js";
@@ -27,10 +28,12 @@ const tablesCard = () => html`<section class="card" id="tabelas">${maisCab('shee
 export function refreshTables() {
   S.tablesBusy = true;
   render();
-  return api.refreshTables().then(({ changed, failed, tables, investment_tax: tax, holiday_rules: rules }) => {
+  return api.refreshTables().then(state => {
+    const { changed, failed, tables, investment_tax: tax, holiday_rules: rules } = state;
     S.tables = tables;
     if (tax) useTaxTable(tax);
     if (rules) useHolidays(rules);
+    useOutsideRules(state);
     setMEMO({ d: null });  // O que já foi calculado usou a tabela de antes
     toast(failed ? 'Não consegui buscar agora. Continua valendo a tabela que está aqui.' : changed.length ? `Tabela nova: ${changed.join(', ')}` : 'As tabelas já estão em dia');
   }).catch(e => toast(e.message)).finally(() => { S.tablesBusy = false; render(); });

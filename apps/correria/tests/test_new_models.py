@@ -1,5 +1,6 @@
 """O modelo de IA que saiu, na tela e no celular; O mais novo, que troca sozinho pelo do mesmo tipo; e a etiqueta Melhor custo-benefício. Sem rede: o
 Google e a Anthropic de mentira do test_central.py. A hora é sempre dita pelo teste. Pessoas e modelos novos inventados."""
+import contextlib
 import json
 import os
 import time
@@ -11,6 +12,9 @@ from tests.base import pasta_temp, with_official_prices
 from tests.test_central import LISTA_CLAUDE, LISTA_GEMINI, modelo_claude, modelo_gemini
 from tests.test_model_list import Casa, MD, P, S
 from tests.test_server import pedir_url
+
+from ai import starting_models as SM  # noqa: E402
+from data import tables  # noqa: E402
 
 HOJE = datetime(2026, 12, 25, 12, 0).timestamp()
 FLASH_4, XENON = modelo_gemini("gemini-4-flash"), modelo_gemini("gemini-xenon")
@@ -217,37 +221,52 @@ class TestOMaisNovo(Lista):
 
 
 class TestIndicado(unittest.TestCase):
-    """A regra está no provider_apis.py (INDICADOS) e no AGENTS.md."""
+    """A regra está na tabela starting-models e no docs/rules/central.md."""
 
     def test_um_por_provedor_e_o_do_gemini_muda_em_2027(self):
-        self.assertEqual([P.indicado("claude", d) for d in (date(2026, 12, 25), date(2027, 6, 1))], ["claude-sonnet-5-6"] * 2)
-        self.assertEqual([P.indicado("gemini", d) for d in (date(2026, 12, 31), date(2027, 1, 1), date(2028, 1, 1))], ["gemini-3.8-flash", "gemini-helium", "gemini-helium"])
-        self.assertEqual(P.indicado("gemini", date(1970, 1, 1)), "gemini-3.8-flash", "o relógio do aparelho atrasado")
-        self.assertIn(P.indicado("gemini"), ("gemini-3.8-flash", "gemini-helium"))
+        self.assertEqual([SM.recommended("claude", d) for d in (date(2026, 12, 25), date(2027, 6, 1))], ["claude-sonnet-5-6"] * 2)
+        self.assertEqual([SM.recommended("gemini", d) for d in (date(2026, 12, 31), date(2027, 1, 1), date(2028, 1, 1))], ["gemini-3.8-flash", "gemini-helium", "gemini-helium"])
+        self.assertEqual(SM.recommended("gemini", date(1970, 1, 1)), "gemini-3.8-flash", "o relógio do aparelho atrasado")
+        self.assertIn(SM.recommended("gemini"), ("gemini-3.8-flash", "gemini-helium"))
 
     def test_o_indicado_esta_na_tabela_de_precos_e_nas_opcoes(self):
-        for prov, fila in P.INDICADOS.items():
+        for prov, fila in SM.RECOMMENDED.items():
             self.assertEqual([d for d, _ in fila], sorted(d for d, _ in fila))
             for _, m in fila:
                 self.assertIsNotNone(P.preco(m), m)
                 self.assertIn(m, dict(MD.FIXOS[prov]))
 
     def test_no_gemini_a_virada_e_o_dia_em_que_os_dois_custam_o_mesmo(self):
-        dia = P.INDICADOS["gemini"][1][0]
+        dia = SM.RECOMMENDED["gemini"][1][0]
         self.assertEqual(P.preco("gemini-3.8-flash", dia), P.preco("gemini-helium", dia))
         self.assertLess(P.preco("gemini-3.8-flash", date(2026, 12, 31)), P.preco("gemini-helium", date(2026, 12, 31)))
 
+    def test_a_new_table_is_used_at_once_and_a_bad_one_never(self):
+        table = tables.OTHERS.data(SM.TABLE)
+        self.addCleanup(SM.use_table, table)
+        new = {"padrao": {**table["padrao"], "claude": "claude-sonnet-9"}, "indicados": {**table["indicados"], "claude": [{"desde": "2027-05-01", "modelo": "claude-haiku-9"}]}}
+        with mock.patch.object(tables.OTHERS, "data", lambda name: new):
+            tables.OTHERS.changed(SM.TABLE)
+        self.assertEqual((MD.default_model("claude"), SM.recommended("claude", date(2027, 6, 1)), SM.recommended("openrouter")), ("claude-sonnet-9", "claude-haiku-9", ""))
+        for bad in ([], {}, {**table, "padrao": {}}, {**table, "padrao": {**table["padrao"], "gemini": "claude-opus-5-6"}}, {**table, "indicados": {**table["indicados"], "chatgpt": []}},
+                    {**table, "indicados": {**table["indicados"], "claude": [{"desde": "ontem", "modelo": "claude-opus-5-6"}]}}, {**table, "indicados": {**table["indicados"], "claude": [{"desde": "2027-01-01", "modelo": "claude-opus/../x"}]}},
+                    {**table, "indicados": {**table["indicados"], "claude": table["indicados"]["claude"] * 2}}):
+            with self.assertRaises(ValueError):
+                SM.check_table(bad)
+
     def test_o_padrao_de_uma_chave_nova_nao_muda(self):
-        self.assertEqual((P.CLAUDE_PADRAO, P.GEMINI_PADRAO), ("claude-opus-5-6", "gemini-helium"))
+        self.assertEqual((SM.DEFAULT["claude"], SM.DEFAULT["gemini"]), ("claude-opus-5-6", "gemini-helium"))
 
 
+@contextlib.contextmanager
 def no_dia(ano, mes, d):
-    """O provider_apis.py neste dia."""
+    """O provider_apis.py e o starting_models.py neste dia."""
     class Dia(date):
         @classmethod
         def today(cls):
             return cls(ano, mes, d)
-    return mock.patch.object(P, "date", Dia)
+    with mock.patch.object(P, "date", Dia), mock.patch.object(SM, "date", Dia):
+        yield
 
 
 class TestNaCasa(Casa):

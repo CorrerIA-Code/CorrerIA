@@ -53,6 +53,7 @@ export function peloCorreria(correria, usage) {
   };
   return {
     segundos,
+    aviso: () => ((central() || {}).fala || {}).aviso || "", // para onde o áudio vai
     async escrever(pcm) {
       if (!segundos()) throw coded("sem_central", SEM_CENTRAL);
       const comeco = Date.now();

@@ -120,7 +120,7 @@ def ferramenta_do_servidor(nome, args):
                 mud.append(f"{rot} {'ligado' if a[k] else 'desligado'}")
         if "lojas_dos_gratis" in a:
             corpo["free_stores"] = gamerpower.chosen_stores(a["lojas_dos_gratis"])
-            mud.append("lojas dos jogos grátis: " + (", ".join(gamerpower.STORES[k][0] for k in corpo["free_stores"]) or "nenhuma"))
+            mud.append("lojas dos jogos grátis: " + (", ".join(gamerpower.store_name(k) for k in corpo["free_stores"]) or "nenhuma"))
         for k, c, rot in (("novidades_a_cada", "nov_cada", "as novidades dos jogos"), ("menor_preco_a_cada", "pre_cada", "os preços")):
             if k in a:
                 corpo[c] = a[k]

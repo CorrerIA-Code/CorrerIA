@@ -75,6 +75,13 @@ def read_phrases(*patterns):
     return read
 
 
+def read_matches(pattern):
+    """Tudo o que casa com o padrão na página, uma vez cada, uma por linha: o resto da página pode mudar à vontade."""
+    def read(url, get):
+        return "\n".join(dict.fromkeys(re.findall(pattern, fetch.plain(_page(url, get)))))
+    return read
+
+
 def read_link(label):
     """O endereço do link com este texto."""
     def read(url, get):
@@ -146,6 +153,13 @@ PAGES = [
     ("domestic-worker", ("domestic-worker",), "eSocial, Manual do Empregador Doméstico: o vencimento da guia e quem é empregado doméstico",
      "https://www.gov.br/esocial/pt-br/empregador-domestico/manual-do-empregador-domestico",
      read_phrases(r"O DAE emitido dentro do prazo.{1,300}?dia não útil", r"presta serviços de forma contínua.{1,300}?dias por semana")),
+    ("health-plan", ("health-plan",), "ANS: em quantos dias o plano de saúde paga um reembolso", None, read_phrases(r"efetuar o pagamento do reembolso no prazo.{1,120}?beneficiário")),
+    ("savings-law", ("savings-rule",), "Câmara dos Deputados: quanto a poupança rende (Lei 8.177/1991, art. 12, II)", None, read_phrases(r"como remuneração adicional, por juros de: a\).{1,600}?nos demais casos")),
+    ("card-iof", ("card-iof",), "Câmara dos Deputados: o IOF da compra no exterior com o cartão (Decreto 6.306/2007, art. 15-B, VII)", None, read_phrases(r"VII - nas operações de câmbio destinadas.{1,400}?inciso VIII: .{1,400}?(?= VIII - )")),
+    ("age-ratings", ("age-ratings",), "Ministério da Justiça: as portarias da classificação indicativa (uma nova pode criar uma faixa)", None, read_matches(r"Portaria MJ(?:SP)? ?n[º°] ?[\d.]+,? de \d{4}")),
+    ("cloudflare-check", ("robot-walls",), "Cloudflare: como se reconhece uma página de verificação dela", None, read_phrases(r"will have the cf-mitigated header.{1,60}", r"For the cf-mitigated header,.{1,60}? valid value")),
+    ("gemini-terms", ("speech-privacy",), "Google: o que os termos da Gemini API dizem do que ele faz com o que recebe, no nível grátis e no pago", "https://ai.google.dev/gemini-api/terms",
+     read_phrases(r"When you use Unpaid Services.{1,900}?consistent with our", r"human reviewers may.{1,200}?\.", r"When you use Paid Services.{1,500}?to improve our products")),
     ("peak-hours", ("peak-hours",), "ANEEL: o painel dos postos tarifários das distribuidoras (só abre na tela: aqui, só se ele muda de endereço)",
      "https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras", read_link("Postos Tarifários das Distribuidoras")),
     ("icms-columns", ("medicine-icms",), "Anvisa: as alíquotas que a planilha de preços tem", CMED, read_price_columns),

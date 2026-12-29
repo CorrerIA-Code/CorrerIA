@@ -354,7 +354,7 @@ class TestArquivoEstragado(Base):
         self.assertEqual(self.j("/api/estado")[1]["dados"], {"voltou": "2026-12-21T20:00:00", "de": "das conversas"})
 
     def test_sem_versao_boa_nada_e_gravado_por_cima(self):
-        S.salvar_config({"numero_id": "123456", "token": "token-inventado-1234", "gemini_modelo": S.provider_apis.GEMINI_PADRAO})
+        S.salvar_config({"numero_id": "123456", "token": "token-inventado-1234", "gemini_modelo": S.model_list.default_model("gemini")})
         self.assertEqual(self.j("/api/dados/backup", {})[0], 200)
         backup = S.copias.listar(S.BACKUPS_DIR)[0]["nome"]
         ruim = self.estragar("config.json")

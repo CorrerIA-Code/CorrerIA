@@ -61,7 +61,7 @@ As chaves do Gemini, do Claude, do ChatGPT e do OpenRouter ficam só no CorrerIA
   Assist manda>"}` → `{"texto", "modelo", "uso": {"entrada", "saida", "custo_usd", "precos_de"}}`, pelo Gemini Transcribe
   (`interactions`, em português, com `store: false`). O `texto` vem vazio quando nada foi entendido. O `central.json` diz
   `"transcrever": {"id": "correria.gemini", "nome", "modelo", "rota"}` só com a chave do Gemini. No app, é mais um motor da
-  **Fala para texto**, nunca o automático, com a frase que diz que o áudio vai para o Google.
+  **Fala para texto**, nunca o automático, com a frase do `aviso` (do `transcrever` e de cada uma do `falas.ia`): para onde o áudio vai.
   Com `"vozes": true`, o som é uma parte de uma conversa, até os segundos que
   o `transcrever.vozes` do `central.json` diz (390; sem ele, o CorrerIA é de antes), e a resposta leva também `"vozes": [{"voz": 0,
   "texto"}, …]`, na ordem da conversa. O número da voz só vale dentro daquela parte. Cada parte conta um pedido no limite do dia.

@@ -117,7 +117,7 @@ def voice_engine_ha():
 def voice_status() -> dict:
     voice_engine_ha()  # os motores do Home Assistant, para a lista, também com um do CorrerIA escolhido
     e, centrais, sel = voice_engine(), voice_centrais(), store.STORE.settings.get("voice_stt") or ""
-    extra = {"engines": (_voice_cache.get("engines") or []) + [{"id": x["engine"], "name": x["name"]} for x in centrais], "selected": sel,
+    extra = {"engines": (_voice_cache.get("engines") or []) + central_ai.com_aviso(settings.CENTRAL_ARQ, [{"id": x["engine"], "name": x["name"]} for x in centrais], "notice"), "selected": sel,
              "missing": not any(x["engine"] == sel for x in centrais) if sel in central_ai.FALAS else bool(_voice_cache.get("missing"))}
     if not e and _voice_cache.get("fora"):  # a tela não mostra o Como configurar, que não ajuda
         return {"ready": False, "fora": True, "reason": settings.HA_MUDO, **extra}

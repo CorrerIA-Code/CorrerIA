@@ -25,7 +25,7 @@ Num investimento aberto:
 | Prefixado | 13,5% a.a. | taxa fixa |
 | IPCA + | IPCA + 7% a.a. | (1 + IPCA) × (1 + 7%) − 1 |
 | Selic + | Selic + 0,05% a.a. | (1 + Selic) × (1 + 0,05%) − 1 |
-| Poupança | — | 0,5% ao mês + TR (com Selic acima de 8,5%) |
+| Poupança | — | o rendimento do mês, que o Banco Central publica; sem ele, a [regra da lei](https://www2.camara.leg.br/legin/fed/lei/1991/lei-8177-1-marco-1991-365113-normaatualizada-pl.html), com a Selic e a TR |
 | Estimado | 10% a.a. | sua estimativa (ações, FIIs, ouro); não corrige o valor sozinho |
 | Sem rendimento | — | o valor fica parado |
 

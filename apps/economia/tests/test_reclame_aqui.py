@@ -70,10 +70,13 @@ class Nota(Base):
         self.achadas["magazineluiza.com.br"] = [empresa("Magazine Luiza - Loja Online", "www.magazineluiza.com.br"), empresa("Outra", "outra.com.br")]
         r = S.reclame_aqui("Magalu", "https://www.google.com/shopping/product/1")
         self.assertEqual(r["empresa"], {"nome": "Magazine Luiza - Loja Online", "link": "https://www.reclameaqui.com.br/empresa/magazine-luiza---loja-online/",
-                                        "site": "magazineluiza.com.br", "reputacao": "Ótima", "nota": 8.4, "resolve": 90.2, "reclamacoes": 1234})
+                                        "site": "magazineluiza.com.br", "reputacao": "Ótima", "selo": "great", "nota": 8.4, "resolve": 90.2, "reclamacoes": 1234})
         self.assertEqual(S.reclame_aqui("Magazine Luiza"), r, "a mesma loja, por outro nome")
         self.assertEqual(self.pedidos, ["magazineluiza.com.br"], "uma consulta só, por 30 dias")
         g = S.ler_json(S.RECLAME_AQUI, {})
+        del g["magazineluiza.com.br"]["empresa"]["selo"]
+        S.gravar_json(S.RECLAME_AQUI, g)
+        self.assertEqual((S.reclame_aqui("Magalu")["empresa"]["selo"], len(self.pedidos)), ("great", 1), "a de uma versão antiga ganha o código, sem outra consulta")
         g["magazineluiza.com.br"]["hora"] -= S.RECLAME_TTL
         S.gravar_json(S.RECLAME_AQUI, g)
         S.reclame_aqui("Magalu")
@@ -81,7 +84,7 @@ class Nota(Base):
 
     def test_pelo_nome_quando_o_site_nao_acha(self):
         S = self.S
-        self.achadas["Loja Lume"] = [empresa("Loja Lume", "", reputation_status="ra1000")]
+        self.achadas["Loja Lume"] = [empresa("Loja Lume", "", reputation="RA1000", reputation_status="ra1000")]
         r = S.reclame_aqui("Loja Lume (loja oficial)", "https://www.lojalume.com.br/p")
         self.assertEqual((r["empresa"]["reputacao"], self.pedidos), ("RA1000", ["lojalume.com.br", "Loja Lume"]))
 
@@ -100,7 +103,9 @@ class Nota(Base):
                              "Loja Lua": [empresa("Loja Lua", reputation=None, reputation_status=None)]})
         self.assertEqual({k: S.reclame_aqui("Loja Lume")["empresa"][k] for k in ("reputacao", "nota", "resolve", "reclamacoes")},
                          {"reputacao": "Sem reputação", "nota": None, "resolve": None, "reclamacoes": 0})
-        self.assertEqual((S.reclame_aqui("Loja Sol")["empresa"]["reputacao"], S.reclame_aqui("Loja Lua")["empresa"]["reputacao"]), ("Outra", "Sem reputação"))
+        self.achadas.update({"Loja Mar": [empresa("Loja Mar", reputation=None, reputation_status="selo_novo")], "Loja Rio": [empresa("Loja Rio", reputation="", reputation_status="great")]})
+        found = [S.reclame_aqui(f"Loja {n}")["empresa"] for n in ("Sol", "Lua", "Mar", "Rio")]
+        self.assertEqual([(e["reputacao"], e["selo"]) for e in found], [("Outra", "novo"), ("Sem reputação", ""), ("Selo novo", "selo_novo"), ("Ótima", "great")])
 
     def test_a_que_nao_resolve_nada(self):
         """O 0 é resposta, e é a que mais interessa: não some como o que não veio."""

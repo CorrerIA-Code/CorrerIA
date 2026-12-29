@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.186.0
+
+- **Reclame Aqui**: um selo novo aparece com o nome que o Reclame Aqui dá.
+- **Falar**: embaixo do Gemini, a frase diz também o que o Google faz com o áudio no nível pago.
+- **Encartes e preços**: quando um serviço que barra programas muda a página dele, o EconomIA continua dizendo que o site barrou, sem versão nova.
+- **Sou do clube**: o nome do clube de cada rede é o de hoje, como Cliente Ouro, da Pague Menos, e Nosso Clube, do Atacadão e do Carrefour. Quando um muda, chega sem versão nova.
+
 ## 1.185.0
 
 - **O mesmo produto com outro nome**: quando o Google troca o modelo que compara os nomes, o EconomIA acompanha sem versão nova.

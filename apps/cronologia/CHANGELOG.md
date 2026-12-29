@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.276.0
+
+- **Falar**: embaixo do Gemini, a frase diz também o que o Google faz com o áudio no nível pago.
+
 ## 1.275.0
 
 - **Tela cheia**: com a rádio do CorrerIA ligada, o botão **Rádio** aparece no alto do painel.

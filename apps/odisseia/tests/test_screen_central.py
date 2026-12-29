@@ -7,6 +7,8 @@ import unittest
 
 from tests import test_screen as T
 from tests.support import S
+
+from shared import speech_privacy  # noqa: E402
 from tests.test_central_ai import SAIU, USO, CorreriaFalso, central, com_fala, com_falas
 
 # o texto da opção escolhida cabe na caixa fechada (sem a seta): a largura do texto na fonte da caixa
@@ -109,7 +111,7 @@ class TelaCentral(unittest.TestCase):
         self.assertEqual(pg.locator("#falar .campo .ajuda").count(), 0)
         pg.select_option("#fala-motor", "correria.gemini")
         pg.wait_for_selector("#falar .campo .ajuda")
-        self.assertEqual(pg.inner_text("#falar .campo .ajuda"), "O áudio vai para o Google. No nível grátis, o Google usa o áudio para melhorar os produtos dele.")
+        self.assertEqual(pg.inner_text("#falar .campo .ajuda"), speech_privacy.notice("correria.gemini"))
         pg.wait_for_function("() => document.querySelector('#falar .status')?.textContent === 'Pronto para ouvir · Transcreve com Gemini pelo CorrerIA.'")
         self.assertEqual(S.ler()["ajustes"]["fala"], "correria.gemini")
         self.padrao(pg, "Falar pelo Gemini, 320 px")

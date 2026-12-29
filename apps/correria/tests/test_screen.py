@@ -388,7 +388,7 @@ class Tela(unittest.TestCase):
         self.pg.locator("#f-fala").evaluate("s => { s.value = 'correria.gemini'; s.dispatchEvent(new Event('change', { bubbles: true })); }")
         self.pg.wait_for_selector("#falar .campo .dica")
         self.assertIn("Transcreve com Gemini API.", self.texto("#falar .status"))
-        self.assertEqual(self.texto("#falar .campo .dica"), "O áudio vai para o Google. No nível grátis, o Google usa o áudio para melhorar os produtos dele.")
+        self.assertEqual(self.texto("#falar .campo .dica"), S.tables.speech_notice("correria.gemini"))
         self.assertEqual(self.pg.locator("#f-lim-transcrever").input_value(), "100")
         self.assertEqual(self.pg.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
 

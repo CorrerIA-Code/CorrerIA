@@ -1,0 +1,14 @@
+{
+ "name": "starting-models",
+ "updated": "2026-12-29",
+ "source": "https://github.com/CorrerIA-Code/.github/blob/main/tables/starting-models.json",
+ "about": "padrao: o modelo com que uma chave nova começa, em cada IA. Com a lista que a empresa manda pela chave, entra o mais novo da mesma linha que não tem dia para sair do ar; este vale sem a lista. indicados: a etiqueta Melhor custo-benefício, um por IA a partir de cada dia: a nota do Artificial Analysis no esforço médio, que é o do módulo, contra o preço oficial. Quem tira menos da metade da nota do melhor não entra; na dúvida entre dois, o padrão. Quem já escolheu um modelo continua com ele.",
+ "data": {
+  "padrao": {"claude": "claude-opus-5-6", "gemini": "gemini-helium", "chatgpt": "gpt-6.2-sol"},
+  "indicados": {
+   "claude": [{"desde": "2026-12-01", "modelo": "claude-sonnet-5-6"}],
+   "gemini": [{"desde": "2026-12-01", "modelo": "gemini-3.8-flash"}, {"desde": "2027-01-01", "modelo": "gemini-helium"}],
+   "chatgpt": [{"desde": "2026-12-01", "modelo": "gpt-6.1-terra"}]
+  }
+ }
+}

@@ -1,20 +1,20 @@
 """Os jogos completos de graça nas lojas, pela GamerPower (gamerpower.com/api-read): grátis, sem chave, com o link para eles à vista, e no máximo 10 pedidos
-por segundo. O pedido leva só as lojas marcadas. A resposta 201 quer dizer que não há nenhum agora. O prazo vem sem dizer de que país é a hora: só o
-dia vale."""
+por segundo. Vem a lista de todas as lojas, e a escolha da casa não sai daqui. A resposta 201 quer dizer que não há nenhum agora. O prazo vem sem dizer de que
+país é a hora: só o dia vale."""
 import http.client
 import json
 import re
 import urllib.error
 import urllib.request
 
-API = "https://www.gamerpower.com/api"
 MAX_BYTES = 2 * 1024 * 1024
-MAX_GAMES = 30
+MAX_GAMES, MAX_OTHERS = 30, 12
 SILENT = "A GamerPower não respondeu. O OdisseIA tenta de novo mais tarde."
-# A loja na tela: o nome, o que a API pede e o que ela devolve no platforms
-STORES = {"steam": ("Steam", "steam", "steam"), "epic": ("Epic", "epic-games-store", "epic games store"), "gog": ("GOG", "gog", "gog"), "itchio": ("itch.io", "itchio", "itch.io"),
-          "playstation": ("PlayStation", "ps4+ps5", "playstation"), "xbox": ("Xbox", "xbox-one+xbox-series-xs", "xbox"), "switch": ("Switch", "switch", "switch"),
-          "android": ("Android", "android", "android"), "ios": ("iPhone", "ios", "ios")}
+# As lojas que a tela mostra sempre: o nome aqui e o que o platforms traz. Uma que não está aqui aparece com o nome que veio
+STORES = {"steam": ("Steam", "steam"), "epic": ("Epic", "epic games"), "gog": ("GOG", "gog"), "itchio": ("itch.io", "itch.io"), "playstation": ("PlayStation", "playstation"),
+          "xbox": ("Xbox", "xbox"), "switch": ("Switch", "switch"), "android": ("Android", "android"), "ios": ("iPhone", "ios")}
+NOT_STORES = {"pc", "drm-free", "vr"}  # o platforms também diz onde o jogo roda
+OTHER_RE = re.compile(r"[^\W_][\w .:&+|/'-]{1,29}")
 LINK_RE = re.compile(r"^https://www\.gamerpower\.com/[\w/-]{1,200}$")
 # «Jogo (Steam) Key Giveaway»: a loja já aparece ao lado
 TAIL_RE = re.compile(r"\s*(?:\([^)]*\)\s*)*(?:Steam\s+)?(?:Key\s+)?Giveaway\s*$", re.I)
@@ -24,9 +24,23 @@ class GamerPowerError(Exception):
     """Uma frase para a tela."""
 
 
+def store_id(name):
+    """A loja daqui com o nome que a API dá; a que não está em STORES fica com o próprio nome. Vazio no que não é loja."""
+    name = " ".join(name.split())
+    known = next((k for k, (_name, back) in STORES.items() if re.search(rf"\b{re.escape(back)}\b", name.lower())), "")
+    return known or (name if name.lower() not in NOT_STORES and OTHER_RE.fullmatch(name) else "")
+
+
 def chosen_stores(v):
-    """As lojas marcadas que existem, na ordem da tela."""
-    return [k for k in STORES if k in v] if isinstance(v, list) else []
+    """As lojas marcadas, na ordem da tela: as de sempre e, depois, as que a GamerPower trouxe."""
+    if not isinstance(v, list):
+        return []
+    marked = list(dict.fromkeys(k if k in STORES else store_id(k) for k in v if isinstance(k, str)))
+    return [k for k in STORES if k in marked] + [k for k in marked if k and k not in STORES][:MAX_OTHERS]
+
+
+def store_name(k):
+    return STORES[k][0] if k in STORES else k
 
 
 def settings_of(raw):
@@ -44,17 +58,16 @@ def _game(x):
         return None
     name = TAIL_RE.sub("", " ".join(str(x.get("title") or "").split()))[:160]
     link = next((u for u in (x.get("open_giveaway_url"), x.get("gamerpower_url")) if isinstance(u, str) and LINK_RE.match(u)), "")
-    platforms = str(x.get("platforms") or "").lower()
+    stores = {store_id(p) for p in str(x.get("platforms") or "").split(",")}
     until = str(x.get("end_date") or "")[:10]
     if not name or not link:
         return None
-    return {"id": x["id"], "nome": name, "lojas": [k for k, (_n, _q, back) in STORES.items() if back in platforms], "ate": until if re.match(r"^\d{4}-\d{2}-\d{2}$", until) else "", "link": link}
+    return {"id": x["id"], "nome": name, "lojas": [k for k in STORES if k in stores] + sorted(stores - set(STORES) - {""}), "ate": until if re.match(r"^\d{4}-\d{2}-\d{2}$", until) else "", "link": link}
 
 
-def fetch(stores, api=API, timeout=15):
-    """Os jogos grátis agora nas lojas marcadas, os que acabam antes primeiro."""
-    platforms = "+".join(STORES[k][1] for k in stores)
-    req = urllib.request.Request(f"{api}/filter?platform={platforms}&type=game", headers={"Accept": "application/json", "User-Agent": "OdisseIA"})
+def fetch(stores, api, timeout=15):
+    """(os jogos grátis agora nas lojas marcadas, os que acabam antes primeiro; as lojas da resposta que não estão em STORES)."""
+    req = urllib.request.Request(f"{api}/giveaways?type=game", headers={"Accept": "application/json", "User-Agent": "OdisseIA"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             answer = [] if r.status == 201 else json.loads(r.read(MAX_BYTES))
@@ -65,13 +78,14 @@ def fetch(stores, api=API, timeout=15):
         raise GamerPowerError(SILENT) from None
     if not isinstance(answer, list):
         raise GamerPowerError(SILENT)
-    games = {g["id"]: g for g in map(_game, answer) if g and set(g["lojas"]) & set(stores)}
-    return sorted(games.values(), key=lambda g: (g["ate"] or "9999", g["nome"]))[:MAX_GAMES]
+    found = {g["id"]: g for g in map(_game, answer) if g}.values()
+    games = [g for g in found if set(g["lojas"]) & set(stores)]
+    return sorted(games, key=lambda g: (g["ate"] or "9999", g["nome"]))[:MAX_GAMES], sorted({k for g in found for k in g["lojas"]} - set(STORES))[:MAX_OTHERS]
 
 
 def label(game, stores):
     """«na Steam e na Epic, até 29/12»: só as lojas marcadas."""
-    names = [STORES[k][0] for k in game["lojas"] if k in stores]
+    names = [store_name(k) for k in game["lojas"] if k in stores]
     return " e ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names) + (f", até {game['ate'][8:]}/{game['ate'][5:7]}" if game["ate"] else "")
 
 

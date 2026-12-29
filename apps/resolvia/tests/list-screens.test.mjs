@@ -288,15 +288,15 @@ describe("Integrações: sem resposta do Home Assistant, os cartões dizem isso,
     Object.assign(telaDe({}, { mais: ["_renderVoicePanel", "_renderAiPanel", "_aiInfo", "_loadVoice", "_refreshAi"] }), { _secHead: (ic, nome) => nome, _aiOn: () => true }, o);
 
   it("o Falar com o Gemini do CorrerIA escolhido: para onde o áudio vai; sem ele lá, só que não foi encontrado", () => {
-    const lista = [{ id: "stt.w", name: "Whisper" }, { id: "correria.gemini", name: "Gemini (pelo CorrerIA)" }];
+    const lista = [{ id: "stt.w", name: "Whisper" }, { id: "correria.gemini", name: "Gemini (pelo CorrerIA)", notice: "O áudio vai para o Google, na frase da tabela." }];
     const v = tela({ _app: () => "correria.gemini", _voice: { ready: true, name: lista[1].name, missing: false, options: lista, auto: { name: "Whisper" } } });
-    assert.match(text(v._renderVoicePanel()), /Transcreve com Gemini \(pelo CorrerIA\)\. .*O áudio vai para o Google\. No nível grátis, o Google usa o áudio para melhorar os produtos dele\./);
+    assert.match(text(v._renderVoicePanel()), /Transcreve com Gemini \(pelo CorrerIA\)\. .*O áudio vai para o Google, na frase da tabela\./);
     v._voice = { ready: true, name: "Whisper", missing: true, options: lista.slice(0, 1), auto: { name: "Whisper" } };
     const r = text(v._renderVoicePanel());
     assert.match(r, /Gemini \(pelo CorrerIA\) \(não encontrado\)/);
     assert.doesNotMatch(r, /vai para o Google/);
     // O ChatGPT, com o aviso dele
-    const c = tela({ _app: () => "correria.chatgpt", _voice: { ready: true, name: "ChatGPT (pelo CorrerIA)", missing: false, options: [{ id: "correria.chatgpt", name: "ChatGPT (pelo CorrerIA)" }], auto: null } });
+    const c = tela({ _app: () => "correria.chatgpt", _voice: { ready: true, name: "ChatGPT (pelo CorrerIA)", missing: false, options: [{ id: "correria.chatgpt", name: "ChatGPT (pelo CorrerIA)", notice: "O áudio vai para a OpenAI." }], auto: null } });
     assert.match(text(c._renderVoicePanel()), /Transcreve com ChatGPT \(pelo CorrerIA\)\. .*O áudio vai para a OpenAI\./);
     c._voice = { ready: true, name: "Whisper", missing: true, options: lista.slice(0, 1), auto: { name: "Whisper" } };
     assert.match(text(c._renderVoicePanel()), /ChatGPT \(pelo CorrerIA\) \(não encontrado\)/);

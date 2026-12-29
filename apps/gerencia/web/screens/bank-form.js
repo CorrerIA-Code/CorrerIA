@@ -10,6 +10,7 @@ import { api, persistir } from "../core/save.js";
 import { S } from "../core/state.js";
 import { NF0, OC, RS, brl, brlFora, clone, numDinheiro, plural, uid } from "../helpers/format.js";
 import { valorHoje } from "../helpers/investments-math.js";
+import { suggested } from "../helpers/outside-rules.js";
 import { classes, desenhar, emTexto, html, live, nothing, pedacos, renderInto, trechos, valorVivo } from "../shared/lit.js";
 import { contaDoBanco, montarIA } from "./ai-reader.js";
 import { ADICIONADO, botaoOutro, depoisDoOutro, lixeiraPe } from "./benefit-form.js";
@@ -104,7 +105,6 @@ export function metaNivel(c, bancoId) {
 // O brlCurtoFora não esconde (o que um banco ou um cartão pede para dar o nível); o brlCurto, o dinheiro da casa, sim
 export const brlCurto = v => S.oculto ? RS + OC : brlCurtoFora(v);
 export const brlCurtoFora = v => v >= 1e6 ? `${RS}${(v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}\u00a0mi` : v >= 1e4 ? `${RS}${Math.round(v / 1000)}\u00a0mil` : brlFora(v, 0);
-const NIVEIS_SUG = ['Black', 'Platinum', 'Gold', 'Infinite', 'Signature', 'Ultravioleta', 'Personnalité', 'Prime', 'Select', 'Estilo', 'Exclusive', 'One', 'Win'];
 /* Inativos no fim, recolhidos (padrão de todos os apps da família): o que está inativo, encerrado ou ignorado de
    propósito fica numa seção no fim, fechada, com o nome e a contagem; abre num toque (a escolha vale até sair do app) */
 export const ABERTOS = new Set();
@@ -122,7 +122,7 @@ function campoNivel(c, i, k, rotulo) {
   const v = String(c[k] || '');
   if ((c._outro || {})[k]) return html`<input class="inp" data-fbc="${k}" data-i="${i}" .value=${valorVivo(v)} placeholder="Escreva o nível" autocomplete="off" maxlength="30" aria-label="${rotulo}">`;
   // Os níveis em botões, com o Nenhum e o Outro
-  const ops = !v || NIVEIS_SUG.includes(v) ? NIVEIS_SUG : [v, ...NIVEIS_SUG];
+  const names = suggested('niveis'), ops = !v || names.includes(v) ? names : [v, ...names];
   const icn = k === 'cartao_nivel' ? 'card' : 'gift';
   const bt = (val, nome, icone) => html`<button type="button" class="chip${val === v ? ' on' : ''}" role="radio" aria-checked="${val === v}" data-a="bc-nivel" data-k="${k}" data-i="${i}" data-v="${val}">${ic(icone, 'ic-s')}${nome}</button>`;
   return html`<div class="chips c2 niveis" role="radiogroup" aria-label="${rotulo}" data-nivel="${k}" data-i="${i}">${bt('', 'Nenhum', 'x')}${ops.map(n => bt(n, n, icn))}${bt('__outro', 'Outro', 'edit')}</div>`;

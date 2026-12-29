@@ -2,7 +2,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/streamings.webp" width="260" alt="Os Streamings da casa"></p>
 
-Em **Configurações › Opções › Streamings da casa**, marque os que você assina. Com pelo menos um marcado:
+Em **Configurações › Opções › Streamings da casa**, marque os que você assina. A lista é a dos serviços do Brasil no TMDB, lida uma vez por semana: um streaming novo aparece sozinho. Com pelo menos um marcado:
 
 - **O que ver hoje** sorteia só o que está neles, por assinatura ou de graça. O que é só para alugar ou comprar fica de fora.
 - Em **Mídias**, o **Filtros** ganha **Dá para ver agora**. Jogos e livros ficam de fora.

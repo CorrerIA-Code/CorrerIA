@@ -126,6 +126,8 @@
 
   // ------------------------------------------------------------ o cursor já no campo, no computador
 
+  // um navegador antigo não tem o composedPath
+  const pathOf = (e) => (e.composedPath ? e.composedPath() : [e.target]);
   const isComputer = () => typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches;
   let byPointer = true; // a última mexida foi com o mouse (ou ninguém mexeu ainda)
   let placing = false;
@@ -218,7 +220,7 @@
   }
   // o toque numa aba procura também quando a tela é a mesma; o Adicionar e abrir outro, quando a janela é a mesma
   function onClick(e) {
-    const find = (selector) => e.composedPath().find((x) => x.matches && x.matches(selector)) || null;
+    const find = (selector) => pathOf(e).find((x) => x.matches && x.matches(selector)) || null;
     const button = find("button");
     if (button && NEXT.test(button.textContent) && topWindow()) {
       windowUntil = until(FIRST_ARRIVAL);
@@ -263,7 +265,7 @@
       byPointer = true;
       giveUp();
     }
-    const el = e.composedPath()[0];
+    const el = pathOf(e)[0];
     const button = el && el.closest && el.closest(FOCUSABLE);
     if (button && !(windows && button.closest(windows))) last = button;
   }
@@ -416,14 +418,14 @@
   // uma vez, na primeira linha com a alça a que o teclado chega: como se muda a ordem
   function onFocus(e) {
     if (hinted || document.documentElement.getAttribute("data-foco") !== "teclado") return;
-    const at = rowAt(e.composedPath()[0]);
+    const at = rowAt(pathOf(e)[0]);
     if (!at || !at.grip || !at.row) return;
     hinted = true;
     say("Para mudar a ordem, Alt com as setas");
   }
   // passando o mouse, a alça e a lixeira dizem a tecla, como o Salvar (F4)
   function onHover(e) {
-    const b = (e.pointerType || "mouse") === "mouse" && e.composedPath().find((x) => x.localName === "button");
+    const b = (e.pointerType || "mouse") === "mouse" && pathOf(e).find((x) => x.localName === "button");
     if (!b) return;
     const key = b.matches(".grip") ? "Alt com as setas" : isTrash(b) ? "Alt+Delete" : "";
     const text = b.title || b.getAttribute("aria-label") || "";

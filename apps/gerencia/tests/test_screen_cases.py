@@ -763,6 +763,9 @@ class TestOportunidadesComPouco(Casos):
         self.assertIn("Tesouro Direto: taxas de 30/10/2026.", self.card({"tesouro": {"em": em, "dia": "2026-10-30"}}))
         t = self.card({"tesouro": {"em": em, "dia": "2026-11-02"}, "paginas": [{"url": "https://bancoazul.example/ofertas", "status": "ok", "ofertas": 1}]})
         self.assertIn("Tesouro Direto: taxas de hoje, às 09:30.", t)
+        stopped = {"em": em, "dia": "2026-10-20", "parado": 8}
+        self.assertIn("Faz 8 dias úteis sem taxa nova do Tesouro Direto. As de agora são de 20/10/2026: confira no site antes de investir.", self.card({"tesouro": stopped}))
+        self.assertNotIn("sem taxa nova", self.card({"tesouro": stopped, "conferindo": True}))
         self.assertIn("Banco Azul (1 oferta)", t)
         self.assertIn("Sem página de ofertas: Banco Verde", t)
         t = self.card({"conferindo": True, "tesouro": {"em": em}, "paginas": []})

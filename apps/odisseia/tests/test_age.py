@@ -9,7 +9,9 @@ from tests.support import S
 from tests.test_tmdb import cliente
 
 from ai import tools_odisseia as F
+from data import tables
 from integrations import tmdb as T
+from services import age_rating
 
 R = S.R
 tit = SAEM.tit
@@ -29,8 +31,8 @@ class DoTMDB(unittest.TestCase):
         self.assertEqual([p[1]["append_to_response"] for p in ps], ["watch/providers,videos,release_dates", "watch/providers,videos,content_ratings"] * 2, "um pedido por título")
 
     def test_como_o_brasil_escreve(self):
-        for v, i in (("L", "L"), ("Livre", "L"), ("AL", "L"), ("6", "6"), ("A10", "10"), ("12 anos", "12"), (" 14 ", "14"), ("a16", "16"), ("18", "18"), ("PG-13", ""), ("8", ""), ("", ""), (None, ""), (12, "12")):
-            self.assertEqual(T.idade_br(v), i, v)
+        for v, i in (("L", "L"), ("Livre", "L"), ("AL", "L"), ("6", "6"), ("A10", "10"), ("12 anos", "12"), (" 14 ", "14"), ("a16", "16"), ("18", "18"), ("PG-13", ""), ("8", "8"), ("A21", "21"), ("22", ""), ("0", ""), ("", ""), (None, ""), (12, "12")):
+            self.assertEqual(age_rating.read(v), i, v)
         self.assertEqual(T.idade({"release_dates": br("L", "", "6", "x")}, "filme"), "6")
         for torto in ({}, {"release_dates": []}, {"release_dates": {"results": "x"}}, {"release_dates": {"results": ["x", {"iso_3166_1": "BR", "release_dates": ["y"]}, {"iso_3166_1": "BR"}]}}):
             self.assertEqual(T.idade(torto, "filme"), "")
@@ -38,10 +40,27 @@ class DoTMDB(unittest.TestCase):
             self.assertEqual(T.idade(torto, "serie"), "")
 
 
+class NewBand(SAEM.Base):
+    """Uma faixa que o Ministério da Justiça criar: aparece pelo título ou pela tabela, na ordem da idade."""
+
+    def test_a_band_that_came_in_a_title(self):
+        self.casa(tit(1, "filme", "Rio Lua", idade="8"), tit(2, "filme", "Torre", idade="16"))
+        self.assertEqual(S.estado()["idades"], ["L", "6", "8", "10", "12", "14", "16", "18"])
+        self.assertEqual([R.cabe_na_idade({"idade": "8"}, ate) for ate in ("6", "8", "10")], [False, True, True])
+
+    def test_the_table(self):
+        check = tables.TABLES.valid[age_rating.TABLE]
+        check(tables.TABLES.data(age_rating.TABLE))
+        check({"faixas": ["L", "8", "13", "21"]})
+        for bad in ({}, [], {"faixas": []}, {"faixas": ["6", "10", "L"]}, {"faixas": ["L", "12", "10"]}, {"faixas": ["L", "10", "10"]}, {"faixas": ["L", 10, 12]}, {"faixas": ["L", "10", "99"]}):
+            with self.assertRaises(ValueError):
+                check(bad)
+
+
 class NaLista(SAEM.Base):
     def test_o_campo(self):
         ler = lambda **k: R.limpar_titulo(tit(1, "filme", "Rio Lua", **k))["idade"]  # noqa: E731
-        self.assertEqual([ler(), ler(idade=""), ler(idade="12"), ler(idade="PG"), ler(idade=12)], [None, "", "12", None, None])
+        self.assertEqual([ler(), ler(idade=""), ler(idade="12"), ler(idade="8"), ler(idade="PG"), ler(idade=12)], [None, "", "12", "8", None, None])
         self.assertNotIn("idade", R.limpar_titulo(tit(1, "jogo", "Ilha Azul", idade="12")))
         t = R.limpar_titulo(tit(1, "filme", "Rio Lua", idade="12"))
         R.aplicar_detalhes(t, {"idade": ""}, support.HOJE)
@@ -84,8 +103,9 @@ class Ferramentas(SAEM.Base):
         self.assertIn("Idade indicada no Brasil: livre.", self.usa("ver", titulo="Sol"))
         self.assertIn("Idade indicada no Brasil: sem.", self.usa("ver", titulo="Mar Alto"))
         self.assertNotIn("Idade", self.usa("ver", titulo="Vale Cinza") + self.usa("ver", titulo="Ilha Azul"))
+        self.assertIn("2 títulos:", self.usa("buscar", idade_ate="13"), "não é uma faixa, e a conta é a mesma")
         with self.assertRaises((F.ErroFerramenta, ValueError)):
-            self.usa("buscar", idade_ate="13")
+            self.usa("buscar", idade_ate="treze")
 
 
 if __name__ == "__main__":

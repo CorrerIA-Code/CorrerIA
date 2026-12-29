@@ -9,6 +9,7 @@ from tests.base import INDICES, RAIZ
 from tests.screen_base import BANCOS, LARGURA, REGUA, Tela, base
 from services import cash_or_installments
 from services import calc
+from data import tables
 from services import investment_tax as tax
 
 SAVE = '[data-a="f-salvar"]:not([data-mais])'
@@ -214,7 +215,7 @@ class TestTablesCard(Tela):
         day = date.fromisoformat(BUNDLED["updated"])
         rows = self.textos("#tabelas .ot")
         self.assertEqual((rows[0], [r.split("\n")[0] for r in rows]), (f"Imposto dos investimentos\nConferida em {day:%d/%m/%Y}. Ver a fonte",
-                                                                     ["Imposto dos investimentos", "Limite da educação no Imposto de renda", "Avisos dos bancos", "Feriados nacionais", "Hora mais cara da luz"]))
+                                                                     list(tables.TITLES.values())))
         self.assertEqual(self.pg.get_attribute("#tabelas .ot a", "href"), BUNDLED["source"])
         for width in (390, 320):
             self.pg.set_viewport_size({"width": width, "height": 844})
@@ -226,10 +227,10 @@ class TestTablesCard(Tela):
         new = json.loads(json.dumps(BUNDLED["data"]))
         new["fixa"]["lci"] = [{"desde": "2005-01-01", "aliquota": 7}]
         holidays = {"fixos": [{"dia": "07-02", "nome": "Feriado novo", "desde": 2027}], "da_pascoa": []}
-        self.addCleanup(self.js, "(T.useTaxTable(null), T.useHolidays(null), T.S.tables = T.TABLES_BUNDLED, true)")
+        self.addCleanup(self.js, "(T.useTaxTable(null), T.useHolidays(null), T.useOutsideRules(null), T.S.tables = T.TABLES_BUNDLED, true)")
         for reply, said in (("{ changed: [], failed: 0, tables: T.S.tables }", "As tabelas já estão em dia"),
                             ("{ changed: [], failed: 1, tables: T.S.tables }", "Não consegui buscar agora. Continua valendo a tabela que está aqui."),
-                            (f"{{ changed: ['Imposto dos investimentos'], failed: 0, tables: [{{ nome: 'Imposto dos investimentos', conferida: '2027-06-01', fonte: 'https://exemplo.org' }}], investment_tax: {json.dumps(new)}, holiday_rules: {json.dumps(holidays)} }}",
+                            (f"{{ changed: ['Imposto dos investimentos'], failed: 0, tables: [{{ nome: 'Imposto dos investimentos', conferida: '2027-06-01', fonte: 'https://exemplo.org' }}], investment_tax: {json.dumps(new)}, holiday_rules: {json.dumps(holidays)}, health_plan: {{ reembolso: 45 }}, suggested_names: {{ milhas: ['Milhas Novas'], niveis: ['Nível Novo'], clubes: [] }} }}",
                              "Tabela nova: Imposto dos investimentos")):
             with self.subTest(said):
                 self.card(reply)
@@ -238,6 +239,8 @@ class TestTablesCard(Tela):
         self.assertIn("Conferida em 01/06/2027.", self.texto("#tabelas .ot"))
         self.assertEqual(self.js("T.taxBands({ tipo: 'lci' })"), [[None, 7]])
         self.assertEqual(self.js("[T.feriado('2026-07-02'), T.feriado('2027-07-02')]"), ["", "Feriado novo"])
+        self.assertEqual(self.js("[T.prazoReemb({ a: 'plano' }), T.prazoReemb({ a: 'plano', prazo: 10 }), T.prazoReemb({ a: 'empresa' })]"), [45, 10, 30])
+        self.assertEqual(self.js("[T.suggested('milhas'), T.suggested('niveis')]"), [["Milhas Novas"], ["Nível Novo"]])
 
     def test_without_the_network(self):
         self.card("await Promise.reject(new Error('Sem conexão.'))")

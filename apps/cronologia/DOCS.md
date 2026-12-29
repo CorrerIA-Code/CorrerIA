@@ -911,7 +911,7 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 
 - **Automático**: a do assistente de voz preferido do Home Assistant (**Configurações > Assistentes de voz**). Com o Home Assistant Cloud ela já vem pronta, em português.
 - **Outra do Home Assistant**, como Whisper ou Google AI. O assistente de voz de lá não muda. Se a escolhida sumir, o CronologIA volta para a automática.
-- **Gemini pelo CorrerIA** e **ChatGPT pelo CorrerIA**: aparecem com o **CorrerIA** ligado aqui e a chave de cada um lá. Com o Gemini, o áudio vai para o Google; no nível grátis, o Google usa o áudio para melhorar os produtos dele. Com o ChatGPT, o áudio vai para a OpenAI.
+- **Gemini pelo CorrerIA** e **ChatGPT pelo CorrerIA**: aparecem com o **CorrerIA** ligado aqui e a chave de cada um lá. O áudio sai da casa: embaixo da escolha, o cartão diz para onde ele vai e o que a empresa faz com ele.
 
 **Verificar de novo** procura as falas para texto na hora. Sem nenhuma, **Como configurar** mostra os passos: com o Home Assistant Cloud, já vem pronta; sem ele, instale o app Whisper e aceite a integração que o Home Assistant oferecer.
 

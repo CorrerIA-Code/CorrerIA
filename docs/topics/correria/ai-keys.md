@@ -31,7 +31,7 @@ No cartão **IA**:
 
 ### Modelo
 
-A lista vem de cada empresa e se atualiza ao ligar, a cada 12 horas e no **Salvar e testar**. Do Claude e do ChatGPT aparece o mais novo de cada linha; do Gemini, o mais novo de cada família, sem as prévias. Uma chave nova começa no **Gemini Helium**, no **Claude Opus 5.6** ou no **GPT-6.2 Sol**.
+A lista vem de cada empresa e se atualiza ao ligar, a cada 12 horas e no **Salvar e testar**. Do Claude e do ChatGPT aparece o mais novo de cada linha; do Gemini, o mais novo de cada família, sem as prévias. Uma chave nova começa no **Helium**, do Gemini, no **Opus**, do Claude, ou no **Sol**, do ChatGPT: o mais novo da linha que não tem dia para sair do ar.
 
 - Ao escolher outro, o CorrerIA testa antes de trocar. Os outros módulos usam o modelo escolhido aqui.
 - **O mais novo**, no alto da lista, troca sozinho por um novo do mesmo tipo, depois do teste. Escolher um modelo desliga.

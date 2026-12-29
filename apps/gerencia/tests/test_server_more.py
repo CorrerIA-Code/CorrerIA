@@ -56,6 +56,15 @@ class TestBancoCentral(unittest.TestCase):
         self.assertTrue(ind["atualizado_em"])
         self.assertEqual(S.ler()["indices"]["selic"], 15.0, "gravado")
 
+    def test_the_savings_yield_comes_with_the_others_and_leaves_when_it_does_not_come(self):
+        routes = {f"/serie/{s}/ultimos/1": (200, [{"data": "31/10/2026", "valor": "10"}]) for s in (432, 4389, 13522, 226)}
+        self.bcb({**routes, "/serie/195/ultimos/1": (200, [{"data": "31/10/2026", "dataFim": "30/11/2026", "valor": "0.6714"}])})
+        ind = S.atualizar_indices()["indices"]
+        self.assertEqual((ind["poupanca"], ind["datas"]["poupanca"], ind["erro"]), (0.6714, "31/10/2026", None))
+        self.bcb(routes)
+        ind = S.atualizar_indices()["indices"]
+        self.assertEqual(("poupanca" in ind, ind["erro"]), (False, None), "sem ela, vale a conta da lei: não é uma falta que a pessoa precise ver")
+
     def test_sem_o_cdi_usa_a_selic_menos_0_10(self):
         self.bcb({"/serie/432/ultimos/1": (200, [{"data": "31/10/2026", "valor": "15"}])})
         ind = S.atualizar_indices()["indices"]

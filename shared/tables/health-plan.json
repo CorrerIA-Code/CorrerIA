@@ -1,0 +1,9 @@
+{
+ "name": "health-plan",
+ "updated": "2026-12-29",
+ "source": "https://www.gov.br/ans/pt-br/assuntos/consumidor/o-que-o-seu-plano-de-saude-deve-cobrir-1/reembolso",
+ "about": "Em quantos dias, contados do pedido, o plano de saúde tem de pagar um reembolso, pela regra da ANS. O contrato pode dizer outro prazo: esse, a pessoa põe no gasto.",
+ "data": {
+  "reembolso": 30
+ }
+}

@@ -8,8 +8,11 @@ import { attrs, html, nothing } from "../shared/lit.js";
 import { PALETA } from "../shared/palette.js";
 import { addMeses, diasEntre, diasUteis, hoje, iso, pData, pct } from "./format.js";
 import { taxBands, taxRate } from "./investment-tax.js";
+import { savingsRuleOn } from "./outside-rules.js";
 
 /* ------------------------------------------------------------------ cálculos */
+/* O rendimento do mês da poupança que o Banco Central publicou, em % (o savings_rule.py); 0 sem ele ou com um índice digitado à mão */
+export const savingsMonth = I => I.fonte === 'bcb' && I.poupanca > 0 && I.poupanca < 10 ? I.poupanca : 0;
 export function taxaAnual(inv, I = S.d.indices) {
   const t = (+inv.taxa || 0) / 100, cdi = I.cdi / 100, selic = I.selic / 100, ipca = I.ipca / 100, tr = (I.tr || 0) / 100;
   switch (inv.indexador) {
@@ -19,7 +22,9 @@ export function taxaAnual(inv, I = S.d.indices) {
     case 'ipca_mais': return (1 + ipca) * (1 + t) - 1;
     case 'selic_mais': return (1 + selic) * (1 + t) - 1;
     case 'poupanca': {
-      const m = selic > 0.085 ? 0.005 : Math.pow(1 + 0.7 * selic, 1 / 12) - 1;
+      const month = savingsMonth(I);
+      if (month) return Math.pow(1 + month / 100, 12) - 1;
+      const rule = savingsRuleOn(iso(hoje())), m = I.selic > rule.selic_acima_de ? rule.mensal / 100 : Math.pow(1 + rule.parte_da_selic / 100 * selic, 1 / 12) - 1;
       return Math.pow((1 + m) * (1 + tr), 12) - 1;
     }
     case 'estimado': return t;

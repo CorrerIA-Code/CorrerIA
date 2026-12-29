@@ -183,7 +183,7 @@ class Falsos:
             return 200, {"model": c["model"], "stop_reason": "end_turn", "usage": uso, "content": [{"type": "text", "text": "Olá, Beto."}]}
 
         self.google = ServidorFalso({ROTA_VETOR: embed, "/interactions": falar, "/models": lista_google, **{f"/models/{i}:generateContent": gerar for i in
-                                     ("gemini-helium", "gemini-4-neon", "gemini-4-carbon", "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-xenon", "gemini-2.5-flash")}})
+                                     ("gemini-helium", "gemini-4-neon", "gemini-4-carbon", "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-xenon", "gemini-2.5-flash", "gemini-sem-pensar")}})
         self.claude = ServidorFalso({"/v1/messages": mensagens, "/v1/models": lista_claude})
 
     def fechar(self):
@@ -248,7 +248,7 @@ class TestArquivo(Base):
         self.assertEqual(d["buscar"], {"modelo": "gemini-helium", "rota": "/api/central/buscar", "ia": ["correria.gemini"]})
         self.assertEqual(d["ia"], [{"id": "correria.gemini", "nome": "Gemini (pelo CorrerIA)", "modelo": "gemini-helium"}])
         self.assertEqual(d["transcrever"], {"id": "correria.gemini", "nome": "Gemini (pelo CorrerIA)", "modelo": "gemini-transcribe-1",
-                                            "rota": "/api/central/transcrever", "vozes": 390})  # O Falar dos apps
+                                            "rota": "/api/central/transcrever", "vozes": 390, "aviso": S.tables.speech_notice("correria.gemini")})  # O Falar dos apps
         self.assertNotIn(GEMINI, json.dumps(d))  # nenhum segredo
         S.salvar_config({"claude_chave": CLAUDE, "claude_modelo": "claude-sonnet-5-6", "gemini_modelo": "gemini-4-carbon"})
         d = self.publico

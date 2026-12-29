@@ -25,7 +25,7 @@ import urllib.request
 import uuid
 from datetime import date
 
-from ai import official_prices, optional_parts
+from ai import gemini_options, official_prices, optional_parts
 from shared import model_lifecycle
 
 # os testes trocam os três: por um Google, uma Anthropic e uma OpenAI de mentira ou, pelo ambiente, por um endereço que não responde
@@ -41,11 +41,10 @@ def ao_sumir(prov):
 
 
 # ---------------------------------------------------------------- os modelos
-# A lista de verdade vem do provedor, pela chave (model_list.py); estas dão a ordem, os nomes e a casa sem internet. O padrão é o de uma chave
-# nova. Conferido em aistudio.google.com/docs/models, dezembro de 2026
+# A lista de verdade vem do provedor, pela chave (model_list.py); estas dão a ordem, os nomes e a casa sem internet. O de uma chave nova
+# mora na tabela starting-models (starting_models.py). Conferido em aistudio.google.com/docs/models, dezembro de 2026
 GEMINI_MODELOS = (("gemini-helium", "Gemini Helium"), ("gemini-4-neon", "Gemini 4 Neon"), ("gemini-4-carbon", "Gemini 4 Carbon"),
                   ("gemini-3.8-flash", "Gemini 3.8 Flash"), ("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite"))
-GEMINI_PADRAO = "gemini-helium"
 # os vetores: só o gemini-embedding-001 aceita o taskType; os seguintes pedem a tarefa escrita no texto; 768 dimensões
 TAKES_TASK = "gemini-embedding-001"
 TASK_TEXT = {"SEMANTIC_SIMILARITY": "task: sentence similarity | query: ", "RETRIEVAL_QUERY": "task: search result | query: ", "RETRIEVAL_DOCUMENT": "title: none | text: "}
@@ -53,17 +52,8 @@ DIM = 768
 # Claude: os ids exatos, sem data no fim (platform.claude.com, dezembro de 2026)
 CLAUDE_MODELOS = (("claude-fable-5-2", "Claude Fable 5.2"), ("claude-opus-5-6", "Claude Opus 5.6"), ("claude-sonnet-5-6", "Claude Sonnet 5.6"),
                   ("claude-haiku-5-5", "Claude Haiku 5.5"))
-CLAUDE_PADRAO = "claude-opus-5-6"
 # ChatGPT (developers.openai.com/api/docs/models, dezembro de 2026)
 CHATGPT_MODELOS = (("gpt-6.3-astra", "GPT-6.3 Astra"), ("gpt-6.2-sol", "GPT-6.2 Sol"), ("gpt-6.1-terra", "GPT-6.1 Terra"), ("gpt-6-luna", "GPT-6 Luna"))
-CHATGPT_PADRAO = "gpt-6.2-sol"
-# A etiqueta Melhor custo-benefício da lista de modelos, um por provedor, a partir de cada dia: a nota do Artificial Analysis no esforço que
-# o app usa (o médio) contra o preço oficial. Quem tira menos da metade da nota do melhor não entra (o Haiku 5.5 e o GPT-6 Luna);
-# na dúvida entre dois, o padrão de cima. O 3.8 Flash dá lugar ao Helium quando os dois passam a custar o mesmo. A etiqueta
-# não muda o modelo de uma chave nova
-INDICADOS = {"claude": ((date(2026, 12, 1), "claude-sonnet-5-6"),),
-             "gemini": ((date(2026, 12, 1), "gemini-3.8-flash"), (date(2027, 1, 1), "gemini-helium")),
-             "chatgpt": ((date(2026, 12, 1), "gpt-6.1-terra"),)}
 CLAUDE_VERSAO = "2026-10-21"
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 MAX_TOKENS = 16000
@@ -81,12 +71,6 @@ def provedor(modelo):
     a barra, também nos modelos do Google e da OpenAI)."""
     m = str(modelo or "").lower()
     return "openrouter" if "/" in m else next((prov for comeco, prov in (("claude", "claude"), ("gemini", "gemini"), ("gpt-", "chatgpt")) if m.startswith(comeco)), "")
-
-
-def indicado(prov, dia=None):
-    """O modelo do melhor custo-benefício neste dia (com o relógio do aparelho atrasado, o primeiro); "" no OpenRouter, que é grátis."""
-    dia = dia or date.today()
-    return "" if prov not in INDICADOS else next((m for desde, m in reversed(INDICADOS[prov]) if dia >= desde), INDICADOS[prov][0][1])
 
 
 # ---------------------------------------------------------------- os preços
@@ -209,37 +193,19 @@ def gemini_pedir(chave, metodo, caminho, corpo=None, timeout=60):
         raise ErroProvedor(503, "O Google não respondeu agora.") from None
 
 
-# O que nem todo modelo do Gemini aceita (o Google muda isso a cada família)
-SEM_PENSAR_RE = re.compile(r"^gemini-2(?:[.-]|$)|-lite(?:-|$)")        # os 2.x não têm o thinkingLevel; os Flash-Lite, o deles é o mínimo
-PDF_COM_TEXTO_RE = re.compile(r"^gemini-(?:[23](?:[.-]|$)|4-)")        # estes leem o texto do PDF sozinhos
 SO_O_BASICO = set()  # (modelo, os opcionais que ele recusou): não pergunta de novo até o app reiniciar
-
-
-def _opcionais(modelo, corpo):
-    """(o corpo com os opcionais, a marca deles): o thinkingLevel escrito (sem ele, cada modelo tem o seu, e os novos gastam o
-    máximo) e o texto do PDF (o Helium só vê a imagem das páginas). Sem nenhum dos dois, o corpo como veio e None."""
-    pdf = lambda p: (p.get("inline_data") or {}).get("mime_type") == "application/pdf"
-    novo, quais = dict(corpo), []
-    if not SEM_PENSAR_RE.search(modelo):
-        quais.append("esforço")
-        novo["generationConfig"] = dict(corpo.get("generationConfig") or {}, thinkingConfig={"thinkingLevel": ESFORCO})
-    if not PDF_COM_TEXTO_RE.match(modelo) and any(pdf(p) for m in corpo["contents"] for p in m["parts"]):
-        quais.append("PDF")
-        novo["contents"] = [dict(m, parts=[dict(p, documentMetadata={"contentLayers": ["PAGE_IMAGE", "PAGE_TEXT"]}) if pdf(p) else p for p in m["parts"]])
-                            for m in corpo["contents"]]
-    marca = (modelo, *quais)
-    return (novo, marca) if quais and marca not in SO_O_BASICO else (corpo, None)
 
 
 def gemini_gerar(chave, modelo, corpo, timeout=150):
     """Todo generateContent passa por aqui: a busca, o gerar e a Conversa. Recusado com os opcionais (400), vai uma vez sem eles;
     se assim deu certo, o modelo fica sem eles (um PDF que não abre não tira o esforço dos outros pedidos)."""
-    caminho, (com, marca) = f"models/{modelo}:generateContent", _opcionais(modelo, corpo)
+    caminho, (com, marca) = f"models/{modelo}:generateContent", gemini_options.add(modelo, corpo, ESFORCO)
+    plain = len(marca) == 1 or marca in SO_O_BASICO
     try:
         try:
-            return gemini_pedir(chave, "POST", caminho, com, timeout)
+            return gemini_pedir(chave, "POST", caminho, corpo if plain else com, timeout)
         except ErroProvedor as e:
-            if marca is None or e.codigo != 400 or e.status != 502:  # o 400 da chave que não vale é 503
+            if plain or e.codigo != 400 or e.status != 502:  # o 400 da chave que não vale é 503
                 raise
         r = gemini_pedir(chave, "POST", caminho, corpo, timeout)
         SO_O_BASICO.add(marca)

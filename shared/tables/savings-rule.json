@@ -1,0 +1,11 @@
+{
+ "name": "savings-rule",
+ "updated": "2026-12-29",
+ "source": "https://www2.camara.leg.br/legin/fed/lei/1991/lei-8177-1-marco-1991-365113-normaatualizada-pl.html",
+ "about": "Quanto a poupança rende além da TR, pelo artigo 12 da Lei 8.177/1991, no texto atualizado da Câmara dos Deputados, para os depósitos feitos a partir do primeiro dia: com a Selic acima de selic_acima_de (% ao ano), mensal (% ao mês); senão, parte_da_selic (%) dela, por mês. O módulo usa o rendimento que o Banco Central publica (a série 195); esta conta vale sem ele e com a Selic ou a TR digitadas à mão.",
+ "data": {
+  "regras": [
+   {"desde": "2012-05-04", "selic_acima_de": 8.5, "mensal": 0.5, "parte_da_selic": 70}
+  ]
+ }
+}

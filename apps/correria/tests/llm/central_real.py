@@ -14,6 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "correria" / "app"))
 from ai import model_list as M  # noqa: E402
 from ai import provider_apis as P  # noqa: E402
+from ai import starting_models  # noqa: E402
 
 ESTRUTURA = {"produto": {"selector": {"text": {}}, "required": True, "description": "O nome do produto."},
              "categoria": {"selector": {"select": {"options": ["mercado", "farmácia", "casa"]}}, "required": True},
@@ -41,7 +42,7 @@ def campo_modelo(prov, chave, brutos):
 
 
 def gemini(chave):
-    modelo = os.environ.get("GEMINI_MODELO") or P.GEMINI_PADRAO
+    modelo = os.environ.get("GEMINI_MODELO") or starting_models.DEFAULT["gemini"]
     print(f"Gemini ({modelo}):")
     t = time.time()
     a, b, c = P.vetores(chave, ["café torrado e moído 500 g", "pó de café 500 gramas", "detergente de louça 500 ml"])
@@ -58,7 +59,7 @@ def gemini(chave):
 
 
 def claude(chave):
-    modelo = os.environ.get("CLAUDE_MODELO") or P.CLAUDE_PADRAO
+    modelo = os.environ.get("CLAUDE_MODELO") or starting_models.DEFAULT["claude"]
     print(f"Claude ({modelo}):")
     brutos = P.listar_claude(chave)
     t = time.time()

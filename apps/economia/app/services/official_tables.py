@@ -1,5 +1,5 @@
 """As tabelas que mudam por decisão de fora (shared/live_tables.py): o ICMS dos remédios em cada estado, a lista da Farmácia Popular, os alimentos
-das alergias, os limites do Google e o fim de cada modelo de IA, com as medidas do sentido. Aqui fica o que confere
+das alergias, os limites do Google, os sinais de que um site barrou, o nome do clube de cada rede e o fim de cada modelo de IA, com as medidas do sentido. Aqui fica o que confere
 cada uma: a que não passa inteira não entra, e a de antes continua valendo."""
 import os
 import re
@@ -9,7 +9,7 @@ from helpers import dates
 from matching import barcodes
 import settings
 from services import allergy_rules
-from shared import google_limits, live_tables, model_lifecycle
+from shared import google_limits, live_tables, model_lifecycle, robot_walls, suggested_names
 
 STATES = frozenset("AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split())
 # como a coluna da planilha da CMED: «17», «20.5»
@@ -65,7 +65,7 @@ def check_popular_pharmacy(data):
 
 
 TABLES = live_tables.LiveTables({"medicine-icms": check_medicine_icms, "popular-pharmacy": check_popular_pharmacy, "allergens": allergy_rules.check_table, google_limits.TABLE: google_limits.check_table,
-                                 model_lifecycle.TABLE: model_lifecycle.check_table},
+                                 robot_walls.TABLE: robot_walls.check_table, suggested_names.TABLE: suggested_names.check_table, model_lifecycle.TABLE: model_lifecycle.check_table},
                                 os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables"), os.path.join(settings.DATA, "tabelas"),
                                 log=lambda *a: settings.log(" ".join(map(str, a))),
                                 changed=lambda name: USE.get(name, lambda data: None)(TABLES.data(name)))
@@ -79,6 +79,11 @@ GOOGLE = ("lojas_perto", "lojas_texto", "lugares", "rotas", "distancias")  # os 
 
 def for_screen():
     return [google_limits.row_for_screen(TABLES.table(name), *GOOGLE) if name == google_limits.TABLE else row for name, row in zip(TITLES, TABLES.list(TITLES), strict=True)]
+
+
+def club_names():
+    """[{redes, nome}]: o clube de cada rede, para o «Sou do …» da tela."""
+    return TABLES.data(suggested_names.TABLE)["clubes"]
 
 
 def _google():

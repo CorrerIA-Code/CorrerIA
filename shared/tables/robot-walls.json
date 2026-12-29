@@ -1,0 +1,14 @@
+{
+ "name": "robot-walls",
+ "updated": "2026-12-29",
+ "source": "https://developers.cloudflare.com/cloudflare-challenges/challenge-types/challenge-pages/detect-response/",
+ "about": "Como se reconhece uma página que é uma verificação de robô, e não o conteúdo do site (Cloudflare, AWS WAF, DataDome, PerimeterX, Imperva). Só palavras simples, comparadas sem maiúsculas nem acentos: cabecalhos (o valor vazio é qualquer um); titulos, o começo do título; certeza, em qualquer página; pouco_texto, só numa página quase sem texto; pagina_curta, só numa página pequena das que o EconomIA lê. Um sinal novo só faz o módulo dizer que o site barrou: nenhum módulo tenta passar.",
+ "data": {
+  "cabecalhos": {"cf-mitigated": "challenge", "x-amzn-waf-action": ""},
+  "titulos": ["just a moment", "attention required", "access denied", "um momento", "human verification"],
+  "certeza": ["cf_chl_opt", "captcha-delivery.com", "px-captcha"],
+  "pouco_texto": ["_incapsula_resource", "awswaf", "verify you are human", "verify you are a human", "verify that you are human", "verify that you are a human", "are you a robot",
+   "verifique se voce e humano", "verifique que voce e humano", "confirme se voce e humano", "confirme que voce e humano"],
+  "pagina_curta": ["cf-chl", "challenge-platform", "captcha", "turnstile", "document.cookie=", "document.cookie ="]
+ }
+}

@@ -223,9 +223,9 @@ class Elsewhere(Card):
         self.ve(".spotify-list", "As playlists que você criar no Spotify aparecem aqui.")
 
     def test_a_free_account(self):
-        self.enter(PLAYING, more={"next": {"erro": "O Spotify só toca por aqui com uma conta Premium.", "codigo": "free", "wait": 0}})
+        self.enter(PLAYING, more={"next": {"erro": "O Spotify não deixa esta conta tocar por aqui. Resposta do Spotify: «Plano novo required».", "codigo": "free", "wait": 0}})
         self.click("Próxima")
-        self.ve(".spotify-note", "conta Premium")
+        self.ve(".spotify-note", "«Plano novo required»")
         self.assertFalse(self.pg.is_visible(".spotify-controls"))
 
     def test_no_internet(self):
@@ -316,11 +316,11 @@ class Here(Card):
         self.ready()
         self.ve(".spotify-list", "Nesta tela")
 
-    def test_the_account_is_not_premium(self):
+    def test_the_account_that_spotify_refuses(self):
         self.enter()
         self.pg.wait_for_function("() => window.__sdk && __sdk.on.ready")
-        self.sdk("account_error", {"message": "x"})
-        self.ve(".spotify-note", "O Spotify só toca por aqui com uma conta Premium.")
+        self.sdk("account_error", {"message": "Restrito a <b>outro</b> plano"})
+        self.ve(".spotify-note", "O Spotify não deixa esta conta tocar por aqui. Resposta do Spotify: «Restrito a <b>outro</b> plano».")
         self.assertIn("disconnect", self.calls())
 
     def test_when_the_sound_cannot_come_from_here(self):

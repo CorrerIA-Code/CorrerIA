@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.258.0
+
+- **Falar**: embaixo do Gemini, a frase diz também o que o Google faz com o áudio no nível pago.
+
 ## 1.257.0
 
 - **Devolver**: os dias para devolver e para reclamar de defeito vêm de uma tabela. Se a lei mudar, o prazo novo chega sem versão nova.

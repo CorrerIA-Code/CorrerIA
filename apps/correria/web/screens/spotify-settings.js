@@ -77,16 +77,16 @@ class SpotifySettings extends HTMLElement {
   clientPart(a) {
     if (!administra()) return html`${status('Falta o Client ID do Spotify', 'manual')}${hint('Só quem administra põe o Client ID da casa.')}`;
     const address = spotifyReturnAddress(S.e.atalho);
-    return html`<p class="lead">A casa cria a chave dela no Spotify, uma vez só. O Spotify pede uma conta Premium.</p>
+    return html`<p class="lead">A casa cria a chave dela no Spotify, uma vez só.</p>
       ${this.addressNotice(a, address)}${this.returnField(address || a.loopback)}
       <div class="yt-saiba">${steps(
-        html`Em ${site('https://developer.spotify.com/dashboard', 'Spotify for Developers')}, entre com a conta Premium e toque em <b>Create app</b>.`,
+        html`Em ${site('https://developer.spotify.com/dashboard', 'Spotify for Developers')}, entre com a sua conta e toque em <b>Create app</b>.`,
         html`Em <b>App name</b> e <b>App description</b>, escreva «Música da casa». O nome não pode ter a palavra Spotify.`,
         html`Em <b>Redirect URIs</b>, cole o <b>Endereço de volta</b> daqui de cima e toque em <b>Add</b>.`,
         html`Se a página perguntar o que você vai usar, marque <b>Web API</b> e <b>Web Playback SDK</b>.`,
         html`Aceite os termos e toque em <b>Save</b>.`,
         html`Copie o <b>Client ID</b> e cole aqui embaixo. O Client Secret não é preciso.`,
-        html`Outra pessoa da casa vai entrar com a conta dela? Em <b>User Management</b>, ponha o nome e o e-mail. Cabem cinco.`)}</div>
+        html`Outra pessoa da casa vai entrar com a conta dela? Em <b>User Management</b>, ponha o nome e o e-mail.`)}</div>
       ${this.field('spotify-client', 'key', 'Client ID', 'client', 'Cole aqui')}
       ${actions(button('pri', 'check', 'Salvar', () => this.change('client', { client_id: memory.client }, 'Client ID salvo')))}`;
   }

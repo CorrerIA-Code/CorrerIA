@@ -210,20 +210,20 @@ class TestRoutes(unittest.TestCase):
         state = s.get("/api/state")[2]
         self.assertEqual(state["investment_tax"], table())
         self.assertIn({"nome": "Imposto dos investimentos", "conferida": BUNDLED["updated"], "fonte": BUNDLED["source"]}, state["tables"])
-        self.assertEqual([t["nome"] for t in state["tables"]], ["Imposto dos investimentos", "Limite da educação no Imposto de renda", "Avisos dos bancos", "Feriados nacionais", "Hora mais cara da luz"])
-        self.assertEqual({k: s.post("/api/tables/refresh", {})[2][k] for k in ("changed", "failed")}, {"changed": [], "failed": len(state["tables"])}, "sem internet, fica a que estava")
+        self.assertEqual([t["nome"] for t in state["tables"]], list(tables.TITLES.values()))
+        self.assertEqual({k: s.post("/api/tables/refresh", {})[2][k] for k in ("changed", "failed")}, {"changed": [], "failed": len(tables.TABLES.valid)}, "sem internet, fica a que estava")
 
     def test_a_newer_one_is_used_at_once(self):
         old = tables.TABLES.table(tables.TAX)
         new = {**BUNDLED, "updated": "2027-06-01", "data": {**table(), "fixa": {**table()["fixa"], "fii": [{"desde": "2005-01-01", "aliquota": 17}]}}}
-        others = [name for name in tables.TITLES if name != tables.TAX]  # as outras chegam como estão
+        others = [name for name in tables.TABLES.valid if name != tables.TAX]  # as outras chegam como estão
         site = ServidorFalso({"/investment-tax.json": (200, new), **{f"/{name}.json": (200, tables.TABLES.table(name)) for name in others}})
 
         def restore():
             site.fechar()
             tables.TABLES._tables[tables.TAX] = old
             tax.use_table(old["data"])
-            for name in tables.TITLES:
+            for name in tables.TABLES.valid:
                 os.remove(os.path.join(tables.TABLES.saved, f"{name}.json"))
         self.addCleanup(restore)
         with mock.patch.object(tables.TABLES, "base", site.url), mock.patch.object(tables.TABLES, "clock", lambda: 1811851200):  # 01/06/2027

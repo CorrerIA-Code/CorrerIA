@@ -362,7 +362,7 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 
 - **Automático**: a do assistente de voz preferido do Home Assistant (**Configurações > Assistentes de voz**). Com o Home Assistant Cloud ela já vem pronta, em português.
 - **Outra do Home Assistant**, como Whisper ou Google AI. O assistente de voz de lá não muda. Se a escolhida sumir, o MemorIA volta para a automática.
-- **Gemini pelo CorrerIA** e **ChatGPT pelo CorrerIA**: aparecem com o **CorrerIA** ligado aqui e a chave de cada um lá. Com o Gemini, o áudio vai para o Google; no nível grátis, o Google usa o áudio para melhorar os produtos dele. Com o ChatGPT, o áudio vai para a OpenAI.
+- **Gemini pelo CorrerIA** e **ChatGPT pelo CorrerIA**: aparecem com o **CorrerIA** ligado aqui e a chave de cada um lá. O áudio sai da casa: embaixo da escolha, o cartão diz para onde ele vai e o que a empresa faz com ele.
 
 **Verificar de novo** procura as falas para texto na hora. Sem nenhuma, **Como configurar** mostra os passos: com o Home Assistant Cloud, já vem pronta; sem ele, instale o app Whisper e aceite a integração que o Home Assistant oferecer.
 
@@ -388,7 +388,7 @@ A folha traz o **Resumo**, **O que fazer** e **Quem falou o quê**. Quem não di
 
 - Deixe a tela ligada: com ela apagada, o celular para o microfone. O MemorIA segura a tela acesa nos aparelhos que deixam. Se o microfone parar, toque em **Continuar**, e a mesma gravação segue.
 - Sem conexão, o áudio espera no aparelho e vai quando ela volta; não feche o MemorIA antes disso.
-- O áudio vai para o Google, pelo CorrerIA. No nível grátis, o Google usa o áudio para melhorar os produtos dele. No MemorIA, o áudio fica só até a folha ficar pronta, e não entra no backup.
+- O áudio vai para o Google, pelo CorrerIA. A tela diz, antes de gravar, o que o Google faz com ele. No MemorIA, o áudio fica só até a folha ficar pronta, e não entra no backup.
 - **O que fazer**, no cartão do Agora ou no **⋯** da folha, mostra cada linha com **Pôr na agenda** e **Virar remédio** (no CronologIA) e **Virar tarefa** (no ResolvIA). A janela do outro módulo abre com o nome, o dia e a hora. Depois de salvar, a linha fica marcada na folha, com o lugar para onde foi.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/chat.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Conversa com a IA

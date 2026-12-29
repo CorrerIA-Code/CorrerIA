@@ -74,8 +74,6 @@ export function cardMemoria() {
       <button class="icbtn" data-a="mem-del" data-v="${x.id}" tabindex="-1" aria-label="Apagar">${ic('trash')}</button></div>`)}</div>` : ''}
   </section>`;
 }
-// O Gemini do CorrerIA na Fala para texto (e o ChatGPT); a tela diz para onde o áudio vai
-const FALA_FORA = { 'correria.gemini': 'O áudio vai para o Google. No nível grátis, o Google usa o áudio para melhorar os produtos dele.', 'correria.chatgpt': 'O áudio vai para a OpenAI.' };
 export function cardFalar() {
   const v = S.voz, s = S.ia, falas = (v && v.opcoes) || [], motor = S.d.ajustes.voz_motor || '';
   // o microfone só aparece com a IA pronta (vozPronta): com ela fora do ar, não diz que está pronto
@@ -83,12 +81,13 @@ export function cardFalar() {
     : v.pronta && s && s.pronta === false ? ['manual', 'Sem fala para texto', 'Só com a IA pronta.']
     : v.pronta ? ['', 'Pronto para ouvir', `Transcreve com ${emTexto(v.nome || 'a fala para texto do Home Assistant')}.${v.escolha_sumiu ? ' O escolhido não foi encontrado: usando o automático.' : ''}`]
     : ['erro', 'Sem fala para texto', daCasa().ha ? v.motivo || '' : 'Veja abaixo como ligar.'];
+  const notice = (falas.find(o => o.id === motor) || {}).aviso;  // para onde o áudio vai, nas do CorrerIA
   const auto = !motor && v && v.pronta && v.nome ? `: ${emTexto(v.nome)}` : '';
   return html`<section class="card" id="falar">${maisCab('mic', 'Falar')}
     ${maisLead('Quem transforma a sua fala em texto, na Conversa.')}
     <div class="status ${st[0]}"><span><b>${st[1]}</b>${st[2] ? ` · ${st[2]}` : ''}</span></div>
     ${falas.length ? html`<div class="campo"><label class="lbl" for="voz-motor">${ic('mic', 'ic-s')}Fala para texto</label><select id="voz-motor" class="inp" data-ajuste-sel="voz_motor" aria-label="Fala para texto">
-      <option value="">Automático${auto}</option>${falas.map(o => html`<option value="${o.id}" .selected=${live(o.id === motor)}>${o.nome}</option>`)}</select>${FALA_FORA[motor] && !v.escolha_sumiu ? html`<p class="ajuda">${FALA_FORA[motor]}</p>` : ''}</div>` : ''}
+      <option value="">Automático${auto}</option>${falas.map(o => html`<option value="${o.id}" .selected=${live(o.id === motor)}>${o.nome}</option>`)}</select>${notice && !v.escolha_sumiu ? html`<p class="ajuda">${notice}</p>` : ''}</div>` : ''}
     ${DEMO ? '' : html`<button class="btn out" data-a="voz-verificar">${ic('refresh')}Verificar de novo</button>`}
     ${v && !v.pronta && !v.fora && !DEMO ? html`<div class="passos-box"><b>Como configurar</b><ol class="passos">${!daCasa().ha ? passosDe(daCasa().passosFala) : html`
       <li>Com o ${site('https://www.nabucasa.com/', 'Home Assistant Cloud')}, a fala para texto já vem pronta.</li>

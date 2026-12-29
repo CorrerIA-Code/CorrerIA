@@ -56,6 +56,13 @@ for t in "${names[@]}"; do
   cleanup
   timeout 400 python3 -u "$f" > "$E2E_TMP/logs/$t.txt" 2>&1
   code=$?
+  # o servidor do teste não abriu a tempo (o GitHub às vezes fica lento): mais uma vez
+  if [ $code -ne 0 ] && grep -q "ERR_CONNECTION_REFUSED" "$E2E_TMP/logs/$t.txt"; then
+    echo "~~ $t: o servidor não abriu a tempo, de novo"
+    cleanup
+    timeout 400 python3 -u "$f" > "$E2E_TMP/logs/$t.txt" 2>&1
+    code=$?
+  fi
   last=$(tail -1 "$E2E_TMP/logs/$t.txt")
   if [ $code -ne 0 ] || grep -q "^FAIL\|Traceback" "$E2E_TMP/logs/$t.txt"; then
     echo "XX $t: $last"; grep -h "^FAIL\|Error" "$E2E_TMP/logs/$t.txt" | head -3 | sed 's/^/     /'

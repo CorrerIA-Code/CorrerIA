@@ -1,22 +1,24 @@
 """As tabelas que mudam por fora (shared/live_tables.py): os preços oficiais das IAs (só com uma chave que gasta); a cidade de cada aeroporto, os limites do ar e da terra,
-os endereços dos serviços, o limite de buscas do YouTube, as listas do «É golpe?», o preço do WhatsApp e a entrada na Amazon. O cartão Tabelas de Configurações › Dados mostra o dia e a fonte de cada uma."""
+os endereços dos serviços, o limite de buscas do YouTube, as listas do «É golpe?», o preço do WhatsApp, a entrada na Amazon, para onde vai o áudio do Falar, o modelo com que uma chave nova começa e os sinais de que um
+site barrou. O cartão Tabelas de Configurações › Dados mostra o dia e a fonte das que têm nome para a pessoa."""
 import json
 import math
 import os
 import re
 
 import settings
-from ai import official_prices
+from ai import official_prices, starting_models
 from board import catalog
 from services import scam_lists, scam_signs
-from shared import amazon_app, google_limits, model_lifecycle
+from shared import amazon_app, google_limits, model_lifecycle, robot_walls as walls, speech_privacy
 from shared.live_tables import LiveTables, check_addresses
 
 AI_PRICES, AIRPORTS, LIMITS, ADDRESSES = "ai-prices", "airports", "home-limits", "service-addresses"
 SCAM, WHATSAPP, AMAZON = "scam-signs", "whatsapp-price", "amazon-app"
 NAMES = {"claude": "Preços do Claude", "gemini": "Preços do Gemini", "chatgpt": "Preços do ChatGPT"}  # O nome de cada uma para a pessoa
 OTHER_NAMES = {AIRPORTS: "Cidades dos aeroportos", LIMITS: "Limites do ar e da terra", SCAM: "Sites oficiais, para o É golpe?", WHATSAPP: "Preço do WhatsApp",
-               AMAZON: "Entrada na Amazon, para a Alexa", google_limits.TABLE: google_limits.TITLE}  # O fim dos modelos vai à parte: só conta como novo quando um dia muda
+               AMAZON: "Entrada na Amazon, para a Alexa", speech_privacy.TABLE: speech_privacy.TITLE,
+               google_limits.TABLE: google_limits.TITLE}  # a do Google por último: o for_screen monta a linha dela. O fim dos modelos vai à parte: só conta como novo quando um dia muda
 CODE_RE = re.compile(r"[A-Z]{3}")
 # O domínio de cada endereço usado aqui. O do Telegram leva o token do bot junto: nunca pode ser outro
 DOMAINS = {"nasa_photo": "nasa.gov", "telegram": "telegram.org", "telegram_chat": "t.me",
@@ -52,13 +54,15 @@ def check_whatsapp_price(data):
 
 
 _BUNDLED, _SAVED = os.path.join(os.path.dirname(settings.WWW), "tables"), os.path.join(settings.DATA_DIR, "tabelas")
-_USES = {model_lifecycle.TABLE: model_lifecycle.use_table, SCAM: scam_signs.use_table}  # quem guarda a tabela para usar
+_USES = {model_lifecycle.TABLE: model_lifecycle.use_table, SCAM: scam_signs.use_table, starting_models.TABLE: starting_models.use_table}  # quem guarda a tabela para usar
 TABLES = LiveTables({AI_PRICES: official_prices.check_table}, _BUNDLED, _SAVED, settings.log, changed=lambda name: official_prices.use_table(TABLES.data(name)))
 OTHERS = LiveTables({AIRPORTS: check_airports, LIMITS: check_limits, google_limits.TABLE: google_limits.check_table,
                      model_lifecycle.TABLE: model_lifecycle.check_table, ADDRESSES: check_services,
-                     SCAM: scam_lists.check_table, WHATSAPP: check_whatsapp_price, AMAZON: amazon_app.check_table}, _BUNDLED, _SAVED, settings.log,
+                     SCAM: scam_lists.check_table, WHATSAPP: check_whatsapp_price, AMAZON: amazon_app.check_table,
+                     speech_privacy.TABLE: speech_privacy.check_table, starting_models.TABLE: starting_models.check_table, walls.TABLE: walls.check_table}, _BUNDLED, _SAVED, settings.log,
                     changed=lambda name: _USES[name](OTHERS.data(name)) if name in _USES else None)
 model_lifecycle.use_table(OTHERS.data(model_lifecycle.TABLE))
+starting_models.use_table(OTHERS.data(starting_models.TABLE))
 official_prices.use_table(TABLES.data(AI_PRICES))
 scam_signs.use_table(OTHERS.data(SCAM))
 
@@ -86,6 +90,21 @@ def address(name):
         with open(os.path.join(_BUNDLED, f"{ADDRESSES}.json"), encoding="utf-8") as f:
             known = json.load(f)["data"]
     return known[name]
+
+
+def robot_walls():
+    """Os sinais de uma página de verificação de robô (shared/robot_walls.py)."""
+    return OTHERS.data(walls.TABLE)
+
+
+def speech_notice(ia):
+    """Para onde vai o áudio de quem escolhe a ia (correria.gemini, correria.chatgpt) no Falar."""
+    return OTHERS.data(speech_privacy.TABLE)[ia.removeprefix("correria.")]
+
+
+def with_speech_notices(status):
+    """O estado do Falar, com a frase em cada fala que sai da casa."""
+    return {**status, "opcoes": [{**o, "aviso": speech_notice(o["id"])} if o["id"].startswith("correria.") else o for o in status.get("opcoes") or []]}
 
 
 def limits(own=None):

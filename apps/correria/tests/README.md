@@ -97,7 +97,7 @@ O site do CorrerIA tem os testes dele, em `site/tests/` (`site/README.md` diz co
 
 ## À mão: o Spotify com uma conta de verdade
 
-Os testes usam um Spotify e um tocador de mentira (`fake_spotify.py` e o `SDK` do `test_screen_spotify.py`). O que só uma conta Premium prova, em uns cinco minutos:
+Os testes usam um Spotify e um tocador de mentira (`fake_spotify.py` e o `SDK` do `test_screen_spotify.py`). O que só uma conta que o Spotify aceita prova, em uns cinco minutos:
 
 1. **Entrar**, no computador, pelo endereço https: siga o cartão de **Configurações › Integrações › Spotify** até o **Conectado**. O endereço da barra não pode ficar com o `code=`.
 2. **Tocar aqui**: na Tela cheia, abra o Spotify e toque numa playlist. O som sai do computador, e **Onde tocar** marca **Nesta tela**.

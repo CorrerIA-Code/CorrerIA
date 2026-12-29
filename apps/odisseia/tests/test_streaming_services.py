@@ -101,7 +101,7 @@ class DoGerencia(Base):
     def test_ja_vem_marcados_e_a_pessoa_manda(self):
         self.casa(tit(1, "filme", "Rio Lua", onde=onde("Univer Vídeo", gratis=["Pluto TV"])))
         self.assertFalse(S.gerencia_volta(), "sem o arquivo do GerencIA, nada muda")
-        self.assertEqual(self.estado()["streamings"], [*ST.CONHECIDOS, "Pluto TV", "Univer Vídeo"], "os conhecidos do Brasil e os dos títulos da casa")
+        self.assertEqual(self.estado()["streamings"], [*ST.known(), "Pluto TV", "Univer Vídeo"], "os conhecidos do Brasil e os dos títulos da casa")
         self.g.publicar()
         self.g.nomes = ["Netflix Premium", "HBO Max", "Spotify", "Univer Vídeo", 7]
         self.assertTrue(S.gerencia_volta())
@@ -152,7 +152,7 @@ class DoGerencia(Base):
     def test_o_laco_nunca_para(self):
         class Fim(Exception):
             pass
-        with mock.patch.object(S.time, "sleep", side_effect=[None, Fim]), mock.patch.object(S, "gerencia_volta", side_effect=ValueError("oi")), \
+        with mock.patch.object(S.time, "sleep", side_effect=[None, Fim]), mock.patch.object(S, "gerencia_volta", side_effect=ValueError("oi")), mock.patch("services.streaming_list.refresh"), \
                 mock.patch.object(S, "entrou_volta") as volta, mock.patch.object(S, "log") as log:
             with self.assertRaises(Fim):
                 S.laco_streamings()

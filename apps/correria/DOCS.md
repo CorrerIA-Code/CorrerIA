@@ -166,7 +166,7 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 
 - **Automático**: a do Home Assistant Cloud, que já vem pronta. Sem ele, a primeira que entende o microfone.
 - **Outra do Home Assistant**, como Whisper ou Google AI. O assistente de voz de lá não muda. Se a escolhida sumir, o CorrerIA volta para a automática.
-- **Gemini API** e **ChatGPT API**: aparecem com a chave de cada um. Valem também para os áudios do WhatsApp e do Telegram. Com o Gemini, o áudio vai para o Google; no nível grátis, o Google usa o áudio para melhorar os produtos dele. Com o ChatGPT, o áudio vai para a OpenAI e custa US$ 0,0045 por minuto.
+- **Gemini API** e **ChatGPT API**: aparecem com a chave de cada um. Valem também para os áudios do WhatsApp e do Telegram. O áudio sai da casa: embaixo da escolha, o cartão diz para onde ele vai e o que a empresa faz com ele. O ChatGPT cobra por minuto, e o **Uso da IA** mostra quanto.
 
 **Verificar de novo** procura as falas para texto na hora. Sem nenhuma, **Como configurar** mostra os passos: com o Home Assistant Cloud, já vem pronta; sem ele, instale o app Whisper e aceite a integração que o Home Assistant oferecer.
 
@@ -221,7 +221,7 @@ No cartão **IA**:
 
 ### Modelo
 
-A lista vem de cada empresa e se atualiza ao ligar, a cada 12 horas e no **Salvar e testar**. Do Claude e do ChatGPT aparece o mais novo de cada linha; do Gemini, o mais novo de cada família, sem as prévias. Uma chave nova começa no **Gemini Helium**, no **Claude Opus 5.6** ou no **GPT-6.2 Sol**.
+A lista vem de cada empresa e se atualiza ao ligar, a cada 12 horas e no **Salvar e testar**. Do Claude e do ChatGPT aparece o mais novo de cada linha; do Gemini, o mais novo de cada família, sem as prévias. Uma chave nova começa no **Helium**, do Gemini, no **Opus**, do Claude, ou no **Sol**, do ChatGPT: o mais novo da linha que não tem dia para sair do ar.
 
 - Ao escolher outro, o CorrerIA testa antes de trocar. Os outros módulos usam o modelo escolhido aqui.
 - **O mais novo**, no alto da lista, troca sozinho por um novo do mesmo tipo, depois do teste. Escolher um modelo desliga.
@@ -1134,7 +1134,7 @@ Para procurar pelo nome, precisa de uma chave grátis, com 100 buscas por dia:
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/spotify.webp" width="520" alt="O Spotify na Tela cheia"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/spotify-ajustes.webp" width="260" alt="O cartão Spotify"></p>
 
-Ligue em **Configurações › Opções › Tela cheia › Spotify** (desligado de início). O botão abre o Spotify no lugar da Conversa: a capa, a música, os botões, o volume, as playlists e a busca. O Spotify só toca por aqui com uma conta **Premium**.
+Ligue em **Configurações › Opções › Tela cheia › Spotify** (desligado de início). O botão abre o Spotify no lugar da Conversa: a capa, a música, os botões, o volume, as playlists e a busca. Que tipo de conta pode tocar por aqui é regra do Spotify: quando ele recusa, o cartão mostra a resposta.
 
 - **Onde tocar** manda a música para a TV, a caixa de som ou o celular com o Spotify aberto na mesma conta. Com **Nesta tela**, o som sai da própria Tela cheia.
 - **Recolher** com a música tocando deixa a capa e os botões numa barra embaixo, e o painel continua à vista. **Parar e fechar** para a música desta tela.
@@ -1145,7 +1145,7 @@ Ligue em **Configurações › Opções › Tela cheia › Spotify** (desligado 
 A casa cria a chave dela no Spotify, uma vez só. Quem administra faz isto:
 
 1. Em **Configurações › Integrações › Spotify**, toque em **Copiar**, no **Endereço de volta**.
-2. Abra o [Spotify for Developers](https://developer.spotify.com/dashboard), entre com a conta Premium e toque em **Create app**.
+2. Abra o [Spotify for Developers](https://developer.spotify.com/dashboard), entre com a sua conta e toque em **Create app**.
 3. Em **App name** e **App description**, escreva «Música da casa». O nome não pode ter a palavra Spotify.
 4. Em **Redirect URIs**, cole o endereço de volta e toque em **Add**.
 5. Se a página perguntar o que você vai usar, marque **Web API** e **Web Playback SDK**.
@@ -1154,14 +1154,14 @@ A casa cria a chave dela no Spotify, uma vez só. Quem administra faz isto:
 
 Depois, cada pessoa entra com a conta dela:
 
-1. Para uma conta que não é a de quem criou a chave, abra **User Management** no site do Spotify e ponha o nome e o e-mail dela. Cabem cinco.
+1. Para uma conta que não é a de quem criou a chave, abra **User Management** no site do Spotify e ponha o nome e o e-mail dela.
 2. No CorrerIA, com o login da própria pessoa, toque em **Entrar com o Spotify** e aceite.
 3. Ligue **Tocar na Tela cheia da casa** na conta que toca para todos. A primeira conta já vem ligada. Quem usa a Tela cheia vê as playlists dessa conta.
 
 - **Endereço de volta**: o Spotify só aceita um endereço que começa com https. Se você abre o CorrerIA pelo endereço da rede de casa (como 192.168.0.10), entre uma vez pelo endereço https. Depois, qualquer tela da casa usa a conta.
 - **Sem um endereço https**: use o endereço que o cartão mostra, com 127.0.0.1. No fim do login, a página não abre, e tudo bem: copie o endereço inteiro da barra, cole em **Endereço copiado** e toque em **Concluir**. Pelo endereço da rede, a música toca só em outro aparelho.
 - **Invalid redirect URI**: o endereço em **Redirect URIs** tem de ser igual ao **Endereço de volta**, letra por letra.
-- O acesso vale até seis meses. Quando vence, o cartão pede para entrar de novo.
+- Quando o acesso vence, o cartão pede para entrar de novo.
 - **Sair da conta** apaga o acesso na hora. **Apagar o Client ID** tira todos. Para tirar a permissão também no Spotify, abra a [página de aplicativos da conta](https://www.spotify.com/account/apps/).
 - O Spotify deixa usar só em casa, sem cobrar e sem tocar em lugar aberto ao público.
 

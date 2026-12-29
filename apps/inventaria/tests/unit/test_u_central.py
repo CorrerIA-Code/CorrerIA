@@ -131,7 +131,7 @@ class FalarPeloGemini(ComCorreria):
         ids = lambda: [e["id"] for e in S.voice_status()["engines"]]  # noqa: E731
         self.assertEqual(ids(), casa, "o CorrerIA sem a chave do Gemini")
         com_fala(self.arq)
-        self.assertEqual(S.voice_status()["engines"][2:], [{"id": "correria.gemini", "name": "Gemini pelo CorrerIA"}], "no fim, com o nome das caixas das IAs")
+        self.assertEqual(S.voice_status()["engines"][2:], [{"id": "correria.gemini", "name": "Gemini pelo CorrerIA", "notice": S.central_ai.speech_privacy.notice("correria.gemini")}], "no fim, com o nome das caixas das IAs")
         self.assertEqual(S.voice_status()["engine"], "stt.home_assistant_cloud", "o automático nunca é o Gemini")
         with self.assertRaises(S.ApiError):
             S.aplicar_ajustes({"voice_stt": "correria.claude"})

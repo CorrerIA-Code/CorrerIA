@@ -8,6 +8,9 @@ import html
 import re
 import unicodedata
 import contextlib
+from datetime import date
+
+from services import card_iof
 
 CATALOGO = [
     # O nome na tela é Home Assistant Cloud; o Nabu Casa fica para a IA achar os preços
@@ -33,9 +36,9 @@ MOEDAS = ("BRL", "USD", "EUR", "GBP")
 SIMBOLO = {"BRL": "R$", "USD": "US$", "EUR": "€", "GBP": "£"}
 
 # Quanto o valor pago pode diferir do preço do plano para dizer que é aquele plano.
-# Em reais: arredondamento. Em dólar: câmbio do cartão, IOF e spread em cima do dólar do Banco Central.
-TOLERANCIA = {"BRL": (0.95, 1.06), "USD": (0.97, 1.25)}
-ALVO = {"BRL": 1.0, "USD": 1.08}
+# Em reais: arredondamento. Em dólar, já com o IOF: o câmbio do cartão e o spread em cima do dólar do Banco Central.
+TOLERANCIA = {"BRL": (0.95, 1.06), "USD": (0.935, 1.21)}
+ALVO = {"BRL": 1.0, "USD": 1.045}
 MINIMO_ANO = 10.0     # economia mínima (R$ por ano) para virar dica
 MINIMO_PCT = 0.03     # e pelo menos 3%
 
@@ -205,8 +208,9 @@ def prompt(servico, trechos):
 
 # ---------------------------------------------------------------- casar com o que a pessoa paga
 
-def casar(valor, planos, dolar):
-    """Qual plano da página é o que a pessoa paga? Devolve (plano, motivo)."""
+def casar(valor, planos, dolar, dia=None):
+    """Qual plano da página é o que a pessoa paga? Devolve (plano, motivo). dia: o da cobrança (AAAA-MM-DD), que diz o IOF; sem ele, hoje."""
+    iof = 1 + card_iof.rate(dia or date.today().isoformat()) / 100
     candidatos = []
     for p in planos:
         if p["mensal"] <= 0:
@@ -214,7 +218,7 @@ def casar(valor, planos, dolar):
         if p["moeda"] == "BRL":
             preco = p["mensal"]
         elif p["moeda"] == "USD" and dolar:
-            preco = p["mensal"] * dolar
+            preco = p["mensal"] * dolar * iof
         else:
             continue
         lo, hi = TOLERANCIA[p["moeda"]]

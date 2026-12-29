@@ -282,7 +282,6 @@ SHOTS = {
         "manual-recall": f"{INTEG} › +Usar a busca com fonte › [Manual e recall]",
         "o-que-usa": f"{OPCOES} › +Guardar as peças de cada item › Agora › Mais › Itens › Aspirador vertical › ^O que ele usa",
         "fotos-internet": f"{INTEG} › [SerpApi]",
-        "tabelas": f"{DADOS} › [Tabelas]",
         "aparelhos": f"{INTEG} › +Usar aparelhos do Home Assistant › ~700 › [Aparelhos do Home Assistant]",
         "relatorio": "Mais › Relatório",
     },
@@ -377,7 +376,6 @@ SHOTS = {
         "jogo": "Mídias › Rio de Pedra",
         "graficos": "Mais › Gráficos",
         "relatorio": "Mais › Relatório",
-        "tabelas": f"{DADOS} › [Tabelas]",
         "importar-vistos": f"{DADOS} › [Importar o que já vi]",
     },
     "correria": {

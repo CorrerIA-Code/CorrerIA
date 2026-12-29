@@ -1,0 +1,23 @@
+{
+ "name": "streamings",
+ "updated": "2026-12-29",
+ "source": "https://github.com/CorrerIA-Code/.github/blob/main/tables/streamings.json",
+ "about": "Os streamings do Brasil por assinatura, na ordem da tela. Com a chave do TMDB, o OdisseIA lê de lá quais existem e acrescenta os novos; sem ela, vale esta lista. palavras: o que denuncia cada um no nome de uma assinatura ou no de lá, em minúsculas, sem acento e com o + escrito plus (com * no fim, basta o começo da palavra); exatas: só quando o nome é esse, sem o plano; saida: o nome dele no Movie of the Night, que diz o que vai sair. iguais: o mesmo serviço com outro nome na JustWatch.",
+ "data": {
+  "servicos": [
+   {"nome": "Netflix", "palavras": ["netflix"], "saida": "netflix"},
+   {"nome": "Prime Video", "palavras": ["prime video", "amazon prime"], "exatas": ["prime"], "saida": "prime"},
+   {"nome": "Disney+", "palavras": ["disney*"], "saida": "disney"},
+   {"nome": "HBO Max", "palavras": ["hbo", "hbomax"], "exatas": ["max"], "saida": "hbo"},
+   {"nome": "Globoplay", "palavras": ["globoplay", "globo play"], "saida": "globoplay"},
+   {"nome": "Apple TV+", "palavras": ["apple tv", "appletv", "apple one"], "saida": "apple"},
+   {"nome": "Paramount+", "palavras": ["paramount*"], "saida": "paramount"},
+   {"nome": "Crunchyroll", "palavras": ["crunchyroll", "crunchy roll"], "saida": "crunchyroll"},
+   {"nome": "Telecine", "palavras": ["telecine"]},
+   {"nome": "MUBI", "palavras": ["mubi"], "saida": "mubi"},
+   {"nome": "Looke", "palavras": ["looke"]},
+   {"nome": "Claro tv+", "palavras": ["claro tv", "clarotv", "claro video", "clarovideo"]}
+  ],
+  "iguais": {"max": "HBO Max", "apple tv": "Apple TV+", "claro video": "Claro tv+", "netflix kids": "Netflix", "paramount plus premium": "Paramount+", "telecine play": "Telecine"}
+ }
+}

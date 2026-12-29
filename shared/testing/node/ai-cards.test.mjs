@@ -146,7 +146,7 @@ describe("o cartão IA", () => {
 describe("o cartão Falar", () => {
   const WHISPER = { id: "stt.whisper", name: "Whisper" };
   it("pronto: com o que transcreve; a escolha é guardada e conferida de novo", async () => {
-    const t = new Integracoes({ voiceStatus: { ready: true, name: "Whisper", auto: WHISPER, options: [WHISPER, { id: "correria.gemini", name: "Gemini (pelo CorrerIA)" }] } });
+    const t = new Integracoes({ voiceStatus: { ready: true, name: "Whisper", auto: WHISPER, options: [WHISPER, { id: "correria.gemini", name: "Gemini (pelo CorrerIA)", notice: "O áudio vai para o Google." }] } });
     assert.match(t.fala, /Verificando…/);
     await t._loadVoice();
     assert.match(t.fala, /Pronto para ouvir Transcreve com Whisper\./);

@@ -168,7 +168,7 @@ export class Voice {
     const base = {
       selected: want,
       missing: !!want && !list.some((x) => x.id === want),
-      options: list.map(({ id, name }) => ({ id, name })),
+      options: list.map(({ id, name, notice }) => ({ id, name, ...(notice ? { notice } : {}) })), // notice: para onde o áudio vai
       auto: o.auto ? { engine: o.auto.engine, name: o.auto.name } : null,
     };
     // fora: not known; the steps to set it up would not help

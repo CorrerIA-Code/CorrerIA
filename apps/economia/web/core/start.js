@@ -7,7 +7,7 @@ import { aplicaDobras, cfgParesObservar, marcaAbas } from "../components/folds.j
 import { ICONE_APP, setPARECIDOS, setPROCURADOS } from "../components/nav.js";
 import { iconesBotoes, iconesGrupos, iconesTitulos } from "../components/title-icons.js";
 import { testaIA } from "../screens/ai-settings.js";
-import { guardaGratis, setAMADOS, setBUSCAS_SITE, setCLUBES_BEN, setSIM_SALVOS } from "../screens/benefits.js";
+import { guardaGratis, setAMADOS, setBUSCAS_SITE, setCLUBES, setCLUBES_BEN, setSIM_SALVOS } from "../screens/benefits.js";
 import { carregaListas, puxaEstado, sincronizaAgora } from "../screens/home-assistant-lists.js";
 import { setBAIXAS, setPRECOS_DIA } from "../screens/list-item.js";
 import { setCOMP, setRECLAME_ON } from "../screens/offers.js";
@@ -94,7 +94,7 @@ function carrega(){
       function(){ clearTimeout(limite); if (estado || vez !== CARGA_VEZ) return; telaCarga('caiu'); CARGA_T = setTimeout(carrega, 5000); });
 }
 function chegou(api){
-    setMODO('addon'); setUsuario(api.usuario || null); setCOMP(api.comparacoes || {}); setLOJAS_CARRINHO(arr(api.carrinho)); setCLUBES_BEN(api.clubes || {}); setBUSCAS_SITE(api.buscas || {}); setSIM_SALVOS(api.similares || {}); setPARECIDOS(api.parecidos || {}); setPROCURADOS(api.procurados || {}); setPRECOS_DIA(api.precos_dia || {}); setBAIXAS(api.baixas || {}); setAMADOS(api.amados || {}); guardaGratis(api.farmacia_popular); setCORRERIA_ST(api.correria || null); setRECLAME_ON(!!api.reclame_aqui); setSEM_RESPOSTA(api.sem_resposta || {}); setPELA_API(arr(api.pela_api));
+    setMODO('addon'); setUsuario(api.usuario || null); setCOMP(api.comparacoes || {}); setLOJAS_CARRINHO(arr(api.carrinho)); setCLUBES_BEN(api.clubes || {}); setCLUBES(api.nomes_dos_clubes); setBUSCAS_SITE(api.buscas || {}); setSIM_SALVOS(api.similares || {}); setPARECIDOS(api.parecidos || {}); setPROCURADOS(api.procurados || {}); setPRECOS_DIA(api.precos_dia || {}); setBAIXAS(api.baixas || {}); setAMADOS(api.amados || {}); guardaGratis(api.farmacia_popular); setCORRERIA_ST(api.correria || null); setRECLAME_ON(!!api.reclame_aqui); setSEM_RESPOSTA(api.sem_resposta || {}); setPELA_API(arr(api.pela_api));
     pintaAtalho(api.atalho);
     // Sem uma busca ainda, as ofertas do Exemplo são só para ver; a casa nova começa vazia (o Exemplo virava a lista dela no 1º Salvar)
     setD(api.ofertas && api.ofertas.categorias ? api.ofertas : EX); setExemplo(D === EX); indexa();

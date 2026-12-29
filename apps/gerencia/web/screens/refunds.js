@@ -7,6 +7,7 @@ import { persistir, recusar } from "../core/save.js";
 import { REEMB_FALTA, REEMB_PRAZO, S, limparReembolso } from "../core/state.js";
 import { addYm, ativaEm, contaDe, contas, corCat, diaExtenso, feitos, materializar, memo, nomeConta, ocorrencia, recPorId } from "../helpers/cash-math.js";
 import { NF2, brl, corOk, diasEntre, fDataC, hoje, iso, junta, pData, plural, uid } from "../helpers/format.js";
+import { planRefundDays } from "../helpers/outside-rules.js";
 import { classes, html, pedacos, valorVivo } from "../shared/lit.js";
 import { ABERTOS, recolhido } from "./bank-form.js";
 import { semDesde } from "./cash-flow.js";
@@ -16,7 +17,7 @@ import { aviso } from "./home.js";
 /* O reembolso que falta cair. A despesa guarda de quem (reembolso {a, nome, espera, prazo, pedido, entrada, voltou, ok, desistiu}); as parcelas de
    uma compra são um só. As contas do refund.py: itens, entradas e avisos */
 export const reembOn = () => S.d.ajustes.reembolsos === true;
-export const prazoReemb = x => x.a === 'plano' ? REEMB_PRAZO : x.prazo ?? REEMB_PRAZO;
+export const prazoReemb = x => x.prazo ?? (x.a === 'plano' ? planRefundDays() : REEMB_PRAZO);
 const quemReemb = x => x.nome || QUEM_REEMB.find(q => q[0] === x.a)[1];
 const haDias = n => n <= 0 ? 'hoje' : n === 1 ? 'ontem' : `há ${n} dias`;
 export function reembolsoDe(l) {

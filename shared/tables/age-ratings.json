@@ -1,0 +1,9 @@
+{
+ "name": "age-ratings",
+ "updated": "2026-12-29",
+ "source": "https://www.gov.br/mj/pt-br/assuntos/seus-direitos/classificacao-1/paginas-classificacao-indicativa/legislacao",
+ "about": "As faixas da classificação indicativa do Brasil, da livre (L) à mais alta, pela Portaria MJSP nº 1.048, de 2025, que criou a de 6 anos. São as que o filtro oferece; uma faixa nova que vier no título aparece também sem estar aqui.",
+ "data": {
+  "faixas": ["L", "6", "10", "12", "14", "16", "18"]
+ }
+}

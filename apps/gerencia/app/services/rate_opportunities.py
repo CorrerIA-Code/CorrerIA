@@ -10,15 +10,12 @@ import hashlib
 import re
 import unicodedata
 from datetime import date, datetime, timedelta
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlsplit
 
 from services import subscription_tips
 from services import calc
 from services import investment_tax
 
-TESOURO_URL = "https://www.tesourodireto.com.br/documents/d/guest/rendimento-investir-csv?download=true"
-TRANSPARENTE_URL = ("https://www.tesourotransparente.gov.br/ckan/dataset/df56aa42-484a-4a59-8184-7676580c81e3/resource/"
-                    "796d2059-14e9-44e3-80c9-2d9e30b405c1/download/PrecoTaxaTesouroDireto.csv")
 # as famílias do Tesouro que entram nas oportunidades; Renda+ e Educa+ (para a aposentadoria e a faculdade, pagos em
 # parcelas) e IGP-M ficam de fora
 FAMILIAS = ("selic", "pre", "ipca")
@@ -116,15 +113,44 @@ def ler_investir(bruto):
     return out
 
 
+OPEN_DATA_COLUMNS = ("tipo titulo", "data vencimento", "data base", "taxa compra")  # o começo do nome de cada uma no arquivo
+
+
+def open_data_file(card, domain):
+    """O endereço do CSV na ficha do conjunto de dados abertos (o package_show do CKAN): o mais novo, só do domínio de sempre."""
+    result = card.get("result") if isinstance(card, dict) else None
+    files = [r for r in (result.get("resources") if isinstance(result, dict) else None) or [] if isinstance(r, dict) and str(r.get("format")).upper() == "CSV"]
+    for r in sorted(files, key=lambda r: str(r.get("last_modified") or ""), reverse=True):
+        part = urlsplit(str(r.get("url") or ""))
+        if part.scheme == "https" and not part.username and (part.hostname == domain or str(part.hostname).endswith("." + domain)):
+            return part.geturl()
+    raise ValueError("a ficha dos dados abertos não diz onde está o arquivo")
+
+
+def _open_data_order(header):
+    """Em que posição está cada coluna que se lê, pelo nome; ValueError quando falta uma."""
+    names = [calc._sem_acento(c).strip().lower() for c in header]
+    order = [next((i for i, n in enumerate(names) if n.startswith(wanted)), None) for wanted in OPEN_DATA_COLUMNS]
+    if None in order:
+        raise ValueError(f"os dados abertos não têm mais a coluna «{OPEN_DATA_COLUMNS[order.index(None)]}»")
+    return order
+
+
 def ler_transparente(linhas):
     """Os dados abertos do Tesouro Transparente (Tipo Titulo;Data Vencimento;Data Base;Taxa Compra Manha;...): todas as
     datas, uma linha por título e dia. Fica o dia mais novo, só com os títulos à venda (taxa de compra maior que 0).
     Devolve (títulos, o dia das taxas)."""
-    dia, lista = "", []
+    dia, lista, order = "", [], None
     for linha in linhas:
         cols = [c.strip().strip('"').strip() for c in decodificar(linha).strip().split(";")]
         if len(cols) < 4:
             continue
+        if order is None:
+            order = _open_data_order(cols)
+            continue
+        if len(cols) <= max(order):
+            continue
+        cols = [cols[i] for i in order]
         venc, base = data_br(cols[1]), data_br(cols[2])
         taxa = calc.num_br(cols[3], 0.0)
         fam = familia_tesouro(cols[0])

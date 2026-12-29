@@ -10,6 +10,7 @@ import { REEMB_PRAZO, S, limparReembolso } from "../core/state.js";
 import { FDS, MESES_LONGOS, OUTRO_ATE, acharLanc, addYm, ajustaFds, catDe, chaveDescricao, chavePago, contaDe, contas, dataNoMes, diaExtenso, diaUtil, ehAporte, ehEstorno, feriado, maiuscula, mesesFixo, numeroOutro, recPorId, ymDe, ymHoje } from "../helpers/cash-math.js";
 import { NF2, brl, clone, corOk, fData, hoje, iso, pData, plural } from "../helpers/format.js";
 import { bancoDe, porEscopo, valorHoje } from "../helpers/investments-math.js";
+import { planRefundDays } from "../helpers/outside-rules.js";
 import { camOk } from "../shared/camera.js";
 import { attrs, classes, emTexto, html, juntar, nothing, pedacos, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
@@ -313,9 +314,10 @@ export const REEMB_NOVO = { rbOn: true, rbA: '', rbQuanto: 'tudo', rbPrazo: REEM
 const podeReemb = f => reembOn() && f.tipo !== 'receita' && !f.aporte && !f.ajuste && !f.vinculo;
 const quemForm = f => f.rbA || (tipoIR(f.categoria, f.catsNovas) === 'saude' ? 'plano' : 'empresa');
 const prazoForm = f => f.rbPrazo === 'outro' ? +f.rbPrazoN || 0 : +f.rbPrazo;
-const reembNoForm = x => ({ rbOn: true, rbA: x.a, rbNome: x.nome || '', rbQuanto: x.espera ? 'valor' : 'tudo', rbEspera: x.espera || 0, rbPrazo: [0, 15, 30, 60].includes(prazoReemb(x)) ? prazoReemb(x) : 'outro',
+const reembNoForm = x => ({ rbOn: true, rbA: x.a, rbNome: x.nome || '', rbQuanto: x.espera ? 'valor' : 'tudo', rbEspera: x.espera || 0, rbPrazo: (x.a === 'plano' ? x.prazo == null : [0, 15, 30, 60].includes(prazoReemb(x))) ? x.prazo ?? REEMB_PRAZO : 'outro',
   rbPrazoN: String(prazoReemb(x)), rbPedido: x.pedido || '', rbFim: x.desistiu ? { desistiu: x.desistiu } : x.ok ? { entrada: x.entrada, ok: x.ok, voltou: x.voltou } : null });
 const pessoasReemb = () => [...new Map([...pessoasContas(), ...[...S.d.lancamentos, ...S.d.recorrencias].map(x => x.reembolso && x.reembolso.a === 'pessoa' && x.reembolso.nome)].filter(Boolean).map(p => [semAcento(p), p])).values()];
+const numPrazo = f => numOutro(f.rbPrazoN, { id: 'lf-reemb-prazo-n', 'data-lf': 'rbPrazoN', 'aria-label': 'Avisar se demorar mais de quantos dias' }, { antes: '', depois: 'dias', erro: f.erros.rbPrazo });
 function linhasReemb(f) {
   if (!podeReemb(f)) return '';
   let h = juntar(linhaChave('lf-reemb', !!f.rbOn, 'Vou pedir de volta', 'Mais › Reembolsos acompanha até o dinheiro cair.', 'lf-reemb'));
@@ -330,10 +332,13 @@ function linhasReemb(f) {
   h = juntar(h, html`<div class="campo ir-l">${rotuloCampo('wallet', 'Quanto deve voltar')}${seg('lf-reemb-quanto', [['tudo', 'Tudo', 'wallet'], ['valor', 'Outro valor', 'edit']], f.rbQuanto)}
     ${f.rbQuanto === 'valor' ? html`<div class="pref" ${classes({ erro: f.erros.rbEspera })}><span>R$</span><input id="lf-reemb-espera" data-lf="rbEspera" inputmode="numeric" .value=${valorVivo(f.rbEspera ? NF2.format(f.rbEspera) : '')} placeholder="0,00" aria-label="Quanto deve voltar"></div>${erro('rbEspera')}` : ''}</div>`);
   h = juntar(h, f.rbPedido ? campoData('lf-reemb-pedido', 'Dia do pedido', f.rbPedido, { 'data-lf': 'rbPedido' }, { tipo: 'passado', max: iso(hoje()), opcional: true }) : '');
-  if (quem === 'plano') h = juntar(h, html`<div class="ajuda">O plano tem até ${REEMB_PRAZO} dias para pagar, contados do pedido. Depois disso, o Agora avisa.</div>`);
+  if (quem === 'plano') h = juntar(h, html`<div class="campo ir-l">${rotuloCampo('hourglass', 'Avisar se demorar mais de')}${seg('lf-reemb-prazo', [['ans', plural(planRefundDays(), 'dia', 'dias'), 'calendar']], f.rbPrazo === 'outro' ? '' : 'ans',
+      btOutro(f.rbPrazo === 'outro', { 'data-a': 'lf-reemb-prazo', 'data-v': 'outro', 'aria-pressed': f.rbPrazo === 'outro' }, prazoForm(f) ? plural(prazoForm(f), 'dia', 'dias') : ''))}
+      ${f.rbPrazo === 'outro' ? numPrazo(f) : ''}
+      <div class="ajuda">Contados do dia do pedido. O prazo é o da ANS: se o seu contrato diz outro, toque em Outro.</div></div>`);
   else h = juntar(h, html`<div class="campo ir-l">${rotuloCampo('hourglass', 'Avisar se demorar mais de')}${seg('lf-reemb-prazo', [[15, '15 dias', 'calendar'], [30, '30 dias', 'calendar'], [60, '60 dias', 'calendar'], [0, 'Não avisar', 'x']], f.rbPrazo,
       btOutro(f.rbPrazo === 'outro', { 'data-a': 'lf-reemb-prazo', 'data-v': 'outro', 'aria-pressed': f.rbPrazo === 'outro' }, prazoForm(f) ? plural(prazoForm(f), 'dia', 'dias') : ''))}
-      ${f.rbPrazo === 'outro' ? numOutro(f.rbPrazoN, { id: 'lf-reemb-prazo-n', 'data-lf': 'rbPrazoN', 'aria-label': 'Avisar se demorar mais de quantos dias' }, { antes: '', depois: 'dias', erro: f.erros.rbPrazo }) : ''}
+      ${f.rbPrazo === 'outro' ? numPrazo(f) : ''}
       ${prazoForm(f) ? html`<div class="ajuda">Contados do dia do pedido.</div>` : ''}</div>`);
   return juntar(h, f.recorrencia || repeteFixo(f) ? html`<div class="ajuda">Num fixo, vale deste mês em diante.</div>` : f.grupo || f.repete === 'parcelado' ? html`<div class="ajuda">Vale para a compra inteira.</div>` : '');
 }
@@ -342,10 +347,10 @@ export function errosReemb(f) {
   const quem = quemForm(f);
   if ((quem === 'pessoa' || quem === 'outro') && !(f.rbNome || '').trim()) f.erros.rbNome = 'Diga quem devolve.';
   if (f.rbQuanto === 'valor' && !(f.rbEspera > 0)) f.erros.rbEspera = 'Diga o valor.';
-  if (quem !== 'plano' && f.rbPrazo === 'outro' && !(prazoForm(f) >= 1 && prazoForm(f) <= OUTRO_ATE.dias)) f.erros.rbPrazo = faixaOutro('dias');
+  if (f.rbPrazo === 'outro' && !(prazoForm(f) >= 1 && prazoForm(f) <= OUTRO_ATE.dias)) f.erros.rbPrazo = faixaOutro('dias');
 }
 export const reembDoForm = f => !podeReemb(f) || !f.rbOn ? null
-  : limparReembolso(Object.assign({ a: quemForm(f), nome: f.rbNome, espera: f.rbQuanto === 'valor' ? +f.rbEspera : 0, prazo: prazoForm(f), pedido: f.rbPedido }, f.rbFim));
+  : limparReembolso(Object.assign({ a: quemForm(f), nome: f.rbNome, espera: f.rbQuanto === 'valor' ? +f.rbEspera : 0, prazo: quemForm(f) === 'plano' && f.rbPrazo !== 'outro' ? null : prazoForm(f), pedido: f.rbPedido }, f.rbFim));
 // depois de salvar, como o guardarRacha; numa compra em parcelas, o mesmo em todas
 export function guardarReemb(d, x, rb, r) {
   if (!x) return;
@@ -359,7 +364,7 @@ export function acaoFormReemb(a, v) {
   else if (a === 'lf-reemb-a') { if (quemForm(f) !== v) Object.assign(f, { rbNome: '', rbNomeOutra: false }); f.rbA = v; }
   else if (a === 'lf-reemb-nome') Object.assign(f, { rbNome: v, rbNomeOutra: !v });
   else if (a === 'lf-reemb-quanto') f.rbQuanto = v;
-  else if (a === 'lf-reemb-prazo') { if (v === 'outro') f.rbPrazoN = String(prazoForm(f) || REEMB_PRAZO); f.rbPrazo = v === 'outro' ? v : +v; }
+  else if (a === 'lf-reemb-prazo') { if (v === 'outro') f.rbPrazoN = String((quemForm(f) !== 'plano' && prazoForm(f)) || prazoReemb({ a: quemForm(f) })); f.rbPrazo = v === 'outro' ? v : v === 'ans' ? REEMB_PRAZO : +v; }
   else f.rbFim = null;  // Reabrir o reembolso: vale ao salvar
   pintarFolha();
   const foco = a === 'lf-reemb-nome' && !v || a === 'lf-reemb-a' && v === 'outro' ? '#lf-reemb-nome' : a === 'lf-reemb-quanto' && v === 'valor' ? '#lf-reemb-espera' : a === 'lf-reemb-prazo' && v === 'outro' ? '#lf-reemb-prazo-n' : '';

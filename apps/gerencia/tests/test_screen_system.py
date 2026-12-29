@@ -550,7 +550,7 @@ class TestTelaComServidor(TelaServidor):
 
     def test_1_197_0_falar_pelo_gemini(self):
         """O Gemini do CorrerIA na Fala para texto: escolhido, a tela diz para onde o áudio vai; o que saiu do CorrerIA, não."""
-        gemini = {"id": "correria.gemini", "nome": "Gemini (pelo CorrerIA)"}
+        gemini = {"id": "correria.gemini", "nome": "Gemini (pelo CorrerIA)", "aviso": "O áudio vai para o Google, na frase da tabela."}
         opcoes = [{"id": "stt.casa", "nome": "Fala da Casa"}, gemini]
         self.abrir(base(ajustes={"corrigir": True, "voz_motor": "correria.gemini"}), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"})
         self.responder("GET api/voz/status", 200, {"pronta": True, "nome": gemini["nome"], "selecionada": gemini["id"], "escolha_sumiu": False, "opcoes": opcoes})
@@ -558,8 +558,8 @@ class TestTelaComServidor(TelaServidor):
         self.esperar_aviso("Fala")
         self.assertEqual(self.js("[...document.querySelectorAll('#voz-motor option')].map(o => o.textContent)"), ["Automático", "Fala da Casa", "Gemini (pelo CorrerIA)"])
         self.assertEqual(self.limpo("#falar .status"), "Pronto para ouvir · Transcreve com Gemini (pelo CorrerIA).")
-        self.assertEqual(self.limpo("#falar .campo .ajuda"), "O áudio vai para o Google. No nível grátis, o Google usa o áudio para melhorar os produtos dele.")
-        chatgpt = {"id": "correria.chatgpt", "nome": "ChatGPT (pelo CorrerIA)"}
+        self.assertEqual(self.limpo("#falar .campo .ajuda"), "O áudio vai para o Google, na frase da tabela.")
+        chatgpt = {"id": "correria.chatgpt", "nome": "ChatGPT (pelo CorrerIA)", "aviso": "O áudio vai para a OpenAI."}
         self.js("(T.S.d.ajustes.voz_motor = 'correria.chatgpt', true)")
         self.responder("GET api/voz/status", 200, {"pronta": True, "nome": chatgpt["nome"], "selecionada": chatgpt["id"], "escolha_sumiu": False, "opcoes": [*opcoes, chatgpt]})
         self.clicar('#falar [data-a="voz-verificar"]')

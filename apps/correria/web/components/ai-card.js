@@ -153,8 +153,6 @@ export const linhasModelos = e => pedacos(Object.keys(CH).flatMap(p => (((e.cent
 /* o Falar, com os textos dos outros apps: Pronto para ouvir · Transcreve com…, a Fala para texto (Automático: nome, ou um motor do Home
    Assistant), Verificar de novo e, sem fala para texto, Como configurar. A escolhida vale para o microfone da Conversa e para os áudios
    do WhatsApp. */
-// O Gemini, com a chave daqui, como mais um motor da lista; a frase aparece com ele escolhido, igual nos 8 apps. E o ChatGPT
-const FALA_FORA = { 'correria.gemini': 'O áudio vai para o Google. No nível grátis, o Google usa o áudio para melhorar os produtos dele.', 'correria.chatgpt': 'O áudio vai para a OpenAI.' };
 export function cardFalar(e) {
   const f = e.fala_tela || {}, w = e.fala || {}, escolha = e.fala_escolha || '', ops = f.opcoes || [];
   const st = f.pronta ? ['', 'Pronto para ouvir', `Transcreve com ${emTexto(f.nome || 'a fala para texto do Home Assistant')}.${f.escolha_sumiu ? ' O escolhido não foi encontrado: usando o automático.' : ''}`]
@@ -162,12 +160,13 @@ export function cardFalar(e) {
   // os áudios do WhatsApp e do Telegram (OGG) podem não servir no motor do microfone: só diz quando um deles está ligado e não dá
   const from = [(e.config || {}).whatsapp && 'do WhatsApp', (e.telegram || {}).on && 'do Telegram'].filter(Boolean).join(' e ');
   const wa = from && f.pronta && w.pronta === false ? html`<div class="status manual"><span><b>Áudios ${from}</b> · ${w.motivo || ''}</span></div>` : '';
+  const notice = (ops.find(o => o.id === escolha) || {}).aviso;  // para onde o áudio vai, no Gemini e no ChatGPT
   const auto = f.automatico ? `: ${emTexto(f.automatico)}` : '';
   return html`<section class="card" id="falar">${cab('mic', 'Falar')}
       <p class="lead">Quem transforma a fala em texto, no microfone da Conversa e nos áudios do WhatsApp e do Telegram.</p>
       <div class="status ${st[0]}"><span><b>${st[1]}</b>${st[2] ? ` · ${st[2]}` : ''}</span></div>${wa}
       ${ops.length ? html`<div class="campo">${rotulo('f-fala', 'mic', 'Fala para texto')}<select id="f-fala" class="inp" data-fala aria-label="Fala para texto">
-        <option value="" .selected=${live(!escolha)}>Automático${auto}</option>${ops.map(o => html`<option value="${o.id}" .selected=${live(o.id === escolha)}>${o.nome}</option>`)}</select>${FALA_FORA[escolha] && !f.escolha_sumiu ? html`<span class="dica">${FALA_FORA[escolha]}</span>` : ''}</div>` : ''}
+        <option value="" .selected=${live(!escolha)}>Automático${auto}</option>${ops.map(o => html`<option value="${o.id}" .selected=${live(o.id === escolha)}>${o.nome}</option>`)}</select>${notice && !f.escolha_sumiu ? html`<span class="dica">${notice}</span>` : ''}</div>` : ''}
       ${f.pronta && VOZ.tem() ? html`<div class="linha-sw" id="voz-alta"><div>${tituloLinha('speaker', 'Responder em voz alta')}<span>Quando você pergunta falando, este aparelho lê a resposta.</span></div>
         <button class="sw${vozAlta() ? ' on' : ''}" data-a="voz-alta" role="switch" aria-checked="${vozAlta()}" aria-label="Responder em voz alta"></button></div>` : ''}
       <button class="btn out larga" data-a="fala-verificar">${ic('refresh', 'ic-s')}Verificar de novo</button>

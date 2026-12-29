@@ -34,7 +34,8 @@ class TestWeeklyTables(Base):
         self.updated, self.limits, self.airports = (date.today() + timedelta(days=1)).isoformat(), {**tables.OTHERS.data("home-limits"), "terra_seca": 15}, {"XYZ": "Cidade Nova"}
         self.addresses = {"nasa_photo": "https://novo.nasa.gov/fotos"}
         answer = lambda name, data: lambda h, c: (200, {"name": name, "updated": self.updated, "source": "https://exemplo.test/", "data": data()})  # noqa: E731
-        self.site = ServidorFalso({"/airports.json": answer("airports", lambda: self.airports), "/home-limits.json": answer("home-limits", lambda: self.limits),
+        others = {name: copy.deepcopy(tables.OTHERS.table(name)) for name in tables.OTHERS.valid}  # as outras chegam como estão
+        self.site = ServidorFalso({**{f"/{name}.json": lambda h, c, table=table: (200, table) for name, table in others.items()}, "/airports.json": answer("airports", lambda: self.airports), "/home-limits.json": answer("home-limits", lambda: self.limits),
                                    "/service-addresses.json": answer("service-addresses", lambda: self.addresses),
                                    "/scam-signs.json": answer("scam-signs", lambda: self.scam), "/whatsapp-price.json": answer("whatsapp-price", lambda: self.price),
                                    "/amazon-app.json": answer("amazon-app", lambda: self.amazon), "/google-limits.json": lambda h, c: (200, self.google),

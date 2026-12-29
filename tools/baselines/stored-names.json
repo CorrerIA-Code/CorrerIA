@@ -221,6 +221,7 @@
   "fundos.json",
   "gerencia.",
   "gerencia.json",
+  "health-plan.json",
   "holidays.json",
   "horas_aviso.json",
   "income-tax.json",
@@ -341,6 +342,7 @@
   "saidas.json",
   "search.json",
   "segredos.json",
+  "streamings_brasil.json",
   "titulos",
   "userData.json",
   "uso_ia.json",
@@ -407,6 +409,7 @@
   "mudanca.json",
   "options.json",
   "recados.json",
+  "speech-privacy.json",
   "uso_ia.json",
   "voltou.json"
  ],

@@ -1,0 +1,10 @@
+{
+ "name": "speech-privacy",
+ "updated": "2026-12-29",
+ "source": "https://ai.google.dev/gemini-api/terms",
+ "about": "Para onde vai o áudio de quem escolhe o Gemini ou o ChatGPT para passar a fala para texto, na frase que a tela mostra embaixo da escolha. A do Gemini sai dos termos da API: no nível grátis, o Google usa o que recebe para melhorar os produtos; no pago, não.",
+ "data": {
+  "gemini": "O áudio vai para o Google. No nível grátis, o Google usa o áudio para melhorar os produtos dele. No pago, não usa.",
+  "chatgpt": "O áudio vai para a OpenAI."
+ }
+}

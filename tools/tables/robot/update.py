@@ -1,5 +1,5 @@
 """O robô das tabelas: põe em dia os preços e o fim dos modelos das IAs, todo dia, e os limites do Google, a lista da Farmácia Popular, os aeroportos, os sites oficiais e os
-códigos dos aplicativos, toda semana, e vigia as páginas das outras. A página
+códigos dos aplicativos, toda semana, vigia as páginas das outras e lembra de um Android novo. A página
 que não respondeu fica no pending.json e é tentada de novo todo dia. Só lê a internet e escreve na pasta das tabelas; quem publica e abre as issues é o tables.yml, com o
 que fica na pasta do --out.
 
@@ -16,16 +16,18 @@ import urllib.parse
 import ai_models
 import ai_prices
 import airports
+import android_levels
 import app_codes
 import fetch
 import google_limits
 import holidays
 import official_sites
 import popular_pharmacy
+import treasury
 import watch
 
 BRASILIA = datetime.timezone(datetime.timedelta(hours=-3))
-PHARMACY, AIRPORTS, HOLIDAYS = "Farmácia Popular", "Aeroportos", "Feriados"
+PHARMACY, AIRPORTS, HOLIDAYS, ANDROID, TREASURY = "Farmácia Popular", "Aeroportos", "Feriados", "Android", "Tesouro Direto"
 OLD_DAYS = 365
 
 
@@ -40,7 +42,8 @@ def is_last_quarter(updated, today):
 
 # As tabelas sem página que um robô leia: {tabela: (quando uma pessoa confere de novo, como o título diz, por quê)}
 YEARLY = (is_year_old, "mais de um ano sem conferência", "Nenhum robô lê a fonte dela.")
-BY_HAND = {**dict.fromkeys(("home-limits", "bank-notices", "peak-hours", "service-addresses"), YEARLY),
+BY_HAND = {**dict.fromkeys(("home-limits", "bank-notices", "peak-hours", "service-addresses", "robot-walls", "suggested-names", "streamings"), YEARLY),
+           "starting-models": (is_last_quarter, "começou um trimestre", "Os modelos mudam a cada poucos meses, e a nota e o preço de cada um dizem qual indicar."),
            "whatsapp-price": (is_last_quarter, "começou um trimestre", "A Meta só muda o preço no primeiro dia de um trimestre, e não deixa um robô ler a página dela.")}
 LATE_DAYS = 7  # há quantos dias uma página não responde para a rodada ficar vermelha e abrir uma issue
 ALIVE_DAYS = 28  # o GitHub desliga a ação agendada de um repositório parado há 60 dias: o dia da conferência é gravado antes disso
@@ -209,6 +212,39 @@ def run_holidays(folder, today, save, download=fetch.download):
                      "dia de hoje em `updated`. Se o erro é da BrasilAPI, feche esta issue."}], [], ""
 
 
+def run_android(_folder, today, _save, review=android_levels.review):
+    """(as issues, o que não deu para ler, a frase do commit: nenhuma, porque não é tabela)."""
+    try:
+        issues, said = review()
+    except fetch.WrongPage as e:
+        say(f"{ANDROID}: não conferi. {e}")
+        return [{"mark": f"android {today[:7]} {watch.fingerprint(str(e))[:16]}", "title": "Aplicativos: não entendi a página do Android",
+                 "body": f"**Onde:** {android_levels.VERSIONS} e {android_levels.REQUIRED}\n\n{quote(str(e))}\n\n**O que fazer:** abra as páginas. Se uma mudou de forma, o `robot/android_levels.py` precisa "
+                         "aprender a nova."}], [], ""
+    except fetch.FetchError as e:
+        say(f"{ANDROID}: não conferi. {e}")
+        return [], [f"{ANDROID}: {e}"], ""
+    say(f"{ANDROID}: {said}")
+    return issues, [], ""
+
+
+def run_treasury(folder, today, _save, review=treasury.review):
+    """(as issues, o que não deu para ler, a frase do commit: nenhuma, porque quem baixa as taxas é o módulo)."""
+    address = load(folder, "service-addresses")["data"][treasury.ADDRESS]
+    try:
+        said = review(address, today)
+    except fetch.WrongPage as e:
+        say(f"{TREASURY}: mudou. {e}")
+        return [{"mark": f"treasury {watch.fingerprint(str(e))[:16]}", "title": "Tesouro Direto: o arquivo das taxas mudou",
+                 "body": f"**Onde:** {address}\n\n{quote(str(e))}\n\n**O que fazer:** abra o endereço. Se o conjunto mudou de lugar, corrija `{treasury.ADDRESS}` em `tables/service-addresses.json` e ponha o dia de "
+                         "hoje em `updated`. Se as colunas mudaram, o GerencIA (`rate_opportunities.py`) precisa aprender as novas."}], [], ""
+    except fetch.FetchError as e:
+        say(f"{TREASURY}: não conferi. {e}")
+        return [], [f"{TREASURY}: {e}"], ""
+    say(f"{TREASURY}: {said}")
+    return [], [], ""
+
+
 def run_official_sites(folder, today, save, due=lambda name: True, update=official_sites.update):
     """(as issues, o que não deu para ler, a frase do commit)."""
     names = official_sites.NAMES
@@ -287,7 +323,8 @@ def sources(folder):
     for table in app_codes.NAMES:
         pages |= {name: (url, (*pages.get(name, ("", ()))[1], table)) for name, url in app_codes.projects(table).items()}
     pages |= {name: (url or load(folder, tables[0])["source"], tables) for name, tables, _, url, _ in watch.PAGES}
-    return {**pages, PHARMACY: (popular_pharmacy.START, ("popular-pharmacy",)), AIRPORTS: (airports.SOURCE, ("airports",)), HOLIDAYS: (holidays.API.format(datetime.date.today().year), ("holidays",))}
+    return {**pages, PHARMACY: (popular_pharmacy.START, ("popular-pharmacy",)), AIRPORTS: (airports.SOURCE, ("airports",)), HOLIDAYS: (holidays.API.format(datetime.date.today().year), ("holidays",)), ANDROID: (android_levels.VERSIONS, ()),
+            TREASURY: (treasury.SITE, ("service-addresses",))}
 
 
 def neglected(folder, pages):
@@ -338,8 +375,9 @@ def settle(pending, failed, today, pages):
             now[name]["issue"] = mark
         links = "\n".join(sorted({f"- {pages[name][0]}" for name in names if name in pages}))
         tables = ", ".join(sorted({f"`tables/{table}.json`" for name in names for table in pages.get(name, ("", ()))[1]}))
+        kept = f"o que já está em {tables}" if tables else "tudo: nenhuma tabela depende desta página"
         issues.append({"mark": f"unread {place} {mark}", "title": f"O robô não consegue ler {place} há {LATE_DAYS} dias",
-                       "body": f"{quote(chr(10).join(show(name) for name in names))}\n\n**Onde:**\n{links}\n\n**O que continua valendo:** o que já está em {tables}. O robô tenta de novo todo dia e fecha "
+                       "body": f"{quote(chr(10).join(show(name) for name in names))}\n\n**Onde:**\n{links}\n\n**O que continua valendo:** {kept}. O robô tenta de novo todo dia e fecha "
                                "esta issue quando conseguir.\n\n**O que fazer:** abra a página no navegador. Se ela mudou de endereço, corrija no `robot/`."})
     issues += [{"mark": f"unread {place} {mark}", "close": f"O robô voltou a ler {place} em {show_day(today)}."} for place, mark in told.items()]
     lines = "\n".join(show(name) for name in unread)
@@ -347,7 +385,7 @@ def settle(pending, failed, today, pages):
 
 
 # {o que diz quando não consegue ler: como lê}, uma vez por semana. Os limites do Google, os sites oficiais, os códigos e a vigia têm várias páginas, e cada uma é tentada à parte
-WEEKLY = {PHARMACY: run_popular_pharmacy, AIRPORTS: run_airports, HOLIDAYS: run_holidays}
+WEEKLY = {PHARMACY: run_popular_pharmacy, AIRPORTS: run_airports, HOLIDAYS: run_holidays, ANDROID: run_android, TREASURY: run_treasury}
 
 
 def main(args=None):

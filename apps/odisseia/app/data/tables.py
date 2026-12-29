@@ -1,24 +1,35 @@
-"""As tabelas que mudam por fora (shared/live_tables.py), uma vez por dia: o limite de buscas do Google Books; os endereços do IsThereAnyDeal, da CheapShark e dos jogos
-grátis da Epic; o código e as versões com que o Kindle entra na conta da Amazon; e os códigos dos aplicativos das lojas de jogos."""
+"""As tabelas que mudam por fora (shared/live_tables.py), uma vez por dia: o limite de buscas do Google Books; os endereços do IsThereAnyDeal, da CheapShark, da Steam, da
+GamerPower e dos jogos grátis da Epic; o código e as versões com que o Kindle entra na conta da Amazon; os códigos dos aplicativos das lojas de jogos; as faixas da
+classificação indicativa; e os streamings do Brasil."""
 import os
 
 import settings
-from integrations import store_codes
+from integrations import store_codes, streaming_services
+from services import age_rating
 from shared import amazon_app
 from shared.google_limits import OnlyTable
 from shared.live_tables import check_addresses
 
 ADDRESSES, AMAZON, STORES = "service-addresses", "amazon-app", "store-codes"
-TITLES = {AMAZON: "Entrada na Amazon, para o Kindle", STORES: "Entrada nas lojas de jogos"}
-DOMAINS = {"itad": "isthereanydeal.com", "cheapshark": "cheapshark.com", "epic_free_games": "epicgames.com"}
+TITLES = {AMAZON: "Entrada na Amazon, para o Kindle", STORES: "Entrada nas lojas de jogos", age_rating.TABLE: age_rating.TITLE}
+# O da Steam leva a chave da pessoa junto: nunca pode ser outro
+DOMAINS = {"itad": "isthereanydeal.com", "cheapshark": "cheapshark.com", "epic_free_games": "epicgames.com", "steam": "steampowered.com", "gamerpower": "gamerpower.com"}
 
 LIMITS = OnlyTable(os.path.join(settings.AQUI, "tables"), os.path.join(settings.DATA_DIR, "tabelas"), settings.log, "livros",
-                   others={ADDRESSES: lambda data: check_addresses(data, DOMAINS), AMAZON: amazon_app.check_table, STORES: store_codes.check_table}, titles=TITLES)
+                   others={ADDRESSES: lambda data: check_addresses(data, DOMAINS), AMAZON: amazon_app.check_table, STORES: store_codes.check_table, age_rating.TABLE: age_rating.check_table,
+                           streaming_services.TABLE: streaming_services.check_table}, titles=TITLES)
 TABLES = LIMITS.tables
+TABLES.changed = lambda name: name == streaming_services.TABLE and streaming_services.use_table(TABLES.data(name))
+streaming_services.use_table(TABLES.data(streaming_services.TABLE))
 
 
 def address(name):
     return TABLES.data(ADDRESSES)[name]
+
+
+def age_bands(titles):
+    """As faixas da idade indicada que o filtro oferece: as da tabela e as que os títulos têm."""
+    return age_rating.bands(TABLES.data(age_rating.TABLE), titles)
 
 
 def amazon():

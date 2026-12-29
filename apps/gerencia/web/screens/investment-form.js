@@ -9,7 +9,7 @@ import { S } from "../core/state.js";
 import { CATEGORIAS_PADRAO, MESES_LONGOS, addYm, contaDe, contas, ehAporte, lancamentosEntre, materializar, nomeConta, ymDe, ymHoje } from "../helpers/cash-math.js";
 import { NF2, brl, clone, corOk, diasEntre, fData, hoje, iso, pData, parseNum, pct, uid } from "../helpers/format.js";
 import { MAX_RATE, appliedOn, dateDecides, ownRate, rulesText, taxBands, taxLabel } from "../helpers/investment-tax.js";
-import { bancoDe, corrige, idxDe, partesHoje, pessoas, rendeMes, taxaAnual, taxaPartes, tipoDe, valorHoje } from "../helpers/investments-math.js";
+import { bancoDe, corrige, idxDe, partesHoje, pessoas, rendeMes, savingsMonth, taxaAnual, taxaPartes, tipoDe, valorHoje } from "../helpers/investments-math.js";
 import { attrs, classes, desenhar, emTexto, html, juntar, nothing, pedacos, renderInto, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { contaDoInvest, opcoesBanco } from "./bank-form.js";
@@ -337,7 +337,7 @@ export function ajudasForm() {
     if (F.indexador === 'parado') t = 'O valor fica parado, sem render.';
     else if (F.indexador === 'estimado') t = ok ? html`Estimativa sua, ≈ <b>${pct(r * 100)}% a.a.</b> Entra na projeção, mas o valor de hoje não é corrigido sozinho.` : 'Quanto você espera que renda por ano.';
     else if (ok) {
-      const base = { cdi_pct: `CDI de ${pct(I.cdi)}%`, cdi_mais: `CDI de ${pct(I.cdi)}%`, ipca_mais: `IPCA de ${pct(I.ipca)}%`, selic_mais: `Selic de ${pct(I.selic)}%`, poupanca: `Selic de ${pct(I.selic)}% e TR de ${pct(I.tr)}% a.m.`, pre: 'taxa fixa' }[F.indexador];
+      const base = { cdi_pct: `CDI de ${pct(I.cdi)}%`, cdi_mais: `CDI de ${pct(I.cdi)}%`, ipca_mais: `IPCA de ${pct(I.ipca)}%`, selic_mais: `Selic de ${pct(I.selic)}%`, poupanca: savingsMonth(I) ? `${pct(savingsMonth(I))}% no mês, do Banco Central` : `Selic de ${pct(I.selic)}% e TR de ${pct(I.tr)}% a.m.`, pre: 'taxa fixa' }[F.indexador];
       t = html`≈ <b>${pct(r * 100)}% ao ano</b> hoje, com ${base}`;
     }
     t = juntar(t, (ok && r > 0 && F.valor > 0) ? html` · rende ≈ <b>${brl(rendeMes(F.valor, r))}</b> por mês` : '');

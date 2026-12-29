@@ -293,7 +293,11 @@ describe("Falar pelo Gemini e pelo ChatGPT do CorrerIA", () => {
     c.responde = [503, {}];
     await assert.rejects(c.voz.text(PCM), /^Error: O ChatGPT pelo CorrerIA não respondeu\. Tente de novo\.$/);
     c.central({ falas: { rota: "/api/central/transcrever", ia: [{ id: "correria.chatgpt" }] } });
-    assert.deepEqual((await c.voz.status()).options.slice(1), [{ id: "correria.chatgpt", name: "ChatGPT pelo CorrerIA" }]);
+    assert.deepEqual((await c.voz.status()).options.slice(1), [{ id: "correria.chatgpt", name: "ChatGPT pelo CorrerIA", notice: "O áudio vai para a OpenAI." }], "um CorrerIA antigo não manda a frase: vale a que veio com o módulo");
+    for (const [aviso, shown] of [["O áudio vai para outro lugar.", true], ["<b>o áudio</b> vai para lá", false], [3, false], ["x".repeat(300), false]]) {
+      c.central({ falas: { rota: "/api/central/transcrever", ia: [{ id: "correria.chatgpt", aviso }] } });
+      assert.equal((await c.voz.status()).options[1].notice, shown ? aviso : "O áudio vai para a OpenAI.");
+    }
     c.central(falas(G));
     assert.deepEqual([(await c.voz.status()).missing, (await c.voz.status()).name], [true, "Voz da casa"], "sem a chave da OpenAI lá");
     await assert.rejects(c.voz.central.texto("correria.chatgpt", PCM), /^Error: O ChatGPT pelo CorrerIA não está mais disponível/);

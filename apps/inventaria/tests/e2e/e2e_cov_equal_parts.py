@@ -171,7 +171,7 @@ async def body(r, p):
         w = await le((w) => { w.MutationObserver = function () { return { observe() { throw new Error('não'); } }; }; w.matchMedia = () => ({}); });
         res.push(w.__haTema.doHA, w.__haTema.cores.dark.card);
         // o matchMedia que falha; o getComputedStyle de cima que falha
-        const gcs = window.getComputedStyle; window.getComputedStyle = () => { throw new Error('não'); };
+        const gcs = window.getComputedStyle; window.getComputedStyle = (...a) => { if (new Error().stack.includes('ha-theme')) throw new Error('não'); return gcs.apply(window, a); };  // o resto da página continua lendo
         try { w = await le((w) => { w.matchMedia = () => { throw new Error('não'); }; }); } finally { window.getComputedStyle = gcs; }
         res.push(w.__haTema.doHA);
         // vigiando: o tema muda duas vezes seguidas (uma leitura só), a tela volta a aparecer

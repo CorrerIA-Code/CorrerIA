@@ -7,6 +7,7 @@ from datetime import date, datetime, timedelta
 from integrations import gamerpower
 from integrations import igdb as G
 from shared import manual
+from services import age_rating
 from services import title_rules as R
 from services import pace as RT
 from services import leaving_soon as SD
@@ -72,7 +73,7 @@ _DE_QUEM = {"type": "string", "description": "Numa série com o Cada um no seu: 
 _CAT = {"type": "string", "description": "O nome de uma categoria da casa (as do tipo do título); vazio tira."}
 _DATA = {"type": "string", "description": "O dia em que viu, jogou ou leu (AAAA-MM-DD, até hoje). Sem a data, ao concluir, vale hoje."}
 _SIT = {"type": "string", "enum": SIT, "description": "quero (Quero ver; num jogo, Quero jogar; num livro, Quero ler) ou visto (num jogo, Jogado; num livro, Lido)."}
-_IDADE = {"type": "string", "enum": list(R.IDADES), "description": "Só os filmes e as séries com a idade indicada no Brasil até essa (L: só os livres). Quem não tem a idade fica de fora."}
+_IDADE = {"type": "string", "pattern": f"^(?:{age_rating.AGE.pattern})$", "description": "Só os filmes e as séries com a idade indicada no Brasil até essa, em anos, como 12 (L: só os livres). Quem não tem a idade fica de fora."}
 FERRAMENTAS = [
     _f("resumo", "Resumo", "Quantos títulos há em cada situação, as séries em andamento (com o episódio e quantos faltam), "
        "os episódios que vão sair nos próximos 14 dias, os filmes e os jogos da lista que saem nos próximos 30 dias e as categorias da casa."),
@@ -178,7 +179,7 @@ FERRAMENTAS = [
        "se conectam pela tela.",
        {**{k: {"type": "boolean"} for k in ("filmes", "series", "jogos", "livros", "categorias_unicas", "marcar_quem_ve", "sensores", "guardar_concluidos",
                                             "novidades_dos_jogos", "menor_preco", "gratis_na_epic", "jogos_gratis", "avisar_o_que_sai", "avisar_quando_entra", "avisar_antes_de_sair", "continuacao_das_sagas", "backup_sozinho", "cor_do_dia")},
-         "lojas_dos_gratis": {"type": "array", "items": {"type": "string", "enum": list(gamerpower.STORES)}},
+         "lojas_dos_gratis": {"type": "array", "items": {"type": "string"}, "description": f"{', '.join(gamerpower.STORES)} ou outra loja que a tela mostra, com o nome de lá."},
          **{k: {"type": "string", "description": "O nome da coleção, como em odisseia_continuacoes."} for k in ("parar_saga", "voltar_saga")},
          **{k: {"type": "array", "items": {"type": "string"}, "description": "Os nomes: Netflix, Prime Video, Max…"} for k in ("marcar_streamings", "desmarcar_streamings")},
          **{k: {"type": "integer", "minimum": 0, "maximum": R.CADA_MAX} for k in ("novidades_a_cada", "menor_preco_a_cada")},
@@ -322,6 +323,8 @@ def conferir(nome, args):
             raise ErroFerramenta(f"{k} é uma lista de nomes.")
         if "enum" in p and v not in p["enum"]:
             raise ErroFerramenta(f"{k} vale: {', '.join(p['enum'])}.")
+        if k == "idade_ate" and not age_rating.is_age(v):
+            raise ErroFerramenta("idade_ate: L (só os livres) ou a idade em anos, como 12.")
         if p["type"] == "integer" and ("minimum" in p and v < p["minimum"] or "maximum" in p and v > p["maximum"]):
             raise ErroFerramenta(f"{k} vai de {p['minimum']} a {p['maximum']}." if "maximum" in p else f"{k} é {p['minimum']} ou mais.")
     return args

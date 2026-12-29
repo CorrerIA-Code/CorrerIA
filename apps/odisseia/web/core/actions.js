@@ -2,7 +2,7 @@
 import { adicionarUm, buscarTMDB, carregarLista, itemDe, mudarSaga, sagaDe, salvarBusca, textoColecao } from "../api/lists.js";
 import { lerCodigo } from "../components/barcode.js";
 import { guarda, soSituacao } from "../components/fields.js";
-import { IDADES, temIdade } from "../components/header.js";
+import { ages, temIdade } from "../components/header.js";
 import { $, dobraFechada, filtrosAbertos, guardada, guardar } from "../components/icons.js";
 import { soCategoria } from "../components/nav.js";
 import { dataBR, nomeDe, ordChave, paginaTxt, vistoEm } from "../components/title-row.js";
@@ -301,7 +301,7 @@ export const ACOES = {
   'v-limpar-filtros': () => vCat(''),
   'ver-mais': el => { S.abertos.add(el.dataset.v); semPular('#' + CSS.escape((el.closest('.card') || {}).id || 'app') + ' > .rot', render); },
   sorteio: () => {
-    S.sorte = { id: '', ja: [], min: 0, outro: false, txt: '', ate: temIdade() && IDADES.includes(S.busca.ate) ? S.busca.ate : '', quem: S.e.ajustes.quem ? S.e.pessoas.filter(p => p.em_casa).map(p => p.id) : [] };
+    S.sorte = { id: '', ja: [], min: 0, outro: false, txt: '', ate: temIdade() && ages().includes(S.busca.ate) ? S.busca.ate : '', quem: S.e.ajustes.quem ? S.e.pessoas.filter(p => p.em_casa).map(p => p.id) : [] };
     if (!sorteaveis().length) S.sorte.quem = [];  // nada serve a todos os que estão em casa: de qualquer um
     sortear();
     abrirFolha({ tipo: 'sorteio' });

@@ -68,6 +68,21 @@ class FreeGames(unittest.TestCase):
                 self.assertEqual(pg.get_attribute("#jogos-gratis .nota a", "href"), "https://www.gamerpower.com", "o crédito que eles pedem")
                 self.photo(pg, f"now-{width}", "#jogos-gratis")
 
+    def test_a_store_that_came_from_the_source(self):
+        self.api.reply = (200, [D.game(1, "Rio Lua Giveaway", "PC, Feira dos Jogos"), D.game(3, "Vento (GOG) Giveaway", "PC, GOG", "N/A")])
+        d = S.ler()
+        d["ajustes"].update(free_games=True, free_stores=["gog"])
+        S.salvar_titulos(d)
+        free_games.refresh()
+        pg = self.abrir(320, "light")
+        pg.click("[data-v=mais] >> visible=true")
+        pg.click("#app [data-a=ir-config]")
+        pg.click("[data-a=aba][data-v=opcoes]")
+        pg.click("[data-a=free-store][data-v='Feira dos Jogos']")
+        pg.wait_for_selector("[data-a=free-store][data-v='Feira dos Jogos'][aria-pressed=true]")
+        self.assertEqual(S.ler()["ajustes"]["free_stores"], ["gog", "Feira dos Jogos"])
+        self.assertEqual(pg.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

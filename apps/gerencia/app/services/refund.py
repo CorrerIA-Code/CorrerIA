@@ -1,5 +1,5 @@
 """O reembolso que falta cair. A despesa guarda o `reembolso`: {"a": quem devolve (plano, empresa, pessoa ou outro), "nome": de quem, na
-pessoa e no outro, "espera": quanto deve voltar, quando não é tudo, "prazo": em quantos dias (0: sem prazo), "pedido": o dia do Já pedi,
+pessoa e no outro, "espera": quanto deve voltar, quando não é tudo, "prazo": em quantos dias (0: sem prazo; no plano, só o do contrato), "pedido": o dia do Já pedi,
 "entrada": o id do recebimento que fechou, "voltou": quanto dele, quando não é todo, "ok": o dia em que fechou, "desistiu": o dia do Não
 vai voltar}.
 
@@ -7,19 +7,42 @@ No fixo, só o começo (a, nome, espera, prazo) e o "desde" (AAAA-MM): cada mês
 o seu (ou None, que é não pedir) vale por si. Nas parcelas de uma compra, o mesmo em todas: o reembolso é do gasto inteiro. As mesmas
 contas da tela (reembolsoDe, reembolsos, entradasReembolso e avisosReembolso).
 
-O prazo do plano de saúde é o da ANS: 30 dias, contados do pedido (gov.br/ans/pt-br/assuntos/consumidor/reembolso)."""
+O prazo do plano de saúde é o da ANS, contado do pedido: vem da tabela de app/tables ou da mais nova que o data/tables.py baixou, e a pessoa pode pôr o do
+contrato dela."""
+import json
 import math
+import os
 import re
 
 from services import calc
 
 A_QUEM = {"plano": "Plano de saúde", "empresa": "Empresa", "pessoa": "Uma pessoa", "outro": "Outro"}
-PRAZO = 30
+PRAZO = 30  # o que a tela propõe para quem não é o plano
 PRAZO_MAX = 365
 FALTA_DIAS = 7  # sem pedir há tantos dias, entra nos Avisos
 CATEGORIA = "c-reembolso"
 SEM_CATEGORIA = ("", None, "c-outros-receb")
 DO_FIXO = ("a", "nome", "espera", "prazo")
+
+
+def check_table(data):
+    """Confere a tabela do plano de saúde ({"reembolso": em quantos dias}); levanta ValueError."""
+    days = data.get("reembolso") if isinstance(data, dict) else None
+    if type(days) is not int or not 1 <= days <= PRAZO_MAX:
+        raise ValueError("plano de saúde: o prazo do reembolso")
+
+
+def _bundled():
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", "health-plan.json"), encoding="utf-8") as f:
+        return json.load(f)["data"]
+
+
+_table = _bundled()
+
+
+def use_table(data):
+    global _table
+    _table = data
 
 
 def _nome(x):
@@ -49,9 +72,11 @@ def limpar_um(x, fixo=False):
         o["nome"] = _nome(x["nome"])
     if _valor(x.get("espera")):
         o["espera"] = _valor(x["espera"])
-    if x["a"] != "plano":
-        p = x.get("prazo")
-        o["prazo"] = int(p) if isinstance(p, (int, float)) and not isinstance(p, bool) and 0 <= p <= PRAZO_MAX else PRAZO
+    p, plano = x.get("prazo"), x["a"] == "plano"
+    if isinstance(p, (int, float)) and not isinstance(p, bool) and plano <= p <= PRAZO_MAX:
+        o["prazo"] = int(p)
+    elif not plano:
+        o["prazo"] = PRAZO
     if fixo:
         if re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", str(x.get("desde") or "")):
             o["desde"] = x["desde"]
@@ -109,7 +134,7 @@ def quem(x):
 
 
 def prazo(x):
-    return PRAZO if x.get("a") == "plano" else int(calc.num(x.get("prazo"), PRAZO))
+    return int(calc.num(x.get("prazo"), _table["reembolso"] if x.get("a") == "plano" else PRAZO))
 
 
 def _candidatos(d, hoje):

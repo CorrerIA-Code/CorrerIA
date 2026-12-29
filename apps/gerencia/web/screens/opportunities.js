@@ -166,12 +166,13 @@ export function cardOportunidades() {
   }
   h = juntar(h, (escondidas || OP_TODAS) ? html`<button class="link op-todas" data-a="op-todas">${ic('chev', 'ic-s')}${OP_TODAS ? 'Ver menos' : `Ver mais ${escondidas}`}</button>` : '');
   const T = (O && O.tesouro) || {}, quando = T.em ? new Date(T.em) : null;
-  const st = !O ? 'Buscando as taxas do Tesouro Direto…' : T.erro ? `${T.erro}${T.dia ? ` Taxas de ${fData(pData(T.dia))}.` : ''}`
+  const stopped = O && !O.conferindo && T.parado;
+  const st = !O ? 'Buscando as taxas do Tesouro Direto…' : stopped ? `Faz ${plural(T.parado, 'dia útil', 'dias úteis')} sem taxa nova do Tesouro Direto. As de agora são de ${fData(pData(T.dia))}: confira no site antes de investir.` : T.erro ? `${T.erro}${T.dia ? ` Taxas de ${fData(pData(T.dia))}.` : ''}`
     : O.conferindo && !quando ? 'Buscando as taxas do Tesouro Direto…' : !quando ? 'Ainda sem as taxas do Tesouro Direto.'
       : T.dia && T.dia !== iso(hoje()) ? `Tesouro Direto: taxas de ${fData(pData(T.dia))}.` : `Tesouro Direto: taxas de hoje, às ${quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`;
   // A bolinha verde com as taxas de hoje, cinza buscando ou com as de outro dia, e o alerta no erro
   const tdOk = !T.erro && quando && (!T.dia || T.dia === iso(hoje()));
-  h = juntar(h, html`<p class="dica-quando td-st${T.erro ? ' erro' : tdOk ? ' ok' : ''}">${T.erro ? ic('alert', 'ic ic-s') : html`<span class="pt" aria-hidden="true"></span>`}<span>${st}</span></p>`);
+  h = juntar(h, html`<p class="dica-quando td-st${T.erro || stopped ? ' erro' : tdOk ? ' ok' : ''}">${T.erro || stopped ? ic('alert', 'ic ic-s') : html`<span class="pt" aria-hidden="true"></span>`}<span>${st}</span></p>`);
   if (iaOn()) {
     // as ofertas dos bancos cadastrados (Mais › Bancos): quantas cada um tem; o banco sem página abre o formulário dele
     const { paginas, sem } = paginasDosBancos(), lidas = (O && O.paginas) || [];

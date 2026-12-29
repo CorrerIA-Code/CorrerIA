@@ -1,6 +1,6 @@
 /* A tela Buscar e os Concluídos. */
 import { guarda } from "../components/fields.js";
-import { IDADES, ateIdade, cab, card, opsIdade, temIdade, topo } from "../components/header.js";
+import { ages, ateIdade, cab, card, opsIdade, temIdade, topo } from "../components/header.js";
 import { filtrosAbertos, ic } from "../components/icons.js";
 import { DOBRAR_GRUPOS, altoLinhas, barraAbas, listaSel } from "../components/list-blocks.js";
 import { COLAR, acompanhandoJogo, catDe, linhaTit, ordenarPor } from "../components/title-row.js";
@@ -29,7 +29,7 @@ export const nosDaCasa = t => ehTV(t.tipo) ? [...new Set(temOnde(t))].filter(str
 const soTV = () => !ligados().includes(S.busca.tipo) || ehTV(S.busca.tipo), cabeAgora = () => temStream() && soTV();
 export const soAgora = () => S.busca.agora === '1' && cabeAgora();
 // O Até da Idade: o título sem a idade fica de fora (e o jogo e o livro, que não têm); num filtro só deles, some
-const ateAgora = () => temIdade() && soTV() && IDADES.includes(S.busca.ate) ? S.busca.ate : '';
+const ateAgora = () => temIdade() && soTV() && ages().includes(S.busca.ate) ? S.busca.ate : '';
 function filtrados() {
   const b = S.busca, alvo = semAcento(b.texto.trim()), cat = catDaBusca(), sit = opsSit().some(([k]) => k === b.situacao) ? b.situacao : '', ag = soAgora(), ate = ateAgora();
   return S.e.titulos.filter(t => (!alvo || nomeTem(t, alvo))

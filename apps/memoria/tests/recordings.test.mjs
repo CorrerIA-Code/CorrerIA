@@ -349,7 +349,7 @@ describe("o servidor", () => {
     centrais.push(s);
     const c = await ligar(casa(Date.now()), { dir, env: { MEMORIA_NB_OLHAR_MS: "60", MEMORIA_GRAVAR_ESPERA: "0" } });
     const [ana, beto] = [await c.tela("u-ana"), await c.tela("u-beto")];
-    assert.deepEqual((await ana("bootstrap")).gravar, { kind: "gravacoes", da: false, gravacoes: [], janelas: { cronologia: "", resolvia: "" } });
+    assert.deepEqual((await ana("bootstrap")).gravar, { kind: "gravacoes", da: false, aviso: "", gravacoes: [], janelas: { cronologia: "", resolvia: "" } });
     await assert.rejects(ana("gravar/comecar", { block_id: "ideias00001" }), /Ligue Gravar conversa/);
     await ana("settings/save", { app: { correria: true, gravar_on: true } });
     await ate(() => (ana.avisos.filter((x) => x.kind === "gravacoes").at(-1) || {}).da === true);

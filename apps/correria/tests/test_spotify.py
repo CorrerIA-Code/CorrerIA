@@ -247,6 +247,13 @@ class Access(Base):
                 self.assertEqual(self.code(self.post("next")), code)
         self.assertEqual(len(self.spotify.sent("/me/player/next")), 6, "a próxima não se repete sozinha")
 
+    def test_the_reason_comes_in_the_words_of_spotify(self):
+        for reason, said, shown in (("PREMIUM_REQUIRED", "Plano novo\n required", "O Spotify não deixa esta conta tocar por aqui. Resposta do Spotify: «Plano novo required»."), ("PREMIUM_REQUIRED", "", "O Spotify não deixa esta conta tocar por aqui."),
+                                    ("OUTRO", "x" * 500, f"O Spotify não deixa fazer isso com o que está tocando. Resposta do Spotify: «{'x' * 160}».")):
+            self.spotify.problem = {"/me/player/next": (403, {"error": {"reason": reason, "message": said}})}
+            with self.subTest(reason=reason, said=said[:20]):
+                self.assertEqual(self.post("next")[1]["erro"], shown)
+
     def test_wait_that_spotify_asks(self):
         self.spotify.problem = {"/search": (429, {"error": {"reason": "QUOTA_EXCEEDED"}}, {"Retry-After": "130"})}
         body = self.get("search?q=caf%C3%A9")[1]

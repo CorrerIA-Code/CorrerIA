@@ -18,6 +18,7 @@ from services import news
 from services import releases
 from services import search
 from services import stores
+from services import streaming_list
 import settings
 from shared import safe_files
 
@@ -46,7 +47,7 @@ def gerencia_volta():
         if isinstance(d, store._NaoAbriu):
             return False
         a = d["ajustes"]
-        achados = ST.de_assinaturas(nomes, [n for n in ST.todos(a, d["titulos"]) if n not in ST.CONHECIDOS])
+        achados = ST.de_assinaturas(nomes, [n for n in ST.todos(a, d["titulos"]) if n not in ST.table_names()])
         if achados == a["servicos_gerencia"]:
             return False
         a["servicos_gerencia"] = achados
@@ -124,7 +125,7 @@ def entrou_avisar(d, fila):
 
 
 def entrou_testar(usuario):
-    casa = ST.da_casa(store.ler()["ajustes"]) or list(ST.CONHECIDOS[:1])
+    casa = ST.da_casa(store.ler()["ajustes"]) or ST.known()[:1]
     if not news.AVISOS.enviar(releases.eu_com_celular(usuario)["celulares"], entrou_texto([("Filme de exemplo", casa[:1])]), "odisseia-teste", caminho="/", canal="Streamings da casa"):
         raise ValueError("O Home Assistant não aceitou o aviso.")
     return {"celulares": 1}
@@ -344,7 +345,7 @@ def sagas_mudar(corpo):
 def laco_streamings():
     time.sleep(20)
     while True:
-        for nome, volta in (("Assinaturas do GerencIA:", gerencia_volta), ("Aviso dos streamings:", entrou_volta), ("O que sai dos streamings:", saidas_volta), ("A continuação de uma saga:", sagas_volta)):
+        for nome, volta in (("Streamings do Brasil:", streaming_list.refresh), ("Assinaturas do GerencIA:", gerencia_volta), ("Aviso dos streamings:", entrou_volta), ("O que sai dos streamings:", saidas_volta), ("A continuação de uma saga:", sagas_volta)):
             try:
                 volta()
             except Exception as e:  # noqa: BLE001 (o laço nunca para)

@@ -330,7 +330,7 @@ function comparar(id){
 }
 // A loja da internet do Comparar preço abre a janela dela: o preço, a nota no Reclame Aqui (o servidor pergunta ao SerpApi e guarda por 30 dias) e o
 // Abrir na loja. E, primeiro, desde quando o site existe, que não pede chave: sem a do SerpApi, só ele
-export var RECLAME_ON = false, RA = null, RA_COR = {RA1000:'selo', 'Ótima':'selo', Boa:'selo', Ruim:'warn', 'Não recomendada':'warn', Suspensa:'warn'};
+export var RECLAME_ON = false, RA = null, RA_COR = {ra1000:'selo', great:'selo', good:'selo', bad:'warn', not_recommended:'warn', suspended:'warn'};
 export function setRECLAME_ON(v) { return (RECLAME_ON = v); }
 var ICO_ESCUDO = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>`;
 function reclameOn(){ return INTEG && INTEG.serpapi ? !!INTEG.serpapi.tem_chave : RECLAME_ON; }  // a chave que entrou ou saiu agora já vale
@@ -383,7 +383,7 @@ function htmlReclame(a){
   else {
     var n = e.reclamacoes, dia = j.em ? fmtDiaSP.format(new Date(j.em)) : '';
     h = juntar(h, html`<div class="jn-campo" role="status"><span class="jn-tit">${ICO_ESCUDO}Reclame Aqui</span><p class="av-media num">${
-      e.nota != null ? html`${ICO_ESTRELA}<b>${notaBR(e.nota)}</b><span>de 10</span>` : ''}<span class="chip ${RA_COR[e.reputacao] || ''}">${e.reputacao}</span></p><p
+      e.nota != null ? html`${ICO_ESTRELA}<b>${notaBR(e.nota)}</b><span>de 10</span>` : ''}<span class="chip ${RA_COR[e.selo] || ''}">${e.reputacao}</span></p><p
       class="av-prod num"><small>${[n == null ? '' : n ? qtdBR(n) + (n === 1 ? ' reclamação' : ' reclamações') : 'Nenhuma reclamação', e.resolve != null && n !== 0 ? 'resolve ' + notaBR(e.resolve) + '%' : '',
         dia && dia !== hojeSP() ? 'visto em ' + dataBR(dia) : ''].filter(Boolean).join(' · ')}</small><small
       >${e.nome}${e.site ? ' · ' + emTexto(e.site) : ''}</small></p></div>`);

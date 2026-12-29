@@ -246,7 +246,7 @@ Em **Configurações › Integrações › Kindle**: a página dos livros em **L
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/streamings.webp" width="260" alt="Os Streamings da casa"></p>
 
-Em **Configurações › Opções › Streamings da casa**, marque os que você assina. Com pelo menos um marcado:
+Em **Configurações › Opções › Streamings da casa**, marque os que você assina. A lista é a dos serviços do Brasil no TMDB, lida uma vez por semana: um streaming novo aparece sozinho. Com pelo menos um marcado:
 
 - **O que ver hoje** sorteia só o que está neles, por assinatura ou de graça. O que é só para alugar ou comprar fica de fora.
 - Em **Mídias**, o **Filtros** ganha **Dá para ver agora**. Jogos e livros ficam de fora.
@@ -318,7 +318,7 @@ Em **Configurações › Opções › Novidades dos jogos › Jogos grátis** (d
 - Entram só os jogos completos. Itens de jogo, DLC e testes ficam de fora.
 - O OdisseIA olha de 6 em 6 horas. O que o **Grátis na Epic** já mostra não aparece de novo.
 - Com o **Avisar no celular** das Novidades ligado, um jogo grátis novo avisa as mesmas pessoas.
-- A lista é da [GamerPower.com](https://www.gamerpower.com), grátis e sem chave. Só as lojas marcadas saem da casa.
+- A lista é da [GamerPower.com](https://www.gamerpower.com), grátis e sem chave. As lojas marcadas não saem da casa. Uma loja nova de lá aparece na lista, com o nome que veio.
 - Pela Conversa, com o CorrerIA: «tem jogo grátis hoje?», «liga os jogos grátis da Steam e da GOG».
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/icons/gamepad.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;As lojas de jogos e o Menor preço
@@ -393,7 +393,7 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 
 - **Automático**: a do Home Assistant Cloud, que já vem pronta. Sem ele, a primeira que entende o microfone.
 - **Outra do Home Assistant**, como Whisper ou Google AI. O assistente de voz de lá não muda. Se a escolhida sumir, o OdisseIA volta para a automática.
-- **Gemini pelo CorrerIA** e **ChatGPT pelo CorrerIA**: aparecem com o **CorrerIA** ligado aqui e a chave de cada um lá. Com o Gemini, o áudio vai para o Google; no nível grátis, o Google usa o áudio para melhorar os produtos dele. Com o ChatGPT, o áudio vai para a OpenAI.
+- **Gemini pelo CorrerIA** e **ChatGPT pelo CorrerIA**: aparecem com o **CorrerIA** ligado aqui e a chave de cada um lá. O áudio sai da casa: embaixo da escolha, o cartão diz para onde ele vai e o que a empresa faz com ele.
 
 **Verificar de novo** procura as falas para texto na hora. Sem nenhuma, **Como configurar** mostra os passos: com o Home Assistant Cloud, já vem pronta; sem ele, instale o app Whisper e aceite a integração que o Home Assistant oferecer.
 

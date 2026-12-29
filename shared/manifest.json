@@ -87,7 +87,8 @@
    "economia": "app/tables",
    "correria": "app/tables",
    "inventaria": "app/tables",
-   "odisseia": "app/tables"
+   "odisseia": "app/tables",
+   "memoria": "rootfs/app/tables"
   }
  },
  "files": {
@@ -575,6 +576,11 @@
     "resolvia",
     "cronologia",
     "memoria"
+   ],
+   "speech-privacy.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
    ]
   },
   "python": {
@@ -800,6 +806,21 @@
     "inventaria",
     "economia",
     "odisseia"
+   ],
+   "speech_privacy.py": [
+    "correria",
+    "gerencia",
+    "inventaria",
+    "economia",
+    "odisseia"
+   ],
+   "robot_walls.py": [
+    "correria",
+    "economia"
+   ],
+   "suggested_names.py": [
+    "gerencia",
+    "economia"
    ]
   },
   "testing/node": {
@@ -1566,7 +1587,8 @@
    ],
    "service-addresses.json": [
     "correria",
-    "odisseia"
+    "odisseia",
+    "gerencia"
    ],
    "bank-notices.json": [
     "gerencia"
@@ -1595,6 +1617,42 @@
    "consumer-law.json": [
     "inventaria",
     "resolvia"
+   ],
+   "health-plan.json": [
+    "gerencia"
+   ],
+   "speech-privacy.json": [
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "gerencia",
+    "inventaria",
+    "correria",
+    "economia",
+    "odisseia"
+   ],
+   "robot-walls.json": [
+    "correria",
+    "economia"
+   ],
+   "suggested-names.json": [
+    "gerencia",
+    "economia"
+   ],
+   "age-ratings.json": [
+    "odisseia"
+   ],
+   "card-iof.json": [
+    "gerencia"
+   ],
+   "savings-rule.json": [
+    "gerencia"
+   ],
+   "streamings.json": [
+    "odisseia"
+   ],
+   "starting-models.json": [
+    "correria"
    ]
   }
  }

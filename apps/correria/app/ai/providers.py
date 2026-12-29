@@ -5,10 +5,12 @@ import time
 import urllib.request
 
 from ai import central
+from ai import gemini_options
 from ai import model_list
 from ai import openrouter
 from ai import prices
 from ai import provider_apis
+from ai import starting_models
 from ai import home_ai
 import context
 from data import store, tables
@@ -272,6 +274,7 @@ def modelo_sumiu(prov):
 
 
 provider_apis.ao_sumir = modelo_sumiu
+gemini_options.thinks = lambda model: context.MODELOS.thinks(model)
 
 
 def central_modelo(corpo):
@@ -318,7 +321,7 @@ def central_estado(c):
     """O que a tela vê da central: só o fim das chaves, os modelos, a chave dos apps, os limites e quem usou; e, do campo Modelo, O mais
     novo (novo: ligado; mais_novo: qual é), o indicado de cada provedor e as linhas de um modelo que saiu, até alguém abrir a lista."""
     def cartao(prov):
-        m, indicado = c[f"{prov}_modelo"], provider_apis.indicado(prov)
+        m, indicado = c[f"{prov}_modelo"], starting_models.recommended(prov)
         saiu, linhas, soon = context.MODELOS.saiu(prov, m), context.MODELOS.linhas(prov, m), context.MODELOS.leaving(prov, m)
         extra = openrouter_state(c) if prov == "openrouter" else {}
         priced = lambda x: dict(x, preco=list(row[:2])) if "preco" not in x and (row := provider_apis.preco(x["id"])) else x  # noqa: E731

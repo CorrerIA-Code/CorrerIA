@@ -24,6 +24,7 @@ import "./shared/theme-paint.js";
 import "./core/constants.js";
 import "./helpers/format.js";
 import "./helpers/investment-tax.js";
+import "./helpers/outside-rules.js";
 import "./components/icons.js";
 import "./components/date-field.js";
 import "./core/state.js";

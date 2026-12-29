@@ -110,7 +110,7 @@ Ligue em **Mais › Configurações › Opções › Fluxo de caixa › Reembols
 
 - **Quem devolve**: o **Plano de saúde**, a **Empresa**, **Uma pessoa** ou **Outro**. **Quanto deve voltar**: **Tudo** ou o valor que você espera.
 - **Já pedi** anota o dia. **O dinheiro caiu** mostra as entradas que podem ser o reembolso, e você escolhe, ou **Lançar a entrada agora**. A mesma entrada pode fechar mais de um. **Não vai voltar** tira da conta.
-- **O prazo**: o plano de saúde tem [até 30 dias](https://www.gov.br/ans/pt-br/assuntos/consumidor/reembolso), contados do pedido. Para os outros, escolha 15, 30, 60, **Outro** ou **Não avisar**.
+- **Avisar se demorar mais de**: no plano de saúde, já vem o [prazo da ANS](https://www.gov.br/ans/pt-br/assuntos/consumidor/reembolso), que o GerencIA busca todo dia. O seu contrato diz outro? Toque em **Outro**. Para a empresa e as pessoas, escolha 15, 30, 60, **Outro** ou **Não avisar**.
 - Os Avisos mostram o que passou do prazo e o que você não pediu 7 dias depois do gasto.
 - Para voltar atrás, **Reabrir o reembolso**, na despesa. Apagar a entrada também reabre. Numa compra parcelada, é um só, da compra inteira. O gasto continua no mês dele, e o que voltou conta como entrada no dia em que caiu.
 

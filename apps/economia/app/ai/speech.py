@@ -53,6 +53,7 @@ def voz_status():
     if str(st.get("motivo") or "").startswith(VOZ_SEM_MOTOR):
         st["motivo"] = VOZ_COMO
     st["opcoes"] = [{"id": o["id"], "nome": o["nome"], "preferido": o["preferido"]} for o in st["opcoes"]]
+    st["opcoes"] = central_ai.com_aviso(meaning.CENTRAL_ARQ, st["opcoes"])
     st["escolha"] = escolha or ""
     return st
 

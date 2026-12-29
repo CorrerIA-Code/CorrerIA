@@ -43,6 +43,7 @@ export const AiPanels = (Base) =>
       const v = this._voice;
       const sel = this._app("voice_engine", "") || "";
       const opts = (v && v.options) || [];
+      const notice = (opts.find((o) => o.id === sel) || {}).notice; // para onde o áudio vai
       const checking = !v || this._voiceChecking;
       const tone = checking ? "off" : v.ready && !v.missing ? "ok" : v.ready ? "warn" : "bad";
       // o Home Assistant só não respondeu: o cartão diz isso, com o Tentar de novo (dizia «Sem fala para texto»)
@@ -70,10 +71,10 @@ export const AiPanels = (Base) =>
               <select class="select" aria-label="Fala para texto" @change=${(e) => this._chooseVoice(e.target.value)}>
                 <option value="" ?selected=${!sel}>Automático${v && v.auto ? `: ${v.auto.name}` : ""}</option>
                 ${opts.map((o) => html`<option value=${o.id} ?selected=${o.id === sel}>${o.name}</option>`)}
-                ${sel && !opts.some((o) => o.id === sel) ? html`<option value=${sel} selected>${FALA_CENTRAL[sel] ? FALA_CENTRAL[sel].nome : sel} (não encontrado)</option>` : nothing}
+                ${sel && !opts.some((o) => o.id === sel) ? html`<option value=${sel} selected>${FALA_CENTRAL[sel] || sel} (não encontrado)</option>` : nothing}
               </select>
-              ${FALA_CENTRAL[sel] && v && !v.missing
-                ? html`<span class="field-hint">${icon("info")}<span>${FALA_CENTRAL[sel].aviso}</span></span>`
+              ${notice && v && !v.missing
+                ? html`<span class="field-hint">${icon("info")}<span>${notice}</span></span>`
                 : nothing}
             </label>`
           : nothing}

@@ -12,10 +12,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from data import tables
 from helpers import page_text
 from integrations import crawl4ai
 from integrations.page_reader import BUSY, BUSY_WAIT, IS_FILE, MAX_HTML, MAX_TEXT, NOT_OPEN, Refused, check_address
-from shared import internet, robots
+from shared import internet, robot_walls, robots
 
 ENGINES = {"chrome": "Chrome do CorrerIA", "crawl4ai": "Crawl4AI"}
 WHERE = "Mais › Configurações › Integrações › Leitor de página"
@@ -28,26 +29,13 @@ MAX_WAIT = 60  # segundos para o pedido simples inteiro
 ROBOTS_DAY, ROBOTS_AGAIN = 86400, 600  # o que o site respondeu vale um dia; o que não respondeu, dez minutos
 MAX_SITES = 300
 FOR_AI = 12000  # letras do texto que vão para uma IA
-WALL = re.compile(r"<title>\s*(?:just a moment|attention required|access denied|um momento|human verification)|cf_chl_opt|captcha-delivery\.com|px-captcha", re.I)
-WALL_WORDS = re.compile(r"_incapsula_resource|awswaf|verify (?:that )?you are (?:a )?human|are you a robot|(?:verifique|confirme) (?:se|que) voc[eê] é humano", re.I)
-NOTHING_ELSE = 400  # letras à vista: numa página de verdade, as palavras acima são só um pedaço
+NOTHING_ELSE = 400  # letras à vista: menos que isso, a página veio vazia
 EMPTY_ROOT = re.compile(r"""<(?:div|main|app-root)\b[^<>]{0,300}\bid=["']?(?:root|app|__next|__nuxt|___gatsby|q-app|main)["']?[^<>]{0,300}>\s{0,300}</""", re.I)
-
-
-def visible_text(html):
-    """O texto que a página mostra, sem as marcas."""
-    plain = re.sub(r"(?is)<(script|style|noscript|template|svg|head)\b[^>]*>.*?</\1\s*>", " ", html)
-    plain = re.sub(r"(?i)<(?:br|/p|/div|/li|/tr|/h[1-6])\b[^>]*>", "\n", plain)
-    lines = (" ".join(line.split()) for line in html_mod.unescape(re.sub(r"<[^>]*>", " ", plain)).splitlines())
-    return "\n".join(line for line in lines if line)
 
 
 def is_wall(html, headers=None):
     """A página é uma verificação de robô?"""
-    if headers and (headers.get("x-amzn-waf-action") or str(headers.get("cf-mitigated") or "").lower() == "challenge"):
-        return True
-    start = html[:60_000]
-    return bool(WALL.search(start) or (WALL_WORDS.search(start) and len(visible_text(html)) < NOTHING_ELSE))
+    return robot_walls.is_wall(tables.robot_walls(), html, headers)
 
 
 def _read_all(answer, size):
@@ -179,7 +167,7 @@ class PageReading:
         final = check_address(page["url"])
         if final.partition("#")[0] != address.partition("#")[0]:
             self._check_robots(final)
-        text = (page["text"] or visible_text(html))[:MAX_TEXT]
+        text = (page["text"] or robot_walls.visible_text(html))[:MAX_TEXT]
         if not text.strip() and not re.search(r"(?i)<(?:img|meta)\b", html):
             raise Refused(NOT_OPEN)
         title = page["title"] or html_mod.unescape((re.search(r"(?is)<title[^>]*>(.*?)</title>", html) or ["", ""])[1])

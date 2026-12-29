@@ -123,6 +123,8 @@ class TestAvaliar(unittest.TestCase):
         self.assertEqual(A.casar(23.9, [self.BRL], None), (self.BRL, None))
         self.assertEqual(A.casar(30, [self.BRL], None), (None, "plano_nao_bate"))
         self.assertEqual(A.casar(6.5 * 5.0 * 1.08, [self.USD], 5.0), (self.USD, None), "dólar com IOF e spread")
+        for ratio, found in ((0.98, True), (1.25, True), (0.96, False), (1.27, False)):  # a folga de sempre, com o IOF de hoje separado do câmbio
+            self.assertEqual(A.casar(6.5 * 5.0 * ratio, [self.USD], 5.0, "2026-12-01")[0] is not None, found, ratio)
         self.assertEqual(A.casar(40, [self.USD], None), (None, "plano_nao_bate"), "sem dólar não dá para comparar")
         outro = dict(self.BRL, plano="Outro", anual=200.0)
         self.assertEqual(A.casar(23.9, [self.BRL, outro], None), (None, "ambiguo"))

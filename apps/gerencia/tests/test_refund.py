@@ -1,12 +1,14 @@
 """O reembolso que falta cair, as contas (refund.py) e as ferramentas do CorrerIA. Pessoas, contas e valores inventados."""
 import json
 import unittest
+import unittest.mock as mock
 from datetime import date
 
 from tests.base import importar_servidor
 S = importar_servidor()
 from ai import chat  # noqa: E402
 from ai import tools_gerencia as T  # noqa: E402
+from data import tables  # noqa: E402
 from services import income_tax  # noqa: E402
 from integrations import shared_data  # noqa: E402
 from services import refund as R  # noqa: E402
@@ -59,11 +61,21 @@ class Situacao(unittest.TestCase):
         self.assertEqual(R.texto(d, HOJE)["falta_cair"], 1980)
 
     def test_o_prazo(self):
-        """O do plano é o da ANS, 30 dias do pedido; o dos outros, o que a pessoa diz; 0 não avisa."""
-        for x, passou in (({"a": "plano", "pedido": "2026-10-31"}, False), ({"a": "plano", "pedido": "2026-10-30", "prazo": 90}, True), ({"a": "empresa", "prazo": 15, "pedido": "2026-11-14"}, True),
+        """O do plano é o da ANS, contado do pedido, ou o do contrato; o dos outros, o que a pessoa diz; 0 não avisa."""
+        for x, passou in (({"a": "plano", "pedido": "2026-10-31"}, False), ({"a": "plano", "pedido": "2026-10-30"}, True), ({"a": "plano", "pedido": "2026-10-30", "prazo": 90}, False), ({"a": "plano", "pedido": "2026-11-14", "prazo": 15}, True), ({"a": "empresa", "prazo": 15, "pedido": "2026-11-14"}, True),
                           ({"a": "empresa", "prazo": 60, "pedido": "2026-10-30"}, False), ({"a": "empresa", "prazo": 0, "pedido": "2026-01-30"}, False)):
             with self.subTest(x):
                 self.assertIs(R.itens(casa(gasto("g", 10, x, "2026-01-02")), HOJE)[0]["passou"], passou)
+
+    def test_the_deadline_of_the_plan_comes_from_the_table(self):
+        self.addCleanup(R.use_table, tables.TABLES.data(tables.HEALTH_PLAN))
+        with mock.patch.object(tables.TABLES, "data", lambda name: {"reembolso": 10}):
+            tables.TABLES.changed(tables.HEALTH_PLAN)
+        d = casa(gasto("consulta", 400, {"a": "plano", "pedido": "2026-11-15"}, "2026-11-10"), gasto("exame", 100, {"a": "plano", "pedido": "2026-11-15", "prazo": 20}, "2026-11-10"))
+        self.assertEqual([(i["prazo"], i["passou"]) for i in R.itens(d, HOJE)], [(10, True), (20, False)])
+        for bad in ({}, [], {"reembolso": 0}, {"reembolso": 400}, {"reembolso": "30"}, {"reembolso": True}):
+            with self.assertRaises(ValueError):
+                tables.TABLES.valid[tables.HEALTH_PLAN](bad)
 
     def test_quem(self):
         for x, nome in ((PLANO, "Plano de saúde"), (EMPRESA, "Empresa"), ({"a": "pessoa", "nome": "  Beto  "}, "Beto"), ({"a": "outro"}, "Outro")):
@@ -98,7 +110,7 @@ class Situacao(unittest.TestCase):
 
 class Guardar(unittest.TestCase):
     def test_o_que_nao_serve_sai(self):
-        for x, certo in (("plano", None), ({"a": "vizinho"}, None), ({"a": "plano", "nome": "Unimed", "prazo": 90, "espera": -3, "pedido": "ontem"}, {"a": "plano"}),
+        for x, certo in (("plano", None), ({"a": "vizinho"}, None), ({"a": "plano", "nome": "Unimed", "prazo": 0, "espera": -3, "pedido": "ontem"}, {"a": "plano"}), ({"a": "plano", "prazo": 90}, {"a": "plano", "prazo": 90}),
                          ({"a": "pessoa", "nome": "Beto", "prazo": 999, "espera": True}, {"a": "pessoa", "nome": "Beto", "prazo": 30}),
                          ({"a": "empresa", "prazo": 0, "espera": 10.456, "pedido": "2026-11-01", "desistiu": "2026-11-02", "entrada": "e-1", "ok": "2026-11-02"},
                           {"a": "empresa", "prazo": 0, "espera": 10.46, "pedido": "2026-11-01", "desistiu": "2026-11-02"}),
@@ -226,6 +238,13 @@ class NoApp(unittest.TestCase):
         self.assertIn("Não vai voltar", self.usa(d, "mudar_reembolso", acao="nao_volta", id="consulta"))
         self.assertEqual(self.usa(d, "mudar_reembolso", acao="tirar", id="consulta"), "Tirado dos reembolsos: Consulta.")
         self.assertNotIn("reembolso", d["lancamentos"][0])
+
+    def test_the_plan_does_not_inherit_the_deadline_of_the_company(self):
+        d = casa(gasto("consulta", 400, dict(EMPRESA, prazo=60)))
+        self.usa(d, "mudar_reembolso", acao="marcar", id="consulta", a_quem="plano")
+        self.assertEqual(d["lancamentos"][0]["reembolso"], {"a": "plano"})
+        self.usa(d, "mudar_reembolso", acao="marcar", id="consulta", prazo_dias=45)
+        self.assertEqual(d["lancamentos"][0]["reembolso"], {"a": "plano", "prazo": 45}, "o do contrato")
 
     def test_lancar_a_entrada(self):
         d = casa(gasto("viagem", 900, EMPRESA))

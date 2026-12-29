@@ -1,4 +1,5 @@
 /* Os benefícios. */
+import suggestedNames from "../../app/tables/suggested-names.json";
 import { semHA, toast } from "../api/server.js";
 import { quandoCurto } from "../components/ai-usage.js";
 import { abreJanela } from "../components/window.js";
@@ -10,22 +11,14 @@ import { ICO_ABRIR, IC_LEVAR, IC_REMEDIO, abreLink } from "../helpers/price-math
 import { desenhar, emTexto, html, live, nothing, pedacos, svg } from "../shared/lit.js";
 import { chaveLoja, host, pintaLojas } from "./stores.js";
 
-// clubes conferidos: preço de membro na loja, com CPF. Os outros vêm marcados pela busca com IA ("Clube" nas fontes).
-var CLUBES = [
-  // preço de membro com o CPF
-  {re:/\bgiassi\b/, nome:'Amigo Giassi'}, {re:/\bnissei\b/, nome:'Club Nissei'}, {re:/\bpanvel\b/, nome:'Bem Panvel'},
-  {re:/\bcatarinense\b/, nome:'Clube DC'}, {re:/\bpreco popular\b/, nome:'Clube PP'}, {re:/\b(raia|drogasil)\b/, nome:'Mais Saúde'},
-  {re:/\bfort\b/, nome:'Clube Mais'},
-  // ofertas ativadas no app (entram também pelo print em Cupons do app)
-  {re:/\bbistek\b/, nome:'Clube Bistek'}, {re:/\bimperatriz\b/, nome:'Super Clube'}, {re:/\b(komprao|koch)\b/, nome:'Clube K'},
-  {re:/\batacadao\b/, nome:'Meu Atacadão'}, {re:/\bpague menos\b/, nome:'Sempre Bem'}, {re:/\bcobasi\b/, nome:'Amigo Cobasi'},
-  {re:/\bpetz\b/, nome:'Clubz'}
-];
-var SEM_CLUBE = [/\bangeloni\b/];  // clube só de pontos ou cartão: não muda o preço da prateleira
+// O clube de cada rede, com o preço de membro na loja ou no app: da tabela do servidor (o official_tables.py) ou, sem ele, da que veio com o módulo. Os outros vêm
+// marcados pela busca com IA ("Clube" nas fontes). Sem nome: clube só de pontos ou cartão, que não muda o preço da prateleira
+var CLUBES = suggestedNames.data.clubes;
+export function setCLUBES(v) { return (CLUBES = arr(v).length ? v : suggestedNames.data.clubes); }
 function clubeDe(c, l){
-  var n = norm(G[l.rede].nome);
-  for (var i = 0; i < CLUBES.length; i++) if (CLUBES[i].re.test(n)) return CLUBES[i].nome;
-  if (SEM_CLUBE.some(function(re){ return re.test(n); })) return null;
+  var n = ' ' + norm(G[l.rede].nome) + ' ';
+  var clube = CLUBES.filter(function(x){ return x.redes.some(function(rede){ return n.indexOf(' ' + rede + ' ') >= 0; }); })[0];
+  if (clube) return clube.nome || null;
   return arr(c.contas).some(function(a){ return a.rede === l.rede; }) || arr(l.fontes).indexOf('Clube') >= 0 ? 'tem' : '';
 }
 export var SVG_CLUBE = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/></svg>`;

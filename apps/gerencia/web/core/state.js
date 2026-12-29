@@ -53,14 +53,15 @@ export const limparFolgas = v => [...new Set((Array.isArray(v) ? v : []).filter(
 export const limparVistos = v => [...new Set((Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x && x.length <= 160))].slice(-100);
 /* O reembolso de cada despesa, o limpar do refund.py: os campos certos, só em despesa, e o que perdeu a entrada (apagada, ou que deixou de ser um
    recebimento) volta a esperar */
-export const REEMB_PRAZO = 30, REEMB_FALTA = 7;  // o prazo do plano de saúde é o da ANS, contado do pedido; sem pedir há 7 dias, o Agora avisa
+export const REEMB_PRAZO = 30, REEMB_FALTA = 7;  // o que a tela propõe para quem não é o plano (o do plano: planRefundDays); sem pedir há 7 dias, o Agora avisa
 const diaCerto = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && iso(pData(s)) === s;
 export function limparReembolso(x, fixo) {
   if (!x || typeof x !== 'object' || !['plano', 'empresa', 'pessoa', 'outro'].includes(x.a)) return null;
   const o = { a: x.a }, nome = String(x.nome || '').trim().split(/\s+/).join(' ').slice(0, 60), v = k => typeof x[k] === 'number' && x[k] > 0 && x[k] < 1e9 ? Math.round(x[k] * 100) / 100 : 0;
   if (nome && (x.a === 'pessoa' || x.a === 'outro')) o.nome = nome;
   if (v('espera')) o.espera = v('espera');
-  if (x.a !== 'plano') o.prazo = typeof x.prazo === 'number' && x.prazo >= 0 && x.prazo <= 365 ? Math.floor(x.prazo) : REEMB_PRAZO;
+  if (typeof x.prazo === 'number' && x.prazo >= (x.a === 'plano' ? 1 : 0) && x.prazo <= 365) o.prazo = Math.floor(x.prazo);  // no plano, só o do contrato
+  else if (x.a !== 'plano') o.prazo = REEMB_PRAZO;
   if (fixo) return /^\d{4}-(0[1-9]|1[0-2])$/.test(x.desde || '') ? Object.assign(o, { desde: x.desde }) : o;
   if (diaCerto(x.pedido)) o.pedido = x.pedido;
   if (diaCerto(x.desistiu)) o.desistiu = x.desistiu;

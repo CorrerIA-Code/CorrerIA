@@ -13,8 +13,8 @@ import urllib.parse
 import urllib.request
 
 HOSTS = {"www.gov.br", "brasilindicadores.com.br", "platform.claude.com", "ai.google.dev", "aistudio.google.com", "developers.openai.com", "models.dev",
-         "developers.google.com", "cloud.google.com", "davidmegginson.github.io", "brasilapi.com.br", "www2.camara.leg.br",
-         "www.wikidata.org", "olinda.bcb.gov.br", "rdap.registro.br", "raw.githubusercontent.com"}
+         "developers.google.com", "cloud.google.com", "davidmegginson.github.io", "brasilapi.com.br", "www2.camara.leg.br", "www.wikidata.org", "olinda.bcb.gov.br", "rdap.registro.br",
+         "www.tesourotransparente.gov.br", "developer.android.com", "developers.cloudflare.com", "raw.githubusercontent.com"}
 SCHEMES = {"https"}
 AGENT = "CorrerIA-tables/1.0 (+https://github.com/CorrerIA-Code)"
 PAGE_BYTES, FILE_BYTES, TEXT_BYTES = 4 * 1024 * 1024, 60 * 1024 * 1024, 8 * 1024 * 1024
@@ -46,21 +46,24 @@ class Redirects(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def _read(url, limit, timeout, total_time):
+def _read(url, limit, timeout, total_time, only_start=False):
     deadline, parts, total = time.monotonic() + total_time, [], 0
     opener = urllib.request.build_opener(Redirects)
     with opener.open(urllib.request.Request(url, headers={"User-Agent": AGENT, "Accept-Language": "pt-BR"}), timeout=timeout) as r:
         while part := r.read(1 << 16):
             parts.append(part)
             total += len(part)
+            if total > limit and only_start:
+                break
             if total > limit:
                 raise FetchError("veio grande demais")
             if time.monotonic() > deadline:
                 raise FetchError("demorou demais")
-    return b"".join(parts)
+    return b"".join(parts)[:limit]
 
 
-def download(url, limit=FILE_BYTES):
+def download(url, limit=FILE_BYTES, only_start=False):
+    """only_start: basta o começo, até o limite."""
     if not allowed(url):
         raise FetchError("este site não está na lista")
     site, start = urllib.parse.urlsplit(url).hostname, time.monotonic()
@@ -69,7 +72,7 @@ def download(url, limit=FILE_BYTES):
         for wait in (*RETRY_WAIT, None):
             tired = before + time.monotonic() - start >= SITE_TIME
             try:
-                data = _read(url, limit, *((SHORT_TIMEOUT, SHORT_TOTAL) if tired else (TIMEOUT, TOTAL_TIME)))
+                data = _read(url, limit, *((SHORT_TIMEOUT, SHORT_TOTAL) if tired else (TIMEOUT, TOTAL_TIME)), *([True] if only_start else []))
                 start = time.monotonic()  # respondeu: a demora não conta
                 return data
             except urllib.error.HTTPError as e:

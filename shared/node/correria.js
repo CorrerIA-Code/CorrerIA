@@ -13,6 +13,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { writeAttachments } from "./ai-attachments.js";
+import { speechNotice } from "./speech-privacy.js";
 import { resultOf } from "./usage.js";
 
 export const ROTA = "/api/integracao/ferramentas";
@@ -267,14 +268,14 @@ export class Correria {
   }
 
   /**
-   * The Gemini and the ChatGPT of the CorrerIA for the Falar (shared/voice.js): opcoes() are more engines, [{id, name}] (none
+   * The Gemini and the ChatGPT of the CorrerIA for the Falar (shared/voice.js): opcoes() are more engines, [{id, name, notice}] (none
    * with the option off here, or without their keys there); texto(id, pcm) is what was said to that one ("" when nothing was
    * understood), counted in the Uso da IA.
    */
   paraFalar(usage) {
     const central = () => (this.enabled() ? lerCentral(this.centralFile) : null);
     return {
-      opcoes: () => Object.entries((central() || {}).falas || {}).map(([id, f]) => ({ id, name: f.nome })),
+      opcoes: () => Object.entries((central() || {}).falas || {}).map(([id, f]) => ({ id, name: f.nome, notice: f.aviso })),
       texto: async (id, pcm) => {
         const c = central();
         const f = c && c.falas && c.falas[id];
@@ -371,7 +372,7 @@ const rotaDe = (x) => (x && typeof x.rota === "string" && /^\/[A-Za-z0-9/_-]*$/.
 
 /** share/correria/central.json, checked: {url, ip_url, rota, ia: [{id, nome, modelo, imagens?, pesquisar?}]} (ia empty without gerar;
  *  imagens and pesquisar only come false: what that one does not do); fala: {rota,
- *  nome}, with the Gemini key there (the one that tells the voices apart, MemorIA); falas: {id: {rota, nome, escolhe}}, who turns
+ *  nome, aviso}, with the Gemini key there (the one that tells the voices apart, MemorIA); falas: {id: {rota, nome, escolhe, aviso}}, who turns
  *  speech into text (escolhe: the request says which; the CorrerIA before the 1.195.0 has only the Gemini); pagina: the
  *  route of the Leitor de página, only with it on; or null. */
 export function lerCentral(arquivo) {
@@ -387,10 +388,10 @@ export function lerCentral(arquivo) {
   const rota = rotaDe(c.gerar);
   const pesquisar = Boolean(c.gerar && c.gerar.pesquisar === true);
   const nomeDe = (x, id) => (typeof x.nome === "string" && x.nome.trim() ? x.nome.replace(/\s+/g, " ").trim().slice(0, 60) : CENTRAL_IAS[id]);
-  const fala = rotaDe(c.transcrever) && (url || ipUrl) ? { rota: c.transcrever.rota, nome: nomeDe(c.transcrever, "correria.gemini") } : null;
+  const fala = rotaDe(c.transcrever) && (url || ipUrl) ? { rota: c.transcrever.rota, nome: nomeDe(c.transcrever, "correria.gemini"), aviso: speechNotice("correria.gemini", c.transcrever.aviso) } : null;
   const rotaFalas = url || ipUrl ? rotaDe(c.falas) : "";
   const falas = rotaFalas
-    ? Object.fromEntries((Array.isArray(c.falas.ia) ? c.falas.ia : []).filter((x) => x && CENTRAL_FALAS.includes(x.id)).map((x) => [x.id, { rota: rotaFalas, nome: nomeDe(x, x.id), escolhe: true }]))
+    ? Object.fromEntries((Array.isArray(c.falas.ia) ? c.falas.ia : []).filter((x) => x && CENTRAL_FALAS.includes(x.id)).map((x) => [x.id, { rota: rotaFalas, nome: nomeDe(x, x.id), escolhe: true, aviso: speechNotice(x.id, x.aviso) }]))
     : fala
       ? { "correria.gemini": { ...fala, escolhe: false } }
       : {};

@@ -116,7 +116,8 @@ ul.zips b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .capa { flex: none; width: 46px; height: 69px; border-radius: 8px; background: var(--card-2); object-fit: cover; display: grid; place-items: center; color: var(--muted); overflow: hidden; }
 .capa.g { width: 108px; height: 162px; border-radius: 12px; }
 .capa .ic { width: 20px; height: 20px; }
-/* A etiqueta da idade indicada, nas cores da classificação do Brasil (a de 6, de 10/2025, é rosa), com a letra que se lê em cada uma. Por cima da
+/* A etiqueta da idade indicada, nas cores da classificação do Brasil (a de 6, de 10/2025, é rosa), com a letra que se lê em cada uma; uma
+   faixa nova fica cinza. Por cima da
    capa, no canto de cima, à direita: a capa não muda de lugar. O filete claro separa a preta de um fundo escuro */
 [data-idade="L"] { --c: #00843D; --ci: #fff; }
 [data-idade="6"] { --c: #C2187F; --ci: #fff; }
@@ -125,7 +126,7 @@ ul.zips b { font-weight: 600; font-variant-numeric: tabular-nums; }
 [data-idade="14"] { --c: #F08000; --ci: #111; }
 [data-idade="16"] { --c: #D71920; --ci: #fff; }
 [data-idade="18"] { --c: #111; --ci: #fff; }
-.idade { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 5px; background: var(--c); color: var(--ci); font: 600 13px/1 var(--font); box-shadow: 0 0 0 1px rgba(255, 255, 255, .45); }
+.idade { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 5px; background: var(--c, #5B6470); color: var(--ci, #fff); font: 600 13px/1 var(--font); box-shadow: 0 0 0 1px rgba(255, 255, 255, .45); }
 .capa-i { position: relative; flex: none; display: block; }
 .capa-i > .idade, .cz-capa > .idade { position: absolute; right: 3px; top: 3px; width: 19px; height: 19px; font-size: 12px; }
 .cz-capa > .idade { right: 6px; top: 6px; width: 22px; height: 22px; font-size: 13px; }

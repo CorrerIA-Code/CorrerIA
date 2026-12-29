@@ -163,7 +163,6 @@ def codigo_da_url(texto, chave="code"):
 
 # ---------------------------------------------------------------- Steam (a chave grátis da Steam Web API)
 
-STEAM_API = "https://api.steampowered.com"
 STEAM_CHAVE_RE = re.compile(r"^[0-9A-Fa-f]{32}$")
 STEAM_ID_RE = re.compile(r"^7656119\d{10}$")
 STEAM_URL_RE = re.compile(r"steamcommunity\.com/(profiles|id)/([^/?#\s]+)", re.I)
@@ -193,7 +192,7 @@ def steam_resolver(chave, texto):
     tipo, v = steam_perfil(texto)
     if tipo == "id":
         return v
-    r = dic(pedir("steam", "GET", f"{STEAM_API}/ISteamUser/ResolveVanityURL/v1/?" + urllib.parse.urlencode({"key": chave, "vanityurl": v})), "steam")
+    r = dic(pedir("steam", "GET", f"{tables.address('steam')}/ISteamUser/ResolveVanityURL/v1/?" + urllib.parse.urlencode({"key": chave, "vanityurl": v})), "steam")
     r = dic(r.get("response"), "steam")
     if r.get("success") == 1 and STEAM_ID_RE.match(str(r.get("steamid") or "")):
         return str(r["steamid"])
@@ -203,7 +202,7 @@ def steam_resolver(chave, texto):
 def steam_jogos(chave, steamid):
     """A biblioteca: o nome, os minutos e o dia em que jogou por último (o perfil fechado não mostra)."""
     q = urllib.parse.urlencode({"key": chave, "steamid": steamid, "include_appinfo": 1, "include_played_free_games": 1, "format": "json"})
-    r = dic(dic(pedir("steam", "GET", f"{STEAM_API}/IPlayerService/GetOwnedGames/v1/?{q}"), "steam").get("response"), "steam")
+    r = dic(dic(pedir("steam", "GET", f"{tables.address('steam')}/IPlayerService/GetOwnedGames/v1/?{q}"), "steam").get("response"), "steam")
     if "games" not in r:
         if r.get("game_count") == 0:
             return []
@@ -222,7 +221,7 @@ def steam_conquistas(chave, steamid, appid):
     """[feitas, total] de um jogo; None sem conquistas (ou sem as estatísticas)."""
     q = urllib.parse.urlencode({"key": chave, "steamid": steamid, "appid": appid})
     try:
-        r = pedir("steam", "GET", f"{STEAM_API}/ISteamUserStats/GetPlayerAchievements/v1/?{q}", sessao_em=(401,))
+        r = pedir("steam", "GET", f"{tables.address('steam')}/ISteamUserStats/GetPlayerAchievements/v1/?{q}", sessao_em=(401,))
     except ErroLoja as e:
         if e.tipo == "mudou":  # o jogo sem estatísticas responde 400
             return None
@@ -241,7 +240,7 @@ def steam_itens(appids):
         pedaco = appids[i:i + 50]
         entrada = {"ids": [{"appid": a} for a in pedaco], "context": {"language": "brazilian", "country_code": "BR"},
                    "data_request": {"include_basic_info": False}}
-        r = dic(pedir("steam", "GET", f"{STEAM_API}/IStoreBrowseService/GetItems/v1/?" + urllib.parse.urlencode({"input_json": json.dumps(entrada)})), "steam")
+        r = dic(pedir("steam", "GET", f"{tables.address('steam')}/IStoreBrowseService/GetItems/v1/?" + urllib.parse.urlencode({"input_json": json.dumps(entrada)})), "steam")
         for it in (dic(r.get("response") or {}, "steam").get("store_items") or []):
             if not isinstance(it, dict) or not _int(it.get("appid")):
                 continue
@@ -258,7 +257,7 @@ def steam_itens(appids):
 
 def steam_desejos(steamid):
     """A lista de desejos (sem a chave; a fechada volta vazia), com o nome e o preço da Steam."""
-    r = dic(pedir("steam", "GET", f"{STEAM_API}/IWishlistService/GetWishlist/v1/?" + urllib.parse.urlencode({"steamid": steamid})), "steam")
+    r = dic(pedir("steam", "GET", f"{tables.address('steam')}/IWishlistService/GetWishlist/v1/?" + urllib.parse.urlencode({"steamid": steamid})), "steam")
     itens = dic(r.get("response") or {}, "steam").get("items") or []
     appids = [int(x["appid"]) for x in itens if isinstance(x, dict) and _int(x.get("appid"))][:300]
     info = steam_itens(appids) if appids else {}
@@ -293,7 +292,7 @@ def steam_conectar(campos):
         raise ErroLoja("A chave da Steam Web API tem 32 letras e números. Copie de novo.", "dados")
     sid = steam_resolver(chave, campos.get("perfil"))
     steam_jogos(chave, sid)
-    r = pedir("steam", "GET", f"{STEAM_API}/ISteamUser/GetPlayerSummaries/v2/?" + urllib.parse.urlencode({"key": chave, "steamids": sid}))
+    r = pedir("steam", "GET", f"{tables.address('steam')}/ISteamUser/GetPlayerSummaries/v2/?" + urllib.parse.urlencode({"key": chave, "steamids": sid}))
     ps = dic(dic(r, "steam").get("response") or {}, "steam").get("players") or [{}]
     nome = str((ps[0] if isinstance(ps[0], dict) else {}).get("personaname") or "")[:60]
     return {"chave": chave, "steamid": sid, "conta": nome or sid, "fim": fim(chave)}

@@ -47,6 +47,7 @@ def voz_status():
     st = VOZ.status(store.ler()["ajustes"].get("voz_motor") or "")
     if str(st.get("motivo") or "").startswith(settings.VOZ_SEM_MOTOR):
         st["motivo"] = settings.VOZ_COMO
+    st["opcoes"] = central_ai.com_aviso(requests.CENTRAL_ARQ, st["opcoes"])
     return st
 
 

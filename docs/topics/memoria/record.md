@@ -13,5 +13,5 @@ A folha traz o **Resumo**, **O que fazer** e **Quem falou o quê**. Quem não di
 
 - Deixe a tela ligada: com ela apagada, o celular para o microfone. O MemorIA segura a tela acesa nos aparelhos que deixam. Se o microfone parar, toque em **Continuar**, e a mesma gravação segue.
 - Sem conexão, o áudio espera no aparelho e vai quando ela volta; não feche o MemorIA antes disso.
-- O áudio vai para o Google, pelo CorrerIA. No nível grátis, o Google usa o áudio para melhorar os produtos dele. No MemorIA, o áudio fica só até a folha ficar pronta, e não entra no backup.
+- O áudio vai para o Google, pelo CorrerIA. A tela diz, antes de gravar, o que o Google faz com ele. No MemorIA, o áudio fica só até a folha ficar pronta, e não entra no backup.
 - **O que fazer**, no cartão do Agora ou no **⋯** da folha, mostra cada linha com **Pôr na agenda** e **Virar remédio** (no CronologIA) e **Virar tarefa** (no ResolvIA). A janela do outro módulo abre com o nome, o dia e a hora. Depois de salvar, a linha fica marcada na folha, com o lugar para onde foi.

@@ -9,14 +9,11 @@ import urllib.parse
 import urllib.request
 from datetime import date, datetime
 
+from integrations import streaming_services as ST
 from services import title_rules as R
 
 API = "https://api.movieofthenight.com/v4"
 SITE = "https://developers.movieofthenight.com"
-# os da casa que o serviço conhece no Brasil, com o nome dele
-SERVICOS = {"Netflix": "netflix", "Prime Video": "prime", "HBO Max": "hbo", "Disney+": "disney", "Apple TV+": "apple", "Globoplay": "globoplay",
-            "Paramount+": "paramount", "Crunchyroll": "crunchyroll", "MUBI": "mubi"}
-NOMES = {v: k for k, v in SERVICOS.items()}
 PAGINAS = 25  # no máximo, por leitura: de 2 em 2 dias, cabe com folga nas 1.000 do mês
 SEMANA = 7
 CHAVE_RE = re.compile(r"^[A-Za-z0-9_.-]{16,120}$")
@@ -55,7 +52,8 @@ class Saidas:
 
     def do_brasil(self, casa):
         """{"filme:123": {"Netflix": "2026-12-31"}}: o que sai dos streamings da casa no próximo mês. Uma página que falha no meio perde as outras."""
-        ids, out, q = [SERVICOS[n] for n in que_diz(casa)], {}, {}
+        known = ST.leaving_ids()
+        names, ids, out, q = {v: k for k, v in known.items()}, [known[n] for n in que_diz(casa)], {}, {}
         if not ids:
             return out
         for _ in range(PAGINAS):
@@ -63,7 +61,7 @@ class Saidas:
             shows = x.get("shows") if isinstance(x.get("shows"), dict) else {}
             for c in x["changes"]:
                 ref, dia = _ref(c, shows), _dia(c)
-                n = NOMES.get(((c.get("service") if isinstance(c, dict) else None) or {}).get("id"))
+                n = names.get(((c.get("service") if isinstance(c, dict) else None) or {}).get("id"))
                 if ref and dia and n:
                     out.setdefault(ref, {})[n] = max(dia, out.get(ref, {}).get(n, ""))
             if x.get("hasMore") is not True or not isinstance(x.get("nextCursor"), str):
@@ -74,7 +72,7 @@ class Saidas:
 
 def que_diz(casa):
     """Os streamings da casa de que o Movie of the Night sabe no Brasil."""
-    return [n for n in casa if n in SERVICOS]
+    return [n for n in casa if n in ST.leaving_ids()]
 
 
 def _ref(c, shows):
@@ -100,7 +98,7 @@ def _iso(v):
 def limpar(m):
     """O que está no arquivo: {em, tentativa, erro, casa, avisado, itens}."""
     m = m if isinstance(m, dict) else {}
-    itens = {k: {n: d for n, d in v.items() if n in SERVICOS and _iso(d)} for k, v in (m.get("itens") or {}).items() if isinstance(v, dict)} if isinstance(m.get("itens"), dict) else {}
+    itens = {k: {n: d for n, d in v.items() if n in ST.leaving_ids() and _iso(d)} for k, v in (m.get("itens") or {}).items() if isinstance(v, dict)} if isinstance(m.get("itens"), dict) else {}
     return {"em": str(m.get("em") or ""), "tentativa": str(m.get("tentativa") or ""), "erro": str(m.get("erro") or "")[:200], "avisado": _iso(m.get("avisado")),
             "casa": [n for n in m.get("casa") or [] if isinstance(n, str)] if isinstance(m.get("casa"), list) else [], "itens": itens}
 

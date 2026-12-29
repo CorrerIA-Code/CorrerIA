@@ -1,5 +1,12 @@
 # Mudanças
 
+## 0.117.0
+
+- **Jogos grátis**: uma loja nova da GamerPower aparece em **Mais › Configurações › Opções › Novidades dos jogos** sem versão nova.
+- **Falar**: embaixo do Gemini, a frase diz também o que o Google faz com o áudio no nível pago.
+- **Idade**: uma faixa nova da classificação indicativa aparece na ficha e nos filtros sem versão nova.
+- **Streamings da casa**: a lista vem do TMDB, com a sua chave. Um streaming novo no Brasil aparece sem versão nova, e o que acabou sai.
+
 ## 0.116.0
 
 - **Kindle e lojas de jogos**: os códigos com que o OdisseIA entra em cada uma vêm de tabelas. Quando a Amazon ou uma loja mudar um código, o conserto chega sem versão nova.

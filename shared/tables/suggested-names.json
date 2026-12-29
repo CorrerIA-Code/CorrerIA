@@ -1,0 +1,27 @@
+{
+ "name": "suggested-names",
+ "updated": "2026-12-29",
+ "source": "https://github.com/CorrerIA-Code/.github/blob/main/tables/suggested-names.json",
+ "about": "Os nomes que os módulos sugerem e ninguém publica juntos: os programas de milhas e os níveis de conta e de cartão, no GerencIA, e o clube de cada rede, no EconomIA. Cada empresa diz o nome no site dela. redes: as palavras do nome da loja, sem maiúsculas nem acentos; nome vazio: o clube só junta pontos e não muda o preço da prateleira. O que a pessoa já escreveu não muda.",
+ "data": {
+  "milhas": ["AAdvantage", "Azul Fidelidade", "ConnectMiles", "Esfera", "LATAM Pass", "Livelo", "Smiles", "TAP Miles&Go"],
+  "niveis": ["Black", "Platinum", "Gold", "Infinite", "Signature", "Ultravioleta", "Personnalité", "Principal", "Prime", "Select", "Estilo", "Exclusive", "One", "Win"],
+  "clubes": [
+   {"redes": ["giassi"], "nome": "Amigo Giassi"},
+   {"redes": ["nissei"], "nome": "Club Nissei"},
+   {"redes": ["panvel"], "nome": "Bem Panvel"},
+   {"redes": ["catarinense"], "nome": "Clube DC"},
+   {"redes": ["preco popular"], "nome": "Clube PP"},
+   {"redes": ["raia", "drogasil"], "nome": "Mais Saúde"},
+   {"redes": ["fort", "comper"], "nome": "Clube Mais"},
+   {"redes": ["bistek"], "nome": "Clube Bistek"},
+   {"redes": ["imperatriz"], "nome": "Super Clube"},
+   {"redes": ["komprao", "koch"], "nome": "Clube K"},
+   {"redes": ["atacadao", "carrefour"], "nome": "Nosso Clube"},
+   {"redes": ["pague menos"], "nome": "Cliente Ouro"},
+   {"redes": ["cobasi"], "nome": "Amigo Cobasi"},
+   {"redes": ["petz"], "nome": "Clubz"},
+   {"redes": ["angeloni"], "nome": ""}
+  ]
+ }
+}

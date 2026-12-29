@@ -346,7 +346,7 @@ class NaTela(CasaEmDia):
                 sw = f'{self.CARD} [data-a="voz"]'
                 self.assertEqual((self.pg.get_attribute(sw, "aria-checked"), self.pg.locator(f"{self.CARD} .sub-box").count()), ("false", 0), "de início, desligada")
                 ids = self.pg.evaluate("() => [...document.querySelectorAll('.cfg-grade .card')].map(x => x.id)")
-                self.assertEqual(ids[ids.index("caixas"):][:2], ["caixas", "voz"])
+                self.assertEqual(ids[ids.index("caixas"):][:3], ["caixas", "radio", "voz"])
                 self.pg.click(sw)
                 self.viu("Perguntar por voz ligado")
                 self.pg.wait_for_selector(f"{self.CARD} .passos")

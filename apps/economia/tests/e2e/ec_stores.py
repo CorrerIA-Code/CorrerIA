@@ -2,6 +2,8 @@
 # (Inativas) e marcar de novo, clube na linha da loja, loja sem localização em Online. Todas as lojas online desmarcadas, nas Lojas, nas Ofertas e na
 # busca, e a volta de uma; 390 px escuro, 320 e 1280 px claro.
 import asyncio
+import os
+from datetime import date, timedelta
 
 from playwright.async_api import async_playwright
 
@@ -29,6 +31,12 @@ OFERTAS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": 
 
 def antes(S):
     S.gravar_json(S.OFERTAS, OFERTAS)
+    # A tabela dos nomes dos clubes que a casa baixou, mais nova que a do módulo
+    names = S.TABLES.table("suggested-names")
+    day = date.fromisoformat(names["updated"]) + timedelta(days=1)
+    os.makedirs(S.TABLES.saved, exist_ok=True)
+    S.gravar_json(os.path.join(S.TABLES.saved, "suggested-names.json"), {**names, "updated": day.isoformat(), "data": {**names["data"], "clubes": [{"redes": ["atacado norte"], "nome": "Clube Norte"}, {"redes": ["mercado sol"], "nome": ""}]}})
+    S.TABLES._tables.pop("suggested-names", None)
     # Os benefícios do clube que a IA já achou para a Drogaria Serra
     S.gravar_json(S.CLUBES_FILE, {S.chave_loja("Farmácias Serra"): {"loja": "Farmácias Serra", "clube": "Clube Serra", "custo": "Grátis",
                                   "como_entrar": "CPF no caixa", "beneficios": [{"titulo": "Desconto de clube", "detalhe": "Até 40% em remédios marcados."}],
@@ -218,6 +226,8 @@ async def main():
             # O Mercado Rio (clube de pontos, sem o botão de início) ganha o Sou do clube depois que a IA achou os benefícios
             ang = pg.locator('#mp-lojas [data-clube="merc-mercado-rio"]')
             check(await ang.count() == 1 and "Sou do Clube Mercado Rio" in await ang.get_attribute("aria-label"), "Mercado Rio: Sou do clube, pelos benefícios achados")
+            check(await pg.locator('#mp-lojas [data-clube="merc-mercado-sol"]').count() == 0, "Mercado Sol: a tabela diz que o clube só junta pontos, e o botão não aparece")
+            check("Sou do Clube Norte" in (await pg.locator('#mp-lojas [data-clube="merc-atacado-norte"]').get_attribute("aria-label") or ""), "Atacado Norte: o nome do clube vem da tabela")
             await pg.click('#lojasAbas [data-loja-aba="farmacias"]')
             await pg.wait_for_timeout(300)
             # clube na linha da loja (Drogaria Serra: Clube Serra)

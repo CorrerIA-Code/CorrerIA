@@ -1,0 +1,14 @@
+{
+ "name": "card-iof",
+ "updated": "2026-12-29",
+ "source": "https://www2.camara.leg.br/legin/fed/decret/2007/decreto-6306-14-dezembro-2007-566561-normaatualizada-pe.html",
+ "about": "O IOF, em %, da compra de bens e serviços no exterior com o cartão: o inciso VII do artigo 15-B do Decreto 6.306/2007, no texto atualizado da Câmara dos Deputados. Cada linha vale a partir do dia dela, e uma compra usa a do dia da compra. Em 2025, o decreto que subiu a alíquota ficou suspenso de 27/06 a 16/07.",
+ "data": {
+  "exterior": [
+   {"desde": "2025-01-02", "aliquota": 3.38},
+   {"desde": "2025-05-23", "aliquota": 3.5},
+   {"desde": "2025-06-27", "aliquota": 3.38},
+   {"desde": "2025-07-17", "aliquota": 3.5}
+  ]
+ }
+}

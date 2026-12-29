@@ -24,6 +24,8 @@ import socket
 import urllib.error
 import urllib.request
 
+from shared import speech_privacy
+
 # os ids das caixas de seleção e os nomes no Uso da IA (iguais nos 8 apps)
 IAS = {"correria.claude": "Claude pelo CorrerIA", "correria.gemini": "Gemini pelo CorrerIA", "correria.chatgpt": "ChatGPT pelo CorrerIA",
        "correria.openrouter": "OpenRouter pelo CorrerIA"}
@@ -96,9 +98,9 @@ def _nome(x, ident):
 
 
 def ler(arq):
-    """O central.json conferido: {url, ip_url, rota, ia: [{id, nome, modelo, imagens?, pesquisar?}], pesquisar?: True, falas: {id: {rota, nome, escolhe}}}, ou
+    """O central.json conferido: {url, ip_url, rota, ia: [{id, nome, modelo, imagens?, pesquisar?}], pesquisar?: True, falas: {id: {rota, nome, escolhe, aviso}}}, ou
     None sem o arquivo (o CorrerIA sem chave nenhuma, ou não instalado). page: a rota do Leitor de página, só com ele ligado. ia: vazia sem gerar ou sem endereço; falas: as que passam a fala
-    para texto; escolhe: o pedido diz qual. imagens e pesquisar de cada ia só vêm False: o que aquela não faz."""
+    para texto; escolhe: o pedido diz qual; aviso: para onde o áudio vai. imagens e pesquisar de cada ia só vêm False: o que aquela não faz."""
     try:
         with open(arq, encoding="utf-8") as f:
             c = json.load(f)
@@ -118,10 +120,10 @@ def ler(arq):
     f = c.get("falas") if isinstance(c.get("falas"), dict) else {}
     falas = {}
     if (url or ip_url) and _rota(f):
-        falas = {x["id"]: {"rota": _rota(f), "nome": _nome(x, x["id"]), "escolhe": True}
+        falas = {x["id"]: {"rota": _rota(f), "nome": _nome(x, x["id"]), "escolhe": True, "aviso": speech_privacy.notice(x["id"], x.get("aviso"))}
                  for x in (f["ia"] if isinstance(f.get("ia"), list) else []) if isinstance(x, dict) and x.get("id") in FALAS}
     elif (url or ip_url) and _rota(t):
-        falas = {GEMINI: {"rota": _rota(t), "nome": _nome(t, GEMINI), "escolhe": False}}
+        falas = {GEMINI: {"rota": _rota(t), "nome": _nome(t, GEMINI), "escolhe": False, "aviso": speech_privacy.notice(GEMINI, t.get("aviso"))}}
     page = _rota(c.get("pagina")) if url or ip_url else ""
     return {"url": url, "ip_url": ip_url, "rota": rota, "ia": ia, "falas": falas, **({"page": page} if page else {}), **({"pesquisar": True} if g.get("pesquisar") is True else {})}
 
@@ -211,6 +213,12 @@ def fala(arq, ia=GEMINI):
     opção CorrerIA do app (desligada: arq None)."""
     c = ler(arq) if arq else None
     return c["falas"][ia]["nome"] if c and ia in c["falas"] else ""
+
+
+def com_aviso(arq, opcoes, campo="aviso"):
+    """A lista da Fala para texto, com a frase de para onde o áudio vai nas que são do CorrerIA."""
+    falas = (ler(arq) or {}).get("falas") or {}
+    return [{**o, campo: falas[o["id"]]["aviso"]} if o["id"] in falas else o for o in opcoes]
 
 
 def transcrever(arq, chave, app, pcm, ia=GEMINI, timeout=TEMPO, log=None):

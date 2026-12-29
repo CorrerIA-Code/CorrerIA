@@ -35,6 +35,7 @@ LOOPBACK = "http://127.0.0.1:8099/spotify"
 RETURN_RE = re.compile(r"https://[A-Za-z0-9.-]+(?::\d{1,5})?(?:/[A-Za-z0-9_-]+){1,3}/spotify")
 LOGIN_LASTS = 600
 TIMEOUT = 8
+SAID_LONGEST = 160
 MAX_BODY = 2 * 1024 * 1024
 NO_ANSWER = (urllib.error.URLError, OSError, http.client.HTTPException, ValueError)
 WHERE = "Mais › Configurações › Integrações › Spotify"
@@ -45,7 +46,7 @@ MESSAGES = {
     "expired": f"O acesso ao Spotify venceu. Entre de novo em {WHERE}.",
     "bad_client": f"O Spotify não reconhece o Client ID. Confira em {WHERE}.",
     "not_listed": "O Spotify não liberou esta conta. No site do Spotify, ponha o e-mail dela em User Management.",
-    "free": "O Spotify só toca por aqui com uma conta Premium.",
+    "free": "O Spotify não deixa esta conta tocar por aqui.",
     "no_device": "Esse aparelho saiu do ar. Abra o Spotify nele ou escolha outro em Onde tocar.",
     "restricted": "O Spotify não deixa fazer isso com o que está tocando.",
     "busy": "O Spotify pediu para esperar um pouco. Tente de novo em {wait}.",
@@ -57,11 +58,11 @@ MESSAGES = {
 
 
 class SpotifyError(ValueError):
-    """code: uma chave de MESSAGES; wait: quantos segundos o Spotify pediu para esperar."""
+    """code: uma chave de MESSAGES; wait: quantos segundos o Spotify pediu para esperar; said: o motivo, nas palavras do Spotify."""
 
-    def __init__(self, code, wait=0):
-        minutes = -(-int(wait) // 60)
-        super().__init__(MESSAGES[code].format(wait="1 minuto" if minutes <= 1 else f"{minutes} minutos"))
+    def __init__(self, code, wait=0, said=""):
+        minutes, said = -(-int(wait) // 60), " ".join(str(said or "").split())[:SAID_LONGEST]
+        super().__init__(MESSAGES[code].format(wait="1 minuto" if minutes <= 1 else f"{minutes} minutos") + (f" Resposta do Spotify: «{said}»." if said else ""))
         self.code, self.wait = code, int(wait)
 
 
@@ -75,17 +76,18 @@ def _json_of(response):
 
 
 def _denied(error, body):
-    """O SpotifyError de uma recusa da Web API. Vale o status e o reason; a frase deles só separa a conta que falta liberar."""
+    """O SpotifyError de uma recusa da Web API. Vale o status e o reason; a frase deles separa a conta que falta liberar e diz à pessoa o motivo de uma recusa: a regra
+    de que conta pode tocar é do Spotify, e muda."""
     detail = body.get("error") if isinstance(body.get("error"), dict) else {}
-    reason = str(detail.get("reason") or "")
+    reason, said = str(detail.get("reason") or ""), str(detail.get("message") or "")
     if error.code == 429:
         with contextlib.suppress(TypeError, ValueError):
             return SpotifyError("busy", min(86400, max(1, int(error.headers.get("Retry-After")))))
         return SpotifyError("busy", 5)
     if error.code == 403:
         if reason == "PREMIUM_REQUIRED":
-            return SpotifyError("free")
-        return SpotifyError("not_listed" if "not registered" in str(detail.get("message") or "").lower() else "restricted")
+            return SpotifyError("free", said=said)
+        return SpotifyError("not_listed") if "not registered" in said.lower() else SpotifyError("restricted", said=said)
     if error.code == 404:
         return SpotifyError("no_device")
     return SpotifyError("offline" if error.code >= 500 else "restricted")

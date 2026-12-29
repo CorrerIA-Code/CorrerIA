@@ -9,19 +9,21 @@ import { html } from "../shared/lit.js";
 import { verMais } from "./home.js";
 
 const STORES = [['steam', 'Steam'], ['epic', 'Epic'], ['gog', 'GOG'], ['itchio', 'itch.io'], ['playstation', 'PlayStation'], ['xbox', 'Xbox'], ['switch', 'Switch'], ['android', 'Android'], ['ios', 'iPhone']];
+/* As de sempre e, depois, as que a GamerPower trouxe, com o nome de lá. */
+const allStores = () => [...STORES, ...((S.e.free || {}).outras || []).map(name => [name, name])];
 const FIRST = 6;
 const ANSWER = 2500;  // quanto o servidor leva para olhar as lojas
 const credit = () => site('https://www.gamerpower.com', 'GamerPower.com');
 export const freeOn = () => !!(S.e && S.e.ajustes.tipos.jogo && S.e.ajustes.free_games && (S.e.ajustes.free_stores || []).length);
 /* A lista de lojas com esta marcada ou desmarcada, na ordem da tela. */
-export const toggledStores = id => { const on = S.e.ajustes.free_stores || []; return STORES.map(([k]) => k).filter(k => (k === id) !== on.includes(k)); };
+export const toggledStores = id => { const on = S.e.ajustes.free_stores || []; return allStores().map(([k]) => k).filter(k => (k === id) !== on.includes(k)); };
 /* Marcou ou desmarcou: os jogos chegam sem recarregar a tela. */
 export const lookFreeGames = () => { if (freeOn()) setTimeout(() => carregar().then(render).catch(() => {}), ANSWER); };
 
 export function freeOptions(a) {
   return html`<div class="linha-sw"><div><b>${ic('gift', 'ic-s')}Jogos grátis</b><span>Os jogos completos de graça agora nas lojas que você marcar aparecem no Agora. Pela ${credit()}.</span></div>
       <button class="sw${a.free_games ? ' on' : ''}" data-a="aj" data-k="free_games" role="switch" aria-checked="${!!a.free_games}" aria-label="Jogos grátis"></button></div>${!a.free_games ? '' : html`
-    <div class="sub-box" id="free-stores"><div class="campo">${lbl('library', 'Lojas')}<div class="escolhas c4" role="group" aria-label="Lojas">${STORES.map(([k, n]) => { const on = (a.free_stores || []).includes(k); return html`<button class="escolha${on ? ' on' : ''}" data-a="free-store" data-v="${k}" aria-pressed="${on}">${ic(on ? 'check' : 'gamepad', 'ic-s')}${n}</button>`; })}</div>
+    <div class="sub-box" id="free-stores"><div class="campo">${lbl('library', 'Lojas')}<div class="escolhas c4" role="group" aria-label="Lojas">${allStores().map(([k, n]) => { const on = (a.free_stores || []).includes(k); return html`<button class="escolha${on ? ' on' : ''}" data-a="free-store" data-v="${k}" aria-pressed="${on}">${ic(on ? 'check' : 'gamepad', 'ic-s')}${n}</button>`; })}</div>
       ${(a.free_stores || []).length ? '' : html`<p class="nota">Marque pelo menos uma.</p>`}</div>
       ${a.ia && a.novidades ? html`<p class="nota">${a.nov_cada && a.nov_aviso ? 'Um jogo grátis novo também avisa quem recebe as Novidades.' : 'Para avisar no celular, ligue o Avisar no celular das Novidades, acima.'}</p>` : ''}</div>`}`;
 }

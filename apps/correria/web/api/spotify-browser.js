@@ -11,8 +11,9 @@ export const NO_SOUND = {
   stale: 'Esta tela abriu antes de o Spotify ser ligado. Recarregue a página para tocar aqui.',
   blocked: 'O tocador do Spotify não carregou nesta tela.',
   silent: 'O Spotify não reconheceu esta tela.',
-  free: 'O Spotify só toca por aqui com uma conta Premium.',
 };
+/* A conta que o Spotify não aceita, com o motivo nas palavras dele */
+export const refusedAccount = said => Object.assign(new Error(`O Spotify não deixa esta conta tocar por aqui.${said ? ` Resposta do Spotify: «${String(said).slice(0, 160)}».` : ''}`), { code: 'free' });
 let sdkLoading = null;
 function loadSdk() {
   if (window.Spotify) return Promise.resolve();
@@ -69,7 +70,7 @@ export class SpotifyBrowser {
     player.addListener('player_state_changed', state => this.onState(state && readSdkState(state, this.device())));
     player.addListener('autoplay_failed', () => this.onFail('tap'));
     player.addListener('initialization_error', () => this.fail('unsupported'));
-    player.addListener('account_error', () => this.fail('free'));
+    player.addListener('account_error', ({ message } = {}) => this.fail(refusedAccount(message)));
     player.addListener('authentication_error', () => this.fail('silent'));
     player.addListener('playback_error', () => this.onFail('track'));
     return player.connect();

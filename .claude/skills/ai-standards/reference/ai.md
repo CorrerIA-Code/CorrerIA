@@ -38,8 +38,8 @@ O Usar IA, a Conversa, o Falar, a Memória da IA e o Uso da IA.
   e, sem fala para texto, **Como configurar** (só quando o Home Assistant respondeu que não tem; se ele não respondeu, por
   exemplo reiniciando, o cartão diz «O Home Assistant não respondeu. Espere um pouco e tente de novo.», sem os passos).
   Com o CorrerIA ligado e a chave do Gemini ou do ChatGPT lá, o **Gemini** e o **ChatGPT** vêm no fim da lista, com o nome das
-  caixas das IAs, e nunca são o Automático. Escolhido o Gemini, embaixo da lista: «O áudio vai para o Google. No nível grátis, o
-  Google usa o áudio para melhorar os produtos dele.»; o ChatGPT: «O áudio vai para a OpenAI.» No Uso da IA, cada fala é «Passar a fala para texto». A janela do Falar tem só o **Pronto** embaixo: o X e o Voltar fecham. Ela é pequena: no computador, até 440 px de largura, também quando é um passo da janela de
+  caixas das IAs, e nunca são o Automático. Escolhido um dos dois, embaixo da lista, para onde o áudio vai e o que a
+  empresa faz com ele: a frase é a da tabela `speech-privacy`, que o CorrerIA põe no `central.json` (`aviso`); com um CorrerIA antigo, a que veio com o módulo. No Uso da IA, cada fala é «Passar a fala para texto». A janela do Falar tem só o **Pronto** embaixo: o X e o Voltar fecham. Ela é pequena: no computador, até 440 px de largura, também quando é um passo da janela de
   adicionar (que é larga).
 - **Uso da IA**: os pedidos do app, com os tokens estimados. O visual é o do InventarIA: os quadros do alto (Hoje, 7 dias,
   Este mês e o custo) no tom do cartão, com a borda; as barras dos dias em cinza e a do dia escolhido na cor do app. Sem o

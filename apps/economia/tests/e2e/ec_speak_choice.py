@@ -62,19 +62,19 @@ async def main():
             os.makedirs(os.path.dirname(arq), exist_ok=True)
             with open(arq, "w", encoding="utf-8") as f:
                 json.dump({"versao": 1, "url": app.lojas.base, "transcrever": {"rota": "/api/central/transcrever", "nome": "Gemini (pelo CorrerIA)"},
-                           "falas": {"rota": "/api/central/transcrever", "ia": [{"id": i, "nome": i} for i in ("correria.gemini", "correria.chatgpt")]}}, f)
+                           "falas": {"rota": "/api/central/transcrever", "ia": [{"id": i, "nome": i, "aviso": f"O áudio vai para {i}."} for i in ("correria.gemini", "correria.chatgpt")]}}, f)
             await pg.click("#correria")
             await espera(pg, "() => [...document.querySelectorAll('#iaVoz option')].some(o => o.value === 'correria.gemini')")
             check((await pg.eval_on_selector_all("#iaVoz option", "os => os.map(o => o.textContent)"))[-2:] == ["Gemini pelo CorrerIA", "ChatGPT pelo CorrerIA"] and await pg.locator("#vozFora").is_hidden(),
                   "o Gemini e o ChatGPT no fim da lista, com o nome das caixas das IAs, sem a nota do áudio")
             await pg.select_option("#iaVoz", "correria.gemini")
             await espera(pg, "() => /Transcreve com Gemini pelo CorrerIA/.test(document.getElementById('vozSt').textContent)")
-            check((await pg.locator("#vozFora").inner_text()).strip() == "O áudio vai para o Google. No nível grátis, o Google usa o áudio para melhorar os produtos dele.", "a nota: para onde o áudio vai")
+            check((await pg.locator("#vozFora").inner_text()).strip() == "O áudio vai para correria.gemini.", "a nota: para onde o áudio vai")
             check(app.config_salva()["ia"]["voz"] == "correria.gemini" and await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), "a escolha guardada; nada passa da largura")
             await sec.screenshot(path=SHOTS + "/ecf-falar-gemini.png")
             await pg.select_option("#iaVoz", "correria.chatgpt")
             await espera(pg, "() => /Transcreve com ChatGPT pelo CorrerIA/.test(document.getElementById('vozSt').textContent)")
-            check((await pg.locator("#vozFora").inner_text()).strip() == "O áudio vai para a OpenAI." and app.config_salva()["ia"]["voz"] == "correria.chatgpt", "o ChatGPT: para onde o áudio vai")
+            check((await pg.locator("#vozFora").inner_text()).strip() == "O áudio vai para correria.chatgpt." and app.config_salva()["ia"]["voz"] == "correria.chatgpt", "o ChatGPT: para onde o áudio vai")
             await pg.click("#correria")
             await espera(pg, "() => /não foi encontrado/.test(document.getElementById('vozSt').textContent)")
             check(await pg.locator("#vozFora").is_hidden() and await pg.input_value("#iaVoz") == "", "o CorrerIA desligado: o automático, sem a nota")

@@ -1,5 +1,14 @@
 # Mudanças
 
+## 1.243.0
+
+- **Reembolsos**: o prazo do plano de saúde vem de uma tabela, com a regra da ANS. O seu contrato diz outro? Toque em **Outro**, no gasto.
+- **Falar**: embaixo do Gemini, a frase diz também o que o Google faz com o áudio no nível pago.
+- **Milhas** e **níveis de conta**: os nomes sugeridos são os de hoje, como Azul Fidelidade e Bradesco Principal, e mudam sem versão nova. O que você já escreveu fica como está.
+- **IOF da compra no exterior**: vem de uma tabela, com o dia de cada mudança, e vale nas dicas de assinatura em dólar e na conversão de moeda.
+- **Oportunidades**: o cartão avisa quando faz dias que não chega taxa nova do Tesouro Direto. O endereço das taxas muda sem versão nova.
+- **Poupança**: usa o rendimento do mês que o Banco Central publica. Sem ele, a conta é a da lei, com os números de uma tabela.
+
 ## 1.242.0
 
 - **As mesmas cores em todos os módulos**: o texto, o cinza, o vermelho do que venceu e o verde do que está funcionando agora são iguais nos oito, no claro e no escuro. Os títulos e os números também têm o mesmo tamanho.

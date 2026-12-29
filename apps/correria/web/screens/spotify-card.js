@@ -269,7 +269,6 @@ class SpotifyCard extends HTMLElement {
     if (why === 'track') return this.say('Esta música não tocou aqui. Escolha outra.');
     if (this.here()) this.playback = null;
     if (typeof why !== 'string') return this.failed(why);
-    if (why === 'free') return this.failed(Object.assign(new Error(NO_SOUND.free), { code: 'free' }));
     this.noSound = NO_SOUND[why];
     await this.first;
     if (!this.isConnected || this.setup) return undefined;

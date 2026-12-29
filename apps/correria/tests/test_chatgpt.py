@@ -301,7 +301,7 @@ class TestServidor(Servidor):
         S.salvar_config({"chatgpt_chave": CHATGPT})
         d = self.publico
         eu = {"id": "correria.chatgpt", "nome": "ChatGPT (pelo CorrerIA)"}
-        self.assertEqual((d["ia"], d["buscar"]["ia"], d["falas"]), ([dict(eu, modelo="gpt-6.2-sol")], ["correria.chatgpt"], {"rota": "/api/central/transcrever", "ia": [eu]}))
+        self.assertEqual((d["ia"], d["buscar"]["ia"], d["falas"]), ([dict(eu, modelo="gpt-6.2-sol")], ["correria.chatgpt"], {"rota": "/api/central/transcrever", "ia": [dict(eu, aviso="O áudio vai para a OpenAI.")]}))
         self.assertNotIn("transcrever", d, "o de antes, sem dizer a IA, é só do Gemini")
         self.assertNotIn("embeddings", d)
         st, r = self.central("gerar", {"ia": "correria.chatgpt", "task_name": "Ler nota", "instructions": "Diga olá"})

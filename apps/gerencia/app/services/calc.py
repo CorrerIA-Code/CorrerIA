@@ -9,7 +9,7 @@ import unicodedata
 from datetime import date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
-from services import holidays, investment_tax
+from services import holidays, investment_tax, savings_rule
 
 INDEXADORES = {
     "cdi_pct": "% do CDI",
@@ -132,8 +132,7 @@ def taxa_anual(inv, ind):
     if k == "selic_mais":
         return (1 + selic) * (1 + t) - 1
     if k == "poupanca":
-        mensal = 0.005 if selic > 0.085 else (1 + 0.7 * selic) ** (1 / 12) - 1
-        return ((1 + mensal) * (1 + tr)) ** 12 - 1
+        return savings_rule.yearly_rate(ind, selic, tr)
     if k == "estimado":
         return t
     if k == "deprecia":  # bens: perdem a taxa da categoria por ano (a taxa vem da tabela de Configurações › Opções)

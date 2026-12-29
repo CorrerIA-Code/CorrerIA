@@ -1,6 +1,6 @@
 {
  "apps/correria/app/ai/ai_correria.py": 942,
- "apps/correria/app/ai/provider_apis.py": 1076,
+ "apps/correria/app/ai/provider_apis.py": 1060,
  "apps/correria/app/integrations/coding_helper.py": 914,
  "apps/correria/app/services/rounds.py": 1183,
  "apps/cronologia/frontend/preview/mock-api.js": 1154,
@@ -10,11 +10,11 @@
  "apps/cronologia/rootfs/app/services/home.js": 2013,
  "apps/economia/app/server.py": 1086,
  "apps/economia/app/services/charts_economia.py": 948,
- "apps/gerencia/app/services/calc.py": 1724,
+ "apps/gerencia/app/services/calc.py": 1723,
  "apps/gerencia/app/services/charts_gerencia.py": 917,
  "apps/inventaria/preview/preview.js": 1216,
  "apps/memoria/rootfs/app/ai/tools.js": 1402,
- "apps/odisseia/app/integrations/game_stores.py": 1077,
+ "apps/odisseia/app/integrations/game_stores.py": 1076,
  "apps/odisseia/app/services/title_rules.py": 1140,
  "apps/resolvia/rootfs/app/ai/tools.js": 1969,
  "apps/resolvia/rootfs/app/data/store.js": 1149

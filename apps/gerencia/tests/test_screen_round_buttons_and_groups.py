@@ -64,6 +64,7 @@ class TestBotoesRedondos(TelaBen):
         # o Descartar do Para conferir
         self.addCleanup(lambda: self.js("(T.S.loteBen = null, true)"))
         self.js("(T.S.loteBen = { achados: { 'conta:k-beto': { beneficios: [{ nome: 'Sala VIP' }] } } }, T.render(), true)")
+        self.pg.wait_for_selector('#ben-cartoes .achado-row [data-a="achado-tirar"]')
         self.redondo('#ben-cartoes .achado-row [data-a="achado-tirar"]', "Descartar")
         self.assertFalse(self.js("document.querySelector('#ben-cartoes [data-a=\"achado-tirar\"] svg path').getAttribute('d')").startswith("m5 12.5"), "o X, não o check")
         r = self.js("""(() => { const b = document.querySelector('#ben-cartoes [data-a="achado-tirar"]'), l = b.closest('.ben-row');

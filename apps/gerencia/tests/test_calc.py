@@ -3,7 +3,7 @@ import unittest
 from datetime import date, timedelta
 
 from tests.base import INDICES
-from services import calc, holidays
+from services import calc, holidays, savings_rule
 
 
 class TestDatas(unittest.TestCase):
@@ -93,6 +93,17 @@ class TestTaxas(unittest.TestCase):
         self.assertAlmostEqual(self.taxa("poupanca"), (1.005 * 1.001) ** 12 - 1, msg="Selic acima de 8,5%: 0,5% ao mês + TR")
         baixa = dict(INDICES, selic=7.0, tr=0)
         self.assertAlmostEqual(self.taxa("poupanca", ind=baixa), 1.049 - 1, places=10, msg="Selic baixa: 70% da Selic")
+        published = dict(INDICES, selic=10, tr=0.1, fonte="bcb", poupanca=0.8)
+        self.assertAlmostEqual(self.taxa("poupanca", ind=published), 1.008 ** 12 - 1, msg="o rendimento que o Banco Central publicou")
+        self.assertAlmostEqual(self.taxa("poupanca", ind=dict(published, fonte="manual")), (1.005 * 1.001) ** 12 - 1, msg="digitou a Selic ou a TR: a conta é a da lei")
+        self.assertAlmostEqual(self.taxa("poupanca", ind=dict(published, poupanca=float("nan"))), (1.005 * 1.001) ** 12 - 1)
+        self.addCleanup(savings_rule.use_table, savings_rule._bundled())
+        savings_rule.use_table({"regras": [{"desde": "2012-05-04", "selic_acima_de": 12, "mensal": 0.5, "parte_da_selic": 50}]})
+        self.assertAlmostEqual(self.taxa("poupanca", ind=dict(published, fonte="manual", tr=0)), 0.05, places=10, msg="a regra nova chega pela tabela")
+        for bad in ({}, [], {"regras": []}, {"regras": [{"desde": "2012-05-04", "selic_acima_de": 12, "mensal": 0.5}]}, {"regras": [{"desde": "ontem", "selic_acima_de": 12, "mensal": 0.5, "parte_da_selic": 50}]},
+                    {"regras": [{"desde": "2012-05-04", "selic_acima_de": 12, "mensal": 50, "parte_da_selic": 50}]}):
+            with self.assertRaises(ValueError):
+                savings_rule.check_table(bad)
 
     def test_indices_ausentes(self):
         self.assertEqual(self.taxa("cdi_pct", 100, {}), 0.0)

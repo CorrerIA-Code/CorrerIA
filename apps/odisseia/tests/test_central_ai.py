@@ -18,7 +18,7 @@ import unittest.mock as mock
 
 from tests import support
 from tests.support import S
-from shared import central_ai as C  # noqa: E402  (o apoio põe app no caminho)
+from shared import central_ai as C, speech_privacy  # noqa: E402  (o apoio põe app no caminho)
 
 IA = S.IA
 JPG = support.CAPAS["/viagem.jpg"]
@@ -501,7 +501,7 @@ class TestNoServidor(ComCorreria):
         antes = [o["id"] for o in fala()["opcoes"]]
         self.assertNotIn("correria.gemini", antes, "a opção CorrerIA desligada")
         self.ajustar(correria=True)
-        self.assertEqual(fala()["opcoes"][len(antes):], [{"id": "correria.gemini", "nome": "Gemini pelo CorrerIA"}], "no fim, com o nome das caixas das IAs")
+        self.assertEqual(fala()["opcoes"][len(antes):], [{"id": "correria.gemini", "nome": "Gemini pelo CorrerIA", "aviso": speech_privacy.notice("correria.gemini")}], "no fim, com o nome das caixas das IAs")
         self.assertNotEqual(fala()["nome"], "Gemini pelo CorrerIA", "o automático nunca é o Gemini")
         self.assertEqual(self.pedir("POST", "/api/ajustes", {"fala": "correria.claude"})[0], 400)
         self.ajustar(fala="correria.gemini")

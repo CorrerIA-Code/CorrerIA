@@ -3,11 +3,8 @@
 export const VOICE_RATE = 16000;
 export const VOICE_MAX_S = 120;
 
-/** The AIs of the CorrerIA in the Fala para texto: the name when it left the list, and where the audio goes. */
-export const FALA_CENTRAL = {
-  "correria.gemini": { nome: "Gemini (pelo CorrerIA)", aviso: "O áudio vai para o Google. No nível grátis, o Google usa o áudio para melhorar os produtos dele." },
-  "correria.chatgpt": { nome: "ChatGPT (pelo CorrerIA)", aviso: "O áudio vai para a OpenAI." },
-};
+/** The AIs of the CorrerIA in the Fala para texto: the name when it left the list. */
+export const FALA_CENTRAL = { "correria.gemini": "Gemini (pelo CorrerIA)", "correria.chatgpt": "ChatGPT (pelo CorrerIA)" };
 
 export class Recorder {
   /** @param {(level: number) => void} onLevel 0..1, a few times a second */

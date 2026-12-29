@@ -130,7 +130,7 @@ class TestFerramentas(unittest.TestCase):
     def test_cambio_as_cotacoes_e_a_conversao(self):
         self.assertEqual(energy.texto_cambio(MOEDAS, {}).split("\n"),
                          ["Cotação de venda do Banco Central (PTAX):", "- Dólar: R$ 5,4321 (27/11/2026)", "- Euro: R$ 5,9000 (27/11/2026)", "- Libra: R$ 6,8000 (27/11/2026)",
-                          "No cartão ou na conta global o valor sai um pouco diferente (a cotação do banco e o IOF)."])
+                          f"No cartão ou na conta global o valor sai um pouco diferente: o banco usa a cotação dele, e a compra com o cartão tem {energy._iof_txt()} de IOF."])
         self.assertEqual(energy.texto_cambio(MOEDAS, {"valor": 50, "moeda": "libras"}).split("\n")[0], "£ 50,00 são R$ 340,00 pela cotação de 27/11/2026.")
         self.assertEqual(energy.texto_cambio(MOEDAS, {"valor": 10}).split("\n")[0], "US$ 10,00 são R$ 54,32 pela cotação de 27/11/2026.")
         self.assertEqual(energy.texto_cambio(MOEDAS, {"valor": 590, "moeda": "BRL", "para": "EUR"}).split("\n")[0], "R$ 590,00 são € 100,00 pela cotação de 27/11/2026.")

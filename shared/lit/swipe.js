@@ -12,7 +12,7 @@ export function swipeStart(e, skip = "") {
   // the edges belong to the phone (Voltar) and to the menu of the Home Assistant
   if (t.clientX < 24 || t.clientX > window.innerWidth - 24) return null;
   const stop = `input, textarea, select, [contenteditable], .grip, [data-noswipe]${skip ? `, ${skip}` : ""}`;
-  for (const el of e.composedPath()) {
+  for (const el of e.composedPath ? e.composedPath() : [e.target]) {
     if (el === e.currentTarget) break;
     if (!(el instanceof Element)) continue;
     if (el.matches(stop)) return null;

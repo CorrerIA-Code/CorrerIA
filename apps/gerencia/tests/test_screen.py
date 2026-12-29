@@ -38,10 +38,12 @@ class TestIgualAoServidor(Tela):
                 self.assertAlmostEqual(self.js("T.taxaAnual(a, T.S.d.indices)", inv) if self.usar(base()) is None else 0, calc.taxa_anual(inv, INDICES), places=12)
 
     def test_poupanca_com_selic_baixa(self):
-        ind = dict(INDICES, selic=7.0, tr=0.05)
-        self.usar(base(indices=ind))
         inv = {"indexador": "poupanca"}
-        self.assertAlmostEqual(self.js("T.taxaAnual(a, T.S.d.indices)", inv), calc.taxa_anual(inv, ind), places=12)
+        for more in ({"selic": 7.0, "tr": 0.05}, {"fonte": "bcb", "poupanca": 0.6714}, {"fonte": "manual", "poupanca": 0.6714}, {"fonte": "bcb", "poupanca": 40}):
+            with self.subTest(more):
+                ind = dict(INDICES, **more)
+                self.usar(base(indices=ind))
+                self.assertAlmostEqual(self.js("T.taxaAnual(a, T.S.d.indices)", inv), calc.taxa_anual(inv, ind), places=12)
 
     def test_dias_uteis(self):
         pares = [("2026-11-02", "2026-11-06"), ("2026-11-06", "2026-11-09"), ("2026-11-07", "2026-11-08"), ("2025-01-06", "2025-12-24"),

@@ -6,7 +6,7 @@ import { abrirMais, tudo } from "../core/navigation.js";
 import { D, MODO, estado, indexa, setD, setExemplo, ui } from "../core/state.js";
 import { norm } from "../helpers/format.js";
 import { erroVale } from "../helpers/offers.js";
-import { guardaGratis, setAMADOS, setBUSCAS_SITE, setCLUBES_BEN, setSIM_SALVOS } from "../screens/benefits.js";
+import { guardaGratis, setAMADOS, setBUSCAS_SITE, setCLUBES, setCLUBES_BEN, setSIM_SALVOS } from "../screens/benefits.js";
 import { setBAIXAS, setPRECOS_DIA } from "../screens/list-item.js";
 import { pintaLista } from "../screens/list.js";
 import { COMPARANDO, pintaDeals, setCOMP, setCOMPARANDO, setRECLAME_ON } from "../screens/offers.js";
@@ -128,7 +128,7 @@ export function acompanhaBusca(inicial){
 export function recarrega(comp, calado){  // calado: só os amados e os odiados do InventarIA, que chegaram depois
   fetch('api/estado', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(api){
     if (api.uso_ia){ setUSO(api.uso_ia); pintaUso(); }
-    setCOMP(api.comparacoes || {}); setCLUBES_BEN(api.clubes || {}); setBUSCAS_SITE(api.buscas || {}); setSIM_SALVOS(api.similares || {}); setPARECIDOS(api.parecidos || {}); setPROCURADOS(api.procurados || {}); setPRECOS_DIA(api.precos_dia || {}); setBAIXAS(api.baixas || {}); setAMADOS(api.amados || {}); guardaGratis(api.farmacia_popular); setRECLAME_ON(!!api.reclame_aqui); setSEM_RESPOSTA(api.sem_resposta || {}); setPELA_API(arr(api.pela_api));
+    setCOMP(api.comparacoes || {}); setCLUBES_BEN(api.clubes || {}); setCLUBES(api.nomes_dos_clubes); setBUSCAS_SITE(api.buscas || {}); setSIM_SALVOS(api.similares || {}); setPARECIDOS(api.parecidos || {}); setPROCURADOS(api.procurados || {}); setPRECOS_DIA(api.precos_dia || {}); setBAIXAS(api.baixas || {}); setAMADOS(api.amados || {}); guardaGratis(api.farmacia_popular); setRECLAME_ON(!!api.reclame_aqui); setSEM_RESPOSTA(api.sem_resposta || {}); setPELA_API(arr(api.pela_api));
     if (api.ofertas && api.ofertas.categorias){ setD(api.ofertas); setExemplo(false); indexa(); pintaSync(); tudo(); carregaRotas(); if (!comp && !calado && !arr((api.busca || {}).avisos).length) toastSozinho('Ofertas atualizadas'); }
     else if (comp) pintaDeals();
     if (calado) pintaLista();

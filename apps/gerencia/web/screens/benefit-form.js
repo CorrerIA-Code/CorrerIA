@@ -10,6 +10,7 @@ import { JAN, avisarFora, idsDasListas, nomeDoNovo } from "../core/start.js";
 import { S } from "../core/state.js";
 import { contaDe, maiuscula, numeroOutro } from "../helpers/cash-math.js";
 import { NF0, clone, fData, hoje, iso, numDinheiro, pData, uid } from "../helpers/format.js";
+import { suggested } from "../helpers/outside-rules.js";
 import { attrs, classes, emTexto, html, live, pedacos, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { pessoasContas } from "./bank-form.js";
@@ -68,7 +69,6 @@ export function depoisDoOutro(foco) {
 export let FBEN = null;
 const SUG_BEN = ['Sala VIP', 'Créditos de uso', 'Seguro viagem', 'Garantia estendida', 'Cashback', 'Frete grátis', 'Streaming', 'Milhas'];
 // Milhas no formulário: os campos do próximo nível e do próximo lote que vence ficam soltos (prox_*, venc_*) enquanto edita
-const SUG_MILHAS = ['AAdvantage', 'ConnectMiles', 'Esfera', 'LATAM Pass', 'Livelo', 'Smiles', 'TAP Miles&Go', 'TudoAzul'];
 export function soltarMilhas(f) {
   const p = f.proximo || {}, lotes = (f.vencem || []).toSorted((a, c) => String(a.data).localeCompare(String(c.data)));
   return Object.assign(f, { prox_nivel: p.nivel || '', prox_pede: p.pede || '', prox_tem: p.tem || '', prox_unidade: p.unidade === 'trechos' ? 'trechos' : 'milhas',
@@ -84,7 +84,7 @@ function corpoMilhas(f, seg, depoisDoNome) {
   // Fechada, a lista diz quantos tem (dizia «Nenhum»)
   const lista = (rot, itens) => itens.length ? html`<div class="campo"><div class="lbl">${rot}<span class="fl-val">· ${itens.length}</span></div><ul class="mil-lista">${itens}</ul></div>` : '';
   return html`<div class="campo"><label for="fben-nome">Nome</label><textarea id="fben-nome" rows="1" class="inp grow" ${classes({ erro: f.erro === 'nome' })} data-fben="nome" aria-required="true" placeholder="Nome do programa" data-sug="dl-mil" autocomplete="off" .value=${valorVivo(f.nome)}></textarea>
-      <datalist id="dl-mil">${SUG_MILHAS.map(x => html`<option value="${x}">`)}</datalist></div>
+      <datalist id="dl-mil">${suggested('milhas').map(x => html`<option value="${x}">`)}</datalist></div>
     ${depoisDoNome}
     <div class="campo"><label for="fben-pessoa">De quem</label><input id="fben-pessoa" class="inp" data-fben="pessoa" .value=${valorVivo(f.pessoa || '')} placeholder="Ex.: Ana" data-sug="dl-mil-p" autocomplete="off">
       <datalist id="dl-mil-p">${pessoasContas().map(x => html`<option value="${x}">`)}</datalist></div>

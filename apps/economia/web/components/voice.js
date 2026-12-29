@@ -29,7 +29,7 @@ export function pintaVoz(){
   sel.value = escolhida;
   $('vozLinha').hidden = !ops.length;
   // O Gemini do CorrerIA (ou o ChatGPT): para onde o áudio vai
-  $('vozFora').textContent = {'correria.gemini':'O áudio vai para o Google. No nível grátis, o Google usa o áudio para melhorar os produtos dele.', 'correria.chatgpt':'O áudio vai para a OpenAI.'}[escolhida] || '';
+  $('vozFora').textContent = (ops.filter(function(o){ return o.id === escolhida; })[0] || {}).aviso || '';
   $('vozFora').hidden = !$('vozFora').textContent;
   $('vozComo').hidden = !v || !!v.pronta || !!v.fora;  // sem a resposta do Home Assistant, os passos não ajudam
   el.className = 'ia-st' + (v && v.pronta ? ' ok' : v && v.pronta === false ? ' erro' : '');

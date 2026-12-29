@@ -147,7 +147,7 @@ def estado(chave=None):
         "adicionar": home_assistant.adicionar_com_tela(),  # Sem a tela no arquivo, a do Supervisor
         # O Falar de Integrações: a escolhida (ou a automática) para o microfone e para os áudios do WhatsApp
         "fala": context.FALA.status("ogg", c["fala"]),
-        "fala_tela": context.FALA.status("wav", c["fala"]),
+        "fala_tela": tables.with_speech_notices(context.FALA.status("wav", c["fala"])),
         "fala_escolha": c["fala"],
         "preco_whatsapp": tables.whatsapp_price(),
         "registro": [r for r in reg if messages.canal_de(r) == "whatsapp"][:30],

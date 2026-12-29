@@ -4,16 +4,16 @@ import os
 import threading
 import time
 import urllib.request
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from services import subscription_tips
 from integrations import notify_gerencia as avisos
 from shared import internet
 from services import rate_opportunities
 from ai import prompts, requests_gerencia as requests, usage
-from data import store
+from data import store, tables
 from integrations import home_assistant, page_browser
-from services import benefits, due_dates, promotions, savings_tips, work_hours
+from services import benefits, calc, due_dates, promotions, savings_tips, work_hours
 import settings
 from shared import safe_files
 
@@ -24,8 +24,9 @@ internet.REDE_LOCAL_TESTE = settings.DEV  # nos testes, as páginas de mentira f
 # vai para o celular de quem foi escolhido.
 
 OPORT_ARQ = os.path.join(settings.DATA_DIR, "oportunidades.json")
-TESOURO_URL = os.environ.get("GERENCIA_TESOURO", rate_opportunities.TESOURO_URL)            # só para testes
-TESOURO_DADOS_URL = os.environ.get("GERENCIA_TESOURO_DADOS", rate_opportunities.TRANSPARENTE_URL)  # só para testes
+TESOURO_URL = os.environ.get("GERENCIA_TESOURO")              # só para testes; sem ele, o endereço vem da tabela
+TESOURO_DADOS_URL = os.environ.get("GERENCIA_TESOURO_DADOS")  # só para testes; sem ele, quem diz é a ficha dos dados abertos
+TESOURO_PARADO = 3  # dias úteis: os dados abertos são do dia útil anterior, e um site do governo falha por um ou dois
 TESOURO_VALE_S = 3600          # as taxas do Tesouro mudam durante o dia: valem uma hora
 TESOURO_DADOS_ESPERA_S = 12 * 3600  # os dados abertos (o arquivo grande) no máximo duas vezes por dia
 _oport_conferindo = threading.Event()
@@ -65,9 +66,25 @@ def _idade_s(iso):
 def _abrir_tesouro():
     """A tabela Investir do site do Tesouro. O endereço é fixo, não vem da pessoa nem da IA: nos testes visuais
     (GERENCIA_TESOURO), pode ser o arquivo de exemplo, que o _abrir_url recusa."""
-    if TESOURO_URL.startswith("file:"):
+    if str(TESOURO_URL).startswith("file:"):
         return urllib.request.urlopen(TESOURO_URL, timeout=25)
-    return _abrir_url(TESOURO_URL, "text/csv,*/*")
+    return _abrir_url(TESOURO_URL or tables.address("treasury_today") + "?download=true", "text/csv,*/*")
+
+
+def _open_data_address():
+    """O endereço de hoje do arquivo dos dados abertos: a ficha do conjunto, no Tesouro Transparente, é quem diz."""
+    base, _, dataset = tables.address("treasury_dataset").rpartition("/dataset/")
+    with _abrir_url(f"{base}/api/3/action/package_show?id={dataset}", "application/json") as r:
+        return rate_opportunities.open_data_file(json.loads(r.read(1024 * 1024)), tables.DOMAINS["treasury_dataset"])
+
+
+def _days_without_rates(day, today=None):
+    """Quantos dias úteis já passaram desde o dia das taxas, sem contar hoje; 0 até o TESOURO_PARADO."""
+    start, today = calc.parse_data(str(day or "")), today or date.today()
+    if not start or (today - start).days <= TESOURO_PARADO:
+        return 0
+    days = sum(calc.dia_util(start + timedelta(days=n)) for n in range(1, min((today - start).days, 400)))
+    return days if days > TESOURO_PARADO else 0
 
 
 def atualizar_tesouro(c):
@@ -86,7 +103,7 @@ def atualizar_tesouro(c):
         if _idade_s(t.get("dados_tentado")) >= TESOURO_DADOS_ESPERA_S:
             t["dados_tentado"] = settings.agora_iso()
             try:
-                with _abrir_url(TESOURO_DADOS_URL, "text/csv,*/*", timeout=60) as r:
+                with _abrir_url(TESOURO_DADOS_URL or _open_data_address(), "text/csv,*/*", timeout=60) as r:
                     titulos, dia = rate_opportunities.ler_transparente(r)
                 if rate_opportunities.do_tesouro(titulos):
                     t.update(titulos=titulos, dia=dia, em=settings.agora_iso(), erro=None, fonte="dados")
@@ -334,7 +351,7 @@ def oport_estado(d, disparar=True):
                         for p in dos_bancos] if ia else [],
             "sem_pagina": sem_pagina if ia else [],
             "navegador": bool(ia) and any((paginas.get(u) or {}).get("navegador") for u in urls) and not page_browser.is_on(),
-            "tesouro": {"dia": t.get("dia"), "em": t.get("em"), "erro": t.get("erro"), "fonte": t.get("fonte")},
+            "tesouro": {"dia": t.get("dia"), "em": t.get("em"), "erro": t.get("erro"), "fonte": t.get("fonte"), "parado": _days_without_rates(t.get("dia"))},
             "conferindo": disparou or _oport_conferindo.is_set(), "atualizado": c.get("atualizado"),
             **({"progresso": dict(_oport_prog)} if _oport_prog.get("total") else {})}
 

@@ -22,7 +22,7 @@ Em **Mais › Índices e oportunidades › Oportunidades**, as taxas de hoje do 
 - **Quanto rende**: o valor de **Simular com** (R$ 10 mil de início) em 1 ano, já sem o IR, e a diferença para o seu melhor.
 - **Ofertas dos seus bancos** (com a IA): o GerencIA lê a página de ofertas de cada um. **Mercado Pago**, **Nubank**, **PagBank** e **Inter** já têm; para outro, ponha a **Página de ofertas** no banco. Entram CDB, RDB, LC, LCI, LCA e as caixinhas, com a condição de cada taxa. Fundos, debêntures, CRI e CRA, não.
 - **Busca na internet** (com a IA): para os bancos sem página, as ofertas publicadas nos últimos 15 dias, uma vez por dia.
-- **Conferir agora** busca tudo de novo. As taxas do Tesouro valem uma hora. Renda+ e Educa+ ficam de fora.
+- **Conferir agora** busca tudo de novo. As taxas do Tesouro valem uma hora. Sem elas, entram as do dia útil anterior, dos dados abertos do governo. Com vários dias úteis sem taxa nova, o cartão avisa de que dia são as que ele mostra. Renda+ e Educa+ ficam de fora.
 - **Avisar no celular** (vem desligado): no **Horário** (10:00 de início), todo dia ou **a cada** até 30 dias. Cada oportunidade avisa uma vez; de novo, só se a taxa subir (0,10 no prefixado e no IPCA+, 1 ponto no % do CDI) ou se ela sair e voltar ao alvo.
 
 ### Assinaturas em promoção

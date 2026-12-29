@@ -8,6 +8,7 @@ from datetime import date, datetime
 
 from integrations import gamerpower
 from integrations import streaming_services as ST
+from services import age_rating
 
 # Duas situações; o Vendo e o Abandonado de antes viram Quero ver (a série continua com o episódio em que parou)
 SITUACOES = {"quero": "Quero ver", "visto": "Visto"}
@@ -17,7 +18,6 @@ SIT_LIVRO = {"quero": "Quero ler", "visto": "Lido"}
 MAX_CATEGORIAS = 40
 CAT_RE = re.compile(r"^c[0-9a-f]{6}$")
 TIPOS = {"filme": "Filme", "serie": "Série", "jogo": "Jogo", "livro": "Livro"}
-IDADES = ("L", "6", "10", "12", "14", "16", "18")  # A idade indicada no Brasil, da livre para a de 18
 PLURAIS = {"filme": "filmes", "serie": "séries", "jogo": "jogos", "livro": "livros"}
 TIPOS_NOVOS = ("livro",)  # um tipo que chegou depois começa desligado (Opções › O que controlar)
 FONTES = {"filme": "tmdb", "serie": "tmdb", "jogo": "igdb", "livro": "ol"}
@@ -177,7 +177,7 @@ def horas_txt(m):
 def cabe_na_idade(t, ate):
     """O título serve até essa idade? Sem a idade indicada (e no jogo e no livro, que não têm), não."""
     i = t.get("idade")
-    return i in IDADES and IDADES.index(i) <= IDADES.index(ate)
+    return age_rating.is_age(i) and age_rating.order(i) <= age_rating.order(ate)
 
 
 def opcoes_onde(t):
@@ -224,7 +224,7 @@ def limpar_titulo(t):
     w = t.get("onde") if isinstance(t.get("onde"), dict) else {}
     o["onde"] = {k: (assinaturas_pt if k == "assinatura" else plataformas_pt)(_nomes(w.get(k))) for k in ("assinatura", "gratis", "alugar", "comprar")}
     if o["tipo"] in ("filme", "serie"):  # None, falta perguntar ao TMDB; "", ele não diz a do Brasil
-        o["idade"] = t.get("idade") if t.get("idade") in (*IDADES, "") else None
+        o["idade"] = t.get("idade") if t.get("idade") == "" or age_rating.is_age(t.get("idade")) else None
     if o["tipo"] != "livro":  # O número do trailer no YouTube; None, falta perguntar; "", a fonte não tem
         o["trailer"] = t.get("trailer") if t.get("trailer") == "" or VIDEO_RE.match(str(t.get("trailer") or "")) else None
     if o["tipo"] in ("livro", "serie"):  # O dia em que a casa quer terminar
@@ -576,7 +576,7 @@ def aplicar_detalhes(t, det, agora):
         t["igdb_em"] = agora
         return t
     t["capa_tmdb"] = det.get("capa") or t.get("capa_tmdb", "")
-    t["idade"] = det["idade"] if det.get("idade") in (*IDADES, "") else t.get("idade")
+    t["idade"] = det["idade"] if det.get("idade") == "" or age_rating.is_age(det.get("idade")) else t.get("idade")
     if t["tipo"] == "filme":
         t["duracao"] = det.get("duracao") or t.get("duracao")
         t["colecao"] = det.get("colecao") if "colecao" in det else t.get("colecao")

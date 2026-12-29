@@ -174,7 +174,7 @@ Ligue em **Mais › Configurações › Opções › Fluxo de caixa › Reembols
 
 - **Quem devolve**: o **Plano de saúde**, a **Empresa**, **Uma pessoa** ou **Outro**. **Quanto deve voltar**: **Tudo** ou o valor que você espera.
 - **Já pedi** anota o dia. **O dinheiro caiu** mostra as entradas que podem ser o reembolso, e você escolhe, ou **Lançar a entrada agora**. A mesma entrada pode fechar mais de um. **Não vai voltar** tira da conta.
-- **O prazo**: o plano de saúde tem [até 30 dias](https://www.gov.br/ans/pt-br/assuntos/consumidor/reembolso), contados do pedido. Para os outros, escolha 15, 30, 60, **Outro** ou **Não avisar**.
+- **Avisar se demorar mais de**: no plano de saúde, já vem o [prazo da ANS](https://www.gov.br/ans/pt-br/assuntos/consumidor/reembolso), que o GerencIA busca todo dia. O seu contrato diz outro? Toque em **Outro**. Para a empresa e as pessoas, escolha 15, 30, 60, **Outro** ou **Não avisar**.
 - Os Avisos mostram o que passou do prazo e o que você não pediu 7 dias depois do gasto.
 - Para voltar atrás, **Reabrir o reembolso**, na despesa. Apagar a entrada também reabre. Numa compra parcelada, é um só, da compra inteira. O gasto continua no mês dele, e o que voltou conta como entrada no dia em que caiu.
 
@@ -254,7 +254,7 @@ Em **Mais › Bancos**, diga quem tem conta em cada banco. No **Novo banco**, o 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/cambio.webp" width="260" alt="O cartão global"></p>
 
-Num banco com cartão global aparece a cotação de venda de hoje do dólar, do euro ou da libra. Pelo CorrerIA, dá para perguntar, converter e lançar um gasto em outra moeda: ele entra em reais, e a observação guarda o valor de lá. Na fatura, o valor sai um pouco diferente, pela cotação do banco e o IOF.
+Num banco com cartão global aparece a cotação de venda de hoje do dólar, do euro ou da libra. Pelo CorrerIA, dá para perguntar, converter e lançar um gasto em outra moeda: ele entra em reais, e a observação guarda o valor de lá. Na fatura, o valor sai um pouco diferente, pela cotação do banco e o IOF, que o GerencIA lê de uma tabela: veja em **Mais › Configurações › Dados › Tabelas**.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/trending-up.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Investimentos
 
@@ -283,7 +283,7 @@ Num investimento aberto:
 | Prefixado | 13,5% a.a. | taxa fixa |
 | IPCA + | IPCA + 7% a.a. | (1 + IPCA) × (1 + 7%) − 1 |
 | Selic + | Selic + 0,05% a.a. | (1 + Selic) × (1 + 0,05%) − 1 |
-| Poupança | — | 0,5% ao mês + TR (com Selic acima de 8,5%) |
+| Poupança | — | o rendimento do mês, que o Banco Central publica; sem ele, a [regra da lei](https://www2.camara.leg.br/legin/fed/lei/1991/lei-8177-1-marco-1991-365113-normaatualizada-pl.html), com a Selic e a TR |
 | Estimado | 10% a.a. | sua estimativa (ações, FIIs, ouro); não corrige o valor sozinho |
 | Sem rendimento | — | o valor fica parado |
 
@@ -593,7 +593,7 @@ Em **Mais › Índices e oportunidades › Oportunidades**, as taxas de hoje do 
 - **Quanto rende**: o valor de **Simular com** (R$ 10 mil de início) em 1 ano, já sem o IR, e a diferença para o seu melhor.
 - **Ofertas dos seus bancos** (com a IA): o GerencIA lê a página de ofertas de cada um. **Mercado Pago**, **Nubank**, **PagBank** e **Inter** já têm; para outro, ponha a **Página de ofertas** no banco. Entram CDB, RDB, LC, LCI, LCA e as caixinhas, com a condição de cada taxa. Fundos, debêntures, CRI e CRA, não.
 - **Busca na internet** (com a IA): para os bancos sem página, as ofertas publicadas nos últimos 15 dias, uma vez por dia.
-- **Conferir agora** busca tudo de novo. As taxas do Tesouro valem uma hora. Renda+ e Educa+ ficam de fora.
+- **Conferir agora** busca tudo de novo. As taxas do Tesouro valem uma hora. Sem elas, entram as do dia útil anterior, dos dados abertos do governo. Com vários dias úteis sem taxa nova, o cartão avisa de que dia são as que ele mostra. Renda+ e Educa+ ficam de fora.
 - **Avisar no celular** (vem desligado): no **Horário** (10:00 de início), todo dia ou **a cada** até 30 dias. Cada oportunidade avisa uma vez; de novo, só se a taxa subir (0,10 no prefixado e no IPCA+, 1 ponto no % do CDI) ou se ela sair e voltar ao alvo.
 
 ### Assinaturas em promoção
@@ -711,7 +711,7 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 
 - **Automático**: a do assistente de voz preferido do Home Assistant (**Configurações > Assistentes de voz**). Com o Home Assistant Cloud ela já vem pronta, em português.
 - **Outra do Home Assistant**, como Whisper ou Google AI. O assistente de voz de lá não muda. Se a escolhida sumir, o GerencIA volta para a automática.
-- **Gemini pelo CorrerIA** e **ChatGPT pelo CorrerIA**: aparecem com o **CorrerIA** ligado aqui e a chave de cada um lá. Com o Gemini, o áudio vai para o Google; no nível grátis, o Google usa o áudio para melhorar os produtos dele. Com o ChatGPT, o áudio vai para a OpenAI.
+- **Gemini pelo CorrerIA** e **ChatGPT pelo CorrerIA**: aparecem com o **CorrerIA** ligado aqui e a chave de cada um lá. O áudio sai da casa: embaixo da escolha, o cartão diz para onde ele vai e o que a empresa faz com ele.
 
 **Verificar de novo** procura as falas para texto na hora. Sem nenhuma, **Como configurar** mostra os passos: com o Home Assistant Cloud, já vem pronta; sem ele, instale o app Whisper e aceite a integração que o Home Assistant oferecer.
 

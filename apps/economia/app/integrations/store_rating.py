@@ -17,6 +17,7 @@ from stores import names
 RECLAME_AQUI = os.path.join(settings.DATA, "reclame_aqui.json")
 RECLAME_TTL = 30 * 86400
 RECLAME_MAX = 200
+# A reputação vem com o nome que o Reclame Aqui dá; estes, para o código que vier sem o nome
 RECLAME_NOTAS = {"ra1000": "RA1000", "great": "Ótima", "good": "Boa", "regular": "Regular", "bad": "Ruim", "not_recommended": "Não recomendada",
                  "suspended": "Suspensa", "under_review": "Em análise", "no_index": "Sem reputação"}
 _reclame_trava = threading.Lock()
@@ -65,8 +66,14 @@ def _taxa(v):
     return 0 if v == 0 and not isinstance(v, bool) else money.numero(v)
 
 
+def _reputacao(e):
+    """O nome da reputação e o código dela, que diz a cor: um selo novo aparece com o nome que veio."""
+    codigo = text.texto(e.get("reputation_status"), 30) or ""
+    return {"reputacao": text.texto(e.get("reputation"), 30) or RECLAME_NOTAS.get(codigo) or codigo.replace("_", " ").capitalize() or RECLAME_NOTAS["no_index"], "selo": codigo}
+
+
 def reclame_aqui(nome, link=None, site=None):
-    """A nota da loja: {"empresa": {nome, link, site, reputacao, nota, resolve, reclamacoes} ou None, "em"}. site: o que a pessoa disse,
+    """A nota da loja: {"empresa": {nome, link, site, reputacao, selo, nota, resolve, reclamacoes} ou None, "em"}. site: o que a pessoa disse,
     que vale mesmo sem o nome da loja nele; o do link de um preço, só quando é dela (_dominio_da_loja). Erro: ErroSerpApi."""
     if not serpapi.serpapi_chave():
         raise serpapi.ErroSerpApi("Falta a chave do SerpApi em Mais › Configurações › Integrações › Mais fontes de preço.")
@@ -76,7 +83,10 @@ def reclame_aqui(nome, link=None, site=None):
     chave = site or text.norm(nome)
     g = (data_files.ler_json(RECLAME_AQUI, {}) or {}).get(chave)
     if isinstance(g, dict) and time.time() - float(g.get("hora") or 0) < RECLAME_TTL:
-        return {"empresa": g.get("empresa"), "em": g.get("em")}
+        antes = g.get("empresa")
+        if antes and "selo" not in antes:  # guardada por uma versão antiga, sem o código
+            antes["selo"] = next((c for c, n in RECLAME_NOTAS.items() if n == antes.get("reputacao")), "")
+        return {"empresa": antes, "em": g.get("em")}
     e = None
     for q in ([site] if site else []) + [nome]:  # pelo site; sem a empresa certa, pelo nome
         e = _empresa_certa(serpapi.serpapi_busca({"engine": "reclameaqui", "q": q, "tab": "companies"}).get("companies"), nome, site)
@@ -84,7 +94,7 @@ def reclame_aqui(nome, link=None, site=None):
             break
     ficha = {"hora": int(time.time()), "em": dates.agora(), "empresa": e and {
         "nome": text.texto(e["name"], 80), "link": e["link"], "site": dominio_de(e.get("website")),
-        "reputacao": RECLAME_NOTAS.get(e.get("reputation_status")) or text.texto(e.get("reputation"), 30) or "Sem reputação",
+        **_reputacao(e),
         "nota": _taxa(e.get("reputation_score")), "resolve": _taxa(e.get("solved_rate")), "reclamacoes": money.inteiro(e.get("complaints"))}}
     with _reclame_trava:
         todas = data_files.ler_json(RECLAME_AQUI, {}) or {}

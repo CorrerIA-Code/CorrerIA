@@ -119,10 +119,13 @@ class LiveTablesTest(unittest.TestCase):
 
 
 # As que não vêm do governo; as frases dos bancos não estão em página nenhuma: a fonte é a própria tabela, no GitHub
-SOURCES = {"ai-prices.json": r"^https://platform\.claude\.com/", "airports.json": r"^https://ourairports\.com/", "home-limits.json": r"^https://www\.epa\.gov/",
-           "holidays.json": r"^https://brasilapi\.com\.br/", "service-addresses.json": r"^https://github\.com/CorrerIA-Code/\.github/", "ai-models.json": r"^https://ai\.google\.dev/", "google-limits.json": r"^https://developers\.google\.com/", "bank-notices.json": r"^https://github\.com/CorrerIA-Code/\.github/",
-           "scam-signs.json": r"^https://registro\.br/", "whatsapp-price.json": r"^https://developers\.facebook\.com/", "consumer-law.json": r"^https://www2\.camara\.leg\.br/",
-           "amazon-app.json": r"^https://github\.com/chemelli74/aioamazondevices$", "store-codes.json": r"^https://github\.com/lutris/lutris$"}
+SOURCES = {"starting-models.json": r"^https://github\.com/CorrerIA-Code/\.github/", "streamings.json": r"^https://github\.com/CorrerIA-Code/\.github/", "savings-rule.json": r"^https://www2\.camara\.leg\.br/", "card-iof.json": r"^https://www2\.camara\.leg\.br/",
+           "suggested-names.json": r"^https://github\.com/CorrerIA-Code/\.github/", "speech-privacy.json": r"^https://ai\.google\.dev/gemini-api/terms$", "robot-walls.json": r"^https://developers\.cloudflare\.com/",
+           "ai-prices.json": r"^https://platform\.claude\.com/", "airports.json": r"^https://ourairports\.com/", "home-limits.json": r"^https://www\.epa\.gov/",
+           "holidays.json": r"^https://brasilapi\.com\.br/", "service-addresses.json": r"^https://github\.com/CorrerIA-Code/\.github/", "google-limits.json": r"^https://developers\.google\.com/",
+           "bank-notices.json": r"^https://github\.com/CorrerIA-Code/\.github/", "scam-signs.json": r"^https://registro\.br/", "whatsapp-price.json": r"^https://developers\.facebook\.com/",
+           "consumer-law.json": r"^https://www2\.camara\.leg\.br/", "amazon-app.json": r"^https://github\.com/chemelli74/aioamazondevices$", "store-codes.json": r"^https://github\.com/lutris/lutris$",
+           "ai-models.json": r"^https://ai\.google\.dev/"}
 
 
 class BundledTest(unittest.TestCase):

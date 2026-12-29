@@ -272,9 +272,9 @@
       "pointerover",
       (e) => {
         if (e.pointerType && e.pointerType !== "mouse") return;
-        const campo = e.composedPath().find((x) => x instanceof Element && x.matches("input") && ehBusca(x));
+        const campo = (e.composedPath ? e.composedPath() : [e.target]).find((x) => x instanceof Element && x.matches("input") && ehBusca(x));
         if (campo) return campo === campoBusca() && dica(campo, "F1");
-        const b = e.composedPath().find((x) => x instanceof Element && x.matches("button, a[href], [role=button]"));
+        const b = (e.composedPath ? e.composedPath() : [e.target]).find((x) => x instanceof Element && x.matches("button, a[href], [role=button]"));
         if (!b) return;
         if (b === botaoAdicionar()) dica(b, "F2");
         else if (b === botaoPrincipal()) dica(b, "F4");

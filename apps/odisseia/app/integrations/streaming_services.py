@@ -4,25 +4,17 @@ veio de lá: os ajustes guardam a decisão dela (`servicos`) e, à parte, a últ
 entra marcada sozinha."""
 import http.client
 import json
+import os
 import re
 import unicodedata
 import urllib.request
 
-# os do Brasil que a JustWatch conhece por assinatura, com o nome da tela e o que os denuncia no nome de uma assinatura
-SERVICOS = (
-    ("Netflix", r"\bnetflix\b"), ("Prime Video", r"\bprime video\b|\bamazon prime\b"), ("Disney+", r"\bdisney"), ("HBO Max", r"\bhbo\b"),
-    ("Globoplay", r"\bglobo ?play\b"), ("Apple TV+", r"\bapple ?tv\b|\bapple one\b"), ("Paramount+", r"\bparamount"),
-    ("Crunchyroll", r"\bcrunchy ?roll\b"), ("Telecine", r"\btelecine\b"), ("MUBI", r"\bmubi\b"), ("Looke", r"\blooke\b"),
-    ("Claro tv+", r"\bclaro ?(?:tv|video)\b"),
-)
-CONHECIDOS = tuple(n for n, _ in SERVICOS)
-# o mesmo serviço com outro nome na JustWatch, só entre as assinaturas («Apple TV» para alugar é a loja, e não o Apple TV+)
-IGUAIS = {"max": "HBO Max", "apple tv": "Apple TV+", "claro video": "Claro tv+", "netflix kids": "Netflix", "paramount plus premium": "Paramount+", "telecine play": "Telecine"}
 # o que sobra do nome depois delas: «Max anual» e «Plano Max» são a HBO Max; «Claude Max» não é
 GENERICAS = {"a", "anual", "anuncios", "assinatura", "basico", "casa", "com", "da", "de", "do", "familia", "mensal", "o", "padrao", "plano", "platinum",
              "premium", "sem", "standard", "streaming", "tv", "ultimate"}
-SOZINHOS = {"max": "HBO Max", "prime": "Prime Video"}
-MAX_SERVICOS = 60
+TABLE = "streamings"
+MAX_SERVICOS, MAX_KNOWN, FEWEST_KNOWN = 60, 24, 5
+WORD, LEAVING_ID = re.compile(r"[a-z0-9]+(?: [a-z0-9]+)*\*?"), re.compile(r"[a-z0-9]{2,30}")
 
 
 def palavras(n):
@@ -31,8 +23,72 @@ def palavras(n):
     return " ".join(re.sub(r"[^a-z0-9]+", " ", "".join(c for c in s if not unicodedata.combining(c))).split())
 
 
+def _is_name(v):
+    return isinstance(v, str) and 2 <= len(v) <= 40 and v == v.strip() and v.isprintable() and "<" not in v
+
+
+def check_table(data):
+    """Confere a tabela ({"servicos": [{nome, palavras, exatas?, saida?}], "iguais": {o outro nome: o nome}}); levanta ValueError."""
+    rows, same = (data.get("servicos"), data.get("iguais")) if isinstance(data, dict) else (None, None)
+    if not isinstance(rows, list) or not FEWEST_KNOWN <= len(rows) <= MAX_KNOWN or not all(isinstance(r, dict) and _is_name(r.get("nome")) for r in rows) or len({r["nome"] for r in rows}) != len(rows):
+        raise ValueError("os streamings")
+    for r in rows:
+        words, exact = r.get("palavras"), r.get("exatas", [])
+        if not words or not all(isinstance(x, list) and len(x) <= 12 and all(isinstance(w, str) and 3 <= len(w) <= 40 and WORD.fullmatch(w) for w in x) for x in (words, exact)):
+            raise ValueError(f"as palavras de {r['nome']}")
+        if not isinstance(r.get("saida", "ok"), str) or not LEAVING_ID.fullmatch(r.get("saida", "ok")):
+            raise ValueError(f"a saída de {r['nome']}")
+    if not isinstance(same, dict) or not all(isinstance(k, str) and WORD.fullmatch(k) and v in {r["nome"] for r in rows} for k, v in same.items()):
+        raise ValueError("os nomes iguais")
+
+
+def _bundled():
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", f"{TABLE}.json"), encoding="utf-8") as f:
+        return json.load(f)["data"]
+
+
+_now = {"source": []}  # source: os que o TMDB tem no Brasil (services/streaming_list.py)
+
+
+def use_table(data):
+    """Passa a valer esta tabela: a de app/tables ou a mais nova que o data/tables.py baixou."""
+    _now.update(names=[r["nome"] for r in data["servicos"]], same=data["iguais"], alone={w: r["nome"] for r in data["servicos"] for w in r.get("exatas", ())},
+                leaving={r["nome"]: r["saida"] for r in data["servicos"] if r.get("saida")},
+                patterns=[(r["nome"], re.compile("|".join(rf"\b{re.escape(w.rstrip('*'))}" + ("" if w.endswith("*") else r"\b") for w in r["palavras"]))) for r in data["servicos"]])
+
+
+use_table(_bundled())
+
+
+def use_source(names):
+    """Os que o TMDB tem no Brasil. Com poucos dos conhecidos, a lista veio pela metade, e vale a tabela."""
+    names = list(dict.fromkeys(names))
+    _now["source"] = names if len(set(names) & set(_now["names"])) >= FEWEST_KNOWN else []
+
+
+def known():
+    """Os streamings do Brasil que a tela oferece: os da tabela que o TMDB ainda tem e, depois, os que só ele conhece. Sem a lista dele, os da tabela."""
+    source = _now["source"]
+    return ([n for n in _now["names"] if n in source] + [n for n in source if n not in _now["names"]])[:MAX_KNOWN] if source else list(_now["names"])
+
+
+def table_names():
+    return _now["names"]
+
+
+def leaving_ids():
+    """{o nome daqui: o nome no Movie of the Night}"""
+    return _now["leaving"]
+
+
 def nome_servico(n):
-    return IGUAIS.get(palavras(n), n)
+    return _now["same"].get(palavras(n), n)
+
+
+def recognize(name):
+    """O nome daqui de um serviço que o TMDB chama de outro jeito («Amazon Prime Video» é o Prime Video); vazio no que a tabela não tem."""
+    words = palavras(name)
+    return _now["same"].get(words) or _now["alone"].get(words) or next((n for n, pattern in _now["patterns"] if pattern.search(words)), "")
 
 
 def de_assinaturas(nomes, outros=()):
@@ -41,13 +97,13 @@ def de_assinaturas(nomes, outros=()):
     achou = []
     for n in nomes:
         p = palavras(n)
-        achou += [s for s, r in SERVICOS if re.search(r, p)]
+        achou += [s for s, pattern in _now["patterns"] if pattern.search(p)]
         resto = " ".join(x for x in p.split() if x not in GENERICAS)
-        if resto in SOZINHOS:
-            achou.append(SOZINHOS[resto])
+        if resto in _now["alone"]:
+            achou.append(_now["alone"][resto])
         achou += [s for s in outros if len(palavras(s)) > 3 and f" {palavras(s)} " in f" {p} "]
     achou = set(achou)
-    return [s for s in dict.fromkeys(list(CONHECIDOS) + sorted(outros)) if s in achou]
+    return [s for s in dict.fromkeys(known() + _now["names"] + sorted(outros)) if s in achou]
 
 
 def limpar_decisoes(v):
@@ -68,14 +124,15 @@ def limpar_nomes(v):
 def da_casa(ajustes):
     """Os marcados: o que a pessoa decidiu e, no que ela não tocou, o que o GerencIA diz."""
     decididos, gerencia = ajustes.get("servicos") or {}, ajustes.get("servicos_gerencia") or []
-    return [n for n in dict.fromkeys(list(CONHECIDOS) + list(gerencia) + list(decididos)) if decididos.get(n, n in gerencia)]
+    return [n for n in dict.fromkeys(known() + list(gerencia) + list(decididos)) if decididos.get(n, n in gerencia)]
 
 
 def todos(ajustes, titulos):
     """Os botões das Opções: os conhecidos do Brasil e, em ordem alfabética, os outros dos títulos da casa, do GerencIA e das decisões."""
     outros = {n for t in titulos for k in ("assinatura", "gratis") for n in (t.get("onde") or {}).get(k) or []}
     outros |= set(ajustes.get("servicos_gerencia") or []) | {n for n, on in (ajustes.get("servicos") or {}).items() if on}
-    return (list(CONHECIDOS) + sorted(outros - set(CONHECIDOS), key=palavras))[:MAX_SERVICOS]
+    first = known()
+    return (first + sorted(outros - set(first), key=palavras))[:MAX_SERVICOS]
 
 
 def conexao(arq):

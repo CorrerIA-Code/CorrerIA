@@ -15,10 +15,9 @@ export async function loadVoice(fresh = false) {
   const slot = $('#view [data-slot="voice-panel"]'); // Integrações aberta antes da resposta: não fica em "Verificando…"
   if (slot) renderVoicePanel(slot);
 }
-// O Gemini do CorrerIA na Fala para texto (e o ChatGPT); a tela diz para onde o áudio vai
-const FALA_FORA = { "correria.gemini": "O áudio vai para o Google. No nível grátis, o Google usa o áudio para melhorar os produtos dele.", "correria.chatgpt": "O áudio vai para a OpenAI." };
 export function renderVoicePanel(slot) {
   const v = S.voice, engines = (v && v.engines) || [], sel = (v && v.selected) || "";
+  const { notice } = engines.find((e) => e.id === sel) || {}; // para onde o áudio vai, nas do CorrerIA
   // Os mesmos textos dos outros apps da família: quem transcreve, a Fala para texto (com Automático, que diz qual é), Verificar de novo e, sem fala
   // para texto, Como configurar. Só aqui: sem uma IA que responda, o app separa os itens sozinho, e a linha diz
   const split = v && v.ready && aiCache.data && !aiCache.data.ready ? " Sem a IA, o InventarIA separa os itens pelas vírgulas." : "";
@@ -28,7 +27,7 @@ export function renderVoicePanel(slot) {
       ${engines.length ? /* O nome em cima, a caixa embaixo */ html`<li class="campo-li"><div class="field"><label for="voice-stt" id="voice-stt-l">${oti("mic")}Fala para texto</label><select id="voice-stt" class="select" data-input="voice-stt">
           <option value="">Automático${!sel && v.ready && innerWidth >= 384 ? `: ${emTexto(v.name || v.engine)}` : "" /* num celular estreito o nome não cabe na caixa: a linha de cima já diz quem transcreve */}</option>
           ${engines.map((e) => html`<option value="${e.id}" .selected=${live(e.id === sel)}>${e.name}</option>`)}
-        </select>${FALA_FORA[sel] && !v.missing ? html`<p class="help">${FALA_FORA[sel]}</p>` : ""}</div></li>` : ""}
+        </select>${notice && !v.missing ? html`<p class="help">${notice}</p>` : ""}</div></li>` : ""}
       <li class="oa-fim"><div class="oa"><button class="btn" data-act="voice-refresh">${ic("refresh")}Verificar de novo</button></div></li></ul>
       ${v && !v.ready && !v.fora ? html`<div class="steps-box"><b>Como configurar</b><ol class="steps">${!daCasa().ha ? passosDe(daCasa().passosFala) : html`
         <li>Com o <a class="site" href="https://www.nabucasa.com/" target="_blank" rel="noopener noreferrer">Home Assistant Cloud</a>, a fala para texto já vem pronta.</li>

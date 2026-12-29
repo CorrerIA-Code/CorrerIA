@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.209.0
+
+- **Falar**: embaixo do Gemini, a frase diz também o que o Google faz com o áudio no nível pago.
+
 ## 2.208.0
 
 - **Garantia do serviço**: os 90 dias que a lei dá para reclamar vêm de uma tabela. Se a lei mudar, o prazo novo chega sem versão nova. O dia e a fonte ficam em **Mais › Configurações › Dados › Tabelas**, com o **Quem consertou** ligado.
