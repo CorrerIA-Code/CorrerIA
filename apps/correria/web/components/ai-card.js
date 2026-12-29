@@ -54,7 +54,7 @@ export function cardIA(e) {
   // A chave Usar IA; desligada, some o resto deste cartão, a Memória da IA, o Falar, o Uso da IA, o Resumo, as Rondas e a Conversa
   const on = e.ia_on !== false;
   // Cada frase embaixo de uma chave diz o que a pessoa ganha ao ligar, como no ResolvIA
-  const chave = html`<div class="linha-sw" id="ia-chave"><div>${tituloLinha('sparkles', 'Usar IA')}<span>Você conversa com os módulos aqui e no WhatsApp e usa o Resumo e as Rondas.</span></div>
+  const chave = html`<div class="linha-sw" id="ia-chave"><div>${tituloLinha('sparkles', 'Usar IA')}<span>Você conversa com os módulos aqui, no WhatsApp e no Telegram, e usa o Resumo e as Rondas.</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="ia-ligar" role="switch" aria-checked="${on}" aria-label="Usar IA"></button></div>`;
   if (!on) return html`<section class="card" id="ia">${cab('sparkles', 'IA')}${chave}</section>`;
   return html`<section class="card" id="ia">${cab('sparkles', 'IA')}${chave}<div class="sub-op"><div class="sub-box">${stQuem || st}
@@ -159,11 +159,12 @@ export function cardFalar(e) {
   const f = e.fala_tela || {}, w = e.fala || {}, escolha = e.fala_escolha || '', ops = f.opcoes || [];
   const st = f.pronta ? ['', 'Pronto para ouvir', `Transcreve com ${emTexto(f.nome || 'a fala para texto do Home Assistant')}.${f.escolha_sumiu ? ' O escolhido não foi encontrado: usando o automático.' : ''}`]
     : ['erro', 'Sem fala para texto', f.sem_motor ? 'Veja abaixo como ligar.' : f.motivo || ''];
-  // os áudios do WhatsApp (OGG) podem não servir no motor do microfone: só diz quando o WhatsApp está ligado e não dá
-  const wa = (e.config || {}).whatsapp && f.pronta && w.pronta === false ? html`<div class="status manual"><span><b>Áudios do WhatsApp</b> · ${w.motivo || ''}</span></div>` : '';
+  // os áudios do WhatsApp e do Telegram (OGG) podem não servir no motor do microfone: só diz quando um deles está ligado e não dá
+  const from = [(e.config || {}).whatsapp && 'do WhatsApp', (e.telegram || {}).on && 'do Telegram'].filter(Boolean).join(' e ');
+  const wa = from && f.pronta && w.pronta === false ? html`<div class="status manual"><span><b>Áudios ${from}</b> · ${w.motivo || ''}</span></div>` : '';
   const auto = f.automatico ? `: ${emTexto(f.automatico)}` : '';
   return html`<section class="card" id="falar">${cab('mic', 'Falar')}
-      <p class="lead">Quem transforma a fala em texto, no microfone da Conversa e nos áudios do WhatsApp.</p>
+      <p class="lead">Quem transforma a fala em texto, no microfone da Conversa e nos áudios do WhatsApp e do Telegram.</p>
       <div class="status ${st[0]}"><span><b>${st[1]}</b>${st[2] ? ` · ${st[2]}` : ''}</span></div>${wa}
       ${ops.length ? html`<div class="campo">${rotulo('f-fala', 'mic', 'Fala para texto')}<select id="f-fala" class="inp" data-fala aria-label="Fala para texto">
         <option value="" .selected=${live(!escolha)}>Automático${auto}</option>${ops.map(o => html`<option value="${o.id}" .selected=${live(o.id === escolha)}>${o.nome}</option>`)}</select>${FALA_FORA[escolha] && !f.escolha_sumiu ? html`<span class="dica">${FALA_FORA[escolha]}</span>` : ''}</div>` : ''}

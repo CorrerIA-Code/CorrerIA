@@ -26,10 +26,10 @@ class ChamarIA(Cenario):
         import tempfile
         from unittest import mock
         M = S.ai_memory
-        arq = os.path.join(tempfile.mkdtemp(), "familia", "ai_memory.json")
+        arq = os.path.join(tempfile.mkdtemp(), "familia", "memoria_ia.json")
         M._GUARDADO.clear()
         self.addCleanup(M._GUARDADO.clear)
-        self.assertTrue(S.MEMORIA_ARQ.endswith(os.path.join("familia", "ai_memory.json")))
+        self.assertTrue(S.MEMORIA_ARQ.endswith(os.path.join("familia", "memoria_ia.json")))
         with mock.patch.object(S, "MEMORIA_ARQ", arq), mock.patch.object(S, "correria_ligada", return_value=False):
             self.assertEqual(S.lembrancas_da_casa(), "", "sem nada na memória, nada")
             self.assertEqual(S.memoria_mudar({"acao": "nova", "texto": "  Café é   sempre o Pilão "}, "Ana")["lista"][0]["texto"], "Café é sempre o Pilão")
@@ -227,7 +227,7 @@ class Conversa(Cenario):
         self.assertEqual(p[3], {"text": S.IA_SO_MATERIAL + "\n\nprocure", "agent_id": "conversation.gemini"})
         import tempfile
         from unittest import mock
-        arq = os.path.join(tempfile.mkdtemp(), "familia", "ai_memory.json")
+        arq = os.path.join(tempfile.mkdtemp(), "familia", "memoria_ia.json")
         S.ai_memory._GUARDADO.clear()
         self.addCleanup(S.ai_memory._GUARDADO.clear)
         with mock.patch.object(S, "MEMORIA_ARQ", arq):

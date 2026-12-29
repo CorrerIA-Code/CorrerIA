@@ -180,7 +180,7 @@ class NaTela(unittest.TestCase):
     tearDownClass = classmethod(T.TestTela.tearDownClass.__func__)
     setUp = T.TestTela.setUp
     abrir, viu, config, padrao = M.Mais.abrir, M.Mais.viu, M.Mais.config, T.TestTela.padrao
-    TODOS = ["exportar", "backup", "assistidos", "importar", "versoes", "onde", "zerar"]
+    TODOS = ["exportar", "backup", "tabelas", "assistidos", "importar", "versoes", "onde", "zerar"]
 
     def na_casa(self, usuario, largura=390, estado=None, dados=True):
         """O OdisseIA dentro do Home Assistant, com essa pessoa: o quadro do app, já em Configurações › Dados."""
@@ -253,8 +253,8 @@ class NaTela(unittest.TestCase):
         for largura in (320, 390, 1280):
             with self.subTest(largura=largura):
                 app = self.na_casa({"id": "u-beto", "is_admin": False}, largura)
-                self.assertEqual(self.cartoes(app), ["exportar", "backup", "assistidos", "onde"], "o Importar o que já vi só acrescenta: é de todos")
-                self.assertEqual([t.strip() for t in app.locator("#app .card:not(#assistidos) .btn").all_inner_texts()], ["Baixar ZIP", "Baixar Excel", "Criar backup"])
+                self.assertEqual(self.cartoes(app), ["exportar", "backup", "tabelas", "assistidos", "onde"], "o Importar o que já vi só acrescenta: é de todos")
+                self.assertEqual([t.strip() for t in app.locator("#app .card:not(#assistidos) .btn").all_inner_texts()], ["Baixar ZIP", "Baixar Excel", "Criar backup", "Atualizar agora"])
                 self.assertNotRegex(app.locator("#app").inner_text(), "Apagar tudo|Importar(?! o que já vi)|Versões anteriores|Ver backups")
                 # os dois na mesma hora: a tela se redesenha logo depois de abrir, e um botão que já saiu mede zero
                 bt, cartao = app.evaluate("() => ['#backup .btn', '#backup'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.width]; })")

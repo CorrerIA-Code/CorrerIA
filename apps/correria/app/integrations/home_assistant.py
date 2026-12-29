@@ -118,8 +118,11 @@ def pessoa_do_numero(numero, c=None):
     """Quem é esse número (só as pessoas com número cadastrado conversam): {id, nome} ou None."""
     c = c or config.ler_config()
     pid = next((k for k, v in c["pessoas"].items() if whatsapp.mesmo_numero(v, numero)), None)
-    if not pid:
-        return None
+    return person_by_id(pid) if pid else None
+
+
+def person_by_id(pid):
+    """{id, nome} desta pessoa; quem saiu da casa fica com o nome tirado do id."""
     nome = next((p["nome"] for p in pessoas_ha() if p["id"] == pid), None) or pid[7:].replace("_", " ").title()
     return {"id": pid, "nome": nome}
 

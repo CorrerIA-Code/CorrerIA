@@ -98,7 +98,7 @@ class TestApi(unittest.TestCase):
         self.assertEqual(Y.buscar(CHAVE, "   "), [])
         with self.assertRaisesRegex(Y.ErroYouTube, "Integrações › YouTube"):
             Y.buscar("", "pão")
-        for chave, motivo in (("errada" + "x" * 20, "não vale"), ("cota", "cota do dia"), ("desligada" + "x" * 20, "não está ativada"),
+        for chave, motivo in (("errada" + "x" * 20, "não vale"), ("cota", "buscas do dia"), ("desligada" + "x" * 20, "não está ativada"),
                               ("quebrada" + "x" * 20, "erro 500")):
             with self.assertRaisesRegex(Y.ErroYouTube, motivo):
                 Y.buscar(chave, "pão")
@@ -125,7 +125,7 @@ class TestApi(unittest.TestCase):
         d = os.path.join(S.DATA_DIR, "yt-teste")
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(d)
-        yt = Y.YouTube(os.path.join(d, "youtube.json"), S.gravar_arquivo, S.log)
+        yt = Y.YouTube(os.path.join(d, "youtube.json"), S.gravar_arquivo, S.log, lambda used: {"usadas": used, "limite": 100, "restam": max(0, 100 - used)})
         self.assertEqual(yt.recentes(), [])
         v = yt.abrir({"link": f"https://youtu.be/{V1}"}, "2026-12-01T10:00:00")
         self.assertEqual((v["titulo"], v["canal"], v["embutivel"], v["link"]), ("Vídeo de teste da Ana", "Canal da Ana", True, f"https://www.youtube.com/watch?v={V1}"))
@@ -284,6 +284,30 @@ class TestServidor(unittest.TestCase):
         self.assertEqual(S.mudar_opcoes({"youtube": False}), "Opções mudadas: o YouTube da Tela cheia desligado.")
         self.assertFalse(S.ler_config()["youtube_on"])
         self.assertIn("youtube", S.MUDAR_OPCOES_F["entrada"]["properties"])
+
+
+class TestLimit(TestServidor):
+    def limit(self):
+        return S.estado()["youtube"]["cota"]
+
+    def test_the_limit_of_the_table_and_of_the_person(self):
+        S.salvar_config({"cheia": True, "quadros_on": True, "youtube_on": True, "youtube_chave": CHAVE})
+        self.assertEqual(self.limit(), {"usadas": 0, "limite": 100, "restam": 100, "padrao": 100, "gratis": 100})
+        S.salvar_config({"youtube_limite": 2})
+        self.assertEqual((self.limit()["limite"], self.limit()["proprio"]), (2, 2))
+        for _ in range(2):
+            self.assertEqual(self.get("/api/youtube/buscar?q=pao")[0], 200)
+        asked = len(self.yt.pedidos)
+        st, r = self.get("/api/youtube/buscar?q=pao")
+        self.assertEqual((st, r["erro"], len(self.yt.pedidos)), (400, Y.QUOTA_ENDED, asked), "no limite, nem pergunta")
+        with self.assertRaisesRegex(Y.ErroYouTube, "colar o link funciona"):
+            S.YT.usar({"busca": "pão"}, CHAVE, S.agora_iso())
+        for wrong in (0, -1, "muito", True, 10**9):
+            with self.assertRaises(ValueError):
+                S.salvar_config({"youtube_limite": wrong})
+        S.salvar_config({"youtube_limite": None})
+        self.assertEqual(self.limit()["restam"], 98, "vazio, o da tabela")
+        self.assertTrue(S.mexe_em_chave({"youtube_limite": 5}), "só quem administra")
 
 
 class TestFerramentasSemServidor(unittest.TestCase):

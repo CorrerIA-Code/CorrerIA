@@ -52,7 +52,7 @@ export function escolhaTempo(k) {
 export function cardConversas() {
   // O que a opção faz vai no lead, em cima do campo; embaixo, nada
   return html`<section class="card" id="conversas-velhas">${cab('conversas', 'Conversas')}
-      <p class="lead">Apaga sozinho as conversas paradas, da tela e do WhatsApp.</p>
+      <p class="lead">Apaga sozinho as conversas paradas, da tela, do WhatsApp e do Telegram.</p>
       <div class="campo">${tituloLinha('clock', 'Guardar as conversas por')}
         ${escolhaTempo('apagar_dias')}</div></section>`;
 }
@@ -154,7 +154,7 @@ export function cardRondas(e) {
   const nome = id => ((S.rondas || []).find(r => r.id === id) || {}).nome || id;
   const ult = pedacos(H.map(x => html`<li><b>${x.onde || nome(x.ronda)}</b><span>${dataCurta(x.em)}${x.pessoa ? ' · ' + emTexto(x.pessoa) : ''}</span></li>`));
   // Desligadas, só a chave
-  const chave = html`<div class="linha-sw" id="rondas-chave"><div>${tituloLinha('ronda', 'Usar as Rondas')}<span>Um roteiro de perguntas pelos módulos, para não esquecer nada da casa, na Conversa e no WhatsApp.</span></div>
+  const chave = html`<div class="linha-sw" id="rondas-chave"><div>${tituloLinha('ronda', 'Usar as Rondas')}<span>Um roteiro de perguntas pelos módulos, para não esquecer nada da casa, na Conversa, no WhatsApp e no Telegram.</span></div>
         <button class="sw${R.escolha ? ' on' : ''}" data-a="rondas-ligar" role="switch" aria-checked="${!!R.escolha}" aria-label="Usar as Rondas"></button></div>`;
   if (!R.ligado) return html`<section class="card" id="rondas">${cab('ronda', 'Rondas')}${chave}</section>`;
   return html`<section class="card" id="rondas">${cab('ronda', 'Rondas')}${chave}

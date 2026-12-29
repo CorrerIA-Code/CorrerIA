@@ -14,11 +14,12 @@ import contextlib
 
 # O que entra, nesta ordem; o que não existe fica de fora. O lembrancas.json só vem de um backup antigo: ao voltar, o servidor leva as
 # frases para a memória de todos os apps
-ARQUIVOS = ("config.json", "conversas.json", "mcp.json", "rondas.json", "rondas_minhas.json", "ronda_pulos.json", "lembrancas.json", "uso_ia.json", "youtube.json", "custo_ia.json", "planilhas.json", "gov_mailbox.json", "agendas.json", "rastreio.json")
+ARQUIVOS = ("config.json", "conversas.json", "mcp.json", "rondas.json", "rondas_minhas.json", "ronda_pulos.json", "lembrancas.json", "uso_ia.json", "youtube.json", "custo_ia.json", "planilhas.json", "emails_gov.json", "agendas.json", "rastreio.json")
 # O que o Começar do zero apaga: as conversas, as rondas, o Uso da IA, as encomendas e as escolhas das planilhas, dos e-mails do governo e das agendas (o
 # login do Google, a chave do rastreio e o que chegou por e-mail saem junto, pelo servidor, e nunca entram no arquivo). Ficam as configurações e as IAs
 # conectadas. A Memória da IA não é daqui (é de todos os apps, na pasta share): não entra no arquivo nem é apagada.
-DO_ZERO = ("conversas.json", "rondas.json", "rondas_minhas.json", "ronda_pulos.json", "uso_ia.json", "planilhas.json", "gov_mailbox.json", "agendas.json", "rastreio.json")
+DO_ZERO = ("conversas.json", "rondas.json", "rondas_minhas.json", "ronda_pulos.json", "uso_ia.json", "planilhas.json", "emails_gov.json", "agendas.json", "rastreio.json")
+MISNAMED = {"emails_gov.json": "gov_mailbox.json"}  # o nome errado com que umas versões de 29/12/2026 puseram no backup
 MANIFESTO = "correria.json"
 MAX_ZIP = 30 * 1024 * 1024       # o arquivo que chega
 MAX_ARQUIVO = 25 * 1024 * 1024   # cada arquivo dentro dele, aberto
@@ -76,9 +77,10 @@ def ler_zip(dados):
             raise ErroDados(NAO_E)
         arquivos = {}
         for nome in ARQUIVOS:
-            if nome not in nomes:
+            no_zip = nome if nome in nomes else MISNAMED.get(nome)
+            if no_zip not in nomes:
                 continue
-            texto = _do_zip(z, nome)
+            texto = _do_zip(z, no_zip)
             if not isinstance(json.loads(texto), dict):
                 raise ErroDados("O arquivo está danificado. Exporte de novo e tente outra vez.")
             arquivos[nome] = texto

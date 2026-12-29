@@ -45,6 +45,7 @@ async function iniciar() {
     S.correriaUso = st.correria_uso || null;
     S.atalho = st.atalho || null;
     S.luzFixo = st.energia_auto || '';
+    S.energyTariff = st.energy_tariff || null;
     useHolidays(st.holiday_rules);
     definirFeriados(st.feriados);  // Os da BrasilAPI
     S.pessoasCor = Array.isArray(st.pessoas_cor) ? st.pessoas_cor : [];  // As cores das pessoas (CronologIA)

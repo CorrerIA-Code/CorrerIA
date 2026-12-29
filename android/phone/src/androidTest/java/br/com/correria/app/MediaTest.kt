@@ -57,8 +57,7 @@ class MediaTest : PhoneTestBase() {
             jpeg(i.getParcelableExtra(MediaStore.EXTRA_OUTPUT)!!)
             null
         }
-        find(By.text("Tirar foto")).click()
-        waitForOutput("take: foto-")
+        tapFor("Tirar foto", "take: foto-")
         // o campo de uma foto: a galeria, com a câmera ao lado
         val requests = mutableListOf<Intent>()
         var answer = Intent()
@@ -67,22 +66,19 @@ class MediaTest : PhoneTestBase() {
             answer
         }
         answer = Intent().setData(addToGallery("festa.jpg"))
-        find(By.text("Uma foto")).click()
-        waitForOutput("photo: festa.jpg image/jpeg")
+        tapFor("Uma foto", "photo: festa.jpg image/jpeg")
         val single = requests.last()
         assertEquals("image/*", single.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!.type)
         assertEquals(MediaStore.ACTION_IMAGE_CAPTURE, (single.getParcelableArrayExtra(Intent.EXTRA_INITIAL_INTENTS)!!.single() as Intent).action)
         // várias de uma vez
         val two = listOf(addToGallery("nota-1.jpg"), addToGallery("nota-2.jpg"))
         answer = Intent().apply { clipData = ClipData.newUri(ctx.contentResolver, "fotos", two[0]).apply { addItem(ClipData.Item(two[1])) } }
-        find(By.text("Várias fotos")).click()
-        waitForOutput("nota-1.jpg image/jpeg")
+        tapFor("Várias fotos", "nota-1.jpg image/jpeg")
         waitForOutput("nota-2.jpg image/jpeg")
         assertTrue(requests.last().getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false))
         // um arquivo que não é foto: sem a câmera
         answer = Intent().setData(two[0])
-        find(By.text("Anexar arquivo")).click()
-        waitForOutput("attachment: ")
+        tapFor("Anexar arquivo", "attachment: ")
         assertNull(requests.last().getParcelableArrayExtra(Intent.EXTRA_INITIAL_INTENTS))
         assertEquals("application/zip application/json", requests.last().getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!.getStringArrayExtra(Intent.EXTRA_MIME_TYPES)!!.joinToString(" "))
     }

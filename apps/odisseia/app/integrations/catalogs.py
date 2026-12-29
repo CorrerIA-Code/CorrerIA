@@ -10,8 +10,9 @@ from integrations import book_search as L
 from services import title_rules as R
 from integrations import tmdb as T
 from services import covers
+from data import tables
 import settings
-from shared import safe_files
+from shared import google_limits, safe_files
 
 # ---------------------------------------------------------------- a chave do TMDB e a conta do IGDB (só em /data, nunca na tela)
 
@@ -122,7 +123,7 @@ def cliente_gb():
 
 ESTADO_GB = {"erro": "", "em": ""}
 GB_PAUSA = {"ate": 0.0}  # a cota sem chave acabou: a busca pelo nome vai direto à Open Library por meia hora
-GB_LIMITE_DIA = 1000
+GB_ENDED = "As buscas de livros no Google chegaram ao limite do dia. Amanhã voltam."
 _GB_COTA_TRAVA = threading.Lock()
 
 
@@ -138,7 +139,7 @@ def gb_cota():
     except (OSError, ValueError):
         d = {}
     usadas = int(d.get("usadas") or 0) if isinstance(d, dict) and d.get("dia") == dia else 0
-    return {"usadas": usadas, "limite": GB_LIMITE_DIA, "restam": max(0, GB_LIMITE_DIA - usadas)}
+    return tables.LIMITS.quota(usadas, segredos().get("google_books_limite"))
 
 
 def _gb_contar():
@@ -149,6 +150,9 @@ def _gb_contar():
 
 
 def gb_fez(fn, *args):
+    """O pedido ao Google Books, contado no dia; com a chave da casa, no limite, nem pergunta."""
+    if chave_gb() and not gb_cota()["restam"]:
+        raise L.ErroLivros(GB_ENDED)
     try:
         r = fn(*args)
         _gb_contar()
@@ -166,7 +170,15 @@ def estado_gb():
 
 
 def salvar_gb(corpo):
-    """A chave do Google Books (testada antes de guardar); vazia, apaga (volta a cota sem chave)."""
+    """A chave do Google Books (testada antes de guardar); vazia, apaga (volta a cota sem chave). Com {"limite"}, só o limite de buscas por dia que a pessoa pôs
+    (None: o da tabela)."""
+    if "limite" in corpo:
+        if corpo["limite"] is not None and not google_limits.own_limit(corpo["limite"]):
+            raise ValueError(google_limits.TOO_FAR)
+        s = segredos()
+        s["google_books_limite"] = corpo["limite"]
+        safe_files.gravar(settings.SEGREDOS_ARQ, json.dumps({k: v for k, v in s.items() if v is not None}), 0o600)
+        return estado_gb()
     chave = " ".join(str(corpo.get("chave") or "").split())
     if not chave:
         guardar_gb("")

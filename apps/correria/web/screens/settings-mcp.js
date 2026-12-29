@@ -91,11 +91,11 @@ export function cardMcp(e) {
 
 const TIPO = { recebida: ['entra', 'Recebida'], enviada: ['sai', 'Enviada'], bloqueada: ['ban', 'Número sem cadastro'], erro: ['alert', 'Erro'], mcp: ['plug', 'Conector MCP'] };
 // limpar: o Limpar no fim da lista (no cabeçalho, o título passaria por baixo dele)
-function listaMsgs(R, vazio, limpar) {
+export function listaMsgs(R, vazio, limpar) {
   return R.length ? html`<div class="msgs">${R.map(r => {
     const [icone, rot] = TIPO[r.tipo] || ['chat', r.tipo];
     return html`<div class="msg ${r.tipo}"><span class="msg-ic" title="${rot}">${ic(icone, 'ic-s')}</span><div>
-        <div class="msg-t"><b>${r.quem}${r.tipo === 'bloqueada' ? ' · sem cadastro' : ''}</b><time datetime="${r.em}">${horaCurta(r.em)}</time></div>
+        <div class="msg-t"><b>${r.quem}${r.tipo === 'bloqueada' ? (r.canal === 'telegram' ? ' · não conversa' : ' · sem cadastro') : ''}</b><time datetime="${r.em}">${horaCurta(r.em)}</time></div>
         <p>${r.texto}${r.app && r.tipo === 'mcp' ? html` <small>· ${r.app}</small>` : ''}</p></div></div>`;
   })}</div>
       <div class="dados-acoes"><button class="btn perigo" data-a="limpar" data-v="${limpar}">${ic('trash', 'ic-s')}Limpar</button></div>` : html`<p class="vazio">${vazio}</p>`;

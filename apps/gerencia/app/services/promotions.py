@@ -93,7 +93,7 @@ def ler_pagina_promo(serv, d, velho=None):
     texto = promotion_search.texto_pagina(pagina)
     trechos = promotion_search.trechos(texto)
     if not trechos:  # o preço pode só aparecer num navegador; sem ele, a IA busca na web
-        pronta, falta = page_browser.try_read(url_promo(serv), "Promoções", pagina)
+        pronta, falta = page_browser.read_ready(url_promo(serv), "Promoções", pagina)
         base.update(falta)
         texto = promotion_search.texto_pagina(pronta) if pronta else texto
         trechos = promotion_search.trechos(texto)

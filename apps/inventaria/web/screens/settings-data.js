@@ -9,6 +9,7 @@ import { administra } from "../shared/home-assistant.js";
 import { daCasa } from "../shared/house.js";
 import { attrs, html, keyed, pedacos } from "../shared/lit.js";
 import { naoAbriu } from "./home.js";
+import { tablesPanel } from "./official-tables.js";
 import { moreIntegrations, switchHtml } from "./settings-integrations.js";
 import { moreOptions } from "./settings-options.js";
 import { moreLook } from "./settings.js";
@@ -64,6 +65,7 @@ function moreData() {
       <div data-slot="backups"><p class="muted">Carregando backups…</p></div>
       <ul class="opts"><li><div class="ot"><b id="bk-auto-h">${oti("calendar-clock")}Criar backup sozinho</b><span>Um por semana. Ficam os 10 últimos.</span></div><div class="oa">${switchHtml("bk-auto", S.settings.backup_auto !== false, "bk-auto-h")}</div></li></ul>
     </section>
+    ${tablesPanel()}
     <section class="panel" id="p-apagados">
       <h2>${secIc("rotate-ccw")}Apagados</h2>
       <p class="lead">Os itens e os cômodos apagados ficam aqui por 30 dias.</p>

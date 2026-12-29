@@ -111,7 +111,7 @@ def conferir_fonte(serv, d):
     texto = subscription_tips.html_texto(pagina)
     trechos = subscription_tips.trechos_preco(texto)
     if not trechos and usage.ia_ligada(d):  # os preços podem só aparecer num navegador
-        pronta, falta = page_browser.try_read(serv["url"], "Dicas", pagina)
+        pronta, falta = page_browser.read_ready(serv["url"], "Dicas", pagina)
         if falta:
             return {**base, "status": "sem_navegador"}
         texto = subscription_tips.html_texto(pronta) if pronta else texto

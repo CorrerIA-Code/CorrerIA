@@ -1,6 +1,7 @@
 """As tabelas de Dados › Tabelas (services/official_tables.py): o que confere cada uma, a nova que chega pela internet e vale na hora, e o Atualizar agora. O
 servidor das tabelas é de mentira."""
 import copy
+from datetime import date, timedelta
 import unittest
 import unittest.mock as mock
 
@@ -66,13 +67,23 @@ class Refresh(Rotas):
     def test_o_atualizar_agora(self):
         S, day = self.S, self.S.hoje_br()
         shown = self.pede("GET", "/api/estado")[1]["tabelas"]
-        self.assertEqual([t["nome"] for t in shown], ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias"])
-        self.assertTrue(all(t["fonte"].startswith("https://www.gov.br/") for t in shown))
-        self.assertEqual(self.pede("POST", "/api/tabelas", {}), (200, {"changed": [], "failed": 3, "tables": shown}), "sem internet, fica a que estava")
+        self.assertEqual([t["nome"] for t in shown], ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google"])
+        self.assertTrue(all(t["fonte"].startswith("https://www.gov.br/") for t in shown[:3]))
+        self.assertEqual(self.pede("POST", "/api/tabelas", {}), (200, {"changed": [], "failed": 4, "tables": shown}), "sem internet, fica a que estava")
         self.assertTrue(S.confere("Losartana 50 mg"))
         for name in S.TITLES:
             self.site.tables[name] = bundled(name)
         self.assertEqual(self.pede("POST", "/api/tabelas", {})[1], {"changed": [], "failed": 0, "tables": shown})
+        # os limites relidos com os mesmos números só mudam o dia; com outro número, valem na hora
+        google = self.site.tables["google-limits"]
+        google["updated"] = day
+        for row in google["data"]["servicos"].values():
+            row["lido"] = day
+        done = self.pede("POST", "/api/tabelas", {})[1]
+        self.assertEqual((done["changed"], done["tables"][3]["conferida"]), ([], day))
+        google["updated"] = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
+        google["data"]["servicos"]["lojas_texto"]["gratis"] = 500
+        self.assertEqual((self.pede("POST", "/api/tabelas", {})[1]["changed"], S.google_quota.state("lojas")["limite"]), (["Limites do Google"], 450))
         # a lista nova, sem a losartana e com o mês novo, vale na hora, sem reiniciar
         new = self.site.tables["popular-pharmacy"]
         new["updated"] = day

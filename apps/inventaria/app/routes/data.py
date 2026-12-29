@@ -6,11 +6,19 @@ import tempfile
 import zipfile
 from datetime import datetime
 
-from data import backup, files, restore, store
+from data import backup, files, restore, store, tables
 from helpers import dates
 from integrations import apps as integrations_apps, economia, resolvia
 from services import attachments as services_attachments, deleted
 import settings
+
+
+def r_tables(h, query):
+    h.send_json({"tables": tables.LIMITS.for_screen()})
+
+
+def r_tables_refresh(h, query):
+    h.send_json(tables.LIMITS.refresh_now())
 
 
 def r_export(h, kind, query):

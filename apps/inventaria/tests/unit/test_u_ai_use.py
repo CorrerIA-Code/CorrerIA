@@ -484,10 +484,10 @@ class PerguntaEmTexto(ComHA):
         import os, tempfile
         import unittest.mock as mock
         M = S.ai_memory
-        arq = os.path.join(tempfile.mkdtemp(), "familia", "ai_memory.json")
+        arq = os.path.join(tempfile.mkdtemp(), "familia", "memoria_ia.json")
         M._GUARDADO.clear()
         self.addCleanup(M._GUARDADO.clear)
-        self.assertTrue(S.MEMORIA_ARQ.endswith(os.path.join("familia", "ai_memory.json")))
+        self.assertTrue(S.MEMORIA_ARQ.endswith(os.path.join("familia", "memoria_ia.json")))
         with mock.patch.object(S, "MEMORIA_ARQ", arq):
             self.store.settings["correria"] = False
             self.assertEqual((S.lembrancas_da_casa(), S.so_material("x")), ("", S.IA_SO_MATERIAL + "\n\nx"), "sem nada na memória, nada")

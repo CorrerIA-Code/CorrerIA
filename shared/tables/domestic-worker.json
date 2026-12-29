@@ -1,0 +1,11 @@
+{
+ "name": "domestic-worker",
+ "updated": "2026-12-29",
+ "source": "https://www.gov.br/esocial/pt-br/noticias/mudanca-na-data-de-vencimento-do-dae",
+ "about": "A guia mensal do eSocial do empregador doméstico (o DAE): o dia do mês seguinte em que vence, para que lado anda quando não é dia útil e a partir de quantos dias por semana quem trabalha é empregado doméstico (mais de 2, na Lei Complementar 150/2015). desde: o primeiro mês trabalhado em que a regra vale.",
+ "data": {
+  "regras": [
+   {"desde": "2024-03", "dia": 20, "dia_util": "antes", "mais_de_dias": 2}
+  ]
+ }
+}

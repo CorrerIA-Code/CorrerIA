@@ -52,6 +52,7 @@ import "./screens/arrival.js";
 import "./screens/settings-screen.js";
 import "./screens/settings-services.js";
 import "./screens/page-reader.js";
+import "./screens/telegram.js";
 import "./screens/google-outlook.js";
 import "./screens/gov-emails.js";
 import "./screens/find-things.js";

@@ -5,6 +5,7 @@ import http.server
 import io
 import json
 import os
+import sys
 import threading
 import time
 import unittest
@@ -15,7 +16,11 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from support import LojasFalsas, existe, limpa, servidor, tira
+from support import APP, LojasFalsas, existe, limpa, servidor, tira
+
+if APP not in sys.path:
+    sys.path.insert(0, APP)
+from shared import robots  # noqa: E402
 
 LD = """<html><head><script type="application/ld+json">{"@context":"https://schema.org","@graph":[
  {"@type":"Product","name":"Detergente Ypê Neutro 500ml","offers":{"@type":"Offer","price":"2.39","availability":"https://schema.org/InStock"}},
@@ -61,7 +66,7 @@ class PaginasDaLoja(Base):
         S = self.S
         origem = self.lojas.base + "/loja"
         self.lojas.paginas["/loja/busca"] = (200, LD, "text/html")
-        info = {"regras": S.robots_regras("User-agent: *\nDisallow: /busca\n"), "busca": "/busca?q={}"}
+        info = {"regras": robots.parse_rules("User-agent: *\nDisallow: /busca\n"), "busca": "/busca?q={}"}
         self.assertEqual(S.busca_do_site(origem, info, "Detergente"), [], "o robots.txt proíbe a busca")
         self.assertFalse(self.lojas.pedidos_de("/loja/busca"))
         info = {"regras": [], "busca": "/busca?q={}"}

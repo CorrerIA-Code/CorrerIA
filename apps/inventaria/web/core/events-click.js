@@ -17,6 +17,7 @@ import { abrirFichaEm, addWebPhoto } from "../components/web-photos.js";
 import { $, $$, LS, MULTI_PICK, dobraAlto } from "../helpers/format.js";
 import { openAddMenu } from "../screens/add-menu.js";
 import { createBackup, download, eraseAll, openApagados, openBackups, openVersions } from "../screens/backups.js";
+import { refreshTables } from "../screens/official-tables.js";
 import { openCatalog } from "../screens/catalog.js";
 import { openCatName } from "../screens/categories.js";
 import { abrirOrdemGraficos } from "../screens/charts.js";
@@ -322,6 +323,7 @@ document.addEventListener("click", async (e) => {
     } break;
     case "export": download(b.dataset.kind); break;
     case "backup-create": createBackup(b); break;
+    case "tables-refresh": refreshTables(b); break;
     case "versions": openVersions(); break;
     case "dados-entendi": dadosEntendi(); break;
     case "backups": openBackups(); break;

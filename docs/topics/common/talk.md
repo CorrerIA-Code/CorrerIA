@@ -51,7 +51,7 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 ###### Menos: CorrerIA
 - **Gemini pelo CorrerIA** e **ChatGPT pelo CorrerIA**: aparecem com o **CorrerIA** ligado aqui e a chave de cada um lá. Com o Gemini, o áudio vai para o Google; no nível grátis, o Google usa o áudio para melhorar os produtos dele. Com o ChatGPT, o áudio vai para a OpenAI.
 ###### Só: CorrerIA
-- **Gemini API** e **ChatGPT API**: aparecem com a chave de cada um. Valem também para os áudios do WhatsApp. Com o Gemini, o áudio vai para o Google; no nível grátis, o Google usa o áudio para melhorar os produtos dele. Com o ChatGPT, o áudio vai para a OpenAI e custa US$ 0,0045 por minuto.
+- **Gemini API** e **ChatGPT API**: aparecem com a chave de cada um. Valem também para os áudios do WhatsApp e do Telegram. Com o Gemini, o áudio vai para o Google; no nível grátis, o Google usa o áudio para melhorar os produtos dele. Com o ChatGPT, o áudio vai para a OpenAI e custa US$ 0,0045 por minuto.
 ###### Em todos
 
 **Verificar de novo** procura as falas para texto na hora. Sem nenhuma, **Como configurar** mostra os passos: com o Home Assistant Cloud, já vem pronta; sem ele, instale o app Whisper e aceite a integração que o Home Assistant oferecer.

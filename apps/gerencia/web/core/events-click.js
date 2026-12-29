@@ -294,6 +294,7 @@ document.addEventListener('click', ev => {
       energiaAcao(on ? { ligado: false } : { fixo: v('#en-fixo') || '', sensor: v('#en-sensor') || '', preco: v('#en-preco') || '', extra: v('#en-extra') || '', ligado: true }, on ? 'Desligado' : 'Ligado'); break; }
     case 'en-atualizar': toast('Lendo o medidor…'); energiaAcao({ atualizar: true }, 'Conta de luz atualizada'); break;
     case 'en-hora': { const on = !!(S.energia && S.energia.hora && S.energia.hora.ligado); if (!on) toast('Buscando as distribuidoras…'); energiaAcao({ hora: !on }, on ? 'Desligado' : 'Ligado'); break; }
+    case 'en-hour-checked': energiaAcao({ hora_conferida: true }, 'Conferida'); break;
     case 'en-buscar': { const onde = ($('#en-onde') || {}).value || ''; if (S.energia) S.energia.onde = onde; S.enBuscando = true; render(); energiaAcao({ buscar_preco: true, onde }, 'Preço do kWh preenchido'); break; }
     case 'lf-set': LF[el.dataset.k] = v; if (el.dataset.k === 'categoria') LF.catAuto = false; if (el.dataset.k === 'cadaUn') delete LF.erros.cada; if (el.dataset.k === 'repete' && !repeteFixo(LF)) LF.gratisOn = false; pintarFolha(); break;
     case 'lf-pago': LF.pago = !!v; LF.pagoMexido = true; if ((luzTravada(LF) || horaTravada(LF)) && 'valorOrig' in LF) LF.valor = LF.valorOrig; pintarFolha(); break;

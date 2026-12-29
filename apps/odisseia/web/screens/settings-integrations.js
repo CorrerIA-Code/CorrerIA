@@ -10,6 +10,7 @@ import { dia, juntos, ligados, plural } from "../helpers/format.js";
 import { site } from "../shared/ai-usage.js";
 import { daCasa } from "../shared/house.js";
 import { emTexto, html } from "../shared/lit.js";
+import { toast } from "../shared/toast.js";
 import { FALTA, faltaHtml, faltou } from "./home.js";
 import { preOn } from "./prices.js";
 import { temStream } from "./search.js";
@@ -66,6 +67,11 @@ export function omdbCard() {
         <div class="acoes${t.chave ? ' dois' : ''}">${t.chave ? html`<button class="btn out" data-a="omdb-cancel">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="omdb-save">${ic('check', 'ic-s')}Salvar e testar</button></div>`
       : html`<div class="acoes dois"><button class="btn perigo" data-a="omdb-delete">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="omdb-change">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
 }
+async function saveBooksLimit(ev) {
+  const limite = Number(ev.target.value.replace(/\D/g, '')) || null;
+  try { S.e.gb = (await api.post('googlebooks', { limite })).gb; toast(limite ? `Até ${limite.toLocaleString('pt-BR')} buscas por dia` : 'O limite da tabela'); } catch (err) { toast(err.message); }
+  render();
+}
 // Os livros vêm do Google Books (a chave é opcional: sem ela, a cota grátis dividida com todo mundo) e da BrasilAPI
 export function cardGB() {
   const t = S.e.gb, mostrar = !t.chave || S.trocarGB;
@@ -74,7 +80,9 @@ export function cardGB() {
       ${t.chave ? quotaBar(t.cota, 'buscas') : ''}
       ${soDono(mostrar ? html`<div class="campo">${lbl('key', 'Chave de API', 'f-gb')}<input class="inp" id="f-gb" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui"></div>
         <div class="acoes${t.chave ? ' dois' : ''}">${t.chave ? html`<button class="btn out" data-a="gb-cancelar">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="gb-salvar">${ic('check', 'ic-s')}Salvar e testar</button></div>`
-      : html`<div class="acoes dois"><button class="btn perigo" data-a="gb-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="gb-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
+      : html`<div class="campo">${lbl('gauge', 'Limite de buscas por dia', 'f-gb-limit')}<input class="inp" id="f-gb-limit" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="${String((t.cota || {}).padrao || '')}" .value=${String((t.cota || {}).proprio || '')} @change=${saveBooksLimit}>
+          <p class="nota">Vazio, vale o da tabela do Google. O da sua chave aparece em ${site('https://console.cloud.google.com/apis/api/books.googleapis.com/quotas', 'Google Cloud › Cotas')}. Passou dele, o Google só para até o outro dia.</p></div>
+        <div class="acoes dois"><button class="btn perigo" data-a="gb-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="gb-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
 }
 // Cada pessoa entra com a conta dela, e vê só a dela
 function carregarKindle(forcar) {

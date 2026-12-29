@@ -55,5 +55,5 @@ Em **Mais › Configurações › Integrações › Mandar do celular** (desliga
 - **MemorIA** cria uma folha no bloco escolhido no cartão (**Do celular**, de início). Com a **Receita da internet** ligada lá, uma receita vira a folha pronta.
 - **Para mudar o nome**, ou criar um compromisso ou uma tarefa, toque no próprio aviso. O **Desfazer** vale por um dia.
 - **Mais › Do celular** mostra o que falta guardar. Cada pessoa vê só o seu. O que ninguém guardou sai em 7 dias.
-- Vão o link e o texto. Para uma foto ou um PDF, use o clipe da Conversa ou o WhatsApp.
+- Vão o link e o texto. Para uma foto ou um PDF, use o clipe da Conversa, o WhatsApp ou o Telegram.
 - O login precisa ser de uma **Pessoa** do Home Assistant. No site sem ele, basta entrar no aplicativo.

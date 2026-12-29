@@ -651,7 +651,7 @@ O cartão diz por onde começar (até 6 cômodos com rotina atrasada ou manuten�
 - **Pôr o pagamento no GerencIA** cria a conta com o **Valor do dia**, no dia da visita. Precisa da integração com o GerencIA.
 - **O que falta comprar** vem do EconomIA. Ligue lá os **Remédios do CronologIA**, nas Opções, em Reposição.
 
-**Guia do eSocial**: quem trabalha mais de 2 dias por semana na mesma casa é empregado doméstico, e a guia do mês vence no dia 20 do mês seguinte. Se o dia 20 não é dia útil, vence antes. O CronologIA conta os dias na agenda. Quando dão 3 ou mais por semana, em pelo menos 2 semanas do mês, o cartão mostra a guia 7 dias antes de vencer. **Já paguei** tira o aviso.
+**Guia do eSocial**: quem trabalha mais de 2 dias por semana na mesma casa é empregado doméstico, e a guia do mês vence no dia 20 do mês seguinte. Se o dia 20 não é dia útil, vence antes. O dia e a regra vêm da tabela **Guia do eSocial**, que o CronologIA busca todo dia: veja o dia dela em **Mais › Configurações › Dados › Tabelas**, com o **Atualizar agora**. Paga em outro dia? Escreva em **Vencimento da guia do eSocial**. O CronologIA conta os dias na agenda. Quando dão 3 ou mais por semana, em pelo menos 2 semanas do mês, o cartão mostra a guia 7 dias antes de vencer. **Já paguei** tira o aviso.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/bell.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Avisos da agenda no celular
 
@@ -1044,10 +1044,10 @@ Os tipos: Ler mensagem colada, Ler fotos e PDF, Ler anexo de conta, remédio ou 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/ligar-correria.webp" width="260" alt="O cartão CorrerIA"></p>
 
-O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o CronologIA sem abrir o CronologIA: «o que tem hoje?», «marca dentista sexta às 15h», «tomei o remédio da manhã».
+O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp, no Telegram e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o CronologIA sem abrir o CronologIA: «o que tem hoje?», «marca dentista sexta às 15h», «tomei o remédio da manhã».
 
 1. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**. Começa desligado e não depende do **Usar IA**: quem pensa é a IA do CorrerIA ou a IA conectada a ele.
-2. No CorrerIA, conecte o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o CronologIA sozinho.
+2. No CorrerIA, conecte o Telegram, o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o CronologIA sozinho.
 
 - As mudanças seguem as mesmas regras da tela e aparecem nela na hora. Mudar ou apagar o que já existe espera o seu **Sim**.
 - O CorrerIA só recebe o que está ligado aqui. Se você pedir algo desligado, a resposta diz onde ligar.

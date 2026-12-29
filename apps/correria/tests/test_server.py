@@ -1354,7 +1354,7 @@ class TestComFerramentas(Base):
         self.addCleanup(lambda: [os.remove(a) for a in (S.LEMBRANCAS_ARQ, S.LEMBRANCAS_SHARE, S.MEMORIA_ARQ) if os.path.exists(a)])
         if os.path.exists(S.MEMORIA_ARQ):
             os.remove(S.MEMORIA_ARQ)
-        self.assertTrue(S.MEMORIA_ARQ.endswith(os.path.join("share", "familia", "ai_memory.json")))
+        self.assertTrue(S.MEMORIA_ARQ.endswith(os.path.join("share", "familia", "memoria_ia.json")))
         self.assertEqual(S.lembrar("  Creme é   sempre Higiene ", {"nome": "Ana"}), "Creme é sempre Higiene")
         S.lembrar("creme é sempre higiene")
         L = S.lembrancas()

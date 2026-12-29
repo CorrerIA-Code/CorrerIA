@@ -16,9 +16,9 @@ Cole e toque em **Salvar e testar**. Só o fim da chave aparece depois. **Apagar
 
 No cartão **IA**:
 
-- **Para conversar**: uma IA do Home Assistant (de início, a padrão de lá), o **Claude API**, o **Gemini API**, o **ChatGPT API** ou o **OpenRouter API**. Vale para a Conversa, o WhatsApp e o Resumo. Se a escolhida não responder, a Conversa diz isso; outra não entra no lugar. Sem a chave do Claude, volta para a do Home Assistant.
+- **Para conversar**: uma IA do Home Assistant (de início, a padrão de lá), o **Claude API**, o **Gemini API**, o **ChatGPT API** ou o **OpenRouter API**. Vale para a Conversa, o WhatsApp, o Telegram e o Resumo. Se a escolhida não responder, a Conversa diz isso; outra não entra no lugar. Sem a chave do Claude, volta para a do Home Assistant.
 - **Para ler fotos e PDFs**: começa **Igual à de conversar**. Lê o arquivo que não é de nenhum módulo («o que diz este papel?»). A do Home Assistant precisa ler foto; as outras aparecem como «só texto».
-- **Para pesquisar na internet**: começa **Igual à de conversar**. Com o **Tavily** ligado, ela só entra quando os créditos dele acabam. Pelo Home Assistant, a IA precisa da busca na web ligada. As fontes aparecem em links. No WhatsApp, a IA não pesquisa: é a regra do WhatsApp.
+- **Para pesquisar na internet**: começa **Igual à de conversar**. Com o **Tavily** ligado, ela só entra quando os créditos dele acabam. Pelo Home Assistant, a IA precisa da busca na web ligada. As fontes aparecem em links. No WhatsApp, a IA não pesquisa: é a regra do WhatsApp. No Telegram também não.
 - **Entender de qual módulo é cada pergunta** (com a chave do Gemini e uma IA do Home Assistant para conversar): o Gemini acha as ações mais perto do assunto. Cada pergunta também vai para o Google. De início, vem ligada só se a IA que conversa já é do Google. Sem resposta em 3 segundos, a pergunta vai sem essa ajuda.
 
 **Verificar de novo** relê as IAs. Cada pesquisa na internet também custa: o **Uso da IA** soma o valor e mostra quantas buscas foram. O Gemini dá 5.000 grátis por mês, só com o faturamento.
@@ -49,9 +49,10 @@ Os preços vêm das páginas da Anthropic, do Google e da OpenAI, numa tabela qu
 
 Em **Mais › Configurações › Dados › Tabelas**, cada linha diz quando a tabela foi conferida e abre a fonte. **Atualizar agora** busca na hora. O modelo que a tabela não tem usa o preço do [models.dev](https://models.dev/), e todos usam se ela ficar mais de 7 dias sem leitura nova.
 
-O mesmo cartão tem mais duas, que o CorrerIA também busca uma vez por dia:
+O mesmo cartão tem mais três, que o CorrerIA também busca uma vez por dia:
 
 - **Cidades dos aeroportos**: a cidade que aparece no quadro **Próximo voo**, da lista pública do [OurAirports](https://ourairports.com/data/).
 - **Limites do ar e da terra**: os números dos quadros **Ar da casa** e **Plantas**.
+- **Limites do Google**: quantas buscas por dia a chave do YouTube dá.
 
-Nos pedidos dos outros módulos, o CorrerIA tira do texto o IMEI, o número de série e o telefone antes de mandar para a IA. Na Conversa, no WhatsApp e na leitura dos e-mails, não: o que você escreve e o que os módulos respondem vão inteiros. As fotos e os PDFs também vão como estão. O CorrerIA pede para a OpenAI não guardar a conversa.
+Nos pedidos dos outros módulos, o CorrerIA tira do texto o IMEI, o número de série e o telefone antes de mandar para a IA. Na Conversa, no WhatsApp, no Telegram e na leitura dos e-mails, não: o que você escreve e o que os módulos respondem vão inteiros. As fotos e os PDFs também vão como estão. O CorrerIA pede para a OpenAI não guardar a conversa.

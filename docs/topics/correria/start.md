@@ -7,7 +7,7 @@
 Os módulos num lugar só, para perguntar e pedir:
 
 - na **Conversa** da tela do CorrerIA;
-- no **WhatsApp**, num contato: «quanto gastei com mercado este mês?», «lança 45 de mercado», «marca a tarefa do lixo como feita»;
+- no **WhatsApp** ou no **Telegram**, num contato: «quanto gastei com mercado este mês?», «lança 45 de mercado», «marca a tarefa do lixo como feita»;
 - em outras IAs, como um **conector MCP**.
 
 Cada módulo, com a opção **CorrerIA** ligada nele, diz o que dá para ler e mudar. A IA usa o que precisa. Funciona no Home Assistant ou sem ele, com todos os módulos (veja **Sem o Home Assistant**).
@@ -20,7 +20,7 @@ Sem nenhuma IA ou sem nenhum módulo ligado, a **Conversa** mostra **Vamos come�
 
 1. **Uma IA**: uma do Home Assistant (Anthropic, Google Gemini, OpenAI, Ollama) ou a chave do Claude, do Gemini, do ChatGPT ou do OpenRouter, que tem modelos grátis, em **Configurações › Integrações**.
 2. **Os módulos**: em cada um, nas Configurações, na aba Integrações, ligue **Usar com o CorrerIA**. Aqui, a aba **Integrações** mostra os ligados e os **Desligados**.
-3. **O WhatsApp e o conector MCP**, se quiser: precisam do CorrerIA na internet, com https.
+3. **O Telegram, o WhatsApp e o conector MCP**, se quiser. O WhatsApp e o conector precisam do CorrerIA na internet, com https; o Telegram, não.
 
 O que você desliga num módulo some do CorrerIA também: a IA não usa, a ronda pula a etapa, e o quadro dele fica apagado.
 
@@ -32,7 +32,7 @@ O que você desliga num módulo some do CorrerIA também: a IA não usa, a ronda
 
 O CorrerIA abre na **Conversa**. O **Mais** tem os **Gráficos**, as **Rondas**, os **Quadros**, o **Relatório**, o **O ano da casa**, as **Encomendas**, a **Alexa**, o **Programar**, o **Do celular**, as **Configurações** e o **Sobre**, conforme o que está ligado. As Configurações têm as abas **Integrações**, **WhatsApp**, **MCP**, **Dados**, **Aparência** e **Opções**.
 
-De início, a **Tela cheia**, o **YouTube** dela e as **Rondas** vêm desligados: cada um liga em **Configurações › Opções**. A chave **Usar IA**, em **Configurações › Integrações › IA**, vem ligada. Desligada, a Conversa mostra só o que já houve, o WhatsApp responde que a IA está desligada, o Resumo e as Rondas param, e somem a Memória da IA, o Falar e o Uso da IA. O conector MCP e a Tela cheia continuam.
+De início, a **Tela cheia**, o **YouTube** dela e as **Rondas** vêm desligados: cada um liga em **Configurações › Opções**. A chave **Usar IA**, em **Configurações › Integrações › IA**, vem ligada. Desligada, a Conversa mostra só o que já houve, o WhatsApp e o Telegram respondem que a IA está desligada, o Resumo e as Rondas param, e somem a Memória da IA, o Falar e o Uso da IA. O conector MCP e a Tela cheia continuam.
 
 ### Adicionar
 

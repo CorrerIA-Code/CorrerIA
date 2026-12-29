@@ -10,7 +10,7 @@ from e2e_lib import SIZES, FakeHA, helpers, main
 
 SIZES.update(c390=(390, 844, True), t1000=(1000, 800, False))
 ANA, BETO = {"id": "u-ana", "is_admin": True}, {"id": "u-beto", "is_admin": False}
-TODOS = ["p-export", "p-backup", "p-apagados", "p-import", "p-history", "p-where", "p-zero"]
+TODOS = ["p-export", "p-backup", "p-tables", "p-apagados", "p-import", "p-history", "p-where", "p-zero"]
 SO = "Só quem administra "
 NAO_ABRIU = "Não consegui abrir os dados guardados. Nada foi apagado. "
 RESTAURE, PEDE = "Restaure um backup ou importe um arquivo.", "Quem administra pode restaurar uma versão."
@@ -61,7 +61,7 @@ async def os_cartoes(r, b):
             quem = f"[{tam}] " + ("quem administra" if usuario and dono else "sem saber quem é" if dono else "quem não administra")
             ctx, pg, fr = await na_casa(r, b, tam, tema, usuario, (usuario or ANA)["id"], "#/config/dados", '[data-act="backup-create"]')
             d = await fr.evaluate(DADOS)
-            r.eq(d["cartoes"], TODOS if dono else ["p-export", "p-backup", "p-apagados", "p-where"], f"{quem}: os cartões")
+            r.eq(d["cartoes"], TODOS if dono else ["p-export", "p-backup", "p-tables", "p-apagados", "p-where"], f"{quem}: os cartões")
             r.eq([d["bk"], max(d["sobra"], 0)], [["Criar backup", "Ver backups"] if dono else ["Criar backup"], 0], f"{quem}: os botões do Backup")
             r.eq("Baixar banco" in d["texto"], dono, f"{quem}: o Baixar banco (1.245.0) só para quem administra")
             if not dono:
@@ -109,7 +109,7 @@ async def o_servidor_recusa(r, b):
 async def as_chaves(r, b):
     """As chaves da casa. Quem não administra vê o estado, o Testar e onde o SerpApi é usado, sem o campo, o Salvar e o Apagar."""
     ver = """() => Object.fromEntries(['vision', 'serpapi', 'si5'].map((k) => { const s = document.querySelector(`[data-slot="${k}-panel"]`), t = (e) => e.textContent.replace(/\\s+/g, ' ').trim();
-      return [k, [t(s.querySelector('.api-st')), s.querySelectorAll('input[type=password]').length, [...s.querySelectorAll('.btn')].map(t), [...s.querySelectorAll('.help')].map(t), s.querySelectorAll('[data-input]').length]]; }))"""
+      return [k, [t(s.querySelector('.api-st')), s.querySelectorAll('input[type=password]').length, [...s.querySelectorAll('.btn')].map(t), [...s.querySelectorAll('.help')].filter((e) => !e.closest('.field:has(#vis-limit)')).map(t), s.querySelectorAll('[data-input], #vis-limit').length]]; }))"""
     dica, todos = SO + "muda as chaves e as contas da casa.", ["Salvar e testar", "Testar", "Apagar"]
     r.api("PUT", "api/integracoes", {"vision": {"key": "vision-de-teste"}, "serpapi": {"key": "serp-de-teste"}})
     for tam, tema in (("estreito", "light"), ("c390", "dark"), ("pc", "light")):
@@ -117,7 +117,7 @@ async def as_chaves(r, b):
             dono = usuario["is_admin"]
             ctx, pg, fr = await na_casa(r, b, tam, tema, usuario, usuario["id"], "#/config/integracoes", "#si5-st")
             v = await fr.evaluate(ver)
-            r.eq(v["vision"], ["Ligado · usado como pista para a IA nas fotos.", int(dono), todos if dono else ["Testar"], [] if dono else [dica], 0], f"[{tam}] a chave guardada, administra {dono}")
+            r.eq(v["vision"], ["Ligado · usado como pista para a IA nas fotos.", int(dono), todos if dono else ["Testar"], [] if dono else [dica], int(dono)], f"[{tam}] a chave guardada e o limite do mês, administra {dono}")
             r.eq(v["serpapi"][1:], [int(dono), todos if dono else ["Testar"], [] if dono else [dica], 2], f"[{tam}] o SerpApi, com as duas opções, administra {dono}")
             r.eq(v["si5"], ["Desligado.", int(dono), todos[:2] if dono else [], [] if dono else [dica], 0], f"[{tam}] sem chave, administra {dono}")
             r.check(await fr.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"[{tam}] nada sobra para o lado, administra {dono}")
@@ -182,7 +182,7 @@ async def o_agora(r, b, ha):
         ctx, pg, fr = await na_casa(r, b, "c390", "dark", usuario, usuario["id"], "#/config/dados", '[data-act="backup-create"]')
         d = await fr.evaluate(DADOS)
         r.eq([d["aviso"], d["cartoes"]], [[NAO_ABRIU + (RESTAURE if usuario["is_admin"] else PEDE), "Até lá, o Exportar e o Criar backup ficam desligados, para não guardar uma cópia vazia."],
-                                          ["p-nao-abriu"] + (TODOS if usuario["is_admin"] else ["p-export", "p-backup", "p-apagados", "p-where"])], f"a aba Dados sem abrir, administra {usuario['is_admin']}")
+                                          ["p-nao-abriu"] + (TODOS if usuario["is_admin"] else ["p-export", "p-backup", "p-tables", "p-apagados", "p-where"])], f"a aba Dados sem abrir, administra {usuario['is_admin']}")
         await fr.click(".tab-add")
         await fr.wait_for_selector("#toasts .err .tmsg")
         r.eq(await fr.inner_text("#toasts .err .tmsg"), NAO_ABRIU + (RESTAURE if usuario["is_admin"] else PEDE), "e o Adicionar diz a mesma frase")

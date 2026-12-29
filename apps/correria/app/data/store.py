@@ -33,7 +33,7 @@ def _dos_dados(caminho):
 # As conversas, as rondas e o Uso da IA moram no banco SQLite (database.py). O resto do código continua pedindo pelo nome do arquivo: o
 # ler_json e o gravar_arquivo mandam para o banco os que estão aqui. As configurações e as IAs conectadas, com as chaves, ficam em arquivos
 DOCS = {
-    "conversas": {"arquivo": "conversas.json", "mapas": {"tela": "conversas_da_tela", "conversas": "conversas_do_whatsapp"}, "listas": {"registro": "registro"}, "principal": True},
+    "conversas": {"arquivo": "conversas.json", "mapas": {"tela": "conversas_da_tela", "conversas": "conversas_do_whatsapp", "telegram": "conversas_do_telegram"}, "listas": {"registro": "registro"}, "principal": True},
     "rondas": {"arquivo": "rondas.json", "listas": {"historico": "rondas_feitas"}},
     "rondas_minhas": {"arquivo": "rondas_minhas.json", "mapas": {"rondas": "rondas_minhas"}},
     "ronda_pulos": {"arquivo": "ronda_pulos.json"},
@@ -50,6 +50,8 @@ VISOES = {
                    f"json_extract(m.value, '$.texto') AS texto, json_extract(m.value, '$.em') AS em {_DA_LISTA}, json_each(x.value, '$.mensagens') m ORDER BY em",
     "v_mensagens_do_whatsapp": "SELECT c.id AS numero, json_extract(m.value, '$.papel') AS papel, json_extract(m.value, '$.texto') AS texto, json_extract(m.value, '$.em') AS em "
                                "FROM conversas_do_whatsapp c, json_each(c.dados) m ORDER BY em",
+    "v_mensagens_do_telegram": "SELECT c.id AS conta, json_extract(m.value, '$.papel') AS papel, json_extract(m.value, '$.texto') AS texto, json_extract(m.value, '$.em') AS em "
+                               "FROM conversas_do_telegram c, json_each(c.dados) m ORDER BY em",
     "v_registro": database.colunas("registro", [("em", "$.em"), ("tipo", "$.tipo"), ("quem", "$.quem"), ("texto", "$.texto"), ("app", "$.app"), ("canal", "$.canal")]),
     "v_rondas": database.colunas("rondas_feitas", [("em", "$.em"), ("ronda", "$.ronda"), ("comodo", "$.onde"), ("pessoa", "$.pessoa"), ("perguntas", "$.perguntas")]),
     "v_uso_ia": database.colunas("uso_ia_dias", [("dia", "id"), ("pedidos", "$.chamadas"), ("tokens", "$.tokens"), ("segundos", "$.segundos"), ("erros", "$.erros"), ("sem_limite", "$.cota")]),
@@ -179,10 +181,10 @@ VOLTOU_ARQ = os.path.join(settings.DATA_DIR, "voltou.json")
 NAO_ABRIRAM = set()
 NAO_ABRIU_TXT = "Não consegui abrir os dados guardados, e nada foi gravado. Restaure um backup em Mais › Configurações › Dados."
 _RUINS = {}  # o arquivo ruim que já foi copiado e procurado nas versões: {nome: (data, tamanho)}
-SO_CONTAS = ("uso_ia.json", "custo_ia.json", "youtube.json", "ronda_pulos.json", "planilhas.json", "gov_mailbox.json", "agendas.json", "rastreio.json")  # sem versão boa, recomeçam (a cópia fica ao lado)
+SO_CONTAS = ("uso_ia.json", "custo_ia.json", "youtube.json", "ronda_pulos.json", "planilhas.json", "emails_gov.json", "agendas.json", "rastreio.json")  # sem versão boa, recomeçam (a cópia fica ao lado)
 DE_QUE = {"config.json": "das configurações", "conversas.json": "das conversas", "rondas.json": "das rondas", "rondas_minhas.json": "das rondas", "ronda_pulos.json": "das rondas",
           "mcp.json": "das IAs conectadas", "uso_ia.json": "do Uso da IA", "custo_ia.json": "do Uso da IA",
-          "planilhas.json": "das planilhas do Google", "gov_mailbox.json": "dos e-mails do governo", "agendas.json": "das agendas do Google e do Outlook",
+          "planilhas.json": "das planilhas do Google", "emails_gov.json": "dos e-mails do governo", "agendas.json": "das agendas do Google e do Outlook",
           "rastreio.json": "das encomendas acompanhadas pelo código"}
 
 

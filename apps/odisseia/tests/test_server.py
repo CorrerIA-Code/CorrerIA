@@ -445,7 +445,7 @@ class TestBordas(unittest.TestCase):
         with mock.patch.object(S, "Servidor", return_value=srv) as cls, mock.patch.object(S.threading, "Thread") as th:
             S.main()
         cls.assert_called_once()
-        self.assertEqual(th.return_value.start.call_count, 7, "o laço de quem abre o app, o dos títulos, o dos sensores, o das Novidades dos jogos, o das lojas, o dos streamings e o do backup sozinho")
+        self.assertEqual(th.return_value.start.call_count, 8, "o laço de quem abre o app, o dos títulos, o dos sensores, o das Novidades dos jogos, o das lojas, o dos streamings, o das tabelas e o do backup sozinho")
         srv.serve_forever.assert_called_once()
 
 

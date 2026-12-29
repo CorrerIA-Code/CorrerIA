@@ -1,5 +1,6 @@
 """As peças do app, criadas uma vez só: cada ligação com um app, um site, uma IA. O server.py importa este arquivo primeiro."""
 from shared.late_call import depois
+from shared import misnamed_files
 from shared import speech_text
 import json
 import os
@@ -32,8 +33,8 @@ from services import sold_item
 from ai import house_voice
 from integrations import youtube
 from ai import answer, app_tools, home_ai, mcp_server, memory, page_tool, providers, round_tools, screen_chat
-from data import backup, store
-from integrations import alexa_devices, calendars, home_assistant, notebooks, outside_mcp, spotify_account, spotify_player, youtube_player
+from data import backup, store, tables
+from integrations import alexa_devices, calendars, home_assistant, notebooks, outside_mcp, spotify_account, spotify_player, telegram_account, youtube_player
 from services import coding, config, from_phone, government_emails, home_alerts, parcel_tracking, parcels, round_steps, scam_check, voice
 import settings
 from board import screen
@@ -42,9 +43,11 @@ from board import screen
 
 APPS = apps.Apps(settings.SHARE_DIR, settings.log)
 # O YouTube da Tela cheia (os Recentes e o pedido da IA)
-YT = youtube.YouTube(os.path.join(settings.DATA_DIR, "youtube.json"), depois(store, "gravar_arquivo"), settings.log)
+YT = youtube.YouTube(os.path.join(settings.DATA_DIR, "youtube.json"), depois(store, "gravar_arquivo"), settings.log, lambda used: tables.searches(used, config.ler_config().get("youtube_limite")))
 # O Spotify da Tela cheia (o acesso de cada pessoa, no /data, 600, e os pedidos). Nada dele vai para as ferramentas da IA, aqui embaixo
 SPOTIFY = spotify_account.SpotifyAccounts(os.path.join(settings.DATA_DIR, "spotify.json"), settings.log)
+# O bot da casa no Telegram: o token e a conta de cada pessoa (no /data, 600)
+TELEGRAM = telegram_account.TelegramAccount(os.path.join(settings.DATA_DIR, "telegram.json"), lambda: tables.address("telegram"), settings.log)
 SPOTIFY_PLAYER = spotify_player.SpotifyPlayer(SPOTIFY)
 SAFE_BROWSING = safe_browsing.Checker(lambda: config.ler_config()["safe_browsing_key"], settings.log)  # A lista de sites suspeitos, para o «É golpe?»
 # A pesquisa na internet da Conversa pelo Tavily; a conta do mês, no tavily.json
@@ -61,7 +64,8 @@ PLAN = google_sheets.Planilhas(GOOGLE, os.path.join(settings.DATA_DIR, "planilha
                            ligado=lambda: config.ler_config()["planilhas_on"], resumo=lambda agora: notebooks.resumo_do_mes(agora, "O resumo da casa pelo CorrerIA"),
                            fuso=os.environ.get("TZ") or "")
 # Os e-mails do governo do Gmail, com a mesma conta. As escolhas vão no backup; o que chegou, não
-EMAILS_ARQ = os.path.join(settings.DATA_DIR, "gov_mailbox.json")
+EMAILS_ARQ = os.path.join(settings.DATA_DIR, "emails_gov.json")
+misnamed_files.take_back(EMAILS_ARQ, os.path.join(settings.DATA_DIR, "gov_mailbox.json"), log=settings.log)
 EMAILS = gov_mailbox.Emails(GOOGLE, os.path.join(settings.DATA_DIR, "emails_gov_estado.json"), lambda: store.ler_json(EMAILS_ARQ),
                            lambda d: store.gravar_arquivo(EMAILS_ARQ, json.dumps(d, ensure_ascii=False)), depois(government_emails, "ia_dos_emails"),
                            depois(government_emails, "chegou_email"), settings.log, ia_agenda=depois(government_emails, "ia_do_compromisso"), agenda_falta=depois(government_emails, "agenda_falta"),

@@ -519,8 +519,14 @@ As peças que se trocam num item da casa: o filtro, o refil, o saco, a lâmpada.
 
 Duas chaves opcionais, com cota grátis, em **Mais › Configurações › Integrações**. Funcionam também com **Usar IA** desligado. Só quem administra põe, troca e apaga as chaves; elas ficam só no Home Assistant. O quadro no topo mostra quanto da cota do mês foi usado.
 
-- **Google Cloud Vision** (1.000 fotos por mês): o **Identificar pela foto** da ficha consulta o Vision primeiro, só com a foto do item.
+- **Google Cloud Vision** (1.000 fotos grátis por mês): o **Identificar pela foto** da ficha consulta o Vision primeiro, só com a foto do item. O InventarIA para nas 900 e volta no dia 1º.
 - **SerpApi** (250 buscas por mês, 50 por hora): **Fotos da internet**, pelo Google Imagens, e **Preço de mercado**, com anúncios no Google Shopping e no Mercado Livre.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/tabelas.webp" width="260" alt="O cartão Tabelas"></p>
+
+**O limite do Vision.** O número vem da tabela **Limites do Google**, que o InventarIA busca todo dia. Em **Mais › Configurações › Dados › Tabelas** ficam o dia em que ela foi conferida e a fonte, e **Atualizar agora** busca na hora. Em **Limite de fotos por mês**, escreva o seu, menor ou maior. Vazio, vale o da tabela. Acima do grátis, o que passar vai para o seu cartão.
+
+Dentro do Google, nada trava o Vision no mês: a [cota dele](https://docs.cloud.google.com/vision/quotas) é por minuto, e o alerta de orçamento, em **Faturamento › Orçamentos e alertas**, só avisa por e-mail. Se outro programa usa a mesma chave, o que ele gasta não aparece no InventarIA.
 
 **Preço de mercado**: é o preço do meio dos anúncios usados. Com menos de 2 usados, é 70% do preço de um novo, e o texto diz que é uma estimativa. Com menos de 2 anúncios, o InventarIA olha também a Amazon. Ficam de fora os acessórios, os aparelhos com defeito, as peças soltas e o usado que custa menos de um quinto de um novo. Embaixo ficam os **Anúncios**. Cada item usa de 2 a 4 buscas. Vale na ficha, no **Pôr à venda** e em **Mais › Pesquisas da IA › Preços de mercado**.
 
@@ -755,10 +761,10 @@ Pelo CorrerIA, vêm os tokens de verdade e o custo estimado, em dólar.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/ligar-correria.webp" width="260" alt="O cartão CorrerIA"></p>
 
-O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o InventarIA sem abrir o InventarIA: «quanto vale o que tem na sala?», «onde está a bicicleta?», «cadastra uma rede de R$ 150 na varanda».
+O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp, no Telegram e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o InventarIA sem abrir o InventarIA: «quanto vale o que tem na sala?», «onde está a bicicleta?», «cadastra uma rede de R$ 150 na varanda».
 
 1. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**. Começa desligado e não depende do **Usar IA**: quem pensa é a IA do CorrerIA ou a IA conectada a ele.
-2. No CorrerIA, conecte o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o InventarIA sozinho.
+2. No CorrerIA, conecte o Telegram, o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o InventarIA sozinho.
 
 - As mudanças seguem as mesmas regras da tela e aparecem nela na hora. Mudar ou apagar o que já existe espera o seu **Sim**.
 - O CorrerIA só recebe o que está ligado aqui. Se você pedir algo desligado, a resposta diz onde ligar.

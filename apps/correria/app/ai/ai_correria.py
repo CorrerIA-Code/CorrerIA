@@ -1,4 +1,4 @@
-"""A IA do CorrerIA no WhatsApp e na Conversa: lê os apps com as ferramentas deles e propõe mudanças, que só são feitas depois do «sim» da
+"""A IA do CorrerIA no WhatsApp, no Telegram e na Conversa: lê os apps com as ferramentas deles e propõe mudanças, que só são feitas depois do «sim» da
 pessoa (o servidor guarda o pendente).
 
 O pedido à IA do Home Assistant (ai_task.generate_data) vai em texto, e ela devolve JSON: {"chamar": [{"ferramenta", "argumentos",
@@ -10,7 +10,9 @@ import re
 import unicodedata
 from datetime import datetime
 
+from helpers import messengers
 from integrations import house_assist
+from ai import chat_place
 from ai import tool_scope as E
 from ai import tools_correria as F
 from shared import manual
@@ -44,7 +46,7 @@ LEMBRAR = {"id": "correria_lembrar", "nome": "lembrar", "titulo": "Lembrar",
 # no material. Volta para a IA uma vez.
 APAGAR_RE = re.compile(r"\b(apag|exclu|delet|remov|tir[aeo]|limp|descart|desfa[zç]|cancel|some|joga fora)", re.I)
 
-# Pesquisar na internet, só na conversa da tela (no WhatsApp a IA fica nos apps, pela regra da Meta; o Claude e o Gemini pelo conector já pesquisam
+# Pesquisar na internet, só na conversa da tela (no WhatsApp a IA fica nos apps, pela regra da Meta, e no Telegram vale o mesmo; o Claude e o Gemini pelo conector já pesquisam
 # sozinhos). Vai para a IA "Para pesquisar na internet" do Home Assistant.
 PESQUISA = {"id": "internet_pesquisar", "nome": "pesquisar", "titulo": "Pesquisar na internet",
             "app": {"app": "internet", "nome": "Internet", "assunto": "pesquisa na web"},
@@ -55,7 +57,7 @@ PESQUISA = {"id": "internet_pesquisar", "nome": "pesquisar", "titulo": "Pesquisa
             "grava": False, "apaga": False}
 
 # Ler a foto ou o PDF que a pessoa mandou pela IA «Para ler fotos e PDFs», quando ele não é de nenhum app (o que é isto, o que diz este papel). Só na
-# tela, como a pesquisa (no WhatsApp a IA fica nos apps).
+# tela, como a pesquisa (no WhatsApp e no Telegram a IA fica nos apps).
 LEITURA = {"id": "arquivo_ler", "nome": "ler", "titulo": "Ler o arquivo",
            "app": {"app": "arquivo", "nome": "Arquivo", "assunto": "a foto ou o PDF que a pessoa mandou"},
            "descricao": "Lê a foto ou o PDF que a pessoa mandou e diz o que há nele. Use quando o arquivo não é de nenhum módulo; para "
@@ -116,9 +118,6 @@ def usou_curto(usou, maximo=4):
             out.append(x)
     return out[:maximo]
 
-
-ASSUNTO_WHATSAPP = "Por aqui você só ajuda com os módulos: para qualquer outro assunto, diga numa frase, com gentileza, que pelo WhatsApp você ajuda só com os módulos do CorrerIA."
-ASSUNTO_TELA = "Ajude com os módulos; também pode conversar sobre outros assuntos."
 
 FORMATO = """Responda somente com JSON válido, sem markdown e sem texto antes ou depois, neste formato:
 {"chamar":[{"ferramenta":"","argumentos":{},"resumo":""}],"resposta":""}
@@ -481,8 +480,7 @@ class Agente:
 
     def sistema_direto(self, lista, canal, existem, web=False, sobre=None):
         """O system do Claude direto: o que vale a conversa toda (fica no cache; a pessoa e a hora vão na nota)."""
-        partes = [BASE_DIRETO.format(onde="pelo WhatsApp" if canal == "whatsapp" else "na tela do CorrerIA",
-                                     assunto=ASSUNTO_WHATSAPP if canal == "whatsapp" else ASSUNTO_TELA)]
+        partes = [BASE_DIRETO.format(**chat_place.describe(canal))]
         apps = self.ferr.instrucoes()
         if apps:
             partes.append("Os módulos:\n" + apps)
@@ -512,8 +510,7 @@ class Agente:
         nome = (pessoa or {}).get("nome") or "alguém da casa"
         ids = {f["id"] for f in lista}
         existem = existem or ids
-        partes = [BASE.format(onde="pelo WhatsApp" if canal == "whatsapp" else "na tela do CorrerIA", nome=nome, agora=_agora_txt(agora),
-                              assunto=ASSUNTO_WHATSAPP if canal == "whatsapp" else ASSUNTO_TELA)]
+        partes = [BASE.format(nome=nome, agora=_agora_txt(agora), **chat_place.describe(canal))]
         apps = self.ferr.instrucoes(carregados) if carregados is not None else self.ferr.instrucoes()
         if apps:
             partes.append("Os módulos:\n" + apps)
@@ -559,13 +556,14 @@ class Agente:
         leituras que o recebem (<app>_ler_arquivo). foco: os ids dos apps que estão na tela (a etapa da ronda). info (um dict) ganha o
         que foi para a IA: letras, ferramentas, todas, apps, motivo e usou."""
         agora = agora or datetime.now()
-        todas = [f for f in self.ferr.todas() if canal != "whatsapp" or not f.get("internet")]  # no WhatsApp a IA fica nos módulos: não abre página
+        por_mensagem = canal in messengers.NAMES  # no WhatsApp e no Telegram a IA fica nos módulos: não abre página nem pesquisa
+        todas = [f for f in self.ferr.todas() if not (por_mensagem and f.get("internet"))]
         nativo = motor is not None
         simulada = self.simulada and not nativo
         pesq = getattr(motor, "pesquisar", None) if nativo else None  # O Gemini direto pesquisa pelo buscar do Google
-        if (pesq or self.pesquisar) and canal != "whatsapp" and not (nativo and motor.busca_web(canal)):  # o Claude direto pesquisa sozinho
+        if (pesq or self.pesquisar) and not por_mensagem and not (nativo and motor.busca_web(canal)):  # o Claude direto pesquisa sozinho
             todas = [*todas, PESQUISA]
-        if self.ler and anexo and canal != "whatsapp":  # A leitura da foto ou do PDF, só com um arquivo à mão
+        if self.ler and anexo and not por_mensagem:  # A leitura da foto ou do PDF, só com um arquivo à mão
             todas = [*todas, LEITURA]
         if self.lembrancas is not None:
             todas = [*todas, LEMBRAR]
@@ -730,7 +728,7 @@ class Agente:
                 frase = (texto + "\n\n") if texto else ""
                 if feito_agora:  # O que a casa já fez, antes do que espera o sim
                     frase = feito_agora + "\n\n"
-                # O Sim e o Não vêm em botões, na tela e no WhatsApp (escrever sim também vale)
+                # O Sim e o Não vêm em botões, na tela, no WhatsApp e no Telegram (escrever sim também vale)
                 return {"resposta": f"{frase}Vou fazer {'isto' if len(pend) == 1 else 'isto tudo'}:\n{linhas}\n\nToque em *Sim* para confirmar.",
                         "pendente": pend, "apps": sorted({p["app"] for p in pend} | set(usados)), **({"feitos": feitos_d} if feitos_d else {}),
                         **({"fotos_usadas": True} if fotos_usadas else {}),

@@ -26,7 +26,7 @@ RONDAS_ATIVAS = {}
 # O app reinicia no meio de uma ronda (uma atualização, a luz que caiu) e ela continua de onde parou, na tela e no WhatsApp. O arquivo é só do
 # momento: fora do Exportar e do backup (copias.ARQUIVOS; no do Home Assistant, o backup_exclude)
 RONDA_AGORA_ARQ = os.path.join(settings.DATA_DIR, "ronda_agora.json")
-RONDA_HORAS = 12  # ao abrir o app, a parada há mais que isso sai (a do WhatsApp, o RONDA_WA_HORAS)
+RONDA_HORAS = 12  # ao abrir o app, a parada há mais que isso sai (a do WhatsApp e a do Telegram, o RONDA_WA_HORAS)
 TRAVA_AGORA = threading.Lock()
 
 
@@ -73,7 +73,7 @@ def voltar_rondas(agora=None):
     for chave, r in (store.ler_json(RONDA_AGORA_ARQ) if config.rondas_ligadas() else {}).items():
         try:
             etapas = [(n, e) for n, e in enumerate(r["etapas"]) if rounds.etapa_de(r["id"], e)]
-            if etapas and agora - r["em"] <= (incoming.RONDA_WA_HORAS if chave.startswith("wa:") else RONDA_HORAS) * 3600:
+            if etapas and agora - r["em"] <= (incoming.RONDA_WA_HORAS if chave.startswith(("wa:", "tg:")) else RONDA_HORAS) * 3600:
                 fica[chave] = {"id": r["id"], "onde": str(r["onde"]), "i": min(sum(n < r["i"] for n, _e in etapas), len(etapas) - 1),
                                "etapas": [e for _n, e in etapas], "opcoes": [str(x) for x in r["opcoes"]], "em": r["em"]}
         except (KeyError, TypeError):
@@ -392,7 +392,7 @@ def ronda_passo(corpo, pessoa, chave):
 
 def _ronda_etapa(r, chave_ia, hist, pessoa, canal, cliente):
     """A etapa de agora de uma ronda (r muda: as etapas que saem com o TOTAL 0): (o rótulo, o texto, os apps, espera o sim, o link do Abrir). A mesma
-    para a tela e para o WhatsApp."""
+    para a tela, o WhatsApp e o Telegram."""
     eid, total = r["etapas"][r["i"]], len(r["etapas"])
     ped = rounds.pedido(r["id"], eid, r["onde"], context.FERR.todas(), r["i"] + 1, total, r.get("opcoes") or ())
     etapa = rounds.etapa_de(r["id"], eid)

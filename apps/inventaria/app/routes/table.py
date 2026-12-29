@@ -98,6 +98,8 @@ ROUTES = [(m, re.compile(p), fn) for m, p, fn in [
     ("POST", r"/api/rooms/([A-Za-z0-9_-]+)/photos", items.r_room_photo),
     ("POST", r"/api/rooms/([A-Za-z0-9_-]+)/conferir", items.r_room_conferir),
     ("POST", r"/api/photos", items.r_photo),
+    ("GET", r"/api/tables", data.r_tables),
+    ("POST", r"/api/tables/refresh", data.r_tables_refresh),
     ("GET", r"/api/integracoes", ai.r_integracoes_get),
     ("PUT", r"/api/integracoes", ai.r_integracoes_put),
     ("POST", r"/api/integracoes/testar", ai.r_integracoes_testar),

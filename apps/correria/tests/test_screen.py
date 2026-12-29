@@ -5107,7 +5107,7 @@ def _yt_busca(self):
     self.pg.wait_for_function("() => (document.querySelector('#yt .yt-msg') || {textContent: ''}).textContent === 'Nada com esse nome no YouTube.'")
     self.ytf.rotas["/search"] = lambda h, c: (403, {"error": {"errors": [{"reason": "quotaExceeded"}]}})
     self.pg.click('#yt [data-a="yt-ir"]')
-    self.pg.wait_for_function("() => (document.querySelector('#yt .yt-msg') || {textContent: ''}).textContent.startsWith('A cota do dia')")
+    self.pg.wait_for_function("() => (document.querySelector('#yt .yt-msg') || {textContent: ''}).textContent.startsWith('As buscas do dia')")
     self.pg.click('#yt [data-a="yt-limpar"]')
     self.assertEqual((self.pg.input_value("#yt-q"), self.pg.locator("#yt .yt-msg").count()), ("", 0))
 

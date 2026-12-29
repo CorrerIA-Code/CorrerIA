@@ -159,11 +159,11 @@ class Translating(Base):
                 post.return_value = bad
                 self.assertEqual(B.translate("a", "b"), ("", ""))
             post.side_effect = OSError("x")
-            self.assertEqual(B.translate("a", "b"), ())
+            self.assertEqual(B.translate("a", "b"), ("", ""))
         with mock.patch.object(B.answer, "quem_responde", return_value="gemini"), mock.patch.object(B.provider_apis, "gerar", return_value=("A nuvem\nÉ gás.", {}, "m")) as ask, mock.patch.object(B.providers, "registrar_direta") as used:
             self.assertEqual(B.translate("a", "b"), ("A nuvem", "É gás."))
             ask.side_effect = B.provider_apis.ErroProvedor(503, "fora do ar")
-            self.assertEqual(B.translate("a", "b"), ())
+            self.assertEqual(B.translate("a", "b"), ("", ""))
             self.assertEqual([c.args[0] for c in used.call_args_list], ["quadro:gemini"] * 2)
 
 

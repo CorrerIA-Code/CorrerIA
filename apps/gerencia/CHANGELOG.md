@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.241.0
+
+- **O que tinha sumido volta**: nas versões de 29/12/2026, a **Memória da IA** e as contas de e-mail das **Faturas por e-mail** apareciam vazias. Nada foi apagado: volta sozinho ao atualizar, junto com o que você escreveu depois.
+- **Tarifa branca**: a hora mais cara da luz de cada distribuidora vem de uma tabela, com o dia em que foi lida. O **Agora** avisa quando a tarifa da sua distribuidora muda.
+
 ## 1.240.0
 
 - **Páginas que só aparecem num navegador**: os benefícios, as milhas, o plano anual, as promoções e as ofertas dos bancos são lidos também nelas, com o **Leitor de página** ligado no CorrerIA.

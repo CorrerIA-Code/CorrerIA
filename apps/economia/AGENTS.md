@@ -31,7 +31,7 @@ Compara a lista de compras da casa nas farmácias, mercados e pet shops perto do
   conexão que caiu. Uma API que para no meio passa pelo `_api_parou`, para os preços de antes dos outros itens ficarem.
 - **Não contornar bloqueios**: nada de burlar verificação de robô (captcha, Cloudflare, "playwright-bot-bypass"),
   nada de fingir ser o usuário, nada de usar login ou chave que a loja não abriu para nós. Respeitar o `robots.txt`
-  (`robots_permite`) e o `Content-Signal: ai-input=no`. Site bloqueado fica de fora e o app diz por quê.
+  (`robots.is_allowed`) e o `Content-Signal: ai-input=no`. Site bloqueado fica de fora e o app diz por quê.
   Ficam de fora: Catálogos Ofertas (verificação de robô), Raia (403), Tiendeo (sem downloads), VipCommerce (busca só
   com chave da plataforma), SiteMercado (token de sessão), Instabuy (bloqueia o IP por horas). A consulta da NFC-e da SEF/SC (`sat.sef.sc.gov.br`, a página do QR code da nota): o `robots.txt` do site não deixa robôs entrarem, então a nota é lida pela foto (`ler_arquivo` com `nota`). O Brave
   não serve para guardar preços.

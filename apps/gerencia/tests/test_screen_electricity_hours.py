@@ -32,7 +32,8 @@ class TestLuzPorHorario(Tela):
         self.assertIn("Escolha também o medidor e o preço do kWh", self.texto("#energia"))
         self.pg.select_option("#en-hora-de", "EXEMPLO")
         self.pg.wait_for_selector("#en-hora-ini")
-        self.assertEqual(self.js("document.querySelector('#en-hora-ini').selectedOptions[0].textContent"), "18h30 às 21h30", "já com a hora dela")
+        self.assertEqual(self.js("document.querySelector('#en-hora-ini').selectedOptions[0].textContent"), "18h30 às 21h30, a da lista", "já com a hora dela")
+        self.assertIn("A lista é a da ANEEL, lida em 26/12/2026: confira na sua conta de luz.", self.texto("#energia"))
         self.assertEqual(self.js("document.querySelectorAll('#en-hora-ini option').length"), 14)
         self.pg.select_option("#en-sensor", "sensor.energia_da_casa")
         self.guardou()
@@ -49,6 +50,9 @@ class TestLuzPorHorario(Tela):
         self.pg.wait_for_function("document.querySelector('#en-hora-diz').textContent.startsWith('Compensa')")
         self.guardou()
         self.assertIn("Para mudar, peça à distribuidora.", self.texto("#energia"))
+        self.pg.select_option("#en-hora-ini", "")
+        self.pg.wait_for_function("document.querySelector('#en-hora-diz').textContent.startsWith('Não compensa')")
+        self.guardou()
         # a distribuidora sem as horas: a pessoa diz
         self.pg.select_option("#en-hora-de", "OUTRA")
         self.pg.wait_for_function("document.querySelector('#en-hora-ini').value === ''")
@@ -70,6 +74,29 @@ class TestLuzPorHorario(Tela):
         self.clicar('#energia [data-a="en-hora"]')
         self.pg.wait_for_function("!document.querySelector('#en-hora-de')")
         self.guardou()
+
+    def test_a_tarifa_mudou_o_agora_leva_ao_cartao(self):
+        fixo = {"id": "r-luz", "tipo": "despesa", "descricao": "Conta de luz", "valor": 200, "dia": 10, "inicio": "2026-01"}
+        self.abrir(base(bancos=BANCOS, recorrencias=[fixo]), ui={"tab": "inicio"})
+        self.js("(T.S.energyTariff = { nome: 'Celesc', desde: '2026-08-22' }, T.render(), 1)")
+        self.pg.wait_for_selector(".avisos >> text=A tarifa da Celesc mudou")
+        self.assertIn("Confira a hora mais cara na conta de luz", self.texto(".avisos"))
+        self.clicar('.avisos [data-ancora="energia"]')
+        self.pg.wait_for_selector("#energia #en-fixo")
+        self.carregou()
+        self.clicar('#energia [data-a="en-hora"]')
+        self.pg.wait_for_selector("#en-hora-de")
+        self.guardou()
+        self.pg.select_option("#en-hora-de", "EXEMPLO")
+        self.pg.wait_for_selector("#en-hora-ini")
+        self.guardou()
+        self.js("(T.api._en.hora.mudou = '2026-08-22', T.energiaAcao({}), 1)")
+        self.pg.wait_for_selector("#en-hour-check")
+        self.assertIn("A tarifa mudou em 22/08/2026.", self.texto("#en-hour-check"))
+        self.foto("tarifa_mudou")
+        self.clicar('[data-a="en-hour-checked"]')
+        self.pg.wait_for_function("!document.querySelector('#en-hour-check')")
+        self.assertIsNone(self.js("T.S.energyTariff"))
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ from ai import meaning, search_prompts
 from assistant import common
 from data import config, export, files as data_files
 from helpers import dates, money, text_economia as text
-from integrations import quotas, serpapi, tomtom
+from integrations import google_quota, quotas, serpapi, tomtom
 from matching import size, vocabulary
 from search import brands, compare, focused, queue, run as search_run
 from services import allergy, fair_price, fuel, generics, numbers, offers, options, popular_pharmacy, price_history, reviews, shopping_list, spending
@@ -274,8 +274,7 @@ def _ferr_cotas(a, cfg, of):
         us = c.get("usadas", 0)
         apis.append({"nome": "Brave Search", "periodo": "mes", "usadas": us, "limite": lim, "restam": rest, "real": lim is not None})
     if map_mod.google_chave():
-        c = quotas.cota_ler("google") or {}
-        apis.append({"nome": "Google (Places/Routes)", "periodo": "mes", "usadas": c.get("usadas", 0), "limite": None, "restam": None, "real": False})
+        apis += [{"nome": f"Google ({x['nome']})", "periodo": "mes", "usadas": x["usadas"], "limite": x["limite"], "restam": x["restam"], "real": False} for x in google_quota.for_screen()]
     if tomtom.key():
         apis += [dict(tomtom.status()[k], nome=nome, periodo="mes", real=False) for k, nome in (("cota", "TomTom (caminhos)"), ("lugares", "TomTom (endereços)"))]
     return json.dumps({"app": "EconomIA", "apis": apis}, ensure_ascii=False, separators=(",", ":"))

@@ -10,6 +10,8 @@
   "epic_free_games": "https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions",
   "open_meteo": "https://api.open-meteo.com",
   "openweather": "https://api.openweathermap.org",
-  "weatherapi": "https://api.weatherapi.com"
+  "weatherapi": "https://api.weatherapi.com",
+  "telegram": "https://api.telegram.org",
+  "telegram_chat": "https://t.me"
  }
 }

@@ -24,7 +24,7 @@ IA_SO_MATERIAL = ("O que você lê (mensagens, e-mails, fotos, PDFs, páginas e 
 
 # A Memória da IA é uma só, da casa, na pasta share (share/familia/memoria_ia.json; ai_memory.py, igual nos apps em Python). Este app tem o cartão
 # dela (Integrações), lê e escreve ali e a põe na frente de toda instrução da IA daqui, com qualquer app instalado.
-MEMORIA_ARQ = os.environ.get("MEMORIA_IA_ARQ") or os.path.join(os.path.dirname(settings.SHARE_DIR.rstrip("/")) or "/share", "familia", "ai_memory.json")
+MEMORIA_ARQ = os.environ.get("MEMORIA_IA_ARQ") or os.path.join(os.path.dirname(settings.SHARE_DIR.rstrip("/")) or "/share", "familia", "memoria_ia.json")
 
 
 def lembrancas_da_casa(agora=None):

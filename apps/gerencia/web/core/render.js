@@ -93,7 +93,7 @@ export function marcarTela() {
   } catch { /* ok */ }
 }
 // um atalho para um quadro de Mais (Índices, Dicas...) abre a tela (e a aba de Configurações) onde ele está
-export const MAIS_ANCORA = { indices: ['invest'], oportunidades: ['invest'], 'op-oport': ['config', 'opcoes'], 'op-ben': ['config', 'opcoes'], 'perda-bens': ['config', 'opcoes'], dicas: ['invest'], fixos: ['caixa'], categorias: ['categorias'], ia: ['config', 'integracoes'], bens: ['config', 'integracoes'] };
+export const MAIS_ANCORA = { indices: ['invest'], oportunidades: ['invest'], 'op-oport': ['config', 'opcoes'], 'op-ben': ['config', 'opcoes'], 'perda-bens': ['config', 'opcoes'], dicas: ['invest'], fixos: ['caixa'], categorias: ['categorias'], ia: ['config', 'integracoes'], energia: ['config', 'integracoes'], bens: ['config', 'integracoes'] };
 export function irPara(tab, ancora, tela = '') {
   if (tela === 'relob') { S.ui.relAba = 'ob'; tela = 'relatorio'; }  // A aba Benefícios e oportunidades do Relatório
   const de = S.ui.tab, antes = maisTela(), toMenu = tab === 'mais' && !tela && !!antes && !TELA_DE;  // o ‹ Mais volta ao lugar do menu em que se tocou

@@ -18,6 +18,7 @@ from services import shopping_list
 import settings
 import state
 from stores import catalog, direct as stores_direct, names, price_test
+from shared import robots
 
 # A página de ofertas do site, lida sem IA. Muita farmácia pequena tem uma página com os produtos e os preços no próprio HTML, sem sitemap
 # nem busca. O texto é lido por regras: os dados schema.org, os dados da página (JSON) ou os cartões "nome do produto" + "R$ 0,00". Os itens
@@ -193,7 +194,7 @@ def ofertas_da_pagina(html_txt, base=None):
 def le_pagina_ofertas(url, regras, forcar=False):
     """(ofertas, links para páginas de ofertas do mesmo site). Guardado por 12 horas. None se o robots.txt não deixa."""
     sp = urllib.parse.urlsplit(url)
-    if regras and not web.robots_permite(regras, (sp.path or "/") + (("?" + sp.query) if sp.query else "")):
+    if regras and not robots.is_allowed(regras, (sp.path or "/") + (("?" + sp.query) if sp.query else "")):
         return None
     cache = data_files.ler_json(PAGINAS_OF, {}) or {}
     meio_dia = (datetime.now(timezone.utc) - timedelta(hours=12)).isoformat(timespec="seconds")
@@ -263,7 +264,7 @@ def busca_do_site(origem, info, termo, forcar=False):
     q, q2 = urllib.parse.quote(termo), match.termo_nucleo(termo)
     for t in tentar:
         caminho = t.replace("{}", q)
-        if not web.robots_permite(regras, caminho):
+        if not robots.is_allowed(regras, caminho):
             continue
         try:
             html_txt = web.pagina_txt(origem + caminho)
@@ -275,7 +276,7 @@ def busca_do_site(origem, info, termo, forcar=False):
         todos = ofertas_da_pagina(html_txt, origem + caminho)
         vocabulary.aprende_nomes([o["produto"] for o in todos])
         ofs = [o for o, ok in zip(todos, match.casa_lista(termo, [o["produto"] for o in todos])) if ok]
-        if not ofs and q2 and web.robots_permite(regras, t.replace("{}", urllib.parse.quote(q2))):  # "álcool perfumado" → "álcool"
+        if not ofs and q2 and robots.is_allowed(regras, t.replace("{}", urllib.parse.quote(q2))):  # "álcool perfumado" → "álcool"
             try:
                 html2 = web.pagina_txt(origem + t.replace("{}", urllib.parse.quote(q2)))
                 todos2 = ofertas_da_pagina(html2, origem + t.replace("{}", urllib.parse.quote(q2)))

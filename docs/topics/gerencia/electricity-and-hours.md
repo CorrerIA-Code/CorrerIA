@@ -15,12 +15,14 @@ Em **Mais › Configurações › Integrações › Conta de luz**, o GerencIA l
 
 Na **tarifa branca**, a luz custa mais em 3 horas seguidas dos dias úteis, no começo da noite, tem um preço do meio pouco antes e pouco depois, e é mais barata no resto, no fim de semana e no feriado.
 
-Ligue **Comparar com a luz por horário** no cartão e escolha a **Distribuidora**. A **Hora mais cara** já vem com a dela: confira na sua conta. O GerencIA refaz os últimos 3 meses inteiros e mostra quanto você pagaria em cada tarifa. Até 2% de diferença, dá quase na mesma.
+Ligue **Comparar com a luz por horário** no cartão e escolha a **Distribuidora**. A **Hora mais cara** já vem da lista da ANEEL: confira na sua conta e, se for outra, escolha a certa. A sua sempre vale por cima da lista. O GerencIA refaz os últimos 3 meses inteiros e mostra quanto você pagaria em cada tarifa. Até 2% de diferença, dá quase na mesma.
 
 - Precisa do medidor geral, do preço do kWh e de pelo menos um mês inteiro guardado no Home Assistant.
 - É uma estimativa: o preço oficial vem sem os impostos. Com placa solar, olhe com cuidado: a compensação não entra na conta.
 - Para mudar de tarifa, peça à distribuidora, que tem até 30 dias. Dá para voltar. Quem tem a tarifa social não pode ter a branca.
-- As horas de cada distribuidora são de dezembro de 2026 e podem mudar. O GerencIA pergunta à ANEEL só o nome da distribuidora.
+- A hora de cada distribuidora vem da tabela **Hora mais cara da luz**, que o GerencIA busca todo dia. O cartão diz o dia em que a lista foi lida, e **Mais › Configurações › Dados › Tabelas** tem a fonte e o **Atualizar agora**.
+- A hora pode mudar junto com a tarifa. Quando a da sua distribuidora muda, um aviso no **Agora** leva ao cartão. Confira na conta de luz e toque em **Já conferi**, ou escolha a hora nova.
+- O GerencIA pergunta à ANEEL só o nome da distribuidora.
 
 ## Salário por hora
 

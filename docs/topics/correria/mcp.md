@@ -60,7 +60,7 @@ O WhatsApp pode usar o mesmo endereço. Com o túnel funcionando, a porta do rot
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/outros-mcps.webp" width="260" alt="Os Outros MCPs"></p>
 
-O contrário do conector: traz para a **Conversa** e o WhatsApp as ferramentas de outro serviço. Fica em **Configurações › MCP**, para quem administra, com a IA ligada.
+O contrário do conector: traz para a **Conversa**, o WhatsApp e o Telegram as ferramentas de outro serviço. Fica em **Configurações › MCP**, para quem administra, com a IA ligada.
 
 1. Toque em **Novo MCP** e escreva o **Nome**. É por ele que você fala com a IA.
 2. Cole o **Endereço** e, se o serviço pedir, o **Token**.
@@ -75,7 +75,7 @@ O contrário do conector: traz para a **Conversa** e o WhatsApp as ferramentas d
 
 ### MCP Brasil
 
-Um extra, instalado à parte, para a **Conversa** e o WhatsApp responderem com dados públicos do Brasil. O CorrerIA funciona sem ele.
+Um extra, instalado à parte, para a **Conversa**, o WhatsApp e o Telegram responderem com dados públicos do Brasil. O CorrerIA funciona sem ele.
 
 1. **No Home Assistant**, em **Configurações › Aplicativos › Loja de aplicativos**, instale o **MCP Brasil** e toque em **Iniciar**. **Sem o Home Assistant**, siga **O MCP Brasil**, em **Sem o Home Assistant**.
 2. No CorrerIA, em **Mais › Configurações › MCP › Outros MCPs**, toque em **Ligar** na linha **MCP Brasil**. Ela aparece até um minuto depois de ele iniciar.

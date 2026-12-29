@@ -2,7 +2,7 @@
 // servidor (services/cleaner.js).
 import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
-import { PALAVRA, foneBonito, foneLimpo } from "../../../../rootfs/app/services/cleaner-rules.js";
+import { DIA_MAX, PALAVRA, foneBonito, foneLimpo } from "../../../../rootfs/app/services/cleaner-rules.js";
 import { parseMoney } from "../../../../rootfs/app/services/kinds.js";
 import { fromYmd } from "../../helpers/util.js";
 
@@ -76,6 +76,13 @@ export const DiaristaMixin = (Base) =>
         e.target.value = foneBonito(d);
         if (d !== o.fone) muda({ fone: d });
       };
+      const dia = (e) => {
+        const n = Number(e.target.value.replace(/\D/g, ""));
+        if (n > DIA_MAX) this._showToast(`O dia vai de 1 a ${DIA_MAX}.`);
+        const novo = n > DIA_MAX ? o.dia || 0 : n;
+        e.target.value = novo || "";
+        if (novo !== (o.dia || 0)) muda({ dia: novo });
+      };
       return html`<div class="panel" id="dia-diarista">
         ${this._secHead("spray-can", "Dia da diarista", "Na véspera, a mensagem para o WhatsApp já sai pronta.")}
         ${chave("on", "Preparar a mensagem", "Diz por onde começar a limpeza e o que falta comprar.")}
@@ -90,6 +97,8 @@ export const DiaristaMixin = (Base) =>
               ${o.conta
                 ? html`<div class="field"><span class="flabel">Valor do dia</span><span class="money"><span>R$</span><input type="text" id="di-valor" aria-label="Valor do dia" inputmode="decimal" maxlength="10" placeholder="0,00" .value=${o.valor ? o.valor.toFixed(2).replace(".", ",") : ""} @change=${(e) => muda({ valor: parseMoney(e.target.value) || 0 })} /></span></div>`
                 : nothing}
+              <div class="field"><span class="flabel">Vencimento da guia do eSocial</span><input type="text" id="di-dia" aria-label="Vencimento da guia do eSocial" inputmode="numeric" maxlength="2" placeholder=${(ix.diarista || {}).diaDaTabela || ""} .value=${o.dia ? String(o.dia) : ""} @change=${dia} />
+                <div class="field-hint">${icon("info")}<span>Vazio, vale o dia da lei. A guia aparece no Agora quando ela vem mais de 2 dias por semana.</span></div></div>
               ${ix.diarista && ix.diarista.tem === false ? html`<div class="field-hint" data-sem-economia>${icon("info")}<span>Para a mensagem dizer o que falta comprar, ligue no EconomIA: Mais › Configurações › Opções › Reposição › Remédios do CronologIA.</span></div>` : nothing}
             </div></div>`
           : nothing}

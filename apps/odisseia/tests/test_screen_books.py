@@ -172,6 +172,34 @@ class Livros(unittest.TestCase):
         with open(S.SEGREDOS_ARQ, encoding="utf-8") as f:
             self.assertNotIn("google_books", f.read())
 
+    def test_the_limit_of_the_day_and_the_tables(self):
+        self.so_livros()
+        S.guardar_gb(support.GB_CHAVE)
+        self.addCleanup(S.guardar_gb, "")
+        self.addCleanup(S.salvar_gb, {"limite": None})
+        for width, theme in ((320, "dark"), (390, "light")):
+            pg = self.abrir(width, theme)
+            pg.click("#nav [data-v=mais]")
+            pg.click("[data-a=ir-config]")
+            pg.click("[data-a=aba][data-v=integracoes]")
+            pg.wait_for_selector("#f-gb-limit")
+            self.assertEqual((pg.get_attribute("#f-gb-limit", "placeholder"), round(pg.locator("#f-gb-limit").bounding_box()["height"])), ("1000", 50))
+            self.padrao(pg, f"O limite dos livros em {width} px")
+        pg.set_viewport_size({"width": 1280, "height": 900})
+        self.padrao(pg, "O limite dos livros no computador")
+        pg.fill("#f-gb-limit", "300")
+        pg.press("#f-gb-limit", "Tab")
+        self.toast(pg, "Até 300 buscas por dia")
+        self.assertIn("0 de 300 buscas", " ".join(pg.inner_text("#gb .api-cota").split()))
+        pg.fill("#f-gb-limit", "")
+        pg.press("#f-gb-limit", "Tab")
+        self.toast(pg, "O limite da tabela")
+        pg.click("[data-a=aba][data-v=dados]")
+        pg.wait_for_selector("#tabelas .exp-linha")
+        self.assertIn("O Google não publica este número.", pg.inner_text("#tabelas"))
+        pg.click("#tabelas [data-a=tables-refresh]")
+        self.toast(pg, "Continua valendo a tabela que está aqui.")
+
     def test_foto_do_codigo(self):
         self.so_livros()
         pg = self.abrir()

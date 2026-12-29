@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.273.0
+
+- **Guia do eSocial**: o dia em que vence vem de uma tabela, e você pode pôr outro.
+
 ## 1.272.0
 
 - **Alergias**: a lista de alimentos vem de uma tabela. Se a Anvisa incluir um, ele aparece sem versão nova.

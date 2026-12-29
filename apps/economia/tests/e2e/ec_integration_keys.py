@@ -116,9 +116,9 @@ async def main():
             await pg.click("#bSalvar")
             check(await st(pg, "bSt", "Pronta") == "Pronta: o EconomIA procura o site das lojas que o mapa não traz.", "Brave pronto")
             # O uso do mês na faixa da cota, embaixo do estado
-            bc, gc = " ".join((await pg.text_content("#bCota")).split()), " ".join((await pg.text_content("#gCota")).split())
+            bc, gc = " ".join((await pg.text_content("#bCota")).split()), [" ".join(x.split()) for x in await pg.locator("#gLimits .api-cota-top").all_text_contents()]
             check(bc == "Usado neste mês1 buscapelo EconomIA", f"o Brave sem limite por mês: só quantas buscas foram ({bc})")
-            check(gc == "Usado neste mês1 pedidopelo EconomIA", f"Google mostra pedidos do mês ({gc})")
+            check(len(gc) == 3 and gc[0] == "Procurar lojas1 de 900restam 899", f"Google mostra pedidos do mês ({gc})")
             await pg.click("#spSalvar")
             check(await pg.text_content("#spSt") == "Cole a chave do SerpApi.", "SerpApi sem chave: pede a chave")
             await pg.fill("#spKey", "chave-errada")

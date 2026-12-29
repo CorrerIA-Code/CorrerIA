@@ -59,7 +59,6 @@ VISION_API = os.environ.get("INV_VISION_API", "https://vision.googleapis.com/v1/
 SERPAPI_API = os.environ.get("INV_SERPAPI", "https://serpapi.com/search.json")
 SERPAPI_CONTA = os.environ.get("INV_SERPAPI_CONTA", "https://serpapi.com/account")
 SI5_API = os.environ.get("INV_SI5_API", "https://global.si5.com.br/api").rstrip("/")
-VISION_LIMITE_MES = 1000
 SI5_LIMITE_DIA = 30
 APIS_LOCK = threading.Lock()
 APPS_FILE = os.path.join(DATA_DIR, "apps.json")  # os apps usados nos celulares, pelo sensor Último app usado (não entra no inventário)

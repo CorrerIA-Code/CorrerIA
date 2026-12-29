@@ -602,10 +602,10 @@ Os tipos: Ler mensagem colada, Ler fotos e PDF, Ler anexo da tarefa, Ler arquivo
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/ligar-correria.webp" width="260" alt="O cartão CorrerIA"></p>
 
-O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o ResolvIA sem abrir o ResolvIA: «o que está atrasado?», «põe leite e café na lista de compras», «marca lavar o carro como feito, fui eu».
+O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp, no Telegram e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o ResolvIA sem abrir o ResolvIA: «o que está atrasado?», «põe leite e café na lista de compras», «marca lavar o carro como feito, fui eu».
 
 1. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**. Começa desligado e não depende do **Usar IA**: quem pensa é a IA do CorrerIA ou a IA conectada a ele.
-2. No CorrerIA, conecte o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o ResolvIA sozinho.
+2. No CorrerIA, conecte o Telegram, o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o ResolvIA sozinho.
 
 - As mudanças seguem as mesmas regras da tela e aparecem nela na hora. Mudar ou apagar o que já existe espera o seu **Sim**.
 - O CorrerIA só recebe o que está ligado aqui. Se você pedir algo desligado, a resposta diz onde ligar.

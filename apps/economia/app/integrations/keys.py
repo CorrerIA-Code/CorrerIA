@@ -49,7 +49,7 @@ def anota_recusa(serv, teste):
 
 # Gravar, trocar, apagar ou conectar uma chave da casa é só de quem administra. Testar a que está guardada e as opções (onde o SerpApi é usado, o
 # Para reconhecer o mesmo produto) continuam de todos
-COM_CHAVE = ("shopee", "aliexpress", "serpapi", "google", "brave", "ml", "instagram", "tomtom")
+COM_CHAVE = ("shopee", "aliexpress", "serpapi", "google", "brave", "ml", "instagram", "tomtom", "google_limites")
 
 
 def mexe_nas_chaves(dado):

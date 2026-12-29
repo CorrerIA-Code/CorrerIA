@@ -143,6 +143,7 @@ if (!DEMO) setInterval(() => {
     S.correriaUltimo = r.correria_ultimo || null;
     S.correriaUso = r.correria_uso || null;
     S.luzFixo = r.energia_auto || '';
+    if (JSON.stringify(r.energy_tariff || null) !== JSON.stringify(S.energyTariff || null)) { S.energyTariff = r.energy_tariff || null; render(); }  // a tarifa da distribuidora mudou
     if (pendentesOn() && r.emails !== S.emailsCarimbo) { S.emailsCarimbo = r.emails; carregarEmails(); }  // chegou fatura por e-mail ou foto pelo WhatsApp
     if ((r.rev !== S.d.rev || JSON.stringify(r.dados || {}) !== JSON.stringify(S.d.dados)) && !FOLHA) return api.state().then(d => { S.d = normalizar(d); render(); });
   }).catch(() => {});

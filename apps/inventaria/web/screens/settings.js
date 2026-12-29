@@ -16,6 +16,7 @@ import { administra } from "../shared/home-assistant.js";
 import { desenhar, html, live, valorVivo } from "../shared/lit.js";
 import { PALETA } from "../shared/palette.js";
 import { renderExtApis } from "./external-apis.js";
+import { loadTables } from "./official-tables.js";
 import { loadAppsDet, loadNewsTargets } from "./phone-apps.js";
 import { loadPeople, switchHtml } from "./settings-integrations.js";
 import { loadAcesso } from "./settings-options.js";
@@ -92,6 +93,7 @@ export async function loadDataPanels() {
   if (em("integracoes") && S.busca && S.busca.recall_aviso) loadPeople(); // O Quem recebe da conferência de recall
   const bslot = em("dados") ? $('#view [data-slot="backups"]') : null;
   const aslot = em("integracoes") ? $('#view [data-slot="ai-panel"]') : null;
+  if (em("dados")) loadTables();
   if (bslot) try {
     const b = await API.get("api/backups");
     if (document.contains(bslot)) {
@@ -145,6 +147,13 @@ document.addEventListener("click", async (e) => {
     if (r.cota && extInteg) { extInteg[servico] = { ...extInteg[servico], cota: r.cota }; renderExtApis(extInteg); }
     st(r.msg || "Sem resposta.", !!r.ok);
   } catch (err) { st(err.message, false); }
+});
+document.addEventListener("change", async (e) => {
+  const t = e.target;
+  if (!t || t.id !== "vis-limit") return;
+  const limite = Number(t.value.replace(/\D/g, "")) || null; // Vazio, o limite da tabela
+  try { renderExtApis(await API.put("api/integracoes", { vision: { limite } })); toast(limite ? `Até ${limite.toLocaleString("pt-BR")} fotos por mês` : "O limite da tabela"); }
+  catch (err) { toast(err.message); renderExtApis(extInteg); }
 });
 document.addEventListener("change", async (e) => {
   const t = e.target;

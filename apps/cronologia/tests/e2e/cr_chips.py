@@ -66,7 +66,7 @@ async def main():
         # Dados › Exportar: one line per file
         await a.locator(".tab", has_text="Mais").click(); await pg.wait_for_timeout(300)
         await open_more(a, "Dados"); await pg.wait_for_timeout(600)
-        rows = a.locator("#dados .opts > li")
+        rows = a.locator("#dados .panel").first.locator(".opts > li")
         titles = [t.strip() for t in await rows.locator(".ot b").all_inner_texts()]
         check(titles == ["Eventos (CSV)", "Agenda (.ics)", "Dados completos (JSON)", "Tudo (ZIP)", "Banco de dados (SQLite)"], f"Exportar: one line per file ({titles})")
         await a.locator("#dados .panel").first.screenshot(path=f"{SP}/shots/crch-export.png")

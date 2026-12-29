@@ -94,7 +94,7 @@ def agreg_permite(url):
         motivo = "o robots.txt do site não deixa"
         try:
             txt = web.pagina_txt(base + "/robots.txt")
-            regras = web.robots_regras(txt)
+            regras = robots.parse_rules(txt)
             # sinal de conteúdo (Cloudflare): "ai-input=no" proíbe mandar o conteúdo para uma IA, que é o que o folheto faz
             if robots.refuses_ai(txt):
                 regras = [("disallow", "/")]
@@ -108,7 +108,7 @@ def agreg_permite(url):
             regras = [("disallow", "/")]  # sem resposta: não abre
             motivo = settings.com_motivo("o site não respondeu", f"{base}: {getattr(e, 'reason', e)}")
         g = _robots_agreg[base] = (time.time(), regras, motivo)
-    if web.robots_permite(g[1], caminho + (("?" + sp.query) if sp.query else "")):
+    if robots.is_allowed(g[1], caminho + (("?" + sp.query) if sp.query else "")):
         return True
     _robots_agreg["_ultimo"] = g[2] if len(g) > 2 else "o robots.txt do site não deixa"
     return False

@@ -14,6 +14,7 @@ instruções   o CLAUDE.md, os AGENTS.md, as regras e as skills curtos o bastant
 junto        a versão, o teste, o manual e a imagem mudam com o código e com a tela (together.py)
 módulo       o InventarIA é «inventaria»; o identificador de antes, só no que está gravado nas casas (modules.py)
 nomes        cada função pedida a um módulo do app existe (names.py)
+gravado      nenhum nome de arquivo ou de tabela que já está na casa das pessoas sumiu do código (stored_names.py)
 Python       ruff; JavaScript, eslint (npm ci na raiz)
 
 Só biblioteca padrão do Python; o ruff e o eslint, quando instalados."""
@@ -118,9 +119,10 @@ def main(args):
     save = "--base" in args
     if save:
         tool("style.py", "--base")
+        tool("stored_names.py", "--base")
     checks = {"cópias": lambda: tool("sync_shared.py", "--check"), "telas": lambda: tool("style.py"), "documentação": lambda: tool("build_docs.py", "--check"),
               "imagens": lambda: tool("manual_shots.py", "--check"),
-              "versão": versions, "ficha": store_cards, "tamanho": lambda: sizes(save), "instruções": instructions, "junto": lambda: tool("together.py"), "módulo": lambda: tool("modules.py"), "nomes": lambda: tool("names.py"), "Python": ruff, "JavaScript": eslint}
+              "versão": versions, "ficha": store_cards, "tamanho": lambda: sizes(save), "instruções": instructions, "junto": lambda: tool("together.py"), "módulo": lambda: tool("modules.py"), "nomes": lambda: tool("names.py"), "gravado": lambda: tool("stored_names.py"), "Python": ruff, "JavaScript": eslint}
     failed = 0
     for name, check in checks.items():
         bad = check()

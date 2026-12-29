@@ -11,7 +11,7 @@ SIZES.setdefault("cel390", (390, 844, True))
 
 async def body(r, p):
     r.start(search=False)
-    arq = os.path.join(os.path.dirname(r.app.path("share")), "familia", "ai_memory.json")
+    arq = os.path.join(os.path.dirname(r.app.path("share")), "familia", "memoria_ia.json")
     os.makedirs(os.path.dirname(arq), exist_ok=True)
     with open(arq, "w", encoding="utf-8") as f:   # o que outro app da casa já escreveu
         json.dump({"versao": 1, "lista": [{"id": "r1", "texto": "A feira é no sábado", "em": "2026-11-02T09:30:00-0300", "app": "ResolvIA"}]}, f)

@@ -1167,7 +1167,7 @@
       comodo: area ? (d.rooms.find((r) => foldName(r.name) === foldName(area)) || {}).id || "" : "", item: (d.items.find((i) => (i.ha || []).includes(id)) || {}).id || "" })) };
     if (method === "GET" && path === "api/pilhas") return { pilhas: d.items.filter((i) => (i.ha || []).includes("d1") && (i.pilha || {}).tipo).map((i) => ({ id: i.id, valor: "12%",
       pilha: i.pilha.n > 1 ? `${i.pilha.n} ${i.pilha.tipo}` : i.pilha.tipo, compra: { id: `pilha:${foldName(i.pilha.tipo)}`, name: `Pilha ${i.pilha.tipo}` } })) };
-    if (path === "api/integracoes") return { vision: { tem_chave: false }, serpapi: { tem_chave: false, fotos: true, mercado: true } };
+    if (path === "api/integracoes" || path === "api/tables") return { tables: [{ nome: "Limites do Google", conferida: "2026-12-29", fonte: "https://cloud.google.com/vision/pricing" }], vision: { tem_chave: false }, serpapi: { tem_chave: false, fotos: true, mercado: true } };
     if (method === "POST" && path === "api/integracoes/testar") return { ok: false, msg: OFF + "o teste confere a chave." };
     if (path === "api/settings") {
       if (method === "PUT") {

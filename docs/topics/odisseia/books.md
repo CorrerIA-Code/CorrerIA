@@ -12,6 +12,10 @@ No **+**, em **Livros**, escreva o nome, o autor ou o ISBN (o número embaixo do
 
 **A chave do Google Books** é opcional, em **Configurações › Integrações › Livros (Google Books)**. Sem ela, vale a cota grátis dividida com todo mundo, que costuma acabar cedo; aí a busca vai à Open Library. Com a sua chave, a cota é só sua: crie um projeto no [Google Cloud](https://console.cloud.google.com/apis/library/books.googleapis.com), ligue a Books API e crie uma chave de API.
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/tabelas.webp" width="260" alt="O cartão Tabelas"></p>
+
+O OdisseIA conta as buscas do dia e para nas 1.000; aí a Open Library responde. O Google não publica esse número: o da sua chave aparece em [Google Cloud › Cotas](https://console.cloud.google.com/apis/api/books.googleapis.com/quotas). Se for outro, escreva em **Limite de buscas por dia**. Na mesma página dá para baixar a cota, e aí é o Google que trava. A tabela **Limites do Google** fica em **Configurações › Dados › Tabelas**, com o **Atualizar agora**.
+
 ### O Kindle
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/kindle.webp" width="260" alt="O cartão Kindle"></p>

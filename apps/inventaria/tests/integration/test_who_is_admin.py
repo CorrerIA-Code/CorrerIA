@@ -114,6 +114,11 @@ class SoQuemAdministra(unittest.TestCase):
         for corpo in pedidos:
             self.assertEqual((self.como("u-ana", "PUT", "api/integracoes", corpo), guardado()), ((503, {"error": NAO_SEI, "codigo": "so_adm"}), antes))
         self.ha.ws_fail = False
+        st, d = self.como("u-ana", "PUT", "api/integracoes", {"vision": {"limite": 2000}})
+        self.assertEqual((st, d["vision"]["cota"]["limite"], guardado()["vision"]), (200, 2000, {"key": "vision-1", "limite": 2000}), "o limite dela, com a mesma chave")
+        self.assertEqual(self.como("u-ana", "PUT", "api/integracoes", {"vision": {"limite": 0}})[0], 400)
+        self.assertEqual(self.como("u-beto", "PUT", "api/integracoes", {"vision": {"limite": 5}})[0], 403)
+        self.assertEqual(self.como("u-ana", "PUT", "api/integracoes", {"vision": {"limite": None}})[1]["vision"]["cota"]["limite"], 900, "vazio, o da tabela")
         self.assertEqual((self.como("u-ana", "PUT", "api/integracoes", {"vision": None})[0], "vision" in guardado()), (200, False))
 
     def test_o_tamanho_do_pedido_que_nao_e_numero(self):

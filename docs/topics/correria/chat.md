@@ -16,7 +16,7 @@ Pergunte, peça uma mudança ou mande uma foto ou um PDF. Embaixo de cada respos
 As conversas são de quem está usando a tela. **Nova conversa** começa outra. **Conversas** abre a lista, com a mais recente primeiro; a lixeira apaga, com **Desfazer**, e **Apagar todas** pergunta antes. Na conversa, arrastar o dedo para o lado passa para as outras. Ficam as últimas 30, cada uma com as últimas 40 mensagens.
 
 - Um número em vermelho diz quantas respostas você não leu: o Resumo do dia ou uma que chegou com você em outra tela.
-- Em **Configurações › Opções › Conversas**, escolha por quanto tempo sem uso uma conversa fica: **7**, **30** (de início) ou **90 dias**, **Sempre** ou **Outro**, de 1 a 3650 dias. Vale também para as mensagens do WhatsApp guardadas aqui.
+- Em **Configurações › Opções › Conversas**, escolha por quanto tempo sem uso uma conversa fica: **7**, **30** (de início) ou **90 dias**, **Sempre** ou **Outro**, de 1 a 3650 dias. Vale também para as mensagens do WhatsApp e do Telegram guardadas aqui.
 
 ### A casa
 
@@ -39,7 +39,7 @@ Peça «faz uma análise da casa», «como estamos?» ou «o que piorou?». A IA
 
 ### É golpe?
 
-Cole a mensagem ou o print e pergunte «é golpe?». No WhatsApp, encaminhe ao contato do CorrerIA: com um sinal de golpe, a resposta vem sem você perguntar. O print leva a pergunta na legenda, ou vai logo depois, por até 10 minutos. A resposta mostra o que foi conferido:
+Cole a mensagem ou o print e pergunte «é golpe?». No WhatsApp ou no Telegram, encaminhe ao contato do CorrerIA: com um sinal de golpe, a resposta vem sem você perguntar. O print leva a pergunta na legenda, ou vai logo depois, por até 10 minutos. A resposta mostra o que foi conferido:
 
 - **O site**: desde quando existe (nos endereços **.br**, **.com** e **.net**), se imita uma marca, se é um link encurtado ou uma página que qualquer um cria.
 - **O Pix**: o tipo da chave e o valor do copia e cola. O nome escrito no código não prova nada: o verdadeiro aparece no banco, antes de pagar.

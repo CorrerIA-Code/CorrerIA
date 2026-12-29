@@ -94,7 +94,7 @@ export function moreIntegrations() {
     </section>` : ""}
     <section class="panel" id="p-vision">
       <h2>${secIc("scan")}Google Cloud Vision</h2>
-      <p class="lead">Ajuda a reconhecer marca e modelo nas fotos. Até 1.000 fotos grátis por mês em <a class="site" href="https://console.cloud.google.com/apis/library/vision.googleapis.com" target="_blank" rel="noopener noreferrer">console.cloud.google.com</a>.</p>
+      <p class="lead">Ajuda a reconhecer marca e modelo nas fotos. A chave fica em <a class="site" href="https://console.cloud.google.com/apis/library/vision.googleapis.com" target="_blank" rel="noopener noreferrer">console.cloud.google.com</a>.</p>
       <div data-slot="vision-panel"><p class="muted">Carregando…</p></div>
     </section>
     <section class="panel" id="p-serpapi">

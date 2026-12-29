@@ -22,18 +22,19 @@ BENEFITS = "<html><body><h1>Cartão Exemplo</h1><p>Sala VIP grátis duas vezes p
 class FakeCentral:
     def __init__(self):
         self.reply, self.asked = (200, {"url": "x", "titulo": "", "texto": "", "html": BENEFITS}), []
+        outer = self
 
         class Handler(BaseHTTPRequestHandler):
-            def do_POST(handler):
-                body = json.loads(handler.rfile.read(int(handler.headers["Content-Length"])))
-                self.asked.append((handler.path, handler.headers["X-App"], body["url"]))
-                data = json.dumps(self.reply[1]).encode()
-                handler.send_response(self.reply[0])
-                handler.send_header("Content-Length", str(len(data)))
-                handler.end_headers()
-                handler.wfile.write(data)
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                outer.asked.append((self.path, self.headers["X-App"], body["url"]))
+                data = json.dumps(outer.reply[1]).encode()
+                self.send_response(outer.reply[0])
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
 
-            def log_message(handler, *a):
+            def log_message(self, *a):
                 pass
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.url = f"http://127.0.0.1:{self.server.server_address[1]}"

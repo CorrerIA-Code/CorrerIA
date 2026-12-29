@@ -1,4 +1,4 @@
-"""Quem responde na Conversa e no WhatsApp, e o Sim que faz a mudança."""
+"""Quem responde na Conversa, no WhatsApp e no Telegram, e o Sim que faz a mudança."""
 import json
 import os
 import re
@@ -9,6 +9,7 @@ from shared import usage_estimate
 from collections import deque
 from datetime import datetime, timedelta
 
+from helpers import messengers
 from integrations import apps
 from integrations import house_assist
 from ai import direct
@@ -17,7 +18,6 @@ from ai import openrouter
 from ai import openrouter_chat
 from ai import provider_apis
 from services import rounds
-from integrations import whatsapp
 from ai import app_tools, memory, providers
 import context
 from integrations import home_assistant
@@ -214,7 +214,7 @@ def executar(acoes, pessoa, cliente, chave=None, falhas=None):
         if f["app"]["nome"] not in nomes:
             nomes.append(f["app"]["nome"])
         if erro:
-            messages.registrar("erro", f["app"]["nome"], texto, canal="whatsapp" if cliente == "WhatsApp" else "tela")
+            messages.registrar("erro", f["app"]["nome"], texto, canal=next((code for code, name in messengers.NAMES.items() if name == cliente), "tela"))
     if usou_fotos:
         guardar_foto(chave, None)  # as fotos foram para o lugar delas: não vão duas vezes
     ok = all(not x.startswith("- Não deu") for x in linhas)
@@ -274,7 +274,7 @@ def motor_conversa(canal, c=None):
     """O motor da Conversa (o Claude, o Gemini, o ChatGPT ou o OpenRouter direto, com a chave e o modelo daqui) ou None (a IA do Home
     Assistant)."""
     c = c or config.ler_config()
-    tipo = ("whatsapp" if canal == "whatsapp" else "resumo" if canal == "resumo" else "conversa") + ":"
+    tipo = (canal if canal in messengers.NAMES or canal == "resumo" else "conversa") + ":"
     q, pq = quem_responde(c), "tavily" if context.TAVILY.ready() else ia_de(c, "pesquisa")[0]
     if q in ("claude", "chatgpt"):
         m = (direct.Claude if q == "claude" else direct.ChatGPT)(c[f"{q}_chave"], c[f"{q}_modelo"], registrar=providers.registrar_direta, log=settings.log, tipo=tipo + q)
@@ -388,7 +388,7 @@ def responder_ia(chave, texto, hist, pessoa, canal, cliente, foco=(), mudanca=""
             texto = f"{texto}\n(Não fiz a mudança que você propôs. Refaça pelo que eu disse; se precisar, leia o arquivo de novo.)"
     if not context.FERR.tem():
         return None
-    settings.CANAL.tipo = "whatsapp" if canal == "whatsapp" else "conversa"
+    settings.CANAL.tipo = canal if canal in messengers.NAMES else "conversa"
     info = {}
     try:
         fotos = fotos_de(chave)
@@ -420,15 +420,16 @@ def responder_ia(chave, texto, hist, pessoa, canal, cliente, foco=(), mudanca=""
 
 
 def responder_pergunta(texto, pessoa, numero=None, confirmar=None, mudanca=""):
-    """A pergunta do WhatsApp, pela IA com as ferramentas ou, sem elas, pelo app do assunto que responde com a IA dele: (resposta, app).
+    """A pergunta do WhatsApp ou do Telegram (o numero diz qual), pela IA com as ferramentas ou, sem elas, pelo app do assunto que responde com a IA dele: (resposta, app).
     confirmar (uma lista) ganha True quando a resposta espera o «sim» e vai com os botões."""
     settings.CANAL.usou = None
+    (canal, cliente), chave = messages.channel_of(numero), messages.conversation_key(numero or "")
     hist = messages.historico(numero) if numero else []
-    rd = round_steps.RONDAS_ATIVAS.get("wa:" + whatsapp.canonico(numero)) if numero else None
-    if rd:  # No meio de uma ronda pelo WhatsApp, a resposta é da etapa (como na tela)
+    rd = round_steps.RONDAS_ATIVAS.get(chave) if numero else None
+    if rd:  # No meio de uma ronda por aqui, a resposta é da etapa (como na tela)
         hist = [*hist, {"papel": "eu", "texto": rounds.contexto(rd["id"], rd["etapas"][rd["i"]], rd["onde"])}]
     foco = {rounds.etapa_de(rd["id"], rd["etapas"][rd["i"]])["app"]} if rd else ()
-    r = responder_ia("wa:" + whatsapp.canonico(numero) if numero else "wa:", texto, hist, pessoa, "whatsapp", "WhatsApp", foco=foco, mudanca=mudanca)
+    r = responder_ia(chave, texto, hist, pessoa, canal, cliente, foco=foco, mudanca=mudanca)
     if r is not None:
         if confirmar is not None and r[2]:
             confirmar.append(True)
@@ -437,9 +438,9 @@ def responder_pergunta(texto, pessoa, numero=None, confirmar=None, mudanca=""):
     if not app:
         return app_tools.SEM_APP, None
     try:
-        return context.APPS.perguntar(app, texto, hist, pessoa), app
+        return context.APPS.perguntar(app, texto, hist, pessoa), app  # o canal «whatsapp» do contrato vale para os dois: o módulo só separa a mensagem da tela
     except apps.ErroApp as e:
-        messages.registrar("erro", app["nome"], str(e))
+        messages.registrar("erro", app["nome"], str(e), canal=canal)
         settings.log("CorrerIA:", e)
         return f"Não consegui falar com o {app['nome']} agora. Tente de novo daqui a pouco.", app
 

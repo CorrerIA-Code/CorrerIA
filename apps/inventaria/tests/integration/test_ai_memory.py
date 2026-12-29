@@ -9,7 +9,7 @@ from _boot import ServerCase
 
 class MemoriaIA(ServerCase):
     def test_guardar_listar_e_apagar(self):
-        arq = os.path.join(os.path.dirname(self.app.path("share")), "familia", "ai_memory.json")
+        arq = os.path.join(os.path.dirname(self.app.path("share")), "familia", "memoria_ia.json")
         if os.path.exists(arq):
             os.remove(arq)
         self.assertEqual(self.app.ok("GET", "api/memoria-ia"), {"lista": [], "max": 60})

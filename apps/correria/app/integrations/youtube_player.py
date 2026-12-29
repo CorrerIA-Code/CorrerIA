@@ -27,9 +27,7 @@ def youtube_get(p, qs):
     if p == "/api/youtube":  # os Recentes, se há a chave da busca e o Chrome virtual (dentro do CorrerIA)
         return {"recentes": context.YT.recentes(), "chave": bool(c["youtube_chave"]), "chrome": context.CHROME.estado()}
     if p == "/api/youtube/buscar":
-        res = youtube.buscar(c["youtube_chave"], (qs.get("q") or [""])[0])
-        context.YT.contar_busca(settings.agora_iso()[:10])
-        return {"resultados": res}
+        return {"resultados": context.YT.search(c["youtube_chave"], (qs.get("q") or [""])[0], settings.agora_iso()[:10])}
     if p == "/api/youtube/pedido":  # o que a IA pôs para tocar (o youtube_tocar); a Tela cheia pergunta a cada 3 segundos
         return context.YT.pedido_de()
     raise LookupError("Não achei.")

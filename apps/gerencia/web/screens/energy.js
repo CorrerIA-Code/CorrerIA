@@ -12,6 +12,7 @@ import { site } from "../shared/ai-usage.js";
 import { html, juntar, live, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { escolhaDias } from "./entry-form-parts.js";
+import { aviso } from "./home.js";
 import { nomeMesH } from "./salary-hours.js";
 import { quemRecebe, subOpcoes } from "./settings.js";
 
@@ -59,6 +60,11 @@ export function cardEnergia() {
 }
 // A bandeira do mês, direto da ANEEL (sem IA)
 const bandeiraLuz = b => b ? html`<p class="nota" id="en-bandeira">Bandeira de ${nomeMesH(b.mes)}: ${b.nome}, ${b.valor ? `${brl(Math.round(b.valor * 1e4) / 100)} a mais a cada 100 kWh` : 'sem custo a mais'}.</p>` : '';
+// No Agora: a tarifa da distribuidora mudou, e a hora mais cara pode ter mudado junto
+export function energyTariffAlerts() {
+  const t = S.energyTariff;
+  return t ? [aviso(1, { 'data-a': 'tab', 'data-v': 'mais', 'data-ancora': 'energia' }, 'terc', 'zap', `A tarifa da ${t.nome} mudou`, 'Confira a hora mais cara na conta de luz')] : [];
+}
 // A luz por horário (a tarifa branca) compensa? O servidor refaz os últimos meses com os preços da ANEEL (aneel.py); aqui, a chave, a distribuidora,
 // a hora mais cara (3 horas seguidas; vem com a distribuidora) e a conta
 const HORAS_CARAS = Array.from({ length: 13 }, (_, i) => 900 + i * 30);
@@ -68,10 +74,13 @@ function luzPorHorario(E, op) {
   let h = juntar(html`<div class="linha-sw en-hora"><div>${tituloLinha('clock', 'Comparar com a luz por horário')}<span>Diz se a casa pagaria menos na tarifa branca, que muda de preço conforme a hora.</span></div>
     <button class="sw${H.ligado ? ' on' : ''}" data-a="en-hora" role="switch" aria-checked="${!!H.ligado}" aria-label="Comparar com a luz por horário"></button></div>`);
   if (!H.ligado) return h;
-  const horas = HORAS_CARAS.map(m => ({ id: String(m), nome: `${relogio(m)} às ${relogio(m + 180)}` }));
+  const reads = m => `${relogio(m)} às ${relogio(m + 180)}`, listDay = (H.lida || '').split('-').reverse().join('/');
+  const horas = HORAS_CARAS.map(m => ({ id: String(m), nome: reads(m) }));
   h = juntar(h, subOpcoes(html`<div class="campo">${rotuloCampo('zap', 'Distribuidora', 'en-hora-de')}<select class="inp" id="en-hora-de" data-en="hora_de">${op(H.lista || [], H.de, 'Escolha')}</select></div>
-    ${H.de ? html`<div class="campo">${rotuloCampo('clock', 'Hora mais cara', 'en-hora-ini')}<select class="inp" id="en-hora-ini" data-en="hora_ini">${op(horas, H.ini ? String(H.ini) : '', 'Escolha')}</select>
-      <div class="ajuda">${H.ini ? 'De segunda a sexta. Confira na sua conta de luz.' : 'Está na sua conta de luz ou no site da distribuidora.'}</div></div>` : ''}
+    ${H.de ? html`<div class="campo">${rotuloCampo('clock', 'Hora mais cara', 'en-hora-ini')}<select class="inp" id="en-hora-ini" data-en="hora_ini">${op(horas, H.propria ? String(H.ini) : '', H.da_lista ? `${reads(H.da_lista)}, a da lista` : 'Escolha')}</select>
+      <div class="ajuda">${H.da_lista ? html`De segunda a sexta. A lista é a da ${site(H.fonte, 'ANEEL')}, lida em ${listDay}: confira na sua conta de luz.` : 'Está na sua conta de luz ou no site da distribuidora.'}</div></div>` : ''}
+    ${H.mudou ? html`<div class="status manual" id="en-hour-check">A tarifa mudou em ${H.mudou.split('-').reverse().join('/')}. Veja na conta de luz se a hora mais cara é a mesma.</div>
+      <button class="btn out" data-a="en-hour-checked">${ic('check')}Já conferi</button>` : ''}
     ${E.sensor && E.preco ? '' : html`<div class="ajuda">Escolha também o medidor e o preço do kWh, aqui em cima.</div>`}`));
   if (c) {
     const dif = brl(Math.abs(c.hora - c.hoje)), ms = c.meses === 1 ? '1 mês' : `${c.meses} meses`;
@@ -94,14 +103,19 @@ function opcoesPrecoLuz() {
   }
   return h;
 }
+function keepEnergy(r) {
+  const H = r.hora || {};
+  S.energia = r;
+  S.energyTariff = H.mudou ? { nome: H.nome, desde: H.mudou } : null;
+}
 function carregarEnergia() {
   if (S.energiaPedido) return;
-  S.energiaPedido = api.energia().then(r => { S.energia = r; S.luzFixo = r.ligado ? r.fixo || '' : ''; }, e => faltou('energia', e, carregarEnergia))
+  S.energiaPedido = api.energia().then(r => { keepEnergy(r); S.luzFixo = r.ligado ? r.fixo || '' : ''; }, e => faltou('energia', e, carregarEnergia))
     .then(() => { S.energiaPedido = null; if (S.ui.maisTela === 'config') render(); });
 }
 export let enT = null, enPedido = null;
 export function setEnT(v) { return (enT = v); }  // o campo que espera para ser guardado e o pedido a caminho (os testes esperam os dois)
 export function energiaAcao(corpo, ok) {
-  return enPedido = api.energiaMudar(corpo).then(r => { S.energia = r; S.luzFixo = r.ligado ? r.fixo || '' : ''; for (const k of Object.keys(corpo)) delete (S.enRasc || {})[k === 'buscar_preco' ? 'preco' : k]; if (ok) toast(r.erro || ok); if (!DEMO) return api.state().then(d => { S.d = normalizar(d); }); })
+  return enPedido = api.energiaMudar(corpo).then(r => { keepEnergy(r); S.luzFixo = r.ligado ? r.fixo || '' : ''; for (const k of Object.keys(corpo)) delete (S.enRasc || {})[k === 'buscar_preco' ? 'preco' : k]; if (ok) toast(r.erro || ok); if (!DEMO) return api.state().then(d => { S.d = normalizar(d); }); })
     .catch(e => { toast(e.message || 'Não deu certo.'); }).then(() => { S.enBuscando = false; render(); });
 }

@@ -68,7 +68,7 @@ def _cotas() -> str:
     """Cotas das APIs configuradas no InventarIA (sem chaves)."""
     apis = []
     if image_search.vision_chave():
-        c = image_search.vision_cota() or {"usadas": 0, "limite": settings.VISION_LIMITE_MES, "restam": settings.VISION_LIMITE_MES}
+        c = image_search.vision_cota()
         apis.append({"nome": "Google Cloud Vision", "periodo": "mes", "usadas": c["usadas"], "limite": c["limite"], "restam": c["restam"], "real": False})
     if image_search.serpapi_chave():
         c = None

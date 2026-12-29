@@ -135,7 +135,7 @@ class Handler(Pedido):
                 d["correria_ultimo"] = apps.CORRERIA.ultimo
                 d["correria_uso"] = apps.CORRERIA_USO["ultimo"]
                 d["atalho"] = avisos.endereco_app()  # o caminho do app no Home Assistant, para o Atalho no celular
-                d["energia_auto"] = energy.energia_auto()
+                d["energia_auto"], d["energy_tariff"] = energy.energia_auto(), energy.tariff_notice()
                 d["feriados"] = brasilapi.feriados_para_tela()  # Os da BrasilAPI; o ano que falta, a tela calcula
                 # As pessoas e os pets da CronologIA com a cor de cada um; a tela acha o dono de um investimento pelo nome
                 d["pessoas_cor"] = [{"nome": p["nome"], "cor": p["cor"]} for p in people_colors.ler(settings.CRONOLOGIA_ARQ)]
@@ -144,7 +144,7 @@ class Handler(Pedido):
             if p == "/api/rev":
                 return self.enviar(200, {"rev": store.ler()["rev"], "dados": store.dados_aviso(), "integracao_ultimo": apps.CONEXAO.ultimo, "correria_ultimo": apps.CORRERIA.ultimo,
                                          "correria_uso": apps.CORRERIA_USO["ultimo"], "emails": bill_emails.emails_carimbo(),
-                                         "energia_auto": energy.energia_auto()})
+                                         "energia_auto": energy.energia_auto(), "energy_tariff": energy.tariff_notice()})
             if p == "/api/integracao/ferramentas":
                 rec = apps.recursos(store.ler())  # Só as ferramentas do que está ligado
                 return self.enviar(200, {"versao": settings.VERSAO, "instrucoes": definitions.instrucoes(rec), "ferramentas": definitions.lista(rec)})
@@ -560,6 +560,8 @@ def rotina():
                 energy.ANEEL.bandeira()
             if energy.energia_hora_na_hora():
                 energy.energia_por_hora()
+            if energy.tariff_is_due():
+                energy.check_tariff()
             if d["ajustes"]["openfinance"] and open_finance.BANCOS.na_hora():  # O extrato dos bancos
                 open_finance.bancos_sem_erro()
                 d = store.ler()

@@ -10,7 +10,7 @@ from ai import answer, home_ai, mcp_server, providers
 import context
 from data import store, tables
 from integrations import alexa_devices, browser_bridge, outside_mcp
-from services import config, from_phone, home_alerts, public_door, round_steps
+from services import config, from_phone, home_alerts, public_door, round_steps, telegram_inbox
 import settings
 from shared import safe_files
 from board import nasa
@@ -146,6 +146,7 @@ def _dados_trocados():
     screen.ALBUM_FOTOS.acorda.set()  # O quadro que voltou pode ser de outro álbum
     nasa.PHOTO.wake.set()
     outside_mcp.MCPS.acorda.set()
+    telegram_inbox.INBOX.restart()  # A chave que voltou pode ser outra
     alexa_devices.ALEXA.acorda.set()
     home_ai.SEM_ESTRUTURA.clear()
     store.esquecer_volta()

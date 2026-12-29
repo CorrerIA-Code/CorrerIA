@@ -15,13 +15,14 @@ SO_ADMIN = {"/api/dados/importar": "importar", "/api/dados/restaurar": "restaura
             **dict.fromkeys(("/api/central/chave", "/api/youtube/chave", "/api/services/key", *("/api/google/" + r for r in ("cliente", "outro", "esquecer", "login", "concluir", "sair")),
                              *("/api/notebook/" + r for r in ("cliente", "esquecer", "login", "concluir", "desconectar")),
                              *("/api/outlook/" + r for r in ("cliente", "esquecer", "login", "cancelar", "sair")),
-                             "/api/spotify/client", "/api/spotify/forget", "/api/rastreio/chave", "/api/rastreio/documento", "/api/leitor/casa"), "chaves")}  # O login do Spotify é de cada pessoa
+                             "/api/spotify/client", "/api/spotify/forget", "/api/telegram/token", "/api/telegram/forget", "/api/rastreio/chave", "/api/rastreio/documento", "/api/leitor/casa"), "chaves")}  # O login do Spotify é de cada pessoa
 # E o que só existe aqui, com a frase dele (o admin_only.py é igual nos apps e só conhece os dados). E deixar uma IA de fora entrar ou
 # passar a mudar (quem não administra não aprova a conexão pelo endereço do app)
 SO_ADMIN_DAQUI = {"/api/mcp/desconectar-todas": "desconecta todas as IAs.", "/api/mcp/decidir": "deixa uma IA se conectar.",
                   "/api/mcp/escolher": "muda o que uma IA conectada pode fazer.", "/api/mcp/avisar": "muda o aviso de acesso estranho.",
                   "/api/mcp/telas": "liga as telas dentro do Claude.",
                   **dict.fromkeys(("/api/chegadas/ligar", "/api/chegadas/salvar", "/api/chegadas/apagar"), "escolhe quem é acompanhado."),
+                  **dict.fromkeys(("/api/telegram/link", "/api/telegram/unlink"), "escolhe quem conversa pelo Telegram."),
                   **dict.fromkeys(("/api/mcps/salvar", "/api/mcps/apagar", "/api/mcps/desfazer", "/api/mcps/ler", "/api/mcps/extra"), "mexe nos outros MCPs."),
                   **dict.fromkeys(("/api/alexa/comecar", "/api/alexa/entrar", "/api/alexa/sair", "/api/alexa/listas"), "liga a conta da Amazon."),
                   **dict.fromkeys(["/api/programar"] + ["/api/programar/" + r for r in ("pedir", "continuar", "responder", "parar", "apagar", "diferenca", "limites", "baixar", "tirar", "opcoes")], "programa por aqui."),
@@ -41,7 +42,7 @@ def recusa_dados(caminho, user_id):
 def mexe_em_chave(corpo):
     """Este pedido ao /api/config grava, troca ou apaga uma chave ou a conta do WhatsApp? O token e a chave secreta vazios
     não mudam nada, e o ID do número igual ao de agora também não; as outras chaves, vazias, apagam."""
-    return (any(str(corpo.get(k) or "").strip() for k in ("token", "segredo")) or any(k in corpo for k in ("youtube_chave", *outside_keys.FIELDS, *(f"{p}_chave" for p in settings.CHAVE_RE)))
+    return (any(str(corpo.get(k) or "").strip() for k in ("token", "segredo")) or any(k in corpo for k in ("youtube_chave", "youtube_limite", *outside_keys.FIELDS, *(f"{p}_chave" for p in settings.CHAVE_RE)))
             or ("numero_id" in corpo and whatsapp.so_digitos(corpo.get("numero_id")) != config.ler_config()["numero_id"]))
 
 

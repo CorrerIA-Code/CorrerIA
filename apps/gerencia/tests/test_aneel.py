@@ -1,5 +1,6 @@
 """A luz por horário (a tarifa branca) compensa? Os preços e a bandeira da ANEEL (aneel.py), a conta por hora, a escolha no energia.json e a
 ferramenta conta_de_luz. Nenhum teste sai para a internet: as respostas são inventadas."""
+import copy
 import json
 import os
 import tempfile
@@ -11,12 +12,15 @@ from tests.base import importar_servidor
 from tests.fakes import WSFalso
 S = importar_servidor()
 from tests.test_integration import dados as dados_base  # noqa: E402
+from data import tables  # noqa: E402
 from services import aneel as A  # noqa: E402
+from services import peak_hours as PH  # noqa: E402
 from integrations import energy_meter as E  # noqa: E402
 from assistant import energy  # noqa: E402
 
 AGORA = datetime(2026, 11, 16, 12, 0)
 HOJE = AGORA.date()
+TABLE = tables.TABLES.table(tables.PEAK_HOURS)
 
 
 def linha(modalidade, posto, fio, energia, ini="2026-08-22", fim="2027-08-21", quem="CELESC"):
@@ -105,10 +109,22 @@ class Conta(unittest.TestCase):
         self.assertEqual((A.horas(None, "s"), A.horas({}, "s")), ([], []))
 
     def test_as_horas_das_distribuidoras(self):
-        self.assertEqual((A.HORAS["CELESC"], A.HORAS["LIGHT SESA"], A.HORAS["COELBA"]), ((60, 1110, 60), (0, 1050, 120), (120, 1080, 0)))
-        self.assertNotIn("EDP SP", A.HORAS)
-        self.assertTrue(all(A.INI_DE <= i <= A.INI_ATE and i % 30 == 0 for _, i, _ in A.HORAS.values()), "a tela só oferece de meia em meia hora")
-        self.assertEqual((A.nome("ELETROPAULO"), A.nome("Ceraçá"), A.nome(None)), ("Enel São Paulo", "Ceraçá", ""))
+        self.assertEqual((PH.hours("CELESC"), PH.hours("LIGHT SESA"), PH.hours("COELBA")), ((60, 1110, 60), (0, 1050, 120), (120, 1080, 0)))
+        self.assertEqual((PH.hours("EDP SP"), PH.hours("NAO EXISTE")), ((60, 0, 60), (60, 0, 60)), "quem não está na lista: a pessoa diz")
+        self.assertEqual((PH.name("ELETROPAULO"), PH.name("Ceraçá"), PH.name(None)), ("Enel São Paulo", "Ceraçá", ""))
+
+    def test_a_tabela_que_nao_confere_nao_entra(self):
+        with open(os.path.join(os.path.dirname(S.WWW), "tables", "peak-hours.json"), encoding="utf-8") as f:
+            data = json.load(f)["data"]
+        PH.check_table(data)
+        for change in ({"cara": "18:15"}, {"cara": "14:30"}, {"cara": "21:30"}, {"cara": 1080}, {"antes": -1}, {"antes": True}, {"depois": 200}, {"depois": None}, {"nome": 5}, {"nome": "x" * 90}):
+            wrong = copy.deepcopy(data)
+            wrong["distribuidoras"]["CELESC"].update(change)
+            with self.subTest(change), self.assertRaises(ValueError):
+                PH.check_table(wrong)
+        for wrong in (None, {}, {"distribuidoras": []}, {"distribuidoras": {"CELESC": {}}}, {"distribuidoras": {**data["distribuidoras"], "CELESC": []}}):
+            with self.assertRaises(ValueError):
+                PH.check_table(wrong)
         self.assertEqual((A.relogio(1080), A.relogio(1110), A.relogio(1440)), ("18h", "18h30", "0h"))
 
 
@@ -209,7 +225,7 @@ class Servidor(unittest.TestCase):
         return S.energia_mudar({"hora": True, "sensor": "sensor.casa", "preco": "1,00", **mais})["hora"]
 
     def test_liga_escolhe_e_compara(self):
-        self.assertEqual(S.energia_estado()["hora"], {"ligado": False, "de": "", "nome": "", "ini": 0, "lista": [], "conta": None, "erro": ""})
+        self.assertEqual(S.energia_estado()["hora"], {"ligado": False, "de": "", "nome": "", "ini": 0, "lista": [], "da_lista": 0, "propria": False, "lida": TABLE["updated"], "fonte": TABLE["source"], "mudou": "", "conta": None, "erro": ""})
         h = self.ligar()
         self.assertEqual([x["nome"] for x in h["lista"]], ["Celesc", "EDP São Paulo", "Light"])
         self.assertIsNone(h["conta"])
@@ -221,15 +237,63 @@ class Servidor(unittest.TestCase):
         # outra hora, outra conta; fora da lista e fora do dia, não
         S.energia_mudar({"hora_ini": "1080"})
         self.assertEqual(S._energia_ler()["hora"]["pedido"][3], 1080)
-        for corpo in ({"hora_de": "NAO EXISTE"}, {"hora_ini": "60"}, {"hora_ini": ""}):
+        for corpo in ({"hora_de": "NAO EXISTE"}, {"hora_ini": "60"}, {"hora_ini": "x"}):
             with self.assertRaises(ValueError):
                 S.energia_mudar(corpo)
+        self.assertTrue(S.energia_estado()["hora"]["propria"])
+        h = S.energia_mudar({"hora_ini": ""})["hora"]
+        self.assertEqual((h["ini"], h["propria"], S._energia_ler()["hora"]["pedido"][3]), (1110, False, 1110), "vazia, a da lista")
         # quem não está na lista das horas: a pessoa diz
         h = S.energia_mudar({"hora_de": "EDP SP"})["hora"]
         self.assertEqual((h["ini"], h["conta"]), (0, h["conta"]))
+        with self.assertRaises(ValueError):
+            S.energia_mudar({"hora_ini": ""})
         self.assertEqual(S.energia_mudar({"hora_ini": "1050"})["hora"]["ini"], 1050)
         h = S.energia_mudar({"hora": False})["hora"]
         self.assertEqual((h["ligado"], h["conta"], h["lista"], h["de"]), (False, None, [], "EDP SP"), "desligado: nada na tela, e a escolha fica")
+
+    def test_a_lista_nova_vale_e_a_hora_da_pessoa_ganha(self):
+        self.addCleanup(PH.use_table, TABLE["data"])
+        self.ligar()
+        S.energia_mudar({"hora_de": "CELESC"})
+        new = copy.deepcopy(TABLE["data"])
+        new["distribuidoras"]["CELESC"].update(cara="17:30")
+        PH.use_table(new)
+        self.assertEqual(S.energia_estado()["hora"]["ini"], 1050, "sem mexer em nada")
+        self.assertTrue(S.energia_hora_na_hora(AGORA + timedelta(hours=4)), "e a conta se refaz")
+        PH.use_table(TABLE["data"])
+        S.energia_mudar({"hora_ini": "1080"})
+        PH.use_table(new)
+        self.assertEqual((S.energia_estado()["hora"]["ini"], S.energia_estado()["hora"]["da_lista"]), (1080, 1050))
+        # as escolhas de antes não diziam de quem era a hora: a igual à da lista segue a lista, a diferente é da pessoa
+        for kept, own in ((1050, False), (1140, True), (0, False)):
+            c = S._energia_ler()
+            c["hora"].pop("propria", None)
+            c["hora"]["ini"] = kept
+            S._energia_gravar(c)
+            with self.subTest(kept):
+                self.assertEqual(S.energia_estado()["hora"]["propria"], own)
+
+    def test_a_tarifa_que_mudou_avisa_ate_a_pessoa_conferir(self):
+        self.assertIsNone(S.tariff_notice())
+        self.ligar()
+        S.energia_mudar({"hora_de": "CELESC"})
+        self.assertEqual((S.tariff_notice(), S.tariff_is_due()), (None, False), "a primeira tarifa não é novidade")
+        self.quando[0] = (AGORA + timedelta(days=8)).astimezone()
+        self.assertTrue(S.tariff_is_due(), "uma vez por semana")
+        today = self.quando[0].date().isoformat()
+        self.falsa.precos = [{**row, "DatInicioVigencia": today} for row in PRECOS[:5]]
+        S.check_tariff()
+        self.assertFalse(S.tariff_is_due())
+        self.assertEqual((S.tariff_notice(), S.energia_estado()["hora"]["mudou"]), ({"nome": "Celesc", "desde": today}, today))
+        S.energia_mudar({"hora": False})
+        self.assertIsNone(S.tariff_notice(), "desligada, nada")
+        S.energia_mudar({"hora": True})
+        self.assertIsNone(S.energia_mudar({"hora_conferida": True}) and S.tariff_notice())
+        self.falsa.fora = True
+        self.quando[0] = (AGORA + timedelta(days=20)).astimezone()
+        S.check_tariff()
+        self.assertEqual((S.tariff_notice(), S.tariff_is_due()), (None, False), "sem a ANEEL, tenta de novo em 3 horas")
 
     def test_sem_a_aneel_nao_liga(self):
         self.falsa.fora = True

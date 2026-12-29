@@ -8,7 +8,6 @@ import urllib.request
 from search import queue
 import settings
 from shared import internet
-from shared.robots import is_allowed as robots_permite, parse_rules as robots_regras  # noqa: F401 - usadas como web.robots_…
 
 NAVEGADOR = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Mobile Safari/537.36"
 

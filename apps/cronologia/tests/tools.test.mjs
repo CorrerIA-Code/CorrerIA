@@ -2619,17 +2619,22 @@ describe("recompensas e placar: a mesada pelos pontos (1.240.0)", () => {
 describe("1.242.0 (FA-S02): o dia da diarista", () => {
   const VISITA = { titulo: "Diarista", quando: "amanhã às 08:00", comodos: [{ nome: "Banheiro", itens: ["Limpar o box"] }], falta: ["Esponja"], texto: "Oi!", link: "https://wa.me/5551999991234?text=Oi!" };
   it("mudar_opcoes liga e muda; opcoes mostra; a ferramenta só aparece ligada", async () => {
-    const { f, call, read, store, home } = setup({ app: { gerencia_on: true } });
+    const { f, call, read, store, home, refused } = setup({ app: { gerencia_on: true } });
     assert.ok(!f.listar().some((t) => t.nome === "diarista"));
     const t = (await call("mudar_opcoes", { dia_da_diarista: true, diarista_nome: "Faxina", diarista_whatsapp: "(51) 99999-1234", diarista_avisar: true, diarista_valor: 180 })).texto.replaceAll("\u00a0", " ");
     assert.match(t, /o dia da diarista ligado.*«Faxina».*\(51\) 99999-1234.*aviso na véspera da diarista.*Contas a pagar: R\$ 180,00/);
     assert.deepEqual(store.data.app.diarista, { on: true, palavra: "Faxina", fone: "5551999991234", avisar: true, conta: true, valor: 180 });
-    assert.deepEqual((await read("opcoes")).opcoes.diarista, { nome: "Faxina", whatsapp: "(51) 99999-1234", avisar: true, valor: 180 });
+    assert.deepEqual((await read("opcoes")).opcoes.diarista, { nome: "Faxina", whatsapp: "(51) 99999-1234", avisar: true, valor: 180, dia_da_guia: 20 });
     assert.ok(f.listar().some((x) => x.nome === "diarista"));
     home.index = { ...home.index, diarista: { tem: true } };
     assert.equal((await call("diarista")).texto, "Nenhum compromisso «Faxina» hoje nem amanhã.");
     await call("mudar_opcoes", { diarista_nome: " ", diarista_whatsapp: "", diarista_avisar: false, diarista_valor: 0 });
-    assert.deepEqual((await read("opcoes")).opcoes.diarista, { nome: "Diarista", whatsapp: "nao", avisar: false, valor: 0 });
+    assert.deepEqual((await read("opcoes")).opcoes.diarista, { nome: "Diarista", whatsapp: "nao", avisar: false, valor: 0, dia_da_guia: 20 });
+    assert.match((await call("mudar_opcoes", { diarista_dia_da_guia: 7 })).texto, /a guia do eSocial vence no dia 7/);
+    assert.deepEqual([store.data.app.diarista.dia, (await read("opcoes")).opcoes.diarista.dia_da_guia], [7, 7]);
+    assert.match((await call("mudar_opcoes", { diarista_dia_da_guia: 0 })).texto, /no dia da lei/);
+    assert.equal("dia" in store.data.app.diarista, false);
+    for (const dia of [29, -1, 1.5]) await refused("mudar_opcoes", { diarista_dia_da_guia: dia }, /de 1 a 28/);
     await call("mudar_opcoes", { dia_da_diarista: false });
     assert.equal((await read("opcoes")).opcoes.dia_da_diarista, false);
   });

@@ -5,13 +5,13 @@ import re
 import threading
 from datetime import date, datetime, timedelta
 
-from services import aneel
+from services import aneel, peak_hours
 from integrations import notify_gerencia as avisos
 from services import calc
 from integrations import energy_meter
 from integrations import shared_data
 from ai import prompts, requests_gerencia as requests, usage
-from data import store
+from data import store, tables
 from integrations import apps, home_assistant
 from services import investment_offers, savings_tips
 import settings
@@ -31,6 +31,7 @@ _energia_trava = threading.RLock()
 ENERGIA_ESCOLHA = ("ligado", "fixo", "sensor", "preco", "extra")  # o que a pessoa escolhe; a leitura do medidor não mexe
 # A luz por horário compensa? O que veio da ANEEL fica no aneel.json; a escolha e a conta, no «hora» do energia.json
 ANEEL = aneel.Aneel(os.path.join(settings.DATA_DIR, "aneel.json"), settings.log)
+TARIFF_DAYS = 7  # de quanto em quanto tempo olha se a tarifa da distribuidora mudou
 HORA_TENTAR = 3  # sem a resposta da ANEEL ou do medidor, tenta de novo depois de 3 horas
 
 
@@ -135,15 +136,68 @@ def _hora_estado(c):
     h = c.get("hora") if isinstance(c.get("hora"), dict) else {}
     ligado = h.get("ligado") is True
     lista = ANEEL.ler().get("lista") or [] if ligado else []
-    return {"ligado": ligado, "de": h.get("de") or "", "nome": aneel.nome(h.get("de")), "ini": h.get("ini") or 0, "lista": [{"id": x, "nome": aneel.nome(x)} for x in lista],
+    table = tables.TABLES.table(tables.PEAK_HOURS)
+    return {"ligado": ligado, "de": h.get("de") or "", "nome": peak_hours.name(h.get("de")), "ini": _peak_start(h), "lista": [{"id": x, "nome": peak_hours.name(x)} for x in lista],
+            "da_lista": peak_hours.hours(h.get("de"))[1], "propria": _own_start(h), "lida": table["updated"], "fonte": table["source"], "mudou": new_tariff(c),
             "conta": dict(h["conta"], vale=aneel.veredito(h["conta"])) if ligado and h.get("conta") else None, "erro": h.get("erro") or "" if ligado else ""}
+
+
+def _own_start(h):
+    """A pessoa escolheu a hora, no lugar da que veio na lista? As escolhas de antes não diziam: a que é diferente da lista é dela."""
+    return h["propria"] is True if "propria" in h else bool(h.get("ini")) and h["ini"] != peak_hours.hours(h.get("de"))[1]
+
+
+def _peak_start(h):
+    """O começo da hora mais cara, em minutos: a da pessoa sempre ganha; sem ela, a da lista."""
+    return (h.get("ini") or 0) if _own_start(h) else peak_hours.hours(h.get("de"))[1]
+
+
+def new_tariff(c=None):
+    """O dia em que a tarifa da distribuidora mudou, até a pessoa conferir a hora mais cara; "" sem nada novo. É na revisão da tarifa que a hora pode mudar."""
+    c = _energia_ler() if c is None else c
+    h = c.get("hora") if isinstance(c.get("hora"), dict) else {}
+    return h["vigencia"] if h.get("ligado") is True and h.get("de") and str(h.get("vigencia") or "") > str(h.get("conferida") or "9") else ""
+
+
+def tariff_notice():
+    """O aviso do Agora: {nome, desde}, ou None."""
+    since = new_tariff()
+    return {"nome": peak_hours.name(_energia_ler()["hora"]["de"]), "desde": since} if since else None
+
+
+def _keep_start_date(h, since):
+    """O dia em que começou a tarifa que vale; a primeira que se lê de uma distribuidora já conta como conferida."""
+    h["vigencia"] = since
+    h.setdefault("conferida", since)
+
+
+def tariff_is_due():
+    """Na rotina, uma vez por semana: a tarifa muda uma vez por ano, e o aviso não espera a conta do mês que vem."""
+    h = _energia_ler().get("hora") or {}
+    return h.get("ligado") is True and bool(h.get("de")) and ANEEL._velho(ANEEL.ler().get("precos_em"), TARIFF_DAYS * 24) and ANEEL._velho(h.get("tarifa_tentou"), HORA_TENTAR)
+
+
+def check_tariff():
+    code, since = _energia_ler()["hora"]["de"], ""
+    try:
+        since = ANEEL.precos(code)["desde"]
+    except aneel.Erro as e:
+        settings.log("Tarifa da distribuidora:", e)
+    with _energia_trava:
+        c = _energia_ler()
+        if (c.get("hora") or {}).get("de") == code:
+            c["hora"]["tarifa_tentou"] = ANEEL.agora().isoformat(timespec="seconds")
+            if since:
+                _keep_start_date(c["hora"], since)
+            _energia_gravar(c)
 
 
 def _hora_pedido(c, agora):
     """De que é a conta por horário: o medidor, o preço, a distribuidora, a hora e o mês; None com a escolha incompleta."""
     h = c.get("hora") or {}
-    ok = h.get("ligado") is True and h.get("de") and h.get("ini") and c.get("sensor") and c.get("preco")
-    return [c["sensor"], c["preco"], h["de"], h["ini"], f"{agora:%Y-%m}"] if ok else None
+    ini = _peak_start(h)
+    ok = h.get("ligado") is True and h.get("de") and ini and c.get("sensor") and c.get("preco")
+    return [c["sensor"], c["preco"], h["de"], ini, f"{agora:%Y-%m}"] if ok else None
 
 
 def energia_horas(sensor, agora):
@@ -160,12 +214,13 @@ def energia_por_hora(agora=None):
     pedido = _hora_pedido(c, agora)
     if not pedido:
         return
-    h, conta, erro = c["hora"], None, ""
-    antes, _, depois = aneel.HORAS.get(h["de"], (aneel.MEIO, 0, aneel.MEIO))
+    h, conta, erro, since = c["hora"], None, "", ""
+    antes, _, depois = peak_hours.hours(h["de"])
     try:
         p = ANEEL.precos(h["de"])
+        since = p["desde"]
         linhas = energia_horas(c["sensor"], agora)
-        conta = aneel.comparar(linhas, float(c["preco"]), p, (ANEEL.bandeira() or {}).get("valor") or 0, (antes, h["ini"], depois), agora.date())
+        conta = aneel.comparar(linhas, float(c["preco"]), p, (ANEEL.bandeira() or {}).get("valor") or 0, (antes, pedido[3], depois), agora.date())
         erro = "" if conta else "O medidor não tem nenhum mês inteiro guardado por hora."
     except aneel.SemPreco:
         erro = "A ANEEL não tem o preço de hoje dessa distribuidora."
@@ -184,6 +239,8 @@ def energia_por_hora(agora=None):
             h.update(conta=conta, pedido=pedido)
         elif (h.get("pedido") or [])[:4] != pedido[:4]:
             h.pop("conta", None)
+        if since:
+            _keep_start_date(h, since)
         h.update(erro=erro, tentou=settings.agora_iso())
         _energia_gravar(atual)
 
@@ -201,7 +258,7 @@ def energia_hora_na_hora(agora=None):
 
 
 def _hora_mudar(c, corpo):
-    """A chave, a distribuidora (já com as horas dela) e a hora mais cara, no energia.json aberto por quem chama."""
+    """A chave, a distribuidora (já com as horas dela), a hora mais cara (vazia: a da lista) e a conferência da hora, no energia.json aberto por quem chama."""
     h = c["hora"] = c.get("hora") if isinstance(c.get("hora"), dict) else {}
     if "hora" in corpo:
         h["ligado"] = corpo["hora"] is True
@@ -209,12 +266,16 @@ def _hora_mudar(c, corpo):
         de = str(corpo["hora_de"] or "")
         if de and de not in (ANEEL.ler().get("lista") or []):
             raise ValueError("Escolha uma distribuidora da lista.")
-        h.update(de=de, ini=aneel.HORAS.get(de, (0, 0, 0))[1])
+        for k in ("vigencia", "conferida", "tarifa_tentou"):
+            h.pop(k, None)
+        h.update(de=de, ini=0, propria=False)
     if "hora_ini" in corpo:
-        n = energy_meter.numero(corpo["hora_ini"], aneel.INI_DE, aneel.INI_ATE)
+        n = 0 if corpo["hora_ini"] == "" and peak_hours.hours(h.get("de"))[1] else energy_meter.numero(corpo["hora_ini"], peak_hours.FIRST, peak_hours.LAST)
         if n is None:
             raise ValueError("Escolha a hora mais cara, das 15h às 21h.")
-        h["ini"] = int(n)
+        h.update(ini=int(n), propria=n > 0)
+    if h.get("vigencia") and ("hora_ini" in corpo or corpo.get("hora_conferida") is True):
+        h["conferida"] = h["vigencia"]
 
 
 PEDIDO_TARIFA = (
@@ -351,7 +412,7 @@ def energia_mudar(corpo):
             c["ligado"] = corpo["ligado"] is True
         if not (c.get("fixo") and c.get("sensor") and c.get("preco")):
             c["ligado"] = False
-        if any(k in corpo for k in ("hora", "hora_de", "hora_ini")):
+        if any(k in corpo for k in ("hora", "hora_de", "hora_ini", "hora_conferida")):
             _hora_mudar(c, corpo)
         _energia_gravar(c)
     if _hora_pedido(c, energy_meter.agora_local()) != (c.get("hora") or {}).get("pedido"):

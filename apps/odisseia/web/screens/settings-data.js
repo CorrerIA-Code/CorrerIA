@@ -176,6 +176,18 @@ export async function lerAss(corpo) {
   A.lendo = false;
   render();
 }
+// O limite grátis do Google, que o servidor busca sozinho (o data/tables.py)
+const tablesCard = () => card('tabelas', 'tabela', 'Tabelas', html`<p class="lead">O limite de buscas de livros do Google. O OdisseIA busca a tabela todo dia.</p>
+        ${(S.dados.tables || []).map(t => html`<div class="exp-linha"><div><b>${ic('tabela', 'ic-s')}${t.nome}</b><span>${t.conferida ? `Conferida em ${t.conferida.split('-').reverse().join('/')}.` : 'O Google não publica este número.'} ${site(t.fonte, 'Ver a fonte')}</span></div></div>`)}
+        <div class="acoes"><button class="btn out" data-a="tables-refresh" ?disabled=${!!S.tablesBusy}>${ic('refresh', 'ic-s')}${S.tablesBusy ? 'Buscando…' : 'Atualizar agora'}</button></div>`);
+export function refreshTables() {
+  S.tablesBusy = true;
+  render();
+  return api.post('tables/refresh', {}).then(({ changed, failed, tables }) => {
+    S.dados = { ...S.dados, tables };
+    toast(failed ? 'Não consegui buscar agora. Continua valendo a tabela que está aqui.' : changed.length ? `Tabela nova: ${changed.join(', ')}` : 'As tabelas já estão em dia');
+  }).catch(err => toast(err.message)).finally(() => { S.tablesBusy = false; render(); });
+}
 export function abaDados() {
   pedirDados();
   const ruim = S.e.nao_abriu, zip = html`${ic('baixar', 'ic-s')}Baixar ZIP`, dono = administra();
@@ -190,7 +202,7 @@ export function abaDados() {
         <div class="acoes${dono ? ' dois' : ''}"><button class="btn pri" data-a="backup" ?disabled=${ruim}>${ic('archive', 'ic-s')}Criar backup</button>${dono ? html`<button class="btn out" data-a="ver-zips" data-v="backups">${ic('archive-restore', 'ic-s')}Ver backups</button>` : ''}</div>
         ${S.dados.sem_espaco && S.e.ajustes.backup_auto ? html`<p class="status erro" role="status">O backup sozinho está parado: há menos de 2&nbsp;GB livres no ${daCasa().maquina}. Libere espaço.</p>` : ''}
         <div class="linha-sw"><div><b>${ic('calendar-clock', 'ic-s')}Criar backup sozinho</b><span>Um por semana. Ficam os 10 últimos.</span></div>
-          <button class="sw${S.e.ajustes.backup_auto ? ' on' : ''}" data-a="aj" data-k="backup_auto" role="switch" aria-checked="${S.e.ajustes.backup_auto}" aria-label="Criar backup sozinho" ?disabled=${ruim}></button></div>`), cardAssistidos(), dono ? pedacos([card('importar', 'subir', 'Importar', html`<p class="lead">O arquivo de um Exportar ou de um backup. Troca tudo o que há agora.</p>
+          <button class="sw${S.e.ajustes.backup_auto ? ' on' : ''}" data-a="aj" data-k="backup_auto" role="switch" aria-checked="${S.e.ajustes.backup_auto}" aria-label="Criar backup sozinho" ?disabled=${ruim}></button></div>`), tablesCard(), cardAssistidos(), dono ? pedacos([card('importar', 'subir', 'Importar', html`<p class="lead">O arquivo de um Exportar ou de um backup. Troca tudo o que há agora.</p>
         ${S.importar ? confirma(`Trocar tudo pelo arquivo ${S.importar.nome}?`, 'importar', 'subir', 'Importar') : html`<div class="acoes"><button class="btn out" data-a="escolher">${ic('subir', 'ic-s')}Escolher arquivo</button></div>`}`), card('versoes', 'archive-restore', 'Versões anteriores', html`<p class="lead">O OdisseIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.</p>
         <div class="acoes"><button class="btn out" data-a="ver-zips" data-v="versoes">${ic('archive-restore', 'ic-s')}Ver versões</button></div>`)]) : '', card('onde', 'database', 'Onde ficam os dados', html`<p class="lead">${daCasa().dados('odisseia', html`Na pasta <code>/data</code> do OdisseIA, que entra no backup do Home Assistant.`)}</p>
         <p class="lead">A Memória da IA é de todos os módulos e fica na pasta share (<code>share/familia</code>).</p>`), dono ? card('zerar', 'trash', 'Começar do zero', html`<p class="lead">Apaga os títulos, as capas e a Conversa. As configurações ficam. Antes, o OdisseIA guarda uma cópia em Versões anteriores.</p>

@@ -789,7 +789,7 @@ export class MockApi extends withFootball(withVoice(Object)) {
     const d = new Date();
     const dia = (n) => ymdOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
     return {
-      tem: this.semEconomia !== true,
+      tem: this.semEconomia !== true, diaDaTabela: 20,
       visita: { key: "calendar.casa|diarista", cal: "calendar.casa", titulo: o.palavra, quando: "amanhã às 08:00", hoje: false, comodos, falta, texto, link: linkDoZap(o.fone, texto) },
       ...(this.guiaDe === null ? {} : { guia: { mes: "2026-11", vence: dia(this.guiaDe || 1), dias: this.guiaDe || 1 } }),
     };

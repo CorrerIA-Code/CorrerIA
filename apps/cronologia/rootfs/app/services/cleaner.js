@@ -6,7 +6,7 @@ import { Compras, VALE } from "../integrations/shopping-list.js";
 import { awayOn, foldText, occurrenceKey, parseKind, ymdOf } from "./kinds.js";
 import { atrasadasDaCasa, salasDe } from "../reports/report.js";
 import { diaDe, msDe } from "../data/series.js";
-import { ehDela, linkDoZap, mensagem, temGuia, venceGuia } from "./cleaner-rules.js";
+import { ehDela, guideRule, linkDoZap, mensagem, temGuia, venceGuia } from "./cleaner-rules.js";
 
 const DIA = 86400000;
 const AVISO = [18, 21]; // o aviso da véspera, na mesma hora do da chuva
@@ -85,12 +85,16 @@ export class Diarista {
     return l.length ? { ...l[0], hoje: l[0].dia === hoje } : null;
   }
 
-  /** {mes, vence, dias} da guia do mês passado, perto de vencer ou vencida e não marcada; senão, null. */
+  /** {mes, vence, dias} da guia perto de vencer, ou vencida e não marcada; senão, null. É a do mês passado; a deste mês, quando vence no começo do outro. */
   guia(o, agora) {
+    return this.guiaDe(o, agora, 1) || this.guiaDe(o, agora, 0);
+  }
+
+  guiaDe(o, agora, atras) {
     const d = new Date(agora);
-    const mes = ymdOf(new Date(d.getFullYear(), d.getMonth() - 1, 1)).slice(0, 7);
+    const mes = ymdOf(new Date(d.getFullYear(), d.getMonth() - atras, 1)).slice(0, 7);
     if (this.store.data.faxina.guia >= mes) return null;
-    const vence = venceGuia(mes);
+    const vence = venceGuia(mes, o.dia);
     const dias = Math.round((Date.parse(`${vence}T12:00:00`) - Date.parse(`${ymdOf(d)}T12:00:00`)) / DIA);
     if (dias > GUIA_ANTES || dias < -GUIA_DEPOIS) return null;
     return temGuia([...this.dela(o)].map(({ raw }) => diaDe(raw.start)).filter((x) => x.startsWith(mes))) ? { mes, vence, dias } : null;
@@ -102,7 +106,7 @@ export class Diarista {
     if (!o) return null;
     const v = this.visita(o, agora);
     const guia = this.guia(o, agora);
-    return { tem: !!(this.limpeza && this.limpeza.info()), ...(v ? { visita: this.pronta(o, v, ix, agora) } : {}), ...(guia ? { guia } : {}) };
+    return { tem: !!(this.limpeza && this.limpeza.info()), diaDaTabela: guideRule(ymdOf(new Date(agora)).slice(0, 7)).dia, ...(v ? { visita: this.pronta(o, v, ix, agora) } : {}), ...(guia ? { guia } : {}) };
   }
 
   /** O cartão: o que falta, por onde começar e a mensagem. */

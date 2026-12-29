@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.219.0
+
+- **O que tinha sumido volta**: nas versões de 29/12/2026, a **Memória da IA**, as escolhas dos **E-mails do governo** e as correções urgentes do Home Assistant apareciam vazias. Nada foi apagado: volta sozinho ao atualizar, junto com o que você escreveu depois.
+- **Telegram**: converse com os módulos por um bot da casa, com texto, áudio, foto e PDF, e os botões do **Sim** e do **Não**. Não tem custo nem precisa de endereço na internet. Ligue em **Mais › Configurações › Integrações › Telegram**.
+- **YouTube**: o limite de buscas por dia vem de uma tabela, e você pode pôr o seu.
+
 ## 1.218.0
 
 - **Leitor de página**: lê os sites que só aparecem num navegador, para a receita, o preço, a foto do produto e os benefícios. Na Conversa, mande um link e pergunte o que há nele. Ligue em **Mais › Configurações › Integrações › Leitor de página**. Fora dos computadores Intel ou AMD, use o Crawl4AI, grátis.

@@ -327,7 +327,7 @@ services.fair_price services.fuel services.generics services.list_sync services.
 services.offers services.options services.popular_pharmacy services.price_drop services.price_history services.receipt services.restock
 services.reviews services.shopping_list services.spending services.tastes settings state stores.benefits stores.cart stores.catalog
 stores.direct stores.find stores.map stores.names stores.offers_page stores.price_test stores.region stores.routine stores.site_age
-stores.sites shared.usage_days shared.app_link shared.http_app shared.internet services.official_tables services.farmacia_popular"""
+stores.sites shared.usage_days shared.app_link shared.http_app shared.internet services.official_tables services.farmacia_popular integrations.google_quota"""
 
 
 def servidor(env=None):

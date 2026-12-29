@@ -21,7 +21,7 @@ CHAVE_RE = re.compile(r"^[A-Za-z0-9_-]{20,80}$")
 HOSTS = ("youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtube-nocookie.com", "www.youtube-nocookie.com")
 MAX_RECENTES = 20
 MAX_RESULTADOS = 12
-LIMITE_BUSCAS_DIA = 100
+QUOTA_ENDED = "As buscas do dia da chave do YouTube acabaram. Amanhã voltam; colar o link funciona sempre."
 PEDIDO_VALE = 120  # o pedido da IA espera a Tela cheia abrir por até 2 minutos
 TESTE_ID = "M7lc1UVf-VE"  # o vídeo de exemplo da própria API do YouTube (videos.list custa 1 da cota; a busca, 100)
 
@@ -115,7 +115,7 @@ def _motivo(e):
     erros = ((corpo.get("error") or {}).get("errors") or [{}]) if isinstance(corpo, dict) else [{}]
     razao = str((erros[0] or {}).get("reason") or "")
     if razao in ("quotaExceeded", "dailyLimitExceeded", "rateLimitExceeded"):
-        return "A cota do dia da chave do YouTube acabou (umas 100 buscas por dia). Amanhã volta; colar o link funciona sempre."
+        return QUOTA_ENDED
     if razao in ("accessNotConfigured", "SERVICE_DISABLED") or "has not been used" in json.dumps(corpo):
         return "A YouTube Data API v3 não está ativada no projeto da chave. Ative no Google Cloud e tente de novo."
     if e.code in (400, 401, 403):
@@ -184,8 +184,9 @@ def titulo(v):
 class YouTube:
     """Os Recentes (/data/youtube.json), a chave (no config.json, pelo server.py) e o pedido da IA para a Tela cheia."""
 
-    def __init__(self, arquivo, gravar, log):
-        self.arquivo, self._gravar, self.log = arquivo, gravar, log
+    def __init__(self, arquivo, gravar, log, quota):
+        """quota(usadas): o que a tela mostra das buscas do dia, com o limite que vale."""
+        self.arquivo, self._gravar, self.log, self.quota = arquivo, gravar, log, quota
         self.trava = threading.Lock()
         self.pedido = {"n": 0, "video": None, "em": 0.0}  # n: 0 até a IA pedir a primeira vez
         self.tela_em = 0.0  # a última vez que uma Tela cheia perguntou pelo pedido
@@ -212,7 +213,15 @@ class YouTube:
     def cota_hoje(self, dia):
         c = (self._ler().get("cota") or {})
         usadas = int(c.get("usadas") or 0) if isinstance(c, dict) and c.get("dia") == dia else 0
-        return {"usadas": usadas, "limite": LIMITE_BUSCAS_DIA, "restam": max(0, LIMITE_BUSCAS_DIA - usadas)}
+        return self.quota(usadas)
+
+    def search(self, chave, q, dia, **mais):
+        """A busca que conta no dia; no limite, ErroYouTube antes de pedir."""
+        if not self.cota_hoje(dia)["restam"]:
+            raise ErroYouTube(QUOTA_ENDED)
+        found = buscar(chave, q, **mais)
+        self.contar_busca(dia)
+        return found
 
     def contar_busca(self, dia):
         with self.trava:
@@ -221,7 +230,7 @@ class YouTube:
             c["usadas"] = int(c.get("usadas") or 0) + 1
             d["cota"] = c
             self._gravar_dados(d)
-            return {"usadas": c["usadas"], "limite": LIMITE_BUSCAS_DIA, "restam": max(0, LIMITE_BUSCAS_DIA - c["usadas"])}
+            return self.quota(c["usadas"])
 
     def lembrar(self, v, agora_iso):
         """Põe o vídeo no alto dos Recentes (sem repetir)."""
@@ -283,8 +292,7 @@ class YouTube:
             except ValueError as e:
                 raise ErroYouTube(str(e)) from None
         elif busca:
-            achados = buscar(chave, busca, limite=3)
-            self.contar_busca(str(agora_iso or "")[:10])
+            achados = self.search(chave, busca, str(agora_iso or "")[:10], limite=3)
             if not achados:
                 raise ErroYouTube(f"Não achei nada no YouTube com «{busca[:80]}».")
             a = achados[0]

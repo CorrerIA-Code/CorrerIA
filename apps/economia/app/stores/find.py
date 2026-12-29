@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 from data import config, files as data_files
 from helpers import dates, text_economia as text
-from integrations import postal_code
+from integrations import google_quota, postal_code
 from search import merge
 import settings
 from stores import direct as stores_direct, map as map_mod, names, price_test, region
@@ -116,6 +116,8 @@ def atualizar_lojas_mapa(dado):
     txt = partes[0] if len(partes) == 1 else ", ".join(partes[:-1]) + " e " + partes[-1]
     fontes = (data_files.ler_json(map_mod.LOJAS_MAPA, {}) or {}).get("fontes") or []
     msg = f"Achei {txt} até {names._km_txt(cfg.get('raio_km') or 2)} km ({' e '.join(fontes)})."
+    if map_mod.google_chave() and google_quota.stopped("lojas"):
+        msg += " " + google_quota.stopped("lojas")
     if region.regiao_ligada(cfg):  # E os mercados da região que entregam, até a distância de entrega
         sim = sum(1 for l in regiao if (l.get("entrega") or {}).get("atende"))
         msg += (f" Mercados que entregam, até {names._km_txt(region.entrega_km(cfg))} km: {len(regiao)}" + (f", {sim} confirmado{'s' if sim != 1 else ''} pelo site" if sim else "")

@@ -108,7 +108,7 @@ class TestRefresh(Base):
         OP.use_table(tables.TABLES.data(tables.AI_PRICES))
 
     def test_update_now(self):
-        self.assertEqual([t["nome"] for t in self.j("/api/dados")[1]["tables"]], ["Preços do Claude", "Preços do Gemini", "Preços do ChatGPT", "Cidades dos aeroportos", "Limites do ar e da terra"])
+        self.assertEqual([t["nome"] for t in self.j("/api/dados")[1]["tables"]], ["Preços do Claude", "Preços do Gemini", "Preços do ChatGPT", "Cidades dos aeroportos", "Limites do ar e da terra", "Limites do Google"])
         st, r = self.j("/api/tables/refresh", {})
         self.assertEqual((st, r["changed"], r["failed"], {t["conferida"] for t in r["tables"][:3]}), (200, [], 0, {TODAY.isoformat()}), "só o dia da leitura andou")
         self.updated = (TODAY + timedelta(days=2)).isoformat()

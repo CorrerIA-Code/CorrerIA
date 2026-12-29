@@ -122,9 +122,10 @@ class NoServidorDaCasa(NoServidor, RBase):
 
 
 class NaTela(TE.Base):
-    CARTOES = ("ch-claude", "ch-gemini", "ch-chatgpt", "youtube", "notebook", "google", "outlook", "whatsapp")
+    CARTOES = ("ch-claude", "ch-gemini", "ch-chatgpt", "youtube", "notebook", "google", "outlook", "whatsapp", "telegram")
     MEXER = ("ch-salvar", "ch-apagar", "yt-chave-salvar", "yt-chave-apagar", "nb-cliente", "nb-login", "nb-concluir", "nb-esquecer", "nb-desconectar", "google-cliente", "google-outro",
-             "google-login", "google-concluir", "google-esquecer", "google-sair", "outlook-cliente", "outlook-login", "outlook-cancelar", "outlook-esquecer", "outlook-sair")
+             "google-login", "google-concluir", "google-esquecer", "google-sair", "outlook-cliente", "outlook-login", "outlook-cancelar", "outlook-esquecer", "outlook-sair",
+             "telegram-save", "telegram-link", "telegram-unlink", "dados-pedir")
 
     def casa(self, com):
         """O /api/estado com todas as chaves e contas (com) ou sem nenhuma, tudo ligado."""
@@ -136,6 +137,8 @@ class NaTela(TE.Base):
             for k in ("claude", "gemini", "chatgpt"):
                 e["central"][k].update(chave=fim("••••" + k[:4]), modelos=[{"id": e["central"][k]["modelo"], "nome": "Modelo inventado"}] if com else [])
             e["cheia"], e["youtube"] = True, dict(e.get("youtube") or {}, ligado=True, chave=fim("••••yyyy"))
+            e["telegram"].update(on=True, token=fim("••••tttt"), bot={"name": "Casa de Exemplo", "username": "casa_exemplo_bot", "url": "https://t.me/casa_exemplo_bot"} if com else None,
+                                 people=[{"id": "person.ana", "name": "Ana", "account": "Ana Exemplo", "gone": False}, {"id": "person.beto", "name": "Beto", "account": "", "gone": False}])
             e["notebook"] = {"ligado": True, "cliente": fim("••••.com"), "conectado": com, "notebook": {"id": "nb1", "nome": "Casa"} if com else {}, "fontes": 3, "enviar": {}, "ultimos": []}
             e["google"].update(ligado=True, conta={"cliente": fim("••••tado"), "conectado": com, "email": fim("a…@exemplo.com"), "vencido": "", "do_notebook": False, "tem_notebook": com})
             e["agendas"] = {"disponivel": True, **{k: {"on": k == "outlook", "falta": "", "erro": "", "itens": []} for k in ("google_agenda", "google_tarefas", "outlook")}}
@@ -179,7 +182,7 @@ class NaTela(TE.Base):
                 for c, (texto, campos, mexer, dicas) in v.items():
                     self.assertEqual((campos, mexer, dicas), ([], [], 1), c)
                 for c, t in (("ch-claude", "Chave ••••clau · funcionando"), ("youtube", "Chave ••••yyyy · funcionando"), ("notebook", "Conectado · Casa"), ("google", "Conectado"),
-                             ("outlook", "Conectado"), ("whatsapp", "+55 11 90000-0000")) if com else (("notebook", "Falta entrar com o Google"), ("google", "Falta entrar com o Google"), ("outlook", "Falta entrar com o Outlook"), ("whatsapp", "Falta configurar")):
+                             ("outlook", "Conectado"), ("whatsapp", "+55 11 90000-0000"), ("telegram", "Ana Exemplo no Telegram")) if com else (("notebook", "Falta entrar com o Google"), ("google", "Falta entrar com o Google"), ("outlook", "Falta entrar com o Outlook"), ("whatsapp", "Falta configurar")):
                     self.assertIn(t, v[c][0], c)
 
     def test_quem_administra_ve_tudo(self):
@@ -189,6 +192,7 @@ class NaTela(TE.Base):
                 v = self.cartoes(fr, app)
                 self.assertEqual({c: x[3] for c, x in v.items()}, dict.fromkeys(self.CARTOES, 0))
                 self.assertEqual(v["whatsapp"][1], ["f-numero", "f-token", "f-segredo"])
+                self.assertEqual(v["telegram"][1:3], [["f-telegram-token"], ["dados-pedir", "telegram-save", "telegram-unlink", "telegram-link"] if com else ["telegram-save"]])
                 self.assertEqual(v["ch-claude"][2], ["ch-apagar", "ch-salvar"] if com else ["ch-salvar"])
                 self.assertEqual([v[c][2] for c in ("notebook", "google", "outlook")], [["nb-desconectar"], ["google-sair"], ["outlook-sair"]] if com else [["nb-cliente"], ["google-cliente"], ["outlook-cliente"]])
 

@@ -35,6 +35,7 @@ export function apiDemo() {
       // a luz por horário: uma distribuidora e uma conta de exemplo (a de verdade é a do aneel.py)
       const H = e.hora = e.hora || { ligado: false, de: '', ini: 0 }, pronta = H.ligado && H.de && H.ini && e.sensor && e.preco, kwh = 780, hoje = round2(kwh * e.preco), hora = round2(hoje * (H.ini === 1110 ? 1.06 : 0.93));
       Object.assign(H, { nome: 'Distribuidora Exemplo', lista: H.ligado ? [{ id: 'EXEMPLO', nome: 'Distribuidora Exemplo' }, { id: 'OUTRA', nome: 'Luz da Serra' }] : [], erro: '',
+        da_lista: H.de === 'EXEMPLO' ? 1110 : 0, lida: '2026-12-26', fonte: 'https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras', mudou: H.mudou || '',
         conta: pronta ? { meses: 3, kwh, hoje, hora, cara: H.ini === 1110 ? 27 : 16, vale: hora < hoje ? 'sim' : 'nao' } : null });
       return Object.assign({}, e, { fixos: (d ? d.recorrencias : []).filter(r => r.tipo !== 'receita' && !r.fim).map(r => ({ id: r.id, nome: r.descricao })),
         medidores: [{ id: 'sensor.energia_da_casa', nome: 'Energia da casa · Quadro de luz · Lavanderia' }, { id: 'sensor.consumo_geladeira', nome: 'Consumo total · Geladeira · Cozinha' }], disponivel: true, ia: !d || d.ajustes.ia !== false });
@@ -45,9 +46,10 @@ export function apiDemo() {
       for (const k of ['fixo', 'sensor', 'onde']) if (k in c) e[k] = c[k];
       if ('preco' in c) { const p = num(c.preco); if (c.preco !== '' && !(p >= 0.01 && p <= 10)) throw new Error('O preço do kWh fica entre R$ 0,01 e R$ 10,00.'); e.preco = p; }
       if ('extra' in c) { const x = num(c.extra); if (!(x >= 0 && x <= 200)) throw new Error('O percentual a mais vai de 0 a 200.'); e.extra = x; }
+      if (c.hora_conferida || 'hora_ini' in c) e.hora.mudou = '';
       if ('hora' in c) e.hora.ligado = !!c.hora;
-      if ('hora_de' in c) Object.assign(e.hora, { de: c.hora_de, ini: c.hora_de === 'EXEMPLO' ? 1110 : 0 });
-      if ('hora_ini' in c) e.hora.ini = +c.hora_ini;
+      if ('hora_de' in c) Object.assign(e.hora, { de: c.hora_de, propria: false, ini: c.hora_de === 'EXEMPLO' ? 1110 : 0 });
+      if ('hora_ini' in c) Object.assign(e.hora, { propria: !!c.hora_ini, ini: +c.hora_ini || (e.hora.de === 'EXEMPLO' ? 1110 : 0) });
       if ('ligado' in c) { if (c.ligado && !(e.fixo && e.sensor && e.preco)) throw new Error('Antes de ligar, escolha o fixo, o medidor e o preço do kWh.'); e.ligado = !!c.ligado; }
       if (e.ligado) {
         const h = new Date(), dias = new Date(h.getFullYear(), h.getMonth() + 1, 0).getDate(), passou = Math.max(1, h.getDate() - 1 + (h.getHours() * 60 + h.getMinutes()) / 1440), kwh = 120;

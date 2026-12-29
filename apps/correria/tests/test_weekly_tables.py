@@ -1,4 +1,5 @@
 """A cidade dos aeroportos e os limites do ar e da terra: vêm da tabela, que muda sem versão nova, e a pessoa põe o número dela no quadro."""
+import copy
 import json
 import os
 import unittest
@@ -32,7 +33,9 @@ class TestWeeklyTables(Base):
         self.addresses = {"nasa_photo": "https://novo.nasa.gov/fotos"}
         answer = lambda name, data: lambda h, c: (200, {"name": name, "updated": self.updated, "source": "https://exemplo.test/", "data": data()})  # noqa: E731
         self.site = ServidorFalso({"/airports.json": answer("airports", lambda: self.airports), "/home-limits.json": answer("home-limits", lambda: self.limits),
-                                   "/service-addresses.json": answer("service-addresses", lambda: self.addresses)})
+                                   "/service-addresses.json": answer("service-addresses", lambda: self.addresses),
+                                   "/google-limits.json": lambda h, c: (200, self.google)})
+        self.google = copy.deepcopy(tables.OTHERS.table("google-limits"))
         self.addCleanup(self.site.fechar)
         for target, name, value in ((tables.OTHERS, "base", self.site.url), (internet, "REDE_LOCAL_TESTE", True)):
             patch = mock.patch.object(target, name, value)
@@ -65,6 +68,17 @@ class TestWeeklyTables(Base):
         self.assertEqual(r["changed"], ["Cidades dos aeroportos", "Limites do ar e da terra"])
         self.assertEqual((tables.airport_city("XYZ"), rows(board("plantas"), SOIL)[0]), ("Cidade Nova", ("Pedem água", "nenhuma")))
         self.assertEqual(tables.address("nasa_photo"), "https://novo.nasa.gov/fotos")
+        self.assertEqual(tables.address("telegram"), "https://api.telegram.org", "o que a tabela não tem é o que veio com o módulo")
+
+    def test_the_youtube_limit(self):
+        refresh = lambda: self.j("/api/tables/refresh", {})[1]["changed"]  # noqa: E731
+        refresh()
+        self.google["updated"] = self.updated
+        self.google["data"]["servicos"]["fotos"]["gratis"] = 10
+        self.assertEqual((refresh(), tables.searches(3, None)["restam"]), ([], 97), "relida com o mesmo número: não é tabela nova")
+        self.google["updated"] = (date.today() + timedelta(days=2)).isoformat()
+        self.google["data"]["servicos"]["videos"]["gratis"] = 50
+        self.assertEqual((refresh(), tables.searches(3, None)["restam"]), (["Limites do Google"], 47))
 
     def test_a_wrong_table_changes_nothing(self):
         for airports, limits in (({"XYZ": ""}, {**self.limits, "terra_seca": 0}), ({"xy": "Cidade"}, {**self.limits, "co2_bom": 2000}), ([], {"terra_seca": 20}), ({}, [])):

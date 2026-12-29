@@ -1,4 +1,4 @@
-"""A vigia: as páginas e os PDFs oficiais das tabelas que uma pessoa precisa ler (vacinas, ICMS e imposto). Não muda tabela nenhuma: guarda o texto e a impressão
+"""A vigia: as páginas e os PDFs oficiais das tabelas que uma pessoa precisa ler (vacinas, ICMS, imposto e a guia do eSocial). Não muda tabela nenhuma: guarda o texto e a impressão
 digital de cada um e, quando mudou, diz o que mudou."""
 import difflib
 import hashlib
@@ -43,9 +43,12 @@ def read_links(pattern):
     return read
 
 
-def read_content(url, get):
+def read_main(url, get):
     """O texto do meio da página, sem o menu."""
-    return sentences(" ".join(fetch.element_text(_page(url, get), "content-core").split()))
+    m = re.search(r"(?s)<main[^>]*>(.*?)</main>", _page(url, get))
+    if not m:
+        raise fetch.WrongPage("não achei o meio da página")
+    return sentences(fetch.plain(m.group(1)))
 
 
 def read_section(start, end):
@@ -54,8 +57,31 @@ def read_section(start, end):
         text = " ".join(fetch.element_text(_page(url, get), "content-core").split())
         m = re.search(f"{start}.*?(?={end})", text)
         if not m:
-            raise fetch.FetchError(f"não achei «{start}» na página")
+            raise fetch.WrongPage(f"não achei «{start}» na página")
         return sentences(m.group())
+    return read
+
+
+def read_phrases(*patterns):
+    """As frases da página que dizem cada coisa, uma por linha."""
+    def read(url, get):
+        text, found = fetch.plain(_page(url, get)), []
+        for pattern in patterns:
+            m = re.search(pattern, text)
+            if not m:
+                raise fetch.WrongPage(f"não achei «{pattern}» na página")
+            found.append(m.group())
+        return "\n".join(found)
+    return read
+
+
+def read_link(label):
+    """O endereço do link com este texto."""
+    def read(url, get):
+        for target, inside in re.findall(r'(?is)<a\b[^>]*?href="([^"]{1,500})"[^>]*>(.*?)</a>', _page(url, get)):
+            if fetch.plain(inside) == label:
+                return html.unescape(target)
+        raise fetch.WrongPage(f"não achei o link «{label}» na página")
     return read
 
 
@@ -67,7 +93,7 @@ def read_states(url, get):
         if cells and cells[0] in STATES and any("%" in c for c in cells):
             rows.setdefault(cells[0], " | ".join(cells))
     if len(rows) != len(STATES):
-        raise fetch.FetchError(f"achei {len(rows)} dos 27 estados")
+        raise fetch.WrongPage(f"achei {len(rows)} dos 27 estados")
     return "\n".join(rows[s] for s in STATES)
 
 
@@ -75,10 +101,10 @@ def read_price_columns(url, get):
     """As colunas de preço máximo da planilha da CMED: uma nova quer dizer que um estado mudou para uma alíquota que não existia."""
     sheets = fetch.links(_page(url, get), url, r"/lista_pmc_\d{8}_\d+\.xlsx(?:/@@download/file)?$")
     if not sheets:
-        raise fetch.FetchError("não achei a planilha na página")
+        raise fetch.WrongPage("não achei a planilha na página")
     rates = _header_rates(get(sheets[-1]))
     if len(rates) < 5:
-        raise fetch.FetchError("não achei as colunas na planilha")
+        raise fetch.WrongPage("não achei as colunas na planilha")
     return "\n".join(f"PMC {r}%" for r in sorted(rates, key=lambda r: float(r.replace(",", "."))))
 
 
@@ -96,7 +122,7 @@ def _header_rates(data):
                     if rates:
                         return rates
     except (KeyError, EOFError, zlib.error, zipfile.BadZipFile) as e:
-        raise fetch.FetchError("a planilha não abriu") from e
+        raise fetch.WrongPage("a planilha não abriu") from e
     return set()
 
 
@@ -114,8 +140,13 @@ PAGES = [
     ("tax-investments", ("investment-tax",), "Receita Federal: imposto sobre os rendimentos de capital em 2026", f"{RECEITA}/2026", read_section("Rendimentos de Capital", "Participação nos Lucros")),
     ("tax-education", ("income-tax",), "Receita Federal: os limites anuais do imposto de renda de 2026", f"{RECEITA}/2026", read_section("Dedução anual por dependente", "Tabela de Redução Anual")),
     ("tax-years", ("investment-tax", "income-tax"), "Receita Federal: as tabelas de cada ano (a do ano que vem)", RECEITA, read_links(r"/tabelas/20\d\d$")),
+    ("domestic-worker", ("domestic-worker",), "eSocial, Manual do Empregador Doméstico: o vencimento da guia e quem é empregado doméstico",
+     "https://www.gov.br/esocial/pt-br/empregador-domestico/manual-do-empregador-domestico",
+     read_phrases(r"O DAE emitido dentro do prazo.{1,300}?dia não útil", r"presta serviços de forma contínua.{1,300}?dias por semana")),
+    ("peak-hours", ("peak-hours",), "ANEEL: o painel dos postos tarifários das distribuidoras (só abre na tela: aqui, só se ele muda de endereço)",
+     "https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras", read_link("Postos Tarifários das Distribuidoras")),
     ("icms-columns", ("medicine-icms",), "Anvisa: as alíquotas que a planilha de preços tem", CMED, read_price_columns),
-    ("allergens", ("allergens",), "Anvisa: o que o rótulo tem de dizer, também os alimentos que causam alergia", "https://www.gov.br/anvisa/pt-br/assuntos/alimentos/rotulagem", read_content),
+    ("allergens", ("allergens",), "Anvisa: o que o rótulo tem de dizer, também os alimentos que causam alergia", "https://www.gov.br/anvisa/pt-br/assuntos/alimentos/rotulagem", read_main),
     ("icms-states", ("medicine-icms",), "Brasil Indicadores: o ICMS geral de cada estado (não é fonte oficial: confira na lei do estado)", "https://brasilindicadores.com.br/icms/", read_states),
 ]
 
@@ -131,20 +162,24 @@ def difference(before, now):
     return "\n".join(lines + ([f"… e mais {len(changed) - MAX_DIFF_LINES} linhas"] if len(changed) > MAX_DIFF_LINES else []))
 
 
-def read_all(sources, get=fetch.download):
-    """({nome: o texto de agora}, {nome: por que não deu para ler}). sources: {tabela: o endereço da fonte dela}."""
-    texts, failed = {}, {}
+def read_all(sources, due=lambda name: True, get=fetch.download):
+    """({nome: o texto de agora}, {nome: por que não abriu}, {nome: o que não foi entendido}). sources: {tabela: o endereço da fonte dela}; due(nome): se é a vez desta página."""
+    texts, failed, wrong = {}, {}, {}
     for name, tables, _, url, read in PAGES:
+        if not due(name):
+            continue
         try:
             text = read(url or sources[tables[0]], get)
             if not text:
-                raise fetch.FetchError("a página veio sem o que ler")
+                raise fetch.WrongPage("a página veio sem o que ler")
             texts[name] = text
         except fetch.FetchError as e:
             failed[name] = str(e)
-        except (ValueError, LookupError) as e:  # uma página de forma nova não para as outras
-            failed[name] = f"não entendi a página ({type(e).__name__})"
-    return texts, failed
+        except fetch.WrongPage as e:  # uma página de forma nova não para as outras
+            wrong[name] = str(e)
+        except (ValueError, LookupError) as e:
+            wrong[name] = f"não entendi a página ({type(e).__name__})"
+    return texts, failed, wrong
 
 
 def compare(saved, before, texts, sources, today):

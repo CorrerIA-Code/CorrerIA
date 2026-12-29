@@ -82,7 +82,7 @@ from data import backup, config, documents, export, files as data_files, journal
 from flyers import instagram, weekly
 from helpers import dates, text_economia as text
 from integrations import (
-    aliexpress, correria_economia as correria, google_routes, home_assistant, inventory, keys, mercado_livre, postal_code,
+    aliexpress, correria_economia as correria, google_quota, google_routes, home_assistant, inventory, keys, mercado_livre, postal_code,
     purchases, quotas, sensors, serpapi, shopee, store_rating, tomtom,
 )
 from matching import barcodes, item_name, loose, suggestions, vocabulary
@@ -375,14 +375,12 @@ class Painel(Pedido):
             al = keys.segredos().get("aliexpress") or {}
             ig = keys.segredos().get("instagram") or {}
             ml = mercado_livre.ml_conf()
-            gc, bc = (quotas.cota_ler("google") if map_mod.google_chave() else None), (quotas.cota_ler("brave") if sites.brave_chave() else None)
             self.enviar(200, {"shopee": {"app_id": str(ch.get("app_id") or ""), "tem_senha": bool(ch.get("secret")), **keys.recusa_da_chave("shopee")},
                              "aliexpress": {"app_key": str(al.get("app_key") or ""), "tem_senha": bool(al.get("secret")), **keys.recusa_da_chave("aliexpress")},
-                             "serpapi": serpapi.serpapi_estado(), "google": dict({"tem_chave": bool(map_mod.google_chave())}, **({"cota": gc} if gc else {}), **keys.recusa_da_chave("google"),
-                                                                       **({"sair": quotas.cota_ler("google_transito") or {"usadas": 0, "limite": google_routes.SAIR_LIMITE, "restam": google_routes.SAIR_LIMITE}} if map_mod.google_chave() else {})),
+                             "serpapi": serpapi.serpapi_estado(), "google": google_quota.card(),
                              "instagram": {"tem_chave": bool(ig.get("token")), "usuario": ig.get("usuario"), **keys.recusa_da_chave("instagram")},
                              "tomtom": tomtom.status(),
-                             "brave": dict({"tem_chave": bool(sites.brave_chave())}, **({"cota": bc} if bc else {}), **keys.recusa_da_chave("brave")),
+                             "brave": dict({"tem_chave": bool(sites.brave_chave())}, **({"cota": bc} if sites.brave_chave() and (bc := quotas.cota_ler("brave")) else {}), **keys.recusa_da_chave("brave")),
                              "sentido": meaning.sentido_estado(config.ler_config()), "preco_bom": fair_price.preco_bom_estado(config.ler_config()),
                              "ml": {"app_id": str(ml.get("app_id") or ""), "tem_senha": bool(ml.get("secret")), "url_retorno": str(ml.get("url_retorno") or ""),
                                     "conectado": mercado_livre.ml_ligado(), "autorizar": mercado_livre.ml_autorizar_url(ml), "erro": mercado_livre._ml["erro"], **keys.recusa_da_chave("ml")}})
@@ -586,6 +584,8 @@ class Painel(Pedido):
                     seg.pop("google", None)
                 with contextlib.suppress(OSError):
                     os.remove(map_mod.LOJAS_MAPA)  # a próxima busca já usa (ou deixa de usar) o Google
+            if wrong := google_quota.keep_own(seg, dado):
+                return self.enviar(400, {"erro": wrong})
             if "brave" in dado:
                 novo = dado.get("brave")
                 chave = re.sub(r"\s", "", str((novo or {}).get("key") or ""))[:120]
@@ -640,7 +640,7 @@ class Painel(Pedido):
             self.enviar(200, {"ok": True, "shopee": {"app_id": str(ch.get("app_id") or ""), "tem_senha": bool(ch.get("secret"))},
                              "aliexpress": {"app_key": str(al.get("app_key") or ""), "tem_senha": bool(al.get("secret"))},
                              "serpapi": serpapi.serpapi_estado(),
-                             "google": {"tem_chave": bool((seg.get("google") or {}).get("key"))},
+                             "google": {"tem_chave": bool((seg.get("google") or {}).get("key")), "limites": google_quota.for_screen()},
                              "sentido": meaning.sentido_estado(config.ler_config()), "preco_bom": fair_price.preco_bom_estado(config.ler_config())})
         elif rota == "/api/ofertas":
             dado = self._corpo()

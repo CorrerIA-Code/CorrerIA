@@ -17,24 +17,26 @@ class Site:
 
     def __init__(self, pages=None):
         self.pages, self.hits = pages or {}, []
+        outer = self
 
         class Handler(BaseHTTPRequestHandler):
-            def do_GET(handler):
-                path = handler.path.split("?")[0]
-                self.hits.append(handler.path)
-                page = self.pages.get(path, (404, "não há", {}))
+            def do_GET(self):
+                path = self.path.split("?")[0]
+                outer.hits.append(self.path)
+                page = outer.pages.get(path, (404, "não há", {}))
                 if callable(page):
-                    return page(handler)
+                    page(self)
+                    return
                 status, body, headers = page if isinstance(page, tuple) else (200, page, {})
                 data = body if isinstance(body, bytes) else body.encode("utf-8")
-                handler.send_response(status)
+                self.send_response(status)
                 for key, value in {"Content-Type": "text/html; charset=utf-8", "Content-Length": str(len(data)), **headers}.items():
-                    handler.send_header(key, value)
-                handler.end_headers()
+                    self.send_header(key, value)
+                self.end_headers()
                 with contextlib.suppress(OSError):
-                    handler.wfile.write(data)
+                    self.wfile.write(data)
 
-            def log_message(handler, *a):
+            def log_message(self, *a):
                 pass
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.port = self.server.server_address[1]
@@ -50,10 +52,11 @@ class UdpEar:
 
     def __init__(self):
         self.heard = []
+        outer = self
 
         class Handler(socketserver.BaseRequestHandler):
-            def handle(handler):
-                self.heard.append(handler.request[0])
+            def handle(self):
+                outer.heard.append(self.request[0])
         self.server = socketserver.UDPServer(("127.0.0.1", 0), Handler)
         self.port = self.server.server_address[1]
         threading.Thread(target=self.server.serve_forever, daemon=True).start()

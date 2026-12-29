@@ -682,7 +682,7 @@ class TestDados(Base):
         corpo = copias.montar_zip(S.DATA_DIR, "9.9.9", "2026-12-25T15:00:00-03:00")
         with zipfile.ZipFile(io.BytesIO(corpo)) as z:
             nomes = z.namelist()
-            escolhas = json.loads(z.read("gov_mailbox.json"))
+            escolhas = json.loads(z.read("emails_gov.json"))
             tudo = b"".join(z.read(n) for n in nomes).decode("utf-8", "replace")
         self.assertEqual(escolhas, {"on": True, "remetentes": ["gov.br"], "minutos": 60, "recebe": ["person.ana", "person.beto"], "agenda_on": False, "agenda": [], "entregas_on": False, "entregas": [], "entregas_hora": "08:00"})
         self.assertFalse({"google.json", "emails_gov_estado.json"} & set(nomes))
@@ -699,8 +699,8 @@ class TestDados(Base):
         self.assertEqual((os.listdir(self.dir), os.path.exists(S.EMAILS_ARQ)), ([], False))
 
     def test_as_escolhas_que_nao_abrem_recomecam(self):
-        self.assertIn("gov_mailbox.json", S.SO_CONTAS)
-        self.assertEqual(S.DE_QUE["gov_mailbox.json"], "dos e-mails do governo")
+        self.assertIn("emails_gov.json", S.SO_CONTAS)
+        self.assertEqual(S.DE_QUE["emails_gov.json"], "dos e-mails do governo")
 
 
 if __name__ == "__main__":

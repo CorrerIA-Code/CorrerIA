@@ -1,5 +1,5 @@
 """Rotas: a IA, o Falar, a Conversa, a internet e as chaves."""
-from shared import ai_memory
+from shared import ai_memory, google_limits
 import os
 import re
 
@@ -78,10 +78,14 @@ def r_integracoes_put(h, query):
         if not novo:
             seg.pop("vision", None)
         else:
-            chave = re.sub(r"\s", "", str(novo.get("key") or ""))[:160]
+            atual = seg.get("vision") if isinstance(seg.get("vision"), dict) else {}
+            chave = re.sub(r"\s", "", str(novo.get("key") or ""))[:160] or str(atual.get("key") or "")
             if not chave:
                 raise settings.ApiError(400, "Falta a chave do Google Cloud Vision.")
-            seg["vision"] = {"key": chave}
+            limite = novo["limite"] if "limite" in novo else atual.get("limite")  # As fotos por mês que a pessoa pôs; None: o limite da tabela
+            if limite is not None and not google_limits.own_limit(limite):
+                raise settings.ApiError(400, google_limits.TOO_FAR)
+            seg["vision"] = {"key": chave, **({"limite": limite} if limite else {})}
     if "serpapi" in dado:
         novo = dado.get("serpapi")
         if not novo:

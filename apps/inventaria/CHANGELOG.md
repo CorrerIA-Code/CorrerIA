@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.255.0
+
+- **A Memória da IA volta**: nas versões de 29/12/2026, ela aparecia vazia. Nada foi apagado: volta sozinho ao atualizar, junto com o que você escreveu depois.
+- **Google Cloud Vision**: para antes de cobrar, com um limite que você pode mudar.
+- **Tabelas**, em **Mais › Configurações › Dados**: o dia e a fonte do que muda por decisão de fora.
+
 ## 1.254.0
 
 - **Fotos da internet**: acha fotos também na página que só aparece num navegador, com o **Leitor de página** ligado no CorrerIA.

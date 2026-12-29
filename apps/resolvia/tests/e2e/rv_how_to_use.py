@@ -84,12 +84,13 @@ async def main():
                 await pergunta("O que está atrasado?")
                 check(await chat.locator(".chat-act").count() == 1, "a pergunta dos dados fica sem o Abrir")
                 await a.evaluate("(e) => e._closeSheet()"); await pg.wait_for_timeout(300)
-                # todo caminho que o manual escreve existe na tela, com tudo ligado (o Atalho no celular só aparece dentro do Home Assistant)
+                # todo caminho que o manual escreve existe na tela, com tudo ligado (o Atalho no celular só aparece dentro do Home
+                # Assistant, e as Tabelas, com alguma repetição em Somente dias úteis)
                 ruins = []
                 for nomes in do_manual():
                     r = await a.evaluate("""async (e, n) => { const s = window.abreCaminho.sabe(n, e._mapaTelas()); if (!s) return "sem tela"; const el = await window.abreCaminho.ir(n, { ...e._mapaTelas(), espera: 500 });
                         const u = n[n.length - 1].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); return !s.resto.length || (el && el.textContent.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(u)) ? "" : "não achei " + n[n.length - 1]; }""", nomes)
-                    if r and nomes[-1] != "Atalho no celular" and not (r == "sem tela" and nomes[2:3] and nomes[2] in HA_TELAS): ruins.append(f"{' › '.join(nomes[1:])}: {r}")
+                    if r and nomes[-1] not in ("Atalho no celular", "Tabelas") and not (r == "sem tela" and nomes[2:3] and nomes[2] in HA_TELAS): ruins.append(f"{' › '.join(nomes[1:])}: {r}")
                 check(not ruins, f"os caminhos do manual existem na tela ({ruins})")
                 # o CorrerIA manda abrir pelo endereço /ir/…
                 # numa página dentro do Home Assistant: a de volta é outra janela, e só ela manda o endereço

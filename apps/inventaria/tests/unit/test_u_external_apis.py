@@ -93,7 +93,7 @@ class ApisExternasUnit(UnitBase):
             r = S.testar_vision()
             self.assertTrue(r["ok"])
             self.assertEqual(r["cota"]["usadas"], 1)
-            self.assertEqual(r["cota"]["limite"], 1000)
+            self.assertEqual((r["cota"]["limite"], r["cota"]["gratis"]), (900, 1000), "para antes de o Google cobrar")
 
             # funciona mesmo com IA desligada
             self.store.settings["ai"] = False
@@ -119,6 +119,16 @@ class ApisExternasUnit(UnitBase):
             self.assertEqual(res_ia["item"]["cat"], "cozinha")
             self.assertIn("MarcaX", prompts_vistos[0])
             self.assertIn("confira olhando a foto real", prompts_vistos[0])
+
+            # no limite do mês (aqui, o que a pessoa pôs), nem pergunta: sem a IA, diz por quê; com ela, só fica sem a pista
+            S.segredos_gravar({"vision": {"key": "chave-vision", "limite": S.vision_cota()["usadas"]}})
+            asked = len(api.pedidos)
+            self.assertEqual((S.vision_cota()["restam"], S.testar_vision()), (0, {"ok": False, "msg": S.VISION_ENDED}))
+            self.store.settings["ai"] = False
+            with self.assertRaisesRegex(S.ApiError, "Voltam no dia 1º"):
+                S.ai_identificar_item({"item": self.tv["id"]})
+            self.assertEqual(len(api.pedidos), asked)
+            S.segredos_gravar({"vision": {"key": "chave-vision"}})
 
             # resposta sem match com IA desligada -> 422
             self.store.settings["ai"] = False

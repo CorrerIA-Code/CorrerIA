@@ -3,11 +3,16 @@ chamada no uso da IA, preço e data no jeito brasileiro, o @ do Instagram, os bl
 das imagens (WebP, PNG, JPEG), os períodos dos folhetos, o robots.txt (o mais específico vale, * e $), o que o teste
 de um site diz quando ele não responde, a distância entre palavras e os tamanhos repetidos."""
 import struct
+import sys
 import urllib.error
 from unittest import mock
 
 from support import APP, Cenario, read_screen
 import facade
+
+if APP not in sys.path:
+    sys.path.insert(0, APP)
+from shared import robots  # noqa: E402
 
 
 class FormatoDaIA(Cenario):
@@ -183,19 +188,19 @@ class Periodos(Cenario):
 class Robots(Cenario):
     def test_o_mais_especifico_vale(self):
         S = self.S
-        regras = S.robots_regras("User-agent: *\nDisallow: /busca\nAllow: /busca/ofertas\nDisallow: /*.pdf$\nDisallow:\nAllow: /x\nDisallow: /x\n")
-        self.assertTrue(S.robots_permite(regras, "/busca/ofertas/hoje"))
-        self.assertFalse(S.robots_permite(regras, "/busca?q=leite"))
-        self.assertFalse(S.robots_permite(regras, "/encarte/semana.pdf"))
-        self.assertTrue(S.robots_permite(regras, "/encarte/semana.pdf?v=2"), "$ é o fim do endereço")
-        self.assertTrue(S.robots_permite(regras, "/x"), "empate: Allow vale")
-        self.assertTrue(S.robots_permite(regras, "/"), "Disallow vazio não proíbe nada")
+        regras = robots.parse_rules("User-agent: *\nDisallow: /busca\nAllow: /busca/ofertas\nDisallow: /*.pdf$\nDisallow:\nAllow: /x\nDisallow: /x\n")
+        self.assertTrue(robots.is_allowed(regras, "/busca/ofertas/hoje"))
+        self.assertFalse(robots.is_allowed(regras, "/busca?q=leite"))
+        self.assertFalse(robots.is_allowed(regras, "/encarte/semana.pdf"))
+        self.assertTrue(robots.is_allowed(regras, "/encarte/semana.pdf?v=2"), "$ é o fim do endereço")
+        self.assertTrue(robots.is_allowed(regras, "/x"), "empate: Allow vale")
+        self.assertTrue(robots.is_allowed(regras, "/"), "Disallow vazio não proíbe nada")
 
     def test_grupos_com_varios_programas(self):
         S = self.S
         txt = "User-agent: Googlebot\nUser-agent: *\nDisallow: /a # comentário\nUser-agent: GPTBot\nDisallow: /\nlinha solta\n"
-        self.assertEqual(S.robots_regras(txt), [("disallow", "/a")])
-        self.assertEqual(S.robots_regras(None), [])
+        self.assertEqual(robots.parse_rules(txt), [("disallow", "/a")])
+        self.assertEqual(robots.parse_rules(None), [])
 
 
 class TesteDoSite(Cenario):

@@ -27,6 +27,14 @@ def send_in_parts(app, data: bytes, name="backup.zip", chunk=None):
     return uid
 
 
+class Tables(ServerCase):
+    def test_the_google_limit(self):
+        shown = self.app.ok("GET", "api/tables")["tables"]
+        self.assertEqual([(t["nome"], t["fonte"]) for t in shown], [("Limites do Google", "https://cloud.google.com/vision/pricing")])
+        self.assertRegex(shown[0]["conferida"], r"^\d{4}-\d{2}-\d{2}$")
+        self.assertEqual(self.app.ok("POST", "api/tables/refresh", {}), {"changed": [], "failed": 1, "tables": shown}, "sem internet, fica a que veio com o módulo")
+
+
 class Exportar(ServerCase):
     def test_relatorio_em_pdf(self):
         """Mais > Relatório > Baixar PDF: o arquivo feito pelo servidor, com as fotos (ou sem), na cor do app."""

@@ -4,9 +4,14 @@ de ofertas, a Shopee pela Open API, o site das lojas pelo Brave e pela IA, o Tes
 testa_marketplace, sonda_loja, sonda_lojas) e a ordem de busca_scripts."""
 import gzip
 import hashlib
+import sys
 import types
 
-from support import FECHA, Cenario, categoria, prod, read_screen
+from support import APP, FECHA, Cenario, categoria, prod, read_screen
+
+if APP not in sys.path:
+    sys.path.insert(0, APP)
+from shared import robots  # noqa: E402
 
 LD = """<script type="application/ld+json">{{"@context":"https://schema.org","@type":"Product","name":"{n}","brand":{{"name":"{m}"}},
 "offers":{{"@type":"Offer","price":"{p}","availability":"https://schema.org/{d}"}}}}</script>"""
@@ -127,7 +132,7 @@ class Catalogo(Base):
         n = len(self.lojas.pedidos)
         S.preco_produto(b + "/farmavida", c, b + "/farmavida/dipirona-monoidratada-500mg-10-comprimidos/p")
         self.assertEqual(len(self.lojas.pedidos), n, "o preço também fica guardado por um dia")
-        proibido = dict(info, regras=S.robots_regras("User-agent: *\nDisallow: /farmavida/sitemap\n"))
+        proibido = dict(info, regras=robots.parse_rules("User-agent: *\nDisallow: /farmavida/sitemap\n"))
         S.gravar_json(S.arquivo_catalogo(b + "/farmavida"), {})
         self.assertEqual(S.baixa_catalogo(b + "/farmavida", proibido)["urls"], [], "o robots.txt proíbe o sitemap")
 
@@ -182,7 +187,7 @@ class BuscaDoSiteEOfertas(Base):
         self.assertEqual(len(lj.pedidos), n, "guardado por 12 horas")
         S.ofertas_do_site(b + "/farmaze/", {"regras": []}, forcar=True)
         self.assertGreater(len(lj.pedidos), n)
-        self.assertEqual(S.ofertas_do_site(b + "/farmaze/", {"regras": S.robots_regras("User-agent: *\nDisallow: /farmaze/\n")}), (None, []),
+        self.assertEqual(S.ofertas_do_site(b + "/farmaze/", {"regras": robots.parse_rules("User-agent: *\nDisallow: /farmaze/\n")}), (None, []),
                          "o robots.txt não deixa: nem abre")
         lj.paginas["/velha/"] = (200, "<p>Ofertas válidas até 10/01/2020</p><div><h3>Arroz Tio João 5 kg</h3><b>R$ 24,90</b></div>", "text/html")
         self.assertEqual(S.le_pagina_ofertas(b + "/velha/", []), ([], []), "ofertas vencidas ficam de fora")

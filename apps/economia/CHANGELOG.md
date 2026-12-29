@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.183.0
+
+- **A Memória da IA volta**: nas versões de 29/12/2026, ela aparecia vazia. Nada foi apagado: volta sozinho ao atualizar, junto com o que você escreveu depois.
+- **Google**: a busca de lojas também para antes de cobrar. O cartão mostra o uso do mês por tipo de pedido, e você pode pôr o seu limite.
+
 ## 1.182.0
 
 - **Preço no site da loja**: lê também a página do produto, a de ofertas e o encarte que só aparecem num navegador, com o **Leitor de página** ligado no CorrerIA.

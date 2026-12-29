@@ -4,6 +4,7 @@ import unittest.mock as mock
 
 from tests.test_screen_report_filters_and_order import Base
 from data import tables
+from services import config
 
 ROWS = "() => [...document.querySelectorAll('#tabelas .exp-linha')].map((l) => [l.querySelector('b').textContent, l.querySelector('small').textContent, l.querySelector('a').href])"
 BUTTON = """() => { const b = document.querySelector('#tabelas .btn'), r = b.getBoundingClientRect(), v = document.querySelector('#versoes .btn, #backup .btn.out').getBoundingClientRect(), c = document.getElementById('tabelas').getBoundingClientRect();
@@ -26,7 +27,7 @@ class TestTables(Base):
                 self.pg.wait_for_timeout(300)  # os botões se ajeitam depois que a largura muda
                 self.assertEqual(self.pg.evaluate(ROWS), shown)
                 self.assertEqual(self.pg.evaluate(BUTTON), {"gaps": [14, 18], "same": True, "inside": True, "wide": False})
-        self.assertEqual([t[0] for t in shown], ["Preços do Claude", "Preços do Gemini", "Preços do ChatGPT", "Cidades dos aeroportos", "Limites do ar e da terra"])
+        self.assertEqual([t[0] for t in shown], ["Preços do Claude", "Preços do Gemini", "Preços do ChatGPT", "Cidades dos aeroportos", "Limites do ar e da terra", "Limites do Google"])
 
     def test_update_now(self):
         self.card()
@@ -37,6 +38,23 @@ class TestTables(Base):
                 self.viu(said)
                 self.pg.wait_for_function("() => document.querySelector('[data-a=tables-refresh]').textContent.trim() === 'Atualizar agora' && !document.querySelector('[data-a=tables-refresh]').disabled")
         self.assertIn("Conferida em 02/01/2027.", self.pg.inner_text("#tabelas"))
+
+    def test_the_youtube_limit(self):
+        config.salvar_config({"cheia": True, "youtube_on": True, "youtube_chave": "AIza" + "x" * 35})
+        self.addCleanup(config.salvar_config, {"youtube_chave": "", "youtube_limite": None})
+        self.abrir(largura=390, altura=844)
+        self.aba("apps")
+        field = self.pg.wait_for_selector("#f-yt-limit")
+        self.assertEqual((field.get_attribute("placeholder"), round(field.bounding_box()["height"])), ("100", 50))
+        self.pg.fill("#f-yt-limit", "500")
+        self.pg.press("#f-yt-limit", "Tab")
+        self.viu("Até 500 buscas por dia")
+        self.assertIn("0 de 500 buscas", " ".join(self.pg.inner_text("#youtube .yt-cota").split()))
+        self.assertEqual(self.pg.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
+        self.pg.fill("#f-yt-limit", "")
+        self.pg.press("#f-yt-limit", "Tab")
+        self.viu("O limite da tabela")
+        self.assertIsNone(config.ler_config()["youtube_limite"])
 
 
 if __name__ == "__main__":

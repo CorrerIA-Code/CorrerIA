@@ -6,7 +6,7 @@ import settings
 
 # A Memória da IA é uma só, da casa, na pasta share do Home Assistant (share/familia/memoria_ia.json; ai_memory.py, igual nos apps em Python). Este
 # app tem o cartão dela (Integrações), lê e escreve ali e a põe na frente de toda instrução da IA daqui.
-MEMORIA_ARQ = os.environ.get("MEMORIA_IA_ARQ") or os.path.join(os.path.dirname(settings.SHARE.rstrip("/")) or "/share", "familia", "ai_memory.json")
+MEMORIA_ARQ = os.environ.get("MEMORIA_IA_ARQ") or os.path.join(os.path.dirname(settings.SHARE.rstrip("/")) or "/share", "familia", "memoria_ia.json")
 
 
 def lembrancas_da_casa(agora=None):

@@ -7,7 +7,7 @@ busca do servidor (tool_search_tool_bm25). O cache_control vai na última à vis
 mensagens, vai só o texto: o bloco de thinking só vale na conversa que o produziu.
 - As leituras de uma rodada voltam juntas (um tool_result por chamada; o erro do app com is_error). O que grava não roda aqui: vira o
 pedido do «sim», e a vez acaba.
-- A busca na web só existe na tela (até 3 por mensagem); no WhatsApp, a IA fica nos apps (a regra da Meta).
+- A busca na web só existe na tela (até 3 por mensagem); no WhatsApp, a IA fica nos apps (a regra da Meta), e no Telegram também.
 - O Claude pode pedir uma ferramenta daqui com uma busca dele ainda no meio. Até o resultado dela chegar, a mensagem da pessoa só pode
 ter resultados de ferramentas: as notas das guardas e o ULTIMA esperam a rodada seguinte (guardadas)."""
 import hashlib
@@ -17,6 +17,7 @@ import re
 import threading
 import time
 
+from helpers import messengers
 from integrations import apps as A
 from ai import tool_scope as E
 from ai import ai_correria as ia
@@ -151,7 +152,7 @@ class Claude:
         self.abertas, self.guardadas, self.leituras = [], [], set()  # as buscas do Claude sem resultado, os textos que esperam e o que só lê
 
     def busca_web(self, canal):
-        return canal != "whatsapp"
+        return canal not in messengers.NAMES
 
     def escolher(self, todas, historico, anexo, foco):
         """Todas: as que não estão no núcleo vão escondidas, e o Claude acha pela busca de ferramentas."""

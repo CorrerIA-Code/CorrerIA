@@ -183,6 +183,19 @@ abstract class PhoneTestBase {
     /** O que o app da página escreveu em #output. */
     protected fun waitForOutput(t: String, ms: Long = 20_000) = waitForJs("document.querySelector('iframe').contentDocument.querySelector('#output').textContent.includes('$t')", ms)
 
+    /** Toca e espera a resposta da página. Voltando de outro aplicativo, um emulador lento perde o toque: toca de novo. */
+    protected fun tapFor(text: String, output: String) {
+        repeat(2) {
+            find(By.text(text)).click()
+            try {
+                return waitForOutput(output, 7_000)
+            } catch (_: AssertionError) {
+            }
+        }
+        find(By.text(text)).click()
+        waitForOutput(output)
+    }
+
     /** A janela de permissão do Android, se estiver aberta. */
     protected fun tapAllow(): Boolean {
         ui.findObject(By.res("com.android.permissioncontroller:id/permission_allow_button"))?.click()

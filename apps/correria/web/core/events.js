@@ -176,6 +176,10 @@ document.addEventListener('change', async ev => {
     acao('google/quando', { hora: el.value }, `As planilhas atualizam às ${el.value}`);
     return;
   }
+  if (el.id === 'f-yt-limit') {  // Vazio, o limite da tabela
+    await acao('config', { youtube_limite: Number(el.value) || null }, Number(el.value) ? `Até ${el.value} buscas por dia` : 'O limite da tabela');
+    return;
+  }
   if (el.matches('[data-ronda-hora]')) {  // O horário do aviso das rondas
     acao('config', { ronda_hora: el.value }, `Aviso às ${el.value}`);
     return;

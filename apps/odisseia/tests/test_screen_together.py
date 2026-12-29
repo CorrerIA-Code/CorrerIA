@@ -40,6 +40,10 @@ class Juntos(unittest.TestCase):
         return pg.inner_text(".folha .sorte-nome")
 
     def cabe(self, pg, onde):
+        for _ in range(20):  # num computador lento, os botões se ajeitam um pouco depois
+            if pg.evaluate(CORTA) == [0, []]:
+                return
+            pg.wait_for_timeout(100)
         self.assertEqual(pg.evaluate(CORTA), [0, []], onde)
 
     def test_ana_e_beto_ate_o_primeiro_que_os_dois_querem(self):

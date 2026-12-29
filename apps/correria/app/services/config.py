@@ -1,6 +1,7 @@
 """As configurações: ler, conferir e salvar."""
 import json
 from shared import ai_memory
+from shared import google_limits
 import os
 import re
 import secrets
@@ -29,7 +30,7 @@ from ai import home_ai, mcp_server, memory, providers, screen_chat
 import context
 from data import store
 from integrations import alexa_devices, browser_bridge, sensors
-from services import from_phone, home_alerts, notices, public_door, round_steps
+from services import from_phone, home_alerts, notices, public_door, round_steps, telegram_inbox
 import settings
 from board import catalog
 from board import settings as board_settings
@@ -109,6 +110,7 @@ def _config_de(c):
            "mandar_bloco": c["mandar_bloco"][:80] if isinstance(c.get("mandar_bloco"), str) else "",
            # O YouTube da Tela cheia, desligado de início; a chave grátis da YouTube Data API v3 (a busca pelo nome) só aqui, nunca na tela
            "youtube_on": c.get("youtube_on") is True,
+           "telegram_on": c.get("telegram_on") is True,  # O bot da casa; o token e quem conversa ficam no telegram.json (/data, 600), fora do config e do backup
            "spotify_on": c.get("spotify_on") is True,  # O Spotify da Tela cheia; o acesso fica no spotify.json (/data, 600), fora do config e do backup
            **outside_keys.saved(c),  # As chaves dos serviços grátis de fora, só aqui; na tela, só o fim
            "tavily_on": c.get("tavily_on") is not False,  # Só vale com a chave: a pessoa desliga sem apagar
@@ -124,6 +126,7 @@ def _config_de(c):
            "voz_fora": [a for a in house_voice.APPS if a in c["voz_fora"]] if isinstance(c.get("voz_fora"), list) else list(house_voice.FORA_INICIO),
            "visita_on": c.get("visita_on") is True, "visita": str(c.get("visita") or ""),
            "youtube_chave": str(c.get("youtube_chave") or "") if youtube.CHAVE_RE.match(str(c.get("youtube_chave") or "")) else "",
+           "youtube_limite": google_limits.own_limit(c.get("youtube_limite")),  # As buscas por dia que a pessoa pôs; None: o limite da tabela
            # O Chrome virtual dentro do CorrerIA (no amd64), desligado de início
            "chrome_on": c.get("chrome_on") is True,
            # O Gemini Notebook, desligado de início; o login e os tokens ficam no notebook.json (/data, 600), fora do config e do backup
@@ -325,7 +328,7 @@ def salvar_config(corpo):
             c["quadro"] = board_settings.conferir(corpo.get("quadro"))
         if "quadro_mudar" in corpo:  # Só o que mudou (a tela manda assim), na lista de agora
             c["quadro"] = board_settings.aplicar(c["quadro"], corpo["quadro_mudar"])
-        for k in ("cheia", "rondas_on", "ia_on", "quadros_on", "procurar_on", "mandar_on", "youtube_on", "spotify_on", "visita_on", "voz_on", "voz_muda", "mcp_telas", "chrome_on", "notebook_on", "backup_auto", "avisa_parado", "modelo_aviso", "urgente_aviso", "acesso_aviso", "saiu_aviso", "desp_on", "falar_on", "falar_sino", "gemini_novo", "claude_novo", "chatgpt_novo", "planilhas_on", "air_on", "tavily_on", "reader_on", "openrouter_pagos"):  # Os Quadros; O YouTube; O Chrome virtual; O Gemini Notebook; O Criar backup sozinho
+        for k in ("cheia", "rondas_on", "ia_on", "quadros_on", "procurar_on", "mandar_on", "youtube_on", "spotify_on", "telegram_on", "visita_on", "voz_on", "voz_muda", "mcp_telas", "chrome_on", "notebook_on", "backup_auto", "avisa_parado", "modelo_aviso", "urgente_aviso", "acesso_aviso", "saiu_aviso", "desp_on", "falar_on", "falar_sino", "gemini_novo", "claude_novo", "chatgpt_novo", "planilhas_on", "air_on", "tavily_on", "reader_on", "openrouter_pagos"):  # Os Quadros; O YouTube; O Chrome virtual; O Gemini Notebook; O Criar backup sozinho
             if k in corpo:
                 if not isinstance(corpo[k], bool):
                     raise ValueError("Ligado ou desligado.")
@@ -458,6 +461,10 @@ def salvar_config(corpo):
             if v and not youtube.CHAVE_RE.match(v):
                 raise ValueError("Essa chave parece incompleta.")
             c["youtube_chave"] = v
+        if "youtube_limite" in corpo:
+            c["youtube_limite"] = google_limits.own_limit(corpo["youtube_limite"])
+            if corpo["youtube_limite"] is not None and not c["youtube_limite"]:
+                raise ValueError("O limite é um número de buscas por dia.")
         c.update(outside_keys.changes(corpo))
         for k, options in (("reader_engine", page_reading.ENGINES), ("crawl4ai_place", crawl4ai.PLACES)):
             if k in corpo:
@@ -520,6 +527,8 @@ def salvar_config(corpo):
             context.TAVILY.sync()
     if corpo.get("air_on"):
         context.AIR.turned_on()
+    if "telegram_on" in corpo:
+        telegram_inbox.INBOX.restart()
     if "voz_on" in corpo:  # Apresenta o CorrerIA ao Home Assistant, ou tira, na hora
         mcp_server.VOZ_ACORDA.set()
     if "sensores" in corpo:  # cria ou tira os sensores na hora

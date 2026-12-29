@@ -7,7 +7,7 @@ import re
 import urllib.request
 
 from ai import photo_items
-from data import files
+from data import files, tables
 from helpers import text_inventaria as text
 from integrations import web_pages
 from services import market_price, news
@@ -91,20 +91,24 @@ def testar_si5() -> dict:
     return {"ok": True, "msg": msg, "cota": c}
 
 
+VISION_ENDED = "As fotos do Google Cloud Vision chegaram ao limite do mês. Voltam no dia 1º."
+
+
 def vision_chave() -> str | None:
     v = segredos_ler().get("vision")
     return str(v.get("key") or "").strip() or None if isinstance(v, dict) else None
 
 
-def vision_cota() -> dict | None:
+def vision_cota() -> dict:
+    """As fotos do mês: {usadas, limite, restam, padrao, gratis, proprio?}. O Google cobra por leitura, e cada foto usa duas (as páginas parecidas e as marcas),
+    mas cada uma tem as suas grátis: uma foto gasta uma de cada."""
     d = (files.read_json_ok(settings.APIS_CACHE_FILE, {}) or {}).get("vision")
-    if not isinstance(d, dict) or d.get("mes") != _mes_atual():
-        return None
-    usadas = int(d.get("usadas") or 0)
-    return {"usadas": usadas, "limite": settings.VISION_LIMITE_MES, "restam": max(0, settings.VISION_LIMITE_MES - usadas)}
+    usadas = int(d.get("usadas") or 0) if isinstance(d, dict) and d.get("mes") == _mes_atual() else 0
+    v = segredos_ler().get("vision")
+    return tables.LIMITS.quota(usadas, v.get("limite") if isinstance(v, dict) else None)
 
 
-def _vision_contar() -> dict:
+def _vision_contar() -> None:
     mes = _mes_atual()
     with settings.APIS_LOCK:
         tudo = files.read_json_ok(settings.APIS_CACHE_FILE, {}) or {}
@@ -112,19 +116,19 @@ def _vision_contar() -> dict:
         atual["usadas"] = int(atual.get("usadas") or 0) + 1
         tudo["vision"] = atual
         files.write_json_atomic(settings.APIS_CACHE_FILE, tudo)
-        return {"usadas": atual["usadas"], "limite": settings.VISION_LIMITE_MES, "restam": max(0, settings.VISION_LIMITE_MES - atual["usadas"])}
 
 
 def vision_estado() -> dict:
     tem = bool(vision_chave())
-    cota = vision_cota() if tem else None
-    return dict({"tem_chave": tem}, **({"cota": cota} if cota else {}))
+    return {"tem_chave": tem, **({"cota": vision_cota()} if tem else {})}
 
 
 def vision_analisar(img_bytes: bytes) -> dict:
     chave = vision_chave()
     if not chave:
         raise settings.ApiError(400, "Falta a chave do Google Cloud Vision em Mais › Configurações › Integrações.")
+    if not vision_cota()["restam"]:
+        raise settings.ApiError(429, VISION_ENDED)
     corpo = {
         "requests": [{
             "image": {"content": base64.b64encode(img_bytes).decode("ascii")},
@@ -211,8 +215,7 @@ def testar_vision() -> dict:
     except settings.ApiError as e:
         return {"ok": False, "msg": e.msg}
     c = vision_cota()
-    msg = f"Pronta: {c['usadas']} de {c['limite']} fotos usadas neste mês (restam {c['restam']})." if c else "Pronta: o Google Cloud Vision aceitou a chave."
-    return dict({"ok": True, "msg": msg}, **({"cota": c} if c else {}))
+    return {"ok": True, "msg": f"Pronta: {c['usadas']} de {c['limite']} fotos usadas neste mês (restam {c['restam']}).", "cota": c}
 
 
 def serpapi_conf() -> dict:

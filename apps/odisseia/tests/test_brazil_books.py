@@ -189,7 +189,7 @@ class TestLivrosBR(unittest.TestCase):
         st, r = pedir(self.base, "POST", "/api/googlebooks", {"chave": "AIzaUmaChaveQueNaoVale000000000"})
         self.assertEqual((st, "recusou" in r["erro"]), (502, True))
         st, r = pedir(self.base, "POST", "/api/googlebooks", {"chave": " " + support.GB_CHAVE + " "})
-        self.assertEqual((st, r["gb"]), (200, {"chave": True, "fim": "••••0001", "erro": "", "cota": {"usadas": 0, "limite": 1000, "restam": 1000}}))
+        self.assertEqual((st, r["gb"]), (200, {"chave": True, "fim": "••••0001", "erro": "", "cota": {"usadas": 0, "limite": 1000, "restam": 1000, "padrao": 1000, "gratis": 1000}}))
         with open(S.SEGREDOS_ARQ, encoding="utf-8") as f:
             self.assertEqual(json.load(f)["google_books"], support.GB_CHAVE)
         if os.name != "nt":
@@ -200,6 +200,26 @@ class TestLivrosBR(unittest.TestCase):
         st, r = pedir(self.base, "POST", "/api/googlebooks", {"chave": ""})
         self.assertEqual((st, r["gb"]["chave"]), (200, False))
         self.assertNotIn("google_books", json.loads(Path(S.SEGREDOS_ARQ).read_text(encoding="utf-8")))
+
+    def test_the_limit_of_the_day_and_the_tables_card(self):
+        self.addCleanup(pedir, self.base, "POST", "/api/googlebooks", {"chave": ""})
+        self.addCleanup(pedir, self.base, "POST", "/api/googlebooks", {"limite": None})
+        pedir(self.base, "POST", "/api/googlebooks", {"chave": support.GB_CHAVE})
+        st, r = pedir(self.base, "POST", "/api/googlebooks", {"limite": 1})
+        self.assertEqual((st, r["gb"]["cota"]["limite"], r["gb"]["cota"]["proprio"], r["gb"]["chave"]), (200, 1, 1, True))
+        self.assertEqual(self.busca("lua")[1][0]["gb"], "gbRioLua01")
+        asked = sum(p[0].startswith("/gb/") for p in support.TMDB.pedidos)
+        self.busca("lua%20do%20rio")
+        self.assertEqual(sum(p[0].startswith("/gb/") for p in support.TMDB.pedidos), asked, "no limite, o Google não é perguntado")
+        with self.assertRaisesRegex(S.L.ErroLivros, "Amanhã voltam"):
+            S.gb_fez(lambda: self.fail("não pergunta"))
+        for wrong in (0, "10", True, 10**8):
+            self.assertEqual(pedir(self.base, "POST", "/api/googlebooks", {"limite": wrong})[0], 400)
+        self.assertEqual(pedir(self.base, "POST", "/api/googlebooks", {"limite": None})[1]["gb"]["cota"]["limite"], 1000)
+        self.assertEqual(pedir(self.base, "GET", "/api/dados")[1]["tables"],
+                         [{"nome": "Limites do Google", "conferida": "", "fonte": "https://console.cloud.google.com/apis/api/books.googleapis.com/quotas"}])
+        st, r = pedir(self.base, "POST", "/api/tables/refresh", {})
+        self.assertEqual((st, r["changed"], r["failed"]), (200, [], 2), "sem internet, ficam as que vieram com o módulo")
 
     def test_lendo_e_as_paginas_lidas(self):
         t = self.add(gb="gbRioLua01")[1]["titulo"]

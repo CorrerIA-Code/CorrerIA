@@ -2,7 +2,7 @@
 preço só) e na branca (três preços, conforme a hora). E a bandeira do mês, sem IA.
 
 De onde vem: os dados abertos da ANEEL (dadosabertos.aneel.gov.br), sem chave; o pedido leva só o nome da distribuidora. As horas de cada
-uma (HORAS) não estão lá: vêm do painel «Postos tarifários das distribuidoras» da ANEEL, e a pessoa pode mudar.
+uma não estão lá: vêm de uma tabela (peak_hours.py), e a pessoa pode mudar.
 
 A conta: o preço oficial vem sem os impostos. O preço do kWh que a casa paga dividido pelo oficial diz quanto somar, e a mesma proporção
 vale para os três da branca. Sábado, domingo e feriado nacional são sempre o mais barato. O A mais (%) da Conta de luz fica fora: a
@@ -15,7 +15,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
 
-from services import calc
+from services import calc, peak_hours
 
 API = os.environ.get("GERENCIA_ANEEL", "https://dadosabertos.aneel.gov.br/api/3/action/datastore_search")
 TARIFAS = "fcf2906c-7c32-4b9b-a637-054e7a5234f4"
@@ -24,35 +24,9 @@ BANDEIRAS = "0591b8f6-fe54-437b-b72b-1aa2efd46e42"
 CASA = {"DscSubGrupo": "B1", "DscClasse": "Residencial", "DscSubClasse": "Residencial", "DscBaseTarifaria": "Tarifa de Aplicação", "DscDetalhe": "Não se aplica"}
 POSTOS = {"Ponta": "cara", "Intermediário": "meio", "Fora ponta": "barata"}
 PONTA_MIN = 180  # a hora mais cara dura sempre 3 horas seguidas
-INI_DE, INI_ATE = 15 * 60, 21 * 60  # de quando a quando ela pode começar
-MEIO = 60  # o preço do meio de quem não está na lista: uma hora antes e uma depois
 MESES = 3
 QUASE = 0.02  # até 2% de diferença, dá quase na mesma
 LISTA_DIAS, PRECO_HORAS, TENTAR_HORAS = 7, 24, 3
-# os nomes que a conta de luz mostra (nos dados, muitas são siglas); as outras ficam como vêm
-NOMES = {
-    "CEA": "CEA Equatorial (Amapá)", "CEEE-D": "CEEE Equatorial", "CELESC": "Celesc", "CEMIG-D": "Cemig", "COELBA": "Neoenergia Coelba", "COPEL-DIS": "Copel",
-    "COSERN": "Neoenergia Cosern", "CPFL-PAULISTA": "CPFL Paulista", "CPFL-PIRATINING": "CPFL Piratininga", "EAC": "Energisa Acre", "EDP ES": "EDP Espírito Santo",
-    "EDP SP": "EDP São Paulo", "ELEKTRO": "Neoenergia Elektro", "ELETROPAULO": "Enel São Paulo", "ELFSM": "Santa Maria (ES)", "EMR": "Energisa Minas Rio",
-    "EMS": "Energisa Mato Grosso do Sul", "EMT": "Energisa Mato Grosso", "ENEL CE": "Enel Ceará", "ENEL RJ": "Enel Rio de Janeiro", "EPB": "Energisa Paraíba",
-    "EQUATORIAL AL": "Equatorial Alagoas", "EQUATORIAL GO": "Equatorial Goiás", "EQUATORIAL MA": "Equatorial Maranhão", "EQUATORIAL PA": "Equatorial Pará",
-    "EQUATORIAL PI": "Equatorial Piauí", "ERO": "Energisa Rondônia", "ESE": "Energisa Sergipe", "ESS": "Energisa Sul-Sudeste", "ETO": "Energisa Tocantins",
-    "LIGHT SESA": "Light", "Neoenergia PE": "Neoenergia Pernambuco", "SULGIPE": "Sulgipe"}
-
-# (minutos do preço do meio antes, começo da hora mais cara, minutos do preço do meio depois): o painel da ANEEL, lido em
-# 26/12/2026. Muda na revisão de cada distribuidora, de anos em anos. Quem não está aqui (a EDP São Paulo, que lá aparece com
-# 2 horas) fica para a pessoa dizer.
-HORAS = {s: v for v, lista in {
-    (60, 1080, 60): "CASTRO-DIS|CEEE-D|CERAL-DIS|CERCOS|CERES|CERILUZ|CERIM|CERIPa|CERMISSÕES|CERNHE|CERPRO|CERRP|CETRIL|CHESP|COCEL|COOPERLUZ|COPEL-DIS|COPREL|"
-                    "CPFL-PIRATINING|CPFL Santa Cruz|DCELT|DEMEI|DMED|EDP ES|ELETROCAR|ESE|ETO|HIDROPAN|MUXENERGIA|Neoenergia Brasília|PACTO ENERGIA PR|ELFSM|"
-                    "UHENPAL|COOPERNORTE|COOPERSUL",
-    (60, 1110, 60): "CEGERO|CEJAMA|CELESC|Ceraçá|CERAL ANITÁPOLIS|CERBRANORTE|CERGAL|CERGAPA|CERGRAL|CERMOFUL|CERPALO|CERSAD DISTRIBUI|CERSUL|CERTREL|CODESAM|"
-                    "COOPERA|COOPERALIANÇA|COOPERCOCAL|COOPERMILA|COOPERZEM|COORSEL|EFLJC|EFLUL|EAC|CEPRAG",
-    (120, 1080, 60): "CEMIRIM|CERAL ARARUAMA|CERCI|CERFOX|CERTHIL|CPFL-PAULISTA|CRELUZ-D|ENEL RJ|EMS|EMR|ESS|EQUATORIAL GO|EQUATORIAL MA|RGE",
-    (60, 1050, 60): "CEDRAP|CEDRI|CERIS|CERMC|CERVAM|ENEL CE|ELETROPAULO|EPB|ELEKTRO|Neoenergia PE|SULGIPE",
-    (60, 1200, 60): "Âmbar Amazonas|Âmbar Roraima", (120, 1050, 60): "EMT|EQUATORIAL AL", (120, 1110, 0): "ERO|EQUATORIAL PA", (60, 1140, 60): "CEA",
-    (60, 1020, 60): "CEMIG-D", (60, 1110, 30): "CEREJ", (0, 1080, 90): "CERTAJA", (120, 1140, 60): "CERTEL ENERGIA", (60, 1050, 120): "EQUATORIAL PI",
-    (0, 1050, 120): "LIGHT SESA", (120, 1080, 0): "COELBA", (120, 1050, 0): "COSERN"}.items() for s in lista.split("|")}
 
 
 class Erro(Exception):
@@ -61,10 +35,6 @@ class Erro(Exception):
 
 class SemPreco(Erro):
     pass
-
-
-def nome(sigla):
-    return NOMES.get(sigla) or " ".join(str(sigla or "").split())
 
 
 def _num(v):
@@ -89,7 +59,7 @@ def pedir(recurso, **k):
 def siglas(linhas, hoje):
     """As distribuidoras com a tarifa branca valendo hoje, pelo nome."""
     vale = {str(x.get("SigAgente") or "") for x in linhas if str(x.get("DatFimVigencia") or "") >= hoje.isoformat()} - {"", "Não Informado"}
-    return sorted(vale, key=lambda s: calc._sem_acento(nome(s)).lower())
+    return sorted(vale, key=lambda s: calc._sem_acento(peak_hours.name(s)).lower())
 
 
 def precos(linhas, hoje):
@@ -141,7 +111,7 @@ def horas(r, sensor):
     return out
 
 
-def partes(t, ini, antes=MEIO, depois=MEIO):
+def partes(t, ini, antes=peak_hours.BETWEEN, depois=peak_hours.BETWEEN):
     """{cara, meio, barata}: quanto da hora que começa em t cai em cada preço (a hora mais cara pode começar às 18h30)."""
     if not calc.dia_util(t.date()):
         return {"cara": 0.0, "meio": 0.0, "barata": 1.0}
@@ -154,7 +124,7 @@ def partes(t, ini, antes=MEIO, depois=MEIO):
 
 def comparar(linhas, preco, p, a_mais, quando, hoje):
     """Os últimos meses inteiros nas duas tarifas. preco: o do kWh que a casa paga; p: os oficiais (precos); a_mais: a bandeira do mês, em reais por
-    kWh; quando: (antes, ini, depois), como no HORAS. {meses, kwh, hoje, hora, cara (% do consumo na hora mais cara)}; None sem um mês com consumo
+    kWh; quando: (antes, ini, depois), como no peak_hours.hours. {meses, kwh, hoje, hora, cara (% do consumo na hora mais cara)}; None sem um mês com consumo
     em quase todos os dias."""
     antes, ini, depois = quando
     fator = preco / (p["comum"] + a_mais)

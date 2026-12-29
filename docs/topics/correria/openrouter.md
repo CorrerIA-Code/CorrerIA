@@ -2,7 +2,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/openrouter.webp" width="260" alt="O cartão OpenRouter"></p>
 
-O OpenRouter junta os modelos de muitas empresas, e alguns são grátis. Ele responde como o Claude, o Gemini e o ChatGPT: na Conversa, no WhatsApp e nos outros módulos. Para começar:
+O OpenRouter junta os modelos de muitas empresas, e alguns são grátis. Ele responde como o Claude, o Gemini e o ChatGPT: na Conversa, no WhatsApp, no Telegram e nos outros módulos. Para começar:
 
 1. Entre no [OpenRouter](https://openrouter.ai/) ou crie uma conta. Não precisa pôr crédito.
 2. Em [API Keys](https://openrouter.ai/keys), crie uma chave e dê um nome a ela.

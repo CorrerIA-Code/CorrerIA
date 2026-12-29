@@ -192,10 +192,10 @@ class TestIAReal(unittest.TestCase):
         # A Memória da IA (uma só, da casa, em share/familia/memoria_ia.json) vai na frente, com ou sem o CorrerIA ligado
         import unittest.mock as mock
         M = S.ai_memory
-        arq = os.path.join(pasta_temp(), "familia", "ai_memory.json")
+        arq = os.path.join(pasta_temp(), "familia", "memoria_ia.json")
         M._GUARDADO.clear()
         self.addCleanup(M._GUARDADO.clear)
-        self.assertTrue(S.MEMORIA_ARQ.endswith(os.path.join("familia", "ai_memory.json")))
+        self.assertTrue(S.MEMORIA_ARQ.endswith(os.path.join("familia", "memoria_ia.json")))
         with mock.patch.object(S, "MEMORIA_ARQ", arq), mock.patch.object(S, "correria_ligada", return_value=False):
             S.ia_chamar("teste", {"instructions": "Leia a fatura."})
             self.assertTrue(instrucoes().startswith("Leia a fatura."), "sem nada na memória, nada")

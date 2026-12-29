@@ -6,7 +6,7 @@ import settings
 from shared import rendered_page
 from shared.rendered_page import Unread, needs_browser
 
-__all__ = ["Unread", "is_on", "needs_browser", "read", "try_read"]
+__all__ = ["Unread", "is_on", "needs_browser", "read", "read_ready"]
 
 
 def _file():
@@ -22,7 +22,7 @@ def read(url):
     return rendered_page.read(_file(), apps.CORRERIA.chave(), "gerencia", url, log=settings.log)["html"]
 
 
-def try_read(url, what, simple):
+def read_ready(url, what, simple):
     """Para as leituras que andam sozinhas: (o HTML, {}) ou ("", {"navegador": True}), quando a página (simple é o que a leitura simples trouxe) precisa de um
     navegador e o leitor está desligado. what: quem pediu, para o registro."""
     if not is_on():

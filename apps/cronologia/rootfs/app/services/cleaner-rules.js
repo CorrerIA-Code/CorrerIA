@@ -1,11 +1,13 @@
 // As contas do dia da diarista, sem nada do servidor: as opções, a mensagem do WhatsApp e a guia do eSocial. A tela também usa (o telefone e o que
 // vale como palavra).
+import padrao from "../tables/domestic-worker.json" with { type: "json" };
 import { foldText, ymdOf } from "./kinds.js";
 import { diaUtil } from "../shared/holidays.js";
 
 export const PALAVRA = "Diarista";
 const VALOR_MAX = 10000;
 const MAX_CONTAS = 60;
+export const DIA_MAX = 28; // o dia que todo mês tem
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
 const linha = (s, n) => String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, n);
 const minuscula = (s) => (/^.[A-ZÀ-Ý]/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1)); // a sigla fica como está
@@ -20,13 +22,14 @@ export function foneLimpo(s) {
 /** 5551999991234 -> «(51) 99999-1234». */
 export const foneBonito = (d) => (d ? d.replace(/^55(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3") : "");
 
-/** As opções guardadas: {on, palavra, fone, avisar, conta, valor}; null: tudo como no começo. */
+/** As opções guardadas: {on, palavra, fone, avisar, conta, valor, dia? (o vencimento da guia, no lugar do da tabela)}; null: tudo como no começo. */
 export function limpaDiarista(raw) {
   if (!raw || typeof raw !== "object") return null;
   const palavra = linha(raw.palavra, 40);
   const valor = Math.min(VALOR_MAX, Math.max(0, Math.round((Number(raw.valor) || 0) * 100) / 100));
-  const out = { on: raw.on === true, palavra: /[a-z0-9]/.test(foldText(palavra)) ? palavra : PALAVRA, fone: foneLimpo(raw.fone), avisar: raw.avisar === true, conta: raw.conta === true, valor };
-  return out.on || out.palavra !== PALAVRA || out.fone || out.avisar || out.conta || out.valor ? out : null;
+  const dia = Number.isInteger(raw.dia) && raw.dia >= 1 && raw.dia <= DIA_MAX ? raw.dia : 0;
+  const out = { on: raw.on === true, palavra: /[a-z0-9]/.test(foldText(palavra)) ? palavra : PALAVRA, fone: foneLimpo(raw.fone), avisar: raw.avisar === true, conta: raw.conta === true, valor, ...(dia ? { dia } : {}) };
+  return out.on || out.palavra !== PALAVRA || out.fone || out.avisar || out.conta || out.valor || dia ? out : null;
 }
 
 /** O que já foi feito: guia, o último mês (AAAA-MM) da guia paga; contas, {compromisso: o dia} do que já foi para o GerencIA. */
@@ -53,15 +56,40 @@ export function mensagem({ hoje = false, hora = "", comodos = [], falta = [] }) 
 /** Abre a conversa com a mensagem escrita; sem o telefone, o WhatsApp pergunta para quem. */
 export const linkDoZap = (fone, texto) => `https://wa.me/${fone || ""}?text=${encodeURIComponent(texto)}`;
 
-/** A guia do mês (AAAA-MM) vence no dia 20 do mês seguinte; no fim de semana ou no feriado, no dia útil de antes. */
-export function venceGuia(ym) {
+// A regra da guia, de uma tabela que muda quando a lei muda (shared/tables/domestic-worker.json): a que veio com o módulo ou a mais nova que o servidor baixou.
+// Cada linha vale desde um mês trabalhado.
+let regras = padrao.data.regras;
+
+/** A tabela baixada confere? Lança um erro no que não dá para usar. */
+export function checkGuide(data) {
+  const rows = data && data.regras;
+  const between = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+  if (!Array.isArray(rows) || !rows.length || rows.length > 50) throw new Error("guia do eSocial: as regras");
+  for (const r of rows)
+    if (!r || !/^20\d{2}-(0[1-9]|1[0-2])$/.test(r.desde) || !between(r.dia, 1, DIA_MAX) || !["antes", "depois"].includes(r.dia_util) || !between(r.mais_de_dias, 0, 6)) throw new Error(`guia do eSocial: a regra de ${r && r.desde}`);
+}
+
+/** Passa a usar esta tabela. */
+export function useGuide(data) {
+  regras = data.regras;
+}
+
+/** A regra de um mês trabalhado (AAAA-MM): a mais nova que já começou. */
+export function guideRule(ym) {
+  const rows = [...regras].sort((a, b) => (a.desde < b.desde ? -1 : 1));
+  return rows.filter((r) => r.desde <= ym).pop() || rows[0];
+}
+
+/** O vencimento da guia do mês (AAAA-MM), no mês seguinte: o dia da pessoa ou o da tabela; no fim de semana ou no feriado, o dia útil de antes ou de depois. */
+export function venceGuia(ym, dia = 0) {
   const [a, m] = ym.split("-").map(Number);
-  const d = new Date(a, m, 20);
-  while (!diaUtil(d)) d.setDate(d.getDate() - 1);
+  const regra = guideRule(ym);
+  const d = new Date(a, m, dia || regra.dia);
+  while (!diaUtil(d)) d.setDate(d.getDate() + (regra.dia_util === "depois" ? 1 : -1));
   return ymdOf(d);
 }
 
-/** Vem mais de 2 dias por semana (a Lei Complementar 150: emprego doméstico) em pelo menos 2 semanas do mês. dias: AAAA-MM-DD. */
+/** Vem mais dias por semana do que a lei deixa sem contrato, em pelo menos 2 semanas do mês. dias: AAAA-MM-DD, do mesmo mês. */
 export function temGuia(dias) {
   const semanas = new Map();
   for (const dia of new Set(dias)) {
@@ -70,5 +98,5 @@ export function temGuia(dias) {
     const k = ymdOf(d);
     semanas.set(k, (semanas.get(k) || 0) + 1);
   }
-  return [...semanas.values()].filter((n) => n > 2).length >= 2;
+  return [...semanas.values()].filter((n) => n > guideRule(String([...dias][0]).slice(0, 7)).mais_de_dias).length >= 2;
 }

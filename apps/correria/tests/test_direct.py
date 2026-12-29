@@ -349,7 +349,7 @@ class TestServidor(unittest.TestCase):
         self.addCleanup(lambda: S.gravar_config(self.antes))
 
     def test_quem_responde_so_com_a_chave(self):
-        S.salvar_config({"claude_chave": ""})
+        S.salvar_config({"claude_chave": "", "gemini_chave": "", "chatgpt_chave": "", "openrouter_chave": ""})
         with self.assertRaises(ValueError):
             S.salvar_config({"conversa_ia": "claude"})
         with self.assertRaises(ValueError):

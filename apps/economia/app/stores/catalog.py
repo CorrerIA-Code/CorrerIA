@@ -21,6 +21,7 @@ import settings
 import state
 from stores import direct as stores_direct, names, offers_page
 import contextlib
+from shared import robots
 
 # Para as lojas cujo site não deixa programas usarem a busca (/api/), mas deixa abrir as páginas de produto: a lista de produtos do sitemap
 # é baixada uma vez por dia, os itens da lista são achados pelo nome, e o preço é lido na página de cada um (dados schema.org), sem IA. É o
@@ -47,7 +48,7 @@ def baixa_catalogo(origem, info):
     urls, vistos, total = [], set(), 0
     while fila and len(vistos) < 40 and total < 80 * 1024 * 1024:
         sm = fila.pop(0)
-        if sm in vistos or not web.robots_permite(regras, urllib.parse.urlsplit(sm).path or "/"):
+        if sm in vistos or not robots.is_allowed(regras, urllib.parse.urlsplit(sm).path or "/"):
             continue
         vistos.add(sm)
         try:
@@ -211,7 +212,7 @@ def _produto_permitido(m, u):
     if not text.url_ok(u):
         return False
     sp = urllib.parse.urlsplit(u)
-    return web.robots_permite(m.get("regras") or [], (sp.path or "/") + (("?" + sp.query) if sp.query else ""))
+    return robots.is_allowed(m.get("regras") or [], (sp.path or "/") + (("?" + sp.query) if sp.query else ""))
 
 
 def busca_catalogos(cfg, itens=None, cats=None):

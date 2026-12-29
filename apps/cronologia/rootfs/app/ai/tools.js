@@ -12,7 +12,7 @@ import { asActor } from "../helpers/actor.js";
 import { antesPedido, antesTexto, avisaSozinho } from "../services/notify-before.js";
 import { chegarPedido, chegarTexto, podeSair } from "../services/leave-time.js";
 import { NAO_SAIR } from "../services/leave-notice.js";
-import { foneBonito, foneLimpo, limpaDiarista, linkDoZap, PALAVRA } from "../services/cleaner-rules.js";
+import { DIA_MAX, foneBonito, foneLimpo, guideRule, limpaDiarista, linkDoZap, PALAVRA } from "../services/cleaner-rules.js";
 import { acharCarro, CADA_KM_MAX, CADA_KM_MIN, comLeitura, kmNoDia, kmTexto, lerKm } from "../services/car-rules.js";
 import { QUAIS as QUAIS_MED, TIPOS as TIPOS_MED, doPeriodo, quando as quandoMediu, texto as textoMedida } from "../services/measure-rules.js";
 import { acha, calendarVersion, dataBR, dosesDe, idadeTexto, marca, repete } from "../services/vaccine-rules.js";
@@ -452,6 +452,7 @@ export const FERRAMENTAS = [
       diarista_whatsapp: { type: "string", description: "O telefone com o DDD; vazio tira." },
       diarista_avisar: { type: "boolean", description: "Avisa no celular às 18h da véspera." },
       diarista_valor: { type: "number", description: "O valor do dia, em reais: no dia, entra em Contas a pagar no GerencIA. 0 desliga." },
+      diarista_dia_da_guia: { type: "integer", description: `O dia do mês em que a guia do eSocial vence, de 1 a ${DIA_MAX}; 0 volta ao da lei.` },
       diarista_guia_paga: { type: "boolean", description: "A guia do eSocial que aparece no Agora foi paga." },
       // Opções › Família
       vacinas: { type: "boolean", description: "A lista de vacinas de cada pessoa e pet, em Mais › Família, com as que faltam no Agora." },
@@ -1106,7 +1107,7 @@ export class Ferramentas {
         ...(app.medidas && app.medidas.on ? { medidas_do_celular: !!app.medidas.celular } : {}),
         documentos: !!(app.documentos && app.documentos.on),
         ...(app.documentos && app.documentos.on ? { documentos_avisar: !!app.documentos.avisar } : {}),
-        ...(di.on ? { diarista: { nome: di.palavra, whatsapp: foneBonito(di.fone) || "nao", avisar: di.avisar, valor: di.conta ? di.valor : 0 } } : {}),
+        ...(di.on ? { diarista: { nome: di.palavra, whatsapp: foneBonito(di.fone) || "nao", avisar: di.avisar, valor: di.conta ? di.valor : 0, dia_da_guia: di.dia || guideRule(ymdOf(new Date()).slice(0, 7)).dia } } : {}),
       },
       integracoes: { resolvia: app.resolvia_on === true, gerencia: app.gerencia_on === true, memoria: app.memoria_on === true, odisseia: app.odisseia_on === true, google_health: app.sono_on === true, tempo: app.tempo_on === true, hora_de_sair: app.sair_on === true, futebol: app.football_on === true, usar_ia: !app.ai_off },
       recompensas: { ligado: sc.enabled, participantes: sc.participants, periodo: sc.period, ...(sc.every ? { cada: everyLabel(sc.every) } : {}), avisar_resultado: sc.notify !== false, pontuar_a_mao: !!sc.manual, lembrete: sc.remind || "nao", lembrete_para: sc.remind_to || "todos", mesada: !!(sc.mesada && sc.mesada.on), ...(sc.mesada && sc.mesada.on ? { valores: Object.entries(sc.mesada.pessoas).map(([pessoa, v]) => ({ pessoa, por_periodo: v.fixo, por_ponto: v.ponto })) } : {}) },
@@ -1944,6 +1945,11 @@ export class Ferramentas {
       if (a.diarista_valor && this.store.data.app.gerencia_on !== true && p.gerencia_on !== true) throw erro("O pagamento precisa da integração com o GerencIA ligada (gerencia true).");
       Object.assign(di, { valor: a.diarista_valor, conta: a.diarista_valor > 0 });
       mudou.push(di.conta ? `o pagamento da diarista entra em Contas a pagar: ${formatMoney(di.valor)}` : "o pagamento da diarista não vai para o GerencIA");
+    }
+    if (a.diarista_dia_da_guia !== undefined) {
+      if (!(Number.isInteger(a.diarista_dia_da_guia) && a.diarista_dia_da_guia >= 0 && a.diarista_dia_da_guia <= DIA_MAX)) throw erro(`diarista_dia_da_guia: de 1 a ${DIA_MAX}, ou 0.`);
+      di.dia = a.diarista_dia_da_guia;
+      mudou.push(di.dia ? `a guia do eSocial vence no dia ${di.dia}` : "a guia do eSocial vence no dia da lei");
     }
     if (mudou.length > era) p.diarista = limpaDiarista(di);
     if (a.diarista_guia_paga !== undefined) {

@@ -112,7 +112,7 @@ def ler_pagina_ofertas(url, d):
     texto = subscription_tips.html_texto(pagina)
     trechos, falta = rate_opportunities.trechos_taxa(texto), {}
     if not trechos and usage.ia_ligada(d):  # as taxas podem só aparecer num navegador
-        pronta, falta = page_browser.try_read(url, "Ofertas", pagina)
+        pronta, falta = page_browser.read_ready(url, "Ofertas", pagina)
         texto = subscription_tips.html_texto(pronta) if pronta else texto
         trechos = rate_opportunities.trechos_taxa(texto)
     if not trechos:

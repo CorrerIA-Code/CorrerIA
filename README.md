@@ -4,7 +4,7 @@
 
 <p align="center"><b>Tudo num lugar só, em português.</b> A agenda, as tarefas, o dinheiro, as compras, o inventário, as anotações e os filmes, com uma IA que conhece tudo isso e resolve com você.</p>
 
-- **Pergunte ou peça**: «o que vence esta semana?», «põe leite na lista», «quanto gastamos no mercado?». Por texto, por voz, pelo WhatsApp ou pela sua IA preferida.
+- **Pergunte ou peça**: «o que vence esta semana?», «põe leite na lista», «quanto gastamos no mercado?». Por texto, por voz, pelo WhatsApp, pelo Telegram ou pela sua IA preferida.
 - **Tire uma foto**: da nota fiscal, da fatura, do convite, da receita. A IA lê, e você só confere.
 - **Em módulos**: use todos ou só os que quiser. Com o Home Assistant ou sem ele, no computador, no celular, na TV e no relógio.
 - **Seus dados com você**: ficam no seu computador ou no seu servidor.

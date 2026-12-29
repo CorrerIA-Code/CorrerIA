@@ -1,6 +1,7 @@
 """Os avisos da casa: o app que parou, a correção urgente, a saída, as caixas de som e o despertador."""
 from shared.late_call import depois
 from shared import admin_only
+from shared import misnamed_files
 import http.client
 import json
 import os
@@ -62,7 +63,9 @@ def vigiar_apps():
 
 
 # A versão da casa contra as duas listas oficiais (ha_alerts.py), lidas uma vez por dia, e só com o aviso ligado ou com o quadro Casa em dia na tela
-ALERTAS_HA = ha_alerts.Alertas(os.path.join(settings.DATA_DIR, "ha_alerts.json"), settings.log)
+ALERTAS_ARQ = os.path.join(settings.DATA_DIR, "alertas_ha.json")
+misnamed_files.take_back(ALERTAS_ARQ, os.path.join(settings.DATA_DIR, "ha_alerts.json"), lambda old, new: {**old, **new}, log=settings.log)
+ALERTAS_HA = ha_alerts.Alertas(ALERTAS_ARQ, settings.log)
 TITULO_URGENTE = "⚠️ Atualize o Home Assistant hoje"
 _versao_ha = {"t": 0.0, "v": ""}
 

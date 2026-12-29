@@ -53,7 +53,7 @@ async def main():
         await addb.click(); await pg.wait_for_timeout(400)
         box = sheet
         check("Nova pessoa ou pet" in await box.locator(".sheet-head").inner_text(), "the + opens the window Nova pessoa ou pet")
-        check(await box.locator("textarea").evaluate("(e) => e !== e.getRootNode().activeElement"), "the keyboard does not open by itself")
+        check(await box.locator("textarea").evaluate("(e) => e === e.getRootNode().activeElement || matchMedia('(hover: none)').matches"), "on the computer, the cursor is in the name")
         check(await box.locator("select").count() == 0 and await box.locator(".btn", has_text="Cancelar").count() == 0, "no device to pick, no Cancelar")
         await box.locator(".btn.primary", has_text="Adicionar").click(); await pg.wait_for_timeout(300)
         check(await box.locator("textarea[aria-invalid='true']").count() == 1, "no name: the red border")

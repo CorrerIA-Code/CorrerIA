@@ -60,6 +60,6 @@ Pergunte como se faz ou onde fica uma coisa em qualquer módulo, do seu jeito: {
 ###### Em todos
 Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um contorno; nada é ligado sozinho.
 ###### Só: CorrerIA
-Pelo WhatsApp e nas IAs conectadas, vai o caminho da tela por escrito.
+Pelo WhatsApp, pelo Telegram e nas IAs conectadas, vai o caminho da tela por escrito.
 ###### Em todos
 Se o manual não fala do assunto, a resposta diz que não achou.

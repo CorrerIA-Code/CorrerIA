@@ -89,18 +89,25 @@ async def main():
             await abrir_mais(pg, "integracoes")
             await abrir_fontes(pg, "google")
             passos = [t(x) for x in await pg.locator("#gComo ol.passos li").all_text_contents()]
-            check(len(passos) == 4 and any("Ative também a Routes API e inclua na restrição da chave" in x for x in passos), f"o passo da Routes API ({passos})")
+            check(len(passos) == 5 and "só avisa por e-mail: ele não trava nada" in passos[4] and any("Ative também a Routes API e inclua na restrição da chave" in x for x in passos), f"o passo da Routes API ({passos})")
             check(not await pg.evaluate("document.getElementById('gComo').open"), "com a chave, os passos fechados")
             check(await pg.locator("#gRotasSt").is_hidden(), "o Routes respondeu: sem a linha da recusa")
             # A Hora de sair do CronologIA, com a mesma chave: desligada de início; ligada, as consultas do mês
-            check(await pg.locator("#gSair").is_visible() and not await pg.is_checked("#opSair") and await pg.locator("#gSairCota").is_hidden(),
+            check(await pg.locator("#gSair").is_visible() and not await pg.is_checked("#opSair") and "Achar endereços" not in await pg.text_content("#gLimits"),
                   "Hora de sair do CronologIA: à vista com a chave, desligada, sem as consultas")
             await pg.click("#opSair")
-            await espera(pg, "() => !document.getElementById('gSairCota').hidden")
-            ct = t(await pg.text_content("#gSairCota"))
-            check("4.500" in ct and "consultas" in ct, f"ligada, as consultas do mês ({ct})")
+            await espera(pg, "() => document.getElementById('gLimits').textContent.includes('Achar endereços')")
+            ct = [t(x) for x in await pg.locator("#gLimits .api-cota-top").all_text_contents()]
+            check(len(ct) == 4 and "de 900" in ct[0] and "de 4.500" in ct[1] and "de 9.000" in ct[3], f"ligada, as consultas do mês, por tipo ({ct})")
             await pg.wait_for_timeout(700)
             check(app.config_salva()["repor"]["sair"] is True, "guardada")
+            # o limite da pessoa, no lugar do da tabela
+            await pg.click("#gLimits summary")
+            check(await pg.get_attribute("#gLim-lojas", "placeholder") == "900" and round((await pg.locator("#gLim-lojas").bounding_box())["height"]) == 50, "vazio, o da tabela, num campo de 50 px")
+            await pg.fill("#gLim-lojas", "3.000")
+            await pg.press("#gLim-lojas", "Tab")
+            await espera(pg, "() => document.querySelector('#gLimits .api-cota-v').textContent.includes('de 3.000')")
+            check("Depois de 1.000 no mês, o Google cobra." in await pg.text_content("#gLimits"), "acima do grátis, diz que o Google cobra")
             for larg, tema in ((390, "light"), (320, "light"), (1280, "dark")):
                 await pg.set_viewport_size({"width": larg, "height": 900})
                 await pg.emulate_media(color_scheme=tema)

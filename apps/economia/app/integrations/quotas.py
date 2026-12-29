@@ -19,7 +19,7 @@ def cota_ler(servico):
     return {k: v for k, v in d.items() if k != "mes"}
 
 
-def cota_contar(servico, limite=None, restam=None):
+def cota_contar(servico, limite=None, restam=None, quantas=1):
     mes = dates._mes_br()
     with _COTAS_TRAVA:
         tudo = data_files.ler_json(COTAS_API, {}) or {}
@@ -27,7 +27,7 @@ def cota_contar(servico, limite=None, restam=None):
         if limite is not None and restam is not None:
             atual.update({"limite": int(limite), "restam": max(0, int(restam)), "usadas": max(0, int(limite) - int(restam))})
         else:
-            atual["usadas"] = int(atual.get("usadas") or 0) + 1
+            atual["usadas"] = int(atual.get("usadas") or 0) + quantas
             if limite:
                 atual["limite"] = int(limite)
                 atual["restam"] = max(0, int(limite) - atual["usadas"])

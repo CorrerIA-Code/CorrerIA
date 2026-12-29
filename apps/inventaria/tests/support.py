@@ -175,6 +175,7 @@ class AppServer:
         for k in ("SUPERVISOR_TOKEN", "HASSIO_TOKEN", "INV_AI_MOCK", "INV_DEV", "INV_ALLOW", "INV_HA_API", "INV_HA_WS", "INV_MOCK_SEARCH", "INV_WEB_ALLOW_LOCAL"):
             e.pop(k, None)
         e.setdefault("INV_HOJE", "2026-11-04")  # as novidades de exemplo são de 2026: os testes não envelhecem
+        e.setdefault("TABELAS_URL", "http://127.0.0.1:9/tables")  # a tabela dos limites fica na que vem com o módulo
         e.setdefault("INV_BACKUP_ESPERA", "86400")  # O Criar backup sozinho não aparece no meio de um teste
         e.update({
             "INV_PORT": str(self.port), "INV_DATA": self.path("data"), "INV_SHARE": self.path("share"), "INV_MEDIA": self.path("media"),

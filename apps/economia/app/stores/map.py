@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 from data import files as data_files
 from helpers import dates, text_economia as text
-from integrations import home_assistant, keys, quotas, web
+from integrations import google_quota, home_assistant, keys, web
 import settings
 from stores import direct as stores_direct, names
 
@@ -78,10 +78,11 @@ def google_lojas(lat, lon, raio_m, cats, chave):
         req = urllib.request.Request(GOOGLE_PLACES, data=json.dumps(corpo).encode(), method="POST", headers={
             "Content-Type": "application/json", "X-Goog-Api-Key": chave,
             "X-Goog-FieldMask": "places.id,places.displayName,places.shortFormattedAddress,places.formattedAddress,places.location,places.businessStatus,places.websiteUri,places.primaryType"})
+        google_quota.check("lojas")
         try:
             with urllib.request.urlopen(req, timeout=25) as r:
                 d = json.loads(web._le(r, 4_000_000).decode("utf-8") or "{}")
-            quotas.cota_contar("google")
+            google_quota.count("lojas")
         except urllib.error.HTTPError as e:
             try:
                 msg = (json.loads(web._le(e, 100_000).decode("utf-8") or "{}").get("error") or {}).get("message")
@@ -113,12 +114,13 @@ TIPOS_ATACADO = {"wholesaler", "warehouse_store", "food_store", "discount_store"
 
 
 def google_post(url, corpo, chave, campos, timeout=25):
+    google_quota.check(google_quota.kind_of(campos))
     req = urllib.request.Request(url, data=json.dumps(corpo).encode(), method="POST", headers={
         "Content-Type": "application/json", "X-Goog-Api-Key": chave, "X-Goog-FieldMask": campos})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             d = json.loads(web._le(r, 4_000_000).decode("utf-8") or "{}")
-        quotas.cota_contar("google")
+        google_quota.count(google_quota.kind_of(campos))
         return d
     except urllib.error.HTTPError as e:
         try:
@@ -173,9 +175,10 @@ def google_site(nome, lat, lon, chave):
     req = urllib.request.Request(GOOGLE_TEXTO, data=json.dumps(corpo).encode(), method="POST", headers={
         "Content-Type": "application/json", "X-Goog-Api-Key": chave,
         "X-Goog-FieldMask": "places.id,places.displayName,places.location,places.websiteUri"})
+    google_quota.check("lojas")
     with urllib.request.urlopen(req, timeout=20) as r:
         d = json.loads(web._le(r, 2_000_000).decode("utf-8") or "{}")
-    quotas.cota_contar("google")
+    google_quota.count("lojas")
     for pl in d.get("places") or []:
         loc = pl.get("location") or {}
         if loc.get("latitude") is None or not names.mesma_loja(nome, (pl.get("displayName") or {}).get("text") or ""):

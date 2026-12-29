@@ -214,7 +214,7 @@ class TestTablesCard(Tela):
         day = date.fromisoformat(BUNDLED["updated"])
         rows = self.textos("#tabelas .ot")
         self.assertEqual((rows[0], [r.split("\n")[0] for r in rows]), (f"Imposto dos investimentos\nConferida em {day:%d/%m/%Y}. Ver a fonte",
-                                                                     ["Imposto dos investimentos", "Limite da educação no Imposto de renda", "Avisos dos bancos", "Feriados nacionais"]))
+                                                                     ["Imposto dos investimentos", "Limite da educação no Imposto de renda", "Avisos dos bancos", "Feriados nacionais", "Hora mais cara da luz"]))
         self.assertEqual(self.pg.get_attribute("#tabelas .ot a", "href"), BUNDLED["source"])
         for width in (390, 320):
             self.pg.set_viewport_size({"width": width, "height": 844})

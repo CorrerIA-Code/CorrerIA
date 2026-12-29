@@ -2,7 +2,7 @@
 import { erroMsg, lida, semHA, toast } from "../api/server.js";
 import { ligaPrazo, virgula } from "../components/custom-field.js";
 import { CFG_Q, aplicaBuscaCfg } from "../components/search-box.js";
-import { $ } from "../core/boot.js";
+import { $, arr } from "../core/boot.js";
 import { tudo } from "../core/navigation.js";
 import { salvar } from "../core/save.js";
 import { D, MODO, estado } from "../core/state.js";
@@ -12,6 +12,7 @@ import { desenhar, html, nothing } from "../shared/lit.js";
 import { pintaSentido } from "./ai-settings.js";
 import { GR, pintaGraficos } from "./charts.js";
 import { semRespostaTxt, tentaAqui } from "./fuel.js";
+import { renderGoogleLimits } from "./google-limits.js";
 import { juntaE } from "./lists.js";
 import { pintaDeals } from "./offers.js";
 import { carregaRotas } from "./route.js";
@@ -162,7 +163,7 @@ export function carregaShopee(forcar){
     guardado('iKey', ig.tem_chave);
     guardado('gKey', g.tem_chave); $('gComo').open = !g.tem_chave;
     gSt(g.tem_chave ? 'Ligada: as lojas vêm do OpenStreetMap e do Google Maps.' : 'Desligada: as lojas vêm só do OpenStreetMap.', g.tem_chave ? true : null);
-    pintaCota('gCota', g.tem_chave ? g.cota : null, 'pedidos');
+    renderGoogleLimits(g.tem_chave ? g.limites : null);
     pintaSair(g);
     $('shApp').value = sh.app_id || '';
     guardado('shSenha', sh.tem_senha);
@@ -289,9 +290,8 @@ export function cotasGraficoHtml(so){
     rows.push({nome:'TomTom', val:tt.cota.usadas.toLocaleString('pt-BR') + '/' + tt.cota.limite.toLocaleString('pt-BR'), pct:tpct, sub:restaTxt(tt.cota.restam) + (tt.cota.restam === 1 ? ' consulta' : ' consultas') + ' no mês', alerta:tpct >= 80});
   }
   if (g.tem_chave){
-    var gc = g.cota || {usadas:0};
-    var gu = Number(gc.usadas) || 0;
-    rows.push({nome:'Google Maps', val:gu.toLocaleString('pt-BR'), pct:0, sub:'consultas feitas neste mês', alerta:false});
+    var gu = Number((g.cota || {}).usadas) || 0, gp = Math.max.apply(null, [0].concat(arr(g.limites).map(function(x){ return Math.min(100, Math.round(x.usadas * 100 / x.limite)); })));
+    rows.push({nome:'Google Maps', val:gu.toLocaleString('pt-BR'), pct:gp, sub:'consultas feitas neste mês', alerta:gp >= 80});
   }
   rows.sort(function(a, b){ return b.pct - a.pct; });
   var nAl = rows.filter(function(x){ return x.alerta; }).length;
@@ -306,21 +306,21 @@ export function cotasGraficoHtml(so){
 function pintaCotasInteg(){
   if (GR && $('grCorpo')) pintaGraficos();
 }
+// a barra do que já se usou de um limite
+export function cotaBarra(nome, c, un){
+  var u = Math.max(0, Number(c.usadas) || 0), lim = Math.max(1, Number(c.limite)), r = Math.max(0, Number(c.restam) || 0), pct = Math.min(100, Math.round((u * 100) / lim));
+  return html`<div class="api-cota${pct >= 90 || r === 0 ? ' erro' : pct >= 70 ? ' aviso' : ''}"><div class="api-cota-top"><span class="api-cota-k">${nome}</span><b class="api-cota-v">${
+    u.toLocaleString('pt-BR')} de ${lim.toLocaleString('pt-BR')}${un ? ' ' + un : ''}</b><span class="api-cota-r">${restaTxt(r)}</span></div><div
+    class="api-cota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>`;
+}
 function pintaCota(id, c, un){
   var el = $(id);
   if (!el) return;
   if (!c || (!c.limite && !c.usadas)){ el.hidden = true; desenhar(nothing, el); return; }
   el.hidden = false;
   var u = Math.max(0, Number(c.usadas) || 0);
-  if (c.limite){
-    var lim = Math.max(1, Number(c.limite));
-    var r = Math.max(0, Number(c.restam) || 0);
-    var pct = Math.min(100, Math.round((u * 100) / lim));
-    var cls = pct >= 90 || r === 0 ? ' erro' : pct >= 70 ? ' aviso' : '';
-    desenhar(html`<div class="api-cota${cls}"><div class="api-cota-top"><span class="api-cota-k">Usado neste mês</span><b class="api-cota-v">${
-      u.toLocaleString('pt-BR')} de ${lim.toLocaleString('pt-BR')} ${un}</b><span class="api-cota-r">${restaTxt(r)}</span></div><div
-      class="api-cota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>`, el);
-  } else {
+  if (c.limite) desenhar(cotaBarra('Usado neste mês', c, un), el);
+  else {
     desenhar(html`<div class="api-cota"><div class="api-cota-top"><span class="api-cota-k">Usado neste mês</span><b class="api-cota-v">${
       u.toLocaleString('pt-BR')} ${u === 1 ? un.replace(/s$/, '') : un}</b><span class="api-cota-r">pelo EconomIA</span></div></div>`, el);
   }
@@ -382,7 +382,12 @@ ligaChave('i', iSt, 'Cole a chave de acesso da Meta.', testaInsta, gravaChave('i
 ligaApagar('iApagar', 'instagram', 'Chave do Instagram apagada');
 // ----- Google Places: chave opcional para achar as lojas perto de casa -----
 function gSt(msg, ok){ fonteSt('gSt', msg, ok); }
-function testaGoogle(){ testaComCota('google', 'o Google', gSt, 'gCota', 'pedidos'); }
+function testaGoogle(){
+  testaInteg('google', 'o Google', gSt, function(j){
+    testou('google', gSt, j);
+    if (j.limites && INTEG){ INTEG.google = Object.assign({}, INTEG.google, {tem_chave:true, cota:j.cota, limites:j.limites}); pintaSair(INTEG.google); pintaCotasInteg(); }
+  });
+}
 ligaChave('g', gSt, 'Cole a chave do Google.', testaGoogle, gravaChave('g', gSt, 'google', 'key', testaGoogle));
 ligaApagar('gApagar', 'google', 'Chave do Google apagada', carregaRotas);
 // ----- TomTom: o caminho de carro com o trânsito, sem o Google -----
@@ -401,7 +406,7 @@ ligaApagar('tApagar', 'tomtom', 'Chave do TomTom apagada', carregaRotas);
 function pintaSair(g){
   $('gSair').hidden = !g.tem_chave;
   $('opSair').checked = $('opSairT').checked = estado.repor.sair;
-  pintaCota('gSairCota', g.tem_chave && estado.repor.sair ? g.sair : null, 'consultas');
+  renderGoogleLimits(g.tem_chave ? g.limites : null);
 }
 ['opSair', 'opSairT'].forEach(function(id){
   $(id).addEventListener('change', function(){

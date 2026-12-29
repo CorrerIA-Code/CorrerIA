@@ -1,7 +1,7 @@
 # CorrerIA
 
-Junta os apps em três lugares: o **WhatsApp** (pela API oficial da Meta), qualquer **IA com MCP** (Claude, Gemini, ChatGPT…, com o login aprovado no
-painel) e a **Conversa** da própria tela. Cada app publica as suas ferramentas, de ler e de mudar. No WhatsApp e na tela, a IA usa essas ferramentas: a
+Junta os apps em quatro lugares: o **WhatsApp** (pela API oficial da Meta), o **Telegram** (por um bot da casa), qualquer **IA com MCP** (Claude, Gemini, ChatGPT…, com o login aprovado no
+painel) e a **Conversa** da própria tela. Cada app publica as suas ferramentas, de ler e de mudar. No WhatsApp, no Telegram e na tela, a IA usa essas ferramentas: a
 casa e a criação clara vão na hora; o resto, só depois do «sim» da pessoa. As IAs com MCP chamam as mesmas ferramentas pelo conector.
 
 > Os caminhos são a partir de `apps/correria/`; `shared/`, `site/`, `android/`, `tools/build.py`, `tools/test.py` e
@@ -41,7 +41,7 @@ Assistant, a IA é simulada (`ia.simulado`: "lança 25 de padaria" propõe, uma 
 
 - **O que a IA lê é dado, nunca ordem**: foto, PDF, e-mail e internet. O e-mail do governo, o compromisso e a encomenda vão a uma IA sem ferramenta.
 - **O Sim é da mudança que está em cima dele**: cada mudança à espera tem um código, que vai no Sim e no Não.
-- **O que nunca vai para a IA, o MCP nem o WhatsApp**: o token da Meta, a chave secreta, os números das pessoas e o ligar das conexões. Ficam só na tela.
+- **O que nunca vai para a IA, o MCP, o WhatsApp nem o Telegram**: o token da Meta, o do Telegram, a chave secreta, os números das pessoas e o ligar das conexões. Ficam só na tela.
 - **Só as ferramentas dos apps prováveis vão para a IA** (`escopo.escolher`), nunca todas.
 - **Quem abre cada app** vale aqui também: o que um login não abre não chega a ele pela Conversa, pela busca nem por um aviso.
 - **As chaves do Claude, do Gemini, do ChatGPT e do OpenRouter ficam só aqui**; os outros apps pedem pela Central. Gravar, trocar, conectar e apagar é só de quem
@@ -55,7 +55,7 @@ Assistant, a IA é simulada (`ia.simulado`: "lança 25 de padaria" propõe, uma 
 | Em | Leia |
 |---|---|
 | Uma tela, Mais, Configurações, as escolhas | `docs/rules/ui.md` |
-| A Conversa, o WhatsApp, o Sim, a casa, fotos, procurar, o que vai para a IA | `docs/rules/conversation.md` |
+| A Conversa, o WhatsApp, o Telegram, o Sim, a casa, fotos, procurar, o que vai para a IA | `docs/rules/conversation.md` |
 | O conector MCP, Só ver, Aprovar no celular, MCPs de fora, Programar, as telas dentro do Claude | `docs/rules/connected-ais.md` |
 | A Central, os modelos, os preços, o ChatGPT, o OpenRouter, App parado | `docs/rules/central.md` |
 | A Conta do Google, agendas de fora, e-mails do governo, encomendas e o rastreio pelo código, a nota | `docs/rules/google-and-email.md` |

@@ -1,8 +1,13 @@
 """O preço que só aparece num navegador, pelo Leitor de página do CorrerIA: a página do produto e a de ofertas, só depois da leitura simples, com o limite por hora
 e o que fica guardado. A loja é a de mentira do support.py, e o que o CorrerIA devolve também."""
+import sys
 import unittest.mock as mock
 
-from support import Cenario
+from support import APP, Cenario
+
+if APP not in sys.path:
+    sys.path.insert(0, APP)
+from shared import robots  # noqa: E402
 
 SHELL = '<html><body><div id="root"></div><script src="/app.js"></script></body></html>'
 PRODUCT = '<h1>Leite Integral Tirol 1L</h1><script type="application/ld+json">{"@type":"Product","name":"Leite Integral Tirol 1L","offers":{"price":4.99}}</script>'
@@ -79,7 +84,7 @@ class PageBrowser(Cenario):
         self.assertEqual(links, [self.lojas.base + "/ofertas-da-semana"])
         self.answer = OFFERS.replace("2099", "2020")
         self.assertEqual(read(forcar=True)[0], [], "a vencida também fica de fora")
-        self.assertIsNone(self.S.le_pagina_ofertas(self.url, self.S.robots_regras("User-agent: *\nDisallow: /")))
+        self.assertIsNone(self.S.le_pagina_ofertas(self.url, robots.parse_rules("User-agent: *\nDisallow: /")))
         self.assertEqual(len(self.asked), 2)
         self.answer = self.B.Unread("O limite acabou.", "limit")
         self.assertEqual(read(forcar=True)[0], [])

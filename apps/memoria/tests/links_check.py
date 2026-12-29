@@ -164,7 +164,10 @@ with sync_playwright() as p:
             pg.wait_for_timeout(600)
             check(a.evaluate("(el) => el._sheet") == "pagemenu", f"{tag}: {how} returns to the ⋯")
         sheet.locator(".menu-row", has_text="Adicionar link").click()
-        pg.wait_for_timeout(500)
+        try:  # num computador lento, a janela ganha o foco um pouco depois
+            pg.wait_for_function("() => { const e = document.querySelector('memoria-app').renderRoot.activeElement; return e && e.matches('.sheet'); }", timeout=5000)
+        except Exception:  # noqa: BLE001 (o check de baixo diz)
+            pass
         check(a.evaluate("(el) => el.renderRoot.activeElement.matches('.sheet')"), f"{tag}: on the phone the focus is on the window, and the keyboard does not open (on the computer, the cursor in Link: window_footer_check)")
         labels = [t.strip() for t in sheet.locator(".flabel").all_inner_texts()]
         check(labels == ["Link", "Nome"], f"{tag}: Link and Nome ({labels})")

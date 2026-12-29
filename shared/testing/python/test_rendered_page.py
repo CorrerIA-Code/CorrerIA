@@ -21,18 +21,19 @@ PAGE = {"url": "https://loja.exemplo.com/p", "titulo": "Cafeteira", "texto": "R$
 class Read(unittest.TestCase):
     def setUp(self):
         self.reply, self.asked = (200, PAGE), []
+        outer = self
 
         class Handler(BaseHTTPRequestHandler):
-            def do_POST(handler):
-                body = json.loads(handler.rfile.read(int(handler.headers["Content-Length"])))
-                self.asked.append((handler.path, handler.headers["Authorization"], handler.headers["X-App"], body))
-                data = json.dumps(self.reply[1]).encode()
-                handler.send_response(self.reply[0])
-                handler.send_header("Content-Length", str(len(data)))
-                handler.end_headers()
-                handler.wfile.write(data)
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                outer.asked.append((self.path, self.headers["Authorization"], self.headers["X-App"], body))
+                data = json.dumps(outer.reply[1]).encode()
+                self.send_response(outer.reply[0])
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
 
-            def log_message(handler, *a):
+            def log_message(self, *a):
                 pass
         self.server = HTTPServer(("127.0.0.1", 0), Handler)
         thread = threading.Thread(target=self.server.serve_forever, daemon=True)

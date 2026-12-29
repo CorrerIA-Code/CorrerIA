@@ -1,6 +1,7 @@
 """O robô das tabelas (tools/tables/robot), com páginas, PDFs e um GitHub de mentira: a lista da Farmácia Popular só entra conferida, a vigia abre uma issue por
 mudança, e o que vem da internet nunca vira comando."""
 import contextlib
+import datetime
 import http.server
 import io
 import json
@@ -13,10 +14,11 @@ import tempfile
 import threading
 import unittest
 import unittest.mock as mock
+import urllib.error
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-ROBOT = os.path.join(ROOT, "tools", "tables", "robot")
+ROBOT, TABLES = os.path.join(ROOT, "tools", "tables", "robot"), os.path.join(ROOT, "shared", "tables")
 sys.path.insert(0, ROBOT)
 import airports  # noqa: E402
 import fetch  # noqa: E402
@@ -172,7 +174,7 @@ class FetchTest(unittest.TestCase):
         self.addCleanup(site.server_close)
         self.addCleanup(site.shutdown)
         self.url = f"http://127.0.0.1:{site.server_address[1]}/"
-        for name, value in (("HOSTS", {"127.0.0.1"}), ("SCHEMES", {"http"}), ("RETRY_WAIT", (0, 0))):
+        for name, value in (("HOSTS", {"127.0.0.1", "127.0.0.2"}), ("SCHEMES", {"http"}), ("RETRY_WAIT", (0, 0)), ("LOST", {})):
             patch = mock.patch.object(fetch, name, value)
             patch.start()
             self.addCleanup(patch.stop)
@@ -204,10 +206,25 @@ class FetchTest(unittest.TestCase):
             fetch.download(self.url)
         self.assertEqual(len(self.asked), 1, "o que não existe não se pede de novo")
 
+    def test_um_site_fora_do_ar_nao_segura_os_outros(self):
+        self.reply = (503, b"", {})
+        with mock.patch.object(fetch, "SITE_TIME", 0), self.assertRaisesRegex(fetch.FetchError, "503"):
+            fetch.download(self.url)
+        self.assertEqual(len(self.asked), 1, "gastou o tempo dele: uma tentativa só")
+        fetch.LOST["127.0.0.1"] = fetch.SITE_TIME
+        with mock.patch.object(fetch, "_read", side_effect=TimeoutError) as read:
+            for url in (self.url, "http://127.0.0.2/"):
+                with self.assertRaisesRegex(fetch.FetchError, "TimeoutError"):
+                    fetch.download(url)
+        self.assertEqual([c.args[2:] for c in read.call_args_list], [(fetch.SHORT_TIMEOUT, fetch.SHORT_TOTAL)] + [(fetch.TIMEOUT, fetch.TOTAL_TIME)] * 3, "o outro site tem as 3 dele")
+        self.reply = (200, b"voltou", {})
+        self.assertEqual(fetch.download(self.url), b"voltou", "a página que responde entra, mesmo no fim do tempo")
+        self.assertLess(fetch.LOST["127.0.0.1"], fetch.SITE_TIME + 1, "a demora de quem respondeu não conta")
+
     def test_o_texto_de_um_elemento(self):
         page = '<div>fora<div id="content-core"><p>um<br>dois<script>x()</script><b>três</p><img src=a></div>depois</div>'
         self.assertEqual(fetch.element_text(page, "content-core").split(), ["um", "dois", "três"])
-        with self.assertRaisesRegex(fetch.FetchError, "mudou de forma"):
+        with self.assertRaisesRegex(fetch.WrongPage, "mudou de forma"):
             fetch.element_text(page, "outro")
 
     def test_o_que_nao_e_pdf(self):
@@ -238,17 +255,21 @@ def sheet(columns):
 
 
 class WatchBase(unittest.TestCase):
-    SOURCES = {"vaccines": "https://www.gov.br/vacinas-2026.pdf", "investment-tax": "https://exemplo.gov.br/lei", "income-tax": watch.RECEITA + "/2026", "medicine-icms": watch.CMED,
+    SOURCES = {"vaccines": "https://www.gov.br/vacinas-2026.pdf", "investment-tax": "https://exemplo.gov.br/lei", "income-tax": watch.RECEITA + "/2026", "medicine-icms": watch.CMED, "domestic-worker": "https://www.gov.br/esocial/noticia", "peak-hours": "https://www.gov.br/aneel",
                "allergens": "https://www.gov.br/anvisa/rotulagem"}
+    ANEEL = "https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras"
+    MANUAL = "https://www.gov.br/esocial/pt-br/empregador-domestico/manual-do-empregador-domestico"
 
     def setUp(self):
         columns = [f"PMC {r} %" for r in ("0", "12", "17", "17,5", "20,5")] + ["PMC 17 %  ALC", "PF 18 %"]
         self.site = {watch.CMED: b'<a href="/anvisa/x/lista_pmc_20261224_112947124.xlsx/@@download/file">', "https://www.gov.br/anvisa/x/lista_pmc_20261224_112947124.xlsx/@@download/file": sheet(columns),
                      "https://www.gov.br/saude/pt-br/vacinacao/publicacoes": '<a href="/saude/instrucao-normativa-do-calendario-2026.pdf/view"><a href="/saude/outra">'.encode(),
-                     "https://www.gov.br/anvisa/pt-br/assuntos/alimentos/rotulagem": '<nav>Menu</nav><div id="content-core"><p>O rótulo destaca: leite, ovo.</p></div>'.encode(),
+                     "https://www.gov.br/anvisa/pt-br/assuntos/alimentos/rotulagem": '<nav>Menu</nav><main class="x"><p>O rótulo destaca: leite, ovo.</p></main><footer>Pé</footer>'.encode(),
                      watch.RECEITA: f'<a href="{watch.RECEITA}/2026">'.encode(),
                      watch.RECEITA + "/2026": '<i>Rendimentos de Capital</i><div id="content-core"><p>Dedução anual por dependente: R$ 2.275,08</p><p>Limite anual de despesa com instrução: R$ 3.561,50</p><h2>Tabela de Redução Anual</h2><h2>Rendimentos de Capital</h2><p>22,5% até 180 dias.</p><p>15,0% depois.</p><h2>Participação nos Lucros</h2></div>'.encode(),
                      "https://brasilindicadores.com.br/icms/": ("<table><tr><th>UF</th></tr>" + "".join(f"<tr><td>{s}</td><td>18%</td></tr>" for s in watch.STATES) + "</table>").encode(),
+                     self.ANEEL: '<a href="https://outro/"><b>Bandeiras</b></a> <a class="x" href="https://app.powerbi.com/view?r=abc&amp;p=1"><span>Postos Tarifários</span> das Distribuidoras</a>'.encode(),
+                     self.MANUAL: "<p>aquele que presta serviços de forma contínua, por mais de 2 (dois) dias por semana.</p><p>O DAE emitido dentro do prazo normal virá com a data <b>(até dia 20 do mês seguinte, antecipado no caso de dia não útil)</b>.</p>".encode(),
                      self.SOURCES["vaccines"]: b"%PDF"}
         self.pdf = "Instrução de 2026\nA dose aos 2 meses.\n   1\f2\nOutra dose aos 4 meses.\nImpresso em 29/12/2026 10:22\n"
         patch = mock.patch.object(fetch, "pdf_text", lambda data, layout: self.pdf)
@@ -263,32 +284,37 @@ class WatchBase(unittest.TestCase):
 
 class WatchTest(WatchBase):
     def read(self):
-        return watch.read_all(self.SOURCES, self.get)
+        return watch.read_all(self.SOURCES, get=self.get)
 
     def test_o_que_cada_pagina_diz(self):
-        texts, failed = self.read()
-        self.assertEqual(failed, {})
+        texts, failed, wrong = self.read()
+        self.assertEqual((failed, wrong), ({}, {}))
         self.assertEqual(texts["vaccines-instruction"], "Instrução de 2026 A dose aos 2 meses.\nOutra dose aos 4 meses.", "sem o número da página nem o dia em que imprimiram")
         self.assertEqual(texts["vaccines-list"], "https://www.gov.br/saude/instrucao-normativa-do-calendario-2026.pdf")
         self.assertEqual(texts["tax-investments"], "Rendimentos de Capital 22,5% até 180 dias.\n15,0% depois.")
         self.assertEqual(texts["tax-education"].strip(), "Dedução anual por dependente: R$ 2.275,08 Limite anual de despesa com instrução: R$ 3.561,50".replace(": ", ":\n"))
         self.assertEqual(texts["icms-columns"].split("\n"), ["PMC 0%", "PMC 12%", "PMC 17%", "PMC 17,5%", "PMC 20,5%"])
         self.assertEqual(len(texts["icms-states"].split("\n")), 27)
+        self.assertEqual(texts["peak-hours"], "https://app.powerbi.com/view?r=abc&p=1")
+        self.assertEqual(texts["domestic-worker"], "O DAE emitido dentro do prazo normal virá com a data (até dia 20 do mês seguinte, antecipado no caso de dia não útil\npresta serviços de forma contínua, por mais de 2 (dois) dias por semana")
 
     def test_uma_pagina_ruim_nao_para_as_outras(self):
         del self.site[watch.RECEITA]
+        self.site[self.MANUAL] = b"<p>outro manual</p>"
+        self.site[self.ANEEL] = b'<a href="https://outro/">Outro painel</a>'
         self.site[watch.RECEITA + "/2026"] = b'<div id="content-core">outra coisa</div>'
         self.site["https://brasilindicadores.com.br/icms/"] = b"<tr><td>AC</td><td>19%</td></tr>"
         self.site["https://www.gov.br/saude/pt-br/vacinacao/publicacoes"] = b"<html>"
         self.site[watch.CMED] = b"<html>"
-        texts, failed = self.read()
-        self.assertEqual((set(texts), failed["tax-years"], failed["icms-states"]), ({"vaccines-instruction", "allergens"}, "o site respondeu 404", "achei 1 dos 27 estados"))
-        self.assertIn("não achei a planilha", failed["icms-columns"])
+        texts, failed, wrong = self.read()
+        self.assertEqual((set(texts), failed, wrong["icms-states"]), ({"vaccines-instruction", "allergens"}, {"tax-years": "o site respondeu 404"}, "achei 1 dos 27 estados"))
+        self.assertIn("não achei a planilha", wrong["icms-columns"])
+        self.assertIn("não achei «Dedução anual", wrong["tax-education"])
         for data, why in ((b"nada", "não abriu"), (sheet(["PMC 17 %"]), "não achei as colunas"), (sheet([]), "não achei as colunas")):
-            with self.subTest(why), self.assertRaisesRegex(fetch.FetchError, why):
+            with self.subTest(why), self.assertRaisesRegex(fetch.WrongPage, why):
                 watch.read_price_columns(watch.CMED, lambda url, data=data: data if url.endswith("file") else b'<a href="/lista_pmc_20261224_1.xlsx/@@download/file">')
         with mock.patch.object(fetch, "pdf_text", side_effect=IndexError):
-            self.assertIn("não entendi", self.read()[1]["vaccines-instruction"])
+            self.assertIn("não entendi", self.read()[2]["vaccines-instruction"])
 
     def test_a_quebra_de_linha_nao_e_mudanca(self):
         self.assertEqual(watch.fingerprint("a b\nc"), watch.fingerprint("a  b c\n"))
@@ -307,7 +333,7 @@ class UpdateTest(WatchBase):
         self.addCleanup(folder.cleanup)
         self.tables, self.out = os.path.join(folder.name, "tables"), os.path.join(folder.name, "out")
         for name, source in self.SOURCES.items():
-            update.write(os.path.join(self.tables, f"{name}.json"), json.dumps({"name": name, "source": source}))
+            update.write(os.path.join(self.tables, f"{name}.json"), json.dumps({"name": name, "updated": "2026-12-01", "source": source}))
         self.table = {"name": "popular-pharmacy", "updated": "2026-10-16", "source": START, "about": "Exemplo", "data": catalog()}
         update.write(os.path.join(self.tables, "popular-pharmacy.json"), pharmacy.dump(self.table))
         self.new = (None, "lista igual", "")
@@ -321,7 +347,7 @@ class UpdateTest(WatchBase):
                     raise self.new
                 return self.new
             found, failed, message = update.run_popular_pharmacy(self.tables, today, save, pick)
-            more, unread = update.run_watch(self.tables, today, save, lambda sources: watch.read_all(sources, self.get))
+            more, unread = update.run_watch(self.tables, today, save, read_all=lambda sources, due: watch.read_all(sources, due, self.get))
         return found + more, failed + unread, message, log.getvalue()
 
     def files(self):
@@ -345,6 +371,14 @@ class UpdateTest(WatchBase):
         self.assertIn("vaccines-instruction: MUDOU", log)
         self.assertEqual(self.files()["vaccines.json"], before["vaccines.json"], "a tabela não muda sozinha")
         self.assertEqual(self.run_it()[0], [], "uma issue só por mudança")
+
+    def test_a_pagina_que_nao_foi_entendida_vira_uma_issue_na_hora(self):
+        self.site["https://brasilindicadores.com.br/icms/"] = b"<html>"
+        found, failed, _, _ = self.run_it()
+        self.assertEqual(([x["title"] for x in found], failed), (["Conferir medicine-icms: não entendi a página oficial"], []))
+        self.assertIn("https://brasilindicadores.com.br/icms/", found[0]["body"])
+        self.assertIn("achei 0 dos 27 estados", found[0]["body"])
+        self.assertEqual(self.run_it()[0][0]["mark"], found[0]["mark"], "a mesma marca: uma issue só")
 
     def test_o_dia_da_conferencia_mantem_a_acao_ligada(self):
         self.run_it(10)
@@ -375,45 +409,136 @@ class UpdateTest(WatchBase):
     def test_o_programa_inteiro(self):
         def read():
             return {n: pathlib.Path(self.out, n).read_text(encoding="utf-8") for n in sorted(os.listdir(self.out))}
-        daily = ([{"mark": "p"}], ["um preço"], "Preços das IAs: lidos", "resumo\n")
-        with mock.patch.object(update, "run_popular_pharmacy", lambda *a: ([{"mark": "a"}], ["uma página"], "")), mock.patch.object(update, "run_watch", lambda *a: ([], [])), \
-             mock.patch.object(update, "run_airports", lambda *a: ([], [], "")), mock.patch.object(update, "run_holidays", lambda *a: ([], [])), mock.patch.object(update, "run_ai_prices", lambda *a: daily), contextlib.redirect_stdout(io.StringIO()):
+        daily, day, weekly, watched = ([{"mark": "p"}], [], "Preços das IAs: lidos, sem mudança", "resumo\n"), "2026-12-30", ["Farmácia Popular: sem resposta"], []
+        google = ([], [], "Limites do Google: videos: 100 → 50")
+
+        class Today(datetime.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls.fromisoformat(f"{day}T10:00:00")
+
+        def watching(tables, today, save, due):
+            watched.append(due("tax-years"))
+            return [], []
+
+        def left():
+            path = os.path.join(self.tables, "pending.json")
+            return json.loads(open(path, encoding="utf-8").read()) if os.path.exists(path) else None  # noqa: SIM115
+        with mock.patch.dict(update.WEEKLY, {update.PHARMACY: lambda *a: ([{"mark": "a"}], weekly, "")}, clear=True), mock.patch.object(update, "run_watch", watching), \
+             mock.patch.object(update, "run_google_limits", lambda *a: google), mock.patch.object(update.datetime, "datetime", Today), \
+             mock.patch.object(update, "run_ai_prices", lambda *a: daily), contextlib.redirect_stdout(io.StringIO()):
             update.main(["--tables", self.tables])
             self.assertFalse(os.path.exists(self.out))
             update.main(["--tables", self.tables, "--out", self.out])
-            self.assertEqual(read(), {"failed.txt": "- um preço\n- uma página\n", "issues.json": '[{"mark": "p"}, {"mark": "a"}]', "message.txt": "Preços das IAs: lidos\n", "summary.md": "resumo\n"})
-            daily = ([], [], "", "")
-            update.main(["--tables", self.tables, "--out", self.out, "--only", "ai-prices"])
-            self.assertEqual(read(), {"failed.txt": "", "issues.json": "[]", "message.txt": "Tabelas: o que a vigia leu hoje\n", "summary.md": ""}, "todo dia, só os preços")
-            update.main(["--tables", self.tables, "--out", self.out])
-            self.assertEqual(read()["issues.json"], '[{"mark": "a"}]')
+            r = read()
+            self.assertEqual((r["failed.txt"], r["issues.json"], r["message.txt"]), ("", '[{"mark": "p"}, {"mark": "a"}]', "Limites do Google: videos: 100 → 50\n\nPreços das IAs: lidos, sem mudança\n"))
+            self.assertIn("- Farmácia Popular: sem resposta, desde 30/12/2026", r["summary.md"], "antes dos 7 dias, só um aviso")
+            self.assertEqual((left(), watched), ({"Farmácia Popular": {"since": "2026-12-30"}}, [True, True]))
+            # nos dias seguintes, os preços e só quem ficou para trás
+            daily, google, day = ([], [], "", ""), ([], [], ""), "2027-01-05"
+            update.main(["--tables", self.tables, "--out", self.out, "--daily"])
+            self.assertEqual((read()["failed.txt"], read()["issues.json"], watched[-1]), ("", '[{"mark": "a"}]', False))
+            day = "2027-01-06"
+            update.main(["--tables", self.tables, "--out", self.out, "--daily"])
+            self.assertEqual(read()["failed.txt"], "- Farmácia Popular: sem resposta, desde 30/12/2026\n")
+            issue = json.loads(read()["issues.json"])[1]
+            self.assertEqual((issue["mark"], issue["title"]), ("unread www.gov.br 2027-01-06", "O robô não consegue ler www.gov.br há 7 dias"))
+            for part in ("- Farmácia Popular: sem resposta, desde 30/12/2026", START, "o que já está em `tables/popular-pharmacy.json`"):
+                self.assertIn(part, issue["body"])
+            day = "2027-01-07"
+            update.main(["--tables", self.tables, "--out", self.out, "--daily"])
+            self.assertEqual(json.loads(read()["issues.json"])[1]["mark"], issue["mark"], "uma issue só, enquanto não voltar")
+            weekly = []
+            update.main(["--tables", self.tables, "--out", self.out, "--daily"])
+            self.assertEqual((left(), read()["message.txt"]), (None, "Tabelas: o que a vigia leu hoje\n"))
+            self.assertEqual(json.loads(read()["issues.json"])[1], {"mark": issue["mark"], "close": "O robô voltou a ler www.gov.br em 07/01/2027."})
+            update.main(["--tables", self.tables, "--out", self.out, "--daily"])
+            self.assertEqual(read()["issues.json"], "[]", "conseguiu: volta a ser só na quarta")
+
+    def test_uma_issue_por_site_que_se_fecha_quando_ele_volta(self):
+        pages = {"a": ("https://www.gov.br/a", ("vaccines",)), "b": ("https://www.gov.br/b", ("income-tax",)), "c": ("https://exemplo.org/c", ("ai-prices",))}
+        old = {"a": {"since": "2026-12-20", "issue": "2026-12-27"}, "b": {"since": "2026-12-22"}}
+        now, late, found, _ = update.settle(old, ["a: x", "b: y", "c: z"], "2026-12-29", pages)
+        self.assertEqual((now["b"]["issue"], now["c"], len(late), [x["mark"] for x in found]), ("2026-12-27", {"since": "2026-12-29"}, 2, ["unread www.gov.br 2026-12-27"]))
+        self.assertIn("`tables/income-tax.json`, `tables/vaccines.json`", found[0]["body"])
+        self.assertEqual([x["mark"] for x in update.settle(now, ["b: y"], "2026-12-30", pages)[2]], ["unread www.gov.br 2026-12-27"], "uma voltou e a outra não: segue a mesma")
+        self.assertEqual(update.settle(now, ["c: z"], "2026-12-30", pages)[2], [{"mark": "unread www.gov.br 2026-12-27", "close": "O robô voltou a ler www.gov.br em 30/12/2026."}])
+        self.assertEqual(update.settle({"c": now["c"]}, [], "2026-12-30", pages), ({}, [], [], ""), "voltou antes dos 7 dias: nada a dizer")
+        self.assertEqual(update.settle({}, ["nova: x"], "2026-12-30", pages)[1:3], ([], []))
+
+
+class EveryTableTest(unittest.TestCase):
+    """Toda tabela que vai para os módulos tem quem a confira: uma página que o robô lê ou vigia, ou uma pessoa, uma vez por ano."""
+
+    def test_nenhuma_tabela_fica_de_fora(self):
+        self.assertEqual(update.neglected(TABLES, update.sources(TABLES)), [], "ponha a página dela na vigia (o watch.py) ou o nome em BY_HAND (o update.py)")
+
+    def test_toda_leitura_diz_a_pagina(self):
+        pages = update.sources(TABLES)
+        self.assertLessEqual({*update.WEEKLY, *(name for name, *_ in watch.PAGES)}, set(pages))
+        for name, (url, tables) in pages.items():
+            self.assertTrue(url.startswith("https://") and tables, name)
+
+    def test_a_tabela_sem_robo_e_a_que_ninguem_ligou(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name, updated in (("home-limits", "2026-01-10"), ("nova", "2027-01-01"), ("watch", ""), ("pending", ""), *((t, "2027-01-01") for t in WatchBase.SOURCES)):
+                update.write(os.path.join(folder, f"{name}.json"), json.dumps({"name": name, "updated": updated, "source": "https://exemplo.org/"}))
+            pages = update.sources(folder)
+            self.assertEqual([x["title"] for x in update.check_by_hand(folder, pages, "2027-01-10")], ["A tabela nova não tem quem a confira"], "no dia em que faz um ano, nada")
+            found = update.check_by_hand(folder, pages, "2027-01-11")
+            self.assertEqual((found[0]["mark"], found[0]["title"]), ("by-hand home-limits 2026-01-10", "Conferir home-limits: mais de um ano sem conferência"))
+            self.assertIn("conferida em 10/01/2026", found[0]["body"])
 
 
 class IssuesTest(unittest.TestCase):
-    def test_uma_issue_por_mudanca(self):
-        kept = [{"body": None}, {"body": "texto\n\n<!-- tables-robot vaccines 1 -->"}] + [{"body": ""}] * 98
+    ENV = {"GITHUB_REPOSITORY": "Casa/exemplo", "GITHUB_TOKEN": "t", "ASSIGNEE": "ana-exemplo"}
+
+    def run_it(self, todo, kept=(), refuses=False):
+        """O que o programa pede ao GitHub: [(caminho, corpo, método)]."""
         asked = []
 
-        def ask(path, token, body=None):
-            asked.append((path, token, body))
-            return {"number": 7} if body else kept if path.endswith("page=1") else []
-        folder = tempfile.TemporaryDirectory()
-        self.addCleanup(folder.cleanup)
-        path, env = os.path.join(folder.name, "issues.json"), {"GITHUB_REPOSITORY": "Casa/exemplo", "GITHUB_TOKEN": "t"}
-        with mock.patch.object(issues, "ask", ask), contextlib.redirect_stdout(io.StringIO()):
-            update.write(path, "[]")
-            self.assertEqual((issues.main(path, env), asked), (0, []))
-            update.write(path, json.dumps([{"mark": f"vaccines {i}", "title": "Mudou", "body": "b"} for i in (1, 2)]))
-            self.assertEqual(issues.main(path, env), 1)
-            with self.assertRaises(SystemExit):
-                issues.main(path, dict(env, GITHUB_REPOSITORY="a/b/../c?d"))
-        self.assertEqual([x[2] for x in asked if x[2]], [{"title": "Mudou", "body": "b\n\n<!-- tables-robot vaccines 2 -->"}])
+        def ask(path, token, body=None, method=None):
+            self.assertEqual(token, "t")
+            if body is None:
+                return list(kept) if path.endswith("page=1") else []
+            asked.append((path, body, method))
+            if refuses and "assignees" in body:
+                raise urllib.error.HTTPError(path, 422, "", None, None)
+            return {"number": 7}
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(issues, "ask", ask), contextlib.redirect_stdout(io.StringIO()):
+            path = os.path.join(folder, "issues.json")
+            update.write(path, json.dumps(todo))
+            return issues.main(path, self.ENV), asked
+
+    def kept(self, number, mark, state="open", who=issues.BOT):
+        return {"number": number, "state": state, "user": {"login": who}, "body": f"texto\n\n<!-- tables-robot {mark} -->"}
+
+    def test_uma_issue_por_mudanca_com_o_dono_de_responsavel(self):
+        todo = [{"mark": f"vaccines {i}", "title": "Mudou", "body": "b"} for i in (1, 2, 3)]
+        kept = [{"number": 1, "body": None, "user": None}, self.kept(2, "vaccines 1", "closed"), self.kept(3, "vaccines 3", who="outra-pessoa")] + [{"body": ""}] * 97
+        made, asked = self.run_it(todo, kept)
+        self.assertEqual((made, [x[1]["body"][-12:] for x in asked]), (2, ["vaccines 2 -->"[-12:], "vaccines 3 -->"[-12:]]), "a fechada não se repete, e a marca de outra pessoa não vale")
+        self.assertEqual(asked[0], ("/repos/Casa/exemplo/issues", {"title": "Mudou", "body": "b\n\n<!-- tables-robot vaccines 2 -->", "assignees": ["ana-exemplo"]}, None))
+        self.assertEqual(self.run_it([]), (0, []))
+        made, asked = self.run_it(todo[:1], refuses=True)
+        self.assertEqual((made, [("assignees" in x[1]) for x in asked]), (1, [True, False]), "sem o responsável, a issue nasce do mesmo jeito")
+        with self.assertRaises(SystemExit), mock.patch.dict(self.ENV, GITHUB_REPOSITORY="a/b/../c?d"):
+            self.run_it(todo)
+
+    def test_a_do_problema_que_passou_se_fecha(self):
+        todo = [{"mark": "unread www.gov.br 1", "close": "Voltou."}]
+        self.assertEqual(self.run_it(todo, [self.kept(5, "unread www.gov.br 1")]),
+                         (0, [("/repos/Casa/exemplo/issues/5/comments", {"body": "Voltou."}, None), ("/repos/Casa/exemplo/issues/5", {"state": "closed"}, "PATCH")]))
+        for kept in ([], [self.kept(5, "unread www.gov.br 1", "closed")], [self.kept(5, "unread www.gov.br 1", who="outra-pessoa")]):
+            self.assertEqual(self.run_it(todo, kept), (0, []))
 
     def test_o_pedido_ao_github(self):
-        with mock.patch.object(issues.urllib.request, "urlopen", return_value=contextlib.nullcontext(io.BytesIO(b'{"number": 7}'))) as opened:
+        with mock.patch.object(issues.urllib.request, "urlopen", side_effect=lambda *a, **k: contextlib.nullcontext(io.BytesIO(b'{"number": 7}'))) as opened:
             self.assertEqual(issues.ask("/repos/Casa/exemplo/issues", "t", {"title": "a"}), {"number": 7})
-        request = opened.call_args.args[0]
+            issues.ask("/repos/Casa/exemplo/issues/7", "t", {"state": "closed"}, "PATCH")
+        request, second = (c.args[0] for c in opened.call_args_list)
         self.assertEqual((request.full_url, request.get_method(), request.headers["Authorization"]), ("https://api.github.com/repos/Casa/exemplo/issues", "POST", "Bearer t"))
+        self.assertEqual(second.get_method(), "PATCH")
 
 
 class WorkflowTest(unittest.TestCase):
@@ -421,12 +546,13 @@ class WorkflowTest(unittest.TestCase):
         with open(os.path.join(ROBOT, "tables.yml"), encoding="utf-8") as f:
             text = f.read()
         self.assertEqual(re.findall(r"(?m)^permissions: (.*)$", text), ["{}"])
-        self.assertEqual(re.findall(r"(?m)^      (\w+): write", text), ["contents", "issues"])
+        self.assertEqual(re.findall(r"(?m)^      (\w+): write", text), ["contents", "issues", "issues"])
         self.assertEqual(re.findall(r'- cron: "(.+?)"', text), ["40 9 * * *"])
         for used in re.findall(r"uses: (\S+)", text):
             self.assertRegex(used, r"@[0-9a-f]{40}$")
         self.assertNotIn("secrets.", text)
-        self.assertEqual(set(re.findall(r"\$\{\{(.+?)\}\}", text)), {" github.token "}, "nada de fora entra no texto de um comando")
+        self.assertEqual(set(re.findall(r"\$\{\{(.+?)\}\}", text)), {" github.token ", " steps.late.outputs.late "}, "nada de fora entra no texto de um comando")
+        self.assertIn("if: always() && needs.update.result != 'success'", text, "o robô que quebrou também vira uma issue")
         for script in re.findall(r"python3 robot/(\S+)", text):
             self.assertTrue(os.path.exists(os.path.join(ROBOT, script)), script)
 
@@ -488,7 +614,7 @@ class TestHolidays(unittest.TestCase):
     def run_it(self, download):
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
             update.write(os.path.join(folder, "holidays.json"), json.dumps(self.table))
-            return update.run_holidays(folder, "2026-12-30", download)
+            return update.run_holidays(folder, "2026-12-30", True, download)[:2]
 
     def test_iguais_nada_a_dizer(self):
         self.assertEqual(self.run_it(self.answer()), ([], []))
@@ -503,11 +629,12 @@ class TestHolidays(unittest.TestCase):
     def test_a_lista_que_nao_veio(self):
         def offline(url):
             raise fetch.FetchError("sem resposta (TimeoutError)")
-        for download, said in ((offline, "sem resposta"), (lambda url: b"[]", "só tem 0"), (lambda url: b"{", "noutro formato"), (lambda url: b'[{"date": 1}]', "noutro formato")):
+        self.assertEqual(self.run_it(offline), ([], ["Feriados: sem resposta (TimeoutError)"]))
+        for download, said in ((lambda url: b"[]", "só tem 0"), (lambda url: b"{", "noutro formato"), (lambda url: b'[{"date": 1}]', "noutro formato")):
             with self.subTest(said):
                 found, failed = self.run_it(download)
-                self.assertEqual((found, len(failed)), ([], 1))
-                self.assertIn(said, failed[0])
+                self.assertEqual((found[0]["title"], failed), ("Feriados: não entendi a lista da BrasilAPI", []))
+                self.assertIn(said, found[0]["body"])
 
 
 if __name__ == "__main__":

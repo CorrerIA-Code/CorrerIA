@@ -147,7 +147,7 @@ class Handler(Pedido):
             if c == "/api/ratings":  # As notas do IMDb, do Rotten Tomatoes e do Metacritic, com a ficha aberta
                 return self.enviar(200, ratings.for_screen((q.get("id") or [""])[0]))
             if c == "/api/dados":
-                return self.enviar(200, {"backups": backup.backups(), "versoes": store.versoes(), "sem_espaco": backup.sem_espaco()})
+                return self.enviar(200, {"backups": backup.backups(), "versoes": store.versoes(), "sem_espaco": backup.sem_espaco(), "tables": tables.LIMITS.for_screen()})
             if c == "/api/assistidos":
                 if "grupo" not in q:
                     return self.enviar(200, watched.assistidos_tela())
@@ -353,6 +353,8 @@ class Handler(Pedido):
                 if corpo.get("acao") == "testar":  # Qual ser, o dos streamings da casa
                     return self.enviar(200, (streaming.entrou_testar if corpo.get("qual") == "ser" else releases.sai_testar)(self.usuario()))
                 raise ValueError("acao: testar.")
+            if c == "/api/tables/refresh":  # Configurações › Dados › Tabelas › Atualizar agora
+                return self.enviar(200, tables.LIMITS.refresh_now())
             if c == "/api/dados/backup":
                 return self.enviar(200, {"nome": backup.fazer_backup(), "backups": backup.backups()})
             if c == "/api/dados/restaurar":
@@ -385,8 +387,8 @@ def main():
     threading.Thread(target=stores.laco_lojas, daemon=True).start()
     threading.Thread(target=backup.laco_backup, daemon=True).start()
     threading.Thread(target=streaming.laco_streamings, daemon=True).start()
+    threading.Thread(target=tables.LIMITS.loop, daemon=True).start()
     threading.Thread(target=ACESSO.laco, daemon=True).start()
-    threading.Thread(target=tables.loop, daemon=True).start()
     srv = Servidor(("0.0.0.0", settings.PORTA), Handler)
     settings.log(f"OdisseIA {settings.VERSAO} na porta {settings.PORTA}")
     srv.serve_forever()

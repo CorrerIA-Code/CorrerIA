@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 
 from data import export, files as data_files
 from helpers import dates, text_economia as text
-from integrations import quotas, tomtom, web
+from integrations import google_quota, quotas, tomtom, web
 from services import restock
 import settings
 from stores import map as map_mod, names
@@ -59,7 +59,10 @@ def _segundos(v):
 
 
 def _routes_post(url, corpo, chave, campos):
-    """POST ao Routes; a recusa (401, 403) vira o ROTAS_RECUSA e pausa os pedidos por uma hora; o resto, outro ErroBusca."""
+    """POST ao Routes; no limite do mês, recusa antes de pedir; a recusa do Google (401, 403) vira o ROTAS_RECUSA e pausa os pedidos por uma hora; o resto, outro
+    ErroBusca."""
+    kind, amount = ("distancias", len(corpo["destinations"])) if url == ROTAS_MATRIZ else ("rotas", 1)
+    google_quota.check(kind, amount)
     if time.time() - _ROTAS["recusou"] < ROTAS_PAUSA:
         raise settings.ErroBusca(ROTAS_RECUSA)
     req = urllib.request.Request(url, data=json.dumps(corpo).encode("utf-8"), method="POST", headers={
@@ -67,7 +70,7 @@ def _routes_post(url, corpo, chave, campos):
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             d = json.loads(web._le(r, 5_000_000).decode("utf-8") or "null")
-        quotas.cota_contar("google")
+        google_quota.count(kind, amount)
         return d
     except urllib.error.HTTPError as e:
         if e.code in (401, 403):
@@ -206,24 +209,15 @@ def rota_roteiro(cfg, of, ids):
 
 
 # A Hora de sair do CronologIA. Ele manda só o Local de um compromisso; daqui sai o lugar achado (Text Search) e o tempo de carro da casa
-# até ele, com o trânsito (computeRoutes, TRAFFIC_AWARE). O Google dá 5.000 por mês de cada um sem cobrar: o app conta à parte e para nas
-# 4.500.
+# até ele, com o trânsito (computeRoutes, TRAFFIC_AWARE). Quem conta e para antes de o Google cobrar é o google_quota.py.
 LUGARES_ARQ = os.path.join(settings.DATA, "lugares.json")  # {local: {nome, endereco, lat, lon, em}}, por 30 dias (600)
 LUGARES_MAX = 200
-SAIR_LIMITE = 4500
 SAIR_ONDE = "Mais › Configurações › Integrações › Mais fontes de preço › TomTom › Hora de sair do CronologIA"
-SAIR_CHEIO = "As consultas grátis do Google deste mês acabaram. A Hora de sair volta no dia 1º."
+SAIR_CHEIO = "As consultas do Google chegaram ao limite do mês. A Hora de sair volta no dia 1º."
 
 
 def sair_ligado(cfg):
     return restock.repor_ligado(cfg, "sair") and tem_rotas()
-
-
-def _sair_gasta(servico):
-    """Conta uma consulta da Hora de sair; no limite do mês, recusa antes de pedir."""
-    if (quotas.cota_ler(servico) or {}).get("restam") == 0:
-        raise schema.ErroFerramenta(SAIR_CHEIO)
-    quotas.cota_contar(servico, limite=SAIR_LIMITE)
 
 
 def lugar_do_local(local, perto):
@@ -245,7 +239,6 @@ def lugar_do_local(local, perto):
 
 
 def _lugar_google(local, perto):
-    _sair_gasta("google_lugar")
     corpo = {"textQuery": local, "pageSize": 1, "languageCode": "pt-BR", "regionCode": "BR",
              "locationBias": {"circle": {"center": {"latitude": perto[0], "longitude": perto[1]}, "radius": 50000.0}}}
     pl = next(iter(map_mod.google_post(map_mod.GOOGLE_TEXTO, corpo, map_mod.google_chave(), "places.id,places.displayName,places.formattedAddress,places.location").get("places") or []), {})
@@ -305,12 +298,13 @@ def _sair_pelo_google(dado, c):
         out = _do_lugar(dado, c, lugar_do_local)
         if dado.get("so_lugar") is True:
             return out
-        _sair_gasta("google_transito")
         corpo = {"origin": _ponto(*c), "destination": _ponto(out["lat"], out["lon"]), "travelMode": "DRIVE", "routingPreference": "TRAFFIC_AWARE"}
         em = _sair_quando(dado)
         if em:
             corpo["departureTime"] = datetime.fromtimestamp(em, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         j = _routes_post(ROTAS_ROTA, corpo, map_mod.google_chave(), "routes.duration,routes.staticDuration,routes.distanceMeters")
+    except google_quota.LimitReached as e:
+        raise schema.ErroFerramenta(SAIR_CHEIO) from e
     except settings.ErroBusca as e:
         raise schema.ErroFerramenta("O Google recusou o Routes. No EconomIA, abra o Google Places e veja como ativar a Routes API." if str(e) == ROTAS_RECUSA
                              else "O Google não respondeu. Tente de novo.") from e
@@ -359,10 +353,9 @@ def testar_google():
         return {"ok": False, "msg": str(e)}
     except Exception as e:  # noqa: BLE001
         return {"ok": False, "msg": settings.com_motivo(settings.SEM_TESTAR, f"Google Places: {e}")}
-    c = quotas.cota_ler("google")
     if not r:
-        return dict({"ok": True, "msg": "O Google aceitou a chave, mas não achou farmácias a 1 km da sua casa."}, **({"cota": c} if c else {}))
+        return dict({"ok": True, "msg": "O Google aceitou a chave, mas não achou farmácias a 1 km da sua casa.", "limites": google_quota.for_screen()}, **({"cota": c} if (c := quotas.cota_ler("google")) else {}))
     r.sort(key=lambda x: x["distancia_km"])
     msg = f"Pronta: {len(r)} farmácias a até 1 km, a mais perto é {r[0]['nome']} ({str(r[0]['distancia_km']).replace('.', ',')} km)." + _testar_rotas((lat, lon), r[0], g)
     c = quotas.cota_ler("google")
-    return dict({"ok": True, "msg": msg}, **({"cota": c} if c else {}))
+    return dict({"ok": True, "msg": msg, "limites": google_quota.for_screen()}, **({"cota": c} if c else {}))

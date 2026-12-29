@@ -196,7 +196,7 @@ CURSOR = r"""(windowSelector) => {""" + COMMON + r"""
   // a mesma tela noutro estado não acabou de abrir: o cursor fica onde a pessoa o deixou
   const screen = [title, ...all.filter((e) => e.matches('[role=tab][aria-selected=true]') && isVisible(e)).map((e) => clean(e.innerText))].join('|'), opened = !!box || window.__cursorScreen !== screen; if (!box) window.__cursorScreen = screen;
   return { window: !!box, opened, title, touch: matchMedia('(hover: none)').matches, wanted: wanted ? path(wanted) : '', name: wanted ? nameOf(wanted).slice(0, 50) : '', at: a ? path(a) : '', typing: !!a && a.matches(TEXT) && !a.readOnly,
-    right: !!wanted && (a === wanted || (!!box && ready(a) && isInside(a, box))), suggesting: all.some((e) => e.matches('.sug-box') && isVisible(e)), others: box ? [] : fields.filter((e) => !e.closest('nav, aside, .side, #side, #lado')).map(path).slice(0, 6) }; }"""
+    keyboard: !!a && a.matches('button:focus-visible, a[href]:focus-visible, [role=button]:focus-visible'), right: !!wanted && (a === wanted || (!!box && ready(a) && isInside(a, box))), suggesting: all.some((e) => e.matches('.sug-box') && isVisible(e)), others: box ? [] : fields.filter((e) => !e.closest('nav, aside, .side, #side, #lado')).map(path).slice(0, 6) }; }"""
 
 
 def cursor(pg, window="", where="", fresh=True):
@@ -207,7 +207,7 @@ def cursor(pg, window="", where="", fresh=True):
             f.write(json.dumps({"app": os.path.basename(os.path.dirname(HERE)), "where": where, "width": pg.viewport_size["width"], **c}, ensure_ascii=False) + "\n")
     if c["touch"]:
         return [["cursor", c["at"], "no celular, num campo de texto: o teclado abriria"]] if c["typing"] else []
-    if not (fresh and c["opened"] and c["wanted"]):
+    if not (fresh and c["opened"] and c["wanted"]) or c["keyboard"]:  # quem anda pelo teclado fica onde está
         return []
     if c["right"]:
         return [["cursor", c["at"], "a lista de sugestões aberta por cima da janela, sem a pessoa escrever"]] if c["window"] and c["suggesting"] else []

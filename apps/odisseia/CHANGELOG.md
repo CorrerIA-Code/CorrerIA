@@ -1,5 +1,11 @@
 # Mudanças
 
+## 0.114.0
+
+- **A Memória da IA volta**: nas versões de 29/12/2026, ela aparecia vazia. Nada foi apagado: volta sozinho ao atualizar, junto com o que você escreveu depois.
+- **Google Books**: o limite de buscas pode ser o da sua chave.
+- **Tabelas**, em **Mais › Configurações › Dados**: o dia e a fonte do que muda por decisão de fora.
+
 ## 0.113.0
 
 - **Jogos**: um tipo de jogo novo da IGDB aparece na busca sem versão nova, e os endereços dos preços e dos jogos grátis vêm de uma tabela.

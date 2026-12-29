@@ -136,6 +136,13 @@ class Pasta:
         return bool(RE_PDF.search(t)) and int(m.group(1) if m else 0) <= MAX_BYTES
 
 
+def join_accounts(old, new):
+    """As contas dos dois arquivos; a que está nos dois fica como se escreveu por último."""
+    late = [c for c in new.get("contas") or [] if isinstance(c, dict)]
+    emails = {c.get("email") for c in late}
+    return {**old, "contas": [c for c in old.get("contas") or [] if not isinstance(c, dict) or c.get("email") not in emails] + late}
+
+
 class Caixas:
     """As contas de e-mail digitadas na tela e a volta que olha cada uma. gravar(texto) guarda o arquivo; log não recebe senha nem assunto."""
 

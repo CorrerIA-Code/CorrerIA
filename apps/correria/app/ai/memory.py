@@ -9,7 +9,7 @@ import settings
 # (share/familia/memoria_ia.json, pelo ai_memory.py); as deste arquivo antigo vão para lá, e ele sai
 LEMBRANCAS_ARQ = os.path.join(settings.DATA_DIR, "lembrancas.json")
 LEMBRANCAS_SHARE = os.path.join(settings.SHARE_DIR, "correria", "lembrancas.json")  # o que o CorrerIA publicava para os outros apps: sai
-MEMORIA_ARQ = os.environ.get("MEMORIA_IA_ARQ") or os.path.join(settings.SHARE_DIR, "familia", "ai_memory.json")
+MEMORIA_ARQ = os.environ.get("MEMORIA_IA_ARQ") or os.path.join(settings.SHARE_DIR, "familia", "memoria_ia.json")
 MAX_LEMBRANCAS = ai_memory.MAX_FRASES
 
 

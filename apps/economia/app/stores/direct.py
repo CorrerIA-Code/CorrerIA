@@ -12,6 +12,7 @@ from integrations import postal_code, web
 from matching import size, vocabulary
 import settings
 from stores import names, region
+from shared import robots
 
 # ---------- busca direta nas lojas: o próprio site responde com o preço da loja do CEP ----------
 # Giassi e Angeloni usam a VTEX: /api/checkout/pub/regions diz qual loja atende o CEP e a busca do site
@@ -92,11 +93,11 @@ def testa_site(origem, cep):
         res["em"] = (datetime.now(timezone.utc) - timedelta(days=6)).isoformat(timespec="seconds")  # sem resposta: tenta amanhã
         res["sem_resposta"] = True
         return res
-    regras = web.robots_regras(txt)
+    regras = robots.parse_rules(txt)
     res["regras"] = regras[:80]
     res["sitemaps"] = [u for u in re.findall(r"(?im)^\s*sitemap:\s*(\S+)", txt) if text.url_ok(u)][:6]
-    res["paginas"] = web.robots_permite(regras, "/")
-    res["permite"] = all(web.robots_permite(regras, c) for c in CAMINHOS_VTEX)
+    res["paginas"] = robots.is_allowed(regras, "/")
+    res["permite"] = all(robots.is_allowed(regras, c) for c in CAMINHOS_VTEX)
     if res["permite"]:
         try:
             res["vtex"] = isinstance(web.http_json(origem + "/api/checkout/pub/regions?country=BRA&postalCode=" + re.sub(r"\D", "", str(cep or "")), timeout=10), list)

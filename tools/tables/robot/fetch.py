@@ -13,17 +13,24 @@ import urllib.parse
 import urllib.request
 
 HOSTS = {"www.gov.br", "brasilindicadores.com.br", "platform.claude.com", "ai.google.dev", "aistudio.google.com", "developers.openai.com", "models.dev",
-         "davidmegginson.github.io", "brasilapi.com.br"}
+         "developers.google.com", "cloud.google.com", "davidmegginson.github.io", "brasilapi.com.br"}
 SCHEMES = {"https"}
 AGENT = "CorrerIA-tables/1.0 (+https://github.com/CorrerIA-Code)"
 PAGE_BYTES, FILE_BYTES, TEXT_BYTES = 4 * 1024 * 1024, 60 * 1024 * 1024, 8 * 1024 * 1024
 TIMEOUT, TOTAL_TIME, PDF_TIME = 30, 180, 90
 RETRY_WAIT = (15, 45)  # os sites do governo caem por instantes
+# O que um site pode gastar sem responder na rodada inteira; depois disso, cada página dele tem uma tentativa só, curta
+SITE_TIME, SHORT_TIMEOUT, SHORT_TOTAL = 150, 10, 60
+LOST = {}  # {site: os segundos que ele já gastou}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
 class FetchError(Exception):
     """A página ou o arquivo não veio, ou não é o que devia ser."""
+
+
+class WrongPage(Exception):
+    """A página abriu, mas mudou de forma: o que se procura nela não está mais lá."""
 
 
 def allowed(url):
@@ -38,10 +45,10 @@ class Redirects(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def _read(url, limit):
-    deadline, parts, total = time.monotonic() + TOTAL_TIME, [], 0
+def _read(url, limit, timeout, total_time):
+    deadline, parts, total = time.monotonic() + total_time, [], 0
     opener = urllib.request.build_opener(Redirects)
-    with opener.open(urllib.request.Request(url, headers={"User-Agent": AGENT, "Accept-Language": "pt-BR"}), timeout=TIMEOUT) as r:
+    with opener.open(urllib.request.Request(url, headers={"User-Agent": AGENT, "Accept-Language": "pt-BR"}), timeout=timeout) as r:
         while part := r.read(1 << 16):
             parts.append(part)
             total += len(part)
@@ -55,18 +62,27 @@ def _read(url, limit):
 def download(url, limit=FILE_BYTES):
     if not allowed(url):
         raise FetchError("este site não está na lista")
-    for wait in (*RETRY_WAIT, None):
-        try:
-            return _read(url, limit)
-        except urllib.error.HTTPError as e:
-            error = f"o site respondeu {e.code}"
-            if e.code < 500 and e.code != 429:
+    site, start = urllib.parse.urlsplit(url).hostname, time.monotonic()
+    before = LOST.get(site, 0)
+    try:
+        for wait in (*RETRY_WAIT, None):
+            tired = before + time.monotonic() - start >= SITE_TIME
+            try:
+                data = _read(url, limit, *((SHORT_TIMEOUT, SHORT_TOTAL) if tired else (TIMEOUT, TOTAL_TIME)))
+                start = time.monotonic()  # respondeu: a demora não conta
+                return data
+            except urllib.error.HTTPError as e:
+                error = f"o site respondeu {e.code}"
+                if e.code < 500 and e.code != 429:
+                    break
+            except OSError as e:
+                error = f"sem resposta ({type(e).__name__})"
+            if tired or wait is None:
                 break
-        except OSError as e:
-            error = f"sem resposta ({type(e).__name__})"
-        if wait is not None:
             time.sleep(wait)
-    raise FetchError(error)
+        raise FetchError(error)
+    finally:
+        LOST[site] = before + time.monotonic() - start
 
 
 def page(url):
@@ -111,11 +127,16 @@ class _Element(html.parser.HTMLParser):
             self.parts.append(data)
 
 
+def plain(text):
+    """O texto da página inteira, numa linha só."""
+    return " ".join(html.unescape(re.sub(r"<[^<>]*>", " ", re.sub(r"(?s)<(script|style)\b[^>]*>.*?</\1>", " ", text))).split())
+
+
 def element_text(text, element_id):
     parser = _Element(element_id)
     parser.feed(text)
     if not parser.found:
-        raise FetchError("a página mudou de forma")
+        raise WrongPage("a página mudou de forma")
     return "".join(parser.parts)
 
 

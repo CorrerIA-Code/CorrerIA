@@ -1,5 +1,6 @@
 """A tabela das frases dos bancos (services/notice_table.py): o formato, o que ela recusa e o que a de hoje entende. Bancos, lojas e valores inventados;
 os textos seguem o jeito dos avisos daqui."""
+import contextlib
 import copy
 import json
 import os
@@ -78,11 +79,8 @@ class Table(unittest.TestCase):
                 for key in path[:-1]:
                     spot = spot[key]
                 spot[path[-1]] = wrong
-                with self.subTest(path=path, wrong=wrong), mock.patch.object(T.Rules, "slowest", lambda self: 0):
-                    try:
-                        U.check_table(data)
-                    except ValueError:
-                        pass
+                with self.subTest(path=path, wrong=wrong), mock.patch.object(T.Rules, "slowest", lambda self: 0), contextlib.suppress(ValueError):
+                    U.check_table(data)
 
     def test_the_examples_must_be_right(self):
         """Um erro na hora de corrigir uma frase não chega à casa: a tabela que lê errado os exemplos dela não vale."""

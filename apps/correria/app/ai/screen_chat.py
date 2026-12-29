@@ -59,7 +59,7 @@ def _limite_velhas():
 
 def limpar_conversas_velhas():
     """Apaga as conversas da tela paradas há mais dias que o escolhido (Configurações › Opções › Conversas) e, no
-    WhatsApp, as mensagens mais velhas que isso; devolve quantas conversas e mensagens saíram."""
+    WhatsApp e no Telegram, as mensagens mais velhas que isso; devolve quantas conversas e mensagens saíram."""
     lim = _limite_velhas()
     if not lim:
         return 0
@@ -80,17 +80,18 @@ def limpar_conversas_velhas():
             elif isinstance(v, list) and not any(isinstance(m, dict) and str(m.get("em") or "") >= lim for m in v):
                 n += 1
                 del tela[k]
-        zap = c.get("conversas") if isinstance(c.get("conversas"), dict) else {}
-        for k in list(zap):
-            msgs = zap[k] if isinstance(zap[k], list) else []
-            fica = [m for m in msgs if isinstance(m, dict) and str(m.get("em") or "") >= lim]
-            n += len(msgs) - len(fica)
-            if fica:
-                zap[k] = fica
-            else:
-                del zap[k]
+        c["tela"] = tela
+        for folder in ("conversas", "telegram"):
+            c[folder] = zap = c.get(folder) if isinstance(c.get(folder), dict) else {}
+            for k in list(zap):
+                msgs = zap[k] if isinstance(zap[k], list) else []
+                fica = [m for m in msgs if isinstance(m, dict) and str(m.get("em") or "") >= lim]
+                n += len(msgs) - len(fica)
+                if fica:
+                    zap[k] = fica
+                else:
+                    del zap[k]
         if n:
-            c["tela"], c["conversas"] = tela, zap
             messages._gravar_conversas(c)
     if n:
         settings.log(f"Conversas velhas apagadas: {n}.")

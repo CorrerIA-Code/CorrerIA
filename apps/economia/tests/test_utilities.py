@@ -1,8 +1,13 @@
 """Partes pequenas do servidor: números, tamanhos, links, datas, robots.txt, páginas de produto, nomes de loja."""
 import json
+import sys
 import unittest
 
-from support import limpa, servidor
+from support import APP, limpa, servidor
+
+if APP not in sys.path:
+    sys.path.insert(0, APP)
+from shared import robots  # noqa: E402
 
 
 class Base(unittest.TestCase):
@@ -156,16 +161,16 @@ Disallow: /api/*$
 
     def test_so_as_regras_de_todos(self):
         S = self.S
-        r = S.robots_regras(self.TXT)
+        r = robots.parse_rules(self.TXT)
         self.assertIn(("disallow", "/checkout"), r)
         self.assertNotIn(("disallow", "/"), r, "regra do Googlebot não vale para nós")
-        self.assertTrue(S.robots_permite(r, "/produto/leite"))
-        self.assertFalse(S.robots_permite(r, "/checkout/pagar"))
-        self.assertTrue(S.robots_permite(r, "/checkout/ajuda"), "Allow mais comprido vence")
-        self.assertFalse(S.robots_permite(r, "/s?busca=leite"))
-        self.assertFalse(S.robots_permite(r, "/api/x"))
-        self.assertTrue(S.robots_permite([], "/qualquer"))
-        self.assertEqual(S.robots_regras(""), [])
+        self.assertTrue(robots.is_allowed(r, "/produto/leite"))
+        self.assertFalse(robots.is_allowed(r, "/checkout/pagar"))
+        self.assertTrue(robots.is_allowed(r, "/checkout/ajuda"), "Allow mais comprido vence")
+        self.assertFalse(robots.is_allowed(r, "/s?busca=leite"))
+        self.assertFalse(robots.is_allowed(r, "/api/x"))
+        self.assertTrue(robots.is_allowed([], "/qualquer"))
+        self.assertEqual(robots.parse_rules(""), [])
 
 
 class PaginasDeProduto(Base):

@@ -3,6 +3,7 @@ Meta manda, responder, marcar como lida e conferir o número. Só biblioteca pad
 
 Documentação: https://developers.facebook.com/docs/whatsapp/cloud-api
 """
+import contextlib
 import hashlib
 import hmac
 import http.client
@@ -10,6 +11,8 @@ import json
 import re
 import urllib.error
 import urllib.request
+
+from helpers import messengers
 
 GRAPH = "https://graph.facebook.com/v26.0"
 LIMITE = 4000  # o WhatsApp aceita até 4096 caracteres por mensagem
@@ -19,11 +22,11 @@ MAX_MIDIA = 20 * 1024 * 1024  # foto, PDF ou áudio que a pessoa manda (o WhatsA
 NAO_RESPONDEU = "A Meta não respondeu. Espere um pouco e tente de novo."
 
 
-class ErroWhatsApp(Exception):
+class ErroWhatsApp(messengers.MessengerError):
     """str(e): a frase para a pessoa. e.tecnico: o que veio da rede ou da Meta, só para o registro do app."""
     def __init__(self, msg, codigo=None, tecnico=""):
-        super().__init__(msg)
-        self.codigo, self.tecnico = codigo, str(tecnico or msg)
+        super().__init__(msg, codigo, tecnico)
+        self.codigo, self.tecnico = self.code, self.technical
 
 
 # códigos de erro da Meta que pedem uma explicação em português (o resto vai como a Meta mandou)
@@ -231,6 +234,20 @@ class WhatsApp:
         if len(dados) > MAX_MIDIA:
             raise ErroWhatsApp("O arquivo passa de 20 MB: mande um menor.")
         return dados, tipo
+
+    # os nomes que o incoming.py usa, os mesmos do telegram.py
+    def send_text(self, to, text):
+        return self.texto(to, text)
+
+    def send_buttons(self, to, text, buttons):
+        return self.botoes(to, text, buttons)
+
+    def download(self, file):
+        return self.midia(file)
+
+    def typing(self, to):
+        """O «digitando…» daqui já foi com o lida e dura 25 segundos."""
+        return contextlib.nullcontext()
 
     def conferir(self, segredo=""):
         """O número e o nome que aparecem no WhatsApp (confere o ID e o token). Com a chave secreta, ela também: o appsecret_proof (HMAC-SHA256 do

@@ -259,7 +259,7 @@ class SerpApiTestes(Cenario):
         self.assertGreaterEqual(S.cota_ler("google")["usadas"], 1)
         cotas = json.loads(S.usar_ferramenta("cotas", {}))
         self.assertEqual(cotas["app"], "EconomIA")
-        self.assertEqual({x["nome"] for x in cotas["apis"]}, {"Brave Search", "Google (Places/Routes)"})
+        self.assertEqual({x["nome"] for x in cotas["apis"]}, {"Brave Search", "Google (Procurar lojas)", "Google (Achar endereços)", "Google (Caminho de carro)", "Google (Distância até as lojas)"})
         self.assertNotIn("b-k", str(cotas))
         self.assertNotIn("g-k", str(cotas))
         # o plano de hoje não tem limite de buscas por mês (0): só conta as de aqui, e o limite do plano de antes sai

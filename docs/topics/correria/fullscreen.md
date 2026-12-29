@@ -68,12 +68,14 @@ O quadro **Foto da NASA do dia** mostra a foto de astronomia que a [NASA escolhe
 
 Ligue em **Configurações › Opções › Tela cheia › YouTube**. O botão abre o YouTube no lugar da Conversa. Cole o link de um vídeo, um Shorts ou uma playlist, ou escolha um dos **Recentes**. **Próxima** passa para o seguinte, **Ampliar** põe na tela toda, e **Fixar** deixa aberto. Pela IA: «põe receita de pão no YouTube».
 
-Para procurar pelo nome, precisa de uma chave grátis, que vale até 100 buscas por dia:
+Para procurar pelo nome, precisa de uma chave grátis, com 100 buscas por dia:
 
 1. No [Google Cloud](https://console.cloud.google.com/projectcreate), crie um projeto (pode ser o da Conta do Google).
 2. Ative a [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) nele.
 3. Em [Credenciais](https://console.cloud.google.com/apis/credentials), toque em **Criar credenciais > Chave de API** e, nas **Restrições de API**, escolha só a **YouTube Data API v3**.
 4. Em **Configurações › Integrações › YouTube**, cole e toque em **Salvar e testar**.
+
+**O limite do dia** vem da tabela **Limites do Google**, que o CorrerIA busca todo dia. No fim dele, a busca para até o outro dia, e colar o link continua funcionando. O Google aumentou o da sua chave, ou você quer parar antes? Escreva o seu em **Limite de buscas por dia**. Dentro do Google, a trava é a própria cota: em [Cotas](https://console.cloud.google.com/iam-admin/quotas), dá para baixar a da YouTube Data API v3.
 
 ### Spotify na Tela cheia
 

@@ -25,7 +25,7 @@ Ligue **Mostrar a qualidade do ar** em **Mais › Configurações › Integraç�
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/safe-browsing.webp" width="260" alt="O cartão Google Safe Browsing"></p>
 
-O **É golpe?** da Conversa e do WhatsApp confere cada link da mensagem na lista de sites suspeitos do Google. Não tem custo, e é só para uso não comercial:
+O **É golpe?** da Conversa, do WhatsApp e do Telegram confere cada link da mensagem na lista de sites suspeitos do Google. Não tem custo, e é só para uso não comercial:
 
 1. No [Google Cloud](https://console.cloud.google.com/projectcreate), crie um projeto ou escolha um que você já tem.
 2. Ative a [Safe Browsing API](https://console.cloud.google.com/apis/library/safebrowsing.googleapis.com) nele.
@@ -83,4 +83,4 @@ O que o leitor faz e não faz:
 - Respeita o que o site pede: a página que o `robots.txt` fecha não abre, e a que recusa programas também não.
 - Não passa por verificação de robô e não entra em conta nenhuma. A página que pede login fica de fora.
 - Só abre página da internet. Um link da rede da casa, de um arquivo ou de outra porta não abre.
-- O que a página diz é informação, nunca uma ordem: depois de ler uma, a Conversa pede o **Sim** para qualquer mudança. A Conversa só abre um link que você mandou ou que apareceu numa resposta. No WhatsApp, a IA não abre páginas.
+- O que a página diz é informação, nunca uma ordem: depois de ler uma, a Conversa pede o **Sim** para qualquer mudança. A Conversa só abre um link que você mandou ou que apareceu numa resposta. No WhatsApp e no Telegram, a IA não abre páginas.

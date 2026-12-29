@@ -67,6 +67,7 @@ import "./screens/stores.js";
 import "./screens/benefits.js";
 import "./screens/settings-look.js";
 import "./screens/integrations.js";
+import "./screens/google-limits.js";
 import "./screens/ai-settings.js";
 import "./components/window.js";
 import "./screens/item-window.js";

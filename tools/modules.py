@@ -27,7 +27,7 @@ KEEP = re.compile("|".join((
 WORD = re.compile(r"\btest_\w*inventario\w*")  # nos testes do próprio módulo, a palavra comum: o inventário da casa
 FOLDER = re.compile(r"(?:apps|topics|integrations|correria|\.\.|PARENT)/inventario\b(?!\.json)")  # nunca fica, mesmo entre aspas
 STRICT = re.compile(r"^(?:tools/(?!modules\.py|manual_shots_house\.js)|\.github/|shared/manifest\.json)")  # aqui só há pastas
-BOTH = ("tools/modules.py", "shared/tests/test_modules.py", "site/tests/addresses.test.mjs", "site/tests/gate.test.mjs", "site/demo/check.py")  # falam dos dois nomes
+BOTH = ("tools/modules.py", "tools/baselines/stored-names.json", "shared/tests/test_modules.py", "site/tests/addresses.test.mjs", "site/tests/gate.test.mjs", "site/demo/check.py")  # falam dos dois nomes
 
 
 def module_id(folder):

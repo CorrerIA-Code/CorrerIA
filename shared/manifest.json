@@ -86,6 +86,7 @@
    "gerencia": "app/tables",
    "economia": "app/tables",
    "correria": "app/tables",
+   "inventaria": "app/tables",
    "odisseia": "app/tables"
   }
  },
@@ -593,6 +594,10 @@
     "economia",
     "odisseia"
    ],
+   "misnamed_files.py": [
+    "correria",
+    "gerencia"
+   ],
    "safe_files.py": [
     "correria",
     "gerencia",
@@ -641,6 +646,7 @@
     "correria",
     "gerencia",
     "economia",
+    "inventaria",
     "odisseia"
    ],
    "robots.py": [
@@ -662,6 +668,13 @@
    "live_tables.py": [
     "correria",
     "gerencia",
+    "inventaria",
+    "economia",
+    "odisseia"
+   ],
+   "google_limits.py": [
+    "correria",
+    "inventaria",
     "economia",
     "odisseia"
    ],
@@ -1129,6 +1142,17 @@
     "economia",
     "inventaria"
    ],
+   "test_misnamed_files.py": [
+    "correria",
+    "gerencia"
+   ],
+   "test_misnamed_memory.py": [
+    "correria",
+    "gerencia",
+    "inventaria",
+    "economia",
+    "odisseia"
+   ],
    "test_rendered_page.py": [
     "gerencia",
     "economia",
@@ -1480,6 +1504,9 @@
    "vaccines.json": [
     "cronologia"
    ],
+   "domestic-worker.json": [
+    "cronologia"
+   ],
    "medicine-icms.json": [
     "economia"
    ],
@@ -1494,6 +1521,12 @@
    ],
    "ai-prices.json": [
     "correria"
+   ],
+   "google-limits.json": [
+    "correria",
+    "inventaria",
+    "economia",
+    "odisseia"
    ],
    "airports.json": [
     "correria"
@@ -1510,6 +1543,9 @@
     "odisseia"
    ],
    "bank-notices.json": [
+    "gerencia"
+   ],
+   "peak-hours.json": [
     "gerencia"
    ],
    "holidays.json": [

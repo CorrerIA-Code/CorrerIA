@@ -23,4 +23,4 @@ O que vem de outro módulo segue a escolha de lá. Quem não abre o GerencIA nã
 ###### Só: CorrerIA
 **Os outros módulos, por aqui**: cada módulo tem o seu **Quem abre este módulo**. Quem não abre o GerencIA, por exemplo, não vê as contas nos quadros, nos Gráficos, na Tela cheia, na Conversa nem no Procurar do CorrerIA. Para o tablet da parede mostrar as contas, libere o login dele no GerencIA.
 
-O WhatsApp, as IAs do conector MCP e a voz não passam por essa escolha: quem administra já libera cada um no lugar dele.
+No Telegram, vale a escolha do login da pessoa ligada. O WhatsApp, as IAs do conector MCP e a voz não passam por essa escolha: quem administra já libera cada um no lugar dele.

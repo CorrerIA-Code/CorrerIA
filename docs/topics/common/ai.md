@@ -33,7 +33,7 @@ Desligada, somem a **Conversa**, o **Falar** e, no **Adicionar**, o **Colar mens
 - **Para ler fotos e PDFs**: o Escolher fotos ou PDF, o Digitalizar com IA e a Conversa com um arquivo. Começa **Igual à de conversar**.
 ###### Só: GerencIA
 - **Para conversar**: a Conversa, o Colar mensagem, o Falar e as páginas que o {{nome}} abre (preços, ofertas, benefícios).
-- **Para ler fotos e PDFs**: faturas, prints, fotos e PDFs, no Ler com IA, na Conversa e pelo WhatsApp. Começa **Igual à de conversar**.
+- **Para ler fotos e PDFs**: faturas, prints, fotos e PDFs, no Ler com IA, na Conversa e pelo WhatsApp ou pelo Telegram. Começa **Igual à de conversar**.
 - **Para pesquisar na internet**: a busca na web das assinaturas em promoção. Começa **Igual à de conversar**. Pelo Home Assistant, a IA precisa da busca na web ligada lá.
 ###### Só: InventarIA
 - **Para conversar**: a Conversa, o Falar e as mensagens coladas.

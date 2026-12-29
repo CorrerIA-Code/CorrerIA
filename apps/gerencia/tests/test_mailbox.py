@@ -41,7 +41,7 @@ class TestCaixas(Falso):
         super().setUp()
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
-        self.arq = os.path.join(d.name, "mailbox.json")
+        self.arq = os.path.join(d.name, "caixa_email.json")
         self.x = self.caixas(self.arq)
 
     def ligar(self, **k):
@@ -234,6 +234,14 @@ class NoServidor(Falso, T.ComServidor):
         with mock.patch.object(S, "contas_imap", lambda forcar=False: None), self.assertRaisesRegex(ValueError, "Nenhuma conta de e-mail funcionando"):
             S.email_procurar()
 
+
+class OsDoisArquivos(unittest.TestCase):
+    def test_as_contas_dos_dois_ficam_e_a_repetida_e_a_ultima(self):
+        """O caixa_email.json e o que umas versões gravaram com o nome errado (misnamed_files.py)."""
+        old = {"contas": [{"id": "caixa-1", "email": "ana@exemplo.com", "senha": "antiga"}, {"id": "caixa-2", "email": "beto@exemplo.com", "senha": "b"}]}
+        new = {"contas": [{"id": "caixa-3", "email": "ana@exemplo.com", "senha": "nova"}]}
+        self.assertEqual([(c["id"], c["senha"]) for c in C.join_accounts(old, new)["contas"]], [("caixa-2", "b"), ("caixa-3", "nova")])
+        self.assertEqual(C.join_accounts({}, new), new)
 
 if __name__ == "__main__":
     unittest.main()

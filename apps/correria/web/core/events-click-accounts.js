@@ -9,6 +9,7 @@ import { toggleSpotify } from "../screens/spotify-place.js";
 import { clickServices } from "../screens/settings-services.js";
 import { clickPageReader } from "../screens/page-reader.js";
 import { flipSpotify } from "../screens/spotify-settings.js";
+import { clickTelegram } from "../screens/telegram.js";
 import { ytAlternar, ytAmplo, ytComando, ytDesenhar, ytFechar, ytIr, ytPode, ytTocar } from "../screens/youtube.js";
 import { travar } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
@@ -20,7 +21,7 @@ import { S } from "./state.js";
 
 // a continuação do toque num botão com data-a (events-click.js): a, a ação; el, o que se tocou
 export async function cliqueContas(a, el, ev) {
-  if (await clickServices(a, el) || await clickPageReader(a, el)) return;
+  if (await clickServices(a, el) || await clickPageReader(a, el) || await clickTelegram(a, el)) return;
   if (a === 'cheia') {
     cheia(!S.cheia);
   } else if (a === 'conversa-abrir') {

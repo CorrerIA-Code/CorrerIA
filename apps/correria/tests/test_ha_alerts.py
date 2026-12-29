@@ -89,7 +89,7 @@ class Listas(unittest.TestCase):
 
 class Guardadas(unittest.TestCase):
     def setUp(self):
-        self.arq = os.path.join(pasta_temp(self), "ha_alerts.json")
+        self.arq = os.path.join(pasta_temp(self), "alertas_ha.json")
         self.site = {"alertas": [alerta()], "falhas": [falha()]}
         self.lidas, self.log, self.t, self.hora = [], [], 1_000_000.0, MEIO_DIA
         self.a = self.nova()
@@ -173,7 +173,7 @@ class NoServidor(Base):
     def setUp(self):
         super().setUp()
         self.idos, self.lidas, self.versao, self.logins = [], [], "2026.12.1", self.LOGINS
-        arq = os.path.join(pasta_temp(self), "ha_alerts.json")
+        arq = os.path.join(pasta_temp(self), "alertas_ha.json")
 
         def baixar(url):
             self.lidas.append(url)
@@ -253,7 +253,7 @@ class NoServidor(Base):
             self.assertEqual(S.mudar_opcoes({"aviso_correcao_urgente": False}), "Opções mudadas: o aviso de correção urgente do Home Assistant desligado.")
         self.assertIs(S.ler_config()["urgente_aviso"], False)
         self.assertEqual(S.MUDAR_OPCOES_F["entrada"]["properties"]["aviso_correcao_urgente"], {"type": "boolean"})
-        self.assertNotIn("ha_alerts.json", S.copias.ARQUIVOS)
+        self.assertNotIn("alertas_ha.json", S.copias.ARQUIVOS)
 
     def test_a_tela_diz_para_quem_vai(self):
         self.assertNotIn("urgente", S.pessoas_do_aviso("u-ana"), "desligado, não pergunta")

@@ -18,7 +18,7 @@ class TestMemoria(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.dir, True)
-        self.arq = os.path.join(self.dir, "familia", "ai_memory.json")
+        self.arq = os.path.join(self.dir, "familia", "memoria_ia.json")
         M._GUARDADO.clear()
         self.addCleanup(M._GUARDADO.clear)
 
@@ -106,7 +106,7 @@ class TestMemoria(unittest.TestCase):
             f.write("x")
         t0 = time.monotonic()
         with mock.patch.object(M, "ESPERA_SEG", 0.2), self.assertRaisesRegex(M.ErroMemoria, "Não consegui gravar a memória na pasta share"):
-            M.lembrar("não tem onde gravar", "CorrerIA", arquivo=os.path.join(preso, "familia", "ai_memory.json"))
+            M.lembrar("não tem onde gravar", "CorrerIA", arquivo=os.path.join(preso, "familia", "memoria_ia.json"))
         self.assertLess(time.monotonic() - t0, 3)
 
     def test_a_vez_de_gravar_entre_os_apps(self):
@@ -122,7 +122,7 @@ class TestMemoria(unittest.TestCase):
         ps = [subprocess.Popen([sys.executable, "-c", codigo, pasta, self.arq, str(n)]) for n in range(4)]
         self.assertEqual([p.wait(60) for p in ps], [0, 0, 0, 0])
         self.assertEqual(len(M.ler(self.arq, fresco=True)), 60, "as 60 frases dos quatro, nenhuma perdida")
-        self.assertEqual(sorted(os.listdir(os.path.dirname(self.arq))), ["ai_memory.json"], "sem trava nem arquivo temporário para trás")
+        self.assertEqual(sorted(os.listdir(os.path.dirname(self.arq))), ["memoria_ia.json"], "sem trava nem arquivo temporário para trás")
         M.esquecer(M.ler(self.arq, fresco=True)[0]["id"], self.arq)
         # a trava de um app que caiu (velha) sai; a de agora é esperada e, sem a vez, grava assim mesmo
         trava = self.arq + ".trava"
@@ -210,7 +210,7 @@ class TestMemoria(unittest.TestCase):
         with mock.patch.object(M.os, "replace", side_effect=PermissionError(13, "Acesso negado")), \
                 mock.patch.object(M.time, "sleep"), self.assertRaisesRegex(M.ErroMemoria, "Não consegui gravar"):
             M.lembrar("nunca troca", "CorrerIA", arquivo=self.arq)
-        self.assertEqual(sorted(os.listdir(os.path.dirname(self.arq))), ["ai_memory.json"])
+        self.assertEqual(sorted(os.listdir(os.path.dirname(self.arq))), ["memoria_ia.json"])
         self.assertEqual(len(M.ler(self.arq, fresco=True)), 4)
 
 

@@ -58,7 +58,7 @@ export function mcpCorpo() {
       ${campo('url', 'globe', 'Endereço', { inputmode: 'url', autocapitalize: 'off', spellcheck: 'false', placeholder: X.id ? emTexto(X.onde) + ' · cole outro para trocar' : 'http://192.168.1.10:8123/api/mcp' }, X.id ? '' : 'Muitos terminam em /mcp.')}
       ${campo('token', 'lock', 'Token', { type: 'password', spellcheck: 'false', placeholder: X.fim ? emTexto(X.fim) + ' · cole outro para trocar' : 'Só se o MCP pedir' })}
       ${campo('assunto', 'chat', 'Para que serve', { maxlength: '200', placeholder: 'Automações e histórico da casa' }, 'Ajuda a IA a saber quando usar.')}
-      <div class="linha-sw"><div>${tituloLinha('users', 'Liberar para a casa toda')}<span>Todos podem usar, na Conversa e no WhatsApp.</span></div>
+      <div class="linha-sw"><div>${tituloLinha('users', 'Liberar para a casa toda')}<span>Todos podem usar, na Conversa, no WhatsApp e no Telegram.</span></div>
         <button class="sw${X.todos ? ' on' : ''}" data-a="mc-todos" role="switch" aria-checked="${X.todos}" aria-label="Liberar para a casa toda"></button></div>
       ${X.ferramentas.length ? grupo('mc-ferr', 'list-checks', 'Ferramentas', 'mc-usa', X.ferramentas, f => !X.fora.includes(f.nome), 'Desmarque o que a IA não deve usar.') : ''}
       ${livres.length ? grupo('mc-direto', 'check', 'Fazer sem pedir o Sim', 'mc-direto', livres, f => X.direto.includes(f.nome), 'Abrir, destrancar, apagar e o alarme sempre esperam o Sim.') : ''}

@@ -1,0 +1,16 @@
+{
+"name": "google-limits",
+"updated": "2026-12-29",
+"source": "https://developers.google.com/maps/billing-and-pricing/pricing",
+"about": "O que cada serviço do Google dá de graça, por mês ou por dia, e o SKU em que as chamadas dos módulos caem. Um limite é por projeto do Google Cloud: outro programa com a mesma chave gasta do mesmo. lido vazio: o Google não publica o número, e ninguém o conferiu; o do Google Books é o que o OdisseIA já usava, e o de cada projeto aparece no console.",
+"data": {"servicos": {
+"lojas_perto": {"gratis": 1000, "periodo": "mes", "sku": "Places API Nearby Search Enterprise", "lido": "2026-12-29", "fonte": "https://developers.google.com/maps/billing-and-pricing/pricing"},
+"lojas_texto": {"gratis": 1000, "periodo": "mes", "sku": "Places API Text Search Enterprise", "lido": "2026-12-29", "fonte": "https://developers.google.com/maps/billing-and-pricing/pricing"},
+"lugares": {"gratis": 5000, "periodo": "mes", "sku": "Places API Text Search Pro", "lido": "2026-12-29", "fonte": "https://developers.google.com/maps/billing-and-pricing/pricing"},
+"rotas": {"gratis": 5000, "periodo": "mes", "sku": "Routes: Compute Routes Pro", "lido": "2026-12-29", "fonte": "https://developers.google.com/maps/billing-and-pricing/pricing"},
+"distancias": {"gratis": 10000, "periodo": "mes", "sku": "Routes: Compute Route Matrix Essentials", "lido": "2026-12-29", "fonte": "https://developers.google.com/maps/billing-and-pricing/pricing"},
+"fotos": {"gratis": 1000, "periodo": "mes", "sku": "Cloud Vision API", "lido": "2026-12-29", "fonte": "https://cloud.google.com/vision/pricing"},
+"videos": {"gratis": 100, "periodo": "dia", "sku": "YouTube Data API search.list", "lido": "2026-12-29", "fonte": "https://developers.google.com/youtube/v3/determine_quota_cost"},
+"livros": {"gratis": 1000, "periodo": "dia", "sku": "Books API", "lido": "", "fonte": "https://console.cloud.google.com/apis/api/books.googleapis.com/quotas"}
+}}
+}

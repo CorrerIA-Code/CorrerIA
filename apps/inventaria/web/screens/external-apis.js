@@ -90,12 +90,17 @@ export function renderExtApis(j) {
   }
   const vslot = $('#view [data-slot="vision-panel"]');
   if (vslot) {
-    const vc = vis.cota || (vis.tem_chave ? { usadas: 0, limite: 1000, restam: 1000 } : null);
+    const vc = vis.cota;
     const vst = PREVIEW ? "No Home Assistant, cole aqui a chave do Google Cloud Vision."
       : vis.tem_chave ? "Ligado · usado como pista para a IA nas fotos." : "Desligado.";
     desenhar(html`${keyLine("vis", vis.tem_chave, vst)}
         ${vis.tem_chave && vc ? faixaCotaApi("Usado neste mês", vc.usadas, vc.limite, vc.restam, "fotos") : ""}
+        ${vis.tem_chave && vc && vc.restam === 0 ? html`<p class="api-st bad">As fotos chegaram ao limite do mês. Voltam no dia 1º.</p>` : ""}
         ${campoChave("vis", vis.tem_chave)}
+        ${vis.tem_chave && vc && vc.padrao && administra() ? html`<div class="field"><label for="vis-limit">${oti("gauge")}Limite de fotos por mês</label>
+          <input id="vis-limit" class="input" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="${String(vc.padrao)}" .value=${vc.proprio ? String(vc.proprio) : ""}>
+          <p class="help">Vazio, o InventarIA para antes de o Google cobrar. Depois de ${Number(vc.gratis).toLocaleString("pt-BR")} no mês, o que passar vai para o seu cartão.</p>
+          <p class="help">Dentro do Google, nada trava o Vision no mês: a cota dele é por minuto, e o alerta de orçamento só avisa por e-mail.</p></div>` : ""}
         ${botoesChave("vis", vis.tem_chave)}`, vslot);
   }
   const sslot = $('#view [data-slot="serpapi-panel"]');

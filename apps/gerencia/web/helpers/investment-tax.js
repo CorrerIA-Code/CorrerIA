@@ -2,6 +2,7 @@
    faz a mesma conta). Uma faixa é [até quantos dias, a alíquota em %]; a última tem null. */
 import bankNotices from "../../app/tables/bank-notices.json";
 import holidays from "../../app/tables/holidays.json";
+import peakHours from "../../app/tables/peak-hours.json";
 import incomeTax from "../../app/tables/income-tax.json";
 import bundled from "../../app/tables/investment-tax.json";
 import { fData, hoje, iso, pData, pct } from "./format.js";
@@ -13,7 +14,7 @@ let table = bundled.data;
 /* a do servidor, que pode ter baixado uma mais nova; sem ela (a prévia), a que veio com o módulo */
 export const useTaxTable = data => { table = data || bundled.data; };
 export const TABLES_BUNDLED = [['Imposto dos investimentos', bundled], ['Limite da educação no Imposto de renda', incomeTax],
-  ['Avisos dos bancos', bankNotices], ['Feriados nacionais', holidays]].map(([nome, t]) => ({ nome, conferida: t.updated, fonte: t.source }));
+  ['Avisos dos bancos', bankNotices], ['Feriados nacionais', holidays], ['Hora mais cara da luz', peakHours]].map(([nome, t]) => ({ nome, conferida: t.updated, fonte: t.source }));
 
 const dayOf = value => (/^\d{4}-\d{2}-\d{2}/.exec(String(value || '')) || [''])[0];
 /* o dia que a pessoa disse ou, sem ele, o mais antigo que se sabe (o do cadastro ou o do valor); uma oferta é de hoje */

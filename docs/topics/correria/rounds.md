@@ -2,7 +2,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rondas-ajustes.webp" width="260" alt="O cartão Rondas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rondas.png" width="260" alt="Uma ronda"></p>
 
-Uma ronda é um roteiro pronto que passa pelos módulos, **uma pergunta de cada vez**, na Conversa e no **WhatsApp**. Ligue em **Configurações › Opções**. Comece por **Roteiros**, no alto da Conversa. **Mais › Rondas** tem todas, para editar.
+Uma ronda é um roteiro pronto que passa pelos módulos, **uma pergunta de cada vez**, na Conversa, no **WhatsApp** e no **Telegram**. Ligue em **Configurações › Opções**. Comece por **Roteiros**, no alto da Conversa. **Mais › Rondas** tem todas, para editar.
 
 - Em cada assunto, o CorrerIA mostra o que já há no módulo e pergunta. Responda escrevendo ou falando; cada mudança espera o **Sim**. **Próxima** segue, **Voltar** repete a anterior, e o **X** sai. **Abrir no …** leva ao módulo, já no lugar.
 - Uma foto ou um PDF no meio é da etapa: na dos itens, o InventarIA cadastra.
@@ -10,7 +10,7 @@ Uma ronda é um roteiro pronto que passa pelos módulos, **uma pergunta de cada 
 - Cada ronda só mostra as etapas dos módulos ligados. Os cômodos vêm do InventarIA; sem ele, você escreve o nome. Se ele não responder na hora, valem os da última vez.
 - A etapa dos consumíveis pede o **Usar consumíveis** ligado no InventarIA. Sem o **Usar cômodos** no ResolvIA, a etapa das tarefas procura o cômodo no nome delas.
 
-**Pelo WhatsApp**: mande **ronda** e responda com o número ou o nome, ou mande direto **ronda da casa cozinha**. Cada etapa chega com os botões **Próxima** e **Sair da ronda**; **voltar** volta uma. Parada por duas horas, ela acaba. As feitas, aqui e lá, ficam em **Últimas rondas**, em **Mais › Configurações › Opções › Rondas**.
+**Pelo WhatsApp ou pelo Telegram**: mande **ronda** e responda com o número ou o nome, ou mande direto **ronda da casa cozinha**. Cada etapa chega com os botões **Próxima** e **Sair da ronda**; **voltar** volta uma. Parada por duas horas, ela acaba. As feitas, aqui e lá, ficam em **Últimas rondas**, em **Mais › Configurações › Opções › Rondas**.
 
 ### As rondas prontas
 

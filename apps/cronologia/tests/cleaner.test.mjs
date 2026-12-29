@@ -10,7 +10,8 @@ import { Home } from "../rootfs/app/services/home.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { buildDescription } from "../rootfs/app/services/kinds.js";
 import { Limpeza, porOndeComecar } from "../rootfs/app/services/cleaner.js";
-import { ehDela, foneBonito, foneLimpo, limpaDiarista, limpaFaxina, linkDoZap, mensagem, temGuia, venceGuia } from "../rootfs/app/services/cleaner-rules.js";
+import padrao from "../rootfs/app/tables/domestic-worker.json" with { type: "json" };
+import { checkGuide, ehDela, foneBonito, foneLimpo, guideRule, limpaDiarista, limpaFaxina, linkDoZap, mensagem, temGuia, useGuide, venceGuia } from "../rootfs/app/services/cleaner-rules.js";
 
 const FONE = "5551999991234";
 const [ANA, CASA] = ["calendar.ana", "calendar.casa"];
@@ -82,6 +83,29 @@ describe("services/cleaner-rules.js", () => {
     assert.equal(venceGuia("2024-03"), "2024-04-19", "o dia 20 é sábado");
     assert.equal(venceGuia("2026-10"), "2026-11-19", "o dia 20 é o feriado da Consciência Negra");
     assert.equal(venceGuia("2026-12"), "2027-01-20", "a virada do ano");
+  });
+  it("o dia que a pessoa pôs vale no lugar do da tabela, com a mesma regra do dia útil", () => {
+    assert.equal(venceGuia("2026-09", 7), "2026-10-07");
+    assert.equal(venceGuia("2026-10", 7), "2026-11-06", "o dia 7 é sábado");
+    assert.deepEqual(limpaDiarista({ on: true, dia: 7 }).dia, 7);
+    for (const dia of [0, 29, -1, "7", 1.5, null]) assert.equal("dia" in limpaDiarista({ on: true, dia }), false);
+  });
+  it("a tabela nova muda o dia, o lado e os dias por semana, a partir do mês dela", (t) => {
+    t.after(() => useGuide(padrao.data));
+    const rows = [...padrao.data.regras, { desde: "2027-02", dia: 10, dia_util: "depois", mais_de_dias: 1 }];
+    checkGuide({ regras: rows });
+    useGuide({ regras: rows });
+    assert.equal(venceGuia("2027-01"), "2027-02-19", "o mês de antes segue a regra de antes");
+    assert.equal(venceGuia("2027-03"), "2027-04-12", "o dia 10 é sábado: a segunda");
+    assert.equal(guideRule("2020-01").dia, 20, "antes da primeira linha, a primeira");
+    assert.equal(temGuia(["2027-03-01", "2027-03-03", "2027-03-08", "2027-03-10"]), true, "2 dias por semana já passam");
+    assert.equal(temGuia(["2027-01-04", "2027-01-06", "2027-01-11", "2027-01-13"]), false);
+  });
+  it("a tabela que não confere não entra", () => {
+    checkGuide(padrao.data);
+    const certa = padrao.data.regras[0];
+    for (const data of [null, {}, { regras: [] }, { regras: "x" }, ...[{ dia: 0 }, { dia: 31 }, { dia: "20" }, { desde: "2024-13" }, { desde: 2024 }, { dia_util: "nunca" }, { mais_de_dias: 7 }, { mais_de_dias: 1.5 }].map((x) => ({ regras: [{ ...certa, ...x }] })), { regras: [null] }])
+      assert.throws(() => checkGuide(data), /guia do eSocial/);
   });
   it("tem guia quem vem mais de 2 dias por semana, em pelo menos 2 semanas", () => {
     const d = (...l) => l.map((x) => dia(x, 10));
@@ -260,6 +284,15 @@ describe("a guia do eSocial", () => {
     assert.throws(() => c.home.diarista.pagouGuia("ontem"), /Mês inválido/);
     await c.em(30, 9);
     assert.equal(c.cartao().guia, undefined, "10 dias depois, sai sozinha");
+  });
+  it("com o dia da pessoa: no começo do mês, a guia aparece ainda no mês trabalhado", async () => {
+    const c = casa({ eventos: outubro, opcoes: { dia: 3 } });
+    await c.em(1, 9);
+    assert.deepEqual(c.cartao().guia, { mes: "2026-10", vence: "2026-11-03", dias: 2 });
+    assert.equal(c.cartao().diaDaTabela, 20);
+    const d = casa({ eventos: [2, 4, 6, 9, 11, 13].map((x) => vem(x)), opcoes: { dia: 1 } });
+    await d.em(27, 9);
+    assert.deepEqual(d.cartao().guia, { mes: "2026-11", vence: "2026-12-01", dias: 4 });
   });
   it("quem vem 2 dias por semana não tem guia", async () => {
     const c = casa({ eventos: [5, 7, 12, 14, 19, 21].map((d) => vem(d, {}, 10)) });

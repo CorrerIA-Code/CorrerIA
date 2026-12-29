@@ -61,6 +61,8 @@ input.field,select.field{min-height:var(--altura)}
 .api-cota-v{font:700 17px/1.15 var(--font-display);color:var(--ink);font-variant-numeric:tabular-nums}
 .api-cota-r{margin-left:auto;font-size:13px;font-weight:600;color:var(--c);font-variant-numeric:tabular-nums}
 .api-cota-bar{height:7px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--c) 18%,transparent)}
+#gLimits:not([hidden]){display:grid;gap:10px}
+#gLimits .sh-row{margin-top:12px}
 .api-cota-bar i{display:block;height:100%;border-radius:999px;background:var(--c);min-width:0;transition:width .2s}
 .api-sub{margin:0}
 .api-sub-tit{margin:0 0 8px;font-size:14px;font-weight:500;line-height:1.3;color:var(--muted)}

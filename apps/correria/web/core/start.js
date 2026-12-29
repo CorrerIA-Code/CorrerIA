@@ -25,7 +25,7 @@ setInterval(() => {
   // O campo vazio não segura (no computador, a tela e a janela já abrem com o cursor nele); o render devolve o foco a ele (voltarFoco, pelo id)
   if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && !a.readOnly && a.value) return;
   // Também a cada 4 segundos enquanto falta algo pela conexão (o app reiniciando, a rede que caiu)
-  const logo = !S.e || (S.e.mcp && S.e.mcp.ligado) || Object.values(FALTOU).some(x => x.caiu) || (S.tela === 'opcoes' && (doGoogle(S.e.google).some(andandoG) || (S.e.emails || {}).lendo || (S.e.outlook || {}).codigo || $('#outlook .status.manual')));
+  const logo = !S.e || S.telegramCode || (S.e.mcp && S.e.mcp.ligado) || Object.values(FALTOU).some(x => x.caiu) || (S.tela === 'opcoes' && (doGoogle(S.e.google).some(andandoG) || (S.e.emails || {}).lendo || (S.e.outlook || {}).codigo || $('#outlook .status.manual')));
   if (!logo && Date.now() - ultimaCarga < 9500) return;
   ultimaCarga = Date.now();
   carregar();

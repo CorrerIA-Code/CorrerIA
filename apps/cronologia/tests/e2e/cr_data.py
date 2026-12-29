@@ -87,7 +87,7 @@ async def main():
         await open_more(a, "Dados"); await A.wait_for_timeout(400)
         panel = await a.locator("#dados").inner_text()
         check("Tudo (ZIP)" in panel and "Eventos (CSV)" in panel and "Dados completos (JSON)" in panel and "Agenda (.ics)" in panel and "Criar backup" in panel and "Ver versões" in panel, "Dados panel like the other apps")
-        rows = a.locator("#dados .opts > li")
+        rows = a.locator("#dados .panel").first.locator(".opts > li")
         check(await rows.count() == 5 and all(len(t) > 20 for t in await rows.locator(".ot span").all_inner_texts()), "Exportar: one line per file, each with its explanation")
         bw = [await rows.nth(i).evaluate("e => getComputedStyle(e).borderBottomStyle") for i in range(5)]
         check(bw == ["none"] * 5, f"no lines between the choices, as in the other apps ({bw})")

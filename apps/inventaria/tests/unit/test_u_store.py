@@ -327,7 +327,7 @@ class NaoAbre(UnitBase):
             de_antes(arq, '{"x": ')
         iid = self.store.data["items"][0]["id"]
         self.assertIsNone(S.vision_chave())
-        self.assertIsNone(S.vision_cota())
+        self.assertEqual(S.vision_cota()["usadas"], 0)
         self.assertEqual((S.rec_of(iid), S.par_of(iid), S.usage_summary()["recent"]), ({}, {}, []))
 
 

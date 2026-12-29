@@ -18,6 +18,7 @@ import { bankNoticeAlerts } from "./bank-notices.js";
 import { avisosEmail } from "./bill-emails.js";
 import { limitesDoMes } from "./cash-categories.js";
 import { caixaDoMes } from "./cash-flow.js";
+import { energyTariffAlerts } from "./energy.js";
 import { achaLanc, linhaLanc } from "./cash.js";
 import { AGORA_IDS, AGORA_VISTOS, botaoOrdem, brlG, graficosAMostrar, setAGORA_VISTOS } from "./charts.js";
 import { round2 } from "./entry-form-parts.js";
@@ -127,7 +128,7 @@ const cardAvisos = av => av.length ? html`<div class="card flush avisos"><div cl
    html}: n é quanto ele soma no número, 0 no que só avisa (a conta dos próximos dias, a fatura que a IA está lendo). */
 function avisosAgora(h = hoje()) {
   if (!S.d || (!S.d.investimentos.length && !temCaixa())) return [];
-  return [...avisosEmail(), ...bankNoticeAlerts(), ...avisosGratis(h), ...avisosReembolso(), ...avisosCaixa(h), ...avisosHoras(), ...avisosInv(h), ...avisosBeneficios(h), ...avisosLimite()];
+  return [...avisosEmail(), ...bankNoticeAlerts(), ...avisosGratis(h), ...avisosReembolso(), ...avisosCaixa(h), ...avisosHoras(), ...energyTariffAlerts(), ...avisosInv(h), ...avisosBeneficios(h), ...avisosLimite()];
 }
 /* O teste grátis que acaba. Ele é um fixo que ainda não cobrou nada: a primeira vez é o dia em que acaba, e o fixo guarda o gratis {link}. De 3 dias
    antes até uma semana depois, o Agora pergunta. O free_trials.py */

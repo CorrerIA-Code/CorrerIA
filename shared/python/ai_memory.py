@@ -13,6 +13,7 @@ import time
 ARQUIVO = os.environ.get("MEMORIA_IA_ARQ", "/share/familia/memoria_ia.json")
 MAX_FRASES, MAX_LETRAS = 60, 240
 TITULO = "O que a casa pediu para lembrar (preferências da casa; use quando tiver a ver com o que você está fazendo):"
+MISNAMED = "ai_memory.json"   # o nome com que umas versões de 29/12/2026 gravaram este arquivo
 VALE_SEG = 30   # a lista lida fica guardada este tempo (outro app pode ter escrito)
 _TRAVA = threading.Lock()
 _GUARDADO = {}  # arquivo -> (quando, lista)
@@ -108,6 +109,30 @@ def _ler_arquivo(arquivo):
     return _limpa(v["lista"]), ""
 
 
+def _take_back(arquivo):
+    """As frases gravadas com o nome errado (MISNAMED) voltam para o arquivo de todos. O errado só sai depois de elas estarem lá; um que
+    não abre fica como está. Olha a cada leitura: um módulo que ainda não foi atualizado continua escrevendo no errado."""
+    errado = os.path.join(os.path.dirname(arquivo), MISNAMED)
+    if not os.path.exists(errado):
+        return
+    with _TRAVA, _vez(arquivo), _vez(errado):
+        lista, erro = _ler_arquivo(arquivo)
+        novas, erro_novas = _ler_arquivo(errado)
+        if erro or erro_novas:
+            return
+        junta = _limpa(lista + novas)
+        cabem = len({x["texto"].lower() for x in lista + novas}) <= MAX_FRASES
+        try:
+            if len(junta) != len(lista):
+                _gravar(arquivo, junta)
+            if cabem:
+                os.remove(errado)
+            else:
+                os.replace(errado, errado + ".sobra")
+        except (ErroMemoria, OSError) as e:
+            print(f"[memória da IA] não juntei {errado}: {e}", flush=True)
+
+
 def ler(arquivo=None, agora=None, fresco=False):
     """A lista de agora: [{id, texto, em, app, quem?}]. Sem o arquivo, ou com ele estragado, []."""
     arquivo = arquivo or ARQUIVO
@@ -115,6 +140,7 @@ def ler(arquivo=None, agora=None, fresco=False):
     g = _GUARDADO.get(arquivo)
     if g and not fresco and 0 <= agora - g[0] < VALE_SEG:
         return [dict(x) for x in g[1]]
+    _take_back(arquivo)
     lista = _ler_arquivo(arquivo)[0]
     _GUARDADO[arquivo] = (agora, lista)
     return [dict(x) for x in lista]
@@ -167,6 +193,7 @@ def lembrar(texto, app, quem="", arquivo=None):
     t = " ".join(str(texto or "").split())[:MAX_LETRAS]
     if len(t) < 3:
         raise ErroMemoria("Escreva o que é para lembrar.")
+    _take_back(arquivo)
     with _TRAVA, _vez(arquivo):
         lista = _ler_para_gravar(arquivo)   # lê de novo: outro app pode ter escrito
         if not any(x["texto"].lower() == t.lower() for x in lista):
@@ -180,6 +207,7 @@ def lembrar(texto, app, quem="", arquivo=None):
 def esquecer(fid, arquivo=None):
     """Tira uma frase pelo id. Devolve a lista."""
     arquivo = arquivo or ARQUIVO
+    _take_back(arquivo)
     with _TRAVA, _vez(arquivo):
         lista = _ler_para_gravar(arquivo)
         fica = [x for x in lista if x["id"] != str(fid or "")]
@@ -191,6 +219,7 @@ def esquecer(fid, arquivo=None):
 def juntar(textos, app, arquivo=None):
     """Põe várias frases de uma vez (as que um app guardava antes de a memória ser de todos). Devolve quantas entraram."""
     arquivo = arquivo or ARQUIVO
+    _take_back(arquivo)
     with _TRAVA, _vez(arquivo):
         lista = _ler_para_gravar(arquivo)
         antes = len(lista)

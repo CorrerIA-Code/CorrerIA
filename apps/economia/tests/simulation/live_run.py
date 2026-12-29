@@ -15,6 +15,7 @@ Educado com as lojas: no máximo --conc pedidos ao mesmo tempo (4), uma pausa en
 """
 import argparse
 import concurrent.futures
+import contextlib
 import hashlib
 import json
 import os
@@ -37,7 +38,10 @@ if TESTS not in sys.path:
 from support import SERVER_MODULES  # noqa: E402
 import facade  # noqa: E402
 from simulation import generator as G  # noqa: E402
-import contextlib
+
+if APP not in sys.path:
+    sys.path.insert(0, APP)
+from shared import robots  # noqa: E402
 
 FARMACIAS = {"raia", "drogasil", "pague menos", "nissei", "panvel", "catarinense", "sao joao", "farmasesi", "sesi"}
 PET = {"cobasi", "petz"}
@@ -103,7 +107,7 @@ class Rede:
             txt = self.S.pagina_txt(origem + "/robots.txt")
         except Exception as e:  # noqa: BLE001
             txt = "" if getattr(e, "code", None) == 404 else None
-        r = self.S.robots_regras(txt) if txt is not None else None
+        r = robots.parse_rules(txt) if txt is not None else None
         with self.trava:
             self.robots[origem] = r
         return r
@@ -111,7 +115,7 @@ class Rede:
     def permite(self, url):
         sp = urllib.parse.urlsplit(url)
         r = self.regras(f"{sp.scheme}://{sp.netloc}")
-        return r is not None and self.S.robots_permite(r, sp.path + (("?" + sp.query) if sp.query else ""))
+        return r is not None and robots.is_allowed(r, sp.path + (("?" + sp.query) if sp.query else ""))
 
     def http_json(self, url, timeout=15):
         arq = self._arq(url)
@@ -196,7 +200,7 @@ def lojas_da_rodada(S, rede, cep, extras):
         e = {"nome": loja["nome"], "site": loja["site"], "categoria": loja.get("categoria") or "mercados"}
         if rede.regras(loja["site"]) is None:
             e["estado"] = "robots.txt não respondeu"
-        elif not all(S.robots_permite(rede.regras(loja["site"]), c) for c in S.CAMINHOS_VTEX):
+        elif not all(robots.is_allowed(rede.regras(loja["site"]), c) for c in S.CAMINHOS_VTEX):
             e["estado"] = "o robots.txt não deixa a busca"
         else:
             try:

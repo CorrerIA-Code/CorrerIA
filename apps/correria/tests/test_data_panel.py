@@ -51,6 +51,13 @@ class TestZip(unittest.TestCase):
         D.zerar(outra)
         self.assertEqual(sorted(os.listdir(outra)), ["config.json", "lembrancas.json"], "o Começar do zero deixa as configurações (e as lembranças de antes, que o servidor leva para a memória de todos)")
 
+    def test_o_backup_feito_com_o_nome_errado_ainda_volta(self):
+        b = io.BytesIO()
+        with zipfile.ZipFile(b, "w") as z:
+            for nome, texto in (("correria.json", '{"app": "correria"}'), ("config.json", "{}"), ("gov_mailbox.json", '{"on": true}')):
+                z.writestr(nome, texto)
+        self.assertEqual(D.ler_zip(b.getvalue())[0], {"config.json": "{}", "emails_gov.json": '{"on": true}'})
+
     def test_o_que_nao_e_um_backup_e_recusado(self):
         def zipar(**arqs):
             b = io.BytesIO()

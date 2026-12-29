@@ -22,10 +22,32 @@ O tempo de carro com o trânsito de agora, sem o Google e sem cartão. Serve par
 
 ### Google Places
 
-Acha as lojas pequenas do bairro e o site delas. Crie uma chave da **Places API (New)** em console.cloud.google.com, em APIs e serviços. O Google pede cartão cadastrado e dá uma cota grátis por mês; o uso normal cabe nela.
+Acha as lojas pequenas do bairro e o site delas. Crie uma chave da **Places API (New)** em console.cloud.google.com, em APIs e serviços. O Google pede cartão cadastrado e dá uma cota grátis por mês. O EconomIA para antes de ele cobrar.
 
 - **De carro, pelo Routes**: ative também a **Routes API** e inclua na restrição da chave. O Roteiro mostra os km, o tempo e a melhor ordem. A casa vai só como o ponto de partida.
-- **Hora de sair do CronologIA** (desligada de início): a mesma do TomTom, com o trânsito do Google. O EconomIA manda ao Google só o **Local** e o endereço da casa. O Google dá 5.000 consultas grátis por mês de cada tipo, e o EconomIA para nas 4.500, até o dia 1º. Se outro programa usa a mesma chave, as dele não aparecem na conta.
+- **Hora de sair do CronologIA** (desligada de início): a mesma do TomTom, com o trânsito do Google. O EconomIA manda ao Google só o **Local** e o endereço da casa.
+
+**Os limites do mês.** O Google conta cada tipo de pedido à parte, e o cartão mostra quanto você já usou de cada um. O EconomIA para em 90% do que é grátis e volta no dia 1º:
+
+| Pedido | Grátis no Google | O EconomIA para em |
+|---|---|---|
+| **Procurar lojas**, com o site delas | 1.000 | 900 |
+| **Achar endereços**, para a Hora de sair | 5.000 | 4.500 |
+| **Caminho de carro**: a melhor ordem e a Hora de sair | 5.000 | 4.500 |
+| **Distância até as lojas**, uma por loja | 10.000 | 9.000 |
+
+- Parou o **Procurar lojas**: o OpenStreetMap continua achando, e as lojas que você já tem ficam.
+- Os números vêm da tabela **Limites do Google**, que o EconomIA busca todo dia. Veja o dia dela em **Tabelas**.
+- Em **Mudar os limites do mês**, escreva o seu, menor ou maior. Vazio, vale o da tabela. Acima do grátis, o que passar vai para o seu cartão.
+- Se outro programa usa a mesma chave, o que ele gasta não aparece aqui.
+
+**Como travar dentro do Google**, que é o que protege o cartão também dos outros programas:
+
+1. No [console do Google Cloud](https://console.cloud.google.com/iam-admin/quotas), abra **IAM e administrador › Cotas** e escolha o projeto da chave.
+2. Ache a **Places API (New)** e a **Routes API** e baixe a cota **por dia** de cada pedido. Divida o grátis do mês por 31: 32 por dia nas buscas de lojas, 161 nos caminhos de carro e 322 nas distâncias.
+3. Passou da cota do dia, o Google recusa os pedidos até o outro dia. Uma busca de lojas grande pode parar no meio.
+
+O **alerta de orçamento**, em **Faturamento › Orçamentos e alertas**, só avisa por e-mail: ele não para nada. O orçamento que trava o gasto não vale para o Maps.
 
 ### SerpApi
 

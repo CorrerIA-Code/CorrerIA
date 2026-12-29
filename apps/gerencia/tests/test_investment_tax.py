@@ -210,7 +210,7 @@ class TestRoutes(unittest.TestCase):
         state = s.get("/api/state")[2]
         self.assertEqual(state["investment_tax"], table())
         self.assertIn({"nome": "Imposto dos investimentos", "conferida": BUNDLED["updated"], "fonte": BUNDLED["source"]}, state["tables"])
-        self.assertEqual([t["nome"] for t in state["tables"]], ["Imposto dos investimentos", "Limite da educação no Imposto de renda", "Avisos dos bancos", "Feriados nacionais"])
+        self.assertEqual([t["nome"] for t in state["tables"]], ["Imposto dos investimentos", "Limite da educação no Imposto de renda", "Avisos dos bancos", "Feriados nacionais", "Hora mais cara da luz"])
         self.assertEqual({k: s.post("/api/tables/refresh", {})[2][k] for k in ("changed", "failed")}, {"changed": [], "failed": len(state["tables"])}, "sem internet, fica a que estava")
 
     def test_a_newer_one_is_used_at_once(self):

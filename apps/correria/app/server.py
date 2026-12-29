@@ -1,4 +1,4 @@
-"""CorrerIA: junta os apps da casa no WhatsApp (a API oficial da Meta), na Conversa e em qualquer IA com MCP. Cada app publica as suas
+"""CorrerIA: junta os apps da casa no WhatsApp (a API oficial da Meta), no Telegram, na Conversa e em qualquer IA com MCP. Cada app publica as suas
 ferramentas (share/<app>/correria.json), e as mudanças só acontecem depois do «sim» da pessoa.
 
 Dois servidores, só com a biblioteca padrão do Python:
@@ -43,7 +43,7 @@ from integrations import (
 )
 from services import (
     access, arrivals, coding, config, from_phone, government_emails, home_alerts,
-    house_search, messages, notices, outside_keys, parcel_tracking, parcels, public_door, round_steps, state,
+    house_search, messages, notices, outside_keys, parcel_tracking, parcels, public_door, round_steps, state, telegram_inbox,
 )
 from board import house
 from board import nasa
@@ -595,6 +595,9 @@ class Tela(Pedido):
             if p == "/api/pessoa":
                 whatsapp_account.salvar_pessoa(c.get("id"), c.get("numero"))
                 return self.enviar(200, state.estado())
+            if p.startswith("/api/telegram/"):
+                r = telegram_inbox.answer_screen(p, c)
+                return self.enviar(404, {"erro": "Não achei."}) if r is None else self.enviar(200, r or state.estado())
             if p == "/api/conferir":
                 whatsapp_account.conferir_conta()
                 return self.enviar(200, state.estado())
@@ -697,8 +700,8 @@ class Tela(Pedido):
             if p == "/api/fala/verificar":  # O Verificar de novo do Falar: os motores de fala para texto de novo
                 context.FALA.cache.clear()
                 return self.enviar(200, state.estado())
-            if p == "/api/registro/limpar":  # Só o da aba (WhatsApp ou MCP)
-                canal = "mcp" if c.get("canal") == "mcp" else "whatsapp"
+            if p == "/api/registro/limpar":  # Só o do lugar em que a pessoa está (WhatsApp, Telegram ou MCP)
+                canal = c["canal"] if c.get("canal") in ("mcp", "telegram") else "whatsapp"
                 with settings.TRAVA:
                     cv = messages.ler_conversas()
                     cv["registro"] = [r for r in cv["registro"] if messages.canal_de(r) != canal]
@@ -746,6 +749,7 @@ def main():
     threading.Thread(target=nasa.PHOTO.loop, daemon=True).start()
     threading.Thread(target=outside_mcp.MCPS.laco, daemon=True).start()
     threading.Thread(target=alexa_devices.ALEXA.laco, daemon=True).start()
+    telegram_inbox.INBOX.restart()
     cc = public_door.certificado()
     settings.log(f"CorrerIA {settings.VERSAO}: tela na porta {settings.PORTA}; webhook e MCP na porta {settings.PORTA_WEBHOOK} ({'https, ' + os.path.basename(cc[0]) if cc else 'http, sem certificado em ' + settings.SSL_DIR})")
     tela = Servidor(("0.0.0.0", settings.PORTA), Tela)

@@ -80,11 +80,11 @@ class HoraDeSair(Cenario):
     def test_para_antes_do_limite_gratis(self):
         S = self.S
         S.hora_de_sair({"local": "Clínica Aurora"})
-        self.assertEqual(S.cota_ler("google_transito"), {"usadas": 1, "limite": 4500, "restam": 4499})
+        self.assertEqual({k: S.google_quota.state("rotas")[k] for k in ("usadas", "limite", "restam")}, {"usadas": 1, "limite": 4500, "restam": 4499})
         self.assertEqual(S.cota_ler("google_lugar")["usadas"], 1)
         for _ in range(3):
             S.gravar_json(S.COTAS_API, {"google_transito": {"mes": S._mes_br(), "usadas": 4500, "limite": 4500, "restam": 0}})
-            self.erro({"local": "Clínica Aurora"}, "consultas grátis do Google deste mês acabaram")
+            self.erro({"local": "Clínica Aurora"}, "consultas do Google chegaram ao limite do mês. A Hora de sair volta no dia 1º")
         self.assertEqual(len(self.g.rotas), 1, "não pediu mais")
         self.hoje = "2026-12-01"
         S.hora_de_sair({"local": "Clínica Aurora"})
@@ -160,7 +160,7 @@ class SairPelaAPI(Servidor):
         self.assertNotIn("chave-google", json.dumps(a), "a chave do Google fica aqui")
         st, r = self.sair({"local": "Clínica Aurora"})
         self.assertEqual((st, r["minutos"], r["lugar"]), (200, 35, "Clínica Aurora"))
-        self.assertEqual(self.pede("GET", "/api/integracoes")[1]["google"]["sair"]["usadas"], 1)
+        self.assertEqual(self.pede("GET", "/api/integracoes")[1]["google"]["limites"][2]["usadas"], 1)
         self.assertEqual(self.sair({"local": "x"})[0], 400)
         self.assertEqual(self.sair(["x"])[0], 400)
         self.assertEqual(self.sair({"local": "Clínica Aurora"}, chave="errada")[0], 401)

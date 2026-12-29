@@ -32,7 +32,7 @@ export function cardCasa(e) {
   // O preço é o da Conta de luz do GerencIA e não aparece aqui: o lead e a frase dizem o que a pessoa ganha; o «Cada mudança espera o seu
   // sim» estava errado desde a 1.69.0 (a casa faz na hora; só trancas, alarme e portões esperam)
   return html`<section class="card" id="casa">${cab('casa', 'Casa')}
-      <div class="linha-sw"><div>${tituloLinha('luz', 'Mexer na casa')}<span>${!c.disponivel ? 'Só dentro do Home Assistant.' : 'Peça pela Conversa ou pelo WhatsApp, como "liga a luz da entrada": luzes, tomadas, cortinas, ar e cenas.'}</span></div>
+      <div class="linha-sw"><div>${tituloLinha('luz', 'Mexer na casa')}<span>${!c.disponivel ? 'Só dentro do Home Assistant.' : 'Peça pela Conversa, pelo WhatsApp ou pelo Telegram, como "liga a luz da entrada": luzes, tomadas, cortinas, ar e cenas.'}</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="casa" role="switch" aria-checked="${on}" aria-label="Mexer na casa"></button></div>
       ${on ? html`<div class="sub-op"><div class="sub-box"><p class="lead">Só o que está exposto ao Assist (no Home Assistant, <b>Configurações › Assistentes de voz › Expor</b>). Trancas, alarme e portões esperam o seu <b>sim</b>.</p></div></div>` : ''}</section>`;
 }

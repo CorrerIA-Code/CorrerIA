@@ -46,7 +46,7 @@ def texto_rondas(pessoa=None, agora=None):
             linhas.append(f"- {x['nome']} (por cômodo; {aviso}): " + ("; ".join(f"{c} {ha(u.get(c))}" for c in x.get("onde") or []) or "sem cômodos"))
     atras = round_steps.atrasadas_todas(disps, agora)
     linhas.append(("Atrasadas: " + "; ".join(a["nome"] + (f" ({a['onde']})" if a["onde"] else "") for a in atras) + ".") if atras else "Nenhuma ronda atrasada.")
-    linhas.append("Uma ronda se faz na tela do CorrerIA, pelo botão das Rondas da Conversa, ou no WhatsApp, mandando «ronda».")
+    linhas.append("Uma ronda se faz na tela do CorrerIA, pelo botão das Rondas da Conversa, ou no WhatsApp e no Telegram, mandando «ronda».")
     return "\n".join(linhas)
 
 
@@ -113,11 +113,11 @@ def texto_opcoes():
         "caixas_silencio": f"{c['falar_de']}-{c['falar_ate']}" if c["falar_de"] else "nunca",
         **{f"{prov}_{k}": v for prov in model_list.FIXOS if c[f"{prov}_chave"] for k, v in (("modelo", context.MODELOS.nome(prov, c[f"{prov}_modelo"])), ("mais_novo", c[f"{prov}_novo"]))
            if prov != "openrouter" or k == "modelo"},
-        "whatsapp": config.wa_ligado(c), "conector_mcp": c["mcp"], "pessoas_da_casa": [p["nome"] for p in home_assistant.pessoas_ha()],
+        "whatsapp": config.wa_ligado(c), "telegram": c["telegram_on"], "conector_mcp": c["mcp"], "pessoas_da_casa": [p["nome"] for p in home_assistant.pessoas_ha()],
         "aprovar_no_celular": c["aprovar"], "quem_aprova": _nomes_de(c["aprovar_para"]) or "quem conectou a IA", "listas_em_planilhas": c["planilhas_on"],
         **({"agendas_de_fora": [cloud_calendars.TIPOS[k].nome for k in context.AGENDAS.ligados()]} if context.AGENDAS.disponivel else {}),
         "emails_do_governo": context.EMAILS.escolhas()["on"],
-        "so_na_tela": "O Usar IA, o WhatsApp, o conector MCP (com o aviso de acesso estranho), o Aprovar no celular, a Conta do Google, a Conta do Outlook, o túnel, os tokens e os números das pessoas mudam só na tela."},
+        "so_na_tela": "O Usar IA, o WhatsApp, o Telegram (e quem conversa por ele), o conector MCP (com o aviso de acesso estranho), o Aprovar no celular, a Conta do Google, a Conta do Outlook, o túnel, os tokens e os números das pessoas mudam só na tela."},
         ensure_ascii=False)
 
 

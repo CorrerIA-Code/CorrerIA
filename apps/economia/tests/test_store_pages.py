@@ -5,9 +5,14 @@ preço da página do produto (nome pelo endereço, erro), busca do site (o núcl
 com página de ofertas na busca."""
 import gzip
 import json
+import sys
 import types
 
-from support import NOMES_VOCAB, Cenario, categoria
+from support import APP, NOMES_VOCAB, Cenario, categoria
+
+if APP not in sys.path:
+    sys.path.insert(0, APP)
+from shared import robots  # noqa: E402
 
 LD = '<script type="application/ld+json">{}</script>'
 
@@ -180,7 +185,7 @@ class Sitemap(Cenario):
         self.assertEqual(S.busca_catalogos(cfg, cats=["mercados"]), [])
         # a revisão: a página de produto do sitemap também passa pelo robots.txt da loja, e só http ou https
         n = len(self.lojas.pedidos_de("/mk/cafe-pilao"))
-        memo[self.o]["regras"] = S.robots_regras("User-agent: *\nDisallow: /mk/cafe-pilao\n")
+        memo[self.o]["regras"] = robots.parse_rules("User-agent: *\nDisallow: /mk/cafe-pilao\n")
         S.gravar_json(S.LOJAS_SITE, memo)
         self.assertEqual(S.busca_catalogos(cfg), [])
         self.assertEqual(len(self.lojas.pedidos_de("/mk/cafe-pilao")), n, "a página proibida nem é aberta")
@@ -287,7 +292,7 @@ class PaginasDeOfertas(Cenario):
         self.lojas.paginas["/promo/"] = (200, "<p>Ofertas válidas até 30/12/2099</p><div><h3>Arroz Tio João 5 kg</h3><b>R$ 24,90</b></div>", "text/html")
         ofs, _links = S.le_pagina_ofertas(b + "/promo/", [])
         self.assertEqual([o["produto"] for o in ofs], ["Arroz Tio João 5 kg"], "ainda vale")
-        self.assertIsNone(S.le_pagina_ofertas(b + "/promo/?x=1", S.robots_regras("User-agent: *\nDisallow: /promo/?x\n")))
+        self.assertIsNone(S.le_pagina_ofertas(b + "/promo/?x=1", robots.parse_rules("User-agent: *\nDisallow: /promo/?x\n")))
         self.ofertas({"categorias": [categoria("farmacias", [("farm-a", "A", 1.0)])]})
 
 

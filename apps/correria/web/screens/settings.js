@@ -30,6 +30,7 @@ import { airCard, keyCard, tavilyCard } from "./settings-services.js";
 import { pageReaderCard } from "./page-reader.js";
 import { trackingCard } from "./parcel-tracking.js";
 import { spotifySettingsCard } from "./spotify-settings.js";
+import { telegramCard } from "./telegram.js";
 
 // O pedido de uma IA para conectar, no alto das Opções e da Conversa; numa conversa com mensagens, embaixo da última, onde a tela abre
 export function pendentes(e) {
@@ -60,7 +61,7 @@ export function opcoes(e) {
   const aba = abasDe().some(([k]) => k === S.aba) ? S.aba : 'apps';
   const corpoDe = aba => aba === 'whatsapp' ? pedacos([cardWhatsApp(e), e.config.whatsapp ? pedacos([cardWebhook(e), cardPessoas(e), cardMensagens(e)]) : '']) : aba === 'mcp' ? pedacos([cardMcp(e), cardMcps(e)])
     : aba === 'dados' ? cardDados(e) : aba === 'aparencia' ? pedacos([cardTema(), cardCor(e)]) : aba === 'opcoes' ? pedacos([cardQuadro(e), cardProcurar(e), e.ia_on !== false ? pedacos([cardResumo(e), cardRondas(e), cardConversas()]) : '', cardAvisos(e), cardTelaCheia(e), cardAcesso(), cardAtalho(e), cardAprovar(e)])
-      : pedacos([cardApps(e), cardIA(e), e.ia_on !== false ? pedacos([cardMemoria(), cardFalar(e), cardUso(e)]) : '', cardChave(e, 'gemini'), cardChave(e, 'claude'), cardChave(e, 'chatgpt'), cardChave(e, 'openrouter'), cardCentral(e), tavilyCard(e), pageReaderCard(e), airCard(e), keyCard(e, 'safe_browsing'), cardCasa(e), cardCaixas(e), cardVoz(e), cardAlexa(e), cardProgramar(e), cardCelular(e), e.cheia && e.youtube && e.youtube.ligado ? cardYouTube(e) : '', spotifySettingsCard(e), cardNotebook(e), cardGoogle(e), cardOutlook(e), trackingCard(e), cardSensores(e)]);  // Sem a IA, some o que é dela; O YouTube
+      : pedacos([cardApps(e), cardIA(e), e.ia_on !== false ? pedacos([cardMemoria(), cardFalar(e), cardUso(e)]) : '', cardChave(e, 'gemini'), cardChave(e, 'claude'), cardChave(e, 'chatgpt'), cardChave(e, 'openrouter'), cardCentral(e), telegramCard(e), tavilyCard(e), pageReaderCard(e), airCard(e), keyCard(e, 'safe_browsing'), cardCasa(e), cardCaixas(e), cardVoz(e), cardAlexa(e), cardProgramar(e), cardCelular(e), e.cheia && e.youtube && e.youtube.ligado ? cardYouTube(e) : '', spotifySettingsCard(e), cardNotebook(e), cardGoogle(e), cardOutlook(e), trackingCard(e), cardSensores(e)]);  // Sem a IA, some o que é dela; O YouTube
   // Com algo escrito na busca, os cartões de todas as abas, um embaixo do outro, e o filtro pelo texto de cada um
   const busca = !!semAcento(buscaTxt('config'));
   // Por um instante (S.cfgTodas), os cartões de todas as abas, e o Abrir tudo e o Fechar tudo tocam em todos

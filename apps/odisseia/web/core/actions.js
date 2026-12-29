@@ -20,7 +20,7 @@ import { novDe, novNovas, porNov } from "../screens/more.js";
 import { BIB_SIT, NOME_LOJA, carregarBib, carregarPre, vigiarLojas } from "../screens/prices.js";
 import { carregarNov, novVisto, vigiarNov } from "../screens/research.js";
 import { VISTOS, streamOn, unicas } from "../screens/search.js";
-import { lerAss, pedirGrupoAss, porAss, procuraAss, titulosN } from "../screens/settings-data.js";
+import { lerAss, pedirGrupoAss, porAss, procuraAss, refreshTables, titulosN } from "../screens/settings-data.js";
 import { vigiarKindle } from "../screens/settings-integrations.js";
 import { cadaT } from "../screens/settings-options.js";
 import { VENDO, salvarNota } from "../screens/title-sheet.js";
@@ -692,6 +692,7 @@ export const ACOES = {
     travar(el);
     try { S.e.gb = (await api.post('googlebooks', { chave: v })).gb; S.trocarGB = false; toast('Chave do Google Books funcionando.'); render(); } catch (err) { el.disabled = false; toast(err.message); }
   },
+  'tables-refresh': refreshTables,
   'gb-trocar': () => { S.trocarGB = true; render(); },
   'gb-cancelar': () => { S.trocarGB = false; render(); },
   'gb-apagar': async () => { try { S.e.gb = (await api.post('googlebooks', { chave: '' })).gb; render(); } catch (err) { toast(err.message); } },

@@ -120,7 +120,7 @@ class LiveTablesTest(unittest.TestCase):
 
 # As que não vêm do governo; as frases dos bancos não estão em página nenhuma: a fonte é a própria tabela, no GitHub
 SOURCES = {"ai-prices.json": r"^https://platform\.claude\.com/", "airports.json": r"^https://ourairports\.com/", "home-limits.json": r"^https://www\.epa\.gov/",
-           "holidays.json": r"^https://brasilapi\.com\.br/", "service-addresses.json": r"^https://github\.com/CorrerIA-Code/\.github/", "bank-notices.json": r"^https://github\.com/CorrerIA-Code/\.github/"}
+           "holidays.json": r"^https://brasilapi\.com\.br/", "service-addresses.json": r"^https://github\.com/CorrerIA-Code/\.github/", "google-limits.json": r"^https://developers\.google\.com/", "bank-notices.json": r"^https://github\.com/CorrerIA-Code/\.github/"}
 
 
 class BundledTest(unittest.TestCase):

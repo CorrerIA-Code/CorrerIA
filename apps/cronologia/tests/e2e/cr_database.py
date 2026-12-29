@@ -57,7 +57,7 @@ def main():
                 check(not errs, f"{w} px: no page errors {errs[:3]}")
                 ctx.close()
         def certo(pg, a, w):
-            linhas = a.locator("#dados .opts li"); ultima = linhas.last
+            linhas = a.locator("#dados .panel").first.locator(".opts li"); ultima = linhas.last
             check(ultima.locator("b").inner_text().strip() == "Banco de dados (SQLite)" and ultima.locator("a.btn").inner_text().strip() == "Baixar banco", f"{w} px: Baixar banco is the last line of Exportar")
             check(ultima.locator(".ot span").inner_text().strip() == "Para consultar num programa de banco de dados, como o DB Browser. O Importar não lê este arquivo.", f"{w} px: and says what it is for")
             r = a.evaluate(BOTOES)

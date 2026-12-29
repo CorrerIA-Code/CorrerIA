@@ -64,7 +64,7 @@ async def main():
         print(heads)
         check(all(heads[t] for t in heads), "every Mais tab opens with icon headings")
         check(heads["Família"] == ["Pessoas e pets", "Dias fora"], f"Família: the people and the days away (1.162.0) ({heads['Família']})")
-        check(heads["Dados"] == ["Exportar", "Backup na pasta share", "Apagados", "Importar", "Versões anteriores", "Onde ficam os dados", "Começar do zero"], "Dados in sections")
+        check(heads["Dados"] == ["Exportar", "Backup na pasta share", "Apagados", "Tabelas", "Importar", "Versões anteriores", "Onde ficam os dados", "Começar do zero"], "Dados in sections")
         # The settings under Placar (so the card folds), then the deméritos
         check(heads["Pontuação"] == ["Deméritos", "Valem pontos"], f"Mais › Pontuação: the deméritos and what is worth points (1.155.0: the Placar went to Opções) ({heads['Pontuação']})")
         # The CorrerIA with the apps of the family, before the AI; The MemorIA before it

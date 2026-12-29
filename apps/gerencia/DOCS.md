@@ -186,7 +186,7 @@ Na despesa da categoria **Saúde** ou **Educação** (ou de uma sua com um desse
 
 - O cartão **Imposto de renda** fica em **Relatório › Financeiro** e no PDF: por pessoa, o total que abate, quanto falta para o limite da educação e o que está sem o CPF ou CNPJ. Entra só o que já foi pago.
 - De janeiro a maio, o cartão mostra os gastos do ano passado; depois, os deste ano. O ano se troca nos **Filtros**.
-- As regras são as da Receita. A saúde não tem limite. A educação abate até um limite por pessoa: R$ 3.561,50 nos gastos de 2026. O limite de cada ano vem de uma tabela, que o GerencIA busca toda semana: veja o dia dela em **Mais › Configurações › Dados › Tabelas**. No ano em que a Receita não publicou o limite, a conta usa o do ano anterior, e o cartão avisa. Remédio e vacina de farmácia, idiomas, material, uniforme e transporte não abatem. Confira na [página da Receita](https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/preenchimento/manual-mir/pagamentos-ou-doacoes/despesas-dedutiveis).
+- As regras são as da Receita. A saúde não tem limite. A educação abate até um limite por pessoa: R$ 3.561,50 nos gastos de 2026. O limite de cada ano vem de uma tabela, que o GerencIA busca todo dia: veja o dia dela em **Mais › Configurações › Dados › Tabelas**. No ano em que a Receita não publicou o limite, a conta usa o do ano anterior, e o cartão avisa. Remédio e vacina de farmácia, idiomas, material, uniforme e transporte não abatem. Confira na [página da Receita](https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/preenchimento/manual-mir/pagamentos-ou-doacoes/despesas-dedutiveis).
 - Num fixo, **Salvar todos os meses** marca também os já lançados. Numa compra parcelada, vale para todas as parcelas.
 - Quem escolhe o desconto simplificado não usa esses gastos. Guarde os recibos. O CPF ou CNPJ fica só na tela: a IA não vê.
 
@@ -627,12 +627,14 @@ Em **Mais › Configurações › Integrações › Conta de luz**, o GerencIA l
 
 Na **tarifa branca**, a luz custa mais em 3 horas seguidas dos dias úteis, no começo da noite, tem um preço do meio pouco antes e pouco depois, e é mais barata no resto, no fim de semana e no feriado.
 
-Ligue **Comparar com a luz por horário** no cartão e escolha a **Distribuidora**. A **Hora mais cara** já vem com a dela: confira na sua conta. O GerencIA refaz os últimos 3 meses inteiros e mostra quanto você pagaria em cada tarifa. Até 2% de diferença, dá quase na mesma.
+Ligue **Comparar com a luz por horário** no cartão e escolha a **Distribuidora**. A **Hora mais cara** já vem da lista da ANEEL: confira na sua conta e, se for outra, escolha a certa. A sua sempre vale por cima da lista. O GerencIA refaz os últimos 3 meses inteiros e mostra quanto você pagaria em cada tarifa. Até 2% de diferença, dá quase na mesma.
 
 - Precisa do medidor geral, do preço do kWh e de pelo menos um mês inteiro guardado no Home Assistant.
 - É uma estimativa: o preço oficial vem sem os impostos. Com placa solar, olhe com cuidado: a compensação não entra na conta.
 - Para mudar de tarifa, peça à distribuidora, que tem até 30 dias. Dá para voltar. Quem tem a tarifa social não pode ter a branca.
-- As horas de cada distribuidora são de dezembro de 2026 e podem mudar. O GerencIA pergunta à ANEEL só o nome da distribuidora.
+- A hora de cada distribuidora vem da tabela **Hora mais cara da luz**, que o GerencIA busca todo dia. O cartão diz o dia em que a lista foi lida, e **Mais › Configurações › Dados › Tabelas** tem a fonte e o **Atualizar agora**.
+- A hora pode mudar junto com a tarifa. Quando a da sua distribuidora muda, um aviso no **Agora** leva ao cartão. Confira na conta de luz e toque em **Já conferi**, ou escolha a hora nova.
+- O GerencIA pergunta à ANEEL só o nome da distribuidora.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/hourglass.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Salário por hora
 
@@ -781,7 +783,7 @@ Desligada, somem o **Ler com IA**, o **Ler recibo**, o **Falar**, a **Conversa**
 ### Uma IA para cada uso
 
 - **Para conversar**: a Conversa, o Colar mensagem, o Falar e as páginas que o GerencIA abre (preços, ofertas, benefícios).
-- **Para ler fotos e PDFs**: faturas, prints, fotos e PDFs, no Ler com IA, na Conversa e pelo WhatsApp. Começa **Igual à de conversar**.
+- **Para ler fotos e PDFs**: faturas, prints, fotos e PDFs, no Ler com IA, na Conversa e pelo WhatsApp ou pelo Telegram. Começa **Igual à de conversar**.
 - **Para pesquisar na internet**: a busca na web das assinaturas em promoção. Começa **Igual à de conversar**. Pelo Home Assistant, a IA precisa da busca na web ligada lá.
 
 «Padrão do Home Assistant» usa a IA preferida de lá, em **Configurações > Sistema > Geral**. Assim uma IA mais barata, como o Claude Haiku ou o Gemini Flash-Lite, conversa, e uma mais caprichada, como o Claude Sonnet, lê as fotos. **Verificar de novo** confere se a IA está pronta.
@@ -850,10 +852,10 @@ Embaixo do custo, uma nota diz de que mês são os preços usados na conta.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/ligar-correria.webp" width="260" alt="O cartão CorrerIA"></p>
 
-O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o GerencIA sem abrir o GerencIA: «quanto gastei com mercado em outubro?», «o que vence esta semana?», «paguei a internet».
+O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp, no Telegram e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o GerencIA sem abrir o GerencIA: «quanto gastei com mercado em outubro?», «o que vence esta semana?», «paguei a internet».
 
 1. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**. Começa desligado e não depende do **Usar IA**: quem pensa é a IA do CorrerIA ou a IA conectada a ele.
-2. No CorrerIA, conecte o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o GerencIA sozinho.
+2. No CorrerIA, conecte o Telegram, o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o GerencIA sozinho.
 
 - As mudanças seguem as mesmas regras da tela e aparecem nela na hora. Mudar ou apagar o que já existe espera o seu **Sim**.
 - O CorrerIA só recebe o que está ligado aqui. Se você pedir algo desligado, a resposta diz onde ligar.

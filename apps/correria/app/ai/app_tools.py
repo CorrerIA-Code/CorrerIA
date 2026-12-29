@@ -26,7 +26,7 @@ from board import energy
 
 SO_TEXTO = "Por enquanto eu entendo texto, áudio, foto e PDF."
 NAO_LE = "Esse tipo de arquivo eu ainda não leio. Mande uma foto ou um PDF."
-ROTULO = {"image": "foto", "document": "arquivo", "audio": "áudio"}
+ROTULO = {"image": "foto", "document": "arquivo", "audio": "áudio", "other": "outro tipo de mensagem"}
 LIGAR_APPS = "Em cada módulo, ligue Mais › Configurações › Integrações › CorrerIA."
 SEM_APP = f"Nenhum módulo ligado. {LIGAR_APPS}"
 CASA = house_assist.Casa(depois(home_assistant, "ha_get"), depois(home_assistant, "ha_post"), settings.log, lambda m: home_assistant.ha_texto("/template", {"template": m}),
@@ -74,7 +74,7 @@ MUDAR_QUADRO_F = {"nome": "mudar_quadro", "titulo": "Mudar o Quadro", "grava": T
 RONDAS_F = {"nome": "rondas", "titulo": "Rondas da casa", "grava": False, "apaga": False,
             "descricao": "As rondas do CorrerIA (os roteiros pelos módulos: a da casa, por cômodo, a da semana, a das finanças…): quando foi a "
                          "última vez de cada uma (de cada cômodo, numa por cômodo), o aviso de cada uma e as que estão atrasadas. Só lê: uma "
-                         "ronda se faz na tela do CorrerIA, pelo botão das Rondas da Conversa, ou no WhatsApp, mandando «ronda».",
+                         "ronda se faz na tela do CorrerIA, pelo botão das Rondas da Conversa, ou no WhatsApp e no Telegram, mandando «ronda».",
             "entrada": {"type": "object", "properties": {}, "additionalProperties": False}}
 # Ver e apagar as frases da Memória da IA (guardar é o correria_lembrar)
 LEMBRANCAS_F = {"nome": "lembrancas", "titulo": "Memória da IA", "grava": False, "apaga": False,
@@ -85,7 +85,8 @@ ESQUECER_F = {"nome": "esquecer", "titulo": "Apagar da Memória da IA", "grava":
               "descricao": "Apaga uma frase da Memória da IA da casa: pelo número de correria_lembrancas ou por um trecho dela.",
               "entrada": {"type": "object", "properties": {"frase": {"type": "string", "description": "O número da frase, ou um trecho dela."}},
                           "required": ["frase"], "additionalProperties": False}}
-# Ficam só na tela, de propósito, sem ferramenta: o token da Meta, a chave secreta, os números das pessoas, ligar o WhatsApp, o conector MCP
+# Ficam só na tela, de propósito, sem ferramenta: o token da Meta, a chave secreta, os números das pessoas, ligar o WhatsApp, o Telegram (o token, a chave
+# e quem conversa), o conector MCP
 # e o túnel, aprovar ou tirar uma IA conectada (e o Só ver dela), o registro, a IA de cada uso, o Testar no meu celular, restaurar, importar
 # e começar do zero.
 _SEM_ARGS = {"type": "object", "properties": {}, "additionalProperties": False}
@@ -101,7 +102,7 @@ OPCOES_F = {"nome": "opcoes", "titulo": "Opções do CorrerIA", "grava": False, 
 MUDAR_OPCOES_F = {"nome": "mudar_opcoes", "titulo": "Mudar opções do CorrerIA", "grava": True, "apaga": False,
                   "descricao": "Muda opções do CorrerIA (só o que for mandado): casa (o Home Assistant como mais um módulo), sensores, "
                                "tela_cheia (o botão da Tela cheia, com o painel do CronologIA), youtube (o YouTube da Tela cheia), visita_em_casa (o botão Visita da Tela cheia), com_visita (há visita agora: o dinheiro, os remédios e as contas saem da Tela cheia até a meia-noite; false quando ela vai embora) e rondas (as Rondas: o botão, o aviso e a ronda "
-                               "pelo WhatsApp), quadros (as listas de sensores dos Gráficos e da Tela cheia), desligadas de início, "
+                               "pelo WhatsApp e pelo Telegram), quadros (as listas de sensores dos Gráficos e da Tela cheia), desligadas de início, "
                                "procurar_na_casa_toda (a tela Procurar, um campo só que procura em todos os módulos), mandar_do_celular (o que se compartilha do celular vai para um módulo), apagar_conversas_dias (as conversas paradas há mais dias que isso saem na hora: de 1 a 3650; 0 = nunca), "
                                "recolher_minutos (em quantos minutos sem uso a Conversa recolhe na Tela cheia: de 1 a 120), "
                                "resumo_do_dia, resumo_da_semana, horario_resumo, resumo_para, horario_rondas e rondas_para (o aviso das "

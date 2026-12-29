@@ -11,7 +11,7 @@ from ai import answer, mcp_server, providers, screen_chat
 import context
 from data import store, tables
 from integrations import alexa_devices, home_assistant, sensors
-from services import coding, config, from_phone, government_emails, house_search, messages, notices, outside_keys, parcel_tracking, public_door, round_steps
+from services import coding, config, from_phone, government_emails, house_search, messages, notices, outside_keys, parcel_tracking, public_door, round_steps, telegram_inbox
 import settings
 from board import catalog
 from board import nasa
@@ -98,6 +98,7 @@ def estado(chave=None):
         # O YouTube da Tela cheia (ligado) e a chave da busca (só o fim, ••••1234)
         "youtube": dict({"ligado": c["youtube_on"], "chave": config._fim(c["youtube_chave"])},
                         **({"cota": context.YT.cota_hoje(settings.agora_iso()[:10])} if c["youtube_chave"] else {})),
+        "telegram": telegram_inbox.on_screen(c, reg),
         "spotify": {"on": c["spotify_on"]}, "air": context.AIR.card(), "services": outside_keys.card(c), "tavily": context.TAVILY.card(),
         "leitor": context.CENTRAL.pages.card(c, [{"nome": u["nome"], "hoje": u["hoje"]} for u in context.CENTRAL.usado() if u["servico"] == "pagina" and u["hoje"]]),
         "graficos": {"ordem": c["graficos_ordem"], "ocultos": c["graficos_ocultos"]},

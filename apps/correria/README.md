@@ -21,7 +21,7 @@
 <table>
 <tr>
 <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/message-circle.svg" width="22" align="left" alt=""> <b>Conversa</b><br>Pergunte e peça a qualquer módulo. Mudar ou apagar espera o seu <b>Sim</b>.</td>
-<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/smartphone.svg" width="22" align="left" alt=""> <b>WhatsApp e outras IAs</b><br>O Claude, o ChatGPT e o Gemini também conversam com os módulos, pelo MCP.</td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/smartphone.svg" width="22" align="left" alt=""> <b>WhatsApp, Telegram e outras IAs</b><br>O Claude, o ChatGPT e o Gemini também conversam com os módulos, pelo MCP.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/camera.svg" width="22" align="left" alt=""> <b>Foto, PDF e áudio</b><br>Mande a nota, o convite ou a fatura: vai para o módulo do assunto.</td>

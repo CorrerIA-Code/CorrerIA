@@ -6,11 +6,13 @@
 /correria/app/shared/app_link.py
 /correria/app/shared/app_version.py
 /correria/app/shared/database.py
+/correria/app/shared/google_limits.py
 /correria/app/shared/http_app.py
 /correria/app/shared/internet.py
 /correria/app/shared/late_call.py
 /correria/app/shared/live_tables.py
 /correria/app/shared/manual.py
+/correria/app/shared/misnamed_files.py
 /correria/app/shared/moved_app.py
 /correria/app/shared/nfce.py
 /correria/app/shared/only_once.py
@@ -29,6 +31,7 @@
 /correria/app/shared/ws_ha.py
 /correria/app/tables/ai-prices.json
 /correria/app/tables/airports.json
+/correria/app/tables/google-limits.json
 /correria/app/tables/home-limits.json
 /correria/app/tables/service-addresses.json
 /correria/app/www/accessibility.js
@@ -63,6 +66,8 @@
 /correria/tests/screen_reader.py
 /correria/tests/screen_ruler.py
 /correria/tests/test_manual.py
+/correria/tests/test_misnamed_files.py
+/correria/tests/test_misnamed_memory.py
 /correria/tests/test_node.py
 /correria/tests/test_release_notes.py
 /correria/tests/test_site_apps.py
@@ -193,6 +198,7 @@
 /cronologia/rootfs/app/shared/ws.js
 /cronologia/rootfs/app/shared/zip.js
 /cronologia/rootfs/app/tables/allergens.json
+/cronologia/rootfs/app/tables/domestic-worker.json
 /cronologia/rootfs/app/tables/holidays.json
 /cronologia/rootfs/app/tables/vaccines.json
 /cronologia/tests/_page.mjs
@@ -252,6 +258,7 @@
 /economia/app/shared/app_version.py
 /economia/app/shared/central_ai.py
 /economia/app/shared/database.py
+/economia/app/shared/google_limits.py
 /economia/app/shared/http_app.py
 /economia/app/shared/internet.py
 /economia/app/shared/late_call.py
@@ -273,6 +280,7 @@
 /economia/app/shared/voice_input.py
 /economia/app/shared/ws_ha.py
 /economia/app/tables/allergens.json
+/economia/app/tables/google-limits.json
 /economia/app/tables/medicine-icms.json
 /economia/app/tables/popular-pharmacy.json
 /economia/app/www/fonts/OFL.txt
@@ -304,6 +312,7 @@
 /economia/tests/screen_ruler.py
 /economia/tests/test_conversation_names.py
 /economia/tests/test_manual.py
+/economia/tests/test_misnamed_memory.py
 /economia/tests/test_node.py
 /economia/tests/test_open_facts.py
 /economia/tests/test_release_notes.py
@@ -344,6 +353,7 @@
 /gerencia/app/shared/late_call.py
 /gerencia/app/shared/live_tables.py
 /gerencia/app/shared/manual.py
+/gerencia/app/shared/misnamed_files.py
 /gerencia/app/shared/moved_app.py
 /gerencia/app/shared/only_once.py
 /gerencia/app/shared/pdf.py
@@ -363,6 +373,7 @@
 /gerencia/app/tables/holidays.json
 /gerencia/app/tables/income-tax.json
 /gerencia/app/tables/investment-tax.json
+/gerencia/app/tables/peak-hours.json
 /gerencia/app/www/accessibility.js
 /gerencia/app/www/fold-all.js
 /gerencia/app/www/fonts/OFL.txt
@@ -396,6 +407,8 @@
 /gerencia/tests/screen_ruler.py
 /gerencia/tests/test_conversation_names.py
 /gerencia/tests/test_manual.py
+/gerencia/tests/test_misnamed_files.py
+/gerencia/tests/test_misnamed_memory.py
 /gerencia/tests/test_node.py
 /gerencia/tests/test_release_notes.py
 /gerencia/tests/test_rendered_page.py
@@ -438,8 +451,11 @@
 /inventaria/app/shared/app_version.py
 /inventaria/app/shared/central_ai.py
 /inventaria/app/shared/database.py
+/inventaria/app/shared/google_limits.py
 /inventaria/app/shared/http_app.py
+/inventaria/app/shared/internet.py
 /inventaria/app/shared/late_call.py
+/inventaria/app/shared/live_tables.py
 /inventaria/app/shared/manual.py
 /inventaria/app/shared/moved_app.py
 /inventaria/app/shared/nfce.py
@@ -457,6 +473,7 @@
 /inventaria/app/shared/strip_ids.py
 /inventaria/app/shared/usage_days.py
 /inventaria/app/shared/ws_ha.py
+/inventaria/app/tables/google-limits.json
 /inventaria/app/web/accessibility.js
 /inventaria/app/web/fold-all.js
 /inventaria/app/web/fonts/OFL-Caveat.txt
@@ -481,6 +498,7 @@
 /inventaria/tests/screen_ruler.py
 /inventaria/tests/test_conversation_names.py
 /inventaria/tests/test_manual.py
+/inventaria/tests/test_misnamed_memory.py
 /inventaria/tests/test_node.py
 /inventaria/tests/test_open_facts.py
 /inventaria/tests/test_release_notes.py
@@ -661,6 +679,7 @@
 /odisseia/app/shared/app_version.py
 /odisseia/app/shared/central_ai.py
 /odisseia/app/shared/database.py
+/odisseia/app/shared/google_limits.py
 /odisseia/app/shared/http_app.py
 /odisseia/app/shared/internet.py
 /odisseia/app/shared/live_tables.py
@@ -678,6 +697,7 @@
 /odisseia/app/shared/speech_text.py
 /odisseia/app/shared/usage_estimate.py
 /odisseia/app/shared/ws_ha.py
+/odisseia/app/tables/google-limits.json
 /odisseia/app/tables/service-addresses.json
 /odisseia/app/www/accessibility.js
 /odisseia/app/www/fold-all.js
@@ -712,6 +732,7 @@
 /odisseia/tests/screen_ruler.py
 /odisseia/tests/test_conversation_names.py
 /odisseia/tests/test_manual.py
+/odisseia/tests/test_misnamed_memory.py
 /odisseia/tests/test_node.py
 /odisseia/tests/test_release_notes.py
 /odisseia/tests/test_site_apps.py

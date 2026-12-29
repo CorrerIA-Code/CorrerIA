@@ -12,7 +12,7 @@ class MemoriaIA(Servidor):
         self.assertEqual(self.pede("GET", "/api/memoria-ia"), (200, {"lista": [], "max": 60}))
         st, r = self.pede("POST", "/api/memoria-ia", {"acao": "nova", "texto": "  O café é   sempre o da marca azul "}, cab={"X-Remote-User-Display-Name": "Ana"})
         self.assertEqual((st, [(x["texto"], x["app"], x["quem"]) for x in r["lista"]]), (200, [("O café é sempre o da marca azul", "EconomIA", "Ana")]))
-        arq = os.path.join(self.pasta, "familia", "ai_memory.json")
+        arq = os.path.join(self.pasta, "familia", "memoria_ia.json")
         self.assertTrue(os.path.exists(arq), "na pasta share da casa, ao lado da pasta do app")
         with open(arq, encoding="utf-8") as f:
             self.assertEqual(json.load(f)["lista"][0]["texto"], "O café é sempre o da marca azul")

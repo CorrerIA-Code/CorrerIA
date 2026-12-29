@@ -115,6 +115,19 @@ describe("Opções › Dia da diarista", () => {
     assert.deepEqual(salvou.map((x) => x.valor), [200, 0]);
   });
 
+  it("o dia da guia: o da tabela em cinza, o da pessoa, e o que não é um dia", async () => {
+    const app = await novoApp(LIGADO);
+    const salvou = [];
+    app._saveAppPrefs = (p) => salvou.push(p.diarista.dia);
+    const muda = (value) => fire(app._renderDiaristaOpcoes(), "Vencimento da guia do eSocial", "change", campo(value));
+    assert.match(text(app._renderDiaristaOpcoes()), /Vencimento da guia do eSocial Vazio, vale o dia da lei\./);
+    muda("7");
+    muda("");
+    muda("31");
+    assert.deepEqual(salvou, [7]);
+    assert.match(app.avisos[0][0], /de 1 a 28/);
+  });
+
   it("sem o GerencIA e sem o EconomIA: o que ligar antes", async () => {
     const app = await novoApp(LIGADO, { semEconomia: true });
     app._home = { ...app._home, gerencia: { ligado: false } };

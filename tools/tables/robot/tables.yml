@@ -1,4 +1,4 @@
-# O robô das tabelas: todo dia, os preços das IAs; na quarta, a lista da Farmácia Popular e a vigia das outras, que abre uma issue quando a página oficial muda.
+# O robô das tabelas: todo dia, os preços das IAs e as páginas que não responderam nos dias de antes; na quarta, tudo. Abre uma issue quando uma página oficial muda.
 # Mora em .github/workflows/tables.yml do repositório CorrerIA-Code/.github; a fonte dele é o tools/tables/robot do CorrerIA-Code/CorrerIA.
 name: CorrerIA - Tables
 
@@ -21,6 +21,8 @@ jobs:
     permissions:
       contents: write # o commit das tabelas
       issues: write # o aviso do que mudou
+    outputs:
+      late: ${{ steps.late.outputs.late }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,20 +30,21 @@ jobs:
       # À mão, tudo
       - name: Choose what to read
         run: |
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(date -u +%u)" != 3 ]; then echo "ONLY=--only ai-prices" >> "$GITHUB_ENV"; fi
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(date -u +%u)" != 3 ]; then echo "DAILY=--daily" >> "$GITHUB_ENV"; fi
       - name: Install pdftotext
-        if: env.ONLY == ''
+        if: env.DAILY == '' || hashFiles('tables/pending.json') != ''
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends poppler-utils
       # Lê a internet sem nenhuma chave por perto: o token só existe nos dois passos de baixo
       - name: Read the official pages
         run: |
-          python3 robot/update.py --tables tables --out "$RUNNER_TEMP/robot" $ONLY
+          python3 robot/update.py --tables tables --out "$RUNNER_TEMP/robot" $DAILY
           cat "$RUNNER_TEMP/robot/summary.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Open the issues
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          ASSIGNEE: diegozapella1990 # o dono: o GitHub avisa por e-mail
         run: python3 robot/issues.py "$RUNNER_TEMP/robot/issues.json"
       - name: Save the tables
         env:
@@ -51,6 +54,39 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -F "$RUNNER_TEMP/robot/message.txt"
           git -c credential.helper='!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f' push -q origin "HEAD:$GITHUB_REF_NAME"
-      - name: Report what could not be read
+      - name: Close the issue of a robot that works again
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          if [ -s "$RUNNER_TEMP/robot/failed.txt" ]; then cat "$RUNNER_TEMP/robot/failed.txt"; exit 1; fi
+          gh issue list --repo "$GITHUB_REPOSITORY" --app github-actions --json number,title --jq '.[] | select(.title == "O robô das tabelas quebrou") | .number' |
+            while read -r number; do gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "A rodada voltou a funcionar."; done
+      # Só os sites que não respondem há 7 dias, que já têm a issue deles; antes disso, ficam no resumo
+      - name: Report what could not be read
+        id: late
+        run: |
+          if [ -s "$RUNNER_TEMP/robot/failed.txt" ]; then echo "late=yes" >> "$GITHUB_OUTPUT"; cat "$RUNNER_TEMP/robot/failed.txt"; exit 1; fi
+
+  # O programa quebrou, faltou permissão ou passou do tempo: uma issue, enquanto não voltar. Sem o programa do robô, que pode ser quem quebrou
+  broken:
+    name: Tell that the robot broke
+    needs: update
+    if: always() && needs.update.result != 'success' && needs.update.outputs.late != 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open the issue
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ASSIGNEE: diegozapella1990
+        run: |
+          title="O robô das tabelas quebrou"
+          if gh issue list --repo "$GITHUB_REPOSITORY" --app github-actions --json title --jq '.[].title' | grep -qxF "$title"; then exit 0; fi
+          body="A rodada parou no meio: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+
+          As casas continuam com as tabelas de antes. O robô tenta de novo amanhã, e esta issue se fecha sozinha quando ele voltar.
+
+          **O que fazer:** abra a rodada e veja em que passo ela parou."
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body" --assignee "$ASSIGNEE" ||
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"

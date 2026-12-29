@@ -1,11 +1,15 @@
 """A régua da família (tests/screen_ruler.py) no CorrerIA: cada tela com nomes de 60 letras, em 320, 390 e 1280 px, nos dois temas."""
 import json, os, sys, time, unittest
 from datetime import datetime
+from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from screen_ruler import Regua
 from tests.test_screen_states import Base
 from tests import test_screen as T
-from tests.base import remover
+from tests.base import pasta_temp, remover
+from tests.fake_telegram import TOKEN
+from integrations import telegram_account
+from services import telegram_inbox
 
 S = T.S
 C = "window.CORRERIA_TESTE"
@@ -24,13 +28,24 @@ TELAS = [("Conversa", vai("conversa")), ("Agora", vai("agora")), ("Conversas", v
 
 
 class ReguaDaFamilia(Base):
+    def telegram(self):
+        """O bot com uma pessoa ligada e outra por ligar; ninguém escuta o Telegram de verdade."""
+        account = telegram_account.TelegramAccount(os.path.join(pasta_temp(self), "telegram.json"), lambda: "http://127.0.0.1:9", S.log)
+        account._write({"token": TOKEN, "bot": {"id": 1, "username": "casa_de_exemplo_da_ana_e_do_beto_bot", "name": "Casa de Exemplo"}, "people": {"person.ana": {"id": 1, "name": "Ana Exemplo de Oliveira Sobrenome"}}})
+        for target, name, value in ((S.context, "TELEGRAM", account), (telegram_inbox.INBOX, "listen", lambda *a: None)):
+            p = mock.patch.object(target, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+        S.salvar_config({"telegram_on": True})
+
     def test_todas_as_telas(self):
         self.publicar_app()
         em = datetime.now().replace(microsecond=0).isoformat()
         # O MCP com um pedido, duas IAs conectadas (a escolha em cada uma) e o Desconectar todas
         # A Tela cheia, o Spotify e o Leitor de página ligados: as chaves dela em Opções e os cartões deles, com os passos, em Integrações
         S.salvar_config({"mcp": True, "cheia": True, "spotify_on": True, "reader_on": True})
-        self.addCleanup(S.salvar_config, {"cheia": False, "spotify_on": False, "reader_on": False})
+        self.addCleanup(S.salvar_config, {"cheia": False, "spotify_on": False, "reader_on": False, "telegram_on": False})
+        self.telegram()
         panel = os.path.join(S.SHARE_DIR, "cronologia", "integracao.json")
         os.makedirs(os.path.dirname(panel), exist_ok=True)
         with open(panel, "w", encoding="utf-8") as f:

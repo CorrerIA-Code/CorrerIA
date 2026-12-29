@@ -19,6 +19,7 @@ from integrations import card_purchases, home_assistant, open_finance, unread_pu
 from services import savings_tips
 import settings
 from shared import ws_ha
+from shared import misnamed_files
 from shared import safe_files
 import contextlib
 
@@ -510,7 +511,9 @@ def _email_ligado():
 
 ESCUTA = emails.Escuta(settings.HA_WS, settings.TOKEN, email_chegou, _email_ligado, settings.log) if settings.TOKEN else None
 # Sem o Home Assistant, a caixa de entrada aberta daqui, com a senha de app digitada na tela (mailbox.py)
-CAIXAS = mailbox.Caixas(os.path.join(settings.DATA_DIR, "mailbox.json"), lambda t: safe_files.gravar(CAIXAS.arq, t, 0o600), settings.log)
+CAIXAS_ARQ = os.path.join(settings.DATA_DIR, "caixa_email.json")
+misnamed_files.take_back(CAIXAS_ARQ, os.path.join(settings.DATA_DIR, "mailbox.json"), mailbox.join_accounts, log=settings.log)
+CAIXAS = mailbox.Caixas(CAIXAS_ARQ, lambda t: safe_files.gravar(CAIXAS.arq, t, 0o600), settings.log)
 
 
 def caixa_mudar(c):

@@ -100,7 +100,7 @@ class ChavesDaCasa(unittest.TestCase):
         conta = {"id": self.CONTA, "nome": "Conta Lua", "final": "3210", "cartao": False, "on": True, "desde": "2026-11-01"}
         self.guardar("bancos.json", {"id": self.ID, "segredo": self.SEGREDO, "itens": [{"item": self.LUA, "nome": "Banco Lua", "situacao": "ok", "contas": [conta]}]})
         self.guardar("brapi.json", {"token": self.CHAVE})
-        self.guardar("mailbox.json", {"contas": [{"id": "caixa-1", "email": "casa@exemplo.com", "senha": "abcdefghijklmnop", "servidor": "imap.exemplo.invalid"}]})
+        self.guardar("caixa_email.json", {"contas": [{"id": "caixa-1", "email": "casa@exemplo.com", "senha": "abcdefghijklmnop", "servidor": "imap.exemplo.invalid"}]})
 
     def guardar(self, nome, dado):
         with open(os.path.join(self.s.dirs["data"], nome), "w", encoding="utf-8") as f:
@@ -114,7 +114,7 @@ class ChavesDaCasa(unittest.TestCase):
         """O que é chave ou conta em cada arquivo (a hora e o erro da última leitura mudam sozinhos)."""
         b = self.lido("bancos.json")
         return (b.get("id"), b.get("segredo"), [i["item"] for i in b.get("itens") or []], self.lido("brapi.json").get("token"),
-                [(c["email"], c["senha"]) for c in self.lido("mailbox.json")["contas"]])
+                [(c["email"], c["senha"]) for c in self.lido("caixa_email.json")["contas"]])
 
     def como(self, quem, rota, corpo):
         return self.s.pedir("POST", rota, corpo, {"X-Remote-User-Id": quem})[::2]

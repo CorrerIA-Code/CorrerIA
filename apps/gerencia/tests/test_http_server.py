@@ -48,7 +48,7 @@ class TestHTTP(unittest.TestCase):
         self.assertEqual(self.s.pedir("PUT", "/api/state", corpo=b"[]")[0], 400)
 
     def test_memoria_da_ia(self):
-        arq = os.path.join(os.path.dirname(self.s.dirs["share"]), "familia", "ai_memory.json")
+        arq = os.path.join(os.path.dirname(self.s.dirs["share"]), "familia", "memoria_ia.json")
         self.assertEqual(self.s.get("/api/memoria-ia")[2], {"lista": [], "max": 60})
         st, _, r = self.s.post("/api/memoria-ia", {"acao": "nova", "texto": "Padaria é sempre Alimentação"})
         self.assertEqual((st, [(x["texto"], x["app"]) for x in r["lista"]]), (200, [("Padaria é sempre Alimentação", "GerencIA")]))

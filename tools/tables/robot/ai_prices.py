@@ -372,10 +372,13 @@ def compare_models_dev(data, raw, today):
     return out
 
 
+def compact(value):
+    return json.dumps(value, ensure_ascii=False)
+
+
 def dump(table):
     """Um modelo por linha: a mudança de preço aparece no git."""
-    def line(x):
-        return json.dumps(x, ensure_ascii=False)
+    line = compact
     head = "".join(f'"{k}": {line(table[k])},\n' for k in ("name", "updated", "source", "about"))
     parts = ",\n".join(f'"{part}": {{\n' + ",\n".join(f"{line(k)}: {line(v)}" for k, v in sorted(table["data"][part].items())) + "\n}" for part in ("empresas", "modelos"))
     return f'{{\n{head}"data": {{\n{parts}\n}}\n}}\n'
