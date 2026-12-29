@@ -257,10 +257,26 @@ class TestServidor(unittest.TestCase):
         self.assertEqual((e["youtube"]["chave"], S.ler_config()["youtube_chave"]), ("", ""), "vazio apaga")
         self.assertIn("youtube.json", S.copias.ARQUIVOS, "os Recentes vão no backup")
 
-    def test_csp_deixa_o_player(self):
+    def csp(self):
         import urllib.request
         with urllib.request.urlopen(self.url + "/") as r:
-            csp = r.headers["Content-Security-Policy"]
+            return r.headers["Content-Security-Policy"]
+
+    def test_o_script_do_tocador_so_com_o_youtube_ligado(self):
+        S.salvar_config({"youtube_on": True})
+        self.assertIn("script-src 'self' https://www.youtube.com", self.csp())
+        S.salvar_config({"youtube_on": False})
+        self.assertNotIn("youtube.com", self.csp().split("script-src", 1)[1].split(";", 1)[0])
+
+    def test_o_titulo_do_video_da_vez(self):
+        S.salvar_config({"youtube_on": True})
+        with mock.patch.object(S.youtube_player, "youtube_ligado", return_value=True), mock.patch.object(Y, "titulo", return_value={"titulo": "Pão caseiro"}) as asked:
+            self.assertEqual(self.get(f"/api/youtube/titulo?id={V1}")[1], {"titulo": "Pão caseiro"})
+            self.assertEqual(self.get("/api/youtube/titulo?id=https://outro.site/x")[1], {"titulo": ""})
+        self.assertEqual(asked.call_count, 1, "só um vídeo do YouTube é perguntado")
+
+    def test_csp_deixa_o_player(self):
+        csp = self.csp()
         self.assertIn("frame-src 'self' https://www.youtube.com", csp)
         self.assertIn("img-src 'self' blob: data: https://i.ytimg.com", csp)
         self.assertIn("default-src 'self'", csp)

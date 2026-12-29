@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.223.0
+
+- **YouTube na Tela cheia**: um vídeo da busca ou dos **Recentes** abre o que você tocou, e não o seguinte da lista. A tela agora fala com o tocador pelo jeito oficial do YouTube.
+
 ## 1.222.0
 
 - **Spotify**: quando o Spotify recusa a conta, o cartão mostra a resposta dele.

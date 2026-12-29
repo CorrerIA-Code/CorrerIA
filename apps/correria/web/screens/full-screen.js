@@ -63,7 +63,7 @@ export function trilho() {
    Abrir um fecha a Conversa e vice-versa, menos o fixado. A CronologIA que tem o botão no alto diz no pronto (youtube: true) e manda
    {painel: 'youtube'}; sem isso, o botão fica no alto da Conversa. */
 export const YT = { aberto: false, amplo: false, video: null, erro: 0, q: '', res: null, buscando: false, msg: '', dados: null,
-  nv: null, visto: null, botaoPainel: false, saiba: '', agora: '', pos: null, pulos: 0, modo: guardada('correria-youtube-modo') === 'chrome' ? 'chrome' : 'embutido' };
+  nv: null, visto: null, botaoPainel: false, saiba: '', agora: '', playing: '', pos: null, pulos: 0, modo: guardada('correria-youtube-modo') === 'chrome' ? 'chrome' : 'embutido' };
 export const ytFixo = () => guardada('correria-youtube-fixo') === '1';
 /* A tela virtual do neko no formato do lugar dela. Ela sai deitada (1920 x 1080), e o lugar na Tela cheia é em pé: sobravam as faixas pretas */
 let nvObs = null;

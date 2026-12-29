@@ -4,12 +4,12 @@ import base64
 import json
 import unittest
 
-from tests import test_screen as T
+from tests import fake_youtube_script, test_screen as T
 from tests.screen_states import Telas
 
 PAINEL = """<!doctype html><body style="margin:0"><p>Painel</p><script>window.__m = []; addEventListener('message', e => __m.push(e.data));
 parent.postMessage({ painel: 'pronto', blocos: 9, youtube: true, tem: {} }, location.origin);</script></body>"""
-PLAYER = "<!doctype html><body><script>window.__m = []; addEventListener('message', e => __m.push(JSON.parse(e.data)));</script></body>"
+PLAYER = "<!doctype html><body>Vídeo de mentira</body>"
 JANELA = """<!doctype html><body><button>Fechar</button><script>window.__m = []; addEventListener('message', e => __m.push(e.data)); parent.postMessage({ novo: 'pronto' }, location.origin);</script></body>"""
 INVENTARIA = {"app": "inventario", "nome": "InventarIA", "ligado": True, "tela": "/api/hassio_ingress/inv", "painel": "/app/inventario", "novos": [{"tipo": "cupom", "nome": "Nota fiscal", "ic": "receipt"}, {"tipo": "item", "nome": "Item"}]}
 
@@ -36,6 +36,7 @@ class Cheia(Telas):
             self.trocar("**/api/estado", estado, pg)
             pg.route("**/api/hassio_ingress/**", lambda r: r.fulfill(body=PAINEL if "/cron/" in r.request.url else JANELA, content_type="text/html"))
             pg.route("https://www.youtube.com/embed/**", lambda r: r.fulfill(body=PLAYER, content_type="text/html"))
+            fake_youtube_script.serve(pg)
             pg.route("https://i.ytimg.com/**", lambda r: r.abort())
             self.responder("**/api/quadro", {"ligado": False}, pg)
             pg.add_init_script("Element.prototype.requestFullscreen = function () { return Promise.resolve(); };")
@@ -194,6 +195,8 @@ class OYouTube(Cheia):
     V = [{"id": f"video-inv-{i}", "titulo": f"Vídeo {i}", "canal": "Canal da Ana"} for i in range(3)]
 
     def entrar_yt(self, chrome=None, dados=None, antes=None):
+        T.S.salvar_config({"youtube_on": True})  # a página só deixa entrar o script do tocador com ele ligado
+        self.addCleanup(T.S.salvar_config, {"youtube_on": False})
         self.pedido = {"n": 0}  # o que a IA pediu: a Tela cheia pergunta a cada 3 s (aqui, a cada 100 ms)
         self.dados = {"chave": True, "recentes": []} if dados is None else dados
 
@@ -207,11 +210,10 @@ class OYouTube(Cheia):
         self.diz(painel="youtube")
         self.pg.wait_for_selector("#yt-q")
 
-    def player(self):
-        return T.esperar_quadro(self.pg, lambda u: "youtube.com/embed" in u)
-
-    def conta(self, x):
-        self.player().evaluate("d => parent.postMessage(d, '*')", x if isinstance(x, str) else json.dumps(x))
+    def player(self, expression):
+        """O tocador de mentira (fake_youtube_script.py), já tocando."""
+        self.pg.wait_for_function("() => window.__player && !window.__player.gone && window.__player.state === 1")
+        return self.pg.evaluate(f"() => {{ const p = window.__player; return {expression}; }}")
 
     def titulo(self, t):
         self.pg.wait_for_function("t => document.querySelector('.yt-tit').innerText.trim() === t", arg=t)
@@ -223,19 +225,16 @@ class OYouTube(Cheia):
         self.pg.fill("#yt-q", "receita de bolo")
         self.pg.click('[data-a="yt-ir"]')
         self.pg.click('.yt-lista [data-id="video-inv-0"]')
-        self.assertIn("playlist=video-inv-1%2Cvideo-inv-2", self.pg.wait_for_selector("#yt .yt-tela iframe").get_attribute("src"))
-        self.conta("isto não é do player {")
-        self.conta("null")
-        self.conta({"event": "infoDelivery"})
-        self.conta({"event": "infoDelivery", "info": {"videoData": {"title": "Vídeo 1 de verdade"}, "playlist": ["a", "b", "c"], "playlistIndex": 1, "playerState": 1}})
-        self.titulo("Vídeo 1 de verdade")
-        # na fila, o que não toca aqui dá a vez ao seguinte; no último, a frase
-        self.conta({"event": "onError", "info": 150})
-        self.player().wait_for_function("() => __m.some(m => m.func === 'nextVideo')")
+        self.assertIn("playlist=video-inv-0%2Cvideo-inv-1%2Cvideo-inv-2", self.pg.wait_for_selector("#yt .yt-tela iframe").get_attribute("src"))
+        self.titulo("Vídeo 0")
+        # na fila, o que não toca aqui dá a vez ao seguinte, com o título dele; no último, a frase
+        self.player("p.fail(150)")
+        self.titulo("Vídeo 1")
+        self.assertEqual(self.player("p.called"), ["nextVideo"])
         self.assertEqual(self.pg.locator(".yt-erro:visible").count(), 0)
-        self.conta({"event": "infoDelivery", "info": {"playlist": ["a", "b", "c"], "playlistIndex": 2}})
+        self.player("p.nextVideo()")
         self.pg.wait_for_selector('[data-a="yt-proxima"]', state="detached")
-        self.conta({"event": "onError", "info": "sem número"})
+        self.player("p.fail('sem número')")
         self.ve(".yt-erro", "Este vídeo não toca fora do YouTube.")
         self.pg.click('[data-a="yt-outro"]')
         self.ve(".yt-escolha", "Recentes", "Vídeo do YouTube")
@@ -258,8 +257,7 @@ class OYouTube(Cheia):
         self.entrar_yt()
         self.pedido = {"n": 1, "video": {**self.V[0]}}
         self.titulo("Vídeo 0")
-        self.conta({"event": "infoDelivery", "info": {"videoData": {"title": "Vídeo 0 no player"}}})
-        self.titulo("Vídeo 0 no player")
+        self.player("true")
         # o pedido seguinte ficava com o título do vídeo de antes
         self.pedido = {"n": 2, "video": {**self.V[1], "embutivel": False}}
         self.titulo("Vídeo 1")

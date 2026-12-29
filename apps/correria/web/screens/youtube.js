@@ -1,5 +1,6 @@
 /* O YouTube na Tela cheia. */
 import { api, pedir } from "../api/server.js";
+import { attachPlayer } from "../api/youtube-browser.js";
 import { $, guardar, ic } from "../components/icons.js";
 import { contarAoPainel, esperarLugar, fixa } from "../core/panel-messages.js";
 import { S } from "../core/state.js";
@@ -20,7 +21,7 @@ export const espera = ms => new Promise(r => setTimeout(r, ms));
 function ytSrc(v) {
   const p = new URLSearchParams({ autoplay: '1', playsinline: '1', rel: '0', enablejsapi: '1', origin: location.origin, fs: ytFs() ? '1' : '0' });
   if (v.lista) p.set('list', v.lista);
-  else if (v.fila && v.fila.length) p.set('playlist', v.fila.join(','));  // Os seguintes da busca ou dos Recentes, a fila do player
+  else if (v.fila && v.fila.length) p.set('playlist', [v.id, ...v.fila].join(','));  // Este e os seguintes da lista: sem ele na fila, o YouTube começa pelo segundo
   if (v.inicio) p.set('start', String(v.inicio));
   return `https://www.youtube.com/embed/${v.id ? encodeURIComponent(v.id) : 'videoseries'}?${p}`;
 }
@@ -53,10 +54,10 @@ export function ytEl() {
   }
   return el;
 }
-const ytItem = (v, rec) => html`<div class="yt-item"><button type="button" class="yt-ir" data-a="yt-video" data-id="${v.id}" data-lista="${v.lista || ''}" data-titulo="${v.titulo || ''}" data-canal="${v.canal || ''}">
+const ytItem = (v, rec) => { if (v.id && v.titulo) titles.set(v.id, v.titulo); return html`<div class="yt-item"><button type="button" class="yt-ir" data-a="yt-video" data-id="${v.id}" data-lista="${v.lista || ''}" data-titulo="${v.titulo || ''}" data-canal="${v.canal || ''}">
       ${v.id ? html`<img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg" alt="" width="112" height="63" loading="lazy" decoding="async">` : html`<span class="yt-sem">${ic('list-checks')}</span>`}
       <span class="yt-txt"><b>${v.titulo || 'Vídeo do YouTube'}</b>${v.canal ? html`<small>${v.canal}</small>` : ''}</span></button>
-      ${rec ? html`<button type="button" class="bt-icone peq" data-a="yt-esquecer" data-id="${v.id}" data-lista="${v.lista || ''}" aria-label="Tirar dos Recentes" title="Tirar dos Recentes">${ic('x', 'ic-s')}</button>` : ''}</div>`;
+      ${rec ? html`<button type="button" class="bt-icone peq" data-a="yt-esquecer" data-id="${v.id}" data-lista="${v.lista || ''}" aria-label="Tirar dos Recentes" title="Tirar dos Recentes">${ic('x', 'ic-s')}</button>` : ''}</div>`; };
 function ytEscolha() {
   if (ytChrome()) {
     const n = YT.nv || {};
@@ -90,14 +91,14 @@ export function ytDesenhar() {
   const nv = ytNv(), tnv = chrome ? 'Voltar ao player do YouTube' : 'Assistir no Chrome virtual';
   desenhar(html`<h2 class="yt-tit">${ic('youtube')}<span>${tit || 'YouTube'}</span></h2>
       ${nv ? html`<button type="button" class="bt-icone${chrome ? ' on' : ''}" data-a="yt-modo" data-v="${chrome ? 'embutido' : 'chrome'}" aria-pressed="${chrome}" aria-label="${tnv}" title="${tnv}">${ic('chrome')}</button>` : ''}
-      ${!chrome && ytTemProxima() ? html`<button type="button" class="bt-icone" data-a="yt-proxima" aria-label="Próxima" title="Próxima">${ic('skip-forward')}</button>` : ''}
+      ${!chrome && player && ytTemProxima() ? html`<button type="button" class="bt-icone" data-a="yt-proxima" aria-label="Próxima" title="Próxima">${ic('skip-forward')}</button>` : ''}
       ${!chrome && YT.video ? html`<button type="button" class="bt-icone" data-a="yt-outro" aria-label="Outro vídeo" title="Outro vídeo">${ic('busca')}</button>` : ''}
       <button type="button" class="bt-icone${f ? ' on' : ''}" data-a="yt-fixar" aria-pressed="${f}" aria-label="${tf}" title="${tf}">${ic('pin')}</button>
       ${src ? html`<button type="button" class="bt-icone" data-a="yt-amplo" aria-label="Ampliar" title="Ampliar">${ic('maximize')}</button>` : ''}
       <button type="button" class="bt-icone" data-a="yt-fechar" aria-label="Recolher o YouTube" title="Recolher o YouTube">${ic('recolher')}</button>`, el.querySelector('.yt-cab'));
   const tela = el.querySelector('.yt-tela');
   let q = tela.querySelector('iframe');
-  if (q && q.dataset.src !== src) { q.remove(); q = null; }
+  if (q && q.dataset.src !== src) { dropFrame(q); q = null; }
   if (src && !q) {
     q = document.createElement('iframe');
     q.dataset.src = src;
@@ -109,11 +110,10 @@ export function ytDesenhar() {
       q.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
       // sem o Referer, o player do YouTube recusa (erro 153); a página daqui manda só a origem (Referrer-Policy same-origin)
       q.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-      q.addEventListener('load', ytOuvir);
     } else q.addEventListener('load', () => { nvOuvir(q); try { q.focus(); } catch { /* fechou */ } });
     q.src = src;
     tela.prepend(q);
-    if (chrome) nvTela(q);
+    if (chrome) nvTela(q); else listen(q);
   }
   tela.hidden = !src;
   const erro = !chrome && YT.video && YT.erro ? YT.erro : 0, ce = tela.querySelector('.yt-erro');
@@ -124,44 +124,44 @@ export function ytDesenhar() {
   choice.hidden = !!src;
   desenhar(src ? nothing : ytEscolha(), choice);
 }
-/* o player conta o erro pela API do iframe (postMessage, sem o script do YouTube, que a CSP não deixa): aqui se diz que
-   escuta ({event: 'listening'}) e ele manda {event: 'onError', info: 101 | 150 | …} */
-function ytOuvir(ev) {
-  const q = ev && ev.target, w = q && q.contentWindow;
-  let n = 0;
-  const dizer = () => {
-    if (!q.isConnected || YT.ouviu === q || n++ > 10) return;
-    try { w.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), 'https://www.youtube.com'); } catch { /* fechou */ }
-    setTimeout(dizer, 500);
-  };
-  YT.ouviu = null;
-  dizer();
+/* o que o tocador conta do quadro aberto agora */
+let player = null;
+const titles = new Map();  // o id → o título que a busca, os Recentes ou o servidor já disseram
+function dropFrame(frame) {
+  if (player) { try { player.destroy(); } catch { /* o quadro já saiu */ } }
+  player = null;
+  frame.remove();
 }
-window.addEventListener('message', ev => {
-  const q = $('#yt .yt-tela iframe');
-  if (ev.origin !== 'https://www.youtube.com' || !q || ev.source !== q.contentWindow) return;
-  let d = ev.data;
-  try { if (typeof d === 'string') d = JSON.parse(d); } catch { return; }
-  if (!d || typeof d !== 'object') return;
-  YT.ouviu = q;
-  if (d.event === 'onError' && YT.video) {
-    // Na fila, o vídeo que não toca aqui dá a vez ao seguinte
-    if (ytTemProxima() && YT.pulos < 10) { YT.pulos++; ytComando('nextVideo'); return; }
-    YT.erro = Number(d.info) || 150; ytDesenhar();
-  }
-  const info = d.event === 'infoDelivery' || d.event === 'initialDelivery' ? d.info || {} : null;
-  if (info && YT.video) {  // O título do vídeo da vez e o lugar dele na fila
-    const vd = info.videoData, antes = [YT.agora, YT.pos && YT.pos.i];
-    if (vd && typeof vd.title === 'string' && vd.title) YT.agora = vd.title.slice(0, 200);
-    if (Array.isArray(info.playlist) && Number.isInteger(info.playlistIndex)) YT.pos = { i: info.playlistIndex, n: info.playlist.length };
-    if (info.playerState === 1) YT.pulos = 0;
-    if (antes[0] !== YT.agora || antes[1] !== (YT.pos && YT.pos.i)) ytDesenhar();
-  }
-});
-export function ytComando(func) {  // a API do iframe, por postMessage
-  const q = $('#yt .yt-tela iframe');
-  try { if (q) q.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [], id: 1, channel: 'widget' }), 'https://www.youtube.com'); } catch { /* fechou */ }
+async function listen(frame) {
+  const isHere = () => frame.isConnected && !!YT.video;
+  const attached = await attachPlayer(frame, { onVideo: now => { if (isHere()) onVideo(now); }, onError: code => { if (isHere()) onError(code); } });
+  if (!attached || !isHere()) return;
+  player = attached;
+  ytDesenhar();
 }
+function onVideo({ id, index, total, playing }) {
+  const before = [YT.agora, YT.pos && YT.pos.i];
+  if (total && index >= 0) YT.pos = { i: index, n: total };
+  if (playing) YT.pulos = 0;
+  if (id && id !== YT.playing) { YT.playing = id; showTitle(id); }
+  if (before[0] !== YT.agora || before[1] !== (YT.pos && YT.pos.i)) ytDesenhar();
+}
+async function showTitle(id) {
+  if (id === YT.video.id) { YT.agora = ''; return; }
+  if (!titles.has(id)) {
+    try { titles.set(id, (await pedir('youtube/titulo?id=' + encodeURIComponent(id))).titulo); } catch { /* fica o nome comum */ }
+  }
+  if (!YT.video || YT.playing !== id) return;
+  YT.agora = titles.get(id) || 'Vídeo do YouTube';
+  ytDesenhar();
+}
+function onError(code) {
+  // Na fila, o vídeo que não toca aqui dá a vez ao seguinte
+  if (ytTemProxima() && YT.pulos < 10) { YT.pulos++; playNext(); return; }
+  YT.erro = Number(code) || 150;
+  ytDesenhar();
+}
+export function playNext() { if (player) player.nextVideo(); }
 function ytTemProxima() {
   const v = YT.video;
   if (!v || YT.erro || !(v.lista || (v.fila && v.fila.length))) return false;
@@ -189,7 +189,7 @@ export function ytAbrir() {
 }
 export function ytFechar() {
   if (YT.amplo) ytAmplo(false);
-  Object.assign(YT, { aberto: false, video: null, erro: 0, nv: null, res: null, msg: '', saiba: '', agora: '', pos: null });
+  Object.assign(YT, { aberto: false, video: null, erro: 0, nv: null, res: null, msg: '', saiba: '', agora: '', playing: '', pos: null });
   ytDesenhar();
   contarAoPainel();
 }
@@ -200,7 +200,7 @@ export async function ytTocar(corpo, fila) {
     const r = await api.post('youtube/abrir', corpo);
     YT.video = r.video;
     if (fila && fila.length && !r.video.lista) YT.video.fila = fila.filter(id => id !== r.video.id);
-    Object.assign(YT, { agora: '', pos: null, pulos: 0 });
+    Object.assign(YT, { agora: '', playing: '', pos: null, pulos: 0 });
     YT.erro = r.video.embutivel === false ? 150 : 0;
     if (YT.dados) YT.dados.recentes = r.recentes;
     if (YT.modo === 'chrome') { YT.modo = 'embutido'; guardar('correria-youtube-modo', 'embutido'); }

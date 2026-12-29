@@ -4816,6 +4816,7 @@ import time  # noqa: E402
 
 from integrations import chrome  # noqa: E402
 from integrations import youtube as Y  # noqa: E402
+from tests import fake_youtube_script  # noqa: E402
 from tests.test_server import esperar  # noqa: E402
 from tests.test_youtube import youtube_falso, CHAVE as YT_CHAVE, V1 as YT_V1, V2 as YT_V2  # noqa: E402
 from tests.test_chrome import NekoFalso, ProcFalso  # noqa: E402
@@ -4839,27 +4840,10 @@ addEventListener('message', (e) => {
 });
 parent.postMessage({painel: 'pronto', youtube: true}, location.origin);
 </script></body>"""
-# o player do YouTube de mentira: responde ao "listening" (a API do iframe, por postMessage) e tem um botão de tela toda
+# a página do vídeo de mentira, com um botão de tela toda; quem responde pelo tocador é o fake_youtube_script.py
 YT_PLAYER = """<!doctype html><meta charset="utf-8"><body style="margin:0;background:#111;color:#fff;font:16px sans-serif">
 <p>Player de mentira</p>
-<button id="fs" onclick="document.documentElement.requestFullscreen().then(() => (window.__fs = 'ok'), (e) => (window.__fs = String(e)))">Tela toda</button>
-<script>
-window.__ouvindo = 0; window.__cmds = [];
-addEventListener('message', (e) => {
-  let d = e.data;
-  try { d = JSON.parse(d); } catch (x) { /* objeto */ }
-  if (d && d.event === 'command') {  // 1.157.0: a Próxima; o player diz o vídeo da vez e o lugar na fila
-    __cmds.push(d.func);
-    const fila = new URLSearchParams(location.search).get('playlist');
-    if (d.func === 'nextVideo' && fila) parent.postMessage(JSON.stringify({event: 'infoDelivery', id: 1, info: {videoData: {title: 'O segundo da fila'}, playlist: [location.pathname.split('/').pop(), ...fila.split(',')], playlistIndex: 1, playerState: 1}}), '*');
-    return;
-  }
-  if (!d || d.event !== 'listening') return;
-  __ouvindo++;
-  parent.postMessage(JSON.stringify({event: 'initialDelivery', id: 1, info: {}}), '*');
-  if (location.pathname.includes('ErroErro150')) parent.postMessage(JSON.stringify({event: 'onError', id: 1, info: 150}), '*');
-});
-</script></body>"""
+<button id="fs" onclick="document.documentElement.requestFullscreen().then(() => (window.__fs = 'ok'), (e) => (window.__fs = String(e)))">Tela toda</button></body>"""
 # a página do neko de mentira (o Chrome virtual): conta as teclas e os cliques que chegam nela
 NEKO_FALSO = """<!doctype html><meta charset="utf-8"><body style="margin:0;background:#202124;color:#fff;font:16px sans-serif">
 <div style="position:absolute;inset:0;display:grid;place-items:center">Chrome virtual de mentira</div>
@@ -4918,6 +4902,7 @@ def _yt_rotas(self, pg, painel=YT_PAINEL):
         r.fulfill(body=YT_PLAYER, content_type="text/html")
     pg.route("**/api/hassio_ingress/**", lambda r: r.fulfill(body=painel, content_type="text/html"))
     pg.route("https://www.youtube.com/embed/**", player)
+    fake_youtube_script.serve(pg)
     pg.route("https://i.ytimg.com/**", lambda r: r.fulfill(body=YT_PNG, content_type="image/png"))
     # o requestFullscreen do CorrerIA não muda a janela do teste; o do player de mentira é o de verdade
     pg.add_init_script("if (location.hostname !== 'www.youtube.com') Element.prototype.requestFullscreen = function () { return Promise.resolve(); };")
@@ -4988,7 +4973,7 @@ def _yt_embutido(self):
     self.assertEqual(self.yt_pedidos[-1][1], origem + "/", "o Referer com a origem (sem ele, o YouTube recusa: erro 153)")
     self.assertEqual(self.texto("#yt .yt-tit"), "Vídeo de teste da Ana", "o título pelo oEmbed")
     player = esperar_quadro(self.pg, lambda x: "youtube.com/embed" in x)
-    player.wait_for_function("() => window.__ouvindo > 0")
+    self.pg.wait_for_function("() => window.__player && window.__player.state === 1")
     self.assertEqual(_yt_caixa(self, "#yt .yt-tela iframe")[2], 498, "o vídeo na largura do lugar")
     self.pg.screenshot(path=_yt_print("correria-youtube.png"))
     # o Ampliar: a tela toda; o Esc, o Voltar do navegador e o Voltar discreto voltam (a Tela cheia continua)
@@ -5089,13 +5074,13 @@ def _yt_busca(self):
     # Os resultados de baixo na fila do player (a lista fica de fora); a Próxima avança o mesmo player, o título acompanha e, no fim da fila, a
     # Próxima sai
     q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.pg.get_attribute("#yt .yt-tela iframe", "src")).query))
-    self.assertEqual(q.get("playlist"), YT_V2)
-    player = esperar_quadro(self.pg, lambda x: "youtube.com/embed" in x)
-    player.wait_for_function("() => window.__ouvindo > 0")
+    self.assertEqual(q.get("playlist"), f"{YT_V1},{YT_V2}", "o que a pessoa tocou é o primeiro da fila")
+    self.pg.wait_for_function("v => window.__player && window.__player.getVideoUrl().endsWith(v)", arg=YT_V1)
+    self.pg.wait_for_selector('#yt [data-a="yt-proxima"]')
     self.assertEqual(self.pg.get_attribute('#yt [data-a="yt-proxima"]', "aria-label"), "Próxima")
     self.pg.click('#yt [data-a="yt-proxima"]')
-    self.pg.wait_for_function("() => document.querySelector('#yt .yt-tit').textContent.trim() === 'O segundo da fila'")
-    self.assertEqual(player.evaluate("window.__cmds"), ["nextVideo"])
+    self.pg.wait_for_function("() => document.querySelector('#yt .yt-tit').textContent.trim() === 'Pão de fermentação natural'")
+    self.assertEqual(self.pg.evaluate("window.__player.called"), ["nextVideo"])
     self.assertEqual(self.pg.locator("#yt .yt-tela iframe").count(), 1, "o mesmo player (não recarrega)")
     self.assertEqual(self.pg.locator('#yt [data-a="yt-proxima"]').count(), 0, "no fim da fila")
     self.pg.click('#yt [data-a="yt-outro"]')

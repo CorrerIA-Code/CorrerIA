@@ -69,6 +69,7 @@ import "./screens/full-screen.js";
 import "./screens/youtube.js";
 import "./api/spotify.js";
 import "./api/spotify-browser.js";
+import "./api/youtube-browser.js";
 import "./screens/spotify-place.js";
 import "./screens/spotify-card.js";
 import "./screens/spotify-settings.js";

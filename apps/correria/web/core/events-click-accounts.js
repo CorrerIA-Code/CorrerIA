@@ -11,7 +11,7 @@ import { clickPageReader } from "../screens/page-reader.js";
 import { clickRadio } from "../screens/radio.js";
 import { flipSpotify } from "../screens/spotify-settings.js";
 import { clickTelegram } from "../screens/telegram.js";
-import { ytAlternar, ytAmplo, ytComando, ytDesenhar, ytFechar, ytIr, ytPode, ytTocar } from "../screens/youtube.js";
+import { ytAlternar, ytAmplo, playNext, ytDesenhar, ytFechar, ytIr, ytPode, ytTocar } from "../screens/youtube.js";
 import { travar } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 import { toast } from "../shared/toast.js";
@@ -55,9 +55,9 @@ export async function cliqueContas(a, el, ev) {
       .filter(b => !b.dataset.lista && /^[A-Za-z0-9_-]{11}$/.test(b.dataset.id)).map(b => b.dataset.id).slice(0, 25);
     ytTocar({ id: el.dataset.id, lista: el.dataset.lista, titulo: el.dataset.titulo, canal: el.dataset.canal }, fila);
   } else if (a === 'yt-proxima') {
-    ytComando('nextVideo');
+    playNext();
   } else if (a === 'yt-outro') {
-    Object.assign(YT, { video: null, erro: 0, agora: '', pos: null });
+    Object.assign(YT, { video: null, erro: 0, agora: '', playing: '', pos: null });
     ytDesenhar();
     const i = $('#yt-q'); if (i) i.focus();
   } else if (a === 'yt-limpar') {
